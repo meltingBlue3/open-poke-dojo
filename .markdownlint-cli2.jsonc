@@ -1,0 +1,19 @@
+{
+  "config": {
+    "default": true,
+    "MD013": false,
+    "MD024": { "siblings_only": true },
+    "MD033": { "allowed_elements": ["a"] },
+    "MD036": false,
+    "MD041": false,
+  },
+  "globs": [
+    "*.md",
+    ".github/**/*.md",
+    "docs/adr/**/*.md",
+    "docs/explanation/**/*.md",
+    "docs/how-to/**/*.md",
+    "docs/reference/**/*.md",
+  ],
+  "ignores": ["node_modules/**", "docs/specs/battle-rules/**"],
+}

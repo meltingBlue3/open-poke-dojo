@@ -1,0 +1,37 @@
+{
+  "name": "open-poke-dojo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open Poké Dojo — Non-profit, open-source Pokémon TCG online training, deck-testing & battle platform.",
+  "license": "MIT",
+  "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "docs:lint": "markdownlint-cli2",
+    "docs:check": "node scripts/check-docs.mjs && pnpm run docs:lint",
+    "card-import": "pnpm --filter @open-poke-dojo/card-import exec tsx src/cli.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "@types/node": "^24.0.0",
+    "eslint": "^9.22.0",
+    "globals": "^16.0.0",
+    "markdownlint-cli2": "^0.17.2",
+    "prettier": "^3.5.3",
+    "tsx": "^4.19.3",
+    "turbo": "^2.4.4",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1",
+    "vitest": "^3.0.9"
+  }
+}

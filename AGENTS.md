@@ -2,10 +2,11 @@
 
 Repository guidance for coding agents working on **Open Poké Dojo**.
 
-## Repository Stage
+## Repository Stage & Verification Commands
 
-- This repository is currently in the **pre-initialization design phase** (`package.json`, `apps/`, and `packages/` do not exist yet).
-- Treat every workspace path and command in docs as **planned** until the corresponding files exist in the tree. Verify actual scripts from `package.json` once initialized.
+- **Stage 0 complete**: pnpm + Turborepo Monorepo initialized with `packages/engine`, `packages/cards`, `tools/card-import`, and CI checks (`.github/workflows/ci.yml`). `apps/web`, `apps/server`, and remaining packages are planned for later stages.
+- Run before finishing any change: `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, and `pnpm docs:check`.
+- Offline card cleaning CLI (read-only against external `cards.sqlite3`): `pnpm card-import --db <path/to/cards.sqlite3> --verify-09 docs/specs/battle-rules/data/09-rule-coverage.json`.
 
 ## Non-Negotiable Product & UI Rules
 
@@ -33,18 +34,18 @@ Repository guidance for coding agents working on **Open Poké Dojo**.
 
 ## Context Pointers (Read Before Acting)
 
-| When your task involves... | Read first |
-| :--- | :--- |
-| Domain naming, glossary terms, or schema identifiers | `CONTEXT.md` |
-| System boundaries, C4 layers, persistence, or concurrency | `docs/explanation/architecture.md` |
-| State machines, resolution stack, A1–A7/D1–D6, modifiers, or engine interfaces | `docs/explanation/battle-engine.md` |
-| Card cleaning, WishLab SQLite traps, or immutable content packages | `docs/explanation/card-data-pipeline.md` |
-| Authoring or reviewing a specific card rule definition | `docs/how-to/author-card-rules.md` |
-| Writing tests, invariants (`I01–I32`), recovery diffs, or hidden-info pairs | `docs/explanation/testing-and-verification.md` |
-| Product scope, screens, gestures, drawers, or battle HUD | `docs/explanation/product-and-ui-design.md` |
-| Exact CSS tokens, energy hex colors, card pixel sizes, or motion timings | `docs/reference/ui-design-system.md` |
-| Monorepo packages, libraries, or database ownership | `docs/reference/tech-stack-and-workspace.md` |
-| Implementation order, stage gates, or stress-test cards | `docs/reference/roadmap.md` |
-| Past architectural trade-offs and rejected alternatives | `docs/adr/README.md` |
-| Clause-level rules, `00–13` specs, coverage matrix (`JSON`/`XLSX`), `T01–T37`/`E01–E47`/`M01–M36`/`P01–P40`, or official rulings | `docs/specs/battle-rules/spec.md` |
-| Adding, restructuring, or linting documentation | `docs/how-to/maintain-docs.md` |
+| When your task involves...                                                                                                       | Read first                                     |
+| :------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------- |
+| Domain naming, glossary terms, or schema identifiers                                                                             | `CONTEXT.md`                                   |
+| System boundaries, C4 layers, persistence, or concurrency                                                                        | `docs/explanation/architecture.md`             |
+| State machines, resolution stack, A1–A7/D1–D6, modifiers, or engine interfaces                                                   | `docs/explanation/battle-engine.md`            |
+| Card cleaning, WishLab SQLite traps, or immutable content packages                                                               | `docs/explanation/card-data-pipeline.md`       |
+| Authoring or reviewing a specific card rule definition                                                                           | `docs/how-to/author-card-rules.md`             |
+| Writing tests, invariants (`I01–I32`), recovery diffs, or hidden-info pairs                                                      | `docs/explanation/testing-and-verification.md` |
+| Product scope, screens, gestures, drawers, or battle HUD                                                                         | `docs/explanation/product-and-ui-design.md`    |
+| Exact CSS tokens, energy hex colors, card pixel sizes, or motion timings                                                         | `docs/reference/ui-design-system.md`           |
+| Monorepo packages, libraries, or database ownership                                                                              | `docs/reference/tech-stack-and-workspace.md`   |
+| Implementation order, stage gates, or stress-test cards                                                                          | `docs/reference/roadmap.md`                    |
+| Past architectural trade-offs and rejected alternatives                                                                          | `docs/adr/README.md`                           |
+| Clause-level rules, `00–13` specs, coverage matrix (`JSON`/`XLSX`), `T01–T37`/`E01–E47`/`M01–M36`/`P01–P40`, or official rulings | `docs/specs/battle-rules/spec.md`              |
+| Adding, restructuring, or linting documentation                                                                                  | `docs/how-to/maintain-docs.md`                 |

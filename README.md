@@ -2,10 +2,29 @@
 
 **Train. Battle. Improve.**
 
-一个由玩家共建、为玩家服务的**非营利、开源**宝可梦集换式卡牌（PTCG）在线对战与练牌平台，致力于为训练家提供自由构筑、卡组测试、实战切磋与复盘交流的空间。*By Trainers, for Trainers.*
+一个由玩家共建、为玩家服务的**非营利、开源**宝可梦集换式卡牌（PTCG）在线对战与练牌平台，致力于为训练家提供自由构筑、卡组测试、实战切磋与复盘交流的空间。_By Trainers, for Trainers._
 
-> **当前阶段：架构与规范设计完成（代码仓库尚未初始化）**
-> 本仓库目前承载完整的产品、UI/UX、系统架构、对战规则引擎（v1.2）、卡牌数据管线与测试验证文档。实施阶段划分与近期里程碑见 [开发路线图](docs/reference/roadmap.md)。
+> **当前阶段：Stage 0 已完成（Monorepo 底座 + 离线 8 阶段卡牌数据清洗管线 + CI 门禁）**
+> 下一步为 Stage 1 最小可运行对战引擎实现；各阶段里程碑与验收门槛见 [开发路线图](docs/reference/roadmap.md)。
+
+## 快速开始
+
+需要 **Node.js `>= 24`** 与 **pnpm `>= 10`**：
+
+```bash
+pnpm install
+pnpm build
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm docs:check
+```
+
+使用只读本地源卡库运行 8 阶段离线卡牌清洗与 `09` 矩阵对账（输出不可变批次文件至 `artifacts/card-batches/`）：
+
+```bash
+pnpm card-import --db <path/to/cards.sqlite3> --verify-09 docs/specs/battle-rules/data/09-rule-coverage.json
+```
 
 ---
 
@@ -60,38 +79,38 @@ flowchart TB
 
 ### 入口与领域约定
 
-| 文档 | 受众 | 用途 |
-| :--- | :--- | :--- |
-| [CONTEXT.md](CONTEXT.md) | 人类 & AI | 项目统一领域词汇表（Ubiquitous Language） |
-| [AGENTS.md](AGENTS.md) | AI 编码助手 | 仓库级不可推断红线、架构边界与文档路由指针 |
-| [CHANGELOG.md](CHANGELOG.md) | 全部 | 版本演进记录（Keep a Changelog） |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | 贡献者 | 协作规范、文档同步要求与规则裁定依据原则 |
-| [SECURITY.md](SECURITY.md) | 全部 | 安全漏洞、反作弊与隐藏信息泄露私密披露渠道 |
+| 文档                               | 受众        | 用途                                       |
+| :--------------------------------- | :---------- | :----------------------------------------- |
+| [CONTEXT.md](CONTEXT.md)           | 人类 & AI   | 项目统一领域词汇表（Ubiquitous Language）  |
+| [AGENTS.md](AGENTS.md)             | AI 编码助手 | 仓库级不可推断红线、架构边界与文档路由指针 |
+| [CHANGELOG.md](CHANGELOG.md)       | 全部        | 版本演进记录（Keep a Changelog）           |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | 贡献者      | 协作规范、文档同步要求与规则裁定依据原则   |
+| [SECURITY.md](SECURITY.md)         | 全部        | 安全漏洞、反作弊与隐藏信息泄露私密披露渠道 |
 
 ### 原理解释（Explanation）
 
-| 文档 | 回答的核心问题 |
-| :--- | :--- |
-| [系统架构说明](docs/explanation/architecture.md) | 系统边界、C4 分层、持久化提交顺序与模块依赖方向 |
-| [对战规则引擎设计](docs/explanation/battle-engine.md) | 8 层卡牌身份、三套状态机、结算栈、A1–A7/D1–D6 窗口与 v1.2 修订 |
-| [卡牌数据管线与内容包](docs/explanation/card-data-pipeline.md) | 源卡库只读边界、8 阶段离线清洗、三份内容清单与已知脏数据治理 |
-| [产品定位与双端 UI 设计](docs/explanation/product-and-ui-design.md) | 品牌理念、四大模式、5 项主导航信息架构与核心交互手势 |
-| [测试与验证体系](docs/explanation/testing-and-verification.md) | 7 层测试、四维断言、120 条场景、32 条不变量与信息隔离验证 |
+| 文档                                                                | 回答的核心问题                                                 |
+| :------------------------------------------------------------------ | :------------------------------------------------------------- |
+| [系统架构说明](docs/explanation/architecture.md)                    | 系统边界、C4 分层、持久化提交顺序与模块依赖方向                |
+| [对战规则引擎设计](docs/explanation/battle-engine.md)               | 8 层卡牌身份、三套状态机、结算栈、A1–A7/D1–D6 窗口与 v1.2 修订 |
+| [卡牌数据管线与内容包](docs/explanation/card-data-pipeline.md)      | 源卡库只读边界、8 阶段离线清洗、三份内容清单与已知脏数据治理   |
+| [产品定位与双端 UI 设计](docs/explanation/product-and-ui-design.md) | 品牌理念、四大模式、5 项主导航信息架构与核心交互手势           |
+| [测试与验证体系](docs/explanation/testing-and-verification.md)      | 7 层测试、四维断言、120 条场景、32 条不变量与信息隔离验证      |
 
 ### 参考手册（Reference）
 
-| 文档 | 内容 |
-| :--- | :--- |
-| [技术栈与 Monorepo 规范](docs/reference/tech-stack-and-workspace.md) | 前后端技术选型、目录规划与数据存储归属表 |
-| [UI 设计系统规范](docs/reference/ui-design-system.md) | 色彩 Token、10 属性色值、双端卡面尺寸、动效时长与全路由清单 |
-| [开发路线图与里程碑](docs/reference/roadmap.md) | 阶段 0–6 实施顺序、18 张压测代表卡与深度规范迁入计划 |
+| 文档                                                                 | 内容                                                        |
+| :------------------------------------------------------------------- | :---------------------------------------------------------- |
+| [技术栈与 Monorepo 规范](docs/reference/tech-stack-and-workspace.md) | 前后端技术选型、目录规划与数据存储归属表                    |
+| [UI 设计系统规范](docs/reference/ui-design-system.md)                | 色彩 Token、10 属性色值、双端卡面尺寸、动效时长与全路由清单 |
+| [开发路线图与里程碑](docs/reference/roadmap.md)                      | 阶段 0–6 实施顺序、18 张压测代表卡与深度规范迁入计划        |
 
 ### 操作指南（How-to）
 
-| 文档 | 解决的具体任务 |
-| :--- | :--- |
+| 文档                                                       | 解决的具体任务                                     |
+| :--------------------------------------------------------- | :------------------------------------------------- |
 | [卡牌规则编制与验收指南](docs/how-to/author-card-rules.md) | 将一张印刷卡从原始数据清洗、编制定义到通过四维验收 |
-| [项目文档维护指南](docs/how-to/maintain-docs.md) | 新增文档归类、编写 ADR、维护 SSoT 与执行文档质检 |
+| [项目文档维护指南](docs/how-to/maintain-docs.md)           | 新增文档归类、编写 ADR、维护 SSoT 与执行文档质检   |
 
 ### 架构决策与深度规范（Layer 3）
 
@@ -102,5 +121,5 @@ flowchart TB
 
 ## 开源协议与免责声明
 
-- 本项目代码与文档以 **MIT License** 开源（正式初始化代码仓库时补充 `LICENSE` 文件）。
+- 本项目代码与文档以 [MIT License](LICENSE) 开源。
 - **知识产权声明**：Open Poké Dojo 是非营利社区开源项目，与 The Pokémon Company、Nintendo、Creatures Inc. 或 GAME FREAK Inc. 无任何官方关联、背书或授权关系。所有宝可梦名称、卡牌文本与图像版权归原权利人所有。

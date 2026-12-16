@@ -12,13 +12,13 @@
 
 ## 你可以贡献什么
 
-| 方向 | 参考文档 | 说明 |
-| :--- | :--- | :--- |
-| **规则引擎核心** | [对战规则引擎设计](docs/explanation/battle-engine.md) | 状态机、结算栈、持续修正器、能量匹配与信息投影 |
-| **卡牌数据清洗与规则编制** | [卡牌规则编制与验收指南](docs/how-to/author-card-rules.md) | 离线数据清洗规则、单卡定义、组合审查与验收用例 |
-| **官方裁定核对** | [测试与验证体系](docs/explanation/testing-and-verification.md) | 为待核组合补充简体中文官方条款或跨区问答依据 |
-| **前端与交互体验** | [产品定位与双端 UI 设计](docs/explanation/product-and-ui-design.md)、[UI 设计系统规范](docs/reference/ui-design-system.md) | Web 与移动端响应式界面、拖拽/上滑手势与动效 |
-| **文档改进** | [项目文档维护指南](docs/how-to/maintain-docs.md) | 修正表述、补充教程与操作指南、维护文档链接 |
+| 方向                       | 参考文档                                                                                                                   | 说明                                           |
+| :------------------------- | :------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------- |
+| **规则引擎核心**           | [对战规则引擎设计](docs/explanation/battle-engine.md)                                                                      | 状态机、结算栈、持续修正器、能量匹配与信息投影 |
+| **卡牌数据清洗与规则编制** | [卡牌规则编制与验收指南](docs/how-to/author-card-rules.md)                                                                 | 离线数据清洗规则、单卡定义、组合审查与验收用例 |
+| **官方裁定核对**           | [测试与验证体系](docs/explanation/testing-and-verification.md)                                                             | 为待核组合补充简体中文官方条款或跨区问答依据   |
+| **前端与交互体验**         | [产品定位与双端 UI 设计](docs/explanation/product-and-ui-design.md)、[UI 设计系统规范](docs/reference/ui-design-system.md) | Web 与移动端响应式界面、拖拽/上滑手势与动效    |
+| **文档改进**               | [项目文档维护指南](docs/how-to/maintain-docs.md)                                                                           | 修正表述、补充教程与操作指南、维护文档链接     |
 
 ## 核心贡献准则
 
