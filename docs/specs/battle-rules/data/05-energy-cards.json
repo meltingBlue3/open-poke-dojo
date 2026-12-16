@@ -1,0 +1,2368 @@
+{
+  "schemaVersion": 1,
+  "topic": "05-energy-cards",
+  "title": "能量卡专题",
+  "generatedAt": "2026-12-15",
+  "source": {
+    "database": "server/data/cards.sqlite3",
+    "table": "cards",
+    "totalRows": 21696,
+    "filterSql": "json_extract(detail_json,'$.cardType') = '3'",
+    "readOnly": true,
+    "sha256": "FC2CAB6EE878BD6E5D65C25ECEA0014DFBB1A6EDBAC49E9F4A81501F42F53DA6",
+    "sizeBytes": 49287168
+  },
+  "counts": {
+    "allCards": 21696,
+    "energyRows": 567,
+    "energyDistinctCardNames": 60,
+    "shareOfAllCardsPct": 2.61,
+    "basic": {
+      "energyType": "1",
+      "energyTypeText": "基本能量",
+      "rows": 366,
+      "distinctCardNames": 9,
+      "shareOfEnergyRowsPct": 64.55
+    },
+    "special": {
+      "energyType": "2",
+      "energyTypeText": "特殊能量",
+      "rows": 201,
+      "distinctCardNames": 51,
+      "shareOfEnergyRowsPct": 35.45
+    },
+    "energyTypeCrossTab": [
+      {
+        "energyType": "1",
+        "energyTypeText": "基本能量",
+        "rows": 366,
+        "distinctCardNames": 9
+      },
+      {
+        "energyType": "2",
+        "energyTypeText": "特殊能量",
+        "rows": 201,
+        "distinctCardNames": 51
+      }
+    ],
+    "attribute": {
+      "filled": 96,
+      "null": 471,
+      "filledPct": 16.93,
+      "nullPct": 83.07,
+      "basic": {
+        "filled": 96,
+        "null": 270,
+        "filledPct": 26.23,
+        "nullPct": 73.77
+      },
+      "special": {
+        "filled": 0,
+        "null": 201,
+        "filledPct": 0.0,
+        "nullPct": 100.0
+      }
+    },
+    "ruleText": {
+      "nonEmpty": 201,
+      "basicNonEmpty": 0,
+      "specialNonEmpty": 201
+    }
+  },
+  "attributeCodeNames": [
+    {
+      "code": 1,
+      "name": "草"
+    },
+    {
+      "code": 2,
+      "name": "火"
+    },
+    {
+      "code": 3,
+      "name": "水"
+    },
+    {
+      "code": 4,
+      "name": "雷"
+    },
+    {
+      "code": 5,
+      "name": "超能力"
+    },
+    {
+      "code": 6,
+      "name": "格斗"
+    },
+    {
+      "code": 7,
+      "name": "恶"
+    },
+    {
+      "code": 8,
+      "name": "钢"
+    },
+    {
+      "code": 9,
+      "name": "妖精"
+    },
+    {
+      "code": 10,
+      "name": "龙"
+    },
+    {
+      "code": 11,
+      "name": "无色"
+    }
+  ],
+  "attributeCodeNameSource": "client/src/lib/ptcg.ts ENERGY_LIST（界面用名；5/6/9 也常写作 超/斗/妖）",
+  "attributeDistribution": [
+    {
+      "code": 1,
+      "name": "草",
+      "all": 11,
+      "basic": 11,
+      "special": 0
+    },
+    {
+      "code": 2,
+      "name": "火",
+      "all": 11,
+      "basic": 11,
+      "special": 0
+    },
+    {
+      "code": 3,
+      "name": "水",
+      "all": 11,
+      "basic": 11,
+      "special": 0
+    },
+    {
+      "code": 4,
+      "name": "雷",
+      "all": 15,
+      "basic": 15,
+      "special": 0
+    },
+    {
+      "code": 5,
+      "name": "超能力",
+      "all": 11,
+      "basic": 11,
+      "special": 0
+    },
+    {
+      "code": 6,
+      "name": "格斗",
+      "all": 11,
+      "basic": 11,
+      "special": 0
+    },
+    {
+      "code": 7,
+      "name": "恶",
+      "all": 11,
+      "basic": 11,
+      "special": 0
+    },
+    {
+      "code": 8,
+      "name": "钢",
+      "all": 11,
+      "basic": 11,
+      "special": 0
+    },
+    {
+      "code": 9,
+      "name": "妖精",
+      "all": 4,
+      "basic": 4,
+      "special": 0
+    },
+    {
+      "code": null,
+      "name": "（空）",
+      "all": 471,
+      "basic": 270,
+      "special": 201
+    }
+  ],
+  "basicEnergies": [
+    {
+      "name": "基本草能量",
+      "attributeCode": 1,
+      "attributeName": "草",
+      "rows": 39,
+      "attributeFilled": 11,
+      "attributeNull": 28,
+      "representativeId": 1,
+      "ids": [
+        1,
+        10,
+        3574,
+        3616,
+        3635,
+        4030,
+        5978,
+        7206,
+        8914,
+        8979,
+        10753,
+        10867,
+        11146,
+        11312,
+        11315,
+        12451,
+        12455,
+        12643,
+        12651,
+        13155,
+        14053,
+        14077,
+        15294,
+        15454,
+        16125,
+        16145,
+        16862,
+        18009,
+        18355,
+        18356,
+        21043,
+        21074,
+        21795,
+        21848,
+        22140,
+        22145,
+        22344,
+        23330,
+        23331
+      ]
+    },
+    {
+      "name": "基本火能量",
+      "attributeCode": 2,
+      "attributeName": "火",
+      "rows": 40,
+      "attributeFilled": 11,
+      "attributeNull": 29,
+      "representativeId": 2,
+      "ids": [
+        2,
+        11,
+        3575,
+        3617,
+        3636,
+        3983,
+        5979,
+        7213,
+        7772,
+        8915,
+        8980,
+        10124,
+        11147,
+        11313,
+        11316,
+        12644,
+        12652,
+        13156,
+        14054,
+        14078,
+        14109,
+        15232,
+        15236,
+        15295,
+        15455,
+        16126,
+        16146,
+        16863,
+        18010,
+        18357,
+        18358,
+        21042,
+        21073,
+        21794,
+        21847,
+        22139,
+        22144,
+        22343,
+        23333,
+        23340
+      ]
+    },
+    {
+      "name": "基本水能量",
+      "attributeCode": 3,
+      "attributeName": "水",
+      "rows": 51,
+      "attributeFilled": 11,
+      "attributeNull": 40,
+      "representativeId": 3,
+      "ids": [
+        3,
+        12,
+        3576,
+        3618,
+        3637,
+        3932,
+        5980,
+        7221,
+        8231,
+        8916,
+        8981,
+        10474,
+        11148,
+        11314,
+        11317,
+        12645,
+        12653,
+        13157,
+        13731,
+        13732,
+        14055,
+        14079,
+        15233,
+        15237,
+        15296,
+        15456,
+        15479,
+        16127,
+        16147,
+        16864,
+        18011,
+        21044,
+        21045,
+        21046,
+        21047,
+        21048,
+        21049,
+        21050,
+        21253,
+        21254,
+        21255,
+        21256,
+        21257,
+        21258,
+        21259,
+        21796,
+        22141,
+        22146,
+        22345,
+        23334,
+        23341
+      ]
+    },
+    {
+      "name": "基本雷能量",
+      "attributeCode": 4,
+      "attributeName": "雷",
+      "rows": 56,
+      "attributeFilled": 15,
+      "attributeNull": 41,
+      "representativeId": 4,
+      "ids": [
+        4,
+        13,
+        3577,
+        3619,
+        3638,
+        3881,
+        4044,
+        4055,
+        5344,
+        5355,
+        5981,
+        6028,
+        6039,
+        7231,
+        8060,
+        8917,
+        8982,
+        10868,
+        11149,
+        12452,
+        12456,
+        12499,
+        12646,
+        12654,
+        13158,
+        13902,
+        13905,
+        14056,
+        14080,
+        15297,
+        15457,
+        16128,
+        16148,
+        16865,
+        18012,
+        18359,
+        18360,
+        21051,
+        21052,
+        21053,
+        21054,
+        21055,
+        21056,
+        21057,
+        21260,
+        21261,
+        21262,
+        21263,
+        21264,
+        21265,
+        21266,
+        21797,
+        21849,
+        22346,
+        23335,
+        23342
+      ]
+    },
+    {
+      "name": "基本超能量",
+      "attributeCode": 5,
+      "attributeName": "超能力",
+      "rows": 69,
+      "attributeFilled": 11,
+      "attributeNull": 58,
+      "representativeId": 5,
+      "ids": [
+        5,
+        14,
+        3578,
+        3620,
+        3639,
+        3838,
+        5982,
+        8061,
+        8232,
+        8918,
+        8983,
+        11150,
+        12453,
+        12457,
+        12647,
+        12655,
+        13141,
+        13159,
+        13903,
+        13906,
+        14057,
+        14081,
+        15234,
+        15238,
+        15298,
+        15458,
+        16129,
+        16149,
+        16866,
+        18013,
+        18361,
+        18362,
+        21027,
+        21028,
+        21029,
+        21030,
+        21031,
+        21032,
+        21033,
+        21034,
+        21035,
+        21036,
+        21037,
+        21038,
+        21039,
+        21040,
+        21041,
+        21058,
+        21059,
+        21060,
+        21061,
+        21062,
+        21063,
+        21064,
+        21065,
+        21066,
+        21067,
+        21068,
+        21069,
+        21070,
+        21071,
+        21072,
+        21793,
+        21850,
+        22138,
+        22143,
+        22342,
+        23332,
+        23339
+      ]
+    },
+    {
+      "name": "基本斗能量",
+      "attributeCode": 6,
+      "attributeName": "格斗",
+      "rows": 36,
+      "attributeFilled": 11,
+      "attributeNull": 25,
+      "representativeId": 6,
+      "ids": [
+        6,
+        15,
+        3579,
+        3621,
+        3640,
+        3795,
+        5983,
+        7239,
+        8919,
+        8984,
+        10125,
+        10475,
+        11151,
+        12648,
+        12656,
+        13160,
+        13733,
+        13734,
+        14058,
+        14082,
+        15299,
+        15439,
+        15442,
+        15459,
+        16130,
+        16150,
+        16867,
+        18014,
+        18363,
+        18364,
+        21799,
+        22142,
+        22147,
+        22348,
+        23337,
+        23344
+      ]
+    },
+    {
+      "name": "基本恶能量",
+      "attributeCode": 7,
+      "attributeName": "恶",
+      "rows": 33,
+      "attributeFilled": 11,
+      "attributeNull": 22,
+      "representativeId": 7,
+      "ids": [
+        7,
+        16,
+        3580,
+        3622,
+        3641,
+        3746,
+        5984,
+        7240,
+        7773,
+        8920,
+        8985,
+        10126,
+        11152,
+        12649,
+        12657,
+        13161,
+        13735,
+        13736,
+        13904,
+        13907,
+        14059,
+        14083,
+        15300,
+        15460,
+        16131,
+        16151,
+        16868,
+        18015,
+        21798,
+        21851,
+        22347,
+        23336,
+        23343
+      ]
+    },
+    {
+      "name": "基本钢能量",
+      "attributeCode": 8,
+      "attributeName": "钢",
+      "rows": 37,
+      "attributeFilled": 11,
+      "attributeNull": 26,
+      "representativeId": 8,
+      "ids": [
+        8,
+        17,
+        3581,
+        3623,
+        3642,
+        3697,
+        5985,
+        8921,
+        8986,
+        10754,
+        10869,
+        11153,
+        12454,
+        12458,
+        12650,
+        12658,
+        13162,
+        13737,
+        13738,
+        14060,
+        14084,
+        15235,
+        15239,
+        15301,
+        15440,
+        15443,
+        15461,
+        16132,
+        16152,
+        16869,
+        18016,
+        18365,
+        18366,
+        21800,
+        22349,
+        23338,
+        23345
+      ]
+    },
+    {
+      "name": "基本妖能量",
+      "attributeCode": 9,
+      "attributeName": "妖精",
+      "rows": 5,
+      "attributeFilled": 4,
+      "attributeNull": 1,
+      "representativeId": 9,
+      "ids": [
+        9,
+        3582,
+        3624,
+        3643,
+        5986
+      ]
+    }
+  ],
+  "specialEnergies": [
+    {
+      "name": "双重无色能量",
+      "rows": 12,
+      "representativeId": 904,
+      "ids": [
+        904,
+        967,
+        1086,
+        1411,
+        1927,
+        3572,
+        3672,
+        3696,
+        3721,
+        3745,
+        3770,
+        3794
+      ],
+      "ruleText": "这张卡牌，可被视作2个【无】能量。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "纯充能（仅能量供给）"
+      ],
+      "energyGrantBase": "2个【无】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "双重涡轮能量",
+      "rows": 12,
+      "representativeId": 9181,
+      "ids": [
+        9181,
+        9428,
+        9911,
+        9960,
+        10059,
+        10118,
+        11145,
+        12639,
+        14237,
+        15139,
+        15229,
+        16897
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就被视作2个【无】能量。\n\n身上附有这张卡牌的宝可梦所使用的招式，给对手的宝可梦造成的伤害「-20」。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "减伤"
+      ],
+      "energyGrantBase": "2个【无】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "夜光能量",
+      "rows": 11,
+      "representativeId": 11954,
+      "ids": [
+        11954,
+        12107,
+        12220,
+        12447,
+        12450,
+        12640,
+        15441,
+        15444,
+        17641,
+        20669,
+        21958
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就被视作1个所有属性的能量。\n\n如果身上附着了这张卡牌的宝可梦，身上还附着了除这张卡牌以外的特殊能量的话，则这张卡牌被视作1个【无】能量。",
+      "ruleTextVariants": 4,
+      "classification": [
+        "多属性/全属性能量"
+      ],
+      "energyGrantBase": "1个所有属性的能量",
+      "energyGrantConditional": [
+        "若身上还附着除这张卡牌以外的特殊能量：这张卡牌被视作1个【无】能量"
+      ]
+    },
+    {
+      "name": "喷射能量",
+      "rows": 10,
+      "representativeId": 14368,
+      "ids": [
+        14368,
+        14519,
+        14634,
+        15138,
+        15228,
+        15585,
+        17640,
+        19543,
+        19766,
+        19937
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【无】能量。\n\n当将这张卡牌从手牌附着于备战宝可梦身上时，将该宝可梦与战斗宝可梦互换。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "触发式",
+        "换位"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "连击能量",
+      "rows": 8,
+      "representativeId": 6354,
+      "ids": [
+        6354,
+        6638,
+        6695,
+        6799,
+        7127,
+        8901,
+        8902,
+        12641
+      ],
+      "ruleText": "这张卡牌只能附着于「连击」宝可梦身上，如果这张卡牌附着于「连击」宝可梦之外的宝可梦身上的话，则将其放于弃牌区。\n\n只要这张卡牌，被附着于宝可梦身上，就被视作2个【水】【斗】2种属性的能量。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "多属性/全属性能量",
+        "附着限制"
+      ],
+      "energyGrantBase": "2个【水】【斗】属性能量（2种属性）",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "一击能量",
+      "rows": 7,
+      "representativeId": 6350,
+      "ids": [
+        6350,
+        6924,
+        6983,
+        7089,
+        7107,
+        8899,
+        12636
+      ],
+      "ruleText": "这张卡牌只能附着于「一击」宝可梦身上，如果这张卡牌附着于「一击」宝可梦之外的宝可梦身上的话，则将其放于弃牌区。\n\n只要这张卡牌，被附着于宝可梦身上，就被视作1个【斗】【恶】2种属性的能量，且身上附有这张卡牌的宝可梦使用的招式，给对手战斗宝可梦造成的伤害「+20」。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "多属性/全属性能量",
+        "增伤",
+        "附着限制"
+      ],
+      "energyGrantBase": "1个【斗】【恶】属性能量（2种属性）",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "薄雾能量",
+      "rows": 7,
+      "representativeId": 16370,
+      "ids": [
+        16370,
+        16598,
+        16771,
+        16963,
+        19544,
+        19767,
+        19938
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【无】能量。\n\n身上附着了这张卡牌的宝可梦，不受到对手宝可梦所使用的招式的效果影响。（已经受到的效果，不会消失。）",
+      "ruleTextVariants": 1,
+      "classification": [
+        "效果防护"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "幸运能量",
+      "rows": 6,
+      "representativeId": 7475,
+      "ids": [
+        7475,
+        7556,
+        8900,
+        15141,
+        15231,
+        15587
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【无】能量。\n\n身上附有这张卡牌的宝可梦，在战斗场上受到对手宝可梦的招式的伤害时，从自己的牌库上方抽取1张卡牌。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "抽牌"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "捕获能量",
+      "rows": 5,
+      "representativeId": 5238,
+      "ids": [
+        5238,
+        5279,
+        5324,
+        6352,
+        7108
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【无】能量。\n\n当把这张卡牌从手牌附着于宝可梦身上时，选择自己牌库中的1张【基础】宝可梦，放于备战区。并重洗牌库。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "检索",
+        "触发式"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "极光能量",
+      "rows": 5,
+      "representativeId": 4166,
+      "ids": [
+        4166,
+        4373,
+        4838,
+        5032,
+        6351
+      ],
+      "ruleText": "当要将这张卡牌，从手牌附着于宝可梦身上时，必须将自己的1张手牌放于弃牌区。\n\n只要这张卡牌，被附着于宝可梦身上，就可被视作1个所有属性的能量。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "多属性/全属性能量",
+        "触发式"
+      ],
+      "energyGrantBase": "1个所有属性的能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "汇流能量",
+      "rows": 5,
+      "representativeId": 8016,
+      "ids": [
+        8016,
+        8172,
+        10119,
+        13129,
+        13140
+      ],
+      "ruleText": "这张卡牌只能附着于「汇流」宝可梦身上，如果这张卡牌附着于「汇流」宝可梦之外的宝可梦身上的话，则将其放于弃牌区。\n\n只要这张卡牌，被附着于宝可梦身上，就可被视作1个所有属性的能量，且身上附有这张卡牌的宝可梦，不会受到对手宝可梦的特性的效果影响。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "多属性/全属性能量",
+        "附着限制",
+        "效果防护"
+      ],
+      "energyGrantBase": "1个所有属性的能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "火箭队能量",
+      "rows": 5,
+      "representativeId": 20173,
+      "ids": [
+        20173,
+        20436,
+        20634,
+        22060,
+        22137
+      ],
+      "ruleText": "这张卡牌只能附着于「火箭队的宝可梦」身上，如果这张卡牌附着于「火箭队的宝可梦」之外的宝可梦身上的话，则将其放于弃牌区。\n\n只要这张卡牌被附着于宝可梦身上，就被视作2个【超】【恶】2种属性的能量。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "多属性/全属性能量",
+        "附着限制"
+      ],
+      "energyGrantBase": "2个【超】【恶】属性能量（2种属性）",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "逆转能量",
+      "rows": 5,
+      "representativeId": 12786,
+      "ids": [
+        12786,
+        12936,
+        13051,
+        13328,
+        14238
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【无】能量。\n\n如果自己的剩余奖赏卡张数，比对手的剩余奖赏卡张数多的话，则这张卡牌，只要被附着于进化宝可梦身上（除「拥有规则的宝可梦」外），就被视作3个所有属性的能量。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "多属性/全属性能量"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": [
+        "若自己剩余奖赏卡张数比对手多，且附着于进化宝可梦（除「拥有规则的宝可梦」外）：被视作3个所有属性的能量"
+      ]
+    },
+    {
+      "name": "馈赠能量",
+      "rows": 5,
+      "representativeId": 10716,
+      "ids": [
+        10716,
+        10862,
+        11144,
+        12637,
+        14236
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【无】能量。\n\n身上附有这张卡牌的宝可梦，受到对手宝可梦的招式的伤害而【昏厥】时，从牌库上方抽取卡牌，直到自己的手牌变为7张为止。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "抽牌"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "双子能量",
+      "rows": 4,
+      "representativeId": 4524,
+      "ids": [
+        4524,
+        4587,
+        4703,
+        7126
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就被视作2个【无】能量。\n\n如果被附着于「宝可梦V・GX」身上的话，则被视作1个【无】能量。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "条件充能"
+      ],
+      "energyGrantBase": "2个【无】能量",
+      "energyGrantConditional": [
+        "若附着于「宝可梦V・GX」：被视作1个【无】能量"
+      ]
+    },
+    {
+      "name": "反击能量",
+      "rows": 4,
+      "representativeId": 581,
+      "ids": [
+        581,
+        635,
+        754,
+        7369
+      ],
+      "ruleText": "这张卡牌，可被视作1个【无】能量。\n\n当这张卡牌，被附着于自己的宝可梦（除「宝可梦GX・EX」外）身上时，如果自己的剩余奖赏卡张数比对手的剩余奖赏卡多的话，可被视作2个所有属性的能量。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "多属性/全属性能量",
+        "触发式"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": [
+        "若附着于自己的宝可梦（除「宝可梦GX・EX」外），且自己剩余奖赏卡张数比对手多：可被视作2个所有属性的能量"
+      ]
+    },
+    {
+      "name": "宝藏能量",
+      "rows": 4,
+      "representativeId": 7721,
+      "ids": [
+        7721,
+        7884,
+        15140,
+        15230
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【无】能量。\n\n在自己的回合，当从反面朝上的自己的奖赏卡中拿取了这张卡牌时，在加入手牌前，可将这张卡牌附着于自己的宝可梦身上。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "触发式"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "尖钉能量",
+      "rows": 4,
+      "representativeId": 20172,
+      "ids": [
+        20172,
+        20238,
+        20435,
+        20633
+      ],
+      "ruleText": "只要这张卡牌被附着于宝可梦身上，就被视作1个【无】能量。\n\n身上附着了这张卡牌的宝可梦在战斗场上受到对手宝可梦的招式的伤害时，给使用了招式的宝可梦身上放置2个伤害指示物。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "伤害指示物"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "彩虹能量",
+      "rows": 4,
+      "representativeId": 251,
+      "ids": [
+        251,
+        311,
+        431,
+        3573
+      ],
+      "ruleText": "当将这张卡牌从手牌使出附着于宝可梦身上时，给该宝可梦身上放置1个伤害指示物。只要这张卡牌，被附着于宝可梦身上，就可被视作1个所有属性的能量。\n\n如果没有被附着于宝可梦身上，则被视作1个【无】能量。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "多属性/全属性能量",
+        "触发式",
+        "伤害指示物"
+      ],
+      "energyGrantBase": "1个所有属性的能量",
+      "energyGrantConditional": [
+        "若没有被附着于宝可梦身上：被视作1个【无】能量"
+      ]
+    },
+    {
+      "name": "棱镜能量",
+      "rows": 4,
+      "representativeId": 22455,
+      "ids": [
+        22455,
+        22541,
+        22709,
+        22789
+      ],
+      "ruleText": "只要这张卡牌被附着于宝可梦身上，就被视作1个【无】能量。\n\n如果被附着于【基础】宝可梦身上的话，则被视作1个全部的属性的能量。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "多属性/全属性能量"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": [
+        "若附着于【基础】宝可梦：被视作1个全部的属性的能量"
+      ]
+    },
+    {
+      "name": "治疗能量",
+      "rows": 4,
+      "representativeId": 13293,
+      "ids": [
+        13293,
+        13444,
+        13560,
+        15586
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【无】能量。\n\n身上附着了这张卡牌的宝可梦不会陷入【睡眠】、【麻痹】、【混乱】状态，已经处于的【睡眠】、【麻痹】、【混乱】状态，也全部恢复。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "状态"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "V防守能量",
+      "rows": 3,
+      "representativeId": 11006,
+      "ids": [
+        11006,
+        11030,
+        11087
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【无】能量。\n\n身上附有这张卡牌的宝可梦，受到对手「宝可梦V」的招式的伤害「-30」。这个效果，无论身上附有多少张「V防守能量」，都不会叠加。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "减伤"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "三重加速能量",
+      "rows": 3,
+      "representativeId": 3197,
+      "ids": [
+        3197,
+        3239,
+        3373
+      ],
+      "ruleText": "这张卡牌，只能附着于进化宝可梦身上，附着的回合结束时将这张卡牌放于弃牌区。\n\n只要这张卡牌被附着于宝可梦身上就被视作3个【无】能量。\n\n（如果将这张卡牌附着于进化宝可梦之外的宝可梦身上的话，则将其放于弃牌区。）",
+      "ruleTextVariants": 1,
+      "classification": [
+        "附着限制",
+        "回合结束弃牌"
+      ],
+      "energyGrantBase": "3个【无】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "医疗能量",
+      "rows": 3,
+      "representativeId": 14786,
+      "ids": [
+        14786,
+        14936,
+        15051
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【无】能量。\n\n当将这张卡牌从手牌附着于宝可梦身上时，回复那只宝可梦「30」HP。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "回复",
+        "触发式"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "回力镖能量",
+      "rows": 3,
+      "representativeId": 17583,
+      "ids": [
+        17583,
+        17817,
+        17993
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【无】能量。\n\n如果因为身上附着了这张卡牌的宝可梦所使用的招式的效果，而导致这张卡牌被放于弃牌区的话，则在处理完招式的伤害和效果后，将这张卡牌附着回原来的宝可梦身上。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "特殊回收（招式弃牌后回附）"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "弱点防守能量",
+      "rows": 3,
+      "representativeId": 3467,
+      "ids": [
+        3467,
+        3505,
+        3554
+      ],
+      "ruleText": "这张卡牌可以被视为1个【无】能量。\n\n身上放有这张卡牌的宝可梦的弱点，全部消除。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "弱点消除"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "强力【无】能量",
+      "rows": 3,
+      "representativeId": 5545,
+      "ids": [
+        5545,
+        5671,
+        6353
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【无】能量。\n\n身上附有这张卡牌的【无】宝可梦所使用的招式，给对手的战斗宝可梦造成的伤害「+20」。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "增伤"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "循环能量",
+      "rows": 3,
+      "representativeId": 2542,
+      "ids": [
+        2542,
+        2586,
+        2720
+      ],
+      "ruleText": "这张卡牌可以被视为1个【无】能量。\n\n当这张卡牌，要被从场上放于弃牌区时，不会被放于弃牌区，而是被放回手牌。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "触发式"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "抽取能量",
+      "rows": 3,
+      "representativeId": 2870,
+      "ids": [
+        2870,
+        2913,
+        3047
+      ],
+      "ruleText": "这张卡牌可以被视为1个【无】能量。\n\n当把这张卡牌从手牌附着于宝可梦身上时，从自己的牌库上方抽取1张卡牌。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "抽牌",
+        "触发式"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "点火能量",
+      "rows": 3,
+      "representativeId": 22875,
+      "ids": [
+        22875,
+        23043,
+        23123
+      ],
+      "ruleText": "附着于宝可梦身上的这张卡牌将在自己的回合结束时被放于弃牌区。\n\n只要这张卡牌被附着于宝可梦身上，就被视作1个【无】能量。\n\n如果被附着于进化宝可梦身上的话，则被视作3个【无】能量。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "回合结束弃牌"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": [
+        "若附着于进化宝可梦：被视作3个【无】能量"
+      ]
+    },
+    {
+      "name": "组合能量【斗】【恶】【妖】",
+      "rows": 3,
+      "representativeId": 1503,
+      "ids": [
+        1503,
+        1531,
+        1574
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就可被视作1个【斗】【恶】【妖】3种属性的能量。\n\n如果没有被附着于宝可梦身上，则被视作1个【无】能量。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "多属性/全属性能量"
+      ],
+      "energyGrantBase": "1个【斗】【恶】【妖】3种属性的能量",
+      "energyGrantConditional": [
+        "若没有被附着于宝可梦身上：被视作1个【无】能量"
+      ]
+    },
+    {
+      "name": "组合能量【草】【火】【水】",
+      "rows": 3,
+      "representativeId": 1501,
+      "ids": [
+        1501,
+        1529,
+        1572
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就可被视作1个【草】【火】【水】3种属性的能量。\n\n如果没有被附着于宝可梦身上，则被视作1个【无】能量。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "多属性/全属性能量"
+      ],
+      "energyGrantBase": "1个【草】【火】【水】3种属性的能量",
+      "energyGrantConditional": [
+        "若没有被附着于宝可梦身上：被视作1个【无】能量"
+      ]
+    },
+    {
+      "name": "组合能量【雷】【超】【钢】",
+      "rows": 3,
+      "representativeId": 1502,
+      "ids": [
+        1502,
+        1530,
+        1573
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就可被视作1个【雷】【超】【钢】3种属性的能量。\n\n如果没有被附着于宝可梦身上，则被视作1个【无】能量。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "多属性/全属性能量"
+      ],
+      "energyGrantBase": "1个【雷】【超】【钢】3种属性的能量",
+      "energyGrantConditional": [
+        "若没有被附着于宝可梦身上：被视作1个【无】能量"
+      ]
+    },
+    {
+      "name": "螺旋能量",
+      "rows": 3,
+      "representativeId": 7474,
+      "ids": [
+        7474,
+        7555,
+        12638
+      ],
+      "ruleText": "这张卡牌只能附着于「连击」宝可梦身上，如果这张卡牌附着于「连击」宝可梦之外的宝可梦身上的话，则将其放于弃牌区。\n\n只要这张卡牌，被附着于宝可梦身上，就可被视作1个所有属性的能量，身上附有这张卡牌的宝可梦不会陷入【麻痹】状态，已经处于的【麻痹】状态，也全部恢复。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "多属性/全属性能量",
+        "状态",
+        "附着限制"
+      ],
+      "energyGrantBase": "1个所有属性的能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "冲击能量",
+      "rows": 2,
+      "representativeId": 7473,
+      "ids": [
+        7473,
+        7554
+      ],
+      "ruleText": "这张卡牌只能附着于「一击」宝可梦身上，如果这张卡牌附着于「一击」宝可梦之外的宝可梦身上的话，则将其放于弃牌区。\n\n只要这张卡牌，被附着于宝可梦身上，就可被视作1个所有属性的能量，身上附有这张卡牌的宝可梦不会陷入【中毒】状态，已经处于的【中毒】状态，也全部恢复。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "多属性/全属性能量",
+        "状态",
+        "附着限制"
+      ],
+      "energyGrantBase": "1个所有属性的能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "岩石【斗】能量",
+      "rows": 2,
+      "representativeId": 5544,
+      "ids": [
+        5544,
+        5670
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【斗】能量。\n\n身上附有这张卡牌的【斗】宝可梦，受到对手宝可梦的招式的伤害「-20」。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "减伤"
+      ],
+      "energyGrantBase": "1个【斗】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "惊悚【超】能量",
+      "rows": 2,
+      "representativeId": 5237,
+      "ids": [
+        5237,
+        5323
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就会被视作1个【超】能量。\n\n身上附有这张卡牌的【超】宝可梦，在战斗场上受到对手宝可梦的招式的伤害时，给使用了招式的宝可梦身上放置2个伤害指示物。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "伤害指示物"
+      ],
+      "energyGrantBase": "1个【超】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "新冲天能量",
+      "rows": 2,
+      "representativeId": 16369,
+      "ids": [
+        16369,
+        20668
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【无】能量。\n\n如果被附着于【2阶进化】宝可梦身上的话，则被视作2个所有属性的能量。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "多属性/全属性能量"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": [
+        "若附着于【2阶进化】宝可梦：被视作2个所有属性的能量"
+      ]
+    },
+    {
+      "name": "涂层【钢】能量",
+      "rows": 2,
+      "representativeId": 6098,
+      "ids": [
+        6098,
+        6165
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就会被视作1个【钢】能量。\n\n身上附有这张卡牌的【钢】宝可梦的弱点，全部消除。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "弱点消除"
+      ],
+      "energyGrantBase": "1个【钢】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "清洗【水】能量",
+      "rows": 2,
+      "representativeId": 5785,
+      "ids": [
+        5785,
+        5911
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【水】能量。\n\n身上附有这张卡牌的【水】宝可梦，不受到对手宝可梦所使用的招式的效果影响。（已经受到的效果，不会消失。）",
+      "ruleTextVariants": 1,
+      "classification": [
+        "效果防护"
+      ],
+      "energyGrantBase": "1个【水】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "滋养能量",
+      "rows": 2,
+      "representativeId": 10434,
+      "ids": [
+        10434,
+        10585
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【无】能量。\n\n每当身上附有这张卡牌的「宝可梦V」，进化成从手牌使出的宝可梦时，回复那只宝可梦「100」点HP。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "回复",
+        "触发式"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "潜行【恶】能量",
+      "rows": 2,
+      "representativeId": 5786,
+      "ids": [
+        5786,
+        5912
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【恶】能量。\n\n身上附有这张卡牌的【恶】宝可梦的【撤退】所需能量，全部消除。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "撤退零化"
+      ],
+      "energyGrantBase": "1个【恶】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "瞬移能量",
+      "rows": 2,
+      "representativeId": 582,
+      "ids": [
+        582,
+        755
+      ],
+      "ruleText": "这张卡牌，可被视作1个【无】能量。\n\n当将这张卡牌从手牌使出附着于战斗宝可梦身上时，将该宝可梦与备战宝可梦互换。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "触发式",
+        "换位"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "芳香【草】能量",
+      "rows": 2,
+      "representativeId": 6097,
+      "ids": [
+        6097,
+        6164
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就会被视作1个【草】能量。\n\n身上附有这张卡牌的【草】宝可梦，不会陷入特殊状态，已经处于的特殊状态，也全部恢复。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "状态"
+      ],
+      "energyGrantBase": "1个【草】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "记忆能量",
+      "rows": 2,
+      "representativeId": 906,
+      "ids": [
+        906,
+        1087
+      ],
+      "ruleText": "这张卡牌，可被视作1个【无】能量。\n\n身上放有这张卡牌的宝可梦，可以使用所有进化前拥有的招式。[需要满足使用招式所需能量。]",
+      "ruleTextVariants": 1,
+      "classification": [
+        "招式继承"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "遗赠能量",
+      "rows": 2,
+      "representativeId": 17584,
+      "ids": [
+        17584,
+        19545
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就被视作1个所有属性的能量。\n \n身上附着了这张卡牌的宝可梦，受到对手宝可梦的招式的伤害而【昏厥】时，对手拿取的奖赏卡将减少1张。对战中，自己的「遗赠能量」的这个效果，只会生效1次。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "多属性/全属性能量"
+      ],
+      "energyGrantBase": "1个所有属性的能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "高温【火】能量",
+      "rows": 2,
+      "representativeId": 5235,
+      "ids": [
+        5235,
+        5321
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就会被视作1个【火】能量。\n\n身上附有这张卡牌的【火】宝可梦的最大HP增加「20」点。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "HP上限"
+      ],
+      "energyGrantBase": "1个【火】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "高速【雷】能量",
+      "rows": 2,
+      "representativeId": 5236,
+      "ids": [
+        5236,
+        5322
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就会被视作1个【雷】能量。\n\n当把这张卡牌从手牌附着于【雷】宝可梦身上时，从自己的牌库上方抽取2张卡牌。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "抽牌",
+        "触发式"
+      ],
+      "energyGrantBase": "1个【雷】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "富裕能量",
+      "rows": 1,
+      "representativeId": 18778,
+      "ids": [
+        18778
+      ],
+      "ruleText": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【无】能量。 \n\n当将这张卡牌从手牌附着于宝可梦身上时，从自己牌库上方抽取4张卡牌。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "抽牌",
+        "触发式"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": []
+    },
+    {
+      "name": "异兽能量◇",
+      "rows": 1,
+      "representativeId": 250,
+      "ids": [
+        250
+      ],
+      "ruleText": "这张卡牌，可被视作1个【无】能量。\n\n这张卡牌，当被附着于自己的「究极异兽」身上时，可被视作1个所有属性的能量，身上附有这张卡牌的「究极异兽」所使用的招式，给对手的战斗宝可梦造成的伤害「+30」。|在1副卡组中只能放入1张同名的◇（棱镜之星）卡。这张卡牌不会被放入弃牌区，而会被放入放逐区。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "多属性/全属性能量",
+        "增伤",
+        "触发式",
+        "放逐区",
+        "卡组限制"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": [
+        "若附着于自己的「究极异兽」：被视作1个所有属性的能量"
+      ]
+    },
+    {
+      "name": "超提升能量◇",
+      "rows": 1,
+      "representativeId": 905,
+      "ids": [
+        905
+      ],
+      "ruleText": "这张卡牌，可被视作1个【无】能量。\n\n只要这张卡牌，被附着于【2阶进化】宝可梦身上，就可被视作1个所有属性的能量。如果在自己场上有3只以上（包含3只）【2阶进化】宝可梦的话，则可被视作4个所有属性的能量。|在1副卡组中只能放入1张同名的◇（棱镜之星）卡。这张卡牌不会被放入弃牌区，而会被放入放逐区。",
+      "ruleTextVariants": 1,
+      "classification": [
+        "多属性/全属性能量",
+        "放逐区",
+        "卡组限制"
+      ],
+      "energyGrantBase": "1个【无】能量",
+      "energyGrantConditional": [
+        "若附着于【2阶进化】宝可梦：被视作1个所有属性的能量",
+        "若自己场上有3只以上（包含3只）【2阶进化】宝可梦：被视作4个所有属性的能量"
+      ]
+    }
+  ],
+  "specialClassification": {
+    "official": false,
+    "disclaimer": "非官方分类：分析者按 ruleText 关键词/句式做的启发式标签，仅供检索，不可当官方规则；多标签、可重叠、合计大于 51。",
+    "categories": [
+      {
+        "label": "多属性/全属性能量",
+        "criteria": "关键词：ruleText 含「所有属性」「全部的属性」或「种属性」",
+        "nameCount": 19,
+        "rowCount": 78,
+        "names": [
+          "一击能量",
+          "冲击能量",
+          "反击能量",
+          "夜光能量",
+          "异兽能量◇",
+          "彩虹能量",
+          "新冲天能量",
+          "极光能量",
+          "棱镜能量",
+          "汇流能量",
+          "火箭队能量",
+          "组合能量【斗】【恶】【妖】",
+          "组合能量【草】【火】【水】",
+          "组合能量【雷】【超】【钢】",
+          "螺旋能量",
+          "超提升能量◇",
+          "连击能量",
+          "逆转能量",
+          "遗赠能量"
+        ]
+      },
+      {
+        "label": "增伤",
+        "criteria": "关键词：ruleText 含「伤害「+」",
+        "nameCount": 3,
+        "rowCount": 11,
+        "names": [
+          "一击能量",
+          "异兽能量◇",
+          "强力【无】能量"
+        ]
+      },
+      {
+        "label": "减伤",
+        "criteria": "关键词：ruleText 含「伤害「-」",
+        "nameCount": 3,
+        "rowCount": 17,
+        "names": [
+          "V防守能量",
+          "双重涡轮能量",
+          "岩石【斗】能量"
+        ]
+      },
+      {
+        "label": "回复",
+        "criteria": "关键词：ruleText 含「回复」",
+        "nameCount": 2,
+        "rowCount": 5,
+        "names": [
+          "医疗能量",
+          "滋养能量"
+        ]
+      },
+      {
+        "label": "状态",
+        "criteria": "关键词：ruleText 含「状态」",
+        "nameCount": 4,
+        "rowCount": 11,
+        "names": [
+          "冲击能量",
+          "治疗能量",
+          "芳香【草】能量",
+          "螺旋能量"
+        ]
+      },
+      {
+        "label": "抽牌",
+        "criteria": "关键词：ruleText 含「抽取」",
+        "nameCount": 5,
+        "rowCount": 17,
+        "names": [
+          "富裕能量",
+          "幸运能量",
+          "抽取能量",
+          "馈赠能量",
+          "高速【雷】能量"
+        ]
+      },
+      {
+        "label": "检索",
+        "criteria": "关键词：ruleText 含「选择自己牌库」",
+        "nameCount": 1,
+        "rowCount": 5,
+        "names": [
+          "捕获能量"
+        ]
+      },
+      {
+        "label": "附着限制",
+        "criteria": "关键词：ruleText 含「只能附着于」",
+        "nameCount": 7,
+        "rowCount": 33,
+        "names": [
+          "一击能量",
+          "三重加速能量",
+          "冲击能量",
+          "汇流能量",
+          "火箭队能量",
+          "螺旋能量",
+          "连击能量"
+        ]
+      },
+      {
+        "label": "触发式",
+        "criteria": "关键词：ruleText 含「当…时」句式",
+        "nameCount": 14,
+        "rowCount": 49,
+        "names": [
+          "医疗能量",
+          "反击能量",
+          "喷射能量",
+          "宝藏能量",
+          "富裕能量",
+          "异兽能量◇",
+          "彩虹能量",
+          "循环能量",
+          "抽取能量",
+          "捕获能量",
+          "极光能量",
+          "滋养能量",
+          "瞬移能量",
+          "高速【雷】能量"
+        ]
+      },
+      {
+        "label": "换位",
+        "criteria": "关键词：ruleText 含「互换」",
+        "nameCount": 2,
+        "rowCount": 12,
+        "names": [
+          "喷射能量",
+          "瞬移能量"
+        ]
+      },
+      {
+        "label": "弱点消除",
+        "criteria": "关键词：ruleText 含「弱点」",
+        "nameCount": 2,
+        "rowCount": 5,
+        "names": [
+          "弱点防守能量",
+          "涂层【钢】能量"
+        ]
+      },
+      {
+        "label": "撤退零化",
+        "criteria": "关键词：ruleText 含「撤退」",
+        "nameCount": 1,
+        "rowCount": 2,
+        "names": [
+          "潜行【恶】能量"
+        ]
+      },
+      {
+        "label": "伤害指示物",
+        "criteria": "关键词：ruleText 含「伤害指示物」",
+        "nameCount": 3,
+        "rowCount": 10,
+        "names": [
+          "尖钉能量",
+          "彩虹能量",
+          "惊悚【超】能量"
+        ]
+      },
+      {
+        "label": "回合结束弃牌",
+        "criteria": "关键词：ruleText 含「回合结束」",
+        "nameCount": 2,
+        "rowCount": 6,
+        "names": [
+          "三重加速能量",
+          "点火能量"
+        ]
+      },
+      {
+        "label": "放逐区",
+        "criteria": "关键词：ruleText 含「放逐区」",
+        "nameCount": 2,
+        "rowCount": 2,
+        "names": [
+          "异兽能量◇",
+          "超提升能量◇"
+        ]
+      },
+      {
+        "label": "卡组限制",
+        "criteria": "关键词：ruleText 含「1副卡组中只能放入」",
+        "nameCount": 2,
+        "rowCount": 2,
+        "names": [
+          "异兽能量◇",
+          "超提升能量◇"
+        ]
+      },
+      {
+        "label": "效果防护",
+        "criteria": "关键词：ruleText 含「不受到」或「不会受到」",
+        "nameCount": 3,
+        "rowCount": 14,
+        "names": [
+          "汇流能量",
+          "清洗【水】能量",
+          "薄雾能量"
+        ]
+      },
+      {
+        "label": "HP上限",
+        "criteria": "关键词：ruleText 含「最大HP」",
+        "nameCount": 1,
+        "rowCount": 2,
+        "names": [
+          "高温【火】能量"
+        ]
+      }
+    ],
+    "supplementaryTags": [
+      {
+        "name": "双重无色能量",
+        "tags": [
+          "纯充能（仅能量供给）"
+        ]
+      },
+      {
+        "name": "双子能量",
+        "tags": [
+          "条件充能"
+        ]
+      },
+      {
+        "name": "回力镖能量",
+        "tags": [
+          "特殊回收（招式弃牌后回附）"
+        ]
+      },
+      {
+        "name": "记忆能量",
+        "tags": [
+          "招式继承"
+        ]
+      }
+    ],
+    "untaggedAfterKeywordRules": [
+      "双重无色能量",
+      "双子能量",
+      "回力镖能量",
+      "记忆能量"
+    ]
+  },
+  "specialEnergyGrant": {
+    "note": "特殊能量核心句式是「当作几个什么属性能量」：51/51 个去重名、201/201 行的 ruleText 都含「视作/视为」。必须读原文，因为有无条件、条件式、附加限制三层。",
+    "namesWithGrantWording": 51,
+    "rowsWithGrantWording": 201,
+    "namesWithConditionalGrant": 13,
+    "conditionalGrantNames": [
+      "夜光能量",
+      "逆转能量",
+      "双子能量",
+      "反击能量",
+      "彩虹能量",
+      "棱镜能量",
+      "点火能量",
+      "组合能量【斗】【恶】【妖】",
+      "组合能量【草】【火】【水】",
+      "组合能量【雷】【超】【钢】",
+      "新冲天能量",
+      "超提升能量◇",
+      "异兽能量◇"
+    ],
+    "grantFormCountsByName": {
+      "多属性或全属性（关键词并集）": 19,
+      "多属性（2-3种具体属性）": 6,
+      "全属性（所有属性/全部的属性）": 13
+    }
+  },
+  "ruleEvidence": {
+    "scopeNote": "cards.sqlite3 只有卡牌印刷数据，没有规则书/规则表。以下全为全库 detail_json.ruleText 的文本证据（计数按 567 张能量卡统计）与反证（全库检索 0 命中）。",
+    "keywordCounts": [
+      {
+        "term": "被附着于宝可梦身上",
+        "rows": 170,
+        "names": 42
+      },
+      {
+        "term": "附着",
+        "rows": 181,
+        "names": 47
+      },
+      {
+        "term": "被附着于",
+        "rows": 176,
+        "names": 45
+      },
+      {
+        "term": "从手牌附着",
+        "rows": 29,
+        "names": 7
+      },
+      {
+        "term": "从手牌使出",
+        "rows": 8,
+        "names": 3
+      },
+      {
+        "term": "只能附着于",
+        "rows": 33,
+        "names": 7
+      },
+      {
+        "term": "回合结束",
+        "rows": 6,
+        "names": 2
+      },
+      {
+        "term": "放于弃牌区",
+        "rows": 47,
+        "names": 11
+      },
+      {
+        "term": "放逐区",
+        "rows": 2,
+        "names": 2
+      },
+      {
+        "term": "所有属性",
+        "rows": 45,
+        "names": 12
+      },
+      {
+        "term": "全部的属性",
+        "rows": 4,
+        "names": 1
+      },
+      {
+        "term": "种属性",
+        "rows": 29,
+        "names": 6
+      },
+      {
+        "term": "视作/视为（正则）",
+        "rows": 201,
+        "names": 51
+      }
+    ],
+    "quotes": [
+      {
+        "topic": "附着后视作能量（特殊能量）",
+        "name": "薄雾能量",
+        "id": 16370,
+        "quote": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【无】能量。"
+      },
+      {
+        "topic": "附着限定（「连击」）",
+        "name": "连击能量",
+        "id": 6354,
+        "quote": "这张卡牌只能附着于「连击」宝可梦身上，如果这张卡牌附着于「连击」宝可梦之外的宝可梦身上的话，则将其放于弃牌区。"
+      },
+      {
+        "topic": "从手牌附着触发",
+        "name": "抽取能量",
+        "id": 2870,
+        "quote": "当把这张卡牌从手牌附着于宝可梦身上时，从自己的牌库上方抽取1张卡牌。"
+      },
+      {
+        "topic": "回合结束弃牌",
+        "name": "点火能量",
+        "id": 22875,
+        "quote": "附着于宝可梦身上的这张卡牌将在自己的回合结束时被放于弃牌区。"
+      },
+      {
+        "topic": "未附着状态",
+        "name": "彩虹能量",
+        "id": 251,
+        "quote": "如果没有被附着于宝可梦身上，则被视作1个【无】能量。"
+      },
+      {
+        "topic": "从手牌附着代价",
+        "name": "极光能量",
+        "id": 4166,
+        "quote": "当要将这张卡牌，从手牌附着于宝可梦身上时，必须将自己的1张手牌放于弃牌区。"
+      },
+      {
+        "topic": "附着于进化宝可梦才有加成",
+        "name": "三重加速能量",
+        "id": 3197,
+        "quote": "这张卡牌，只能附着于进化宝可梦身上，附着的回合结束时将这张卡牌放于弃牌区。"
+      },
+      {
+        "topic": "◇卡组限制（仅2张能量卡有）",
+        "name": "异兽能量◇",
+        "id": 250,
+        "quote": "在1副卡组中只能放入1张同名的◇（棱镜之星）卡。这张卡牌不会被放入弃牌区，而会被放入放逐区。"
+      },
+      {
+        "topic": "◇卡组限制（仅2张能量卡有）",
+        "name": "超提升能量◇",
+        "id": 905,
+        "quote": "在1副卡组中只能放入1张同名的◇（棱镜之星）卡。这张卡牌不会被放入弃牌区，而会被放入放逐区。"
+      }
+    ],
+    "absence": [
+      {
+        "claim": "「特殊能量每副卡组最多4张」之类文本",
+        "found": false,
+        "searched": [
+          "特殊能量卡",
+          "特殊能量卡牌",
+          "特殊能量最多",
+          "特殊能量每副",
+          "每副卡组",
+          "特殊能量+卡组",
+          "特殊能量+4张"
+        ],
+        "hits": 0,
+        "note": "全库 21,696 行 ruleText 检索；「特殊能量」单独出现 60 行，全部是其他卡牌效果（拆除/回收等），无卡组构筑限制句。"
+      },
+      {
+        "claim": "「每回合只能从手牌附着1张能量」之类通用附着规则",
+        "found": false,
+        "searched": [
+          "1回合只能",
+          "一回合只能",
+          "每回合只能",
+          "只能附着1张",
+          "能量卡只能"
+        ],
+        "hits": 0,
+        "note": "全库 ruleText 无命中；数据是卡面文本，不含规则书。"
+      },
+      {
+        "claim": "「同名卡最多4张」之类通用同名限制",
+        "found": false,
+        "searched": [
+          "同名卡",
+          "同名的卡",
+          "同名卡牌",
+          "最多4张+卡组"
+        ],
+        "hits": 0
+      },
+      {
+        "claim": "唯一能量相关卡组限制 = ◇ 棱镜之星：1副卡组中只能放入1张同名◇",
+        "found": true,
+        "hits": 2,
+        "names": [
+          "异兽能量◇",
+          "超提升能量◇"
+        ],
+        "note": "「1副卡组中只能放入」全库 49 行：宝可梦38、训练家9、能量2（恰好这两张◇）。"
+      }
+    ],
+    "structureFacts": {
+      "basicRuleTextEmpty": {
+        "rows": 366,
+        "total": 366
+      },
+      "specialRuleTextPresent": {
+        "rows": 201,
+        "total": 201
+      },
+      "ruleTextHasPipe": {
+        "rows": 2,
+        "names": [
+          "异兽能量◇",
+          "超提升能量◇"
+        ],
+        "note": "只有这两张有 '|' 分段；其余多为 \\n\\n 分段"
+      },
+      "ruleTextNewlines": {
+        "rows": 187
+      }
+    }
+  },
+  "dataQuality": {
+    "attribute": {
+      "nullAll": 471,
+      "totalAll": 567,
+      "nullPctAll": 83.07,
+      "nullBasic": 270,
+      "totalBasic": 366,
+      "nullPctBasic": 73.77,
+      "nullSpecial": 201,
+      "totalSpecial": 201,
+      "nullPctSpecial": 100.0,
+      "nonNullAll": 96,
+      "nonNullPctAll": 16.93,
+      "distinctValues": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "note": "attribute 是 JSON 字符串；无 10/11（龙/无色）取值。"
+    },
+    "attributeVsName": {
+      "checkedNonNull": 96,
+      "mismatch": 0,
+      "note": "96 个非空 attribute 全部等于按卡名从 BASIC_ENERGY_ATTRIBUTES 推出的值；270 个空 attribute 用名称映射可补（9/9 名覆盖，无歧义）。"
+    },
+    "energyType": {
+      "conflicts": 0,
+      "pairs": [
+        {
+          "energyType": "1",
+          "energyTypeText": "基本能量",
+          "rows": 366
+        },
+        {
+          "energyType": "2",
+          "energyTypeText": "特殊能量",
+          "rows": 201
+        }
+      ],
+      "note": "两字段 567/567 全有值，只有两种组合；isBasicEnergyPayload 的 OR 与 energyType===1 的结果一致（366）。"
+    },
+    "ruleText": {
+      "basicEmpty": 366,
+      "specialFilled": 201,
+      "note": "ruleText 非空恰好 201=全部特殊能量，基本能量全部为空。"
+    },
+    "ruleTextVariants": {
+      "namesWithMultipleRawTexts": [
+        "夜光能量"
+      ],
+      "variants": 4,
+      "detail": "夜光能量 4 个原文变体：3 个仅空白/换行差异，1 个漏字（漏「的」「还」）。同一张卡同文不同空白会破坏字符串去重，需先 normalize。",
+      "distinctRawAll": 56,
+      "distinctAfterWhitespaceNorm": 52
+    },
+    "unicode": {
+      "energySubset": {
+        "U+200C": 0,
+        "U+200B": 0,
+        "U+FEFF": 0,
+        "U+00A0": 0,
+        "U+3000": 0
+      },
+      "wholeDb": {
+        "U+200C_rows": 59,
+        "U+200C_ruleText_rows": 47,
+        "U+3000_rows": 18,
+        "breakdown": {
+          "ruleText_rows": 47,
+          "cardName_rows": 1,
+          "other_nested_rows_note": "skills[].desc 5, skills[].name 3, abilityItemList[].abilityText 3, abilityItemList[].abilityName 3 (field occurrences)"
+        }
+      },
+      "note": "全库 59 行 detail_json 含 U+200C（ruleText 47 行、cardName 1 行，其余在 skills/ability 嵌套文本），能量子集 0 命中——不影响能量卡；通用清洗仍建议。"
+    },
+    "other": {
+      "emptyRuleTextCount": 366,
+      "noneSentinel": 0,
+      "nameWhitespace": 0,
+      "duplicateNameAcrossBasicSpecial": 0,
+      "printCountRange": {
+        "min": 1,
+        "max": 69
+      },
+      "singlePrintSpecialNames": [
+        "富裕能量",
+        "异兽能量◇",
+        "超提升能量◇"
+      ]
+    }
+  },
+  "suggestedFields": {
+    "direct": [
+      {
+        "field": "id",
+        "source": "cards.id (INTEGER PK)",
+        "use": "印刷版本主键，直接引用",
+        "note": "567 个能量行 id 唯一"
+      },
+      {
+        "field": "name",
+        "source": "cards.name = detail_json.cardName",
+        "use": "卡名，映射/统计分组键",
+        "note": "60 个去重名；与 detail_json.cardName 567/567 相同"
+      },
+      {
+        "field": "cardType / cardTypeText",
+        "source": "detail_json.cardType / cardTypeText",
+        "use": "筛能量卡：cardType==='3' ⇔ cardTypeText==='能量'",
+        "note": "567 行全部一致"
+      },
+      {
+        "field": "energyType / energyTypeText",
+        "source": "detail_json.energyType / energyTypeText",
+        "use": "能量子类：'1'/'基本能量'=基本，'2'/'特殊能量'=特殊；直接可用",
+        "note": "567/567 有值、两列完全一致"
+      },
+      {
+        "field": "ruleText",
+        "source": "detail_json.ruleText",
+        "use": "特殊能量唯一的效果正文来源；按 | 与换行拆段",
+        "note": "201/201 特殊非空；基本 0/366；注意 夜光能量 4 原文变体"
+      },
+      {
+        "field": "collectionNumber / rarityText / regulationMarkText / commodityCode / yorenCode",
+        "source": "detail_json 同名字段",
+        "use": "展示、检索、分组",
+        "note": "能量 567 全覆盖（regulationMarkText 524/567）"
+      },
+      {
+        "field": "illustratorName",
+        "source": "detail_json.illustratorName",
+        "use": "展示（画师）",
+        "note": "仅 8/366 基本能量有，特殊无"
+      }
+    ],
+    "derived": [
+      {
+        "field": "isBasicEnergy",
+        "how": "isBasicEnergyPayload(raw,'3')：cleanText(energyType)==='1' || cleanText(energyTypeText)==='基本能量'（server/src/lib/cardDetail.ts:53-58）",
+        "note": "全量 366 true / 201 false；两条件无冲突"
+      },
+      {
+        "field": "energyKind",
+        "how": "deckOrderFacts.ts energyKindFor：isBasicEnergyPayload→'basic'；energyType==='2'||energyTypeText==='特殊能量'→'special'；否则 null（79-82行）",
+        "note": "567 全覆盖"
+      },
+      {
+        "field": "attributeCode（effectiveAttribute）",
+        "how": "基本能量：先 BASIC_ENERGY_ATTRIBUTES.get(name.trim())（deckOrderFacts.ts:35-39 九项），无命中再取 detail_json.attribute；特殊能量不补（attribute=null）",
+        "note": "名称映射 9/9 名；96 个非空值 96/96 与映射一致；270 空值靠映射补 → 366/366 有属性"
+      },
+      {
+        "field": "attributeName",
+        "how": "用 attributeCode 查 client/src/lib/ptcg.ts ENERGY_LIST 的 code→name（1草 2火 3水 4雷 5超能力 6格斗 7恶 8钢 9妖精 10龙 11无色）",
+        "note": "1-9 有基本能量名，10/11 无能量"
+      },
+      {
+        "field": "energyGrantBase / energyGrantConditional",
+        "how": "仅特殊能量：人工从 ruleText 摘「当作几个什么属性能量」的原文要点（如 2个【无】能量）",
+        "note": "非官方；51/51 有；13 名有条件式；仅展示用，不可当结构化官方数据"
+      },
+      {
+        "field": "specialEffectTags",
+        "how": "仅特殊能量：按 ruleText 关键词的启发式标签（多属性/全属性等），见 specialClassification",
+        "note": "明确标注 non-official，多标签"
+      }
+    ],
+    "doNotUse": [
+      "不要用 attribute 判特殊能量属性：201/201 为 null，特殊能量的『当作…属性』只在 ruleText 文字里。",
+      "不要用 specialCard 当能量分类：能量里仅 32/201 有，值为 1/2/3/4/9，00-data-dictionary 明确 1/2/3 未确认、不可作规则判定；4 才是 ◇。",
+      "不要用 featureFlag / regulationMark 做规则判定（缺漏多，语义非规则）。",
+      "不要用 energyTypeText 单独判定（应与 energyType 数值同时 OR，照 isBasicEnergyPayload 原实现）。"
+    ]
+  },
+  "sqlEvidence": [
+    {
+      "id": "A1",
+      "desc": "总行数 / 能量行 / 能量去重名",
+      "sql": "SELECT COUNT(*) AS all_cards FROM cards; SELECT COUNT(*) AS energy_rows FROM cards WHERE json_extract(detail_json,'$.cardType')='3'; SELECT COUNT(DISTINCT name) AS energy_names FROM cards WHERE json_extract(detail_json,'$.cardType')='3';",
+      "result": "21696 | 567 | 60"
+    },
+    {
+      "id": "A2",
+      "desc": "基本 vs 特殊（含跨表）",
+      "sql": "SELECT json_extract(detail_json,'$.energyType') AS energyType, json_extract(detail_json,'$.energyTypeText') AS energyTypeText, COUNT(*) AS rows, COUNT(DISTINCT name) AS names FROM cards WHERE json_extract(detail_json,'$.cardType')='3' GROUP BY 1,2 ORDER BY 1;",
+      "result": "1 | 基本能量 | 366 | 9 ; 2 | 特殊能量 | 201 | 51"
+    },
+    {
+      "id": "A3",
+      "desc": "属性分布（全部）",
+      "sql": "SELECT COALESCE(json_extract(detail_json,'$.attribute'),'NULL') AS attribute, COUNT(*) AS n FROM cards WHERE json_extract(detail_json,'$.cardType')='3' GROUP BY 1 ORDER BY CAST(attribute AS INTEGER);",
+      "result": "NULL 471; 1 11; 2 11; 3 11; 4 15; 5 11; 6 11; 7 11; 8 11; 9 4"
+    },
+    {
+      "id": "A4",
+      "desc": "基本能量 名字→属性（含非空/空数）",
+      "sql": "SELECT name, json_extract(detail_json,'$.attribute') AS attribute, COUNT(*) AS n, SUM(CASE WHEN json_extract(detail_json,'$.attribute') IS NULL THEN 1 ELSE 0 END) AS nulls FROM cards WHERE json_extract(detail_json,'$.cardType')='3' AND json_extract(detail_json,'$.energyType')='1' GROUP BY 1,2 ORDER BY CAST(attribute AS INTEGER);",
+      "result": "见 §2.1 表（9 行）"
+    },
+    {
+      "id": "A5",
+      "desc": "ruleText 非空按类",
+      "sql": "SELECT json_extract(detail_json,'$.energyType') et, COUNT(*) n, SUM(CASE WHEN TRIM(COALESCE(json_extract(detail_json,'$.ruleText'),''))<>'' THEN 1 ELSE 0 END) AS nonempty FROM cards WHERE json_extract(detail_json,'$.cardType')='3' GROUP BY 1;",
+      "result": "1|366|0 ; 2|201|201"
+    },
+    {
+      "id": "A6",
+      "desc": "ruleText 原文变体（同名）",
+      "sql": "SELECT name, c, COUNT(*) AS names FROM (SELECT name, COUNT(*) AS c FROM (SELECT DISTINCT name, json_extract(detail_json,'$.ruleText') AS rt FROM cards WHERE json_extract(detail_json,'$.cardType')='3' AND json_extract(detail_json,'$.energyType')='2') GROUP BY name) GROUP BY c ORDER BY c DESC;",
+      "result": "1 个名字有 4 个原文变体（夜光能量），其余 50 个名字 1 个"
+    },
+    {
+      "id": "A7",
+      "desc": "attribute NULL 按类",
+      "sql": "SELECT json_extract(detail_json,'$.energyType') et, COUNT(*) n, SUM(CASE WHEN json_extract(detail_json,'$.attribute') IS NULL THEN 1 ELSE 0 END) AS nulls FROM cards WHERE json_extract(detail_json,'$.cardType')='3' GROUP BY 1;",
+      "result": "1|366|270 ; 2|201|201"
+    },
+    {
+      "id": "A8",
+      "desc": "attribute 与名字映射核对",
+      "sql": "SELECT name, json_extract(detail_json,'$.attribute') a, COUNT(*) FROM cards WHERE json_extract(detail_json,'$.cardType')='3' AND json_extract(detail_json,'$.energyType')='1' AND json_extract(detail_json,'$.attribute') IS NOT NULL GROUP BY 1,2 ORDER BY 1;",
+      "result": "96 行、9 名，全部等于 BASIC_ENERGY_ATTRIBUTES 的常理映射，0 冲突"
+    },
+    {
+      "id": "A9",
+      "desc": "U+200C 扫描",
+      "sql": "SELECT COUNT(*) FROM cards WHERE instr(detail_json, char(8204))>0; SELECT COUNT(*) FROM cards WHERE json_extract(detail_json,'$.cardType')='3' AND instr(detail_json, char(8204))>0;",
+      "result": "全库 59 | 能量子集 0"
+    },
+    {
+      "id": "A10",
+      "desc": "「特殊能量每副卡组最多4张」检索（全库 ruleText）",
+      "sql": "SELECT COUNT(*) FROM cards WHERE (json_extract(detail_json,'$.ruleText') LIKE '%特殊能量%') AND (json_extract(detail_json,'$.ruleText') LIKE '%卡组%'); -- 0; LIKE '%特殊能量卡%' -- 0; LIKE '%每副卡组%' -- 0; LIKE '%特殊能量最多%' -- 0",
+      "result": "全部 0；见 §4.3"
+    },
+    {
+      "id": "A11",
+      "desc": "唯一能量卡组限制句",
+      "sql": "SELECT name, COUNT(*) FROM cards WHERE json_extract(detail_json,'$.cardType')='3' AND json_extract(detail_json,'$.ruleText') LIKE '%1副卡组中只能放入%' GROUP BY name;",
+      "result": "异兽能量◇ 1 ; 超提升能量◇ 1"
+    },
+    {
+      "id": "A12",
+      "desc": "特殊能量 ruleText 长度 / 换行 / 竖线",
+      "sql": "SELECT MIN(length(json_extract(detail_json,'$.ruleText'))), MAX(length(json_extract(detail_json,'$.ruleText'))) FROM cards WHERE json_extract(detail_json,'$.cardType')='3' AND json_extract(detail_json,'$.energyType')='2'; SELECT SUM(CASE WHEN instr(json_extract(detail_json,'$.ruleText'), char(10))>0 THEN 1 ELSE 0 END), SUM(CASE WHEN instr(json_extract(detail_json,'$.ruleText'),'|')>0 THEN 1 ELSE 0 END) FROM cards WHERE json_extract(detail_json,'$.cardType')='3' AND json_extract(detail_json,'$.energyType')='2';",
+      "result": "17 | 149 ; 187 | 2"
+    }
+  ]
+}

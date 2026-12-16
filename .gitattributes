@@ -1,0 +1,15 @@
+# Default to LF line endings for cross-platform consistency
+* text=auto eol=lf
+
+# Preserve exact bytes of SHA-256-indexed Layer 3 battle-rules specs & baseline data
+docs/specs/battle-rules/** -text
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.zip binary
+*.xlsx binary
+*.sqlite3 binary

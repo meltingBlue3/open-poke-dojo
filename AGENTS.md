@@ -1,0 +1,50 @@
+# AGENTS.md
+
+Repository guidance for coding agents working on **Open Poké Dojo**.
+
+## Repository Stage
+
+- This repository is currently in the **pre-initialization design phase** (`package.json`, `apps/`, and `packages/` do not exist yet).
+- Treat every workspace path and command in docs as **planned** until the corresponding files exist in the tree. Verify actual scripts from `package.json` once initialized.
+
+## Non-Negotiable Product & UI Rules
+
+- **Zero Emoji everywhere**: Render all icons, trainer avatars, energy symbols, status indicators, and mobile chrome as pure inline SVG or typographic glyphs.
+- **No ranked ladder or ELO**: The platform intentionally omits ranking, tiers, and rating points. Keep online play unified as `在线匹配`, alongside `双边试牌`, `AI 练习`, and `好友房`.
+- **Card-first minimalist UI**: Let layout and real Chinese PTCG card art communicate state. Keep field HUD non-occluding (HP bar, damage counters, SVG energy pips) and omit redundant text panels that repeat printed card text.
+- **Dual-platform parity**: Every screen and interaction must support both Web (`1280×800`) and Mobile (`390×844`) responsive flows.
+- **Login fan cards hover rule**: Hover lifts only the card image along its own local Y-axis (`translateY(-7.5%)`), preserving rotation angle, scale, order, and z-index.
+
+## Non-Negotiable Engine & Data Rules
+
+- **Server-authoritative pure TS engine**: Keep `packages/engine` completely free of React, Fastify, Socket.IO, PostgreSQL, wall-clock time (`Date.now()`), and unseeded `Math.random()`.
+- **Strict dependency direction**: `apps/* -> protocol -> (cards, rules) -> engine`. `engine` defines generic capabilities and never imports specific cards or rule packs.
+- **Single mutation entry & persist-before-ack**: Card effects mutate state only through the engine's unified state-mutation module. The match coordinator commits the PostgreSQL transaction (snapshot + action log + events + idempotency key) before acknowledging or broadcasting views.
+- **Observer-scoped visibility projection**: Send every client view, legal-action list, error message, and replay payload through the visibility projector. Issue ephemeral per-observer card references for hidden zones and rotate them on reshuffle so clients cannot track hidden cards by stable internal IDs.
+- **Separate identity layers & current role**: Never collapse Card Print, Gameplay Card, Card Definition, Card Instance, In-Play Entity, Form, and Attachment, and track `Current Role` separately from printed category (e.g., Charjabug as energy, Shedinja as tool, Fossils/Dolls as Pokémon).
+- **Isolate unresolved rulings**: Simplified Chinese official rules take precedence; cross-region rulings are marked explicitly. When an unverified card interaction is encountered, isolate the affected combination or pause safely at the last committed state—never silently apply a guess or assign a loss.
+- **Decoupled card data**: Runtime matches consume only immutable, approved versioned content packages locked at match start. Never query raw WishLab `cards.sqlite3` at runtime, and never trust `detail_json.abilityItemList` (attacks) vs `cardFeatureItemList` (abilities) vs `skills` (VSTAR powers) without running the cleaning pipeline.
+
+## Documentation & Workflow Discipline
+
+- **Ubiquitous language first**: Use canonical terms from `CONTEXT.md` across code, tests, and docs; replace `_Avoid_` synonyms on sight.
+- **Docs-as-Code**: Update affected docs in the same PR as code changes. Keep each fact in one SSoT document—link instead of duplicating.
+- **ADR bar**: Add a new `docs/adr/NNNN-slug.md` only when a decision is hard to reverse, surprising without context, and resolves a real trade-off.
+
+## Context Pointers (Read Before Acting)
+
+| When your task involves... | Read first |
+| :--- | :--- |
+| Domain naming, glossary terms, or schema identifiers | `CONTEXT.md` |
+| System boundaries, C4 layers, persistence, or concurrency | `docs/explanation/architecture.md` |
+| State machines, resolution stack, A1–A7/D1–D6, modifiers, or engine interfaces | `docs/explanation/battle-engine.md` |
+| Card cleaning, WishLab SQLite traps, or immutable content packages | `docs/explanation/card-data-pipeline.md` |
+| Authoring or reviewing a specific card rule definition | `docs/how-to/author-card-rules.md` |
+| Writing tests, invariants (`I01–I32`), recovery diffs, or hidden-info pairs | `docs/explanation/testing-and-verification.md` |
+| Product scope, screens, gestures, drawers, or battle HUD | `docs/explanation/product-and-ui-design.md` |
+| Exact CSS tokens, energy hex colors, card pixel sizes, or motion timings | `docs/reference/ui-design-system.md` |
+| Monorepo packages, libraries, or database ownership | `docs/reference/tech-stack-and-workspace.md` |
+| Implementation order, stage gates, or stress-test cards | `docs/reference/roadmap.md` |
+| Past architectural trade-offs and rejected alternatives | `docs/adr/README.md` |
+| Clause-level rules, `00–13` specs, coverage matrix (`JSON`/`XLSX`), `T01–T37`/`E01–E47`/`M01–M36`/`P01–P40`, or official rulings | `docs/specs/battle-rules/spec.md` |
+| Adding, restructuring, or linting documentation | `docs/how-to/maintain-docs.md` |

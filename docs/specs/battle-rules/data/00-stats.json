@@ -1,0 +1,214 @@
+{
+  "snapshot": "server/data/cards.sqlite3",
+  "total": 21696,
+  "distinctName": 2736,
+  "distinctCommodityCode": 231,
+  "distinctYorenCode": 2729,
+  "cardType": {
+    "1": 16544,
+    "2": 4585,
+    "3": 567
+  },
+  "detailCoverage": {
+    "id": {
+      "present": 21696,
+      "nonempty": 21696
+    },
+    "imgUrl": {
+      "present": 21696,
+      "nonempty": 21696
+    },
+    "cdnImgUrl": {
+      "present": 21696,
+      "nonempty": 21696
+    },
+    "cardName": {
+      "present": 21696,
+      "nonempty": 21696
+    },
+    "collectionNumber": {
+      "present": 21696,
+      "nonempty": 21696
+    },
+    "commodityCodeImgUrl": {
+      "present": 21696,
+      "nonempty": 21696
+    },
+    "commodityCode": {
+      "present": 21696,
+      "nonempty": 21696
+    },
+    "rarity": {
+      "present": 21696,
+      "nonempty": 21696
+    },
+    "rarityText": {
+      "present": 21696,
+      "nonempty": 21693
+    },
+    "yorenCode": {
+      "present": 21696,
+      "nonempty": 21696
+    },
+    "cardType": {
+      "present": 21696,
+      "nonempty": 21696
+    },
+    "cardTypeText": {
+      "present": 21696,
+      "nonempty": 21696
+    },
+    "commodityList": {
+      "present": 21696,
+      "nonempty": 21696
+    },
+    "collectionFlag": {
+      "present": 21696,
+      "nonempty": 21696
+    },
+    "regulationMarkText": {
+      "present": 21653,
+      "nonempty": 21653
+    },
+    "illustratorName": {
+      "present": 21136,
+      "nonempty": 21136
+    },
+    "featureFlag": {
+      "present": 17072,
+      "nonempty": 17072
+    },
+    "attribute": {
+      "present": 16643,
+      "nonempty": 16643
+    },
+    "hp": {
+      "present": 16560,
+      "nonempty": 16560
+    },
+    "evolveText": {
+      "present": 16544,
+      "nonempty": 16544
+    },
+    "abilityItemList": {
+      "present": 16544,
+      "nonempty": 16544
+    },
+    "retreatCost": {
+      "present": 16543,
+      "nonempty": 16543
+    },
+    "weaknessType": {
+      "present": 16106,
+      "nonempty": 16106
+    },
+    "weaknessFormula": {
+      "present": 16092,
+      "nonempty": 16092
+    },
+    "pokedexText": {
+      "present": 14445,
+      "nonempty": 14129
+    },
+    "pokedexCode": {
+      "present": 14158,
+      "nonempty": 14158
+    },
+    "pokemonCategory": {
+      "present": 14131,
+      "nonempty": 14131
+    },
+    "height": {
+      "present": 14131,
+      "nonempty": 14131
+    },
+    "weight": {
+      "present": 14131,
+      "nonempty": 14131
+    },
+    "ruleText": {
+      "present": 8071,
+      "nonempty": 7209
+    },
+    "trainerType": {
+      "present": 4585,
+      "nonempty": 4585
+    },
+    "trainerTypeText": {
+      "present": 4585,
+      "nonempty": 4584
+    },
+    "resistanceFormula": {
+      "present": 4064,
+      "nonempty": 4063
+    },
+    "resistanceType": {
+      "present": 4063,
+      "nonempty": 4063
+    },
+    "regulationMark": {
+      "present": 3947,
+      "nonempty": 3947
+    },
+    "cardFeatureItemList": {
+      "present": 3598,
+      "nonempty": 3598
+    },
+    "pokemonType": {
+      "present": 2689,
+      "nonempty": 2689
+    },
+    "specialCard": {
+      "present": 1417,
+      "nonempty": 1417
+    },
+    "skills": {
+      "present": 1122,
+      "nonempty": 96
+    },
+    "energyType": {
+      "present": 567,
+      "nonempty": 567
+    },
+    "energyTypeText": {
+      "present": 567,
+      "nonempty": 567
+    },
+    "anniversaryCode": {
+      "present": 30,
+      "nonempty": 30
+    }
+  },
+  "listCoverage": {
+    "id": 21696,
+    "name": 21696,
+    "yorenCode": 21696,
+    "imgUrl": 21696,
+    "cdnImgUrl": 21696,
+    "cardType": 21696,
+    "commodityCode": 21696,
+    "nameSamePokemonId": 21655,
+    "pokemonType": 2689,
+    "specialCard": 1417,
+    "energyType": 567
+  },
+  "nested": {
+    "abilityEntries": 25835,
+    "featureEntries": 3606,
+    "cardsWithAbility": 16544,
+    "cardsWithFeature": 3598,
+    "cardsWithSkills": 96,
+    "cardsWithRuleText": 7209
+  },
+  "trainerTypes": {
+    "支援者": 2026,
+    "物品": 1684,
+    "宝可梦道具": 570,
+    "竞技场": 304,
+    " ": 1
+  },
+  "energyTypes": {
+    "基本能量": 366,
+    "特殊能量": 201
+  }
+}

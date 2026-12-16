@@ -1,0 +1,873 @@
+{
+  "meta": {
+    "title": "01 特殊规则（规则盒）类别 — 结构化数据",
+    "source": "server/data/cards.sqlite3",
+    "table": "cards",
+    "totalRows": 21696,
+    "distinctNames": 2736,
+    "countBasis": "cardCount=cards 表行数（一个卡牌印刷版本）的 COUNT(*)；distinctNameCount=COUNT(DISTINCT name)。",
+    "normalization": "NFKC → 删 Unicode Cf（含 U+200C）→ 去全部空白 → 去【】 → 比较",
+    "sqlTemplates": {
+      "rowCount": "SELECT COUNT(*) AS cardCount, COUNT(DISTINCT name) AS distinctNameCount FROM cards;",
+      "pokemonTypeToken": "('|' || replace(replace(coalesce(json_extract(detail_json,'$.pokemonType'),''), ',', '|'), ' ', '') || '|') LIKE '%|4|%'",
+      "specialCardToken": "(',' || replace(replace(coalesce(json_extract(detail_json,'$.specialCard'),''), '|', ','), ' ', '') || ',') LIKE '%,5,%'"
+    },
+    "note": "所有数字来自只读 sqlite3 查询；未改库。"
+  },
+  "categories": [
+    {
+      "id": "pokemon_gx",
+      "displayName": "宝可梦GX",
+      "group": "奖赏卡规则盒（宝可梦）",
+      "criteria": "pokemonType 多值含 4 且不属于 TAG TEAM → 普通宝可梦GX；或 ruleText 规范化后含「当宝可梦GX【昏厥】时」/「当宝可梦【GX】【昏厥】时」。pokemonType 含4全量 498/163 中含 TAG TEAM 125/32，须先剔除：普通GX 373/131。",
+      "cardCount": 373,
+      "distinctNameCount": 131,
+      "ruleTextVariants": [
+        {
+          "text": "当宝可梦GX【昏厥】时，对手将拿取2张奖赏卡。",
+          "count": 188,
+          "normalizedFrom": [
+            {
+              "text": "当宝可梦GX【昏厥】时，对手将拿取2张奖赏卡。",
+              "count": 158
+            },
+            {
+              "text": "当宝可梦【GX】【昏厥】时，对手将拿取2张奖赏卡。",
+              "count": 30
+            }
+          ]
+        },
+        {
+          "text": "当宝可梦GX【昏厥】时，对手可拿取2张奖赏卡。",
+          "count": 184,
+          "normalizedFrom": [
+            {
+              "text": "当宝可梦GX【昏厥】时，对手可拿取2张奖赏卡。",
+              "count": 184
+            }
+          ]
+        }
+      ],
+      "exampleNames": [
+        "喷火龙GX",
+        "超梦GX",
+        "卡璞・蝶蝶GX",
+        "索尔迦雷欧GX",
+        "皮卡丘GX",
+        "甲贺忍蛙GX"
+      ],
+      "signalCounts": [
+        {
+          "label": "pokemonType 含4（全量，含TAG TEAM）",
+          "cardCount": 498,
+          "distinctNameCount": 163
+        },
+        {
+          "label": "pokemonType 含4 且非TAG TEAM",
+          "cardCount": 373,
+          "distinctNameCount": 131
+        },
+        {
+          "label": "ruleText 家系（当宝可梦GX…）",
+          "cardCount": 372,
+          "distinctNameCount": 131
+        },
+        {
+          "label": "名称以GX结尾",
+          "cardCount": 498,
+          "distinctNameCount": 163
+        }
+      ],
+      "notes": "普通GX=全量498−TAG TEAM125=373。ruleText家系372/131，只差1张「甲贺忍蛙GX」（ruleText为空）由pokemonType补。GX招式使用限制「对战中，己方的GX招式只能使用1次」在 abilityItemList.abilityText，509条/166名（非ruleText）。"
+    },
+    {
+      "id": "pokemon_v",
+      "displayName": "宝可梦V",
+      "group": "奖赏卡规则盒（宝可梦）",
+      "criteria": "pokemonType 多值含 1 且不含 2/3/8 → 基础V；或 ruleText 规范化后含「当宝可梦V【昏厥】时」/「当宝可梦【V】【昏厥】时」。pokemonType 含1 是全 V 家族共 1077/328，不能直接用（VMAX/VSTAR/V-UNION 也带1）。剔除后 726/205，加 ruleText 补 5 张 → 731/207。",
+      "cardCount": 731,
+      "distinctNameCount": 207,
+      "ruleTextVariants": [
+        {
+          "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",
+          "count": 731,
+          "normalizedFrom": [
+            {
+              "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",
+              "count": 707
+            },
+            {
+              "text": "当宝可梦【V】【昏厥】时，对手将拿取2张奖赏卡。",
+              "count": 18
+            },
+            {
+              "text": "‌当宝可梦【V】【昏厥】时，对手将拿取2张奖赏卡。",
+              "count": 6
+            }
+          ]
+        }
+      ],
+      "exampleNames": [
+        "苍响V",
+        "皮卡丘V",
+        "梦幻V",
+        "沙奈朵V",
+        "火焰鸡V",
+        "拉普拉斯V"
+      ],
+      "signalCounts": [
+        {
+          "label": "pokemonType 含1（全V家族）",
+          "cardCount": 1077,
+          "distinctNameCount": 328
+        },
+        {
+          "label": "pokemonType 含1 且不含2/3/8",
+          "cardCount": 726,
+          "distinctNameCount": 205
+        },
+        {
+          "label": "ruleText 家系",
+          "cardCount": 731,
+          "distinctNameCount": 207
+        },
+        {
+          "label": "名称以V结尾",
+          "cardCount": 731,
+          "distinctNameCount": 207
+        }
+      ],
+      "notes": "pokemonType 1 的 1077 张里 VMAX 247、VSTAR 97、V-UNION 24 也含1；必须用「含1且不含2/3/8」=726/205 再并 ruleText 补的5张(伽勒尔 泥巴鱼V×2、盖欧卡V、洛托姆V、洗翠 火暴兽V)得731/207。"
+    },
+    {
+      "id": "pokemon_vmax",
+      "displayName": "宝可梦VMAX",
+      "group": "奖赏卡规则盒（宝可梦）",
+      "criteria": "pokemonType 多值含 2（VMAX 的专属码）；ruleText 规范化后含「当宝可梦VMAX【昏厥】时」。两种口径完全一致：247/82。",
+      "cardCount": 247,
+      "distinctNameCount": 82,
+      "ruleTextVariants": [
+        {
+          "text": "当宝可梦VMAX【昏厥】时，对手将拿取3张奖赏卡。",
+          "count": 246,
+          "normalizedFrom": [
+            {
+              "text": "当宝可梦VMAX【昏厥】时，对手将拿取3张奖赏卡。",
+              "count": 237
+            },
+            {
+              "text": "当宝可梦【VMAX】【昏厥】时，对手将拿取3张奖赏卡。",
+              "count": 9
+            }
+          ]
+        },
+        {
+          "text": "当宝可梦VMAX【昏厥】时，对手将拿取2张奖赏卡。",
+          "count": 1,
+          "normalizedFrom": [
+            {
+              "text": "当宝可梦VMAX【昏厥】时，对手将拿取2张奖赏卡。",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "exampleNames": [
+        "皮卡丘VMAX",
+        "喷火龙VMAX",
+        "梦幻VMAX",
+        "沙奈朵VMAX",
+        "拉普拉斯VMAX"
+      ],
+      "signalCounts": [
+        {
+          "label": "pokemonType 含2",
+          "cardCount": 247,
+          "distinctNameCount": 82
+        },
+        {
+          "label": "ruleText 家系",
+          "cardCount": 247,
+          "distinctNameCount": 82
+        }
+      ],
+      "notes": "有1张异常：id 9799 捷拉奥拉VMAX 的 ruleText 写「…拿取2张奖赏卡。」（应为3）；247张中仅此1张，勿改原文。其余246张为3张。判定用 pokemonType 2 仍准确。"
+    },
+    {
+      "id": "pokemon_vstar",
+      "displayName": "宝可梦VSTAR",
+      "group": "奖赏卡规则盒（宝可梦）",
+      "criteria": "pokemonType 多值含 3；或 ruleText 规范化后含「当宝可梦VSTAR【昏厥】时」。两种口径一致 97/36。VSTAR力量另在 skills[]（related='vstar'）96条/96卡/36名，只有1张 VSTAR（洗翠 黏美龙VSTAR）无 skills。",
+      "cardCount": 97,
+      "distinctNameCount": 36,
+      "ruleTextVariants": [
+        {
+          "text": "当宝可梦VSTAR【昏厥】时，对手将拿取2张奖赏卡。",
+          "count": 97,
+          "normalizedFrom": [
+            {
+              "text": "当宝可梦VSTAR【昏厥】时，对手将拿取2张奖赏卡。",
+              "count": 95
+            },
+            {
+              "text": "当宝可梦【VSTAR】【昏厥】时，对手将拿取2张奖赏卡。",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "exampleNames": [
+        "阿尔宙斯VSTAR",
+        "叶伊布VSTAR",
+        "喷火龙VSTAR",
+        "超梦VSTAR",
+        "路卡利欧VSTAR"
+      ],
+      "signalCounts": [
+        {
+          "label": "pokemonType 含3",
+          "cardCount": 97,
+          "distinctNameCount": 36
+        },
+        {
+          "label": "ruleText 家系",
+          "cardCount": 97,
+          "distinctNameCount": 36
+        },
+        {
+          "label": "skills 非空（VSTAR力量）",
+          "cardCount": 96,
+          "distinctNameCount": 36
+        }
+      ],
+      "notes": "VSTAR力量=skills 字段专用（1122张有skills键，仅96张非空=96条，全部 related='vstar'；type 49 ability+47 feature）。每条 desc 都带使用限制句，7种书写变体归并后 96/96。"
+    },
+    {
+      "id": "pokemon_v_union",
+      "displayName": "宝可梦V-UNION",
+      "group": "奖赏卡规则盒（宝可梦）",
+      "criteria": "pokemonType 多值含 8 → 24/5（=evolveText 'V-UNION'=名称后缀V-UNION=ruleText 24）；五组：甲贺忍蛙4张、莫鲁贝可8张、超梦4张、苍响4张、皮卡丘4张。ruleText含拼装句+昏厥3张句。",
+      "cardCount": 24,
+      "distinctNameCount": 5,
+      "ruleTextVariants": [
+        {
+          "text": "对战中有1次机会，在自己的回合，可将自己弃牌区中的4种莫鲁贝可V-UNION组合起来，放于备战区。|当宝可梦V-UNION【昏厥】时，对手将拿取3张奖赏卡。",
+          "count": 8,
+          "normalizedFrom": [
+            {
+              "text": "对战中有1次机会，在自己的回合，可将自己弃牌区中的4种莫鲁贝可V-UNION组合起来，放于备战区。|当宝可梦V-UNION【昏厥】时，对手将拿取3张奖赏卡。",
+              "count": 8
+            }
+          ]
+        },
+        {
+          "text": "对战中有1次机会，在自己的回合，可将自己弃牌区中的4种甲贺忍蛙V-UNION组合起来，放于备战区。|当宝可梦V-UNION【昏厥】时，对手将拿取3张奖赏卡。",
+          "count": 4,
+          "normalizedFrom": [
+            {
+              "text": "对战中有1次机会，在自己的回合，可将自己弃牌区中的4种甲贺忍蛙V-UNION组合起来，放于备战区。|当宝可梦V-UNION【昏厥】时，对手将拿取3张奖赏卡。",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "text": "对战中有1次机会，在自己的回合，可将自己弃牌区中的4种皮卡丘V-UNION组合起来，放于备战区。|当宝可梦V-UNION【昏厥】时，对手将拿取3张奖赏卡。",
+          "count": 4,
+          "normalizedFrom": [
+            {
+              "text": "对战中有1次机会，在自己的回合，可将自己弃牌区中的4种皮卡丘V-UNION组合起来，放于备战区。|当宝可梦V-UNION【昏厥】时，对手将拿取3张奖赏卡。",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "text": "对战中有1次机会，在自己的回合，可将自己弃牌区中的4种苍响V-UNION组合起来，放于备战区。|当宝可梦V-UNION【昏厥】时，对手将拿取3张奖赏卡。",
+          "count": 4,
+          "normalizedFrom": [
+            {
+              "text": "对战中有1次机会，在自己的回合，可将自己弃牌区中的4种苍响V-UNION组合起来，放于备战区。|当宝可梦V-UNION【昏厥】时，对手将拿取3张奖赏卡。",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "text": "对战中有1次机会，在自己的回合，可将自己弃牌区中的4种超梦V-UNION组合起来，放于备战区。|当宝可梦V-UNION【昏厥】时，对手将拿取3张奖赏卡。",
+          "count": 4,
+          "normalizedFrom": [
+            {
+              "text": "对战中有1次机会，在自己的回合，可将自己弃牌区中的4种超梦V-UNION组合起来，放于备战区。|当宝可梦V-UNION【昏厥】时，对手将拿取3张奖赏卡。",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "exampleNames": [
+        "甲贺忍蛙V-UNION",
+        "莫鲁贝可V-UNION",
+        "超梦V-UNION",
+        "苍响V-UNION",
+        "皮卡丘V-UNION"
+      ],
+      "signalCounts": [
+        {
+          "label": "pokemonType 含8",
+          "cardCount": 24,
+          "distinctNameCount": 5
+        },
+        {
+          "label": "evolveText=V-UNION",
+          "cardCount": 24,
+          "distinctNameCount": 5
+        }
+      ],
+      "notes": "拼装原文开头逐名不同（4种+卡名+V-UNION）：必须集齐「4种」同名V-UNION 卡从弃牌区组合放备战区，1次机会/对战；昏厥对手拿3张。"
+    },
+    {
+      "id": "tag_team",
+      "displayName": "TAG TEAM",
+      "group": "奖赏卡规则盒（宝可梦）",
+      "criteria": "specialCard 多值含 5 的宝可梦（124/32）∪ ruleText 规范化后含「当TAGTEAM【昏厥】时」（125/32）=125/32；specialCard5 全量 148/37 还含24张训练家。全称含空格（TAG TEAM）原文。",
+      "cardCount": 125,
+      "distinctNameCount": 32,
+      "ruleTextVariants": [
+        {
+          "text": "当TAG TEAM【昏厥】时，对手将拿取3张奖赏卡。",
+          "count": 125,
+          "normalizedFrom": [
+            {
+              "text": "当TAG TEAM【昏厥】时，对手将拿取3张奖赏卡。",
+              "count": 125
+            }
+          ]
+        }
+      ],
+      "exampleNames": [
+        "时拉比&妙蛙花GX",
+        "皮卡丘&捷克罗姆GX",
+        "太阳伊布&代欧奇希斯GX",
+        "月亮伊布&达克莱伊GX",
+        "波克比&皮宝宝&宝宝丁GX"
+      ],
+      "signalCounts": [
+        {
+          "label": "specialCard 含5（全量，含训练家）",
+          "cardCount": 148,
+          "distinctNameCount": 37
+        },
+        {
+          "label": "specialCard 含5 的宝可梦",
+          "cardCount": 124,
+          "distinctNameCount": 32
+        },
+        {
+          "label": "ruleText 家系",
+          "cardCount": 125,
+          "distinctNameCount": 32
+        }
+      ],
+      "notes": "specialCard=5 的 148 张中有 24 张是训练家（竹兰&嘉德丽雅等双人名）；只算宝可梦124/32。另规则文本多1张「皮卡丘&捷克罗姆GX」(id20167，specialCard缺失) → 并集125。TAG TEAM属宝可梦GX，但另列。"
+    },
+    {
+      "id": "pokemon_ex",
+      "displayName": "宝可梦ex（含旧版 EX）",
+      "group": "奖赏卡规则盒（宝可梦）",
+      "criteria": "新版 ex：pokemonType 含 11（793）∪ 小写名后缀 ex（806）∪ ruleText「当宝可梦ex【昏厥】时」（781）∪ specialCard 6（165）=806/203。旧版 EX：ruleText「当宝可梦EX【昏厥】时」或名后缀 EX=3/3（烈空坐EX、盖诺赛克特EX、M沙奈朵EX）。合计 809/206。",
+      "cardCount": 809,
+      "distinctNameCount": 206,
+      "ruleTextVariants": [
+        {
+          "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。",
+          "count": 781,
+          "normalizedFrom": [
+            {
+              "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。",
+              "count": 781
+            }
+          ]
+        },
+        {
+          "text": "当宝可梦EX【昏厥】时，对手将拿取2张奖赏卡。",
+          "count": 2,
+          "normalizedFrom": [
+            {
+              "text": "当宝可梦EX【昏厥】时，对手将拿取2张奖赏卡。",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "text": "成为M进化宝可梦时，自己的回合结束。当宝可梦EX【昏厥】时，对手将拿取2张奖赏卡。",
+          "count": 1,
+          "normalizedFrom": [
+            {
+              "text": "成为M进化宝可梦时，自己的回合结束。当宝可梦EX【昏厥】时，对手将拿取2张奖赏卡。",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "exampleNames": [
+        "喷火龙ex",
+        "妙蛙花ex",
+        "超梦ex",
+        "烈空坐EX",
+        "盖诺赛克特EX",
+        "M沙奈朵EX"
+      ],
+      "signalCounts": [
+        {
+          "label": "新版ex：pokemonType 含11",
+          "cardCount": 793,
+          "distinctNameCount": 203
+        },
+        {
+          "label": "新版ex：小写名后缀ex",
+          "cardCount": 806,
+          "distinctNameCount": 203
+        },
+        {
+          "label": "新版ex：ruleText家系",
+          "cardCount": 781,
+          "distinctNameCount": 202
+        },
+        {
+          "label": "新版ex：specialCard 6",
+          "cardCount": 165,
+          "distinctNameCount": 49
+        },
+        {
+          "label": "新版ex并集",
+          "cardCount": 806,
+          "distinctNameCount": 203
+        },
+        {
+          "label": "旧版EX（ruleText）",
+          "cardCount": 3,
+          "distinctNameCount": 3
+        },
+        {
+          "label": "合计",
+          "cardCount": 809,
+          "distinctNameCount": 206
+        }
+      ],
+      "notes": "specialCard6 只覆盖新ex 165/806(20.5%)，不能当全集。pokemonType11 793/806(98.4%)；13张 ex 名无pokemonType（伊布ex等），25张 ex 无 ruleText。旧版EX无 pokemonType/specialCard 码，只能靠大写 EX 后缀或 ruleText。M沙奈朵EX同时属于M进化。SQLite LIKE 对大小写不敏感，按后缀要 GLOB '*ex' 区分大小写。"
+    },
+    {
+      "id": "radiant_pokemon",
+      "displayName": "光辉宝可梦",
+      "group": "卡组限制类规则",
+      "criteria": "pokemonType 多值含 7（光辉专属码）=21/15；名以「光辉」开头=21/15；ruleText「1副卡组中只能放入1张光辉宝可梦卡。」=21/15。三路完全一致。",
+      "cardCount": 21,
+      "distinctNameCount": 15,
+      "ruleTextVariants": [
+        {
+          "text": "1副卡组中只能放入1张光辉宝可梦卡。",
+          "count": 21,
+          "normalizedFrom": [
+            {
+              "text": "1副卡组中只能放入1张光辉宝可梦卡。",
+              "count": 21
+            }
+          ]
+        }
+      ],
+      "exampleNames": [
+        "光辉喷火龙",
+        "光辉沙奈朵",
+        "光辉伊布",
+        "光辉妙蛙花",
+        "光辉胡地"
+      ],
+      "signalCounts": [
+        {
+          "label": "pokemonType 含7",
+          "cardCount": 21,
+          "distinctNameCount": 15
+        },
+        {
+          "label": "ruleText 限1句",
+          "cardCount": 21,
+          "distinctNameCount": 15
+        }
+      ],
+      "notes": "唯一规则原文：1副卡组中只能放入1张光辉宝可梦卡。（无奖赏卡条款）光輝/光辉繁体不出现。"
+    },
+    {
+      "id": "prism_star",
+      "displayName": "◇（棱镜之星）",
+      "group": "卡组限制类规则",
+      "criteria": "specialCard 多值含 4=27/27（=名称以◇结尾 27/27=ruleText 含完整限1条款 27）→ 27印刷/27名，每名唯一。ruleText 全文含「棱镜之星」30（多3张琉琪亚=训练家效果文引用，非本类）。",
+      "cardCount": 27,
+      "distinctNameCount": 27,
+      "ruleTextVariants": [
+        {
+          "text": "在1副卡组中只能放入1张同名的◇（棱镜之星）卡。这张卡牌不会被放入弃牌区，而会被放入放逐区。",
+          "count": 27,
+          "normalizedFrom": [
+            {
+              "text": "在1副卡组中只能放入1张同名的◇（棱镜之星）卡。这张卡牌不会被放入弃牌区，而会被放入放逐区。",
+              "count": 27
+            }
+          ]
+        }
+      ],
+      "exampleNames": [
+        "比克提尼◇",
+        "骑拉帝纳◇",
+        "基拉祈◇",
+        "露莎米奈◇",
+        "阿尔宙斯◇"
+      ],
+      "signalCounts": [
+        {
+          "label": "specialCard 含4",
+          "cardCount": 27,
+          "distinctNameCount": 27
+        },
+        {
+          "label": "名结尾◇",
+          "cardCount": 27,
+          "distinctNameCount": 27
+        },
+        {
+          "label": "ruleText 完整条款子串",
+          "cardCount": 27,
+          "distinctNameCount": 27
+        }
+      ],
+      "notes": "规则原文是子串不是整段：只有16张 ruleText 全等于该句，另11张在自身效果文本后用|追加；子串27。全角括号版本27，无半角变体。也出现在30条规则文本，多出的3是琉琪亚。卡型：宝可梦16/训练家9/能量2。"
+    },
+    {
+      "id": "tera",
+      "displayName": "太晶（太晶宝可梦）",
+      "group": "文本型弱信号",
+      "criteria": "无 pokemonType/specialCard 专用码。唯一结构化标记：pokemonCategory 恰为「太晶宝可梦」→3/1（全为太乐巴戈斯）。旁证：ruleText 含「太晶」46/6（6名全是训练家）；非 commodity 的任一字段含「太晶」84/14。不能给出完整太晶宝可梦全集。",
+      "cardCount": 3,
+      "distinctNameCount": 1,
+      "ruleTextVariants": [
+        {
+          "text": "这张卡牌，只有在对手的剩余奖赏卡张数为2张时才可使用。\n\n在这个回合，如果因为自己「太晶」宝可梦所使用的招式的伤害，而导致对手战斗宝可梦【昏厥】了的话，则多拿取1张奖赏卡。|在自己的回合只可以使用1张支援者卡。",
+          "count": 12,
+          "normalizedFrom": [
+            {
+              "text": "这张卡牌，只有在对手的剩余奖赏卡张数为2张时才可使用。\n\n在这个回合，如果因为自己「太晶」宝可梦所使用的招式的伤害，而导致对手战斗宝可梦【昏厥】了的话，则多拿取1张奖赏卡。|在自己的回合只可以使用1张支援者卡。",
+              "count": 12
+            }
+          ]
+        },
+        {
+          "text": "自己场上有「太晶」宝可梦的玩家，可以放于备战区的宝可梦数量变为8只。\n\n（当这张卡牌被放于弃牌区，或者自己场上没有「太晶」宝可梦时，将备战宝可梦放于弃牌区，直到备战宝可梦的数量变为5只为止。双方都要将备战宝可梦放于弃牌区的话，则由这张卡牌的持有者开始执行。）|在自己的回合，可以将1张竞技场卡放于战斗场旁。如果有别的竞技场卡被放于场上的话，则将此卡放于弃牌区。无法将同名的竞技场卡放于场上。",
+          "count": 11,
+          "normalizedFrom": [
+            {
+              "text": "自己场上有「太晶」宝可梦的玩家，可以放于备战区的宝可梦数量变为8只。\n\n（当这张卡牌被放于弃牌区，或者自己场上没有「太晶」宝可梦时，将备战宝可梦放于弃牌区，直到备战宝可梦的数量变为5只为止。双方都要将备战宝可梦放于弃牌区的话，则由这张卡牌的持有者开始执行。）|在自己的回合，可以将1张竞技场卡放于战斗场旁。如果有别的竞技场卡被放于场上的话，则将此卡放于弃牌区。无法将同名的竞技场卡放于场上。",
+              "count": 11
+            }
+          ]
+        },
+        {
+          "text": "这张卡牌，只有在自己场上有「太晶」宝可梦时才可使用。\n\n选择自己备战区中最多2只【无】宝可梦，各附着1张弃牌区中的基本能量。|在自己的回合可以使用任意张物品卡。",
+          "count": 9,
+          "normalizedFrom": [
+            {
+              "text": "这张卡牌，只有在自己场上有「太晶」宝可梦时才可使用。\n\n选择自己备战区中最多2只【无】宝可梦，各附着1张弃牌区中的基本能量。|在自己的回合可以使用任意张物品卡。",
+              "count": 9
+            }
+          ]
+        },
+        {
+          "text": "选择自己牌库中的1张「太晶」宝可梦，在给对手看过之后，加入手牌。并重洗牌库。|在自己的回合可以使用任意张物品卡。",
+          "count": 9,
+          "normalizedFrom": [
+            {
+              "text": "选择自己牌库中的1张「太晶」宝可梦，在给对手看过之后，加入手牌。并重洗牌库。|在自己的回合可以使用任意张物品卡。",
+              "count": 9
+            }
+          ]
+        },
+        {
+          "text": "身上放有这张卡牌的宝可梦，可以使用这张卡牌上的招式。[需要满足使用招式所需能量。]\n放于宝可梦身上的这张卡牌，将在自己的回合结束时被放于弃牌区。|【草】【水】【超 】萤石|将这只宝可梦身上附着的所有能量放于弃牌区，将自己所有「太晶」宝可梦的HP，全部回复。|在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。",
+          "count": 3,
+          "normalizedFrom": [
+            {
+              "text": "身上放有这张卡牌的宝可梦，可以使用这张卡牌上的招式。[需要满足使用招式所需能量。]\n放于宝可梦身上的这张卡牌，将在自己的回合结束时被放于弃牌区。|【草】【水】【超 】萤石|将这只宝可梦身上附着的所有能量放于弃牌区，将自己所有「太晶」宝可梦的HP，全部回复。|在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "text": "身上放有这张卡牌的「太晶」宝可梦使用招式时，使用那个招式所需能量，减少1个。（减少的可以是任意属性的能量。）|在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。",
+          "count": 2,
+          "normalizedFrom": [
+            {
+              "text": "身上放有这张卡牌的「太晶」宝可梦使用招式时，使用那个招式所需能量，减少1个。（减少的可以是任意属性的能量。）|在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "exampleNames": [
+        "太乐巴戈斯"
+      ],
+      "signalCounts": [
+        {
+          "label": "pokemonCategory=太晶宝可梦",
+          "cardCount": 3,
+          "distinctNameCount": 1
+        },
+        {
+          "label": "ruleText 含太晶",
+          "cardCount": 46,
+          "distinctNameCount": 6
+        },
+        {
+          "label": "非commodity字段任含太晶",
+          "cardCount": 84,
+          "distinctNameCount": 14
+        },
+        {
+          "label": "commodityList 含太晶（噪声）",
+          "cardCount": 998,
+          "distinctNameCount": 336
+        }
+      ],
+      "notes": "「太晶」不是可用代码字段判定的规则盒类：pokemonType/specialCard 均无该码。全文检索引申：commodityList（商品名「补充包 太晶盛聚/无畏太晶」）998张是噪声→必须排除；排除后任一字段84/14。ruleText 6组原文多为训练家效果：白蕾雅12、零之大空洞11、太晶珠9、玻璃喇叭9、招式学习器 萤石3、璀璨结晶2。别把「太晶」=太晶宝可梦自体。"
+    },
+    {
+      "id": "ancient",
+      "displayName": "古代",
+      "group": "古代/未来（体系标记）",
+      "criteria": "specialCard 多值含 7 →179/24（其中178/'7' + 1张'7,9'觉醒战鼓）。宝可梦135/训练家44。无统一 ruleText 规则句（只用 specialCard 码）。",
+      "cardCount": 179,
+      "distinctNameCount": 24,
+      "ruleTextVariants": [],
+      "exampleNames": [
+        "雄伟牙ex",
+        "轰鸣月ex",
+        "爬地翅",
+        "沙铁皮ex",
+        "大地容器"
+      ],
+      "signalCounts": [
+        {
+          "label": "specialCard 含7",
+          "cardCount": 179,
+          "distinctNameCount": 24
+        },
+        {
+          "label": "specialCard 恰=7",
+          "cardCount": 178,
+          "distinctNameCount": 23
+        }
+      ],
+      "notes": "specialCard7=古代；含1张与ACE SPEC重叠(7,9觉醒战鼓)。非规则盒：无统一规则原文/无奖赏卡条款；仅体系标记。ruleText含古代22张全是别的效果引用，不能当本类判定。"
+    },
+    {
+      "id": "future",
+      "displayName": "未来",
+      "group": "古代/未来（体系标记）",
+      "criteria": "specialCard 多值含 8 →168/24（其中167/'8' + 1张'8,9'重启舱）。宝可梦128/训练家40。无统一 ruleText 规则句。",
+      "cardCount": 168,
+      "distinctNameCount": 24,
+      "ruleTextVariants": [],
+      "exampleNames": [
+        "铁臂膀ex",
+        "铁武者ex",
+        "铁辙迹ex",
+        "铁磐岩ex",
+        "高科技雷达"
+      ],
+      "signalCounts": [
+        {
+          "label": "specialCard 含8",
+          "cardCount": 168,
+          "distinctNameCount": 24
+        },
+        {
+          "label": "specialCard 恰=8",
+          "cardCount": 167,
+          "distinctNameCount": 23
+        }
+      ],
+      "notes": "specialCard8=未来；含1张与ACE SPEC重叠(8,9重启舱)。无统一规则原文。"
+    },
+    {
+      "id": "ace_spec",
+      "displayName": "ACE SPEC",
+      "group": "体系标记",
+      "criteria": "specialCard 多值含 9 →39/29（其中 37/'9' + '7,9'觉醒战鼓+'8,9'重启舱）；全部是训练家34/能量5。全库无「ACE SPEC」的 ruleText（0条）→只能 specialCard 码判。",
+      "cardCount": 39,
+      "distinctNameCount": 29,
+      "ruleTextVariants": [],
+      "exampleNames": [
+        "大师球",
+        "顶尖捕捉器",
+        "高级香氛",
+        "英雄斗篷",
+        "秘密箱",
+        "不公印章",
+        "璀璨结晶"
+      ],
+      "signalCounts": [
+        {
+          "label": "specialCard 含9",
+          "cardCount": 39,
+          "distinctNameCount": 29
+        },
+        {
+          "label": "specialCard 恰=9",
+          "cardCount": 37,
+          "distinctNameCount": 27
+        }
+      ],
+      "notes": "「ACE SPEC」仅见4张盖诺赛克特的cardFeatureItemList（ACE消除器）文本，不是规则原文。规则文本里没有ACE SPEC的卡组限制。码9含2张古代/未来双标（7,9/8,9）。"
+    },
+    {
+      "id": "m_evolution",
+      "displayName": "M进化",
+      "group": "旧世代进化机制（evolveText）",
+      "criteria": "evolveText='M进化' →1/1：M沙奈朵EX（id21783）。ruleText含「成为M进化宝可梦时，自己的回合结束。当宝可梦EX【昏厥】时，对手将拿取2张奖赏卡。」",
+      "cardCount": 1,
+      "distinctNameCount": 1,
+      "ruleTextVariants": [
+        {
+          "text": "成为M进化宝可梦时，自己的回合结束。当宝可梦EX【昏厥】时，对手将拿取2张奖赏卡。",
+          "count": 1,
+          "normalizedFrom": [
+            {
+              "text": "成为M进化宝可梦时，自己的回合结束。当宝可梦EX【昏厥】时，对手将拿取2张奖赏卡。",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "exampleNames": [
+        "M沙奈朵EX"
+      ],
+      "signalCounts": [
+        {
+          "label": "evolveText=M进化",
+          "cardCount": 1,
+          "distinctNameCount": 1
+        }
+      ],
+      "notes": "仅1张样本。无 pokemonType/specialCard 码，只能靠 evolveText 或 ruleText。同时属于旧版EX（宝可梦EX条文）。"
+    },
+    {
+      "id": "break_evolution",
+      "displayName": "BREAK",
+      "group": "旧世代进化机制（evolveText）",
+      "criteria": "evolveText='BREAK进化' →1/1：甲贺忍蛙BREAK（id21784）。ruleText「继承BREAK进化前的甲贺忍蛙的「招式、特性、弱点、抗性、撤退」。」",
+      "cardCount": 1,
+      "distinctNameCount": 1,
+      "ruleTextVariants": [
+        {
+          "text": "继承BREAK进化前的甲贺忍蛙的「招式、特性、弱点、抗性、撤退」。",
+          "count": 1,
+          "normalizedFrom": [
+            {
+              "text": "继承BREAK进化前的甲贺忍蛙的「招式、特性、弱点、抗性、撤退」。",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "exampleNames": [
+        "甲贺忍蛙BREAK"
+      ],
+      "signalCounts": [
+        {
+          "label": "evolveText=BREAK进化",
+          "cardCount": 1,
+          "distinctNameCount": 1
+        }
+      ],
+      "notes": "仅1张样本。无 pokemonType/specialCard 码，只能靠 evolveText 或 ruleText。"
+    },
+    {
+      "id": "legend",
+      "displayName": "LEGEND（传说）",
+      "group": "旧世代进化机制（evolveText）",
+      "criteria": "evolveText='传说' →2/1（两条同名的达克莱伊&克雷色利亚LEGEND）；名以LEGEND结尾2。ruleText 含「将手牌中的2种达克莱伊&克雷色利亚LEGEND组合后，放于备战区。…」",
+      "cardCount": 2,
+      "distinctNameCount": 1,
+      "ruleTextVariants": [
+        {
+          "text": "将手牌中的2种达克莱伊&克雷色利亚LEGEND组合后，放于备战区。当这只宝可梦【昏厥】时，对手将拿取2张奖赏卡。|这只宝可梦是同时拥有【恶】和【超】两种属性的宝可梦。|这只宝可梦同时拥有两个弱点【斗】x2和【超】x2。",
+          "count": 2,
+          "normalizedFrom": [
+            {
+              "text": "将手牌中的2种达克莱伊&克雷色利亚LEGEND组合后，放于备战区。当这只宝可梦【昏厥】时，对手将拿取2张奖赏卡。|这只宝可梦是同时拥有【恶】和【超】两种属性的宝可梦。|这只宝可梦同时拥有两个弱点【斗】x2和【超】x2。",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "exampleNames": [
+        "达克莱伊&克雷色利亚LEGEND"
+      ],
+      "signalCounts": [
+        {
+          "label": "evolveText=传说",
+          "cardCount": 2,
+          "distinctNameCount": 1
+        }
+      ],
+      "notes": "2张同一卡名的 LEGEND 两半。无 pokemonType/specialCard 码。同条还写双属性/双弱点。"
+    },
+    {
+      "id": "lv_x",
+      "displayName": "宝可梦LV.X",
+      "group": "旧世代进化机制（evolveText）",
+      "criteria": "evolveText='LV.X' →1/1：帕路奇亚LV.X（id21774）。ruleText「将这张卡牌叠放于战斗场上的帕路奇亚身上使其升级。…」",
+      "cardCount": 1,
+      "distinctNameCount": 1,
+      "ruleTextVariants": [
+        {
+          "text": "将这张卡牌叠放于战斗场上的帕路奇亚身上使其升级。可以使用升级前的招式、宝可力量，宝可体质也生效。",
+          "count": 1,
+          "normalizedFrom": [
+            {
+              "text": "将这张卡牌叠放于战斗场上的帕路奇亚身上使其升级。可以使用升级前的招式、宝可力量，宝可体质也生效。",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "exampleNames": [
+        "帕路奇亚LV.X"
+      ],
+      "signalCounts": [
+        {
+          "label": "evolveText=LV.X",
+          "cardCount": 1,
+          "distinctNameCount": 1
+        }
+      ],
+      "notes": "补充类别：题目“等”的漏项，由 evolveText 枚举发现。无 pokemonType/specialCard 码。"
+    }
+  ],
+  "relatedMechanics": [
+    {
+      "id": "vstar_power",
+      "displayName": "VSTAR力量",
+      "sourceField": "skills[]",
+      "cardCount": 96,
+      "distinctNameCount": 36,
+      "entryCount": 96,
+      "relatedValue": "vstar",
+      "text": "对战中，己方的【VSTAR】力量只能使用1次。",
+      "notes": "全部96条 related='vstar'：type ability49/feature47；仅1张 VSTAR 无skills（8844 洗翠 黏美龙VSTAR）。相同限制句7种书写变体(含【】/空格/引号边界)归并后96/96。"
+    },
+    {
+      "id": "gx_attack",
+      "displayName": "GX招式",
+      "sourceField": "abilityItemList[].abilityText",
+      "cardCount": 504,
+      "distinctNameCount": 166,
+      "text": "对战中，己方的GX招式只能使用1次。",
+      "notes": "abilityItemList.abilityText 中出现 504印刷/166名（509条）——不是 ruleText，不能当规则盒原文。"
+    }
+  ]
+}
