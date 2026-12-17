@@ -1,13 +1,21 @@
 import fs from "node:fs";
+import os from "node:os";
+import {
+  attestedFixture,
+  gxRow,
+  insuranceRow,
+  insuranceSubtype,
+  missingRetreatRow,
+} from "./decision-fixtures.js";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import {
   AtomicHandoffStore,
   classifyAndSegmentTrainer,
   compareFullAndIncremental,
   DEFAULT_AUDITED_DECISIONS,
   freezeSourceSnapshot,
-  normalizeLoose,
+  lineBreakSearchKey,
   planAndExecuteIncremental,
   runCardPipeline,
   type CorrectionDecision,
@@ -16,7 +24,7 @@ import {
 } from "../src/index.js";
 
 const BASE_SCOPE: SourceScopeDeclaration = {
-  sourceSystem: "test-fixture",
+  sourceSystem: "wishlab-sqlite",
   dataset: "cards",
   region: "CN",
   language: "zh-CN",
@@ -261,8 +269,8 @@ describe("Spec 13 Acceptance Samples P01–P40", () => {
     });
     const res = runCardPipeline({ rawRows: [p141, p3645], scope: BASE_SCOPE });
     expect(res.catalog.byKind.F.distinctCatalogKeys).toBe(2);
-    expect(normalizeLoose(res.archiveById.get(141)!.rawSlots[1]!.rawText!.replace("\\n", ""))).toBe(
-      normalizeLoose(res.archiveById.get(3645)!.rawSlots[1]!.rawText!),
+    expect(lineBreakSearchKey(res.archiveById.get(141)!.rawSlots[1]!.rawText!)).toBe(
+      lineBreakSearchKey(res.archiveById.get(3645)!.rawSlots[1]!.rawText!),
     );
   });
 
@@ -384,16 +392,7 @@ describe("Spec 13 Acceptance Samples P01–P40", () => {
   });
 
   it("P15: E0766 cost-12 decision resolves scoped prints only and does NOT spill over to another code-12 card", () => {
-    const scoped = makeRow(1716, "玛夏多&怪力GX", "1", {
-      abilityItemList: [
-        {
-          abilityName: "绝顶雄风GX",
-          abilityText: "追加1能量",
-          abilityCost: "6,6,11,12",
-          abilityDamage: "200",
-        },
-      ],
-    });
+    const scoped = gxRow();
     const other = makeRow(9999, "其他GX", "1", {
       abilityItemList: [
         {
@@ -447,7 +446,7 @@ describe("Spec 13 Acceptance Samples P01–P40", () => {
       trainerType: "4",
       trainerTypeText: "宝可梦道具",
       ruleText:
-        "宝可梦道具可以附着在自己的宝可梦身上。每只宝可梦身上只可以附着1张宝可梦道具，并保持附加状态。|附有这张卡的「宝可梦V」可以使用以下VSTAR力量。特性 星星炼金术|在自己的回合可以使用任意张物品卡。",
+        "宝可梦道具可以附着在自己的宝可梦身上。每只宝可梦身上只可以附着1张宝可梦道具，并保持附加状态。|身上放有这张卡牌的「宝可梦V」，可以使用这个【VSTAR】力量。 \n\n[特性] 星耀炼金术\n在自己的回合可以使用。选择自己牌库中任意1张卡牌，加入手牌。并重洗牌库。[对战中，己方的【VSTAR】力量只能使用1次。]|在自己的回合可以使用任意张物品卡。",
     });
     const res = runCardPipeline({ rawRows: [missing, native, sealStone], scope: BASE_SCOPE });
     expect(
@@ -544,6 +543,17 @@ describe("Spec 13 Acceptance Samples P01–P40", () => {
     expect(p881[3]).toContain("T0297.2");
     const v2 = cov.variants.find((v) => v.id === "T0297.2")!;
     expect(v2.t).not.toBe(t0297.t);
+    const wrong = makeRow(881, "高级球", "2", {
+      trainerType: "1",
+      trainerTypeText: "物品",
+      ruleText: t0297.t + "|在自己的回合可以使用任意张物品卡。",
+    });
+    const result = runCardPipeline({ rawRows: [wrong], scope: BASE_SCOPE, matrix09Path });
+    const member = result.matrix09Check!.slotMembers["881:T:1"]!;
+    expect(member.expectedId).toEqual("T0297.2");
+    expect(member.memberId).toBeNull();
+    expect(member.differences.length).toBeGreaterThan(0);
+    expect(result.gates.find((g) => g.gate === "archive")!.passed).toBe(false);
   });
 
   it("P22: handles 4 tool patterns (12402 reclass+glued, 12401 reclass-only, 12471 glued-only, 11000 standalone+grant)", () => {
@@ -578,7 +588,7 @@ describe("Spec 13 Acceptance Samples P01–P40", () => {
     expect(r12471.hasGluedLegacyToolPrefix).toBe(true);
 
     const r11000 = classifyAndSegmentTrainer(
-      `${attach}|森林封印石授予VSTAR力量|${itemEnd}`,
+      `${attach}|身上放有这张卡牌的「宝可梦V」，可以使用这个【VSTAR】力量。\n\n[特性] 星耀炼金术\n在自己的回合可以使用。[对战中，己方的【VSTAR】力量只能使用1次。]|${itemEnd}`,
       "4",
       "宝可梦道具",
     );
@@ -612,7 +622,7 @@ describe("Spec 13 Acceptance Samples P01–P40", () => {
     const p21287 = makeRow(21287, "高级球", "2", {
       trainerType: "1",
       trainerTypeText: "物品",
-      ruleText: "丢弃2张手牌检索宝可梦。",
+      ruleText: '丢弃2张手牌检索宝可梦。"',
     });
     const p10297 = makeRow(10297, "洗翠的沉重球", "2", {
       trainerType: "1",
@@ -628,6 +638,7 @@ describe("Spec 13 Acceptance Samples P01–P40", () => {
     expect(res.archiveById.get(21287)!.trainer!.adoptedSubtype).toBe("item");
     expect(res.archiveById.get(21287)!.trainer!.hasStandardSentence).toBe(false);
     expect(res.archiveById.get(21287)!.trainer!.missingProprietaryBody).toBe(false);
+    expect(res.archiveById.get(21287)!.dataAvailability).toBe("review_or_reject_only");
 
     expect(res.archiveById.get(10297)!.trainer!.adoptedSubtype).toBe("item");
     expect(res.archiveById.get(10297)!.trainer!.missingProprietaryBody).toBe(true);
@@ -699,26 +710,9 @@ describe("Spec 13 Acceptance Samples P01–P40", () => {
   // === 4.3 Decisions, Incremental Runs & Atomic Handoff (P28–P40) ===
 
   it("P28: handles unchanged reuse, upstream fix (no double-apply), and 3rd-value invalidation", () => {
-    const attach =
-      "宝可梦道具可以附着在自己的宝可梦身上。每只宝可梦身上只可以附着1张宝可梦道具，并保持附加状态。";
-    const itemEnd = "在自己的回合可以使用任意张物品卡。";
-    const body = `${attach}\n专有正文。\n\n${itemEnd}`;
-
-    const rawOld = makeRow(12402, "打空保险", "2", {
-      trainerType: "1",
-      trainerTypeText: "物品",
-      ruleText: body,
-    });
-    const upstreamFixed = makeRow(12402, "打空保险", "2", {
-      trainerType: "4",
-      trainerTypeText: "宝可梦道具",
-      ruleText: body,
-    });
-    const thirdValue = makeRow(12402, "打空保险", "2", {
-      trainerType: "99",
-      trainerTypeText: " ",
-      ruleText: body,
-    });
+    const rawOld = insuranceRow();
+    const upstreamFixed = insuranceSubtype("4", "宝可梦道具");
+    const thirdValue = insuranceSubtype("99", " ");
 
     const rReuse = runCardPipeline({ rawRows: [rawOld], scope: BASE_SCOPE });
     const rFixed = runCardPipeline({ rawRows: [upstreamFixed], scope: BASE_SCOPE });
@@ -734,10 +728,7 @@ describe("Spec 13 Acceptance Samples P01–P40", () => {
   });
 
   it("P29: blocks conflicting decisions targeting the same print/field without picking by timestamp", () => {
-    const p = makeRow(13927, "缺撤退", "1");
-    const d = JSON.parse(p.detail_json!) as Record<string, unknown>;
-    delete d["retreatCost"];
-    const row: RawCardRow = { ...p, detail_json: JSON.stringify(d) };
+    const row = missingRetreatRow();
 
     const decA: CorrectionDecision = {
       decisionId: "dec-a",
@@ -773,16 +764,7 @@ describe("Spec 13 Acceptance Samples P01–P40", () => {
   });
 
   it("P30: enforces [effectiveFrom, effectiveTo) boundaries without mutating historical batches", () => {
-    const row = makeRow(1716, "玛夏多&怪力GX", "1", {
-      abilityItemList: [
-        {
-          abilityName: "绝顶雄风GX",
-          abilityText: "文",
-          abilityCost: "6,6,11,12",
-          abilityDamage: "200",
-        },
-      ],
-    });
+    const row = gxRow();
     const windowed: CorrectionDecision = {
       ...DEFAULT_AUDITED_DECISIONS[1]!,
       scope: {
@@ -823,14 +805,16 @@ describe("Spec 13 Acceptance Samples P01–P40", () => {
       trainerTypeText: "物品",
       ruleText: "效果正文。|在自己的回合可以使用任意张物品卡。",
     });
-    const prev = runCardPipeline({ rawRows: [row], scope: BASE_SCOPE });
-    const nextSnap = freezeSourceSnapshot([row], BASE_SCOPE);
+    const scope = attestedFixture(BASE_SCOPE, [row]);
+    const prev = runCardPipeline({ rawRows: [row], scope });
+    const nextSnap = freezeSourceSnapshot([row], scope);
     const inc = planAndExecuteIncremental({
       previous: prev,
       nextSnapshot: nextSnap,
       decisions: DEFAULT_AUDITED_DECISIONS,
       rulesOrDictionaryChanged: true,
     });
+    expect(inc.changes.fullRebuildReasons).toEqual(["rules_or_dictionary_changed"]);
     expect(inc.changes.recomputedPrintIds).toEqual([300]);
   });
 
@@ -839,7 +823,7 @@ describe("Spec 13 Acceptance Samples P01–P40", () => {
     const rB = makeRow(2, "卡B", "1", {}, { commodity_code: "SET_B" });
     const prev = runCardPipeline({
       rawRows: [rA, rB],
-      scope: { ...BASE_SCOPE, expectedCommodities: ["SET_A", "SET_B"] },
+      scope: attestedFixture({ ...BASE_SCOPE, expectedCommodities: ["SET_A", "SET_B"] }, [rA, rB]),
     });
     const incompleteScope: SourceScopeDeclaration = {
       ...BASE_SCOPE,
@@ -859,23 +843,32 @@ describe("Spec 13 Acceptance Samples P01–P40", () => {
   });
 
   it("P33: reappeared print ID with changed name/category is re-verified and does not inherit old decisions", () => {
-    const oldRow = makeRow(12402, "打空保险", "2", {
-      trainerType: "1",
-      trainerTypeText: "物品",
-      ruleText:
-        "宝可梦道具可以附着在自己的宝可梦身上。每只宝可梦身上只可以附着1张宝可梦道具，并保持附加状态。\n旧正文\n\n在自己的回合可以使用任意张物品卡。",
+    const oldRow = insuranceRow();
+    const original = runCardPipeline({
+      rawRows: [oldRow],
+      scope: attestedFixture(BASE_SCOPE, [oldRow]),
     });
+    expect(original.archives[0]!.decisionApplications[0]!.outcome).toBe("applied");
     const withdrawnPrev = runCardPipeline({
       rawRows: [],
-      scope: { ...BASE_SCOPE, withdrawnPrintIds: [12402] },
+      scope: attestedFixture({ ...BASE_SCOPE, withdrawnPrintIds: [12402] }, []),
     });
+    const removal = planAndExecuteIncremental({
+      previous: original,
+      nextSnapshot: withdrawnPrev.snapshot,
+      decisions: DEFAULT_AUDITED_DECISIONS,
+    });
+    expect(removal.changes.withdrawnPrintIds).toEqual([12402]);
     const reusedIdNewCard = makeRow(12402, "全新宝可梦", "1");
-    const nextSnap = freezeSourceSnapshot([reusedIdNewCard], BASE_SCOPE);
+    const nextSnap = freezeSourceSnapshot(
+      [reusedIdNewCard],
+      attestedFixture(BASE_SCOPE, [reusedIdNewCard]),
+    );
     const inc = planAndExecuteIncremental({
       previous: withdrawnPrev,
       nextSnapshot: nextSnap,
       decisions: DEFAULT_AUDITED_DECISIONS,
-      historicalWithdrawnIds: new Set([12402]),
+      historicalWithdrawnIds: new Set(removal.changes.withdrawnPrintIds),
     });
     expect(inc.changes.reappearedPrintIds).toEqual([12402]);
     expect(inc.archives[0]!.rawName).toBe("全新宝可梦");
@@ -886,7 +879,12 @@ describe("Spec 13 Acceptance Samples P01–P40", () => {
   it("P34: idempotent redelivery of same chunk deduplicates cleanly while conflicting payload fails", () => {
     const r1 = makeRow(10, "小火龙", "1", {}, { deliveryCredential: "cred-10" });
     const r1Dup = makeRow(10, "小火龙", "1", {}, { deliveryCredential: "cred-10" });
-    const okRes = runCardPipeline({ rawRows: [r1, r1Dup], scope: BASE_SCOPE, chunkSize: 1 });
+    const okRes = runCardPipeline({
+      rawRows: [r1, r1Dup],
+      scope: attestedFixture(BASE_SCOPE, [r1]),
+      purpose: "formal",
+      chunkSize: 1,
+    });
     expect(okRes.canHandoff).toBe(true);
     expect(okRes.archives).toHaveLength(1);
     expect(okRes.snapshot.deduplicatedDeliveries).toEqual([10]);
@@ -897,21 +895,17 @@ describe("Spec 13 Acceptance Samples P01–P40", () => {
   });
 
   it("P35, P36, P37, P39, P40: AtomicHandoffStore enforces CAS concurrency, idempotent ack, snapshot reads, rollback with active match lock, and validation isolation", () => {
-    const store = new AtomicHandoffStore();
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), "dojo-recovery-"));
+    onTestFinished(() => fs.rmSync(directory, { recursive: true, force: true }));
+    const store = new AtomicHandoffStore(directory);
     const rowV1 = makeRow(1, "伊布", "1", { hp: 60 });
     const rowV2 = makeRow(1, "伊布", "1", { hp: 70 });
     const rowV2Alt = makeRow(1, "伊布", "1", { hp: 80 });
 
-    const b1 = runCardPipeline({ rawRows: [rowV1], scope: BASE_SCOPE });
-    const b2 = runCardPipeline({
-      rawRows: [rowV2],
-      scope: BASE_SCOPE,
-      predecessorBatchId: b1.manifest.batchId,
-    });
-    const b2Stale = runCardPipeline({
-      rawRows: [rowV2Alt],
-      scope: BASE_SCOPE,
-      predecessorBatchId: b1.manifest.batchId,
+    const b1 = runCardPipeline({
+      rawRows: [rowV1],
+      scope: attestedFixture(BASE_SCOPE, [rowV1]),
+      purpose: "formal",
     });
     const validationOnly = runCardPipeline({
       rawRows: [rowV2],
@@ -929,7 +923,7 @@ describe("Spec 13 Acceptance Samples P01–P40", () => {
     expect(c1.status).toBe("confirmed");
 
     // P36: Idempotent ack retry
-    const c1Retry = store.confirmHandoff({
+    const c1Retry = new AtomicHandoffStore(directory).confirmHandoff({
       handoffId: "h-1",
       result: b1,
       expectedPredecessorBatchId: null,
@@ -943,6 +937,20 @@ describe("Spec 13 Acceptance Samples P01–P40", () => {
     // Active match locks V1 (P39)
     const lockedMatchBatch = store.lockMatchToCurrentBatch("match-001");
     expect(lockedMatchBatch).toBe(b1.manifest.batchId);
+
+    const previous = store.loadBatch(b1.manifest.batchId);
+    const b2 = runCardPipeline({
+      rawRows: [rowV2],
+      scope: attestedFixture(BASE_SCOPE, [rowV2]),
+      purpose: "formal",
+      previous,
+    });
+    const b2Stale = runCardPipeline({
+      rawRows: [rowV2Alt],
+      scope: attestedFixture(BASE_SCOPE, [rowV2Alt]),
+      purpose: "formal",
+      previous,
+    });
 
     // Confirm V2
     const c2 = store.confirmHandoff({
@@ -979,6 +987,12 @@ describe("Spec 13 Acceptance Samples P01–P40", () => {
     const rb = store.rollbackToBatch({
       handoffId: "h-rb",
       targetBatchId: b1.manifest.batchId,
+      expectedPredecessorBatchId: b2.manifest.batchId,
+      review: {
+        reviewer: "test",
+        reason: "verified original input and restrictions",
+        targetDigest: c1.record!.manifestSha256,
+      },
       confirmedAt: "2026-12-16T03:00:00Z",
     });
     expect(rb.status).toBe("confirmed");
@@ -991,7 +1005,8 @@ describe("Spec 13 Acceptance Samples P01–P40", () => {
     const r1 = makeRow(1, "皮卡丘", "1");
     const r2 = makeRow(2, "皮卡丘", "1");
     const full = runCardPipeline({ rawRows: [r1, r2], scope: BASE_SCOPE });
-    const droppedEdges = full.reverseDependencies.slice(0, -1);
+    const droppedEdges = [...full.reverseDependencies.slice(0, -1), full.reverseDependencies[0]!];
+    expect(droppedEdges).toHaveLength(full.reverseDependencies.length);
     const report = compareFullAndIncremental(
       full.archives,
       full.reverseDependencies,
@@ -999,37 +1014,29 @@ describe("Spec 13 Acceptance Samples P01–P40", () => {
       droppedEdges,
     );
     expect(report.equivalent).toBe(false);
-    expect(report.firstDifference).toContain("missing_reverse_dependency");
+    expect(report.differences.some((d) => d.includes("missing_reverse_dependency"))).toBe(true);
   });
 
   // === Spec 13 Appendix 6 §5: 9-Item Incremental Paper Rehearsal + Missing-Slice Fault ===
 
   it("Rehearsal (§5): upstream fixes 12402 subtype + new textless print matches independent full run identically", () => {
-    const attach =
-      "宝可梦道具可以附着在自己的宝可梦身上。每只宝可梦身上只可以附着1张宝可梦道具，并保持附加状态。";
-    const itemEnd = "在自己的回合可以使用任意张物品卡。";
-    const raw12402 = makeRow(12402, "打空保险", "2", {
-      trainerType: "1",
-      trainerTypeText: "物品",
-      ruleText: `${attach}\n附有这张卡的宝可梦使用招式，由自己因招式的伤害或效果而抛硬币并出现反面时，在自己的回合结束时，从自己的牌库上方抽取3张卡牌。\n\n${itemEnd}`,
-    });
+    const raw12402 = insuranceRow();
     const raw209 = makeRow(209, "伊布", "1", {
       abilityItemList: [
         { abilityName: "啃咬", abilityText: "none", abilityCost: "11", abilityDamage: "20" },
       ],
     });
 
-    const batch1 = runCardPipeline({ rawRows: [raw209, raw12402], scope: BASE_SCOPE });
+    const batch1 = runCardPipeline({
+      rawRows: [raw209, raw12402],
+      scope: attestedFixture(BASE_SCOPE, [raw209, raw12402]),
+    });
     expect(batch1.catalog.trainerReclassifiedPrints).toEqual([12402]);
     expect(batch1.catalog.trainerGluedPrefixPrints).toEqual([12402]);
     expect(batch1.catalog.trainerSubtypeCounts.pokemon_tool).toBe(1);
 
     // Batch 2: upstream fixes 12402 to trainerType=4 (keeping identical text) + adds new print 25000 of 伊布
-    const fixed12402 = makeRow(12402, "打空保险", "2", {
-      trainerType: "4",
-      trainerTypeText: "宝可梦道具",
-      ruleText: `${attach}\n附有这张卡的宝可梦使用招式，由自己因招式的伤害或效果而抛硬币并出现反面时，在自己的回合结束时，从自己的牌库上方抽取3张卡牌。\n\n${itemEnd}`,
-    });
+    const fixed12402 = insuranceSubtype("4", "宝可梦道具");
     const newEevee = makeRow(25000, "伊布", "1", {
       abilityItemList: [
         { abilityName: "啃咬", abilityText: "none", abilityCost: "11", abilityDamage: "20" },
@@ -1038,7 +1045,7 @@ describe("Spec 13 Acceptance Samples P01–P40", () => {
 
     const fullBatch2 = runCardPipeline({
       rawRows: [raw209, fixed12402, newEevee],
-      scope: BASE_SCOPE,
+      scope: attestedFixture(BASE_SCOPE, [raw209, fixed12402, newEevee]),
       predecessorBatchId: batch1.manifest.batchId,
     });
     const incRun = planAndExecuteIncremental({
@@ -1046,12 +1053,14 @@ describe("Spec 13 Acceptance Samples P01–P40", () => {
       nextSnapshot: fullBatch2.snapshot,
       decisions: DEFAULT_AUDITED_DECISIONS,
     });
-    const incRevDeps = fullBatch2.reverseDependencies;
+    expect(incRun.changes.addedPrintIds).toEqual([25000]);
+    expect(incRun.changes.affectedByReverseDepsPrintIds).toContain(209);
+    expect(incRun.issues).toEqual(fullBatch2.issues);
     const eq = compareFullAndIncremental(
       fullBatch2.archives,
       fullBatch2.reverseDependencies,
       incRun.archives,
-      incRevDeps,
+      incRun.reverseDependencies,
     );
 
     expect(eq.equivalent).toBe(true);

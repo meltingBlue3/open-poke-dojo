@@ -4,27 +4,23 @@
 
 一个由玩家共建、为玩家服务的**非营利、开源**宝可梦集换式卡牌（PTCG）在线对战与练牌平台，致力于为训练家提供自由构筑、卡组测试、实战切磋与复盘交流的空间。_By Trainers, for Trainers._
 
-> **当前阶段：Stage 0 已完成（Monorepo 底座 + 离线 8 阶段卡牌数据清洗管线 + CI 门禁）**
-> 下一步为 Stage 1 最小可运行对战引擎实现；各阶段里程碑与验收门槛见 [开发路线图](docs/reference/roadmap.md)。
+> **Stage 0 已完成工程初始化和离线资料管线的本地实现。** [验证记录](docs/explanation/testing-and-verification.md)区分本地检查、远程 CI 和正式资料交接。后续引擎、客户端和服务端范围见[开发路线图](docs/reference/roadmap.md)。
 
 ## 快速开始
 
-需要 **Node.js `>= 24`** 与 **pnpm `>= 10`**：
+在仓库根目录使用 **Node.js 24** 和 **pnpm 10** 运行基础检查。
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 pnpm build
 pnpm typecheck
 pnpm lint
+pnpm format:check
 pnpm test
 pnpm docs:check
 ```
 
-使用只读本地源卡库运行 8 阶段离线卡牌清洗与 `09` 矩阵对账（输出不可变批次文件至 `artifacts/card-batches/`）：
-
-```bash
-pnpm card-import --db <path/to/cards.sqlite3> --verify-09 docs/specs/battle-rules/data/09-rule-coverage.json
-```
+未配置 `OPD_SOURCE_SQLITE` 时，基础测试会跳过私有源库套件。配置为已冻结的独立副本后，使用 `pnpm test:baseline` 核对真实基线。按[离线资料操作指南](docs/how-to/verify-card-import.md)运行只读导入、09 对账、批次取回与恢复。`--validation-only` 只生成隔离材料。
 
 ---
 
@@ -66,7 +62,8 @@ flowchart TB
     Web <-->|"HTTP API / Socket.IO\nCommand 与授权视图"| App
     App <--> PG
     App -.->|"多实例扩容时"| Redis
-    Pipeline -->|"发布不可变内容包"| Content
+    Pipeline -->|"交付经核对的资料批次"| Authoring["规则编制与独立验收"]
+    Authoring -->|"批准并发布内容包"| Content
 ```
 
 详细架构分层、C4 视图与持久化提交顺序见 [系统架构说明](docs/explanation/architecture.md)。
@@ -107,10 +104,11 @@ flowchart TB
 
 ### 操作指南（How-to）
 
-| 文档                                                       | 解决的具体任务                                     |
-| :--------------------------------------------------------- | :------------------------------------------------- |
-| [卡牌规则编制与验收指南](docs/how-to/author-card-rules.md) | 将一张印刷卡从原始数据清洗、编制定义到通过四维验收 |
-| [项目文档维护指南](docs/how-to/maintain-docs.md)           | 新增文档归类、编写 ADR、维护 SSoT 与执行文档质检   |
+| 文档                                                            | 解决的具体任务                                     |
+| :-------------------------------------------------------------- | :------------------------------------------------- |
+| [验证与恢复离线卡牌资料批次](docs/how-to/verify-card-import.md) | 使用独立来源凭据、核对七份材料、重试或回退已有交接 |
+| [卡牌规则编制与验收指南](docs/how-to/author-card-rules.md)      | 将一张印刷卡从原始数据清洗、编制定义到通过四维验收 |
+| [项目文档维护指南](docs/how-to/maintain-docs.md)                | 新增文档归类、编写 ADR、维护 SSoT 与执行文档质检   |
 
 ### 架构决策与深度规范（Layer 3）
 

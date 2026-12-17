@@ -70,8 +70,8 @@ export const TRAINER_BOILERPLATE_DICTIONARY: readonly BoilerplateDef[] = [
     subtype: "stadium",
     position: "end",
     normalizedForms: [
-      "在自己的回合,可以将1张竞技场卡放于战斗场旁。如果有别的竞技场卡被放于场上的话,则将此卡放入弃牌区。无法将同名的竞技场卡放于场上。",
-      "在自己的回合，可以将1张竞技场卡放于战斗场旁。如果有别的竞技场卡被放于场上的话，则将此卡放入弃牌区。无法将同名的竞技场卡放于场上。",
+      "在自己的回合,可以将1张竞技场卡放于战斗场旁。如果有别的竞技场卡被放于场上的话,则将此卡放于弃牌区。无法将同名的竞技场卡放于场上。",
+      "在自己的回合，可以将1张竞技场卡放于战斗场旁。如果有别的竞技场卡被放于场上的话，则将此卡放于弃牌区。无法将同名的竞技场卡放于场上。",
     ].map(normalizeLoose),
   },
   {
@@ -130,6 +130,8 @@ interface NormalizedMap {
   /** For each char index in `normalized`, the original codepoint index in `raw`. */
   readonly rawIndexMap: readonly number[];
   readonly codepoints: readonly string[];
+  readonly protectedAt: readonly boolean[];
+  readonly conflicts: string[];
 }
 
 function buildNormalizedMap(raw: string): NormalizedMap {
@@ -143,12 +145,36 @@ function buildNormalizedMap(raw: string): NormalizedMap {
       .normalize("NFKC")
       .replace(/\p{Cf}/gu, "")
       .replace(/\s+/gu, "");
-    for (const ch of norm) {
-      chars.push(ch);
+    // String.indexOf and startsWith use UTF-16 offsets. Map both surrogate units.
+    for (let j = 0; j < norm.length; j++) {
+      chars.push(norm[j]!);
       rawIndexMap.push(i);
     }
   }
-  return { normalized: chars.join(""), rawIndexMap, codepoints };
+  const closing = new Map(
+    Object.entries({
+      "「": "」",
+      "『": "』",
+      "“": "”",
+      "（": "）",
+      "(": ")",
+      "[": "]",
+      "【": "】",
+      '"': '"',
+    }),
+  );
+  const stack: { close: string; start: number }[] = [];
+  const conflicts: string[] = [];
+  const protectedAt = codepoints.map((cp, i) => {
+    const top = stack.at(-1);
+    if (top && top.close.normalize("NFKC") === cp.normalize("NFKC")) stack.pop();
+    else if (closing.has(cp)) stack.push({ close: closing.get(cp)!, start: i });
+    else if (["」", "』", "”", "）", ")", "]", "】"].includes(cp))
+      conflicts.push("unexpected_closer@" + i);
+    return top !== undefined;
+  });
+  for (const entry of stack) conflicts.push("unclosed_delimiter@" + entry.start);
+  return { normalized: chars.join(""), rawIndexMap, codepoints, protectedAt, conflicts };
 }
 
 interface RawSpanMatch {
@@ -209,6 +235,15 @@ function findSpanInNormalizedMap(
       // Guard P23: reject if immediately enclosed in quotes like 「...」 indicating proprietary quotation
       const prevCp = rawStart > 0 ? nmap.codepoints[rawStart - 1] : undefined;
       const nextCp = rawEnd < nmap.codepoints.length ? nmap.codepoints[rawEnd] : undefined;
+      if (nmap.protectedAt[rawStart] || excludedMask.slice(rawStart, rawEnd).some(Boolean))
+        continue;
+      const prefix = activeStr.slice(0, idx);
+      if (
+        /(?:[:：]|引用|写着|说明|内容为|原文为|例如|如同|文字为|规则为|如下)[|]*$/u.test(prefix)
+      ) {
+        nmap.conflicts.push("possible_quotation@" + rawStart);
+        continue;
+      }
       if (prevCp === "「" || prevCp === "“" || nextCp === "」" || nextCp === "”") {
         continue;
       }
@@ -325,8 +360,13 @@ export function classifyAndSegmentTrainer(
 
   // Step 4: Determine raw subtype & adopted subtype
   const trimmedLabel = rawTrainerTypeText?.trim() ?? "";
-  const labelSubtype = RAW_LABEL_TO_SUBTYPE[trimmedLabel] ?? null;
-  const codeSubtype = rawTrainerTypeCode ? (RAW_CODE_TO_SUBTYPE[rawTrainerTypeCode] ?? null) : null;
+  const labelSubtype = Object.hasOwn(RAW_LABEL_TO_SUBTYPE, trimmedLabel)
+    ? RAW_LABEL_TO_SUBTYPE[trimmedLabel]!
+    : null;
+  const codeSubtype =
+    rawTrainerTypeCode && Object.hasOwn(RAW_CODE_TO_SUBTYPE, rawTrainerTypeCode)
+      ? (RAW_CODE_TO_SUBTYPE[rawTrainerTypeCode] ?? null)
+      : null;
   const rawSubtype: TrainerSubtype = labelSubtype ?? codeSubtype ?? "unclassified";
 
   if (labelSubtype && codeSubtype && labelSubtype !== codeSubtype) {
@@ -354,6 +394,12 @@ export function classifyAndSegmentTrainer(
     conflicts.push(`conflicting_boilerplates: [${matchedBoilerplateIds.join(", ")}]`);
   }
 
+  if (legacyAttachMatch && (!hasItemSentence || matchedBoilerplateIds.includes("tool_new_usage")))
+    conflicts.push("incomplete_legacy_tool_structure");
+  if ((rawTrainerTypeCode && !codeSubtype) || (trimmedLabel && !labelSubtype))
+    conflicts.push("unknown_trainer_subtype");
+  if (!matchedBoilerplateIds.length && (!codeSubtype || !labelSubtype))
+    conflicts.push("insufficient_classification_evidence");
   let adoptedSubtype: TrainerSubtype = rawSubtype;
   let reclassifiedFromRaw = false;
 
@@ -387,6 +433,7 @@ export function classifyAndSegmentTrainer(
     }
   }
 
+  if (conflicts.length) adoptedSubtype = "unclassified";
   // Step 5: Build lossless ordered TextSegments covering [0, cpLen) without gaps or overlaps
   const sortedMatches = [...matches].sort((a, b) => a.start - b.start);
   const segments: TextSegment[] = [];
@@ -475,6 +522,6 @@ export function classifyAndSegmentTrainer(
     legacyBodyKey,
     cleanBodyKey,
     proprietaryText,
-    conflicts,
+    conflicts: [...new Set([...conflicts, ...nmap.conflicts])],
   };
 }

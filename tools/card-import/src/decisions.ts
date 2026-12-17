@@ -1,12 +1,38 @@
+import { z } from "zod";
+import { sha256Hex } from "./snapshot.js";
+import { CLEANING_RULES_VERSION } from "./types.js";
+import { isDeepStrictEqual } from "node:util";
 import type { CleanedPrintIntermediate } from "./cleaning.js";
 import type {
   CorrectionDecision,
   DecisionApplication,
-  Finding,
   FrozenRawRecord,
   NormalizedPrintArchive,
   ReviewIssue,
 } from "./types.js";
+
+const insurance = {
+  name: "打空保险",
+  commodityCode: "CSVH1C",
+  collectionNumber: "049/059",
+  yorenCode: "Y876",
+  ruleText:
+    "宝可梦道具可以附着在自己的宝可梦身上。每只宝可梦身上只可以附着1张宝可梦道具，并保持附加状态。\n当身上放有这张卡牌的宝可梦使用招式时，因招式的伤害或效果自己抛掷硬币而出现反面的话，则在自己的回合结束时，从自己的牌库上方抽取3张卡牌。\n\n在自己的回合可以使用任意张物品卡。",
+};
+const expShare = {
+  name: "学习装置",
+  commodityCode: "CSVH1C",
+  collectionNumber: "048/059",
+  yorenCode: "Y37",
+  ruleText:
+    "每当自己的战斗宝可梦，受到对手宝可梦的招式的伤害而【昏厥】时，可选择该战斗宝可梦身上附着的1张基本能量，转附于身上放有这张卡牌的宝可梦身上。\n\n在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。",
+};
+const gx = (commodityCode: string, collectionNumber: string) => ({
+  name: "玛夏多&怪力GX",
+  yorenCode: "Y278",
+  commodityCode,
+  collectionNumber,
+});
 
 /**
  * Built-in audited baseline correction decisions documented in Spec 13 Appendix 4 §5.
@@ -19,6 +45,8 @@ export const DEFAULT_AUDITED_DECISIONS: readonly CorrectionDecision[] = [
     actionType: "reclassify_trainer_subtype",
     scope: {
       region: "CN",
+      sourceSystem: "wishlab-sqlite",
+      dataset: "cards",
       language: "zh-CN",
       printIds: [12401, 12402, 12404, 12405],
       effectiveFrom: "2026-01-01T00:00:00Z",
@@ -29,6 +57,7 @@ export const DEFAULT_AUDITED_DECISIONS: readonly CorrectionDecision[] = [
       fieldPath: "detail.trainerType",
       expectedRawValue: "1",
       requireOldToolBoilerplate: true,
+      identities: { 12401: expShare, 12402: insurance, 12404: expShare, 12405: insurance },
     },
     adoptedValue: "pokemon_tool",
     evidence:
@@ -41,13 +70,29 @@ export const DEFAULT_AUDITED_DECISIONS: readonly CorrectionDecision[] = [
     actionType: "interpret_cost_code12",
     scope: {
       region: "CN",
+      sourceSystem: "wishlab-sqlite",
+      dataset: "cards",
       language: "zh-CN",
+      slotOrder: 3,
       printIds: [1716, 1938, 2800, 2890, 2891],
       effectiveFrom: "2026-01-01T00:00:00Z",
       effectiveTo: null,
     },
     precondition: {
       expectedCardName: "玛夏多&怪力GX",
+      identities: {
+        1716: gx("CSM2DC", "131/342"),
+        1938: gx("CSM2DC", "353/342"),
+        2800: gx("CSM2bC", "080/150"),
+        2890: gx("CSM2bC", "170/150"),
+        2891: gx("CSM2bC", "171/150"),
+      },
+      expectedAttack: {
+        abilityName: "绝顶雄风GX",
+        abilityDamage: "200",
+        abilityText:
+          "如果追加附有1个能量的话，则在下一个对手的回合，这只宝可梦受到招式的伤害而【昏厥】时，这只宝可梦不会【昏厥】，而会以剩余「10」点HP的状态留在场上。[对战中，己方的GX招式只能使用1次。]",
+      },
       expectedCardType: "1",
       fieldPath: "abilityCost",
       expectedRawValue: "6,6,11,12",
@@ -61,7 +106,14 @@ export const DEFAULT_AUDITED_DECISIONS: readonly CorrectionDecision[] = [
   },
 ];
 
+const instant = z.string().datetime({ offset: true });
 function isWithinEffectiveWindow(effectiveAt: string, from: string, to: string | null): boolean {
+  if (
+    !instant.safeParse(effectiveAt).success ||
+    !instant.safeParse(from).success ||
+    (to !== null && !instant.safeParse(to).success)
+  )
+    return false;
   const atMs = Date.parse(effectiveAt);
   const fromMs = Date.parse(from);
   if (Number.isNaN(atMs) || Number.isNaN(fromMs)) return false;
@@ -73,256 +125,313 @@ function isWithinEffectiveWindow(effectiveAt: string, from: string, to: string |
   return true;
 }
 
-function readPreconditionRawValue(
-  rec: FrozenRawRecord,
-  cleaned: CleanedPrintIntermediate,
-  decision: CorrectionDecision,
-): { readonly rawValue: unknown; readonly slotKey: string | null } {
-  const fp = decision.precondition.fieldPath;
-  const d = rec.parsedDetail ?? {};
-
-  if (fp === "detail.trainerType") {
-    return {
-      rawValue:
-        d["trainerType"] !== undefined && d["trainerType"] !== null
-          ? String(d["trainerType"])
-          : null,
-      slotKey: `${rec.printId}:T:1`,
-    };
-  }
-  if (fp === "abilityCost") {
-    const slot =
-      decision.scope.slotOrder !== undefined
-        ? cleaned.rawSlots.find(
-            (s) =>
-              (s.kind === "E" || s.kind === "D") && s.originalOrder === decision.scope.slotOrder,
-          )
-        : (cleaned.rawSlots.find(
-            (s) =>
-              (s.kind === "E" || s.kind === "D") &&
-              s.cost?.raw === String(decision.precondition.expectedRawValue ?? ""),
-          ) ?? cleaned.rawSlots.find((s) => s.kind === "E" || s.kind === "D"));
-    return { rawValue: slot?.cost?.raw ?? null, slotKey: slot?.slotKey ?? null };
-  }
-  if (fp.startsWith("detail.")) {
-    const key = fp.slice("detail.".length);
-    return { rawValue: key in d ? d[key] : null, slotKey: null };
-  }
-  return { rawValue: null, slotKey: null };
+type Environment = {
+  region: string;
+  language: string;
+  effectiveAt: string;
+  sourceSystem?: string;
+  dataset?: string;
+};
+export function decisionDigest(printId: number, decisions: readonly CorrectionDecision[]): string {
+  return sha256Hex(JSON.stringify(decisions.filter((d) => d.scope.printIds.includes(printId))));
 }
 
-function isUpstreamAlreadyAdopted(
-  rec: FrozenRawRecord,
-  cleaned: CleanedPrintIntermediate,
-  decision: CorrectionDecision,
-  rawValue: unknown,
-): boolean {
-  if (decision.actionType === "reclassify_trainer_subtype") {
-    return (
-      decision.adoptedValue === "pokemon_tool" &&
-      rawValue === "4" &&
-      cleaned.trainer?.rawSubtype === "pokemon_tool"
-    );
-  }
-  return rawValue === decision.adoptedValue;
-}
-
-/**
- * Stage 5: Evaluate approved CorrectionDecisions against a cleaned print,
- * handling reuse, upstream fix detection (P28), 3rd-value invalidation (P28),
- * misbound identity rejection (P26), effective-window boundaries (P30), and conflicts (P29).
- */
 export function applyDecisionsToPrint(
   rec: FrozenRawRecord,
   cleaned: CleanedPrintIntermediate,
   decisions: readonly CorrectionDecision[],
-  env: { readonly region: string; readonly language: string; readonly effectiveAt: string },
+  env: Environment,
 ): NormalizedPrintArchive {
-  const applications: DecisionApplication[] = [];
-  const findings: Finding[] = [...cleaned.findings];
-  const supersededIds = new Set(
-    decisions
-      .filter((d) => d.status === "approved" && d.supersedesDecisionId)
-      .map((d) => d.supersedesDecisionId!),
-  );
-
-  // Filter decisions explicitly targeting this printId
-  const candidates = decisions.filter(
-    (d) =>
-      d.status === "approved" &&
-      !supersededIds.has(d.decisionId) &&
-      d.scope.region === env.region &&
-      d.scope.language === env.language &&
-      d.scope.printIds.includes(rec.printId),
-  );
-
-  // Detect conflicting approved decisions targeting the same (fieldPath, slotOrder) without supersession (P29)
-  const activeByField = new Map<string, CorrectionDecision[]>();
-  const resolvedOutcomes = new Map<
-    string,
-    { decision: CorrectionDecision; slotKey: string | null }
-  >();
-
-  for (const dec of candidates) {
-    if (!isWithinEffectiveWindow(env.effectiveAt, dec.scope.effectiveFrom, dec.scope.effectiveTo)) {
-      applications.push({
-        decisionId: dec.decisionId,
-        revision: dec.revision,
-        printId: rec.printId,
-        slotKey: null,
-        outcome: "rejected_out_of_effective_window",
-        reason: `effectiveAt ${env.effectiveAt} outside [${dec.scope.effectiveFrom}, ${dec.scope.effectiveTo ?? "∞"})`,
-      });
-      continue;
-    }
-
-    // Check identity preconditions (guards against misbound notes like 9799 水水獭 vs 11161 捷拉奥拉VMAX, P26)
-    if (
-      dec.precondition.expectedCardName !== undefined &&
-      dec.precondition.expectedCardName !== cleaned.rawName
-    ) {
-      applications.push({
-        decisionId: dec.decisionId,
-        revision: dec.revision,
-        printId: rec.printId,
-        slotKey: null,
-        outcome: "rejected_identity_mismatch",
-        reason: `Expected cardName '${dec.precondition.expectedCardName}' but print ${rec.printId} is '${cleaned.rawName}'`,
-      });
-      continue;
-    }
-    if (
-      dec.precondition.expectedCardType !== undefined &&
-      dec.precondition.expectedCardType !== rec.row.card_type
-    ) {
-      applications.push({
-        decisionId: dec.decisionId,
-        revision: dec.revision,
-        printId: rec.printId,
-        slotKey: null,
-        outcome: "rejected_identity_mismatch",
-        reason: `Expected cardType '${dec.precondition.expectedCardType}' but got '${String(rec.row.card_type)}'`,
-      });
-      continue;
-    }
-
-    const { rawValue, slotKey } = readPreconditionRawValue(rec, cleaned, dec);
-
-    if (isUpstreamAlreadyAdopted(rec, cleaned, dec, rawValue)) {
-      applications.push({
-        decisionId: dec.decisionId,
-        revision: dec.revision,
-        printId: rec.printId,
-        slotKey,
-        outcome: "not_needed_upstream_fixed",
-        reason: `Upstream raw value already matches adopted target (${String(rawValue)})`,
-      });
-      continue;
-    }
-
-    const rawMatches = rawValue === dec.precondition.expectedRawValue;
-    const boilerplateMatches =
-      !dec.precondition.requireOldToolBoilerplate ||
-      Boolean(
-        cleaned.trainer &&
-        (cleaned.trainer.matchedBoilerplateIds.includes("tool_legacy_attach") ||
-          cleaned.trainer.matchedBoilerplateIds.includes("tool_new_usage")),
-      );
-
-    if (!rawMatches || !boilerplateMatches) {
-      applications.push({
-        decisionId: dec.decisionId,
-        revision: dec.revision,
-        printId: rec.printId,
-        slotKey,
-        outcome: "invalidated_raw_changed",
-        reason: `Precondition failed: expected raw=${String(dec.precondition.expectedRawValue)}, got raw=${String(rawValue)}`,
-      });
-      findings.push({
-        findingKey: `${rec.printId}:${slotKey ?? "print"}:${dec.precondition.fieldPath}:decision_invalidated_${dec.decisionId}`,
-        printId: rec.printId,
-        slotKey,
-        fieldPath: dec.precondition.fieldPath,
-        code: "decision_invalidated_raw_changed",
-        severity: "blocking_print",
-        message: `Decision ${dec.decisionId} invalidated because raw value changed to '${String(rawValue)}'`,
-        rawValue,
-      });
-      continue;
-    }
-
-    const fieldTargetKey = `${dec.precondition.fieldPath}:${slotKey ?? "print"}`;
-    const list = activeByField.get(fieldTargetKey) ?? [];
-    list.push(dec);
-    activeByField.set(fieldTargetKey, list);
-    resolvedOutcomes.set(dec.decisionId, { decision: dec, slotKey });
-  }
-
-  // Resolve applied vs conflicting decisions
-  const resolvedFindingCodesBySlot = new Set<string>();
-
-  for (const [fieldTargetKey, group] of activeByField) {
-    const distinctValues = new Set(group.map((g) => JSON.stringify(g.adoptedValue)));
-    if (distinctValues.size > 1) {
-      // Unresolved conflict — never pick by timestamp or registration order (P29)
-      for (const dec of group) {
-        const meta = resolvedOutcomes.get(dec.decisionId)!;
-        applications.push({
-          decisionId: dec.decisionId,
-          revision: dec.revision,
-          printId: rec.printId,
-          slotKey: meta.slotKey,
-          outcome: "conflict_unresolved",
-          reason: `Conflicting decisions on ${fieldTargetKey}: [${group.map((g) => g.decisionId).join(", ")}]`,
-        });
-      }
-      findings.push({
-        findingKey: `${rec.printId}:${fieldTargetKey}:decision_conflict`,
-        printId: rec.printId,
-        slotKey: resolvedOutcomes.get(group[0]!.decisionId)?.slotKey ?? null,
-        fieldPath: group[0]!.precondition.fieldPath,
-        code: "decision_conflict_unresolved",
-        severity: "blocking_print",
-        message: `Conflicting decisions on ${fieldTargetKey}`,
-        rawValue: group.map((g) => g.decisionId),
-      });
-      continue;
-    }
-
-    for (const dec of group) {
-      const meta = resolvedOutcomes.get(dec.decisionId)!;
-      applications.push({
-        decisionId: dec.decisionId,
-        revision: dec.revision,
-        printId: rec.printId,
-        slotKey: meta.slotKey,
-        outcome: "applied",
-        reason: `Applied ${dec.actionType} (${dec.evidence})`,
-      });
-      if (dec.actionType === "interpret_cost_code12" && meta.slotKey) {
-        resolvedFindingCodesBySlot.add(`${meta.slotKey}:attack_cost_code12`);
-      }
-      if (dec.actionType === "supplement_base_field") {
-        resolvedFindingCodesBySlot.add(`print:${dec.precondition.fieldPath}`);
-      }
-    }
-  }
-
-  // Compute dataAvailability verdict for this print (Spec 13 §4.1)
-  const availabilityBlockers: string[] = [];
-  for (const f of findings) {
-    if (f.severity !== "blocking_print" && f.severity !== "blocking_batch") continue;
-    const slotResolutionKey = f.slotKey ? `${f.slotKey}:${f.code}` : `print:${f.fieldPath}`;
-    if (resolvedFindingCodesBySlot.has(slotResolutionKey)) continue;
-    availabilityBlockers.push(`${f.code}@${f.slotKey ?? f.fieldPath}`);
-  }
-
-  const dataAvailability =
-    availabilityBlockers.length === 0 ? "ready_for_authoring" : "review_or_reject_only";
-
+  const { printId } = rec;
   const d = rec.parsedDetail ?? {};
   const l = rec.parsedList ?? {};
-
+  const applications: DecisionApplication[] = [];
+  const findings = [...cleaned.findings];
+  const resolved = new Set<string>();
+  let approvedTool = false;
+  let trainer = cleaned.trainer;
+  let baseFacts = cleaned.baseFacts;
+  const block = (
+    code: string,
+    fieldPath: string,
+    slotKey: string | null,
+    message: string,
+    rawValue: unknown,
+  ) => {
+    findings.push({
+      findingKey: [printId, slotKey ?? "print", fieldPath, code, message].join(":"),
+      printId,
+      slotKey,
+      fieldPath,
+      code,
+      severity: "blocking_print",
+      message,
+      rawValue,
+    });
+  };
+  type Match = {
+    dec: CorrectionDecision;
+    slotKey: string | null;
+    rawValue: unknown;
+    fixed: boolean;
+  };
+  const groups = new Map<string, Match[]>();
+  const record = (
+    { dec, slotKey, rawValue }: Match,
+    outcome: DecisionApplication["outcome"],
+    reason: string,
+  ) => {
+    applications.push({
+      decisionId: dec.decisionId,
+      revision: dec.revision,
+      printId,
+      slotKey,
+      fieldPath: dec.precondition.fieldPath,
+      rawValue,
+      outcome,
+      reason,
+      evidence: dec.evidence,
+      ...(outcome === "applied" ? { adoptedValue: structuredClone(dec.adoptedValue) } : {}),
+    });
+  };
+  for (const dec of decisions) {
+    const { scope, precondition: p, actionType: action, adoptedValue } = dec;
+    if (
+      dec.status !== "approved" ||
+      !scope.printIds.includes(printId) ||
+      scope.region !== env.region ||
+      scope.language !== env.language ||
+      (scope.sourceSystem !== undefined && scope.sourceSystem !== env.sourceSystem) ||
+      (scope.dataset !== undefined && scope.dataset !== (env.dataset ?? "cards"))
+    )
+      continue;
+    const fp = p.fieldPath;
+    const slot =
+      fp === "abilityCost"
+        ? cleaned.rawSlots.find((s) => s.kind === "E" && s.originalOrder === scope.slotOrder)
+        : fp === "detail.trainerType"
+          ? cleaned.rawSlots.find((s) => s.kind === "T")
+          : undefined;
+    const slotKey = slot?.slotKey ?? null;
+    const rawValue =
+      fp === "abilityCost"
+        ? (slot?.cost?.raw ?? null)
+        : fp.startsWith("detail.") && Object.hasOwn(d, fp.slice(7))
+          ? d[fp.slice(7)]
+          : null;
+    const target: Match = { dec, slotKey, rawValue, fixed: false };
+    if (!isWithinEffectiveWindow(env.effectiveAt, scope.effectiveFrom, scope.effectiveTo)) {
+      record(target, "rejected_out_of_effective_window", "Outside approved interval");
+      continue;
+    }
+    const identity = p.identities?.[printId];
+    if (
+      rec.crossLocationIssues.length ||
+      !rec.parsedDetail ||
+      !rec.parsedList ||
+      (p.expectedCardName !== undefined && p.expectedCardName !== cleaned.rawName) ||
+      (p.expectedCardType !== undefined && p.expectedCardType !== rec.row.card_type) ||
+      (p.identities &&
+        (!identity ||
+          identity.name !== cleaned.rawName ||
+          identity.yorenCode !== rec.row.yoren_code ||
+          identity.commodityCode !== rec.row.commodity_code ||
+          identity.collectionNumber !== d["collectionNumber"]))
+    ) {
+      record(target, "rejected_identity_mismatch", "Source or reviewed print identity mismatch");
+      continue;
+    }
+    let supported = false;
+    let matches = rawValue === p.expectedRawValue;
+    switch (action) {
+      case "interpret_cost_code12": {
+        const attack = p.expectedAttack;
+        supported =
+          fp === "abilityCost" &&
+          !!attack &&
+          !!scope.slotOrder &&
+          !!identity &&
+          p.expectedRawValue === "6,6,11,12" &&
+          isDeepStrictEqual(adoptedValue, DEFAULT_AUDITED_DECISIONS[1]!.adoptedValue);
+        matches =
+          matches &&
+          !!attack &&
+          !!slot &&
+          attack.abilityName === slot.rawName &&
+          attack.abilityText === slot.rawText &&
+          attack.abilityDamage === slot.damage?.raw &&
+          slot.cost?.hasCode12 === true;
+        break;
+      }
+      case "reclassify_trainer_subtype": {
+        supported =
+          fp === "detail.trainerType" &&
+          (scope.slotOrder === undefined || scope.slotOrder === slot?.originalOrder) &&
+          adoptedValue === "pokemon_tool" &&
+          !!identity?.ruleText &&
+          p.expectedRawValue === "1" &&
+          p.requireOldToolBoilerplate === true;
+        target.fixed =
+          rawValue === "4" &&
+          trainer?.rawSubtype === "pokemon_tool" &&
+          trainer.rawLabel === "宝可梦道具";
+        matches =
+          !!trainer &&
+          trainer.conflicts.length === 0 &&
+          identity?.ruleText === d["ruleText"] &&
+          trainer.adoptedSubtype === "pokemon_tool" &&
+          (target.fixed || (matches && trainer.rawLabel === "物品" && trainer.reclassifiedFromRaw));
+        break;
+      }
+      case "supplement_base_field": {
+        supported =
+          fp === "detail.retreatCost" &&
+          baseFacts.printedCategory === "pokemon" &&
+          scope.slotOrder === undefined &&
+          typeof adoptedValue === "number" &&
+          Number.isSafeInteger(adoptedValue) &&
+          adoptedValue >= 0;
+        target.fixed = rawValue === adoptedValue && baseFacts.retreatCost === adoptedValue;
+        matches =
+          target.fixed ||
+          (matches &&
+            baseFacts.retreatCost === null &&
+            (p.expectedMissingness ?? "missing_key") === baseFacts.retreatMissingness &&
+            findings.some((f) => f.code === "missing_retreat_cost" && f.fieldPath === fp));
+        break;
+      }
+      case "keep_raw_and_restrict":
+        supported =
+          fp.startsWith("detail.") &&
+          scope.slotOrder === undefined &&
+          Object.hasOwn(d, fp.slice(7));
+        break;
+    }
+    if (
+      !supported ||
+      !dec.evidence.trim() ||
+      !Number.isSafeInteger(dec.revision) ||
+      dec.revision < 1
+    ) {
+      record(target, "rejected_forbidden_scope", "Unsupported action, evidence or target");
+      block("decision_forbidden_scope", fp, slotKey, dec.decisionId, rawValue);
+      continue;
+    }
+    if (!matches) {
+      record(
+        target,
+        "invalidated_raw_changed",
+        "Reviewed position, text or original value changed",
+      );
+      block("decision_invalidated_raw_changed", fp, slotKey, dec.decisionId, rawValue);
+      continue;
+    }
+    const key = JSON.stringify([fp, slotKey]);
+    const group = groups.get(key) ?? [];
+    group.push(target);
+    groups.set(key, group);
+  }
+  // Supersession is local to a fully matched target. Cycles are never tie breakers.
+  for (const group of groups.values()) {
+    const byId = new Map(group.map((m) => [m.dec.decisionId, m]));
+    const superseded = new Set<string>();
+    let conflict = byId.size !== group.length;
+    for (const m of group) {
+      const path = new Set<string>();
+      let current: Match | undefined = m;
+      while (current?.dec.supersedesDecisionId) {
+        const id: string = current.dec.supersedesDecisionId;
+        if (path.has(id)) {
+          conflict = true;
+          break;
+        }
+        path.add(id);
+        superseded.add(id);
+        current = byId.get(id);
+      }
+    }
+    const active = group.filter((m) => !superseded.has(m.dec.decisionId));
+    const first = active[0] ?? group[0]!;
+    const { dec, slotKey } = first;
+    const fp = dec.precondition.fieldPath;
+    if (
+      conflict ||
+      active.some(
+        (m) =>
+          m.dec.actionType !== dec.actionType ||
+          !isDeepStrictEqual(m.dec.adoptedValue, dec.adoptedValue),
+      )
+    ) {
+      for (const m of group)
+        record(m, "conflict_unresolved", "Incompatible decisions on same target");
+      block(
+        "decision_conflict_unresolved",
+        fp,
+        slotKey,
+        "Incompatible decisions",
+        group.map((m) => m.dec.decisionId),
+      );
+      continue;
+    }
+    for (const m of group) {
+      if (superseded.has(m.dec.decisionId))
+        record(m, "superseded", "Replaced by matching approved decision");
+      else if (m.fixed)
+        record(m, "not_needed_upstream_fixed", "Source already provides approved value");
+      else record(m, "applied", dec.actionType);
+    }
+    if (first.fixed) continue;
+    if (dec.actionType === "reclassify_trainer_subtype") approvedTool = true;
+    if (dec.actionType === "keep_raw_and_restrict")
+      block("decision_restriction", fp, slotKey, dec.decisionId, first.rawValue);
+    if (dec.actionType === "supplement_base_field")
+      baseFacts = { ...baseFacts, retreatCost: dec.adoptedValue as number };
+    for (const f of findings) {
+      if (f.slotKey !== slotKey) continue;
+      if (
+        (dec.actionType === "interpret_cost_code12" && f.code === "attack_cost_code12") ||
+        (dec.actionType === "supplement_base_field" &&
+          f.code === "missing_retreat_cost" &&
+          f.fieldPath === fp)
+      )
+        resolved.add(f.findingKey);
+    }
+  }
+  if (trainer?.reclassifiedFromRaw && !approvedTool) {
+    block(
+      "trainer_reclassification_pending",
+      "detail.trainerType",
+      printId + ":T:1",
+      "No applicable classification decision",
+      trainer.rawCode,
+    );
+    trainer = { ...trainer, adoptedSubtype: "unclassified", reclassifiedFromRaw: false };
+  }
+  const availabilityBlockers = findings
+    .filter(
+      (f) =>
+        (f.severity === "blocking_print" || f.severity === "blocking_batch") &&
+        !resolved.has(f.findingKey),
+    )
+    .map((f) => f.code + "@" + (f.slotKey ?? f.fieldPath));
+  const dataAvailability =
+    availabilityBlockers.length === 0 ? "ready_for_authoring" : "review_or_reject_only";
+  const decisionInputDigest = decisionDigest(printId, decisions);
+  const reviewContext = sha256Hex(
+    JSON.stringify([
+      CLEANING_RULES_VERSION,
+      env.sourceSystem,
+      env.dataset,
+      env.region,
+      env.language,
+      rec.row.name,
+      rec.row.card_type,
+      rec.row.commodity_code,
+      rec.row.yoren_code,
+      d["collectionNumber"],
+      d["cardName"],
+    ]),
+  );
   return {
     printId: rec.printId,
     rawName: cleaned.rawName,
@@ -336,10 +445,14 @@ export function applyDecisionsToPrint(
         : d["nameSamePokemonId"] !== undefined && d["nameSamePokemonId"] !== null
           ? String(d["nameSamePokemonId"])
           : null,
-    baseFacts: cleaned.baseFacts,
+    baseFacts,
+    decisionInputDigest,
+    reviewContext,
+    resolvedFindingKeys: [...resolved],
     rawSlots: cleaned.rawSlots,
-    ...(cleaned.trainer ? { trainer: cleaned.trainer } : {}),
-    grantedPowers: cleaned.grantedPowers,
+    ...(trainer ? { trainer } : {}),
+    grantedPowers:
+      trainer && trainer.adoptedSubtype !== "pokemon_tool" ? [] : cleaned.grantedPowers,
     ruleSignals: cleaned.ruleSignals,
     findings,
     decisionApplications: applications,
@@ -373,8 +486,25 @@ export function buildReviewIssues(archives: readonly NormalizedPrintArchive[]): 
 
   for (const arch of archives) {
     for (const f of arch.findings) {
-      // Unique key preserves (printId, slotKey, code) so neither distinct slots nor distinct reasons collapse!
-      const issueKey = `${f.code}::${f.slotKey ?? `print:${f.printId}`}`;
+      const slot = arch.rawSlots.find((s) => s.slotKey === f.slotKey);
+      const status = arch.resolvedFindingKeys.includes(f.findingKey)
+        ? "resolved_by_decision"
+        : "open";
+      const evidence = sha256Hex(
+        JSON.stringify([
+          arch.reviewContext,
+          slot,
+          f.fieldPath,
+          f.rawValue,
+          f.message,
+          status,
+          arch.decisionApplications.filter(
+            (app) =>
+              app.slotKey === f.slotKey && (f.slotKey !== null || app.fieldPath === f.fieldPath),
+          ),
+        ]),
+      );
+      const issueKey = [f.code, f.slotKey ?? "print:" + f.printId, evidence].join("::");
       let entry = byIssueKey.get(issueKey);
       if (!entry) {
         entry = {
@@ -383,22 +513,13 @@ export function buildReviewIssues(archives: readonly NormalizedPrintArchive[]): 
           printIds: new Set(),
           slotKeys: new Set(),
           findingKeys: new Set(),
-          status: "open",
+          status,
         };
         byIssueKey.set(issueKey, entry);
       }
       entry.printIds.add(f.printId);
       if (f.slotKey) entry.slotKeys.add(f.slotKey);
       entry.findingKeys.add(f.findingKey);
-    }
-
-    // Mark issues resolved by applied decisions
-    for (const app of arch.decisionApplications) {
-      if (app.outcome === "applied" && app.slotKey) {
-        const key = `attack_cost_code12::${app.slotKey}`;
-        const entry = byIssueKey.get(key);
-        if (entry) entry.status = "resolved_by_decision";
-      }
     }
   }
 

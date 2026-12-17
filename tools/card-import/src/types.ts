@@ -1,3 +1,5 @@
+import type { TransitionReport } from "./transition.js";
+import type { IncrementalChangeSet } from "./incremental.js";
 import type {
   CardPrintId,
   EnergyAttributeCode,
@@ -13,8 +15,8 @@ import type {
   RunPurpose,
 } from "@open-poke-dojo/cards";
 
-export const CLEANING_RULES_VERSION = "13.0.0";
-export const CORRECTIONS_SCHEMA_VERSION = "1.0.0";
+export const CLEANING_RULES_VERSION = "13.1.0";
+export const CORRECTIONS_SCHEMA_VERSION = "1.1.0";
 
 export type MissingnessKind =
   | "present"
@@ -79,7 +81,18 @@ export interface RawCardRow {
   readonly sliceId?: string;
 }
 
+/** Independent expected membership and input bytes, supplied by the data owner. */
+export interface SourceAttestation {
+  readonly sourceRevision: string;
+  readonly reviewedBy: string;
+  readonly printCount: number;
+  readonly printIdsSha256: string;
+  readonly sevenColumnSha256: string;
+  readonly approvedMatrixDiffSha256?: string;
+}
+
 export interface SourceScopeDeclaration {
+  readonly attestation?: SourceAttestation;
   readonly sourceSystem: string;
   readonly dataset: string;
   readonly region: string;
@@ -153,6 +166,8 @@ export interface RawSlotRecord {
   readonly rawText: string | null;
   readonly cost?: ParsedCost;
   readonly damage?: ParsedDamage;
+  /** Explicitly retained for source reconciliation only. Never an executable action. */
+  readonly disposition?: "non_action";
   readonly textlessSubtype?:
     "numeric_with_cost" | "numeric_missing_cost" | "placeholder" | "named_no_damage";
   readonly powerForm?: "attack" | "feature" | "unknown";
@@ -161,10 +176,26 @@ export interface RawSlotRecord {
   readonly cleanCatalogSignature?: string;
 }
 
+export interface GrantEvidence {
+  readonly span: CodepointSpan;
+  readonly rawText: string;
+}
+
 export interface GrantedPowerClue {
+  readonly sourceSlotKey: string;
+  readonly authorization: GrantEvidence;
+  readonly host: GrantEvidence;
+  readonly title: GrantEvidence | null;
+  readonly name: GrantEvidence | null;
+  readonly symbols: GrantEvidence | null;
+  readonly damage: GrantEvidence | null;
+  readonly requirements: GrantEvidence | null;
+  readonly effect: GrantEvidence | null;
+  readonly limit: GrantEvidence | null;
+  readonly sharedLimit: "gx" | "vstar" | null;
   readonly printId: CardPrintId;
   readonly sourcePath: string;
-  readonly powerKind: "vstar_attack" | "vstar_feature" | "other_grant";
+  readonly powerKind: "vstar_attack" | "vstar_feature" | "gx_attack" | "attack" | "other_grant";
   readonly matchedSnippet: string;
 }
 
@@ -264,6 +295,13 @@ export type DecisionActionType =
   | "bind_effective_text_scope"
   | "keep_raw_and_restrict";
 
+export interface ReviewedIdentity {
+  readonly name: string;
+  readonly yorenCode: string;
+  readonly commodityCode: string;
+  readonly collectionNumber: string;
+  readonly ruleText?: string;
+}
 export interface CorrectionDecision {
   readonly decisionId: string;
   readonly revision: number;
@@ -274,6 +312,8 @@ export interface CorrectionDecision {
     readonly language: string;
     readonly printIds: readonly CardPrintId[];
     readonly slotOrder?: number;
+    readonly sourceSystem?: string;
+    readonly dataset?: string;
     /** Effective interval [effectiveFrom, effectiveTo), ISO strings. */
     readonly effectiveFrom: string;
     readonly effectiveTo: string | null;
@@ -284,6 +324,13 @@ export interface CorrectionDecision {
     readonly fieldPath: string;
     readonly expectedRawValue: string | number | null;
     readonly requireOldToolBoilerplate?: boolean;
+    readonly identities?: Readonly<Record<number, ReviewedIdentity>>;
+    readonly expectedAttack?: {
+      readonly abilityName: string;
+      readonly abilityText: string;
+      readonly abilityDamage: string;
+    };
+    readonly expectedMissingness?: MissingnessKind;
   };
   readonly adoptedValue: unknown;
   readonly evidence: string;
@@ -297,6 +344,7 @@ export type DecisionApplicationOutcome =
   | "rejected_identity_mismatch"
   | "rejected_out_of_effective_window"
   | "rejected_forbidden_scope"
+  | "superseded"
   | "conflict_unresolved";
 
 export interface DecisionApplication {
@@ -305,6 +353,10 @@ export interface DecisionApplication {
   readonly printId: CardPrintId;
   readonly slotKey: string | null;
   readonly outcome: DecisionApplicationOutcome;
+  readonly fieldPath: string;
+  readonly rawValue: unknown;
+  readonly adoptedValue?: unknown;
+  readonly evidence: string;
   readonly reason: string;
 }
 
@@ -323,6 +375,9 @@ export interface NormalizedPrintArchive {
   readonly ruleSignals: readonly RuleSignalHit[];
   readonly findings: readonly Finding[];
   readonly decisionApplications: readonly DecisionApplication[];
+  readonly resolvedFindingKeys: readonly string[];
+  readonly decisionInputDigest: string;
+  readonly reviewContext: string;
   readonly dataAvailability: DataAvailability;
   readonly availabilityBlockers: readonly string[];
   /** Display-only metadata kept separate from rule-relevant facts (P04). */
@@ -342,11 +397,18 @@ export interface ReverseDependencyEdge {
     | "hp"
     | "rule_signal"
     | "granted_power"
-    | "multi_text_parent";
+    | "multi_text_parent"
+    | "raw_slot"
+    | "predicate"
+    | "decision"
+    | "attribute";
   readonly factKey: string;
   readonly sourcePrintId: CardPrintId;
   readonly readerKind: string;
   readonly readerRef: string;
+  readonly readerPrintId?: CardPrintId;
+  readonly readerSlotKey?: string;
+  readonly condition?: string;
 }
 
 export interface CatalogSummary {
@@ -400,7 +462,24 @@ export interface CatalogSummary {
   };
 }
 
+export interface Matrix09Member {
+  readonly memberId: string | null;
+  readonly parentId: string | null;
+  readonly expectedId: string | null;
+  readonly refs: readonly string[];
+  readonly differences: readonly string[];
+  readonly rawDifferences: readonly string[];
+}
+
 export interface Matrix09CrossCheck {
+  readonly trustedBaseline: boolean;
+  readonly matchedMembers: boolean;
+  readonly baselineMismatches: readonly string[];
+  readonly memberMismatches: readonly string[];
+  readonly addedPrints: readonly number[];
+  readonly missingPrints: readonly number[];
+  readonly slotMembers: Readonly<Record<string, Matrix09Member>>;
+  readonly slotsByMember: Readonly<Record<string, readonly string[]>>;
   readonly matchedPrints: boolean;
   readonly matchedTotalSlots: boolean;
   readonly matchedRuleSignalSets: boolean;
@@ -419,7 +498,24 @@ export interface RunIdentities {
   readonly confirmedBatchId: string | null;
 }
 
+export interface VerificationReport {
+  readonly transition: TransitionReport;
+  readonly predecessorManifestSha256: string | null;
+  readonly strategy: "full" | "incremental";
+  readonly differences: readonly string[];
+  readonly recomputed: readonly number[];
+  readonly reused: readonly number[];
+  readonly affected: readonly number[];
+  readonly changeSet: IncrementalChangeSet | null;
+  readonly matrixDiffSha256: string | null;
+  readonly expectedDependenciesSha256: string;
+  readonly expectedFragmentsSha256: string;
+}
+
 export interface PipelineResult {
+  readonly decisions: readonly CorrectionDecision[];
+  readonly dictionaryDigest: string;
+  readonly verification: VerificationReport;
   readonly identities: RunIdentities;
   readonly purpose: RunPurpose;
   readonly snapshot: FrozenSourceSnapshot;

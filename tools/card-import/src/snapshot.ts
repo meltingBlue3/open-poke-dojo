@@ -1,3 +1,5 @@
+import { z } from "zod";
+import { SourceScopeSchema } from "./scope.js";
 import crypto from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import type {
@@ -86,55 +88,87 @@ export function sha256Hex(payload: string): string {
   return crypto.createHash("sha256").update(payload, "utf8").digest("hex");
 }
 
-/**
- * Stage 1 & 2 SQLite reader: strictly read-only consistent view (`readOnly: true`).
- * Never writes or alters upstream `cards.sqlite3`.
- */
+const nullableText = z.string().nullable();
+const sqliteRow = z
+  .object({
+    id: z.number().int().positive().safe(),
+    name: nullableText,
+    yoren_code: nullableText,
+    card_type: nullableText,
+    commodity_code: nullableText,
+    image_url: nullableText,
+    cdn_image_url: nullableText,
+    list_json: z.string(),
+    detail_json: nullableText,
+    updated_at: nullableText,
+    local_image_path: nullableText,
+  })
+  .strict();
+
+/** Inspect the same read-only projection we consume, even when it has no rows. */
 export function loadRowsFromSqliteReadOnly(sqlitePath: string): RawCardRow[] {
   const db = new DatabaseSync(sqlitePath, { readOnly: true });
   try {
     db.exec("PRAGMA query_only = ON");
-    const stmt = db.prepare(
-      `SELECT id, name, yoren_code, card_type, commodity_code, image_url, cdn_image_url, list_json, detail_json, updated_at, local_image_path
-       FROM cards
-       ORDER BY id ASC`,
-    );
-    const rawRows = stmt.all() as unknown as RawCardRow[];
-    return rawRows.map((r) => ({
-      id: Number(r.id),
-      name: r.name ?? null,
-      yoren_code: r.yoren_code ?? null,
-      card_type: r.card_type ?? null,
-      commodity_code: r.commodity_code ?? null,
-      image_url: r.image_url ?? null,
-      cdn_image_url: r.cdn_image_url ?? null,
-      list_json: String(r.list_json ?? ""),
-      detail_json:
-        r.detail_json === null || r.detail_json === undefined ? null : String(r.detail_json),
-      updated_at: r.updated_at ?? null,
-      local_image_path: r.local_image_path ?? null,
-    }));
+    const stmt = db.prepare("SELECT * FROM cards ORDER BY id ASC");
+    const columns = stmt.columns().map((c) => c.name);
+    const extra = columns.filter((k) => !Object.hasOwn(sqliteRow.shape, k));
+    const missing = Object.keys(sqliteRow.shape).filter((k) => !columns.includes(k));
+    if (extra.length || missing.length)
+      throw new Error("cards_schema_mismatch: " + JSON.stringify({ extra, missing }));
+    return stmt.all().map((row, index) => {
+      const checked = sqliteRow.safeParse(row);
+      if (!checked.success)
+        throw new Error("invalid_cards_row at row " + (index + 1) + ": " + checked.error.message);
+      return checked.data;
+    });
   } finally {
     db.close();
   }
 }
 
-function asStr(v: unknown): string | null {
-  if (v === null || v === undefined) return null;
-  return String(v);
+// JSON.parse has already checked syntax. Only object braces and strings matter:
+// a string followed by a colon is a key in the innermost object.
+function duplicateKey(raw: string): string | null {
+  const objects: Set<string>[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    if (raw[i] === "{") objects.push(new Set());
+    else if (raw[i] === "}") objects.pop();
+    else if (raw[i] === '"') {
+      const start = i;
+      let escaped = false;
+      while (raw[++i] !== '"') {
+        if (raw[i] === "\\") {
+          escaped = true;
+          i++;
+        }
+      }
+      let end = i + 1;
+      while (end < raw.length && /\s/u.test(raw[end]!)) end++;
+      if (raw[end] !== ":") continue;
+      const key = escaped
+        ? (JSON.parse(raw.slice(start, i + 1)) as string)
+        : raw.slice(start + 1, i);
+      const keys = objects.at(-1)!;
+      if (keys.has(key)) return "duplicate_json_key " + JSON.stringify(key) + " at offset " + start;
+      keys.add(key);
+    }
+  }
+  return null;
 }
-
 function parseJsonObject(raw: string | null): {
   readonly obj: Record<string, unknown> | null;
   readonly error: string | null;
 } {
   if (raw === null) return { obj: null, error: null };
   try {
+    if (typeof raw !== "string") return { obj: null, error: "expected JSON text" };
     const parsed: unknown = JSON.parse(raw);
     if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
       return { obj: null, error: "JSON top-level value is not an object" };
     }
-    return { obj: parsed as Record<string, unknown>, error: null };
+    const error = duplicateKey(raw);
+    return error ? { obj: null, error } : { obj: parsed as Record<string, unknown>, error: null };
   } catch (err) {
     return { obj: null, error: err instanceof Error ? err.message : String(err) };
   }
@@ -179,11 +213,20 @@ export function computeSnapshotDigests(records: readonly FrozenRawRecord[]): Sna
  */
 export function freezeSourceSnapshot(
   rawRows: readonly RawCardRow[],
-  scope: SourceScopeDeclaration,
+  declared: SourceScopeDeclaration,
 ): FrozenSourceSnapshot {
+  const scope = deepFreeze(structuredClone(declared));
   const batchBlockingErrors: string[] = [];
   const deduplicatedDeliveries: number[] = [];
 
+  const checked = SourceScopeSchema.safeParse(scope);
+  if (!checked.success) batchBlockingErrors.push("invalid_scope: " + checked.error.message);
+  if (scope.scopeKind === "delta_changeset")
+    batchBlockingErrors.push(
+      "unmaterialized_delta: supply a complete target snapshot and a confirmed predecessor",
+    );
+  if (!rawRows.length && scope.attestation?.printCount !== 0)
+    batchBlockingErrors.push("empty_source_not_attested");
   if (!scope.completeCredential) {
     batchBlockingErrors.push(
       "scope_incomplete_credential: source delivery lacks completion credential",
@@ -218,9 +261,11 @@ export function freezeSourceSnapshot(
   // Deduplicate identical deliveries with matching credential; fail on conflicting duplicate print IDs (P01 / P34)
   const seenById = new Map<number, RawCardRow>();
   for (const row of rawRows) {
+    if (!Number.isSafeInteger(row.id) || row.id <= 0)
+      batchBlockingErrors.push("invalid_print_id: " + String(row.id));
     const existing = seenById.get(row.id);
     if (!existing) {
-      seenById.set(row.id, row);
+      seenById.set(row.id, Object.freeze({ ...row }));
       continue;
     }
     const identicalPayload =
@@ -232,7 +277,8 @@ export function freezeSourceSnapshot(
       existing.detail_json === row.detail_json;
     if (
       identicalPayload &&
-      existing.deliveryCredential !== undefined &&
+      typeof existing.deliveryCredential === "string" &&
+      Boolean(existing.deliveryCredential.trim()) &&
       row.deliveryCredential !== undefined &&
       existing.deliveryCredential === row.deliveryCredential
     ) {
@@ -249,6 +295,12 @@ export function freezeSourceSnapshot(
   const records: FrozenRawRecord[] = [];
   const recordById = new Map<number, FrozenRawRecord>();
   let identityMismatchCount = 0;
+  const withdrawals = new Set<number>();
+  for (const id of scope.withdrawnPrintIds ?? []) {
+    if (withdrawals.has(id) || seenById.has(id))
+      batchBlockingErrors.push("contradictory_withdrawal: " + id);
+    withdrawals.add(id);
+  }
 
   for (const row of orderedRows) {
     const listParsed = parseJsonObject(row.list_json);
@@ -263,75 +315,51 @@ export function freezeSourceSnapshot(
     const l = listParsed.obj;
     const d = detailParsed.obj;
 
-    if (l) {
-      for (const k of Object.keys(l)) {
-        if (!KNOWN_LIST_KEYS.has(k)) unknownKeys.push(`list.${k}`);
-      }
-      if ("id" in l && Number(l["id"]) !== row.id) {
-        crossIssues.push(`id_mismatch: table=${row.id} vs list=${String(l["id"])}`);
-        identityMismatchCount += 1;
-      }
-      if ("name" in l && asStr(l["name"]) !== row.name) {
-        crossIssues.push(`name_mismatch: table=${row.name} vs list=${asStr(l["name"])}`);
-        identityMismatchCount += 1;
-      }
-      if ("cardType" in l && asStr(l["cardType"]) !== row.card_type) {
-        crossIssues.push(
-          `cardType_mismatch: table=${row.card_type} vs list=${asStr(l["cardType"])}`,
-        );
-        identityMismatchCount += 1;
-      }
-      if ("commodityCode" in l && asStr(l["commodityCode"]) !== row.commodity_code) {
-        crossIssues.push(
-          `commodityCode_mismatch: table=${row.commodity_code} vs list=${asStr(l["commodityCode"])}`,
-        );
-      }
-      if ("yorenCode" in l && asStr(l["yorenCode"]) !== row.yoren_code) {
-        crossIssues.push(
-          `yorenCode_mismatch: table=${row.yoren_code} vs list=${asStr(l["yorenCode"])}`,
-        );
-      }
-    }
-
-    if (d) {
-      for (const k of Object.keys(d)) {
-        if (!KNOWN_DETAIL_KEYS.has(k)) unknownKeys.push(`detail.${k}`);
-      }
-      if ("id" in d && Number(d["id"]) !== row.id) {
-        crossIssues.push(`id_mismatch: table=${row.id} vs detail=${String(d["id"])}`);
-        identityMismatchCount += 1;
-      }
-      if ("cardName" in d && asStr(d["cardName"]) !== row.name) {
-        crossIssues.push(`name_mismatch: table=${row.name} vs detail=${asStr(d["cardName"])}`);
-        identityMismatchCount += 1;
-      }
-      if ("cardType" in d && asStr(d["cardType"]) !== row.card_type) {
-        crossIssues.push(
-          `cardType_mismatch: table=${row.card_type} vs detail=${asStr(d["cardType"])}`,
-        );
-        identityMismatchCount += 1;
-      }
-      if ("commodityCode" in d && asStr(d["commodityCode"]) !== row.commodity_code) {
-        crossIssues.push(
-          `commodityCode_mismatch: table=${row.commodity_code} vs detail=${asStr(d["commodityCode"])}`,
-        );
-      }
-      if ("yorenCode" in d && asStr(d["yorenCode"]) !== row.yoren_code) {
-        crossIssues.push(
-          `yorenCode_mismatch: table=${row.yoren_code} vs detail=${asStr(d["yorenCode"])}`,
-        );
-      }
-      if (l) {
-        for (const shared of ["pokemonType", "specialCard", "energyType"] as const) {
-          if (shared in l && shared in d && asStr(l[shared]) !== asStr(d[shared])) {
-            crossIssues.push(
-              `list_detail_mismatch_${shared}: list=${asStr(l[shared])} vs detail=${asStr(d[shared])}`,
-            );
-          }
-        }
+    const validText = (v: unknown) => typeof v === "string" && v.trim().length > 0;
+    if (![row.name, row.card_type, row.yoren_code, row.commodity_code].every(validText))
+      crossIssues.push("missing_table_identity");
+    for (const [payload, location, nameKey, known] of [
+      [l, "list", "name", KNOWN_LIST_KEYS],
+      [d, "detail", "cardName", KNOWN_DETAIL_KEYS],
+    ] as const) {
+      if (!payload) continue;
+      for (const key of Object.keys(payload))
+        if (!known.has(key)) unknownKeys.push(location + "." + key);
+      for (const [key, expected] of [
+        ["id", row.id],
+        [nameKey, row.name],
+        ["cardType", row.card_type],
+        ["commodityCode", row.commodity_code],
+        ["yorenCode", row.yoren_code],
+      ] as const) {
+        const actual = payload[key];
+        if (key === "id" ? !Number.isSafeInteger(actual) : !validText(actual))
+          crossIssues.push("missing_or_invalid_identity: " + location + "." + key);
+        else if (actual !== expected)
+          crossIssues.push(
+            (key === nameKey ? "name" : key) +
+              "_mismatch: table=" +
+              JSON.stringify(expected) +
+              " vs " +
+              location +
+              "=" +
+              JSON.stringify(actual),
+          );
       }
     }
-
+    if (l && d) {
+      for (const shared of ["pokemonType", "specialCard", "energyType"]) {
+        if (shared in l && shared in d && l[shared] !== d[shared])
+          crossIssues.push(
+            "list_detail_mismatch_" +
+              shared +
+              ": list=" +
+              JSON.stringify(l[shared]) +
+              " vs detail=" +
+              JSON.stringify(d[shared]),
+          );
+      }
+    }
     const rec: FrozenRawRecord = {
       printId: row.id,
       row,
@@ -342,6 +370,8 @@ export function freezeSourceSnapshot(
       crossLocationIssues: crossIssues,
       unknownKeys,
     };
+    if (crossIssues.length) identityMismatchCount++;
+    deepFreeze(rec);
     records.push(rec);
     recordById.set(row.id, rec);
   }
@@ -357,6 +387,14 @@ export function freezeSourceSnapshot(
   }
 
   const digests = computeSnapshotDigests(records);
+  const expected = scope.attestation;
+  if (
+    expected &&
+    (records.length !== expected.printCount ||
+      digests.printIdsSha256 !== expected.printIdsSha256 ||
+      digests.sevenColumnSha256 !== expected.sevenColumnSha256)
+  )
+    batchBlockingErrors.push("source_attestation_mismatch");
   const sourceSnapshotId = `snap-${sha256Hex(
     JSON.stringify({
       sourceSystem: scope.sourceSystem,
@@ -364,17 +402,37 @@ export function freezeSourceSnapshot(
       region: scope.region,
       language: scope.language,
       scopeKind: scope.scopeKind,
+      sourceRevision: scope.attestation?.sourceRevision ?? null,
+      parentSnapshotId: scope.parentSnapshotId ?? null,
+      coverage: [...(scope.expectedCommodities ?? [])].sort(),
+      expectedSlices: [...(scope.expectedSliceIds ?? [])].sort(),
+      receivedSlices: [
+        ...new Set([
+          ...(scope.receivedSliceIds ?? []),
+          ...records.flatMap((r) => (r.row.sliceId ? [r.row.sliceId] : [])),
+        ]),
+      ].sort(),
+      withdrawn: [...withdrawals].sort((a, b) => a - b),
       sevenColumnSha256: digests.sevenColumnSha256,
     }),
   ).slice(0, 16)}`;
 
-  return {
+  return Object.freeze({
     sourceSnapshotId,
     scope,
-    records,
+    records: Object.freeze(records),
     recordById,
-    digests,
-    batchBlockingErrors,
-    deduplicatedDeliveries,
-  };
+    digests: Object.freeze(digests),
+    batchBlockingErrors: Object.freeze(batchBlockingErrors),
+    deduplicatedDeliveries: Object.freeze(deduplicatedDeliveries),
+  });
+}
+
+/** Only used on newly owned, acyclic snapshot/evidence data. */
+export function deepFreeze<T>(value: T): T {
+  if (value !== null && typeof value === "object" && !Object.isFrozen(value)) {
+    for (const child of Object.values(value)) deepFreeze(child);
+    Object.freeze(value);
+  }
+  return value;
 }

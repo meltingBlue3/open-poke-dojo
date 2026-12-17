@@ -37,6 +37,11 @@ export function normalizeLoose(input: string): string {
   return input.normalize("NFKC").replace(UNICODE_CF_RE, "").replace(WHITESPACE_RE, "");
 }
 
+/** Retrieval only. Never use this key for catalog membership, offsets or adoption. */
+export function lineBreakSearchKey(input: string): string {
+  return normalizeLoose(input.replaceAll("\\n", "\n"));
+}
+
 /**
  * Rule sentence comparison view (01-rules.json / Spec 13 Appendix 2 §6):
  * NFKC -> remove Unicode Cf -> remove all whitespace -> remove 【】.
@@ -73,7 +78,7 @@ export function classifyStringMissingness(
     return { missingness: "explicit_null", value: null };
   }
   if (typeof raw !== "string") {
-    return { missingness: "unparseable", value: String(raw) };
+    return { missingness: "unparseable", value: null };
   }
   if (raw.trim().length === 0) {
     return { missingness: "empty_or_whitespace", value: raw };
@@ -104,12 +109,13 @@ export function classifyNumberMissingness(
     }
     if (/^-?\d+$/.test(raw.trim())) {
       const n = Number(raw.trim());
+      if (!Number.isSafeInteger(n)) return { missingness: "unparseable", value: null };
       return { missingness: n === 0 ? "explicit_zero" : "present", value: n };
     }
     return { missingness: "unparseable", value: null };
   }
   if (typeof raw === "number") {
-    if (!Number.isInteger(raw)) {
+    if (!Number.isSafeInteger(raw)) {
       return { missingness: "unparseable", value: null };
     }
     return { missingness: raw === 0 ? "explicit_zero" : "present", value: raw };

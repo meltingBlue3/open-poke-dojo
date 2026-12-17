@@ -2,7 +2,7 @@
 
 感谢你对 **Open Poké Dojo** 的关注！这是一个由训练家共建、面向训练家服务的非营利开源 PTCG 对战与练牌平台。无论你擅长 TypeScript 引擎、React 交互、PTCG 规则裁定研究还是文档撰写，这里都有你可以参与的方向。
 
-> 当前仓库处于**设计基线完成、准备初始化代码**阶段。动手前请先阅读 [开发路线图](docs/reference/roadmap.md) 确认当前阶段目标。
+> Stage 0 工程底座和离线导入工具已完成[本地复验](docs/explanation/testing-and-verification.md)。动手前请先阅读 [开发路线图](docs/reference/roadmap.md) 确认当前阶段目标。
 
 ## 开始前的必读清单
 
@@ -44,4 +44,5 @@
 
 - 推荐使用 [Conventional Commits](https://www.conventionalcommits.org/)（如 `feat(engine): ...`、`fix(cards): ...`、`docs(adr): ...`）。
 - 提交 PR 时请按 [PR 模板](.github/PULL_REQUEST_TEMPLATE.md) 逐项完成自检。
-- 代码库初始化后，所有 PR 须通过类型检查、Lint、单元测试、不变量检查及文档链接校验。
+- 按 [CI 工作流](.github/workflows/ci.yml) 在仓库根目录依次运行 `pnpm build`、`pnpm typecheck`、`pnpm lint`、`pnpm format:check`、`pnpm test` 和 `pnpm docs:check`。
+- 涉及卡牌导入时，按[测试与验证说明](docs/explanation/testing-and-verification.md)区分基础测试与真实快照验收。请在 PR 中记录提交、输入摘要、批次用途、通过和失败项，以及跳过或受阻的原因。

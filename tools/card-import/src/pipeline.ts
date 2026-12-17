@@ -1,11 +1,8 @@
-import fs from "node:fs";
-import path from "node:path";
-import {
-  PipelineBatchManifestSchema,
-  type PipelineBatchManifest,
-  type RunPurpose,
-} from "@open-poke-dojo/cards";
+import { isDeepStrictEqual } from "node:util";
+import { PipelineBatchManifestSchema, type RunPurpose } from "@open-poke-dojo/cards";
+import { sourceFragments } from "./artifacts.js";
 import { cleanSinglePrint } from "./cleaning.js";
+import { TRAINER_BOILERPLATE_DICTIONARY } from "./trainer.js";
 import {
   applyDecisionsToPrint,
   buildReviewIssues,
@@ -13,11 +10,23 @@ import {
 } from "./decisions.js";
 import {
   buildCatalogSummary,
-  buildReverseDependencies,
   crossCheckAgainstMatrix09,
   evaluateHandoffGates,
+  buildReverseDependencies,
 } from "./reconcile.js";
-import { freezeSourceSnapshot, loadRowsFromSqliteReadOnly, sha256Hex } from "./snapshot.js";
+import { compareFullAndIncremental, planAndExecuteIncremental } from "./incremental.js";
+import { freezeSourceSnapshot, loadRowsFromSqliteReadOnly, deepFreeze } from "./snapshot.js";
+import { describeTransition } from "./transition.js";
+import { sameCoverage } from "./scope.js";
+import {
+  digest,
+  digestRows,
+  archiveDigest,
+  matrixDiffDigest,
+  registerResult,
+  verifiedPredecessor,
+} from "./proof.js";
+import { processSegment } from "./checkpoint.js";
 import {
   CLEANING_RULES_VERSION,
   CORRECTIONS_SCHEMA_VERSION,
@@ -27,10 +36,10 @@ import {
   type RawCardRow,
   type RunIdentities,
   type SourceScopeDeclaration,
+  type VerificationReport,
 } from "./types.js";
 
 export interface RunPipelineOptions {
-  /** Either provide rawRows directly (for unit/acceptance tests) or sqlitePath (read-only). */
   readonly rawRows?: readonly RawCardRow[];
   readonly sqlitePath?: string;
   readonly scope: SourceScopeDeclaration;
@@ -40,145 +49,205 @@ export interface RunPipelineOptions {
   readonly matrix09Path?: string;
   readonly attemptId?: string;
   readonly chunkSize?: number;
+  readonly checkpointDir?: string;
+  readonly previous?: PipelineResult;
+  readonly historicalWithdrawnIds?: ReadonlySet<number>;
+  readonly signal?: AbortSignal;
 }
 
-/**
- * Execute all 8 stages of the Spec 13 Offline Card Data Cleaning Pipeline.
- * Pure, deterministic, read-only against upstream SQLite.
- */
+export { writeBatchArtifacts } from "./artifacts.js";
+
+/** Create a candidate, never a confirmation. A run without explicit purpose is diagnostic. */
 export function runCardPipeline(options: RunPipelineOptions): PipelineResult {
-  const purpose: RunPurpose = options.purpose ?? "formal";
-  const decisions = options.decisions ?? DEFAULT_AUDITED_DECISIONS;
-  const rows: readonly RawCardRow[] =
-    options.rawRows ?? (options.sqlitePath ? loadRowsFromSqliteReadOnly(options.sqlitePath) : []);
-
-  // Stages 1 & 2: Confirm Scope + Freeze Raw Snapshot
+  if ((options.rawRows === undefined) === (options.sqlitePath === undefined))
+    throw new Error("Provide exactly one source");
+  options.signal?.throwIfAborted();
+  const purpose = options.purpose ?? "validation_only";
+  const decisions = deepFreeze(
+    structuredClone(options.decisions ?? options.previous?.decisions ?? DEFAULT_AUDITED_DECISIONS),
+  );
+  const rows = options.rawRows ?? loadRowsFromSqliteReadOnly(options.sqlitePath!);
   const snapshot = freezeSourceSnapshot(rows, options.scope);
-
-  // Stages 3, 4 & 5: Align Prints & Slots + Clean & Segment + Apply Decisions (supports deterministic chunking)
-  const chunkSize =
-    options.chunkSize && options.chunkSize > 0 ? options.chunkSize : snapshot.records.length || 1;
-  const env = {
-    region: options.scope.region,
-    language: options.scope.language,
-    effectiveAt: options.scope.effectiveAt,
-  };
-
-  const archives: NormalizedPrintArchive[] = [];
+  const { scope, sourceSnapshotId } = snapshot;
+  const dictionaryDigest = digest(TRAINER_BOILERPLATE_DICTIONARY);
+  const previous = options.previous;
+  const predecessorManifestSha256 = previous ? verifiedPredecessor(previous) : null;
+  const predecessorBatchId =
+    options.predecessorBatchId ?? previous?.identities.confirmedBatchId ?? null;
+  const targetMaterialId =
+    "target-" +
+    digest({
+      sourceSnapshotId,
+      dictionaryDigest,
+      cleaning: CLEANING_RULES_VERSION,
+      corrections: CORRECTIONS_SCHEMA_VERSION,
+      decisions,
+      effectiveAt: scope.effectiveAt,
+    }).slice(0, 32);
+  const strategy = previous ? "incremental" : "full";
+  const executionPlanId =
+    "plan-" +
+    digest({
+      targetMaterialId,
+      predecessorBatchId,
+      predecessorManifestSha256,
+      purpose,
+      strategy,
+      scope,
+      matrix: !!options.matrix09Path,
+    }).slice(0, 32);
+  const chunkSize = options.chunkSize ?? 1000;
+  if (!Number.isSafeInteger(chunkSize) || chunkSize < 1) throw new Error("Invalid chunk size");
+  const full: NormalizedPrintArchive[] = [];
+  // The control side of an incremental run starts at the raw snapshot and never
+  // accepts previously derived segments, relationships or classifications.
   for (let start = 0; start < snapshot.records.length; start += chunkSize) {
+    options.signal?.throwIfAborted();
     const chunk = snapshot.records.slice(start, start + chunkSize);
-    for (const rec of chunk) {
-      const cleaned = cleanSinglePrint(rec);
-      const archive = applyDecisionsToPrint(rec, cleaned, decisions, env);
-      archives.push(archive);
-    }
+    const result = processSegment(
+      previous ? undefined : options.checkpointDir,
+      executionPlanId,
+      chunk,
+      (rec) => applyDecisionsToPrint(rec, cleanSinglePrint(rec), decisions, scope),
+    );
+    for (const a of result) full.push(a);
   }
-  // Enforce deterministic ascending printId order regardless of chunking
-  archives.sort((a, b) => a.printId - b.printId);
+  const compareMatrix = (archives: readonly NormalizedPrintArchive[]) =>
+    options.matrix09Path ? crossCheckAgainstMatrix09(archives, options.matrix09Path) : null;
+  const fullMatrix = compareMatrix(full);
+  const fullEdges = buildReverseDependencies(full, fullMatrix?.slotMembers);
+  const fullIssues = buildReviewIssues(full);
+  const differences: string[] = [];
+  if (purpose === "formal" && predecessorBatchId && !predecessorManifestSha256)
+    differences.push("verified_predecessor_required");
+  if (previous?.matrix09Check && !fullMatrix)
+    differences.push("missing_previous_matrix_comparison");
+  let inc: ReturnType<typeof planAndExecuteIncremental> | undefined;
+  let matrix09Check = fullMatrix;
+  if (previous) {
+    if (!sameCoverage(previous.snapshot.scope, scope))
+      differences.push("different_source_coverage");
+    if (
+      !previous.canHandoff ||
+      !previous.identities.confirmedBatchId ||
+      previous.identities.confirmedBatchId !== predecessorBatchId
+    )
+      differences.push("unconfirmed_or_wrong_predecessor");
+    if (scope.parentSnapshotId && scope.parentSnapshotId !== previous.snapshot.sourceSnapshotId)
+      differences.push("wrong_parent_snapshot");
+    inc = planAndExecuteIncremental({
+      previous,
+      nextSnapshot: snapshot,
+      decisions,
+      rulesOrDictionaryChanged:
+        previous.dictionaryDigest !== dictionaryDigest ||
+        previous.manifest.cleaningRulesVersion !== CLEANING_RULES_VERSION ||
+        previous.manifest.correctionsVersion !== CORRECTIONS_SCHEMA_VERSION,
+      ...(options.historicalWithdrawnIds
+        ? { historicalWithdrawnIds: options.historicalWithdrawnIds }
+        : {}),
+    });
+    // Resolve the two sets of members independently against the same frozen 09.
+    matrix09Check = compareMatrix(inc.archives);
+    if (!isDeepStrictEqual(matrix09Check, fullMatrix))
+      differences.push("independent_matrix_difference");
+    if (matrix09Check)
+      inc = {
+        ...inc,
+        reverseDependencies: buildReverseDependencies(inc.archives, matrix09Check.slotMembers),
+      };
+    const equivalence = compareFullAndIncremental(
+      full,
+      fullEdges,
+      inc.archives,
+      inc.reverseDependencies,
+    );
+    differences.push(...equivalence.differences);
+    if (!isDeepStrictEqual(fullIssues, inc.issues)) differences.push("issue_comparison_failed");
+    const expected = [...(scope.withdrawnPrintIds ?? [])].sort((a, b) => a - b);
+    if (!isDeepStrictEqual(expected, inc.changes.withdrawnPrintIds))
+      differences.push("withdrawal_set_mismatch");
+  } else if (scope.parentSnapshotId || scope.withdrawnPrintIds?.length) {
+    differences.push("verified_predecessor_required_for_withdrawals_or_parent");
+  }
+  const archives = inc?.archives ?? full;
+  const issues = inc?.issues ?? fullIssues;
+  const reverseDependencies = inc?.reverseDependencies ?? fullEdges;
   const archiveById = new Map(archives.map((a) => [a.printId, a]));
-
-  // Stage 6: Recompute Derived Views, Review Issues & Reverse Dependencies
+  const verification: VerificationReport = {
+    expectedFragmentsSha256: digestRows(sourceFragments({ snapshot, archiveById, matrix09Check })),
+    transition: describeTransition(previous, archives, issues),
+    strategy,
+    differences,
+    predecessorManifestSha256,
+    changeSet: inc?.changes ?? null,
+    recomputed: inc?.changes.recomputedPrintIds ?? archives.map((a) => a.printId),
+    reused: inc?.changes.reusedPrintIds ?? [],
+    affected: inc?.changes.affectedByReverseDepsPrintIds ?? [],
+    matrixDiffSha256: matrixDiffDigest(matrix09Check, sourceSnapshotId),
+    expectedDependenciesSha256: digestRows(fullEdges),
+  };
   const catalog = buildCatalogSummary(archives);
-  const issues = buildReviewIssues(archives);
-  const reverseDependencies = buildReverseDependencies(archives);
-
-  // Stage 7: Cross-Check Against 09 Matrix (when provided) & Evaluate 7 Handoff Gates
-  const matrix09Check = options.matrix09Path
-    ? crossCheckAgainstMatrix09(archives, options.matrix09Path)
-    : null;
-
   const { batchIntegrity, gates } = evaluateHandoffGates({
     snapshot,
     archives,
     catalog,
     reverseDependencies,
     matrix09Check,
-    incrementalEquivalenceVerified: true,
+    verification,
     purpose,
+    predecessorBatchId,
   });
-
-  // Compute 5 distinct Run Identities (Spec 13 App 5 §1.1)
-  const decisionsDigest = sha256Hex(JSON.stringify(decisions));
-  const targetMaterialId = `target-${sha256Hex(
-    JSON.stringify({
-      sourceSnapshotId: snapshot.sourceSnapshotId,
-      cleaningRulesVersion: CLEANING_RULES_VERSION,
-      correctionsVersion: CORRECTIONS_SCHEMA_VERSION,
-      decisionsDigest,
-      region: options.scope.region,
-      language: options.scope.language,
-      effectiveAt: options.scope.effectiveAt,
-    }),
-  ).slice(0, 16)}`;
-
-  const executionPlanId = `plan-${sha256Hex(
-    JSON.stringify({
-      targetMaterialId,
-      predecessorBatchId: options.predecessorBatchId ?? null,
-      purpose,
-    }),
-  ).slice(0, 16)}`;
-
-  const attemptId = options.attemptId ?? `attempt-${executionPlanId}-1`;
-  const candidateArchiveSha256 = sha256Hex(
-    JSON.stringify(
-      archives.map((a) => ({
-        printId: a.printId,
-        rawName: a.rawName,
-        baseFacts: a.baseFacts,
-        rawSlots: a.rawSlots,
-        trainer: a.trainer ?? null,
-        ruleSignals: a.ruleSignals,
-        dataAvailability: a.dataAvailability,
-      })),
-    ),
-  );
-
-  const canHandoff = batchIntegrity === "valid" && gates.every((g) => g.passed);
-  const batchId = `batch-${targetMaterialId.slice(7)}-${candidateArchiveSha256.slice(0, 8)}`;
-
+  const canHandoff = purpose === "formal" && batchIntegrity === "valid";
   const identities: RunIdentities = {
-    sourceSnapshotId: snapshot.sourceSnapshotId,
+    sourceSnapshotId,
     targetMaterialId,
     executionPlanId,
-    attemptId,
-    confirmedBatchId: canHandoff && purpose === "formal" ? batchId : null,
+    attemptId: options.attemptId ?? "attempt-" + executionPlanId + "-1",
+    confirmedBatchId: null,
   };
-
-  const readyCount = archives.filter((a) => a.dataAvailability === "ready_for_authoring").length;
-  const reviewCount = archives.filter((a) => a.dataAvailability === "review_or_reject_only").length;
-  const withdrawnCount = options.scope.withdrawnPrintIds?.length ?? 0;
-
-  const manifest: PipelineBatchManifest = PipelineBatchManifestSchema.parse({
+  const candidateArchiveSha256 = archiveDigest(archives);
+  const batchId =
+    "batch-" +
+    digest({
+      executionPlanId,
+      candidateArchiveSha256,
+      catalog,
+      raw: digestRows(snapshot.records.map((r) => r.row)),
+      matrix: digest(matrix09Check),
+      verification: digest(verification),
+      issues,
+      dictionaryDigest,
+      gates,
+    }).slice(0, 40);
+  const manifest = PipelineBatchManifestSchema.parse({
+    ...identitiesForManifest(identities),
     batchId,
-    sourceSnapshotId: snapshot.sourceSnapshotId,
-    targetMaterialId,
-    executionPlanId,
-    attemptId,
-    predecessorBatchId: options.predecessorBatchId ?? null,
+    predecessorBatchId,
     purpose,
-    region: options.scope.region,
-    language: options.scope.language,
+    region: scope.region,
+    language: scope.language,
     cleaningRulesVersion: CLEANING_RULES_VERSION,
     correctionsVersion: CORRECTIONS_SCHEMA_VERSION,
-    digests: {
-      printIdsSha256: snapshot.digests.printIdsSha256,
-      projection09Sha256: snapshot.digests.projection09Sha256,
-      sevenColumnSha256: snapshot.digests.sevenColumnSha256,
-      candidateArchiveSha256,
-    },
+    digests: { ...snapshot.digests, candidateArchiveSha256 },
     verdicts: {
       batchIntegrity,
       ruleAdmission: "deferred_to_spec_12",
-      readyForAuthoringPrints: readyCount,
-      reviewOrRejectOnlyPrints: reviewCount,
-      withdrawnPrints: withdrawnCount,
+      readyForAuthoringPrints: archives.filter((a) => a.dataAvailability === "ready_for_authoring")
+        .length,
+      reviewOrRejectOnlyPrints: archives.filter(
+        (a) => a.dataAvailability === "review_or_reject_only",
+      ).length,
+      withdrawnPrints: inc?.changes.withdrawnPrintIds.length ?? 0,
     },
     gates,
   });
-
-  return {
+  options.signal?.throwIfAborted();
+  return registerResult({
     identities,
+    decisions,
+    dictionaryDigest,
+    verification,
     purpose,
     snapshot,
     archives,
@@ -191,110 +260,14 @@ export function runCardPipeline(options: RunPipelineOptions): PipelineResult {
     gates,
     manifest,
     canHandoff,
-  };
+  });
 }
 
-/**
- * Write the 7 logical immutable batch materials into a versioned batch directory (Spec 13 §3.1).
- * Writes into a dedicated immutable directory keyed by batchId so in-flight runs never corrupt existing batches.
- */
-export function writeBatchArtifacts(result: PipelineResult, baseOutputDir: string): string {
-  const batchDir = path.join(baseOutputDir, result.manifest.batchId);
-  fs.mkdirSync(batchDir, { recursive: true });
-
-  // 1. Batch Manifest
-  fs.writeFileSync(
-    path.join(batchDir, "01-batch-manifest.json"),
-    `${JSON.stringify(result.manifest, null, 2)}\n`,
-    "utf8",
-  );
-
-  // 2. Raw Index (JSONL: one line per source print)
-  const rawIndexLines = result.snapshot.records.map((r) =>
-    JSON.stringify({
-      printId: r.printId,
-      name: r.row.name,
-      cardType: r.row.card_type,
-      yorenCode: r.row.yoren_code,
-      commodityCode: r.row.commodity_code,
-      crossLocationIssues: r.crossLocationIssues,
-      unknownKeys: r.unknownKeys,
-    }),
-  );
-  fs.writeFileSync(
-    path.join(batchDir, "02-raw-index.jsonl"),
-    `${rawIndexLines.join("\n")}\n`,
-    "utf8",
-  );
-
-  // 3. Normalized Print Archives (JSONL)
-  const archiveLines = result.archives.map((a) => JSON.stringify(a));
-  fs.writeFileSync(
-    path.join(batchDir, "03-print-archives.jsonl"),
-    `${archiveLines.join("\n")}\n`,
-    "utf8",
-  );
-
-  // 4. Trainer & Fragment Lineage (JSONL for segmented prints)
-  const fragmentLines = result.archives
-    .filter((a) => a.trainer)
-    .map((a) =>
-      JSON.stringify({
-        printId: a.printId,
-        rawName: a.rawName,
-        rawSubtype: a.trainer!.rawSubtype,
-        adoptedSubtype: a.trainer!.adoptedSubtype,
-        reclassifiedFromRaw: a.trainer!.reclassifiedFromRaw,
-        hasGluedLegacyToolPrefix: a.trainer!.hasGluedLegacyToolPrefix,
-        segments: a.trainer!.segments,
-      }),
-    );
-  fs.writeFileSync(
-    path.join(batchDir, "04-source-fragments.jsonl"),
-    `${fragmentLines.join("\n")}\n`,
-    "utf8",
-  );
-
-  // 5. Reverse Dependencies (JSONL)
-  const depLines = result.reverseDependencies.map((d) => JSON.stringify(d));
-  fs.writeFileSync(
-    path.join(batchDir, "05-reverse-dependencies.jsonl"),
-    `${depLines.join("\n")}\n`,
-    "utf8",
-  );
-
-  // 6. Issues & Decision Applications
-  fs.writeFileSync(
-    path.join(batchDir, "06-issues-and-decisions.json"),
-    `${JSON.stringify(
-      {
-        issues: result.issues,
-        applications: result.archives.flatMap((a) => a.decisionApplications),
-      },
-      null,
-      2,
-    )}\n`,
-    "utf8",
-  );
-
-  // 7. Reconciliation & Handoff Report
-  fs.writeFileSync(
-    path.join(batchDir, "07-reconciliation-handoff.json"),
-    `${JSON.stringify(
-      {
-        identities: result.identities,
-        digests: result.snapshot.digests,
-        catalog: result.catalog,
-        matrix09Check: result.matrix09Check,
-        verdicts: result.manifest.verdicts,
-        gates: result.gates,
-        canHandoff: result.canHandoff,
-      },
-      null,
-      2,
-    )}\n`,
-    "utf8",
-  );
-
-  return batchDir;
+function identitiesForManifest({
+  sourceSnapshotId,
+  targetMaterialId,
+  executionPlanId,
+  attemptId,
+}: RunIdentities) {
+  return { sourceSnapshotId, targetMaterialId, executionPlanId, attemptId };
 }

@@ -4,9 +4,9 @@ Repository guidance for coding agents working on **Open Poké Dojo**.
 
 ## Repository Stage & Verification Commands
 
-- **Stage 0 complete**: pnpm + Turborepo Monorepo initialized with `packages/engine`, `packages/cards`, `tools/card-import`, and CI checks (`.github/workflows/ci.yml`). `apps/web`, `apps/server`, and remaining packages are planned for later stages.
+- **Stage 0** includes the pnpm and Turborepo workspace, three packages and offline handoff checks. See the [verification record](docs/explanation/testing-and-verification.md) for evidence and limits. The web and server apps are planned for later stages.
 - Run before finishing any change: `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, and `pnpm docs:check`.
-- Offline card cleaning CLI (read-only against external `cards.sqlite3`): `pnpm card-import --db <path/to/cards.sqlite3> --verify-09 docs/specs/battle-rules/data/09-rule-coverage.json`.
+- Use [the offline import guide](docs/how-to/verify-card-import.md) for source checks and recovery. `pnpm test:baseline` requires `OPD_SOURCE_SQLITE` pointing at an independent frozen SQLite copy. Use `--validation-only` for experiments. Treat only a verified local receipt as a confirmed data batch. Rule admission remains with spec 12.
 
 ## Non-Negotiable Product & UI Rules
 

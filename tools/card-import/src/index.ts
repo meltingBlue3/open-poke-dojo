@@ -7,3 +7,7 @@ export * from "./decisions.js";
 export * from "./reconcile.js";
 export * from "./incremental.js";
 export * from "./pipeline.js";
+export { readersOfFact } from "./dependencies.js";
+export { buildLineage } from "./lineage.js";
+export { parseDecisions } from "./decision-input.js";
+export { SourceScopeSchema } from "./scope.js";

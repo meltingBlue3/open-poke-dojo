@@ -4,7 +4,7 @@ import { PipelineBatchManifestSchema } from "../src/index.js";
 describe("@open-poke-dojo/cards schemas", () => {
   it("validates a well-formed 7-gate PipelineBatchManifest", () => {
     const hex64 = "a".repeat(64);
-    const parsed = PipelineBatchManifestSchema.parse({
+    const input = {
       batchId: "batch-001",
       sourceSnapshotId: "snap-001",
       targetMaterialId: "target-001",
@@ -38,7 +38,19 @@ describe("@open-poke-dojo/cards schemas", () => {
         { gate: "isolation", passed: true, evidence: "ok", blockers: [] },
         { gate: "retrievability", passed: true, evidence: "ok", blockers: [] },
       ],
-    });
+    };
+    const parsed = PipelineBatchManifestSchema.parse(input);
+    const first = input.gates[0]!;
+    for (const invalid of [
+      { ...input, gates: Array(7).fill(first) },
+      { ...input, materials: { "02-raw-index.jsonl": hex64 } },
+      { ...input, gates: input.gates.slice(1) },
+      { ...input, gates: [{ ...first, blockers: ["missing inputs"] }, ...input.gates.slice(1)] },
+      { ...input, gates: [{ ...first, passed: false }, ...input.gates.slice(1)] },
+      { ...input, digests: { ...input.digests, sevenColumnSha256: "z".repeat(64) } },
+      { ...input, verdicts: { ...input.verdicts, batchIntegrity: "invalid_stopped" } },
+    ])
+      expect(PipelineBatchManifestSchema.safeParse(invalid).success).toBe(false);
     expect(parsed.verdicts.ruleAdmission).toBe("deferred_to_spec_12");
   });
 });

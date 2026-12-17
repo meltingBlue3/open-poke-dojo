@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import { ENERGY_ATTRIBUTE_BY_CODE, ENGINE_VERSION } from "../src/index.js";
 
 describe("@open-poke-dojo/engine Stage 0 boundary", () => {
@@ -8,4 +8,50 @@ describe("@open-poke-dojo/engine Stage 0 boundary", () => {
     expect(ENERGY_ATTRIBUTE_BY_CODE[1]).toBe("草");
     expect(ENERGY_ATTRIBUTE_BY_CODE[11]).toBe("无色");
   });
+});
+
+import type {
+  CardDefinitionId,
+  CardInstanceId,
+  InPlayEntityId,
+  AttachmentId,
+  FormId,
+  GameplayCardId,
+  AbilitySlotId,
+} from "../src/index.js";
+import { ESLint } from "eslint";
+import path from "node:path";
+
+it("keeps definition, instance, role and slot identities separate", () => {
+  expectTypeOf<GameplayCardId>().not.toMatchTypeOf<CardDefinitionId>();
+  expectTypeOf<CardInstanceId>().not.toMatchTypeOf<InPlayEntityId>();
+  expectTypeOf<FormId>().not.toMatchTypeOf<AttachmentId>();
+  expectTypeOf<AbilitySlotId>().not.toMatchTypeOf<CardDefinitionId>();
+});
+
+it("rejects external dependencies, cross-package escapes, I/O and implicit clocks", async () => {
+  const root = path.resolve(import.meta.dirname, "../../..");
+  const lint = new ESLint({ cwd: root });
+  const errors = async (source: string) =>
+    (
+      await lint.lintText(source, {
+        filePath: path.join(root, "packages/engine/src/domain/check.ts"),
+      })
+    )[0]!.messages.map((m) => m.ruleId);
+  for (const source of [
+    "import 'fs';",
+    "import 'node:fs';",
+    "import '@open-poke-dojo/cards';",
+    "export * from '../../../cards/src/index.js';",
+    "import('node:fs');",
+    "new Date();",
+    "Date.now();",
+    "fetch('unused');",
+    "Math.random();",
+  ]) {
+    expect(await errors(source), source).toEqual(
+      expect.arrayContaining([expect.stringMatching(/^(?:dojo\/engine-local|no-restricted-)/)]),
+    );
+  }
+  expect(await errors("export * from './identity.js';")).toEqual([]);
 });

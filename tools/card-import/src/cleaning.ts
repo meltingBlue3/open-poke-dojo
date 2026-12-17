@@ -1,3 +1,4 @@
+import { extractGrant } from "./grants.js";
 import {
   ENERGY_ATTRIBUTE_BY_CODE,
   type EnergyAttributeCode,
@@ -83,7 +84,9 @@ export function parseAttackCost(obj: Record<string, unknown>, key: string): Pars
       parseComplete: false,
     };
   }
-  const raw = String(rawVal);
+  if (typeof rawVal !== "string")
+    return { ...parseAttackCost({}, key), missingness: "unparseable" };
+  const raw = rawVal;
   if (raw.trim().length === 0) {
     return {
       raw,
@@ -107,7 +110,7 @@ export function parseAttackCost(obj: Record<string, unknown>, key: string): Pars
       hasTrailingEmpty: false,
       hasMixedSentinel: false,
       hasCode12: false,
-      parseComplete: true,
+      parseComplete: false,
     };
   }
 
@@ -130,7 +133,7 @@ export function parseAttackCost(obj: Record<string, unknown>, key: string): Pars
       unknownTokens.push(tok);
       continue;
     }
-    if (/^\d+$/.test(tok)) {
+    if (/^[1-9]\d*$/.test(tok)) {
       const n = Number(tok);
       if (VALID_ENERGY_CODES.has(n)) {
         knownCodes.push(n as EnergyAttributeCode);
@@ -167,9 +170,11 @@ export function parseLiteralDamage(obj: Record<string, unknown>, key: string): P
   if (rawVal === null || rawVal === undefined) {
     return { raw: null, missingness: "explicit_null", kind: "sentinel", baseValue: null };
   }
-  const raw = String(rawVal);
+  if (typeof rawVal !== "string")
+    return { raw: null, missingness: "unparseable", kind: "invalid", baseValue: null };
+  const raw = rawVal;
   const trimmed = raw.trim();
-  if (trimmed === "" || isWholeFieldSentinel(trimmed)) {
+  if (trimmed === "" || isWholeFieldSentinel(raw)) {
     return {
       raw,
       missingness: trimmed === "" ? "empty_or_whitespace" : "sentinel",
@@ -177,6 +182,8 @@ export function parseLiteralDamage(obj: Record<string, unknown>, key: string): P
       baseValue: null,
     };
   }
+  if (!Number.isSafeInteger(Number(trimmed.replace(/[+×xX*－-]$/u, ""))))
+    return { raw, missingness: "unparseable", kind: "invalid", baseValue: null };
   if (/^\d+$/.test(trimmed)) {
     return { raw, missingness: "present", kind: "number", baseValue: Number(trimmed) };
   }
@@ -201,16 +208,29 @@ export function detectRuleSignals(
   detail: Record<string, unknown>,
 ): RuleSignalHit[] {
   const pokemonTypes = new Set(
-    splitTokens(typeof detail["pokemonType"] === "string" ? detail["pokemonType"] : null, "|"),
+    splitTokens(
+      printedCategory === "pokemon" && typeof detail["pokemonType"] === "string"
+        ? detail["pokemonType"]
+        : null,
+      "|",
+    ),
   );
   const specialCards = new Set(
     splitTokens(typeof detail["specialCard"] === "string" ? detail["specialCard"] : null, ","),
   );
-  const evolveText = typeof detail["evolveText"] === "string" ? detail["evolveText"].trim() : "";
+  const evolveText =
+    printedCategory === "pokemon" && typeof detail["evolveText"] === "string"
+      ? detail["evolveText"].trim()
+      : "";
   const pokemonCategory =
     typeof detail["pokemonCategory"] === "string" ? detail["pokemonCategory"].trim() : "";
   const rawRule = typeof detail["ruleText"] === "string" ? detail["ruleText"] : "";
-  const normRule = normalizeRuleText(rawRule);
+  const normRule =
+    printedCategory === "pokemon"
+      ? (normalizeRuleText(rawRule).match(
+          /^(?:成为M进化宝可梦时,自己的回合结束。)?当(?:宝可梦(?:GX|V|VMAX|VSTAR|ex|EX)|TAGTEAM)昏厥时,对手(?:将|可)拿取\d+张奖赏卡。/u,
+        )?.[0] ?? "")
+      : "";
 
   const hits: RuleSignalHit[] = [];
   const add = (id: RuleSignalId, evidence: string[], weakSignal = false): void => {
@@ -318,7 +338,7 @@ export function detectRuleSignals(
   }
 
   // R10 太晶 (weak signal only: pokemonCategory === '太晶宝可梦')
-  if (pokemonCategory === "太晶宝可梦") {
+  if (printedCategory === "pokemon" && pokemonCategory === "太晶宝可梦") {
     add("R10", ["pokemonCategory:太晶宝可梦"], true);
   }
 
@@ -378,7 +398,7 @@ export interface CleanedPrintIntermediate {
  */
 export function cleanSinglePrint(rec: FrozenRawRecord): CleanedPrintIntermediate {
   const printId = rec.printId;
-  const rawName = rec.row.name ?? "";
+  const rawName = typeof rec.row.name === "string" ? rec.row.name : "";
   const looseName = normalizeLoose(rawName);
   const d = rec.parsedDetail ?? {};
   const printedCategory = asCardCategory(rec.row.card_type);
@@ -406,13 +426,146 @@ export function cleanSinglePrint(rec: FrozenRawRecord): CleanedPrintIntermediate
     });
   };
 
-  for (const issue of rec.crossLocationIssues) {
-    pushFinding(null, "identity", "cross_location_mismatch", "blocking_print", issue, rec.row.id);
+  if (
+    rec.crossLocationIssues.length ||
+    !rec.parsedDetail ||
+    printedCategory === "unknown" ||
+    !looseName
+  ) {
+    pushFinding(
+      null,
+      "identity",
+      rec.crossLocationIssues.length ? "cross_location_mismatch" : "invalid_print_identity",
+      "blocking_print",
+      rec.crossLocationIssues.join("; ") || "Incomplete print identity",
+      { id: rec.row.id, issues: rec.crossLocationIssues, detailParseError: rec.detailParseError },
+    );
+    return {
+      printId,
+      rawName,
+      looseName,
+      findings,
+      rawSlots,
+      grantedPowers,
+      ruleSignals: [],
+      baseFacts: {
+        printedCategory: "unknown",
+        hp: null,
+        hpMissingness: "unparseable",
+        attributeCode: null,
+        attributeName: null,
+        attributeSource: "missing",
+        evolveText: null,
+        retreatCost: null,
+        retreatMissingness: "unparseable",
+        weaknessType: null,
+        weaknessFormula: null,
+        weaknessPairStatus: "both_empty",
+        resistanceType: null,
+        resistanceFormula: null,
+        resistancePairStatus: "both_empty",
+        regulationMarkText: null,
+        hasTrainerHpClue: false,
+        currentRoleClues: [],
+      },
+    };
   }
-  for (const uk of rec.unknownKeys) {
-    pushFinding(null, uk, "unknown_source_key", "review_notice", `Unknown key ${uk}`, uk);
+  function block(path: string, code: string, raw: unknown, slot: string | null = null) {
+    pushFinding(slot, path, code, "blocking_print", code + " at " + path, raw ?? null);
   }
-
+  for (const uk of rec.unknownKeys)
+    block(
+      uk,
+      "unknown_source_key",
+      (uk.startsWith("list.") ? rec.parsedList : d)?.[uk.slice(uk.indexOf(".") + 1)],
+    );
+  const arrayItems = (field: string, allowed: string[], required: string[]) => {
+    const path = "detail." + field;
+    const arr = d[field];
+    if (!Array.isArray(arr)) {
+      if (field in d) block(path, "invalid_array", arr);
+      return [];
+    }
+    return arr.flatMap((entry: unknown, index: number) => {
+      const itemPath = path + "[" + (index + 1) + "]";
+      if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+        block(itemPath, "invalid_array_member", entry);
+        return [];
+      }
+      const item = entry as Record<string, unknown>;
+      for (const key of Object.keys(item)) {
+        if (!allowed.includes(key)) block(itemPath + "." + key, "unknown_source_key", item[key]);
+        else if (typeof item[key] !== "string" || !normalizeLoose(item[key]))
+          block(itemPath + "." + key, "invalid_slot_field", item[key]);
+      }
+      for (const key of required) {
+        if (!(key in item)) block(itemPath + "." + key, "missing_slot_field", null);
+      }
+      return [{ item, order: index + 1, path: itemPath }];
+    });
+  };
+  if (
+    "cardTypeText" in d &&
+    d["cardTypeText"] !== { pokemon: "宝可梦", trainer: "训练家", energy: "能量" }[printedCategory]
+  )
+    block("detail.cardTypeText", "category_label_conflict", d["cardTypeText"]);
+  for (const key of [
+    "ruleText",
+    "regulationMarkText",
+    "regulationMark",
+    "evolveText",
+    "pokemonCategory",
+    "trainerType",
+    "trainerTypeText",
+    "energyType",
+    "energyTypeText",
+    "weaknessType",
+    "weaknessFormula",
+    "resistanceType",
+    "resistanceFormula",
+  ]) {
+    if (key in d && typeof d[key] !== "string")
+      block("detail." + key, "invalid_field_type", d[key]);
+  }
+  for (const [category, keys] of [
+    ["trainer", ["trainerType", "trainerTypeText"]],
+    ["energy", ["energyType", "energyTypeText"]],
+    ["pokemon", ["pokemonType"]],
+  ] as const) {
+    if (printedCategory !== category)
+      for (const key of keys) if (key in d) block("detail." + key, "incompatible_subtype", d[key]);
+  }
+  for (const [key, separator, maximum] of [
+    ["pokemonType", "|", 12],
+    ["specialCard", ",", 9],
+  ] as const) {
+    if (!(key in d)) continue;
+    const raw = d[key];
+    const values = typeof raw === "string" ? raw.split(separator) : [];
+    if (
+      !values.length ||
+      values.some((v) => !/^([1-9]|1[0-2])$/.test(v) || Number(v) > maximum) ||
+      values.length !== new Set(values).size
+    )
+      block("detail." + key, "invalid_signal_codes", raw);
+  }
+  for (const key of ["weaknessType", "resistanceType"]) {
+    if (typeof d[key] === "string" && !/^(?:[1-9]|1[01])$/.test(d[key]))
+      block("detail." + key, "invalid_defense_type", d[key]);
+  }
+  if (typeof d["weaknessFormula"] === "string" && !["×2", "+20"].includes(d["weaknessFormula"]))
+    block("detail.weaknessFormula", "invalid_weakness_formula", d["weaknessFormula"]);
+  if (
+    typeof d["resistanceFormula"] === "string" &&
+    !["-20", "-30", ""].includes(d["resistanceFormula"])
+  )
+    block("detail.resistanceFormula", "invalid_resistance_formula", d["resistanceFormula"]);
+  if ("commodityList" in d)
+    arrayItems(
+      "commodityList",
+      ["commodityName", "commodityCode"],
+      ["commodityCode", "commodityName"],
+    );
   // Base facts
   const hpRes = classifyNumberMissingness(d, "hp");
   const retreatRes = classifyNumberMissingness(d, "retreatCost");
@@ -420,6 +573,33 @@ export function cleanSinglePrint(rec: FrozenRawRecord): CleanedPrintIntermediate
   const regMarkRes = classifyStringMissingness(d, "regulationMarkText");
   const rawAttrRes = classifyStringMissingness(d, "attribute");
 
+  if (
+    (printedCategory === "pokemon" || "hp" in d) &&
+    (typeof d["hp"] !== "number" || hpRes.value === null || hpRes.value <= 0)
+  )
+    block("detail.hp", "invalid_hp", d["hp"]);
+  if (
+    "retreatCost" in d &&
+    (typeof d["retreatCost"] !== "number" || retreatRes.value === null || retreatRes.value < 0)
+  )
+    block("detail.retreatCost", "invalid_retreat_cost", d["retreatCost"]);
+  if (
+    printedCategory === "pokemon" &&
+    ![
+      "基础",
+      "1阶进化",
+      "2阶进化",
+      "V进化",
+      "V-UNION",
+      "传说",
+      "LV.X",
+      "M进化",
+      "BREAK进化",
+    ].includes(evolveRes.value ?? "")
+  )
+    block("detail.evolveText", "invalid_stage", d["evolveText"]);
+  if ((printedCategory === "pokemon" || "attribute" in d) && rawAttrRes.missingness !== "present")
+    block("detail.attribute", "invalid_attribute", d["attribute"]);
   const wt = classifyStringMissingness(d, "weaknessType", true);
   const wf = classifyStringMissingness(d, "weaknessFormula", true);
   const hasWt = wt.missingness === "present";
@@ -479,16 +659,30 @@ export function cleanSinglePrint(rec: FrozenRawRecord): CleanedPrintIntermediate
   let attributeSource: BaseFacts["attributeSource"] = "missing";
 
   const rawAttrInt =
-    rawAttrRes.missingness === "present" && rawAttrRes.value && /^\d+$/.test(rawAttrRes.value)
+    rawAttrRes.missingness === "present" && rawAttrRes.value && /^[1-9]\d*$/.test(rawAttrRes.value)
       ? Number(rawAttrRes.value)
       : null;
+  const expectedBasicCode = Object.hasOwn(BASIC_ENERGY_ATTRIBUTE_BY_NAME, rawName)
+    ? BASIC_ENERGY_ATTRIBUTE_BY_NAME[rawName]!
+    : null;
   const isBasicEnergy =
-    printedCategory === "energy" &&
-    (d["energyType"] === "1" ||
-      d["energyTypeText"] === "基本能量" ||
-      rawName in BASIC_ENERGY_ATTRIBUTE_BY_NAME);
-  const expectedBasicCode = BASIC_ENERGY_ATTRIBUTE_BY_NAME[rawName] ?? null;
-
+    printedCategory === "energy" && d["energyType"] === "1" && d["energyTypeText"] === "基本能量";
+  if (printedCategory === "energy") {
+    const special = d["energyType"] === "2" && d["energyTypeText"] === "特殊能量";
+    if ((!isBasicEnergy && !special) || isBasicEnergy !== (expectedBasicCode !== null))
+      block("detail.energyType", "energy_classification_conflict", {
+        name: rawName,
+        code: d["energyType"],
+        label: d["energyTypeText"],
+      });
+    if (
+      !isBasicEnergy &&
+      (typeof d["ruleText"] !== "string" ||
+        !normalizeLoose(d["ruleText"].replaceAll("|", "")) ||
+        isWholeFieldSentinel(d["ruleText"]))
+    )
+      block("detail.ruleText", "special_energy_missing_body", d["ruleText"]);
+  }
   if (rawAttrInt !== null && VALID_ENERGY_CODES.has(rawAttrInt)) {
     if (isBasicEnergy && expectedBasicCode !== null && rawAttrInt !== expectedBasicCode) {
       attributeSource = "conflict";
@@ -515,7 +709,11 @@ export function cleanSinglePrint(rec: FrozenRawRecord): CleanedPrintIntermediate
       `Unknown attribute code '${String(rawAttrRes.value)}'`,
       rawAttrRes.value,
     );
-  } else if (isBasicEnergy && expectedBasicCode !== null) {
+  } else if (
+    isBasicEnergy &&
+    expectedBasicCode !== null &&
+    rawAttrRes.missingness === "missing_key"
+  ) {
     attributeCode = expectedBasicCode;
     attributeName = ENERGY_ATTRIBUTE_BY_CODE[expectedBasicCode];
     attributeSource = "basic_energy_name_map";
@@ -529,14 +727,14 @@ export function cleanSinglePrint(rec: FrozenRawRecord): CleanedPrintIntermediate
   if (hasTrainerHpClue) currentRoleClues.push("trainer_with_hp_in_play_clue");
 
   // 1) Normal Attacks (`abilityItemList`) — preserve exact array order (P12)
-  const rawAttacks = Array.isArray(d["abilityItemList"]) ? (d["abilityItemList"] as unknown[]) : [];
-  for (let i = 0; i < rawAttacks.length; i += 1) {
-    const item = rawAttacks[i];
-    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
-    const atk = item as Record<string, unknown>;
-    const order = i + 1;
-    const path = `detail.abilityItemList[${order}]`;
-
+  const rawAttacks = arrayItems(
+    "abilityItemList",
+    ["abilityName", "abilityText", "abilityDamage", "abilityCost"],
+    ["abilityName", "abilityText", "abilityDamage"],
+  );
+  if (printedCategory === "pokemon" && !rawAttacks.length)
+    block("detail.abilityItemList", "missing_attack_slots", d["abilityItemList"]);
+  for (const { item: atk, order, path } of rawAttacks) {
     const nameRes = classifyStringMissingness(atk, "abilityName", true);
     const textRes = classifyStringMissingness(atk, "abilityText", true);
     const cost = parseAttackCost(atk, "abilityCost");
@@ -548,14 +746,18 @@ export function cleanSinglePrint(rec: FrozenRawRecord): CleanedPrintIntermediate
 
     let textlessSubtype: RawSlotRecord["textlessSubtype"];
     if (!hasTextBody) {
-      if (nameRes.missingness === "sentinel" && damage.kind === "sentinel") {
+      if (
+        nameRes.missingness === "sentinel" &&
+        damage.missingness === "sentinel" &&
+        textRes.missingness === "sentinel"
+      ) {
         textlessSubtype = "placeholder";
         pushFinding(
           slotKey,
           path,
           "attack_placeholder_slot",
           "review_notice",
-          "Textless attack slot is a none placeholder",
+          "Retain placeholder for review only. Never create an attack from this slot.",
           atk,
         );
       } else if (damage.kind === "sentinel") {
@@ -592,6 +794,8 @@ export function cleanSinglePrint(rec: FrozenRawRecord): CleanedPrintIntermediate
       );
     }
 
+    if (cost.missingness === "sentinel" || cost.missingness === "empty_or_whitespace")
+      block(path + ".abilityCost", "attack_cost_malformed", cost.raw, slotKey);
     if (cost.hasTrailingEmpty || cost.hasMixedSentinel) {
       pushFinding(
         slotKey,
@@ -632,6 +836,8 @@ export function cleanSinglePrint(rec: FrozenRawRecord): CleanedPrintIntermediate
       );
     }
 
+    if (nameRes.missingness === "sentinel" && textlessSubtype !== "placeholder")
+      block(path + ".abilityName", "invalid_attack_name", nameRes.value, slotKey);
     const catalogSignature =
       kind === "E"
         ? JSON.stringify([
@@ -662,23 +868,28 @@ export function cleanSinglePrint(rec: FrozenRawRecord): CleanedPrintIntermediate
       sentinelRaw: textRes.missingness === "sentinel" ? textRes.value : null,
       catalogSignature,
       ...(textlessSubtype ? { textlessSubtype } : {}),
+      ...(textlessSubtype === "placeholder" ? { disposition: "non_action" as const } : {}),
     };
     rawSlots.push(slotRec);
   }
 
   // 2) Abilities (`cardFeatureItemList`) — scan across ALL printed categories (captures Fossils 13066-13068!)
-  const rawFeatures = Array.isArray(d["cardFeatureItemList"])
-    ? (d["cardFeatureItemList"] as unknown[])
-    : [];
-  for (let i = 0; i < rawFeatures.length; i += 1) {
-    const item = rawFeatures[i];
-    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
-    const feat = item as Record<string, unknown>;
-    const order = i + 1;
-    const path = `detail.cardFeatureItemList[${order}]`;
+  const rawFeatures = arrayItems(
+    "cardFeatureItemList",
+    ["featureName", "featureDesc"],
+    ["featureName", "featureDesc"],
+  );
+  if (
+    "featureFlag" in d &&
+    (rawFeatures.length
+      ? d["featureFlag"] !== "1"
+      : d["featureFlag"] !== "0" && d["featureFlag"] !== "2")
+  )
+    block("detail.featureFlag", "feature_flag_conflict", d["featureFlag"]);
+  for (const { item: feat, order, path } of rawFeatures) {
     const slotKey = `${printId}:F:${order}`;
-    const fName = typeof feat["featureName"] === "string" ? feat["featureName"] : "";
-    const fDesc = typeof feat["featureDesc"] === "string" ? feat["featureDesc"] : "";
+    const fName = typeof feat["featureName"] === "string" ? feat["featureName"] : null;
+    const fDesc = typeof feat["featureDesc"] === "string" ? feat["featureDesc"] : null;
 
     rawSlots.push({
       slotKey,
@@ -693,19 +904,22 @@ export function cleanSinglePrint(rec: FrozenRawRecord): CleanedPrintIntermediate
   }
 
   // 3) Native VSTAR Powers (`skills[]`)
-  const rawSkills = Array.isArray(d["skills"]) ? (d["skills"] as unknown[]) : [];
-  for (let i = 0; i < rawSkills.length; i += 1) {
-    const item = rawSkills[i];
-    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
-    const sk = item as Record<string, unknown>;
-    const order = i + 1;
-    const path = `detail.skills[${order}]`;
+  const rawSkills = arrayItems(
+    "skills",
+    ["related", "type", "name", "desc", "cost", "damage"],
+    ["related", "type", "name", "desc"],
+  );
+  for (const { item: sk, order, path } of rawSkills) {
     const slotKey = `${printId}:V:${order}`;
     const skType =
       sk["type"] === "ability" ? "attack" : sk["type"] === "feature" ? "feature" : "unknown";
     const skName = typeof sk["name"] === "string" ? sk["name"] : "";
     const skDesc = typeof sk["desc"] === "string" ? sk["desc"] : "";
 
+    if (sk["related"] !== "vstar" || !ruleSignals.some((signal) => signal.id === "R04"))
+      block(path + ".related", "invalid_power_identity", sk["related"], slotKey);
+    if (skType === "feature" && ("cost" in sk || "damage" in sk))
+      block(path, "unexpected_feature_attack_fields", sk, slotKey);
     let cost: ParsedCost | undefined;
     let damage: ParsedDamage | undefined;
     if (skType === "attack") {
@@ -720,14 +934,20 @@ export function cleanSinglePrint(rec: FrozenRawRecord): CleanedPrintIntermediate
           `Native VSTAR attack power '${skName}' is missing cost`,
           cost.raw,
         );
-      }
+      } else if (!cost.parseComplete)
+        block(path + ".cost", "vstar_attack_invalid_cost", sk["cost"], slotKey);
+      if (
+        "damage" in sk &&
+        (damage.kind === "invalid" || damage.missingness === "empty_or_whitespace")
+      )
+        block(path + ".damage", "vstar_attack_invalid_damage", sk["damage"], slotKey);
     } else if (skType === "unknown") {
       pushFinding(
         slotKey,
         `${path}.type`,
         "vstar_unknown_form",
         "blocking_print",
-        `Native skill has unknown type '${String(sk["type"])}'`,
+        `Native skill has unknown type '${JSON.stringify(sk["type"])}'`,
         sk["type"],
       );
     }
@@ -776,7 +996,7 @@ export function cleanSinglePrint(rec: FrozenRawRecord): CleanedPrintIntermediate
         null,
         "detail.ruleText",
         "vmax_reward_text_anomaly",
-        "review_notice",
+        "blocking_print",
         `VMAX print ${printId} ('${rawName}') ruleText does not specify 3 prize cards`,
         rawRule,
       );
@@ -787,8 +1007,7 @@ export function cleanSinglePrint(rec: FrozenRawRecord): CleanedPrintIntermediate
   let trainer: TrainerClassificationResult | undefined;
   if (printedCategory === "trainer") {
     const rawRuleText = typeof d["ruleText"] === "string" ? d["ruleText"] : null;
-    const rawTrainerCode =
-      d["trainerType"] !== undefined && d["trainerType"] !== null ? String(d["trainerType"]) : null;
+    const rawTrainerCode = typeof d["trainerType"] === "string" ? d["trainerType"] : null;
     const rawTrainerLabel = typeof d["trainerTypeText"] === "string" ? d["trainerTypeText"] : null;
 
     trainer = classifyAndSegmentTrainer(rawRuleText, rawTrainerCode, rawTrainerLabel);
@@ -804,7 +1023,7 @@ export function cleanSinglePrint(rec: FrozenRawRecord): CleanedPrintIntermediate
         { trainerType: rawTrainerCode, trainerTypeText: rawTrainerLabel },
       );
     }
-    if (trainer.missingProprietaryBody) {
+    if (trainer.missingProprietaryBody || isWholeFieldSentinel(trainer.cleanBodyKey)) {
       pushFinding(
         slotKey,
         "detail.ruleText",
@@ -814,26 +1033,42 @@ export function cleanSinglePrint(rec: FrozenRawRecord): CleanedPrintIntermediate
         rawRuleText,
       );
     }
-    for (const c of trainer.conflicts) {
+    if (trainer.conflicts.length) {
       pushFinding(
         slotKey,
         "detail.ruleText",
         "trainer_classification_conflict",
         "blocking_print",
-        c,
+        trainer.conflicts.join("; "),
         rawRuleText,
       );
     }
 
-    // Embedded VSTAR power grant detection (does NOT add to native skills[] V count, P17)
-    if (trainer.proprietaryText.includes("VSTAR力量")) {
-      const isFeature = trainer.proprietaryText.includes("特性");
-      grantedPowers.push({
-        printId,
-        sourcePath: "detail.ruleText",
-        powerKind: isFeature ? "vstar_feature" : "vstar_attack",
-        matchedSnippet: trainer.proprietaryText.slice(0, 80),
-      });
+    if (trainer.adoptedSubtype === "pokemon_tool" && trainer.conflicts.length === 0) {
+      for (const segment of trainer.segments) {
+        if (segment.role !== "proprietary_body") continue;
+        const grant = extractGrant(printId, segment);
+        if (!grant) {
+          if (
+            /可以使用(?:这个(?:【VSTAR】|VSTAR)力量|这张卡牌上的(?:GX)?招式)/u.test(segment.rawText)
+          )
+            block("detail.ruleText", "unrecognized_grant", segment, slotKey);
+          continue;
+        }
+        grantedPowers.push(grant);
+        const expected = grant.powerKind.startsWith("vstar")
+          ? "vstar"
+          : grant.powerKind === "gx_attack"
+            ? "gx"
+            : null;
+        if (
+          !grant.name ||
+          !grant.effect ||
+          grant.sharedLimit !== expected ||
+          (!grant.symbols && grant.powerKind !== "vstar_feature")
+        )
+          block("detail.ruleText", "incomplete_grant", segment, slotKey);
+      }
     }
 
     rawSlots.push({

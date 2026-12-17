@@ -1,7 +1,36 @@
+import path from "node:path";
 import js from "@eslint/js";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
+// The engine has one dependency boundary: local modules inside its own source tree.
+// Check resolved relative paths as well as package names and re-exports.
+const engineSource = path.join(import.meta.dirname, "packages/engine/src");
+const localModules = {
+  meta: { type: "problem", schema: [] },
+  create(context) {
+    function check(node) {
+      if (!node.source) return;
+      const specifier = node.source.value;
+      const relative = path.relative(
+        engineSource,
+        path.resolve(path.dirname(context.filename), specifier),
+      );
+      if (
+        !specifier.startsWith(".") ||
+        relative === ".." ||
+        relative.startsWith(".." + path.sep) ||
+        path.isAbsolute(relative)
+      ) {
+        context.report({
+          node: node.source,
+          message: "Engine imports must stay inside packages/engine/src.",
+        });
+      }
+    }
+    return { ImportDeclaration: check, ExportNamedDeclaration: check, ExportAllDeclaration: check };
+  },
+};
 export default tseslint.config(
   {
     ignores: [
@@ -37,46 +66,33 @@ export default tseslint.config(
   {
     // Non-negotiable engine boundary: packages/engine must remain pure TypeScript with zero I/O or card-pack coupling.
     files: ["packages/engine/src/**/*.ts"],
+    plugins: { dojo: { rules: { "engine-local": localModules } } },
     rules: {
-      "no-restricted-imports": [
+      "dojo/engine-local": "error",
+      "no-restricted-globals": [
         "error",
-        {
-          patterns: [
-            {
-              group: [
-                "@open-poke-dojo/cards",
-                "@open-poke-dojo/cards/*",
-                "@open-poke-dojo/rules",
-                "@open-poke-dojo/rules/*",
-                "@open-poke-dojo/protocol",
-                "@open-poke-dojo/database",
-                "@open-poke-dojo/card-import",
-                "react",
-                "react-dom",
-                "fastify",
-                "socket.io",
-                "drizzle-orm",
-                "pg",
-                "node:*",
-              ],
-              message:
-                "packages/engine must remain pure deterministic TypeScript with zero I/O, framework, or card/rule-pack imports.",
-            },
-          ],
-        },
+        "Date",
+        "fetch",
+        "WebSocket",
+        "XMLHttpRequest",
+        "performance",
+        "crypto",
+        "process",
+        "require",
+        "setTimeout",
+        "setInterval",
+        "globalThis",
+        "window",
+        "document",
+      ],
+      "no-restricted-syntax": [
+        "error",
+        { selector: "ImportExpression", message: "Dynamic imports are not an engine dependency." },
+        { selector: "TSImportEqualsDeclaration", message: "Use local ESM imports in the engine." },
       ],
       "no-restricted-properties": [
         "error",
-        {
-          object: "Date",
-          property: "now",
-          message: "Rule engine must not read wall-clock time; accept explicit clock inputs.",
-        },
-        {
-          object: "Math",
-          property: "random",
-          message: "Rule engine must not use unseeded Math.random(); use controlled RNG.",
-        },
+        { object: "Math", property: "random", message: "Use the controlled random input." },
       ],
     },
   },

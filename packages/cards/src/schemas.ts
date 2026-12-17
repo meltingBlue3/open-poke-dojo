@@ -6,6 +6,7 @@ import type { CardPrintId, CardSupportStatus, TrainerSubtype } from "@open-poke-
  * Never mutates historical releases; validation evidence references frozen candidate digests.
  */
 
+const sha256 = z.string().regex(/^[0-9a-f]{64}$/u, "Expected lowercase SHA-256 hex");
 export const DataAvailabilitySchema = z.enum([
   "ready_for_authoring",
   "review_or_reject_only",
@@ -33,41 +34,76 @@ export const HandoffGateNameSchema = z.enum([
 ]);
 export type HandoffGateName = z.infer<typeof HandoffGateNameSchema>;
 
-export const HandoffGateResultSchema = z.object({
-  gate: HandoffGateNameSchema,
-  passed: z.boolean(),
-  evidence: z.string(),
-  blockers: z.array(z.string()),
-});
+export const HandoffGateResultSchema = z
+  .object({
+    gate: HandoffGateNameSchema,
+    passed: z.boolean(),
+    evidence: z.string().trim().min(1),
+    blockers: z.array(z.string().trim().min(1)),
+  })
+  .strict()
+  .refine(
+    (g) => g.passed === (g.blockers.length === 0),
+    "The gate verdict contradicts its blockers",
+  );
 export type HandoffGateResult = z.infer<typeof HandoffGateResultSchema>;
 
-export const PipelineBatchManifestSchema = z.object({
-  batchId: z.string().min(1),
-  sourceSnapshotId: z.string().min(1),
-  targetMaterialId: z.string().min(1),
-  executionPlanId: z.string().min(1),
-  attemptId: z.string().min(1),
-  predecessorBatchId: z.string().nullable(),
-  purpose: RunPurposeSchema,
-  region: z.string().min(1),
-  language: z.string().min(1),
-  cleaningRulesVersion: z.string().min(1),
-  correctionsVersion: z.string().min(1),
-  digests: z.object({
-    printIdsSha256: z.string().length(64),
-    projection09Sha256: z.string().length(64),
-    sevenColumnSha256: z.string().length(64),
-    candidateArchiveSha256: z.string().length(64),
-  }),
-  verdicts: z.object({
-    batchIntegrity: BatchIntegrityVerdictSchema,
-    ruleAdmission: RuleAdmissionStatusSchema,
-    readyForAuthoringPrints: z.number().int().nonnegative(),
-    reviewOrRejectOnlyPrints: z.number().int().nonnegative(),
-    withdrawnPrints: z.number().int().nonnegative(),
-  }),
-  gates: z.array(HandoffGateResultSchema).length(7),
-});
+export const PipelineBatchManifestSchema = z
+  .object({
+    batchId: z.string().min(1),
+    sourceSnapshotId: z.string().min(1),
+    targetMaterialId: z.string().min(1),
+    executionPlanId: z.string().min(1),
+    attemptId: z.string().min(1),
+    predecessorBatchId: z.string().nullable(),
+    purpose: RunPurposeSchema,
+    region: z.string().min(1),
+    language: z.string().min(1),
+    cleaningRulesVersion: z.string().min(1),
+    correctionsVersion: z.string().min(1),
+    digests: z.object({
+      printIdsSha256: sha256,
+      projection09Sha256: sha256,
+      sevenColumnSha256: sha256,
+      candidateArchiveSha256: sha256,
+    }),
+    verdicts: z.object({
+      batchIntegrity: BatchIntegrityVerdictSchema,
+      ruleAdmission: RuleAdmissionStatusSchema,
+      readyForAuthoringPrints: z.number().int().nonnegative(),
+      reviewOrRejectOnlyPrints: z.number().int().nonnegative(),
+      withdrawnPrints: z.number().int().nonnegative(),
+    }),
+    materials: z
+      .object({
+        "02-raw-index.jsonl": sha256,
+        "03-print-archives.jsonl": sha256,
+        "04-source-fragments.jsonl": sha256,
+        "05-reverse-dependencies.jsonl": sha256,
+        "06-issues-and-decisions.json": sha256,
+        "07-reconciliation-handoff.json": sha256,
+      })
+      .strict()
+      .optional(),
+    gates: z.array(HandoffGateResultSchema).length(HandoffGateNameSchema.options.length),
+  })
+  .strict()
+  .superRefine(({ gates, verdicts }, ctx) => {
+    if (new Set(gates.map((g) => g.gate)).size !== HandoffGateNameSchema.options.length) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["gates"],
+        message: "Each handoff gate must appear exactly once",
+      });
+    }
+    if ((verdicts.batchIntegrity === "valid") !== gates.every((g) => g.passed)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["verdicts", "batchIntegrity"],
+        message: "Batch integrity must agree with all gates",
+      });
+    }
+  });
 export type PipelineBatchManifest = z.infer<typeof PipelineBatchManifestSchema>;
 
 export const ContentPackageHeaderSchema = z.object({
@@ -75,7 +111,7 @@ export const ContentPackageHeaderSchema = z.object({
   revision: z.string().min(1),
   purpose: RunPurposeSchema,
   predecessorRevision: z.string().nullable(),
-  candidateDigest: z.string().length(64),
+  candidateDigest: sha256,
   sourceBatchId: z.string().min(1),
   specVersion: z.string().min(1),
   region: z.string().min(1),

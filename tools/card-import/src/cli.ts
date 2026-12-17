@@ -1,83 +1,238 @@
+import { randomUUID } from "node:crypto";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { parseDecisions } from "./decision-input.js";
 import path from "node:path";
+import { parseArgs } from "node:util";
+import { AtomicHandoffStore, type HandoffAttemptResult } from "./handoff.js";
 import { runCardPipeline, writeBatchArtifacts } from "./pipeline.js";
+import { SourceScopeSchema, REFERENCE_09 } from "./scope.js";
+import type { SourceScopeDeclaration } from "./types.js";
 
-function parseArgs(argv: readonly string[]): {
-  readonly dbPath: string;
-  readonly outDir: string;
-  readonly matrix09Path?: string;
-} {
-  const baseCwd = process.env["INIT_CWD"] || process.cwd();
-  let dbPath = "";
-  let outDir = path.resolve(baseCwd, "artifacts", "card-batches");
-  let matrix09Path: string | undefined;
+const stringOption = { type: "string" } as const;
+const booleanOption = { type: "boolean" } as const;
+const options = {
+  db: stringOption,
+  out: stringOption,
+  scope: stringOption,
+  "verify-09": stringOption,
+  "handoff-id": stringOption,
+  predecessor: stringOption,
+  "validation-only": booleanOption,
+  "checkpoint-dir": stringOption,
+  decisions: stringOption,
+  status: booleanOption,
+  ack: stringOption,
+  read: stringOption,
+  rollback: stringOption,
+  reviewer: stringOption,
+  reason: stringOption,
+  "target-digest": stringOption,
+  help: booleanOption,
+} as const;
+const base = process.env["INIT_CWD"] || process.cwd();
+const resolve = (p: string) => path.resolve(base, p);
+function readJson(p: string): unknown {
+  return JSON.parse(readFileSync(resolve(p), "utf8"));
+}
+function required(value: string | undefined, name: string) {
+  if (!value?.trim()) throw new Error("Missing --" + name);
+  return value;
+}
+function print(data: unknown) {
+  console.log(JSON.stringify(data));
+}
+function report(result: HandoffAttemptResult) {
+  if (!result.record) throw new Error(result.status + " " + result.reason);
+  const { batchId, handoffId, manifestSha256, materialBatchId } = result.record;
+  print({ status: result.status, batchId, handoffId, manifestSha256, materialBatchId });
+}
 
-  for (let i = 0; i < argv.length; i += 1) {
-    const arg = argv[i];
-    if (arg === "--db" && argv[i + 1]) {
-      dbPath = path.resolve(baseCwd, argv[i + 1]!);
-      i += 1;
-    } else if (arg === "--out" && argv[i + 1]) {
-      outDir = path.resolve(baseCwd, argv[i + 1]!);
-      i += 1;
-    } else if (arg === "--verify-09" && argv[i + 1]) {
-      matrix09Path = path.resolve(baseCwd, argv[i + 1]!);
-      i += 1;
-    }
+function main() {
+  const { values: a, tokens } = parseArgs({ options, strict: true, tokens: true });
+  const inputs = new Set<string>();
+  for (const token of tokens) {
+    if (token.kind !== "option") throw new Error("Unexpected argument");
+    if (inputs.has(token.name) || token.value?.trim() === "")
+      throw new Error("Duplicate or empty --" + token.name);
+    inputs.add(token.name);
   }
-
-  if (!dbPath) {
-    console.error(
-      "Usage: pnpm card-import --db <path/to/cards.sqlite3> [--out <output-dir>] [--verify-09 <09-rule-coverage.json>]",
+  function allow(...allowed: string[]) {
+    for (const name of inputs)
+      if (name !== "out" && !allowed.includes(name))
+        throw new Error("Incompatible option --" + name);
+  }
+  if (a.help) {
+    allow("help");
+    console.log(
+      "pnpm card-import --db FILE [--verify-09 MATRIX] [--scope FILE] [--validation-only | --handoff-id ID] [--predecessor BATCH] [--decisions FILE] [--checkpoint-dir DIR] [--out DIR]",
     );
-    process.exit(1);
+    console.log("pnpm card-import [--status | --read BATCH | --ack ID] [--out DIR]");
+    console.log(
+      "pnpm card-import --rollback BATCH --predecessor CURRENT --target-digest SHA256 --reviewer NAME --reason TEXT --handoff-id ID [--out DIR]",
+    );
+    return;
   }
-  return matrix09Path ? { dbPath, outDir, matrix09Path } : { dbPath, outDir };
-}
-
-const args = parseArgs(process.argv.slice(2));
-const started = performance.now();
-
-const result = runCardPipeline({
-  sqlitePath: args.dbPath,
-  ...(args.matrix09Path ? { matrix09Path: args.matrix09Path } : {}),
-  scope: {
-    sourceSystem: "wishlab-sqlite",
-    dataset: "cards",
-    region: "CN",
-    language: "zh-CN",
-    scopeKind: "full_snapshot",
-    completeCredential: true,
-    effectiveAt: "2026-12-16T00:00:00Z",
-  },
-  purpose: "formal",
-});
-
-const batchDir = writeBatchArtifacts(result, args.outDir);
-const elapsedMs = Math.round(performance.now() - started);
-
-console.log(`Batch ID: ${result.manifest.batchId}`);
-console.log(`Elapsed:  ${elapsedMs} ms`);
-console.log(`Output:   ${batchDir}`);
-console.log(`Digests:`);
-console.log(`  printIds:     ${result.snapshot.digests.printIdsSha256}`);
-console.log(`  projection09: ${result.snapshot.digests.projection09Sha256}`);
-console.log(`  sevenColumn:  ${result.snapshot.digests.sevenColumnSha256}`);
-console.log(
-  `Totals:   ${result.catalog.totalPrints} prints / ${result.catalog.totalRawNames} raw names / ${result.catalog.totalSlotRefs} raw slots / ${result.catalog.totalExactCatalogPositions} exact catalog positions`,
-);
-console.log(
-  `Verdicts: integrity=${result.batchIntegrity}, ready=${result.manifest.verdicts.readyForAuthoringPrints}, review_or_reject=${result.manifest.verdicts.reviewOrRejectOnlyPrints}, ruleAdmission=${result.manifest.verdicts.ruleAdmission}`,
-);
-console.log(
-  `Gates:    ${result.gates.map((g) => `${g.gate}=${g.passed ? "PASS" : "FAIL"}`).join(", ")}`,
-);
-
-if (result.matrix09Check) {
-  console.log(
-    `09 Check: prints=${String(result.matrix09Check.matchedPrints)}, slots=${String(result.matrix09Check.matchedTotalSlots)}, R01-R17=${String(result.matrix09Check.matchedRuleSignalSets)}, multiTextMismatches=${result.matrix09Check.multiTextRepVsDisplayMismatchGroups}/${result.matrix09Check.multiTextParentsTotal}`,
+  const out = resolve(a.out ?? "artifacts/card-batches");
+  if (a.status) {
+    allow("status");
+    print(new AtomicHandoffStore(out).getStatus());
+    return;
+  }
+  if (a.ack) {
+    allow("ack");
+    if (!new AtomicHandoffStore(out).markDelivered(a.ack)) throw new Error("Unknown handoff id");
+    print({ status: "delivered", handoffId: a.ack });
+    return;
+  }
+  if (a.read) {
+    allow("read");
+    const r = new AtomicHandoffStore(out).openReadHandle(a.read);
+    if (!r) throw new Error("Unknown batch id");
+    print({
+      batchId: r.batchId,
+      materialBatchId: r.materialBatchId,
+      manifestSha256: r.manifestSha256,
+      verdicts: r.manifest.verdicts,
+      prints: r.archives.length,
+      dependencies: r.reverseDependencies.length,
+    });
+    return;
+  }
+  if (a.rollback) {
+    allow("rollback", "predecessor", "target-digest", "reviewer", "reason", "handoff-id");
+    report(
+      new AtomicHandoffStore(out).rollbackToBatch({
+        targetBatchId: a.rollback,
+        expectedPredecessorBatchId: required(a.predecessor, "predecessor"),
+        handoffId: required(a["handoff-id"], "handoff-id"),
+        confirmedAt: new Date().toISOString(),
+        review: {
+          targetDigest: required(a["target-digest"], "target-digest"),
+          reason: required(a.reason, "reason"),
+          reviewer: required(a.reviewer, "reviewer"),
+        },
+      }),
+    );
+    return;
+  }
+  allow(
+    "db",
+    "scope",
+    "verify-09",
+    "handoff-id",
+    "predecessor",
+    "validation-only",
+    "checkpoint-dir",
+    "decisions",
   );
+  const sqlitePath = resolve(required(a.db, "db"));
+  const validation = !!a["validation-only"];
+  if (validation && a["handoff-id"]) throw new Error("Validation cannot have a handoff id");
+  if (!validation && !a.scope && !a["verify-09"])
+    throw new Error(
+      "Formal import requires an attested --scope or the pinned --verify-09 baseline",
+    );
+  if (a["checkpoint-dir"] && a.predecessor)
+    throw new Error("Incremental control runs cannot reuse checkpoints");
+  // Only the frozen reference may omit an external scope in a formal run.
+  const scope: SourceScopeDeclaration = a.scope
+    ? (SourceScopeSchema.parse(readJson(a.scope)) as SourceScopeDeclaration)
+    : {
+        sourceSystem: REFERENCE_09.sourceSystem,
+        dataset: REFERENCE_09.dataset,
+        region: REFERENCE_09.region,
+        language: REFERENCE_09.language,
+        scopeKind: "full_snapshot",
+        completeCredential: validation || !!a["verify-09"],
+        effectiveAt: "2026-12-16T00:00:00Z",
+      };
+  const decisions = a.decisions ? parseDecisions(readJson(a.decisions)) : undefined;
+  const predecessor = a.predecessor;
+  const store = predecessor || !validation ? new AtomicHandoffStore(out) : undefined;
+  const prior = predecessor ? store!.loadBatch(predecessor) : undefined;
+  const historicalWithdrawnIds = new Set<number>();
+  if (prior)
+    for (const record of store!.getHistory()) {
+      for (const id of record.changes.withdrawnPrintIds) historicalWithdrawnIds.add(id);
+      if (record.batchId === predecessor) break;
+    }
+  const result = runCardPipeline({
+    sqlitePath,
+    scope,
+    purpose: validation ? "validation_only" : "formal",
+    ...(a["verify-09"] ? { matrix09Path: resolve(a["verify-09"]) } : {}),
+    ...(a["checkpoint-dir"] ? { checkpointDir: resolve(a["checkpoint-dir"]) } : {}),
+    ...(decisions ? { decisions } : {}),
+    ...(prior ? { previous: prior, historicalWithdrawnIds } : {}),
+  });
+  const { manifest, verification, catalog } = result;
+  const summary = {
+    candidate: manifest.batchId,
+    effectiveAt: scope.effectiveAt,
+    verdicts: manifest.verdicts,
+    prints: catalog.totalPrints,
+    rawNames: catalog.totalRawNames,
+    slots: catalog.totalSlotRefs,
+    positions: catalog.totalExactCatalogPositions,
+    digests: manifest.digests,
+    matrixDiffSha256: verification.matrixDiffSha256,
+    strategy: verification.strategy,
+    recomputed: verification.recomputed.length,
+    reused: verification.reused.length,
+    gates: manifest.gates,
+  };
+  if (result.batchIntegrity !== "valid") {
+    const diagnostics = path.join(out, "diagnostics");
+    mkdirSync(diagnostics, { recursive: true });
+    const reportPath = path.join(diagnostics, manifest.batchId + "-" + randomUUID() + ".json");
+    const check = result.matrix09Check;
+    writeFileSync(
+      reportPath,
+      JSON.stringify({
+        ...summary,
+        status: "rejected",
+        scope,
+        sourceSnapshotId: result.snapshot.sourceSnapshotId,
+        differences: verification.differences,
+        issues: result.issues,
+        matrix: check
+          ? {
+              baseline: check.baselineMismatches,
+              added: check.addedPrints,
+              missing: check.missingPrints,
+              counts: check.slotCountMismatches,
+              members: check.memberMismatches,
+              signals: check.ruleSignalMismatches,
+              positions: Object.entries(check.slotMembers).filter(
+                ([, m]) => m.differences.length || m.rawDifferences.length || m.memberId === null,
+              ),
+            }
+          : null,
+      }) + "\n",
+      { flag: "wx" },
+    );
+    console.error(JSON.stringify({ ...summary, status: "rejected", reportPath }));
+    process.exitCode = 1;
+    return;
+  }
+  if (validation) {
+    print({ ...summary, status: "validation_only", directory: writeBatchArtifacts(result, out) });
+    return;
+  }
+  const response = store!.confirmHandoff({
+    result,
+    handoffId: a["handoff-id"] ?? "handoff-" + manifest.batchId,
+    expectedPredecessorBatchId: predecessor ?? null,
+    confirmedAt: new Date().toISOString(),
+  });
+  if (!response.record) throw new Error(response.status + " " + response.reason);
+  const { batchId, handoffId, manifestSha256 } = response.record;
+  print({ ...summary, status: response.status, batchId, handoffId, manifestSha256 });
 }
 
-if (!result.canHandoff) {
-  process.exit(1);
+try {
+  main();
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exitCode = 1;
 }

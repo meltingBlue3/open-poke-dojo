@@ -4,13 +4,15 @@
  */
 
 export type CardPrintId = number;
-export type GameplayCardId = string;
-export type CardDefinitionId = string;
-export type CardInstanceId = string;
-export type InPlayEntityId = string;
-export type FormId = string;
-export type AttachmentId = string;
-export type AbilitySlotId = string;
+declare const identityKind: unique symbol;
+type DomainId<Kind extends string> = string & { readonly [identityKind]: Kind };
+export type GameplayCardId = DomainId<"GameplayCardId">;
+export type CardDefinitionId = DomainId<"CardDefinitionId">;
+export type CardInstanceId = DomainId<"CardInstanceId">;
+export type InPlayEntityId = DomainId<"InPlayEntityId">;
+export type FormId = DomainId<"FormId">;
+export type AttachmentId = DomainId<"AttachmentId">;
+export type AbilitySlotId = DomainId<"AbilitySlotId">;
 
 export type PrintedCardCategory = "pokemon" | "trainer" | "energy";
 
