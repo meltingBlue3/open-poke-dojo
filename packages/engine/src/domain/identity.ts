@@ -51,6 +51,7 @@ export const ENERGY_ATTRIBUTE_BY_CODE: Readonly<Record<EnergyAttributeCode, Ener
   };
 
 export interface MatchVersionManifest {
+  readonly contentDigest: string;
   readonly engineVersion: string;
   readonly rulesetVersion: string;
   readonly cardSetVersion: string;
@@ -59,4 +60,4 @@ export interface MatchVersionManifest {
   readonly protocolVersion: string;
 }
 
-export const ENGINE_VERSION = "0.1.0-stage0";
+export const ENGINE_VERSION = "0.2.0-stage2";

@@ -1,0 +1,23 @@
+{
+  "name": "@open-poke-dojo/test-utils",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@open-poke-dojo/engine": "workspace:*",
+    "@open-poke-dojo/rules": "workspace:*",
+    "@open-poke-dojo/cards": "workspace:*"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

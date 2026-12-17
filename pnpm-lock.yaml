@@ -53,6 +53,24 @@ importers:
 
   packages/engine: {}
 
+  packages/rules:
+    dependencies:
+      '@open-poke-dojo/engine':
+        specifier: workspace:*
+        version: link:../engine
+
+  packages/test-utils:
+    dependencies:
+      '@open-poke-dojo/cards':
+        specifier: workspace:*
+        version: link:../cards
+      '@open-poke-dojo/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@open-poke-dojo/rules':
+        specifier: workspace:*
+        version: link:../rules
+
   tools/card-import:
     dependencies:
       '@open-poke-dojo/cards':

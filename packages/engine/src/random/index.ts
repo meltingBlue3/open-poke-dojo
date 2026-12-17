@@ -1,0 +1,70 @@
+export type Seed = [number, number, number, number];
+export type RandomSource =
+  | { version: "xoshiro128ss-v1"; seed: Seed }
+  | { version: "scripted-tape-v1"; tape: (boolean | number[])[] };
+export interface RandomConsumptionRecord {
+  purpose: string;
+  start: number;
+  end: number;
+  result: boolean | number[];
+}
+export interface RandomState {
+  source: RandomSource;
+  cursor: number;
+  records: RandomConsumptionRecord[];
+}
+const rot = (x: number, k: number) => ((x << k) | (x >>> (32 - k))) >>> 0;
+export function xoshiro128ss([a, b, c, d]: Seed) {
+  const value = Math.imul(rot(Math.imul(b, 5), 7), 9) >>> 0;
+  const t = b << 9;
+  c ^= a;
+  d ^= b;
+  b ^= c;
+  a ^= d;
+  c ^= t;
+  d = rot(d, 11);
+  return { value, seed: [a >>> 0, b >>> 0, c >>> 0, d] as Seed };
+}
+// A tape item represents one whole request. Production cursors count raw words, including rejections.
+export function consume(random: RandomState, purpose: string, size?: number) {
+  let { source, cursor } = random;
+  let result: boolean | number[];
+  if (source.version === "scripted-tape-v1") {
+    const item = source.tape[cursor++];
+    if (
+      size === undefined
+        ? typeof item !== "boolean"
+        : !Array.isArray(item) ||
+          item.length !== size ||
+          new Set(item).size !== size ||
+          item.some((i) => !Number.isInteger(i) || i < 0 || i >= size)
+    )
+      throw Error("invalid tape");
+    result = item!;
+  } else if (source.version === "xoshiro128ss-v1") {
+    let seed = source.seed;
+    if (seed.length !== 4 || seed.every((x) => x === 0) || seed.some((x) => x !== x >>> 0))
+      throw Error("invalid seed");
+    function below(n: number) {
+      for (;;) {
+        const next = xoshiro128ss(seed);
+        seed = next.seed;
+        cursor++;
+        if (next.value < Math.floor(2 ** 32 / n) * n) return next.value % n;
+      }
+    }
+    if (size === undefined) result = below(2) === 1;
+    else {
+      result = Array.from({ length: size }, (_, i) => i);
+      for (let i = size - 1; i > 0; i--) {
+        const j = below(i + 1);
+        [result[i], result[j]] = [result[j]!, result[i]!];
+      }
+    }
+    source = { ...source, seed };
+  } else throw Error("unsupported RNG version");
+  const record = { purpose, start: random.cursor, end: cursor, result };
+  return { source, cursor, records: [...random.records, record] };
+}
+export const coin = (r: RandomState, purpose: string) => consume(r, purpose);
+export const shuffle = (r: RandomState, purpose: string, size: number) => consume(r, purpose, size);
