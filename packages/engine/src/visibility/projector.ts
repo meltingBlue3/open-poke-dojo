@@ -5,6 +5,8 @@ import { legalActions } from "../legality/queries.js";
 export function project(s: MatchState, o: ObserverRole) {
   if (o.role === "verifier") return clone({ role: o.role, state: s });
   const seat = o.role === "player" ? o.seat : null;
+  // Do not publish the private selection until disposal or a public effect.
+  const hidden = s.progress.concealed?.seat !== seat ? s.progress.concealed : undefined;
   const print = (id: string) => s.instances[id]!.printId;
   function entity(e: InPlayEntityRecord) {
     return s.turn
@@ -12,6 +14,13 @@ export function project(s: MatchState, o: ObserverRole) {
           print: print(top(e)),
           hp: Math.max(0, remainingHP(s, e)),
           statuses: e.statuses,
+          conditions: {
+            poison: e.conditions.poison?.counters ?? null,
+            burn: e.conditions.burn?.counters ?? null,
+            exclusive: e.conditions.exclusive?.kind ?? null,
+          },
+          roles: e.attachments.map((a) => a.role),
+          forms: e.layers.map((l) => l.cards.map(print)),
           attachments: e.attachments.map((x) => print(x.card)),
         }
       : { faceDown: true };
@@ -20,14 +29,18 @@ export function project(s: MatchState, o: ObserverRole) {
     const p = s.players[a];
     return {
       deck: p.deck.length,
-      handCount: p.hand.length,
+      handCount: hidden?.seat === a ? hidden.handCount : p.hand.length,
       hand: seat === a ? p.hand.map((id, i) => ({ ref: ref(s, a, i), print: print(id) })) : null,
       active: p.active ? entity(p.active) : null,
       bench: p.bench.map(entity),
-      prizes: p.prizes.map((x) => !!x.card),
+      prizes: p.prizes.map(
+        (x) => !!x.card || (hidden?.seat === a && hidden.slots.includes(x.slot)),
+      ),
       discard: p.discard.map(print),
       lostZone: p.lostZone.map(print),
       supporterUsed: p.supporterUsed,
+      vstarUsed: p.vstarUsed,
+      stadiumPlayed: p.stadiumPlayed,
       personalTurns: p.personalTurns,
     };
   }
@@ -37,23 +50,40 @@ export function project(s: MatchState, o: ObserverRole) {
       ? (group.prompts.find((p) => p.seat === seat) ?? null)
       : null;
   return clone({
+    stadium: s.stadium ? { print: print(s.stadium.card), owner: s.stadium.owner } : null,
     role: o.role,
     choiceHolder: s.choiceHolder,
     firstPlayer: s.first,
     first: s.first,
     turn: s.turn,
     current: s.turn ? s.current : null,
-    window: s.window,
+    window: s.window === "H" && (prompt?.kind !== "resolve" || hidden) ? "K" : s.window,
     result: s.result,
     players: { A: player("A"), B: player("B") },
     prompt,
-    waiting: group && !prompt ? true : false,
+    viewing:
+      seat === s.current &&
+      s.progress.task?.kind === "borrow" &&
+      s.progress.task.from === "rival_hand"
+        ? s.players[s.current === "A" ? "B" : "A"].hand.map(print)
+        : null,
+    provisionalCoins:
+      seat === s.current && s.progress.task?.kind === "reroll"
+        ? s.progress.coins
+            .at(-1)
+            ?.rounds.at(-1)
+            ?.flips.map((x) => x.adopted)
+        : null,
+    signs: s.progress.rps,
+    waiting: !!group && !prompt && !hidden && group.prompts[0]?.kind !== "prize",
     staging: s.staging
       .filter((x) => x.purpose === "in_use_trainer")
       .map((x) => ({ seat: x.owner, print: print(x.card) })),
     events: s.events
       .map((e) => {
         switch (e.type) {
+          case "returned":
+            return { type: e.type, seat: e.seat, print: print(e.card) };
           case "attack":
             return { type: e.type, seat: e.seat, attack: e.attack };
           case "damage":

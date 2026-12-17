@@ -4,7 +4,7 @@ import {
   type MatchContentBundle,
 } from "@open-poke-dojo/engine";
 export const standardRuleset: MatchRuleset = {
-  version: "standard-stage2",
+  version: "standard-stage3",
   deckSize: 60,
   benchSize: 5,
   prizeCount: 6,

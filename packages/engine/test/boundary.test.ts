@@ -3,7 +3,7 @@ import { ENERGY_ATTRIBUTE_BY_CODE, ENGINE_VERSION } from "../src/index.js";
 
 describe("@open-poke-dojo/engine Stage 0 boundary", () => {
   it("exports canonical energy attribute mapping (1..11) and engine version", () => {
-    expect(ENGINE_VERSION).toBe("0.2.0-stage2");
+    expect(ENGINE_VERSION).toBe("0.3.0-stage3");
     expect(Object.keys(ENERGY_ATTRIBUTE_BY_CODE)).toHaveLength(11);
     expect(ENERGY_ATTRIBUTE_BY_CODE[1]).toBe("草");
     expect(ENERGY_ATTRIBUTE_BY_CODE[11]).toBe("无色");

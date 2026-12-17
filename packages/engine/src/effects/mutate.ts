@@ -1,3 +1,10 @@
+import {
+  prizeOpportunity,
+  ensureResolved,
+  Unresolved,
+  dreamCandidates,
+  protectedTarget,
+} from "../modifiers/rules.js";
 import { digest, intent, stateDigest } from "../state/evidence.js";
 import { project } from "../visibility/projector.js";
 import { other, type SeatId } from "../domain/content.js";
@@ -27,6 +34,23 @@ import { definition, pokemon, board, handRefs, top, remainingHP } from "../state
 import { promptFor } from "../legality/queries.js";
 import type { DamageCalculationTrace } from "../damage/pipeline.js";
 import type { VictoryFacts } from "../checkpoints/victory.js";
+import { healthy, applyCondition, type ConditionSpec } from "../conditions/index.js";
+import { turnUsage } from "../usage/index.js";
+import { destination as replaceDiscard } from "../triggers/replacement.js";
+import { reaction, type Trigger } from "../triggers/queue.js";
+import {
+  anchorModifier,
+  overflows,
+  tools,
+  values,
+  queryEffectiveAbilities,
+  live,
+} from "../modifiers/index.js";
+import type { Action } from "../state/model.js";
+import { has, field, rewritten, actor } from "../modifiers/rules.js";
+import type { HandSign } from "../state/model.js";
+import { outcome, type Task } from "../resolution/progress.js";
+import { queryEffectiveMaxHP, queryEffectiveBenchLimit, suppressed } from "../modifiers/index.js";
 export function manifest(c: MatchConfig) {
   return {
     contentDigest: digest([c.rules, c.content]),
@@ -34,7 +58,7 @@ export function manifest(c: MatchConfig) {
     cardSetVersion: c.content.version,
     rulesetVersion: c.rules.version,
     rngVersion: c.random.version,
-    stateSchemaVersion: "3",
+    stateSchemaVersion: "4",
     protocolVersion: "1",
   };
 }
@@ -55,16 +79,27 @@ export function initial(config: MatchConfig): MatchState {
       active: null,
       bench: [],
       personalTurns: 0,
-      supporterUsed: false,
+      ...turnUsage(),
+      vstarUsed: false,
+      gxUsed: false,
+      vunionAssembled: [],
       lostZone: [],
       deckEpoch: 0,
-      attached: false,
-      retreated: false,
+
       mulliganBonusMax: 0,
       epoch: 0,
     };
   }
   return {
+    progress: {
+      activeSince: { A: 0, B: 0 },
+      task: null,
+      coins: [],
+      rps: [],
+      locks: {},
+      delayed: [],
+    },
+    nextConditionSeq: 0,
     config: clone(config),
     manifest: manifest(config),
     instances,
@@ -78,6 +113,12 @@ export function initial(config: MatchConfig): MatchState {
     generation: 0,
     observerPromptSeq: { A: 0, B: 0 },
     result: null,
+    stadium: null,
+    extraTurnQueue: [],
+    modifiers: [],
+    pendingOverflows: [],
+    overflowFirst: null,
+    triggers: [],
     stack: [],
     attackDamaged: [],
     staging: [],
@@ -105,7 +146,7 @@ export class Mutation {
         turn: s.turn,
         seat: null,
         previousSeat: s.current,
-        nextSeat: other(s.current),
+        nextSeat: s.extraTurnQueue[0] ?? other(s.current),
       });
     } else {
       if (window === "A7") s.checkpointOrigin = "attack";
@@ -146,6 +187,7 @@ export class Mutation {
     this.s.next = { type: "auto_continue" };
   }
   order(first: SeatId) {
+    this.s.progress.activeSince[other(first)] = 1;
     this.s.first = first;
     this.s.current = first;
     this.s.events.push({ type: "order", first });
@@ -184,13 +226,26 @@ export class Mutation {
       hand = p.hand;
     function entity(ref: string): InPlayEntityRecord {
       const card = hand[refs.indexOf(ref)]!;
+      if (s.window === "M") s.events.push({ type: "handPlayed", seat, card });
       s.events.push({ type: "play", seat, card });
       return {
-        id: ("entity:" + card) as InPlayEntityId,
-        layers: [{ id: ("form:" + card) as FormId, card, role: "pokemon" }],
+        id: ("entity:" + card + ":" + s.commitVersion) as InPlayEntityId,
+        layers: [
+          {
+            id: ("form:" + card + ":" + s.commitVersion) as FormId,
+            cards: [card],
+            card,
+            role: "pokemon",
+          },
+        ],
         attachments: [],
         damageCounters: 0,
         statuses: [],
+        conditions: healthy(),
+        formGeneration: 1,
+        enteredPlayTurn: s.turn,
+        lastEvolvedTurn: null,
+        evolutionEligibleTurn: s.turn,
       };
     }
     if (active) {
@@ -209,12 +264,16 @@ export class Mutation {
     s.current = seat;
     s.turn++;
     p.personalTurns++;
-    p.attached = false;
-    p.retreated = false;
-    p.supporterUsed = false;
+    delete s.progress.supporter;
+    delete s.progress.rerolled;
+    delete s.progress.strike;
+    Object.assign(p, turnUsage());
+    delete s.progress.designated;
+    ensureResolved(s);
     this.window("T0");
   }
   main() {
+    if (this.s.pendingOverflows.length) throw Error("unresolved overflow");
     this.window("M");
     this.s.next = { type: "action", seat: this.s.current };
   }
@@ -226,13 +285,38 @@ export class Mutation {
     const card = p.hand.splice(handRefs(s, seat).indexOf(ref), 1)[0]!;
     p.epoch++;
     p.attached = true;
+    this.bind(card, e, "hand");
+    s.events.push({ type: "attach", seat, card });
+  }
+  bind(card: CardInstanceId, e: InPlayEntityRecord, originZone: Trigger["originZone"]) {
+    const s = this.s,
+      d = definition(s, card);
     e.attachments.push({
-      id: ("attachment:" + card) as AttachmentId,
+      id: ("attachment:" + card + ":" + s.commitVersion) as AttachmentId,
       host: e.id,
       card,
-      role: "basic_energy",
+      role:
+        d.asAttachment ??
+        (d.category === "energy" ? (d.basic ? "basic_energy" : "special_energy") : "pokemon_tool"),
     });
-    s.events.push({ type: "attach", seat, card });
+    const common = {
+      sourceEntityId: e.id,
+      sourceCardId: card,
+      owner: s.instances[card]!.owner,
+      scope: "entity",
+      duration: "while_in_play",
+    } as const;
+    if (d.hpBonus)
+      s.modifiers.push({ ...common, id: "hp:" + card, kind: "max_hp", value: d.hpBonus });
+    if (d.damageOut)
+      s.modifiers.push({
+        ...common,
+        id: "damage:" + card,
+        kind: "damage_out",
+        value: d.damageOut,
+        specialText: d.category === "energy" && !d.basic,
+      });
+    this.trigger(e, card, "attached", originZone);
   }
   retreat(bench: number, indices: number[]) {
     const s = this.s,
@@ -241,18 +325,31 @@ export class Mutation {
       active = p.active!;
     const discard = indices.map((i) => active.attachments[i]!.card);
     active.attachments = active.attachments.filter((_, i) => !indices.includes(i));
-    p.discard.push(...discard);
-    active.statuses = [];
+    this.send(discard, active);
+    this.clear(active);
     p.retreated = true;
     p.active = p.bench[bench]!;
+    this.activate(seat);
     p.bench[bench] = active;
-    s.events.push({ type: "retreat", seat, discard });
+    ensureResolved(s);
+    s.events.push({
+      type: "retreat",
+      seat,
+      discard: discard.filter((id) => p.discard.includes(id)),
+    });
   }
   attack(attack: string) {
     this.s.events.push({ type: "attack", seat: this.s.current, attack });
   }
   damage(seat: SeatId, trace: DamageCalculationTrace) {
     const e = this.s.players[seat].active!;
+    if (trace.D6 > 0)
+      this.s.progress.hit = {
+        target: e.id,
+        full: e.damageCounters === 0,
+        lethal: trace.D6 > 0 && trace.D6 >= remainingHP(this.s, e),
+        damage: trace.D6,
+      };
     e.damageCounters += trace.D6 / 10;
     if (trace.D6 > 0) this.s.attackDamaged.push(e.id);
     else if (trace.input.prevented && trace.D5)
@@ -262,6 +359,9 @@ export class Mutation {
         type: "damage",
         seat,
         target: e.id,
+        full: this.s.progress.hit!.full,
+        lethal: this.s.progress.hit!.lethal,
+        maxHP: queryEffectiveMaxHP(this.s, e),
         trace,
         remaining: remainingHP(this.s, e),
       });
@@ -269,12 +369,26 @@ export class Mutation {
   knockout(seat: SeatId, index?: number) {
     const s = this.s,
       p = s.players[seat],
-      e = index === undefined ? p.active! : p.bench.splice(index, 1)[0]!;
-    p.discard.push(...e.layers.map((l) => l.card), ...e.attachments.map((a) => a.card));
-    if (index === undefined) p.active = null;
+      e = index === undefined ? p.active! : p.bench[index]!;
+    const prizes = values(s, seat, "zero_prize", e).length
+      ? 0
+      : Math.max(
+          0,
+          (pokemon(s, e).prizes ?? 1) +
+            tools(e).reduce((n, a) => n + (definition(s, a.card).prizeDelta ?? 0), 0) +
+            values(s, seat, "extra_prize", e).reduce((a, b) => a + b, 0),
+        );
+    this.remove(seat, e);
     const knockoutId = s.events.length;
-    s.events.push({ type: "knockout", seat, card: top(e), knockoutId });
-    s.pendingPrizes.push({ seat: other(seat), knockoutId });
+    s.events.push({
+      type: "knockout",
+      seat,
+      card: top(e),
+      knockoutId,
+      prizes,
+      origin: s.checkpointOrigin,
+    });
+    for (let i = 0; i < prizes; i++) s.pendingPrizes.push({ seat: other(seat), knockoutId });
   }
   effectCheckpoint() {
     this.s.checkpointOrigin = "effect";
@@ -299,9 +413,17 @@ export class Mutation {
       p = s.players[seat],
       item = p.prizes[slot]!,
       card = item.card!;
+    s.progress.concealed = {
+      seat,
+      slots: [...(s.progress.concealed?.slots ?? []), slot],
+      handCount: s.progress.concealed?.handCount ?? p.hand.length,
+    };
     item.card = null;
     const { knockoutId } = s.pendingPrizes.shift()!;
-    s.staging.push({
+    if (s.events[knockoutId]?.type === "bonusPrize")
+      s.progress.bonusDepth = (s.progress.bonusDepth ?? 0) + 1;
+    const place = s.progress.bonusDepth ? "unshift" : "push";
+    s.staging[place]({
       owner: seat,
       slot,
       card,
@@ -310,12 +432,18 @@ export class Mutation {
       disposal: "hand",
     });
     this.window("H");
-    p.hand.push(s.staging.pop()!.card);
+
     s.events.push({ type: "prize", knockoutId, seat, slot, card });
+  }
+  activate(seat: SeatId) {
+    this.s.progress.activeSince[seat] = this.s.events.length;
+    this.s.events.push({ type: "activation", seat });
   }
   promote(seat: SeatId, i: number) {
     const p = this.s.players[seat];
     p.active = p.bench.splice(i, 1)[0]!;
+    this.activate(seat);
+    ensureResolved(this.s);
     this.s.events.push({ type: "promote", seat, card: top(p.active) });
   }
   victory(facts: VictoryFacts) {
@@ -329,9 +457,23 @@ export class Mutation {
     this.s.events.push({ type: "result", result });
   }
   finishDamage() {
+    const s = this.s,
+      p = s.players[s.current];
+    for (const t of s.progress.delayed.splice(0)) {
+      const host = board(p).find((x) => x.id === t.host);
+      if (
+        !host ||
+        !p.discard.includes(t.card) ||
+        s.events.slice(t.event + 1).some((x) => x.type === "attached" && x.card === t.card)
+      )
+        continue;
+      p.discard.splice(p.discard.indexOf(t.card), 1);
+      this.bind(t.card, host, "discard");
+    }
     this.window("A6");
     this.s.events.push({ type: "attackDamageRecipients", targets: this.s.attackDamaged });
     this.s.attackDamaged = [];
+    this.s.modifiers = this.s.modifiers.filter((m) => m.duration !== "until_attack_end");
     this.window("A7");
   }
   pushFrame(
@@ -384,11 +526,29 @@ export class Mutation {
       },
     };
   }
-  flip(purpose: string) {
+  rawFlip(purpose: string) {
     this.s.random = coin(this.s.random, purpose);
     return this.s.random.records.at(-1)!.result === true;
   }
-  trainer(refs: string[]) {
+  flip(purpose: string) {
+    const s = this.s;
+    const designated = s.window !== "C" ? s.progress.designated : undefined;
+    if (designated !== undefined) delete s.progress.designated;
+    else s.random = coin(s.random, purpose);
+    const raw = designated ?? s.random.records.at(-1)!.result === true;
+    const forced = this.forced(),
+      adopted = forced ? false : raw;
+    if (purpose === "trainer-check" || purpose === "confusion")
+      s.events.push({
+        type: "coinDecision",
+        purpose,
+        cursor: designated === undefined ? s.random.records.at(-1)!.start : null,
+        forced,
+        adopted,
+      });
+    return adopted;
+  }
+  trainer(refs: string[], checked = false) {
     const s = this.s,
       seat = s.current,
       p = s.players[seat],
@@ -396,20 +556,21 @@ export class Mutation {
     const cards = refs.map((r) => p.hand[hand.indexOf(r)]!),
       d = definition(s, cards[0]!);
     if (d.category !== "trainer") throw Error("invalid trainer");
-    if (s.config.rules.trainerCheck && d.subtype === "item") {
+    if (!checked && s.config.rules.trainerCheck && d.subtype === "item") {
       const passed = this.flip("trainer-check");
       s.events.push({ type: "trainerCheck", seat, passed });
       if (!passed) {
         p.hand = p.hand.filter((x) => !cards.includes(x));
         p.epoch++;
-        p.discard.push(...cards);
-        s.events.push({ type: "cardsDiscarded", seat, cards });
+        this.send(cards);
         return false;
       }
     }
-    this.pushFrame(d.effect, cards, "M");
+    const text = rewritten(s, seat, d);
+    if (text.category !== "trainer") throw Error("trainer");
+    this.pushFrame(text.effect, cards, "M");
     // A cost prompt reserves the source in hand until payment commits.
-    if (d.effect[0]?.kind !== "pay_discard_cost") this.stageTrainer();
+    if (text.effect[0]?.kind !== "pay_discard_cost") this.stageTrainer();
     return true;
   }
   stageTrainer() {
@@ -429,25 +590,26 @@ export class Mutation {
         frameId: s.stack[0]!.frameId,
         disposal: "discard",
       });
-    if (d.subtype === "supporter") p.supporterUsed = true;
+    if (d.subtype === "supporter") {
+      p.supporterUsed = true;
+      if (d.supporterKey) s.progress.supporter = d.supporterKey;
+    }
     s.events.push({ type: "trainerUsed", seat, cards });
   }
   dispose(destination: "discard" | "lost_zone") {
     const s = this.s,
-      seat = s.current,
-      p = s.players[seat],
       frame = s.stack[0]!;
     const cards = s.staging.filter((x) => x.frameId === frame.frameId).map((x) => x.card);
     s.staging = s.staging.filter((x) => x.frameId !== frame.frameId);
-    for (const card of cards) frame.disposedSources.push({ card, destination });
-    if (cards.length) {
-      (destination === "discard" ? p.discard : p.lostZone).push(...cards);
-      s.events.push({
-        type: destination === "discard" ? "cardsDiscarded" : "cardsLost",
-        seat,
-        cards,
+    for (const card of cards)
+      frame.disposedSources.push({
+        card,
+        destination:
+          destination === "lost_zone" || replaceDiscard(s, card) === "lost_zone"
+            ? "lost_zone"
+            : "discard",
       });
-    }
+    this.send(cards, undefined, false, destination === "lost_zone");
     return cards.length;
   }
   discard(cards: CardInstanceId[], cost = false) {
@@ -458,8 +620,7 @@ export class Mutation {
     if (!cards.length) return;
     p.hand = p.hand.filter((x) => !cards.includes(x));
     p.epoch++;
-    p.discard.push(...cards);
-    s.events.push({ type: "cardsDiscarded", seat, cards, fromHand: true });
+    this.send(cards, undefined, true);
   }
   reveal(cards: CardInstanceId[]) {
     if (cards.length) this.s.events.push({ type: "cardsRevealed", seat: this.s.current, cards });
@@ -469,9 +630,8 @@ export class Mutation {
     p.deck = p.deck.filter((id) => !cards.includes(id));
     p.hand.push(...cards);
   }
-  shuffleDeck() {
+  shuffleDeck(seat = this.s.current) {
     const s = this.s,
-      seat = s.current,
       p = s.players[seat];
     s.random = shuffle(s.random, "shuffle-" + seat, p.deck.length);
     p.deck = (s.random.records.at(-1)!.result as number[]).map((i) => p.deck[i]!);
@@ -493,15 +653,17 @@ export class Mutation {
     const protection = { ...pokemon(s, e).protections, ...e.protections };
     if (
       protection.preventSwitch ||
-      (source === "attack" && protection.preventAttackEffects) ||
+      (source === "attack" && (protection.preventAttackEffects || protectedTarget(s, e))) ||
       (source === "trainer" && protection.preventTrainerEffects)
     ) {
       s.events.push({ type: "effectBlocked", seat, target: e.id, count: 1 });
       return false;
     }
-    active.statuses = [];
+    this.clear(active);
     p.bench[index] = active;
     p.active = bench;
+    this.activate(seat);
+    ensureResolved(s);
     s.events.push({ type: "switched", seat });
     return true;
   }
@@ -509,13 +671,893 @@ export class Mutation {
     if (!count) return 0;
     const s = this.s,
       protection = { ...pokemon(s, e).protections, ...e.protections };
-    if (s.window === "A5" ? protection.preventAttackEffects : protection.preventTrainerEffects) {
+    if (
+      s.window === "A5"
+        ? protectedTarget(s, e) || protection.preventAttackEffects
+        : protection.preventTrainerEffects
+    ) {
       s.events.push({ type: "effectBlocked", seat, target: e.id, count });
       return 0;
     }
     e.damageCounters += count;
     s.events.push({ type: "damageCountersPlaced", seat, target: e.id, count });
     return count;
+  }
+  send(cards: CardInstanceId[], host?: InPlayEntityRecord, fromHand = false, lost = false) {
+    const s = this.s;
+    if (!cards.length) return;
+    const seat = s.instances[cards[0]!]!.owner,
+      p = s.players[seat];
+    const disc: CardInstanceId[] = [],
+      zone: CardInstanceId[] = [];
+    for (const card of cards) {
+      const dest = lost ? "lost_zone" : replaceDiscard(s, card, host);
+      if (dest === "hand") {
+        p.hand.push(card);
+        s.events.push({ type: "returned", seat, card });
+      } else (dest === "discard" ? disc : zone).push(card);
+    }
+    if (disc.length) {
+      p.discard.push(...disc);
+      s.events.push({
+        type: "cardsDiscarded",
+        seat,
+        cards: disc,
+        ...(fromHand ? { fromHand: true } : {}),
+      });
+    }
+    if (zone.length) {
+      p.lostZone.push(...zone);
+      s.events.push({
+        type: "cardsLost",
+        seat,
+        cards: zone,
+        ...(fromHand && !disc.length ? { fromHand: true } : {}),
+      });
+    }
+  }
+  clear(e: InPlayEntityRecord) {
+    for (const key of ["survival", "protection"] as const)
+      if (this.s.progress.locks[key]?.target === e.id) delete this.s.progress.locks[key];
+    e.conditions = healthy();
+    e.statuses = [];
+    this.s.modifiers = this.s.modifiers.filter(
+      (m) => !(m.attackApplied && (m.target ?? m.sourceEntityId) === e.id),
+    );
+  }
+  remove(seat: SeatId, e: InPlayEntityRecord) {
+    const p = this.s.players[seat];
+    this.send(
+      e.attachments.map((a) => a.card),
+      e,
+    );
+    this.send(e.layers.flatMap((l) => l.cards));
+    this.clear(e);
+    if (p.active === e) p.active = null;
+    else p.bench.splice(p.bench.indexOf(e), 1);
+  }
+  detach(e: InPlayEntityRecord, i: number) {
+    const a = e.attachments[i];
+    if (!a) return;
+    const s = this.s,
+      event = s.events.length;
+    const qualifies =
+      ["A3", "A4", "A5"].includes(s.window) &&
+      s.progress.strike?.user === e.id &&
+      definition(s, a.card).boomerang &&
+      !suppressed(s, e);
+    this.send([a.card], e);
+    if (qualifies && s.players[s.current].discard.includes(a.card)) {
+      s.progress.delayed.push({ card: a.card, host: e.id, old: a.id, event });
+      s.events.push({ type: "boomerang", card: a.card, event });
+    }
+    e.attachments.splice(i, 1);
+    this.s.modifiers = this.s.modifiers.filter((m) => live(this.s, m));
+  }
+  capacity() {
+    const s = this.s;
+    ensureResolved(s);
+    s.modifiers = s.modifiers.filter((m) => live(s, m));
+    s.pendingOverflows = overflows(s);
+    const t = s.pendingOverflows[0];
+    if (!t) {
+      s.overflowFirst = null;
+      return false;
+    }
+    this.ask("overflow", [t.seat]);
+    return true;
+  }
+  shrink(indices: number[]) {
+    const s = this.s,
+      t = s.pendingOverflows[0]!,
+      p = s.players[t.seat];
+    for (const i of [...indices].sort((a, b) => b - a)) {
+      if (t.host)
+        this.detach(
+          board(p).find((e) => e.id === t.host)!,
+          i,
+        );
+      else this.remove(t.seat, p.bench[i]!);
+    }
+  }
+  trigger(
+    e: InPlayEntityRecord,
+    card: CardInstanceId,
+    type: Trigger["type"],
+    originZone: Trigger["originZone"],
+  ) {
+    const s = this.s,
+      p = s.players[s.current];
+    const fact: Trigger = {
+      type,
+      originZone,
+      card,
+      entityId: e.id,
+      formId: e.layers.at(-1)!.id,
+      targetSlot: p.active === e ? "active" : "bench",
+    };
+    s.events.push(fact);
+    s.triggers.push(fact);
+    if (!this.deferTriggers) this.drain();
+  }
+  private deferTriggers = false;
+  drain(limit = Infinity) {
+    const s = this.s,
+      p = s.players[s.current];
+    while (s.triggers.length && limit-- > 0) {
+      const t = s.triggers.shift()!,
+        host = board(p).find((x) => x.id === t.entityId);
+      if (!host) continue;
+      const effect = reaction(s, host, t);
+      if (
+        effect === "switch" &&
+        p.bench.indexOf(host) >= 0 &&
+        p.active &&
+        !p.active.protections?.preventSwitch &&
+        !pokemon(s, p.active).protections?.preventSwitch
+      )
+        this.swap(s.current, p.bench.indexOf(host), "bench", "ability");
+      if (
+        effect === "devolve" &&
+        board(s.players[other(s.current)]).some((x) => x.layers.length > 1)
+      )
+        this.pushFrame([{ kind: "optional", nodes: [{ kind: "devolve" }] }], [t.card], "M");
+    }
+  }
+  devolve(e: InPlayEntityRecord, to: "hand" | "discard" | "deck" = "hand") {
+    if (e.layers.length < 2 || (this.s.window === "A5" && protectedTarget(this.s, e))) return;
+    const s = this.s,
+      layer = e.layers.pop()!,
+      p = s.players[s.instances[layer.card]!.owner];
+    if (to === "discard") this.send(layer.cards);
+    else p[to].push(...layer.cards);
+    e.evolutionEligibleTurn = s.turn;
+    e.formGeneration++;
+    e.layers.at(-1)!.id = ("form:" +
+      top(e) +
+      ":" +
+      s.commitVersion +
+      ":" +
+      e.formGeneration) as FormId;
+    if (e === p.active) this.activate(s.instances[top(e)]!.owner);
+    const poison = e.conditions.poison;
+    this.clear(e);
+    ensureResolved(s);
+    if (field(s, other(s.instances[top(e)]!.owner), "poison_sac")) e.conditions.poison = poison;
+  }
+  power(
+    powerKind: "vstar" | "gx",
+    slot: string,
+    sourceCardId: CardInstanceId,
+    grantAttachmentId?: string,
+  ) {
+    const s = this.s,
+      seat = s.current;
+    s.players[seat][powerKind === "gx" ? "gxUsed" : "vstarUsed"] = true;
+    s.events.push({
+      type: "power",
+      seat,
+      powerKind,
+      slot,
+      sourceCardId,
+      ...(grantAttachmentId ? { grantAttachmentId } : {}),
+    });
+  }
+  dynamic(
+    a: Extract<
+      Action,
+      { kind: "assemble" | "evolve" | "tool" | "role" | "ability" | "stadium" | "discard_self" }
+    >,
+  ) {
+    const s = this.s,
+      seat = s.current,
+      p = s.players[seat];
+    if (a.kind === "assemble") {
+      const cards = a.parts.map((i) => p.discard[i]!),
+        card = cards[0]!;
+      p.discard = p.discard.filter((x) => !cards.includes(x));
+      p.vunionAssembled.push(a.group);
+      p.bench.push({
+        id: ("entity:" + card + ":" + s.commitVersion) as InPlayEntityId,
+        layers: [{ id: ("form:" + card) as FormId, card, cards, role: "pokemon" }],
+        attachments: [],
+        statuses: [],
+        conditions: healthy(),
+        damageCounters: 0,
+        enteredPlayTurn: s.turn,
+        evolutionEligibleTurn: s.turn,
+        lastEvolvedTurn: null,
+        formGeneration: 1,
+      });
+      return;
+    }
+    if (a.kind === "discard_self") return this.remove(seat, board(p)[a.target]!);
+    if (a.kind === "ability") {
+      const e = board(p)[a.target]!,
+        ability = queryEffectiveAbilities(s, e).find(
+          (x) => x.id === a.slot && x.attachment === a.attachment,
+        )!,
+        grant = a.attachment === undefined ? undefined : e.attachments[a.attachment],
+        source = grant?.card ?? top(e);
+      if (ability.powerKind) this.power(ability.powerKind, a.slot, source, grant?.id);
+      p.entityAbilityUsed.push(e.id + "/" + a.slot);
+      p.namedAbilityUsed.push(typeof ability.quota === "object" ? ability.quota.group : a.slot);
+      if (ability.mechanic === "heal") e.damageCounters = 0;
+      else
+        this.pushFrame([{ kind: "search_deck", max: 1 }, { kind: "shuffle_deck" }], [source], "M");
+      return;
+    }
+    const refs = handRefs(s, seat),
+      card = p.hand[refs.indexOf(a.card)]!;
+    const play = (id: CardInstanceId) => {
+      p.hand.splice(p.hand.indexOf(id), 1);
+      p.epoch++;
+      s.events.push({ type: "handPlayed", seat, card: id });
+    };
+    if (a.kind === "evolve" && a.candy) {
+      const item = p.hand[refs.indexOf(a.candy)]!;
+      play(item);
+      this.send([item]);
+    }
+    play(card);
+    if (a.kind === "stadium") {
+      if (s.stadium) {
+        s.overflowFirst = s.stadium.owner;
+        this.send([s.stadium.card]);
+      }
+      s.stadium = { card, owner: seat, enteredAtCommit: s.commitVersion + 1 };
+      p.stadiumPlayed = true;
+      return;
+    }
+    const e = board(p)[a.target]!;
+    if (a.kind !== "evolve") return this.bind(card, e, "hand");
+    const retained = definition(s, card).preserveOnEvolution ?? [],
+      before = e.conditions;
+    this.clear(e);
+    if (retained.includes("poison")) e.conditions.poison = before.poison;
+    if (retained.includes("burn")) e.conditions.burn = before.burn;
+    if (before.exclusive && retained.includes(before.exclusive.kind))
+      e.conditions.exclusive = before.exclusive;
+    const sac = field(s, other(seat), "poison_sac");
+    if (sac) e.conditions.poison = before.poison;
+    if (e === p.active) this.activate(seat);
+    e.formGeneration++;
+    e.lastEvolvedTurn = e.evolutionEligibleTurn = s.turn;
+    e.layers.push({
+      id: ("form:" + card + ":" + s.commitVersion) as FormId,
+      card,
+      cards: [card],
+      role: "pokemon",
+    });
+    ensureResolved(s);
+    this.trigger(e, card, "evolved", "hand");
+    if (sac && before.poison && p.active === e && has(s, e, "gas"))
+      this.pushFrame([{ kind: "optional", nodes: [{ kind: "clear_poison" }] }], [card], "M");
+  }
+  modify(n: Extract<EffectNode, { kind: "modifier" }>) {
+    const s = this.s,
+      owner = s.current,
+      seat = n.side === "self" ? owner : other(owner),
+      frame = s.stack.at(-1)!;
+    if (
+      s.window === "A5" &&
+      n.modifier.scope === "entity" &&
+      protectedTarget(s, s.players[seat].active!)
+    )
+      return;
+    const id = frame.frameId + ":" + frame.stepIndex + ":" + s.modifiers.length;
+    const sourceCardId = frame.sourceCards[0]!,
+      source = board(s.players[owner]).find((e) => top(e) === sourceCardId);
+    s.modifiers.push(
+      anchorModifier(s, {
+        ...clone(n.modifier),
+        owner,
+        id,
+        ...(n.modifier.scope === "global" ? {} : { seat }),
+        sourceCardId,
+        ...(source ? { sourceEntityId: source.id } : {}),
+        ...(n.modifier.scope === "entity" ? { target: s.players[seat].active!.id } : {}),
+        attackApplied: s.window === "A5",
+      }),
+    );
+  }
+  expire() {
+    const s = this.s;
+    s.modifiers = s.modifiers.filter(
+      (m) => m.expires?.seat !== s.current || m.expires.turn > s.players[s.current].personalTurns,
+    );
+  }
+  queueExtra() {
+    this.s.extraTurnQueue.push(this.s.current);
+  }
+  heal() {
+    this.s.players[this.s.current].active!.damageCounters = 0;
+  }
+  attachmentEffect(n: Extract<EffectNode, { kind: "attach_discard" | "detach" }>) {
+    const s = this.s,
+      p = s.players[s.current],
+      e = board(p)[n.target];
+    if (!e) return 0;
+    if (n.kind === "detach") {
+      if (!e.attachments[n.index]) return 0;
+      this.detach(e, n.index);
+    } else {
+      const card = p.discard[n.index];
+      if (!card || definition(s, card).category !== "energy") return 0;
+      s.progress.delayed = s.progress.delayed.filter((x) => x.card !== card);
+      p.discard.splice(n.index, 1);
+      this.bind(card, e, "discard");
+    }
+    return 1;
+  }
+  nextTurn() {
+    return this.s.extraTurnQueue.shift() ?? other(this.s.current);
+  }
+  condition(seat: SeatId, spec: ConditionSpec) {
+    const s = this.s,
+      e = s.players[seat].active!;
+    if (
+      pokemon(s, e).immuneConditions ||
+      (s.window === "A5" &&
+        seat !== s.current &&
+        (protectedTarget(s, e) ||
+          e.protections?.preventAttackEffects ||
+          pokemon(s, e).protections?.preventAttackEffects))
+    )
+      return;
+    e.conditions = applyCondition(
+      e.conditions,
+      spec,
+      {
+        id: "condition:" + s.nextConditionSeq++,
+        source: s.stack.at(-1)?.frameId ?? "rule",
+      },
+      s.current,
+      s.players[s.current].personalTurns,
+    );
+  }
+  counters(seat: SeatId, count: number) {
+    const s = this.s,
+      e = s.players[seat].active!;
+    e.damageCounters += count;
+    s.events.push({ type: "damageCountersPlaced", seat, target: e.id, count });
+  }
+
+  pause(task: Task) {
+    this.s.progress.task = task;
+    this.s.next = { type: "auto_continue" };
+  }
+  request(task: Task) {
+    this.s.progress.task = task;
+    if (task.kind === "rps") this.ask("rps", ["A", "B"]);
+    else this.ask("resolve", [actor(this.s, task)]);
+  }
+  closeChain() {
+    delete this.s.progress.strike;
+  }
+  strike(granted: boolean) {
+    const s = this.s;
+    s.progress.strike = {
+      user: s.players[s.current].active!.id,
+      turn: s.turn,
+      count: (s.progress.strike?.count ?? 0) + 1,
+      granted,
+    };
+  }
+  batch(cards: string[], target: number) {
+    const s = this.s,
+      p = s.players[s.current],
+      host = board(p)[target]!,
+      refs = handRefs(s, s.current);
+    const ids = cards.map((x) => p.hand[refs.indexOf(x)]!);
+    p.hand = p.hand.filter((x) => !ids.includes(x));
+    p.epoch++;
+    p.attached = true;
+    s.events.push({ type: "attach", seat: s.current, card: ids[0]! });
+    s.events.push({ type: "attachBatch", seat: s.current, target: host.id, members: ids });
+    this.deferTriggers = true;
+    for (const id of ids) this.bind(id, host, "hand");
+    this.deferTriggers = false;
+    this.drain(1);
+    if (s.triggers.length && this.interrupt({ kind: "batch" })) return;
+    if (s.triggers.length && s.config.rules.granular) this.pause({ kind: "batch" });
+    else this.drain();
+  }
+  survive() {
+    const s = this.s,
+      seat = other(s.current),
+      hit = s.progress.hit,
+      e = board(s.players[seat]).find((x) => x.id === hit?.target);
+    delete s.progress.hit;
+    if (!e || !hit?.lethal || hit.target !== e.id || remainingHP(s, e) > 0) return false;
+    const guard = s.progress.locks.survival;
+    const tool = tools(e).find((a) => definition(s, a.card).survivalTool);
+    const protectedHit =
+      guard?.target === e.id &&
+      guard.turn === s.players[s.current].personalTurns &&
+      guard.seat === s.current;
+    const native = hit.full && has(s, e, "survive");
+    if (protectedHit) delete s.progress.locks.survival;
+    if (!native && !protectedHit && !(hit.full && tool)) return false;
+    e.damageCounters = queryEffectiveMaxHP(s, e) / 10 - 1;
+    s.events.push({
+      type: "survival",
+      target: e.id,
+      via: native ? "ability" : protectedHit ? "protection" : "tool",
+      remaining: remainingHP(s, e),
+    });
+    if (!native && !protectedHit && tool) {
+      if (s.config.rules.granular) {
+        this.pause({ kind: "survive", seat, target: e.id, tool: tool.id });
+        return true;
+      }
+      this.detach(e, e.attachments.indexOf(tool));
+    }
+    return false;
+  }
+  private checkupFlip(purpose: "burn" | "sleep", count: number, index: number) {
+    const s = this.s;
+    if (!index) this.beginCoins({ kind: "coins", count });
+    const group = s.progress.coins.at(-1)!,
+      cursor = s.random.cursor,
+      raw = this.rawFlip(purpose);
+    group.rounds[0]!.flips.push({ cursor, raw, adopted: raw });
+    return raw;
+  }
+  checkup(
+    t: Extract<Task, { kind: "checkup" }> = {
+      kind: "checkup",
+      step: 1,
+      index: 0,
+      flips: [],
+      unawakened: [],
+    },
+  ) {
+    const s = this.s,
+      stadium = s.stadium && definition(s, s.stadium.card);
+    if (t.step === 1 && this.interrupt(t)) return true;
+    while (t.step <= 5) {
+      const step = t.step;
+      if (step === 5 && t.index === 0) {
+        this.sleepFollowups(t.unawakened);
+        t.index = 2;
+      }
+      if (t.index === 2) {
+        s.events.push({ type: "checkup", step, unawakened: [...t.unawakened] });
+        t.index = 0;
+        t.step++;
+        if (step === 4 && t.unawakened.length && s.config.rules.granular) {
+          this.pause(t);
+          return true;
+        }
+        continue;
+      }
+      const seat = t.index === 0 ? s.current : other(s.current),
+        rival = other(seat),
+        e = s.players[seat].active!,
+        c = e.conditions,
+        x = c.exclusive;
+      if (step === 1 && c.poison) this.counters(seat, c.poison.counters);
+      if (step === 2 && c.burn) {
+        if (!t.flips.length) {
+          this.counters(seat, c.burn.counters);
+          t.flips.push(this.checkupFlip("burn", 1, 0));
+          t.instance = c.burn.id;
+          if (s.config.rules.granular) {
+            this.pause(t);
+            return true;
+          }
+        }
+        if (t.instance === c.burn.id) {
+          const heads = t.flips[0]!,
+            blocked = !!(
+              stadium?.burnLock ||
+              field(s, rival, "burn_lock") ||
+              e.protections?.blockBurnCure ||
+              pokemon(s, e).protections?.blockBurnCure
+            );
+          s.events.push({
+            type: "burnCheck",
+            target: e.id,
+            turn: s.turn,
+            instance: c.burn.id,
+            heads,
+            blocked,
+            cured: heads && !blocked,
+          });
+          if (heads && !blocked) c.burn = null;
+        }
+      }
+      if (step === 3 && x?.kind === "sleep" && (!t.instance || t.instance === x.id)) {
+        t.instance = x.id;
+        const double = stadium?.forest || has(s, e, "double_sleep"),
+          count = Math.max(x.coinsRequired, double ? 2 : 1);
+        while (t.flips.length < count) {
+          t.flips.push(this.checkupFlip("sleep", count, t.flips.length));
+          if (s.config.rules.granular && t.flips.length < count) {
+            this.pause(t);
+            return true;
+          }
+        }
+        const required = Math.max(x.headsRequired, double ? 2 : 1),
+          awake = t.flips.filter(Boolean).length >= required;
+        s.events.push({
+          type: "sleepCheck",
+          turn: s.turn,
+          target: e.id,
+          instance: x.id,
+          flips: [...t.flips],
+          count,
+          required,
+          awake,
+        });
+        if (awake) c.exclusive = null;
+        else t.unawakened.push(e.id);
+      }
+      if (step === 4 && seat === s.current && x?.kind === "paralysis") c.exclusive = null;
+      t.index++;
+      t.flips = [];
+      delete t.instance;
+    }
+    return false;
+  }
+  private sleepFollowups(unawakened: InPlayEntityId[]) {
+    const s = this.s;
+    const effects = [s.current, other(s.current)].flatMap((seat) => {
+      const e = s.players[seat].active!,
+        x = e.conditions.exclusive;
+      if (!unawakened.includes(e.id) || x?.kind !== "sleep") return [];
+      return [
+        {
+          seat,
+          e,
+          instance: x.id,
+          heal: has(s, e, "sleep_heal"),
+          nightmare: has(s, e, "nightmare"),
+        },
+      ];
+    });
+    if (effects.some((a) => a.heal && effects.some((b) => a.seat !== b.seat && b.nightmare)))
+      throw new Unresolved("checkup follow-up order");
+    for (const { seat, e, instance, heal, nightmare } of effects) {
+      const fact = { type: "sleepFollowup", turn: s.turn, instance, target: e.id } as const;
+      if (heal) {
+        s.events.push({ ...fact, effect: "heal" });
+        e.damageCounters = 0;
+      }
+      if (nightmare) {
+        s.events.push({ ...fact, effect: "nightmare" });
+        this.counters(other(seat), 6);
+      }
+    }
+  }
+  lock(kind: "trainer" | "protection" | "survival" | "tails") {
+    const s = this.s,
+      seat = other(s.current);
+    s.progress.locks[kind] = {
+      seat,
+      turn: s.players[seat].personalTurns + 1,
+      ...(kind === "trainer" || kind === "tails"
+        ? {}
+        : { target: s.players[s.current].active!.id }),
+    };
+  }
+  designate(i: number) {
+    if (i !== 2) this.s.progress.designated = i === 0;
+  }
+  failure(id?: string) {
+    if (id) this.s.progress.failureMove = id;
+    else delete this.s.progress.failureMove;
+  }
+  endCause() {
+    const g = this.s.progress;
+    g.ending = g.endTurn ? "supporter" : g.strike ? "attack" : "pass";
+    delete g.endTurn;
+  }
+  interrupt(task: Task) {
+    if (!this.capacity()) return false;
+    this.s.progress.interrupted = task;
+    return true;
+  }
+  restoreTask() {
+    const g = this.s.progress;
+    g.task = g.interrupted!;
+    delete g.interrupted;
+  }
+  forced() {
+    const s = this.s,
+      t = s.progress.locks.tails;
+    if (s.window === "C" || t?.seat !== s.current || s.players[s.current].personalTurns !== t.turn)
+      return false;
+    delete s.progress.locks.tails;
+    return true;
+  }
+  beginCoins(n: Extract<EffectNode, { kind: "coins" }>) {
+    const groups = this.s.progress.coins;
+    groups.push({
+      source: this.s.window.startsWith("A")
+        ? "attack"
+        : this.s.window === "C"
+          ? "checkup"
+          : "trainer",
+      groupId: "group-" + groups.length,
+      count: n.count,
+      ...(n.offerAfter ? { offerAfter: n.offerAfter } : {}),
+      rounds: [{ flips: [], invalidated: false }],
+      activeRoundIndex: 0,
+      ...(this.s.window !== "C" &&
+      (n.designated !== undefined || this.s.progress.designated !== undefined)
+        ? {
+            designation: n.designated ?? this.s.progress.designated!,
+            designatedFirstHeads: n.designated ?? this.s.progress.designated!,
+          }
+        : {}),
+      ...(n.forced === undefined ? {} : { forcedOutcome: n.forced }),
+    });
+    delete this.s.progress.designated;
+  }
+  coins(reroll = false) {
+    const s = this.s,
+      g = s.progress.coins.at(-1)!;
+    const eligible = g.source === "attack" && !s.progress.rerolled && field(s, s.current, "reroll");
+    if (reroll) {
+      s.progress.rerolled = true;
+      g.rounds[0]!.invalidated = true;
+      g.rerollUsed = true;
+      g.activeRoundIndex++;
+      g.rounds.push({ flips: [], invalidated: false });
+      if (s.config.rules.granular) {
+        this.pause({ kind: "coins" });
+        return false;
+      }
+    }
+    const round = g.rounds[g.activeRoundIndex]!;
+    while (round.flips.length < g.count) {
+      const designated = g.designation !== undefined && !g.activeRoundIndex && !round.flips.length;
+      const cursor = designated ? null : s.random.cursor,
+        raw = designated ? null : this.rawFlip("group:" + g.groupId);
+      const forced = this.forced();
+      round.flips.push({
+        cursor,
+        raw,
+        adopted: forced ? false : (g.forcedOutcome ?? raw ?? g.designation!),
+        ...(forced ? { forced: true } : {}),
+      });
+      if (!g.rerollPrompted && round.flips.length === g.offerAfter && eligible) break;
+    }
+    if (!g.rerollPrompted && eligible) {
+      g.rerollPrompted = true;
+      this.request({ kind: "reroll" });
+      return false;
+    }
+    return true;
+  }
+  attemptCard(action: Action) {
+    const s = this.s,
+      ref =
+        action.kind === "trainer"
+          ? action.cards[0]!
+          : action.kind === "evolve"
+            ? action.candy!
+            : "card" in action
+              ? action.card
+              : "";
+    return s.players[s.current].hand[handRefs(s, s.current).indexOf(ref)]!;
+  }
+  trainerAttempt(action: Action, passed?: boolean) {
+    const s = this.s,
+      seat = s.current,
+      p = s.players[seat];
+    if (passed === undefined) {
+      passed = this.flip("trainer-check");
+      if (s.config.rules.granular) {
+        this.pause({ kind: "check", action, card: this.attemptCard(action), passed });
+        return;
+      }
+    }
+    s.events.push({ type: "trainerCheck", seat, passed });
+    if (!passed) {
+      this.send(p.hand.splice(p.hand.indexOf(this.attemptCard(action)), 1));
+      p.epoch++;
+      this.main();
+      return;
+    }
+    if (action.kind === "trainer") this.trainer(action.cards, true);
+    else if (action.kind === "stadium" || action.kind === "tool" || action.kind === "evolve")
+      this.dynamic(action);
+    else if (action.kind === "play") this.place(seat, [action.card]);
+  }
+  prizeBoard(seat: SeatId, card: CardInstanceId) {
+    const s = this.s;
+    s.players[seat].bench.push({
+      id: ("entity:" + card + ":" + s.commitVersion) as InPlayEntityId,
+      layers: [{ id: ("form:" + card) as FormId, card, cards: [card], role: "pokemon" }],
+      attachments: [],
+      statuses: [],
+      conditions: healthy(),
+      damageCounters: 0,
+      enteredPlayTurn: s.turn,
+      evolutionEligibleTurn: s.turn,
+      lastEvolvedTurn: null,
+      formGeneration: 1,
+    });
+    s.events.push({ type: "play", seat, card });
+  }
+  prizeWindow(index?: number, dream = false) {
+    const s = this.s;
+    while (s.staging.length) {
+      const child = !!s.progress.bonusDepth;
+      const batch = child ? s.staging.slice(0, 1) : s.staging;
+      const finishChild = () => {
+        if (child && !--s.progress.bonusDepth!) delete s.progress.bonusDepth;
+      };
+      const seat = s.staging[0]!.owner,
+        p = s.players[seat],
+        room = p.bench.length < queryEffectiveBenchLimit(s, seat);
+      if (dream) {
+        if (index && room) {
+          const id = dreamCandidates(s, seat)[index - 1]!;
+          p.deck.splice(p.deck.indexOf(id), 1);
+          this.prizeBoard(seat, id);
+        }
+        delete s.progress.concealed;
+        this.shuffleDeck(seat);
+        this.send([s.staging.shift()!.card]);
+        finishChild();
+        dream = false;
+        index = undefined;
+        continue;
+      }
+      if (index === undefined && room && batch.some((x) => prizeOpportunity(s, x.card))) {
+        this.request({ kind: "h" });
+        return true;
+      }
+      const item = s.staging.splice(index ? index - 1 : 0, 1)[0]!,
+        effect = prizeOpportunity(s, item.card);
+      if (!index || effect !== "dream") finishChild();
+      if (!index || !effect || !room) p.hand.push(item.card);
+      else if (effect === "dream") {
+        s.staging.unshift(item);
+        this.request({ kind: "dream" });
+        return true;
+      } else {
+        if (effect === "coin" && !p.prizes.some((x) => x.card))
+          throw new Unresolved("bonus coin without prizes");
+        delete s.progress.concealed;
+        this.prizeBoard(seat, item.card);
+        if ((effect === "bonus" || this.flip("bonus-prize")) && p.prizes.some((x) => x.card)) {
+          const due = { seat, knockoutId: s.events.length };
+          s.events.push({ type: "bonusPrize", ...due });
+          s.pendingPrizes.unshift(due);
+          this.capPrizes();
+          this.ask("prize", [seat]);
+          return true;
+        }
+      }
+      index = undefined;
+    }
+    delete s.progress.concealed;
+    return false;
+  }
+  requireEnd(required: boolean) {
+    if (required) this.s.progress.endTurn = true;
+  }
+  clearPoison() {
+    this.s.players[this.s.current].active!.conditions.poison = null;
+  }
+  releaseBorrow() {
+    delete this.s.progress.borrowed;
+  }
+  returnBench() {
+    const s = this.s,
+      p = s.players[s.current],
+      e = p.bench.shift();
+    if (e) p.hand.push(...e.layers.flatMap((l) => l.cards), ...e.attachments.map((a) => a.card));
+  }
+  borrow(t: Extract<Task, { kind: "borrow" }>, index: number) {
+    const s = this.s,
+      card = t.cards[index - 1],
+      f = s.stack.at(-1)!;
+    if (!card) {
+      this.complete({ actualCount: 0, executed: false, visibleChange: false, blocked: false });
+      return;
+    }
+    if (t.from === "own_hand") {
+      this.discard([card]);
+      if (!s.players[s.current].discard.includes(card)) {
+        this.complete({ actualCount: 0, executed: false, visibleChange: true, blocked: true });
+        return;
+      }
+    }
+    const d = definition(s, card),
+      text = t.from === "rival_hand" ? rewritten(s, other(s.current), d) : d;
+    if (text.category !== "trainer") throw Error("invalid loan");
+    if (text.effect.some((n) => n.kind === "borrow")) throw new Unresolved("nested supporter");
+    s.progress.borrowed = { card, from: t.from, parent: f.frameId };
+    this.pushFrame(
+      text.effect.filter((x) => x.kind !== "dispose_in_use"),
+      f.sourceCards,
+      "parent",
+    );
+  }
+  takeTask() {
+    const t = this.s.progress.task!;
+    this.s.progress.task = null;
+    return t;
+  }
+  revealSigns(round: number, A: HandSign, B: HandSign) {
+    const winner = outcome(A, B);
+    this.s.progress.rps.push({ round, A, B, winner });
+    this.s.events.push({ type: "rpsReveal", round, winner });
+    return winner;
+  }
+  countersOn(seat: SeatId, e: InPlayEntityRecord, count: number) {
+    e.damageCounters += count;
+    this.s.events.push({ type: "damageCountersPlaced", seat, target: e.id, count });
+  }
+  swapPrizes(i: number, j: number) {
+    const s = this.s,
+      seat = s.current,
+      p = s.players[seat];
+    if (!p.prizes[i]?.card || !p.prizes[j]?.card) return;
+    const a = p.prizes[i]!,
+      b = p.prizes[j]!;
+    this.reveal([a.card!]);
+    [a.card, b.card] = [b.card, a.card];
+    s.events.push({ type: "prizeSwap", seat, i, j });
+  }
+  resetPrizes(restore: boolean) {
+    const s = this.s,
+      seat = s.current,
+      p = s.players[seat];
+    if (restore) {
+      const reset = s.progress.reset;
+      if (reset) {
+        p.prizes = reset.cards.map((card, slot) => ({ card, slot }));
+        delete s.progress.reset;
+      }
+    } else if (p.prizes.every((x) => x.card)) {
+      s.progress.reset = { seat, cards: p.prizes.map((x) => x.card!) };
+      for (const x of p.prizes) x.card = null;
+    }
+  }
+  transfer() {
+    const s = this.s,
+      p = s.players[s.current],
+      e = p.active!,
+      b = p.bench[0],
+      i = e.attachments.findIndex((a) => a.role.endsWith("energy"));
+    if (!b || i < 0) return;
+    const a = e.attachments.splice(i, 1)[0]!;
+    s.modifiers = s.modifiers.filter((x) => x.sourceCardId !== a.card);
+    this.bind(a.card, b, "attachment");
+  }
+  returnOpponent() {
+    const p = this.s.players[other(this.s.current)],
+      e = p.active!;
+    if (this.s.window === "A5" && protectedTarget(this.s, e)) return;
+    p.hand.push(...e.layers.flatMap((l) => l.cards), ...e.attachments.map((a) => a.card));
+    p.active = null;
   }
   seal(input: AdvanceInput, before: MatchState) {
     const s = this.s;

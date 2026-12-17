@@ -30,23 +30,109 @@ export interface GameplayCard {
   definitionId: CardDefinitionId;
   name: string;
 }
+export type RuleTag =
+  | "ex"
+  | "V"
+  | "VSTAR"
+  | "VMAX"
+  | "V-UNION"
+  | "GX"
+  | "radiant"
+  | "ace_spec"
+  | "prism_star"
+  | "future"
+  | "ancient"
+  | "rapid_strike"
+  | "single_strike"
+  | "fusion_strike"
+  | "tera";
 export interface AbilitySlotDefinition {
+  rule?:
+    | "opposing_basics"
+    | "festival"
+    | "repeat"
+    | "harmony"
+    | "embrace"
+    | "gas"
+    | "basic_lock"
+    | "survive"
+    | "rewrite"
+    | "poison_sac"
+    | "sleep_heal"
+    | "nightmare"
+    | "double_sleep"
+    | "burn_lock"
+    | "rps_block"
+    | "reroll"
+    | "exempt"
+    | "other_exempt";
+  quota?: "entity" | { group: string };
+  powerKind?: "vstar" | "gx";
+  mechanic?:
+    | "stadium_lock"
+    | "devolve"
+    | "heal"
+    | "search"
+    | "expand_tools"
+    | "suppress_box"
+    | "suppress_active";
+
   id: AbilitySlotId;
   name: string;
 }
 export interface AttackSlotDefinition {
+  requiresSupporter?: string;
+  preDamageSwitch?: "self" | "opponent";
+  requiresBench?: boolean;
+  rpsDamage?: boolean;
+  firstTurn?: boolean;
+  failOnTails?: boolean;
+  discardBefore?: boolean;
+  powerKind?: "vstar" | "gx";
+
+  externalCheck?: boolean;
   a5Effect?: EffectNode[];
   id: string;
   name: string;
   cost: Energy[];
   damage: number;
 }
-export type CardDefinition = GameplayCard &
-  (
+export type CardDefinition = GameplayCard & {
+  ruleTags?: RuleTag[];
+  hasRuleBox?: boolean;
+  immuneConditions?: boolean;
+  cannotRetreat?: boolean;
+  prizes?: number;
+  energyProfile?: { units: Energy[][]; text?: "jet" | "recycle" | "reversal" | "turbo" };
+  asAttachment?: "special_energy" | "pokemon_tool";
+  hostName?: string;
+  prizeDelta?: number;
+  festivalGrounds?: boolean;
+  supporterKey?: string;
+  setup?: "second" | "active" | "ban" | "optional";
+  prizeEffect?: "bonus" | "coin" | "dream";
+  survivalTool?: boolean;
+  boomerang?: boolean;
+  forest?: boolean;
+  burnLock?: boolean;
+  hpBonus?: number;
+  damageOut?: number;
+  preserveOnEvolution?: ("sleep" | "poison" | "burn" | "confusion" | "paralysis")[];
+  grant?: AbilitySlotDefinition;
+  grantedAttacks?: AttackSlotDefinition[];
+  stadiumRule?: "expand" | "shrink" | "suppress_energy";
+  candy?: boolean;
+  asPokemon?: Extract<CardDefinition, { category: "pokemon" }>;
+} & (
     | {
         category: "pokemon";
         protections?: Protections;
-        basic: true;
+        basic: boolean;
+        stage?: "basic" | "stage1" | "stage2" | "vstar" | "vmax" | "vunion";
+        evolvesFrom?: string;
+        skipFrom?: string;
+        vunionGroup?: string;
+        vunionPart?: 1 | 2 | 3 | 4;
         hp: number;
         attribute: Energy;
         weakness: { attribute: Energy; factor: number } | null;
@@ -62,9 +148,11 @@ export type CardDefinition = GameplayCard &
         effect: EffectNode[];
         requires: "deck" | "hand_or_deck" | "bench" | "opponent_bench" | "either_bench" | "none";
       }
-    | { category: "energy"; basic: true; provides: Energy[] }
+    | { category: "energy"; basic: boolean; provides?: Energy[] }
   );
 export interface MatchRuleset {
+  strictCombinationAdmission?: boolean;
+  granular?: boolean;
   version: string;
   trainerCheck?: boolean;
   deckSize: 60;
@@ -73,9 +161,21 @@ export interface MatchRuleset {
   copyLimit: 4;
 }
 export interface MatchContentBundle {
+  /** Content review blocks only rosters containing all listed definitions. */
+  unresolvedCombinations?: CardDefinitionId[][];
   version: string;
   prints: Record<number, CardPrint>;
   definitions: Record<string, CardDefinition>;
+}
+export function unresolvedCombination(c: MatchContentBundle, prints: number[]) {
+  return !!unresolvedGroup(c, prints);
+}
+export function unresolvedGroup(c: MatchContentBundle, prints: number[]) {
+  if (!c.unresolvedCombinations?.length) return undefined;
+  const definitions = new Set(prints.map((id) => lookup(c, id).definitionId));
+  return c.unresolvedCombinations.find(
+    (group) => group.length > 0 && group.every((id) => definitions.has(id)),
+  );
 }
 export function lookup(c: MatchContentBundle, id: number) {
   return c.definitions[c.prints[id]!.gameplayId]!;
@@ -118,25 +218,30 @@ function validCosts(nodes: EffectNode[]) {
     return costFree(n);
   });
 }
+export const isBasic = (d: CardDefinition) =>
+  d.category === "pokemon" && d.basic && (!d.stage || d.stage === "basic");
 export function validateDeck(deck: number[], c: MatchContentBundle, r: MatchRuleset) {
   if (deck.length !== r.deckSize) return false;
+  let ace = 0;
   const counts = new Map<string, number>();
   for (const id of deck) {
     if (!Number.isSafeInteger(id) || c.prints[id]?.printId !== id) return false;
     const d = lookup(c, id);
-    if (!d || (d.category !== "trainer" && !d.basic) || d.gameplayId !== c.prints[id]!.gameplayId)
+    if (!d || d.gameplayId !== c.prints[id]!.gameplayId) return false;
+    if (d.ruleTags?.includes("ace_spec") && ++ace > 1) return false;
+    if (d.category === "energy" && !d.provides?.length && !d.energyProfile?.units.length)
       return false;
-    if (d.category === "pokemon" || d.category === "trainer") {
+    if (d.category !== "energy" || !d.basic || d.ruleTags?.includes("prism_star")) {
       if (
         d.category === "pokemon"
           ? !attackSlots(d) || d.attacks.some((a) => a.a5Effect?.some((node) => !costFree(node)))
-          : !validCosts(d.effect)
+          : d.category === "trainer" && !validCosts(d.effect)
       )
         return false;
       const count = (counts.get(d.name) ?? 0) + 1;
-      if (count > r.copyLimit) return false;
+      if (count > (d.ruleTags?.includes("prism_star") ? 1 : r.copyLimit)) return false;
       counts.set(d.name, count);
-    } else if (d.category !== "energy") return false;
+    }
   }
-  return deck.some((id) => lookup(c, id).category === "pokemon");
+  return deck.some((id) => isBasic(lookup(c, id)) && !lookup(c, id).setup);
 }

@@ -1,0 +1,249 @@
+import {
+  other,
+  seats,
+  type SeatId,
+  type RuleTag,
+  type AbilitySlotDefinition,
+} from "../domain/content.js";
+import type {
+  CardInstanceId,
+  InPlayEntityId,
+  EnergyAttributeCode as Energy,
+} from "../domain/identity.js";
+import type { MatchState as S, InPlayEntityRecord as E, AttachmentRecord } from "../state/model.js";
+import { board, pokemon, definition, top } from "../state/queries.js";
+export interface ActiveModifier {
+  id: string;
+  sourceEntityId?: InPlayEntityId;
+  sourceCardId: CardInstanceId;
+  owner: SeatId;
+  target?: InPlayEntityId;
+  seat?: SeatId;
+  scope: "entity" | "seat" | "global" | "active" | "bench";
+  kind:
+    | "damage_out"
+    | "damage_in"
+    | "max_hp"
+    | "retreat_delta"
+    | "bench_limit"
+    | "tool_limit"
+    | "suppress_abilities"
+    | "suppress_special_energy"
+    | "cannot_attack"
+    | "cannot_retreat"
+    | "cannot_play_stadium"
+    | "extra_prize"
+    | "zero_prize";
+  value: number;
+  filter?: {
+    ruleBox?: boolean;
+    excludeTrait?: RuleTag;
+    excludeSlotId?: string;
+    pokemonType?: Energy;
+    sourceSlotId?: string;
+  };
+  duration:
+    | "while_in_play"
+    | "while_active"
+    | "until_end_of_own_turn"
+    | "until_end_of_opponent_next_turn"
+    | "until_end_of_next_turn_of"
+    | "until_attack_end";
+  nextTurnOf?: SeatId;
+  expires?: { seat: SeatId; turn: number };
+  attackApplied?: boolean;
+  specialText?: boolean;
+}
+// Bind semantic deadlines once at creation. Extra turns advance only their seat.
+export function anchorModifier(s: S, m: ActiveModifier): ActiveModifier {
+  const { duration, owner } = m;
+  if (
+    duration === "while_in_play" ||
+    duration === "while_active" ||
+    duration === "until_attack_end"
+  )
+    return { ...m };
+  const seat =
+    duration === "until_end_of_opponent_next_turn"
+      ? other(owner)
+      : duration === "until_end_of_next_turn_of"
+        ? (m.nextTurnOf ?? owner)
+        : owner;
+  const current = duration === "until_end_of_own_turn" && s.current === owner;
+  return { ...m, expires: { seat, turn: s.players[seat].personalTurns + Number(!current) } };
+}
+export const ownerOf = (s: S, e: E) => s.instances[top(e)]!.owner;
+const stadium = (s: S) => s.stadium && definition(s, s.stadium.card).stadiumRule;
+export function live(s: S, m: ActiveModifier) {
+  if (m.expires && s.players[m.expires.seat].personalTurns > m.expires.turn) return false;
+  if (m.duration !== "while_active" && m.duration !== "while_in_play") return true;
+  const p = s.players[m.owner];
+  return (
+    (m.duration === "while_in_play" && s.stadium?.card === m.sourceCardId) ||
+    board(p).some(
+      (e) =>
+        (!m.sourceEntityId || m.sourceEntityId === e.id) &&
+        (m.duration !== "while_active" || p.active === e) &&
+        (top(e) === m.sourceCardId || e.attachments.some((a) => a.card === m.sourceCardId)),
+    )
+  );
+}
+export function values(
+  s: S,
+  seat: SeatId,
+  kind: ActiveModifier["kind"],
+  e?: E,
+  slot?: string,
+): number[] {
+  return s.modifiers
+    .filter((m) => {
+      if (m.kind !== kind || !live(s, m) || (m.seat && m.seat !== seat)) return false;
+      if (m.specialText && e && kind !== "suppress_special_energy" && suppressed(s, e))
+        return false;
+      if (m.scope === "seat" && (m.seat ?? m.owner) !== seat) return false;
+      if (m.scope === "entity" && (!e || (m.target ?? m.sourceEntityId) !== e.id)) return false;
+      if (m.scope === "active" && e !== s.players[seat].active) return false;
+      if (m.scope === "bench" && (!e || !s.players[seat].bench.includes(e))) return false;
+      const f = m.filter;
+      if (!f) return true;
+      if (f.excludeSlotId && slot === f.excludeSlotId) return false;
+      if (
+        f.sourceSlotId &&
+        !board(s.players[m.owner]).some(
+          (x) =>
+            x.id === m.sourceEntityId &&
+            pokemon(s, x).abilities.some((a) => a.id === f.sourceSlotId),
+        )
+      )
+        return false;
+      if (!e) return true;
+      const d = pokemon(s, e);
+      return (
+        (f.ruleBox === undefined || !!d.hasRuleBox === f.ruleBox) &&
+        (!f.excludeTrait || !d.ruleTags?.includes(f.excludeTrait)) &&
+        (!f.pokemonType || d.attribute === f.pokemonType)
+      );
+    })
+    .map((m) => m.value);
+}
+const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+const delta = (s: S, e: E, k: ActiveModifier["kind"]) => sum(values(s, ownerOf(s, e), k, e));
+export const tools = (e: E) => e.attachments.filter((a) => a.role === "pokemon_tool");
+export const queryEffectiveMaxHP = (s: S, e: E) => pokemon(s, e).hp + delta(s, e, "max_hp");
+export const queryEffectiveRetreat = (s: S, e: E) =>
+  Math.max(0, pokemon(s, e).retreat + delta(s, e, "retreat_delta"));
+export const queryAttackRestrictions = (s: S, e: E) => ({
+  cannotAttack: !!delta(s, e, "cannot_attack"),
+  cannotRetreat: !!delta(s, e, "cannot_retreat"),
+});
+export const suppressed = (s: S, e: E) =>
+  stadium(s) === "suppress_energy" || !!delta(s, e, "suppress_special_energy");
+export function attachmentUnits(s: S, e: E, a: AttachmentRecord): Energy[][] {
+  if (a.role !== "basic_energy" && a.role !== "special_energy") return [];
+  if (a.role === "special_energy" && suppressed(s, e)) return [[11]];
+  const d = definition(s, a.card),
+    p = d.energyProfile,
+    seat = ownerOf(s, e);
+  const prizes = (x: SeatId) => s.players[x].prizes.filter((y) => y.card).length;
+  if (
+    p?.text === "reversal" &&
+    !pokemon(s, e).hasRuleBox &&
+    !pokemon(s, e).basic &&
+    pokemon(s, e).stage !== "basic" &&
+    prizes(seat) > prizes(other(seat))
+  )
+    return Array.from({ length: 3 }, () => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  return p
+    ? p.units.map((u) => [...u])
+    : d.category === "energy"
+      ? (d.provides?.map((x) => [x]) ?? [])
+      : [];
+}
+export const queryEffectiveEnergyUnits = (s: S, e: E) =>
+  e.attachments.flatMap((a) => attachmentUnits(s, e, a));
+export function queryAttackDamageModifiers(s: S, user: E, target: E) {
+  return {
+    attacker: ownerOf(s, user) !== ownerOf(s, target) ? delta(s, user, "damage_out") : 0,
+    defender: delta(s, target, "damage_in"),
+  };
+}
+export function nativeSlots(s: S, e: E) {
+  return pokemon(s, e).abilities.filter(
+    (a) => !values(s, ownerOf(s, e), "suppress_abilities", e, a.id).length,
+  );
+}
+type Source = { seat: SeatId; host: E; slot: AbilitySlotDefinition };
+function suppresses(s: S, source: Source, e: E, a: AbilitySlotDefinition) {
+  const { seat, host, slot } = source,
+    d = pokemon(s, e),
+    otherSide = seat !== ownerOf(s, e);
+  if (host === e || slot.id === a.id) return false;
+  if (slot.rule === "gas") return otherSide;
+  if (slot.rule === "basic_lock") return d.basic;
+  if (slot.rule === "opposing_basics") return otherSide && d.basic && !d.hasRuleBox;
+  if (slot.mechanic === "suppress_active") return otherSide && s.players[other(seat)].active === e;
+  return slot.mechanic === "suppress_box" && !!d.hasRuleBox && !d.ruleTags?.includes("future");
+}
+function effectiveSources(s: S) {
+  const sources: Source[] = seats.flatMap((seat) => {
+    const host = s.players[seat].active;
+    return host ? nativeSlots(s, host).map((slot) => ({ seat, host, slot })) : [];
+  });
+  return sources.filter(
+    (x) =>
+      !sources.some(
+        (y) =>
+          suppresses(s, y, x.host, x.slot) &&
+          (!suppresses(s, x, y.host, y.slot) ||
+            s.progress.activeSince[y.seat] < s.progress.activeSince[x.seat]),
+      ),
+  );
+}
+export function queryEffectiveAbilities(s: S, e: E) {
+  const d = pokemon(s, e),
+    sources = effectiveSources(s);
+  const abilities = nativeSlots(s, e).filter((a) => !sources.some((x) => suppresses(s, x, e, a)));
+  const result: (AbilitySlotDefinition & { attachment?: number })[] = [...abilities];
+  if (d.ruleTags?.includes("V"))
+    e.attachments.forEach((a, attachment) => {
+      const g = definition(s, a.card).grant;
+      if (a.role === "pokemon_tool" && g) result.push({ ...g, attachment });
+    });
+  return result;
+}
+export const attacks = (s: S, e: E) => [
+  ...pokemon(s, e).attacks.map((move) => ({ ...move, grant: null })),
+  ...tools(e).flatMap((a) =>
+    (definition(s, a.card).grantedAttacks ?? []).map((move) => ({ ...move, grant: a })),
+  ),
+];
+export function queryEffectiveBenchLimit(s: S, seat: SeatId) {
+  const limits = values(s, seat, "bench_limit");
+  if (stadium(s) === "shrink") limits.push(4);
+  if (
+    stadium(s) === "expand" &&
+    board(s.players[seat]).some((e) => pokemon(s, e).ruleTags?.includes("tera"))
+  )
+    limits.push(8);
+  return limits.length ? Math.min(...limits) : 5;
+}
+export function queryEffectiveToolLimit(s: S, e: E) {
+  const limits = values(s, ownerOf(s, e), "tool_limit", e);
+  if (queryEffectiveAbilities(s, e).some((a) => a.mechanic === "expand_tools")) limits.push(4);
+  return limits.length ? Math.min(...limits) : 1;
+}
+export function overflows(s: S) {
+  const tasks: S["pendingOverflows"] = [],
+    first = s.overflowFirst ?? s.stadium?.owner ?? s.current;
+  for (const seat of [first, other(first)]) {
+    const p = s.players[seat],
+      excess = p.bench.length - queryEffectiveBenchLimit(s, seat);
+    if (excess > 0) tasks.push({ seat, excess, options: p.bench.map((_, i) => i) });
+    for (const e of board(p)) {
+      const options = e.attachments.flatMap((a, i) => (a.role === "pokemon_tool" ? [i] : []));
+      const excess = options.length - queryEffectiveToolLimit(s, e);
+      if (excess > 0) tasks.push({ seat, host: e.id, excess, options });
+    }
+  }
+  return tasks;
+}

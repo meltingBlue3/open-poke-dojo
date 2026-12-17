@@ -11,7 +11,9 @@ export function replayMatch(
   let at = 0;
   const diverged = (field: string) => ({ status: "diverged" as const, at, field });
   try {
-    let state = createMatch(trustedConfig).state;
+    const opening = createMatch(trustedConfig);
+    if (opening.status !== "candidate") return { ...opening, at: 0, field: "admission" };
+    let state = opening.state;
     if (expected) {
       if (canonical(expected.manifest) !== canonical(state.manifest)) return diverged("manifest");
       if (canonical(expected.config) !== canonical(trustedConfig)) return diverged("config");

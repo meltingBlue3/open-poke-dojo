@@ -1,3 +1,5 @@
+import type { ActiveModifier } from "../modifiers/index.js";
+import type { ConditionSpec } from "../conditions/index.js";
 import type { SeatId } from "../domain/content.js";
 import type { CardInstanceId, InPlayEntityId } from "../domain/identity.js";
 import type { Window } from "../state/model.js";
@@ -5,10 +7,35 @@ export interface Protections {
   preventAttackDamage?: boolean;
   preventAttackEffects?: boolean;
   preventTrainerEffects?: boolean;
+  blockBurnCure?: boolean;
   preventSwitch?: boolean;
 }
 export type Side = "self" | "opponent";
 export type EffectNode =
+  | { kind: "force_tails" | "discard_energy" }
+  | { kind: "prize_swap"; i: number; j: number }
+  | { kind: "reset_prizes" | "restore_prizes" | "transfer_energy" | "return_opponent" }
+  | { kind: "rps"; reward: "draw" | "protect" }
+  | { kind: "borrow"; from: "own_hand" | "rival_hand" | "rival_discard" }
+  | { kind: "end_requirement"; match: "exempt" | "other_exempt" }
+  | { kind: "coins"; count: number; offerAfter?: number; designated?: boolean; forced?: boolean }
+  | {
+      kind:
+        "designate" | "trainer_lock" | "gx_survival" | "clear_poison" | "pause" | "return_bench";
+    }
+  | {
+      kind: "modifier";
+      side: Side;
+      modifier: Pick<
+        ActiveModifier,
+        "kind" | "scope" | "duration" | "value" | "filter" | "nextTurnOf"
+      >;
+    }
+  | { kind: "condition"; spec: ConditionSpec; side: Side }
+  | { kind: "devolve"; destination?: "hand" | "deck" | "discard" }
+  | { kind: "extra_turn" | "heal_all" }
+  | { kind: "attach_discard"; target: number; index: number }
+  | { kind: "detach"; target: number; index: number }
   | { kind: "sequence" | "batch"; nodes: EffectNode[]; iterationTarget?: InPlayEntityId }
   | {
       kind: "conditional";

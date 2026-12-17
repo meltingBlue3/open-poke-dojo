@@ -1,3 +1,6 @@
+import type { Trigger } from "../triggers/queue.js";
+import type { ActiveModifier } from "../modifiers/index.js";
+import type { Conditions } from "../conditions/index.js";
 import type { SeatId, MatchRuleset, MatchContentBundle } from "../domain/content.js";
 import type {
   CardInstanceId,
@@ -22,6 +25,7 @@ export interface CardInstance {
   printId: number;
 }
 export interface FormLayer {
+  cards: CardInstanceId[];
   id: FormId;
   card: CardInstanceId;
   role: CurrentRole;
@@ -39,6 +43,12 @@ export interface InPlayEntityRecord {
   layers: FormLayer[];
   attachments: AttachmentRecord[];
   damageCounters: number;
+  formGeneration: number;
+  enteredPlayTurn: number;
+  lastEvolvedTurn: number | null;
+  evolutionEligibleTurn: number;
+  conditions: Conditions;
+  /** Legacy fixture input. New conditions live in conditions. */
   statuses: ("sleep" | "paralysis" | "confusion" | "poison" | "burn")[];
 }
 export interface PrizeSlotRecord {
@@ -53,7 +63,7 @@ export interface ResolutionStagingRecord {
   frameId: string | null;
   disposal: "discard" | "hand" | "lost_zone" | "play";
 }
-export interface PlayerState {
+export interface PlayerState extends Usage {
   deck: CardInstanceId[];
   hand: CardInstanceId[];
   discard: CardInstanceId[];
@@ -61,22 +71,34 @@ export interface PlayerState {
   bench: InPlayEntityRecord[];
   prizes: PrizeSlotRecord[];
   personalTurns: number;
-  supporterUsed: boolean;
+
   lostZone: CardInstanceId[];
   deckEpoch: number;
-  attached: boolean;
-  retreated: boolean;
+
   mulliganBonusMax: number;
   epoch: number;
 }
+import type { Usage } from "../usage/index.js";
 export type Action =
+  | { kind: "attach_batch"; cards: string[]; target: number }
+  | { kind: "embrace"; index: number; target: number }
+  | { kind: "evolve"; card: string; target: number; candy?: string }
+  | { kind: "tool" | "role"; card: string; target: number }
+  | { kind: "stadium"; card: string }
+  | { kind: "ability"; target: number; slot: string; attachment?: number }
+  | { kind: "assemble"; group: string; parts: number[] }
+  | { kind: "discard_self"; target: number }
   | { kind: "trainer"; cards: string[] }
   | { kind: "pass" }
   | { kind: "attack"; attack: string }
   | { kind: "play"; card: string }
   | { kind: "attach"; card: string; target: number }
   | { kind: "retreat"; bench: number; discard: number[] };
+export type HandSign = "rock" | "paper" | "scissors";
 export type Decision =
+  | { kind: "rps"; sign: HandSign }
+  | { kind: "resolve"; index: number }
+  | { kind: "overflow"; indices: number[] }
   | { kind: "select_cards"; cards: string[] }
   | { kind: "select_target"; target: string }
   | { kind: "allocate_counters"; allocations: number[] }
@@ -107,6 +129,10 @@ export type AdvanceInput = {
   | { actorSeat: "system"; expectedCommitVersion: number; payload: { type: "auto_continue" } }
 );
 export interface PlayerPrompt {
+  reason?: string;
+  benchOptions?: string[];
+  canDecline?: boolean;
+  overflow?: { kind: "bench" } | { kind: "tools"; target: number };
   min?: number;
   exact?: number;
   allowZero?: boolean;
@@ -170,7 +196,16 @@ export type Window =
   | "Z"
   | "C"
   | "ended";
+import type { Progress } from "../resolution/progress.js";
 export interface MatchState {
+  nextConditionSeq: number;
+  progress: Progress;
+  stadium: { card: CardInstanceId; owner: SeatId; enteredAtCommit: number } | null;
+  modifiers: ActiveModifier[];
+  extraTurnQueue: SeatId[];
+  pendingOverflows: { seat: SeatId; host?: InPlayEntityId; excess: number; options: number[] }[];
+  overflowFirst: SeatId | null;
+  triggers: Trigger[];
   config: MatchConfig;
   manifest: MatchVersionManifest;
   instances: Record<string, CardInstance>;

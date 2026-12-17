@@ -1,4 +1,9 @@
-import { lookup, type SeatId } from "../domain/content.js";
+import {
+  queryEffectiveMaxHP,
+  queryEffectiveRetreat,
+  queryEffectiveEnergyUnits,
+} from "../modifiers/index.js";
+import { isBasic, lookup, type SeatId } from "../domain/content.js";
 import type { CardInstanceId } from "../domain/identity.js";
 import type { InPlayEntityRecord, MatchState, PlayerState } from "./model.js";
 export const definition = (s: MatchState, id: CardInstanceId) =>
@@ -6,25 +11,26 @@ export const definition = (s: MatchState, id: CardInstanceId) =>
 export const top = (e: InPlayEntityRecord) => e.layers.at(-1)!.card;
 export function pokemon(s: MatchState, e: InPlayEntityRecord) {
   const d = definition(s, top(e));
+  if (d.asPokemon) return d.asPokemon;
   if (d.category !== "pokemon") throw Error("invalid form");
   return d;
 }
-export const effectiveMaxHP = (s: MatchState, e: InPlayEntityRecord) => pokemon(s, e).hp;
+export const effectiveMaxHP = (s: MatchState, e: InPlayEntityRecord) => queryEffectiveMaxHP(s, e);
 export const remainingHP = (s: MatchState, e: InPlayEntityRecord) =>
   effectiveMaxHP(s, e) - 10 * e.damageCounters;
-export const retreatCost = (s: MatchState, e: InPlayEntityRecord) => pokemon(s, e).retreat;
+export const retreatCost = (s: MatchState, e: InPlayEntityRecord) => queryEffectiveRetreat(s, e);
 export const board = (p: PlayerState) => (p.active ? [p.active, ...p.bench] : p.bench);
-export function energyUnits(s: MatchState, e: InPlayEntityRecord) {
-  return e.attachments.flatMap((a) => {
-    const d = definition(s, a.card);
-    return d.category === "energy" && a.role === "basic_energy" ? d.provides.map((x) => [x]) : [];
-  });
-}
+export const energyUnits = (s: MatchState, e: InPlayEntityRecord) =>
+  queryEffectiveEnergyUnits(s, e);
 export const ref = (s: MatchState, seat: SeatId, i: number) =>
   seat + "-" + s.players[seat].epoch + "-" + i;
 export const handRefs = (s: MatchState, seat: SeatId) =>
   s.players[seat].hand.map((_, i) => ref(s, seat, i));
-export const basics = (s: MatchState, seat: SeatId) =>
-  handRefs(s, seat).filter(
-    (_, i) => definition(s, s.players[seat].hand[i]!).category === "pokemon",
-  );
+export const basics = (s: MatchState, seat: SeatId, bench = false, ordinary = false) =>
+  handRefs(s, seat).filter((_, i) => {
+    const d = definition(s, s.players[seat].hand[i]!);
+    if (d.setup === "ban") return false;
+    if (d.setup === "active") return !ordinary && !bench;
+    if (d.setup === "second") return !ordinary && seat !== s.first;
+    return isBasic(d) || (!ordinary && d.setup === "optional");
+  });

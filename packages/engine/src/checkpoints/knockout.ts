@@ -2,9 +2,12 @@ import { other, seats } from "../domain/content.js";
 import type { Mutation } from "../effects/mutate.js";
 import { remainingHP } from "../state/queries.js";
 import { beginTurn, endTurn } from "../lifecycle/turn.js";
+import { moves } from "../modifiers/rules.js";
 import { victory } from "./victory.js";
 export function checkpoint(m: Mutation) {
   m.window("K");
+  if (m.capacity()) return;
+  if (m.s.checkpointOrigin === "attack" && m.survive()) return;
   for (const seat of seats) {
     const e = m.s.players[seat].active;
     if (e && remainingHP(m.s, e) <= 0) m.knockout(seat);
@@ -18,9 +21,11 @@ export function checkpoint(m: Mutation) {
 export function settle(m: Mutation) {
   const s = m.s,
     { A, B } = s.players;
+  if (m.capacity()) return;
   const taker = s.pendingPrizes[0];
   if (taker) return m.ask("prize", [taker.seat]);
-  for (const a of [other(s.current), s.current]) {
+  const next = s.extraTurnQueue[0] ?? other(s.current);
+  for (const a of [next, other(next)]) {
     const p = s.players[a];
     if (!p.active && p.bench.length) return m.ask("promote", [a]);
   }
@@ -32,8 +37,13 @@ export function settle(m: Mutation) {
   };
   m.victory(facts);
   const winner = victory(facts);
+  if (winner === "continue" && s.progress.endTurn) return endTurn(m);
   if (winner === "continue" && s.checkpointOrigin === "effect") return m.main();
+  if (winner === "continue" && s.checkpointOrigin === "attack") {
+    const second = moves(s, true);
+    if (second.length) return m.request({ kind: "second", moves: second });
+  }
   if (winner === "continue")
-    return s.checkpointOrigin === "checkup" ? beginTurn(m, other(s.current)) : endTurn(m);
+    return s.checkpointOrigin === "checkup" ? beginTurn(m, m.nextTurn()) : endTurn(m);
   m.end({ winner, reason: "ordinary" });
 }

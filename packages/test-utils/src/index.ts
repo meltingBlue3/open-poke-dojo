@@ -66,6 +66,15 @@ export function command(
     expectedCommitVersion: s.commitVersion,
   };
   switch (intent.kind) {
+    case "attach_batch":
+    case "embrace":
+    case "tool":
+    case "role":
+    case "stadium":
+    case "ability":
+    case "evolve":
+    case "assemble":
+    case "discard_self":
     case "trainer":
     case "play":
     case "attach":

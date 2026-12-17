@@ -3,7 +3,8 @@ import { checkpoint } from "../checkpoints/knockout.js";
 import { endTurn } from "../lifecycle/turn.js";
 import { other } from "../domain/content.js";
 import { effectPrompt, owner } from "../choices/effect.js";
-import { board, top, handRefs } from "../state/queries.js";
+import { field, has, Unresolved, energyIndices } from "../modifiers/rules.js";
+import { board, top, handRefs, definition, energyUnits } from "../state/queries.js";
 import type { Decision } from "../state/model.js";
 import type { EffectNode, StepResult } from "../resolution/frame.js";
 function result(actualCount: number, extra: Partial<StepResult> = {}): StepResult {
@@ -14,6 +15,13 @@ function result(actualCount: number, extra: Partial<StepResult> = {}): StepResul
     blocked: false,
     ...extra,
   };
+}
+export function branch(m: Mutation) {
+  const f = m.s.stack.at(-1)!,
+    n = f.nodes[f.stepIndex];
+  if (n?.kind !== "random_branch") throw Error("missing random branch");
+  const heads = m.s.progress.coins.at(-1)!.rounds.at(-1)!.flips[0]!.adopted;
+  m.pushFrame(heads ? n.heads : n.tails, f.sourceCards, "parent", f.iterationTarget);
 }
 export function finishAttack(m: Mutation) {
   m.finishDamage();
@@ -31,6 +39,7 @@ export function resolve(m: Mutation, answer?: Decision) {
       m.popFrame();
       switch (f.returnTarget) {
         case "parent": {
+          if (s.progress.borrowed?.parent === s.stack.at(-1)?.frameId) m.releaseBorrow();
           const effects = f.locals.filter((x) => !x.paidCards);
           const selectedCards = effects.findLast((x) => x.selectedCards)?.selectedCards;
           const selectedTargets = effects.findLast((x) => x.selectedTargets)?.selectedTargets;
@@ -59,6 +68,7 @@ export function resolve(m: Mutation, answer?: Decision) {
           return checkpoint(m);
       }
     }
+    if (!answer && m.interrupt({ kind: "effect" })) return;
     const d = answer;
     answer = undefined;
     const prompt = effectPrompt(s, !d);
@@ -67,6 +77,111 @@ export function resolve(m: Mutation, answer?: Decision) {
       m.pushFrame(nodes, f.sourceCards, "parent", target);
     }
     switch (n.kind) {
+      case "pause":
+        m.complete(result(1));
+        if (s.config.rules.granular) return m.pause({ kind: "effect" });
+        break;
+      case "rps":
+        if (s.window === "M" && !s.progress.borrowed && field(s, other(seat), "rps_block")) {
+          m.complete(result(0));
+          break;
+        }
+        return m.request({ kind: "rps", reward: n.reward, round: 1 });
+      case "borrow": {
+        const rival = s.players[other(seat)];
+        const pool =
+          n.from === "own_hand" ? p.hand : n.from === "rival_hand" ? rival.hand : rival.discard;
+        const cards = pool.filter((id) => {
+          const d = definition(s, id);
+          return d.category === "trainer" && d.subtype === "supporter";
+        });
+        if (s.progress.borrowed) throw new Unresolved("nested supporter");
+        if (n.from === "rival_hand" && s.window === "M" && field(s, other(seat), "rps_block"))
+          throw new Unresolved("protected hand");
+        if (!pool.length) {
+          m.complete(result(0));
+          break;
+        }
+        return m.request({ kind: "borrow", from: n.from, cards });
+      }
+      case "end_requirement":
+        m.requireEnd(!!s.progress.borrowed || !has(s, p.active, n.match));
+        m.complete(result(1));
+        break;
+      case "clear_poison":
+        m.clearPoison();
+        m.complete(result(1));
+        break;
+      case "designate":
+        return m.request({ kind: "designation" });
+      case "discard_energy":
+        if (energyIndices(s).length) return m.request({ kind: "discard_energy" });
+        m.complete(result(0));
+        break;
+      case "force_tails":
+        m.lock("tails");
+        m.complete(result(1));
+        break;
+      case "trainer_lock":
+        m.lock("trainer");
+        m.complete(result(1));
+        break;
+      case "gx_survival":
+        if (energyUnits(s, p.active!).length >= 4) m.lock("survival");
+        m.complete(result(1));
+        break;
+      case "coins":
+        m.beginCoins(n);
+        if (!m.coins()) return;
+        m.complete(result(1));
+        break;
+      case "return_bench":
+        m.returnBench();
+        m.complete(result(1));
+        break;
+      case "prize_swap":
+        m.swapPrizes(n.i, n.j);
+        m.complete(result(1));
+        break;
+      case "reset_prizes":
+      case "restore_prizes":
+        m.resetPrizes(n.kind === "restore_prizes");
+        m.complete(result(1));
+        break;
+      case "transfer_energy":
+        m.transfer();
+        m.complete(result(1));
+        break;
+      case "return_opponent":
+        m.returnOpponent();
+        m.complete(result(1));
+        break;
+      case "modifier":
+        m.modify(n);
+        m.complete(result(1));
+        break;
+      case "extra_turn":
+        m.queueExtra();
+        m.complete(result(1));
+        break;
+      case "condition":
+        m.condition(owner(seat, n.side), n.spec);
+        m.complete(result(1));
+        break;
+      case "heal_all":
+        m.heal();
+        m.complete(result(1));
+        break;
+      case "attach_discard":
+      case "detach":
+        m.complete(result(m.attachmentEffect(n)));
+        break;
+      case "devolve": {
+        const targets = board(s.players[other(seat)]).filter((e) => e.layers.length > 1);
+        for (const e of targets) m.devolve(e, n.destination);
+        m.complete(result(targets.length));
+        break;
+      }
       case "sequence":
       case "batch":
         child(n.nodes, n.iterationTarget);
@@ -94,7 +209,9 @@ export function resolve(m: Mutation, answer?: Decision) {
         );
         break;
       case "random_branch":
-        child(m.flip("effect-branch") ? n.heads : n.tails);
+        m.beginCoins({ kind: "coins", count: 1 });
+        if (!m.coins()) return;
+        branch(m);
         break;
       case "optional":
       case "choose_one":

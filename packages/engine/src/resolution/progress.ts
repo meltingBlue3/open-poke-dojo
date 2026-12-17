@@ -1,0 +1,72 @@
+import type { SeatId } from "../domain/content.js";
+import type { CardInstanceId, InPlayEntityId, AttachmentId } from "../domain/identity.js";
+import type { Action, HandSign } from "../state/model.js";
+export interface CoinFlipRound {
+  flips: { forced?: boolean; raw: boolean | null; adopted: boolean; cursor: number | null }[];
+  invalidated: boolean;
+}
+export interface CoinFlipGroup {
+  source: "attack" | "trainer" | "checkup";
+  designation?: boolean;
+  groupId: string;
+  count: number;
+  offerAfter?: number;
+  rounds: CoinFlipRound[];
+  activeRoundIndex: number;
+  designatedFirstHeads?: boolean;
+  forcedOutcome?: boolean;
+  rerollPrompted?: boolean;
+  rerollUsed?: boolean;
+}
+export type Task =
+  | { kind: "designation" | "discard_energy" }
+  | { kind: "second"; moves: string[] }
+  | { kind: "switch"; seat: SeatId; move: string }
+  | { kind: "damage"; move: string; target: InPlayEntityId }
+  | { kind: "rps"; round: number; reward: "draw" | "protect" | "damage"; move?: string }
+  | { kind: "loan" | "reroll" | "coins" | "effect" | "batch" | "h" | "dream" }
+  | { kind: "borrow"; from: "own_hand" | "rival_hand" | "rival_discard"; cards: CardInstanceId[] }
+  | { kind: "survive"; target: InPlayEntityId; seat: SeatId; tool: AttachmentId }
+  | { kind: "check"; action: Action; card: CardInstanceId; passed?: boolean }
+  | { kind: "confusion" | "embrace"; count: number; target: InPlayEntityId }
+  | {
+      kind: "checkup";
+      step: number;
+      index: number;
+      unawakened: InPlayEntityId[];
+      flips: boolean[];
+      instance?: string;
+    };
+export interface Progress {
+  activeSince: Record<SeatId, number>;
+  reset?: { seat: SeatId; cards: CardInstanceId[] };
+  task: Task | null;
+  strike?: { user: InPlayEntityId; turn: number; count: number; granted: boolean };
+  hit?: { target: InPlayEntityId; full: boolean; lethal: boolean; damage: number };
+  coins: CoinFlipGroup[];
+  rps: { round: number; A: HandSign; B: HandSign; winner: SeatId | null }[];
+  locks: Partial<
+    Record<
+      "survival" | "trainer" | "protection" | "tails",
+      { seat: SeatId; turn: number; target?: InPlayEntityId }
+    >
+  >;
+  delayed: { host: InPlayEntityId; card: CardInstanceId; old: AttachmentId; event: number }[];
+  borrowed?: { card: CardInstanceId; parent: string; from: string };
+  designated?: boolean;
+  rerolled?: boolean;
+  failureMove?: string;
+  supporter?: string;
+  ending?: "attack" | "supporter" | "pass";
+  interrupted?: Task;
+  concealed?: { seat: SeatId; slots: number[]; handCount: number };
+  bonusDepth?: number;
+  endTurn?: boolean;
+}
+export function outcome(A: HandSign, B: HandSign) {
+  return A === B
+    ? null
+    : { rock: "scissors", paper: "rock", scissors: "paper" }[A] === B
+      ? ("A" as const)
+      : ("B" as const);
+}

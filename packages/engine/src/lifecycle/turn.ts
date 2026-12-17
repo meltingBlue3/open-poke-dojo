@@ -9,7 +9,10 @@ export function beginTurn(m: Mutation, a: SeatId) {
   m.main();
 }
 export function endTurn(m: Mutation) {
+  m.endCause();
   m.window("Z");
+  m.expire();
   m.window("C");
+  if (m.checkup()) return;
   checkpoint(m);
 }

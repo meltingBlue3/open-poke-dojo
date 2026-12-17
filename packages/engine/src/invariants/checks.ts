@@ -1,4 +1,7 @@
+import type { FormLayer, AttachmentRecord } from "../state/model.js";
 import { intent, stateDigest, digest } from "../state/evidence.js";
+import { overflows } from "../modifiers/index.js";
+import { actor } from "../modifiers/rules.js";
 import { basics } from "../state/queries.js";
 import { seats, other, validateDeck } from "../domain/content.js";
 import { victory } from "../checkpoints/victory.js";
@@ -8,6 +11,37 @@ import { board, definition, remainingHP } from "../state/queries.js";
 import { promptFor, allowed } from "../legality/queries.js";
 import { consume, type RandomState } from "../random/index.js";
 import { project } from "../visibility/projector.js";
+function validLayer(s: MatchState, l: FormLayer) {
+  if (l.cards[0] !== l.card) return false;
+  const d = definition(s, l.card);
+  if (d.category !== "pokemon" || d.stage !== "vunion") return l.cards.length === 1;
+  return (
+    l.cards.length === 4 &&
+    l.cards.every((card, i) => {
+      const part = definition(s, card);
+      return (
+        part.category === "pokemon" &&
+        part.vunionGroup === d.vunionGroup &&
+        part.vunionPart === i + 1
+      );
+    })
+  );
+}
+function validAttachment(s: MatchState, x: AttachmentRecord) {
+  const d = definition(s, x.card);
+  return (
+    x.role ===
+    (d.asAttachment ??
+      (d.category === "energy"
+        ? d.basic
+          ? "basic_energy"
+          : "special_energy"
+        : d.category === "trainer" && d.subtype === "pokemon_tool"
+          ? "pokemon_tool"
+          : null))
+  );
+}
+import { advancedChecks } from "./advanced.js";
 export interface Violation {
   code: string;
   detail: string;
@@ -20,6 +54,7 @@ export function checkInvariants(s: MatchState) {
   }
   try {
     const { config: c, events, next } = s;
+    const task = s.progress.task;
     check(
       "I01",
       c.matchId &&
@@ -40,6 +75,12 @@ export function checkInvariants(s: MatchState) {
         choice.choiceHolder === s.choiceHolder &&
         s.choiceHolder === (s.random.records[0]?.result ? "A" : "B"),
       "choice holder",
+    );
+    advancedChecks(s, check);
+    check(
+      "I06",
+      !s.triggers.length || task?.kind === "batch" || s.progress.interrupted?.kind === "batch",
+      "unprocessed triggers",
     );
     check("I07", !s.stack.length || !s.pendingPrizes.length, "premature prize");
     check(
@@ -69,12 +110,15 @@ export function checkInvariants(s: MatchState) {
             new Set(paid).size === paid.length &&
             paid.every(
               (card) =>
-                s.players[frame.controller].discard.includes(card) &&
+                (s.players[frame.controller].discard.includes(card) ||
+                  s.players[frame.controller].lostZone.includes(card)) &&
                 !frame.sourceCards.includes(card),
             ) &&
             events.some(
               (e) =>
-                e.type === "cardsDiscarded" && e.fromHand && canonical(e.cards) === canonical(paid),
+                (e.type === "cardsDiscarded" || e.type === "cardsLost") &&
+                e.fromHand &&
+                e.cards.every((c) => paid.includes(c)),
             ),
           "payment evidence",
         );
@@ -91,11 +135,13 @@ export function checkInvariants(s: MatchState) {
       if (e.type === "knockout") {
         check(
           "I07",
-          e.knockoutId === index && s.instances[e.card]?.owner === e.seat,
+          natural(e.prizes) && e.knockoutId === index && s.instances[e.card]?.owner === e.seat,
           "confirmed knockout",
         );
-        earned.push({ seat: other(e.seat), knockoutId: index });
+        for (let n = 0; n < Math.min(60, e.prizes); n++)
+          earned.push({ seat: other(e.seat), knockoutId: index });
       }
+      if (e.type === "bonusPrize") earned.unshift({ seat: e.seat, knockoutId: index });
       if (e.type === "prizeCapped") {
         const i = earned.findIndex((x) => x.knockoutId === e.knockoutId && x.seat === e.seat);
         const taken = events
@@ -137,6 +183,7 @@ export function checkInvariants(s: MatchState) {
       );
     const turns = windows.filter((e) => e.window === "T0");
     // Every new T0 after the opening must follow a completed checkup checkpoint.
+    const checkups = windows.filter((w) => w.window === "C");
     const checkedTurns = windows.every(
       (w, i) =>
         w.window !== "T0" ||
@@ -155,7 +202,7 @@ export function checkInvariants(s: MatchState) {
             ? 4 * s.turn -
               (clock.at(-1)?.window === "C" &&
               s.checkpointOrigin === "checkup" &&
-              ["K", "H", "ended"].includes(s.window)
+              ["K", "H", "C", "ended"].includes(s.window)
                 ? 0
                 : 2)
             : 0) &&
@@ -166,11 +213,13 @@ export function checkInvariants(s: MatchState) {
             (e.window === "C"
               ? e.seat === null &&
                 e.previousSeat === turns[e.turn - 1]?.seat &&
-                e.nextSeat === other(e.previousSeat) &&
-                windows[windows.indexOf(e) + 1]?.window === "K"
+                e.nextSeat ===
+                  (turns[e.turn]?.seat ?? s.extraTurnQueue[0] ?? other(e.previousSeat)) &&
+                (windows[windows.indexOf(e) + 1]?.window === "K" ||
+                  (task?.kind === "checkup" && e.turn === s.turn))
               : e.seat === turns[e.turn - 1]?.seat),
         ) &&
-        turns.every((e, i) => e.seat === (i ? other(turns[i - 1]!.seat!) : s.first)) &&
+        turns.every((e, i) => e.seat === (i ? checkups[i - 1]?.nextSeat : s.first)) &&
         (!s.turn || turns.at(-1)?.seat === s.current),
       "turn chain",
     );
@@ -187,6 +236,8 @@ export function checkInvariants(s: MatchState) {
         a + " roster",
       );
       const cards = [
+        ...(s.stadium?.owner === a ? [s.stadium.card] : []),
+        ...(s.progress.reset?.seat === a ? s.progress.reset.cards : []),
         ...p.hand,
         ...p.deck,
         ...p.discard,
@@ -194,25 +245,32 @@ export function checkInvariants(s: MatchState) {
         ...p.prizes.flatMap((x) => (x.card ? [x.card] : [])),
         ...s.staging.filter((x) => x.owner === a).map((x) => x.card),
       ];
-      check("I03", p.bench.length <= 5, a + " bench");
+      check(
+        "I03",
+        canonical(s.pendingOverflows) === canonical(overflows(s)) &&
+          (!s.pendingOverflows.length ||
+            (["K", "H", "A4", "A5", "M", "C"].includes(s.window) &&
+              next.type === "decision" &&
+              next.group.prompts[0]?.kind === "overflow")),
+        a + " bench",
+      );
       for (const e of board(p)) {
         const ids = [e.id, ...e.layers.map((l) => l.id), ...e.attachments.map((x) => x.id)];
         check(
           "I03",
-          e.layers.length === 1 &&
+          e.formGeneration >= e.layers.length &&
+            e.layers.length >= 1 &&
             ids.every((id) => id && !all.has(id) && all.add(id)) &&
             e.layers.every(
-              (l) => l.role === "pokemon" && definition(s, l.card).category === "pokemon",
+              (l) =>
+                l.role === "pokemon" &&
+                validLayer(s, l) &&
+                (definition(s, l.card).category === "pokemon" || !!definition(s, l.card).asPokemon),
             ) &&
-            e.attachments.every(
-              (x) =>
-                x.host === e.id &&
-                x.role === "basic_energy" &&
-                definition(s, x.card).category === "energy",
-            ),
+            e.attachments.every((x) => x.host === e.id && validAttachment(s, x)),
           a + " host or form",
         );
-        cards.push(...e.layers.map((l) => l.card), ...e.attachments.map((x) => x.card));
+        cards.push(...e.layers.flatMap((l) => l.cards), ...e.attachments.map((x) => x.card));
         check(
           "I04",
           natural(e.damageCounters) &&
@@ -223,6 +281,7 @@ export function checkInvariants(s: MatchState) {
             e.statuses.filter((x) => !["burn", "poison"].includes(x)).length <= 1 &&
             (!e.layers.length ||
               remainingHP(s, e) > 0 ||
+              task?.kind === "checkup" ||
               (s.window === "M" && next.type === "decision" && s.stack[0]?.returnTarget === "M") ||
               ["A4", "A5", "A6"].includes(s.window) ||
               ["A7", "K"].includes(s.window)),
@@ -243,7 +302,20 @@ export function checkInvariants(s: MatchState) {
       );
       const taken = events.filter((e) => e.type === "prize").filter((e) => e.seat === a);
       const placed = events.filter((e) => e.type === "prizesPlaced").filter((e) => e.seat === a);
-      const assigned = placed[0]?.cards ?? [];
+      const assigned = [...(placed[0]?.cards ?? [])];
+      for (const event of events)
+        if (event.type === "prizeSwap" && event.seat === a)
+          [assigned[event.i], assigned[event.j]] = [assigned[event.j]!, assigned[event.i]!];
+      const reset = s.progress.reset?.seat === a ? s.progress.reset : null;
+      if (reset)
+        check(
+          "I30",
+          task?.kind === "effect" &&
+            reset.cards.length === 6 &&
+            reset.cards.every((id, i) => id === assigned[i]) &&
+            p.prizes.every((x) => !x.card),
+          "reset occupancy",
+        );
       check(
         "I07",
         placed.length === Number(!!p.prizes.length) &&
@@ -260,7 +332,8 @@ export function checkInvariants(s: MatchState) {
           p.prizes.every(
             (x, i) =>
               x.slot === i &&
-              taken.filter((e) => e.type === "prize" && e.slot === i).length === (x.card ? 0 : 1),
+              taken.filter((e) => e.type === "prize" && e.slot === i).length ===
+                (x.card || reset ? 0 : 1),
           ),
         a + " prize history",
       );
@@ -272,6 +345,16 @@ export function checkInvariants(s: MatchState) {
         const card = definition(s, e.cards[0]!);
         return card.category === "trainer" && card.subtype === "supporter";
       });
+      for (const kind of ["vstar", "gx"] as const) {
+        const used = events.filter(
+          (e) => e.type === "power" && e.seat === a && e.powerKind === kind,
+        );
+        check(
+          "I09",
+          used.length === Number(kind === "vstar" ? p.vstarUsed : p.gxUsed),
+          "power usage",
+        );
+      }
       check("I07", supporters.length === Number(p.supporterUsed), "supporter usage");
       for (const kind of ["attach", "retreat"] as const)
         check(
@@ -285,23 +368,29 @@ export function checkInvariants(s: MatchState) {
         natural(p.epoch) &&
           p.deckEpoch === s.random.records.filter((r) => r.purpose === "shuffle-" + a).length &&
           p.epoch ===
-            events.filter((e) => e.type === "cardsDiscarded" && e.seat === a && e.fromHand).length +
+            events.filter(
+              (e) =>
+                (e.type === "cardsDiscarded" || e.type === "cardsLost") &&
+                e.seat === a &&
+                e.fromHand,
+            ).length +
               s.random.records.filter((r) => r.purpose === "shuffle-" + a).length +
               events.filter(
                 (e) =>
                   "seat" in e &&
                   e.seat === a &&
-                  (e.type === "attach" ||
+                  (e.type === "handPlayed" ||
+                    e.type === "attach" ||
                     e.type === "trainerUsed" ||
                     (e.type === "trainerCheck" && !e.passed)),
               ).length +
               s.inputs.filter(
                 (i) =>
                   i.actorSeat === a &&
-                  ((i.payload.type === "action" && i.payload.action.kind === "play") ||
-                    (i.payload.type === "decision" &&
-                      ["placement", "supplement"].includes(i.payload.decision.kind) &&
-                      !(next.type === "decision" && next.group.sealed[a]))),
+                  i.payload.type === "decision" &&
+                  ["placement", "supplement"].includes(i.payload.decision.kind) &&
+                  !(i.payload.decision.kind === "placement" && !i.payload.decision.active) &&
+                  !(next.type === "decision" && next.group.sealed[a]?.kind === "placement"),
               ).length,
         a + " reference epoch",
       );
@@ -310,18 +399,22 @@ export function checkInvariants(s: MatchState) {
       "I06",
       s.staging.every(
         (x) =>
-          x.purpose === "in_use_trainer" &&
-          s.stack.some(
-            (f) =>
-              f.frameId === x.frameId &&
-              f.sourceCards.includes(x.card) &&
-              f.controller === x.owner &&
-              definition(s, x.card).category === "trainer",
-          ),
+          (x.purpose === "prize_h_window" &&
+            (task?.kind === "h" ||
+              task?.kind === "dream" ||
+              (s.window === "H" && s.pendingPrizes.length > 0))) ||
+          (x.purpose === "in_use_trainer" &&
+            s.stack.some(
+              (f) =>
+                f.frameId === x.frameId &&
+                f.sourceCards.includes(x.card) &&
+                f.controller === x.owner &&
+                definition(s, x.card).category === "trainer",
+            )),
       ) &&
         s.stack.every(
           (f, i) =>
-            next.type === "decision" &&
+            (next.type === "decision" || (!!task && next.type === "auto_continue")) &&
             f.window === s.window &&
             f.controller === s.current &&
             f.parentFrameId === (s.stack[i - 1]?.frameId ?? null) &&
@@ -342,7 +435,7 @@ export function checkInvariants(s: MatchState) {
                 ).includes(x.card),
             ) &&
             f.stepIndex === f.locals.length &&
-            !!f.nodes[f.stepIndex] &&
+            (!!f.nodes[f.stepIndex] || task?.kind === "effect") &&
             (i
               ? f.returnTarget === "parent"
               : s.window === "A5"
@@ -354,7 +447,12 @@ export function checkInvariants(s: MatchState) {
                   f.sourceCards.every((card) =>
                     f.nodes[f.stepIndex]?.kind === "pay_discard_cost"
                       ? s.players[f.controller].hand.includes(card)
-                      : s.staging.some((x) => x.card === card && x.frameId === f.frameId) ||
+                      : board(s.players[f.controller]).some(
+                          (e) =>
+                            e.layers.at(-1)?.card === card ||
+                            e.attachments.some((a) => a.card === card),
+                        ) ||
+                        s.staging.some((x) => x.card === card && x.frameId === f.frameId) ||
                         f.disposedSources.some((x) => x.card === card),
                   )),
         ) &&
@@ -364,15 +462,19 @@ export function checkInvariants(s: MatchState) {
             !!s.players.A.active &&
             !!s.players.B.active
           : next.type === "auto_continue"
-            ? s.window === "S2" && !s.turn
+            ? !!task || (s.window === "S2" && !s.turn)
             : next.type === "decision"
-              ? !!s.stack.length || ["S0", "S4", "S5", "K", "H"].includes(s.window)
+              ? !!task ||
+                !!s.progress.interrupted ||
+                !!s.stack.length ||
+                ["S0", "S4", "S5", "K", "H"].includes(s.window)
               : next.type === "ended" && s.window === "ended"),
       "continuation",
     );
     if (next.type === "decision") {
       const g = next.group;
-      const owner = [other(s.current), s.current].find(
+      const nextSeat = s.extraTurnQueue[0] ?? other(s.current);
+      const owner = [nextSeat, other(nextSeat)].find(
         (a) => !s.players[a].active && s.players[a].bench.length,
       );
       // A simultaneous placement group's first seal produces no rule facts.
@@ -380,21 +482,27 @@ export function checkInvariants(s: MatchState) {
         const payload = s.inputs[i]?.payload;
         return (
           payload?.type === "decision" &&
-          payload.decision.kind === "placement" &&
+          ["placement", "rps"].includes(payload.decision.kind) &&
           s.receipts[i]?.eventEnd === s.receipts[i - 1]?.eventEnd
         );
       };
       const generation =
         1 + s.inputs.filter((input, i) => input.payload.type === "decision" && !partial(i)).length;
-      const expectedSeats = s.stack.length
-        ? [s.stack.at(-1)!.actor]
-        : s.window === "S4"
-          ? seats.filter((a) => !s.players[a].active && basics(s, a).length)
-          : s.window === "S0"
-            ? [s.choiceHolder]
-            : s.window === "S5"
-              ? seats.filter((a) => s.players[a].mulliganBonusMax > 0)
-              : [s.pendingPrizes[0]?.seat ?? owner];
+      const expectedSeats = s.pendingOverflows.length
+        ? [s.pendingOverflows[0]!.seat]
+        : task
+          ? task.kind === "rps"
+            ? seats
+            : [actor(s, task)]
+          : s.stack.length
+            ? [s.stack.at(-1)!.actor]
+            : s.window === "S4"
+              ? seats.filter((a) => !s.players[a].active && basics(s, a).length)
+              : s.window === "S0"
+                ? [s.choiceHolder]
+                : s.window === "S5"
+                  ? seats.filter((a) => s.players[a].mulliganBonusMax > 0)
+                  : [s.pendingOverflows[0]?.seat ?? s.pendingPrizes[0]?.seat ?? owner];
       const opened = s.commitVersion - Number(partial(s.commitVersion - 1));
       check(
         "I08",
@@ -406,6 +514,10 @@ export function checkInvariants(s: MatchState) {
       const answers = s.inputs.slice(g.opened);
       const eligible = g.prompts.every((p) => {
         switch (p.kind) {
+          case "rps":
+            return task?.kind === "rps";
+          case "resolve":
+            return !!task && task.kind !== "rps";
           default:
             return !!s.stack.length;
           case "order":
@@ -415,6 +527,8 @@ export function checkInvariants(s: MatchState) {
           case "bonus":
           case "supplement":
             return s.window === "S5" && s.players[p.seat].mulliganBonusMax > 0;
+          case "overflow":
+            return s.pendingOverflows[0]?.seat === p.seat;
           case "prize":
             return s.pendingPrizes[0]?.seat === p.seat && p.options.length > 0;
           case "promote":
@@ -478,6 +592,7 @@ export function checkInvariants(s: MatchState) {
         lastReceipt.stateDigest === stateDigest(s) &&
           lastReceipt.nextDigest === digest(s.next) &&
           (!s.stack.length ||
+            !!task ||
             (next.type === "decision" && next.group.opened === lastReceipt.commitVersion)),
         "commit evidence",
       );

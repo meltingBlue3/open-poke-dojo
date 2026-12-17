@@ -1,5 +1,15 @@
 import { effectPrompt, validEffectChoice } from "../choices/effect.js";
-import { mandatoryCost, other, attackSlots, type SeatId } from "../domain/content.js";
+import {
+  queryEffectiveAbilities,
+  queryEffectiveBenchLimit,
+  queryEffectiveToolLimit,
+  queryAttackRestrictions,
+  attachmentUnits,
+  tools,
+  values,
+} from "../modifiers/index.js";
+import { available } from "../usage/index.js";
+import { mandatoryCost, other, isBasic, type SeatId } from "../domain/content.js";
 import {
   canonical,
   type Action,
@@ -7,24 +17,91 @@ import {
   type Decision,
   type PlayerPrompt,
 } from "../state/model.js";
-import {
-  board,
-  basics,
-  definition,
-  energyUnits,
-  pokemon,
-  ref,
-  retreatCost,
-} from "../state/queries.js";
-import { matchEnergy } from "../energy/matcher.js";
+import { board, basics, definition, pokemon, ref, retreatCost } from "../state/queries.js";
+import { moves, field, embrace, rewritten, options } from "../modifiers/rules.js";
+import { trainerLocked } from "../modifiers/rules.js";
 export function legalActions(s: MatchState, seat: SeatId): Action[] {
-  if (s.next.type !== "action" || s.next.seat !== seat || s.window !== "M") return [];
+  if (
+    s.pendingOverflows.length ||
+    s.next.type !== "action" ||
+    s.next.seat !== seat ||
+    s.window !== "M"
+  )
+    return [];
   const p = s.players[seat],
     active = p.active!,
     actions: Action[] = [{ kind: "pass" }];
+  const room = p.bench.length < queryEffectiveBenchLimit(s, seat);
+  const hosts = board(p);
+  const groups = new Map<string, number[][]>();
+  p.discard.forEach((id, i) => {
+    const d = definition(s, id);
+    if (
+      !room ||
+      d.category !== "pokemon" ||
+      !d.vunionGroup ||
+      !d.vunionPart ||
+      p.vunionAssembled.includes(d.vunionGroup)
+    )
+      return;
+    const parts = groups.get(d.vunionGroup) ?? [[], [], [], []];
+    parts[d.vunionPart - 1]!.push(i);
+    groups.set(d.vunionGroup, parts);
+  });
+  for (const [group, slots] of groups) {
+    let sets: number[][] = [[]];
+    for (const slot of slots) sets = sets.flatMap((set) => slot.map((i) => [...set, i]));
+    for (const parts of sets) actions.push({ kind: "assemble", group, parts });
+  }
+  hosts.forEach((e, target) => {
+    if (
+      definition(s, e.layers[0]!.card).asPokemon &&
+      e.layers.length === 1 &&
+      (target || p.bench.length)
+    )
+      actions.push({ kind: "discard_self", target });
+    for (const a of queryEffectiveAbilities(s, e)) {
+      if (!available(p, a.powerKind)) continue;
+      if (a.quota === "entity" && p.entityAbilityUsed.includes(e.id + "/" + a.id)) continue;
+      if (typeof a.quota === "object" && p.namedAbilityUsed.includes(a.quota.group)) continue;
+      if ((a.mechanic === "heal" && e.damageCounters) || (a.mechanic === "search" && p.deck.length))
+        actions.push({
+          kind: "ability",
+          target,
+          slot: a.id,
+          ...(a.attachment === undefined ? {} : { attachment: a.attachment }),
+        });
+    }
+  });
   p.hand.forEach((id, i) => {
     const card = ref(s, seat, i);
-    const d = definition(s, id);
+    const d = rewritten(s, seat, definition(s, id));
+    if (d.setup === "optional" || d.setup === "ban") return;
+    if (d.asPokemon || isBasic(d)) {
+      if (room) actions.push({ kind: "play", card });
+      return;
+    }
+    if (d.asAttachment || (d.category === "trainer" && d.subtype === "pokemon_tool")) {
+      hosts.forEach((e, target) => {
+        if (d.hostName && pokemon(s, e).name !== d.hostName) return;
+        if (d.asAttachment !== "special_energy" && tools(e).length >= queryEffectiveToolLimit(s, e))
+          return;
+        actions.push({ kind: d.asAttachment ? "role" : "tool", card, target });
+      });
+    }
+    if (d.category === "trainer" && d.subtype === "stadium") {
+      if (
+        !queryEffectiveAbilities(s, s.players[other(seat)].active!).some(
+          (a) => a.mechanic === "stadium_lock",
+        ) &&
+        !p.stadiumPlayed &&
+        !values(s, seat, "cannot_play_stadium", active).length &&
+        (!s.stadium || definition(s, s.stadium.card).name !== d.name)
+      )
+        actions.push({ kind: "stadium", card });
+      return;
+    }
+    if (d.candy) return;
     if (d.category === "trainer") {
       if (d.subtype !== "item" && (d.subtype !== "supporter" || p.supporterUsed || s.turn === 1))
         return;
@@ -32,7 +109,12 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
       const sources = d.pairPlayCount ?? 1,
         remaining = p.hand.length - sources;
       // Paired checks need an explicit ruling on the number of checks and disposal.
-      if (s.config.rules.trainerCheck && sources > 1) return;
+      if (
+        !opponent.hand.length &&
+        d.effect.some((n) => n.kind === "borrow" && n.from === "rival_hand")
+      )
+        return;
+      if ((s.config.rules.trainerCheck || trainerLocked(s)) && sources > 1) return;
       if (remaining < mandatoryCost(d.effect)) return;
       if (
         !{
@@ -52,23 +134,55 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
             actions.push({ kind: "trainer", cards: [card, ref(s, seat, j)] });
         });
     } else if (d.category === "pokemon") {
-      if (p.bench.length < 5) actions.push({ kind: "play", card });
+      if (p.personalTurns > 1)
+        hosts.forEach((e, target) => {
+          if (
+            e.evolutionEligibleTurn >= s.turn ||
+            e.enteredPlayTurn === s.turn ||
+            e.lastEvolvedTurn === s.turn
+          )
+            return;
+          const name = pokemon(s, e).name;
+          if (d.evolvesFrom === name) actions.push({ kind: "evolve", card, target });
+          if (d.stage === "stage2" && d.skipFrom === name)
+            p.hand.forEach((x, j) => {
+              if (definition(s, x).candy)
+                actions.push({ kind: "evolve", card, target, candy: ref(s, seat, j) });
+            });
+        });
     } else if (!p.attached)
       board(p).forEach((_, target) => actions.push({ kind: "attach", card, target }));
   });
+  actions.push(...embrace(s, seat));
+  if (!p.attached && field(s, seat, "harmony")) {
+    const cards = p.hand.flatMap((id, i) =>
+      definition(s, id).category === "energy" ? [ref(s, seat, i)] : [],
+    );
+    for (const [i, card] of cards.entries())
+      for (const [target] of hosts.entries()) {
+        actions.push({ kind: "attach_batch", cards: [card], target });
+        for (const b of cards.slice(i + 1))
+          actions.push({ kind: "attach_batch", cards: [card, b], target });
+      }
+  }
+  const lock = queryAttackRestrictions(s, active),
+    condition = active.conditions.exclusive;
+  if (condition?.kind === "sleep" || condition?.kind === "paralysis") return actions;
   if (active.statuses.some((x) => x === "sleep" || x === "paralysis")) return actions;
-  if (s.turn > 1)
-    for (const a of attackSlots(pokemon(s, active))?.values() ?? [])
-      if (matchEnergy(a.cost, energyUnits(s, active)))
-        actions.push({ kind: "attack", attack: a.id });
-  if (!p.retreated && p.bench.length) {
+  for (const attack of moves(s)) actions.push({ kind: "attack", attack });
+  if (!pokemon(s, active).cannotRetreat && !lock.cannotRetreat && !p.retreated && p.bench.length) {
     const cost = retreatCost(s, active);
     function choose(start: number, discard: number[]) {
-      if (discard.length === cost) {
+      const units = discard.map((i) => attachmentUnits(s, active, active.attachments[i]!).length);
+      const total = units.reduce((a, b) => a + b, 0);
+      if (total >= cost) {
+        if (units.some((n) => total - n >= cost)) return;
         p.bench.forEach((_, bench) => actions.push({ kind: "retreat", bench, discard }));
         return;
       }
-      for (let i = start; i < active.attachments.length; i++) choose(i + 1, [...discard, i]);
+      for (let i = start; i < active.attachments.length; i++)
+        if (attachmentUnits(s, active, active.attachments[i]!).length)
+          choose(i + 1, [...discard, i]);
     }
     choose(0, []);
   }
@@ -78,14 +192,38 @@ export function promptFor(s: MatchState, seat: SeatId, kind: Decision["kind"]): 
   const p = s.players[seat],
     base = { seat, kind, generation: s.observerPromptSeq[seat], max: 1 };
   switch (kind) {
+    case "rps":
+      return { ...base, options: ["rock", "paper", "scissors"] };
+    case "resolve":
+      return { ...base, reason: s.progress.task!.kind, options: options(s, s.progress.task!) };
+    case "overflow": {
+      const t = s.pendingOverflows[0]!;
+      return {
+        ...base,
+        overflow: t.host
+          ? { kind: "tools", target: board(p).findIndex((e) => e.id === t.host) }
+          : { kind: "bench" },
+        options: [...t.options],
+        max: t.excess,
+        exact: t.excess,
+        min: t.excess,
+      };
+    }
     default: {
       const prompt = effectPrompt(s);
       if (!prompt) throw Error("missing effect prompt");
       return prompt;
     }
     case "placement":
+      return {
+        ...base,
+        options: basics(s, seat),
+        benchOptions: basics(s, seat, true),
+        canDecline: !basics(s, seat, false, true).length,
+        max: 5,
+      };
     case "supplement":
-      return { ...base, options: basics(s, seat), max: 5 - p.bench.length };
+      return { ...base, options: basics(s, seat, true), max: 5 - p.bench.length };
     case "order":
       return { ...base, options: ["first", "second"] };
     case "bonus":
@@ -108,11 +246,24 @@ export function promptFor(s: MatchState, seat: SeatId, kind: Decision["kind"]): 
 export function allowed(p: PlayerPrompt, d: Decision) {
   if (!d || p.kind !== d.kind) return false;
   switch (d.kind) {
+    case "rps":
+      return p.options.includes(d.sign);
+    case "resolve":
+      return Number.isInteger(d.index) && d.index >= 0 && d.index < p.options.length;
+    case "overflow":
+      return (
+        Array.isArray(d.indices) &&
+        d.indices.length === p.exact &&
+        new Set(d.indices).size === d.indices.length &&
+        d.indices.every((i) => p.options.includes(i))
+      );
     default:
       return validEffectChoice(p, d);
     case "placement":
     case "supplement": {
       if (!Array.isArray(d.bench) || d.bench.length > p.max) return false;
+      if (d.kind === "placement" && d.active === "" && p.canDecline) return !d.bench.length;
+      if (p.benchOptions && !d.bench.every((x) => p.benchOptions!.includes(x))) return false;
       const cards = d.kind === "placement" ? [d.active, ...d.bench] : d.bench;
       return new Set(cards).size === cards.length && cards.every((x) => p.options.includes(x));
     }

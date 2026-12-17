@@ -42,9 +42,17 @@ export function setup(
       m.order(d.choice === "first" ? seat : other(seat));
       return opening(m);
     case "placement": {
+      const declined = seats.filter((a) => {
+        const x = answers[a];
+        return x?.kind === "placement" && !x.active;
+      });
       for (const a of seats) {
         const answer = answers[a];
-        if (answer?.kind === "placement") m.place(a, answer.bench, answer.active);
+        if (answer?.kind === "placement" && answer.active) m.place(a, answer.bench, answer.active);
+      }
+      if (declined.length) {
+        const missing = seats.filter((a) => !s.players[a].active);
+        for (const a of missing) m.deal(a, missing.length === 2 ? "mutual" : "single");
       }
       if (seats.some((a) => !s.players[a].active)) return resumeOpening(m);
       m.window("S5");

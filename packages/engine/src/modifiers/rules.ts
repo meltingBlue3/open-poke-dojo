@@ -1,0 +1,176 @@
+import { other, type SeatId, type CardDefinition } from "../domain/content.js";
+import type { MatchState as S, InPlayEntityRecord as E } from "../state/model.js";
+import { board, definition, remainingHP, pokemon, top } from "../state/queries.js";
+import {
+  queryEffectiveAbilities,
+  attacks,
+  nativeSlots,
+  queryAttackRestrictions,
+  queryEffectiveEnergyUnits,
+} from "./index.js";
+import { available } from "../usage/index.js";
+import { matchEnergy } from "../energy/matcher.js";
+import type { Task } from "../resolution/progress.js";
+export const has = (s: S, e: E | null, rule: string) =>
+  !!e && queryEffectiveAbilities(s, e).some((a) => a.rule === rule);
+export const field = (s: S, a: SeatId, rule: string) =>
+  board(s.players[a]).some((e) => has(s, e, rule));
+export function rewritten(s: S, seat: SeatId, d: CardDefinition) {
+  return d.category === "trainer" &&
+    d.subtype === "supporter" &&
+    has(s, s.players[other(seat)].active, "rewrite")
+    ? {
+        ...d,
+        requires: "deck" as const,
+        effect: [
+          { kind: "draw_cards" as const, count: 1 },
+          { kind: "pause" as const },
+          { kind: "draw_cards" as const, count: 2 },
+        ],
+      }
+    : d;
+}
+export function moves(s: S, second = false) {
+  const p = s.players[s.current],
+    e = p.active!,
+    x = e.conditions.exclusive,
+    first = s.progress.strike;
+  if (
+    !e ||
+    queryAttackRestrictions(s, e).cannotAttack ||
+    x?.kind === "sleep" ||
+    x?.kind === "paralysis"
+  )
+    return [];
+  const festival =
+    !!s.stadium && definition(s, s.stadium.card).festivalGrounds && has(s, e, "festival");
+  if (
+    second &&
+    (!first || first.count !== 1 || first.user !== e.id || (!festival && !has(s, e, "repeat")))
+  )
+    return [];
+  return attacks(s, e)
+    .filter(
+      (a) =>
+        (s.turn > 1 || a.firstTurn) &&
+        (!second || has(s, e, "repeat") || (!a.grant && !first?.granted)) &&
+        (!a.requiresBench || s.players[other(s.current)].bench.length) &&
+        available(p, a.powerKind) &&
+        matchEnergy(a.cost, queryEffectiveEnergyUnits(s, e)),
+    )
+    .map((a) => a.id);
+}
+export function embrace(s: S, seat: SeatId) {
+  const p = s.players[seat];
+  if (!field(s, seat, "embrace")) return [];
+  return p.discard.flatMap((id, index) => {
+    const d = definition(s, id);
+    if (d.category !== "energy" || !d.basic || !d.provides?.includes(5)) return [];
+    return board(p).flatMap((e, target) =>
+      pokemon(s, e).attribute === 5 && remainingHP(s, e) > 20
+        ? [{ kind: "embrace" as const, index, target }]
+        : [],
+    );
+  });
+}
+export const actor = (s: S, t: Task) =>
+  t.kind === "switch"
+    ? t.seat
+    : t.kind === "h" || t.kind === "dream"
+      ? s.staging[0]!.owner
+      : s.current;
+export function prizeOpportunity(s: S, id: S["staging"][number]["card"]) {
+  const effect = definition(s, id).prizeEffect;
+  return effect === "dream" ||
+    (s.instances[id]!.owner === s.current && s.checkpointOrigin !== "checkup")
+    ? effect
+    : undefined;
+}
+export function dreamCandidates(s: S, seat: SeatId) {
+  return s.players[seat].deck.filter((id) => {
+    const d = definition(s, id);
+    return d.category === "pokemon" && !d.vunionPart && d.stage !== "vunion" && d.setup !== "ban";
+  });
+}
+export function trainerLocked(s: S) {
+  const lock = s.progress.locks.trainer;
+  return lock?.seat === s.current && lock.turn === s.players[s.current].personalTurns;
+}
+export function protectedTarget(s: S, e: E) {
+  const lock = s.progress.locks.protection;
+  return (
+    lock?.seat === s.current &&
+    lock.turn === s.players[s.current].personalTurns &&
+    lock.target === e.id
+  );
+}
+export class Unresolved extends Error {
+  constructor(
+    readonly step: string,
+    readonly sources: string[] = [],
+  ) {
+    super(step);
+  }
+}
+export function ensureResolved(s: S) {
+  if (!s.turn) return;
+  const sources = conflict(s);
+  if (sources) throw new Unresolved("abilities", sources);
+}
+export const energyIndices = (s: S) =>
+  s.players[s.current].active!.attachments.flatMap((a, i) =>
+    a.role === "basic_energy" || a.role === "special_energy" ? [i] : [],
+  );
+export function options(s: S, t: Task) {
+  const print = (id: string) => s.instances[id]!.printId;
+  switch (t.kind) {
+    case "designation":
+      return ["heads", "tails", "decline"];
+    case "discard_energy":
+      return energyIndices(s);
+    case "second":
+      return ["decline", ...t.moves];
+    case "switch":
+      return s.players[other(s.current)].bench.map((e) => print(top(e)));
+    case "borrow":
+      return ["decline", ...t.cards.map(print)];
+    case "reroll":
+      return ["keep", "reroll"];
+    case "h":
+      return [
+        "hand",
+        ...(s.progress.bonusDepth ? s.staging.slice(0, 1) : s.staging).map((x) => print(x.card)),
+      ];
+    case "dream":
+      return ["decline", ...dreamCandidates(s, actor(s, t)).map(print)];
+    default:
+      return [];
+  }
+}
+// Only facing sources can form a mutual active suppression cycle.
+export function conflict(s: S, staticCheck = false) {
+  const slots = (seat: SeatId) => {
+    const active = s.players[seat].active;
+    if (!staticCheck) return active ? nativeSlots(s, active) : [];
+    const defs = Object.values(s.instances)
+      .filter((i) => i.owner === seat)
+      .map((i) => definition(s, i.id));
+    return defs.flatMap((d) => (d.category === "pokemon" ? d.abilities : []));
+  };
+  for (const seat of ["A", "B"] as const) {
+    const flutter = slots(seat).find((a) => a.mechanic === "suppress_active");
+    const rival = slots(other(seat)).find((a) => a.rule === "gas" || a.rule === "basic_lock");
+    if (flutter && rival) return [flutter.id, rival.id];
+  }
+  return null;
+}
+export function diagnostic(s: S, staticCheck = false, proposal = s) {
+  const sources = conflict(proposal, staticCheck) ?? [];
+  return {
+    sources,
+    step: staticCheck ? "admission" : "abilities",
+    conflictingOrders: sources.length ? [sources, [...sources].reverse()] : [],
+    missingEvidence: "mutual suppression ruling",
+    lastTrustedCommitVersion: s.commitVersion,
+  };
+}

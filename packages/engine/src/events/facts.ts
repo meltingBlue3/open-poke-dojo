@@ -1,9 +1,68 @@
+import type { Trigger } from "../triggers/queue.js";
+import type { MatchState } from "../state/model.js";
 import type { SeatId } from "../domain/content.js";
 import type { CardInstanceId, InPlayEntityId } from "../domain/identity.js";
 import type { Window, MatchResult } from "../state/model.js";
 import type { DamageCalculationTrace } from "../damage/pipeline.js";
 import type { VictoryFacts } from "../checkpoints/victory.js";
+type MatchStateOrigin = MatchState["checkpointOrigin"];
 export type RuleEvent =
+  | { type: "activation"; seat: SeatId }
+  | { type: "boomerang"; card: CardInstanceId; event: number }
+  | {
+      type: "coinDecision";
+      purpose: string;
+      cursor: number | null;
+      adopted: boolean;
+      forced: boolean;
+    }
+  | {
+      type: "survival";
+      target: InPlayEntityId;
+      via: "ability" | "tool" | "protection";
+      remaining: number;
+    }
+  | {
+      type: "sleepCheck";
+      turn: number;
+      instance: string;
+      target: InPlayEntityId;
+      flips: boolean[];
+      required: number;
+      count: number;
+      awake: boolean;
+    }
+  | {
+      type: "burnCheck";
+      turn: number;
+      instance: string;
+      target: InPlayEntityId;
+      heads: boolean;
+      blocked: boolean;
+      cured: boolean;
+    }
+  | {
+      type: "sleepFollowup";
+      turn: number;
+      instance: string;
+      target: InPlayEntityId;
+      effect: "heal" | "nightmare";
+    }
+  | { type: "attachBatch"; seat: SeatId; target: InPlayEntityId; members: CardInstanceId[] }
+  | { type: "prizeSwap"; seat: SeatId; i: number; j: number }
+  | { type: "bonusPrize"; seat: SeatId; knockoutId: number }
+  | { type: "rpsReveal"; round: number; winner: SeatId | null }
+  | {
+      type: "power";
+      seat: SeatId;
+      sourceCardId: CardInstanceId;
+      slot: string;
+      grantAttachmentId?: string;
+      powerKind: "vstar" | "gx";
+    }
+  | { type: "returned" | "handPlayed"; seat: SeatId; card: CardInstanceId }
+  | { type: "checkup"; step: number; unawakened: InPlayEntityId[] }
+  | Trigger
   | { type: "prizeCapped"; seat: SeatId; knockoutId: number }
   | {
       type: "trainerUsed" | "cardsDiscarded" | "cardsRevealed" | "cardsLost";
@@ -31,7 +90,14 @@ export type RuleEvent =
     }
   | { type: "choice"; choiceHolder: SeatId }
   | { type: "prizesPlaced"; seat: SeatId; cards: CardInstanceId[] }
-  | { type: "knockout"; seat: SeatId; card: CardInstanceId; knockoutId: number }
+  | {
+      type: "knockout";
+      prizes: number;
+      origin: MatchStateOrigin;
+      seat: SeatId;
+      card: CardInstanceId;
+      knockoutId: number;
+    }
   | { type: "order"; first: SeatId }
   | { type: "mulligan"; seat: SeatId; prints: number[]; mutual: boolean }
   | {
@@ -47,6 +113,9 @@ export type RuleEvent =
       type: "damage";
       seat: SeatId;
       target: InPlayEntityId;
+      full: boolean;
+      lethal: boolean;
+      maxHP: number;
       trace: DamageCalculationTrace;
       remaining: number;
     }
