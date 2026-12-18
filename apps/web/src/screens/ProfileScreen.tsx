@@ -39,7 +39,8 @@ export function ProfileScreen() {
   const fetchMatchReplay = useDojoStore((s) => s.fetchMatchReplay);
   const { data: history } = useMatchHistoryQuery();
 
-  const [subTab, setSubTab] = useState<ProfileSubTab>("card");
+  const entry = useDojoStore((s) => s.profileEntry);
+  const [subTab, setSubTab] = useState<ProfileSubTab>(entry?.section ?? "card");
   const [editingNick, setEditingNick] = useState(false);
   const [nickDraft, setNickDraft] = useState(account.nickname);
   const [historyFilter, setHistoryFilter] = useState<"all" | MatchMode>("all");
@@ -84,6 +85,12 @@ export function ProfileScreen() {
     }
   };
 
+  useEffect(() => {
+    if (!entry) return;
+    setSubTab(entry.section);
+    if (entry.match) void openReplayModal(entry.match);
+    else setTimelineRecord(null);
+  }, [entry]);
   const decks = useDojoStore((s) => s.decks);
   const playmat = getPlaymatTheme(account.cosmetics.playmatId);
 

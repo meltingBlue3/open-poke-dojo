@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useDrawerSwipe } from "../hooks/useDrawerSwipe";
+import { useEffect, useState } from "react";
 import type { Format } from "@open-poke-dojo/cards";
 import type { MatchMode } from "@open-poke-dojo/protocol";
 import type { Difficulty } from "@open-poke-dojo/simulator";
@@ -53,7 +54,16 @@ export function PlayLobbyScreen() {
 
   const isOnlineAuthed = Boolean(serverOnline && authToken);
 
-  const touchStart = useRef<{ x: number; y: number; ignored: boolean } | null>(null);
+  const drawer = useDrawerSwipe(() => setMobileDrawerOpen(false), account.settings.dragSensitivity);
+  const [nextSlot, setNextSlot] = useState<"A" | "B">("A");
+  useEffect(() => {
+    if (!mobileDrawerOpen) return;
+    const onEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !useDojoStore.getState().zoomCard) setMobileDrawerOpen(false);
+    };
+    window.addEventListener("keydown", onEscape);
+    return () => window.removeEventListener("keydown", onEscape);
+  }, [mobileDrawerOpen]);
 
   const deckA = decks.find((d) => d.id === deckAId) ?? decks[0] ?? null;
   const deckB = decks.find((d) => d.id === deckBId) ?? decks[0] ?? null;
@@ -495,11 +505,13 @@ export function PlayLobbyScreen() {
   };
 
   const handleSelectDeckCard = (deck: UserDeck) => {
-    if (mode === "solo_mirror" && soloPreviewSlot === "B") {
-      setDeckBId(deck.id);
-    } else {
-      setDeckAId(deck.id);
-    }
+    if (mode === "solo_mirror") {
+      if (nextSlot === "A") setDeckAId(deck.id);
+      else setDeckBId(deck.id);
+      setSoloPreviewSlot(nextSlot);
+      setNextSlot(nextSlot === "A" ? "B" : "A");
+    } else setDeckAId(deck.id);
+    setPanelCollapsed(false);
     if (isMobile) {
       setMobileDrawerOpen(true);
     }
@@ -678,7 +690,10 @@ export function PlayLobbyScreen() {
                   <button
                     key={slot}
                     type="button"
-                    onClick={() => setSoloPreviewSlot(slot)}
+                    onClick={() => {
+                      setSoloPreviewSlot(slot);
+                      setNextSlot(slot);
+                    }}
                     style={{
                       textAlign: "left",
                       border: active ? "2px solid var(--blue)" : "1px solid var(--line)",
@@ -939,7 +954,11 @@ export function PlayLobbyScreen() {
               title={tab.desc}
               data-testid={`mode-tab-${tab.id}`}
               className={mode === tab.id ? "mtab on" : "mtab"}
-              onClick={() => setMode(tab.id)}
+              onClick={() => {
+                setMode(tab.id);
+                setNextSlot("A");
+                setSoloPreviewSlot("A");
+              }}
             >
               <UiIcon
                 name={(["wifi", "swap", "bot", "users"] as const)[i]!}
@@ -971,6 +990,26 @@ export function PlayLobbyScreen() {
             </button>
           )}
         </div>
+        {mode === "solo_mirror" && (
+          <div className="solo-pick">
+            {(["A", "B"] as const).map((slot) => (
+              <button
+                key={slot}
+                data-testid={"solo-focus-" + slot}
+                aria-pressed={nextSlot === slot}
+                onClick={() => {
+                  setNextSlot(slot);
+                  setSoloPreviewSlot(slot);
+                }}
+              >
+                <b>
+                  {slot} · {slot === "A" ? deckA.name : deckB.name}
+                </b>
+                <small>{nextSlot === slot ? "正在选择" : "切换到此侧"}</small>
+              </button>
+            ))}
+          </div>
+        )}
         {/* Mobile inline Friend Room controls when drawer is closed (avoids duplicate testids) */}
         {isMobile && mode === "friend_room" && !mobileDrawerOpen && (
           <div style={{ marginBottom: 14 }}>{renderFriendRoomControls()}</div>
@@ -1039,7 +1078,7 @@ export function PlayLobbyScreen() {
             position: "fixed",
             inset: 0,
             zIndex: 60,
-            backgroundColor: "rgba(15,25,45,0.48)",
+            backgroundColor: "rgba(15,25,45,var(--shade,.48))",
             display: "flex",
             justifyContent: "flex-end",
           }}
@@ -1047,29 +1086,7 @@ export function PlayLobbyScreen() {
           <div
             data-testid="lobby-mobile-drawer"
             onClick={(e) => e.stopPropagation()}
-            onTouchStart={(e) => {
-              const t = e.touches[0];
-              if (!t) return;
-              const targetEl = e.target as HTMLElement | null;
-              const inCard = Boolean(targetEl?.closest("[data-card-print-id]"));
-              touchStart.current = { x: t.clientX, y: t.clientY, ignored: inCard };
-            }}
-            onTouchCancel={() => {
-              touchStart.current = null;
-            }}
-            onTouchEnd={(e) => {
-              const start = touchStart.current;
-              const end = e.changedTouches[0];
-              if (start && end && !start.ignored) {
-                const dx = end.clientX - start.x;
-                const dy = end.clientY - start.y;
-                const threshold = Math.round(72 / account.settings.dragSensitivity);
-                if (dx > threshold && Math.abs(dx) > Math.abs(dy) * 1.4) {
-                  setMobileDrawerOpen(false);
-                }
-              }
-              touchStart.current = null;
-            }}
+            {...drawer}
             style={{
               width: "90%",
               maxWidth: 370,

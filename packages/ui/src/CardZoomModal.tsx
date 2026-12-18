@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import type { CardCatalogEntry } from "@open-poke-dojo/cards";
 import { CardFace } from "./CardFace.js";
 import { UiIcon } from "./UiIcon.js";
@@ -7,9 +7,10 @@ export interface CardZoomModalProps {
   card: CardCatalogEntry | null;
   artBaseUrl?: string | undefined;
   onClose: () => void;
+  children?: ReactNode;
 }
 
-export function CardZoomModal({ card, artBaseUrl, onClose }: CardZoomModalProps) {
+export function CardZoomModal({ card, artBaseUrl, onClose, children }: CardZoomModalProps) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
 
@@ -29,7 +30,7 @@ export function CardZoomModal({ card, artBaseUrl, onClose }: CardZoomModalProps)
 
   if (!card) return null;
 
-  const handleMove = (event: MouseEvent<HTMLDivElement>) => {
+  const handleMove = (event: PointerEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     const px = (event.clientX - rect.left) / rect.width - 0.5;
     const py = (event.clientY - rect.top) / rect.height - 0.5;
@@ -59,11 +60,12 @@ export function CardZoomModal({ card, artBaseUrl, onClose }: CardZoomModalProps)
     >
       <div
         onClick={(event) => event.stopPropagation()}
-        onMouseMove={handleMove}
-        onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
+        onPointerMove={handleMove}
+        onPointerLeave={() => setTilt({ rx: 0, ry: 0 })}
         style={{
           perspective: "1100px",
-          width: "min(82vw, 330px)",
+          touchAction: "none",
+          width: "min(82vw, 330px, 51dvh)",
         }}
       >
         <div
@@ -80,6 +82,7 @@ export function CardZoomModal({ card, artBaseUrl, onClose }: CardZoomModalProps)
         </div>
       </div>
 
+      {children && <div onClick={(e) => e.stopPropagation()}>{children}</div>}
       <button
         ref={closeBtnRef}
         type="button"

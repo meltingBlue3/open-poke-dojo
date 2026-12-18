@@ -230,6 +230,7 @@ test.describe("Open Poke Dojo Full-Stack Real-Time E2E (Fastify + Socket.IO + Em
       } else {
         await pageA.getByTestId("concede-btn").click();
       }
+      await pageA.getByTestId("confirm-battle-action").click();
 
       await expect(pageA.getByTestId("result-screen")).toBeVisible({ timeout: 15_000 });
       await expect(pageB.getByTestId("result-screen")).toBeVisible({ timeout: 15_000 });

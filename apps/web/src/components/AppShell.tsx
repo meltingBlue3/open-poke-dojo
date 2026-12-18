@@ -41,8 +41,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const toastMessage = useDojoStore((s) => s.toastMessage);
   const clearToast = useDojoStore((s) => s.clearToast);
   const showToast = useDojoStore((s) => s.showToast);
+  const updateDeck = useDojoStore((s) => s.updateDeck);
   const decks = useDojoStore((s) => s.decks);
 
+  const currentDeck = decks.find((d) => d.id === account.defaultDeckId) ?? decks[0];
   const [pillExpanded, setPillExpanded] = useState(false);
 
   useEffect(() => {
@@ -101,17 +103,36 @@ export function AppShell({ children }: { children: ReactNode }) {
       ))}
     </nav>
   );
+  const [notifications, setNotifications] = useState(false);
+  const requests = useDojoStore((s) => s.friendRequests).filter((r) => r.status === "pending");
+  const respond = useDojoStore((s) => s.respondFriendRequest);
+  useEffect(() => {
+    if (!notifications) return;
+    const dismiss = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setNotifications(false);
+    };
+    window.addEventListener("keydown", dismiss);
+    return () => window.removeEventListener("keydown", dismiss);
+  }, [notifications]);
   const actions = (
     <>
       <button
         className="ico-btn"
-        title="模拟收到好友切磋"
-        onClick={() => useDojoStore.getState().triggerDemoInvite()}
+        title="通知"
+        aria-label="通知"
+        onClick={() => setNotifications(true)}
       >
-        <UiIcon name="swords" />
-        {incomingInvite && <i className="rdot" />}
+        <svg viewBox="0 0 24 24">
+          <path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0" />
+        </svg>
+        {(incomingInvite || requests.length > 0) && <i className="rdot" />}
       </button>
-      <button className="ico-btn" title="个人设置" onClick={() => setRoute("profile")}>
+      <button
+        className="ico-btn"
+        title="系统设置"
+        aria-label="系统设置"
+        onClick={() => useDojoStore.getState().openProfile("settings")}
+      >
         <UiIcon name="settings" />
       </button>
     </>
@@ -130,6 +151,60 @@ export function AppShell({ children }: { children: ReactNode }) {
         : NAV_ITEMS.find((t) => t.id === route)?.label;
   return (
     <div className={isMobile ? "dojo screen" : "dojo"} data-route={route}>
+      {notifications && (
+        <div className="notice-shade" onClick={() => setNotifications(false)}>
+          <section
+            className="card-box"
+            role="dialog"
+            aria-label="通知"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="box-hd">
+              <h3>通知</h3>
+              <button
+                className="ico-btn"
+                aria-label="关闭通知"
+                onClick={() => setNotifications(false)}
+              >
+                <UiIcon name="close" />
+              </button>
+            </div>
+            {!incomingInvite && !requests.length && <p>暂无新通知</p>}
+            {incomingInvite && (
+              <div className="fr-row">
+                <b className="fr-name">{incomingInvite.fromNickname} 邀请切磋</b>
+                <button className="btn btn-ghost btn-sm" onClick={dismissInvite}>
+                  拒绝
+                </button>
+                <button
+                  className="btn btn-y btn-sm"
+                  onClick={() => {
+                    setNotifications(false);
+                    handleAcceptInvite();
+                  }}
+                >
+                  接受
+                </button>
+              </div>
+            )}
+            {requests.map((r) => (
+              <div className="fr-row" key={r.id}>
+                <TrainerAvatar attribute={r.avatar} size={32} />
+                <div className="fr-name">
+                  <b>{r.fromNickname}</b>
+                  <span>好友申请</span>
+                </div>
+                <button className="btn btn-ghost btn-sm" onClick={() => respond(r.id, false)}>
+                  忽略
+                </button>
+                <button className="btn btn-y btn-sm" onClick={() => respond(r.id, true)}>
+                  通过
+                </button>
+              </div>
+            ))}
+          </section>
+        </div>
+      )}
       {hideShellChrome ? (
         children
       ) : isMobile ? (
@@ -462,7 +537,39 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       {/* Global 3D Card Zoom Modal */}
-      <CardZoomModal card={zoomCard} onClose={() => setZoomCard(null)} />
+      <CardZoomModal card={zoomCard} onClose={() => setZoomCard(null)}>
+        {route === "gallery" && zoomCard && currentDeck && (
+          <button
+            className="btn btn-y"
+            data-testid="gallery-add"
+            onClick={() => {
+              const count =
+                currentDeck.cards.find((c) => c.printId === zoomCard.printId)?.count ?? 0;
+              setZoomCard(null);
+              if (currentDeck.cards.reduce((sum, c) => sum + c.count, 0) >= 60) {
+                showToast("卡组已满，请先在构筑器移除一张卡");
+                return;
+              }
+              if (
+                count >= 4 &&
+                !(zoomCard.category === "energy" && zoomCard.name.startsWith("基本"))
+              ) {
+                showToast("该卡已达同名卡上限");
+                return;
+              }
+              const cards = count
+                ? currentDeck.cards.map((c) =>
+                    c.printId === zoomCard.printId ? { ...c, count: count + 1 } : c,
+                  )
+                : [...currentDeck.cards, { printId: zoomCard.printId, count: 1 }];
+              updateDeck(currentDeck.id, { cards });
+              showToast(`已将「${zoomCard.name}」加入「${currentDeck.name}」`);
+            }}
+          >
+            ＋ 加入当前卡组（{currentDeck.name}）
+          </button>
+        )}
+      </CardZoomModal>
     </div>
   );
 }

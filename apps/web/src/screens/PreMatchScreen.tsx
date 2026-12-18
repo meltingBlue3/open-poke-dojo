@@ -527,7 +527,10 @@ export function PreMatchScreen() {
                 <div
                   style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}
                 >
-                  <div
+                  <button
+                    disabled={!selectedActiveRef}
+                    aria-label="撤回战斗场选择"
+                    onClick={() => handleToggleHandCard(selectedActiveRef)}
                     style={{
                       width: isMobile ? 68 : 84,
                       aspectRatio: "1 / 1.3967",
@@ -549,7 +552,7 @@ export function PreMatchScreen() {
                         战斗场
                       </span>
                     )}
-                  </div>
+                  </button>
                 </div>
               )}
 
@@ -565,7 +568,10 @@ export function PreMatchScreen() {
                 {Array.from({ length: Math.min(5, Math.max(prompt.max, 1)) }).map((_, idx) => {
                   const ref = selectedBenchRefs[idx];
                   return (
-                    <div
+                    <button
+                      disabled={!ref}
+                      aria-label={`撤回备战位 ${idx + 1}`}
+                      onClick={() => ref && handleToggleHandCard(ref)}
                       key={idx}
                       style={{
                         width: isMobile ? 48 : 62,
@@ -577,7 +583,7 @@ export function PreMatchScreen() {
                       }}
                     >
                       {ref && <CardBackSvg backId={account.cosmetics.cardBackId} width="100%" />}
-                    </div>
+                    </button>
                   );
                 })}
               </div>

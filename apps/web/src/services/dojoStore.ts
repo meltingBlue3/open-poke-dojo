@@ -792,6 +792,8 @@ interface DojoStoreState {
   fetchMatchReplay: (matchId: string) => Promise<ServerReplayResponse | null>;
 
   // Navigation & global UI
+  profileEntry: { section: "settings" | "history"; match?: MatchHistoryRecord } | null;
+  openProfile: (section: "settings" | "history", match?: MatchHistoryRecord) => void;
   setRoute: (route: AppRoute) => void;
   setLobbyMode: (mode: MatchMode) => void;
   openLobbyWithMode: (mode: MatchMode) => void;
@@ -1542,7 +1544,10 @@ export const useDojoStore = create<DojoStoreState>()(
           }
         },
 
-        setRoute: (route) => set({ route }),
+        profileEntry: null,
+        openProfile: (section, match) =>
+          set({ route: "profile", profileEntry: { section, ...(match ? { match } : {}) } }),
+        setRoute: (route) => set({ route, profileEntry: null }),
         setLobbyMode: (lobbyMode) => set({ lobbyMode }),
         openLobbyWithMode: (lobbyMode) => set({ lobbyMode, route: "play" }),
         setZoomCard: (zoomCard) => set({ zoomCard }),

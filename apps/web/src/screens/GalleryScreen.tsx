@@ -1,5 +1,6 @@
+import { useDrawerSwipe } from "../hooks/useDrawerSwipe";
 import { byShowcase } from "../cardImages";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { CardCatalogEntry, Format } from "@open-poke-dojo/cards";
 import { ATTRIBUTE_META, CardFace, EnergyIcon, UiIcon } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
@@ -49,7 +50,7 @@ export function GalleryScreen() {
   const [applied, setApplied] = useState<GalleryFilterState>(DEFAULT_FILTER);
   const [draft, setDraft] = useState<GalleryFilterState>(DEFAULT_FILTER);
   const [filterOpen, setFilterOpen] = useState(false);
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const drawer = useDrawerSwipe(() => discardAndClose(), dragSensitivity);
 
   // Close without confirming discards draft
   const discardAndClose = () => {
@@ -515,7 +516,7 @@ export function GalleryScreen() {
             position: "fixed",
             inset: 0,
             zIndex: 65,
-            backgroundColor: "rgba(15,25,45,0.48)",
+            backgroundColor: "rgba(15,25,45,var(--shade,.48))",
             display: "flex",
             justifyContent: "flex-end",
           }}
@@ -523,26 +524,7 @@ export function GalleryScreen() {
           <div
             data-testid="gallery-filter-drawer"
             onClick={(e) => e.stopPropagation()}
-            onTouchStart={(e) => {
-              const t = e.touches[0];
-              if (t) touchStart.current = { x: t.clientX, y: t.clientY };
-            }}
-            onTouchCancel={() => {
-              touchStart.current = null;
-            }}
-            onTouchEnd={(e) => {
-              const start = touchStart.current;
-              const end = e.changedTouches[0];
-              if (start && end) {
-                const dx = end.clientX - start.x;
-                const dy = end.clientY - start.y;
-                const threshold = Math.round(72 / dragSensitivity);
-                if (dx > threshold && Math.abs(dx) > Math.abs(dy) * 1.4) {
-                  discardAndClose();
-                }
-              }
-              touchStart.current = null;
-            }}
+            {...drawer}
             style={{
               width: "88%",
               maxWidth: 360,

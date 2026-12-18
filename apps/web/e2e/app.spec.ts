@@ -527,6 +527,7 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
           } else {
             await page.getByTestId("concede-btn").click();
           }
+          await page.getByTestId("confirm-battle-action").click();
           break;
         }
       } else {
@@ -571,4 +572,110 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     );
     await assertNoHorizontalOverflow(page);
   });
+});
+
+test("Client shortcuts, gallery actions and solo side selection", async ({ page }, info) => {
+  const mobile = info.project.name.includes("mobile");
+  await completeGuestOnboarding(page);
+  await page.getByRole("button", { name: "通知", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "通知" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("duel-invite-banner")).toHaveCount(0);
+  await page.getByRole("button", { name: "系统设置" }).click();
+  await expect(page.getByRole("button", { name: "快速" })).toBeVisible();
+  await page.getByTestId("nav-home").click();
+  await page.getByText("全部战绩").click();
+  await expect(page.getByTestId("match-history-list")).toBeVisible();
+  await page.getByTestId("nav-decks").click();
+  await page.getByTestId("deck-subnav-gallery").click();
+  await page.getByTestId("gallery-card-grid").locator("[data-card-print-id]").first().click();
+  await expect(page.getByTestId("gallery-add")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByTestId("nav-home").click();
+  await page.getByTestId("home-mode-solo_mirror").click();
+  await page.getByTestId("lobby-deck-deck-charizard-ex").click();
+  if (mobile) {
+    const drawer = page.getByTestId("lobby-mobile-drawer");
+    await expect(drawer).toBeVisible();
+    await page.waitForTimeout(300);
+    await page.mouse.move(95, 26);
+    await page.mouse.down();
+    await page.mouse.move(215, 27, { steps: 8 });
+    expect((await drawer.boundingBox())!.x).toBeGreaterThan(100);
+    await page.mouse.up();
+    await expect(drawer).toHaveCount(0);
+  }
+  await expect(page.getByTestId("solo-focus-B")).toHaveAttribute("aria-pressed", "true");
+  await page.getByTestId("lobby-deck-deck-gardevoir-ex").click();
+  if (mobile) await page.keyboard.press("Escape");
+  await expect(page.getByTestId("solo-focus-A")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("Battle preview, pointer drag cancellation and settings", async ({ page }, info) => {
+  const mobile = info.project.name.includes("mobile");
+  await completeGuestOnboarding(page);
+  await page.getByTestId("home-mode-solo_mirror").click();
+  if (mobile) await page.getByTestId("lobby-deck-deck-charizard-ex").click();
+  await page.getByTestId("launch-match-btn").click();
+  await completePreMatchToBattle(page, true);
+  const hand = page.getByTestId("player-hand").locator("[data-card-print-id]");
+  const count = await hand.count();
+  const card = hand.first();
+  const rect = (await card.boundingBox())!;
+  if (mobile) {
+    const session = await page.context().newCDPSession(page);
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x: rect.x + 12, y: rect.y + 25 }],
+    });
+    await expect(page.getByTestId("card-zoom-modal")).toBeVisible();
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  } else await card.click({ button: "right" });
+  await expect(page.getByTestId("card-zoom-modal")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.mouse.move(rect.x + 12, rect.y + 25);
+  await page.mouse.down();
+  await page.mouse.move(rect.x + 12, rect.y - 115, { steps: 10 });
+  await expect(page.getByTestId("drag-preview")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(page.getByTestId("drag-preview")).toHaveCount(0);
+  await expect(hand).toHaveCount(count);
+  await page.getByRole("button", { name: "对战设置" }).click();
+  await page.getByLabel("招式二次确认").check();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "对战设置" }).click();
+  await expect(page.getByLabel("招式二次确认")).toBeChecked();
+  await page.keyboard.press("Escape");
+  const energy = page
+    .getByTestId("player-hand")
+    .locator('.opd-playable-glow[data-card-name^="基本"][data-card-name$="能量"]')
+    .first();
+  if (await energy.count()) {
+    await energy.scrollIntoViewIfNeeded();
+    const box = (await energy.boundingBox())!;
+    const target = (await page.locator('[data-field-slot="0"]').boundingBox())!;
+    const x = box.x + 18,
+      y = box.y + 25;
+    const tx = target.x + target.width / 2,
+      ty = target.y + target.height / 2;
+    if (mobile) {
+      const touch = await page.context().newCDPSession(page);
+      await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+      for (let i = 1; i <= 8; i++)
+        await touch.send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: [{ x: x + ((tx - x) * i) / 8, y: y + ((ty - y) * i) / 8 }],
+        });
+      await expect(page.locator('[data-field-slot="0"]')).toHaveAttribute("data-aiming", "true");
+      await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    } else {
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(tx, ty, { steps: 10 });
+      await expect(page.locator('[data-field-slot="0"]')).toHaveAttribute("data-aiming", "true");
+      await page.mouse.up();
+    }
+    await expect(hand).toHaveCount(count - 1);
+  }
 });

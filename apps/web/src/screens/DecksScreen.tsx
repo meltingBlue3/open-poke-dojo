@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { CARD_CATALOG, exportDeckCode, parseDeckCode, type Format } from "@open-poke-dojo/cards";
 import { UiIcon } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
@@ -62,12 +62,23 @@ export function DecksScreen() {
   const showToast = useDojoStore((s) => s.showToast);
 
   const { data: decks } = useDecksQuery();
+  const [exporting, setExporting] = useState<{ name: string; code: string } | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [importName, setImportName] = useState("导入卡组");
   const [importFormat, setImportFormat] = useState<Format>("standard");
   const [importCode, setImportCode] = useState("");
   const [importError, setImportError] = useState<string | null>(null);
 
+  useEffect(() => {
+    const dismiss = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setExporting(null);
+        setImportOpen(false);
+      }
+    };
+    window.addEventListener("keydown", dismiss);
+    return () => window.removeEventListener("keydown", dismiss);
+  }, []);
   const handleImport = () => {
     try {
       const parsed = parseDeckCode(importCode, CARD_CATALOG);
@@ -216,8 +227,7 @@ export function DecksScreen() {
                   title="导出代码"
                   onClick={async () => {
                     try {
-                      await navigator.clipboard.writeText(exportDeckCode(deck.cards));
-                      showToast("已复制卡组代码");
+                      setExporting({ name: deck.name, code: exportDeckCode(deck.cards) });
                     } catch {
                       showToast("当前卡组内容无法导出代码");
                     }
@@ -240,6 +250,52 @@ export function DecksScreen() {
         })}
       </div>
 
+      {exporting && (
+        <div className="notice-shade" onClick={() => setExporting(null)}>
+          <section
+            className="card-box"
+            role="dialog"
+            aria-label="导出代码"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="box-hd">
+              <h3>{exporting.name}</h3>
+              <button className="ico-btn" aria-label="关闭导出" onClick={() => setExporting(null)}>
+                <UiIcon name="close" />
+              </button>
+            </div>
+            <textarea
+              readOnly
+              aria-label="卡组代码"
+              style={{
+                width: "100%",
+                padding: 12,
+                fontSize: 13,
+                background: "var(--surface2)",
+                borderRadius: 12,
+                marginBottom: 10,
+              }}
+              rows={5}
+              value={exporting.code}
+              onFocus={(e) => e.currentTarget.select()}
+            />
+            <button
+              className="btn btn-y btn-full"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(exporting.code);
+                  setExporting(null);
+                  showToast("已复制卡组代码");
+                } catch {
+                  showToast("请选中卡组代码手动复制");
+                }
+              }}
+            >
+              复制代码
+            </button>
+          </section>
+        </div>
+      )}
       {importOpen && (
         <div
           role="dialog"

@@ -80,12 +80,16 @@ export function BattlePromptModals({
 }: BattlePromptModalsProps) {
   const prompt: PlayerPrompt | null = envelope.prompt;
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("all");
   const [selectedStrings, setSelectedStrings] = useState<string[]>([]);
   const [selectedNumbers, setSelectedNumbers] = useState<number[]>([]);
   const [allocations, setAllocations] = useState<number[]>([]);
   const [orderedOptions, setOrderedOptions] = useState<number[]>([]);
 
   useEffect(() => {
+    setSearch("");
+    setCategory("all");
     setSelectedStrings([]);
     setSelectedNumbers([]);
     if (prompt?.kind === "allocate_counters") {
@@ -468,8 +472,15 @@ export function BattlePromptModals({
           });
 
     const legalRefs = new Set(prompt.options.map(String));
-    const selectableList = candidates.filter((c) => legalRefs.has(c.searchRef));
-    const readonlyList = candidates.filter((c) => !legalRefs.has(c.searchRef));
+    const visible = candidates.filter((c) => {
+      const card = c.print === null ? undefined : CARD_CATALOG[c.print];
+      return (
+        (category === "all" || card?.category === category) &&
+        (card?.name ?? c.fallbackLabel).includes(search.trim())
+      );
+    });
+    const selectableList = visible.filter((c) => legalRefs.has(c.searchRef));
+    const readonlyList = visible.filter((c) => !legalRefs.has(c.searchRef));
 
     return (
       <div
@@ -547,6 +558,19 @@ export function BattlePromptModals({
               gap: 16,
             }}
           >
+            <div className="search-tools">
+              <input
+                aria-label="搜索候选卡牌"
+                placeholder="搜索卡名"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+              {["all", "pokemon", "trainer", "energy"].map((id, i) => (
+                <button key={id} aria-pressed={category === id} onClick={() => setCategory(id)}>
+                  {["全部", "宝可梦", "训练家", "能量"][i]}
+                </button>
+              ))}
+            </div>
             <div>
               <div
                 style={{ fontSize: 12, fontWeight: 800, color: "var(--mint-d)", marginBottom: 8 }}

@@ -9,7 +9,7 @@ import {
   standardPlayableContent,
   type Format,
 } from "@open-poke-dojo/cards";
-import { CardBackSvg, CardFace, UiIcon } from "@open-poke-dojo/ui";
+import { CardBackSvg, CardFace, UiIcon, EnergyIcon, getAttributeMeta } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
 import { useCatalogQuery, useDecksQuery } from "../services/queries";
 import { useIsMobile } from "../hooks/useViewport";
@@ -36,6 +36,7 @@ export function DeckBuilderScreen() {
   const [mobileTab, setMobileTab] = useState<"deck" | "catalog">("deck");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [search, setSearch] = useState("");
+  const [attribute, setAttribute] = useState<number | null>(null);
   const [catFilter, setCatFilter] = useState<"all" | "pokemon" | "trainer" | "energy">("all");
 
   // Test Hand Simulator Modal state
@@ -58,13 +59,14 @@ export function DeckBuilderScreen() {
     const q = search.trim().toLowerCase();
     return catalog
       .filter((card) => {
+        if (attribute !== null && card.attribute !== attribute) return false;
         if (catFilter !== "all" && card.category !== catFilter) return false;
         if (q && !card.name.toLowerCase().includes(q) && !String(card.printId).includes(q))
           return false;
         return true;
       })
       .sort(byShowcase);
-  }, [catalog, catFilter, search]);
+  }, [catalog, catFilter, search, attribute]);
 
   if (!deck || !legality || !breakdown) {
     return (
@@ -153,7 +155,10 @@ export function DeckBuilderScreen() {
             <button
               key={c.id}
               type="button"
-              onClick={() => setCatFilter(c.id)}
+              onClick={() => {
+                setCatFilter(c.id);
+                setAttribute(null);
+              }}
               style={{
                 border: "none",
                 borderRadius: 9,
@@ -171,6 +176,20 @@ export function DeckBuilderScreen() {
         </div>
       </div>
 
+      {catFilter !== "trainer" && (
+        <div className="search-tools">
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((code) => (
+            <button
+              key={code}
+              aria-label={getAttributeMeta(code).label}
+              aria-pressed={attribute === code}
+              onClick={() => setAttribute(attribute === code ? null : code)}
+            >
+              <EnergyIcon code={code} size={20} />
+            </button>
+          ))}
+        </div>
+      )}
       <div
         style={{
           display: "grid",

@@ -1,6 +1,7 @@
 import { MobileStatus } from "../components/Brand";
 import "./battle.css";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useBattleGesture, DragPreview } from "../hooks/useBattleGesture";
+import { useEffect, useMemo, useState } from "react";
 import type { Action } from "@open-poke-dojo/engine";
 import { CARD_CATALOG, type CardCatalogEntry } from "@open-poke-dojo/cards";
 import { CardBackSvg, CardFace, getPlaymatTheme, TrainerAvatar, UiIcon } from "@open-poke-dojo/ui";
@@ -92,6 +93,14 @@ export function BattleScreen() {
   const setZoomCard = useDojoStore((s) => s.setZoomCard);
 
   const [selected, setSelected] = useState<SelectedSubject>(null);
+  const [system, setSystem] = useState<"settings" | "concede" | null>(null);
+  const [askAttack, setAskAttack] = useState(false);
+  const [confirmAttack, setConfirmAttack] = useState<Action | null>(null);
+  const [aim, setAim] = useState(true);
+  const [hoverPrint, setHoverPrint] = useState<number | null>(null);
+  const [logFilter, setLogFilter] = useState("全部");
+  const [peek, setPeek] = useState(false);
+  const updateSettings = useDojoStore((s) => s.updateSettings);
   const [sidebarTab, setSidebarTab] = useState<"detail" | "log">("detail");
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [zoneModal, setZoneModal] = useState<{ title: string; prints: number[] } | null>(null);
@@ -99,9 +108,6 @@ export function BattleScreen() {
   const [costTrayCardRef, setCostTrayCardRef] = useState<string | null>(null);
   const [costTrayDiscards, setCostTrayDiscards] = useState<string[]>([]);
   const [attackAnim, setAttackAnim] = useState<"self" | "opp" | null>(null);
-  const [draggedHandRef, setDraggedHandRef] = useState<string | null>(null);
-  const handSwipeStart = useRef<{ x: number; y: number } | null>(null);
-
   // Step local AI seat cleanly (remote AI runs on server)
   useEffect(() => {
     if (
@@ -123,7 +129,7 @@ export function BattleScreen() {
   useEffect(() => {
     if (!zoneModal && !retreatModalOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !useDojoStore.getState().zoomCard) {
         setZoneModal(null);
         setRetreatModalOpen(false);
       }
@@ -152,6 +158,11 @@ export function BattleScreen() {
   const obsVersion = env?.observerVersion ?? -1;
   useEffect(() => {
     setSelected(null);
+    setHoverPrint(null);
+    setMobileSheetOpen(false);
+    setPeek(false);
+    setConfirmAttack(null);
+    setSystem(null);
     setCostTrayCardRef(null);
     setCostTrayDiscards([]);
     setRetreatModalOpen(false);
@@ -184,7 +195,65 @@ export function BattleScreen() {
     return refs;
   }, [legalActions]);
 
-  const activeHandRef = draggedHandRef ?? (selected?.kind === "hand" ? selected.ref : null);
+  const gesture = useBattleGesture(
+    isMobile,
+    obsVersion,
+    seat,
+    account.settings.dragSensitivity,
+    playableHandRefs,
+  );
+  const { drag } = gesture;
+  useEffect(() => {
+    const escape = (event: KeyboardEvent) => {
+      if (
+        event.key !== "Escape" ||
+        useDojoStore.getState().zoomCard ||
+        zoneModal ||
+        retreatModalOpen
+      )
+        return;
+      gesture.cancel();
+      if (system) {
+        setSystem(null);
+        return;
+      }
+      if (confirmAttack) {
+        setConfirmAttack(null);
+        return;
+      }
+      if (peek) {
+        setPeek(false);
+        return;
+      }
+      if (costTrayCardRef) setCostTrayCardRef(null);
+      else if (mobileSheetOpen) setMobileSheetOpen(false);
+      else setSelected(null);
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  });
+  const canPeek =
+    !!env?.view.prompt &&
+    ["select_cards", "prize"].includes(env.view.prompt.kind) &&
+    !controlsLocked;
+  useEffect(() => {
+    if (!canPeek) return;
+    const toggle = (event: KeyboardEvent) => {
+      if (
+        event.key === "Tab" &&
+        !event.altKey &&
+        !event.ctrlKey &&
+        !useDojoStore.getState().zoomCard &&
+        !(event.target instanceof HTMLInputElement)
+      ) {
+        event.preventDefault();
+        setPeek((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", toggle);
+    return () => window.removeEventListener("keydown", toggle);
+  }, [canPeek]);
+  const activeHandRef = drag?.ref ?? (selected?.kind === "hand" ? selected.ref : null);
   const validFieldTargets = useMemo(() => {
     const targets = new Map<number, Action>();
     if (!activeHandRef) return targets;
@@ -279,7 +348,10 @@ export function BattleScreen() {
       return;
     }
     setCostTrayCardRef(null);
-    if (isMobile) setMobileSheetOpen(true);
+    if (isMobile) {
+      setSidebarTab("detail");
+      setMobileSheetOpen(true);
+    }
   };
 
   const handleSelfFieldClick = (slot: number, printId: number) => {
@@ -289,7 +361,10 @@ export function BattleScreen() {
       return;
     }
     setSelected({ kind: "field", owner: "self", slot, printId });
-    if (isMobile) setMobileSheetOpen(true);
+    if (isMobile) {
+      setSidebarTab("detail");
+      setMobileSheetOpen(true);
+    }
   };
 
   /**
@@ -385,7 +460,7 @@ export function BattleScreen() {
                   type="button"
                   data-testid={`attack-btn-${atk.id}`}
                   disabled={!legal}
-                  onClick={() => legal && fireAction(legal)}
+                  onClick={() => legal && (askAttack ? setConfirmAttack(legal) : fireAction(legal))}
                   style={{
                     width: "100%",
                     border: "none",
@@ -856,8 +931,42 @@ export function BattleScreen() {
       ))}
     </div>
   );
+  const logView = (
+    <>
+      <div className="battle-log-filter">
+        <b>日志</b>
+        {["全部", "招式", "用牌"].map((filter) => (
+          <button
+            key={filter}
+            aria-pressed={logFilter === filter}
+            onClick={() => setLogFilter(filter)}
+          >
+            {filter}
+          </button>
+        ))}
+      </div>
+      {[...activeMatch.logs]
+        .reverse()
+        .filter(
+          (log) =>
+            logFilter === "全部" ||
+            (logFilter === "招式"
+              ? /宣告攻击|点伤害|伤害指示物/
+              : /使用 |弃置 |展示 |放逐至|收回|交替场上/
+            ).test(log.text),
+        )
+        .map((log) => (
+          <p key={log.id}>
+            <b>第 {log.turn} 回合</b> {log.text}
+          </p>
+        ))}
+    </>
+  );
   const controls = (
     <div className="match-controls">
+      <button aria-label="对战设置" onClick={() => setSystem("settings")}>
+        <UiIcon name="settings" size={14} />
+      </button>
       {timers && (
         <b data-testid="battle-timers">
           {formatClock(timers[seat])} / {formatClock(timers[oppSeat])}
@@ -912,6 +1021,43 @@ export function BattleScreen() {
     <div
       className={isMobile ? "match mobile-match" : "match web-match"}
       data-testid="battle-screen"
+      onPointerOver={(e) => {
+        if (isMobile || !account.settings.hoverPreview || drag || selected) return;
+        const face = (e.target as Element).closest<HTMLElement>(".mat [data-card-print-id]");
+        setHoverPrint(face ? Number(face.dataset.cardPrintId) : null);
+      }}
+      onPointerLeave={() => setHoverPrint(null)}
+      onPointerDownCapture={(e) => {
+        setHoverPrint(null);
+        gesture.start(e);
+      }}
+      onPointerUpCapture={(event) => {
+        if (!drag || !gesture.hasPointer() || !event.isPrimary || event.button !== 0) return;
+        gesture.cancel();
+        if (drag.blocked || controlsLocked) return;
+        const slot = document
+          .elementFromPoint(event.clientX, event.clientY)
+          ?.closest<HTMLElement>("[data-field-slot]");
+        const action = slot ? validFieldTargets.get(Number(slot.dataset.fieldSlot)) : undefined;
+        if (action) fireAction(action);
+        else if (drag.ready) {
+          if (directHandAction) fireAction(directHandAction);
+          else if (!slot && validFieldTargets.size === 1) {
+            const only = Array.from(validFieldTargets.values())[0]!;
+            if (only.kind === "attach" || only.kind === "evolve" || only.kind === "tool")
+              fireAction(only);
+            else handleSelectHandCard(drag.ref, drag.print);
+          } else handleSelectHandCard(drag.ref, drag.print);
+        }
+      }}
+      onContextMenu={(e) => {
+        const el = (e.target as Element).closest<HTMLElement>("[data-card-print-id]");
+        if (!el) return;
+        e.preventDefault();
+        gesture.cancel();
+        const card = CARD_CATALOG[Number(el.dataset.cardPrintId)];
+        if (card) setZoomCard(card);
+      }}
       data-battle-window={view.window}
       data-battle-turn={view.turn}
       data-battle-current={view.current ?? ""}
@@ -924,6 +1070,19 @@ export function BattleScreen() {
         backgroundColor: "var(--navy)",
       }}
     >
+      {selected?.kind === "hand" && !drag && !mobileSheetOpen && validFieldTargets.size > 0 && (
+        <button className="target-cancel" onClick={() => setSelected(null)}>
+          选择高亮目标 · 取消
+        </button>
+      )}
+      {drag && (
+        <DragPreview
+          aim={aim}
+          drag={drag}
+          locked={drag.target !== null && validFieldTargets.has(drag.target)}
+          needsTarget={validFieldTargets.size > 0}
+        />
+      )}
       {/* Left / Main Battle Board (overflow: clip strictly enforced) */}
       <div
         data-testid="battle-board-root"
@@ -1054,7 +1213,7 @@ export function BattleScreen() {
               )}
               <button
                 type="button"
-                onClick={concedeMatch}
+                onClick={() => setSystem("concede")}
                 style={{
                   border: "1px solid var(--coral)",
                   borderRadius: 8,
@@ -1114,7 +1273,10 @@ export function BattleScreen() {
                       slot: idx + 1,
                       printId: mon.print,
                     });
-                    if (isMobile) setMobileSheetOpen(true);
+                    if (isMobile) {
+                      setSidebarTab("detail");
+                      setMobileSheetOpen(true);
+                    }
                   }}
                 />
               );
@@ -1141,7 +1303,10 @@ export function BattleScreen() {
                           : 0;
                       if (p) {
                         setSelected({ kind: "field", owner: "opp", slot: 0, printId: p });
-                        if (isMobile) setMobileSheetOpen(true);
+                        if (isMobile) {
+                          setSidebarTab("detail");
+                          setMobileSheetOpen(true);
+                        }
                       }
                     }}
                   />
@@ -1206,16 +1371,6 @@ export function BattleScreen() {
             backgroundImage: `radial-gradient(#ffffff4d 1.5px,transparent 1.6px),${playmat.playerGradient}`,
             color: playmat.textColor,
           }}
-          onDragOver={(e) => {
-            if (draggedHandRef && directHandAction) e.preventDefault();
-          }}
-          onDrop={(e) => {
-            e.preventDefault();
-            if (draggedHandRef && directHandAction) {
-              fireAction(directHandAction);
-            }
-            setDraggedHandRef(null);
-          }}
         >
           {/* Frosted Drop Zone Hint */}
           {!controlsLocked && directHandAction && activeHandRef && (
@@ -1259,15 +1414,8 @@ export function BattleScreen() {
             {selfActiveEntity && CARD_CATALOG[selfActiveEntity.print] && (
               <div
                 className={attackAnim === "self" ? "opd-lunge-up" : ""}
-                onDragOver={(e) => {
-                  if (validFieldTargets.has(0)) e.preventDefault();
-                }}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  const act = validFieldTargets.get(0);
-                  if (act) fireAction(act);
-                  setDraggedHandRef(null);
-                }}
+                data-field-slot={0}
+                data-aiming={drag?.target === 0 && validFieldTargets.has(0)}
               >
                 <CardFace
                   card={CARD_CATALOG[selfActiveEntity.print]!}
@@ -1292,15 +1440,8 @@ export function BattleScreen() {
               return (
                 <div
                   key={`sb-${idx}`}
-                  onDragOver={(e) => {
-                    if (validFieldTargets.has(targetSlot)) e.preventDefault();
-                  }}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    const act = validFieldTargets.get(targetSlot);
-                    if (act) fireAction(act);
-                    setDraggedHandRef(null);
-                  }}
+                  data-field-slot={targetSlot}
+                  data-aiming={drag?.target === targetSlot && validFieldTargets.has(targetSlot)}
                 >
                   <CardFace
                     card={entry}
@@ -1329,7 +1470,10 @@ export function BattleScreen() {
               <b>手牌 {selfPlayer.handCount}</b>
               <button
                 data-testid="mobile-battle-drawer-btn"
-                onClick={() => setMobileSheetOpen(true)}
+                onClick={() => {
+                  setSidebarTab("log");
+                  setMobileSheetOpen(true);
+                }}
               >
                 <UiIcon name="log" size={14} />
                 {isSpectator ? "牌面与日志" : "操作与日志"}
@@ -1381,41 +1525,8 @@ export function BattleScreen() {
                         <div
                           key={item.ref}
                           data-testid={`hand-card-slot-${idx}`}
-                          draggable={isPlayable}
-                          onDragStart={() => {
-                            setDraggedHandRef(item.ref);
-                            setSelected({ kind: "hand", ref: item.ref, printId: item.print });
-                          }}
-                          onDragEnd={() => setDraggedHandRef(null)}
-                          onTouchStart={(e) => {
-                            const t = e.touches[0];
-                            if (t) handSwipeStart.current = { x: t.clientX, y: t.clientY };
-                          }}
-                          onTouchCancel={() => {
-                            handSwipeStart.current = null;
-                          }}
-                          onTouchEnd={(e) => {
-                            const start = handSwipeStart.current;
-                            const end = e.changedTouches[0];
-                            if (start && end && isPlayable) {
-                              const dx = end.clientX - start.x;
-                              const dy = end.clientY - start.y;
-                              const threshold = Math.round(48 / account.settings.dragSensitivity);
-                              if (-dy > threshold && -dy > Math.abs(dx) * 1.4) {
-                                const direct = legalActions.find(
-                                  (a) =>
-                                    (a.kind === "play" && a.card === item.ref) ||
-                                    (a.kind === "stadium" && a.card === item.ref) ||
-                                    (a.kind === "trainer" &&
-                                      a.cards.length === 1 &&
-                                      a.cards[0] === item.ref),
-                                );
-                                if (direct) fireAction(direct);
-                                else handleSelectHandCard(item.ref, item.print);
-                              }
-                            }
-                            handSwipeStart.current = null;
-                          }}
+                          data-hand-ref={item.ref}
+                          data-dragging={drag?.ref === item.ref}
                           style={{
                             flexShrink: 0,
                             marginLeft: idx ? handStep - handW : 0,
@@ -1462,7 +1573,7 @@ export function BattleScreen() {
                 data-testid="concede-btn"
                 title="结束并结算"
                 aria-label="结束并结算"
-                onClick={concedeMatch}
+                onClick={() => setSystem("concede")}
               >
                 <svg
                   width="16"
@@ -1482,6 +1593,10 @@ export function BattleScreen() {
           <section className="table-inspect">
             {selected ? (
               renderDetailPanel()
+            ) : hoverPrint && CARD_CATALOG[hoverPrint] && !drag ? (
+              <div style={{ margin: "auto" }}>
+                <CardFace card={CARD_CATALOG[hoverPrint]!} width={202} density="full" />
+              </div>
             ) : (
               <button
                 className="link-btn"
@@ -1499,14 +1614,7 @@ export function BattleScreen() {
               </button>
             )}
           </section>
-          <section className="table-log">
-            <h3>日志</h3>
-            {[...activeMatch.logs].reverse().map((log) => (
-              <p key={log.id}>
-                <b>第 {log.turn} 回合</b> {log.text}
-              </p>
-            ))}
-          </section>
+          <section className="table-log">{logView} </section>
         </aside>
       )}
       {/* Mobile Bottom Sheet Drawer */}
@@ -1567,7 +1675,7 @@ export function BattleScreen() {
                 {!isSpectator && (
                   <button
                     type="button"
-                    onClick={concedeMatch}
+                    onClick={() => setSystem("concede")}
                     style={{
                       border: "none",
                       background: "none",
@@ -1594,22 +1702,7 @@ export function BattleScreen() {
               {sidebarTab === "detail" ? (
                 renderDetailPanel()
               ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  {[...activeMatch.logs].reverse().map((log) => (
-                    <div
-                      key={log.id}
-                      style={{
-                        padding: "8px 10px",
-                        borderRadius: 10,
-                        backgroundColor: "var(--surface2)",
-                        fontSize: 12,
-                      }}
-                    >
-                      <strong style={{ color: "var(--blue)", marginRight: 6 }}>T{log.turn}</strong>
-                      {log.text}
-                    </div>
-                  ))}
-                </div>
+                <div className="table-log">{logView}</div>
               )}
             </div>
           </div>
@@ -1951,15 +2044,121 @@ export function BattleScreen() {
         </div>
       )}
 
+      {(system || confirmAttack) && (
+        <div
+          className="notice-shade"
+          onClick={() => {
+            setSystem(null);
+            setConfirmAttack(null);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            className="card-box battle-system"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="box-hd">
+              <h3>
+                {system === "settings"
+                  ? "对战设置"
+                  : system === "concede"
+                    ? "确认结束并结算？"
+                    : "确认使用招式？"}
+              </h3>
+              <button
+                aria-label="关闭"
+                className="ico-btn"
+                onClick={() => {
+                  setSystem(null);
+                  setConfirmAttack(null);
+                }}
+              >
+                <UiIcon name="close" />
+              </button>
+            </div>
+            {system === "settings" ? (
+              <>
+                <label>
+                  快速动画
+                  <input
+                    type="checkbox"
+                    checked={account.settings.animationSpeed === "fast"}
+                    onChange={(e) =>
+                      updateSettings({ animationSpeed: e.target.checked ? "fast" : "standard" })
+                    }
+                  />
+                </label>
+                <label>
+                  招式二次确认
+                  <input
+                    type="checkbox"
+                    checked={askAttack}
+                    onChange={(e) => setAskAttack(e.target.checked)}
+                  />
+                </label>
+                <label>
+                  拖动瞄准线
+                  <input type="checkbox" checked={aim} onChange={(e) => setAim(e.target.checked)} />
+                </label>
+              </>
+            ) : (
+              <div className="res-acts">
+                <button
+                  className="btn btn-ghost"
+                  onClick={() => {
+                    setSystem(null);
+                    setConfirmAttack(null);
+                  }}
+                >
+                  取消
+                </button>
+                <button
+                  className="btn btn-y"
+                  data-testid="confirm-battle-action"
+                  onClick={() => {
+                    if (system === "concede" && !isSpectator) concedeMatch();
+                    else if (confirmAttack && legalActions.includes(confirmAttack))
+                      fireAction(confirmAttack);
+                    setConfirmAttack(null);
+                    setSystem(null);
+                  }}
+                >
+                  {system === "concede" ? "确认投降" : "使用招式"}
+                </button>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+      {canPeek && (
+        <button className="peek-button" data-testid="peek-board" onClick={() => setPeek(!peek)}>
+          {peek ? "返回选择" : "查看场上"}
+        </button>
+      )}
+      {peek && canPeek && (
+        <div
+          className="peek-shield"
+          onClick={(e) => {
+            const cardEl = document
+              .elementsFromPoint(e.clientX, e.clientY)
+              .find((el) => el.matches(".mat [data-card-print-id]"));
+            const card = CARD_CATALOG[Number(cardEl?.getAttribute("data-card-print-id"))];
+            if (card) setZoomCard(card);
+          }}
+        />
+      )}
       {/* Live Engine Prompt Modals (never shown to spectators or when paused on unresolved ruling) */}
       {!controlsLocked && (
-        <BattlePromptModals
-          seat={seat}
-          envelope={env}
-          cardBackId={account.cosmetics.cardBackId}
-          isMobile={isMobile}
-          onSubmitDecision={(dec) => void dispatchBattleDecision(seat, dec)}
-        />
+        <div hidden={peek && canPeek}>
+          <BattlePromptModals
+            seat={seat}
+            envelope={env}
+            cardBackId={account.cosmetics.cardBackId}
+            isMobile={isMobile}
+            onSubmitDecision={(dec) => void dispatchBattleDecision(seat, dec)}
+          />
+        </div>
       )}
     </div>
   );

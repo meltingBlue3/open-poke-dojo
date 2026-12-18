@@ -219,7 +219,18 @@ export function LoginScreen() {
           }}
           onClick={() => setPreview(null)}
         >
-          <img src={imageUrl(preview)!} alt={showcase.find(([id]) => id === preview)?.[1]} />
+          <img
+            onPointerMove={(event) => {
+              const el = event.currentTarget;
+              const r = el.getBoundingClientRect();
+              el.style.transform = `perspective(1100px) rotateX(${(0.5 - (event.clientY - r.top) / r.height) * 16}deg) rotateY(${((event.clientX - r.left) / r.width - 0.5) * 18}deg)`;
+            }}
+            onPointerLeave={(e) => {
+              e.currentTarget.style.transform = "";
+            }}
+            src={imageUrl(preview)!}
+            alt={showcase.find(([id]) => id === preview)?.[1]}
+          />
         </button>
       )}
     </div>

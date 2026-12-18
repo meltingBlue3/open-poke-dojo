@@ -11,6 +11,7 @@ import { CARD_CATALOG } from "@open-poke-dojo/cards";
 export function HomeScreen() {
   const isMobile = useIsMobile();
   const account = useDojoStore((s) => s.account);
+  const openProfile = useDojoStore((s) => s.openProfile);
   const setRoute = useDojoStore((s) => s.setRoute);
   const openLobbyWithMode = useDojoStore((s) => s.openLobbyWithMode);
   const updateProfile = useDojoStore((s) => s.updateProfile);
@@ -110,13 +111,19 @@ export function HomeScreen() {
     <section className="card-box">
       <div className="box-hd">
         <h3>近期练牌</h3>
-        <button className="link-btn" onClick={() => setRoute("profile")}>
+        <button className="link-btn" onClick={() => openProfile("history")}>
           全部战绩
         </button>
       </div>
       <div className="match-list">
         {history.slice(0, isMobile ? 2 : 3).map((h) => (
-          <div key={h.id} className="mrow">
+          <div
+            key={h.id}
+            className="mrow"
+            onClick={(e) => {
+              if (!(e.target as Element).closest("[data-card-print-id]")) openProfile("history", h);
+            }}
+          >
             <span className={`mres ${h.result === "win" ? "w" : h.result === "loss" ? "l" : "s"}`}>
               {h.result === "win" ? "胜" : h.result === "loss" ? "负" : "平"}
             </span>
@@ -128,9 +135,9 @@ export function HomeScreen() {
                 onClick={() => setZoomCard(CARD_CATALOG[h.keyCardPrintIds[0]!]!)}
               />
             )}
-            <div className="minfo">
+            <button className="minfo" data-testid={"recent-" + h.id}>
               <b>{h.opponentName}</b>
-            </div>
+            </button>
             <span className="mscore">
               {h.prizeScore.A} : {h.prizeScore.B}
             </span>
