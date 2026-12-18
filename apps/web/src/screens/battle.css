@@ -1,0 +1,608 @@
+.match {
+  flex: none;
+}
+.mat {
+  isolation: isolate;
+}
+.table-half {
+  position: relative;
+  background-size:
+    22px 22px,
+    auto;
+}
+.opponent {
+  flex: 0 0 44.5%;
+}
+.own {
+  flex: 1;
+}
+.table-bench,
+.table-active,
+.table-hand,
+.opponent-hand {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  left: 50%;
+  translate: -50% 0;
+}
+.table-bench {
+  gap: 14px;
+}
+.table-bench i,
+.prize-slot {
+  aspect-ratio: 1/1.3967;
+  border: 1.3px dashed #ffffffd1;
+  border-radius: 7px;
+  background: #ffffff29;
+}
+.prize-slot:not(:empty) {
+  border: 0;
+}
+.opponent .table-bench {
+  bottom: 189px;
+}
+.own .table-bench {
+  top: 192px;
+}
+.opponent .table-active {
+  bottom: 16px;
+}
+.own .table-active {
+  top: 16px;
+}
+.opponent-hand {
+  top: -74px;
+}
+.opponent-hand > * + * {
+  margin-left: -46px;
+}
+.table-prizes,
+.table-piles {
+  position: absolute;
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+.table-prizes {
+  grid-template-columns: repeat(2, auto);
+}
+.opponent .table-prizes {
+  top: 60px;
+  right: 24px;
+}
+.own .table-prizes {
+  left: 24px;
+  top: 210px;
+}
+.table-prizes:before,
+.web-match .table-piles:before {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  font-weight: 800;
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #1b2a4a99;
+  color: white;
+  white-space: nowrap;
+}
+.table-prizes:before {
+  content: "奖赏 " attr(data-count);
+}
+.web-match .table-piles:before {
+  content: "牌库 " attr(data-count);
+}
+.web-match .table-piles {
+  gap: 32px;
+}
+.web-match .table-piles button:before {
+  content: "弃牌 " attr(data-count);
+  width: max-content;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  font-weight: 800;
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #1b2a4a99;
+  color: white;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.web-match .table-piles button {
+  overflow: visible !important;
+}
+.opponent .table-piles {
+  left: 28px;
+  top: 64px;
+}
+.own .table-piles {
+  right: 28px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+}
+.table-mid {
+  position: relative;
+  z-index: 12;
+  box-shadow: 0 0 0 2px white;
+}
+.turn-badge {
+  position: absolute;
+  left: calc(50% - 316px);
+  top: 50%;
+  translate: 0 -50%;
+  border-radius: 999px;
+  font-weight: 900;
+  background: white;
+  color: #09815a;
+  padding: 9px 16px;
+  font-size: 14px;
+  box-shadow: 0 4px 14px #16244118;
+}
+.turn-badge:before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 6px;
+}
+.endbtn {
+  position: absolute;
+  left: calc(50% + 204px);
+  top: -24px;
+  width: 118px;
+  height: 48px;
+  border-radius: 24px;
+  border: 3px solid #fff;
+  background: linear-gradient(#ffd75e, #ffb800);
+  font-weight: 900;
+  font-size: 16px;
+  color: var(--navy);
+  box-shadow:
+    0 4px 0 #c98a00,
+    0 8px 16px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  z-index: 20;
+  transition:
+    transform 0.12s,
+    filter 0.12s;
+}
+.endbtn:hover:not(:disabled) {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+.endbtn:disabled {
+  background: #d7dde8;
+  color: #8a94a8;
+  box-shadow: 0 4px 0 #b6bfce;
+  cursor: not-allowed;
+}
+
+.table-hand {
+  top: 308px;
+  width: 680px;
+  z-index: 10;
+}
+.table-hand [data-testid="player-hand"] {
+  padding: 20px 12px 8px !important;
+  scrollbar-width: none;
+}
+.web-match [data-testid^="hand-card-slot-"]:hover {
+  z-index: 30 !important;
+  transform: translateY(-16px) !important;
+}
+.seat-info,
+.battle-tools,
+.match-controls,
+.action-strip,
+.hand-bar,
+.mobile-players {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.battle-tools,
+.hand-bar,
+.mobile-players {
+  justify-content: space-between;
+}
+.battle-tools {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.match-controls {
+  font-size: 12px;
+  flex: 1;
+  justify-content: flex-end;
+}
+.match-controls b {
+  margin-right: auto;
+  border-radius: 20px;
+  padding: 3px 8px;
+  background: #eaf0fa;
+}
+.battle-tools button,
+.match-controls button,
+.hand-bar button {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 6px 9px;
+  background: #ffffffcc;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.table-players {
+  padding: 8px 12px;
+  display: grid;
+  gap: 6px;
+}
+.seat-info {
+  font-size: 13px;
+}
+.seat-info small {
+  display: block;
+  color: var(--ink2);
+  font-size: 11px;
+}
+.remaining-prizes {
+  margin-left: auto;
+  display: flex;
+  gap: 3px;
+}
+.remaining-prizes i {
+  height: 12px;
+  width: 8px;
+  border-radius: 2px;
+}
+.action-strip {
+  background: #f6f8fc;
+  border-block: 1px solid var(--line);
+  padding: 7px 12px;
+  gap: 5px;
+}
+.action-strip span {
+  flex: 1;
+  text-align: center;
+  background: #e9eff6;
+  border-radius: 10px;
+  color: var(--ink2);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px;
+}
+.action-strip .available {
+  background: #def7ec;
+  color: #087d56;
+}
+.table-inspect {
+  flex: 1;
+  overflow: auto;
+  padding: 12px;
+  display: grid;
+}
+.table-inspect > .link-btn {
+  margin: auto;
+  color: var(--ink3);
+}
+.table-log {
+  height: 20%;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  padding: 10px 14px;
+  font-size: 12px;
+}
+.table-log h3 {
+  font-weight: 800;
+  color: var(--ink2);
+  margin-bottom: 10px;
+}
+.table-log p {
+  padding: 4px 0;
+  line-height: 1.45;
+}
+.table-log b {
+  color: var(--blue);
+}
+.mobile-match .opponent {
+  flex: 0 0 calc(50% - 36px);
+}
+.mobile-match .table-half {
+  background-size:
+    20px 20px,
+    auto;
+}
+.mobile-players {
+  padding: 0 12px;
+}
+.mobile-match .table-players {
+  padding: 0;
+}
+.mobile-match .seat-info:nth-child(2) {
+  display: none;
+}
+.mobile-match .seat-info small {
+  color: inherit;
+  font-size: 10px;
+}
+.mobile-match .match-controls {
+  flex: none;
+}
+.mobile-match .table-mid {
+  height: 60px;
+  background: #f6fbfa;
+  box-shadow:
+    inset 0 2px white,
+    inset 0 -2px white;
+  flex: none;
+}
+.mobile-match .turn-badge {
+  left: 50%;
+  translate: -50% -50%;
+  padding: 6px 9px;
+  background: #ecf2f4;
+  font-size: 11.5px;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.mobile-match .endbtn {
+  left: auto;
+  right: 10px;
+  top: 8px;
+  width: 60px;
+  height: 44px;
+  font-size: 13px;
+  line-height: 1.15;
+  border-radius: 14px;
+  border-width: 2px;
+  padding: 0 12px;
+}
+.mobile-match .opponent .table-bench {
+  bottom: 186px;
+}
+.mobile-match .own .table-bench {
+  top: 149px;
+}
+.mobile-match .table-bench {
+  gap: 7px;
+}
+.mobile-match .opponent .table-active {
+  bottom: 10px;
+}
+.mobile-match .own .table-active {
+  top: 10px;
+}
+.mobile-match .table-piles {
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+}
+.mobile-match .opponent .table-piles {
+  top: auto;
+  bottom: 66px;
+  left: calc(50% - 153px);
+}
+.mobile-match .own .table-piles {
+  bottom: auto;
+  top: 23px;
+  right: calc(50% - 155px);
+  flex-direction: row;
+}
+.mobile-match .table-prizes {
+  gap: 3px;
+}
+.mobile-match .table-prizes:before {
+  top: 100%;
+  bottom: auto;
+  background: none;
+  color: inherit;
+  font-size: 10px;
+}
+.mobile-match .opponent .table-prizes {
+  top: auto;
+  bottom: 41px;
+  right: calc(50% - 132px);
+}
+.mobile-match .own .table-prizes {
+  top: 23px;
+  left: calc(50% - 132px);
+}
+.mobile-match .table-hand {
+  top: auto;
+  bottom: 16px;
+  width: 100%;
+}
+.mobile-match .hand-bar {
+  position: absolute;
+  bottom: 130px;
+  left: 12px;
+  right: 12px;
+  font-size: 12px;
+}
+.mobile-match .m-home {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+}
+
+.mobile-match .action-strip {
+  padding: 0;
+  gap: 3px;
+  background: none;
+  border: 0;
+}
+.mobile-match .action-strip span {
+  padding: 2px 4px;
+  font-size: 11px;
+  border-radius: 5px;
+  background: #ffffffad;
+}
+.mobile-match .hand-bar b {
+  order: -1;
+}
+.mobile-match .hand-bar {
+  justify-content: start;
+}
+.mobile-match .hand-bar button {
+  margin-left: auto;
+}
+
+.mobile-match .seat-info b {
+  display: block;
+  max-width: 120px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mobile-match .match-controls {
+  gap: 4px;
+}
+.mobile-match .match-controls b {
+  font-size: 10px;
+  padding: 4px;
+}
+.web-match .seat-info > div:nth-child(2) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.web-match .seat-info b {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.table-back {
+  aspect-ratio: 1/1.3967;
+  border-radius: 0.55em;
+  flex: none;
+  border: 0.26em solid #1b3678;
+  box-shadow:
+    inset 0 0 0 0.14em rgba(255, 215, 94, 0.72),
+    0 0.12em 0.35em rgba(15, 25, 50, 0.36);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 50%, #fff 0 0.56em, #1a243a 0.58em 0.76em, transparent 0.78em),
+    linear-gradient(180deg, transparent 46.5%, #1a243a 46.5% 53.5%, transparent 53.5%),
+    radial-gradient(
+      circle at 50% 50%,
+      transparent 0 1.65em,
+      #1a243a 1.66em 1.84em,
+      transparent 1.86em
+    ),
+    conic-gradient(
+      from 0deg at 50% 50%,
+      #e63946 0 90deg,
+      #f5f7fb 90deg 270deg,
+      #e63946 270deg 360deg
+    );
+  background-size:
+    100% 100%,
+    3.6em 3.6em,
+    100% 100%,
+    3.55em 3.55em;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: #204799;
+}
+.table-back::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      transparent 2.05em,
+      rgba(82, 163, 255, 0.32) 2.5em,
+      rgba(19, 43, 104, 0.88) 4.2em
+    ),
+    repeating-conic-gradient(
+      from 15deg at 50% 50%,
+      rgba(255, 255, 255, 0.07) 0 15deg,
+      transparent 15deg 30deg
+    );
+}
+.table-back.red {
+  border-color: #7d1b38;
+  background-color: #a82449;
+  box-shadow:
+    inset 0 0 0 0.14em rgba(255, 220, 140, 0.65),
+    0 0.12em 0.35em rgba(15, 25, 50, 0.36);
+}
+.table-back.red::before {
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      transparent 2.05em,
+      rgba(255, 140, 148, 0.28) 2.5em,
+      rgba(116, 20, 48, 0.88) 4.2em
+    ),
+    repeating-conic-gradient(
+      from 15deg at 50% 50%,
+      rgba(255, 255, 255, 0.07) 0 15deg,
+      transparent 15deg 30deg
+    );
+}
+
+.pile-stack {
+  position: relative;
+  aspect-ratio: 1/1.3967;
+}
+.discard-stack {
+  border-radius: 5%;
+  background: #ffffff40;
+  outline: 1px dashed #1b2a4a44;
+}
+.web-match .pile-stack > span {
+  display: none;
+}
+.mobile-match .pile-stack > span {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 0;
+  width: 100%;
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: 11px;
+  text-align: center;
+}
+.lost-zone {
+  position: absolute;
+  color: white;
+  background: #51476bcf;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 5px 10px;
+}
+.web-match .opponent .lost-zone {
+  left: 24px;
+  bottom: 16px;
+}
+.web-match .own .lost-zone {
+  right: 24px;
+  bottom: 288px;
+}
+.mobile-match .opponent .lost-zone {
+  left: calc(50% - 143px);
+  bottom: 22px;
+}
+.mobile-match .own .lost-zone {
+  right: calc(50% - 145px);
+  top: 101px;
+}
+.mobile-match .lost-zone {
+  padding: 3px 9px;
+}

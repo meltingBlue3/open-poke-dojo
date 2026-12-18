@@ -1,3 +1,4 @@
+import { PracticeStats } from "../components/PracticeStats";
 import { useEffect, useState } from "react";
 import { CARD_CATALOG } from "@open-poke-dojo/cards";
 import type { MatchMode } from "@open-poke-dojo/protocol";
@@ -11,6 +12,7 @@ import {
   getPlaymatTheme,
   PLAYMAT_OPTIONS,
   TrainerAvatar,
+  TrainerGlyph,
   UiIcon,
 } from "@open-poke-dojo/ui";
 import {
@@ -82,7 +84,7 @@ export function ProfileScreen() {
     }
   };
 
-  const avatarMeta = AVATAR_OPTIONS.find((a) => a.id === account.avatar) ?? AVATAR_OPTIONS[1]!;
+  const decks = useDojoStore((s) => s.decks);
   const playmat = getPlaymatTheme(account.cosmetics.playmatId);
 
   const filteredHistory = history.filter((item) =>
@@ -92,8 +94,8 @@ export function ProfileScreen() {
   return (
     <div
       style={{
-        padding: isMobile ? "14px 14px 20px" : "24px 32px 32px",
-        maxWidth: 1120,
+        padding: 0,
+        width: "100%",
         margin: "0 auto",
       }}
     >
@@ -108,7 +110,6 @@ export function ProfileScreen() {
         }}
       >
         <div>
-          <h1 style={{ margin: 0, fontSize: isMobile ? 20 : 24, fontWeight: 900 }}>个人中心</h1>
           <div
             style={{
               display: "inline-flex",
@@ -167,157 +168,100 @@ export function ProfileScreen() {
         </button>
       </header>
 
-      {/* 1. Trainer Card */}
       {subTab === "card" && (
-        <section
-          style={{
-            borderRadius: 22,
-            padding: isMobile ? 18 : 26,
-            background: `linear-gradient(135deg, ${avatarMeta.softHex} 0%, #ffffff 60%)`,
-            border: `1.5px solid ${avatarMeta.hex}55`,
-            display: "flex",
-            flexDirection: "column",
-            gap: 20,
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              gap: 14,
-            }}
+        <>
+          <section
+            className={`prof-hero ${account.avatar === "dark" ? "darkness" : account.avatar}`}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-              <TrainerAvatar attribute={account.avatar} size={64} activeTurn />
-              <div>
-                {editingNick ? (
-                  <div style={{ display: "flex", gap: 6 }}>
-                    <input
-                      type="text"
-                      maxLength={24}
-                      value={nickDraft}
-                      onChange={(e) => setNickDraft(e.target.value)}
-                      style={{
-                        border: "1px solid var(--line)",
-                        borderRadius: 9,
-                        padding: "5px 10px",
-                        fontSize: 15,
-                        fontWeight: 800,
-                      }}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        updateProfile({ nickname: nickDraft.trim() || account.nickname });
-                        setEditingNick(false);
-                        showToast("训练家昵称已更新");
-                      }}
-                      style={{
-                        border: "none",
-                        borderRadius: 9,
-                        padding: "5px 12px",
-                        backgroundColor: "var(--navy)",
-                        color: "#fff",
-                        fontWeight: 700,
-                        cursor: "pointer",
-                      }}
-                    >
-                      保存
-                    </button>
-                  </div>
-                ) : (
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <h2 style={{ margin: 0, fontSize: 22, fontWeight: 900 }}>{account.nickname}</h2>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setNickDraft(account.nickname);
-                        setEditingNick(true);
-                      }}
-                      style={{
-                        border: "1px solid var(--line)",
-                        borderRadius: 8,
-                        padding: "3px 8px",
-                        backgroundColor: "var(--surface)",
-                        fontSize: 11.5,
-                        fontWeight: 700,
-                        cursor: "pointer",
-                      }}
-                    >
-                      改昵称
-                    </button>
-                  </div>
-                )}
-
-                <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6 }}>
-                  <span style={{ fontSize: 13.5, fontWeight: 800, color: avatarMeta.hex }}>
-                    {account.trainerId}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard?.writeText(account.trainerId).catch(() => undefined);
-                      showToast(`已复制训练家编号 ${account.trainerId}`);
-                    }}
-                    style={{
-                      border: "none",
-                      background: "none",
-                      color: "var(--blue)",
-                      fontSize: 12,
-                      fontWeight: 700,
-                      cursor: "pointer",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 3,
-                    }}
-                  >
-                    <UiIcon name="copy" size={13} /> 复制编号
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 800, color: "var(--ink2)", marginBottom: 10 }}>
-              切换属性矢量头像（名片主题同步变色）
-            </div>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: isMobile ? "repeat(3, 1fr)" : "repeat(6, 1fr)",
-                gap: 10,
-              }}
-            >
-              {AVATAR_OPTIONS.map((opt) => (
+            <TrainerAvatar attribute={account.avatar} size={44} activeTurn />
+            <div className="prof-id">
+              <h2>{account.nickname}</h2>
+              <div className="prof-id-row">
                 <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => updateProfile({ avatar: opt.id })}
-                  style={{
-                    border:
-                      account.avatar === opt.id ? `2px solid ${opt.hex}` : "1px solid var(--line)",
-                    borderRadius: 14,
-                    padding: "10px 6px",
-                    backgroundColor: account.avatar === opt.id ? opt.softHex : "var(--surface)",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    gap: 6,
-                    cursor: "pointer",
+                  className="pill pill-dark"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(account.trainerId);
+                      showToast("已复制训练家编号");
+                    } catch {
+                      showToast(account.trainerId);
+                    }
                   }}
                 >
-                  <TrainerAvatar attribute={opt.id} size={40} />
-                  <span style={{ fontSize: 11.5, fontWeight: 700 }}>{opt.name.slice(0, 2)}</span>
+                  {account.trainerId}
+                  <UiIcon name="copy" size={12} />
                 </button>
-              ))}
+                <span className="pill pill-dark">Open Poké Dojo</span>
+              </div>
             </div>
+            <div className="prof-cos-mini">
+              <CardBackSvg backId={account.cosmetics.cardBackId} width={30} />
+              <CoinSvg coinId={account.cosmetics.coinId} size={36} />
+              <button className="btn btn-y btn-sm" onClick={() => setSubTab("cosmetics")}>
+                更换装扮
+              </button>
+            </div>
+          </section>
+          <div className="prof-grid">
+            <section className="card-box">
+              <div className="box-hd">
+                <h3>练牌统计</h3>
+                <button className="link-btn" onClick={() => setSubTab("history")}>
+                  所有战绩
+                </button>
+              </div>
+              <PracticeStats history={history} decks={decks} />
+            </section>
+            <section className="card-box">
+              <div className="box-hd">
+                <h3>训练家偏好</h3>
+              </div>
+              <div className="avatar-picker">
+                {AVATAR_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    aria-label={opt.name}
+                    className={`av-opt av-${opt.id === "dark" ? "darkness" : opt.id} ${account.avatar === opt.id ? "on" : ""}`}
+                    onClick={() => updateProfile({ avatar: opt.id })}
+                  >
+                    <TrainerGlyph attribute={opt.id} />
+                  </button>
+                ))}
+              </div>
+              {editingNick ? (
+                <form
+                  className="nickname-edit"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    updateProfile({ nickname: nickDraft.trim() || account.nickname });
+                    setEditingNick(false);
+                    showToast("训练家昵称已更新");
+                  }}
+                >
+                  <input
+                    aria-label="训练家昵称"
+                    maxLength={24}
+                    value={nickDraft}
+                    onChange={(e) => setNickDraft(e.target.value)}
+                  />
+                  <button className="btn btn-y btn-sm">保存</button>
+                </form>
+              ) : (
+                <button
+                  className="nickname-edit"
+                  onClick={() => {
+                    setNickDraft(account.nickname);
+                    setEditingNick(true);
+                  }}
+                >
+                  {account.nickname}
+                  <UiIcon name="settings" size={15} />
+                </button>
+              )}
+            </section>
           </div>
-        </section>
+        </>
       )}
-
       {/* 2. Match History & T1-Tn Timeline */}
       {subTab === "history" && (
         <section style={{ display: "flex", flexDirection: "column", gap: 14 }}>

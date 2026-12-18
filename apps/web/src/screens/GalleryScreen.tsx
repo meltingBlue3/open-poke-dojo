@@ -1,3 +1,4 @@
+import { byShowcase } from "../cardImages";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CardCatalogEntry, Format } from "@open-poke-dojo/cards";
 import { ATTRIBUTE_META, CardFace, EnergyIcon, UiIcon } from "@open-poke-dojo/ui";
@@ -89,7 +90,7 @@ export function GalleryScreen() {
   };
 
   const filteredCards = useMemo(
-    () => applyFilters(catalog, search, applied),
+    () => applyFilters(catalog, search, applied).toSorted(byShowcase),
     [catalog, search, applied],
   );
   const draftPreviewCount = useMemo(
@@ -275,8 +276,8 @@ export function GalleryScreen() {
   return (
     <div
       style={{
-        padding: isMobile ? "14px 14px 20px" : "24px 32px 32px",
-        maxWidth: 1240,
+        padding: 0,
+        width: "100%",
         margin: "0 auto",
       }}
     >
@@ -291,8 +292,7 @@ export function GalleryScreen() {
         }}
       >
         <div>
-          <h1 style={{ margin: 0, fontSize: isMobile ? 20 : 24, fontWeight: 900 }}>卡牌图鉴</h1>
-          <div style={{ marginTop: 8 }}>
+          <div style={{ marginTop: 0 }}>
             <DeckCenterSubNav active="gallery" />
           </div>
         </div>
@@ -486,15 +486,14 @@ export function GalleryScreen() {
 
       {/* Card Grid */}
       <div style={{ fontSize: 12.5, color: "var(--ink2)", fontWeight: 700, marginBottom: 10 }}>
-        共显示 <span data-testid="gallery-result-count">{filteredCards.length}</span>{" "}
-        张实卡（点击任意卡牌可 3D 放大检视）
+        <span data-testid="gallery-result-count">{filteredCards.length}</span> 张卡牌
       </div>
       <div
         data-testid="gallery-card-grid"
         style={{
           display: "grid",
-          gridTemplateColumns: isMobile ? "repeat(3, 1fr)" : "repeat(5, minmax(0, 1fr))",
-          gap: isMobile ? 8 : 14,
+          gridTemplateColumns: isMobile ? "repeat(3, 1fr)" : "repeat(6, minmax(0, 1fr))",
+          gap: isMobile ? 7 : 11,
         }}
       >
         {filteredCards.map((card) => (

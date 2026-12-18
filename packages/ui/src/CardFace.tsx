@@ -243,7 +243,12 @@ export function CardFace({
   className = "",
   style,
 }: CardFaceProps) {
-  const artUrl = resolveCardArtUrl(card.printId, artBaseUrl);
+  const artUrl = resolveCardArtUrl(
+    card.printId,
+    artBaseUrl,
+    density !== "full" &&
+      (typeof width === "number" ? width <= 160 : density === "micro" || density === "compact"),
+  );
   const [imgFailed, setImgFailed] = useState(false);
 
   useEffect(() => {
@@ -318,11 +323,14 @@ export function CardFace({
         borderRadius: isMicro ? 6 : 10,
         position: "relative",
         backgroundColor: frameBg,
-        border: `${selected || validTarget ? 2.5 : 2}px solid ${borderColor}`,
+        border:
+          showRealArtImg && !selected && !validTarget
+            ? "none"
+            : `${selected || validTarget ? 2.5 : 2}px solid ${borderColor}`,
         boxShadow: selected
           ? "0 0 0 3px rgba(47,128,237,0.34), 0 8px 20px rgba(27,42,74,0.22)"
           : "0 4px 12px rgba(27,42,74,0.16)",
-        overflow: "hidden",
+        overflow: hud && showRealArtImg ? "visible" : "hidden",
         userSelect: "none",
         opacity: dimmed ? 0.52 : 1,
         cursor: onClick ? "pointer" : "default",
@@ -361,6 +369,7 @@ export function CardFace({
             width: "100%",
             height: "100%",
             objectFit: "cover",
+            borderRadius: "inherit",
             display: "block",
           }}
         />
@@ -728,8 +737,30 @@ export function CardFace({
             </div>
           )}
 
-          {/* Bottom HUD: compact mobile bench HP vs full glass HP bar + SVG energy pips */}
-          {hud.compactHpOnly ? (
+          {showRealArtImg ? (
+            <div className="opd-field-hud">
+              <div
+                title={`HP ${hud.remainingHp}/${hud.maxHp}`}
+                style={{ height: 3, borderRadius: 3, background: "#23345799", overflow: "hidden" }}
+              >
+                <div
+                  style={{ height: "100%", background: hpBarColor, width: `${100 * hpRatio}%` }}
+                />
+              </div>
+              {damage > 0 || hud.hpBonus || hud.compactHpOnly ? (
+                <span className="opd-current-hp">{hud.remainingHp}</span>
+              ) : null}
+              <div className="opd-attachments">
+                {hud.energyCodes.slice(0, hud.compactHpOnly ? 3 : 5).map((code, i) => (
+                  <EnergyIcon key={i} code={code} size={hud.compactHpOnly ? 13 : 16} />
+                ))}
+                {hud.energyCodes.length > (hud.compactHpOnly ? 3 : 5) && (
+                  <span>+{hud.energyCodes.length - (hud.compactHpOnly ? 3 : 5)}</span>
+                )}
+                {!!hud.toolCount && <span>道具 ×{hud.toolCount}</span>}
+              </div>
+            </div>
+          ) : hud.compactHpOnly ? (
             <div
               style={{
                 position: "absolute",

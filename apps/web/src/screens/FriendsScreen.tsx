@@ -48,9 +48,9 @@ export function FriendsScreen() {
     <div
       key={friend.trainerId}
       style={{
-        backgroundColor: "var(--surface)",
+        backgroundColor: "var(--surface2)",
         borderRadius: 18,
-        padding: 14,
+        padding: 10,
         border: "1px solid var(--line)",
         display: "flex",
         flexDirection: isMobile ? "column" : "row",
@@ -62,7 +62,7 @@ export function FriendsScreen() {
       <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
         <TrainerAvatar
           attribute={friend.avatar}
-          size={44}
+          size={36}
           activeTurn={friend.status === "online"}
         />
         <div style={{ minWidth: 0 }}>
@@ -190,226 +190,234 @@ export function FriendsScreen() {
   return (
     <div
       style={{
-        padding: isMobile ? "14px 14px 20px" : "24px 32px 32px",
-        maxWidth: 1040,
+        padding: 0,
+        width: "100%",
         margin: "0 auto",
       }}
     >
-      <header
+      <div
         style={{
           display: "flex",
-          alignItems: "center",
           justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: 10,
-          marginBottom: 18,
+          alignItems: "center",
+          marginBottom: 14,
         }}
       >
-        <div>
-          <h1 style={{ margin: 0, fontSize: isMobile ? 20 : 24, fontWeight: 900 }}>好友中心</h1>
-          <p style={{ margin: "3px 0 0", fontSize: 12.5, color: "var(--ink2)" }}>
-            与道馆伙伴约战切磋、分享构筑与观战复盘
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => triggerDemoInvite(friends[0])}
-          style={{
-            border: "1px solid var(--line)",
-            borderRadius: 11,
-            padding: "8px 12px",
-            backgroundColor: "var(--surface)",
-            color: "var(--navy)",
-            fontSize: 12.5,
-            fontWeight: 700,
-            cursor: "pointer",
-          }}
-        >
-          演示收到切磋邀请
+        <button className="btn btn-line btn-sm" onClick={() => triggerDemoInvite(friends[0])}>
+          模拟收到约战
         </button>
-      </header>
-
-      {/* Search & Add by #OPD-XXXX */}
-      <form onSubmit={handleAddFriend} style={{ display: "flex", gap: 8, marginBottom: 16 }}>
-        <input
-          type="text"
-          value={searchId}
-          onChange={(e) => setSearchId(e.target.value)}
-          placeholder="输入训练家编号添加好友（如 #OPD-5M2K）"
-          style={{
-            flex: 1,
-            border: "1.5px solid var(--line)",
-            borderRadius: 12,
-            padding: "10px 14px",
-            fontSize: 13.5,
-            backgroundColor: "var(--surface)",
-          }}
-        />
         <button
-          type="submit"
-          style={{
-            border: "none",
-            borderRadius: 12,
-            padding: "0 18px",
-            backgroundColor: "var(--navy)",
-            color: "#ffffff",
-            fontWeight: 800,
-            fontSize: 13.5,
-            cursor: "pointer",
-          }}
+          className="btn btn-y btn-sm"
+          onClick={() => document.getElementById("friend-input")?.focus()}
         >
           添加好友
         </button>
-      </form>
-
-      {/* Tabs */}
-      <div
-        style={{
-          display: "inline-flex",
-          gap: 6,
-          backgroundColor: "var(--surface)",
-          padding: 4,
-          borderRadius: 12,
-          border: "1px solid var(--line)",
-          marginBottom: 16,
-        }}
-      >
-        <button
-          type="button"
-          onClick={() => setTab("list")}
-          style={{
-            border: "none",
-            borderRadius: 9,
-            padding: "7px 14px",
-            backgroundColor: tab === "list" ? "var(--navy)" : "transparent",
-            color: tab === "list" ? "#ffffff" : "var(--ink2)",
-            fontWeight: 800,
-            fontSize: 13,
-            cursor: "pointer",
-          }}
-        >
-          好友列表 ({friends.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab("requests")}
-          style={{
-            border: "none",
-            borderRadius: 9,
-            padding: "7px 14px",
-            backgroundColor: tab === "requests" ? "var(--navy)" : "transparent",
-            color: tab === "requests" ? "#ffffff" : "var(--ink2)",
-            fontWeight: 800,
-            fontSize: 13,
-            cursor: "pointer",
-          }}
-        >
-          好友申请 ({pendingRequests.length})
-        </button>
       </div>
-
-      {tab === "list" ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-          <section>
-            <div style={{ fontSize: 13, fontWeight: 800, color: "var(--ink2)", marginBottom: 10 }}>
-              在线与对战中 ({onlineGroup.length})
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {onlineGroup.map(renderFriendCard)}
-            </div>
-          </section>
-          <section>
-            <div style={{ fontSize: 13, fontWeight: 800, color: "var(--ink2)", marginBottom: 10 }}>
-              离线 ({offlineGroup.length})
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {offlineGroup.map(renderFriendCard)}
-            </div>
-          </section>
-        </div>
-      ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {pendingRequests.length === 0 ? (
-            <div
+      <div className="fr-grid">
+        <div className="card-box">
+          {/* Tabs */}
+          <div
+            style={{
+              display: "inline-flex",
+              gap: 6,
+              backgroundColor: "var(--surface)",
+              padding: 4,
+              borderRadius: 12,
+              border: "1px solid var(--line)",
+              marginBottom: 16,
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setTab("list")}
               style={{
-                backgroundColor: "var(--surface)",
-                borderRadius: 16,
-                padding: 24,
-                textAlign: "center",
-                color: "var(--ink2)",
-                fontSize: 13.5,
+                border: "none",
+                borderRadius: 9,
+                padding: "7px 14px",
+                backgroundColor: tab === "list" ? "var(--navy)" : "transparent",
+                color: tab === "list" ? "#ffffff" : "var(--ink2)",
+                fontWeight: 800,
+                fontSize: 13,
+                cursor: "pointer",
               }}
             >
-              暂无待处理的好友申请。
+              好友列表 ({friends.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("requests")}
+              style={{
+                border: "none",
+                borderRadius: 9,
+                padding: "7px 14px",
+                backgroundColor: tab === "requests" ? "var(--navy)" : "transparent",
+                color: tab === "requests" ? "#ffffff" : "var(--ink2)",
+                fontWeight: 800,
+                fontSize: 13,
+                cursor: "pointer",
+              }}
+            >
+              好友申请 ({pendingRequests.length})
+            </button>
+          </div>
+
+          {tab === "list" ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+              <section>
+                <div
+                  style={{ fontSize: 13, fontWeight: 800, color: "var(--ink2)", marginBottom: 10 }}
+                >
+                  在线与对战中 ({onlineGroup.length})
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  {onlineGroup.map(renderFriendCard)}
+                </div>
+              </section>
+              <section>
+                <div
+                  style={{ fontSize: 13, fontWeight: 800, color: "var(--ink2)", marginBottom: 10 }}
+                >
+                  离线 ({offlineGroup.length})
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  {offlineGroup.map(renderFriendCard)}
+                </div>
+              </section>
             </div>
           ) : (
-            pendingRequests.map((req) => (
-              <div
-                key={req.id}
-                style={{
-                  backgroundColor: "var(--surface)",
-                  borderRadius: 16,
-                  padding: 14,
-                  border: "1px solid var(--line)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  flexWrap: "wrap",
-                  gap: 10,
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                  <TrainerAvatar attribute={req.avatar} size={42} />
-                  <div>
-                    <div style={{ fontSize: 14.5, fontWeight: 800 }}>
-                      {req.fromNickname}{" "}
-                      <span style={{ fontSize: 12, color: "var(--ink3)" }}>
-                        {req.fromTrainerId}
-                      </span>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {pendingRequests.length === 0 ? (
+                <div
+                  style={{
+                    backgroundColor: "var(--surface)",
+                    borderRadius: 16,
+                    padding: 24,
+                    textAlign: "center",
+                    color: "var(--ink2)",
+                    fontSize: 13.5,
+                  }}
+                >
+                  暂无待处理的好友申请。
+                </div>
+              ) : (
+                pendingRequests.map((req) => (
+                  <div
+                    key={req.id}
+                    style={{
+                      backgroundColor: "var(--surface)",
+                      borderRadius: 16,
+                      padding: 14,
+                      border: "1px solid var(--line)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      flexWrap: "wrap",
+                      gap: 10,
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                      <TrainerAvatar attribute={req.avatar} size={42} />
+                      <div>
+                        <div style={{ fontSize: 14.5, fontWeight: 800 }}>
+                          {req.fromNickname}{" "}
+                          <span style={{ fontSize: 12, color: "var(--ink3)" }}>
+                            {req.fromTrainerId}
+                          </span>
+                        </div>
+                        <div style={{ fontSize: 12, color: "var(--ink2)", marginTop: 2 }}>
+                          {req.note}
+                        </div>
+                      </div>
                     </div>
-                    <div style={{ fontSize: 12, color: "var(--ink2)", marginTop: 2 }}>
-                      {req.note}
+                    <div style={{ display: "flex", gap: 8 }}>
+                      <button
+                        type="button"
+                        onClick={() => respondFriendRequest(req.id, true)}
+                        style={{
+                          border: "none",
+                          borderRadius: 10,
+                          padding: "7px 14px",
+                          backgroundColor: "var(--yellow)",
+                          color: "var(--navy)",
+                          fontWeight: 900,
+                          cursor: "pointer",
+                        }}
+                      >
+                        通过
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => respondFriendRequest(req.id, false)}
+                        style={{
+                          border: "1px solid var(--line)",
+                          borderRadius: 10,
+                          padding: "7px 14px",
+                          backgroundColor: "var(--surface)",
+                          color: "var(--ink2)",
+                          fontWeight: 700,
+                          cursor: "pointer",
+                        }}
+                      >
+                        忽略
+                      </button>
                     </div>
                   </div>
-                </div>
-                <div style={{ display: "flex", gap: 8 }}>
-                  <button
-                    type="button"
-                    onClick={() => respondFriendRequest(req.id, true)}
-                    style={{
-                      border: "none",
-                      borderRadius: 10,
-                      padding: "7px 14px",
-                      backgroundColor: "var(--yellow)",
-                      color: "var(--navy)",
-                      fontWeight: 900,
-                      cursor: "pointer",
-                    }}
-                  >
-                    通过
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => respondFriendRequest(req.id, false)}
-                    style={{
-                      border: "1px solid var(--line)",
-                      borderRadius: 10,
-                      padding: "7px 14px",
-                      backgroundColor: "var(--surface)",
-                      color: "var(--ink2)",
-                      fontWeight: 700,
-                      cursor: "pointer",
-                    }}
-                  >
-                    忽略
-                  </button>
-                </div>
-              </div>
-            ))
+                ))
+              )}
+            </div>
           )}
         </div>
-      )}
+        <aside className="card-box">
+          <div className="box-hd">
+            <h3>我的训练家编号</h3>
+            <button
+              className="link-btn"
+              onClick={() => navigator.clipboard?.writeText(account.trainerId)}
+            >
+              {account.trainerId}
+            </button>
+          </div>
+          <form onSubmit={handleAddFriend} style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+            <input
+              type="text"
+              id="friend-input"
+              value={searchId}
+              onChange={(e) => setSearchId(e.target.value)}
+              placeholder="输入训练家编号"
+              style={{
+                flex: 1,
+                border: "1.5px solid var(--line)",
+                borderRadius: 12,
+                padding: "10px 14px",
+                fontSize: 13.5,
+                backgroundColor: "var(--surface)",
+              }}
+            />
+            <button
+              type="submit"
+              style={{
+                border: "none",
+                borderRadius: 12,
+                padding: "0 18px",
+                backgroundColor: "var(--navy)",
+                color: "#ffffff",
+                fontWeight: 800,
+                fontSize: 13.5,
+                cursor: "pointer",
+              }}
+            >
+              添加好友
+            </button>
+          </form>
 
+          <button
+            className="btn btn-navy btn-full"
+            onClick={() => useDojoStore.getState().openLobbyWithMode("friend_room")}
+          >
+            好友房
+          </button>
+        </aside>
+      </div>
       {/* Share Deck Modal */}
       {shareTarget && (
         <div

@@ -2,6 +2,13 @@ declare global {
   var __OPD_CARD_ART_BASE_URL__: string | undefined;
 }
 
+type ArtResolver = (printId: number, thumbnail: boolean) => string | null;
+let resolveAsset: ArtResolver | undefined;
+
+export function setCardArtResolver(resolver: ArtResolver): void {
+  resolveAsset = resolver;
+}
+
 let configuredBaseUrl: string | undefined;
 
 /**
@@ -13,7 +20,12 @@ export function setCardArtBaseUrl(baseUrl: string | undefined): void {
   configuredBaseUrl = trimmed ? trimmed.replace(/\/+$/, "") : undefined;
 }
 
-export function resolveCardArtUrl(printId: number, explicitBaseUrl?: string): string | null {
+export function resolveCardArtUrl(
+  printId: number,
+  explicitBaseUrl?: string,
+  thumbnail = false,
+): string | null {
+  if (explicitBaseUrl === undefined && resolveAsset) return resolveAsset(printId, thumbnail);
   const raw = explicitBaseUrl ?? configuredBaseUrl ?? globalThis.__OPD_CARD_ART_BASE_URL__;
   const base = raw?.trim().replace(/\/+$/, "");
   if (!base) return null;

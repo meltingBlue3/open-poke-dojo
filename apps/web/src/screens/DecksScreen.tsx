@@ -3,9 +3,9 @@ import { CARD_CATALOG, exportDeckCode, parseDeckCode, type Format } from "@open-
 import { UiIcon } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
 import { useDecksQuery } from "../services/queries";
-import { useIsMobile } from "../hooks/useViewport";
+
 import { checkDeckLegality, formatLabel, getDeckBreakdown } from "../utils/deckHelpers";
-import { DeckFanCover } from "../components/DeckFanCover";
+import { ShowcaseFan } from "../components/ShowcaseFan";
 
 export function DeckCenterSubNav({ active }: { active: "decks" | "builder" | "gallery" }) {
   const setRoute = useDojoStore((s) => s.setRoute);
@@ -51,7 +51,6 @@ export function DeckCenterSubNav({ active }: { active: "decks" | "builder" | "ga
 }
 
 export function DecksScreen() {
-  const isMobile = useIsMobile();
   const account = useDojoStore((s) => s.account);
   const setRoute = useDojoStore((s) => s.setRoute);
   const setEditingDeckId = useDojoStore((s) => s.setEditingDeckId);
@@ -86,8 +85,8 @@ export function DecksScreen() {
   return (
     <div
       style={{
-        padding: isMobile ? "14px 14px 20px" : "24px 32px 32px",
-        maxWidth: 1200,
+        padding: 0,
+        width: "100%",
         margin: "0 auto",
       }}
     >
@@ -102,8 +101,7 @@ export function DecksScreen() {
         }}
       >
         <div>
-          <h1 style={{ margin: 0, fontSize: isMobile ? 20 : 24, fontWeight: 900 }}>卡组中心</h1>
-          <div style={{ marginTop: 8 }}>
+          <div style={{ marginTop: 0 }}>
             <DeckCenterSubNav active="decks" />
           </div>
         </div>
@@ -156,209 +154,86 @@ export function DecksScreen() {
         </div>
       </header>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: isMobile ? "1fr" : "repeat(3, minmax(0, 1fr))",
-          gap: 16,
-        }}
-      >
+      <div className="decks-grid">
         {decks.map((deck) => {
           const info = getDeckBreakdown(deck.cards);
           const leg = checkDeckLegality(deck.cards, deck.format);
           const isActive = deck.id === account.defaultDeckId;
-
           return (
-            <article
-              key={deck.id}
-              style={{
-                backgroundColor: "var(--surface)",
-                borderRadius: 20,
-                padding: 16,
-                border: isActive ? `2px solid ${deck.accentHex}` : "1px solid var(--line)",
-                display: "flex",
-                flexDirection: "column",
-                gap: 12,
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 6,
-                }}
-              >
-                <span
-                  style={{
-                    fontSize: 11,
-                    fontWeight: 800,
-                    padding: "2px 8px",
-                    borderRadius: 999,
-                    backgroundColor: leg.legal ? "#e6f8f1" : "#fff1f2",
-                    color: leg.legal ? "var(--mint-d)" : "var(--coral-d)",
-                  }}
-                >
-                  {formatLabel(deck.format)} · {info.total}/60
-                </span>
-                {isActive && (
-                  <span style={{ fontSize: 11, fontWeight: 800, color: deck.accentHex }}>
-                    当前主力
-                  </span>
-                )}
+            <article className={`dk-tile ${isActive ? "is-act" : ""}`} key={deck.id}>
+              <ShowcaseFan cards={info.coverCards} variant="dk" onZoom={setZoomCard} />
+              {isActive && <span className="pill pill-ok">出战中</span>}
+              <span className={leg.legal ? "pill pill-dark" : "pill pill-err"}>
+                {info.total}/60
+              </span>
+              <div className="dk-head">
+                <b>{deck.name}</b>
+                <span className="pill">{formatLabel(deck.format)}</span>
               </div>
-
-              <DeckFanCover
-                cards={info.coverCards}
-                cardWidth={68}
-                height={112}
-                onCardClick={(card) => setZoomCard(card)}
-              />
-
-              <div>
-                <h2 style={{ margin: 0, fontSize: 16, fontWeight: 900 }}>{deck.name}</h2>
-                <div style={{ fontSize: 12, color: "var(--ink2)", marginTop: 4 }}>
-                  宝可梦 {info.pokemon} · 训练家 {info.trainer} · 能量 {info.energy}
-                </div>
-                <div
-                  style={{
-                    display: "flex",
-                    height: 6,
-                    borderRadius: 999,
-                    overflow: "hidden",
-                    backgroundColor: "var(--line)",
-                    marginTop: 6,
-                  }}
-                >
-                  <div
-                    style={{ width: `${(info.pokemon / 60) * 100}%`, backgroundColor: "#e04f33" }}
-                  />
-                  <div
-                    style={{ width: `${(info.trainer / 60) * 100}%`, backgroundColor: "#2f80ed" }}
-                  />
-                  <div
-                    style={{ width: `${(info.energy / 60) * 100}%`, backgroundColor: "#2ecc9a" }}
-                  />
-                </div>
+              <div className="dk-ratio">
+                <i className="p" style={{ flex: info.pokemon }} />
+                <i className="t" style={{ flex: info.trainer }} />
+                <i className="e" style={{ flex: info.energy }} />
               </div>
-
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: 6,
-                  marginTop: "auto",
-                }}
-              >
+              <div className="dk-nums">
+                <span>宝可梦 {info.pokemon}</span>
+                <span>训练家 {info.trainer}</span>
+                <span>能量 {info.energy}</span>
+              </div>
+              <div className="deck-actions">
                 <button
-                  type="button"
+                  className="btn btn-navy btn-sm"
                   data-testid={`edit-deck-${deck.id}`}
                   onClick={() => {
                     setEditingDeckId(deck.id);
                     setRoute("builder");
                   }}
-                  style={{
-                    border: "none",
-                    borderRadius: 10,
-                    padding: "8px 10px",
-                    backgroundColor: "var(--navy)",
-                    color: "#ffffff",
-                    fontSize: 12.5,
-                    fontWeight: 800,
-                    cursor: "pointer",
-                  }}
                 >
                   编辑 / 试抽
                 </button>
                 <button
-                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  disabled={isActive}
                   onClick={() => {
                     updateProfile({ defaultDeckId: deck.id });
                     showToast(`已将「${deck.name}」设为主力卡组`);
                   }}
-                  style={{
-                    border: "1px solid var(--line)",
-                    borderRadius: 10,
-                    padding: "8px 10px",
-                    backgroundColor: "var(--surface2)",
-                    color: "var(--navy)",
-                    fontSize: 12.5,
-                    fontWeight: 700,
-                    cursor: "pointer",
+                >
+                  {isActive ? "已出战" : "设为出战"}
+                </button>
+                <button
+                  className="btn btn-line btn-sm"
+                  title="复制"
+                  onClick={() => {
+                    duplicateDeck(deck.id);
+                    showToast("已复制卡组副本");
                   }}
                 >
-                  {isActive ? "主力出战中" : "设为出战"}
+                  <UiIcon name="duplicate" size={14} />
                 </button>
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  paddingTop: 6,
-                  borderTop: "1px solid var(--line)",
-                }}
-              >
                 <button
-                  type="button"
-                  onClick={() => {
+                  className="btn btn-line btn-sm"
+                  title="导出代码"
+                  onClick={async () => {
                     try {
-                      const code = exportDeckCode(deck.cards);
-                      navigator.clipboard?.writeText(code).catch(() => undefined);
-                      showToast(`已导出代码：${code.slice(0, 26)}...`);
+                      await navigator.clipboard.writeText(exportDeckCode(deck.cards));
+                      showToast("已复制卡组代码");
                     } catch {
                       showToast("当前卡组内容无法导出代码");
                     }
                   }}
-                  style={{
-                    border: "none",
-                    background: "none",
-                    color: "var(--blue)",
-                    fontSize: 12,
-                    fontWeight: 700,
-                    cursor: "pointer",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                  }}
                 >
-                  <UiIcon name="export" size={14} /> 导出代码
+                  <UiIcon name="export" size={14} />
                 </button>
-                <div style={{ display: "flex", gap: 10 }}>
+                {decks.length > 1 && (
                   <button
-                    type="button"
-                    onClick={() => {
-                      duplicateDeck(deck.id);
-                      showToast("已复制卡组副本");
-                    }}
-                    style={{
-                      border: "none",
-                      background: "none",
-                      color: "var(--ink2)",
-                      fontSize: 12,
-                      fontWeight: 700,
-                      cursor: "pointer",
-                    }}
+                    className="btn btn-line btn-sm"
+                    title="删除"
+                    onClick={() => deleteDeck(deck.id)}
                   >
-                    复制
+                    <UiIcon name="trash" size={14} />
                   </button>
-                  {decks.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => deleteDeck(deck.id)}
-                      style={{
-                        border: "none",
-                        background: "none",
-                        color: "var(--coral-d)",
-                        fontSize: 12,
-                        fontWeight: 700,
-                        cursor: "pointer",
-                      }}
-                    >
-                      删除
-                    </button>
-                  )}
-                </div>
+                )}
               </div>
             </article>
           );

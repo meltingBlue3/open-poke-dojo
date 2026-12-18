@@ -1,3 +1,4 @@
+import { MobileStatus } from "../components/Brand";
 import { useEffect, useMemo, useState } from "react";
 import { CARD_CATALOG } from "@open-poke-dojo/cards";
 import {
@@ -148,139 +149,66 @@ export function PreMatchScreen() {
     <div
       data-testid="prematch-screen"
       style={{
-        minHeight: "100vh",
+        minHeight: "100dvh",
         width: "100%",
-        background: `linear-gradient(180deg, #1b2a4a 0%, #243b68 100%)`,
-        color: "#ffffff",
+        background: `radial-gradient(#ffffff48 1.5px,transparent 1.6px) 0 0/20px 20px, ${playmat.opponentGradient} top/100% 44% no-repeat, ${playmat.playerGradient}`,
+        color: playmat.textColor,
         display: "flex",
         flexDirection: "column",
       }}
     >
-      {/* Compact Top Bar */}
-      <header
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: isMobile ? "10px 12px" : "12px 24px",
-          backgroundColor: "rgba(15, 25, 45, 0.52)",
-          borderBottom: "1px solid rgba(255,255,255,0.12)",
-          gap: 8,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-          {isSpectator ? (
-            <button
-              type="button"
-              data-testid="exit-spectate-btn"
-              onClick={exitSpectate}
-              style={{
-                border: "1px solid rgba(255,255,255,0.28)",
-                borderRadius: 9,
-                padding: "5px 10px",
-                backgroundColor: "rgba(255,255,255,0.12)",
-                color: "#ffffff",
-                fontSize: 12,
-                fontWeight: 800,
-                cursor: "pointer",
-              }}
-            >
-              退出观战
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setRoute("home")}
-              aria-label="暂离回到主页"
-              style={{
-                border: "1px solid rgba(255,255,255,0.22)",
-                borderRadius: 9,
-                padding: "5px 10px",
-                backgroundColor: "rgba(255,255,255,0.08)",
-                color: "#ffffff",
-                fontSize: 12,
-                fontWeight: 700,
-                cursor: "pointer",
-              }}
-            >
-              暂离
-            </button>
-          )}
-          <span
-            style={{
-              fontSize: isMobile ? 13 : 15,
-              fontWeight: 800,
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-            }}
+      {isMobile && <MobileStatus />}
+      <header className="pm-top">
+        {isSpectator ? (
+          <button
+            className="btn btn-line btn-sm"
+            data-testid="exit-spectate-btn"
+            onClick={exitSpectate}
           >
-            赛前准备 · {view.window}
+            退出观战
+          </button>
+        ) : (
+          <button
+            className="btn btn-line btn-sm"
+            aria-label="暂离回到主页"
+            onClick={() => setRoute("home")}
+          >
+            ← 暂离
+          </button>
+        )}
+        <div className="pm-vs">
+          <span className="pm-n">
+            <TrainerAvatar attribute={account.avatar} size={22} />
+            {selfName}
+          </span>
+          <span className="sep">VS</span>
+          <span className="pm-n">
+            <TrainerAvatar attribute="water" size={22} />
+            {oppName}
           </span>
         </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          {timers && (
-            <span
-              data-testid="battle-timers"
-              style={{
-                fontSize: 11.5,
-                fontWeight: 800,
-                padding: "4px 10px",
-                borderRadius: 999,
-                backgroundColor: "rgba(255,255,255,0.14)",
-                color: "#ffffff",
-                whiteSpace: "nowrap",
-              }}
-            >
-              A {formatClock(timers.A)} · B {formatClock(timers.B)}
-            </span>
-          )}
-          {activeMatch.mode === "solo_mirror" && !activeMatch.isRemote && (
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              {(["A", "B"] as const).map((s) => {
-                const pending = s === seat ? Boolean(prompt) : activeMatch.otherSeatPending;
-                return (
-                  <button
-                    key={s}
-                    type="button"
-                    data-testid={`prematch-seat-${s}`}
-                    onClick={() => setActiveSeat(s)}
-                    style={{
-                      border:
-                        seat === s ? "2px solid var(--yellow)" : "1px solid rgba(255,255,255,0.22)",
-                      borderRadius: 9,
-                      padding: "4px 10px",
-                      backgroundColor:
-                        seat === s ? "rgba(255,201,60,0.2)" : "rgba(255,255,255,0.08)",
-                      color: "#ffffff",
-                      fontSize: 12,
-                      fontWeight: 800,
-                      cursor: "pointer",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 5,
-                    }}
-                  >
-                    {s === "A" ? "我方 A" : "对手 B"}
-                    {pending && (
-                      <span
-                        style={{
-                          width: 7,
-                          height: 7,
-                          borderRadius: 999,
-                          backgroundColor: "var(--mint)",
-                        }}
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
+        {timers ? (
+          <span className="pill pill-dark" data-testid="battle-timers">
+            {formatClock(timers.A)} · {formatClock(timers.B)}
+          </span>
+        ) : activeMatch.mode === "solo_mirror" && !activeMatch.isRemote ? (
+          <div className="seat-controls">
+            {(["A", "B"] as const).map((s) => (
+              <button
+                key={s}
+                className={`pill ${seat === s ? "pill-dark" : "pill-blue"}`}
+                data-testid={`prematch-seat-${s}`}
+                onClick={() => setActiveSeat(s)}
+              >
+                {s}
+                {(s === seat ? Boolean(prompt) : activeMatch.otherSeatPending) ? " ·" : ""}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <span className="pill pill-dark">赛前准备</span>
+        )}
       </header>
-
       {/* Main Pre-Match Stage */}
       <div
         style={{
@@ -291,7 +219,6 @@ export function PreMatchScreen() {
           justifyContent: "center",
           padding: isMobile ? 14 : 24,
           gap: 16,
-          background: playmat.playerGradient,
           color: playmat.textColor,
         }}
       >
@@ -422,10 +349,10 @@ export function PreMatchScreen() {
           <div
             data-testid="prematch-rps-panel"
             style={{
-              width: "min(94vw, 460px)",
+              width: "min(92vw, 360px)",
               backgroundColor: "rgba(255,255,255,0.95)",
               color: "var(--navy)",
-              borderRadius: 24,
+              borderRadius: isMobile ? 22 : 28,
               padding: isMobile ? 20 : 28,
               textAlign: "center",
               boxShadow: "0 20px 50px rgba(27,42,74,0.22)",
@@ -495,42 +422,31 @@ export function PreMatchScreen() {
           <div
             data-testid="prematch-order-panel"
             style={{
-              width: "min(94vw, 460px)",
+              width: "min(92vw, 360px)",
               backgroundColor: "rgba(255,255,255,0.95)",
               color: "var(--navy)",
-              borderRadius: 24,
+              borderRadius: isMobile ? 22 : 28,
               padding: isMobile ? 20 : 28,
               textAlign: "center",
               boxShadow: "0 20px 50px rgba(27,42,74,0.22)",
             }}
           >
-            <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
-              <CoinSvg coinId={account.cosmetics.coinId} size={86} spinning={coinSpinning} />
-            </div>
-            <div style={{ fontSize: 12.5, fontWeight: 700, color: "var(--blue)" }}>
-              掷硬币决定先后攻优先权
-            </div>
-            <h2 style={{ margin: "6px 0 6px", fontSize: 21, fontWeight: 900 }}>
+            <h2 style={{ fontSize: 21, fontWeight: 900, marginBottom: 18 }}>
               {selfName} 赢得先选权
             </h2>
-            <p style={{ margin: "0 0 20px", fontSize: 13, color: "var(--ink2)" }}>
-              先攻首回合不能使用支援者与招式攻击；后攻可立即使用支援者并展开攻势。
-            </p>
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: 22 }}>
+              <CoinSvg
+                coinId={account.cosmetics.coinId}
+                size={isMobile ? 104 : 120}
+                spinning={coinSpinning}
+              />
+            </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               <button
                 type="button"
                 data-testid="choose-first-btn"
                 onClick={() => dispatchBattleDecision(seat, { kind: "order", choice: "first" })}
-                style={{
-                  border: "none",
-                  borderRadius: 14,
-                  padding: "13px 16px",
-                  backgroundColor: "var(--navy)",
-                  color: "#ffffff",
-                  fontSize: 15,
-                  fontWeight: 900,
-                  cursor: "pointer",
-                }}
+                className="btn btn-navy"
               >
                 选择先攻
               </button>
@@ -538,16 +454,7 @@ export function PreMatchScreen() {
                 type="button"
                 data-testid="choose-second-btn"
                 onClick={() => dispatchBattleDecision(seat, { kind: "order", choice: "second" })}
-                style={{
-                  border: "none",
-                  borderRadius: 14,
-                  padding: "13px 16px",
-                  backgroundColor: "var(--yellow)",
-                  color: "var(--navy)",
-                  fontSize: 15,
-                  fontWeight: 900,
-                  cursor: "pointer",
-                }}
+                className="btn btn-y"
               >
                 选择后攻
               </button>
@@ -564,7 +471,7 @@ export function PreMatchScreen() {
               backgroundColor: "rgba(255,255,255,0.92)",
               backdropFilter: "blur(10px)",
               color: "var(--navy)",
-              borderRadius: 24,
+              borderRadius: isMobile ? 22 : 28,
               padding: isMobile ? 16 : 24,
               boxShadow: "0 18px 46px rgba(27,42,74,0.18)",
               display: "flex",
@@ -680,7 +587,10 @@ export function PreMatchScreen() {
             <div
               data-testid="prematch-hand"
               style={{
-                display: "flex",
+                display: "grid",
+                gridTemplateColumns: isMobile
+                  ? "repeat(4,minmax(0,1fr))"
+                  : "repeat(7,minmax(0,1fr))",
                 justifyContent: "center",
                 flexWrap: "wrap",
                 gap: isMobile ? 6 : 10,
@@ -703,7 +613,7 @@ export function PreMatchScreen() {
                   >
                     <CardFace
                       card={entry}
-                      width={isMobile ? 72 : 100}
+                      width="100%"
                       density={isMobile ? "compact" : "medium"}
                       playable={isLegal && !isActivePick && !isBenchPick}
                       selected={isActivePick || isBenchPick}

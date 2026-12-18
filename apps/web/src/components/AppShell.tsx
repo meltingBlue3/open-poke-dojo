@@ -1,3 +1,4 @@
+import { Emblem, MobileStatus } from "./Brand";
 import { useEffect, useState, type ReactNode } from "react";
 import { CardZoomModal, TrainerAvatar, UiIcon, type UiIconName } from "@open-poke-dojo/ui";
 import { useDojoStore, type AppRoute } from "../services/dojoStore";
@@ -85,186 +86,91 @@ export function AppShell({ children }: { children: ReactNode }) {
     });
   };
 
-  return (
-    <div
-      style={{
-        minHeight: "100vh",
-        width: "100%",
-        backgroundColor: "var(--bg)",
-        display: "flex",
-        flexDirection: isMobile ? "column" : "row",
-      }}
-    >
-      {/* Desktop Left 80px Icon Rail */}
-      {!hideShellChrome && !isMobile && (
-        <aside
-          aria-label="主导航"
-          style={{
-            width: 80,
-            flexShrink: 0,
-            backgroundColor: "var(--surface)",
-            borderRight: "1px solid var(--line)",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            padding: "18px 0 20px",
-            position: "sticky",
-            top: 0,
-            height: "100vh",
-            zIndex: 30,
-          }}
+  const nav = (
+    <nav aria-label="主导航" className={isMobile ? "m-tabbar" : "rail-nav"}>
+      {NAV_ITEMS.map((item) => (
+        <button
+          key={item.id}
+          className={`${isMobile ? "m-tbtn" : "rail-btn"} ${item.matches.includes(route) ? "on" : ""}`}
+          data-testid={`nav-${item.id}`}
+          onClick={() => setRoute(item.id)}
         >
-          {/* Brand Emblem */}
-          <button
-            type="button"
-            onClick={() => setRoute("home")}
-            aria-label="Open Poké Dojo 主页"
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 14,
-              border: "none",
-              background: "linear-gradient(135deg, var(--navy) 0%, #2d5aa8 100%)",
-              color: "#ffffff",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              cursor: "pointer",
-              marginBottom: 24,
-              boxShadow: "0 6px 14px rgba(27,42,74,0.2)",
-            }}
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="9.5" fill="none" stroke="#ffc93c" strokeWidth="2.1" />
-              <path d="M2.8 12H21.2" stroke="#ffc93c" strokeWidth="2.1" />
-              <circle cx="12" cy="12" r="3" fill="#ffffff" stroke="#ffc93c" strokeWidth="1.8" />
-            </svg>
-          </button>
-
-          <nav
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: 8,
-              width: "100%",
-              alignItems: "center",
-            }}
-          >
-            {NAV_ITEMS.map((item) => {
-              const active = item.matches.includes(route);
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  data-testid={`nav-${item.id}`}
-                  onClick={() => setRoute(item.id)}
-                  style={{
-                    width: 58,
-                    padding: "9px 0",
-                    borderRadius: 14,
-                    border: "none",
-                    backgroundColor: active ? "var(--navy)" : "transparent",
-                    color: active ? "#ffffff" : "var(--ink2)",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    gap: 4,
-                    cursor: "pointer",
-                    transition: "background-color 0.18s ease, color 0.18s ease",
-                  }}
-                >
-                  <UiIcon name={item.icon} size={20} />
-                  <span style={{ fontSize: 11, fontWeight: active ? 700 : 600 }}>{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-
-          <div style={{ marginTop: "auto" }}>
-            <button
-              type="button"
-              onClick={() => setRoute("profile")}
-              aria-label="训练家资料"
-              style={{ border: "none", background: "none", padding: 0, cursor: "pointer" }}
-            >
-              <TrainerAvatar attribute={account.avatar} size={40} />
-            </button>
-          </div>
-        </aside>
-      )}
-
-      {/* Main Content Area */}
-      <main
-        style={{
-          flex: 1,
-          minWidth: 0,
-          paddingBottom: !hideShellChrome && isMobile ? 68 : 0,
-        }}
+          <UiIcon name={item.icon} />
+          <span>{item.label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+  const actions = (
+    <>
+      <button
+        className="ico-btn"
+        title="模拟收到好友切磋"
+        onClick={() => useDojoStore.getState().triggerDemoInvite()}
       >
-        {children}
-      </main>
-
-      {/* Mobile Bottom 5-Tab Bar */}
-      {!hideShellChrome && isMobile && (
-        <nav
-          aria-label="底部导航"
-          style={{
-            position: "fixed",
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: 62,
-            backgroundColor: "rgba(255,255,255,0.96)",
-            backdropFilter: "blur(12px)",
-            borderTop: "1px solid var(--line)",
-            display: "grid",
-            gridTemplateColumns: "repeat(5, 1fr)",
-            zIndex: 40,
-            paddingBottom: "env(safe-area-inset-bottom, 0px)",
-          }}
-        >
-          {NAV_ITEMS.map((item) => {
-            const active = item.matches.includes(route);
-            return (
-              <button
-                key={item.id}
-                type="button"
-                data-testid={`nav-${item.id}`}
-                onClick={() => setRoute(item.id)}
-                style={{
-                  border: "none",
-                  background: "none",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 2,
-                  color: active ? "var(--navy)" : "var(--ink3)",
-                  cursor: "pointer",
-                  fontWeight: active ? 700 : 500,
-                }}
-              >
-                <span
-                  style={{
-                    width: 34,
-                    height: 24,
-                    borderRadius: 999,
-                    backgroundColor: active ? "var(--navy)" : "transparent",
-                    color: active ? "#ffffff" : "inherit",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <UiIcon name={item.icon} size={17} />
-                </span>
-                <span style={{ fontSize: 10.5 }}>{item.label}</span>
-              </button>
-            );
-          })}
-        </nav>
+        <UiIcon name="swords" />
+        {incomingInvite && <i className="rdot" />}
+      </button>
+      <button className="ico-btn" title="个人设置" onClick={() => setRoute("profile")}>
+        <UiIcon name="settings" />
+      </button>
+    </>
+  );
+  const user = (
+    <button className="user-chip" onClick={() => setRoute("profile")}>
+      <TrainerAvatar attribute={account.avatar} size={30} />
+      {account.nickname}
+    </button>
+  );
+  const title =
+    route === "gallery"
+      ? "卡牌图鉴"
+      : route === "builder"
+        ? "卡组构筑"
+        : NAV_ITEMS.find((t) => t.id === route)?.label;
+  return (
+    <div className={isMobile ? "dojo screen" : "dojo"} data-route={route}>
+      {hideShellChrome ? (
+        children
+      ) : isMobile ? (
+        <>
+          <MobileStatus />
+          {route !== "builder" && (
+            <div className="m-top">
+              {user}
+              <div className="m-top-r">{actions}</div>
+            </div>
+          )}
+          <main key={route} className="m-scroll">
+            {children}
+          </main>
+          {nav}
+          <div className="m-home" style={{ background: "white" }} />
+        </>
+      ) : (
+        <div className="w-shell">
+          <aside className="w-rail">
+            <button
+              className="logo rail-logo"
+              aria-label="Open Poké Dojo 主页"
+              onClick={() => setRoute("home")}
+            >
+              <Emblem />
+            </button>
+            {nav}
+            <div className="rail-foot">{actions}</div>
+          </aside>
+          <div className="w-main">
+            <header className="w-bar">
+              <h1>{title}</h1>
+              <div className="w-bar-r">{user}</div>
+            </header>
+            <main key={route} className="w-body">
+              {children}
+            </main>
+          </div>
+        </div>
       )}
-
       {/* Global Collapsible Active Match Floating Pill */}
       {showFloatingMatchPill && activeMatch && (
         <div

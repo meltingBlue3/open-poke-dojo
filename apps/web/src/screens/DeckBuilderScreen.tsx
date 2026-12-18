@@ -1,3 +1,4 @@
+import { byShowcase } from "../cardImages";
 import { useMemo, useState } from "react";
 import {
   CARD_CATALOG,
@@ -55,12 +56,14 @@ export function DeckBuilderScreen() {
 
   const filteredCatalog = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return catalog.filter((card) => {
-      if (catFilter !== "all" && card.category !== catFilter) return false;
-      if (q && !card.name.toLowerCase().includes(q) && !String(card.printId).includes(q))
-        return false;
-      return true;
-    });
+    return catalog
+      .filter((card) => {
+        if (catFilter !== "all" && card.category !== catFilter) return false;
+        if (q && !card.name.toLowerCase().includes(q) && !String(card.printId).includes(q))
+          return false;
+        return true;
+      })
+      .sort(byShowcase);
   }, [catalog, catFilter, search]);
 
   if (!deck || !legality || !breakdown) {
@@ -270,34 +273,7 @@ export function DeckBuilderScreen() {
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-        <input
-          type="text"
-          value={deck.name}
-          onChange={(e) => updateDeck(deck.id, { name: e.target.value })}
-          style={{
-            flex: "1 1 160px",
-            border: "1px solid var(--line)",
-            borderRadius: 10,
-            padding: "7px 10px",
-            fontSize: 14.5,
-            fontWeight: 800,
-            color: "var(--navy)",
-          }}
-        />
-        <select
-          value={deck.format}
-          onChange={(e) => updateDeck(deck.id, { format: e.target.value as Format })}
-          style={{
-            border: "1px solid var(--line)",
-            borderRadius: 10,
-            padding: "7px 10px",
-            fontSize: 12.5,
-            fontWeight: 700,
-          }}
-        >
-          <option value="standard">标准赛制</option>
-          <option value="expanded">开放赛制</option>
-        </select>
+        <b>{breakdown.total}/60</b>{" "}
         <button
           type="button"
           onClick={() => setViewMode((v) => (v === "grid" ? "list" : "grid"))}
@@ -358,13 +334,18 @@ export function DeckBuilderScreen() {
         </button>
       </div>
 
+      <div className="dk-ratio">
+        <i className="p" style={{ flex: breakdown.pokemon }} />
+        <i className="t" style={{ flex: breakdown.trainer }} />
+        <i className="e" style={{ flex: breakdown.energy }} />
+      </div>
       {/* Live Deck Cards */}
       <div style={{ maxHeight: isMobile ? "none" : "58vh", overflowY: "auto" }}>
         {viewMode === "grid" ? (
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: isMobile ? "repeat(3, 1fr)" : "repeat(4, 1fr)",
+              gridTemplateColumns: "repeat(4,minmax(0,1fr))",
               gap: 8,
             }}
           >
@@ -486,8 +467,8 @@ export function DeckBuilderScreen() {
   return (
     <div
       style={{
-        padding: isMobile ? "14px 14px 20px" : "24px 28px 28px",
-        maxWidth: 1260,
+        padding: 0,
+        width: "100%",
         margin: "0 auto",
       }}
     >
@@ -502,13 +483,40 @@ export function DeckBuilderScreen() {
         }}
       >
         <div>
-          <h1 style={{ margin: 0, fontSize: isMobile ? 20 : 24, fontWeight: 900 }}>
-            实时卡组构筑器
-          </h1>
-          <div style={{ marginTop: 8 }}>
+          <div style={{ marginTop: 0 }}>
             <DeckCenterSubNav active="builder" />
           </div>
         </div>
+        <input
+          type="text"
+          value={deck.name}
+          onChange={(e) => updateDeck(deck.id, { name: e.target.value })}
+          style={{
+            width: isMobile ? "100%" : 220,
+            flex: "1 1 140px",
+            background: "white",
+            border: "1px solid var(--line)",
+            borderRadius: 10,
+            padding: "7px 10px",
+            fontSize: 14.5,
+            fontWeight: 800,
+            color: "var(--navy)",
+          }}
+        />
+        <select
+          value={deck.format}
+          onChange={(e) => updateDeck(deck.id, { format: e.target.value as Format })}
+          style={{
+            border: "1px solid var(--line)",
+            borderRadius: 10,
+            padding: "7px 10px",
+            fontSize: 12.5,
+            fontWeight: 700,
+          }}
+        >
+          <option value="standard">标准赛制</option>
+          <option value="expanded">开放赛制</option>
+        </select>
       </header>
 
       {isMobile ? (

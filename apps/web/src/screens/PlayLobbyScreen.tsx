@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Format } from "@open-poke-dojo/cards";
 import type { MatchMode } from "@open-poke-dojo/protocol";
 import type { Difficulty } from "@open-poke-dojo/simulator";
-import { CardFace, UiIcon } from "@open-poke-dojo/ui";
+import { CardFace, UiIcon, EnergyIcon, resolveCardArtUrl } from "@open-poke-dojo/ui";
 import { useDojoStore, type UserDeck } from "../services/dojoStore";
 import { useDecksQuery } from "../services/queries";
 import { useIsMobile } from "../hooks/useViewport";
@@ -575,39 +575,47 @@ export function PlayLobbyScreen() {
           gap: 14,
         }}
       >
-        {/* Validation Status Banner */}
-        <div
-          data-testid="deck-validation-banner"
-          style={{
-            padding: "10px 12px",
-            borderRadius: 12,
-            backgroundColor: inspectedLegality.legal ? "#e6f8f1" : "#fff1f2",
-            border: `1px solid ${inspectedLegality.legal ? "#a7f3d0" : "#fecdd3"}`,
-            color: inspectedLegality.legal ? "var(--mint-d)" : "var(--coral-d)",
-            fontSize: 12.5,
-            fontWeight: 700,
-          }}
-        >
-          {inspectedLegality.legal ? (
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <UiIcon name="check" size={15} />
-              已通过 {formatLabel(format)} 60 张合法性校验
-            </div>
-          ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                <UiIcon name="lock" size={15} />
-                当前赛制锁定出战
-              </div>
-              {inspectedLegality.reasons.map((r) => (
-                <div key={r} style={{ fontSize: 11.5, fontWeight: 600 }}>
-                  • {r}
+        <div className="deck-preview">
+          <CardFace
+            card={inspectedBreakdown.coverCards[0]!}
+            width={isMobile ? 58 : 74}
+            onClick={() => setZoomCard(inspectedBreakdown.coverCards[0]!)}
+          />
+          <div>
+            <b>{inspectedDeck.name}</b>
+            <div
+              data-testid="deck-validation-banner"
+              style={{
+                padding: "4px 8px",
+                borderRadius: 12,
+                backgroundColor: inspectedLegality.legal ? "#e6f8f1" : "#fff1f2",
+                border: `1px solid ${inspectedLegality.legal ? "#a7f3d0" : "#fecdd3"}`,
+                color: inspectedLegality.legal ? "var(--mint-d)" : "var(--coral-d)",
+                fontSize: 12.5,
+                fontWeight: 700,
+              }}
+            >
+              {inspectedLegality.legal ? (
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <UiIcon name="check" size={15} />
+                  已通过 {formatLabel(format)} 60 张合法性校验
                 </div>
-              ))}
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    <UiIcon name="lock" size={15} />
+                    当前赛制锁定出战
+                  </div>
+                  {inspectedLegality.reasons.map((r) => (
+                    <div key={r} style={{ fontSize: 11.5, fontWeight: 600 }}>
+                      • {r}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
-
         {/* Mode-specific Controls */}
         {mode === "solo_mirror" && (
           <div
@@ -886,6 +894,7 @@ export function PlayLobbyScreen() {
         )}
         <button
           type="button"
+          className="btn btn-y"
           data-testid="launch-match-btn"
           disabled={!canLaunch}
           onClick={handleLaunch}
@@ -921,140 +930,53 @@ export function PlayLobbyScreen() {
   );
 
   return (
-    <div
-      style={{
-        display: "flex",
-        minHeight: isMobile ? "calc(100vh - 68px)" : "100vh",
-        width: "100%",
-      }}
-    >
-      {/* Left Main Area */}
-      <div style={{ flex: 1, minWidth: 0, padding: isMobile ? "14px 14px 20px" : "24px 28px" }}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 10,
-            marginBottom: 16,
-          }}
-        >
-          <div>
-            <h1 style={{ margin: 0, fontSize: isMobile ? 20 : 24, fontWeight: 900 }}>对战大厅</h1>
-            <p style={{ margin: "3px 0 0", fontSize: 12.5, color: "var(--ink2)" }}>
-              {MODE_TABS.find((m) => m.id === mode)?.desc}
-            </p>
-          </div>
-
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            {/* Format Toggle */}
-            <div
-              role="group"
-              aria-label="选择赛制"
-              style={{
-                display: "inline-flex",
-                backgroundColor: "var(--surface)",
-                border: "1px solid var(--line)",
-                borderRadius: 11,
-                padding: 3,
-              }}
+    <div className={isMobile ? "mobile-play" : `w-play-wrap ${panelCollapsed ? "collapsed" : ""}`}>
+      <div className={isMobile ? "" : "w-play-left"}>
+        <div className="mode-tabs">
+          {MODE_TABS.map((tab, i) => (
+            <button
+              key={tab.id}
+              title={tab.desc}
+              data-testid={`mode-tab-${tab.id}`}
+              className={mode === tab.id ? "mtab on" : "mtab"}
+              onClick={() => setMode(tab.id)}
             >
-              {(["standard", "expanded"] as const).map((fmt) => (
-                <button
-                  key={fmt}
-                  type="button"
-                  data-testid={`format-toggle-${fmt}`}
-                  onClick={() => setFormat(fmt)}
-                  style={{
-                    border: "none",
-                    borderRadius: 8,
-                    padding: "6px 12px",
-                    fontSize: 12.5,
-                    fontWeight: 800,
-                    cursor: "pointer",
-                    backgroundColor: format === fmt ? "var(--navy)" : "transparent",
-                    color: format === fmt ? "#ffffff" : "var(--ink2)",
-                  }}
-                >
-                  {formatLabel(fmt)}
-                </button>
-              ))}
-            </div>
-
-            {!isMobile && panelCollapsed && (
+              <UiIcon
+                name={(["wifi", "swap", "bot", "users"] as const)[i]!}
+                size={isMobile ? 17 : 20}
+              />
+              <b>{tab.label}</b>
+            </button>
+          ))}
+        </div>
+        <div className="format-row">
+          <div className="seg" role="group" aria-label="选择赛制">
+            {(["standard", "expanded"] as const).map((fmt) => (
               <button
-                type="button"
-                onClick={() => setPanelCollapsed(false)}
-                style={{
-                  border: "1px solid var(--line)",
-                  borderRadius: 10,
-                  padding: "7px 12px",
-                  backgroundColor: "var(--surface)",
-                  color: "var(--navy)",
-                  fontSize: 12.5,
-                  fontWeight: 700,
-                  cursor: "pointer",
-                }}
+                key={fmt}
+                className={format === fmt ? "on" : ""}
+                data-testid={`format-toggle-${fmt}`}
+                onClick={() => setFormat(fmt)}
               >
-                展开详情
+                {formatLabel(fmt)}
               </button>
-            )}
+            ))}
           </div>
+          <small style={{ color: "var(--ink2)", fontSize: 11 }}>
+            {MODE_TABS.find((m) => m.id === mode)?.desc}
+          </small>
+          {!isMobile && panelCollapsed && (
+            <button className="pd-expand-btn" onClick={() => setPanelCollapsed(false)}>
+              展开详情
+            </button>
+          )}
         </div>
-
-        {/* 4 Mode Tabs */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: isMobile ? "repeat(2, 1fr)" : "repeat(4, 1fr)",
-            gap: 8,
-            marginBottom: 18,
-          }}
-        >
-          {MODE_TABS.map((tab) => {
-            const active = tab.id === mode;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                data-testid={`mode-tab-${tab.id}`}
-                onClick={() => setMode(tab.id)}
-                style={{
-                  border: active ? "2px solid var(--navy)" : "1px solid var(--line)",
-                  borderRadius: 14,
-                  padding: "11px 12px",
-                  backgroundColor: active ? "var(--navy)" : "var(--surface)",
-                  color: active ? "#ffffff" : "var(--navy)",
-                  fontWeight: 800,
-                  fontSize: 13.5,
-                  cursor: "pointer",
-                }}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-
         {/* Mobile inline Friend Room controls when drawer is closed (avoids duplicate testids) */}
         {isMobile && mode === "friend_room" && !mobileDrawerOpen && (
           <div style={{ marginBottom: 14 }}>{renderFriendRoomControls()}</div>
         )}
 
-        {/* Deck Grid (3 cols when right panel open, 4 cols when collapsed on Web) */}
-        <div
-          data-testid="lobby-deck-grid"
-          style={{
-            display: "grid",
-            gridTemplateColumns: isMobile
-              ? "1fr"
-              : panelCollapsed
-                ? "repeat(4, minmax(0, 1fr))"
-                : "repeat(3, minmax(0, 1fr))",
-            gap: 14,
-          }}
-        >
+        <div className="deck-grid" data-testid="lobby-deck-grid">
           {decks.map((deck) => {
             const leg = checkDeckLegality(deck.cards, format);
             const info = getDeckBreakdown(deck.cards);
@@ -1069,81 +991,31 @@ export function PlayLobbyScreen() {
                 data-testid={`lobby-deck-${deck.id}`}
                 data-deck-legal={leg.legal ? "true" : "false"}
                 onClick={() => handleSelectDeckCard(deck)}
-                style={{
-                  textAlign: "left",
-                  border: highlighted ? `2.5px solid ${deck.accentHex}` : "1px solid var(--line)",
-                  borderRadius: 18,
-                  padding: 14,
-                  backgroundColor: "var(--surface)",
-                  cursor: "pointer",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 10,
-                  position: "relative",
-                  opacity: leg.legal ? 1 : 0.78,
-                }}
+                className={`dcard ${highlighted ? (selectedA ? "on" : "on-b") : ""} ${leg.legal ? "" : "bad"}`}
               >
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 6,
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: 10.5,
-                      fontWeight: 800,
-                      padding: "2px 8px",
-                      borderRadius: 999,
-                      backgroundColor: leg.legal ? "#e6f8f1" : "#fff1f2",
-                      color: leg.legal ? "var(--mint-d)" : "var(--coral-d)",
-                    }}
-                  >
-                    {leg.legal ? `${formatLabel(format)}可用` : "当前赛制锁定"}
+                <div className="dc-art">
+                  {resolveCardArtUrl(info.coverCards[0]!.printId) ? (
+                    <CardFace
+                      card={info.coverCards[0]!}
+                      width="100%"
+                      density="medium"
+                      style={{ height: "100%", aspectRatio: "auto" }}
+                    />
+                  ) : (
+                    <DeckFanCover cards={info.coverCards} cardWidth={62} height={102} />
+                  )}
+                  <span className={leg.legal ? "pill pill-dark" : "pill pill-err"}>
+                    {leg.legal ? `${info.total}/60` : "当前赛制锁定"}
                   </span>
-                  <div style={{ display: "flex", gap: 4 }}>
-                    {selectedA && (
-                      <span
-                        style={{
-                          fontSize: 10,
-                          fontWeight: 800,
-                          padding: "2px 6px",
-                          borderRadius: 6,
-                          backgroundColor: "var(--blue)",
-                          color: "#ffffff",
-                        }}
-                      >
-                        {mode === "solo_mirror" ? "A" : "已选"}
-                      </span>
-                    )}
-                    {selectedB && (
-                      <span
-                        style={{
-                          fontSize: 10,
-                          fontWeight: 800,
-                          padding: "2px 6px",
-                          borderRadius: 6,
-                          backgroundColor: "var(--coral)",
-                          color: "#ffffff",
-                        }}
-                      >
-                        B
-                      </span>
-                    )}
-                  </div>
+                  {mode === "solo_mirror" && highlighted && (
+                    <span className={`side-tag ${selectedB ? "b" : ""}`}>
+                      {selectedA && selectedB ? "A/B" : selectedA ? "A" : "B"}
+                    </span>
+                  )}
                 </div>
-
-                <DeckFanCover cards={info.coverCards} cardWidth={62} height={102} />
-
-                <div>
-                  <div style={{ fontSize: 14.5, fontWeight: 800, color: "var(--navy)" }}>
-                    {deck.name}
-                  </div>
-                  <div style={{ fontSize: 11.5, color: "var(--ink2)", marginTop: 3 }}>
-                    {info.total}/60 张 · 宝 {info.pokemon} / 训 {info.trainer} / 能 {info.energy}
-                  </div>
+                <div className="dc-row">
+                  <b>{deck.name}</b>
+                  <EnergyIcon code={info.coverCards[0]?.attribute ?? 11} size={19} />
                 </div>
               </button>
             );
@@ -1153,18 +1025,7 @@ export function PlayLobbyScreen() {
 
       {/* Desktop Right Independent Scrollable Deck Detail Panel */}
       {!isMobile && !panelCollapsed && (
-        <aside
-          data-testid="lobby-detail-panel"
-          style={{
-            width: 356,
-            flexShrink: 0,
-            backgroundColor: "var(--surface)",
-            borderLeft: "1px solid var(--line)",
-            height: "100vh",
-            position: "sticky",
-            top: 0,
-          }}
-        >
+        <aside data-testid="lobby-detail-panel" className="w-play-right">
           {renderDetailPanelContent()}
         </aside>
       )}

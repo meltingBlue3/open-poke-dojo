@@ -1,12 +1,12 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { setCardArtBaseUrl } from "@open-poke-dojo/ui";
+import { catalogImage } from "./cardImages";
+import { setCardArtResolver } from "@open-poke-dojo/ui";
 import "./index.css";
 import { App } from "./App";
 
-const envArtBase = import.meta.env.VITE_CARD_ART_BASE_URL as string | undefined;
-if (envArtBase) {
-  setCardArtBaseUrl(envArtBase);
+if (import.meta.env.VITE_CARD_ART_ROOT || import.meta.env.VITE_CARD_ART_BASE_URL) {
+  setCardArtResolver(catalogImage);
 }
 
 const rootEl = document.getElementById("root");

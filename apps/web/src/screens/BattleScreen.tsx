@@ -1,3 +1,5 @@
+import { MobileStatus } from "../components/Brand";
+import "./battle.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Action } from "@open-poke-dojo/engine";
 import { CARD_CATALOG, type CardCatalogEntry } from "@open-poke-dojo/cards";
@@ -7,6 +9,19 @@ import { useIsMobile } from "../hooks/useViewport";
 import { formatClock, useBattleTimers } from "../hooks/useBattleTimers";
 import { buildHudFromProjectedEntity, type ProjectedEntityShape } from "../utils/battleHud";
 import { BattlePromptModals } from "../components/BattlePromptModals";
+
+function TableBack({ backId, width }: { backId: string; width: number }) {
+  if (backId !== "classic-blue" && backId !== "crimson-dojo")
+    return <CardBackSvg backId={backId} width={width} />;
+  return (
+    <div
+      role="img"
+      aria-label="卡背"
+      className={backId === "crimson-dojo" ? "table-back red" : "table-back"}
+      style={{ width, fontSize: width / 10 }}
+    />
+  );
+}
 
 type SelectedSubject =
   | { kind: "hand"; ref: string; printId: number }
@@ -56,6 +71,12 @@ function describeActionKind(kind: Action["kind"]): string {
 
 export function BattleScreen() {
   const isMobile = useIsMobile();
+  const [viewport, setViewport] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }));
+  useEffect(() => {
+    const resize = () => setViewport({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, []);
   const account = useDojoStore((s) => s.account);
   const activeMatch = useDojoStore((s) => s.activeMatch);
   const matchError = useDojoStore((s) => s.matchError);
@@ -73,9 +94,7 @@ export function BattleScreen() {
   const [selected, setSelected] = useState<SelectedSubject>(null);
   const [sidebarTab, setSidebarTab] = useState<"detail" | "log">("detail");
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
-  const [discardModal, setDiscardModal] = useState<{ title: string; prints: number[] } | null>(
-    null,
-  );
+  const [zoneModal, setZoneModal] = useState<{ title: string; prints: number[] } | null>(null);
   const [retreatModalOpen, setRetreatModalOpen] = useState(false);
   const [costTrayCardRef, setCostTrayCardRef] = useState<string | null>(null);
   const [costTrayDiscards, setCostTrayDiscards] = useState<string[]>([]);
@@ -102,16 +121,16 @@ export function BattleScreen() {
 
   // Escape closes dismissible inspector / retreat modals (never mandatory engine prompts).
   useEffect(() => {
-    if (!discardModal && !retreatModalOpen) return;
+    if (!zoneModal && !retreatModalOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setDiscardModal(null);
+        setZoneModal(null);
         setRetreatModalOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [discardModal, retreatModalOpen]);
+  }, [zoneModal, retreatModalOpen]);
 
   const env = activeMatch ? activeMatch.envelope : null;
   const isSpectator = Boolean(
@@ -758,24 +777,146 @@ export function BattleScreen() {
       })
     : undefined;
 
+  const sidebarWidth = Math.min(320, viewport.w * 0.3);
+  const scale = isMobile
+    ? Math.min(viewport.w / 390, viewport.h / 844)
+    : Math.min((viewport.w - sidebarWidth) / 960, viewport.h / 800);
   const activeW = isMobile ? 92 : 110;
   const oppActiveW = isMobile ? 86 : 110;
-  const benchW = isMobile ? 56 : 88;
+  const benchSize = (count: number) => (count > 5 ? (isMobile ? 38 : 72) : isMobile ? 56 : 88);
   const handW = isMobile ? 64 : 108;
   const pileW = isMobile ? 38 : 72;
   const prizeW = isMobile ? 17 : 44;
-
+  // Keep the centre of each card tappable. Longer hands scroll instead of
+  // allowing the next card to cover that hit point.
+  const handStep = Math.max(
+    Math.ceil(handW * 0.6),
+    Math.min(handW + 4, ((isMobile ? 332 : 640) - handW) / Math.max(1, selfPlayer.handCount - 1)),
+  );
+  const opponentBack = "crimson-dojo";
+  const renderPiles = (opponent: boolean) => {
+    const player = opponent ? oppPlayer : selfPlayer;
+    const name = opponent ? oppName : selfName;
+    const top = player.discard.at(-1);
+    const lastCard = top === undefined ? undefined : CARD_CATALOG[top];
+    return (
+      <>
+        <div className="table-piles" data-count={player.deck}>
+          <div className="pile-stack">
+            <TableBack
+              backId={opponent ? opponentBack : account.cosmetics.cardBackId}
+              width={pileW}
+            />
+            <span>{player.deck}</span>
+          </div>
+          <button
+            className="pile-stack discard-stack"
+            data-count={player.discard.length}
+            style={{ width: pileW }}
+            aria-label={opponent ? "查看对手弃牌堆" : "查看我方弃牌堆"}
+            data-testid={opponent ? "opp-discard-btn" : "self-discard-btn"}
+            onClick={() => setZoneModal({ title: name + " 弃牌堆", prints: player.discard })}
+          >
+            {lastCard && <CardFace card={lastCard} width="100%" density="micro" />}
+            <span>弃 {player.discard.length}</span>
+          </button>
+        </div>
+        <button
+          className="lost-zone"
+          aria-label={name + " 放逐区"}
+          onClick={() => setZoneModal({ title: name + " 放逐区", prints: player.lostZone })}
+        >
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+            <ellipse cx="8" cy="8" rx="5" ry="7" transform="rotate(35 8 8)" />
+            <ellipse cx="8" cy="8" rx="5" ry="7" transform="rotate(-35 8 8)" />
+          </svg>
+          放逐 {player.lostZone.length}
+        </button>
+      </>
+    );
+  };
+  const turnBadge = (
+    <span className="turn-badge" data-testid="battle-turn-badge">
+      第 {view.turn} 回合 ·{" "}
+      {isSpectator
+        ? view.current === "A"
+          ? activeMatch.seatAName
+          : activeMatch.seatBName
+        : view.current === seat
+          ? "你的回合"
+          : "对手回合"}
+    </span>
+  );
+  const actionStrip = (
+    <div className="action-strip">
+      {(["attach", "trainer", "retreat", "stadium"] as const).map((kind, i) => (
+        <span key={kind} className={legalActions.some((a) => a.kind === kind) ? "available" : ""}>
+          {(isMobile ? ["能", "训", "退", "场"] : ["附能", "训练家", "撤退", "场地"])[i]}
+        </span>
+      ))}
+    </div>
+  );
+  const controls = (
+    <div className="match-controls">
+      {timers && (
+        <b data-testid="battle-timers">
+          {formatClock(timers[seat])} / {formatClock(timers[oppSeat])}
+        </b>
+      )}
+      {!isSpectator && activeMatch.mode === "solo_mirror" && !activeMatch.isRemote && (
+        <button data-testid="battle-seat-switch-btn" onClick={() => setActiveSeat(oppSeat)}>
+          切至 {oppSeat}
+        </button>
+      )}
+      {!isSpectator && (
+        <button data-testid="battle-leave-btn" onClick={() => setRoute("home")}>
+          暂离
+        </button>
+      )}
+    </div>
+  );
+  const players = (
+    <div className="table-players">
+      {[oppPlayer, selfPlayer].map((player, i) => (
+        <div key={i} className="seat-info">
+          <TrainerAvatar
+            size={isMobile ? 30 : 34}
+            attribute={(i ? seat : oppSeat) === "A" ? account.avatar : "psychic"}
+            activeTurn={view.current === (i ? seat : oppSeat)}
+          />
+          <div>
+            <b>{i ? selfName : oppName}</b>
+            <small data-testid={i ? undefined : "opp-zone-counts"}>
+              手牌 {player.handCount} · 牌库 {player.deck} · 剩余奖赏{" "}
+              {player.prizes.filter(Boolean).length}
+            </small>
+          </div>
+          {!isMobile && (
+            <span className="remaining-prizes">
+              {player.prizes.map((has, k) => (
+                <i
+                  key={k}
+                  style={{ background: has ? (i ? "var(--blue)" : "var(--coral)") : "var(--line)" }}
+                />
+              ))}
+            </span>
+          )}
+        </div>
+      ))}
+    </div>
+  );
   const selfActiveEntity =
     selfPlayer.active && !("faceDown" in selfPlayer.active) ? selfPlayer.active : null;
 
   return (
     <div
+      className={isMobile ? "match mobile-match" : "match web-match"}
       data-testid="battle-screen"
       data-battle-window={view.window}
       data-battle-turn={view.turn}
       data-battle-current={view.current ?? ""}
       style={{
-        height: "100vh",
+        height: "100dvh",
         width: "100%",
         overflow: "clip",
         display: "flex",
@@ -786,7 +927,9 @@ export function BattleScreen() {
       {/* Left / Main Battle Board (overflow: clip strictly enforced) */}
       <div
         data-testid="battle-board-root"
+        className="mat"
         style={{
+          zoom: scale,
           flex: 1,
           minWidth: 0,
           height: "100%",
@@ -929,312 +1072,102 @@ export function BattleScreen() {
           </div>
         )}
 
-        {/* Opponent Half */}
         <div
+          className="table-half opponent"
           style={{
-            flex: isMobile ? "0 0 41%" : "0 0 40%",
-            minHeight: 0,
-            background: playmat.opponentGradient,
+            backgroundImage: `radial-gradient(#ffffff47 1.5px,transparent 1.6px),${playmat.opponentGradient}`,
             color: playmat.textColor,
-            padding: isMobile ? "6px 10px 6px" : "4px 18px 4px",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            position: "relative",
           }}
         >
-          {/* Opponent Top Strip */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 8,
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <TrainerAvatar
-                attribute={oppSeat === "A" ? account.avatar : "psychic"}
-                size={isMobile ? 32 : 38}
-                activeTurn={view.current === oppSeat}
-              />
-              <div>
-                <div style={{ fontSize: isMobile ? 12.5 : 14, fontWeight: 900 }}>{oppName}</div>
-                <div
-                  data-testid="opp-zone-counts"
-                  style={{ fontSize: 11, opacity: 0.8, fontWeight: 700 }}
-                >
-                  手牌 {oppPlayer.handCount} · 牌库 {oppPlayer.deck} · 剩余奖赏{" "}
-                  {oppPlayer.prizes.filter(Boolean).length}
-                </div>
-              </div>
-            </div>
-
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-                flexWrap: "wrap",
-                justifyContent: "flex-end",
-              }}
-            >
-              {timers && (
-                <span
-                  data-testid="battle-timers"
-                  style={{
-                    backgroundColor: "rgba(27,42,74,0.82)",
-                    color: "var(--yellow)",
-                    padding: "4px 9px",
-                    borderRadius: 999,
-                    fontSize: isMobile ? 10.5 : 11.5,
-                    fontWeight: 800,
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {formatClock(timers[seat])} / {formatClock(timers[oppSeat])}
-                </span>
-              )}
-
-              <span
-                data-testid="battle-turn-badge"
-                style={{
-                  backgroundColor: "rgba(27,42,74,0.82)",
-                  color: "#ffffff",
-                  padding: "4px 10px",
-                  borderRadius: 999,
-                  fontSize: 11.5,
-                  fontWeight: 800,
-                }}
-              >
-                T{view.turn} ·{" "}
-                {isSpectator
-                  ? `${view.current === "A" ? activeMatch.seatAName : activeMatch.seatBName} 回合`
-                  : view.current === seat
-                    ? "行动中"
-                    : "对手回合"}
-              </span>
-
-              {!isSpectator && activeMatch.mode === "solo_mirror" && !activeMatch.isRemote && (
-                <button
-                  type="button"
-                  data-testid="battle-seat-switch-btn"
-                  onClick={() => setActiveSeat(oppSeat)}
-                  style={{
-                    border: "1px solid rgba(255,255,255,0.45)",
-                    borderRadius: 9,
-                    padding: "4px 9px",
-                    backgroundColor: "rgba(27,42,74,0.82)",
-                    color: "var(--yellow)",
-                    fontSize: 11.5,
-                    fontWeight: 800,
-                    cursor: "pointer",
-                  }}
-                >
-                  切至 {oppSeat === "A" ? "A" : "B"}
-                </button>
-              )}
-
-              {!isSpectator && (
-                <button
-                  type="button"
-                  data-testid="battle-leave-btn"
-                  onClick={() => setRoute("home")}
-                  style={{
-                    border: "none",
-                    borderRadius: 9,
-                    padding: "4px 9px",
-                    backgroundColor: "rgba(255,255,255,0.78)",
-                    color: "var(--navy)",
-                    fontSize: 11.5,
-                    fontWeight: 800,
-                    cursor: "pointer",
-                  }}
-                >
-                  暂离
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Opponent Field: 3-column flanks */}
-          <div
-            style={{
-              flex: 1,
-              minHeight: 0,
-              display: "grid",
-              gridTemplateColumns: isMobile ? "auto 1fr auto" : "156px 1fr 104px",
-              alignItems: "center",
-              gap: isMobile ? 6 : 10,
-            }}
-          >
-            {/* Opponent Deck & Discard (left flank) */}
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <div style={{ position: "relative", width: pileW }}>
-                <CardBackSvg backId={account.cosmetics.cardBackId} width={pileW} />
-                <span
-                  style={{
-                    position: "absolute",
-                    bottom: 2,
-                    right: 2,
-                    backgroundColor: "rgba(27,42,74,0.86)",
-                    color: "#fff",
-                    fontSize: isMobile ? 9 : 10,
-                    fontWeight: 800,
-                    padding: "0 4px",
-                    borderRadius: 5,
-                  }}
-                >
-                  {oppPlayer.deck}
-                </span>
-              </div>
-              <button
-                type="button"
-                aria-label="查看对手弃牌堆"
-                onClick={() =>
-                  setDiscardModal({ title: `${oppName} 弃牌堆`, prints: oppPlayer.discard })
-                }
-                style={{
-                  position: "relative",
-                  width: pileW,
-                  aspectRatio: "1 / 1.3967",
-                  borderRadius: 6,
-                  border: "1.5px dashed rgba(27,42,74,0.28)",
-                  backgroundColor: "rgba(255,255,255,0.28)",
-                  padding: 0,
-                  cursor: "pointer",
-                  overflow: "hidden",
-                }}
-              >
-                {oppPlayer.discard.length > 0 && CARD_CATALOG[oppPlayer.discard.at(-1)!] && (
-                  <CardFace
-                    card={CARD_CATALOG[oppPlayer.discard.at(-1)!]!}
-                    width="100%"
-                    density="micro"
-                  />
-                )}
-                <span
-                  style={{
-                    position: "absolute",
-                    bottom: 2,
-                    right: 2,
-                    backgroundColor: "rgba(27,42,74,0.86)",
-                    color: "#fff",
-                    fontSize: isMobile ? 9 : 10,
-                    fontWeight: 800,
-                    padding: "0 4px",
-                    borderRadius: 5,
-                  }}
-                >
-                  {oppPlayer.discard.length}
-                </span>
-              </button>
-            </div>
-
-            {/* Opponent Bench + Active stacked in center */}
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: isMobile ? 6 : 4,
-                minWidth: 0,
-              }}
-            >
-              {oppPlayer.bench.length > 0 && (
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: isMobile ? 4 : 8,
-                  }}
-                >
-                  {oppPlayer.bench.map((mon, idx) => {
-                    if ("faceDown" in mon) return null;
-                    const entry = CARD_CATALOG[mon.print];
-                    if (!entry) return null;
-                    return (
-                      <CardFace
-                        key={`ob-${idx}`}
-                        card={entry}
-                        width={benchW}
-                        density={isMobile ? "micro" : "compact"}
-                        hud={buildHudFromProjectedEntity(mon, isMobile)}
-                        onClick={() => {
-                          setSelected({
-                            kind: "field",
-                            owner: "opp",
-                            slot: idx + 1,
-                            printId: mon.print,
-                          });
-                          if (isMobile) setMobileSheetOpen(true);
-                        }}
-                      />
-                    );
-                  })}
-                </div>
-              )}
-
-              {oppPlayer.active &&
-                !("faceDown" in oppPlayer.active) &&
-                CARD_CATALOG[oppPlayer.active.print] && (
-                  <div className={attackAnim === "self" ? "opd-hit-shake" : ""}>
-                    <CardFace
-                      card={CARD_CATALOG[oppPlayer.active.print]!}
-                      width={oppActiveW}
-                      density="compact"
-                      hud={buildHudFromProjectedEntity(oppPlayer.active, false)}
-                      onClick={() => {
-                        const p =
-                          oppPlayer.active && !("faceDown" in oppPlayer.active)
-                            ? oppPlayer.active.print
-                            : 0;
-                        if (p) {
-                          setSelected({ kind: "field", owner: "opp", slot: 0, printId: p });
-                          if (isMobile) setMobileSheetOpen(true);
-                        }
-                      }}
-                    />
-                  </div>
-                )}
-            </div>
-
-            {/* Opponent 2x3 Prizes (right flank) */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(2, auto)",
-                gap: isMobile ? 2 : 4,
-                justifyContent: "end",
-              }}
-            >
-              {oppPlayer.prizes.map((has, idx) => (
-                <div key={idx} style={{ width: prizeW, aspectRatio: "1 / 1.3967" }}>
-                  {has && <CardBackSvg backId={account.cosmetics.cardBackId} width={prizeW} />}
-                </div>
+          {isMobile ? (
+            <>
+              <MobileStatus />
+              <header className="mobile-players">
+                {players}
+                {controls}
+              </header>
+            </>
+          ) : (
+            <div className="opponent-hand">
+              {Array.from({ length: Math.min(oppPlayer.handCount, 12) }, (_, i) => (
+                <TableBack key={i} backId={opponentBack} width={74} />
               ))}
             </div>
+          )}
+          {renderPiles(true)}
+          <div className="table-bench">
+            {oppPlayer.bench.map((mon, idx) => {
+              if ("faceDown" in mon) return null;
+              const entry = CARD_CATALOG[mon.print];
+              if (!entry) return null;
+              return (
+                <CardFace
+                  key={`ob-${idx}`}
+                  card={entry}
+                  width={benchSize(oppPlayer.bench.length)}
+                  density={isMobile ? "micro" : "compact"}
+                  hud={buildHudFromProjectedEntity(mon, isMobile)}
+                  onClick={() => {
+                    setSelected({
+                      kind: "field",
+                      owner: "opp",
+                      slot: idx + 1,
+                      printId: mon.print,
+                    });
+                    if (isMobile) setMobileSheetOpen(true);
+                  }}
+                />
+              );
+            })}
+            {Array.from({ length: Math.max(0, 5 - oppPlayer.bench.length) }, (_, i) => (
+              <i key={i} style={{ width: benchSize(5) }} />
+            ))}
+          </div>
+          <div className="table-active">
+            {" "}
+            {oppPlayer.active &&
+              !("faceDown" in oppPlayer.active) &&
+              CARD_CATALOG[oppPlayer.active.print] && (
+                <div className={attackAnim === "self" ? "opd-hit-shake" : ""}>
+                  <CardFace
+                    card={CARD_CATALOG[oppPlayer.active.print]!}
+                    width={oppActiveW}
+                    density="compact"
+                    hud={buildHudFromProjectedEntity(oppPlayer.active, false)}
+                    onClick={() => {
+                      const p =
+                        oppPlayer.active && !("faceDown" in oppPlayer.active)
+                          ? oppPlayer.active.print
+                          : 0;
+                      if (p) {
+                        setSelected({ kind: "field", owner: "opp", slot: 0, printId: p });
+                        if (isMobile) setMobileSheetOpen(true);
+                      }
+                    }}
+                  />
+                </div>
+              )}
+          </div>
+          <div className="table-prizes" data-count={oppPlayer.prizes.filter(Boolean).length}>
+            {oppPlayer.prizes.map((has, idx) => (
+              <div
+                className="prize-slot"
+                key={idx}
+                style={{ width: prizeW, aspectRatio: "1 / 1.3967" }}
+              >
+                {has && <TableBack backId={opponentBack} width={prizeW} />}
+              </div>
+            ))}
           </div>
         </div>
-
-        {/* Center Seam + Stadium Slot */}
-        <div
-          style={{
-            height: 2,
-            backgroundColor: playmat.dividerColor,
-            position: "relative",
-            zIndex: 12,
-          }}
-        >
+        <div className="table-mid">
           {view.stadium && CARD_CATALOG[view.stadium.print] && (
             <button
               type="button"
               onClick={() => setZoomCard(CARD_CATALOG[view.stadium!.print]!)}
               style={{
                 position: "absolute",
-                left: isMobile ? 10 : 20,
+                left: isMobile ? 10 : "calc(50% + 94px)",
                 top: "50%",
                 transform: "translateY(-50%)",
                 border: "none",
@@ -1254,10 +1187,25 @@ export function BattleScreen() {
               )}
             </button>
           )}
-        </div>
 
-        {/* Player Half */}
+          {turnBadge}
+          {!isSpectator && (
+            <button
+              className="endbtn"
+              data-testid="pass-turn-btn"
+              disabled={!passAction}
+              onClick={() => passAction && fireAction(passAction)}
+            >
+              {describeActionKind("pass")}
+            </button>
+          )}
+        </div>
         <div
+          className="table-half own"
+          style={{
+            backgroundImage: `radial-gradient(#ffffff4d 1.5px,transparent 1.6px),${playmat.playerGradient}`,
+            color: playmat.textColor,
+          }}
           onDragOver={(e) => {
             if (draggedHandRef && directHandAction) e.preventDefault();
           }}
@@ -1267,17 +1215,6 @@ export function BattleScreen() {
               fireAction(directHandAction);
             }
             setDraggedHandRef(null);
-          }}
-          style={{
-            flex: isMobile ? "1 1 59%" : "1 1 60%",
-            minHeight: 0,
-            background: playmat.playerGradient,
-            color: playmat.textColor,
-            padding: isMobile ? "6px 10px 8px" : "4px 18px 6px",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            position: "relative",
           }}
         >
           {/* Frosted Drop Zone Hint */}
@@ -1306,200 +1243,101 @@ export function BattleScreen() {
             </button>
           )}
 
-          {/* Player Field: 3-column flanks */}
-          <div
-            style={{
-              flex: 1,
-              minHeight: 0,
-              display: "grid",
-              gridTemplateColumns: isMobile ? "auto 1fr auto" : "104px 1fr 156px",
-              alignItems: "center",
-              gap: isMobile ? 6 : 10,
-            }}
-          >
-            {/* Player 2x3 Prizes (left flank) */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(2, auto)",
-                gap: isMobile ? 2 : 4,
-              }}
-            >
-              {selfPlayer.prizes.map((has, idx) => (
-                <div key={idx} style={{ width: prizeW, aspectRatio: "1 / 1.3967" }}>
-                  {has && <CardBackSvg backId={account.cosmetics.cardBackId} width={prizeW} />}
-                </div>
-              ))}
-            </div>
-
-            {/* Player Active + Bench stacked in center */}
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: isMobile ? 6 : 4,
-                minWidth: 0,
-              }}
-            >
-              {selfActiveEntity && CARD_CATALOG[selfActiveEntity.print] && (
+          <div className="table-prizes" data-count={selfPlayer.prizes.filter(Boolean).length}>
+            {selfPlayer.prizes.map((has, idx) => (
+              <div
+                className="prize-slot"
+                key={idx}
+                style={{ width: prizeW, aspectRatio: "1 / 1.3967" }}
+              >
+                {has && <TableBack backId={account.cosmetics.cardBackId} width={prizeW} />}
+              </div>
+            ))}
+          </div>
+          <div className="table-active">
+            {" "}
+            {selfActiveEntity && CARD_CATALOG[selfActiveEntity.print] && (
+              <div
+                className={attackAnim === "self" ? "opd-lunge-up" : ""}
+                onDragOver={(e) => {
+                  if (validFieldTargets.has(0)) e.preventDefault();
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const act = validFieldTargets.get(0);
+                  if (act) fireAction(act);
+                  setDraggedHandRef(null);
+                }}
+              >
+                <CardFace
+                  card={CARD_CATALOG[selfActiveEntity.print]!}
+                  width={activeW}
+                  density="compact"
+                  validTarget={validFieldTargets.has(0)}
+                  selected={
+                    selected?.kind === "field" && selected.owner === "self" && selected.slot === 0
+                  }
+                  hud={buildHudFromProjectedEntity(selfActiveEntity, false)}
+                  onClick={() => handleSelfFieldClick(0, selfActiveEntity.print)}
+                />
+              </div>
+            )}
+          </div>
+          <div className="table-bench">
+            {selfPlayer.bench.map((mon, idx) => {
+              if ("faceDown" in mon) return null;
+              const entry = CARD_CATALOG[mon.print];
+              if (!entry) return null;
+              const targetSlot = idx + 1;
+              return (
                 <div
-                  className={attackAnim === "self" ? "opd-lunge-up" : ""}
+                  key={`sb-${idx}`}
                   onDragOver={(e) => {
-                    if (validFieldTargets.has(0)) e.preventDefault();
+                    if (validFieldTargets.has(targetSlot)) e.preventDefault();
                   }}
                   onDrop={(e) => {
                     e.preventDefault();
-                    const act = validFieldTargets.get(0);
+                    const act = validFieldTargets.get(targetSlot);
                     if (act) fireAction(act);
                     setDraggedHandRef(null);
                   }}
                 >
                   <CardFace
-                    card={CARD_CATALOG[selfActiveEntity.print]!}
-                    width={activeW}
-                    density="compact"
-                    validTarget={validFieldTargets.has(0)}
+                    card={entry}
+                    width={benchSize(selfPlayer.bench.length)}
+                    density={isMobile ? "micro" : "compact"}
+                    validTarget={validFieldTargets.has(targetSlot)}
                     selected={
-                      selected?.kind === "field" && selected.owner === "self" && selected.slot === 0
+                      selected?.kind === "field" &&
+                      selected.owner === "self" &&
+                      selected.slot === targetSlot
                     }
-                    hud={buildHudFromProjectedEntity(selfActiveEntity, false)}
-                    onClick={() => handleSelfFieldClick(0, selfActiveEntity.print)}
+                    hud={buildHudFromProjectedEntity(mon, isMobile)}
+                    onClick={() => handleSelfFieldClick(targetSlot, mon.print)}
                   />
                 </div>
-              )}
-
-              {selfPlayer.bench.length > 0 && (
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: isMobile ? 4 : 8,
-                  }}
-                >
-                  {selfPlayer.bench.map((mon, idx) => {
-                    if ("faceDown" in mon) return null;
-                    const entry = CARD_CATALOG[mon.print];
-                    if (!entry) return null;
-                    const targetSlot = idx + 1;
-                    return (
-                      <div
-                        key={`sb-${idx}`}
-                        onDragOver={(e) => {
-                          if (validFieldTargets.has(targetSlot)) e.preventDefault();
-                        }}
-                        onDrop={(e) => {
-                          e.preventDefault();
-                          const act = validFieldTargets.get(targetSlot);
-                          if (act) fireAction(act);
-                          setDraggedHandRef(null);
-                        }}
-                      >
-                        <CardFace
-                          card={entry}
-                          width={benchW}
-                          density={isMobile ? "micro" : "compact"}
-                          validTarget={validFieldTargets.has(targetSlot)}
-                          selected={
-                            selected?.kind === "field" &&
-                            selected.owner === "self" &&
-                            selected.slot === targetSlot
-                          }
-                          hud={buildHudFromProjectedEntity(mon, isMobile)}
-                          onClick={() => handleSelfFieldClick(targetSlot, mon.print)}
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Player Discard & Deck (right flank) */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "flex-end",
-                gap: 6,
-              }}
-            >
-              <button
-                type="button"
-                aria-label="查看我方弃牌堆"
-                data-testid="self-discard-btn"
-                onClick={() =>
-                  setDiscardModal({ title: `${selfName} 弃牌堆`, prints: selfPlayer.discard })
-                }
-                style={{
-                  position: "relative",
-                  width: pileW,
-                  aspectRatio: "1 / 1.3967",
-                  borderRadius: 6,
-                  border: "1.5px dashed rgba(27,42,74,0.28)",
-                  backgroundColor: "rgba(255,255,255,0.28)",
-                  padding: 0,
-                  cursor: "pointer",
-                  overflow: "hidden",
-                }}
-              >
-                {selfPlayer.discard.length > 0 && CARD_CATALOG[selfPlayer.discard.at(-1)!] && (
-                  <CardFace
-                    card={CARD_CATALOG[selfPlayer.discard.at(-1)!]!}
-                    width="100%"
-                    density="micro"
-                  />
-                )}
-                <span
-                  style={{
-                    position: "absolute",
-                    bottom: 2,
-                    right: 2,
-                    backgroundColor: "rgba(27,42,74,0.86)",
-                    color: "#fff",
-                    fontSize: isMobile ? 9 : 10,
-                    fontWeight: 800,
-                    padding: "0 4px",
-                    borderRadius: 5,
-                  }}
-                >
-                  {selfPlayer.discard.length}
-                </span>
-              </button>
-              <div style={{ position: "relative", width: pileW }}>
-                <CardBackSvg backId={account.cosmetics.cardBackId} width={pileW} />
-                <span
-                  style={{
-                    position: "absolute",
-                    bottom: 2,
-                    right: 2,
-                    backgroundColor: "rgba(27,42,74,0.86)",
-                    color: "#fff",
-                    fontSize: isMobile ? 9 : 10,
-                    fontWeight: 800,
-                    padding: "0 4px",
-                    borderRadius: 5,
-                  }}
-                >
-                  {selfPlayer.deck}
-                </span>
-              </div>
-            </div>
+              );
+            })}
+            {Array.from({ length: Math.max(0, 5 - selfPlayer.bench.length) }, (_, i) => (
+              <i key={i} style={{ width: benchSize(5) }} />
+            ))}
           </div>
-
-          {/* Player Fan Hand (flex-start scroll container + auto-margin inner row so first & last cards never clip!) */}
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: 4,
-              flexShrink: 0,
-              position: "relative",
-              zIndex: 20,
-            }}
-          >
+          {renderPiles(false)}
+          {isMobile && (
+            <div className="hand-bar">
+              {actionStrip}
+              <b>手牌 {selfPlayer.handCount}</b>
+              <button
+                data-testid="mobile-battle-drawer-btn"
+                onClick={() => setMobileSheetOpen(true)}
+              >
+                <UiIcon name="log" size={14} />
+                {isSpectator ? "牌面与日志" : "操作与日志"}
+              </button>
+            </div>
+          )}
+          <div className="table-hand">
+            {" "}
             <div
               data-testid="player-hand"
               style={{
@@ -1515,7 +1353,7 @@ export function BattleScreen() {
                 style={{
                   display: "flex",
                   alignItems: "flex-end",
-                  gap: isMobile ? 4 : 6,
+                  gap: 0,
                   width: "max-content",
                   margin: "0 auto",
                 }}
@@ -1533,13 +1371,12 @@ export function BattleScreen() {
                         />
                       </div>
                     ))
-                  : selfPlayer.hand.map((item, idx, arr) => {
+                  : selfPlayer.hand.map((item, idx) => {
                       const card = CARD_CATALOG[item.print];
                       if (!card) return null;
                       const isPlayable = playableHandRefs.has(item.ref);
                       const isSelected = selected?.kind === "hand" && selected.ref === item.ref;
-                      const center = (arr.length - 1) / 2;
-                      const angle = Math.max(-10, Math.min(10, (idx - center) * 2.2));
+
                       return (
                         <div
                           key={item.ref}
@@ -1581,9 +1418,8 @@ export function BattleScreen() {
                           }}
                           style={{
                             flexShrink: 0,
-                            transform: isSelected
-                              ? "translateY(-12px) scale(1.05)"
-                              : `rotate(${angle}deg)`,
+                            marginLeft: idx ? handStep - handW : 0,
+                            transform: isSelected ? "translateY(-12px) scale(1.05)" : "none",
                             transition: "transform 0.18s ease",
                             zIndex: isSelected ? 20 : idx + 1,
                           }}
@@ -1601,178 +1437,78 @@ export function BattleScreen() {
                     })}
               </div>
             </div>
-
-            {/* Bottom Self Strip */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 8,
-                position: "relative",
-                zIndex: 25,
-                flexShrink: 0,
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <TrainerAvatar
-                  attribute={seat === "A" ? account.avatar : "psychic"}
-                  size={isMobile ? 32 : 36}
-                  activeTurn={view.current === seat}
-                />
-                <span style={{ fontSize: isMobile ? 12.5 : 13.5, fontWeight: 900 }}>
-                  {selfName}
-                </span>
-              </div>
-
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                {isMobile && (
-                  <button
-                    type="button"
-                    data-testid="mobile-battle-drawer-btn"
-                    onClick={() => setMobileSheetOpen(true)}
-                    style={{
-                      border: "none",
-                      borderRadius: 10,
-                      padding: "7px 11px",
-                      backgroundColor: "rgba(27,42,74,0.86)",
-                      color: "#ffffff",
-                      fontSize: 12,
-                      fontWeight: 800,
-                      cursor: "pointer",
-                    }}
-                  >
-                    {isSpectator ? "牌面与日志" : "操作与日志"}
-                  </button>
-                )}
-
-                {!isSpectator && (
-                  <button
-                    type="button"
-                    data-testid="pass-turn-btn"
-                    disabled={!passAction}
-                    onClick={() => passAction && fireAction(passAction)}
-                    style={{
-                      border: "none",
-                      borderRadius: 11,
-                      padding: isMobile ? "7px 14px" : "8px 18px",
-                      backgroundColor: passAction ? "var(--yellow)" : "rgba(27,42,74,0.28)",
-                      color: passAction ? "var(--navy)" : "rgba(27,42,74,0.55)",
-                      fontSize: 13,
-                      fontWeight: 900,
-                      cursor: passAction ? "pointer" : "not-allowed",
-                    }}
-                  >
-                    {describeActionKind("pass")}
-                  </button>
-                )}
-              </div>
-            </div>
           </div>
+          {isMobile && <div className="m-home" />}
         </div>
       </div>
-
       {/* Desktop Right Sidebar */}
       {!isMobile && (
         <aside
           data-testid="battle-right-sidebar"
           style={{
-            width: 300,
+            width: sidebarWidth,
             flexShrink: 0,
             backgroundColor: "var(--surface)",
             borderLeft: "1px solid var(--line)",
             display: "flex",
             flexDirection: "column",
-            height: "100vh",
+            height: "100dvh",
           }}
         >
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              borderBottom: "1px solid var(--line)",
-            }}
-          >
-            {(
-              [
-                { id: "detail", label: "卡牌与操作" },
-                { id: "log", label: `战报 (${activeMatch.logs.length})` },
-              ] as const
-            ).map((t) => (
+          <div className="battle-tools">
+            {controls}
+            {!isSpectator && (
               <button
-                key={t.id}
-                type="button"
-                onClick={() => setSidebarTab(t.id)}
-                style={{
-                  border: "none",
-                  borderBottom:
-                    sidebarTab === t.id ? "2.5px solid var(--navy)" : "2.5px solid transparent",
-                  backgroundColor: "transparent",
-                  padding: "12px 8px",
-                  fontSize: 13,
-                  fontWeight: 800,
-                  color: sidebarTab === t.id ? "var(--navy)" : "var(--ink2)",
-                  cursor: "pointer",
-                }}
+                data-testid="concede-btn"
+                title="结束并结算"
+                aria-label="结束并结算"
+                onClick={concedeMatch}
               >
-                {t.label}
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  fill="none"
+                  strokeWidth="2"
+                >
+                  <path d="M5 22V3h14l-3 5 3 5H5" />
+                </svg>
               </button>
-            ))}
-          </div>
-
-          <div style={{ flex: 1, overflowY: "auto", padding: 14 }}>
-            {sidebarTab === "detail" ? (
-              renderDetailPanel()
-            ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {[...activeMatch.logs].reverse().map((log) => (
-                  <div
-                    key={log.id}
-                    style={{
-                      padding: "8px 10px",
-                      borderRadius: 10,
-                      backgroundColor: "var(--surface2)",
-                      fontSize: 12,
-                      lineHeight: 1.4,
-                    }}
-                  >
-                    <span style={{ fontWeight: 800, color: "var(--blue)", marginRight: 6 }}>
-                      T{log.turn}
-                    </span>
-                    {log.text}
-                  </div>
-                ))}
-              </div>
             )}
           </div>
-
-          {!isSpectator && (
-            <div
-              style={{ padding: 12, borderTop: "1px solid var(--line)", display: "flex", gap: 8 }}
-            >
+          {players}
+          {actionStrip}
+          <section className="table-inspect">
+            {selected ? (
+              renderDetailPanel()
+            ) : (
               <button
-                type="button"
-                data-testid="concede-btn"
-                onClick={concedeMatch}
-                style={{
-                  flex: 1,
-                  border: "1px solid var(--line)",
-                  borderRadius: 10,
-                  padding: "8px 10px",
-                  backgroundColor: "var(--surface2)",
-                  color: "var(--coral-d)",
-                  fontSize: 12.5,
-                  fontWeight: 800,
-                  cursor: "pointer",
+                className="link-btn"
+                onClick={() => {
+                  if (selfActiveEntity)
+                    setSelected({
+                      kind: "field",
+                      owner: "self",
+                      slot: 0,
+                      printId: selfActiveEntity.print,
+                    });
                 }}
               >
-                结束并结算
+                选择卡牌
               </button>
-            </div>
-          )}
+            )}
+          </section>
+          <section className="table-log">
+            <h3>日志</h3>
+            {[...activeMatch.logs].reverse().map((log) => (
+              <p key={log.id}>
+                <b>第 {log.turn} 回合</b> {log.text}
+              </p>
+            ))}
+          </section>
         </aside>
       )}
-
       {/* Mobile Bottom Sheet Drawer */}
       {isMobile && mobileSheetOpen && (
         <div
@@ -2138,12 +1874,12 @@ export function BattleScreen() {
       )}
 
       {/* Discard Pile Inspector Modal */}
-      {discardModal && (
+      {zoneModal && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={discardModal.title}
-          onClick={() => setDiscardModal(null)}
+          aria-label={zoneModal.title}
+          onClick={() => setZoneModal(null)}
           style={{
             position: "fixed",
             inset: 0,
@@ -2175,19 +1911,19 @@ export function BattleScreen() {
               }}
             >
               <h3 style={{ margin: 0, fontSize: 16, fontWeight: 900 }}>
-                {discardModal.title} ({discardModal.prints.length})
+                {zoneModal.title} ({zoneModal.prints.length})
               </h3>
               <button
                 type="button"
-                aria-label="关闭弃牌堆"
-                onClick={() => setDiscardModal(null)}
+                aria-label={zoneModal.title.endsWith("放逐区") ? "关闭放逐区" : "关闭弃牌堆"}
+                onClick={() => setZoneModal(null)}
                 style={{ border: "none", background: "none", cursor: "pointer" }}
               >
                 <UiIcon name="close" size={18} />
               </button>
             </div>
-            {discardModal.prints.length === 0 ? (
-              <p style={{ color: "var(--ink2)", fontSize: 13 }}>当前弃牌堆为空。</p>
+            {zoneModal.prints.length === 0 ? (
+              <p style={{ color: "var(--ink2)", fontSize: 13 }}>该区域暂无卡牌。</p>
             ) : (
               <div
                 style={{
@@ -2196,7 +1932,7 @@ export function BattleScreen() {
                   gap: 10,
                 }}
               >
-                {discardModal.prints.map((pid, idx) => {
+                {zoneModal.prints.map((pid, idx) => {
                   const card = CARD_CATALOG[pid];
                   if (!card) return null;
                   return (

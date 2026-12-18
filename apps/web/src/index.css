@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@open-poke-dojo/ui/tokens.css";
+@import "./client.css";
 
 *,
 *::before,

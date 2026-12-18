@@ -134,6 +134,9 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     });
     const beforeInnerRect = await inner.boundingBox();
     expect(beforeInnerRect).not.toBeNull();
+    // Reference slot 3 preserves its scale while the inner image lifts.
+    expect(beforeInnerRect!.width).toBeCloseTo(isMobile ? 105 : 195.04, 0);
+    expect(beforeOuter.zIndex).toBe("4");
 
     await outer.hover();
     await page.waitForTimeout(350);
@@ -313,9 +316,23 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
 
     const battleScreen = page.getByTestId("battle-screen");
     await expect(battleScreen).toHaveAttribute("data-battle-window", "M");
+    const board = await page.getByTestId("battle-board-root").boundingBox();
+    expect(board?.width).toBe(isMobile ? 390 : 960);
+    expect(board?.height).toBe(isMobile ? 844 : 800);
+    const seam = await page.getByTestId("pass-turn-btn").boundingBox();
+    expect(seam!.y + seam!.height / 2).toBeCloseTo(isMobile ? 416 : 356, 0);
+    if (!isMobile)
+      expect((await page.getByTestId("battle-right-sidebar").boundingBox())?.width).toBe(320);
     const turnBefore = Number(await battleScreen.getAttribute("data-battle-turn"));
     const seatBefore = await battleScreen.getAttribute("data-battle-current");
     expect(turnBefore).toBeGreaterThanOrEqual(1);
+    const zones = page.getByRole("button", { name: / 放逐区$/ });
+    await expect(zones).toHaveCount(2);
+    for (const zone of await zones.all()) {
+      await zone.click();
+      await expect(page.getByRole("dialog", { name: / 放逐区$/ })).toBeVisible();
+      await page.getByRole("button", { name: "关闭放逐区" }).click();
+    }
 
     // Verify both first and last hand cards are reachable without clipping (especially on Mobile 390x844)
     const handCards = page.getByTestId("player-hand").locator("[data-card-print-id]");
@@ -325,6 +342,21 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     await expect(handCards.first()).toBeVisible();
     await handCards.last().scrollIntoViewIfNeeded();
     await expect(handCards.last()).toBeVisible();
+
+    if (isMobile) {
+      // Large bonus draws must leave a reliable tap target even with overlapping art.
+      for (const card of await handCards.all()) {
+        await card.scrollIntoViewIfNeeded();
+        expect(
+          await card.evaluate((el) => {
+            const box = el.getBoundingClientRect();
+            return el.contains(
+              document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2),
+            );
+          }),
+        ).toBe(true);
+      }
+    }
 
     // Try playing a Basic or attaching Energy
     const playableHandCard = page.getByTestId("player-hand").locator(".opd-playable-glow").first();
@@ -456,9 +488,15 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
               }
               if (await promoteModal.isVisible().catch(() => false)) return "prompt";
               if (await prizeModal.isVisible().catch(() => false)) return "prompt";
-              const t = Number((await battleScreen.getAttribute("data-battle-turn")) ?? "0");
-              const cur = await battleScreen.getAttribute("data-battle-current");
-              return t >= turnBefore + 2 && cur === "A" ? "advanced" : "waiting";
+              // A knockout can unmount the board between the result check and this read.
+              // Take both attributes together without waiting for a removed board to reappear.
+              const advanced = await battleScreen.evaluateAll(
+                ([board], turn) =>
+                  Number(board?.getAttribute("data-battle-turn")) >= turn + 2 &&
+                  board?.getAttribute("data-battle-current") === "A",
+                turnBefore,
+              );
+              return advanced ? "advanced" : "waiting";
             },
             { timeout: 15_000 },
           )
