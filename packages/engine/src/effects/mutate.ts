@@ -7,7 +7,7 @@ import {
 } from "../modifiers/rules.js";
 import { digest, intent, stateDigest } from "../state/evidence.js";
 import { project } from "../visibility/projector.js";
-import { other, type SeatId } from "../domain/content.js";
+import { canBenchBasic, other, type SeatId } from "../domain/content.js";
 import {
   ENGINE_VERSION,
   type CardInstanceId,
@@ -625,9 +625,19 @@ export class Mutation {
   reveal(cards: CardInstanceId[]) {
     if (cards.length) this.s.events.push({ type: "cardsRevealed", seat: this.s.current, cards });
   }
-  take(cards: CardInstanceId[]) {
+  take(cards: CardInstanceId[], bench = false) {
     const p = this.s.players[this.s.current];
+    if (
+      bench &&
+      (cards.length + p.bench.length > queryEffectiveBenchLimit(this.s, this.s.current) ||
+        cards.some((id) => !p.deck.includes(id) || !canBenchBasic(definition(this.s, id))))
+    )
+      throw Error("invalid direct placement");
     p.deck = p.deck.filter((id) => !cards.includes(id));
+    if (bench) {
+      for (const id of cards) this.prizeBoard(this.s.current, id);
+      return;
+    }
     p.hand.push(...cards);
   }
   shuffleDeck(seat = this.s.current) {

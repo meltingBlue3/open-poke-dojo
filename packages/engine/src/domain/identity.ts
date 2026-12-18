@@ -60,4 +60,4 @@ export interface MatchVersionManifest {
   readonly protocolVersion: string;
 }
 
-export const ENGINE_VERSION = "0.3.0-stage3";
+export const ENGINE_VERSION = "0.4.0-stage4";

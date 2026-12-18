@@ -17,6 +17,9 @@ importers:
       eslint:
         specifier: ^9.22.0
         version: 9.39.5
+      fast-check:
+        specifier: ^5.0.1
+        version: 5.0.1
       globals:
         specifier: ^16.0.0
         version: 16.5.0
@@ -53,6 +56,21 @@ importers:
 
   packages/engine: {}
 
+  packages/protocol:
+    dependencies:
+      '@open-poke-dojo/cards':
+        specifier: workspace:*
+        version: link:../cards
+      '@open-poke-dojo/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@open-poke-dojo/rules':
+        specifier: workspace:*
+        version: link:../rules
+      zod:
+        specifier: ^3.24.2
+        version: 3.25.76
+
   packages/rules:
     dependencies:
       '@open-poke-dojo/engine':
@@ -67,9 +85,18 @@ importers:
       '@open-poke-dojo/engine':
         specifier: workspace:*
         version: link:../engine
+      '@open-poke-dojo/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      '@open-poke-dojo/rule-audit':
+        specifier: workspace:*
+        version: link:../../tools/rule-audit
       '@open-poke-dojo/rules':
         specifier: workspace:*
         version: link:../rules
+      '@open-poke-dojo/simulator':
+        specifier: workspace:*
+        version: link:../../tools/simulator
 
   tools/card-import:
     dependencies:
@@ -82,6 +109,30 @@ importers:
       zod:
         specifier: ^3.24.2
         version: 3.25.76
+
+  tools/rule-audit:
+    dependencies:
+      '@open-poke-dojo/cards':
+        specifier: workspace:*
+        version: link:../../packages/cards
+      '@open-poke-dojo/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
+      '@open-poke-dojo/rules':
+        specifier: workspace:*
+        version: link:../../packages/rules
+
+  tools/simulator:
+    dependencies:
+      '@open-poke-dojo/cards':
+        specifier: workspace:*
+        version: link:../../packages/cards
+      '@open-poke-dojo/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
+      '@open-poke-dojo/rules':
+        specifier: workspace:*
+        version: link:../../packages/rules
 
 packages:
 
@@ -801,6 +852,10 @@ packages:
     resolution: {integrity: sha512-KfYbmpRm0VbLjEvVa9yGwCi9GI34xvi7A/HXYWQO65CSD2u3MczUJSuwXKFIxlGsgBQizV9q5J9NHj4VG0n+pA==}
     engines: {node: '>=12.0.0'}
 
+  fast-check@5.0.1:
+    resolution: {integrity: sha512-QhqzI5HwDBlYie0+RelgFvb/M8vadSaq23nAGsVU8KDYrVAog+2xMJ7OOLLhQEsCR4hjQ+UMSNMXaBBnKjZ7fA==}
+    engines: {node: '>=22.12.0'}
+
   fast-deep-equal@3.1.3:
     resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
 
@@ -1158,6 +1213,9 @@ packages:
   punycode@2.3.1:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
     engines: {node: '>=6'}
+
+  pure-rand@8.4.2:
+    resolution: {integrity: sha512-vvuOGgcuPJAirlHvuQw1TrOiw7ptaIXXmIbNuiNOY6lNGJJH49PQ1Kj4nd783nPdQhQdicgOjVI2yI/9BD6/Ng==}
 
   queue-microtask@1.2.3:
     resolution: {integrity: sha512-NuaNSa6flKT5JaSYQzJok04JzTL1CA6aGhv5rfLW3PgqA+M2ChpZQnAC8h8i4ZFkBS8X5RqkDBHA7r4hej3K9A==}
@@ -2011,6 +2069,10 @@ snapshots:
 
   expect-type@1.4.0: {}
 
+  fast-check@5.0.1:
+    dependencies:
+      pure-rand: 8.4.2
+
   fast-deep-equal@3.1.3: {}
 
   fast-glob@3.3.3:
@@ -2452,6 +2514,8 @@ snapshots:
   punycode.js@2.3.1: {}
 
   punycode@2.3.1: {}
+
+  pure-rand@8.4.2: {}
 
   queue-microtask@1.2.3: {}
 

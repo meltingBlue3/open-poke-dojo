@@ -1,0 +1,282 @@
+import { test, expect, expectTypeOf } from "vitest";
+import {
+  clone,
+  lookup,
+  validateDeck,
+  advanceMatch,
+  restoreMatch,
+  readMatch,
+  createMatch,
+  type AdvanceInput,
+  type MatchState,
+} from "@open-poke-dojo/engine";
+import { standardRuleset, validateDeckForFormat } from "@open-poke-dojo/rules";
+import {
+  standardPlayableContent as content,
+  stage3Content,
+  CARD_CATALOG,
+  PRESET_DECKS,
+  expandDeck,
+  parseDeckCode,
+  exportDeckCode,
+  simulateTestHand,
+  runTestHandStats,
+} from "@open-poke-dojo/cards";
+import * as wire from "@open-poke-dojo/protocol";
+import {
+  policyStreams,
+  chooseObserverInput,
+  runSimulatedMatch,
+  type ObserverView,
+} from "@open-poke-dojo/simulator";
+import { auditContentBundle } from "@open-poke-dojo/rule-audit";
+import { command, currentPrompt } from "../src/index.js";
+import { answer, attack, cycle, pass, start, use, pick, deck } from "./scenarios.js";
+
+test("declined concealed prize and ordinary prize yield identical opponent wire messages", () => {
+  function path(id: number) {
+    const s = attack(cycle(start([31030, 1, 1, 1, 1, 1, 1, id], [209, 9100], [], [1])), "lethal");
+    const project = (state: MatchState) =>
+      wire.buildBattleViewEnvelope(
+        state,
+        { role: "player", seat: "B" },
+        "online_matchmaking",
+        (match, seat, version) => [match, seat, version].join("-"),
+      );
+    const chosen = answer(s, { kind: "prize", slot: 0 });
+    if (id !== 1) expect(project(chosen)).toEqual(project(s));
+    const done = id === 1 ? chosen : pick(chosen);
+    const state = answer(done, { kind: "promote", bench: 0 });
+    const env = project(state);
+    expect(env.actionToken).toBeTruthy();
+    const cmd = wire.ClientCommandEnvelopeSchema.parse({
+      matchId: env.matchId,
+      commandId: "pass",
+      actionToken: env.actionToken,
+      payload: { type: "action", action: { kind: "pass" } },
+    });
+    const input = wire.toEngineAdvanceInput(cmd, "B", state.commitVersion);
+    expectTypeOf(input).toEqualTypeOf<AdvanceInput>();
+    expectTypeOf(env.view).toMatchTypeOf<ObserverView>();
+    const result = advanceMatch(state, input);
+    expect(result.status).toBe("candidate");
+    const ack = wire.BattleAckSchema.parse({
+      commandId: cmd.commandId,
+      matchId: cmd.matchId,
+      status: "accepted",
+    });
+    expect(
+      wire.BattleAckSchema.safeParse({ ...ack, commitVersion: state.commitVersion }).success,
+    ).toBe(false);
+    expect(
+      wire.ClientCommandEnvelopeSchema.safeParse({ ...cmd, expectedCommitVersion: 0 }).success,
+    ).toBe(false);
+    return { env, ack, version: state.commitVersion };
+  }
+  const ordinary = path(1),
+    special = path(31017);
+  expect(special.version).toBe(ordinary.version + 1);
+  expect(special.env).toEqual(ordinary.env);
+  expect(special.ack).toEqual(ordinary.ack);
+});
+test("only an active action seat receives actions and exact optional keys survive conversion", () => {
+  const state = start([209]);
+  const env = wire.buildBattleViewEnvelope(
+    state,
+    { role: "player", seat: "A" },
+    "solo_mirror",
+    () => "opaque",
+  );
+  for (const patch of [
+    { current: "B" },
+    { waiting: true },
+    { prompt: { kind: "order", seat: "A", generation: 1, max: 1, options: ["first"] } },
+  ]) {
+    const view = { ...env.view, ...patch };
+    expect(
+      wire.BattleViewEnvelopeSchema.safeParse({ ...env, view, prompt: view.prompt }).success,
+    ).toBe(false);
+  }
+  const cmd = wire.ClientCommandEnvelopeSchema.parse({
+    matchId: "x",
+    commandId: "a",
+    actionToken: "opaque",
+    payload: {
+      type: "action",
+      action: { kind: "evolve", card: "ref", target: 0, candy: undefined },
+    },
+  });
+  expect(wire.toEngineAdvanceInput(cmd, "A", 2).payload).toStrictEqual({
+    type: "action",
+    action: { kind: "evolve", card: "ref", target: 0 },
+  });
+  expect(
+    restoreMatch(
+      { ...state, manifest: { ...state.manifest, engineVersion: "0.3.0-stage3" } },
+      state.config,
+    ).status,
+  ).toBe("invalid");
+});
+test("direct placement filters banned cards, caps multi-picks and rejects excess", () => {
+  const state = use(
+    start(
+      [209, 209, 209, 209, 9100, 30016, ...Array<number>(8).fill(1), 31010, 9101, 9102],
+      [9100],
+      [1, 2, 3, 4],
+      [],
+      [],
+      [{ kind: "search_deck", filter: "bench_basic", max: 3 }],
+    ),
+  );
+  const p = currentPrompt(state);
+  expect(p.max).toBe(1);
+  const banned = p.candidates!.find((c) => c.print === 31010)!;
+  expect(p.options).not.toContain(banned.searchRef);
+  expect(p.options).toHaveLength(2);
+  for (const cards of [[banned.searchRef], p.options.map(String)])
+    expect(advanceMatch(state, command(state, "A", { kind: "select_cards", cards })).status).toBe(
+      "rejected",
+    );
+  expect(
+    answer(state, { kind: "select_cards", cards: [String(p.options[0])] }).players.A.bench,
+  ).toHaveLength(5);
+});
+const ids = expandDeck(PRESET_DECKS[0]!.cards);
+test("format binds simulator and engine admission, verification prints are unavailable", () => {
+  const decks = { A: ids, B: expandDeck(PRESET_DECKS[3]!.cards) };
+  const options = { decks, seed: 1, maxCommits: 0 };
+  expect(() => runSimulatedMatch(options)).toThrow("invalid deck");
+  const { state } = runSimulatedMatch({ ...options, format: "expanded" });
+  expect(state.config.rules.format).toBe("expanded");
+  expect(() =>
+    createMatch({ ...state.config, rules: { ...standardRuleset, format: "standard" } }),
+  ).toThrow();
+  for (const id of [9100, 9101, 9102, 9103, 31030]) {
+    expect(CARD_CATALOG[id]).toBeUndefined();
+    expect(stage3Content.prints[id]).toBeDefined();
+    expect(validateDeck(deck([id]), content, { ...standardRuleset, format: "expanded" })).toBe(
+      false,
+    );
+  }
+});
+test("Radiant limit spans names and prints", () => {
+  const c = clone(content);
+  for (const id of [209, 32001]) lookup(c, id).ruleTags = ["radiant"];
+  for (const cards of [[209], [209, 209], [209, 32001]]) {
+    const entries = [
+      ...cards.map((printId) => ({ printId, count: 1 })),
+      { printId: 1, count: 60 - cards.length },
+    ];
+    const report = wire.ValidateDeckResponseSchema.parse(
+      validateDeckForFormat(entries, c, standardRuleset, "standard"),
+    );
+    expect(report.radiantViolations).toEqual(cards.length === 1 ? [] : cards);
+    expect(report.legal).toBe(cards.length === 1);
+    expect(validateDeck(deck(cards), c, standardRuleset)).toBe(report.legal);
+  }
+});
+test("mixed test hand seeds and special setup permissions", () => {
+  const rate = runTestHandStats(deck([209]), content, 0, 2000).basicRate;
+  expect(rate).toBeGreaterThanOrEqual(0.07);
+  expect(rate).toBeLessThanOrEqual(0.17);
+  for (const [id, first, keep] of [
+    [14772, true, true],
+    [31008, true, false],
+    [31008, false, true],
+  ] as const) {
+    expect(simulateTestHand(Array<number>(60).fill(id), stage3Content, 1, first)).toMatchObject({
+      hasOrdinaryBasic: false,
+      hasOptionalSetupKeep: keep,
+      isMandatoryMulligan: !keep,
+      isMulligan: !keep,
+    });
+  }
+});
+test("opening choice varies, seat policy consumption is independent", () => {
+  const holders = Array.from(
+    { length: 20 },
+    (_, seed) =>
+      runSimulatedMatch({ seed, decks: { A: ids, B: ids }, maxCommits: 0 }).state.choiceHolder,
+  );
+  expect(new Set(holders).size).toBe(2);
+  function decide(two: boolean) {
+    const state = start(two ? [209, 209] : [209], [209]);
+    const streams = policyStreams(10);
+    const a = readMatch(state, { role: "player", seat: "A" });
+    if (!("actions" in a)) throw Error();
+    chooseObserverInput(a, "A", "beginner", streams.A);
+    const b = readMatch(pass(state), { role: "player", seat: "B" });
+    if (!("actions" in b)) throw Error();
+    return {
+      view: b,
+      decision: chooseObserverInput(b, "B", "beginner", streams.B),
+      sample: streams.B(),
+    };
+  }
+  expect(decide(true)).toEqual(decide(false));
+});
+test("draft bounds apply before expansion and across import and wire", () => {
+  for (const cards of [[], [{ printId: 1, count: 60 }]]) {
+    expect(parseDeckCode(exportDeckCode(cards), CARD_CATALOG)).toEqual(cards);
+    wire.ImportDeckResponseSchema.parse({ cards, format: "standard" });
+  }
+  for (const cards of [
+    Array.from({ length: 61 }, (_, i) => ({ printId: i + 1, count: 1 })),
+    [
+      { printId: 1, count: 60 },
+      { printId: 2, count: 1 },
+    ],
+    [
+      { printId: 1, count: 1 },
+      { printId: 1, count: 1 },
+    ],
+  ]) {
+    expect(() => expandDeck(cards)).toThrow();
+    expect(() => exportDeckCode(cards)).toThrow();
+    expect(() =>
+      parseDeckCode("OPD1-" + cards.map((c) => c.printId + "x" + c.count).join("-"), CARD_CATALOG),
+    ).toThrow();
+    expect(
+      wire.CreateDeckRequestSchema.safeParse({ name: "draft", cards, format: "standard" }).success,
+    ).toBe(false);
+  }
+});
+test("audit rejects incorrect slot lists, energy costs, metadata and evolution graphs", () => {
+  const c = clone(content),
+    catalog = clone(CARD_CATALOG);
+  function mon(id: number) {
+    const d = lookup(c, id);
+    if (d.category !== "pokemon") throw Error();
+    return d;
+  }
+  const audit = () => auditContentBundle(c, catalog, [], standardRuleset).errors;
+  for (const id of [11000, 13066, 12713]) {
+    const abilities = catalog[id]!.abilitiesSummary;
+    const removed = abilities.pop()!;
+    expect(audit()).toContain("catalog " + id);
+    abilities.push(removed);
+  }
+  catalog[209]!.attacksSummary.push(catalog[209]!.attacksSummary[0]!);
+  catalog[32001]!.attacksSummary[0]!.damage++;
+  catalog[32002]!.attacksSummary[0]!.cost = [];
+  catalog[32003]!.ruleTags = [];
+  catalog[30009]!.hp = 1;
+  for (const id of [209, 32001, 32002, 32003, 30009]) expect(audit()).toContain("catalog " + id);
+  Reflect.set(mon(209).attacks[0]!.cost, 0, 12);
+  Object.assign(lookup(c, 1), { provides: [] });
+  Object.assign(lookup(c, 9181), { energyProfile: { units: [[0]] } });
+  for (const id of [209, 1, 9181])
+    expect(audit()).toContain((id === 209 ? "energy cost " : "energy ") + lookup(c, id).gameplayId);
+  const mid = mon(32002),
+    top = mon(32003);
+  delete mid.evolvesFrom;
+  expect(audit()).toContain("evolution " + mid.gameplayId);
+  mid.evolvesFrom = top.name;
+  for (const d of [mid, top]) expect(audit()).toContain("evolution " + d.gameplayId);
+  mid.evolvesFrom = mon(32001).name;
+  top.skipFrom = mon(209).name;
+  expect(audit()).toContain("evolution " + top.gameplayId);
+  top.evolvesFrom = mon(209).name;
+  delete top.skipFrom;
+  expect(audit()).toContain("evolution " + top.gameplayId);
+});

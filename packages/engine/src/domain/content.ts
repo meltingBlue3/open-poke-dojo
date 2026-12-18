@@ -22,6 +22,7 @@ export type ZoneName =
   | "staging"
   | "lost_zone";
 export interface CardPrint {
+  formats?: ("standard" | "expanded")[];
   printId: CardPrintId;
   gameplayId: GameplayCardId;
 }
@@ -151,6 +152,7 @@ export type CardDefinition = GameplayCard & {
     | { category: "energy"; basic: boolean; provides?: Energy[] }
   );
 export interface MatchRuleset {
+  format?: "standard" | "expanded";
   strictCombinationAdmission?: boolean;
   granular?: boolean;
   version: string;
@@ -186,7 +188,7 @@ export function attackSlots(d: Extract<CardDefinition, { category: "pokemon" }>)
   return new Map(d.attacks.map((a) => [a.id, a]));
 }
 // Costs belong to the declaration, never to a branch entered after commitment.
-function costFree(node: EffectNode): boolean {
+export function costFree(node: EffectNode): boolean {
   switch (node.kind) {
     case "pay_discard_cost":
       return false;
@@ -209,7 +211,7 @@ export function mandatoryCost(nodes: EffectNode[]) {
   }
   return total;
 }
-function validCosts(nodes: EffectNode[]) {
+export function validCosts(nodes: EffectNode[]) {
   let leading = true;
   return nodes.every((n) => {
     if (n.kind === "pay_discard_cost")
@@ -220,14 +222,19 @@ function validCosts(nodes: EffectNode[]) {
 }
 export const isBasic = (d: CardDefinition) =>
   d.category === "pokemon" && d.basic && (!d.stage || d.stage === "basic");
+export const canBenchBasic = (d: CardDefinition) =>
+  isBasic(d) && d.setup !== "ban" && d.setup !== "optional";
 export function validateDeck(deck: number[], c: MatchContentBundle, r: MatchRuleset) {
   if (deck.length !== r.deckSize) return false;
-  let ace = 0;
+  let radiant = 0,
+    ace = 0;
   const counts = new Map<string, number>();
   for (const id of deck) {
     if (!Number.isSafeInteger(id) || c.prints[id]?.printId !== id) return false;
     const d = lookup(c, id);
     if (!d || d.gameplayId !== c.prints[id]!.gameplayId) return false;
+    if (r.format && !c.prints[id]!.formats?.includes(r.format)) return false;
+    if (d.ruleTags?.includes("radiant") && ++radiant > 1) return false;
     if (d.ruleTags?.includes("ace_spec") && ++ace > 1) return false;
     if (d.category === "energy" && !d.provides?.length && !d.energyProfile?.units.length)
       return false;

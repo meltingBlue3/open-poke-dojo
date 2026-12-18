@@ -68,3 +68,15 @@ export function consume(random: RandomState, purpose: string, size?: number) {
 }
 export const coin = (r: RandomState, purpose: string) => consume(r, purpose);
 export const shuffle = (r: RandomState, purpose: string, size: number) => consume(r, purpose, size);
+
+// SplitMix32 expands a numeric seed into four successive xoshiro words.
+export function splitMixSeed(seed: number, stream = 0): Seed {
+  let x = (seed ^ Math.imul(stream, 0x85ebca6b)) >>> 0;
+  function word() {
+    x = (x + 0x9e3779b9) >>> 0;
+    let z = Math.imul(x ^ (x >>> 16), 0x21f0aaad);
+    z = Math.imul(z ^ (z >>> 15), 0x735a2d97);
+    return (z ^ (z >>> 15)) >>> 0;
+  }
+  return [word(), word(), word(), word()];
+}

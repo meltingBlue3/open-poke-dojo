@@ -249,7 +249,7 @@ export function resolve(m: Mutation, answer?: Decision) {
         );
         if (n.kind === "search_deck") {
           if (n.reveal) m.reveal(cards);
-          m.take(cards);
+          m.take(cards, n.filter === "bench_basic");
         }
         if (n.kind === "pay_discard_cost") {
           m.discard(cards, true);

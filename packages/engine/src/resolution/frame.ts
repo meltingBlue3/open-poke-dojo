@@ -54,7 +54,7 @@ export type EffectNode =
   | {
       kind: "search_deck";
       max: number;
-      filter?: "pokemon" | "trainer" | "energy";
+      filter?: "bench_basic" | "pokemon" | "trainer" | "energy";
       reveal?: boolean;
     }
   | { kind: "shuffle_deck" | "discard_hand" }

@@ -9,7 +9,7 @@ import {
   values,
 } from "../modifiers/index.js";
 import { available } from "../usage/index.js";
-import { mandatoryCost, other, isBasic, type SeatId } from "../domain/content.js";
+import { mandatoryCost, other, canBenchBasic, type SeatId } from "../domain/content.js";
 import {
   canonical,
   type Action,
@@ -77,7 +77,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
     const card = ref(s, seat, i);
     const d = rewritten(s, seat, definition(s, id));
     if (d.setup === "optional" || d.setup === "ban") return;
-    if (d.asPokemon || isBasic(d)) {
+    if (d.asPokemon || canBenchBasic(d)) {
       if (room) actions.push({ kind: "play", card });
       return;
     }
@@ -115,6 +115,8 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
       )
         return;
       if ((s.config.rules.trainerCheck || trainerLocked(s)) && sources > 1) return;
+      if (!room && d.effect.some((n) => n.kind === "search_deck" && n.filter === "bench_basic"))
+        return;
       if (remaining < mandatoryCost(d.effect)) return;
       if (
         !{

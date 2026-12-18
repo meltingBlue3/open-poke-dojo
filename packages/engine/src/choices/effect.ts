@@ -1,4 +1,5 @@
-import { other, type SeatId } from "../domain/content.js";
+import { queryEffectiveBenchLimit } from "../modifiers/index.js";
+import { canBenchBasic, other, type SeatId } from "../domain/content.js";
 import type { MatchState, PlayerPrompt, Decision } from "../state/model.js";
 import type { Side } from "../resolution/frame.js";
 import { board, definition, handRefs, top } from "../state/queries.js";
@@ -27,9 +28,20 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
       const options = refs.filter((_, i) =>
         n.kind === "pay_discard_cost"
           ? !f.sourceCards.includes(pool[i]!)
-          : !filter || definition(s, pool[i]!).category === filter,
+          : filter === "bench_basic"
+            ? canBenchBasic(definition(s, pool[i]!))
+            : !filter || definition(s, pool[i]!).category === filter,
       );
-      const max = n.kind === "pay_discard_cost" ? n.count : Math.min(n.max, pool.length);
+      const max =
+        n.kind === "pay_discard_cost"
+          ? n.count
+          : filter === "bench_basic"
+            ? Math.min(
+                n.max,
+                options.length,
+                Math.max(0, queryEffectiveBenchLimit(s, seat) - p.bench.length),
+              )
+            : Math.min(n.max, pool.length);
       if (n.kind === "select_cards" && !pool.length) return null;
       const min = n.kind === "select_cards" ? Math.min(n.min, pool.length) : filter ? 0 : max;
       return {

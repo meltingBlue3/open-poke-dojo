@@ -1,0 +1,371 @@
+import {
+  readMatch,
+  type MatchState,
+  type AdvanceInput,
+  type Action,
+  type PlayerPrompt,
+  type SeatId,
+} from "@open-poke-dojo/engine";
+type ProjectedView = Extract<ReturnType<typeof readMatch>, { actions: Action[] }>;
+import { z } from "zod";
+import { Id } from "./auth.js";
+import { FormatSchema, PrintId } from "./deck.js";
+export const MatchModeSchema = z.enum([
+  "online_matchmaking",
+  "solo_mirror",
+  "ai_practice",
+  "friend_room",
+]);
+const n = z.number().int().nonnegative().safe(),
+  seat = z.enum(["A", "B"]),
+  sign = z.enum(["rock", "paper", "scissors"]),
+  winner = z.enum(["A", "B", "draw"]);
+const object = z.strictObject;
+const action = <K extends string, S extends z.ZodRawShape>(kind: K, shape: S) =>
+  object({ kind: z.literal(kind), ...shape });
+export const ActionSchema = z
+  .union([
+    action("attach_batch", { cards: Id.array().min(1), target: n }),
+    action("embrace", { index: n, target: n }),
+    action("evolve", { card: Id, target: n, candy: Id.optional() }),
+    action("tool", { card: Id, target: n }),
+    action("role", { card: Id, target: n }),
+    action("stadium", { card: Id }),
+    action("ability", { target: n, slot: Id, attachment: n.optional() }),
+    action("assemble", { group: Id, parts: n.array() }),
+    action("discard_self", { target: n }),
+    action("trainer", { cards: Id.array().min(1) }),
+    action("pass", {}),
+    action("attack", { attack: Id }),
+    action("play", { card: Id }),
+    action("attach", { card: Id, target: n }),
+    action("retreat", { bench: n, discard: n.array() }),
+  ])
+  .transform((a): Action => {
+    if (a.kind === "ability") {
+      const { attachment, ...base } = a;
+      return attachment === undefined ? base : { ...base, attachment };
+    }
+    if (a.kind === "evolve") {
+      const { candy, ...base } = a;
+      return candy === undefined ? base : { ...base, candy };
+    }
+    return a;
+  });
+export const DecisionSchema = z.union([
+  action("rps", { sign }),
+  action("resolve", { index: n }),
+  action("overflow", { indices: n.array() }),
+  action("select_cards", { cards: Id.array() }),
+  action("select_target", { target: Id }),
+  action("allocate_counters", { allocations: n.array() }),
+  action("choose_option", { option: n }),
+  action("choose_order", { order: n.array() }),
+  action("order", { choice: z.enum(["first", "second"]) }),
+  action("placement", { active: z.string(), bench: Id.array() }),
+  action("bonus", { count: n }),
+  action("supplement", { bench: Id.array() }),
+  action("prize", { slot: n }),
+  action("prize", { slots: n.array() }),
+  action("promote", { bench: n }),
+]);
+// Authenticated transport binds actorSeat. Only the coordinator schedules auto_continue.
+const command = { matchId: Id, commandId: Id };
+export const ClientCommandEnvelopeSchema = z.union([
+  object({
+    ...command,
+    actionToken: Id,
+    payload: object({ type: z.literal("action"), action: ActionSchema }),
+  }),
+  object({
+    ...command,
+
+    expectedPromptGeneration: n,
+    payload: object({ type: z.literal("decision"), decision: DecisionSchema }),
+  }),
+]);
+const bool = z.boolean();
+export const PromptSchema = object({
+  seat,
+  generation: n,
+  kind: z.enum([
+    "order",
+    "placement",
+    "bonus",
+    "supplement",
+    "prize",
+    "promote",
+    "select_cards",
+    "select_target",
+    "allocate_counters",
+    "choose_option",
+    "choose_order",
+    "rps",
+    "resolve",
+    "overflow",
+  ]),
+  options: z.union([z.string(), n]).array(),
+  max: n,
+  min: n.optional(),
+  exact: n.optional(),
+  reason: Id.optional(),
+  benchOptions: Id.array().optional(),
+  canDecline: bool.optional(),
+  overflow: z
+    .union([object({ kind: z.literal("bench") }), object({ kind: z.literal("tools"), target: n })])
+    .optional(),
+  allowZero: bool.optional(),
+  uniqueEntities: z.literal(true).optional(),
+  zone: z.enum(["hand", "deck", "discard", "bench"]).optional(),
+  filterDesc: Id.optional(),
+  candidates: object({ searchRef: Id, print: PrintId }).array().optional(),
+  total: n.optional(),
+}).transform((p): PlayerPrompt => ({
+  kind: p.kind,
+  seat: p.seat,
+  generation: p.generation,
+  max: p.max,
+  options: p.options,
+  ...(p.min === undefined ? {} : { min: p.min }),
+  ...(p.exact === undefined ? {} : { exact: p.exact }),
+  ...(p.reason === undefined ? {} : { reason: p.reason }),
+  ...(p.benchOptions === undefined ? {} : { benchOptions: p.benchOptions }),
+  ...(p.canDecline === undefined ? {} : { canDecline: p.canDecline }),
+  ...(p.overflow === undefined ? {} : { overflow: p.overflow }),
+  ...(p.allowZero === undefined ? {} : { allowZero: p.allowZero }),
+  ...(p.uniqueEntities === undefined ? {} : { uniqueEntities: p.uniqueEntities }),
+  ...(p.zone === undefined ? {} : { zone: p.zone }),
+  ...(p.filterDesc === undefined ? {} : { filterDesc: p.filterDesc }),
+  ...(p.candidates === undefined ? {} : { candidates: p.candidates }),
+  ...(p.total === undefined ? {} : { total: p.total }),
+}));
+const event = z.union([
+  object({ type: z.literal("returned"), seat, print: PrintId }),
+  object({ type: z.literal("attack"), seat, attack: Id }),
+  object({ type: z.literal("damage"), seat, target: z.literal("active"), D6: n }),
+  object({
+    type: z.enum(["cardsRevealed", "cardsDiscarded", "cardsLost", "trainerUsed"]),
+    seat,
+    prints: PrintId.array(),
+  }),
+  object({ type: z.enum(["deckShuffled", "switched"]), seat }),
+  object({ type: z.literal("trainerCheck"), seat, passed: bool }),
+  object({ type: z.enum(["effectBlocked", "damageCountersPlaced"]), seat, count: n }),
+]);
+const entity = z.union([
+  object({ faceDown: z.literal(true) }),
+  object({
+    print: PrintId,
+    hp: n,
+    statuses: z.enum(["sleep", "paralysis", "confusion", "poison", "burn"]).array(),
+    conditions: object({
+      poison: n.nullable(),
+      burn: n.nullable(),
+      exclusive: z.enum(["sleep", "paralysis", "confusion"]).nullable(),
+    }),
+    roles: z
+      .enum(["pokemon", "trainer", "basic_energy", "special_energy", "pokemon_tool", "stadium"])
+      .array(),
+    forms: PrintId.array().array(),
+    attachments: PrintId.array(),
+  }),
+]);
+const player = object({
+  deck: n,
+  handCount: n,
+  hand: object({ ref: Id, print: PrintId }).array().nullable(),
+  active: entity.nullable(),
+  bench: entity.array(),
+  prizes: bool.array(),
+  discard: PrintId.array(),
+  lostZone: PrintId.array(),
+  supporterUsed: bool,
+  vstarUsed: bool,
+  stadiumPlayed: bool,
+  personalTurns: n,
+});
+const publicRole = z.enum(["spectator", "public_replay"]);
+export const ObserverRoleSchema = z.union([
+  object({ role: z.literal("player"), seat }),
+  object({ role: publicRole }),
+]);
+const role = z.enum(["player", "spectator", "public_replay"]);
+export const ObserverViewSchema = object({
+  role,
+  stadium: object({ print: PrintId, owner: seat }).nullable(),
+  choiceHolder: seat,
+  firstPlayer: seat.nullable(),
+  first: seat.nullable(),
+  turn: n,
+  current: seat.nullable(),
+  window: z.enum([
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "T0",
+    "T1",
+    "M",
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "K",
+    "H",
+    "V",
+    "Z",
+    "C",
+    "ended",
+  ]),
+  result: object({ winner, reason: z.enum(["ordinary", "deck_out"]) }).nullable(),
+  players: object({ A: player, B: player }),
+  prompt: PromptSchema.nullable(),
+  viewing: PrintId.array().nullable(),
+  provisionalCoins: bool.array().nullable(),
+  signs: object({ round: n, A: sign, B: sign, winner: seat.nullable() }).array(),
+  waiting: bool,
+  staging: object({ seat, print: PrintId }).array(),
+  events: event.array(),
+  actions: ActionSchema.array(),
+  observerVersion: n,
+  mulligans: object({
+    type: z.literal("mulligan"),
+    seat,
+    prints: PrintId.array(),
+    mutual: bool,
+  }).array(),
+});
+export const BattleViewEnvelopeSchema = object({
+  matchId: Id,
+  mode: MatchModeSchema,
+  format: FormatSchema,
+  observerRole: ObserverRoleSchema,
+  // Supply only to the acting seat. A sealed decision uses prompt.generation.
+  actionToken: Id.optional(),
+  observerVersion: n,
+  view: ObserverViewSchema,
+  legalActions: ActionSchema.array(),
+  prompt: PromptSchema.nullable(),
+  recentEvents: event.array(),
+  timers: object({ A: n, B: n }).optional(),
+}).refine(
+  ({
+    actionToken,
+    recentEvents,
+    observerRole: o,
+    observerVersion,
+    view: v,
+    legalActions,
+    prompt,
+  }) => {
+    const self = o.role === "player" ? o.seat : null;
+    return (
+      v.role === o.role &&
+      observerVersion === v.observerVersion &&
+      (legalActions.length
+        ? !!actionToken &&
+          self !== null &&
+          v.current === self &&
+          v.window === "M" &&
+          !v.waiting &&
+          !prompt &&
+          !v.result
+        : actionToken === undefined) &&
+      JSON.stringify(recentEvents) === JSON.stringify(v.events) &&
+      (!prompt || !v.waiting) &&
+      (v.viewing === null ||
+        (self === v.current && prompt?.kind === "resolve" && prompt.reason === "borrow")) &&
+      (v.provisionalCoins === null ||
+        (self === v.current && prompt?.kind === "resolve" && prompt.reason === "reroll")) &&
+      (["A", "B"] as const).every((s) => (v.players[s].hand !== null) === (s === self)) &&
+      (!prompt || prompt.seat === self) &&
+      JSON.stringify(v.prompt) === JSON.stringify(prompt) &&
+      JSON.stringify(v.actions) === JSON.stringify(legalActions) &&
+      (self !== null || (!legalActions.length && !v.viewing && !v.provisionalCoins))
+    );
+  },
+);
+export const BattleAckSchema = object({
+  ...command,
+  status: z.enum([
+    "accepted",
+    "idempotent_replay",
+    "rejected",
+    "stale",
+    "command_id_conflict",
+    "unresolved_ruling",
+  ]),
+  actionToken: Id.optional(),
+});
+export const ReplayTurnSummarySchema = object({ turn: n, seat, events: event.array() });
+export const MatchResultSummarySchema = object({
+  matchId: Id,
+  winner,
+  prizeScore: object({ A: n.max(6), B: n.max(6) }),
+  stats: object({ totalDamage: n, knockouts: n, supportersPlayed: n, evolutions: n }),
+  keyCardPrintIds: PrintId.array().length(3),
+  timeline: ReplayTurnSummarySchema.array(),
+});
+export type MatchMode = z.infer<typeof MatchModeSchema>;
+export type ClientCommandEnvelope = z.infer<typeof ClientCommandEnvelopeSchema>;
+export type BattleViewEnvelope = z.infer<typeof BattleViewEnvelopeSchema>;
+export type BattleAck = z.infer<typeof BattleAckSchema>;
+export type ReplayTurnSummary = z.infer<typeof ReplayTurnSummarySchema>;
+export type MatchResultSummary = z.infer<typeof MatchResultSummarySchema>;
+
+export function toEngineAdvanceInput(
+  envelope: ClientCommandEnvelope,
+  resolvedActorSeat: SeatId,
+  resolvedCommitVersion: number,
+): AdvanceInput {
+  const parsed = ClientCommandEnvelopeSchema.parse(envelope);
+  const base = { actorSeat: resolvedActorSeat, commandId: parsed.commandId };
+  return "actionToken" in parsed
+    ? { ...base, payload: parsed.payload, expectedCommitVersion: resolvedCommitVersion }
+    : {
+        ...base,
+        payload: parsed.payload,
+        expectedPromptGeneration: parsed.expectedPromptGeneration,
+      };
+}
+export function fromEngineObserverView(view: ProjectedView) {
+  return ObserverViewSchema.parse(view) satisfies ProjectedView;
+}
+// The coordinator authenticates observerRole and binds an opaque token to this
+// match, seat and action opportunity. Never derive the token from a commit count.
+export function buildBattleViewEnvelope(
+  state: MatchState,
+  observerRole: z.infer<typeof ObserverRoleSchema>,
+  mode: MatchMode,
+  issueToken: (matchId: string, seat: SeatId, observerVersion: number) => string,
+  format = state.config.rules.format ?? "standard",
+): BattleViewEnvelope {
+  const projection = readMatch(state, observerRole);
+  if (
+    !("actions" in projection) ||
+    (state.config.rules.format && state.config.rules.format !== format)
+  )
+    throw Error("invalid projection");
+  const view = fromEngineObserverView(projection),
+    { matchId } = state.config;
+  return BattleViewEnvelopeSchema.parse({
+    matchId,
+    mode,
+    format,
+    observerRole,
+    observerVersion: view.observerVersion,
+    view,
+    legalActions: view.actions,
+    prompt: view.prompt,
+    recentEvents: view.events,
+    ...(observerRole.role === "player" && view.actions.length
+      ? { actionToken: issueToken(matchId, observerRole.seat, view.observerVersion) }
+      : {}),
+  });
+}

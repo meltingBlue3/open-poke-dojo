@@ -1,0 +1,91 @@
+import {
+  advanceMatch,
+  createMatch,
+  readMatch,
+  checkInvariants,
+  xoshiro128ss,
+  splitMixSeed,
+  type AdvanceInput,
+  type MatchConfig,
+} from "@open-poke-dojo/engine";
+import { standardRuleset } from "@open-poke-dojo/rules";
+import { standardPlayableContent } from "@open-poke-dojo/cards";
+import { chooseObserverInput, type Difficulty } from "./ai.js";
+export interface SimulationOptions extends Partial<MatchConfig> {
+  decks: MatchConfig["decks"];
+  format?: "standard" | "expanded";
+  seed: number;
+  difficulty?: Difficulty;
+  maxCommits?: number;
+}
+export function policyStreams(seed: number) {
+  function policy(stream: number) {
+    let words = splitMixSeed(seed, stream);
+    return () => {
+      const next = xoshiro128ss(words);
+      words = next.seed;
+      return next.value / 2 ** 32;
+    };
+  }
+  return { A: policy(1), B: policy(2) };
+}
+export function runSimulatedMatch({
+  decks,
+  seed,
+  matchId = "simulation",
+  rules = standardRuleset,
+  format = rules.format ?? "standard",
+  content = standardPlayableContent,
+  difficulty = "tactical",
+  maxCommits = 500,
+  random = { version: "xoshiro128ss-v1", seed: splitMixSeed(seed) },
+}: SimulationOptions) {
+  const streams = policyStreams(seed);
+  if (rules.format && rules.format !== format) throw Error("format mismatch");
+  const opening = createMatch({ decks, matchId, rules: { ...rules, format }, content, random });
+  if (opening.status !== "candidate") throw Error(opening.status);
+  let state = opening.state;
+  const invariantViolations = checkInvariants(state);
+  while (state.next.type !== "ended" && state.inputs.length < maxCommits) {
+    const next = state.next,
+      commandId = "sim-" + state.commitVersion,
+      expectedCommitVersion = state.commitVersion;
+    let input: AdvanceInput;
+    if (next.type === "auto_continue")
+      input = {
+        actorSeat: "system",
+        commandId,
+        expectedCommitVersion,
+        payload: { type: "auto_continue" },
+      };
+    else {
+      const actorSeat =
+        next.type === "action"
+          ? next.seat
+          : next.group.prompts.find((p) => !next.group.sealed[p.seat])!.seat;
+      const view = readMatch(state, { role: "player", seat: actorSeat });
+      if (!("actions" in view)) throw Error("invalid role");
+      const payload = chooseObserverInput(view, actorSeat, difficulty, streams[actorSeat]);
+      if (payload.type === "auto_continue") throw Error("invalid action");
+      input =
+        payload.type === "action"
+          ? { commandId, actorSeat, payload, expectedCommitVersion }
+          : { commandId, actorSeat, payload, expectedPromptGeneration: view.prompt!.generation };
+    }
+    const result = advanceMatch(state, input);
+    if (result.status !== "candidate")
+      throw Error(JSON.stringify({ seed, input, status: result.status }));
+    state = result.state;
+    invariantViolations.push(...checkInvariants(state));
+    if (Object.keys(state.instances).length !== 120) throw Error("card conservation");
+  }
+  return {
+    state,
+    commits: state.inputs.length,
+    turns: state.turn,
+    winner: state.result?.winner,
+    reason: state.result?.reason,
+    invariantViolations,
+    ended: state.next.type === "ended",
+  };
+}

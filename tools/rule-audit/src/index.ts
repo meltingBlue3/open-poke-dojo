@@ -1,0 +1,172 @@
+import {
+  attackSlots,
+  costFree,
+  validCosts,
+  createMatch,
+  type CardDefinition,
+  type MatchRuleset,
+  type MatchContentBundle,
+} from "@open-poke-dojo/engine";
+import { expandDeck, type PresetDeck, type CardCatalogEntry } from "@open-poke-dojo/cards";
+import { validateDeckForFormat } from "@open-poke-dojo/rules";
+function matches(c: CardCatalogEntry, d: CardDefinition) {
+  const mon = d.category === "pokemon" ? d : d.asPokemon;
+  const attacks = [...(mon?.attacks ?? []), ...(d.grantedAttacks ?? [])];
+  const abilities = [...(mon?.abilities ?? []), ...(d.grant ? [d.grant] : [])];
+  return (
+    c.attribute ===
+      (mon?.attribute ?? (d.category === "energy" ? (d.provides?.[0] ?? 11) : undefined)) &&
+    c.hp === mon?.hp &&
+    c.retreat === mon?.retreat &&
+    c.stage === (mon ? (mon.stage ?? "basic") : undefined) &&
+    JSON.stringify(c.ruleTags) === JSON.stringify(d.ruleTags ?? []) &&
+    c.attacksSummary?.length === attacks.length &&
+    attacks.every((a, i) => {
+      const s = c.attacksSummary[i];
+      return (
+        s?.id === a.id &&
+        s.name === a.name &&
+        s.damage === a.damage &&
+        JSON.stringify(s.cost) === JSON.stringify(a.cost)
+      );
+    }) &&
+    c.abilitiesSummary?.length === abilities.length &&
+    abilities.every(
+      (a, i) => c.abilitiesSummary[i]?.id === a.id && c.abilitiesSummary[i]?.name === a.name,
+    )
+  );
+}
+export function auditContentBundle(
+  content: MatchContentBundle,
+  catalog: Record<number, CardCatalogEntry>,
+  decks: PresetDeck[],
+  rules: MatchRuleset,
+) {
+  const errors: string[] = [];
+  const mons = Object.values(content.definitions).filter((d) => d.category === "pokemon");
+  const validUnits = (units: number[]) =>
+    units.length > 0 && units.every((n) => Number.isInteger(n) && n >= 1 && n <= 11);
+  function cycle(d: (typeof mons)[number], path = new Set<string>()): boolean {
+    if (path.has(d.name)) return true;
+    return (
+      !!d.evolvesFrom &&
+      mons.some((base) => base.name === d.evolvesFrom && cycle(base, new Set([...path, d.name])))
+    );
+  }
+  const definitions = new Set<string>();
+  for (const [key, d] of Object.entries(content.definitions)) {
+    if (
+      !key ||
+      key !== d.gameplayId ||
+      !d.definitionId ||
+      definitions.has(d.definitionId) ||
+      !d.name ||
+      !Object.values(content.prints).some((p) => p.gameplayId === key)
+    )
+      errors.push("identity " + key);
+    definitions.add(d.definitionId);
+    const mon = d.category === "pokemon" ? d : d.asPokemon;
+    if (mon) {
+      if (!attackSlots(mon)) errors.push("slots " + key);
+      const stage = mon.stage ?? "basic";
+      const required =
+        stage === "stage2"
+          ? "stage1"
+          : stage === "stage1" || stage === "vstar" || stage === "vmax"
+            ? "basic"
+            : undefined;
+      const bases = mons.filter(
+        (b) =>
+          b.name === mon.evolvesFrom &&
+          (b.stage ?? "basic") === required &&
+          (required !== "basic" || b.basic) &&
+          (!(stage === "vstar" || stage === "vmax") || b.ruleTags?.includes("V")),
+      );
+      if (
+        (required && (!mon.evolvesFrom?.trim() || !bases.length)) ||
+        (!required && mon.evolvesFrom !== undefined) ||
+        cycle(mon) ||
+        (mon.skipFrom !== undefined &&
+          (stage !== "stage2" ||
+            !mon.skipFrom.trim() ||
+            !bases.some((b) => b.evolvesFrom === mon.skipFrom)))
+      )
+        errors.push("evolution " + key);
+    }
+    if (
+      d.category === "energy" &&
+      ((!d.provides && !d.energyProfile) ||
+        (d.provides && !validUnits(d.provides)) ||
+        (d.energyProfile &&
+          (!d.energyProfile.units.length || !d.energyProfile.units.every(validUnits))))
+    )
+      errors.push("energy " + key);
+    const granted = [
+      ...(d.grantedAttacks ?? []).map((a) => a.id),
+      ...(d.grant ? [d.grant.id] : []),
+    ];
+    const slots = [...(mon?.attacks ?? []), ...(mon?.abilities ?? [])]
+      .map((s) => s.id)
+      .concat(granted);
+    if (new Set(slots).size !== slots.length || slots.some((id) => !id.trim()))
+      errors.push("slots " + key);
+    if (
+      [...(mon?.attacks ?? []), ...(d.grantedAttacks ?? [])].some(
+        (a) => a.cost.length && !validUnits(a.cost),
+      )
+    )
+      errors.push("energy cost " + key);
+    if (granted.some((x) => !x) || new Set(granted).size !== granted.length)
+      errors.push("grant " + key);
+    if (
+      (d.category === "trainer" && !validCosts(d.effect)) ||
+      [...(mon?.attacks ?? []), ...(d.grantedAttacks ?? [])].some((a) =>
+        a.a5Effect?.some((n) => !costFree(n)),
+      )
+    )
+      errors.push("cost " + key);
+  }
+  for (const [key, p] of Object.entries(content.prints)) {
+    const c = catalog[p.printId],
+      d = content.definitions[p.gameplayId];
+    if (
+      Number(key) !== p.printId ||
+      !d ||
+      !c ||
+      c.printId !== p.printId ||
+      c.gameplayId !== p.gameplayId ||
+      c.category !== d.category ||
+      c.name !== d.name ||
+      !c.setCode ||
+      !c.collectorNumber ||
+      !/^#[0-9a-f]{6}$/i.test(c.accentHex) ||
+      !c.formats?.length ||
+      JSON.stringify(c.formats) !== JSON.stringify(p.formats) ||
+      !matches(c, d) ||
+      (d.category === "trainer" && (!c.trainerText || c.subtype !== d.subtype))
+    )
+      errors.push("catalog " + key);
+  }
+  const valid = decks.filter((d) => {
+    if (validateDeckForFormat(d.cards, content, rules, d.format).legal) return true;
+    errors.push("deck " + d.id);
+    return false;
+  });
+  for (const [i, a] of valid.entries())
+    for (const b of valid.slice(i)) {
+      const matchId = a.id + "/" + b.id;
+      const result = createMatch({
+        matchId,
+        content,
+        rules: {
+          ...rules,
+          format: a.format === "expanded" || b.format === "expanded" ? "expanded" : "standard",
+          strictCombinationAdmission: true,
+        },
+        decks: { A: expandDeck(a.cards), B: expandDeck(b.cards) },
+        random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
+      });
+      if (result.status !== "candidate") errors.push("combination " + matchId);
+    }
+  return { ok: !errors.length, errors };
+}
