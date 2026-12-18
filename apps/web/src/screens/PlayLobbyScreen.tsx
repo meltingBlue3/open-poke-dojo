@@ -21,8 +21,19 @@ export function PlayLobbyScreen() {
   const account = useDojoStore((s) => s.account);
   const mode = useDojoStore((s) => s.lobbyMode);
   const setMode = useDojoStore((s) => s.setLobbyMode);
+  const serverOnline = useDojoStore((s) => s.serverOnline);
+  const authToken = useDojoStore((s) => s.authToken);
+  const activeRoom = useDojoStore((s) => s.activeRoom);
+  const matchmakingActive = useDojoStore((s) => s.matchmakingActive);
   const restoreStarterDecks = useDojoStore((s) => s.restoreStarterDecks);
   const startMatch = useDojoStore((s) => s.startMatch);
+  const joinMatchmaking = useDojoStore((s) => s.joinMatchmaking);
+  const leaveMatchmaking = useDojoStore((s) => s.leaveMatchmaking);
+  const createFriendRoom = useDojoStore((s) => s.createFriendRoom);
+  const joinFriendRoom = useDojoStore((s) => s.joinFriendRoom);
+  const leaveFriendRoom = useDojoStore((s) => s.leaveFriendRoom);
+  const setFriendRoomReady = useDojoStore((s) => s.setFriendRoomReady);
+  const spectateFriendRoom = useDojoStore((s) => s.spectateFriendRoom);
   const setZoomCard = useDojoStore((s) => s.setZoomCard);
   const showToast = useDojoStore((s) => s.showToast);
   const matchError = useDojoStore((s) => s.matchError);
@@ -35,9 +46,12 @@ export function PlayLobbyScreen() {
   const [aiDifficulty, setAiDifficulty] = useState<Difficulty>("tactical");
   const [roomCode, setRoomCode] = useState<string>("482-915");
   const [joinCode, setJoinCode] = useState<string>("");
+  const [allowSpectators, setAllowSpectators] = useState<boolean>(account.settings.allowSpectate);
   const [panelCollapsed, setPanelCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [matchingSec, setMatchingSec] = useState<number | null>(null);
+
+  const isOnlineAuthed = Boolean(serverOnline && authToken);
 
   const touchStart = useRef<{ x: number; y: number; ignored: boolean } | null>(null);
 
@@ -58,13 +72,22 @@ export function PlayLobbyScreen() {
     (mode === "solo_mirror" || mode === "ai_practice" ? Boolean(deckB && legalityB?.legal) : true),
   );
 
+  const radarOpen = matchingSec !== null || matchmakingActive;
+
   useEffect(() => {
-    if (matchingSec === null) return;
+    if (!radarOpen) return;
+    setMatchingSec((prev) => (prev === null ? 0 : prev));
     const timer = window.setInterval(() => {
-      setMatchingSec((s) => (s === null ? null : s + 1));
+      setMatchingSec((s) => (s === null ? 1 : s + 1));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [matchingSec]);
+  }, [radarOpen]);
+
+  useEffect(() => {
+    if (!matchmakingActive && isOnlineAuthed) {
+      setMatchingSec(null);
+    }
+  }, [matchmakingActive, isOnlineAuthed]);
 
   if (!deckA || !deckB || !inspectedDeck || !inspectedLegality || !inspectedBreakdown) {
     return (
@@ -92,7 +115,20 @@ export function PlayLobbyScreen() {
   const handleLaunch = () => {
     if (!canLaunch) return;
     if (mode === "online_matchmaking") {
-      setMatchingSec(0);
+      if (isOnlineAuthed) {
+        void joinMatchmaking(deckA.id, format);
+      } else {
+        setMatchingSec(0);
+      }
+      return;
+    }
+    if (mode === "friend_room" && isOnlineAuthed) {
+      if (!activeRoom) {
+        void createFriendRoom(deckA.id, format, allowSpectators);
+      } else {
+        const isMeReady = activeRoom.ready.includes(account.trainerId);
+        setFriendRoomReady(activeRoom.roomCode, !isMeReady);
+      }
       return;
     }
     startMatch({
@@ -102,6 +138,360 @@ export function PlayLobbyScreen() {
       deckBId: deckB.id,
       aiDifficulty,
     });
+  };
+
+  const renderFriendRoomControls = () => {
+    if (isOnlineAuthed && activeRoom) {
+      const isMeReady = activeRoom.ready.includes(account.trainerId);
+      const hostReady = activeRoom.ready.includes(activeRoom.host);
+      const guestReady = Boolean(activeRoom.guest && activeRoom.ready.includes(activeRoom.guest));
+      return (
+        <div
+          data-testid="active-friend-room-card"
+          style={{
+            backgroundColor: "var(--surface2)",
+            borderRadius: 14,
+            padding: 12,
+            display: "flex",
+            flexDirection: "column",
+            gap: 10,
+            border: "1.5px solid var(--blue)",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <span style={{ fontSize: 12.5, fontWeight: 800, color: "var(--navy)" }}>
+              好友房已就绪 · {formatLabel(activeRoom.format)}
+            </span>
+            <span
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                padding: "2px 8px",
+                borderRadius: 999,
+                backgroundColor: activeRoom.spectators ? "#e6f8f1" : "var(--surface)",
+                color: activeRoom.spectators ? "var(--mint-d)" : "var(--ink2)",
+              }}
+            >
+              {activeRoom.spectators ? "允许观战" : "禁止观战"}
+            </span>
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              backgroundColor: "var(--surface)",
+              padding: "8px 12px",
+              borderRadius: 10,
+              border: "1px solid var(--line)",
+            }}
+          >
+            <span
+              data-testid="friend-room-code"
+              style={{ fontSize: 20, fontWeight: 900, letterSpacing: "0.08em" }}
+            >
+              {activeRoom.roomCode}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard?.writeText(activeRoom.roomCode).catch(() => undefined);
+                showToast(`已复制房号 ${activeRoom.roomCode}`);
+              }}
+              style={{
+                border: "none",
+                background: "none",
+                color: "var(--blue)",
+                fontWeight: 700,
+                fontSize: 12,
+                cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 4,
+              }}
+            >
+              <UiIcon name="copy" size={14} /> 复制
+            </button>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+            <div
+              style={{
+                backgroundColor: "var(--surface)",
+                borderRadius: 10,
+                padding: "8px 10px",
+                border: hostReady ? "1.5px solid var(--mint)" : "1px solid var(--line)",
+              }}
+            >
+              <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ink2)" }}>
+                房主 (Seat A)
+              </div>
+              <div style={{ fontSize: 12.5, fontWeight: 800, marginTop: 2 }}>{activeRoom.host}</div>
+              <div
+                style={{
+                  fontSize: 11,
+                  fontWeight: 800,
+                  marginTop: 2,
+                  color: hostReady ? "var(--mint-d)" : "var(--ink3)",
+                }}
+              >
+                {hostReady ? "已准备" : "未准备"}
+              </div>
+            </div>
+            <div
+              style={{
+                backgroundColor: "var(--surface)",
+                borderRadius: 10,
+                padding: "8px 10px",
+                border: guestReady ? "1.5px solid var(--mint)" : "1px solid var(--line)",
+              }}
+            >
+              <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ink2)" }}>
+                客座 (Seat B)
+              </div>
+              <div style={{ fontSize: 12.5, fontWeight: 800, marginTop: 2 }}>
+                {activeRoom.guest ?? "等待加入..."}
+              </div>
+              <div
+                style={{
+                  fontSize: 11,
+                  fontWeight: 800,
+                  marginTop: 2,
+                  color: guestReady ? "var(--mint-d)" : "var(--ink3)",
+                }}
+              >
+                {activeRoom.guest ? (guestReady ? "已准备" : "未准备") : "空位"}
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", gap: 8 }}>
+            <button
+              type="button"
+              data-testid="room-ready-btn"
+              onClick={() => setFriendRoomReady(activeRoom.roomCode, !isMeReady)}
+              style={{
+                flex: 1,
+                border: "none",
+                borderRadius: 10,
+                padding: "9px 12px",
+                backgroundColor: isMeReady ? "var(--mint)" : "var(--yellow)",
+                color: "var(--navy)",
+                fontSize: 13,
+                fontWeight: 900,
+                cursor: "pointer",
+              }}
+            >
+              {isMeReady ? "取消准备" : "准备开局"}
+            </button>
+            <button
+              type="button"
+              data-testid="room-leave-btn"
+              onClick={() => leaveFriendRoom(activeRoom.roomCode)}
+              style={{
+                border: "1px solid var(--line)",
+                borderRadius: 10,
+                padding: "9px 12px",
+                backgroundColor: "var(--surface)",
+                color: "var(--coral-d)",
+                fontSize: 12.5,
+                fontWeight: 800,
+                cursor: "pointer",
+              }}
+            >
+              离开房间
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div
+        style={{
+          backgroundColor: "var(--surface2)",
+          borderRadius: 14,
+          padding: 12,
+          display: "flex",
+          flexDirection: "column",
+          gap: 10,
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <span style={{ fontSize: 12.5, fontWeight: 800 }}>
+            {isOnlineAuthed ? "创建或加入实时好友房" : "我的好友房号（离线模式）"}
+          </span>
+          {!isOnlineAuthed && (
+            <button
+              type="button"
+              onClick={() => {
+                const next = `${Math.floor(100 + Math.random() * 900)}-${Math.floor(100 + Math.random() * 900)}`;
+                setRoomCode(next);
+              }}
+              style={{
+                border: "none",
+                background: "none",
+                color: "var(--blue)",
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              刷新房号
+            </button>
+          )}
+        </div>
+
+        {!isOnlineAuthed && (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              backgroundColor: "var(--surface)",
+              padding: "8px 12px",
+              borderRadius: 10,
+              border: "1px solid var(--line)",
+            }}
+          >
+            <span
+              data-testid="friend-room-code"
+              style={{ fontSize: 18, fontWeight: 900, letterSpacing: "0.08em" }}
+            >
+              {roomCode}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard?.writeText(roomCode).catch(() => undefined);
+                showToast(`已复制房号 ${roomCode}`);
+              }}
+              style={{
+                border: "none",
+                background: "none",
+                color: "var(--blue)",
+                fontWeight: 700,
+                fontSize: 12,
+                cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 4,
+              }}
+            >
+              <UiIcon name="copy" size={14} /> 复制
+            </button>
+          </div>
+        )}
+
+        <label
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            fontSize: 12.5,
+            fontWeight: 700,
+            color: "var(--ink2)",
+            cursor: "pointer",
+          }}
+        >
+          <span>允许公开观战</span>
+          <input
+            type="checkbox"
+            data-testid="room-spectators-checkbox"
+            checked={allowSpectators}
+            onChange={(e) => setAllowSpectators(e.target.checked)}
+            style={{ width: 16, height: 16, accentColor: "var(--navy)" }}
+          />
+        </label>
+
+        {isOnlineAuthed && (
+          <button
+            type="button"
+            data-testid="create-room-btn"
+            disabled={!canLaunch}
+            onClick={() => void createFriendRoom(deckA.id, format, allowSpectators)}
+            style={{
+              width: "100%",
+              border: "none",
+              borderRadius: 10,
+              padding: "9px 12px",
+              backgroundColor: canLaunch ? "var(--yellow)" : "var(--line)",
+              color: canLaunch ? "var(--navy)" : "var(--ink3)",
+              fontSize: 13,
+              fontWeight: 900,
+              cursor: canLaunch ? "pointer" : "not-allowed",
+            }}
+          >
+            创建 6 位房号好友房
+          </button>
+        )}
+
+        <div style={{ display: "flex", gap: 6 }}>
+          <input
+            type="text"
+            data-testid="join-room-code-input"
+            value={joinCode}
+            onChange={(e) => setJoinCode(e.target.value)}
+            placeholder="输入 6 位房号（如 482-915）"
+            style={{
+              flex: 1,
+              minWidth: 0,
+              border: "1px solid var(--line)",
+              borderRadius: 9,
+              padding: "7px 10px",
+              fontSize: 12.5,
+              backgroundColor: "var(--surface)",
+            }}
+          />
+          <button
+            type="button"
+            data-testid="join-room-btn"
+            disabled={!canLaunch || !joinCode.trim()}
+            onClick={() => {
+              if (isOnlineAuthed) {
+                void joinFriendRoom(joinCode, deckA.id);
+              } else {
+                handleLaunch();
+              }
+            }}
+            style={{
+              border: "none",
+              borderRadius: 9,
+              padding: "7px 12px",
+              backgroundColor: canLaunch && joinCode.trim() ? "var(--navy)" : "var(--line)",
+              color: canLaunch && joinCode.trim() ? "#ffffff" : "var(--ink3)",
+              fontSize: 12.5,
+              fontWeight: 700,
+              cursor: canLaunch && joinCode.trim() ? "pointer" : "not-allowed",
+            }}
+          >
+            加入
+          </button>
+          <button
+            type="button"
+            data-testid="spectate-room-btn"
+            disabled={!isOnlineAuthed || !joinCode.trim()}
+            onClick={() => void spectateFriendRoom(joinCode)}
+            style={{
+              border: "1px solid var(--line)",
+              borderRadius: 9,
+              padding: "7px 10px",
+              backgroundColor: isOnlineAuthed && joinCode.trim() ? "var(--surface)" : "var(--line)",
+              color: isOnlineAuthed && joinCode.trim() ? "var(--navy)" : "var(--ink3)",
+              fontSize: 12.5,
+              fontWeight: 800,
+              cursor: isOnlineAuthed && joinCode.trim() ? "pointer" : "not-allowed",
+            }}
+          >
+            观战
+          </button>
+        </div>
+        {matchError && isMobile && !mobileDrawerOpen && (
+          <div style={{ fontSize: 12, color: "var(--coral-d)", fontWeight: 700 }}>{matchError}</div>
+        )}
+      </div>
+    );
   };
 
   const handleSelectDeckCard = (deck: UserDeck) => {
@@ -391,107 +781,7 @@ export function PlayLobbyScreen() {
           </div>
         )}
 
-        {mode === "friend_room" && (
-          <div
-            style={{
-              backgroundColor: "var(--surface2)",
-              borderRadius: 14,
-              padding: 12,
-              display: "flex",
-              flexDirection: "column",
-              gap: 10,
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <span style={{ fontSize: 12.5, fontWeight: 800 }}>我的好友房号</span>
-              <button
-                type="button"
-                onClick={() => {
-                  const next = `${Math.floor(100 + Math.random() * 900)}-${Math.floor(100 + Math.random() * 900)}`;
-                  setRoomCode(next);
-                }}
-                style={{
-                  border: "none",
-                  background: "none",
-                  color: "var(--blue)",
-                  fontSize: 12,
-                  fontWeight: 700,
-                  cursor: "pointer",
-                }}
-              >
-                刷新房号
-              </button>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                backgroundColor: "var(--surface)",
-                padding: "8px 12px",
-                borderRadius: 10,
-                border: "1px solid var(--line)",
-              }}
-            >
-              <span style={{ fontSize: 18, fontWeight: 900, letterSpacing: "0.08em" }}>
-                {roomCode}
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  navigator.clipboard?.writeText(roomCode).catch(() => undefined);
-                  showToast(`已复制房号 ${roomCode}`);
-                }}
-                style={{
-                  border: "none",
-                  background: "none",
-                  color: "var(--blue)",
-                  fontWeight: 700,
-                  fontSize: 12,
-                  cursor: "pointer",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 4,
-                }}
-              >
-                <UiIcon name="copy" size={14} /> 复制
-              </button>
-            </div>
-            <div style={{ display: "flex", gap: 6 }}>
-              <input
-                type="text"
-                value={joinCode}
-                onChange={(e) => setJoinCode(e.target.value)}
-                placeholder="输入 6 位房号（如 482-915）"
-                style={{
-                  flex: 1,
-                  border: "1px solid var(--line)",
-                  borderRadius: 9,
-                  padding: "7px 10px",
-                  fontSize: 12.5,
-                  backgroundColor: "var(--surface)",
-                }}
-              />
-              <button
-                type="button"
-                disabled={!canLaunch}
-                onClick={handleLaunch}
-                style={{
-                  border: "none",
-                  borderRadius: 9,
-                  padding: "7px 12px",
-                  backgroundColor: canLaunch ? "var(--navy)" : "var(--line)",
-                  color: canLaunch ? "#ffffff" : "var(--ink3)",
-                  fontSize: 12.5,
-                  fontWeight: 700,
-                  cursor: canLaunch ? "pointer" : "not-allowed",
-                }}
-              >
-                加入
-              </button>
-            </div>
-          </div>
-        )}
+        {mode === "friend_room" && renderFriendRoomControls()}
 
         {/* Ratio Bar & Grouped Card Thumbnails */}
         <div>
@@ -747,6 +1037,11 @@ export function PlayLobbyScreen() {
           })}
         </div>
 
+        {/* Mobile inline Friend Room controls when drawer is closed (avoids duplicate testids) */}
+        {isMobile && mode === "friend_room" && !mobileDrawerOpen && (
+          <div style={{ marginBottom: 14 }}>{renderFriendRoomControls()}</div>
+        )}
+
         {/* Deck Grid (3 cols when right panel open, 4 cols when collapsed on Web) */}
         <div
           data-testid="lobby-deck-grid"
@@ -928,7 +1223,7 @@ export function PlayLobbyScreen() {
       )}
 
       {/* Online Matchmaking Radar Overlay */}
-      {matchingSec !== null && (
+      {radarOpen && (
         <div
           role="dialog"
           aria-modal="true"
@@ -972,12 +1267,16 @@ export function PlayLobbyScreen() {
             </div>
             <h3 style={{ margin: 0, fontSize: 18, fontWeight: 900 }}>正在匹配切磋对手...</h3>
             <p style={{ margin: "6px 0 0", fontSize: 13, color: "var(--ink2)" }}>
-              {formatLabel(format)} · {deckA.name} · 已等待 {matchingSec}s
+              {formatLabel(format)} · {deckA.name} · 已等待 {matchingSec ?? 0}s
             </p>
             <div style={{ display: "flex", gap: 8, marginTop: 18 }}>
               <button
                 type="button"
-                onClick={() => setMatchingSec(null)}
+                data-testid="cancel-matchmaking-btn"
+                onClick={() => {
+                  setMatchingSec(null);
+                  leaveMatchmaking();
+                }}
                 style={{
                   flex: 1,
                   border: "1.5px solid var(--line)",
@@ -995,8 +1294,9 @@ export function PlayLobbyScreen() {
                 type="button"
                 onClick={() => {
                   setMatchingSec(null);
+                  leaveMatchmaking();
                   startMatch({
-                    mode: "online_matchmaking",
+                    mode: "ai_practice",
                     format,
                     deckAId: deckA.id,
                     deckBId: deckB.id,
@@ -1015,7 +1315,7 @@ export function PlayLobbyScreen() {
                   cursor: "pointer",
                 }}
               >
-                立即开局（本地对手）
+                立即开局（AI 对手）
               </button>
             </div>
           </div>

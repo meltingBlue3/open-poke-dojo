@@ -1,7 +1,7 @@
 ---
 owner: qa-engine
 status: design-baseline
-last_reviewed: 2026-12-17
+last_reviewed: 2026-12-18
 ---
 
 # 测试与验证体系说明
@@ -41,6 +41,19 @@ last_reviewed: 2026-12-17
 - 在 Node.js 24 和 pnpm 10 环境运行 `pnpm test`。未设置 `OPD_SOURCE_SQLITE` 时跳过真实快照套件。配置非空路径后，文件缺失、损坏或对账失败均应报错。
 - 完整基线验收须将 `OPD_SOURCE_SQLITE` 设为独立冻结的 WishLab SQLite 副本绝对路径，再执行 `pnpm test:baseline`。缺少副本时该命令失败，记录为验收受阻。
 - `pnpm docs:check` 校验文档和历史基线。16 项历史摘要只能证明归档与预期一致。当前批次另须核对成员、原槽、原证、校正、隔离与可取回性，并在相同输入上独立比较全量与增量结果。
+
+## Stage 1–6 本地实测验证记录
+
+2026-12-18 在 Windows、Node.js 24.18.0 与 pnpm 10.34.5 下完成 Stage 1–6 全部阶段实现、单轮 `xhigh` 只读审查与收敛验证：
+
+| 验证范围                     | 实测结果                                                                                                                            |
+| :--------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
+| 构建、类型检查与代码规范     | `pnpm build`（12/12 包）、`pnpm typecheck`（含 `tsconfig.tests.json`）、`pnpm lint`、`pnpm format:check` 与 `pnpm docs:check` 通过  |
+| 规则引擎与协议单测（Vitest） | 全仓 `pnpm test` 563 项通过（12 项需独立 `OPD_SOURCE_SQLITE` 副本跳过），覆盖 `T01–T37`、`E01–E47`、`M01–M36`、`I01–I32` 与万级压测 |
+| 在线服务与持久化集成测试     | `apps/server/test` 14 项通过：事务回滚、乐观锁、幂等重放/冲突、响应丢失防泄露、密封静默、会话过期、启动冷恢复、匹配竞态与服务端计时 |
+| 客户端单测与双端全栈 E2E     | `apps/web` 5 项单测与 18 项 Playwright E2E（Web `1280×800` + Mobile `390×844`）通过，覆盖双人好友房、观战隔离、刷新重连与在线匹配   |
+
+**验证边界**：在线服务集成测试与全栈 Playwright E2E 使用真实嵌入式 PostgreSQL（PGlite）运行 SQL 事务与迁移；外部托管 PostgreSQL 的 `pg.Pool` 驱动（含空闲连接错误监听）已通过编译，但尚未连接独立外部 PostgreSQL 实例或远程 CI 进行实机运行验证。
 
 ## 1. 验证哲学：四维断言与四类预期
 

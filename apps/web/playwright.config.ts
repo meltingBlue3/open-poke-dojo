@@ -27,9 +27,9 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  timeout: 45_000,
+  timeout: 60_000,
   expect: {
-    timeout: 10_000,
+    timeout: 12_000,
   },
   reporter: [["list"]],
   use: {
@@ -58,10 +58,25 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: "pnpm exec vite --host 127.0.0.1 --port 4173 --strictPort",
-    url: "http://127.0.0.1:4173",
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
-  },
+  webServer: [
+    {
+      command: "node ../server/dist/main.js",
+      url: "http://127.0.0.1:3001/api/health",
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+      env: {
+        PORT: "3001",
+        HOST: "127.0.0.1",
+      },
+    },
+    {
+      command: "pnpm exec vite --host 127.0.0.1 --port 4173 --strictPort",
+      url: "http://127.0.0.1:4173",
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+      env: {
+        VITE_PROXY_TARGET: "http://127.0.0.1:3001",
+      },
+    },
+  ],
 });

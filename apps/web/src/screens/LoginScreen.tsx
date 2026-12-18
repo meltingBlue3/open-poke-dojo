@@ -30,23 +30,53 @@ export function LoginScreen() {
 
   const [tab, setTab] = useState<"login" | "register">("login");
   const [forgotMode, setForgotMode] = useState(false);
-  const [email, setEmail] = useState("trainer@opendojo.org");
-  const [password, setPassword] = useState("dojo2026");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const fanIds = isMobile ? FAN_PRINT_IDS_MOBILE : FAN_PRINT_IDS_WEB;
   const fanSlots = isMobile ? MOBILE_FAN_SLOTS : WEB_FAN_SLOTS;
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (submitting) return;
+    setAuthError(null);
     if (forgotMode) {
       showToast(`已向 ${email || "您的邮箱"} 发送重置链接（本地演示）`);
       setForgotMode(false);
       return;
     }
-    if (tab === "login") {
-      loginWithAccount(email);
-    } else {
-      registerAccount(email);
+    if (!email.trim() || !password) {
+      setAuthError("请输入邮箱地址与密码");
+      return;
+    }
+    if (tab === "register" && password.length < 8) {
+      setAuthError("注册密码至少需要 8 位字符");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res =
+        tab === "login"
+          ? await loginWithAccount(email, password)
+          : await registerAccount(email, password);
+      if (!res.ok && res.error) {
+        setAuthError(res.error);
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleGuest = async () => {
+    if (submitting) return;
+    setAuthError(null);
+    setSubmitting(true);
+    try {
+      await loginAsGuest();
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -186,7 +216,11 @@ export function LoginScreen() {
                 <button
                   key={modeKey}
                   type="button"
-                  onClick={() => setTab(modeKey)}
+                  onClick={() => {
+                    setTab(modeKey);
+                    setPassword("");
+                    setAuthError(null);
+                  }}
                   style={{
                     border: "none",
                     borderRadius: 9,
@@ -285,9 +319,28 @@ export function LoginScreen() {
                 </div>
               )}
 
+              {authError && (
+                <div
+                  role="alert"
+                  data-testid="auth-error"
+                  style={{
+                    fontSize: 12.5,
+                    fontWeight: 700,
+                    color: "var(--coral-d)",
+                    backgroundColor: "#fff1f2",
+                    border: "1px solid #fecdd3",
+                    borderRadius: 10,
+                    padding: "8px 10px",
+                  }}
+                >
+                  {authError}
+                </div>
+              )}
+
               <button
                 type="submit"
                 data-testid="auth-submit-btn"
+                disabled={submitting}
                 style={{
                   marginTop: 4,
                   border: "none",
@@ -297,10 +350,11 @@ export function LoginScreen() {
                   color: "#ffffff",
                   fontSize: 14.5,
                   fontWeight: 800,
-                  cursor: "pointer",
+                  cursor: submitting ? "wait" : "pointer",
+                  opacity: submitting ? 0.75 : 1,
                 }}
               >
-                {tab === "login" ? "进入道馆" : "注册并选择初始卡组"}
+                {submitting ? "连接中..." : tab === "login" ? "进入道馆" : "注册并选择初始卡组"}
               </button>
             </form>
           </>
@@ -378,7 +432,9 @@ export function LoginScreen() {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 10 }}>
           <button
             type="button"
-            onClick={() => loginWithAccount("github-trainer@opendojo.org")}
+            onClick={() => {
+              void handleGuest();
+            }}
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -399,7 +455,9 @@ export function LoginScreen() {
           </button>
           <button
             type="button"
-            onClick={() => loginWithAccount("google-trainer@opendojo.org")}
+            onClick={() => {
+              void handleGuest();
+            }}
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -423,7 +481,8 @@ export function LoginScreen() {
         <button
           type="button"
           data-testid="guest-entry-btn"
-          onClick={loginAsGuest}
+          disabled={submitting}
+          onClick={() => void handleGuest()}
           style={{
             width: "100%",
             display: "inline-flex",
@@ -437,7 +496,8 @@ export function LoginScreen() {
             color: "var(--navy)",
             fontSize: 14,
             fontWeight: 800,
-            cursor: "pointer",
+            cursor: submitting ? "wait" : "pointer",
+            opacity: submitting ? 0.78 : 1,
           }}
         >
           <UiIcon name="guest" size={17} />

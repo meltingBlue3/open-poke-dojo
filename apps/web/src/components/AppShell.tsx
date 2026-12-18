@@ -31,6 +31,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const incomingInvite = useDojoStore((s) => s.incomingInvite);
   const dismissInvite = useDojoStore((s) => s.dismissInvite);
   const startMatch = useDojoStore((s) => s.startMatch);
+  const serverOnline = useDojoStore((s) => s.serverOnline);
+  const authToken = useDojoStore((s) => s.authToken);
+  const joinFriendRoom = useDojoStore((s) => s.joinFriendRoom);
+  const openLobbyWithMode = useDojoStore((s) => s.openLobbyWithMode);
   const zoomCard = useDojoStore((s) => s.zoomCard);
   const setZoomCard = useDojoStore((s) => s.setZoomCard);
   const toastMessage = useDojoStore((s) => s.toastMessage);
@@ -64,6 +68,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     const defaultDeck = decks.find((d) => d.id === account.defaultDeckId) ?? decks[0];
     if (!defaultDeck) {
       showToast("请先在卡组中心创建或恢复一套 60 张卡组");
+      return;
+    }
+    if (serverOnline && authToken && /^\d{3}-\d{3}$/.test(incomingInvite.roomCode)) {
+      openLobbyWithMode("friend_room");
+      void joinFriendRoom(incomingInvite.roomCode, defaultDeck.id);
       return;
     }
     const rivalDeck = decks.find((d) => d.name === incomingInvite.deckName);

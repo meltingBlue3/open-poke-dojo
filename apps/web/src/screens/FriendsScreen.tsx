@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { CARD_CATALOG } from "@open-poke-dojo/cards";
 import { CardFace, TrainerAvatar, UiIcon } from "@open-poke-dojo/ui";
 import { useDojoStore, type FriendItem } from "../services/dojoStore";
@@ -11,10 +11,16 @@ export function FriendsScreen() {
   const friendRequests = useDojoStore((s) => s.friendRequests);
   const addFriendById = useDojoStore((s) => s.addFriendById);
   const respondFriendRequest = useDojoStore((s) => s.respondFriendRequest);
-  const startMatch = useDojoStore((s) => s.startMatch);
+  const refreshFriends = useDojoStore((s) => s.refreshFriends);
+  const shareDeckWithFriend = useDojoStore((s) => s.shareDeckWithFriend);
+  const challengeFriend = useDojoStore((s) => s.challengeFriend);
   const triggerDemoInvite = useDojoStore((s) => s.triggerDemoInvite);
   const showToast = useDojoStore((s) => s.showToast);
   const setZoomCard = useDojoStore((s) => s.setZoomCard);
+
+  useEffect(() => {
+    void refreshFriends();
+  }, [refreshFriends]);
 
   const { data: friends } = useFriendsQuery();
   const { data: decks } = useDecksQuery();
@@ -127,14 +133,7 @@ export function FriendsScreen() {
                 showToast("请先在卡组中心创建或恢复一套 60 张卡组");
                 return;
               }
-              const rivalDeck = decks.find((d) => d.name === friend.favoriteDeckName);
-              startMatch({
-                mode: "friend_room",
-                format: myDeck.format,
-                deckAId: myDeck.id,
-                ...(rivalDeck ? { deckBId: rivalDeck.id } : {}),
-                opponentName: friend.nickname,
-              });
+              void challengeFriend(friend, myDeck.id, myDeck.format);
             }}
             style={{
               border: "none",
@@ -461,8 +460,13 @@ export function FriendsScreen() {
                 <button
                   key={d.id}
                   type="button"
-                  onClick={() => {
-                    showToast(`已将卡组「${d.name}」分享给 ${shareTarget.nickname}`);
+                  onClick={async () => {
+                    const ok = await shareDeckWithFriend(shareTarget.trainerId, d.id);
+                    showToast(
+                      ok
+                        ? `已将卡组「${d.name}」分享给 ${shareTarget.nickname}`
+                        : "卡组分享失败，请确认双方已互为好友",
+                    );
                     setShareTarget(null);
                   }}
                   style={{

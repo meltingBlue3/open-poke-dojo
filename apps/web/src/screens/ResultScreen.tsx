@@ -1,18 +1,23 @@
 import { useState } from "react";
 import { CARD_CATALOG } from "@open-poke-dojo/cards";
 import { CardFace, UiIcon } from "@open-poke-dojo/ui";
-import { useDojoStore } from "../services/dojoStore";
+import { formatReplayTimelineHighlights, useDojoStore } from "../services/dojoStore";
 import { useIsMobile } from "../hooks/useViewport";
 
 export function ResultScreen() {
   const isMobile = useIsMobile();
   const lastResult = useDojoStore((s) => s.lastResult);
+  const lastResultRole = useDojoStore((s) => s.lastResultRole);
   const lastMatchLogs = useDojoStore((s) => s.lastMatchLogs);
+  const fetchMatchReplay = useDojoStore((s) => s.fetchMatchReplay);
   const setRoute = useDojoStore((s) => s.setRoute);
   const clearActiveMatch = useDojoStore((s) => s.clearActiveMatch);
   const setZoomCard = useDojoStore((s) => s.setZoomCard);
 
   const [timelineOpen, setTimelineOpen] = useState(false);
+  const [remoteReplaySteps, setRemoteReplaySteps] = useState<
+    { turn: number; actor: string; summary: string }[] | null
+  >(null);
 
   if (!lastResult) {
     return (
@@ -25,12 +30,37 @@ export function ResultScreen() {
     );
   }
 
-  const title =
-    lastResult.winner === "A"
-      ? "切磋胜出"
-      : lastResult.winner === "B"
-        ? "完成练习对局"
-        : "平局结束";
+  const isSpectatorResult = lastResultRole === "spectator";
+  const title = isSpectatorResult
+    ? "观战对局结束"
+    : lastResult.winner === "draw"
+      ? "平局结束"
+      : lastResult.winner === lastResultRole
+        ? "切磋胜出"
+        : "完成练习对局";
+
+  const scoreDisplay = isSpectatorResult
+    ? `席位 A ${lastResult.prizeScore.A} : ${lastResult.prizeScore.B} 席位 B`
+    : lastResultRole === "B"
+      ? `奖赏比分 ${lastResult.prizeScore.B} : ${lastResult.prizeScore.A}`
+      : `奖赏比分 ${lastResult.prizeScore.A} : ${lastResult.prizeScore.B}`;
+
+  const toggleTimeline = async () => {
+    const next = !timelineOpen;
+    setTimelineOpen(next);
+    if (next && remoteReplaySteps === null) {
+      const replay = await fetchMatchReplay(lastResult.matchId);
+      if (replay) {
+        setRemoteReplaySteps(
+          formatReplayTimelineHighlights(
+            replay.timeline,
+            replay.matchMeta.seatAName,
+            replay.matchMeta.seatBName,
+          ),
+        );
+      }
+    }
+  };
 
   return (
     <div
@@ -81,7 +111,7 @@ export function ResultScreen() {
             data-testid="result-prize-score"
             style={{ fontSize: 22, fontWeight: 900, color: "var(--blue)" }}
           >
-            奖赏比分 {lastResult.prizeScore.A} : {lastResult.prizeScore.B}
+            {scoreDisplay}
           </div>
         </div>
 
@@ -150,6 +180,7 @@ export function ResultScreen() {
         {/* Turn Timeline Preview */}
         {timelineOpen && (
           <div
+            data-testid="result-timeline-panel"
             style={{
               backgroundColor: "var(--surface2)",
               borderRadius: 16,
@@ -161,19 +192,31 @@ export function ResultScreen() {
               gap: 6,
             }}
           >
-            {lastMatchLogs.map((log) => (
-              <div key={log.id} style={{ fontSize: 12.5, color: "var(--navy)" }}>
-                <strong style={{ color: "var(--blue)", marginRight: 6 }}>T{log.turn}</strong>
-                {log.text}
-              </div>
-            ))}
+            {remoteReplaySteps && remoteReplaySteps.length > 0 ? (
+              remoteReplaySteps.map((step, idx) => (
+                <div key={`rr-${idx}`} style={{ fontSize: 12.5, color: "var(--navy)" }}>
+                  <strong style={{ color: "var(--blue)", marginRight: 6 }}>T{step.turn}</strong>
+                  {step.summary}
+                </div>
+              ))
+            ) : lastMatchLogs.length > 0 ? (
+              lastMatchLogs.map((log) => (
+                <div key={log.id} style={{ fontSize: 12.5, color: "var(--navy)" }}>
+                  <strong style={{ color: "var(--blue)", marginRight: 6 }}>T{log.turn}</strong>
+                  {log.text}
+                </div>
+              ))
+            ) : (
+              <div style={{ fontSize: 12.5, color: "var(--ink2)" }}>暂无公开复盘事件。</div>
+            )}
           </div>
         )}
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
           <button
             type="button"
-            onClick={() => setTimelineOpen((v) => !v)}
+            data-testid="result-timeline-btn"
+            onClick={() => void toggleTimeline()}
             style={{
               flex: "1 1 140px",
               border: "1.5px solid var(--line)",

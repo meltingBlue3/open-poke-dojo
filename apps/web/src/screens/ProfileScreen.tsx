@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CARD_CATALOG } from "@open-poke-dojo/cards";
 import type { MatchMode } from "@open-poke-dojo/protocol";
 import {
@@ -13,7 +13,11 @@ import {
   TrainerAvatar,
   UiIcon,
 } from "@open-poke-dojo/ui";
-import { useDojoStore, type MatchHistoryRecord } from "../services/dojoStore";
+import {
+  formatReplayTimelineHighlights,
+  useDojoStore,
+  type MatchHistoryRecord,
+} from "../services/dojoStore";
 import { useMatchHistoryQuery } from "../services/queries";
 import { useIsMobile } from "../hooks/useViewport";
 import { modeLabel } from "../utils/deckHelpers";
@@ -29,6 +33,8 @@ export function ProfileScreen() {
   const logout = useDojoStore((s) => s.logout);
   const showToast = useDojoStore((s) => s.showToast);
   const setZoomCard = useDojoStore((s) => s.setZoomCard);
+  const refreshMatchHistory = useDojoStore((s) => s.refreshMatchHistory);
+  const fetchMatchReplay = useDojoStore((s) => s.fetchMatchReplay);
   const { data: history } = useMatchHistoryQuery();
 
   const [subTab, setSubTab] = useState<ProfileSubTab>("card");
@@ -36,6 +42,45 @@ export function ProfileScreen() {
   const [nickDraft, setNickDraft] = useState(account.nickname);
   const [historyFilter, setHistoryFilter] = useState<"all" | MatchMode>("all");
   const [timelineRecord, setTimelineRecord] = useState<MatchHistoryRecord | null>(null);
+  const [replayLoading, setReplayLoading] = useState(false);
+
+  useEffect(() => {
+    if (subTab === "history") {
+      void refreshMatchHistory();
+    }
+  }, [subTab, refreshMatchHistory]);
+
+  const openReplayModal = async (item: MatchHistoryRecord) => {
+    setTimelineRecord(item);
+    if (!item.isRemote) return;
+    setReplayLoading(true);
+    try {
+      const replay = await fetchMatchReplay(item.id);
+      if (replay) {
+        const highlights = formatReplayTimelineHighlights(
+          replay.timeline,
+          replay.matchMeta.seatAName,
+          replay.matchMeta.seatBName,
+        );
+        setTimelineRecord((cur) =>
+          cur && cur.id === item.id
+            ? {
+                ...cur,
+                prizeScore: replay.result.prizeScore,
+                stats: replay.result.stats,
+                keyCardPrintIds:
+                  replay.result.keyCardPrintIds.length > 0
+                    ? replay.result.keyCardPrintIds
+                    : cur.keyCardPrintIds,
+                turnHighlights: highlights,
+              }
+            : cur,
+        );
+      }
+    } finally {
+      setReplayLoading(false);
+    }
+  };
 
   const avatarMeta = AVATAR_OPTIONS.find((a) => a.id === account.avatar) ?? AVATAR_OPTIONS[1]!;
   const playmat = getPlaymatTheme(account.cosmetics.playmatId);
@@ -281,6 +326,7 @@ export function ProfileScreen() {
               [
                 { id: "all", label: "全部" },
                 { id: "online_matchmaking", label: "在线匹配" },
+                { id: "friend_room", label: "好友房" },
                 { id: "solo_mirror", label: "双边试牌" },
                 { id: "ai_practice", label: "AI 练习" },
               ] as const
@@ -305,49 +351,68 @@ export function ProfileScreen() {
             ))}
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {filteredHistory.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setTimelineRecord(item)}
+          <div
+            data-testid="match-history-list"
+            style={{ display: "flex", flexDirection: "column", gap: 10 }}
+          >
+            {filteredHistory.length === 0 ? (
+              <div
                 style={{
-                  textAlign: "left",
-                  border: "1px solid var(--line)",
-                  borderRadius: 16,
-                  padding: 14,
                   backgroundColor: "var(--surface)",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 12,
+                  borderRadius: 16,
+                  padding: 24,
+                  textAlign: "center",
+                  color: "var(--ink2)",
+                  fontSize: 13.5,
                 }}
               >
-                <div>
-                  <div style={{ fontSize: 14.5, fontWeight: 800, color: "var(--navy)" }}>
-                    {item.myDeckName} vs {item.opponentDeckName}
+                暂无符合条件的对局记录。
+              </div>
+            ) : (
+              filteredHistory.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  data-testid={`history-item-${item.id}`}
+                  onClick={() => void openReplayModal(item)}
+                  style={{
+                    textAlign: "left",
+                    border: "1px solid var(--line)",
+                    borderRadius: 16,
+                    padding: 14,
+                    backgroundColor: "var(--surface)",
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 12,
+                  }}
+                >
+                  <div>
+                    <div style={{ fontSize: 14.5, fontWeight: 800, color: "var(--navy)" }}>
+                      {item.myDeckName} vs {item.opponentDeckName}
+                    </div>
+                    <div style={{ fontSize: 12, color: "var(--ink2)", marginTop: 4 }}>
+                      {modeLabel(item.mode)} · 对手 {item.opponentName} · {item.dateLabel}
+                    </div>
                   </div>
-                  <div style={{ fontSize: 12, color: "var(--ink2)", marginTop: 4 }}>
-                    {modeLabel(item.mode)} · 对手 {item.opponentName} · {item.dateLabel}
+                  <div style={{ textAlign: "right", flexShrink: 0 }}>
+                    <div
+                      style={{
+                        fontSize: 15,
+                        fontWeight: 900,
+                        color: item.result === "win" ? "var(--mint-d)" : "var(--coral-d)",
+                      }}
+                    >
+                      {item.prizeScore.A} : {item.prizeScore.B}
+                    </div>
+                    <div style={{ fontSize: 11.5, color: "var(--blue)", fontWeight: 700 }}>
+                      查看 T1–Tn 复盘
+                    </div>
                   </div>
-                </div>
-                <div style={{ textAlign: "right", flexShrink: 0 }}>
-                  <div
-                    style={{
-                      fontSize: 15,
-                      fontWeight: 900,
-                      color: item.result === "win" ? "var(--mint-d)" : "var(--coral-d)",
-                    }}
-                  >
-                    {item.prizeScore.A} : {item.prizeScore.B}
-                  </div>
-                  <div style={{ fontSize: 11.5, color: "var(--blue)", fontWeight: 700 }}>
-                    查看 T1–Tn 复盘
-                  </div>
-                </div>
-              </button>
-            ))}
+                </button>
+              ))
+            )}
           </div>
         </section>
       )}
@@ -737,6 +802,7 @@ export function ProfileScreen() {
           }}
         >
           <div
+            data-testid="replay-timeline-modal"
             onClick={(e) => e.stopPropagation()}
             style={{
               width: "min(94vw, 560px)",
@@ -771,22 +837,41 @@ export function ProfileScreen() {
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 16 }}>
-              {timelineRecord.turnHighlights.map((step, idx) => (
+              {replayLoading ? (
+                <div style={{ fontSize: 13, color: "var(--ink2)", padding: "8px 0" }}>
+                  正在加载服务端公开复盘时间线...
+                </div>
+              ) : timelineRecord.turnHighlights.length === 0 ? (
                 <div
-                  key={idx}
                   style={{
-                    padding: "10px 12px",
+                    padding: "12px 14px",
                     borderRadius: 12,
                     backgroundColor: "var(--surface2)",
-                    borderLeft: "3px solid var(--blue)",
+                    fontSize: 13,
+                    color: "var(--ink2)",
                   }}
                 >
-                  <div style={{ fontSize: 12, fontWeight: 800, color: "var(--blue)" }}>
-                    T{step.turn} · {step.actor}
-                  </div>
-                  <div style={{ fontSize: 13, marginTop: 3 }}>{step.summary}</div>
+                  本局未产生公开招式/训练家操作记录（奖赏比分 {timelineRecord.prizeScore.A} :{" "}
+                  {timelineRecord.prizeScore.B}）。
                 </div>
-              ))}
+              ) : (
+                timelineRecord.turnHighlights.map((step, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      padding: "10px 12px",
+                      borderRadius: 12,
+                      backgroundColor: "var(--surface2)",
+                      borderLeft: "3px solid var(--blue)",
+                    }}
+                  >
+                    <div style={{ fontSize: 12, fontWeight: 800, color: "var(--blue)" }}>
+                      T{step.turn} · {step.actor}
+                    </div>
+                    <div style={{ fontSize: 13, marginTop: 3 }}>{step.summary}</div>
+                  </div>
+                ))
+              )}
             </div>
 
             <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>

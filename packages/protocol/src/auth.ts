@@ -31,6 +31,7 @@ export const TrainerProfileSchema = OnboardingStep1RequestSchema.extend({
   settings: UserSettingsSchema,
   defaultDeckId: Id.nullable(),
   guest: z.boolean(),
+  onboarded: z.boolean().optional(),
 });
 export const LoginRequestSchema = z.strictObject({
   email: z.string().email(),

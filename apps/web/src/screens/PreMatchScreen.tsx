@@ -10,18 +10,21 @@ import {
 } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
 import { useIsMobile } from "../hooks/useViewport";
+import { formatClock, useBattleTimers } from "../hooks/useBattleTimers";
 
 export function PreMatchScreen() {
   const isMobile = useIsMobile();
   const account = useDojoStore((s) => s.account);
   const activeMatch = useDojoStore((s) => s.activeMatch);
   const matchError = useDojoStore((s) => s.matchError);
+  const pausedReason = useDojoStore((s) => s.pausedReason);
   const setRoute = useDojoStore((s) => s.setRoute);
   const setActiveSeat = useDojoStore((s) => s.setActiveSeat);
   const dispatchBattleDecision = useDojoStore((s) => s.dispatchBattleDecision);
   const stepAiTurn = useDojoStore((s) => s.stepAiTurn);
   const retryAiTurn = useDojoStore((s) => s.retryAiTurn);
   const concedeMatch = useDojoStore((s) => s.concedeMatch);
+  const exitSpectate = useDojoStore((s) => s.exitSpectate);
   const setZoomCard = useDojoStore((s) => s.setZoomCard);
 
   const [coinSpinning, setCoinSpinning] = useState(true);
@@ -34,19 +37,38 @@ export function PreMatchScreen() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  // Automatically advance AI seat during prematch when human is not blocking and AI is not halted
+  // Automatically advance local AI seat during prematch (remote AI runs on server)
   useEffect(() => {
-    if (!activeMatch || activeMatch.mode === "solo_mirror" || activeMatch.aiError) return;
+    if (
+      !activeMatch ||
+      activeMatch.isRemote ||
+      activeMatch.mode === "solo_mirror" ||
+      activeMatch.aiError
+    ) {
+      return;
+    }
     const timer = window.setTimeout(() => {
       void stepAiTurn();
     }, 180);
     return () => window.clearTimeout(timer);
   }, [activeMatch, stepAiTurn]);
 
-  const seat = activeMatch ? activeMatch.activeSeat : "A";
   const env = activeMatch ? activeMatch.envelope : null;
-  const prompt = env?.prompt ?? null;
+  const isSpectator = Boolean(
+    activeMatch?.isSpectator ||
+    env?.observerRole.role === "spectator" ||
+    env?.observerRole.role === "public_replay",
+  );
+  const seat =
+    env?.observerRole.role === "player"
+      ? env.observerRole.seat
+      : activeMatch
+        ? activeMatch.activeSeat
+        : "A";
+  const isPaused = Boolean(pausedReason);
+  const prompt = isSpectator || isPaused ? null : (env?.prompt ?? null);
   const promptGen = prompt?.generation ?? -1;
+  const timers = useBattleTimers(env, Boolean(activeMatch?.ended), isPaused);
 
   // Reset local placement draft when seat or prompt generation changes
   useEffect(() => {
@@ -147,23 +169,43 @@ export function PreMatchScreen() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-          <button
-            type="button"
-            onClick={() => setRoute("home")}
-            aria-label="暂离回到主页"
-            style={{
-              border: "1px solid rgba(255,255,255,0.22)",
-              borderRadius: 9,
-              padding: "5px 10px",
-              backgroundColor: "rgba(255,255,255,0.08)",
-              color: "#ffffff",
-              fontSize: 12,
-              fontWeight: 700,
-              cursor: "pointer",
-            }}
-          >
-            暂离
-          </button>
+          {isSpectator ? (
+            <button
+              type="button"
+              data-testid="exit-spectate-btn"
+              onClick={exitSpectate}
+              style={{
+                border: "1px solid rgba(255,255,255,0.28)",
+                borderRadius: 9,
+                padding: "5px 10px",
+                backgroundColor: "rgba(255,255,255,0.12)",
+                color: "#ffffff",
+                fontSize: 12,
+                fontWeight: 800,
+                cursor: "pointer",
+              }}
+            >
+              退出观战
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setRoute("home")}
+              aria-label="暂离回到主页"
+              style={{
+                border: "1px solid rgba(255,255,255,0.22)",
+                borderRadius: 9,
+                padding: "5px 10px",
+                backgroundColor: "rgba(255,255,255,0.08)",
+                color: "#ffffff",
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              暂离
+            </button>
+          )}
           <span
             style={{
               fontSize: isMobile ? 13 : 15,
@@ -177,47 +219,66 @@ export function PreMatchScreen() {
           </span>
         </div>
 
-        {activeMatch.mode === "solo_mirror" && (
-          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            {(["A", "B"] as const).map((s) => {
-              const pending = s === seat ? Boolean(prompt) : activeMatch.otherSeatPending;
-              return (
-                <button
-                  key={s}
-                  type="button"
-                  data-testid={`prematch-seat-${s}`}
-                  onClick={() => setActiveSeat(s)}
-                  style={{
-                    border:
-                      seat === s ? "2px solid var(--yellow)" : "1px solid rgba(255,255,255,0.22)",
-                    borderRadius: 9,
-                    padding: "4px 10px",
-                    backgroundColor: seat === s ? "rgba(255,201,60,0.2)" : "rgba(255,255,255,0.08)",
-                    color: "#ffffff",
-                    fontSize: 12,
-                    fontWeight: 800,
-                    cursor: "pointer",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 5,
-                  }}
-                >
-                  {s === "A" ? "我方 A" : "对手 B"}
-                  {pending && (
-                    <span
-                      style={{
-                        width: 7,
-                        height: 7,
-                        borderRadius: 999,
-                        backgroundColor: "var(--mint)",
-                      }}
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        )}
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          {timers && (
+            <span
+              data-testid="battle-timers"
+              style={{
+                fontSize: 11.5,
+                fontWeight: 800,
+                padding: "4px 10px",
+                borderRadius: 999,
+                backgroundColor: "rgba(255,255,255,0.14)",
+                color: "#ffffff",
+                whiteSpace: "nowrap",
+              }}
+            >
+              A {formatClock(timers.A)} · B {formatClock(timers.B)}
+            </span>
+          )}
+          {activeMatch.mode === "solo_mirror" && !activeMatch.isRemote && (
+            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              {(["A", "B"] as const).map((s) => {
+                const pending = s === seat ? Boolean(prompt) : activeMatch.otherSeatPending;
+                return (
+                  <button
+                    key={s}
+                    type="button"
+                    data-testid={`prematch-seat-${s}`}
+                    onClick={() => setActiveSeat(s)}
+                    style={{
+                      border:
+                        seat === s ? "2px solid var(--yellow)" : "1px solid rgba(255,255,255,0.22)",
+                      borderRadius: 9,
+                      padding: "4px 10px",
+                      backgroundColor:
+                        seat === s ? "rgba(255,201,60,0.2)" : "rgba(255,255,255,0.08)",
+                      color: "#ffffff",
+                      fontSize: 12,
+                      fontWeight: 800,
+                      cursor: "pointer",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 5,
+                    }}
+                  >
+                    {s === "A" ? "我方 A" : "对手 B"}
+                    {pending && (
+                      <span
+                        style={{
+                          width: 7,
+                          height: 7,
+                          borderRadius: 999,
+                          backgroundColor: "var(--mint)",
+                        }}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </header>
 
       {/* Main Pre-Match Stage */}
@@ -234,6 +295,51 @@ export function PreMatchScreen() {
           color: playmat.textColor,
         }}
       >
+        {/* Spectator Mode Banner */}
+        {isSpectator && (
+          <div
+            data-testid="spectator-banner"
+            style={{
+              width: "min(94vw, 600px)",
+              backgroundColor: "rgba(27,42,74,0.92)",
+              color: "#ffffff",
+              borderRadius: 14,
+              padding: "10px 16px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 10,
+              fontSize: 13,
+              fontWeight: 800,
+            }}
+          >
+            <span>观战模式 · 公开视角（仅展示双方公开场上状态）</span>
+            {activeMatch.roomCode && (
+              <span style={{ color: "var(--yellow)" }}>房号 {activeMatch.roomCode}</span>
+            )}
+          </div>
+        )}
+
+        {/* Unresolved Ruling Safe Pause Notice */}
+        {pausedReason && (
+          <div
+            role="status"
+            data-testid="battle-paused-banner"
+            style={{
+              width: "min(94vw, 600px)",
+              backgroundColor: "#fffbeb",
+              border: "1.5px solid var(--yellow-d)",
+              color: "var(--navy)",
+              borderRadius: 14,
+              padding: "10px 14px",
+              fontSize: 13,
+              fontWeight: 800,
+            }}
+          >
+            {pausedReason}
+          </div>
+        )}
+
         {/* AI / Engine Error Recovery Banner */}
         {(activeMatch.aiError || matchError) && (
           <div
@@ -311,7 +417,80 @@ export function PreMatchScreen() {
           </div>
         )}
 
-        {/* S0: Coin Flip & First/Second Order Selection */}
+        {/* S0: Rock-Paper-Scissors (Granular Official Rules) */}
+        {prompt?.kind === "rps" && (
+          <div
+            data-testid="prematch-rps-panel"
+            style={{
+              width: "min(94vw, 460px)",
+              backgroundColor: "rgba(255,255,255,0.95)",
+              color: "var(--navy)",
+              borderRadius: 24,
+              padding: isMobile ? 20 : 28,
+              textAlign: "center",
+              boxShadow: "0 20px 50px rgba(27,42,74,0.22)",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
+              <CoinSvg coinId={account.cosmetics.coinId} size={76} spinning={coinSpinning} />
+            </div>
+            <div style={{ fontSize: 12.5, fontWeight: 700, color: "var(--blue)" }}>
+              赛前猜拳决定先后攻优先权
+            </div>
+            <h2 style={{ margin: "6px 0 6px", fontSize: 21, fontWeight: 900 }}>
+              {selfName} 请出拳
+            </h2>
+            {view.signs.length > 0 && (
+              <p
+                style={{
+                  margin: "0 0 12px",
+                  fontSize: 12.5,
+                  color: "var(--coral-d)",
+                  fontWeight: 700,
+                }}
+              >
+                第 {view.signs.length} 轮平局，请重新出拳
+              </p>
+            )}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, 1fr)",
+                gap: 10,
+                marginTop: 14,
+              }}
+            >
+              {(
+                [
+                  { id: "rock", label: "石头" },
+                  { id: "paper", label: "布" },
+                  { id: "scissors", label: "剪刀" },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  data-testid={`rps-${item.id}-btn`}
+                  onClick={() => void dispatchBattleDecision(seat, { kind: "rps", sign: item.id })}
+                  style={{
+                    border: "1.5px solid var(--line)",
+                    borderRadius: 14,
+                    padding: "14px 10px",
+                    backgroundColor: "var(--surface)",
+                    color: "var(--navy)",
+                    fontSize: 15,
+                    fontWeight: 900,
+                    cursor: "pointer",
+                  }}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* S1: Coin Flip & First/Second Order Selection */}
         {prompt?.kind === "order" && (
           <div
             data-testid="prematch-order-panel"
@@ -749,8 +928,12 @@ export function PreMatchScreen() {
               boxShadow: "0 14px 36px rgba(27,42,74,0.16)",
             }}
           >
-            <div style={{ fontSize: 15, fontWeight: 800 }}>等待 {oppName} 完成赛前准备...</div>
-            {activeMatch.mode === "solo_mirror" && (
+            <div style={{ fontSize: 15, fontWeight: 800 }}>
+              {isSpectator
+                ? "正在观战赛前准备，等待双方完成开局布阵..."
+                : `等待 ${oppName} 完成赛前准备...`}
+            </div>
+            {!isSpectator && activeMatch.mode === "solo_mirror" && !activeMatch.isRemote && (
               <button
                 type="button"
                 data-testid="switch-to-pending-seat-btn"

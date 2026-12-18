@@ -15,7 +15,7 @@ export function HomeScreen() {
   const restoreStarterDecks = useDojoStore((s) => s.restoreStarterDecks);
   const setZoomCard = useDojoStore((s) => s.setZoomCard);
   const setEditingDeckId = useDojoStore((s) => s.setEditingDeckId);
-  const startMatch = useDojoStore((s) => s.startMatch);
+  const challengeFriend = useDojoStore((s) => s.challengeFriend);
   const triggerDemoInvite = useDojoStore((s) => s.triggerDemoInvite);
 
   const { data: decks } = useDecksQuery();
@@ -637,14 +637,7 @@ export function HomeScreen() {
                     disabled={!activeDeck}
                     onClick={() => {
                       if (!activeDeck) return;
-                      const rival = decks.find((d) => d.name === friend.favoriteDeckName);
-                      startMatch({
-                        mode: "friend_room",
-                        format: activeDeck.format,
-                        deckAId: activeDeck.id,
-                        ...(rival ? { deckBId: rival.id } : {}),
-                        opponentName: friend.nickname,
-                      });
+                      void challengeFriend(friend, activeDeck.id, activeDeck.format);
                     }}
                     style={{
                       border: "none",

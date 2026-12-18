@@ -38,7 +38,11 @@ export function useDecksQuery() {
 export function useFriendsQuery() {
   const friends = useDojoStore((s) => s.friends);
   return useQuery({
-    queryKey: ["friends", friends.length, friends.map((f) => f.trainerId).join(",")],
+    queryKey: [
+      "friends",
+      friends.length,
+      friends.map((f) => `${f.trainerId}:${f.status}`).join(","),
+    ],
     queryFn: async () => friends,
     initialData: friends,
   });
@@ -47,7 +51,7 @@ export function useFriendsQuery() {
 export function useMatchHistoryQuery() {
   const history = useDojoStore((s) => s.history);
   return useQuery({
-    queryKey: ["history", history.length, history[0]?.id ?? ""],
+    queryKey: ["history", history.length, history.map((h) => h.id).join(",")],
     queryFn: async () => history,
     initialData: history,
   });

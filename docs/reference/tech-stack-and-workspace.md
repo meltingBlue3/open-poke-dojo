@@ -1,7 +1,7 @@
 ---
 owner: architecture
 status: design-baseline
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-18
 ---
 
 # 技术栈与 Monorepo 规范
@@ -48,7 +48,7 @@ last_reviewed: 2026-12-16
 
 ## 3. 规划 Monorepo 目录结构
 
-> **当前实现状态**：Stage 0 已初始化 `pnpm-workspace.yaml`、`turbo.json`、`package.json`、`packages/engine`、`packages/cards`、`tools/card-import` 与 `.github/workflows/ci.yml`；其余目录按 [开发路线图](roadmap.md) 逐阶段创建，避免过早建立空壳子模块。
+> **当前实现状态**：Stage 0–6 已完成 `apps/{web,server}`、`packages/{engine,rules,cards,protocol,database,ui,test-utils}` 与 `tools/{card-import,rule-audit,simulator}` 的落地与本地验证；`tools/replay-inspector` 保留为 Stage 7+ 按需扩展目录。
 
 ```text
 open-poke-dojo/

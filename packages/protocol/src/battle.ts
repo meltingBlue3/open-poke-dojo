@@ -309,7 +309,7 @@ export const MatchResultSummarySchema = object({
   winner,
   prizeScore: object({ A: n.max(6), B: n.max(6) }),
   stats: object({ totalDamage: n, knockouts: n, supportersPlayed: n, evolutions: n }),
-  keyCardPrintIds: PrintId.array().length(3),
+  keyCardPrintIds: PrintId.array().max(3),
   timeline: ReplayTurnSummarySchema.array(),
 });
 export type MatchMode = z.infer<typeof MatchModeSchema>;
@@ -345,6 +345,7 @@ export function buildBattleViewEnvelope(
   mode: MatchMode,
   issueToken: (matchId: string, seat: SeatId, observerVersion: number) => string,
   format = state.config.rules.format ?? "standard",
+  timers?: { A: number; B: number },
 ): BattleViewEnvelope {
   const projection = readMatch(state, observerRole);
   if (
@@ -364,6 +365,7 @@ export function buildBattleViewEnvelope(
     legalActions: view.actions,
     prompt: view.prompt,
     recentEvents: view.events,
+    ...(timers ? { timers } : {}),
     ...(observerRole.role === "player" && view.actions.length
       ? { actionToken: issueToken(matchId, observerRole.seat, view.observerVersion) }
       : {}),

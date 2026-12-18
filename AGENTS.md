@@ -4,8 +4,8 @@ Repository guidance for coding agents working on **Open Poké Dojo**.
 
 ## Repository Stage & Verification Commands
 
-- **Stage 0** includes the pnpm and Turborepo workspace, three packages and offline handoff checks. See the [verification record](docs/explanation/testing-and-verification.md) for evidence and limits. The web and server apps are planned for later stages.
-- Run before finishing any change: `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, and `pnpm docs:check`.
+- **Stages 0–6** are implemented across the pnpm/Turborepo workspace (`packages/{engine,rules,cards,protocol,database,ui,test-utils}`, `tools/{card-import,rule-audit,simulator}`, `apps/web`, and `apps/server`). See the [verification record](docs/explanation/testing-and-verification.md) for evidence and limits.
+- Run before finishing any change: `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm --filter @open-poke-dojo/web test`, `pnpm --filter @open-poke-dojo/web test:e2e`, and `pnpm docs:check`.
 - Use [the offline import guide](docs/how-to/verify-card-import.md) for source checks and recovery. `pnpm test:baseline` requires `OPD_SOURCE_SQLITE` pointing at an independent frozen SQLite copy. Use `--validation-only` for experiments. Treat only a verified local receipt as a confirmed data batch. Rule admission remains with spec 12.
 
 ## Non-Negotiable Product & UI Rules

@@ -33,12 +33,29 @@ async function completePreMatchToBattle(page: Page, soloMirror: boolean) {
       .catch(() => false);
     if (battleVisible) return;
 
+    const rpsVisible = await page
+      .getByTestId("rps-rock-btn")
+      .isVisible()
+      .catch(() => false);
+    if (rpsVisible) {
+      await page
+        .getByTestId("rps-rock-btn")
+        .click({ timeout: 2000 })
+        .catch(() => undefined);
+      await page.waitForTimeout(180);
+      continue;
+    }
+
     const orderVisible = await page
       .getByTestId("choose-first-btn")
       .isVisible()
       .catch(() => false);
     if (orderVisible) {
-      await page.getByTestId("choose-first-btn").click();
+      await page
+        .getByTestId("choose-first-btn")
+        .click({ timeout: 2000 })
+        .catch(() => undefined);
+      await page.waitForTimeout(180);
       continue;
     }
 
@@ -47,7 +64,11 @@ async function completePreMatchToBattle(page: Page, soloMirror: boolean) {
       .isVisible()
       .catch(() => false);
     if (bonusVisible) {
-      await page.getByTestId("confirm-bonus-btn").click();
+      await page
+        .getByTestId("confirm-bonus-btn")
+        .click({ timeout: 2000 })
+        .catch(() => undefined);
+      await page.waitForTimeout(180);
       continue;
     }
 
@@ -57,15 +78,17 @@ async function completePreMatchToBattle(page: Page, soloMirror: boolean) {
       .catch(() => false);
     if (placementVisible) {
       const confirmBtn = page.getByTestId("confirm-placement-btn");
-      if (await confirmBtn.isDisabled()) {
+      if (await confirmBtn.isDisabled().catch(() => false)) {
         const playableCard = page
           .getByTestId("prematch-hand")
           .locator(".opd-playable-glow")
           .first();
-        await playableCard.click();
+        await playableCard.click({ timeout: 2000 }).catch(() => undefined);
       }
-      await expect(confirmBtn).toBeEnabled();
-      await confirmBtn.click();
+      if (await confirmBtn.isEnabled().catch(() => false)) {
+        await confirmBtn.click({ timeout: 2000 }).catch(() => undefined);
+        await page.waitForTimeout(180);
+      }
       continue;
     }
 

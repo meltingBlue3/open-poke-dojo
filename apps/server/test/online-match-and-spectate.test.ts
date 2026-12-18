@@ -1,0 +1,114 @@
+import { it, expect } from "vitest";
+import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
+import { createDojoServer } from "../src/app.js";
+import { player, pair, play, once, selection, submit, command } from "./helpers.js";
+it("pairs online, plays setup and turns, publishes results and public replay", async () => {
+  const server = await createDojoServer();
+  try {
+    const url = await server.listen(0),
+      a = await player(server, url),
+      b = await player(server, url);
+    const matchId = await pair(a, b);
+    expect((await a.request("matches/active")).matches[0].matchId).toBe(matchId);
+    await play(a, b, matchId, 3);
+    const end = once(b.socket, "battle:result");
+    a.socket.emit("battle:concede", { matchId });
+    const result = await end;
+    expect((await a.request("matches/history")).history[0]).toMatchObject({
+      matchId,
+      result,
+      reason: "concede",
+    });
+    const replay = await b.request("matches/" + matchId + "/replay");
+    expect(replay.result).toEqual(result);
+    expect(JSON.stringify(replay)).not.toMatch(
+      /"(hand|inputs|commands|seed|stateSnapshot|searchRef|commitVersion|actionToken|elo|rank|mmr|tier|ladder)":/,
+    );
+  } finally {
+    await server.close();
+  }
+});
+it("enforces friend room spectator permission on sockets and HTTP", async () => {
+  const server = await createDojoServer();
+  try {
+    const url = await server.listen(0),
+      a = await player(server, url),
+      b = await player(server, url),
+      c = await player(server, url);
+    for (const spectators of [true, false]) {
+      const room = once<{ roomCode: string }>(a.socket, "room:update");
+      a.socket.emit("room:create", { ...selection, spectators });
+      const { roomCode } = await room;
+      expect(roomCode).toMatch(/^\d{3}-\d{3}$/);
+      const joined = once(a.socket, "room:update");
+      b.socket.emit("room:join", { roomCode, deckId: selection.deckId });
+      await joined;
+      const ready = once(a.socket, "room:update");
+      a.socket.emit("room:ready", { roomCode, ready: true });
+      await ready;
+      const started = once<{ matchId: string }>(a.socket, "room:update");
+      b.socket.emit("room:ready", { roomCode, ready: true });
+      const { matchId } = await started;
+      expect((await c.request("rooms/" + roomCode)).matchId).toBe(matchId);
+      const response = once<BattleViewEnvelope>(
+        c.socket,
+        spectators ? "battle:view" : "battle:error",
+      );
+      c.socket.emit("spectate:join", { roomCode });
+      if (spectators) {
+        const v = await response;
+        expect(v).toMatchObject({
+          observerRole: { role: "spectator" },
+          legalActions: [],
+          prompt: null,
+          view: {
+            players: { A: { hand: null }, B: { hand: null } },
+            viewing: null,
+            provisionalCoins: null,
+            prompt: null,
+          },
+        });
+        expect(v.actionToken).toBeUndefined();
+        const next = once<BattleViewEnvelope>(c.socket, "battle:view");
+        await play(a, b, matchId);
+        expect((await next).observerRole.role).toBe("spectator");
+        await c.request("matches/" + matchId + "/concede", {}, "POST", 403);
+      } else {
+        expect(await response).toMatchObject({ code: "rejected" });
+        await c.request("matches/" + matchId + "/view", undefined, "GET", 403);
+      }
+    }
+  } finally {
+    await server.close();
+  }
+});
+it("hosts seat B and commits its decisions and actions", async () => {
+  const server = await createDojoServer();
+  try {
+    const a = await player(server, await server.listen(0));
+    await a.request("matches/ai", { ...selection, seed: 42 }, "POST", 400);
+    const { matchId } = await a.request(
+      "matches/ai",
+      { ...selection, requestId: "retry" },
+      "POST",
+      201,
+    );
+    expect(
+      (await a.request("matches/ai", { ...selection, requestId: "retry" }, "POST", 201)).matchId,
+    ).toBe(matchId);
+    for (let i = 0; i < 200; i++) {
+      const v = await a.view(matchId);
+      if (v.view.turn >= 3 || v.view.result) break;
+      if (v.prompt || v.actionToken) expect((await submit(a, command(v))).status).toBe("accepted");
+      else await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    const final = await a.view(matchId);
+    expect(final.view.turn >= 3 || !!final.view.result).toBe(true);
+    const { commands } = await server.coordinator.repo.getMatchReplay(matchId);
+    expect(commands.some((c) => c.seat === "B" && c.inputPayload.payload.type === "action")).toBe(
+      true,
+    );
+  } finally {
+    await server.close();
+  }
+});

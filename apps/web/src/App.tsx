@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "motion/react";
 import { dojoQueryClient } from "./services/queries";
@@ -54,6 +55,12 @@ function RouteView() {
 
 export function App() {
   const speed = useDojoStore((s) => s.account.settings.animationSpeed);
+  const initializeSession = useDojoStore((s) => s.initializeSession);
+
+  useEffect(() => {
+    void initializeSession();
+  }, [initializeSession]);
+
   return (
     <QueryClientProvider client={dojoQueryClient}>
       <MotionConfig reducedMotion={speed === "fast" ? "always" : "user"}>

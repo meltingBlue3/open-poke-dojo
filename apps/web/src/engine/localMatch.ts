@@ -86,6 +86,9 @@ export interface LocalMatchSnapshot {
   ended: boolean;
   concededBy: SeatId | null;
   aiError: string | null;
+  isRemote?: boolean;
+  isSpectator?: boolean;
+  roomCode?: string | null;
 }
 
 interface IssuedTokenRecord {
@@ -112,7 +115,7 @@ function cardName(printId: number): string {
   return CARD_CATALOG[printId]?.name ?? `卡牌 #${printId}`;
 }
 
-function formatProjectedEvent(
+export function formatProjectedEvent(
   ev: BattleViewEnvelope["recentEvents"][number],
   seatLabel: (seat: SeatId) => string,
 ): string {

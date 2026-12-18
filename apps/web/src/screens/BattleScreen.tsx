@@ -4,6 +4,7 @@ import { CARD_CATALOG, type CardCatalogEntry } from "@open-poke-dojo/cards";
 import { CardBackSvg, CardFace, getPlaymatTheme, TrainerAvatar, UiIcon } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
 import { useIsMobile } from "../hooks/useViewport";
+import { formatClock, useBattleTimers } from "../hooks/useBattleTimers";
 import { buildHudFromProjectedEntity, type ProjectedEntityShape } from "../utils/battleHud";
 import { BattlePromptModals } from "../components/BattlePromptModals";
 
@@ -58,6 +59,7 @@ export function BattleScreen() {
   const account = useDojoStore((s) => s.account);
   const activeMatch = useDojoStore((s) => s.activeMatch);
   const matchError = useDojoStore((s) => s.matchError);
+  const pausedReason = useDojoStore((s) => s.pausedReason);
   const setRoute = useDojoStore((s) => s.setRoute);
   const setActiveSeat = useDojoStore((s) => s.setActiveSeat);
   const dispatchBattleAction = useDojoStore((s) => s.dispatchBattleAction);
@@ -65,6 +67,7 @@ export function BattleScreen() {
   const stepAiTurn = useDojoStore((s) => s.stepAiTurn);
   const retryAiTurn = useDojoStore((s) => s.retryAiTurn);
   const concedeMatch = useDojoStore((s) => s.concedeMatch);
+  const exitSpectate = useDojoStore((s) => s.exitSpectate);
   const setZoomCard = useDojoStore((s) => s.setZoomCard);
 
   const [selected, setSelected] = useState<SelectedSubject>(null);
@@ -80,9 +83,16 @@ export function BattleScreen() {
   const [draggedHandRef, setDraggedHandRef] = useState<string | null>(null);
   const handSwipeStart = useRef<{ x: number; y: number } | null>(null);
 
-  // Step AI seat cleanly when it's AI's turn or prompt and AI is not halted on error.
+  // Step local AI seat cleanly (remote AI runs on server)
   useEffect(() => {
-    if (!activeMatch || activeMatch.mode === "solo_mirror" || activeMatch.aiError) return;
+    if (
+      !activeMatch ||
+      activeMatch.isRemote ||
+      activeMatch.mode === "solo_mirror" ||
+      activeMatch.aiError
+    ) {
+      return;
+    }
     const speedMs = account.settings.animationSpeed === "fast" ? 120 : 260;
     const timer = window.setTimeout(() => {
       void stepAiTurn();
@@ -103,8 +113,21 @@ export function BattleScreen() {
     return () => window.removeEventListener("keydown", onKey);
   }, [discardModal, retreatModalOpen]);
 
-  const seat = activeMatch ? activeMatch.activeSeat : "A";
   const env = activeMatch ? activeMatch.envelope : null;
+  const isSpectator = Boolean(
+    activeMatch?.isSpectator ||
+    env?.observerRole.role === "spectator" ||
+    env?.observerRole.role === "public_replay",
+  );
+  const isPaused = Boolean(pausedReason);
+  const controlsLocked = isSpectator || isPaused;
+  const timers = useBattleTimers(env, Boolean(activeMatch?.ended), isPaused);
+  const seat =
+    env?.observerRole.role === "player"
+      ? env.observerRole.seat
+      : activeMatch
+        ? activeMatch.activeSeat
+        : "A";
   const playmat = getPlaymatTheme(account.cosmetics.playmatId);
 
   const obsVersion = env?.observerVersion ?? -1;
@@ -115,7 +138,10 @@ export function BattleScreen() {
     setRetreatModalOpen(false);
   }, [obsVersion, seat]);
 
-  const legalActions = useMemo(() => env?.legalActions ?? [], [env?.legalActions]);
+  const legalActions = useMemo(
+    () => (controlsLocked ? [] : (env?.legalActions ?? [])),
+    [env?.legalActions, controlsLocked],
+  );
 
   // Compute playable hand card refs from real engine legalActions
   const playableHandRefs = useMemo(() => {
@@ -199,7 +225,12 @@ export function BattleScreen() {
   const oppPlayer = view.players[oppSeat];
   const selfName = seat === "A" ? activeMatch.seatAName : activeMatch.seatBName;
   const oppName = oppSeat === "A" ? activeMatch.seatAName : activeMatch.seatBName;
-  const isMyTurn = view.current === seat && view.window === "M" && !view.prompt && !view.waiting;
+  const isMyTurn =
+    !controlsLocked &&
+    view.current === seat &&
+    view.window === "M" &&
+    !view.prompt &&
+    !view.waiting;
   const passAction = legalActions.find((a) => a.kind === "pass") ?? null;
   const retreatActions = legalActions.filter(
     (a): a is Extract<Action, { kind: "retreat" }> => a.kind === "retreat",
@@ -324,8 +355,8 @@ export function BattleScreen() {
           </div>
         )}
 
-        {/* Attacks on Self Active (always visible with accurate disabled reason) */}
-        {isSelfActive && card.attacksSummary.length > 0 && (
+        {/* Attacks on Self Active (always visible for players; hidden in read-only spectator mode) */}
+        {isSelfActive && !isSpectator && card.attacksSummary.length > 0 && (
           <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 6 }}>
             {card.attacksSummary.map((atk) => {
               const legal = slotAttacks.find((a) => a.attack === atk.id);
@@ -445,8 +476,8 @@ export function BattleScreen() {
             </button>
           ))}
 
-        {/* Retreat on Self Active (opens picker modal when > 1 destination/payment exists) */}
-        {isSelfActive && (
+        {/* Retreat on Self Active (hidden in read-only spectator mode) */}
+        {isSelfActive && !isSpectator && (
           <button
             type="button"
             data-testid="retreat-btn"
@@ -765,8 +796,75 @@ export function BattleScreen() {
           position: "relative",
         }}
       >
+        {/* Spectator Read-Only Banner */}
+        {isSpectator && (
+          <div
+            data-testid="spectator-banner"
+            style={{
+              backgroundColor: "rgba(27,42,74,0.96)",
+              color: "#ffffff",
+              padding: isMobile ? "6px 10px" : "7px 18px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+              borderBottom: "1px solid rgba(255,255,255,0.16)",
+              flexShrink: 0,
+              zIndex: 35,
+            }}
+          >
+            <span style={{ fontSize: isMobile ? 11.5 : 12.5, fontWeight: 800 }}>
+              观战模式 · 公开视角
+              {activeMatch.roomCode ? ` · 房号 ${activeMatch.roomCode}` : ""}
+            </span>
+            <button
+              type="button"
+              data-testid="exit-spectate-btn"
+              onClick={exitSpectate}
+              style={{
+                border: "1px solid rgba(255,255,255,0.34)",
+                borderRadius: 8,
+                padding: "3px 10px",
+                backgroundColor: "rgba(255,255,255,0.12)",
+                color: "var(--yellow)",
+                fontSize: 11.5,
+                fontWeight: 800,
+                cursor: "pointer",
+              }}
+            >
+              退出观战
+            </button>
+          </div>
+        )}
+
+        {/* Unresolved Ruling Safe Pause Banner */}
+        {pausedReason && (
+          <div
+            role="status"
+            data-testid="battle-paused-banner"
+            style={{
+              position: "absolute",
+              top: isSpectator ? 44 : 10,
+              left: "50%",
+              transform: "translateX(-50%)",
+              zIndex: 42,
+              width: "min(92%, 520px)",
+              backgroundColor: "#fffbeb",
+              border: "1.5px solid var(--yellow-d)",
+              color: "var(--navy)",
+              borderRadius: 12,
+              padding: "8px 12px",
+              fontSize: 12,
+              fontWeight: 800,
+              boxShadow: "0 10px 24px rgba(15,25,45,0.28)",
+            }}
+          >
+            {pausedReason}
+          </div>
+        )}
+
         {/* AI / Engine Error Recovery Banner */}
-        {(activeMatch.aiError || matchError) && (
+        {!isSpectator && (activeMatch.aiError || matchError) && (
           <div
             role="alert"
             data-testid="battle-error-banner"
@@ -872,7 +970,32 @@ export function BattleScreen() {
               </div>
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                flexWrap: "wrap",
+                justifyContent: "flex-end",
+              }}
+            >
+              {timers && (
+                <span
+                  data-testid="battle-timers"
+                  style={{
+                    backgroundColor: "rgba(27,42,74,0.82)",
+                    color: "var(--yellow)",
+                    padding: "4px 9px",
+                    borderRadius: 999,
+                    fontSize: isMobile ? 10.5 : 11.5,
+                    fontWeight: 800,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {formatClock(timers[seat])} / {formatClock(timers[oppSeat])}
+                </span>
+              )}
+
               <span
                 data-testid="battle-turn-badge"
                 style={{
@@ -884,10 +1007,15 @@ export function BattleScreen() {
                   fontWeight: 800,
                 }}
               >
-                T{view.turn} · {view.current === seat ? "行动中" : "对手回合"}
+                T{view.turn} ·{" "}
+                {isSpectator
+                  ? `${view.current === "A" ? activeMatch.seatAName : activeMatch.seatBName} 回合`
+                  : view.current === seat
+                    ? "行动中"
+                    : "对手回合"}
               </span>
 
-              {activeMatch.mode === "solo_mirror" && (
+              {!isSpectator && activeMatch.mode === "solo_mirror" && !activeMatch.isRemote && (
                 <button
                   type="button"
                   data-testid="battle-seat-switch-btn"
@@ -907,23 +1035,25 @@ export function BattleScreen() {
                 </button>
               )}
 
-              <button
-                type="button"
-                data-testid="battle-leave-btn"
-                onClick={() => setRoute("home")}
-                style={{
-                  border: "none",
-                  borderRadius: 9,
-                  padding: "4px 9px",
-                  backgroundColor: "rgba(255,255,255,0.78)",
-                  color: "var(--navy)",
-                  fontSize: 11.5,
-                  fontWeight: 800,
-                  cursor: "pointer",
-                }}
-              >
-                暂离
-              </button>
+              {!isSpectator && (
+                <button
+                  type="button"
+                  data-testid="battle-leave-btn"
+                  onClick={() => setRoute("home")}
+                  style={{
+                    border: "none",
+                    borderRadius: 9,
+                    padding: "4px 9px",
+                    backgroundColor: "rgba(255,255,255,0.78)",
+                    color: "var(--navy)",
+                    fontSize: 11.5,
+                    fontWeight: 800,
+                    cursor: "pointer",
+                  }}
+                >
+                  暂离
+                </button>
+              )}
             </div>
           </div>
 
@@ -1151,7 +1281,7 @@ export function BattleScreen() {
           }}
         >
           {/* Frosted Drop Zone Hint */}
-          {directHandAction && activeHandRef && (
+          {!controlsLocked && directHandAction && activeHandRef && (
             <button
               type="button"
               data-testid="frosted-drop-zone"
@@ -1390,72 +1520,85 @@ export function BattleScreen() {
                   margin: "0 auto",
                 }}
               >
-                {(selfPlayer.hand ?? []).map((item, idx, arr) => {
-                  const card = CARD_CATALOG[item.print];
-                  if (!card) return null;
-                  const isPlayable = playableHandRefs.has(item.ref);
-                  const isSelected = selected?.kind === "hand" && selected.ref === item.ref;
-                  const center = (arr.length - 1) / 2;
-                  const angle = Math.max(-10, Math.min(10, (idx - center) * 2.2));
-                  return (
-                    <div
-                      key={item.ref}
-                      data-testid={`hand-card-slot-${idx}`}
-                      draggable={isPlayable}
-                      onDragStart={() => {
-                        setDraggedHandRef(item.ref);
-                        setSelected({ kind: "hand", ref: item.ref, printId: item.print });
-                      }}
-                      onDragEnd={() => setDraggedHandRef(null)}
-                      onTouchStart={(e) => {
-                        const t = e.touches[0];
-                        if (t) handSwipeStart.current = { x: t.clientX, y: t.clientY };
-                      }}
-                      onTouchCancel={() => {
-                        handSwipeStart.current = null;
-                      }}
-                      onTouchEnd={(e) => {
-                        const start = handSwipeStart.current;
-                        const end = e.changedTouches[0];
-                        if (start && end && isPlayable) {
-                          const dx = end.clientX - start.x;
-                          const dy = end.clientY - start.y;
-                          const threshold = Math.round(48 / account.settings.dragSensitivity);
-                          if (-dy > threshold && -dy > Math.abs(dx) * 1.4) {
-                            const direct = legalActions.find(
-                              (a) =>
-                                (a.kind === "play" && a.card === item.ref) ||
-                                (a.kind === "stadium" && a.card === item.ref) ||
-                                (a.kind === "trainer" &&
-                                  a.cards.length === 1 &&
-                                  a.cards[0] === item.ref),
-                            );
-                            if (direct) fireAction(direct);
-                            else handleSelectHandCard(item.ref, item.print);
-                          }
-                        }
-                        handSwipeStart.current = null;
-                      }}
-                      style={{
-                        flexShrink: 0,
-                        transform: isSelected
-                          ? "translateY(-12px) scale(1.05)"
-                          : `rotate(${angle}deg)`,
-                        transition: "transform 0.18s ease",
-                        zIndex: isSelected ? 20 : idx + 1,
-                      }}
-                    >
-                      <CardFace
-                        card={card}
-                        width={handW}
-                        density={isMobile ? "micro" : "compact"}
-                        playable={isPlayable}
-                        selected={isSelected}
-                        onClick={() => handleSelectHandCard(item.ref, item.print)}
-                      />
-                    </div>
-                  );
-                })}
+                {isSpectator || selfPlayer.hand === null
+                  ? Array.from({ length: selfPlayer.handCount }).map((_, idx) => (
+                      <div
+                        key={`hidden-hand-${idx}`}
+                        data-testid={`spectator-hand-back-${idx}`}
+                        style={{ flexShrink: 0 }}
+                      >
+                        <CardBackSvg
+                          backId={account.cosmetics.cardBackId}
+                          width={isMobile ? 42 : 68}
+                        />
+                      </div>
+                    ))
+                  : selfPlayer.hand.map((item, idx, arr) => {
+                      const card = CARD_CATALOG[item.print];
+                      if (!card) return null;
+                      const isPlayable = playableHandRefs.has(item.ref);
+                      const isSelected = selected?.kind === "hand" && selected.ref === item.ref;
+                      const center = (arr.length - 1) / 2;
+                      const angle = Math.max(-10, Math.min(10, (idx - center) * 2.2));
+                      return (
+                        <div
+                          key={item.ref}
+                          data-testid={`hand-card-slot-${idx}`}
+                          draggable={isPlayable}
+                          onDragStart={() => {
+                            setDraggedHandRef(item.ref);
+                            setSelected({ kind: "hand", ref: item.ref, printId: item.print });
+                          }}
+                          onDragEnd={() => setDraggedHandRef(null)}
+                          onTouchStart={(e) => {
+                            const t = e.touches[0];
+                            if (t) handSwipeStart.current = { x: t.clientX, y: t.clientY };
+                          }}
+                          onTouchCancel={() => {
+                            handSwipeStart.current = null;
+                          }}
+                          onTouchEnd={(e) => {
+                            const start = handSwipeStart.current;
+                            const end = e.changedTouches[0];
+                            if (start && end && isPlayable) {
+                              const dx = end.clientX - start.x;
+                              const dy = end.clientY - start.y;
+                              const threshold = Math.round(48 / account.settings.dragSensitivity);
+                              if (-dy > threshold && -dy > Math.abs(dx) * 1.4) {
+                                const direct = legalActions.find(
+                                  (a) =>
+                                    (a.kind === "play" && a.card === item.ref) ||
+                                    (a.kind === "stadium" && a.card === item.ref) ||
+                                    (a.kind === "trainer" &&
+                                      a.cards.length === 1 &&
+                                      a.cards[0] === item.ref),
+                                );
+                                if (direct) fireAction(direct);
+                                else handleSelectHandCard(item.ref, item.print);
+                              }
+                            }
+                            handSwipeStart.current = null;
+                          }}
+                          style={{
+                            flexShrink: 0,
+                            transform: isSelected
+                              ? "translateY(-12px) scale(1.05)"
+                              : `rotate(${angle}deg)`,
+                            transition: "transform 0.18s ease",
+                            zIndex: isSelected ? 20 : idx + 1,
+                          }}
+                        >
+                          <CardFace
+                            card={card}
+                            width={handW}
+                            density={isMobile ? "micro" : "compact"}
+                            playable={isPlayable}
+                            selected={isSelected}
+                            onClick={() => handleSelectHandCard(item.ref, item.print)}
+                          />
+                        </div>
+                      );
+                    })}
               </div>
             </div>
 
@@ -1499,28 +1642,30 @@ export function BattleScreen() {
                       cursor: "pointer",
                     }}
                   >
-                    操作与日志
+                    {isSpectator ? "牌面与日志" : "操作与日志"}
                   </button>
                 )}
 
-                <button
-                  type="button"
-                  data-testid="pass-turn-btn"
-                  disabled={!passAction}
-                  onClick={() => passAction && fireAction(passAction)}
-                  style={{
-                    border: "none",
-                    borderRadius: 11,
-                    padding: isMobile ? "7px 14px" : "8px 18px",
-                    backgroundColor: passAction ? "var(--yellow)" : "rgba(27,42,74,0.28)",
-                    color: passAction ? "var(--navy)" : "rgba(27,42,74,0.55)",
-                    fontSize: 13,
-                    fontWeight: 900,
-                    cursor: passAction ? "pointer" : "not-allowed",
-                  }}
-                >
-                  {describeActionKind("pass")}
-                </button>
+                {!isSpectator && (
+                  <button
+                    type="button"
+                    data-testid="pass-turn-btn"
+                    disabled={!passAction}
+                    onClick={() => passAction && fireAction(passAction)}
+                    style={{
+                      border: "none",
+                      borderRadius: 11,
+                      padding: isMobile ? "7px 14px" : "8px 18px",
+                      backgroundColor: passAction ? "var(--yellow)" : "rgba(27,42,74,0.28)",
+                      color: passAction ? "var(--navy)" : "rgba(27,42,74,0.55)",
+                      fontSize: 13,
+                      fontWeight: 900,
+                      cursor: passAction ? "pointer" : "not-allowed",
+                    }}
+                  >
+                    {describeActionKind("pass")}
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -1601,26 +1746,30 @@ export function BattleScreen() {
             )}
           </div>
 
-          <div style={{ padding: 12, borderTop: "1px solid var(--line)", display: "flex", gap: 8 }}>
-            <button
-              type="button"
-              data-testid="concede-btn"
-              onClick={concedeMatch}
-              style={{
-                flex: 1,
-                border: "1px solid var(--line)",
-                borderRadius: 10,
-                padding: "8px 10px",
-                backgroundColor: "var(--surface2)",
-                color: "var(--coral-d)",
-                fontSize: 12.5,
-                fontWeight: 800,
-                cursor: "pointer",
-              }}
+          {!isSpectator && (
+            <div
+              style={{ padding: 12, borderTop: "1px solid var(--line)", display: "flex", gap: 8 }}
             >
-              结束并结算
-            </button>
-          </div>
+              <button
+                type="button"
+                data-testid="concede-btn"
+                onClick={concedeMatch}
+                style={{
+                  flex: 1,
+                  border: "1px solid var(--line)",
+                  borderRadius: 10,
+                  padding: "8px 10px",
+                  backgroundColor: "var(--surface2)",
+                  color: "var(--coral-d)",
+                  fontSize: 12.5,
+                  fontWeight: 800,
+                  cursor: "pointer",
+                }}
+              >
+                结束并结算
+              </button>
+            </div>
+          )}
         </aside>
       )}
 
@@ -1679,19 +1828,21 @@ export function BattleScreen() {
                 ))}
               </div>
               <div style={{ display: "flex", gap: 8 }}>
-                <button
-                  type="button"
-                  onClick={concedeMatch}
-                  style={{
-                    border: "none",
-                    background: "none",
-                    color: "var(--coral-d)",
-                    fontSize: 12,
-                    fontWeight: 800,
-                  }}
-                >
-                  结算
-                </button>
+                {!isSpectator && (
+                  <button
+                    type="button"
+                    onClick={concedeMatch}
+                    style={{
+                      border: "none",
+                      background: "none",
+                      color: "var(--coral-d)",
+                      fontSize: 12,
+                      fontWeight: 800,
+                    }}
+                  >
+                    结算
+                  </button>
+                )}
                 <button
                   type="button"
                   data-testid="mobile-battle-sheet-close"
@@ -2064,14 +2215,16 @@ export function BattleScreen() {
         </div>
       )}
 
-      {/* Live Engine Prompt Modals */}
-      <BattlePromptModals
-        seat={seat}
-        envelope={env}
-        cardBackId={account.cosmetics.cardBackId}
-        isMobile={isMobile}
-        onSubmitDecision={(dec) => void dispatchBattleDecision(seat, dec)}
-      />
+      {/* Live Engine Prompt Modals (never shown to spectators or when paused on unresolved ruling) */}
+      {!controlsLocked && (
+        <BattlePromptModals
+          seat={seat}
+          envelope={env}
+          cardBackId={account.cosmetics.cardBackId}
+          isMobile={isMobile}
+          onSubmitDecision={(dec) => void dispatchBattleDecision(seat, dec)}
+        />
+      )}
     </div>
   );
 }

@@ -12,9 +12,13 @@ export interface ClientToServerEvents {
   "queue:leave": Handler<typeof social.QueueLeaveSchema>;
   "room:create": Handler<typeof social.FriendRoomCreateSchema>;
   "room:join": Handler<typeof social.FriendRoomJoinSchema>;
+  "room:leave": Handler<typeof social.FriendRoomLeaveSchema>;
   "room:ready": Handler<typeof social.SeatReadySchema>;
   "spectate:join": Handler<typeof social.SpectateJoinSchema>;
-  "battle:command": (command: ClientCommandEnvelope) => void;
+  "spectate:leave": Handler<typeof social.SpectateLeaveSchema>;
+  "battle:join": Handler<typeof social.BattleJoinSchema>;
+  "battle:concede": Handler<typeof social.BattleConcedeSchema>;
+  "battle:command": (command: ClientCommandEnvelope, ack?: (reply: BattleAck) => void) => void;
   "friend:request": Handler<typeof social.FriendRequestSchema>;
   "duel:invite": Handler<typeof social.DuelInviteSchema>;
   "deck:share": Handler<typeof social.DeckShareSchema>;
@@ -25,6 +29,7 @@ export interface ServerToClientEvents {
   "battle:view": (view: BattleViewEnvelope) => void;
   "battle:ack": (ack: BattleAck) => void;
   "battle:result": (result: MatchResultSummary) => void;
+  "battle:error": (payload: { code: string; message: string; matchId?: string }) => void;
   "friend:update": Handler<typeof social.FriendSchema>;
   "friend:request": Handler<typeof social.FriendRequestSchema>;
   "duel:invite": Handler<typeof social.DuelInviteSchema>;

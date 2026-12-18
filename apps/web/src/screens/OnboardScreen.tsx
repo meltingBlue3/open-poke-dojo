@@ -17,6 +17,7 @@ export function OnboardScreen() {
   const [nickname, setNickname] = useState(account.nickname || "道馆训练家");
   const [avatar, setAvatar] = useState<AvatarAttribute>(account.avatar);
   const [deckId, setDeckId] = useState<string>(STARTER_DECKS[0]!.id);
+  const [submitting, setSubmitting] = useState(false);
 
   return (
     <div
@@ -285,7 +286,16 @@ export function OnboardScreen() {
               <button
                 type="button"
                 data-testid="onboard-finish-btn"
-                onClick={() => completeOnboarding(nickname, avatar, deckId)}
+                disabled={submitting}
+                onClick={async () => {
+                  if (submitting) return;
+                  setSubmitting(true);
+                  try {
+                    await completeOnboarding(nickname, avatar, deckId);
+                  } finally {
+                    setSubmitting(false);
+                  }
+                }}
                 style={{
                   border: "none",
                   borderRadius: 12,
@@ -294,10 +304,11 @@ export function OnboardScreen() {
                   color: "var(--navy)",
                   fontWeight: 900,
                   fontSize: 14.5,
-                  cursor: "pointer",
+                  cursor: submitting ? "wait" : "pointer",
+                  opacity: submitting ? 0.78 : 1,
                 }}
               >
-                完成引导，进入道馆主页
+                {submitting ? "正在保存..." : "完成引导，进入道馆主页"}
               </button>
             </div>
           </div>
