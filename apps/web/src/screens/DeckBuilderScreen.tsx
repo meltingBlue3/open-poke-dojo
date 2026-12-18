@@ -1,0 +1,810 @@
+import { useMemo, useState } from "react";
+import {
+  CARD_CATALOG,
+  drawNextTestCard,
+  expandDeck,
+  runTestHandStats,
+  simulateTestHand,
+  standardPlayableContent,
+  type Format,
+} from "@open-poke-dojo/cards";
+import { CardBackSvg, CardFace, UiIcon } from "@open-poke-dojo/ui";
+import { useDojoStore } from "../services/dojoStore";
+import { useCatalogQuery, useDecksQuery } from "../services/queries";
+import { useIsMobile } from "../hooks/useViewport";
+import { checkDeckLegality, formatLabel, getDeckBreakdown } from "../utils/deckHelpers";
+import { DeckCenterSubNav } from "./DecksScreen";
+
+type TestHandSession = ReturnType<typeof simulateTestHand>;
+
+export function DeckBuilderScreen() {
+  const isMobile = useIsMobile();
+  const account = useDojoStore((s) => s.account);
+  const editingDeckId = useDojoStore((s) => s.editingDeckId);
+  const updateDeck = useDojoStore((s) => s.updateDeck);
+  const setZoomCard = useDojoStore((s) => s.setZoomCard);
+
+  const { data: decks } = useDecksQuery();
+  const { data: catalog } = useCatalogQuery();
+  const restoreStarterDecks = useDojoStore((s) => s.restoreStarterDecks);
+
+  const deck = decks.find((d) => d.id === editingDeckId) ?? decks[0] ?? null;
+  const legality = deck ? checkDeckLegality(deck.cards, deck.format) : null;
+  const breakdown = deck ? getDeckBreakdown(deck.cards) : null;
+
+  const [mobileTab, setMobileTab] = useState<"deck" | "catalog">("deck");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [search, setSearch] = useState("");
+  const [catFilter, setCatFilter] = useState<"all" | "pokemon" | "trainer" | "energy">("all");
+
+  // Test Hand Simulator Modal state
+  const [testHandOpen, setTestHandOpen] = useState(false);
+  const [testSeed, setTestSeed] = useState(202612);
+  const [testSession, setTestSession] = useState<TestHandSession | null>(null);
+  const [revealPrizes, setRevealPrizes] = useState(false);
+  const [statsSummary, setStatsSummary] = useState<ReturnType<typeof runTestHandStats> | null>(
+    null,
+  );
+
+  const countMap = useMemo(() => {
+    const m = new Map<number, number>();
+    if (!deck) return m;
+    for (const item of deck.cards) m.set(item.printId, item.count);
+    return m;
+  }, [deck]);
+
+  const filteredCatalog = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return catalog.filter((card) => {
+      if (catFilter !== "all" && card.category !== catFilter) return false;
+      if (q && !card.name.toLowerCase().includes(q) && !String(card.printId).includes(q))
+        return false;
+      return true;
+    });
+  }, [catalog, catFilter, search]);
+
+  if (!deck || !legality || !breakdown) {
+    return (
+      <div style={{ padding: 32, textAlign: "center" }}>
+        <h2>暂无可编辑卡组</h2>
+        <button
+          type="button"
+          onClick={restoreStarterDecks}
+          style={{
+            border: "none",
+            borderRadius: 12,
+            padding: "10px 18px",
+            backgroundColor: "var(--yellow)",
+            color: "var(--navy)",
+            fontWeight: 900,
+            cursor: "pointer",
+          }}
+        >
+          恢复默认预组
+        </button>
+      </div>
+    );
+  }
+
+  const adjustCard = (printId: number, delta: number) => {
+    const current = countMap.get(printId) ?? 0;
+    const next = Math.max(0, current + delta);
+    if (delta > 0 && breakdown.total >= 60) return;
+    const nextCards = deck.cards
+      .filter((c) => c.printId !== printId)
+      .concat(next > 0 ? [{ printId, count: next }] : []);
+    updateDeck(deck.id, { cards: nextCards });
+  };
+
+  const openTestHand = (nextSeed?: number) => {
+    if (!legality.legal) return;
+    const seedToUse = nextSeed ?? testSeed + 17;
+    const expanded = expandDeck(deck.cards);
+    const session = simulateTestHand(expanded, standardPlayableContent, seedToUse, true);
+    const stats = runTestHandStats(expanded, standardPlayableContent, seedToUse, 100, true);
+    setTestSeed(seedToUse);
+    setTestSession(session);
+    setStatsSummary(stats);
+    setRevealPrizes(false);
+    setTestHandOpen(true);
+  };
+
+  const renderCatalogColumn = () => (
+    <section
+      style={{
+        backgroundColor: "var(--surface)",
+        borderRadius: 18,
+        border: "1px solid var(--line)",
+        padding: 14,
+        display: "flex",
+        flexDirection: "column",
+        gap: 12,
+      }}
+    >
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <div style={{ flex: "1 1 180px", position: "relative" }}>
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="搜索卡牌名称或编号..."
+            style={{
+              width: "100%",
+              border: "1px solid var(--line)",
+              borderRadius: 10,
+              padding: "8px 12px",
+              fontSize: 13,
+              backgroundColor: "var(--surface2)",
+            }}
+          />
+        </div>
+        <div style={{ display: "flex", gap: 4 }}>
+          {(
+            [
+              { id: "all", label: "全部" },
+              { id: "pokemon", label: "宝可梦" },
+              { id: "trainer", label: "训练家" },
+              { id: "energy", label: "能量" },
+            ] as const
+          ).map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setCatFilter(c.id)}
+              style={{
+                border: "none",
+                borderRadius: 9,
+                padding: "6px 10px",
+                backgroundColor: catFilter === c.id ? "var(--navy)" : "var(--surface2)",
+                color: catFilter === c.id ? "#ffffff" : "var(--ink2)",
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: isMobile ? "repeat(3, 1fr)" : "repeat(4, minmax(0, 1fr))",
+          gap: 10,
+          maxHeight: isMobile ? "none" : "66vh",
+          overflowY: "auto",
+          paddingRight: 2,
+        }}
+      >
+        {filteredCatalog.map((card) => {
+          const count = countMap.get(card.printId) ?? 0;
+          const allowedInFmt = card.formats.includes(deck.format);
+          return (
+            <div key={card.printId} style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+              <div style={{ position: "relative" }}>
+                <CardFace
+                  card={card}
+                  width="100%"
+                  density="compact"
+                  dimmed={!allowedInFmt}
+                  onClick={() => setZoomCard(card)}
+                />
+                {count > 0 && (
+                  <span
+                    style={{
+                      position: "absolute",
+                      top: 4,
+                      right: 4,
+                      backgroundColor: "var(--blue)",
+                      color: "#ffffff",
+                      fontSize: 10.5,
+                      fontWeight: 800,
+                      padding: "1px 6px",
+                      borderRadius: 999,
+                    }}
+                  >
+                    ×{count}
+                  </span>
+                )}
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 4,
+                }}
+              >
+                <button
+                  type="button"
+                  disabled={count === 0}
+                  onClick={() => adjustCard(card.printId, -1)}
+                  style={{
+                    flex: 1,
+                    border: "1px solid var(--line)",
+                    borderRadius: 8,
+                    padding: "4px 0",
+                    backgroundColor: "var(--surface2)",
+                    cursor: count > 0 ? "pointer" : "not-allowed",
+                  }}
+                >
+                  -
+                </button>
+                <button
+                  type="button"
+                  disabled={breakdown.total >= 60}
+                  onClick={() => adjustCard(card.printId, 1)}
+                  style={{
+                    flex: 1,
+                    border: "none",
+                    borderRadius: 8,
+                    padding: "4px 0",
+                    backgroundColor: "var(--navy)",
+                    color: "#ffffff",
+                    fontWeight: 800,
+                    cursor: breakdown.total < 60 ? "pointer" : "not-allowed",
+                  }}
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+
+  const renderLiveDeckColumn = () => (
+    <section
+      style={{
+        backgroundColor: "var(--surface)",
+        borderRadius: 18,
+        border: "1px solid var(--line)",
+        padding: 14,
+        display: "flex",
+        flexDirection: "column",
+        gap: 12,
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+        <input
+          type="text"
+          value={deck.name}
+          onChange={(e) => updateDeck(deck.id, { name: e.target.value })}
+          style={{
+            flex: "1 1 160px",
+            border: "1px solid var(--line)",
+            borderRadius: 10,
+            padding: "7px 10px",
+            fontSize: 14.5,
+            fontWeight: 800,
+            color: "var(--navy)",
+          }}
+        />
+        <select
+          value={deck.format}
+          onChange={(e) => updateDeck(deck.id, { format: e.target.value as Format })}
+          style={{
+            border: "1px solid var(--line)",
+            borderRadius: 10,
+            padding: "7px 10px",
+            fontSize: 12.5,
+            fontWeight: 700,
+          }}
+        >
+          <option value="standard">标准赛制</option>
+          <option value="expanded">开放赛制</option>
+        </select>
+        <button
+          type="button"
+          onClick={() => setViewMode((v) => (v === "grid" ? "list" : "grid"))}
+          style={{
+            border: "1px solid var(--line)",
+            borderRadius: 10,
+            padding: "7px 10px",
+            backgroundColor: "var(--surface2)",
+            fontSize: 12,
+            fontWeight: 700,
+            cursor: "pointer",
+          }}
+        >
+          {viewMode === "grid" ? "清单视图" : "卡面网格"}
+        </button>
+      </div>
+
+      {/* Real-time Validation + Test Hand CTA */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 10,
+          flexWrap: "wrap",
+          padding: "10px 12px",
+          borderRadius: 12,
+          backgroundColor: legality.legal ? "#e6f8f1" : "#fff1f2",
+          color: legality.legal ? "var(--mint-d)" : "var(--coral-d)",
+        }}
+      >
+        <div data-testid="builder-legality-status" style={{ fontSize: 12.5, fontWeight: 800 }}>
+          {legality.legal
+            ? `${formatLabel(deck.format)} 合法 · ${breakdown.total}/60 张`
+            : (legality.reasons[0] ?? "卡组尚未满足 60 张规则")}
+        </div>
+        <button
+          type="button"
+          data-testid="open-test-hand-btn"
+          disabled={!legality.legal}
+          onClick={() => openTestHand()}
+          style={{
+            border: "none",
+            borderRadius: 10,
+            padding: "7px 14px",
+            backgroundColor: legality.legal ? "var(--yellow)" : "var(--line)",
+            color: legality.legal ? "var(--navy)" : "var(--ink3)",
+            fontSize: 12.5,
+            fontWeight: 900,
+            cursor: legality.legal ? "pointer" : "not-allowed",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 5,
+          }}
+        >
+          <UiIcon name="shuffle" size={14} />
+          起手试抽
+        </button>
+      </div>
+
+      {/* Live Deck Cards */}
+      <div style={{ maxHeight: isMobile ? "none" : "58vh", overflowY: "auto" }}>
+        {viewMode === "grid" ? (
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: isMobile ? "repeat(3, 1fr)" : "repeat(4, 1fr)",
+              gap: 8,
+            }}
+          >
+            {deck.cards.map(({ printId, count }) => {
+              const card = CARD_CATALOG[printId];
+              if (!card) return null;
+              return (
+                <div key={printId} style={{ position: "relative" }}>
+                  <CardFace
+                    card={card}
+                    width="100%"
+                    density="micro"
+                    onClick={() => setZoomCard(card)}
+                  />
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      marginTop: 4,
+                      backgroundColor: "var(--surface2)",
+                      borderRadius: 8,
+                      padding: "2px 4px",
+                      fontSize: 11,
+                      fontWeight: 800,
+                    }}
+                  >
+                    <button
+                      type="button"
+                      data-testid={`deck-dec-${printId}`}
+                      onClick={() => adjustCard(printId, -1)}
+                      style={{
+                        border: "none",
+                        background: "none",
+                        cursor: "pointer",
+                        fontWeight: 900,
+                      }}
+                    >
+                      -
+                    </button>
+                    <span data-testid={`deck-count-${printId}`}>×{count}</span>
+                    <button
+                      type="button"
+                      data-testid={`deck-inc-${printId}`}
+                      onClick={() => adjustCard(printId, 1)}
+                      style={{
+                        border: "none",
+                        background: "none",
+                        cursor: "pointer",
+                        fontWeight: 900,
+                      }}
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            {deck.cards.map(({ printId, count }) => {
+              const card = CARD_CATALOG[printId];
+              if (!card) return null;
+              return (
+                <div
+                  key={printId}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    padding: "7px 10px",
+                    borderRadius: 10,
+                    backgroundColor: "var(--surface2)",
+                    fontSize: 13,
+                  }}
+                >
+                  <span style={{ fontWeight: 700 }}>{card.name}</span>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <button
+                      type="button"
+                      onClick={() => adjustCard(printId, -1)}
+                      style={{
+                        border: "1px solid var(--line)",
+                        borderRadius: 6,
+                        width: 24,
+                        height: 24,
+                        backgroundColor: "#fff",
+                      }}
+                    >
+                      -
+                    </button>
+                    <span style={{ minWidth: 20, textAlign: "center", fontWeight: 800 }}>
+                      {count}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => adjustCard(printId, 1)}
+                      style={{
+                        border: "1px solid var(--line)",
+                        borderRadius: 6,
+                        width: 24,
+                        height: 24,
+                        backgroundColor: "#fff",
+                      }}
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+
+  return (
+    <div
+      style={{
+        padding: isMobile ? "14px 14px 20px" : "24px 28px 28px",
+        maxWidth: 1260,
+        margin: "0 auto",
+      }}
+    >
+      <header
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: 10,
+          marginBottom: 16,
+        }}
+      >
+        <div>
+          <h1 style={{ margin: 0, fontSize: isMobile ? 20 : 24, fontWeight: 900 }}>
+            实时卡组构筑器
+          </h1>
+          <div style={{ marginTop: 8 }}>
+            <DeckCenterSubNav active="builder" />
+          </div>
+        </div>
+      </header>
+
+      {isMobile ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              backgroundColor: "var(--surface)",
+              borderRadius: 12,
+              padding: 4,
+              border: "1px solid var(--line)",
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setMobileTab("deck")}
+              style={{
+                border: "none",
+                borderRadius: 9,
+                padding: "8px 0",
+                backgroundColor: mobileTab === "deck" ? "var(--navy)" : "transparent",
+                color: mobileTab === "deck" ? "#ffffff" : "var(--ink2)",
+                fontWeight: 800,
+                fontSize: 13,
+              }}
+            >
+              当前卡组 ({breakdown.total}/60)
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileTab("catalog")}
+              style={{
+                border: "none",
+                borderRadius: 9,
+                padding: "8px 0",
+                backgroundColor: mobileTab === "catalog" ? "var(--navy)" : "transparent",
+                color: mobileTab === "catalog" ? "#ffffff" : "var(--ink2)",
+                fontWeight: 800,
+                fontSize: 13,
+              }}
+            >
+              添加卡牌
+            </button>
+          </div>
+          {mobileTab === "deck" ? renderLiveDeckColumn() : renderCatalogColumn()}
+        </div>
+      ) : (
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "minmax(0, 1.15fr) minmax(0, 1fr)",
+            gap: 16,
+            alignItems: "start",
+          }}
+        >
+          {renderCatalogColumn()}
+          {renderLiveDeckColumn()}
+        </div>
+      )}
+
+      {/* Test Hand Simulator Modal */}
+      {testHandOpen && testSession && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          data-testid="test-hand-modal"
+          onClick={() => setTestHandOpen(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 85,
+            backgroundColor: "rgba(15, 25, 45, 0.7)",
+            backdropFilter: "blur(6px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 14,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: "min(96vw, 760px)",
+              maxHeight: "88vh",
+              backgroundColor: "var(--surface)",
+              borderRadius: 22,
+              padding: isMobile ? 16 : 22,
+              overflowY: "auto",
+              display: "flex",
+              flexDirection: "column",
+              gap: 16,
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 8,
+              }}
+            >
+              <div>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 900 }}>起手 7 张试抽模拟器</h2>
+                <div style={{ fontSize: 12, color: "var(--ink2)", marginTop: 2 }}>
+                  {deck.name} · 剩余牌库 {testSession.remainingDeck.length} 张
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setTestHandOpen(false)}
+                style={{ border: "none", background: "none", cursor: "pointer" }}
+              >
+                <UiIcon name="close" size={20} />
+              </button>
+            </div>
+
+            {/* Stats Bar */}
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 8,
+                alignItems: "center",
+                justifyContent: "space-between",
+                padding: "10px 12px",
+                borderRadius: 12,
+                backgroundColor: "var(--surface2)",
+              }}
+            >
+              <span
+                data-testid="test-hand-status"
+                style={{
+                  fontSize: 12.5,
+                  fontWeight: 800,
+                  color: testSession.isMandatoryMulligan ? "var(--coral-d)" : "var(--mint-d)",
+                }}
+              >
+                {testSession.isMandatoryMulligan
+                  ? "本次起手无基础宝可梦，需触发重抽（Mulligan）"
+                  : `起手含 ${testSession.basicIndices.length} 张基础宝可梦，可直接开局`}
+              </span>
+              {statsSummary && (
+                <span style={{ fontSize: 12, color: "var(--ink2)", fontWeight: 700 }}>
+                  100 次模拟基础率 {Math.round(statsSummary.basicRate * 100)}% · 平均基础{" "}
+                  {statsSummary.averageOpeningBasics.toFixed(1)} 张
+                </span>
+              )}
+            </div>
+
+            {/* Hand Cards */}
+            <div>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  marginBottom: 8,
+                }}
+              >
+                <span style={{ fontSize: 13, fontWeight: 800 }}>
+                  当前试抽手牌（<span data-testid="test-hand-count">{testSession.hand.length}</span>{" "}
+                  张）
+                </span>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button
+                    type="button"
+                    data-testid="test-hand-draw-one-btn"
+                    onClick={() => setTestSession((prev) => (prev ? drawNextTestCard(prev) : prev))}
+                    style={{
+                      border: "1px solid var(--line)",
+                      borderRadius: 9,
+                      padding: "6px 12px",
+                      backgroundColor: "var(--surface)",
+                      color: "var(--navy)",
+                      fontSize: 12.5,
+                      fontWeight: 800,
+                      cursor: "pointer",
+                    }}
+                  >
+                    + 抽 1 张
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="test-hand-redealt-btn"
+                    onClick={() => openTestHand(testSeed + 31)}
+                    style={{
+                      border: "none",
+                      borderRadius: 9,
+                      padding: "6px 12px",
+                      backgroundColor: "var(--yellow)",
+                      color: "var(--navy)",
+                      fontSize: 12.5,
+                      fontWeight: 900,
+                      cursor: "pointer",
+                    }}
+                  >
+                    重新发牌
+                  </button>
+                </div>
+              </div>
+
+              <div
+                data-testid="test-hand-cards"
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: isMobile ? "repeat(4, 1fr)" : "repeat(7, minmax(0, 1fr))",
+                  gap: 8,
+                }}
+              >
+                {testSession.hand.map((pid, idx) => {
+                  const card = CARD_CATALOG[pid];
+                  if (!card) return null;
+                  const isBasicHit = testSession.basicIndices.includes(idx);
+                  return (
+                    <CardFace
+                      key={`${pid}-${idx}`}
+                      card={card}
+                      width="100%"
+                      density="compact"
+                      playable={isBasicHit}
+                      onClick={() => setZoomCard(card)}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 6 Prize Cards with Reveal Toggle */}
+            <div style={{ borderTop: "1px solid var(--line)", paddingTop: 14 }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  marginBottom: 10,
+                }}
+              >
+                <span style={{ fontSize: 13, fontWeight: 800 }}>6 张奖赏卡位</span>
+                <button
+                  type="button"
+                  data-testid="test-hand-prize-toggle-btn"
+                  onClick={() => setRevealPrizes((v) => !v)}
+                  style={{
+                    border: "1px solid var(--line)",
+                    borderRadius: 9,
+                    padding: "6px 12px",
+                    backgroundColor: revealPrizes ? "var(--navy)" : "var(--surface2)",
+                    color: revealPrizes ? "#ffffff" : "var(--navy)",
+                    fontSize: 12,
+                    fontWeight: 800,
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 5,
+                  }}
+                >
+                  <UiIcon name={revealPrizes ? "eye-off" : "eye"} size={14} />
+                  {revealPrizes ? "隐藏奖赏卡" : "透视 6 张奖赏卡"}
+                </button>
+              </div>
+              <div
+                data-testid="test-hand-prizes"
+                data-prizes-revealed={revealPrizes ? "true" : "false"}
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: isMobile ? "repeat(3, 1fr)" : "repeat(6, minmax(0, 1fr))",
+                  gap: 8,
+                }}
+              >
+                {testSession.prizes.map((pid, idx) => {
+                  const card = CARD_CATALOG[pid];
+                  if (!revealPrizes || !card) {
+                    return (
+                      <CardBackSvg
+                        key={`pr-${idx}`}
+                        backId={account.cosmetics.cardBackId}
+                        width="100%"
+                      />
+                    );
+                  }
+                  return (
+                    <CardFace
+                      key={`pr-${pid}-${idx}`}
+                      card={card}
+                      width="100%"
+                      density="compact"
+                      onClick={() => setZoomCard(card)}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

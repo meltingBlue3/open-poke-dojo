@@ -1,0 +1,1094 @@
+import { useEffect, useRef, useState } from "react";
+import type { Decision, PlayerPrompt, SeatId } from "@open-poke-dojo/engine";
+import { CARD_CATALOG } from "@open-poke-dojo/cards";
+import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
+import { CardBackSvg, CardFace, UiIcon } from "@open-poke-dojo/ui";
+
+export interface BattlePromptModalsProps {
+  seat: SeatId;
+  envelope: BattleViewEnvelope;
+  cardBackId: string;
+  isMobile: boolean;
+  onSubmitDecision: (decision: Decision) => void;
+}
+
+const REASON_LABELS: Record<string, string> = {
+  borrow: "查看对手手牌并决定是否借用效果",
+  reroll: "决定是否采纳当前硬币投掷结果或重掷",
+  trigger: "选择要优先结算的触发效果",
+  check: "结算训练家检查判定",
+};
+
+function resolveTargetLabel(
+  targetRef: string,
+  seat: SeatId,
+  envelope: BattleViewEnvelope,
+  forceOpponentBench = false,
+): string {
+  const selfPlayer = envelope.view.players[seat];
+  const oppSeat: SeatId = seat === "A" ? "B" : "A";
+  const oppPlayer = envelope.view.players[oppSeat];
+
+  // Format 1: explicit A:bench:0 style
+  const colonMatch = /^(A|B):(active|bench):(\d+)$/.exec(targetRef);
+  if (colonMatch) {
+    const s = colonMatch[1] as SeatId;
+    const zone = colonMatch[2];
+    const idx = Number(colonMatch[3]);
+    const p = s === seat ? selfPlayer : oppPlayer;
+    const mon = zone === "active" ? p.active : p.bench[idx];
+    const name =
+      mon && !("faceDown" in mon) ? (CARD_CATALOG[mon.print]?.name ?? "宝可梦") : "宝可梦";
+    const hpText = mon && !("faceDown" in mon) ? `（剩余 HP ${mon.hp}）` : "";
+    return `${s === seat ? "我方" : "对手"} ${zone === "active" ? "战斗场" : `备战 ${idx + 1}`} · ${name}${hpText}`;
+  }
+
+  // Format 2: engine opaque ref `${actor}-${generation}-${boardIndex}`
+  const dashMatch = /^(A|B)-\d+-(\d+)$/.exec(targetRef);
+  if (dashMatch) {
+    const boardIdx = Number(dashMatch[2]);
+    // Determine target side from staging trainer (e.g. 31031 老大的指令 targets opponent bench; 9002 宝可梦交替 targets self bench)
+    const stagedPrints = envelope.view.staging.map((s) => s.print);
+    const targetsOpponent =
+      forceOpponentBench ||
+      stagedPrints.includes(31031) ||
+      (envelope.view.current === seat &&
+        !stagedPrints.includes(9002) &&
+        boardIdx > 0 &&
+        oppPlayer.bench.length >= boardIdx &&
+        selfPlayer.bench.length < boardIdx);
+    const sidePlayer = targetsOpponent ? oppPlayer : selfPlayer;
+    const sideLabel = targetsOpponent ? "对手" : "我方";
+    const mon = boardIdx === 0 ? sidePlayer.active : sidePlayer.bench[boardIdx - 1];
+    if (mon && !("faceDown" in mon)) {
+      const name = CARD_CATALOG[mon.print]?.name ?? `卡牌 #${mon.print}`;
+      const slotName = boardIdx === 0 ? "战斗场" : `备战位 ${boardIdx}`;
+      return `${sideLabel} ${slotName} · ${name}（剩余 HP ${mon.hp}）`;
+    }
+    return `${sideLabel} ${boardIdx === 0 ? "战斗场" : `备战位 ${boardIdx}`}`;
+  }
+
+  return targetRef;
+}
+
+export function BattlePromptModals({
+  seat,
+  envelope,
+  cardBackId,
+  isMobile,
+  onSubmitDecision,
+}: BattlePromptModalsProps) {
+  const prompt: PlayerPrompt | null = envelope.prompt;
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const [selectedStrings, setSelectedStrings] = useState<string[]>([]);
+  const [selectedNumbers, setSelectedNumbers] = useState<number[]>([]);
+  const [allocations, setAllocations] = useState<number[]>([]);
+  const [orderedOptions, setOrderedOptions] = useState<number[]>([]);
+
+  useEffect(() => {
+    setSelectedStrings([]);
+    setSelectedNumbers([]);
+    if (prompt?.kind === "allocate_counters") {
+      setAllocations(prompt.options.map(() => 0));
+    } else {
+      setAllocations([]);
+    }
+    if (prompt?.kind === "choose_order") {
+      setOrderedOptions(prompt.options.map(Number));
+    } else {
+      setOrderedOptions([]);
+    }
+  }, [prompt?.generation, prompt?.kind, prompt?.options]);
+
+  // Focus mandatory prompt dialog on appearance; mandatory engine prompts never dismiss on Escape.
+  useEffect(() => {
+    if (prompt && prompt.seat === seat) {
+      dialogRef.current?.focus();
+    }
+  }, [prompt, seat]);
+
+  if (!prompt || prompt.seat !== seat) return null;
+
+  const selfPlayer = envelope.view.players[seat];
+
+  // 1. Prize Picker: fixed 2x3 6-slot grid with shimmering golden card backs
+  if (prompt.kind === "prize") {
+    const exact = prompt.exact ?? 1;
+    const legalSlots = new Set(prompt.options.map(Number));
+    const toggleSlot = (slot: number) => {
+      if (!legalSlots.has(slot)) return;
+      if (exact === 1) {
+        onSubmitDecision({ kind: "prize", slots: [slot] });
+        return;
+      }
+      setSelectedNumbers((prev) =>
+        prev.includes(slot)
+          ? prev.filter((n) => n !== slot)
+          : prev.length < exact
+            ? [...prev, slot]
+            : prev,
+      );
+    };
+
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="选择奖赏卡"
+        data-testid="prize-picker-modal"
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 85,
+          backgroundColor: "rgba(15, 25, 45, 0.7)",
+          backdropFilter: "blur(6px)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 16,
+        }}
+      >
+        <div
+          ref={dialogRef}
+          tabIndex={-1}
+          style={{
+            width: "min(92vw, 400px)",
+            backgroundColor: "var(--surface)",
+            borderRadius: 22,
+            padding: 22,
+            textAlign: "center",
+            outline: "none",
+          }}
+        >
+          <h3 style={{ margin: 0, fontSize: 18, fontWeight: 900 }}>
+            翻开奖赏卡（需选择 {exact} 张）
+          </h3>
+          <p style={{ margin: "6px 0 16px", fontSize: 12.5, color: "var(--ink2)" }}>
+            点击闪烁金光的奖赏卡槽位收入手牌
+          </p>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(3, 1fr)",
+              gap: 12,
+              maxWidth: 260,
+              margin: "0 auto",
+            }}
+          >
+            {selfPlayer.prizes.map((hasCard, slot) => {
+              const selectable = hasCard && legalSlots.has(slot);
+              const picked = selectedNumbers.includes(slot);
+              return (
+                <button
+                  key={slot}
+                  type="button"
+                  data-testid={`prize-slot-btn-${slot}`}
+                  disabled={!selectable}
+                  onClick={() => toggleSlot(slot)}
+                  style={{
+                    border: picked ? "2.5px solid var(--blue)" : "none",
+                    borderRadius: 10,
+                    padding: 2,
+                    background: "none",
+                    cursor: selectable ? "pointer" : "default",
+                    opacity: hasCard ? 1 : 0.16,
+                  }}
+                >
+                  {hasCard ? (
+                    <CardBackSvg backId={cardBackId} width="100%" highlighted={selectable} />
+                  ) : (
+                    <div
+                      style={{
+                        width: "100%",
+                        aspectRatio: "1 / 1.3967",
+                        borderRadius: 8,
+                        border: "1.5px dashed var(--line)",
+                      }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          {exact > 1 && (
+            <button
+              type="button"
+              data-testid="confirm-prize-btn"
+              disabled={selectedNumbers.length !== exact}
+              onClick={() => onSubmitDecision({ kind: "prize", slots: selectedNumbers })}
+              style={{
+                marginTop: 18,
+                width: "100%",
+                border: "none",
+                borderRadius: 12,
+                padding: "11px 16px",
+                backgroundColor: selectedNumbers.length === exact ? "var(--yellow)" : "var(--line)",
+                color: selectedNumbers.length === exact ? "var(--navy)" : "var(--ink3)",
+                fontWeight: 900,
+                cursor: selectedNumbers.length === exact ? "pointer" : "not-allowed",
+              }}
+            >
+              确认收入 {selectedNumbers.length} / {exact} 张
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // 2. Promote Bench Pokemon to Active
+  if (prompt.kind === "promote") {
+    const legalBench = new Set(prompt.options.map(Number));
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="选择备战宝可梦上场"
+        data-testid="promote-modal"
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 85,
+          backgroundColor: "rgba(15, 25, 45, 0.66)",
+          backdropFilter: "blur(6px)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 16,
+        }}
+      >
+        <div
+          ref={dialogRef}
+          tabIndex={-1}
+          style={{
+            width: "min(94vw, 560px)",
+            backgroundColor: "var(--surface)",
+            borderRadius: 22,
+            padding: 20,
+            outline: "none",
+          }}
+        >
+          <h3 style={{ margin: "0 0 14px", fontSize: 17, fontWeight: 900, textAlign: "center" }}>
+            选择 1 只备战宝可梦推上战斗场
+          </h3>
+          <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 12 }}>
+            {selfPlayer.bench.map((mon, idx) => {
+              if ("faceDown" in mon || !legalBench.has(idx)) return null;
+              const entry = CARD_CATALOG[mon.print];
+              if (!entry) return null;
+              return (
+                <CardFace
+                  key={idx}
+                  card={entry}
+                  width={isMobile ? 84 : 112}
+                  density="compact"
+                  validTarget
+                  onClick={() => onSubmitDecision({ kind: "promote", bench: idx })}
+                />
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 3. Select Cards (Bounded scrollable half-board hand tray vs Full Deck / Discard / Bench Modal)
+  if (prompt.kind === "select_cards") {
+    const minReq = prompt.exact ?? prompt.min ?? 0;
+    const maxAllowed = prompt.exact ?? prompt.max;
+    const isHandTray = prompt.zone === "hand";
+
+    const toggleRef = (ref: string) => {
+      setSelectedStrings((prev) =>
+        prev.includes(ref)
+          ? prev.filter((x) => x !== ref)
+          : prev.length < maxAllowed
+            ? [...prev, ref]
+            : prev,
+      );
+    };
+
+    const validCount = selectedStrings.length >= minReq && selectedStrings.length <= maxAllowed;
+
+    if (isHandTray) {
+      const hand = selfPlayer.hand ?? [];
+      const legalSet = new Set(prompt.options.map(String));
+      return (
+        <div
+          ref={dialogRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="false"
+          aria-label="选择手牌"
+          data-testid="hand-discard-tray"
+          style={{
+            position: "fixed",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            maxHeight: "min(48vh, 340px)",
+            zIndex: 82,
+            backgroundColor: "rgba(27, 42, 74, 0.94)",
+            backdropFilter: "blur(10px)",
+            color: "#ffffff",
+            borderRadius: "20px 20px 0 0",
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
+            boxShadow: "0 -14px 40px rgba(15,25,45,0.42)",
+            outline: "none",
+          }}
+        >
+          {/* Pinned Header */}
+          <div
+            style={{
+              padding: isMobile ? "10px 14px" : "12px 22px",
+              borderBottom: "1px solid rgba(255,255,255,0.14)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              flexShrink: 0,
+            }}
+          >
+            <div style={{ fontSize: 13.5, fontWeight: 800 }}>
+              请选择手牌（已选 {selectedStrings.length} / {maxAllowed}）
+            </div>
+            <button
+              type="button"
+              data-testid="hand-tray-confirm-btn"
+              disabled={!validCount}
+              onClick={() => onSubmitDecision({ kind: "select_cards", cards: selectedStrings })}
+              style={{
+                border: "none",
+                borderRadius: 10,
+                padding: "7px 16px",
+                backgroundColor: validCount ? "var(--yellow)" : "rgba(255,255,255,0.2)",
+                color: validCount ? "var(--navy)" : "rgba(255,255,255,0.5)",
+                fontWeight: 900,
+                fontSize: 13,
+                cursor: validCount ? "pointer" : "not-allowed",
+              }}
+            >
+              确认选择
+            </button>
+          </div>
+          {/* Independently Scrollable Card Row / Grid */}
+          <div
+            style={{
+              flex: 1,
+              minHeight: 0,
+              overflowX: isMobile ? "hidden" : "auto",
+              overflowY: isMobile ? "auto" : "hidden",
+              padding: isMobile ? "10px 12px 14px" : "12px 20px 16px",
+            }}
+          >
+            <div
+              style={
+                isMobile
+                  ? { display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }
+                  : {
+                      display: "flex",
+                      flexWrap: "nowrap",
+                      gap: 10,
+                      width: "max-content",
+                      margin: "0 auto",
+                    }
+              }
+            >
+              {hand.map((item) => {
+                const card = CARD_CATALOG[item.print];
+                if (!card) return null;
+                const legal = legalSet.has(item.ref);
+                const picked = selectedStrings.includes(item.ref);
+                return (
+                  <div
+                    key={item.ref}
+                    style={{ position: "relative", width: isMobile ? "100%" : 102, flexShrink: 0 }}
+                  >
+                    <CardFace
+                      card={card}
+                      width="100%"
+                      density="compact"
+                      selected={picked}
+                      dimmed={!legal}
+                      onClick={legal ? () => toggleRef(item.ref) : undefined}
+                    />
+                    {picked && (
+                      <span
+                        style={{
+                          position: "absolute",
+                          top: 4,
+                          right: 4,
+                          backgroundColor: "var(--coral)",
+                          color: "#ffffff",
+                          fontSize: 10,
+                          fontWeight: 800,
+                          padding: "1px 6px",
+                          borderRadius: 999,
+                        }}
+                      >
+                        已选
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Resolve non-hand zone cards strictly from candidates OR observer's own visible zone (NEVER fabricate print 32001).
+    const candidates: { searchRef: string; print: number | null; fallbackLabel: string }[] =
+      prompt.candidates
+        ? prompt.candidates.map((c) => ({
+            searchRef: c.searchRef,
+            print: c.print,
+            fallbackLabel: `卡牌 #${c.print}`,
+          }))
+        : prompt.options.map((opt) => {
+            const refStr = String(opt);
+            const trailingIdx = Number(refStr.split("-").at(-1));
+            let resolvedPrint: number | null = null;
+            if (Number.isSafeInteger(trailingIdx) && trailingIdx >= 0) {
+              if (prompt.zone === "discard") {
+                resolvedPrint = selfPlayer.discard[trailingIdx] ?? null;
+              } else if (prompt.zone === "bench") {
+                const mon = selfPlayer.bench[trailingIdx];
+                resolvedPrint = mon && !("faceDown" in mon) ? mon.print : null;
+              }
+            }
+            return {
+              searchRef: refStr,
+              print: resolvedPrint,
+              fallbackLabel: `${prompt.zone === "discard" ? "弃牌堆" : "备战区"} #${trailingIdx + 1}`,
+            };
+          });
+
+    const legalRefs = new Set(prompt.options.map(String));
+    const selectableList = candidates.filter((c) => legalRefs.has(c.searchRef));
+    const readonlyList = candidates.filter((c) => !legalRefs.has(c.searchRef));
+
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="检索卡牌"
+        data-testid="deck-search-modal"
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 85,
+          backgroundColor: "rgba(15, 25, 45, 0.72)",
+          backdropFilter: "blur(6px)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 16,
+        }}
+      >
+        <div
+          ref={dialogRef}
+          tabIndex={-1}
+          style={{
+            width: "min(96vw, 760px)",
+            maxHeight: "86vh",
+            backgroundColor: "var(--surface)",
+            borderRadius: 22,
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
+            outline: "none",
+          }}
+        >
+          <div
+            style={{
+              padding: "16px 20px",
+              borderBottom: "1px solid var(--line)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <div>
+              <h3 style={{ margin: 0, fontSize: 17, fontWeight: 900 }}>
+                检索卡牌（可选 {minReq === maxAllowed ? maxAllowed : `${minReq}–${maxAllowed}`} 张）
+              </h3>
+              <div style={{ fontSize: 12, color: "var(--ink2)", marginTop: 2 }}>
+                已选 {selectedStrings.length} 张 · 确认后将自动结算
+              </div>
+            </div>
+            <button
+              type="button"
+              data-testid="deck-search-confirm-btn"
+              disabled={!validCount}
+              onClick={() => onSubmitDecision({ kind: "select_cards", cards: selectedStrings })}
+              style={{
+                border: "none",
+                borderRadius: 11,
+                padding: "9px 18px",
+                backgroundColor: validCount ? "var(--yellow)" : "var(--line)",
+                color: validCount ? "var(--navy)" : "var(--ink3)",
+                fontWeight: 900,
+                cursor: validCount ? "pointer" : "not-allowed",
+              }}
+            >
+              确认检索
+            </button>
+          </div>
+          <div
+            style={{
+              padding: 18,
+              overflowY: "auto",
+              display: "flex",
+              flexDirection: "column",
+              gap: 16,
+            }}
+          >
+            <div>
+              <div
+                style={{ fontSize: 12, fontWeight: 800, color: "var(--mint-d)", marginBottom: 8 }}
+              >
+                符合条件的可选卡牌 ({selectableList.length})
+              </div>
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: isMobile ? "repeat(3, 1fr)" : "repeat(5, 1fr)",
+                  gap: 10,
+                }}
+              >
+                {selectableList.map((cand) => {
+                  const card = cand.print !== null ? CARD_CATALOG[cand.print] : undefined;
+                  const picked = selectedStrings.includes(cand.searchRef);
+                  if (!card) {
+                    return (
+                      <button
+                        key={cand.searchRef}
+                        type="button"
+                        onClick={() => toggleRef(cand.searchRef)}
+                        style={{
+                          border: picked ? "2px solid var(--blue)" : "1px solid var(--line)",
+                          borderRadius: 12,
+                          padding: 12,
+                          backgroundColor: picked ? "#e7f1fe" : "var(--surface2)",
+                          fontWeight: 800,
+                          fontSize: 12.5,
+                          cursor: "pointer",
+                        }}
+                      >
+                        {cand.fallbackLabel}
+                      </button>
+                    );
+                  }
+                  return (
+                    <CardFace
+                      key={cand.searchRef}
+                      card={card}
+                      width="100%"
+                      density="compact"
+                      playable={!picked}
+                      selected={picked}
+                      onClick={() => toggleRef(cand.searchRef)}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+            {readonlyList.length > 0 && (
+              <div style={{ borderTop: "1px solid var(--line)", paddingTop: 14 }}>
+                <div
+                  style={{ fontSize: 12, fontWeight: 700, color: "var(--ink3)", marginBottom: 8 }}
+                >
+                  其他区域卡牌（只读）
+                </div>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: isMobile ? "repeat(3, 1fr)" : "repeat(5, 1fr)",
+                    gap: 10,
+                  }}
+                >
+                  {readonlyList.map((cand) => {
+                    const card = cand.print !== null ? CARD_CATALOG[cand.print] : undefined;
+                    if (!card) return null;
+                    return (
+                      <CardFace
+                        key={cand.searchRef}
+                        card={card}
+                        width="100%"
+                        density="compact"
+                        dimmed
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 4. Select Target (human-readable Pokémon name/slot/HP resolved from observer view)
+  if (prompt.kind === "select_target") {
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="选择效果目标"
+        data-testid="select-target-modal"
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 85,
+          backgroundColor: "rgba(15, 25, 45, 0.68)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 16,
+        }}
+      >
+        <div
+          ref={dialogRef}
+          tabIndex={-1}
+          style={{
+            width: "min(92vw, 460px)",
+            backgroundColor: "var(--surface)",
+            borderRadius: 20,
+            padding: 20,
+            outline: "none",
+          }}
+        >
+          <h3 style={{ margin: "0 0 12px", fontSize: 17, fontWeight: 900 }}>选择效果目标</h3>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {prompt.options.map((opt) => {
+              const target = String(opt);
+              return (
+                <button
+                  key={target}
+                  type="button"
+                  onClick={() => onSubmitDecision({ kind: "select_target", target })}
+                  style={{
+                    border: "1.5px solid var(--line)",
+                    borderRadius: 12,
+                    padding: "11px 14px",
+                    backgroundColor: "var(--surface2)",
+                    color: "var(--navy)",
+                    fontWeight: 800,
+                    fontSize: 13.5,
+                    cursor: "pointer",
+                    textAlign: "left",
+                  }}
+                >
+                  {resolveTargetLabel(target, seat, envelope, false)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 5. Allocate Damage Counters (human-readable opponent bench Pokémon names & HP)
+  if (prompt.kind === "allocate_counters") {
+    const total = prompt.total ?? 1;
+    const used = allocations.reduce((a, b) => a + b, 0);
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="分配伤害指示物"
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 85,
+          backgroundColor: "rgba(15,25,45,0.68)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 16,
+        }}
+      >
+        <div
+          ref={dialogRef}
+          tabIndex={-1}
+          style={{
+            width: "min(92vw, 460px)",
+            backgroundColor: "var(--surface)",
+            borderRadius: 20,
+            padding: 20,
+            outline: "none",
+          }}
+        >
+          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 900 }}>
+            分配伤害指示物（已分配 {used} / {total}）
+          </h3>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 14 }}>
+            {prompt.options.map((opt, idx) => (
+              <div
+                key={String(opt)}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: "8px 12px",
+                  borderRadius: 12,
+                  backgroundColor: "var(--surface2)",
+                  gap: 8,
+                }}
+              >
+                <span style={{ fontSize: 13, fontWeight: 700 }}>
+                  {resolveTargetLabel(String(opt), seat, envelope, true)}
+                </span>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+                  <button
+                    type="button"
+                    aria-label="减少伤害指示物"
+                    onClick={() =>
+                      setAllocations((prev) =>
+                        prev.map((v, i) => (i === idx ? Math.max(0, v - 1) : v)),
+                      )
+                    }
+                    style={{
+                      width: 28,
+                      height: 28,
+                      borderRadius: 8,
+                      border: "1px solid var(--line)",
+                      backgroundColor: "#fff",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <UiIcon name="minus" size={14} />
+                  </button>
+                  <span style={{ minWidth: 20, textAlign: "center", fontWeight: 800 }}>
+                    {allocations[idx] ?? 0}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="增加伤害指示物"
+                    disabled={used >= total}
+                    onClick={() =>
+                      setAllocations((prev) => prev.map((v, i) => (i === idx ? v + 1 : v)))
+                    }
+                    style={{
+                      width: 28,
+                      height: 28,
+                      borderRadius: 8,
+                      border: "1px solid var(--line)",
+                      backgroundColor: "#fff",
+                      cursor: used >= total ? "not-allowed" : "pointer",
+                    }}
+                  >
+                    <UiIcon name="plus" size={14} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+          <button
+            type="button"
+            disabled={used !== total}
+            onClick={() => onSubmitDecision({ kind: "allocate_counters", allocations })}
+            style={{
+              marginTop: 16,
+              width: "100%",
+              border: "none",
+              borderRadius: 12,
+              padding: "10px 16px",
+              backgroundColor: used === total ? "var(--yellow)" : "var(--line)",
+              color: used === total ? "var(--navy)" : "var(--ink3)",
+              fontWeight: 900,
+              cursor: used === total ? "pointer" : "not-allowed",
+            }}
+          >
+            确认分配
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // 6. Interactive choose_order / rps / overflow / resolve (with viewing & provisionalCoins) / choose_option
+  const moveOrderItem = (index: number, delta: -1 | 1) => {
+    setOrderedOptions((prev) => {
+      const target = index + delta;
+      if (target < 0 || target >= prev.length) return prev;
+      const next = [...prev];
+      const temp = next[index]!;
+      next[index] = next[target]!;
+      next[target] = temp;
+      return next;
+    });
+  };
+
+  const viewingCards = envelope.view.viewing ?? null;
+  const provisionalCoins = envelope.view.provisionalCoins ?? null;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="效果裁定与选择"
+      data-testid="generic-prompt-modal"
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 85,
+        backgroundColor: "rgba(15,25,45,0.68)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 16,
+      }}
+    >
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        style={{
+          width: "min(94vw, 480px)",
+          maxHeight: "86vh",
+          overflowY: "auto",
+          backgroundColor: "var(--surface)",
+          borderRadius: 20,
+          padding: 20,
+          outline: "none",
+        }}
+      >
+        <h3 style={{ margin: "0 0 6px", fontSize: 17, fontWeight: 900 }}>
+          {prompt.kind === "rps"
+            ? "猜拳裁定"
+            : prompt.kind === "overflow"
+              ? `场上超出上限，请选择 ${prompt.exact ?? 1} 项弃置`
+              : prompt.kind === "choose_order"
+                ? "调整结算顺序"
+                : "选择结算选项"}
+        </h3>
+        {prompt.reason && (
+          <p style={{ margin: "0 0 12px", fontSize: 12.5, color: "var(--ink2)" }}>
+            {REASON_LABELS[prompt.reason] ?? prompt.reason}
+          </p>
+        )}
+
+        {/* Reveal opponent hand cards if viewing is populated (e.g. borrow effect) */}
+        {viewingCards && viewingCards.length > 0 && (
+          <div style={{ marginBottom: 14 }}>
+            <div style={{ fontSize: 12, fontWeight: 800, color: "var(--blue)", marginBottom: 6 }}>
+              当前公开检视的手牌 ({viewingCards.length})
+            </div>
+            <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 4 }}>
+              {viewingCards.map((pid, idx) => {
+                const c = CARD_CATALOG[pid];
+                if (!c) return null;
+                return <CardFace key={`${pid}-${idx}`} card={c} width={68} density="micro" />;
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Show provisional coin flips if populated (e.g. reroll ability) */}
+        {provisionalCoins && provisionalCoins.length > 0 && (
+          <div
+            style={{
+              marginBottom: 14,
+              padding: "10px 12px",
+              borderRadius: 12,
+              backgroundColor: "var(--surface2)",
+              fontSize: 13,
+              fontWeight: 800,
+            }}
+          >
+            当前硬币结果：{provisionalCoins.map((c) => (c ? "正面" : "反面")).join(" / ")}
+          </div>
+        )}
+
+        {prompt.kind === "rps" ? (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
+            {(
+              [
+                { sign: "rock", label: "石头" },
+                { sign: "paper", label: "布" },
+                { sign: "scissors", label: "剪刀" },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.sign}
+                type="button"
+                onClick={() => onSubmitDecision({ kind: "rps", sign: item.sign })}
+                style={{
+                  border: "1.5px solid var(--line)",
+                  borderRadius: 12,
+                  padding: "12px 10px",
+                  backgroundColor: "var(--surface2)",
+                  fontWeight: 800,
+                  cursor: "pointer",
+                }}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        ) : prompt.kind === "overflow" ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              {prompt.options.map((opt) => {
+                const idx = Number(opt);
+                const picked = selectedNumbers.includes(idx);
+                const benchMon =
+                  prompt.overflow?.kind === "bench" ? selfPlayer.bench[idx] : undefined;
+                const label =
+                  benchMon && !("faceDown" in benchMon)
+                    ? `备战 #${idx + 1} · ${CARD_CATALOG[benchMon.print]?.name ?? "宝可梦"}`
+                    : `位置 #${idx + 1}`;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() =>
+                      setSelectedNumbers((prev) =>
+                        prev.includes(idx) ? prev.filter((n) => n !== idx) : [...prev, idx],
+                      )
+                    }
+                    style={{
+                      border: picked ? "2px solid var(--coral)" : "1px solid var(--line)",
+                      borderRadius: 10,
+                      padding: "8px 14px",
+                      backgroundColor: picked ? "#fff1f2" : "var(--surface2)",
+                      fontWeight: 800,
+                      cursor: "pointer",
+                    }}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              disabled={selectedNumbers.length !== (prompt.exact ?? 1)}
+              onClick={() => onSubmitDecision({ kind: "overflow", indices: selectedNumbers })}
+              style={{
+                border: "none",
+                borderRadius: 12,
+                padding: "10px 16px",
+                backgroundColor:
+                  selectedNumbers.length === (prompt.exact ?? 1) ? "var(--yellow)" : "var(--line)",
+                color:
+                  selectedNumbers.length === (prompt.exact ?? 1) ? "var(--navy)" : "var(--ink3)",
+                fontWeight: 900,
+                cursor: selectedNumbers.length === (prompt.exact ?? 1) ? "pointer" : "not-allowed",
+              }}
+            >
+              确认弃置 ({selectedNumbers.length}/{prompt.exact ?? 1})
+            </button>
+          </div>
+        ) : prompt.kind === "choose_order" ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {orderedOptions.map((optNum, idx) => (
+              <div
+                key={optNum}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: "8px 12px",
+                  borderRadius: 12,
+                  backgroundColor: "var(--surface2)",
+                }}
+              >
+                <span style={{ fontSize: 13, fontWeight: 800 }}>
+                  第 {idx + 1} 位 · 效果分支 #{optNum + 1}
+                </span>
+                <div style={{ display: "flex", gap: 6 }}>
+                  <button
+                    type="button"
+                    disabled={idx === 0}
+                    onClick={() => moveOrderItem(idx, -1)}
+                    style={{
+                      border: "1px solid var(--line)",
+                      borderRadius: 8,
+                      padding: "4px 8px",
+                      backgroundColor: "#ffffff",
+                      fontSize: 12,
+                      fontWeight: 700,
+                      cursor: idx === 0 ? "not-allowed" : "pointer",
+                    }}
+                  >
+                    上移
+                  </button>
+                  <button
+                    type="button"
+                    disabled={idx === orderedOptions.length - 1}
+                    onClick={() => moveOrderItem(idx, 1)}
+                    style={{
+                      border: "1px solid var(--line)",
+                      borderRadius: 8,
+                      padding: "4px 8px",
+                      backgroundColor: "#ffffff",
+                      fontSize: 12,
+                      fontWeight: 700,
+                      cursor: idx === orderedOptions.length - 1 ? "not-allowed" : "pointer",
+                    }}
+                  >
+                    下移
+                  </button>
+                </div>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => onSubmitDecision({ kind: "choose_order", order: orderedOptions })}
+              style={{
+                width: "100%",
+                border: "none",
+                borderRadius: 12,
+                padding: "11px 16px",
+                backgroundColor: "var(--yellow)",
+                color: "var(--navy)",
+                fontWeight: 900,
+                cursor: "pointer",
+              }}
+            >
+              确认排列顺序
+            </button>
+          </div>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {prompt.options.map((opt, idx) => (
+              <button
+                key={`${String(opt)}-${idx}`}
+                type="button"
+                onClick={() =>
+                  onSubmitDecision(
+                    prompt.kind === "resolve"
+                      ? { kind: "resolve", index: idx }
+                      : { kind: "choose_option", option: Number(opt) || idx },
+                  )
+                }
+                style={{
+                  border: "1.5px solid var(--line)",
+                  borderRadius: 12,
+                  padding: "10px 14px",
+                  backgroundColor: "var(--surface2)",
+                  fontWeight: 800,
+                  cursor: "pointer",
+                  textAlign: "left",
+                }}
+              >
+                {String(opt) === "decline"
+                  ? "不发动 / 保持原状"
+                  : String(opt) === "reroll"
+                    ? "发动重掷"
+                    : `选项 ${idx + 1}（${String(opt)}）`}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

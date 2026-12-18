@@ -38,6 +38,8 @@ export default tseslint.config(
       "**/node_modules/**",
       "**/.turbo/**",
       "**/coverage/**",
+      "**/playwright-report/**",
+      "**/test-results/**",
       "docs/specs/battle-rules/**",
       "artifacts/**",
     ],
@@ -61,6 +63,14 @@ export default tseslint.config(
         "error",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
       ],
+    },
+  },
+  {
+    files: ["apps/web/**/*.{ts,tsx}", "packages/ui/**/*.{ts,tsx}"],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+      },
     },
   },
   {

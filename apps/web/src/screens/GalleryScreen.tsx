@@ -1,0 +1,562 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { CardCatalogEntry, Format } from "@open-poke-dojo/cards";
+import { ATTRIBUTE_META, CardFace, EnergyIcon, UiIcon } from "@open-poke-dojo/ui";
+import { useDojoStore } from "../services/dojoStore";
+import { useCatalogQuery } from "../services/queries";
+import { useIsMobile } from "../hooks/useViewport";
+import { DeckCenterSubNav } from "./DecksScreen";
+
+interface GalleryFilterState {
+  format: "all" | Format;
+  category: "all" | "pokemon" | "trainer" | "energy";
+  attributes: number[];
+}
+
+const DEFAULT_FILTER: GalleryFilterState = {
+  format: "all",
+  category: "all",
+  attributes: [],
+};
+
+const POKEMON_ATTR_CODES = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11] as const;
+
+function applyFilters(
+  cards: CardCatalogEntry[],
+  search: string,
+  f: GalleryFilterState,
+): CardCatalogEntry[] {
+  const q = search.trim().toLowerCase();
+  return cards.filter((card) => {
+    if (q && !card.name.toLowerCase().includes(q) && !String(card.printId).includes(q))
+      return false;
+    if (f.format !== "all" && !card.formats.includes(f.format)) return false;
+    if (f.category !== "all" && card.category !== f.category) return false;
+    if (f.category === "pokemon" && f.attributes.length > 0) {
+      if (!card.attribute || !f.attributes.includes(card.attribute)) return false;
+    }
+    return true;
+  });
+}
+
+export function GalleryScreen() {
+  const isMobile = useIsMobile();
+  const dragSensitivity = useDojoStore((s) => s.account.settings.dragSensitivity);
+  const setZoomCard = useDojoStore((s) => s.setZoomCard);
+  const { data: catalog } = useCatalogQuery();
+
+  const [search, setSearch] = useState("");
+  const [applied, setApplied] = useState<GalleryFilterState>(DEFAULT_FILTER);
+  const [draft, setDraft] = useState<GalleryFilterState>(DEFAULT_FILTER);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+
+  // Close without confirming discards draft
+  const discardAndClose = () => {
+    setDraft(applied);
+    setFilterOpen(false);
+  };
+
+  useEffect(() => {
+    if (!filterOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") discardAndClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const openFilterPanel = () => {
+    setDraft(applied);
+    setFilterOpen(true);
+  };
+
+  const setDraftCategory = (category: GalleryFilterState["category"]) => {
+    setDraft((prev) => ({
+      ...prev,
+      category,
+      // Switching away from pokemon automatically clears & collapses attributes
+      attributes: category === "pokemon" ? prev.attributes : [],
+    }));
+  };
+
+  const toggleDraftAttr = (code: number) => {
+    setDraft((prev) => ({
+      ...prev,
+      attributes: prev.attributes.includes(code)
+        ? prev.attributes.filter((c) => c !== code)
+        : [...prev.attributes, code],
+    }));
+  };
+
+  const filteredCards = useMemo(
+    () => applyFilters(catalog, search, applied),
+    [catalog, search, applied],
+  );
+  const draftPreviewCount = useMemo(
+    () => applyFilters(catalog, search, draft).length,
+    [catalog, search, draft],
+  );
+
+  const activeConditionCount =
+    (applied.format !== "all" ? 1 : 0) +
+    (applied.category !== "all" ? 1 : 0) +
+    applied.attributes.length;
+
+  const renderFilterBody = () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <h3 style={{ margin: 0, fontSize: 16, fontWeight: 900 }}>筛选卡牌</h3>
+        <button
+          type="button"
+          data-testid="filter-close-btn"
+          onClick={discardAndClose}
+          aria-label="关闭筛选并丢弃草稿"
+          style={{ border: "none", background: "none", cursor: "pointer", color: "var(--ink2)" }}
+        >
+          <UiIcon name="close" size={18} />
+        </button>
+      </div>
+
+      {/* Format */}
+      <div>
+        <div style={{ fontSize: 12.5, fontWeight: 800, color: "var(--ink2)", marginBottom: 8 }}>
+          赛制
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6 }}>
+          {(
+            [
+              { id: "all", label: "全部" },
+              { id: "standard", label: "标准赛制" },
+              { id: "expanded", label: "开放赛制" },
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              data-testid={`filter-format-${opt.id}`}
+              onClick={() => setDraft((prev) => ({ ...prev, format: opt.id }))}
+              style={{
+                border: draft.format === opt.id ? "2px solid var(--navy)" : "1px solid var(--line)",
+                borderRadius: 10,
+                padding: "7px 8px",
+                backgroundColor: draft.format === opt.id ? "var(--navy)" : "var(--surface2)",
+                color: draft.format === opt.id ? "#ffffff" : "var(--navy)",
+                fontSize: 12.5,
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Category */}
+      <div>
+        <div style={{ fontSize: 12.5, fontWeight: 800, color: "var(--ink2)", marginBottom: 8 }}>
+          卡牌类型
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
+          {(
+            [
+              { id: "all", label: "全部" },
+              { id: "pokemon", label: "宝可梦" },
+              { id: "trainer", label: "训练家" },
+              { id: "energy", label: "能量" },
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              data-testid={`filter-cat-${opt.id}`}
+              onClick={() => setDraftCategory(opt.id)}
+              style={{
+                border:
+                  draft.category === opt.id ? "2px solid var(--navy)" : "1px solid var(--line)",
+                borderRadius: 10,
+                padding: "7px 6px",
+                backgroundColor: draft.category === opt.id ? "var(--navy)" : "var(--surface2)",
+                color: draft.category === opt.id ? "#ffffff" : "var(--navy)",
+                fontSize: 12.5,
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Dynamic Pokémon-only Attribute Section */}
+      {draft.category === "pokemon" && (
+        <div data-testid="filter-pokemon-attributes">
+          <div style={{ fontSize: 12.5, fontWeight: 800, color: "var(--ink2)", marginBottom: 8 }}>
+            宝可梦属性（多选）
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 6 }}>
+            {POKEMON_ATTR_CODES.map((code) => {
+              const meta = ATTRIBUTE_META[code]!;
+              const picked = draft.attributes.includes(code);
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  data-testid={`filter-attr-${code}`}
+                  onClick={() => toggleDraftAttr(code)}
+                  style={{
+                    border: picked ? `2px solid ${meta.hex}` : "1px solid var(--line)",
+                    borderRadius: 10,
+                    padding: "6px 4px",
+                    backgroundColor: picked ? meta.lightHex : "var(--surface2)",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: 4,
+                    cursor: "pointer",
+                  }}
+                >
+                  <EnergyIcon code={code} size={18} />
+                  <span style={{ fontSize: 11, fontWeight: 700, color: "var(--navy)" }}>
+                    {meta.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Footer Actions */}
+      <div style={{ display: "flex", gap: 8, paddingTop: 10, borderTop: "1px solid var(--line)" }}>
+        <button
+          type="button"
+          data-testid="filter-reset-btn"
+          onClick={() => setDraft(DEFAULT_FILTER)}
+          style={{
+            border: "1px solid var(--line)",
+            borderRadius: 11,
+            padding: "9px 14px",
+            backgroundColor: "var(--surface)",
+            color: "var(--navy)",
+            fontWeight: 700,
+            fontSize: 13,
+            cursor: "pointer",
+          }}
+        >
+          重置
+        </button>
+        <button
+          type="button"
+          data-testid="filter-apply-btn"
+          onClick={() => {
+            setApplied(draft);
+            setFilterOpen(false);
+          }}
+          style={{
+            flex: 1,
+            border: "none",
+            borderRadius: 11,
+            padding: "9px 16px",
+            backgroundColor: "var(--yellow)",
+            color: "var(--navy)",
+            fontWeight: 900,
+            fontSize: 13.5,
+            cursor: "pointer",
+          }}
+        >
+          确认应用 ({draftPreviewCount})
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div
+      style={{
+        padding: isMobile ? "14px 14px 20px" : "24px 32px 32px",
+        maxWidth: 1240,
+        margin: "0 auto",
+      }}
+    >
+      <header
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: 12,
+          marginBottom: 16,
+        }}
+      >
+        <div>
+          <h1 style={{ margin: 0, fontSize: isMobile ? 20 : 24, fontWeight: 900 }}>卡牌图鉴</h1>
+          <div style={{ marginTop: 8 }}>
+            <DeckCenterSubNav active="gallery" />
+          </div>
+        </div>
+      </header>
+
+      {/* Search + Unified Filter Trigger */}
+      <div style={{ position: "relative", display: "flex", gap: 10, marginBottom: 12 }}>
+        <div style={{ flex: 1, position: "relative" }}>
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="搜索全卡库中文卡名或编号..."
+            style={{
+              width: "100%",
+              border: "1.5px solid var(--line)",
+              borderRadius: 13,
+              padding: "10px 14px",
+              fontSize: 14,
+              backgroundColor: "var(--surface)",
+            }}
+          />
+        </div>
+
+        <button
+          type="button"
+          data-testid="gallery-filter-btn"
+          onClick={() => (filterOpen ? discardAndClose() : openFilterPanel())}
+          style={{
+            border: activeConditionCount > 0 ? "2px solid var(--navy)" : "1.5px solid var(--line)",
+            borderRadius: 13,
+            padding: "0 16px",
+            backgroundColor: activeConditionCount > 0 ? "var(--navy)" : "var(--surface)",
+            color: activeConditionCount > 0 ? "#ffffff" : "var(--navy)",
+            fontSize: 13.5,
+            fontWeight: 800,
+            cursor: "pointer",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 6,
+            flexShrink: 0,
+          }}
+        >
+          <UiIcon name="filter" size={16} />
+          <span>筛选</span>
+          {activeConditionCount > 0 && (
+            <span
+              data-testid="filter-active-badge"
+              style={{
+                backgroundColor: "var(--yellow)",
+                color: "var(--navy)",
+                borderRadius: 999,
+                padding: "1px 7px",
+                fontSize: 11,
+                fontWeight: 900,
+              }}
+            >
+              {activeConditionCount}
+            </span>
+          )}
+        </button>
+
+        {/* Desktop Popover Filter Panel */}
+        {!isMobile && filterOpen && (
+          <>
+            <div onClick={discardAndClose} style={{ position: "fixed", inset: 0, zIndex: 50 }} />
+            <div
+              data-testid="gallery-filter-popover"
+              style={{
+                position: "absolute",
+                top: "calc(100% + 8px)",
+                right: 0,
+                width: 410,
+                backgroundColor: "var(--surface)",
+                borderRadius: 18,
+                padding: 18,
+                boxShadow: "0 20px 50px rgba(27,42,74,0.2)",
+                border: "1px solid var(--line)",
+                zIndex: 55,
+              }}
+            >
+              {renderFilterBody()}
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Removable Active Filter Chips + Clear All */}
+      {activeConditionCount > 0 && (
+        <div
+          data-testid="gallery-active-chips"
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: 6,
+            marginBottom: 14,
+          }}
+        >
+          {applied.format !== "all" && (
+            <button
+              type="button"
+              onClick={() => setApplied((prev) => ({ ...prev, format: "all" }))}
+              style={{
+                border: "1px solid var(--line)",
+                borderRadius: 999,
+                padding: "4px 10px",
+                backgroundColor: "var(--surface)",
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 5,
+              }}
+            >
+              {applied.format === "standard" ? "标准赛制" : "开放赛制"}
+              <UiIcon name="close" size={12} />
+            </button>
+          )}
+          {applied.category !== "all" && (
+            <button
+              type="button"
+              onClick={() => setApplied((prev) => ({ ...prev, category: "all", attributes: [] }))}
+              style={{
+                border: "1px solid var(--line)",
+                borderRadius: 999,
+                padding: "4px 10px",
+                backgroundColor: "var(--surface)",
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 5,
+              }}
+            >
+              {applied.category === "pokemon"
+                ? "宝可梦"
+                : applied.category === "trainer"
+                  ? "训练家"
+                  : "能量"}
+              <UiIcon name="close" size={12} />
+            </button>
+          )}
+          {applied.attributes.map((code) => (
+            <button
+              key={code}
+              type="button"
+              onClick={() =>
+                setApplied((prev) => ({
+                  ...prev,
+                  attributes: prev.attributes.filter((c) => c !== code),
+                }))
+              }
+              style={{
+                border: "1px solid var(--line)",
+                borderRadius: 999,
+                padding: "4px 10px",
+                backgroundColor: "var(--surface)",
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 5,
+              }}
+            >
+              <EnergyIcon code={code} size={13} />
+              {ATTRIBUTE_META[code]?.label}
+              <UiIcon name="close" size={12} />
+            </button>
+          ))}
+          <button
+            type="button"
+            data-testid="filter-clear-all-btn"
+            onClick={() => setApplied(DEFAULT_FILTER)}
+            style={{
+              border: "none",
+              background: "none",
+              color: "var(--coral-d)",
+              fontSize: 12,
+              fontWeight: 800,
+              cursor: "pointer",
+            }}
+          >
+            清除全部
+          </button>
+        </div>
+      )}
+
+      {/* Card Grid */}
+      <div style={{ fontSize: 12.5, color: "var(--ink2)", fontWeight: 700, marginBottom: 10 }}>
+        共显示 <span data-testid="gallery-result-count">{filteredCards.length}</span>{" "}
+        张实卡（点击任意卡牌可 3D 放大检视）
+      </div>
+      <div
+        data-testid="gallery-card-grid"
+        style={{
+          display: "grid",
+          gridTemplateColumns: isMobile ? "repeat(3, 1fr)" : "repeat(5, minmax(0, 1fr))",
+          gap: isMobile ? 8 : 14,
+        }}
+      >
+        {filteredCards.map((card) => (
+          <CardFace
+            key={card.printId}
+            card={card}
+            width="100%"
+            density={isMobile ? "compact" : "medium"}
+            onClick={() => setZoomCard(card)}
+          />
+        ))}
+      </div>
+
+      {/* Mobile Right Slide-out Filter Drawer */}
+      {isMobile && filterOpen && (
+        <div
+          onClick={discardAndClose}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 65,
+            backgroundColor: "rgba(15,25,45,0.48)",
+            display: "flex",
+            justifyContent: "flex-end",
+          }}
+        >
+          <div
+            data-testid="gallery-filter-drawer"
+            onClick={(e) => e.stopPropagation()}
+            onTouchStart={(e) => {
+              const t = e.touches[0];
+              if (t) touchStart.current = { x: t.clientX, y: t.clientY };
+            }}
+            onTouchCancel={() => {
+              touchStart.current = null;
+            }}
+            onTouchEnd={(e) => {
+              const start = touchStart.current;
+              const end = e.changedTouches[0];
+              if (start && end) {
+                const dx = end.clientX - start.x;
+                const dy = end.clientY - start.y;
+                const threshold = Math.round(72 / dragSensitivity);
+                if (dx > threshold && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                  discardAndClose();
+                }
+              }
+              touchStart.current = null;
+            }}
+            style={{
+              width: "88%",
+              maxWidth: 360,
+              height: "100%",
+              backgroundColor: "var(--surface)",
+              padding: 18,
+              overflowY: "auto",
+            }}
+          >
+            {renderFilterBody()}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,24 @@
+declare global {
+  var __OPD_CARD_ART_BASE_URL__: string | undefined;
+}
+
+let configuredBaseUrl: string | undefined;
+
+/**
+ * Configure an optional real Chinese PTCG card-art CDN / local asset base URL.
+ * When unset or when an image fails to load offline, CardFace falls back seamlessly to layered SVG artwork.
+ */
+export function setCardArtBaseUrl(baseUrl: string | undefined): void {
+  const trimmed = baseUrl?.trim();
+  configuredBaseUrl = trimmed ? trimmed.replace(/\/+$/, "") : undefined;
+}
+
+export function resolveCardArtUrl(printId: number, explicitBaseUrl?: string): string | null {
+  const raw = explicitBaseUrl ?? configuredBaseUrl ?? globalThis.__OPD_CARD_ART_BASE_URL__;
+  const base = raw?.trim().replace(/\/+$/, "");
+  if (!base) return null;
+  if (base.includes("{printId}")) {
+    return base.replaceAll("{printId}", String(printId));
+  }
+  return `${base}/${printId}.webp`;
+}

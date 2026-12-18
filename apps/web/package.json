@@ -1,0 +1,36 @@
+{
+  "name": "@open-poke-dojo/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@open-poke-dojo/cards": "workspace:*",
+    "@open-poke-dojo/engine": "workspace:*",
+    "@open-poke-dojo/protocol": "workspace:*",
+    "@open-poke-dojo/rules": "workspace:*",
+    "@open-poke-dojo/simulator": "workspace:*",
+    "@open-poke-dojo/ui": "workspace:*",
+    "@tanstack/react-query": "^5.67.2",
+    "motion": "^12.4.10",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.59.0",
+    "@tailwindcss/vite": "^4.0.14",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.0.14",
+    "vite": "^6.2.2"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "preview": "vite preview",
+    "test": "vitest run test",
+    "test:e2e": "playwright test"
+  }
+}

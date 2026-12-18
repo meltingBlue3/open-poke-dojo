@@ -1,0 +1,67 @@
+import fs from "node:fs";
+import path from "node:path";
+import { chromium, defineConfig } from "@playwright/test";
+
+function resolveChromiumExecutable(): string | undefined {
+  const defaultPath = chromium.executablePath();
+  if (fs.existsSync(defaultPath)) return undefined;
+  const localAppData = process.env.LOCALAPPDATA;
+  if (!localAppData) return undefined;
+  const cacheDir = path.join(localAppData, "ms-playwright");
+  if (!fs.existsSync(cacheDir)) return undefined;
+  const dirs = fs
+    .readdirSync(cacheDir)
+    .filter((d) => /^chromium-\d+$/.test(d))
+    .sort((a, b) => Number(b.split("-")[1]) - Number(a.split("-")[1]));
+  for (const dir of dirs) {
+    const candidate = path.join(cacheDir, dir, "chrome-win64", "chrome.exe");
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return undefined;
+}
+
+const executablePath = resolveChromiumExecutable();
+
+export default defineConfig({
+  testDir: "./e2e",
+  fullyParallel: false,
+  workers: 1,
+  retries: 0,
+  timeout: 45_000,
+  expect: {
+    timeout: 10_000,
+  },
+  reporter: [["list"]],
+  use: {
+    baseURL: "http://127.0.0.1:4173",
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+    headless: true,
+    launchOptions: executablePath ? { executablePath } : {},
+  },
+  projects: [
+    {
+      name: "desktop-1280x800",
+      use: {
+        browserName: "chromium",
+        viewport: { width: 1280, height: 800 },
+        hasTouch: false,
+      },
+    },
+    {
+      name: "mobile-390x844",
+      use: {
+        browserName: "chromium",
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+      },
+    },
+  ],
+  webServer: {
+    command: "pnpm exec vite --host 127.0.0.1 --port 4173 --strictPort",
+    url: "http://127.0.0.1:4173",
+    reuseExistingServer: !process.env.CI,
+    timeout: 60_000,
+  },
+});
