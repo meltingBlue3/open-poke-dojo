@@ -1,7 +1,8 @@
 ﻿import { io, type Socket } from "socket.io-client";
 import { randomUUID } from "node:crypto";
 import { expect } from "vitest";
-import { chooseObserverInput } from "@open-poke-dojo/simulator";
+import { standardPlayableContent } from "@open-poke-dojo/cards/verification";
+import { chooseObserverInput, policyFacts } from "@open-poke-dojo/simulator";
 import {
   ClientCommandEnvelopeSchema,
   type BattleViewEnvelope,
@@ -74,7 +75,13 @@ export function command(e: BattleViewEnvelope) {
     ...(e.prompt
       ? {
           expectedPromptGeneration: e.prompt.generation,
-          payload: chooseObserverInput(e.view, seat, "tactical", () => 0.1),
+          payload: chooseObserverInput(
+            e.view,
+            seat,
+            "tactical",
+            () => 0.1,
+            policyFacts(standardPlayableContent),
+          ),
         }
       : { actionToken: e.actionToken, payload: { type: "action", action: { kind: "pass" } } }),
   });

@@ -13,8 +13,7 @@
   },
   "dependencies": {
     "@open-poke-dojo/engine": "workspace:*",
-    "@open-poke-dojo/rules": "workspace:*",
-    "@open-poke-dojo/cards": "workspace:*"
+    "@open-poke-dojo/rules": "workspace:*"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

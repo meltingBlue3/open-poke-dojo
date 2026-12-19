@@ -1,6 +1,10 @@
 import { parentPort, workerData } from "node:worker_threads";
 import * as fc from "fast-check";
-import { PRESET_DECKS, expandDeck, standardPlayableContent as bundle } from "@open-poke-dojo/cards";
+import { expandDeck } from "@open-poke-dojo/cards";
+import {
+  PRESET_DECKS,
+  standardPlayableContent as bundle,
+} from "@open-poke-dojo/cards/verification";
 import { runSimulatedMatch } from "@open-poke-dojo/simulator";
 const decks = PRESET_DECKS.map((d) => expandDeck(d.cards));
 const seeds: number[] = [];

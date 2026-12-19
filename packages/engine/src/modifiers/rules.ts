@@ -1,4 +1,9 @@
-import { other, type SeatId, type CardDefinition } from "../domain/content.js";
+import {
+  other,
+  type SeatId,
+  type CardDefinition,
+  type AbilitySlotDefinition,
+} from "../domain/content.js";
 import type { MatchState as S, InPlayEntityRecord as E } from "../state/model.js";
 import { board, definition, remainingHP, pokemon, top } from "../state/queries.js";
 import {
@@ -157,6 +162,11 @@ export function conflict(s: S, staticCheck = false) {
       .map((i) => definition(s, i.id));
     return defs.flatMap((d) => (d.category === "pokemon" ? d.abilities : []));
   };
+  return suppressionConflict(slots);
+}
+// The pre-deal admission check uses the same predicate, before any state or
+// private starting cards are generated.
+export function suppressionConflict(slots: (seat: SeatId) => AbilitySlotDefinition[]) {
   for (const seat of ["A", "B"] as const) {
     const flutter = slots(seat).find((a) => a.mechanic === "suppress_active");
     const rival = slots(other(seat)).find((a) => a.rule === "gas" || a.rule === "basic_lock");

@@ -8,26 +8,7 @@ import {
   type EnergyAttributeCode,
 } from "@open-poke-dojo/engine";
 import { stage3Content } from "./stage3.js";
-export type Format = "standard" | "expanded";
-export interface CardCatalogEntry {
-  printId: number;
-  gameplayId: string;
-  name: string;
-  category: CardDefinition["category"];
-  subtype?: string;
-  attribute?: number;
-  stage?: string;
-  hp?: number;
-  retreat?: number;
-  formats: Format[];
-  ruleTags: string[];
-  setCode: string;
-  collectorNumber: string;
-  attacksSummary: { id: string; name: string; cost: number[]; damage: number; text: string }[];
-  abilitiesSummary: { id: string; name: string; text: string }[];
-  trainerText?: string;
-  accentHex: string;
-}
+import type { CardCatalogEntry } from "./catalog-types.js";
 // Local verification set. Synthetic prints and attacks have no official admission.
 const content = clone(stage3Content);
 content.version = "local-stage4-v1";

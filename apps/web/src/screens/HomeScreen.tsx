@@ -6,7 +6,7 @@ import { useIsMobile } from "../hooks/useViewport";
 import { formatLabel, getDeckBreakdown, modeLabel } from "../utils/deckHelpers";
 import { ShowcaseFan, deckTheme } from "../components/ShowcaseFan";
 import { PracticeStats } from "../components/PracticeStats";
-import { CARD_CATALOG } from "@open-poke-dojo/cards";
+import { CARD_CATALOG } from "@open-poke-dojo/cards/verification";
 
 export function HomeScreen() {
   const isMobile = useIsMobile();

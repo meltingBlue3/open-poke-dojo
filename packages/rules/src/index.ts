@@ -73,3 +73,6 @@ export function validateDeckForFormat(
     noOrdinaryBasic,
   };
 }
+export type * from "./admission/types.js";
+export { assessDeck } from "./admission/deck.js";
+export { assessPair, publicPairDecision } from "./admission/pair.js";

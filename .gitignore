@@ -4,6 +4,7 @@ node_modules/
 
 # Build & tool caches
 dist/
+apps/web/dist-verification/
 build/
 .turbo/
 .vite/

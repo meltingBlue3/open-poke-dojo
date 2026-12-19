@@ -17,7 +17,7 @@ import {
 } from "@open-poke-dojo/engine";
 
 import { validateDeck } from "@open-poke-dojo/rules";
-import { stage3Content } from "@open-poke-dojo/cards";
+import { stage3Content } from "@open-poke-dojo/cards/verification";
 import { command, opening, step, currentPrompt, permutation, trainerAction } from "../src/index.js";
 import {
   challenge,

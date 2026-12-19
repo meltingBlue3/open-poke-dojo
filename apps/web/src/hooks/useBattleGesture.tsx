@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { CARD_CATALOG } from "@open-poke-dojo/cards";
+import { CARD_CATALOG } from "@open-poke-dojo/cards/verification";
 import { CardFace } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
 

@@ -22,7 +22,7 @@ import {
   type SeatId,
   type EffectNode,
 } from "@open-poke-dojo/engine";
-import { stage3Content as bundle } from "@open-poke-dojo/cards";
+import { stage3Content as bundle } from "@open-poke-dojo/cards/verification";
 import { validateDeck } from "@open-poke-dojo/rules";
 import {
   example,

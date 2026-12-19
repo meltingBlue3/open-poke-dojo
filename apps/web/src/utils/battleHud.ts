@@ -1,4 +1,4 @@
-import { CARD_CATALOG, standardPlayableContent } from "@open-poke-dojo/cards";
+import { CARD_CATALOG, standardPlayableContent } from "@open-poke-dojo/cards/verification";
 import type { CardInPlayHud, SpecialStatusKind } from "@open-poke-dojo/ui";
 
 export interface ProjectedEntityShape {

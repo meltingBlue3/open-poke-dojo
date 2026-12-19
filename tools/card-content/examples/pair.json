@@ -1,0 +1,23 @@
+{
+  "context": {
+    "region": "CN",
+    "language": "zh-CN",
+    "mode": "solo_mirror",
+    "format": "standard",
+    "at": "2026-12-19T00:00:00.000Z"
+  },
+  "A": {
+    "catalogNamespace": "fixture/starter",
+    "cards": [
+      { "printId": 209, "count": 1 },
+      { "printId": 1, "count": 59 }
+    ]
+  },
+  "B": {
+    "catalogNamespace": "fixture/starter",
+    "cards": [
+      { "printId": 209, "count": 1 },
+      { "printId": 1, "count": 59 }
+    ]
+  }
+}

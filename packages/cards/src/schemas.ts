@@ -48,6 +48,15 @@ export const HandoffGateResultSchema = z
   );
 export type HandoffGateResult = z.infer<typeof HandoffGateResultSchema>;
 
+export const PipelineMaterialsSchema = z.strictObject({
+  "02-raw-index.jsonl": sha256,
+  "03-print-archives.jsonl": sha256,
+  "04-source-fragments.jsonl": sha256,
+  "05-reverse-dependencies.jsonl": sha256,
+  "06-issues-and-decisions.json": sha256,
+  "07-reconciliation-handoff.json": sha256,
+});
+
 export const PipelineBatchManifestSchema = z
   .object({
     batchId: z.string().min(1),
@@ -61,30 +70,20 @@ export const PipelineBatchManifestSchema = z
     language: z.string().min(1),
     cleaningRulesVersion: z.string().min(1),
     correctionsVersion: z.string().min(1),
-    digests: z.object({
+    digests: z.strictObject({
       printIdsSha256: sha256,
       projection09Sha256: sha256,
       sevenColumnSha256: sha256,
       candidateArchiveSha256: sha256,
     }),
-    verdicts: z.object({
+    verdicts: z.strictObject({
       batchIntegrity: BatchIntegrityVerdictSchema,
       ruleAdmission: RuleAdmissionStatusSchema,
       readyForAuthoringPrints: z.number().int().nonnegative(),
       reviewOrRejectOnlyPrints: z.number().int().nonnegative(),
       withdrawnPrints: z.number().int().nonnegative(),
     }),
-    materials: z
-      .object({
-        "02-raw-index.jsonl": sha256,
-        "03-print-archives.jsonl": sha256,
-        "04-source-fragments.jsonl": sha256,
-        "05-reverse-dependencies.jsonl": sha256,
-        "06-issues-and-decisions.json": sha256,
-        "07-reconciliation-handoff.json": sha256,
-      })
-      .strict()
-      .optional(),
+    materials: PipelineMaterialsSchema.optional(),
     gates: z.array(HandoffGateResultSchema).length(HandoffGateNameSchema.options.length),
   })
   .strict()

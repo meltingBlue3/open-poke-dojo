@@ -1,14 +1,17 @@
 import fs from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PipelineBatchManifestSchema } from "@open-poke-dojo/cards";
+import { readConfirmedSource } from "../src/index.js";
 import { artifactDirectory } from "../src/artifacts.js";
 import * as lineage from "../src/lineage.js";
 import { AtomicHandoffStore } from "../src/handoff.js";
 import { runCardPipeline, writeBatchArtifacts } from "../src/pipeline.js";
-import { digestRows } from "../src/proof.js";
+import { digest, digestRows } from "../src/proof.js";
 import { DEFAULT_AUDITED_DECISIONS } from "../src/decisions.js";
 import type { PipelineResult, RawCardRow, SourceScopeDeclaration } from "../src/types.js";
 import {
@@ -431,3 +434,167 @@ describe("spec 13 durable publication and recovery", () => {
     expect(store.loadBatch().archives).toEqual(fresh.archives);
   });
 });
+
+describe("spec 12 read-only intake", () => {
+  it("CP01 reads a named confirmation and preserves rollback provenance with the same 04 bytes", () => {
+    const one = submit(candidate([gxRow(), insuranceRow()])).record!;
+    const two = submit(
+      candidate([gxRow(), insuranceRow(), hp(80)], store.loadBatch(one.batchId)),
+      "second",
+    ).record!;
+    const three = store.rollbackToBatch({
+      handoffId: "third",
+      targetBatchId: one.batchId,
+      expectedPredecessorBatchId: two.batchId,
+      confirmedAt,
+      review: { reviewer: "test", reason: "restore", targetDigest: one.manifestSha256 },
+    }).record!;
+    const before = fs.readFileSync(path.join(root, "handoffs.sqlite3"));
+    const a = readConfirmedSource(root, one.batchId, one.manifestSha256);
+    const b = readConfirmedSource(root, three.batchId, one.manifestSha256);
+    expect(a.receipt).toEqual(one);
+    expect(b.receipt).toEqual(three);
+    expect(b.manifest).toEqual(a.manifest);
+    expect(b.manifest.batchId).toBe(one.batchId);
+    expect(b.receipt.batchId).not.toBe(b.manifest.batchId);
+    expect(b.printIds).toEqual([1716, 12402]);
+    expect(b.readPrint(1716).lineage).toEqual(a.readPrint(1716).lineage);
+    expect(b.readPrint(1716).lineage.slots[2]).toMatchObject({
+      sourceFieldPath: "detail.abilityItemList[3]",
+      originalOrder: 3,
+    });
+    expect(b.readPrint(1716).lineage.corrections.length).toBeGreaterThan(0);
+    expect(b.readPrint(12402).lineage.segments.length).toBeGreaterThan(1);
+    expect(() => b.readPrint(15283)).toThrow(/15283/);
+    expect(fs.readFileSync(path.join(root, "handoffs.sqlite3")).equals(before)).toBe(true);
+    expect(store.getCurrentBatchId()).toBe(three.batchId);
+    expect(store.getPending()).toHaveLength(3);
+  });
+});
+
+it("CP02 rejects missing 04 and swapped 03 with unchanged counts, keeping a prior read detached", () => {
+  const a = submit(candidate([hp(80)])).record!;
+  const b = submit(candidate([hp(90)], store.loadBatch(a.batchId)), "other").record!;
+  const source = readConfirmedSource(root, a.batchId, a.manifestSha256);
+  const dir = artifactDirectory(root, a.batchId);
+  fs.copyFileSync(
+    path.join(artifactDirectory(root, b.batchId), "03-print-archives.jsonl"),
+    path.join(dir, "03-print-archives.jsonl"),
+  );
+  expect(() => readConfirmedSource(root, a.batchId, a.manifestSha256)).toThrow(/03-print-archives/);
+  const print = source.readPrint(readerRow().id);
+  expect(print.archive.baseFacts.hp).toBe(80);
+  expect(Object.isFrozen(print.lineage.slots)).toBe(true);
+  fs.unlinkSync(path.join(artifactDirectory(root, b.batchId), "04-source-fragments.jsonl"));
+  expect(() => readConfirmedSource(root, b.batchId, b.manifestSha256)).toThrow(
+    /04-source-fragments/,
+  );
+});
+
+it("CP03 never creates storage or accepts an unstamped candidate, invalid locator or implicit head", () => {
+  const r = candidate([hp(80)]);
+  writeBatchArtifacts(r, root);
+  const id = r.manifest.batchId;
+  const sha = "f".repeat(64);
+  const empty = path.join(root, "absent");
+  expect(() => readConfirmedSource(empty, id, sha)).toThrow();
+  expect(fs.existsSync(empty)).toBe(false);
+  expect(() => readConfirmedSource(root, id, sha)).toThrow(/Missing confirmation/);
+  const receipt = submit(r).record!;
+  for (const [key, expected] of [
+    [id, sha],
+    ["", receipt.manifestSha256],
+    [id, ""],
+    ["../" + id, receipt.manifestSha256],
+  ] as const) {
+    expect(() => readConfirmedSource(root, key, expected)).toThrow();
+  }
+  const validation = runCardPipeline({ rawRows: [hp(80)], scope });
+  writeBatchArtifacts(validation, root);
+  expect(() => readConfirmedSource(root, validation.manifest.batchId, sha)).toThrow();
+  expect(store.getCurrentBatchId()).toBe(id);
+});
+
+it.each([false, "true", 1])(
+  "CP04 refuses inconsistent 07 canHandoff=%j even with matching hashes",
+  (value) => {
+    const r = submit(candidate([hp(80)])).record!;
+    const dir = artifactDirectory(root, r.batchId);
+    function corrupt(name: string, change: (data: Record<string, unknown>) => void) {
+      const file = path.join(dir, name),
+        data = JSON.parse(fs.readFileSync(file, "utf8"));
+      change(data);
+      const bytes = JSON.stringify(data) + "\n";
+      fs.writeFileSync(file, bytes);
+      return createHash("sha256").update(bytes).digest("hex");
+    }
+    const name = "07-reconciliation-handoff.json";
+    const report = corrupt(name, (data) => {
+      data.canHandoff = value;
+    });
+    const sha = corrupt("01-batch-manifest.json", (data) => {
+      (data.materials as Record<string, string>)[name] = report;
+    });
+    const db = new DatabaseSync(path.join(root, "handoffs.sqlite3"));
+    try {
+      db.prepare("UPDATE handoffs SET receipt=?, request_digest=? WHERE batch_id=?").run(
+        JSON.stringify({ ...r, manifestSha256: sha }),
+        digest(["normal", r.batchId, null, sha]),
+        r.batchId,
+      );
+    } finally {
+      db.close();
+    }
+    expect(() => readConfirmedSource(root, r.batchId, sha)).toThrow(/07-reconciliation/);
+  },
+);
+
+it("CP01 rejects a forged rollback delta against the actual predecessor", () => {
+  const one = submit(candidate([hp(80)])).record!;
+  const two = submit(candidate([hp(90)], store.loadBatch(one.batchId)), "second").record!;
+  const rollback = store.rollbackToBatch({
+    handoffId: "restore",
+    targetBatchId: one.batchId,
+    expectedPredecessorBatchId: two.batchId,
+    confirmedAt,
+    review: { reviewer: "test", reason: "restore", targetDigest: one.manifestSha256 },
+  }).record!;
+  expect(rollback.changes.changedPrintIds).toEqual([readerRow().id]);
+  const db = new DatabaseSync(path.join(root, "handoffs.sqlite3"));
+  try {
+    const forged = { ...rollback, changes: { ...rollback.changes, changedPrintIds: [] } };
+    db.prepare("UPDATE handoffs SET receipt=? WHERE batch_id=?").run(
+      JSON.stringify(forged),
+      rollback.batchId,
+    );
+  } finally {
+    db.close();
+  }
+  expect(() => readConfirmedSource(root, rollback.batchId, one.manifestSha256)).toThrow(
+    /rollback evidence/,
+  );
+  expect(readConfirmedSource(root, one.batchId, one.manifestSha256).receipt).toEqual(one);
+});
+
+it.each(["reviewer", "reason", "changes"] as const)(
+  "CP03 normal receipt refuses tampered %s even with original material",
+  (field) => {
+    const receipt = submit(candidate([hp(80)])).record!;
+    const forged = {
+      ...receipt,
+      [field]: field === "changes" ? { ...receipt.changes, addedPrintIds: [999] } : "other",
+    };
+    const db = new DatabaseSync(path.join(root, "handoffs.sqlite3"));
+    try {
+      db.prepare("UPDATE handoffs SET receipt=? WHERE batch_id=?").run(
+        JSON.stringify(forged),
+        receipt.batchId,
+      );
+    } finally {
+      db.close();
+    }
+    expect(() => readConfirmedSource(root, receipt.batchId, receipt.manifestSha256)).toThrow(
+      /confirmation evidence/,
+    );
+  },
+);

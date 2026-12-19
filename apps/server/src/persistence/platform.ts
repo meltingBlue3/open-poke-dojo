@@ -11,7 +11,7 @@ import {
   type DojoDatabase,
 } from "@open-poke-dojo/database";
 import * as P from "@open-poke-dojo/protocol";
-import { standardPlayableContent, exportDeckCode } from "@open-poke-dojo/cards";
+import { standardPlayableContent, exportDeckCode } from "@open-poke-dojo/cards/verification";
 import { standardRuleset, validateDeckForFormat } from "@open-poke-dojo/rules";
 import { fail, deckKey, profile, type Identity, type Presence } from "../sessions/auth.js";
 export const validate = (d: Pick<P.DeckRecord, "cards" | "format">) =>

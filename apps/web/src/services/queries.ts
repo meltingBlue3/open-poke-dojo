@@ -1,5 +1,6 @@
 import { QueryClient, useQuery } from "@tanstack/react-query";
-import { CARD_CATALOG, type CardCatalogEntry } from "@open-poke-dojo/cards";
+import { type CardCatalogEntry } from "@open-poke-dojo/cards";
+import { CARD_CATALOG } from "@open-poke-dojo/cards/verification";
 import { useDojoStore } from "./dojoStore";
 
 export const dojoQueryClient = new QueryClient({

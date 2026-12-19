@@ -9,10 +9,10 @@ import {
   type MatchConfig,
 } from "@open-poke-dojo/engine";
 import { standardRuleset } from "@open-poke-dojo/rules";
-import { standardPlayableContent } from "@open-poke-dojo/cards";
-import { chooseObserverInput, type Difficulty } from "./ai.js";
+import { chooseObserverInput, policyFacts, type Difficulty } from "./ai.js";
 export interface SimulationOptions extends Partial<MatchConfig> {
   decks: MatchConfig["decks"];
+  content: MatchConfig["content"];
   format?: "standard" | "expanded";
   seed: number;
   difficulty?: Difficulty;
@@ -35,11 +35,13 @@ export function runSimulatedMatch({
   matchId = "simulation",
   rules = standardRuleset,
   format = rules.format ?? "standard",
-  content = standardPlayableContent,
+  content,
   difficulty = "tactical",
   maxCommits = 500,
   random = { version: "xoshiro128ss-v1", seed: splitMixSeed(seed) },
 }: SimulationOptions) {
+  if (!content) throw Error("content required");
+  const facts = policyFacts(content);
   const streams = policyStreams(seed);
   if (rules.format && rules.format !== format) throw Error("format mismatch");
   const opening = createMatch({ decks, matchId, rules: { ...rules, format }, content, random });
@@ -65,7 +67,7 @@ export function runSimulatedMatch({
           : next.group.prompts.find((p) => !next.group.sealed[p.seat])!.seat;
       const view = readMatch(state, { role: "player", seat: actorSeat });
       if (!("actions" in view)) throw Error("invalid role");
-      const payload = chooseObserverInput(view, actorSeat, difficulty, streams[actorSeat]);
+      const payload = chooseObserverInput(view, actorSeat, difficulty, streams[actorSeat], facts);
       if (payload.type === "auto_continue") throw Error("invalid action");
       input =
         payload.type === "action"

@@ -170,3 +170,13 @@ export function auditContentBundle(
     }
   return { ok: !errors.length, errors };
 }
+export {
+  verifyCandidate,
+  recheckEvidence,
+  evidenceCoverage,
+  type EvidenceFiles,
+  type EvidencePin,
+  type VerificationRun,
+} from "./verification/verify.js";
+export type { ConfirmedSource } from "./verification/profile.js";
+export { assessVerifiedPair, type PairInput } from "./verification/assess.js";

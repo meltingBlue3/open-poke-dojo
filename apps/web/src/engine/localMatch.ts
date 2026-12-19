@@ -10,13 +10,8 @@ import {
   type SeatId,
 } from "@open-poke-dojo/engine";
 import { standardRuleset } from "@open-poke-dojo/rules";
-import {
-  CARD_CATALOG,
-  expandDeck,
-  standardPlayableContent,
-  type DeckCardEntry,
-  type Format,
-} from "@open-poke-dojo/cards";
+import { expandDeck, type DeckCardEntry, type Format } from "@open-poke-dojo/cards";
+import { CARD_CATALOG, standardPlayableContent } from "@open-poke-dojo/cards/verification";
 import {
   buildBattleViewEnvelope,
   ClientCommandEnvelopeSchema,
@@ -27,7 +22,7 @@ import {
   type MatchMode,
   type ReplayTurnSummary,
 } from "@open-poke-dojo/protocol";
-import { chooseObserverInput, type Difficulty } from "@open-poke-dojo/simulator";
+import { policyFacts, chooseObserverInput, type Difficulty } from "@open-poke-dojo/simulator";
 
 export interface BattleLogEntry {
   id: string;
@@ -471,7 +466,13 @@ export class LocalMatchController {
       if (!("actions" in viewB) || (!viewB.prompt && viewB.actions.length === 0)) {
         return { stepped: false, snapshot: this.getSnapshot() };
       }
-      const payload = chooseObserverInput(viewB, "B", this.aiDifficulty, this.rngB);
+      const payload = chooseObserverInput(
+        viewB,
+        "B",
+        this.aiDifficulty,
+        this.rngB,
+        policyFacts(this.state.config.content),
+      );
       if (payload.type === "auto_continue") {
         throw new Error("AI 决策返回了无效系统指令");
       }

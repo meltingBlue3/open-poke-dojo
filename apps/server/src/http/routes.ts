@@ -2,7 +2,7 @@ import { verify } from "../rooms/recovery.js";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import * as P from "@open-poke-dojo/protocol";
-import { CARD_CATALOG, parseDeckCode } from "@open-poke-dojo/cards";
+import { parseDeckCode } from "@open-poke-dojo/cards/verification";
 import { fail, type authService } from "../sessions/auth.js";
 import { validate, type Platform } from "../persistence/platform.js";
 import { personal, type IO } from "../realtime/socket.js";
@@ -11,7 +11,7 @@ import type { Coordinator } from "../rooms/coordinator.js";
 import { meta, timeline } from "../rooms/summary.js";
 function importCards(code: string) {
   try {
-    if (code.startsWith("OPD1-")) return parseDeckCode(code, CARD_CATALOG);
+    if (code.startsWith("OPD1-")) return parseDeckCode(code);
     if (code.startsWith("{") || code.startsWith("[")) {
       const parsed = JSON.parse(code);
       return Array.isArray(parsed) ? parsed : parsed.cards;

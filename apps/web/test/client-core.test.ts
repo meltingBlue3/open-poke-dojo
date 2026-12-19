@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
-import {
-  PRESET_DECKS,
-  expandDeck,
-  simulateTestHand,
-  standardPlayableContent,
-} from "@open-poke-dojo/cards";
-import { chooseObserverInput } from "@open-poke-dojo/simulator";
+import { expandDeck, simulateTestHand } from "@open-poke-dojo/cards";
+import { PRESET_DECKS, standardPlayableContent } from "@open-poke-dojo/cards/verification";
+import { chooseObserverInput, policyFacts } from "@open-poke-dojo/simulator";
 import { splitMixSeed, xoshiro128ss, type Decision } from "@open-poke-dojo/engine";
 import { LocalMatchController } from "../src/engine/localMatch";
 import { buildHudFromProjectedEntity } from "../src/utils/battleHud";
@@ -262,7 +258,13 @@ describe("Open Poke Dojo client hardening & engine boundary unit tests", () => {
       if (snap.ended) break;
 
       if (snap.envelope.prompt || snap.envelope.legalActions.length > 0) {
-        const payload = chooseObserverInput(snap.envelope.view, "A", "tactical", rngA);
+        const payload = chooseObserverInput(
+          snap.envelope.view,
+          "A",
+          "tactical",
+          rngA,
+          policyFacts(standardPlayableContent),
+        );
         if (payload.type === "action") {
           const ack = ctrl.submitCommand("A", {
             matchId: snap.matchId,

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CARD_CATALOG } from "@open-poke-dojo/cards";
+import { CARD_CATALOG } from "@open-poke-dojo/cards/verification";
 import { CardFace } from "@open-poke-dojo/ui";
 import { formatReplayTimelineHighlights, useDojoStore } from "../services/dojoStore";
 import { useIsMobile } from "../hooks/useViewport";

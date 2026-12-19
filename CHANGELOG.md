@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Stage 7.1 第二批支持[独立验证、跨进程证据复验和双边准入](docs/how-to/build-card-content.md#independent)。新增支付实体、短暂投影差异、授权修订和三方取得条件反例。正式入口保持关闭。
+
+- Stage 7.1 新增[离线内容包工具](docs/how-to/build-card-content.md)，支持按指定回执核查来源、冻结候选、校验规范字节和验证记录。三张隔离样本可执行私有检索与六回合单局。
+
 - 建立项目初始文档体系（遵循 Diátaxis 四象限、SSoT、Docs-as-Code 与人机双受众渐进式披露原则）。
 - 新增仓库治理与入口文档：`README.md`、`AGENTS.md`、`CONTEXT.md`、`CONTRIBUTING.md`、`SECURITY.md` 与 `.github/PULL_REQUEST_TEMPLATE.md`。
 - 新增 5 篇原理解释文档，系统沉淀系统架构、对战规则引擎（v1.2）、离线卡牌数据管线与内容包、产品与双端 UI 设计以及 7 层测试验证体系。
@@ -18,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 归档完整 Layer 3 规则与数据规范全集（`docs/specs/battle-rules/`，`00–13` 共 40 份 Markdown 文档、9 份基线 JSON/历史归档与可筛选 `09-卡牌规则覆盖矩阵.xlsx`），包含定稿后的第 13 份卡牌数据管线与自动化清洗规范及 40 组验收样本（`P01–P40`）。
 - 完成 Stage 0 工程初始化：建立 `pnpm + Turborepo + TypeScript + ESLint + Prettier + Vitest` Monorepo、`MIT LICENSE`、`packages/engine` 领域身份边界、`packages/cards` 不可变批次/内容包 Zod 契约、`.github/workflows/ci.yml` 及 `scripts/check-docs.mjs` + `markdownlint-cli2` 文档 CI 门禁。
 - 新增 `tools/card-import` 离线工具，只读提取 WishLab SQLite 快照，生成清洗材料并支持 09 对账。
+
+### Changed
+
+- 验证卡池、预置卡组和旧分享码迁至 `@open-poke-dojo/cards/verification`。模拟器必须传入内容，机器人从当局印刷读取公开属性。正式 Web 构建不载入样本，服务端默认拒绝无批准内容的启动。开发和测试保留验证模式。
 
 ### Fixed
 

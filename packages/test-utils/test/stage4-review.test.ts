@@ -11,21 +11,20 @@ import {
   type MatchState,
 } from "@open-poke-dojo/engine";
 import { standardRuleset, validateDeckForFormat } from "@open-poke-dojo/rules";
+import { expandDeck, simulateTestHand, runTestHandStats } from "@open-poke-dojo/cards";
 import {
   standardPlayableContent as content,
   stage3Content,
   CARD_CATALOG,
   PRESET_DECKS,
-  expandDeck,
   parseDeckCode,
   exportDeckCode,
-  simulateTestHand,
-  runTestHandStats,
-} from "@open-poke-dojo/cards";
+} from "@open-poke-dojo/cards/verification";
 import * as wire from "@open-poke-dojo/protocol";
 import {
   policyStreams,
   chooseObserverInput,
+  policyFacts,
   runSimulatedMatch,
   type ObserverView,
 } from "@open-poke-dojo/simulator";
@@ -144,7 +143,7 @@ test("direct placement filters banned cards, caps multi-picks and rejects excess
 const ids = expandDeck(PRESET_DECKS[0]!.cards);
 test("format binds simulator and engine admission, verification prints are unavailable", () => {
   const decks = { A: ids, B: expandDeck(PRESET_DECKS[3]!.cards) };
-  const options = { decks, seed: 1, maxCommits: 0 };
+  const options = { content, decks, seed: 1, maxCommits: 0 };
   expect(() => runSimulatedMatch(options)).toThrow("invalid deck");
   const { state } = runSimulatedMatch({ ...options, format: "expanded" });
   expect(state.config.rules.format).toBe("expanded");
@@ -196,7 +195,8 @@ test("opening choice varies, seat policy consumption is independent", () => {
   const holders = Array.from(
     { length: 20 },
     (_, seed) =>
-      runSimulatedMatch({ seed, decks: { A: ids, B: ids }, maxCommits: 0 }).state.choiceHolder,
+      runSimulatedMatch({ content, seed, decks: { A: ids, B: ids }, maxCommits: 0 }).state
+        .choiceHolder,
   );
   expect(new Set(holders).size).toBe(2);
   function decide(two: boolean) {
@@ -204,12 +204,18 @@ test("opening choice varies, seat policy consumption is independent", () => {
     const streams = policyStreams(10);
     const a = readMatch(state, { role: "player", seat: "A" });
     if (!("actions" in a)) throw Error();
-    chooseObserverInput(a, "A", "beginner", streams.A);
+    chooseObserverInput(a, "A", "beginner", streams.A, policyFacts(state.config.content));
     const b = readMatch(pass(state), { role: "player", seat: "B" });
     if (!("actions" in b)) throw Error();
     return {
       view: b,
-      decision: chooseObserverInput(b, "B", "beginner", streams.B),
+      decision: chooseObserverInput(
+        b,
+        "B",
+        "beginner",
+        streams.B,
+        policyFacts(state.config.content),
+      ),
       sample: streams.B(),
     };
   }
@@ -217,7 +223,7 @@ test("opening choice varies, seat policy consumption is independent", () => {
 });
 test("draft bounds apply before expansion and across import and wire", () => {
   for (const cards of [[], [{ printId: 1, count: 60 }]]) {
-    expect(parseDeckCode(exportDeckCode(cards), CARD_CATALOG)).toEqual(cards);
+    expect(parseDeckCode(exportDeckCode(cards))).toEqual(cards);
     wire.ImportDeckResponseSchema.parse({ cards, format: "standard" });
   }
   for (const cards of [
@@ -234,7 +240,7 @@ test("draft bounds apply before expansion and across import and wire", () => {
     expect(() => expandDeck(cards)).toThrow();
     expect(() => exportDeckCode(cards)).toThrow();
     expect(() =>
-      parseDeckCode("OPD1-" + cards.map((c) => c.printId + "x" + c.count).join("-"), CARD_CATALOG),
+      parseDeckCode("OPD1-" + cards.map((c) => c.printId + "x" + c.count).join("-")),
     ).toThrow();
     expect(
       wire.CreateDeckRequestSchema.safeParse({ name: "draft", cards, format: "standard" }).success,

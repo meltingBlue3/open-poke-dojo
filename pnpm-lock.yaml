@@ -240,6 +240,25 @@ importers:
         specifier: ^19.0.0
         version: 19.3.1(react@19.3.1)
 
+  tools/card-content:
+    dependencies:
+      '@open-poke-dojo/card-import':
+        specifier: workspace:*
+        version: link:../card-import
+      '@open-poke-dojo/cards':
+        specifier: workspace:*
+        version: link:../../packages/cards
+      '@open-poke-dojo/rule-audit':
+        specifier: workspace:*
+        version: link:../rule-audit
+      zod:
+        specifier: ^3.24.2
+        version: 3.25.76
+    devDependencies:
+      '@open-poke-dojo/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
+
   tools/card-import:
     dependencies:
       '@open-poke-dojo/cards':
@@ -266,9 +285,6 @@ importers:
 
   tools/simulator:
     dependencies:
-      '@open-poke-dojo/cards':
-        specifier: workspace:*
-        version: link:../../packages/cards
       '@open-poke-dojo/engine':
         specifier: workspace:*
         version: link:../../packages/engine

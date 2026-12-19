@@ -1,7 +1,7 @@
 ---
 owner: card-data
 status: design-baseline
-last_reviewed: 2026-12-17
+last_reviewed: 2026-12-19
 ---
 
 # 卡牌数据管线与内容包设计说明
@@ -107,6 +107,8 @@ flowchart LR
 ---
 
 ## 4. 不可变卡牌内容包架构
+
+[Stage 7.1 工程方案](stage-7-1-content-packages.md)说明从 13 指定回执到 12 候选、11 单局绑定的设计。[离线工具](../how-to/build-card-content.md)已支持回执读取、首批编制与候选复读，线上开局绑定尚未接入。[格式契约](../reference/content-package-format.md)明确清单与摘要，[运行契约](../reference/content-package-runtime.md)明确批准、开局和恢复。现有本地验证卡池不能据此取得正式用途。
 
 经过清洗批次交接与人工规则编制后，面向引擎交付的**内容包（Content Package）**拆分为三份相互引用但职责隔离的不可变清单：
 

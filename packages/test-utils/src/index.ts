@@ -1,4 +1,4 @@
-import { verificationContent } from "@open-poke-dojo/cards";
+import { verificationContent } from "@open-poke-dojo/cards/verification";
 import { standardRuleset } from "@open-poke-dojo/rules";
 import {
   advanceMatch,

@@ -2,13 +2,12 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Action, Decision, SeatId } from "@open-poke-dojo/engine";
 import {
-  CARD_CATALOG,
-  PRESET_DECKS,
   validDraft,
   type CardCatalogEntry,
   type DeckCardEntry,
   type Format,
 } from "@open-poke-dojo/cards";
+import { CARD_CATALOG, PRESET_DECKS } from "@open-poke-dojo/cards/verification";
 import type {
   BattleViewEnvelope,
   ClientCommandEnvelope,

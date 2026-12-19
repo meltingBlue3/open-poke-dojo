@@ -1,14 +1,13 @@
 import { byShowcase } from "../cardImages";
 import { useMemo, useState } from "react";
 import {
-  CARD_CATALOG,
   drawNextTestCard,
   expandDeck,
   runTestHandStats,
   simulateTestHand,
-  standardPlayableContent,
   type Format,
 } from "@open-poke-dojo/cards";
+import { CARD_CATALOG, standardPlayableContent } from "@open-poke-dojo/cards/verification";
 import { CardBackSvg, CardFace, UiIcon, EnergyIcon, getAttributeMeta } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
 import { useCatalogQuery, useDecksQuery } from "../services/queries";

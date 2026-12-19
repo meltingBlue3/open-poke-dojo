@@ -11,3 +11,4 @@ export { readersOfFact } from "./dependencies.js";
 export { buildLineage } from "./lineage.js";
 export { parseDecisions } from "./decision-input.js";
 export { SourceScopeSchema } from "./scope.js";
+export { readConfirmedSource, type ConfirmedSource } from "./confirmed-source.js";

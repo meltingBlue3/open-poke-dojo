@@ -12,9 +12,15 @@ import {
   type AdvanceInput,
 } from "@open-poke-dojo/engine";
 import * as P from "@open-poke-dojo/protocol";
-import { chooseObserverInput, policyStreams, type Difficulty } from "@open-poke-dojo/simulator";
+import {
+  policyFacts,
+  chooseObserverInput,
+  policyStreams,
+  type Difficulty,
+} from "@open-poke-dojo/simulator";
 import { standardRuleset } from "@open-poke-dojo/rules";
-import { expandDeck, standardPlayableContent } from "@open-poke-dojo/cards";
+import { expandDeck } from "@open-poke-dojo/cards";
+import { standardPlayableContent } from "@open-poke-dojo/cards/verification";
 import { fail, type Identity } from "../sessions/auth.js";
 import { Clock, acting, type TimerConfig } from "./timers.js";
 import { meta, publicEvents, result, seatFor, type PublicEvent } from "./summary.js";
@@ -294,6 +300,7 @@ export function coordinator(database: DojoDatabase, options: Options, send: Deli
           "B",
           row.aiDifficulty === "beginner" ? "beginner" : "tactical",
           policyStreams(view.observerVersion).B,
+          policyFacts(row.stateSnapshot.config.content),
         );
         const reply = await submitCommand(row.id, "B", {
           matchId: row.id,

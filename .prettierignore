@@ -1,4 +1,5 @@
 dist/
+apps/web/dist-verification/
 node_modules/
 .turbo/
 coverage/

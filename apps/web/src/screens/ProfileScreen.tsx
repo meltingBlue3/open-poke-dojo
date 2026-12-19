@@ -1,6 +1,6 @@
 import { PracticeStats } from "../components/PracticeStats";
 import { useEffect, useState } from "react";
-import { CARD_CATALOG } from "@open-poke-dojo/cards";
+import { CARD_CATALOG } from "@open-poke-dojo/cards/verification";
 import type { MatchMode } from "@open-poke-dojo/protocol";
 import {
   AVATAR_OPTIONS,

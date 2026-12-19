@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Decision, PlayerPrompt, SeatId } from "@open-poke-dojo/engine";
-import { CARD_CATALOG } from "@open-poke-dojo/cards";
+import { CARD_CATALOG } from "@open-poke-dojo/cards/verification";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { CardBackSvg, CardFace, UiIcon } from "@open-poke-dojo/ui";
 

@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import fs from "node:fs";
 import path from "node:path";
 import { PipelineBatchManifestSchema, type PipelineBatchManifest } from "@open-poke-dojo/cards";
 import { buildLineage } from "./lineage.js";
 import { assertIssued, archiveDigest, digestRows, recordVerifiedRead } from "./proof.js";
-import { freezeSourceSnapshot, sha256Hex } from "./snapshot.js";
+import { freezeSourceSnapshot } from "./snapshot.js";
 import type {
   PipelineResult,
   RawCardRow,
@@ -69,18 +70,24 @@ function fileDigest(file: string): string {
   return hash.digest("hex");
 }
 
-export function verifyMaterials(
+function readManifest(
   directory: string,
   expected?: string,
 ): { manifest: PipelineBatchManifest; manifestSha256: string } {
-  const raw = fs.readFileSync(path.join(directory, manifestFile), "utf8");
-  const manifestSha256 = sha256Hex(raw);
+  const bytes = fs.readFileSync(path.join(directory, manifestFile));
+  const manifestSha256 = createHash("sha256").update(bytes).digest("hex");
   if (expected !== undefined && manifestSha256 !== expected)
-    throw new Error("Manifest digest mismatch");
-  const manifest = PipelineBatchManifestSchema.parse(JSON.parse(raw));
+    throw new Error("Manifest digest mismatch: " + manifestFile);
+  const manifest = PipelineBatchManifestSchema.parse(decodeJson(bytes, manifestFile));
   const { materials } = manifest;
   if (!materials || Object.keys(materials).length !== files.length)
-    throw new Error("Incomplete material list");
+    throw new Error("Incomplete material list: " + manifestFile);
+  return { manifest, manifestSha256 };
+}
+
+export function verifyMaterials(directory: string, expected?: string) {
+  const { manifest, manifestSha256 } = readManifest(directory, expected);
+  const materials = manifest.materials!;
   for (const filename of files) {
     if (fileDigest(path.join(directory, filename)) !== materials[filename])
       throw new Error("Material digest mismatch: " + filename);
@@ -96,7 +103,7 @@ export function* sourceFragments(
   }
 }
 
-function* rawRecords(r: PipelineResult) {
+function* rawRecords(r: Pick<PipelineResult, "snapshot">) {
   for (const rec of r.snapshot.records) {
     yield {
       printId: rec.printId,
@@ -186,11 +193,25 @@ export function writeBatchArtifacts(result: PipelineResult, base: string): strin
   return stageArtifacts(result, base).directory;
 }
 
-function readJson<T>(dir: string, name: MaterialName): T {
-  return JSON.parse(fs.readFileSync(path.join(dir, name), "utf8")) as T;
+function decodeJson(bytes: Uint8Array, name: string): unknown {
+  try {
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch {
+    throw Error("Invalid JSON: " + name);
+  }
 }
 
-function readLines<T>(dir: string, name: MaterialName): T[] {
+// Verify the actual bytes consumed. A check followed by a second open is
+// not enough when a path can be replaced between reads.
+function readJson<T>(dir: string, name: MaterialName, materials: Materials): T {
+  const bytes = fs.readFileSync(path.join(dir, name));
+  if (createHash("sha256").update(bytes).digest("hex") !== materials[name])
+    throw Error("Material digest mismatch: " + name);
+  return decodeJson(bytes, name) as T;
+}
+
+function readLines<T>(dir: string, name: MaterialName, materials: Materials): T[] {
+  const hash = createHash("sha256");
   const rows: T[] = [];
   const fd = fs.openSync(path.join(dir, name), "r");
   const decoder = new TextDecoder("utf-8", { fatal: true });
@@ -198,14 +219,18 @@ function readLines<T>(dir: string, name: MaterialName): T[] {
   let rest = "";
   try {
     for (let n = fs.readSync(fd, chunk); n > 0; n = fs.readSync(fd, chunk)) {
+      hash.update(chunk.subarray(0, n));
       const parts = (rest + decoder.decode(chunk.subarray(0, n), { stream: true })).split("\n");
       rest = parts.pop()!;
       for (const line of parts) rows.push(JSON.parse(line) as T);
     }
     if (rest + decoder.decode()) throw new Error("Incomplete JSONL record: " + name);
+  } catch (cause) {
+    throw Error("Invalid JSONL: " + name, { cause });
   } finally {
     fs.closeSync(fd);
   }
+  if (hash.digest("hex") !== materials[name]) throw Error("Material digest mismatch: " + name);
   return rows;
 }
 
@@ -216,7 +241,10 @@ export function readConfirmedMaterials(
   confirmedId: string,
 ): PipelineResult {
   const dir = artifactDirectory(base, materialId);
-  const { manifest } = verifyMaterials(dir, manifestSha256);
+  const { manifest } = readManifest(dir, manifestSha256);
+  const materials = manifest.materials!;
+  if (fileDigest(path.join(dir, files[2])) !== materials[files[2]])
+    throw Error("Material digest mismatch: " + files[2]);
   if (
     manifest.batchId !== materialId ||
     manifest.purpose !== "formal" ||
@@ -227,30 +255,77 @@ export function readConfirmedMaterials(
     Pick<
       PipelineResult,
       "identities" | "verification" | "catalog" | "matrix09Check" | "dictionaryDigest"
-    > & { scope: PipelineResult["snapshot"]["scope"] }
-  >(dir, files[5]);
+    > & {
+      scope: PipelineResult["snapshot"]["scope"];
+      digests: PipelineResult["snapshot"]["digests"];
+      canHandoff: boolean;
+      nextResponsibility: string;
+      gates: PipelineResult["gates"];
+      verdicts: PipelineBatchManifest["verdicts"];
+      restrictions: unknown;
+    }
+  >(dir, files[5], materials);
   // JSON has no dictionary prototype. Restore the lookup semantics used by the
   // matrix builder so inherited keys cannot become accidental member matches.
   if (report.matrix09Check) {
     Object.setPrototypeOf(report.matrix09Check.slotMembers, null);
     Object.setPrototypeOf(report.matrix09Check.slotsByMember, null);
   }
-  const raw = readLines<{ row: RawCardRow }>(dir, files[0]);
+  const raw = readLines<{ row: RawCardRow }>(dir, files[0], materials);
   const snapshot = freezeSourceSnapshot(
     raw.map((r) => r.row),
     report.scope,
   );
-  const archives = readLines<NormalizedPrintArchive>(dir, files[1]);
-  const reverseDependencies = readLines<ReverseDependencyEdge>(dir, files[3]);
-  const { decisions, issues } = readJson<Pick<PipelineResult, "issues" | "decisions">>(
-    dir,
-    files[4],
-  );
+  const archives = readLines<NormalizedPrintArchive>(dir, files[1], materials);
+  const reverseDependencies = readLines<ReverseDependencyEdge>(dir, files[3], materials);
+  const { decisions, issues, applications } = readJson<
+    Pick<PipelineResult, "issues" | "decisions"> & { applications: unknown }
+  >(dir, files[4], materials);
+  if (
+    !isDeepStrictEqual(
+      applications,
+      archives.flatMap((a) => a.decisionApplications),
+    )
+  )
+    throw Error("Inconsistent decision applications: " + files[4]);
+  if (digestRows(rawRecords({ snapshot })) !== materials[files[0]])
+    throw Error("Inconsistent raw members: " + files[0]);
+  const { candidateArchiveSha256: archiveHash, ...sourceDigests } = manifest.digests;
+  const { attemptId, executionPlanId, sourceSnapshotId, targetMaterialId } = manifest;
+  if (
+    report.canHandoff !== true ||
+    report.nextResponsibility !== "spec_12_authoring_only" ||
+    !isDeepStrictEqual(report.identities, {
+      attemptId,
+      executionPlanId,
+      sourceSnapshotId,
+      targetMaterialId,
+      confirmedBatchId: null,
+    }) ||
+    !isDeepStrictEqual(report.digests, snapshot.digests) ||
+    !isDeepStrictEqual(sourceDigests, snapshot.digests) ||
+    !isDeepStrictEqual(report.gates, manifest.gates) ||
+    !isDeepStrictEqual(report.verdicts, manifest.verdicts) ||
+    !isDeepStrictEqual(
+      report.restrictions,
+      archives
+        .filter((a) => a.dataAvailability !== "ready_for_authoring")
+        .map((a) => ({ printId: a.printId, blockers: a.availabilityBlockers })),
+    ) ||
+    manifest.verdicts.readyForAuthoringPrints !==
+      archives.filter((a) => a.dataAvailability === "ready_for_authoring").length ||
+    manifest.verdicts.reviewOrRejectOnlyPrints !==
+      archives.filter((a) => a.dataAvailability === "review_or_reject_only").length ||
+    manifest.verdicts.withdrawnPrints !==
+      (report.verification.changeSet?.withdrawnPrintIds.length ?? 0)
+  )
+    throw Error("Inconsistent report: " + files[5]);
   if (
     snapshot.batchBlockingErrors.length ||
     manifest.sourceSnapshotId !== snapshot.sourceSnapshotId ||
     archives.length !== snapshot.records.length ||
-    archiveDigest(archives) !== manifest.digests.candidateArchiveSha256 ||
+    archives.some((a, i) => a.printId !== snapshot.records[i]?.printId) ||
+    archiveDigest(archives) !== archiveHash ||
     manifest.materials?.["04-source-fragments.jsonl"] !==
       report.verification.expectedFragmentsSha256 ||
     digestRows(reverseDependencies) !== report.verification.expectedDependenciesSha256

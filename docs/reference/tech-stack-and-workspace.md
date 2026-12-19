@@ -1,7 +1,7 @@
 ---
 owner: architecture
 status: design-baseline
-last_reviewed: 2026-12-18
+last_reviewed: 2026-12-19
 ---
 
 # 技术栈与 Monorepo 规范
@@ -48,7 +48,7 @@ last_reviewed: 2026-12-18
 
 ## 3. 规划 Monorepo 目录结构
 
-> **当前实现状态**：Stage 0–6 已完成 `apps/{web,server}`、`packages/{engine,rules,cards,protocol,database,ui,test-utils}` 与 `tools/{card-import,rule-audit,simulator}` 的落地与本地验证；`tools/replay-inspector` 保留为 Stage 7+ 按需扩展目录。
+> **当前实现状态**：Stage 0–6 已完成 `apps/{web,server}`、`packages/{engine,rules,cards,protocol,database,ui,test-utils}` 与 `tools/{card-import,rule-audit,simulator}` 的落地与本地验证。Stage 7.1 新增[离线内容包工具](../how-to/build-card-content.md)。`tools/replay-inspector` 保留为后续按需扩展目录。
 
 ```text
 open-poke-dojo/
@@ -93,8 +93,9 @@ open-poke-dojo/
 │   └── test-utils/              # 对局残局构造器、四维断言器与恢复差分测试工具
 │
 ├── tools/
-│   ├── card-import/             # 离线 8 阶段卡牌数据清洗与内容包构建
-│   ├── rule-audit/              # 卡牌规则覆盖审计与静态检查
+│   ├── card-import/             # 离线 8 阶段卡牌资料清洗与交接
+│   ├── card-content/            # 编制、冻结、证据归档与双边检查命令
+│   ├── rule-audit/              # 覆盖审计、独立引擎验证与证据复验
 │   ├── simulator/               # 批量自动对局与随机压测
 │   └── replay-inspector/        # 对局回放与伤害明细诊断工具
 │
@@ -117,7 +118,7 @@ open-poke-dojo/
 
 ## 4. 开局锁定的六类版本轴
 
-每场对局创建时将以下六个版本标识与摘要写入开局清单并持久化，对局期间不可变更：
+以下六项是正式对局的目标版本轴。现有验证局的 `cardSetVersion` 仍为样本版本串。[Stage 7.1 开局绑定](content-package-runtime.md#recovery)提出独立保存候选、批准及本局定义集合的摘要，并单独记录投影、重演比较和稳定位置表版本。
 
 | 版本轴               | 锁定对象                 | 变更影响                     |
 | :------------------- | :----------------------- | :--------------------------- |

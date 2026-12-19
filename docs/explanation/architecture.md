@@ -1,7 +1,7 @@
 ---
 owner: architecture
 status: design-baseline
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-19
 ---
 
 # 系统架构说明
@@ -69,19 +69,22 @@ flowchart TB
         Coord["对战协调层（Match Coordinator）\n单局串行队列 / 写入权 / 计时器 / 幂等去重"]
         Match["匹配与房间管理\n在线匹配 / 好友房 / AI 托管 / 观战"]
         EnginePkg["packages/engine\n纯 TypeScript 确定性规则引擎"]
-        ContentPkg["packages/rules + packages/cards\n版本化规则集与已批准内容包"]
+        ContentPkg["packages/rules + packages/cards\n版本核验与本局装配"]
 
         HTTP --> Match
         RT --> Coord
         Match --> Coord
         Coord --> EnginePkg
-        EnginePkg --> ContentPkg
+        Coord --> ContentPkg
+        ContentPkg -->|"注入本局材料"| EnginePkg
     end
 
     subgraph Data["持久化与离线管线"]
         PG[("托管 PostgreSQL\nDrizzle ORM")]
         Redis[("Redis（后期多节点引入）\nSocket.IO 适配器 / 匹配队列 / 在线状态")]
-        Tools["tools/card-import\n离线 8 阶段清洗与内容包构建"]
+        Tools["tools/card-import\n离线清洗与资料交接"]
+        Builder["tools/card-content\n候选冻结、离线证据与双边检查"]
+        Audit["tools/rule-audit\n独立预期、实测与复验"]
     end
 
     UI <-->|"HTTPS / JSON (Zod)"| HTTP
@@ -89,8 +92,14 @@ flowchart TB
     HTTP <--> PG
     Coord <-->|"单事务提交快照 + 日志"| PG
     RT -.->|"多实例扩容时"| Redis
-    Tools -->|"发布不可变内容包"| ContentPkg
+    Tools -->|"按确认回执取证"| Builder
+    Builder -->|"冻结候选与验证计划"| Audit
+    Audit -->|"按原输入运行与重演"| EnginePkg
+    Builder -.->|"受信发布入口（待接入）"| PG
+    PG -->|"原版执行材料及批准"| Coord
 ```
+
+图中正式内容链路为[Stage 7.1 设计](stage-7-1-content-packages.md)。[离线验证器](../reference/content-package-format.md#offline-evidence)调用纯规则包完成[双边检查](../reference/content-package-runtime.md#offline-admission)，不依赖对战数据库。[验证模式](../how-to/build-card-content.md#modes)继续使用历史样本。正式构建关闭开局入口，等待受信发布与存储接入。开局与旧局读取的存储选择见 [ADR 0009 提案](../adr/0009-pin-approved-content-at-match-creation.md)。
 
 **前后端共享引擎的收益**：同一份 `packages/engine` 可同时运行于 Node.js 在线权威裁决、浏览器本地练习/双边试牌/录像播放以及 Vitest 离线批量测试（见 [ADR-0002](../adr/0002-typescript-monorepo-and-react-dom-over-game-engine.md)）。在线对战中，客户端仅作合法操作提示预览，最终合法性与结果裁决永远由服务端完成。
 

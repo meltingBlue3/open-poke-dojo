@@ -3,7 +3,7 @@ import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { createDojoServer } from "../src/app.js";
 import { player, pair, play, once, selection, submit, command } from "./helpers.js";
 it("pairs online, plays setup and turns, publishes results and public replay", async () => {
-  const server = await createDojoServer();
+  const server = await createDojoServer({ contentMode: "verification" });
   try {
     const url = await server.listen(0),
       a = await player(server, url),
@@ -29,7 +29,7 @@ it("pairs online, plays setup and turns, publishes results and public replay", a
   }
 });
 it("enforces friend room spectator permission on sockets and HTTP", async () => {
-  const server = await createDojoServer();
+  const server = await createDojoServer({ contentMode: "verification" });
   try {
     const url = await server.listen(0),
       a = await player(server, url),
@@ -83,7 +83,7 @@ it("enforces friend room spectator permission on sockets and HTTP", async () => 
   }
 });
 it("hosts seat B and commits its decisions and actions", async () => {
-  const server = await createDojoServer();
+  const server = await createDojoServer({ contentMode: "verification" });
   try {
     const a = await player(server, await server.listen(0));
     await a.request("matches/ai", { ...selection, seed: 42 }, "POST", 400);

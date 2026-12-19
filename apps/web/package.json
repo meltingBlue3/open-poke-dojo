@@ -30,6 +30,8 @@
     "dev": "vite",
     "build": "tsc -p tsconfig.json --noEmit && vite build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build:verification": "tsc -p tsconfig.json --noEmit && vite build --mode verification --outDir dist-verification",
+    "preview:verification": "vite preview --mode verification --outDir dist-verification",
     "preview": "vite preview",
     "test": "vitest run test",
     "test:e2e": "playwright test"

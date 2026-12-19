@@ -12,3 +12,4 @@
 | [0006](0006-snapshot-plus-action-log-on-postgresql.md)                    | PostgreSQL 快照加操作日志与先存后发提交     | accepted | 首版恢复确定性与运维简洁 vs 纯事件溯源架构           |
 | [0007](0007-decoupled-offline-card-data-pipeline.md)                      | 离线卡牌清洗管线与不可变版本化内容包        | accepted | 脏数据隔离与旧局版本锁定 vs 运行时直连源卡库         |
 | [0008](0008-card-first-zero-emoji-ui-language.md)                         | 卡面优先极简界面与全站零 Emoji 纯 SVG 规范  | accepted | 视觉辨识度与跨平台一致性 vs 快捷文字说明与系统 Emoji |
+| [0009](0009-pin-approved-content-at-match-creation.md)                    | 已批准执行材料与开局绑定共用事务域          | proposed | 旧局独立核验与原子切换所需的存储及权限成本           |

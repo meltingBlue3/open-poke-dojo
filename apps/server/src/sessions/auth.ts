@@ -10,7 +10,7 @@ import {
   decks,
   type DojoDatabase,
 } from "@open-poke-dojo/database";
-import { PRESET_DECKS } from "@open-poke-dojo/cards";
+import { PRESET_DECKS } from "@open-poke-dojo/cards/verification";
 import { TrainerProfileSchema, AuthResponseSchema } from "@open-poke-dojo/protocol";
 const derive = promisify(scrypt);
 export function fail(statusCode = 400): never {

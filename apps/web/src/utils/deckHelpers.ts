@@ -1,10 +1,5 @@
-import {
-  CARD_CATALOG,
-  standardPlayableContent,
-  type CardCatalogEntry,
-  type DeckCardEntry,
-  type Format,
-} from "@open-poke-dojo/cards";
+import { type CardCatalogEntry, type DeckCardEntry, type Format } from "@open-poke-dojo/cards";
+import { CARD_CATALOG, standardPlayableContent } from "@open-poke-dojo/cards/verification";
 import { standardRuleset, validateDeckForFormat } from "@open-poke-dojo/rules";
 
 export interface DeckBreakdown {

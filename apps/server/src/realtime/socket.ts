@@ -6,7 +6,7 @@ import type { Platform } from "../persistence/platform.js";
 import type { Coordinator, Delivery } from "../rooms/coordinator.js";
 import { Queue } from "../matchmaking/queue.js";
 import type { Rooms } from "../matchmaking/rooms.js";
-import { CARD_CATALOG, parseDeckCode } from "@open-poke-dojo/cards";
+import { parseDeckCode } from "@open-poke-dojo/cards/verification";
 import { validate } from "../persistence/platform.js";
 export const personal = (id: string) => "trainer:" + id;
 const watch = (id: string) => "watch:" + id;
@@ -238,7 +238,7 @@ export function bind(
       run(async () => {
         const share = P.DeckShareSchema.parse(raw);
         await store.checkFriend(id, share.to);
-        validate({ cards: parseDeckCode(share.code, CARD_CATALOG), format: share.format });
+        validate({ cards: parseDeckCode(share.code), format: share.format });
         io.to(personal(share.to)).emit("deck:share", { ...share, from: id });
       }),
     );

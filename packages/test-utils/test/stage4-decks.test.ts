@@ -1,16 +1,18 @@
 import { test, expect } from "vitest";
 import {
-  stage3Content,
-  standardPlayableContent as content,
-  CARD_CATALOG,
-  PRESET_DECKS,
   expandDeck,
   simulateTestHand,
   runTestHandStats,
   drawNextTestCard,
+} from "@open-poke-dojo/cards";
+import {
+  stage3Content,
+  standardPlayableContent as content,
+  CARD_CATALOG,
+  PRESET_DECKS,
   exportDeckCode,
   parseDeckCode,
-} from "@open-poke-dojo/cards";
+} from "@open-poke-dojo/cards/verification";
 import { standardRuleset, validateDeckForFormat } from "@open-poke-dojo/rules";
 import { replayMatch } from "@open-poke-dojo/engine";
 import { runSimulatedMatch } from "@open-poke-dojo/simulator";
@@ -19,7 +21,7 @@ for (const [i, d] of PRESET_DECKS.entries()) {
   const A = expandDeck(d.cards);
   test(d.id, () => {
     expect(A).toHaveLength(60);
-    expect(parseDeckCode(exportDeckCode(d.cards), CARD_CATALOG)).toEqual(d.cards);
+    expect(parseDeckCode(exportDeckCode(d.cards))).toEqual(d.cards);
     for (const format of ["standard", "expanded"] as const)
       expect(validateDeckForFormat(d.cards, content, standardRuleset, format).legal).toBe(
         format === "expanded" || d.format === format,
@@ -45,6 +47,7 @@ for (const [i, d] of PRESET_DECKS.entries()) {
     if (j >= i)
       test(d.id + " vs " + b.id, () => {
         const result = runSimulatedMatch({
+          content,
           decks: { A, B: expandDeck(b.cards) },
           format: b.format === "expanded" || d.format === "expanded" ? "expanded" : "standard",
           seed: 42 + i * 4 + j,
@@ -88,7 +91,7 @@ test("format diagnostics aggregate duplicates and reject unknown prints", () => 
     prismStarViolations: [CARD_CATALOG[30018]!.name],
     copyViolations: [CARD_CATALOG[881]!.name],
   });
-  expect(() => parseDeckCode("OPD1-999999x1", CARD_CATALOG)).toThrow();
+  expect(() => parseDeckCode("OPD1-999999x1")).toThrow();
 });
 test("opening flags exclude setup exceptions and draws stop at exhaustion", () => {
   let session = simulateTestHand(Array<number>(60).fill(31010), stage3Content, 9);

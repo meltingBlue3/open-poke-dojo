@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { CARD_CATALOG, exportDeckCode, parseDeckCode, type Format } from "@open-poke-dojo/cards";
+import { type Format } from "@open-poke-dojo/cards";
+import { exportDeckCode, parseDeckCode } from "@open-poke-dojo/cards/verification";
 import { UiIcon } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
 import { useDecksQuery } from "../services/queries";
@@ -81,7 +82,7 @@ export function DecksScreen() {
   }, []);
   const handleImport = () => {
     try {
-      const parsed = parseDeckCode(importCode, CARD_CATALOG);
+      const parsed = parseDeckCode(importCode);
       createDeck(importName, importFormat, parsed);
       setImportOpen(false);
       setImportCode("");

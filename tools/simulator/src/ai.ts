@@ -7,7 +7,40 @@ import {
   type SeatId,
   type readMatch,
 } from "@open-poke-dojo/engine";
-import { CARD_CATALOG, standardPlayableContent } from "@open-poke-dojo/cards";
+import type { MatchContentBundle, CardDefinition } from "@open-poke-dojo/engine";
+
+// Only look up public traits for a print visible in this seat's current projection.
+function tactic(card: CardDefinition) {
+  if (card.category !== "trainer") return;
+  const [first, second] = card.effect;
+  if (first?.kind === "discard_hand" && second?.kind === "draw_cards") return "refresh";
+  if (first?.kind === "switch_active" && first.side === "self") return "switch";
+  if (
+    first?.kind === "pay_discard_cost" &&
+    second?.kind === "search_deck" &&
+    second.filter === "pokemon"
+  )
+    return "search";
+}
+export function policyFacts(content: MatchContentBundle) {
+  return (id: number) => {
+    const print = content.prints[id];
+    if (!print) return;
+    const card = content.definitions[print.gameplayId];
+    if (!card) return;
+    const mon = card.category === "pokemon" ? card : card.asPokemon;
+    return {
+      name: card.name,
+      basic: mon?.basic,
+      evolvesFrom: mon?.evolvesFrom,
+      attackCost: mon?.attacks[0]?.cost ?? card.grantedAttacks?.[0]?.cost,
+      attribute:
+        mon?.attribute ?? (card.category === "energy" ? (card.provides?.[0] ?? 11) : undefined),
+      units: card.energyProfile?.units.length,
+      trainer: tactic(card),
+    };
+  };
+}
 export type ObserverView = Extract<ReturnType<typeof readMatch>, { actions: Action[] }>;
 export type Difficulty = "beginner" | "tactical";
 type Random = () => number;
@@ -68,6 +101,7 @@ export function chooseObserverInput(
   role: SeatId,
   difficulty: Difficulty,
   rng: Random,
+  facts: ReturnType<typeof policyFacts>,
 ): AdvanceInput["payload"] {
   const player = view.players[role],
     tactical = difficulty === "tactical";
@@ -77,13 +111,12 @@ export function chooseObserverInput(
     // Score only references published to the chooser. Search candidates are private to that seat.
     if (tactical && prompt.kind === "select_cards" && prompt.candidates) {
       const inPlay = [player.active, ...player.bench].flatMap((e) =>
-        e?.print ? [CARD_CATALOG[e.print]?.name] : [],
+        e?.print ? [facts(e.print)?.name] : [],
       );
       const priority = (ref: string | number) => {
         const id = prompt.candidates?.find((c) => c.searchRef === ref)?.print;
-        const print = id && standardPlayableContent.prints[id];
-        const card = print && standardPlayableContent.definitions[print.gameplayId];
-        if (!card || card.category !== "pokemon") return 0;
+        const card = id && facts(id);
+        if (!card) return 0;
         if (card.evolvesFrom && inPlay.includes(card.evolvesFrom)) return 3;
         return card.basic ? 2 : 1;
       };
@@ -121,35 +154,29 @@ export function chooseObserverInput(
       case "attach_batch":
       case "embrace": {
         const target = a.target === 0 ? player.active : player.bench[a.target - 1];
-        const move = target?.print && CARD_CATALOG[target.print]?.attacksSummary[0];
+        const cost = target?.print && facts(target.print)?.attackCost;
         const units =
           target?.attachments?.reduce((sum, id, i) => {
             if (target.roles?.[i] === "basic_energy") return sum + 1;
             if (target.roles?.[i] !== "special_energy") return sum;
-            const print = standardPlayableContent.prints[id];
-            return (
-              sum +
-              ((print &&
-                standardPlayableContent.definitions[print.gameplayId]?.energyProfile?.units
-                  .length) ||
-                1)
-            );
+            return sum + (facts(id)?.units ?? 1);
           }, 0) ?? 0;
-        const needed = move ? move.cost.length - units : 0;
+        const needed = cost ? cost.length - units : 0;
         if (a.kind === "embrace" && needed <= 0) return -1;
-        const color = a.kind === "attach" ? CARD_CATALOG[print(a.card) ?? 0]?.attribute : undefined;
+        const color = a.kind === "attach" ? facts(print(a.card) ?? 0)?.attribute : undefined;
         return (
           (needed > 0 ? 70 : 40) +
           (a.target === 0 ? 4 : 0) +
-          (move && color && move.cost.includes(color) ? 2 : 0)
+          (cost && color && cost.includes(color) ? 2 : 0)
         );
       }
       case "trainer": {
         const id = print(a.cards[0]!);
-        if (id === 9001) return player.deck > 9 && player.hand!.length < 5 ? 60 : -1;
-        if (id === 9002)
+        const trainer = id && facts(id)?.trainer;
+        if (trainer === "refresh") return player.deck > 9 && player.hand!.length < 5 ? 60 : -1;
+        if (trainer === "switch")
           return !canAttack && player.bench.some((e) => e.attachments?.length) ? 25 : -1;
-        if (id === 881 && player.bench.length >= 3) return -1;
+        if (trainer === "search" && player.bench.length >= 3) return -1;
         return 65;
       }
       case "attack":

@@ -1,6 +1,6 @@
 import { MobileStatus } from "../components/Brand";
 import { useEffect, useMemo, useState } from "react";
-import { CARD_CATALOG } from "@open-poke-dojo/cards";
+import { CARD_CATALOG } from "@open-poke-dojo/cards/verification";
 import {
   CardBackSvg,
   CardFace,

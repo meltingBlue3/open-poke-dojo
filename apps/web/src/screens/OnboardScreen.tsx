@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PRESET_DECKS } from "@open-poke-dojo/cards";
+import { PRESET_DECKS } from "@open-poke-dojo/cards/verification";
 import { AVATAR_OPTIONS, TrainerGlyph, type AvatarAttribute } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
 import { useIsMobile } from "../hooks/useViewport";

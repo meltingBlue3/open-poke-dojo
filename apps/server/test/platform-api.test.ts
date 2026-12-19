@@ -2,7 +2,7 @@ import { it, expect } from "vitest";
 import { createDojoServer } from "../src/app.js";
 import { api, player, once, selection } from "./helpers.js";
 it("authenticates trainers, persists onboarding, decks and friendships and publishes presence", async () => {
-  const server = await createDojoServer();
+  const server = await createDojoServer({ contentMode: "verification" });
   try {
     const url = await server.listen(0),
       publicApi = api(server);

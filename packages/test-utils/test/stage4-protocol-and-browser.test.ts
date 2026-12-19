@@ -5,12 +5,12 @@ import { join } from "node:path";
 import ts from "typescript";
 import * as wire from "@open-poke-dojo/protocol";
 import { clone, lookup } from "@open-poke-dojo/engine";
+import { expandDeck } from "@open-poke-dojo/cards";
 import {
   CARD_CATALOG,
   standardPlayableContent as content,
-  expandDeck,
   PRESET_DECKS,
-} from "@open-poke-dojo/cards";
+} from "@open-poke-dojo/cards/verification";
 import { standardRuleset } from "@open-poke-dojo/rules";
 import { auditContentBundle } from "@open-poke-dojo/rule-audit";
 import { runSimulatedMatch } from "@open-poke-dojo/simulator";
@@ -53,7 +53,12 @@ test("deck CRUD and results reject extra fields", () => {
 test("actual projected view and input envelopes", () => {
   const ids = expandDeck(PRESET_DECKS[0]!.cards);
   for (const maxCommits of [0, 10]) {
-    const { state } = runSimulatedMatch({ decks: { A: ids, B: ids }, seed: 42, maxCommits });
+    const { state } = runSimulatedMatch({
+      content,
+      decks: { A: ids, B: ids },
+      seed: 42,
+      maxCommits,
+    });
     for (const input of state.inputs) {
       if (input.actorSeat === "system" || input.actorSeat === "spectator") continue;
       const cmd = wire.ClientCommandEnvelopeSchema.parse({

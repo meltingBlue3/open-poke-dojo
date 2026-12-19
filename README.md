@@ -4,7 +4,7 @@
 
 一个由玩家共建、为玩家服务的**非营利、开源**宝可梦集换式卡牌（PTCG）在线对战与练牌平台，致力于为训练家提供自由构筑、卡组测试、实战切磋与复盘交流的空间。_By Trainers, for Trainers._
 
-> **Stage 0 已完成工程初始化和离线资料管线的本地实现。** [验证记录](docs/explanation/testing-and-verification.md)区分本地检查、远程 CI 和正式资料交接。后续引擎、客户端和服务端范围见[开发路线图](docs/reference/roadmap.md)。
+> **Stage 7.1 第二批已支持独立复验与双边准入。** [内容包操作指南](docs/how-to/build-card-content.md#independent)说明如何验证三张样本、复查证据并检查两副卡表。正式入口尚无批准内容，默认关闭。[开发路线图](docs/reference/roadmap.md)列出剩余工作。
 
 ## 快速开始
 
@@ -19,6 +19,8 @@ pnpm format:check
 pnpm test
 pnpm docs:check
 ```
+
+本地练牌请分别运行 `pnpm --filter @open-poke-dojo/server dev` 和 `pnpm --filter @open-poke-dojo/web dev`。默认生产构建不包含验证卡池。验证版预览和正式启动的差别见[运行模式](docs/how-to/build-card-content.md#modes)。
 
 未配置 `OPD_SOURCE_SQLITE` 时，基础测试会跳过私有源库套件。配置为已冻结的独立副本后，使用 `pnpm test:baseline` 核对真实基线。按[离线资料操作指南](docs/how-to/verify-card-import.md)运行只读导入、09 对账、批次取回与恢复。`--validation-only` 只生成隔离材料。
 

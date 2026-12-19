@@ -84,6 +84,25 @@ function lookup(db: Connection, id: string): HandoffRecord | null {
   return receipt(db.prepare("SELECT receipt FROM handoffs WHERE batch_id=?").get(id));
 }
 
+// The writer and read-only spec 12 adapter must agree on the evidence
+// derivable from the verified batch, not merely trust strings in a receipt.
+export function normalEvidence(r: PipelineResult) {
+  const { scope } = r.snapshot;
+  const delta = r.verification.changeSet;
+  const changes: ChangeList = {
+    addedPrintIds: delta
+      ? [...delta.addedPrintIds, ...delta.reappearedPrintIds]
+      : r.archives.map((a) => a.printId),
+    withdrawnPrintIds: delta?.withdrawnPrintIds ?? [],
+    changedPrintIds: delta?.continuingChangedPrintIds ?? [],
+  };
+  return {
+    changes,
+    reviewer: scope.attestation?.reviewedBy ?? "spec-13-frozen-baseline",
+    reason: scope.attestation?.sourceRevision ?? "verified reference snapshot and 09",
+  };
+}
+
 // A review receipt cannot reinstate an expired, withdrawn or superseded
 // correction. Re-evaluate the original positions under the current decisions.
 function checkRollbackDecisions(current: PipelineResult, target: PipelineResult) {
@@ -102,7 +121,8 @@ function checkRollbackDecisions(current: PipelineResult, target: PipelineResult)
   }
 }
 
-function changesBetween(current: PipelineResult, target: PipelineResult): ChangeList {
+export function rollbackEvidence(current: PipelineResult, target: PipelineResult): ChangeList {
+  checkRollbackDecisions(current, target);
   const changedPrintIds: number[] = [],
     addedPrintIds: number[] = [],
     withdrawnPrintIds: number[] = [];
@@ -339,14 +359,6 @@ export class AtomicHandoffStore {
           throw new Error("Missing verified predecessor evidence");
         this.verify(prior);
       }
-      const delta = r.verification.changeSet;
-      const changes: ChangeList = {
-        addedPrintIds: delta
-          ? [...delta.addedPrintIds, ...delta.reappearedPrintIds]
-          : r.archives.map((a) => a.printId),
-        withdrawnPrintIds: delta?.withdrawnPrintIds ?? [],
-        changedPrintIds: delta?.continuingChangedPrintIds ?? [],
-      };
       return {
         handoffId,
         batchId,
@@ -357,9 +369,7 @@ export class AtomicHandoffStore {
         scope,
         kind: "normal",
         confirmedAt,
-        changes,
-        reviewer: scope.attestation?.reviewedBy ?? "spec-13-frozen-baseline",
-        reason: scope.attestation?.sourceRevision ?? "verified reference snapshot and 09",
+        ...normalEvidence(r),
       };
     });
   }
@@ -395,8 +405,7 @@ export class AtomicHandoffStore {
         throw new Error("Rollback target missing, unchanged or unverified");
       const current = this.read(prior);
       const restored = this.read(target);
-      checkRollbackDecisions(current, restored);
-      const changes = changesBetween(current, restored);
+      const changes = rollbackEvidence(current, restored);
       return {
         kind: "rollback",
         handoffId,
