@@ -99,7 +99,7 @@ flowchart TB
     PG -->|"原版执行材料及批准"| Coord
 ```
 
-图中正式内容链路为[Stage 7.1 设计](stage-7-1-content-packages.md)。[离线验证器](../reference/content-package-format.md#offline-evidence)调用纯规则包完成[双边检查](../reference/content-package-runtime.md#offline-admission)，不依赖对战数据库。[验证模式](../how-to/build-card-content.md#modes)继续使用历史样本。[隔离发布](../how-to/rehearse-card-releases.md)由独立适配器写入 PostgreSQL。[隔离协调器](../reference/content-package-runtime.md#batch-four)只读获准版本，在独立事务内提交对局、绑定和事件。生产授权与正式入口仍未开放。开局与旧局读取的存储选择见 [ADR 0009 提案](../adr/0009-pin-approved-content-at-match-creation.md)。
+图中正式内容链路为[Stage 7.1 设计](stage-7-1-content-packages.md)。[离线验证器](../reference/content-package-format.md#offline-evidence)调用纯规则包完成[双边检查](../reference/content-package-runtime.md#offline-admission)，不依赖对战数据库。[验证模式](../how-to/build-card-content.md#modes)继续使用历史样本。[隔离发布](../how-to/rehearse-card-releases.md)由独立适配器写入 PostgreSQL。[隔离协调器](../reference/content-package-runtime.md#batch-four)只读获准版本，在独立事务内提交对局、绑定和事件。[演练版客户端](../reference/content-package-runtime.md#batch-five)按本局原目录读取公开卡面，使用单一视角的更新通知。生产授权与正式入口仍未开放。开局与旧局读取的存储选择见 [ADR 0009 提案](../adr/0009-pin-approved-content-at-match-creation.md)。
 
 **前后端共享引擎的收益**：同一份 `packages/engine` 可同时运行于 Node.js 在线权威裁决、浏览器本地练习/双边试牌/录像播放以及 Vitest 离线批量测试（见 [ADR-0002](../adr/0002-typescript-monorepo-and-react-dom-over-game-engine.md)）。在线对战中，客户端仅作合法操作提示预览，最终合法性与结果裁决永远由服务端完成。
 

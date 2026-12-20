@@ -36,6 +36,7 @@ export default tseslint.config(
     ignores: [
       "**/dist/**",
       "apps/web/dist-verification/**",
+      "apps/web/dist-rehearsal/**",
       "**/node_modules/**",
       "**/.turbo/**",
       "**/coverage/**",

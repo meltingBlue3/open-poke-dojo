@@ -114,7 +114,7 @@ open-poke-dojo/
 
 部署时在构建环境设置 `VITE_CARD_ART_ROOT` 为公开可读的 OSS 或 CDN 根地址（可含对象前缀），保留相同的两级目录。该变量优先于旧的单目录或 `{printId}` 模板配置 `VITE_CARD_ART_BASE_URL`。两个前端变量都不能包含密钥。未配置或加载失败时显示占位卡面。
 
-[卡图解析器](../../apps/web/src/cardImages.ts) 只为当前本地验证卡池选择展示图片。合成的 Card Print 编号与图片编号可能不同。示意图不证明印刷版本或招式已通过规则准入，切换内容包时应重新核对映射。对局协议、存档和卡组代码始终保留原 Card Print 编号。
+[卡图解析器](../../apps/web/src/cardImages.ts) 只为当前本地验证卡池选择展示图片。合成的 Card Print 编号与图片编号可能不同。示意图不证明印刷版本或招式已通过规则准入，切换内容包时应重新核对映射。对局协议、存档和卡组代码始终保留原 Card Print 编号。 [演练版客户端](content-package-runtime.md#batch-five)单独构建，使用原目录投影，不加载验证图片映射。
 
 ## 4. 开局锁定的六类版本轴
 

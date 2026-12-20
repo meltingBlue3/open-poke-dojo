@@ -11,11 +11,27 @@ export function simulateTestHand(
   seed: number,
   goingFirst = true,
 ) {
-  if (
-    deckPrintIds.length !== 60 ||
-    deckPrintIds.some((id) => !content.prints[id] || !lookup(content, id))
-  )
-    throw Error("invalid deck");
+  return dealTestHand(deckPrintIds, seed, (id) => {
+    if (!content.prints[id]) throw Error("invalid deck");
+    const card = lookup(content, id);
+    if (!card) throw Error("invalid deck");
+    const { setup } = card;
+    return {
+      basic: isBasic(card) && !setup,
+      optional: setup === "active" || setup === "optional" || (!goingFirst && setup === "second"),
+    };
+  });
+}
+
+/** Practice-only draw. Public catalogs can supply setup eligibility without
+ * downloading executable definitions or using a live match's randomness. */
+export function dealTestHand(
+  deckPrintIds: number[],
+  seed: number,
+  eligibility: (id: number) => { basic: boolean; optional: boolean },
+) {
+  if (deckPrintIds.length !== 60) throw Error("invalid deck");
+  const setup = new Map([...new Set(deckPrintIds)].map((id) => [id, eligibility(id)]));
   const random = shuffle(
     { cursor: 0, records: [], source: { version: "xoshiro128ss-v1", seed: splitMixSeed(seed) } },
     "test",
@@ -23,14 +39,8 @@ export function simulateTestHand(
   );
   const cards = (random.records[0]!.result as number[]).map((i) => deckPrintIds[i]!);
   const hand = cards.slice(0, 7),
-    basicIndices = hand.flatMap((id, i) => {
-      const d = lookup(content, id);
-      return isBasic(d) && !d.setup ? [i] : [];
-    });
-  const hasOptionalSetupKeep = hand.some((id) => {
-    const { setup } = lookup(content, id);
-    return setup === "active" || setup === "optional" || (!goingFirst && setup === "second");
-  });
+    basicIndices = hand.flatMap((id, i) => (setup.get(id)!.basic ? [i] : []));
+  const hasOptionalSetupKeep = hand.some((id) => setup.get(id)!.optional);
   const isMandatoryMulligan = !basicIndices.length && !hasOptionalSetupKeep;
   return {
     hasOptionalSetupKeep,

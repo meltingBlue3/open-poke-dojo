@@ -1,6 +1,6 @@
 import { integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import type { Seed, SeatId } from "@open-poke-dojo/engine";
-import type { DeckRecord } from "@open-poke-dojo/protocol";
+import type { CatalogRef, DeckRecord } from "@open-poke-dojo/protocol";
 import type { Channel, Registry } from "../release/authority.js";
 import type { SelectionPin } from "../release/reader.js";
 
@@ -10,6 +10,7 @@ export interface DeckRef {
   revision: number;
 }
 export interface StartIntent extends Registry, Channel {
+  expectedCatalog?: CatalogRef;
   creator: string;
   A: DeckRef;
   B: DeckRef;

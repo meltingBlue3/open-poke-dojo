@@ -32,3 +32,4 @@ export {
 export { materializeVerificationBundle, locateNativeStep } from "./package/verification-bundle.js";
 export { EvidenceSchema, DecisionSchema, parseEvidence, parseRelease } from "./package/release.js";
 export { parseRuntimeRelease } from "./package/runtime.js";
+export { projectCatalog } from "./package/catalog.js";

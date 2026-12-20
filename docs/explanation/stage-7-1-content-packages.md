@@ -6,7 +6,7 @@ last_reviewed: 2026-12-20
 
 # Stage 7.1 · 正式卡牌内容包工程方案
 
-**先让同一份已核准内容贯穿构筑、开局和旧局恢复，再批量扩充卡池。** 本文以 `a2d6b27` 为设计基线。第一批隔离旧验证卡池，实现按回执取证、离线冻结、候选复读和三张样本的引擎验证。第二批加入独立执行、证据复验与双边准入。实际命令见[操作指南](../how-to/build-card-content.md#independent)，已验证的分支见[第一批](../reference/content-package-acceptance.md#batch-one)与[第二批](../reference/content-package-acceptance.md#batch-two)记录。第三批实现[隔离发布](../how-to/rehearse-card-releases.md)，见[第三批记录](../reference/content-package-acceptance.md#batch-three)。第四批已在[隔离协调器](../reference/content-package-runtime.md#batch-four)中绑定开局并复验旧局。正式入口仍关闭。
+**先让同一份已核准内容贯穿构筑、开局和旧局恢复，再批量扩充卡池。** 本文以 `a2d6b27` 为设计基线。第一批隔离旧验证卡池，实现按回执取证、离线冻结、候选复读和三张样本的引擎验证。第二批加入独立执行、证据复验与双边准入。实际命令见[操作指南](../how-to/build-card-content.md#independent)，已验证的分支见[第一批](../reference/content-package-acceptance.md#batch-one)与[第二批](../reference/content-package-acceptance.md#batch-two)记录。第三批实现[隔离发布](../how-to/rehearse-card-releases.md)，见[第三批记录](../reference/content-package-acceptance.md#batch-three)。第四批已在[隔离协调器](../reference/content-package-runtime.md#batch-four)中绑定开局并复验旧局。第五批已接通[演练版协议与双端客户端](../reference/content-package-runtime.md#batch-five)。正式入口仍关闭。
 
 | 读者要解决的问题                   | 依据与交付                                                             |
 | ---------------------------------- | ---------------------------------------------------------------------- |
@@ -118,7 +118,7 @@ flowchart LR
 
 ## 5. 首个实现切片
 
-[验收矩阵](../reference/content-package-acceptance.md#delivery)的前三步已用隔离批次串起 `881`、`209`、`1` 的来源、执行和手算。第四步已核验样本及合成限制。第五步已在隔离环境验证登记、批准、选版与撤回。第六步的[第四批记录](../reference/content-package-acceptance.md#batch-four)区分隔离对局和仍待验证的线上入口。
+[验收矩阵](../reference/content-package-acceptance.md#delivery)的前三步已用隔离批次串起 `881`、`209`、`1` 的来源、执行和手算。第四步已核验样本及合成限制。第五步已在隔离环境验证登记、批准、选版与撤回。第六步的[第四批记录](../reference/content-package-acceptance.md#batch-four)区分隔离对局和仍待验证的线上入口。第七步先按[双边试牌](../reference/content-package-acceptance.md#batch-five)的演练范围验证客户端。
 
 交付时分别列出已走通的代码路径、通过独立验收的内容范围、已实际启用的新局范围。三项可以不同。
 

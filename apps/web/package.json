@@ -28,12 +28,15 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:rehearsal": "vite --mode rehearsal --host 127.0.0.1",
+    "build:rehearsal": "tsc -p tsconfig.json --noEmit && vite build --mode rehearsal --outDir dist-rehearsal",
     "build": "tsc -p tsconfig.json --noEmit && vite build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "build:verification": "tsc -p tsconfig.json --noEmit && vite build --mode verification --outDir dist-verification",
     "preview:verification": "vite preview --mode verification --outDir dist-verification",
     "preview": "vite preview",
     "test": "vitest run test",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:rehearsal": "playwright test --config playwright.rehearsal.config.ts"
   }
 }

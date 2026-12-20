@@ -6,7 +6,7 @@ last_reviewed: 2026-12-20
 
 # 在隔离环境演练内容包发布
 
-第三批验证从[指定资料回执](build-card-content.md)到[按范围选版](../reference/content-package-runtime.md#registry)的路径。**演练不会开放正式入口**。目前只有 `isolated.starter.v1` 验证配置，适用于演练库的标准赛制双边试牌。第四批可在同一演练范围验证[开局绑定与恢复](#bound)。真实赛制认定与正式签发另行验收。
+第三批验证从[指定资料回执](build-card-content.md)到[按范围选版](../reference/content-package-runtime.md#registry)的路径。**演练不会开放正式入口**。目前只有 `isolated.starter.v1` 验证配置，适用于演练库的标准赛制双边试牌。第四批可在同一演练范围验证[开局绑定与恢复](#bound)。第五批支持在[客户端](#browser)构筑卡组、试牌、观战和复盘。真实赛制认定与正式签发另行验收。
 
 ## 1. 在本机复现
 
@@ -114,4 +114,32 @@ pnpm exec vitest run --config vitest.postgres.config.ts tests/bound-matches.pg.t
 4. 在密封首答后切版，再在已支付的检索题停机。验证旧版损坏只暂停相应对局，计时和已付事实保留。补回同摘要原件后调用 `resume` 复验。另起 Node.js 进程执行 `recoverAllActive`，按原命令号重投支付，核对没有重复弃牌。
 5. `START_CONFLICT` 表示同号意图不同。`START_CANCELLED` 和 `START_STALE` 表示原预留已经终止。重新确认后才能使用新号。`PAIR_UNAVAILABLE` 不暴露具体卡组或限制原因。收到 `START_UNCONFIRMED` 时保留原号查证。
 
-完整运行范围见[第四批记录](../reference/content-package-acceptance.md#batch-four)。[对战角色的测试授权](../../tests/bound-matches.pg.ts)仅允许读取指定的档案字段和卡组，通过 `opd_lock_start_participants` 锁定已预留的玩家和卡组。另由卡组写入角色获得 `deck_revision_seq` 的使用权限。测试用的固定随机输入在临时库中准备，宿主请求不接受随机种子。这里没有开放 HTTP 或 Socket.IO 发布、开局或恢复接口。
+完整运行范围见[第四批记录](../reference/content-package-acceptance.md#batch-four)。[对战角色的测试授权](../../tests/bound-fixture.ts)仅允许读取指定的档案字段和卡组，通过 `opd_lock_start_participants` 锁定已预留的玩家和卡组。另由卡组写入角色获得 `deck_revision_seq` 的使用权限。测试用的固定随机输入在临时库中准备，宿主请求不接受随机种子。
+
+<a id="browser"></a>
+
+## 6. 演练公开目录与双边试牌
+
+先运行第 1 节的构建命令，确保 Chromium 可供 Playwright 使用。本机端口 3097 和 4174 应空闲。
+
+```powershell
+pnpm exec vitest run packages/protocol/test/catalog.test.ts apps/server/test/rehearsal.test.ts
+pnpm --filter @open-poke-dojo/web build:rehearsal
+pnpm --filter @open-poke-dojo/web test
+pnpm --filter @open-poke-dojo/web test:e2e:rehearsal
+```
+
+[演练环境](../../tests/rehearsal-browser.ts)自行启动临时 PostgreSQL、隔离发布进程与受限对战服务。它不读取现有数据库地址。浏览器运行[独立测试](../../apps/web/e2e-rehearsal/catalog.spec.ts)，与原验证版的 `test:e2e` 分开计数。主动中断服务时 Vite 可能报告 WebSocket 连接重置。以新服务启动后能否按原目录复原对局、观战和复盘为准。
+
+手动复核使用已按第 2–4 节配置的专用演练库。请先由库所有者完成迁移，按演练环境示例为对战角色配置会话、卡组和对局权限。只向服务端提供该角色的 `OPD_REHEARSAL_RUNTIME_DATABASE_URL` 和对应的 `OPD_REHEARSAL_REGISTRY_ID`。请勿沿用发布连接或向 Web 传递凭据。分别在两个终端运行以下命令。
+
+```powershell
+pnpm --filter @open-poke-dojo/server start:rehearsal
+pnpm --filter @open-poke-dojo/web dev:rehearsal
+```
+
+1. 在浏览器进入演练，按标准赛制创建一副 1 张伊布和 59 张基本草能量的卡组。检查草稿、试抽、分享和导入。使用旧验证分享码时应拒绝导入。
+2. 选择两席卡组，按需允许观战。若选中的卡组修订发生变化，请重新确认两席选择。需要观战时，暂离并从「我的对局」复制对局号，在独立浏览器会话中输入。双方由同一账号切席操作。仅获观战许可的账号不能代答。
+3. 刷新页面或重启服务，再读原局。若开局响应丢失，刷新后核对原请求的目录、两席卡组修订和观战选项，再选择「确认原开局请求」。已修改或删除的卡组按原修订显示。换版后刷新目录，打开待复验的卡组并核对后保存。旧局复盘应保留原目录。
+
+临时账号、待确认请求保存在当前标签页的会话存储，关闭标签页可能无法再取回该账号。演练模式未开放发布、签名或解除暂停的玩家接口。字段和权限见[第五批协议](../reference/content-package-runtime.md#batch-five)。

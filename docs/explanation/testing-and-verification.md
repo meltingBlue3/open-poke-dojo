@@ -1,7 +1,7 @@
 ---
 owner: qa-engine
 status: design-baseline
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-21
 ---
 
 # 测试与验证体系说明
@@ -94,6 +94,14 @@ Web 单测 9 项通过。Playwright 桌面和移动视口各 11 项通过，覆�
 2026-12-20 在 Windows、Node.js 24.18.0、pnpm 10.34.5 和 PostgreSQL 17.7 上执行[开局与恢复演练](../how-to/rehearse-card-releases.md#bound)。临时 PostgreSQL 通过 15 项测试，含 7 项迁移及锁竞争、2 项发布隔离与换版、6 组开局和历史复核。分支及适用范围见[第四批记录](../reference/content-package-acceptance.md#batch-four)。
 
 构建、类型检查与 Lint 通过。根测试通过 650 项，未配置 `OPD_SOURCE_SQLITE`，跳过 12 项冻结副本测试。Web 单测 9 项、Playwright 桌面及移动视口各 11 项通过。双端联机用例使用历史验证服务，未验证生产授权、正式客户端或真实设备。
+
+## Stage 7.1 第五批本地实测
+
+2026-12-20 至 21 日在 Windows、Node.js 24.18.0、pnpm 10.34.5 和 PostgreSQL 17.7 上验证[演练版协议和客户端](../reference/content-package-acceptance.md#batch-five)。构建、类型检查、Lint、格式和文档检查通过。根测试通过 659 项，未配置 `OPD_SOURCE_SQLITE`，跳过 12 项[冻结副本测试](../how-to/verify-card-import.md)。跨进程复验在 8 个工作进程时超时，将根测试并发上限调为 4 后通过，保留原 120 秒时限。
+
+临时 PostgreSQL 通过 15 项，包含既有卡组升级和对局绑定恢复。服务端另用 PGlite 比较高级球有目标与无目标的两局 HTTP 投影、重发和公开复盘。Web 单测通过 13 项，原验证版 Playwright 在桌面和移动视口各通过 11 项。
+
+[演练版 Playwright](../how-to/rehearse-card-releases.md#browser) 在 Chromium 的桌面 `1280×800` 与移动 `390×844` 视口各通过 2 项。每个视口分别使用受限数据库角色、临时 PostgreSQL 和可重启的对战进程。标准赛制双边试牌由一名训练家切换两席，另有独立观众会话。测试覆盖换版时重启、自然终局和原版复盘。未使用真实双设备、业务数据或生产授权。
 
 ## 1. 验证哲学：四维断言与四类预期
 

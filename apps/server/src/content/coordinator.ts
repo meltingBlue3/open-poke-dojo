@@ -7,6 +7,7 @@ import { fail } from "../sessions/failure.js";
 import { boundOpenings, type OpeningHooks, type OpeningRequest } from "./opening.js";
 
 interface RehearsalOptions extends Options {
+  requireCatalog?: boolean;
   openingHooks?: OpeningHooks;
   view?: (id: string, seat: SeatId | null, envelope: BattleViewEnvelope) => void;
   end?: (id: string, summary: MatchResultSummary) => void;
@@ -36,8 +37,8 @@ async function attempt<T>(operation: () => Promise<T>): Promise<T> {
   }
 }
 
-// Host-only rehearsal adapter. It has no HTTP routes and cannot create or
-// recover legacy rooms. Its callbacks never receive a row, binding or seed.
+// The host binds the principal and each observation to a single seat.
+// Its callbacks never receive a row, binding or seed.
 export function createRehearsalCoordinator(
   db: DojoDatabase,
   registry: Registry,
@@ -49,6 +50,7 @@ export function createRehearsalCoordinator(
     registry,
     options.timerConfig?.initialTimerSec,
     options.openingHooks,
+    options.requireCatalog,
   );
   const game = coordinator(
     db,
@@ -84,6 +86,7 @@ export function createRehearsalCoordinator(
     },
     cancel: (creator: string, input: OpeningRequest) =>
       attempt(() => openings.cancel(creator, input)),
+    list: game.repo.listCatalogMatchesForUser,
     view,
     spectate: (id: string, user: string) => game.view(id, user, true),
     async submit(id: string, user: string, seat: SeatId, command: unknown) {
@@ -99,14 +102,16 @@ export function createRehearsalCoordinator(
       const evidence = await game.repo.getMatchReplay(id);
       if (!evidence.match || !evidence.result) fail(404);
       try {
-        verify(evidence.match, evidence, await openings.trustedConfig(evidence.match));
+        const { config, catalog } = await openings.trustedContent(evidence.match);
+        verify(evidence.match, evidence, config);
+        return {
+          ...(catalog ? { catalog } : {}),
+          result: evidence.result.summary,
+          events: evidence.presentationEvents.map((e) => e.event),
+        };
       } catch {
         fail(409);
       }
-      return {
-        result: evidence.result.summary,
-        events: evidence.presentationEvents.map((e) => e.event),
-      };
     },
     recoverAllActive: game.recoverAllActive,
     resume: game.resumeBound,

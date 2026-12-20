@@ -1,3 +1,4 @@
+import { describeProjectedEvent } from "../utils/events";
 import {
   advanceMatch,
   createMatch,
@@ -114,33 +115,7 @@ export function formatProjectedEvent(
   ev: BattleViewEnvelope["recentEvents"][number],
   seatLabel: (seat: SeatId) => string,
 ): string {
-  const actor = seatLabel(ev.seat);
-  switch (ev.type) {
-    case "attack":
-      return `${actor} 宣告攻击（${ev.attack}）`;
-    case "damage":
-      return `${actor} 对战斗宝可梦造成 ${ev.D6} 点伤害`;
-    case "trainerUsed":
-      return `${actor} 使用 ${ev.prints.map(cardName).join("、")}`;
-    case "cardsDiscarded":
-      return `${actor} 弃置 ${ev.prints.map(cardName).join("、")}`;
-    case "cardsRevealed":
-      return `${actor} 展示 ${ev.prints.map(cardName).join("、")}`;
-    case "cardsLost":
-      return `${actor} 将 ${ev.prints.map(cardName).join("、")} 放逐至放逐区`;
-    case "returned":
-      return `${actor} 将 ${cardName(ev.print)} 收回`;
-    case "deckShuffled":
-      return `${actor} 洗切牌库`;
-    case "switched":
-      return `${actor} 交替场上宝可梦`;
-    case "trainerCheck":
-      return `${actor} 训练家判定${ev.passed ? "通过" : "未通过"}`;
-    case "effectBlocked":
-      return `${actor} 效果被阻挡（${ev.count}）`;
-    case "damageCountersPlaced":
-      return `${actor} 放置 ${ev.count} 个伤害指示物`;
-  }
+  return describeProjectedEvent(ev, seatLabel, cardName);
 }
 
 export class LocalMatchController {

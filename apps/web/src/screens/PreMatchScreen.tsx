@@ -1,6 +1,5 @@
 import { MobileStatus } from "../components/Brand";
 import { useEffect, useMemo, useState } from "react";
-import { CARD_CATALOG } from "@open-poke-dojo/cards/verification";
 import {
   CardBackSvg,
   CardFace,
@@ -9,24 +8,27 @@ import {
   TrainerAvatar,
   UiIcon,
 } from "@open-poke-dojo/ui";
-import { useDojoStore } from "../services/dojoStore";
+import { useBattleSession } from "../services/battleSession";
 import { useIsMobile } from "../hooks/useViewport";
 import { formatClock, useBattleTimers } from "../hooks/useBattleTimers";
 
 export function PreMatchScreen() {
   const isMobile = useIsMobile();
-  const account = useDojoStore((s) => s.account);
-  const activeMatch = useDojoStore((s) => s.activeMatch);
-  const matchError = useDojoStore((s) => s.matchError);
-  const pausedReason = useDojoStore((s) => s.pausedReason);
-  const setRoute = useDojoStore((s) => s.setRoute);
-  const setActiveSeat = useDojoStore((s) => s.setActiveSeat);
-  const dispatchBattleDecision = useDojoStore((s) => s.dispatchBattleDecision);
-  const stepAiTurn = useDojoStore((s) => s.stepAiTurn);
-  const retryAiTurn = useDojoStore((s) => s.retryAiTurn);
-  const concedeMatch = useDojoStore((s) => s.concedeMatch);
-  const exitSpectate = useDojoStore((s) => s.exitSpectate);
-  const setZoomCard = useDojoStore((s) => s.setZoomCard);
+  const {
+    account,
+    activeMatch,
+    matchError,
+    pausedReason,
+    setRoute,
+    setActiveSeat,
+    dispatchBattleDecision,
+    stepAiTurn,
+    retryAiTurn,
+    concedeMatch,
+    exitSpectate,
+    setZoomCard,
+    catalog,
+  } = useBattleSession();
 
   const [coinSpinning, setCoinSpinning] = useState(true);
   const [selectedActiveRef, setSelectedActiveRef] = useState<string>("");
@@ -49,7 +51,7 @@ export function PreMatchScreen() {
       return;
     }
     const timer = window.setTimeout(() => {
-      void stepAiTurn();
+      void stepAiTurn?.();
     }, 180);
     return () => window.clearTimeout(timer);
   }, [activeMatch, stepAiTurn]);
@@ -187,11 +189,19 @@ export function PreMatchScreen() {
             {oppName}
           </span>
         </div>
-        {timers ? (
+        {timers && !isSpectator && activeMatch.mode === "solo_mirror" ? (
+          <button
+            className="pill pill-dark"
+            data-testid={`prematch-seat-${oppSeat}`}
+            onClick={() => setActiveSeat(oppSeat)}
+          >
+            {formatClock(timers[seat])} · 切至 {oppSeat}
+          </button>
+        ) : timers ? (
           <span className="pill pill-dark" data-testid="battle-timers">
             {formatClock(timers.A)} · {formatClock(timers.B)}
           </span>
-        ) : activeMatch.mode === "solo_mirror" && !activeMatch.isRemote ? (
+        ) : !isSpectator && activeMatch.mode === "solo_mirror" ? (
           <div className="seat-controls">
             {(["A", "B"] as const).map((s) => (
               <button
@@ -603,7 +613,7 @@ export function PreMatchScreen() {
               }}
             >
               {(selfPlayer.hand ?? []).map((cardItem) => {
-                const entry = CARD_CATALOG[cardItem.print];
+                const entry = catalog[cardItem.print];
                 if (!entry) return null;
                 const isActivePick = selectedActiveRef === cardItem.ref;
                 const isBenchPick = selectedBenchRefs.includes(cardItem.ref);
@@ -849,7 +859,7 @@ export function PreMatchScreen() {
                 ? "正在观战赛前准备，等待双方完成开局布阵..."
                 : `等待 ${oppName} 完成赛前准备...`}
             </div>
-            {!isSpectator && activeMatch.mode === "solo_mirror" && !activeMatch.isRemote && (
+            {!isSpectator && activeMatch.mode === "solo_mirror" && (
               <button
                 type="button"
                 data-testid="switch-to-pending-seat-btn"

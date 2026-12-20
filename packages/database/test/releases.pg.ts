@@ -21,8 +21,17 @@ test("PostgreSQL upgrades a legacy deck once across concurrent starts, preservin
       values('old','legacy','trainer','fixture','standard','#000000','[9002,9001,9002]')`);
     await Promise.all([one.ensureSchema(), two.ensureSchema()]);
     expect(
-      (await one.db.execute(sql`select cards,catalog_namespace,revision from decks`)).rows,
-    ).toEqual([{ cards: [9002, 9001, 9002], catalog_namespace: "legacy_fixture", revision: 1 }]);
+      (await one.db.execute(sql`select cards,catalog_namespace,catalog_ref,revision from decks`))
+        .rows,
+    ).toEqual([
+      {
+        cards: [9002, 9001, 9002],
+        catalog_namespace: "legacy_fixture",
+        catalog_ref: null,
+        revision: 1,
+      },
+    ]);
+    await expect(one.db.execute(sql`update decks set catalog_ref='{}'`)).rejects.toThrow();
     await expect(
       one.db.execute(sql`update decks set catalog_namespace='source/fake'`),
     ).rejects.toThrow();
@@ -35,6 +44,7 @@ test("PostgreSQL upgrades a legacy deck once across concurrent starts, preservin
         { name: "0000_initial.sql" },
         { name: "0001_content_releases.sql" },
         { name: "0002_match_bindings.sql" },
+        { name: "0003_catalog_ref.sql" },
       ],
     );
     expect(

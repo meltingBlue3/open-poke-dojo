@@ -221,6 +221,8 @@
 }
 .match-controls b {
   margin-right: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   border-radius: 20px;
   padding: 3px 8px;
   background: #eaf0fa;
@@ -700,6 +702,18 @@
 .mobile-match .match-controls button {
   padding: 5px;
   white-space: nowrap;
+}
+.web-match .battle-tools:has([data-mirror="true"]) {
+  padding-inline: 8px;
+  gap: 4px;
+}
+.web-match .match-controls[data-mirror="true"] {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.web-match .match-controls button {
+  white-space: nowrap;
+  padding-inline: 7px;
 }
 
 .match [data-field-slot] {

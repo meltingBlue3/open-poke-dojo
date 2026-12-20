@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { CARD_CATALOG } from "@open-poke-dojo/cards/verification";
+import { useBattleSession } from "../services/battleSession";
 import { CardFace } from "@open-poke-dojo/ui";
-import { useDojoStore } from "../services/dojoStore";
 
 type Drag = {
   ref: string;
@@ -21,6 +20,7 @@ export function useBattleGesture(
   sensitivity: number,
   playable: Set<string>,
 ) {
+  const { catalog, setZoomCard } = useBattleSession();
   const [drag, setDrag] = useState<Drag | null>(null);
   const cleanup = useRef<(() => void) | null>(null);
   const suppress = useRef(0);
@@ -55,7 +55,7 @@ export function useBattleGesture(
     if (!event.isPrimary || event.button !== 0) return;
     const face = (event.target as Element).closest<HTMLElement>("[data-card-print-id]");
     const print = Number(face?.dataset.cardPrintId);
-    const card = CARD_CATALOG[print];
+    const card = catalog[print];
     if (!face || !card) return;
     const slot = face.closest<HTMLElement>("[data-hand-ref]");
     const ref = slot?.dataset.handRef;
@@ -69,7 +69,7 @@ export function useBattleGesture(
     const hold = mobile
       ? window.setTimeout(() => {
           suppress.current = Infinity;
-          useDojoStore.getState().setZoomCard(card);
+          setZoomCard(card);
           held = true;
         }, 430)
       : undefined;
@@ -156,6 +156,7 @@ export function DragPreview({
   locked: boolean;
   needsTarget: boolean;
 }) {
+  const { catalog } = useBattleSession();
   const { sx, sy, x, y, blocked } = drag;
   const ready = locked || (drag.ready && !needsTarget);
   const color = blocked ? "#ff767a" : ready ? "#33efb1" : "#fff";
@@ -193,7 +194,7 @@ export function DragPreview({
                   ? "松开打出"
                   : "上滑打出"}
         </b>
-        <CardFace card={CARD_CATALOG[drag.print]!} width={86} density="compact" dimmed={blocked} />
+        <CardFace card={catalog[drag.print]!} width={86} density="compact" dimmed={blocked} />
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Decision, PlayerPrompt, SeatId } from "@open-poke-dojo/engine";
-import { CARD_CATALOG } from "@open-poke-dojo/cards/verification";
+import { useBattleSession } from "../services/battleSession";
+import type { BattleCatalog } from "../utils/battleHud";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { CardBackSvg, CardFace, UiIcon } from "@open-poke-dojo/ui";
 
@@ -20,6 +21,7 @@ const REASON_LABELS: Record<string, string> = {
 };
 
 function resolveTargetLabel(
+  catalog: BattleCatalog,
   targetRef: string,
   seat: SeatId,
   envelope: BattleViewEnvelope,
@@ -37,8 +39,7 @@ function resolveTargetLabel(
     const idx = Number(colonMatch[3]);
     const p = s === seat ? selfPlayer : oppPlayer;
     const mon = zone === "active" ? p.active : p.bench[idx];
-    const name =
-      mon && !("faceDown" in mon) ? (CARD_CATALOG[mon.print]?.name ?? "宝可梦") : "宝可梦";
+    const name = mon && !("faceDown" in mon) ? (catalog[mon.print]?.name ?? "宝可梦") : "宝可梦";
     const hpText = mon && !("faceDown" in mon) ? `（剩余 HP ${mon.hp}）` : "";
     return `${s === seat ? "我方" : "对手"} ${zone === "active" ? "战斗场" : `备战 ${idx + 1}`} · ${name}${hpText}`;
   }
@@ -47,13 +48,12 @@ function resolveTargetLabel(
   const dashMatch = /^(A|B)-\d+-(\d+)$/.exec(targetRef);
   if (dashMatch) {
     const boardIdx = Number(dashMatch[2]);
-    // Determine target side from staging trainer (e.g. 31031 老大的指令 targets opponent bench; 9002 宝可梦交替 targets self bench)
-    const stagedPrints = envelope.view.staging.map((s) => s.print);
+    const sides = envelope.view.staging.map((s) => catalog[s.print]?.switchSide);
     const targetsOpponent =
       forceOpponentBench ||
-      stagedPrints.includes(31031) ||
+      sides.includes("opponent") ||
       (envelope.view.current === seat &&
-        !stagedPrints.includes(9002) &&
+        !sides.includes("self") &&
         boardIdx > 0 &&
         oppPlayer.bench.length >= boardIdx &&
         selfPlayer.bench.length < boardIdx);
@@ -61,7 +61,7 @@ function resolveTargetLabel(
     const sideLabel = targetsOpponent ? "对手" : "我方";
     const mon = boardIdx === 0 ? sidePlayer.active : sidePlayer.bench[boardIdx - 1];
     if (mon && !("faceDown" in mon)) {
-      const name = CARD_CATALOG[mon.print]?.name ?? `卡牌 #${mon.print}`;
+      const name = catalog[mon.print]?.name ?? `卡牌 #${mon.print}`;
       const slotName = boardIdx === 0 ? "战斗场" : `备战位 ${boardIdx}`;
       return `${sideLabel} ${slotName} · ${name}（剩余 HP ${mon.hp}）`;
     }
@@ -78,6 +78,7 @@ export function BattlePromptModals({
   isMobile,
   onSubmitDecision,
 }: BattlePromptModalsProps) {
+  const { catalog } = useBattleSession();
   const prompt: PlayerPrompt | null = envelope.prompt;
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const [search, setSearch] = useState("");
@@ -278,7 +279,7 @@ export function BattlePromptModals({
           <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 12 }}>
             {selfPlayer.bench.map((mon, idx) => {
               if ("faceDown" in mon || !legalBench.has(idx)) return null;
-              const entry = CARD_CATALOG[mon.print];
+              const entry = catalog[mon.print];
               if (!entry) return null;
               return (
                 <CardFace
@@ -401,7 +402,7 @@ export function BattlePromptModals({
               }
             >
               {hand.map((item) => {
-                const card = CARD_CATALOG[item.print];
+                const card = catalog[item.print];
                 if (!card) return null;
                 const legal = legalSet.has(item.ref);
                 const picked = selectedStrings.includes(item.ref);
@@ -473,7 +474,7 @@ export function BattlePromptModals({
 
     const legalRefs = new Set(prompt.options.map(String));
     const visible = candidates.filter((c) => {
-      const card = c.print === null ? undefined : CARD_CATALOG[c.print];
+      const card = c.print === null ? undefined : catalog[c.print];
       return (
         (category === "all" || card?.category === category) &&
         (card?.name ?? c.fallbackLabel).includes(search.trim())
@@ -585,7 +586,7 @@ export function BattlePromptModals({
                 }}
               >
                 {selectableList.map((cand) => {
-                  const card = cand.print !== null ? CARD_CATALOG[cand.print] : undefined;
+                  const card = cand.print !== null ? catalog[cand.print] : undefined;
                   const picked = selectedStrings.includes(cand.searchRef);
                   if (!card) {
                     return (
@@ -636,7 +637,7 @@ export function BattlePromptModals({
                   }}
                 >
                   {readonlyList.map((cand) => {
-                    const card = cand.print !== null ? CARD_CATALOG[cand.print] : undefined;
+                    const card = cand.print !== null ? catalog[cand.print] : undefined;
                     if (!card) return null;
                     return (
                       <CardFace
@@ -708,7 +709,7 @@ export function BattlePromptModals({
                     textAlign: "left",
                   }}
                 >
-                  {resolveTargetLabel(target, seat, envelope, false)}
+                  {resolveTargetLabel(catalog, target, seat, envelope, false)}
                 </button>
               );
             })}
@@ -767,7 +768,7 @@ export function BattlePromptModals({
                 }}
               >
                 <span style={{ fontSize: 13, fontWeight: 700 }}>
-                  {resolveTargetLabel(String(opt), seat, envelope, true)}
+                  {resolveTargetLabel(catalog, String(opt), seat, envelope, true)}
                 </span>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
                   <button
@@ -906,7 +907,7 @@ export function BattlePromptModals({
             </div>
             <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 4 }}>
               {viewingCards.map((pid, idx) => {
-                const c = CARD_CATALOG[pid];
+                const c = catalog[pid];
                 if (!c) return null;
                 return <CardFace key={`${pid}-${idx}`} card={c} width={68} density="micro" />;
               })}
@@ -966,7 +967,7 @@ export function BattlePromptModals({
                   prompt.overflow?.kind === "bench" ? selfPlayer.bench[idx] : undefined;
                 const label =
                   benchMon && !("faceDown" in benchMon)
-                    ? `备战 #${idx + 1} · ${CARD_CATALOG[benchMon.print]?.name ?? "宝可梦"}`
+                    ? `备战 #${idx + 1} · ${catalog[benchMon.print]?.name ?? "宝可梦"}`
                     : `位置 #${idx + 1}`;
                 return (
                   <button

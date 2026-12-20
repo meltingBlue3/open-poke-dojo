@@ -91,6 +91,7 @@ async function participants(tx: ReleaseTx, intent: StartIntent, requestKey?: str
     const { deck, profile } = item;
     if (
       deck.format !== intent.format ||
+      !equal(deck.catalogRef, intent.expectedCatalog ?? null) ||
       deck.ownerTrainerId !== profile.trainerId ||
       !deck.catalogNamespace.startsWith("source/")
     )

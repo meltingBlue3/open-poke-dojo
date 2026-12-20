@@ -5,6 +5,8 @@ if (
   (import.meta.env.DEV && import.meta.env.MODE === "development")
 ) {
   void import("./verificationApp");
+} else if (import.meta.env.MODE === "rehearsal") {
+  void import("./rehearsal/main");
 } else {
   const root = document.getElementById("root");
   if (root) {

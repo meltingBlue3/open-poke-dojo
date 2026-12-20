@@ -36,6 +36,9 @@ jobs:
       - name: Build explicit verification client
         run: pnpm --filter @open-poke-dojo/web build:verification
 
+      - name: Build isolated rehearsal client
+        run: pnpm --filter @open-poke-dojo/web build:rehearsal
+
       - name: Typecheck
         run: pnpm typecheck
 

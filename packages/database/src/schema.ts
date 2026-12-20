@@ -11,6 +11,7 @@ import {
 import type { AdvanceInput, MatchState, SeatId } from "@open-poke-dojo/engine";
 import type {
   DeckRecord,
+  CatalogRef,
   TrainerProfile,
   MatchResultSummary,
   MatchMode,
@@ -52,6 +53,7 @@ export const decks = pgTable("decks", {
     .references(() => users.id, { onDelete: "cascade" }),
   ownerTrainerId: text("owner_trainer_id").notNull(),
   catalogNamespace: text("catalog_namespace").notNull().default("legacy_fixture"),
+  catalogRef: jsonb("catalog_ref").$type<CatalogRef>(),
   revision: integer("revision").notNull().default(1), // Assigned by the database trigger.
   name: text("name").notNull(),
   format: text("format").$type<Format>().notNull(),

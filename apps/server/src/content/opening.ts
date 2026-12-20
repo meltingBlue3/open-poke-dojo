@@ -2,6 +2,8 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { isDeepStrictEqual as equal } from "node:util";
 import { z } from "zod";
 import { createMatch, type Seed } from "@open-poke-dojo/engine";
+import { CatalogRefSchema } from "@open-poke-dojo/protocol";
+import { publicCatalog } from "./catalog.js";
 import {
   openingRepository,
   type DojoDatabase,
@@ -24,6 +26,7 @@ const deck = z.strictObject({
 });
 const schema = z.strictObject({
   requestId: id,
+  expectedCatalog: CatalogRefSchema.optional(),
   mode: z.enum(["solo_mirror", "ai_practice", "online_matchmaking", "friend_room"]),
   format: z.enum(["standard", "expanded"]),
   A: deck,
@@ -42,17 +45,26 @@ export interface OpeningHooks {
 function keyFor(registry: Registry, creator: string, input: OpeningRequest): StartKey {
   const parsed = schema.safeParse(input);
   if (!parsed.success) throw Error("INVALID_START");
-  const { requestId, ...options } = parsed.data;
+  const { requestId, expectedCatalog, ...options } = parsed.data;
   const { mode, A, B, difficulty, roomCode } = options;
   const paired = mode === "friend_room" || mode === "online_matchmaking";
   if (
     creator !== A.userId ||
+    (expectedCatalog &&
+      (expectedCatalog.mode !== mode || expectedCatalog.format !== options.format)) ||
     paired !== (A.userId !== B.userId) ||
     (mode === "ai_practice") !== (difficulty !== null) ||
     (mode === "friend_room") !== (roomCode !== null)
   )
     throw Error("INVALID_START");
-  const intent: StartIntent = { ...registry, ...options, creator, region: "CN", language: "zh-CN" };
+  const intent: StartIntent = {
+    ...registry,
+    ...options,
+    ...(expectedCatalog ? { expectedCatalog } : {}),
+    creator,
+    region: "CN",
+    language: "zh-CN",
+  };
   return {
     creationKey: "bound.v1:" + digest([registry.realm, registry.registryId, creator, requestId]),
     intent,
@@ -92,13 +104,14 @@ function outcome(row: StartRecord) {
   throw Error(row.failure ?? "START_UNCONFIRMED");
 }
 
-// Called only by the authenticated host. No player-supplied version, seed,
-// deck rows, initial position or approval may enter this interface.
+// The expected public catalog is a precondition, never a selection.
+// Only the host chooses the active version, decks and initial randomness.
 export function boundOpenings(
   database: DojoDatabase,
   target: Registry,
   timerSeconds = 900,
   hooks: OpeningHooks = {},
+  requireCatalog = false,
 ) {
   const registry = { registryId: target.registryId, realm: target.realm };
   if (!Number.isSafeInteger(timerSeconds) || timerSeconds < 0) throw Error("INVALID_TIMER");
@@ -110,13 +123,18 @@ export function boundOpenings(
     onCreated?: (id: string, lease: string) => Promise<void>,
   ) {
     const key = keyFor(registry, creator, input);
+    if (requireCatalog && !key.intent.expectedCatalog) throw Error("INVALID_START");
     let record = await repo.lookup(key);
     if (!record) {
       const version = await versions.resolveForNewMatch(key.intent);
-      if (version.status !== "ready") {
+      if (
+        version.status !== "ready" ||
+        (key.intent.expectedCatalog &&
+          !equal(key.intent.expectedCatalog, publicCatalog(version.execution, version.pin).ref))
+      ) {
         const prior = await repo.lookup(key);
         if (prior && prior.status !== "pending") return outcome(prior);
-        throw Error(version.code);
+        throw Error(version.status === "ready" ? "START_STALE" : version.code);
       }
       record = await repo.reserve(
         key,
@@ -174,7 +192,7 @@ export function boundOpenings(
     await onCreated?.(matchId, writerLease);
     return matchId;
   }
-  async function trustedConfig(row: MatchRow) {
+  async function trustedContent(row: MatchRow) {
     const evidence = await repo.evidence(row.id);
     if (!evidence) throw Error("BINDING_MISSING");
     const { request, binding } = evidence;
@@ -211,12 +229,15 @@ export function boundOpenings(
       )
     )
       throw Error("BINDING_MISMATCH");
-    return pair.config(initial);
+    const catalog = intent.expectedCatalog && publicCatalog(version.execution, version.pin);
+    if (catalog && !equal(catalog.ref, intent.expectedCatalog)) throw Error("BINDING_MISMATCH");
+    return { config: pair.config(initial), catalog };
   }
   return {
     registry: Object.freeze(registry),
+    requireCatalog,
     start,
-    trustedConfig,
+    trustedContent,
     async cancel(creator: string, input: OpeningRequest) {
       const saved = await repo.cancel(keyFor(registry, creator, input));
       return saved.status === "created"

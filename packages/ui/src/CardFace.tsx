@@ -15,8 +15,10 @@ export interface CardInPlayHud {
   compactHpOnly?: boolean;
 }
 
+// Card views do not need a gameplay identity or execution material.
+export type CardPresentation = Omit<CardCatalogEntry, "gameplayId">;
 export interface CardFaceProps {
-  card: CardCatalogEntry;
+  card: CardPresentation;
   width?: number | string;
   density?: "micro" | "compact" | "medium" | "full";
   playable?: boolean;
@@ -47,7 +49,7 @@ const TRAINER_META: Record<string, { label: string; bg: string; bar: string }> =
   stadium: { label: "竞技场", bg: "#E5F6EE", bar: "#259A6D" },
 };
 
-function CardArtworkSvg({ card }: { card: CardCatalogEntry }) {
+function CardArtworkSvg({ card }: { card: CardPresentation }) {
   const attr = getAttributeMeta(card.attribute);
   const seed = card.printId;
   const uid = `art-${seed}`;

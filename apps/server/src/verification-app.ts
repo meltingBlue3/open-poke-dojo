@@ -1,5 +1,6 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
+import { PRESET_DECKS } from "@open-poke-dojo/cards/verification";
 import { createDatabase, type DatabaseOptions, type DojoDatabase } from "@open-poke-dojo/database";
 import { authService, Presence } from "./sessions/auth.js";
 import { platform } from "./persistence/platform.js";
@@ -31,7 +32,7 @@ export async function createVerificationServer(options: DojoServerOptions): Prom
   const io = socketServer(app),
     presence = new Presence(),
     store = platform(db, presence),
-    auth = authService(db);
+    auth = authService(db, PRESET_DECKS);
   const game = coordinator(
       db,
       options,

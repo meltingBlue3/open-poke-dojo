@@ -1,6 +1,6 @@
 import { z } from "zod";
-export const Id = z.string().trim().min(1);
-export const TrainerIdSchema = z.string().regex(/^#OPD-[A-Z0-9]{4}$/);
+import { Id, TrainerIdSchema } from "./ids.js";
+export { Id, TrainerIdSchema };
 export const AvatarAttributeSchema = z.enum([
   "grass",
   "fire",

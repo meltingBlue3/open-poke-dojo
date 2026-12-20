@@ -3,6 +3,8 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "motion/react";
 import { dojoQueryClient } from "./services/queries";
 import { useDojoStore } from "./services/dojoStore";
+import { BattleSessionContext } from "./services/battleSession";
+import { verificationCatalog } from "./services/verificationCatalog";
 import { AppShell } from "./components/AppShell";
 import { LoginScreen } from "./screens/LoginScreen";
 import { OnboardScreen } from "./screens/OnboardScreen";
@@ -16,6 +18,15 @@ import { DeckBuilderScreen } from "./screens/DeckBuilderScreen";
 import { GalleryScreen } from "./screens/GalleryScreen";
 import { FriendsScreen } from "./screens/FriendsScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
+
+function VerificationBoard() {
+  const state = useDojoStore();
+  return (
+    <BattleSessionContext.Provider value={{ ...state, catalog: verificationCatalog }}>
+      {state.route === "prematch" ? <PreMatchScreen /> : <BattleScreen />}
+    </BattleSessionContext.Provider>
+  );
+}
 
 function RouteView() {
   const route = useDojoStore((s) => s.route);
@@ -35,9 +46,8 @@ function RouteView() {
     case "play":
       return <PlayLobbyScreen />;
     case "prematch":
-      return <PreMatchScreen />;
     case "battle":
-      return <BattleScreen />;
+      return <VerificationBoard />;
     case "result":
       return <ResultScreen />;
     case "decks":

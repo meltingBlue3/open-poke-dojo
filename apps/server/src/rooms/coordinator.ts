@@ -29,6 +29,7 @@ type Player = { user: Identity; deck: P.DeckRecord };
 type Token = { matchId: string; seat: SeatId; observerVersion: number; commitVersion: number };
 type Room = {
   row: MatchRow;
+  catalog: P.PublicCatalog | undefined;
   clock: Clock;
   events: PublicEvent[];
   tokens: Map<string, Token>;
@@ -55,7 +56,7 @@ export function coordinator(
   send: Delivery,
   bound?: ReturnType<typeof boundOpenings>,
 ) {
-  const repo = matchRepository(database, bound?.registry),
+  const repo = matchRepository(database, bound?.registry, bound?.requireCatalog),
     rooms = new Map<string, Room>(),
     queues = new Map<string, Promise<unknown>>();
   const readTokens = new Map<string, Map<string, Token>>();
@@ -338,8 +339,10 @@ export function coordinator(
     row: MatchRow,
     events: PublicEvent[],
     summary: P.MatchResultSummary | null = null,
+    catalog?: P.PublicCatalog,
   ) {
     const r: Room = {
+      catalog,
       published: new Map(),
       failures: 0,
       row,
@@ -393,8 +396,11 @@ export function coordinator(
     )
       fail(409);
     row = data.match;
+    let catalog: P.PublicCatalog | undefined;
     try {
-      row.stateSnapshot = verify(row, data, await bound?.trustedConfig(row));
+      const trusted = await bound?.trustedContent(row);
+      row.stateSnapshot = verify(row, data, trusted?.config);
+      catalog = trusted?.catalog;
     } catch {
       if (writer) await repo.pauseMatchOnUnresolved({ ...guard(row), reason: "invalid_snapshot" });
       fail(409);
@@ -407,7 +413,7 @@ export function coordinator(
         latest.status !== row.status
       )
         fail(409);
-      return activate(row, data.presentationEvents, data.result?.summary ?? null);
+      return activate(row, data.presentationEvents, data.result?.summary ?? null, catalog);
     }
     const tokens = readTokens.get(row.id) ?? new Map<string, Token>();
     for (const [token, t] of tokens)
@@ -416,6 +422,7 @@ export function coordinator(
     else readTokens.delete(row.id);
     const r: Room = {
       row,
+      catalog,
       tokens,
       clock: new Clock(row.timers),
       events: data.presentationEvents,
@@ -637,6 +644,7 @@ export function coordinator(
         const r = await read(id);
         return {
           matchMeta: mirrorSeat ? { ...meta(r.row, user), seat } : meta(r.row, user),
+          ...(r.catalog ? { catalog: r.catalog, eventTurns: r.events.map((e) => e.turn) } : {}),
           envelope: envelope(r, seat),
           ...(r.summary ? { result: r.summary } : {}),
         };

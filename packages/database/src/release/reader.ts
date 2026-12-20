@@ -28,14 +28,21 @@ interface VersionRow extends Record<string, unknown> {
   checked_at: string;
 }
 
-async function read(db: Store, key: Registry & Channel, pin?: SelectionPin) {
+async function read(
+  db: Store,
+  key: Registry & Channel,
+  pin?: SelectionPin,
+  catalogRevision?: number,
+) {
   const { registryId, realm, region, language, format, mode } = key;
   if (pin && (pin.registryId !== registryId || pin.realm !== realm)) return;
   const selector = pin
     ? sql`activation_id=${pin.activationId} and epoch=${pin.epoch}
     and decision_digest=${pin.decisionDigest} and candidate_digest=${pin.candidateDigest}
     and execution_digest=${pin.executionDigest}`
-    : sql`is_active`;
+    : catalogRevision !== undefined
+      ? sql`epoch=${catalogRevision}`
+      : sql`is_active`;
   const { rows } = await db.execute<VersionRow>(sql`
     select *, to_char(activated_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as activation_time,
       to_char(clock_timestamp() at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as checked_at
@@ -45,7 +52,8 @@ async function read(db: Store, key: Registry & Channel, pin?: SelectionPin) {
   if (!rows.length) return;
   const row = rows[0]!;
   if (rows.length !== 1 || !within(row.scope, key)) throw Error("RELEASE_INTEGRITY");
-  if (!pin && !effective(row.scope, row.checked_at)) throw Error("OUTSIDE_EFFECTIVE_INTERVAL");
+  if (!pin && catalogRevision === undefined && !effective(row.scope, row.checked_at))
+    throw Error("OUTSIDE_EFFECTIVE_INTERVAL");
   return {
     pin: {
       registryId,
@@ -75,6 +83,9 @@ export function releaseReader({ db }: DojoDatabase, registry: Registry) {
   const { realm, registryId } = registry;
   return {
     active: (channel: Channel) => read(db, { ...channel, realm, registryId }),
+    // Recover the origin of a share. Never used for match selection or recovery.
+    catalog: (channel: Channel, revision: number) =>
+      read(db, { ...channel, realm, registryId }, undefined, revision),
     history: (pin: SelectionPin) => read(db, { ...pin, realm, registryId }, pin),
   };
 }

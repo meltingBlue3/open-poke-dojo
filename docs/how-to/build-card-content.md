@@ -103,6 +103,7 @@ pnpm card-content check --dir $target
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 本地演示     | 分别运行 `pnpm --filter @open-poke-dojo/server dev` 与 `pnpm --filter @open-poke-dojo/web dev`。使用旧验证池，服务端开发命令自带 `--verification`                |
 | 本地验证构建 | `pnpm --filter @open-poke-dojo/web build:verification` 写入独立的 `apps/web/dist-verification`。用 `pnpm --filter @open-poke-dojo/web preview:verification` 预览 |
+| 隔离演练     | 按[浏览器演练步骤](rehearse-card-releases.md#browser)使用专用库、服务入口和演练版客户端。与旧验证模式分开启动                                                    |
 | 正式默认     | `pnpm build` 生成的 Web 入口提示尚无已批准内容。服务端 `pnpm --filter @open-poke-dojo/server start` 默认在连接数据库前以 `NO_APPROVED_CONTENT` 退出              |
 
 `OPD_CONTENT_MODE` 只接受 `formal` 或 `verification`，环境变量优先于服务端命令行开关。程序化创建本地验证服务须显式传 `contentMode: "verification"`。仅在隔离的开发或测试环境使用验证开关。旧分享码与历史测试数据继续按原目录解释，冻结新候选不会替换它们。

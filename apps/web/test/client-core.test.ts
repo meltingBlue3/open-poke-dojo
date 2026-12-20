@@ -5,6 +5,7 @@ import { chooseObserverInput, policyFacts } from "@open-poke-dojo/simulator";
 import { splitMixSeed, xoshiro128ss, type Decision } from "@open-poke-dojo/engine";
 import { LocalMatchController } from "../src/engine/localMatch";
 import { buildHudFromProjectedEntity } from "../src/utils/battleHud";
+import { verificationCatalog } from "../src/services/verificationCatalog";
 import {
   DEFAULT_COSMETICS,
   DEFAULT_SETTINGS,
@@ -131,7 +132,7 @@ describe("Open Poke Dojo client hardening & engine boundary unit tests", () => {
 
   it("computes accurate boosted max HP and damage counters for 大护符 (+50 HP)", () => {
     // Print 209 = 伊布 (base HP 60), Print 30021 = 大护符 (+50 HP)
-    const hudWithCharm = buildHudFromProjectedEntity({
+    const hudWithCharm = buildHudFromProjectedEntity(verificationCatalog, {
       print: 209,
       hp: 90,
       statuses: [],
@@ -147,7 +148,7 @@ describe("Open Poke Dojo client hardening & engine boundary unit tests", () => {
     expect(hudWithCharm.energyCodes).toEqual([2]);
 
     // After removing 大护符, remaining HP drops by 50 -> 40/60 (still 20 damage)
-    const hudWithoutCharm = buildHudFromProjectedEntity({
+    const hudWithoutCharm = buildHudFromProjectedEntity(verificationCatalog, {
       print: 209,
       hp: 40,
       statuses: [],

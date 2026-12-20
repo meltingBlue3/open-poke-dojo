@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import type { CardCatalogEntry } from "@open-poke-dojo/cards";
-import { CardFace } from "./CardFace.js";
+import { CardFace, type CardPresentation } from "./CardFace.js";
 import { UiIcon } from "./UiIcon.js";
 
 export interface CardZoomModalProps {
-  card: CardCatalogEntry | null;
+  card: CardPresentation | null;
   artBaseUrl?: string | undefined;
   onClose: () => void;
   children?: ReactNode;

@@ -3,10 +3,9 @@ import "./battle.css";
 import { useBattleGesture, DragPreview } from "../hooks/useBattleGesture";
 import { useEffect, useMemo, useState } from "react";
 import type { Action } from "@open-poke-dojo/engine";
-import { type CardCatalogEntry } from "@open-poke-dojo/cards";
-import { CARD_CATALOG } from "@open-poke-dojo/cards/verification";
+import type { CardPresentation } from "@open-poke-dojo/ui";
 import { CardBackSvg, CardFace, getPlaymatTheme, TrainerAvatar, UiIcon } from "@open-poke-dojo/ui";
-import { useDojoStore } from "../services/dojoStore";
+import { useBattleSession } from "../services/battleSession";
 import { useIsMobile } from "../hooks/useViewport";
 import { formatClock, useBattleTimers } from "../hooks/useBattleTimers";
 import { buildHudFromProjectedEntity, type ProjectedEntityShape } from "../utils/battleHud";
@@ -79,19 +78,24 @@ export function BattleScreen() {
     window.addEventListener("resize", resize);
     return () => window.removeEventListener("resize", resize);
   }, []);
-  const account = useDojoStore((s) => s.account);
-  const activeMatch = useDojoStore((s) => s.activeMatch);
-  const matchError = useDojoStore((s) => s.matchError);
-  const pausedReason = useDojoStore((s) => s.pausedReason);
-  const setRoute = useDojoStore((s) => s.setRoute);
-  const setActiveSeat = useDojoStore((s) => s.setActiveSeat);
-  const dispatchBattleAction = useDojoStore((s) => s.dispatchBattleAction);
-  const dispatchBattleDecision = useDojoStore((s) => s.dispatchBattleDecision);
-  const stepAiTurn = useDojoStore((s) => s.stepAiTurn);
-  const retryAiTurn = useDojoStore((s) => s.retryAiTurn);
-  const concedeMatch = useDojoStore((s) => s.concedeMatch);
-  const exitSpectate = useDojoStore((s) => s.exitSpectate);
-  const setZoomCard = useDojoStore((s) => s.setZoomCard);
+  const {
+    account,
+    activeMatch,
+    matchError,
+    pausedReason,
+    setRoute,
+    setActiveSeat,
+    dispatchBattleDecision,
+    stepAiTurn,
+    retryAiTurn,
+    concedeMatch,
+    exitSpectate,
+    setZoomCard,
+    catalog,
+    dispatchBattleAction,
+    updateSettings,
+    zoomCard,
+  } = useBattleSession();
 
   const [selected, setSelected] = useState<SelectedSubject>(null);
   const [system, setSystem] = useState<"settings" | "concede" | null>(null);
@@ -101,7 +105,6 @@ export function BattleScreen() {
   const [hoverPrint, setHoverPrint] = useState<number | null>(null);
   const [logFilter, setLogFilter] = useState("全部");
   const [peek, setPeek] = useState(false);
-  const updateSettings = useDojoStore((s) => s.updateSettings);
   const [sidebarTab, setSidebarTab] = useState<"detail" | "log">("detail");
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [zoneModal, setZoneModal] = useState<{ title: string; prints: number[] } | null>(null);
@@ -121,7 +124,7 @@ export function BattleScreen() {
     }
     const speedMs = account.settings.animationSpeed === "fast" ? 120 : 260;
     const timer = window.setTimeout(() => {
-      void stepAiTurn();
+      void stepAiTurn?.();
     }, speedMs);
     return () => window.clearTimeout(timer);
   }, [activeMatch, account.settings.animationSpeed, stepAiTurn]);
@@ -130,14 +133,14 @@ export function BattleScreen() {
   useEffect(() => {
     if (!zoneModal && !retreatModalOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !useDojoStore.getState().zoomCard) {
+      if (e.key === "Escape" && !zoomCard) {
         setZoneModal(null);
         setRetreatModalOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [zoneModal, retreatModalOpen]);
+  }, [zoneModal, retreatModalOpen, zoomCard]);
 
   const env = activeMatch ? activeMatch.envelope : null;
   const isSpectator = Boolean(
@@ -206,13 +209,7 @@ export function BattleScreen() {
   const { drag } = gesture;
   useEffect(() => {
     const escape = (event: KeyboardEvent) => {
-      if (
-        event.key !== "Escape" ||
-        useDojoStore.getState().zoomCard ||
-        zoneModal ||
-        retreatModalOpen
-      )
-        return;
+      if (event.key !== "Escape" || zoomCard || zoneModal || retreatModalOpen) return;
       gesture.cancel();
       if (system) {
         setSystem(null);
@@ -244,7 +241,7 @@ export function BattleScreen() {
         event.key === "Tab" &&
         !event.altKey &&
         !event.ctrlKey &&
-        !useDojoStore.getState().zoomCard &&
+        !zoomCard &&
         !(event.target instanceof HTMLInputElement)
       ) {
         event.preventDefault();
@@ -253,7 +250,7 @@ export function BattleScreen() {
     };
     window.addEventListener("keydown", toggle);
     return () => window.removeEventListener("keydown", toggle);
-  }, [canPeek]);
+  }, [canPeek, zoomCard]);
   const activeHandRef = drag?.ref ?? (selected?.kind === "hand" ? selected.ref : null);
   const validFieldTargets = useMemo(() => {
     const targets = new Map<number, Action>();
@@ -373,12 +370,12 @@ export function BattleScreen() {
    * and explicitly clicked Active / Bench Pokémon panels.
    */
   const renderFieldPokemonPanel = (
-    card: CardCatalogEntry,
+    card: CardPresentation,
     entity: ProjectedEntityShape | null,
     owner: "self" | "opp",
     slot: number,
   ) => {
-    const hud = entity ? buildHudFromProjectedEntity(entity, false) : null;
+    const hud = entity ? buildHudFromProjectedEntity(catalog, entity, false) : null;
     const isSelfActive = owner === "self" && slot === 0;
     const slotAttacks = isSelfActive
       ? legalActions.filter((a): a is Extract<Action, { kind: "attack" }> => a.kind === "attack")
@@ -607,14 +604,12 @@ export function BattleScreen() {
 
   // Build selected detail panel content
   const renderDetailPanel = () => {
-    const card: CardCatalogEntry | null = selected
-      ? (CARD_CATALOG[selected.printId] ?? null)
-      : null;
+    const card: CardPresentation | null = selected ? (catalog[selected.printId] ?? null) : null;
 
     if (!selected || !card) {
       const activeEntity =
         selfPlayer.active && !("faceDown" in selfPlayer.active) ? selfPlayer.active : null;
-      const activeCard = activeEntity ? CARD_CATALOG[activeEntity.print] : null;
+      const activeCard = activeEntity ? catalog[activeEntity.print] : null;
       if (!activeCard) return null;
       return renderFieldPokemonPanel(activeCard, activeEntity, "self", 0);
     }
@@ -874,7 +869,7 @@ export function BattleScreen() {
     const player = opponent ? oppPlayer : selfPlayer;
     const name = opponent ? oppName : selfName;
     const top = player.discard.at(-1);
-    const lastCard = top === undefined ? undefined : CARD_CATALOG[top];
+    const lastCard = top === undefined ? undefined : catalog[top];
     return (
       <>
         <div className="table-piles" data-count={player.deck}>
@@ -964,7 +959,10 @@ export function BattleScreen() {
     </>
   );
   const controls = (
-    <div className="match-controls">
+    <div
+      className="match-controls"
+      data-mirror={!isSpectator && activeMatch.mode === "solo_mirror"}
+    >
       <button aria-label="对战设置" onClick={() => setSystem("settings")}>
         <UiIcon name="settings" size={14} />
       </button>
@@ -973,7 +971,7 @@ export function BattleScreen() {
           {formatClock(timers[seat])} / {formatClock(timers[oppSeat])}
         </b>
       )}
-      {!isSpectator && activeMatch.mode === "solo_mirror" && !activeMatch.isRemote && (
+      {!isSpectator && activeMatch.mode === "solo_mirror" && (
         <button data-testid="battle-seat-switch-btn" onClick={() => setActiveSeat(oppSeat)}>
           切至 {oppSeat}
         </button>
@@ -997,8 +995,8 @@ export function BattleScreen() {
           <div>
             <b>{i ? selfName : oppName}</b>
             <small data-testid={i ? undefined : "opp-zone-counts"}>
-              手牌 {player.handCount} · 牌库 {player.deck} · 剩余奖赏{" "}
-              {player.prizes.filter(Boolean).length}
+              手牌 {player.handCount} · 牌库 {player.deck} · {isMobile ? "奖赏" : "剩余奖赏"}
+              &nbsp;{player.prizes.filter(Boolean).length}
             </small>
           </div>
           {!isMobile && (
@@ -1056,7 +1054,7 @@ export function BattleScreen() {
         if (!el) return;
         e.preventDefault();
         gesture.cancel();
-        const card = CARD_CATALOG[Number(el.dataset.cardPrintId)];
+        const card = catalog[Number(el.dataset.cardPrintId)];
         if (card) setZoomCard(card);
       }}
       data-battle-window={view.window}
@@ -1258,7 +1256,7 @@ export function BattleScreen() {
           <div className="table-bench">
             {oppPlayer.bench.map((mon, idx) => {
               if ("faceDown" in mon) return null;
-              const entry = CARD_CATALOG[mon.print];
+              const entry = catalog[mon.print];
               if (!entry) return null;
               return (
                 <CardFace
@@ -1266,7 +1264,7 @@ export function BattleScreen() {
                   card={entry}
                   width={benchSize(oppPlayer.bench.length)}
                   density={isMobile ? "micro" : "compact"}
-                  hud={buildHudFromProjectedEntity(mon, isMobile)}
+                  hud={buildHudFromProjectedEntity(catalog, mon, isMobile)}
                   onClick={() => {
                     setSelected({
                       kind: "field",
@@ -1290,13 +1288,13 @@ export function BattleScreen() {
             {" "}
             {oppPlayer.active &&
               !("faceDown" in oppPlayer.active) &&
-              CARD_CATALOG[oppPlayer.active.print] && (
+              catalog[oppPlayer.active.print] && (
                 <div className={attackAnim === "self" ? "opd-hit-shake" : ""}>
                   <CardFace
-                    card={CARD_CATALOG[oppPlayer.active.print]!}
+                    card={catalog[oppPlayer.active.print]!}
                     width={oppActiveW}
                     density="compact"
-                    hud={buildHudFromProjectedEntity(oppPlayer.active, false)}
+                    hud={buildHudFromProjectedEntity(catalog, oppPlayer.active, false)}
                     onClick={() => {
                       const p =
                         oppPlayer.active && !("faceDown" in oppPlayer.active)
@@ -1327,10 +1325,10 @@ export function BattleScreen() {
           </div>
         </div>
         <div className="table-mid">
-          {view.stadium && CARD_CATALOG[view.stadium.print] && (
+          {view.stadium && catalog[view.stadium.print] && (
             <button
               type="button"
-              onClick={() => setZoomCard(CARD_CATALOG[view.stadium!.print]!)}
+              onClick={() => setZoomCard(catalog[view.stadium!.print]!)}
               style={{
                 position: "absolute",
                 left: isMobile ? 10 : "calc(50% + 94px)",
@@ -1347,9 +1345,9 @@ export function BattleScreen() {
               }}
             >
               {isMobile ? (
-                CARD_CATALOG[view.stadium.print]!.name
+                catalog[view.stadium.print]!.name
               ) : (
-                <CardFace card={CARD_CATALOG[view.stadium.print]!} width={62} density="micro" />
+                <CardFace card={catalog[view.stadium.print]!} width={62} density="micro" />
               )}
             </button>
           )}
@@ -1412,21 +1410,21 @@ export function BattleScreen() {
           </div>
           <div className="table-active">
             {" "}
-            {selfActiveEntity && CARD_CATALOG[selfActiveEntity.print] && (
+            {selfActiveEntity && catalog[selfActiveEntity.print] && (
               <div
                 className={attackAnim === "self" ? "opd-lunge-up" : ""}
                 data-field-slot={0}
                 data-aiming={drag?.target === 0 && validFieldTargets.has(0)}
               >
                 <CardFace
-                  card={CARD_CATALOG[selfActiveEntity.print]!}
+                  card={catalog[selfActiveEntity.print]!}
                   width={activeW}
                   density="compact"
                   validTarget={validFieldTargets.has(0)}
                   selected={
                     selected?.kind === "field" && selected.owner === "self" && selected.slot === 0
                   }
-                  hud={buildHudFromProjectedEntity(selfActiveEntity, false)}
+                  hud={buildHudFromProjectedEntity(catalog, selfActiveEntity, false)}
                   onClick={() => handleSelfFieldClick(0, selfActiveEntity.print)}
                 />
               </div>
@@ -1435,7 +1433,7 @@ export function BattleScreen() {
           <div className="table-bench">
             {selfPlayer.bench.map((mon, idx) => {
               if ("faceDown" in mon) return null;
-              const entry = CARD_CATALOG[mon.print];
+              const entry = catalog[mon.print];
               if (!entry) return null;
               const targetSlot = idx + 1;
               return (
@@ -1454,7 +1452,7 @@ export function BattleScreen() {
                       selected.owner === "self" &&
                       selected.slot === targetSlot
                     }
-                    hud={buildHudFromProjectedEntity(mon, isMobile)}
+                    hud={buildHudFromProjectedEntity(catalog, mon, isMobile)}
                     onClick={() => handleSelfFieldClick(targetSlot, mon.print)}
                   />
                 </div>
@@ -1517,7 +1515,7 @@ export function BattleScreen() {
                       </div>
                     ))
                   : selfPlayer.hand.map((item, idx) => {
-                      const card = CARD_CATALOG[item.print];
+                      const card = catalog[item.print];
                       if (!card) return null;
                       const isPlayable = playableHandRefs.has(item.ref);
                       const isSelected = selected?.kind === "hand" && selected.ref === item.ref;
@@ -1594,9 +1592,9 @@ export function BattleScreen() {
           <section className="table-inspect">
             {selected ? (
               renderDetailPanel()
-            ) : hoverPrint && CARD_CATALOG[hoverPrint] && !drag ? (
+            ) : hoverPrint && catalog[hoverPrint] && !drag ? (
               <div style={{ margin: "auto" }}>
-                <CardFace card={CARD_CATALOG[hoverPrint]!} width={202} density="full" />
+                <CardFace card={catalog[hoverPrint]!} width={202} density="full" />
               </div>
             ) : (
               <button
@@ -1815,7 +1813,7 @@ export function BattleScreen() {
               {(selfPlayer.hand ?? [])
                 .filter((c) => c.ref !== costTrayCardRef)
                 .map((item) => {
-                  const card = CARD_CATALOG[item.print];
+                  const card = catalog[item.print];
                   if (!card) return null;
                   const picked = costTrayDiscards.includes(item.ref);
                   return (
@@ -1922,12 +1920,12 @@ export function BattleScreen() {
                 const targetMon = selfPlayer.bench[act.bench];
                 const targetName =
                   targetMon && !("faceDown" in targetMon)
-                    ? (CARD_CATALOG[targetMon.print]?.name ?? `备战 #${act.bench + 1}`)
+                    ? (catalog[targetMon.print]?.name ?? `备战 #${act.bench + 1}`)
                     : `备战 #${act.bench + 1}`;
                 const discardNames = act.discard.map((attIdx) => {
                   const pid = selfActiveEntity?.attachments[attIdx];
                   return pid
-                    ? (CARD_CATALOG[pid]?.name ?? `能量 #${attIdx + 1}`)
+                    ? (catalog[pid]?.name ?? `能量 #${attIdx + 1}`)
                     : `能量 #${attIdx + 1}`;
                 });
                 return (
@@ -2027,7 +2025,7 @@ export function BattleScreen() {
                 }}
               >
                 {zoneModal.prints.map((pid, idx) => {
-                  const card = CARD_CATALOG[pid];
+                  const card = catalog[pid];
                   if (!card) return null;
                   return (
                     <CardFace
@@ -2144,7 +2142,7 @@ export function BattleScreen() {
             const cardEl = document
               .elementsFromPoint(e.clientX, e.clientY)
               .find((el) => el.matches(".mat [data-card-print-id]"));
-            const card = CARD_CATALOG[Number(cardEl?.getAttribute("data-card-print-id"))];
+            const card = catalog[Number(cardEl?.getAttribute("data-card-print-id"))];
             if (card) setZoomCard(card);
           }}
         />

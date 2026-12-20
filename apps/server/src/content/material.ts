@@ -27,7 +27,7 @@ const slots: Record<
     traits: ["item", "pay_discard_cost", "search_deck", "shuffle_deck", "dispose_in_use"],
   },
 };
-function catalog(e: ExecutionManifest, version: string): AdmissionCatalog {
+export function admissionCatalog(e: ExecutionManifest, version: string): AdmissionCatalog {
   const content: AdmissionCatalog["content"] = { version, prints: {}, definitions: {} };
   const prints: AdmissionCatalog["prints"] = {};
   if (e.prints.length !== Object.keys(slots).length || e.definitions.length !== e.prints.length)
@@ -83,7 +83,7 @@ function catalog(e: ExecutionManifest, version: string): AdmissionCatalog {
 
 export function assemble(execution: ExecutionManifest, frozen: FrozenStart, at: string) {
   const { pin, decks } = frozen;
-  const pair = assessPair(catalog(execution, pin.candidateDigest), { ...pin, at }, decks);
+  const pair = assessPair(admissionCatalog(execution, pin.candidateDigest), { ...pin, at }, decks);
   if (!pair.eligible) return;
   const { content, rules, rosters } = pair.bundle;
   const positions = execution.definitions

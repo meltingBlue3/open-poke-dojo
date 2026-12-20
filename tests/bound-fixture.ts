@@ -125,3 +125,29 @@ export async function fixOpening(database: DojoDatabase) {
   });
 }
 export { target };
+
+export async function grantMatchAccess(owner: DojoDatabase) {
+  // Minimal runtime role. It can lock a selected version but cannot issue a release.
+  await owner.db.execute(sql`grant select on content_runtime_versions,decks,matches,
+    match_start_requests,match_content_bindings,match_commands,match_results,match_rule_events,match_presentation_events to opd_reader`);
+  await owner.db.execute(
+    sql`grant execute on function opd_lock_selection(uuid,text,text,text,text,text,text,integer,text) to opd_reader`,
+  );
+  await owner.db.execute(sql`grant insert on matches,match_start_requests,match_content_bindings,
+    match_commands,match_results,match_rule_events,match_presentation_events to opd_reader`);
+  await owner.db.execute(
+    sql`grant usage on sequence match_commands_id_seq,match_rule_events_id_seq,match_presentation_events_id_seq to opd_reader`,
+  );
+  await owner.db.execute(
+    sql`grant update(initial,status,failure,match_id) on match_start_requests to opd_reader`,
+  );
+  await owner.db.execute(
+    sql`grant update(status,pause_reason,commit_version,writer_lease,state_snapshot,timers,conceded_by,updated_at,ended_at) on matches to opd_reader`,
+  );
+  await owner.db.execute(
+    sql`grant select(user_id,trainer_id,nickname) on trainer_profiles to opd_reader`,
+  );
+  await owner.db.execute(
+    sql`grant execute on function opd_lock_start_participants(text) to opd_reader`,
+  );
+}

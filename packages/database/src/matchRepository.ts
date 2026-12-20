@@ -51,16 +51,19 @@ export async function appendMatchEvents(tx: Tx, matchId: string, commitVersion: 
   if (e.presentationEvents.length)
     await tx.insert(matchPresentationEvents).values(e.presentationEvents);
 }
-export function matchRepository({ db }: DojoDatabase, registry?: Registry) {
+export function matchRepository({ db }: DojoDatabase, registry?: Registry, requireCatalog = false) {
+  if (requireCatalog && !registry) throw Error("BINDING_REQUIRED");
   const kind = registry ? "approved" : "legacy_fixture";
   // A host pointed at the wrong registry must not claim a lease or pause
   // another environment's games, even when there is no active release.
   const scope = and(
     eq(matches.bindingKind, kind),
+    requireCatalog ? eq(matches.mode, "solo_mirror") : undefined,
     registry
       ? sql`exists (
     select 1 from match_start_requests r where r.match_id=${matches.id}
     and r.intent->>'registryId'=${registry.registryId} and r.intent->>'realm'=${registry.realm}
+    ${requireCatalog ? sql`and r.intent->'expectedCatalog'->>'protocolVersion'='2'` : sql``}
   )`
       : undefined,
   );
@@ -71,6 +74,14 @@ export function matchRepository({ db }: DojoDatabase, registry?: Registry) {
   }
   return {
     getMatchRecord,
+    async listCatalogMatchesForUser(userId: string) {
+      if (!requireCatalog) throw Error("CATALOG_REQUIRED");
+      return db
+        .select({ matchId: matches.id, status: matches.status, createdAt: matches.createdAt })
+        .from(matches)
+        .where(and(scope, participant(userId)))
+        .orderBy(desc(matches.createdAt));
+    },
     async createMatchRecord({
       match,
       canStart,

@@ -1,6 +1,6 @@
-import { validDraft } from "@open-poke-dojo/cards";
+import { validDraft } from "@open-poke-dojo/cards/client";
 import { z } from "zod";
-import { Id, TrainerIdSchema } from "./auth.js";
+import { Id, TrainerIdSchema } from "./ids.js";
 export const FormatSchema = z.enum(["standard", "expanded"]);
 export const PrintId = z.number().int().positive().safe();
 export const DeckCardEntrySchema = z.strictObject({ printId: PrintId, count: PrintId.max(60) });

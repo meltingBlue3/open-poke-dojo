@@ -62,6 +62,8 @@ export function versionSource(database: DojoDatabase, registry: Registry) {
   const versions = releaseReader(database, registry);
   return {
     resolveForNewMatch: (scope: Channel) => load(versions.active(scope), false),
+    readCatalogRevision: (scope: Channel, revision: number) =>
+      load(versions.catalog(scope, revision), true),
     readHistoricalVersion: (pin: SelectionPin) => load(versions.history(pin), true),
   };
 }

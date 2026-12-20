@@ -8,7 +8,7 @@ import {
 } from "@open-poke-dojo/engine";
 type ProjectedView = Extract<ReturnType<typeof readMatch>, { actions: Action[] }>;
 import { z } from "zod";
-import { Id } from "./auth.js";
+import { Id } from "./ids.js";
 import { FormatSchema, PrintId } from "./deck.js";
 export const MatchModeSchema = z.enum([
   "online_matchmaking",

@@ -10,7 +10,7 @@ import {
   decks,
   type DojoDatabase,
 } from "@open-poke-dojo/database";
-import { PRESET_DECKS } from "@open-poke-dojo/cards/verification";
+import type { PresetDeck } from "@open-poke-dojo/cards";
 import { TrainerProfileSchema, AuthResponseSchema } from "@open-poke-dojo/protocol";
 import { fail } from "./failure.js";
 export { fail };
@@ -29,10 +29,7 @@ export function profile(p: typeof trainerProfiles.$inferSelect, guest: boolean) 
   });
 }
 export type Identity = { userId: string; trainerId: string; nickname: string; guest: boolean };
-export function deckKey(id: string, user: string) {
-  return PRESET_DECKS.some((d) => d.id === id) ? user + "-" + id : id;
-}
-export function authService({ db }: DojoDatabase) {
+export function authService({ db }: DojoDatabase, presets: readonly PresetDeck[] = []) {
   async function issue(userId: string) {
     const token = randomBytes(32).toString("base64url");
     await db
@@ -106,14 +103,15 @@ export function authService({ db }: DojoDatabase) {
             .onConflictDoNothing()
             .returning();
           if (!created.length) continue;
-          await tx.insert(decks).values(
-            PRESET_DECKS.map((d) => ({
-              ...d,
-              id: deckKey(d.id, id),
-              ownerUserId: id,
-              ownerTrainerId: trainerId,
-            })),
-          );
+          if (presets.length)
+            await tx.insert(decks).values(
+              presets.map((d) => ({
+                ...d,
+                id: id + "-" + d.id,
+                ownerUserId: id,
+                ownerTrainerId: trainerId,
+              })),
+            );
           return;
         }
         fail(503);

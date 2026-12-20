@@ -1,5 +1,14 @@
-import { CARD_CATALOG, standardPlayableContent } from "@open-poke-dojo/cards/verification";
-import type { CardInPlayHud, SpecialStatusKind } from "@open-poke-dojo/ui";
+import type { CardInPlayHud, CardPresentation, SpecialStatusKind } from "@open-poke-dojo/ui";
+
+export type BattleCatalog = Readonly<
+  Record<
+    number,
+    CardPresentation & {
+      hpBonus?: number;
+      switchSide?: "self" | "opponent";
+    }
+  >
+>;
 
 export interface ProjectedEntityShape {
   print: number;
@@ -15,10 +24,11 @@ export interface ProjectedEntityShape {
  * and immutable public card definitions (including Tool max HP bonuses such as 大护符 +50).
  */
 export function buildHudFromProjectedEntity(
+  catalog: BattleCatalog,
   entity: ProjectedEntityShape,
   compactHpOnly = false,
 ): CardInPlayHud {
-  const card = CARD_CATALOG[entity.print];
+  const card = catalog[entity.print];
   const baseHp = card?.hp ?? entity.hp;
 
   let hpBonus = 0;
@@ -29,13 +39,9 @@ export function buildHudFromProjectedEntity(
     const role = entity.roles[idx];
     if (role === "pokemon_tool") {
       toolCount += 1;
-      const print = standardPlayableContent.prints[printId];
-      const def = print ? standardPlayableContent.definitions[print.gameplayId] : undefined;
-      if (def?.hpBonus && def.hpBonus > 0) {
-        hpBonus += def.hpBonus;
-      }
+      hpBonus += Math.max(0, catalog[printId]?.hpBonus ?? 0);
     } else if (role === "basic_energy" || role === "special_energy") {
-      const code = CARD_CATALOG[printId]?.attribute ?? 11;
+      const code = catalog[printId]?.attribute ?? 11;
       energyCodes.push(code);
     }
   });

@@ -1,12 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Action, Decision, SeatId } from "@open-poke-dojo/engine";
-import {
-  validDraft,
-  type CardCatalogEntry,
-  type DeckCardEntry,
-  type Format,
-} from "@open-poke-dojo/cards";
+import { validDraft, type DeckCardEntry, type Format } from "@open-poke-dojo/cards";
 import { CARD_CATALOG, PRESET_DECKS } from "@open-poke-dojo/cards/verification";
 import type {
   BattleViewEnvelope,
@@ -24,6 +19,7 @@ import {
   COIN_OPTIONS,
   PLAYMAT_OPTIONS,
   type AvatarAttribute,
+  type CardPresentation,
   type CardBackId,
   type CoinId,
   type PlaymatId,
@@ -770,7 +766,7 @@ interface DojoStoreState {
   friendRequests: FriendRequestItem[];
   incomingInvite: IncomingDuelInvite | null;
   history: MatchHistoryRecord[];
-  zoomCard: CardCatalogEntry | null;
+  zoomCard: CardPresentation | null;
   toastMessage: string | null;
 
   // Active match replacement confirmation prompt
@@ -796,7 +792,7 @@ interface DojoStoreState {
   setRoute: (route: AppRoute) => void;
   setLobbyMode: (mode: MatchMode) => void;
   openLobbyWithMode: (mode: MatchMode) => void;
-  setZoomCard: (card: CardCatalogEntry | null) => void;
+  setZoomCard: (card: CardPresentation | null) => void;
   showToast: (msg: string) => void;
   clearToast: () => void;
 
