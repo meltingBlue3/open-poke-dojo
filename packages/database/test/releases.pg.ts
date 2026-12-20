@@ -20,11 +20,22 @@ test("PostgreSQL upgrades a legacy deck once across concurrent starts, preservin
       .execute(sql`insert into decks(id,owner_user_id,owner_trainer_id,name,format,accent_hex,cards)
       values('old','legacy','trainer','fixture','standard','#000000','[9002,9001,9002]')`);
     await Promise.all([one.ensureSchema(), two.ensureSchema()]);
-    expect((await one.db.execute(sql`select cards from decks`)).rows).toEqual([
-      { cards: [9002, 9001, 9002] },
-    ]);
+    expect(
+      (await one.db.execute(sql`select cards,catalog_namespace,revision from decks`)).rows,
+    ).toEqual([{ cards: [9002, 9001, 9002], catalog_namespace: "legacy_fixture", revision: 1 }]);
+    await expect(
+      one.db.execute(sql`update decks set catalog_namespace='source/fake'`),
+    ).rejects.toThrow();
+    await one.db.execute(sql`update decks set revision=1 where id='old'`);
+    expect(
+      (await two.db.execute(sql`select revision from decks`)).rows[0]!.revision,
+    ).toBeGreaterThan(1);
     expect((await two.db.execute(sql`select name from opd_migrations order by name`)).rows).toEqual(
-      [{ name: "0000_initial.sql" }, { name: "0001_content_releases.sql" }],
+      [
+        { name: "0000_initial.sql" },
+        { name: "0001_content_releases.sql" },
+        { name: "0002_match_bindings.sql" },
+      ],
     );
     expect(
       (
@@ -145,45 +156,61 @@ test("PostgreSQL CP37/38 the runtime holds shared locks but cannot grant, publis
   }
 });
 
-test("PostgreSQL CP39 an unchanged version expires while the final channel lock is blocked", async () => {
-  const pg = await temporaryPostgres();
-  try {
-    const db = await pg.connect("blocker"),
-      other = await pg.connect("waiting");
-    await db.ensureSchema();
-    const { repo, operation, release, registryId } = await storageFixture(db);
-    const { rows } = await db.db.execute(
-      sql`select clock_timestamp()+interval '3 seconds' as deadline`,
-    );
-    const effectiveUntil = new Date(String(rows[0]!.deadline)).toISOString();
-    const a = await release("limited", { effectiveUntil });
-    await repo.switchRelease(operation("activate", a.decisionDigest, [selected(0)]), [a]);
-    const reader = releaseReader(other, { realm: "rehearsal", registryId });
-    const pin = (await reader.active(solo))!.pin;
-    let result: Promise<unknown> | undefined;
-    await db.db.transaction(async (tx) => {
-      await tx.execute(sql`select * from content_channels where mode='solo_mirror' for update`);
-      result = other.db.transaction((t) => lockSelection(t, pin)).catch((e) => e);
-      await waitForBlocked(tx, ["waiting"]);
-      expect(
-        (await tx.execute(sql`select clock_timestamp()<${effectiveUntil}::timestamptz as early`))
-          .rows[0]!.early,
-      ).toBe(true);
-      await tx.execute(sql`select pg_sleep_until(${effectiveUntil}::timestamptz)`);
-    });
-    expect(String(await result)).toContain("OUTSIDE_EFFECTIVE_INTERVAL");
-    await expect(reader.active(solo)).rejects.toThrow("OUTSIDE_EFFECTIVE_INTERVAL");
-    await expect(reader.history(pin)).resolves.toMatchObject({ pin });
-    await expect(
-      repo.switchRelease(operation("activate", a.decisionDigest, [selected(1, a.decisionDigest)]), [
-        a,
-      ]),
-    ).rejects.toThrow("OUTSIDE_EFFECTIVE_INTERVAL");
-    expect(await repo.channel(solo)).toMatchObject({ epoch: 1, decisionDigest: a.decisionDigest });
-  } finally {
-    await pg.close();
-  }
-});
+test.each(["channel", "participant"])(
+  "PostgreSQL CP39 an unchanged version expires while the final %s lock is blocked",
+  async (resource) => {
+    const pg = await temporaryPostgres();
+    try {
+      const db = await pg.connect("blocker"),
+        other = await pg.connect("waiting");
+      await db.ensureSchema();
+      const { repo, operation, release, registryId } = await storageFixture(db);
+      const { rows } = await db.db.execute(
+        sql`select clock_timestamp()+interval '3 seconds' as deadline`,
+      );
+      const effectiveUntil = new Date(String(rows[0]!.deadline)).toISOString();
+      const a = await release("limited", { effectiveUntil });
+      await repo.switchRelease(operation("activate", a.decisionDigest, [selected(0)]), [a]);
+      const reader = releaseReader(other, { realm: "rehearsal", registryId });
+      const pin = (await reader.active(solo))!.pin;
+      await db.db.execute(sql`insert into users(id) values ('participant')`);
+      let result: Promise<unknown> | undefined;
+      await db.db.transaction(async (tx) => {
+        if (resource === "channel")
+          await tx.execute(sql`select * from content_channels where mode='solo_mirror' for update`);
+        else await tx.execute(sql`select * from users where id='participant' for update`);
+        result = other.db
+          .transaction((t) =>
+            lockSelection(t, pin, async () => {
+              await t.execute(sql`select * from users where id='participant' for update`);
+            }),
+          )
+          .catch((e) => e);
+        await waitForBlocked(tx, ["waiting"]);
+        expect(
+          (await tx.execute(sql`select clock_timestamp()<${effectiveUntil}::timestamptz as early`))
+            .rows[0]!.early,
+        ).toBe(true);
+        await tx.execute(sql`select pg_sleep_until(${effectiveUntil}::timestamptz)`);
+      });
+      expect(String(await result)).toContain("OUTSIDE_EFFECTIVE_INTERVAL");
+      await expect(reader.active(solo)).rejects.toThrow("OUTSIDE_EFFECTIVE_INTERVAL");
+      await expect(reader.history(pin)).resolves.toMatchObject({ pin });
+      await expect(
+        repo.switchRelease(
+          operation("activate", a.decisionDigest, [selected(1, a.decisionDigest)]),
+          [a],
+        ),
+      ).rejects.toThrow("OUTSIDE_EFFECTIVE_INTERVAL");
+      expect(await repo.channel(solo)).toMatchObject({
+        epoch: 1,
+        decisionDigest: a.decisionDigest,
+      });
+    } finally {
+      await pg.close();
+    }
+  },
+);
 
 test("an operator grant is held through commit and withdrawn privileges block subsequent writes", async () => {
   const pg = await temporaryPostgres();

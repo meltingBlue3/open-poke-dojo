@@ -12,10 +12,9 @@ import {
 } from "@open-poke-dojo/database";
 import { PRESET_DECKS } from "@open-poke-dojo/cards/verification";
 import { TrainerProfileSchema, AuthResponseSchema } from "@open-poke-dojo/protocol";
+import { fail } from "./failure.js";
+export { fail };
 const derive = promisify(scrypt);
-export function fail(statusCode = 400): never {
-  throw Object.assign(Error("Request refused"), { statusCode });
-}
 export function profile(p: typeof trainerProfiles.$inferSelect, guest: boolean) {
   const { trainerId, nickname, avatar, defaultDeckId, settings, cosmetics } = p;
   return TrainerProfileSchema.parse({

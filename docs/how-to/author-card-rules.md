@@ -1,7 +1,7 @@
 ---
 owner: card-data
 status: design-baseline
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-20
 ---
 
 # 卡牌规则编制与验收指南
@@ -12,7 +12,7 @@ last_reviewed: 2026-12-19
 
 本指南定义从“原始印刷记录”到“可进入正式对局”的端到端操作步骤。**核心原则：按印刷逐槽对账，按整张印刷验收，开局按双方卡组可达组合核验。**
 
-准备 Stage 7.1 的底稿时可按[九段字段和编译检查](../reference/content-package-format.md#ledger)整理原证，用[验收矩阵](../reference/content-package-acceptance.md)建立反例。外部整理结果仍需本地逐项复核。[离线操作指南](build-card-content.md)列出已经支持的单槽编制范围和验证命令。发布登记及正式开局尚未开放。
+准备 Stage 7.1 的底稿时可按[九段字段和编译检查](../reference/content-package-format.md#ledger)整理原证，用[验收矩阵](../reference/content-package-acceptance.md)建立反例。外部整理结果仍需本地逐项复核。[离线操作指南](build-card-content.md)列出已经支持的单槽编制范围和验证命令。[发布登记和开局绑定](rehearse-card-releases.md#bound)仅供隔离演练，正式开局尚未开放。
 
 ---
 

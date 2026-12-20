@@ -6,7 +6,7 @@ last_reviewed: 2026-12-20
 
 # 在隔离环境演练内容包发布
 
-第三批验证从[指定资料回执](build-card-content.md)到[按范围选版](../reference/content-package-runtime.md#registry)的路径。**演练不会开放正式入口**。目前只有 `isolated.starter.v1` 验证配置，适用于演练库的标准赛制双边试牌。真实赛制认定、正式签发、对局绑定和恢复另行验收。
+第三批验证从[指定资料回执](build-card-content.md)到[按范围选版](../reference/content-package-runtime.md#registry)的路径。**演练不会开放正式入口**。目前只有 `isolated.starter.v1` 验证配置，适用于演练库的标准赛制双边试牌。第四批可在同一演练范围验证[开局绑定与恢复](#bound)。真实赛制认定与正式签发另行验收。
 
 ## 1. 在本机复现
 
@@ -96,3 +96,22 @@ pnpm --silent card-content receipt --realm rehearsal --request signed.json
 - **`OPERATION_CONFLICT` 或 `CHANNEL_STALE`**。前者表示操作号已用于其他意图。后者要求重新核对当前代次和前驱，再决定是否签发新请求。
 - **`ARCHIVE_UNAVAILABLE` 或其他材料读取失败**。暂停登记、批准和启用，核对原批次与原摘要。封存后事务失败可能留下尚未引用的材料，不据此认定已登记。发现风险时仍可停止或撤回。
 - **`APPROVAL_REVOKED`**。该决定不能重新启用。另选仍有效的批准，或重新核验证据并取得独立决定。历史读取只使用原激活身份。
+
+<a id="bound"></a>
+
+## 5. 演练开局绑定和旧局恢复
+
+在仓库根目录构建后，可单独运行[第四批测试](../../tests/bound-matches.pg.ts)。它会新建临时 PostgreSQL 集群，创建权限受限的对战角色，并在结束时停库。故障注入只在测试库执行。
+
+```powershell
+pnpm build
+pnpm exec vitest run --config vitest.postgres.config.ts tests/bound-matches.pg.ts
+```
+
+1. 先用[合成资料](../../tests/bound-fixture.ts)取得两个印刷目录一致的修订。卡组记录保存确切目录命名空间，预留传入各自的数据库修订号。验证卡组不能原地改名进入演练。
+2. [宿主接口](../../apps/server/src/content/coordinator.ts)只在库身份为 `rehearsal` 时使用。调用方提供已认证主体和稳定请求号。双边试牌的两个卡组属于同一主体，按席位分别读取投影。不要向玩家转发请求表、绑定表、数据库异常或随机初始材料。
+3. 第一次开局由两个连接同时提交。检查只生成一个对局号和一份绑定。故意在写入快照后中断，确认没有半局。提交后丢失响应时保留同一个请求号、卡组引用和原修订，直接重试。不要重新读取今日卡组来更改意图。
+4. 在密封首答后切版，再在已支付的检索题停机。验证旧版损坏只暂停相应对局，计时和已付事实保留。补回同摘要原件后调用 `resume` 复验。另起 Node.js 进程执行 `recoverAllActive`，按原命令号重投支付，核对没有重复弃牌。
+5. `START_CONFLICT` 表示同号意图不同。`START_CANCELLED` 和 `START_STALE` 表示原预留已经终止。重新确认后才能使用新号。`PAIR_UNAVAILABLE` 不暴露具体卡组或限制原因。收到 `START_UNCONFIRMED` 时保留原号查证。
+
+完整运行范围见[第四批记录](../reference/content-package-acceptance.md#batch-four)。[对战角色的测试授权](../../tests/bound-matches.pg.ts)仅允许读取指定的档案字段和卡组，通过 `opd_lock_start_participants` 锁定已预留的玩家和卡组。另由卡组写入角色获得 `deck_revision_seq` 的使用权限。测试用的固定随机输入在临时库中准备，宿主请求不接受随机种子。这里没有开放 HTTP 或 Socket.IO 发布、开局或恢复接口。

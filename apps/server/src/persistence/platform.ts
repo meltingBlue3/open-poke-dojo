@@ -31,7 +31,11 @@ function request({
 }
 export function platform({ db }: DojoDatabase, presence: Presence) {
   const owned = (user: string, id: string) =>
-    and(eq(decks.ownerUserId, user), eq(decks.id, deckKey(id, user)));
+    and(
+      eq(decks.catalogNamespace, "legacy_fixture"),
+      eq(decks.ownerUserId, user),
+      eq(decks.id, deckKey(id, user)),
+    );
   async function deck(user: string, id: string) {
     const [d] = await db.select().from(decks).where(owned(user, id));
     return record(d ?? fail(404));
@@ -78,7 +82,7 @@ export function platform({ db }: DojoDatabase, presence: Presence) {
         await db
           .select()
           .from(decks)
-          .where(eq(decks.ownerUserId, user))
+          .where(and(eq(decks.catalogNamespace, "legacy_fixture"), eq(decks.ownerUserId, user)))
           .orderBy(asc(decks.updatedAt), asc(decks.id))
       ).map(record);
     },
@@ -113,7 +117,12 @@ export function platform({ db }: DojoDatabase, presence: Presence) {
                   await tx
                     .select()
                     .from(decks)
-                    .where(eq(decks.ownerUserId, user))
+                    .where(
+                      and(
+                        eq(decks.catalogNamespace, "legacy_fixture"),
+                        eq(decks.ownerUserId, user),
+                      ),
+                    )
                     .orderBy(asc(decks.updatedAt), asc(decks.id))
                     .limit(1)
                 )[0]?.id ?? null,

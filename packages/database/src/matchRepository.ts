@@ -1,4 +1,5 @@
 import { and, eq, or, desc, asc, sql } from "drizzle-orm";
+import type { Registry } from "./release/authority.js";
 import type { DojoDatabase } from "./client.js";
 import {
   type TerminalInput,
@@ -40,7 +41,7 @@ const key = (id: string, seat: Transition["seat"], command: string) =>
     eq(matchCommands.seat, seat),
     eq(matchCommands.commandId, command),
   );
-async function append(tx: Tx, matchId: string, commitVersion: number, e: Events) {
+export async function appendMatchEvents(tx: Tx, matchId: string, commitVersion: number, e: Events) {
   if (e.ruleEvents.length)
     await tx
       .insert(matchRuleEvents)
@@ -50,9 +51,23 @@ async function append(tx: Tx, matchId: string, commitVersion: number, e: Events)
   if (e.presentationEvents.length)
     await tx.insert(matchPresentationEvents).values(e.presentationEvents);
 }
-export function matchRepository({ db }: DojoDatabase) {
+export function matchRepository({ db }: DojoDatabase, registry?: Registry) {
+  const kind = registry ? "approved" : "legacy_fixture";
+  // A host pointed at the wrong registry must not claim a lease or pause
+  // another environment's games, even when there is no active release.
+  const scope = and(
+    eq(matches.bindingKind, kind),
+    registry
+      ? sql`exists (
+    select 1 from match_start_requests r where r.match_id=${matches.id}
+    and r.intent->>'registryId'=${registry.registryId} and r.intent->>'realm'=${registry.realm}
+  )`
+      : undefined,
+  );
+  const byId = (id: string) => and(scope, eq(matches.id, id));
+  const scopedGuard = (p: Guard) => and(scope, guard(p));
   async function getMatchRecord(id: string) {
-    return (await db.select().from(matches).where(eq(matches.id, id)))[0];
+    return (await db.select().from(matches).where(byId(id)))[0];
   }
   return {
     getMatchRecord,
@@ -61,6 +76,8 @@ export function matchRepository({ db }: DojoDatabase) {
       canStart,
       ...events
     }: Events & { match: typeof matches.$inferInsert; canStart?: () => boolean }) {
+      if (kind !== "legacy_fixture" || (match.bindingKind && match.bindingKind !== kind))
+        throw Error("BINDING_REQUIRED");
       return db.transaction(async (tx) => {
         const [row] = await tx
           .insert(matches)
@@ -71,7 +88,7 @@ export function matchRepository({ db }: DojoDatabase) {
           const [prior] = await tx
             .select()
             .from(matches)
-            .where(eq(matches.creationKey, match.creationKey!));
+            .where(and(scope, eq(matches.creationKey, match.creationKey!)));
           if (
             !prior ||
             prior.seatAUserId !== match.seatAUserId ||
@@ -81,18 +98,22 @@ export function matchRepository({ db }: DojoDatabase) {
             throw Error("Creation conflict");
           return prior;
         }
-        await append(tx, match.id, match.commitVersion, events);
+        await appendMatchEvents(tx, match.id, match.commitVersion, events);
         if (canStart && !canStart()) throw Error("Pairing cancelled");
         return row;
       });
     },
-    listAllActiveMatches: () => db.select().from(matches).where(eq(matches.status, "active")),
+    listAllActiveMatches: () =>
+      db
+        .select()
+        .from(matches)
+        .where(and(scope, eq(matches.status, "active"))),
     async activeRoom(code: string) {
       return (
         await db
           .select()
           .from(matches)
-          .where(and(eq(matches.roomCode, code), eq(matches.status, "active")))
+          .where(and(scope, eq(matches.roomCode, code), eq(matches.status, "active")))
       )[0];
     },
     listActiveMatchesForUser: (id: string) =>
@@ -101,6 +122,7 @@ export function matchRepository({ db }: DojoDatabase) {
         .from(matches)
         .where(
           and(
+            scope,
             participant(id),
             or(eq(matches.status, "active"), eq(matches.status, "paused_unresolved")),
           ),
@@ -110,7 +132,7 @@ export function matchRepository({ db }: DojoDatabase) {
         await db
           .select()
           .from(matchCommands)
-          .where(key(id, seat, command))
+          .where(and(key(id, seat, command), sql`exists (select 1 from matches where ${byId(id)})`))
       )[0];
     },
     async commitMatchTransition(p: Transition) {
@@ -130,7 +152,12 @@ export function matchRepository({ db }: DojoDatabase) {
         const [existing] = await tx
           .select()
           .from(matchCommands)
-          .where(key(matchId, seat, commandId));
+          .where(
+            and(
+              key(matchId, seat, commandId),
+              sql`exists (select 1 from matches where ${byId(matchId)})`,
+            ),
+          );
         if (existing)
           return existing.normalizedIntent === normalizedIntent
             ? ({ outcome: "idempotent_replay", existing } as const)
@@ -146,7 +173,7 @@ export function matchRepository({ db }: DojoDatabase) {
             updatedAt: sql`now()`,
             endedAt: terminalResult ? sql`now()` : null,
           })
-          .where(guard(p))
+          .where(scopedGuard(p))
           .returning();
         if (!updated.length) return { outcome: "version_conflict" } as const;
         if (toVersion !== fromVersion + 1 || stateSnapshot.config.matchId !== matchId)
@@ -161,7 +188,7 @@ export function matchRepository({ db }: DojoDatabase) {
           fromVersion,
           toVersion,
         });
-        await append(tx, matchId, toVersion, p);
+        await appendMatchEvents(tx, matchId, toVersion, p);
         if (terminalResult)
           await tx
             .insert(matchResults)
@@ -177,7 +204,7 @@ export function matchRepository({ db }: DojoDatabase) {
           await db
             .update(matches)
             .set({ status: "paused_unresolved", pauseReason: p.reason, updatedAt: sql`now()` })
-            .where(guard(p))
+            .where(scopedGuard(p))
             .returning()
         ).length === 1
       );
@@ -186,7 +213,7 @@ export function matchRepository({ db }: DojoDatabase) {
       const saved = await db
         .update(matches)
         .set({ timers: p.timers, updatedAt: sql`now()` })
-        .where(guard(p))
+        .where(scopedGuard(p))
         .returning();
       return saved.length === 1;
     },
@@ -195,7 +222,7 @@ export function matchRepository({ db }: DojoDatabase) {
         await db
           .update(matches)
           .set({ writerLease })
-          .where(and(eq(matches.id, id), eq(matches.status, "active")))
+          .where(and(byId(id), eq(matches.status, "active")))
           .returning()
       )[0];
     },
@@ -221,7 +248,7 @@ export function matchRepository({ db }: DojoDatabase) {
             endedAt: sql`now()`,
             updatedAt: sql`now()`,
           })
-          .where(guard(p))
+          .where(scopedGuard(p))
           .returning();
         if (!changed.length) return false;
         await tx.insert(matchCommands).values({
@@ -232,6 +259,7 @@ export function matchRepository({ db }: DojoDatabase) {
           fromVersion: p.expectedCommitVersion,
           toVersion: p.expectedCommitVersion + 1,
           inputPayload: p.input,
+          ...(registry ? { receipt: { kind: "host-terminal.v1", timers: p.timers } } : {}),
         });
         await tx
           .insert(matchResults)
@@ -245,33 +273,63 @@ export function matchRepository({ db }: DojoDatabase) {
         .select({ match: matches, result: matchResults })
         .from(matches)
         .innerJoin(matchResults, eq(matches.id, matchResults.matchId))
-        .where(and(participant(id), eq(matches.status, "ended")))
+        .where(and(scope, participant(id), eq(matches.status, "ended")))
         .orderBy(desc(matches.endedAt))
         .limit(limit),
+    async resumeVerified(p: Guard) {
+      if (kind !== "approved") throw Error("BINDING_REQUIRED");
+      return (
+        await db
+          .update(matches)
+          .set({ status: "active", pauseReason: null, updatedAt: sql`now()` })
+          .where(
+            and(
+              byId(p.matchId),
+              eq(matches.status, "paused_unresolved"),
+              eq(matches.pauseReason, "invalid_snapshot"),
+              eq(matches.writerLease, p.writerLease),
+              eq(matches.commitVersion, p.expectedCommitVersion),
+            ),
+          )
+          .returning()
+      )[0];
+    },
     async getMatchReplay(id: string) {
-      const match = await getMatchRecord(id);
-      const [result] = await db.select().from(matchResults).where(eq(matchResults.matchId, id));
-      const presentationEvents = await db
-        .select()
-        .from(matchPresentationEvents)
-        .where(
-          and(
-            eq(matchPresentationEvents.matchId, id),
-            eq(matchPresentationEvents.audience, "public"),
-          ),
-        )
-        .orderBy(asc(matchPresentationEvents.id));
-      const commands = await db
-        .select()
-        .from(matchCommands)
-        .where(eq(matchCommands.matchId, id))
-        .orderBy(asc(matchCommands.id));
-      const ruleEvents = await db
-        .select()
-        .from(matchRuleEvents)
-        .where(eq(matchRuleEvents.matchId, id))
-        .orderBy(asc(matchRuleEvents.id));
-      return { match, result, presentationEvents, commands, ruleEvents };
+      return db.transaction(async (tx) => {
+        // All writers update this row before appending evidence. Hold it through
+        // the last read to avoid comparing two different commit versions.
+        const [match] = await tx.select().from(matches).where(byId(id)).for("share");
+        if (!match)
+          return {
+            match: undefined,
+            result: undefined,
+            commands: [],
+            ruleEvents: [],
+            presentationEvents: [],
+          };
+        const [result] = await tx.select().from(matchResults).where(eq(matchResults.matchId, id));
+        const presentationEvents = await tx
+          .select()
+          .from(matchPresentationEvents)
+          .where(
+            and(
+              eq(matchPresentationEvents.matchId, id),
+              eq(matchPresentationEvents.audience, "public"),
+            ),
+          )
+          .orderBy(asc(matchPresentationEvents.id));
+        const commands = await tx
+          .select()
+          .from(matchCommands)
+          .where(eq(matchCommands.matchId, id))
+          .orderBy(asc(matchCommands.id));
+        const ruleEvents = await tx
+          .select()
+          .from(matchRuleEvents)
+          .where(eq(matchRuleEvents.matchId, id))
+          .orderBy(asc(matchRuleEvents.id));
+        return { match, result, presentationEvents, commands, ruleEvents };
+      });
     },
   };
 }

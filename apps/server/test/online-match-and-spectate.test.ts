@@ -87,6 +87,14 @@ it("hosts seat B and commits its decisions and actions", async () => {
   try {
     const a = await player(server, await server.listen(0));
     await a.request("matches/ai", { ...selection, seed: 42 }, "POST", 400);
+    const mismatch = await server.app.inject({
+      method: "POST",
+      url: "/api/matches/ai",
+      headers: { authorization: "Bearer " + a.token, "idempotency-key": "different" },
+      payload: { ...selection, requestId: "retry" },
+    });
+    expect(mismatch.statusCode).toBe(400);
+    expect((await a.request("matches/active")).matches).toEqual([]);
     const { matchId } = await a.request(
       "matches/ai",
       { ...selection, requestId: "retry" },

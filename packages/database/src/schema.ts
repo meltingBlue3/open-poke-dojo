@@ -51,6 +51,8 @@ export const decks = pgTable("decks", {
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
   ownerTrainerId: text("owner_trainer_id").notNull(),
+  catalogNamespace: text("catalog_namespace").notNull().default("legacy_fixture"),
+  revision: integer("revision").notNull().default(1), // Assigned by the database trigger.
   name: text("name").notNull(),
   format: text("format").$type<Format>().notNull(),
   accentHex: text("accent_hex").notNull(),
@@ -81,6 +83,11 @@ export type TerminalInput = {
 };
 export const matches = pgTable("matches", {
   id: text("id").primaryKey(),
+  bindingKind: text("binding_kind")
+    .$type<"legacy_fixture" | "approved">()
+    .notNull()
+    .default("legacy_fixture"),
+  bindingId: text("binding_id"),
   creationKey: text("creation_key").unique(),
   mode: text("mode").$type<MatchMode>().notNull(),
   format: text("format").$type<Format>().notNull(),
@@ -157,3 +164,4 @@ export const matchResults = pgTable("match_results", {
 });
 
 export * from "./release/tables.js";
+export * from "./opening/tables.js";

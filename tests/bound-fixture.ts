@@ -1,0 +1,127 @@
+import { randomUUID } from "node:crypto";
+import {
+  sql,
+  eq,
+  decks,
+  matchStartRequests,
+  openingRepository,
+  type DojoDatabase,
+} from "../packages/database/src/index.js";
+import { splitMixSeed } from "../packages/engine/dist/index.js";
+import type { OpeningRequest } from "../apps/server/src/index.js";
+import {
+  operator,
+  provision,
+  solo,
+  target,
+} from "../tools/card-content/test/release-credentials.js";
+import type { releaseFixture } from "../tools/card-content/test/release-material.js";
+import { stageRelease } from "../tools/card-content/src/release/index.js";
+
+export async function publishFixture(
+  database: DojoDatabase,
+  fixture: ReturnType<typeof releaseFixture>,
+) {
+  await database.ensureSchema();
+  await provision(database);
+  const intake = operator("intake"),
+    approver = operator("approver"),
+    publisher = operator("publisher");
+  await intake.grant(database, "register");
+  await approver.grant(database, "approve");
+  await approver.grant(database, "revoke");
+  await publisher.grant(database, "publish");
+  const send = (signed: Uint8Array) =>
+    stageRelease({ database, realm: "rehearsal", ...fixture.paths }, signed);
+  const a = fixture.build("1");
+  async function approve(version: typeof a, predecessorDecision: string | null) {
+    await send(intake.sign({ action: "register", ...version.pin }));
+    return (await send(approver.sign({ action: "approve", ...version.pin, predecessorDecision })))
+      .decisionDigest!;
+  }
+  const A = await approve(a, null);
+  async function change(
+    action: "activate" | "revoke" | "stop",
+    decisionDigest: string,
+    epoch: number,
+    previous: string | null,
+  ) {
+    const { mode, ...rest } = solo;
+    return send(
+      (action === "revoke" ? approver : publisher).sign({
+        action,
+        ...rest,
+        decisionDigest,
+        expected: [{ mode, epoch, decisionDigest: previous }],
+      }),
+    );
+  }
+  await change("activate", A, 0, null);
+  return {
+    A,
+    change,
+    namespace: a.parsed.execution.catalogNamespace,
+    candidate: a.candidateDigest,
+    second: () => approve(fixture.build("2", a), A),
+  };
+}
+export const user = "trainer";
+export async function makeRequest(
+  database: DojoDatabase,
+  namespace: string,
+): Promise<OpeningRequest> {
+  const { db } = database;
+  await db.execute(sql`insert into users(id) values('trainer') on conflict do nothing`);
+  await db.execute(sql`insert into trainer_profiles(user_id,trainer_id,nickname,avatar,cosmetics,settings)
+    values ('trainer','T-000001','Test','{}','{}','{}') on conflict do nothing`);
+  async function insert(name: string, cards: { printId: number; count: number }[]) {
+    const [d] = await db
+      .insert(decks)
+      .values({
+        id: randomUUID(),
+        ownerUserId: user,
+        ownerTrainerId: "T-000001",
+        name,
+        catalogNamespace: namespace,
+        cards,
+        format: "standard",
+        accentHex: "#000000",
+      })
+      .returning();
+    return { userId: user, deckId: d!.id, revision: d!.revision };
+  }
+  const A = await insert("search", [
+    { printId: 209, count: 1 },
+    { printId: 881, count: 4 },
+    { printId: 1, count: 55 },
+  ]);
+  const B = await insert("basic", [
+    { printId: 209, count: 1 },
+    { printId: 1, count: 59 },
+  ]);
+  return {
+    requestId: randomUUID(),
+    A,
+    B,
+    mode: solo.mode,
+    format: solo.format,
+    spectators: true,
+    roomCode: null,
+    difficulty: null,
+  };
+}
+
+// Set up a reproducible committed reservation in the test database only.
+// The live request format has no random-input field. Both seats have a Basic.
+export async function fixOpening(database: DojoDatabase) {
+  const [pending] = await database.db
+    .select()
+    .from(matchStartRequests)
+    .where(eq(matchStartRequests.status, "pending"));
+  if (!pending) throw Error("expected reservation");
+  await openingRepository(database).initialize(pending, {
+    matchId: randomUUID(),
+    seed: splitMixSeed(425),
+  });
+}
+export { target };

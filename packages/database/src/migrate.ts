@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { sql, type SQL } from "drizzle-orm";
 
-const migrations = ["0000_initial.sql", "0001_content_releases.sql"];
+const migrations = ["0000_initial.sql", "0001_content_releases.sql", "0002_match_bindings.sql"];
 interface Session {
   execute(query: SQL): PromiseLike<{ rows: Record<string, unknown>[] }>;
 }

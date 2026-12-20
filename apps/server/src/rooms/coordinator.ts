@@ -20,8 +20,9 @@ import {
 } from "@open-poke-dojo/simulator";
 import { standardRuleset } from "@open-poke-dojo/rules";
 import { expandDeck } from "@open-poke-dojo/cards";
-import { standardPlayableContent } from "@open-poke-dojo/cards/verification";
-import { fail, type Identity } from "../sessions/auth.js";
+import type { boundOpenings, OpeningRequest } from "../content/opening.js";
+import type { Identity } from "../sessions/auth.js";
+import { fail } from "../sessions/failure.js";
 import { Clock, acting, type TimerConfig } from "./timers.js";
 import { meta, publicEvents, result, seatFor, type PublicEvent } from "./summary.js";
 type Player = { user: Identity; deck: P.DeckRecord };
@@ -48,8 +49,13 @@ export interface Delivery {
   end: (row: MatchRow, r: P.MatchResultSummary) => void;
   pause: (row: MatchRow) => void;
 }
-export function coordinator(database: DojoDatabase, options: Options, send: Delivery) {
-  const repo = matchRepository(database),
+export function coordinator(
+  database: DojoDatabase,
+  options: Options,
+  send: Delivery,
+  bound?: ReturnType<typeof boundOpenings>,
+) {
+  const repo = matchRepository(database, bound?.registry),
     rooms = new Map<string, Room>(),
     queues = new Map<string, Promise<unknown>>();
   const readTokens = new Map<string, Map<string, Token>>();
@@ -378,13 +384,31 @@ export function coordinator(database: DojoDatabase, options: Options, send: Deli
   }
   async function checked(row: MatchRow, writer: boolean) {
     const data = await repo.getMatchReplay(row.id);
+    if (!data.match) fail(404);
+    if (
+      writer &&
+      (row.writerLease !== data.match.writerLease ||
+        row.commitVersion !== data.match.commitVersion ||
+        data.match.status !== "active")
+    )
+      fail(409);
+    row = data.match;
     try {
-      row.stateSnapshot = verify(row, data);
+      row.stateSnapshot = verify(row, data, await bound?.trustedConfig(row));
     } catch {
       if (writer) await repo.pauseMatchOnUnresolved({ ...guard(row), reason: "invalid_snapshot" });
       fail(409);
     }
-    if (writer) return activate(row, data.presentationEvents, data.result?.summary ?? null);
+    if (writer) {
+      const latest = await repo.getMatchRecord(row.id);
+      if (
+        latest?.writerLease !== row.writerLease ||
+        latest.commitVersion !== row.commitVersion ||
+        latest.status !== row.status
+      )
+        fail(409);
+      return activate(row, data.presentationEvents, data.result?.summary ?? null);
+    }
     const tokens = readTokens.get(row.id) ?? new Map<string, Token>();
     for (const [token, t] of tokens)
       if (t.commitVersion !== row.commitVersion) tokens.delete(token);
@@ -487,9 +511,14 @@ export function coordinator(database: DojoDatabase, options: Options, send: Deli
     async recoverAllActive() {
       for (const row of await repo.listAllActiveMatches()) {
         try {
-          await enqueue(row.id, () => recover(row.id));
+          await enqueue(row.id, async () => {
+            const existing = rooms.get(row.id);
+            if (existing) fenced(existing);
+            return recover(row.id);
+          });
         } catch (error) {
-          if ((await repo.getMatchRecord(row.id))?.status !== "paused_unresolved") throw error;
+          const latest = await repo.getMatchRecord(row.id);
+          if (latest?.status === "active") throw error;
         }
       }
     },
@@ -499,6 +528,26 @@ export function coordinator(database: DojoDatabase, options: Options, send: Deli
         if (old) fenced(old);
         return (await recover(id)).row;
       }),
+    async startBound(creator: string, input: OpeningRequest) {
+      if (!bound) fail(409);
+      return bound.start(creator, input, (id, lease) =>
+        enqueue(id, async () => {
+          const row = await repo.getMatchRecord(id);
+          if (row?.writerLease === lease && row.status === "active" && !rooms.has(id))
+            await checked(row, true);
+        }),
+      );
+    },
+    async resumeBound(id: string) {
+      if (!bound) fail(409);
+      return enqueue(id, async () => {
+        const row = (await repo.getMatchRecord(id)) ?? fail(404);
+        if (row.status !== "paused_unresolved" || row.pauseReason !== "invalid_snapshot") fail(409);
+        await checked(row, false);
+        const resumed = (await repo.resumeVerified(guard(row))) ?? fail(409);
+        await checked(resumed, true);
+      });
+    },
     async start(
       a: Player,
       b: Player | null,
@@ -513,6 +562,8 @@ export function coordinator(database: DojoDatabase, options: Options, send: Deli
         opponent?: P.DeckRecord;
       },
     ) {
+      if (bound) fail(409);
+      const { standardPlayableContent } = await import("@open-poke-dojo/cards/verification");
       const id = randomUUID(),
         format = a.deck.format,
         opponent = b?.deck ?? op.opponent ?? a.deck;
@@ -570,14 +621,22 @@ export function coordinator(database: DojoDatabase, options: Options, send: Deli
       if (!seat && (!allowWatch || !row.allowSpectators)) fail(403);
       return seat;
     },
-    view(id: string, user: string, spectate = false) {
+    view(id: string, user: string, spectate = false, mirrorSeat?: SeatId) {
       return enqueue(id, async () => {
         const row = rooms.get(id)?.row ?? (await repo.getMatchRecord(id)) ?? fail(404);
-        const seat = spectate ? null : seatFor(row, user);
+        const seat = spectate ? null : (mirrorSeat ?? seatFor(row, user));
+        if (
+          mirrorSeat &&
+          (!bound ||
+            row.mode !== "solo_mirror" ||
+            user !== row.seatAUserId ||
+            user !== row.seatBUserId)
+        )
+          fail(403);
         if (!seat && !row.allowSpectators) fail(403);
         const r = await read(id);
         return {
-          matchMeta: meta(r.row, user),
+          matchMeta: mirrorSeat ? { ...meta(r.row, user), seat } : meta(r.row, user),
           envelope: envelope(r, seat),
           ...(r.summary ? { result: r.summary } : {}),
         };

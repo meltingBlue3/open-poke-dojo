@@ -81,12 +81,18 @@ export function releaseReader({ db }: DojoDatabase, registry: Registry) {
 
 // Recheck inside the caller's transaction. A successful read outside this
 // transaction never authorizes a later write. No implicit change of epoch.
-export async function lockSelection(tx: ReleaseTx, expected: SelectionPin) {
+export async function lockSelection(
+  tx: ReleaseTx,
+  expected: SelectionPin,
+  lockParticipants?: () => Promise<void>,
+) {
   const p = { ...expected };
   const { rows } = await tx.execute(sql`select opd_lock_selection(
     ${p.registryId},${p.realm},${p.decisionDigest},${p.region},${p.language},${p.format},
     ${p.mode},${p.epoch},${p.activationId}) as held`);
   if (rows[0]?.held !== true) throw Error("SELECTION_STALE");
+  // Sample the database clock after the last potentially blocking prerequisite.
+  await lockParticipants?.();
   const current = await read(tx, p);
   if (
     !current ||

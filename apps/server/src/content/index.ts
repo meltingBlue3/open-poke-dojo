@@ -41,7 +41,12 @@ async function load(version: Promise<RuntimeVersion | undefined>, historical: bo
         (effectiveUntil !== null && row.checkedAt >= effectiveUntil))
     )
       return unavailable("OUTSIDE_EFFECTIVE_INTERVAL");
-    return { status: "ready" as const, pin: Object.freeze(row.pin), execution };
+    return {
+      status: "ready" as const,
+      pin: Object.freeze(row.pin),
+      execution,
+      checkedAt: row.checkedAt,
+    };
   } catch (e) {
     return unavailable(
       e instanceof Error && e.message === "CONTENT_INCOMPATIBLE"
@@ -53,10 +58,24 @@ async function load(version: Promise<RuntimeVersion | undefined>, historical: bo
 
 /** Internal material for the coordinator. The registry is deployment-owned.
  * A lookup does not reserve a match, authorize a player or replace final locks. */
-export function approvedContent(database: DojoDatabase, registry: Registry) {
+export function versionSource(database: DojoDatabase, registry: Registry) {
   const versions = releaseReader(database, registry);
   return {
     resolveForNewMatch: (scope: Channel) => load(versions.active(scope), false),
     readHistoricalVersion: (pin: SelectionPin) => load(versions.history(pin), true),
+  };
+}
+
+export function approvedContent(database: DojoDatabase, registry: Registry) {
+  const source = versionSource(database, registry);
+  async function stable(lookup: ReturnType<typeof load>) {
+    const row = await lookup;
+    if (row.status !== "ready") return row;
+    const { checkedAt: _checked, ...version } = row;
+    return version;
+  }
+  return {
+    resolveForNewMatch: (scope: Channel) => stable(source.resolveForNewMatch(scope)),
+    readHistoricalVersion: (pin: SelectionPin) => stable(source.readHistoricalVersion(pin)),
   };
 }

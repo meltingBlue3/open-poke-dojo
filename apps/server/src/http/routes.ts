@@ -136,6 +136,12 @@ export function routes(
       aiDifficulty: z.enum(["beginner", "tactical"]).default("tactical"),
       requestId: P.Id.max(200).optional(),
     }).parse(r.body);
+    if (
+      requestId &&
+      r.headers["idempotency-key"] !== undefined &&
+      requestId !== r.headers["idempotency-key"]
+    )
+      fail(400);
     const key = P.Id.max(200)
       .optional()
       .parse(r.headers["idempotency-key"] ?? requestId);
