@@ -5,6 +5,7 @@ export * from "./test-hand.js";
 export * from "./package/codec.js";
 export {
   CandidateSchema,
+  ScopeSchema,
   LedgerSchema,
   ExecutionSchema,
   PlanSchema,
@@ -30,3 +31,4 @@ export {
 } from "./package/candidate.js";
 export { materializeVerificationBundle, locateNativeStep } from "./package/verification-bundle.js";
 export { EvidenceSchema, DecisionSchema, parseEvidence, parseRelease } from "./package/release.js";
+export { parseRuntimeRelease } from "./package/runtime.js";

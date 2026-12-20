@@ -48,6 +48,11 @@ jobs:
       - name: Run unit & acceptance tests
         run: pnpm test
 
+      - name: Check releases on temporary PostgreSQL clusters
+        run: |
+          export PATH="$(pg_config --bindir):$PATH"
+          pnpm test:release:pg
+
       - name: Test Web client and formal build isolation
         run: pnpm --filter @open-poke-dojo/web test
 

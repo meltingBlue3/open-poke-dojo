@@ -4,7 +4,7 @@
 
 一个由玩家共建、为玩家服务的**非营利、开源**宝可梦集换式卡牌（PTCG）在线对战与练牌平台，致力于为训练家提供自由构筑、卡组测试、实战切磋与复盘交流的空间。_By Trainers, for Trainers._
 
-> **Stage 7.1 第二批已支持独立复验与双边准入。** [内容包操作指南](docs/how-to/build-card-content.md#independent)说明如何验证三张样本、复查证据并检查两副卡表。正式入口尚无批准内容，默认关闭。[开发路线图](docs/reference/roadmap.md)列出剩余工作。
+> **Stage 7.1 已支持隔离环境的内容包发布演练。** 先[独立复验与检查两副卡表](docs/how-to/build-card-content.md#independent)，再[演练签名登记、批准、换版与撤回](docs/how-to/rehearse-card-releases.md)。正式入口仍关闭。[开发路线图](docs/reference/roadmap.md)列出剩余工作。
 
 ## 快速开始
 

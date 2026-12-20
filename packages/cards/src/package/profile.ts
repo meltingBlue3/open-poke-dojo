@@ -279,16 +279,7 @@ export function deriveExecution(
     schemaVersion: "execution.v1",
     catalogNamespace: ledger.origin.catalogNamespace,
     scope,
-    compatibility: {
-      engineVersion: ENGINE_VERSION,
-      stateSchemaVersion: "4",
-      rngVersion: "xoshiro128ss-v1",
-      protocolVersion: "1",
-      projectionVersion: "1",
-      replayVersion: "1",
-      positionVersion: "1",
-      capabilities: [...new Set(dependencies.map((d) => d.capability))].sort(),
-    },
+    compatibility: starterCompatibility(dependencies),
     rules: {
       version: scope.rulesetVersion,
       deckSize: 60,
@@ -303,4 +294,17 @@ export function deriveExecution(
     dependencies,
     excludedCombinations: [],
   });
+}
+
+export function starterCompatibility(dependencies: ExecutionManifest["dependencies"]) {
+  return {
+    engineVersion: ENGINE_VERSION,
+    stateSchemaVersion: "4",
+    rngVersion: "xoshiro128ss-v1",
+    protocolVersion: "1",
+    projectionVersion: "1",
+    replayVersion: "1",
+    positionVersion: "1",
+    capabilities: [...new Set(dependencies.map((d) => d.capability))].sort(),
+  };
 }

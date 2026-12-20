@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Stage 7.1 第三批新增[内容包发布演练](docs/how-to/rehearse-card-releases.md)。按库和范围验签，支持原子换版、停止、撤回和按原激活记录读取。数据库升级增加基线核对和迁移摘要。演练不会开放正式对战。
+
 - Stage 7.1 第二批支持[独立验证、跨进程证据复验和双边准入](docs/how-to/build-card-content.md#independent)。新增支付实体、短暂投影差异、授权修订和三方取得条件反例。正式入口保持关闭。
 
 - Stage 7.1 新增[离线内容包工具](docs/how-to/build-card-content.md)，支持按指定回执核查来源、冻结候选、校验规范字节和验证记录。三张隔离样本可执行私有检索与六回合单局。

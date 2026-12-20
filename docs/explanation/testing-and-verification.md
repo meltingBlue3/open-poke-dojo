@@ -1,7 +1,7 @@
 ---
 owner: qa-engine
 status: design-baseline
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-20
 ---
 
 # 测试与验证体系说明
@@ -80,6 +80,14 @@ last_reviewed: 2026-12-19
 | 现有验证模式 | Web 单测 9 项、桌面与移动视口端到端测试各 11 项通过。正式模式无获准内容，验证模式的联机结果只覆盖历史验证池                                             |
 
 没有把合成样本或资料摘录计入正式卡牌支持数。本次未验证真实生产批准、独立 PostgreSQL 连接竞争、远程 CI、跨版本旧局恢复或真实设备。
+
+## Stage 7.1 第三批本地实测
+
+2026-12-20 在 Windows 上使用 Node.js 24.18.0、pnpm 10.34.5 和 PostgreSQL 17.7，按[演练指南](../how-to/rehearse-card-releases.md)验证了[第三批分支](../reference/content-package-acceptance.md#batch-three)。临时 PostgreSQL 的 8 项测试全部通过。连接竞争通过数据库锁等待记录确认顺序，发布命令在独立进程执行。生产配置的拒绝测试也使用临时库和临时密钥。
+
+构建 13 项、类型检查 22 项任务和 Lint 通过。根测试在限制为最多 8 个工作进程后通过 649 项。未配置 `OPD_SOURCE_SQLITE`，跳过 12 项[独立冻结副本测试](../how-to/verify-card-import.md)。文档基线摘要检查不替代这组测试。
+
+Web 单测 9 项通过。Playwright 桌面和移动视口各 11 项通过，覆盖现有验证模式。未使用真实设备、业务数据库或生产授权，未验证正式对局的事务绑定和跨版本恢复。
 
 ## 1. 验证哲学：四维断言与四类预期
 

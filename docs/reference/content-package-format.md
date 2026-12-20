@@ -1,7 +1,7 @@
 ---
 owner: card-data
 status: proposed
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-20
 ---
 
 # 内容包格式、编制与可重复构建
@@ -10,7 +10,7 @@ last_reviewed: 2026-12-19
 
 本页约定首版工程格式。术语取自[领域词汇表](../../CONTEXT.md)。13 交付已确认的资料，12 对特定内容作决定，11 只消耗开局已获准的材料。
 
-当前可运行的范围见[操作指南](../how-to/build-card-content.md)。[编制入口](../../tools/card-content/src/index.ts)依据[严格结构](../../packages/cards/src/package/schema.ts)冻结四个文件。[候选读取](../../packages/cards/src/package/candidate.ts)重新展开 [starter.v1](../../packages/cards/src/package/profile.ts)，按[规范字节](../../packages/cards/src/package/codec.ts)复核对应关系。[证据与决定读取](../../packages/cards/src/package/release.ts)只检查文件间的引用、范围和结果一致性。第二批新增[独立复验](#offline-evidence)及[双边准入](content-package-runtime.md#offline-admission)。正式登记、身份授权及完整归档仍是设计。
+当前可运行的范围见[操作指南](../how-to/build-card-content.md)。[编制入口](../../tools/card-content/src/index.ts)依据[严格结构](../../packages/cards/src/package/schema.ts)冻结四个文件。[候选读取](../../packages/cards/src/package/candidate.ts)重新展开 [starter.v1](../../packages/cards/src/package/profile.ts)，按[规范字节](../../packages/cards/src/package/codec.ts)复核对应关系。[证据与决定读取](../../packages/cards/src/package/release.ts)只检查文件间的引用、范围和结果一致性。第二批新增[独立复验](#offline-evidence)及[双边准入](content-package-runtime.md#offline-admission)。第三批在[隔离演练](../how-to/rehearse-card-releases.md)中独立验签、封存和登记，生产签发仍未开放。
 
 <a id="intake"></a>
 

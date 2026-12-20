@@ -173,7 +173,21 @@ function run() {
   };
 }
 try {
-  console.log(JSON.stringify(run()));
+  const release = [
+    "sign-release",
+    "register",
+    "approve",
+    "reject",
+    "activate",
+    "stop",
+    "revoke",
+    "receipt",
+  ];
+  const result =
+    operation && release.includes(operation)
+      ? await (await import("./release/cli.js")).runRelease(operation, args)
+      : run();
+  console.log(JSON.stringify(result));
 } catch (e) {
   console.error(
     JSON.stringify({

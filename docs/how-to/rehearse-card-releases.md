@@ -1,0 +1,98 @@
+---
+owner: card-data
+status: active
+last_reviewed: 2026-12-20
+---
+
+# 在隔离环境演练内容包发布
+
+第三批验证从[指定资料回执](build-card-content.md)到[按范围选版](../reference/content-package-runtime.md#registry)的路径。**演练不会开放正式入口**。目前只有 `isolated.starter.v1` 验证配置，适用于演练库的标准赛制双边试牌。真实赛制认定、正式签发、对局绑定和恢复另行验收。
+
+## 1. 在本机复现
+
+准备 Node.js 24、pnpm 10 和可执行的 PostgreSQL `initdb`、`pg_ctl`。本地验收使用 PostgreSQL 17。在仓库根目录执行以下命令。
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm build
+pnpm exec vitest run packages/database/test tools/card-content/test/registration.test.ts tools/card-content/test/decisions.test.ts tools/card-content/test/release-request.test.ts tools/card-content/test/release-cli.test.ts
+pnpm test:release:pg
+```
+
+- 第一组用 PGlite、临时合成批次和临时密钥，检查迁移、授权、登记、重复受理、多模式切换、归档损坏和通知回滚。
+- 第二组自行创建只听本机回环地址的临时 PostgreSQL 实例。使用随机密码，结束后停库并移除测试数据。无需启动现有数据库、传入连接串或提供私有源库。请在允许 `initdb` 的普通用户环境运行。
+- [完整演练](../../tests/content-release.pg.ts)按顺序生成两个修订。检查批准后仍未启用、切换到第二版、缺档回退受阻、补回原件、重新选用第一版、撤回第二版、停止新建。最终移开归档及资料批次，验证独立读取历史版本和单版损坏隔离。[锁竞争测试](../../packages/database/test/releases.pg.ts)另用不同连接观测实际等待。
+
+这两组测试可以独立重复执行。[验收记录](../reference/content-package-acceptance.md#batch-three)区分真实存储、合成卡牌和未覆盖场景。
+
+## 2. 配置单独的演练库
+
+手动演练时使用自己的临时库和专用密钥。执行顺序与[集成测试](../../tests/content-release.pg.ts)一致。不要对业务库运行测试脚本。
+
+1. 库所有者在空库或受控副本上调用 [`createDatabase(...).ensureSchema()`](../../packages/database/src/client.ts)。迁移只建表，八个范围均为第 0 代且没有活动决定。基线或已记录的迁移摘要不符时先查原始结构和版本，禁止改摘要跳过检查。
+2. 所有者在 `content_registry` 只写入一行，使用独立的小写 UUID 和 `rehearsal`。按[权限示例](../../tools/card-content/test/release-credentials.ts)把每把 Ed25519 公钥的 SPKI PEM、独立 `key_id` 和操作人登记到 `content_operators`。通过 `content_grants` 为每个范围单独授予 `register`、`approve`、`publish` 或 `revoke`。移除授权时保留公钥和事件。
+3. 分开数据库所有者、受信离线适配器、对战读取者。参考[最小测试授权](../../tests/content-release.pg.ts)授予适配器必要的读写权限。签名人无需数据库凭据。对战读取者只读 `content_runtime_versions`，最终锁检查另授权执行 `opd_lock_selection`。不能给对战进程表所有者权限、操作人私钥、归档路径或发布写入凭据。
+4. 预建互不嵌套的交接、导入和受限归档目录。由操作者按[证据清单](../reference/content-package-format.md#offline-evidence)准备固定材料。导入根目录下以候选摘要命名候选目录，以证据摘要命名证据目录。使用 `formal` 分支的模拟确认批次。`validation_only` 卡牌和旧验证池不能签发批准。
+
+每个进程按职责配置环境。禁止把数据库口令或私钥写入请求、Git、终端参数、截图或玩家日志。
+
+| 进程       | 环境变量                     | 用途                                                                  |
+| ---------- | ---------------------------- | --------------------------------------------------------------------- |
+| 离线签名人 | `OPD_RELEASE_KEY_FILE`       | 受保护的 Ed25519 私钥文件路径。测试使用 PKCS#8 PEM                    |
+| 受信适配器 | `OPD_REHEARSAL_DATABASE_URL` | 专用 PostgreSQL 连接。不会读取应用的 `DATABASE_URL` 作为替代          |
+| 受信适配器 | `OPD_REHEARSAL_SOURCE_STORE` | 只读确认资料目录，含回执和原件                                        |
+| 受信适配器 | `OPD_REHEARSAL_INBOX`        | 仅登记时读取                                                          |
+| 受信适配器 | `OPD_REHEARSAL_ARCHIVE`      | 受限封存目录。按 `候选摘要/证据摘要/candidate` 和同级 `evidence` 取回 |
+
+发布程序只验证预置的公钥和授权。签名、登记或启动对战服务都不会创建授权。生产入口使用独立的 `production` 库身份和 `OPD_PRODUCTION_` 配置，当前没有可供生产登记的验证配置。
+
+## 3. 签名并执行一次操作
+
+[请求结构](../../tools/card-content/src/release/request.ts)中每个操作有独立的 `operationId`。以下是首次激活的格式示意。替换为已复核的库号、密钥号、决定摘要、前驱和理由。不要把示意值作为凭据。
+
+```json
+{
+  "schemaVersion": "opd.release.v1",
+  "registryId": "2083a876-d9c5-4083-95a2-22fb92cb0f95",
+  "realm": "rehearsal",
+  "operationId": "switch-001",
+  "keyId": "publisher-01",
+  "reason": "隔离演练首次选版",
+  "command": {
+    "action": "activate",
+    "region": "CN",
+    "language": "zh-CN",
+    "format": "standard",
+    "decisionDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "expected": [{ "mode": "solo_mirror", "epoch": 0, "decisionDigest": null }]
+  }
+}
+```
+
+| `command.action`    | 必须签名的其余字段                                    | 所需授权与效果                                                  |
+| ------------------- | ----------------------------------------------------- | --------------------------------------------------------------- |
+| `register`          | `candidateDigest`、`evidenceDigest`、完整 `scope`     | `register`。核对确认批次并重跑计划，归档后才登记                |
+| `approve`、`reject` | 同上并加 `predecessorDecision`，无前驱时显式为 `null` | `approve`。按已存原件独立复验，追加决定。只有批准新增可启用授权 |
+| `activate`          | 如上例。目标为要启用的批准                            | `publish`。切换所有指定范围。回退也用此操作                     |
+| `stop`              | 同上。目标为正在使用的批准                            | `publish`。停止所选范围，不撤回批准                             |
+| `revoke`            | 同上。列出该批准覆盖的全部模式并提供各自实际前驱      | `revoke`。永久撤回该决定，仅清空仍指向它的范围                  |
+
+材料类请求的 `scope` 必须与 `candidate.json` 中的 `body.scope` 完整相等。切换类请求的 `expected` 按模式标识升序排列，每个模式只出现一次。预期代次和预期决定都须相等。每次操作都要重新核准理由和意图。
+
+在签名人环境预先准备 `request.json`，签名结果写入尚不存在的路径。受信适配器只接收签名产物和已核对的操作名。以下命令依次示范签名、执行和查证。
+
+```powershell
+pnpm --silent card-content sign-release --request request.json --out signed.json
+pnpm --silent card-content activate --realm rehearsal --request signed.json
+pnpm --silent card-content receipt --realm rehearsal --request signed.json
+```
+
+保留签名原件和回执里的 `requestDigest`、`operationId`、`decisionDigest`、`changes`。登记和批准的 `changes` 为空。激活、停止和撤回的 `changes` 只列实际变化的范围。停止、撤回与查证不依赖离线文件目录可用。
+
+## 4. 处理失败和重试
+
+- **`INVALID_RELEASE_REQUEST` 或 `SIGNATURE_WRITE_FAILED`**。检查请求结构、参数和签名输出位置。签名文件只允许新建，写入或复读失败时保留原文件供核查。
+- **提交结果未知**。保持操作号和签名原件不变。先用 `receipt` 查证。查不到时须确认先前事务已经结束，再按原请求重试。不要发反向切换来猜测提交结果。
+- **`OPERATION_CONFLICT` 或 `CHANNEL_STALE`**。前者表示操作号已用于其他意图。后者要求重新核对当前代次和前驱，再决定是否签发新请求。
+- **`ARCHIVE_UNAVAILABLE` 或其他材料读取失败**。暂停登记、批准和启用，核对原批次与原摘要。封存后事务失败可能留下尚未引用的材料，不据此认定已登记。发现风险时仍可停止或撤回。
+- **`APPROVAL_REVOKED`**。该决定不能重新启用。另选仍有效的批准，或重新核验证据并取得独立决定。历史读取只使用原激活身份。

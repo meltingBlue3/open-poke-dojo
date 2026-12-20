@@ -155,3 +155,5 @@ export const matchResults = pgTable("match_results", {
   summary: jsonb("summary").$type<MatchResultSummary>().notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+export * from "./release/tables.js";

@@ -173,6 +173,7 @@ export function auditContentBundle(
 export {
   verifyCandidate,
   recheckEvidence,
+  requireCurrentReview,
   evidenceCoverage,
   type EvidenceFiles,
   type EvidencePin,

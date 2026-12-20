@@ -1,12 +1,12 @@
 ---
 owner: architecture
 status: proposed
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-20
 ---
 
 # Stage 7.1 · 正式卡牌内容包工程方案
 
-**先让同一份已核准内容贯穿构筑、开局和旧局恢复，再批量扩充卡池。** 本文以 `a2d6b27` 为设计基线。第一批隔离旧验证卡池，实现按回执取证、离线冻结、候选复读和三张样本的引擎验证。第二批加入独立执行、证据复验与双边准入。实际命令见[操作指南](../how-to/build-card-content.md#independent)，已验证的分支见[第一批](../reference/content-package-acceptance.md#batch-one)与[第二批](../reference/content-package-acceptance.md#batch-two)记录。其余接口与表为拟议方案，正式入口仍关闭。
+**先让同一份已核准内容贯穿构筑、开局和旧局恢复，再批量扩充卡池。** 本文以 `a2d6b27` 为设计基线。第一批隔离旧验证卡池，实现按回执取证、离线冻结、候选复读和三张样本的引擎验证。第二批加入独立执行、证据复验与双边准入。实际命令见[操作指南](../how-to/build-card-content.md#independent)，已验证的分支见[第一批](../reference/content-package-acceptance.md#batch-one)与[第二批](../reference/content-package-acceptance.md#batch-two)记录。第三批实现[隔离发布](../how-to/rehearse-card-releases.md)，见[第三批记录](../reference/content-package-acceptance.md#batch-three)。正式入口仍关闭。
 
 | 读者要解决的问题                   | 依据与交付                                                             |
 | ---------------------------------- | ---------------------------------------------------------------------- |
@@ -118,7 +118,7 @@ flowchart LR
 
 ## 5. 首个实现切片
 
-[验收矩阵](../reference/content-package-acceptance.md#delivery)的前三步已用隔离批次串起 `881`、`209`、`1` 的来源、执行和手算。第四步已核验样本及合成限制。后续受信登记、批准撤回、旧局绑定和重启恢复仍各自需要独立证据。
+[验收矩阵](../reference/content-package-acceptance.md#delivery)的前三步已用隔离批次串起 `881`、`209`、`1` 的来源、执行和手算。第四步已核验样本及合成限制。第五步已在隔离环境验证登记、批准、选版与撤回。旧局绑定和重启恢复仍需独立验收。
 
 交付时分别列出已走通的代码路径、通过独立验收的内容范围、已实际启用的新局范围。三项可以不同。
 
@@ -143,7 +143,7 @@ flowchart LR
 
 ### 6.1 首版离线操作面
 
-[命令行入口](../../tools/card-content/src/cli.ts)支持 `inspect-source`、`freeze`、`check`、`verify`、`check-evidence` 和 `assess-pair`。其余操作为后续设计。工具只收明确的输入与输出位置，不从当前工作目录暗选最新批次。默认检查与正式登记使用不同的操作权限。
+[命令行入口](../../tools/card-content/src/cli.ts)支持 `inspect-source`、`freeze`、`check`、`verify`、`check-evidence` 和 `assess-pair`。[发布命令](../how-to/rehearse-card-releases.md)另含签名、登记、批准、拒绝、切换、停止、撤回与回执查证。`compare` 和 `explain-match` 待实现。工具只收明确的输入与输出位置，不从当前工作目录暗选最新批次。默认检查与正式登记使用不同的操作权限。
 
 | 操作                       | 必需输入                                     | 成功输出与失败约束                                                         |
 | -------------------------- | -------------------------------------------- | -------------------------------------------------------------------------- |

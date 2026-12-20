@@ -3,7 +3,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle as postgres } from "drizzle-orm/node-postgres";
 import { drizzle as embedded } from "drizzle-orm/pglite";
 import * as schema from "./schema.js";
-import { migration } from "./migrate.js";
+import { migrate } from "./migrate.js";
 export interface DatabaseOptions {
   connectionString?: string;
   dataDir?: string;
@@ -19,9 +19,7 @@ export async function createDatabase(options: DatabaseOptions = {}) {
     db,
     driver: pool ? ("pg" as const) : ("pglite" as const),
     async ensureSchema() {
-      const ddl = await migration();
-      if (pool) await pool.query(ddl);
-      else await local!.exec(ddl);
+      await db.transaction((tx) => migrate(tx));
     },
     async close() {
       if (pool) await pool.end();

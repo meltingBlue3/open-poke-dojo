@@ -105,3 +105,6 @@ export function freezeCandidate(request: {
   parseCandidate(files, sha256);
   return files;
 }
+
+export { stageRelease } from "./release/index.js";
+export { signRelease } from "./release/request.js";

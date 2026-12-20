@@ -1,14 +1,14 @@
 ---
 owner: architecture
 status: proposed
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-20
 ---
 
 # 内容包发布、开局与恢复契约
 
 [Stage 7.1 总方案](../explanation/stage-7-1-content-packages.md) · [内容包格式](content-package-format.md) · [验收矩阵](content-package-acceptance.md)
 
-本页描述正式路径的目标契约。[离线准入](#offline-admission)可以独立运行，受信发布和正式对局绑定尚未接入。首版在同一 PostgreSQL 事务域管理批准、选版和单局绑定。离线资料库、编制工作区和对战数据库各有自己的版本含义。选版的权威时刻是服务端取得必要锁后完成最终核验的时刻。只有事务提交成功，结果才对外可见。
+本页描述正式路径的目标契约。[离线准入](#offline-admission)可以独立运行，[受信发布](#registry)已在隔离环境接入。正式对局绑定仍待实现。首版在同一 PostgreSQL 事务域管理批准、选版和单局绑定。离线资料库、编制工作区和对战数据库各有自己的版本含义。选版的权威时刻是服务端取得必要锁后完成最终核验的时刻。只有事务提交成功，结果才对外可见。
 
 <a id="release"></a>
 
@@ -39,9 +39,11 @@ last_reviewed: 2026-12-19
 
 ## 2. 数据库与不变量
 
-### 2.1 建议的新表
+<a id="registry"></a>
 
-首版以 [Drizzle 现有模型](../../packages/database/src/schema.ts)为基础增加以下逻辑表。下表名称均为拟议名称。身份和条件查询字段单列，原件保存规范字节。JSONB 提供检索与诊断，不能替代被批准的原始字节。
+### 2.1 发布登记与选版
+
+首版以 [Drizzle 现有模型](../../packages/database/src/schema.ts)为基础增加以下逻辑表。[第三批迁移](../../packages/database/drizzle/0001_content_releases.sql)已实现前七张表，另有库身份、公钥和授权范围。最后两张对局表仍属设计。身份和条件查询字段单列，原件保存规范字节。JSONB 提供检索与诊断，不能替代被批准的原始字节。
 
 | 表                       | 键与主要字段                                                                                                               | 写入不变量                                                                                 |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -59,9 +61,15 @@ last_reviewed: 2026-12-19
 
 原始快照、完整编制底稿与大型试验证据保存在隔离归档。导入、批准和切换前分别验证必要材料可取回。线上恢复只使用库内已固定的运行原件及授权记录。发布前先把离线材料封存，校验成功后再登记数据库。归档成功但事务失败只产生未引用材料，按操作号核对后再处置，不跨库假设原子提交。
 
+#### 第三批读取边界
+
+[离线适配器](../../tools/card-content/src/release/index.ts)按[演练流程](../how-to/rehearse-card-releases.md)核验签名、授权和封存材料。写事务重新锁定授权，按操作号核对回执，再按决定摘要和模式顺序加锁。通知只要求缓存失效，优先取未尝试的记录，再按上次尝试时间从早到晚重试。已送达的记录不会因迟到的失败回报重新打开。
+
+[对战读取器](../../apps/server/src/content/index.ts)只通过 `content_runtime_versions` 读取运行原件。新局预检要求当前活动且在有效期内。历史读取要求原库、环境、范围、激活操作号、代次、决定、候选与执行摘要全部匹配，按当时的批准与生效时间复核。读取失败时不改用另一版本。[lockSelection](../../packages/database/src/release/reader.ts) 在调用方事务内锁定授权和范围，再按数据库时间复查。预检成功不代表已创建对局。
+
 ### 2.2 迁移既有结构
 
-- [migrate.ts](../../packages/database/src/migrate.ts) 目前只读 `0000_initial.sql`，[client.ts](../../packages/database/src/client.ts) 的 `ensureSchema` 直接执行它。先引入顺序迁移、迁移记录和校验摘要。对已部署结构核对基线后登记，不能只新增一个未被装载的 SQL 文件。
+- [migrate.ts](../../packages/database/src/migrate.ts) 由 [ensureSchema](../../packages/database/src/client.ts) 在事务内加锁调用，按顺序校验 `opd_migrations` 的文件名和 SHA-256。旧库补齐 `creation_key` 后核对列、约束及索引。失败时整次回滚。以下卡组和对局迁移待实施。
 - `decks` 增加来源命名空间和单调修订号。保留原始有序 `cards`。旧卡组明确标记为历史验证来源，来源未知时仅允许查看和手动重建。更新卡表使用预期修订，改动后丢弃旧校验缓存。
 - `matches` 增加明确的 `binding_kind`。旧行标记 `legacy_fixture`，新增的正式行必须为 `approved` 且有对应绑定。旧行不补造历史批准。首版通过事务写入后置断言与数据库约束检查完整性，禁止由“缺一条绑定”推断是旧局。
 - 保留现有 `version_manifest / state_snapshot / writer_lease / commit_version` 和事件表。扩展版本结构必须显式识别旧读法。兼容迁移先加表、加字段、上线双读，再开启新写入。回退应用时先关闭新建入口，保留能够恢复新格式的程序与数据。

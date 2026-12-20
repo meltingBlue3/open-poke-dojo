@@ -2,8 +2,10 @@
   "extends": "./tsconfig.base.json",
   "include": [
     "vitest.config.ts",
+    "vitest.postgres.config.ts",
     "packages/*/test/**/*.ts",
     "tools/*/test/**/*.ts",
-    "apps/server/test/**/*.ts"
+    "apps/server/test/**/*.ts",
+    "tests/**/*.ts"
   ]
 }

@@ -16,6 +16,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "test:release:pg": "vitest run --config vitest.postgres.config.ts",
     "test:watch": "vitest",
     "docs:lint": "markdownlint-cli2",
     "docs:check": "node scripts/check-docs.mjs && pnpm run docs:lint",

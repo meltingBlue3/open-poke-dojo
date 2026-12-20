@@ -231,3 +231,11 @@ export function recheckEvidence(
   }
   return { ...parsed, coverage: actual.coverage, authorization: "not_checked" as const };
 }
+
+/** Re-open the independent references and confirm the same source and profile
+ * when loading an already verified, byte-identical evidence archive. */
+export function requireCurrentReview(candidate: ParsedCandidate, source: ConfirmedSource) {
+  const problem = blocker(candidate, source);
+  if (problem || candidate.plan.cases.some((c) => !resolveCase(c)))
+    throw Error("REVIEW_UNAVAILABLE: " + (problem ?? "coverage"));
+}

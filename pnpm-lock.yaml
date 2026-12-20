@@ -248,6 +248,9 @@ importers:
       '@open-poke-dojo/cards':
         specifier: workspace:*
         version: link:../../packages/cards
+      '@open-poke-dojo/database':
+        specifier: workspace:*
+        version: link:../../packages/database
       '@open-poke-dojo/rule-audit':
         specifier: workspace:*
         version: link:../rule-audit

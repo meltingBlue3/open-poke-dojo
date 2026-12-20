@@ -5,8 +5,9 @@ Repository guidance for coding agents working on **Open Poké Dojo**.
 ## Repository Stage & Verification Commands
 
 - **Stages 0–6** are implemented across the pnpm/Turborepo workspace (`packages/{engine,rules,cards,protocol,database,ui,test-utils}`, `tools/{card-import,rule-audit,simulator}`, `apps/web`, and `apps/server`). See the [verification record](docs/explanation/testing-and-verification.md) for evidence and limits.
-- **Stage 7.1 batches 1–2** cover offline candidates, independent verification and pair admission. Follow [the offline candidate guide](docs/how-to/build-card-content.md) for commands and explicit verification builds. Keep evidence attachments and private pair diagnostics out of player responses. The formal entry stays closed until approved content is available.
+- **Stage 7.1 batches 1–3** cover [offline candidates and pair admission](docs/how-to/build-card-content.md) and [isolated release rehearsal](docs/how-to/rehearse-card-releases.md). Keep signing keys, evidence and pair diagnostics out of player responses. The formal entry stays closed pending production approval and transactional opening bindings.
 - Run before finishing any change: `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm --filter @open-poke-dojo/web test`, `pnpm --filter @open-poke-dojo/web test:e2e`, and `pnpm docs:check`.
+- For changes to migrations, release authority or version selection, run `pnpm test:release:pg` after building. It starts temporary clusters with local PostgreSQL tools. Never use player data or an existing service for these tests.
 - Use [the offline import guide](docs/how-to/verify-card-import.md) for source checks and recovery. `pnpm test:baseline` requires `OPD_SOURCE_SQLITE` pointing at an independent frozen SQLite copy. Use `--validation-only` for experiments. Treat only a verified local receipt as a confirmed data batch. Rule admission remains with spec 12.
 
 ## Non-Negotiable Product & UI Rules
