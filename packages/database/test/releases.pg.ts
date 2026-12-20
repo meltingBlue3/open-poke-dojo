@@ -1,6 +1,8 @@
 import { expect, test } from "vitest";
+import { randomUUID } from "node:crypto";
 import {
   sql,
+  readMatchTrace,
   releaseRepository,
   releaseReader,
   lockSelection,
@@ -45,6 +47,7 @@ test("PostgreSQL upgrades a legacy deck once across concurrent starts, preservin
         { name: "0001_content_releases.sql" },
         { name: "0002_match_bindings.sql" },
         { name: "0003_catalog_ref.sql" },
+        { name: "0004_content_audit.sql" },
       ],
     );
     expect(
@@ -54,6 +57,61 @@ test("PostgreSQL upgrades a legacy deck once across concurrent starts, preservin
         )
       ).rows,
     ).toHaveLength(8);
+  } finally {
+    await pg.close();
+  }
+});
+
+test("CP48 a history reviewer can locate retained approvals without reading decks, snapshots or signing records", async () => {
+  const pg = await temporaryPostgres();
+  try {
+    const owner = await pg.connect("owner");
+    await owner.ensureSchema();
+    const { release, registryId } = await storageFixture(owner);
+    await pg.createRole(owner, "opd_auditor");
+    const reviewer = await pg.connect("history", "opd_auditor");
+    const { db } = reviewer;
+    await owner.db.execute(
+      sql`grant select on content_audit_releases,content_audit_matches,content_audit_reservations to opd_auditor`,
+    );
+    const a = await release("one");
+    await expect(
+      readMatchTrace(reviewer, { registryId, realm: "rehearsal" }, randomUUID()),
+    ).rejects.toThrow("AUDIT_FORBIDDEN");
+    expect(
+      (
+        await db.execute(
+          sql`select candidate_digest,decision_digest,authorized from content_audit_releases`,
+        )
+      ).rows,
+    ).toEqual([
+      {
+        candidate_digest: a.material.candidateDigest,
+        decision_digest: a.decisionDigest,
+        authorized: true,
+      },
+    ]);
+    for (const table of [
+      "matches",
+      "decks",
+      "match_start_requests",
+      "match_content_bindings",
+      "match_commands",
+      "match_rule_events",
+      "match_presentation_events",
+      "content_audit_uses",
+      "content_runtime_versions",
+      "content_release_events",
+      "content_evidence",
+      "match_results",
+    ]) {
+      await expect(
+        db.execute(sql`select * from ${sql.identifier(table)} limit 1`),
+      ).rejects.toMatchObject({ cause: { code: "42501" } });
+    }
+    await expect(db.execute(sql`update content_channels set epoch=epoch+1`)).rejects.toMatchObject({
+      cause: { code: "42501" },
+    });
   } finally {
     await pg.close();
   }

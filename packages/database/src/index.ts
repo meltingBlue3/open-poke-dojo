@@ -5,5 +5,6 @@ export { and, or, eq, gt, asc, desc, sql } from "drizzle-orm";
 export * from "./release/authority.js";
 export { releaseRepository } from "./release/repository.js";
 export * from "./release/reader.js";
+export { readCandidateImpact, readMatchTrace } from "./release/audit.js";
 export * from "./opening/repository.js";
 export { canActivate } from "./release/channels.js";

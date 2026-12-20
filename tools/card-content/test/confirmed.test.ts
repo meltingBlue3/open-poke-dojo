@@ -14,6 +14,7 @@ import {
   materializeVerificationBundle,
 } from "@open-poke-dojo/cards";
 import { freezeCandidate, sha256 } from "../src/index.js";
+import { writeCandidate } from "../src/files.js";
 
 test("CP03/05/06 offline intake binds one verified receipt, isolates a missing retreat and preserves exact members", async () => {
   const dir = mkdtempSync(join(tmpdir(), "opd-intake-"));
@@ -96,6 +97,46 @@ test("CP03/05/06 offline intake binds one verified receipt, isolates a missing r
     for (const [file, bytes] of Object.entries(files)) {
       expect(readFileSync(join(output, file)).equals(bytes)).toBe(true);
     }
+    const sampleFile = (file: string) =>
+      readFileSync(resolve(import.meta.dirname, "../examples", file));
+    const sampleDir = join(dir, "fixture");
+    const comparisonDir = join(dir, "comparison");
+    const sample = writeCandidate(
+      sampleDir,
+      freezeCandidate({
+        authoring: sampleFile("authoring.json"),
+        source: { kind: "fixture", bytes: sampleFile("source.json") },
+      }),
+    );
+    const compared = await runContentCli(
+      dir,
+      "compare",
+      "--from-dir",
+      sampleDir,
+      "--from-digest",
+      sample.header.candidateDigest,
+      "--to-dir",
+      output,
+      "--to-digest",
+      candidate.header.candidateDigest,
+      "--out",
+      comparisonDir,
+    );
+    expect(compared.status, compared.stderr).toBe(0);
+    const comparison = JSON.parse(readFileSync(join(comparisonDir, "comparison.json"), "utf8"));
+    const { receiptSha256, materials } = candidate.ledger.confirmation!;
+    expect(comparison.differences.confirmation).toEqual({
+      from: null,
+      to: { receiptSha256, materials },
+    });
+    expect(
+      comparison.changes.map((c: { kind: string; printId: number }) => [c.kind, c.printId]),
+    ).toEqual(
+      [1, 209, 881].flatMap((id) => [
+        ["removed", id],
+        ["added", id],
+      ]),
+    );
     expect(() => materializeVerificationBundle(files, sha256)).toThrow();
     const verification = [
       "verify",

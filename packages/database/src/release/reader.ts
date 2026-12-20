@@ -1,5 +1,4 @@
 import { sql } from "drizzle-orm";
-import type { DojoDatabase } from "../client.js";
 import type { Registry, Channel, ReleaseTx } from "./authority.js";
 import type { ReleaseScope } from "./tables.js";
 import { effective, within } from "./channels.js";
@@ -79,7 +78,7 @@ async function read(
 }
 export type RuntimeVersion = NonNullable<Awaited<ReturnType<typeof read>>>;
 
-export function releaseReader({ db }: DojoDatabase, registry: Registry) {
+export function releaseReader({ db }: { db: Store }, registry: Registry) {
   const { realm, registryId } = registry;
   return {
     active: (channel: Channel) => read(db, { ...channel, realm, registryId }),

@@ -1,12 +1,12 @@
 ---
 owner: card-data
 status: active
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-21
 ---
 
 # 在隔离环境演练内容包发布
 
-第三批验证从[指定资料回执](build-card-content.md)到[按范围选版](../reference/content-package-runtime.md#registry)的路径。**演练不会开放正式入口**。目前只有 `isolated.starter.v1` 验证配置，适用于演练库的标准赛制双边试牌。第四批可在同一演练范围验证[开局绑定与恢复](#bound)。第五批支持在[客户端](#browser)构筑卡组、试牌、观战和复盘。真实赛制认定与正式签发另行验收。
+第三批验证从[指定资料回执](build-card-content.md)到[按范围选版](../reference/content-package-runtime.md#registry)的路径。**演练不会开放正式入口**。目前只有 `isolated.starter.v1` 验证配置，适用于演练库的标准赛制双边试牌。第四批可在同一演练范围验证[开局绑定与恢复](#bound)。第五批支持在[客户端](#browser)构筑卡组、试牌、观战和复盘。第六批支持[比较候选与追溯历史对局](#audit)。真实赛制认定与正式签发另行验收。
 
 ## 1. 在本机复现
 
@@ -36,13 +36,14 @@ pnpm test:release:pg
 
 每个进程按职责配置环境。禁止把数据库口令或私钥写入请求、Git、终端参数、截图或玩家日志。
 
-| 进程       | 环境变量                     | 用途                                                                  |
-| ---------- | ---------------------------- | --------------------------------------------------------------------- |
-| 离线签名人 | `OPD_RELEASE_KEY_FILE`       | 受保护的 Ed25519 私钥文件路径。测试使用 PKCS#8 PEM                    |
-| 受信适配器 | `OPD_REHEARSAL_DATABASE_URL` | 专用 PostgreSQL 连接。不会读取应用的 `DATABASE_URL` 作为替代          |
-| 受信适配器 | `OPD_REHEARSAL_SOURCE_STORE` | 只读确认资料目录，含回执和原件                                        |
-| 受信适配器 | `OPD_REHEARSAL_INBOX`        | 仅登记时读取                                                          |
-| 受信适配器 | `OPD_REHEARSAL_ARCHIVE`      | 受限封存目录。按 `候选摘要/证据摘要/candidate` 和同级 `evidence` 取回 |
+| 进程       | 环境变量                           | 用途                                                                     |
+| ---------- | ---------------------------------- | ------------------------------------------------------------------------ |
+| 离线签名人 | `OPD_RELEASE_KEY_FILE`             | 受保护的 Ed25519 私钥文件路径。测试使用 PKCS#8 PEM                       |
+| 受信适配器 | `OPD_REHEARSAL_DATABASE_URL`       | 专用 PostgreSQL 连接。不会读取应用的 `DATABASE_URL` 作为替代             |
+| 受信适配器 | `OPD_REHEARSAL_SOURCE_STORE`       | 只读确认资料目录，含回执和原件                                           |
+| 受信适配器 | `OPD_REHEARSAL_INBOX`              | 仅登记时读取                                                             |
+| 受信适配器 | `OPD_REHEARSAL_ARCHIVE`            | 受限封存目录。按 `候选摘要/证据摘要/candidate` 和同级 `evidence` 取回    |
+| 历史复核人 | `OPD_REHEARSAL_AUDIT_DATABASE_URL` | 独立的只读 PostgreSQL 连接。反查原槽时另需只读访问上述归档和确认资料目录 |
 
 发布程序只验证预置的公钥和授权。签名、登记或启动对战服务都不会创建授权。生产入口使用独立的 `production` 库身份和 `OPD_PRODUCTION_` 配置，当前没有可供生产登记的验证配置。
 
@@ -143,3 +144,47 @@ pnpm --filter @open-poke-dojo/web dev:rehearsal
 3. 刷新页面或重启服务，再读原局。若开局响应丢失，刷新后核对原请求的目录、两席卡组修订和观战选项，再选择「确认原开局请求」。已修改或删除的卡组按原修订显示。换版后刷新目录，打开待复验的卡组并核对后保存。旧局复盘应保留原目录。
 
 临时账号、待确认请求保存在当前标签页的会话存储，关闭标签页可能无法再取回该账号。演练模式未开放发布、签名或解除暂停的玩家接口。字段和权限见[第五批协议](../reference/content-package-runtime.md#batch-five)。
+
+<a id="audit"></a>
+
+## 7. 比较候选与追溯历史对局
+
+在仓库根目录执行以下命令，复现[首次发布演练](../reference/content-package-acceptance.md#batch-six)。测试自己准备合成回执、独立操作身份与临时 PostgreSQL。故障注入仅在临时库执行，结束时移除测试材料。
+
+```powershell
+pnpm build
+pnpm exec vitest run tools/card-content/test/compare.test.ts tools/card-content/test/confirmed.test.ts
+pnpm exec vitest run --config vitest.postgres.config.ts tests/release-audit.pg.ts
+```
+
+手动复核时，在受限目录下为每份报告指定一个尚不存在的输出目录。与候选、交接、导入和归档目录分开。保存命令返回的 `reportSha256`，按文件原字节核对 SHA-256。报告只供授权人员复核，不放入静态资源、玩家响应或 Git。
+
+### 7.1 离线比较
+
+将 `$fromDir`、`$toDir` 指向两份冻结候选的根目录。从各自的独立交接记录取得 `$fromDigest` 和 `$toDigest`。此命令无需数据库连接。
+
+```powershell
+pnpm --silent card-content compare --from-dir $fromDir --from-digest $fromDigest --to-dir $toDir --to-digest $toDigest --out $comparisonDir
+```
+
+查看 `comparison.json` 中的 `differences` 和 `changes`，逐项核对新旧值、原槽及步骤。即使 `sameExecution` 为真，也要按 `review` 检查计划与旧局兼容性。不同来源命名空间下的相同编号按移除和新增分别列出。按[变更与回归约定](../reference/content-package-format.md#impact)处理，旧局引用另查。
+
+### 7.2 查引用与反查原槽
+
+由演练库所有者完成迁移，单独创建只读登录角色。以下以 `opd_auditor` 为例。仅查引用时只授予第一条权限。不要给该账号原始对局、卡组、签名请求或发布写权限。
+
+```sql
+GRANT SELECT ON content_audit_releases, content_audit_reservations, content_audit_matches TO opd_auditor;
+GRANT SELECT ON content_audit_uses, content_runtime_versions TO opd_auditor;
+```
+
+配置上表的历史复核连接。使用该演练库的 `$registryId`、待核候选的 `$candidateDigest` 和保留对局的 `$matchId`。库号与对局号均为小写 UUID，候选摘要为 64 位小写十六进制串。反查前配置 `OPD_REHEARSAL_ARCHIVE` 和 `OPD_REHEARSAL_SOURCE_STORE`。
+
+```powershell
+pnpm --silent card-content impact --realm rehearsal --registry-id $registryId --candidate-digest $candidateDigest --out $impactDir
+pnpm --silent card-content explain-match --realm rehearsal --registry-id $registryId --match-id $matchId --out $traceDir
+```
+
+1. 在 `impact.json` 中检查直接引用该候选的后继修订、预留、对局、批准、归档与程序版本。该清单可在归档离线时生成。保留 `cleanup.blockers` 指向的材料，命令不会批准清理。
+2. 将 `explain-match.json` 的 `binding` 与清单中的原对局核对。以公开事件里的印刷号和槽号查全目录中的原始字段、定义修订和稳定步骤。两份清单各有自己的读取时间，复核期间若有新提交，重新导出到新目录。
+3. 遇到 `AUDIT_FORBIDDEN` 时核对独立登录角色及授权范围。遇到 `AUDIT_ARCHIVE_UNAVAILABLE` 时核对原件、确认回执和证据附件。遇到 `AUDIT_INTEGRITY` 时保留原记录并检查版本引用。不要改用当前活动批准代替旧局批准。权限和字段边界见[只读复核契约](../reference/content-package-runtime.md#batch-six)。

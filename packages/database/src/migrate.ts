@@ -7,6 +7,7 @@ const migrations = [
   "0001_content_releases.sql",
   "0002_match_bindings.sql",
   "0003_catalog_ref.sql",
+  "0004_content_audit.sql",
 ];
 interface Session {
   execute(query: SQL): PromiseLike<{ rows: Record<string, unknown>[] }>;

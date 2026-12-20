@@ -1,12 +1,12 @@
 ---
 owner: architecture
 status: proposed
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-21
 ---
 
 # Stage 7.1 · 正式卡牌内容包工程方案
 
-**先让同一份已核准内容贯穿构筑、开局和旧局恢复，再批量扩充卡池。** 本文以 `a2d6b27` 为设计基线。第一批隔离旧验证卡池，实现按回执取证、离线冻结、候选复读和三张样本的引擎验证。第二批加入独立执行、证据复验与双边准入。实际命令见[操作指南](../how-to/build-card-content.md#independent)，已验证的分支见[第一批](../reference/content-package-acceptance.md#batch-one)与[第二批](../reference/content-package-acceptance.md#batch-two)记录。第三批实现[隔离发布](../how-to/rehearse-card-releases.md)，见[第三批记录](../reference/content-package-acceptance.md#batch-three)。第四批已在[隔离协调器](../reference/content-package-runtime.md#batch-four)中绑定开局并复验旧局。第五批已接通[演练版协议与双端客户端](../reference/content-package-runtime.md#batch-five)。正式入口仍关闭。
+**先让同一份已核准内容贯穿构筑、开局和旧局恢复，再批量扩充卡池。** 本文以 `a2d6b27` 为设计基线。第一批隔离旧验证卡池，实现按回执取证、离线冻结、候选复读和三张样本的引擎验证。第二批加入独立执行、证据复验与双边准入。实际命令见[操作指南](../how-to/build-card-content.md#independent)，已验证的分支见[第一批](../reference/content-package-acceptance.md#batch-one)与[第二批](../reference/content-package-acceptance.md#batch-two)记录。第三批实现[隔离发布](../how-to/rehearse-card-releases.md)，见[第三批记录](../reference/content-package-acceptance.md#batch-three)。第四批已在[隔离协调器](../reference/content-package-runtime.md#batch-four)中绑定开局并复验旧局。第五批已接通[演练版协议与双端客户端](../reference/content-package-runtime.md#batch-five)。第六批增加[只读历史复核](../reference/content-package-runtime.md#batch-six)。正式入口仍关闭。
 
 | 读者要解决的问题                   | 依据与交付                                                             |
 | ---------------------------------- | ---------------------------------------------------------------------- |
@@ -118,7 +118,7 @@ flowchart LR
 
 ## 5. 首个实现切片
 
-[验收矩阵](../reference/content-package-acceptance.md#delivery)的前三步已用隔离批次串起 `881`、`209`、`1` 的来源、执行和手算。第四步已核验样本及合成限制。第五步已在隔离环境验证登记、批准、选版与撤回。第六步的[第四批记录](../reference/content-package-acceptance.md#batch-four)区分隔离对局和仍待验证的线上入口。第七步先按[双边试牌](../reference/content-package-acceptance.md#batch-five)的演练范围验证客户端。
+[验收矩阵](../reference/content-package-acceptance.md#delivery)的前三步已用隔离批次串起 `881`、`209`、`1` 的来源、执行和手算。第四步已核验样本及合成限制。第五步已在隔离环境验证登记、批准、选版与撤回。第六步的[第四批记录](../reference/content-package-acceptance.md#batch-four)区分隔离对局和仍待验证的线上入口。第七步先按[双边试牌](../reference/content-package-acceptance.md#batch-five)的演练范围验证客户端。第八步的[发布演练](../reference/content-package-acceptance.md#batch-six)沿用上述范围。
 
 交付时分别列出已走通的代码路径、通过独立验收的内容范围、已实际启用的新局范围。三项可以不同。
 
@@ -143,20 +143,21 @@ flowchart LR
 
 ### 6.1 首版离线操作面
 
-[命令行入口](../../tools/card-content/src/cli.ts)支持 `inspect-source`、`freeze`、`check`、`verify`、`check-evidence` 和 `assess-pair`。[发布命令](../how-to/rehearse-card-releases.md)另含签名、登记、批准、拒绝、切换、停止、撤回与回执查证。`compare` 和 `explain-match` 待实现。工具只收明确的输入与输出位置，不从当前工作目录暗选最新批次。默认检查与正式登记使用不同的操作权限。
+[命令行入口](../../tools/card-content/src/cli.ts)支持 `inspect-source`、`freeze`、`check`、`verify`、`check-evidence` 和 `assess-pair`。[发布命令](../how-to/rehearse-card-releases.md)另含签名、登记、批准、拒绝、切换、停止、撤回与回执查证。[历史复核](../how-to/rehearse-card-releases.md#audit)提供 `compare`、`impact` 和 `explain-match`。工具只收明确的输入与输出位置，不从当前工作目录暗选最新批次。默认检查与正式登记使用不同的操作权限。
 
-| 操作                       | 必需输入                                     | 成功输出与失败约束                                                         |
-| -------------------------- | -------------------------------------------- | -------------------------------------------------------------------------- |
-| `inspect-source`           | 确认批次、预期清单摘要、印刷范围             | 原值与原槽定位、受限项及分母。无写入                                       |
-| `freeze`                   | 已验来源、底稿、规则环境、版本、前驱与计划   | 生成新的只读候选目录。中断保留隔离诊断，正式读入口不变                     |
-| `check`                    | 已冻结的候选目录                             | 复核四个文件的字节、来源与执行对应、计划和摘要。不会签发批准               |
-| `compare`                  | 两个候选摘要、同一比较约定                   | 成员、文字、语义、授权、组合和旧局依赖差异。无法证明等价时列明重验范围     |
-| `verify`                   | 候选摘要、计划、独立预期、执行环境           | 按分支追加报告、证据指纹和首个分歧。不能批准                               |
-| `check-evidence`           | 候选与证据目录、两份独立摘要                 | 复验计划并核对报告及各附件。不能覆盖原件                                   |
-| `assess-pair`              | 同上，另加两席卡表与适用环境                 | 先复验再判定。标准输出只给通用判定，私有目录保存路径和诊断                 |
-| `register`                 | 完整候选、报告、归档凭据、登记身份           | 记录不可变材料。重试比对同号字节，不能切换                                 |
-| `approve`                  | 受信身份、候选和报告摘要、范围与依据         | 追加决定与授权状态。操作失败时不移动指针                                   |
-| `activate / stop / revoke` | 操作号、目标范围、预期前驱、代次、决定和理由 | 原子切换或关闭并返回事件与新代次。回退通过重新选择有效决定完成             |
-| `explain-match`            | 获授权的历史对局定位与查看角色               | 受限地追到绑定、候选、定义修订与原槽。不能输出另一席私有详情或触发重算写回 |
+| 操作                       | 必需输入                                     | 成功输出与失败约束                                                                       |
+| -------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `inspect-source`           | 确认批次、预期清单摘要、印刷范围             | 原值与原槽定位、受限项及分母。无写入                                                     |
+| `freeze`                   | 已验来源、底稿、规则环境、版本、前驱与计划   | 生成新的只读候选目录。中断保留隔离诊断，正式读入口不变                                   |
+| `check`                    | 已冻结的候选目录                             | 复核四个文件的字节、来源与执行对应、计划和摘要。不会签发批准                             |
+| `compare`                  | 两份冻结候选及各自的摘要                     | 对照来源、文字、规则、许可、计划、组合与兼容条件，给出重验范围。旧局引用由 `impact` 另查 |
+| `verify`                   | 候选摘要、计划、独立预期、执行环境           | 按分支追加报告、证据指纹和首个分歧。不能批准                                             |
+| `check-evidence`           | 候选与证据目录、两份独立摘要                 | 复验计划并核对报告及各附件。不能覆盖原件                                                 |
+| `assess-pair`              | 同上，另加两席卡表与适用环境                 | 先复验再判定。标准输出只给通用判定，私有目录保存路径和诊断                               |
+| `register`                 | 完整候选、报告、归档凭据、登记身份           | 记录不可变材料。重试比对同号字节，不能切换                                               |
+| `approve`                  | 受信身份、候选和报告摘要、范围与依据         | 追加决定与授权状态。操作失败时不移动指针                                                 |
+| `activate / stop / revoke` | 操作号、目标范围、预期前驱、代次、决定和理由 | 原子切换或关闭并返回事件与新代次。回退通过重新选择有效决定完成                           |
+| `impact`                   | 演练库身份、候选摘要与历史复核角色           | 列出批准、预留、绑定对局、归档与程序版本，说明阻止清理的原因                             |
+| `explain-match`            | 获授权的历史对局定位与查看角色               | 受限地追到绑定、候选、定义修订与原槽。不能输出另一席私有详情或触发重算写回               |
 
 命令提供固定版本的结构化结果。双边判断的摘要、路径和明细只写入受限目录。输出到文件时先完成隔离写入，按待登记的确切字节复读核对。不要根据进程退出或目录存在直接推断确认成功。

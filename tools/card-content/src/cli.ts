@@ -184,9 +184,11 @@ try {
     "receipt",
   ];
   const result =
-    operation && release.includes(operation)
-      ? await (await import("./release/cli.js")).runRelease(operation, args)
-      : run();
+    operation === "compare" || operation === "impact" || operation === "explain-match"
+      ? await (await import("./audit/cli.js")).runAudit(operation, args)
+      : operation && release.includes(operation)
+        ? await (await import("./release/cli.js")).runRelease(operation, args)
+        : run();
   console.log(JSON.stringify(result));
 } catch (e) {
   console.error(

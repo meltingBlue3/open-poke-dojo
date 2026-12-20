@@ -18,7 +18,7 @@ import {
 import type { releaseFixture } from "../tools/card-content/test/release-material.js";
 import { stageRelease } from "../tools/card-content/src/release/index.js";
 
-export async function publishFixture(
+export async function prepareReleases(
   database: DojoDatabase,
   fixture: ReturnType<typeof releaseFixture>,
 ) {
@@ -33,13 +33,14 @@ export async function publishFixture(
   await publisher.grant(database, "publish");
   const send = (signed: Uint8Array) =>
     stageRelease({ database, realm: "rehearsal", ...fixture.paths }, signed);
-  const a = fixture.build("1");
-  async function approve(version: typeof a, predecessorDecision: string | null) {
+  async function approve(
+    version: ReturnType<typeof fixture.build>,
+    predecessorDecision: string | null,
+  ) {
     await send(intake.sign({ action: "register", ...version.pin }));
     return (await send(approver.sign({ action: "approve", ...version.pin, predecessorDecision })))
       .decisionDigest!;
   }
-  const A = await approve(a, null);
   async function change(
     action: "activate" | "revoke" | "stop",
     decisionDigest: string,
@@ -56,6 +57,15 @@ export async function publishFixture(
       }),
     );
   }
+  return { approve, change };
+}
+export async function publishFixture(
+  database: DojoDatabase,
+  fixture: ReturnType<typeof releaseFixture>,
+) {
+  const { approve, change } = await prepareReleases(database, fixture);
+  const a = fixture.build("1");
+  const A = await approve(a, null);
   await change("activate", A, 0, null);
   return {
     A,
@@ -150,4 +160,16 @@ export async function grantMatchAccess(owner: DojoDatabase) {
   await owner.db.execute(
     sql`grant execute on function opd_lock_start_participants(text) to opd_reader`,
   );
+}
+
+// Fault injection for the disposable release cluster only. The DDL and
+// update commit together so no other connection can observe an open trigger.
+export async function replaceExecution(owner: DojoDatabase, candidate: string, execution: string) {
+  await owner.db.transaction(async (tx) => {
+    await tx.execute(sql`alter table content_candidates disable trigger keep_history`);
+    await tx.execute(
+      sql`update content_candidates set execution=${execution} where candidate_digest=${candidate}`,
+    );
+    await tx.execute(sql`alter table content_candidates enable trigger keep_history`);
+  });
 }

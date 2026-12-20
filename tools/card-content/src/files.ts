@@ -54,23 +54,41 @@ export function writeDocument(dir: string, file: string, bytes: Uint8Array) {
   mkdirSync(dirname(p), { recursive: true, mode: 0o700 });
   writeFileSync(p, bytes, { flag: "wx", flush: true, mode: 0o600 });
 }
-/** A successful append must not invalidate a directory it just verified.
- * Resolve existing ancestors as well, including directory junctions. */
-export function separateOutput(out: string, inputs: (string | undefined)[]) {
-  const target = resolve(out);
-  if (existsSync(target)) throw Error("Output already exists");
-  let root = dirname(target);
+function physicalPath(target: string) {
+  let root = target;
   while (!existsSync(root)) {
     const next = dirname(root);
-    if (next === root) throw Error("Invalid output parent");
+    if (next === root) throw Error("Invalid path");
     root = next;
   }
-  const dest = resolve(realpathSync(root), relative(root, target));
+  return resolve(realpathSync(root), relative(root, target));
+}
+
+function contains(parent: string, child: string) {
+  const path = relative(parent, child);
+  return !isAbsolute(path) && path !== ".." && !path.startsWith(".." + sep);
+}
+
+/** A successful append must not invalidate a directory it just verified.
+ * Resolve existing ancestors as well, including directory junctions.
+ * Reserved directories may be offline during an impact assessment. */
+export function separateOutput(
+  out: string,
+  inputs: (string | undefined)[],
+  reserved: (string | undefined)[] = [],
+) {
+  const target = resolve(out);
+  if (existsSync(target)) throw Error("Output already exists");
+  const dest = physicalPath(target);
   for (const input of inputs) {
-    if (!input) continue;
-    const path = relative(realpathSync(input), dest);
-    if (!isAbsolute(path) && path !== ".." && !path.startsWith(".." + sep))
+    if (input && contains(realpathSync(input), dest))
       throw Error("Output must be outside input directories");
+  }
+  for (const path of reserved) {
+    if (!path) continue;
+    const root = physicalPath(resolve(path));
+    if (contains(root, dest) || contains(dest, root))
+      throw Error("Output overlaps a reserved directory");
   }
   return target;
 }

@@ -1,6 +1,5 @@
 import { createMatch, restoreMatch } from "../packages/engine/dist/index.js";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
+import { openSealed, payload, recoverInProcess } from "./bound-actions.js";
 import { randomUUID } from "node:crypto";
 import { beforeAll, afterAll, expect, test, onTestFinished } from "vitest";
 import {
@@ -22,6 +21,7 @@ import {
   publishFixture,
   makeRequest,
   fixOpening,
+  replaceExecution,
   grantMatchAccess,
 } from "./bound-fixture.js";
 
@@ -42,7 +42,6 @@ afterAll(async () => {
   fixture?.close();
   await pg?.close();
 });
-type Game = ReturnType<typeof createRehearsalCoordinator>;
 function host(db: DojoDatabase, options: Parameters<typeof createRehearsalCoordinator>[2] = {}) {
   const game = createRehearsalCoordinator(db, target, {
     timerConfig: { tickIntervalMs: 60000 },
@@ -186,39 +185,9 @@ test("CP40 cancellation, a changed deck revision, wrong namespace and unsupporte
   ).rejects.toThrow("NO_APPROVED_CONTENT");
 });
 
-function payload(game: Game, id: string) {
-  return async (seat: "A" | "B", value: unknown) => {
-    const { envelope: e } = await game.view(id, user, seat);
-    const command = {
-      matchId: id,
-      commandId: randomUUID(),
-      ...(e.prompt
-        ? {
-            expectedPromptGeneration: e.prompt.generation,
-            payload: { type: "decision", decision: value },
-          }
-        : { actionToken: e.actionToken, payload: { type: "action", action: value } }),
-    };
-    expect((await game.submit(id, user, seat, command)).status).toBe("accepted");
-    return command;
-  };
-}
 async function fixed(input: OpeningRequest) {
   const game = host(one, { openingHooks: { afterReserve: () => fixOpening(owner) } });
-  const { matchId: id } = await game.start(user, input);
-  const send = payload(game, id);
-  await send("A", { kind: "order", choice: "first" });
-  const placement = async (seat: "A" | "B") => {
-    const p = (await game.view(id, user, seat)).envelope.prompt!;
-    return { kind: "placement", active: p.options[0], bench: [] };
-  };
-  const other = await placement("B");
-  const peer = (await game.view(id, user, "B")).envelope;
-  const publicView = (await game.spectate(id, "guest")).envelope;
-  await send("A", await placement("A"));
-  expect((await game.view(id, user, "B")).envelope).toEqual(peer);
-  expect((await game.spectate(id, "guest")).envelope).toEqual(publicView);
-  return { id, game, other, send };
+  return openSealed(game, input);
 }
 
 test("CP44–45 an internally consistent replacement config cannot authenticate itself; stale leases cannot pause", async () => {
@@ -435,56 +404,17 @@ test("CP32/37/38/43 a sealed answer and paid private prompt survive switches, mi
       sql`select execution from content_candidates where candidate_digest=${candidate}`,
     )
   ).rows;
-  async function replace(execution: string) {
-    await owner.db.transaction(async (tx) => {
-      await tx.execute(sql`alter table content_candidates disable trigger keep_history`);
-      await tx.execute(
-        sql`update content_candidates set execution=${execution} where candidate_digest=${candidate}`,
-      );
-      await tx.execute(sql`alter table content_candidates enable trigger keep_history`);
-    });
-  }
-  await replace("{}");
+  await replaceExecution(owner, candidate, "{}");
   await retry.recoverAllActive();
   expect((await saved(id)).status).toBe("paused_unresolved");
   expect((await saved(id)).timers).toEqual(position.timers);
   expect((await saved(next)).status).toBe("active");
   await expect(retry.resume(id)).rejects.toThrow();
-  await replace(String(row!.execution));
+  await replaceExecution(owner, candidate, String(row!.execution));
   await retry.resume(id);
   expect((await retry.view(id, user, "A")).envelope).toEqual(paid);
   await retry.close();
-  // Only the private DSN travels through the child environment. The child
-  // reads installed runtime packages and returns a projected view only.
-  const { stdout } = await promisify(execFile)(
-    process.execPath,
-    [
-      "--input-type=module",
-      "-e",
-      `
-    import {createDatabase} from "./packages/database/dist/index.js";
-    import {createRehearsalCoordinator} from "./apps/server/dist/index.js";
-    const db=await createDatabase({connectionString:process.env.OPD_ISOLATED_TEST_DSN});
-    const game=createRehearsalCoordinator(db,JSON.parse(process.env.OPD_TEST_REGISTRY));
-    try {
-      await game.recoverAllActive();
-      console.log(JSON.stringify((await game.view(process.env.OPD_TEST_MATCH,"trainer","A")).envelope));
-    } finally {await game.close();await db.close()}
-  `,
-    ],
-    {
-      windowsHide: true,
-      env: {
-        ...Object.fromEntries(
-          Object.entries(process.env).filter(([k]) => !/^PG|^OPD_|DATABASE_URL/iu.test(k)),
-        ),
-        OPD_ISOLATED_TEST_DSN: pg.url("fresh", "opd_reader"),
-        OPD_TEST_REGISTRY: JSON.stringify(target),
-        OPD_TEST_MATCH: id,
-      },
-    },
-  );
-  expect(JSON.parse(stdout)).toEqual(paid);
+  expect(await recoverInProcess(pg.url("fresh", "opd_reader"), id)).toEqual(paid);
   const final = host(two);
   expect((await final.submit(id, user, "A", payment)).status).toBe("idempotent_replay");
   expect((await saved(id)).commitVersion).toBe(position.commitVersion);

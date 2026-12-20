@@ -1,7 +1,7 @@
 ---
 owner: card-data
 status: active
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-21
 ---
 
 # 冻结、独立验证并检查两副卡表
@@ -93,7 +93,7 @@ pnpm card-content check --dir $target
 
 对 `formal` 候选使用[同一组验证命令](#independent)时，改用 `$target` 及其独立取得的摘要，三条命令都追加 `--store $store --confirmed-batch $batch --manifest-sha256 $manifest`。每次重新核对指定回执和原始材料。两席输入使用当前来源的命名空间、有效时间和核准的模式。不能沿用示例的 `fixture/starter`。如缺少已确认原件，应停止该路径。
 
-`formal` 只标记候选用途。离线复验不签发批准。直接装入测试引擎的 `materializeVerificationBundle` 仍只接受隔离样本。库接口 `parseEvidence` 和 `parseRelease` 校验报告、决定和候选的对应关系，后者始终返回 `authorization=not_checked`。下一步可[在隔离环境演练登记、批准与换版](rehearse-card-releases.md)。[开局绑定与恢复](rehearse-card-releases.md#bound)目前只在隔离环境演练。
+`formal` 只标记候选用途。离线复验不签发批准。直接装入测试引擎的 `materializeVerificationBundle` 仍只接受隔离样本。库接口 `parseEvidence` 和 `parseRelease` 校验报告、决定和候选的对应关系，后者始终返回 `authorization=not_checked`。新旧候选可[按摘要比较](rehearse-card-releases.md#audit)。下一步可[在隔离环境演练登记、批准与换版](rehearse-card-releases.md)。[开局绑定与恢复](rehearse-card-releases.md#bound)目前只在隔离环境演练。
 
 <a id="modes"></a>
 

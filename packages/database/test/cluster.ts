@@ -88,7 +88,7 @@ export async function temporaryPostgres() {
     return {
       url,
       close,
-      async createRole(db: DojoDatabase, user: "opd_reader" | "opd_publisher") {
+      async createRole(db: DojoDatabase, user: "opd_reader" | "opd_publisher" | "opd_auditor") {
         const secret = randomBytes(24).toString("hex");
         await db.db.execute(
           sql`create role ${sql.identifier(user)} login password '${sql.raw(secret)}'`,
