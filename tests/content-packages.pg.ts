@@ -1,4 +1,5 @@
 import type * as Crypto from "node:crypto";
+import { readFileSync } from "node:fs";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { randomUUID } from "node:crypto";
@@ -6,6 +7,7 @@ import { afterAll, beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import { temporaryPostgres } from "../packages/database/test/cluster.js";
 import { decks, eq, matches, sql, type DojoDatabase } from "../packages/database/src/index.js";
 import { createDojoServer, type DojoServerOptions } from "../apps/server/src/app.js";
+import { packageProvider } from "../apps/server/src/content.js";
 import { authService, Presence } from "../apps/server/src/sessions/auth.js";
 import { platform } from "../apps/server/src/persistence/platform.js";
 import { sample } from "../apps/server/test/sample.js";
@@ -235,4 +237,77 @@ test("host timeout is a durable, independently checked terminal commit", async (
     .set({ timers: { A: 10, B: 10 } })
     .where(eq(matches.id, id));
   await client(path + "/replay", undefined, "GET", 409);
+});
+
+test("the real Standard pairing recovers Ultra Ball payment and private search from a frozen opening on different hosts", async () => {
+  const provider = packageProvider(
+    readFileSync(new URL("../content/packages/cn-standard-7.2-c.json", import.meta.url)),
+  );
+  const one = await host(left, { provider });
+  const { token } = await api(one)("auth/guest", {}, "POST", 201);
+  const client = api(one, token);
+  const rosters: { id: string; revision: number; name: string }[] = await client("decks");
+  function pick(name: string) {
+    const d = rosters.find((d) => d.name === name)!;
+    return { deckId: d.id, revision: d.revision };
+  }
+  const { matchId: id } = await client(
+    "matches/mirror",
+    {
+      A: pick("多龙巴鲁托ex"),
+      B: pick("沙奈朵ex"),
+      requestId: randomUUID(),
+      format: "standard",
+      catalogNamespace: "package",
+      contentVersion: provider.content.version,
+    },
+    "POST",
+    201,
+  );
+  // The suite's fixed seed deals an Ultra Ball and Psychic Basics to seat B.
+  const first = play(one, token, id);
+  await first.act("A", { kind: "order", choice: "first" });
+  await first.place("A");
+  await first.place("B");
+  await first.act("A", { kind: "pass" });
+  const hand = (await first.view("B")).view.players.B.hand!;
+  const ball = hand.find((c) => c.print === 13610)!;
+  const original = await first.act("B", { kind: "trainer", cards: [ball.ref] });
+  const payment = await first.view("B");
+  expect(payment.prompt).toMatchObject({ kind: "select_cards", zone: "hand", exact: 2 });
+  expect((await first.view("A")).prompt).toBeNull();
+
+  // The other hosts only know the three-card sample package at startup.
+  const two = await host(right),
+    second = play(two, token, id);
+  expect((await second.view("B")).prompt).toEqual(payment.prompt);
+  expect((await api(two, token)(first.path + "/commands?as=B", original)).status).toBe(
+    "idempotent_replay",
+  );
+  const cost = payment.prompt!.options.slice(0, 2);
+  const paid = await second.act("B", { kind: "select_cards", cards: cost });
+  const search = (await second.view("B")).prompt!;
+  expect(search).toMatchObject({ kind: "select_cards", zone: "deck" });
+  expect(search.options.length).toBeGreaterThan(0);
+  const other = await second.view("A");
+  expect(other.view.players.B.hand).toBeNull();
+  expect(other.prompt).toBeNull();
+  expect(JSON.stringify(other)).not.toMatch(/deck-B-|openingSnapshot|stateSnapshot|contentDigest/);
+  const three = await host(left),
+    third = play(three, token, id);
+  expect((await third.view("B")).prompt).toEqual(search);
+  expect((await api(three, token)(first.path + "/commands?as=B", paid)).status).toBe(
+    "idempotent_replay",
+  );
+  const card = search.candidates!.find((c) => c.searchRef === search.options[0])!;
+  const action = await third.act("B", { kind: "select_cards", cards: [card.searchRef] });
+  const after = await third.view("B");
+  expect(after.prompt).toBeNull();
+  expect(after.view.players.B.hand!.at(-1)?.print).toBe(card.print);
+  expect(after.view.players.B.hand).toHaveLength(hand.length - 2);
+  expect((await api(three, token)(first.path + "/commands?as=B", action)).status).toBe(
+    "idempotent_replay",
+  );
+  await api(three, token)(first.path + "/concede?as=B", {});
+  expect((await client(first.path + "/replay")).result.winner).toBe("A");
 });
