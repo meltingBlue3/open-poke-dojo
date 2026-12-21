@@ -38,6 +38,9 @@ export function resume(m: Mutation, answers: Partial<Record<SeatId, Decision>> =
         return m.pause({ kind: "damage", move: t.move, target: s.players[opp].active!.id });
       return hit(m, t.move);
     }
+    case "damage_target":
+      if (d?.kind !== "select_target") throw Error("missing damage recipient");
+      return hit(m, t.move, t.base, Number(d.target.split("-").at(-1)));
     case "damage":
       return hit(m, t.move);
     case "checkup":

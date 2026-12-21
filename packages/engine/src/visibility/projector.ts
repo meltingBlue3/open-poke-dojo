@@ -87,6 +87,14 @@ export function project(s: MatchState, o: ObserverRole) {
           case "attack":
             return { type: e.type, seat: e.seat, attack: e.attack };
           case "damage":
+            if (e.bench !== undefined)
+              return {
+                type: e.type,
+                seat: e.seat,
+                target: "bench" as const,
+                bench: e.bench,
+                D6: e.trace.D6,
+              };
             return { type: e.type, seat: e.seat, target: "active" as const, D6: e.trace.D6 };
           case "cardsRevealed":
           case "cardsDiscarded":

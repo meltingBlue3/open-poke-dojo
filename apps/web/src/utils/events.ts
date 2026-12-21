@@ -12,7 +12,7 @@ export function describeProjectedEvent(
     case "attack":
       return `${actor} 宣告攻击（${attackName(ev.attack)}）`;
     case "damage":
-      return `${actor} 对战斗宝可梦造成 ${ev.D6} 点伤害`;
+      return `${actor}的${ev.target === "bench" ? `备战位 ${ev.bench + 1}` : "战斗宝可梦"}受到 ${ev.D6} 点伤害`;
     case "trainerUsed":
       return `${actor} 使用 ${ev.prints.map(cardName).join("、")}`;
     case "cardsDiscarded":

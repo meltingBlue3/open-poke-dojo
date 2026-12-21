@@ -526,7 +526,9 @@ export function checkInvariants(s: MatchState) {
           case "rps":
             return task?.kind === "rps";
           case "resolve":
-            return !!task && task.kind !== "rps";
+            return !!task && task.kind !== "rps" && task.kind !== "damage_target";
+          case "select_target":
+            return task?.kind === "damage_target" || !!s.stack.length;
           default:
             return !!s.stack.length;
           case "order":

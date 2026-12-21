@@ -14,6 +14,7 @@ export interface BattlePromptModalsProps {
 }
 
 const REASON_LABELS: Record<string, string> = {
+  damage_target: "选择承受招式伤害的宝可梦",
   counter_source: "选择移出伤害指示物的宝可梦",
   counter_target: "选择接收伤害指示物的宝可梦",
   counter_count: "选择移动的伤害指示物数量",

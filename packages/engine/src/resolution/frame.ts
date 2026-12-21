@@ -75,6 +75,7 @@ export type EffectNode =
       | { max: number; filter: "bench_basic"; maxHp?: number; buckets?: never }
       | { buckets: SearchBucket[]; filter?: never; max?: never; maxHp?: never }
     ))
+  | { kind: "bench_from_discard"; name: string; max: number }
   | { kind: "recover_discard"; filters: CardFilter[]; destination: "hand" | "deck"; max: number }
   | { kind: "shuffle_deck" | "discard_hand" | "knock_out_source" }
   | { kind: "switch_active"; side: Side; target: "active" | "bench"; chooser?: Side }

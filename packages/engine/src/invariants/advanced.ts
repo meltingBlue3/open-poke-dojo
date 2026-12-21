@@ -1,6 +1,7 @@
 import { other, seats } from "../domain/content.js";
 import { board, handRefs, definition, remainingHP } from "../state/queries.js";
 import { canonical, type MatchState } from "../state/model.js";
+import { attacks } from "../modifiers/index.js";
 import { conflict, embrace, moves } from "../modifiers/rules.js";
 import { outcome } from "../resolution/progress.js";
 export function advancedChecks(
@@ -43,6 +44,7 @@ export function advancedChecks(
       "rps",
       "second",
       "switch",
+      "damage_target",
       "h",
       "dream",
       "borrow",
@@ -53,6 +55,17 @@ export function advancedChecks(
     !t || (interactive ? s.next.type === "decision" : s.next.type === "auto_continue"),
     "task responsibility",
   );
+  if (t?.kind === "damage_target")
+    check(
+      "I06",
+      s.window === "A4" &&
+        p.active &&
+        s.events.findLast((e) => e.type === "attack")?.attack === t.move &&
+        attacks(s, p.active).some((a) => a.id === t.move && a.damageTarget === "any_opponent") &&
+        s.next.type === "decision" &&
+        s.next.group.prompts[0]?.kind === "select_target",
+      "damage recipient before D1",
+    );
   const strike = g.strike;
   check(
     "I13",
@@ -75,7 +88,9 @@ export function advancedChecks(
     if (event.type === "damage") {
       check(
         "I16",
-        event.lethal === event.remaining <= 0 &&
+        !!event.trace.input.bench === (event.bench !== undefined) &&
+          (event.bench === undefined || (Number.isInteger(event.bench) && event.bench >= 0)) &&
+          event.lethal === event.remaining <= 0 &&
           event.full === (event.remaining + event.trace.D6 === event.maxHP),
         "D6 evidence",
       );

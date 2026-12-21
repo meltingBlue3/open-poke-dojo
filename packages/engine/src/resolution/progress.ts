@@ -22,6 +22,7 @@ export type Task =
   | { kind: "designation" | "discard_energy" }
   | { kind: "second"; moves: string[] }
   | { kind: "switch"; seat: SeatId; move: string }
+  | { kind: "damage_target"; move: string; base?: number }
   | { kind: "damage"; move: string; target: InPlayEntityId }
   | { kind: "rps"; round: number; reward: "draw" | "protect" | "damage"; move?: string }
   | { kind: "loan" | "reroll" | "coins" | "effect" | "batch" | "h" | "dream" }

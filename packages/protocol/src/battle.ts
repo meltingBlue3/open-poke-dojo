@@ -153,6 +153,7 @@ const event = z.union([
   object({ type: z.literal("returned"), seat, print: PrintId }),
   object({ type: z.literal("attack"), seat, attack: Id }),
   object({ type: z.literal("damage"), seat, target: z.literal("active"), D6: n }),
+  object({ type: z.literal("damage"), seat, target: z.literal("bench"), bench: n, D6: n }),
   object({
     type: z.enum(["cardsRevealed", "cardsDiscarded", "cardsLost", "trainerUsed"]),
     seat,

@@ -91,6 +91,7 @@ export interface AbilitySlotDefinition {
 }
 export interface AttackSlotDefinition {
   requiresSupporter?: string;
+  damageTarget?: "any_opponent";
   preDamageSwitch?: "self" | "opponent";
   requiresBench?: boolean;
   rpsDamage?: boolean;

@@ -177,6 +177,7 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
         .optional(),
       reveal: flag,
     }),
+    z.strictObject({ kind: z.literal("bench_from_discard"), name, max: count }),
     z.strictObject({
       kind: z.literal("recover_discard"),
       filters: filter.array().min(1),
@@ -285,6 +286,7 @@ const attack = z.strictObject({
   cost: energy.array(),
   a5Effect: node.array().optional(),
   requiresSupporter: identifier.optional(),
+  damageTarget: z.literal("any_opponent").optional(),
   preDamageSwitch: side.optional(),
   requiresBench: flag,
   rpsDamage: flag,

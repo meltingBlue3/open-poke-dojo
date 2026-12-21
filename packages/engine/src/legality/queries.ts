@@ -1,5 +1,5 @@
 import { matchesAny } from "../choices/filters.js";
-import { effectPrompt, validEffectChoice } from "../choices/effect.js";
+import { effectPrompt, targetPrompt, validEffectChoice } from "../choices/effect.js";
 import {
   queryEffectiveAbilities,
   queryEffectiveEnergyUnits,
@@ -270,6 +270,8 @@ export function promptFor(s: MatchState, seat: SeatId, kind: Decision["kind"]): 
       };
     }
     default: {
+      if (kind === "select_target" && s.progress.task?.kind === "damage_target")
+        return targetPrompt(s, seat, base.generation, other(seat), "damage_target");
       const prompt = effectPrompt(s);
       if (!prompt) throw Error("missing effect prompt");
       return prompt;

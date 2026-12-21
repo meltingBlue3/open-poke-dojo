@@ -118,6 +118,7 @@ export type RuleEvent =
   | { type: "attack"; seat: SeatId; attack: string }
   | {
       type: "damage";
+      bench?: number;
       seat: SeatId;
       target: InPlayEntityId;
       full: boolean;

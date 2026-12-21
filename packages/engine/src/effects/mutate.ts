@@ -359,8 +359,7 @@ export class Mutation {
   attack(attack: string) {
     this.s.events.push({ type: "attack", seat: this.s.current, attack });
   }
-  damage(seat: SeatId, trace: DamageCalculationTrace) {
-    const e = this.s.players[seat].active!;
+  damage(seat: SeatId, trace: DamageCalculationTrace, e: InPlayEntityRecord) {
     if (trace.D6 > 0)
       this.s.progress.hit = {
         target: e.id,
@@ -376,6 +375,7 @@ export class Mutation {
       this.s.events.push({
         type: "damage",
         seat,
+        ...(trace.input.bench ? { bench: this.s.players[seat].bench.indexOf(e) } : {}),
         target: e.id,
         full: this.s.progress.hit!.full,
         lethal: this.s.progress.hit!.lethal,
@@ -657,17 +657,17 @@ export class Mutation {
     p.hand.push(card);
     p.deck.push(...viewed.filter((id) => id !== card));
   }
-  take(cards: CardInstanceId[], bench = false) {
+  take(cards: CardInstanceId[], bench: boolean, from: "deck" | "discard" = "deck") {
     const p = this.s.players[this.s.current];
     if (
       bench &&
       (cards.length + p.bench.length > queryEffectiveBenchLimit(this.s, this.s.current) ||
-        cards.some((id) => !p.deck.includes(id) || !canBenchBasic(definition(this.s, id))))
+        cards.some((id) => !p[from].includes(id) || !canBenchBasic(definition(this.s, id))))
     )
       throw Error("invalid direct placement");
-    p.deck = p.deck.filter((id) => !cards.includes(id));
+    p[from] = p[from].filter((id) => !cards.includes(id));
     if (bench) {
-      for (const id of cards) this.prizeBoard(this.s.current, id);
+      for (const id of cards) this.placeOnBench(this.s.current, id);
       return;
     }
     p.hand.push(...cards);
@@ -1050,12 +1050,14 @@ export class Mutation {
       owner = s.current,
       seat = n.side === "self" ? owner : other(owner),
       frame = s.stack.at(-1)!;
-    if (
-      s.window === "A5" &&
-      n.modifier.scope === "entity" &&
-      protectedTarget(s, s.players[seat].active!)
-    )
-      return;
+    if (s.window === "A5" && n.modifier.scope === "entity" && seat !== owner) {
+      const e = s.players[seat].active!;
+      if (
+        protectedTarget(s, e) ||
+        (e.protections?.preventAttackEffects ?? pokemon(s, e).protections?.preventAttackEffects)
+      )
+        return;
+    }
     const id = frame.frameId + ":" + frame.stepIndex + ":" + s.modifiers.length;
     const sourceCardId = frame.sourceCards[0]!,
       source = board(s.players[owner]).find((e) => top(e) === sourceCardId);
@@ -1141,6 +1143,7 @@ export class Mutation {
   request(task: Task) {
     this.s.progress.task = task;
     if (task.kind === "rps") this.ask("rps", ["A", "B"]);
+    else if (task.kind === "damage_target") this.ask("select_target", [this.s.current]);
     else this.ask("resolve", [actor(this.s, task)]);
   }
   closeChain() {
@@ -1478,7 +1481,7 @@ export class Mutation {
       this.dynamic(action);
     else if (action.kind === "play") this.place(seat, [action.card]);
   }
-  prizeBoard(seat: SeatId, card: CardInstanceId) {
+  placeOnBench(seat: SeatId, card: CardInstanceId) {
     const s = this.s;
     s.players[seat].bench.push({
       id: ("entity:" + card + ":" + s.commitVersion) as InPlayEntityId,
@@ -1509,7 +1512,7 @@ export class Mutation {
         if (index && room) {
           const id = dreamCandidates(s, seat)[index - 1]!;
           p.deck.splice(p.deck.indexOf(id), 1);
-          this.prizeBoard(seat, id);
+          this.placeOnBench(seat, id);
         }
         delete s.progress.concealed;
         this.shuffleDeck(seat);
@@ -1535,7 +1538,7 @@ export class Mutation {
         if (effect === "coin" && !p.prizes.some((x) => x.card))
           throw new Unresolved("bonus coin without prizes");
         delete s.progress.concealed;
-        this.prizeBoard(seat, item.card);
+        this.placeOnBench(seat, item.card);
         if ((effect === "bonus" || this.flip("bonus-prize")) && p.prizes.some((x) => x.card)) {
           const due = { seat, knockoutId: s.events.length };
           s.events.push({ type: "bonusPrize", ...due });

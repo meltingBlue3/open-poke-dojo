@@ -233,11 +233,9 @@ export function resolve(m: Mutation, answer?: Decision) {
       case "look_top":
       case "pay_discard_cost":
       case "search_deck":
+      case "bench_from_discard":
       case "recover_discard": {
-        if (
-          !prompt &&
-          (n.kind === "select_cards" || n.kind === "look_top" || n.kind === "recover_discard")
-        ) {
+        if (!prompt) {
           m.complete(result(0, { selectedCards: [] }));
           break;
         }
@@ -247,6 +245,7 @@ export function resolve(m: Mutation, answer?: Decision) {
         const refs =
           zone === "hand" ? handRefs(s, seat) : (candidates?.map((c) => c.searchRef) ?? options);
         const cards = d.cards.map((r) => pool[refs.indexOf(r)]!);
+        if (n.kind === "bench_from_discard") m.take(cards, true, "discard");
         if (n.kind === "look_top") m.takeFromTop(cards[0]!, n.count);
         if (n.kind === "recover_discard") {
           m.reveal(cards);

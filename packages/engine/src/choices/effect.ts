@@ -39,6 +39,7 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
     case "look_top":
     case "select_cards":
     case "recover_discard":
+    case "bench_from_discard":
     case "search_deck": {
       const zone =
         n.kind === "select_cards"
@@ -49,6 +50,7 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
                 look_top: "deck",
                 pay_discard_cost: "hand",
                 recover_discard: "discard",
+                bench_from_discard: "discard",
               } as const
             )[n.kind];
       const pool =
@@ -68,6 +70,10 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
       const options = refs.filter((_, i) => {
         const id = pool[i]!;
         if (n.kind === "pay_discard_cost") return !f.sourceCards.includes(id);
+        if (n.kind === "bench_from_discard") {
+          const card = definition(s, id);
+          return canBenchBasic(card) && card.name === n.name;
+        }
         if (n.kind === "recover_discard") return matchesAny(definition(s, id), n.filters);
         if (groups) return groups[i] !== undefined;
         if (n.kind !== "search_deck" || !n.filter) return true;
@@ -94,6 +100,11 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
         case "select_cards":
           min = Math.min(n.min, pool.length);
           max = Math.min(n.max, pool.length);
+          break;
+        case "bench_from_discard":
+          min = 1;
+          max = Math.min(n.max, options.length, queryEffectiveBenchLimit(s, seat) - p.bench.length);
+          if (max < 1) return null;
           break;
         case "recover_discard":
           min = 1;
@@ -122,7 +133,7 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
         allowZero: min === 0,
         uniqueEntities: true,
         options,
-        ...(zone === "deck" || n.kind === "recover_discard"
+        ...(zone === "deck" || n.kind === "recover_discard" || n.kind === "bench_from_discard"
           ? {
               candidates: pool.map((id, i) => ({
                 searchRef: refs[i]!,

@@ -3,10 +3,9 @@ import { attacks, queryAttackDamageModifiers } from "../modifiers/index.js";
 import { checkpoint } from "../checkpoints/knockout.js";
 import { other } from "../domain/content.js";
 import type { Mutation } from "../effects/mutate.js";
-import { pokemon } from "../state/queries.js";
+import { board, pokemon, top } from "../state/queries.js";
 import { calculateDamage } from "../damage/pipeline.js";
 import { resolve, finishAttack } from "../effects/interpreter.js";
-import { top } from "../state/queries.js";
 export function attack(m: Mutation, id: string) {
   const s = m.s,
     target = other(s.current);
@@ -58,26 +57,29 @@ export function afterCoin(m: Mutation, id: string) {
   if (!group.rounds[group.activeRoundIndex]!.flips[0]!.adopted) return finishAttack(m);
   return hit(m, id);
 }
-export function hit(m: Mutation, id: string, base?: number) {
+export function hit(m: Mutation, id: string, base?: number, index?: number) {
   const s = m.s,
     target = other(s.current),
     e = s.players[s.current].active!,
     move = attacks(s, e).find((a) => a.id === id)!;
   if (s.window !== "A4") m.window("A4");
-  const blocked = protectedTarget(s, s.players[target].active!);
-  const user = pokemon(s, s.players[s.current].active!),
-    defender = pokemon(s, s.players[target].active!);
-
+  if (move.damageTarget === "any_opponent" && index === undefined)
+    return m.request({ kind: "damage_target", move: id, ...(base === undefined ? {} : { base }) });
+  const receiver = board(s.players[target])[index ?? 0]!;
+  const bench = receiver !== s.players[target].active;
+  const user = pokemon(s, e),
+    defender = pokemon(s, receiver);
+  const blocked =
+    protectedTarget(s, receiver) ||
+    (bench && defender.ruleTags?.includes("tera")) ||
+    (receiver.protections?.preventAttackDamage ?? defender.protections?.preventAttackDamage);
   m.damage(
     target,
     calculateDamage({
       base: base ?? move.damage,
-      ...queryAttackDamageModifiers(s, e, s.players[target].active!),
-      ...(blocked ||
-      (s.players[target].active!.protections?.preventAttackDamage ??
-        defender.protections?.preventAttackDamage)
-        ? { prevented: true }
-        : {}),
+      ...queryAttackDamageModifiers(s, e, receiver),
+      ...(bench ? { bench: true } : {}),
+      ...(blocked ? { prevented: true } : {}),
       ...(defender.weakness?.attribute === user.attribute
         ? { weakness: defender.weakness.factor }
         : {}),
@@ -85,6 +87,7 @@ export function hit(m: Mutation, id: string, base?: number) {
         ? { resistance: defender.resistance.amount }
         : {}),
     }),
+    receiver,
   );
   m.window("A5");
 
