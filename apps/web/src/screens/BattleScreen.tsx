@@ -1,15 +1,38 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { Action, Decision, SeatId } from "@open-poke-dojo/engine";
+import { CardBackSvg, CardFace, getPlaymatTheme, UiIcon } from "@open-poke-dojo/ui";
 import { MobileStatus } from "../components/Brand";
-import "./battle.css";
-import { useBattleGesture, DragPreview } from "../hooks/useBattleGesture";
-import { useEffect, useMemo, useState } from "react";
-import type { Action } from "@open-poke-dojo/engine";
-import type { CardPresentation } from "@open-poke-dojo/ui";
-import { CardBackSvg, CardFace, getPlaymatTheme, TrainerAvatar, UiIcon } from "@open-poke-dojo/ui";
-import { useBattleSession } from "../services/battleSession";
-import { useIsMobile } from "../hooks/useViewport";
-import { formatClock, useBattleTimers } from "../hooks/useBattleTimers";
-import { buildHudFromProjectedEntity, type ProjectedEntityShape } from "../utils/battleHud";
 import { BattlePromptModals } from "../components/BattlePromptModals";
+import { BattleAuxModals } from "../components/battle/BattleAuxModals";
+import { BattleFieldCard } from "../components/battle/BattleFieldCard";
+import { BattleBoardOverlays } from "../components/battle/BattleBoardOverlays";
+import { BattleInspectorPanel, BattleLogSection } from "../components/battle/BattleInspectorPanel";
+import {
+  PlayerLockBadge,
+  PlayerStatusList,
+  SoloMirrorBar,
+  TurnQuotaStrip,
+} from "../components/battle/BattleTurnHud";
+import {
+  analyzeRetreatState,
+  asLiveEntity,
+  benchIndexFromSearchRef,
+  countDiscardBasicPsychic,
+  describeActionKind,
+  getAbilityReadySlots,
+  getCandyEvolveActions,
+  getPlayableHandRefs,
+  getValidFieldTargetsForHand,
+  isBoardDirectPrompt,
+  resolvePromptTarget,
+  type BoardInteractionMode,
+  type SelectedSubject,
+} from "../components/battle/battleTypes";
+import { DragPreview, useBattleGesture } from "../hooks/useBattleGesture";
+import { formatClock, useBattleTimers } from "../hooks/useBattleTimers";
+import { useIsMobile } from "../hooks/useViewport";
+import { useBattleSession } from "../services/battleSession";
+import "./battle.css";
 
 function TableBack({ backId, width }: { backId: string; width: number }) {
   if (backId !== "classic-blue" && backId !== "crimson-dojo")
@@ -24,54 +47,6 @@ function TableBack({ backId, width }: { backId: string; width: number }) {
   );
 }
 
-type SelectedSubject =
-  | { kind: "hand"; ref: string; printId: number }
-  | { kind: "field"; owner: "self" | "opp"; slot: number; printId: number }
-  | { kind: "stadium"; printId: number }
-  | null;
-
-/** Exhaustive action-kind labeler verifying every Action["kind"] is supported by the UI. */
-function describeActionKind(kind: Action["kind"]): string {
-  switch (kind) {
-    case "play":
-      return "放置基础宝可梦";
-    case "attach":
-      return "附着能量";
-    case "attach_batch":
-      return "批量附着能量";
-    case "evolve":
-      return "进化";
-    case "tool":
-      return "装备宝可梦道具";
-    case "role":
-      return "切换角色附着";
-    case "stadium":
-      return "打出竞技场";
-    case "use_stadium":
-      return "使用竞技场";
-    case "trainer":
-      return "使用训练家卡";
-    case "ability":
-      return "发动宝可梦特性";
-    case "embrace":
-      return "精神拥抱附能";
-    case "assemble":
-      return "组合 V-UNION";
-    case "discard_self":
-      return "主动弃置此卡";
-    case "retreat":
-      return "撤退至备战区";
-    case "attack":
-      return "宣告攻击";
-    case "pass":
-      return "结束回合";
-    default: {
-      const _exhaustive: never = kind;
-      return String(_exhaustive);
-    }
-  }
-}
-
 export function BattleScreen() {
   const isMobile = useIsMobile();
   const [viewport, setViewport] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }));
@@ -80,12 +55,15 @@ export function BattleScreen() {
     window.addEventListener("resize", resize);
     return () => window.removeEventListener("resize", resize);
   }, []);
+
   const {
     account,
     activeMatch,
     commandPending,
     matchError,
     pausedReason,
+    soloAutoSwitch = true,
+    setSoloAutoSwitch,
     setRoute,
     setActiveSeat,
     dispatchBattleDecision,
@@ -98,7 +76,9 @@ export function BattleScreen() {
     zoomCard,
   } = useBattleSession();
 
+  const boardRef = useRef<HTMLDivElement | null>(null);
   const [selected, setSelected] = useState<SelectedSubject>(null);
+  const [mode, setMode] = useState<BoardInteractionMode>({ kind: "idle" });
   const [system, setSystem] = useState<"settings" | "concede" | null>(null);
   const [askAttack, setAskAttack] = useState(false);
   const [confirmAttack, setConfirmAttack] = useState<Action | null>(null);
@@ -109,23 +89,16 @@ export function BattleScreen() {
   const [sidebarTab, setSidebarTab] = useState<"detail" | "log">("detail");
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [zoneModal, setZoneModal] = useState<{ title: string; prints: number[] } | null>(null);
-  const [retreatModalOpen, setRetreatModalOpen] = useState(false);
   const [costTrayCardRef, setCostTrayCardRef] = useState<string | null>(null);
   const [costTrayDiscards, setCostTrayDiscards] = useState<string[]>([]);
   const [attackAnim, setAttackAnim] = useState<"self" | "opp" | null>(null);
 
-  // Escape closes dismissible inspector / retreat modals (never mandatory engine prompts).
-  useEffect(() => {
-    if (!zoneModal && !retreatModalOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !zoomCard) {
-        setZoneModal(null);
-        setRetreatModalOpen(false);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [zoneModal, retreatModalOpen, zoomCard]);
+  // Board-direct mandatory prompt local working states
+  const [allocations, setAllocations] = useState<number[]>([]);
+  const [evolveBenchSelected, setEvolveBenchSelected] = useState<string[]>([]);
+  const [transferSourceSlot, setTransferSourceSlot] = useState<number | null>(null);
+  const [transferTargetSlot, setTransferTargetSlot] = useState<number | null>(null);
+  const [transferHoverSlot, setTransferHoverSlot] = useState<number | null>(null);
 
   const env = activeMatch ? activeMatch.envelope : null;
   const isSpectator = Boolean(
@@ -136,7 +109,7 @@ export function BattleScreen() {
   const isPaused = Boolean(pausedReason);
   const controlsLocked = isSpectator || isPaused || commandPending;
   const timers = useBattleTimers(env, Boolean(activeMatch?.ended), isPaused);
-  const seat =
+  const seat: SeatId =
     env?.observerRole.role === "player"
       ? env.observerRole.seat
       : activeMatch
@@ -145,6 +118,40 @@ export function BattleScreen() {
   const playmat = getPlaymatTheme(account.cosmetics.playmatId);
 
   const obsVersion = env?.observerVersion ?? -1;
+  const legalActions = useMemo(
+    () => (controlsLocked ? [] : (env?.legalActions ?? [])),
+    [env?.legalActions, controlsLocked],
+  );
+  const rawPrompt = !controlsLocked ? (env?.prompt ?? null) : null;
+  const activeBoardPrompt =
+    rawPrompt && rawPrompt.seat === seat && isBoardDirectPrompt(rawPrompt) ? rawPrompt : null;
+
+  const embraceActions = useMemo(
+    () =>
+      legalActions.filter((a): a is Extract<Action, { kind: "embrace" }> => a.kind === "embrace"),
+    [legalActions],
+  );
+  const retreatActions = useMemo(
+    () =>
+      legalActions.filter((a): a is Extract<Action, { kind: "retreat" }> => a.kind === "retreat"),
+    [legalActions],
+  );
+  const candyEvolveActions = useMemo(() => getCandyEvolveActions(legalActions), [legalActions]);
+  const playableHandRefs = useMemo(() => getPlayableHandRefs(legalActions), [legalActions]);
+
+  // Reset UI state on seat change; preserve continuous Embrace mode across obsVersion bumps!
+  useEffect(() => {
+    setSelected(null);
+    setMode({ kind: "idle" });
+    setHoverPrint(null);
+    setMobileSheetOpen(false);
+    setPeek(false);
+    setConfirmAttack(null);
+    setSystem(null);
+    setCostTrayCardRef(null);
+    setCostTrayDiscards([]);
+  }, [seat]);
+
   useEffect(() => {
     setSelected(null);
     setHoverPrint(null);
@@ -154,35 +161,55 @@ export function BattleScreen() {
     setSystem(null);
     setCostTrayCardRef(null);
     setCostTrayDiscards([]);
-    setRetreatModalOpen(false);
-  }, [obsVersion, seat]);
+    setMode((prev) => (prev.kind === "embrace" ? prev : { kind: "idle" }));
+  }, [obsVersion]);
 
-  const legalActions = useMemo(
-    () => (controlsLocked ? [] : (env?.legalActions ?? [])),
-    [env?.legalActions, controlsLocked],
-  );
+  // Automatically exit Embrace mode once no embrace actions remain or turn/prompt shifts
+  useEffect(() => {
+    if (mode.kind === "embrace" && (embraceActions.length === 0 || Boolean(rawPrompt))) {
+      setMode({ kind: "idle" });
+    }
+  }, [mode.kind, embraceActions.length, rawPrompt]);
 
-  // Compute playable hand card refs from real engine legalActions
-  const playableHandRefs = useMemo(() => {
-    const refs = new Set<string>();
-    for (const action of legalActions) {
-      if (
-        action.kind === "play" ||
-        action.kind === "attach" ||
-        action.kind === "evolve" ||
-        action.kind === "tool" ||
-        action.kind === "role" ||
-        action.kind === "stadium"
-      ) {
-        refs.add(action.card);
-      } else if (action.kind === "trainer" && action.cards[0]) {
-        refs.add(action.cards[0]);
-      } else if (action.kind === "attach_batch") {
-        for (const c of action.cards) refs.add(c);
+  const promptMeta = env?.view.promptMeta ?? null;
+
+  // Synchronize board-direct prompt working states when prompt generation changes
+  useEffect(() => {
+    setTransferHoverSlot(null);
+    if (activeBoardPrompt?.kind === "allocate_counters") {
+      setAllocations(activeBoardPrompt.options.map(() => 0));
+    } else {
+      setAllocations([]);
+    }
+    if (activeBoardPrompt?.kind === "select_cards" && activeBoardPrompt.zone === "bench") {
+      setEvolveBenchSelected([]);
+    } else {
+      setEvolveBenchSelected([]);
+    }
+    if (!activeBoardPrompt || activeBoardPrompt.reason === "counter_source") {
+      setTransferSourceSlot(null);
+      setTransferTargetSlot(null);
+    } else if (activeBoardPrompt.reason === "counter_target") {
+      if (promptMeta?.transferFrom !== undefined) {
+        setTransferSourceSlot(promptMeta.transferFrom);
+      }
+      setTransferTargetSlot(null);
+    } else if (activeBoardPrompt.reason === "counter_count") {
+      if (promptMeta?.transferFrom !== undefined) {
+        setTransferSourceSlot(promptMeta.transferFrom);
+      }
+      if (promptMeta?.transferTo !== undefined) {
+        setTransferTargetSlot(promptMeta.transferTo);
       }
     }
-    return refs;
-  }, [legalActions]);
+  }, [
+    activeBoardPrompt?.generation,
+    activeBoardPrompt?.kind,
+    activeBoardPrompt?.reason,
+    activeBoardPrompt?.options,
+    promptMeta?.transferFrom,
+    promptMeta?.transferTo,
+  ]);
 
   const gesture = useBattleGesture(
     isMobile,
@@ -192,10 +219,16 @@ export function BattleScreen() {
     playableHandRefs,
   );
   const { drag } = gesture;
+
+  // Escape closes dismissible inspector / sub-modes / popovers (never mandatory engine prompts)
   useEffect(() => {
-    const escape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || zoomCard || zoneModal || retreatModalOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || zoomCard) return;
       gesture.cancel();
+      if (zoneModal) {
+        setZoneModal(null);
+        return;
+      }
       if (system) {
         setSystem(null);
         return;
@@ -208,17 +241,38 @@ export function BattleScreen() {
         setPeek(false);
         return;
       }
-      if (costTrayCardRef) setCostTrayCardRef(null);
-      else if (mobileSheetOpen) setMobileSheetOpen(false);
-      else setSelected(null);
+      if (costTrayCardRef) {
+        setCostTrayCardRef(null);
+        setCostTrayDiscards([]);
+      } else if (mode.kind !== "idle") {
+        setMode({ kind: "idle" });
+        setSelected(null);
+      } else if (mobileSheetOpen) {
+        setMobileSheetOpen(false);
+      } else {
+        setSelected(null);
+      }
     };
-    window.addEventListener("keydown", escape);
-    return () => window.removeEventListener("keydown", escape);
-  });
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [
+    zoomCard,
+    zoneModal,
+    system,
+    confirmAttack,
+    peek,
+    costTrayCardRef,
+    mode.kind,
+    mobileSheetOpen,
+    gesture,
+  ]);
+
   const canPeek =
-    !!env?.view.prompt &&
-    ["select_cards", "prize"].includes(env.view.prompt.kind) &&
+    Boolean(rawPrompt) &&
+    !activeBoardPrompt &&
+    ["select_cards", "prize", "resolve"].includes(rawPrompt!.kind) &&
     !controlsLocked;
+
   useEffect(() => {
     if (!canPeek) return;
     const toggle = (event: KeyboardEvent) => {
@@ -236,39 +290,33 @@ export function BattleScreen() {
     window.addEventListener("keydown", toggle);
     return () => window.removeEventListener("keydown", toggle);
   }, [canPeek, zoomCard]);
+
   const activeHandRef = drag?.ref ?? (selected?.kind === "hand" ? selected.ref : null);
-  const validFieldTargets = useMemo(() => {
-    const targets = new Map<number, Action>();
-    if (!activeHandRef) return targets;
-    for (const action of legalActions) {
-      if (
-        (action.kind === "attach" ||
-          action.kind === "evolve" ||
-          action.kind === "tool" ||
-          action.kind === "role") &&
-        action.card === activeHandRef
-      ) {
-        if (!targets.has(action.target)) {
-          targets.set(action.target, action);
-        }
-      } else if (action.kind === "attach_batch" && action.cards.includes(activeHandRef)) {
-        if (!targets.has(action.target)) {
-          targets.set(action.target, action);
-        }
-      }
+  const validFieldTargets = useMemo(
+    () => getValidFieldTargetsForHand(activeHandRef, legalActions),
+    [activeHandRef, legalActions],
+  );
+
+  // When dragging a Rare Candy, also compute eligible Basic targets for drag preview highlight
+  const dragCandyTargets = useMemo(() => {
+    const slots = new Set<number>();
+    if (!drag) return slots;
+    for (const act of candyEvolveActions) {
+      if (act.candy === drag.ref) slots.add(act.target);
     }
-    return targets;
-  }, [activeHandRef, legalActions]);
+    return slots;
+  }, [drag, candyEvolveActions]);
 
   const directHandAction = useMemo(() => {
     if (!activeHandRef) return null;
-    const direct = legalActions.find(
-      (a) =>
-        (a.kind === "play" && a.card === activeHandRef) ||
-        (a.kind === "stadium" && a.card === activeHandRef) ||
-        (a.kind === "trainer" && a.cards.length === 1 && a.cards[0] === activeHandRef),
+    return (
+      legalActions.find(
+        (a) =>
+          (a.kind === "play" && a.card === activeHandRef) ||
+          (a.kind === "stadium" && a.card === activeHandRef) ||
+          (a.kind === "trainer" && a.cards.length === 1 && a.cards[0] === activeHandRef),
+      ) ?? null
     );
-    return direct ?? null;
   }, [activeHandRef, legalActions]);
 
   const multiCardTrainerActions = useMemo(() => {
@@ -291,7 +339,7 @@ export function BattleScreen() {
   }
 
   const view = env.view;
-  const oppSeat = seat === "A" ? "B" : "A";
+  const oppSeat: SeatId = seat === "A" ? "B" : "A";
   const selfPlayer = view.players[seat];
   const oppPlayer = view.players[oppSeat];
   const selfName = seat === "A" ? activeMatch.seatAName : activeMatch.seatBName;
@@ -305,16 +353,78 @@ export function BattleScreen() {
   const passAction = legalActions.find((a) => a.kind === "pass") ?? null;
   const useStadium = legalActions.find((a) => a.kind === "use_stadium");
   const stadiumCard = view.stadium && catalog[view.stadium.print];
-  const retreatActions = legalActions.filter(
-    (a): a is Extract<Action, { kind: "retreat" }> => a.kind === "retreat",
-  );
-  const assembleActions = legalActions.filter(
-    (a): a is Extract<Action, { kind: "assemble" }> => a.kind === "assemble",
+  const toolsSuppressed = Boolean(view.stadium?.toolsSuppressed);
+  const selfActiveEntity = asLiveEntity(selfPlayer.active);
+
+  const abilityReadySlots = getAbilityReadySlots(legalActions, selfPlayer, catalog);
+  const discardPsychicCount = countDiscardBasicPsychic(selfPlayer, catalog);
+  const embraceTargetSlots = new Set(embraceActions.map((a) => a.target));
+
+  const retreatAnalysis = analyzeRetreatState(
+    retreatActions,
+    selfActiveEntity,
+    mode.kind === "retreat" ? mode.selectedDiscard : [],
   );
 
+  // Candy mode derived targets & Stage 2 hand refs
+  const candyBasicTargets = new Set<number>();
+  const candyStage2HandRefs = new Set<string>();
+  if (mode.kind === "candy") {
+    for (const act of candyEvolveActions) {
+      if (act.candy !== mode.candyRef) continue;
+      if (mode.stage2Ref === null || act.card === mode.stage2Ref) {
+        candyBasicTargets.add(act.target);
+      }
+      if (mode.targetSlot === null || act.target === mode.targetSlot) {
+        candyStage2HandRefs.add(act.card);
+      }
+    }
+  }
+
+  // Board-direct mandatory prompt target maps
+  const selectTargetMap = new Map<string, string>();
+  if (activeBoardPrompt?.kind === "select_target") {
+    for (const opt of activeBoardPrompt.options) {
+      const targetRef = String(opt);
+      const resolved = resolvePromptTarget(catalog, targetRef, seat, env, false);
+      if (resolved) {
+        selectTargetMap.set(`${resolved.owner}:${resolved.slot}`, targetRef);
+      }
+    }
+  }
+
+  const promoteBenchSlots = new Set<number>();
+  if (activeBoardPrompt?.kind === "promote") {
+    for (const opt of activeBoardPrompt.options) {
+      promoteBenchSlots.add(Number(opt) + 1);
+    }
+  }
+
+  const evolveBenchSlotToRef = new Map<number, string>();
+  if (activeBoardPrompt?.kind === "select_cards" && activeBoardPrompt.zone === "bench") {
+    for (const opt of activeBoardPrompt.options) {
+      const refStr = String(opt);
+      const benchIdx = benchIndexFromSearchRef(refStr);
+      if (benchIdx !== null) evolveBenchSlotToRef.set(benchIdx + 1, refStr);
+    }
+  }
+
+  const allocateSlotToOptionIdx = new Map<number, number>();
+  if (activeBoardPrompt?.kind === "allocate_counters") {
+    activeBoardPrompt.options.forEach((opt, idx) => {
+      const resolved = resolvePromptTarget(catalog, String(opt), seat, env, true);
+      if (resolved && resolved.owner === "opp") {
+        allocateSlotToOptionIdx.set(resolved.slot, idx);
+      }
+    });
+  }
+
+  // --- Action & Decision Dispatchers ---
   const fireAction = (action: Action) => {
     setMobileSheetOpen(false);
-    setRetreatModalOpen(false);
+    if (action.kind !== "embrace") {
+      setMode({ kind: "idle" });
+    }
     if (action.kind === "attack") {
       setAttackAnim("self");
       window.setTimeout(() => setAttackAnim(null), 420);
@@ -322,516 +432,218 @@ export function BattleScreen() {
     void dispatchBattleAction(seat, action);
   };
 
+  const submitDecision = (decision: Decision) => {
+    void dispatchBattleDecision(seat, decision);
+  };
+
+  const handleStartRetreat = () => {
+    if (retreatActions.length === 0) return;
+    const init = analyzeRetreatState(retreatActions, selfActiveEntity, []);
+    setSelected(null);
+    if (init.isFree) {
+      setMode({ kind: "retreat", selectedDiscard: [] });
+    } else if (init.singleDiscardPreset) {
+      setMode({ kind: "retreat", selectedDiscard: init.singleDiscardPreset });
+    } else {
+      setMode({ kind: "retreat", selectedDiscard: [] });
+    }
+  };
+
+  const handleToggleRetreatDiscard = (attIdx: number) => {
+    setMode((prev) => {
+      if (prev.kind !== "retreat") return prev;
+      const next = prev.selectedDiscard.includes(attIdx)
+        ? prev.selectedDiscard.filter((x) => x !== attIdx)
+        : [...prev.selectedDiscard, attIdx];
+      return { kind: "retreat", selectedDiscard: next };
+    });
+  };
+
   const handleSelectHandCard = (ref: string, printId: number) => {
-    setSelected({ kind: "hand", ref, printId });
+    if (activeBoardPrompt) return;
+
+    // 1. Inside Rare Candy flow
+    if (mode.kind === "candy") {
+      if (ref === mode.candyRef) {
+        setMode({ kind: "idle" });
+        setSelected(null);
+        return;
+      }
+      if (candyStage2HandRefs.has(ref)) {
+        if (mode.targetSlot !== null) {
+          const match = candyEvolveActions.find(
+            (a) => a.candy === mode.candyRef && a.target === mode.targetSlot && a.card === ref,
+          );
+          if (match) {
+            fireAction(match);
+            return;
+          }
+        } else {
+          setMode({
+            kind: "candy",
+            candyRef: mode.candyRef,
+            targetSlot: null,
+            stage2Ref: ref,
+          });
+          setSelected({ kind: "hand", ref, printId });
+          return;
+        }
+      }
+    }
+
+    // 2. Clicking a playable Rare Candy starts Candy mode
+    if (candyEvolveActions.some((a) => a.candy === ref)) {
+      setCostTrayCardRef(null);
+      setSelected({ kind: "hand", ref, printId });
+      setMode({ kind: "candy", candyRef: ref, targetSlot: null, stage2Ref: null });
+      return;
+    }
+
+    // 3. Multi-card strict cost trainer (e.g. pair-play)
     const multiCost = legalActions.filter(
       (a) => a.kind === "trainer" && a.cards.length > 1 && a.cards[0] === ref,
     );
     if (multiCost.length > 0) {
+      setMode({ kind: "idle" });
+      setSelected({ kind: "hand", ref, printId });
       setCostTrayCardRef(ref);
       setCostTrayDiscards([]);
       return;
     }
+
+    // 4. Ordinary hand card selection
     setCostTrayCardRef(null);
-    if (isMobile) {
+    setMode({ kind: "idle" });
+    setSelected({ kind: "hand", ref, printId });
+    const targets = getValidFieldTargetsForHand(ref, legalActions);
+    // On Mobile: only open bottom drawer if card has NO board targets; targeted cards stay board-direct!
+    if (isMobile && targets.size === 0) {
       setSidebarTab("detail");
       setMobileSheetOpen(true);
     }
   };
 
   const handleSelfFieldClick = (slot: number, printId: number) => {
-    const targetedAction = validFieldTargets.get(slot);
-    if (targetedAction) {
-      fireAction(targetedAction);
+    // Priority 1: Mandatory board-direct engine prompts
+    if (activeBoardPrompt) {
+      if (activeBoardPrompt.kind === "promote" && promoteBenchSlots.has(slot)) {
+        submitDecision({ kind: "promote", bench: slot - 1 });
+        return;
+      }
+      if (activeBoardPrompt.kind === "select_target") {
+        const targetRef = selectTargetMap.get(`self:${slot}`);
+        if (targetRef) {
+          if (activeBoardPrompt.reason === "counter_source") {
+            setTransferSourceSlot(slot);
+          }
+          submitDecision({ kind: "select_target", target: targetRef });
+        }
+        return;
+      }
+      if (activeBoardPrompt.kind === "select_cards" && activeBoardPrompt.zone === "bench") {
+        const searchRef = evolveBenchSlotToRef.get(slot);
+        if (searchRef) {
+          const maxAllowed = activeBoardPrompt.exact ?? activeBoardPrompt.max;
+          setEvolveBenchSelected((prev) =>
+            prev.includes(searchRef)
+              ? prev.filter((x) => x !== searchRef)
+              : prev.length < maxAllowed
+                ? [...prev, searchRef]
+                : prev,
+          );
+        }
+        return;
+      }
+      setSelected({ kind: "field", owner: "self", slot, printId });
       return;
     }
+
+    // Priority 2: Retreat Step 2 bench selection
+    if (mode.kind === "retreat") {
+      if (slot > 0 && retreatAnalysis.matchedDiscard !== null) {
+        const act = retreatAnalysis.findActionForBenchSlot(slot);
+        if (act) fireAction(act);
+      }
+      return;
+    }
+
+    // Priority 3: Gardevoir ex Embrace continuous board-direct charging
+    if (mode.kind === "embrace") {
+      const act = embraceActions.find((a) => a.target === slot);
+      if (act) fireAction(act);
+      return;
+    }
+
+    // Priority 4: Rare Candy Basic target selection
+    if (mode.kind === "candy") {
+      if (candyBasicTargets.has(slot)) {
+        if (mode.stage2Ref) {
+          const act = candyEvolveActions.find(
+            (a) => a.candy === mode.candyRef && a.target === slot && a.card === mode.stage2Ref,
+          );
+          if (act) {
+            fireAction(act);
+            return;
+          }
+        }
+        setMode({
+          kind: "candy",
+          candyRef: mode.candyRef,
+          targetSlot: slot,
+          stage2Ref: null,
+        });
+      }
+      return;
+    }
+
+    // Priority 5: Targeted hand card click-to-apply
+    if (selected?.kind === "hand") {
+      const actions = validFieldTargets.get(slot);
+      if (actions && actions.length > 0) {
+        if (actions.length === 1) {
+          fireAction(actions[0]!);
+        } else {
+          setMode({
+            kind: "hand_multi_action",
+            cardRef: selected.ref,
+            targetSlot: slot,
+            actions,
+          });
+        }
+        return;
+      }
+    }
+
+    // Priority 6: Open in-board context action popover + inspect in sidebar
     setSelected({ kind: "field", owner: "self", slot, printId });
+    setMode((prev) =>
+      prev.kind === "context" && prev.slot === slot ? { kind: "idle" } : { kind: "context", slot },
+    );
+  };
+
+  const handleOppFieldClick = (slot: number, printId: number) => {
+    if (activeBoardPrompt?.kind === "select_target") {
+      const targetRef = selectTargetMap.get(`opp:${slot}`);
+      if (targetRef) {
+        if (activeBoardPrompt.reason === "counter_target") {
+          setTransferTargetSlot(slot);
+        }
+        submitDecision({ kind: "select_target", target: targetRef });
+      }
+      return;
+    }
+    if (activeBoardPrompt?.kind === "allocate_counters") {
+      return;
+    }
+    setMode({ kind: "idle" });
+    setSelected({ kind: "field", owner: "opp", slot, printId });
     if (isMobile) {
       setSidebarTab("detail");
       setMobileSheetOpen(true);
     }
   };
 
-  /**
-   * Unified field Pokémon detail & action renderer shared between default Active panel
-   * and explicitly clicked Active / Bench Pokémon panels.
-   */
-  const renderFieldPokemonPanel = (
-    card: CardPresentation,
-    entity: ProjectedEntityShape | null,
-    owner: "self" | "opp",
-    slot: number,
-  ) => {
-    const hud = entity ? buildHudFromProjectedEntity(catalog, entity, false) : null;
-    const isSelfActive = owner === "self" && slot === 0;
-    const slotAttacks = isSelfActive
-      ? legalActions.filter((a): a is Extract<Action, { kind: "attack" }> => a.kind === "attack")
-      : [];
-    const toolAttacks = view.stadium?.toolsSuppressed
-      ? []
-      : (entity?.attachments.flatMap((print, i) =>
-          entity.roles[i] === "pokemon_tool" ? (catalog[print]?.attacksSummary ?? []) : [],
-        ) ?? []);
-    const attackSlots = [...card.attacksSummary, ...toolAttacks];
-    const slotAbilities =
-      owner === "self"
-        ? legalActions.filter(
-            (a): a is Extract<Action, { kind: "ability" | "embrace" }> =>
-              (a.kind === "ability" && a.target === slot) ||
-              (a.kind === "embrace" && a.target === slot),
-          )
-        : [];
-    const slotDiscardSelf =
-      owner === "self"
-        ? legalActions.find((a) => a.kind === "discard_self" && a.target === slot)
-        : undefined;
-
-    function abilityName(action: Extract<Action, { kind: "ability" }>) {
-      const print =
-        action.attachment === undefined ? card.printId : entity?.attachments[action.attachment];
-      const face = print === undefined ? undefined : catalog[print];
-      return face?.abilitiesSummary.find((a) => a.id === action.slot)?.name ?? action.slot;
-    }
-    const attachedEnergyCount = hud?.energyCodes.length ?? 0;
-    const isAsleepOrParalyzed = Boolean(
-      entity?.statuses.includes("sleep") || entity?.statuses.includes("paralysis"),
-    );
-
-    const getAttackDisabledReason = (atkCostLen: number): string => {
-      if (!isMyTurn) return "当前不是你的行动回合";
-      if (view.turn === 1 && view.firstPlayer === seat) return "先攻首回合不能宣告攻击";
-      if (entity?.statuses.includes("sleep")) return "处于睡眠状态，无法使用招式";
-      if (entity?.statuses.includes("paralysis")) return "处于麻痹状态，无法使用招式";
-      if (attachedEnergyCount < atkCostLen) return "能量不足，无法使用此招式";
-      return "受招式或场地效果限制，本回合无法使用";
-    };
-
-    const retreatDisabledReason = !isMyTurn
-      ? "当前不是你的行动回合"
-      : selfPlayer.bench.length === 0
-        ? "备战区为空"
-        : isAsleepOrParalyzed
-          ? "处于睡眠/麻痹状态，无法撤退"
-          : "撤退能量不足、本回合已撤退或受效果限制";
-
-    return (
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
-        <CardFace
-          card={card}
-          width={isMobile ? 142 : 202}
-          density="full"
-          onClick={() => setZoomCard(card)}
-        />
-        {hud && (
-          <div
-            style={{
-              width: "100%",
-              display: "flex",
-              justifyContent: "space-between",
-              fontSize: 12,
-              fontWeight: 700,
-              color: "var(--ink2)",
-              padding: "6px 10px",
-              borderRadius: 10,
-              backgroundColor: "var(--surface2)",
-            }}
-          >
-            <span>
-              HP：{hud.remainingHp}/{hud.maxHp}
-              {hud.hpBonus ? ` (+${hud.hpBonus})` : ""}
-            </span>
-            <span>
-              能量 {hud.energyCodes.length} · 道具 {hud.toolCount ?? 0}
-              {view.stadium?.toolsSuppressed && hud.toolCount ? "（失效）" : ""}
-            </span>
-          </div>
-        )}
-
-        {/* Attacks on Self Active (always visible for players; hidden in read-only spectator mode) */}
-        {isSelfActive && !isSpectator && attackSlots.length > 0 && (
-          <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 6 }}>
-            {attackSlots.map((atk) => {
-              const legal = slotAttacks.find((a) => a.attack === atk.id);
-              return (
-                <button
-                  key={atk.id}
-                  type="button"
-                  data-testid={`attack-btn-${atk.id}`}
-                  disabled={!legal}
-                  onClick={() => legal && (askAttack ? setConfirmAttack(legal) : fireAction(legal))}
-                  style={{
-                    width: "100%",
-                    border: "none",
-                    borderRadius: 11,
-                    padding: "9px 12px",
-                    backgroundColor: legal ? "var(--coral)" : "var(--surface2)",
-                    color: legal ? "#ffffff" : "var(--ink3)",
-                    textAlign: "left",
-                    cursor: legal ? "pointer" : "not-allowed",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      fontSize: 13.5,
-                      fontWeight: 800,
-                    }}
-                  >
-                    <span>
-                      {describeActionKind("attack")} · {atk.name}
-                    </span>
-                    {atk.damage > 0 && <span>{atk.damage}</span>}
-                  </div>
-                  {!legal && (
-                    <div style={{ fontSize: 11, marginTop: 2 }}>
-                      {getAttackDisabledReason(atk.cost.length)}
-                    </div>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {/* All Legal Abilities & Embrace (no truncation) */}
-        {slotAbilities.length > 0 && (
-          <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 6 }}>
-            {slotAbilities.map((ab, idx) => (
-              <button
-                key={`ab-${idx}`}
-                type="button"
-                onClick={() => fireAction(ab)}
-                style={{
-                  width: "100%",
-                  border: "none",
-                  borderRadius: 10,
-                  padding: "8px 12px",
-                  backgroundColor: "var(--blue)",
-                  color: "#ffffff",
-                  fontWeight: 800,
-                  fontSize: 12.5,
-                  cursor: "pointer",
-                }}
-              >
-                {ab.kind === "embrace"
-                  ? `${describeActionKind("embrace")}（弃牌 #${ab.index + 1} -> ${ab.target === 0 ? "战斗场" : `备战 ${ab.target}`}）`
-                  : `${describeActionKind("ability")}（${abilityName(ab)}）`}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* discard_self action (Fossil / Doll Pokémon) */}
-        {slotDiscardSelf && (
-          <button
-            type="button"
-            data-testid="action-discard-self-btn"
-            onClick={() => fireAction(slotDiscardSelf)}
-            style={{
-              width: "100%",
-              border: "1px solid var(--coral)",
-              borderRadius: 10,
-              padding: "8px 12px",
-              backgroundColor: "#fff1f2",
-              color: "var(--coral-d)",
-              fontWeight: 800,
-              fontSize: 12.5,
-              cursor: "pointer",
-            }}
-          >
-            {describeActionKind("discard_self")}
-          </button>
-        )}
-
-        {/* V-UNION Assemble actions when legal */}
-        {isSelfActive &&
-          assembleActions.map((act, idx) => (
-            <button
-              key={`asm-${act.group}-${idx}`}
-              type="button"
-              data-testid={`action-assemble-${act.group}`}
-              onClick={() => fireAction(act)}
-              style={{
-                width: "100%",
-                border: "none",
-                borderRadius: 10,
-                padding: "9px 12px",
-                backgroundColor: "var(--navy)",
-                color: "var(--yellow)",
-                fontWeight: 900,
-                fontSize: 12.5,
-                cursor: "pointer",
-              }}
-            >
-              {describeActionKind("assemble")} · {act.group}
-            </button>
-          ))}
-
-        {/* Retreat on Self Active (hidden in read-only spectator mode) */}
-        {isSelfActive && !isSpectator && (
-          <button
-            type="button"
-            data-testid="retreat-btn"
-            disabled={retreatActions.length === 0}
-            onClick={() => {
-              if (retreatActions.length === 1) {
-                fireAction(retreatActions[0]!);
-              } else if (retreatActions.length > 1) {
-                setRetreatModalOpen(true);
-              }
-            }}
-            style={{
-              width: "100%",
-              border: "1px solid var(--line)",
-              borderRadius: 10,
-              padding: "8px 12px",
-              backgroundColor: retreatActions.length > 0 ? "var(--surface)" : "var(--surface2)",
-              color: retreatActions.length > 0 ? "var(--navy)" : "var(--ink3)",
-              fontWeight: 700,
-              fontSize: 12.5,
-              cursor: retreatActions.length > 0 ? "pointer" : "not-allowed",
-            }}
-          >
-            {retreatActions.length > 0
-              ? `${describeActionKind("retreat")}${retreatActions.length > 1 ? "（选择目标与弃能）" : ""}`
-              : `撤退（${retreatDisabledReason}）`}
-          </button>
-        )}
-      </div>
-    );
-  };
-
-  // Build selected detail panel content
-  const renderDetailPanel = () => {
-    const card: CardPresentation | null = selected ? (catalog[selected.printId] ?? null) : null;
-
-    if (!selected || !card) {
-      const activeEntity =
-        selfPlayer.active && !("faceDown" in selfPlayer.active) ? selfPlayer.active : null;
-      const activeCard = activeEntity ? catalog[activeEntity.print] : null;
-      if (!activeCard) return null;
-      return renderFieldPokemonPanel(activeCard, activeEntity, "self", 0);
-    }
-
-    if (selected.kind === "hand") {
-      const ref = selected.ref;
-      const playAct = legalActions.find((a) => a.kind === "play" && a.card === ref);
-      const stadiumAct = legalActions.find((a) => a.kind === "stadium" && a.card === ref);
-      const trainerSingle = legalActions.find(
-        (a) => a.kind === "trainer" && a.cards.length === 1 && a.cards[0] === ref,
-      );
-      const batchActs = legalActions.filter(
-        (a): a is Extract<Action, { kind: "attach_batch" }> =>
-          a.kind === "attach_batch" && a.cards.includes(ref),
-      );
-      const targetList = Array.from(validFieldTargets.entries());
-
-      const unavailableReason = !isMyTurn
-        ? "当前不是你的行动回合"
-        : card.category === "energy"
-          ? "本回合已附着过手牌能量或无合法目标"
-          : card.category === "trainer" && card.subtype === "supporter"
-            ? selfPlayer.supporterUsed
-              ? "本回合已使用过支援者"
-              : view.turn === 1 && view.firstPlayer === seat
-                ? "先攻首回合不能使用支援者"
-                : "当前不满足发动条件"
-            : card.category === "pokemon" && card.stage !== "basic"
-              ? "当前场上没有可进化的目标或刚入场回合无法进化"
-              : "当前无法打出此卡";
-
-      const hasAny =
-        Boolean(playAct || stadiumAct || trainerSingle) ||
-        targetList.length > 0 ||
-        batchActs.length > 0 ||
-        multiCardTrainerActions.length > 0;
-
-      return (
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
-          <CardFace
-            card={card}
-            width={isMobile ? 142 : 202}
-            density="full"
-            onClick={() => setZoomCard(card)}
-          />
-          <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 6 }}>
-            {playAct && (
-              <button
-                type="button"
-                data-testid="action-play-basic-btn"
-                onClick={() => fireAction(playAct)}
-                style={{
-                  width: "100%",
-                  border: "none",
-                  borderRadius: 11,
-                  padding: "10px 14px",
-                  backgroundColor: "var(--yellow)",
-                  color: "var(--navy)",
-                  fontWeight: 900,
-                  fontSize: 13.5,
-                  cursor: "pointer",
-                }}
-              >
-                放置到备战区
-              </button>
-            )}
-            {stadiumAct && (
-              <button
-                type="button"
-                data-testid="action-play-stadium-btn"
-                onClick={() => fireAction(stadiumAct)}
-                style={{
-                  width: "100%",
-                  border: "none",
-                  borderRadius: 11,
-                  padding: "10px 14px",
-                  backgroundColor: "var(--mint)",
-                  color: "var(--navy)",
-                  fontWeight: 900,
-                  fontSize: 13.5,
-                  cursor: "pointer",
-                }}
-              >
-                {describeActionKind("stadium")}
-              </button>
-            )}
-            {trainerSingle && (
-              <button
-                type="button"
-                data-testid="action-play-trainer-btn"
-                onClick={() => fireAction(trainerSingle)}
-                style={{
-                  width: "100%",
-                  border: "none",
-                  borderRadius: 11,
-                  padding: "10px 14px",
-                  backgroundColor: "var(--yellow)",
-                  color: "var(--navy)",
-                  fontWeight: 900,
-                  fontSize: 13.5,
-                  cursor: "pointer",
-                }}
-              >
-                使用 {card.name}
-              </button>
-            )}
-            {multiCardTrainerActions.length > 0 && (
-              <button
-                type="button"
-                data-testid="action-open-cost-tray-btn"
-                onClick={() => {
-                  setCostTrayCardRef(ref);
-                  setCostTrayDiscards([]);
-                }}
-                style={{
-                  width: "100%",
-                  border: "none",
-                  borderRadius: 11,
-                  padding: "10px 14px",
-                  backgroundColor: "var(--yellow)",
-                  color: "var(--navy)",
-                  fontWeight: 900,
-                  fontSize: 13.5,
-                  cursor: "pointer",
-                }}
-              >
-                选择弃置手牌并使用 {card.name}
-              </button>
-            )}
-            {targetList.map(([targetSlot, act]) => (
-              <button
-                key={`${act.kind}-${targetSlot}`}
-                type="button"
-                data-testid={`action-target-${act.kind}-${targetSlot}`}
-                onClick={() => fireAction(act)}
-                style={{
-                  width: "100%",
-                  border: "none",
-                  borderRadius: 11,
-                  padding: "9px 12px",
-                  backgroundColor: "var(--mint)",
-                  color: "var(--navy)",
-                  fontWeight: 900,
-                  fontSize: 13,
-                  cursor: "pointer",
-                }}
-              >
-                {describeActionKind(act.kind)} ·{" "}
-                {targetSlot === 0 ? "战斗场" : `备战位 ${targetSlot}`}
-              </button>
-            ))}
-            {batchActs.map((act, idx) => (
-              <button
-                key={`batch-${idx}`}
-                type="button"
-                onClick={() => fireAction(act)}
-                style={{
-                  width: "100%",
-                  border: "none",
-                  borderRadius: 11,
-                  padding: "9px 12px",
-                  backgroundColor: "var(--blue)",
-                  color: "#ffffff",
-                  fontWeight: 900,
-                  fontSize: 13,
-                  cursor: "pointer",
-                }}
-              >
-                {describeActionKind("attach_batch")}（{act.cards.length} 张 →{" "}
-                {act.target === 0 ? "战斗场" : `备战位 ${act.target}`}）
-              </button>
-            ))}
-            {!hasAny && (
-              <button
-                type="button"
-                disabled
-                style={{
-                  width: "100%",
-                  border: "1px solid var(--line)",
-                  borderRadius: 11,
-                  padding: "9px 12px",
-                  backgroundColor: "var(--surface2)",
-                  color: "var(--ink3)",
-                  fontWeight: 700,
-                  fontSize: 12,
-                  cursor: "not-allowed",
-                }}
-              >
-                暂不可打出 · {unavailableReason}
-              </button>
-            )}
-          </div>
-        </div>
-      );
-    }
-
-    if (selected.kind === "field") {
-      const fieldEntity =
-        selected.owner === "self"
-          ? selected.slot === 0
-            ? selfPlayer.active
-            : selfPlayer.bench[selected.slot - 1]
-          : selected.slot === 0
-            ? oppPlayer.active
-            : oppPlayer.bench[selected.slot - 1];
-      const alive = fieldEntity && !("faceDown" in fieldEntity) ? fieldEntity : null;
-      return renderFieldPokemonPanel(card, alive, selected.owner, selected.slot);
-    }
-
-    return (
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
-        <CardFace
-          card={card}
-          width={isMobile ? 142 : 202}
-          density="full"
-          onClick={() => setZoomCard(card)}
-        />
-      </div>
-    );
-  };
-
-  // Multi-card strict cost discard tray (e.g. Ultra Ball)
+  // Strict cost discard tray (for pair-play trainers)
   const costTrayActions = costTrayCardRef
     ? legalActions.filter(
         (a): a is Extract<Action, { kind: "trainer" }> =>
@@ -848,6 +660,7 @@ export function BattleScreen() {
       })
     : undefined;
 
+  // Board scale & sizing (preserving exact 960×800 Web and 390×844 Mobile reference layout)
   const sidebarWidth = Math.min(320, viewport.w * 0.3);
   const scale = isMobile
     ? Math.min(viewport.w / 390, viewport.h / 844)
@@ -858,13 +671,12 @@ export function BattleScreen() {
   const handW = isMobile ? 64 : 108;
   const pileW = isMobile ? 38 : 72;
   const prizeW = isMobile ? 17 : 44;
-  // Keep the centre of each card tappable. Longer hands scroll instead of
-  // allowing the next card to cover that hit point.
   const handStep = Math.max(
     Math.ceil(handW * 0.6),
     Math.min(handW + 4, ((isMobile ? 332 : 640) - handW) / Math.max(1, selfPlayer.handCount - 1)),
   );
   const opponentBack = "crimson-dojo";
+
   const renderPiles = (opponent: boolean) => {
     const player = opponent ? oppPlayer : selfPlayer;
     const name = opponent ? oppName : selfName;
@@ -881,6 +693,7 @@ export function BattleScreen() {
             <span>{player.deck}</span>
           </div>
           <button
+            type="button"
             className="pile-stack discard-stack"
             data-count={player.discard.length}
             style={{ width: pileW }}
@@ -893,6 +706,7 @@ export function BattleScreen() {
           </button>
         </div>
         <button
+          type="button"
           className="lost-zone"
           aria-label={name + " 放逐区"}
           onClick={() => setZoneModal({ title: name + " 放逐区", prints: player.lostZone })}
@@ -906,6 +720,138 @@ export function BattleScreen() {
       </>
     );
   };
+
+  // Helper to compute visual states for any self field slot
+  const getSelfSlotProps = (slot: number) => {
+    const isPromoteTarget = activeBoardPrompt?.kind === "promote" && promoteBenchSlots.has(slot);
+    const isSelectTarget =
+      activeBoardPrompt?.kind === "select_target" && selectTargetMap.has(`self:${slot}`);
+    const evolveRef = evolveBenchSlotToRef.get(slot);
+    const evolveOrderIdx = evolveRef ? evolveBenchSelected.indexOf(evolveRef) : -1;
+    const isEvolveBenchTarget = Boolean(evolveRef);
+    const isRetreatBenchTarget =
+      mode.kind === "retreat" && retreatAnalysis.legalBenchSlots.has(slot);
+    const isEmbraceTarget = mode.kind === "embrace" && embraceTargetSlots.has(slot);
+    const isCandyTarget =
+      (mode.kind === "candy" && candyBasicTargets.has(slot)) || dragCandyTargets.has(slot);
+    const handTargetActions =
+      !activeBoardPrompt && mode.kind === "idle" ? validFieldTargets.get(slot) : undefined;
+    const isHandTarget = Boolean(handTargetActions && handTargetActions.length > 0);
+
+    const validTarget =
+      isPromoteTarget ||
+      isSelectTarget ||
+      isEvolveBenchTarget ||
+      isRetreatBenchTarget ||
+      isEmbraceTarget ||
+      isCandyTarget ||
+      isHandTarget;
+
+    const isTransferSource =
+      activeBoardPrompt &&
+      (activeBoardPrompt.reason === "counter_target" ||
+        activeBoardPrompt.reason === "counter_count") &&
+      (promptMeta?.transferFrom ?? transferSourceSlot) === slot;
+
+    const isSelected =
+      evolveOrderIdx >= 0 ||
+      Boolean(isTransferSource) ||
+      (mode.kind === "candy" && mode.targetSlot === slot) ||
+      (mode.kind === "context" && mode.slot === slot) ||
+      (selected?.kind === "field" && selected.owner === "self" && selected.slot === slot);
+
+    const hasCandyAction = Boolean(
+      handTargetActions?.some((a) => a.kind === "evolve" && Boolean(a.candy)),
+    );
+
+    let tag: { label: string; tone: "mint" | "gold" | "blue" | "purple" | "coral" } | null = null;
+    if (evolveOrderIdx >= 0) {
+      tag = { label: `进化 #${evolveOrderIdx + 1}`, tone: "blue" };
+    } else if (isTransferSource) {
+      tag = { label: "移出来源", tone: "blue" };
+    } else if (mode.kind === "candy" && mode.targetSlot === slot) {
+      tag = { label: "已选基础", tone: "blue" };
+    } else if (isEmbraceTarget) {
+      tag = { label: "+1 超能 · -20", tone: "purple" };
+    } else if (hasCandyAction) {
+      tag = { label: "神奇糖果", tone: "gold" };
+    }
+
+    const showAbilityReady =
+      !activeBoardPrompt &&
+      mode.kind === "idle" &&
+      !selected &&
+      !drag &&
+      abilityReadySlots.has(slot);
+
+    const targetSeat = activeBoardPrompt?.targetSeat ?? promptMeta?.targetSeat;
+    const dimmed = Boolean(
+      (activeBoardPrompt &&
+        (activeBoardPrompt.kind === "promote" ||
+          (activeBoardPrompt.kind === "select_cards" && activeBoardPrompt.zone === "bench") ||
+          (activeBoardPrompt.kind === "select_target" && targetSeat === seat)) &&
+        !validTarget &&
+        !isTransferSource) ||
+      (mode.kind === "embrace" && !isEmbraceTarget && slot !== mode.sourceSlot),
+    );
+
+    return {
+      validTarget,
+      selected: isSelected,
+      abilityReady: showAbilityReady,
+      aiming: drag?.target === slot && (validFieldTargets.has(slot) || dragCandyTargets.has(slot)),
+      dimmed,
+      tag,
+    };
+  };
+
+  // Helper to compute visual states for any opponent field slot
+  const getOppSlotProps = (slot: number) => {
+    const isSelectTarget =
+      activeBoardPrompt?.kind === "select_target" && selectTargetMap.has(`opp:${slot}`);
+    const allocOptIdx = allocateSlotToOptionIdx.get(slot);
+    const isAllocTarget =
+      allocOptIdx !== undefined && activeBoardPrompt?.kind === "allocate_counters";
+    const isTransferTarget =
+      activeBoardPrompt?.reason === "counter_count" &&
+      (promptMeta?.transferTo ?? transferTargetSlot) === slot;
+
+    let allocation = null;
+    if (isAllocTarget && activeBoardPrompt) {
+      const total = activeBoardPrompt.total ?? 1;
+      const used = allocations.reduce((a, b) => a + b, 0);
+      const count = allocations[allocOptIdx] ?? 0;
+      const maxPer = activeBoardPrompt.maxPerTarget ?? total;
+      allocation = {
+        count,
+        canInc: used < total && count < maxPer,
+        canDec: count > 0,
+        onInc: () =>
+          setAllocations((prev) =>
+            prev.map((v, i) => (i === allocOptIdx && used < total && v < maxPer ? v + 1 : v)),
+          ),
+        onDec: () =>
+          setAllocations((prev) =>
+            prev.map((v, i) => (i === allocOptIdx ? Math.max(0, v - 1) : v)),
+          ),
+      };
+    }
+
+    const validTarget = isSelectTarget || isAllocTarget;
+    const isSelected =
+      Boolean(isTransferTarget) ||
+      (selected?.kind === "field" && selected.owner === "opp" && selected.slot === slot);
+
+    const tag = isTransferTarget ? ({ label: "接收目标", tone: "coral" } as const) : null;
+
+    return {
+      validTarget,
+      selected: isSelected,
+      tag,
+      allocation,
+    };
+  };
+
   const turnBadge = (
     <span className="turn-badge" data-testid="battle-turn-badge">
       第 {view.turn} 回合 ·{" "}
@@ -918,52 +864,23 @@ export function BattleScreen() {
           : "对手回合"}
     </span>
   );
-  const actionStrip = (
-    <div className="action-strip">
-      {(["attach", "trainer", "retreat", "stadium"] as const).map((kind, i) => (
-        <span key={kind} className={legalActions.some((a) => a.kind === kind) ? "available" : ""}>
-          {(isMobile ? ["能", "训", "退", "场"] : ["附能", "训练家", "撤退", "场地"])[i]}
-        </span>
-      ))}
-    </div>
+
+  const quotaStrip = (
+    <TurnQuotaStrip
+      selfPlayer={selfPlayer}
+      view={view}
+      seat={seat}
+      isMyTurn={isMyTurn}
+      isMobile={isMobile}
+    />
   );
-  const logView = (
-    <>
-      <div className="battle-log-filter">
-        <b>日志</b>
-        {["全部", "招式", "用牌"].map((filter) => (
-          <button
-            key={filter}
-            aria-pressed={logFilter === filter}
-            onClick={() => setLogFilter(filter)}
-          >
-            {filter}
-          </button>
-        ))}
-      </div>
-      {[...activeMatch.logs]
-        .reverse()
-        .filter(
-          (log) =>
-            logFilter === "全部" ||
-            (logFilter === "招式"
-              ? /宣告攻击|点伤害|伤害指示物/
-              : /使用 |弃置 |展示 |放逐至|收回|交替场上/
-            ).test(log.text),
-        )
-        .map((log) => (
-          <p key={log.id}>
-            <b>第 {log.turn} 回合</b> {log.text}
-          </p>
-        ))}
-    </>
-  );
+
   const controls = (
     <div
       className="match-controls"
       data-mirror={!isSpectator && activeMatch.mode === "solo_mirror"}
     >
-      <button aria-label="对战设置" onClick={() => setSystem("settings")}>
+      <button type="button" aria-label="对战设置" onClick={() => setSystem("settings")}>
         <UiIcon name="settings" size={14} />
       </button>
       {timers && (
@@ -971,54 +888,75 @@ export function BattleScreen() {
           {formatClock(timers[seat])} / {formatClock(timers[oppSeat])}
         </b>
       )}
-      {!isSpectator && activeMatch.mode === "solo_mirror" && (
-        <button
-          data-testid="battle-seat-switch-btn"
-          disabled={commandPending}
-          onClick={() => setActiveSeat(oppSeat)}
-        >
-          切至 {oppSeat}
-        </button>
-      )}
       {!isSpectator && (
-        <button data-testid="battle-leave-btn" onClick={() => setRoute("home")}>
+        <button type="button" data-testid="battle-leave-btn" onClick={() => setRoute("home")}>
           暂离
         </button>
       )}
     </div>
   );
-  const players = (
-    <div className="table-players">
-      {[oppPlayer, selfPlayer].map((player, i) => (
-        <div key={i} className="seat-info">
-          <TrainerAvatar
-            size={isMobile ? 30 : 34}
-            attribute={(i ? seat : oppSeat) === "A" ? account.avatar : "psychic"}
-            activeTurn={view.current === (i ? seat : oppSeat)}
-          />
-          <div>
-            <b>{i ? selfName : oppName}</b>
-            <small data-testid={i ? undefined : "opp-zone-counts"}>
-              手牌 {player.handCount} · 牌库 {player.deck} · {isMobile ? "奖赏" : "剩余奖赏"}
-              &nbsp;{player.prizes.filter(Boolean).length}
-            </small>
-          </div>
-          {!isMobile && (
-            <span className="remaining-prizes">
-              {player.prizes.map((has, k) => (
-                <i
-                  key={k}
-                  style={{ background: has ? (i ? "var(--blue)" : "var(--coral)") : "var(--line)" }}
-                />
-              ))}
-            </span>
-          )}
-        </div>
-      ))}
-    </div>
+
+  const soloBar =
+    !isSpectator && activeMatch.mode === "solo_mirror" ? (
+      <SoloMirrorBar
+        seat={seat}
+        seatAName={activeMatch.seatAName}
+        seatBName={activeMatch.seatBName}
+        otherSeatPending={activeMatch.otherSeatPending}
+        commandPending={commandPending}
+        autoSwitch={soloAutoSwitch}
+        isMobile={isMobile}
+        onSelectSeat={setActiveSeat}
+        onToggleAutoSwitch={(v) => setSoloAutoSwitch?.(v)}
+      />
+    ) : null;
+
+  const playersEl = (
+    <PlayerStatusList
+      isMobile={isMobile}
+      seat={seat}
+      oppSeat={oppSeat}
+      selfName={selfName}
+      oppName={oppName}
+      selfPlayer={selfPlayer}
+      oppPlayer={oppPlayer}
+      currentTurnSeat={view.current}
+      accountAvatar={account.avatar}
+    />
   );
-  const selfActiveEntity =
-    selfPlayer.active && !("faceDown" in selfPlayer.active) ? selfPlayer.active : null;
+
+  const inspectorEl = (
+    <BattleInspectorPanel
+      isMobile={isMobile}
+      isSpectator={isSpectator}
+      seat={seat}
+      view={view}
+      selfPlayer={selfPlayer}
+      oppPlayer={oppPlayer}
+      catalog={catalog}
+      legalActions={legalActions}
+      isMyTurn={isMyTurn}
+      selected={selected}
+      hoverPrint={drag ? null : hoverPrint}
+      validFieldTargets={validFieldTargets}
+      candyEvolveForSelected={Boolean(
+        selected?.kind === "hand" && candyEvolveActions.some((a) => a.candy === selected.ref),
+      )}
+      multiCardTrainerActions={multiCardTrainerActions}
+      onFireAction={fireAction}
+      onOpenCostTray={(ref) => {
+        setCostTrayCardRef(ref);
+        setCostTrayDiscards([]);
+      }}
+      onZoomCard={setZoomCard}
+    />
+  );
+
+  const dragHasTarget = validFieldTargets.size > 0 || dragCandyTargets.size > 0;
+  const dragLocked =
+    drag !== null &&
+    drag.target !== null &&
+    (validFieldTargets.has(drag.target) || dragCandyTargets.has(drag.target));
 
   return (
     <div
@@ -1037,20 +975,64 @@ export function BattleScreen() {
       onPointerUpCapture={(event) => {
         if (!drag || !gesture.hasPointer() || !event.isPrimary || event.button !== 0) return;
         gesture.cancel();
-        if (drag.blocked || controlsLocked) return;
-        const slot = document
+        if (drag.blocked || controlsLocked || activeBoardPrompt) return;
+        const slotEl = document
           .elementFromPoint(event.clientX, event.clientY)
           ?.closest<HTMLElement>("[data-field-slot]");
-        const action = slot ? validFieldTargets.get(Number(slot.dataset.fieldSlot)) : undefined;
-        if (action) fireAction(action);
-        else if (drag.ready) {
-          if (directHandAction) fireAction(directHandAction);
-          else if (!slot && validFieldTargets.size === 1) {
-            const only = Array.from(validFieldTargets.values())[0]!;
-            if (only.kind === "attach" || only.kind === "evolve" || only.kind === "tool")
-              fireAction(only);
-            else handleSelectHandCard(drag.ref, drag.print);
-          } else handleSelectHandCard(drag.ref, drag.print);
+        const slotNum = slotEl ? Number(slotEl.dataset.fieldSlot) : null;
+
+        // Dropping Rare Candy onto an eligible Basic advances straight to picking Stage 2 in hand
+        if (slotNum !== null && dragCandyTargets.has(slotNum)) {
+          setSelected({ kind: "hand", ref: drag.ref, printId: drag.print });
+          setMode({
+            kind: "candy",
+            candyRef: drag.ref,
+            targetSlot: slotNum,
+            stage2Ref: null,
+          });
+          return;
+        }
+
+        const slotActions = slotNum !== null ? validFieldTargets.get(slotNum) : undefined;
+        if (slotActions && slotActions.length > 0) {
+          if (slotActions.length === 1) {
+            fireAction(slotActions[0]!);
+          } else {
+            setMode({
+              kind: "hand_multi_action",
+              cardRef: drag.ref,
+              targetSlot: slotNum!,
+              actions: slotActions,
+            });
+          }
+          return;
+        }
+
+        if (drag.ready) {
+          if (directHandAction) {
+            fireAction(directHandAction);
+          } else if (slotNum === null && validFieldTargets.size === 1) {
+            const [onlySlot, onlyActions] = Array.from(validFieldTargets.entries())[0]!;
+            if (
+              onlyActions.length === 1 &&
+              (onlyActions[0]!.kind === "attach" ||
+                onlyActions[0]!.kind === "evolve" ||
+                onlyActions[0]!.kind === "tool")
+            ) {
+              fireAction(onlyActions[0]!);
+            } else if (onlyActions.length > 1) {
+              setMode({
+                kind: "hand_multi_action",
+                cardRef: drag.ref,
+                targetSlot: onlySlot,
+                actions: onlyActions,
+              });
+            } else {
+              handleSelectHandCard(drag.ref, drag.print);
+            }
+          } else {
+            handleSelectHandCard(drag.ref, drag.print);
+          }
         }
       }}
       onContextMenu={(e) => {
@@ -1073,23 +1055,28 @@ export function BattleScreen() {
         backgroundColor: "var(--navy)",
       }}
     >
-      {selected?.kind === "hand" && !drag && !mobileSheetOpen && validFieldTargets.size > 0 && (
-        <button className="target-cancel" onClick={() => setSelected(null)}>
-          选择高亮目标 · 取消
-        </button>
-      )}
       {drag && (
-        <DragPreview
-          aim={aim}
-          drag={drag}
-          locked={drag.target !== null && validFieldTargets.has(drag.target)}
-          needsTarget={validFieldTargets.size > 0}
-        />
+        <DragPreview aim={aim} drag={drag} locked={dragLocked} needsTarget={dragHasTarget} />
       )}
+
       {/* Left / Main Battle Board (overflow: clip strictly enforced) */}
       <div
+        ref={boardRef}
         data-testid="battle-board-root"
         className="mat"
+        onClick={(e) => {
+          const target = e.target as Element;
+          if (
+            !target.closest("[data-card-print-id]") &&
+            !target.closest(".field-action-popover") &&
+            !target.closest(".retreat-energy-strip") &&
+            !target.closest(".board-guide-banner")
+          ) {
+            if (mode.kind === "context" || mode.kind === "hand_multi_action") {
+              setMode({ kind: "idle" });
+            }
+          }
+        }}
         style={{
           zoom: scale,
           flex: 1,
@@ -1144,76 +1131,22 @@ export function BattleScreen() {
 
         {/* Unresolved Ruling Safe Pause Banner */}
         {pausedReason && (
-          <div
-            role="status"
-            data-testid="battle-paused-banner"
-            style={{
-              position: "absolute",
-              top: isSpectator ? 44 : 10,
-              left: "50%",
-              transform: "translateX(-50%)",
-              zIndex: 42,
-              width: "min(92%, 520px)",
-              backgroundColor: "#fffbeb",
-              border: "1.5px solid var(--yellow-d)",
-              color: "var(--navy)",
-              borderRadius: 12,
-              padding: "8px 12px",
-              fontSize: 12,
-              fontWeight: 800,
-              boxShadow: "0 10px 24px rgba(15,25,45,0.28)",
-            }}
-          >
+          <div role="status" data-testid="battle-paused-banner" className="board-alert-banner warn">
             {pausedReason}
           </div>
         )}
 
         {/* AI / Engine Error Recovery Banner */}
         {!isSpectator && matchError && (
-          <div
-            role="alert"
-            data-testid="battle-error-banner"
-            style={{
-              position: "absolute",
-              top: 46,
-              left: "50%",
-              transform: "translateX(-50%)",
-              zIndex: 40,
-              width: "min(92%, 520px)",
-              backgroundColor: "#fff1f2",
-              border: "1.5px solid var(--coral)",
-              color: "var(--coral-d)",
-              borderRadius: 12,
-              padding: "8px 12px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 8,
-              boxShadow: "0 10px 24px rgba(15,25,45,0.28)",
-            }}
-          >
-            <span style={{ fontSize: 12, fontWeight: 800 }}>{matchError}</span>
-            <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
-              <button
-                type="button"
-                onClick={() => setSystem("concede")}
-                style={{
-                  border: "1px solid var(--coral)",
-                  borderRadius: 8,
-                  padding: "4px 10px",
-                  backgroundColor: "#fff",
-                  color: "var(--coral-d)",
-                  fontSize: 11.5,
-                  fontWeight: 800,
-                  cursor: "pointer",
-                }}
-              >
-                结束结算
-              </button>
-            </div>
+          <div role="alert" data-testid="battle-error-banner" className="board-alert-banner error">
+            <span>{matchError}</span>
+            <button type="button" onClick={() => setSystem("concede")}>
+              结束结算
+            </button>
           </div>
         )}
 
+        {/* Opponent Half */}
         <div
           className="table-half opponent"
           style={{
@@ -1225,9 +1158,10 @@ export function BattleScreen() {
             <>
               <MobileStatus />
               <header className="mobile-players">
-                {players}
+                {playersEl}
                 {controls}
               </header>
+              {soloBar}
             </>
           ) : (
             <div className="opponent-hand">
@@ -1236,31 +1170,43 @@ export function BattleScreen() {
               ))}
             </div>
           )}
+
+          {/* Opponent continuous player lock badge on board */}
+          <div className="board-half-lock opp">
+            <PlayerLockBadge locks={oppPlayer.locks} side="opp" />
+          </div>
+
           {renderPiles(true)}
+
           <div className="table-bench">
             {oppPlayer.bench.map((mon, idx) => {
-              if ("faceDown" in mon) return null;
-              const entry = catalog[mon.print];
+              const live = asLiveEntity(mon);
+              if (!live) return null;
+              const entry = catalog[live.print];
               if (!entry) return null;
+              const slot = idx + 1;
+              const stateProps = getOppSlotProps(slot);
               return (
-                <CardFace
+                <BattleFieldCard
                   key={`ob-${idx}`}
+                  owner="opp"
+                  slot={slot}
+                  entity={live}
                   card={entry}
+                  catalog={catalog}
                   width={benchSize(oppPlayer.bench.length)}
-                  density={isMobile ? "micro" : "compact"}
-                  hud={buildHudFromProjectedEntity(catalog, mon, isMobile)}
-                  onClick={() => {
-                    setSelected({
-                      kind: "field",
-                      owner: "opp",
-                      slot: idx + 1,
-                      printId: mon.print,
-                    });
-                    if (isMobile) {
-                      setSidebarTab("detail");
-                      setMobileSheetOpen(true);
-                    }
-                  }}
+                  isMobile={isMobile}
+                  toolsSuppressed={toolsSuppressed}
+                  validTarget={stateProps.validTarget}
+                  selected={stateProps.selected}
+                  tag={stateProps.tag}
+                  allocation={stateProps.allocation}
+                  onClick={() => handleOppFieldClick(slot, live.print)}
+                  onHoverChange={
+                    activeBoardPrompt?.reason === "counter_target"
+                      ? (hovering) => setTransferHoverSlot(hovering ? slot : null)
+                      : undefined
+                  }
                 />
               );
             })}
@@ -1268,34 +1214,38 @@ export function BattleScreen() {
               <i key={i} style={{ width: benchSize(5) }} />
             ))}
           </div>
+
           <div className="table-active">
-            {" "}
-            {oppPlayer.active &&
-              !("faceDown" in oppPlayer.active) &&
-              catalog[oppPlayer.active.print] && (
-                <div className={attackAnim === "self" ? "opd-hit-shake" : ""}>
-                  <CardFace
-                    card={catalog[oppPlayer.active.print]!}
-                    width={oppActiveW}
-                    density="compact"
-                    hud={buildHudFromProjectedEntity(catalog, oppPlayer.active, false)}
-                    onClick={() => {
-                      const p =
-                        oppPlayer.active && !("faceDown" in oppPlayer.active)
-                          ? oppPlayer.active.print
-                          : 0;
-                      if (p) {
-                        setSelected({ kind: "field", owner: "opp", slot: 0, printId: p });
-                        if (isMobile) {
-                          setSidebarTab("detail");
-                          setMobileSheetOpen(true);
-                        }
-                      }
-                    }}
-                  />
-                </div>
-              )}
+            {(() => {
+              const oppActive = asLiveEntity(oppPlayer.active);
+              const oppCard = oppActive ? catalog[oppActive.print] : undefined;
+              if (!oppActive || !oppCard) return null;
+              const stateProps = getOppSlotProps(0);
+              return (
+                <BattleFieldCard
+                  owner="opp"
+                  slot={0}
+                  entity={oppActive}
+                  card={oppCard}
+                  catalog={catalog}
+                  width={oppActiveW}
+                  isMobile={isMobile}
+                  toolsSuppressed={toolsSuppressed}
+                  validTarget={stateProps.validTarget}
+                  selected={stateProps.selected}
+                  lungeClass={attackAnim === "self" ? "opd-hit-shake" : ""}
+                  tag={stateProps.tag}
+                  onClick={() => handleOppFieldClick(0, oppActive.print)}
+                  onHoverChange={
+                    activeBoardPrompt?.reason === "counter_target"
+                      ? (hovering) => setTransferHoverSlot(hovering ? 0 : null)
+                      : undefined
+                  }
+                />
+              );
+            })()}
           </div>
+
           <div className="table-prizes" data-count={oppPlayer.prizes.filter(Boolean).length}>
             {oppPlayer.prizes.map((has, idx) => (
               <div
@@ -1308,6 +1258,8 @@ export function BattleScreen() {
             ))}
           </div>
         </div>
+
+        {/* Center Seam (preserves exact y=356 desktop / y=416 mobile pass button alignment) */}
         <div className="table-mid">
           {stadiumCard && (
             <div className="table-stadium">
@@ -1315,7 +1267,10 @@ export function BattleScreen() {
                 type="button"
                 className="table-stadium-card"
                 aria-label={`查看竞技场 · ${stadiumCard.name}`}
-                onClick={() => setZoomCard(stadiumCard)}
+                onClick={() => {
+                  setSelected({ kind: "stadium", printId: stadiumCard.printId });
+                  setZoomCard(stadiumCard);
+                }}
               >
                 {isMobile ? (
                   stadiumCard.name
@@ -1323,8 +1278,9 @@ export function BattleScreen() {
                   <CardFace card={stadiumCard} width={62} density="micro" />
                 )}
               </button>
-              {view.stadium?.toolsSuppressed && (
+              {toolsSuppressed && (
                 <span className="table-tool-lock" data-testid="tools-suppressed">
+                  <UiIcon name="lock" size={10} />
                   道具失效
                 </span>
               )}
@@ -1344,6 +1300,7 @@ export function BattleScreen() {
           {turnBadge}
           {!isSpectator && (
             <button
+              type="button"
               className="endbtn"
               data-testid="pass-turn-btn"
               disabled={!passAction}
@@ -1353,6 +1310,8 @@ export function BattleScreen() {
             </button>
           )}
         </div>
+
+        {/* Own Half */}
         <div
           className="table-half own"
           style={{
@@ -1360,27 +1319,18 @@ export function BattleScreen() {
             color: playmat.textColor,
           }}
         >
-          {/* Frosted Drop Zone Hint */}
-          {!controlsLocked && directHandAction && activeHandRef && (
+          {/* Own continuous player lock badge on board (Budew / Frillish / Jellicent ex) */}
+          <div className="board-half-lock self">
+            <PlayerLockBadge locks={selfPlayer.locks} side="self" />
+          </div>
+
+          {/* Frosted Drop Zone Hint for non-targeted playable hand cards */}
+          {!controlsLocked && !activeBoardPrompt && directHandAction && activeHandRef && (
             <button
               type="button"
               data-testid="frosted-drop-zone"
+              className="frosted-drop-zone"
               onClick={() => fireAction(directHandAction)}
-              style={{
-                position: "absolute",
-                top: 8,
-                right: isMobile ? 10 : 20,
-                zIndex: 18,
-                border: "2px dashed var(--mint)",
-                borderRadius: 12,
-                padding: "6px 12px",
-                backgroundColor: "rgba(255,255,255,0.78)",
-                backdropFilter: "blur(6px)",
-                color: "var(--navy)",
-                fontSize: 12,
-                fontWeight: 900,
-                cursor: "pointer",
-              }}
             >
               点击释放打出
             </button>
@@ -1397,66 +1347,77 @@ export function BattleScreen() {
               </div>
             ))}
           </div>
+
           <div className="table-active">
-            {" "}
-            {selfActiveEntity && catalog[selfActiveEntity.print] && (
-              <div
-                className={attackAnim === "self" ? "opd-lunge-up" : ""}
-                data-field-slot={0}
-                data-aiming={drag?.target === 0 && validFieldTargets.has(0)}
-              >
-                <CardFace
-                  card={catalog[selfActiveEntity.print]!}
-                  width={activeW}
-                  density="compact"
-                  validTarget={validFieldTargets.has(0)}
-                  selected={
-                    selected?.kind === "field" && selected.owner === "self" && selected.slot === 0
-                  }
-                  hud={buildHudFromProjectedEntity(catalog, selfActiveEntity, false)}
-                  onClick={() => handleSelfFieldClick(0, selfActiveEntity.print)}
-                />
-              </div>
-            )}
+            {selfActiveEntity &&
+              catalog[selfActiveEntity.print] &&
+              (() => {
+                const stateProps = getSelfSlotProps(0);
+                return (
+                  <BattleFieldCard
+                    owner="self"
+                    slot={0}
+                    entity={selfActiveEntity}
+                    card={catalog[selfActiveEntity.print]!}
+                    catalog={catalog}
+                    width={activeW}
+                    isMobile={isMobile}
+                    toolsSuppressed={toolsSuppressed}
+                    validTarget={stateProps.validTarget}
+                    selected={stateProps.selected}
+                    abilityReady={stateProps.abilityReady}
+                    aiming={stateProps.aiming}
+                    dimmed={stateProps.dimmed}
+                    lungeClass={attackAnim === "self" ? "opd-lunge-up" : ""}
+                    tag={stateProps.tag}
+                    onClick={() => handleSelfFieldClick(0, selfActiveEntity.print)}
+                  />
+                );
+              })()}
           </div>
+
           <div className="table-bench">
             {selfPlayer.bench.map((mon, idx) => {
-              if ("faceDown" in mon) return null;
-              const entry = catalog[mon.print];
+              const live = asLiveEntity(mon);
+              if (!live) return null;
+              const entry = catalog[live.print];
               if (!entry) return null;
               const targetSlot = idx + 1;
+              const stateProps = getSelfSlotProps(targetSlot);
               return (
-                <div
+                <BattleFieldCard
                   key={`sb-${idx}`}
-                  data-field-slot={targetSlot}
-                  data-aiming={drag?.target === targetSlot && validFieldTargets.has(targetSlot)}
-                >
-                  <CardFace
-                    card={entry}
-                    width={benchSize(selfPlayer.bench.length)}
-                    density={isMobile ? "micro" : "compact"}
-                    validTarget={validFieldTargets.has(targetSlot)}
-                    selected={
-                      selected?.kind === "field" &&
-                      selected.owner === "self" &&
-                      selected.slot === targetSlot
-                    }
-                    hud={buildHudFromProjectedEntity(catalog, mon, isMobile)}
-                    onClick={() => handleSelfFieldClick(targetSlot, mon.print)}
-                  />
-                </div>
+                  owner="self"
+                  slot={targetSlot}
+                  entity={live}
+                  card={entry}
+                  catalog={catalog}
+                  width={benchSize(selfPlayer.bench.length)}
+                  isMobile={isMobile}
+                  toolsSuppressed={toolsSuppressed}
+                  validTarget={stateProps.validTarget}
+                  selected={stateProps.selected}
+                  abilityReady={stateProps.abilityReady}
+                  aiming={stateProps.aiming}
+                  dimmed={stateProps.dimmed}
+                  tag={stateProps.tag}
+                  onClick={() => handleSelfFieldClick(targetSlot, live.print)}
+                />
               );
             })}
             {Array.from({ length: Math.max(0, 5 - selfPlayer.bench.length) }, (_, i) => (
               <i key={i} style={{ width: benchSize(5) }} />
             ))}
           </div>
+
           {renderPiles(false)}
+
           {isMobile && (
             <div className="hand-bar">
-              {actionStrip}
+              {quotaStrip}
               <b>手牌 {selfPlayer.handCount}</b>
               <button
+                type="button"
                 data-testid="mobile-battle-drawer-btn"
                 onClick={() => {
                   setSidebarTab("log");
@@ -1464,12 +1425,13 @@ export function BattleScreen() {
                 }}
               >
                 <UiIcon name="log" size={14} />
-                {isSpectator ? "牌面与日志" : "操作与日志"}
+                {isSpectator ? "牌面与日志" : "详情与日志"}
               </button>
             </div>
           )}
+
+          {/* Player Hand */}
           <div className="table-hand">
-            {" "}
             <div
               data-testid="player-hand"
               style={{
@@ -1506,8 +1468,18 @@ export function BattleScreen() {
                   : selfPlayer.hand.map((item, idx) => {
                       const card = catalog[item.print];
                       if (!card) return null;
-                      const isPlayable = playableHandRefs.has(item.ref);
-                      const isSelected = selected?.kind === "hand" && selected.ref === item.ref;
+                      const inCandyStage2Step = mode.kind === "candy" && mode.targetSlot !== null;
+                      const isCandyStage2Pick =
+                        mode.kind === "candy" && candyStage2HandRefs.has(item.ref);
+                      const isPlayable = inCandyStage2Step
+                        ? isCandyStage2Pick
+                        : playableHandRefs.has(item.ref);
+                      const isSelected =
+                        (selected?.kind === "hand" && selected.ref === item.ref) ||
+                        (mode.kind === "candy" &&
+                          (mode.candyRef === item.ref || mode.stage2Ref === item.ref));
+                      const isDimmed =
+                        inCandyStage2Step && !isCandyStage2Pick && item.ref !== mode.candyRef;
 
                       return (
                         <div
@@ -1518,7 +1490,10 @@ export function BattleScreen() {
                           style={{
                             flexShrink: 0,
                             marginLeft: idx ? handStep - handW : 0,
-                            transform: isSelected ? "translateY(-12px) scale(1.05)" : "none",
+                            transform:
+                              isSelected || (inCandyStage2Step && isCandyStage2Pick)
+                                ? "translateY(-12px) scale(1.05)"
+                                : "none",
                             transition: "transform 0.18s ease",
                             zIndex: isSelected ? 20 : idx + 1,
                           }}
@@ -1527,8 +1502,10 @@ export function BattleScreen() {
                             card={card}
                             width={handW}
                             density={isMobile ? "micro" : "compact"}
-                            playable={isPlayable}
+                            playable={isPlayable && !inCandyStage2Step}
+                            validTarget={inCandyStage2Step && isCandyStage2Pick}
                             selected={isSelected}
+                            dimmed={isDimmed}
                             onClick={() => handleSelectHandCard(item.ref, item.print)}
                           />
                         </div>
@@ -1539,8 +1516,58 @@ export function BattleScreen() {
           </div>
           {isMobile && <div className="m-home" />}
         </div>
+
+        {/* Zero-scrim In-Board Overlays (banners, retreat strip, Munkidori connector, context popover) */}
+        <BattleBoardOverlays
+          boardRef={boardRef}
+          isMobile={isMobile}
+          isSpectator={isSpectator}
+          seat={seat}
+          oppSeat={oppSeat}
+          oppName={oppName}
+          envelope={env}
+          catalog={catalog}
+          selfPlayer={selfPlayer}
+          oppPlayer={oppPlayer}
+          legalActions={legalActions}
+          isMyTurn={isMyTurn}
+          mode={mode}
+          selected={selected}
+          activePrompt={activeBoardPrompt}
+          retreatAnalysis={retreatAnalysis}
+          retreatActions={retreatActions}
+          embraceActions={embraceActions}
+          discardPsychicCount={discardPsychicCount}
+          validHandTargetCount={validFieldTargets.size}
+          allocations={allocations}
+          evolveBenchSelected={evolveBenchSelected}
+          transferSourceSlot={transferSourceSlot}
+          transferTargetSlot={transferTargetSlot}
+          transferHoverSlot={transferHoverSlot}
+          otherSeatPending={activeMatch.otherSeatPending}
+          commandPending={commandPending}
+          askAttack={askAttack}
+          onSetMode={setMode}
+          onCancelMode={() => {
+            setMode({ kind: "idle" });
+            setSelected(null);
+          }}
+          onFireAction={fireAction}
+          onRequestConfirmAttack={setConfirmAttack}
+          onSubmitDecision={submitDecision}
+          onResetAllocations={() => setAllocations((prev) => prev.map(() => 0))}
+          onToggleRetreatDiscard={handleToggleRetreatDiscard}
+          onStartRetreat={handleStartRetreat}
+          onOpenMobileInspector={() => {
+            setSidebarTab("detail");
+            setMobileSheetOpen(true);
+          }}
+          onZoomCard={setZoomCard}
+          onSwitchSeat={setActiveSeat}
+        />
       </div>
-      {/* Desktop Right Sidebar */}
+
+      {/* Desktop Right Sidebar (Card Inspector + Attached Details + Log) */}
       {!isMobile && (
         <aside
           data-testid="battle-right-sidebar"
@@ -1558,6 +1585,7 @@ export function BattleScreen() {
             {controls}
             {!isSpectator && (
               <button
+                type="button"
                 data-testid="concede-btn"
                 title="结束并结算"
                 aria-label="结束并结算"
@@ -1576,551 +1604,84 @@ export function BattleScreen() {
               </button>
             )}
           </div>
-          {players}
-          {actionStrip}
-          <section className="table-inspect">
-            {selected ? (
-              renderDetailPanel()
-            ) : hoverPrint && catalog[hoverPrint] && !drag ? (
-              <div style={{ margin: "auto" }}>
-                <CardFace card={catalog[hoverPrint]!} width={202} density="full" />
-              </div>
-            ) : (
-              <button
-                className="link-btn"
-                onClick={() => {
-                  if (selfActiveEntity)
-                    setSelected({
-                      kind: "field",
-                      owner: "self",
-                      slot: 0,
-                      printId: selfActiveEntity.print,
-                    });
-                }}
-              >
-                选择卡牌
-              </button>
-            )}
+          {soloBar}
+          {playersEl}
+          {quotaStrip}
+          <section className="table-inspect">{inspectorEl}</section>
+          <section className="table-log">
+            <BattleLogSection
+              logs={activeMatch.logs}
+              filter={logFilter}
+              onChangeFilter={setLogFilter}
+            />
           </section>
-          <section className="table-log">{logView} </section>
         </aside>
       )}
-      {/* Mobile Bottom Sheet Drawer */}
-      {isMobile && mobileSheetOpen && (
-        <div
-          onClick={() => setMobileSheetOpen(false)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 75,
-            backgroundColor: "rgba(15,25,45,0.5)",
-            display: "flex",
-            alignItems: "flex-end",
-          }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              width: "100%",
-              maxHeight: "76vh",
-              backgroundColor: "var(--surface)",
-              borderRadius: "20px 20px 0 0",
-              display: "flex",
-              flexDirection: "column",
-              overflow: "hidden",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "12px 16px",
-                borderBottom: "1px solid var(--line)",
-              }}
-            >
-              <div style={{ display: "flex", gap: 8 }}>
-                {(["detail", "log"] as const).map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setSidebarTab(t)}
-                    style={{
-                      border: "none",
-                      borderRadius: 8,
-                      padding: "5px 10px",
-                      backgroundColor: sidebarTab === t ? "var(--navy)" : "var(--surface2)",
-                      color: sidebarTab === t ? "#ffffff" : "var(--ink2)",
-                      fontSize: 12.5,
-                      fontWeight: 800,
-                    }}
-                  >
-                    {t === "detail" ? "卡牌操作" : "对局日志"}
-                  </button>
-                ))}
-              </div>
-              <div style={{ display: "flex", gap: 8 }}>
-                {!isSpectator && (
-                  <button
-                    type="button"
-                    onClick={() => setSystem("concede")}
-                    style={{
-                      border: "none",
-                      background: "none",
-                      color: "var(--coral-d)",
-                      fontSize: 12,
-                      fontWeight: 800,
-                    }}
-                  >
-                    结算
-                  </button>
-                )}
-                <button
-                  type="button"
-                  data-testid="mobile-battle-sheet-close"
-                  aria-label="关闭操作面板"
-                  onClick={() => setMobileSheetOpen(false)}
-                  style={{ border: "none", background: "none", color: "var(--ink2)" }}
-                >
-                  <UiIcon name="close" size={18} />
-                </button>
-              </div>
-            </div>
-            <div style={{ padding: 14, overflowY: "auto" }}>
-              {sidebarTab === "detail" ? (
-                renderDetailPanel()
-              ) : (
-                <div className="table-log">{logView}</div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
 
-      {/* Bounded Scrollable Half-Board Strict Cost Discard Tray (e.g. Ultra Ball) */}
-      {costTrayCardRef && requiredCostDiscards > 0 && (
-        <div
-          data-testid="ultra-ball-discard-tray"
-          style={{
-            position: "fixed",
-            left: 0,
-            right: isMobile ? 0 : 300,
-            bottom: 0,
-            maxHeight: "min(48vh, 340px)",
-            zIndex: 80,
-            backgroundColor: "rgba(27, 42, 74, 0.94)",
-            backdropFilter: "blur(10px)",
-            color: "#ffffff",
-            borderRadius: "20px 20px 0 0",
-            display: "flex",
-            flexDirection: "column",
-            overflow: "hidden",
-          }}
-        >
-          <div
-            style={{
-              padding: isMobile ? "10px 12px" : "12px 20px",
-              borderBottom: "1px solid rgba(255,255,255,0.14)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 8,
-              flexShrink: 0,
-            }}
-          >
-            <span style={{ fontSize: 13, fontWeight: 800 }}>
-              选择 {requiredCostDiscards} 张手牌作为弃置代价（{costTrayDiscards.length}/
-              {requiredCostDiscards}）
-            </span>
-            <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
-              <button
-                type="button"
-                onClick={() => {
-                  setCostTrayCardRef(null);
-                  setCostTrayDiscards([]);
-                }}
-                style={{
-                  border: "1px solid rgba(255,255,255,0.28)",
-                  borderRadius: 9,
-                  padding: "6px 12px",
-                  backgroundColor: "transparent",
-                  color: "#ffffff",
-                  fontSize: 12.5,
-                  fontWeight: 700,
-                  cursor: "pointer",
-                }}
-              >
-                取消
-              </button>
-              <button
-                type="button"
-                disabled={!matchingCostAction}
-                onClick={() => {
-                  if (matchingCostAction) {
-                    fireAction(matchingCostAction);
-                    setCostTrayCardRef(null);
-                    setCostTrayDiscards([]);
-                  }
-                }}
-                style={{
-                  border: "none",
-                  borderRadius: 9,
-                  padding: "6px 14px",
-                  backgroundColor: matchingCostAction ? "var(--yellow)" : "rgba(255,255,255,0.2)",
-                  color: matchingCostAction ? "var(--navy)" : "rgba(255,255,255,0.5)",
-                  fontSize: 12.5,
-                  fontWeight: 900,
-                  cursor: matchingCostAction ? "pointer" : "not-allowed",
-                }}
-              >
-                确认弃置并发动
-              </button>
-            </div>
-          </div>
-          <div
-            style={{
-              flex: 1,
-              minHeight: 0,
-              overflowX: isMobile ? "hidden" : "auto",
-              overflowY: isMobile ? "auto" : "hidden",
-              padding: isMobile ? "10px 12px 14px" : "12px 20px 16px",
-            }}
-          >
-            <div
-              style={
-                isMobile
-                  ? { display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }
-                  : {
-                      display: "flex",
-                      flexWrap: "nowrap",
-                      gap: 10,
-                      width: "max-content",
-                      margin: "0 auto",
-                    }
-              }
-            >
-              {(selfPlayer.hand ?? [])
-                .filter((c) => c.ref !== costTrayCardRef)
-                .map((item) => {
-                  const card = catalog[item.print];
-                  if (!card) return null;
-                  const picked = costTrayDiscards.includes(item.ref);
-                  return (
-                    <div
-                      key={item.ref}
-                      style={{
-                        position: "relative",
-                        width: isMobile ? "100%" : 100,
-                        flexShrink: 0,
-                      }}
-                    >
-                      <CardFace
-                        card={card}
-                        width="100%"
-                        density="compact"
-                        selected={picked}
-                        onClick={() =>
-                          setCostTrayDiscards((prev) =>
-                            prev.includes(item.ref)
-                              ? prev.filter((x) => x !== item.ref)
-                              : prev.length < requiredCostDiscards
-                                ? [...prev, item.ref]
-                                : prev,
-                          )
-                        }
-                      />
-                      {picked && (
-                        <span
-                          style={{
-                            position: "absolute",
-                            top: 4,
-                            right: 4,
-                            backgroundColor: "var(--coral)",
-                            color: "#ffffff",
-                            fontSize: 10,
-                            fontWeight: 800,
-                            padding: "1px 6px",
-                            borderRadius: 999,
-                          }}
-                        >
-                          弃置
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-            </div>
-          </div>
-        </div>
-      )}
+      <BattleAuxModals
+        isMobile={isMobile}
+        isSpectator={isSpectator}
+        catalog={catalog}
+        selfPlayer={selfPlayer}
+        logs={activeMatch.logs}
+        logFilter={logFilter}
+        onChangeLogFilter={setLogFilter}
+        sidebarTab={sidebarTab}
+        onChangeSidebarTab={setSidebarTab}
+        mobileSheetOpen={mobileSheetOpen}
+        onCloseMobileSheet={() => setMobileSheetOpen(false)}
+        inspectorEl={inspectorEl}
+        costTrayCardRef={costTrayCardRef}
+        costTrayDiscards={costTrayDiscards}
+        requiredCostDiscards={requiredCostDiscards}
+        matchingCostAction={matchingCostAction}
+        onToggleCostDiscard={(ref) =>
+          setCostTrayDiscards((prev) =>
+            prev.includes(ref)
+              ? prev.filter((x) => x !== ref)
+              : prev.length < requiredCostDiscards
+                ? [...prev, ref]
+                : prev,
+          )
+        }
+        onCancelCostTray={() => {
+          setCostTrayCardRef(null);
+          setCostTrayDiscards([]);
+        }}
+        onConfirmCostTray={(action) => {
+          fireAction(action);
+          setCostTrayCardRef(null);
+          setCostTrayDiscards([]);
+        }}
+        zoneModal={zoneModal}
+        onCloseZoneModal={() => setZoneModal(null)}
+        system={system}
+        confirmAttack={confirmAttack}
+        legalActions={legalActions}
+        animationSpeed={account.settings.animationSpeed}
+        askAttack={askAttack}
+        aim={aim}
+        onSetSystem={setSystem}
+        onClearSystemAndAttack={() => {
+          setSystem(null);
+          setConfirmAttack(null);
+        }}
+        onToggleFastAnim={(fast) => updateSettings({ animationSpeed: fast ? "fast" : "standard" })}
+        onToggleAskAttack={setAskAttack}
+        onToggleAim={setAim}
+        onConcede={concedeMatch}
+        onFireAction={fireAction}
+        onZoomCard={setZoomCard}
+      />
 
-      {/* Retreat Destination & Energy Payment Picker Modal */}
-      {retreatModalOpen && retreatActions.length > 0 && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="选择撤退目标与弃置能量"
-          data-testid="retreat-picker-modal"
-          onClick={() => setRetreatModalOpen(false)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 88,
-            backgroundColor: "rgba(15,25,45,0.68)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: 16,
-          }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              width: "min(94vw, 520px)",
-              maxHeight: "82vh",
-              backgroundColor: "var(--surface)",
-              borderRadius: 20,
-              padding: 18,
-              overflowY: "auto",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                marginBottom: 12,
-              }}
-            >
-              <h3 style={{ margin: 0, fontSize: 16, fontWeight: 900 }}>
-                选择撤退方案（换上备战宝可梦并支付能量）
-              </h3>
-              <button
-                type="button"
-                aria-label="关闭撤退选择"
-                onClick={() => setRetreatModalOpen(false)}
-                style={{ border: "none", background: "none", cursor: "pointer" }}
-              >
-                <UiIcon name="close" size={18} />
-              </button>
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {retreatActions.map((act, idx) => {
-                const targetMon = selfPlayer.bench[act.bench];
-                const targetName =
-                  targetMon && !("faceDown" in targetMon)
-                    ? (catalog[targetMon.print]?.name ?? `备战 #${act.bench + 1}`)
-                    : `备战 #${act.bench + 1}`;
-                const discardNames = act.discard.map((attIdx) => {
-                  const pid = selfActiveEntity?.attachments[attIdx];
-                  return pid
-                    ? (catalog[pid]?.name ?? `能量 #${attIdx + 1}`)
-                    : `能量 #${attIdx + 1}`;
-                });
-                return (
-                  <button
-                    key={`retreat-opt-${idx}`}
-                    type="button"
-                    onClick={() => fireAction(act)}
-                    style={{
-                      border: "1.5px solid var(--line)",
-                      borderRadius: 12,
-                      padding: "10px 14px",
-                      backgroundColor: "var(--surface2)",
-                      textAlign: "left",
-                      cursor: "pointer",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      gap: 10,
-                    }}
-                  >
-                    <div>
-                      <div style={{ fontSize: 13.5, fontWeight: 800, color: "var(--navy)" }}>
-                        换上备战位 {act.bench + 1} · {targetName}
-                      </div>
-                      <div style={{ fontSize: 11.5, color: "var(--ink2)", marginTop: 2 }}>
-                        {discardNames.length > 0
-                          ? `弃置能量：${discardNames.join(" + ")}`
-                          : "免费撤退（无需弃置能量）"}
-                      </div>
-                    </div>
-                    <UiIcon name="arrow-right" size={16} color="var(--blue)" />
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Discard Pile Inspector Modal */}
-      {zoneModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={zoneModal.title}
-          onClick={() => setZoneModal(null)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 88,
-            backgroundColor: "rgba(15,25,45,0.7)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: 16,
-          }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              width: "min(94vw, 640px)",
-              maxHeight: "82vh",
-              backgroundColor: "var(--surface)",
-              borderRadius: 20,
-              padding: 18,
-              overflowY: "auto",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                marginBottom: 14,
-              }}
-            >
-              <h3 style={{ margin: 0, fontSize: 16, fontWeight: 900 }}>
-                {zoneModal.title} ({zoneModal.prints.length})
-              </h3>
-              <button
-                type="button"
-                aria-label={zoneModal.title.endsWith("放逐区") ? "关闭放逐区" : "关闭弃牌堆"}
-                onClick={() => setZoneModal(null)}
-                style={{ border: "none", background: "none", cursor: "pointer" }}
-              >
-                <UiIcon name="close" size={18} />
-              </button>
-            </div>
-            {zoneModal.prints.length === 0 ? (
-              <p style={{ color: "var(--ink2)", fontSize: 13 }}>该区域暂无卡牌。</p>
-            ) : (
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: isMobile ? "repeat(3, 1fr)" : "repeat(5, 1fr)",
-                  gap: 10,
-                }}
-              >
-                {zoneModal.prints.map((pid, idx) => {
-                  const card = catalog[pid];
-                  if (!card) return null;
-                  return (
-                    <CardFace
-                      key={`${pid}-${idx}`}
-                      card={card}
-                      width="100%"
-                      density="compact"
-                      onClick={() => setZoomCard(card)}
-                    />
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {(system || confirmAttack) && (
-        <div
-          className="notice-shade"
-          onClick={() => {
-            setSystem(null);
-            setConfirmAttack(null);
-          }}
-        >
-          <section
-            role="dialog"
-            aria-modal="true"
-            className="card-box battle-system"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="box-hd">
-              <h3>
-                {system === "settings"
-                  ? "对战设置"
-                  : system === "concede"
-                    ? "确认结束并结算？"
-                    : "确认使用招式？"}
-              </h3>
-              <button
-                aria-label="关闭"
-                className="ico-btn"
-                onClick={() => {
-                  setSystem(null);
-                  setConfirmAttack(null);
-                }}
-              >
-                <UiIcon name="close" />
-              </button>
-            </div>
-            {system === "settings" ? (
-              <>
-                <label>
-                  快速动画
-                  <input
-                    type="checkbox"
-                    checked={account.settings.animationSpeed === "fast"}
-                    onChange={(e) =>
-                      updateSettings({ animationSpeed: e.target.checked ? "fast" : "standard" })
-                    }
-                  />
-                </label>
-                <label>
-                  招式二次确认
-                  <input
-                    type="checkbox"
-                    checked={askAttack}
-                    onChange={(e) => setAskAttack(e.target.checked)}
-                  />
-                </label>
-                <label>
-                  拖动瞄准线
-                  <input type="checkbox" checked={aim} onChange={(e) => setAim(e.target.checked)} />
-                </label>
-              </>
-            ) : (
-              <div className="res-acts">
-                <button
-                  className="btn btn-ghost"
-                  onClick={() => {
-                    setSystem(null);
-                    setConfirmAttack(null);
-                  }}
-                >
-                  取消
-                </button>
-                <button
-                  className="btn btn-y"
-                  data-testid="confirm-battle-action"
-                  onClick={() => {
-                    if (system === "concede" && !isSpectator) concedeMatch();
-                    else if (confirmAttack && legalActions.includes(confirmAttack))
-                      fireAction(confirmAttack);
-                    setConfirmAttack(null);
-                    setSystem(null);
-                  }}
-                >
-                  {system === "concede" ? "确认投降" : "使用招式"}
-                </button>
-              </div>
-            )}
-          </section>
-        </div>
-      )}
+      {/* Board Peek Control for remaining off-board modals (deck/discard search, prize, copy_attack) */}
       {canPeek && (
-        <button className="peek-button" data-testid="peek-board" onClick={() => setPeek(!peek)}>
+        <button
+          type="button"
+          className="peek-button"
+          data-testid="peek-board"
+          onClick={() => setPeek(!peek)}
+        >
           {peek ? "返回选择" : "查看场上"}
         </button>
       )}
@@ -2136,7 +1697,8 @@ export function BattleScreen() {
           }}
         />
       )}
-      {/* Live Engine Prompt Modals (never shown to spectators or when paused on unresolved ruling) */}
+
+      {/* Off-board Prompt Modals (board-direct prompts are handled zero-scrim above) */}
       {!controlsLocked && (
         <div hidden={peek && canPeek}>
           <BattlePromptModals
@@ -2144,7 +1706,8 @@ export function BattleScreen() {
             envelope={env}
             cardBackId={account.cosmetics.cardBackId}
             isMobile={isMobile}
-            onSubmitDecision={(dec) => void dispatchBattleDecision(seat, dec)}
+            boardDirectHandled
+            onSubmitDecision={submitDecision}
           />
         </div>
       )}

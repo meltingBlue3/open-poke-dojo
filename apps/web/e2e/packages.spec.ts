@@ -133,7 +133,11 @@ test("package mirror retries a lost start, resumes on reload and ends after five
     await expect(page.getByTestId("pass-turn-btn")).toBeEnabled();
     if (turn <= 2) {
       await page.getByTestId("player-hand").locator('[data-card-print-id="1"]').last().click();
-      await submit(page, "action-target-attach-0");
+      const [attachResp] = await Promise.all([
+        page.waitForResponse((r) => r.url().includes("/commands?as=")),
+        page.locator('[data-field-slot="0"] [data-card-print-id]').click(),
+      ]);
+      expect((await attachResp.json()).status).toBe("accepted");
       await expect(page.getByTestId("pass-turn-btn")).toBeEnabled();
     }
     if (turn === 2) {

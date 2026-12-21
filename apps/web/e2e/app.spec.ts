@@ -279,17 +279,30 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
       }
     }
 
-    // Try playing a Basic or attaching Energy
+    // Verify prominent Solo Mirror bar, accurate turn quota strip, and in-board Active context popover
+    await expect(page.getByTestId("solo-mirror-bar")).toBeVisible();
+    await expect(page.getByTestId("solo-auto-switch-toggle")).toBeChecked();
+    await expect(page.getByTestId("quota-attach")).toHaveAttribute(
+      "data-quota-status",
+      "available",
+    );
+    await page.locator('[data-field-slot="0"] [data-card-print-id]').click();
+    await expect(page.getByTestId("field-action-popover")).toBeVisible();
+    await expect(page.getByTestId("retreat-btn")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("field-action-popover")).toHaveCount(0);
+
+    // Try playing a Basic or attaching Energy via board-direct targeting
     const playableHandCard = page.getByTestId("player-hand").locator(".opd-playable-glow").first();
     if ((await playableHandCard.count()) > 0) {
       await playableHandCard.scrollIntoViewIfNeeded();
       await playableHandCard.click();
       const playBasicBtn = page.getByTestId("action-play-basic-btn");
-      const attachActiveBtn = page.getByTestId("action-target-attach-0");
+      const activeTarget = page.locator('[data-field-slot="0"] .opd-target-pulse');
       if (await playBasicBtn.isVisible().catch(() => false)) {
         await playBasicBtn.click();
-      } else if (await attachActiveBtn.isVisible().catch(() => false)) {
-        await attachActiveBtn.click();
+      } else if (await activeTarget.isVisible().catch(() => false)) {
+        await activeTarget.click();
       }
       const mobileClose = page.getByTestId("mobile-battle-sheet-close");
       if (await mobileClose.isVisible().catch(() => false)) {
@@ -373,24 +386,31 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
         if (await enabledSlot.isVisible().catch(() => false)) await enabledSlot.click();
         continue;
       }
-      const promoteModal = page.getByTestId("promote-modal");
-      if (await promoteModal.isVisible().catch(() => false)) {
-        await promoteModal.locator("[data-card-print-id]").first().click();
+      const promoteBanner = page.locator(
+        '[data-testid="board-prompt-banner"][data-prompt-kind="promote"]',
+      );
+      if (await promoteBanner.isVisible().catch(() => false)) {
+        await page.locator("[data-field-slot] .opd-target-pulse").first().click();
         continue;
       }
 
       if (await passBtn.isEnabled().catch(() => false)) {
         const turnBefore = Number((await battleScreen.getAttribute("data-battle-turn")) ?? "0");
-        // Try attacking first if an attack is enabled (desktop sidebar or mobile drawer)
+        // Try attacking via in-board context popover if an attack is enabled
         if (!isMobile) {
-          const enabledAttack = page
-            .locator("[data-testid^='attack-btn-']:not([disabled])")
-            .first();
-          if (await enabledAttack.isVisible().catch(() => false)) {
-            await enabledAttack.click();
-            humanTurnsCompleted += 1;
-            await page.waitForTimeout(240);
-            continue;
+          const activeCard = page.locator('[data-field-slot="0"] [data-card-print-id]');
+          if (await activeCard.isVisible().catch(() => false)) {
+            await activeCard.click();
+            const enabledAttack = page
+              .locator("[data-testid^='attack-btn-']:not([disabled])")
+              .first();
+            if (await enabledAttack.isVisible().catch(() => false)) {
+              await enabledAttack.click();
+              humanTurnsCompleted += 1;
+              await page.waitForTimeout(240);
+              continue;
+            }
+            await page.keyboard.press("Escape");
           }
         }
         await passBtn.click();
@@ -407,7 +427,7 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
               ) {
                 return "ended";
               }
-              if (await promoteModal.isVisible().catch(() => false)) return "prompt";
+              if (await promoteBanner.isVisible().catch(() => false)) return "prompt";
               if (await prizeModal.isVisible().catch(() => false)) return "prompt";
               // A knockout can unmount the board between the result check and this read.
               // Take both attributes together without waiting for a removed board to reappear.
@@ -432,9 +452,9 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
         ) {
           break;
         }
-        // If a promote or prize modal appeared, let the next iteration resolve it
+        // If a promote or prize prompt appeared, let the next iteration resolve it
         if (
-          (await promoteModal.isVisible().catch(() => false)) ||
+          (await promoteBanner.isVisible().catch(() => false)) ||
           (await prizeModal.isVisible().catch(() => false))
         ) {
           continue;

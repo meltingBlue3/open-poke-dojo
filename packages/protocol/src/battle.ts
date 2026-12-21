@@ -181,13 +181,18 @@ const entity = z.union([
     print: PrintId,
     hp: n,
     maxHp: n,
+    retreatCost: n.default(0),
     energyUnits: energy.array().min(1).array(),
+    attachmentEnergyUnits: n.array().default([]),
     statuses: z.enum(["sleep", "paralysis", "confusion", "poison", "burn"]).array(),
     conditions: object({
       poison: n.nullable(),
       burn: n.nullable(),
       exclusive: z.enum(["sleep", "paralysis", "confusion"]).nullable(),
     }),
+    cannotAttack: bool.default(false),
+    cannotRetreat: bool.default(false),
+    weaknessOverride: object({ attribute: energy, factor: n }).nullable().default(null),
     roles: z
       .enum(["pokemon", "trainer", "basic_energy", "special_energy", "pokemon_tool", "stadium"])
       .array(),
@@ -204,9 +209,13 @@ const player = object({
   prizes: bool.array(),
   discard: PrintId.array(),
   lostZone: PrintId.array(),
+  attached: bool.default(false),
+  retreated: bool.default(false),
   supporterUsed: bool,
   vstarUsed: bool,
   stadiumPlayed: bool,
+  stadiumUsed: bool.default(false),
+  locks: object({ items: bool, tools: bool }).default({ items: false, tools: false }),
   personalTurns: n,
 });
 const publicRole = z.enum(["spectator", "public_replay"]);
@@ -251,6 +260,22 @@ export const ObserverViewSchema = object({
   result: object({ winner, reason: z.enum(["ordinary", "deck_out"]) }).nullable(),
   players: object({ A: player, B: player }),
   prompt: PromptSchema.nullable(),
+  promptMeta: object({
+    sourcePrint: PrintId.optional(),
+    targetSeat: seat.optional(),
+    reason: Id.optional(),
+    transferFrom: n.optional(),
+    transferTo: n.optional(),
+  })
+    .transform((m) => ({
+      ...(m.sourcePrint === undefined ? {} : { sourcePrint: m.sourcePrint }),
+      ...(m.targetSeat === undefined ? {} : { targetSeat: m.targetSeat }),
+      ...(m.reason === undefined ? {} : { reason: m.reason }),
+      ...(m.transferFrom === undefined ? {} : { transferFrom: m.transferFrom }),
+      ...(m.transferTo === undefined ? {} : { transferTo: m.transferTo }),
+    }))
+    .nullable()
+    .default(null),
   viewing: PrintId.array().nullable(),
   provisionalCoins: bool.array().nullable(),
   signs: object({ round: n, A: sign, B: sign, winner: seat.nullable() }).array(),
@@ -310,6 +335,7 @@ export const BattleViewEnvelopeSchema = object({
         (self === v.current && prompt?.kind === "resolve" && prompt.reason === "reroll")) &&
       (["A", "B"] as const).every((s) => (v.players[s].hand !== null) === (s === self)) &&
       (!prompt || prompt.seat === self) &&
+      (v.promptMeta === null || Boolean(prompt)) &&
       JSON.stringify(v.prompt) === JSON.stringify(prompt) &&
       JSON.stringify(v.actions) === JSON.stringify(legalActions) &&
       (self !== null || (!legalActions.length && !v.viewing && !v.provisionalCoins))

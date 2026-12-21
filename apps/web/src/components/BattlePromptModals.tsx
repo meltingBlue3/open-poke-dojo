@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import type { Decision, PlayerPrompt, SeatId } from "@open-poke-dojo/engine";
-import { useBattleSession } from "../services/battleSession";
-import type { BattleCatalog } from "../utils/battleHud";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
-import { CardBackSvg, CardFace, UiIcon } from "@open-poke-dojo/ui";
+import { CardBackSvg, CardFace, EnergyIcon, UiIcon } from "@open-poke-dojo/ui";
+import { useBattleSession } from "../services/battleSession";
+import { buildHudFromProjectedEntity, type BattleCatalog } from "../utils/battleHud";
+import { isBoardDirectPrompt, resolvePromptTarget } from "./battle/battleTypes";
 
 export interface BattlePromptModalsProps {
   seat: SeatId;
   envelope: BattleViewEnvelope;
   cardBackId: string;
   isMobile: boolean;
+  /** When true (live BattleScreen), board-direct prompts render on the board with zero scrim. */
+  boardDirectHandled?: boolean;
   onSubmitDecision: (decision: Decision) => void;
 }
 
@@ -48,49 +51,9 @@ function resolveTargetLabel(
   envelope: BattleViewEnvelope,
   forceOpponentBench = false,
 ): string {
-  const selfPlayer = envelope.view.players[seat];
-  const oppSeat: SeatId = seat === "A" ? "B" : "A";
-  const oppPlayer = envelope.view.players[oppSeat];
-
-  // Format 1: explicit A:bench:0 style
-  const colonMatch = /^(A|B):(active|bench):(\d+)$/.exec(targetRef);
-  if (colonMatch) {
-    const s = colonMatch[1] as SeatId;
-    const zone = colonMatch[2];
-    const idx = Number(colonMatch[3]);
-    const p = s === seat ? selfPlayer : oppPlayer;
-    const mon = zone === "active" ? p.active : p.bench[idx];
-    const name = mon && !("faceDown" in mon) ? (catalog[mon.print]?.name ?? "宝可梦") : "宝可梦";
-    const hpText = mon && !("faceDown" in mon) ? `（剩余 HP ${mon.hp}）` : "";
-    return `${s === seat ? "我方" : "对手"} ${zone === "active" ? "战斗场" : `备战 ${idx + 1}`} · ${name}${hpText}`;
-  }
-
-  // Format 2: engine opaque ref `${actor}-${generation}-${boardIndex}`
-  const dashMatch = /^(A|B)-\d+-(\d+)$/.exec(targetRef);
-  if (dashMatch) {
-    const boardIdx = Number(dashMatch[2]);
-    const sides = envelope.view.staging.map((s) => catalog[s.print]?.switchSide);
-    const targetsOpponent = envelope.prompt?.targetSeat
-      ? envelope.prompt.targetSeat === oppSeat
-      : forceOpponentBench ||
-        sides.includes("opponent") ||
-        (envelope.view.current === seat &&
-          !sides.includes("self") &&
-          boardIdx > 0 &&
-          oppPlayer.bench.length >= boardIdx &&
-          selfPlayer.bench.length < boardIdx);
-    const sidePlayer = targetsOpponent ? oppPlayer : selfPlayer;
-    const sideLabel = targetsOpponent ? "对手" : "我方";
-    const mon = boardIdx === 0 ? sidePlayer.active : sidePlayer.bench[boardIdx - 1];
-    if (mon && !("faceDown" in mon)) {
-      const name = catalog[mon.print]?.name ?? `卡牌 #${mon.print}`;
-      const slotName = boardIdx === 0 ? "战斗场" : `备战位 ${boardIdx}`;
-      return `${sideLabel} ${slotName} · ${name}（剩余 HP ${mon.hp}）`;
-    }
-    return `${sideLabel} ${boardIdx === 0 ? "战斗场" : `备战位 ${boardIdx}`}`;
-  }
-
-  return targetRef;
+  return (
+    resolvePromptTarget(catalog, targetRef, seat, envelope, forceOpponentBench)?.label ?? targetRef
+  );
 }
 
 export function BattlePromptModals({
@@ -98,9 +61,10 @@ export function BattlePromptModals({
   envelope,
   cardBackId,
   isMobile,
+  boardDirectHandled = false,
   onSubmitDecision,
 }: BattlePromptModalsProps) {
-  const { catalog } = useBattleSession();
+  const { catalog, setZoomCard } = useBattleSession();
   const prompt: PlayerPrompt | null = envelope.prompt;
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const [search, setSearch] = useState("");
@@ -129,12 +93,13 @@ export function BattlePromptModals({
 
   // Focus mandatory prompt dialog on appearance; mandatory engine prompts never dismiss on Escape.
   useEffect(() => {
-    if (prompt && prompt.seat === seat) {
+    if (prompt && prompt.seat === seat && !(boardDirectHandled && isBoardDirectPrompt(prompt))) {
       dialogRef.current?.focus();
     }
-  }, [prompt, seat]);
+  }, [prompt, seat, boardDirectHandled]);
 
   if (!prompt || prompt.seat !== seat) return null;
+  if (boardDirectHandled && isBoardDirectPrompt(prompt)) return null;
 
   const selfPlayer = envelope.view.players[seat];
 
@@ -263,9 +228,10 @@ export function BattlePromptModals({
     );
   }
 
-  // 2. Promote Bench Pokemon to Active
+  // 2. Fallback Promote modal (standalone only; live board handles promote directly with full HUD)
   if (prompt.kind === "promote") {
     const legalBench = new Set(prompt.options.map(Number));
+    const toolsSuppressed = Boolean(envelope.view.stadium?.toolsSuppressed);
     return (
       <div
         role="dialog"
@@ -310,6 +276,7 @@ export function BattlePromptModals({
                   width={isMobile ? 84 : 112}
                   density="compact"
                   validTarget
+                  hud={buildHudFromProjectedEntity(catalog, mon, false, toolsSuppressed)}
                   onClick={() => onSubmitDecision({ kind: "promote", bench: idx })}
                 />
               );
@@ -320,7 +287,7 @@ export function BattlePromptModals({
     );
   }
 
-  // 3. Select Cards (Bounded scrollable half-board hand tray vs Full Deck / Discard / Bench Modal)
+  // 3. Select Cards: Hand tray | Compact look_top showcase strip | Full Deck / Discard search
   if (prompt.kind === "select_cards") {
     const minReq = prompt.exact ?? prompt.min ?? 0;
     const maxAllowed = prompt.exact ?? prompt.max;
@@ -367,7 +334,6 @@ export function BattlePromptModals({
             outline: "none",
           }}
         >
-          {/* Pinned Header */}
           <div
             style={{
               padding: isMobile ? "10px 14px" : "12px 22px",
@@ -400,7 +366,6 @@ export function BattlePromptModals({
               确认选择
             </button>
           </div>
-          {/* Independently Scrollable Card Row / Grid */}
           <div
             style={{
               flex: 1,
@@ -467,7 +432,7 @@ export function BattlePromptModals({
       );
     }
 
-    // Resolve non-hand zone cards strictly from candidates OR observer's own visible zone (NEVER fabricate print 32001).
+    // Resolve non-hand zone cards strictly from candidates OR observer's own visible zone.
     const candidates: { searchRef: string; print: number | null; fallbackLabel: string }[] =
       prompt.candidates
         ? prompt.candidates.map((c) => ({
@@ -494,6 +459,143 @@ export function BattlePromptModals({
             };
           });
 
+    // 3b. Compact centered look_top card showcase strip (e.g. Drakloak "侦察指令": look 2, pick 1)
+    if (prompt.filterDesc === "look_top") {
+      const sourcePrint = envelope.view.promptMeta?.sourcePrint;
+      const sourceName = sourcePrint ? catalog[sourcePrint]?.name : undefined;
+      const pickedRef = selectedStrings[0] ?? null;
+      const legalSet = new Set(prompt.options.map(String));
+      const handleLookTopClick = (ref: string) => {
+        if (!legalSet.has(ref)) return;
+        if (pickedRef === ref && maxAllowed === 1) {
+          onSubmitDecision({ kind: "select_cards", cards: [ref] });
+          return;
+        }
+        setSelectedStrings([ref]);
+      };
+
+      return (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="查看牌库顶"
+          data-testid="look-top-strip"
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 85,
+            backgroundColor: "rgba(15, 25, 45, 0.48)",
+            backdropFilter: "blur(4px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 16,
+          }}
+        >
+          <div
+            ref={dialogRef}
+            tabIndex={-1}
+            className="look-top-panel"
+            style={{
+              width: "min(94vw, 448px)",
+              backgroundColor: "var(--surface)",
+              borderRadius: 22,
+              padding: isMobile ? 16 : 22,
+              boxShadow: "0 20px 48px rgba(15,25,45,0.34)",
+              outline: "none",
+              textAlign: "center",
+            }}
+          >
+            <h3 style={{ margin: 0, fontSize: 16.5, fontWeight: 900, color: "var(--navy)" }}>
+              {sourceName ? `${sourceName} · ` : ""}查看牌库顶 {candidates.length} 张
+            </h3>
+            <p style={{ margin: "5px 0 16px", fontSize: 12, color: "var(--ink2)" }}>
+              点选 1 张加入手牌，另一张将放回牌库底
+            </p>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                gap: isMobile ? 14 : 22,
+                alignItems: "flex-start",
+              }}
+            >
+              {candidates.map((cand) => {
+                const card = cand.print !== null ? catalog[cand.print] : undefined;
+                const picked = pickedRef === cand.searchRef;
+                const otherPicked = pickedRef !== null && !picked;
+                const legal = legalSet.has(cand.searchRef);
+                return (
+                  <div
+                    key={cand.searchRef}
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      gap: 8,
+                    }}
+                  >
+                    {card ? (
+                      <CardFace
+                        card={card}
+                        width={isMobile ? 132 : 168}
+                        density="full"
+                        playable={legal && !picked}
+                        selected={picked}
+                        dimmed={otherPicked}
+                        onClick={legal ? () => handleLookTopClick(cand.searchRef) : undefined}
+                      />
+                    ) : (
+                      <button type="button" onClick={() => handleLookTopClick(cand.searchRef)}>
+                        {cand.fallbackLabel}
+                      </button>
+                    )}
+                    <span
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: 800,
+                        padding: "3px 10px",
+                        borderRadius: 999,
+                        backgroundColor: picked
+                          ? "#def7ec"
+                          : otherPicked
+                            ? "var(--surface2)"
+                            : "transparent",
+                        color: picked ? "#087d56" : "var(--ink2)",
+                      }}
+                    >
+                      {picked ? "加入手牌" : otherPicked ? "放回牌库底" : (card?.name ?? "")}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              data-testid="look-top-confirm-btn"
+              disabled={!validCount}
+              onClick={() => onSubmitDecision({ kind: "select_cards", cards: selectedStrings })}
+              style={{
+                marginTop: 16,
+                width: "100%",
+                border: "none",
+                borderRadius: 12,
+                padding: "11px 16px",
+                backgroundColor: validCount ? "var(--yellow)" : "var(--line)",
+                color: validCount ? "var(--navy)" : "var(--ink3)",
+                fontWeight: 900,
+                fontSize: 14,
+                cursor: validCount ? "pointer" : "not-allowed",
+              }}
+            >
+              {validCount ? "确认加入手牌（其余放回牌库底）" : "请先点击选择 1 张卡牌"}
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    // 3c. Full Deck / Discard Search Modal
     const { title, confirm } = selectionLabels(prompt);
     const legalRefs = new Set(prompt.options.map(String));
     const usedBuckets = new Set(
@@ -564,11 +666,7 @@ export function BattlePromptModals({
               </h3>
               <div style={{ fontSize: 12, color: "var(--ink2)", marginTop: 2 }}>
                 已选 {selectedStrings.length} 张 ·{" "}
-                {prompt.filterDesc === "look_top"
-                  ? "所选卡加入手牌，其余放回牌库底"
-                  : prompt.filterDesc === "one_per_category"
-                    ? "每类最多选 1 张"
-                    : "确认后将自动结算"}
+                {prompt.filterDesc === "one_per_category" ? "每类最多选 1 张" : "确认后将自动结算"}
               </div>
             </div>
             <button
@@ -608,7 +706,12 @@ export function BattlePromptModals({
                 onChange={(e) => setSearch(e.target.value)}
               />
               {["all", "pokemon", "trainer", "energy"].map((id, i) => (
-                <button key={id} aria-pressed={category === id} onClick={() => setCategory(id)}>
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={category === id}
+                  onClick={() => setCategory(id)}
+                >
                   {["全部", "宝可梦", "训练家", "能量"][i]}
                 </button>
               ))}
@@ -699,7 +802,7 @@ export function BattlePromptModals({
     );
   }
 
-  // 4. Select Target (human-readable Pokémon name/slot/HP resolved from observer view)
+  // 4. Fallback Select Target modal (standalone only; live board uses zero-scrim direct targeting)
   if (prompt.kind === "select_target") {
     const title = (prompt.reason && REASON_LABELS[prompt.reason]) || "选择效果目标";
     return (
@@ -763,7 +866,7 @@ export function BattlePromptModals({
     );
   }
 
-  // 5. Allocate Damage Counters (human-readable opponent bench Pokémon names & HP)
+  // 5. Fallback Allocate Counters modal (standalone only; live board allocates in-place on cards)
   if (prompt.kind === "allocate_counters") {
     const total = prompt.total ?? 1;
     const used = allocations.reduce((a, b) => a + b, 0);
@@ -894,7 +997,215 @@ export function BattlePromptModals({
     );
   }
 
-  // 6. Interactive choose_order / rps / overflow / resolve (with viewing & provisionalCoins) / choose_option
+  // 6. Rich Copy Attack Modal (Mew ex "基因侵入") with Opponent CardFace + Cost/Damage/Text
+  if (prompt.kind === "resolve" && prompt.reason === "copy_attack") {
+    const oppActive = envelope.view.players[seat === "A" ? "B" : "A"].active;
+    const oppMon = oppActive && !("faceDown" in oppActive) ? oppActive : null;
+    const oppCard = oppMon ? catalog[oppMon.print] : undefined;
+    const attackSlots = oppCard?.attacksSummary ?? [];
+
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="基因侵入 · 选择复制招式"
+        data-testid="copy-attack-modal"
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 85,
+          backgroundColor: "rgba(15,25,45,0.68)",
+          backdropFilter: "blur(5px)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 16,
+        }}
+      >
+        <div
+          ref={dialogRef}
+          tabIndex={-1}
+          style={{
+            width: "min(95vw, 580px)",
+            maxHeight: "86vh",
+            overflowY: "auto",
+            backgroundColor: "var(--surface)",
+            borderRadius: 22,
+            padding: isMobile ? 16 : 22,
+            outline: "none",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+              marginBottom: 14,
+            }}
+          >
+            <div>
+              <h3 style={{ margin: 0, fontSize: 17, fontWeight: 900, color: "var(--navy)" }}>
+                基因侵入 · 选择要借用的招式
+              </h3>
+              <div style={{ fontSize: 12, color: "var(--ink2)", marginTop: 2 }}>
+                免费借用对手战斗宝可梦的 1 个招式，无需支付原招式能量费用
+              </div>
+            </div>
+            <span
+              style={{
+                flexShrink: 0,
+                fontSize: 11,
+                fontWeight: 800,
+                padding: "4px 9px",
+                borderRadius: 999,
+                backgroundColor: "#def7ec",
+                color: "#087d56",
+              }}
+            >
+              免费借用
+            </span>
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              flexDirection: isMobile ? "column" : "row",
+              gap: 16,
+              alignItems: isMobile ? "center" : "flex-start",
+            }}
+          >
+            {oppCard && (
+              <div
+                style={{
+                  flexShrink: 0,
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: 6,
+                }}
+              >
+                <CardFace
+                  card={oppCard}
+                  width={isMobile ? 116 : 154}
+                  density="full"
+                  onClick={() => setZoomCard?.(oppCard)}
+                />
+                {oppMon && (
+                  <span style={{ fontSize: 11.5, fontWeight: 800, color: "var(--ink2)" }}>
+                    {oppCard.name} · HP {oppMon.hp}/{oppMon.maxHp ?? oppCard.hp}
+                  </span>
+                )}
+              </div>
+            )}
+
+            <div
+              style={{ flex: 1, width: "100%", display: "flex", flexDirection: "column", gap: 10 }}
+            >
+              {prompt.options.map((opt, idx) => {
+                const atk = attackSlots.find((a) => a.id === String(opt));
+                const name = atk?.name ?? `招式 ${idx + 1}`;
+                const damage = atk?.damage ?? 0;
+                const cost = atk?.cost ?? [];
+                const text = atk?.text && atk.text !== name ? atk.text : "";
+
+                return (
+                  <button
+                    key={`${String(opt)}-${idx}`}
+                    type="button"
+                    data-testid={`copy-attack-${idx}`}
+                    onClick={() => onSubmitDecision({ kind: "resolve", index: idx })}
+                    className="copy-attack-option"
+                    style={{
+                      border: "1.5px solid var(--line)",
+                      borderRadius: 14,
+                      padding: "12px 14px",
+                      backgroundColor: "var(--surface2)",
+                      cursor: "pointer",
+                      textAlign: "left",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 6,
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 8,
+                      }}
+                    >
+                      <div
+                        style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}
+                      >
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 2,
+                            opacity: 0.85,
+                          }}
+                          title="原招式能量费用（免费借用）"
+                        >
+                          {cost.length === 0 ? (
+                            <span
+                              style={{
+                                fontSize: 10,
+                                fontWeight: 800,
+                                padding: "1px 5px",
+                                borderRadius: 999,
+                                backgroundColor: "var(--line)",
+                                color: "var(--navy)",
+                              }}
+                            >
+                              0费
+                            </span>
+                          ) : (
+                            cost.map((c, ci) => (
+                              <EnergyIcon key={`${String(opt)}-e-${ci}`} code={c} size={15} />
+                            ))
+                          )}
+                        </span>
+                        <strong style={{ fontSize: 15, color: "var(--navy)" }}>{name}</strong>
+                      </div>
+                      <span
+                        style={{
+                          fontSize: 17,
+                          fontWeight: 900,
+                          color: damage > 0 ? "var(--coral-d)" : "var(--ink3)",
+                          flexShrink: 0,
+                        }}
+                      >
+                        {damage > 0 ? damage : "—"}
+                      </span>
+                    </div>
+                    {text && (
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: 12,
+                          lineHeight: 1.45,
+                          color: "var(--ink2)",
+                        }}
+                      >
+                        {text}
+                      </p>
+                    )}
+                    <div style={{ fontSize: 11, fontWeight: 700, color: "#087d56" }}>
+                      免费借用此招式 · 点击立即发动
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 7. Interactive choose_order / rps / overflow / resolve (borrow/reroll/etc.) / choose_option
   const moveOrderItem = (index: number, delta: -1 | 1) => {
     setOrderedOptions((prev) => {
       const target = index + delta;
@@ -907,12 +1218,6 @@ export function BattlePromptModals({
     });
   };
 
-  const copyAttack = prompt.kind === "resolve" && prompt.reason === "copy_attack";
-  const opponent = envelope.view.players[seat === "A" ? "B" : "A"].active;
-  const attackSlots =
-    copyAttack && opponent && !("faceDown" in opponent)
-      ? catalog[opponent.print]?.attacksSummary
-      : undefined;
   const viewingCards = envelope.view.viewing ?? null;
   const provisionalCoins = envelope.view.provisionalCoins ?? null;
 
@@ -920,7 +1225,7 @@ export function BattlePromptModals({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={copyAttack ? "选择招式" : "效果裁定与选择"}
+      aria-label="效果裁定与选择"
       data-testid="generic-prompt-modal"
       style={{
         position: "fixed",
@@ -947,15 +1252,13 @@ export function BattlePromptModals({
         }}
       >
         <h3 style={{ margin: "0 0 6px", fontSize: 17, fontWeight: 900 }}>
-          {copyAttack
-            ? "选择招式"
-            : prompt.kind === "rps"
-              ? "猜拳裁定"
-              : prompt.kind === "overflow"
-                ? `场上超出上限，请选择 ${prompt.exact ?? 1} 项弃置`
-                : prompt.kind === "choose_order"
-                  ? "调整结算顺序"
-                  : "选择结算选项"}
+          {prompt.kind === "rps"
+            ? "猜拳裁定"
+            : prompt.kind === "overflow"
+              ? `场上超出上限，请选择 ${prompt.exact ?? 1} 项弃置`
+              : prompt.kind === "choose_order"
+                ? "调整结算顺序"
+                : "选择结算选项"}
         </h3>
         {prompt.reason && (
           <p style={{ margin: "0 0 12px", fontSize: 12.5, color: "var(--ink2)" }}>
@@ -963,7 +1266,6 @@ export function BattlePromptModals({
           </p>
         )}
 
-        {/* Reveal opponent hand cards if viewing is populated (e.g. borrow effect) */}
         {viewingCards && viewingCards.length > 0 && (
           <div style={{ marginBottom: 14 }}>
             <div style={{ fontSize: 12, fontWeight: 800, color: "var(--blue)", marginBottom: 6 }}>
@@ -979,7 +1281,6 @@ export function BattlePromptModals({
           </div>
         )}
 
-        {/* Show provisional coin flips if populated (e.g. reroll ability) */}
         {provisionalCoins && provisionalCoins.length > 0 && (
           <div
             style={{
@@ -1151,7 +1452,6 @@ export function BattlePromptModals({
               <button
                 key={`${String(opt)}-${idx}`}
                 type="button"
-                data-testid={copyAttack ? `copy-attack-${idx}` : undefined}
                 onClick={() =>
                   onSubmitDecision(
                     prompt.kind === "resolve"
@@ -1169,15 +1469,13 @@ export function BattlePromptModals({
                   textAlign: "left",
                 }}
               >
-                {copyAttack
-                  ? (attackSlots?.find((a) => a.id === String(opt))?.name ?? `招式 ${idx + 1}`)
-                  : prompt.reason === "counter_count"
-                    ? `移动 ${opt} 个`
-                    : String(opt) === "decline"
-                      ? "不发动 / 保持原状"
-                      : String(opt) === "reroll"
-                        ? "发动重掷"
-                        : `选项 ${idx + 1}（${String(opt)}）`}
+                {prompt.reason === "counter_count"
+                  ? `移动 ${opt} 个`
+                  : String(opt) === "decline"
+                    ? "不发动 / 保持原状"
+                    : String(opt) === "reroll"
+                      ? "发动重掷"
+                      : `选项 ${idx + 1}（${String(opt)}）`}
               </button>
             ))}
           </div>

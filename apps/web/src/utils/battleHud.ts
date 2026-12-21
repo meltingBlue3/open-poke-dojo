@@ -14,8 +14,13 @@ export interface ProjectedEntityShape {
   print: number;
   hp: number;
   maxHp?: number;
+  retreatCost?: number;
   energyUnits: number[][];
+  attachmentEnergyUnits?: number[];
   statuses: SpecialStatusKind[];
+  cannotAttack?: boolean;
+  cannotRetreat?: boolean;
+  weaknessOverride?: { attribute: number; factor: number } | null;
   roles: string[];
   forms: number[][];
   attachments: number[];
@@ -26,6 +31,7 @@ export function buildHudFromProjectedEntity(
   catalog: BattleCatalog,
   entity: ProjectedEntityShape,
   compactHpOnly = false,
+  toolsSuppressed = false,
 ): CardInPlayHud {
   const card = catalog[entity.print];
   const baseHp = card?.hp ?? entity.hp;
@@ -41,6 +47,7 @@ export function buildHudFromProjectedEntity(
     ...(hpBonus > 0 ? { hpBonus } : {}),
     energyCodes,
     toolCount,
+    ...(toolsSuppressed && toolCount > 0 ? { toolsSuppressed: true } : {}),
     statuses: entity.statuses,
     evolutionDepth: entity.forms.length,
     compactHpOnly,

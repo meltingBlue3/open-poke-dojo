@@ -1,7 +1,23 @@
-import type { ObserverRole, SeatId } from "../domain/content.js";
+import { other, type ObserverRole, type SeatId } from "../domain/content.js";
 import { clone, type MatchState, type InPlayEntityRecord } from "../state/model.js";
-import { ref, remainingHP, effectiveMaxHP, energyUnits, top } from "../state/queries.js";
-import { toolsSuppressed } from "../modifiers/index.js";
+import {
+  ref,
+  remainingHP,
+  effectiveMaxHP,
+  energyUnits,
+  retreatCost,
+  pokemon,
+  board,
+  top,
+} from "../state/queries.js";
+import {
+  toolsSuppressed,
+  attachmentUnits,
+  queryAttackRestrictions,
+  queryEffectiveWeakness,
+  values,
+} from "../modifiers/index.js";
+import { has } from "../modifiers/rules.js";
 import { legalActions } from "../legality/queries.js";
 export function project(s: MatchState, o: ObserverRole) {
   if (o.role === "verifier") return clone({ role: o.role, state: s });
@@ -10,31 +26,48 @@ export function project(s: MatchState, o: ObserverRole) {
   const hidden = s.progress.concealed?.seat !== seat ? s.progress.concealed : undefined;
   const print = (id: string) => s.instances[id]!.printId;
   function entity(e: InPlayEntityRecord) {
+    if (!s.turn) return { faceDown: true as const };
     // Older fixtures may still carry status flags. Live conditions own their timers and sources.
     const statuses = new Set(e.statuses);
     if (e.conditions.poison) statuses.add("poison");
     if (e.conditions.burn) statuses.add("burn");
     if (e.conditions.exclusive) statuses.add(e.conditions.exclusive.kind);
-    return s.turn
-      ? {
-          print: print(top(e)),
-          hp: Math.max(0, remainingHP(s, e)),
-          maxHp: Math.max(0, effectiveMaxHP(s, e)),
-          energyUnits: energyUnits(s, e),
-          statuses: [...statuses],
-          conditions: {
-            poison: e.conditions.poison?.counters ?? null,
-            burn: e.conditions.burn?.counters ?? null,
-            exclusive: e.conditions.exclusive?.kind ?? null,
-          },
-          roles: e.attachments.map((a) => a.role),
-          forms: e.layers.map((l) => l.cards.map(print)),
-          attachments: e.attachments.map((x) => print(x.card)),
-        }
-      : { faceDown: true };
+    const mon = pokemon(s, e);
+    const lock = queryAttackRestrictions(s, e);
+    const effWeakness = queryEffectiveWeakness(s, e);
+    const weaknessOverride =
+      effWeakness &&
+      (effWeakness.attribute !== mon.weakness?.attribute ||
+        effWeakness.factor !== mon.weakness?.factor)
+        ? effWeakness
+        : null;
+    return {
+      print: print(top(e)),
+      hp: Math.max(0, remainingHP(s, e)),
+      maxHp: Math.max(0, effectiveMaxHP(s, e)),
+      retreatCost: retreatCost(s, e),
+      energyUnits: energyUnits(s, e),
+      attachmentEnergyUnits: e.attachments.map((a) => attachmentUnits(s, e, a).length),
+      statuses: [...statuses],
+      conditions: {
+        poison: e.conditions.poison?.counters ?? null,
+        burn: e.conditions.burn?.counters ?? null,
+        exclusive: e.conditions.exclusive?.kind ?? null,
+      },
+      cannotAttack: lock.cannotAttack,
+      cannotRetreat: Boolean(mon.cannotRetreat || lock.cannotRetreat),
+      weaknessOverride,
+      roles: e.attachments.map((a) => a.role),
+      forms: e.layers.map((l) => l.cards.map(print)),
+      attachments: e.attachments.map((x) => print(x.card)),
+    };
   }
   function player(a: SeatId) {
     const p = s.players[a];
+    const toolLocked = s.turn > 0 && has(s, s.players[other(a)].active, "block_items_and_tools");
+    const itemLocked =
+      toolLocked ||
+      (s.turn > 0 && values(s, a, "cannot_play_item", p.active ?? undefined).length > 0);
     return {
       deck: p.deck.length,
       handCount: hidden?.seat === a ? hidden.handCount : p.hand.length,
@@ -46,9 +79,13 @@ export function project(s: MatchState, o: ObserverRole) {
       ),
       discard: p.discard.map(print),
       lostZone: p.lostZone.map(print),
+      attached: p.attached,
+      retreated: p.retreated,
       supporterUsed: p.supporterUsed,
       vstarUsed: p.vstarUsed,
       stadiumPlayed: p.stadiumPlayed,
+      stadiumUsed: Boolean(p.stadiumUsed),
+      locks: { items: itemLocked, tools: toolLocked },
       personalTurns: p.personalTurns,
     };
   }
@@ -64,6 +101,58 @@ export function project(s: MatchState, o: ObserverRole) {
     if (step?.kind === "recover_discard")
       prompt = { ...prompt, filterDesc: "recover_" + step.destination };
     else if (step?.kind === "bench_from_discard") prompt = { ...prompt, filterDesc: step.kind };
+  }
+  // Presentation-only prompt context lives on promptMeta so view.prompt matches the persisted prompt.
+  type PromptMeta = {
+    sourcePrint?: number;
+    targetSeat?: SeatId;
+    reason?: string;
+    transferFrom?: number;
+    transferTo?: number;
+  };
+  let promptMeta: PromptMeta | null = null;
+  if (prompt) {
+    const frame = s.stack.at(-1);
+    const step = frame?.nodes[frame.stepIndex];
+    const meta: PromptMeta = {};
+    const isEffectPrompt =
+      prompt.kind === "select_cards" ||
+      prompt.kind === "select_target" ||
+      prompt.kind === "allocate_counters" ||
+      prompt.kind === "choose_option" ||
+      prompt.kind === "choose_order";
+    if (isEffectPrompt && frame?.sourceCards[0]) {
+      meta.sourcePrint = print(frame.sourceCards[0]);
+    }
+    if (prompt.kind === "select_target" && step && frame) {
+      if (prompt.targetSeat) meta.targetSeat = prompt.targetSeat;
+      else if (step.kind === "return_pokemon") meta.targetSeat = frame.controller;
+      else if (step.kind === "switch_active")
+        meta.targetSeat = step.side === "self" ? frame.controller : other(frame.controller);
+
+      if (prompt.reason) meta.reason = prompt.reason;
+      else if (step.kind === "return_pokemon") meta.reason = "return_pokemon";
+      else if (step.kind === "switch_active")
+        meta.reason = step.side === "opponent" ? "switch_opponent" : "switch_self";
+      else if (step.kind === "select_target" && frame.nodes.some((x) => x.kind === "place_counter"))
+        meta.reason = "place_counter";
+    }
+    if (
+      frame?.transfer &&
+      (prompt.reason === "counter_target" || prompt.reason === "counter_count")
+    ) {
+      const fromSlot = board(s.players[frame.controller]).findIndex(
+        (e) => e.id === frame.transfer?.from,
+      );
+      if (fromSlot >= 0) meta.transferFrom = fromSlot;
+      if (frame.transfer.to) {
+        const toSlot = board(s.players[other(frame.controller)]).findIndex(
+          (e) => e.id === frame.transfer?.to,
+        );
+        if (toSlot >= 0) meta.transferTo = toSlot;
+      }
+    }
+    if (Object.keys(meta).length) promptMeta = meta;
   }
   return clone({
     stadium: s.stadium
@@ -83,6 +172,7 @@ export function project(s: MatchState, o: ObserverRole) {
     result: s.result,
     players: { A: player("A"), B: player("B") },
     prompt,
+    promptMeta,
     viewing:
       seat === s.current &&
       s.progress.task?.kind === "borrow" &&

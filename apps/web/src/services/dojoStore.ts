@@ -686,6 +686,8 @@ interface DojoStoreState {
   lastMatchLogs: BattleLogEntry[];
   commandPending: boolean;
   matchError: string | null;
+  soloAutoSwitch: boolean;
+  setSoloAutoSwitch: (value: boolean) => void;
 
   // Lifecycle & Server sync
   initializeSession: () => Promise<void>;
@@ -1161,7 +1163,8 @@ export const useDojoStore = create<DojoStoreState>()(
             : await remoteClient.sendBattleCommand(cmd);
           if (!isSessionCurrent(gen, token) || get().activeMatch?.matchId !== cmd.matchId)
             return false;
-          if (viaHttp || ack.status === "stale") await refreshBoard(cmd.matchId);
+          if (viaHttp || ack.status === "stale")
+            await refreshBoard(cmd.matchId, mirror && !get().soloAutoSwitch ? seat : undefined);
           if (ack.status !== "accepted" && ack.status !== "idempotent_replay") {
             set({
               matchError: ack.status === "stale" ? "对局已更新，请重新选择" : "操作未通过规则校验",
@@ -1410,6 +1413,8 @@ export const useDojoStore = create<DojoStoreState>()(
         lastResultRole: "A",
         lastMatchLogs: [],
         matchError: null,
+        soloAutoSwitch: true,
+        setSoloAutoSwitch: (soloAutoSwitch) => set({ soloAutoSwitch }),
 
         initializeSession: async () => {
           const gen = sessionGeneration;

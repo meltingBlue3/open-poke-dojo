@@ -32,6 +32,8 @@ export interface BattleSession {
   commandPending: boolean;
   matchError: string | null;
   pausedReason: string | null;
+  soloAutoSwitch?: boolean;
+  setSoloAutoSwitch?: (value: boolean) => void;
   zoomCard: CardPresentation | null;
   setZoomCard: (card: CardPresentation | null) => void;
   updateSettings: (settings: Partial<Preferences>) => void;

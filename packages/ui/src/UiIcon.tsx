@@ -42,7 +42,11 @@ export type UiIconName =
   | "github"
   | "google"
   | "guest"
-  | "sliders";
+  | "sliders"
+  | "ban"
+  | "anchor"
+  | "layers"
+  | "bolt";
 
 export interface UiIconProps extends Omit<SVGProps<SVGSVGElement>, "width" | "height"> {
   name: UiIconName;
@@ -299,6 +303,29 @@ export function UiIcon({ name, size = 18, strokeWidth = 1.9, className, ...rest 
           <circle {...common} cx="15" cy="17" r="2.2" fill="#ffffff" />
         </>
       )}
+      {name === "ban" && (
+        <>
+          <circle {...common} cx="12" cy="12" r="8" />
+          <path {...common} d="M6.4 6.4L17.6 17.6" />
+        </>
+      )}
+      {name === "anchor" && (
+        <>
+          <circle {...common} cx="12" cy="5.5" r="2" />
+          <path
+            {...common}
+            d="M12 7.5V19.5M8.5 11H15.5M5.5 14.5C5.5 17.8 8.4 19.5 12 19.5C15.6 19.5 18.5 17.8 18.5 14.5"
+          />
+        </>
+      )}
+      {name === "layers" && (
+        <>
+          <path {...common} d="M12 4L4 8.5L12 13L20 8.5L12 4Z" />
+          <path {...common} d="M4 13L12 17.5L20 13" />
+          <path {...common} d="M4 17L12 21L20 17" />
+        </>
+      )}
+      {name === "bolt" && <path {...common} d="M13 3L5.5 13.5H11.5L10.5 21L18.5 10.5H12.5L13 3Z" />}
     </svg>
   );
 }

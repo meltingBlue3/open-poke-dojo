@@ -10,6 +10,7 @@ export interface CardInPlayHud {
   hpBonus?: number;
   energyCodes: (number | number[])[];
   toolCount?: number;
+  toolsSuppressed?: boolean;
   statuses?: SpecialStatusKind[];
   evolutionDepth?: number;
   compactHpOnly?: boolean;
@@ -24,6 +25,7 @@ export interface CardFaceProps {
   playable?: boolean;
   selected?: boolean;
   validTarget?: boolean;
+  abilityReady?: boolean;
   dimmed?: boolean;
   hud?: CardInPlayHud | undefined;
   artBaseUrl?: string | undefined;
@@ -238,6 +240,7 @@ export function CardFace({
   playable = false,
   selected = false,
   validTarget = false,
+  abilityReady = false,
   dimmed = false,
   hud,
   artBaseUrl,
@@ -292,7 +295,13 @@ export function CardFace({
   const hpBarColor =
     hpRatio > 0.5 ? "var(--mint)" : hpRatio > 0.25 ? "var(--yellow)" : "var(--coral)";
 
-  const stateClass = validTarget ? "opd-target-pulse" : playable ? "opd-playable-glow" : "";
+  const stateClass = validTarget
+    ? "opd-target-pulse"
+    : playable
+      ? "opd-playable-glow"
+      : abilityReady
+        ? "opd-ability-ready"
+        : "";
   const interactiveClass = onClick ? "opd-card-interactive" : "";
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -759,7 +768,21 @@ export function CardFace({
                 {hud.energyCodes.length > (hud.compactHpOnly ? 3 : 5) && (
                   <span>+{hud.energyCodes.length - (hud.compactHpOnly ? 3 : 5)}</span>
                 )}
-                {!!hud.toolCount && <span>道具 ×{hud.toolCount}</span>}
+                {!!hud.toolCount && (
+                  <span
+                    style={
+                      hud.toolsSuppressed
+                        ? {
+                            background: "#63708c",
+                            textDecoration: "line-through",
+                            opacity: 0.9,
+                          }
+                        : undefined
+                    }
+                  >
+                    {hud.toolsSuppressed ? `道具×${hud.toolCount}(封)` : `道具 ×${hud.toolCount}`}
+                  </span>
+                )}
               </div>
             </div>
           ) : hud.compactHpOnly ? (
@@ -915,13 +938,14 @@ export function CardFace({
                       style={{
                         fontSize: 8.5,
                         fontWeight: 800,
-                        backgroundColor: "#7c4dca",
+                        backgroundColor: hud.toolsSuppressed ? "#63708c" : "#7c4dca",
                         color: "#ffffff",
                         padding: "1px 4px",
                         borderRadius: 4,
+                        textDecoration: hud.toolsSuppressed ? "line-through" : "none",
                       }}
                     >
-                      道具
+                      {hud.toolsSuppressed ? "道具封" : "道具"}
                     </span>
                   )}
                 </div>
