@@ -413,10 +413,143 @@ export function resolvePromptTarget(
   return null;
 }
 
+export function shouldExitEmbraceMode(
+  mode: BoardInteractionMode,
+  commandPending: boolean,
+  embraceActionCount: number,
+  hasRawPrompt: boolean,
+): boolean {
+  return mode.kind === "embrace" && !commandPending && (embraceActionCount === 0 || hasRawPrompt);
+}
+
+export function canSatisfyEnergyCost(
+  cost: readonly number[],
+  energyUnits: readonly (readonly number[])[],
+): boolean {
+  if (energyUnits.length < cost.length) return false;
+  const used = new Array<boolean>(energyUnits.length).fill(false);
+  const visit = (idx: number): boolean => {
+    if (idx === cost.length) return true;
+    const req = cost[idx]!;
+    for (let u = 0; u < energyUnits.length; u += 1) {
+      if (used[u]) continue;
+      const provides = energyUnits[u]!;
+      if (!provides.length) continue;
+      if (req !== 11 && !provides.includes(req)) continue;
+      used[u] = true;
+      if (visit(idx + 1)) return true;
+      used[u] = false;
+    }
+    return false;
+  };
+  return visit(0);
+}
+
+export function getAttackDisabledReason(params: {
+  isMyTurn: boolean;
+  turn: number;
+  firstPlayer: SeatId | null;
+  seat: SeatId;
+  entity: ProjectedEntityShape;
+  attackCost: readonly number[];
+}): string {
+  const { isMyTurn, turn, firstPlayer, seat, entity, attackCost } = params;
+  if (!isMyTurn) return "非己方回合";
+  if (turn === 1 && firstPlayer === seat) return "先攻首回禁攻";
+  if (entity.cannotAttack) return "受效果限制，本回合无法攻击";
+  if (entity.statuses.includes("sleep")) return "睡眠中";
+  if (entity.statuses.includes("paralysis")) return "麻痹中";
+  if (entity.energyUnits.length < attackCost.length) return "能量不足";
+  if (!canSatisfyEnergyCost(attackCost, entity.energyUnits)) return "能量属性不满足";
+  return "当前无法使用";
+}
+
+export function slotHasContextActions(
+  slot: number,
+  isSpectator: boolean,
+  selfPlayer: BattlePlayerView,
+  legalActions: readonly Action[],
+  catalog: BattleCatalog,
+): boolean {
+  if (isSpectator) return false;
+  if (slot === 0) return true;
+  const entity = getEntityAtSlot(selfPlayer, slot);
+  if (!entity) return false;
+  const hasAbility = legalActions.some((a) => a.kind === "ability" && a.target === slot);
+  const hasEmbrace =
+    isEmbraceCard(catalog, entity.print) && legalActions.some((a) => a.kind === "embrace");
+  const hasDiscardSelf = legalActions.some((a) => a.kind === "discard_self" && a.target === slot);
+  return hasAbility || hasEmbrace || hasDiscardSelf;
+}
+
+export function buildAllocateTargetMap(
+  prompt: PlayerPrompt | null | undefined,
+  catalog: BattleCatalog,
+  seat: SeatId,
+  envelope: BattleViewEnvelope,
+): Map<string, number> {
+  const map = new Map<string, number>();
+  if (prompt?.kind !== "allocate_counters") return map;
+  prompt.options.forEach((opt, idx) => {
+    const resolved = resolvePromptTarget(catalog, String(opt), seat, envelope, true);
+    if (resolved) {
+      map.set(`${resolved.owner}:${resolved.slot}`, idx);
+    }
+  });
+  return map;
+}
+
+export function canPeekBoard(
+  rawPrompt: PlayerPrompt | null | undefined,
+  activeBoardPrompt: PlayerPrompt | null | undefined,
+  controlsLocked: boolean,
+): boolean {
+  if (!rawPrompt || activeBoardPrompt || controlsLocked) return false;
+  return ["select_cards", "prize", "resolve", "overflow", "choose_order", "choose_option"].includes(
+    rawPrompt.kind,
+  );
+}
+
+export function describePeekSummary(
+  prompt: PlayerPrompt | null | undefined,
+  selectedCount: number,
+  catalog: BattleCatalog,
+  envelope: BattleViewEnvelope,
+): string {
+  if (!prompt) return "选择中";
+  if (prompt.kind === "prize") {
+    const exact = prompt.exact ?? 1;
+    return `翻开奖赏卡 · 已选 ${selectedCount}/${exact}`;
+  }
+  if (prompt.kind === "select_cards") {
+    const max = prompt.exact ?? prompt.max;
+    if (prompt.zone === "hand") return `选择手牌 · 已选 ${selectedCount}/${max}`;
+    if (prompt.filterDesc === "look_top") return `查看牌库顶 · 已选 ${selectedCount}/${max}`;
+    if (prompt.zone === "discard") return `弃牌区选择 · 已选 ${selectedCount}/${max}`;
+    return `检索卡牌 · 已选 ${selectedCount}/${max}`;
+  }
+  if (prompt.kind === "resolve") {
+    if (prompt.reason === "copy_attack") return "基因侵入 · 选择要借用的招式";
+    if (prompt.reason === "borrow") return "检视对手手牌 · 选择借用效果";
+    if (prompt.reason === "reroll") return "硬币判定 · 决定是否重掷";
+    return "效果裁定 · 选择结算选项";
+  }
+  if (prompt.kind === "overflow") {
+    const exact = prompt.exact ?? prompt.max ?? 1;
+    return `场上超出上限 · 已选 ${selectedCount}/${exact}`;
+  }
+  if (prompt.kind === "choose_order") {
+    return `调整结算顺序 · 共 ${prompt.options.length} 项`;
+  }
+  const sourcePrint = envelope.view.promptMeta?.sourcePrint ?? envelope.view.staging.at(-1)?.print;
+  const sourceName = sourcePrint ? catalog[sourcePrint]?.name : undefined;
+  return sourceName ? `${sourceName} · 选择结算选项` : "选择结算选项";
+}
+
 /**
  * Returns true if this mandatory engine prompt is handled directly on the board without a
  * full-screen modal scrim (select_target, allocate_counters, promote, bench select_cards,
- * and Munkidori counter_count popover).
+ * bench overflow, and Munkidori counter_count popover).
  */
 export function isBoardDirectPrompt(prompt: PlayerPrompt | null | undefined): boolean {
   if (!prompt) return false;
@@ -428,6 +561,9 @@ export function isBoardDirectPrompt(prompt: PlayerPrompt | null | undefined): bo
     return true;
   }
   if (prompt.kind === "select_cards" && prompt.zone === "bench") {
+    return true;
+  }
+  if (prompt.kind === "overflow" && prompt.overflow?.kind === "bench") {
     return true;
   }
   if (prompt.kind === "choose_option" && prompt.reason === "counter_count") {
@@ -461,8 +597,22 @@ export function describeBoardPromptTitle(
     const max = prompt.exact ?? prompt.max;
     return `${prefix || "招式学习器 进化："}点击己方最多 ${max} 只备战宝可梦作为进化目标`;
   }
+  if (prompt.kind === "overflow" && prompt.overflow?.kind === "bench") {
+    const exact = prompt.exact ?? prompt.max ?? 1;
+    return `${prefix || "备战区超出上限："}点击己方 ${exact} 只高亮备战宝可梦将其弃置`;
+  }
   if (prompt.kind === "allocate_counters") {
-    return `${prefix}在对手高亮备战宝可梦上原位分配伤害指示物`;
+    const hasNonOppBench = prompt.options.some((opt) => {
+      const ref = String(opt);
+      return (
+        /:active:/u.test(ref) ||
+        /^(A|B)-\d+-0$/u.test(ref) ||
+        (prompt.targetSeat !== undefined && prompt.targetSeat === prompt.seat)
+      );
+    });
+    return hasNonOppBench
+      ? `${prefix}在高亮宝可梦上原位分配伤害指示物`
+      : `${prefix}在对手高亮备战宝可梦上原位分配伤害指示物`;
   }
   if (prompt.kind === "choose_option" && effectiveReason === "counter_count") {
     return `${prefix || "亢奋脑力："}选择转移的伤害指示物数量`;

@@ -4,7 +4,12 @@ import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { CardBackSvg, CardFace, EnergyIcon, UiIcon } from "@open-poke-dojo/ui";
 import { useBattleSession } from "../services/battleSession";
 import { buildHudFromProjectedEntity, type BattleCatalog } from "../utils/battleHud";
-import { isBoardDirectPrompt, resolvePromptTarget } from "./battle/battleTypes";
+import {
+  canPeekBoard,
+  describePeekSummary,
+  isBoardDirectPrompt,
+  resolvePromptTarget,
+} from "./battle/battleTypes";
 
 export interface BattlePromptModalsProps {
   seat: SeatId;
@@ -13,6 +18,8 @@ export interface BattlePromptModalsProps {
   isMobile: boolean;
   /** When true (live BattleScreen), board-direct prompts render on the board with zero scrim. */
   boardDirectHandled?: boolean;
+  onTogglePeek?: (() => void) | undefined;
+  onPeekSummaryChange?: ((summary: string) => void) | undefined;
   onSubmitDecision: (decision: Decision) => void;
 }
 
@@ -62,6 +69,8 @@ export function BattlePromptModals({
   cardBackId,
   isMobile,
   boardDirectHandled = false,
+  onTogglePeek,
+  onPeekSummaryChange,
   onSubmitDecision,
 }: BattlePromptModalsProps) {
   const { catalog, setZoomCard } = useBattleSession();
@@ -98,10 +107,45 @@ export function BattlePromptModals({
     }
   }, [prompt, seat, boardDirectHandled]);
 
+  const currentSelectedCount =
+    prompt?.kind === "select_cards"
+      ? selectedStrings.length
+      : prompt?.kind === "prize" || prompt?.kind === "overflow"
+        ? selectedNumbers.length
+        : 0;
+
+  useEffect(() => {
+    if (!onPeekSummaryChange || !prompt || prompt.seat !== seat) return;
+    if (boardDirectHandled && isBoardDirectPrompt(prompt)) return;
+    onPeekSummaryChange(describePeekSummary(prompt, currentSelectedCount, catalog, envelope));
+  }, [
+    onPeekSummaryChange,
+    prompt,
+    seat,
+    boardDirectHandled,
+    currentSelectedCount,
+    catalog,
+    envelope,
+  ]);
+
   if (!prompt || prompt.seat !== seat) return null;
   if (boardDirectHandled && isBoardDirectPrompt(prompt)) return null;
 
   const selfPlayer = envelope.view.players[seat];
+  const showPeekBtn = canPeekBoard(prompt, null, false);
+  const peekBtn = showPeekBtn ? (
+    <button
+      type="button"
+      className="peek-toggle"
+      data-testid="peek-board"
+      title="查看战场 (Tab)"
+      onClick={() => onTogglePeek?.()}
+    >
+      <UiIcon name="eye" size={13} />
+      <span>看场</span>
+      {!isMobile && <kbd>Tab</kbd>}
+    </button>
+  ) : null;
 
   // 1. Prize Picker: fixed 2x3 6-slot grid with shimmering golden card backs
   if (prompt.kind === "prize") {
@@ -152,9 +196,12 @@ export function BattlePromptModals({
             outline: "none",
           }}
         >
-          <h3 style={{ margin: 0, fontSize: 18, fontWeight: 900 }}>
-            翻开奖赏卡（需选择 {exact} 张）
-          </h3>
+          <div className="prompt-modal-hd center">
+            <h3 style={{ margin: 0, fontSize: 18, fontWeight: 900 }}>
+              翻开奖赏卡（需选择 {exact} 张）
+            </h3>
+            {peekBtn}
+          </div>
           <p style={{ margin: "6px 0 16px", fontSize: 12.5, color: "var(--ink2)" }}>
             点击闪烁金光的奖赏卡槽位收入手牌
           </p>
@@ -347,24 +394,27 @@ export function BattlePromptModals({
             <div style={{ fontSize: 13.5, fontWeight: 800 }}>
               请选择手牌（已选 {selectedStrings.length} / {maxAllowed}）
             </div>
-            <button
-              type="button"
-              data-testid="hand-tray-confirm-btn"
-              disabled={!validCount}
-              onClick={() => onSubmitDecision({ kind: "select_cards", cards: selectedStrings })}
-              style={{
-                border: "none",
-                borderRadius: 10,
-                padding: "7px 16px",
-                backgroundColor: validCount ? "var(--yellow)" : "rgba(255,255,255,0.2)",
-                color: validCount ? "var(--navy)" : "rgba(255,255,255,0.5)",
-                fontWeight: 900,
-                fontSize: 13,
-                cursor: validCount ? "pointer" : "not-allowed",
-              }}
-            >
-              确认选择
-            </button>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              {peekBtn}
+              <button
+                type="button"
+                data-testid="hand-tray-confirm-btn"
+                disabled={!validCount}
+                onClick={() => onSubmitDecision({ kind: "select_cards", cards: selectedStrings })}
+                style={{
+                  border: "none",
+                  borderRadius: 10,
+                  padding: "7px 16px",
+                  backgroundColor: validCount ? "var(--yellow)" : "rgba(255,255,255,0.2)",
+                  color: validCount ? "var(--navy)" : "rgba(255,255,255,0.5)",
+                  fontWeight: 900,
+                  fontSize: 13,
+                  cursor: validCount ? "pointer" : "not-allowed",
+                }}
+              >
+                确认选择
+              </button>
+            </div>
           </div>
           <div
             style={{
@@ -404,8 +454,22 @@ export function BattlePromptModals({
                       density="compact"
                       selected={picked}
                       dimmed={!legal}
-                      onClick={legal ? () => toggleRef(item.ref) : undefined}
+                      onClick={legal ? () => toggleRef(item.ref) : () => setZoomCard?.(card)}
                     />
+                    {legal && (
+                      <button
+                        type="button"
+                        className="pzoom"
+                        aria-label={`放大查看 ${card.name}`}
+                        data-testid={`search-zoom-${item.ref}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setZoomCard?.(card);
+                        }}
+                      >
+                        <UiIcon name="search" size={12} strokeWidth={2.4} />
+                      </button>
+                    )}
                     {picked && (
                       <span
                         style={{
@@ -506,9 +570,12 @@ export function BattlePromptModals({
               textAlign: "center",
             }}
           >
-            <h3 style={{ margin: 0, fontSize: 16.5, fontWeight: 900, color: "var(--navy)" }}>
-              {sourceName ? `${sourceName} · ` : ""}查看牌库顶 {candidates.length} 张
-            </h3>
+            <div className="prompt-modal-hd center">
+              <h3 style={{ margin: 0, fontSize: 16.5, fontWeight: 900, color: "var(--navy)" }}>
+                {sourceName ? `${sourceName} · ` : ""}查看牌库顶 {candidates.length} 张
+              </h3>
+              {peekBtn}
+            </div>
             <p style={{ margin: "5px 0 16px", fontSize: 12, color: "var(--ink2)" }}>
               点选 1 张加入手牌，另一张将放回牌库底
             </p>
@@ -536,15 +603,33 @@ export function BattlePromptModals({
                     }}
                   >
                     {card ? (
-                      <CardFace
-                        card={card}
-                        width={isMobile ? 132 : 168}
-                        density="full"
-                        playable={legal && !picked}
-                        selected={picked}
-                        dimmed={otherPicked}
-                        onClick={legal ? () => handleLookTopClick(cand.searchRef) : undefined}
-                      />
+                      <div className="search-card-tile">
+                        <CardFace
+                          card={card}
+                          width={isMobile ? 132 : 168}
+                          density="full"
+                          playable={legal && !picked}
+                          selected={picked}
+                          dimmed={otherPicked}
+                          onClick={
+                            legal
+                              ? () => handleLookTopClick(cand.searchRef)
+                              : () => setZoomCard?.(card)
+                          }
+                        />
+                        <button
+                          type="button"
+                          className="pzoom"
+                          aria-label={`放大查看 ${card.name}`}
+                          data-testid={`search-zoom-${cand.searchRef}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setZoomCard?.(card);
+                          }}
+                        >
+                          <UiIcon name="search" size={12} strokeWidth={2.4} />
+                        </button>
+                      </div>
                     ) : (
                       <button type="button" onClick={() => handleLookTopClick(cand.searchRef)}>
                         {cand.fallbackLabel}
@@ -669,25 +754,28 @@ export function BattlePromptModals({
                 {prompt.filterDesc === "one_per_category" ? "每类最多选 1 张" : "确认后将自动结算"}
               </div>
             </div>
-            <button
-              type="button"
-              data-testid="deck-search-confirm-btn"
-              disabled={!validCount}
-              onClick={() => onSubmitDecision({ kind: "select_cards", cards: selectedStrings })}
-              style={{
-                border: "none",
-                borderRadius: 11,
-                padding: "10px 14px",
-                flexShrink: 0,
-                minHeight: 44,
-                backgroundColor: validCount ? "var(--yellow)" : "var(--line)",
-                color: validCount ? "var(--navy)" : "var(--ink3)",
-                fontWeight: 900,
-                cursor: validCount ? "pointer" : "not-allowed",
-              }}
-            >
-              {confirm}
-            </button>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+              {peekBtn}
+              <button
+                type="button"
+                data-testid="deck-search-confirm-btn"
+                disabled={!validCount}
+                onClick={() => onSubmitDecision({ kind: "select_cards", cards: selectedStrings })}
+                style={{
+                  border: "none",
+                  borderRadius: 11,
+                  padding: "10px 14px",
+                  flexShrink: 0,
+                  minHeight: 44,
+                  backgroundColor: validCount ? "var(--yellow)" : "var(--line)",
+                  color: validCount ? "var(--navy)" : "var(--ink3)",
+                  fontWeight: 900,
+                  cursor: validCount ? "pointer" : "not-allowed",
+                }}
+              >
+                {confirm}
+              </button>
+            </div>
           </div>
           <div
             style={{
@@ -753,15 +841,28 @@ export function BattlePromptModals({
                     );
                   }
                   return (
-                    <CardFace
-                      key={cand.searchRef}
-                      card={card}
-                      width="100%"
-                      density="compact"
-                      playable={!picked}
-                      selected={picked}
-                      onClick={() => toggleRef(cand.searchRef)}
-                    />
+                    <div key={cand.searchRef} className="search-card-tile">
+                      <CardFace
+                        card={card}
+                        width="100%"
+                        density="compact"
+                        playable={!picked}
+                        selected={picked}
+                        onClick={() => toggleRef(cand.searchRef)}
+                      />
+                      <button
+                        type="button"
+                        className="pzoom"
+                        aria-label={`放大查看 ${card.name}`}
+                        data-testid={`search-zoom-${cand.searchRef}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setZoomCard?.(card);
+                        }}
+                      >
+                        <UiIcon name="search" size={12} strokeWidth={2.4} />
+                      </button>
+                    </div>
                   );
                 })}
               </div>
@@ -771,7 +872,7 @@ export function BattlePromptModals({
                 <div
                   style={{ fontSize: 12, fontWeight: 700, color: "var(--ink3)", marginBottom: 8 }}
                 >
-                  其他区域卡牌（只读）
+                  其他区域卡牌（只读 · 点击放大）
                 </div>
                 <div
                   style={{
@@ -790,6 +891,8 @@ export function BattlePromptModals({
                         width="100%"
                         density="compact"
                         dimmed
+                        onClick={() => setZoomCard?.(card)}
+                        style={{ cursor: "zoom-in" }}
                       />
                     );
                   })}
@@ -1052,19 +1155,22 @@ export function BattlePromptModals({
                 免费借用对手战斗宝可梦的 1 个招式，无需支付原招式能量费用
               </div>
             </div>
-            <span
-              style={{
-                flexShrink: 0,
-                fontSize: 11,
-                fontWeight: 800,
-                padding: "4px 9px",
-                borderRadius: 999,
-                backgroundColor: "#def7ec",
-                color: "#087d56",
-              }}
-            >
-              免费借用
-            </span>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+              {peekBtn}
+              <span
+                style={{
+                  flexShrink: 0,
+                  fontSize: 11,
+                  fontWeight: 800,
+                  padding: "4px 9px",
+                  borderRadius: 999,
+                  backgroundColor: "#def7ec",
+                  color: "#087d56",
+                }}
+              >
+                免费借用
+              </span>
+            </div>
           </div>
 
           <div
@@ -1251,15 +1357,18 @@ export function BattlePromptModals({
           outline: "none",
         }}
       >
-        <h3 style={{ margin: "0 0 6px", fontSize: 17, fontWeight: 900 }}>
-          {prompt.kind === "rps"
-            ? "猜拳裁定"
-            : prompt.kind === "overflow"
-              ? `场上超出上限，请选择 ${prompt.exact ?? 1} 项弃置`
-              : prompt.kind === "choose_order"
-                ? "调整结算顺序"
-                : "选择结算选项"}
-        </h3>
+        <div className="prompt-modal-hd">
+          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 900 }}>
+            {prompt.kind === "rps"
+              ? "猜拳裁定"
+              : prompt.kind === "overflow"
+                ? `场上超出上限，请选择 ${prompt.exact ?? 1} 项弃置`
+                : prompt.kind === "choose_order"
+                  ? "调整结算顺序"
+                  : "选择结算选项"}
+          </h3>
+          {peekBtn}
+        </div>
         {prompt.reason && (
           <p style={{ margin: "0 0 12px", fontSize: 12.5, color: "var(--ink2)" }}>
             {REASON_LABELS[prompt.reason] ?? prompt.reason}

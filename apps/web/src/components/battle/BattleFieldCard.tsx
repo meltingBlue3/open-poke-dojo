@@ -164,47 +164,81 @@ export function BattleFieldCard({
         </div>
       )}
 
-      {/* In-place damage counter allocation overlay (Dragapult ex / Hawlucha) */}
-      {allocation && (
-        <div
-          className="alloc-card-overlay"
-          data-testid={`alloc-slot-${slot}`}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {allocation.count > 0 && (
-            <div className={willKnockOut ? "alloc-preview-badge ko" : "alloc-preview-badge"}>
-              {willKnockOut ? (
-                <span data-testid={`alloc-ko-badge-${slot}`}>即将昏厥</span>
+      {/* In-place damage counter allocation overlay (Dragapult ex / Hawlucha / Flutter Mane) */}
+      {allocation &&
+        (isMobile ? (
+          <div className="alloc-card-overlay mobile" data-testid={`alloc-slot-${slot}`}>
+            <span
+              className={`alloc-mobile-pill ${allocation.count > 0 ? "has" : ""} ${willKnockOut ? "ko" : ""}`.trim()}
+              data-testid={`alloc-mobile-pill-${slot}`}
+            >
+              {allocation.count > 0 ? (
+                willKnockOut ? (
+                  <span data-testid={`alloc-ko-badge-${slot}`}>昏厥</span>
+                ) : (
+                  <span data-testid={`alloc-count-${slot}`}>+{allocDamage}</span>
+                )
               ) : (
-                <span>
-                  -{allocDamage} · 剩{previewRemainingHp}
-                </span>
+                <span data-testid={`alloc-count-${slot}`}>0</span>
               )}
-            </div>
-          )}
-          <div className="alloc-stepper">
-            <button
-              type="button"
-              aria-label="减少伤害指示物"
-              data-testid={`alloc-dec-${slot}`}
-              disabled={!allocation.canDec}
-              onClick={allocation.onDec}
-            >
-              <UiIcon name="minus" size={12} />
-            </button>
-            <strong data-testid={`alloc-count-${slot}`}>{allocation.count}</strong>
-            <button
-              type="button"
-              aria-label="增加伤害指示物"
-              data-testid={`alloc-inc-${slot}`}
-              disabled={!allocation.canInc}
-              onClick={allocation.onInc}
-            >
-              <UiIcon name="plus" size={12} />
-            </button>
+            </span>
+            {allocation.count > 0 && (
+              <button
+                type="button"
+                className="alloc-mobile-dec"
+                aria-label="减少伤害指示物"
+                data-testid={`alloc-dec-${slot}`}
+                disabled={!allocation.canDec}
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (allocation.canDec) allocation.onDec();
+                }}
+              >
+                <UiIcon name="minus" size={12} strokeWidth={2.6} />
+              </button>
+            )}
           </div>
-        </div>
-      )}
+        ) : (
+          <div
+            className="alloc-card-overlay"
+            data-testid={`alloc-slot-${slot}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {allocation.count > 0 && (
+              <div className={willKnockOut ? "alloc-preview-badge ko" : "alloc-preview-badge"}>
+                {willKnockOut ? (
+                  <span data-testid={`alloc-ko-badge-${slot}`}>即将昏厥</span>
+                ) : (
+                  <span>
+                    -{allocDamage} · 剩{previewRemainingHp}
+                  </span>
+                )}
+              </div>
+            )}
+            <div className="alloc-stepper">
+              <button
+                type="button"
+                aria-label="减少伤害指示物"
+                data-testid={`alloc-dec-${slot}`}
+                disabled={!allocation.canDec}
+                onClick={allocation.onDec}
+              >
+                <UiIcon name="minus" size={12} />
+              </button>
+              <strong data-testid={`alloc-count-${slot}`}>{allocation.count}</strong>
+              <button
+                type="button"
+                aria-label="增加伤害指示物"
+                data-testid={`alloc-inc-${slot}`}
+                disabled={!allocation.canInc}
+                onClick={allocation.onInc}
+              >
+                <UiIcon name="plus" size={12} />
+              </button>
+            </div>
+          </div>
+        ))}
     </div>
   );
 }

@@ -4,8 +4,11 @@ import { CardBackSvg, CardFace, getPlaymatTheme, UiIcon } from "@open-poke-dojo/
 import { MobileStatus } from "../components/Brand";
 import { BattlePromptModals } from "../components/BattlePromptModals";
 import { BattleAuxModals } from "../components/battle/BattleAuxModals";
-import { BattleFieldCard } from "../components/battle/BattleFieldCard";
-import { BattleBoardOverlays } from "../components/battle/BattleBoardOverlays";
+import { BattleFieldCard, type AllocationSlotControl } from "../components/battle/BattleFieldCard";
+import {
+  BattleBoardOverlays,
+  renderBoardGuideBanner,
+} from "../components/battle/BattleBoardOverlays";
 import { BattleInspectorPanel, BattleLogSection } from "../components/battle/BattleInspectorPanel";
 import {
   PlayerLockBadge,
@@ -17,14 +20,19 @@ import {
   analyzeRetreatState,
   asLiveEntity,
   benchIndexFromSearchRef,
+  buildAllocateTargetMap,
+  canPeekBoard,
   countDiscardBasicPsychic,
   describeActionKind,
+  describePeekSummary,
   getAbilityReadySlots,
   getCandyEvolveActions,
   getPlayableHandRefs,
   getValidFieldTargetsForHand,
   isBoardDirectPrompt,
   resolvePromptTarget,
+  shouldExitEmbraceMode,
+  slotHasContextActions,
   type BoardInteractionMode,
   type SelectedSubject,
 } from "../components/battle/battleTypes";
@@ -86,6 +94,7 @@ export function BattleScreen() {
   const [hoverPrint, setHoverPrint] = useState<number | null>(null);
   const [logFilter, setLogFilter] = useState("全部");
   const [peek, setPeek] = useState(false);
+  const [peekSummary, setPeekSummary] = useState("选择中");
   const [sidebarTab, setSidebarTab] = useState<"detail" | "log">("detail");
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [zoneModal, setZoneModal] = useState<{ title: string; prints: number[] } | null>(null);
@@ -96,6 +105,7 @@ export function BattleScreen() {
   // Board-direct mandatory prompt local working states
   const [allocations, setAllocations] = useState<number[]>([]);
   const [evolveBenchSelected, setEvolveBenchSelected] = useState<string[]>([]);
+  const [overflowBenchSelected, setOverflowBenchSelected] = useState<number[]>([]);
   const [transferSourceSlot, setTransferSourceSlot] = useState<number | null>(null);
   const [transferTargetSlot, setTransferTargetSlot] = useState<number | null>(null);
   const [transferHoverSlot, setTransferHoverSlot] = useState<number | null>(null);
@@ -164,12 +174,12 @@ export function BattleScreen() {
     setMode((prev) => (prev.kind === "embrace" ? prev : { kind: "idle" }));
   }, [obsVersion]);
 
-  // Automatically exit Embrace mode once no embrace actions remain or turn/prompt shifts
+  // Automatically exit Embrace mode once no embrace actions remain or turn/prompt shifts (never during commandPending)
   useEffect(() => {
-    if (mode.kind === "embrace" && (embraceActions.length === 0 || Boolean(rawPrompt))) {
+    if (shouldExitEmbraceMode(mode, commandPending, embraceActions.length, Boolean(rawPrompt))) {
       setMode({ kind: "idle" });
     }
-  }, [mode.kind, embraceActions.length, rawPrompt]);
+  }, [mode, commandPending, embraceActions.length, rawPrompt]);
 
   const promptMeta = env?.view.promptMeta ?? null;
 
@@ -181,11 +191,8 @@ export function BattleScreen() {
     } else {
       setAllocations([]);
     }
-    if (activeBoardPrompt?.kind === "select_cards" && activeBoardPrompt.zone === "bench") {
-      setEvolveBenchSelected([]);
-    } else {
-      setEvolveBenchSelected([]);
-    }
+    setEvolveBenchSelected([]);
+    setOverflowBenchSelected([]);
     if (!activeBoardPrompt || activeBoardPrompt.reason === "counter_source") {
       setTransferSourceSlot(null);
       setTransferTargetSlot(null);
@@ -267,11 +274,7 @@ export function BattleScreen() {
     gesture,
   ]);
 
-  const canPeek =
-    Boolean(rawPrompt) &&
-    !activeBoardPrompt &&
-    ["select_cards", "prize", "resolve"].includes(rawPrompt!.kind) &&
-    !controlsLocked;
+  const canPeek = canPeekBoard(rawPrompt, activeBoardPrompt, controlsLocked);
 
   useEffect(() => {
     if (!canPeek) return;
@@ -358,7 +361,15 @@ export function BattleScreen() {
 
   const abilityReadySlots = getAbilityReadySlots(legalActions, selfPlayer, catalog);
   const discardPsychicCount = countDiscardBasicPsychic(selfPlayer, catalog);
-  const embraceTargetSlots = new Set(embraceActions.map((a) => a.target));
+  const visualEmbraceActions =
+    !isSpectator && !isPaused
+      ? (env.legalActions ?? []).filter(
+          (a): a is Extract<Action, { kind: "embrace" }> => a.kind === "embrace",
+        )
+      : [];
+  const embraceTargetSlots = new Set(
+    (commandPending ? visualEmbraceActions : embraceActions).map((a) => a.target),
+  );
 
   const retreatAnalysis = analyzeRetreatState(
     retreatActions,
@@ -409,15 +420,14 @@ export function BattleScreen() {
     }
   }
 
-  const allocateSlotToOptionIdx = new Map<number, number>();
-  if (activeBoardPrompt?.kind === "allocate_counters") {
-    activeBoardPrompt.options.forEach((opt, idx) => {
-      const resolved = resolvePromptTarget(catalog, String(opt), seat, env, true);
-      if (resolved && resolved.owner === "opp") {
-        allocateSlotToOptionIdx.set(resolved.slot, idx);
-      }
-    });
+  const overflowBenchSlots = new Set<number>();
+  if (activeBoardPrompt?.kind === "overflow" && activeBoardPrompt.overflow?.kind === "bench") {
+    for (const opt of activeBoardPrompt.options) {
+      overflowBenchSlots.add(Number(opt) + 1);
+    }
   }
+
+  const allocateSlotToOptionIdx = buildAllocateTargetMap(activeBoardPrompt, catalog, seat, env);
 
   // --- Action & Decision Dispatchers ---
   const fireAction = (action: Action) => {
@@ -554,6 +564,26 @@ export function BattleScreen() {
         }
         return;
       }
+      if (activeBoardPrompt.kind === "allocate_counters") {
+        return;
+      }
+      if (
+        activeBoardPrompt.kind === "overflow" &&
+        activeBoardPrompt.overflow?.kind === "bench" &&
+        slot > 0 &&
+        overflowBenchSlots.has(slot)
+      ) {
+        const benchIdx = slot - 1;
+        const exact = activeBoardPrompt.exact ?? activeBoardPrompt.max ?? 1;
+        setOverflowBenchSelected((prev) =>
+          prev.includes(benchIdx)
+            ? prev.filter((x) => x !== benchIdx)
+            : prev.length < exact
+              ? [...prev, benchIdx]
+              : prev,
+        );
+        return;
+      }
       setSelected({ kind: "field", owner: "self", slot, printId });
       return;
     }
@@ -569,6 +599,7 @@ export function BattleScreen() {
 
     // Priority 3: Gardevoir ex Embrace continuous board-direct charging
     if (mode.kind === "embrace") {
+      if (controlsLocked) return;
       const act = embraceActions.find((a) => a.target === slot);
       if (act) fireAction(act);
       return;
@@ -614,11 +645,21 @@ export function BattleScreen() {
       }
     }
 
-    // Priority 6: Open in-board context action popover + inspect in sidebar
+    // Priority 6: Open in-board context action popover only if slot has interactive actions
     setSelected({ kind: "field", owner: "self", slot, printId });
-    setMode((prev) =>
-      prev.kind === "context" && prev.slot === slot ? { kind: "idle" } : { kind: "context", slot },
-    );
+    if (slotHasContextActions(slot, isSpectator, selfPlayer, legalActions, catalog)) {
+      setMode((prev) =>
+        prev.kind === "context" && prev.slot === slot
+          ? { kind: "idle" }
+          : { kind: "context", slot },
+      );
+    } else {
+      setMode({ kind: "idle" });
+      if (isMobile) {
+        setSidebarTab("detail");
+        setMobileSheetOpen(true);
+      }
+    }
   };
 
   const handleOppFieldClick = (slot: number, printId: number) => {
@@ -721,6 +762,29 @@ export function BattleScreen() {
     );
   };
 
+  const getAllocationControl = (
+    key: `${"self" | "opp"}:${number}`,
+  ): AllocationSlotControl | null => {
+    if (activeBoardPrompt?.kind !== "allocate_counters") return null;
+    const allocOptIdx = allocateSlotToOptionIdx.get(key);
+    if (allocOptIdx === undefined) return null;
+    const total = activeBoardPrompt.total ?? 1;
+    const used = allocations.reduce((a, b) => a + b, 0);
+    const count = allocations[allocOptIdx] ?? 0;
+    const maxPer = activeBoardPrompt.maxPerTarget ?? total;
+    return {
+      count,
+      canInc: used < total && count < maxPer,
+      canDec: count > 0,
+      onInc: () =>
+        setAllocations((prev) =>
+          prev.map((v, i) => (i === allocOptIdx && used < total && v < maxPer ? v + 1 : v)),
+        ),
+      onDec: () =>
+        setAllocations((prev) => prev.map((v, i) => (i === allocOptIdx ? Math.max(0, v - 1) : v))),
+    };
+  };
+
   // Helper to compute visual states for any self field slot
   const getSelfSlotProps = (slot: number) => {
     const isPromoteTarget = activeBoardPrompt?.kind === "promote" && promoteBenchSlots.has(slot);
@@ -729,6 +793,13 @@ export function BattleScreen() {
     const evolveRef = evolveBenchSlotToRef.get(slot);
     const evolveOrderIdx = evolveRef ? evolveBenchSelected.indexOf(evolveRef) : -1;
     const isEvolveBenchTarget = Boolean(evolveRef);
+    const isOverflowBenchTarget =
+      activeBoardPrompt?.kind === "overflow" &&
+      activeBoardPrompt.overflow?.kind === "bench" &&
+      overflowBenchSlots.has(slot);
+    const overflowOrderIdx = slot > 0 ? overflowBenchSelected.indexOf(slot - 1) : -1;
+    const allocation = getAllocationControl(`self:${slot}`);
+    const isAllocTarget = allocation !== null;
     const isRetreatBenchTarget =
       mode.kind === "retreat" && retreatAnalysis.legalBenchSlots.has(slot);
     const isEmbraceTarget = mode.kind === "embrace" && embraceTargetSlots.has(slot);
@@ -742,6 +813,8 @@ export function BattleScreen() {
       isPromoteTarget ||
       isSelectTarget ||
       isEvolveBenchTarget ||
+      isOverflowBenchTarget ||
+      isAllocTarget ||
       isRetreatBenchTarget ||
       isEmbraceTarget ||
       isCandyTarget ||
@@ -755,6 +828,7 @@ export function BattleScreen() {
 
     const isSelected =
       evolveOrderIdx >= 0 ||
+      overflowOrderIdx >= 0 ||
       Boolean(isTransferSource) ||
       (mode.kind === "candy" && mode.targetSlot === slot) ||
       (mode.kind === "context" && mode.slot === slot) ||
@@ -767,6 +841,8 @@ export function BattleScreen() {
     let tag: { label: string; tone: "mint" | "gold" | "blue" | "purple" | "coral" } | null = null;
     if (evolveOrderIdx >= 0) {
       tag = { label: `进化 #${evolveOrderIdx + 1}`, tone: "blue" };
+    } else if (overflowOrderIdx >= 0) {
+      tag = { label: `弃置 #${overflowOrderIdx + 1}`, tone: "coral" };
     } else if (isTransferSource) {
       tag = { label: "移出来源", tone: "blue" };
     } else if (mode.kind === "candy" && mode.targetSlot === slot) {
@@ -789,6 +865,7 @@ export function BattleScreen() {
       (activeBoardPrompt &&
         (activeBoardPrompt.kind === "promote" ||
           (activeBoardPrompt.kind === "select_cards" && activeBoardPrompt.zone === "bench") ||
+          (activeBoardPrompt.kind === "overflow" && activeBoardPrompt.overflow?.kind === "bench") ||
           (activeBoardPrompt.kind === "select_target" && targetSeat === seat)) &&
         !validTarget &&
         !isTransferSource) ||
@@ -802,6 +879,7 @@ export function BattleScreen() {
       aiming: drag?.target === slot && (validFieldTargets.has(slot) || dragCandyTargets.has(slot)),
       dimmed,
       tag,
+      allocation,
     };
   };
 
@@ -809,33 +887,11 @@ export function BattleScreen() {
   const getOppSlotProps = (slot: number) => {
     const isSelectTarget =
       activeBoardPrompt?.kind === "select_target" && selectTargetMap.has(`opp:${slot}`);
-    const allocOptIdx = allocateSlotToOptionIdx.get(slot);
-    const isAllocTarget =
-      allocOptIdx !== undefined && activeBoardPrompt?.kind === "allocate_counters";
+    const allocation = getAllocationControl(`opp:${slot}`);
+    const isAllocTarget = allocation !== null;
     const isTransferTarget =
       activeBoardPrompt?.reason === "counter_count" &&
       (promptMeta?.transferTo ?? transferTargetSlot) === slot;
-
-    let allocation = null;
-    if (isAllocTarget && activeBoardPrompt) {
-      const total = activeBoardPrompt.total ?? 1;
-      const used = allocations.reduce((a, b) => a + b, 0);
-      const count = allocations[allocOptIdx] ?? 0;
-      const maxPer = activeBoardPrompt.maxPerTarget ?? total;
-      allocation = {
-        count,
-        canInc: used < total && count < maxPer,
-        canDec: count > 0,
-        onInc: () =>
-          setAllocations((prev) =>
-            prev.map((v, i) => (i === allocOptIdx && used < total && v < maxPer ? v + 1 : v)),
-          ),
-        onDec: () =>
-          setAllocations((prev) =>
-            prev.map((v, i) => (i === allocOptIdx ? Math.max(0, v - 1) : v)),
-          ),
-      };
-    }
 
     const validTarget = isSelectTarget || isAllocTarget;
     const isSelected =
@@ -951,6 +1007,42 @@ export function BattleScreen() {
       onZoomCard={setZoomCard}
     />
   );
+
+  const guideBannerCommonProps = {
+    isMobile,
+    isSpectator,
+    oppSeat,
+    oppName,
+    envelope: env,
+    catalog,
+    selfPlayer,
+    mode,
+    selected,
+    activePrompt: activeBoardPrompt,
+    retreatAnalysis,
+    discardPsychicCount,
+    validHandTargetCount: validFieldTargets.size,
+    allocations,
+    evolveBenchSelected,
+    overflowBenchSelected,
+    otherSeatPending: activeMatch.otherSeatPending,
+    commandPending,
+    onSetMode: setMode,
+    onCancelMode: () => {
+      setMode({ kind: "idle" });
+      setSelected(null);
+    },
+    onSubmitDecision: submitDecision,
+    onResetAllocations: () => setAllocations((prev) => prev.map(() => 0)),
+    onResetOverflowBench: () => setOverflowBenchSelected([]),
+    onOpenMobileInspector: () => {
+      setSidebarTab("detail");
+      setMobileSheetOpen(true);
+    },
+    onSwitchSeat: setActiveSeat,
+  };
+
+  const mobileGuideBanner = isMobile ? renderBoardGuideBanner(guideBannerCommonProps) : null;
 
   const dragHasTarget = validFieldTargets.size > 0 || dragCandyTargets.size > 0;
   const dragLocked =
@@ -1235,6 +1327,7 @@ export function BattleScreen() {
                   selected={stateProps.selected}
                   lungeClass={attackAnim === "self" ? "opd-hit-shake" : ""}
                   tag={stateProps.tag}
+                  allocation={stateProps.allocation}
                   onClick={() => handleOppFieldClick(0, oppActive.print)}
                   onHoverChange={
                     activeBoardPrompt?.reason === "counter_target"
@@ -1260,44 +1353,53 @@ export function BattleScreen() {
         </div>
 
         {/* Center Seam (preserves exact y=356 desktop / y=416 mobile pass button alignment) */}
-        <div className="table-mid">
-          {stadiumCard && (
-            <div className="table-stadium">
-              <button
-                type="button"
-                className="table-stadium-card"
-                aria-label={`查看竞技场 · ${stadiumCard.name}`}
-                onClick={() => {
-                  setSelected({ kind: "stadium", printId: stadiumCard.printId });
-                  setZoomCard(stadiumCard);
-                }}
-              >
-                {isMobile ? (
-                  stadiumCard.name
-                ) : (
-                  <CardFace card={stadiumCard} width={62} density="micro" />
-                )}
-              </button>
-              {toolsSuppressed && (
-                <span className="table-tool-lock" data-testid="tools-suppressed">
-                  <UiIcon name="lock" size={10} />
-                  道具失效
-                </span>
+        <div
+          className={`table-mid ${mobileGuideBanner ? "has-mobile-guide" : ""}`.trim()}
+          data-has-spectator={isSpectator ? "true" : "false"}
+        >
+          {mobileGuideBanner ? (
+            mobileGuideBanner
+          ) : (
+            <>
+              {stadiumCard && (
+                <div className="table-stadium">
+                  <button
+                    type="button"
+                    className="table-stadium-card"
+                    aria-label={`查看竞技场 · ${stadiumCard.name}`}
+                    onClick={() => {
+                      setSelected({ kind: "stadium", printId: stadiumCard.printId });
+                      setZoomCard(stadiumCard);
+                    }}
+                  >
+                    {isMobile ? (
+                      stadiumCard.name
+                    ) : (
+                      <CardFace card={stadiumCard} width={62} density="micro" />
+                    )}
+                  </button>
+                  {toolsSuppressed && (
+                    <span className="table-tool-lock" data-testid="tools-suppressed">
+                      <UiIcon name="lock" size={10} />
+                      道具失效
+                    </span>
+                  )}
+                  {useStadium && (
+                    <button
+                      type="button"
+                      className="table-stadium-use"
+                      data-testid="use-stadium-btn"
+                      aria-label={`发动竞技场 · ${stadiumCard.name}`}
+                      onClick={() => fireAction(useStadium)}
+                    >
+                      发动
+                    </button>
+                  )}
+                </div>
               )}
-              {useStadium && (
-                <button
-                  type="button"
-                  className="table-stadium-use"
-                  data-testid="use-stadium-btn"
-                  aria-label={`发动竞技场 · ${stadiumCard.name}`}
-                  onClick={() => fireAction(useStadium)}
-                >
-                  发动
-                </button>
-              )}
-            </div>
+              {turnBadge}
+            </>
           )}
-          {turnBadge}
           {!isSpectator && (
             <button
               type="button"
@@ -1370,6 +1472,7 @@ export function BattleScreen() {
                     dimmed={stateProps.dimmed}
                     lungeClass={attackAnim === "self" ? "opd-lunge-up" : ""}
                     tag={stateProps.tag}
+                    allocation={stateProps.allocation}
                     onClick={() => handleSelfFieldClick(0, selfActiveEntity.print)}
                   />
                 );
@@ -1401,6 +1504,7 @@ export function BattleScreen() {
                   aiming={stateProps.aiming}
                   dimmed={stateProps.dimmed}
                   tag={stateProps.tag}
+                  allocation={stateProps.allocation}
                   onClick={() => handleSelfFieldClick(targetSlot, live.print)}
                 />
               );
@@ -1519,51 +1623,24 @@ export function BattleScreen() {
 
         {/* Zero-scrim In-Board Overlays (banners, retreat strip, Munkidori connector, context popover) */}
         <BattleBoardOverlays
+          {...guideBannerCommonProps}
           boardRef={boardRef}
-          isMobile={isMobile}
-          isSpectator={isSpectator}
           seat={seat}
-          oppSeat={oppSeat}
-          oppName={oppName}
-          envelope={env}
-          catalog={catalog}
-          selfPlayer={selfPlayer}
           oppPlayer={oppPlayer}
           legalActions={legalActions}
           isMyTurn={isMyTurn}
-          mode={mode}
-          selected={selected}
-          activePrompt={activeBoardPrompt}
-          retreatAnalysis={retreatAnalysis}
           retreatActions={retreatActions}
           embraceActions={embraceActions}
-          discardPsychicCount={discardPsychicCount}
-          validHandTargetCount={validFieldTargets.size}
-          allocations={allocations}
-          evolveBenchSelected={evolveBenchSelected}
           transferSourceSlot={transferSourceSlot}
           transferTargetSlot={transferTargetSlot}
           transferHoverSlot={transferHoverSlot}
-          otherSeatPending={activeMatch.otherSeatPending}
-          commandPending={commandPending}
           askAttack={askAttack}
-          onSetMode={setMode}
-          onCancelMode={() => {
-            setMode({ kind: "idle" });
-            setSelected(null);
-          }}
+          scale={scale}
           onFireAction={fireAction}
           onRequestConfirmAttack={setConfirmAttack}
-          onSubmitDecision={submitDecision}
-          onResetAllocations={() => setAllocations((prev) => prev.map(() => 0))}
           onToggleRetreatDiscard={handleToggleRetreatDiscard}
           onStartRetreat={handleStartRetreat}
-          onOpenMobileInspector={() => {
-            setSidebarTab("detail");
-            setMobileSheetOpen(true);
-          }}
           onZoomCard={setZoomCard}
-          onSwitchSeat={setActiveSeat}
         />
       </div>
 
@@ -1674,28 +1751,45 @@ export function BattleScreen() {
         onZoomCard={setZoomCard}
       />
 
-      {/* Board Peek Control for remaining off-board modals (deck/discard search, prize, copy_attack) */}
-      {canPeek && (
-        <button
-          type="button"
-          className="peek-button"
-          data-testid="peek-board"
-          onClick={() => setPeek(!peek)}
-        >
-          {peek ? "返回选择" : "查看场上"}
-        </button>
-      )}
+      {/* Board Peek Shield & Floating Restore Bar for off-board modals */}
       {peek && canPeek && (
-        <div
-          className="peek-shield"
-          onClick={(e) => {
-            const cardEl = document
-              .elementsFromPoint(e.clientX, e.clientY)
-              .find((el) => el.matches(".mat [data-card-print-id]"));
-            const card = catalog[Number(cardEl?.getAttribute("data-card-print-id"))];
-            if (card) setZoomCard(card);
-          }}
-        />
+        <>
+          <div
+            className="peek-shield"
+            data-testid="peek-shield"
+            style={{ right: isMobile ? 0 : sidebarWidth }}
+            onClick={(e) => {
+              const under = document.elementsFromPoint(e.clientX, e.clientY);
+              const passthrough = under.find((el) =>
+                el.matches('.discard-stack, .lost-zone, [data-testid="mobile-battle-drawer-btn"]'),
+              ) as HTMLElement | undefined;
+              if (passthrough) {
+                passthrough.click();
+                return;
+              }
+              const cardEl = under.find((el) => el.matches(".mat [data-card-print-id]"));
+              const printId = Number(cardEl?.getAttribute("data-card-print-id"));
+              const card = catalog[printId];
+              if (card) setZoomCard(card);
+            }}
+          />
+          <div
+            className="peek-bar"
+            data-testid="peek-bar"
+            style={isMobile ? undefined : { left: `calc((100% - ${sidebarWidth}px) / 2)` }}
+          >
+            <UiIcon name="eye" size={14} />
+            <b>{peekSummary || describePeekSummary(rawPrompt, 0, catalog, env)}</b>
+            <button
+              type="button"
+              className="peek-restore-btn"
+              data-testid="peek-restore-btn"
+              onClick={() => setPeek(false)}
+            >
+              返回选择
+            </button>
+          </div>
+        </>
       )}
 
       {/* Off-board Prompt Modals (board-direct prompts are handled zero-scrim above) */}
@@ -1707,6 +1801,8 @@ export function BattleScreen() {
             cardBackId={account.cosmetics.cardBackId}
             isMobile={isMobile}
             boardDirectHandled
+            onTogglePeek={() => setPeek(true)}
+            onPeekSummaryChange={setPeekSummary}
             onSubmitDecision={submitDecision}
           />
         </div>

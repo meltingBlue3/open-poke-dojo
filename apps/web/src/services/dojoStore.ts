@@ -484,6 +484,7 @@ export function sanitizePersistedSlice(raw: unknown): {
   authToken: string | null;
   onlineMatchId: string | null;
   account: TrainerAccount;
+  soloAutoSwitch: boolean;
   decks: UserDeck[];
   editingDeckId: string;
   friends: FriendItem[];
@@ -640,10 +641,13 @@ export function sanitizePersistedSlice(raw: unknown): {
     ? (obj.history as MatchHistoryRecord[])
     : INITIAL_HISTORY;
 
+  const soloAutoSwitch = typeof obj.soloAutoSwitch === "boolean" ? obj.soloAutoSwitch : true;
+
   return {
     authToken,
     onlineMatchId,
     account,
+    soloAutoSwitch,
     decks,
     editingDeckId,
     friends,
@@ -1414,7 +1418,23 @@ export const useDojoStore = create<DojoStoreState>()(
         lastMatchLogs: [],
         matchError: null,
         soloAutoSwitch: true,
-        setSoloAutoSwitch: (soloAutoSwitch) => set({ soloAutoSwitch }),
+        setSoloAutoSwitch: (soloAutoSwitch) => {
+          set({ soloAutoSwitch });
+          if (soloAutoSwitch) {
+            const current = get().activeMatch;
+            if (
+              current &&
+              current.mode === "solo_mirror" &&
+              !current.ended &&
+              !current.isSpectator &&
+              current.otherSeatPending &&
+              !get().commandPending
+            ) {
+              const nextSeat: SeatId = current.activeSeat === "A" ? "B" : "A";
+              get().setActiveSeat(nextSeat);
+            }
+          }
+        },
 
         initializeSession: async () => {
           const gen = sessionGeneration;
@@ -2315,11 +2335,17 @@ export const useDojoStore = create<DojoStoreState>()(
         authToken: state.authToken,
         onlineMatchId: state.onlineMatchId,
         account: state.account,
+        soloAutoSwitch: state.soloAutoSwitch,
         contentVersion: catalog.contentVersion,
       }),
       merge: (persistedState, currentState) => {
         const clean = sanitizePersistedSlice(persistedState);
-        if (!clean.authToken) return currentState;
+        if (!clean.authToken) {
+          return {
+            ...currentState,
+            soloAutoSwitch: clean.soloAutoSwitch,
+          };
+        }
         const restoredRoute: AppRoute = clean.account.loggedIn
           ? clean.account.onboarded
             ? "home"

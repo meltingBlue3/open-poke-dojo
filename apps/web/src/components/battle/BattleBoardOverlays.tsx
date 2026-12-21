@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type RefObject } from "react";
+import { useLayoutEffect, useState, type ReactElement, type RefObject } from "react";
 import type { Action, Decision, PlayerPrompt, SeatId } from "@open-poke-dojo/engine";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { CardFace, EnergyIcon, UiIcon, type CardPresentation } from "@open-poke-dojo/ui";
@@ -6,6 +6,7 @@ import type { BattleCatalog } from "../../utils/battleHud";
 import {
   describeActionKind,
   describeBoardPromptTitle,
+  getAttackDisabledReason,
   getEntityAtSlot,
   isEmbraceCard,
   type BattlePlayerView,
@@ -55,46 +56,340 @@ function measureSlotInMat(
   };
 }
 
-export interface BattleBoardOverlaysProps {
-  boardRef: RefObject<HTMLDivElement | null>;
+export interface BoardGuideBannerProps {
   isMobile: boolean;
   isSpectator: boolean;
-  seat: SeatId;
   oppSeat: SeatId;
   oppName: string;
   envelope: BattleViewEnvelope;
   catalog: BattleCatalog;
   selfPlayer: BattlePlayerView;
-  oppPlayer: BattlePlayerView;
-  legalActions: readonly Action[];
-  isMyTurn: boolean;
   mode: BoardInteractionMode;
   selected: SelectedSubject;
   activePrompt: PlayerPrompt | null;
   retreatAnalysis: RetreatAnalysis;
-  retreatActions: readonly Extract<Action, { kind: "retreat" }>[];
-  embraceActions: readonly Extract<Action, { kind: "embrace" }>[];
   discardPsychicCount: number;
   validHandTargetCount: number;
   allocations: number[];
   evolveBenchSelected: string[];
+  overflowBenchSelected: number[];
+  otherSeatPending: boolean;
+  commandPending: boolean;
+  onSetMode: (mode: BoardInteractionMode) => void;
+  onCancelMode: () => void;
+  onSubmitDecision: (decision: Decision) => void;
+  onResetAllocations: () => void;
+  onResetOverflowBench: () => void;
+  onOpenMobileInspector: () => void;
+  onSwitchSeat: (seat: SeatId) => void;
+}
+
+export function renderBoardGuideBanner({
+  isMobile,
+  isSpectator,
+  oppSeat,
+  oppName,
+  envelope,
+  catalog,
+  selfPlayer,
+  mode,
+  selected,
+  activePrompt,
+  retreatAnalysis,
+  discardPsychicCount,
+  validHandTargetCount,
+  allocations,
+  evolveBenchSelected,
+  overflowBenchSelected,
+  otherSeatPending,
+  commandPending,
+  onSetMode,
+  onCancelMode,
+  onSubmitDecision,
+  onResetAllocations,
+  onResetOverflowBench,
+  onOpenMobileInspector,
+  onSwitchSeat,
+}: BoardGuideBannerProps): ReactElement | null {
+  // A. Mandatory board-direct engine prompts
+  if (activePrompt) {
+    const title = describeBoardPromptTitle(activePrompt, envelope, catalog);
+
+    if (activePrompt.kind === "allocate_counters") {
+      const total = activePrompt.total ?? 1;
+      const used = allocations.reduce((a, b) => a + b, 0);
+      const ready =
+        allocations.length === activePrompt.options.length &&
+        (used === total || (Boolean(activePrompt.allowZero) && used < total));
+      return (
+        <div
+          className="board-guide-banner"
+          data-testid="board-prompt-banner"
+          data-prompt-kind="allocate_counters"
+        >
+          <div className="board-guide-text">
+            <strong>{title}</strong>
+            <span>
+              已分配 {used}/{total}
+              {activePrompt.maxPerTarget ? ` · 每只最多 ${activePrompt.maxPerTarget} 个` : ""}
+              {!isMobile ? " · 左键 +1 / 右键 -1" : ""}
+            </span>
+          </div>
+          <div className="board-guide-actions">
+            {used > 0 && (
+              <button type="button" className="guide-btn ghost" onClick={onResetAllocations}>
+                重置
+              </button>
+            )}
+            <button
+              type="button"
+              className="guide-btn primary"
+              data-testid="allocate-confirm-btn"
+              disabled={!ready}
+              onClick={() => onSubmitDecision({ kind: "allocate_counters", allocations })}
+            >
+              {activePrompt.allowZero && used === 0 ? "跳过" : "确认分配"}
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    if (activePrompt.kind === "select_cards" && activePrompt.zone === "bench") {
+      const minReq = activePrompt.exact ?? activePrompt.min ?? 1;
+      const maxAllowed = activePrompt.exact ?? activePrompt.max;
+      const valid =
+        evolveBenchSelected.length >= minReq && evolveBenchSelected.length <= maxAllowed;
+      return (
+        <div
+          className="board-guide-banner"
+          data-testid="board-prompt-banner"
+          data-prompt-kind={activePrompt.filterDesc ?? "select_bench"}
+        >
+          <div className="board-guide-text">
+            <strong>{title}</strong>
+            <span>
+              已选 {evolveBenchSelected.length} / {maxAllowed} 只
+            </span>
+          </div>
+          <div className="board-guide-actions">
+            <button
+              type="button"
+              className="guide-btn primary"
+              data-testid="evolve-bench-confirm-btn"
+              disabled={!valid}
+              onClick={() => onSubmitDecision({ kind: "select_cards", cards: evolveBenchSelected })}
+            >
+              确认目标
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    if (activePrompt.kind === "overflow" && activePrompt.overflow?.kind === "bench") {
+      const exact = activePrompt.exact ?? activePrompt.max ?? 1;
+      const valid = overflowBenchSelected.length === exact;
+      return (
+        <div
+          className="board-guide-banner"
+          data-testid="board-prompt-banner"
+          data-prompt-kind="overflow_bench"
+        >
+          <div className="board-guide-text">
+            <strong>{title}</strong>
+            <span>
+              已选 {overflowBenchSelected.length}/{exact}
+            </span>
+          </div>
+          <div className="board-guide-actions">
+            {overflowBenchSelected.length > 0 && (
+              <button type="button" className="guide-btn ghost" onClick={onResetOverflowBench}>
+                重置
+              </button>
+            )}
+            <button
+              type="button"
+              className="guide-btn primary"
+              data-testid="overflow-bench-confirm-btn"
+              disabled={!valid}
+              onClick={() => onSubmitDecision({ kind: "overflow", indices: overflowBenchSelected })}
+            >
+              确认弃置
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div
+        className="board-guide-banner"
+        data-testid="board-prompt-banner"
+        data-prompt-kind={activePrompt.kind}
+      >
+        <div className="board-guide-text">
+          <strong>{title}</strong>
+        </div>
+      </div>
+    );
+  }
+
+  // B. Player-initiated interactive modes
+  if (mode.kind === "retreat") {
+    const ready = retreatAnalysis.matchedDiscard !== null;
+    return (
+      <div className="board-guide-banner" data-testid="board-mode-banner" data-mode="retreat">
+        <div className="board-guide-text">
+          <strong>
+            {retreatAnalysis.isFree
+              ? "免费撤退：点击己方高亮备战宝可梦换上场"
+              : ready
+                ? `撤退费用已满足（${retreatAnalysis.selectedUnits}/${retreatAnalysis.requiredCost}）：点击己方高亮备战宝可梦`
+                : `撤退步骤 1/2：勾选要弃置的能量（已选 ${retreatAnalysis.selectedUnits}/${retreatAnalysis.requiredCost} 单位）`}
+          </strong>
+        </div>
+        <div className="board-guide-actions">
+          <button type="button" className="guide-btn ghost" onClick={onCancelMode}>
+            取消
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (mode.kind === "embrace") {
+    return (
+      <div className="board-guide-banner" data-testid="board-mode-banner" data-mode="embrace">
+        <div className="board-guide-text">
+          <strong>精神拥抱：点击己方高亮超属性宝可梦附着 1 张基本超能量（+20 伤害）</strong>
+          <span data-testid="embrace-remaining-count">
+            弃牌区剩余基本超能量：{discardPsychicCount} 张 · 可连续点击充能
+          </span>
+        </div>
+        <div className="board-guide-actions">
+          <button
+            type="button"
+            className="guide-btn primary"
+            data-testid="embrace-done-btn"
+            onClick={onCancelMode}
+          >
+            完成
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (mode.kind === "candy") {
+    const basicMon = mode.targetSlot !== null ? getEntityAtSlot(selfPlayer, mode.targetSlot) : null;
+    const basicName = basicMon ? (catalog[basicMon.print]?.name ?? "基础宝可梦") : "";
+    const stage2Item = mode.stage2Ref
+      ? (selfPlayer.hand ?? []).find((h) => h.ref === mode.stage2Ref)
+      : null;
+    const stage2Name = stage2Item ? (catalog[stage2Item.print]?.name ?? "2 阶宝可梦") : "";
+    return (
+      <div className="board-guide-banner" data-testid="board-mode-banner" data-mode="candy">
+        <div className="board-guide-text">
+          <strong>
+            {mode.targetSlot !== null
+              ? `神奇糖果 → ${basicName}：点击手牌中高亮的 2 阶进化卡完成跳级进化`
+              : stage2Name
+                ? `神奇糖果 + ${stage2Name}：点击场上高亮的基础宝可梦`
+                : "神奇糖果：点击场上可跳级进化高亮的基础宝可梦（或先点手牌 2 阶卡）"}
+          </strong>
+        </div>
+        <div className="board-guide-actions">
+          {mode.targetSlot !== null && (
+            <button
+              type="button"
+              className="guide-btn ghost"
+              onClick={() =>
+                onSetMode({
+                  kind: "candy",
+                  candyRef: mode.candyRef,
+                  targetSlot: null,
+                  stage2Ref: null,
+                })
+              }
+            >
+              重选基础
+            </button>
+          )}
+          <button type="button" className="guide-btn ghost" onClick={onCancelMode}>
+            取消
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (selected?.kind === "hand" && validHandTargetCount > 0) {
+    const card = catalog[selected.printId];
+    return (
+      <div className="board-guide-banner" data-testid="board-mode-banner" data-mode="hand-target">
+        <div className="board-guide-text">
+          <strong>{card?.name ?? "手牌"}：点击或拖向场上高亮宝可梦即可生效</strong>
+        </div>
+        <div className="board-guide-actions">
+          {isMobile && (
+            <button type="button" className="guide-btn ghost" onClick={onOpenMobileInspector}>
+              卡面详情
+            </button>
+          )}
+          <button type="button" className="guide-btn ghost" onClick={onCancelMode}>
+            取消
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // C. Solo Mirror turn handoff banner when viewing waiting seat
+  if (!isSpectator && envelope.mode === "solo_mirror" && otherSeatPending) {
+    return (
+      <div className="board-guide-banner mirror-handoff" data-testid="mirror-handoff-banner">
+        <div className="board-guide-text">
+          <strong>
+            当前轮到 席位 {oppSeat}（{oppName}）操作
+          </strong>
+        </div>
+        <div className="board-guide-actions">
+          <button
+            type="button"
+            className="guide-btn primary"
+            data-testid="mirror-quick-switch-btn"
+            disabled={commandPending}
+            onClick={() => onSwitchSeat(oppSeat)}
+          >
+            切至席位 {oppSeat}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+}
+
+export interface BattleBoardOverlaysProps extends BoardGuideBannerProps {
+  boardRef: RefObject<HTMLDivElement | null>;
+  seat: SeatId;
+  oppPlayer: BattlePlayerView;
+  legalActions: readonly Action[];
+  isMyTurn: boolean;
+  retreatActions: readonly Extract<Action, { kind: "retreat" }>[];
+  embraceActions: readonly Extract<Action, { kind: "embrace" }>[];
   transferSourceSlot: number | null;
   transferTargetSlot: number | null;
   transferHoverSlot: number | null;
-  otherSeatPending: boolean;
-  commandPending: boolean;
   askAttack: boolean;
-  onSetMode: (mode: BoardInteractionMode) => void;
-  onCancelMode: () => void;
+  scale?: number;
   onFireAction: (action: Action) => void;
   onRequestConfirmAttack: (action: Action) => void;
-  onSubmitDecision: (decision: Decision) => void;
-  onResetAllocations: () => void;
   onToggleRetreatDiscard: (attIdx: number) => void;
   onStartRetreat: () => void;
-  onOpenMobileInspector: () => void;
   onZoomCard: (card: CardPresentation) => void;
-  onSwitchSeat: (seat: SeatId) => void;
 }
 
 export function BattleBoardOverlays({
@@ -120,18 +415,21 @@ export function BattleBoardOverlays({
   validHandTargetCount,
   allocations,
   evolveBenchSelected,
+  overflowBenchSelected,
   transferSourceSlot,
   transferTargetSlot,
   transferHoverSlot,
   otherSeatPending,
   commandPending,
   askAttack,
+  scale = 1,
   onSetMode,
   onCancelMode,
   onFireAction,
   onRequestConfirmAttack,
   onSubmitDecision,
   onResetAllocations,
+  onResetOverflowBench,
   onToggleRetreatDiscard,
   onStartRetreat,
   onOpenMobileInspector,
@@ -157,24 +455,35 @@ export function BattleBoardOverlays({
   useLayoutEffect(() => {
     const mat = boardRef.current;
     if (!mat) return;
-    const context = mode.kind === "context" ? measureSlotInMat(mat, "self", mode.slot) : null;
-    const multi =
-      mode.kind === "hand_multi_action" ? measureSlotInMat(mat, "self", mode.targetSlot) : null;
-    const from =
-      activePrompt &&
-      (activePrompt.reason === "counter_target" || activePrompt.reason === "counter_count") &&
-      resolvedFromSlot !== null
-        ? measureSlotInMat(mat, "self", resolvedFromSlot)
-        : null;
-    const to =
-      activePrompt &&
-      (activePrompt.reason === "counter_target" || activePrompt.reason === "counter_count") &&
-      resolvedToSlot !== null
-        ? measureSlotInMat(mat, "opp", resolvedToSlot)
-        : null;
-    setCoords({ context, multi, from, to });
+    const recompute = () => {
+      const context = mode.kind === "context" ? measureSlotInMat(mat, "self", mode.slot) : null;
+      const multi =
+        mode.kind === "hand_multi_action" ? measureSlotInMat(mat, "self", mode.targetSlot) : null;
+      const from =
+        activePrompt &&
+        (activePrompt.reason === "counter_target" || activePrompt.reason === "counter_count") &&
+        resolvedFromSlot !== null
+          ? measureSlotInMat(mat, "self", resolvedFromSlot)
+          : null;
+      const to =
+        activePrompt &&
+        (activePrompt.reason === "counter_target" || activePrompt.reason === "counter_count") &&
+        resolvedToSlot !== null
+          ? measureSlotInMat(mat, "opp", resolvedToSlot)
+          : null;
+      setCoords({ context, multi, from, to });
+    };
+    recompute();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(recompute) : null;
+    ro?.observe(mat);
+    window.addEventListener("resize", recompute);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", recompute);
+    };
   }, [
     boardRef,
+    scale,
     mode,
     activePrompt,
     resolvedFromSlot,
@@ -184,236 +493,36 @@ export function BattleBoardOverlays({
     isMobile,
   ]);
 
-  // --- 1. Guide Banner computation ---
-  const renderGuideBanner = () => {
-    // A. Mandatory board-direct engine prompts
-    if (activePrompt) {
-      const title = describeBoardPromptTitle(activePrompt, envelope, catalog);
-
-      if (activePrompt.kind === "allocate_counters") {
-        const total = activePrompt.total ?? 1;
-        const used = allocations.reduce((a, b) => a + b, 0);
-        const ready =
-          allocations.length === activePrompt.options.length &&
-          (used === total || (Boolean(activePrompt.allowZero) && used < total));
-        return (
-          <div
-            className="board-guide-banner"
-            data-testid="board-prompt-banner"
-            data-prompt-kind="allocate_counters"
-          >
-            <div className="board-guide-text">
-              <strong>{title}</strong>
-              <span>
-                已分配 {used}/{total}
-                {activePrompt.maxPerTarget ? ` · 每只最多 ${activePrompt.maxPerTarget} 个` : ""}
-                {!isMobile ? " · 左键 +1 / 右键 -1" : ""}
-              </span>
-            </div>
-            <div className="board-guide-actions">
-              {used > 0 && (
-                <button type="button" className="guide-btn ghost" onClick={onResetAllocations}>
-                  重置
-                </button>
-              )}
-              <button
-                type="button"
-                className="guide-btn primary"
-                data-testid="allocate-confirm-btn"
-                disabled={!ready}
-                onClick={() => onSubmitDecision({ kind: "allocate_counters", allocations })}
-              >
-                {activePrompt.allowZero && used === 0 ? "跳过" : "确认分配"}
-              </button>
-            </div>
-          </div>
-        );
-      }
-
-      if (activePrompt.kind === "select_cards" && activePrompt.zone === "bench") {
-        const minReq = activePrompt.exact ?? activePrompt.min ?? 1;
-        const maxAllowed = activePrompt.exact ?? activePrompt.max;
-        const valid =
-          evolveBenchSelected.length >= minReq && evolveBenchSelected.length <= maxAllowed;
-        return (
-          <div
-            className="board-guide-banner"
-            data-testid="board-prompt-banner"
-            data-prompt-kind={activePrompt.filterDesc ?? "select_bench"}
-          >
-            <div className="board-guide-text">
-              <strong>{title}</strong>
-              <span>
-                已选 {evolveBenchSelected.length} / {maxAllowed} 只
-              </span>
-            </div>
-            <div className="board-guide-actions">
-              <button
-                type="button"
-                className="guide-btn primary"
-                data-testid="evolve-bench-confirm-btn"
-                disabled={!valid}
-                onClick={() =>
-                  onSubmitDecision({ kind: "select_cards", cards: evolveBenchSelected })
-                }
-              >
-                确认目标
-              </button>
-            </div>
-          </div>
-        );
-      }
-
-      return (
-        <div
-          className="board-guide-banner"
-          data-testid="board-prompt-banner"
-          data-prompt-kind={activePrompt.kind}
-        >
-          <div className="board-guide-text">
-            <strong>{title}</strong>
-          </div>
-        </div>
-      );
-    }
-
-    // B. Player-initiated interactive modes
-    if (mode.kind === "retreat") {
-      const ready = retreatAnalysis.matchedDiscard !== null;
-      return (
-        <div className="board-guide-banner" data-testid="board-mode-banner" data-mode="retreat">
-          <div className="board-guide-text">
-            <strong>
-              {retreatAnalysis.isFree
-                ? "免费撤退：点击己方高亮备战宝可梦换上场"
-                : ready
-                  ? `撤退费用已满足（${retreatAnalysis.selectedUnits}/${retreatAnalysis.requiredCost}）：点击己方高亮备战宝可梦`
-                  : `撤退步骤 1/2：勾选要弃置的能量（已选 ${retreatAnalysis.selectedUnits}/${retreatAnalysis.requiredCost} 单位）`}
-            </strong>
-          </div>
-          <div className="board-guide-actions">
-            <button type="button" className="guide-btn ghost" onClick={onCancelMode}>
-              取消
-            </button>
-          </div>
-        </div>
-      );
-    }
-
-    if (mode.kind === "embrace") {
-      return (
-        <div className="board-guide-banner" data-testid="board-mode-banner" data-mode="embrace">
-          <div className="board-guide-text">
-            <strong>精神拥抱：点击己方高亮超属性宝可梦附着 1 张基本超能量（+20 伤害）</strong>
-            <span data-testid="embrace-remaining-count">
-              弃牌区剩余基本超能量：{discardPsychicCount} 张 · 可连续点击充能
-            </span>
-          </div>
-          <div className="board-guide-actions">
-            <button
-              type="button"
-              className="guide-btn primary"
-              data-testid="embrace-done-btn"
-              onClick={onCancelMode}
-            >
-              完成
-            </button>
-          </div>
-        </div>
-      );
-    }
-
-    if (mode.kind === "candy") {
-      const basicMon =
-        mode.targetSlot !== null ? getEntityAtSlot(selfPlayer, mode.targetSlot) : null;
-      const basicName = basicMon ? (catalog[basicMon.print]?.name ?? "基础宝可梦") : "";
-      const stage2Item = mode.stage2Ref
-        ? (selfPlayer.hand ?? []).find((h) => h.ref === mode.stage2Ref)
-        : null;
-      const stage2Name = stage2Item ? (catalog[stage2Item.print]?.name ?? "2 阶宝可梦") : "";
-      return (
-        <div className="board-guide-banner" data-testid="board-mode-banner" data-mode="candy">
-          <div className="board-guide-text">
-            <strong>
-              {mode.targetSlot !== null
-                ? `神奇糖果 → ${basicName}：点击手牌中高亮的 2 阶进化卡完成跳级进化`
-                : stage2Name
-                  ? `神奇糖果 + ${stage2Name}：点击场上高亮的基础宝可梦`
-                  : "神奇糖果：点击场上可跳级进化高亮的基础宝可梦（或先点手牌 2 阶卡）"}
-            </strong>
-          </div>
-          <div className="board-guide-actions">
-            {mode.targetSlot !== null && (
-              <button
-                type="button"
-                className="guide-btn ghost"
-                onClick={() =>
-                  onSetMode({
-                    kind: "candy",
-                    candyRef: mode.candyRef,
-                    targetSlot: null,
-                    stage2Ref: null,
-                  })
-                }
-              >
-                重选基础
-              </button>
-            )}
-            <button type="button" className="guide-btn ghost" onClick={onCancelMode}>
-              取消
-            </button>
-          </div>
-        </div>
-      );
-    }
-
-    if (selected?.kind === "hand" && validHandTargetCount > 0) {
-      const card = catalog[selected.printId];
-      return (
-        <div className="board-guide-banner" data-testid="board-mode-banner" data-mode="hand-target">
-          <div className="board-guide-text">
-            <strong>{card?.name ?? "手牌"}：点击或拖向场上高亮宝可梦即可生效</strong>
-          </div>
-          <div className="board-guide-actions">
-            {isMobile && (
-              <button type="button" className="guide-btn ghost" onClick={onOpenMobileInspector}>
-                卡面详情
-              </button>
-            )}
-            <button type="button" className="guide-btn ghost" onClick={onCancelMode}>
-              取消
-            </button>
-          </div>
-        </div>
-      );
-    }
-
-    // C. Solo Mirror turn handoff banner when viewing waiting seat
-    if (!isSpectator && envelope.mode === "solo_mirror" && otherSeatPending) {
-      return (
-        <div className="board-guide-banner mirror-handoff" data-testid="mirror-handoff-banner">
-          <div className="board-guide-text">
-            <strong>
-              当前轮到 席位 {oppSeat}（{oppName}）操作
-            </strong>
-          </div>
-          <div className="board-guide-actions">
-            <button
-              type="button"
-              className="guide-btn primary"
-              data-testid="mirror-quick-switch-btn"
-              disabled={commandPending}
-              onClick={() => onSwitchSeat(oppSeat)}
-            >
-              切至席位 {oppSeat}
-            </button>
-          </div>
-        </div>
-      );
-    }
-
-    return null;
-  };
+  // Desktop renders top-center floating guide banner; Mobile embeds it inline inside .table-mid
+  const desktopGuideBanner = isMobile
+    ? null
+    : renderBoardGuideBanner({
+        isMobile,
+        isSpectator,
+        oppSeat,
+        oppName,
+        envelope,
+        catalog,
+        selfPlayer,
+        mode,
+        selected,
+        activePrompt,
+        retreatAnalysis,
+        discardPsychicCount,
+        validHandTargetCount,
+        allocations,
+        evolveBenchSelected,
+        overflowBenchSelected,
+        otherSeatPending,
+        commandPending,
+        onSetMode,
+        onCancelMode,
+        onSubmitDecision,
+        onResetAllocations,
+        onResetOverflowBench,
+        onOpenMobileInspector,
+        onSwitchSeat,
+      });
 
   // --- 2. Retreat Step 1: Attached Energy Entity Strip ---
   const renderRetreatEnergyStrip = () => {
@@ -587,6 +696,22 @@ export function BattleBoardOverlays({
           entity.roles[i] === "pokemon_tool" ? (catalog[print]?.attacksSummary ?? []) : [],
         );
     const attackSlots = [...card.attacksSummary, ...toolAttacks];
+    const knownAttackIds = new Set(attackSlots.map((a) => a.id));
+    const fallbackAttacks = slotAttacks
+      .filter((a) => !knownAttackIds.has(a.attack))
+      .map((a) => {
+        const lookupPrints = [
+          ...entity.forms.flat(),
+          ...entity.attachments,
+          ...(view.stadium ? [view.stadium.print] : []),
+        ];
+        for (const pid of lookupPrints) {
+          const found = catalog[pid]?.attacksSummary.find((s) => s.id === a.attack);
+          if (found) return found;
+        }
+        return { id: a.attack, name: a.attack, cost: [] as number[], damage: 0, text: "" };
+      });
+    const allAttackSlots = [...attackSlots, ...fallbackAttacks];
     const slotAbilities = legalActions.filter(
       (a): a is Extract<Action, { kind: "ability" }> => a.kind === "ability" && a.target === slot,
     );
@@ -607,19 +732,9 @@ export function BattleBoardOverlays({
       return face?.abilitiesSummary.find((a) => a.id === action.slot)?.name ?? action.slot;
     };
 
-    const attachedEnergyCount = entity.energyUnits.length;
     const isAsleepOrParalyzed = Boolean(
       entity.statuses.includes("sleep") || entity.statuses.includes("paralysis"),
     );
-    const getAttackDisabledReason = (atkCostLen: number): string => {
-      if (!isMyTurn) return "非己方回合";
-      if (view.turn === 1 && view.firstPlayer === seat) return "先攻首回禁攻";
-      if (entity.cannotAttack) return "受效果限制，本回合无法攻击";
-      if (entity.statuses.includes("sleep")) return "睡眠中";
-      if (entity.statuses.includes("paralysis")) return "麻痹中";
-      if (attachedEnergyCount < atkCostLen) return "能量不足";
-      return "当前无法使用";
-    };
 
     const retreatDisabledReason = !isMyTurn
       ? "非己方回合"
@@ -657,11 +772,12 @@ export function BattleBoardOverlays({
     }
 
     const hasInteractiveActions =
-      (!isSpectator && isSelfActive && (attackSlots.length > 0 || true)) ||
+      (!isSpectator && isSelfActive) ||
       slotAbilities.length > 0 ||
       showEmbrace ||
       Boolean(slotDiscardSelf) ||
       assembleActions.length > 0;
+    if (!hasInteractiveActions) return null;
 
     return (
       <div
@@ -689,9 +805,9 @@ export function BattleBoardOverlays({
 
         <div className="field-popover-body">
           {/* Attacks on Active Pokémon */}
-          {isSelfActive && !isSpectator && attackSlots.length > 0 && (
+          {isSelfActive && !isSpectator && allAttackSlots.length > 0 && (
             <div className="field-popover-group">
-              {attackSlots.map((atk) => {
+              {allAttackSlots.map((atk) => {
                 const legal = slotAttacks.find((a) => a.attack === atk.id);
                 return (
                   <button
@@ -719,7 +835,14 @@ export function BattleBoardOverlays({
                     </div>
                     {!legal && (
                       <span className="popover-disabled-hint">
-                        {getAttackDisabledReason(atk.cost.length)}
+                        {getAttackDisabledReason({
+                          isMyTurn,
+                          turn: view.turn,
+                          firstPlayer: view.firstPlayer,
+                          seat,
+                          entity,
+                          attackCost: atk.cost,
+                        })}
                       </span>
                     )}
                   </button>
@@ -812,8 +935,6 @@ export function BattleBoardOverlays({
               {describeActionKind("assemble")} · {act.group}
             </button>
           ))}
-
-          {!hasInteractiveActions && <div className="popover-empty-hint">当前无可用主动动作</div>}
         </div>
 
         <div className="field-popover-ft">
@@ -882,7 +1003,7 @@ export function BattleBoardOverlays({
 
   return (
     <>
-      {renderGuideBanner()}
+      {desktopGuideBanner}
       {renderRetreatEnergyStrip()}
       {renderTransferOverlay()}
       {renderFieldContextPopover()}

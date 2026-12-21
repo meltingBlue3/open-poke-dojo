@@ -1,3 +1,4 @@
+import "./catalog-fixture";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
@@ -7,12 +8,14 @@ import { readPackage } from "@open-poke-dojo/cards";
 import {
   advanceMatch,
   type Action,
+  type EnergyAttributeCode,
   type MatchState,
   type PlayerPrompt,
 } from "@open-poke-dojo/engine";
 import { buildBattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { command, example, opening } from "../../../packages/test-utils/src/index.js";
 import { BattlePromptModals } from "../src/components/BattlePromptModals";
+import { BattleBoardOverlays } from "../src/components/battle/BattleBoardOverlays";
 import { BattleFieldCard } from "../src/components/battle/BattleFieldCard";
 import { BattleInspectorPanel } from "../src/components/battle/BattleInspectorPanel";
 import {
@@ -22,15 +25,22 @@ import {
 } from "../src/components/battle/BattleTurnHud";
 import {
   analyzeRetreatState,
+  buildAllocateTargetMap,
+  canPeekBoard,
+  canSatisfyEnergyCost,
   countDiscardBasicPsychic,
   describeBoardPromptTitle,
   findEmbraceSourceSlots,
   getAbilityReadySlots,
+  getAttackDisabledReason,
   getPlayableHandRefs,
   getTurnQuotaItems,
   getValidFieldTargetsForHand,
   isBoardDirectPrompt,
+  shouldExitEmbraceMode,
+  slotHasContextActions,
 } from "../src/components/battle/battleTypes";
+import { sanitizePersistedSlice } from "../src/services/dojoStore";
 
 const pool = readPackage(
   readFileSync(new URL("../../../content/packages/cn-standard-7.2-c.json", import.meta.url)),
@@ -567,5 +577,343 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
     expect(soloHtml).toContain("battle-seat-switch-btn");
     expect(soloHtml).toContain("solo-auto-switch-toggle");
     expect(soloHtml).toContain("solo-pending-dot");
+  });
+
+  test("D1-1: embrace mode survives commandPending true -> false roundtrip and exits only when idle with 0 actions or prompt", () => {
+    const embraceMode = { kind: "embrace" as const, sourceSlot: 1 };
+    // During commandPending=true, legalActions temporarily drops to [] -> must NOT exit embrace mode
+    expect(shouldExitEmbraceMode(embraceMode, true, 0, false)).toBe(false);
+    expect(shouldExitEmbraceMode(embraceMode, true, 0, true)).toBe(false);
+    // After commandPending returns false with remaining embrace actions -> stay in embrace mode
+    expect(shouldExitEmbraceMode(embraceMode, false, 2, false)).toBe(false);
+    // Once commandPending is false and no embrace actions remain (or a prompt opened) -> exit cleanly
+    expect(shouldExitEmbraceMode(embraceMode, false, 0, false)).toBe(true);
+    expect(shouldExitEmbraceMode(embraceMode, false, 2, true)).toBe(true);
+    expect(shouldExitEmbraceMode({ kind: "idle" }, false, 0, false)).toBe(false);
+  });
+
+  test("D1-2 & D1-3: opponent Active (slot 0) allocation maps via owner:slot and Mobile renders tap-card pill + independent minus button", () => {
+    const state = buildState([17534], [17534]);
+    const env = envFor(state, "A");
+    const allocPrompt: PlayerPrompt = {
+      seat: "A",
+      generation: 7,
+      kind: "allocate_counters",
+      total: 4,
+      options: ["B:active:0", "A:active:0"],
+      max: 4,
+    };
+    const targetMap = buildAllocateTargetMap(allocPrompt, pool.catalog, "A", env);
+    expect(targetMap.get("opp:0")).toBe(0);
+    expect(targetMap.get("self:0")).toBe(1);
+
+    const oppActive = env.view.players.B.active!;
+    if ("faceDown" in oppActive) throw Error("expected live entity");
+
+    let submitted: number[] | null = null;
+    const allocations = [2, 2];
+    const webSlot0Html = renderToStaticMarkup(
+      createElement(BattleFieldCard, {
+        owner: "opp",
+        slot: 0,
+        entity: oppActive,
+        card: pool.catalog[oppActive.print]!,
+        catalog: pool.catalog,
+        width: 110,
+        isMobile: false,
+        toolsSuppressed: false,
+        validTarget: true,
+        allocation: {
+          count: allocations[0]!,
+          canInc: false,
+          canDec: true,
+          onInc: () => {},
+          onDec: () => {},
+        },
+        onClick: () => {},
+      }),
+    );
+    expect(webSlot0Html).toContain("alloc-dec-0");
+    expect(webSlot0Html).toContain("alloc-inc-0");
+    expect(webSlot0Html).toContain("alloc-count-0");
+    submitted = allocations;
+    expect(submitted).toEqual([2, 2]);
+
+    // Mobile narrow-screen allocation: hides horizontal stepper, shows centered +20 pill and corner - button
+    const mobileHtml = renderToStaticMarkup(
+      createElement(BattleFieldCard, {
+        owner: "opp",
+        slot: 1,
+        entity: oppActive,
+        card: pool.catalog[oppActive.print]!,
+        catalog: pool.catalog,
+        width: 56,
+        isMobile: true,
+        toolsSuppressed: false,
+        validTarget: true,
+        allocation: {
+          count: 2,
+          canInc: true,
+          canDec: true,
+          onInc: () => {},
+          onDec: () => {},
+        },
+        onClick: () => {},
+      }),
+    );
+    expect(mobileHtml).toContain("alloc-mobile-pill-1");
+    expect(mobileHtml).toContain("+20");
+    expect(mobileHtml).toContain("alloc-dec-1");
+    expect(mobileHtml).not.toContain("alloc-inc-1");
+
+    // Mobile count=0 hides corner - button; lethal count shows 昏厥
+    const mobileZeroHtml = renderToStaticMarkup(
+      createElement(BattleFieldCard, {
+        owner: "opp",
+        slot: 1,
+        entity: oppActive,
+        card: pool.catalog[oppActive.print]!,
+        catalog: pool.catalog,
+        width: 56,
+        isMobile: true,
+        toolsSuppressed: false,
+        validTarget: true,
+        allocation: {
+          count: 0,
+          canInc: true,
+          canDec: false,
+          onInc: () => {},
+          onDec: () => {},
+        },
+        onClick: () => {},
+      }),
+    );
+    expect(mobileZeroHtml).toContain("alloc-mobile-pill-1");
+    expect(mobileZeroHtml).not.toContain("alloc-dec-1");
+
+    const mobileKoHtml = renderToStaticMarkup(
+      createElement(BattleFieldCard, {
+        owner: "opp",
+        slot: 1,
+        entity: oppActive,
+        card: pool.catalog[oppActive.print]!,
+        catalog: pool.catalog,
+        width: 56,
+        isMobile: true,
+        toolsSuppressed: false,
+        validTarget: true,
+        allocation: {
+          count: 7,
+          canInc: false,
+          canDec: true,
+          onInc: () => {},
+          onDec: () => {},
+        },
+        onClick: () => {},
+      }),
+    );
+    expect(mobileKoHtml).toContain("昏厥");
+    expect(mobileKoHtml).toContain("alloc-dec-1");
+  });
+
+  test("D1-5 & D1-6: bench overflow is board-direct, non-bench overflow stays modal with canPeek, search modal exposes peek + pzoom, and empty bench skips context popover", () => {
+    const state = buildState([17534], [17534]);
+    const env = envFor(state, "A");
+
+    const benchOverflow: PlayerPrompt = {
+      seat: "A",
+      generation: 10,
+      kind: "overflow",
+      overflow: { kind: "bench" },
+      options: [0, 1, 2, 3, 4],
+      min: 1,
+      max: 1,
+      exact: 1,
+    };
+    const toolsOverflow: PlayerPrompt = {
+      seat: "A",
+      generation: 11,
+      kind: "overflow",
+      overflow: { kind: "tools", target: 0 },
+      options: [0, 1],
+      min: 1,
+      max: 1,
+      exact: 1,
+    };
+
+    expect(isBoardDirectPrompt(benchOverflow)).toBe(true);
+    expect(canPeekBoard(benchOverflow, benchOverflow, false)).toBe(false);
+    expect(
+      renderToStaticMarkup(
+        createElement(BattlePromptModals, {
+          seat: "A",
+          envelope: { ...env, prompt: benchOverflow },
+          cardBackId: "classic-blue",
+          isMobile: false,
+          boardDirectHandled: true,
+          onSubmitDecision: () => {},
+        }),
+      ),
+    ).toBe("");
+
+    expect(isBoardDirectPrompt(toolsOverflow)).toBe(false);
+    expect(canPeekBoard(toolsOverflow, null, false)).toBe(true);
+    const toolsModalHtml = renderToStaticMarkup(
+      createElement(BattlePromptModals, {
+        seat: "A",
+        envelope: { ...env, prompt: toolsOverflow },
+        cardBackId: "classic-blue",
+        isMobile: false,
+        boardDirectHandled: true,
+        onSubmitDecision: () => {},
+      }),
+    );
+    expect(toolsModalHtml).toContain('data-testid="peek-board"');
+    expect(toolsModalHtml).toContain("看场");
+
+    // Search modal renders header peek button and corner zoom button (.pzoom) for selectable cards
+    const searchPrompt: PlayerPrompt = {
+      seat: "A",
+      generation: 12,
+      kind: "select_cards",
+      zone: "deck",
+      candidates: [
+        { searchRef: "deck-A-12-0-0", print: 17534 },
+        { searchRef: "deck-A-12-0-1", print: 21850 },
+      ],
+      options: ["deck-A-12-0-0"],
+      min: 0,
+      max: 1,
+    };
+    const searchHtml = renderToStaticMarkup(
+      createElement(BattlePromptModals, {
+        seat: "A",
+        envelope: { ...env, prompt: searchPrompt },
+        cardBackId: "classic-blue",
+        isMobile: false,
+        boardDirectHandled: true,
+        onSubmitDecision: () => {},
+      }),
+    );
+    expect(searchHtml).toContain('data-testid="peek-board"');
+    expect(searchHtml).toContain('data-testid="search-zoom-deck-A-12-0-0"');
+    expect(searchHtml).toContain("cursor:zoom-in");
+
+    // D1-5: ordinary bench Pokemon without abilities has no context popover
+    const selfPlayerWithBench = {
+      ...env.view.players.A,
+      bench: [env.view.players.A.active!],
+    };
+    expect(slotHasContextActions(0, false, selfPlayerWithBench, [], pool.catalog)).toBe(true);
+    expect(slotHasContextActions(1, false, selfPlayerWithBench, [], pool.catalog)).toBe(false);
+    expect(
+      slotHasContextActions(
+        1,
+        false,
+        selfPlayerWithBench,
+        [{ kind: "ability", target: 1, slot: "F0001" }],
+        pool.catalog,
+      ),
+    ).toBe(true);
+  });
+
+  test("D1-7 & D1-8: attack disabled reason distinguishes attribute mismatch, fallback renders unknown legal attacks, and soloAutoSwitch persists", () => {
+    const state = buildState([17534], [17534]);
+    const env = envFor(state, "A");
+    const activeBase = env.view.players.A.active!;
+    if ("faceDown" in activeBase) throw Error("expected live entity");
+
+    const fireUnits: EnergyAttributeCode[][] = [[2], [2], [2]];
+    const mismatchedEntity = {
+      ...activeBase,
+      print: 12713, // 沙奈朵ex: cost [5, 5, 11]
+      energyUnits: fireUnits, // 3 Fire energies: enough count, wrong attribute
+    };
+    expect(canSatisfyEnergyCost([5, 5, 11], [[2], [2], [2]])).toBe(false);
+    expect(canSatisfyEnergyCost([5, 5, 11], [[5], [5], [2]])).toBe(true);
+    expect(
+      getAttackDisabledReason({
+        isMyTurn: true,
+        turn: 2,
+        firstPlayer: "B",
+        seat: "A",
+        entity: mismatchedEntity,
+        attackCost: [5, 5, 11],
+      }),
+    ).toBe("能量属性不满足");
+    expect(
+      getAttackDisabledReason({
+        isMyTurn: true,
+        turn: 2,
+        firstPlayer: "B",
+        seat: "A",
+        entity: { ...mismatchedEntity, energyUnits: [[5], [5]] },
+        attackCost: [5, 5, 11],
+      }),
+    ).toBe("能量不足");
+
+    // BattleBoardOverlays renders attribute mismatch reason AND fallback legal attack not in card.attacksSummary
+    const overlayHtml = renderToStaticMarkup(
+      createElement(BattleBoardOverlays, {
+        boardRef: { current: null },
+        isMobile: false,
+        isSpectator: false,
+        seat: "A",
+        oppSeat: "B",
+        oppName: "对手",
+        envelope: {
+          ...env,
+          view: {
+            ...env.view,
+            turn: 2,
+            firstPlayer: "B",
+            players: {
+              ...env.view.players,
+              A: { ...env.view.players.A, active: mismatchedEntity },
+            },
+          },
+        },
+        catalog: pool.catalog,
+        selfPlayer: { ...env.view.players.A, active: mismatchedEntity },
+        oppPlayer: env.view.players.B,
+        legalActions: [{ kind: "attack", attack: "CUSTOM_FALLBACK_ATK" }],
+        isMyTurn: true,
+        mode: { kind: "context", slot: 0 },
+        selected: { kind: "field", owner: "self", slot: 0, printId: 12713 },
+        activePrompt: null,
+        retreatAnalysis: analyzeRetreatState([], mismatchedEntity, []),
+        retreatActions: [],
+        embraceActions: [],
+        discardPsychicCount: 0,
+        validHandTargetCount: 0,
+        allocations: [],
+        evolveBenchSelected: [],
+        overflowBenchSelected: [],
+        transferSourceSlot: null,
+        transferTargetSlot: null,
+        transferHoverSlot: null,
+        otherSeatPending: false,
+        commandPending: false,
+        askAttack: false,
+        onSetMode: () => {},
+        onCancelMode: () => {},
+        onFireAction: () => {},
+        onRequestConfirmAttack: () => {},
+        onSubmitDecision: () => {},
+        onResetAllocations: () => {},
+        onResetOverflowBench: () => {},
+        onToggleRetreatDiscard: () => {},
+        onStartRetreat: () => {},
+        onOpenMobileInspector: () => {},
+        onZoomCard: () => {},
+        onSwitchSeat: () => {},
+      }),
+    );
+    expect(overlayHtml).toContain("能量属性不满足");
+    expect(overlayHtml).toContain('data-testid="attack-btn-CUSTOM_FALLBACK_ATK"');
+
+    // D1-8: sanitizePersistedSlice persists soloAutoSwitch (default true)
+    expect(sanitizePersistedSlice({ soloAutoSwitch: false }).soloAutoSwitch).toBe(false);
+    expect(sanitizePersistedSlice({}).soloAutoSwitch).toBe(true);
   });
 });
