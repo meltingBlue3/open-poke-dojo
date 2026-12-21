@@ -14,6 +14,12 @@ export interface AllocationSlotControl {
   onDec: () => void;
 }
 
+export interface DamageFloatBadge {
+  key: string;
+  text: string;
+  heal?: boolean;
+}
+
 export interface BattleFieldCardProps {
   owner: "self" | "opp";
   slot: number;
@@ -31,7 +37,9 @@ export interface BattleFieldCardProps {
   dimmed?: boolean;
   tag?: { label: string; tone: "mint" | "gold" | "blue" | "purple" | "coral" } | null;
   allocation?: AllocationSlotControl | null;
+  damageFloat?: DamageFloatBadge | null;
   onClick: () => void;
+  onZoomCard?: ((card: CardPresentation) => void) | undefined;
   onHoverChange?: ((hovering: boolean) => void) | undefined;
 }
 
@@ -52,11 +60,15 @@ export function BattleFieldCard({
   dimmed = false,
   tag = null,
   allocation = null,
+  damageFloat = null,
   onClick,
+  onZoomCard,
   onHoverChange,
 }: BattleFieldCardProps) {
   const compactBench = isMobile && slot > 0;
   const hud = buildHudFromProjectedEntity(catalog, entity, compactBench, toolsSuppressed);
+  const toolPrints = hud.toolPrints ?? [];
+  const primaryToolCard = toolPrints.length > 0 ? catalog[toolPrints[0]!] : undefined;
   const hasContinuousFlags =
     Boolean(entity.cannotAttack) ||
     Boolean(entity.cannotRetreat) ||
@@ -82,9 +94,11 @@ export function BattleFieldCard({
     }
   };
 
+  const hitShakeClass = damageFloat && !damageFloat.heal ? "opd-hit-shake" : "";
+
   return (
     <div
-      className={`field-card-slot ${lungeClass}`.trim()}
+      className={`field-card-slot ${compactBench ? "compact-bench" : ""} ${lungeClass} ${hitShakeClass}`.trim()}
       data-field-slot={owner === "self" ? slot : undefined}
       data-board-owner={owner}
       data-board-slot={slot}
@@ -94,6 +108,34 @@ export function BattleFieldCard({
       onMouseLeave={onHoverChange ? () => onHoverChange(false) : undefined}
       onContextMenu={handleContextMenu}
     >
+      {/* Attached Pokemon Tool corner peek (.tool-peek) */}
+      {primaryToolCard && !allocation && (
+        <button
+          type="button"
+          className={`tool-peek ${toolsSuppressed ? "suppressed" : ""}`.trim()}
+          data-testid={`tool-peek-${owner}-${slot}`}
+          data-card-print-id={primaryToolCard.printId}
+          title={toolsSuppressed ? `${primaryToolCard.name}（道具效果失效）` : primaryToolCard.name}
+          aria-label={`查看附着道具 · ${primaryToolCard.name}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onZoomCard?.(primaryToolCard);
+          }}
+        >
+          <CardFace card={primaryToolCard} width="100%" density="micro" dimmed={toolsSuppressed} />
+          {toolsSuppressed && (
+            <span className="tool-peek-lock" data-testid={`tool-peek-lock-${owner}-${slot}`}>
+              <UiIcon name="lock" size={10} />
+            </span>
+          )}
+          {toolPrints.length > 1 && (
+            <span className="tool-peek-qty" data-testid={`tool-peek-qty-${owner}-${slot}`}>
+              ×{toolPrints.length}
+            </span>
+          )}
+        </button>
+      )}
+
       <CardFace
         card={card}
         width={width}
@@ -105,6 +147,17 @@ export function BattleFieldCard({
         hud={hud}
         onClick={handleCardClick}
       />
+
+      {/* In-place damage / heal floating number */}
+      {damageFloat && (
+        <span
+          key={damageFloat.key}
+          className={damageFloat.heal ? "field-dmg-float heal" : "field-dmg-float"}
+          data-testid={`damage-float-${owner}-${slot}`}
+        >
+          {damageFloat.text}
+        </span>
+      )}
 
       {/* Active-ability ready badge (pure SVG, zero emoji) */}
       {abilityReady && !validTarget && !allocation && !tag && (

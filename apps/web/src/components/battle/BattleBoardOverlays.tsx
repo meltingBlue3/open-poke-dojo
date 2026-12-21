@@ -3,6 +3,7 @@ import type { Action, Decision, PlayerPrompt, SeatId } from "@open-poke-dojo/eng
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { CardFace, EnergyIcon, UiIcon, type CardPresentation } from "@open-poke-dojo/ui";
 import type { BattleCatalog } from "../../utils/battleHud";
+import type { OpponentSpotlightState } from "../../hooks/useBattleEventFx";
 import {
   describeActionKind,
   describeBoardPromptTitle,
@@ -385,6 +386,7 @@ export interface BattleBoardOverlaysProps extends BoardGuideBannerProps {
   transferHoverSlot: number | null;
   askAttack: boolean;
   scale?: number;
+  spotlight?: OpponentSpotlightState | null;
   onFireAction: (action: Action) => void;
   onRequestConfirmAttack: (action: Action) => void;
   onToggleRetreatDiscard: (attIdx: number) => void;
@@ -423,6 +425,7 @@ export function BattleBoardOverlays({
   commandPending,
   askAttack,
   scale = 1,
+  spotlight = null,
   onSetMode,
   onCancelMode,
   onFireAction,
@@ -1001,9 +1004,32 @@ export function BattleBoardOverlays({
     );
   };
 
+  const renderOpponentSpotlight = () => {
+    if (!spotlight) return null;
+    return (
+      <button
+        key={spotlight.key}
+        type="button"
+        className="spot"
+        data-testid="opponent-spotlight"
+        onClick={() => onZoomCard(spotlight.card)}
+      >
+        <div className="spot-thumb">
+          <CardFace card={spotlight.card} width={isMobile ? 44 : 58} density="micro" />
+        </div>
+        <div className="spot-meta">
+          <div className="spot-tag">{spotlight.tag}</div>
+          <div className="spot-name">{spotlight.title}</div>
+          {spotlight.sub && <div className="spot-sub">{spotlight.sub}</div>}
+        </div>
+      </button>
+    );
+  };
+
   return (
     <>
       {desktopGuideBanner}
+      {renderOpponentSpotlight()}
       {renderRetreatEnergyStrip()}
       {renderTransferOverlay()}
       {renderFieldContextPopover()}

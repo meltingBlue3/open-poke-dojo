@@ -10,6 +10,7 @@ export interface CardInPlayHud {
   hpBonus?: number;
   energyCodes: (number | number[])[];
   toolCount?: number;
+  readonly toolPrints?: number[];
   toolsSuppressed?: boolean;
   statuses?: SpecialStatusKind[];
   evolutionDepth?: number;
@@ -303,6 +304,15 @@ export function CardFace({
         ? "opd-ability-ready"
         : "";
   const interactiveClass = onClick ? "opd-card-interactive" : "";
+  const evoDepth = hud?.evolutionDepth ?? 1;
+  const evoClass = evoDepth >= 3 ? "has-evo has-evo2" : evoDepth >= 2 ? "has-evo" : "";
+  const condClasses = [
+    hud?.statuses?.includes("sleep") ? "cond-sleep" : "",
+    hud?.statuses?.includes("paralysis") ? "cond-paralysis" : "",
+    hud?.statuses?.includes("confusion") ? "cond-confusion" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!onClick) return;
@@ -327,13 +337,14 @@ export function CardFace({
       }
       onClick={onClick}
       onKeyDown={onClick ? handleKeyDown : undefined}
-      className={`${stateClass} ${interactiveClass} ${className}`.trim()}
+      className={`opd-card-face ${stateClass} ${interactiveClass} ${evoClass} ${condClasses} ${className}`.trim()}
       style={{
         width,
         aspectRatio: "1 / 1.3967",
         borderRadius: isMicro ? 6 : 10,
         position: "relative",
-        backgroundColor: frameBg,
+        isolation: evoDepth >= 2 ? "isolate" : undefined,
+        backgroundColor: evoDepth >= 2 ? "transparent" : frameBg,
         border:
           showRealArtImg && !selected && !validTarget
             ? "none"
@@ -341,7 +352,7 @@ export function CardFace({
         boxShadow: selected
           ? "0 0 0 3px rgba(47,128,237,0.34), 0 8px 20px rgba(27,42,74,0.22)"
           : "0 4px 12px rgba(27,42,74,0.16)",
-        overflow: hud && showRealArtImg ? "visible" : "hidden",
+        overflow: hud ? "visible" : "hidden",
         userSelect: "none",
         opacity: dimmed ? 0.52 : 1,
         cursor: onClick ? "pointer" : "default",
@@ -354,354 +365,355 @@ export function CardFace({
       data-card-print-id={card.printId}
       data-card-name={card.name}
     >
-      {/* Evolution stacked rim indicator */}
-      {hud && (hud.evolutionDepth ?? 1) > 1 && (
-        <div
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 3,
-            background: "linear-gradient(90deg, var(--yellow), var(--blue))",
-            zIndex: 5,
-          }}
-        />
-      )}
-
-      {showRealArtImg ? (
-        <img
-          src={artUrl!}
-          alt={card.name}
-          draggable={false}
-          onError={() => setImgFailed(true)}
-          style={{
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            borderRadius: "inherit",
-            display: "block",
-          }}
-        />
-      ) : card.category === "energy" ? (
-        <div style={{ position: "relative", width: "100%", height: "100%" }}>
-          <CardArtworkSvg card={card} />
-          <div
+      <div
+        className="opd-card-surface"
+        style={{
+          position: "relative",
+          zIndex: 1,
+          width: "100%",
+          height: "100%",
+          borderRadius: "inherit",
+          overflow: "hidden",
+          backgroundColor: frameBg,
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        {showRealArtImg ? (
+          <img
+            src={artUrl!}
+            alt={card.name}
+            draggable={false}
+            onError={() => setImgFailed(true)}
             style={{
-              position: "absolute",
-              inset: 0,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "space-between",
-              padding: isMicro ? "4px 3px" : "8px 6px",
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              borderRadius: "inherit",
+              display: "block",
             }}
-          >
-            <span
+          />
+        ) : card.category === "energy" ? (
+          <div style={{ position: "relative", width: "100%", height: "100%" }}>
+            <CardArtworkSvg card={card} />
+            <div
               style={{
-                fontSize: isMicro ? 8 : isCompact ? 9 : isFull ? 14 : 10.5,
-                fontWeight: 700,
-                color: "#ffffff",
-                textShadow: "0 1px 4px rgba(17,29,54,0.65)",
-                textAlign: "center",
-                lineHeight: 1.15,
+                position: "absolute",
+                inset: 0,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "space-between",
+                padding: isMicro ? "4px 3px" : "8px 6px",
               }}
             >
-              {card.name}
-            </span>
-            <EnergyIcon
-              code={card.attribute ?? 11}
-              size={isMicro ? 22 : isCompact ? 30 : isFull ? 66 : 38}
-            />
-            <span
-              style={{
-                fontSize: isMicro ? 7 : isFull ? 11 : 8,
-                fontWeight: 600,
-                color: "rgba(255,255,255,0.88)",
-                backgroundColor: "rgba(27,42,74,0.45)",
-                padding: "1px 6px",
-                borderRadius: 999,
-              }}
-            >
-              能量
-            </span>
-          </div>
-        </div>
-      ) : (
-        <>
-          {/* Card Header */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 3,
-              padding: isMicro ? "2px 3px" : isFull ? "7px 10px 4px" : "4px 6px 2px",
-              background:
-                card.category === "trainer"
-                  ? trainerMeta!.bar
-                  : isRuleBox
-                    ? "linear-gradient(90deg, rgba(255,201,60,0.22), rgba(47,128,237,0.18))"
-                    : "rgba(255,255,255,0.68)",
-              color: card.category === "trainer" ? "#ffffff" : undefined,
-              flexShrink: 0,
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: 3, minWidth: 0 }}>
-              {!isMicro && card.category === "pokemon" && card.stage && (
-                <span
-                  style={{
-                    fontSize: isFull ? 10 : 7.5,
-                    fontWeight: 700,
-                    padding: "1px 4px",
-                    borderRadius: 4,
-                    backgroundColor: isRuleBox ? "rgba(255,201,60,0.25)" : "rgba(27,42,74,0.1)",
-                    color: isRuleBox ? "#ffc93c" : "#1b2a4a",
-                    flexShrink: 0,
-                  }}
-                >
-                  {STAGE_LABEL[card.stage] ?? card.stage}
-                </span>
-              )}
-              {!isMicro && card.category === "trainer" && trainerMeta && (
-                <span
-                  style={{
-                    fontSize: isFull ? 10 : 7.5,
-                    fontWeight: 700,
-                    padding: "1px 4px",
-                    borderRadius: 4,
-                    backgroundColor: "rgba(255,255,255,0.24)",
-                    flexShrink: 0,
-                  }}
-                >
-                  {trainerMeta.label}
-                </span>
-              )}
               <span
                 style={{
-                  fontSize: isMicro ? 8.5 : isCompact ? 9.5 : isFull ? 15 : 10.5,
-                  fontWeight: 800,
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  lineHeight: 1.2,
+                  fontSize: isMicro ? 8 : isCompact ? 9 : isFull ? 14 : 10.5,
+                  fontWeight: 700,
+                  color: "#ffffff",
+                  textShadow: "0 1px 4px rgba(17,29,54,0.65)",
+                  textAlign: "center",
+                  lineHeight: 1.15,
                 }}
               >
                 {card.name}
               </span>
-            </div>
-
-            {card.category === "pokemon" && card.hp !== undefined && (
-              <div style={{ display: "flex", alignItems: "center", gap: 2, flexShrink: 0 }}>
-                <span
-                  style={{
-                    fontSize: isMicro ? 8 : isCompact ? 9 : isFull ? 14 : 10,
-                    fontWeight: 800,
-                    color: isRuleBox ? "#ffc93c" : "#1b2a4a",
-                  }}
-                >
-                  {card.hp}
-                </span>
-                <EnergyIcon
-                  code={card.attribute ?? 11}
-                  size={isMicro ? 10 : isCompact ? 11 : isFull ? 18 : 13}
-                />
-              </div>
-            )}
-          </div>
-
-          {/* Art Frame */}
-          <div
-            style={{
-              margin: isMicro ? "2px 3px" : isFull ? "3px 10px 6px" : "2px 5px 4px",
-              borderRadius: isMicro ? 4 : 6,
-              overflow: "hidden",
-              border: `1.5px solid ${isRuleBox ? "rgba(255,201,60,0.65)" : "rgba(255,255,255,0.85)"}`,
-              flex: isCompact ? "1 1 auto" : "0 0 44%",
-              position: "relative",
-              minHeight: 0,
-            }}
-          >
-            <CardArtworkSvg card={card} />
-            {card.ruleTags.length > 0 && !isMicro && (
+              <EnergyIcon
+                code={card.attribute ?? 11}
+                size={isMicro ? 22 : isCompact ? 30 : isFull ? 66 : 38}
+              />
               <span
                 style={{
-                  position: "absolute",
-                  right: 4,
-                  bottom: 4,
-                  fontSize: isFull ? 10 : 7.5,
-                  fontWeight: 800,
-                  padding: "1px 5px",
-                  borderRadius: 4,
-                  backgroundColor: "rgba(27,42,74,0.86)",
-                  color: "#ffc93c",
-                  letterSpacing: "0.02em",
+                  fontSize: isMicro ? 7 : isFull ? 11 : 8,
+                  fontWeight: 600,
+                  color: "rgba(255,255,255,0.88)",
+                  backgroundColor: "rgba(27,42,74,0.45)",
+                  padding: "1px 6px",
+                  borderRadius: 999,
                 }}
               >
-                {card.ruleTags.join(" / ").toUpperCase()}
+                能量
               </span>
-            )}
+            </div>
           </div>
-
-          {/* Attacks / Abilities / Trainer Text (medium & full density) */}
-          {!isCompact && (
+        ) : (
+          <>
+            {/* Card Header */}
             <div
               style={{
-                flex: "1 1 auto",
-                padding: isFull ? "4px 10px 8px" : "2px 6px 5px",
                 display: "flex",
-                flexDirection: "column",
-                gap: isFull ? 6 : 3,
-                minHeight: 0,
-                overflow: "hidden",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 3,
+                padding: isMicro ? "2px 3px" : isFull ? "7px 10px 4px" : "4px 6px 2px",
+                background:
+                  card.category === "trainer"
+                    ? trainerMeta!.bar
+                    : isRuleBox
+                      ? "linear-gradient(90deg, rgba(255,201,60,0.22), rgba(47,128,237,0.18))"
+                      : "rgba(255,255,255,0.68)",
+                color: card.category === "trainer" ? "#ffffff" : undefined,
+                flexShrink: 0,
               }}
             >
-              {card.category === "trainer" ? (
-                <p
-                  style={{
-                    margin: 0,
-                    fontSize: isFull ? 12.5 : 8.5,
-                    lineHeight: 1.38,
-                    color: "#2b3b5a",
-                    display: "-webkit-box",
-                    WebkitLineClamp: isFull ? 6 : 3,
-                    WebkitBoxOrient: "vertical",
-                    overflow: "hidden",
-                  }}
-                >
-                  {card.trainerText ?? card.name}
-                </p>
-              ) : (
-                <>
-                  {card.abilitiesSummary.slice(0, 1).map((ab) => (
-                    <div
-                      key={ab.id}
-                      style={{
-                        backgroundColor: isRuleBox
-                          ? "rgba(255,255,255,0.08)"
-                          : "rgba(255,255,255,0.72)",
-                        borderRadius: 5,
-                        padding: isFull ? "4px 6px" : "2px 4px",
-                      }}
-                    >
-                      <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                        <span
-                          style={{
-                            fontSize: isFull ? 9.5 : 7,
-                            fontWeight: 800,
-                            backgroundColor: "#e04f33",
-                            color: "#ffffff",
-                            padding: "0 4px",
-                            borderRadius: 3,
-                          }}
-                        >
-                          特性
-                        </span>
-                        <span
-                          style={{
-                            fontSize: isFull ? 11.5 : 8.5,
-                            fontWeight: 700,
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          {ab.name}
-                        </span>
-                      </div>
-                      {isFull && (
-                        <div
-                          style={{ fontSize: 10.5, opacity: 0.85, marginTop: 2, lineHeight: 1.3 }}
-                        >
-                          {ab.text}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                  {card.attacksSummary.slice(0, isFull ? 2 : 1).map((atk) => (
-                    <div
-                      key={atk.id}
-                      style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 2,
-                        backgroundColor: isRuleBox
-                          ? "rgba(255,255,255,0.08)"
-                          : "rgba(255,255,255,0.72)",
-                        borderRadius: 5,
-                        padding: isFull ? "5px 7px" : "2px 4px",
-                      }}
-                    >
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "space-between",
-                          gap: 4,
-                        }}
-                      >
-                        <div style={{ display: "flex", alignItems: "center", gap: 2, minWidth: 0 }}>
-                          {atk.cost.slice(0, 3).map((code, idx) => (
-                            <EnergyIcon
-                              key={`${atk.id}-${idx}`}
-                              code={code}
-                              size={isFull ? 14 : 9.5}
-                            />
-                          ))}
-                          <span
-                            style={{
-                              fontSize: isFull ? 12 : 8.5,
-                              fontWeight: 700,
-                              marginLeft: 2,
-                              whiteSpace: "nowrap",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                            }}
-                          >
-                            {atk.name}
-                          </span>
-                        </div>
-                        {atk.damage > 0 && (
-                          <span
-                            style={{ fontSize: isFull ? 13 : 9, fontWeight: 800, flexShrink: 0 }}
-                          >
-                            {atk.damage}
-                          </span>
-                        )}
-                      </div>
-                      {isFull && atk.text && atk.text !== atk.name && (
-                        <div style={{ fontSize: 10.5, opacity: 0.82, lineHeight: 1.3 }}>
-                          {atk.text}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </>
-              )}
-              {isFull && (
-                <div
-                  style={{
-                    marginTop: "auto",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    fontSize: 10,
-                    opacity: 0.72,
-                    borderTop: "1px solid rgba(148,163,184,0.28)",
-                    paddingTop: 4,
-                  }}
-                >
-                  <span>
-                    {card.setCode} #{card.collectorNumber}
+              <div style={{ display: "flex", alignItems: "center", gap: 3, minWidth: 0 }}>
+                {!isMicro && card.category === "pokemon" && card.stage && (
+                  <span
+                    style={{
+                      fontSize: isFull ? 10 : 7.5,
+                      fontWeight: 700,
+                      padding: "1px 4px",
+                      borderRadius: 4,
+                      backgroundColor: isRuleBox ? "rgba(255,201,60,0.25)" : "rgba(27,42,74,0.1)",
+                      color: isRuleBox ? "#ffc93c" : "#1b2a4a",
+                      flexShrink: 0,
+                    }}
+                  >
+                    {STAGE_LABEL[card.stage] ?? card.stage}
                   </span>
-                  {card.retreat !== undefined && <span>撤退 {card.retreat}</span>}
+                )}
+                {!isMicro && card.category === "trainer" && trainerMeta && (
+                  <span
+                    style={{
+                      fontSize: isFull ? 10 : 7.5,
+                      fontWeight: 700,
+                      padding: "1px 4px",
+                      borderRadius: 4,
+                      backgroundColor: "rgba(255,255,255,0.24)",
+                      flexShrink: 0,
+                    }}
+                  >
+                    {trainerMeta.label}
+                  </span>
+                )}
+                <span
+                  style={{
+                    fontSize: isMicro ? 8.5 : isCompact ? 9.5 : isFull ? 15 : 10.5,
+                    fontWeight: 800,
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    lineHeight: 1.2,
+                  }}
+                >
+                  {card.name}
+                </span>
+              </div>
+
+              {card.category === "pokemon" && card.hp !== undefined && (
+                <div style={{ display: "flex", alignItems: "center", gap: 2, flexShrink: 0 }}>
+                  <span
+                    style={{
+                      fontSize: isMicro ? 8 : isCompact ? 9 : isFull ? 14 : 10,
+                      fontWeight: 800,
+                      color: isRuleBox ? "#ffc93c" : "#1b2a4a",
+                    }}
+                  >
+                    {card.hp}
+                  </span>
+                  <EnergyIcon
+                    code={card.attribute ?? 11}
+                    size={isMicro ? 10 : isCompact ? 11 : isFull ? 18 : 13}
+                  />
                 </div>
               )}
             </div>
-          )}
-        </>
-      )}
+
+            {/* Art Frame */}
+            <div
+              style={{
+                margin: isMicro ? "2px 3px" : isFull ? "3px 10px 6px" : "2px 5px 4px",
+                borderRadius: isMicro ? 4 : 6,
+                overflow: "hidden",
+                border: `1.5px solid ${isRuleBox ? "rgba(255,201,60,0.65)" : "rgba(255,255,255,0.85)"}`,
+                flex: isCompact ? "1 1 auto" : "0 0 44%",
+                position: "relative",
+                minHeight: 0,
+              }}
+            >
+              <CardArtworkSvg card={card} />
+              {card.ruleTags.length > 0 && !isMicro && (
+                <span
+                  style={{
+                    position: "absolute",
+                    right: 4,
+                    bottom: 4,
+                    fontSize: isFull ? 10 : 7.5,
+                    fontWeight: 800,
+                    padding: "1px 5px",
+                    borderRadius: 4,
+                    backgroundColor: "rgba(27,42,74,0.86)",
+                    color: "#ffc93c",
+                    letterSpacing: "0.02em",
+                  }}
+                >
+                  {card.ruleTags.join(" / ").toUpperCase()}
+                </span>
+              )}
+            </div>
+
+            {/* Attacks / Abilities / Trainer Text (medium & full density) */}
+            {!isCompact && (
+              <div
+                style={{
+                  flex: "1 1 auto",
+                  padding: isFull ? "4px 10px 8px" : "2px 6px 5px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: isFull ? 6 : 3,
+                  minHeight: 0,
+                  overflow: "hidden",
+                }}
+              >
+                {card.category === "trainer" ? (
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: isFull ? 12.5 : 8.5,
+                      lineHeight: 1.38,
+                      color: "#2b3b5a",
+                      display: "-webkit-box",
+                      WebkitLineClamp: isFull ? 6 : 3,
+                      WebkitBoxOrient: "vertical",
+                      overflow: "hidden",
+                    }}
+                  >
+                    {card.trainerText ?? card.name}
+                  </p>
+                ) : (
+                  <>
+                    {card.abilitiesSummary.slice(0, 1).map((ab) => (
+                      <div
+                        key={ab.id}
+                        style={{
+                          backgroundColor: isRuleBox
+                            ? "rgba(255,255,255,0.08)"
+                            : "rgba(255,255,255,0.72)",
+                          borderRadius: 5,
+                          padding: isFull ? "4px 6px" : "2px 4px",
+                        }}
+                      >
+                        <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                          <span
+                            style={{
+                              fontSize: isFull ? 9.5 : 7,
+                              fontWeight: 800,
+                              backgroundColor: "#e04f33",
+                              color: "#ffffff",
+                              padding: "0 4px",
+                              borderRadius: 3,
+                            }}
+                          >
+                            特性
+                          </span>
+                          <span
+                            style={{
+                              fontSize: isFull ? 11.5 : 8.5,
+                              fontWeight: 700,
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {ab.name}
+                          </span>
+                        </div>
+                        {isFull && (
+                          <div
+                            style={{ fontSize: 10.5, opacity: 0.85, marginTop: 2, lineHeight: 1.3 }}
+                          >
+                            {ab.text}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                    {card.attacksSummary.slice(0, isFull ? 2 : 1).map((atk) => (
+                      <div
+                        key={atk.id}
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 2,
+                          backgroundColor: isRuleBox
+                            ? "rgba(255,255,255,0.08)"
+                            : "rgba(255,255,255,0.72)",
+                          borderRadius: 5,
+                          padding: isFull ? "5px 7px" : "2px 4px",
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            gap: 4,
+                          }}
+                        >
+                          <div
+                            style={{ display: "flex", alignItems: "center", gap: 2, minWidth: 0 }}
+                          >
+                            {atk.cost.slice(0, 3).map((code, idx) => (
+                              <EnergyIcon
+                                key={`${atk.id}-${idx}`}
+                                code={code}
+                                size={isFull ? 14 : 9.5}
+                              />
+                            ))}
+                            <span
+                              style={{
+                                fontSize: isFull ? 12 : 8.5,
+                                fontWeight: 700,
+                                marginLeft: 2,
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                              }}
+                            >
+                              {atk.name}
+                            </span>
+                          </div>
+                          {atk.damage > 0 && (
+                            <span
+                              style={{ fontSize: isFull ? 13 : 9, fontWeight: 800, flexShrink: 0 }}
+                            >
+                              {atk.damage}
+                            </span>
+                          )}
+                        </div>
+                        {isFull && atk.text && atk.text !== atk.name && (
+                          <div style={{ fontSize: 10.5, opacity: 0.82, lineHeight: 1.3 }}>
+                            {atk.text}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </>
+                )}
+                {isFull && (
+                  <div
+                    style={{
+                      marginTop: "auto",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      fontSize: 10,
+                      opacity: 0.72,
+                      borderTop: "1px solid rgba(148,163,184,0.28)",
+                      paddingTop: 4,
+                    }}
+                  >
+                    <span>
+                      {card.setCode} #{card.collectorNumber}
+                    </span>
+                    {card.retreat !== undefined && <span>撤退 {card.retreat}</span>}
+                  </div>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </div>
 
       {/* Non-occluding In-Play HUD Overlay */}
       {hud && (
@@ -768,7 +780,7 @@ export function CardFace({
                 {hud.energyCodes.length > (hud.compactHpOnly ? 3 : 5) && (
                   <span>+{hud.energyCodes.length - (hud.compactHpOnly ? 3 : 5)}</span>
                 )}
-                {!!hud.toolCount && (
+                {!!hud.toolCount && !(hud.toolPrints && hud.toolPrints.length > 0) && (
                   <span
                     style={
                       hud.toolsSuppressed
@@ -933,7 +945,7 @@ export function CardFace({
                       </span>
                     )}
                   </div>
-                  {(hud.toolCount ?? 0) > 0 && (
+                  {(hud.toolCount ?? 0) > 0 && !(hud.toolPrints && hud.toolPrints.length > 0) && (
                     <span
                       style={{
                         fontSize: 8.5,

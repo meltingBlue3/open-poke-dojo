@@ -1,3 +1,4 @@
+import { encodeDeckShare } from "@open-poke-dojo/protocol/client";
 import { completePreMatchToBattle } from "./board";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -686,4 +687,470 @@ test("Battle preview, pointer drag cancellation and settings", async ({ page }, 
     }
     await expect(hand).toHaveCount(count - 1);
   }
+});
+
+test("8. Continuous Gardevoir ex Embrace, in-place counter allocation, mobile inline seam banner, and log card zoom", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(120_000);
+  const consoleErrors: string[] = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "error") consoleErrors.push(msg.text());
+  });
+
+  const isMobile = testInfo.project.name.includes("mobile");
+  await completeGuestOnboarding(page);
+
+  // Switch animation speed to fast for deterministic E2E timing
+  await page.getByTestId("nav-profile").click();
+  await page.getByTestId("profile-tab-settings").click();
+  await page.getByRole("button", { name: "快速" }).click();
+
+  // Import two deterministic verification standard decks via DecksScreen UI
+  const scope = {
+    catalogNamespace: "verification" as const,
+    contentVersion: "verification",
+    format: "standard" as const,
+  };
+  const gardevoirCode = encodeDeckShare({
+    ...scope,
+    cards: [
+      { printId: 32004, count: 4 }, // 拉鲁拉丝 (only Basic -> guaranteed start)
+      { printId: 31029, count: 4 }, // 奇鲁莉安
+      { printId: 12713, count: 4 }, // 沙奈朵ex
+      { printId: 30008, count: 4 }, // 神奇糖果
+      { printId: 32007, count: 4 }, // 巢穴球
+      { printId: 881, count: 4 }, // 高级球
+      { printId: 9001, count: 4 }, // 博士的研究
+      { printId: 5, count: 32 }, // 基本超能量
+    ],
+  });
+  const flutterCode = encodeDeckShare({
+    ...scope,
+    cards: [
+      { printId: 16275, count: 4 }, // 振翼发 (only Basic -> guaranteed start)
+      { printId: 32007, count: 4 }, // 巢穴球
+      { printId: 5, count: 52 }, // 基本超能量
+    ],
+  });
+
+  await page.getByTestId("nav-decks").click();
+  for (const [name, code] of [
+    ["沙奈朵测试A", gardevoirCode],
+    ["振翼发测试B", flutterCode],
+  ] as const) {
+    await page.getByTestId("import-deck-open-btn").click();
+    await page.getByPlaceholder("卡组名称").fill(name);
+    await page.getByPlaceholder("粘贴 OPD2-... 卡组代码").fill(code);
+    const saveDeckResp = page.waitForResponse(
+      (r) =>
+        new URL(r.url()).pathname.endsWith("/decks") && r.request().method() === "POST" && r.ok(),
+    );
+    await page.getByRole("button", { name: "确认导入" }).click();
+    await saveDeckResp;
+    await expect(page.getByTestId("builder-legality-status")).toContainText("60/60");
+    await page.getByTestId("deck-subnav-decks").click();
+    await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
+  }
+
+  // Launch Solo Mirror with Seat A = 沙奈朵测试A and Seat B = 振翼发测试B
+  await page.getByTestId("nav-play").click();
+  await page.getByTestId("mode-tab-solo_mirror").click();
+  const deckGrid = page.getByTestId("lobby-deck-grid");
+  await deckGrid.getByRole("button", { name: /沙奈朵测试A/ }).click();
+  await page.getByTestId("solo-focus-B").click();
+  if (isMobile) {
+    await page.getByRole("button", { name: "关闭卡组详情" }).click();
+  }
+  await deckGrid.getByRole("button", { name: /振翼发测试B/ }).click();
+  await page.getByTestId("launch-match-btn").click();
+
+  await completePreMatchToBattle(page, true);
+  const battleScreen = page.getByTestId("battle-screen");
+  await expect(battleScreen).toHaveAttribute("data-battle-window", "M");
+
+  const waitCmd = async (trigger: () => Promise<void>) => {
+    const cmdPromise = page.waitForResponse(
+      (r) => r.url().includes("/commands?as=") && r.status() === 200,
+    );
+    const viewPromise = page.waitForResponse(
+      (r) =>
+        new URL(r.url()).pathname.endsWith("/view") &&
+        r.request().method() === "GET" &&
+        r.status() === 200,
+    );
+    await trigger();
+    await cmdPromise;
+    await viewPromise;
+    await page.waitForTimeout(60);
+  };
+
+  const dismissMobileSheet = async () => {
+    const closeBtn = page.getByTestId("mobile-battle-sheet-close");
+    if (await closeBtn.isVisible().catch(() => false)) {
+      await closeBtn.click();
+    }
+  };
+
+  const playNonTargetedCard = async (cardName: string): Promise<boolean> => {
+    const handCard = page
+      .getByTestId("player-hand")
+      .locator(`.opd-playable-glow[data-card-name="${cardName}"]`)
+      .first();
+    if ((await handCard.count()) === 0) return false;
+    await handCard.scrollIntoViewIfNeeded();
+    await handCard.click();
+    const actionBtn = page
+      .locator('[data-testid="action-play-basic-btn"], [data-testid="action-play-trainer-btn"]')
+      .first();
+    const frosted = page.getByTestId("frosted-drop-zone");
+    if (await actionBtn.isVisible().catch(() => false)) {
+      await waitCmd(() => actionBtn.click());
+      return true;
+    }
+    if (await frosted.isVisible().catch(() => false)) {
+      await waitCmd(() => frosted.click());
+      return true;
+    }
+    await dismissMobileSheet();
+    return false;
+  };
+
+  const resolveSearchModal = async (preferredNames: string[]) => {
+    const modal = page.getByTestId("deck-search-modal");
+    if (!(await modal.isVisible().catch(() => false))) return;
+    let picked = false;
+    for (const name of preferredNames) {
+      const cand = modal.locator(`.search-card-tile [data-card-name="${name}"]`).first();
+      if ((await cand.count()) > 0) {
+        await cand.click();
+        picked = true;
+        break;
+      }
+    }
+    if (!picked) {
+      const firstCand = modal.locator(".search-card-tile [data-card-print-id]").first();
+      if ((await firstCand.count()) > 0) await firstCand.click();
+    }
+    await waitCmd(() => page.getByTestId("deck-search-confirm-btn").click());
+  };
+
+  const playUltraBall = async (preferredSearch: string[]): Promise<boolean> => {
+    if (!(await playNonTargetedCard("高级球"))) return false;
+    const tray = page.getByTestId("hand-discard-tray");
+    if (!(await tray.isVisible().catch(() => false))) return false;
+    // Prefer discarding 基本超能量 so Seat A builds discard Psychic energy for Embrace
+    const energies = tray.locator(
+      '.prompt-hand-tray-item:has(.pzoom) [data-card-name="基本超能量"]',
+    );
+    let picked = 0;
+    const energyCount = await energies.count();
+    for (let i = 0; i < Math.min(2, energyCount); i++) {
+      await energies.nth(i).click();
+      picked++;
+    }
+    if (picked < 2) {
+      const others = tray.locator(
+        '.prompt-hand-tray-item:has(.pzoom) [data-card-print-id]:not([data-card-name="基本超能量"])',
+      );
+      const otherCount = await others.count();
+      for (let i = 0; i < otherCount && picked < 2; i++) {
+        await others.nth(i).click();
+        picked++;
+      }
+    }
+    const confirmBtn = page.getByTestId("hand-tray-confirm-btn");
+    await expect(confirmBtn).toBeEnabled();
+    await waitCmd(() => confirmBtn.click());
+    await resolveSearchModal(preferredSearch);
+    return true;
+  };
+
+  const assertMobileInlineSeamBannerNoOverlap = async (bannerTestId: string) => {
+    if (!isMobile) return;
+    await expect(page.locator(".opd-lunge-up")).toHaveCount(0);
+    const banner = page.locator(`.table-mid [data-testid="${bannerTestId}"]`);
+    await expect(banner).toBeVisible();
+    const bannerBox = (await banner.boundingBox())!;
+    const oppActiveBox = (await page
+      .locator('[data-board-owner="opp"][data-board-slot="0"]')
+      .boundingBox())!;
+    const selfActiveBox = (await page
+      .locator('[data-board-owner="self"][data-board-slot="0"]')
+      .boundingBox())!;
+    expect(bannerBox.y).toBeGreaterThanOrEqual(oppActiveBox.y + oppActiveBox.height - 2);
+    expect(bannerBox.y + bannerBox.height).toBeLessThanOrEqual(selfActiveBox.y + 2);
+    await assertNoHorizontalOverflow(page);
+  };
+
+  let embraceVerified = false;
+  let allocateVerified = false;
+  let mobileBannerVerified = !isMobile;
+  let seatBAttached = 0;
+
+  for (let step = 0; step < 24 && (!embraceVerified || !allocateVerified); step++) {
+    const currentSeat = await battleScreen.getAttribute("data-battle-current");
+    const turnNum = Number(await battleScreen.getAttribute("data-battle-turn"));
+
+    if (currentSeat === "A") {
+      // 1. Ensure Seat A has a Bench Pokemon (slot 1) so Gardevoir ex avoids Flutter Mane Active lock AND Seat B has a Bench target
+      const benchSlot1 = page.locator('[data-board-owner="self"][data-board-slot="1"]');
+      if ((await benchSlot1.count()) === 0) {
+        if (!(await playNonTargetedCard("拉鲁拉丝"))) {
+          if (await playNonTargetedCard("巢穴球")) {
+            await resolveSearchModal(["拉鲁拉丝"]);
+          }
+        }
+      }
+
+      // 2. Evolve Bench slot 1 if pieces are already in hand, then build discard >= 2 Psychic energies
+      const tryEvolveBench1 = async () => {
+        const currentBenchName = (await benchSlot1.count())
+          ? await benchSlot1.locator("[data-card-name]").first().getAttribute("data-card-name")
+          : null;
+        if (currentBenchName === "拉鲁拉丝") {
+          const candy = page
+            .getByTestId("player-hand")
+            .locator('.opd-playable-glow[data-card-name="神奇糖果"]')
+            .first();
+          const gardInHand = page
+            .getByTestId("player-hand")
+            .locator('[data-card-name="沙奈朵ex"]')
+            .first();
+          if ((await candy.count()) > 0 && (await gardInHand.count()) > 0) {
+            await candy.scrollIntoViewIfNeeded();
+            await candy.click();
+            if (!mobileBannerVerified) {
+              await assertMobileInlineSeamBannerNoOverlap("board-mode-banner");
+              mobileBannerVerified = true;
+            }
+            const benchTarget = benchSlot1.locator(".opd-target-pulse").first();
+            if ((await benchTarget.count()) > 0) {
+              await benchTarget.click();
+              await gardInHand.scrollIntoViewIfNeeded();
+              await waitCmd(() => gardInHand.click());
+            } else {
+              await page.keyboard.press("Escape");
+            }
+          } else {
+            const kirlia = page
+              .getByTestId("player-hand")
+              .locator('.opd-playable-glow[data-card-name="奇鲁莉安"]')
+              .first();
+            if ((await kirlia.count()) > 0) {
+              await kirlia.scrollIntoViewIfNeeded();
+              await kirlia.click();
+              const benchTarget = benchSlot1.locator(".opd-target-pulse").first();
+              if ((await benchTarget.count()) > 0) {
+                await waitCmd(() => benchTarget.click());
+              } else {
+                await page.keyboard.press("Escape");
+              }
+            }
+          }
+        } else if (currentBenchName === "奇鲁莉安") {
+          const gard = page
+            .getByTestId("player-hand")
+            .locator('.opd-playable-glow[data-card-name="沙奈朵ex"]')
+            .first();
+          if ((await gard.count()) > 0) {
+            await gard.scrollIntoViewIfNeeded();
+            await gard.click();
+            const benchTarget = benchSlot1.locator(".opd-target-pulse").first();
+            if ((await benchTarget.count()) > 0) {
+              await waitCmd(() => benchTarget.click());
+            } else {
+              await page.keyboard.press("Escape");
+            }
+          }
+        }
+      };
+
+      await tryEvolveBench1();
+
+      const benchCardName = (await benchSlot1.count())
+        ? await benchSlot1.locator("[data-card-name]").first().getAttribute("data-card-name")
+        : null;
+
+      if (!embraceVerified) {
+        const searchOrder =
+          benchCardName === "奇鲁莉安"
+            ? ["沙奈朵ex", "拉鲁拉丝"]
+            : ["沙奈朵ex", "奇鲁莉安", "拉鲁拉丝"];
+        await playUltraBall(searchOrder);
+        await tryEvolveBench1();
+        const afterUltraName = (await benchSlot1.count())
+          ? await benchSlot1.locator("[data-card-name]").first().getAttribute("data-card-name")
+          : null;
+        if (turnNum >= 2 && (afterUltraName !== "沙奈朵ex" || !embraceVerified)) {
+          await playNonTargetedCard("博士的研究");
+          await tryEvolveBench1();
+        }
+      }
+
+      // 4. D1-1: Verify continuous Gardevoir ex Embrace >= 2 times WITHOUT exiting embrace mode!
+      const benchNowName = (await benchSlot1.count())
+        ? await benchSlot1.locator("[data-card-name]").first().getAttribute("data-card-name")
+        : null;
+      if (!embraceVerified && benchNowName === "沙奈朵ex") {
+        await benchSlot1.locator("[data-card-print-id]").first().click();
+        const embraceBtn = page.getByTestId("ability-btn-embrace");
+        const embraceText = (await embraceBtn.isVisible().catch(() => false))
+          ? ((await embraceBtn.textContent()) ?? "")
+          : "";
+        const psychicMatch = /弃牌超×(\d+)/.exec(embraceText);
+        const discardPsychic = psychicMatch ? Number(psychicMatch[1]) : 0;
+        if (discardPsychic >= 2) {
+          await embraceBtn.click();
+          const embraceBanner = page.locator(
+            '[data-testid="board-mode-banner"][data-mode="embrace"]',
+          );
+          await expect(embraceBanner).toBeVisible();
+          await assertMobileInlineSeamBannerNoOverlap("board-mode-banner");
+          mobileBannerVerified = true;
+
+          // Charge #1 on Bench Gardevoir ex (310 HP -> 290 HP)
+          await waitCmd(() => benchSlot1.locator("[data-card-print-id]").first().click());
+          // Must remain in continuous embrace mode after commandPending transitions true -> false!
+          await expect(embraceBanner).toBeVisible();
+
+          // Charge #2 on Bench Gardevoir ex (290 HP -> 270 HP) without re-opening ability popover
+          await waitCmd(() => benchSlot1.locator("[data-card-print-id]").first().click());
+          embraceVerified = true;
+
+          const doneBtn = page.getByTestId("embrace-done-btn");
+          if (await doneBtn.isVisible().catch(() => false)) {
+            await doneBtn.click();
+          }
+        } else {
+          await page.keyboard.press("Escape");
+        }
+      }
+    } else if (currentSeat === "B") {
+      // Attach 1 Basic Psychic Energy to Active Flutter Mane per turn (up to 3)
+      if (seatBAttached < 3) {
+        const energy = page
+          .getByTestId("player-hand")
+          .locator('.opd-playable-glow[data-card-name="基本超能量"]')
+          .first();
+        if ((await energy.count()) > 0) {
+          await energy.scrollIntoViewIfNeeded();
+          await energy.click();
+          const selfActive = page.locator('[data-field-slot="0"] .opd-target-pulse').first();
+          if ((await selfActive.count()) > 0) {
+            await waitCmd(() => selfActive.click());
+            seatBAttached++;
+          } else {
+            await page.keyboard.press("Escape");
+          }
+        }
+      }
+
+      // Once Embrace is verified, Seat B has 3 energies, and Seat A has a bench Pokemon -> declare E0030 飞来横祸!
+      const oppBench1 = page.locator('[data-board-owner="opp"][data-board-slot="1"]');
+      if (
+        embraceVerified &&
+        !allocateVerified &&
+        seatBAttached >= 3 &&
+        (await oppBench1.count()) > 0
+      ) {
+        await page.locator('[data-field-slot="0"] [data-card-print-id]').first().click();
+        const atkBtn = page.getByTestId("attack-btn-E0030");
+        if (
+          (await atkBtn.isVisible().catch(() => false)) &&
+          (await atkBtn.isEnabled().catch(() => false))
+        ) {
+          await waitCmd(() => atkBtn.click());
+          const allocBanner = page.locator(
+            '[data-testid="board-prompt-banner"][data-prompt-kind="allocate_counters"]',
+          );
+          await expect(allocBanner).toBeVisible();
+          await assertMobileInlineSeamBannerNoOverlap("board-prompt-banner");
+          await assertNoHorizontalOverflow(page);
+
+          if (isMobile) {
+            // D1-3: Mobile narrow-screen tap-card +1 & independent >= 24x24px - button
+            await expect(page.getByTestId("alloc-inc-1")).toHaveCount(0);
+            await expect(page.getByTestId("alloc-mobile-pill-1")).toContainText("0");
+            const oppBenchCard = oppBench1.locator("[data-card-print-id]").first();
+            await oppBenchCard.click();
+            await oppBenchCard.click();
+            await expect(page.getByTestId("alloc-mobile-pill-1")).toContainText("+20");
+
+            const decBtn = page.getByTestId("alloc-dec-1");
+            await expect(decBtn).toBeVisible();
+            const decBox = (await decBtn.boundingBox())!;
+            expect(decBox.width).toBeGreaterThanOrEqual(24);
+            expect(decBox.height).toBeGreaterThanOrEqual(24);
+            await decBtn.click();
+            await expect(page.getByTestId("alloc-mobile-pill-1")).toContainText("+10");
+
+            await oppBenchCard.click();
+            await expect(page.getByTestId("alloc-mobile-pill-1")).toContainText("+20");
+          } else {
+            // Desktop: +/- stepper pill
+            await page.getByTestId("alloc-inc-1").click();
+            await page.getByTestId("alloc-inc-1").click();
+            await expect(page.getByTestId("alloc-count-1")).toHaveText("2");
+            await page.getByTestId("alloc-dec-1").click();
+            await expect(page.getByTestId("alloc-count-1")).toHaveText("1");
+            await page.getByTestId("alloc-inc-1").click();
+            await expect(page.getByTestId("alloc-count-1")).toHaveText("2");
+          }
+
+          await waitCmd(() => page.getByTestId("allocate-confirm-btn").click());
+          allocateVerified = true;
+          break;
+        } else {
+          await page.keyboard.press("Escape");
+        }
+      }
+    }
+
+    // Pass turn cleanly if still in main phase
+    const passBtn = page.getByTestId("pass-turn-btn");
+    if (await passBtn.isEnabled().catch(() => false)) {
+      await waitCmd(() => passBtn.click());
+    }
+  }
+
+  expect(embraceVerified).toBe(true);
+  expect(allocateVerified).toBe(true);
+  expect(mobileBannerVerified).toBe(true);
+
+  // If Flutter Mane's 90 dmg KO'd Seat A's Active Ralts after A5 allocation, pick the 1 prize so no scrim blocks log chips
+  if (
+    await page
+      .getByTestId("prize-picker-modal")
+      .isVisible()
+      .catch(() => false)
+  ) {
+    await waitCmd(() =>
+      page.locator('[data-testid^="prize-slot-btn-"]:not([disabled])').first().click(),
+    );
+  }
+
+  // D2-3: Clickable .log-card chip opens card-zoom-modal on both Desktop & Mobile
+  if (isMobile) {
+    await page.getByTestId("mobile-battle-drawer-btn").click();
+    const chip = page
+      .getByTestId("mobile-battle-sheet")
+      .locator('[data-testid^="log-card-chip-"]')
+      .first();
+    await expect(chip).toBeVisible();
+    await chip.click();
+  } else {
+    const chip = page
+      .getByTestId("battle-right-sidebar")
+      .locator('[data-testid^="log-card-chip-"]')
+      .first();
+    await expect(chip).toBeVisible();
+    await chip.click();
+  }
+  await expect(page.getByTestId("card-zoom-modal")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("card-zoom-modal")).toHaveCount(0);
+
+  await assertNoHorizontalOverflow(page);
+  expect(consoleErrors).toEqual([]);
 });

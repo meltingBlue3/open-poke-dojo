@@ -274,3 +274,38 @@
   font-weight: 800;
   line-height: 1.15;
 }
+
+/* Evolution stack peek behind evolved Pokemon */
+.opd-card-face.has-evo::before,
+.opd-card-face.has-evo2::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(160deg, #d7dee9, #8c98ad);
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 2px 6px rgba(15, 25, 50, 0.28);
+}
+.opd-card-face.has-evo::before {
+  transform: translate(-5%, -4.5%);
+}
+.opd-card-face.has-evo2::after {
+  transform: translate(-9.5%, -8.5%);
+  z-index: -2;
+  opacity: 0.85;
+}
+
+/* Special Conditions visual tilt & confusion aura */
+.opd-card-face.cond-sleep {
+  transform: rotate(-4deg);
+}
+.opd-card-face.cond-paralysis {
+  transform: rotate(4deg);
+}
+.opd-card-face.cond-confusion {
+  box-shadow:
+    0 0 0 2.5px rgba(219, 39, 119, 0.82),
+    0 0 16px rgba(148, 86, 184, 0.62) !important;
+}

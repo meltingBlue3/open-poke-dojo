@@ -400,11 +400,15 @@ export function BattleInspectorPanel({
 export function BattleLogSection({
   logs,
   filter,
+  catalog,
   onChangeFilter,
+  onZoomCard,
 }: {
   logs: readonly BattleLogEntry[];
   filter: string;
+  catalog?: BattleCatalog;
   onChangeFilter: (next: string) => void;
+  onZoomCard?: (card: CardPresentation) => void;
 }) {
   return (
     <>
@@ -433,7 +437,29 @@ export function BattleLogSection({
         )
         .map((log) => (
           <p key={log.id}>
-            <b>第 {log.turn} 回合</b> {log.text}
+            <b>第 {log.turn} 回合</b>{" "}
+            {log.segments && log.segments.length > 0
+              ? log.segments.map((seg, idx) => {
+                  if (seg.kind === "text") {
+                    return <span key={`${log.id}-s-${idx}`}>{seg.text}</span>;
+                  }
+                  const card = catalog?.[seg.printId];
+                  if (!card || !onZoomCard) {
+                    return <span key={`${log.id}-s-${idx}`}>{seg.name}</span>;
+                  }
+                  return (
+                    <button
+                      key={`${log.id}-s-${idx}`}
+                      type="button"
+                      className="log-card"
+                      data-testid={`log-card-chip-${seg.printId}`}
+                      onClick={() => onZoomCard(card)}
+                    >
+                      {seg.name}
+                    </button>
+                  );
+                })
+              : log.text}
           </p>
         ))}
     </>

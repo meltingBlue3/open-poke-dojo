@@ -1,6 +1,66 @@
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import type { SeatId } from "@open-poke-dojo/engine";
 
+export type ProjectedLogSegment =
+  { kind: "text"; text: string } | { kind: "card"; printId: number; name: string };
+
+function interleaveCardSegments(
+  prints: readonly number[],
+  cardName: (printId: number) => string,
+): ProjectedLogSegment[] {
+  const segments: ProjectedLogSegment[] = [];
+  prints.forEach((printId, idx) => {
+    if (idx > 0) segments.push({ kind: "text", text: "、" });
+    segments.push({ kind: "card", printId, name: cardName(printId) });
+  });
+  return segments;
+}
+
+export function describeProjectedEventSegments(
+  ev: BattleViewEnvelope["recentEvents"][number],
+  seatLabel: (seat: SeatId) => string,
+  cardName: (printId: number) => string,
+  attackName: (id: string) => string = (id) => id,
+): ProjectedLogSegment[] {
+  const actor = seatLabel(ev.seat);
+  switch (ev.type) {
+    case "trainerUsed":
+      return [
+        { kind: "text", text: `${actor} 使用 ` },
+        ...interleaveCardSegments(ev.prints, cardName),
+      ];
+    case "cardsDiscarded":
+      return [
+        { kind: "text", text: `${actor} 弃置 ` },
+        ...interleaveCardSegments(ev.prints, cardName),
+      ];
+    case "cardsRevealed":
+      return [
+        { kind: "text", text: `${actor} 展示 ` },
+        ...interleaveCardSegments(ev.prints, cardName),
+      ];
+    case "cardsLost":
+      return [
+        { kind: "text", text: `${actor} 将 ` },
+        ...interleaveCardSegments(ev.prints, cardName),
+        { kind: "text", text: " 放逐至放逐区" },
+      ];
+    case "returned":
+      return [
+        { kind: "text", text: `${actor} 将 ` },
+        { kind: "card", printId: ev.print, name: cardName(ev.print) },
+        { kind: "text", text: " 收回" },
+      ];
+    default:
+      return [
+        {
+          kind: "text",
+          text: describeProjectedEvent(ev, seatLabel, cardName, attackName),
+        },
+      ];
+  }
+}
+
 export function describeProjectedEvent(
   ev: BattleViewEnvelope["recentEvents"][number],
   seatLabel: (seat: SeatId) => string,

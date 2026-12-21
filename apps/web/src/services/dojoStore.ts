@@ -40,6 +40,7 @@ import {
 import { remoteClient } from "./remoteClient";
 import {
   formatProjectedEvent,
+  formatProjectedEventSegments,
   type BattleLogEntry,
   type ClientMatchResultSummary,
   type MatchSnapshot,
@@ -410,6 +411,7 @@ function buildRemoteLogs(
       turn: Math.max(0, envelope.view.turn),
       seat: ev.seat,
       text: formatProjectedEvent(ev, seatLabel, faces),
+      segments: formatProjectedEventSegments(ev, seatLabel, faces),
     });
   });
   return logs;
@@ -1809,6 +1811,7 @@ export const useDojoStore = create<DojoStoreState>()(
               const realId = normalizeServerDeckId(created.id);
               deckIdAliasMap.set(tempId, realId);
               set((state) => ({
+                deckRevision: state.deckRevision + 1,
                 decks: state.decks.map((d) =>
                   d.id === tempId ? { ...d, id: realId, updatedAt: "已同步" } : d,
                 ),
@@ -2131,7 +2134,8 @@ export const useDojoStore = create<DojoStoreState>()(
           }
           if (starting || state.commandPending) return false;
 
-          const deckA = state.decks.find((d) => d.id === deckAId);
+          const resolvedDeckAId = resolveRemoteDeckId(deckAId);
+          const deckA = state.decks.find((d) => d.id === deckAId || d.id === resolvedDeckAId);
           if (!deckA) {
             set({
               matchError: "未找到我方出战卡组",
@@ -2146,7 +2150,8 @@ export const useDojoStore = create<DojoStoreState>()(
             return false;
           }
 
-          const deckB = state.decks.find((d) => d.id === deckBId);
+          const resolvedDeckBId = resolveRemoteDeckId(deckBId);
+          const deckB = state.decks.find((d) => d.id === deckBId || d.id === resolvedDeckBId);
           if (!deckB) {
             const msg = "所选对手卡组已不可用，请重新选择。";
             set({ matchError: msg, toastMessage: msg });

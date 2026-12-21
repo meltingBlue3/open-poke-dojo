@@ -97,6 +97,7 @@ export function BattleAuxModals({
           }}
         >
           <div
+            data-testid="mobile-battle-sheet"
             onClick={(e) => e.stopPropagation()}
             style={{
               width: "100%",
@@ -172,7 +173,9 @@ export function BattleAuxModals({
                   <BattleLogSection
                     logs={logs}
                     filter={logFilter}
+                    catalog={catalog}
                     onChangeFilter={onChangeLogFilter}
+                    onZoomCard={onZoomCard}
                   />
                 </div>
               )}

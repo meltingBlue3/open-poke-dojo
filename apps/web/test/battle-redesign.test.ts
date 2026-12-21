@@ -13,11 +13,16 @@ import {
   type PlayerPrompt,
 } from "@open-poke-dojo/engine";
 import { buildBattleViewEnvelope } from "@open-poke-dojo/protocol";
+import { CardFace } from "@open-poke-dojo/ui";
 import { command, example, opening } from "../../../packages/test-utils/src/index.js";
 import { BattlePromptModals } from "../src/components/BattlePromptModals";
 import { BattleBoardOverlays } from "../src/components/battle/BattleBoardOverlays";
+import { BattleCenterSeam } from "../src/components/battle/BattleBoardZones";
 import { BattleFieldCard } from "../src/components/battle/BattleFieldCard";
-import { BattleInspectorPanel } from "../src/components/battle/BattleInspectorPanel";
+import {
+  BattleInspectorPanel,
+  BattleLogSection,
+} from "../src/components/battle/BattleInspectorPanel";
 import {
   PlayerLockBadge,
   SoloMirrorBar,
@@ -40,7 +45,10 @@ import {
   shouldExitEmbraceMode,
   slotHasContextActions,
 } from "../src/components/battle/battleTypes";
+import { extractIncrementalBattleFx } from "../src/hooks/useBattleEventFx";
 import { sanitizePersistedSlice } from "../src/services/dojoStore";
+import { buildHudFromProjectedEntity } from "../src/utils/battleHud";
+import { describeProjectedEventSegments } from "../src/utils/events";
 
 const pool = readPackage(
   readFileSync(new URL("../../../content/packages/cn-standard-7.2-c.json", import.meta.url)),
@@ -915,5 +923,246 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
     // D1-8: sanitizePersistedSlice persists soloAutoSwitch (default true)
     expect(sanitizePersistedSlice({ soloAutoSwitch: false }).soloAutoSwitch).toBe(false);
     expect(sanitizePersistedSlice({}).soloAutoSwitch).toBe(true);
+  });
+
+  test("D2-1: tool-peek corner card, lock/multi-tool badges, evolution depth layers, and special condition visuals", () => {
+    const state = buildState([17534], [17534]);
+    const env = envFor(state, "A");
+    const activeBase = env.view.players.A.active!;
+    if ("faceDown" in activeBase) throw Error("expected live entity");
+
+    const toolCard = Object.values(pool.catalog).find(
+      (c) => c.category === "trainer" && c.subtype === "pokemon_tool",
+    )!;
+    const toolEntity = {
+      ...activeBase,
+      attachments: [toolCard.printId, toolCard.printId],
+      roles: ["pokemon_tool", "pokemon_tool"] as ("pokemon_tool" | "energy")[],
+      forms: [[17534], [17535], [17606]],
+      statuses: ["sleep", "paralysis", "confusion"] as ("sleep" | "paralysis" | "confusion")[],
+    };
+
+    const hud = buildHudFromProjectedEntity(pool.catalog, toolEntity, false, false);
+    expect(hud.toolPrints).toEqual([toolCard.printId, toolCard.printId]);
+    expect(hud.evolutionDepth).toBe(3);
+
+    const fieldHtml = renderToStaticMarkup(
+      createElement(BattleFieldCard, {
+        owner: "self",
+        slot: 0,
+        entity: toolEntity,
+        card: pool.catalog[17606]!,
+        catalog: pool.catalog,
+        width: 110,
+        isMobile: false,
+        toolsSuppressed: true,
+        onClick: () => {},
+        onZoomCard: () => {},
+      }),
+    );
+    expect(fieldHtml).toContain('data-testid="tool-peek-self-0"');
+    expect(fieldHtml).toContain('data-testid="tool-peek-lock-self-0"');
+    expect(fieldHtml).toContain('data-testid="tool-peek-qty-self-0"');
+    expect(fieldHtml).toContain("×2");
+
+    const faceHtml = renderToStaticMarkup(
+      createElement(CardFace, {
+        card: pool.catalog[17606]!,
+        width: 110,
+        density: "compact",
+        hud,
+      }),
+    );
+    expect(faceHtml).toContain("has-evo");
+    expect(faceHtml).toContain("has-evo2");
+    expect(faceHtml).toContain("cond-sleep");
+    expect(faceHtml).toContain("cond-paralysis");
+    expect(faceHtml).toContain("cond-confusion");
+    expect(faceHtml).not.toContain("道具 ×");
+  });
+
+  test("D2-2: incremental event FX extracts opponent spotlight and damage floats; overlays/field/stadium render visual feedback", () => {
+    const state = buildState([17534], [17534]);
+    const env = envFor(state, "A");
+    const activeBase = env.view.players.A.active!;
+    if ("faceDown" in activeBase) throw Error("expected live entity");
+
+    const trainerCard = Object.values(pool.catalog).find(
+      (c) => c.category === "trainer" && c.subtype === "supporter",
+    )!;
+    const stadiumCard = Object.values(pool.catalog).find(
+      (c) => c.category === "trainer" && c.subtype === "stadium",
+    )!;
+
+    const fx = extractIncrementalBattleFx({
+      newEvents: [
+        { type: "trainerUsed", seat: "B", prints: [trainerCard.printId] },
+        { type: "damage", seat: "A", target: "active", D6: 120 },
+      ],
+      seat: "A",
+      envelope: env,
+      catalog: pool.catalog,
+      prevDamageMap: new Map([["opp:1", { print: 17534, damage: 0 }]]),
+      nextDamageMap: new Map([["opp:1", { print: 17534, damage: 30 }]]),
+      sameSeat: true,
+      seqKey: "5-2",
+    });
+
+    expect(fx.spotlight?.card.printId).toBe(trainerCard.printId);
+    expect(fx.spotlight?.tag).toBe("对手使用");
+    expect(fx.floats["self:0"]?.text).toBe("-120");
+    expect(fx.floats["opp:1"]?.text).toBe("-30");
+
+    const cardWithFloat = renderToStaticMarkup(
+      createElement(BattleFieldCard, {
+        owner: "self",
+        slot: 0,
+        entity: activeBase,
+        card: pool.catalog[activeBase.print]!,
+        catalog: pool.catalog,
+        width: 110,
+        isMobile: false,
+        toolsSuppressed: false,
+        damageFloat: fx.floats["self:0"] ?? null,
+        onClick: () => {},
+      }),
+    );
+    expect(cardWithFloat).toContain('data-testid="damage-float-self-0"');
+    expect(cardWithFloat).toContain("-120");
+    expect(cardWithFloat).toContain("opd-hit-shake");
+
+    const overlayWithSpot = renderToStaticMarkup(
+      createElement(BattleBoardOverlays, {
+        boardRef: { current: null },
+        isMobile: false,
+        isSpectator: false,
+        seat: "A",
+        oppSeat: "B",
+        oppName: "对手",
+        envelope: env,
+        catalog: pool.catalog,
+        selfPlayer: env.view.players.A,
+        oppPlayer: env.view.players.B,
+        legalActions: [],
+        isMyTurn: true,
+        mode: { kind: "idle" },
+        selected: null,
+        activePrompt: null,
+        retreatAnalysis: analyzeRetreatState([], activeBase, []),
+        retreatActions: [],
+        embraceActions: [],
+        discardPsychicCount: 0,
+        validHandTargetCount: 0,
+        allocations: [],
+        evolveBenchSelected: [],
+        overflowBenchSelected: [],
+        transferSourceSlot: null,
+        transferTargetSlot: null,
+        transferHoverSlot: null,
+        spotlight: fx.spotlight,
+        otherSeatPending: false,
+        commandPending: false,
+        askAttack: false,
+        onSetMode: () => {},
+        onCancelMode: () => {},
+        onFireAction: () => {},
+        onRequestConfirmAttack: () => {},
+        onSubmitDecision: () => {},
+        onResetAllocations: () => {},
+        onResetOverflowBench: () => {},
+        onToggleRetreatDiscard: () => {},
+        onStartRetreat: () => {},
+        onOpenMobileInspector: () => {},
+        onZoomCard: () => {},
+        onSwitchSeat: () => {},
+      }),
+    );
+    expect(overlayWithSpot).toContain('data-testid="opponent-spotlight"');
+    expect(overlayWithSpot).toContain(trainerCard.name);
+
+    const seamHtml = renderToStaticMarkup(
+      createElement(BattleCenterSeam, {
+        isMobile: false,
+        isSpectator: false,
+        mobileGuideBanner: null,
+        stadiumCard,
+        toolsSuppressed: false,
+        useStadium: { kind: "use_stadium" },
+        turnBadge: null,
+        passAction: { kind: "pass" },
+        onSelectStadium: () => {},
+        onFireAction: () => {},
+      }),
+    );
+    expect(seamHtml).toContain("table-stadium-card can-abi");
+    expect(seamHtml).toContain('data-testid="stadium-ability-dot"');
+  });
+
+  test("D2-3: structured logs render clickable card chips and provisional coins render pure SVG medallions", () => {
+    const state = buildState([17534], [17534]);
+    const env = envFor(state, "A");
+    const supporter = Object.values(pool.catalog).find(
+      (c) => c.category === "trainer" && c.subtype === "supporter",
+    )!;
+
+    const segments = describeProjectedEventSegments(
+      { type: "trainerUsed", seat: "A", prints: [supporter.printId] },
+      (s) => `座席 ${s}`,
+      (pid) => pool.catalog[pid]?.name ?? `#${pid}`,
+    );
+    expect(segments.some((s) => s.kind === "card" && s.printId === supporter.printId)).toBe(true);
+
+    const logHtml = renderToStaticMarkup(
+      createElement(BattleLogSection, {
+        logs: [
+          {
+            id: "log-1",
+            turn: 1,
+            seat: "A",
+            text: `座席 A 使用 ${supporter.name}`,
+            segments,
+          },
+        ],
+        filter: "全部",
+        catalog: pool.catalog,
+        onChangeFilter: () => {},
+        onZoomCard: () => {},
+      }),
+    );
+    expect(logHtml).toContain(`data-testid="log-card-chip-${supporter.printId}"`);
+    expect(logHtml).toContain('class="log-card"');
+
+    const rerollPrompt: PlayerPrompt = {
+      seat: "A",
+      generation: 15,
+      kind: "resolve",
+      reason: "reroll",
+      options: ["keep", "reroll"],
+      max: 1,
+    };
+    const coinHtml = renderToStaticMarkup(
+      createElement(BattlePromptModals, {
+        seat: "A",
+        envelope: {
+          ...env,
+          prompt: rerollPrompt,
+          view: { ...env.view, provisionalCoins: [true, false] },
+        },
+        cardBackId: "classic-blue",
+        isMobile: false,
+        animationSpeed: "fast",
+        boardDirectHandled: true,
+        onSubmitDecision: () => {},
+      }),
+    );
+    expect(coinHtml).toContain('data-testid="provisional-coins-stage"');
+    expect(coinHtml).toContain('data-testid="provisional-coin-0"');
+    expect(coinHtml).toContain('data-coin-face="heads"');
+    expect(coinHtml).toContain('data-testid="provisional-coin-1"');
+    expect(coinHtml).toContain('data-coin-face="tails"');
+    expect(coinHtml).toContain("<svg");
+    expect(
+      /[\u{1F300}-\u{1F9FF}\u{1FA00}-\u{1FAFF}\u2600-\u26FF\u2700-\u27BF]/u.test(coinHtml),
+    ).toBe(false);
   });
 });

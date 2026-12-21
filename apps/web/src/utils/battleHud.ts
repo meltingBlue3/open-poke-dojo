@@ -38,7 +38,8 @@ export function buildHudFromProjectedEntity(
 
   const effectiveMaxHp = entity.maxHp ?? baseHp;
   const hpBonus = effectiveMaxHp - baseHp;
-  const toolCount = entity.roles.filter((role) => role === "pokemon_tool").length;
+  const toolPrints = entity.attachments.filter((_, i) => entity.roles[i] === "pokemon_tool");
+  const toolCount = toolPrints.length;
   const energyCodes = entity.energyUnits.map((unit) => (unit.length === 1 ? unit[0]! : unit));
 
   return {
@@ -47,6 +48,7 @@ export function buildHudFromProjectedEntity(
     ...(hpBonus > 0 ? { hpBonus } : {}),
     energyCodes,
     toolCount,
+    ...(toolPrints.length > 0 ? { toolPrints } : {}),
     ...(toolsSuppressed && toolCount > 0 ? { toolsSuppressed: true } : {}),
     statuses: entity.statuses,
     evolutionDepth: entity.forms.length,

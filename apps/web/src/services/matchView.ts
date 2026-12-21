@@ -1,4 +1,8 @@
-import { describeProjectedEvent } from "../utils/events";
+import {
+  describeProjectedEvent,
+  describeProjectedEventSegments,
+  type ProjectedLogSegment,
+} from "../utils/events";
 import type { SeatId } from "@open-poke-dojo/engine";
 import type { Format } from "@open-poke-dojo/cards/client";
 import type { Difficulty } from "@open-poke-dojo/simulator";
@@ -9,11 +13,15 @@ import type {
   PublicCatalog,
 } from "@open-poke-dojo/protocol";
 import { CARD_CATALOG } from "./catalog";
+
+export type { ProjectedLogSegment };
+
 export interface BattleLogEntry {
   id: string;
   turn: number;
   seat: SeatId | "system";
   text: string;
+  segments?: readonly ProjectedLogSegment[];
 }
 
 export type ClientMatchResultSummary = MatchResultSummary;
@@ -37,10 +45,36 @@ export interface MatchSnapshot {
   roomCode?: string | null;
 }
 
+function resolveAttackName(id: string, cards: PublicCatalog["cards"]): string {
+  for (const card of Object.values(cards)) {
+    const found = card.attacksSummary.find((atk) => atk.id === id);
+    if (found) return found.name;
+  }
+  return id;
+}
+
 export function formatProjectedEvent(
   ev: BattleViewEnvelope["recentEvents"][number],
   seatLabel: (seat: SeatId) => string,
   cards = CARD_CATALOG,
 ) {
-  return describeProjectedEvent(ev, seatLabel, (id) => cards[id]?.name ?? `卡牌 #${id}`);
+  return describeProjectedEvent(
+    ev,
+    seatLabel,
+    (id) => cards[id]?.name ?? `卡牌 #${id}`,
+    (id) => resolveAttackName(id, cards),
+  );
+}
+
+export function formatProjectedEventSegments(
+  ev: BattleViewEnvelope["recentEvents"][number],
+  seatLabel: (seat: SeatId) => string,
+  cards = CARD_CATALOG,
+): ProjectedLogSegment[] {
+  return describeProjectedEventSegments(
+    ev,
+    seatLabel,
+    (id) => cards[id]?.name ?? `卡牌 #${id}`,
+    (id) => resolveAttackName(id, cards),
+  );
 }

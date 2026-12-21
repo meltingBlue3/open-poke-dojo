@@ -1,0 +1,104 @@
+import { useState, type ReactNode, type RefObject } from "react";
+import type { Decision, PlayerPrompt } from "@open-poke-dojo/engine";
+import { CardBackSvg } from "@open-poke-dojo/ui";
+
+export interface PrizePromptModalProps {
+  prompt: PlayerPrompt;
+  prizes: readonly boolean[];
+  cardBackId: string;
+  animationSpeed: "standard" | "fast";
+  dialogRef: RefObject<HTMLDivElement | null>;
+  selectedNumbers: number[];
+  onChangeSelected: (updater: (prev: number[]) => number[]) => void;
+  peekButton: ReactNode;
+  onSubmitDecision: (decision: Decision) => void;
+}
+
+export function PrizePromptModal({
+  prompt,
+  prizes,
+  cardBackId,
+  animationSpeed,
+  dialogRef,
+  selectedNumbers,
+  onChangeSelected,
+  peekButton,
+  onSubmitDecision,
+}: PrizePromptModalProps) {
+  const [lastPickedSlot, setLastPickedSlot] = useState<number | null>(null);
+  const exact = prompt.exact ?? 1;
+  const legalSlots = new Set(prompt.options.map(Number));
+
+  const toggleSlot = (slot: number) => {
+    if (!legalSlots.has(slot)) return;
+    setLastPickedSlot(slot);
+    if (exact === 1) {
+      onSubmitDecision({ kind: "prize", slots: [slot] });
+      return;
+    }
+    onChangeSelected((prev) =>
+      prev.includes(slot)
+        ? prev.filter((n) => n !== slot)
+        : prev.length < exact
+          ? [...prev, slot]
+          : prev,
+    );
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="选择奖赏卡"
+      data-testid="prize-picker-modal"
+      data-anim={animationSpeed}
+      className="prompt-scrim prize-scrim"
+    >
+      <div ref={dialogRef} tabIndex={-1} className="prompt-card prize-dialog">
+        <div className="prompt-modal-hd center">
+          <h3 className="prompt-title">翻开奖赏卡（需选择 {exact} 张）</h3>
+          {peekButton}
+        </div>
+        <p className="prompt-subtitle">点击闪烁金光的奖赏卡槽位收入手牌</p>
+        <div className="prize-pick-grid">
+          {prizes.map((hasCard, slot) => {
+            const selectable = hasCard && legalSlots.has(slot);
+            const pickOrder = selectedNumbers.indexOf(slot);
+            const picked = pickOrder >= 0;
+            const justPicked = lastPickedSlot === slot && (picked || exact === 1);
+            return (
+              <button
+                key={slot}
+                type="button"
+                data-testid={`prize-slot-btn-${slot}`}
+                disabled={!selectable}
+                onClick={() => toggleSlot(slot)}
+                className={`prize-pick-slot ${selectable ? "avail" : ""} ${picked ? "picked" : ""} ${justPicked ? "just-picked" : ""} ${!hasCard ? "empty" : ""}`.trim()}
+              >
+                {hasCard ? (
+                  <div className="prize-slot-inner">
+                    <CardBackSvg backId={cardBackId} width="100%" highlighted={selectable} />
+                    {picked && <span className="prize-pick-order">#{pickOrder + 1}</span>}
+                  </div>
+                ) : (
+                  <div className="prize-slot-gone" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+        {exact > 1 && (
+          <button
+            type="button"
+            data-testid="confirm-prize-btn"
+            disabled={selectedNumbers.length !== exact}
+            onClick={() => onSubmitDecision({ kind: "prize", slots: selectedNumbers })}
+            className="prompt-primary-btn full"
+          >
+            确认收入 {selectedNumbers.length} / {exact} 张
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
