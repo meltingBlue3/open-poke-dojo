@@ -49,7 +49,7 @@ import { reaction, type Trigger } from "../triggers/queue.js";
 import {
   anchorModifier,
   overflows,
-  tools,
+  effectiveTools,
   values,
   queryEffectiveAbilities,
   live,
@@ -383,7 +383,7 @@ export class Mutation {
       : Math.max(
           0,
           (pokemon(s, e).prizes ?? 1) +
-            tools(e).reduce((n, a) => n + (definition(s, a.card).prizeDelta ?? 0), 0) +
+            effectiveTools(s, e).reduce((n, a) => n + (definition(s, a.card).prizeDelta ?? 0), 0) +
             values(s, seat, "extra_prize", e).reduce((a, b) => a + b, 0),
         );
     this.remove(seat, e);
@@ -762,7 +762,7 @@ export class Mutation {
     e.conditions = healthy();
     e.statuses = [];
     this.s.modifiers = this.s.modifiers.filter(
-      (m) => !(m.attackApplied && (m.target ?? m.sourceEntityId) === e.id),
+      (m) => !(m.attackApplied && m.scope === "entity" && m.target === e.id),
     );
   }
   remove(seat: SeatId, e: InPlayEntityRecord, destination: "discard" | "hand" = "discard") {
@@ -1137,7 +1137,7 @@ export class Mutation {
     delete s.progress.hit;
     if (!e || !hit?.lethal || hit.target !== e.id || remainingHP(s, e) > 0) return false;
     const guard = s.progress.locks.survival;
-    const tool = tools(e).find((a) => definition(s, a.card).survivalTool);
+    const tool = effectiveTools(s, e).find((a) => definition(s, a.card).survivalTool);
     const protectedHit =
       guard?.target === e.id &&
       guard.turn === s.players[s.current].personalTurns &&

@@ -48,6 +48,15 @@ test("invalid declarations, references and unhandled effects fail the build", ()
   }
 });
 
+test("a prize-based discount references a native attack of this form", () => {
+  const input = source();
+  const mon = input.cards[1].definition;
+  mon.abilities.push({ id: "discount", name: "减费", reduceColorlessByOpponentPrizes: "unknown" });
+  expect(() => buildPackage(input, sha)).toThrow(/INVALID_RULE/);
+  mon.abilities[0].reduceColorlessByOpponentPrizes = mon.attacks[0].id;
+  expect(readPackage(buildPackage(input, sha), sha).content.definitions.eevee).toBeDefined();
+});
+
 test("rejects ambiguous private limits, invalid discard filters, and impossible prize thresholds", () => {
   for (const node of [
     { kind: "search_deck" },

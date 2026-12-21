@@ -5,6 +5,7 @@ import {
   type SeatId,
   type RuleTag,
   type AbilitySlotDefinition,
+  type AttackSlotDefinition,
 } from "../domain/content.js";
 import type {
   CardInstanceId,
@@ -33,6 +34,7 @@ export interface ActiveModifier {
     | "cannot_attack"
     | "cannot_retreat"
     | "cannot_play_stadium"
+    | "cannot_play_item"
     | "extra_prize"
     | "zero_prize";
   value: number;
@@ -99,6 +101,12 @@ export function values(
   return s.modifiers
     .filter((m) => {
       if (m.kind !== kind || !live(s, m) || (m.seat && m.seat !== seat)) return false;
+      if (
+        (m.duration === "while_in_play" || m.duration === "while_active") &&
+        stadium(s) === "suppress_tools" &&
+        board(s.players[m.owner]).some((host) => tools(host).some((a) => a.card === m.sourceCardId))
+      )
+        return false;
       if (m.specialText && e && kind !== "suppress_special_energy" && suppressed(s, e))
         return false;
       if (m.scope === "seat" && (m.seat ?? m.owner) !== seat) return false;
@@ -130,9 +138,33 @@ export function values(
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 const delta = (s: S, e: E, k: ActiveModifier["kind"]) => sum(values(s, ownerOf(s, e), k, e));
 export const tools = (e: E) => e.attachments.filter((a) => a.role === "pokemon_tool");
+// A silenced Tool still occupies its slot and is still discarded with its host.
+export const effectiveTools = (s: S, e: E) => (stadium(s) === "suppress_tools" ? [] : tools(e));
 export const queryEffectiveMaxHP = (s: S, e: E) => pokemon(s, e).hp + delta(s, e, "max_hp");
-export const queryEffectiveRetreat = (s: S, e: E) =>
-  Math.max(0, pokemon(s, e).retreat + delta(s, e, "retreat_delta"));
+export function queryEffectiveRetreat(s: S, e: E) {
+  const d = pokemon(s, e);
+  if (
+    d.basic &&
+    board(s.players[ownerOf(s, e)]).some((host) =>
+      queryEffectiveAbilities(s, host).some((a) => a.rule === "free_basic_retreat"),
+    )
+  )
+    return 0;
+  return Math.max(0, d.retreat + delta(s, e, "retreat_delta"));
+}
+export function queryEffectiveAttackCost(s: S, e: E, move: AttackSlotDefinition) {
+  if (!queryEffectiveAbilities(s, e).some((a) => a.reduceColorlessByOpponentPrizes === move.id))
+    return move.cost;
+  const opponent = other(ownerOf(s, e));
+  let reduction = s.events.filter(
+    (event) => event.type === "prize" && event.seat === opponent,
+  ).length;
+  return move.cost.filter((unit) => {
+    if (unit !== 11 || !reduction) return true;
+    reduction--;
+    return false;
+  });
+}
 export const queryAttackRestrictions = (s: S, e: E) => ({
   cannotAttack: !!delta(s, e, "cannot_attack"),
   cannotRetreat: !!delta(s, e, "cannot_retreat"),
@@ -145,6 +177,14 @@ export function attachmentUnits(s: S, e: E, a: AttachmentRecord): Energy[][] {
   const d = definition(s, a.card),
     p = d.energyProfile,
     seat = ownerOf(s, e);
+  const override = p?.override;
+  if (
+    override &&
+    (override.when === "stage2"
+      ? pokemon(s, e).stage === "stage2"
+      : e.attachments.some((x) => x.id !== a.id && x.role === "special_energy"))
+  )
+    return override.units.map((u) => [...u]);
   if (
     p?.text === "reversal" &&
     !hasRuleBox(pokemon(s, e)) &&
@@ -204,7 +244,7 @@ export function queryEffectiveAbilities(s: S, e: E) {
     sources = effectiveSources(s);
   const abilities = nativeSlots(s, e).filter((a) => !sources.some((x) => suppresses(s, x, e, a)));
   const result: (AbilitySlotDefinition & { attachment?: number })[] = [...abilities];
-  if (d.ruleTags?.includes("V"))
+  if (stadium(s) !== "suppress_tools" && d.ruleTags?.includes("V"))
     e.attachments.forEach((a, attachment) => {
       const g = definition(s, a.card).grant;
       if (a.role === "pokemon_tool" && g) result.push({ ...g, attachment });
@@ -213,7 +253,7 @@ export function queryEffectiveAbilities(s: S, e: E) {
 }
 export const attacks = (s: S, e: E) => [
   ...pokemon(s, e).attacks.map((move) => ({ ...move, grant: null })),
-  ...tools(e).flatMap((a) =>
+  ...effectiveTools(s, e).flatMap((a) =>
     (definition(s, a.card).grantedAttacks ?? []).map((move) => ({ ...move, grant: a })),
   ),
 ];

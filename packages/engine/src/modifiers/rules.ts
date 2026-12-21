@@ -12,6 +12,7 @@ import {
   nativeSlots,
   queryAttackRestrictions,
   queryEffectiveEnergyUnits,
+  queryEffectiveAttackCost,
 } from "./index.js";
 import { available } from "../usage/index.js";
 import { matchEnergy } from "../energy/matcher.js";
@@ -54,6 +55,7 @@ export function moves(s: S, second = false) {
     (!first || first.count !== 1 || first.user !== e.id || (!festival && !has(s, e, "repeat")))
   )
     return [];
+  const units = queryEffectiveEnergyUnits(s, e);
   return attacks(s, e)
     .filter(
       (a) =>
@@ -61,7 +63,7 @@ export function moves(s: S, second = false) {
         (!second || has(s, e, "repeat") || (!a.grant && !first?.granted)) &&
         (!a.requiresBench || s.players[other(s.current)].bench.length) &&
         available(p, a.powerKind) &&
-        matchEnergy(a.cost, queryEffectiveEnergyUnits(s, e)),
+        matchEnergy(queryEffectiveAttackCost(s, e, a), units),
     )
     .map((a) => a.id);
 }

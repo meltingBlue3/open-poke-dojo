@@ -82,9 +82,11 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
         });
     }
   });
+  const itemBlocked = values(s, seat, "cannot_play_item", active).length > 0;
   p.hand.forEach((id, i) => {
     const card = ref(s, seat, i);
     const d = rewritten(s, seat, definition(s, id));
+    if (itemBlocked && d.category === "trainer" && d.subtype === "item") return;
     if (d.setup === "optional" || d.setup === "ban") return;
     if (d.asPokemon || canBenchBasic(d)) {
       if (room) actions.push({ kind: "play", card });
@@ -163,7 +165,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
             return;
           const name = pokemon(s, e).name;
           if (d.evolvesFrom === name) actions.push({ kind: "evolve", card, target });
-          if (d.stage === "stage2" && d.skipFrom === name)
+          if (!itemBlocked && d.stage === "stage2" && d.skipFrom === name && pokemon(s, e).basic)
             p.hand.forEach((x, j) => {
               if (definition(s, x).candy)
                 actions.push({ kind: "evolve", card, target, candy: ref(s, seat, j) });

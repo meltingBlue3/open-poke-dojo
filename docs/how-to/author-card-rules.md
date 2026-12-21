@@ -22,6 +22,10 @@ last_reviewed: 2026-12-21
 - `return_hand` 的 `bottom` 只洗手牌，`deck` 让手牌参与整库重洗。双方都要处理时，先完成双方放回，再用 `draw_cards` 分别计算抽牌数。见[简中进阶指南第 63 页](https://image.pokemon.com.cn/wp-content/uploads/2025/12/20251204153741105.pdf#page=63)。
 - `return_pokemon` 将全部进化层回手，按当前用途处理附着卡，效果结束后补位。宝可梦当作能量附着时的处理参考[日方问答（跨区旁证）](https://www.pokemon-card.com/rules/faq/search.php?sc_group_id=627)。见[训练家效果回归](../../packages/test-utils/test/trainer-effects.test.ts)。
 
+## 持续效果
+
+特殊能量的基础供能写在 `energyProfile.units`，条件与替代供能写在 `override`。查询时按宿主当前进化阶段和附着卡当前用途重算。道具失效时仍占用附着位置，竞技场被替换后立刻恢复效果。按奖赏减费的特性引用同一形态的招式槽 ID，只扣无色需求。见[持续效果回归](../../packages/test-utils/test/continuous-effects.test.ts)。
+
 ## 用行为验收
 
 参考[费用、检索与终局测试](../../tools/card-content/test/engine.test.ts)，给新规则各写一个可用与不可用局面，核对状态、合法行动和可见结果。涉及等待、随机或延迟结算时，从中间状态恢复并核对同一输入的重演结果。涉及隐藏区时，对比有目标选零与无目标等局面，检查对手、观众和公开回放。详见[验证方法](../explanation/testing-and-verification.md)。

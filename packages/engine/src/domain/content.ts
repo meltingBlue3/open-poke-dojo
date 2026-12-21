@@ -49,6 +49,7 @@ export type RuleTag =
   | "tera";
 export interface AbilitySlotDefinition {
   rule?:
+    | "free_basic_retreat"
     | "opposing_basics"
     | "festival"
     | "repeat"
@@ -67,6 +68,7 @@ export interface AbilitySlotDefinition {
     | "reroll"
     | "exempt"
     | "other_exempt";
+  reduceColorlessByOpponentPrizes?: string;
   quota?: "entity" | { group: string };
   powerKind?: "vstar" | "gx";
   mechanic?:
@@ -104,7 +106,11 @@ export type CardDefinition = GameplayCard & {
   immuneConditions?: boolean;
   cannotRetreat?: boolean;
   prizes?: number;
-  energyProfile?: { units: Energy[][]; text?: "jet" | "recycle" | "reversal" | "turbo" };
+  energyProfile?: {
+    units: Energy[][];
+    override?: { when: "other_special_energy" | "stage2"; units: Energy[][] };
+    text?: "jet" | "recycle" | "reversal" | "turbo";
+  };
   asAttachment?: "special_energy" | "pokemon_tool";
   hostName?: string;
   prizeDelta?: number;
@@ -121,7 +127,7 @@ export type CardDefinition = GameplayCard & {
   preserveOnEvolution?: ("sleep" | "poison" | "burn" | "confusion" | "paralysis")[];
   grant?: AbilitySlotDefinition;
   grantedAttacks?: AttackSlotDefinition[];
-  stadiumRule?: "expand" | "shrink" | "suppress_energy";
+  stadiumRule?: "expand" | "shrink" | "suppress_energy" | "suppress_tools";
   candy?: boolean;
   asPokemon?: Extract<CardDefinition, { category: "pokemon" }>;
 } & (

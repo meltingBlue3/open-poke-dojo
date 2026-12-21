@@ -43,6 +43,7 @@ const modifier = z.strictObject({
     "cannot_attack",
     "cannot_retreat",
     "cannot_play_stadium",
+    "cannot_play_item",
     "extra_prize",
     "zero_prize",
   ]),
@@ -216,9 +217,11 @@ const ability = z
     id: identifier,
     name,
     powerKind,
+    reduceColorlessByOpponentPrizes: identifier.optional(),
     quota: z.union([z.literal("entity"), z.strictObject({ group: identifier })]).optional(),
     rule: z
       .enum([
+        "free_basic_retreat",
         "opposing_basics",
         "festival",
         "repeat",
@@ -251,7 +254,13 @@ const ability = z
       ])
       .optional(),
   })
-  .refine((x) => x.rule !== undefined || x.mechanic !== undefined, "missing ability behavior");
+  .refine(
+    (x) =>
+      x.rule !== undefined ||
+      x.mechanic !== undefined ||
+      x.reduceColorlessByOpponentPrizes !== undefined,
+    "missing ability behavior",
+  );
 const attack = z.strictObject({
   id: identifier,
   name,
@@ -268,6 +277,7 @@ const attack = z.strictObject({
   discardBefore: flag,
   externalCheck: flag,
 });
+const units = energy.array().min(1).array().min(1);
 const base = {
   gameplayId: identifier,
   definitionId: identifier,
@@ -279,7 +289,10 @@ const base = {
   prizes: count.max(6).optional(),
   energyProfile: z
     .strictObject({
-      units: energy.array().min(1).array().min(1),
+      units,
+      override: z
+        .strictObject({ when: z.enum(["other_special_energy", "stage2"]), units })
+        .optional(),
       text: z.enum(["jet", "recycle", "reversal", "turbo"]).optional(),
     })
     .optional(),
@@ -302,7 +315,7 @@ const base = {
     .optional(),
   grant: ability.optional(),
   grantedAttacks: attack.array().optional(),
-  stadiumRule: z.enum(["expand", "shrink", "suppress_energy"]).optional(),
+  stadiumRule: z.enum(["expand", "shrink", "suppress_energy", "suppress_tools"]).optional(),
   candy: flag,
 };
 const pokemon = z.strictObject({

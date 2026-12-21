@@ -1,0 +1,144 @@
+import { expect, it } from "vitest";
+import {
+  lookup,
+  energyUnits,
+  attacks,
+  queryEffectiveAbilities,
+  queryEffectiveMaxHP,
+  queryAttackDamageModifiers,
+  queryEffectiveRetreat,
+  type AbilitySlotId,
+} from "@open-poke-dojo/engine";
+import { opening } from "../src/index.js";
+import {
+  act,
+  actions,
+  active,
+  answer,
+  attack,
+  attach,
+  cold,
+  config,
+  cycle,
+  evolve,
+  pass,
+  ref,
+  stadium,
+  tool,
+  use,
+} from "./scenarios.js";
+
+it("conditional energy uses current roles and the current form, with suppression taking precedence", () => {
+  const c = config([30006, 30007, 212, 30001, 30002, 30002, 9632]);
+  const rainbow = lookup(c.content, 30002).energyProfile!;
+  rainbow.override = { when: "other_special_energy", units: [[11]] };
+  lookup(c.content, 30001).energyProfile = {
+    units: [[11]],
+    override: {
+      when: "stage2",
+      units: [
+        [2, 5],
+        [2, 5],
+      ],
+    },
+  };
+  const one = attach(opening(c), 30002);
+  expect(energyUnits(one, active(one))).toEqual(rainbow.units);
+  const two = cold(attach(cycle(one), 30002));
+  expect(energyUnits(two, active(two))).toEqual([[11], [11]]);
+  const before = attach(cycle(evolve(two, 30007)), 30001);
+  expect(energyUnits(before, active(before))).toEqual([[11], [11], [11]]);
+  const after = cold(evolve(before, 212));
+  expect(energyUnits(after, active(after))).toEqual([[11], [11], [2, 5], [2, 5]]);
+  const end = cold(stadium(after, 9632));
+  expect(energyUnits(end, active(end))).toEqual([[11], [11], [11]]);
+});
+
+it("suppression switches off both players' tool text without detaching or freeing slots", () => {
+  const c = config([30009, 31032, 31003, 30021, 11005], [30009, 31032]);
+  const item = lookup(c.content, 31032);
+  item.hpBonus = 40;
+  item.damageOut = 30;
+  item.grant = lookup(c.content, 11000).grant!;
+  lookup(c.content, 31003).stadiumRule = "suppress_tools";
+  const placed = pass(tool(pass(tool(opening(c), 31032)), 31032));
+  const muted = cold(stadium(placed, 31003));
+  const replaced = cold(stadium(cycle(muted), 11005));
+  for (const s of [placed, muted, replaced]) {
+    for (const a of ["A", "B"] as const) {
+      const e = active(s, a);
+      expect(e.attachments).toHaveLength(1);
+      expect(queryEffectiveMaxHP(s, e)).toBe(s === muted ? 220 : 260);
+      expect(attacks(s, e).some((x) => x.grant)).toBe(s !== muted);
+      expect(queryEffectiveAbilities(s, e).some((x) => x.attachment === 0)).toBe(s !== muted);
+    }
+    expect(queryAttackDamageModifiers(s, active(s), active(s, "B")).attacker).toBe(
+      s === muted ? 0 : 30,
+    );
+    expect(actions(s).some((x) => x.kind === "tool")).toBe(false);
+  }
+});
+
+it("free basic retreat follows an effective friendly ability and disappears on loss of source", () => {
+  const c = config([30006, 30007, 209, 30016], [209], [], [{ kind: "return_bench" }]);
+  const source = lookup(c.content, 209);
+  if (source.category !== "pokemon") throw Error("test source");
+  source.abilities = [{ id: "aura" as AbilitySlotId, name: "撤退", rule: "free_basic_retreat" }];
+  const before = opening(c, [2]);
+  expect(actions(before)).toContainEqual({ kind: "retreat", bench: 0, discard: [] });
+  const evolved = evolve(cycle(before), 30007);
+  expect(queryEffectiveRetreat(evolved, active(evolved))).toBe(1);
+  const after = cold(use(before));
+  expect(queryEffectiveRetreat(after, active(after))).toBe(1);
+});
+
+it("a seat-level Item ban covers Candy and alternate forms but leaves other subtypes playable", () => {
+  const c = config(
+    [30006, 30008, 212, 31003, 31032, 31036, 30016],
+    [209],
+    [],
+    [
+      {
+        kind: "modifier",
+        side: "self",
+        modifier: {
+          kind: "cannot_play_item",
+          scope: "seat",
+          value: 1,
+          duration: "until_end_of_own_turn",
+        },
+      },
+    ],
+  );
+  c.decks.A[13] = 13066;
+  c.decks.A[14] = 881;
+  const before = cycle(opening(c));
+  const after = cold(use(before));
+  expect(actions(after).map((x) => x.kind)).toEqual(
+    expect.arrayContaining(["stadium", "tool", "trainer"]),
+  );
+  expect(actions(after).filter((x) => x.kind === "trainer")).toEqual([
+    { kind: "trainer", cards: [ref(after, 31036)] },
+  ]);
+  expect(actions(after).some((x) => x.kind === "evolve" || x.kind === "play")).toBe(false);
+  const next = cycle(act(after, { kind: "tool", card: ref(after, 31032), target: 0 }));
+  expect(actions(next).some((x) => x.kind === "evolve")).toBe(true);
+  expect(actions(next).some((x) => x.kind === "play")).toBe(true);
+});
+
+it("only discounts colorless symbols on the designated move, using the opponent's earned prizes", () => {
+  const c = config([209, 30006, 5], [31030]);
+  const d = lookup(c.content, 30006);
+  if (d.category !== "pokemon") throw Error("test body");
+  d.attacks = ["selected", "other"].map((id) => ({ id, name: id, cost: [5, 11], damage: 20 }));
+  d.abilities = [
+    { id: "discount" as AbilitySlotId, name: "减费", reduceColorlessByOpponentPrizes: "selected" },
+  ];
+  const s = attack(pass(opening(c, [1])), "lethal");
+  const due = answer(s, { kind: "prize", slots: [2] });
+  const before = cold(answer(due, { kind: "promote", bench: 0 }));
+  const attacksFor = (energy: number) =>
+    actions(attach(before, energy)).filter((x) => x.kind === "attack");
+  expect(attacksFor(1)).toEqual([]);
+  expect(attacksFor(5)).toEqual([{ kind: "attack", attack: "selected" }]);
+});
