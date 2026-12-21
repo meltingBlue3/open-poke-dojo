@@ -74,10 +74,16 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     expect(afterInnerTransform).not.toBe("none");
     expect(afterInnerRect!.y).toBeLessThan(beforeInnerRect!.y - 4);
 
-    // Complete guest onboarding into Home
+    // Desktop login hero displays all 11 official PTCG attribute energy orbs
+    if (!isMobile) {
+      await expect(page.getByTestId("login-hero-orbs").locator("svg")).toHaveCount(11);
+    }
+
+    // Complete guest onboarding into Home (all 11 attribute avatars selectable)
     await page.getByTestId("guest-entry-btn").click();
+    await expect(page.locator("[data-testid^='avatar-opt-']")).toHaveCount(11);
     await page.getByTestId("onboard-nickname-input").fill("道馆测试员");
-    await page.getByTestId("avatar-opt-lightning").click();
+    await page.getByTestId("avatar-opt-dragon").click();
     await page.getByTestId("onboard-next-btn").click();
     await page.getByTestId("starter-deck-deck-gardevoir-ex").click();
     await page.getByTestId("onboard-finish-btn").click();
@@ -88,16 +94,40 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test("2. All 4 Home shortcuts carry exact lobby mode, zero rank/ELO, and Standard vs Expanded deck locking", async ({
+  test("2. Home shortcuts & Play Lobby modes, widescreen centered container, zero rank/ELO, and Standard vs Expanded deck locking", async ({
     page,
   }, testInfo) => {
     const isMobile = testInfo.project.name.includes("mobile");
     await completeGuestOnboarding(page);
 
-    // Verify all 4 Home mode shortcuts land on the exact matching lobby mode
+    // AI Practice button is removed from the Practice Stats card on Home
+    await expect(page.getByTestId("home-mode-ai_practice")).toHaveCount(0);
+
+    // On widescreen desktop, main content container stays capped at 1280px and horizontally centered
+    if (!isMobile) {
+      await page.setViewportSize({ width: 1920, height: 900 });
+      const layout = await page.evaluate(() => {
+        const main = document.querySelector(".w-main")?.getBoundingClientRect();
+        const content = document
+          .querySelector('[data-testid="app-main-content"]')
+          ?.getBoundingClientRect();
+        const bar = document.querySelector(".w-bar")?.getBoundingClientRect();
+        return { main, content, bar };
+      });
+      expect(layout.main).not.toBeNull();
+      expect(layout.content).not.toBeNull();
+      expect(layout.bar).not.toBeNull();
+      expect(layout.content!.width).toBeLessThanOrEqual(1280.5);
+      expect(layout.bar!.width).toBeLessThanOrEqual(1280.5);
+      const leftGap = layout.content!.left - layout.main!.left;
+      const rightGap = layout.main!.right - layout.content!.right;
+      expect(Math.abs(leftGap - rightGap)).toBeLessThanOrEqual(8);
+      await page.setViewportSize({ width: 1280, height: 800 });
+    }
+
+    // Verify all 3 Home mode shortcuts land on the exact matching lobby mode
     const modeChecks = [
       { id: "solo_mirror", label: "双边试牌", expectedDesc: "单人操控 A / B 双方深度测牌" },
-      { id: "ai_practice", label: "AI 练习", expectedDesc: "与 AI 陪练测试卡组展开" },
       { id: "friend_room", label: "好友房", expectedDesc: "6 位房号约战与好友观战" },
       { id: "online_matchmaking", label: "在线匹配", expectedDesc: "公开实时切磋，纯粹自由练习" },
     ] as const;
@@ -107,6 +137,12 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
       await page.getByTestId(`home-mode-${check.id}`).click();
       await expect(page.getByText(check.expectedDesc)).toBeVisible();
     }
+
+    // Verify AI Practice remains available from the Play Lobby mode tabs
+    await page.getByTestId("mode-tab-ai_practice").click();
+    await expect(page.getByText("与 AI 陪练测试卡组展开")).toBeVisible();
+    await page.getByTestId("mode-tab-online_matchmaking").click();
+    await expect(page.getByText("公开实时切磋，纯粹自由练习")).toBeVisible();
 
     await assertZeroRankWording(page);
 
@@ -321,7 +357,8 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     // Leave battle temporarily -> verify floating Active Match Pill & replacement guard
     await page.getByTestId("battle-leave-btn").click();
     await expect(page.getByTestId("active-match-pill")).toBeVisible();
-    await page.getByTestId("home-mode-ai_practice").click();
+    await page.getByTestId("nav-play").click();
+    await page.getByTestId("mode-tab-ai_practice").click();
     if (isMobile) {
       await page.getByTestId("lobby-deck-deck-charizard-ex").click();
     }
@@ -350,8 +387,8 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     await page.getByTestId("profile-tab-settings").click();
     await page.getByRole("button", { name: "快速" }).click();
 
-    await page.getByTestId("nav-home").click();
-    await page.getByTestId("home-mode-ai_practice").click();
+    await page.getByTestId("nav-play").click();
+    await page.getByTestId("mode-tab-ai_practice").click();
     if (isMobile) {
       await page.getByTestId("lobby-deck-deck-charizard-ex").click();
     }
@@ -486,10 +523,24 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test("7. Cosmetics workshop live preview and persistence across reload", async ({ page }) => {
+  test("7. Profile 11 attributes, card-only logout button, cosmetics workshop preview and persistence across reload", async ({
+    page,
+  }) => {
     await completeGuestOnboarding(page);
     await page.getByTestId("nav-profile").click();
+
+    // Card tab shows all 11 attribute avatar buttons and the Logout button
+    await expect(page.locator("[data-testid^='profile-avatar-opt-']")).toHaveCount(11);
+    await expect(page.getByTestId("profile-logout-btn")).toBeVisible();
+    await page.getByTestId("profile-avatar-opt-fairy").click();
+
+    // Logout button is hidden on history, cosmetics, and settings sub-tabs
+    await page.getByTestId("profile-tab-history").click();
+    await expect(page.getByTestId("profile-logout-btn")).toHaveCount(0);
+    await page.getByTestId("profile-tab-settings").click();
+    await expect(page.getByTestId("profile-logout-btn")).toHaveCount(0);
     await page.getByTestId("profile-tab-cosmetics").click();
+    await expect(page.getByTestId("profile-logout-btn")).toHaveCount(0);
 
     await page.getByTestId("cosmetic-cardback-obsidian-tera").click();
     await page.getByTestId("cosmetic-playmat-polar-starlight").click();
@@ -534,10 +585,17 @@ test("Client shortcuts, gallery actions and solo side selection", async ({ page 
   await page.keyboard.press("Escape");
   await page.getByTestId("nav-home").click();
   await page.getByTestId("home-mode-solo_mirror").click();
+  await expect(page.locator(".solo-pick")).toHaveCount(0);
+  if (!mobile) {
+    await expect(page.getByRole("button", { name: /收起/ })).toHaveCount(0);
+  }
   await page.getByTestId("lobby-deck-deck-charizard-ex").click();
   if (mobile) {
     const drawer = page.getByTestId("lobby-mobile-drawer");
     await expect(drawer).toBeVisible();
+    await expect(page.getByTestId("solo-focus-A")).toHaveAttribute("aria-pressed", "true");
+    await page.getByTestId("solo-focus-B").click();
+    await expect(page.getByTestId("solo-focus-B")).toHaveAttribute("aria-pressed", "true");
     await page.waitForTimeout(300);
     await page.mouse.move(95, 26);
     await page.mouse.down();
@@ -545,11 +603,20 @@ test("Client shortcuts, gallery actions and solo side selection", async ({ page 
     expect((await drawer.boundingBox())!.x).toBeGreaterThan(100);
     await page.mouse.up();
     await expect(drawer).toHaveCount(0);
+    await page.getByTestId("lobby-deck-deck-gardevoir-ex").click();
+    await expect(drawer).toBeVisible();
+    await expect(page.getByTestId("solo-focus-B")).toHaveAttribute("aria-pressed", "true");
+    await page.getByTestId("solo-focus-A").click();
+    await expect(page.getByTestId("solo-focus-A")).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("Escape");
+  } else {
+    await expect(page.getByTestId("solo-focus-A")).toHaveAttribute("aria-pressed", "true");
+    await page.getByTestId("solo-focus-B").click();
+    await expect(page.getByTestId("solo-focus-B")).toHaveAttribute("aria-pressed", "true");
+    await page.getByTestId("lobby-deck-deck-gardevoir-ex").click();
+    await page.getByTestId("solo-focus-A").click();
+    await expect(page.getByTestId("solo-focus-A")).toHaveAttribute("aria-pressed", "true");
   }
-  await expect(page.getByTestId("solo-focus-B")).toHaveAttribute("aria-pressed", "true");
-  await page.getByTestId("lobby-deck-deck-gardevoir-ex").click();
-  if (mobile) await page.keyboard.press("Escape");
-  await expect(page.getByTestId("solo-focus-A")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("Battle preview, pointer drag cancellation and settings", async ({ page }, info) => {

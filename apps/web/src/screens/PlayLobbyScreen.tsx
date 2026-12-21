@@ -49,14 +49,12 @@ export function PlayLobbyScreen() {
   const [aiDifficulty, setAiDifficulty] = useState<Difficulty>("tactical");
   const [joinCode, setJoinCode] = useState<string>("");
   const [allowSpectators, setAllowSpectators] = useState<boolean>(account.settings.allowSpectate);
-  const [panelCollapsed, setPanelCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [matchingSec, setMatchingSec] = useState(0);
 
   const isOnlineAuthed = Boolean(serverOnline && authToken);
 
   const drawer = useDrawerSwipe(() => setMobileDrawerOpen(false), account.settings.dragSensitivity);
-  const [nextSlot, setNextSlot] = useState<"A" | "B">("A");
   useEffect(() => {
     if (!mobileDrawerOpen) return;
     const onEscape = (e: KeyboardEvent) => {
@@ -425,13 +423,11 @@ export function PlayLobbyScreen() {
   };
 
   const handleSelectDeckCard = (deck: UserDeck) => {
-    if (mode === "solo_mirror") {
-      if (nextSlot === "A") setDeckAId(deck.id);
-      else setDeckBId(deck.id);
-      setSoloPreviewSlot(nextSlot);
-      setNextSlot(nextSlot === "A" ? "B" : "A");
-    } else setDeckAId(deck.id);
-    setPanelCollapsed(false);
+    if (mode === "solo_mirror" && soloPreviewSlot === "B") {
+      setDeckBId(deck.id);
+    } else {
+      setDeckAId(deck.id);
+    }
     if (isMobile) {
       setMobileDrawerOpen(true);
     }
@@ -468,32 +464,29 @@ export function PlayLobbyScreen() {
             {inspectedDeck.name}
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => (isMobile ? setMobileDrawerOpen(false) : setPanelCollapsed(true))}
-          style={{
-            border: "1px solid var(--line)",
-            borderRadius: 9,
-            padding: "6px 10px",
-            backgroundColor: "var(--surface2)",
-            color: "var(--navy)",
-            fontSize: 12,
-            fontWeight: 700,
-            cursor: "pointer",
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 4,
-            flexShrink: 0,
-          }}
-        >
-          {isMobile ? (
+        {isMobile && (
+          <button
+            type="button"
+            aria-label="关闭卡组详情"
+            onClick={() => setMobileDrawerOpen(false)}
+            style={{
+              border: "1px solid var(--line)",
+              borderRadius: 9,
+              padding: "6px 10px",
+              backgroundColor: "var(--surface2)",
+              color: "var(--navy)",
+              fontSize: 12,
+              fontWeight: 700,
+              cursor: "pointer",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 4,
+              flexShrink: 0,
+            }}
+          >
             <UiIcon name="close" size={14} />
-          ) : (
-            <>
-              收起 <UiIcon name="chevron-right" size={14} />
-            </>
-          )}
-        </button>
+          </button>
+        )}
       </div>
 
       {/* Scrollable Deck Detail & Mode Controls */}
@@ -610,10 +603,9 @@ export function PlayLobbyScreen() {
                   <button
                     key={slot}
                     type="button"
-                    onClick={() => {
-                      setSoloPreviewSlot(slot);
-                      setNextSlot(slot);
-                    }}
+                    data-testid={`solo-focus-${slot}`}
+                    aria-pressed={active}
+                    onClick={() => setSoloPreviewSlot(slot)}
                     style={{
                       textAlign: "left",
                       border: active ? "2px solid var(--blue)" : "1px solid var(--line)",
@@ -867,7 +859,7 @@ export function PlayLobbyScreen() {
   );
 
   return (
-    <div className={isMobile ? "mobile-play" : `w-play-wrap ${panelCollapsed ? "collapsed" : ""}`}>
+    <div className={isMobile ? "mobile-play" : "w-play-wrap"}>
       <div className={isMobile ? "" : "w-play-left"}>
         <div className="mode-tabs">
           {MODE_TABS.map((tab, i) => (
@@ -878,7 +870,6 @@ export function PlayLobbyScreen() {
               className={mode === tab.id ? "mtab on" : "mtab"}
               onClick={() => {
                 setMode(tab.id);
-                setNextSlot("A");
                 setSoloPreviewSlot("A");
               }}
             >
@@ -906,32 +897,7 @@ export function PlayLobbyScreen() {
           <small style={{ color: "var(--ink2)", fontSize: 11 }}>
             {MODE_TABS.find((m) => m.id === mode)?.desc}
           </small>
-          {!isMobile && panelCollapsed && (
-            <button className="pd-expand-btn" onClick={() => setPanelCollapsed(false)}>
-              展开详情
-            </button>
-          )}
         </div>
-        {mode === "solo_mirror" && (
-          <div className="solo-pick">
-            {(["A", "B"] as const).map((slot) => (
-              <button
-                key={slot}
-                data-testid={"solo-focus-" + slot}
-                aria-pressed={nextSlot === slot}
-                onClick={() => {
-                  setNextSlot(slot);
-                  setSoloPreviewSlot(slot);
-                }}
-              >
-                <b>
-                  {slot} · {slot === "A" ? deckA.name : deckB.name}
-                </b>
-                <small>{nextSlot === slot ? "正在选择" : "切换到此侧"}</small>
-              </button>
-            ))}
-          </div>
-        )}
         {/* Mobile inline Friend Room controls when drawer is closed (avoids duplicate testids) */}
         {isMobile && mode === "friend_room" && !mobileDrawerOpen && (
           <div style={{ marginBottom: 14 }}>{renderFriendRoomControls()}</div>
@@ -985,7 +951,7 @@ export function PlayLobbyScreen() {
       </div>
 
       {/* Desktop Right Independent Scrollable Deck Detail Panel */}
-      {!isMobile && !panelCollapsed && (
+      {!isMobile && (
         <aside data-testid="lobby-detail-panel" className="w-play-right">
           {renderDetailPanelContent()}
         </aside>

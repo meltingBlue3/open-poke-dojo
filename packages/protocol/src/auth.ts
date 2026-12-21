@@ -7,7 +7,12 @@ export const AvatarAttributeSchema = z.enum([
   "water",
   "lightning",
   "psychic",
+  "fighting",
   "dark",
+  "metal",
+  "fairy",
+  "dragon",
+  "colorless",
 ]);
 export const CosmeticsSchema = z.strictObject({ cardBackId: Id, playmatId: Id, coinId: Id });
 export const UserSettingsSchema = z.strictObject({

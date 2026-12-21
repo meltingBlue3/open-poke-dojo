@@ -32,19 +32,17 @@ export function OnboardScreen() {
         {step === 1 ? (
           <>
             <div className="av-grid">
-              {[...AVATAR_OPTIONS.slice(1, 5), AVATAR_OPTIONS[0]!, AVATAR_OPTIONS[5]!].map(
-                (opt) => (
-                  <button
-                    key={opt.id}
-                    aria-label={opt.name}
-                    className={`av-opt av-${opt.id === "dark" ? "darkness" : opt.id} ${avatar === opt.id ? "on" : ""}`}
-                    data-testid={`avatar-opt-${opt.id}`}
-                    onClick={() => setAvatar(opt.id)}
-                  >
-                    <TrainerGlyph attribute={opt.id} />
-                  </button>
-                ),
-              )}
+              {AVATAR_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  aria-label={opt.name}
+                  className={`av-opt av-${opt.id === "dark" ? "darkness" : opt.id} ${avatar === opt.id ? "on" : ""}`}
+                  data-testid={`avatar-opt-${opt.id}`}
+                  onClick={() => setAvatar(opt.id)}
+                >
+                  <TrainerGlyph attribute={opt.id} />
+                </button>
+              ))}
             </div>
             <div className="onb-name">
               <input

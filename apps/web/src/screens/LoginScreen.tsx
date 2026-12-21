@@ -113,8 +113,8 @@ export function LoginScreen() {
       </div>
       {!isMobile && (
         <div className="hero-foot">
-          <div className="hero-orbs">
-            {[2, 3, 4, 5, 1, 7].map((code) => (
+          <div className="hero-orbs" data-testid="login-hero-orbs">
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((code) => (
               <EnergyIcon key={code} code={code} size={23} />
             ))}
           </div>

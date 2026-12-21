@@ -161,22 +161,25 @@ export function ProfileScreen() {
             ))}
           </div>
         </div>
-        <button
-          type="button"
-          onClick={logout}
-          style={{
-            border: "1px solid var(--line)",
-            borderRadius: 10,
-            padding: "8px 14px",
-            backgroundColor: "var(--surface)",
-            color: "var(--coral-d)",
-            fontSize: 12.5,
-            fontWeight: 800,
-            cursor: "pointer",
-          }}
-        >
-          退出登录
-        </button>
+        {subTab === "card" && (
+          <button
+            type="button"
+            data-testid="profile-logout-btn"
+            onClick={logout}
+            style={{
+              border: "1px solid var(--line)",
+              borderRadius: 10,
+              padding: "8px 14px",
+              backgroundColor: "var(--surface)",
+              color: "var(--coral-d)",
+              fontSize: 12.5,
+              fontWeight: 800,
+              cursor: "pointer",
+            }}
+          >
+            退出登录
+          </button>
+        )}
       </header>
 
       {subTab === "card" && (
@@ -232,6 +235,7 @@ export function ProfileScreen() {
                   <button
                     key={opt.id}
                     aria-label={opt.name}
+                    data-testid={`profile-avatar-opt-${opt.id}`}
                     className={`av-opt av-${opt.id === "dark" ? "darkness" : opt.id} ${account.avatar === opt.id ? "on" : ""}`}
                     onClick={() => updateProfile({ avatar: opt.id })}
                   >

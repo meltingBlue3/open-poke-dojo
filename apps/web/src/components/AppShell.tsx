@@ -229,7 +229,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               <div className="w-bar-r">{user}</div>
             </header>
             <main key={route} className="w-body">
-              {children}
+              <div className="w-content" data-testid="app-main-content">
+                {children}
+              </div>
             </main>
           </div>
         </div>

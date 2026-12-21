@@ -80,8 +80,11 @@ export function UiIcon({ name, size = 18, strokeWidth = 1.9, className, ...rest 
       )}
       {name === "swords" && (
         <>
-          <path {...common} d="M5 19L19 5M14.5 5H19V9.5" />
-          <path {...common} d="M19 19L5 5M9.5 5H5V9.5" />
+          <path {...common} d="M14.5 17.5L3.5 6.5V3.5H6.5L17.5 14.5" />
+          <path {...common} d="M13 19L19 13M16 16L20 20M19 21L21 19" />
+          <path {...common} d="M12 9L17.5 3.5H20.5V6.5L15 12" />
+          <path {...common} d="M9 12L6.5 14.5M12 15L9.5 17.5" />
+          <path {...common} d="M5 13L11 19M8 16L4 20M3 19L5 21" />
         </>
       )}
       {name === "cards" && (

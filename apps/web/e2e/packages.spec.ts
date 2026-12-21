@@ -121,7 +121,16 @@ test("package mirror retries a lost start, resumes on reload and ends after five
   await page.getByTestId("home-mode-solo_mirror").click();
   await expect(page.getByTestId("format-toggle-standard")).toBeVisible();
   await expect(page.getByTestId("format-toggle-expanded")).toHaveCount(0);
+  await page.getByTestId("lobby-deck-sample-plain").click();
   await page.getByTestId("solo-focus-B").click();
+  if (
+    await page
+      .getByTestId("lobby-mobile-drawer")
+      .isVisible()
+      .catch(() => false)
+  ) {
+    await page.keyboard.press("Escape");
+  }
   await page.getByTestId("lobby-deck-sample-plain").click();
   await page.getByTestId("launch-match-btn").click();
   await completePreMatchToBattle(page, true, true);

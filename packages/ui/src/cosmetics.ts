@@ -1,7 +1,18 @@
 export type CardBackId = "classic-blue" | "crimson-dojo" | "obsidian-tera" | "emerald-forest";
 export type PlaymatId = "sunny-meadow" | "polar-starlight" | "blazing-dojo" | "dawn-minimal";
 export type CoinId = "poke-gold" | "great-blue" | "ultra-black-gold" | "dojo-silver";
-export type AvatarAttribute = "grass" | "fire" | "water" | "lightning" | "psychic" | "dark";
+export type AvatarAttribute =
+  | "grass"
+  | "fire"
+  | "water"
+  | "lightning"
+  | "psychic"
+  | "fighting"
+  | "dark"
+  | "metal"
+  | "fairy"
+  | "dragon"
+  | "colorless";
 
 export interface CosmeticItem<T extends string> {
   id: T;
@@ -95,7 +106,12 @@ export const AVATAR_OPTIONS: readonly {
   { id: "water", name: "水之训练家", hex: "#2D8AD3", softHex: "#E4F2FC" },
   { id: "lightning", name: "雷之训练家", hex: "#E6B422", softHex: "#FDF6DF" },
   { id: "psychic", name: "超能训练家", hex: "#9456B8", softHex: "#F2E9F8" },
+  { id: "fighting", name: "格斗训练家", hex: "#C5692D", softHex: "#F9E7DB" },
   { id: "dark", name: "暗影训练家", hex: "#2D5361", softHex: "#E5ECEF" },
+  { id: "metal", name: "钢之训练家", hex: "#7D8B99", softHex: "#E7ECEF" },
+  { id: "fairy", name: "妖精训练家", hex: "#D67BA8", softHex: "#FBE8F1" },
+  { id: "dragon", name: "龙之训练家", hex: "#A4A12E", softHex: "#F3F2D6" },
+  { id: "colorless", name: "无色训练家", hex: "#949BA4", softHex: "#ECEFF2" },
 ] as const;
 
 export function getPlaymatTheme(id: string): PlaymatTheme {

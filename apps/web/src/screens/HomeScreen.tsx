@@ -168,15 +168,6 @@ export function HomeScreen() {
         </button>
       </div>
       <PracticeStats history={history} decks={decks} />
-      <button
-        className="btn btn-ghost btn-sm"
-        style={{ marginTop: 12 }}
-        data-testid="home-mode-ai_practice"
-        onClick={() => openLobbyWithMode("ai_practice")}
-      >
-        <UiIcon name="bot" />
-        AI 练习
-      </button>
     </section>
   );
   const social = (
