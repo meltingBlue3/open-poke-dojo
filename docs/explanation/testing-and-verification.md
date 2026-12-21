@@ -1,7 +1,7 @@
 ---
 owner: qa-engine
 status: design-baseline
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 ---
 
 # 测试与验证体系说明
@@ -83,6 +83,16 @@ last_reviewed: 2026-12-21
 按[换边命令](../how-to/build-card-content.md)使用种子 1、42、72、2026，8 局均自然结束，逐步不变量无违规，重演一致。[单卡与镜像回归](../../tools/card-content/test/batch-b.test.ts)从版本包开局，覆盖私看、目标选择、分配、昏厥、奖赏与补位的中间状态恢复。阻碍之塔的道具只在测试中补入。另用此包在桌面和移动端实测双边试牌，第二回合刷新后手牌顺序一致，可继续到第三回合。
 
 印刷 17606 的规则文本只列出 ex 的奖赏规则，另按卡面身份和[简中太晶说明](https://www.pokemon.cn/tcg/product/15519.html)编制备战免伤。跨区旁证包括[多龙奇仅剩一张牌时仍可查看](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E3%83%89%E3%83%AD%E3%83%B3%E3%83%81&regulation_faq_main_item1=all)和[摔角鹰人遇到单只备战时可放一个指示物](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E3%83%AB%E3%83%81%E3%83%A3%E3%83%96%E3%83%AB&regulation_faq_main_item1=all)。19844 的印刷卡文保留“2只”，本批按约定允许放弃或选择至多两只不同的备战宝可梦。对方有两只以上时允许只选一只，属于本批约定。
+
+## Stage 7.2 Batch C
+
+2026-12-22 按[导入指南](../how-to/verify-card-import.md)受控补齐 22164（招式学习器 进化）的授招后重跑冻结基线：21,696 个印刷中 21,352 个可交编制、344 个仍待核，`pnpm test:baseline` 12 项通过，两套 60 张卡表的全部 58 个印刷均已可交编制。
+
+[正式包](../../content/packages/cn-standard-7.2-c.json)新增 12 个印刷、12 个构筑定义（拉鲁拉丝 13951、奇鲁莉安 12791、沙奈朵 ex 12713、飘飘球 12875、吼叫尾 19658、莉莉艾的皮皮 ex 20189、梦幻 ex 20703、勇气护符 21090、招式学习器 进化 22164、深钵镇 12935、轻飘飘 22830、胖嘟嘟 ex 22831），全包累计 58 个印刷、46 个定义、0 条待核组合。[沙奈朵 ex 预组](../../content/source/decks.json)含 18 张宝可梦、32 张训练家卡、10 张能量（32 个印刷、28 个定义），与多龙巴鲁托 ex 组成首批两套完整标准预组。
+
+按[跨套换边命令](../how-to/build-card-content.md)使用种子 1、42、72、2026 运行跨套换边 8 局，并补充沙奈朵 ex 镜像种子 42 的 2 局，共 10 局均自然结束，逐步不变量无违规，重演一致。[单卡与跨套回归](../../tools/card-content/test/batch-c.test.ts)、[效果回归](../../tools/card-content/test/batch-c-effects.test.ts)及[跨套交互回归](../../tools/card-content/test/batch-c-cross.test.ts)覆盖精神拥抱、勇气护符压制与进化昏厥、深钵镇、招式学习器 进化、海之咒术双封锁、愿增猿双向移豆以及梦幻 ex 借用招式时按实际宣告招式费用计算额外能量加伤（参见[裁定证据索引 R12](../specs/battle-rules/裁定证据索引.md)）。
+
+本地全量复验通过：`pnpm build`、`pnpm typecheck`、`pnpm lint`、`pnpm format:check`、`pnpm docs:check`、`pnpm test`（736 项通过，12 项需 `OPD_SOURCE_SQLITE` 已由 `pnpm test:baseline` 单独 12 项通过）、`pnpm --filter @open-poke-dojo/web test`（21 项通过，含竞技场发动、道具压制状态与选招/弃牌回收弹窗）、`pnpm test:pg`（6 项通过，含两套真实标准卡组的高级球付费与隐藏检索跨宿主换包续局）及桌面与移动端 Playwright E2E（28 项通过）。**验证边界**：本批尚未单独以 `cn-standard-7.2-c.json` 启动浏览器进行手工交互试牌与手动刷新，跨宿主续局与双端交互由上述自动化套件覆盖。
 
 ## 1. 验证哲学：四维断言与四类预期
 

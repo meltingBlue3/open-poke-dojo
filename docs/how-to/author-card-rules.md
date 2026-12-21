@@ -1,7 +1,7 @@
 ---
 owner: card-data
 status: active
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 ---
 
 # 单卡编制与两套卡组验收
@@ -27,10 +27,13 @@ last_reviewed: 2026-12-21
 - 主动特性用 `activation.trigger: "manual"`，按宿主或具名组设置 `quota`。手牌登场触发用 `hand_to_bench`，开局放置、从牌库或弃牌区直接上场均不触发。见[特性回归](../../packages/test-utils/test/ability-effects.test.ts)。
 - `look_top` 只展示牌库顶指定张数，选一张入手，其余按原顺序沉底。`move_counters` 依次选择来源、目标和正数数量。`knock_out_source` 标记来源，效果结束后统一检查昏厥。
 - `damageTarget: "any_opponent"` 在 A4 选定伤害对象。备战目标跳过弱点和抗性，太晶在 D6 防止伤害。A5 的 `allocate_damage_counters` 独立结算。见[目标与承伤回归](../../packages/test-utils/test/attack-recipients.test.ts)。
+- 动态基础伤害用 `damageBonus`（自身伤害指示物、对手有效能量单位、双方备战数量或超出宣告费用的额外能量单位），有效弱点覆写用 `weaknessOverride`。见[伤害与弱点回归](../../packages/test-utils/test/damage-formulas.test.ts)。
+- 借用对手战斗宝可梦原生招式用 `copyOpponentAttack`，在 A3 锁定来源招式、保留原宣告记录，且额外能量加伤仍按实际宣告招式的费用计算。见[借招回归](../../packages/test-utils/test/copy-attack.test.ts)。
+- 竞技场主动效果按每名玩家每回合独立额度在主阶段通过 `use_stadium` 发动；效果进化备战宝可梦用 `evolve_bench`（不受当回合刚上场限制，统一重洗一次牌库）；回合末弃置道具标记 `discardAtTurnEnd`，被压制时延后至解除压制后的回合末生效。见[竞技场与效果进化回归](../../packages/test-utils/test/stadium-evolution.test.ts)。
 
 ## 持续效果
 
-特殊能量的基础供能写在 `energyProfile.units`，条件与替代供能写在 `override`。查询时按宿主当前进化阶段和附着卡当前用途重算。道具失效时仍占用附着位置，竞技场被替换后立刻恢复效果。按奖赏减费的特性引用同一形态的招式槽 ID，只扣无色需求。见[持续效果回归](../../packages/test-utils/test/continuous-effects.test.ts)。
+特殊能量的基础供能写在 `energyProfile.units`，条件与替代供能写在 `override`。查询时按宿主当前进化阶段和附着卡当前用途重算。道具失效时仍占用附着位置，竞技场被替换后立刻恢复效果；基础宝可梦限定生命值加成标记 `hpBonusBasicOnly`，失效或进化后立刻重算昏厥检查。按奖赏减费的特性引用同一形态的招式槽 ID，只扣无色需求；在战斗场同时封锁物品与道具的特性用 `block_items_and_tools`，弃牌区循环附能并放指示物用 `embrace`。见[持续效果回归](../../packages/test-utils/test/continuous-effects.test.ts)。
 
 ## 用行为验收
 

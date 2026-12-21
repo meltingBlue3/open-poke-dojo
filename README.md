@@ -4,7 +4,7 @@
 
 一个由玩家共建、为玩家服务的**非营利、开源**宝可梦集换式卡牌（PTCG）在线对战与练牌平台，致力于为训练家提供自由构筑、卡组测试、实战切磋与复盘交流的空间。_By Trainers, for Trainers._
 
-> **Stage 7.2 已支持多龙巴鲁托 ex 镜像对战。** 按[构建与试跑指南](docs/how-to/build-card-content.md)加载随仓预组，或直接运行换边模拟与重演。两套卡组的跨套对战进度见[路线图](docs/reference/roadmap.md)。
+> **Stage 7.2 首批两套标准预组已可跨套对战。** 按[构建与试跑指南](docs/how-to/build-card-content.md)加载多龙巴鲁托 ex 与沙奈朵 ex 版本包，或直接运行换边模拟与重演。完整阶段进度见[路线图](docs/reference/roadmap.md)。
 
 ## 快速开始
 

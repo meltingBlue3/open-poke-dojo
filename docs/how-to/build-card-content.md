@@ -1,7 +1,7 @@
 ---
 owner: card-data
 status: active
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 ---
 
 # 构建与使用卡牌内容包
@@ -22,14 +22,14 @@ pnpm card-content play --input content/packages/sample-1.json
 
 多人编制时也可把输入拆成目录。`decks.json` 保存[输入字段](../reference/content-package-format.md)中除 `cards` 外的所有内容。每个 `cards/*.json` 存放一项 `{ prints, definition }`。编译器自动收集文件，按印刷编号排序，无需列文件清单。两种输入用同一个编译器，内容相同时输出字节一致。
 
-随仓[分卡源文件](../../content/source/cards)和[预组](../../content/source/decks.json)可直接试跑多龙巴鲁托 ex 镜像对战。
+随仓[分卡源文件](../../content/source/cards)和[预组](../../content/source/decks.json)包含多龙巴鲁托 ex 与沙奈朵 ex 两套标准预组，可直接试跑跨套换边对战（传入相同 `--a`/`--b` 可测镜像内战）。
 
 ```powershell
-$package = "content/packages/cn-standard-7.2-b.json"
+$package = "content/packages/cn-standard-7.2-c.json"
 pnpm card-content build --input content/source --out $package
 pnpm card-content check --input $package
 foreach ($seed in 1, 42, 72, 2026) {
-  pnpm card-content play --input $package --a dragapult-ex --b dragapult-ex --seed $seed
+  pnpm card-content play --input $package --seed $seed
   if ($LASTEXITCODE -ne 0) { throw "试跑失败，种子 $seed" }
 }
 ```
@@ -43,7 +43,7 @@ foreach ($seed in 1, 42, 72, 2026) {
 新建本地开发库时只应用 `0000_initial.sql` 和 `0001_content_packages.sql`。旧演练库与新迁移历史不兼容，请使用空库或新的 `PGLITE_DATA_DIR`。不设置数据库连接和数据目录时使用进程内临时库。需要跨进程保留对局时指定持久目录或独立 PostgreSQL 数据库。
 
 ```powershell
-$env:OPD_CONTENT_PACKAGE = (Resolve-Path content/packages/cn-standard-7.2-b.json).Path
+$env:OPD_CONTENT_PACKAGE = (Resolve-Path content/packages/cn-standard-7.2-c.json).Path
 pnpm --filter @open-poke-dojo/server start
 ```
 
