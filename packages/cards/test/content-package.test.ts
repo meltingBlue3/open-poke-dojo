@@ -47,3 +47,58 @@ test("invalid declarations, references and unhandled effects fail the build", ()
     expect(() => buildPackage(input, sha)).toThrow();
   }
 });
+
+test("expansion is bounded for trainer text, attacks and grants, including empty branches", () => {
+  const nodes = [
+    { kind: "repeat", count: 100, nodes: [{ kind: "repeat", count: 100, nodes: [] }] },
+    { kind: "for_each", side: "self", nodes: [{ kind: "coins", count: 50 }] },
+    { kind: "repeat", count: 1000, nodes: [{ kind: "choose_one", branches: [[], [], []] }] },
+    {
+      kind: "optional",
+      nodes: [
+        {
+          kind: "repeat",
+          count: 1000,
+          nodes: [{ kind: "random_branch", heads: [], tails: [{ kind: "discard_hand" }] }],
+        },
+      ],
+    },
+  ];
+  for (const effect of nodes) {
+    const input = source();
+    const attack = input.cards[1].definition.attacks[0];
+    const trainer = input.cards[2].definition;
+    trainer.effect.push(effect);
+    expect(() => buildPackage(input, sha)).toThrow(/EFFECT_LIMIT/);
+    trainer.effect.pop();
+    attack.a5Effect = [effect];
+    expect(() => buildPackage(input, sha)).toThrow(/EFFECT_LIMIT/);
+    trainer.grantedAttacks = [structuredClone(attack)];
+    delete attack.a5Effect;
+    expect(() => buildPackage(input, sha)).toThrow(/EFFECT_LIMIT/);
+  }
+  const ok = source();
+  ok.cards[2].definition.effect.push({
+    kind: "repeat",
+    count: 2,
+    nodes: [{ kind: "coins", count: 2 }],
+  });
+  expect(() => readPackage(buildPackage(ok, sha), sha)).not.toThrow();
+});
+
+test("a rehashed file cannot bypass rule checks and printing a grant needs no second slot list", () => {
+  const input = source();
+  const tool = input.cards[2].definition;
+  tool.subtype = "pokemon_tool";
+  tool.grant = { id: "power", name: "回复", mechanic: "heal", powerKind: "vstar" };
+  tool.grantedAttacks = [{ id: "bonus", name: "借用", cost: [1], damage: 30 }];
+  const bytes = buildPackage(input, sha);
+  const pkg = readPackage(bytes, sha);
+  expect(pkg.catalog[881]!.abilitiesSummary.map((x) => x.id)).toEqual(["power"]);
+  expect(pkg.catalog[881]!.attacksSummary.map((x) => x.id)).toEqual(["bonus"]);
+  tool.grantedAttacks[0].id = "power";
+  const body = { ...input, schemaVersion: 1 };
+  const bad = canonicalBytes({ ...body, sha256: sha(canonicalBytes(body)) });
+  expect(() => readPackage(bad, sha)).toThrow(/INVALID_RULE/);
+  expect(() => buildPackage(input, sha)).toThrow(/INVALID_RULE/);
+});

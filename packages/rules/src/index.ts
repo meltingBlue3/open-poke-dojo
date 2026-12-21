@@ -120,6 +120,4 @@ export function validateDeckForFormat(
       ),
   };
 }
-export type * from "./admission/types.js";
-export { assessDeck } from "./admission/deck.js";
-export { materialize, assessPair, publicPairDecision } from "./admission/pair.js";
+export { materialize, type MatchMaterial } from "./admission/pair.js";

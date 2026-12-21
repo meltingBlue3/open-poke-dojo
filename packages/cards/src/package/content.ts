@@ -1,6 +1,5 @@
 import { z } from "zod";
 import {
-  attackSlots,
   costFree,
   validCosts,
   validateDeck,
@@ -12,7 +11,7 @@ import {
 import type { CardCatalogEntry } from "../catalog-types.js";
 import { expandDeck } from "../decks.js";
 import { canonicalBytes, readContentJson, type Sha256 } from "./codec.js";
-import { definition, identifier } from "./definition.js";
+import { checkEffectWork, definition, identifier } from "./definition.js";
 
 const color = z.string().regex(/^#[a-fA-F0-9]{6}$/u);
 const printId = z.number().int().positive().safe();
@@ -115,11 +114,14 @@ function compile(body: Body) {
       throw Error("DUPLICATE_DEFINITION: " + d.definitionId);
     known.add(d.definitionId);
     const mon = d.category === "pokemon" ? d : d.asPokemon;
+    const attacks = [...(mon?.attacks ?? []), ...(d.grantedAttacks ?? [])];
+    const slots = [...attacks, ...(mon?.abilities ?? []), ...(d.grant ? [d.grant] : [])];
+    for (const attack of attacks) if (attack.a5Effect) checkEffectWork(attack.a5Effect);
+    if (d.category === "trainer") checkEffectWork(d.effect);
     if (
-      (mon && (!attackSlots(mon) || mon.basic !== ((mon.stage ?? "basic") === "basic"))) ||
-      [...(mon?.attacks ?? []), ...(d.grantedAttacks ?? [])].some((a) =>
-        a.a5Effect?.some((n) => !costFree(n)),
-      ) ||
+      new Set(slots.map((slot) => slot.id)).size !== slots.length ||
+      (mon && mon.basic !== ((mon.stage ?? "basic") === "basic")) ||
+      attacks.some((a) => a.a5Effect?.some((n) => !costFree(n))) ||
       (d.category === "trainer" && !validCosts(d.effect)) ||
       (d.category === "energy" && !d.provides?.length && !d.energyProfile)
     )

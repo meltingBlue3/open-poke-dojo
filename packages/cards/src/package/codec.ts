@@ -1,15 +1,5 @@
 /** Host supplies SHA-256. The shared reader has no dependency on Node or I/O. */
 export type Sha256 = (bytes: Uint8Array) => string;
-export type ContentKind =
-  | "test"
-  | "ledger"
-  | "execution"
-  | "plan"
-  | "candidate"
-  | "evidence"
-  | "decision"
-  | "bundle"
-  | "binding";
 export const contentLimits = Object.freeze({ bytes: 16 * 1024 * 1024, depth: 64, nodes: 500_000 });
 const utf8 = new TextEncoder();
 const invalid = (reason: string): never => {
@@ -72,18 +62,6 @@ export function canonicalBytes(value: unknown): Uint8Array {
   const bytes = utf8.encode(chunks.join(""));
   limit(bytes.length > contentLimits.bytes);
   return bytes;
-}
-
-export function digestContent(kind: ContentKind, value: unknown, sha256: Sha256): string {
-  if (!/^[a-z]+$/u.test(kind)) invalid("digest domain");
-  const header = utf8.encode("opd.content.v1\0" + kind + "\0");
-  const bytes = canonicalBytes(value);
-  const message = new Uint8Array(header.length + bytes.length);
-  message.set(header);
-  message.set(bytes, header.length);
-  const hex = sha256(message);
-  if (!/^[0-9a-f]{64}$/u.test(hex)) invalid("SHA-256");
-  return hex;
 }
 
 /** Only editor input can contain whitespace or unsorted keys. Validate each

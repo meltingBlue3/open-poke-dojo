@@ -309,3 +309,47 @@ export const definition = z.discriminatedUnion("category", [
     provides: energy.array().min(1).optional(),
   }),
 ]) as unknown as z.ZodType<CardDefinition>;
+
+// The JSON reader limits source size and nesting. A short legal tree can still
+// expand into a very large number of interpreter frames or coin flips.
+export function checkEffectWork(nodes: EffectNode[]) {
+  let remaining = 4096;
+  function spend(n: number) {
+    remaining -= n;
+    if (remaining < 0) throw Error("EFFECT_LIMIT");
+  }
+  function visit(list: EffectNode[], weight: number) {
+    spend(list.length * weight);
+    for (const n of list) {
+      switch (n.kind) {
+        case "repeat":
+        case "for_each": {
+          const copies = weight * (n.kind === "repeat" ? n.count : 60);
+          spend(copies); // A sequence is materialized even for an empty body.
+          visit(n.nodes, copies);
+          break;
+        }
+        case "conditional":
+          visit(n.then, weight);
+          visit(n.otherwise ?? [], weight);
+          break;
+        case "choose_one":
+        case "choose_order":
+          spend(n.branches.length * weight);
+          for (const branch of n.branches) visit(branch, weight);
+          break;
+        case "random_branch":
+          spend(2 * weight);
+          visit(n.heads, weight);
+          visit(n.tails, weight);
+          break;
+        case "coins":
+          spend(2 * n.count * weight); // Include a possible second round.
+          break;
+        default:
+          if ("nodes" in n) visit(n.nodes, weight);
+      }
+    }
+  }
+  visit(nodes, 1);
+}
