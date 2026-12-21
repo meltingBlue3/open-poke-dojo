@@ -132,3 +132,22 @@ test("each side can move back the same counters using its own live Munkidori and
   const reversed = moveThree(pass(moved));
   expect([active(reversed).damageCounters, active(reversed, "B").damageCounters]).toEqual([0, 6]);
 });
+
+test("borrowed Power Press checks the extra units beyond the declared Genome Hacking cost", () => {
+  const first = attach(
+    start([20703, 21851, 21851, 21851, 21850, 21850], { B: [22830, 22831] }),
+    21851,
+  );
+  const second = attach(cycle(first), 21851);
+  const three = attach(pass(evolve(pass(second), 22831)), 21851);
+  const four = attach(cycle(three), 21850);
+  const five = attach(cycle(four), 21850);
+  for (const [state, damage] of [
+    [three, 80],
+    [four, 80],
+    [five, 160],
+  ] as const) {
+    const chosen = resume(choose(attack(state, "E0071")));
+    expect(lastDamage(chosen)?.D1).toBe(damage);
+  }
+});

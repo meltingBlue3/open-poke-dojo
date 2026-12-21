@@ -215,7 +215,12 @@ export function queryEffectiveWeakness(s: S, target: E) {
   return d.weakness;
 }
 
-export function attackBaseDamage(s: S, user: E, move: AttackSlotDefinition) {
+export function attackBaseDamage(
+  s: S,
+  user: E,
+  move: AttackSlotDefinition,
+  declared: AttackSlotDefinition,
+) {
   const bonus = move.damageBonus;
   if (!bonus) return move.damage;
   const seat = ownerOf(s, user);
@@ -228,8 +233,10 @@ export function attackBaseDamage(s: S, user: E, move: AttackSlotDefinition) {
     case "opponent_energy":
       return move.damage + bonus.per * queryEffectiveEnergyUnits(s, opponent.active!).length;
     case "extra_energy": {
+      // C-18 / D-09: copied damage uses the requirement of the attack actually declared.
       const surplus =
-        queryEffectiveEnergyUnits(s, user).length - queryEffectiveAttackCost(s, user, move).length;
+        queryEffectiveEnergyUnits(s, user).length -
+        queryEffectiveAttackCost(s, user, declared).length;
       return move.damage + (surplus >= bonus.units ? bonus.damage : 0);
     }
   }

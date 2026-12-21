@@ -63,7 +63,7 @@ export function advancedChecks(
         g.strike?.user === p.active.id &&
         !g.strike.copied &&
         s.events.findLast((e) => e.type === "attack")?.attack === t.move &&
-        executingAttack(s, t.move)?.copyOpponentAttack &&
+        executingAttack(s, t.move)?.declared.copyOpponentAttack &&
         copyableAttacks(s).length > 0,
       "native attack selection before damage",
     );
@@ -73,7 +73,7 @@ export function advancedChecks(
       s.window === "A4" &&
         p.active &&
         s.events.findLast((e) => e.type === "attack")?.attack === t.move &&
-        executingAttack(s, t.move)?.damageTarget === "any_opponent" &&
+        executingAttack(s, t.move)?.body.damageTarget === "any_opponent" &&
         s.next.type === "decision" &&
         s.next.group.prompts[0]?.kind === "select_target",
       "damage recipient before D1",

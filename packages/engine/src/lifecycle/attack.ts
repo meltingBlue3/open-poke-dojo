@@ -86,7 +86,7 @@ export function hit(m: Mutation, id: string, base?: number, index?: number) {
   const s = m.s,
     target = other(s.current),
     e = s.players[s.current].active!,
-    move = executingAttack(s, id)!;
+    { declared, body: move } = executingAttack(s, id)!;
   if (s.window !== "A4") m.window("A4");
   if (move.damageTarget === "any_opponent" && index === undefined)
     return m.request({ kind: "damage_target", move: id, ...(base === undefined ? {} : { base }) });
@@ -102,7 +102,7 @@ export function hit(m: Mutation, id: string, base?: number, index?: number) {
   m.damage(
     target,
     calculateDamage({
-      base: base ?? attackBaseDamage(s, e, move),
+      base: base ?? attackBaseDamage(s, e, move, declared),
       ...queryAttackDamageModifiers(s, e, receiver),
       ...(bench ? { bench: true } : {}),
       ...(blocked ? { prevented: true } : {}),

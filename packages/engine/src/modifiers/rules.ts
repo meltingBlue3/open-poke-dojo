@@ -41,12 +41,16 @@ export function copyableAttacks(s: S) {
   const target = s.players[other(s.current)].active;
   return target ? pokemon(s, target).attacks.filter((a) => !a.copyOpponentAttack) : [];
 }
-export function executingAttack(s: S, declared: string) {
+export function executingAttack(s: S, id: string) {
+  const declared = attacks(s, s.players[s.current].active!).find((a) => a.id === id);
+  if (!declared) return;
   const copied = s.progress.strike?.copied;
-  if (!copied) return attacks(s, s.players[s.current].active!).find((a) => a.id === declared);
+  if (!copied) return { declared, body: declared };
+  if (!declared.copyOpponentAttack) return;
   const source = definition(s, copied.source);
   const form = source.asPokemon ?? (source.category === "pokemon" ? source : undefined);
-  return form?.attacks.find((a) => a.id === copied.slot && !a.copyOpponentAttack);
+  const body = form?.attacks.find((a) => a.id === copied.slot && !a.copyOpponentAttack);
+  if (body) return { declared, body };
 }
 export function moves(s: S, second = false) {
   const p = s.players[s.current],
