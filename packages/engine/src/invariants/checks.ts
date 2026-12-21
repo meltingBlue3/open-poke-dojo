@@ -374,7 +374,9 @@ export function checkInvariants(s: MatchState) {
                 e.seat === a &&
                 e.fromHand,
             ).length +
-              s.random.records.filter((r) => r.purpose === "shuffle-" + a).length +
+              s.random.records.filter(
+                (r) => r.purpose === "shuffle-" + a || r.purpose === "shuffle-hand-" + a,
+              ).length +
               events.filter(
                 (e) =>
                   "seat" in e &&

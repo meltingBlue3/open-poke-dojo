@@ -48,6 +48,26 @@ test("invalid declarations, references and unhandled effects fail the build", ()
   }
 });
 
+test("rejects ambiguous private limits, invalid discard filters, and impossible prize thresholds", () => {
+  for (const node of [
+    { kind: "search_deck" },
+    { kind: "search_deck", buckets: [] },
+    { kind: "search_deck", buckets: ["item", "item"] },
+    { kind: "search_deck", buckets: ["trainer", "item"] },
+    { kind: "search_deck", buckets: ["item"], max: 2 },
+    { kind: "search_deck", buckets: ["energy"], filter: "basic_energy" },
+    { kind: "search_deck", filter: "pokemon", max: 1, maxHp: 70 },
+    { kind: "recover_discard", filters: [], destination: "hand", max: 1 },
+    { kind: "recover_discard", filters: ["pokemon"], destination: "bench", max: 3 },
+    { kind: "draw_cards", count: { whenRemaining: 7, then: 8, otherwise: 6 } },
+    { kind: "return_hand", destination: "top" },
+  ]) {
+    const input = source();
+    input.cards[2].definition.effect = [node];
+    expect(() => buildPackage(input, sha)).toThrow();
+  }
+});
+
 test("expansion is bounded for trainer text, attacks and grants, including empty branches", () => {
   const nodes = [
     { kind: "repeat", count: 100, nodes: [{ kind: "repeat", count: 100, nodes: [] }] },

@@ -1,5 +1,6 @@
 import {
   other,
+  hasRuleBox,
   seats,
   type SeatId,
   type RuleTag,
@@ -11,7 +12,7 @@ import type {
   EnergyAttributeCode as Energy,
 } from "../domain/identity.js";
 import type { MatchState as S, InPlayEntityRecord as E, AttachmentRecord } from "../state/model.js";
-import { board, pokemon, definition, top } from "../state/queries.js";
+import { board, pokemon, definition, top, remainingPrizes } from "../state/queries.js";
 export interface ActiveModifier {
   id: string;
   sourceEntityId?: InPlayEntityId;
@@ -119,7 +120,7 @@ export function values(
       if (!e) return true;
       const d = pokemon(s, e);
       return (
-        (f.ruleBox === undefined || !!d.hasRuleBox === f.ruleBox) &&
+        (f.ruleBox === undefined || hasRuleBox(d) === f.ruleBox) &&
         (!f.excludeTrait || !d.ruleTags?.includes(f.excludeTrait)) &&
         (!f.pokemonType || d.attribute === f.pokemonType)
       );
@@ -144,13 +145,12 @@ export function attachmentUnits(s: S, e: E, a: AttachmentRecord): Energy[][] {
   const d = definition(s, a.card),
     p = d.energyProfile,
     seat = ownerOf(s, e);
-  const prizes = (x: SeatId) => s.players[x].prizes.filter((y) => y.card).length;
   if (
     p?.text === "reversal" &&
-    !pokemon(s, e).hasRuleBox &&
+    !hasRuleBox(pokemon(s, e)) &&
     !pokemon(s, e).basic &&
     pokemon(s, e).stage !== "basic" &&
-    prizes(seat) > prizes(other(seat))
+    remainingPrizes(s.players[seat]) > remainingPrizes(s.players[other(seat)])
   )
     return Array.from({ length: 3 }, () => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   return p
@@ -180,9 +180,9 @@ function suppresses(s: S, source: Source, e: E, a: AbilitySlotDefinition) {
   if (host === e || slot.id === a.id) return false;
   if (slot.rule === "gas") return otherSide;
   if (slot.rule === "basic_lock") return d.basic;
-  if (slot.rule === "opposing_basics") return otherSide && d.basic && !d.hasRuleBox;
+  if (slot.rule === "opposing_basics") return otherSide && d.basic && !hasRuleBox(d);
   if (slot.mechanic === "suppress_active") return otherSide && s.players[other(seat)].active === e;
-  return slot.mechanic === "suppress_box" && !!d.hasRuleBox && !d.ruleTags?.includes("future");
+  return slot.mechanic === "suppress_box" && hasRuleBox(d) && !d.ruleTags?.includes("future");
 }
 function effectiveSources(s: S) {
   const sources: Source[] = seats.flatMap((seat) => {

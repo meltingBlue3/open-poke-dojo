@@ -4,7 +4,14 @@ import { endTurn } from "../lifecycle/turn.js";
 import { other } from "../domain/content.js";
 import { effectPrompt, owner } from "../choices/effect.js";
 import { field, has, Unresolved, energyIndices } from "../modifiers/rules.js";
-import { board, top, handRefs, definition, energyUnits } from "../state/queries.js";
+import {
+  board,
+  top,
+  handRefs,
+  definition,
+  energyUnits,
+  remainingPrizes,
+} from "../state/queries.js";
 import type { Decision } from "../state/model.js";
 import type { EffectNode, StepResult } from "../resolution/frame.js";
 function result(actualCount: number, extra: Partial<StepResult> = {}): StepResult {
@@ -224,29 +231,22 @@ export function resolve(m: Mutation, answer?: Decision) {
         break;
       case "select_cards":
       case "pay_discard_cost":
-      case "search_deck": {
-        if (!prompt && n.kind === "select_cards") {
+      case "search_deck":
+      case "recover_discard": {
+        if (!prompt && (n.kind === "select_cards" || n.kind === "recover_discard")) {
           m.complete(result(0, { selectedCards: [] }));
           break;
         }
-        if (d?.kind !== "select_cards") throw Error("selection required");
-        const pool =
-          n.kind === "search_deck"
-            ? p.deck
-            : n.kind === "pay_discard_cost"
-              ? p.hand
-              : n.zone === "bench"
-                ? p.bench.map(top)
-                : p[n.zone];
-        const cards = d.cards.map(
-          (r) =>
-            pool[
-              prompt!.zone === "hand"
-                ? handRefs(s, seat).indexOf(r)
-                : (prompt!.candidates?.findIndex((c) => c.searchRef === r) ??
-                  prompt!.options.indexOf(r))
-            ]!,
-        );
+        if (d?.kind !== "select_cards" || !prompt?.zone) throw Error("selection required");
+        const { zone, candidates, options } = prompt;
+        const pool = zone === "bench" ? p.bench.map(top) : p[zone];
+        const refs =
+          zone === "hand" ? handRefs(s, seat) : (candidates?.map((c) => c.searchRef) ?? options);
+        const cards = d.cards.map((r) => pool[refs.indexOf(r)]!);
+        if (n.kind === "recover_discard") {
+          m.reveal(cards);
+          m.recover(cards, n.destination);
+        }
         if (n.kind === "search_deck") {
           if (n.reveal) m.reveal(cards);
           m.take(cards, n.filter === "bench_basic");
@@ -280,22 +280,49 @@ export function resolve(m: Mutation, answer?: Decision) {
         m.complete(result(cards.length));
         break;
       }
+      case "return_hand":
       case "draw_cards": {
-        const count = Math.min(n.count, p.deck.length);
-        m.draw(seat, "effect", count);
+        const sides = n.side === "both" ? [seat, other(seat)] : [owner(seat, n.side ?? "self")];
+        let count = 0;
+        for (const target of sides) {
+          const player = s.players[target];
+          if (n.kind === "return_hand") {
+            count += m.returnHand(target, n.destination);
+            continue;
+          }
+          const prizes = remainingPrizes(player);
+          const amount =
+            typeof n.count === "number"
+              ? n.count
+              : n.count === "remaining_prizes"
+                ? prizes
+                : prizes === n.count.whenRemaining
+                  ? n.count.then
+                  : n.count.otherwise;
+          const actual = Math.min(amount, player.deck.length);
+          m.draw(target, "effect", actual);
+          count += actual;
+        }
         m.complete(result(count));
         break;
       }
       case "select_target":
+      case "return_pokemon":
       case "switch_active": {
         if (d?.kind !== "select_target") {
           m.complete(result(0, { selectedTargets: [] }));
           break;
         }
-        const a = owner(seat, n.side),
+        const a = n.kind === "return_pokemon" ? seat : owner(seat, n.side),
           player = s.players[a],
           i = Number(d.target.split("-").at(-1));
-        const id = board(player)[n.kind === "switch_active" && n.target === "active" ? 0 : i]!.id;
+        const target = board(player)[n.kind === "switch_active" && n.target === "active" ? 0 : i]!;
+        const id = target.id;
+        if (n.kind === "return_pokemon") {
+          m.remove(seat, target, "hand");
+          m.complete(result(1, { selectedTargets: [id] }));
+          break;
+        }
         if (n.kind === "select_target") {
           m.complete(result(0, { selectedTargets: [id] }));
           break;
@@ -331,6 +358,9 @@ export function resolve(m: Mutation, answer?: Decision) {
       case "dispose_in_use":
         m.complete(result(m.dispose(n.destination ?? "discard")));
         break;
+      default:
+        n satisfies never;
+        throw new Unresolved("unknown effect");
     }
   }
 }

@@ -2,6 +2,7 @@ import { queryEffectiveBenchLimit } from "../modifiers/index.js";
 import { canBenchBasic, other, type SeatId } from "../domain/content.js";
 import type { MatchState, PlayerPrompt, Decision } from "../state/model.js";
 import type { Side } from "../resolution/frame.js";
+import { matchesAny, matchesFilter } from "./filters.js";
 import { board, definition, handRefs, top } from "../state/queries.js";
 export const owner = (seat: SeatId, side: Side) => (side === "self" ? seat : other(seat));
 export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | null {
@@ -16,60 +17,93 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
   switch (n.kind) {
     case "pay_discard_cost":
     case "select_cards":
+    case "recover_discard":
     case "search_deck": {
       const zone =
-        n.kind === "search_deck" ? "deck" : n.kind === "pay_discard_cost" ? "hand" : n.zone;
+        n.kind === "select_cards"
+          ? n.zone
+          : (
+              { search_deck: "deck", pay_discard_cost: "hand", recover_discard: "discard" } as const
+            )[n.kind];
       const pool = zone === "bench" ? p.bench.map(top) : p[zone];
       const filter = n.kind === "search_deck" ? n.filter : undefined;
       const refs =
         zone === "hand"
           ? handRefs(s, seat)
           : pool.map((_, i) => [zone, seat, generation, p.deckEpoch, i].join("-"));
-      const options = refs.filter((_, i) =>
-        n.kind === "pay_discard_cost"
-          ? !f.sourceCards.includes(pool[i]!)
-          : filter === "bench_basic"
-            ? canBenchBasic(definition(s, pool[i]!))
-            : !filter || definition(s, pool[i]!).category === filter,
-      );
-      const max =
-        n.kind === "pay_discard_cost"
-          ? n.count
-          : filter === "bench_basic"
-            ? Math.min(
-                n.max,
-                options.length,
-                Math.max(0, queryEffectiveBenchLimit(s, seat) - p.bench.length),
-              )
-            : Math.min(n.max, pool.length);
-      if (n.kind === "select_cards" && !pool.length) return null;
-      const min = n.kind === "select_cards" ? Math.min(n.min, pool.length) : filter ? 0 : max;
+      const buckets = n.kind === "search_deck" ? n.buckets : undefined;
+      const groups =
+        buckets && pool.map((id) => buckets.find((b) => matchesFilter(definition(s, id), b)));
+      const options = refs.filter((_, i) => {
+        const id = pool[i]!;
+        if (n.kind === "pay_discard_cost") return !f.sourceCards.includes(id);
+        if (n.kind === "recover_discard") return matchesAny(definition(s, id), n.filters);
+        if (groups) return groups[i] !== undefined;
+        if (n.kind !== "search_deck" || !n.filter) return true;
+        const card = definition(s, id);
+        if (n.filter === "bench_basic")
+          return (
+            card.category === "pokemon" &&
+            canBenchBasic(card) &&
+            (n.maxHp === undefined || card.hp <= n.maxHp)
+          );
+        return matchesFilter(card, n.filter);
+      });
+      if ((n.kind === "select_cards" || n.kind === "recover_discard") && !options.length)
+        return null;
+      let min: number, max: number;
+      switch (n.kind) {
+        case "pay_discard_cost":
+          min = max = n.count;
+          break;
+        case "select_cards":
+          min = Math.min(n.min, pool.length);
+          max = Math.min(n.max, pool.length);
+          break;
+        case "recover_discard":
+          min = 1;
+          max = Math.min(n.max, options.length);
+          break;
+        case "search_deck":
+          max = n.buckets ? new Set(groups!.filter(Boolean)).size : Math.min(n.max, pool.length);
+          if (n.filter === "bench_basic")
+            max = Math.min(
+              max,
+              options.length,
+              Math.max(0, queryEffectiveBenchLimit(s, seat) - p.bench.length),
+            );
+          min = n.filter || n.buckets ? 0 : max;
+          break;
+      }
       return {
         ...base,
         kind: "select_cards",
         zone,
-        filterDesc: filter ?? "any",
+        filterDesc: filter ?? (buckets ? "one_per_category" : "any"),
         min,
         max,
         ...(min === max ? { exact: min } : {}),
         allowZero: min === 0,
         uniqueEntities: true,
         options,
-        ...(zone === "deck"
+        ...(zone === "deck" || n.kind === "recover_discard"
           ? {
               candidates: pool.map((id, i) => ({
                 searchRef: refs[i]!,
                 print: s.instances[id]!.printId,
+                ...(groups?.[i] ? { bucket: groups[i] } : {}),
               })),
             }
           : {}),
       };
     }
     case "select_target":
+    case "return_pokemon":
     case "switch_active": {
-      const side = owner(seat, n.side),
+      const side = n.kind === "return_pokemon" ? seat : owner(seat, n.side),
         player = s.players[side];
-      const zone = n.kind === "switch_active" ? "bench" : n.zone;
+      const zone =
+        n.kind === "switch_active" ? "bench" : n.kind === "return_pokemon" ? "board" : n.zone;
       const options = board(player).flatMap((_, i) =>
         zone === "board" || (zone === "active") === (i === 0)
           ? [actor + "-" + generation + "-" + i]
@@ -109,6 +143,16 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
       return null;
   }
 }
+function distinctBuckets(p: PlayerPrompt, cards: string[]) {
+  const used = new Set<string>();
+  for (const ref of cards) {
+    const bucket = p.candidates?.find((c) => c.searchRef === ref)?.bucket;
+    if (!bucket) continue;
+    if (used.has(bucket)) return false;
+    used.add(bucket);
+  }
+  return true;
+}
 export function validEffectChoice(p: PlayerPrompt, d: Decision) {
   switch (d.kind) {
     case "select_cards":
@@ -119,7 +163,8 @@ export function validEffectChoice(p: PlayerPrompt, d: Decision) {
         xs.length >= (p.min ?? p.max) &&
         xs.length <= p.max &&
         new Set<number | string>(xs).size === xs.length &&
-        [...xs].every((x) => p.options.includes(x))
+        [...xs].every((x) => p.options.includes(x)) &&
+        (d.kind !== "select_cards" || distinctBuckets(p, d.cards))
       );
     }
     case "allocate_counters":

@@ -146,8 +146,16 @@ export type CardDefinition = GameplayCard & {
         category: "trainer";
         subtype: "item" | "supporter" | "pokemon_tool" | "stadium";
         pairPlayCount?: 2;
+        requiresMoreRemainingPrizes?: boolean;
         effect: EffectNode[];
-        requires: "deck" | "hand_or_deck" | "bench" | "opponent_bench" | "either_bench" | "none";
+        requires:
+          | "deck"
+          | "hand_or_deck"
+          | "either_hand"
+          | "bench"
+          | "opponent_bench"
+          | "either_bench"
+          | "none";
       }
     | { category: "energy"; basic: boolean; provides?: Energy[] }
   );
@@ -220,6 +228,19 @@ export function validCosts(nodes: EffectNode[]) {
     return costFree(n);
   });
 }
+const ruleBoxTags: ReadonlySet<RuleTag> = new Set([
+  "ex",
+  "V",
+  "VSTAR",
+  "VMAX",
+  "V-UNION",
+  "GX",
+  "radiant",
+  "prism_star",
+  "tera",
+]);
+export const hasRuleBox = (d: CardDefinition) =>
+  !!(d.hasRuleBox || d.ruleTags?.some((t) => ruleBoxTags.has(t)));
 export const isBasic = (d: CardDefinition) =>
   d.category === "pokemon" && d.basic && (!d.stage || d.stage === "basic");
 export const canBenchBasic = (d: CardDefinition) =>

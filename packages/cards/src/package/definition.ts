@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { CardDefinition, EffectNode } from "@open-poke-dojo/engine";
+import { searchBuckets, type CardDefinition, type EffectNode } from "@open-poke-dojo/engine";
 
 // JSON has no nominal IDs. Validate each field before crossing into the engine.
 export const identifier = z
@@ -12,6 +12,7 @@ const natural = z.number().int().min(0).max(10000);
 const energy = count.max(11);
 const flag = z.boolean().optional();
 const side = z.enum(["self", "opponent"]);
+const drawSide = z.enum(["self", "opponent", "both"]).optional();
 const tag = z.enum([
   "ex",
   "V",
@@ -72,8 +73,9 @@ const condition = z.strictObject({
   coinsRequired: count.optional(),
   headsRequired: count.optional(),
 });
-const node: z.ZodType<EffectNode> = z.lazy(() =>
-  z.discriminatedUnion("kind", [
+const filter = z.enum([...searchBuckets, "pokemon", "trainer", "basic_energy", "no_rule_pokemon"]);
+const node: z.ZodType<EffectNode> = z.lazy(() => {
+  const schema = z.discriminatedUnion("kind", [
     z.strictObject({
       kind: z.enum([
         "force_tails",
@@ -87,6 +89,7 @@ const node: z.ZodType<EffectNode> = z.lazy(() =>
         "gx_survival",
         "clear_poison",
         "return_bench",
+        "return_pokemon",
         "extra_turn",
         "heal_all",
         "shuffle_deck",
@@ -116,7 +119,11 @@ const node: z.ZodType<EffectNode> = z.lazy(() =>
       kind: z.literal("devolve"),
       destination: z.enum(["hand", "deck", "discard"]).optional(),
     }),
-    z.strictObject({ kind: z.enum(["attach_discard", "detach"]), target: natural, index: natural }),
+    z.strictObject({
+      kind: z.enum(["attach_discard", "detach"]),
+      target: natural,
+      index: natural,
+    }),
     z.strictObject({ kind: z.enum(["sequence", "batch", "optional"]), nodes: z.array(node) }),
     z.strictObject({
       kind: z.literal("conditional"),
@@ -137,14 +144,42 @@ const node: z.ZodType<EffectNode> = z.lazy(() =>
     }),
     z.strictObject({ kind: z.literal("dependent"), step: natural, nodes: z.array(node) }),
     z.strictObject({
-      kind: z.enum(["pay_discard_cost", "draw_cards", "reveal_shuffle", "place_counter"]),
+      kind: z.enum(["pay_discard_cost", "reveal_shuffle", "place_counter"]),
       count,
     }),
     z.strictObject({
+      kind: z.literal("return_hand"),
+      side: drawSide,
+      destination: z.enum(["bottom", "deck"]),
+    }),
+    z.strictObject({
+      kind: z.literal("draw_cards"),
+      side: drawSide,
+      count: z.union([
+        count,
+        z.literal("remaining_prizes"),
+        z.strictObject({ whenRemaining: natural.max(6), then: count, otherwise: count }),
+      ]),
+    }),
+    z.strictObject({
       kind: z.literal("search_deck"),
-      max: count,
-      filter: z.enum(["bench_basic", "pokemon", "trainer", "energy"]).optional(),
+      max: count.optional(),
+      filter: z.union([filter, z.literal("bench_basic")]).optional(),
+      maxHp: count.optional(),
+      buckets: z
+        .enum(searchBuckets)
+        .array()
+        .min(1)
+        .max(searchBuckets.length)
+        .refine((b) => new Set(b).size === b.length)
+        .optional(),
       reveal: flag,
+    }),
+    z.strictObject({
+      kind: z.literal("recover_discard"),
+      filters: filter.array().min(1),
+      destination: z.enum(["hand", "deck"]),
+      max: count,
     }),
     z.strictObject({
       kind: z.literal("switch_active"),
@@ -168,8 +203,13 @@ const node: z.ZodType<EffectNode> = z.lazy(() =>
       side,
       zone: z.enum(["active", "bench", "board"]),
     }),
-  ]),
-) as unknown as z.ZodType<EffectNode>;
+  ]);
+  return schema.refine((n) => {
+    if (n.kind !== "search_deck") return true;
+    if (n.buckets) return n.max === undefined && n.filter === undefined && n.maxHp === undefined;
+    return n.max !== undefined && (n.maxHp === undefined || n.filter === "bench_basic");
+  }, "Invalid search limits");
+}) as unknown as z.ZodType<EffectNode>;
 const powerKind = z.enum(["vstar", "gx"]).optional();
 const ability = z
   .strictObject({
@@ -298,8 +338,17 @@ export const definition = z.discriminatedUnion("category", [
     category: z.literal("trainer"),
     asPokemon: pokemon.optional(),
     subtype: z.enum(["item", "supporter", "pokemon_tool", "stadium"]),
-    requires: z.enum(["deck", "hand_or_deck", "bench", "opponent_bench", "either_bench", "none"]),
+    requires: z.enum([
+      "deck",
+      "hand_or_deck",
+      "either_hand",
+      "bench",
+      "opponent_bench",
+      "either_bench",
+      "none",
+    ]),
     pairPlayCount: z.literal(2).optional(),
+    requiresMoreRemainingPrizes: flag,
     effect: node.array(),
   }),
   z.strictObject({

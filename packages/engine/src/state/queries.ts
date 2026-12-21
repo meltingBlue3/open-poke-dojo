@@ -19,6 +19,7 @@ export const effectiveMaxHP = (s: MatchState, e: InPlayEntityRecord) => queryEff
 export const remainingHP = (s: MatchState, e: InPlayEntityRecord) =>
   effectiveMaxHP(s, e) - 10 * e.damageCounters;
 export const retreatCost = (s: MatchState, e: InPlayEntityRecord) => queryEffectiveRetreat(s, e);
+export const remainingPrizes = (p: PlayerState) => p.prizes.filter((slot) => slot.card).length;
 export const board = (p: PlayerState) => (p.active ? [p.active, ...p.bench] : p.bench);
 export const energyUnits = (s: MatchState, e: InPlayEntityRecord) =>
   queryEffectiveEnergyUnits(s, e);

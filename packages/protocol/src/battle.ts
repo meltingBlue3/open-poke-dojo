@@ -118,7 +118,13 @@ export const PromptSchema = object({
   uniqueEntities: z.literal(true).optional(),
   zone: z.enum(["hand", "deck", "discard", "bench"]).optional(),
   filterDesc: Id.optional(),
-  candidates: object({ searchRef: Id, print: PrintId }).array().optional(),
+  candidates: z
+    .union([
+      object({ searchRef: Id, print: PrintId }),
+      object({ searchRef: Id, print: PrintId, bucket: Id }),
+    ])
+    .array()
+    .optional(),
   total: n.optional(),
 }).transform((p): PlayerPrompt => ({
   kind: p.kind,

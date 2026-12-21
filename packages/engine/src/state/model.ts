@@ -139,7 +139,7 @@ export interface PlayerPrompt {
   uniqueEntities?: true;
   zone?: "hand" | "deck" | "discard" | "bench";
   filterDesc?: string;
-  candidates?: { searchRef: string; print: number }[];
+  candidates?: { searchRef: string; print: number; bucket?: string }[];
   total?: number;
   seat: SeatId;
   generation: number;

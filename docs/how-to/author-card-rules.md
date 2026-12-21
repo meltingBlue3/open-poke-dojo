@@ -15,6 +15,13 @@ last_reviewed: 2026-12-21
 3. 对照[规则编制实例](../specs/battle-rules/12-definition-examples.md)检查宣告条件、目标、费用、效果顺序和返回窗口。优先复用引擎已有的通用能力。若缺少能力，先为最小局面补失败测试，再在纯引擎中实现通用语义。卡号分支留在测试里。
 4. 遇到会改变结算的待核交互，在 `decks.json` 的 `unresolvedCombinations` 写入最小的 `definitionId` 组合，附对应回归。仅该组合在双方并集中出现时拦截。整张卡未确定时可用单个 ID 隔离。裁定落实后用正反例替换拦截。
 
+## 训练家卡的选择与结算
+
+- 牌库的条件检索允许零选。给 `search_deck` 设置 `filter` 和 `max`，直接上备战区用 `bench_basic`，需要时加 `maxHp`。多类各一张改用 `buckets`，一次选择、合并展示。检索后需要洗牌时显式追加 `shuffle_deck`。
+- 公开弃牌区用 `recover_discard`。各 `filters` 取并集，`max` 是合计上限。有候选时至少选一张，首步无候选时不允许宣告。
+- `return_hand` 的 `bottom` 只洗手牌，`deck` 让手牌参与整库重洗。双方都要处理时，先完成双方放回，再用 `draw_cards` 分别计算抽牌数。见[简中进阶指南第 63 页](https://image.pokemon.com.cn/wp-content/uploads/2025/12/20251204153741105.pdf#page=63)。
+- `return_pokemon` 将全部进化层回手，按当前用途处理附着卡，效果结束后补位。宝可梦当作能量附着时的处理参考[日方问答（跨区旁证）](https://www.pokemon-card.com/rules/faq/search.php?sc_group_id=627)。见[训练家效果回归](../../packages/test-utils/test/trainer-effects.test.ts)。
+
 ## 用行为验收
 
 参考[费用、检索与终局测试](../../tools/card-content/test/engine.test.ts)，给新规则各写一个可用与不可用局面，核对状态、合法行动和可见结果。涉及等待、随机或延迟结算时，从中间状态恢复并核对同一输入的重演结果。涉及隐藏区时，对比有目标选零与无目标等局面，检查对手、观众和公开回放。详见[验证方法](../explanation/testing-and-verification.md)。

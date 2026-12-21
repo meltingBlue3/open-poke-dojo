@@ -11,8 +11,20 @@ export interface Protections {
   preventSwitch?: boolean;
 }
 export type Side = "self" | "opponent";
+// These categories are mutually exclusive by printed identity.
+export const searchBuckets = [
+  "item",
+  "pokemon_tool",
+  "supporter",
+  "stadium",
+  "evolution",
+  "energy",
+] as const;
+export type SearchBucket = (typeof searchBuckets)[number];
+export type CardFilter = SearchBucket | "pokemon" | "trainer" | "basic_energy" | "no_rule_pokemon";
 export type EffectNode =
   | { kind: "force_tails" | "discard_energy" }
+  | { kind: "return_pokemon" }
   | { kind: "prize_swap"; i: number; j: number }
   | { kind: "reset_prizes" | "restore_prizes" | "transfer_energy" | "return_opponent" }
   | { kind: "rps"; reward: "draw" | "protect" }
@@ -50,13 +62,19 @@ export type EffectNode =
   | { kind: "random_branch"; heads: EffectNode[]; tails: EffectNode[] }
   | { kind: "dependent"; step: number; nodes: EffectNode[] }
   | { kind: "pay_discard_cost"; count: number }
-  | { kind: "draw_cards"; count: number }
+  | { kind: "return_hand"; side?: Side | "both"; destination: "bottom" | "deck" }
   | {
-      kind: "search_deck";
-      max: number;
-      filter?: "bench_basic" | "pokemon" | "trainer" | "energy";
-      reveal?: boolean;
+      kind: "draw_cards";
+      side?: Side | "both";
+      count:
+        number | "remaining_prizes" | { whenRemaining: number; then: number; otherwise: number };
     }
+  | ({ kind: "search_deck"; reveal?: boolean } & (
+      | { max: number; filter?: CardFilter; maxHp?: never; buckets?: never }
+      | { max: number; filter: "bench_basic"; maxHp?: number; buckets?: never }
+      | { buckets: SearchBucket[]; filter?: never; max?: never; maxHp?: never }
+    ))
+  | { kind: "recover_discard"; filters: CardFilter[]; destination: "hand" | "deck"; max: number }
   | { kind: "shuffle_deck" | "discard_hand" }
   | { kind: "switch_active"; side: Side; target: "active" | "bench"; chooser?: Side }
   | { kind: "allocate_damage_counters"; total: number }

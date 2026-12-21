@@ -1,3 +1,4 @@
+import { matchesAny } from "../choices/filters.js";
 import { effectPrompt, validEffectChoice } from "../choices/effect.js";
 import {
   queryEffectiveAbilities,
@@ -17,7 +18,15 @@ import {
   type Decision,
   type PlayerPrompt,
 } from "../state/model.js";
-import { board, basics, definition, pokemon, ref, retreatCost } from "../state/queries.js";
+import {
+  board,
+  basics,
+  definition,
+  pokemon,
+  ref,
+  remainingPrizes,
+  retreatCost,
+} from "../state/queries.js";
 import { moves, field, embrace, rewritten, options } from "../modifiers/rules.js";
 import { trainerLocked } from "../modifiers/rules.js";
 export function legalActions(s: MatchState, seat: SeatId): Action[] {
@@ -106,6 +115,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
       if (d.subtype !== "item" && (d.subtype !== "supporter" || p.supporterUsed || s.turn === 1))
         return;
       const opponent = s.players[other(seat)];
+      if (d.requiresMoreRemainingPrizes && remainingPrizes(p) <= remainingPrizes(opponent)) return;
       const sources = d.pairPlayCount ?? 1,
         remaining = p.hand.length - sources;
       // Paired checks need an explicit ruling on the number of checks and disposal.
@@ -118,10 +128,17 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
       if (!room && d.effect.some((n) => n.kind === "search_deck" && n.filter === "bench_basic"))
         return;
       if (remaining < mandatoryCost(d.effect)) return;
+      const first = d.effect[0];
+      if (
+        first?.kind === "recover_discard" &&
+        !p.discard.some((id) => matchesAny(definition(s, id), first.filters))
+      )
+        return;
       if (
         !{
           deck: p.deck.length,
           hand_or_deck: p.deck.length || remaining,
+          either_hand: remaining || opponent.hand.length,
           bench: p.bench.length,
           opponent_bench: opponent.bench.length,
           either_bench: p.bench.length || opponent.bench.length,

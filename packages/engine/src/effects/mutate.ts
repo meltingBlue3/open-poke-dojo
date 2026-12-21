@@ -30,7 +30,15 @@ import {
 } from "../state/model.js";
 import type { EffectNode, ResolutionFrame, StepResult } from "../resolution/frame.js";
 import type { PlayerPrompt } from "../state/model.js";
-import { definition, pokemon, board, handRefs, top, remainingHP } from "../state/queries.js";
+import {
+  definition,
+  pokemon,
+  board,
+  handRefs,
+  top,
+  remainingHP,
+  remainingPrizes,
+} from "../state/queries.js";
 import { promptFor } from "../legality/queries.js";
 import type { DamageCalculationTrace } from "../damage/pipeline.js";
 import type { VictoryFacts } from "../checkpoints/victory.js";
@@ -396,8 +404,8 @@ export class Mutation {
   capPrizes() {
     const s = this.s;
     const remaining = {
-      A: s.players.A.prizes.filter((x) => x.card).length,
-      B: s.players.B.prizes.filter((x) => x.card).length,
+      A: remainingPrizes(s.players.A),
+      B: remainingPrizes(s.players.B),
     };
     s.pendingPrizes = s.pendingPrizes.filter((due) => {
       if (remaining[due.seat] > 0) {
@@ -640,6 +648,28 @@ export class Mutation {
     }
     p.hand.push(...cards);
   }
+  recover(cards: CardInstanceId[], destination: "hand" | "deck") {
+    const p = this.s.players[this.s.current];
+    p.discard = p.discard.filter((id) => !cards.includes(id));
+    p[destination].push(...cards);
+  }
+  returnHand(seat: SeatId, destination: "bottom" | "deck") {
+    const s = this.s,
+      p = s.players[seat],
+      cards = p.hand.splice(0);
+    if (destination === "deck") {
+      p.deck.push(...cards);
+      this.shuffleDeck(seat);
+      // A nonempty deck can be shuffled even if the hand was empty.
+      return cards.length || Number(p.deck.length > 0);
+    }
+    if (!cards.length) return 0;
+    s.random = shuffle(s.random, "shuffle-hand-" + seat, cards.length);
+    const order = s.random.records.at(-1)!.result as number[];
+    p.deck.push(...order.map((i) => cards[i]!));
+    p.epoch++;
+    return cards.length;
+  }
   shuffleDeck(seat = this.s.current) {
     const s = this.s,
       p = s.players[seat];
@@ -735,13 +765,19 @@ export class Mutation {
       (m) => !(m.attackApplied && (m.target ?? m.sourceEntityId) === e.id),
     );
   }
-  remove(seat: SeatId, e: InPlayEntityRecord) {
+  remove(seat: SeatId, e: InPlayEntityRecord, destination: "discard" | "hand" = "discard") {
     const p = this.s.players[seat];
     this.send(
       e.attachments.map((a) => a.card),
       e,
     );
-    this.send(e.layers.flatMap((l) => l.cards));
+    // The Pokémon consists of its form layers. Attached cards keep their current
+    // roles for discard replacements, even when printed as Pokémon.
+    const forms = e.layers.flatMap((l) => l.cards);
+    if (destination === "hand") {
+      p.hand.push(...forms);
+      for (const card of forms) this.s.events.push({ type: "returned", seat, card });
+    } else this.send(forms);
     this.clear(e);
     if (p.active === e) p.active = null;
     else p.bench.splice(p.bench.indexOf(e), 1);

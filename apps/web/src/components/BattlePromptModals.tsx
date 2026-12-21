@@ -473,6 +473,16 @@ export function BattlePromptModals({
           });
 
     const legalRefs = new Set(prompt.options.map(String));
+    const usedBuckets = new Set(
+      prompt.candidates
+        ?.filter((c) => c.bucket && selectedStrings.includes(c.searchRef))
+        .map((c) => c.bucket),
+    );
+    for (const c of prompt.candidates ?? []) {
+      if (c.bucket && usedBuckets.has(c.bucket) && !selectedStrings.includes(c.searchRef)) {
+        legalRefs.delete(c.searchRef);
+      }
+    }
     const visible = candidates.filter((c) => {
       const card = c.print === null ? undefined : catalog[c.print];
       return (
@@ -529,7 +539,8 @@ export function BattlePromptModals({
                 检索卡牌（可选 {minReq === maxAllowed ? maxAllowed : `${minReq}–${maxAllowed}`} 张）
               </h3>
               <div style={{ fontSize: 12, color: "var(--ink2)", marginTop: 2 }}>
-                已选 {selectedStrings.length} 张 · 确认后将自动结算
+                已选 {selectedStrings.length} 张 ·{" "}
+                {prompt.filterDesc === "one_per_category" ? "每类最多选 1 张" : "确认后将自动结算"}
               </div>
             </div>
             <button

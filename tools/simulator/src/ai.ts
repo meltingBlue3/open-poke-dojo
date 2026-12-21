@@ -80,8 +80,15 @@ function answer(p: PlayerPrompt, random: Random, tactical: boolean): Decision {
       return { kind, slots: nums.slice(0, p.exact) };
     case "promote":
       return { kind, bench: nums[0]! };
-    case "select_cards":
-      return { kind, cards: strings.slice(0, p.max) };
+    case "select_cards": {
+      if (!p.allowZero) return { kind, cards: strings.slice(0, p.max) };
+      const cards: string[] = [];
+      for (const ref of strings) {
+        if (cards.length === p.max) break;
+        if (allowed(p, { kind, cards: [...cards, ref] })) cards.push(ref);
+      }
+      return { kind, cards };
+    }
     case "select_target":
       return { kind, target: strings[0]! };
     case "allocate_counters": {
