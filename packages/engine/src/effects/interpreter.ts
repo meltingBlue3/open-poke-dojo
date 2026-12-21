@@ -115,6 +115,10 @@ export function resolve(m: Mutation, answer?: Decision) {
         m.requireEnd(!!s.progress.borrowed || !has(s, p.active, n.match));
         m.complete(result(1));
         break;
+      case "clear_conditions":
+        m.clearConditions(p.active!);
+        m.complete(result(1));
+        break;
       case "clear_poison":
         m.clearPoison();
         m.complete(result(1));
@@ -300,9 +304,11 @@ export function resolve(m: Mutation, answer?: Decision) {
               ? n.count
               : n.count === "remaining_prizes"
                 ? prizes
-                : prizes === n.count.whenRemaining
-                  ? n.count.then
-                  : n.count.otherwise;
+                : "untilHand" in n.count
+                  ? Math.max(0, n.count.untilHand - player.hand.length)
+                  : prizes === n.count.whenRemaining
+                    ? n.count.then
+                    : n.count.otherwise;
           const actual = Math.min(amount, player.deck.length);
           m.draw(target, "effect", actual);
           count += actual;

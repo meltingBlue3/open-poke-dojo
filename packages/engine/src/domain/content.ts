@@ -49,6 +49,7 @@ export type RuleTag =
   | "tera";
 export interface AbilitySlotDefinition {
   rule?:
+    | "block_items_and_tools"
     | "free_basic_retreat"
     | "opposing_basics"
     | "festival"
@@ -68,6 +69,7 @@ export interface AbilitySlotDefinition {
     | "reroll"
     | "exempt"
     | "other_exempt";
+  weaknessOverride?: { targetAttribute: Energy; attribute: Energy; factor: number };
   reduceColorlessByOpponentPrizes?: string;
   activation?: {
     trigger: "manual" | "hand_to_bench";
@@ -92,6 +94,9 @@ export interface AbilitySlotDefinition {
 export interface AttackSlotDefinition {
   requiresSupporter?: string;
   damageTarget?: "any_opponent";
+  damageBonus?:
+    | { kind: "self_counters" | "both_benches" | "opponent_energy"; per: number }
+    | { kind: "extra_energy"; units: number; damage: number };
   preDamageSwitch?: "self" | "opponent";
   requiresBench?: boolean;
   rpsDamage?: boolean;
@@ -130,6 +135,7 @@ export type CardDefinition = GameplayCard & {
   forest?: boolean;
   burnLock?: boolean;
   hpBonus?: number;
+  hpBonusBasicOnly?: boolean;
   damageOut?: number;
   preserveOnEvolution?: ("sleep" | "poison" | "burn" | "confusion" | "paralysis")[];
   grant?: AbilitySlotDefinition;
@@ -231,6 +237,7 @@ export function validActivation(ability: AbilitySlotDefinition) {
     ability.mechanic ||
     ability.rule ||
     ability.reduceColorlessByOpponentPrizes ||
+    ability.weaknessOverride ||
     !spec.effect.length ||
     !spec.effect.every(costFree)
   )

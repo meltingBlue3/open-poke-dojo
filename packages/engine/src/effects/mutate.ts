@@ -325,7 +325,13 @@ export class Mutation {
       duration: "while_in_play",
     } as const;
     if (d.hpBonus)
-      s.modifiers.push({ ...common, id: "hp:" + card, kind: "max_hp", value: d.hpBonus });
+      s.modifiers.push({
+        ...common,
+        id: "hp:" + card,
+        kind: "max_hp",
+        value: d.hpBonus,
+        ...(d.hpBonusBasicOnly ? { filter: { basic: true } } : {}),
+      });
     if (d.damageOut)
       s.modifiers.push({
         ...common,
@@ -799,11 +805,14 @@ export class Mutation {
       });
     }
   }
+  clearConditions(e: InPlayEntityRecord) {
+    e.conditions = healthy();
+    e.statuses = [];
+  }
   clear(e: InPlayEntityRecord) {
     for (const key of ["survival", "protection"] as const)
       if (this.s.progress.locks[key]?.target === e.id) delete this.s.progress.locks[key];
-    e.conditions = healthy();
-    e.statuses = [];
+    this.clearConditions(e);
     this.s.modifiers = this.s.modifiers.filter(
       (m) => !(m.attackApplied && m.scope === "entity" && m.target === e.id),
     );

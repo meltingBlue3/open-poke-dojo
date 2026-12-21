@@ -45,7 +45,7 @@ export type EffectNode =
     }
   | { kind: "condition"; spec: ConditionSpec; side: Side }
   | { kind: "devolve"; destination?: "hand" | "deck" | "discard" }
-  | { kind: "extra_turn" | "heal_all" }
+  | { kind: "extra_turn" | "heal_all" | "clear_conditions" }
   | { kind: "attach_discard"; target: number; index: number }
   | { kind: "detach"; target: number; index: number }
   | { kind: "sequence" | "batch"; nodes: EffectNode[]; iterationTarget?: InPlayEntityId }
@@ -68,7 +68,10 @@ export type EffectNode =
       kind: "draw_cards";
       side?: Side | "both";
       count:
-        number | "remaining_prizes" | { whenRemaining: number; then: number; otherwise: number };
+        | number
+        | "remaining_prizes"
+        | { untilHand: number }
+        | { whenRemaining: number; then: number; otherwise: number };
     }
   | ({ kind: "search_deck"; reveal?: boolean } & (
       | { max: number; filter?: CardFilter; maxHp?: never; buckets?: never }

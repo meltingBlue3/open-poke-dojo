@@ -1,5 +1,10 @@
 import { protectedTarget } from "../modifiers/rules.js";
-import { attacks, queryAttackDamageModifiers } from "../modifiers/index.js";
+import {
+  attacks,
+  attackBaseDamage,
+  queryAttackDamageModifiers,
+  queryEffectiveWeakness,
+} from "../modifiers/index.js";
 import { checkpoint } from "../checkpoints/knockout.js";
 import { other } from "../domain/content.js";
 import type { Mutation } from "../effects/mutate.js";
@@ -69,6 +74,7 @@ export function hit(m: Mutation, id: string, base?: number, index?: number) {
   const bench = receiver !== s.players[target].active;
   const user = pokemon(s, e),
     defender = pokemon(s, receiver);
+  const weakness = queryEffectiveWeakness(s, receiver);
   const blocked =
     protectedTarget(s, receiver) ||
     (bench && defender.ruleTags?.includes("tera")) ||
@@ -76,13 +82,11 @@ export function hit(m: Mutation, id: string, base?: number, index?: number) {
   m.damage(
     target,
     calculateDamage({
-      base: base ?? move.damage,
+      base: base ?? attackBaseDamage(s, e, move),
       ...queryAttackDamageModifiers(s, e, receiver),
       ...(bench ? { bench: true } : {}),
       ...(blocked ? { prevented: true } : {}),
-      ...(defender.weakness?.attribute === user.attribute
-        ? { weakness: defender.weakness.factor }
-        : {}),
+      ...(weakness?.attribute === user.attribute ? { weakness: weakness.factor } : {}),
       ...(defender.resistance?.attribute === user.attribute
         ? { resistance: defender.resistance.amount }
         : {}),

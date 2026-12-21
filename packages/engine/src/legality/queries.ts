@@ -28,7 +28,7 @@ import {
   remainingPrizes,
   retreatCost,
 } from "../state/queries.js";
-import { moves, field, embrace, rewritten, options } from "../modifiers/rules.js";
+import { moves, field, has, embrace, rewritten, options } from "../modifiers/rules.js";
 import { trainerLocked } from "../modifiers/rules.js";
 // A confirmed knockout is already in the event log. A checkup belongs to neither turn.
 function lostOnLastOpponentTurn(s: MatchState, seat: SeatId) {
@@ -96,6 +96,16 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
           !queryEffectiveEnergyUnits(s, e).some((units) => units.includes(energy))
         )
           continue;
+        if (
+          spec.effect.some(
+            (n) =>
+              n.kind === "draw_cards" &&
+              typeof n.count === "object" &&
+              "untilHand" in n.count &&
+              p.hand.length >= n.count.untilHand,
+          )
+        )
+          continue;
         if (spec.afterOpponentKnockout && !lostOnLastOpponentTurn(s, seat)) continue;
         if (
           spec.effect.some((n) => n.kind === "move_counters") &&
@@ -121,7 +131,8 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
         });
     }
   });
-  const itemBlocked = values(s, seat, "cannot_play_item", active).length > 0;
+  const toolBlocked = has(s, s.players[other(seat)].active, "block_items_and_tools");
+  const itemBlocked = toolBlocked || values(s, seat, "cannot_play_item", active).length > 0;
   p.hand.forEach((id, i) => {
     const card = ref(s, seat, i);
     const d = rewritten(s, seat, definition(s, id));
@@ -131,6 +142,12 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
       if (room) actions.push({ kind: "play", card });
       return;
     }
+    if (
+      toolBlocked &&
+      (d.asAttachment === "pokemon_tool" ||
+        (d.category === "trainer" && d.subtype === "pokemon_tool"))
+    )
+      return;
     if (d.asAttachment || (d.category === "trainer" && d.subtype === "pokemon_tool")) {
       hosts.forEach((e, target) => {
         if (d.hostName && pokemon(s, e).name !== d.hostName) return;

@@ -60,6 +60,7 @@ const modifier = z.strictObject({
   nextTurnOf: z.enum(["A", "B"]).optional(),
   filter: z
     .strictObject({
+      basic: flag,
       ruleBox: flag,
       excludeTrait: tag.optional(),
       excludeSlotId: identifier.optional(),
@@ -89,6 +90,7 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
         "trainer_lock",
         "gx_survival",
         "clear_poison",
+        "clear_conditions",
         "return_bench",
         "return_pokemon",
         "extra_turn",
@@ -160,6 +162,7 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
       count: z.union([
         count,
         z.literal("remaining_prizes"),
+        z.strictObject({ untilHand: count }),
         z.strictObject({ whenRemaining: natural.max(6), then: count, otherwise: count }),
       ]),
     }),
@@ -225,6 +228,9 @@ const ability = z
     id: identifier,
     name,
     powerKind,
+    weaknessOverride: z
+      .strictObject({ targetAttribute: energy, attribute: energy, factor: count })
+      .optional(),
     reduceColorlessByOpponentPrizes: identifier.optional(),
     activation: z
       .strictObject({
@@ -237,6 +243,7 @@ const ability = z
     quota: z.union([z.literal("entity"), z.strictObject({ group: identifier })]).optional(),
     rule: z
       .enum([
+        "block_items_and_tools",
         "free_basic_retreat",
         "opposing_basics",
         "festival",
@@ -275,6 +282,7 @@ const ability = z
       x.activation !== undefined ||
       x.rule !== undefined ||
       x.mechanic !== undefined ||
+      x.weaknessOverride !== undefined ||
       x.reduceColorlessByOpponentPrizes !== undefined,
     "missing ability behavior",
   );
@@ -287,6 +295,15 @@ const attack = z.strictObject({
   a5Effect: node.array().optional(),
   requiresSupporter: identifier.optional(),
   damageTarget: z.literal("any_opponent").optional(),
+  damageBonus: z
+    .union([
+      z.strictObject({
+        kind: z.enum(["self_counters", "both_benches", "opponent_energy"]),
+        per: count,
+      }),
+      z.strictObject({ kind: z.literal("extra_energy"), units: count, damage: count }),
+    ])
+    .optional(),
   preDamageSwitch: side.optional(),
   requiresBench: flag,
   rpsDamage: flag,
@@ -326,6 +343,7 @@ const base = {
   forest: flag,
   burnLock: flag,
   hpBonus: z.number().int().safe().optional(),
+  hpBonusBasicOnly: flag,
   damageOut: z.number().int().safe().optional(),
   preserveOnEvolution: z
     .enum(["sleep", "poison", "burn", "confusion", "paralysis"])

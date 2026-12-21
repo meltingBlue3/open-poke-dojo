@@ -39,6 +39,7 @@ export interface ActiveModifier {
     | "zero_prize";
   value: number;
   filter?: {
+    basic?: boolean;
     ruleBox?: boolean;
     excludeTrait?: RuleTag;
     excludeSlotId?: string;
@@ -128,6 +129,7 @@ export function values(
       if (!e) return true;
       const d = pokemon(s, e);
       return (
+        (f.basic === undefined || d.basic === f.basic) &&
         (f.ruleBox === undefined || hasRuleBox(d) === f.ruleBox) &&
         (!f.excludeTrait || !d.ruleTags?.includes(f.excludeTrait)) &&
         (!f.pokemonType || d.attribute === f.pokemonType)
@@ -201,6 +203,37 @@ export function attachmentUnits(s: S, e: E, a: AttachmentRecord): Energy[][] {
 }
 export const queryEffectiveEnergyUnits = (s: S, e: E) =>
   e.attachments.flatMap((a) => attachmentUnits(s, e, a));
+export function queryEffectiveWeakness(s: S, target: E) {
+  const d = pokemon(s, target);
+  for (const source of board(s.players[other(ownerOf(s, target))])) {
+    for (const { weaknessOverride } of queryEffectiveAbilities(s, source)) {
+      if (weaknessOverride?.targetAttribute === d.attribute)
+        return { attribute: weaknessOverride.attribute, factor: weaknessOverride.factor };
+    }
+  }
+  return d.weakness;
+}
+
+export function attackBaseDamage(s: S, user: E, move: AttackSlotDefinition) {
+  const bonus = move.damageBonus;
+  if (!bonus) return move.damage;
+  const seat = ownerOf(s, user);
+  const opponent = s.players[other(seat)];
+  switch (bonus.kind) {
+    case "self_counters":
+      return move.damage + bonus.per * user.damageCounters;
+    case "both_benches":
+      return move.damage + bonus.per * (s.players[seat].bench.length + opponent.bench.length);
+    case "opponent_energy":
+      return move.damage + bonus.per * queryEffectiveEnergyUnits(s, opponent.active!).length;
+    case "extra_energy": {
+      const surplus =
+        queryEffectiveEnergyUnits(s, user).length - queryEffectiveAttackCost(s, user, move).length;
+      return move.damage + (surplus >= bonus.units ? bonus.damage : 0);
+    }
+  }
+}
+
 export function queryAttackDamageModifiers(s: S, user: E, target: E) {
   return {
     attacker: ownerOf(s, user) !== ownerOf(s, target) ? delta(s, user, "damage_out") : 0,
