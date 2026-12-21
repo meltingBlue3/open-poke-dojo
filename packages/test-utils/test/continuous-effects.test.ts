@@ -161,3 +161,45 @@ it("only discounts colorless symbols on the designated move, using the opponent'
   expect(attacksFor(1)).toEqual([]);
   expect(attacksFor(5)).toEqual([{ kind: "attack", attack: "selected" }]);
 });
+
+it("evolving clears attack effects on the Pokémon, while an Item restriction stays with the player", () => {
+  const c = config([31030], [30006, 30007, 30016]);
+  const mon = lookup(c.content, 31030);
+  if (mon.category !== "pokemon") throw Error("missing attacker");
+  mon.attacks = [
+    {
+      id: "restrict",
+      name: "限制",
+      cost: [],
+      damage: 0,
+      a5Effect: [
+        {
+          kind: "modifier",
+          side: "opponent",
+          modifier: {
+            kind: "cannot_retreat",
+            scope: "entity",
+            value: 1,
+            duration: "until_end_of_opponent_next_turn",
+          },
+        },
+        {
+          kind: "modifier",
+          side: "opponent",
+          modifier: {
+            kind: "cannot_play_item",
+            scope: "seat",
+            value: 1,
+            duration: "until_end_of_opponent_next_turn",
+          },
+        },
+      ],
+    },
+  ];
+  const hit = cold(attack(cycle(opening(c)), "restrict"));
+  expect(hit.modifiers.map((m) => m.kind)).toEqual(["cannot_retreat", "cannot_play_item"]);
+  const evolved = cold(evolve(hit, 30007));
+  expect(evolved.modifiers.map((m) => m.kind)).toEqual(["cannot_play_item"]);
+  expect(actions(evolved).some((a) => a.kind === "trainer")).toBe(false);
+  expect(actions(cycle(evolved)).some((a) => a.kind === "trainer")).toBe(true);
+});

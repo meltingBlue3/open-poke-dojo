@@ -216,7 +216,13 @@ test.each([17626, 20639])(
     expect(prompt(aim)).toMatchObject({ reason: "damage_target", targetSeat: "B" });
     expect(prompt(aim).options).toHaveLength(3);
     invalid(aim, { kind: "select_target", target: active(aim, "B").id });
-    expect(active(resume(target(aim, 0)), "B").damageCounters).toBe(20);
+    const weak = resume(target(aim, 0));
+    expect(active(weak, "B").damageCounters).toBe(20);
+    const ex = resume(target(attack(pass(weak), "E0316"), 0));
+    expect(ex.pendingPrizes.map((p) => p.seat)).toEqual(["A", "A"]);
+    const prizes = resume(answer(ex, "A", { kind: "prize", slots: [1, 3] }));
+    expect(prizes.players.A.prizes.filter((p) => p.card)).toHaveLength(4);
+    expect(prompt(prizes, "B").kind).toBe("promote");
     const protectedBench = resume(target(aim, 1));
     expect(protectedBench.players.B.bench[0]?.damageCounters).toBe(0);
     expect(protectedBench.events.find((e) => e.type === "attackDamageRecipients")).toMatchObject({
@@ -312,7 +318,7 @@ test.each([19661, 20705, 21482])(
   "Munkidori %i needs a live Darkness unit and moves exactly 1–3 counters before checking for a knockout",
   (id) => {
     const opening = start([id, 21958, 21958, 20668, 16129], {
-      B: [17534, 16129, 16126, 19600],
+      B: [17534, 16129, 16126, 19600, 17535],
       benchB: [3],
     });
     const powered = attach(opening, 21958);
@@ -343,6 +349,20 @@ test.each([19661, 20705, 21482])(
     const hit = resume(attack(attach(after, 16129), "E0013"));
     expect(active(hit, "B").damageCounters).toBe(6);
     expect(active(hit, "B").conditions.exclusive?.kind).toBe("confusion");
+    const evolved = resume(evolve(hit, 17535));
+    for (const o of outside) {
+      const before = readMatch(hit, o);
+      const after = readMatch(evolved, o);
+      if (!("players" in before) || !("players" in after)) throw Error("unexpected verifier");
+      expect(before.players.B.active).toMatchObject({
+        statuses: ["confusion"],
+        conditions: { exclusive: "confusion" },
+      });
+      expect(after.players.B.active).toMatchObject({
+        statuses: [],
+        conditions: { exclusive: null },
+      });
+    }
   },
 );
 

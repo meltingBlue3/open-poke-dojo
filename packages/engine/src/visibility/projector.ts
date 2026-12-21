@@ -9,13 +9,18 @@ export function project(s: MatchState, o: ObserverRole) {
   const hidden = s.progress.concealed?.seat !== seat ? s.progress.concealed : undefined;
   const print = (id: string) => s.instances[id]!.printId;
   function entity(e: InPlayEntityRecord) {
+    // Older fixtures may still carry status flags. Live conditions own their timers and sources.
+    const statuses = new Set(e.statuses);
+    if (e.conditions.poison) statuses.add("poison");
+    if (e.conditions.burn) statuses.add("burn");
+    if (e.conditions.exclusive) statuses.add(e.conditions.exclusive.kind);
     return s.turn
       ? {
           print: print(top(e)),
           hp: Math.max(0, remainingHP(s, e)),
           maxHp: Math.max(0, effectiveMaxHP(s, e)),
           energyUnits: energyUnits(s, e),
-          statuses: e.statuses,
+          statuses: [...statuses],
           conditions: {
             poison: e.conditions.poison?.counters ?? null,
             burn: e.conditions.burn?.counters ?? null,
