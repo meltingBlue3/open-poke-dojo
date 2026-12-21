@@ -1,0 +1,28 @@
+{
+  "prints": [
+    {
+      "printId": 23329,
+      "setCode": "PROMOENG",
+      "collectorNumber": "364/SV-P",
+      "text": "选择自己牌库中的进化宝可梦和能量各1张，在给对手看过之后加入手牌。并重洗牌库。"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y1672",
+    "definitionId": "T0068",
+    "name": "斗子",
+    "category": "trainer",
+    "subtype": "supporter",
+    "requires": "deck",
+    "effect": [
+      {
+        "kind": "search_deck",
+        "buckets": ["evolution", "energy"],
+        "reveal": true
+      },
+      {
+        "kind": "shuffle_deck"
+      }
+    ]
+  }
+}

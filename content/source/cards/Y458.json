@@ -1,0 +1,17 @@
+{
+  "prints": [
+    {
+      "printId": 16126,
+      "setCode": "CSVL2C",
+      "collectorNumber": "133/052"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y458",
+    "definitionId": "B02",
+    "name": "基本火能量",
+    "category": "energy",
+    "basic": true,
+    "provides": [2]
+  }
+}

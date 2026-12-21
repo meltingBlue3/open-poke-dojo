@@ -66,7 +66,15 @@ last_reviewed: 2026-12-21
 | `pnpm --filter @open-poke-dojo/web test`     | 卡面隔离、试抽、构筑编辑和生产包依赖                                                                   |
 | `pnpm --filter @open-poke-dojo/web test:e2e` | 桌面和移动端共用主应用，验证卡池联机、文件包导入、赛制隔离、开局丢包重试、换局中断、刷新恢复与自然终局 |
 
-[三张卡的示例](../../tools/card-content/examples/starter.json)用于可重复测试。源库基线和两套真实卡组仍需分别验证。
+[三张卡的示例](../../tools/card-content/examples/starter.json)用于可重复测试。
+
+## Stage 7.2 Batch A
+
+2026-12-21 使用冻结副本重跑基线。21,696 个印刷中 21,351 个可交编制，345 个仍待核。多龙巴鲁托 ex 和沙奈朵 ex 两份 60 张卡表合计 58 个印刷，按 `yorenCode` 归并为 46 个构筑身份。按[导入指南](../how-to/verify-card-import.md)核定 19600 的零费后，57 个可交编制。22164 的授予招式缺少名称与费用，保留 `incomplete_grant@22164:T:1`。
+
+[分卡源文件](../../content/source/cards)与[版本包](../../content/packages/cn-standard-7.2-a.json)覆盖 28 个印刷，共 3 种基本能量、10 种物品和 6 种支援者。按[简中标准赛制的重印说明](https://www.pokemon.cn/tcg-rules-regulation)核对旧标印刷。629 对照 12920，964 和 11190 对照 13610，9432 对照 21845，采用现行规则并保留原印刷编号。20727 缺少“未来”信号，按同一 `Y1378` 的 12 个带 R12 信号的印刷核对。
+
+[单卡回归](../../tools/card-content/test/batch-a.test.ts)从已编译包取得规则，用[测试夹具](../../tools/card-content/test/batch-a-fixture.ts)补足检索目标、进化层与对战对象。版本包不含预组。两套真实卡组的换边对战和主应用恢复仍待后续批次。
 
 ## 1. 验证哲学：四维断言与四类预期
 

@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "printId": 17797,
+      "setCode": "CSV8C",
+      "collectorNumber": "183/207",
+      "text": "选择自己弃牌区中的1张宝可梦或1张基本能量，在给对手看过之后，加入手牌。"
+    },
+    {
+      "printId": 20721,
+      "setCode": "CSVM2cC",
+      "collectorNumber": "021/032",
+      "text": "选择自己弃牌区中的1张宝可梦或1张基本能量，在给对手看过之后，加入手牌。"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y1472",
+    "definitionId": "T0317",
+    "name": "夜间担架",
+    "category": "trainer",
+    "subtype": "item",
+    "requires": "none",
+    "effect": [
+      {
+        "kind": "recover_discard",
+        "filters": ["pokemon", "basic_energy"],
+        "max": 1,
+        "destination": "hand"
+      }
+    ]
+  }
+}

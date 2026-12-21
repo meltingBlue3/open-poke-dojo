@@ -3,19 +3,14 @@ import { expect, test } from "vitest";
 import { readContentJson, packageRules } from "@open-poke-dojo/cards";
 import {
   advanceMatch,
-  createMatch,
   checkInvariants,
-  handRefs,
   replayMatch,
   readMatch,
   restoreMatch,
-  type AdvanceInput,
   type MatchState,
   type MatchConfig,
-  type SeatId,
-  type Decision,
-  type Action,
 } from "@open-poke-dojo/engine";
+import { act, answer, hand, input, open, permutation, submit } from "./match.js";
 import { buildPackage, readPackage, sha256 } from "../src/index.js";
 
 const candidate = readPackage(
@@ -28,7 +23,6 @@ const candidate = readPackage(
   ),
   sha256,
 );
-const permutation = (n = 60) => Array.from({ length: n }, (_, i) => i);
 const deck = () => [209, ...Array<number>(59).fill(1)];
 function config(A = deck(), extra: (number[] | boolean)[] = []): MatchConfig {
   const { content, format } = candidate;
@@ -41,42 +35,6 @@ function config(A = deck(), extra: (number[] | boolean)[] = []): MatchConfig {
     random: { version: "scripted-tape-v1", tape: [true, permutation(), permutation(), ...extra] },
   };
 }
-type PlayerInput = Exclude<AdvanceInput, { actorSeat: "system" }>;
-function input(s: MatchState, actorSeat: SeatId, payload: PlayerInput["payload"]): PlayerInput {
-  const base = { actorSeat, commandId: "v1-" + s.commitVersion };
-  return payload.type === "decision"
-    ? { ...base, payload, expectedPromptGeneration: s.observerPromptSeq[actorSeat] }
-    : { ...base, payload, expectedCommitVersion: s.commitVersion };
-}
-function submit(s: MatchState, i: AdvanceInput) {
-  const result = advanceMatch(s, i);
-  if (result.status !== "candidate") throw Error("commit " + s.commitVersion + " " + result.status);
-  return result.state;
-}
-function act(s: MatchState, action: Action) {
-  return submit(s, input(s, s.current, { type: "action", action }));
-}
-function answer(s: MatchState, seat: SeatId, decision: Decision) {
-  return submit(s, input(s, seat, { type: "decision", decision }));
-}
-function open(cfg: MatchConfig, bench = false) {
-  let s = createMatch(cfg).state;
-  s = answer(s, "A", { kind: "order", choice: "first" });
-  for (const seat of ["A", "B"] as const) {
-    const refs = handRefs(s, seat);
-    s = answer(s, seat, {
-      kind: "placement",
-      active: refs[0]!,
-      bench: bench && seat === "A" ? [refs[1]!] : [],
-    });
-  }
-  return s;
-}
-function hand(s: MatchState, seat: SeatId, id: number) {
-  const index = s.players[seat].hand.findIndex((c) => s.instances[c]?.printId === id);
-  return handRefs(s, seat)[index]!;
-}
-
 test("CP24 the compiled 209 + 1 finish in six turns, five attacks and two attachments", () => {
   const cfg = config();
   let s = open(cfg);
@@ -146,7 +104,7 @@ function ball(
   if (check !== undefined || short) cfg.rules = { ...cfg.rules, trainerCheck: true };
   // Reach the hand-calculated boundary through legal actions with just these
   // three prints. Attach each turn instead of editing the deck or the state.
-  let s = open(cfg, true);
+  let s = open(cfg, { A: [1] });
   for (let turn = 1; turn <= 27; turn++) {
     s = act(s, { kind: "attach", card: hand(s, "A", 1), target: 0 });
     if (turn < 27) s = act(act(s, { kind: "pass" }), { kind: "pass" });

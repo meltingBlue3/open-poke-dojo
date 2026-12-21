@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "printId": 21846,
+      "setCode": "30thDC",
+      "collectorNumber": "040/040",
+      "text": "将自己的手牌全部放回牌库并重洗牌库。然后，从牌库上方抽取6张卡牌。如果自己的剩余奖赏卡张数为6张的话，则抽取的张数变为8张。"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y1669",
+    "definitionId": "T0288",
+    "name": "莉莉艾的决心",
+    "category": "trainer",
+    "subtype": "supporter",
+    "requires": "hand_or_deck",
+    "effect": [
+      {
+        "kind": "return_hand",
+        "destination": "deck"
+      },
+      {
+        "kind": "draw_cards",
+        "count": {
+          "whenRemaining": 6,
+          "then": 8,
+          "otherwise": 6
+        }
+      }
+    ]
+  }
+}

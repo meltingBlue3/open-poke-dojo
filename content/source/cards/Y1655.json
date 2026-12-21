@@ -1,0 +1,29 @@
+{
+  "prints": [
+    {
+      "printId": 21837,
+      "setCode": "30thDC",
+      "collectorNumber": "031/040",
+      "text": "选择自己牌库中的1张宝可梦（除「拥有规则的宝可梦」外），在给对手看过之后加入手牌。并重洗牌库。"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y1655",
+    "definitionId": "T0455",
+    "name": "宝可平板",
+    "category": "trainer",
+    "subtype": "item",
+    "requires": "deck",
+    "effect": [
+      {
+        "kind": "search_deck",
+        "filter": "no_rule_pokemon",
+        "max": 1,
+        "reveal": true
+      },
+      {
+        "kind": "shuffle_deck"
+      }
+    ]
+  }
+}

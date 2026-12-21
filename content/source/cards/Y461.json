@@ -1,0 +1,22 @@
+{
+  "prints": [
+    {
+      "printId": 16129,
+      "setCode": "CSVL2C",
+      "collectorNumber": "136/052"
+    },
+    {
+      "printId": 21850,
+      "setCode": "30thDC",
+      "collectorNumber": "PSY"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y461",
+    "definitionId": "B05",
+    "name": "基本超能量",
+    "category": "energy",
+    "basic": true,
+    "provides": [5]
+  }
+}
