@@ -36,6 +36,9 @@ const printKey = z
   .regex(/^[1-9]\d*$/)
   .refine((s) => Number.isSafeInteger(Number(s)));
 const identities = z.record(printKey, identity);
+const expectedAttack = z
+  .object({ abilityName: text, abilityText: text, abilityDamage: text })
+  .strict();
 const precondition = z
   .object({
     expectedCardName: text.optional(),
@@ -76,9 +79,7 @@ const decision = z.discriminatedUnion("actionType", [
       fieldPath: z.literal("abilityCost"),
       expectedRawValue: z.literal("6,6,11,12"),
       identities,
-      expectedAttack: z
-        .object({ abilityName: text, abilityText: text, abilityDamage: text })
-        .strict(),
+      expectedAttack,
     }),
     adoptedValue: z
       .object({
@@ -91,6 +92,19 @@ const decision = z.discriminatedUnion("actionType", [
           .strict(),
       })
       .strict(),
+  }),
+  base.extend({
+    actionType: z.literal("confirm_zero_cost"),
+    scope: scope.extend({ slotOrder: positiveId }),
+    precondition: precondition.extend({
+      fieldPath: z.literal("abilityCost"),
+      expectedRawValue: z.null(),
+      expectedMissingness: z.literal("missing_key"),
+      expectedCardType: z.literal("1"),
+      identities,
+      expectedAttack,
+    }),
+    adoptedValue: z.tuple([]),
   }),
   base.extend({
     actionType: z.literal("supplement_base_field"),

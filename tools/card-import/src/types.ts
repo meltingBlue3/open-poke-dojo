@@ -291,6 +291,7 @@ export interface ReviewIssue {
 export type DecisionActionType =
   | "reclassify_trainer_subtype"
   | "interpret_cost_code12"
+  | "confirm_zero_cost"
   | "supplement_base_field"
   | "bind_effective_text_scope"
   | "keep_raw_and_restrict";

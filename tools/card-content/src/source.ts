@@ -23,6 +23,9 @@ export function inspectSource(pin: SourcePin, ids: number[]) {
     const out = {
       printId,
       name: archive.rawName,
+      yorenCode: archive.yorenCode,
+      commodityCode: archive.commodityCode,
+      collectionNumber: archive.collectionNumber,
       availability: archive.dataAvailability,
       blockers: archive.availabilityBlockers,
       detached: lineage.detached,

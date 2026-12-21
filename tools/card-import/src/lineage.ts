@@ -160,11 +160,24 @@ export function buildLineage(
     : archive.rawSlots.map((slot) => {
         if (slot.printId !== printId) throw new Error("Cross-print source slot " + slot.slotKey);
         const member = slotMembers?.[slot.slotKey];
+        const zeroCost = archive.decisionApplications.some(
+          (d) =>
+            d.slotKey === slot.slotKey &&
+            d.fieldPath === "abilityCost" &&
+            d.outcome === "applied" &&
+            Array.isArray(d.adoptedValue) &&
+            d.adoptedValue.length === 0,
+        );
         return {
           slotKey: slot.slotKey,
           sourceFieldPath: slot.sourceFieldPath,
           originalOrder: slot.originalOrder,
           fields: slotFields(detail, slot),
+          ...(zeroCost
+            ? { cost: [] }
+            : slot.cost?.parseComplete
+              ? { cost: slot.cost.knownCodes }
+              : {}),
           // The key targets the adopted parsed fields in 03. Never copy an entire
           // catalog signature or treat a matrix candidate as an additional slot.
           memberId: member?.memberId ?? null,

@@ -30,6 +30,12 @@ test("CP03/05/06 offline intake binds one verified receipt, isolates a missing r
     expect(
       parsed.prints.map((p: { slots: { memberId: string }[] }) => p.slots[0]?.memberId).slice(0, 3),
     ).toEqual(["B01", "D0033", "T0297.2"]);
+    expect(parsed.prints[1]).toMatchObject({
+      yorenCode: "209",
+      commodityCode: "S",
+      collectionNumber: null,
+      slots: [{ memberId: "D0033", cost: [11] }],
+    });
     expect(parsed.prints[3]).toMatchObject({
       printId: 13927,
       availability: "review_or_reject_only",

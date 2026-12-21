@@ -27,6 +27,8 @@ pnpm card-import --db $db --validation-only --out $out
 
 验证材料位于 `validation/<batchId>/`，不能直接晋升。只有通过七关的候选才写材料。未通过七关时，错误输出的 `reportPath` 指向独立的 `diagnostics/` 诊断记录，可查看首处差异和完整的矩阵差异明细，原指针保持不变。
 
+缺少招式费用时默认阻塞。只有印刷身份、原槽、招式名、伤害、卡文与缺失类型全部匹配，才可按已核定的 `confirm_zero_cost` 记录采纳零费。示例为印刷 19600 的「痒痒花粉」，依据见[简中官方对战方式](https://www.pokemon.cn/tcg-rules-howtoplay?pageName=basic_rules05%2F)。撤回记录后该槽重新阻塞。
+
 ## 2. 确认冻结参考批次
 
 初始确认只在没有现行记录的目录执行。下列命令会写入本地交接记录。只有源码中固定的[来源摘要](../../tools/card-import/src/scope.ts)和[矩阵摘要](../../tools/card-import/src/matrix.ts)均匹配时，才可省略独立的范围凭据。

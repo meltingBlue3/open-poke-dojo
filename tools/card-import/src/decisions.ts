@@ -35,7 +35,8 @@ const gx = (commodityCode: string, collectionNumber: string) => ({
 });
 
 /**
- * Built-in audited baseline correction decisions documented in Spec 13 Appendix 4 §5.
+ * Corrections require an exact print and source precondition. Never treat an
+ * absent energy field as a free attack by default.
  */
 export const DEFAULT_AUDITED_DECISIONS: readonly CorrectionDecision[] = [
   {
@@ -103,6 +104,44 @@ export const DEFAULT_AUDITED_DECISIONS: readonly CorrectionDecision[] = [
     },
     evidence:
       "Spec 07 §6.5 & Spec 13 App 4 §5.2: Official CN product page 16336 confirms 2 Fighting + 1 Colorless base cost and +1 extra energy bonus.",
+  },
+  {
+    decisionId: "dec-e0737-zero-cost-19600",
+    revision: 1,
+    status: "approved",
+    actionType: "confirm_zero_cost",
+    scope: {
+      region: "CN",
+      sourceSystem: "wishlab-sqlite",
+      dataset: "cards",
+      language: "zh-CN",
+      printIds: [19600],
+      slotOrder: 1,
+      effectiveFrom: "2026-12-01T00:00:00Z",
+      effectiveTo: null,
+    },
+    precondition: {
+      expectedCardType: "1",
+      fieldPath: "abilityCost",
+      expectedRawValue: null,
+      expectedMissingness: "missing_key",
+      identities: {
+        19600: {
+          name: "含羞苞",
+          yorenCode: "P0406",
+          commodityCode: "CSV9.5C",
+          collectionNumber: "004/208",
+        },
+      },
+      expectedAttack: {
+        abilityName: "痒痒花粉",
+        abilityDamage: "10",
+        abilityText: "在下一个对手的回合，对手无法从手牌使出物品。",
+      },
+    },
+    adoptedValue: [],
+    evidence:
+      "简中官方对战方式明确列举含羞苞的痒痒花粉无需能量 https://www.pokemon.cn/tcg-rules-howtoplay?pageName=basic_rules05%2F",
   },
 ];
 
@@ -244,6 +283,27 @@ export function applyDecisionsToPrint(
     let supported = false;
     let matches = rawValue === p.expectedRawValue;
     switch (action) {
+      case "confirm_zero_cost": {
+        const attack = p.expectedAttack;
+        supported =
+          fp === "abilityCost" &&
+          !!attack &&
+          !!identity &&
+          !!scope.slotOrder &&
+          p.expectedCardType === "1" &&
+          p.expectedRawValue === null &&
+          p.expectedMissingness === "missing_key" &&
+          isDeepStrictEqual(adoptedValue, []);
+        matches =
+          matches &&
+          !!attack &&
+          !!slot &&
+          attack.abilityName === slot.rawName &&
+          attack.abilityDamage === slot.damage?.raw &&
+          attack.abilityText === slot.rawText &&
+          slot.cost?.missingness === "missing_key";
+        break;
+      }
       case "interpret_cost_code12": {
         const attack = p.expectedAttack;
         supported =
@@ -389,6 +449,7 @@ export function applyDecisionsToPrint(
     for (const f of findings) {
       if (f.slotKey !== slotKey) continue;
       if (
+        (dec.actionType === "confirm_zero_cost" && f.code === "attack_missing_cost") ||
         (dec.actionType === "interpret_cost_code12" && f.code === "attack_cost_code12") ||
         (dec.actionType === "supplement_base_field" &&
           f.code === "missing_retreat_cost" &&

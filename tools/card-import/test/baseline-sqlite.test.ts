@@ -490,8 +490,15 @@ describe.skipIf(!sourcePath)(
       expect(result.batchIntegrity).toBe("valid");
       expect(result.canHandoff).toBe(true);
       expect(result.manifest.verdicts.ruleAdmission).toBe("deferred_to_spec_12");
-      expect(result.manifest.verdicts.readyForAuthoringPrints).toBe(21350);
-      expect(result.manifest.verdicts.reviewOrRejectOnlyPrints).toBe(346);
+      expect(result.manifest.verdicts.readyForAuthoringPrints).toBe(21351);
+      expect(result.manifest.verdicts.reviewOrRejectOnlyPrints).toBe(345);
+      expect(result.archiveById.get(19600)).toMatchObject({
+        availabilityBlockers: [],
+        decisionApplications: [{ slotKey: "19600:E:1", outcome: "applied", adoptedValue: [] }],
+      });
+      expect(result.archiveById.get(19341)?.availabilityBlockers).toContain(
+        "attack_missing_cost@19341:E:1",
+      );
       for (const [id, code] of [
         [11161, "vmax_reward_text_anomaly"],
         [21287, "trainer_classification_conflict"],

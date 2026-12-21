@@ -49,7 +49,7 @@ pnpm --filter @open-poke-dojo/server start
 按[导入指南](verify-card-import.md)准备独立冻结副本和本地确认回执。将回执中的批次、摘要与资料目录传给检查命令。
 
 ```powershell
-pnpm card-content inspect-source --store $store --confirmed-batch $batchId --manifest-sha256 $digest --prints 1,209,881
+pnpm card-content inspect-source --store $store --confirmed-batch $batchId --manifest-sha256 $digest --prints "1,209,881"
 ```
 
-检查 `availability`、缺失字段、校正、原槽和对应成员。资料缺失先回到清洗层，原始资料只在本地使用。[单卡编制](author-card-rules.md)从可编制的印刷记录开始。
+核对 `yorenCode`、商品编号、收录编号、`availability`、校正和原槽成员。`slots[].cost` 是可确定的能量费用。缺失键仍保留在原槽，只有匹配已核准免能依据时才显示空数组。资料缺失先回到清洗层，原始资料只在本地使用。[单卡编制](author-card-rules.md)从可编制的印刷记录开始。

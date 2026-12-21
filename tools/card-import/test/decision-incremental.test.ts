@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { buildLineage } from "../src/lineage.js";
 import { cleanSinglePrint } from "../src/cleaning.js";
 import {
   applyDecisionsToPrint,
@@ -47,6 +48,84 @@ function change(row: RawCardRow, fn: (detail: Record<string, unknown>) => void) 
   fn(obj);
   return { ...row, detail_json: JSON.stringify(obj) };
 }
+it("restores a reviewed zero cost without converting other missing costs to free attacks", () => {
+  const attack = {
+    abilityName: "痒痒花粉",
+    abilityText: "在下一个对手的回合，对手无法从手牌使出物品。",
+    abilityDamage: "10",
+  };
+  const source = { id: 19600, cardType: "1", commodityCode: "CSV9.5C", yorenCode: "P0406" };
+  const row: RawCardRow = {
+    ...gxRow(),
+    id: 19600,
+    name: "含羞苞",
+    commodity_code: source.commodityCode,
+    yoren_code: source.yorenCode,
+    list_json: JSON.stringify({ ...source, name: "含羞苞" }),
+    detail_json: JSON.stringify({
+      ...source,
+      cardName: "含羞苞",
+      collectionNumber: "004/208",
+      cardTypeText: "宝可梦",
+      evolveText: "基础",
+      hp: 30,
+      attribute: "1",
+      retreatCost: 0,
+      regulationMarkText: "H",
+      weaknessType: "2",
+      weaknessFormula: "×2",
+      abilityItemList: [attack],
+    }),
+  };
+  const inspect = (
+    record: RawCardRow,
+    decisions: readonly CorrectionDecision[] = DEFAULT_AUDITED_DECISIONS,
+  ) => {
+    const { archives, snapshot } = rebuild([record], decisions);
+    const a = archives[0]!;
+    return { archive: a, slot: buildLineage(snapshot.records[0]!, a).slots[0]! };
+  };
+  const ok = inspect(row);
+  expect(ok.archive.availabilityBlockers).toEqual([]);
+  expect(ok.archive.rawSlots[0]?.cost).toMatchObject({
+    missingness: "missing_key",
+    parseComplete: false,
+  });
+  expect(ok.slot).toMatchObject({ cost: [], fields: { abilityCost: { state: "missing_key" } } });
+  for (const altered of [
+    inspect(row, []),
+    inspect(
+      change(row, (d) => {
+        d["collectionNumber"] = "005/208";
+      }),
+    ),
+    inspect(
+      change(row, (d) => {
+        d["abilityItemList"] = [{ ...attack, abilityDamage: "20" }];
+      }),
+    ),
+    inspect(
+      change(row, (d) => {
+        d["abilityItemList"] = [{ ...attack, abilityText: "异文" }];
+      }),
+    ),
+    inspect(
+      change(row, (d) => {
+        d["abilityItemList"] = [{ ...attack, abilityCost: null }];
+      }),
+    ),
+  ]) {
+    expect(altered.archive.availabilityBlockers).toContain("attack_missing_cost@19600:E:1");
+    expect(altered.slot).not.toHaveProperty("cost");
+  }
+  expect(
+    inspect(
+      change(row, (d) => {
+        d["abilityItemList"] = [{ ...attack, abilityCost: "1,11" }];
+      }),
+    ).slot,
+  ).toMatchObject({ cost: [1, 11] });
+});
 it("matches the reviewed GX position, name, text, damage and exact cost independently", () => {
   const a = rebuild([gxRow()]).archives[0]!;
   expect(a.decisionApplications[0]).toMatchObject({
