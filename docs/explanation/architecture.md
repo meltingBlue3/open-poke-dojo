@@ -59,7 +59,7 @@ flowchart LR
 flowchart TB
     subgraph Client["apps/web · React + Vite + TS"]
         UI["对战棋盘 / 构筑器 / 图鉴 / 好友 / 个人中心\nZustand + TanStack Query + Motion"]
-        LocalEngine["本地引擎运行（按需）\n双边试牌 / 离线试抽 / 录像播放"]
+        LocalEngine["公开卡面与观察者视图\n构筑提示 / 试抽 / 复盘"]
         UI --> LocalEngine
     end
 
@@ -83,8 +83,8 @@ flowchart TB
         PG[("托管 PostgreSQL\nDrizzle ORM")]
         Redis[("Redis（后期多节点引入）\nSocket.IO 适配器 / 匹配队列 / 在线状态")]
         Tools["tools/card-import\n离线清洗与资料交接"]
-        Builder["tools/card-content\n候选冻结、离线证据与双边检查"]
-        Audit["tools/rule-audit\n独立预期、实测与复验"]
+        Builder["tools/card-content\n版本化 JSON 编译"]
+        Audit["tools/rule-audit\n定义、构筑与配对检查"]
     end
 
     UI <-->|"HTTPS / JSON (Zod)"| HTTP
@@ -93,15 +93,15 @@ flowchart TB
     Coord <-->|"单事务提交快照 + 日志"| PG
     RT -.->|"多实例扩容时"| Redis
     Tools -->|"按确认回执取证"| Builder
-    Builder -->|"冻结候选与验证计划"| Audit
-    Audit -->|"按原输入运行与重演"| EnginePkg
-    Builder -.->|"隔离发布适配器"| PG
-    PG -->|"原版执行材料及批准"| Coord
+    Builder -->|"检查构建结果"| Audit
+    Audit -->|"试开局"| EnginePkg
+    Builder -.->|"Git 中的版本化 JSON"| ContentPkg
+    PG -->|"冻结开局与操作日志"| Coord
 ```
 
-图中正式内容链路为[Stage 7.1 设计](stage-7-1-content-packages.md)。[离线验证器](../reference/content-package-format.md#offline-evidence)调用纯规则包完成[双边检查](../reference/content-package-runtime.md#offline-admission)，不依赖对战数据库。[验证模式](../how-to/build-card-content.md#modes)继续使用历史样本。[隔离发布](../how-to/rehearse-card-releases.md)由独立适配器写入 PostgreSQL。[隔离协调器](../reference/content-package-runtime.md#batch-four)只读获准版本，在独立事务内提交对局、绑定和事件。[演练版客户端](../reference/content-package-runtime.md#batch-five)按本局原目录读取公开卡面，使用单一视角的更新通知。[历史复核](../reference/content-package-runtime.md#batch-six)由单独的只读角色查库，使用归档原件反查原槽。生产授权与正式入口仍未开放。开局与旧局读取的存储选择见 [ADR 0009 提案](../adr/0009-pin-approved-content-at-match-creation.md)。
+[内容包与旧局恢复](stage-7-1-content-packages.md)说明两种内容来源如何共用一个协调器。双边试牌、AI 练习、好友房和在线匹配都经同一套后端接口。
 
-**前后端共享引擎的收益**：同一份 `packages/engine` 可同时运行于 Node.js 在线权威裁决、浏览器本地练习/双边试牌/录像播放以及 Vitest 离线批量测试（见 [ADR-0002](../adr/0002-typescript-monorepo-and-react-dom-over-game-engine.md)）。在线对战中，客户端仅作合法操作提示预览，最终合法性与结果裁决永远由服务端完成。
+纯 TypeScript 引擎供服务端裁决和离线模拟。浏览器只需要公开目录、观察者视图和合法操作，可用公开事实进行构筑提示和试抽。
 
 ### 2.3 L3：规则核心与模块依赖方向
 

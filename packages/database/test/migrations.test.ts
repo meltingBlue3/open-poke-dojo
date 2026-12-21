@@ -48,15 +48,32 @@ test("refuse to bless a partial or incompatible baseline, even with the expected
   }
 });
 
-test("an empty database starts with every content channel closed", async () => {
+test("new stores have one content migration and no release catalog, triggers or deck sequence", async () => {
   const database = await createDatabase();
   try {
     await database.ensureSchema();
     const { db } = database;
-    const { rows } = await db.execute(sql`select epoch, decision_digest from content_channels`);
-    expect(rows).toEqual(Array(8).fill({ epoch: 0, decision_digest: null }));
-    expect((await db.execute(sql`select * from content_registry`)).rows).toHaveLength(0);
-    await database.ensureSchema();
+    expect((await db.execute(sql`select name from opd_migrations order by name`)).rows).toEqual([
+      { name: "0000_initial.sql" },
+      { name: "0001_content_packages.sql" },
+    ]);
+    await db.execute(
+      sql`select content_version, content_digest, opening_snapshot from matches limit 0`,
+    );
+    await db.execute(sql`select catalog_namespace, content_version, revision from decks limit 0`);
+    expect(
+      (
+        await db.execute(sql`select relname from pg_class where relnamespace='public'::regnamespace
+      and (relname like 'content_%' or relname in ('match_start_requests','match_content_bindings','deck_revision_seq'))`)
+      ).rows,
+    ).toEqual([]);
+    expect(
+      (
+        await db.execute(
+          sql`select tgname from pg_trigger where not tgisinternal and tgrelid in ('decks'::regclass,'matches'::regclass)`,
+        )
+      ).rows,
+    ).toEqual([]);
   } finally {
     await database.close();
   }

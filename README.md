@@ -4,7 +4,7 @@
 
 一个由玩家共建、为玩家服务的**非营利、开源**宝可梦集换式卡牌（PTCG）在线对战与练牌平台，致力于为训练家提供自由构筑、卡组测试、实战切磋与复盘交流的空间。_By Trainers, for Trainers._
 
-> **Stage 7.1 已接通隔离演练版双边试牌。** 先[独立复验与检查两副卡表](docs/how-to/build-card-content.md#independent)，再[演练签名登记、批准、换版与撤回](docs/how-to/rehearse-card-releases.md)。[浏览器演练](docs/how-to/rehearse-card-releases.md#browser)覆盖从公开目录构筑到旧局复盘。可[比较候选并反查历史对局](docs/how-to/rehearse-card-releases.md#audit)。正式入口仍关闭。[开发路线图](docs/reference/roadmap.md)列出剩余工作。
+> **Stage 7.1 已统一网页和服务端。** [构建并加载内容包](docs/how-to/build-card-content.md)后可用同一页面构筑、对战和复盘。随仓样本用于回归测试。[Stage 7.2](docs/reference/roadmap.md) 的目标是两套可完整对战的真实卡组。
 
 ## 快速开始
 
@@ -20,7 +20,7 @@ pnpm test
 pnpm docs:check
 ```
 
-本地练牌请分别运行 `pnpm --filter @open-poke-dojo/server dev` 和 `pnpm --filter @open-poke-dojo/web dev`。默认生产构建不包含验证卡池。验证版预览和正式启动的差别见[运行模式](docs/how-to/build-card-content.md#modes)。
+本地练牌请分别运行 `pnpm --filter @open-poke-dojo/server dev` 和 `pnpm --filter @open-poke-dojo/web dev`。也可[启动版本化内容包](docs/how-to/build-card-content.md#modes)。两种启动方式共用同一份网页构建。
 
 未配置 `OPD_SOURCE_SQLITE` 时，基础测试会跳过私有源库套件。配置为已冻结的独立副本后，使用 `pnpm test:baseline` 核对真实基线。按[离线资料操作指南](docs/how-to/verify-card-import.md)运行只读导入、09 对账、批次取回与恢复。`--validation-only` 只生成隔离材料。
 
@@ -50,7 +50,7 @@ flowchart TB
     subgraph Server["对战服务 · Node.js LTS + Fastify + Socket.IO"]
         App["模块化单体应用层\n房间串行队列 · 会话鉴权 · 匹配 · 持久化协调"]
         Engine["纯 TypeScript 确定性规则引擎\n开局 · 推进 · 读取 · 恢复 · 核对重演"]
-        Content["已批准版本化卡牌内容包\n规则集 · 卡牌定义 · 组合约束"]
+        Content["Git 版本化卡牌内容包\n规则集 · 卡牌定义 · 组合约束"]
         App --> Engine
         Engine --> Content
     end
@@ -65,7 +65,7 @@ flowchart TB
     App <--> PG
     App -.->|"多实例扩容时"| Redis
     Pipeline -->|"交付经核对的资料批次"| Authoring["规则编制与独立验收"]
-    Authoring -->|"批准并发布内容包"| Content
+    Authoring -->|"编译并评审 JSON"| Content
 ```
 
 详细架构分层、C4 视图与持久化提交顺序见 [系统架构说明](docs/explanation/architecture.md)。
@@ -92,7 +92,7 @@ flowchart TB
 | :------------------------------------------------------------------ | :------------------------------------------------------------- |
 | [系统架构说明](docs/explanation/architecture.md)                    | 系统边界、C4 分层、持久化提交顺序与模块依赖方向                |
 | [对战规则引擎设计](docs/explanation/battle-engine.md)               | 8 层卡牌身份、三套状态机、结算栈、A1–A7/D1–D6 窗口与 v1.2 修订 |
-| [卡牌数据管线与内容包](docs/explanation/card-data-pipeline.md)      | 源卡库只读边界、8 阶段离线清洗、三份内容清单与已知脏数据治理   |
+| [卡牌数据管线与内容包](docs/explanation/card-data-pipeline.md)      | 源卡库只读边界、8 阶段离线清洗、版本化构建与源数据对账         |
 | [产品定位与双端 UI 设计](docs/explanation/product-and-ui-design.md) | 品牌理念、四大模式、5 项主导航信息架构与核心交互手势           |
 | [测试与验证体系](docs/explanation/testing-and-verification.md)      | 7 层测试、四维断言、120 条场景、32 条不变量与信息隔离验证      |
 

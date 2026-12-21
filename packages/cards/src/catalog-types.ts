@@ -2,6 +2,8 @@ import type { CardDefinition } from "@open-poke-dojo/engine";
 export type Format = "standard" | "expanded";
 export interface CardCatalogEntry {
   printId: number;
+  artPrintId?: number | null;
+  showcaseOrder?: number;
   gameplayId: string;
   name: string;
   category: CardDefinition["category"];
@@ -17,5 +19,9 @@ export interface CardCatalogEntry {
   attacksSummary: { id: string; name: string; cost: number[]; damage: number; text: string }[];
   abilitiesSummary: { id: string; name: string; text: string }[];
   trainerText?: string;
+  basic?: boolean;
+  hpBonus?: number;
+  switchSide?: "self" | "opponent";
+  setup?: "second" | "active" | "ban" | "optional";
   accentHex: string;
 }

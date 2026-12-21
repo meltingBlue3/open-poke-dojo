@@ -1,10 +1,6 @@
 import { z } from "zod";
-import type { CardPrintId, CardSupportStatus, TrainerSubtype } from "@open-poke-dojo/engine";
 
-/**
- * Immutable 3-manifest Content Package & Pipeline Handoff schemas (Specs 12 & 13).
- * Never mutates historical releases; validation evidence references frozen candidate digests.
- */
+/** Offline pipeline handoff. Runtime content is validated separately. */
 
 const sha256 = z.string().regex(/^[0-9a-f]{64}$/u, "Expected lowercase SHA-256 hex");
 export const DataAvailabilitySchema = z.enum([
@@ -104,25 +100,3 @@ export const PipelineBatchManifestSchema = z
     }
   });
 export type PipelineBatchManifest = z.infer<typeof PipelineBatchManifestSchema>;
-
-export const ContentPackageHeaderSchema = z.object({
-  packageSeries: z.string().min(1),
-  revision: z.string().min(1),
-  purpose: RunPurposeSchema,
-  predecessorRevision: z.string().nullable(),
-  candidateDigest: sha256,
-  sourceBatchId: z.string().min(1),
-  specVersion: z.string().min(1),
-  region: z.string().min(1),
-  language: z.string().min(1),
-  format: z.string().min(1),
-});
-export type ContentPackageHeader = z.infer<typeof ContentPackageHeaderSchema>;
-
-export interface PrintAuthoringSummary {
-  readonly printId: CardPrintId;
-  readonly rawName: string;
-  readonly trainerSubtype?: TrainerSubtype;
-  readonly dataAvailability: DataAvailability;
-  readonly supportStatus: CardSupportStatus;
-}

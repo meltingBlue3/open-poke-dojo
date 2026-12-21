@@ -26,6 +26,7 @@ export interface ClientToServerEvents {
 export interface ServerToClientEvents {
   "queue:matched": Handler<typeof social.QueueMatchedSchema>;
   "room:update": Handler<typeof social.FriendRoomSchema>;
+  "battle:changed": (notice: { matchId: string; seat: "A" | "B" }) => void;
   "battle:view": (view: BattleViewEnvelope) => void;
   "battle:ack": (ack: BattleAck) => void;
   "battle:result": (result: MatchResultSummary) => void;

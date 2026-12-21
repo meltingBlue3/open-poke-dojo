@@ -1,5 +1,5 @@
 export * from "./catalog.js";
-export * from "./rehearsal.js";
+export type { DeckRecord, Format } from "./deck.js";
 export { DeleteDeckResponseSchema } from "./deck.js";
 export {
   BattleAckSchema,

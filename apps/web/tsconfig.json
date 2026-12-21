@@ -13,8 +13,6 @@
     "src/**/*.tsx",
     "test/**/*.ts",
     "e2e/**/*.ts",
-    "e2e-rehearsal/**/*.ts",
-    "playwright.rehearsal.config.ts",
     "vite.config.ts",
     "playwright.config.ts"
   ]

@@ -2,13 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { sql, type SQL } from "drizzle-orm";
 
-const migrations = [
-  "0000_initial.sql",
-  "0001_content_releases.sql",
-  "0002_match_bindings.sql",
-  "0003_catalog_ref.sql",
-  "0004_content_audit.sql",
-];
+const migrations = ["0000_initial.sql", "0001_content_packages.sql"];
 interface Session {
   execute(query: SQL): PromiseLike<{ rows: Record<string, unknown>[] }>;
 }
@@ -61,7 +55,7 @@ export async function migrate(tx: Session) {
         throw Error("MIGRATION_HISTORY: " + name);
       continue;
     }
-    // The immutable initial DDL contains only simple statements. Later scripts
+    // The immutable initial DDL contains only simple statements. Other scripts
     // use explicit boundaries so function bodies can contain semicolons.
     const legacy = index === 0 && (await baseline(tx));
     const statements = ddl.split(index === 0 ? ";" : "--> statement-breakpoint");

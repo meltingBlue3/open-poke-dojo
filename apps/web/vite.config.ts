@@ -32,7 +32,6 @@ export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, import.meta.dirname, "");
   const directory =
     command === "serve" &&
-    (mode === "development" || mode === "verification") &&
     !env.VITE_CARD_ART_ROOT &&
     !env.VITE_CARD_ART_BASE_URL &&
     env.OPD_CARD_ART_DIR;

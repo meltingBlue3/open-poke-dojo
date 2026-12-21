@@ -6,6 +6,9 @@ import {
   type GameplayCardId,
   type CardDefinitionId,
   type MatchContentBundle,
+  type MatchRuleset,
+  validateDeck,
+  unresolvedCombination,
   type SeatId,
 } from "@open-poke-dojo/engine";
 import { assessDeck } from "./deck.js";
@@ -24,25 +27,28 @@ import type {
   SupplyPath,
 } from "./types.js";
 
-function materialize(c: AdmissionCatalog, copies: RosterCopy[]): MatchMaterial {
-  const content: MatchContentBundle = { version: c.content.version, prints: {}, definitions: {} };
-  const rosters: MatchMaterial["rosters"] = { A: [], B: [] };
-  const printed = new Set<number>();
-  for (const { owner, printId } of copies) {
-    rosters[owner].push(printId);
-    printed.add(printId);
-  }
+// Validate the two complete rosters before reducing the catalog. Effects, grants
+// and alternate roles live on each definition and travel with it.
+export function materialize(
+  source: MatchContentBundle,
+  rules: MatchRuleset,
+  rosters: MatchMaterial["rosters"],
+): MatchMaterial | null {
+  if (!seats.every((s) => validateDeck(rosters[s], source, rules))) return null;
+  const ids = [...rosters.A, ...rosters.B];
+  if (unresolvedCombination(source, ids)) return null;
+  const content: MatchContentBundle = { version: source.version, prints: {}, definitions: {} };
   const needed = new Set<GameplayCardId>();
-  for (const id of [...printed].sort((a, b) => a - b)) {
-    const entry = c.content.prints[id]!;
-    content.prints[id] = entry;
-    needed.add(entry.gameplayId);
+  for (const id of new Set(ids)) {
+    const print = source.prints[id]!;
+    content.prints[id] = print;
+    needed.add(print.gameplayId);
   }
-  for (const id of [...needed].sort()) content.definitions[id] = c.content.definitions[id]!;
+  for (const id of [...needed].sort()) content.definitions[id] = source.definitions[id]!;
   return structuredClone({
     content,
     rosters,
-    rules: { ...c.rules, strictCombinationAdmission: true },
+    rules: { ...rules, strictCombinationAdmission: true },
   });
 }
 const exhausted = Symbol("analysis budget");
@@ -161,7 +167,11 @@ export function assessPair(
   }
   if (issues.length)
     return { ...detail, eligible: false, code: restricted ? "PAIR_RESTRICTED" : "PAIR_UNPROVEN" };
-  return { ...detail, eligible: true, code: "ELIGIBLE", bundle: materialize(c, copies) };
+  const rosters: MatchMaterial["rosters"] = { A: [], B: [] };
+  for (const { owner, printId } of copies) rosters[owner].push(printId);
+  const bundle = materialize(c.content, c.rules, rosters);
+  if (!bundle) return { ...detail, eligible: false, code: "PAIR_UNPROVEN" };
+  return { ...detail, eligible: true, code: "ELIGIBLE", bundle };
 }
 export function publicPairDecision(result: PairAssessment) {
   return result.eligible

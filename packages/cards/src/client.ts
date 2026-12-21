@@ -1,5 +1,6 @@
 // Safe for the player client. Keep verification assets, authoring schemas
 // and the release reader out of the module graph, including in Vite dev.
-export { validDraft, expandDeck, type DeckCardEntry } from "./decks.js";
-export { dealTestHand, drawNextTestCard } from "./test-hand.js";
+export { validDraft, expandDeck, type PresetDeck, type DeckCardEntry } from "./decks.js";
+export type * from "./catalog-types.js";
+export { testHandStats, dealTestHand, drawNextTestCard } from "./test-hand.js";
 export { canonicalBytes, readContentJson } from "./package/codec.js";

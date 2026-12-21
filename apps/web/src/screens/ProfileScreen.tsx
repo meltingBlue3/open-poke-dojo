@@ -1,6 +1,6 @@
 import { PracticeStats } from "../components/PracticeStats";
 import { useEffect, useState } from "react";
-import { CARD_CATALOG } from "@open-poke-dojo/cards/verification";
+import { CARD_CATALOG } from "../services/catalog";
 import type { MatchMode } from "@open-poke-dojo/protocol";
 import {
   AVATAR_OPTIONS,
@@ -64,11 +64,13 @@ export function ProfileScreen() {
           replay.timeline,
           replay.matchMeta.seatAName,
           replay.matchMeta.seatBName,
+          replay.faces,
         );
         setTimelineRecord((cur) =>
           cur && cur.id === item.id
             ? {
                 ...cur,
+                ...(replay.faces ? { faces: replay.faces } : {}),
                 prizeScore: replay.result.prizeScore,
                 stats: replay.result.stats,
                 keyCardPrintIds:
@@ -827,7 +829,7 @@ export function ProfileScreen() {
 
             <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
               {timelineRecord.keyCardPrintIds.map((pid) => {
-                const c = CARD_CATALOG[pid];
+                const c = (timelineRecord.faces ?? CARD_CATALOG)[pid];
                 if (!c) return null;
                 return (
                   <CardFace

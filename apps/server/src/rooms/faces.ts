@@ -1,0 +1,43 @@
+import { cardFace, type CardCatalogEntry } from "@open-poke-dojo/cards";
+import { lookup } from "@open-poke-dojo/engine";
+import type { MatchRow } from "@open-poke-dojo/database";
+import type { BattleViewEnvelope, MatchResultSummary } from "@open-poke-dojo/protocol";
+
+// Only enrich IDs which survived observer projection. Even the keys of the
+// opening's print table disclose private cards and must never be sent.
+export function visibleFaces(
+  row: MatchRow,
+  projected: BattleViewEnvelope["view"] | MatchResultSummary,
+) {
+  const ids = new Set<number>();
+  const add = (values: number[]) => values.forEach((id) => ids.add(id));
+  const events =
+    "players" in projected ? projected.events : projected.timeline.flatMap((t) => t.events);
+  for (const event of events) {
+    if ("print" in event) ids.add(event.print);
+    if ("prints" in event) add(event.prints);
+  }
+  if ("players" in projected) {
+    if (projected.stadium) ids.add(projected.stadium.print);
+    for (const p of Object.values(projected.players)) {
+      add(p.discard);
+      add(p.lostZone);
+      for (const c of p.hand ?? []) ids.add(c.print);
+      for (const entity of [p.active, ...p.bench]) {
+        if (!entity || !("print" in entity)) continue;
+        ids.add(entity.print);
+        add(entity.attachments);
+        add(entity.forms.flat());
+      }
+    }
+    add(projected.viewing ?? []);
+    for (const c of projected.prompt?.candidates ?? []) ids.add(c.print);
+    for (const m of projected.mulligans) add(m.prints);
+    for (const c of projected.staging) ids.add(c.print);
+  } else add(projected.keyCardPrintIds);
+  const content = row.openingSnapshot.config.content;
+  const cards: Record<number, CardCatalogEntry> = {};
+  for (const printId of ids)
+    cards[printId] = cardFace(lookup(content, printId), { printId }, [row.format]);
+  return cards;
+}

@@ -11,7 +11,6 @@ import {
 import type { AdvanceInput, MatchState, SeatId } from "@open-poke-dojo/engine";
 import type {
   DeckRecord,
-  CatalogRef,
   TrainerProfile,
   MatchResultSummary,
   MatchMode,
@@ -52,9 +51,9 @@ export const decks = pgTable("decks", {
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
   ownerTrainerId: text("owner_trainer_id").notNull(),
-  catalogNamespace: text("catalog_namespace").notNull().default("legacy_fixture"),
-  catalogRef: jsonb("catalog_ref").$type<CatalogRef>(),
-  revision: integer("revision").notNull().default(1), // Assigned by the database trigger.
+  catalogNamespace: text("catalog_namespace").notNull().default("verification"),
+  contentVersion: text("content_version").notNull().default("verification"),
+  revision: integer("revision").notNull().default(1),
   name: text("name").notNull(),
   format: text("format").$type<Format>().notNull(),
   accentHex: text("accent_hex").notNull(),
@@ -85,11 +84,16 @@ export type TerminalInput = {
 };
 export const matches = pgTable("matches", {
   id: text("id").primaryKey(),
-  bindingKind: text("binding_kind")
-    .$type<"legacy_fixture" | "approved">()
-    .notNull()
-    .default("legacy_fixture"),
-  bindingId: text("binding_id"),
+  contentVersion: text("content_version").notNull(),
+  contentDigest: text("content_digest").notNull(),
+  openingSnapshot: jsonb("opening_snapshot")
+    .$type<{
+      config: MatchState["config"];
+      timerSeconds: number;
+      intentDigest: string;
+      checksum: string;
+    }>()
+    .notNull(),
   creationKey: text("creation_key").unique(),
   mode: text("mode").$type<MatchMode>().notNull(),
   format: text("format").$type<Format>().notNull(),
@@ -164,6 +168,3 @@ export const matchResults = pgTable("match_results", {
   summary: jsonb("summary").$type<MatchResultSummary>().notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
-
-export * from "./release/tables.js";
-export * from "./opening/tables.js";

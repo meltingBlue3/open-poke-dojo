@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PRESET_DECKS } from "@open-poke-dojo/cards/verification";
+import { PRESET_DECKS } from "../services/catalog";
 import { AVATAR_OPTIONS, TrainerGlyph, type AvatarAttribute } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
 import { useIsMobile } from "../hooks/useViewport";
@@ -7,7 +7,7 @@ import { getDeckBreakdown } from "../utils/deckHelpers";
 import { MobileStatus } from "../components/Brand";
 import { ShowcaseFan, deckTheme } from "../components/ShowcaseFan";
 
-const STARTER_DECKS = PRESET_DECKS.filter((d) => d.format === "standard").slice(0, 3);
+const STARTER_DECKS = PRESET_DECKS.slice(0, 3);
 
 export function OnboardScreen() {
   const isMobile = useIsMobile();
@@ -17,7 +17,7 @@ export function OnboardScreen() {
   const [step, setStep] = useState<1 | 2>(1);
   const [nickname, setNickname] = useState(account.nickname || "道馆训练家");
   const [avatar, setAvatar] = useState<AvatarAttribute>(account.avatar);
-  const [deckId, setDeckId] = useState<string>(STARTER_DECKS[0]!.id);
+  const [deckId, setDeckId] = useState<string>(STARTER_DECKS[0]?.id ?? "");
   const [submitting, setSubmitting] = useState(false);
 
   return (

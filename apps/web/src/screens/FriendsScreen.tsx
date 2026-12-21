@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { CARD_CATALOG } from "@open-poke-dojo/cards/verification";
+import { CARD_CATALOG } from "../services/catalog";
 import { CardFace, TrainerAvatar, UiIcon } from "@open-poke-dojo/ui";
 import { useDojoStore, type FriendItem } from "../services/dojoStore";
 import { useDecksQuery, useFriendsQuery } from "../services/queries";

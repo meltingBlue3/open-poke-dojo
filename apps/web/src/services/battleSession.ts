@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 import type { Action, Decision, SeatId } from "@open-poke-dojo/engine";
 import type { AvatarAttribute, CardPresentation } from "@open-poke-dojo/ui";
-import type { LocalMatchSnapshot } from "../engine/localMatch";
+import type { MatchSnapshot } from "./matchView";
 import type { BattleCatalog } from "../utils/battleHud";
 
 type Preferences = {
@@ -17,7 +17,7 @@ export interface BattleSession {
     settings: Preferences;
   };
   activeMatch: Pick<
-    LocalMatchSnapshot,
+    MatchSnapshot,
     | "activeSeat"
     | "mode"
     | "seatAName"
@@ -29,8 +29,8 @@ export interface BattleSession {
     | "envelope"
     | "otherSeatPending"
     | "logs"
-    | "aiError"
   > | null;
+  commandPending: boolean;
   matchError: string | null;
   pausedReason: string | null;
   zoomCard: CardPresentation | null;
@@ -42,8 +42,6 @@ export interface BattleSession {
   dispatchBattleDecision: (seat: SeatId, decision: Decision) => Promise<boolean>;
   concedeMatch: () => void;
   exitSpectate: () => void;
-  stepAiTurn?: () => Promise<boolean>;
-  retryAiTurn?: () => void;
 }
 export const BattleSessionContext = createContext<BattleSession | null>(null);
 export function useBattleSession() {

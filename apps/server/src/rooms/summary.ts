@@ -4,7 +4,7 @@ import {
   type MatchResultSummary,
   type ReplayTurnSummary,
 } from "@open-poke-dojo/protocol";
-import type { MatchRow, matchPresentationEvents } from "@open-poke-dojo/database";
+import type { MatchSummary, matchPresentationEvents } from "@open-poke-dojo/database";
 export type PublicEvent = typeof matchPresentationEvents.$inferInsert;
 export function publicEvents(s: MatchState, turn: number, offset = 0): PublicEvent[] {
   const v = readMatch(s, { role: "public_replay" });
@@ -63,10 +63,15 @@ export function result(
     }),
   };
 }
-export function seatFor(r: MatchRow, user: string) {
+import { fail } from "../sessions/failure.js";
+export function seatFor(r: MatchSummary, user: string, mirrorSeat?: SeatId) {
+  if (mirrorSeat) {
+    if (r.mode !== "solo_mirror" || user !== r.seatAUserId || user !== r.seatBUserId) fail(403);
+    return mirrorSeat;
+  }
   return r.seatAUserId === user ? "A" : r.seatBUserId === user ? "B" : null;
 }
-export function meta(r: MatchRow, user: string) {
+export function meta(r: MatchSummary, user: string) {
   const {
     id: matchId,
     mode,
@@ -91,6 +96,7 @@ export function meta(r: MatchRow, user: string) {
     status,
     allowSpectators,
     seat: seatFor(r, user),
+    contentVersion: r.contentVersion,
     seatATrainerId,
     seatBTrainerId,
     seatADeckName,

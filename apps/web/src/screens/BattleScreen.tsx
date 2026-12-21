@@ -81,13 +81,12 @@ export function BattleScreen() {
   const {
     account,
     activeMatch,
+    commandPending,
     matchError,
     pausedReason,
     setRoute,
     setActiveSeat,
     dispatchBattleDecision,
-    stepAiTurn,
-    retryAiTurn,
     concedeMatch,
     exitSpectate,
     setZoomCard,
@@ -112,22 +111,6 @@ export function BattleScreen() {
   const [costTrayCardRef, setCostTrayCardRef] = useState<string | null>(null);
   const [costTrayDiscards, setCostTrayDiscards] = useState<string[]>([]);
   const [attackAnim, setAttackAnim] = useState<"self" | "opp" | null>(null);
-  // Step local AI seat cleanly (remote AI runs on server)
-  useEffect(() => {
-    if (
-      !activeMatch ||
-      activeMatch.isRemote ||
-      activeMatch.mode === "solo_mirror" ||
-      activeMatch.aiError
-    ) {
-      return;
-    }
-    const speedMs = account.settings.animationSpeed === "fast" ? 120 : 260;
-    const timer = window.setTimeout(() => {
-      void stepAiTurn?.();
-    }, speedMs);
-    return () => window.clearTimeout(timer);
-  }, [activeMatch, account.settings.animationSpeed, stepAiTurn]);
 
   // Escape closes dismissible inspector / retreat modals (never mandatory engine prompts).
   useEffect(() => {
@@ -149,7 +132,7 @@ export function BattleScreen() {
     env?.observerRole.role === "public_replay",
   );
   const isPaused = Boolean(pausedReason);
-  const controlsLocked = isSpectator || isPaused;
+  const controlsLocked = isSpectator || isPaused || commandPending;
   const timers = useBattleTimers(env, Boolean(activeMatch?.ended), isPaused);
   const seat =
     env?.observerRole.role === "player"
@@ -972,7 +955,11 @@ export function BattleScreen() {
         </b>
       )}
       {!isSpectator && activeMatch.mode === "solo_mirror" && (
-        <button data-testid="battle-seat-switch-btn" onClick={() => setActiveSeat(oppSeat)}>
+        <button
+          data-testid="battle-seat-switch-btn"
+          disabled={commandPending}
+          onClick={() => setActiveSeat(oppSeat)}
+        >
           切至 {oppSeat}
         </button>
       )}
@@ -1165,7 +1152,7 @@ export function BattleScreen() {
         )}
 
         {/* AI / Engine Error Recovery Banner */}
-        {!isSpectator && (activeMatch.aiError || matchError) && (
+        {!isSpectator && matchError && (
           <div
             role="alert"
             data-testid="battle-error-banner"
@@ -1188,28 +1175,8 @@ export function BattleScreen() {
               boxShadow: "0 10px 24px rgba(15,25,45,0.28)",
             }}
           >
-            <span style={{ fontSize: 12, fontWeight: 800 }}>
-              {activeMatch.aiError ?? matchError}
-            </span>
+            <span style={{ fontSize: 12, fontWeight: 800 }}>{matchError}</span>
             <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
-              {activeMatch.aiError && (
-                <button
-                  type="button"
-                  onClick={retryAiTurn}
-                  style={{
-                    border: "none",
-                    borderRadius: 8,
-                    padding: "4px 10px",
-                    backgroundColor: "var(--navy)",
-                    color: "#fff",
-                    fontSize: 11.5,
-                    fontWeight: 800,
-                    cursor: "pointer",
-                  }}
-                >
-                  重试推进
-                </button>
-              )}
               <button
                 type="button"
                 onClick={() => setSystem("concede")}

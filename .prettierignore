@@ -1,6 +1,6 @@
 dist/
-apps/web/dist-verification/
-apps/web/dist-rehearsal/
+apps/web/dist-*/
+content/packages/
 node_modules/
 .turbo/
 coverage/

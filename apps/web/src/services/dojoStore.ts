@@ -1,8 +1,8 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Action, Decision, SeatId } from "@open-poke-dojo/engine";
-import { validDraft, type DeckCardEntry, type Format } from "@open-poke-dojo/cards";
-import { CARD_CATALOG, PRESET_DECKS } from "@open-poke-dojo/cards/verification";
+import { validDraft, type DeckCardEntry, type Format } from "@open-poke-dojo/cards/client";
+import { CARD_CATALOG, PRESET_DECKS, catalog, catalogScope } from "./catalog";
 import type {
   BattleViewEnvelope,
   ClientCommandEnvelope,
@@ -24,7 +24,6 @@ import {
   type CoinId,
   type PlaymatId,
 } from "@open-poke-dojo/ui";
-import { dojoTransport } from "./transport";
 import {
   ApiError,
   apiClient,
@@ -35,6 +34,7 @@ import {
   type ServerFriendRoom,
   type ServerHistoryItem,
   type ServerMatchMeta,
+  type ServerMatchViewResponse,
   type ServerReplayResponse,
 } from "./apiClient";
 import { remoteClient } from "./remoteClient";
@@ -42,8 +42,8 @@ import {
   formatProjectedEvent,
   type BattleLogEntry,
   type ClientMatchResultSummary,
-  type LocalMatchSnapshot,
-} from "../engine/localMatch";
+  type MatchSnapshot,
+} from "./matchView";
 import { checkDeckLegality, formatLabel } from "../utils/deckHelpers";
 
 export type AppRoute =
@@ -63,6 +63,7 @@ export type AppRoute =
 export type ResultViewerRole = "A" | "B" | "spectator";
 
 export interface UserDeck {
+  revision: number;
   id: string;
   name: string;
   format: Format;
@@ -131,6 +132,7 @@ export interface IncomingDuelInvite {
 }
 
 export interface MatchHistoryRecord {
+  faces?: ServerMatchViewResponse["faces"];
   id: string;
   dateLabel: string;
   mode: MatchMode;
@@ -159,7 +161,6 @@ export interface StartMatchParams {
   deckBId?: string;
   aiDifficulty?: Difficulty;
   opponentName?: string;
-  seed?: number;
 }
 
 export const DEFAULT_SETTINGS: TrainerSettings = {
@@ -187,13 +188,14 @@ export const DEFAULT_ACCOUNT: TrainerAccount = {
   trainerId: "#OPD-3K8N",
   nickname: "道馆训练家",
   avatar: "fire",
-  defaultDeckId: PRESET_DECKS[0]!.id,
+  defaultDeckId: PRESET_DECKS[0]?.id ?? "",
   cosmetics: DEFAULT_COSMETICS,
   settings: DEFAULT_SETTINGS,
 };
 
 export const INITIAL_DECKS: UserDeck[] = PRESET_DECKS.map((deck) => ({
   id: deck.id,
+  revision: 1,
   name: deck.name,
   format: deck.format,
   accentHex: deck.accentHex,
@@ -201,109 +203,9 @@ export const INITIAL_DECKS: UserDeck[] = PRESET_DECKS.map((deck) => ({
   updatedAt: "2026-12-16",
 }));
 
-const INITIAL_FRIENDS: FriendItem[] = [
-  {
-    trainerId: "#OPD-7K2M",
-    nickname: "阿澄",
-    avatar: "psychic",
-    status: "online",
-    favoriteDeckName: "沙奈朵 ex 精神拥抱",
-    favoriteCardPrints: [12713, 31029, 32004],
-  },
-  {
-    trainerId: "#OPD-4N9Q",
-    nickname: "铁壁训练家",
-    avatar: "lightning",
-    status: "in_match",
-    favoriteDeckName: "铁荆棘 ex 未来压制",
-    favoriteCardPrints: [16257, 30009, 11000],
-  },
-  {
-    trainerId: "#OPD-8W5R",
-    nickname: "赤炎林",
-    avatar: "fire",
-    status: "online",
-    favoriteDeckName: "喷火龙 ex 烈炎强攻",
-    favoriteCardPrints: [32003, 32002, 32001],
-  },
-  {
-    trainerId: "#OPD-2P6X",
-    nickname: "多边研究所",
-    avatar: "dark",
-    status: "offline",
-    favoriteDeckName: "多边兽乙型 · 逆转奇袭",
-    favoriteCardPrints: [212, 30007, 30006],
-  },
-];
-
-const INITIAL_REQUESTS: FriendRequestItem[] = [
-  {
-    id: "req-1",
-    fromTrainerId: "#OPD-9H3V",
-    fromNickname: "晴空道馆学徒",
-    avatar: "water",
-    note: "刚打完练习局，加个好友一起测喷火龙内战",
-    status: "pending",
-  },
-];
-
-const INITIAL_HISTORY: MatchHistoryRecord[] = [
-  {
-    id: "hist-1",
-    dateLabel: "今天 14:20",
-    mode: "solo_mirror",
-    format: "standard",
-    myDeckName: "喷火龙 ex 烈炎强攻",
-    opponentName: "对手 B（双边试牌）",
-    opponentDeckName: "沙奈朵 ex 精神拥抱",
-    result: "win",
-    prizeScore: { A: 6, B: 4 },
-    stats: { totalDamage: 720, knockouts: 4, supportersPlayed: 5, evolutions: 4 },
-    keyCardPrintIds: [32003, 30008, 31031],
-    turnHighlights: [
-      { turn: 1, actor: "我方 A", summary: "巢穴球铺出小火龙并完成首回合附能" },
-      { turn: 2, actor: "对手 B", summary: "博士的研究刷新手牌，备战区展开双拉鲁拉丝" },
-      { turn: 3, actor: "我方 A", summary: "神奇糖果直接进化喷火龙ex，打出烈炎强攻 180 伤害" },
-      { turn: 5, actor: "我方 A", summary: "老大的指令抓出备战沙奈朵ex，收下最后 2 张奖赏卡" },
-    ],
-  },
-  {
-    id: "hist-2",
-    dateLabel: "昨天 21:05",
-    mode: "ai_practice",
-    format: "standard",
-    myDeckName: "沙奈朵 ex 精神拥抱",
-    opponentName: "道馆 AI（战术）",
-    opponentDeckName: "铁荆棘 ex 未来压制",
-    result: "win",
-    prizeScore: { A: 6, B: 3 },
-    stats: { totalDamage: 570, knockouts: 3, supportersPlayed: 4, evolutions: 3 },
-    keyCardPrintIds: [12713, 31029, 881],
-    turnHighlights: [
-      { turn: 1, actor: "我方 A", summary: "高级球弃掉超能量检索奇鲁莉安，为后续充能铺路" },
-      { turn: 3, actor: "我方 A", summary: "进化沙奈朵ex，精神拥抱完成充能并反击" },
-      { turn: 6, actor: "我方 A", summary: "奇迹之力连击收下最后奖赏卡" },
-    ],
-  },
-  {
-    id: "hist-3",
-    dateLabel: "3 天前",
-    mode: "online_matchmaking",
-    format: "standard",
-    myDeckName: "铁荆棘 ex 未来压制",
-    opponentName: "阿澄",
-    opponentDeckName: "喷火龙 ex 烈炎强攻",
-    result: "loss",
-    prizeScore: { A: 4, B: 6 },
-    stats: { totalDamage: 420, knockouts: 3, supportersPlayed: 3, evolutions: 1 },
-    keyCardPrintIds: [16257, 11005, 9001],
-    turnHighlights: [
-      { turn: 1, actor: "我方 A", summary: "铁荆棘ex 站前排压制规则栏特性，拖慢对方节奏" },
-      { turn: 4, actor: "阿澄", summary: "对手利用老大的指令绕开前排，连拿关键奖赏卡" },
-    ],
-  },
-];
-
+const INITIAL_FRIENDS: FriendItem[] = [];
+const INITIAL_REQUESTS: FriendRequestItem[] = [];
+const INITIAL_HISTORY: MatchHistoryRecord[] = [];
 function cloneInitialDecks(): UserDeck[] {
   return INITIAL_DECKS.map((d) => ({ ...d, cards: d.cards.map((c) => ({ ...c })) }));
 }
@@ -317,17 +219,12 @@ const VALID_CARD_BACKS = new Set<string>(CARD_BACK_OPTIONS.map((c) => c.id));
 const VALID_PLAYMATS = new Set<string>(PLAYMAT_OPTIONS.map((p) => p.id));
 const VALID_COINS = new Set<string>(COIN_OPTIONS.map((c) => c.id));
 const PRESET_DECK_IDS = PRESET_DECKS.map((d) => d.id);
-const STARTER_ONBOARD_IDS = new Set([
-  "deck-charizard-ex",
-  "deck-gardevoir-ex",
-  "deck-iron-thorns-ex",
-]);
 
 const PAUSED_RULING_MESSAGE = "触发待裁定规则，对局已安全暂停在最后一次已提交状态（不会判负）。";
 
 export function normalizeServerDeckId(id: string): string {
   for (const pid of PRESET_DECK_IDS) {
-    if (id === pid || id.endsWith(`-${pid}`)) {
+    if (id === pid || id.endsWith(`:${catalog.contentVersion}:${pid}`)) {
       return pid;
     }
   }
@@ -377,6 +274,7 @@ function mapServerDeck(record: DeckRecord): UserDeck {
   const preset = PRESET_DECKS.find((p) => p.id === normId);
   return {
     id: normId,
+    revision: record.revision,
     name: record.name,
     format: record.format,
     accentHex: preset?.accentHex ?? computeDeckAccent(record.cards),
@@ -392,7 +290,7 @@ function mapServerFriend(f: ServerFriend): FriendItem {
     avatar: VALID_AVATARS.has(f.avatar) ? f.avatar : "grass",
     status: f.online ? "online" : "offline",
     favoriteDeckName: "标准构筑卡组",
-    favoriteCardPrints: [32003, 12713, 16257],
+    favoriteCardPrints: [],
   };
 }
 
@@ -420,6 +318,7 @@ export function formatReplayTimelineHighlights(
   timeline: ReplayTurnSummary[],
   seatAName: string,
   seatBName: string,
+  faces = CARD_CATALOG,
 ): { turn: number; actor: string; summary: string }[] {
   const seatLabel = (s: SeatId) => (s === "A" ? seatAName : seatBName);
   const out: { turn: number; actor: string; summary: string }[] = [];
@@ -428,7 +327,7 @@ export function formatReplayTimelineHighlights(
       out.push({
         turn: Math.max(1, turnItem.turn),
         actor: seatLabel(ev.seat),
-        summary: formatProjectedEvent(ev, seatLabel),
+        summary: formatProjectedEvent(ev, seatLabel, faces),
       });
     }
   }
@@ -460,11 +359,13 @@ function mapServerHistoryItem(item: ServerHistoryItem): MatchHistoryRecord {
     result: res,
     prizeScore: alignedPrizeScore,
     stats: item.result.stats,
-    keyCardPrintIds: item.result.keyCardPrintIds,
+    keyCardPrintIds:
+      item.contentVersion === catalog.contentVersion ? item.result.keyCardPrintIds : [],
     turnHighlights: formatReplayTimelineHighlights(
       item.result.timeline,
       item.seatAName,
       item.seatBName,
+      item.contentVersion === catalog.contentVersion ? CARD_CATALOG : {},
     ),
     isRemote: true,
   };
@@ -495,6 +396,7 @@ function buildRemoteLogs(
   envelope: BattleViewEnvelope,
   seatAName: string,
   seatBName: string,
+  faces = CARD_CATALOG,
 ): BattleLogEntry[] {
   const seatLabel = (s: SeatId) => (s === "A" ? seatAName : seatBName);
   const logs: BattleLogEntry[] = [
@@ -510,7 +412,7 @@ function buildRemoteLogs(
       id: `log-ev-${idx + 1}`,
       turn: Math.max(0, envelope.view.turn),
       seat: ev.seat,
-      text: formatProjectedEvent(ev, seatLabel),
+      text: formatProjectedEvent(ev, seatLabel, faces),
     });
   });
   return logs;
@@ -519,9 +421,9 @@ function buildRemoteLogs(
 function buildRemoteSnapshot(
   envelope: BattleViewEnvelope,
   meta: ServerMatchMeta | null,
-  prev: LocalMatchSnapshot | null,
+  prev: MatchSnapshot | null,
   roomCodeFallback: string | null,
-): LocalMatchSnapshot {
+): MatchSnapshot {
   const isSpectator = envelope.observerRole.role !== "player";
   const activeSeat: SeatId =
     envelope.observerRole.role === "player" ? envelope.observerRole.seat : "A";
@@ -545,11 +447,15 @@ function buildRemoteSnapshot(
     aiDifficulty: sameMatch ? prev.aiDifficulty : "tactical",
     activeSeat,
     envelope,
-    otherSeatPending: false,
+    otherSeatPending:
+      envelope.mode === "solo_mirror" &&
+      !isSpectator &&
+      !envelope.prompt &&
+      !envelope.legalActions.length &&
+      !envelope.view.result,
     logs: buildRemoteLogs(envelope, seatAName, seatBName),
     ended: Boolean(envelope.view.result || envelope.view.window === "ended"),
     concededBy: null,
-    aiError: null,
     isRemote: true,
     isSpectator,
     roomCode,
@@ -623,6 +529,12 @@ export function sanitizePersistedSlice(raw: unknown): {
       return [
         {
           id: item.id,
+          revision:
+            typeof item.revision === "number" &&
+            Number.isSafeInteger(item.revision) &&
+            item.revision > 0
+              ? item.revision
+              : 1,
           name:
             typeof item.name === "string" && item.name.trim()
               ? item.name.slice(0, 64)
@@ -773,10 +685,11 @@ interface DojoStoreState {
   pendingMatchRequest: StartMatchParams | null;
 
   // Live match runtime (strictly observer-scoped; never persisted)
-  activeMatch: LocalMatchSnapshot | null;
+  activeMatch: MatchSnapshot | null;
   lastResult: ClientMatchResultSummary | null;
   lastResultRole: ResultViewerRole;
   lastMatchLogs: BattleLogEntry[];
+  commandPending: boolean;
   matchError: string | null;
 
   // Lifecycle & Server sync
@@ -844,10 +757,7 @@ interface DojoStoreState {
   setActiveSeat: (seat: SeatId) => void;
   dispatchBattleAction: (seat: SeatId, action: Action) => Promise<boolean>;
   dispatchBattleDecision: (seat: SeatId, decision: Decision) => Promise<boolean>;
-  stepAiTurn: () => Promise<boolean>;
-  retryAiTurn: () => void;
   concedeMatch: () => void;
-  finishMatchToResult: () => void;
   clearActiveMatch: () => void;
 }
 
@@ -868,6 +778,14 @@ function nextClientCommandId(prefix: string): string {
   return id;
 }
 
+async function retryLostResponse<T>(send: () => Promise<T>): Promise<T> {
+  try {
+    return await send();
+  } catch (error) {
+    if (error instanceof ApiError && error.status < 500) throw error;
+    return send();
+  }
+}
 function resolveRemoteDeckId(localId: string): string {
   return deckIdAliasMap.get(localId) ?? localId;
 }
@@ -887,7 +805,9 @@ function applyServerProfileToAccount(
     trainerId: profile.trainerId,
     nickname: profile.nickname,
     avatar: VALID_AVATARS.has(profile.avatar) ? profile.avatar : prev.avatar,
-    defaultDeckId: normalizedDefault,
+    defaultDeckId: decks.some((d) => d.id === normalizedDefault)
+      ? normalizedDefault
+      : (decks[0]?.id ?? ""),
     cosmetics: normalizeCosmeticsFromServer(profile.cosmetics),
     settings: normalizeSettingsFromServer(profile.settings, prev.settings),
   };
@@ -910,15 +830,28 @@ export const useDojoStore = create<DojoStoreState>()(
           .catch(() => undefined);
       };
 
+      let deckGeneration = 0;
       const enqueueDeckSync = (fn: () => Promise<unknown>): void => {
         const gen = sessionGeneration;
         const token = get().authToken;
+        const generation = deckGeneration;
         deckSyncQueue = deckSyncQueue
           .then(async () => {
-            if (!isSessionCurrent(gen, token)) return;
+            if (!isSessionCurrent(gen, token) || generation !== deckGeneration) return;
             await fn();
           })
-          .catch(() => undefined);
+          .catch(async (error) => {
+            if (!isSessionCurrent(gen, token)) return;
+            // A stale patch must not be replayed against the winning revision.
+            deckGeneration++;
+            set({
+              toastMessage:
+                error instanceof ApiError && error.status === 409
+                  ? "卡组已在其他页面修改，正在重新加载。"
+                  : "卡组保存失败，请检查网络。",
+            });
+            await get().refreshDecks();
+          });
       };
 
       const leaveSpectateChannelIfActive = (): void => {
@@ -959,6 +892,7 @@ export const useDojoStore = create<DojoStoreState>()(
         envelope: BattleViewEnvelope,
         metaOverride?: ServerMatchMeta | null,
         forceRoute?: AppRoute,
+        faces?: ServerMatchViewResponse["faces"],
       ): void => {
         const state = get();
         const isSpectator = envelope.observerRole.role !== "player";
@@ -967,11 +901,15 @@ export const useDojoStore = create<DojoStoreState>()(
           return;
         }
 
-        const prevObs = lastObserverVersion.get(envelope.matchId) ?? -1;
+        const observerKey =
+          envelope.matchId +
+          ":" +
+          (envelope.observerRole.role === "player" ? envelope.observerRole.seat : "public");
+        const prevObs = lastObserverVersion.get(observerKey) ?? -1;
         if (envelope.observerVersion < prevObs) {
           return;
         }
-        lastObserverVersion.set(envelope.matchId, envelope.observerVersion);
+        lastObserverVersion.set(observerKey, envelope.observerVersion);
         expectedMatchIds.add(envelope.matchId);
 
         if (metaOverride) {
@@ -986,6 +924,10 @@ export const useDojoStore = create<DojoStoreState>()(
           state.spectatingRoomCode ?? state.activeRoom?.roomCode ?? null,
         );
 
+        if (faces) {
+          snapshot.faces = faces;
+          snapshot.logs = buildRemoteLogs(envelope, snapshot.seatAName, snapshot.seatBName, faces);
+        }
         // Fetch full match metadata once per matchId so real player & deck names appear
         if (!cachedMeta && state.serverOnline && state.authToken) {
           const gen = sessionGeneration;
@@ -1057,7 +999,7 @@ export const useDojoStore = create<DojoStoreState>()(
           });
         } else {
           remoteClient.setReconnectContext({
-            matchId: snapshot.ended ? null : envelope.matchId,
+            matchId: snapshot.ended || snapshot.mode === "solo_mirror" ? null : envelope.matchId,
             spectateRoomCode: null,
           });
         }
@@ -1103,14 +1045,17 @@ export const useDojoStore = create<DojoStoreState>()(
             seat: "system",
             text: `在线对局：${seatAName} vs ${seatBName}`,
           },
-          ...formatReplayTimelineHighlights(summary.timeline, seatAName, seatBName).map(
-            (h, idx) => ({
-              id: `res-ev-${idx + 1}`,
-              turn: h.turn,
-              seat: (h.actor === seatAName ? "A" : "B") as SeatId,
-              text: h.summary,
-            }),
-          ),
+          ...formatReplayTimelineHighlights(
+            summary.timeline,
+            seatAName,
+            seatBName,
+            current?.faces,
+          ).map((h, idx) => ({
+            id: `res-ev-${idx + 1}`,
+            turn: h.turn,
+            seat: (h.actor === seatAName ? "A" : "B") as SeatId,
+            text: h.summary,
+          })),
         ];
 
         if (matchesSpectator) {
@@ -1184,11 +1129,91 @@ export const useDojoStore = create<DojoStoreState>()(
         void get().refreshMatchHistory();
       };
 
+      let reading = 0;
+      let starting = false;
+
+      async function refreshBoard(id: string, seat?: SeatId) {
+        const ticket = ++reading,
+          gen = sessionGeneration,
+          token = get().authToken;
+        const response = await apiClient.getMatchView(id, seat);
+        if (
+          ticket !== reading ||
+          !isSessionCurrent(gen, token) ||
+          get().activeMatch?.matchId !== id
+        )
+          return;
+        applyRemoteBattleView(response.envelope, response.matchMeta, undefined, response.faces);
+        if (response.result) applyRemoteBattleResult(response.result);
+      }
+      async function send(seat: SeatId, cmd: ClientCommandEnvelope) {
+        const current = get().activeMatch;
+        if (
+          !current ||
+          current.activeSeat !== seat ||
+          current.ended ||
+          current.isSpectator ||
+          get().commandPending ||
+          get().pausedReason
+        )
+          return false;
+        const gen = sessionGeneration,
+          token = get().authToken;
+        const mirror = current.mode === "solo_mirror";
+        set({ commandPending: true });
+        try {
+          const { ack, viaHttp } = mirror
+            ? {
+                ack: await retryLostResponse(() =>
+                  apiClient.submitMatchCommand(cmd.matchId, cmd, seat),
+                ),
+                viaHttp: true,
+              }
+            : await remoteClient.sendBattleCommand(cmd);
+          if (!isSessionCurrent(gen, token) || get().activeMatch?.matchId !== cmd.matchId)
+            return false;
+          if (viaHttp || ack.status === "stale") await refreshBoard(cmd.matchId);
+          if (ack.status !== "accepted" && ack.status !== "idempotent_replay") {
+            set({
+              matchError: ack.status === "stale" ? "对局已更新，请重新选择" : "操作未通过规则校验",
+              ...(ack.status === "unresolved_ruling"
+                ? { pausedReason: PAUSED_RULING_MESSAGE }
+                : {}),
+            });
+            return false;
+          }
+          set({ matchError: null });
+          return true;
+        } catch {
+          if (isSessionCurrent(gen, token)) {
+            await refreshBoard(cmd.matchId).catch(() => undefined);
+            set({ matchError: "指令发送失败，请检查网络连接" });
+          }
+          return false;
+        } finally {
+          set({ commandPending: false });
+        }
+      }
       const registerRemoteHandlersOnce = () => {
         if (remoteHandlersRegistered) return;
         remoteHandlersRegistered = true;
 
         remoteClient.setHandlers({
+          onConnect: () => {
+            const active = get().activeMatch;
+            if (active?.mode === "solo_mirror" && !active.ended)
+              void refreshBoard(active.matchId, active.activeSeat).catch(() => undefined);
+          },
+          onBattleChanged: ({ matchId, seat }) => {
+            const active = get().activeMatch;
+            if (
+              !get().commandPending &&
+              active?.matchId === matchId &&
+              active.activeSeat === seat &&
+              !active.ended
+            )
+              void refreshBoard(matchId, seat).catch(() => undefined);
+          },
           onQueueMatched: ({ matchId }) => {
             expectedMatchIds.add(matchId);
             set({
@@ -1241,6 +1266,12 @@ export const useDojoStore = create<DojoStoreState>()(
           },
 
           onBattleView: (envelope) => {
+            const current = get().activeMatch;
+            if (envelope.mode === "solo_mirror") return;
+            if (current?.matchId === envelope.matchId && current.faces) {
+              void refreshBoard(envelope.matchId).catch(() => undefined);
+              return;
+            }
             applyRemoteBattleView(envelope);
           },
 
@@ -1325,17 +1356,8 @@ export const useDojoStore = create<DojoStoreState>()(
         registerRemoteHandlersOnce();
         remoteClient.connect(token);
 
-        let decks: UserDeck[] = get().decks;
-        try {
-          const remoteDecks = await apiClient.listDecks();
-          if (gen !== sessionGeneration) return false;
-          if (remoteDecks.length > 0) {
-            decks = remoteDecks.map(mapServerDeck);
-          }
-        } catch {
-          if (gen !== sessionGeneration) return false;
-        }
-
+        const decks = (await apiClient.listDecks()).map(mapServerDeck);
+        if (gen !== sessionGeneration) return false;
         const resolvedProfile = profile ?? (await apiClient.getMe()).profile;
         if (gen !== sessionGeneration) return false;
 
@@ -1369,6 +1391,7 @@ export const useDojoStore = create<DojoStoreState>()(
 
       return {
         route: "login",
+        commandPending: false,
         lobbyMode: "online_matchmaking",
         authToken: null,
         serverOnline: false,
@@ -1383,7 +1406,7 @@ export const useDojoStore = create<DojoStoreState>()(
         account: DEFAULT_ACCOUNT,
         decks: INITIAL_DECKS,
         deckRevision: 1,
-        editingDeckId: PRESET_DECKS[0]!.id,
+        editingDeckId: PRESET_DECKS[0]?.id ?? "",
         friends: INITIAL_FRIENDS,
         friendRequests: INITIAL_REQUESTS,
         incomingInvite: null,
@@ -1442,11 +1465,12 @@ export const useDojoStore = create<DojoStoreState>()(
                 viewRes.envelope,
                 viewRes.matchMeta,
                 isPaused ? "battle" : undefined,
+                viewRes.faces,
               );
 
               if (viewRes.result) {
                 applyRemoteBattleResult(viewRes.result);
-              } else {
+              } else if (activeMeta.mode !== "solo_mirror") {
                 remoteClient.setReconnectContext({
                   matchId: viewRes.matchMeta.matchId,
                   spectateRoomCode: null,
@@ -1478,7 +1502,7 @@ export const useDojoStore = create<DojoStoreState>()(
           try {
             const remoteDecks = await apiClient.listDecks();
             if (!isSessionCurrent(gen, authToken)) return;
-            if (remoteDecks.length > 0) {
+            {
               const mapped = remoteDecks.map(mapServerDeck);
               set((state) => ({
                 decks: mapped,
@@ -1518,12 +1542,7 @@ export const useDojoStore = create<DojoStoreState>()(
             const { history } = await apiClient.listMatchHistory();
             if (!isSessionCurrent(gen, authToken)) return;
             const mapped = history.map(mapServerHistoryItem);
-            set((state) => {
-              const localOnly = state.history.filter(
-                (h) => !h.isRemote && h.mode === "solo_mirror" && !h.id.startsWith("hist-"),
-              );
-              return { history: [...mapped, ...localOnly] };
-            });
+            set({ history: mapped });
           } catch {
             // ignore
           }
@@ -1628,49 +1647,22 @@ export const useDojoStore = create<DojoStoreState>()(
               await hydrateFromServerAuth(res.token, res.profile, gen, "onboard");
               return { ok: true };
             } catch {
-              // Fall back to isolated offline guest practice if server rejects
+              if (gen !== sessionGeneration) return { ok: false };
             }
           }
-
-          setApiAuthToken(null);
-          remoteClient.disconnect();
-          const freshDecks = cloneInitialDecks();
-          set({
-            route: "onboard",
-            authToken: null,
-            onlineMatchId: null,
-            activeRoom: null,
-            activeMatch: null,
-            lastResult: null,
-            lastMatchLogs: [],
-            decks: freshDecks,
-            editingDeckId: freshDecks[0]!.id,
-            friends: INITIAL_FRIENDS,
-            friendRequests: INITIAL_REQUESTS,
-            history: INITIAL_HISTORY,
-            account: {
-              ...DEFAULT_ACCOUNT,
-              loggedIn: true,
-              onboarded: false,
-              guest: true,
-              nickname: "游客训练家",
-            },
-          });
-          return { ok: true };
+          set({ toastMessage: "无法连接道馆，请检查服务连接。" });
+          return { ok: false };
         },
 
         completeOnboarding: async (nickname, avatar, deckId) => {
           const cleanNick = nickname.trim().slice(0, 24) || "道馆训练家";
-          const starterDeckId = (STARTER_ONBOARD_IDS.has(deckId) ? deckId : "deck-charizard-ex") as
-            "deck-charizard-ex" | "deck-gardevoir-ex" | "deck-iron-thorns-ex";
-
           const { serverOnline, authToken } = get();
           if (serverOnline && authToken) {
             const gen = sessionGeneration;
             try {
               await apiClient.onboardingStep1({ nickname: cleanNick, avatar });
               if (!isSessionCurrent(gen, authToken)) return;
-              const updated = await apiClient.onboardingStep2({ deckId: starterDeckId });
+              const updated = await apiClient.onboardingStep2(deckId ? { deckId } : {});
               if (!isSessionCurrent(gen, authToken)) return;
               set((state) => ({
                 route: "home",
@@ -1683,23 +1675,12 @@ export const useDojoStore = create<DojoStoreState>()(
             }
           }
 
-          set((state) => ({
-            route: "home",
-            account: {
-              ...state.account,
-              loggedIn: true,
-              onboarded: true,
-              nickname: cleanNick,
-              avatar,
-              defaultDeckId: deckId,
-            },
-          }));
+          set({ toastMessage: "未能保存训练家信息，请重试。" });
         },
 
         logout: () => {
           sessionGeneration += 1;
           leaveSpectateChannelIfActive();
-          dojoTransport.clear();
           remoteClient.disconnect();
           setApiAuthToken(null);
           matchMetaCache.clear();
@@ -1727,7 +1708,7 @@ export const useDojoStore = create<DojoStoreState>()(
             account: { ...DEFAULT_ACCOUNT },
             decks: freshDecks,
             deckRevision: 1,
-            editingDeckId: freshDecks[0]!.id,
+            editingDeckId: freshDecks[0]?.id ?? "",
             friends: INITIAL_FRIENDS,
             friendRequests: INITIAL_REQUESTS,
             history: INITIAL_HISTORY,
@@ -1784,6 +1765,7 @@ export const useDojoStore = create<DojoStoreState>()(
           const tempId = `deck-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
           const deck: UserDeck = {
             id: tempId,
+            revision: 1,
             name: name.trim() || "新建卡组",
             format,
             accentHex: cards.length ? computeDeckAccent(cards) : "#2F80ED",
@@ -1830,6 +1812,11 @@ export const useDojoStore = create<DojoStoreState>()(
         },
 
         updateDeck: (deckId, patch) => {
+          const previous = get().decks.find((d) => d.id === deckId);
+          if (!previous) return;
+          const expectedRevision = previous.revision;
+          const persisted =
+            patch.name !== undefined || patch.format !== undefined || patch.cards !== undefined;
           set((state) => ({
             deckRevision: state.deckRevision + 1,
             decks: state.decks.map((d) => {
@@ -1838,6 +1825,7 @@ export const useDojoStore = create<DojoStoreState>()(
               return {
                 ...d,
                 ...patch,
+                revision: persisted ? expectedRevision + 1 : expectedRevision,
                 cards: nextCards,
                 accentHex:
                   patch.accentHex ?? (patch.cards ? computeDeckAccent(nextCards) : d.accentHex),
@@ -1855,7 +1843,7 @@ export const useDojoStore = create<DojoStoreState>()(
               if (patch.format !== undefined) payload.format = patch.format;
               if (patch.cards !== undefined) payload.cards = patch.cards;
               if (Object.keys(payload).length > 0) {
-                await apiClient.updateDeck(targetId, payload);
+                await apiClient.updateDeck(targetId, { ...payload, expectedRevision });
               }
             });
           }
@@ -1892,17 +1880,12 @@ export const useDojoStore = create<DojoStoreState>()(
           }
         },
 
-        restoreStarterDecks: () =>
-          set((state) => {
-            const fresh = cloneInitialDecks();
-            return {
-              decks: fresh,
-              deckRevision: state.deckRevision + 1,
-              editingDeckId: fresh[0]!.id,
-              account: { ...state.account, defaultDeckId: fresh[0]!.id },
-              toastMessage: "已恢复 4 套默认预组卡组",
-            };
-          }),
+        restoreStarterDecks: () => {
+          enqueueDeckSync(async () => {
+            await apiClient.restorePresets();
+            await get().refreshDecks();
+          });
+        },
 
         addFriendById: (rawId) => {
           const normalized = rawId.trim().toUpperCase().startsWith("#OPD-")
@@ -1947,7 +1930,7 @@ export const useDojoStore = create<DojoStoreState>()(
             avatar: "grass",
             status: "online",
             favoriteDeckName: "喷火龙 ex 烈炎强攻",
-            favoriteCardPrints: [32003, 32001, 881],
+            favoriteCardPrints: [],
           };
           set((state) => ({
             friends: [nextFriend, ...state.friends],
@@ -1995,7 +1978,7 @@ export const useDojoStore = create<DojoStoreState>()(
                     avatar: req.avatar,
                     status: "online" as const,
                     favoriteDeckName: "沙奈朵 ex 精神拥抱",
-                    favoriteCardPrints: [12713, 31029, 32004],
+                    favoriteCardPrints: [],
                   },
                   ...state.friends,
                 ]
@@ -2190,15 +2173,7 @@ export const useDojoStore = create<DojoStoreState>()(
 
         startMatch: (params, options) => {
           const state = get();
-          const {
-            mode,
-            format,
-            deckAId,
-            deckBId,
-            aiDifficulty = "tactical",
-            opponentName,
-            seed,
-          } = params;
+          const { mode, format, deckAId, deckBId, aiDifficulty = "tactical" } = params;
 
           // Guard unfinished active match unless user explicitly confirmed replacement.
           if (
@@ -2248,94 +2223,63 @@ export const useDojoStore = create<DojoStoreState>()(
               ) ?? deckA;
           }
 
-          // Online AI Practice via real backend (uses requestId / Idempotency-Key, no client seed)
-          if (mode === "ai_practice" && state.serverOnline && state.authToken) {
-            const token = state.authToken;
-            const gen = sessionGeneration;
-            const requestId = nextClientCommandId("ai-start");
-            registerRemoteHandlersOnce();
-            set({ pendingMatchRequest: null, matchError: null, pausedReason: null });
-            void (async () => {
-              try {
-                await remoteClient.ensureConnected(token);
-                const res = await apiClient.startAiMatch({
-                  deckId: resolveRemoteDeckId(deckA.id),
-                  format,
-                  opponentDeckId: resolveRemoteDeckId(deckB.id),
-                  aiDifficulty,
-                  requestId,
-                });
-                if (!isSessionCurrent(gen, token)) return;
-                expectedMatchIds.add(res.matchId);
-                matchMetaCache.set(res.matchId, res.matchMeta);
-                applyRemoteBattleView(res.envelope, res.matchMeta);
-                remoteClient.setReconnectContext({
-                  matchId: res.matchId,
-                  spectateRoomCode: null,
-                });
-                remoteClient.joinBattle(res.matchId);
-              } catch {
-                if (!isSessionCurrent(gen, token)) return;
-                const snapshot = dojoTransport.startMatch({
-                  matchId: `m-${Date.now().toString(36)}`,
-                  mode,
-                  format,
-                  deckA: deckA.cards,
-                  deckB: deckB.cards,
-                  deckAName: deckA.name,
-                  deckBName: deckB.name,
-                  seatAName: state.account.nickname,
-                  seatBName: `道馆 AI（${aiDifficulty === "tactical" ? "战术" : "入门"}）`,
-                  aiDifficulty,
-                  ...(seed !== undefined ? { seed } : {}),
-                });
-                set({
-                  activeMatch: snapshot,
-                  pendingMatchRequest: null,
-                  matchError: null,
-                  incomingInvite: null,
-                  route: snapshot.envelope.view.turn > 0 ? "battle" : "prematch",
-                });
-              }
-            })();
-            return true;
-          }
-
-          try {
-            const snapshot = dojoTransport.startMatch({
-              matchId: `m-${Date.now().toString(36)}`,
-              mode,
-              format,
-              deckA: deckA.cards,
-              deckB: deckB.cards,
-              deckAName: deckA.name,
-              deckBName: deckB.name,
-              seatAName: mode === "solo_mirror" ? "我方 A" : state.account.nickname,
-              seatBName:
-                opponentName ??
-                (mode === "solo_mirror"
-                  ? "对手 B"
-                  : mode === "ai_practice"
-                    ? `道馆 AI（${aiDifficulty === "tactical" ? "战术" : "入门"}）`
-                    : "切磋对手"),
-              aiDifficulty,
-              ...(seed !== undefined ? { seed } : {}),
-            });
-            set({
-              activeMatch: snapshot,
-              pendingMatchRequest: null,
-              matchError: null,
-              pausedReason: null,
-              incomingInvite: null,
-              route: snapshot.envelope.view.turn > 0 ? "battle" : "prematch",
-            });
-            return true;
-          } catch (err) {
-            const msg =
-              err instanceof Error ? err.message : "启动对局失败，请检查双方卡组是否为合法 60 张";
-            set({ matchError: msg, toastMessage: msg });
+          if (
+            !state.authToken ||
+            !state.serverOnline ||
+            (mode !== "solo_mirror" && mode !== "ai_practice")
+          ) {
+            set({ toastMessage: "请先连接对局服务。" });
             return false;
           }
+          if (starting) return false;
+          starting = true;
+          const token = state.authToken,
+            gen = sessionGeneration,
+            requestId = crypto.randomUUID();
+          const generation = deckGeneration;
+          const opponent = deckB;
+          registerRemoteHandlersOnce();
+          set({ pendingMatchRequest: null, matchError: null, pausedReason: null });
+          void (async () => {
+            try {
+              await deckSyncQueue;
+              if (!isSessionCurrent(gen, token) || generation !== deckGeneration) return;
+              await remoteClient.ensureConnected(token);
+              if (!isSessionCurrent(gen, token)) return;
+              const A = { deckId: resolveRemoteDeckId(deckA.id), revision: deckA.revision };
+              const B = { deckId: resolveRemoteDeckId(opponent.id), revision: opponent.revision };
+              const res = await retryLostResponse(() =>
+                mode === "solo_mirror"
+                  ? apiClient.startMirror({
+                      ...catalogScope(),
+                      format,
+                      A,
+                      B,
+                      requestId,
+                      spectators: false,
+                    })
+                  : apiClient.startAiMatch({
+                      deckId: A.deckId,
+                      format,
+                      opponentDeckId: B.deckId,
+                      aiDifficulty,
+                      requestId,
+                    }),
+              );
+              if (!isSessionCurrent(gen, token)) return;
+              expectedMatchIds.add(res.matchId);
+              applyRemoteBattleView(res.envelope, res.matchMeta, undefined, res.faces);
+              if (mode !== "solo_mirror") remoteClient.joinBattle(res.matchId);
+            } catch (error) {
+              if (!isSessionCurrent(gen, token)) return;
+              if (error instanceof ApiError && error.status === 409) await get().refreshDecks();
+              const message = "开局失败，请检查卡组版本、可用组合和网络连接。";
+              set({ matchError: message, toastMessage: message });
+            } finally {
+              starting = false;
+            }
+          })();
+          return true;
         },
 
         confirmReplaceMatch: () => {
@@ -2355,16 +2299,14 @@ export const useDojoStore = create<DojoStoreState>()(
               pausedReason: null,
             });
             void apiClient
-              .concedeMatch(oldMatchId)
+              .concedeMatch(oldMatchId, cur.mode === "solo_mirror" ? cur.activeSeat : undefined)
               .catch(() => undefined)
               .finally(() => {
                 if (!isSessionCurrent(gen, tok)) return;
-                dojoTransport.clear();
                 get().startMatch(pending, { forceReplace: true });
               });
             return;
           }
-          dojoTransport.clear();
           set({ pendingMatchRequest: null, activeMatch: null, onlineMatchId: null });
           get().startMatch(pending, { forceReplace: true });
         },
@@ -2372,10 +2314,18 @@ export const useDojoStore = create<DojoStoreState>()(
         cancelReplaceMatch: () => set({ pendingMatchRequest: null }),
 
         setActiveSeat: (seat) => {
-          const cur = get().activeMatch;
-          if (cur?.isRemote) return;
-          const next = dojoTransport.setActiveSeat(seat);
-          if (next) set({ activeMatch: next });
+          const current = get().activeMatch;
+          if (
+            !current ||
+            current.mode !== "solo_mirror" ||
+            current.ended ||
+            current.isSpectator ||
+            get().commandPending
+          )
+            return;
+          void refreshBoard(current.matchId, seat).catch(() =>
+            set({ matchError: "切换座位失败，请重试。" }),
+          );
         },
 
         dispatchBattleAction: async (seat, action) => {
@@ -2393,66 +2343,7 @@ export const useDojoStore = create<DojoStoreState>()(
             payload: { type: "action", action },
           };
 
-          if (current.isRemote) {
-            const gen = sessionGeneration;
-            const tok = get().authToken;
-            try {
-              const { ack, viaHttp } = await remoteClient.sendBattleCommand(cmd);
-              if (!isSessionCurrent(gen, tok)) return false;
-              if (ack.status !== "accepted" && ack.status !== "idempotent_replay") {
-                set({
-                  matchError:
-                    ack.status === "unresolved_ruling"
-                      ? "触发待裁定规则，已安全暂停在上一状态"
-                      : ack.status === "stale"
-                        ? "指令令牌已过期，正在同步最新棋盘..."
-                        : `操作未通过引擎校验（${ack.status}）`,
-                  ...(ack.status === "unresolved_ruling"
-                    ? { pausedReason: PAUSED_RULING_MESSAGE }
-                    : {}),
-                });
-                if (ack.status === "stale") {
-                  remoteClient.joinBattle(current.matchId);
-                }
-                return false;
-              }
-              set({ matchError: null });
-              if (viaHttp) {
-                const viewRes = await apiClient.getMatchView(current.matchId);
-                if (isSessionCurrent(gen, tok)) {
-                  applyRemoteBattleView(viewRes.envelope, viewRes.matchMeta);
-                  if (viewRes.result) applyRemoteBattleResult(viewRes.result);
-                }
-              }
-              return true;
-            } catch {
-              set({ matchError: "指令发送失败，请检查网络连接" });
-              return false;
-            }
-          }
-
-          const ack = await dojoTransport.submitCommand(seat, cmd);
-          const snap = dojoTransport.getSnapshot();
-          if (ack.status !== "accepted" || !snap) {
-            set({
-              matchError:
-                ack.status === "unresolved_ruling"
-                  ? "触发待裁定规则，已安全暂停在上一状态"
-                  : ack.status === "stale"
-                    ? "指令令牌已过期，请重新操作"
-                    : `操作未通过引擎校验（${ack.status}）`,
-            });
-            return false;
-          }
-          set({
-            activeMatch: snap,
-            matchError: null,
-            route: snap.ended ? "result" : snap.envelope.view.turn > 0 ? "battle" : "prematch",
-          });
-          if (snap.ended) {
-            get().finishMatchToResult();
-          }
-          return true;
+          return send(seat, cmd);
         },
 
         dispatchBattleDecision: async (seat, decision) => {
@@ -2469,158 +2360,31 @@ export const useDojoStore = create<DojoStoreState>()(
             payload: { type: "decision", decision },
           };
 
-          if (current.isRemote) {
-            const gen = sessionGeneration;
-            const tok = get().authToken;
-            try {
-              const { ack, viaHttp } = await remoteClient.sendBattleCommand(cmd);
-              if (!isSessionCurrent(gen, tok)) return false;
-              if (ack.status !== "accepted" && ack.status !== "idempotent_replay") {
-                set({
-                  matchError:
-                    ack.status === "unresolved_ruling"
-                      ? "触发待裁定规则，已安全暂停"
-                      : `选择未能提交（${ack.status}）`,
-                  ...(ack.status === "unresolved_ruling"
-                    ? { pausedReason: PAUSED_RULING_MESSAGE }
-                    : {}),
-                });
-                if (ack.status === "stale") {
-                  remoteClient.joinBattle(current.matchId);
-                }
-                return false;
-              }
-              set({ matchError: null });
-              if (viaHttp) {
-                const viewRes = await apiClient.getMatchView(current.matchId);
-                if (isSessionCurrent(gen, tok)) {
-                  applyRemoteBattleView(viewRes.envelope, viewRes.matchMeta);
-                  if (viewRes.result) applyRemoteBattleResult(viewRes.result);
-                }
-              }
-              return true;
-            } catch {
-              set({ matchError: "选择提交失败，请检查网络连接" });
-              return false;
-            }
-          }
-
-          const ack = await dojoTransport.submitCommand(seat, cmd);
-          const snap = dojoTransport.getSnapshot();
-          if (ack.status !== "accepted" || !snap) {
-            set({
-              matchError:
-                ack.status === "unresolved_ruling"
-                  ? "触发待裁定规则，已安全暂停"
-                  : `选择未能提交（${ack.status}）`,
-            });
-            return false;
-          }
-          set({
-            activeMatch: snap,
-            matchError: null,
-            route: snap.ended ? "result" : snap.envelope.view.turn > 0 ? "battle" : "prematch",
-          });
-          if (snap.ended) {
-            get().finishMatchToResult();
-          }
-          return true;
-        },
-
-        stepAiTurn: async () => {
-          if (get().activeMatch?.isRemote) return false;
-          if (!dojoTransport.isAiTurnOrPrompt()) return false;
-          const res = await dojoTransport.stepAiOnce();
-          if (res.snapshot) {
-            set({
-              activeMatch: res.snapshot,
-              matchError: res.error ?? null,
-              route: res.snapshot.ended
-                ? "result"
-                : res.snapshot.envelope.view.turn > 0
-                  ? "battle"
-                  : "prematch",
-            });
-            if (res.snapshot.ended) {
-              get().finishMatchToResult();
-            }
-          }
-          return res.stepped;
-        },
-
-        retryAiTurn: () => {
-          if (get().activeMatch?.isRemote) return;
-          const snap = dojoTransport.resumeAiAfterError();
-          if (snap) {
-            set({ activeMatch: snap, matchError: null });
-          }
+          return send(seat, cmd);
         },
 
         concedeMatch: () => {
           const current = get().activeMatch;
-          if (!current || current.isSpectator) return;
-
-          if (current.isRemote) {
-            const gen = sessionGeneration;
-            const tok = get().authToken;
-            void apiClient
-              .concedeMatch(current.matchId)
-              .then(({ result }) => {
-                if (!isSessionCurrent(gen, tok)) return;
-                if (get().route !== "result" || get().lastResult?.matchId !== result.matchId) {
-                  applyRemoteBattleResult(result);
-                }
-              })
-              .catch(() => {
-                if (isSessionCurrent(gen, tok)) {
-                  remoteClient.concedeBattle(current.matchId);
-                }
-              });
-            return;
-          }
-
-          const seat = current.mode === "solo_mirror" ? current.activeSeat : "A";
-          const snap = dojoTransport.concede(seat);
-          if (snap) {
-            set({ activeMatch: snap });
-            get().finishMatchToResult();
-          }
-        },
-
-        finishMatchToResult: () => {
-          const snap = dojoTransport.getSnapshot();
-          const summary = dojoTransport.buildResultSummary();
-          if (!snap || !summary) return;
-          const record: MatchHistoryRecord = {
-            id: summary.matchId,
-            dateLabel: "刚刚",
-            mode: snap.mode,
-            format: snap.format,
-            myDeckName: snap.deckAName,
-            opponentName: snap.seatBName,
-            opponentDeckName: snap.deckBName,
-            result: summary.winner === "A" ? "win" : summary.winner === "B" ? "loss" : "draw",
-            prizeScore: summary.prizeScore,
-            stats: summary.stats,
-            keyCardPrintIds: summary.keyCardPrintIds,
-            turnHighlights: snap.logs.slice(-8).map((l) => ({
-              turn: Math.max(1, l.turn),
-              actor: l.seat === "A" ? snap.seatAName : l.seat === "B" ? snap.seatBName : "系统",
-              summary: l.text,
-            })),
-          };
-          set((state) => ({
-            lastResult: summary,
-            lastResultRole: "A",
-            lastMatchLogs: snap.logs,
-            history: [record, ...state.history.filter((h) => h.id !== record.id)].slice(0, 20),
-            route: "result",
-          }));
+          if (!current || current.isSpectator || current.ended) return;
+          const gen = sessionGeneration,
+            tok = get().authToken;
+          const seat = current.mode === "solo_mirror" ? current.activeSeat : undefined;
+          void apiClient
+            .concedeMatch(current.matchId, seat)
+            .then(({ result }) => {
+              if (isSessionCurrent(gen, tok) && get().lastResult?.matchId !== result.matchId)
+                applyRemoteBattleResult(result);
+            })
+            .catch(() => {
+              if (isSessionCurrent(gen, tok))
+                void refreshBoard(current.matchId, seat).catch(() =>
+                  set({ matchError: "未能确认投降，请检查连接。" }),
+                );
+            });
         },
 
         clearActiveMatch: () => {
           leaveSpectateChannelIfActive();
-          dojoTransport.clear();
           remoteClient.setReconnectContext({ matchId: null, spectateRoomCode: null });
           set({
             activeMatch: null,
@@ -2635,19 +2399,16 @@ export const useDojoStore = create<DojoStoreState>()(
       };
     },
     {
-      name: "open-poke-dojo-client-v1",
+      name: "open-poke-dojo-client-" + catalog.catalogNamespace,
       partialize: (state) => ({
         authToken: state.authToken,
         onlineMatchId: state.onlineMatchId,
         account: state.account,
-        decks: state.decks,
-        editingDeckId: state.editingDeckId,
-        friends: state.friends,
-        friendRequests: state.friendRequests,
-        history: state.history,
+        contentVersion: catalog.contentVersion,
       }),
       merge: (persistedState, currentState) => {
         const clean = sanitizePersistedSlice(persistedState);
+        if (!clean.authToken) return currentState;
         const restoredRoute: AppRoute = clean.account.loggedIn
           ? clean.account.onboarded
             ? "home"

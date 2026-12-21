@@ -33,8 +33,16 @@ test("identity, match modes and room codes", () => {
 test("deck CRUD and results reject extra fields", () => {
   const { id, name, format, cards } = PRESET_DECKS[0]!;
   const deck = wire.CreateDeckRequestSchema.parse({ name, format, cards });
-  wire.DeckRecordSchema.parse({ ...deck, id, owner: "#OPD-1234" });
-  wire.UpdateDeckRequestSchema.parse({ id, name });
+  wire.DeckRecordSchema.parse({
+    ...deck,
+    id,
+    owner: "#OPD-1234",
+    catalogNamespace: "verification",
+    contentVersion: "verification",
+    revision: 1,
+  });
+  wire.UpdateDeckRequestSchema.parse({ id, name, expectedRevision: 1 });
+  expect(wire.UpdateDeckRequestSchema.safeParse({ id, name }).success).toBe(false);
   wire.DeleteDeckRequestSchema.parse({ id });
   expect(
     wire.CreateDeckRequestSchema.safeParse({ ...deck, cards: [{ printId: 1, count: 0 }] }).success,
@@ -118,8 +126,9 @@ test("bundle audit includes missing evolution, duplicate slots, costs, deck size
   mon.attacks.push(mon.attacks[0]!);
   trainer.effect.push({ kind: "pay_discard_cost", count: 1 });
   c.unresolvedCombinations = [[lookup(c, 32003).definitionId, lookup(c, 12713).definitionId]];
-  const errors = audit(c, [...PRESET_DECKS, { ...PRESET_DECKS[0]!, cards: [] }]).errors;
-  for (const kind of ["slots", "evolution", "deck", "cost", "combination"])
+  const { errors, blockedPairs } = audit(c, [...PRESET_DECKS, { ...PRESET_DECKS[0]!, cards: [] }]);
+  expect(blockedPairs).toContain(PRESET_DECKS[0]!.id + "/" + PRESET_DECKS[1]!.id);
+  for (const kind of ["slots", "evolution", "deck", "cost"])
     expect(
       errors.some((e) => e.startsWith(kind)),
       kind,

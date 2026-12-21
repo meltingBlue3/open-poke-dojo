@@ -66,12 +66,18 @@ export function runTestHandStats(
   trials: number,
   goingFirst = true,
 ) {
+  return testHandStats(trials, (i) => simulateTestHand(deck, content, seed + i, goingFirst));
+}
+export function testHandStats(
+  trials: number,
+  deal: (i: number) => ReturnType<typeof dealTestHand>,
+) {
   if (!Number.isSafeInteger(trials) || trials < 1) throw Error("invalid trials");
   let mandatory = 0,
     hits = 0,
     basics = 0;
   for (let i = 0; i < trials; i++) {
-    const s = simulateTestHand(deck, content, seed + i, goingFirst);
+    const s = deal(i);
     mandatory += Number(s.isMandatoryMulligan);
     hits += Number(s.hasOrdinaryBasic);
     basics += s.basicIndices.length;

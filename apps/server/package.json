@@ -29,7 +29,6 @@
   "scripts": {
     "dev": "tsx src/main.ts --verification",
     "start": "node dist/main.js",
-    "start:rehearsal": "node dist/rehearsal-main.js",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   }

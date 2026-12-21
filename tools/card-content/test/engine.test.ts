@@ -1,10 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import {
-  locateNativeStep,
-  materializeVerificationBundle,
-  parseCandidate,
-} from "@open-poke-dojo/cards";
+import { readContentJson, packageRules } from "@open-poke-dojo/cards";
 import {
   advanceMatch,
   createMatch,
@@ -20,20 +16,23 @@ import {
   type Decision,
   type Action,
 } from "@open-poke-dojo/engine";
-import { freezeCandidate, sha256 } from "../src/index.js";
+import { buildPackage, readPackage, sha256 } from "../src/index.js";
 
-const files = freezeCandidate({
-  authoring: readFileSync(new URL("../examples/authoring.json", import.meta.url)),
-  source: {
-    kind: "fixture",
-    bytes: readFileSync(new URL("../examples/source.json", import.meta.url)),
-  },
-});
-const candidate = parseCandidate(files, sha256);
+const candidate = readPackage(
+  buildPackage(
+    readContentJson(
+      readFileSync(new URL("../examples/starter.json", import.meta.url)),
+      "authoring",
+    ),
+    sha256,
+  ),
+  sha256,
+);
 const permutation = (n = 60) => Array.from({ length: n }, (_, i) => i);
 const deck = () => [209, ...Array<number>(59).fill(1)];
 function config(A = deck(), extra: (number[] | boolean)[] = []): MatchConfig {
-  const { content, rules } = materializeVerificationBundle(files, sha256);
+  const { content, format } = candidate;
+  const rules = { ...packageRules, format };
   return {
     matchId: "isolated-profile",
     decks: { A, B: deck() },
@@ -81,7 +80,7 @@ function hand(s: MatchState, seat: SeatId, id: number) {
 test("CP24 the compiled 209 + 1 finish in six turns, five attacks and two attachments", () => {
   const cfg = config();
   let s = open(cfg);
-  expect(s.manifest.cardSetVersion).toBe(candidate.header.candidateDigest);
+  expect(s.manifest.cardSetVersion).toBe(candidate.content.version);
   expect(Object.keys(s.instances)).toHaveLength(120);
   for (let turn = 1; turn <= 6; turn++) {
     if (turn <= 2) s = act(s, { kind: "attach", card: hand(s, s.current, 1), target: 0 });
@@ -193,15 +192,9 @@ test.each([false, true])(
     expect(ledger(paid)).toEqual([2, 20, 2, 1, 35]);
     const frame = paid.stack.at(-1)!;
     expect(frame.locals[0]!.paidCards).toHaveLength(2);
-    expect(locateNativeStep(candidate, cost).stepId).toBe("pay");
-    expect(locateNativeStep(candidate, paid)).toMatchObject({
-      stepId: "search",
-      slotRevision: "1",
-      callSiteId: "native.search",
-      definitionRevision: "1",
-      slotKey: "881:T:1",
-      memberId: "T0297.2",
-    });
+    const paying = cost.stack.at(-1)!;
+    expect(paying.nodes[paying.stepIndex]?.kind).toBe("pay_discard_cost");
+    expect(frame.nodes[frame.stepIndex]?.kind).toBe("search_deck");
     for (const changed of [
       { ...paid, stack: [{ ...frame, nodes: [...frame.nodes].reverse() }] },
       { ...paid, stack: [{ ...frame, sourceCards: [] }] },
@@ -209,7 +202,7 @@ test.each([false, true])(
       { ...paid, staging: [] },
       { ...paid, manifest: { ...paid.manifest, cardSetVersion: "different" } },
     ])
-      expect(() => locateNativeStep(candidate, changed)).toThrow();
+      expect(restoreMatch(changed, cfg).status).toBe("invalid");
     const restored = restoreMatch(JSON.parse(JSON.stringify(paid)), cfg);
     if (restored.status !== "restored") throw Error("failed recovery");
     expect(ownPrompt(restored.state)).toEqual(ownPrompt(paid));

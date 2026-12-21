@@ -1,17 +1,24 @@
-// Keep the entire Stage 4 graph (including local storage and art aliases)
-// out of builds that have no explicit verification purpose.
-if (
-  import.meta.env.MODE === "verification" ||
-  (import.meta.env.DEV && import.meta.env.MODE === "development")
-) {
-  void import("./verificationApp");
-} else if (import.meta.env.MODE === "rehearsal") {
-  void import("./rehearsal/main");
-} else {
-  const root = document.getElementById("root");
-  if (root) {
-    const status = document.createElement("main");
-    status.textContent = "暂无已批准的卡牌内容包，暂时无法开始对局。";
-    root.append(status);
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { setCardArtResolver } from "@open-poke-dojo/ui";
+import { apiClient } from "./services/apiClient";
+import { installCatalog } from "./services/catalog";
+import { catalogImage } from "./cardImages";
+import "./index.css";
+
+async function boot(root: HTMLElement) {
+  try {
+    installCatalog(await apiClient.catalog());
+    if (import.meta.env.VITE_CARD_ART_ROOT || import.meta.env.VITE_CARD_ART_BASE_URL)
+      setCardArtResolver(catalogImage);
+    const { App } = await import("./App");
+    createRoot(root).render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    );
+  } catch {
+    root.textContent = "无法加载卡牌目录，请检查服务连接后刷新页面。";
   }
 }
+void boot(document.getElementById("root")!);

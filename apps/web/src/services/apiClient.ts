@@ -1,6 +1,8 @@
 import type { DeckCardEntry, Format } from "@open-poke-dojo/cards";
 import type { SeatId } from "@open-poke-dojo/engine";
 import type {
+  PublicCatalog,
+  MirrorRequest,
   BattleAck,
   BattleViewEnvelope,
   ClientCommandEnvelope,
@@ -46,6 +48,7 @@ export interface ServerFriendRoom {
 }
 
 export interface ServerMatchMeta {
+  contentVersion: string;
   matchId: string;
   mode: MatchMode;
   format: Format;
@@ -64,6 +67,7 @@ export interface ServerMatchMeta {
 }
 
 export interface ServerMatchViewResponse {
+  faces?: PublicCatalog["cards"];
   matchMeta: ServerMatchMeta;
   envelope: BattleViewEnvelope;
   result?: MatchResultSummary;
@@ -75,6 +79,7 @@ export interface ServerHistoryItem extends ServerMatchMeta {
 }
 
 export interface ServerReplayResponse {
+  faces?: PublicCatalog["cards"];
   matchMeta: ServerMatchMeta & { reason: string };
   result: MatchResultSummary;
   timeline: ReplayTurnSummary[];
@@ -213,6 +218,7 @@ async function request<T>(
 }
 
 export const apiClient = {
+  catalog: () => request<PublicCatalog>("/api/catalog", { auth: false }),
   // Auth & Profile
   register(email: string, password: string): Promise<AuthResponsePayload> {
     return request<AuthResponsePayload>("/api/auth/register", {
@@ -249,9 +255,7 @@ export const apiClient = {
     });
   },
 
-  onboardingStep2(body: {
-    deckId: "deck-charizard-ex" | "deck-gardevoir-ex" | "deck-iron-thorns-ex";
-  }): Promise<TrainerProfile> {
+  onboardingStep2(body: { deckId?: string }): Promise<TrainerProfile> {
     return request<TrainerProfile>("/api/onboarding/step2", {
       method: "POST",
       body,
@@ -268,6 +272,7 @@ export const apiClient = {
   },
 
   // Decks
+  restorePresets: () => request("/api/decks/presets", { method: "POST" }),
   listDecks(): Promise<DeckRecord[]> {
     return request<DeckRecord[]>("/api/decks");
   },
@@ -281,7 +286,9 @@ export const apiClient = {
 
   updateDeck(
     id: string,
-    patch: Partial<{ name: string; format: Format; cards: DeckCardEntry[] }>,
+    patch: Partial<{ name: string; format: Format; cards: DeckCardEntry[] }> & {
+      expectedRevision: number;
+    },
   ): Promise<DeckRecord> {
     return request<DeckRecord>(`/api/decks/${encodeURIComponent(id)}`, {
       method: "PATCH",
@@ -349,6 +356,11 @@ export const apiClient = {
   },
 
   // Matches & Replays
+  startMirror: (body: MirrorRequest) =>
+    request<ServerMatchViewResponse & { matchId: string }>("/api/matches/mirror", {
+      method: "POST",
+      body,
+    }),
   startAiMatch(body: {
     deckId: string;
     format: Format;
@@ -372,20 +384,29 @@ export const apiClient = {
     return request<{ history: ServerHistoryItem[] }>("/api/matches/history");
   },
 
-  getMatchView(matchId: string): Promise<ServerMatchViewResponse> {
-    return request<ServerMatchViewResponse>(`/api/matches/${encodeURIComponent(matchId)}/view`);
+  getMatchView(matchId: string, seat?: SeatId): Promise<ServerMatchViewResponse> {
+    return request<ServerMatchViewResponse>(
+      `/api/matches/${encodeURIComponent(matchId)}/view${seat ? "?as=" + seat : ""}`,
+    );
   },
 
-  submitMatchCommand(matchId: string, command: ClientCommandEnvelope): Promise<BattleAck> {
-    return request<BattleAck>(`/api/matches/${encodeURIComponent(matchId)}/commands`, {
-      method: "POST",
-      body: command,
-    });
+  submitMatchCommand(
+    matchId: string,
+    command: ClientCommandEnvelope,
+    seat?: SeatId,
+  ): Promise<BattleAck> {
+    return request<BattleAck>(
+      `/api/matches/${encodeURIComponent(matchId)}/commands${seat ? "?as=" + seat : ""}`,
+      {
+        method: "POST",
+        body: command,
+      },
+    );
   },
 
-  concedeMatch(matchId: string): Promise<{ result: MatchResultSummary }> {
+  concedeMatch(matchId: string, seat?: SeatId): Promise<{ result: MatchResultSummary }> {
     return request<{ result: MatchResultSummary }>(
-      `/api/matches/${encodeURIComponent(matchId)}/concede`,
+      `/api/matches/${encodeURIComponent(matchId)}/concede${seat ? "?as=" + seat : ""}`,
       {
         method: "POST",
       },

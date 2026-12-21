@@ -10,7 +10,7 @@ import {
   decks,
   type DojoDatabase,
 } from "@open-poke-dojo/database";
-import type { PresetDeck } from "@open-poke-dojo/cards";
+import { presetId, type ContentProvider } from "../content.js";
 import { TrainerProfileSchema, AuthResponseSchema } from "@open-poke-dojo/protocol";
 import { fail } from "./failure.js";
 export { fail };
@@ -29,7 +29,10 @@ export function profile(p: typeof trainerProfiles.$inferSelect, guest: boolean) 
   });
 }
 export type Identity = { userId: string; trainerId: string; nickname: string; guest: boolean };
-export function authService({ db }: DojoDatabase, presets: readonly PresetDeck[] = []) {
+export function authService(
+  { db }: DojoDatabase,
+  { catalog: { presets, contentVersion, catalogNamespace } }: ContentProvider,
+) {
   async function issue(userId: string) {
     const token = randomBytes(32).toString("base64url");
     await db
@@ -107,7 +110,9 @@ export function authService({ db }: DojoDatabase, presets: readonly PresetDeck[]
             await tx.insert(decks).values(
               presets.map((d) => ({
                 ...d,
-                id: id + "-" + d.id,
+                id: presetId(id, contentVersion, d.id),
+                contentVersion,
+                catalogNamespace,
                 ownerUserId: id,
                 ownerTrainerId: trainerId,
               })),

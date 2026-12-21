@@ -14,9 +14,18 @@ export const validateDeck = (deck: number[], content: MatchContentBundle) =>
   check(deck, content, standardRuleset);
 
 import { isBasic, lookup } from "@open-poke-dojo/engine";
-export function validateDeckForFormat(
+export function summarizeDeck(
   entries: { printId: number; count: number }[],
-  content: MatchContentBundle,
+  facts: (printId: number) =>
+    | {
+        name: string;
+        category: string;
+        formats?: string[] | undefined;
+        basic?: boolean | undefined;
+        setup?: string | undefined;
+        ruleTags?: string[] | undefined;
+      }
+    | undefined,
   rules: MatchRuleset,
   format: "standard" | "expanded",
 ) {
@@ -30,7 +39,6 @@ export function validateDeckForFormat(
     noOrdinaryBasic = true,
     valid = true;
   const counts = new Map<string, number>(),
-    ids: number[] = [],
     aces: number[] = [];
   for (const { printId: id, count } of entries) {
     if (!Number.isSafeInteger(count) || count < 1) {
@@ -38,14 +46,13 @@ export function validateDeckForFormat(
       continue;
     }
     totalCards += count;
-    const print = content.prints[id];
-    if (!print || !lookup(content, id)) {
+    const d = facts(id);
+    if (!d) {
       missingCards.push(id);
       continue;
     }
-    const d = lookup(content, id);
-    if (!print.formats?.includes(format)) formatViolations.push(id);
-    if (isBasic(d) && !d.setup) noOrdinaryBasic = false;
+    if (!d.formats?.includes(format)) formatViolations.push(id);
+    if (d.category === "pokemon" && d.basic && !d.setup) noOrdinaryBasic = false;
     if (d.ruleTags?.includes("radiant")) radiant.push(id, ...(count > 1 ? [id] : []));
     if (d.ruleTags?.includes("ace_spec")) aces.push(id, ...(count > 1 ? [id] : []));
     if (d.category !== "energy" || !d.basic || d.ruleTags?.includes("prism_star")) {
@@ -54,7 +61,6 @@ export function validateDeckForFormat(
       if (n > rules.copyLimit) copyViolations.push(d.name);
       if (n > 1 && d.ruleTags?.includes("prism_star")) prismStarViolations.push(d.name);
     }
-    if (totalCards <= rules.deckSize) ids.push(...Array<number>(count).fill(id));
   }
   if (aces.length > 1) aceSpecViolations.push(...aces);
   return {
@@ -62,7 +68,12 @@ export function validateDeckForFormat(
       valid &&
       totalCards === rules.deckSize &&
       !formatViolations.length &&
-      check(ids, content, { ...rules, format }),
+      !missingCards.length &&
+      !noOrdinaryBasic &&
+      !copyViolations.length &&
+      !prismStarViolations.length &&
+      !aceSpecViolations.length &&
+      radiant.length <= 1,
     totalCards,
     missingCards,
     copyViolations,
@@ -73,6 +84,42 @@ export function validateDeckForFormat(
     noOrdinaryBasic,
   };
 }
+export function validateDeckForFormat(
+  entries: { printId: number; count: number }[],
+  content: MatchContentBundle,
+  rules: MatchRuleset,
+  format: "standard" | "expanded",
+) {
+  const result = summarizeDeck(
+    entries,
+    (id) => {
+      const print = content.prints[id];
+      if (!print) return;
+      const card = lookup(content, id);
+      if (!card) return;
+      return {
+        name: card.name,
+        category: card.category,
+        formats: print.formats,
+        setup: card.setup,
+        ruleTags: card.ruleTags,
+        basic: card.category === "energy" ? card.basic : isBasic(card),
+      };
+    },
+    rules,
+    format,
+  );
+  return {
+    ...result,
+    legal:
+      result.legal &&
+      check(
+        entries.flatMap(({ printId, count }) => Array<number>(count).fill(printId)),
+        content,
+        { ...rules, format },
+      ),
+  };
+}
 export type * from "./admission/types.js";
 export { assessDeck } from "./admission/deck.js";
-export { assessPair, publicPairDecision } from "./admission/pair.js";
+export { materialize, assessPair, publicPairDecision } from "./admission/pair.js";

@@ -12,7 +12,7 @@ import {
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createDatabase, sql, type DojoDatabase } from "../src/index.js";
+import { createDatabase, type DojoDatabase } from "../src/index.js";
 
 async function freePort() {
   const socket = createServer();
@@ -71,32 +71,14 @@ export async function temporaryPostgres() {
     );
     invoke("pg_ctl", ["start", "-D", data, "-w", "-l", log]);
     running = true;
-    const secrets = new Map([["opd_owner", password]]);
-    function url(name: string, user = "opd_owner") {
-      if (!secrets.has(user)) throw Error("Unprovisioned local role");
-      return (
-        "postgresql://" +
-        user +
-        ":" +
-        secrets.get(user) +
-        "@127.0.0.1:" +
-        port +
-        "/postgres?application_name=" +
-        name
-      );
+    function url(name: string) {
+      return `postgresql://opd_owner:${password}@127.0.0.1:${port}/postgres?application_name=${name}`;
     }
     return {
       url,
       close,
-      async createRole(db: DojoDatabase, user: "opd_reader" | "opd_publisher" | "opd_auditor") {
-        const secret = randomBytes(24).toString("hex");
-        await db.db.execute(
-          sql`create role ${sql.identifier(user)} login password '${sql.raw(secret)}'`,
-        );
-        secrets.set(user, secret);
-      },
-      async connect(name: string, user?: string) {
-        const db = await createDatabase({ connectionString: url(name, user) });
+      async connect(name: string) {
+        const db = await createDatabase({ connectionString: url(name) });
         connections.push(db);
         return db;
       },

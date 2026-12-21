@@ -1,6 +1,6 @@
-import { type CardCatalogEntry, type DeckCardEntry, type Format } from "@open-poke-dojo/cards";
-import { CARD_CATALOG, standardPlayableContent } from "@open-poke-dojo/cards/verification";
-import { standardRuleset, validateDeckForFormat } from "@open-poke-dojo/rules";
+import type { CardCatalogEntry, DeckCardEntry, Format } from "@open-poke-dojo/cards/client";
+import { CARD_CATALOG } from "../services/catalog";
+import { standardRuleset, summarizeDeck } from "@open-poke-dojo/rules";
 
 export interface DeckBreakdown {
   total: number;
@@ -53,7 +53,7 @@ export function getDeckBreakdown(cards: DeckCardEntry[]): DeckBreakdown {
     if (coverCards.length === 3) break;
   }
   while (coverCards.length < 3) {
-    const fallback = CARD_CATALOG[32003] ?? Object.values(CARD_CATALOG)[0]!;
+    const fallback = candidates[0] ?? Object.values(CARD_CATALOG)[0]!;
     coverCards.push(fallback);
   }
 
@@ -70,8 +70,9 @@ export function getDeckBreakdown(cards: DeckCardEntry[]): DeckBreakdown {
 }
 
 export function checkDeckLegality(cards: DeckCardEntry[], format: Format) {
-  const result = validateDeckForFormat(cards, standardPlayableContent, standardRuleset, format);
+  const result = summarizeDeck(cards, (id) => CARD_CATALOG[id], standardRuleset, format);
   const reasons: string[] = [];
+  if (result.missingCards.length) reasons.push("含当前目录不可用卡牌");
   if (result.totalCards !== 60) {
     reasons.push(`卡组需恰好 60 张（当前 ${result.totalCards} 张）`);
   }

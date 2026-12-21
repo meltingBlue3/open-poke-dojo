@@ -1,0 +1,112 @@
+import { expect, test, type Page } from "@playwright/test";
+import { completePreMatchToBattle } from "./board";
+test.use({ baseURL: "http://127.0.0.1:4174" });
+async function enter(page: Page) {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "open-poke-dojo-client-verification",
+      JSON.stringify({ state: { authToken: "wrong", decks: [{ name: "历史验证卡组" }] } }),
+    ),
+  );
+  await page.goto("/");
+  await page.getByTestId("guest-entry-btn").click();
+  await page.getByTestId("onboard-nickname-input").fill("卡组测试员");
+  await page.getByTestId("onboard-next-btn").click();
+  await page.getByTestId("starter-deck-sample-plain").click();
+  await page.getByTestId("onboard-finish-btn").click();
+  await expect(page.getByTestId("dojo-practice-stats")).toBeVisible();
+  await expect(page.getByText("历史验证卡组")).toHaveCount(0);
+}
+test("packaged catalog supports ordered shares, rejects foreign codes and deals public test hands", async ({
+  page,
+}) => {
+  await enter(page);
+  await page.getByTestId("nav-decks").click();
+  await page.getByTitle("导出代码").first().click();
+  const code = await page.getByLabel("卡组代码", { exact: true }).inputValue();
+  expect(code).toMatch(/^OPD2-/u);
+  await page.getByLabel("关闭导出").click();
+  await page.getByTestId("import-deck-open-btn").click();
+  const field = page.getByPlaceholder("粘贴 OPD2-... 卡组代码");
+  await field.fill("OPD1-209x1-1x59");
+  await page.getByText("确认导入", { exact: true }).click();
+  await expect(page.getByText(/卡组代码无效/)).toBeVisible();
+  await field.fill(code);
+  await page.getByText("确认导入", { exact: true }).click();
+  await expect(page.getByTestId("builder-legality-status")).toContainText("60/60");
+  await page.getByTestId("open-test-hand-btn").click();
+  await expect(page.getByTestId("test-hand-count")).toHaveText("7");
+  await page.getByTestId("test-hand-draw-one-btn").click();
+  await expect(page.getByTestId("test-hand-count")).toHaveText("8");
+  await page.getByTestId("test-hand-prize-toggle-btn").click();
+  await expect(page.getByTestId("test-hand-prizes").locator("[data-card-print-id]")).toHaveCount(6);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+});
+async function submit(page: Page, id: string) {
+  const [response] = await Promise.all([
+    page.waitForResponse((r) => r.url().includes("/commands?as=")),
+    page.getByTestId(id).click(),
+  ]);
+  expect((await response.json()).status).toBe("accepted");
+}
+test("package mirror retries a lost start, resumes on reload and ends after five attacks", async ({
+  page,
+}) => {
+  await enter(page);
+  const starts: string[] = [],
+    leaks: string[] = [];
+  await page.route("**/api/matches/mirror", async (route) => {
+    const response = await route.fetch();
+    const data = await response.json();
+    starts.push(data.matchId);
+    expect(data.envelope.mode).toBe("solo_mirror");
+    if (starts.length === 1) await route.abort("failed");
+    else await route.fulfill({ response });
+  });
+  page.on("response", async (r) => {
+    if (r.ok() && r.url().includes("/api/matches/")) {
+      const text = await r.text().catch(() => "");
+      if (
+        /"(seed|binding|contentDigest|intentDigest|openingSnapshot|stateSnapshot|definitionId|commitVersion)"\s*:/u.test(
+          text,
+        )
+      )
+        leaks.push(r.url());
+    }
+  });
+  await page.getByTestId("home-mode-solo_mirror").click();
+  await page.getByTestId("solo-focus-B").click();
+  await page.getByTestId("lobby-deck-sample-plain").click();
+  await page.getByTestId("launch-match-btn").click();
+  await completePreMatchToBattle(page, true, true);
+  expect(starts).toHaveLength(2);
+  expect(starts[0]).toBe(starts[1]);
+  const board = page.getByTestId("battle-screen");
+  for (let turn = 1; turn <= 6; turn++) {
+    await expect(board).toHaveAttribute("data-battle-turn", String(turn));
+    await expect(page.getByTestId("pass-turn-btn")).toBeEnabled();
+    if (turn <= 2) {
+      await page.getByTestId("player-hand").locator('[data-card-print-id="1"]').last().click();
+      await submit(page, "action-target-attach-0");
+      await expect(page.getByTestId("pass-turn-btn")).toBeEnabled();
+    }
+    if (turn === 2) {
+      await page.reload();
+      await expect(board).toHaveAttribute("data-battle-turn", "2");
+      await expect(page.getByTestId("pass-turn-btn")).toBeEnabled();
+    }
+    if (turn === 1) await submit(page, "pass-turn-btn");
+    else {
+      await page.locator('[data-field-slot="0"] [data-card-print-id]').click();
+      await submit(page, "attack-btn-slot.bite");
+    }
+  }
+  await submit(page, "prize-slot-btn-0");
+  await expect(page.getByTestId("result-screen")).toBeVisible();
+  expect(leaks).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+});

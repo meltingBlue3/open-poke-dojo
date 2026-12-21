@@ -4,7 +4,7 @@ import { MotionConfig } from "motion/react";
 import { dojoQueryClient } from "./services/queries";
 import { useDojoStore } from "./services/dojoStore";
 import { BattleSessionContext } from "./services/battleSession";
-import { verificationCatalog } from "./services/verificationCatalog";
+import { CARD_CATALOG } from "./services/catalog";
 import { AppShell } from "./components/AppShell";
 import { LoginScreen } from "./screens/LoginScreen";
 import { OnboardScreen } from "./screens/OnboardScreen";
@@ -19,10 +19,12 @@ import { GalleryScreen } from "./screens/GalleryScreen";
 import { FriendsScreen } from "./screens/FriendsScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
 
-function VerificationBoard() {
+function BattleBoard() {
   const state = useDojoStore();
   return (
-    <BattleSessionContext.Provider value={{ ...state, catalog: verificationCatalog }}>
+    <BattleSessionContext.Provider
+      value={{ ...state, catalog: state.activeMatch?.faces ?? CARD_CATALOG }}
+    >
       {state.route === "prematch" ? <PreMatchScreen /> : <BattleScreen />}
     </BattleSessionContext.Provider>
   );
@@ -47,7 +49,7 @@ function RouteView() {
       return <PlayLobbyScreen />;
     case "prematch":
     case "battle":
-      return <VerificationBoard />;
+      return <BattleBoard />;
     case "result":
       return <ResultScreen />;
     case "decks":

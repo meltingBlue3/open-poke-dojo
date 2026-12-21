@@ -9,13 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Stage 7.1 第四批新增[隔离开局绑定和恢复演练](docs/how-to/rehearse-card-releases.md#bound)。同号请求复用已持久化的初始材料，换版后按原绑定重建对局。旧版损坏时暂停受影响的活动对局。正式入口仍关闭。
-
-- Stage 7.1 第三批新增[内容包发布演练](docs/how-to/rehearse-card-releases.md)。按库和范围验签，支持原子换版、停止、撤回和按原激活记录读取。数据库升级增加基线核对和迁移摘要。演练不会开放正式对战。
-
-- Stage 7.1 第二批支持[独立验证、跨进程证据复验和双边准入](docs/how-to/build-card-content.md#independent)。新增支付实体、短暂投影差异、授权修订和三方取得条件反例。正式入口保持关闭。
-
-- Stage 7.1 新增[离线内容包工具](docs/how-to/build-card-content.md)，支持按指定回执核查来源、冻结候选、校验规范字节和验证记录。三张隔离样本可执行私有检索与六回合单局。
+- Stage 7.1 [内容包构建](docs/how-to/build-card-content.md)改用 Git 评审的版本化 JSON，验证卡池与内容包共用主应用。保留清洗对账、双边准入和独立开局快照。
+- 本地开发和测试使用空库重建。旧版发布与演练迁移由 `0001_content_packages.sql` 取代。详见[开局与恢复](docs/explanation/stage-7-1-content-packages.md)。
 
 - 建立项目初始文档体系（遵循 Diátaxis 四象限、SSoT、Docs-as-Code 与人机双受众渐进式披露原则）。
 - 新增仓库治理与入口文档：`README.md`、`AGENTS.md`、`CONTEXT.md`、`CONTRIBUTING.md`、`SECURITY.md` 与 `.github/PULL_REQUEST_TEMPLATE.md`。

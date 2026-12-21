@@ -1,3 +1,4 @@
+import { verificationProvider } from "../src/content.js";
 import { io, type Socket } from "socket.io-client";
 import { it, expect, vi } from "vitest";
 import { eq, sessions, createDatabase, matchCommands } from "@open-poke-dojo/database";
@@ -13,8 +14,8 @@ async function fixture(server: DojoServer) {
     a = await player(server, url),
     b = await player(server, url),
     c = await player(server, url);
-  const auth = authService(server.db),
-    store = platform(server.db, new Presence());
+  const auth = authService(server.db, server.provider),
+    store = platform(server.db, new Presence(), server.provider);
   async function member(p: Player) {
     return store.playable(await auth.resolve(p.token), selection.deckId, "standard");
   }
@@ -24,7 +25,7 @@ async function fixture(server: DojoServer) {
 it("keeps sealed submissions silent and recovers a lost response after a private search commits", async () => {
   let lose = false;
   const server = await createDojoServer({
-    contentMode: "verification",
+    provider: await verificationProvider(),
     afterCommitHook() {
       if (lose) {
         lose = false;
@@ -81,8 +82,8 @@ it("keeps sealed submissions silent and recovers a lost response after a private
 });
 it("does not claim a writer lease on a second coordinator read and disconnects expired sessions", async () => {
   const db = await createDatabase(),
-    one = await createDojoServer({ contentMode: "verification", db }),
-    two = await createDojoServer({ contentMode: "verification", db });
+    one = await createDojoServer({ provider: await verificationProvider(), db }),
+    two = await createDojoServer({ provider: await verificationProvider(), db });
   try {
     const { a, b, c, member } = await fixture(one);
     const id = await one.coordinator.start(await member(a), await member(b), {
@@ -119,12 +120,12 @@ it("does not claim a writer lease on a second coordinator read and disconnects e
 it("restarts clocks on boot before any incoming request", async () => {
   const db = await createDatabase(),
     options = { db, timerConfig: { initialTimerSec: 2, tickIntervalMs: 50 } };
-  let server = await createDojoServer({ ...options, contentMode: "verification" });
+  let server = await createDojoServer({ ...options, provider: await verificationProvider() });
   try {
     const { a, b } = await fixture(server);
     const id = await pair(a, b);
     await server.close();
-    server = await createDojoServer({ ...options, contentMode: "verification" });
+    server = await createDojoServer({ ...options, provider: await verificationProvider() });
     await vi.waitFor(
       async () =>
         expect((await server.coordinator.repo.getMatchReplay(id)).result?.reason).toBe("timeout"),
@@ -136,7 +137,7 @@ it("restarts clocks on boot before any incoming request", async () => {
   }
 });
 it("invalidates pending joins and reserves a participant only once", async () => {
-  const server = await createDojoServer({ contentMode: "verification" });
+  const server = await createDojoServer({ provider: await verificationProvider() });
   try {
     const { a, b, c, member, store } = await fixture(server);
     const queue = new Queue(store, server.coordinator);
@@ -179,7 +180,7 @@ it("invalidates pending joins and reserves a participant only once", async () =>
   }
 });
 it("permits authenticated PATCH and DELETE preflight", async () => {
-  const server = await createDojoServer({ contentMode: "verification" });
+  const server = await createDojoServer({ provider: await verificationProvider() });
   try {
     for (const [url, method] of [
       ["/api/profile", "PATCH"],
@@ -204,7 +205,7 @@ it("permits authenticated PATCH and DELETE preflight", async () => {
 
 it("allows automatic transport reconnection and restores spectator access from PostgreSQL", async () => {
   const db = await createDatabase();
-  let server = await createDojoServer({ contentMode: "verification", db });
+  let server = await createDojoServer({ provider: await verificationProvider(), db });
   let watcher: Socket | undefined;
   try {
     const { a, b, c, member } = await fixture(server);
@@ -223,7 +224,7 @@ it("allows automatic transport reconnection and restores spectator access from P
     await once(watcher, "connect");
     const reconnect = once(watcher, "connect");
     await server.close();
-    server = await createDojoServer({ contentMode: "verification", db });
+    server = await createDojoServer({ provider: await verificationProvider(), db });
     await server.listen(port);
     await reconnect;
     const roomCode = "321-654";

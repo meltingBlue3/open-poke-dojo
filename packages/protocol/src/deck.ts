@@ -9,8 +9,20 @@ export const ValidateDeckRequestSchema = z.strictObject({
   cards: DeckCardEntrySchema.array().max(60).refine(validDraft),
 });
 export const CreateDeckRequestSchema = ValidateDeckRequestSchema.extend({ name: Id.max(64) });
-export const UpdateDeckRequestSchema = CreateDeckRequestSchema.partial().extend({ id: Id });
-export const DeckRecordSchema = CreateDeckRequestSchema.extend({ id: Id, owner: TrainerIdSchema });
+export const Revision = z.number().int().positive().max(2147483647);
+export const CatalogScopeSchema = z.strictObject({
+  catalogNamespace: z.enum(["verification", "package"]),
+  contentVersion: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u),
+});
+export const UpdateDeckRequestSchema = CreateDeckRequestSchema.partial().extend({
+  id: Id,
+  expectedRevision: Revision,
+});
+export const DeckRecordSchema = CreateDeckRequestSchema.merge(CatalogScopeSchema).extend({
+  id: Id,
+  owner: TrainerIdSchema,
+  revision: Revision,
+});
 export const ImportDeckRequestSchema = z.strictObject({ code: Id, format: FormatSchema });
 export const ValidateDeckResponseSchema = z.strictObject({
   legal: z.boolean(),

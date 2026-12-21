@@ -61,11 +61,33 @@ export default defineConfig({
   webServer: [
     {
       command: "node ../server/dist/main.js",
+      url: "http://127.0.0.1:3002/api/health",
+      env: {
+        PORT: "3002",
+        HOST: "127.0.0.1",
+        OPD_CONTENT_MODE: "",
+        OPD_CONTENT_PACKAGE: "../../content/packages/sample-1.json",
+        DATABASE_URL: "",
+        PGLITE_DATA_DIR: "",
+      },
+      timeout: 60000,
+    },
+    {
+      command: "pnpm exec vite preview --host 127.0.0.1 --port 4174 --strictPort",
+      url: "http://127.0.0.1:4174",
+      env: { VITE_PROXY_TARGET: "http://127.0.0.1:3002" },
+      timeout: 60000,
+    },
+    {
+      command: "node ../server/dist/main.js",
       url: "http://127.0.0.1:3001/api/health",
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
       env: {
         PORT: "3001",
+        DATABASE_URL: "",
+        PGLITE_DATA_DIR: "",
+        OPD_CONTENT_PACKAGE: "",
         OPD_CONTENT_MODE: "verification",
         HOST: "127.0.0.1",
       },

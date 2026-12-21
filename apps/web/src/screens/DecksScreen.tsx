@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
-import { type Format } from "@open-poke-dojo/cards";
-import { exportDeckCode, parseDeckCode } from "@open-poke-dojo/cards/verification";
+import type { Format } from "@open-poke-dojo/cards/client";
+import { encodeDeckShare } from "@open-poke-dojo/protocol/client";
+import { catalogScope } from "../services/catalog";
+import { apiClient } from "../services/apiClient";
 import { UiIcon } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
 import { useDecksQuery } from "../services/queries";
@@ -80,9 +82,12 @@ export function DecksScreen() {
     window.addEventListener("keydown", dismiss);
     return () => window.removeEventListener("keydown", dismiss);
   }, []);
-  const handleImport = () => {
+  const handleImport = async () => {
     try {
-      const parsed = parseDeckCode(importCode);
+      const { cards: parsed } = await apiClient.importDeck({
+        code: importCode.trim(),
+        format: importFormat,
+      });
       createDeck(importName, importFormat, parsed);
       setImportOpen(false);
       setImportCode("");
@@ -90,7 +95,7 @@ export function DecksScreen() {
       showToast("卡组清单代码导入成功");
       setRoute("builder");
     } catch {
-      setImportError("无效的 OPD1 卡组代码，请检查格式（例如 OPD1-32001x4-...）");
+      setImportError("卡组代码无效，或与当前卡池版本、赛制不匹配");
     }
   };
 
@@ -228,7 +233,14 @@ export function DecksScreen() {
                   title="导出代码"
                   onClick={async () => {
                     try {
-                      setExporting({ name: deck.name, code: exportDeckCode(deck.cards) });
+                      setExporting({
+                        name: deck.name,
+                        code: encodeDeckShare({
+                          ...catalogScope(),
+                          format: deck.format,
+                          cards: deck.cards,
+                        }),
+                      });
                     } catch {
                       showToast("当前卡组内容无法导出代码");
                     }
@@ -325,7 +337,7 @@ export function DecksScreen() {
               gap: 12,
             }}
           >
-            <h3 style={{ margin: 0, fontSize: 17, fontWeight: 900 }}>导入 OPD1 卡组代码</h3>
+            <h3 style={{ margin: 0, fontSize: 17, fontWeight: 900 }}>导入 OPD2 卡组代码</h3>
             <input
               type="text"
               value={importName}
@@ -355,7 +367,7 @@ export function DecksScreen() {
               rows={3}
               value={importCode}
               onChange={(e) => setImportCode(e.target.value)}
-              placeholder="粘贴 OPD1-... 卡组代码"
+              placeholder="粘贴 OPD2-... 卡组代码"
               style={{
                 border: "1px solid var(--line)",
                 borderRadius: 10,

@@ -37,6 +37,7 @@ export interface RemoteEventHandlers {
   onDisconnect?: () => void;
   onQueueMatched?: (payload: QueueMatchedPayload) => void;
   onRoomUpdate?: (room: ServerFriendRoom) => void;
+  onBattleChanged?: (notice: { matchId: string; seat: "A" | "B" }) => void;
   onBattleView?: (envelope: BattleViewEnvelope) => void;
   onBattleAck?: (ack: BattleAck) => void;
   onBattleResult?: (result: MatchResultSummary) => void;
@@ -137,6 +138,7 @@ class RemoteRealtimeClient {
       this.handlers.onRoomUpdate?.(room);
     });
 
+    socket.on("battle:changed", (notice) => this.handlers.onBattleChanged?.(notice));
     socket.on("battle:view", (envelope) => {
       this.handlers.onBattleView?.(envelope);
     });

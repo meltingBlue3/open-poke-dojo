@@ -1,3 +1,4 @@
+import { verificationProvider } from "../src/content.js";
 import { expect, it } from "vitest";
 import {
   createDatabase,
@@ -16,7 +17,7 @@ import { player, pair, play, once, submit, command, acting } from "./helpers.js"
 it("rolls back the entire transition, serializes racing actions, deduplicates by intent and fences writers", async () => {
   let fault = false;
   const server = await createDojoServer({
-    contentMode: "verification",
+    provider: await verificationProvider(),
     beforeCommitHook() {
       if (fault) throw Error("injected");
     },
@@ -106,7 +107,7 @@ it("rolls back the entire transition, serializes racing actions, deduplicates by
 });
 it("recovers a cold match on a fresh server, continues and verifies persisted inputs", async () => {
   const db = await createDatabase();
-  let server = await createDojoServer({ contentMode: "verification", db });
+  let server = await createDojoServer({ provider: await verificationProvider(), db });
   try {
     const url = await server.listen(0),
       a = await player(server, url),
@@ -116,7 +117,7 @@ it("recovers a cold match on a fresh server, continues and verifies persisted in
     const before = (await server.coordinator.repo.getMatchRecord(matchId))!;
     const view = await a.view(matchId);
     await server.close();
-    server = await createDojoServer({ contentMode: "verification", db });
+    server = await createDojoServer({ provider: await verificationProvider(), db });
     const url2 = await server.listen(0),
       a2 = await player(server, url2, a.token),
       b2 = await player(server, url2, b.token);
@@ -153,7 +154,7 @@ it("recovers a cold match on a fresh server, continues and verifies persisted in
   }
 });
 it("quarantines an invalid persisted snapshot without assigning a loss", async () => {
-  const server = await createDojoServer({ contentMode: "verification" });
+  const server = await createDojoServer({ provider: await verificationProvider() });
   try {
     const url = await server.listen(0),
       a = await player(server, url),
@@ -173,7 +174,7 @@ it("quarantines an invalid persisted snapshot without assigning a loss", async (
 });
 it("commits timeout before emitting terminal result", async () => {
   const server = await createDojoServer({
-    contentMode: "verification",
+    provider: await verificationProvider(),
     timerConfig: { initialTimerSec: 1, tickIntervalMs: 50 },
   });
   try {

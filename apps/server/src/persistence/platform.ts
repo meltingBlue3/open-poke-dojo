@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import {
   and,
+  sql,
   eq,
   or,
   asc,
@@ -11,22 +12,29 @@ import {
   type DojoDatabase,
 } from "@open-poke-dojo/database";
 import * as P from "@open-poke-dojo/protocol";
-import {
-  standardPlayableContent,
-  exportDeckCode,
-  PRESET_DECKS,
-} from "@open-poke-dojo/cards/verification";
+import { presetId, type ContentProvider } from "../content.js";
 import { standardRuleset, validateDeckForFormat } from "@open-poke-dojo/rules";
 import { fail, profile, type Identity, type Presence } from "../sessions/auth.js";
-function deckKey(id: string, user: string) {
-  return PRESET_DECKS.some((d) => d.id === id) ? user + "-" + id : id;
-}
-export const validate = (d: Pick<P.DeckRecord, "cards" | "format">) =>
-  P.ValidateDeckResponseSchema.parse(
-    validateDeckForFormat(d.cards, standardPlayableContent, standardRuleset, d.format),
-  );
-function record({ id, name, cards, format, ownerTrainerId: owner }: typeof decks.$inferSelect) {
-  return P.DeckRecordSchema.parse({ id, name, cards, format, owner });
+function record({
+  id,
+  name,
+  cards,
+  format,
+  ownerTrainerId: owner,
+  catalogNamespace,
+  contentVersion,
+  revision,
+}: typeof decks.$inferSelect) {
+  return P.DeckRecordSchema.parse({
+    id,
+    name,
+    cards,
+    format,
+    owner,
+    catalogNamespace,
+    contentVersion,
+    revision,
+  });
 }
 function request({
   id,
@@ -36,13 +44,56 @@ function request({
 }: typeof friendRequests.$inferSelect) {
   return P.FriendRequestSchema.parse({ id, from, to, status });
 }
-export function platform({ db }: DojoDatabase, presence: Presence) {
+export function platform({ db }: DojoDatabase, presence: Presence, provider: ContentProvider) {
+  const { catalog, content } = provider;
+  const { catalogNamespace, contentVersion } = catalog;
+  const scope = { catalogNamespace, contentVersion };
+  const validate = ({ cards, format }: Pick<P.DeckRecord, "cards" | "format">) =>
+    P.ValidateDeckResponseSchema.parse(
+      validateDeckForFormat(cards, content, standardRuleset, format),
+    );
+  const mine = (user: string) =>
+    and(
+      eq(decks.catalogNamespace, catalogNamespace),
+      eq(decks.contentVersion, contentVersion),
+      eq(decks.ownerUserId, user),
+    );
   const owned = (user: string, id: string) =>
     and(
-      eq(decks.catalogNamespace, "legacy_fixture"),
-      eq(decks.ownerUserId, user),
-      eq(decks.id, deckKey(id, user)),
+      mine(user),
+      eq(
+        decks.id,
+        catalog.presets.some((d) => d.id === id) ? presetId(user, contentVersion, id) : id,
+      ),
     );
+  function importCards(code: string, format: P.Format) {
+    try {
+      if (code.startsWith("OPD2-")) {
+        const share = P.decodeDeckShare(code);
+        if (
+          share.catalogNamespace !== catalogNamespace ||
+          share.contentVersion !== contentVersion ||
+          share.format !== format
+        )
+          fail();
+        return share.cards;
+      }
+      if (!provider.legacyImport) fail();
+      if (code.startsWith("OPD1-")) return provider.legacyImport(code);
+      if (code.startsWith("{") || code.startsWith("[")) {
+        const parsed = JSON.parse(code);
+        return P.ValidateDeckRequestSchema.shape.cards.parse(
+          Array.isArray(parsed) ? parsed : parsed.cards,
+        );
+      }
+      return code.split(/[,;\n]+/).map((line) => {
+        const m = /^\s*(\d+)\s*x\s*(\d+)\s*$/i.exec(line) ?? fail();
+        return { printId: Number(m[1]), count: Number(m[2]) };
+      });
+    } catch {
+      fail();
+    }
+  }
   async function deck(user: string, id: string) {
     const [d] = await db.select().from(decks).where(owned(user, id));
     return record(d ?? fail(404));
@@ -68,6 +119,9 @@ export function platform({ db }: DojoDatabase, presence: Presence) {
     if (!(await friends(from)).some((f) => f.trainerId === to)) fail(403);
   }
   return {
+    catalog,
+    validate,
+    importCards,
     deck,
     friend,
     friends,
@@ -84,33 +138,55 @@ export function platform({ db }: DojoDatabase, presence: Presence) {
         .returning();
       return profile(p!, u.guest);
     },
+    async restorePresets(u: Identity) {
+      if (!catalog.presets.length) fail(404);
+      await db
+        .insert(decks)
+        .values(
+          catalog.presets.map((d) => ({
+            ...d,
+            ...scope,
+            id: presetId(u.userId, contentVersion, d.id),
+            ownerUserId: u.userId,
+            ownerTrainerId: u.trainerId,
+          })),
+        )
+        .onConflictDoNothing();
+      return { ok: true };
+    },
     async list(user: string) {
       return (
-        await db
-          .select()
-          .from(decks)
-          .where(and(eq(decks.catalogNamespace, "legacy_fixture"), eq(decks.ownerUserId, user)))
-          .orderBy(asc(decks.updatedAt), asc(decks.id))
+        await db.select().from(decks).where(mine(user)).orderBy(asc(decks.updatedAt), asc(decks.id))
       ).map(record);
     },
-    async save(u: Identity, input: Pick<P.DeckRecord, "cards" | "format" | "name">, id?: string) {
-      const [d] = id
+    async save(
+      u: Identity,
+      input: Pick<P.DeckRecord, "cards" | "format" | "name">,
+      edit?: { id: string; expectedRevision: number },
+    ) {
+      if (
+        !catalog.formats.includes(input.format) ||
+        input.cards.some((c) => !content.prints[c.printId])
+      )
+        fail();
+      const [d] = edit
         ? await db
             .update(decks)
-            .set({ ...input, updatedAt: new Date() })
-            .where(owned(u.userId, id))
+            .set({ ...input, revision: sql`${decks.revision} + 1`, updatedAt: new Date() })
+            .where(and(owned(u.userId, edit.id), eq(decks.revision, edit.expectedRevision)))
             .returning()
         : await db
             .insert(decks)
             .values({
               ...input,
+              ...scope,
               id: randomUUID(),
               ownerUserId: u.userId,
               ownerTrainerId: u.trainerId,
               accentHex: "#9299A3",
             })
             .returning();
-      return record(d ?? fail(404));
+      return record(d ?? fail(409));
     },
     remove(user: string, id: string) {
       return db.transaction(async (tx) => {
@@ -122,14 +198,9 @@ export function platform({ db }: DojoDatabase, presence: Presence) {
               defaultDeckId:
                 (
                   await tx
-                    .select()
+                    .select({ id: decks.id })
                     .from(decks)
-                    .where(
-                      and(
-                        eq(decks.catalogNamespace, "legacy_fixture"),
-                        eq(decks.ownerUserId, user),
-                      ),
-                    )
+                    .where(mine(user))
                     .orderBy(asc(decks.updatedAt), asc(decks.id))
                     .limit(1)
                 )[0]?.id ?? null,
@@ -143,9 +214,10 @@ export function platform({ db }: DojoDatabase, presence: Presence) {
         return { deleted: !!deleted.length };
       });
     },
-    async playable(u: Identity, id: string, format: P.Format) {
+    async playable(u: Identity, id: string, format: P.Format, expectedRevision?: number) {
       const d = await deck(u.userId, id);
-      if (!validate({ cards: d.cards, format }).legal) fail();
+      if (expectedRevision !== undefined && expectedRevision !== d.revision) fail(409);
+      if (!catalog.formats.includes(format) || !validate({ cards: d.cards, format }).legal) fail();
       return { user: u, deck: { ...d, format } };
     },
     async requests(id: string) {
@@ -197,7 +269,7 @@ export function platform({ db }: DojoDatabase, presence: Presence) {
         to,
         name: d.name,
         format: d.format,
-        code: exportDeckCode(d.cards),
+        code: P.encodeDeckShare({ ...scope, cards: d.cards, format: d.format }),
       });
     },
   };

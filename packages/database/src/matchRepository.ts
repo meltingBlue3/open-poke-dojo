@@ -1,9 +1,9 @@
-import { and, eq, or, desc, asc, sql } from "drizzle-orm";
-import type { Registry } from "./release/authority.js";
+import { and, eq, or, desc, asc, ne, sql } from "drizzle-orm";
 import type { DojoDatabase } from "./client.js";
 import {
   type TerminalInput,
   matches,
+  decks,
   matchCommands,
   matchRuleEvents,
   matchPresentationEvents,
@@ -27,6 +27,10 @@ type Transition = Guard &
     terminalResult?: Result;
     beforeCommitHook?: () => unknown;
   };
+// pg and PGlite report affected rows under different names. No RETURNING * on a tick.
+function updatedOne(result: { rowCount: number | null } | { affectedRows?: number }) {
+  return ("rowCount" in result ? result.rowCount : result.affectedRows) === 1;
+}
 const guard = (p: Guard) =>
   and(
     eq(matches.id, p.matchId),
@@ -51,22 +55,29 @@ export async function appendMatchEvents(tx: Tx, matchId: string, commitVersion: 
   if (e.presentationEvents.length)
     await tx.insert(matchPresentationEvents).values(e.presentationEvents);
 }
-export function matchRepository({ db }: DojoDatabase, registry?: Registry, requireCatalog = false) {
-  if (requireCatalog && !registry) throw Error("BINDING_REQUIRED");
-  const kind = registry ? "approved" : "legacy_fixture";
-  // A host pointed at the wrong registry must not claim a lease or pause
-  // another environment's games, even when there is no active release.
-  const scope = and(
-    eq(matches.bindingKind, kind),
-    requireCatalog ? eq(matches.mode, "solo_mirror") : undefined,
-    registry
-      ? sql`exists (
-    select 1 from match_start_requests r where r.match_id=${matches.id}
-    and r.intent->>'registryId'=${registry.registryId} and r.intent->>'realm'=${registry.realm}
-    ${requireCatalog ? sql`and r.intent->'expectedCatalog'->>'protocolVersion'='2'` : sql``}
-  )`
-      : undefined,
-  );
+// Public lists and routing checks must never load either private snapshot.
+const summary = {
+  id: matches.id,
+  contentVersion: matches.contentVersion,
+  mode: matches.mode,
+  format: matches.format,
+  roomCode: matches.roomCode,
+  status: matches.status,
+  allowSpectators: matches.allowSpectators,
+  seatAUserId: matches.seatAUserId,
+  seatBUserId: matches.seatBUserId,
+  seatATrainerId: matches.seatATrainerId,
+  seatBTrainerId: matches.seatBTrainerId,
+  seatAName: matches.seatAName,
+  seatBName: matches.seatBName,
+  seatADeckName: matches.seatADeckName,
+  seatBDeckName: matches.seatBDeckName,
+  createdAt: matches.createdAt,
+  endedAt: matches.endedAt,
+};
+export type MatchSummary = Pick<MatchRow, keyof typeof summary>;
+export function matchRepository({ db }: DojoDatabase, verification = true) {
+  const scope = (verification ? eq : ne)(matches.contentVersion, "verification");
   const byId = (id: string) => and(scope, eq(matches.id, id));
   const scopedGuard = (p: Guard) => and(scope, guard(p));
   async function getMatchRecord(id: string) {
@@ -74,21 +85,43 @@ export function matchRepository({ db }: DojoDatabase, registry?: Registry, requi
   }
   return {
     getMatchRecord,
-    async listCatalogMatchesForUser(userId: string) {
-      if (!requireCatalog) throw Error("CATALOG_REQUIRED");
-      return db
-        .select({ matchId: matches.id, status: matches.status, createdAt: matches.createdAt })
+    async getHead(id: string) {
+      return (
+        await db
+          .select({
+            id: matches.id,
+            commitVersion: matches.commitVersion,
+            status: matches.status,
+            writerLease: matches.writerLease,
+          })
+          .from(matches)
+          .where(byId(id))
+      )[0];
+    },
+    async getSummary(id: string) {
+      return (await db.select(summary).from(matches).where(byId(id)))[0];
+    },
+    async findCreation(creationKey: string, intentDigest: string) {
+      const [row] = await db
+        .select({
+          id: matches.id,
+          intent: sql<string>`${matches.openingSnapshot}->>'intentDigest'`,
+        })
         .from(matches)
-        .where(and(scope, participant(userId)))
-        .orderBy(desc(matches.createdAt));
+        .where(and(scope, eq(matches.creationKey, creationKey)));
+      if (row && row.intent !== intentDigest) throw Error("START_CONFLICT");
+      return row?.id;
     },
     async createMatchRecord({
       match,
       canStart,
+      participants,
       ...events
-    }: Events & { match: typeof matches.$inferInsert; canStart?: () => boolean }) {
-      if (kind !== "legacy_fixture" || (match.bindingKind && match.bindingKind !== kind))
-        throw Error("BINDING_REQUIRED");
+    }: Events & {
+      match: typeof matches.$inferInsert;
+      canStart?: () => boolean;
+      participants: { id: string; owner: string; revision: number; namespace: string }[];
+    }) {
       return db.transaction(async (tx) => {
         const [row] = await tx
           .insert(matches)
@@ -106,8 +139,26 @@ export function matchRepository({ db }: DojoDatabase, registry?: Registry, requi
             prior.seatBUserId !== (match.seatBUserId ?? null) ||
             prior.mode !== match.mode
           )
-            throw Error("Creation conflict");
+            throw Error("START_CONFLICT");
+          if (prior.openingSnapshot.intentDigest !== match.openingSnapshot.intentDigest)
+            throw Error("START_CONFLICT");
           return prior;
+        }
+        for (const p of participants) {
+          const [current] = await tx
+            .select({ id: decks.id })
+            .from(decks)
+            .where(
+              and(
+                eq(decks.id, p.id),
+                eq(decks.ownerUserId, p.owner),
+                eq(decks.revision, p.revision),
+                eq(decks.catalogNamespace, p.namespace),
+                eq(decks.contentVersion, match.contentVersion),
+              ),
+            )
+            .for("share");
+          if (!current) throw Error("DECK_CHANGED");
         }
         await appendMatchEvents(tx, match.id, match.commitVersion, events);
         if (canStart && !canStart()) throw Error("Pairing cancelled");
@@ -116,20 +167,20 @@ export function matchRepository({ db }: DojoDatabase, registry?: Registry, requi
     },
     listAllActiveMatches: () =>
       db
-        .select()
+        .select({ id: matches.id })
         .from(matches)
         .where(and(scope, eq(matches.status, "active"))),
     async activeRoom(code: string) {
       return (
         await db
-          .select()
+          .select(summary)
           .from(matches)
           .where(and(scope, eq(matches.roomCode, code), eq(matches.status, "active")))
       )[0];
     },
     listActiveMatchesForUser: (id: string) =>
       db
-        .select()
+        .select(summary)
         .from(matches)
         .where(
           and(
@@ -184,9 +235,8 @@ export function matchRepository({ db }: DojoDatabase, registry?: Registry, requi
             updatedAt: sql`now()`,
             endedAt: terminalResult ? sql`now()` : null,
           })
-          .where(scopedGuard(p))
-          .returning();
-        if (!updated.length) return { outcome: "version_conflict" } as const;
+          .where(scopedGuard(p));
+        if (!updatedOne(updated)) return { outcome: "version_conflict" } as const;
         if (toVersion !== fromVersion + 1 || stateSnapshot.config.matchId !== matchId)
           throw Error("Invalid transition");
         await tx.insert(matchCommands).values({
@@ -210,23 +260,19 @@ export function matchRepository({ db }: DojoDatabase, registry?: Registry, requi
       });
     },
     async pauseMatchOnUnresolved(p: Guard & { reason: string }) {
-      return (
-        (
-          await db
-            .update(matches)
-            .set({ status: "paused_unresolved", pauseReason: p.reason, updatedAt: sql`now()` })
-            .where(scopedGuard(p))
-            .returning()
-        ).length === 1
+      return updatedOne(
+        await db
+          .update(matches)
+          .set({ status: "paused_unresolved", pauseReason: p.reason, updatedAt: sql`now()` })
+          .where(scopedGuard(p)),
       );
     },
     async checkpointTimers(p: Guard & { timers: MatchRow["timers"] }) {
       const saved = await db
         .update(matches)
         .set({ timers: p.timers, updatedAt: sql`now()` })
-        .where(scopedGuard(p))
-        .returning();
-      return saved.length === 1;
+        .where(scopedGuard(p));
+      return updatedOne(saved);
     },
     async claimWriterLease(id: string, writerLease: string) {
       return (
@@ -259,9 +305,8 @@ export function matchRepository({ db }: DojoDatabase, registry?: Registry, requi
             endedAt: sql`now()`,
             updatedAt: sql`now()`,
           })
-          .where(scopedGuard(p))
-          .returning();
-        if (!changed.length) return false;
+          .where(scopedGuard(p));
+        if (!updatedOne(changed)) return false;
         await tx.insert(matchCommands).values({
           matchId: p.matchId,
           seat: p.input.actorSeat,
@@ -270,7 +315,7 @@ export function matchRepository({ db }: DojoDatabase, registry?: Registry, requi
           fromVersion: p.expectedCommitVersion,
           toVersion: p.expectedCommitVersion + 1,
           inputPayload: p.input,
-          ...(registry ? { receipt: { kind: "host-terminal.v1", timers: p.timers } } : {}),
+          receipt: { kind: "host-terminal.v1", timers: p.timers },
         });
         await tx
           .insert(matchResults)
@@ -281,14 +326,16 @@ export function matchRepository({ db }: DojoDatabase, registry?: Registry, requi
     },
     listMatchHistoryForUser: (id: string, limit = 50) =>
       db
-        .select({ match: matches, result: matchResults })
+        .select({
+          match: summary,
+          result: { summary: matchResults.summary, reason: matchResults.reason },
+        })
         .from(matches)
         .innerJoin(matchResults, eq(matches.id, matchResults.matchId))
         .where(and(scope, participant(id), eq(matches.status, "ended")))
         .orderBy(desc(matches.endedAt))
         .limit(limit),
     async resumeVerified(p: Guard) {
-      if (kind !== "approved") throw Error("BINDING_REQUIRED");
       return (
         await db
           .update(matches)

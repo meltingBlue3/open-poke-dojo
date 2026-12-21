@@ -3,11 +3,10 @@ import { useMemo, useState } from "react";
 import {
   drawNextTestCard,
   expandDeck,
-  runTestHandStats,
-  simulateTestHand,
+  testHandStats,
   type Format,
-} from "@open-poke-dojo/cards";
-import { CARD_CATALOG, standardPlayableContent } from "@open-poke-dojo/cards/verification";
+} from "@open-poke-dojo/cards/client";
+import { CARD_CATALOG, sampleHand } from "../services/catalog";
 import { CardBackSvg, CardFace, UiIcon, EnergyIcon, getAttributeMeta } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
 import { useCatalogQuery, useDecksQuery } from "../services/queries";
@@ -15,7 +14,7 @@ import { useIsMobile } from "../hooks/useViewport";
 import { checkDeckLegality, formatLabel, getDeckBreakdown } from "../utils/deckHelpers";
 import { DeckCenterSubNav } from "./DecksScreen";
 
-type TestHandSession = ReturnType<typeof simulateTestHand>;
+type TestHandSession = ReturnType<typeof sampleHand>;
 
 export function DeckBuilderScreen() {
   const isMobile = useIsMobile();
@@ -43,9 +42,7 @@ export function DeckBuilderScreen() {
   const [testSeed, setTestSeed] = useState(202612);
   const [testSession, setTestSession] = useState<TestHandSession | null>(null);
   const [revealPrizes, setRevealPrizes] = useState(false);
-  const [statsSummary, setStatsSummary] = useState<ReturnType<typeof runTestHandStats> | null>(
-    null,
-  );
+  const [statsSummary, setStatsSummary] = useState<ReturnType<typeof testHandStats> | null>(null);
 
   const countMap = useMemo(() => {
     const m = new Map<number, number>();
@@ -104,8 +101,8 @@ export function DeckBuilderScreen() {
     if (!legality.legal) return;
     const seedToUse = nextSeed ?? testSeed + 17;
     const expanded = expandDeck(deck.cards);
-    const session = simulateTestHand(expanded, standardPlayableContent, seedToUse, true);
-    const stats = runTestHandStats(expanded, standardPlayableContent, seedToUse, 100, true);
+    const session = sampleHand(expanded, seedToUse);
+    const stats = testHandStats(100, (i) => sampleHand(expanded, seedToUse + i));
     setTestSeed(seedToUse);
     setTestSession(session);
     setStatsSummary(stats);

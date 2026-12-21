@@ -1,8 +1,9 @@
+import { verificationProvider } from "../src/content.js";
 import { it, expect } from "vitest";
 import { createDojoServer } from "../src/app.js";
 import { api, player, once, selection } from "./helpers.js";
 it("authenticates trainers, persists onboarding, decks and friendships and publishes presence", async () => {
-  const server = await createDojoServer({ contentMode: "verification" });
+  const server = await createDojoServer({ provider: await verificationProvider() });
   try {
     const url = await server.listen(0),
       publicApi = api(server);
@@ -45,7 +46,15 @@ it("authenticates trainers, persists onboarding, decks and friendships and publi
       cards,
     );
     const deck = await request("decks", { name: "New", cards, format }, "POST", 201);
-    expect((await request("decks/" + deck.id, { name: "Updated" }, "PATCH")).name).toBe("Updated");
+    expect(
+      await request(
+        "decks/" + deck.id,
+        { name: "Updated", expectedRevision: deck.revision },
+        "PATCH",
+      ),
+    ).toMatchObject({ name: "Updated", revision: 2 });
+    await request("decks/" + deck.id, { name: "Stale", expectedRevision: 1 }, "PATCH", 409);
+    await request("decks/" + deck.id, { name: "Blind write" }, "PATCH", 400);
     expect((await guest.request("decks/" + deck.id, undefined, "DELETE")).deleted).toBe(false);
     for (const accept of [false, true]) {
       const alert = once(guest.socket, "friend:request");

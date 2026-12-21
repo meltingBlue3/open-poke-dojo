@@ -14,9 +14,7 @@
   "dependencies": {
     "@open-poke-dojo/card-import": "workspace:*",
     "@open-poke-dojo/cards": "workspace:*",
-    "@open-poke-dojo/database": "workspace:*",
-    "@open-poke-dojo/rule-audit": "workspace:*",
-    "zod": "^3.24.2"
+    "@open-poke-dojo/rule-audit": "workspace:*"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

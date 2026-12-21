@@ -1,87 +1,121 @@
 import { expect, test } from "vitest";
-import { createDatabase, matchStartRequests, matches } from "@open-poke-dojo/database";
-import { createRehearsalCoordinator } from "../src/content/coordinator.js";
-import { approvedContent } from "../src/content/index.js";
+import { createDatabase, decks, eq, matches } from "@open-poke-dojo/database";
 import { createDojoServer } from "../src/app.js";
+import { packageProvider, verificationProvider } from "../src/content.js";
+import { api } from "./helpers.js";
+import { sample } from "./sample.js";
 
-test("CP50 missing approval fails before even opening application storage", async () => {
-  for (const contentMode of ["formal", undefined] as const) {
-    const server = createDojoServer({
-      ...(contentMode ? { contentMode } : {}),
+test("unconfigured or damaged content never falls through to verification", async () => {
+  await expect(
+    createDojoServer({
       get db(): never {
         throw Error("storage accessed");
       },
-    });
-    await expect(server).rejects.toThrow("NO_APPROVED_CONTENT");
-  }
+    }),
+  ).rejects.toThrow("CONTENT_REQUIRED");
+  expect(() => packageProvider(Buffer.from("{}"))).toThrow();
 });
-
-test("CP50 the scoped content reader fails closed without an active version", async () => {
+test("one API isolates catalogs, checks revisions and admits just the selected definitions", async () => {
   const db = await createDatabase();
+  let server = await createDojoServer({ provider: sample(), db });
   try {
-    await db.ensureSchema();
-    const registryId = "bbde7edf-ed83-4403-a39d-c4a567902678";
-    const reader = approvedContent(db, { registryId, realm: "production" });
-    const scope = {
-      region: "CN",
-      language: "zh-CN",
-      mode: "solo_mirror",
-      format: "standard",
-    } as const;
-    expect(await reader.resolveForNewMatch(scope)).toEqual({
-      status: "unavailable",
-      code: "NO_APPROVED_CONTENT",
-    });
-    expect(
-      await reader.readHistoricalVersion({
-        ...scope,
-        registryId,
-        realm: "production",
-        activationId: "old",
-        epoch: 1,
-        decisionDigest: "a".repeat(64),
-        executionDigest: "b".repeat(64),
-        candidateDigest: "c".repeat(64),
-      }),
-    ).toEqual({ status: "unavailable", code: "HISTORY_UNAVAILABLE" });
-  } finally {
-    await db.close();
-  }
-});
-
-test("CP50 the rehearsal host rejects production, caller-selected entropy and unapproved modes before reservation", async () => {
-  const db = await createDatabase();
-  const registryId = "bbde7edf-ed83-4403-a39d-c4a567902678";
-  try {
-    await db.ensureSchema();
-    expect(() => createRehearsalCoordinator(db, { realm: "production", registryId })).toThrow(
-      "REHEARSAL_REQUIRED",
+    const publicApi = api(server);
+    const catalog = await publicApi("catalog");
+    expect(catalog).toMatchObject({ catalogNamespace: "package", contentVersion: "sample-1" });
+    expect(JSON.stringify(catalog)).not.toMatch(/"effect"|definitionId|unresolvedCombinations/);
+    const { token } = await publicApi("auth/guest", {}, "POST", 201);
+    const owner = api(server, token);
+    const [a, b] = (await owner("decks")).sort(
+      (x: { cards: unknown[] }, y: { cards: unknown[] }) => x.cards.length - y.cards.length,
     );
-    const game = createRehearsalCoordinator(db, { realm: "rehearsal", registryId });
-    const A = { userId: "host", deckId: "deck", revision: 1 };
-    const B = { ...A, userId: "guest" };
-    const options = { requestId: "first", format: "standard" as const, A, spectators: false };
-    const solo = {
-      ...options,
-      B: A,
-      mode: "solo_mirror" as const,
-      roomCode: null,
-      difficulty: null,
+    expect(a.revision).toBe(1);
+    const pick = { deckId: a.id, revision: 1 };
+    const start = {
+      A: pick,
+      B: pick,
+      requestId: "test-1",
+      catalogNamespace: "package",
+      contentVersion: "sample-1",
+      format: "standard",
     };
-    await expect(game.start("guest", solo)).rejects.toThrow("INVALID_START");
-    const forged = { ...solo, seed: [1, 2, 3, 4] };
-    await expect(game.start("host", forged)).rejects.toThrow("INVALID_START");
-    for (const input of [
-      solo,
-      { ...solo, mode: "ai_practice", difficulty: "tactical" },
-      { ...solo, mode: "friend_room", B, roomCode: "123-456" },
-      { ...solo, mode: "online_matchmaking", B },
-    ] as const)
-      await expect(game.start("host", input)).rejects.toThrow("NO_APPROVED_CONTENT");
-    expect(await db.db.select().from(matchStartRequests)).toEqual([]);
-    expect(await db.db.select().from(matches)).toEqual([]);
-    await game.close();
+    await owner("matches/mirror", { ...start, seed: 123 }, "POST", 400);
+    const { matchId, envelope } = await owner("matches/mirror", start, "POST", 201);
+    expect(envelope.observerRole.role).toBe("player");
+    expect(envelope.prompt?.kind).toBe("order");
+    expect(envelope.observerRole.seat).toBe(
+      (await owner("matches/" + matchId + "/view")).envelope.observerRole.seat,
+    );
+    const row = (await server.coordinator.repo.getMatchRecord(matchId))!;
+    expect(row.contentDigest).toHaveLength(64);
+    expect(Object.keys(row.openingSnapshot.config.content.prints)).toHaveLength(a.cards.length);
+    expect(row.openingSnapshot.config.decks.A).toHaveLength(60);
+    const other = api(server, (await publicApi("auth/guest", {}, "POST", 201)).token);
+    await other("matches/" + matchId + "/view?as=B", undefined, "GET", 403);
+    await other("matches/" + matchId + "/commands?as=A", {}, "POST", 403);
+    await other("matches/mirror", start, "POST", 404);
+    const asB = await owner("matches/" + matchId + "/view?as=B");
+    expect(asB.envelope.view.players.A.hand).toBeNull();
+    expect(asB.envelope.observerRole).toEqual({ role: "player", seat: "B" });
+    expect(JSON.stringify(asB)).not.toMatch(
+      /openingSnapshot|intentDigest|seed|contentDigest|definitionId/,
+    );
+    await owner("decks/" + a.id, { expectedRevision: 1, name: "edited" }, "PATCH");
+    await owner("matches/mirror", { ...start, requestId: "new" }, "POST", 409);
+    await owner("matches/mirror", { ...start, A: { ...pick, deckId: b.id } }, "POST", 409);
+    expect((await owner("matches/mirror", start, "POST", 201)).matchId).toBe(matchId);
+    await server.close();
+    server = await createDojoServer({ provider: await verificationProvider(), db });
+    await api(server, token)("matches/" + matchId + "/view", undefined, "GET", 404);
+    expect(await server.coordinator.repo.listAllActiveMatches()).toEqual([]);
+    await server.close();
+    // No access to the previous file, deck or public catalog is required.
+    await db.db.delete(decks).where(eq(decks.id, a.id));
+    server = await createDojoServer({ provider: sample("sample-2", true), db });
+    const next = api(server, token);
+    expect((await next("matches/mirror", start, "POST", 201)).matchId).toBe(matchId);
+    expect((await next("matches/" + matchId + "/view?as=B")).envelope).toMatchObject({
+      view: asB.envelope.view,
+    });
+    await next("matches/" + matchId + "/concede?as=B", {});
+    expect((await next("matches/" + matchId + "/replay")).result.winner).toBe("A");
+    const history = await server.coordinator.repo.listMatchHistoryForUser(row.seatAUserId);
+    expect(history[0]!.match).not.toHaveProperty("stateSnapshot");
+    expect(history[0]!.match).not.toHaveProperty("openingSnapshot");
+    await db.db
+      .update(matches)
+      .set({ contentDigest: "0".repeat(64) })
+      .where(eq(matches.id, matchId));
+    await next("matches/" + matchId + "/replay", undefined, "GET", 409);
   } finally {
+    await server.close();
     await db.close();
+  }
+});
+test("pending combinations stop only the affected pair", async () => {
+  const server = await createDojoServer({ provider: sample("pending", false, true) });
+  try {
+    const owner = api(server, (await api(server)("auth/guest", {}, "POST", 201)).token);
+    const [a, b] = (await owner("decks")).sort(
+      (x: { cards: unknown[] }, y: { cards: unknown[] }) => x.cards.length - y.cards.length,
+    );
+    const pick = { deckId: a.id, revision: 1 };
+    const start = {
+      A: pick,
+      B: pick,
+      requestId: "one",
+      catalogNamespace: "package",
+      contentVersion: "pending",
+      format: "standard",
+    };
+    await owner(
+      "matches/mirror",
+      { ...start, A: { ...pick, deckId: b.id }, B: { ...pick, deckId: b.id } },
+      "POST",
+      409,
+    );
+    await owner("matches/mirror", start, "POST", 201);
+    expect(await server.coordinator.repo.listAllActiveMatches()).toHaveLength(1);
+  } finally {
+    await server.close();
   }
 });

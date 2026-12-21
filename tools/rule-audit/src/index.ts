@@ -2,6 +2,7 @@ import {
   attackSlots,
   costFree,
   validCosts,
+  unresolvedCombination,
   createMatch,
   type CardDefinition,
   type MatchRuleset,
@@ -147,6 +148,7 @@ export function auditContentBundle(
     )
       errors.push("catalog " + key);
   }
+  const blockedPairs: string[] = [];
   const valid = decks.filter((d) => {
     if (validateDeckForFormat(d.cards, content, rules, d.format).legal) return true;
     errors.push("deck " + d.id);
@@ -155,6 +157,11 @@ export function auditContentBundle(
   for (const [i, a] of valid.entries())
     for (const b of valid.slice(i)) {
       const matchId = a.id + "/" + b.id;
+      // A declared pending ruling blocks just that pairing at admission.
+      if (unresolvedCombination(content, [...expandDeck(a.cards), ...expandDeck(b.cards)])) {
+        blockedPairs.push(matchId);
+        continue;
+      }
       const result = createMatch({
         matchId,
         content,
@@ -168,16 +175,5 @@ export function auditContentBundle(
       });
       if (result.status !== "candidate") errors.push("combination " + matchId);
     }
-  return { ok: !errors.length, errors };
+  return { ok: !errors.length, errors, blockedPairs };
 }
-export {
-  verifyCandidate,
-  recheckEvidence,
-  requireCurrentReview,
-  evidenceCoverage,
-  type EvidenceFiles,
-  type EvidencePin,
-  type VerificationRun,
-} from "./verification/verify.js";
-export type { ConfirmedSource } from "./verification/profile.js";
-export { assessVerifiedPair, type PairInput } from "./verification/assess.js";

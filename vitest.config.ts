@@ -9,8 +9,7 @@ export default defineConfig({
       "apps/server/test/**/*.test.ts",
     ],
     environment: "node",
-    // Each rehearsal worker can run PGlite and spawn evidence replays.
-    // Leave capacity for those children within the original test deadlines.
+    // Keep enough memory for isolated PGlite databases and offline import tests.
     maxWorkers: Math.min(4, availableParallelism()),
     minWorkers: 1,
     testTimeout: 30_000,

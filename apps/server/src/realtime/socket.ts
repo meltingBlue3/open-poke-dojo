@@ -6,8 +6,6 @@ import type { Platform } from "../persistence/platform.js";
 import type { Coordinator, Delivery } from "../rooms/coordinator.js";
 import { Queue } from "../matchmaking/queue.js";
 import type { Rooms } from "../matchmaking/rooms.js";
-import { parseDeckCode } from "@open-poke-dojo/cards/verification";
-import { validate } from "../persistence/platform.js";
 export const personal = (id: string) => "trainer:" + id;
 const watch = (id: string) => "watch:" + id;
 export function socketServer(app: FastifyInstance) {
@@ -23,10 +21,18 @@ export function delivery(io: IO, complete: (id: string) => void): Delivery {
   const all = (r: Parameters<Delivery["end"]>[0]) =>
     io.to([personal(r.seatATrainerId), personal(r.seatBTrainerId), watch(r.id)]);
   return {
-    view: (r, s, v) =>
-      io
-        .to(s ? personal(s === "A" ? r.seatATrainerId : r.seatBTrainerId) : watch(r.id))
-        .emit("battle:view", v),
+    view: (r, s, v) => {
+      // Two seats can belong to one account. Never broadcast either hand to
+      // the shared personal room. Each client fetches its selected projection.
+      if (r.mode === "solo_mirror" && s) {
+        io.to(personal(r.seatATrainerId)).emit("battle:changed", { matchId: r.id, seat: s });
+        return;
+      }
+      io.to(s ? personal(s === "A" ? r.seatATrainerId : r.seatBTrainerId) : watch(r.id)).emit(
+        "battle:view",
+        v,
+      );
+    },
     end: (r, v) => {
       all(r).emit("battle:result", v);
       for (const socket of io.sockets.sockets.values())
@@ -238,7 +244,10 @@ export function bind(
       run(async () => {
         const share = P.DeckShareSchema.parse(raw);
         await store.checkFriend(id, share.to);
-        validate({ cards: parseDeckCode(share.code), format: share.format });
+        store.validate({
+          cards: store.importCards(share.code, share.format),
+          format: share.format,
+        });
         io.to(personal(share.to)).emit("deck:share", { ...share, from: id });
       }),
     );

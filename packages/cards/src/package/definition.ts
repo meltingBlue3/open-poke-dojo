@@ -1,0 +1,311 @@
+import { z } from "zod";
+import type { CardDefinition, EffectNode } from "@open-poke-dojo/engine";
+
+// JSON has no nominal IDs. Validate each field before crossing into the engine.
+export const identifier = z
+  .string()
+  .regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u)
+  .refine((s) => !(s in Object.prototype));
+const name = z.string().min(1).max(160);
+const count = z.number().int().min(1).max(1000);
+const natural = z.number().int().min(0).max(10000);
+const energy = count.max(11);
+const flag = z.boolean().optional();
+const side = z.enum(["self", "opponent"]);
+const tag = z.enum([
+  "ex",
+  "V",
+  "VSTAR",
+  "VMAX",
+  "V-UNION",
+  "GX",
+  "radiant",
+  "ace_spec",
+  "prism_star",
+  "future",
+  "ancient",
+  "rapid_strike",
+  "single_strike",
+  "fusion_strike",
+  "tera",
+]);
+const modifier = z.strictObject({
+  kind: z.enum([
+    "damage_out",
+    "damage_in",
+    "max_hp",
+    "retreat_delta",
+    "bench_limit",
+    "tool_limit",
+    "suppress_abilities",
+    "suppress_special_energy",
+    "cannot_attack",
+    "cannot_retreat",
+    "cannot_play_stadium",
+    "extra_prize",
+    "zero_prize",
+  ]),
+  scope: z.enum(["entity", "seat", "global", "active", "bench"]),
+  duration: z.enum([
+    "while_in_play",
+    "while_active",
+    "until_end_of_own_turn",
+    "until_end_of_opponent_next_turn",
+    "until_end_of_next_turn_of",
+    "until_attack_end",
+  ]),
+  value: z.number().int().safe(),
+  nextTurnOf: z.enum(["A", "B"]).optional(),
+  filter: z
+    .strictObject({
+      ruleBox: flag,
+      excludeTrait: tag.optional(),
+      excludeSlotId: identifier.optional(),
+      pokemonType: energy.optional(),
+      sourceSlotId: identifier.optional(),
+    })
+    .optional(),
+});
+const condition = z.strictObject({
+  kind: z.enum(["sleep", "burn", "paralysis", "confusion", "poison"]),
+  counters: count.optional(),
+  coinsRequired: count.optional(),
+  headsRequired: count.optional(),
+});
+const node: z.ZodType<EffectNode> = z.lazy(() =>
+  z.discriminatedUnion("kind", [
+    z.strictObject({
+      kind: z.enum([
+        "force_tails",
+        "discard_energy",
+        "reset_prizes",
+        "restore_prizes",
+        "transfer_energy",
+        "return_opponent",
+        "designate",
+        "trainer_lock",
+        "gx_survival",
+        "clear_poison",
+        "return_bench",
+        "extra_turn",
+        "heal_all",
+        "shuffle_deck",
+        "discard_hand",
+      ]),
+    }),
+    z.strictObject({ kind: z.literal("prize_swap"), i: natural.max(5), j: natural.max(5) }),
+    z.strictObject({ kind: z.literal("rps"), reward: z.enum(["draw", "protect"]) }),
+    z.strictObject({
+      kind: z.literal("borrow"),
+      from: z.enum(["own_hand", "rival_hand", "rival_discard"]),
+    }),
+    z.strictObject({
+      kind: z.literal("end_requirement"),
+      match: z.enum(["exempt", "other_exempt"]),
+    }),
+    z.strictObject({
+      kind: z.literal("coins"),
+      count,
+      offerAfter: natural.optional(),
+      designated: flag,
+      forced: flag,
+    }),
+    z.strictObject({ kind: z.literal("modifier"), side, modifier }),
+    z.strictObject({ kind: z.literal("condition"), spec: condition, side }),
+    z.strictObject({
+      kind: z.literal("devolve"),
+      destination: z.enum(["hand", "deck", "discard"]).optional(),
+    }),
+    z.strictObject({ kind: z.enum(["attach_discard", "detach"]), target: natural, index: natural }),
+    z.strictObject({ kind: z.enum(["sequence", "batch", "optional"]), nodes: z.array(node) }),
+    z.strictObject({
+      kind: z.literal("conditional"),
+      condition: z.enum(["has_hand", "has_deck", "has_bench"]),
+      then: z.array(node),
+      otherwise: z.array(node).optional(),
+    }),
+    z.strictObject({
+      kind: z.enum(["choose_one", "choose_order"]),
+      branches: z.array(z.array(node)).min(1),
+    }),
+    z.strictObject({ kind: z.literal("repeat"), count, nodes: z.array(node) }),
+    z.strictObject({ kind: z.literal("for_each"), side, nodes: z.array(node) }),
+    z.strictObject({
+      kind: z.literal("random_branch"),
+      heads: z.array(node),
+      tails: z.array(node),
+    }),
+    z.strictObject({ kind: z.literal("dependent"), step: natural, nodes: z.array(node) }),
+    z.strictObject({
+      kind: z.enum(["pay_discard_cost", "draw_cards", "reveal_shuffle", "place_counter"]),
+      count,
+    }),
+    z.strictObject({
+      kind: z.literal("search_deck"),
+      max: count,
+      filter: z.enum(["bench_basic", "pokemon", "trainer", "energy"]).optional(),
+      reveal: flag,
+    }),
+    z.strictObject({
+      kind: z.literal("switch_active"),
+      side,
+      target: z.enum(["active", "bench"]),
+      chooser: side.optional(),
+    }),
+    z.strictObject({ kind: z.literal("allocate_damage_counters"), total: count }),
+    z.strictObject({
+      kind: z.literal("dispose_in_use"),
+      destination: z.enum(["discard", "lost_zone"]).optional(),
+    }),
+    z.strictObject({
+      kind: z.literal("select_cards"),
+      zone: z.enum(["hand", "discard", "bench"]),
+      min: natural,
+      max: count,
+    }),
+    z.strictObject({
+      kind: z.literal("select_target"),
+      side,
+      zone: z.enum(["active", "bench", "board"]),
+    }),
+  ]),
+) as unknown as z.ZodType<EffectNode>;
+const powerKind = z.enum(["vstar", "gx"]).optional();
+const ability = z
+  .strictObject({
+    id: identifier,
+    name,
+    powerKind,
+    quota: z.union([z.literal("entity"), z.strictObject({ group: identifier })]).optional(),
+    rule: z
+      .enum([
+        "opposing_basics",
+        "festival",
+        "repeat",
+        "harmony",
+        "embrace",
+        "gas",
+        "basic_lock",
+        "survive",
+        "rewrite",
+        "poison_sac",
+        "sleep_heal",
+        "nightmare",
+        "double_sleep",
+        "burn_lock",
+        "rps_block",
+        "reroll",
+        "exempt",
+        "other_exempt",
+      ])
+      .optional(),
+    mechanic: z
+      .enum([
+        "stadium_lock",
+        "devolve",
+        "heal",
+        "search",
+        "expand_tools",
+        "suppress_box",
+        "suppress_active",
+      ])
+      .optional(),
+  })
+  .refine((x) => x.rule !== undefined || x.mechanic !== undefined, "missing ability behavior");
+const attack = z.strictObject({
+  id: identifier,
+  name,
+  powerKind,
+  damage: natural,
+  cost: energy.array(),
+  a5Effect: node.array().optional(),
+  requiresSupporter: identifier.optional(),
+  preDamageSwitch: side.optional(),
+  requiresBench: flag,
+  rpsDamage: flag,
+  firstTurn: flag,
+  failOnTails: flag,
+  discardBefore: flag,
+  externalCheck: flag,
+});
+const base = {
+  gameplayId: identifier,
+  definitionId: identifier,
+  name,
+  ruleTags: tag.array().optional(),
+  hasRuleBox: flag,
+  immuneConditions: flag,
+  cannotRetreat: flag,
+  prizes: count.max(6).optional(),
+  energyProfile: z
+    .strictObject({
+      units: energy.array().min(1).array().min(1),
+      text: z.enum(["jet", "recycle", "reversal", "turbo"]).optional(),
+    })
+    .optional(),
+  asAttachment: z.enum(["special_energy", "pokemon_tool"]).optional(),
+  hostName: name.optional(),
+  prizeDelta: z.number().int().safe().optional(),
+  festivalGrounds: flag,
+  supporterKey: identifier.optional(),
+  setup: z.enum(["second", "active", "ban", "optional"]).optional(),
+  prizeEffect: z.enum(["bonus", "coin", "dream"]).optional(),
+  survivalTool: flag,
+  boomerang: flag,
+  forest: flag,
+  burnLock: flag,
+  hpBonus: z.number().int().safe().optional(),
+  damageOut: z.number().int().safe().optional(),
+  preserveOnEvolution: z
+    .enum(["sleep", "poison", "burn", "confusion", "paralysis"])
+    .array()
+    .optional(),
+  grant: ability.optional(),
+  grantedAttacks: attack.array().optional(),
+  stadiumRule: z.enum(["expand", "shrink", "suppress_energy"]).optional(),
+  candy: flag,
+};
+const pokemon = z.strictObject({
+  ...base,
+  category: z.literal("pokemon"),
+  basic: z.boolean(),
+  hp: count,
+  attribute: energy,
+  retreat: natural,
+  stage: z.enum(["basic", "stage1", "stage2", "vstar", "vmax", "vunion"]).optional(),
+  evolvesFrom: name.optional(),
+  skipFrom: name.optional(),
+  vunionGroup: identifier.optional(),
+  vunionPart: count.max(4).optional(),
+  protections: z
+    .strictObject({
+      preventAttackDamage: flag,
+      preventAttackEffects: flag,
+      preventTrainerEffects: flag,
+      blockBurnCure: flag,
+      preventSwitch: flag,
+    })
+    .optional(),
+  weakness: z.strictObject({ attribute: energy, factor: count }).nullable(),
+  resistance: z.strictObject({ attribute: energy, amount: natural }).nullable(),
+  attacks: attack.array(),
+  abilities: ability.array(),
+});
+export const definition = z.discriminatedUnion("category", [
+  pokemon,
+  z.strictObject({
+    ...base,
+    category: z.literal("trainer"),
+    asPokemon: pokemon.optional(),
+    subtype: z.enum(["item", "supporter", "pokemon_tool", "stadium"]),
+    requires: z.enum(["deck", "hand_or_deck", "bench", "opponent_bench", "either_bench", "none"]),
+    pairPlayCount: z.literal(2).optional(),
+    effect: node.array(),
+  }),
+  z.strictObject({
+    ...base,
+    category: z.literal("energy"),
+    basic: z.boolean(),
+    provides: energy.array().min(1).optional(),
+  }),
+]) as unknown as z.ZodType<CardDefinition>;

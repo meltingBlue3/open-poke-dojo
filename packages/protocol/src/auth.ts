@@ -23,7 +23,7 @@ export const OnboardingStep1RequestSchema = z.strictObject({
   avatar: AvatarAttributeSchema,
 });
 export const OnboardingStep2RequestSchema = z.strictObject({
-  deckId: z.enum(["deck-charizard-ex", "deck-gardevoir-ex", "deck-iron-thorns-ex"]),
+  deckId: Id.optional(),
 });
 export const TrainerProfileSchema = OnboardingStep1RequestSchema.extend({
   trainerId: TrainerIdSchema,

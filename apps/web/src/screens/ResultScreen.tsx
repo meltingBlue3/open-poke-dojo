@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CARD_CATALOG } from "@open-poke-dojo/cards/verification";
+import { CARD_CATALOG } from "../services/catalog";
 import { CardFace } from "@open-poke-dojo/ui";
 import { formatReplayTimelineHighlights, useDojoStore } from "../services/dojoStore";
 import { useIsMobile } from "../hooks/useViewport";
@@ -53,6 +53,7 @@ export function ResultScreen() {
             replay.timeline,
             replay.matchMeta.seatAName,
             replay.matchMeta.seatBName,
+            replay.faces,
           ),
         );
       }
@@ -104,7 +105,7 @@ export function ResultScreen() {
             <b>关键卡牌</b>
             <div className="res-mvp-cards" data-testid="result-key-cards">
               {lastResult.keyCardPrintIds.map((pid) => {
-                const card = CARD_CATALOG[pid];
+                const card = (match?.faces ?? CARD_CATALOG)[pid];
                 return card ? (
                   <CardFace
                     key={pid}

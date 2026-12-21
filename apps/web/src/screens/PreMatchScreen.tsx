@@ -17,13 +17,12 @@ export function PreMatchScreen() {
   const {
     account,
     activeMatch,
+    commandPending,
     matchError,
     pausedReason,
     setRoute,
     setActiveSeat,
     dispatchBattleDecision,
-    stepAiTurn,
-    retryAiTurn,
     concedeMatch,
     exitSpectate,
     setZoomCard,
@@ -39,22 +38,6 @@ export function PreMatchScreen() {
     const timer = window.setTimeout(() => setCoinSpinning(false), 950);
     return () => window.clearTimeout(timer);
   }, []);
-
-  // Automatically advance local AI seat during prematch (remote AI runs on server)
-  useEffect(() => {
-    if (
-      !activeMatch ||
-      activeMatch.isRemote ||
-      activeMatch.mode === "solo_mirror" ||
-      activeMatch.aiError
-    ) {
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      void stepAiTurn?.();
-    }, 180);
-    return () => window.clearTimeout(timer);
-  }, [activeMatch, stepAiTurn]);
 
   const env = activeMatch ? activeMatch.envelope : null;
   const isSpectator = Boolean(
@@ -278,7 +261,7 @@ export function PreMatchScreen() {
         )}
 
         {/* AI / Engine Error Recovery Banner */}
-        {(activeMatch.aiError || matchError) && (
+        {matchError && (
           <div
             role="alert"
             data-testid="prematch-error-banner"
@@ -296,28 +279,8 @@ export function PreMatchScreen() {
               flexWrap: "wrap",
             }}
           >
-            <span style={{ fontSize: 13, fontWeight: 700 }}>
-              {activeMatch.aiError ?? matchError}
-            </span>
+            <span style={{ fontSize: 13, fontWeight: 700 }}>{matchError}</span>
             <div style={{ display: "flex", gap: 8 }}>
-              {activeMatch.aiError && (
-                <button
-                  type="button"
-                  onClick={retryAiTurn}
-                  style={{
-                    border: "none",
-                    borderRadius: 9,
-                    padding: "6px 12px",
-                    backgroundColor: "var(--navy)",
-                    color: "#ffffff",
-                    fontSize: 12,
-                    fontWeight: 800,
-                    cursor: "pointer",
-                  }}
-                >
-                  重试推进
-                </button>
-              )}
               <button
                 type="button"
                 onClick={concedeMatch}
@@ -863,6 +826,7 @@ export function PreMatchScreen() {
               <button
                 type="button"
                 data-testid="switch-to-pending-seat-btn"
+                disabled={commandPending}
                 onClick={() => setActiveSeat(oppSeat)}
                 style={{
                   marginTop: 12,
