@@ -1,0 +1,59 @@
+{
+  "prints": [
+    {
+      "printId": 19584,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "247/208",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E0207": "在下一个自己的回合，这只宝可梦无法使用招式。",
+        "F0061": "这只宝可梦使用「血月」所需能量会减少与对手已经获得的奖赏卡张数相同数量的【无】能量。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y1461",
+    "definitionId": "Y1461.v1",
+    "name": "月月熊 赫月ex",
+    "category": "pokemon",
+    "ruleTags": ["ex"],
+    "prizes": 2,
+    "basic": true,
+    "stage": "basic",
+    "hp": 260,
+    "attribute": 11,
+    "weakness": {
+      "attribute": 6,
+      "factor": 2
+    },
+    "resistance": null,
+    "retreat": 3,
+    "abilities": [
+      {
+        "id": "F0061",
+        "name": "老练招式",
+        "reduceColorlessByOpponentPrizes": "E0207"
+      }
+    ],
+    "attacks": [
+      {
+        "id": "E0207",
+        "name": "血月",
+        "cost": [11, 11, 11, 11, 11],
+        "damage": 240,
+        "a5Effect": [
+          {
+            "kind": "modifier",
+            "side": "self",
+            "modifier": {
+              "kind": "cannot_attack",
+              "scope": "entity",
+              "duration": "until_end_of_next_turn_of",
+              "value": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

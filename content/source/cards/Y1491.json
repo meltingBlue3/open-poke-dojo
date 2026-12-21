@@ -1,0 +1,20 @@
+{
+  "prints": [
+    {
+      "printId": 19934,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "202/208",
+      "text": "双方所有宝可梦身上放有的「宝可梦道具」的效果，全部消除。"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y1491",
+    "definitionId": "T0644",
+    "name": "阻碍之塔",
+    "category": "trainer",
+    "subtype": "stadium",
+    "requires": "none",
+    "stadiumRule": "suppress_tools",
+    "effect": []
+  }
+}

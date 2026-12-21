@@ -1,0 +1,84 @@
+{
+  "prints": [
+    {
+      "printId": 19661,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "082/208",
+      "slotText": {
+        "E0013": "令对手的战斗宝可梦陷入【混乱】状态。",
+        "F0004": "如果这只宝可梦身上附着了【恶】能量的话，则在自己的回合可以使用1次。选择自己场上1只宝可梦身上放置的最多3个伤害指示物，转放于对手场上1只宝可梦身上。"
+      }
+    },
+    {
+      "printId": 20705,
+      "setCode": "CSVM2cC",
+      "collectorNumber": "005/032",
+      "slotText": {
+        "E0013": "令对手的战斗宝可梦陷入【混乱】状态。",
+        "F0004": "如果这只宝可梦身上附着了【恶】能量的话，则在自己的回合可以使用1次。选择自己场上1只宝可梦身上放置的最多3个伤害指示物，转放于对手场上1只宝可梦身上。"
+      }
+    },
+    {
+      "printId": 21482,
+      "setCode": "CBB6C",
+      "collectorNumber": "27 02/07",
+      "slotText": {
+        "E0013": "令对手的战斗宝可梦陷入【混乱】状态。",
+        "F0004": "如果这只宝可梦身上附着了【恶】能量的话，则在自己的回合可以使用1次。选择自己场上1只宝可梦身上放置的最多3个伤害指示物，转放于对手场上1只宝可梦身上。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "P1015",
+    "definitionId": "P1015.v1",
+    "name": "愿增猿",
+    "category": "pokemon",
+    "basic": true,
+    "stage": "basic",
+    "hp": 110,
+    "attribute": 5,
+    "weakness": {
+      "attribute": 7,
+      "factor": 2
+    },
+    "resistance": {
+      "attribute": 6,
+      "amount": 30
+    },
+    "retreat": 1,
+    "abilities": [
+      {
+        "id": "F0004",
+        "name": "亢奋脑力",
+        "quota": "entity",
+        "activation": {
+          "trigger": "manual",
+          "requiresEnergy": 7,
+          "effect": [
+            {
+              "kind": "move_counters",
+              "max": 3
+            }
+          ]
+        }
+      }
+    ],
+    "attacks": [
+      {
+        "id": "E0013",
+        "name": "精神幻觉",
+        "cost": [5, 11],
+        "damage": 60,
+        "a5Effect": [
+          {
+            "kind": "condition",
+            "side": "opponent",
+            "spec": {
+              "kind": "confusion"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,23 +1,33 @@
 import { expect, test } from "vitest";
 import {
-  advanceMatch,
-  checkInvariants,
   energyUnits,
   handRefs,
   legalActions,
   lookup,
   readMatch,
-  replayMatch,
-  restoreMatch,
   validateDeck,
   type MatchState as S,
 } from "@open-poke-dojo/engine";
-import { act, answer, hand, input, permutation } from "./match.js";
+import { act, answer, hand, permutation } from "./match.js";
+import {
+  deck,
+  resume,
+  pass,
+  cycle,
+  attach,
+  can,
+  play,
+  prints,
+  prompt,
+  select,
+  reject,
+  target,
+  outside,
+} from "./batch-fixture.js";
 import {
   basic,
   batch,
   box,
-  deck,
   first,
   large,
   pool,
@@ -63,55 +73,6 @@ test("Batch A contains exactly the requested twenty-eight prints under nineteen 
   expect(batch.catalog[20727]?.ruleTags).toContain("future");
 });
 
-function resume(s: S) {
-  expect(checkInvariants(s)).toEqual([]);
-  const restored = restoreMatch(JSON.parse(JSON.stringify(s)), s.config);
-  if (restored.status !== "restored") throw Error(restored.status);
-  expect(replayMatch(s.config, s.inputs, s).status).toBe("verified");
-  return restored.state;
-}
-
-const pass = (s: S) => act(s, { kind: "pass" });
-const cycle = (s: S) => pass(pass(s));
-const attach = (s: S, id: number) => act(s, { kind: "attach", card: hand(s, "A", id), target: 0 });
-const can = (s: S, id: number) =>
-  legalActions(s, "A").some((a) => a.kind === "trainer" && a.cards.includes(hand(s, "A", id)));
-const play = (s: S, id: number) => act(s, { kind: "trainer", cards: [hand(s, "A", id)] });
-const prints = (s: S, cards: string[]) => cards.map((c) => s.instances[c]!.printId);
-
-function prompt(s: S) {
-  const v = readMatch(s, { role: "player", seat: "A" });
-  if (!("prompt" in v) || !v.prompt) throw Error("no choice for A");
-  return v.prompt;
-}
-function select(s: S, ...ids: number[]) {
-  const p = prompt(s);
-  const pool =
-    p.candidates ??
-    handRefs(s, "A").map((searchRef, i) => ({
-      searchRef,
-      print: s.instances[s.players.A.hand[i]!]!.printId,
-    }));
-  const chosen: string[] = [];
-  for (const id of ids) {
-    const c = pool.find((x) => x.print === id && !chosen.includes(x.searchRef));
-    if (!c) throw Error("missing print " + id);
-    chosen.push(c.searchRef);
-  }
-  return answer(s, "A", { kind: "select_cards", cards: chosen });
-}
-function reject(s: S, cards: string[]) {
-  const invalid = input(s, "A", { type: "decision", decision: { kind: "select_cards", cards } });
-  expect(advanceMatch(s, invalid)).toMatchObject({ status: "rejected", events: [] });
-}
-function target(s: S, index: number) {
-  return answer(s, "A", { kind: "select_target", target: String(prompt(s).options[index]) });
-}
-const outside = [
-  { role: "player", seat: "B" },
-  { role: "spectator" },
-  { role: "public_replay" },
-] as const;
 function revealed(s: S, expected: number[]) {
   for (const o of outside) {
     const v = readMatch(s, o);

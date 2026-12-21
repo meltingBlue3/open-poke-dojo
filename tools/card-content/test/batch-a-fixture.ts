@@ -1,8 +1,7 @@
 import { readFileSync } from "node:fs";
 import { packageRules } from "@open-poke-dojo/cards";
-import { materialize } from "@open-poke-dojo/rules";
 import { buildPackage, readPackage, sha256 } from "../src/index.js";
-import { open, permutation } from "./match.js";
+import { starter } from "./batch-fixture.js";
 
 const bytes = readFileSync(
   new URL("../../../content/packages/cn-standard-7.2-a.json", import.meta.url),
@@ -69,38 +68,4 @@ export const fixture = {
 };
 export const pool = readPackage(buildPackage(fixture, sha256), sha256);
 export const rules = { ...packageRules, format: pool.format };
-export const deck = (opening: number[], tail: number[] = []) => [
-  ...opening,
-  ...Array<number>(60 - opening.length - tail.length).fill(16129),
-  ...tail,
-];
-
-export function start(
-  A: number[],
-  {
-    B = [basic],
-    tail = [],
-    benchA = [],
-    benchB = [],
-    tape = [],
-  }: {
-    B?: number[];
-    tail?: number[];
-    benchA?: number[];
-    benchB?: number[];
-    tape?: (boolean | number[])[];
-  } = {},
-) {
-  const frozen = materialize(pool.content, rules, { A: deck(A, tail), B: deck(B) });
-  if (!frozen) throw Error("Illegal fixture deck");
-  return open(
-    {
-      matchId: "batch-a",
-      content: frozen.content,
-      rules: frozen.rules,
-      decks: frozen.rosters,
-      random: { version: "scripted-tape-v1", tape: [true, permutation(), permutation(), ...tape] },
-    },
-    { A: benchA, B: benchB },
-  );
-}
+export const start = starter(pool, basic);

@@ -1,0 +1,78 @@
+{
+  "prints": [
+    {
+      "printId": 17460,
+      "setCode": "CSV8C",
+      "collectorNumber": "083/207",
+      "slotText": {
+        "E0234": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。",
+        "F0069": "在自己的回合可以使用1次，如果使用了，则令这只宝可梦【昏厥】。给对手的1只宝可梦身上，放置13个伤害指示物。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "P477",
+    "definitionId": "P477.v1",
+    "name": "黑夜魔灵",
+    "category": "pokemon",
+    "basic": false,
+    "stage": "stage2",
+    "evolvesFrom": "彷徨夜灵",
+    "skipFrom": "夜巡灵",
+    "hp": 160,
+    "attribute": 5,
+    "weakness": {
+      "attribute": 7,
+      "factor": 2
+    },
+    "resistance": {
+      "attribute": 6,
+      "amount": 30
+    },
+    "retreat": 3,
+    "abilities": [
+      {
+        "id": "F0069",
+        "name": "咒怨炸弹",
+        "quota": "entity",
+        "activation": {
+          "trigger": "manual",
+          "effect": [
+            {
+              "kind": "select_target",
+              "side": "opponent",
+              "zone": "board"
+            },
+            {
+              "kind": "place_counter",
+              "count": 13
+            },
+            {
+              "kind": "knock_out_source"
+            }
+          ]
+        }
+      }
+    ],
+    "attacks": [
+      {
+        "id": "E0234",
+        "name": "影子束缚",
+        "cost": [5, 5, 11],
+        "damage": 150,
+        "a5Effect": [
+          {
+            "kind": "modifier",
+            "side": "opponent",
+            "modifier": {
+              "kind": "cannot_retreat",
+              "scope": "entity",
+              "duration": "until_end_of_opponent_next_turn",
+              "value": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

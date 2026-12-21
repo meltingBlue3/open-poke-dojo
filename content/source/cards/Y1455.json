@@ -1,0 +1,70 @@
+{
+  "prints": [
+    {
+      "printId": 17626,
+      "setCode": "CSV8C",
+      "collectorNumber": "249/207",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E0316": "给对手的1只宝可梦，造成100伤害。[备战宝可梦不计算弱点、抗性。]",
+        "F0091": "在上一个对手的回合，如果自己的宝可梦【昏厥】的话，则在自己的回合可以使用1次。从自己牌库上方抽取3张卡牌。在这个回合，如果已经使用了其他的「化危为吉」的话，则无法使用这个特性。"
+      }
+    },
+    {
+      "printId": 20639,
+      "setCode": "CSVM2bC",
+      "collectorNumber": "004/034",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E0316": "给对手的1只宝可梦，造成100伤害。[备战宝可梦不计算弱点、抗性。]",
+        "F0091": "在上一个对手的回合，如果自己的宝可梦【昏厥】的话，则在自己的回合可以使用1次。从自己牌库上方抽取3张卡牌。在这个回合，如果已经使用了其他的「化危为吉」的话，则无法使用这个特性。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y1455",
+    "definitionId": "Y1455.v1",
+    "name": "吉雉鸡ex",
+    "category": "pokemon",
+    "ruleTags": ["ex"],
+    "prizes": 2,
+    "basic": true,
+    "stage": "basic",
+    "hp": 210,
+    "attribute": 7,
+    "weakness": {
+      "attribute": 6,
+      "factor": 2
+    },
+    "resistance": null,
+    "retreat": 1,
+    "abilities": [
+      {
+        "id": "F0091",
+        "name": "化危为吉",
+        "quota": {
+          "group": "F0091"
+        },
+        "activation": {
+          "trigger": "manual",
+          "afterOpponentKnockout": true,
+          "effect": [
+            {
+              "kind": "draw_cards",
+              "count": 3
+            }
+          ]
+        }
+      }
+    ],
+    "attacks": [
+      {
+        "id": "E0316",
+        "name": "残忍箭矢",
+        "cost": [11, 11, 11],
+        "damage": 100,
+        "damageTarget": "any_opponent"
+      }
+    ]
+  }
+}
