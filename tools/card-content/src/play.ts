@@ -1,0 +1,56 @@
+import { expandDeck, type LoadedPackage, type PresetDeck } from "@open-poke-dojo/cards";
+import { replayMatch, splitMixSeed, type MatchConfig } from "@open-poke-dojo/engine";
+import { materialize, standardRuleset } from "@open-poke-dojo/rules";
+import { runSimulatedMatch } from "@open-poke-dojo/simulator";
+
+export function playPair(pkg: LoadedPackage, seed: number, a?: string, b?: string) {
+  const { presets, content, format } = pkg;
+  if (a === undefined && b === undefined && presets.length === 2) {
+    a = presets[0]!.id;
+    b = presets[1]!.id;
+  }
+  if (!a || !b) throw Error("Specify --a and --b or supply exactly two presets");
+  const left = presets.find((d) => d.id === a),
+    right = presets.find((d) => d.id === b);
+  if (!left || !right) throw Error("Unknown preset: " + (!left ? a : b));
+
+  function play(A: PresetDeck, B: PresetDeck) {
+    const material = materialize(
+      content,
+      { ...standardRuleset, format, granular: true },
+      {
+        A: expandDeck(A.cards),
+        B: expandDeck(B.cards),
+      },
+    );
+    const matchId = A.id + "/" + B.id;
+    if (!material) throw Error("PAIR_UNAVAILABLE: " + matchId);
+    const config: MatchConfig = {
+      matchId,
+      rules: material.rules,
+      content: material.content,
+      decks: material.rosters,
+      random: { version: "xoshiro128ss-v1", seed: splitMixSeed(seed) },
+    };
+    const { state, turns, commits, ended, invariantViolations } = runSimulatedMatch({
+      ...config,
+      seed,
+    });
+    if (invariantViolations.length)
+      throw Error(matchId + " invariant: " + JSON.stringify(invariantViolations[0]));
+    if (!ended || !state.result) throw Error(matchId + " unfinished after " + commits + " commits");
+    const replay = replayMatch(config, state.inputs, state);
+    if (replay.status !== "verified")
+      throw Error(matchId + " replay " + replay.status + " at " + replay.at + ": " + replay.field);
+    return {
+      A: A.id,
+      B: B.id,
+      turns,
+      commits,
+      winner: state.result.winner,
+      reason: state.result.reason,
+      replay: replay.status,
+    };
+  }
+  return { seed, games: [play(left, right), play(right, left)] };
+}

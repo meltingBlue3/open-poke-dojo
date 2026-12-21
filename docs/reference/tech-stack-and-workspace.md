@@ -1,7 +1,7 @@
 ---
 owner: architecture
 status: design-baseline
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-21
 ---
 
 # 技术栈与 Monorepo 规范
@@ -86,7 +86,7 @@ open-poke-dojo/
 │   │   └── invariants/          # I01–I32 状态守恒与合法中间态检查
 │   │
 │   ├── rules/                   # 基础规则集、赛制规则、17 类特殊机制与官方裁定
-│   ├── cards/                   # 卡牌定义、32 模板、43 能力、注册表与支持清单
+│   ├── cards/                   # 卡牌定义、目录投影、版本化内容包读写
 │   ├── protocol/                # 前后端共享通信协议类型与 Zod Schema
 │   ├── database/                # Drizzle Schema、SQL 迁移与数据访问
 │   ├── ui/                      # 零 Emoji 纯 SVG 图标、卡面组件与通用 UI
@@ -94,8 +94,8 @@ open-poke-dojo/
 │
 ├── tools/
 │   ├── card-import/             # 离线 8 阶段卡牌资料清洗与交接
-│   ├── card-content/            # 编制、冻结、证据归档与双边检查命令
-│   ├── rule-audit/              # 覆盖审计、独立引擎验证与证据复验
+│   ├── card-content/            # 离线核对、构建、换边试跑与重演
+│   ├── rule-audit/              # 核对卡牌定义、目录、构筑与待核组合
 │   ├── simulator/               # 批量自动对局与随机压测
 │   └── replay-inspector/        # 对局回放与伤害明细诊断工具
 │

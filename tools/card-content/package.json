@@ -14,13 +14,13 @@
   "dependencies": {
     "@open-poke-dojo/card-import": "workspace:*",
     "@open-poke-dojo/cards": "workspace:*",
-    "@open-poke-dojo/rule-audit": "workspace:*"
+    "@open-poke-dojo/engine": "workspace:*",
+    "@open-poke-dojo/rule-audit": "workspace:*",
+    "@open-poke-dojo/rules": "workspace:*",
+    "@open-poke-dojo/simulator": "workspace:*"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
-  },
-  "devDependencies": {
-    "@open-poke-dojo/engine": "workspace:*"
   }
 }

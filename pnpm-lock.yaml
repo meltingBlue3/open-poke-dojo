@@ -248,13 +248,18 @@ importers:
       '@open-poke-dojo/cards':
         specifier: workspace:*
         version: link:../../packages/cards
-      '@open-poke-dojo/rule-audit':
-        specifier: workspace:*
-        version: link:../rule-audit
-    devDependencies:
       '@open-poke-dojo/engine':
         specifier: workspace:*
         version: link:../../packages/engine
+      '@open-poke-dojo/rule-audit':
+        specifier: workspace:*
+        version: link:../rule-audit
+      '@open-poke-dojo/rules':
+        specifier: workspace:*
+        version: link:../../packages/rules
+      '@open-poke-dojo/simulator':
+        specifier: workspace:*
+        version: link:../simulator
 
   tools/card-import:
     dependencies:

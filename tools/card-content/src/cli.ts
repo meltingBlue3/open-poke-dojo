@@ -1,9 +1,26 @@
 import { parseArgs } from "node:util";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { playPair } from "./play.js";
 import { buildPackage, readPackage, readContentJson, packageRules } from "@open-poke-dojo/cards";
 import { auditContentBundle } from "@open-poke-dojo/rule-audit";
 import { inspectSource } from "./source.js";
 import { sha256 } from "./hash.js";
+
+function authoringInput(input: string) {
+  const read = (path: string) => readContentJson(readFileSync(path), "authoring");
+  if (!statSync(input).isDirectory()) return read(input);
+  const decks = read(join(input, "decks.json"));
+  if (!decks || typeof decks !== "object" || Array.isArray(decks) || Object.hasOwn(decks, "cards"))
+    throw Error("decks.json must contain package metadata and presets only");
+  const dir = join(input, "cards");
+  const cards = readdirSync(dir, { withFileTypes: true })
+    .filter((f) => f.isFile() && f.name.endsWith(".json"))
+    .map((f) => f.name)
+    .sort()
+    .map((name) => read(join(dir, name)));
+  return { ...decks, cards };
+}
 
 const [operation, ...args] = process.argv.slice(2);
 function run() {
@@ -18,6 +35,9 @@ function run() {
       "confirmed-batch": string,
       "manifest-sha256": string,
       prints: string,
+      a: string,
+      b: string,
+      seed: string,
     },
   });
   type Key = keyof typeof values;
@@ -50,19 +70,26 @@ function run() {
     return { schemaVersion: 1, operation, ...inspectSource(pin(), ids) };
   }
 
-  if (operation !== "build" && operation !== "check")
-    throw Error("Expected build, check or inspect-source");
   if (operation === "build") allow("input", "out");
-  else allow("input");
-  const bytes = readFileSync(required("input"));
+  else if (operation === "check") allow("input");
+  else if (operation === "play") allow("input", "a", "b", "seed");
+  else throw Error("Expected build, check, play or inspect-source");
+  const input = required("input");
   const encoded =
-    operation === "build" ? buildPackage(readContentJson(bytes, "authoring"), sha256) : bytes;
+    operation === "build" ? buildPackage(authoringInput(input), sha256) : readFileSync(input);
   const pkg = readPackage(encoded, sha256);
   const audit = auditContentBundle(pkg.content, pkg.catalog, pkg.presets, {
     ...packageRules,
     format: pkg.format,
   });
   if (!audit.ok) throw Error(audit.errors.join("\n"));
+  const identity = { version: pkg.content.version, sha256: pkg.sha256 };
+  if (operation === "play") {
+    const seed = values.seed ?? "42";
+    if (!/^(0|[1-9]\d*)$/u.test(seed) || Number(seed) > 0xffff_ffff)
+      throw Error("Expected --seed in 0..4294967295");
+    return { ...identity, ...playPair(pkg, Number(seed), values.a, values.b) };
+  }
   if (operation === "build") {
     const out = required("out");
     try {
@@ -74,8 +101,7 @@ function run() {
     }
   }
   return {
-    version: pkg.content.version,
-    sha256: pkg.sha256,
+    ...identity,
     ...(audit.blockedPairs.length ? { blockedPairs: audit.blockedPairs } : {}),
   };
 }

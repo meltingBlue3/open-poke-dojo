@@ -13,9 +13,23 @@ last_reviewed: 2026-12-21
 ```powershell
 pnpm card-content build --input tools/card-content/examples/starter.json --out content/packages/sample-1.json
 pnpm card-content check --input content/packages/sample-1.json
+pnpm card-content play --input content/packages/sample-1.json
 ```
 
 样本只覆盖基础能量、伊布和高级球。重复构建相同字节可成功，已有路径内容不同时拒绝覆盖。修改规则或展示内容时使用新版本和新文件名。提交源文件、对应回归测试与构建结果，评审时核对 [JSON 格式](../reference/content-package-format.md) 和卡文。回退时让服务指向 Git 中上一份包并重启。
+
+## 按卡编制与换边试跑
+
+多人编制时也可把输入拆成目录。`decks.json` 保存[输入字段](../reference/content-package-format.md)中除 `cards` 外的所有内容。每个 `cards/*.json` 存放一项 `{ prints, definition }`。编译器自动收集文件，按印刷编号排序，无需列文件清单。两种输入用同一个编译器，内容相同时输出字节一致。
+
+以下命令假定目录为 `content/source`，版本为 `dojo-1`，两套预组的 ID 分别为 `deck-a` 和 `deck-b`。
+
+```powershell
+pnpm card-content build --input content/source --out content/packages/dojo-1.json
+pnpm card-content play --input content/packages/dojo-1.json --a deck-a --b deck-b --seed 42
+```
+
+恰好两套预组时可以省略 `--a` 和 `--b`。种子为 0 到 4294967295 的整数，默认 42。命令检查包和构筑，按服务器的双边准入规则裁剪定义，运行两场交换座位的模拟对局。每场返回座位、回合、提交数、胜方、终局原因和重演结果。选中待核组合、500 次提交内未结束、不变量失败或重演不一致时以非零状态退出。换种子可覆盖不同的发牌与选择。
 
 <a id="modes"></a>
 
