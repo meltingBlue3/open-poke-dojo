@@ -2240,9 +2240,14 @@ export const useDojoStore = create<DojoStoreState>()(
             })
             .catch(() => {
               starting = false;
-              if (!isSessionCurrent(gen, authToken) || get().activeMatch?.matchId !== cur.matchId)
-                return;
-              set({ toastMessage: "未能确认旧局已结束，请检查连接后重试。" });
+              const live = get().activeMatch;
+              if (!isSessionCurrent(gen, authToken) || live?.matchId !== cur.matchId) return;
+              set({
+                toastMessage: "未能确认旧局已结束，请检查连接后重试。",
+                ...(live.ended
+                  ? {}
+                  : { route: live.envelope.view.turn > 0 ? "battle" : "prematch" }),
+              });
               void refreshBoard(cur.matchId, seat).catch(() => undefined);
             });
         },
