@@ -107,6 +107,17 @@ const decision = z.discriminatedUnion("actionType", [
     adoptedValue: z.tuple([]),
   }),
   base.extend({
+    actionType: z.literal("confirm_granted_attack"),
+    scope: scope.extend({ slotOrder: z.literal(1), printIds: z.tuple([positiveId]) }),
+    precondition: precondition.extend({
+      fieldPath: z.literal("detail.ruleText"),
+      expectedCardType: z.literal("2"),
+      expectedRawValue: text,
+      identities,
+    }),
+    adoptedValue: z.object({ name: text, cost: z.array(positiveId.max(11)).nonempty() }).strict(),
+  }),
+  base.extend({
     actionType: z.literal("supplement_base_field"),
     precondition: precondition.extend({
       fieldPath: z.literal("detail.retreatCost"),

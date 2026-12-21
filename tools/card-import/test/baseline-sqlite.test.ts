@@ -490,19 +490,36 @@ describe.skipIf(!sourcePath)(
       expect(result.batchIntegrity).toBe("valid");
       expect(result.canHandoff).toBe(true);
       expect(result.manifest.verdicts.ruleAdmission).toBe("deferred_to_spec_12");
-      expect(result.manifest.verdicts.readyForAuthoringPrints).toBe(21351);
-      expect(result.manifest.verdicts.reviewOrRejectOnlyPrints).toBe(345);
+      expect(result.manifest.verdicts.readyForAuthoringPrints).toBe(21352);
+      expect(result.manifest.verdicts.reviewOrRejectOnlyPrints).toBe(344);
       expect(result.archiveById.get(19600)).toMatchObject({
         availabilityBlockers: [],
         decisionApplications: [{ slotKey: "19600:E:1", outcome: "applied", adoptedValue: [] }],
       });
+      const tm = result.archiveById.get(22164)!;
+      expect(tm).toMatchObject({
+        dataAvailability: "ready_for_authoring",
+        availabilityBlockers: [],
+        grantedPowers: [
+          { name: null, title: null, symbols: null, adoptedAttack: { name: "进化", cost: [11] } },
+        ],
+        decisionApplications: [
+          {
+            slotKey: "22164:T:1",
+            outcome: "applied",
+            fieldPath: "detail.ruleText",
+            adoptedValue: { name: "进化", cost: [11] },
+          },
+        ],
+      });
+      const missing = tm.findings.find((f) => f.code === "incomplete_grant")!;
+      expect(tm.resolvedFindingKeys).toContain(missing.findingKey);
       expect(result.archiveById.get(19341)?.availabilityBlockers).toContain(
         "attack_missing_cost@19341:E:1",
       );
       for (const [id, code] of [
         [11161, "vmax_reward_text_anomaly"],
         [21287, "trainer_classification_conflict"],
-        [22164, "incomplete_grant"],
       ] as const) {
         const a = result.archiveById.get(id)!;
         expect(a.dataAvailability).toBe("review_or_reject_only");

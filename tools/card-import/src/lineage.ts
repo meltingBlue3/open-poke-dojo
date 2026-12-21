@@ -246,6 +246,7 @@ export function buildLineage(
       ? []
       : archive.grantedPowers.map((g) => ({
           sourceSlotKey: g.sourceSlotKey,
+          ...(g.adoptedAttack ? { adoptedAttack: g.adoptedAttack } : {}),
           sourcePath: g.sourcePath,
           powerKind: g.powerKind,
           sharedLimit: g.sharedLimit,

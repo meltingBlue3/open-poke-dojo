@@ -182,6 +182,8 @@ export interface GrantEvidence {
 }
 
 export interface GrantedPowerClue {
+  /** A reviewed header has no byte or character range in the original ruleText. */
+  readonly adoptedAttack?: { readonly name: string; readonly cost: readonly EnergyAttributeCode[] };
   readonly sourceSlotKey: string;
   readonly authorization: GrantEvidence;
   readonly host: GrantEvidence;
@@ -292,6 +294,7 @@ export type DecisionActionType =
   | "reclassify_trainer_subtype"
   | "interpret_cost_code12"
   | "confirm_zero_cost"
+  | "confirm_granted_attack"
   | "supplement_base_field"
   | "bind_effective_text_scope"
   | "keep_raw_and_restrict";

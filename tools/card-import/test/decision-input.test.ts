@@ -138,3 +138,20 @@ it.each([
 ])("rejects invalid action-specific targets and unknown nested keys (%#)", (item) => {
   expect(() => parseDecisions([item])).toThrow(ZodError);
 });
+
+it("rejects incomplete grant decisions, missing print identity and invalid energy codes", () => {
+  const decision = DEFAULT_AUDITED_DECISIONS.find(
+    (d) => d.actionType === "confirm_granted_attack",
+  )!;
+  for (const override of [
+    { scope: { ...decision.scope, slotOrder: 2 } },
+    { scope: { ...decision.scope, printIds: [22164, 14776] } },
+    { precondition: { ...decision.precondition, identities: {} } },
+    { precondition: { ...decision.precondition, expectedRawValue: null } },
+    { adoptedValue: { name: "进化", cost: [] } },
+    { adoptedValue: { name: "进化", cost: [12] } },
+    { adoptedValue: { cost: [11] } },
+  ]) {
+    expect(() => parseDecisions([{ ...decision, ...override }])).toThrow(ZodError);
+  }
+});

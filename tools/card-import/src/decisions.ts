@@ -11,6 +11,40 @@ import type {
   ReviewIssue,
 } from "./types.js";
 
+const evolutionHeader = {
+  decisionId: "dec-t0511-grant-22164",
+  revision: 1,
+  status: "approved",
+  actionType: "confirm_granted_attack",
+  scope: {
+    sourceSystem: "wishlab-sqlite",
+    dataset: "cards",
+    region: "CN",
+    language: "zh-CN",
+    printIds: [22164],
+    slotOrder: 1,
+    effectiveFrom: "2026-12-01T00:00:00Z",
+    effectiveTo: null,
+  },
+  precondition: {
+    fieldPath: "detail.ruleText",
+    expectedCardType: "2",
+    identities: {
+      22164: {
+        name: "招式学习器 进化",
+        yorenCode: "Y1347",
+        commodityCode: "CSVH6aC",
+        collectionNumber: "017/023",
+      },
+    },
+    expectedRawValue:
+      "身上放有这张卡牌的宝可梦，可以使用这张卡牌上的招式。[需要满足使用招式所需能量。]\n放于宝可梦身上的这张卡牌，将在自己的回合结束时被放于弃牌区。|选择自己最多2只备战宝可梦，从自己牌库中选择从该宝可梦进化而来的卡牌各1张，各放于其身上进行进化。并重洗牌库。|在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。",
+  },
+  adoptedValue: { name: "进化", cost: [11] as const },
+  evidence:
+    "同一 Y1347 的另外 10 个简中印刷（含 14776、20832）均保留「● 进化」。核定为 1 个无色能量，原始缺失范围保持为空。",
+} satisfies CorrectionDecision;
+
 const insurance = {
   name: "打空保险",
   commodityCode: "CSVH1C",
@@ -143,6 +177,7 @@ export const DEFAULT_AUDITED_DECISIONS: readonly CorrectionDecision[] = [
     evidence:
       "简中官方对战方式明确列举含羞苞的痒痒花粉无需能量 https://www.pokemon.cn/tcg-rules-howtoplay?pageName=basic_rules05%2F",
   },
+  evolutionHeader,
 ];
 
 const instant = z.string().datetime({ offset: true });
@@ -188,6 +223,7 @@ export function applyDecisionsToPrint(
   const findings = [...cleaned.findings];
   const resolved = new Set<string>();
   let approvedTool = false;
+  let grantedPowers = cleaned.grantedPowers;
   let trainer = cleaned.trainer;
   let baseFacts = cleaned.baseFacts;
   const block = (
@@ -248,7 +284,7 @@ export function applyDecisionsToPrint(
     const slot =
       fp === "abilityCost"
         ? cleaned.rawSlots.find((s) => s.kind === "E" && s.originalOrder === scope.slotOrder)
-        : fp === "detail.trainerType"
+        : fp === "detail.trainerType" || action === "confirm_granted_attack"
           ? cleaned.rawSlots.find((s) => s.kind === "T")
           : undefined;
     const slotKey = slot?.slotKey ?? null;
@@ -283,6 +319,30 @@ export function applyDecisionsToPrint(
     let supported = false;
     let matches = rawValue === p.expectedRawValue;
     switch (action) {
+      case "confirm_granted_attack": {
+        const grant = cleaned.grantedPowers[0];
+        supported =
+          isDeepStrictEqual(scope.printIds, evolutionHeader.scope.printIds) &&
+          scope.slotOrder === 1 &&
+          scope.sourceSystem === evolutionHeader.scope.sourceSystem &&
+          scope.dataset === evolutionHeader.scope.dataset &&
+          isDeepStrictEqual(p, evolutionHeader.precondition) &&
+          isDeepStrictEqual(adoptedValue, evolutionHeader.adoptedValue);
+        matches =
+          matches &&
+          slot?.originalOrder === scope.slotOrder &&
+          trainer?.adoptedSubtype === "pokemon_tool" &&
+          !trainer.conflicts.length &&
+          cleaned.grantedPowers.length === 1 &&
+          grant?.sourceSlotKey === slotKey &&
+          grant.powerKind === "attack" &&
+          !!grant.effect &&
+          !grant.title &&
+          !grant.name &&
+          !grant.symbols &&
+          findings.some((f) => f.slotKey === slotKey && f.code === "incomplete_grant");
+        break;
+      }
       case "confirm_zero_cost": {
         const attack = p.expectedAttack;
         supported =
@@ -442,6 +502,12 @@ export function applyDecisionsToPrint(
     }
     if (first.fixed) continue;
     if (dec.actionType === "reclassify_trainer_subtype") approvedTool = true;
+    if (dec.actionType === "confirm_granted_attack")
+      grantedPowers = grantedPowers.map((g) =>
+        g.sourceSlotKey === slotKey
+          ? { ...g, adoptedAttack: structuredClone(evolutionHeader.adoptedValue) }
+          : g,
+      );
     if (dec.actionType === "keep_raw_and_restrict")
       block("decision_restriction", fp, slotKey, dec.decisionId, first.rawValue);
     if (dec.actionType === "supplement_base_field")
@@ -449,6 +515,9 @@ export function applyDecisionsToPrint(
     for (const f of findings) {
       if (f.slotKey !== slotKey) continue;
       if (
+        (dec.actionType === "confirm_granted_attack" &&
+          f.code === "incomplete_grant" &&
+          f.fieldPath === fp) ||
         (dec.actionType === "confirm_zero_cost" && f.code === "attack_missing_cost") ||
         (dec.actionType === "interpret_cost_code12" && f.code === "attack_cost_code12") ||
         (dec.actionType === "supplement_base_field" &&
@@ -512,8 +581,7 @@ export function applyDecisionsToPrint(
     resolvedFindingKeys: [...resolved],
     rawSlots: cleaned.rawSlots,
     ...(trainer ? { trainer } : {}),
-    grantedPowers:
-      trainer && trainer.adoptedSubtype !== "pokemon_tool" ? [] : cleaned.grantedPowers,
+    grantedPowers: trainer && trainer.adoptedSubtype !== "pokemon_tool" ? [] : grantedPowers,
     ruleSignals: cleaned.ruleSignals,
     findings,
     decisionApplications: applications,

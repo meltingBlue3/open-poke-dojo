@@ -1,7 +1,7 @@
 ---
 owner: card-data
 status: active
-last_reviewed: 2026-12-17
+last_reviewed: 2026-12-21
 ---
 
 # 验证与恢复离线卡牌资料批次
@@ -28,6 +28,8 @@ pnpm card-import --db $db --validation-only --out $out
 验证材料位于 `validation/<batchId>/`，不能直接晋升。只有通过七关的候选才写材料。未通过七关时，错误输出的 `reportPath` 指向独立的 `diagnostics/` 诊断记录，可查看首处差异和完整的矩阵差异明细，原指针保持不变。
 
 缺少招式费用时默认阻塞。只有印刷身份、原槽、招式名、伤害、卡文与缺失类型全部匹配，才可按已核定的 `confirm_zero_cost` 记录采纳零费。示例为印刷 19600 的「痒痒花粉」，依据见[简中官方对战方式](https://www.pokemon.cn/tcg-rules-howtoplay?pageName=basic_rules05%2F)。撤回记录后该槽重新阻塞。
+
+道具的授予招式若缺少完整标题，仅在 `confirm_granted_attack` 匹配印刷身份、槽位、原始全文和授予结构时采纳。22164 对照同一 `Y1347` 的其余 10 个印刷，补为「进化」和 1 个无色能量。`inspect-source` 中的 `grants[].adoptedAttack` 给出核定值，原文范围仍为 `null`。原文变化或撤回决定后重新审查。
 
 ## 2. 确认冻结参考批次
 

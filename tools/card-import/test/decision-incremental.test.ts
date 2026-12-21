@@ -404,3 +404,93 @@ it("honors an explicit trainer slot and rejects orders outside the reviewed targ
     expect(a.dataAvailability).toBe("review_or_reject_only");
   }
 });
+
+it("confirms only a missing Tool header on its reviewed print, leaving the original evidence and other blocks intact", () => {
+  const source = { id: 22164, cardType: "2", commodityCode: "CSVH6aC", yorenCode: "Y1347" };
+  const name = "招式学习器 进化";
+  const ruleText =
+    "身上放有这张卡牌的宝可梦，可以使用这张卡牌上的招式。[需要满足使用招式所需能量。]\n放于宝可梦身上的这张卡牌，将在自己的回合结束时被放于弃牌区。|选择自己最多2只备战宝可梦，从自己牌库中选择从该宝可梦进化而来的卡牌各1张，各放于其身上进行进化。并重洗牌库。|在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。";
+  const row: RawCardRow = {
+    ...insuranceRow(),
+    id: source.id,
+    name,
+    commodity_code: source.commodityCode,
+    yoren_code: source.yorenCode,
+    list_json: JSON.stringify({ ...source, name }),
+    detail_json: JSON.stringify({
+      ...source,
+      cardName: name,
+      cardTypeText: "训练家",
+      collectionNumber: "017/023",
+      regulationMarkText: "G",
+      trainerType: "4",
+      trainerTypeText: "宝可梦道具",
+      ruleText,
+    }),
+  };
+  function inspect(
+    record: RawCardRow,
+    decisions: readonly CorrectionDecision[] = DEFAULT_AUDITED_DECISIONS,
+  ) {
+    const { archives, snapshot } = rebuild([record], decisions);
+    const archive = archives[0]!;
+    return { archive, grant: buildLineage(snapshot.records[0]!, archive).grants[0] };
+  }
+  const { archive, grant } = inspect(row);
+  expect(archive.availabilityBlockers).toEqual([]);
+  expect(archive.findings.some((f) => f.code === "incomplete_grant")).toBe(true);
+  expect(archive.rawSlots[0]?.rawText).toBe(ruleText);
+  expect(archive.decisionApplications).toMatchObject([
+    {
+      slotKey: "22164:T:1",
+      fieldPath: "detail.ruleText",
+      outcome: "applied",
+      rawValue: ruleText,
+      adoptedValue: { name: "进化", cost: [11] },
+    },
+  ]);
+  expect(grant).toMatchObject({
+    name: null,
+    symbols: null,
+    title: null,
+    adoptedAttack: { name: "进化", cost: [11] },
+  });
+  const decision = DEFAULT_AUDITED_DECISIONS.find((d) => d.scope.printIds.includes(22164))!;
+  for (const invalid of [
+    inspect(row, []),
+    inspect(row, [{ ...decision, status: "revoked" }]),
+    inspect(row, [{ ...decision, scope: { ...decision.scope, slotOrder: 2 } }]),
+    inspect(row, [{ ...decision, adoptedValue: { name: "进化", cost: [] } }]),
+    inspect(
+      change(row, (d) => {
+        d["collectionNumber"] = "018/023";
+      }),
+    ),
+    inspect(
+      change(row, (d) => {
+        d["ruleText"] = ruleText.replace("最多2只", "最多1只");
+      }),
+    ),
+  ]) {
+    expect(invalid.archive.availabilityBlockers).toContain("incomplete_grant@22164:T:1");
+    expect(invalid.grant).not.toHaveProperty("adoptedAttack");
+  }
+  const unrelated = inspect(row, [
+    decision,
+    {
+      ...decision,
+      decisionId: "other",
+      actionType: "keep_raw_and_restrict",
+      scope: {
+        region: "CN",
+        language: "zh-CN",
+        printIds: [22164],
+        effectiveFrom: "2026-12-01T00:00:00Z",
+        effectiveTo: null,
+      },
+      precondition: { fieldPath: "detail.cardName", expectedRawValue: name },
+      adoptedValue: "restricted",
+    },
+  ]);
+  expect(unrelated.archive.availabilityBlockers).toEqual(["decision_restriction@detail.cardName"]);
+});
