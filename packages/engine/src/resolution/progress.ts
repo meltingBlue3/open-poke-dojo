@@ -22,6 +22,7 @@ export type Task =
   | { kind: "designation" | "discard_energy" }
   | { kind: "second"; moves: string[] }
   | { kind: "switch"; seat: SeatId; move: string }
+  | { kind: "copy_attack"; move: string }
   | { kind: "damage_target"; move: string; base?: number }
   | { kind: "damage"; move: string; target: InPlayEntityId }
   | { kind: "rps"; round: number; reward: "draw" | "protect" | "damage"; move?: string }
@@ -42,7 +43,13 @@ export interface Progress {
   activeSince: Record<SeatId, number>;
   reset?: { seat: SeatId; cards: CardInstanceId[] };
   task: Task | null;
-  strike?: { user: InPlayEntityId; turn: number; count: number; granted: boolean };
+  strike?: {
+    user: InPlayEntityId;
+    turn: number;
+    count: number;
+    granted: boolean;
+    copied?: { source: CardInstanceId; slot: string };
+  };
   hit?: { target: InPlayEntityId; full: boolean; lethal: boolean; damage: number };
   coins: CoinFlipGroup[];
   rps: { round: number; A: HandSign; B: HandSign; winner: SeatId | null }[];

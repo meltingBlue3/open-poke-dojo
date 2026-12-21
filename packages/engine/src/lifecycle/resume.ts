@@ -4,7 +4,7 @@ import type { Decision } from "../state/model.js";
 import { checkpoint, settle } from "../checkpoints/knockout.js";
 import { resolve, finishAttack, branch } from "../effects/interpreter.js";
 import { energyIndices } from "../modifiers/rules.js";
-import { attack, hit, afterCoin } from "./attack.js";
+import { attack, copyAttack, hit, afterCoin } from "./attack.js";
 import { endTurn } from "./turn.js";
 import { board } from "../state/queries.js";
 export function afterEffect(m: Mutation) {
@@ -31,6 +31,8 @@ export function resume(m: Mutation, answers: Partial<Record<SeatId, Decision>> =
     case "second":
       if (!i) return endTurn(m);
       return attack(m, t.moves[i - 1]!);
+    case "copy_attack":
+      return copyAttack(m, t.move, i);
     case "switch": {
       if (!m.swap(opp, i, t.seat === opp ? "active" : "bench", "attack")) return finishAttack(m);
       if (m.interrupt({ kind: "damage", move: t.move, target: s.players[opp].active!.id })) return;

@@ -290,6 +290,7 @@ const ability = z
     "missing ability behavior",
   );
 const attack = z.strictObject({
+  copyOpponentAttack: flag,
   id: identifier,
   name,
   powerKind,

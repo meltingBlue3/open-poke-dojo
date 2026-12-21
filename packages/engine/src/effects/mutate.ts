@@ -1217,6 +1217,10 @@ export class Mutation {
     else if (task.kind === "damage_target") this.ask("select_target", [this.s.current]);
     else this.ask("resolve", [actor(this.s, task)]);
   }
+  copyAttack(slot: string) {
+    const s = this.s;
+    s.progress.strike!.copied = { source: top(s.players[other(s.current)].active!), slot };
+  }
   closeChain() {
     delete this.s.progress.strike;
   }

@@ -92,6 +92,7 @@ export interface AbilitySlotDefinition {
   name: string;
 }
 export interface AttackSlotDefinition {
+  copyOpponentAttack?: boolean;
   requiresSupporter?: string;
   damageTarget?: "any_opponent";
   damageBonus?:

@@ -36,6 +36,18 @@ export function rewritten(s: S, seat: SeatId, d: CardDefinition) {
       }
     : d;
 }
+// Only a current form's own slots can be borrowed. Nested borrowing is not supported.
+export function copyableAttacks(s: S) {
+  const target = s.players[other(s.current)].active;
+  return target ? pokemon(s, target).attacks.filter((a) => !a.copyOpponentAttack) : [];
+}
+export function executingAttack(s: S, declared: string) {
+  const copied = s.progress.strike?.copied;
+  if (!copied) return attacks(s, s.players[s.current].active!).find((a) => a.id === declared);
+  const source = definition(s, copied.source);
+  const form = source.asPokemon ?? (source.category === "pokemon" ? source : undefined);
+  return form?.attacks.find((a) => a.id === copied.slot && !a.copyOpponentAttack);
+}
 export function moves(s: S, second = false) {
   const p = s.players[s.current],
     e = p.active!,
@@ -60,6 +72,7 @@ export function moves(s: S, second = false) {
     .filter(
       (a) =>
         (s.turn > 1 || a.firstTurn) &&
+        (!a.copyOpponentAttack || copyableAttacks(s).length) &&
         (!second || has(s, e, "repeat") || (!a.grant && !first?.granted)) &&
         (!a.requiresBench || s.players[other(s.current)].bench.length) &&
         available(p, a.powerKind) &&
@@ -135,6 +148,8 @@ export function options(s: S, t: Task) {
       return ["heads", "tails", "decline"];
     case "discard_energy":
       return energyIndices(s);
+    case "copy_attack":
+      return copyableAttacks(s).map((a) => a.id);
     case "second":
       return ["decline", ...t.moves];
     case "switch":

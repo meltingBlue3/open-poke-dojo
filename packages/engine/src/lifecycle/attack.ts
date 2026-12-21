@@ -1,4 +1,9 @@
-import { protectedTarget } from "../modifiers/rules.js";
+import {
+  copyableAttacks,
+  executingAttack,
+  protectedTarget,
+  Unresolved,
+} from "../modifiers/rules.js";
 import {
   attacks,
   attackBaseDamage,
@@ -6,14 +11,13 @@ import {
   queryEffectiveWeakness,
 } from "../modifiers/index.js";
 import { checkpoint } from "../checkpoints/knockout.js";
-import { other } from "../domain/content.js";
+import { other, type AttackSlotDefinition } from "../domain/content.js";
 import type { Mutation } from "../effects/mutate.js";
 import { board, pokemon, top } from "../state/queries.js";
 import { calculateDamage } from "../damage/pipeline.js";
 import { resolve, finishAttack } from "../effects/interpreter.js";
 export function attack(m: Mutation, id: string) {
-  const s = m.s,
-    target = other(s.current);
+  const s = m.s;
   m.window("A1");
   m.window("A2");
   const e = s.players[s.current].active!,
@@ -35,7 +39,23 @@ export function attack(m: Mutation, id: string) {
   m.attack(id);
   if (move.powerKind) m.power(move.powerKind, id, move.grant?.card ?? top(e), move.grant?.id);
   m.window("A3");
-  if (move.discardBefore) m.detach(e, 0);
+  if (move.copyOpponentAttack) return m.request({ kind: "copy_attack", move: id });
+  return executeMove(m, id, move);
+}
+
+export function copyAttack(m: Mutation, id: string, index: number) {
+  const move = copyableAttacks(m.s)[index]!;
+  if (move.powerKind || move.externalCheck) throw new Unresolved("copy_attack", [id, move.id]);
+  m.copyAttack(move.id);
+  return executeMove(m, id, move);
+}
+
+// A borrowed attack replaces the text, not the user or the A1 declaration.
+function executeMove(m: Mutation, id: string, move: AttackSlotDefinition) {
+  const s = m.s,
+    target = other(s.current),
+    e = s.players[s.current].active!;
+  if (move.discardBefore && e.attachments.length) m.detach(e, 0);
   if (move.requiresSupporter && s.progress.supporter !== move.requiresSupporter)
     return finishAttack(m);
   if (move.failOnTails) {
@@ -66,7 +86,7 @@ export function hit(m: Mutation, id: string, base?: number, index?: number) {
   const s = m.s,
     target = other(s.current),
     e = s.players[s.current].active!,
-    move = attacks(s, e).find((a) => a.id === id)!;
+    move = executingAttack(s, id)!;
   if (s.window !== "A4") m.window("A4");
   if (move.damageTarget === "any_opponent" && index === undefined)
     return m.request({ kind: "damage_target", move: id, ...(base === undefined ? {} : { base }) });
