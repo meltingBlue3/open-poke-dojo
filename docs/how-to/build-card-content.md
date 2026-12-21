@@ -22,14 +22,19 @@ pnpm card-content play --input content/packages/sample-1.json
 
 多人编制时也可把输入拆成目录。`decks.json` 保存[输入字段](../reference/content-package-format.md)中除 `cards` 外的所有内容。每个 `cards/*.json` 存放一项 `{ prints, definition }`。编译器自动收集文件，按印刷编号排序，无需列文件清单。两种输入用同一个编译器，内容相同时输出字节一致。
 
-以下命令假定目录为 `content/source`，版本为 `dojo-1`，两套预组的 ID 分别为 `deck-a` 和 `deck-b`。
+随仓[分卡源文件](../../content/source/cards)和[预组](../../content/source/decks.json)可直接试跑多龙巴鲁托 ex 镜像对战。
 
 ```powershell
-pnpm card-content build --input content/source --out content/packages/dojo-1.json
-pnpm card-content play --input content/packages/dojo-1.json --a deck-a --b deck-b --seed 42
+$package = "content/packages/cn-standard-7.2-b.json"
+pnpm card-content build --input content/source --out $package
+pnpm card-content check --input $package
+foreach ($seed in 1, 42, 72, 2026) {
+  pnpm card-content play --input $package --a dragapult-ex --b dragapult-ex --seed $seed
+  if ($LASTEXITCODE -ne 0) { throw "试跑失败，种子 $seed" }
+}
 ```
 
-恰好两套预组时可以省略 `--a` 和 `--b`。种子为 0 到 4294967295 的整数，默认 42。命令检查包和构筑，按服务器的双边准入规则裁剪定义，运行两场交换座位的模拟对局。每场返回座位、回合、提交数、胜方、终局原因和重演结果。选中待核组合、500 次提交内未结束、不变量失败或重演不一致时以非零状态退出。换种子可覆盖不同的发牌与选择。
+恰好两套预组时可以省略 `--a` 和 `--b`。种子为 0 到 4294967295 的整数，默认 42。命令检查包和构筑，按服务器的双边准入规则裁剪定义，运行两场模拟对局。回程保持引擎种子不变，双方卡组和各自的策略随机流一起换边。每场返回座位、回合、提交数、胜方、终局原因和重演结果。选中待核组合、500 次提交内未结束、不变量失败或重演不一致时以非零状态退出。换种子可覆盖不同的发牌与选择。
 
 <a id="modes"></a>
 
@@ -38,7 +43,7 @@ pnpm card-content play --input content/packages/dojo-1.json --a deck-a --b deck-
 新建本地开发库时只应用 `0000_initial.sql` 和 `0001_content_packages.sql`。旧演练库与新迁移历史不兼容，请使用空库或新的 `PGLITE_DATA_DIR`。不设置数据库连接和数据目录时使用进程内临时库。需要跨进程保留对局时指定持久目录或独立 PostgreSQL 数据库。
 
 ```powershell
-$env:OPD_CONTENT_PACKAGE = (Resolve-Path content/packages/sample-1.json).Path
+$env:OPD_CONTENT_PACKAGE = (Resolve-Path content/packages/cn-standard-7.2-b.json).Path
 pnpm --filter @open-poke-dojo/server start
 ```
 

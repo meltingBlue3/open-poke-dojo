@@ -22,6 +22,12 @@ last_reviewed: 2026-12-21
 - `return_hand` 的 `bottom` 只洗手牌，`deck` 让手牌参与整库重洗。双方都要处理时，先完成双方放回，再用 `draw_cards` 分别计算抽牌数。见[简中进阶指南第 63 页](https://image.pokemon.com.cn/wp-content/uploads/2025/12/20251204153741105.pdf#page=63)。
 - `return_pokemon` 将全部进化层回手，按当前用途处理附着卡，效果结束后补位。宝可梦当作能量附着时的处理参考[日方问答（跨区旁证）](https://www.pokemon-card.com/rules/faq/search.php?sc_group_id=627)。见[训练家效果回归](../../packages/test-utils/test/trainer-effects.test.ts)。
 
+## 特性与招式
+
+- 主动特性用 `activation.trigger: "manual"`，按宿主或具名组设置 `quota`。手牌登场触发用 `hand_to_bench`，开局放置、从牌库或弃牌区直接上场均不触发。见[特性回归](../../packages/test-utils/test/ability-effects.test.ts)。
+- `look_top` 只展示牌库顶指定张数，选一张入手，其余按原顺序沉底。`move_counters` 依次选择来源、目标和正数数量。`knock_out_source` 标记来源，效果结束后统一检查昏厥。
+- `damageTarget: "any_opponent"` 在 A4 选定伤害对象。备战目标跳过弱点和抗性，太晶在 D6 防止伤害。A5 的 `allocate_damage_counters` 独立结算。见[目标与承伤回归](../../packages/test-utils/test/attack-recipients.test.ts)。
+
 ## 持续效果
 
 特殊能量的基础供能写在 `energyProfile.units`，条件与替代供能写在 `override`。查询时按宿主当前进化阶段和附着卡当前用途重算。道具失效时仍占用附着位置，竞技场被替换后立刻恢复效果。按奖赏减费的特性引用同一形态的招式槽 ID，只扣无色需求。见[持续效果回归](../../packages/test-utils/test/continuous-effects.test.ts)。

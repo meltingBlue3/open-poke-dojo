@@ -74,7 +74,15 @@ last_reviewed: 2026-12-21
 
 [分卡源文件](../../content/source/cards)与[版本包](../../content/packages/cn-standard-7.2-a.json)覆盖 28 个印刷，共 3 种基本能量、10 种物品和 6 种支援者。按[简中标准赛制的重印说明](https://www.pokemon.cn/tcg-rules-regulation)核对旧标印刷。629 对照 12920，964 和 11190 对照 13610，9432 对照 21845，采用现行规则并保留原印刷编号。20727 缺少“未来”信号，按同一 `Y1378` 的 12 个带 R12 信号的印刷核对。
 
-[单卡回归](../../tools/card-content/test/batch-a.test.ts)从已编译包取得规则，用[测试夹具](../../tools/card-content/test/batch-a-fixture.ts)补足检索目标、进化层与对战对象。版本包不含预组。两套真实卡组的换边对战和主应用恢复仍待后续批次。
+[单卡回归](../../tools/card-content/test/batch-a.test.ts)从已编译包取得规则，用[测试夹具](../../tools/card-content/test/batch-a-fixture.ts)补足检索目标、进化层与对战对象。Batch A 版本包不含预组。
+
+## Stage 7.2 Batch B
+
+[正式包](../../content/packages/cn-standard-7.2-b.json)新增 18 个可编制印刷、15 个构筑身份。愿增猿的 3 个印刷与吉雉鸡 ex 的 2 个印刷分别共用定义。全包累计 46 个印刷、34 个定义。[多龙巴鲁托 ex 预组](../../content/source/decks.json)含 23 张宝可梦、30 张训练家卡、7 张能量，镜像开局仅冻结双方用到的 27 个定义。
+
+按[换边命令](../how-to/build-card-content.md)使用种子 1、42、72、2026，8 局均自然结束，逐步不变量无违规，重演一致。[单卡与镜像回归](../../tools/card-content/test/batch-b.test.ts)从版本包开局，覆盖私看、目标选择、分配、昏厥、奖赏与补位的中间状态恢复。阻碍之塔的道具只在测试中补入。另用此包在桌面和移动端实测双边试牌，第二回合刷新后手牌顺序一致，可继续到第三回合。
+
+印刷 17606 的规则文本只列出 ex 的奖赏规则，另按卡面身份和[简中太晶说明](https://www.pokemon.cn/tcg/product/15519.html)编制备战免伤。跨区旁证包括[多龙奇仅剩一张牌时仍可查看](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E3%83%89%E3%83%AD%E3%83%B3%E3%83%81&regulation_faq_main_item1=all)和[摔角鹰人遇到单只备战时可放一个指示物](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E3%83%AB%E3%83%81%E3%83%A3%E3%83%96%E3%83%AB&regulation_faq_main_item1=all)。19844 的印刷卡文保留“2只”，本批按约定允许放弃或选择至多两只不同的备战宝可梦。对方有两只以上时允许只选一只，属于本批约定。
 
 ## 1. 验证哲学：四维断言与四类预期
 
