@@ -6,7 +6,7 @@ import { useIsMobile } from "../hooks/useViewport";
 import { formatLabel, getDeckBreakdown, modeLabel } from "../utils/deckHelpers";
 import { ShowcaseFan, deckTheme } from "../components/ShowcaseFan";
 import { PracticeStats } from "../components/PracticeStats";
-import { CARD_CATALOG } from "../services/catalog";
+import { CARD_CATALOG, catalog, PRESET_DECKS } from "../services/catalog";
 
 export function HomeScreen() {
   const isMobile = useIsMobile();
@@ -73,9 +73,11 @@ export function HomeScreen() {
       </section>
     ) : (
       <section data-testid="home-empty-decks-card" className="card-box">
-        <button className="btn btn-y" onClick={restoreStarterDecks}>
-          恢复预组
-        </button>
+        {PRESET_DECKS.length > 0 && (
+          <button className="btn btn-y" onClick={restoreStarterDecks}>
+            恢复预组
+          </button>
+        )}
         <button className="btn btn-line" onClick={() => setRoute("decks")}>
           我的卡组
         </button>
@@ -85,7 +87,12 @@ export function HomeScreen() {
     <div className="qmodes">
       {(
         [
-          ["online_matchmaking", "wifi", "标准 / 开放", "m"],
+          [
+            "online_matchmaking",
+            "wifi",
+            catalog.formats.map((f) => formatLabel(f).replace("赛制", "")).join(" / "),
+            "m",
+          ],
           ["solo_mirror", "swap", "左手打右手", "s"],
           ["friend_room", "users", "房号切磋", "r"],
         ] as const

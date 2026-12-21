@@ -73,6 +73,67 @@ describe("Open Poke Dojo client hardening & engine boundary unit tests", () => {
     expect(hudWithoutCharm.maxHp - hudWithoutCharm.remainingHp).toBe(20);
   });
 
+  it("does not fabricate friend, invitation or sharing results while offline", async () => {
+    const before = useDojoStore.getState();
+    const request = {
+      id: "request-1",
+      fromTrainerId: "#OPD-4A9K",
+      fromNickname: "对手",
+      avatar: "grass",
+      note: "",
+      status: "pending",
+    } as const;
+    try {
+      useDojoStore.setState({ serverOnline: false, authToken: null, friendRequests: [request] });
+      const store = useDojoStore.getState();
+      expect(store.addFriendById(request.fromTrainerId)).toBe(false);
+      store.respondFriendRequest(request.id, true);
+      expect(await store.shareDeckWithFriend(request.fromTrainerId, store.decks[0]!.id)).toBe(
+        false,
+      );
+      expect(
+        await store.challengeFriend(
+          {
+            trainerId: request.fromTrainerId,
+            nickname: request.fromNickname,
+            avatar: request.avatar,
+            status: "online",
+            favoriteDeckName: "",
+            favoriteCardPrints: [],
+          },
+          store.decks[0]!.id,
+          "standard",
+        ),
+      ).toBe(false);
+      expect(useDojoStore.getState()).toMatchObject({
+        friends: before.friends,
+        friendRequests: [request],
+        activeMatch: null,
+        incomingInvite: null,
+      });
+    } finally {
+      useDojoStore.setState(before);
+    }
+  });
+
+  it("does not silently replace an explicitly selected missing opponent deck", () => {
+    const before = useDojoStore.getState();
+    try {
+      useDojoStore.setState({ serverOnline: true, authToken: "test" });
+      expect(
+        before.startMatch({
+          mode: "solo_mirror",
+          format: "standard",
+          deckAId: before.decks[0]!.id,
+          deckBId: "removed",
+        }),
+      ).toBe(false);
+      expect(useDojoStore.getState().matchError).toContain("对手卡组");
+    } finally {
+      useDojoStore.setState(before);
+    }
+  });
+
   it("synchronizes consecutive edits, revision numbers and test hands", () => {
     const deckId = PRESET_DECKS[0]!.id;
     const rev0 = useDojoStore.getState().deckRevision;
@@ -119,7 +180,7 @@ describe("Open Poke Dojo client hardening & engine boundary unit tests", () => {
     expect(
       useDojoStore
         .getState()
-        .startMatch({ mode: "solo_mirror", format: "standard", deckAId: deckId }),
+        .startMatch({ mode: "solo_mirror", format: "standard", deckAId: deckId, deckBId: deckId }),
     ).toBe(false);
     expect(useDojoStore.getState().activeMatch).toBeNull();
   });

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import type { Format } from "@open-poke-dojo/cards/client";
 import { encodeDeckShare } from "@open-poke-dojo/protocol/client";
-import { catalogScope } from "../services/catalog";
+import { catalog, catalogScope } from "../services/catalog";
 import { apiClient } from "../services/apiClient";
 import { UiIcon } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
@@ -68,7 +68,7 @@ export function DecksScreen() {
   const [exporting, setExporting] = useState<{ name: string; code: string } | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [importName, setImportName] = useState("导入卡组");
-  const [importFormat, setImportFormat] = useState<Format>("standard");
+  const [importFormat, setImportFormat] = useState<Format>(catalog.formats[0]!);
   const [importCode, setImportCode] = useState("");
   const [importError, setImportError] = useState<string | null>(null);
 
@@ -148,7 +148,7 @@ export function DecksScreen() {
             type="button"
             data-testid="create-deck-btn"
             onClick={() => {
-              createDeck("新建测试卡组", "standard", []);
+              createDeck("新建测试卡组", catalog.formats[0]!, []);
               setRoute("builder");
             }}
             style={{
@@ -360,8 +360,11 @@ export function DecksScreen() {
                 fontSize: 13.5,
               }}
             >
-              <option value="standard">标准赛制</option>
-              <option value="expanded">开放赛制</option>
+              {catalog.formats.map((format) => (
+                <option key={format} value={format}>
+                  {formatLabel(format)}
+                </option>
+              ))}
             </select>
             <textarea
               rows={3}

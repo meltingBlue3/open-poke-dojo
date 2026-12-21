@@ -151,16 +151,14 @@ export interface MatchHistoryRecord {
   };
   keyCardPrintIds: number[];
   turnHighlights: { turn: number; actor: string; summary: string }[];
-  isRemote?: boolean;
 }
 
 export interface StartMatchParams {
-  mode: MatchMode;
+  mode: "solo_mirror" | "ai_practice";
   format: Format;
   deckAId: string;
-  deckBId?: string;
+  deckBId: string;
   aiDifficulty?: Difficulty;
-  opponentName?: string;
 }
 
 export const DEFAULT_SETTINGS: TrainerSettings = {
@@ -367,7 +365,6 @@ function mapServerHistoryItem(item: ServerHistoryItem): MatchHistoryRecord {
       item.seatBName,
       item.contentVersion === catalog.contentVersion ? CARD_CATALOG : {},
     ),
-    isRemote: true,
   };
 }
 
@@ -455,8 +452,6 @@ function buildRemoteSnapshot(
       !envelope.view.result,
     logs: buildRemoteLogs(envelope, seatAName, seatBName),
     ended: Boolean(envelope.view.result || envelope.view.window === "ended"),
-    concededBy: null,
-    isRemote: true,
     isSpectator,
     roomCode,
   };
@@ -525,7 +520,7 @@ export function sanitizePersistedSlice(raw: unknown): {
           })
         : [];
       const safeCards = validDraft(rawCards) ? rawCards : [];
-      const format: Format = item.format === "expanded" ? "expanded" : "standard";
+      const format = catalog.formats.find((f) => f === item.format) ?? catalog.formats[0]!;
       return [
         {
           id: item.id,
@@ -737,7 +732,6 @@ interface DojoStoreState {
   respondFriendRequest: (id: string, accept: boolean) => void;
   shareDeckWithFriend: (toTrainerId: string, deckId: string) => Promise<boolean>;
   challengeFriend: (friend: FriendItem, deckId: string, format: Format) => Promise<boolean>;
-  triggerDemoInvite: (friend?: FriendItem) => void;
   dismissInvite: () => void;
 
   // Online Matchmaking, Friend Rooms & Spectating
@@ -751,7 +745,7 @@ interface DojoStoreState {
   exitSpectate: () => void;
 
   // Battle runtime actions
-  startMatch: (params: StartMatchParams, options?: { forceReplace?: boolean }) => boolean;
+  startMatch: (params: StartMatchParams) => boolean;
   confirmReplaceMatch: () => void;
   cancelReplaceMatch: () => void;
   setActiveSeat: (seat: SeatId) => void;
@@ -1010,14 +1004,10 @@ export const useDojoStore = create<DojoStoreState>()(
         const current = state.activeMatch;
         const matchesActivePlayer =
           state.onlineMatchId === summary.matchId ||
-          (Boolean(current?.isRemote) &&
-            !current?.isSpectator &&
-            current?.matchId === summary.matchId);
+          (!current?.isSpectator && current?.matchId === summary.matchId);
         const matchesSpectator =
           state.spectatingMatchId === summary.matchId ||
-          (Boolean(current?.isRemote) &&
-            Boolean(current?.isSpectator) &&
-            current?.matchId === summary.matchId);
+          (Boolean(current?.isSpectator) && current?.matchId === summary.matchId);
 
         if (!matchesActivePlayer && !matchesSpectator) {
           return;
@@ -1099,7 +1089,7 @@ export const useDojoStore = create<DojoStoreState>()(
           id: summary.matchId,
           dateLabel: "刚刚",
           mode: cachedMeta?.mode ?? current?.mode ?? "online_matchmaking",
-          format: cachedMeta?.format ?? current?.format ?? "standard",
+          format: cachedMeta?.format ?? current?.format ?? catalog.formats[0]!,
           myDeckName,
           opponentName: oppName,
           opponentDeckName: oppDeckName,
@@ -1108,7 +1098,6 @@ export const useDojoStore = create<DojoStoreState>()(
           stats: summary.stats,
           keyCardPrintIds,
           turnHighlights: formatReplayTimelineHighlights(summary.timeline, seatAName, seatBName),
-          isRemote: true,
         };
 
         remoteClient.setReconnectContext({ matchId: null, spectateRoomCode: null });
@@ -1281,6 +1270,7 @@ export const useDojoStore = create<DojoStoreState>()(
 
           onBattleError: (payload) => {
             const state = get();
+            if (!payload.matchId) pendingChallengeTarget = null;
             if (state.matchmakingActive && !payload.matchId) {
               set({
                 matchmakingActive: false,
@@ -1293,8 +1283,7 @@ export const useDojoStore = create<DojoStoreState>()(
               const isCurrent =
                 state.onlineMatchId === payload.matchId ||
                 state.spectatingMatchId === payload.matchId ||
-                (Boolean(state.activeMatch?.isRemote) &&
-                  state.activeMatch?.matchId === payload.matchId);
+                state.activeMatch?.matchId === payload.matchId;
               if (!isCurrent) return;
             }
             if (payload.code === "unresolved_ruling") {
@@ -1578,7 +1567,7 @@ export const useDojoStore = create<DojoStoreState>()(
           if (!online) {
             return {
               ok: false,
-              error: "无法连接对战服务器，请稍后重试或选择游客离线练习",
+              error: "无法连接对战服务器，请稍后重试",
             };
           }
           sessionGeneration += 1;
@@ -1612,7 +1601,7 @@ export const useDojoStore = create<DojoStoreState>()(
           if (!online) {
             return {
               ok: false,
-              error: "无法连接对战服务器，请稍后重试或选择游客离线练习",
+              error: "无法连接对战服务器，请稍后重试",
             };
           }
           sessionGeneration += 1;
@@ -1894,169 +1883,106 @@ export const useDojoStore = create<DojoStoreState>()(
                 .trim()
                 .toUpperCase()
                 .replace(/^#?OPD-?/, "")}`;
-          if (!/^#OPD-[A-Z0-9]{4}$/.test(normalized)) return false;
-
-          const { serverOnline, authToken } = get();
-          if (serverOnline && authToken) {
-            if (normalized === get().account.trainerId) {
-              set({ toastMessage: "不能添加自己为好友" });
-              return false;
-            }
-            const gen = sessionGeneration;
-            void apiClient
-              .sendFriendRequest(normalized)
-              .then(() => {
-                if (!isSessionCurrent(gen, authToken)) return;
-                set({ toastMessage: `已向 ${normalized} 发送好友申请` });
-              })
-              .catch((err: unknown) => {
-                if (!isSessionCurrent(gen, authToken)) return;
-                const msg =
-                  err instanceof ApiError && err.status === 409
-                    ? "该训练家已在你的好友列表中"
-                    : err instanceof ApiError && err.status === 404
-                      ? `未找到训练家编号 ${normalized}`
-                      : "发送好友申请失败";
-                set({ toastMessage: msg });
-              });
-            return true;
+          if (!/^#OPD-[A-Z0-9]{4}$/.test(normalized)) {
+            set({ toastMessage: "请输入有效训练家编号（如 #OPD-4A9K）" });
+            return false;
           }
 
-          const exists = get().friends.some((f) => f.trainerId === normalized);
-          if (exists) return false;
-          const nextFriend: FriendItem = {
-            trainerId: normalized,
-            nickname: `训练家 ${normalized.slice(-4)}`,
-            avatar: "grass",
-            status: "online",
-            favoriteDeckName: "喷火龙 ex 烈炎强攻",
-            favoriteCardPrints: [],
-          };
-          set((state) => ({
-            friends: [nextFriend, ...state.friends],
-            toastMessage: `已添加好友 ${nextFriend.nickname} (${normalized})`,
-          }));
+          const { serverOnline, authToken } = get();
+          if (!serverOnline || !authToken) {
+            set({ toastMessage: "请先连接对战服务器。" });
+            return false;
+          }
+          if (normalized === get().account.trainerId) {
+            set({ toastMessage: "不能添加自己为好友" });
+            return false;
+          }
+          const gen = sessionGeneration;
+          void apiClient
+            .sendFriendRequest(normalized)
+            .then(() => {
+              if (!isSessionCurrent(gen, authToken)) return;
+              set({ toastMessage: `已向 ${normalized} 发送好友申请` });
+            })
+            .catch((err: unknown) => {
+              if (!isSessionCurrent(gen, authToken)) return;
+              const msg =
+                err instanceof ApiError && err.status === 409
+                  ? "该训练家已在你的好友列表中"
+                  : err instanceof ApiError && err.status === 404
+                    ? `未找到训练家编号 ${normalized}`
+                    : "发送好友申请失败";
+              set({ toastMessage: msg });
+            });
           return true;
         },
 
         respondFriendRequest: (id, accept) => {
           const { serverOnline, authToken } = get();
-          if (serverOnline && authToken) {
-            const gen = sessionGeneration;
-            void apiClient
-              .respondFriendRequest(id, accept)
-              .then(({ friend }) => {
-                if (!isSessionCurrent(gen, authToken)) return;
-                set((state) => ({
-                  friendRequests: state.friendRequests.map((r) =>
-                    r.id === id ? { ...r, status: accept ? "accepted" : "declined" } : r,
-                  ),
-                  friends: friend
-                    ? [
-                        mapServerFriend(friend),
-                        ...state.friends.filter((f) => f.trainerId !== friend.trainerId),
-                      ]
-                    : state.friends,
-                  toastMessage: accept ? "已通过好友申请" : "已忽略好友申请",
-                }));
-              })
-              .catch(() => {
-                if (!isSessionCurrent(gen, authToken)) return;
-                set({ toastMessage: "处理好友申请失败，请稍后重试" });
-              });
+          if (!serverOnline || !authToken) {
+            set({ toastMessage: "请先连接对战服务器。" });
             return;
           }
-
-          set((state) => {
-            const req = state.friendRequests.find((r) => r.id === id);
-            if (!req) return state;
-            const nextFriends = accept
-              ? [
-                  {
-                    trainerId: req.fromTrainerId,
-                    nickname: req.fromNickname,
-                    avatar: req.avatar,
-                    status: "online" as const,
-                    favoriteDeckName: "沙奈朵 ex 精神拥抱",
-                    favoriteCardPrints: [],
-                  },
-                  ...state.friends,
-                ]
-              : state.friends;
-            return {
-              friends: nextFriends,
-              friendRequests: state.friendRequests.map((r) =>
-                r.id === id ? { ...r, status: accept ? "accepted" : "declined" } : r,
-              ),
-              toastMessage: accept
-                ? `已通过 ${req.fromNickname} 的好友申请`
-                : `已忽略 ${req.fromNickname} 的好友申请`,
-            };
-          });
+          const gen = sessionGeneration;
+          void apiClient
+            .respondFriendRequest(id, accept)
+            .then(({ friend }) => {
+              if (!isSessionCurrent(gen, authToken)) return;
+              set((state) => ({
+                friendRequests: state.friendRequests.map((r) =>
+                  r.id === id ? { ...r, status: accept ? "accepted" : "declined" } : r,
+                ),
+                friends: friend
+                  ? [
+                      mapServerFriend(friend),
+                      ...state.friends.filter((f) => f.trainerId !== friend.trainerId),
+                    ]
+                  : state.friends,
+                toastMessage: accept ? "已通过好友申请" : "已忽略好友申请",
+              }));
+            })
+            .catch(() => {
+              if (!isSessionCurrent(gen, authToken)) return;
+              set({ toastMessage: "处理好友申请失败，请稍后重试" });
+            });
         },
 
         shareDeckWithFriend: async (toTrainerId, deckId) => {
           const { serverOnline, authToken } = get();
-          if (serverOnline && authToken) {
-            try {
-              await apiClient.shareDeck(toTrainerId, resolveRemoteDeckId(deckId));
-              return true;
-            } catch {
-              return false;
-            }
+          if (!serverOnline || !authToken) return false;
+          try {
+            await apiClient.shareDeck(toTrainerId, resolveRemoteDeckId(deckId));
+            return true;
+          } catch {
+            return false;
           }
-          return true;
         },
 
         challengeFriend: async (friend, deckId, format) => {
-          const { serverOnline, authToken, account, decks } = get();
-          if (serverOnline && authToken) {
-            leaveSpectateChannelIfActive();
-            registerRemoteHandlersOnce();
-            const connected = await remoteClient.ensureConnected(authToken);
-            if (!connected) {
-              set({ toastMessage: "实时连接未就绪，请稍后重试" });
-              return false;
-            }
-            pendingChallengeTarget = {
-              trainerId: friend.trainerId,
-              nickname: friend.nickname,
-              format,
-            };
-            set({ lobbyMode: "friend_room", route: "play", matchError: null });
-            remoteClient.createRoom(
-              resolveRemoteDeckId(deckId),
-              format,
-              account.settings.allowSpectate,
-            );
-            return true;
+          const { serverOnline, authToken, account } = get();
+          if (!serverOnline || !authToken) {
+            set({ toastMessage: "请先连接对战服务器。" });
+            return false;
           }
-
-          const rivalDeck = decks.find((d) => d.name === friend.favoriteDeckName);
-          return get().startMatch({
-            mode: "friend_room",
+          leaveSpectateChannelIfActive();
+          registerRemoteHandlersOnce();
+          const connected = await remoteClient.ensureConnected(authToken);
+          if (!connected) {
+            set({ toastMessage: "实时连接未就绪，请稍后重试" });
+            return false;
+          }
+          pendingChallengeTarget = {
+            trainerId: friend.trainerId,
+            nickname: friend.nickname,
             format,
-            deckAId: deckId,
-            ...(rivalDeck ? { deckBId: rivalDeck.id } : {}),
-            opponentName: `${friend.nickname}（离线练习）`,
-          });
-        },
-
-        triggerDemoInvite: (friend) => {
-          const target = friend ?? get().friends[0];
-          if (!target) return;
-          set({
-            incomingInvite: {
-              id: `inv-${Date.now()}`,
-              fromTrainerId: target.trainerId,
-              fromNickname: target.nickname,
-              avatar: target.avatar,
-              deckName: target.favoriteDeckName,
-              format: "standard",
-              roomCode: "482-915",
-              expiresInSec: 30,
-            },
-          });
+          };
+          set({ lobbyMode: "friend_room", route: "play", matchError: null });
+          remoteClient.createRoom(
+            resolveRemoteDeckId(deckId),
+            format,
+            account.settings.allowSpectate,
+          );
+          return true;
         },
 
         dismissInvite: () => set({ incomingInvite: null }),
@@ -2134,7 +2060,7 @@ export const useDojoStore = create<DojoStoreState>()(
           }
           const { serverOnline, authToken } = get();
           if (!serverOnline || !authToken) {
-            set({ matchError: "离线模式下无法进入实时观战" });
+            set({ matchError: "请先连接对战服务器。" });
             return false;
           }
           leaveSpectateChannelIfActive();
@@ -2171,23 +2097,14 @@ export const useDojoStore = create<DojoStoreState>()(
           });
         },
 
-        startMatch: (params, options) => {
+        startMatch: (params) => {
           const state = get();
           const { mode, format, deckAId, deckBId, aiDifficulty = "tactical" } = params;
-
-          // Guard unfinished active match unless user explicitly confirmed replacement.
-          if (
-            !options?.forceReplace &&
-            state.activeMatch !== null &&
-            !state.activeMatch.ended &&
-            state.activeMatch.concededBy === null &&
-            !state.activeMatch.isSpectator
-          ) {
-            set({ pendingMatchRequest: params });
+          if (!state.authToken || !state.serverOnline) {
+            set({ toastMessage: "请先连接对战服务器。" });
             return false;
           }
-
-          leaveSpectateChannelIfActive();
+          if (starting || state.commandPending) return false;
 
           const deckA = state.decks.find((d) => d.id === deckAId);
           if (!deckA) {
@@ -2204,40 +2121,28 @@ export const useDojoStore = create<DojoStoreState>()(
             return false;
           }
 
-          let deckB = deckBId ? state.decks.find((d) => d.id === deckBId) : undefined;
-          if (deckB) {
-            const legB = checkDeckLegality(deckB.cards, format);
-            if (!legB.legal) {
-              if (mode === "solo_mirror" || mode === "ai_practice") {
-                const msg = `对手卡组「${deckB.name}」不符合${formatLabel(format)}：${legB.reasons[0] ?? "规则校验未通过"}`;
-                set({ matchError: msg, toastMessage: msg });
-                return false;
-              }
-              deckB = undefined;
-            }
-          }
+          const deckB = state.decks.find((d) => d.id === deckBId);
           if (!deckB) {
-            deckB =
-              state.decks.find(
-                (d) => d.id !== deckA.id && checkDeckLegality(d.cards, format).legal,
-              ) ?? deckA;
-          }
-
-          if (
-            !state.authToken ||
-            !state.serverOnline ||
-            (mode !== "solo_mirror" && mode !== "ai_practice")
-          ) {
-            set({ toastMessage: "请先连接对局服务。" });
+            const msg = "所选对手卡组已不可用，请重新选择。";
+            set({ matchError: msg, toastMessage: msg });
             return false;
           }
-          if (starting) return false;
+          const legB = checkDeckLegality(deckB.cards, format);
+          if (!legB.legal) {
+            const msg = `对手卡组「${deckB.name}」不符合${formatLabel(format)}：${legB.reasons[0] ?? "规则校验未通过"}`;
+            set({ matchError: msg, toastMessage: msg });
+            return false;
+          }
+          if (state.activeMatch && !state.activeMatch.ended && !state.activeMatch.isSpectator) {
+            set({ pendingMatchRequest: params });
+            return false;
+          }
+          leaveSpectateChannelIfActive();
           starting = true;
           const token = state.authToken,
             gen = sessionGeneration,
             requestId = crypto.randomUUID();
           const generation = deckGeneration;
-          const opponent = deckB;
           registerRemoteHandlersOnce();
           set({ pendingMatchRequest: null, matchError: null, pausedReason: null });
           void (async () => {
@@ -2247,7 +2152,7 @@ export const useDojoStore = create<DojoStoreState>()(
               await remoteClient.ensureConnected(token);
               if (!isSessionCurrent(gen, token)) return;
               const A = { deckId: resolveRemoteDeckId(deckA.id), revision: deckA.revision };
-              const B = { deckId: resolveRemoteDeckId(opponent.id), revision: opponent.revision };
+              const B = { deckId: resolveRemoteDeckId(deckB.id), revision: deckB.revision };
               const res = await retryLostResponse(() =>
                 mode === "solo_mirror"
                   ? apiClient.startMirror({
@@ -2283,32 +2188,33 @@ export const useDojoStore = create<DojoStoreState>()(
         },
 
         confirmReplaceMatch: () => {
-          const pending = get().pendingMatchRequest;
-          if (!pending) return;
-          const cur = get().activeMatch;
-          if (cur?.isRemote && !cur.isSpectator && !cur.ended) {
-            const oldMatchId = cur.matchId;
-            const gen = sessionGeneration;
-            const tok = get().authToken;
-            expectedMatchIds.delete(oldMatchId);
-            remoteClient.setReconnectContext({ matchId: null, spectateRoomCode: null });
-            set({
-              pendingMatchRequest: null,
-              activeMatch: null,
-              onlineMatchId: null,
-              pausedReason: null,
-            });
-            void apiClient
-              .concedeMatch(oldMatchId, cur.mode === "solo_mirror" ? cur.activeSeat : undefined)
-              .catch(() => undefined)
-              .finally(() => {
-                if (!isSessionCurrent(gen, tok)) return;
-                get().startMatch(pending, { forceReplace: true });
-              });
+          const { pendingMatchRequest: pending, activeMatch: cur, authToken } = get();
+          if (!pending || starting) return;
+          set({ pendingMatchRequest: null });
+          if (!cur || cur.ended || cur.isSpectator) {
+            get().startMatch(pending);
             return;
           }
-          set({ pendingMatchRequest: null, activeMatch: null, onlineMatchId: null });
-          get().startMatch(pending, { forceReplace: true });
+          // Keep the old match recoverable until its concession is acknowledged.
+          const gen = sessionGeneration;
+          const seat = cur.mode === "solo_mirror" ? cur.activeSeat : undefined;
+          starting = true;
+          void apiClient
+            .concedeMatch(cur.matchId, seat)
+            .then(({ result }) => {
+              starting = false;
+              if (!isSessionCurrent(gen, authToken) || get().activeMatch?.matchId !== cur.matchId)
+                return;
+              if (get().lastResult?.matchId !== result.matchId) applyRemoteBattleResult(result);
+              get().startMatch(pending);
+            })
+            .catch(() => {
+              starting = false;
+              if (!isSessionCurrent(gen, authToken) || get().activeMatch?.matchId !== cur.matchId)
+                return;
+              set({ toastMessage: "未能确认旧局已结束，请检查连接后重试。" });
+              void refreshBoard(cur.matchId, seat).catch(() => undefined);
+            });
         },
 
         cancelReplaceMatch: () => set({ pendingMatchRequest: null }),

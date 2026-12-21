@@ -22,11 +22,18 @@ test("packaged catalog supports ordered shares, rejects foreign codes and deals 
 }) => {
   await enter(page);
   await page.getByTestId("nav-decks").click();
+  await page.getByTestId("deck-subnav-gallery").click();
+  await page.getByTestId("gallery-filter-btn").click();
+  await expect(page.getByTestId("filter-format-standard")).toBeVisible();
+  await expect(page.getByTestId("filter-format-expanded")).toHaveCount(0);
+  await page.getByTestId("filter-close-btn").click();
+  await page.getByTestId("deck-subnav-decks").click();
   await page.getByTitle("导出代码").first().click();
   const code = await page.getByLabel("卡组代码", { exact: true }).inputValue();
   expect(code).toMatch(/^OPD2-/u);
   await page.getByLabel("关闭导出").click();
   await page.getByTestId("import-deck-open-btn").click();
+  await expect(page.getByRole("combobox").locator("option")).toHaveText(["标准赛制"]);
   const field = page.getByPlaceholder("粘贴 OPD2-... 卡组代码");
   await field.fill("OPD1-209x1-1x59");
   await page.getByText("确认导入", { exact: true }).click();
@@ -34,6 +41,7 @@ test("packaged catalog supports ordered shares, rejects foreign codes and deals 
   await field.fill(code);
   await page.getByText("确认导入", { exact: true }).click();
   await expect(page.getByTestId("builder-legality-status")).toContainText("60/60");
+  await expect(page.locator('option[value="expanded"]')).toHaveCount(0);
   await page.getByTestId("open-test-hand-btn").click();
   await expect(page.getByTestId("test-hand-count")).toHaveText("7");
   await page.getByTestId("test-hand-draw-one-btn").click();
@@ -43,6 +51,40 @@ test("packaged catalog supports ordered shares, rejects foreign codes and deals 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
+});
+
+test("replacing a match waits for the original concession and recovers from a failed request", async ({
+  page,
+}) => {
+  await enter(page);
+  const started: string[] = [];
+  page.on("response", async (r) => {
+    if (r.ok() && r.url().endsWith("/api/matches/mirror")) started.push((await r.json()).matchId);
+  });
+  const launch = async () => {
+    await page.getByTestId("home-mode-solo_mirror").click();
+    await page.getByTestId("lobby-deck-sample-plain").click();
+    await page.getByTestId("launch-match-btn").click();
+  };
+  await launch();
+  await completePreMatchToBattle(page, true, true);
+  expect(started).toHaveLength(1);
+  const board = page.getByTestId("battle-screen");
+  const replace = async () => {
+    await page.getByTestId("battle-leave-btn").click();
+    await launch();
+    await page.getByTestId("guard-confirm-replace-btn").click();
+  };
+  await page.route("**/concede?as=*", (route) => route.abort("failed"), { times: 1 });
+  await replace();
+  await expect(board).toHaveAttribute("data-battle-turn", "1");
+  expect(started).toHaveLength(1);
+  await page.reload();
+  await expect(board).toHaveAttribute("data-battle-turn", "1");
+  await replace();
+  await expect(page.getByTestId("prematch-screen")).toBeVisible();
+  await expect.poll(() => started.length).toBe(2);
+  expect(started[1]).not.toBe(started[0]);
 });
 async function submit(page: Page, id: string) {
   const [response] = await Promise.all([
@@ -77,6 +119,8 @@ test("package mirror retries a lost start, resumes on reload and ends after five
     }
   });
   await page.getByTestId("home-mode-solo_mirror").click();
+  await expect(page.getByTestId("format-toggle-standard")).toBeVisible();
+  await expect(page.getByTestId("format-toggle-expanded")).toHaveCount(0);
   await page.getByTestId("solo-focus-B").click();
   await page.getByTestId("lobby-deck-sample-plain").click();
   await page.getByTestId("launch-match-btn").click();

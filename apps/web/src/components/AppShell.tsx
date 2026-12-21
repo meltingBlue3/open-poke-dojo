@@ -31,7 +31,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const cancelReplaceMatch = useDojoStore((s) => s.cancelReplaceMatch);
   const incomingInvite = useDojoStore((s) => s.incomingInvite);
   const dismissInvite = useDojoStore((s) => s.dismissInvite);
-  const startMatch = useDojoStore((s) => s.startMatch);
   const serverOnline = useDojoStore((s) => s.serverOnline);
   const authToken = useDojoStore((s) => s.authToken);
   const joinFriendRoom = useDojoStore((s) => s.joinFriendRoom);
@@ -60,11 +59,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     route === "battle" ||
     route === "result";
 
-  const showFloatingMatchPill =
-    !hideShellChrome &&
-    activeMatch !== null &&
-    !activeMatch.ended &&
-    activeMatch.concededBy === null;
+  const showFloatingMatchPill = !hideShellChrome && activeMatch !== null && !activeMatch.ended;
 
   const handleAcceptInvite = () => {
     if (!incomingInvite) return;
@@ -78,14 +73,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       void joinFriendRoom(incomingInvite.roomCode, defaultDeck.id);
       return;
     }
-    const rivalDeck = decks.find((d) => d.name === incomingInvite.deckName);
-    startMatch({
-      mode: "friend_room",
-      format: incomingInvite.format,
-      deckAId: defaultDeck.id,
-      ...(rivalDeck ? { deckBId: rivalDeck.id } : {}),
-      opponentName: incomingInvite.fromNickname,
-    });
+    showToast("无法加入好友房，请检查网络连接和房号");
   };
 
   const nav = (

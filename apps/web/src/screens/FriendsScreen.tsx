@@ -14,7 +14,7 @@ export function FriendsScreen() {
   const refreshFriends = useDojoStore((s) => s.refreshFriends);
   const shareDeckWithFriend = useDojoStore((s) => s.shareDeckWithFriend);
   const challengeFriend = useDojoStore((s) => s.challengeFriend);
-  const triggerDemoInvite = useDojoStore((s) => s.triggerDemoInvite);
+  const openLobbyWithMode = useDojoStore((s) => s.openLobbyWithMode);
   const showToast = useDojoStore((s) => s.showToast);
   const setZoomCard = useDojoStore((s) => s.setZoomCard);
 
@@ -28,7 +28,6 @@ export function FriendsScreen() {
   const [tab, setTab] = useState<"list" | "requests">("list");
   const [searchId, setSearchId] = useState("");
   const [shareTarget, setShareTarget] = useState<FriendItem | null>(null);
-  const [spectateTarget, setSpectateTarget] = useState<FriendItem | null>(null);
 
   const pendingRequests = friendRequests.filter((r) => r.status === "pending");
   const onlineGroup = friends.filter((f) => f.status !== "offline");
@@ -36,12 +35,7 @@ export function FriendsScreen() {
 
   const handleAddFriend = (e: FormEvent) => {
     e.preventDefault();
-    const ok = addFriendById(searchId);
-    if (!ok) {
-      showToast("请输入有效训练家编号（如 #OPD-4A9K）或该好友已在列表中");
-    } else {
-      setSearchId("");
-    }
+    if (addFriendById(searchId)) setSearchId("");
   };
 
   const renderFriendCard = (friend: FriendItem) => (
@@ -151,7 +145,10 @@ export function FriendsScreen() {
           {friend.status === "in_match" && (
             <button
               type="button"
-              onClick={() => setSpectateTarget(friend)}
+              onClick={() => {
+                openLobbyWithMode("friend_room");
+                showToast("输入好友的 6 位房号即可观战");
+              }}
               style={{
                 border: "1px solid var(--line)",
                 borderRadius: 10,
@@ -198,14 +195,11 @@ export function FriendsScreen() {
       <div
         style={{
           display: "flex",
-          justifyContent: "space-between",
+          justifyContent: "flex-end",
           alignItems: "center",
           marginBottom: 14,
         }}
       >
-        <button className="btn btn-line btn-sm" onClick={() => triggerDemoInvite(friends[0])}>
-          模拟收到约战
-        </button>
         <button
           className="btn btn-y btn-sm"
           onClick={() => document.getElementById("friend-input")?.focus()}
@@ -412,7 +406,7 @@ export function FriendsScreen() {
 
           <button
             className="btn btn-navy btn-full"
-            onClick={() => useDojoStore.getState().openLobbyWithMode("friend_room")}
+            onClick={() => openLobbyWithMode("friend_room")}
           >
             好友房
           </button>
@@ -473,7 +467,7 @@ export function FriendsScreen() {
                     showToast(
                       ok
                         ? `已将卡组「${d.name}」分享给 ${shareTarget.nickname}`
-                        : "卡组分享失败，请确认双方已互为好友",
+                        : "卡组分享失败，请检查网络连接和好友关系",
                     );
                     setShareTarget(null);
                   }}
@@ -497,69 +491,6 @@ export function FriendsScreen() {
       )}
 
       {/* Spectate Preview Modal */}
-      {spectateTarget && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setSpectateTarget(null)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 80,
-            backgroundColor: "rgba(15,25,45,0.62)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: 16,
-          }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              width: "min(92vw, 460px)",
-              backgroundColor: "var(--surface)",
-              borderRadius: 20,
-              padding: 20,
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: 10,
-              }}
-            >
-              <h3 style={{ margin: 0, fontSize: 16, fontWeight: 900 }}>
-                观战预览 · {spectateTarget.nickname}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setSpectateTarget(null)}
-                style={{ border: "none", background: "none", cursor: "pointer" }}
-              >
-                <UiIcon name="close" size={18} />
-              </button>
-            </div>
-            <p style={{ margin: "0 0 14px", fontSize: 13, color: "var(--ink2)", lineHeight: 1.5 }}>
-              观战视角严格遵循可见性投影，仅展示双方公开场上状态、弃牌堆与奖赏计数，隐藏双方手牌与牌库顺序。
-            </p>
-            <div
-              style={{
-                padding: 14,
-                borderRadius: 14,
-                background: "linear-gradient(180deg, #6ebcf9 0%, #b7f0d1 100%)",
-                color: "var(--navy)",
-                fontWeight: 800,
-                fontSize: 13,
-              }}
-            >
-              当前公开进度：第 4 回合 · {spectateTarget.favoriteDeckName} vs 沙奈朵 ex
-              精神拥抱（奖赏 3 : 2）
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

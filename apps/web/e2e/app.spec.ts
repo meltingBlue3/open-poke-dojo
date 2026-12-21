@@ -97,7 +97,7 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     // Verify all 4 Home mode shortcuts land on the exact matching lobby mode
     const modeChecks = [
       { id: "solo_mirror", label: "双边试牌", expectedDesc: "单人操控 A / B 双方深度测牌" },
-      { id: "ai_practice", label: "AI 练习", expectedDesc: "本地 AI 陪练测试卡组展开" },
+      { id: "ai_practice", label: "AI 练习", expectedDesc: "与 AI 陪练测试卡组展开" },
       { id: "friend_room", label: "好友房", expectedDesc: "6 位房号约战与好友观战" },
       { id: "online_matchmaking", label: "在线匹配", expectedDesc: "公开实时切磋，纯粹自由练习" },
     ] as const;

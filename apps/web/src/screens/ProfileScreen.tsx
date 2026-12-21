@@ -26,6 +26,9 @@ import { modeLabel } from "../utils/deckHelpers";
 
 type ProfileSubTab = "card" | "history" | "cosmetics" | "settings";
 
+const [previewA, previewB] = Object.values(CARD_CATALOG).filter(
+  (card) => card.category === "pokemon",
+);
 export function ProfileScreen() {
   const isMobile = useIsMobile();
   const account = useDojoStore((s) => s.account);
@@ -55,7 +58,6 @@ export function ProfileScreen() {
 
   const openReplayModal = async (item: MatchHistoryRecord) => {
     setTimelineRecord(item);
-    if (!item.isRemote) return;
     setReplayLoading(true);
     try {
       const replay = await fetchMatchReplay(item.id);
@@ -418,9 +420,7 @@ export function ProfileScreen() {
                 }}
               >
                 <CardBackSvg backId={account.cosmetics.cardBackId} width={44} />
-                {CARD_CATALOG[12713] && (
-                  <CardFace card={CARD_CATALOG[12713]!} width={56} density="micro" />
-                )}
+                {previewA && <CardFace card={previewA} width={56} density="micro" />}
                 <CoinSvg coinId={account.cosmetics.coinId} size={42} />
               </div>
               <div style={{ height: 2, backgroundColor: playmat.dividerColor }} />
@@ -438,9 +438,7 @@ export function ProfileScreen() {
                     <CardBackSvg key={i} backId={account.cosmetics.cardBackId} width={16} />
                   ))}
                 </div>
-                {CARD_CATALOG[32003] && (
-                  <CardFace card={CARD_CATALOG[32003]!} width={62} density="micro" />
-                )}
+                {previewB && <CardFace card={previewB} width={62} density="micro" />}
                 <CardBackSvg backId={account.cosmetics.cardBackId} width={44} />
               </div>
             </div>

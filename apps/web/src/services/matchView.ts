@@ -32,9 +32,7 @@ export interface MatchSnapshot {
   otherSeatPending: boolean;
   logs: BattleLogEntry[];
   ended: boolean;
-  concededBy: SeatId | null;
   faces?: PublicCatalog["cards"];
-  isRemote?: boolean;
   isSpectator?: boolean;
   roomCode?: string | null;
 }

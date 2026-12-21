@@ -7,6 +7,8 @@ import { useDojoStore } from "../services/dojoStore";
 import { useCatalogQuery } from "../services/queries";
 import { useIsMobile } from "../hooks/useViewport";
 import { DeckCenterSubNav } from "./DecksScreen";
+import { catalog as activeCatalog } from "../services/catalog";
+import { formatLabel } from "../utils/deckHelpers";
 
 interface GalleryFilterState {
   format: "all" | Format;
@@ -124,12 +126,17 @@ export function GalleryScreen() {
         <div style={{ fontSize: 12.5, fontWeight: 800, color: "var(--ink2)", marginBottom: 8 }}>
           赛制
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6 }}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: `repeat(${1 + activeCatalog.formats.length}, 1fr)`,
+            gap: 6,
+          }}
+        >
           {(
             [
               { id: "all", label: "全部" },
-              { id: "standard", label: "标准赛制" },
-              { id: "expanded", label: "开放赛制" },
+              ...activeCatalog.formats.map((id) => ({ id, label: formatLabel(id) })),
             ] as const
           ).map((opt) => (
             <button
@@ -410,7 +417,7 @@ export function GalleryScreen() {
                 gap: 5,
               }}
             >
-              {applied.format === "standard" ? "标准赛制" : "开放赛制"}
+              {formatLabel(applied.format)}
               <UiIcon name="close" size={12} />
             </button>
           )}

@@ -69,6 +69,7 @@ export function OnboardScreen() {
           </>
         ) : (
           <>
+            {!STARTER_DECKS.length && <p>当前卡池没有预组。进入道馆后可新建或导入卡组。</p>}
             <div className="starter-grid">
               {STARTER_DECKS.map((deck) => {
                 const cards = getDeckBreakdown(deck.cards).coverCards;

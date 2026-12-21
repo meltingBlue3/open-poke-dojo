@@ -9,11 +9,12 @@ import { useDecksQuery } from "../services/queries";
 import { useIsMobile } from "../hooks/useViewport";
 import { checkDeckLegality, formatLabel, getDeckBreakdown } from "../utils/deckHelpers";
 import { DeckFanCover } from "../components/DeckFanCover";
+import { catalog, PRESET_DECKS } from "../services/catalog";
 
 const MODE_TABS: { id: MatchMode; label: string; desc: string }[] = [
   { id: "online_matchmaking", label: "在线匹配", desc: "公开实时切磋，纯粹自由练习" },
   { id: "solo_mirror", label: "双边试牌", desc: "单人操控 A / B 双方深度测牌" },
-  { id: "ai_practice", label: "AI 练习", desc: "本地 AI 陪练测试卡组展开" },
+  { id: "ai_practice", label: "AI 练习", desc: "与 AI 陪练测试卡组展开" },
   { id: "friend_room", label: "好友房", desc: "6 位房号约战与好友观战" },
 ];
 
@@ -27,6 +28,7 @@ export function PlayLobbyScreen() {
   const activeRoom = useDojoStore((s) => s.activeRoom);
   const matchmakingActive = useDojoStore((s) => s.matchmakingActive);
   const restoreStarterDecks = useDojoStore((s) => s.restoreStarterDecks);
+  const setRoute = useDojoStore((s) => s.setRoute);
   const startMatch = useDojoStore((s) => s.startMatch);
   const joinMatchmaking = useDojoStore((s) => s.joinMatchmaking);
   const leaveMatchmaking = useDojoStore((s) => s.leaveMatchmaking);
@@ -40,17 +42,16 @@ export function PlayLobbyScreen() {
   const matchError = useDojoStore((s) => s.matchError);
   const { data: decks } = useDecksQuery();
 
-  const [format, setFormat] = useState<Format>("standard");
-  const [deckAId, setDeckAId] = useState<string>(account.defaultDeckId || decks[0]?.id || "");
-  const [deckBId, setDeckBId] = useState<string>(decks[1]?.id ?? decks[0]?.id ?? "");
+  const [format, setFormat] = useState<Format>(catalog.formats[0]!);
+  const [selectedA, setDeckAId] = useState<string>();
+  const [selectedB, setDeckBId] = useState<string>();
   const [soloPreviewSlot, setSoloPreviewSlot] = useState<"A" | "B">("A");
   const [aiDifficulty, setAiDifficulty] = useState<Difficulty>("tactical");
-  const [roomCode, setRoomCode] = useState<string>("482-915");
   const [joinCode, setJoinCode] = useState<string>("");
   const [allowSpectators, setAllowSpectators] = useState<boolean>(account.settings.allowSpectate);
   const [panelCollapsed, setPanelCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-  const [matchingSec, setMatchingSec] = useState<number | null>(null);
+  const [matchingSec, setMatchingSec] = useState(0);
 
   const isOnlineAuthed = Boolean(serverOnline && authToken);
 
@@ -65,8 +66,11 @@ export function PlayLobbyScreen() {
     return () => window.removeEventListener("keydown", onEscape);
   }, [mobileDrawerOpen]);
 
-  const deckA = decks.find((d) => d.id === deckAId) ?? decks[0] ?? null;
-  const deckB = decks.find((d) => d.id === deckBId) ?? decks[0] ?? null;
+  const deckAId =
+    selectedA ?? decks.find((d) => d.id === account.defaultDeckId)?.id ?? decks[0]?.id;
+  const deckBId = selectedB ?? decks[1]?.id ?? decks[0]?.id;
+  const deckA = decks.find((d) => d.id === deckAId) ?? null;
+  const deckB = decks.find((d) => d.id === deckBId) ?? null;
   const inspectedDeck: UserDeck | null =
     mode === "solo_mirror" && soloPreviewSlot === "B" ? deckB : deckA;
 
@@ -77,46 +81,37 @@ export function PlayLobbyScreen() {
   const inspectedBreakdown = inspectedDeck ? getDeckBreakdown(inspectedDeck.cards) : null;
 
   const canLaunch = Boolean(
+    isOnlineAuthed &&
     deckA &&
     legalityA?.legal &&
     (mode === "solo_mirror" || mode === "ai_practice" ? Boolean(deckB && legalityB?.legal) : true),
   );
 
-  const radarOpen = matchingSec !== null || matchmakingActive;
-
   useEffect(() => {
-    if (!radarOpen) return;
-    setMatchingSec((prev) => (prev === null ? 0 : prev));
-    const timer = window.setInterval(() => {
-      setMatchingSec((s) => (s === null ? 1 : s + 1));
-    }, 1000);
+    if (!matchmakingActive) return;
+    setMatchingSec(0);
+    const timer = window.setInterval(() => setMatchingSec((s) => s + 1), 1000);
     return () => window.clearInterval(timer);
-  }, [radarOpen]);
-
-  useEffect(() => {
-    if (!matchmakingActive && isOnlineAuthed) {
-      setMatchingSec(null);
-    }
-  }, [matchmakingActive, isOnlineAuthed]);
+  }, [matchmakingActive]);
 
   if (!deckA || !deckB || !inspectedDeck || !inspectedLegality || !inspectedBreakdown) {
+    const stale = decks.length > 0;
+    const canRestore = PRESET_DECKS.length > 0;
     return (
       <div style={{ padding: 32, textAlign: "center" }}>
-        <h2>暂无可用卡组</h2>
+        <h2>{stale ? "所选卡组已不可用" : "暂无可用卡组"}</h2>
         <button
           type="button"
-          onClick={restoreStarterDecks}
-          style={{
-            border: "none",
-            borderRadius: 12,
-            padding: "10px 18px",
-            backgroundColor: "var(--yellow)",
-            color: "var(--navy)",
-            fontWeight: 900,
-            cursor: "pointer",
+          className="btn btn-y"
+          onClick={() => {
+            if (stale) {
+              setDeckAId(undefined);
+              setDeckBId(undefined);
+            } else if (canRestore) restoreStarterDecks();
+            else setRoute("decks");
           }}
         >
-          恢复默认 60 张预组
+          {stale ? "重新选择卡组" : canRestore ? "恢复默认 60 张预组" : "前往卡组中心"}
         </button>
       </div>
     );
@@ -125,14 +120,10 @@ export function PlayLobbyScreen() {
   const handleLaunch = () => {
     if (!canLaunch) return;
     if (mode === "online_matchmaking") {
-      if (isOnlineAuthed) {
-        void joinMatchmaking(deckA.id, format);
-      } else {
-        setMatchingSec(0);
-      }
+      void joinMatchmaking(deckA.id, format);
       return;
     }
-    if (mode === "friend_room" && isOnlineAuthed) {
+    if (mode === "friend_room") {
       if (!activeRoom) {
         void createFriendRoom(deckA.id, format, allowSpectators);
       } else {
@@ -151,7 +142,8 @@ export function PlayLobbyScreen() {
   };
 
   const renderFriendRoomControls = () => {
-    if (isOnlineAuthed && activeRoom) {
+    if (!isOnlineAuthed) return <p>请先连接对战服务器。</p>;
+    if (activeRoom) {
       const isMeReady = activeRoom.ready.includes(account.trainerId);
       const hostReady = activeRoom.ready.includes(activeRoom.host);
       const guestReady = Boolean(activeRoom.guest && activeRoom.ready.includes(activeRoom.guest));
@@ -328,71 +320,7 @@ export function PlayLobbyScreen() {
           gap: 10,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <span style={{ fontSize: 12.5, fontWeight: 800 }}>
-            {isOnlineAuthed ? "创建或加入实时好友房" : "我的好友房号（离线模式）"}
-          </span>
-          {!isOnlineAuthed && (
-            <button
-              type="button"
-              onClick={() => {
-                const next = `${Math.floor(100 + Math.random() * 900)}-${Math.floor(100 + Math.random() * 900)}`;
-                setRoomCode(next);
-              }}
-              style={{
-                border: "none",
-                background: "none",
-                color: "var(--blue)",
-                fontSize: 12,
-                fontWeight: 700,
-                cursor: "pointer",
-              }}
-            >
-              刷新房号
-            </button>
-          )}
-        </div>
-
-        {!isOnlineAuthed && (
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              backgroundColor: "var(--surface)",
-              padding: "8px 12px",
-              borderRadius: 10,
-              border: "1px solid var(--line)",
-            }}
-          >
-            <span
-              data-testid="friend-room-code"
-              style={{ fontSize: 18, fontWeight: 900, letterSpacing: "0.08em" }}
-            >
-              {roomCode}
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                navigator.clipboard?.writeText(roomCode).catch(() => undefined);
-                showToast(`已复制房号 ${roomCode}`);
-              }}
-              style={{
-                border: "none",
-                background: "none",
-                color: "var(--blue)",
-                fontWeight: 700,
-                fontSize: 12,
-                cursor: "pointer",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 4,
-              }}
-            >
-              <UiIcon name="copy" size={14} /> 复制
-            </button>
-          </div>
-        )}
+        <span style={{ fontSize: 12.5, fontWeight: 800 }}>创建或加入实时好友房</span>
 
         <label
           style={{
@@ -415,27 +343,25 @@ export function PlayLobbyScreen() {
           />
         </label>
 
-        {isOnlineAuthed && (
-          <button
-            type="button"
-            data-testid="create-room-btn"
-            disabled={!canLaunch}
-            onClick={() => void createFriendRoom(deckA.id, format, allowSpectators)}
-            style={{
-              width: "100%",
-              border: "none",
-              borderRadius: 10,
-              padding: "9px 12px",
-              backgroundColor: canLaunch ? "var(--yellow)" : "var(--line)",
-              color: canLaunch ? "var(--navy)" : "var(--ink3)",
-              fontSize: 13,
-              fontWeight: 900,
-              cursor: canLaunch ? "pointer" : "not-allowed",
-            }}
-          >
-            创建 6 位房号好友房
-          </button>
-        )}
+        <button
+          type="button"
+          data-testid="create-room-btn"
+          disabled={!canLaunch}
+          onClick={() => void createFriendRoom(deckA.id, format, allowSpectators)}
+          style={{
+            width: "100%",
+            border: "none",
+            borderRadius: 10,
+            padding: "9px 12px",
+            backgroundColor: canLaunch ? "var(--yellow)" : "var(--line)",
+            color: canLaunch ? "var(--navy)" : "var(--ink3)",
+            fontSize: 13,
+            fontWeight: 900,
+            cursor: canLaunch ? "pointer" : "not-allowed",
+          }}
+        >
+          创建 6 位房号好友房
+        </button>
 
         <div style={{ display: "flex", gap: 6 }}>
           <input
@@ -458,13 +384,7 @@ export function PlayLobbyScreen() {
             type="button"
             data-testid="join-room-btn"
             disabled={!canLaunch || !joinCode.trim()}
-            onClick={() => {
-              if (isOnlineAuthed) {
-                void joinFriendRoom(joinCode, deckA.id);
-              } else {
-                handleLaunch();
-              }
-            }}
+            onClick={() => void joinFriendRoom(joinCode, deckA.id)}
             style={{
               border: "none",
               borderRadius: 9,
@@ -481,17 +401,17 @@ export function PlayLobbyScreen() {
           <button
             type="button"
             data-testid="spectate-room-btn"
-            disabled={!isOnlineAuthed || !joinCode.trim()}
+            disabled={!joinCode.trim()}
             onClick={() => void spectateFriendRoom(joinCode)}
             style={{
               border: "1px solid var(--line)",
               borderRadius: 9,
               padding: "7px 10px",
-              backgroundColor: isOnlineAuthed && joinCode.trim() ? "var(--surface)" : "var(--line)",
-              color: isOnlineAuthed && joinCode.trim() ? "var(--navy)" : "var(--ink3)",
+              backgroundColor: joinCode.trim() ? "var(--surface)" : "var(--line)",
+              color: joinCode.trim() ? "var(--navy)" : "var(--ink3)",
               fontSize: 12.5,
               fontWeight: 800,
-              cursor: isOnlineAuthed && joinCode.trim() ? "pointer" : "not-allowed",
+              cursor: joinCode.trim() ? "pointer" : "not-allowed",
             }}
           >
             观战
@@ -930,15 +850,17 @@ export function PlayLobbyScreen() {
           }}
         >
           <UiIcon name={canLaunch ? "play" : "lock"} size={16} />
-          {!canLaunch
-            ? "当前赛制卡组不可出战"
-            : mode === "online_matchmaking"
-              ? "开始在线匹配"
-              : mode === "solo_mirror"
-                ? "开始双边试牌"
-                : mode === "ai_practice"
-                  ? "开始 AI 练习"
-                  : "创建好友房并准备"}
+          {!isOnlineAuthed
+            ? "请先连接对战服务器"
+            : !canLaunch
+              ? "当前赛制卡组不可出战"
+              : mode === "online_matchmaking"
+                ? "开始在线匹配"
+                : mode === "solo_mirror"
+                  ? "开始双边试牌"
+                  : mode === "ai_practice"
+                    ? "开始 AI 练习"
+                    : "创建好友房并准备"}
         </button>
       </div>
     </div>
@@ -970,7 +892,7 @@ export function PlayLobbyScreen() {
         </div>
         <div className="format-row">
           <div className="seg" role="group" aria-label="选择赛制">
-            {(["standard", "expanded"] as const).map((fmt) => (
+            {catalog.formats.map((fmt) => (
               <button
                 key={fmt}
                 className={format === fmt ? "on" : ""}
@@ -1101,7 +1023,7 @@ export function PlayLobbyScreen() {
       )}
 
       {/* Online Matchmaking Radar Overlay */}
-      {radarOpen && (
+      {matchmakingActive && (
         <div
           role="dialog"
           aria-modal="true"
@@ -1145,16 +1067,13 @@ export function PlayLobbyScreen() {
             </div>
             <h3 style={{ margin: 0, fontSize: 18, fontWeight: 900 }}>正在匹配切磋对手...</h3>
             <p style={{ margin: "6px 0 0", fontSize: 13, color: "var(--ink2)" }}>
-              {formatLabel(format)} · {deckA.name} · 已等待 {matchingSec ?? 0}s
+              {formatLabel(format)} · {deckA.name} · 已等待 {matchingSec}s
             </p>
             <div style={{ display: "flex", gap: 8, marginTop: 18 }}>
               <button
                 type="button"
                 data-testid="cancel-matchmaking-btn"
-                onClick={() => {
-                  setMatchingSec(null);
-                  leaveMatchmaking();
-                }}
+                onClick={leaveMatchmaking}
                 style={{
                   flex: 1,
                   border: "1.5px solid var(--line)",
@@ -1171,14 +1090,12 @@ export function PlayLobbyScreen() {
               <button
                 type="button"
                 onClick={() => {
-                  setMatchingSec(null);
                   leaveMatchmaking();
                   startMatch({
                     mode: "ai_practice",
                     format,
                     deckAId: deckA.id,
                     deckBId: deckB.id,
-                    opponentName: "切磋训练家",
                     aiDifficulty: "tactical",
                   });
                 }}

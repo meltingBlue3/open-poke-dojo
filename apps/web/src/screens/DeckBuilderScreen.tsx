@@ -6,7 +6,12 @@ import {
   testHandStats,
   type Format,
 } from "@open-poke-dojo/cards/client";
-import { CARD_CATALOG, sampleHand } from "../services/catalog";
+import {
+  CARD_CATALOG,
+  catalog as activeCatalog,
+  PRESET_DECKS,
+  sampleHand,
+} from "../services/catalog";
 import { CardBackSvg, CardFace, UiIcon, EnergyIcon, getAttributeMeta } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
 import { useCatalogQuery, useDecksQuery } from "../services/queries";
@@ -26,6 +31,7 @@ export function DeckBuilderScreen() {
   const { data: decks } = useDecksQuery();
   const { data: catalog } = useCatalogQuery();
   const restoreStarterDecks = useDojoStore((s) => s.restoreStarterDecks);
+  const setRoute = useDojoStore((s) => s.setRoute);
 
   const deck = decks.find((d) => d.id === editingDeckId) ?? decks[0] ?? null;
   const legality = deck ? checkDeckLegality(deck.cards, deck.format) : null;
@@ -70,18 +76,10 @@ export function DeckBuilderScreen() {
         <h2>暂无可编辑卡组</h2>
         <button
           type="button"
-          onClick={restoreStarterDecks}
-          style={{
-            border: "none",
-            borderRadius: 12,
-            padding: "10px 18px",
-            backgroundColor: "var(--yellow)",
-            color: "var(--navy)",
-            fontWeight: 900,
-            cursor: "pointer",
-          }}
+          className="btn btn-y"
+          onClick={PRESET_DECKS.length ? restoreStarterDecks : () => setRoute("decks")}
         >
-          恢复默认预组
+          {PRESET_DECKS.length ? "恢复默认预组" : "前往卡组中心"}
         </button>
       </div>
     );
@@ -529,8 +527,11 @@ export function DeckBuilderScreen() {
             fontWeight: 700,
           }}
         >
-          <option value="standard">标准赛制</option>
-          <option value="expanded">开放赛制</option>
+          {activeCatalog.formats.map((format) => (
+            <option key={format} value={format}>
+              {formatLabel(format)}
+            </option>
+          ))}
         </select>
       </header>
 

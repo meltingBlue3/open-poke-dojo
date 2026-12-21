@@ -24,7 +24,6 @@ export interface BattleSession {
     | "seatBName"
     | "roomCode"
     | "isSpectator"
-    | "isRemote"
     | "ended"
     | "envelope"
     | "otherSeatPending"
