@@ -262,9 +262,19 @@ export class Mutation {
       s.events.push({ type: "prizesPlaced", seat, cards });
       p.prizes = cards.map((card, slot) => ({ card, slot }));
     }
-    p.bench.push(...bench.map(entity));
+    const placed = bench.map(entity);
+    p.bench.push(...placed);
     p.hand = hand.filter((_, i) => refs[i] !== active && !bench.includes(refs[i]!));
     p.epoch++;
+    // Setup and moves from the deck, prizes or discard are not hand plays in M.
+    if (s.window === "M" && !active) {
+      for (const host of placed) {
+        const effects = queryEffectiveAbilities(s, host).flatMap((a) =>
+          a.activation?.trigger === "hand_to_bench" ? a.activation.effect : [],
+        );
+        if (effects.length) this.pushFrame(effects, [top(host)], "M");
+      }
+    }
   }
   turn(seat: SeatId) {
     const s = this.s,
@@ -373,6 +383,13 @@ export class Mutation {
         trace,
         remaining: remainingHP(this.s, e),
       });
+  }
+  markSourceKnockout(card: CardInstanceId) {
+    const e = board(this.s.players[this.s.current]).find(
+      (host) => top(host) === card || host.attachments.some((a) => a.card === card),
+    );
+    if (!e) throw new Unresolved("knockout source left play");
+    e.pendingKnockout = true;
   }
   knockout(seat: SeatId, index?: number) {
     const s = this.s,
@@ -633,6 +650,13 @@ export class Mutation {
   reveal(cards: CardInstanceId[]) {
     if (cards.length) this.s.events.push({ type: "cardsRevealed", seat: this.s.current, cards });
   }
+  takeFromTop(card: CardInstanceId, count: number) {
+    const p = this.s.players[this.s.current];
+    const viewed = p.deck.splice(0, count);
+    if (!viewed.includes(card)) throw Error("card outside viewed portion");
+    p.hand.push(card);
+    p.deck.push(...viewed.filter((id) => id !== card));
+  }
   take(cards: CardInstanceId[], bench = false) {
     const p = this.s.players[this.s.current];
     if (
@@ -707,6 +731,24 @@ export class Mutation {
     s.events.push({ type: "switched", seat });
     return true;
   }
+  selectTransferTarget(index: number) {
+    const s = this.s,
+      f = s.stack.at(-1)!;
+    if (f.transfer) f.transfer.to = board(s.players[other(f.controller)])[index]!.id;
+    else f.transfer = { from: board(s.players[f.controller])[index]!.id };
+  }
+  moveCounters(count: number) {
+    const s = this.s,
+      f = s.stack.at(-1)!,
+      seat = other(f.controller);
+    const from = board(s.players[f.controller]).find((e) => e.id === f.transfer!.from)!;
+    const to = board(s.players[seat]).find((e) => e.id === f.transfer!.to)!;
+    from.damageCounters -= count;
+    to.damageCounters += count;
+    s.events.push({ type: "damageCountersMoved", seat, source: from.id, target: to.id, count });
+    delete f.transfer;
+    return [from.id, to.id];
+  }
   placeCounters(seat: SeatId, e: InPlayEntityRecord, count: number) {
     if (!count) return 0;
     const s = this.s,
@@ -714,7 +756,8 @@ export class Mutation {
     if (
       s.window === "A5"
         ? protectedTarget(s, e) || protection.preventAttackEffects
-        : protection.preventTrainerEffects
+        : protection.preventTrainerEffects &&
+          s.staging.some((item) => item.purpose === "in_use_trainer")
     ) {
       s.events.push({ type: "effectBlocked", seat, target: e.id, count });
       return 0;
@@ -948,7 +991,9 @@ export class Mutation {
       if (ability.powerKind) this.power(ability.powerKind, a.slot, source, grant?.id);
       p.entityAbilityUsed.push(e.id + "/" + a.slot);
       p.namedAbilityUsed.push(typeof ability.quota === "object" ? ability.quota.group : a.slot);
-      if (ability.mechanic === "heal") e.damageCounters = 0;
+      if (ability.activation?.trigger === "manual")
+        this.pushFrame(ability.activation.effect, [source], "M");
+      else if (ability.mechanic === "heal") e.damageCounters = 0;
       else
         this.pushFrame([{ kind: "search_deck", max: 1 }, { kind: "shuffle_deck" }], [source], "M");
       return;

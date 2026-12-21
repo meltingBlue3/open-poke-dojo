@@ -5,6 +5,26 @@ import type { Side } from "../resolution/frame.js";
 import { matchesAny, matchesFilter } from "./filters.js";
 import { board, definition, handRefs, top } from "../state/queries.js";
 export const owner = (seat: SeatId, side: Side) => (side === "self" ? seat : other(seat));
+export function targetPrompt(
+  s: MatchState,
+  seat: SeatId,
+  generation: number,
+  targetSeat: SeatId,
+  reason: string,
+  damagedOnly = false,
+): PlayerPrompt {
+  return {
+    seat,
+    generation,
+    kind: "select_target",
+    max: 1,
+    reason,
+    targetSeat,
+    options: board(s.players[targetSeat]).flatMap((e, i) =>
+      damagedOnly && !e.damageCounters ? [] : [seat + "-" + generation + "-" + i],
+    ),
+  };
+}
 export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | null {
   const f = s.stack.at(-1)!,
     n = f.nodes[f.stepIndex]!,
@@ -16,6 +36,7 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
   const indices = (length: number) => Array.from({ length }, (_, i) => i);
   switch (n.kind) {
     case "pay_discard_cost":
+    case "look_top":
     case "select_cards":
     case "recover_discard":
     case "search_deck": {
@@ -23,9 +44,19 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
         n.kind === "select_cards"
           ? n.zone
           : (
-              { search_deck: "deck", pay_discard_cost: "hand", recover_discard: "discard" } as const
+              {
+                search_deck: "deck",
+                look_top: "deck",
+                pay_discard_cost: "hand",
+                recover_discard: "discard",
+              } as const
             )[n.kind];
-      const pool = zone === "bench" ? p.bench.map(top) : p[zone];
+      const pool =
+        n.kind === "look_top"
+          ? p.deck.slice(0, n.count)
+          : zone === "bench"
+            ? p.bench.map(top)
+            : p[zone];
       const filter = n.kind === "search_deck" ? n.filter : undefined;
       const refs =
         zone === "hand"
@@ -53,6 +84,10 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
         return null;
       let min: number, max: number;
       switch (n.kind) {
+        case "look_top":
+          if (!pool.length) return null;
+          min = max = 1;
+          break;
         case "pay_discard_cost":
           min = max = n.count;
           break;
@@ -79,7 +114,8 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
         ...base,
         kind: "select_cards",
         zone,
-        filterDesc: filter ?? (buckets ? "one_per_category" : "any"),
+        filterDesc:
+          n.kind === "look_top" ? "look_top" : (filter ?? (buckets ? "one_per_category" : "any")),
         min,
         max,
         ...(min === max ? { exact: min } : {}),
@@ -95,6 +131,20 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
               })),
             }
           : {}),
+      };
+    }
+    case "move_counters": {
+      if (!f.transfer) {
+        const prompt = targetPrompt(s, seat, generation, seat, "counter_source", true);
+        return prompt.options.length ? prompt : null;
+      }
+      if (!f.transfer.to) return targetPrompt(s, seat, generation, other(seat), "counter_target");
+      const e = board(p).find((host) => host.id === f.transfer?.from)!;
+      return {
+        ...base,
+        kind: "choose_option",
+        reason: "counter_count",
+        options: indices(Math.min(n.max, e.damageCounters)).map((i) => i + 1),
       };
     }
     case "select_target":
@@ -113,6 +163,7 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
         ? {
             ...base,
             kind: "select_target",
+            ...(n.kind === "select_target" ? { targetSeat: side } : {}),
             options,
           }
         : null;
@@ -121,9 +172,17 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
       const options = s.players[other(seat)].bench.map(
         (_, i) => actor + "-" + generation + "-" + (i + 1),
       );
-      return options.length
-        ? { ...base, kind: "allocate_counters", total: n.total, max: n.total, options }
-        : null;
+      if (!options.length) return null;
+      const total = Math.min(n.total, options.length * (n.perTarget ?? n.total));
+      return {
+        ...base,
+        kind: "allocate_counters",
+        total,
+        max: total,
+        options,
+        ...(n.perTarget ? { maxPerTarget: n.perTarget } : {}),
+        ...(n.optional ? { allowZero: true } : {}),
+      };
     }
     case "optional":
     case "choose_one":
@@ -167,13 +226,18 @@ export function validEffectChoice(p: PlayerPrompt, d: Decision) {
         (d.kind !== "select_cards" || distinctBuckets(p, d.cards))
       );
     }
-    case "allocate_counters":
-      return (
-        Array.isArray(d.allocations) &&
-        d.allocations.length === p.options.length &&
-        Array.from(d.allocations).every((x) => Number.isSafeInteger(x) && x >= 0) &&
-        d.allocations.reduce((a, b) => a + b, 0) === p.total
-      );
+    case "allocate_counters": {
+      if (
+        !Array.isArray(d.allocations) ||
+        d.allocations.length !== p.options.length ||
+        !Array.from(d.allocations).every(
+          (x) => Number.isSafeInteger(x) && x >= 0 && x <= (p.maxPerTarget ?? p.max),
+        )
+      )
+        return false;
+      const total = d.allocations.reduce((a, b) => a + b, 0);
+      return p.allowZero ? total <= p.total! : total === p.total;
+    }
     case "select_target":
       return p.options.includes(d.target);
     case "choose_option":

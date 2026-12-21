@@ -14,6 +14,9 @@ export interface BattlePromptModalsProps {
 }
 
 const REASON_LABELS: Record<string, string> = {
+  counter_source: "选择移出伤害指示物的宝可梦",
+  counter_target: "选择接收伤害指示物的宝可梦",
+  counter_count: "选择移动的伤害指示物数量",
   borrow: "查看对手手牌并决定是否借用效果",
   reroll: "决定是否采纳当前硬币投掷结果或重掷",
   trigger: "选择要优先结算的触发效果",
@@ -49,14 +52,15 @@ function resolveTargetLabel(
   if (dashMatch) {
     const boardIdx = Number(dashMatch[2]);
     const sides = envelope.view.staging.map((s) => catalog[s.print]?.switchSide);
-    const targetsOpponent =
-      forceOpponentBench ||
-      sides.includes("opponent") ||
-      (envelope.view.current === seat &&
-        !sides.includes("self") &&
-        boardIdx > 0 &&
-        oppPlayer.bench.length >= boardIdx &&
-        selfPlayer.bench.length < boardIdx);
+    const targetsOpponent = envelope.prompt?.targetSeat
+      ? envelope.prompt.targetSeat === oppSeat
+      : forceOpponentBench ||
+        sides.includes("opponent") ||
+        (envelope.view.current === seat &&
+          !sides.includes("self") &&
+          boardIdx > 0 &&
+          oppPlayer.bench.length >= boardIdx &&
+          selfPlayer.bench.length < boardIdx);
     const sidePlayer = targetsOpponent ? oppPlayer : selfPlayer;
     const sideLabel = targetsOpponent ? "对手" : "我方";
     const mon = boardIdx === 0 ? sidePlayer.active : sidePlayer.bench[boardIdx - 1];
@@ -536,11 +540,20 @@ export function BattlePromptModals({
           >
             <div>
               <h3 style={{ margin: 0, fontSize: 17, fontWeight: 900 }}>
-                检索卡牌（可选 {minReq === maxAllowed ? maxAllowed : `${minReq}–${maxAllowed}`} 张）
+                {prompt.filterDesc === "look_top"
+                  ? "查看牌库顶"
+                  : prompt.zone === "discard"
+                    ? "选择弃牌区卡牌"
+                    : "检索卡牌"}
+                （可选 {minReq === maxAllowed ? maxAllowed : `${minReq}–${maxAllowed}`} 张）
               </h3>
               <div style={{ fontSize: 12, color: "var(--ink2)", marginTop: 2 }}>
                 已选 {selectedStrings.length} 张 ·{" "}
-                {prompt.filterDesc === "one_per_category" ? "每类最多选 1 张" : "确认后将自动结算"}
+                {prompt.filterDesc === "look_top"
+                  ? "所选卡加入手牌，其余放回牌库底"
+                  : prompt.filterDesc === "one_per_category"
+                    ? "每类最多选 1 张"
+                    : "确认后将自动结算"}
               </div>
             </div>
             <button
@@ -671,11 +684,12 @@ export function BattlePromptModals({
 
   // 4. Select Target (human-readable Pokémon name/slot/HP resolved from observer view)
   if (prompt.kind === "select_target") {
+    const title = (prompt.reason && REASON_LABELS[prompt.reason]) || "选择效果目标";
     return (
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="选择效果目标"
+        aria-label={title}
         data-testid="select-target-modal"
         style={{
           position: "fixed",
@@ -693,13 +707,15 @@ export function BattlePromptModals({
           tabIndex={-1}
           style={{
             width: "min(92vw, 460px)",
+            maxHeight: "86dvh",
+            overflowY: "auto",
             backgroundColor: "var(--surface)",
             borderRadius: 20,
             padding: 20,
             outline: "none",
           }}
         >
-          <h3 style={{ margin: "0 0 12px", fontSize: 17, fontWeight: 900 }}>选择效果目标</h3>
+          <h3 style={{ margin: "0 0 12px", fontSize: 17, fontWeight: 900 }}>{title}</h3>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {prompt.options.map((opt) => {
               const target = String(opt);
@@ -734,6 +750,11 @@ export function BattlePromptModals({
   if (prompt.kind === "allocate_counters") {
     const total = prompt.total ?? 1;
     const used = allocations.reduce((a, b) => a + b, 0);
+    const ready =
+      allocations.length === prompt.options.length &&
+      (used === total || (prompt.allowZero && used < total));
+    const full = (index: number) =>
+      used >= total || (allocations[index] ?? 0) >= (prompt.maxPerTarget ?? total);
     return (
       <div
         role="dialog"
@@ -755,6 +776,8 @@ export function BattlePromptModals({
           tabIndex={-1}
           style={{
             width: "min(92vw, 460px)",
+            maxHeight: "86dvh",
+            overflowY: "auto",
             backgroundColor: "var(--surface)",
             borderRadius: 20,
             padding: 20,
@@ -764,6 +787,11 @@ export function BattlePromptModals({
           <h3 style={{ margin: 0, fontSize: 17, fontWeight: 900 }}>
             分配伤害指示物（已分配 {used} / {total}）
           </h3>
+          {prompt.maxPerTarget && (
+            <p>
+              每只最多 {prompt.maxPerTarget} 个{prompt.allowZero ? "，可跳过" : ""}
+            </p>
+          )}
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 14 }}>
             {prompt.options.map((opt, idx) => (
               <div
@@ -807,7 +835,7 @@ export function BattlePromptModals({
                   <button
                     type="button"
                     aria-label="增加伤害指示物"
-                    disabled={used >= total}
+                    disabled={full(idx)}
                     onClick={() =>
                       setAllocations((prev) => prev.map((v, i) => (i === idx ? v + 1 : v)))
                     }
@@ -817,7 +845,7 @@ export function BattlePromptModals({
                       borderRadius: 8,
                       border: "1px solid var(--line)",
                       backgroundColor: "#fff",
-                      cursor: used >= total ? "not-allowed" : "pointer",
+                      cursor: full(idx) ? "not-allowed" : "pointer",
                     }}
                   >
                     <UiIcon name="plus" size={14} />
@@ -828,7 +856,7 @@ export function BattlePromptModals({
           </div>
           <button
             type="button"
-            disabled={used !== total}
+            disabled={!ready}
             onClick={() => onSubmitDecision({ kind: "allocate_counters", allocations })}
             style={{
               marginTop: 16,
@@ -836,13 +864,13 @@ export function BattlePromptModals({
               border: "none",
               borderRadius: 12,
               padding: "10px 16px",
-              backgroundColor: used === total ? "var(--yellow)" : "var(--line)",
-              color: used === total ? "var(--navy)" : "var(--ink3)",
+              backgroundColor: ready ? "var(--yellow)" : "var(--line)",
+              color: ready ? "var(--navy)" : "var(--ink3)",
               fontWeight: 900,
-              cursor: used === total ? "pointer" : "not-allowed",
+              cursor: ready ? "pointer" : "not-allowed",
             }}
           >
-            确认分配
+            {prompt.allowZero && !used ? "跳过" : "确认分配"}
           </button>
         </div>
       </div>
@@ -1115,11 +1143,13 @@ export function BattlePromptModals({
                   textAlign: "left",
                 }}
               >
-                {String(opt) === "decline"
-                  ? "不发动 / 保持原状"
-                  : String(opt) === "reroll"
-                    ? "发动重掷"
-                    : `选项 ${idx + 1}（${String(opt)}）`}
+                {prompt.reason === "counter_count"
+                  ? `移动 ${opt} 个`
+                  : String(opt) === "decline"
+                    ? "不发动 / 保持原状"
+                    : String(opt) === "reroll"
+                      ? "发动重掷"
+                      : `选项 ${idx + 1}（${String(opt)}）`}
               </button>
             ))}
           </div>

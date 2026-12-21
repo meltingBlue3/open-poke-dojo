@@ -95,6 +95,7 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
         "heal_all",
         "shuffle_deck",
         "discard_hand",
+        "knock_out_source",
       ]),
     }),
     z.strictObject({ kind: z.literal("prize_swap"), i: natural.max(5), j: natural.max(5) }),
@@ -145,7 +146,7 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
     }),
     z.strictObject({ kind: z.literal("dependent"), step: natural, nodes: z.array(node) }),
     z.strictObject({
-      kind: z.enum(["pay_discard_cost", "reveal_shuffle", "place_counter"]),
+      kind: z.enum(["pay_discard_cost", "reveal_shuffle", "place_counter", "look_top"]),
       count,
     }),
     z.strictObject({
@@ -188,7 +189,13 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
       target: z.enum(["active", "bench"]),
       chooser: side.optional(),
     }),
-    z.strictObject({ kind: z.literal("allocate_damage_counters"), total: count }),
+    z.strictObject({ kind: z.literal("move_counters"), max: count }),
+    z.strictObject({
+      kind: z.literal("allocate_damage_counters"),
+      total: count,
+      perTarget: count.optional(),
+      optional: flag,
+    }),
     z.strictObject({
       kind: z.literal("dispose_in_use"),
       destination: z.enum(["discard", "lost_zone"]).optional(),
@@ -218,6 +225,14 @@ const ability = z
     name,
     powerKind,
     reduceColorlessByOpponentPrizes: identifier.optional(),
+    activation: z
+      .strictObject({
+        trigger: z.enum(["manual", "hand_to_bench"]),
+        requiresEnergy: energy.optional(),
+        afterOpponentKnockout: flag,
+        effect: node.array().min(1),
+      })
+      .optional(),
     quota: z.union([z.literal("entity"), z.strictObject({ group: identifier })]).optional(),
     rule: z
       .enum([
@@ -256,6 +271,7 @@ const ability = z
   })
   .refine(
     (x) =>
+      x.activation !== undefined ||
       x.rule !== undefined ||
       x.mechanic !== undefined ||
       x.reduceColorlessByOpponentPrizes !== undefined,

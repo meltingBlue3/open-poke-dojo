@@ -43,6 +43,7 @@ export interface InPlayEntityRecord {
   layers: FormLayer[];
   attachments: AttachmentRecord[];
   damageCounters: number;
+  pendingKnockout?: true;
   formGeneration: number;
   enteredPlayTurn: number;
   lastEvolvedTurn: number | null;
@@ -130,6 +131,8 @@ export type AdvanceInput = {
 );
 export interface PlayerPrompt {
   reason?: string;
+  targetSeat?: SeatId;
+  maxPerTarget?: number;
   benchOptions?: string[];
   canDecline?: boolean;
   overflow?: { kind: "bench" } | { kind: "tools"; target: number };

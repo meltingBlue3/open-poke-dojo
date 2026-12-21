@@ -109,6 +109,8 @@ export const PromptSchema = object({
   min: n.optional(),
   exact: n.optional(),
   reason: Id.optional(),
+  targetSeat: seat.optional(),
+  maxPerTarget: n.optional(),
   benchOptions: Id.array().optional(),
   canDecline: bool.optional(),
   overflow: z
@@ -134,6 +136,8 @@ export const PromptSchema = object({
   options: p.options,
   ...(p.min === undefined ? {} : { min: p.min }),
   ...(p.exact === undefined ? {} : { exact: p.exact }),
+  ...(p.targetSeat === undefined ? {} : { targetSeat: p.targetSeat }),
+  ...(p.maxPerTarget === undefined ? {} : { maxPerTarget: p.maxPerTarget }),
   ...(p.reason === undefined ? {} : { reason: p.reason }),
   ...(p.benchOptions === undefined ? {} : { benchOptions: p.benchOptions }),
   ...(p.canDecline === undefined ? {} : { canDecline: p.canDecline }),
@@ -156,7 +160,11 @@ const event = z.union([
   }),
   object({ type: z.enum(["deckShuffled", "switched"]), seat }),
   object({ type: z.literal("trainerCheck"), seat, passed: bool }),
-  object({ type: z.enum(["effectBlocked", "damageCountersPlaced"]), seat, count: n }),
+  object({
+    type: z.enum(["effectBlocked", "damageCountersPlaced", "damageCountersMoved"]),
+    seat,
+    count: n,
+  }),
 ]);
 const entity = z.union([
   object({ faceDown: z.literal(true) }),

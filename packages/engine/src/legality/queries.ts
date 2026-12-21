@@ -2,6 +2,7 @@ import { matchesAny } from "../choices/filters.js";
 import { effectPrompt, validEffectChoice } from "../choices/effect.js";
 import {
   queryEffectiveAbilities,
+  queryEffectiveEnergyUnits,
   queryEffectiveBenchLimit,
   queryEffectiveToolLimit,
   queryAttackRestrictions,
@@ -29,6 +30,20 @@ import {
 } from "../state/queries.js";
 import { moves, field, embrace, rewritten, options } from "../modifiers/rules.js";
 import { trainerLocked } from "../modifiers/rules.js";
+// A confirmed knockout is already in the event log. A checkup belongs to neither turn.
+function lostOnLastOpponentTurn(s: MatchState, seat: SeatId) {
+  const opponent = other(seat);
+  const start = s.events.findLastIndex(
+    (e) => e.type === "window" && e.window === "T0" && e.turn === s.turn - 1 && e.seat === opponent,
+  );
+  if (start < 0) return false;
+  for (let i = start + 1; i < s.events.length; i++) {
+    const e = s.events[i]!;
+    if (e.type === "window" && (e.window === "Z" || e.window === "T0")) break;
+    if (e.type === "knockout" && e.seat === seat && e.origin !== "checkup") return true;
+  }
+  return false;
+}
 export function legalActions(s: MatchState, seat: SeatId): Action[] {
   if (
     s.pendingOverflows.length ||
@@ -73,7 +88,31 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
       if (!available(p, a.powerKind)) continue;
       if (a.quota === "entity" && p.entityAbilityUsed.includes(e.id + "/" + a.id)) continue;
       if (typeof a.quota === "object" && p.namedAbilityUsed.includes(a.quota.group)) continue;
-      if ((a.mechanic === "heal" && e.damageCounters) || (a.mechanic === "search" && p.deck.length))
+      const spec = a.activation;
+      if (spec?.trigger === "manual") {
+        const energy = spec.requiresEnergy;
+        if (
+          energy !== undefined &&
+          !queryEffectiveEnergyUnits(s, e).some((units) => units.includes(energy))
+        )
+          continue;
+        if (spec.afterOpponentKnockout && !lostOnLastOpponentTurn(s, seat)) continue;
+        if (
+          spec.effect.some((n) => n.kind === "move_counters") &&
+          !hosts.some((e) => e.damageCounters > 0)
+        )
+          continue;
+        if (
+          !p.deck.length &&
+          spec.effect.some((n) => n.kind === "look_top" || n.kind === "draw_cards")
+        )
+          continue;
+      }
+      if (
+        spec?.trigger === "manual" ||
+        (a.mechanic === "heal" && e.damageCounters) ||
+        (a.mechanic === "search" && p.deck.length)
+      )
         actions.push({
           kind: "ability",
           target,

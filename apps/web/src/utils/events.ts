@@ -31,6 +31,8 @@ export function describeProjectedEvent(
       return `${actor} 训练家判定${ev.passed ? "通过" : "未通过"}`;
     case "effectBlocked":
       return `${actor} 效果被阻挡（${ev.count}）`;
+    case "damageCountersMoved":
+      return `向${actor}的宝可梦移动 ${ev.count} 个伤害指示物`;
     case "damageCountersPlaced":
       return `${actor} 放置 ${ev.count} 个伤害指示物`;
   }

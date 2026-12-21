@@ -1,5 +1,6 @@
 import { other, seats } from "../domain/content.js";
 import type { Mutation } from "../effects/mutate.js";
+import type { InPlayEntityRecord } from "../state/model.js";
 import { remainingHP } from "../state/queries.js";
 import { beginTurn, endTurn } from "../lifecycle/turn.js";
 import { moves } from "../modifiers/rules.js";
@@ -8,12 +9,12 @@ export function checkpoint(m: Mutation) {
   m.window("K");
   if (m.capacity()) return;
   if (m.s.checkpointOrigin === "attack" && m.survive()) return;
+  const knockedOut = (e: InPlayEntityRecord) => e.pendingKnockout || remainingHP(m.s, e) <= 0;
   for (const seat of seats) {
     const e = m.s.players[seat].active;
-    if (e && remainingHP(m.s, e) <= 0) m.knockout(seat);
+    if (e && knockedOut(e)) m.knockout(seat);
     const bench = m.s.players[seat].bench;
-    for (let i = bench.length - 1; i >= 0; i--)
-      if (remainingHP(m.s, bench[i]!) <= 0) m.knockout(seat, i);
+    for (let i = bench.length - 1; i >= 0; i--) if (knockedOut(bench[i]!)) m.knockout(seat, i);
   }
   m.capPrizes();
   settle(m);

@@ -93,10 +93,17 @@ function answer(p: PlayerPrompt, random: Random, tactical: boolean): Decision {
       return { kind, target: strings[0]! };
     case "allocate_counters": {
       const i = Math.floor(random() * options.length);
-      return { kind, allocations: options.map((_, j) => (i === j ? p.total! : 0)) };
+      const allocations = options.map(() => 0);
+      let left = p.total!;
+      for (let j = 0; j < options.length && left; j++) {
+        const count = Math.min(left, p.maxPerTarget ?? left);
+        allocations[(i + j) % options.length] = count;
+        left -= count;
+      }
+      return { kind, allocations };
     }
     case "choose_option":
-      return { kind, option: nums[0]! };
+      return { kind, option: tactical && p.reason === "counter_count" ? nums.at(-1)! : nums[0]! };
     case "choose_order":
       return { kind, order: nums };
     case "rps":

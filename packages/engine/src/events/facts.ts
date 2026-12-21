@@ -77,6 +77,13 @@ export type RuleEvent =
       target: InPlayEntityId;
       count: number;
     }
+  | {
+      type: "damageCountersMoved";
+      seat: SeatId;
+      source: InPlayEntityId;
+      target: InPlayEntityId;
+      count: number;
+    }
   | { type: "attackDamageRecipients"; targets: InPlayEntityId[] }
   | { type: "trainerCheck"; seat: SeatId; passed: boolean }
   | { type: "window"; window: Exclude<Window, "C">; turn: number; seat: SeatId }

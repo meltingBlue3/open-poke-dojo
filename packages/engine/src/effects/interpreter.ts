@@ -230,10 +230,14 @@ export function resolve(m: Mutation, answer?: Decision) {
         child(d.order.map((i) => ({ kind: "sequence", nodes: n.branches[i]! })));
         break;
       case "select_cards":
+      case "look_top":
       case "pay_discard_cost":
       case "search_deck":
       case "recover_discard": {
-        if (!prompt && (n.kind === "select_cards" || n.kind === "recover_discard")) {
+        if (
+          !prompt &&
+          (n.kind === "select_cards" || n.kind === "look_top" || n.kind === "recover_discard")
+        ) {
           m.complete(result(0, { selectedCards: [] }));
           break;
         }
@@ -243,6 +247,7 @@ export function resolve(m: Mutation, answer?: Decision) {
         const refs =
           zone === "hand" ? handRefs(s, seat) : (candidates?.map((c) => c.searchRef) ?? options);
         const cards = d.cards.map((r) => pool[refs.indexOf(r)]!);
+        if (n.kind === "look_top") m.takeFromTop(cards[0]!, n.count);
         if (n.kind === "recover_discard") {
           m.reveal(cards);
           m.recover(cards, n.destination);
@@ -338,12 +343,24 @@ export function resolve(m: Mutation, answer?: Decision) {
         const count = allocations.reduce((sum, x, i) => sum + m.placeCounters(a, bench[i]!, x), 0);
         m.complete(
           result(count, {
-            blocked: !!bench.length && count < n.total,
+            blocked: count < allocations.reduce((a, b) => a + b, 0),
             selectedTargets: bench.filter((_, i) => allocations[i]).map((e) => e.id),
           }),
         );
         break;
       }
+      case "move_counters": {
+        if (d?.kind === "select_target") {
+          m.selectTransferTarget(Number(d.target.split("-").at(-1)));
+        } else if (d?.kind === "choose_option") {
+          m.complete(result(d.option, { selectedTargets: m.moveCounters(d.option) }));
+        } else m.complete(result(0));
+        break;
+      }
+      case "knock_out_source":
+        m.markSourceKnockout(f.sourceCards[0]!);
+        m.complete(result(1));
+        break;
       case "place_counter": {
         const target =
           f.iterationTarget ??

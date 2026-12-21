@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   costFree,
   validCosts,
+  validActivation,
   validateDeck,
   type CardDefinition,
   type CardDefinitionId,
@@ -115,7 +116,12 @@ function compile(body: Body) {
     known.add(d.definitionId);
     const mon = d.category === "pokemon" ? d : d.asPokemon;
     const attacks = [...(mon?.attacks ?? []), ...(d.grantedAttacks ?? [])];
-    const slots = [...attacks, ...(mon?.abilities ?? []), ...(d.grant ? [d.grant] : [])];
+    const abilities = [...(mon?.abilities ?? []), ...(d.grant ? [d.grant] : [])];
+    const slots = [...attacks, ...abilities];
+    for (const ability of abilities) {
+      if (!validActivation(ability)) throw Error("INVALID_RULE: " + d.definitionId);
+      if (ability.activation) checkEffectWork(ability.activation.effect);
+    }
     for (const attack of attacks) if (attack.a5Effect) checkEffectWork(attack.a5Effect);
     if (d.category === "trainer") checkEffectWork(d.effect);
     if (

@@ -185,6 +185,7 @@ function propose(state: MatchState, input: AdvanceInput) {
           break;
         case "play":
           m.place(seat, [a.card]);
+          afterEffect(m);
           break;
         case "attach":
           m.attach(a.card, a.target);
@@ -224,7 +225,7 @@ function propose(state: MatchState, input: AdvanceInput) {
   if (
     m.s.next.type === "action" &&
     payload.type === "action" &&
-    ["attach", "retreat", "play"].includes(payload.action.kind)
+    ["attach", "retreat"].includes(payload.action.kind)
   ) {
     m.effectCheckpoint();
     checkpoint(m);

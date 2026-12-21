@@ -99,6 +99,7 @@ export function project(s: MatchState, o: ObserverRole) {
             return e;
           case "effectBlocked":
           case "damageCountersPlaced":
+          case "damageCountersMoved":
             return { type: e.type, seat: e.seat, count: e.count };
           default:
             return null;

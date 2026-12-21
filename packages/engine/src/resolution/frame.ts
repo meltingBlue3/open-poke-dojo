@@ -62,6 +62,7 @@ export type EffectNode =
   | { kind: "random_branch"; heads: EffectNode[]; tails: EffectNode[] }
   | { kind: "dependent"; step: number; nodes: EffectNode[] }
   | { kind: "pay_discard_cost"; count: number }
+  | { kind: "look_top"; count: number }
   | { kind: "return_hand"; side?: Side | "both"; destination: "bottom" | "deck" }
   | {
       kind: "draw_cards";
@@ -75,13 +76,14 @@ export type EffectNode =
       | { buckets: SearchBucket[]; filter?: never; max?: never; maxHp?: never }
     ))
   | { kind: "recover_discard"; filters: CardFilter[]; destination: "hand" | "deck"; max: number }
-  | { kind: "shuffle_deck" | "discard_hand" }
+  | { kind: "shuffle_deck" | "discard_hand" | "knock_out_source" }
   | { kind: "switch_active"; side: Side; target: "active" | "bench"; chooser?: Side }
-  | { kind: "allocate_damage_counters"; total: number }
+  | { kind: "allocate_damage_counters"; total: number; perTarget?: number; optional?: boolean }
   | { kind: "dispose_in_use"; destination?: "discard" | "lost_zone" }
   | { kind: "select_cards"; zone: "hand" | "discard" | "bench"; min: number; max: number }
   | { kind: "select_target"; side: Side; zone: "active" | "bench" | "board" }
   | { kind: "reveal_shuffle"; count: number }
+  | { kind: "move_counters"; max: number }
   | { kind: "place_counter"; count: number };
 export interface StepResult {
   executed: boolean;
@@ -106,5 +108,6 @@ export interface ResolutionFrame {
   costCommitted: boolean;
   disposedSources: { card: CardInstanceId; destination: "discard" | "lost_zone" }[];
   returnTarget: "M" | "A6" | "parent" | "Z" | "checkpoint";
+  transfer?: { from: InPlayEntityId; to?: InPlayEntityId };
   iterationTarget?: InPlayEntityId;
 }

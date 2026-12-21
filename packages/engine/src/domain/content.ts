@@ -69,6 +69,12 @@ export interface AbilitySlotDefinition {
     | "exempt"
     | "other_exempt";
   reduceColorlessByOpponentPrizes?: string;
+  activation?: {
+    trigger: "manual" | "hand_to_bench";
+    requiresEnergy?: Energy;
+    afterOpponentKnockout?: boolean;
+    effect: EffectNode[];
+  };
   quota?: "entity" | { group: string };
   powerKind?: "vstar" | "gx";
   mechanic?:
@@ -217,6 +223,20 @@ export function costFree(node: EffectNode): boolean {
       return !("nodes" in node) || node.nodes.every(costFree);
   }
 }
+export function validActivation(ability: AbilitySlotDefinition) {
+  const spec = ability.activation;
+  if (!spec) return true;
+  if (
+    ability.mechanic ||
+    ability.rule ||
+    ability.reduceColorlessByOpponentPrizes ||
+    !spec.effect.length ||
+    !spec.effect.every(costFree)
+  )
+    return false;
+  if (spec.trigger === "manual") return !!ability.quota;
+  return !ability.powerKind && spec.requiresEnergy === undefined && !spec.afterOpponentKnockout;
+}
 export function mandatoryCost(nodes: EffectNode[]) {
   let total = 0;
   for (const node of nodes) {
@@ -264,6 +284,9 @@ export function validateDeck(deck: number[], c: MatchContentBundle, r: MatchRule
     if (d.ruleTags?.includes("radiant") && ++radiant > 1) return false;
     if (d.ruleTags?.includes("ace_spec") && ++ace > 1) return false;
     if (d.category === "energy" && !d.provides?.length && !d.energyProfile?.units.length)
+      return false;
+    const abilities = d.category === "pokemon" ? d.abilities : d.asPokemon?.abilities;
+    if (abilities?.some((a) => !validActivation(a)) || (d.grant && !validActivation(d.grant)))
       return false;
     if (d.category !== "energy" || !d.basic || d.ruleTags?.includes("prism_star")) {
       if (

@@ -57,6 +57,46 @@ test("a prize-based discount references a native attack of this form", () => {
   expect(readPackage(buildPackage(input, sha), sha).content.definitions.eevee).toBeDefined();
 });
 
+test("active effects require a supported trigger, explicit usage and cost-free bounded work", () => {
+  const look = { kind: "look_top", count: 2 };
+  const activation = { trigger: "manual", effect: [look] };
+  const valid = { id: "look", name: "查看", quota: "entity", activation };
+  for (const fields of [
+    { quota: undefined },
+    { mechanic: "heal" },
+    { activation: { ...activation, trigger: "hand_to_bench", requiresEnergy: 7 } },
+    {
+      activation: {
+        ...activation,
+        effect: [{ kind: "optional", nodes: [{ kind: "pay_discard_cost", count: 1 }] }],
+      },
+    },
+    {
+      activation: {
+        ...activation,
+        effect: [{ kind: "repeat", count: 1000, nodes: [look, look, look, look] }],
+      },
+    },
+    { activation: { ...activation, effect: [{ kind: "move_counters", max: 0 }] } },
+    {
+      activation: {
+        ...activation,
+        effect: [{ kind: "allocate_damage_counters", total: 2, perTarget: 0 }],
+      },
+    },
+  ]) {
+    const input = source();
+    const ability = { ...valid, ...fields };
+    input.cards[1].definition.abilities.push(
+      ability.quota ? ability : { id: valid.id, name: valid.name, activation },
+    );
+    expect(() => buildPackage(input, sha)).toThrow();
+  }
+  const input = source();
+  input.cards[1].definition.abilities.push(valid);
+  expect(() => readPackage(buildPackage(input, sha), sha)).not.toThrow();
+});
+
 test("rejects ambiguous private limits, invalid discard filters, and impossible prize thresholds", () => {
   for (const node of [
     { kind: "search_deck" },

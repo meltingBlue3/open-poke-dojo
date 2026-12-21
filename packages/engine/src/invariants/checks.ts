@@ -280,7 +280,7 @@ export function checkInvariants(s: MatchState) {
             ) &&
             e.statuses.filter((x) => !["burn", "poison"].includes(x)).length <= 1 &&
             (!e.layers.length ||
-              remainingHP(s, e) > 0 ||
+              (remainingHP(s, e) > 0 && !e.pendingKnockout) ||
               task?.kind === "checkup" ||
               (s.window === "M" && next.type === "decision" && s.stack[0]?.returnTarget === "M") ||
               ["A4", "A5", "A6"].includes(s.window) ||
@@ -436,6 +436,13 @@ export function checkInvariants(s: MatchState) {
                   : s.players[f.controller].discard
                 ).includes(x.card),
             ) &&
+            (!f.transfer ||
+              (f.nodes[f.stepIndex]?.kind === "move_counters" &&
+                board(s.players[f.controller]).some(
+                  (e) => e.id === f.transfer!.from && e.damageCounters > 0,
+                ) &&
+                (f.transfer.to === undefined ||
+                  board(s.players[other(f.controller)]).some((e) => e.id === f.transfer!.to)))) &&
             f.stepIndex === f.locals.length &&
             (!!f.nodes[f.stepIndex] || task?.kind === "effect") &&
             (i
