@@ -5,7 +5,6 @@ import {
   advanceMatch,
   attacks,
   energyUnits,
-  legalActions,
   lookup,
   queryAttackDamageModifiers,
   queryEffectiveMaxHP,
@@ -14,13 +13,21 @@ import {
   validateDeck,
   type Decision,
   type MatchState as S,
-  type SeatId,
 } from "@open-poke-dojo/engine";
 import { materialize } from "@open-poke-dojo/rules";
 import { buildPackage, readPackage, sha256 } from "../src/index.js";
 import { playPair } from "../src/play.js";
 import { act, answer, hand, input, permutation } from "./match.js";
 import {
+  active,
+  actions,
+  attack,
+  moves,
+  invoke,
+  hosts,
+  evolve,
+  take,
+  promote,
   attach,
   can,
   cycle,
@@ -42,25 +49,6 @@ const bytes = readFileSync(
 );
 const batch = readPackage(bytes, sha256);
 const start = starter(batch, 19584);
-const active = (s: S, seat: SeatId = "A") => s.players[seat].active!;
-const actions = (s: S) => legalActions(s, s.current);
-const attack = (s: S, attack: string) => act(s, { kind: "attack", attack });
-const moves = (s: S) =>
-  actions(s)
-    .filter((a) => a.kind === "attack")
-    .map((a) => a.attack);
-const invoke = (s: S, slot: string, target = 0) => act(s, { kind: "ability", target, slot });
-const hosts = (s: S, slot: string) =>
-  actions(s).flatMap((a) => (a.kind === "ability" && a.slot === slot ? [a.target] : []));
-const evolve = (s: S, id: number, target = 0, candy = false) =>
-  act(s, {
-    kind: "evolve",
-    card: hand(s, s.current, id),
-    target,
-    ...(candy ? { candy: hand(s, s.current, 629) } : {}),
-  });
-const take = (s: S, seat: SeatId) => answer(s, seat, { kind: "prize", slots: [0] });
-const promote = (s: S, seat: SeatId) => answer(s, seat, { kind: "promote", bench: 0 });
 const rainbow = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 function invalid(s: S, decision: Decision) {
   const i = input(s, s.current, { type: "decision", decision });
@@ -178,9 +166,9 @@ test("Neo Upper Energy changes on Candy evolution. Phantom Dive waits until all 
     20668,
   );
   expect(energyUnits(before, active(before))).toEqual([[11]]);
-  const dragon = resume(evolve(cycle(before), 17606, 0, true));
+  const dragon = resume(evolve(cycle(before), 17606, 0, 629));
   expect(energyUnits(dragon, active(dragon))).toEqual([rainbow, rainbow]);
-  const both = pass(evolve(pass(dragon), 17606, 1, true));
+  const both = pass(evolve(pass(dragon), 17606, 1, 629));
   const mid = resume(attack(both, "E0631"));
   expect(mid.window).toBe("A5");
   expect(active(mid, "B").damageCounters).toBe(20);
@@ -210,7 +198,7 @@ test.each([17626, 20639])(
     );
     const half = attach(before, 16129);
     expect(moves(half)).toEqual([]);
-    const ready = attach(pass(evolve(pass(half), 17606, 1, true)), 16129);
+    const ready = attach(pass(evolve(pass(half), 17606, 1, 629)), 16129);
     const aim = resume(attack(ready, "E0316"));
     expect(aim.window).toBe("A4");
     expect(prompt(aim)).toMatchObject({ reason: "damage_target", targetSeat: "B" });
@@ -247,7 +235,7 @@ test.each([
       start([17712, id, 629, 17626], { benchA: [3], B: [victim, 17626, 20639], benchB: [1, 2] }),
     );
     expect(hosts(ready, slot)).toEqual([]);
-    const evolved = evolve(ready, id, 0, id === 17460);
+    const evolved = evolve(ready, id, 0, id === 17460 ? 629 : undefined);
     const mid = resume(invoke(evolved, slot));
     expect(mid.events.some((e) => e.type === "knockout")).toBe(false);
     expect(prompt(mid).options).toHaveLength(3);

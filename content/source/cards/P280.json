@@ -1,0 +1,37 @@
+{
+  "prints": [
+    {
+      "printId": 13951,
+      "setCode": "CSVL1C",
+      "collectorNumber": "024/049"
+    }
+  ],
+  "definition": {
+    "gameplayId": "P280",
+    "definitionId": "P280.v1",
+    "name": "拉鲁拉丝",
+    "category": "pokemon",
+    "basic": true,
+    "stage": "basic",
+    "hp": 70,
+    "attribute": 5,
+    "weakness": {
+      "attribute": 7,
+      "factor": 2
+    },
+    "resistance": {
+      "attribute": 6,
+      "amount": 30
+    },
+    "retreat": 1,
+    "abilities": [],
+    "attacks": [
+      {
+        "id": "D0880",
+        "name": "精神射击",
+        "cost": [5, 11],
+        "damage": 30
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "prints": [
+    {
+      "printId": 21090,
+      "setCode": "CSVH5aC",
+      "collectorNumber": "016/023",
+      "text": "身上放有这张卡牌的【基础】宝可梦的最大HP「+50」。"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y1211",
+    "definitionId": "T0507",
+    "name": "勇气护符",
+    "category": "trainer",
+    "subtype": "pokemon_tool",
+    "requires": "none",
+    "hpBonus": 50,
+    "hpBonusBasicOnly": true,
+    "effect": []
+  }
+}

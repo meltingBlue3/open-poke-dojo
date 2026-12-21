@@ -1,0 +1,52 @@
+{
+  "prints": [
+    {
+      "printId": 22830,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "041/086",
+      "slotText": {
+        "E0958": "在下一个对手的回合，对手无法从手牌使出物品。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "P592",
+    "definitionId": "P592.v1",
+    "name": "轻飘飘",
+    "category": "pokemon",
+    "basic": true,
+    "stage": "basic",
+    "hp": 80,
+    "attribute": 5,
+    "weakness": {
+      "attribute": 7,
+      "factor": 2
+    },
+    "resistance": {
+      "attribute": 6,
+      "amount": 30
+    },
+    "retreat": 3,
+    "abilities": [],
+    "attacks": [
+      {
+        "id": "E0958",
+        "name": "大海之影",
+        "cost": [5],
+        "damage": 20,
+        "a5Effect": [
+          {
+            "kind": "modifier",
+            "side": "opponent",
+            "modifier": {
+              "kind": "cannot_play_item",
+              "scope": "seat",
+              "duration": "until_end_of_opponent_next_turn",
+              "value": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

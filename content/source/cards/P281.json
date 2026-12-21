@@ -1,0 +1,51 @@
+{
+  "prints": [
+    {
+      "printId": 12791,
+      "setCode": "CSV2C",
+      "collectorNumber": "133/128",
+      "slotText": {
+        "E0515": "追加造成对手战斗宝可梦身上附着的能量数量×20伤害。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "P281",
+    "definitionId": "P281.v1",
+    "name": "奇鲁莉安",
+    "category": "pokemon",
+    "basic": false,
+    "stage": "stage1",
+    "evolvesFrom": "拉鲁拉丝",
+    "hp": 90,
+    "attribute": 5,
+    "weakness": {
+      "attribute": 7,
+      "factor": 2
+    },
+    "resistance": {
+      "attribute": 6,
+      "amount": 30
+    },
+    "retreat": 1,
+    "abilities": [],
+    "attacks": [
+      {
+        "id": "D0483",
+        "name": "魔法射击",
+        "cost": [5, 11],
+        "damage": 30
+      },
+      {
+        "id": "E0515",
+        "name": "精神强念",
+        "cost": [5, 5, 11],
+        "damage": 60,
+        "damageBonus": {
+          "kind": "opponent_energy",
+          "per": 20
+        }
+      }
+    ]
+  }
+}

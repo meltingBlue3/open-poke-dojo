@@ -1,0 +1,55 @@
+{
+  "prints": [
+    {
+      "printId": 20189,
+      "setCode": "CSV10C",
+      "collectorNumber": "238/222",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E2313": "追加造成双方备战宝可梦数量×20伤害。",
+        "F0394": "只要这只宝可梦在场上，对手场上所有【龙】宝可梦的弱点全部变为【超】属性。［弱点按「×2」计算伤害。］"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y1583",
+    "definitionId": "Y1583.v1",
+    "name": "莉莉艾的皮皮ex",
+    "category": "pokemon",
+    "ruleTags": ["ex"],
+    "prizes": 2,
+    "basic": true,
+    "stage": "basic",
+    "hp": 190,
+    "attribute": 5,
+    "weakness": {
+      "attribute": 8,
+      "factor": 2
+    },
+    "resistance": null,
+    "retreat": 1,
+    "abilities": [
+      {
+        "id": "F0394",
+        "name": "妖精领域",
+        "weaknessOverride": {
+          "targetAttribute": 10,
+          "attribute": 5,
+          "factor": 2
+        }
+      }
+    ],
+    "attacks": [
+      {
+        "id": "E2313",
+        "name": "满月回旋曲",
+        "cost": [5, 11],
+        "damage": 20,
+        "damageBonus": {
+          "kind": "both_benches",
+          "per": 20
+        }
+      }
+    ]
+  }
+}

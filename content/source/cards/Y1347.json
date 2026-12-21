@@ -1,0 +1,37 @@
+{
+  "prints": [
+    {
+      "printId": 22164,
+      "setCode": "CSVH6aC",
+      "collectorNumber": "017/023",
+      "text": "身上放有这张卡牌的宝可梦，可以使用这张卡牌上的招式。[需要满足使用招式所需能量。]\n放于宝可梦身上的这张卡牌，将在自己的回合结束时被放于弃牌区。\n选择自己最多2只备战宝可梦，从自己牌库中选择从该宝可梦进化而来的卡牌各1张，各放于其身上进行进化。并重洗牌库。"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y1347",
+    "definitionId": "T0511.2",
+    "name": "招式学习器 进化",
+    "category": "trainer",
+    "subtype": "pokemon_tool",
+    "requires": "none",
+    "discardAtTurnEnd": true,
+    "grantedAttacks": [
+      {
+        "id": "T0511.2",
+        "name": "进化",
+        "cost": [11],
+        "damage": 0,
+        "a5Effect": [
+          {
+            "kind": "evolve_bench",
+            "max": 2
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
+      }
+    ],
+    "effect": []
+  }
+}

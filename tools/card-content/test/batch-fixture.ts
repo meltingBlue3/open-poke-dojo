@@ -111,3 +111,23 @@ export const outside = [
   { role: "spectator" },
   { role: "public_replay" },
 ] as const;
+
+export const active = (s: S, seat: SeatId = "A") => s.players[seat].active!;
+export const actions = (s: S) => legalActions(s, s.current);
+export const attack = (s: S, attack: string) => act(s, { kind: "attack", attack });
+export const moves = (s: S) =>
+  actions(s)
+    .filter((a) => a.kind === "attack")
+    .map((a) => a.attack);
+export const invoke = (s: S, slot: string, target = 0) => act(s, { kind: "ability", target, slot });
+export const hosts = (s: S, slot: string) =>
+  actions(s).flatMap((a) => (a.kind === "ability" && a.slot === slot ? [a.target] : []));
+export const evolve = (s: S, id: number, target = 0, candy?: number) =>
+  act(s, {
+    kind: "evolve",
+    card: hand(s, s.current, id),
+    target,
+    ...(candy ? { candy: hand(s, s.current, candy) } : {}),
+  });
+export const take = (s: S, seat: SeatId) => answer(s, seat, { kind: "prize", slots: [0] });
+export const promote = (s: S, seat: SeatId) => answer(s, seat, { kind: "promote", bench: 0 });
