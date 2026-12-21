@@ -34,6 +34,6 @@ export function describeProjectedEvent(
     case "damageCountersMoved":
       return `向${actor}的宝可梦移动 ${ev.count} 个伤害指示物`;
     case "damageCountersPlaced":
-      return `${actor} 放置 ${ev.count} 个伤害指示物`;
+      return `在${actor}的宝可梦身上放置 ${ev.count} 个伤害指示物`;
   }
 }

@@ -47,6 +47,8 @@ describe("Open Poke Dojo client hardening & engine boundary unit tests", () => {
     const hudWithCharm = buildHudFromProjectedEntity(verificationCatalog, {
       print: 209,
       hp: 90,
+      maxHp: 110,
+      energyUnits: [[2]],
       statuses: [],
       roles: ["pokemon_tool", "basic_energy"],
       forms: [[209]],
@@ -63,6 +65,8 @@ describe("Open Poke Dojo client hardening & engine boundary unit tests", () => {
     const hudWithoutCharm = buildHudFromProjectedEntity(verificationCatalog, {
       print: 209,
       hp: 40,
+      maxHp: 60,
+      energyUnits: [[2]],
       statuses: [],
       roles: ["basic_energy"],
       forms: [[209]],
@@ -71,6 +75,24 @@ describe("Open Poke Dojo client hardening & engine boundary unit tests", () => {
     expect(hudWithoutCharm.maxHp).toBe(60);
     expect(hudWithoutCharm.hpBonus).toBeUndefined();
     expect(hudWithoutCharm.maxHp - hudWithoutCharm.remainingHp).toBe(20);
+  });
+
+  it("uses effective HP and energy units from the view even with a silenced Tool and one two-unit attachment", () => {
+    const units = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    const hud = buildHudFromProjectedEntity(verificationCatalog, {
+      print: 209,
+      hp: 40,
+      maxHp: 60,
+      energyUnits: [units, units],
+      statuses: [],
+      roles: ["pokemon_tool", "special_energy"],
+      forms: [[209]],
+      attachments: [30021, 30002],
+    });
+    expect(hud.toolCount).toBe(1);
+    expect(hud.maxHp).toBe(60);
+    expect(hud.hpBonus).toBeUndefined();
+    expect(hud.energyCodes).toEqual([units, units]);
   });
 
   it("does not fabricate friend, invitation or sharing results while offline", async () => {

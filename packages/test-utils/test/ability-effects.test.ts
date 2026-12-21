@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { buildBattleViewEnvelope } from "@open-poke-dojo/protocol";
 import {
   advanceMatch,
   lookup,
@@ -24,6 +25,8 @@ import {
   use,
 } from "./scenarios.js";
 
+const wire = (s: S, seat: "A" | "B" = "A") =>
+  buildBattleViewEnvelope(s, { role: "player", seat }, "online_matchmaking", () => "opaque");
 function ability(
   c: ReturnType<typeof config>,
   id: number,
@@ -57,6 +60,9 @@ it("looks only at the top cards, cannot select deeper and puts the remainder bel
   const before = prepare(4);
   const mid = cold(invoke(before));
   const p = currentPrompt(mid);
+  expect(wire(mid).prompt).toEqual(p);
+  expect(wire(mid, "B").prompt).toBeNull();
+  expect(wire(mid, "B")).toEqual(wire(invoke(prepare(5)), "B"));
   expect(p.candidates?.map((c) => c.print)).toEqual([4, 2]);
   expect(p).toMatchObject({ min: 1, max: 1, allowZero: false });
   for (const seat of [
@@ -170,6 +176,7 @@ it("requires a live energy of the right type and moves a positive, bounded amoun
     targetSeat: "A",
     reason: "counter_source",
   });
+  expect(wire(pickFrom).prompt).toEqual(currentPrompt(pickFrom));
   expect(currentPrompt(pickFrom).options).toHaveLength(1);
   const pickTo = cold(target(pickFrom));
   expect(currentPrompt(pickTo)).toMatchObject({ targetSeat: "B", reason: "counter_target" });
@@ -181,6 +188,11 @@ it("requires a live energy of the right type and moves a positive, bounded amoun
       advanceMatch(amount, command(amount, "A", { kind: "choose_option", option })).status,
     ).toBe("rejected");
   const lethal = cold(answer(amount, { kind: "choose_option", option: 2 }));
+  expect(wire(lethal, "B").recentEvents.find((e) => e.type === "damageCountersMoved")).toEqual({
+    type: "damageCountersMoved",
+    seat: "B",
+    count: 2,
+  });
   expect(active(lethal).damageCounters).toBe(2);
   expect(lethal.players.B.active).toBeNull();
   expect(lethal.pendingPrizes.map((p) => p.seat)).toEqual(["A"]);
@@ -238,6 +250,7 @@ it("only hand-to-bench entry offers a bounded optional allocation, never placeme
     maxPerTarget: 1,
     allowZero: true,
   });
+  expect(wire(pending).prompt).toEqual(currentPrompt(pending));
   for (const allocations of [
     [1, 1, 1],
     [2, 0, 0],

@@ -376,6 +376,12 @@ export function BattleScreen() {
         ? legalActions.find((a) => a.kind === "discard_self" && a.target === slot)
         : undefined;
 
+    function abilityName(action: Extract<Action, { kind: "ability" }>) {
+      const print =
+        action.attachment === undefined ? card.printId : entity?.attachments[action.attachment];
+      const face = print === undefined ? undefined : catalog[print];
+      return face?.abilitiesSummary.find((a) => a.id === action.slot)?.name ?? action.slot;
+    }
     const attachedEnergyCount = hud?.energyCodes.length ?? 0;
     const isAsleepOrParalyzed = Boolean(
       entity?.statuses.includes("sleep") || entity?.statuses.includes("paralysis"),
@@ -499,7 +505,7 @@ export function BattleScreen() {
               >
                 {ab.kind === "embrace"
                   ? `${describeActionKind("embrace")}（弃牌 #${ab.index + 1} -> ${ab.target === 0 ? "战斗场" : `备战 ${ab.target}`}）`
-                  : `${describeActionKind("ability")}（${ab.slot}）`}
+                  : `${describeActionKind("ability")}（${abilityName(ab)}）`}
               </button>
             ))}
           </div>

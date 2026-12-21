@@ -8,7 +8,7 @@ export interface CardInPlayHud {
   remainingHp: number;
   maxHp: number;
   hpBonus?: number;
-  energyCodes: number[];
+  energyCodes: (number | number[])[];
   toolCount?: number;
   statuses?: SpecialStatusKind[];
   evolutionDepth?: number;

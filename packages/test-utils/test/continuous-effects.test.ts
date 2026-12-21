@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { buildBattleViewEnvelope } from "@open-poke-dojo/protocol";
 import {
   lookup,
   energyUnits,
@@ -49,7 +50,15 @@ it("conditional energy uses current roles and the current form, with suppression
   const before = attach(cycle(evolve(two, 30007)), 30001);
   expect(energyUnits(before, active(before))).toEqual([[11], [11], [11]]);
   const after = cold(evolve(before, 212));
-  expect(energyUnits(after, active(after))).toEqual([[11], [11], [2, 5], [2, 5]]);
+  const units = [[11], [11], [2, 5], [2, 5]];
+  expect(energyUnits(after, active(after))).toEqual(units);
+  const view = buildBattleViewEnvelope(
+    after,
+    { role: "spectator" },
+    "online_matchmaking",
+    () => "unused",
+  ).view;
+  expect(view.players.A.active).toMatchObject({ energyUnits: units });
   const end = cold(stadium(after, 9632));
   expect(energyUnits(end, active(end))).toEqual([[11], [11], [11]]);
 });
@@ -65,7 +74,17 @@ it("suppression switches off both players' tool text without detaching or freein
   const muted = cold(stadium(placed, 31003));
   const replaced = cold(stadium(cycle(muted), 11005));
   for (const s of [placed, muted, replaced]) {
+    const { view } = buildBattleViewEnvelope(
+      s,
+      { role: "player", seat: "B" },
+      "solo_mirror",
+      () => "opaque",
+    );
     for (const a of ["A", "B"] as const) {
+      expect(view.players[a].active).toMatchObject({
+        maxHp: s === muted ? 220 : 260,
+        energyUnits: [],
+      });
       const e = active(s, a);
       expect(e.attachments).toHaveLength(1);
       expect(queryEffectiveMaxHP(s, e)).toBe(s === muted ? 220 : 260);

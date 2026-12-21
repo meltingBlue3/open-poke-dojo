@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { buildBattleViewEnvelope } from "@open-poke-dojo/protocol";
 import {
   advanceMatch,
   lookup,
@@ -42,6 +43,9 @@ it("selects a public recipient before D1, applies D3 and D4 only to the Active a
     targetSeat: "B",
     reason: "damage_target",
   });
+  expect(
+    buildBattleViewEnvelope(p, { role: "player", seat: "A" }, "solo_mirror", () => "opaque").prompt,
+  ).toEqual(currentPrompt(p));
   expect(currentPrompt(p).options).toHaveLength(3);
   expect(p.events.some((e) => e.type === "damage")).toBe(false);
   expect(advanceMatch(p, command(p, "A", { kind: "select_target", target: "B-0-0" })).status).toBe(
@@ -65,6 +69,8 @@ it("selects a public recipient before D1, applies D3 and D4 only to the Active a
   ] as const) {
     const v = readMatch(bench, observer);
     if (!("events" in v)) throw Error("unexpected verifier");
+    const env = buildBattleViewEnvelope(bench, observer, "online_matchmaking", () => "unused");
+    expect(env.recentEvents).toEqual(v.events);
     expect(v.events.find((e) => e.type === "damage")).toEqual({
       type: "damage",
       seat: "B",

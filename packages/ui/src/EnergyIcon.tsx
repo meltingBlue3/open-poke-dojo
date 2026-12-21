@@ -30,7 +30,7 @@ export function getAttributeMeta(code: number | undefined): AttributeMeta {
 }
 
 export interface EnergyIconProps extends Omit<SVGProps<SVGSVGElement>, "width" | "height"> {
-  code: number;
+  code: number | number[];
   size?: number;
 }
 
@@ -117,14 +117,17 @@ function EnergyGlyph({ code }: { code: number }) {
 }
 
 export function EnergyIcon({ code, size = 18, className, ...rest }: EnergyIconProps) {
-  const meta = getAttributeMeta(code);
+  const choices = Array.isArray(code) ? code.map(getAttributeMeta) : [];
+  const meta = getAttributeMeta(typeof code === "number" ? code : code[0]);
+  const multiple = choices.length > 1;
+  const label = multiple ? choices.map((c) => c.label).join("、") : meta.label;
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
       role="img"
-      aria-label={`${meta.label}能量`}
+      aria-label={`${label}能量`}
       className={className}
       {...rest}
     >
@@ -136,8 +139,23 @@ export function EnergyIcon({ code, size = 18, className, ...rest }: EnergyIconPr
         stroke="rgba(255,255,255,0.85)"
         strokeWidth="1.4"
       />
+      {multiple &&
+        choices.map(({ hex }, i) => (
+          <circle
+            key={i}
+            cx="12"
+            cy="12"
+            r="5"
+            fill="none"
+            stroke={hex}
+            strokeWidth="10"
+            pathLength={choices.length}
+            strokeDasharray={`1 ${choices.length - 1}`}
+            strokeDashoffset={-i}
+          />
+        ))}
       <circle cx="12" cy="12" r="9.4" fill="none" stroke="rgba(27,42,74,0.16)" strokeWidth="0.8" />
-      <EnergyGlyph code={meta.code} />
+      {multiple ? <circle cx="12" cy="12" r="3" fill="white" /> : <EnergyGlyph code={meta.code} />}
     </svg>
   );
 }

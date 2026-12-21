@@ -1,6 +1,6 @@
 import type { ObserverRole, SeatId } from "../domain/content.js";
 import { clone, type MatchState, type InPlayEntityRecord } from "../state/model.js";
-import { ref, remainingHP, top } from "../state/queries.js";
+import { ref, remainingHP, effectiveMaxHP, energyUnits, top } from "../state/queries.js";
 import { legalActions } from "../legality/queries.js";
 export function project(s: MatchState, o: ObserverRole) {
   if (o.role === "verifier") return clone({ role: o.role, state: s });
@@ -13,6 +13,8 @@ export function project(s: MatchState, o: ObserverRole) {
       ? {
           print: print(top(e)),
           hp: Math.max(0, remainingHP(s, e)),
+          maxHp: Math.max(0, effectiveMaxHP(s, e)),
+          energyUnits: energyUnits(s, e),
           statuses: e.statuses,
           conditions: {
             poison: e.conditions.poison?.counters ?? null,

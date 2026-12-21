@@ -1,6 +1,7 @@
 import {
   readMatch,
   type MatchState,
+  type EnergyAttributeCode,
   type AdvanceInput,
   type Action,
   type PlayerPrompt,
@@ -167,11 +168,17 @@ const event = z.union([
     count: n,
   }),
 ]);
+const energy = z
+  .number()
+  .int()
+  .refine((v): v is EnergyAttributeCode => v >= 1 && v <= 11);
 const entity = z.union([
   object({ faceDown: z.literal(true) }),
   object({
     print: PrintId,
     hp: n,
+    maxHp: n,
+    energyUnits: energy.array().min(1).array(),
     statuses: z.enum(["sleep", "paralysis", "confusion", "poison", "burn"]).array(),
     conditions: object({
       poison: n.nullable(),

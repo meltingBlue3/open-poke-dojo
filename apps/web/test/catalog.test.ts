@@ -16,6 +16,7 @@ test("same print numbers from a new catalog never pick up fixture images, HUD or
   const entity = {
     print: 209,
     hp: 50,
+    energyUnits: [[1]],
     statuses: [],
     roles: ["basic_energy"],
     forms: [[209]],
