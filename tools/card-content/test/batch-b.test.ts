@@ -275,7 +275,12 @@ test("Duskull's 渡魂 only returns its own name and permits a miss without a di
   const paid = select(play(charged, 964), 17712, 17534);
   const ready = cycle(select(paid));
   const mid = resume(attack(ready, "E0246"));
-  expect(prompt(mid)).toMatchObject({ zone: "discard", min: 1, max: 1 });
+  expect(prompt(mid)).toMatchObject({
+    zone: "discard",
+    filterDesc: "bench_from_discard",
+    min: 1,
+    max: 1,
+  });
   reject(mid, [prompt(mid).candidates!.find((c) => c.print === 17534)!.searchRef]);
   const done = resume(select(mid, 17712));
   expect(done.players.A.bench).toHaveLength(1);

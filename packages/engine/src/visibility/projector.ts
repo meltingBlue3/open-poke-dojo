@@ -1,6 +1,7 @@
 import type { ObserverRole, SeatId } from "../domain/content.js";
 import { clone, type MatchState, type InPlayEntityRecord } from "../state/model.js";
 import { ref, remainingHP, effectiveMaxHP, energyUnits, top } from "../state/queries.js";
+import { toolsSuppressed } from "../modifiers/index.js";
 import { legalActions } from "../legality/queries.js";
 export function project(s: MatchState, o: ObserverRole) {
   if (o.role === "verifier") return clone({ role: o.role, state: s });
@@ -52,12 +53,26 @@ export function project(s: MatchState, o: ObserverRole) {
     };
   }
   const group = s.next.type === "decision" ? s.next.group : null;
-  const prompt =
+  let prompt =
     seat && group && !group.sealed[seat]
       ? (group.prompts.find((p) => p.seat === seat) ?? null)
       : null;
+  // Destination labels are presentation only. Preserve the persisted prompt for old replays.
+  if (prompt?.zone === "discard") {
+    const frame = s.stack.at(-1);
+    const step = frame?.nodes[frame.stepIndex];
+    if (step?.kind === "recover_discard")
+      prompt = { ...prompt, filterDesc: "recover_" + step.destination };
+    else if (step?.kind === "bench_from_discard") prompt = { ...prompt, filterDesc: step.kind };
+  }
   return clone({
-    stadium: s.stadium ? { print: print(s.stadium.card), owner: s.stadium.owner } : null,
+    stadium: s.stadium
+      ? {
+          print: print(s.stadium.card),
+          owner: s.stadium.owner,
+          toolsSuppressed: toolsSuppressed(s),
+        }
+      : null,
     role: o.role,
     choiceHolder: s.choiceHolder,
     firstPlayer: s.first,

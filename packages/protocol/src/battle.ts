@@ -217,7 +217,7 @@ export const ObserverRoleSchema = z.union([
 const role = z.enum(["player", "spectator", "public_replay"]);
 export const ObserverViewSchema = object({
   role,
-  stadium: object({ print: PrintId, owner: seat }).nullable(),
+  stadium: object({ print: PrintId, owner: seat, toolsSuppressed: bool.default(false) }).nullable(),
   choiceHolder: seat,
   firstPlayer: seat.nullable(),
   first: seat.nullable(),

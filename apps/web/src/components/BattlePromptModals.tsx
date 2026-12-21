@@ -14,6 +14,7 @@ export interface BattlePromptModalsProps {
 }
 
 const REASON_LABELS: Record<string, string> = {
+  copy_attack: "选择对手战斗宝可梦拥有的一个招式",
   damage_target: "选择承受招式伤害的宝可梦",
   counter_source: "选择移出伤害指示物的宝可梦",
   counter_target: "选择接收伤害指示物的宝可梦",
@@ -23,6 +24,22 @@ const REASON_LABELS: Record<string, string> = {
   trigger: "选择要优先结算的触发效果",
   check: "结算训练家检查判定",
 };
+
+function selectionLabels(p: PlayerPrompt) {
+  if (p.zone === "discard") {
+    if (p.filterDesc === "bench_from_discard")
+      return { title: "弃牌区选择", confirm: "放入备战区" };
+    if (p.filterDesc === "recover_deck") return { title: "弃牌区回收", confirm: "洗回牌库" };
+    if (p.filterDesc === "recover_hand") return { title: "弃牌区回收", confirm: "回收到手牌" };
+    return { title: "弃牌区选择", confirm: "确认选择" };
+  }
+  if (p.filterDesc === "evolve_bench")
+    return { title: "选择要进化的备战宝可梦", confirm: "确认目标" };
+  if (p.filterDesc === "evolve_from_deck" && p.targetBench !== undefined)
+    return { title: `备战 ${p.targetBench + 1} · 选择进化卡`, confirm: "确认选择" };
+  if (p.filterDesc === "look_top") return { title: "查看牌库顶", confirm: "加入手牌" };
+  return { title: "检索卡牌", confirm: "确认检索" };
+}
 
 function resolveTargetLabel(
   catalog: BattleCatalog,
@@ -473,10 +490,11 @@ export function BattlePromptModals({
             return {
               searchRef: refStr,
               print: resolvedPrint,
-              fallbackLabel: `${prompt.zone === "discard" ? "弃牌堆" : "备战区"} #${trailingIdx + 1}`,
+              fallbackLabel: `${prompt.zone === "discard" ? "弃牌区" : "备战区"} #${trailingIdx + 1}`,
             };
           });
 
+    const { title, confirm } = selectionLabels(prompt);
     const legalRefs = new Set(prompt.options.map(String));
     const usedBuckets = new Set(
       prompt.candidates
@@ -502,7 +520,7 @@ export function BattlePromptModals({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="检索卡牌"
+        aria-label={title}
         data-testid="deck-search-modal"
         style={{
           position: "fixed",
@@ -541,11 +559,7 @@ export function BattlePromptModals({
           >
             <div>
               <h3 style={{ margin: 0, fontSize: 17, fontWeight: 900 }}>
-                {prompt.filterDesc === "look_top"
-                  ? "查看牌库顶"
-                  : prompt.zone === "discard"
-                    ? "选择弃牌区卡牌"
-                    : "检索卡牌"}
+                {title}
                 （可选 {minReq === maxAllowed ? maxAllowed : `${minReq}–${maxAllowed}`} 张）
               </h3>
               <div style={{ fontSize: 12, color: "var(--ink2)", marginTop: 2 }}>
@@ -565,14 +579,16 @@ export function BattlePromptModals({
               style={{
                 border: "none",
                 borderRadius: 11,
-                padding: "9px 18px",
+                padding: "10px 14px",
+                flexShrink: 0,
+                minHeight: 44,
                 backgroundColor: validCount ? "var(--yellow)" : "var(--line)",
                 color: validCount ? "var(--navy)" : "var(--ink3)",
                 fontWeight: 900,
                 cursor: validCount ? "pointer" : "not-allowed",
               }}
             >
-              确认检索
+              {confirm}
             </button>
           </div>
           <div
@@ -891,6 +907,12 @@ export function BattlePromptModals({
     });
   };
 
+  const copyAttack = prompt.kind === "resolve" && prompt.reason === "copy_attack";
+  const opponent = envelope.view.players[seat === "A" ? "B" : "A"].active;
+  const attackSlots =
+    copyAttack && opponent && !("faceDown" in opponent)
+      ? catalog[opponent.print]?.attacksSummary
+      : undefined;
   const viewingCards = envelope.view.viewing ?? null;
   const provisionalCoins = envelope.view.provisionalCoins ?? null;
 
@@ -898,7 +920,7 @@ export function BattlePromptModals({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="效果裁定与选择"
+      aria-label={copyAttack ? "选择招式" : "效果裁定与选择"}
       data-testid="generic-prompt-modal"
       style={{
         position: "fixed",
@@ -925,13 +947,15 @@ export function BattlePromptModals({
         }}
       >
         <h3 style={{ margin: "0 0 6px", fontSize: 17, fontWeight: 900 }}>
-          {prompt.kind === "rps"
-            ? "猜拳裁定"
-            : prompt.kind === "overflow"
-              ? `场上超出上限，请选择 ${prompt.exact ?? 1} 项弃置`
-              : prompt.kind === "choose_order"
-                ? "调整结算顺序"
-                : "选择结算选项"}
+          {copyAttack
+            ? "选择招式"
+            : prompt.kind === "rps"
+              ? "猜拳裁定"
+              : prompt.kind === "overflow"
+                ? `场上超出上限，请选择 ${prompt.exact ?? 1} 项弃置`
+                : prompt.kind === "choose_order"
+                  ? "调整结算顺序"
+                  : "选择结算选项"}
         </h3>
         {prompt.reason && (
           <p style={{ margin: "0 0 12px", fontSize: 12.5, color: "var(--ink2)" }}>
@@ -1127,6 +1151,7 @@ export function BattlePromptModals({
               <button
                 key={`${String(opt)}-${idx}`}
                 type="button"
+                data-testid={copyAttack ? `copy-attack-${idx}` : undefined}
                 onClick={() =>
                   onSubmitDecision(
                     prompt.kind === "resolve"
@@ -1144,13 +1169,15 @@ export function BattlePromptModals({
                   textAlign: "left",
                 }}
               >
-                {prompt.reason === "counter_count"
-                  ? `移动 ${opt} 个`
-                  : String(opt) === "decline"
-                    ? "不发动 / 保持原状"
-                    : String(opt) === "reroll"
-                      ? "发动重掷"
-                      : `选项 ${idx + 1}（${String(opt)}）`}
+                {copyAttack
+                  ? (attackSlots?.find((a) => a.id === String(opt))?.name ?? `招式 ${idx + 1}`)
+                  : prompt.reason === "counter_count"
+                    ? `移动 ${opt} 个`
+                    : String(opt) === "decline"
+                      ? "不发动 / 保持原状"
+                      : String(opt) === "reroll"
+                        ? "发动重掷"
+                        : `选项 ${idx + 1}（${String(opt)}）`}
               </button>
             ))}
           </div>

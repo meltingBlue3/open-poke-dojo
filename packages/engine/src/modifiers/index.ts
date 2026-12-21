@@ -78,6 +78,7 @@ export function anchorModifier(s: S, m: ActiveModifier): ActiveModifier {
 }
 export const ownerOf = (s: S, e: E) => s.instances[top(e)]!.owner;
 const stadium = (s: S) => s.stadium && definition(s, s.stadium.card).stadiumRule;
+export const toolsSuppressed = (s: S) => stadium(s) === "suppress_tools";
 export function live(s: S, m: ActiveModifier) {
   if (m.expires && s.players[m.expires.seat].personalTurns > m.expires.turn) return false;
   if (m.duration !== "while_active" && m.duration !== "while_in_play") return true;
@@ -104,7 +105,7 @@ export function values(
       if (m.kind !== kind || !live(s, m) || (m.seat && m.seat !== seat)) return false;
       if (
         (m.duration === "while_in_play" || m.duration === "while_active") &&
-        stadium(s) === "suppress_tools" &&
+        toolsSuppressed(s) &&
         board(s.players[m.owner]).some((host) => tools(host).some((a) => a.card === m.sourceCardId))
       )
         return false;
@@ -141,7 +142,7 @@ const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 const delta = (s: S, e: E, k: ActiveModifier["kind"]) => sum(values(s, ownerOf(s, e), k, e));
 export const tools = (e: E) => e.attachments.filter((a) => a.role === "pokemon_tool");
 // A silenced Tool still occupies its slot and is still discarded with its host.
-export const effectiveTools = (s: S, e: E) => (stadium(s) === "suppress_tools" ? [] : tools(e));
+export const effectiveTools = (s: S, e: E) => (toolsSuppressed(s) ? [] : tools(e));
 export const queryEffectiveMaxHP = (s: S, e: E) => pokemon(s, e).hp + delta(s, e, "max_hp");
 export function queryEffectiveRetreat(s: S, e: E) {
   const d = pokemon(s, e);
@@ -277,7 +278,7 @@ export function queryEffectiveAbilities(s: S, e: E) {
     sources = effectiveSources(s);
   const abilities = nativeSlots(s, e).filter((a) => !sources.some((x) => suppresses(s, x, e, a)));
   const result: (AbilitySlotDefinition & { attachment?: number })[] = [...abilities];
-  if (stadium(s) !== "suppress_tools" && d.ruleTags?.includes("V"))
+  if (!toolsSuppressed(s) && d.ruleTags?.includes("V"))
     e.attachments.forEach((a, attachment) => {
       const g = definition(s, a.card).grant;
       if (a.role === "pokemon_tool" && g) result.push({ ...g, attachment });

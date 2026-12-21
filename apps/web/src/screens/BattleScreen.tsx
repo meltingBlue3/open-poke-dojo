@@ -303,6 +303,8 @@ export function BattleScreen() {
     !view.prompt &&
     !view.waiting;
   const passAction = legalActions.find((a) => a.kind === "pass") ?? null;
+  const useStadium = legalActions.find((a) => a.kind === "use_stadium");
+  const stadiumCard = view.stadium && catalog[view.stadium.print];
   const retreatActions = legalActions.filter(
     (a): a is Extract<Action, { kind: "retreat" }> => a.kind === "retreat",
   );
@@ -365,6 +367,12 @@ export function BattleScreen() {
     const slotAttacks = isSelfActive
       ? legalActions.filter((a): a is Extract<Action, { kind: "attack" }> => a.kind === "attack")
       : [];
+    const toolAttacks = view.stadium?.toolsSuppressed
+      ? []
+      : (entity?.attachments.flatMap((print, i) =>
+          entity.roles[i] === "pokemon_tool" ? (catalog[print]?.attacksSummary ?? []) : [],
+        ) ?? []);
+    const attackSlots = [...card.attacksSummary, ...toolAttacks];
     const slotAbilities =
       owner === "self"
         ? legalActions.filter(
@@ -434,14 +442,15 @@ export function BattleScreen() {
             </span>
             <span>
               能量 {hud.energyCodes.length} · 道具 {hud.toolCount ?? 0}
+              {view.stadium?.toolsSuppressed && hud.toolCount ? "（失效）" : ""}
             </span>
           </div>
         )}
 
         {/* Attacks on Self Active (always visible for players; hidden in read-only spectator mode) */}
-        {isSelfActive && !isSpectator && card.attacksSummary.length > 0 && (
+        {isSelfActive && !isSpectator && attackSlots.length > 0 && (
           <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 6 }}>
-            {card.attacksSummary.map((atk) => {
+            {attackSlots.map((atk) => {
               const legal = slotAttacks.find((a) => a.attack === atk.id);
               return (
                 <button
@@ -1300,33 +1309,38 @@ export function BattleScreen() {
           </div>
         </div>
         <div className="table-mid">
-          {view.stadium && catalog[view.stadium.print] && (
-            <button
-              type="button"
-              onClick={() => setZoomCard(catalog[view.stadium!.print]!)}
-              style={{
-                position: "absolute",
-                left: isMobile ? 10 : "calc(50% + 94px)",
-                top: "50%",
-                transform: "translateY(-50%)",
-                border: "none",
-                background: isMobile ? "rgba(27,42,74,0.88)" : "none",
-                color: "#ffffff",
-                borderRadius: isMobile ? 999 : 8,
-                padding: isMobile ? "4px 10px" : 0,
-                fontSize: 11,
-                fontWeight: 800,
-                cursor: "pointer",
-              }}
-            >
-              {isMobile ? (
-                catalog[view.stadium.print]!.name
-              ) : (
-                <CardFace card={catalog[view.stadium.print]!} width={62} density="micro" />
+          {stadiumCard && (
+            <div className="table-stadium">
+              <button
+                type="button"
+                className="table-stadium-card"
+                aria-label={`查看竞技场 · ${stadiumCard.name}`}
+                onClick={() => setZoomCard(stadiumCard)}
+              >
+                {isMobile ? (
+                  stadiumCard.name
+                ) : (
+                  <CardFace card={stadiumCard} width={62} density="micro" />
+                )}
+              </button>
+              {view.stadium?.toolsSuppressed && (
+                <span className="table-tool-lock" data-testid="tools-suppressed">
+                  道具失效
+                </span>
               )}
-            </button>
+              {useStadium && (
+                <button
+                  type="button"
+                  className="table-stadium-use"
+                  data-testid="use-stadium-btn"
+                  aria-label={`发动竞技场 · ${stadiumCard.name}`}
+                  onClick={() => fireAction(useStadium)}
+                >
+                  发动
+                </button>
+              )}
+            </div>
           )}
-
           {turnBadge}
           {!isSpectator && (
             <button

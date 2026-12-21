@@ -128,6 +128,43 @@
   z-index: 12;
   box-shadow: 0 0 0 2px white;
 }
+.table-stadium {
+  position: absolute;
+  left: calc(50% + 94px);
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.table-stadium-card,
+.table-stadium-use,
+.table-tool-lock {
+  color: white;
+  background: var(--navy);
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  padding: 0;
+}
+.table-stadium-card,
+.table-stadium-use {
+  cursor: pointer;
+}
+.table-stadium-use {
+  background: var(--yellow);
+  color: var(--navy);
+  min-height: 34px;
+  min-width: 62px;
+  box-shadow: 0 2px 6px #16244133;
+}
+.table-tool-lock {
+  padding: 4px 7px;
+}
 .turn-badge {
   position: absolute;
   left: calc(50% - 316px);
@@ -343,6 +380,23 @@
     inset 0 2px white,
     inset 0 -2px white;
   flex: none;
+}
+.mobile-match .table-stadium {
+  left: 8px;
+  flex-direction: row;
+  gap: 3px;
+  font-size: 11px;
+}
+.mobile-match .table-stadium-card,
+.mobile-match .table-stadium-use {
+  padding: 0 8px;
+  min-width: 44px;
+  min-height: 44px;
+}
+.mobile-match .table-tool-lock {
+  background: transparent;
+  color: var(--navy);
+  padding: 0 2px;
 }
 .mobile-match .turn-badge {
   left: 50%;

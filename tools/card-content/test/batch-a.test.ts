@@ -259,7 +259,14 @@ test.each([
   s = select(select(play(s, 964), 16129, 16129));
   const promptState = resume(play(s, id));
   const p = prompt(promptState);
-  expect(p).toMatchObject({ zone: "discard", min: 1, max: rod ? 3 : 1 });
+  expect(p).toMatchObject({
+    zone: "discard",
+    filterDesc: rod ? "recover_deck" : "recover_hand",
+    min: 1,
+    max: rod ? 3 : 1,
+  });
+  if (promptState.next.type !== "decision") throw Error("expected discard prompt");
+  expect(promptState.next.group.prompts[0]?.filterDesc).toBe("any");
   expect(p.options).toHaveLength(4);
   reject(promptState, []);
   reject(promptState, p.options.map(String));
