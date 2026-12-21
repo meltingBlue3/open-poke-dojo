@@ -14,7 +14,7 @@ export function playPair(pkg: LoadedPackage, seed: number, a?: string, b?: strin
     right = presets.find((d) => d.id === b);
   if (!left || !right) throw Error("Unknown preset: " + (!left ? a : b));
 
-  function play(A: PresetDeck, B: PresetDeck) {
+  function play(A: PresetDeck, B: PresetDeck, swapPolicies: boolean) {
     const material = materialize(
       content,
       { ...standardRuleset, format, granular: true },
@@ -35,6 +35,7 @@ export function playPair(pkg: LoadedPackage, seed: number, a?: string, b?: strin
     const { state, turns, commits, ended, invariantViolations } = runSimulatedMatch({
       ...config,
       seed,
+      swapPolicies,
     });
     if (invariantViolations.length)
       throw Error(matchId + " invariant: " + JSON.stringify(invariantViolations[0]));
@@ -52,5 +53,6 @@ export function playPair(pkg: LoadedPackage, seed: number, a?: string, b?: strin
       replay: replay.status,
     };
   }
-  return { seed, games: [play(left, right), play(right, left)] };
+  // Keep the engine seed fixed. Each participant takes its policy stream to the other seat.
+  return { seed, games: [play(left, right, false), play(right, left, true)] };
 }

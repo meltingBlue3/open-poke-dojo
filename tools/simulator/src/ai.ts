@@ -29,11 +29,20 @@ export function policyFacts(content: MatchContentBundle) {
     const card = content.definitions[print.gameplayId];
     if (!card) return;
     const mon = card.category === "pokemon" ? card : card.asPokemon;
+    const moves = mon?.attacks ?? card.grantedAttacks ?? [];
+    const preferred = moves.reduce<(typeof moves)[number] | undefined>(
+      (best, move) => (!best || move.damage > best.damage ? move : best),
+      undefined,
+    );
     return {
       name: card.name,
       basic: mon?.basic,
       evolvesFrom: mon?.evolvesFrom,
-      attackCost: mon?.attacks[0]?.cost ?? card.grantedAttacks?.[0]?.cost,
+      attackCost: preferred?.cost,
+      preferredAttack: preferred?.id,
+      selfKnockouts: mon?.abilities
+        .filter((a) => a.activation?.effect.some((n) => n.kind === "knock_out_source"))
+        .map((a) => a.id),
       attribute:
         mon?.attribute ?? (card.category === "energy" ? (card.provides?.[0] ?? 11) : undefined),
       units: card.energyProfile?.units.length,
@@ -157,8 +166,17 @@ export function chooseObserverInput(
         return 100;
       case "evolve":
         return 95;
-      case "ability":
+      case "ability": {
+        const host = a.target === 0 ? player.active : player.bench[a.target - 1];
+        const opponent = view.players[role === "A" ? "B" : "A"];
+        if (
+          host?.print &&
+          facts(host.print)?.selfKnockouts?.some((id) => id === a.slot) &&
+          (!player.bench.length || opponent.prizes.filter(Boolean).length <= 1)
+        )
+          return -1;
         return 90;
+      }
       case "tool":
       case "role":
         return 85;
@@ -194,7 +212,9 @@ export function chooseObserverInput(
         return 65;
       }
       case "attack":
-        return 50;
+        return player.active?.print && facts(player.active.print)?.preferredAttack === a.attack
+          ? 51
+          : 50;
       case "retreat":
         return !canAttack && player.bench[a.bench]?.attachments?.length ? 20 : -1;
       case "pass":

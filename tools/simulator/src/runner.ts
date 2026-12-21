@@ -17,8 +17,9 @@ export interface SimulationOptions extends Partial<MatchConfig> {
   seed: number;
   difficulty?: Difficulty;
   maxCommits?: number;
+  swapPolicies?: boolean;
 }
-export function policyStreams(seed: number) {
+export function policyStreams(seed: number, swap = false) {
   function policy(stream: number) {
     let words = splitMixSeed(seed, stream);
     return () => {
@@ -27,7 +28,7 @@ export function policyStreams(seed: number) {
       return next.value / 2 ** 32;
     };
   }
-  return { A: policy(1), B: policy(2) };
+  return swap ? { A: policy(2), B: policy(1) } : { A: policy(1), B: policy(2) };
 }
 export function runSimulatedMatch({
   decks,
@@ -38,11 +39,12 @@ export function runSimulatedMatch({
   content,
   difficulty = "tactical",
   maxCommits = 500,
+  swapPolicies = false,
   random = { version: "xoshiro128ss-v1", seed: splitMixSeed(seed) },
 }: SimulationOptions) {
   if (!content) throw Error("content required");
   const facts = policyFacts(content);
-  const streams = policyStreams(seed);
+  const streams = policyStreams(seed, swapPolicies);
   if (rules.format && rules.format !== format) throw Error("format mismatch");
   const opening = createMatch({ decks, matchId, rules: { ...rules, format }, content, random });
   if (opening.status !== "candidate") throw Error(opening.status);

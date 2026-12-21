@@ -7,6 +7,7 @@ import {
   restoreMatch,
   readMatch,
   createMatch,
+  type AbilitySlotId,
   type AdvanceInput,
   type MatchState,
 } from "@open-poke-dojo/engine";
@@ -29,8 +30,19 @@ import {
   type ObserverView,
 } from "@open-poke-dojo/simulator";
 import { auditContentBundle } from "@open-poke-dojo/rule-audit";
-import { command, currentPrompt } from "../src/index.js";
-import { answer, attack, cycle, pass, start, use, pick, deck } from "./scenarios.js";
+import { command, currentPrompt, opening } from "../src/index.js";
+import {
+  answer,
+  attack,
+  attach,
+  config,
+  cycle,
+  pass,
+  start,
+  use,
+  pick,
+  deck,
+} from "./scenarios.js";
 
 test("declined concealed prize and ordinary prize yield identical opponent wire messages", () => {
   function path(id: number) {
@@ -189,6 +201,46 @@ test("mixed test hand seeds and special setup permissions", () => {
       isMandatoryMulligan: !keep,
       isMulligan: !keep,
     });
+  }
+});
+test("the tactical policy powers a stronger second attack and avoids losing its last host", () => {
+  const c = config([209, 1, 1, 9100]);
+  const mon = lookup(c.content, 209);
+  if (mon.category !== "pokemon") throw Error("missing form");
+  mon.attacks = [
+    { id: "light", name: "轻", damage: 20, cost: [1] },
+    { id: "heavy", name: "重", damage: 120, cost: [1, 1] },
+  ];
+  const decide = (s: MatchState) => {
+    const v = readMatch(s, { role: "player", seat: "A" });
+    if (!("actions" in v)) throw Error("no view");
+    return chooseObserverInput(v, "A", "tactical", () => 0, policyFacts(s.config.content));
+  };
+  const ready = cycle(attach(opening(c, [3]), 1));
+  expect(decide(ready)).toMatchObject({ action: { kind: "attach", target: 0 } });
+  expect(decide(attach(ready, 1))).toEqual({
+    type: "action",
+    action: { kind: "attack", attack: "heavy" },
+  });
+  const lone = config([209]);
+  const base = lookup(lone.content, 209);
+  if (base.category !== "pokemon") throw Error("missing form");
+  base.abilities = [
+    {
+      id: "risk" as AbilitySlotId,
+      name: "测试",
+      quota: "entity",
+      activation: { trigger: "manual", effect: [{ kind: "knock_out_source" }] },
+    },
+  ];
+  expect(decide(opening(lone))).toMatchObject({ action: { kind: "attach" } });
+});
+test("the return game swaps both independent policy streams even for equal decks", () => {
+  const first = policyStreams(42);
+  const back = policyStreams(42, true);
+  for (let i = 0; i < 5; i++) {
+    expect(back.A()).toBe(first.B());
+    expect(back.B()).toBe(first.A());
   }
 });
 test("opening choice varies, seat policy consumption is independent", () => {
