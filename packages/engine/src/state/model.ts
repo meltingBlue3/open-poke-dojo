@@ -86,6 +86,7 @@ export type Action =
   | { kind: "evolve"; card: string; target: number; candy?: string }
   | { kind: "tool" | "role"; card: string; target: number }
   | { kind: "stadium"; card: string }
+  | { kind: "use_stadium" }
   | { kind: "ability"; target: number; slot: string; attachment?: number }
   | { kind: "assemble"; group: string; parts: number[] }
   | { kind: "discard_self"; target: number }
@@ -142,6 +143,7 @@ export interface PlayerPrompt {
   uniqueEntities?: true;
   zone?: "hand" | "deck" | "discard" | "bench";
   filterDesc?: string;
+  targetBench?: number;
   candidates?: { searchRef: string; print: number; bucket?: string }[];
   total?: number;
   seat: SeatId;

@@ -11,6 +11,7 @@ export function beginTurn(m: Mutation, a: SeatId) {
 export function endTurn(m: Mutation) {
   m.endCause();
   m.window("Z");
+  m.discardExpiringTools();
   m.expire();
   m.window("C");
   if (m.checkup()) return;

@@ -286,6 +286,7 @@ export class Mutation {
     delete s.progress.rerolled;
     delete s.progress.strike;
     Object.assign(p, turnUsage());
+    delete p.stadiumUsed;
     delete s.progress.designated;
     ensureResolved(s);
     this.window("T0");
@@ -964,7 +965,17 @@ export class Mutation {
   dynamic(
     a: Extract<
       Action,
-      { kind: "assemble" | "evolve" | "tool" | "role" | "ability" | "stadium" | "discard_self" }
+      {
+        kind:
+          | "assemble"
+          | "evolve"
+          | "tool"
+          | "role"
+          | "ability"
+          | "stadium"
+          | "use_stadium"
+          | "discard_self";
+      }
     >,
   ) {
     const s = this.s,
@@ -987,6 +998,14 @@ export class Mutation {
         lastEvolvedTurn: null,
         formGeneration: 1,
       });
+      return;
+    }
+    if (a.kind === "use_stadium") {
+      const source = s.stadium!.card,
+        d = definition(s, source);
+      if (d.category !== "trainer" || d.subtype !== "stadium") throw Error("invalid stadium");
+      p.stadiumUsed = true;
+      this.pushFrame(d.effect, [source], "M");
       return;
     }
     if (a.kind === "discard_self") return this.remove(seat, board(p)[a.target]!);
@@ -1031,6 +1050,40 @@ export class Mutation {
     }
     const e = board(p)[a.target]!;
     if (a.kind !== "evolve") return this.bind(card, e, "hand");
+    this.evolve(e, card, "hand");
+  }
+  selectEvolution(cards: CardInstanceId[]) {
+    const s = this.s,
+      p = s.players[s.current],
+      f = s.stack.at(-1)!;
+    if (!f.evolution) {
+      f.evolution = {
+        targets: cards.map((id) => p.bench.find((e) => top(e) === id)!.id),
+        choices: [],
+      };
+      return;
+    }
+    // Reserve each selection privately. A skipped search is a choice too.
+    const { targets, choices } = f.evolution;
+    choices.push(cards[0] ?? null);
+    if (choices.length < targets.length) return;
+    const chosen = choices.filter((card) => card !== null);
+    p.deck = p.deck.filter((card) => !chosen.includes(card));
+    for (const [i, card] of choices.entries()) {
+      if (card)
+        this.evolve(
+          p.bench.find((e) => e.id === targets[i])!,
+          card,
+          "deck",
+        );
+    }
+    delete f.evolution;
+    return { selectedCards: chosen, selectedTargets: targets };
+  }
+  private evolve(e: InPlayEntityRecord, card: CardInstanceId, from: "hand" | "deck") {
+    const s = this.s,
+      seat = s.current,
+      p = s.players[seat];
     const retained = definition(s, card).preserveOnEvolution ?? [],
       before = e.conditions;
     this.clear(e);
@@ -1050,7 +1103,7 @@ export class Mutation {
       role: "pokemon",
     });
     ensureResolved(s);
-    this.trigger(e, card, "evolved", "hand");
+    this.trigger(e, card, "evolved", from);
     if (sac && before.poison && p.active === e && has(s, e, "gas"))
       this.pushFrame([{ kind: "optional", nodes: [{ kind: "clear_poison" }] }], [card], "M");
   }
@@ -1082,6 +1135,15 @@ export class Mutation {
         attackApplied: s.window === "A5",
       }),
     );
+  }
+  discardExpiringTools() {
+    const s = this.s;
+    for (const host of board(s.players[s.current])) {
+      for (const tool of effectiveTools(s, host)) {
+        if (definition(s, tool.card).discardAtTurnEnd)
+          this.detach(host, host.attachments.indexOf(tool));
+      }
+    }
   }
   expire() {
     const s = this.s;

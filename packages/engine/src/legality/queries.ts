@@ -11,7 +11,14 @@ import {
   values,
 } from "../modifiers/index.js";
 import { available } from "../usage/index.js";
-import { mandatoryCost, other, canBenchBasic, type SeatId } from "../domain/content.js";
+import {
+  costFree,
+  mandatoryCost,
+  other,
+  canBenchBasic,
+  type CardDefinition,
+  type SeatId,
+} from "../domain/content.js";
 import {
   canonical,
   type Action,
@@ -57,6 +64,36 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
     actions: Action[] = [{ kind: "pass" }];
   const room = p.bench.length < queryEffectiveBenchLimit(s, seat);
   const hosts = board(p);
+  const opponent = s.players[other(seat)];
+  function meetsRequirements(
+    d: Extract<CardDefinition, { category: "trainer" }>,
+    remaining: number,
+  ) {
+    if (d.requiresMoreRemainingPrizes && remainingPrizes(p) <= remainingPrizes(opponent))
+      return false;
+    if (!room && d.effect.some((n) => n.kind === "search_deck" && n.filter === "bench_basic"))
+      return false;
+    return !!{
+      deck: p.deck.length,
+      hand_or_deck: p.deck.length || remaining,
+      either_hand: remaining || opponent.hand.length,
+      bench: p.bench.length,
+      opponent_bench: opponent.bench.length,
+      either_bench: p.bench.length || opponent.bench.length,
+      none: true,
+    }[d.requires];
+  }
+  if (s.stadium && !p.stadiumUsed) {
+    const d = definition(s, s.stadium.card);
+    if (
+      d.category === "trainer" &&
+      d.subtype === "stadium" &&
+      d.effect.length &&
+      d.effect.every(costFree) &&
+      meetsRequirements(d, p.hand.length)
+    )
+      actions.push({ kind: "use_stadium" });
+  }
   const groups = new Map<string, number[][]>();
   p.discard.forEach((id, i) => {
     const d = definition(s, id);
@@ -172,8 +209,6 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
     if (d.category === "trainer") {
       if (d.subtype !== "item" && (d.subtype !== "supporter" || p.supporterUsed || s.turn === 1))
         return;
-      const opponent = s.players[other(seat)];
-      if (d.requiresMoreRemainingPrizes && remainingPrizes(p) <= remainingPrizes(opponent)) return;
       const sources = d.pairPlayCount ?? 1,
         remaining = p.hand.length - sources;
       // Paired checks need an explicit ruling on the number of checks and disposal.
@@ -183,25 +218,12 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
       )
         return;
       if ((s.config.rules.trainerCheck || trainerLocked(s)) && sources > 1) return;
-      if (!room && d.effect.some((n) => n.kind === "search_deck" && n.filter === "bench_basic"))
-        return;
+      if (!meetsRequirements(d, remaining)) return;
       if (remaining < mandatoryCost(d.effect)) return;
       const first = d.effect[0];
       if (
         first?.kind === "recover_discard" &&
         !p.discard.some((id) => matchesAny(definition(s, id), first.filters))
-      )
-        return;
-      if (
-        !{
-          deck: p.deck.length,
-          hand_or_deck: p.deck.length || remaining,
-          either_hand: remaining || opponent.hand.length,
-          bench: p.bench.length,
-          opponent_bench: opponent.bench.length,
-          either_bench: p.bench.length || opponent.bench.length,
-          none: true,
-        }[d.requires]
       )
         return;
       if (sources === 1) actions.push({ kind: "trainer", cards: [card] });

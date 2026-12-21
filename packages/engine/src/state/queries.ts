@@ -15,6 +15,10 @@ export function pokemon(s: MatchState, e: InPlayEntityRecord) {
   if (d.category !== "pokemon") throw Error("invalid form");
   return d;
 }
+export function evolvesFrom(s: MatchState, host: InPlayEntityRecord, card: CardInstanceId) {
+  const form = definition(s, card);
+  return form.category === "pokemon" && !form.basic && form.evolvesFrom === pokemon(s, host).name;
+}
 export const effectiveMaxHP = (s: MatchState, e: InPlayEntityRecord) => queryEffectiveMaxHP(s, e);
 export const remainingHP = (s: MatchState, e: InPlayEntityRecord) =>
   effectiveMaxHP(s, e) - 10 * e.damageCounters;

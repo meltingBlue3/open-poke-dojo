@@ -238,6 +238,7 @@ export function resolve(m: Mutation, answer?: Decision) {
       case "pay_discard_cost":
       case "search_deck":
       case "bench_from_discard":
+      case "evolve_bench":
       case "recover_discard": {
         if (!prompt) {
           m.complete(result(0, { selectedCards: [] }));
@@ -249,6 +250,11 @@ export function resolve(m: Mutation, answer?: Decision) {
         const refs =
           zone === "hand" ? handRefs(s, seat) : (candidates?.map((c) => c.searchRef) ?? options);
         const cards = d.cards.map((r) => pool[refs.indexOf(r)]!);
+        if (n.kind === "evolve_bench") {
+          const evolved = m.selectEvolution(cards);
+          if (evolved) m.complete(result(evolved.selectedCards.length, evolved));
+          break;
+        }
         if (n.kind === "bench_from_discard") m.take(cards, true, "discard");
         if (n.kind === "look_top") m.takeFromTop(cards[0]!, n.count);
         if (n.kind === "recover_discard") {

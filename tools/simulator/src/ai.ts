@@ -180,6 +180,8 @@ export function chooseObserverInput(
       case "tool":
       case "role":
         return 85;
+      case "use_stadium":
+        return 92;
       case "stadium":
         return 80;
       case "attach":

@@ -168,6 +168,7 @@ function propose(state: MatchState, input: AdvanceInput) {
         case "tool":
         case "role":
         case "stadium":
+        case "use_stadium":
         case "ability":
         case "discard_self":
           m.dynamic(a);

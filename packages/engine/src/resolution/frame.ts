@@ -75,9 +75,10 @@ export type EffectNode =
     }
   | ({ kind: "search_deck"; reveal?: boolean } & (
       | { max: number; filter?: CardFilter; maxHp?: never; buckets?: never }
-      | { max: number; filter: "bench_basic"; maxHp?: number; buckets?: never }
+      | { max: number; filter: "bench_basic"; maxHp?: number; noRuleBox?: boolean; buckets?: never }
       | { buckets: SearchBucket[]; filter?: never; max?: never; maxHp?: never }
     ))
+  | { kind: "evolve_bench"; max: number }
   | { kind: "bench_from_discard"; name: string; max: number }
   | { kind: "recover_discard"; filters: CardFilter[]; destination: "hand" | "deck"; max: number }
   | { kind: "shuffle_deck" | "discard_hand" | "knock_out_source" }
@@ -112,6 +113,7 @@ export interface ResolutionFrame {
   costCommitted: boolean;
   disposedSources: { card: CardInstanceId; destination: "discard" | "lost_zone" }[];
   returnTarget: "M" | "A6" | "parent" | "Z" | "checkpoint";
+  evolution?: { targets: InPlayEntityId[]; choices: (CardInstanceId | null)[] };
   transfer?: { from: InPlayEntityId; to?: InPlayEntityId };
   iterationTarget?: InPlayEntityId;
 }

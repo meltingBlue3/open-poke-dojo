@@ -1,9 +1,9 @@
 import { queryEffectiveBenchLimit } from "../modifiers/index.js";
-import { canBenchBasic, other, type SeatId } from "../domain/content.js";
+import { canBenchBasic, hasRuleBox, other, type SeatId } from "../domain/content.js";
 import type { MatchState, PlayerPrompt, Decision } from "../state/model.js";
 import type { Side } from "../resolution/frame.js";
 import { matchesAny, matchesFilter } from "./filters.js";
-import { board, definition, handRefs, top } from "../state/queries.js";
+import { board, definition, evolvesFrom, handRefs, top } from "../state/queries.js";
 export const owner = (seat: SeatId, side: Side) => (side === "self" ? seat : other(seat));
 export function targetPrompt(
   s: MatchState,
@@ -35,6 +35,39 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
   const base = { generation, seat: actor, max: 1 };
   const indices = (length: number) => Array.from({ length }, (_, i) => i);
   switch (n.kind) {
+    case "evolve_bench": {
+      const plan = f.evolution;
+      if (!p.bench.length || !p.deck.length) return null;
+      const zone = plan ? "deck" : "bench";
+      const targetBench = plan
+        ? p.bench.findIndex((e) => e.id === plan.targets[plan.choices.length])
+        : undefined;
+      const pool = plan ? p.deck : p.bench.map(top);
+      const candidates = pool.map((id, i) => ({
+        searchRef: [zone, seat, generation, p.deckEpoch, i].join("-"),
+        print: s.instances[id]!.printId,
+      }));
+      const options = candidates.flatMap(({ searchRef }, i) => {
+        if (!plan) return [searchRef];
+        const id = pool[i]!;
+        return !plan.choices.includes(id) && evolvesFrom(s, p.bench[targetBench!]!, id)
+          ? [searchRef]
+          : [];
+      });
+      return {
+        ...base,
+        kind: "select_cards",
+        zone,
+        candidates,
+        options,
+        filterDesc: plan ? "evolve_from_deck" : "evolve_bench",
+        ...(targetBench === undefined ? {} : { targetBench }),
+        min: plan ? 0 : 1,
+        max: plan ? Math.min(1, options.length) : Math.min(n.max, pool.length),
+        allowZero: !!plan,
+        uniqueEntities: true,
+      };
+    }
     case "pay_discard_cost":
     case "look_top":
     case "select_cards":
@@ -82,6 +115,7 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
           return (
             card.category === "pokemon" &&
             canBenchBasic(card) &&
+            (!n.noRuleBox || !hasRuleBox(card)) &&
             (n.maxHp === undefined || card.hp <= n.maxHp)
           );
         return matchesFilter(card, n.filter);

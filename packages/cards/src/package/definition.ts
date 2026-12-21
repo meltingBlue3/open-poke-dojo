@@ -166,11 +166,13 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
         z.strictObject({ whenRemaining: natural.max(6), then: count, otherwise: count }),
       ]),
     }),
+    z.strictObject({ kind: z.literal("evolve_bench"), max: count }),
     z.strictObject({
       kind: z.literal("search_deck"),
       max: count.optional(),
       filter: z.union([filter, z.literal("bench_basic")]).optional(),
       maxHp: count.optional(),
+      noRuleBox: flag,
       buckets: z
         .enum(searchBuckets)
         .array()
@@ -218,6 +220,7 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
   ]);
   return schema.refine((n) => {
     if (n.kind !== "search_deck") return true;
+    if (n.noRuleBox !== undefined && n.filter !== "bench_basic") return false;
     if (n.buckets) return n.max === undefined && n.filter === undefined && n.maxHp === undefined;
     return n.max !== undefined && (n.maxHp === undefined || n.filter === "bench_basic");
   }, "Invalid search limits");
@@ -351,6 +354,7 @@ const base = {
     .optional(),
   grant: ability.optional(),
   grantedAttacks: attack.array().optional(),
+  discardAtTurnEnd: flag,
   stadiumRule: z.enum(["expand", "shrink", "suppress_energy", "suppress_tools"]).optional(),
   candy: flag,
 };

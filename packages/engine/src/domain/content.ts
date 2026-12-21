@@ -140,6 +140,7 @@ export type CardDefinition = GameplayCard & {
   preserveOnEvolution?: ("sleep" | "poison" | "burn" | "confusion" | "paralysis")[];
   grant?: AbilitySlotDefinition;
   grantedAttacks?: AttackSlotDefinition[];
+  discardAtTurnEnd?: boolean;
   stadiumRule?: "expand" | "shrink" | "suppress_energy" | "suppress_tools";
   candy?: boolean;
   asPokemon?: Extract<CardDefinition, { category: "pokemon" }>;

@@ -4,7 +4,7 @@ import { definition } from "../state/queries.js";
 import { queryEffectiveAbilities, suppressed } from "../modifiers/index.js";
 export interface Trigger {
   type: "attached" | "evolved";
-  originZone: "hand" | "discard" | "attachment";
+  originZone: "hand" | "deck" | "discard" | "attachment";
   targetSlot: "active" | "bench";
   entityId: InPlayEntityId;
   formId: FormId;

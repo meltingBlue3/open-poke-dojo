@@ -47,6 +47,8 @@ function describeActionKind(kind: Action["kind"]): string {
       return "切换角色附着";
     case "stadium":
       return "打出竞技场";
+    case "use_stadium":
+      return "使用竞技场";
     case "trainer":
       return "使用训练家卡";
     case "ability":

@@ -2,15 +2,42 @@ import type { FormLayer, AttachmentRecord } from "../state/model.js";
 import { intent, stateDigest, digest } from "../state/evidence.js";
 import { overflows } from "../modifiers/index.js";
 import { actor } from "../modifiers/rules.js";
-import { basics } from "../state/queries.js";
+import { basics, evolvesFrom } from "../state/queries.js";
 import { seats, other, validateDeck } from "../domain/content.js";
 import { victory } from "../checkpoints/victory.js";
 import { instanceId, manifest } from "../effects/mutate.js";
+import type { ResolutionFrame } from "../resolution/frame.js";
 import { canonical, type MatchState } from "../state/model.js";
 import { board, definition, remainingHP } from "../state/queries.js";
 import { promptFor, allowed } from "../legality/queries.js";
 import { consume, type RandomState } from "../random/index.js";
 import { project } from "../visibility/projector.js";
+function validEvolution(s: MatchState, f: ResolutionFrame) {
+  if (!f.evolution) return true;
+  const { targets, choices } = f.evolution,
+    n = f.nodes[f.stepIndex],
+    p = s.players[f.controller];
+  const cards = choices.filter((id) => id !== null);
+  return (
+    n?.kind === "evolve_bench" &&
+    targets.length > 0 &&
+    targets.length <= n.max &&
+    new Set(targets).size === targets.length &&
+    choices.length < targets.length &&
+    new Set(cards).size === cards.length &&
+    targets.every((target, i) => {
+      const host = p.bench.find((e) => e.id === target);
+      const card = choices[i];
+      return (
+        !!host &&
+        (i >= choices.length ||
+          card === null ||
+          (!!card && p.deck.includes(card) && evolvesFrom(s, host, card)))
+      );
+    })
+  );
+}
+
 function validLayer(s: MatchState, l: FormLayer) {
   if (l.cards[0] !== l.card) return false;
   const d = definition(s, l.card);
@@ -436,6 +463,7 @@ export function checkInvariants(s: MatchState) {
                   : s.players[f.controller].discard
                 ).includes(x.card),
             ) &&
+            validEvolution(s, f) &&
             (!f.transfer ||
               (f.nodes[f.stepIndex]?.kind === "move_counters" &&
                 board(s.players[f.controller]).some(
@@ -461,6 +489,8 @@ export function checkInvariants(s: MatchState) {
                             e.layers.at(-1)?.card === card ||
                             e.attachments.some((a) => a.card === card),
                         ) ||
+                        (s.stadium?.card === card &&
+                          s.players[f.controller].stadiumUsed === true) ||
                         s.staging.some((x) => x.card === card && x.frameId === f.frameId) ||
                         f.disposedSources.some((x) => x.card === card),
                   )),

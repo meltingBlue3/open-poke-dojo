@@ -74,6 +74,7 @@ export function command(
     case "ability":
     case "evolve":
     case "assemble":
+    case "use_stadium":
     case "discard_self":
     case "trainer":
     case "play":

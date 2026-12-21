@@ -3,6 +3,7 @@ export interface Usage {
   retreated: boolean;
   supporterUsed: boolean;
   stadiumPlayed: boolean;
+  stadiumUsed?: boolean;
   entityAbilityUsed: string[];
   namedAbilityUsed: string[];
   vstarUsed: boolean;

@@ -32,6 +32,7 @@ export const ActionSchema = z
     action("tool", { card: Id, target: n }),
     action("role", { card: Id, target: n }),
     action("stadium", { card: Id }),
+    action("use_stadium", {}),
     action("ability", { target: n, slot: Id, attachment: n.optional() }),
     action("assemble", { group: Id, parts: n.array() }),
     action("discard_self", { target: n }),
@@ -121,6 +122,7 @@ export const PromptSchema = object({
   uniqueEntities: z.literal(true).optional(),
   zone: z.enum(["hand", "deck", "discard", "bench"]).optional(),
   filterDesc: Id.optional(),
+  targetBench: n.optional(),
   candidates: z
     .union([
       object({ searchRef: Id, print: PrintId }),
@@ -147,6 +149,7 @@ export const PromptSchema = object({
   ...(p.uniqueEntities === undefined ? {} : { uniqueEntities: p.uniqueEntities }),
   ...(p.zone === undefined ? {} : { zone: p.zone }),
   ...(p.filterDesc === undefined ? {} : { filterDesc: p.filterDesc }),
+  ...(p.targetBench === undefined ? {} : { targetBench: p.targetBench }),
   ...(p.candidates === undefined ? {} : { candidates: p.candidates }),
   ...(p.total === undefined ? {} : { total: p.total }),
 }));
