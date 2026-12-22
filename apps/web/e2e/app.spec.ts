@@ -676,7 +676,7 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
         if (humanTurnsCompleted >= 2) {
           if (isMobile) {
             await page.getByTestId("mobile-battle-drawer-btn").click();
-            await page.getByRole("button", { name: "结算" }).click();
+            await page.getByTestId("mobile-sheet-concede-btn").click();
           } else {
             await page.getByTestId("concede-btn").click();
           }
@@ -1326,6 +1326,217 @@ test("8. Continuous Gardevoir ex Embrace, in-place counter allocation, mobile in
   await expect(page.getByTestId("card-zoom-modal")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("card-zoom-modal")).toHaveCount(0);
+
+  await assertNoHorizontalOverflow(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("9. Dark playmat contrast, entity zoom collection, pure battle arena, mobile touch HUD, and battle settings persistence", async ({
+  page,
+}, testInfo) => {
+  const consoleErrors: string[] = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "error") consoleErrors.push(msg.text());
+  });
+
+  const isMobile = testInfo.project.name.includes("mobile");
+  await loginAsGuest(page);
+  const deckIds = await seedVerificationDecks(page, ["deck-charizard-ex"]);
+
+  // Select the dark playmat ("极夜星海") under Profile -> Cosmetics and wait for server sync
+  await page.getByTestId("nav-profile").click();
+  await page.getByTestId("profile-tab-cosmetics").click();
+  const saveCosmeticsResp = page.waitForResponse(
+    (r) =>
+      new URL(r.url()).pathname.endsWith("/profile") && r.request().method() === "PATCH" && r.ok(),
+  );
+  await page.getByTestId("cosmetic-playmat-polar-starlight").click();
+  await saveCosmeticsResp;
+  await expect(page.getByTestId("cosmetics-mini-preview")).toHaveAttribute(
+    "data-preview-playmat",
+    "polar-starlight",
+  );
+
+  // Launch Solo Mirror into live battle
+  await page.getByTestId("nav-home").click();
+  await page.getByTestId("home-mode-solo_mirror").click();
+  if (isMobile) {
+    await page.getByTestId(`lobby-deck-${deckIds["deck-charizard-ex"]}`).click();
+  }
+  await page.getByTestId("launch-match-btn").click();
+  await completePreMatchToBattle(page, true);
+
+  const battleScreen = page.getByTestId("battle-screen");
+  await expect(battleScreen).toHaveAttribute("data-battle-window", "M");
+  await expect(battleScreen).toHaveAttribute("data-playmat-tone", "dark");
+  await assertNoHorizontalOverflow(page);
+
+  const oppHandBadge = page.getByTestId("opp-hand-count-badge");
+  await expect(oppHandBadge).toBeVisible();
+  await expect(oppHandBadge).toContainText("手牌 ");
+
+  const waitCmd = async (trigger: () => Promise<void>) => {
+    const cmdPromise = page.waitForResponse(
+      (r) => r.url().includes("/commands?as=") && r.status() === 200,
+    );
+    const viewPromise = page.waitForResponse(
+      (r) =>
+        new URL(r.url()).pathname.endsWith("/view") &&
+        r.request().method() === "GET" &&
+        r.status() === 200,
+    );
+    await trigger();
+    await cmdPromise;
+    await viewPromise;
+    await page.waitForTimeout(80);
+  };
+
+  // Attach 1 hand energy or tool to own Active Pokémon (advance turn if opening hand lacks one)
+  let attachedToActive = false;
+  for (let attempt = 0; attempt < 4 && !attachedToActive; attempt += 1) {
+    const attachable = page
+      .getByTestId("player-hand")
+      .locator(
+        '.opd-playable-glow[data-card-name="基本火能量"], .opd-playable-glow[data-card-name="大护符"]',
+      )
+      .first();
+    if ((await attachable.count()) > 0) {
+      await attachable.scrollIntoViewIfNeeded();
+      await attachable.click();
+      const activeTarget = page.locator('[data-field-slot="0"] .opd-target-pulse').first();
+      if (await activeTarget.isVisible().catch(() => false)) {
+        await waitCmd(() => activeTarget.click());
+        attachedToActive = true;
+        break;
+      }
+      await page.keyboard.press("Escape");
+    }
+    const passBtn = page.getByTestId("pass-turn-btn");
+    if (await passBtn.isEnabled().catch(() => false)) {
+      await waitCmd(() => passBtn.click());
+    } else {
+      break;
+    }
+  }
+
+  // Open entity zoom collection on own Active Pokémon (Desktop right-click / Mobile CDP long-press)
+  const selfActiveCard = page
+    .locator(
+      '[data-board-owner="self"][data-board-slot="0"] > [data-card-print-id]:not(.tool-peek)',
+    )
+    .first();
+  await expect(selfActiveCard).toBeVisible();
+  if (isMobile) {
+    const activeRect = (await selfActiveCard.boundingBox())!;
+    const session = await page.context().newCDPSession(page);
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [
+        { x: activeRect.x + activeRect.width / 2, y: activeRect.y + activeRect.height / 2 },
+      ],
+    });
+    await page.waitForTimeout(500);
+    await expect(page.getByTestId("card-zoom-modal")).toBeVisible();
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  } else {
+    await selfActiveCard.click({ button: "right" });
+    await expect(page.getByTestId("card-zoom-modal")).toBeVisible();
+  }
+
+  const activeRole = page.getByTestId("zoom-active-role");
+  await expect(activeRole).toBeVisible();
+  const initialRoleText = (await activeRole.innerText()).trim();
+  expect(initialRoleText).toContain("当前形态");
+  if (attachedToActive) {
+    const strip = page.getByTestId("zoom-collection-strip");
+    await expect(strip).toBeVisible();
+    const stripItems = strip.locator('[data-testid^="zoom-collection-item-"]');
+    expect(await stripItems.count()).toBeGreaterThanOrEqual(2);
+    await expect(page.getByTestId("zoom-collection-item-0")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await page.getByTestId("zoom-collection-item-1").click();
+    await expect(page.getByTestId("zoom-collection-item-1")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    const updatedRoleText = (await activeRole.innerText()).trim();
+    expect(updatedRoleText).not.toBe(initialRoleText);
+    expect(updatedRoleText).toMatch(/基本能量|特殊能量|宝可梦道具|充当能量/);
+  }
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("card-zoom-modal")).toHaveCount(0);
+
+  if (!isMobile) {
+    // Desktop Pure Battle Arena: collapse sidebar -> full 1280px board + floating dock/HUD + non-blocking log
+    await page.getByTestId("collapse-sidebar-btn").click();
+    await expect(page.getByTestId("battle-right-sidebar")).toHaveCount(0);
+    await expect(battleScreen).toHaveAttribute("data-sidebar-collapsed", "true");
+    const expandedBoard = (await page.getByTestId("battle-board-root").boundingBox())!;
+    expect(expandedBoard.width).toBeCloseTo(1280, 0);
+    await expect(page.getByTestId("collapsed-battle-dock")).toBeVisible();
+    await expect(page.getByTestId("collapsed-match-hud")).toBeVisible();
+
+    await page.getByTestId("collapsed-log-btn").click();
+    const floatingLog = page.getByTestId("floating-log-window");
+    await expect(floatingLog).toBeVisible();
+    await expect(floatingLog.locator("p").first()).toBeVisible();
+    const boardNotBlocked = await selfActiveCard.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const topEl = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      return Boolean(topEl && el.contains(topEl));
+    });
+    expect(boardNotBlocked).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(floatingLog).toHaveCount(0);
+
+    await page.getByTestId("expand-sidebar-btn").click();
+    await expect(page.getByTestId("battle-right-sidebar")).toBeVisible();
+    expect((await page.getByTestId("battle-right-sidebar").boundingBox())?.width).toBeCloseTo(
+      320,
+      0,
+    );
+  } else {
+    // Mobile touch HUD: zero fake status bar, self-status anchor, quota tooltip, and bottom-docked popover
+    await expect(page.locator(".m-status")).toHaveCount(0);
+    await expect(page.getByTestId("mobile-self-status")).toBeVisible();
+
+    await page.getByTestId("quota-attach").click();
+    const quotaTip = page.getByTestId("mobile-quota-tip");
+    await expect(quotaTip).toBeVisible();
+    await expect(quotaTip).toContainText("附能");
+    await quotaTip.click();
+    await expect(quotaTip).toHaveCount(0);
+
+    await selfActiveCard.click();
+    const popover = page.getByTestId("field-action-popover");
+    await expect(popover).toBeVisible();
+    const popoverBox = (await popover.boundingBox())!;
+    const oppActiveBox = (await page
+      .locator('[data-board-owner="opp"][data-board-slot="0"]')
+      .boundingBox())!;
+    const selfActiveBox = (await page
+      .locator('[data-board-owner="self"][data-board-slot="0"]')
+      .boundingBox())!;
+    expect(popoverBox.y).toBeGreaterThanOrEqual(oppActiveBox.y + oppActiveBox.height - 2);
+    expect(popoverBox.y).toBeGreaterThanOrEqual(selfActiveBox.y + selfActiveBox.height - 2);
+    await page.keyboard.press("Escape");
+    await expect(popover).toHaveCount(0);
+  }
+
+  // Dual-platform battle settings persistence across full page reload
+  await page.getByRole("button", { name: "对战设置" }).click();
+  await page.getByLabel("招式二次确认").check();
+  await expect(page.getByLabel("招式二次确认")).toBeChecked();
+  await page.keyboard.press("Escape");
+
+  await page.reload();
+  await expect(page.getByTestId("battle-screen")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId("battle-screen")).toHaveAttribute("data-playmat-tone", "dark");
+  await page.getByRole("button", { name: "对战设置" }).click();
+  await expect(page.getByLabel("招式二次确认")).toBeChecked();
+  await page.keyboard.press("Escape");
 
   await assertNoHorizontalOverflow(page);
   expect(consoleErrors).toEqual([]);

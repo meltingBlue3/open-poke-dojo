@@ -25,6 +25,12 @@ function resolveTickingSeat(envelope: BattleViewEnvelope): SeatId | null {
   return view.current;
 }
 
+export interface BattleTimerDisplay {
+  A: number;
+  B: number;
+  tickingSeat: SeatId | null;
+}
+
 /**
  * Smoothly interpolates server-authoritative timers using monotonic performance.now()
  * anchored to the latest BattleViewEnvelope snapshot, resyncing on every view update
@@ -34,7 +40,7 @@ export function useBattleTimers(
   envelope: BattleViewEnvelope | null,
   ended: boolean,
   paused: boolean,
-): { A: number; B: number } | null {
+): BattleTimerDisplay | null {
   const baseA = envelope?.timers?.A;
   const baseB = envelope?.timers?.B;
   const hasTimers = baseA !== undefined && baseB !== undefined;
@@ -45,8 +51,11 @@ export function useBattleTimers(
     atMs: typeof performance !== "undefined" ? performance.now() : 0,
   });
 
-  const [display, setDisplay] = useState<{ A: number; B: number } | null>(
-    hasTimers ? { A: baseA, B: baseB } : null,
+  const initialTickingSeat =
+    hasTimers && envelope && !ended && !paused ? resolveTickingSeat(envelope) : null;
+
+  const [display, setDisplay] = useState<BattleTimerDisplay | null>(
+    hasTimers ? { A: baseA, B: baseB, tickingSeat: initialTickingSeat } : null,
   );
 
   const obsVersion = envelope?.observerVersion ?? -1;
@@ -62,21 +71,23 @@ export function useBattleTimers(
     }
     const now = typeof performance !== "undefined" ? performance.now() : 0;
     anchorRef.current = { A: baseA, B: baseB, atMs: now };
-    setDisplay({ A: baseA, B: baseB });
+    const tickingSeat = ended || paused ? null : resolveTickingSeat(envelope);
+    setDisplay({ A: baseA, B: baseB, tickingSeat });
 
-    if (ended || paused) return;
-    const tickingSeat = resolveTickingSeat(envelope);
     if (!tickingSeat) return;
 
     const interval = window.setInterval(() => {
       const elapsedSec = Math.floor((performance.now() - anchorRef.current.atMs) / 1000);
       if (elapsedSec <= 0) return;
-      setDisplay({
-        A:
-          tickingSeat === "A" ? Math.max(0, anchorRef.current.A - elapsedSec) : anchorRef.current.A,
-        B:
-          tickingSeat === "B" ? Math.max(0, anchorRef.current.B - elapsedSec) : anchorRef.current.B,
-      });
+      const nextA =
+        tickingSeat === "A" ? Math.max(0, anchorRef.current.A - elapsedSec) : anchorRef.current.A;
+      const nextB =
+        tickingSeat === "B" ? Math.max(0, anchorRef.current.B - elapsedSec) : anchorRef.current.B;
+      setDisplay((prev) =>
+        prev && prev.A === nextA && prev.B === nextB && prev.tickingSeat === tickingSeat
+          ? prev
+          : { A: nextA, B: nextB, tickingSeat },
+      );
     }, 500);
 
     return () => window.clearInterval(interval);

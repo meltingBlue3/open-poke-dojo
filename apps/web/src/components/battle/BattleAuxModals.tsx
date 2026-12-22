@@ -1,4 +1,9 @@
-import type { ReactNode } from "react";
+import {
+  useRef,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from "react";
 import type { Action } from "@open-poke-dojo/engine";
 import { CardFace, UiIcon, type CardPresentation } from "@open-poke-dojo/ui";
 import type { BattleLogEntry } from "../../services/matchView";
@@ -9,6 +14,7 @@ import type { BattlePlayerView } from "./battleTypes";
 export interface BattleAuxModalsProps {
   isMobile: boolean;
   isSpectator: boolean;
+  sidebarWidth?: number;
   catalog: BattleCatalog;
   selfPlayer: BattlePlayerView;
   logs: readonly BattleLogEntry[];
@@ -47,6 +53,7 @@ export interface BattleAuxModalsProps {
 export function BattleAuxModals({
   isMobile,
   isSpectator,
+  sidebarWidth = 0,
   catalog,
   selfPlayer,
   logs,
@@ -81,95 +88,146 @@ export function BattleAuxModals({
   onFireAction,
   onZoomCard,
 }: BattleAuxModalsProps) {
+  const sheetRef = useRef<HTMLDivElement | null>(null);
+  const backdropRef = useRef<HTMLDivElement | null>(null);
+  const sheetSwipe = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    lastY: number;
+    time: number;
+    velocity: number;
+    active: boolean;
+  } | null>(null);
+  const blockSheetClick = useRef(false);
+
+  const finishSheetSwipe = (e: ReactPointerEvent<HTMLDivElement>, commit: boolean) => {
+    const g = sheetSwipe.current;
+    if (!g || g.id !== e.pointerId) return;
+    sheetSwipe.current = null;
+    if (!g.active) return;
+    const sheet = sheetRef.current;
+    const backdrop = backdropRef.current;
+    sheet?.style.removeProperty("transform");
+    sheet?.style.removeProperty("transition");
+    backdrop?.style.removeProperty("background-color");
+    blockSheetClick.current = true;
+    if (commit && (e.clientY - g.y > 64 || g.velocity > 0.45)) {
+      onCloseMobileSheet();
+    }
+  };
+
+  const sheetDragProps = {
+    onPointerDown(e: ReactPointerEvent<HTMLDivElement>) {
+      if (!e.isPrimary || e.button !== 0) return;
+      blockSheetClick.current = false;
+      sheetSwipe.current = {
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        lastY: e.clientY,
+        time: e.timeStamp,
+        velocity: 0,
+        active: false,
+      };
+    },
+    onPointerMove(e: ReactPointerEvent<HTMLDivElement>) {
+      const g = sheetSwipe.current;
+      if (!g || g.id !== e.pointerId) return;
+      const dy = Math.max(0, e.clientY - g.y);
+      if (!g.active) {
+        if (Math.abs(e.clientX - g.x) > 10 && Math.abs(e.clientX - g.x) > dy) {
+          sheetSwipe.current = null;
+          return;
+        }
+        if (dy < 10) return;
+        e.currentTarget.setPointerCapture(g.id);
+        g.active = true;
+      }
+      g.velocity =
+        g.velocity * 0.5 + ((e.clientY - g.lastY) / Math.max(8, e.timeStamp - g.time)) * 0.5;
+      g.time = e.timeStamp;
+      g.lastY = e.clientY;
+      const sheet = sheetRef.current;
+      const backdrop = backdropRef.current;
+      if (sheet) {
+        sheet.style.transition = "none";
+        sheet.style.transform = `translateY(${dy}px)`;
+        if (backdrop) {
+          const alpha = 0.5 * Math.max(0, 1 - dy / Math.max(1, sheet.offsetHeight));
+          backdrop.style.backgroundColor = `rgba(15, 25, 45, ${alpha})`;
+        }
+      }
+    },
+    onPointerUp: (e: ReactPointerEvent<HTMLDivElement>) => finishSheetSwipe(e, true),
+    onPointerCancel: (e: ReactPointerEvent<HTMLDivElement>) => finishSheetSwipe(e, false),
+    onClickCapture(e: ReactMouseEvent<HTMLDivElement>) {
+      if (blockSheetClick.current && e.detail) {
+        e.preventDefault();
+        e.stopPropagation();
+        blockSheetClick.current = false;
+      }
+    },
+  };
+
   return (
     <>
       {/* Mobile Bottom Sheet Drawer */}
       {isMobile && mobileSheetOpen && (
-        <div
-          onClick={onCloseMobileSheet}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 75,
-            backgroundColor: "rgba(15,25,45,0.5)",
-            display: "flex",
-            alignItems: "flex-end",
-          }}
-        >
+        <div ref={backdropRef} className="mobile-sheet-backdrop" onClick={onCloseMobileSheet}>
           <div
+            ref={sheetRef}
+            className="mobile-battle-sheet"
             data-testid="mobile-battle-sheet"
             onClick={(e) => e.stopPropagation()}
-            style={{
-              width: "100%",
-              maxHeight: "76vh",
-              backgroundColor: "var(--surface)",
-              borderRadius: "20px 20px 0 0",
-              display: "flex",
-              flexDirection: "column",
-              overflow: "hidden",
-            }}
           >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "12px 16px",
-                borderBottom: "1px solid var(--line)",
-              }}
-            >
-              <div style={{ display: "flex", gap: 8 }}>
-                {(["detail", "log"] as const).map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => onChangeSidebarTab(t)}
-                    style={{
-                      border: "none",
-                      borderRadius: 8,
-                      padding: "5px 10px",
-                      backgroundColor: sidebarTab === t ? "var(--navy)" : "var(--surface2)",
-                      color: sidebarTab === t ? "#ffffff" : "var(--ink2)",
-                      fontSize: 12.5,
-                      fontWeight: 800,
-                    }}
-                  >
-                    {t === "detail" ? "卡面与附着" : "对局日志"}
-                  </button>
-                ))}
-              </div>
-              <div style={{ display: "flex", gap: 8 }}>
-                {!isSpectator && (
+            <div className="mobile-sheet-top" {...sheetDragProps}>
+              <div className="mobile-sheet-handle" aria-hidden="true" />
+              <div className="mobile-sheet-hd">
+                <div className="mobile-sheet-tabs">
+                  {(["detail", "log"] as const).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      className={`mobile-sheet-tab ${sidebarTab === t ? "active" : ""}`.trim()}
+                      onClick={() => onChangeSidebarTab(t)}
+                    >
+                      {t === "detail" ? "卡面与附着" : "对局日志"}
+                    </button>
+                  ))}
+                </div>
+                <div className="mobile-sheet-actions">
+                  {!isSpectator && (
+                    <button
+                      type="button"
+                      className="mobile-sheet-concede-btn"
+                      data-testid="mobile-sheet-concede-btn"
+                      aria-label="投降"
+                      onClick={() => onSetSystem("concede")}
+                    >
+                      <UiIcon name="flag" size={13} />
+                      <span>投降</span>
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={() => onSetSystem("concede")}
-                    style={{
-                      border: "none",
-                      background: "none",
-                      color: "var(--coral-d)",
-                      fontSize: 12,
-                      fontWeight: 800,
-                    }}
+                    className="mobile-sheet-close"
+                    data-testid="mobile-battle-sheet-close"
+                    aria-label="关闭操作面板"
+                    onClick={onCloseMobileSheet}
                   >
-                    结算
+                    <UiIcon name="close" size={18} />
                   </button>
-                )}
-                <button
-                  type="button"
-                  data-testid="mobile-battle-sheet-close"
-                  aria-label="关闭操作面板"
-                  onClick={onCloseMobileSheet}
-                  style={{ border: "none", background: "none", color: "var(--ink2)" }}
-                >
-                  <UiIcon name="close" size={18} />
-                </button>
+                </div>
               </div>
             </div>
-            <div style={{ padding: 14, overflowY: "auto" }}>
+            <div
+              className={`mobile-sheet-body ${sidebarTab === "log" ? "is-log" : "is-detail"}`.trim()}
+            >
               {sidebarTab === "detail" ? (
-                inspectorEl
+                <div className="mobile-sheet-detail">{inspectorEl}</div>
               ) : (
-                <div className="table-log">
+                <div className="mobile-sheet-log">
                   <BattleLogSection
                     logs={logs}
                     filter={logFilter}
@@ -191,7 +249,7 @@ export function BattleAuxModals({
           style={{
             position: "fixed",
             left: 0,
-            right: isMobile ? 0 : 320,
+            right: isMobile ? 0 : sidebarWidth,
             bottom: 0,
             maxHeight: "min(48vh, 340px)",
             zIndex: 80,
@@ -416,7 +474,7 @@ export function BattleAuxModals({
                 {system === "settings"
                   ? "对战设置"
                   : system === "concede"
-                    ? "确认结束并结算？"
+                    ? "确认投降？"
                     : "确认使用招式？"}
               </h3>
               <button
@@ -454,6 +512,19 @@ export function BattleAuxModals({
                     onChange={(e) => onToggleAim(e.target.checked)}
                   />
                 </label>
+                {isMobile && !isSpectator && (
+                  <div className="battle-system-danger">
+                    <button
+                      type="button"
+                      className="battle-system-concede-btn"
+                      data-testid="settings-concede-btn"
+                      onClick={() => onSetSystem("concede")}
+                    >
+                      <UiIcon name="flag" size={14} />
+                      <span>投降</span>
+                    </button>
+                  </div>
+                )}
               </>
             ) : (
               <div className="res-acts">

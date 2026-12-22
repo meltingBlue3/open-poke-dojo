@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import type { SeatId } from "@open-poke-dojo/engine";
-import { getPlaymatTheme, UiIcon } from "@open-poke-dojo/ui";
-import { MobileStatus } from "../components/Brand";
+import { getPlaymatTheme, TrainerAvatar, UiIcon } from "@open-poke-dojo/ui";
 import { BattlePromptModals } from "../components/BattlePromptModals";
 import { BattleAuxModals } from "../components/battle/BattleAuxModals";
 import {
@@ -12,6 +11,7 @@ import {
   BattleBenchRow,
   BattleBoardBanners,
   BattleCenterSeam,
+  BattleCollapsedChrome,
   BattleHandTray,
   BattlePeekOverlay,
   BattlePiles,
@@ -22,16 +22,23 @@ import {
 import { BattleFieldCard } from "../components/battle/BattleFieldCard";
 import { BattleInspectorPanel } from "../components/battle/BattleInspectorPanel";
 import {
+  BattleTimerPill,
   PlayerLockBadge,
   PlayerStatusList,
+  resolvePlayerAvatarAttribute,
   SoloMirrorBar,
   TurnQuotaStrip,
 } from "../components/battle/BattleTurnHud";
-import { asLiveEntity, describePeekSummary } from "../components/battle/battleTypes";
+import {
+  asLiveEntity,
+  buildEntityZoomCollection,
+  describePeekSummary,
+  getEntityAtSlot,
+} from "../components/battle/battleTypes";
 import { useBattleEventFx } from "../hooks/useBattleEventFx";
 import { DragPreview } from "../hooks/useBattleGesture";
 import { useBattleInteraction } from "../hooks/useBattleInteraction";
-import { formatClock, useBattleTimers } from "../hooks/useBattleTimers";
+import { useBattleTimers } from "../hooks/useBattleTimers";
 import { useIsMobile } from "../hooks/useViewport";
 import { useBattleSession } from "../services/battleSession";
 import "./battle.css";
@@ -53,17 +60,40 @@ export function BattleScreen() {
     pausedReason,
     soloAutoSwitch = true,
     setSoloAutoSwitch,
+    battleAskAttack,
+    setBattleAskAttack,
+    battleAimLine,
+    setBattleAimLine,
+    battleSidebarCollapsed = false,
+    setBattleSidebarCollapsed,
     setRoute,
     setActiveSeat,
     dispatchBattleDecision,
     concedeMatch,
     exitSpectate,
     setZoomCard,
+    zoomCollection = null,
+    setZoomCollection,
     catalog,
     dispatchBattleAction,
     updateSettings,
     zoomCard,
   } = useBattleSession();
+
+  const [localSidebarCollapsed, setLocalSidebarCollapsed] = useState(false);
+  const sidebarCollapsed =
+    !isMobile &&
+    (setBattleSidebarCollapsed ? Boolean(battleSidebarCollapsed) : localSidebarCollapsed);
+  const setSidebarCollapsed = useCallback(
+    (next: boolean) => {
+      if (setBattleSidebarCollapsed) {
+        setBattleSidebarCollapsed(next);
+      } else {
+        setLocalSidebarCollapsed(next);
+      }
+    },
+    [setBattleSidebarCollapsed],
+  );
 
   const boardRef = useRef<HTMLDivElement | null>(null);
   const env = activeMatch ? activeMatch.envelope : null;
@@ -82,6 +112,39 @@ export function BattleScreen() {
         : "A";
   const playmat = getPlaymatTheme(account.cosmetics.playmatId);
 
+  const handleInspectFieldEntity = useCallback(
+    (owner: "self" | "opp", slot: number, focusPrintId?: number, isToolPeek?: boolean) => {
+      if (!env) return;
+      const targetSeat: SeatId = owner === "self" ? seat : seat === "A" ? "B" : "A";
+      const entity = getEntityAtSlot(env.view.players[targetSeat], slot);
+      if (entity) {
+        const collection = buildEntityZoomCollection({
+          entity,
+          owner,
+          slot,
+          catalog,
+          toolsSuppressed: Boolean(env.view.stadium?.toolsSuppressed),
+          focusPrintId,
+          focusGroup: isToolPeek ? "tool" : undefined,
+        });
+        if (collection) {
+          if (setZoomCollection) {
+            setZoomCollection(collection);
+          } else {
+            const initialCard =
+              collection.items[collection.initialIndex ?? 0]?.card ?? collection.items[0]?.card;
+            if (initialCard) setZoomCard(initialCard);
+          }
+          return;
+        }
+      }
+      if (focusPrintId !== undefined && catalog[focusPrintId]) {
+        setZoomCard(catalog[focusPrintId]!);
+      }
+    },
+    [env, seat, catalog, setZoomCollection, setZoomCard],
+  );
+
   const ui = useBattleInteraction({
     env,
     seat,
@@ -92,6 +155,12 @@ export function BattleScreen() {
     dragSensitivity: account.settings.dragSensitivity,
     catalog,
     zoomCard,
+    zoomCollection,
+    askAttack: battleAskAttack,
+    onChangeAskAttack: setBattleAskAttack,
+    aim: battleAimLine,
+    onChangeAim: setBattleAimLine,
+    onInspectFieldEntity: handleInspectFieldEntity,
     dispatchBattleAction,
     dispatchBattleDecision,
   });
@@ -129,15 +198,17 @@ export function BattleScreen() {
   const oppActiveEntity = asLiveEntity(oppPlayer.active);
   const oppActiveCard = oppActiveEntity ? catalog[oppActiveEntity.print] : undefined;
 
-  // Board scale & sizing (preserves 960x800 Web and 390x844 Mobile reference layout)
+  // Board scale & sizing (preserves 960x800 Web expanded and 390x844 Mobile reference layout)
   const sidebarWidth = Math.min(320, viewport.w * 0.3);
+  const effectiveSidebarWidth = isMobile || sidebarCollapsed ? 0 : sidebarWidth;
   const scale = isMobile
     ? Math.min(viewport.w / 390, viewport.h / 844)
-    : Math.min((viewport.w - sidebarWidth) / 960, viewport.h / 800);
-  const activeW = isMobile ? 92 : 110;
-  const oppActiveW = isMobile ? 86 : 110;
-  const benchSize = (count: number) => (count > 5 ? (isMobile ? 38 : 72) : isMobile ? 56 : 88);
-  const handW = isMobile ? 64 : 108;
+    : Math.min((viewport.w - effectiveSidebarWidth) / 960, viewport.h / 800);
+  const activeW = isMobile ? 92 : 104;
+  const oppActiveW = isMobile ? 86 : 104;
+  const oppBenchSize = (count: number) => (count > 5 ? (isMobile ? 38 : 70) : isMobile ? 56 : 84);
+  const selfBenchSize = (count: number) => (count > 5 ? (isMobile ? 38 : 68) : isMobile ? 56 : 82);
+  const handW = isMobile ? 64 : 96;
   const pileW = isMobile ? 38 : 72;
   const prizeW = isMobile ? 17 : 44;
   const handStep = Math.max(
@@ -145,6 +216,7 @@ export function BattleScreen() {
     Math.min(handW + 4, ((isMobile ? 332 : 640) - handW) / Math.max(1, selfPlayer.handCount - 1)),
   );
   const opponentBack = "crimson-dojo";
+  const isSoloMirror = !isSpectator && activeMatch.mode === "solo_mirror";
 
   const turnBadge = (
     <span className="turn-badge" data-testid="battle-turn-badge">
@@ -170,17 +242,24 @@ export function BattleScreen() {
   );
 
   const controls = (
-    <div
-      className="match-controls"
-      data-mirror={!isSpectator && activeMatch.mode === "solo_mirror"}
-    >
-      <button type="button" aria-label="对战设置" onClick={() => ui.setSystem("settings")}>
+    <div className="match-controls" data-mirror={isSoloMirror}>
+      <button
+        type="button"
+        className="battle-tool-icon-btn"
+        title="对战设置"
+        aria-label="对战设置"
+        onClick={() => ui.setSystem("settings")}
+      >
         <UiIcon name="settings" size={14} />
       </button>
       {timers && (
-        <b data-testid="battle-timers">
-          {formatClock(timers[seat])} / {formatClock(timers[oppSeat])}
-        </b>
+        <BattleTimerPill
+          timers={timers}
+          seat={seat}
+          oppSeat={oppSeat}
+          isSpectator={isSpectator}
+          compact={isMobile}
+        />
       )}
       {!isSpectator && (
         <button type="button" data-testid="battle-leave-btn" onClick={() => setRoute("home")}>
@@ -190,20 +269,20 @@ export function BattleScreen() {
     </div>
   );
 
-  const soloBar =
-    !isSpectator && activeMatch.mode === "solo_mirror" ? (
-      <SoloMirrorBar
-        seat={seat}
-        seatAName={activeMatch.seatAName}
-        seatBName={activeMatch.seatBName}
-        otherSeatPending={activeMatch.otherSeatPending}
-        commandPending={commandPending}
-        autoSwitch={soloAutoSwitch}
-        isMobile={isMobile}
-        onSelectSeat={setActiveSeat}
-        onToggleAutoSwitch={(v) => setSoloAutoSwitch?.(v)}
-      />
-    ) : null;
+  const soloBar = isSoloMirror ? (
+    <SoloMirrorBar
+      seat={seat}
+      seatAName={activeMatch.seatAName}
+      seatBName={activeMatch.seatBName}
+      otherSeatPending={activeMatch.otherSeatPending}
+      commandPending={commandPending}
+      autoSwitch={soloAutoSwitch}
+      isMobile={isMobile}
+      compact={sidebarCollapsed}
+      onSelectSeat={setActiveSeat}
+      onToggleAutoSwitch={(v) => setSoloAutoSwitch?.(v)}
+    />
+  ) : null;
 
   const playersEl = (
     <PlayerStatusList
@@ -216,6 +295,7 @@ export function BattleScreen() {
       oppPlayer={oppPlayer}
       currentTurnSeat={view.current}
       accountAvatar={account.avatar}
+      isSoloMirror={isSoloMirror}
     />
   );
 
@@ -284,13 +364,37 @@ export function BattleScreen() {
   const mobileGuideBanner = isMobile ? renderBoardGuideBanner(guideBannerCommonProps) : null;
   const isTransferTargetStep = ui.activeBoardPrompt?.reason === "counter_target";
 
+  const playmatTone = playmat.id === "polar-starlight" ? "dark" : "light";
+  const isWideMobile = isMobile && viewport.w / 390 > viewport.h / 844 + 0.01;
+
+  const showFrostedDropZone =
+    !ui.controlsLocked &&
+    !ui.activeBoardPrompt &&
+    !(isMobile && ui.mobileSheetOpen) &&
+    Boolean(ui.directHandAction) &&
+    Boolean(ui.activeHandRef) &&
+    (isMobile || sidebarCollapsed || Boolean(ui.drag));
+
   return (
     <div
       className={isMobile ? "match mobile-match" : "match web-match"}
       data-testid="battle-screen"
+      data-sidebar-collapsed={sidebarCollapsed ? "true" : "false"}
+      data-spectator={isSpectator ? "true" : "false"}
+      data-playmat-tone={playmatTone}
+      style={
+        {
+          "--battle-sidebar-w": `${effectiveSidebarWidth}px`,
+          "--playmat-divider": playmat.dividerColor,
+          ...(isMobile ? { background: playmat.playerGradient } : {}),
+        } as CSSProperties
+      }
       onPointerOver={(e) => {
         if (isMobile || !account.settings.hoverPreview || ui.drag || ui.selected) return;
-        const face = (e.target as Element).closest<HTMLElement>(".mat [data-card-print-id]");
+        const face =
+          e.target instanceof Element
+            ? e.target.closest<HTMLElement>(".mat [data-card-print-id]")
+            : null;
         ui.setHoverPrint(face ? Number(face.dataset.cardPrintId) : null);
       }}
       onPointerLeave={() => ui.setHoverPrint(null)}
@@ -300,7 +404,32 @@ export function BattleScreen() {
       }}
       onPointerUpCapture={ui.handlePointerUpDrop}
       onContextMenu={(e) => {
-        const el = (e.target as Element).closest<HTMLElement>("[data-card-print-id]");
+        const target = e.target instanceof Element ? e.target : null;
+        if (!target) return;
+        const fieldEl = target.closest<HTMLElement>("[data-board-owner][data-board-slot]");
+        if (fieldEl) {
+          const rawOwner = fieldEl.dataset.boardOwner;
+          const rawSlot = fieldEl.dataset.boardSlot;
+          const owner = rawOwner === "self" || rawOwner === "opp" ? rawOwner : null;
+          const slot = rawSlot !== undefined && rawSlot !== "" ? Number(rawSlot) : Number.NaN;
+          if (owner && Number.isSafeInteger(slot)) {
+            e.preventDefault();
+            ui.gesture.cancel();
+            const cardEl = target.closest<HTMLElement>("[data-card-print-id]");
+            const clickedPrintId = cardEl ? Number(cardEl.dataset.cardPrintId) : undefined;
+            const isToolPeek = Boolean(target.closest(".tool-peek"));
+            handleInspectFieldEntity(
+              owner,
+              slot,
+              clickedPrintId !== undefined && Number.isFinite(clickedPrintId)
+                ? clickedPrintId
+                : undefined,
+              isToolPeek,
+            );
+            return;
+          }
+        }
+        const el = target.closest<HTMLElement>("[data-card-print-id]");
         if (!el) return;
         e.preventDefault();
         ui.gesture.cancel();
@@ -324,6 +453,7 @@ export function BattleScreen() {
       <div
         ref={boardRef}
         data-testid="battle-board-root"
+        data-wide-mobile={isWideMobile ? "true" : "false"}
         className="mat"
         onClick={(e) => {
           const target = e.target as Element;
@@ -359,18 +489,34 @@ export function BattleScreen() {
         >
           {isMobile ? (
             <>
-              <MobileStatus />
               <header className="mobile-players">
                 {playersEl}
                 {controls}
               </header>
               {soloBar}
+              <div className="mobile-opp-hand" aria-label={`对手手牌 ${oppPlayer.handCount} 张`}>
+                {oppPlayer.handCount > 0 && (
+                  <div className="mobile-opp-hand-cards" aria-hidden="true">
+                    {Array.from({ length: Math.min(oppPlayer.handCount, 6) }, (_, i) => (
+                      <TableBack key={i} backId={opponentBack} width={18} />
+                    ))}
+                  </div>
+                )}
+                <span className="opp-hand-badge" data-testid="opp-hand-count-badge">
+                  手牌 {oppPlayer.handCount}
+                </span>
+              </div>
             </>
           ) : (
             <div className="opponent-hand">
-              {Array.from({ length: Math.min(oppPlayer.handCount, 12) }, (_, i) => (
-                <TableBack key={i} backId={opponentBack} width={74} />
-              ))}
+              <div className="opponent-hand-cards" aria-hidden="true">
+                {Array.from({ length: Math.min(oppPlayer.handCount, 12) }, (_, i) => (
+                  <TableBack key={i} backId={opponentBack} width={70} />
+                ))}
+              </div>
+              <span className="opp-hand-badge" data-testid="opp-hand-count-badge">
+                手牌 {oppPlayer.handCount}
+              </span>
             </div>
           )}
 
@@ -392,13 +538,14 @@ export function BattleScreen() {
             owner="opp"
             bench={oppPlayer.bench}
             catalog={catalog}
-            benchSize={benchSize}
+            benchSize={oppBenchSize}
             isMobile={isMobile}
             toolsSuppressed={toolsSuppressed}
             getSlotProps={ui.getOppSlotProps}
             damageFloats={fx.damageFloats}
             onClickSlot={ui.handleOppFieldClick}
             onZoomCard={setZoomCard}
+            onInspectEntity={handleInspectFieldEntity}
             onHoverSlot={
               isTransferTargetStep
                 ? (slot, hovering) => ui.setTransferHoverSlot(hovering ? slot : null)
@@ -422,6 +569,7 @@ export function BattleScreen() {
                 damageFloat={fx.damageFloats["opp:0"] ?? null}
                 onClick={() => ui.handleOppFieldClick(0, oppActiveEntity.print)}
                 onZoomCard={setZoomCard}
+                onInspectEntity={handleInspectFieldEntity}
                 onHoverChange={
                   isTransferTargetStep
                     ? (hovering) => ui.setTransferHoverSlot(hovering ? 0 : null)
@@ -438,6 +586,7 @@ export function BattleScreen() {
           isMobile={isMobile}
           isSpectator={isSpectator}
           mobileGuideBanner={mobileGuideBanner}
+          dividerColor={playmat.dividerColor}
           stadiumCard={stadiumCard}
           toolsSuppressed={toolsSuppressed}
           useStadium={useStadium}
@@ -462,19 +611,16 @@ export function BattleScreen() {
             <PlayerLockBadge locks={selfPlayer.locks} side="self" />
           </div>
 
-          {!ui.controlsLocked &&
-            !ui.activeBoardPrompt &&
-            ui.directHandAction &&
-            ui.activeHandRef && (
-              <button
-                type="button"
-                data-testid="frosted-drop-zone"
-                className="frosted-drop-zone"
-                onClick={() => ui.fireAction(ui.directHandAction!)}
-              >
-                点击释放打出
-              </button>
-            )}
+          {showFrostedDropZone && ui.directHandAction && (
+            <button
+              type="button"
+              data-testid="frosted-drop-zone"
+              className="frosted-drop-zone"
+              onClick={() => ui.fireAction(ui.directHandAction!)}
+            >
+              点击释放打出
+            </button>
+          )}
 
           <BattlePrizeTrack
             prizes={selfPlayer.prizes}
@@ -498,6 +644,7 @@ export function BattleScreen() {
                 damageFloat={fx.damageFloats["self:0"] ?? null}
                 onClick={() => ui.handleSelfFieldClick(0, selfActiveEntity.print)}
                 onZoomCard={setZoomCard}
+                onInspectEntity={handleInspectFieldEntity}
               />
             )}
           </div>
@@ -506,13 +653,14 @@ export function BattleScreen() {
             owner="self"
             bench={selfPlayer.bench}
             catalog={catalog}
-            benchSize={benchSize}
+            benchSize={selfBenchSize}
             isMobile={isMobile}
             toolsSuppressed={toolsSuppressed}
             getSlotProps={ui.getSelfSlotProps}
             damageFloats={fx.damageFloats}
             onClickSlot={ui.handleSelfFieldClick}
             onZoomCard={setZoomCard}
+            onInspectEntity={handleInspectFieldEntity}
           />
 
           <BattlePiles
@@ -527,18 +675,36 @@ export function BattleScreen() {
 
           {isMobile && (
             <div className="hand-bar">
+              <div
+                className={`mobile-self-status ${view.current === seat ? "active-turn" : ""}`.trim()}
+                data-testid="mobile-self-status"
+                title={selfName}
+              >
+                <TrainerAvatar
+                  size={24}
+                  attribute={resolvePlayerAvatarAttribute({
+                    side: "self",
+                    rowSeat: seat,
+                    accountAvatar: account.avatar,
+                    isSoloMirror,
+                  })}
+                  activeTurn={view.current === seat}
+                />
+                <b>手牌 {selfPlayer.handCount}</b>
+                <PlayerLockBadge locks={selfPlayer.locks} side="self" compact />
+              </div>
               {quotaStrip}
-              <b>手牌 {selfPlayer.handCount}</b>
               <button
                 type="button"
+                className="mobile-drawer-trigger"
                 data-testid="mobile-battle-drawer-btn"
                 onClick={() => {
                   ui.setSidebarTab("log");
                   ui.setMobileSheetOpen(true);
                 }}
               >
-                <UiIcon name="log" size={14} />
-                {isSpectator ? "牌面与日志" : "详情与日志"}
+                <UiIcon name="log" size={13} />
+                <span>{isSpectator ? "牌面·日志" : "详情·日志"}</span>
               </button>
             </div>
           )}
@@ -558,7 +724,6 @@ export function BattleScreen() {
             candyStage2HandRefs={ui.candyStage2HandRefs}
             onSelectHandCard={ui.handleSelectHandCard}
           />
-          {isMobile && <div className="m-home" />}
         </div>
 
         <BattleBoardOverlays
@@ -581,10 +746,11 @@ export function BattleScreen() {
           onToggleRetreatDiscard={ui.handleToggleRetreatDiscard}
           onStartRetreat={ui.handleStartRetreat}
           onZoomCard={setZoomCard}
+          onInspectFieldEntity={handleInspectFieldEntity}
         />
       </div>
 
-      {!isMobile && (
+      {!isMobile && !sidebarCollapsed && (
         <BattleRightSidebar
           sidebarWidth={sidebarWidth}
           isSpectator={isSpectator}
@@ -598,6 +764,40 @@ export function BattleScreen() {
           catalog={catalog}
           onChangeLogFilter={ui.setLogFilter}
           onRequestConcede={() => ui.setSystem("concede")}
+          onCollapseSidebar={() => setSidebarCollapsed(true)}
+          onZoomCard={setZoomCard}
+        />
+      )}
+
+      {!isMobile && sidebarCollapsed && (
+        <BattleCollapsedChrome
+          isSpectator={isSpectator}
+          isSoloMirror={isSoloMirror}
+          seat={seat}
+          oppSeat={oppSeat}
+          selfName={selfName}
+          oppName={oppName}
+          selfPlayer={selfPlayer}
+          oppPlayer={oppPlayer}
+          currentTurnSeat={view.current}
+          accountAvatar={account.avatar}
+          timers={timers}
+          soloBar={soloBar}
+          quotaStrip={quotaStrip}
+          floatingLogOpen={ui.floatingLogOpen}
+          logs={activeMatch.logs}
+          logFilter={ui.logFilter}
+          catalog={catalog}
+          onExpandSidebar={() => {
+            ui.setFloatingLogOpen(false);
+            setSidebarCollapsed(false);
+          }}
+          onToggleFloatingLog={() => ui.setFloatingLogOpen((prev) => !prev)}
+          onCloseFloatingLog={() => ui.setFloatingLogOpen(false)}
+          onOpenSettings={() => ui.setSystem("settings")}
+          onLeaveBattle={() => setRoute("home")}
+          onRequestConcede={() => ui.setSystem("concede")}
+          onChangeLogFilter={ui.setLogFilter}
           onZoomCard={setZoomCard}
         />
       )}
@@ -605,6 +805,7 @@ export function BattleScreen() {
       <BattleAuxModals
         isMobile={isMobile}
         isSpectator={isSpectator}
+        sidebarWidth={effectiveSidebarWidth}
         catalog={catalog}
         selfPlayer={selfPlayer}
         logs={activeMatch.logs}
@@ -661,7 +862,7 @@ export function BattleScreen() {
       {ui.peek && ui.canPeek && (
         <BattlePeekOverlay
           isMobile={isMobile}
-          sidebarWidth={sidebarWidth}
+          sidebarWidth={effectiveSidebarWidth}
           peekSummary={ui.peekSummary}
           fallbackSummary={describePeekSummary(ui.rawPrompt, 0, catalog, env)}
           catalog={catalog}

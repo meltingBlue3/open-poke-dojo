@@ -13,24 +13,31 @@ import {
   type PlayerPrompt,
 } from "@open-poke-dojo/engine";
 import { buildBattleViewEnvelope } from "@open-poke-dojo/protocol";
-import { CardFace } from "@open-poke-dojo/ui";
+import { CardFace, CardZoomModal } from "@open-poke-dojo/ui";
 import { command, example, opening } from "../../../packages/test-utils/src/index.js";
 import { BattlePromptModals } from "../src/components/BattlePromptModals";
 import { BattleBoardOverlays } from "../src/components/battle/BattleBoardOverlays";
-import { BattleCenterSeam } from "../src/components/battle/BattleBoardZones";
+import {
+  BattleCenterSeam,
+  BattleCollapsedChrome,
+  BattleRightSidebar,
+} from "../src/components/battle/BattleBoardZones";
 import { BattleFieldCard } from "../src/components/battle/BattleFieldCard";
 import {
   BattleInspectorPanel,
   BattleLogSection,
 } from "../src/components/battle/BattleInspectorPanel";
 import {
+  BattleTimerPill,
   PlayerLockBadge,
+  resolvePlayerAvatarAttribute,
   SoloMirrorBar,
   TurnQuotaStrip,
 } from "../src/components/battle/BattleTurnHud";
 import {
   analyzeRetreatState,
   buildAllocateTargetMap,
+  buildEntityZoomCollection,
   canPeekBoard,
   canSatisfyEnergyCost,
   countDiscardBasicPsychic,
@@ -46,7 +53,7 @@ import {
   slotHasContextActions,
 } from "../src/components/battle/battleTypes";
 import { extractIncrementalBattleFx } from "../src/hooks/useBattleEventFx";
-import { sanitizePersistedSlice } from "../src/services/dojoStore";
+import { sanitizePersistedSlice, useDojoStore } from "../src/services/dojoStore";
 import { buildHudFromProjectedEntity } from "../src/utils/battleHud";
 import { describeProjectedEventSegments } from "../src/utils/events";
 
@@ -1164,5 +1171,519 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
     expect(
       /[\u{1F300}-\u{1F9FF}\u{1FA00}-\u{1FAFF}\u2600-\u26FF\u2700-\u27BF]/u.test(coinHtml),
     ).toBe(false);
+  });
+
+  test("B1-1: buildEntityZoomCollection groups Stage 2 forms, tools (suppressed/active), energies & non-energy role attachments with accurate focus index", () => {
+    const charjabugPrintId = 99001;
+    const extendedCatalog = {
+      ...pool.catalog,
+      [charjabugPrintId]: {
+        ...pool.catalog[17534]!,
+        printId: charjabugPrintId,
+        name: "虫电宝",
+        category: "pokemon" as const,
+        stage: "stage1" as const,
+      },
+    };
+    const entity = {
+      print: 17606, // 多龙巴鲁托ex (stage2, base HP 320)
+      hp: 290,
+      maxHp: 370, // +50 HP bonus from 勇气护符
+      retreatCost: 1,
+      energyUnits: [
+        [5],
+        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        [4],
+        [4],
+        [5],
+      ],
+      attachmentEnergyUnits: [1, 0, 2, 2, 1],
+      statuses: [],
+      roles: ["basic_energy", "pokemon_tool", "special_energy", "special_energy", "basic_energy"],
+      forms: [[17534], [17535], [17606]],
+      // Intentionally interleave energies & tool to verify canonical group ordering
+      attachments: [21850, 21090, 20668, charjabugPrintId, 12875],
+    };
+
+    const activeCollection = buildEntityZoomCollection({
+      entity,
+      owner: "self",
+      slot: 0,
+      catalog: extendedCatalog,
+      toolsSuppressed: false,
+    });
+    expect(activeCollection).not.toBeNull();
+    expect(activeCollection!.title).toBe("多龙巴鲁托ex");
+    expect(activeCollection!.subtitle).toBe("我方 · 战斗场 · HP 290/370 (+50) · 撤退 1");
+    expect(activeCollection!.initialIndex).toBe(0);
+    expect(activeCollection!.items.map((item) => item.group)).toEqual([
+      "pokemon",
+      "base",
+      "base",
+      "tool",
+      "energy",
+      "energy",
+      "energy",
+      "energy",
+    ]);
+    expect(activeCollection!.items.map((item) => item.card.printId)).toEqual([
+      17606,
+      17535,
+      17534,
+      21090,
+      21850,
+      20668,
+      charjabugPrintId,
+      12875,
+    ]);
+    expect(
+      activeCollection!.items.map((item) => ({
+        roleLabel: item.roleLabel,
+        badge: item.badge,
+        dimmed: item.dimmed,
+      })),
+    ).toEqual([
+      { roleLabel: "当前形态", badge: "2 阶", dimmed: undefined },
+      { roleLabel: "进化底座", badge: "1 阶", dimmed: undefined },
+      { roleLabel: "进化底座", badge: "基础", dimmed: undefined },
+      { roleLabel: "宝可梦道具", badge: undefined, dimmed: false },
+      { roleLabel: "基本能量", badge: "×1", dimmed: undefined },
+      { roleLabel: "特殊能量", badge: "×2", dimmed: undefined },
+      { roleLabel: "充当能量", badge: "×2", dimmed: undefined },
+      { roleLabel: "充当能量", badge: "×1", dimmed: undefined },
+    ]);
+
+    // toolsSuppressed: true marks tool item dimmed with 道具失效 badge, and focusGroup/focusPrintId pick exact initialIndex
+    const suppressedToolFocus = buildEntityZoomCollection({
+      entity,
+      owner: "opp",
+      slot: 2,
+      catalog: extendedCatalog,
+      toolsSuppressed: true,
+      focusGroup: "tool",
+      focusPrintId: 21090,
+    });
+    expect(suppressedToolFocus).not.toBeNull();
+    expect(suppressedToolFocus!.subtitle).toBe("对手 · 备战 2 · HP 290/370 (+50) · 撤退 1");
+    expect(suppressedToolFocus!.initialIndex).toBe(3);
+    expect(suppressedToolFocus!.items[3]).toMatchObject({
+      group: "tool",
+      roleLabel: "宝可梦道具",
+      badge: "道具失效",
+      dimmed: true,
+    });
+
+    const focusByPrint = buildEntityZoomCollection({
+      entity,
+      owner: "self",
+      slot: 0,
+      catalog: extendedCatalog,
+      toolsSuppressed: false,
+      focusPrintId: 20668,
+    });
+    expect(focusByPrint!.initialIndex).toBe(5);
+
+    const focusByGroupOnly = buildEntityZoomCollection({
+      entity,
+      owner: "self",
+      slot: 0,
+      catalog: extendedCatalog,
+      toolsSuppressed: false,
+      focusGroup: "energy",
+    });
+    expect(focusByGroupOnly!.initialIndex).toBe(4);
+
+    const focusBasePrint = buildEntityZoomCollection({
+      entity,
+      owner: "self",
+      slot: 0,
+      catalog: extendedCatalog,
+      toolsSuppressed: false,
+      focusGroup: "base",
+      focusPrintId: 17534,
+    });
+    expect(focusBasePrint!.initialIndex).toBe(2);
+  });
+
+  test("B1-2: CardZoomModal collection mode SSR renders role pill, nav controls, thumbnail strip, and zero Emoji", () => {
+    const entity = {
+      print: 17606,
+      hp: 320,
+      maxHp: 320,
+      retreatCost: 1,
+      energyUnits: [[5], [5]],
+      attachmentEnergyUnits: [0, 2],
+      statuses: [],
+      roles: ["pokemon_tool", "special_energy"],
+      forms: [[17534], [17535], [17606]],
+      attachments: [21090, 20668],
+    };
+    const collection = buildEntityZoomCollection({
+      entity,
+      owner: "self",
+      slot: 0,
+      catalog: pool.catalog,
+      toolsSuppressed: true,
+      focusGroup: "tool",
+    })!;
+
+    const html = renderToStaticMarkup(
+      createElement(CardZoomModal, {
+        collection,
+        onClose: () => {},
+      }),
+    );
+    expect(html).toContain('data-testid="card-zoom-modal"');
+    expect(html).toContain('data-testid="zoom-active-role"');
+    expect(html).toContain("宝可梦道具");
+    expect(html).toContain("道具失效");
+    expect(html).toContain('data-testid="zoom-prev-btn"');
+    expect(html).toContain('data-testid="zoom-next-btn"');
+    expect(html).toContain('data-testid="zoom-collection-strip"');
+    for (let idx = 0; idx < collection.items.length; idx += 1) {
+      expect(html).toContain(`data-testid="zoom-collection-item-${idx}"`);
+    }
+    expect(/[\u{1F300}-\u{1F9FF}\u{1FA00}-\u{1FAFF}\u2600-\u26FF\u2700-\u27BF]/u.test(html)).toBe(
+      false,
+    );
+
+    // Single-card collection omits nav buttons and strip while retaining modal & active role pill
+    const singleCollection = buildEntityZoomCollection({
+      entity: {
+        ...entity,
+        print: 17534,
+        forms: [[17534]],
+        attachments: [],
+        roles: [],
+        energyUnits: [],
+        attachmentEnergyUnits: [],
+      },
+      owner: "self",
+      slot: 0,
+      catalog: pool.catalog,
+      toolsSuppressed: false,
+    })!;
+    const singleHtml = renderToStaticMarkup(
+      createElement(CardZoomModal, {
+        collection: singleCollection,
+        onClose: () => {},
+      }),
+    );
+    expect(singleHtml).toContain('data-testid="card-zoom-modal"');
+    expect(singleHtml).toContain('data-testid="zoom-active-role"');
+    expect(singleHtml).not.toContain('data-testid="zoom-prev-btn"');
+    expect(singleHtml).not.toContain('data-testid="zoom-next-btn"');
+    expect(singleHtml).not.toContain('data-testid="zoom-collection-strip"');
+  });
+
+  test("B2-1: BattleTimerPill highlights tickingSeat and low-time warning; resolvePlayerAvatarAttribute differentiates standard vs solo mirror", () => {
+    const playerTimerHtml = renderToStaticMarkup(
+      createElement(BattleTimerPill, {
+        timers: { A: 45, B: 600, tickingSeat: "A" },
+        seat: "A",
+        oppSeat: "B",
+        isSpectator: false,
+      }),
+    );
+    expect(playerTimerHtml).toContain('data-testid="battle-timers"');
+    expect(playerTimerHtml).toContain('class="timer-seg ticking low"');
+    expect(playerTimerHtml).toContain('data-timer-side="self" data-ticking="true" data-low="true"');
+    expect(playerTimerHtml).toContain("<em>我</em><b>00:45</b>");
+    expect(playerTimerHtml).toContain(
+      'data-timer-side="opp" data-ticking="false" data-low="false"',
+    );
+    expect(playerTimerHtml).toContain("<em>敌</em><b>10:00</b>");
+
+    const spectatorCompactHtml = renderToStaticMarkup(
+      createElement(BattleTimerPill, {
+        timers: { A: 120, B: 59, tickingSeat: "B" },
+        seat: "A",
+        oppSeat: "B",
+        isSpectator: true,
+        compact: true,
+      }),
+    );
+    expect(spectatorCompactHtml).toContain('class="battle-timer-pill compact"');
+    expect(spectatorCompactHtml).toContain("<em>A</em><b>02:00</b>");
+    expect(spectatorCompactHtml).toContain("<em>B</em><b>00:59</b>");
+    expect(spectatorCompactHtml).toContain(
+      'data-timer-side="opp" data-ticking="true" data-low="true"',
+    );
+
+    // Standard match keeps user's avatar on self and picks a contrasting opponent avatar
+    expect(
+      resolvePlayerAvatarAttribute({
+        side: "self",
+        rowSeat: "A",
+        accountAvatar: "fire",
+        isSoloMirror: false,
+      }),
+    ).toBe("fire");
+    expect(
+      resolvePlayerAvatarAttribute({
+        side: "opp",
+        rowSeat: "B",
+        accountAvatar: "fire",
+        isSoloMirror: false,
+      }),
+    ).toBe("psychic");
+    expect(
+      resolvePlayerAvatarAttribute({
+        side: "opp",
+        rowSeat: "B",
+        accountAvatar: "psychic",
+        isSoloMirror: false,
+      }),
+    ).toBe("water");
+
+    // Solo mirror binds Seat A to accountAvatar and Seat B to a distinct water/fire fallback
+    expect(
+      resolvePlayerAvatarAttribute({
+        side: "opp",
+        rowSeat: "A",
+        accountAvatar: "fire",
+        isSoloMirror: true,
+      }),
+    ).toBe("fire");
+    expect(
+      resolvePlayerAvatarAttribute({
+        side: "self",
+        rowSeat: "B",
+        accountAvatar: "fire",
+        isSoloMirror: true,
+      }),
+    ).toBe("water");
+    expect(
+      resolvePlayerAvatarAttribute({
+        side: "self",
+        rowSeat: "B",
+        accountAvatar: "water",
+        isSoloMirror: true,
+      }),
+    ).toBe("fire");
+  });
+
+  test("B2-2: TurnQuotaStrip renders <button> on Mobile and <span> on Desktop; BattleInspectorPanel renders empty-active fallback", () => {
+    const state = buildState([17534, 21850], [17534]);
+    const env = envFor(state, "A");
+
+    const desktopStripHtml = renderToStaticMarkup(
+      createElement(TurnQuotaStrip, {
+        selfPlayer: env.view.players.A,
+        view: env.view,
+        seat: "A",
+        isMyTurn: true,
+        isMobile: false,
+      }),
+    );
+    expect(desktopStripHtml).toMatch(/<span[^>]*data-testid="quota-attach"/);
+    expect(desktopStripHtml).not.toContain("<button");
+
+    const mobileStripHtml = renderToStaticMarkup(
+      createElement(TurnQuotaStrip, {
+        selfPlayer: env.view.players.A,
+        view: env.view,
+        seat: "A",
+        isMyTurn: true,
+        isMobile: true,
+      }),
+    );
+    expect(mobileStripHtml).toMatch(/<button[^>]*data-testid="quota-attach"/);
+
+    // Inspector renders non-empty fallback when selected === null and selfPlayer.active === null
+    const emptyActiveHtml = renderToStaticMarkup(
+      createElement(BattleInspectorPanel, {
+        isMobile: false,
+        isSpectator: false,
+        seat: "A",
+        view: env.view,
+        selfPlayer: { ...env.view.players.A, active: null },
+        oppPlayer: env.view.players.B,
+        catalog: pool.catalog,
+        legalActions: [],
+        isMyTurn: true,
+        selected: null,
+        hoverPrint: null,
+        validFieldTargets: new Map(),
+        candyEvolveForSelected: false,
+        multiCardTrainerActions: [],
+        onFireAction: () => {},
+        onOpenCostTray: () => {},
+        onZoomCard: () => {},
+      }),
+    );
+    expect(emptyActiveHtml).toContain('data-testid="inspector-empty-active"');
+    expect(emptyActiveHtml).toContain("我方战斗场空位");
+    expect(emptyActiveHtml).toContain("请从备战区推上宝可梦");
+
+    const spectatorEmptyHtml = renderToStaticMarkup(
+      createElement(BattleInspectorPanel, {
+        isMobile: false,
+        isSpectator: true,
+        seat: "A",
+        view: env.view,
+        selfPlayer: { ...env.view.players.A, active: null },
+        oppPlayer: { ...env.view.players.B, active: null },
+        catalog: pool.catalog,
+        legalActions: [],
+        isMyTurn: false,
+        selected: null,
+        hoverPrint: null,
+        validFieldTargets: new Map(),
+        candyEvolveForSelected: false,
+        multiCardTrainerActions: [],
+        onFireAction: () => {},
+        onOpenCostTray: () => {},
+        onZoomCard: () => {},
+      }),
+    );
+    expect(spectatorEmptyHtml).toContain('data-testid="inspector-empty-active"');
+    expect(spectatorEmptyHtml).toContain("等待选手从备战区推上宝可梦");
+  });
+
+  test("B2-3: BattleRightSidebar collapse button & BattleCollapsedChrome pure-arena dock/HUD/floating log (player vs spectator)", () => {
+    const state = buildState([17534, 21850], [17534]);
+    const env = envFor(state, "A");
+    const sampleLogs = [{ id: "log-1", turn: 1, seat: "A" as const, text: "选手 A 结束回合" }];
+
+    const sidebarHtml = renderToStaticMarkup(
+      createElement(BattleRightSidebar, {
+        sidebarWidth: 320,
+        isSpectator: false,
+        controls: createElement("div", null, "ctl"),
+        soloBar: null,
+        playersEl: createElement("div", null, "players"),
+        quotaStrip: createElement("div", null, "quota"),
+        inspectorEl: createElement("div", null, "inspector"),
+        logs: sampleLogs,
+        logFilter: "全部",
+        catalog: pool.catalog,
+        onChangeLogFilter: () => {},
+        onRequestConcede: () => {},
+        onCollapseSidebar: () => {},
+        onZoomCard: () => {},
+      }),
+    );
+    expect(sidebarHtml).toContain('data-testid="battle-right-sidebar"');
+    expect(sidebarHtml).toContain('data-testid="concede-btn"');
+    expect(sidebarHtml).toContain('data-testid="collapse-sidebar-btn"');
+
+    const collapsedPlayerHtml = renderToStaticMarkup(
+      createElement(BattleCollapsedChrome, {
+        isSpectator: false,
+        isSoloMirror: true,
+        seat: "A",
+        oppSeat: "B",
+        selfName: "选手甲",
+        oppName: "选手乙",
+        selfPlayer: env.view.players.A,
+        oppPlayer: env.view.players.B,
+        currentTurnSeat: "A",
+        accountAvatar: "fire",
+        timers: { A: 300, B: 300, tickingSeat: "A" },
+        soloBar: null,
+        quotaStrip: createElement("div", { "data-testid": "quota-stub" }),
+        floatingLogOpen: true,
+        logs: sampleLogs,
+        logFilter: "全部",
+        catalog: pool.catalog,
+        onExpandSidebar: () => {},
+        onToggleFloatingLog: () => {},
+        onCloseFloatingLog: () => {},
+        onOpenSettings: () => {},
+        onLeaveBattle: () => {},
+        onRequestConcede: () => {},
+        onChangeLogFilter: () => {},
+        onZoomCard: () => {},
+      }),
+    );
+    expect(collapsedPlayerHtml).toContain('data-testid="collapsed-match-hud"');
+    expect(collapsedPlayerHtml).toContain('data-testid="collapsed-battle-dock"');
+    expect(collapsedPlayerHtml).toContain('data-testid="expand-sidebar-btn"');
+    expect(collapsedPlayerHtml).toContain('data-testid="collapsed-log-btn"');
+    expect(collapsedPlayerHtml).toContain('data-testid="battle-leave-btn"');
+    expect(collapsedPlayerHtml).toContain('data-testid="concede-btn"');
+    expect(collapsedPlayerHtml).toContain('data-testid="floating-log-window"');
+    expect(collapsedPlayerHtml).toContain('data-testid="close-floating-log-btn"');
+    expect(collapsedPlayerHtml).toContain("选手 A 结束回合");
+
+    const collapsedSpectatorHtml = renderToStaticMarkup(
+      createElement(BattleCollapsedChrome, {
+        isSpectator: true,
+        isSoloMirror: false,
+        seat: "A",
+        oppSeat: "B",
+        selfName: "选手甲",
+        oppName: "选手乙",
+        selfPlayer: env.view.players.A,
+        oppPlayer: env.view.players.B,
+        currentTurnSeat: "A",
+        accountAvatar: "fire",
+        timers: { A: 300, B: 300, tickingSeat: "A" },
+        soloBar: null,
+        quotaStrip: createElement("div", { "data-testid": "quota-stub" }),
+        floatingLogOpen: false,
+        logs: sampleLogs,
+        logFilter: "全部",
+        catalog: pool.catalog,
+        onExpandSidebar: () => {},
+        onToggleFloatingLog: () => {},
+        onCloseFloatingLog: () => {},
+        onOpenSettings: () => {},
+        onLeaveBattle: () => {},
+        onRequestConcede: () => {},
+        onChangeLogFilter: () => {},
+        onZoomCard: () => {},
+      }),
+    );
+    expect(collapsedSpectatorHtml).toContain('data-testid="collapsed-battle-dock"');
+    expect(collapsedSpectatorHtml).toContain('data-testid="collapsed-match-hud"');
+    expect(collapsedSpectatorHtml).toContain('data-testid="expand-sidebar-btn"');
+    expect(collapsedSpectatorHtml).toContain('data-testid="collapsed-log-btn"');
+    expect(collapsedSpectatorHtml).not.toContain('data-testid="battle-leave-btn"');
+    expect(collapsedSpectatorHtml).not.toContain('data-testid="concede-btn"');
+    expect(collapsedSpectatorHtml).not.toContain('data-testid="floating-log-window"');
+  });
+
+  test("B2-4: dojoStore persists and sanitizes battleAskAttack, battleAimLine, and battleSidebarCollapsed", () => {
+    // Defaults & corrupted value repair
+    const defaults = sanitizePersistedSlice({});
+    expect(defaults.battleAskAttack).toBe(false);
+    expect(defaults.battleAimLine).toBe(true);
+    expect(defaults.battleSidebarCollapsed).toBe(false);
+
+    const corrupted = sanitizePersistedSlice({
+      battleAskAttack: "yes",
+      battleAimLine: 0,
+      battleSidebarCollapsed: null,
+    });
+    expect(corrupted.battleAskAttack).toBe(false);
+    expect(corrupted.battleAimLine).toBe(true);
+    expect(corrupted.battleSidebarCollapsed).toBe(false);
+
+    const preserved = sanitizePersistedSlice({
+      battleAskAttack: true,
+      battleAimLine: false,
+      battleSidebarCollapsed: true,
+    });
+    expect(preserved.battleAskAttack).toBe(true);
+    expect(preserved.battleAimLine).toBe(false);
+    expect(preserved.battleSidebarCollapsed).toBe(true);
+
+    // Store setters read/write cleanly
+    const before = useDojoStore.getState();
+    try {
+      useDojoStore.getState().setBattleAskAttack(true);
+      useDojoStore.getState().setBattleAimLine(false);
+      useDojoStore.getState().setBattleSidebarCollapsed(true);
+
+      const updated = useDojoStore.getState();
+      expect(updated.battleAskAttack).toBe(true);
+      expect(updated.battleAimLine).toBe(false);
+      expect(updated.battleSidebarCollapsed).toBe(true);
+    } finally {
+      useDojoStore.setState(before);
+    }
   });
 });

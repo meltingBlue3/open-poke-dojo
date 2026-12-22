@@ -19,11 +19,16 @@ export function useBattleGesture(
   seat: string,
   sensitivity: number,
   playable: Set<string>,
+  onInspectFieldEntity?:
+    | ((owner: "self" | "opp", slot: number, focusPrintId?: number, isToolPeek?: boolean) => void)
+    | undefined,
 ) {
   const { catalog, setZoomCard } = useBattleSession();
   const [drag, setDrag] = useState<Drag | null>(null);
   const cleanup = useRef<(() => void) | null>(null);
   const suppress = useRef(0);
+  const inspectFieldEntityRef = useRef(onInspectFieldEntity);
+  inspectFieldEntityRef.current = onInspectFieldEntity;
   // Touch browsers can send the compatibility click to the newly mounted zoom backdrop.
   useEffect(() => {
     const reset = () => {
@@ -60,6 +65,14 @@ export function useBattleGesture(
     const slot = face.closest<HTMLElement>("[data-hand-ref]");
     const ref = slot?.dataset.handRef;
     const board = face.closest(".mat");
+    const fieldSlotEl = face.closest<HTMLElement>("[data-board-owner][data-board-slot]");
+    const rawOwner = fieldSlotEl?.dataset.boardOwner;
+    const fieldOwner: "self" | "opp" | null =
+      rawOwner === "self" || rawOwner === "opp" ? rawOwner : null;
+    const rawFieldSlot = fieldSlotEl?.dataset.boardSlot;
+    const fieldSlot =
+      rawFieldSlot !== undefined && rawFieldSlot !== "" ? Number(rawFieldSlot) : Number.NaN;
+    const isToolPeek = Boolean(face.closest(".tool-peek"));
     const { pointerId, clientX: x, clientY: y } = event;
     const rect = face.getBoundingClientRect();
     const began = performance.now();
@@ -69,7 +82,12 @@ export function useBattleGesture(
     const hold = mobile
       ? window.setTimeout(() => {
           suppress.current = Infinity;
-          setZoomCard(card);
+          const inspect = inspectFieldEntityRef.current;
+          if (fieldOwner && Number.isSafeInteger(fieldSlot) && inspect) {
+            inspect(fieldOwner, fieldSlot, print, isToolPeek);
+          } else {
+            setZoomCard(card);
+          }
           held = true;
         }, 430)
       : undefined;

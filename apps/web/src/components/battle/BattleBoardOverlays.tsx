@@ -392,6 +392,9 @@ export interface BattleBoardOverlaysProps extends BoardGuideBannerProps {
   onToggleRetreatDiscard: (attIdx: number) => void;
   onStartRetreat: () => void;
   onZoomCard: (card: CardPresentation) => void;
+  onInspectFieldEntity?:
+    | ((owner: "self" | "opp", slot: number, focusPrintId?: number, isToolPeek?: boolean) => void)
+    | undefined;
 }
 
 export function BattleBoardOverlays({
@@ -437,6 +440,7 @@ export function BattleBoardOverlays({
   onStartRetreat,
   onOpenMobileInspector,
   onZoomCard,
+  onInspectFieldEntity,
   onSwitchSeat,
 }: BattleBoardOverlaysProps) {
   const view = envelope.view;
@@ -770,7 +774,10 @@ export function BattleBoardOverlays({
         const leftCandidate = anchor.left - popW - 12;
         popLeft =
           rightCandidate + popW <= anchor.matW - 12 ? rightCandidate : Math.max(12, leftCandidate);
-        popTop = Math.max(16, Math.min(anchor.matH - 270, anchor.top - 8));
+        popTop =
+          slot === 0
+            ? Math.max(anchor.top + 22, Math.min(anchor.matH - 270, anchor.top + 22))
+            : Math.max(16, Math.min(anchor.matH - 270, anchor.top - 8));
       }
     }
 
@@ -786,7 +793,7 @@ export function BattleBoardOverlays({
       <div
         className="field-action-popover"
         data-testid="field-action-popover"
-        style={{ left: popLeft, top: popTop, width: popW }}
+        style={isMobile ? undefined : { left: popLeft, top: popTop, width: popW }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="field-popover-hd">
@@ -948,6 +955,8 @@ export function BattleBoardOverlays({
               if (isMobile) {
                 onCancelMode();
                 onOpenMobileInspector();
+              } else if (onInspectFieldEntity) {
+                onInspectFieldEntity("self", slot, card.printId, false);
               } else {
                 onZoomCard(card);
               }
@@ -974,7 +983,7 @@ export function BattleBoardOverlays({
       <div
         className="field-action-popover compact"
         data-testid="multi-action-popover"
-        style={{ left: popLeft, top: popTop, width: popW }}
+        style={isMobile ? undefined : { left: popLeft, top: popTop, width: popW }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="field-popover-hd">
@@ -1015,7 +1024,7 @@ export function BattleBoardOverlays({
         onClick={() => onZoomCard(spotlight.card)}
       >
         <div className="spot-thumb">
-          <CardFace card={spotlight.card} width={isMobile ? 44 : 58} density="micro" />
+          <CardFace card={spotlight.card} width={isMobile ? 34 : 58} density="micro" />
         </div>
         <div className="spot-meta">
           <div className="spot-tag">{spotlight.tag}</div>

@@ -46,7 +46,12 @@ export type UiIconName =
   | "ban"
   | "anchor"
   | "layers"
-  | "bolt";
+  | "bolt"
+  | "panel-right-close"
+  | "panel-right-open"
+  | "flag"
+  | "log-out"
+  | "clock";
 
 export interface UiIconProps extends Omit<SVGProps<SVGSVGElement>, "width" | "height"> {
   name: UiIconName;
@@ -329,6 +334,42 @@ export function UiIcon({ name, size = 18, strokeWidth = 1.9, className, ...rest 
         </>
       )}
       {name === "bolt" && <path {...common} d="M13 3L5.5 13.5H11.5L10.5 21L18.5 10.5H12.5L13 3Z" />}
+      {name === "panel-right-close" && (
+        <>
+          <rect {...common} x="3.5" y="4" width="17" height="16" rx="2" />
+          <path {...common} d="M15 4V20" />
+          <path {...common} d="M8.5 9.5L11 12L8.5 14.5" />
+        </>
+      )}
+      {name === "panel-right-open" && (
+        <>
+          <rect {...common} x="3.5" y="4" width="17" height="16" rx="2" />
+          <path {...common} d="M15 4V20" />
+          <path {...common} d="M11 9.5L8.5 12L11 14.5" />
+        </>
+      )}
+      {name === "flag" && (
+        <>
+          <path {...common} d="M5.5 20.5V4.5" />
+          <path
+            {...common}
+            d="M5.5 5.2C7.8 4 10.2 4 12.2 5.2C14.2 6.4 16.4 6.4 18.8 5.2V14C16.4 15.2 14.2 15.2 12.2 14C10.2 12.8 7.8 12.8 5.5 14"
+          />
+        </>
+      )}
+      {name === "log-out" && (
+        <>
+          <path {...common} d="M10 4.5H6.5A2 2 0 0 0 4.5 6.5V17.5A2 2 0 0 0 6.5 19.5H10" />
+          <path {...common} d="M15.5 8.5L19.5 12L15.5 15.5" />
+          <path {...common} d="M10 12H19.5" />
+        </>
+      )}
+      {name === "clock" && (
+        <>
+          <circle {...common} cx="12" cy="12" r="8" />
+          <path {...common} d="M12 7.5V12L15 14" />
+        </>
+      )}
     </svg>
   );
 }

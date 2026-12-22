@@ -716,256 +716,291 @@ export function CardFace({
       </div>
 
       {/* Non-occluding In-Play HUD Overlay */}
-      {hud && (
-        <>
-          {/* Top-left red damage counters */}
-          {damage > 0 && (
-            <div
-              style={{
-                position: "absolute",
-                top: 3,
-                left: 3,
-                backgroundColor: "var(--coral)",
-                color: "#ffffff",
-                fontSize: hud.compactHpOnly ? 9 : 10,
-                fontWeight: 800,
-                padding: hud.compactHpOnly ? "1px 4px" : "1px 6px",
-                borderRadius: 999,
-                border: "1.5px solid #ffffff",
-                boxShadow: "0 2px 6px rgba(198,61,66,0.4)",
-                lineHeight: 1.25,
-                zIndex: 6,
-              }}
-              data-testid="damage-counter"
-            >
-              -{damage}
-            </div>
-          )}
+      {hud &&
+        (() => {
+          const maxVisibleEnergies = hud.compactHpOnly ? (hud.energyCodes.length > 3 ? 2 : 3) : 5;
+          const hasFallbackToolBadge =
+            Boolean(hud.toolCount) && !(hud.toolPrints && hud.toolPrints.length > 0);
+          const hasAttachments = hud.energyCodes.length > 0 || hasFallbackToolBadge;
 
-          {/* Top-right Special Conditions corner icons */}
-          {hud.statuses && hud.statuses.length > 0 && (
-            <div
-              style={{
-                position: "absolute",
-                top: 3,
-                right: 3,
-                display: "flex",
-                gap: 2,
-                zIndex: 6,
-              }}
-            >
-              {hud.statuses.map((st) => (
-                <StatusBadgeSvg key={st} status={st} size={hud.compactHpOnly ? 14 : 18} />
-              ))}
-            </div>
-          )}
-
-          {showRealArtImg ? (
-            <div className="opd-field-hud">
-              <div
-                title={`HP ${hud.remainingHp}/${hud.maxHp}`}
-                style={{ height: 3, borderRadius: 3, background: "#23345799", overflow: "hidden" }}
-              >
+          return (
+            <>
+              {/* Top-left red damage counters */}
+              {damage > 0 && (
                 <div
-                  style={{ height: "100%", background: hpBarColor, width: `${100 * hpRatio}%` }}
-                />
-              </div>
-              {damage > 0 || hud.hpBonus || hud.compactHpOnly ? (
-                <span className="opd-current-hp">{hud.remainingHp}</span>
-              ) : null}
-              <div className="opd-attachments">
-                {hud.energyCodes.slice(0, hud.compactHpOnly ? 3 : 5).map((code, i) => (
-                  <EnergyIcon key={i} code={code} size={hud.compactHpOnly ? 13 : 16} />
-                ))}
-                {hud.energyCodes.length > (hud.compactHpOnly ? 3 : 5) && (
-                  <span>+{hud.energyCodes.length - (hud.compactHpOnly ? 3 : 5)}</span>
-                )}
-                {!!hud.toolCount && !(hud.toolPrints && hud.toolPrints.length > 0) && (
-                  <span
-                    style={
-                      hud.toolsSuppressed
-                        ? {
-                            background: "#63708c",
-                            textDecoration: "line-through",
-                            opacity: 0.9,
-                          }
-                        : undefined
-                    }
-                  >
-                    {hud.toolsSuppressed ? `道具×${hud.toolCount}(封)` : `道具 ×${hud.toolCount}`}
-                  </span>
-                )}
-              </div>
-            </div>
-          ) : hud.compactHpOnly ? (
-            <div
-              style={{
-                position: "absolute",
-                left: 3,
-                right: 3,
-                bottom: 3,
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: 2,
-                zIndex: 6,
-              }}
-            >
-              {hud.energyCodes.length > 0 && (
-                <div style={{ display: "flex", alignItems: "center", gap: 1 }}>
-                  {hud.energyCodes.slice(0, 3).map((code, idx) => (
-                    <EnergyIcon key={`be-${idx}`} code={code} size={11} />
-                  ))}
-                  {hud.energyCodes.length > 3 && (
-                    <span
-                      style={{
-                        fontSize: 8,
-                        fontWeight: 800,
-                        color: "#ffffff",
-                        backgroundColor: "rgba(27,42,74,0.8)",
-                        borderRadius: 999,
-                        padding: "0 3px",
-                      }}
-                    >
-                      +{hud.energyCodes.length - 3}
-                    </span>
-                  )}
+                  style={{
+                    position: "absolute",
+                    top: hud.compactHpOnly ? -5 : -6,
+                    left: hud.compactHpOnly ? -4 : -5,
+                    backgroundColor: "var(--coral)",
+                    color: "#ffffff",
+                    fontSize: hud.compactHpOnly ? 9 : 10,
+                    fontWeight: 800,
+                    fontVariantNumeric: "tabular-nums",
+                    padding: hud.compactHpOnly ? "1px 4px" : "1px 6px",
+                    borderRadius: 999,
+                    border: "1.5px solid #ffffff",
+                    boxShadow: "0 2px 6px rgba(198,61,66,0.45)",
+                    lineHeight: 1.25,
+                    whiteSpace: "nowrap",
+                    pointerEvents: "none",
+                    zIndex: 6,
+                  }}
+                  data-testid="damage-counter"
+                >
+                  -{damage}
                 </div>
               )}
-              <div
-                style={{
-                  width: "100%",
-                  textAlign: "center",
-                  backgroundColor: "rgba(27,42,74,0.82)",
-                  backdropFilter: "blur(4px)",
-                  color: "#ffffff",
-                  fontSize: 11,
-                  fontWeight: 800,
-                  borderRadius: 6,
-                  padding: "1px 0",
-                  lineHeight: 1.2,
-                  border: `1px solid ${hpBarColor}`,
-                }}
-              >
-                {hud.remainingHp}
-              </div>
-            </div>
-          ) : (
-            <div
-              style={{
-                position: "absolute",
-                left: 4,
-                right: 4,
-                bottom: 4,
-                display: "flex",
-                flexDirection: "column",
-                gap: 3,
-                zIndex: 6,
-              }}
-            >
-              {/* Glass HP bar */}
-              <div
-                style={{
-                  backgroundColor: "rgba(27,42,74,0.78)",
-                  backdropFilter: "blur(6px)",
-                  borderRadius: 6,
-                  padding: "2px 5px",
-                  border: "1px solid rgba(255,255,255,0.22)",
-                }}
-              >
+
+              {/* Top-right Special Conditions corner icons */}
+              {hud.statuses && hud.statuses.length > 0 && (
                 <div
                   style={{
+                    position: "absolute",
+                    top: hud.compactHpOnly ? -5 : -6,
+                    right: hud.compactHpOnly ? -4 : -5,
                     display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    fontSize: 9.5,
-                    fontWeight: 800,
-                    color: "#ffffff",
-                    lineHeight: 1.15,
+                    gap: 2,
+                    pointerEvents: "none",
+                    zIndex: 6,
                   }}
                 >
-                  <span>
-                    HP
-                    {hud.hpBonus && hud.hpBonus > 0 ? (
-                      <span style={{ color: "var(--yellow)", marginLeft: 2 }}>+{hud.hpBonus}</span>
-                    ) : null}
-                  </span>
-                  <span data-testid="hud-hp-text">
-                    {hud.remainingHp}/{hud.maxHp}
-                  </span>
+                  {hud.statuses.map((st) => (
+                    <StatusBadgeSvg key={st} status={st} size={hud.compactHpOnly ? 14 : 18} />
+                  ))}
                 </div>
+              )}
+
+              {showRealArtImg ? (
+                <div
+                  className={`opd-field-hud ${hud.compactHpOnly ? "is-compact" : ""} ${hasAttachments ? "has-attachments" : ""}`.trim()}
+                >
+                  {damage > 0 || hud.hpBonus || hud.compactHpOnly ? (
+                    <span
+                      className="opd-current-hp"
+                      style={
+                        hud.compactHpOnly
+                          ? { borderColor: hpBarColor }
+                          : hud.hpBonus && hud.hpBonus > 0
+                            ? { borderColor: "var(--yellow)" }
+                            : undefined
+                      }
+                    >
+                      {hud.remainingHp}
+                    </span>
+                  ) : null}
+                  <div className="opd-hp-bar" title={`HP ${hud.remainingHp}/${hud.maxHp}`}>
+                    <div
+                      className="opd-hp-fill"
+                      style={{ background: hpBarColor, width: `${100 * hpRatio}%` }}
+                    />
+                  </div>
+                  {hasAttachments && (
+                    <div className="opd-attachments">
+                      {hud.energyCodes.slice(0, maxVisibleEnergies).map((code, i) => (
+                        <EnergyIcon key={i} code={code} size={hud.compactHpOnly ? 11 : 15} />
+                      ))}
+                      {hud.energyCodes.length > maxVisibleEnergies && (
+                        <span>+{hud.energyCodes.length - maxVisibleEnergies}</span>
+                      )}
+                      {hasFallbackToolBadge && (
+                        <span
+                          style={
+                            hud.toolsSuppressed
+                              ? {
+                                  background: "#63708c",
+                                  textDecoration: "line-through",
+                                  opacity: 0.9,
+                                }
+                              : undefined
+                          }
+                        >
+                          {hud.toolsSuppressed
+                            ? `道具×${hud.toolCount}(封)`
+                            : `道具 ×${hud.toolCount}`}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ) : hud.compactHpOnly ? (
                 <div
                   style={{
-                    height: 3.5,
-                    borderRadius: 999,
-                    backgroundColor: "rgba(255,255,255,0.22)",
-                    overflow: "hidden",
-                    marginTop: 2,
+                    position: "absolute",
+                    left: 2,
+                    right: 2,
+                    bottom: 2,
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: 2,
+                    zIndex: 6,
                   }}
                 >
+                  {hud.energyCodes.length > 0 && (
+                    <div style={{ display: "flex", alignItems: "center", gap: 1 }}>
+                      {hud.energyCodes.slice(0, maxVisibleEnergies).map((code, idx) => (
+                        <EnergyIcon key={`be-${idx}`} code={code} size={11} />
+                      ))}
+                      {hud.energyCodes.length > maxVisibleEnergies && (
+                        <span
+                          style={{
+                            fontSize: 8,
+                            fontWeight: 800,
+                            color: "#ffffff",
+                            backgroundColor: "rgba(27,42,74,0.8)",
+                            borderRadius: 999,
+                            padding: "0 3px",
+                          }}
+                        >
+                          +{hud.energyCodes.length - maxVisibleEnergies}
+                        </span>
+                      )}
+                    </div>
+                  )}
                   <div
                     style={{
-                      width: `${Math.round(hpRatio * 100)}%`,
-                      height: "100%",
-                      backgroundColor: hpBarColor,
-                      transition: "width 0.25s ease",
+                      width: "100%",
+                      textAlign: "center",
+                      backgroundColor: "rgba(27,42,74,0.82)",
+                      backdropFilter: "blur(4px)",
+                      color: "#ffffff",
+                      fontSize: 10,
+                      fontWeight: 800,
+                      fontVariantNumeric: "tabular-nums",
+                      borderRadius: 6,
+                      padding: "1px 0",
+                      lineHeight: 1.2,
+                      border: `1px solid ${hpBarColor}`,
                     }}
-                  />
+                  >
+                    {hud.remainingHp}
+                  </div>
                 </div>
-              </div>
-
-              {/* Attached SVG Energy Pips & Tool badge */}
-              {(hud.energyCodes.length > 0 || (hud.toolCount ?? 0) > 0) && (
+              ) : (
                 <div
                   style={{
+                    position: "absolute",
+                    left: 4,
+                    right: 4,
+                    bottom: 4,
                     display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 2,
+                    flexDirection: "column",
+                    gap: 3,
+                    zIndex: 6,
                   }}
                 >
+                  {/* Glass HP bar */}
                   <div
-                    style={{ display: "flex", alignItems: "center", gap: 2, flexWrap: "nowrap" }}
+                    style={{
+                      backgroundColor: "rgba(27,42,74,0.78)",
+                      backdropFilter: "blur(6px)",
+                      borderRadius: 6,
+                      padding: "2px 5px",
+                      border: "1px solid rgba(255,255,255,0.22)",
+                    }}
                   >
-                    {hud.energyCodes.slice(0, 5).map((code, idx) => (
-                      <EnergyIcon key={`e-${idx}`} code={code} size={14} />
-                    ))}
-                    {hud.energyCodes.length > 5 && (
-                      <span
-                        style={{
-                          fontSize: 9,
-                          fontWeight: 800,
-                          color: "#ffffff",
-                          backgroundColor: "rgba(27,42,74,0.85)",
-                          padding: "0 4px",
-                          borderRadius: 999,
-                        }}
-                      >
-                        +{hud.energyCodes.length - 5}
-                      </span>
-                    )}
-                  </div>
-                  {(hud.toolCount ?? 0) > 0 && !(hud.toolPrints && hud.toolPrints.length > 0) && (
-                    <span
+                    <div
                       style={{
-                        fontSize: 8.5,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        fontSize: 9.5,
                         fontWeight: 800,
-                        backgroundColor: hud.toolsSuppressed ? "#63708c" : "#7c4dca",
                         color: "#ffffff",
-                        padding: "1px 4px",
-                        borderRadius: 4,
-                        textDecoration: hud.toolsSuppressed ? "line-through" : "none",
+                        lineHeight: 1.15,
                       }}
                     >
-                      {hud.toolsSuppressed ? "道具封" : "道具"}
-                    </span>
+                      <span>
+                        HP
+                        {hud.hpBonus && hud.hpBonus > 0 ? (
+                          <span style={{ color: "var(--yellow)", marginLeft: 2 }}>
+                            +{hud.hpBonus}
+                          </span>
+                        ) : null}
+                      </span>
+                      <span data-testid="hud-hp-text">
+                        {hud.remainingHp}/{hud.maxHp}
+                      </span>
+                    </div>
+                    <div
+                      style={{
+                        height: 3.5,
+                        borderRadius: 999,
+                        backgroundColor: "rgba(255,255,255,0.22)",
+                        overflow: "hidden",
+                        marginTop: 2,
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: `${Math.round(hpRatio * 100)}%`,
+                          height: "100%",
+                          backgroundColor: hpBarColor,
+                          transition: "width 0.25s ease",
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Attached SVG Energy Pips & Tool badge */}
+                  {(hud.energyCodes.length > 0 || (hud.toolCount ?? 0) > 0) && (
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 2,
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 2,
+                          flexWrap: "nowrap",
+                        }}
+                      >
+                        {hud.energyCodes.slice(0, 5).map((code, idx) => (
+                          <EnergyIcon key={`e-${idx}`} code={code} size={14} />
+                        ))}
+                        {hud.energyCodes.length > 5 && (
+                          <span
+                            style={{
+                              fontSize: 9,
+                              fontWeight: 800,
+                              color: "#ffffff",
+                              backgroundColor: "rgba(27,42,74,0.85)",
+                              padding: "0 4px",
+                              borderRadius: 999,
+                            }}
+                          >
+                            +{hud.energyCodes.length - 5}
+                          </span>
+                        )}
+                      </div>
+                      {hasFallbackToolBadge && (
+                        <span
+                          style={{
+                            fontSize: 8.5,
+                            fontWeight: 800,
+                            backgroundColor: hud.toolsSuppressed ? "#63708c" : "#7c4dca",
+                            color: "#ffffff",
+                            padding: "1px 4px",
+                            borderRadius: 4,
+                            textDecoration: hud.toolsSuppressed ? "line-through" : "none",
+                          }}
+                        >
+                          {hud.toolsSuppressed ? "道具封" : "道具"}
+                        </span>
+                      )}
+                    </div>
                   )}
                 </div>
               )}
-            </div>
-          )}
-        </>
-      )}
+            </>
+          );
+        })()}
     </div>
   );
 }

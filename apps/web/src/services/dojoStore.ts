@@ -20,6 +20,7 @@ import {
   PLAYMAT_OPTIONS,
   type AvatarAttribute,
   type CardPresentation,
+  type CardZoomCollection,
   type CardBackId,
   type CoinId,
   type PlaymatId,
@@ -472,6 +473,9 @@ export function sanitizePersistedSlice(raw: unknown): {
   onlineMatchId: string | null;
   account: TrainerAccount;
   soloAutoSwitch: boolean;
+  battleAskAttack: boolean;
+  battleAimLine: boolean;
+  battleSidebarCollapsed: boolean;
   decks: UserDeck[];
   editingDeckId: string;
   friends: FriendItem[];
@@ -629,12 +633,19 @@ export function sanitizePersistedSlice(raw: unknown): {
     : INITIAL_HISTORY;
 
   const soloAutoSwitch = typeof obj.soloAutoSwitch === "boolean" ? obj.soloAutoSwitch : true;
+  const battleAskAttack = typeof obj.battleAskAttack === "boolean" ? obj.battleAskAttack : false;
+  const battleAimLine = typeof obj.battleAimLine === "boolean" ? obj.battleAimLine : true;
+  const battleSidebarCollapsed =
+    typeof obj.battleSidebarCollapsed === "boolean" ? obj.battleSidebarCollapsed : false;
 
   return {
     authToken,
     onlineMatchId,
     account,
     soloAutoSwitch,
+    battleAskAttack,
+    battleAimLine,
+    battleSidebarCollapsed,
     decks,
     editingDeckId,
     friends,
@@ -665,6 +676,7 @@ interface DojoStoreState {
   incomingInvite: IncomingDuelInvite | null;
   history: MatchHistoryRecord[];
   zoomCard: CardPresentation | null;
+  zoomCollection: CardZoomCollection | null;
   toastMessage: string | null;
 
   // Active match replacement confirmation prompt
@@ -679,6 +691,12 @@ interface DojoStoreState {
   matchError: string | null;
   soloAutoSwitch: boolean;
   setSoloAutoSwitch: (value: boolean) => void;
+  battleAskAttack: boolean;
+  setBattleAskAttack: (value: boolean) => void;
+  battleAimLine: boolean;
+  setBattleAimLine: (value: boolean) => void;
+  battleSidebarCollapsed: boolean;
+  setBattleSidebarCollapsed: (value: boolean) => void;
 
   // Lifecycle & Server sync
   initializeSession: () => Promise<void>;
@@ -694,6 +712,7 @@ interface DojoStoreState {
   setLobbyMode: (mode: MatchMode) => void;
   openLobbyWithMode: (mode: MatchMode) => void;
   setZoomCard: (card: CardPresentation | null) => void;
+  setZoomCollection: (collection: CardZoomCollection | null) => void;
   showToast: (msg: string) => void;
   clearToast: () => void;
 
@@ -1394,6 +1413,7 @@ export const useDojoStore = create<DojoStoreState>()(
         incomingInvite: null,
         history: INITIAL_HISTORY,
         zoomCard: null,
+        zoomCollection: null,
         toastMessage: null,
 
         pendingMatchRequest: null,
@@ -1421,6 +1441,12 @@ export const useDojoStore = create<DojoStoreState>()(
             }
           }
         },
+        battleAskAttack: false,
+        setBattleAskAttack: (battleAskAttack) => set({ battleAskAttack }),
+        battleAimLine: true,
+        setBattleAimLine: (battleAimLine) => set({ battleAimLine }),
+        battleSidebarCollapsed: false,
+        setBattleSidebarCollapsed: (battleSidebarCollapsed) => set({ battleSidebarCollapsed }),
 
         initializeSession: async () => {
           const gen = sessionGeneration;
@@ -1570,7 +1596,8 @@ export const useDojoStore = create<DojoStoreState>()(
         setRoute: (route) => set({ route, profileEntry: null }),
         setLobbyMode: (lobbyMode) => set({ lobbyMode }),
         openLobbyWithMode: (lobbyMode) => set({ lobbyMode, route: "play" }),
-        setZoomCard: (zoomCard) => set({ zoomCard }),
+        setZoomCard: (zoomCard) => set({ zoomCard, zoomCollection: null }),
+        setZoomCollection: (zoomCollection) => set({ zoomCollection, zoomCard: null }),
         showToast: (toastMessage) => set({ toastMessage }),
         clearToast: () => set({ toastMessage: null }),
 
@@ -2336,6 +2363,9 @@ export const useDojoStore = create<DojoStoreState>()(
         onlineMatchId: state.onlineMatchId,
         account: state.account,
         soloAutoSwitch: state.soloAutoSwitch,
+        battleAskAttack: state.battleAskAttack,
+        battleAimLine: state.battleAimLine,
+        battleSidebarCollapsed: state.battleSidebarCollapsed,
         contentVersion: catalog.contentVersion,
       }),
       merge: (persistedState, currentState) => {
@@ -2344,6 +2374,9 @@ export const useDojoStore = create<DojoStoreState>()(
           return {
             ...currentState,
             soloAutoSwitch: clean.soloAutoSwitch,
+            battleAskAttack: clean.battleAskAttack,
+            battleAimLine: clean.battleAimLine,
+            battleSidebarCollapsed: clean.battleSidebarCollapsed,
           };
         }
         const restoredRoute: AppRoute = clean.account.loggedIn

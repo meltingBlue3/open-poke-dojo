@@ -1,7 +1,13 @@
-import { useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import type { Action, Decision, SeatId } from "@open-poke-dojo/engine";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
-import type { CardPresentation } from "@open-poke-dojo/ui";
+import type { CardPresentation, CardZoomCollection } from "@open-poke-dojo/ui";
 import type { AllocationSlotControl } from "../components/battle/BattleFieldCard";
 import {
   analyzeRetreatState,
@@ -35,6 +41,14 @@ export interface UseBattleInteractionParams {
   dragSensitivity: number;
   catalog: BattleCatalog;
   zoomCard: CardPresentation | null;
+  zoomCollection?: CardZoomCollection | null | undefined;
+  askAttack?: boolean | undefined;
+  onChangeAskAttack?: ((value: boolean) => void) | undefined;
+  aim?: boolean | undefined;
+  onChangeAim?: ((value: boolean) => void) | undefined;
+  onInspectFieldEntity?:
+    | ((owner: "self" | "opp", slot: number, focusPrintId?: number, isToolPeek?: boolean) => void)
+    | undefined;
   dispatchBattleAction: (seat: SeatId, action: Action) => Promise<boolean>;
   dispatchBattleDecision: (seat: SeatId, decision: Decision) => Promise<boolean>;
 }
@@ -49,18 +63,52 @@ export function useBattleInteraction({
   dragSensitivity,
   catalog,
   zoomCard,
+  zoomCollection = null,
+  askAttack: askAttackProp,
+  onChangeAskAttack,
+  aim: aimProp,
+  onChangeAim,
+  onInspectFieldEntity,
   dispatchBattleAction,
   dispatchBattleDecision,
 }: UseBattleInteractionParams) {
   const [selected, setSelected] = useState<SelectedSubject>(null);
   const [mode, setMode] = useState<BoardInteractionMode>({ kind: "idle" });
   const [system, setSystem] = useState<"settings" | "concede" | null>(null);
-  const [askAttack, setAskAttack] = useState(false);
+  const [localAskAttack, setLocalAskAttack] = useState(() => askAttackProp ?? false);
   const [confirmAttack, setConfirmAttack] = useState<Action | null>(null);
-  const [aim, setAim] = useState(true);
+  const [localAim, setLocalAim] = useState(() => aimProp ?? true);
   const [hoverPrint, setHoverPrint] = useState<number | null>(null);
   const [logFilter, setLogFilter] = useState("全部");
+  const [floatingLogOpen, setFloatingLogOpen] = useState(false);
   const [peek, setPeek] = useState(false);
+
+  const askAttack = onChangeAskAttack ? (askAttackProp ?? false) : localAskAttack;
+  const aim = onChangeAim ? (aimProp ?? true) : localAim;
+
+  const setAskAttack = useCallback(
+    (next: boolean | ((prev: boolean) => boolean)) => {
+      const value = typeof next === "function" ? next(askAttack) : next;
+      if (onChangeAskAttack) {
+        onChangeAskAttack(value);
+      } else {
+        setLocalAskAttack(value);
+      }
+    },
+    [askAttack, onChangeAskAttack],
+  );
+
+  const setAim = useCallback(
+    (next: boolean | ((prev: boolean) => boolean)) => {
+      const value = typeof next === "function" ? next(aim) : next;
+      if (onChangeAim) {
+        onChangeAim(value);
+      } else {
+        setLocalAim(value);
+      }
+    },
+    [aim, onChangeAim],
+  );
   const [peekSummary, setPeekSummary] = useState("选择中");
   const [sidebarTab, setSidebarTab] = useState<"detail" | "log">("detail");
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
@@ -170,13 +218,21 @@ export function useBattleInteraction({
     promptMeta?.transferTo,
   ]);
 
-  const gesture = useBattleGesture(isMobile, obsVersion, seat, dragSensitivity, playableHandRefs);
+  const gesture = useBattleGesture(
+    isMobile,
+    obsVersion,
+    seat,
+    dragSensitivity,
+    playableHandRefs,
+    onInspectFieldEntity,
+  );
   const { drag } = gesture;
+  const zoomOpen = Boolean(zoomCard || zoomCollection);
 
   // Escape closes dismissible inspector / sub-modes / popovers (never mandatory engine prompts)
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || zoomCard) return;
+      if (event.key !== "Escape" || zoomOpen) return;
       gesture.cancel();
       if (zoneModal) {
         setZoneModal(null);
@@ -188,6 +244,10 @@ export function useBattleInteraction({
       }
       if (confirmAttack) {
         setConfirmAttack(null);
+        return;
+      }
+      if (floatingLogOpen) {
+        setFloatingLogOpen(false);
         return;
       }
       if (peek) {
@@ -209,10 +269,11 @@ export function useBattleInteraction({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [
-    zoomCard,
+    zoomOpen,
     zoneModal,
     system,
     confirmAttack,
+    floatingLogOpen,
     peek,
     costTrayCardRef,
     mode.kind,
@@ -229,7 +290,7 @@ export function useBattleInteraction({
         event.key === "Tab" &&
         !event.altKey &&
         !event.ctrlKey &&
-        !zoomCard &&
+        !zoomOpen &&
         !(event.target instanceof HTMLInputElement)
       ) {
         event.preventDefault();
@@ -238,7 +299,7 @@ export function useBattleInteraction({
     };
     window.addEventListener("keydown", toggle);
     return () => window.removeEventListener("keydown", toggle);
-  }, [canPeek, zoomCard]);
+  }, [canPeek, zoomOpen]);
 
   const activeHandRef = drag?.ref ?? (selected?.kind === "hand" ? selected.ref : null);
   const validFieldTargets = useMemo(
@@ -840,6 +901,8 @@ export function useBattleInteraction({
     setHoverPrint,
     logFilter,
     setLogFilter,
+    floatingLogOpen,
+    setFloatingLogOpen,
     peek,
     setPeek,
     canPeek,

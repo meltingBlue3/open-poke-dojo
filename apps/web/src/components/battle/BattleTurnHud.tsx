@@ -1,7 +1,84 @@
+import { useEffect, useState } from "react";
 import type { SeatId } from "@open-poke-dojo/engine";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { TrainerAvatar, UiIcon, type AvatarAttribute } from "@open-poke-dojo/ui";
+import { formatClock, type BattleTimerDisplay } from "../../hooks/useBattleTimers";
 import { getTurnQuotaItems, type BattlePlayerView } from "./battleTypes";
+
+export function resolvePlayerAvatarAttribute({
+  side,
+  rowSeat,
+  accountAvatar,
+  isSoloMirror,
+}: {
+  side: "self" | "opp";
+  rowSeat: SeatId;
+  accountAvatar: AvatarAttribute;
+  isSoloMirror: boolean;
+}): AvatarAttribute {
+  if (isSoloMirror) {
+    if (rowSeat === "A") return accountAvatar;
+    return accountAvatar === "water" ? "fire" : "water";
+  }
+  if (side === "self") return accountAvatar;
+  return accountAvatar === "psychic" ? "water" : "psychic";
+}
+
+export interface BattleTimerPillProps {
+  timers: BattleTimerDisplay;
+  seat: SeatId;
+  oppSeat: SeatId;
+  isSpectator: boolean;
+  compact?: boolean;
+}
+
+export function BattleTimerPill({
+  timers,
+  seat,
+  oppSeat,
+  isSpectator,
+  compact = false,
+}: BattleTimerPillProps) {
+  const selfSec = timers[seat];
+  const oppSec = timers[oppSeat];
+  const selfTicking = timers.tickingSeat === seat;
+  const oppTicking = timers.tickingSeat === oppSeat;
+  const selfLow = selfSec < 60;
+  const oppLow = oppSec < 60;
+  const selfLabel = isSpectator ? "A" : "我";
+  const oppLabel = isSpectator ? "B" : "敌";
+
+  return (
+    <div
+      className={`battle-timer-pill ${compact ? "compact" : ""}`.trim()}
+      data-testid="battle-timers"
+      aria-label="双方对局计时"
+    >
+      <UiIcon name="clock" size={compact ? 11 : 12} className="timer-clock-ico" />
+      <span
+        className={`timer-seg ${selfTicking ? "ticking" : ""} ${selfLow ? "low" : ""}`.trim()}
+        data-timer-side="self"
+        data-ticking={selfTicking ? "true" : "false"}
+        data-low={selfLow ? "true" : "false"}
+      >
+        <em>{selfLabel}</em>
+        <b>{formatClock(selfSec)}</b>
+      </span>
+      <span className="timer-sep" aria-hidden="true">
+        /
+      </span>
+      <span
+        className={`timer-seg ${oppTicking ? "ticking" : ""} ${oppLow ? "low" : ""}`.trim()}
+        data-timer-side="opp"
+        data-ticking={oppTicking ? "true" : "false"}
+        data-low={oppLow ? "true" : "false"}
+      >
+        <em>{oppLabel}</em>
+        <b>{formatClock(oppSec)}</b>
+      </span>
+    </div>
+  );
+}
 
 export interface TurnQuotaStripProps {
   selfPlayer: BattlePlayerView;
@@ -19,21 +96,62 @@ export function TurnQuotaStrip({
   isMobile,
 }: TurnQuotaStripProps) {
   const items = getTurnQuotaItems(selfPlayer, view, seat, isMyTurn, isMobile);
+  const [activeTipId, setActiveTipId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isMobile || !activeTipId) return;
+    const timer = window.setTimeout(() => setActiveTipId(null), 2400);
+    return () => window.clearTimeout(timer);
+  }, [isMobile, activeTipId]);
+
+  const activeTipItem = isMobile && activeTipId ? items.find((i) => i.id === activeTipId) : null;
+
   return (
     <div className="action-strip" data-testid="turn-quota-strip" aria-label="本回合一次性额度">
-      {items.map((item) => (
-        <span
-          key={item.id}
-          title={item.title}
-          data-testid={`quota-${item.id}`}
-          data-quota-status={item.status}
-          className={`quota-pill ${item.status}`}
+      {activeTipItem && (
+        <div
+          className="mobile-quota-tip"
+          data-testid="mobile-quota-tip"
+          role="status"
+          onClick={() => setActiveTipId(null)}
         >
-          {item.status === "used" && <UiIcon name="check" size={10} strokeWidth={2.6} />}
-          {item.status === "blocked" && <UiIcon name="lock" size={10} strokeWidth={2.4} />}
-          <span>{item.label}</span>
-        </span>
-      ))}
+          {activeTipItem.title}
+        </div>
+      )}
+      {items.map((item) =>
+        isMobile ? (
+          <button
+            key={item.id}
+            type="button"
+            title={item.title}
+            aria-label={item.title}
+            aria-pressed={activeTipId === item.id}
+            data-testid={`quota-${item.id}`}
+            data-quota-status={item.status}
+            className={`quota-pill ${item.status} ${activeTipId === item.id ? "tip-open" : ""}`.trim()}
+            onClick={(e) => {
+              e.stopPropagation();
+              setActiveTipId((prev) => (prev === item.id ? null : item.id));
+            }}
+          >
+            {item.status === "used" && <UiIcon name="check" size={9} strokeWidth={2.6} />}
+            {item.status === "blocked" && <UiIcon name="lock" size={9} strokeWidth={2.4} />}
+            <span>{item.label}</span>
+          </button>
+        ) : (
+          <span
+            key={item.id}
+            title={item.title}
+            data-testid={`quota-${item.id}`}
+            data-quota-status={item.status}
+            className={`quota-pill ${item.status}`}
+          >
+            {item.status === "used" && <UiIcon name="check" size={10} strokeWidth={2.6} />}
+            {item.status === "blocked" && <UiIcon name="lock" size={10} strokeWidth={2.4} />}
+            <span>{item.label}</span>
+          </span>
+        ),
+      )}
     </div>
   );
 }
@@ -75,6 +193,7 @@ export interface PlayerStatusListProps {
   oppPlayer: BattlePlayerView;
   currentTurnSeat: SeatId | null;
   accountAvatar: AvatarAttribute;
+  isSoloMirror?: boolean;
 }
 
 export function PlayerStatusList({
@@ -87,6 +206,7 @@ export function PlayerStatusList({
   oppPlayer,
   currentTurnSeat,
   accountAvatar,
+  isSoloMirror = false,
 }: PlayerStatusListProps) {
   const rows: {
     side: "opp" | "self";
@@ -106,7 +226,12 @@ export function PlayerStatusList({
           <div key={side} className="seat-info">
             <TrainerAvatar
               size={isMobile ? 30 : 34}
-              attribute={rowSeat === "A" ? accountAvatar : "psychic"}
+              attribute={resolvePlayerAvatarAttribute({
+                side,
+                rowSeat,
+                accountAvatar,
+                isSoloMirror,
+              })}
               activeTurn={currentTurnSeat === rowSeat}
             />
             <div className="seat-info-text">
@@ -146,6 +271,7 @@ export interface SoloMirrorBarProps {
   commandPending: boolean;
   autoSwitch: boolean;
   isMobile: boolean;
+  compact?: boolean;
   onSelectSeat: (seat: SeatId) => void;
   onToggleAutoSwitch: (next: boolean) => void;
 }
@@ -158,17 +284,22 @@ export function SoloMirrorBar({
   commandPending,
   autoSwitch,
   isMobile,
+  compact = false,
   onSelectSeat,
   onToggleAutoSwitch,
 }: SoloMirrorBarProps) {
   const oppSeat: SeatId = seat === "A" ? "B" : "A";
+  const tight = isMobile || compact;
   const seats: { id: SeatId; label: string }[] = [
-    { id: "A", label: isMobile ? "席位 A" : `A · ${seatAName}` },
-    { id: "B", label: isMobile ? "席位 B" : `B · ${seatBName}` },
+    { id: "A", label: tight ? "席位 A" : `A · ${seatAName}` },
+    { id: "B", label: tight ? "席位 B" : `B · ${seatBName}` },
   ];
 
   return (
-    <div className="solo-mirror-bar" data-testid="solo-mirror-bar">
+    <div
+      className={`solo-mirror-bar ${compact ? "compact" : ""}`.trim()}
+      data-testid="solo-mirror-bar"
+    >
       <div className="solo-seat-tabs" role="group" aria-label="双边试牌视角切换">
         {seats.map((item) => {
           const active = item.id === seat;
@@ -198,7 +329,7 @@ export function SoloMirrorBar({
           checked={autoSwitch}
           onChange={(e) => onToggleAutoSwitch(e.target.checked)}
         />
-        <span>{isMobile ? "自动切" : "自动切视角"}</span>
+        <span>{tight ? "自动切" : "自动切视角"}</span>
       </label>
     </div>
   );

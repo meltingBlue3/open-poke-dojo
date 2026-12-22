@@ -1,5 +1,5 @@
 import { Emblem, MobileStatus } from "./Brand";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { CardZoomModal, TrainerAvatar, UiIcon, type UiIconName } from "@open-poke-dojo/ui";
 import { useDojoStore, type AppRoute } from "../services/dojoStore";
 import { useIsMobile } from "../hooks/useViewport";
@@ -37,6 +37,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   const openLobbyWithMode = useDojoStore((s) => s.openLobbyWithMode);
   const zoomCard = useDojoStore((s) => s.zoomCard);
   const setZoomCard = useDojoStore((s) => s.setZoomCard);
+  const zoomCollection = useDojoStore((s) => s.zoomCollection);
+  const setZoomCollection = useDojoStore((s) => s.setZoomCollection);
+  const handleCloseZoom = useCallback(() => {
+    setZoomCard(null);
+    setZoomCollection(null);
+  }, [setZoomCard, setZoomCollection]);
   const toastMessage = useDojoStore((s) => s.toastMessage);
   const clearToast = useDojoStore((s) => s.clearToast);
   const showToast = useDojoStore((s) => s.showToast);
@@ -527,7 +533,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       {/* Global 3D Card Zoom Modal */}
-      <CardZoomModal card={zoomCard} onClose={() => setZoomCard(null)}>
+      <CardZoomModal card={zoomCard} collection={zoomCollection} onClose={handleCloseZoom}>
         {route === "gallery" && zoomCard && currentDeck && (
           <button
             className="btn btn-y"

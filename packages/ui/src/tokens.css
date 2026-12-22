@@ -235,44 +235,405 @@
 
 .opd-field-hud {
   position: absolute;
-  bottom: 0;
+  bottom: 4px;
   left: 4%;
   right: 4%;
+  z-index: 6;
   pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+.opd-field-hud.has-attachments {
+  bottom: -8px;
+}
+.opd-field-hud.is-compact {
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  gap: 1.5px;
+}
+.opd-field-hud.is-compact.has-attachments {
+  bottom: -6px;
+}
+.opd-hp-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(15, 25, 45, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  box-shadow: 0 1px 4px rgba(15, 25, 45, 0.52);
+  overflow: hidden;
+  box-sizing: content-box;
+}
+.opd-hp-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+.opd-current-hp {
+  align-self: flex-end;
+  border-radius: 6px;
+  padding: 1px 5px;
+  background: rgba(20, 32, 58, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 2px 6px rgba(15, 25, 45, 0.44);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.opd-field-hud.is-compact .opd-current-hp {
+  align-self: center;
+  border-radius: 999px;
+  padding: 1px 4.5px;
+  font-size: 10px;
+  line-height: 1.15;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: rgba(20, 32, 58, 0.92);
 }
 .opd-attachments {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translate(-50%, -35%);
-  display: flex;
+  align-self: center;
+  display: inline-flex;
   align-items: center;
-  filter: drop-shadow(0 1px 2px #17274855);
+  justify-content: center;
+  min-height: 15px;
+  filter: drop-shadow(0 1px 2px rgba(15, 25, 45, 0.48));
+}
+.opd-field-hud.is-compact .opd-attachments {
+  min-height: 11px;
 }
 .opd-attachments svg {
   border-radius: 50%;
-  outline: 1px solid white;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1.2px rgba(255, 255, 255, 0.94);
+}
+.opd-attachments svg + svg {
+  margin-left: -2px;
+}
+.opd-field-hud.is-compact .opd-attachments svg + svg {
+  margin-left: -1.5px;
 }
 .opd-attachments span {
-  font-size: 10px;
-  background: var(--navy);
-  color: white;
-  border-radius: 6px;
+  margin-left: 2px;
+  font-size: 9.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: rgba(20, 32, 58, 0.92);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
   white-space: nowrap;
-  padding: 1px 3px;
+  padding: 0 4px;
+  line-height: 1.3;
+}
+.opd-field-hud.is-compact .opd-attachments span {
+  margin-left: 1px;
+  font-size: 8px;
+  padding: 0 3px;
+  line-height: 1.25;
 }
 
-.opd-current-hp {
-  position: absolute;
-  bottom: 4px;
-  right: 0;
-  border-radius: 5px;
-  padding: 1px 4px;
-  background: #1b2a4ae0;
-  color: white;
-  font-size: 11px;
+/* CardZoomModal collection gallery layout */
+.opd-zoom-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background-color: rgba(15, 25, 45, 0.74);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 20px;
+  box-sizing: border-box;
+  font-family: var(--font-sans);
+}
+.opd-zoom-backdrop.is-collection {
+  gap: 10px;
+  padding: 12px 14px;
+  height: 100dvh;
+  overflow: hidden;
+}
+.opd-zoom-header {
+  width: min(94vw, 520px);
+  background: rgba(17, 27, 48, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  border-radius: 14px;
+  padding: 9px 14px;
+  color: #ffffff;
+  box-shadow: 0 12px 30px rgba(8, 16, 36, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+.opd-zoom-header-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.opd-zoom-title {
+  margin: 0;
+  font-size: 15px;
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.25;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.opd-zoom-subtitle {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(226, 234, 248, 0.82);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.opd-zoom-header-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.opd-zoom-role-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+.opd-zoom-role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.opd-zoom-role-pill.group-pokemon {
+  background: rgba(47, 128, 237, 0.28);
+  border-color: rgba(147, 197, 253, 0.55);
+  color: #dbeafe;
+}
+.opd-zoom-role-pill.group-base {
+  background: rgba(46, 204, 154, 0.24);
+  border-color: rgba(110, 231, 183, 0.52);
+  color: #d1fae5;
+}
+.opd-zoom-role-pill.group-tool {
+  background: rgba(148, 86, 184, 0.34);
+  border-color: rgba(216, 180, 254, 0.55);
+  color: #f3e8ff;
+}
+.opd-zoom-role-pill.group-tool.is-dimmed {
+  background: rgba(99, 112, 140, 0.36);
+  border-color: rgba(154, 165, 188, 0.5);
+  color: #e2e8f0;
+}
+.opd-zoom-role-pill.group-energy {
+  background: rgba(255, 201, 60, 0.24);
+  border-color: rgba(253, 230, 138, 0.58);
+  color: #fef3c7;
+}
+.opd-zoom-role-badge {
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(15, 25, 45, 0.45);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.opd-zoom-active-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(241, 245, 255, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.opd-zoom-counter {
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: rgba(226, 234, 248, 0.92);
+  background: rgba(255, 255, 255, 0.12);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.opd-zoom-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  max-width: min(96vw, 520px);
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.opd-zoom-card-wrap {
+  perspective: 1100px;
+  touch-action: none;
+  width: min(82vw, 330px, 51dvh);
+  flex-shrink: 0;
+}
+.opd-zoom-card-wrap.is-collection-single {
+  width: min(82vw, 320px, calc((100dvh - 180px) / 1.3967));
+}
+.opd-zoom-card-wrap.is-collection-multi {
+  touch-action: pan-y;
+  width: max(156px, min(calc(100vw - 120px), 310px, calc((100dvh - 280px) / 1.3967)));
+}
+.opd-zoom-nav-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 9999px;
+  background: rgba(17, 27, 48, 0.8);
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 8px 20px rgba(8, 16, 36, 0.38);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+.opd-zoom-nav-btn:hover {
+  background: rgba(47, 128, 237, 0.88);
+  border-color: rgba(255, 255, 255, 0.72);
+  transform: scale(1.05);
+}
+.opd-zoom-nav-btn:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.opd-zoom-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  max-width: min(94vw, 560px);
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgba(17, 27, 48, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+.opd-zoom-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 9px;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(226, 234, 248, 0.88);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    transform 0.15s ease;
+}
+.opd-zoom-thumb:hover {
+  border-color: rgba(147, 197, 253, 0.65);
+  background: rgba(255, 255, 255, 0.12);
+}
+.opd-zoom-thumb.is-active {
+  border-color: var(--blue);
+  background: rgba(47, 128, 237, 0.24);
+  box-shadow: 0 0 0 2px rgba(47, 128, 237, 0.35);
+  color: #ffffff;
+}
+.opd-zoom-thumb:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 1px;
+}
+.opd-zoom-thumb-label {
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+  max-width: 58px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.opd-zoom-close-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.94);
+  color: var(--navy);
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 8px 20px rgba(15, 25, 45, 0.3);
+}
+.opd-zoom-backdrop.is-collection .opd-zoom-close-btn {
+  width: 40px;
+  height: 40px;
+}
+@media (max-width: 600px) {
+  .opd-zoom-backdrop.is-collection {
+    gap: 8px;
+    padding: 10px 10px;
+  }
+  .opd-zoom-header {
+    padding: 7px 11px;
+    gap: 4px;
+    border-radius: 12px;
+  }
+  .opd-zoom-title {
+    font-size: 14px;
+  }
+  .opd-zoom-subtitle {
+    font-size: 11px;
+  }
+  .opd-zoom-stage {
+    gap: 8px;
+  }
+  .opd-zoom-nav-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .opd-zoom-card-wrap.is-collection-multi {
+    width: max(148px, min(calc(100vw - 104px), 280px, calc((100dvh - 256px) / 1.3967)));
+  }
+  .opd-zoom-strip {
+    padding: 6px 8px;
+    gap: 6px;
+  }
 }
 
 /* Evolution stack peek behind evolved Pokemon */

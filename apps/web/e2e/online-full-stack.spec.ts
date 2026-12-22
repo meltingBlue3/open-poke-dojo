@@ -255,7 +255,7 @@ test.describe("Open Poke Dojo Full-Stack Real-Time E2E (Fastify + Socket.IO + Em
       // 10. Player A concedes -> players get personal results & spectator gets neutral spectator result
       if (isMobile) {
         await pageA.getByTestId("mobile-battle-drawer-btn").click();
-        await pageA.getByRole("button", { name: "结算" }).click();
+        await pageA.getByTestId("mobile-sheet-concede-btn").click();
       } else {
         await pageA.getByTestId("concede-btn").click();
       }

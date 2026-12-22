@@ -247,12 +247,31 @@ export function BattleInspectorPanel({
     );
   }
 
-  // Default to inspecting own Active Pokémon rather than an empty "选择卡牌" link
+  // Default to inspecting own Active Pokémon, or show a helpful fallback when Active is empty (KO promote)
   if (!selected) {
     const activeEntity = asLiveEntity(selfPlayer.active);
     const activeCard = activeEntity ? catalog[activeEntity.print] : null;
-    if (!activeCard) return null;
-    return renderFieldInspector(activeCard, activeEntity, "self", 0);
+    if (activeCard) {
+      return renderFieldInspector(activeCard, activeEntity, "self", 0);
+    }
+    const oppActiveEntity = asLiveEntity(oppPlayer.active);
+    const oppActiveCard = oppActiveEntity ? catalog[oppActiveEntity.print] : null;
+    return (
+      <div className="inspector-stack" data-testid="inspector-empty-active">
+        <div className="inspector-empty-active-card">
+          <div className="inspector-empty-active-hd">
+            <UiIcon name="swap" size={14} />
+            <strong>我方战斗场空位</strong>
+          </div>
+          <p>
+            {isSpectator
+              ? "战斗宝可梦已离场，等待选手从备战区推上宝可梦。"
+              : "我方战斗场空位，请从备战区推上宝可梦。"}
+          </p>
+        </div>
+        {oppActiveCard && renderFieldInspector(oppActiveCard, oppActiveEntity, "opp", 0)}
+      </div>
+    );
   }
 
   const card = catalog[selected.printId];

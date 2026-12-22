@@ -40,6 +40,9 @@ export interface BattleFieldCardProps {
   damageFloat?: DamageFloatBadge | null;
   onClick: () => void;
   onZoomCard?: ((card: CardPresentation) => void) | undefined;
+  onInspectEntity?:
+    | ((owner: "self" | "opp", slot: number, focusPrintId?: number, isToolPeek?: boolean) => void)
+    | undefined;
   onHoverChange?: ((hovering: boolean) => void) | undefined;
 }
 
@@ -63,6 +66,7 @@ export function BattleFieldCard({
   damageFloat = null,
   onClick,
   onZoomCard,
+  onInspectEntity,
   onHoverChange,
 }: BattleFieldCardProps) {
   const compactBench = isMobile && slot > 0;
@@ -119,7 +123,11 @@ export function BattleFieldCard({
           aria-label={`查看附着道具 · ${primaryToolCard.name}`}
           onClick={(e) => {
             e.stopPropagation();
-            onZoomCard?.(primaryToolCard);
+            if (onInspectEntity) {
+              onInspectEntity(owner, slot, primaryToolCard.printId, true);
+            } else {
+              onZoomCard?.(primaryToolCard);
+            }
           }}
         >
           <CardFace card={primaryToolCard} width="100%" density="micro" dimmed={toolsSuppressed} />

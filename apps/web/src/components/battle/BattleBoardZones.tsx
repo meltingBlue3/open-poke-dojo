@@ -1,10 +1,26 @@
-import type { ReactNode } from "react";
-import type { Action } from "@open-poke-dojo/engine";
-import { CardBackSvg, CardFace, UiIcon, type CardPresentation } from "@open-poke-dojo/ui";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
+import type { Action, SeatId } from "@open-poke-dojo/engine";
+import {
+  CardBackSvg,
+  CardFace,
+  TrainerAvatar,
+  UiIcon,
+  type AvatarAttribute,
+  type CardPresentation,
+} from "@open-poke-dojo/ui";
+import type { BattleTimerDisplay } from "../../hooks/useBattleTimers";
 import type { BattleLogEntry } from "../../services/matchView";
 import type { BattleCatalog } from "../../utils/battleHud";
 import { BattleFieldCard, type DamageFloatBadge } from "./BattleFieldCard";
 import { BattleLogSection } from "./BattleInspectorPanel";
+import { BattleTimerPill, PlayerLockBadge, resolvePlayerAvatarAttribute } from "./BattleTurnHud";
 import {
   asLiveEntity,
   describeActionKind,
@@ -50,7 +66,7 @@ export function BattlePiles({
       <div className="table-piles" data-count={player.deck}>
         <div className="pile-stack">
           <TableBack backId={backId} width={pileW} />
-          <span>{player.deck}</span>
+          <span>牌库 {player.deck}</span>
         </div>
         <button
           type="button"
@@ -62,7 +78,7 @@ export function BattlePiles({
           onClick={() => onOpenZoneModal({ title: name + " 弃牌堆", prints: player.discard })}
         >
           {lastCard && <CardFace card={lastCard} width="100%" density="micro" />}
-          <span>弃 {player.discard.length}</span>
+          <span>弃牌 {player.discard.length}</span>
         </button>
       </div>
       <button
@@ -105,6 +121,7 @@ export function BattleCenterSeam({
   isMobile,
   isSpectator,
   mobileGuideBanner,
+  dividerColor,
   stadiumCard,
   toolsSuppressed,
   useStadium,
@@ -116,6 +133,7 @@ export function BattleCenterSeam({
   isMobile: boolean;
   isSpectator: boolean;
   mobileGuideBanner: ReactNode;
+  dividerColor?: string | undefined;
   stadiumCard: CardPresentation | undefined;
   toolsSuppressed: boolean;
   useStadium: Action | undefined;
@@ -128,23 +146,47 @@ export function BattleCenterSeam({
     <div
       className={`table-mid ${mobileGuideBanner ? "has-mobile-guide" : ""}`.trim()}
       data-has-spectator={isSpectator ? "true" : "false"}
+      style={dividerColor ? ({ "--playmat-divider": dividerColor } as CSSProperties) : undefined}
     >
       {mobileGuideBanner ? (
-        mobileGuideBanner
+        <>
+          {isMobile && stadiumCard && (
+            <button
+              type="button"
+              className={`mobile-guide-stadium-chip ${useStadium ? "can-abi" : ""}`.trim()}
+              data-testid="mobile-guide-stadium-chip"
+              aria-label={`查看竞技场 · ${stadiumCard.name}`}
+              title={
+                toolsSuppressed
+                  ? `${stadiumCard.name}（道具失效）`
+                  : `查看竞技场 · ${stadiumCard.name}`
+              }
+              onClick={() => onSelectStadium(stadiumCard)}
+            >
+              <UiIcon
+                name={toolsSuppressed ? "lock" : useStadium ? "sparkles" : "layers"}
+                size={12}
+              />
+              <span>{stadiumCard.name}</span>
+            </button>
+          )}
+          {mobileGuideBanner}
+        </>
       ) : (
         <>
-          {stadiumCard && (
+          {stadiumCard ? (
             <div className="table-stadium">
               <button
                 type="button"
                 className={`table-stadium-card ${useStadium ? "can-abi" : ""}`.trim()}
                 aria-label={`查看竞技场 · ${stadiumCard.name}`}
+                title={stadiumCard.name}
                 onClick={() => onSelectStadium(stadiumCard)}
               >
                 {isMobile ? (
                   <>
                     {useStadium && <UiIcon name="sparkles" size={11} />}
-                    <span>{stadiumCard.name}</span>
+                    <span className="table-stadium-name">{stadiumCard.name}</span>
                   </>
                 ) : (
                   <>
@@ -158,9 +200,14 @@ export function BattleCenterSeam({
                 )}
               </button>
               {toolsSuppressed && (
-                <span className="table-tool-lock" data-testid="tools-suppressed">
+                <span
+                  className="table-tool-lock"
+                  data-testid="tools-suppressed"
+                  title="双方场上宝可梦道具效果失效"
+                  aria-label="道具失效"
+                >
                   <UiIcon name="lock" size={10} />
-                  道具失效
+                  {!isMobile && "道具失效"}
                 </span>
               )}
               {useStadium && (
@@ -175,6 +222,8 @@ export function BattleCenterSeam({
                 </button>
               )}
             </div>
+          ) : (
+            isMobile && !isSpectator && <div className="mobile-mid-spacer" aria-hidden="true" />
           )}
           {turnBadge}
         </>
@@ -225,10 +274,56 @@ export function BattleHandTray({
 }) {
   const candyMode = mode.kind === "candy" ? mode : null;
   const inCandyStage2Step = candyMode !== null && candyMode.targetSlot !== null;
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const [scrollEdges, setScrollEdges] = useState({ left: false, right: false });
+
+  const syncScrollEdges = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    const left = el.scrollLeft > 4;
+    const right = maxScroll > 4 && el.scrollLeft < maxScroll - 4;
+    setScrollEdges((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
+  }, []);
+
+  useEffect(() => {
+    syncScrollEdges();
+    const el = scrollRef.current;
+    if (!el) return;
+    el.addEventListener("scroll", syncScrollEdges, { passive: true });
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncScrollEdges) : null;
+    ro?.observe(el);
+    if (el.firstElementChild) ro?.observe(el.firstElementChild);
+    window.addEventListener("resize", syncScrollEdges);
+    return () => {
+      el.removeEventListener("scroll", syncScrollEdges);
+      ro?.disconnect();
+      window.removeEventListener("resize", syncScrollEdges);
+    };
+  }, [syncScrollEdges, selfPlayer.handCount, handW, handStep]);
+
+  const scrollHandBy = (direction: -1 | 1) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollBy({ left: direction * Math.max(180, handW * 2), behavior: "smooth" });
+  };
 
   return (
-    <div className="table-hand">
-      <div data-testid="player-hand" className="hand-scroll">
+    <div
+      className={`table-hand ${scrollEdges.left ? "can-scroll-left" : ""} ${scrollEdges.right ? "can-scroll-right" : ""}`.trim()}
+    >
+      {!isMobile && scrollEdges.left && (
+        <button
+          type="button"
+          className="hand-scroll-btn left"
+          data-testid="hand-scroll-left-btn"
+          aria-label="向左滚动手牌"
+          onClick={() => scrollHandBy(-1)}
+        >
+          <UiIcon name="chevron-left" size={16} />
+        </button>
+      )}
+      <div ref={scrollRef} data-testid="player-hand" className="hand-scroll">
         <div className="hand-track">
           {isSpectator || selfPlayer.hand === null
             ? Array.from({ length: selfPlayer.handCount }).map((_, idx) => (
@@ -281,6 +376,17 @@ export function BattleHandTray({
               })}
         </div>
       </div>
+      {!isMobile && scrollEdges.right && (
+        <button
+          type="button"
+          className="hand-scroll-btn right"
+          data-testid="hand-scroll-right-btn"
+          aria-label="向右滚动手牌"
+          onClick={() => scrollHandBy(1)}
+        >
+          <UiIcon name="chevron-right" size={16} />
+        </button>
+      )}
     </div>
   );
 }
@@ -354,6 +460,7 @@ export function BattleBenchRow({
   damageFloats,
   onClickSlot,
   onZoomCard,
+  onInspectEntity,
   onHoverSlot,
 }: {
   owner: "self" | "opp";
@@ -366,10 +473,13 @@ export function BattleBenchRow({
   damageFloats: Record<string, DamageFloatBadge>;
   onClickSlot: (slot: number, printId: number) => void;
   onZoomCard: (card: CardPresentation) => void;
+  onInspectEntity?:
+    | ((owner: "self" | "opp", slot: number, focusPrintId?: number, isToolPeek?: boolean) => void)
+    | undefined;
   onHoverSlot?: ((slot: number, hovering: boolean) => void) | undefined;
 }) {
   return (
-    <div className="table-bench">
+    <div className="table-bench" data-dense-bench={bench.length > 5 ? "true" : "false"}>
       {bench.map((mon, idx) => {
         const live = asLiveEntity(mon);
         const entry = live ? catalog[live.print] : undefined;
@@ -390,6 +500,7 @@ export function BattleBenchRow({
             damageFloat={damageFloats[`${owner}:${slot}`] ?? null}
             onClick={() => onClickSlot(slot, live.print)}
             onZoomCard={onZoomCard}
+            onInspectEntity={onInspectEntity}
             onHoverChange={onHoverSlot ? (hovering) => onHoverSlot(slot, hovering) : undefined}
           />
         );
@@ -414,6 +525,7 @@ export function BattleRightSidebar({
   catalog,
   onChangeLogFilter,
   onRequestConcede,
+  onCollapseSidebar,
   onZoomCard,
 }: {
   sidebarWidth: number;
@@ -428,6 +540,7 @@ export function BattleRightSidebar({
   catalog: BattleCatalog;
   onChangeLogFilter: (next: string) => void;
   onRequestConcede: () => void;
+  onCollapseSidebar?: (() => void) | undefined;
   onZoomCard: (card: CardPresentation) => void;
 }) {
   return (
@@ -441,21 +554,25 @@ export function BattleRightSidebar({
         {!isSpectator && (
           <button
             type="button"
+            className="battle-tool-icon-btn concede"
             data-testid="concede-btn"
-            title="结束并结算"
-            aria-label="结束并结算"
+            title="投降"
+            aria-label="投降"
             onClick={onRequestConcede}
           >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              fill="none"
-              strokeWidth="2"
-            >
-              <path d="M5 22V3h14l-3 5 3 5H5" />
-            </svg>
+            <UiIcon name="flag" size={15} />
+          </button>
+        )}
+        {onCollapseSidebar && (
+          <button
+            type="button"
+            className="battle-tool-icon-btn"
+            data-testid="collapse-sidebar-btn"
+            title="收起侧边栏（纯净战斗场）"
+            aria-label="收起侧边栏"
+            onClick={onCollapseSidebar}
+          >
+            <UiIcon name="panel-right-close" size={15} />
           </button>
         )}
       </div>
@@ -473,6 +590,215 @@ export function BattleRightSidebar({
         />
       </section>
     </aside>
+  );
+}
+
+export function BattleCollapsedChrome({
+  isSpectator,
+  isSoloMirror,
+  seat,
+  oppSeat,
+  selfName,
+  oppName,
+  selfPlayer,
+  oppPlayer,
+  currentTurnSeat,
+  accountAvatar,
+  timers,
+  soloBar,
+  quotaStrip,
+  floatingLogOpen,
+  logs,
+  logFilter,
+  catalog,
+  onExpandSidebar,
+  onToggleFloatingLog,
+  onCloseFloatingLog,
+  onOpenSettings,
+  onLeaveBattle,
+  onRequestConcede,
+  onChangeLogFilter,
+  onZoomCard,
+}: {
+  isSpectator: boolean;
+  isSoloMirror: boolean;
+  seat: SeatId;
+  oppSeat: SeatId;
+  selfName: string;
+  oppName: string;
+  selfPlayer: BattlePlayerView;
+  oppPlayer: BattlePlayerView;
+  currentTurnSeat: SeatId | null;
+  accountAvatar: AvatarAttribute;
+  timers: BattleTimerDisplay | null;
+  soloBar: ReactNode;
+  quotaStrip: ReactNode;
+  floatingLogOpen: boolean;
+  logs: readonly BattleLogEntry[];
+  logFilter: string;
+  catalog: BattleCatalog;
+  onExpandSidebar: () => void;
+  onToggleFloatingLog: () => void;
+  onCloseFloatingLog: () => void;
+  onOpenSettings: () => void;
+  onLeaveBattle: () => void;
+  onRequestConcede: () => void;
+  onChangeLogFilter: (next: string) => void;
+  onZoomCard: (card: CardPresentation) => void;
+}) {
+  const playerChips: {
+    side: "opp" | "self";
+    rowSeat: SeatId;
+    name: string;
+    player: BattlePlayerView;
+  }[] = [
+    { side: "opp", rowSeat: oppSeat, name: oppName, player: oppPlayer },
+    { side: "self", rowSeat: seat, name: selfName, player: selfPlayer },
+  ];
+
+  return (
+    <>
+      {/* Top-Left Compact Match HUD (Pure Arena Mode) */}
+      <div className="collapsed-match-hud" data-testid="collapsed-match-hud">
+        {timers && (
+          <BattleTimerPill
+            timers={timers}
+            seat={seat}
+            oppSeat={oppSeat}
+            isSpectator={isSpectator}
+            compact
+          />
+        )}
+        <div className="collapsed-players">
+          {playerChips.map(({ side, rowSeat, name, player }) => {
+            const isSelf = side === "self";
+            const prizeCount = player.prizes.filter(Boolean).length;
+            return (
+              <div
+                key={side}
+                className={`collapsed-player-chip ${currentTurnSeat === rowSeat ? "active" : ""}`.trim()}
+              >
+                <TrainerAvatar
+                  size={22}
+                  attribute={resolvePlayerAvatarAttribute({
+                    side,
+                    rowSeat,
+                    accountAvatar,
+                    isSoloMirror,
+                  })}
+                  activeTurn={currentTurnSeat === rowSeat}
+                />
+                <div className="collapsed-player-meta">
+                  <div className="collapsed-player-name-row">
+                    <b>{name}</b>
+                    <PlayerLockBadge locks={player.locks} side={side} compact />
+                  </div>
+                  <small data-testid={isSelf ? undefined : "opp-zone-counts"}>
+                    手牌 {player.handCount} · 奖赏 {prizeCount}
+                  </small>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        {soloBar && <div className="collapsed-solo-wrap">{soloBar}</div>}
+      </div>
+
+      {/* Top-Right Floating Quick Dock (Pure Arena Mode) */}
+      <div className="collapsed-battle-dock" data-testid="collapsed-battle-dock">
+        <button
+          type="button"
+          className="collapsed-dock-btn"
+          data-testid="expand-sidebar-btn"
+          title="展开侧边栏"
+          aria-label="展开侧边栏"
+          onClick={onExpandSidebar}
+        >
+          <UiIcon name="panel-right-open" size={16} />
+        </button>
+        <button
+          type="button"
+          className={`collapsed-dock-btn ${floatingLogOpen ? "active" : ""}`.trim()}
+          data-testid="collapsed-log-btn"
+          title="对局日志"
+          aria-label="对局日志"
+          aria-pressed={floatingLogOpen}
+          onClick={onToggleFloatingLog}
+        >
+          <UiIcon name="log" size={16} />
+        </button>
+        <button
+          type="button"
+          className="collapsed-dock-btn"
+          data-testid="collapsed-settings-btn"
+          title="对战设置"
+          aria-label="对战设置"
+          onClick={onOpenSettings}
+        >
+          <UiIcon name="settings" size={16} />
+        </button>
+        {!isSpectator && (
+          <button
+            type="button"
+            className="collapsed-dock-btn"
+            data-testid="battle-leave-btn"
+            title="暂离对局"
+            aria-label="暂离"
+            onClick={onLeaveBattle}
+          >
+            <UiIcon name="log-out" size={16} />
+          </button>
+        )}
+        {!isSpectator && (
+          <button
+            type="button"
+            className="collapsed-dock-btn danger"
+            data-testid="concede-btn"
+            title="投降"
+            aria-label="投降"
+            onClick={onRequestConcede}
+          >
+            <UiIcon name="flag" size={16} />
+          </button>
+        )}
+      </div>
+
+      {/* Bottom-Left Compact Turn Quota Strip (Pure Arena Mode) */}
+      <div className="collapsed-quota-wrap" data-testid="collapsed-quota-strip">
+        {quotaStrip}
+      </div>
+
+      {/* Non-Blocking Floating Battle Log Window */}
+      {floatingLogOpen && (
+        <section
+          className="floating-log-window"
+          data-testid="floating-log-window"
+          aria-label="对局日志"
+        >
+          <header className="floating-log-hd">
+            <h3>对局日志</h3>
+            <button
+              type="button"
+              className="floating-log-close"
+              data-testid="close-floating-log-btn"
+              aria-label="关闭对局日志"
+              onClick={onCloseFloatingLog}
+            >
+              <UiIcon name="close" size={14} />
+            </button>
+          </header>
+          <div className="floating-log-body table-log">
+            <BattleLogSection
+              logs={logs}
+              filter={logFilter}
+              catalog={catalog}
+              onChangeFilter={onChangeLogFilter}
+              onZoomCard={onZoomCard}
+            />
+          </div>
+        </section>
+      )}
+    </>
   );
 }
 
