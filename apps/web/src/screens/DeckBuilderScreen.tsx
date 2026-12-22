@@ -6,18 +6,15 @@ import {
   testHandStats,
   type Format,
 } from "@open-poke-dojo/cards/client";
-import {
-  CARD_CATALOG,
-  catalog as activeCatalog,
-  PRESET_DECKS,
-  sampleHand,
-} from "../services/catalog";
+import { CARD_CATALOG, catalog as activeCatalog, sampleHand } from "../services/catalog";
 import { CardBackSvg, CardFace, UiIcon, EnergyIcon, getAttributeMeta } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
 import { useCatalogQuery, useDecksQuery } from "../services/queries";
 import { useIsMobile } from "../hooks/useViewport";
 import { checkDeckLegality, formatLabel, getDeckBreakdown } from "../utils/deckHelpers";
 import { DeckCenterSubNav } from "./DecksScreen";
+import { EmptyState } from "../components/EmptyState";
+import { ImportDeckModal } from "../components/ImportDeckModal";
 
 type TestHandSession = ReturnType<typeof sampleHand>;
 
@@ -30,8 +27,8 @@ export function DeckBuilderScreen() {
 
   const { data: decks } = useDecksQuery();
   const { data: catalog } = useCatalogQuery();
-  const restoreStarterDecks = useDojoStore((s) => s.restoreStarterDecks);
-  const setRoute = useDojoStore((s) => s.setRoute);
+  const createDeck = useDojoStore((s) => s.createDeck);
+  const [importOpen, setImportOpen] = useState(false);
 
   const deck = decks.find((d) => d.id === editingDeckId) ?? decks[0] ?? null;
   const legality = deck ? checkDeckLegality(deck.cards, deck.format) : null;
@@ -72,15 +69,41 @@ export function DeckBuilderScreen() {
 
   if (!deck || !legality || !breakdown) {
     return (
-      <div style={{ padding: 32, textAlign: "center" }}>
-        <h2>暂无可编辑卡组</h2>
-        <button
-          type="button"
-          className="btn btn-y"
-          onClick={PRESET_DECKS.length ? restoreStarterDecks : () => setRoute("decks")}
+      <div style={{ padding: 0, width: "100%", margin: "0 auto" }}>
+        <header
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 10,
+            marginBottom: 20,
+          }}
         >
-          {PRESET_DECKS.length ? "恢复默认预组" : "前往卡组中心"}
-        </button>
+          <DeckCenterSubNav active="builder" />
+        </header>
+        <EmptyState
+          testId="builder-empty-state"
+          icon="cards"
+          title="还没有可编辑的卡组"
+          description="就地新建一套空白卡组开始挑卡，或粘贴 OPD2 代码立即导入。"
+          actions={[
+            {
+              label: "新建空白卡组",
+              icon: "plus",
+              testId: "builder-empty-create-btn",
+              onClick: () => createDeck("新建测试卡组", activeCatalog.formats[0]!, []),
+            },
+            {
+              label: "导入代码",
+              variant: "secondary",
+              icon: "import",
+              testId: "builder-empty-import-btn",
+              onClick: () => setImportOpen(true),
+            },
+          ]}
+        />
+        <ImportDeckModal open={importOpen} onClose={() => setImportOpen(false)} />
       </div>
     );
   }
@@ -354,7 +377,31 @@ export function DeckBuilderScreen() {
       </div>
       {/* Live Deck Cards */}
       <div style={{ maxHeight: isMobile ? "none" : "58vh", overflowY: "auto" }}>
-        {viewMode === "grid" ? (
+        {deck.cards.length === 0 ? (
+          <EmptyState
+            compact
+            testId="builder-draft-empty-state"
+            icon="plus"
+            title="当前卡组为空（0/60）"
+            description={
+              isMobile
+                ? "切换到「添加卡牌」标签，挑选宝可梦、训练家与能量。"
+                : "在左侧全卡库中点击 + 按钮，添加卡牌至 60 张。"
+            }
+            actions={
+              isMobile
+                ? [
+                    {
+                      label: "前往添加卡牌",
+                      icon: "plus",
+                      testId: "builder-mobile-goto-catalog-btn",
+                      onClick: () => setMobileTab("catalog"),
+                    },
+                  ]
+                : undefined
+            }
+          />
+        ) : viewMode === "grid" ? (
           <div
             style={{
               display: "grid",

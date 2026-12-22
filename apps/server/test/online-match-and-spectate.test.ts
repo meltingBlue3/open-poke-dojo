@@ -2,7 +2,7 @@ import { verificationProvider } from "../src/content.js";
 import { it, expect } from "vitest";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { createDojoServer } from "../src/app.js";
-import { player, pair, play, once, selection, submit, command } from "./helpers.js";
+import { player, pair, play, once, seedDeck, submit, command } from "./helpers.js";
 it("pairs online, plays setup and turns, publishes results and public replay", async () => {
   const server = await createDojoServer({ provider: await verificationProvider() });
   try {
@@ -36,13 +36,15 @@ it("enforces friend room spectator permission on sockets and HTTP", async () => 
       a = await player(server, url),
       b = await player(server, url),
       c = await player(server, url);
+    const deckA = await seedDeck(a),
+      deckB = await seedDeck(b);
     for (const spectators of [true, false]) {
       const room = once<{ roomCode: string }>(a.socket, "room:update");
-      a.socket.emit("room:create", { ...selection, spectators });
+      a.socket.emit("room:create", { deckId: deckA.id, format: deckA.format, spectators });
       const { roomCode } = await room;
       expect(roomCode).toMatch(/^\d{3}-\d{3}$/);
       const joined = once(a.socket, "room:update");
-      b.socket.emit("room:join", { roomCode, deckId: selection.deckId });
+      b.socket.emit("room:join", { roomCode, deckId: deckB.id });
       await joined;
       const ready = once(a.socket, "room:update");
       a.socket.emit("room:ready", { roomCode, ready: true });
@@ -87,6 +89,7 @@ it("hosts seat B and commits its decisions and actions", async () => {
   const server = await createDojoServer({ provider: await verificationProvider() });
   try {
     const a = await player(server, await server.listen(0));
+    const selection = { deckId: (await seedDeck(a)).id, format: "standard" };
     await a.request("matches/ai", { ...selection, seed: 42 }, "POST", 400);
     const mismatch = await server.app.inject({
       method: "POST",

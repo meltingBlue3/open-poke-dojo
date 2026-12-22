@@ -27,9 +27,6 @@ export const OnboardingStep1RequestSchema = z.strictObject({
   nickname: Id.max(24),
   avatar: AvatarAttributeSchema,
 });
-export const OnboardingStep2RequestSchema = z.strictObject({
-  deckId: Id.optional(),
-});
 export const TrainerProfileSchema = OnboardingStep1RequestSchema.extend({
   trainerId: TrainerIdSchema,
   cosmetics: CosmeticsSchema,
@@ -51,6 +48,5 @@ export const AuthResponseSchema = z.strictObject({
 export const LoginResponseSchema = AuthResponseSchema,
   RegisterResponseSchema = AuthResponseSchema,
   GuestResponseSchema = AuthResponseSchema,
-  OnboardingStep1ResponseSchema = TrainerProfileSchema,
-  OnboardingStep2ResponseSchema = TrainerProfileSchema;
+  OnboardingStep1ResponseSchema = TrainerProfileSchema;
 export type TrainerProfile = z.infer<typeof TrainerProfileSchema>;

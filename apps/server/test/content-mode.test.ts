@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { createDatabase, decks, eq, matches } from "@open-poke-dojo/database";
 import { createDojoServer } from "../src/app.js";
 import { packageProvider, verificationProvider } from "../src/content.js";
-import { api } from "./helpers.js";
+import { api, seedDeck } from "./helpers.js";
 import { sample } from "./sample.js";
 
 test("unconfigured or damaged content never falls through to verification", async () => {
@@ -25,9 +25,12 @@ test("one API isolates catalogs, checks revisions and admits just the selected d
     expect(JSON.stringify(catalog)).not.toMatch(/"effect"|definitionId|unresolvedCombinations/);
     const { token } = await publicApi("auth/guest", {}, "POST", 201);
     const owner = api(server, token);
-    const [a, b] = (await owner("decks")).sort(
-      (x: { cards: unknown[] }, y: { cards: unknown[] }) => x.cards.length - y.cards.length,
+    expect(await owner("decks")).toEqual([]);
+    const templates = [...server.provider.catalog.presets].sort(
+      (x, y) => x.cards.length - y.cards.length,
     );
+    const a = await seedDeck(owner, templates[0]!),
+      b = await seedDeck(owner, templates[1]!);
     expect(a.revision).toBe(1);
     const pick = { deckId: a.id, revision: 1 };
     const start = {
@@ -95,9 +98,11 @@ test("pending combinations stop only the affected pair", async () => {
   const server = await createDojoServer({ provider: sample("pending", false, true) });
   try {
     const owner = api(server, (await api(server)("auth/guest", {}, "POST", 201)).token);
-    const [a, b] = (await owner("decks")).sort(
-      (x: { cards: unknown[] }, y: { cards: unknown[] }) => x.cards.length - y.cards.length,
+    const templates = [...server.provider.catalog.presets].sort(
+      (x, y) => x.cards.length - y.cards.length,
     );
+    const a = await seedDeck(owner, templates[0]!),
+      b = await seedDeck(owner, templates[1]!);
     const pick = { deckId: a.id, revision: 1 };
     const start = {
       A: pick,

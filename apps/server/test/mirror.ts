@@ -2,12 +2,12 @@ import { randomUUID } from "node:crypto";
 import { expect } from "vitest";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import type { DojoServer } from "../src/app.js";
-import { api } from "./helpers.js";
+import { api, seedDeck } from "./helpers.js";
 export async function owner(server: DojoServer) {
   const { token } = await api(server)("auth/guest", {}, "POST", 201);
   const client = api(server, token);
-  const decks = await client("decks");
-  const plain = decks.find((d: { cards: unknown[] }) => d.cards.length === 2);
+  const template = server.provider.catalog.presets.find((d) => d.cards.length === 2)!;
+  const plain = await seedDeck(client, template);
   const pick = { deckId: plain.id, revision: plain.revision };
   const input = {
     requestId: randomUUID(),

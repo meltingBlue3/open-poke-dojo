@@ -46,6 +46,3 @@ export async function verificationProvider(): Promise<ContentProvider> {
     digest: digest({ content, catalog }),
   });
 }
-export function presetId(user: string, version: string, id: string) {
-  return [user, version, id].join(":");
-}

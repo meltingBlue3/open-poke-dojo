@@ -7,11 +7,13 @@ import {
   sessions,
   users,
   trainerProfiles,
-  decks,
   type DojoDatabase,
 } from "@open-poke-dojo/database";
-import { presetId, type ContentProvider } from "../content.js";
-import { TrainerProfileSchema, AuthResponseSchema } from "@open-poke-dojo/protocol";
+import {
+  AvatarAttributeSchema,
+  TrainerProfileSchema,
+  AuthResponseSchema,
+} from "@open-poke-dojo/protocol";
 import { fail } from "./failure.js";
 export { fail };
 const derive = promisify(scrypt);
@@ -29,10 +31,7 @@ export function profile(p: typeof trainerProfiles.$inferSelect, guest: boolean) 
   });
 }
 export type Identity = { userId: string; trainerId: string; nickname: string; guest: boolean };
-export function authService(
-  { db }: DojoDatabase,
-  { catalog: { presets, contentVersion, catalogNamespace } }: ContentProvider,
-) {
+export function authService({ db }: DojoDatabase) {
   async function issue(userId: string) {
     const token = randomBytes(32).toString("base64url");
     await db
@@ -86,13 +85,17 @@ export function authService(
               .toString(36)
               .toUpperCase()
               .padStart(4, "0");
+          const avatar =
+            AvatarAttributeSchema.options[randomInt(AvatarAttributeSchema.options.length)]!;
           const created = await tx
             .insert(trainerProfiles)
             .values({
               userId: id,
               trainerId,
               nickname: "Trainer " + trainerId.slice(-4),
-              avatar: "grass",
+              avatar,
+              defaultDeckId: null,
+              onboarded: false,
               cosmetics: { cardBackId: "default", coinId: "default", playmatId: "default" },
               settings: {
                 animationSpeed: 1,
@@ -106,17 +109,6 @@ export function authService(
             .onConflictDoNothing()
             .returning();
           if (!created.length) continue;
-          if (presets.length)
-            await tx.insert(decks).values(
-              presets.map((d) => ({
-                ...d,
-                id: presetId(id, contentVersion, d.id),
-                contentVersion,
-                catalogNamespace,
-                ownerUserId: id,
-                ownerTrainerId: trainerId,
-              })),
-            );
           return;
         }
         fail(503);

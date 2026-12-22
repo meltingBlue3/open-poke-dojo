@@ -1,16 +1,28 @@
 ﻿import { io, type Socket } from "socket.io-client";
 import { randomUUID } from "node:crypto";
 import { expect } from "vitest";
-import { standardPlayableContent } from "@open-poke-dojo/cards/verification";
+import { PRESET_DECKS, standardPlayableContent } from "@open-poke-dojo/cards/verification";
 import { chooseObserverInput, policyFacts } from "@open-poke-dojo/simulator";
 import {
   ClientCommandEnvelopeSchema,
   type BattleViewEnvelope,
   type BattleAck,
   type ClientCommandEnvelope,
+  type DeckRecord,
 } from "@open-poke-dojo/protocol";
 import type { DojoServer } from "../src/app.js";
-export const selection = { deckId: "deck-charizard-ex", format: "standard" };
+export async function seedDeck(
+  target: Pick<Player, "request"> | ReturnType<typeof api>,
+  preset: Pick<DeckRecord, "name" | "format" | "cards"> = PRESET_DECKS[0]!,
+): Promise<DeckRecord> {
+  const req = typeof target === "function" ? target : target.request;
+  return req(
+    "decks",
+    { name: preset.name, format: preset.format, cards: preset.cards },
+    "POST",
+    201,
+  );
+}
 export function api(server: DojoServer, token = "") {
   return async (
     path: string,
@@ -56,12 +68,19 @@ export interface Player {
   request: ReturnType<typeof api>;
   view(id: string): Promise<BattleViewEnvelope>;
 }
-export async function pair(a: Player, b: Player) {
+export async function pair(
+  a: Player,
+  b: Player,
+  selA?: { deckId: string; format: string },
+  selB?: { deckId: string; format: string },
+) {
+  const deckA = selA ?? { deckId: (await seedDeck(a)).id, format: "standard" };
+  const deckB = selB ?? { deckId: (await seedDeck(b)).id, format: "standard" };
   const match = once<{ matchId: string }>(a.socket, "queue:matched"),
     other = once(b.socket, "queue:matched");
   const initial = once(a.socket, "battle:view");
-  a.socket.emit("queue:join", selection);
-  b.socket.emit("queue:join", selection);
+  a.socket.emit("queue:join", deckA);
+  b.socket.emit("queue:join", deckB);
   const { matchId } = await match;
   await other;
   await initial;

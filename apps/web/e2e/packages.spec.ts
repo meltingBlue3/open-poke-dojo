@@ -1,6 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { completePreMatchToBattle } from "./board";
 test.use({ baseURL: "http://127.0.0.1:4174" });
+const SAMPLE_PLAIN_DECK = {
+  name: "基础验证",
+  format: "standard",
+  cards: [
+    { printId: 209, count: 1 },
+    { printId: 1, count: 59 },
+  ],
+};
 async function enter(page: Page) {
   await page.addInitScript(() =>
     localStorage.setItem(
@@ -11,11 +19,30 @@ async function enter(page: Page) {
   await page.goto("/");
   await page.getByTestId("guest-entry-btn").click();
   await page.getByTestId("onboard-nickname-input").fill("卡组测试员");
-  await page.getByTestId("onboard-next-btn").click();
-  await page.getByTestId("starter-deck-sample-plain").click();
   await page.getByTestId("onboard-finish-btn").click();
   await expect(page.getByTestId("dojo-practice-stats")).toBeVisible();
+  await expect(page.getByTestId("home-empty-decks-card")).toBeVisible();
   await expect(page.getByText("历史验证卡组")).toHaveCount(0);
+  const deckId = await page.evaluate(async (deck) => {
+    const raw = localStorage.getItem("open-poke-dojo-client-package");
+    const token = raw
+      ? (JSON.parse(raw) as { state?: { authToken?: string } }).state?.authToken
+      : null;
+    if (!token) throw Error("Missing package authToken");
+    const res = await fetch("/api/decks", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(deck),
+    });
+    if (!res.ok) throw Error(`Failed to seed package deck: ${res.status}`);
+    return ((await res.json()) as { id: string }).id;
+  }, SAMPLE_PLAIN_DECK);
+  await page.reload();
+  await expect(page.getByTestId("dojo-practice-stats")).toBeVisible();
+  return deckId;
 }
 test("packaged catalog supports ordered shares, rejects foreign codes and deals public test hands", async ({
   page,
@@ -56,14 +83,14 @@ test("packaged catalog supports ordered shares, rejects foreign codes and deals 
 test("replacing a match waits for the original concession and recovers from a failed request", async ({
   page,
 }) => {
-  await enter(page);
+  const deckId = await enter(page);
   const started: string[] = [];
   page.on("response", async (r) => {
     if (r.ok() && r.url().endsWith("/api/matches/mirror")) started.push((await r.json()).matchId);
   });
   const launch = async () => {
     await page.getByTestId("home-mode-solo_mirror").click();
-    await page.getByTestId("lobby-deck-sample-plain").click();
+    await page.getByTestId(`lobby-deck-${deckId}`).click();
     await page.getByTestId("launch-match-btn").click();
   };
   await launch();
@@ -96,7 +123,7 @@ async function submit(page: Page, id: string) {
 test("package mirror retries a lost start, resumes on reload and ends after five attacks", async ({
   page,
 }) => {
-  await enter(page);
+  const deckId = await enter(page);
   const starts: string[] = [],
     leaks: string[] = [];
   await page.route("**/api/matches/mirror", async (route) => {
@@ -121,7 +148,7 @@ test("package mirror retries a lost start, resumes on reload and ends after five
   await page.getByTestId("home-mode-solo_mirror").click();
   await expect(page.getByTestId("format-toggle-standard")).toBeVisible();
   await expect(page.getByTestId("format-toggle-expanded")).toHaveCount(0);
-  await page.getByTestId("lobby-deck-sample-plain").click();
+  await page.getByTestId(`lobby-deck-${deckId}`).click();
   await page.getByTestId("solo-focus-B").click();
   if (
     await page
@@ -131,7 +158,7 @@ test("package mirror retries a lost start, resumes on reload and ends after five
   ) {
     await page.keyboard.press("Escape");
   }
-  await page.getByTestId("lobby-deck-sample-plain").click();
+  await page.getByTestId(`lobby-deck-${deckId}`).click();
   await page.getByTestId("launch-match-btn").click();
   await completePreMatchToBattle(page, true, true);
   expect(starts).toHaveLength(2);

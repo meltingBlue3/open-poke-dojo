@@ -11,7 +11,7 @@ import { packageProvider } from "../apps/server/src/content.js";
 import { authService, Presence } from "../apps/server/src/sessions/auth.js";
 import { platform } from "../apps/server/src/persistence/platform.js";
 import { sample } from "../apps/server/test/sample.js";
-import { api } from "../apps/server/test/helpers.js";
+import { api, seedDeck } from "../apps/server/test/helpers.js";
 import { owner, play } from "../apps/server/test/mirror.js";
 
 vi.mock("node:crypto", async (importOriginal) => {
@@ -51,7 +51,7 @@ test("two hosts coalesce concurrent starts, reject intent changes and CAS the sa
   expect(a.envelope).toEqual(b.envelope);
   expect(await one.coordinator.repo.listAllActiveMatches()).toHaveLength(1);
   await peer("matches/mirror", { ...input, spectators: false }, "POST", 409);
-  const user = await authService(left, one.provider).resolve(token);
+  const user = await authService(left).resolve(token);
   const player = await platform(left, new Presence(), one.provider).playable(
     user,
     input.A.deckId,
@@ -246,7 +246,9 @@ test("the real Standard pairing recovers Ultra Ball payment and private search f
   const one = await host(left, { provider });
   const { token } = await api(one)("auth/guest", {}, "POST", 201);
   const client = api(one, token);
-  const rosters: { id: string; revision: number; name: string }[] = await client("decks");
+  const rosters = await Promise.all(
+    provider.catalog.presets.map((preset) => seedDeck(client, preset)),
+  );
   function pick(name: string) {
     const d = rosters.find((d) => d.name === name)!;
     return { deckId: d.id, revision: d.revision };

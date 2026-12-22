@@ -1,3 +1,4 @@
+import { PRESET_DECKS } from "@open-poke-dojo/cards/verification";
 import { expect, test, type Browser, type Page, type TestInfo } from "@playwright/test";
 
 const PROHIBITED_RANK_RE = /排位赛|天梯|段位|ELO|排名|积分/i;
@@ -29,15 +30,43 @@ async function assertZeroRankWording(page: Page) {
   expect(bodyText).not.toMatch(PROHIBITED_RANK_RE);
 }
 
-async function onboardAsGuest(page: Page, nickname: string) {
+async function seedCharizardDeck(page: Page): Promise<string> {
+  const preset = PRESET_DECKS[0]!;
+  const deckId = await page.evaluate(async (deck) => {
+    const raw = localStorage.getItem("open-poke-dojo-client-verification");
+    const token = raw
+      ? (JSON.parse(raw) as { state?: { authToken?: string } }).state?.authToken
+      : null;
+    if (!token) throw Error("Missing authToken");
+    const res = await fetch("/api/decks", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ name: deck.name, format: deck.format, cards: deck.cards }),
+    });
+    if (!res.ok) throw Error(`Failed to seed deck: ${res.status}`);
+    return ((await res.json()) as { id: string }).id;
+  }, preset);
+  await page.reload();
+  await expect(page.getByTestId("dojo-practice-stats")).toBeVisible();
+  return deckId;
+}
+
+async function loginGuestDirect(
+  page: Page,
+  nickname: string,
+  withDeck = false,
+): Promise<string | null> {
   await page.goto("/");
   await page.getByTestId("guest-entry-btn").click();
   await page.getByTestId("onboard-nickname-input").fill(nickname);
   await page.getByTestId("avatar-opt-fire").click();
-  await page.getByTestId("onboard-next-btn").click();
-  await page.getByTestId("starter-deck-deck-charizard-ex").click();
   await page.getByTestId("onboard-finish-btn").click();
   await expect(page.getByTestId("dojo-practice-stats")).toBeVisible();
+  if (!withDeck) return null;
+  return seedCharizardDeck(page);
 }
 
 async function stepPreMatchOnce(
@@ -138,10 +167,10 @@ test.describe("Open Poke Dojo Full-Stack Real-Time E2E (Fastify + Socket.IO + Em
     });
 
     try {
-      // 1. All 3 contexts log in as guests against the real Fastify + embedded PGlite backend
-      await onboardAsGuest(pageA, "在线房主甲");
-      await onboardAsGuest(pageB, "在线客座乙");
-      await onboardAsGuest(pageSpec, "公开观战员");
+      // 1. All 3 contexts complete 1-step avatar/nickname setup into Home; only players A & B create decks, spectator C stays at 0 decks
+      await loginGuestDirect(pageA, "在线房主甲", true);
+      await loginGuestDirect(pageB, "在线客座乙", true);
+      await loginGuestDirect(pageSpec, "公开观战员", false);
 
       // 2. Player A creates a real Friend Room with spectators enabled
       await pageA.getByTestId("home-mode-friend_room").click();
@@ -278,38 +307,40 @@ test.describe("Open Poke Dojo Full-Stack Real-Time E2E (Fastify + Socket.IO + Em
       await expect(pageA.locator("input[type='email']")).toHaveValue("");
       await expect(pageA.locator("input[type='password']")).toHaveValue("");
 
-      // Register Player A with real email + password
+      // Register Player A with real email + password -> 1-step trainer setup -> Home (0 decks)
       await pageA.getByRole("button", { name: "创建账号" }).click();
       await pageA.locator("input[type='email']").fill(`alpha-${suffix}@opendojo.org`);
       await pageA.locator("input[type='password']").fill("strongpass2026");
       await pageA.getByTestId("auth-submit-btn").click();
       await pageA.getByTestId("onboard-nickname-input").fill("匹配选手甲");
-      await pageA.getByTestId("onboard-next-btn").click();
       await pageA.getByTestId("onboard-finish-btn").click();
       await expect(pageA.getByTestId("dojo-practice-stats")).toBeVisible();
+      await expect(pageA.getByTestId("home-empty-decks-card")).toBeVisible();
+      const deckAId = await seedCharizardDeck(pageA);
 
-      // Register Player B with real email + password
+      // Register Player B with real email + password -> 1-step trainer setup -> Home (0 decks)
       await pageB.goto("/");
       await pageB.getByRole("button", { name: "创建账号" }).click();
       await pageB.locator("input[type='email']").fill(`beta-${suffix}@opendojo.org`);
       await pageB.locator("input[type='password']").fill("strongpass2026");
       await pageB.getByTestId("auth-submit-btn").click();
       await pageB.getByTestId("onboard-nickname-input").fill("匹配选手乙");
-      await pageB.getByTestId("onboard-next-btn").click();
       await pageB.getByTestId("onboard-finish-btn").click();
       await expect(pageB.getByTestId("dojo-practice-stats")).toBeVisible();
+      await expect(pageB.getByTestId("home-empty-decks-card")).toBeVisible();
+      const deckBId = await seedCharizardDeck(pageB);
 
       // Both join real Socket.IO Online Matchmaking queue -> automatically matched into prematch
       await pageA.getByTestId("home-mode-online_matchmaking").click();
       if (isMobile) {
-        await pageA.getByTestId("lobby-deck-deck-charizard-ex").click();
+        await pageA.getByTestId(`lobby-deck-${deckAId}`).click();
       }
       await pageA.getByTestId("launch-match-btn").click();
       await expect(pageA.getByTestId("matchmaking-radar-overlay")).toBeVisible();
 
       await pageB.getByTestId("home-mode-online_matchmaking").click();
       if (isMobile) {
-        await pageB.getByTestId("lobby-deck-deck-charizard-ex").click();
+        await pageB.getByTestId(`lobby-deck-${deckBId}`).click();
       }
       await pageB.getByTestId("launch-match-btn").click();
 

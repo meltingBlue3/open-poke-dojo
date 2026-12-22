@@ -38,7 +38,7 @@ export function routes(
           : ((err as { statusCode?: number }).statusCode ?? 500);
     reply.code(status).send({ error: status === 401 ? "Unauthorized" : "Request refused" });
   });
-  app.get("/api/catalog", async () => store.catalog);
+  app.get("/api/catalog", async () => ({ ...store.catalog, presets: [] }));
   app.get("/api/health", async () => ({ ok: true, driver }));
   app.post("/api/auth/register", async (r, res) => {
     res.code(201);
@@ -52,21 +52,16 @@ export function routes(
   });
   app.get("/api/auth/me", async (r) => ({ profile: (await me(r)).profile }));
   app.post("/api/onboarding/step1", async (r) =>
-    store.update(await me(r), P.OnboardingStep1RequestSchema.parse(r.body)),
+    store.update(await me(r), { ...P.OnboardingStep1RequestSchema.parse(r.body), onboarded: true }),
   );
-  app.post("/api/onboarding/step2", async (r) => {
-    const user = await me(r);
-    const { deckId } = P.OnboardingStep2RequestSchema.parse(r.body);
-    if (!deckId && store.catalog.presets.length) fail();
-    return store.update(user, { ...(deckId ? { defaultDeckId: deckId } : {}), onboarded: true });
-  });
   app.patch("/api/profile", async (r) =>
     store.update(
       await me(r),
-      profilePatch.parse(r.body) as Partial<Omit<P.TrainerProfile, "onboarded">>,
+      profilePatch.parse(r.body) as Partial<
+        Omit<P.TrainerProfile, "trainerId" | "guest" | "onboarded">
+      >,
     ),
   );
-  app.post("/api/decks/presets", async (r) => store.restorePresets(await me(r)));
   app.get("/api/decks", async (r) => store.list((await me(r)).userId));
   app.post("/api/decks", async (r, res) => {
     res.code(201);

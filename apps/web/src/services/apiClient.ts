@@ -255,13 +255,6 @@ export const apiClient = {
     });
   },
 
-  onboardingStep2(body: { deckId?: string }): Promise<TrainerProfile> {
-    return request<TrainerProfile>("/api/onboarding/step2", {
-      method: "POST",
-      body,
-    });
-  },
-
   patchProfile(
     patch: Partial<Omit<TrainerProfile, "trainerId" | "guest">>,
   ): Promise<TrainerProfile> {
@@ -272,7 +265,6 @@ export const apiClient = {
   },
 
   // Decks
-  restorePresets: () => request("/api/decks/presets", { method: "POST" }),
   listDecks(): Promise<DeckRecord[]> {
     return request<DeckRecord[]>("/api/decks");
   },

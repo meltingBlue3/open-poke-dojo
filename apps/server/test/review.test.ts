@@ -7,19 +7,24 @@ import { createDojoServer, type DojoServer } from "../src/app.js";
 import { authService, Presence } from "../src/sessions/auth.js";
 import { platform } from "../src/persistence/platform.js";
 import { Queue } from "../src/matchmaking/queue.js";
-import { player, once, command, submit, selection, pair, type Player } from "./helpers.js";
+import { player, once, command, submit, seedDeck, pair, type Player } from "./helpers.js";
 
 async function fixture(server: DojoServer) {
   const url = await server.listen(0),
     a = await player(server, url),
     b = await player(server, url),
     c = await player(server, url);
-  const auth = authService(server.db, server.provider),
+  const deckIds = new Map<Player, string>([
+    [a, (await seedDeck(a)).id],
+    [b, (await seedDeck(b)).id],
+    [c, (await seedDeck(c)).id],
+  ]);
+  const auth = authService(server.db),
     store = platform(server.db, new Presence(), server.provider);
   async function member(p: Player) {
-    return store.playable(await auth.resolve(p.token), selection.deckId, "standard");
+    return store.playable(await auth.resolve(p.token), deckIds.get(p)!, "standard");
   }
-  return { a, b, c, member, store };
+  return { a, b, c, deckIds, member, store };
 }
 
 it("keeps sealed submissions silent and recovers a lost response after a private search commits", async () => {
@@ -139,13 +144,13 @@ it("restarts clocks on boot before any incoming request", async () => {
 it("invalidates pending joins and reserves a participant only once", async () => {
   const server = await createDojoServer({ provider: await verificationProvider() });
   try {
-    const { a, b, c, member, store } = await fixture(server);
+    const { a, b, c, deckIds, member, store } = await fixture(server);
     const queue = new Queue(store, server.coordinator);
     async function entry(p: Player) {
       return {
         user: (await member(p)).user,
         socket: p.socket.id!,
-        deckId: selection.deckId,
+        deckId: deckIds.get(p)!,
         alive: () => p.socket.connected,
       };
     }

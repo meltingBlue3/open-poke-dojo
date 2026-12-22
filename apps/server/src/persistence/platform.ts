@@ -12,7 +12,7 @@ import {
   type DojoDatabase,
 } from "@open-poke-dojo/database";
 import * as P from "@open-poke-dojo/protocol";
-import { presetId, type ContentProvider } from "../content.js";
+import type { ContentProvider } from "../content.js";
 import { standardRuleset, validateDeckForFormat } from "@open-poke-dojo/rules";
 import { fail, profile, type Identity, type Presence } from "../sessions/auth.js";
 function record({
@@ -58,14 +58,7 @@ export function platform({ db }: DojoDatabase, presence: Presence, provider: Con
       eq(decks.contentVersion, contentVersion),
       eq(decks.ownerUserId, user),
     );
-  const owned = (user: string, id: string) =>
-    and(
-      mine(user),
-      eq(
-        decks.id,
-        catalog.presets.some((d) => d.id === id) ? presetId(user, contentVersion, id) : id,
-      ),
-    );
+  const owned = (user: string, id: string) => and(mine(user), eq(decks.id, id));
   function importCards(code: string, format: P.Format) {
     try {
       if (code.startsWith("OPD2-")) {
@@ -137,22 +130,6 @@ export function platform({ db }: DojoDatabase, presence: Presence, provider: Con
         .where(eq(trainerProfiles.userId, u.userId))
         .returning();
       return profile(p!, u.guest);
-    },
-    async restorePresets(u: Identity) {
-      if (!catalog.presets.length) fail(404);
-      await db
-        .insert(decks)
-        .values(
-          catalog.presets.map((d) => ({
-            ...d,
-            ...scope,
-            id: presetId(u.userId, contentVersion, d.id),
-            ownerUserId: u.userId,
-            ownerTrainerId: u.trainerId,
-          })),
-        )
-        .onConflictDoNothing();
-      return { ok: true };
     },
     async list(user: string) {
       return (

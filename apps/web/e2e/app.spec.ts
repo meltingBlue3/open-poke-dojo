@@ -1,4 +1,5 @@
 import { encodeDeckShare } from "@open-poke-dojo/protocol/client";
+import { PRESET_DECKS } from "@open-poke-dojo/cards/verification";
 import { completePreMatchToBattle } from "./board";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -16,19 +17,53 @@ async function assertZeroRankWording(page: Page) {
   expect(bodyText).not.toMatch(PROHIBITED_RANK_RE);
 }
 
-async function completeGuestOnboarding(page: Page) {
+async function loginAsGuest(page: Page, nickname = "道馆测试员") {
   await page.goto("/");
   await page.getByTestId("guest-entry-btn").click();
-  await page.getByTestId("onboard-nickname-input").fill("道馆测试员");
+  await page.getByTestId("onboard-nickname-input").fill(nickname);
   await page.getByTestId("avatar-opt-fire").click();
-  await page.getByTestId("onboard-next-btn").click();
-  await page.getByTestId("starter-deck-deck-charizard-ex").click();
   await page.getByTestId("onboard-finish-btn").click();
   await expect(page.getByTestId("dojo-practice-stats")).toBeVisible();
 }
 
+async function seedVerificationDecks(
+  page: Page,
+  presetIds: string[] = ["deck-charizard-ex", "deck-gardevoir-ex", "deck-porygon-reversal"],
+): Promise<Record<string, string>> {
+  const targets = presetIds.map((id) => {
+    const preset = PRESET_DECKS.find((p) => p.id === id);
+    if (!preset) throw Error(`Missing preset ${id}`);
+    return { key: id, name: preset.name, format: preset.format, cards: preset.cards };
+  });
+  const created = await page.evaluate(async (items) => {
+    const raw = localStorage.getItem("open-poke-dojo-client-verification");
+    const token = raw
+      ? (JSON.parse(raw) as { state?: { authToken?: string } }).state?.authToken
+      : null;
+    if (!token) throw Error("Missing authToken in storage");
+    const ids: Record<string, string> = {};
+    for (const item of items) {
+      const res = await fetch("/api/decks", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ name: item.name, format: item.format, cards: item.cards }),
+      });
+      if (!res.ok) throw Error(`Failed to seed deck ${item.key}: ${res.status}`);
+      const data = (await res.json()) as { id: string };
+      ids[item.key] = data.id;
+    }
+    return ids;
+  }, targets);
+  await page.reload();
+  await expect(page.getByTestId("dojo-practice-stats")).toBeVisible();
+  return created;
+}
+
 test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
-  test("1. Login fan cards hover rule, zero rank wording, and guest onboarding flow", async ({
+  test("1. Login fan cards hover rule, zero rank wording, direct guest entry and full dual-platform empty states", async ({
     page,
   }, testInfo) => {
     const consoleErrors: string[] = [];
@@ -80,16 +115,127 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
       await expect(page.getByTestId("login-hero-orbs").locator("svg")).toHaveCount(11);
     }
 
-    // Complete guest onboarding into Home (all 11 attribute avatars selectable)
+    // Guest login enters single-step avatar + nickname onboarding (all 11 attributes selectable, no deck preset step)
     await page.getByTestId("guest-entry-btn").click();
     await expect(page.locator("[data-testid^='avatar-opt-']")).toHaveCount(11);
-    await page.getByTestId("onboard-nickname-input").fill("道馆测试员");
+    await expect(page.getByTestId("onboard-next-btn")).toHaveCount(0);
+    await page.getByTestId("onboard-nickname-input").fill("初来训练家");
     await page.getByTestId("avatar-opt-dragon").click();
-    await page.getByTestId("onboard-next-btn").click();
-    await page.getByTestId("starter-deck-deck-gardevoir-ex").click();
     await page.getByTestId("onboard-finish-btn").click();
 
     await expect(page.getByTestId("dojo-practice-stats")).toBeVisible();
+    await expect(page.getByTestId("home-empty-decks-card")).toBeVisible();
+    await expect(page.getByTestId("practice-win-rate")).toHaveText("—");
+    await expect(page.getByTestId("practice-deck-bars")).toHaveCount(0);
+    await expect(page.getByTestId("home-recent-create-deck-btn")).toBeVisible();
+    await expect(page.getByTestId("home-add-friend-btn")).toBeVisible();
+    await assertZeroRankWording(page);
+    await assertNoHorizontalOverflow(page);
+
+    // Decks empty state & Builder empty state (retains subnav, no preset restore)
+    await page.getByTestId("nav-decks").click();
+    await expect(page.getByTestId("decks-empty-state")).toBeVisible();
+    await assertNoHorizontalOverflow(page);
+    await page.getByTestId("deck-subnav-builder").click();
+    await expect(page.getByTestId("deck-subnav-builder")).toBeVisible();
+    await expect(page.getByTestId("builder-empty-state")).toBeVisible();
+    await assertNoHorizontalOverflow(page);
+
+    // Friends empty state (list + requests)
+    await page.getByTestId("nav-friends").click();
+    await expect(page.getByTestId("friends-empty-state")).toBeVisible();
+    await page.getByRole("button", { name: /好友申请/ }).click();
+    await expect(page.getByTestId("friend-requests-empty-state")).toBeVisible();
+    await assertNoHorizontalOverflow(page);
+
+    // Profile inline nickname + 11 attribute avatars + empty history
+    await page.getByTestId("nav-profile").click();
+    await expect(page.locator("[data-testid^='profile-avatar-opt-']")).toHaveCount(11);
+    await page.getByTestId("profile-nickname-edit-btn").click();
+    await page.getByTestId("profile-nickname-input").fill("道馆测试员");
+    await page.getByTestId("profile-nickname-save-btn").click();
+    await expect(page.getByTestId("profile-nickname-edit-btn")).toContainText("道馆测试员");
+    await page.getByTestId("profile-tab-history").click();
+    await expect(page.getByTestId("history-empty-state")).toBeVisible();
+    await assertNoHorizontalOverflow(page);
+
+    // Play Lobby 0-deck empty state (all 4 tabs stay visible; Friend Room spectate stays enabled)
+    await page.getByTestId("nav-play").click();
+    await expect(page.getByTestId("mode-tab-online_matchmaking")).toBeVisible();
+    await expect(page.getByTestId("mode-tab-friend_room")).toBeVisible();
+    await expect(page.getByTestId("lobby-empty-state")).toBeVisible();
+    await page.getByTestId("mode-tab-friend_room").click();
+    await expect(page.getByTestId("create-room-btn")).toBeDisabled();
+    await expect(page.getByTestId("join-room-btn")).toBeDisabled();
+    await page.getByTestId("join-room-code-input").fill("123-456");
+    await expect(page.getByTestId("join-room-btn")).toBeDisabled();
+    await expect(page.getByTestId("spectate-room-btn")).toBeEnabled();
+    await assertNoHorizontalOverflow(page);
+
+    // From Home empty stage, create a 0/60 blank draft -> verify builder draft empty state & lobby draft CTA
+    await page.getByTestId("nav-home").click();
+    await page.getByTestId("home-create-deck-btn").click();
+    await expect(page.getByTestId("builder-draft-empty-state")).toBeVisible();
+    if (isMobile) {
+      await expect(page.getByTestId("builder-mobile-goto-catalog-btn")).toBeVisible();
+    }
+    await page.getByTestId("nav-play").click();
+    if (isMobile) {
+      await page.getByTestId("lobby-deck-grid").locator("button").first().click();
+    }
+    await expect(page.getByTestId("lobby-continue-builder-btn")).toBeVisible();
+    await page.getByTestId("lobby-continue-builder-btn").click();
+    await expect(page.getByTestId("builder-draft-empty-state")).toBeVisible();
+
+    // Delete the blank draft -> back to empty state cleanly
+    await page.getByTestId("deck-subnav-decks").click();
+    const deleteDraftResp = page.waitForResponse(
+      (r) => r.request().method() === "DELETE" && r.url().includes("/api/decks/") && r.ok(),
+    );
+    await page.locator("[data-testid^='delete-deck-']").first().click();
+    await deleteDraftResp;
+    await expect(page.getByTestId("decks-empty-state")).toBeVisible();
+
+    // From Home empty stage, import a legal 60-card OPD2 deck -> verify single-deck mirror badge -> delete it cleanly
+    await page.getByTestId("nav-home").click();
+    await expect(page.getByTestId("home-empty-decks-card")).toBeVisible();
+    const importCode = encodeDeckShare({
+      catalogNamespace: "verification",
+      contentVersion: "verification",
+      format: "standard",
+      cards: PRESET_DECKS[0]!.cards,
+    });
+    await page.getByTestId("home-import-deck-btn").click();
+    await page.getByPlaceholder("卡组名称").fill("首页导入卡组");
+    await page.getByPlaceholder("粘贴 OPD2-... 卡组代码").fill(importCode);
+    const createImportedResp = page.waitForResponse(
+      (r) =>
+        r.request().method() === "POST" && new URL(r.url()).pathname.endsWith("/decks") && r.ok(),
+    );
+    await page.getByRole("button", { name: "确认导入" }).click();
+    await createImportedResp;
+    await expect(page.getByTestId("builder-legality-status")).toContainText("60/60");
+
+    await page.getByTestId("nav-play").click();
+    await page.getByTestId("mode-tab-solo_mirror").click();
+    if (isMobile) {
+      await page.getByTestId("lobby-deck-grid").locator("button").first().click();
+    }
+    await expect(page.getByTestId("lobby-mirror-badge")).toContainText("镜像内战");
+    if (isMobile) {
+      await page.getByRole("button", { name: "关闭卡组详情" }).click();
+    }
+
+    await page.getByTestId("nav-decks").click();
+    const deleteLastResp = page.waitForResponse(
+      (r) => r.request().method() === "DELETE" && r.url().includes("/api/decks/") && r.ok(),
+    );
+    await page.locator("[data-testid^='delete-deck-']").first().click();
+    await deleteLastResp;
+    await expect(page.getByTestId("decks-empty-state")).toBeVisible();
+
+    await page.getByTestId("nav-home").click();
+    await expect(page.getByTestId("home-empty-decks-card")).toBeVisible();
     await assertZeroRankWording(page);
     await assertNoHorizontalOverflow(page);
     expect(consoleErrors).toEqual([]);
@@ -99,7 +245,8 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     page,
   }, testInfo) => {
     const isMobile = testInfo.project.name.includes("mobile");
-    await completeGuestOnboarding(page);
+    await loginAsGuest(page);
+    const deckIds = await seedVerificationDecks(page);
 
     // AI Practice button is removed from the Practice Stats card on Home
     await expect(page.getByTestId("home-mode-ai_practice")).toHaveCount(0);
@@ -148,7 +295,7 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     await assertZeroRankWording(page);
 
     // Select Expanded Porygon deck under Standard -> must be locked
-    const porygonCard = page.getByTestId("lobby-deck-deck-porygon-reversal");
+    const porygonCard = page.getByTestId(`lobby-deck-${deckIds["deck-porygon-reversal"]}`);
     await expect(porygonCard).toHaveAttribute("data-deck-legal", "false");
     await porygonCard.click();
     await expect(page.getByTestId("launch-match-btn")).toBeDisabled();
@@ -170,9 +317,10 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
   test("3. Repeated consecutive deck edits synchronize live count and Test Hand (+1 draw and 6-prize reveal)", async ({
     page,
   }) => {
-    await completeGuestOnboarding(page);
+    await loginAsGuest(page);
+    const deckIds = await seedVerificationDecks(page, ["deck-charizard-ex"]);
     await page.getByTestId("nav-decks").click();
-    await page.getByTestId("edit-deck-deck-charizard-ex").click();
+    await page.getByTestId(`edit-deck-${deckIds["deck-charizard-ex"]}`).click();
 
     const status = page.getByTestId("builder-legality-status");
     const testHandBtn = page.getByTestId("open-test-hand-btn");
@@ -222,7 +370,7 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
   test("4. Card Compendium unified filter draft, dynamic Pokemon attributes, and discard-on-close", async ({
     page,
   }) => {
-    await completeGuestOnboarding(page);
+    await loginAsGuest(page);
     await page.getByTestId("nav-decks").click();
     await page.getByTestId("deck-subnav-gallery").click();
 
@@ -263,10 +411,11 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     });
 
     const isMobile = testInfo.project.name.includes("mobile");
-    await completeGuestOnboarding(page);
+    await loginAsGuest(page);
+    const deckIds = await seedVerificationDecks(page, ["deck-charizard-ex"]);
     await page.getByTestId("home-mode-solo_mirror").click();
     if (isMobile) {
-      await page.getByTestId("lobby-deck-deck-charizard-ex").click();
+      await page.getByTestId(`lobby-deck-${deckIds["deck-charizard-ex"]}`).click();
     }
     await page.getByTestId("launch-match-btn").click();
 
@@ -361,7 +510,7 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     await page.getByTestId("nav-play").click();
     await page.getByTestId("mode-tab-ai_practice").click();
     if (isMobile) {
-      await page.getByTestId("lobby-deck-deck-charizard-ex").click();
+      await page.getByTestId(`lobby-deck-${deckIds["deck-charizard-ex"]}`).click();
     }
     await page.getByTestId("launch-match-btn").click();
     await expect(page.getByTestId("replace-match-guard-modal")).toBeVisible();
@@ -381,7 +530,8 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     });
 
     const isMobile = testInfo.project.name.includes("mobile");
-    await completeGuestOnboarding(page);
+    await loginAsGuest(page);
+    const deckIds = await seedVerificationDecks(page, ["deck-charizard-ex"]);
 
     // Switch animation speed to fast so AI turns execute swiftly
     await page.getByTestId("nav-profile").click();
@@ -391,7 +541,7 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     await page.getByTestId("nav-play").click();
     await page.getByTestId("mode-tab-ai_practice").click();
     if (isMobile) {
-      await page.getByTestId("lobby-deck-deck-charizard-ex").click();
+      await page.getByTestId(`lobby-deck-${deckIds["deck-charizard-ex"]}`).click();
     }
     await page.getByTestId("launch-match-btn").click();
 
@@ -527,7 +677,7 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
   test("7. Profile 11 attributes, card-only logout button, cosmetics workshop preview and persistence across reload", async ({
     page,
   }) => {
-    await completeGuestOnboarding(page);
+    await loginAsGuest(page);
     await page.getByTestId("nav-profile").click();
 
     // Card tab shows all 11 attribute avatar buttons and the Logout button
@@ -569,7 +719,8 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
 
 test("Client shortcuts, gallery actions and solo side selection", async ({ page }, info) => {
   const mobile = info.project.name.includes("mobile");
-  await completeGuestOnboarding(page);
+  await loginAsGuest(page);
+  const deckIds = await seedVerificationDecks(page, ["deck-charizard-ex", "deck-gardevoir-ex"]);
   await page.getByRole("button", { name: "通知", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "通知" })).toBeVisible();
   await page.keyboard.press("Escape");
@@ -590,7 +741,7 @@ test("Client shortcuts, gallery actions and solo side selection", async ({ page 
   if (!mobile) {
     await expect(page.getByRole("button", { name: /收起/ })).toHaveCount(0);
   }
-  await page.getByTestId("lobby-deck-deck-charizard-ex").click();
+  await page.getByTestId(`lobby-deck-${deckIds["deck-charizard-ex"]}`).click();
   if (mobile) {
     const drawer = page.getByTestId("lobby-mobile-drawer");
     await expect(drawer).toBeVisible();
@@ -604,7 +755,7 @@ test("Client shortcuts, gallery actions and solo side selection", async ({ page 
     expect((await drawer.boundingBox())!.x).toBeGreaterThan(100);
     await page.mouse.up();
     await expect(drawer).toHaveCount(0);
-    await page.getByTestId("lobby-deck-deck-gardevoir-ex").click();
+    await page.getByTestId(`lobby-deck-${deckIds["deck-gardevoir-ex"]}`).click();
     await expect(drawer).toBeVisible();
     await expect(page.getByTestId("solo-focus-B")).toHaveAttribute("aria-pressed", "true");
     await page.getByTestId("solo-focus-A").click();
@@ -614,7 +765,7 @@ test("Client shortcuts, gallery actions and solo side selection", async ({ page 
     await expect(page.getByTestId("solo-focus-A")).toHaveAttribute("aria-pressed", "true");
     await page.getByTestId("solo-focus-B").click();
     await expect(page.getByTestId("solo-focus-B")).toHaveAttribute("aria-pressed", "true");
-    await page.getByTestId("lobby-deck-deck-gardevoir-ex").click();
+    await page.getByTestId(`lobby-deck-${deckIds["deck-gardevoir-ex"]}`).click();
     await page.getByTestId("solo-focus-A").click();
     await expect(page.getByTestId("solo-focus-A")).toHaveAttribute("aria-pressed", "true");
   }
@@ -622,9 +773,10 @@ test("Client shortcuts, gallery actions and solo side selection", async ({ page 
 
 test("Battle preview, pointer drag cancellation and settings", async ({ page }, info) => {
   const mobile = info.project.name.includes("mobile");
-  await completeGuestOnboarding(page);
+  await loginAsGuest(page);
+  const deckIds = await seedVerificationDecks(page, ["deck-charizard-ex"]);
   await page.getByTestId("home-mode-solo_mirror").click();
-  if (mobile) await page.getByTestId("lobby-deck-deck-charizard-ex").click();
+  if (mobile) await page.getByTestId(`lobby-deck-${deckIds["deck-charizard-ex"]}`).click();
   await page.getByTestId("launch-match-btn").click();
   await completePreMatchToBattle(page, true);
   const hand = page.getByTestId("player-hand").locator("[data-card-print-id]");
@@ -699,7 +851,7 @@ test("8. Continuous Gardevoir ex Embrace, in-place counter allocation, mobile in
   });
 
   const isMobile = testInfo.project.name.includes("mobile");
-  await completeGuestOnboarding(page);
+  await loginAsGuest(page);
 
   // Switch animation speed to fast for deterministic E2E timing
   await page.getByTestId("nav-profile").click();

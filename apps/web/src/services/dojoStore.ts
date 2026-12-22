@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Action, Decision, SeatId } from "@open-poke-dojo/engine";
 import { validDraft, type DeckCardEntry, type Format } from "@open-poke-dojo/cards/client";
-import { CARD_CATALOG, PRESET_DECKS, catalog, catalogScope } from "./catalog";
+import { CARD_CATALOG, catalog, catalogScope } from "./catalog";
 import type {
   BattleViewEnvelope,
   ClientCommandEnvelope,
@@ -187,26 +187,18 @@ export const DEFAULT_ACCOUNT: TrainerAccount = {
   trainerId: "#OPD-3K8N",
   nickname: "道馆训练家",
   avatar: "fire",
-  defaultDeckId: PRESET_DECKS[0]?.id ?? "",
+  defaultDeckId: "",
   cosmetics: DEFAULT_COSMETICS,
   settings: DEFAULT_SETTINGS,
 };
 
-export const INITIAL_DECKS: UserDeck[] = PRESET_DECKS.map((deck) => ({
-  id: deck.id,
-  revision: 1,
-  name: deck.name,
-  format: deck.format,
-  accentHex: deck.accentHex,
-  cards: deck.cards.map((c) => ({ ...c })),
-  updatedAt: "2026-12-16",
-}));
+export const INITIAL_DECKS: UserDeck[] = [];
 
 const INITIAL_FRIENDS: FriendItem[] = [];
 const INITIAL_REQUESTS: FriendRequestItem[] = [];
 const INITIAL_HISTORY: MatchHistoryRecord[] = [];
 function cloneInitialDecks(): UserDeck[] {
-  return INITIAL_DECKS.map((d) => ({ ...d, cards: d.cards.map((c) => ({ ...c })) }));
+  return [];
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -217,16 +209,10 @@ const VALID_AVATARS = new Set<string>(AVATAR_OPTIONS.map((a) => a.id));
 const VALID_CARD_BACKS = new Set<string>(CARD_BACK_OPTIONS.map((c) => c.id));
 const VALID_PLAYMATS = new Set<string>(PLAYMAT_OPTIONS.map((p) => p.id));
 const VALID_COINS = new Set<string>(COIN_OPTIONS.map((c) => c.id));
-const PRESET_DECK_IDS = PRESET_DECKS.map((d) => d.id);
 
 const PAUSED_RULING_MESSAGE = "触发待裁定规则，对局已安全暂停在最后一次已提交状态（不会判负）。";
 
 export function normalizeServerDeckId(id: string): string {
-  for (const pid of PRESET_DECK_IDS) {
-    if (id === pid || id.endsWith(`:${catalog.contentVersion}:${pid}`)) {
-      return pid;
-    }
-  }
   return id;
 }
 
@@ -270,13 +256,12 @@ export function toServerSettings(settings: TrainerSettings): TrainerProfile["set
 
 function mapServerDeck(record: DeckRecord): UserDeck {
   const normId = normalizeServerDeckId(record.id);
-  const preset = PRESET_DECKS.find((p) => p.id === normId);
   return {
     id: normId,
     revision: record.revision,
     name: record.name,
     format: record.format,
-    accentHex: preset?.accentHex ?? computeDeckAccent(record.cards),
+    accentHex: computeDeckAccent(record.cards),
     cards: record.cards.map((c) => ({ ...c })),
     updatedAt: "已同步",
   };
@@ -716,7 +701,7 @@ interface DojoStoreState {
   loginWithAccount: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   registerAccount: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   loginAsGuest: () => Promise<{ ok: boolean; error?: string }>;
-  completeOnboarding: (nickname: string, avatar: AvatarAttribute, deckId: string) => Promise<void>;
+  completeOnboarding: (nickname: string, avatar: AvatarAttribute) => Promise<void>;
   logout: () => void;
   updateProfile: (
     patch: Partial<Pick<TrainerAccount, "nickname" | "avatar" | "defaultDeckId">>,
@@ -733,7 +718,6 @@ interface DojoStoreState {
   ) => void;
   duplicateDeck: (deckId: string) => UserDeck | null;
   deleteDeck: (deckId: string) => void;
-  restoreStarterDecks: () => void;
 
   // Social & Friend Challenge
   addFriendById: (trainerId: string) => boolean;
@@ -799,10 +783,10 @@ function applyServerProfileToAccount(
 ): TrainerAccount {
   const normalizedDefault = profile.defaultDeckId
     ? normalizeServerDeckId(profile.defaultDeckId)
-    : (decks[0]?.id ?? prev.defaultDeckId);
+    : (decks[0]?.id ?? "");
   return {
     loggedIn: true,
-    onboarded: profile.onboarded ?? Boolean(profile.defaultDeckId),
+    onboarded: profile.onboarded ?? false,
     guest: profile.guest,
     trainerId: profile.trainerId,
     nickname: profile.nickname,
@@ -1404,7 +1388,7 @@ export const useDojoStore = create<DojoStoreState>()(
         account: DEFAULT_ACCOUNT,
         decks: INITIAL_DECKS,
         deckRevision: 1,
-        editingDeckId: PRESET_DECKS[0]?.id ?? "",
+        editingDeckId: "",
         friends: INITIAL_FRIENDS,
         friendRequests: INITIAL_REQUESTS,
         incomingInvite: null,
@@ -1670,21 +1654,18 @@ export const useDojoStore = create<DojoStoreState>()(
           return { ok: false };
         },
 
-        completeOnboarding: async (nickname, avatar, deckId) => {
+        completeOnboarding: async (nickname, avatar) => {
           const cleanNick = nickname.trim().slice(0, 24) || "道馆训练家";
           const { serverOnline, authToken } = get();
           if (serverOnline && authToken) {
             const gen = sessionGeneration;
             try {
-              await apiClient.onboardingStep1({ nickname: cleanNick, avatar });
-              if (!isSessionCurrent(gen, authToken)) return;
-              const updated = await apiClient.onboardingStep2(deckId ? { deckId } : {});
+              const updated = await apiClient.onboardingStep1({ nickname: cleanNick, avatar });
               if (!isSessionCurrent(gen, authToken)) return;
               set((state) => ({
                 route: "home",
                 account: applyServerProfileToAccount(updated, state.account, state.decks),
               }));
-              void get().refreshDecks();
               return;
             } catch {
               if (!isSessionCurrent(gen, authToken)) return;
@@ -1741,7 +1722,9 @@ export const useDojoStore = create<DojoStoreState>()(
             if (patch.nickname !== undefined) payload.nickname = patch.nickname;
             if (patch.avatar !== undefined) payload.avatar = patch.avatar;
             if (patch.defaultDeckId !== undefined) {
-              payload.defaultDeckId = resolveRemoteDeckId(patch.defaultDeckId);
+              payload.defaultDeckId = patch.defaultDeckId
+                ? resolveRemoteDeckId(patch.defaultDeckId)
+                : null;
             }
             enqueueProfileSync(() => apiClient.patchProfile(payload));
           }
@@ -1874,7 +1857,7 @@ export const useDojoStore = create<DojoStoreState>()(
 
         deleteDeck: (deckId) => {
           set((state) => {
-            if (state.decks.length <= 1) return state;
+            if (!state.decks.some((d) => d.id === deckId)) return state;
             const next = state.decks.filter((d) => d.id !== deckId);
             const fallbackId = next[0]?.id ?? "";
             return {
@@ -1895,13 +1878,6 @@ export const useDojoStore = create<DojoStoreState>()(
               await apiClient.deleteDeck(resolveRemoteDeckId(deckId));
             });
           }
-        },
-
-        restoreStarterDecks: () => {
-          enqueueDeckSync(async () => {
-            await apiClient.restorePresets();
-            await get().refreshDecks();
-          });
         },
 
         addFriendById: (rawId) => {

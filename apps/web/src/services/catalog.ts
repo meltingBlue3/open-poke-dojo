@@ -5,7 +5,6 @@ import { dealTestHand } from "@open-poke-dojo/cards/client";
 // is the boundary for a new catalog. Historical faces belong only to a match.
 export let catalog: PublicCatalog;
 export let CARD_CATALOG: PublicCatalog["cards"];
-export let PRESET_DECKS: PublicCatalog["presets"];
 export function installCatalog(value: PublicCatalog) {
   if (
     !value.contentVersion ||
@@ -17,7 +16,6 @@ export function installCatalog(value: PublicCatalog) {
     throw Error("Missing catalog");
   catalog = value;
   CARD_CATALOG = value.cards;
-  PRESET_DECKS = value.presets;
 }
 export function catalogScope() {
   const { catalogNamespace, contentVersion } = catalog;

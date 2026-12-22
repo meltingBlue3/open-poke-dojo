@@ -4,6 +4,7 @@ import { CardFace, TrainerAvatar, UiIcon } from "@open-poke-dojo/ui";
 import { useDojoStore, type FriendItem } from "../services/dojoStore";
 import { useDecksQuery, useFriendsQuery } from "../services/queries";
 import { useIsMobile } from "../hooks/useViewport";
+import { EmptyState } from "../components/EmptyState";
 
 export function FriendsScreen() {
   const isMobile = useIsMobile();
@@ -124,7 +125,7 @@ export function FriendsScreen() {
             onClick={() => {
               const myDeck = decks.find((d) => d.id === account.defaultDeckId) ?? decks[0];
               if (!myDeck) {
-                showToast("请先在卡组中心创建或恢复一套 60 张卡组");
+                showToast("请先在卡组中心创建或导入一套 60 张卡组");
                 return;
               }
               void challengeFriend(friend, myDeck.id, myDeck.format);
@@ -256,43 +257,65 @@ export function FriendsScreen() {
           </div>
 
           {tab === "list" ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-              <section>
-                <div
-                  style={{ fontSize: 13, fontWeight: 800, color: "var(--ink2)", marginBottom: 10 }}
-                >
-                  在线与对战中 ({onlineGroup.length})
-                </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                  {onlineGroup.map(renderFriendCard)}
-                </div>
-              </section>
-              <section>
-                <div
-                  style={{ fontSize: 13, fontWeight: 800, color: "var(--ink2)", marginBottom: 10 }}
-                >
-                  离线 ({offlineGroup.length})
-                </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                  {offlineGroup.map(renderFriendCard)}
-                </div>
-              </section>
-            </div>
+            friends.length === 0 ? (
+              <EmptyState
+                testId="friends-empty-state"
+                icon="friends"
+                title="还没有道馆好友"
+                description="复制你的训练家编号发给好友，或在右侧输入对方编号发起申请。"
+                actions={[
+                  {
+                    label: "输入编号添加好友",
+                    icon: "plus",
+                    testId: "friends-empty-focus-input-btn",
+                    onClick: () => document.getElementById("friend-input")?.focus(),
+                  },
+                ]}
+              />
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+                <section>
+                  <div
+                    style={{
+                      fontSize: 13,
+                      fontWeight: 800,
+                      color: "var(--ink2)",
+                      marginBottom: 10,
+                    }}
+                  >
+                    在线与对战中 ({onlineGroup.length})
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                    {onlineGroup.map(renderFriendCard)}
+                  </div>
+                </section>
+                <section>
+                  <div
+                    style={{
+                      fontSize: 13,
+                      fontWeight: 800,
+                      color: "var(--ink2)",
+                      marginBottom: 10,
+                    }}
+                  >
+                    离线 ({offlineGroup.length})
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                    {offlineGroup.map(renderFriendCard)}
+                  </div>
+                </section>
+              </div>
+            )
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {pendingRequests.length === 0 ? (
-                <div
-                  style={{
-                    backgroundColor: "var(--surface)",
-                    borderRadius: 16,
-                    padding: 24,
-                    textAlign: "center",
-                    color: "var(--ink2)",
-                    fontSize: 13.5,
-                  }}
-                >
-                  暂无待处理的好友申请。
-                </div>
+                <EmptyState
+                  compact
+                  testId="friend-requests-empty-state"
+                  icon="users"
+                  title="暂无待处理的好友申请"
+                  description="收到其他训练家的好友申请后会显示在这里。"
+                />
               ) : (
                 pendingRequests.map((req) => (
                   <div
@@ -458,33 +481,42 @@ export function FriendsScreen() {
               </button>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {decks.map((d) => (
-                <button
-                  key={d.id}
-                  type="button"
-                  onClick={async () => {
-                    const ok = await shareDeckWithFriend(shareTarget.trainerId, d.id);
-                    showToast(
-                      ok
-                        ? `已将卡组「${d.name}」分享给 ${shareTarget.nickname}`
-                        : "卡组分享失败，请检查网络连接和好友关系",
-                    );
-                    setShareTarget(null);
-                  }}
-                  style={{
-                    border: "1px solid var(--line)",
-                    borderRadius: 12,
-                    padding: "10px 14px",
-                    backgroundColor: "var(--surface2)",
-                    textAlign: "left",
-                    fontWeight: 800,
-                    fontSize: 13.5,
-                    cursor: "pointer",
-                  }}
-                >
-                  {d.name}
-                </button>
-              ))}
+              {decks.length === 0 ? (
+                <EmptyState
+                  compact
+                  icon="cards"
+                  title="暂无可分享的卡组"
+                  description="先创建或导入一套卡组，再分享给好友。"
+                />
+              ) : (
+                decks.map((d) => (
+                  <button
+                    key={d.id}
+                    type="button"
+                    onClick={async () => {
+                      const ok = await shareDeckWithFriend(shareTarget.trainerId, d.id);
+                      showToast(
+                        ok
+                          ? `已将卡组「${d.name}」分享给 ${shareTarget.nickname}`
+                          : "卡组分享失败，请检查网络连接和好友关系",
+                      );
+                      setShareTarget(null);
+                    }}
+                    style={{
+                      border: "1px solid var(--line)",
+                      borderRadius: 12,
+                      padding: "10px 14px",
+                      backgroundColor: "var(--surface2)",
+                      textAlign: "left",
+                      fontWeight: 800,
+                      fontSize: 13.5,
+                      cursor: "pointer",
+                    }}
+                  >
+                    {d.name}
+                  </button>
+                ))
+              )}
             </div>
           </div>
         </div>

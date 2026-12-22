@@ -65,7 +65,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (!incomingInvite) return;
     const defaultDeck = decks.find((d) => d.id === account.defaultDeckId) ?? decks[0];
     if (!defaultDeck) {
-      showToast("请先在卡组中心创建或恢复一套 60 张卡组");
+      showToast("请先在卡组中心创建或导入一套 60 张卡组");
       return;
     }
     if (serverOnline && authToken && /^\d{3}-\d{3}$/.test(incomingInvite.roomCode)) {

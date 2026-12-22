@@ -36,7 +36,7 @@ export async function createDojoServer(options: DojoServerOptions = {}): Promise
   const io = socketServer(app),
     presence = new Presence(),
     store = platform(db, presence, provider),
-    auth = authService(db, provider);
+    auth = authService(db);
   const game = coordinator(
       db,
       options,

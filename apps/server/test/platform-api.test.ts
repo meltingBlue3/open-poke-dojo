@@ -1,42 +1,50 @@
 import { verificationProvider } from "../src/content.js";
+import { PRESET_DECKS } from "@open-poke-dojo/cards/verification";
+import { AvatarAttributeSchema } from "@open-poke-dojo/protocol";
 import { it, expect } from "vitest";
 import { createDojoServer } from "../src/app.js";
-import { api, player, once, selection } from "./helpers.js";
-it("authenticates trainers, persists onboarding, decks and friendships and publishes presence", async () => {
+import { api, player, once, seedDeck } from "./helpers.js";
+it("authenticates trainers without preset decks, persists profile, decks and friendships and publishes presence", async () => {
   const server = await createDojoServer({ provider: await verificationProvider() });
   try {
     const url = await server.listen(0),
       publicApi = api(server);
     expect(await publicApi("health")).toEqual({ ok: true, driver: "pglite" });
+    expect((await publicApi("catalog")).presets).toEqual([]);
     await publicApi("auth/me", undefined, "GET", 401);
     const credentials = { email: "test@dojo.example", password: "sample-password" };
     const user = await publicApi("auth/register", credentials, "POST", 201);
     await publicApi("auth/register", credentials, "POST", 409);
     await publicApi("auth/login", { ...credentials, password: "wrong" }, "POST", 401);
     const login = await publicApi("auth/login", credentials);
-    expect(login.profile.onboarded).toBe(false);
     expect(login.profile).toEqual(user.profile);
+    expect(login.profile.onboarded).toBe(false);
+    expect(login.profile.defaultDeckId).toBeNull();
+    expect(AvatarAttributeSchema.options).toContain(login.profile.avatar);
     const request = api(server, login.token),
       guest = await player(server, url);
-    const toTrainerId = (await guest.request("auth/me")).profile.trainerId;
+    const guestProfile = (await guest.request("auth/me")).profile;
+    const toTrainerId = guestProfile.trainerId;
+    expect(guestProfile.onboarded).toBe(false);
+    expect(guestProfile.defaultDeckId).toBeNull();
+    expect(AvatarAttributeSchema.options).toContain(guestProfile.avatar);
     expect(
       (await request("friends/search?trainerId=" + encodeURIComponent(toTrainerId))).online,
     ).toBe(true);
-    const decks = await request("decks");
-    expect(decks).toHaveLength(4);
-    expect(await guest.request("decks")).toHaveLength(4);
-    expect(JSON.stringify([decks, user])).not.toMatch(/"(rank|elo|mmr|tier|ladder)":/i);
+    expect(await request("decks")).toEqual([]);
+    expect(await guest.request("decks")).toEqual([]);
+    expect(JSON.stringify(user)).not.toMatch(/"(rank|elo|mmr|tier|ladder)":/i);
+    await request("onboarding/step2", {}, "POST", 404);
+    await request("decks/presets", {}, "POST", 404);
     const first = { nickname: "Tester", avatar: "fire" };
-    expect(await request("onboarding/step1", first)).toMatchObject(first);
-    const profile = await request("onboarding/step2", { deckId: selection.deckId });
-    expect(profile.onboarded).toBe(true);
-    expect(decks.map((d: { id: string }) => d.id)).toContain(profile.defaultDeckId);
-    const patch = {
-      settings: { ...profile.settings, volume: 0.4 },
-      cosmetics: { ...profile.cosmetics, coinId: "silver" },
-    };
-    expect(await request("profile", patch, "PATCH")).toMatchObject(patch);
-    const { cards, format } = decks[0];
+    const updatedProfile = await request("onboarding/step1", first);
+    expect(updatedProfile).toMatchObject({ ...first, onboarded: true, defaultDeckId: null });
+    expect(await request("profile", { nickname: "Tester 2" }, "PATCH")).toMatchObject({
+      nickname: "Tester 2",
+      avatar: "fire",
+      onboarded: true,
+    });
+    const { cards, format } = PRESET_DECKS[0]!;
     expect((await request("decks/validate", { cards, format })).legal).toBe(true);
     expect(await request("decks/import", { code: "2 x 3", format })).toEqual({
       format,
@@ -45,7 +53,14 @@ it("authenticates trainers, persists onboarding, decks and friendships and publi
     expect((await request("decks/import", { code: JSON.stringify(cards), format })).cards).toEqual(
       cards,
     );
-    const deck = await request("decks", { name: "New", cards, format }, "POST", 201);
+    const deck = await seedDeck(request, PRESET_DECKS[0]!);
+    const secondDeck = await seedDeck(request, PRESET_DECKS[1]!);
+    const patch = {
+      defaultDeckId: deck.id,
+      settings: { ...updatedProfile.settings, volume: 0.4 },
+      cosmetics: { ...updatedProfile.cosmetics, coinId: "silver" },
+    };
+    expect(await request("profile", patch, "PATCH")).toMatchObject(patch);
     expect(
       await request(
         "decks/" + deck.id,
@@ -71,8 +86,10 @@ it("authenticates trainers, persists onboarding, decks and friendships and publi
     expect(await shared).toEqual(share);
     expect((await request("decks/import", { code: share.code, format })).cards).toEqual(cards);
     expect(await request("decks/" + deck.id, undefined, "DELETE")).toEqual({ deleted: true });
-    await request("decks/" + profile.defaultDeckId, undefined, "DELETE");
-    expect((await request("auth/me")).profile.defaultDeckId).toBe((await request("decks"))[0].id);
+    expect((await request("auth/me")).profile.defaultDeckId).toBe(secondDeck.id);
+    expect(await request("decks/" + secondDeck.id, undefined, "DELETE")).toEqual({ deleted: true });
+    expect(await request("decks")).toEqual([]);
+    expect((await request("auth/me")).profile.defaultDeckId).toBeNull();
     guest.socket.close();
   } finally {
     await server.close();

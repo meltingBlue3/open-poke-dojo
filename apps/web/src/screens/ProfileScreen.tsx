@@ -1,4 +1,5 @@
 import { PracticeStats } from "../components/PracticeStats";
+import { EmptyState } from "../components/EmptyState";
 import { useEffect, useState } from "react";
 import { CARD_CATALOG } from "../services/catalog";
 import type { MatchMode } from "@open-poke-dojo/protocol";
@@ -228,7 +229,10 @@ export function ProfileScreen() {
             </section>
             <section className="card-box">
               <div className="box-hd">
-                <h3>训练家偏好</h3>
+                <h3>头像与训练家昵称</h3>
+                <span style={{ fontSize: 12, color: "var(--ink3)", fontWeight: 700 }}>
+                  11 种官方属性
+                </span>
               </div>
               <div className="avatar-picker">
                 {AVATAR_OPTIONS.map((opt) => (
@@ -255,22 +259,43 @@ export function ProfileScreen() {
                 >
                   <input
                     aria-label="训练家昵称"
+                    data-testid="profile-nickname-input"
                     maxLength={24}
                     value={nickDraft}
                     onChange={(e) => setNickDraft(e.target.value)}
                   />
-                  <button className="btn btn-y btn-sm">保存</button>
+                  <button
+                    type="submit"
+                    className="btn btn-y btn-sm"
+                    data-testid="profile-nickname-save-btn"
+                  >
+                    保存
+                  </button>
                 </form>
               ) : (
                 <button
+                  type="button"
                   className="nickname-edit"
+                  data-testid="profile-nickname-edit-btn"
                   onClick={() => {
                     setNickDraft(account.nickname);
                     setEditingNick(true);
                   }}
                 >
-                  {account.nickname}
-                  <UiIcon name="settings" size={15} />
+                  <span>{account.nickname}</span>
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 5,
+                      fontSize: 12,
+                      color: "var(--blue)",
+                      fontWeight: 700,
+                    }}
+                  >
+                    修改昵称
+                    <UiIcon name="settings" size={14} />
+                  </span>
                 </button>
               )}
             </section>
@@ -315,18 +340,17 @@ export function ProfileScreen() {
             style={{ display: "flex", flexDirection: "column", gap: 10 }}
           >
             {filteredHistory.length === 0 ? (
-              <div
-                style={{
-                  backgroundColor: "var(--surface)",
-                  borderRadius: 16,
-                  padding: 24,
-                  textAlign: "center",
-                  color: "var(--ink2)",
-                  fontSize: 13.5,
-                }}
-              >
-                暂无符合条件的对局记录。
-              </div>
+              <EmptyState
+                compact
+                testId="history-empty-state"
+                icon="history"
+                title="暂无符合条件的对局记录"
+                description={
+                  history.length === 0
+                    ? "完成一局练牌或切磋后，关键回合复盘将自动保存在这里。"
+                    : "切换上方模式筛选查看其他对局记录。"
+                }
+              />
             ) : (
               filteredHistory.map((item) => (
                 <button

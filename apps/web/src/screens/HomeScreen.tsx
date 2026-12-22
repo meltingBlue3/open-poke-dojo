@@ -1,12 +1,14 @@
 import { useState } from "react";
-import { TrainerAvatar, UiIcon, EnergyIcon, CardFace } from "@open-poke-dojo/ui";
+import { CardBackSvg, TrainerAvatar, UiIcon, EnergyIcon, CardFace } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
 import { useDecksQuery, useFriendsQuery, useMatchHistoryQuery } from "../services/queries";
 import { useIsMobile } from "../hooks/useViewport";
 import { formatLabel, getDeckBreakdown, modeLabel } from "../utils/deckHelpers";
 import { ShowcaseFan, deckTheme } from "../components/ShowcaseFan";
 import { PracticeStats } from "../components/PracticeStats";
-import { CARD_CATALOG, catalog, PRESET_DECKS } from "../services/catalog";
+import { EmptyState } from "../components/EmptyState";
+import { ImportDeckModal } from "../components/ImportDeckModal";
+import { CARD_CATALOG, catalog } from "../services/catalog";
 
 export function HomeScreen() {
   const isMobile = useIsMobile();
@@ -15,7 +17,7 @@ export function HomeScreen() {
   const setRoute = useDojoStore((s) => s.setRoute);
   const openLobbyWithMode = useDojoStore((s) => s.openLobbyWithMode);
   const updateProfile = useDojoStore((s) => s.updateProfile);
-  const restoreStarterDecks = useDojoStore((s) => s.restoreStarterDecks);
+  const createDeck = useDojoStore((s) => s.createDeck);
   const setZoomCard = useDojoStore((s) => s.setZoomCard);
   const setEditingDeckId = useDojoStore((s) => s.setEditingDeckId);
   const challengeFriend = useDojoStore((s) => s.challengeFriend);
@@ -25,6 +27,7 @@ export function HomeScreen() {
   const { data: history } = useMatchHistoryQuery();
 
   const [deckPickerOpen, setDeckPickerOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
 
   const activeDeck = decks.find((d) => d.id === account.defaultDeckId) ?? decks[0] ?? null;
   const breakdown = activeDeck ? getDeckBreakdown(activeDeck.cards) : null;
@@ -69,18 +72,58 @@ export function HomeScreen() {
             </button>
           </div>
         </div>
-        <ShowcaseFan variant="ds" cards={breakdown.coverCards} onZoom={setZoomCard} />
+        {breakdown.total > 0 ? (
+          <ShowcaseFan variant="ds" cards={breakdown.coverCards} onZoom={setZoomCard} />
+        ) : (
+          <div className="ds-fan-empty" aria-hidden="true">
+            {(["c1", "c2", "c3"] as const).map((slot) => (
+              <div key={slot} className={`ds-slot ${slot}`}>
+                <CardBackSvg backId={account.cosmetics.cardBackId} width={118} />
+              </div>
+            ))}
+          </div>
+        )}
       </section>
     ) : (
-      <section data-testid="home-empty-decks-card" className="card-box">
-        {PRESET_DECKS.length > 0 && (
-          <button className="btn btn-y" onClick={restoreStarterDecks}>
-            恢复预组
-          </button>
-        )}
-        <button className="btn btn-line" onClick={() => setRoute("decks")}>
-          我的卡组
-        </button>
+      <section data-testid="home-empty-decks-card" className="deck-stage empty-stage">
+        <div className="ds-left">
+          <div className="ds-tags">
+            <span className="pill pill-dark">0 套卡组</span>
+            <span className="pill pill-dark">全卡免费构筑</span>
+          </div>
+          <h2 className="ds-name">构筑你的第一套卡组</h2>
+          <p className="ds-empty-sub">从全卡池自由挑卡，或粘贴 OPD2 代码立即导入。</p>
+          <div className="ds-acts">
+            <button
+              type="button"
+              className="btn btn-y"
+              data-testid="home-create-deck-btn"
+              onClick={() => {
+                createDeck("新建卡组", catalog.formats[0]!, []);
+                setRoute("builder");
+              }}
+            >
+              <UiIcon name="plus" size={15} />
+              新建卡组
+            </button>
+            <button
+              type="button"
+              className="ds-ghost"
+              data-testid="home-import-deck-btn"
+              onClick={() => setImportOpen(true)}
+            >
+              <UiIcon name="import" size={15} />
+              导入代码
+            </button>
+          </div>
+        </div>
+        <div className="ds-fan-empty" aria-hidden="true">
+          {(["c1", "c2", "c3"] as const).map((slot) => (
+            <div key={slot} className={`ds-slot ${slot}`}>
+              <CardBackSvg backId={account.cosmetics.cardBackId} width={118} />
+            </div>
+          ))}
+        </div>
       </section>
     );
   const modes = (
@@ -152,9 +195,31 @@ export function HomeScreen() {
           </div>
         ))}
         {!totalMatches && (
-          <button className="btn btn-ghost btn-sm" onClick={() => openLobbyWithMode("solo_mirror")}>
-            开始第一局练牌
-          </button>
+          <EmptyState
+            compact
+            icon={decks.length === 0 ? "cards" : "swords"}
+            title="暂无练牌记录"
+            description={
+              decks.length === 0
+                ? "创建或导入一套 60 张卡组后，即可开启练牌对局。"
+                : "开一局双边试牌，实战测试起手与展开节奏。"
+            }
+            actions={[
+              decks.length === 0
+                ? {
+                    label: "去创建第一套卡组",
+                    variant: "ghost",
+                    testId: "home-recent-create-deck-btn",
+                    onClick: () => setRoute("decks"),
+                  }
+                : {
+                    label: "开始第一局练牌",
+                    variant: "ghost",
+                    testId: "home-recent-start-practice-btn",
+                    onClick: () => openLobbyWithMode("solo_mirror"),
+                  },
+            ]}
+          />
         )}
       </div>
     </section>
@@ -200,9 +265,20 @@ export function HomeScreen() {
           </div>
         ))}
         {!onlineFriends.length && (
-          <button className="link-btn" onClick={() => setRoute("friends")}>
-            添加好友
-          </button>
+          <EmptyState
+            compact
+            icon="friends"
+            title="暂无在线好友"
+            description="输入训练家编号添加道馆好友，随时约战切磋。"
+            actions={[
+              {
+                label: "添加好友",
+                variant: "ghost",
+                testId: "home-add-friend-btn",
+                onClick: () => setRoute("friends"),
+              },
+            ]}
+          />
         )}
       </div>
     </section>
@@ -320,6 +396,7 @@ export function HomeScreen() {
           </div>
         </div>
       )}
+      <ImportDeckModal open={importOpen} onClose={() => setImportOpen(false)} />
     </>
   );
 }

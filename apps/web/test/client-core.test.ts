@@ -95,6 +95,38 @@ describe("Open Poke Dojo client hardening & engine boundary unit tests", () => {
     expect(hud.energyCodes).toEqual([units, units]);
   });
 
+  it("starts with zero decks and allows deleting down to zero cleanly", () => {
+    const before = useDojoStore.getState();
+    try {
+      expect(before.decks).toEqual([]);
+      expect(before.account.defaultDeckId).toBe("");
+      expect(before.editingDeckId).toBe("");
+
+      const first = useDojoStore
+        .getState()
+        .createDeck("测试卡组一", "standard", PRESET_DECKS[0]!.cards);
+      expect(useDojoStore.getState().decks).toHaveLength(1);
+      expect(useDojoStore.getState().account.defaultDeckId).toBe(first.id);
+      expect(useDojoStore.getState().editingDeckId).toBe(first.id);
+
+      const second = useDojoStore.getState().createDeck("空白草稿", "standard", []);
+      expect(useDojoStore.getState().decks).toHaveLength(2);
+      expect(useDojoStore.getState().editingDeckId).toBe(second.id);
+
+      useDojoStore.getState().deleteDeck(first.id);
+      expect(useDojoStore.getState().decks.map((d) => d.id)).toEqual([second.id]);
+      expect(useDojoStore.getState().account.defaultDeckId).toBe(second.id);
+
+      // Deleting the final remaining deck returns cleanly to empty state
+      useDojoStore.getState().deleteDeck(second.id);
+      expect(useDojoStore.getState().decks).toEqual([]);
+      expect(useDojoStore.getState().editingDeckId).toBe("");
+      expect(useDojoStore.getState().account.defaultDeckId).toBe("");
+    } finally {
+      useDojoStore.setState(before);
+    }
+  });
+
   it("does not fabricate friend, invitation or sharing results while offline", async () => {
     const before = useDojoStore.getState();
     const request = {
@@ -106,13 +138,14 @@ describe("Open Poke Dojo client hardening & engine boundary unit tests", () => {
       status: "pending",
     } as const;
     try {
+      const deck = useDojoStore
+        .getState()
+        .createDeck("离线测试卡组", "standard", PRESET_DECKS[0]!.cards);
       useDojoStore.setState({ serverOnline: false, authToken: null, friendRequests: [request] });
       const store = useDojoStore.getState();
       expect(store.addFriendById(request.fromTrainerId)).toBe(false);
       store.respondFriendRequest(request.id, true);
-      expect(await store.shareDeckWithFriend(request.fromTrainerId, store.decks[0]!.id)).toBe(
-        false,
-      );
+      expect(await store.shareDeckWithFriend(request.fromTrainerId, deck.id)).toBe(false);
       expect(
         await store.challengeFriend(
           {
@@ -123,7 +156,7 @@ describe("Open Poke Dojo client hardening & engine boundary unit tests", () => {
             favoriteDeckName: "",
             favoriteCardPrints: [],
           },
-          store.decks[0]!.id,
+          deck.id,
           "standard",
         ),
       ).toBe(false);
@@ -141,12 +174,13 @@ describe("Open Poke Dojo client hardening & engine boundary unit tests", () => {
   it("does not silently replace an explicitly selected missing opponent deck", () => {
     const before = useDojoStore.getState();
     try {
+      const deck = useDojoStore.getState().createDeck("主卡组", "standard", PRESET_DECKS[0]!.cards);
       useDojoStore.setState({ serverOnline: true, authToken: "test" });
       expect(
-        before.startMatch({
+        useDojoStore.getState().startMatch({
           mode: "solo_mirror",
           format: "standard",
-          deckAId: before.decks[0]!.id,
+          deckAId: deck.id,
           deckBId: "removed",
         }),
       ).toBe(false);
@@ -157,53 +191,64 @@ describe("Open Poke Dojo client hardening & engine boundary unit tests", () => {
   });
 
   it("synchronizes consecutive edits, revision numbers and test hands", () => {
-    const deckId = PRESET_DECKS[0]!.id;
-    const rev0 = useDojoStore.getState().deckRevision;
-
-    // 3 consecutive quantity edits on print 2 (基本火能量)
-    const adjustFire = (delta: number) => {
-      const cur = useDojoStore.getState().decks.find((d) => d.id === deckId)!;
-      const nextCards = cur.cards.map((c) =>
-        c.printId === 2 ? { ...c, count: c.count + delta } : c,
-      );
-      useDojoStore.getState().updateDeck(deckId, { cards: nextCards });
-    };
-
-    adjustFire(-1);
-    expect(useDojoStore.getState().deckRevision).toBe(rev0 + 1);
-    expect(
-      checkDeckLegality(
-        useDojoStore.getState().decks.find((d) => d.id === deckId)!.cards,
-        "standard",
-      ).legal,
-    ).toBe(false);
-
-    adjustFire(-1);
-    expect(useDojoStore.getState().deckRevision).toBe(rev0 + 2);
-    expect(
-      checkDeckLegality(
-        useDojoStore.getState().decks.find((d) => d.id === deckId)!.cards,
-        "standard",
-      ).totalCards,
-    ).toBe(58);
-
-    adjustFire(2);
-    expect(useDojoStore.getState().deckRevision).toBe(rev0 + 3);
-    const restoredDeck = useDojoStore.getState().decks.find((d) => d.id === deckId)!;
-    expect(checkDeckLegality(restoredDeck.cards, "standard").legal).toBe(true);
-
-    // Test hand simulation works immediately on updated deck
-    const hand = simulateTestHand(expandDeck(restoredDeck.cards), standardPlayableContent, 999);
-    expect(hand.hand).toHaveLength(7);
-    expect(hand.prizes).toHaveLength(6);
-
-    expect(restoredDeck.revision).toBe(4);
-    // Offline clients have no local match authority.
-    expect(
-      useDojoStore
+    const before = useDojoStore.getState();
+    try {
+      const created = useDojoStore
         .getState()
-        .startMatch({ mode: "solo_mirror", format: "standard", deckAId: deckId, deckBId: deckId }),
-    ).toBe(false);
-    expect(useDojoStore.getState().activeMatch).toBeNull();
+        .createDeck(PRESET_DECKS[0]!.name, PRESET_DECKS[0]!.format, PRESET_DECKS[0]!.cards);
+      const deckId = created.id;
+      const rev0 = useDojoStore.getState().deckRevision;
+
+      // 3 consecutive quantity edits on print 2 (基本火能量)
+      const adjustFire = (delta: number) => {
+        const cur = useDojoStore.getState().decks.find((d) => d.id === deckId)!;
+        const nextCards = cur.cards.map((c) =>
+          c.printId === 2 ? { ...c, count: c.count + delta } : c,
+        );
+        useDojoStore.getState().updateDeck(deckId, { cards: nextCards });
+      };
+
+      adjustFire(-1);
+      expect(useDojoStore.getState().deckRevision).toBe(rev0 + 1);
+      expect(
+        checkDeckLegality(
+          useDojoStore.getState().decks.find((d) => d.id === deckId)!.cards,
+          "standard",
+        ).legal,
+      ).toBe(false);
+
+      adjustFire(-1);
+      expect(useDojoStore.getState().deckRevision).toBe(rev0 + 2);
+      expect(
+        checkDeckLegality(
+          useDojoStore.getState().decks.find((d) => d.id === deckId)!.cards,
+          "standard",
+        ).totalCards,
+      ).toBe(58);
+
+      adjustFire(2);
+      expect(useDojoStore.getState().deckRevision).toBe(rev0 + 3);
+      const restoredDeck = useDojoStore.getState().decks.find((d) => d.id === deckId)!;
+      expect(checkDeckLegality(restoredDeck.cards, "standard").legal).toBe(true);
+
+      // Test hand simulation works immediately on updated deck
+      const hand = simulateTestHand(expandDeck(restoredDeck.cards), standardPlayableContent, 999);
+      expect(hand.hand).toHaveLength(7);
+      expect(hand.prizes).toHaveLength(6);
+
+      expect(restoredDeck.revision).toBe(4);
+      // Offline clients have no local match authority.
+      expect(
+        useDojoStore.getState().startMatch({
+          mode: "solo_mirror",
+          format: "standard",
+          deckAId: deckId,
+          deckBId: deckId,
+        }),
+      ).toBe(false);
+      expect(useDojoStore.getState().activeMatch).toBeNull();
+    } finally {
+      useDojoStore.setState(before);
+    }
   });
 });
