@@ -13,6 +13,8 @@ import type { BattlePlayerView } from "./battleTypes";
 
 export interface BattleAuxModalsProps {
   isMobile: boolean;
+  isTouchInput?: boolean;
+  sheetEnabled?: boolean;
   isSpectator: boolean;
   sidebarWidth?: number;
   catalog: BattleCatalog;
@@ -52,6 +54,8 @@ export interface BattleAuxModalsProps {
 
 export function BattleAuxModals({
   isMobile,
+  isTouchInput = isMobile,
+  sheetEnabled = isMobile,
   isSpectator,
   sidebarWidth = 0,
   catalog,
@@ -172,8 +176,8 @@ export function BattleAuxModals({
 
   return (
     <>
-      {/* Mobile Bottom Sheet Drawer */}
-      {isMobile && mobileSheetOpen && (
+      {/* Mobile Bottom Sheet / Landscape Touch Side Sheet Drawer */}
+      {sheetEnabled && mobileSheetOpen && (
         <div ref={backdropRef} className="mobile-sheet-backdrop" onClick={onCloseMobileSheet}>
           <div
             ref={sheetRef}
@@ -512,7 +516,7 @@ export function BattleAuxModals({
                     onChange={(e) => onToggleAim(e.target.checked)}
                   />
                 </label>
-                {isMobile && !isSpectator && (
+                {isTouchInput && !isSpectator && (
                   <div className="battle-system-danger">
                     <button
                       type="button"

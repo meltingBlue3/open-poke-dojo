@@ -1635,6 +1635,76 @@ test("9. Dark playmat contrast, entity zoom collection, pure battle arena, mobil
     expect(popoverBox.y).toBeGreaterThanOrEqual(selfActiveBox.y + selfActiveBox.height - 2);
     await page.keyboard.press("Escape");
     await expect(popover).toHaveCount(0);
+
+    // Wide-mobile & short-mobile full-bleed verification (no 390px letterbox gap, 1:1 safe-area scale var)
+    await page.setViewportSize({ width: 520, height: 844 });
+    const wideBoard = page.getByTestId("battle-board-root");
+    await expect(wideBoard).toHaveAttribute("data-wide-mobile", "true");
+    const wideBox = (await wideBoard.boundingBox())!;
+    expect(wideBox.width).toBeCloseTo(520, 0);
+    expect(wideBox.height).toBeCloseTo(844, 0);
+    const widePlayersBox = (await page.locator(".mobile-players").boundingBox())!;
+    expect(widePlayersBox.width).toBeLessThanOrEqual(560);
+    await assertNoHorizontalOverflow(page);
+
+    await page.setViewportSize({ width: 375, height: 667 });
+    await expect(wideBoard).toHaveAttribute("data-wide-mobile", "true");
+    const seBox = (await wideBoard.boundingBox())!;
+    expect(seBox.width).toBeCloseTo(375, 0);
+    expect(seBox.height).toBeCloseTo(667, 0);
+    const seScaleVar = await wideBoard.evaluate((el) =>
+      Number.parseFloat((el as HTMLElement).style.getPropertyValue("--battle-scale")),
+    );
+    expect(seScaleVar).toBeCloseTo(667 / 844, 2);
+    await assertNoHorizontalOverflow(page);
+
+    // Stage 2: Landscape phone touch (844x390) switches to landscape 960x800 pure arena instead of 0.46x portrait shrink
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect(battleScreen).toHaveAttribute("data-board-layout", "landscape");
+    await expect(battleScreen).toHaveAttribute("data-touch", "true");
+    await expect(battleScreen).toHaveAttribute("data-sidebar-collapsed", "true");
+    await expect(battleScreen).toHaveClass(/web-match/);
+    await expect(page.getByTestId("battle-right-sidebar")).toHaveCount(0);
+    await expect(page.getByTestId("expand-sidebar-btn")).toHaveCount(0);
+    await expect(page.getByTestId("collapsed-match-hud")).toBeVisible();
+    await expect(page.getByTestId("collapsed-battle-dock")).toBeVisible();
+    await expect(page.getByTestId("collapsed-detail-btn")).toBeVisible();
+    await expect(page.getByTestId("collapsed-quota-strip")).toBeVisible();
+    const landBox = (await wideBoard.boundingBox())!;
+    expect(landBox.width).toBeCloseTo(844, 0);
+    expect(landBox.height).toBeCloseTo(390, 0);
+    const landScaleVar = await wideBoard.evaluate((el) =>
+      Number.parseFloat((el as HTMLElement).style.getPropertyValue("--battle-scale")),
+    );
+    expect(landScaleVar).toBeCloseTo(390 / 800, 2);
+    const landPassBox = (await page.getByTestId("pass-turn-btn").boundingBox())!;
+    expect(landPassBox.x).toBeGreaterThanOrEqual(0);
+    expect(landPassBox.x + landPassBox.width).toBeLessThanOrEqual(844);
+    expect(landPassBox.y).toBeGreaterThanOrEqual(0);
+    expect(landPassBox.y + landPassBox.height).toBeLessThanOrEqual(390);
+    const landActiveClickable = await selfActiveCard.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const topEl = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      return Boolean(topEl && el.contains(topEl));
+    });
+    expect(landActiveClickable).toBe(true);
+    await page.getByTestId("collapsed-detail-btn").click();
+    await expect(page.getByTestId("mobile-battle-sheet")).toBeVisible();
+    await page.getByTestId("mobile-battle-sheet-close").click();
+    await expect(page.getByTestId("mobile-battle-sheet")).toHaveCount(0);
+    await page.getByTestId("collapsed-log-btn").click();
+    await expect(page.getByTestId("floating-log-window")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("floating-log-window")).toHaveCount(0);
+    await page.getByTestId("quota-attach").click();
+    await expect(page.getByTestId("mobile-quota-tip")).toBeVisible();
+    await page.getByTestId("mobile-quota-tip").click();
+    await expect(page.getByTestId("mobile-quota-tip")).toHaveCount(0);
+    await assertNoHorizontalOverflow(page);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(battleScreen).toHaveAttribute("data-board-layout", "portrait");
+    await expect(wideBoard).toHaveAttribute("data-wide-mobile", "false");
   }
 
   // Dual-platform battle settings persistence across full page reload

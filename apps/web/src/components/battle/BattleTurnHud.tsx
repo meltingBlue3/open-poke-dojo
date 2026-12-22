@@ -86,6 +86,7 @@ export interface TurnQuotaStripProps {
   seat: SeatId;
   isMyTurn: boolean;
   isMobile: boolean;
+  isTouchInput?: boolean;
 }
 
 export function TurnQuotaStrip({
@@ -94,17 +95,19 @@ export function TurnQuotaStrip({
   seat,
   isMyTurn,
   isMobile,
+  isTouchInput = isMobile,
 }: TurnQuotaStripProps) {
   const items = getTurnQuotaItems(selfPlayer, view, seat, isMyTurn, isMobile);
   const [activeTipId, setActiveTipId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!isMobile || !activeTipId) return;
+    if (!isTouchInput || !activeTipId) return;
     const timer = window.setTimeout(() => setActiveTipId(null), 2400);
     return () => window.clearTimeout(timer);
-  }, [isMobile, activeTipId]);
+  }, [isTouchInput, activeTipId]);
 
-  const activeTipItem = isMobile && activeTipId ? items.find((i) => i.id === activeTipId) : null;
+  const activeTipItem =
+    isTouchInput && activeTipId ? items.find((i) => i.id === activeTipId) : null;
 
   return (
     <div className="action-strip" data-testid="turn-quota-strip" aria-label="本回合一次性额度">
@@ -119,7 +122,7 @@ export function TurnQuotaStrip({
         </div>
       )}
       {items.map((item) =>
-        isMobile ? (
+        isTouchInput ? (
           <button
             key={item.id}
             type="button"

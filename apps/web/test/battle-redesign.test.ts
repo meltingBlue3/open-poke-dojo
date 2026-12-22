@@ -16,6 +16,7 @@ import { buildBattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { CardFace, CardZoomModal } from "@open-poke-dojo/ui";
 import { command, example, opening } from "../../../packages/test-utils/src/index.js";
 import { BattlePromptModals } from "../src/components/BattlePromptModals";
+import { resolveBattleViewportMode } from "../src/hooks/useViewport";
 import { BattleBoardOverlays } from "../src/components/battle/BattleBoardOverlays";
 import {
   BattleCenterSeam,
@@ -1685,5 +1686,97 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
     } finally {
       useDojoStore.setState(before);
     }
+  });
+
+  test("S2-1: resolveBattleViewportMode separates layout orientation from touch interaction", () => {
+    expect(
+      resolveBattleViewportMode({
+        isMobile: false,
+        viewport: { w: 1280, h: 800 },
+        isCoarsePointer: false,
+      }),
+    ).toEqual({
+      isTouchInput: false,
+      isPortraitBoard: false,
+      isLandscapeTouch: false,
+      forcePureArena: false,
+    });
+
+    expect(
+      resolveBattleViewportMode({
+        isMobile: true,
+        viewport: { w: 390, h: 844 },
+        isCoarsePointer: true,
+      }),
+    ).toEqual({
+      isTouchInput: true,
+      isPortraitBoard: true,
+      isLandscapeTouch: false,
+      forcePureArena: false,
+    });
+
+    expect(
+      resolveBattleViewportMode({
+        isMobile: true,
+        viewport: { w: 844, h: 390 },
+        isCoarsePointer: true,
+      }),
+    ).toEqual({
+      isTouchInput: true,
+      isPortraitBoard: false,
+      isLandscapeTouch: true,
+      forcePureArena: true,
+    });
+
+    expect(
+      resolveBattleViewportMode({
+        isMobile: false,
+        viewport: { w: 1024, h: 768 },
+        isCoarsePointer: true,
+      }),
+    ).toEqual({
+      isTouchInput: true,
+      isPortraitBoard: false,
+      isLandscapeTouch: true,
+      forcePureArena: false,
+    });
+  });
+
+  test("S2-2: BattleCollapsedChrome switches expand-sidebar button to detail drawer trigger on forced pure arena", () => {
+    const state = buildState([17534, 21850], [17534]);
+    const env = envFor(state, "A");
+    const html = renderToStaticMarkup(
+      createElement(BattleCollapsedChrome, {
+        isSpectator: false,
+        isSoloMirror: false,
+        seat: "A",
+        oppSeat: "B",
+        selfName: "选手甲",
+        oppName: "选手乙",
+        selfPlayer: env.view.players.A,
+        oppPlayer: env.view.players.B,
+        currentTurnSeat: "A",
+        accountAvatar: "fire",
+        timers: { A: 300, B: 300, tickingSeat: "A" },
+        soloBar: null,
+        quotaStrip: createElement("div", { "data-testid": "quota-stub" }),
+        floatingLogOpen: false,
+        logs: [],
+        logFilter: "全部",
+        catalog: pool.catalog,
+        canExpandSidebar: false,
+        onOpenDetailSheet: () => {},
+        onExpandSidebar: () => {},
+        onToggleFloatingLog: () => {},
+        onCloseFloatingLog: () => {},
+        onOpenSettings: () => {},
+        onLeaveBattle: () => {},
+        onRequestConcede: () => {},
+        onChangeLogFilter: () => {},
+        onZoomCard: () => {},
+      }),
+    );
+    expect(html).toContain('data-testid="collapsed-detail-btn"');
+    expect(html).not.toContain('data-testid="expand-sidebar-btn"');
   });
 });

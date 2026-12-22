@@ -14,7 +14,7 @@ type Drag = {
   blocked: boolean;
 };
 export function useBattleGesture(
-  mobile: boolean,
+  isTouch: boolean,
   version: number,
   seat: string,
   sensitivity: number,
@@ -22,6 +22,7 @@ export function useBattleGesture(
   onInspectFieldEntity?:
     | ((owner: "self" | "opp", slot: number, focusPrintId?: number, isToolPeek?: boolean) => void)
     | undefined,
+  isPortraitBoard = isTouch,
 ) {
   const { catalog, setZoomCard } = useBattleSession();
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -51,7 +52,7 @@ export function useBattleGesture(
   useEffect(() => {
     setDrag(null);
     return () => cleanup.current?.();
-  }, [version, seat, mobile]);
+  }, [version, seat, isTouch, isPortraitBoard]);
   const cancel = () => {
     cleanup.current?.();
     setDrag(null);
@@ -79,7 +80,7 @@ export function useBattleGesture(
     let moving = false;
     cleanup.current?.();
     let held = false;
-    const hold = mobile
+    const hold = isTouch
       ? window.setTimeout(() => {
           suppress.current = Infinity;
           const inspect = inspectFieldEntityRef.current;
@@ -95,10 +96,10 @@ export function useBattleGesture(
       if (e.pointerId !== pointerId || held) return;
       const dx = e.clientX - x,
         lift = y - e.clientY;
-      if (!moving && Math.hypot(dx, lift) < (mobile ? 9 : 7)) return;
+      if (!moving && Math.hypot(dx, lift) < (isTouch ? 9 : 7)) return;
       clearTimeout(hold);
       if (!slot || !ref || !board) return;
-      if (!moving && mobile && (lift < 0 || Math.abs(dx) > lift)) {
+      if (!moving && isTouch && (lift < 0 || Math.abs(dx) > lift)) {
         suppress.current = performance.now() + 260;
         stop();
         return;
@@ -114,11 +115,12 @@ export function useBattleGesture(
       const swipe =
         lift >= Math.max(46, rect.height * 0.62) / sensitivity ||
         (lift >= 26 && lift / Math.max(1, performance.now() - began) > 0.42);
+      const droppedOnOwnField = !!under && !!under.closest(".own") && !under.closest(".table-hand");
       const ready =
         !!under &&
         board.contains(under) &&
         !blocked &&
-        (mobile ? swipe : !!under.closest(".own") && !under.closest(".table-hand"));
+        (isTouch ? swipe || (!isPortraitBoard && droppedOnOwnField) : droppedOnOwnField);
       setDrag({
         ref,
         print,

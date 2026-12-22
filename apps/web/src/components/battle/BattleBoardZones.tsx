@@ -245,6 +245,7 @@ export function BattleCenterSeam({
 
 export function BattleHandTray({
   isMobile,
+  isTouchInput = isMobile,
   isSpectator,
   selfPlayer,
   catalog,
@@ -259,6 +260,7 @@ export function BattleHandTray({
   onSelectHandCard,
 }: {
   isMobile: boolean;
+  isTouchInput?: boolean;
   isSpectator: boolean;
   selfPlayer: BattlePlayerView;
   catalog: BattleCatalog;
@@ -312,7 +314,7 @@ export function BattleHandTray({
     <div
       className={`table-hand ${scrollEdges.left ? "can-scroll-left" : ""} ${scrollEdges.right ? "can-scroll-right" : ""}`.trim()}
     >
-      {!isMobile && scrollEdges.left && (
+      {!isTouchInput && scrollEdges.left && (
         <button
           type="button"
           className="hand-scroll-btn left"
@@ -376,7 +378,7 @@ export function BattleHandTray({
               })}
         </div>
       </div>
-      {!isMobile && scrollEdges.right && (
+      {!isTouchInput && scrollEdges.right && (
         <button
           type="button"
           className="hand-scroll-btn right"
@@ -417,7 +419,9 @@ export function BattlePeekOverlay({
         onClick={(e) => {
           const under = document.elementsFromPoint(e.clientX, e.clientY);
           const passthrough = under.find((el) =>
-            el.matches('.discard-stack, .lost-zone, [data-testid="mobile-battle-drawer-btn"]'),
+            el.matches(
+              '.discard-stack, .lost-zone, [data-testid="mobile-battle-drawer-btn"], [data-testid="collapsed-detail-btn"], [data-testid="collapsed-log-btn"]',
+            ),
           ) as HTMLElement | undefined;
           if (passthrough) {
             passthrough.click();
@@ -455,6 +459,7 @@ export function BattleBenchRow({
   catalog,
   benchSize,
   isMobile,
+  isTouchInput = isMobile,
   toolsSuppressed,
   getSlotProps,
   damageFloats,
@@ -468,6 +473,7 @@ export function BattleBenchRow({
   catalog: BattleCatalog;
   benchSize: (count: number) => number;
   isMobile: boolean;
+  isTouchInput?: boolean;
   toolsSuppressed: boolean;
   getSlotProps: (slot: number) => Record<string, unknown>;
   damageFloats: Record<string, DamageFloatBadge>;
@@ -495,6 +501,7 @@ export function BattleBenchRow({
             catalog={catalog}
             width={benchSize(bench.length)}
             isMobile={isMobile}
+            isTouchInput={isTouchInput}
             toolsSuppressed={toolsSuppressed}
             {...getSlotProps(slot)}
             damageFloat={damageFloats[`${owner}:${slot}`] ?? null}
@@ -612,6 +619,8 @@ export function BattleCollapsedChrome({
   logFilter,
   catalog,
   onExpandSidebar,
+  canExpandSidebar = true,
+  onOpenDetailSheet,
   onToggleFloatingLog,
   onCloseFloatingLog,
   onOpenSettings,
@@ -638,6 +647,8 @@ export function BattleCollapsedChrome({
   logFilter: string;
   catalog: BattleCatalog;
   onExpandSidebar: () => void;
+  canExpandSidebar?: boolean;
+  onOpenDetailSheet?: (() => void) | undefined;
   onToggleFloatingLog: () => void;
   onCloseFloatingLog: () => void;
   onOpenSettings: () => void;
@@ -706,16 +717,31 @@ export function BattleCollapsedChrome({
 
       {/* Top-Right Floating Quick Dock (Pure Arena Mode) */}
       <div className="collapsed-battle-dock" data-testid="collapsed-battle-dock">
-        <button
-          type="button"
-          className="collapsed-dock-btn"
-          data-testid="expand-sidebar-btn"
-          title="展开侧边栏"
-          aria-label="展开侧边栏"
-          onClick={onExpandSidebar}
-        >
-          <UiIcon name="panel-right-open" size={16} />
-        </button>
+        {canExpandSidebar ? (
+          <button
+            type="button"
+            className="collapsed-dock-btn"
+            data-testid="expand-sidebar-btn"
+            title="展开侧边栏"
+            aria-label="展开侧边栏"
+            onClick={onExpandSidebar}
+          >
+            <UiIcon name="panel-right-open" size={16} />
+          </button>
+        ) : (
+          onOpenDetailSheet && (
+            <button
+              type="button"
+              className="collapsed-dock-btn"
+              data-testid="collapsed-detail-btn"
+              title={isSpectator ? "牌面详情与日志" : "卡面详情与日志"}
+              aria-label={isSpectator ? "牌面详情" : "卡面详情"}
+              onClick={onOpenDetailSheet}
+            >
+              <UiIcon name="eye" size={16} />
+            </button>
+          )
+        )}
         <button
           type="button"
           className={`collapsed-dock-btn ${floatingLogOpen ? "active" : ""}`.trim()}

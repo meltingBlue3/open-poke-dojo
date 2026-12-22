@@ -39,18 +39,19 @@ import { useBattleEventFx } from "../hooks/useBattleEventFx";
 import { DragPreview } from "../hooks/useBattleGesture";
 import { useBattleInteraction } from "../hooks/useBattleInteraction";
 import { useBattleTimers } from "../hooks/useBattleTimers";
-import { useIsMobile } from "../hooks/useViewport";
+import { useBattleViewportMode } from "../hooks/useViewport";
 import { useBattleSession } from "../services/battleSession";
 import "./battle.css";
 
 export function BattleScreen() {
-  const isMobile = useIsMobile();
   const [viewport, setViewport] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }));
   useEffect(() => {
     const resize = () => setViewport({ w: window.innerWidth, h: window.innerHeight });
     window.addEventListener("resize", resize);
     return () => window.removeEventListener("resize", resize);
   }, []);
+  const { isTouchInput, isPortraitBoard, forcePureArena } = useBattleViewportMode(viewport);
+  const useSheetInspector = isPortraitBoard || forcePureArena;
 
   const {
     account,
@@ -82,8 +83,9 @@ export function BattleScreen() {
 
   const [localSidebarCollapsed, setLocalSidebarCollapsed] = useState(false);
   const sidebarCollapsed =
-    !isMobile &&
-    (setBattleSidebarCollapsed ? Boolean(battleSidebarCollapsed) : localSidebarCollapsed);
+    !isPortraitBoard &&
+    (forcePureArena ||
+      (setBattleSidebarCollapsed ? Boolean(battleSidebarCollapsed) : localSidebarCollapsed));
   const setSidebarCollapsed = useCallback(
     (next: boolean) => {
       if (setBattleSidebarCollapsed) {
@@ -148,7 +150,9 @@ export function BattleScreen() {
   const ui = useBattleInteraction({
     env,
     seat,
-    isMobile,
+    isPortraitBoard,
+    isTouchInput,
+    useSheetInspector,
     isSpectator,
     isPaused,
     commandPending,
@@ -198,22 +202,27 @@ export function BattleScreen() {
   const oppActiveEntity = asLiveEntity(oppPlayer.active);
   const oppActiveCard = oppActiveEntity ? catalog[oppActiveEntity.print] : undefined;
 
-  // Board scale & sizing (preserves 960x800 Web expanded and 390x844 Mobile reference layout)
+  // Board scale & sizing (preserves 960x800 Web/Landscape and 390x844 Portrait Mobile reference layout)
   const sidebarWidth = Math.min(320, viewport.w * 0.3);
-  const effectiveSidebarWidth = isMobile || sidebarCollapsed ? 0 : sidebarWidth;
-  const scale = isMobile
+  const effectiveSidebarWidth = isPortraitBoard || sidebarCollapsed ? 0 : sidebarWidth;
+  const scale = isPortraitBoard
     ? Math.min(viewport.w / 390, viewport.h / 844)
     : Math.min((viewport.w - effectiveSidebarWidth) / 960, viewport.h / 800);
-  const activeW = isMobile ? 92 : 104;
-  const oppActiveW = isMobile ? 86 : 104;
-  const oppBenchSize = (count: number) => (count > 5 ? (isMobile ? 38 : 70) : isMobile ? 56 : 84);
-  const selfBenchSize = (count: number) => (count > 5 ? (isMobile ? 38 : 68) : isMobile ? 56 : 82);
-  const handW = isMobile ? 64 : 96;
-  const pileW = isMobile ? 38 : 72;
-  const prizeW = isMobile ? 17 : 44;
+  const safeScale = scale > 0 ? scale : 1;
+  const mobileLogicalBoardW = isPortraitBoard ? Math.min(viewport.w / safeScale, 560) : 390;
+  const handTrayW = isPortraitBoard ? Math.max(332, mobileLogicalBoardW - 58) : 640;
+  const activeW = isPortraitBoard ? 92 : 104;
+  const oppActiveW = isPortraitBoard ? 86 : 104;
+  const oppBenchSize = (count: number) =>
+    count > 5 ? (isPortraitBoard ? 38 : 70) : isPortraitBoard ? 56 : 84;
+  const selfBenchSize = (count: number) =>
+    count > 5 ? (isPortraitBoard ? 38 : 68) : isPortraitBoard ? 56 : 82;
+  const handW = isPortraitBoard ? 64 : 96;
+  const pileW = isPortraitBoard ? 38 : 72;
+  const prizeW = isPortraitBoard ? 17 : 44;
   const handStep = Math.max(
     Math.ceil(handW * 0.6),
-    Math.min(handW + 4, ((isMobile ? 332 : 640) - handW) / Math.max(1, selfPlayer.handCount - 1)),
+    Math.min(handW + 4, (handTrayW - handW) / Math.max(1, selfPlayer.handCount - 1)),
   );
   const opponentBack = "crimson-dojo";
   const isSoloMirror = !isSpectator && activeMatch.mode === "solo_mirror";
@@ -237,7 +246,8 @@ export function BattleScreen() {
       view={view}
       seat={seat}
       isMyTurn={isMyTurn}
-      isMobile={isMobile}
+      isMobile={isPortraitBoard}
+      isTouchInput={isTouchInput}
     />
   );
 
@@ -258,7 +268,7 @@ export function BattleScreen() {
           seat={seat}
           oppSeat={oppSeat}
           isSpectator={isSpectator}
-          compact={isMobile}
+          compact={isPortraitBoard}
         />
       )}
       {!isSpectator && (
@@ -277,7 +287,7 @@ export function BattleScreen() {
       otherSeatPending={activeMatch.otherSeatPending}
       commandPending={commandPending}
       autoSwitch={soloAutoSwitch}
-      isMobile={isMobile}
+      isMobile={isPortraitBoard}
       compact={sidebarCollapsed}
       onSelectSeat={setActiveSeat}
       onToggleAutoSwitch={(v) => setSoloAutoSwitch?.(v)}
@@ -286,7 +296,7 @@ export function BattleScreen() {
 
   const playersEl = (
     <PlayerStatusList
-      isMobile={isMobile}
+      isMobile={isPortraitBoard}
       seat={seat}
       oppSeat={oppSeat}
       selfName={selfName}
@@ -302,7 +312,7 @@ export function BattleScreen() {
   const selectedHand = ui.selected?.kind === "hand" ? ui.selected : null;
   const inspectorEl = (
     <BattleInspectorPanel
-      isMobile={isMobile}
+      isMobile={useSheetInspector}
       isSpectator={isSpectator}
       seat={seat}
       view={view}
@@ -328,7 +338,9 @@ export function BattleScreen() {
   );
 
   const guideBannerCommonProps = {
-    isMobile,
+    isMobile: isPortraitBoard,
+    isTouchInput,
+    useSheetInspector,
     isSpectator,
     oppSeat,
     oppName,
@@ -361,24 +373,26 @@ export function BattleScreen() {
     onSwitchSeat: setActiveSeat,
   };
 
-  const mobileGuideBanner = isMobile ? renderBoardGuideBanner(guideBannerCommonProps) : null;
+  const mobileGuideBanner = isPortraitBoard ? renderBoardGuideBanner(guideBannerCommonProps) : null;
   const isTransferTargetStep = ui.activeBoardPrompt?.reason === "counter_target";
 
   const playmatTone = playmat.id === "polar-starlight" ? "dark" : "light";
-  const isWideMobile = isMobile && viewport.w / 390 > viewport.h / 844 + 0.01;
+  const isWideMobile = isPortraitBoard && viewport.w / 390 > viewport.h / 844 + 0.01;
 
   const showFrostedDropZone =
     !ui.controlsLocked &&
     !ui.activeBoardPrompt &&
-    !(isMobile && ui.mobileSheetOpen) &&
+    !(useSheetInspector && ui.mobileSheetOpen) &&
     Boolean(ui.directHandAction) &&
     Boolean(ui.activeHandRef) &&
-    (isMobile || sidebarCollapsed || Boolean(ui.drag));
+    (isPortraitBoard || sidebarCollapsed || Boolean(ui.drag));
 
   return (
     <div
-      className={isMobile ? "match mobile-match" : "match web-match"}
+      className={isPortraitBoard ? "match mobile-match" : "match web-match"}
       data-testid="battle-screen"
+      data-touch={isTouchInput ? "true" : "false"}
+      data-board-layout={isPortraitBoard ? "portrait" : "landscape"}
       data-sidebar-collapsed={sidebarCollapsed ? "true" : "false"}
       data-spectator={isSpectator ? "true" : "false"}
       data-playmat-tone={playmatTone}
@@ -386,11 +400,11 @@ export function BattleScreen() {
         {
           "--battle-sidebar-w": `${effectiveSidebarWidth}px`,
           "--playmat-divider": playmat.dividerColor,
-          ...(isMobile ? { background: playmat.playerGradient } : {}),
+          ...(isPortraitBoard ? { background: playmat.playerGradient } : {}),
         } as CSSProperties
       }
       onPointerOver={(e) => {
-        if (isMobile || !account.settings.hoverPreview || ui.drag || ui.selected) return;
+        if (isTouchInput || !account.settings.hoverPreview || ui.drag || ui.selected) return;
         const face =
           e.target instanceof Element
             ? e.target.closest<HTMLElement>(".mat [data-card-print-id]")
@@ -468,7 +482,12 @@ export function BattleScreen() {
             }
           }
         }}
-        style={{ zoom: scale }}
+        style={
+          {
+            zoom: scale,
+            "--battle-scale": String(safeScale),
+          } as CSSProperties
+        }
       >
         <BattleBoardBanners
           isSpectator={isSpectator}
@@ -487,7 +506,7 @@ export function BattleScreen() {
             color: playmat.textColor,
           }}
         >
-          {isMobile ? (
+          {isPortraitBoard ? (
             <>
               <header className="mobile-players">
                 {playersEl}
@@ -539,7 +558,8 @@ export function BattleScreen() {
             bench={oppPlayer.bench}
             catalog={catalog}
             benchSize={oppBenchSize}
-            isMobile={isMobile}
+            isMobile={isPortraitBoard}
+            isTouchInput={isTouchInput}
             toolsSuppressed={toolsSuppressed}
             getSlotProps={ui.getOppSlotProps}
             damageFloats={fx.damageFloats}
@@ -562,7 +582,8 @@ export function BattleScreen() {
                 card={oppActiveCard}
                 catalog={catalog}
                 width={oppActiveW}
-                isMobile={isMobile}
+                isMobile={isPortraitBoard}
+                isTouchInput={isTouchInput}
                 toolsSuppressed={toolsSuppressed}
                 {...ui.getOppSlotProps(0)}
                 lungeClass={ui.attackAnim === "self" ? "opd-hit-shake" : ""}
@@ -583,7 +604,7 @@ export function BattleScreen() {
         </div>
 
         <BattleCenterSeam
-          isMobile={isMobile}
+          isMobile={isPortraitBoard}
           isSpectator={isSpectator}
           mobileGuideBanner={mobileGuideBanner}
           dividerColor={playmat.dividerColor}
@@ -637,7 +658,8 @@ export function BattleScreen() {
                 card={catalog[selfActiveEntity.print]!}
                 catalog={catalog}
                 width={activeW}
-                isMobile={isMobile}
+                isMobile={isPortraitBoard}
+                isTouchInput={isTouchInput}
                 toolsSuppressed={toolsSuppressed}
                 {...ui.getSelfSlotProps(0)}
                 lungeClass={ui.attackAnim === "self" ? "opd-lunge-up" : ""}
@@ -654,7 +676,8 @@ export function BattleScreen() {
             bench={selfPlayer.bench}
             catalog={catalog}
             benchSize={selfBenchSize}
-            isMobile={isMobile}
+            isMobile={isPortraitBoard}
+            isTouchInput={isTouchInput}
             toolsSuppressed={toolsSuppressed}
             getSlotProps={ui.getSelfSlotProps}
             damageFloats={fx.damageFloats}
@@ -673,7 +696,7 @@ export function BattleScreen() {
             onOpenZoneModal={ui.setZoneModal}
           />
 
-          {isMobile && (
+          {isPortraitBoard && (
             <div className="hand-bar">
               <div
                 className={`mobile-self-status ${view.current === seat ? "active-turn" : ""}`.trim()}
@@ -710,7 +733,8 @@ export function BattleScreen() {
           )}
 
           <BattleHandTray
-            isMobile={isMobile}
+            isMobile={isPortraitBoard}
+            isTouchInput={isTouchInput}
             isSpectator={isSpectator}
             selfPlayer={selfPlayer}
             catalog={catalog}
@@ -750,7 +774,7 @@ export function BattleScreen() {
         />
       </div>
 
-      {!isMobile && !sidebarCollapsed && (
+      {!isPortraitBoard && !sidebarCollapsed && (
         <BattleRightSidebar
           sidebarWidth={sidebarWidth}
           isSpectator={isSpectator}
@@ -769,7 +793,7 @@ export function BattleScreen() {
         />
       )}
 
-      {!isMobile && sidebarCollapsed && (
+      {!isPortraitBoard && sidebarCollapsed && (
         <BattleCollapsedChrome
           isSpectator={isSpectator}
           isSoloMirror={isSoloMirror}
@@ -788,6 +812,12 @@ export function BattleScreen() {
           logs={activeMatch.logs}
           logFilter={ui.logFilter}
           catalog={catalog}
+          canExpandSidebar={!forcePureArena}
+          onOpenDetailSheet={() => {
+            ui.setFloatingLogOpen(false);
+            ui.setSidebarTab("detail");
+            ui.setMobileSheetOpen(true);
+          }}
           onExpandSidebar={() => {
             ui.setFloatingLogOpen(false);
             setSidebarCollapsed(false);
@@ -803,7 +833,9 @@ export function BattleScreen() {
       )}
 
       <BattleAuxModals
-        isMobile={isMobile}
+        isMobile={isPortraitBoard}
+        isTouchInput={isTouchInput}
+        sheetEnabled={useSheetInspector}
         isSpectator={isSpectator}
         sidebarWidth={effectiveSidebarWidth}
         catalog={catalog}
@@ -861,7 +893,7 @@ export function BattleScreen() {
 
       {ui.peek && ui.canPeek && (
         <BattlePeekOverlay
-          isMobile={isMobile}
+          isMobile={isPortraitBoard}
           sidebarWidth={effectiveSidebarWidth}
           peekSummary={ui.peekSummary}
           fallbackSummary={describePeekSummary(ui.rawPrompt, 0, catalog, env)}
@@ -877,7 +909,7 @@ export function BattleScreen() {
             seat={seat}
             envelope={env}
             cardBackId={account.cosmetics.cardBackId}
-            isMobile={isMobile}
+            isMobile={isPortraitBoard}
             animationSpeed={account.settings.animationSpeed}
             boardDirectHandled
             onTogglePeek={() => ui.setPeek(true)}

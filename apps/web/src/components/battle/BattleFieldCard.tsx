@@ -28,6 +28,7 @@ export interface BattleFieldCardProps {
   catalog: BattleCatalog;
   width: number;
   isMobile: boolean;
+  isTouchInput?: boolean;
   toolsSuppressed: boolean;
   validTarget?: boolean;
   selected?: boolean;
@@ -54,6 +55,7 @@ export function BattleFieldCard({
   catalog,
   width,
   isMobile,
+  isTouchInput = isMobile,
   toolsSuppressed,
   validTarget = false,
   selected = false,
@@ -227,7 +229,7 @@ export function BattleFieldCard({
 
       {/* In-place damage counter allocation overlay (Dragapult ex / Hawlucha / Flutter Mane) */}
       {allocation &&
-        (isMobile ? (
+        (isTouchInput ? (
           <div className="alloc-card-overlay mobile" data-testid={`alloc-slot-${slot}`}>
             <span
               className={`alloc-mobile-pill ${allocation.count > 0 ? "has" : ""} ${willKnockOut ? "ko" : ""}`.trim()}

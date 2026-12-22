@@ -59,6 +59,8 @@ function measureSlotInMat(
 
 export interface BoardGuideBannerProps {
   isMobile: boolean;
+  isTouchInput?: boolean;
+  useSheetInspector?: boolean;
   isSpectator: boolean;
   oppSeat: SeatId;
   oppName: string;
@@ -87,6 +89,8 @@ export interface BoardGuideBannerProps {
 
 export function renderBoardGuideBanner({
   isMobile,
+  isTouchInput = isMobile,
+  useSheetInspector = isMobile,
   isSpectator,
   oppSeat,
   oppName,
@@ -133,7 +137,7 @@ export function renderBoardGuideBanner({
             <span>
               已分配 {used}/{total}
               {activePrompt.maxPerTarget ? ` · 每只最多 ${activePrompt.maxPerTarget} 个` : ""}
-              {!isMobile ? " · 左键 +1 / 右键 -1" : ""}
+              {!isTouchInput ? " · 左键 +1 / 右键 -1" : ""}
             </span>
           </div>
           <div className="board-guide-actions">
@@ -333,7 +337,7 @@ export function renderBoardGuideBanner({
           <strong>{card?.name ?? "手牌"}：点击或拖向场上高亮宝可梦即可生效</strong>
         </div>
         <div className="board-guide-actions">
-          {isMobile && (
+          {useSheetInspector && (
             <button type="button" className="guide-btn ghost" onClick={onOpenMobileInspector}>
               卡面详情
             </button>
@@ -400,6 +404,8 @@ export interface BattleBoardOverlaysProps extends BoardGuideBannerProps {
 export function BattleBoardOverlays({
   boardRef,
   isMobile,
+  isTouchInput = isMobile,
+  useSheetInspector = isMobile,
   isSpectator,
   seat,
   oppSeat,
@@ -505,6 +511,8 @@ export function BattleBoardOverlays({
     ? null
     : renderBoardGuideBanner({
         isMobile,
+        isTouchInput,
+        useSheetInspector,
         isSpectator,
         oppSeat,
         oppName,
@@ -952,7 +960,7 @@ export function BattleBoardOverlays({
             type="button"
             className="popover-link-btn"
             onClick={() => {
-              if (isMobile) {
+              if (useSheetInspector) {
                 onCancelMode();
                 onOpenMobileInspector();
               } else if (onInspectFieldEntity) {
@@ -963,7 +971,7 @@ export function BattleBoardOverlays({
             }}
           >
             <UiIcon name="eye" size={13} />
-            {isMobile ? "查看详情与附着" : "放大卡面"}
+            {useSheetInspector ? "查看详情与附着" : "放大卡面"}
           </button>
         </div>
       </div>

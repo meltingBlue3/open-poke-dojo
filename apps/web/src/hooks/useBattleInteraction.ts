@@ -34,7 +34,9 @@ import { useBattleGesture } from "./useBattleGesture";
 export interface UseBattleInteractionParams {
   env: BattleViewEnvelope | null;
   seat: SeatId;
-  isMobile: boolean;
+  isPortraitBoard: boolean;
+  isTouchInput: boolean;
+  useSheetInspector: boolean;
   isSpectator: boolean;
   isPaused: boolean;
   commandPending: boolean;
@@ -56,7 +58,9 @@ export interface UseBattleInteractionParams {
 export function useBattleInteraction({
   env,
   seat,
-  isMobile,
+  isPortraitBoard,
+  isTouchInput,
+  useSheetInspector,
   isSpectator,
   isPaused,
   commandPending,
@@ -219,12 +223,13 @@ export function useBattleInteraction({
   ]);
 
   const gesture = useBattleGesture(
-    isMobile,
+    isTouchInput,
     obsVersion,
     seat,
     dragSensitivity,
     playableHandRefs,
     onInspectFieldEntity,
+    isPortraitBoard,
   );
   const { drag } = gesture;
   const zoomOpen = Boolean(zoomCard || zoomCollection);
@@ -503,7 +508,7 @@ export function useBattleInteraction({
     setMode({ kind: "idle" });
     setSelected({ kind: "hand", ref, printId });
     const targets = getValidFieldTargetsForHand(ref, legalActions);
-    if (isMobile && targets.size === 0) {
+    if (useSheetInspector && targets.size === 0) {
       setSidebarTab("detail");
       setMobileSheetOpen(true);
     }
@@ -626,7 +631,7 @@ export function useBattleInteraction({
       );
     } else {
       setMode({ kind: "idle" });
-      if (isMobile) {
+      if (useSheetInspector) {
         setSidebarTab("detail");
         setMobileSheetOpen(true);
       }
@@ -649,7 +654,7 @@ export function useBattleInteraction({
     }
     setMode({ kind: "idle" });
     setSelected({ kind: "field", owner: "opp", slot, printId });
-    if (isMobile) {
+    if (useSheetInspector) {
       setSidebarTab("detail");
       setMobileSheetOpen(true);
     }
