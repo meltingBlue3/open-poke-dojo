@@ -77,6 +77,7 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
 
     await page.goto("/");
     await assertZeroRankWording(page);
+    await expect(page.locator(".m-status, .m-home")).toHaveCount(0);
 
     const isMobile = testInfo.project.name.includes("mobile");
     const expectedFanCount = isMobile ? 3 : 5;
@@ -121,6 +122,7 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
 
     // Guest login enters single-step avatar + nickname onboarding (all 11 attributes selectable, no deck preset step)
     await page.getByTestId("guest-entry-btn").click();
+    await expect(page.locator(".m-status, .m-home")).toHaveCount(0);
     await expect(page.locator("[data-testid^='avatar-opt-']")).toHaveCount(11);
     await expect(page.getByTestId("onboard-next-btn")).toHaveCount(0);
     await page.getByTestId("onboard-nickname-input").fill("初来训练家");
@@ -128,6 +130,7 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     await page.getByTestId("onboard-finish-btn").click();
 
     await expect(page.getByTestId("dojo-practice-stats")).toBeVisible();
+    await expect(page.locator(".m-status, .m-home")).toHaveCount(0);
     await expect(page.getByTestId("home-empty-decks-card")).toBeVisible();
     await expect(page.getByTestId("practice-win-rate")).toHaveText("—");
     await expect(page.getByTestId("practice-deck-bars")).toHaveCount(0);
@@ -1498,8 +1501,8 @@ test("9. Dark playmat contrast, entity zoom collection, pure battle arena, mobil
       0,
     );
   } else {
-    // Mobile touch HUD: zero fake status bar, self-status anchor, quota tooltip, and bottom-docked popover
-    await expect(page.locator(".m-status")).toHaveCount(0);
+    // Mobile touch HUD: zero fake status/home chrome, self-status anchor, quota tooltip, and bottom-docked popover
+    await expect(page.locator(".m-status, .m-home")).toHaveCount(0);
     await expect(page.getByTestId("mobile-self-status")).toBeVisible();
 
     await page.getByTestId("quota-attach").click();

@@ -199,53 +199,6 @@
   background: #b8c2d6;
 }
 
-/* Mobile Status & Home (Zero Emoji) */
-.m-status {
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 24px;
-  font-size: 13.5px;
-  flex: none;
-  position: relative;
-  z-index: 5;
-}
-.m-status.light {
-  color: #fff;
-}
-.m-stat-r {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.m-stat-r svg {
-  height: 12px;
-  width: auto;
-  display: block;
-}
-.island {
-  width: 106px;
-  height: 29px;
-  background: #000;
-  border-radius: 20px;
-  display: block;
-}
-.m-home {
-  height: 22px;
-  display: grid;
-  place-items: center;
-  flex: none;
-  background: inherit;
-}
-.m-home::after {
-  content: "";
-  width: 122px;
-  height: 5px;
-  border-radius: 3px;
-  background: rgba(27, 42, 74, 0.28);
-}
-
 /* ---------- SCREEN 1: LOGIN ---------- */
 .w-login {
   flex: 1;
@@ -505,7 +458,7 @@
   align-items: center;
   justify-content: center;
   position: relative;
-  padding: 4px 16px 12px;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 12px;
   min-height: 0;
 }
 .m-fan {
@@ -530,7 +483,7 @@
 .m-login-sheet {
   background: #fff;
   border-radius: 30px 30px 0 0;
-  padding: 20px 22px 8px;
+  padding: 20px 22px calc(18px + env(safe-area-inset-bottom, 0px));
   box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.22);
   flex: none;
 }
@@ -600,7 +553,8 @@
   gap: 12px;
 }
 .screen .onb-wrap {
-  padding: 20px 18px 10px;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 18px
+    calc(20px + env(safe-area-inset-bottom, 0px));
   justify-content: flex-start;
 }
 .screen .onb-title {
@@ -1397,7 +1351,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 16px 10px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
   flex: none;
 }
 .m-top-r {
@@ -1415,16 +1369,19 @@
   flex-direction: column;
   gap: 13px;
 }
+.dojo.screen[data-route="builder"] .m-scroll {
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+}
 .m-scroll > * {
   flex: none;
 }
 .m-tabbar {
-  height: 58px;
+  min-height: calc(58px + env(safe-area-inset-bottom, 0px));
   background: #fff;
   border-top: 1px solid var(--line);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  padding: 4px 4px 0;
+  padding: 4px 4px env(safe-area-inset-bottom, 0px);
   flex: none;
 }
 .m-tbtn {
@@ -2593,7 +2550,7 @@
   flex: none;
 }
 .screen .pm-top {
-  padding: 2px 10px 6px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 10px 6px;
   gap: 6px;
 }
 .screen .pm-top .btn-sm {

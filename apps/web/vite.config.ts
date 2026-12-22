@@ -41,6 +41,7 @@ export default defineConfig(({ command, mode }) => {
       : {}),
     plugins: [react(), tailwindcss(), directory ? localCardArt(directory) : false],
     server: {
+      host: true,
       port: 5173,
       strictPort: false,
       proxy: {
@@ -56,6 +57,7 @@ export default defineConfig(({ command, mode }) => {
       },
     },
     preview: {
+      host: true,
       port: 4173,
     },
   };

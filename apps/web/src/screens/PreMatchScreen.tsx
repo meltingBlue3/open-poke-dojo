@@ -1,4 +1,3 @@
-import { MobileStatus } from "../components/Brand";
 import { useEffect, useMemo, useState } from "react";
 import {
   CardBackSvg,
@@ -140,9 +139,9 @@ export function PreMatchScreen() {
         color: playmat.textColor,
         display: "flex",
         flexDirection: "column",
+        paddingBottom: "env(safe-area-inset-bottom, 0px)",
       }}
     >
-      {isMobile && <MobileStatus />}
       <header className="pm-top">
         {isSpectator ? (
           <button

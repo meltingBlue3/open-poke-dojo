@@ -1,11 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { AVATAR_OPTIONS, TrainerGlyph, type AvatarAttribute } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
-import { useIsMobile } from "../hooks/useViewport";
-import { MobileStatus } from "../components/Brand";
 
 export function OnboardScreen() {
-  const isMobile = useIsMobile();
   const account = useDojoStore((s) => s.account);
   const completeOnboarding = useDojoStore((s) => s.completeOnboarding);
 
@@ -25,47 +22,43 @@ export function OnboardScreen() {
   };
 
   return (
-    <>
-      {isMobile && <MobileStatus />}
-      <form className="onb-wrap" onSubmit={(e) => void handleSubmit(e)}>
-        <h2 className="onb-title">创建训练家</h2>
-        <div className="av-grid">
-          {AVATAR_OPTIONS.map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              aria-label={opt.name}
-              className={`av-opt av-${opt.id === "dark" ? "darkness" : opt.id} ${avatar === opt.id ? "on" : ""}`}
-              data-testid={`avatar-opt-${opt.id}`}
-              onClick={() => setAvatar(opt.id)}
-            >
-              <TrainerGlyph attribute={opt.id} />
-            </button>
-          ))}
-        </div>
-        <div className="onb-name">
-          <input
-            data-testid="onboard-nickname-input"
-            aria-label="训练家昵称"
-            maxLength={24}
-            value={nickname}
-            onChange={(e) => setNickname(e.target.value)}
-            placeholder="训练家昵称"
-          />
-        </div>
-        <div className="onb-acts">
+    <form className="onb-wrap" onSubmit={(e) => void handleSubmit(e)}>
+      <h2 className="onb-title">创建训练家</h2>
+      <div className="av-grid">
+        {AVATAR_OPTIONS.map((opt) => (
           <button
-            type="submit"
-            data-testid="onboard-finish-btn"
-            className="btn btn-y"
-            style={{ minWidth: 200 }}
-            disabled={submitting}
+            key={opt.id}
+            type="button"
+            aria-label={opt.name}
+            className={`av-opt av-${opt.id === "dark" ? "darkness" : opt.id} ${avatar === opt.id ? "on" : ""}`}
+            data-testid={`avatar-opt-${opt.id}`}
+            onClick={() => setAvatar(opt.id)}
           >
-            进入道馆
+            <TrainerGlyph attribute={opt.id} />
           </button>
-        </div>
-      </form>
-      {isMobile && <div className="m-home" />}
-    </>
+        ))}
+      </div>
+      <div className="onb-name">
+        <input
+          data-testid="onboard-nickname-input"
+          aria-label="训练家昵称"
+          maxLength={24}
+          value={nickname}
+          onChange={(e) => setNickname(e.target.value)}
+          placeholder="训练家昵称"
+        />
+      </div>
+      <div className="onb-acts">
+        <button
+          type="submit"
+          data-testid="onboard-finish-btn"
+          className="btn btn-y"
+          style={{ minWidth: 200 }}
+          disabled={submitting}
+        >
+          进入道馆
+        </button>
+      </div>
+    </form>
   );
 }

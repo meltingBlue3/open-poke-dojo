@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { imageUrl } from "../cardImages";
-import { Emblem, MobileStatus } from "../components/Brand";
+import { Emblem } from "../components/Brand";
 import { EnergyIcon, UiIcon } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
 import { useIsMobile } from "../hooks/useViewport";
@@ -125,7 +125,6 @@ export function LoginScreen() {
   );
   return (
     <div className={isMobile ? "m-login" : "w-login"}>
-      {isMobile && <MobileStatus light />}
       <section className={isMobile ? "m-login-hero" : "login-hero"}>{hero}</section>
       <form className={isMobile ? "m-login-sheet" : "login-pane"} onSubmit={handleSubmit}>
         {forgotMode ? (
@@ -207,7 +206,6 @@ export function LoginScreen() {
             </div>
           </>
         )}
-        {isMobile && <div className="m-home" />}
       </form>
       {preview && (
         <button

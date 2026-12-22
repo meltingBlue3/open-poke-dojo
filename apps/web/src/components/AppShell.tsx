@@ -1,4 +1,4 @@
-import { Emblem, MobileStatus } from "./Brand";
+import { Emblem } from "./Brand";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { CardZoomModal, TrainerAvatar, UiIcon, type UiIconName } from "@open-poke-dojo/ui";
 import { useDojoStore, type AppRoute } from "../services/dojoStore";
@@ -203,7 +203,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         children
       ) : isMobile ? (
         <>
-          <MobileStatus />
           {route !== "builder" && (
             <div className="m-top">
               {user}
@@ -214,7 +213,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             {children}
           </main>
           {nav}
-          <div className="m-home" style={{ background: "white" }} />
         </>
       ) : (
         <div className="w-shell">
@@ -249,7 +247,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           style={{
             position: "fixed",
             right: 16,
-            bottom: isMobile ? 76 : 20,
+            bottom: isMobile ? "calc(76px + env(safe-area-inset-bottom, 0px))" : 20,
             zIndex: 45,
             display: "flex",
             flexDirection: "column",
