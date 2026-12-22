@@ -73,7 +73,8 @@ export function advancedChecks(
       s.window === "A4" &&
         p.active &&
         s.events.findLast((e) => e.type === "attack")?.attack === t.move &&
-        executingAttack(s, t.move)?.body.damageTarget === "any_opponent" &&
+        (executingAttack(s, t.move)?.body.damageTarget === "any_opponent" ||
+          (!!executingAttack(s, t.move)?.body.benchDamage && r.bench.length > 0)) &&
         s.next.type === "decision" &&
         s.next.group.prompts[0]?.kind === "select_target",
       "damage recipient before D1",
@@ -223,10 +224,15 @@ export function advancedChecks(
   );
   check(
     "I16",
-    (!g.hit ||
-      (["A5", "K"].includes(s.window) &&
-        board(r).some((y) => y.id === g.hit!.target) &&
-        g.hit.damage > 0)) &&
+    (!g.earlierHits ||
+      (g.hit &&
+        g.earlierHits.every(
+          (hit) => hit.damage > 0 && board(r).some((y) => y.id === hit.target),
+        ))) &&
+      (!g.hit ||
+        (["A5", "K"].includes(s.window) &&
+          board(r).some((y) => y.id === g.hit!.target) &&
+          g.hit.damage > 0)) &&
       (t?.kind !== "survive" ||
         (s.window === "K" &&
           board(r).some(

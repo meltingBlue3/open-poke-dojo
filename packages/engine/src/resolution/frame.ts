@@ -1,7 +1,7 @@
 import type { ActiveModifier } from "../modifiers/index.js";
 import type { ConditionSpec } from "../conditions/index.js";
 import type { SeatId } from "../domain/content.js";
-import type { CardInstanceId, InPlayEntityId } from "../domain/identity.js";
+import type { CardInstanceId, InPlayEntityId, EnergyAttributeCode } from "../domain/identity.js";
 import type { Window } from "../state/model.js";
 export interface Protections {
   preventAttackDamage?: boolean;
@@ -62,7 +62,9 @@ export type EffectNode =
   | { kind: "random_branch"; heads: EffectNode[]; tails: EffectNode[] }
   | { kind: "dependent"; step: number; nodes: EffectNode[] }
   | { kind: "pay_discard_cost"; count: number }
-  | { kind: "look_top"; count: number }
+  | { kind: "look_top"; count: number; filter?: "supporter" }
+  | { kind: "discard_source" | "shuffle_opponent_hand_card" }
+  | { kind: "attach_deck_energy"; max: number; attribute: EnergyAttributeCode; namePrefix: string }
   | { kind: "return_hand"; side?: Side | "both"; destination: "bottom" | "deck" }
   | {
       kind: "draw_cards";
@@ -73,7 +75,7 @@ export type EffectNode =
         | { untilHand: number }
         | { whenRemaining: number; then: number; otherwise: number };
     }
-  | ({ kind: "search_deck"; reveal?: boolean } & (
+  | ({ kind: "search_deck"; reveal?: boolean; namePrefix?: string } & (
       | { max: number; filter?: CardFilter; maxHp?: never; buckets?: never }
       | { max: number; filter: "bench_basic"; maxHp?: number; noRuleBox?: boolean; buckets?: never }
       | { buckets: SearchBucket[]; filter?: never; max?: never; maxHp?: never }
@@ -113,6 +115,8 @@ export interface ResolutionFrame {
   costCommitted: boolean;
   disposedSources: { card: CardInstanceId; destination: "discard" | "lost_zone" }[];
   returnTarget: "M" | "A6" | "parent" | "Z" | "checkpoint";
+  pendingEnergy?: { cards: CardInstanceId[]; next: number };
+  inspected?: CardInstanceId;
   evolution?: { targets: InPlayEntityId[]; choices: (CardInstanceId | null)[] };
   transfer?: { from: InPlayEntityId; to?: InPlayEntityId };
   iterationTarget?: InPlayEntityId;

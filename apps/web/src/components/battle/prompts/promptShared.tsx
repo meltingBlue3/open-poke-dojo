@@ -6,6 +6,9 @@ import { resolvePromptTarget } from "../battleTypes";
 
 export const REASON_LABELS: Record<string, string> = {
   copy_attack: "选择对手战斗宝可梦拥有的一个招式",
+  blind_hand: "选择对手的一张背面手牌",
+  optional_energy: "是否从牌库选择能量并附着？",
+  attach_energy: "选择接收能量的宝可梦",
   damage_target: "选择承受招式伤害的宝可梦",
   counter_source: "选择移出伤害指示物的宝可梦",
   counter_target: "选择接收伤害指示物的宝可梦",
@@ -17,6 +20,12 @@ export const REASON_LABELS: Record<string, string> = {
 };
 
 export function selectionLabels(p: PlayerPrompt) {
+  if (p.filterDesc === "inspect_opponent")
+    return { title: "查看对手手牌", confirm: "洗回对手牌库" };
+  if (p.filterDesc === "attach_deck_energy")
+    return { title: "选择要附着的基本能量", confirm: "确认选择" };
+  if (p.filterDesc === "look_supporter")
+    return { title: "查看牌库顶，选择支援者", confirm: "确认并洗牌" };
   if (p.zone === "discard") {
     if (p.filterDesc === "bench_from_discard")
       return { title: "弃牌区选择", confirm: "放入备战区" };

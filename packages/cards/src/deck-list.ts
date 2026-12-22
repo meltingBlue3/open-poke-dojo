@@ -1,0 +1,68 @@
+import type { CardCatalogEntry, Format } from "./catalog-types.js";
+import type { DeckCardEntry } from "./decks.js";
+
+export class DeckListError extends Error {}
+
+export function isDeckList(code: string) {
+  const first = code.trim().split(/[\r\n]/u, 1)[0]!;
+  if (first.startsWith("#")) return true;
+  if (/^\d+\s*x\s*\d+\s*[,;]?/iu.test(first)) return false;
+  return /^\d+\s/u.test(first);
+}
+
+const normalize = (value: string) => value.trim().replace(/\s+/gu, " ");
+const numberPart = (value: string) => value.split("/")[0]!.replace(/^0+(?=\d)/u, "");
+
+export function parseDeckList(
+  code: string,
+  catalog: Record<number, CardCatalogEntry>,
+  format: Format,
+) {
+  if (code.length > 8192) throw new DeckListError("卡表过长");
+  const cards = Object.values(catalog).filter((card) => card.formats.includes(format));
+  const entries = new Map<number, DeckCardEntry>();
+  const substitutions = new Set<string>();
+  let total = 0;
+  for (const [index, raw] of code.split(/\r\n?|\n/u).entries()) {
+    const line = normalize(raw);
+    if (!line || line.startsWith("#")) continue;
+    const parts = line.split(" ");
+    const qty = parts.shift()!;
+    const number = parts.pop();
+    const set = parts.pop();
+    const name = parts.join(" ");
+    const prefix = "第" + (index + 1) + "行";
+    if (!name || !set || !number || !/^[1-9]\d*$/u.test(qty))
+      throw new DeckListError(prefix + "请填写「数量 卡名 系列 编号」");
+    const count = Number(qty);
+    total += count;
+    if (total > 60) throw new DeckListError(prefix + "累计超过 60 张");
+    const sameName = cards.filter((card) => normalize(card.name) === name);
+    let matches = sameName.filter(
+      (card) =>
+        card.setCode === set &&
+        (number.includes("/")
+          ? card.collectorNumber === number
+          : numberPart(card.collectorNumber) === numberPart(number)),
+    );
+    // The frozen CN source lacks CSVE1C. Only substitute the verified identical basic energy.
+    if (!matches.length && set === "CSVE1C" && number === "DAR" && name === "基本恶能量") {
+      matches = sameName.filter(
+        (card) =>
+          card.category === "energy" &&
+          card.basic &&
+          card.attribute === 7 &&
+          card.setCode === "30thDC" &&
+          card.collectorNumber === "DAR",
+      );
+      if (matches.length) substitutions.add("基本恶能量 CSVE1C DAR 将使用 30thDC DAR");
+    }
+    if (!matches.length) throw new DeckListError(prefix + "在当前卡池或赛制中找不到对应印刷");
+    if (new Set(matches.map((card) => card.gameplayId)).size !== 1)
+      throw new DeckListError(prefix + "对应多张不同卡牌，请核对编号");
+    const { printId } = matches.reduce((a, b) => (a.printId < b.printId ? a : b));
+    entries.set(printId, { printId, count: (entries.get(printId)?.count ?? 0) + count });
+  }
+  if (!total) throw new DeckListError("请粘贴卡表正文，不能只填写卡组 ID");
+  return { cards: [...entries.values()], substitutions: [...substitutions] };
+}

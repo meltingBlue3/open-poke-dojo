@@ -627,6 +627,8 @@ export function describeBoardPromptTitle(
         return `${prefix}点击己方 1 只高亮宝可梦放回手牌`;
       case "place_counter":
         return `${prefix}点击对手 1 只高亮宝可梦放置伤害指示物`;
+      case "attach_energy":
+        return prefix + "点击己方高亮宝可梦附着能量";
       case "damage_target":
         return `${prefix}点击对手 1 只高亮宝可梦承受招式伤害`;
       case "counter_source":

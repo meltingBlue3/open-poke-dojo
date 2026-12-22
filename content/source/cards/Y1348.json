@@ -1,0 +1,33 @@
+{
+  "prints": [
+    {
+      "printId": 14777,
+      "setCode": "CSV5C",
+      "collectorNumber": "120/129",
+      "text": "身上放有这张卡牌的宝可梦，可以使用这张卡牌上的招式。[需要满足使用招式所需能量。]\n放于宝可梦身上的这张卡牌，将在自己的回合结束时被放于弃牌区。\n● 退化\n从对手所有已经进化的宝可梦身上，各移除1张「进化卡」使其退化。将被移除的卡牌，放回对手的手牌。"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y1348",
+    "definitionId": "T0519",
+    "name": "招式学习器 退化",
+    "category": "trainer",
+    "subtype": "pokemon_tool",
+    "requires": "none",
+    "effect": [],
+    "discardAtTurnEnd": true,
+    "grantedAttacks": [
+      {
+        "id": "T0519",
+        "name": "退化",
+        "cost": [11],
+        "damage": 0,
+        "a5Effect": [
+          {
+            "kind": "devolve"
+          }
+        ]
+      }
+    ]
+  }
+}

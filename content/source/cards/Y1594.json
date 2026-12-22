@@ -1,0 +1,68 @@
+{
+  "prints": [
+    {
+      "printId": 20099,
+      "setCode": "CSV10C",
+      "collectorNumber": "148/222",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E3674": "给对手的1只备战宝可梦也造成30伤害。[备战宝可梦不计算弱点、抗性。]",
+        "F0679": "在自己的回合，当将这张卡牌从手牌使出并进行进化时，可以使用1次。选择自己牌库中最多5张「基本【恶】能量」，以任意方式附着于自己的「玛俐的宝可梦」身上。并重洗牌库。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y1594",
+    "definitionId": "Y1594.v1",
+    "name": "玛俐的长毛巨魔ex",
+    "category": "pokemon",
+    "basic": false,
+    "stage": "stage2",
+    "hp": 320,
+    "attribute": 7,
+    "weakness": {
+      "attribute": 1,
+      "factor": 2
+    },
+    "resistance": null,
+    "retreat": 2,
+    "abilities": [
+      {
+        "id": "F0679",
+        "name": "庞克泵感",
+        "activation": {
+          "trigger": "hand_evolution",
+          "effect": [
+            {
+              "kind": "optional",
+              "nodes": [
+                {
+                  "kind": "attach_deck_energy",
+                  "attribute": 7,
+                  "max": 5,
+                  "namePrefix": "玛俐的"
+                },
+                {
+                  "kind": "shuffle_deck"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "attacks": [
+      {
+        "id": "E3674",
+        "name": "暗影子弹",
+        "cost": [7, 7],
+        "damage": 180,
+        "benchDamage": 30
+      }
+    ],
+    "evolvesFrom": "玛俐的诈唬魔",
+    "skipFrom": "玛俐的捣蛋小妖",
+    "ruleTags": ["ex"],
+    "prizes": 2
+  }
+}

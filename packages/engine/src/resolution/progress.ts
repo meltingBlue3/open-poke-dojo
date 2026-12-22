@@ -39,6 +39,12 @@ export type Task =
       flips: boolean[];
       instance?: string;
     };
+interface DamageHit {
+  target: InPlayEntityId;
+  full: boolean;
+  lethal: boolean;
+  damage: number;
+}
 export interface Progress {
   activeSince: Record<SeatId, number>;
   reset?: { seat: SeatId; cards: CardInstanceId[] };
@@ -50,7 +56,8 @@ export interface Progress {
     granted: boolean;
     copied?: { source: CardInstanceId; slot: string };
   };
-  hit?: { target: InPlayEntityId; full: boolean; lethal: boolean; damage: number };
+  earlierHits?: DamageHit[];
+  hit?: DamageHit;
   coins: CoinFlipGroup[];
   rps: { round: number; A: HandSign; B: HandSign; winner: SeatId | null }[];
   locks: Partial<

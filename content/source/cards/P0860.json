@@ -1,0 +1,35 @@
+{
+  "prints": [
+    {
+      "printId": 20098,
+      "setCode": "CSV10C",
+      "collectorNumber": "147/222"
+    }
+  ],
+  "definition": {
+    "gameplayId": "P0860",
+    "definitionId": "P0860.v1",
+    "name": "玛俐的诈唬魔",
+    "category": "pokemon",
+    "basic": false,
+    "stage": "stage1",
+    "hp": 100,
+    "attribute": 7,
+    "weakness": {
+      "attribute": 1,
+      "factor": 2
+    },
+    "resistance": null,
+    "retreat": 1,
+    "abilities": [],
+    "attacks": [
+      {
+        "id": "D1941",
+        "name": "推打",
+        "cost": [7, 7],
+        "damage": 60
+      }
+    ],
+    "evolvesFrom": "玛俐的捣蛋小妖"
+  }
+}

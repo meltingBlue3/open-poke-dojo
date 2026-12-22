@@ -1,0 +1,54 @@
+{
+  "prints": [
+    {
+      "printId": 17537,
+      "setCode": "CSV8C",
+      "collectorNumber": "160/207",
+      "slotText": {
+        "F0009": "如果这只宝可梦在战斗场上的话，则在自己的回合可以使用1次。查看自己牌库上方6张卡牌，选择其中1张支援者，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "P0978",
+    "definitionId": "P0978.v1",
+    "name": "米立龙",
+    "category": "pokemon",
+    "basic": true,
+    "stage": "basic",
+    "hp": 70,
+    "attribute": 10,
+    "weakness": null,
+    "resistance": null,
+    "retreat": 1,
+    "abilities": [
+      {
+        "id": "F0009",
+        "name": "揽客",
+        "quota": "entity",
+        "activation": {
+          "trigger": "manual",
+          "position": "active",
+          "effect": [
+            {
+              "kind": "look_top",
+              "count": 6,
+              "filter": "supporter"
+            },
+            {
+              "kind": "shuffle_deck"
+            }
+          ]
+        }
+      }
+    ],
+    "attacks": [
+      {
+        "id": "D1795",
+        "name": "冲浪",
+        "cost": [2, 3],
+        "damage": 50
+      }
+    ]
+  }
+}

@@ -194,3 +194,21 @@ test("package mirror retries a lost start, resumes on reload and ends after five
     true,
   );
 });
+
+test("text import reports a bad print and accepts comments and duplicate lines", async ({
+  page,
+}) => {
+  await enter(page);
+  await page.getByTestId("nav-decks").click();
+  await page.getByTestId("import-deck-open-btn").click();
+  const field = page.getByLabel("卡组代码或卡表");
+  const submit = page.getByRole("button", { name: "确认导入" });
+  await field.fill("# Created by: tcg.mik.moe\n\n1 伊布 CN 1");
+  await expect(page.getByText(/第3行/)).toBeVisible();
+  await expect(submit).toBeDisabled();
+  await field.fill(
+    "# Created by: tcg.mik.moe\n\n1 伊布 CN 209\n29 基本草能量 CN 1\n30 基本草能量 CN 1",
+  );
+  await submit.click();
+  await expect(page.getByTestId("builder-legality-status")).toContainText("60/60");
+});

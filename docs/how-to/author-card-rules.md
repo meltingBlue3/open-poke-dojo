@@ -31,6 +31,10 @@ last_reviewed: 2026-12-22
 - 借用对手战斗宝可梦原生招式用 `copyOpponentAttack`，在 A3 锁定来源招式、保留原宣告记录，且额外能量加伤仍按实际宣告招式的费用计算。见[借招回归](../../packages/test-utils/test/copy-attack.test.ts)。
 - 竞技场主动效果按每名玩家每回合独立额度在主阶段通过 `use_stadium` 发动；效果进化备战宝可梦用 `evolve_bench`（不受当回合刚上场限制，统一重洗一次牌库）；回合末弃置道具标记 `discardAtTurnEnd`，被压制时延后至解除压制后的回合末生效。见[竞技场与效果进化回归](../../packages/test-utils/test/stadium-evolution.test.ts)。
 
+手牌进化触发用 `hand_evolution`，从牌库进化不触发。`attach_deck_energy` 先私下选基本能量，再逐张选择符合名称前缀的己方宿主，不占手动附能额度。用 `benchDamage` 在 A4 追加一个备战伤害对象，分别计算防止与昏厥。检查时的特性读取双方当时有效的特性。见[玛俐卡组回归](../../tools/card-content/test/batch-d.test.ts)。
+
+铁包袱「强力吹风机」在对手无备战时不能发动。换位受阻时不弃置来源，以 `dependent` 关联前一步。参考[日方官方问答（跨区旁证）](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E3%83%86%E3%83%84%E3%83%8E%E3%83%84%E3%83%84%E3%83%9F&regulation_faq_main_item1=all)。
+
 ## 持续效果
 
 特殊能量的基础供能写在 `energyProfile.units`，条件与替代供能写在 `override`。查询时按宿主当前进化阶段和附着卡当前用途重算。道具失效时仍占用附着位置，竞技场被替换后立刻恢复效果；基础宝可梦限定生命值加成标记 `hpBonusBasicOnly`，失效或进化后立刻重算昏厥检查。按奖赏减费的特性引用同一形态的招式槽 ID，只扣无色需求；在战斗场同时封锁物品与道具的特性用 `block_items_and_tools`，弃牌区循环附能并放指示物用 `embrace`。见[持续效果回归](../../packages/test-utils/test/continuous-effects.test.ts)。

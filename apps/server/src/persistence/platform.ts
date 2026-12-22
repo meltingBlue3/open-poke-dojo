@@ -1,3 +1,4 @@
+import { isDeckList, parseDeckList } from "@open-poke-dojo/cards/client";
 import { randomUUID } from "node:crypto";
 import {
   and,
@@ -71,6 +72,7 @@ export function platform({ db }: DojoDatabase, presence: Presence, provider: Con
           fail();
         return share.cards;
       }
+      if (isDeckList(code)) return parseDeckList(code, catalog.cards, format).cards;
       if (!provider.legacyImport) fail();
       if (code.startsWith("OPD1-")) return provider.legacyImport(code);
       if (code.startsWith("{") || code.startsWith("[")) {

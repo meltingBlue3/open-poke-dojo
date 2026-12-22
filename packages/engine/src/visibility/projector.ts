@@ -133,7 +133,7 @@ export function project(s: MatchState, o: ObserverRole) {
       if (prompt.reason) meta.reason = prompt.reason;
       else if (step.kind === "return_pokemon") meta.reason = "return_pokemon";
       else if (step.kind === "switch_active")
-        meta.reason = step.side === "opponent" ? "switch_opponent" : "switch_self";
+        meta.reason = meta.targetSeat !== prompt.seat ? "switch_opponent" : "switch_self";
       else if (step.kind === "select_target" && frame.nodes.some((x) => x.kind === "place_counter"))
         meta.reason = "place_counter";
     }

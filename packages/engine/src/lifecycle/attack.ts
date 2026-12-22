@@ -88,31 +88,39 @@ export function hit(m: Mutation, id: string, base?: number, index?: number) {
     e = s.players[s.current].active!,
     { declared, body: move } = executingAttack(s, id)!;
   if (s.window !== "A4") m.window("A4");
-  if (move.damageTarget === "any_opponent" && index === undefined)
+  if (
+    (move.damageTarget === "any_opponent" ||
+      (move.benchDamage && s.players[target].bench.length)) &&
+    index === undefined
+  )
     return m.request({ kind: "damage_target", move: id, ...(base === undefined ? {} : { base }) });
-  const receiver = board(s.players[target])[index ?? 0]!;
-  const bench = receiver !== s.players[target].active;
-  const user = pokemon(s, e),
-    defender = pokemon(s, receiver);
-  const weakness = queryEffectiveWeakness(s, receiver);
-  const blocked =
-    protectedTarget(s, receiver) ||
-    (bench && defender.ruleTags?.includes("tera")) ||
-    (receiver.protections?.preventAttackDamage ?? defender.protections?.preventAttackDamage);
-  m.damage(
-    target,
-    calculateDamage({
-      base: base ?? attackBaseDamage(s, e, move, declared),
-      ...queryAttackDamageModifiers(s, e, receiver),
-      ...(bench ? { bench: true } : {}),
-      ...(blocked ? { prevented: true } : {}),
-      ...(weakness?.attribute === user.attribute ? { weakness: weakness.factor } : {}),
-      ...(defender.resistance?.attribute === user.attribute
-        ? { resistance: defender.resistance.amount }
-        : {}),
-    }),
-    receiver,
-  );
+  const deal = (slot: number, damage: number) => {
+    const receiver = board(s.players[target])[slot]!;
+    const bench = receiver !== s.players[target].active;
+    const user = pokemon(s, e),
+      defender = pokemon(s, receiver);
+    const weakness = queryEffectiveWeakness(s, receiver);
+    const blocked =
+      protectedTarget(s, receiver) ||
+      (bench && defender.ruleTags?.includes("tera")) ||
+      (receiver.protections?.preventAttackDamage ?? defender.protections?.preventAttackDamage);
+    m.damage(
+      target,
+      calculateDamage({
+        base: damage,
+        ...queryAttackDamageModifiers(s, e, receiver),
+        ...(bench ? { bench: true } : {}),
+        ...(blocked ? { prevented: true } : {}),
+        ...(weakness?.attribute === user.attribute ? { weakness: weakness.factor } : {}),
+        ...(defender.resistance?.attribute === user.attribute
+          ? { resistance: defender.resistance.amount }
+          : {}),
+      }),
+      receiver,
+    );
+  };
+  deal(move.benchDamage ? 0 : (index ?? 0), base ?? attackBaseDamage(s, e, move, declared));
+  if (move.benchDamage && index !== undefined) deal(index, move.benchDamage);
   m.window("A5");
 
   if (move.a5Effect) {

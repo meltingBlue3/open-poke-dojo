@@ -35,7 +35,15 @@ import {
   remainingPrizes,
   retreatCost,
 } from "../state/queries.js";
-import { moves, field, has, embrace, rewritten, options } from "../modifiers/rules.js";
+import {
+  executingAttack,
+  moves,
+  field,
+  has,
+  embrace,
+  rewritten,
+  options,
+} from "../modifiers/rules.js";
 import { trainerLocked } from "../modifiers/rules.js";
 // A confirmed knockout is already in the event log. A checkup belongs to neither turn.
 function lostOnLastOpponentTurn(s: MatchState, seat: SeatId) {
@@ -127,6 +135,10 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
       if (typeof a.quota === "object" && p.namedAbilityUsed.includes(a.quota.group)) continue;
       const spec = a.activation;
       if (spec?.trigger === "manual") {
+        if (spec.position && spec.position !== (target === 0 ? "active" : "bench")) continue;
+        const first = spec.effect[0];
+        if (first?.kind === "switch_active" && first.side === "opponent" && !opponent.bench.length)
+          continue;
         const energy = spec.requiresEnergy;
         if (
           energy !== undefined &&
@@ -309,8 +321,11 @@ export function promptFor(s: MatchState, seat: SeatId, kind: Decision["kind"]): 
       };
     }
     default: {
-      if (kind === "select_target" && s.progress.task?.kind === "damage_target")
-        return targetPrompt(s, seat, base.generation, other(seat), "damage_target");
+      if (kind === "select_target" && s.progress.task?.kind === "damage_target") {
+        const prompt = targetPrompt(s, seat, base.generation, other(seat), "damage_target");
+        if (executingAttack(s, s.progress.task.move)?.body.benchDamage) prompt.options.shift();
+        return prompt;
+      }
       const prompt = effectPrompt(s);
       if (!prompt) throw Error("missing effect prompt");
       return prompt;

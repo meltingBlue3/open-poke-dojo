@@ -131,7 +131,7 @@ export function HomeScreen() {
             <span className="pill pill-dark">全卡免费构筑</span>
           </div>
           <h2 className="ds-name">构筑你的第一套卡组</h2>
-          <p className="ds-empty-sub">从全卡池自由挑卡，或粘贴 OPD2 代码立即导入。</p>
+          <p className="ds-empty-sub">从全卡池自由挑卡，或粘贴卡表或 OPD2 代码立即导入。</p>
           <div className="ds-acts">
             <button
               type="button"

@@ -1,0 +1,20 @@
+{
+  "prints": [
+    {
+      "printId": 22537,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "082/086",
+      "text": "身上放有这张卡牌的宝可梦【撤退】所需能量减少2个。"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y483",
+    "definitionId": "T0516.2",
+    "name": "气球",
+    "category": "trainer",
+    "subtype": "pokemon_tool",
+    "requires": "none",
+    "effect": [],
+    "retreatReduction": 2
+  }
+}

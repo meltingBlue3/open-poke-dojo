@@ -4,3 +4,4 @@ export { validDraft, expandDeck, type PresetDeck, type DeckCardEntry } from "./d
 export type * from "./catalog-types.js";
 export { testHandStats, dealTestHand, drawNextTestCard } from "./test-hand.js";
 export { canonicalBytes, readContentJson } from "./package/codec.js";
+export { parseDeckList, isDeckList, DeckListError } from "./deck-list.js";

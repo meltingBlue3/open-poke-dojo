@@ -153,7 +153,11 @@ export function queryEffectiveRetreat(s: S, e: E) {
     )
   )
     return 0;
-  return Math.max(0, d.retreat + delta(s, e, "retreat_delta"));
+  const reduction = effectiveTools(s, e).reduce(
+    (total, a) => total + (definition(s, a.card).retreatReduction ?? 0),
+    0,
+  );
+  return Math.max(0, d.retreat + delta(s, e, "retreat_delta") - reduction);
 }
 export function queryEffectiveAttackCost(s: S, e: E, move: AttackSlotDefinition) {
   if (!queryEffectiveAbilities(s, e).some((a) => a.reduceColorlessByOpponentPrizes === move.id))

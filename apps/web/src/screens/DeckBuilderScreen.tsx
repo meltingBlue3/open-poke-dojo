@@ -86,7 +86,7 @@ export function DeckBuilderScreen() {
           testId="builder-empty-state"
           icon="cards"
           title="还没有可编辑的卡组"
-          description="就地新建一套空白卡组开始挑卡，或粘贴 OPD2 代码立即导入。"
+          description="就地新建一套空白卡组开始挑卡，或粘贴卡表或 OPD2 代码立即导入。"
           actions={[
             {
               label: "新建空白卡组",

@@ -50,7 +50,7 @@ export function CardSearchPromptModal({
   const maxAllowed = prompt.exact ?? prompt.max;
   const validCount = selectedStrings.length >= minReq && selectedStrings.length <= maxAllowed;
 
-  if (prompt.zone === "hand") {
+  if (prompt.zone === "hand" && !prompt.candidates) {
     const hand = selfPlayer.hand ?? [];
     const legalSet = new Set(prompt.options.map(String));
     return (

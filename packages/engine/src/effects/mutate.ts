@@ -367,6 +367,8 @@ export class Mutation {
     this.s.events.push({ type: "attack", seat: this.s.current, attack });
   }
   damage(seat: SeatId, trace: DamageCalculationTrace, e: InPlayEntityRecord) {
+    if (trace.D6 > 0 && this.s.progress.hit)
+      (this.s.progress.earlierHits ??= []).push(this.s.progress.hit);
     if (trace.D6 > 0)
       this.s.progress.hit = {
         target: e.id,
@@ -656,6 +658,44 @@ export class Mutation {
   }
   reveal(cards: CardInstanceId[]) {
     if (cards.length) this.s.events.push({ type: "cardsRevealed", seat: this.s.current, cards });
+  }
+  inspectOpponent(index: number) {
+    const s = this.s;
+    const hand = s.players[other(s.current)].hand;
+    // A face-down position must not identify a known card just put into the hand.
+    s.random = shuffle(s.random, "blind-hand-choice", hand.length);
+    const positions = s.random.records.at(-1)!.result as number[];
+    s.stack.at(-1)!.inspected = hand[positions[index]!]!;
+  }
+  shuffleInspected() {
+    const s = this.s,
+      seat = other(s.current),
+      p = s.players[seat],
+      f = s.stack.at(-1)!;
+    const index = p.hand.indexOf(f.inspected!);
+    if (index < 0) throw Error("inspected card left hand");
+    p.deck.push(...p.hand.splice(index, 1));
+    delete f.inspected;
+    this.shuffleDeck(seat);
+  }
+  prepareEnergy(cards: CardInstanceId[]) {
+    this.s.stack.at(-1)!.pendingEnergy = { cards, next: 0 };
+  }
+  attachNextEnergy(index: number) {
+    const s = this.s,
+      seat = s.current,
+      p = s.players[seat],
+      f = s.stack.at(-1)!;
+    const plan = f.pendingEnergy!;
+    const card = plan.cards[plan.next++]!;
+    const i = p.deck.indexOf(card);
+    if (i < 0) throw Error("selected energy left deck");
+    p.deck.splice(i, 1);
+    this.bind(card, board(p)[index]!, "deck");
+
+    if (plan.next < plan.cards.length) return;
+    delete f.pendingEnergy;
+    return plan.cards;
   }
   takeFromTop(card: CardInstanceId, count: number) {
     const p = this.s.players[this.s.current];
@@ -1104,6 +1144,12 @@ export class Mutation {
     });
     ensureResolved(s);
     this.trigger(e, card, "evolved", from);
+    if (from === "hand" && p.deck.length) {
+      const effects = queryEffectiveAbilities(s, e).flatMap((a) =>
+        a.activation?.trigger === "hand_evolution" ? a.activation.effect : [],
+      );
+      if (effects.length) this.pushFrame(effects, [card], "M");
+    }
     if (sac && before.poison && p.active === e && has(s, e, "gas"))
       this.pushFrame([{ kind: "optional", nodes: [{ kind: "clear_poison" }] }], [card], "M");
   }
@@ -1253,11 +1299,20 @@ export class Mutation {
     else this.drain();
   }
   survive() {
+    while (this.s.progress.hit) {
+      if (this.resolveSurvival()) return true;
+    }
+    return false;
+  }
+  private resolveSurvival() {
     const s = this.s,
       seat = other(s.current),
       hit = s.progress.hit,
       e = board(s.players[seat]).find((x) => x.id === hit?.target);
-    delete s.progress.hit;
+    const previous = s.progress.earlierHits?.pop();
+    if (previous) s.progress.hit = previous;
+    else delete s.progress.hit;
+    if (!s.progress.earlierHits?.length) delete s.progress.earlierHits;
     if (!e || !hit?.lethal || hit.target !== e.id || remainingHP(s, e) > 0) return false;
     const guard = s.progress.locks.survival;
     const tool = effectiveTools(s, e).find((a) => definition(s, a.card).survivalTool);
@@ -1267,7 +1322,16 @@ export class Mutation {
       guard.seat === s.current;
     const native = hit.full && has(s, e, "survive");
     if (protectedHit) delete s.progress.locks.survival;
-    if (!native && !protectedHit && !(hit.full && tool)) return false;
+    if (!native && !protectedHit && !(hit.full && tool)) {
+      const attacker = s.players[s.current].active;
+      if (e === s.players[seat].active && attacker && attacker.id === s.progress.strike?.user) {
+        for (const ability of queryEffectiveAbilities(s, e)) {
+          if (ability.knockoutCounters)
+            this.countersOn(s.current, attacker, ability.knockoutCounters);
+        }
+      }
+      return false;
+    }
     e.damageCounters = queryEffectiveMaxHP(s, e) / 10 - 1;
     s.events.push({
       type: "survival",
@@ -1309,6 +1373,7 @@ export class Mutation {
       const step = t.step;
       if (step === 5 && t.index === 0) {
         this.sleepFollowups(t.unawakened);
+        this.checkupAbilityCounters();
         t.index = 2;
       }
       if (t.index === 2) {
@@ -1389,6 +1454,24 @@ export class Mutation {
       delete t.instance;
     }
     return false;
+  }
+  private checkupAbilityCounters() {
+    const s = this.s;
+    const hosts = [s.current, other(s.current)].flatMap((seat) =>
+      board(s.players[seat]).map((e) => ({
+        seat,
+        e,
+        name: pokemon(s, e).name,
+        abilities: queryEffectiveAbilities(s, e),
+      })),
+    );
+    for (const source of hosts) {
+      if (!source.abilities.some((a) => a.rule === "checkup_counters_on_abilities")) continue;
+      for (const host of hosts) {
+        if (host.abilities.length && host.name !== source.name)
+          this.countersOn(host.seat, host.e, 1);
+      }
+    }
   }
   private sleepFollowups(unawakened: InPlayEntityId[]) {
     const s = this.s;

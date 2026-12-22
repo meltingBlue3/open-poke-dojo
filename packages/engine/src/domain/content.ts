@@ -50,6 +50,7 @@ export type RuleTag =
 export interface AbilitySlotDefinition {
   rule?:
     | "block_items_and_tools"
+    | "checkup_counters_on_abilities"
     | "free_basic_retreat"
     | "opposing_basics"
     | "festival"
@@ -69,10 +70,12 @@ export interface AbilitySlotDefinition {
     | "reroll"
     | "exempt"
     | "other_exempt";
+  knockoutCounters?: number;
   weaknessOverride?: { targetAttribute: Energy; attribute: Energy; factor: number };
   reduceColorlessByOpponentPrizes?: string;
   activation?: {
-    trigger: "manual" | "hand_to_bench";
+    trigger: "manual" | "hand_to_bench" | "hand_evolution";
+    position?: "active" | "bench";
     requiresEnergy?: Energy;
     afterOpponentKnockout?: boolean;
     effect: EffectNode[];
@@ -94,6 +97,7 @@ export interface AbilitySlotDefinition {
 export interface AttackSlotDefinition {
   copyOpponentAttack?: boolean;
   requiresSupporter?: string;
+  benchDamage?: number;
   damageTarget?: "any_opponent";
   damageBonus?:
     | { kind: "self_counters" | "both_benches" | "opponent_energy"; per: number }
@@ -135,6 +139,7 @@ export type CardDefinition = GameplayCard & {
   boomerang?: boolean;
   forest?: boolean;
   burnLock?: boolean;
+  retreatReduction?: number;
   hpBonus?: number;
   hpBonusBasicOnly?: boolean;
   damageOut?: number;
@@ -236,6 +241,7 @@ export function validActivation(ability: AbilitySlotDefinition) {
   const spec = ability.activation;
   if (!spec) return true;
   if (
+    ability.knockoutCounters ||
     ability.mechanic ||
     ability.rule ||
     ability.reduceColorlessByOpponentPrizes ||
@@ -245,7 +251,12 @@ export function validActivation(ability: AbilitySlotDefinition) {
   )
     return false;
   if (spec.trigger === "manual") return !!ability.quota;
-  return !ability.powerKind && spec.requiresEnergy === undefined && !spec.afterOpponentKnockout;
+  return (
+    !spec.position &&
+    !ability.powerKind &&
+    spec.requiresEnergy === undefined &&
+    !spec.afterOpponentKnockout
+  );
 }
 export function mandatoryCost(nodes: EffectNode[]) {
   let total = 0;

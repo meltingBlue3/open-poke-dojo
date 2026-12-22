@@ -135,7 +135,7 @@ export function BattlePromptModals({
     };
 
     const candidates: CardSearchCandidate[] =
-      prompt.zone === "hand"
+      prompt.zone === "hand" && !prompt.candidates
         ? []
         : prompt.candidates
           ? prompt.candidates.map((c) => ({

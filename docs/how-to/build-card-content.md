@@ -22,14 +22,14 @@ pnpm card-content play --input content/packages/sample-1.json
 
 多人编制时也可把输入拆成目录。`decks.json` 保存[输入字段](../reference/content-package-format.md)中除 `cards` 外的所有内容。每个 `cards/*.json` 存放一项 `{ prints, definition }`。编译器自动收集文件，按印刷编号排序，无需列文件清单。两种输入用同一个编译器，内容相同时输出字节一致。
 
-随仓[分卡源文件](../../content/source/cards)和[预组](../../content/source/decks.json)包含多龙巴鲁托 ex 与沙奈朵 ex 两套标准预组，可直接试跑跨套换边对战（传入相同 `--a`/`--b` 可测镜像内战）。
+随仓[分卡源文件](../../content/source/cards)和[预组](../../content/source/decks.json)包含多龙巴鲁托 ex、沙奈朵 ex 与玛俐的长毛巨魔 ex 三套标准预组，可直接试跑跨套换边对战（传入相同 `--a`/`--b` 可测镜像内战）。
 
 ```powershell
-$package = "content/packages/cn-standard-7.2-c.json"
+$package = "content/packages/cn-standard-7.2-d.json"
 pnpm card-content build --input content/source --out $package
 pnpm card-content check --input $package
 foreach ($seed in 1, 42, 72, 2026) {
-  pnpm card-content play --input $package --seed $seed
+  pnpm card-content play --input $package --a marnie-grimmsnarl-ex --b dragapult-ex --seed $seed
   if ($LASTEXITCODE -ne 0) { throw "试跑失败，种子 $seed" }
 }
 ```
@@ -43,11 +43,24 @@ foreach ($seed in 1, 42, 72, 2026) {
 新建本地开发库时只应用 `0000_initial.sql` 和 `0001_content_packages.sql`。旧演练库与新迁移历史不兼容，请使用空库或新的 `PGLITE_DATA_DIR`。不设置数据库连接和数据目录时使用进程内临时库。需要跨进程保留对局时指定持久目录或独立 PostgreSQL 数据库。
 
 ```powershell
-$env:OPD_CONTENT_PACKAGE = (Resolve-Path content/packages/cn-standard-7.2-c.json).Path
+$env:OPD_CONTENT_PACKAGE = (Resolve-Path content/packages/cn-standard-7.2-d.json).Path
 pnpm --filter @open-poke-dojo/server start
 ```
 
 另开一个终端运行 `pnpm --filter @open-poke-dojo/web dev`。使用验证卡池时在未设置 `OPD_CONTENT_PACKAGE` 的终端运行 `pnpm --filter @open-poke-dojo/server dev`。两种方式均加载主应用，未指定内容时服务端拒绝启动。详见[旧局恢复机制](../explanation/stage-7-1-content-packages.md)。
+
+## 导入 tcg.mik.moe 卡表
+
+加载上面的标准包后，在「我的卡组」点「导入代码」，粘贴完整卡表并确认。每行从左读张数，从右读系列和收录编号，中间是允许含空格的卡名。空行及以 `#` 开头的注释会跳过。小程序卡组 ID 只作注释。以下片段可导入为草稿。
+
+```text
+# Created by: tcg.mik.moe
+4 愿增猿 CSV8C 094
+2 招式学习器 进化 CSV5C 119
+9 基本恶能量 CSVE1C DAR
+```
+
+导入使用当前赛制的目录，按首次出现顺序合并重复印刷，最多 60 张。编号可省略前导零和分母。若同一编号有多个同规则印刷，选当前包中印刷 ID 最小的一个。卡名或编号不符时按行提示，整份卡表暂不导入。当前冻结来源缺少 CSVE1C；仅「基本恶能量 CSVE1C DAR」提示改用已核对的 30thDC DAR。构筑合法性仍由服务器校验。
 
 ## 核对源资料
 

@@ -112,7 +112,13 @@ function answer(p: PlayerPrompt, random: Random, tactical: boolean): Decision {
       return { kind, allocations };
     }
     case "choose_option":
-      return { kind, option: tactical && p.reason === "counter_count" ? nums.at(-1)! : nums[0]! };
+      return {
+        kind,
+        option:
+          tactical && (p.reason === "counter_count" || p.reason === "optional_energy")
+            ? nums.at(-1)!
+            : nums[0]!,
+      };
     case "choose_order":
       return { kind, order: nums };
     case "rps":

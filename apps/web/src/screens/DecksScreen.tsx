@@ -198,7 +198,7 @@ export function DecksScreen() {
             </svg>
           }
           title="还没有保存的卡组"
-          description="从零构筑你的第一套 60 张卡组，或粘贴 OPD2 代码一键导入。"
+          description="从零构筑你的第一套 60 张卡组，或粘贴卡表或 OPD2 代码一键导入。"
           actions={[
             {
               label: "新建卡组",

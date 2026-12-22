@@ -1,0 +1,56 @@
+{
+  "prints": [
+    {
+      "printId": 19959,
+      "setCode": "CSV10C",
+      "collectorNumber": "008/222",
+      "slotText": {
+        "E1241": "在下一个对手的回合，受到这个招式影响的宝可梦无法撤退。",
+        "F0287": "当这只宝可梦在战斗场上受到对手宝可梦的招式的伤害而【昏厥】时，给使用了招式的宝可梦身上放置6个伤害指示物。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "P556",
+    "definitionId": "P556.v1",
+    "name": "沙铃仙人掌",
+    "category": "pokemon",
+    "basic": true,
+    "stage": "basic",
+    "hp": 110,
+    "attribute": 1,
+    "weakness": {
+      "attribute": 2,
+      "factor": 2
+    },
+    "resistance": null,
+    "retreat": 2,
+    "abilities": [
+      {
+        "id": "F0287",
+        "name": "炸裂针刺",
+        "knockoutCounters": 6
+      }
+    ],
+    "attacks": [
+      {
+        "id": "E1241",
+        "name": "穷追不舍",
+        "cost": [11],
+        "damage": 20,
+        "a5Effect": [
+          {
+            "kind": "modifier",
+            "side": "opponent",
+            "modifier": {
+              "kind": "cannot_retreat",
+              "scope": "entity",
+              "duration": "until_end_of_opponent_next_turn",
+              "value": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

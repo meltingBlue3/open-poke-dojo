@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { isDeckList, parseDeckList, DeckListError } from "@open-poke-dojo/cards/client";
 import type { Format } from "@open-poke-dojo/cards/client";
 import { UiIcon } from "@open-poke-dojo/ui";
 import { catalog } from "../services/catalog";
@@ -41,7 +42,20 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
   if (!open) return null;
 
   const trimmedCode = code.trim();
-  const canSubmit = !submitting && trimmedCode.length > 0;
+  let hint = "",
+    issue = "";
+  if (isDeckList(code)) {
+    try {
+      const result = parseDeckList(code, catalog.cards, format);
+      hint = [
+        result.cards.reduce((total, entry) => total + entry.count, 0) + " 张",
+        ...result.substitutions,
+      ].join(" · ");
+    } catch (cause) {
+      issue = cause instanceof DeckListError ? cause.message : "卡表格式无效";
+    }
+  }
+  const canSubmit = !issue && !submitting && trimmedCode.length > 0;
 
   const handleImport = async () => {
     if (!canSubmit) return;
@@ -56,7 +70,7 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
       setCode("");
       setName("导入卡组");
       onCloseRef.current();
-      showToast("卡组清单代码导入成功");
+      showToast("卡组导入成功");
       setRoute("builder");
     } catch {
       setError("卡组代码无效，或与当前卡池版本、赛制不匹配");
@@ -69,7 +83,7 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="导入 OPD2 卡组代码"
+      aria-label="导入卡组"
       data-testid="import-deck-modal"
       onClick={onClose}
       style={{
@@ -87,6 +101,8 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
         onClick={(e) => e.stopPropagation()}
         style={{
           width: "min(92vw, 460px)",
+          maxHeight: "90dvh",
+          overflowY: "auto",
           backgroundColor: "var(--surface)",
           borderRadius: 20,
           padding: 20,
@@ -103,7 +119,7 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
             gap: 8,
           }}
         >
-          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 900 }}>导入 OPD2 卡组代码</h3>
+          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 900 }}>导入卡组</h3>
           <button
             type="button"
             aria-label="关闭导入弹窗"
@@ -141,11 +157,18 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
             </option>
           ))}
         </select>
+        <div style={{ fontSize: 13 }} aria-live="polite">
+          {issue || hint || "支持 OPD2 代码或 tcg.mik.moe 卡表（数量 卡名 系列 编号）"}
+        </div>
         <textarea
-          rows={3}
+          aria-label="卡组代码或卡表"
+          rows={6}
           value={code}
-          onChange={(e) => setCode(e.target.value)}
-          placeholder="粘贴 OPD2-... 卡组代码"
+          onChange={(e) => {
+            setError(null);
+            setCode(e.target.value);
+          }}
+          placeholder="粘贴 OPD2-... 卡组代码或完整卡表"
           style={{
             border: "1px solid var(--line)",
             borderRadius: 10,

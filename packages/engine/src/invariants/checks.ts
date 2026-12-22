@@ -12,6 +12,40 @@ import { board, definition, remainingHP } from "../state/queries.js";
 import { promptFor, allowed } from "../legality/queries.js";
 import { consume, type RandomState } from "../random/index.js";
 import { project } from "../visibility/projector.js";
+function validPrivateSelection(s: MatchState, f: ResolutionFrame) {
+  const n = f.nodes[f.stepIndex];
+  if (
+    f.inspected !== undefined &&
+    (n?.kind !== "shuffle_opponent_hand_card" ||
+      !s.players[other(f.controller)].hand.includes(f.inspected))
+  )
+    return false;
+  if (!f.pendingEnergy) return true;
+  const { cards, next } = f.pendingEnergy;
+  const p = s.players[f.controller];
+  return (
+    n?.kind === "attach_deck_energy" &&
+    Number.isSafeInteger(next) &&
+    next >= 0 &&
+    next < cards.length &&
+    cards.length <= n.max &&
+    new Set(cards).size === cards.length &&
+    cards.every((id, i) => {
+      if (
+        i >= next
+          ? !p.deck.includes(id)
+          : !board(p).some(
+              (host) =>
+                definition(s, host.layers.at(-1)!.card).name.startsWith(n.namePrefix) &&
+                host.attachments.some((a) => a.card === id),
+            )
+      )
+        return false;
+      const d = definition(s, id);
+      return d.category === "energy" && d.basic && d.provides?.includes(n.attribute);
+    })
+  );
+}
 function validEvolution(s: MatchState, f: ResolutionFrame) {
   if (!f.evolution) return true;
   const { targets, choices } = f.evolution,
@@ -463,6 +497,7 @@ export function checkInvariants(s: MatchState) {
                   : s.players[f.controller].discard
                 ).includes(x.card),
             ) &&
+            validPrivateSelection(s, f) &&
             validEvolution(s, f) &&
             (!f.transfer ||
               (f.nodes[f.stepIndex]?.kind === "move_counters" &&

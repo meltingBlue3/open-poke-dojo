@@ -84,6 +84,34 @@ export function resolve(m: Mutation, answer?: Decision) {
       m.pushFrame(nodes, f.sourceCards, "parent", target);
     }
     switch (n.kind) {
+      case "discard_source": {
+        const source = board(p).find((e) => top(e) === f.sourceCards[0]);
+        if (source) m.remove(seat, source);
+        m.complete(result(Number(!!source)));
+        break;
+      }
+      case "shuffle_opponent_hand_card": {
+        if (!prompt) m.complete(result(0));
+        else if (d?.kind === "choose_option") m.inspectOpponent(d.option);
+        else {
+          m.shuffleInspected();
+          m.complete(result(1));
+        }
+        break;
+      }
+      case "attach_deck_energy": {
+        if (d?.kind === "select_cards") {
+          const ids = d.cards.map(
+            (ref) => p.deck[prompt!.candidates!.findIndex((c) => c.searchRef === ref)]!,
+          );
+          if (ids.length) m.prepareEnergy(ids);
+          else m.complete(result(0));
+        } else if (d?.kind === "select_target") {
+          const attached = m.attachNextEnergy(Number(d.target.split("-").at(-1)));
+          if (attached) m.complete(result(attached.length, { selectedCards: attached }));
+        } else throw Error("energy selection required");
+        break;
+      }
       case "pause":
         m.complete(result(1));
         if (s.config.rules.granular) return m.pause({ kind: "effect" });
@@ -256,7 +284,12 @@ export function resolve(m: Mutation, answer?: Decision) {
           break;
         }
         if (n.kind === "bench_from_discard") m.take(cards, true, "discard");
-        if (n.kind === "look_top") m.takeFromTop(cards[0]!, n.count);
+        if (n.kind === "look_top") {
+          if (n.filter) {
+            m.reveal(cards);
+            m.take(cards, false);
+          } else m.takeFromTop(cards[0]!, n.count);
+        }
         if (n.kind === "recover_discard") {
           m.reveal(cards);
           m.recover(cards, n.destination);
@@ -343,7 +376,16 @@ export function resolve(m: Mutation, answer?: Decision) {
           m.complete(result(0, { selectedTargets: [id] }));
           break;
         }
-        const ok = m.swap(a, i - 1, n.target, f.window === "A5" ? "attack" : "trainer");
+        const ok = m.swap(
+          a,
+          i - 1,
+          n.target,
+          f.window === "A5"
+            ? "attack"
+            : definition(s, f.sourceCards[0]!).category === "pokemon"
+              ? "ability"
+              : "trainer",
+        );
         m.complete(result(Number(ok), { blocked: !ok, selectedTargets: [id] }));
         break;
       }
