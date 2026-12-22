@@ -80,11 +80,11 @@ export default defineConfig({
     },
     {
       command: "node ../server/dist/main.js",
-      url: "http://127.0.0.1:3001/api/health",
-      reuseExistingServer: !process.env.CI,
+      url: "http://127.0.0.1:3101/api/health",
+      reuseExistingServer: false,
       timeout: 60_000,
       env: {
-        PORT: "3001",
+        PORT: "3101",
         DATABASE_URL: "",
         PGLITE_DATA_DIR: "",
         OPD_CONTENT_PACKAGE: "",
@@ -95,10 +95,10 @@ export default defineConfig({
     {
       command: "pnpm exec vite --host 127.0.0.1 --port 4173 --strictPort",
       url: "http://127.0.0.1:4173",
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       timeout: 60_000,
       env: {
-        VITE_PROXY_TARGET: "http://127.0.0.1:3001",
+        VITE_PROXY_TARGET: "http://127.0.0.1:3101",
       },
     },
   ],
