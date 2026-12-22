@@ -1510,6 +1510,12 @@ export const useDojoStore = create<DojoStoreState>()(
                 editingDeckId: mapped.some((d) => d.id === state.editingDeckId)
                   ? state.editingDeckId
                   : (mapped[0]?.id ?? ""),
+                account: {
+                  ...state.account,
+                  defaultDeckId: mapped.some((d) => d.id === state.account.defaultDeckId)
+                    ? state.account.defaultDeckId
+                    : (mapped[0]?.id ?? ""),
+                },
               }));
             }
           } catch {
@@ -1793,18 +1799,26 @@ export const useDojoStore = create<DojoStoreState>()(
               if (!isSessionCurrent(gen, authToken)) return;
               const realId = normalizeServerDeckId(created.id);
               deckIdAliasMap.set(tempId, realId);
-              set((state) => ({
-                deckRevision: state.deckRevision + 1,
-                decks: state.decks.map((d) =>
-                  d.id === tempId ? { ...d, id: realId, updatedAt: "已同步" } : d,
-                ),
-                editingDeckId: state.editingDeckId === tempId ? realId : state.editingDeckId,
-                account: {
-                  ...state.account,
-                  defaultDeckId:
-                    state.account.defaultDeckId === tempId ? realId : state.account.defaultDeckId,
-                },
-              }));
+              let syncDefaultDeck = false;
+              set((state) => {
+                const promoteDefault =
+                  state.account.defaultDeckId === tempId || !state.account.defaultDeckId;
+                if (promoteDefault) syncDefaultDeck = true;
+                return {
+                  deckRevision: state.deckRevision + 1,
+                  decks: state.decks.map((d) =>
+                    d.id === tempId ? { ...d, id: realId, updatedAt: "已同步" } : d,
+                  ),
+                  editingDeckId: state.editingDeckId === tempId ? realId : state.editingDeckId,
+                  account: {
+                    ...state.account,
+                    defaultDeckId: promoteDefault ? realId : state.account.defaultDeckId,
+                  },
+                };
+              });
+              if (syncDefaultDeck) {
+                enqueueProfileSync(() => apiClient.patchProfile({ defaultDeckId: realId }));
+              }
             });
           }
 

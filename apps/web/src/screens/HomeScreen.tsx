@@ -3,7 +3,7 @@ import { CardBackSvg, TrainerAvatar, UiIcon, EnergyIcon, CardFace } from "@open-
 import { useDojoStore } from "../services/dojoStore";
 import { useDecksQuery, useFriendsQuery, useMatchHistoryQuery } from "../services/queries";
 import { useIsMobile } from "../hooks/useViewport";
-import { formatLabel, getDeckBreakdown, modeLabel } from "../utils/deckHelpers";
+import { checkDeckLegality, formatLabel, getDeckBreakdown, modeLabel } from "../utils/deckHelpers";
 import { ShowcaseFan, deckTheme } from "../components/ShowcaseFan";
 import { PracticeStats } from "../components/PracticeStats";
 import { EmptyState } from "../components/EmptyState";
@@ -31,45 +31,84 @@ export function HomeScreen() {
 
   const activeDeck = decks.find((d) => d.id === account.defaultDeckId) ?? decks[0] ?? null;
   const breakdown = activeDeck ? getDeckBreakdown(activeDeck.cards) : null;
+  const activeDeckLegal = Boolean(
+    activeDeck && checkDeckLegality(activeDeck.cards, activeDeck.format).legal,
+  );
+  const hasLegalDeck = decks.some((d) => checkDeckLegality(d.cards, d.format).legal);
   const onlineFriends = friends.filter((f) => f.status !== "offline");
 
   const totalMatches = history.length;
   const hero =
     activeDeck && breakdown ? (
-      <section className={`deck-stage ${deckTheme(breakdown.coverCards)}`}>
+      <section
+        className={`deck-stage ${breakdown.total > 0 ? deckTheme(breakdown.coverCards) : "empty-stage"}`}
+      >
         <div className="ds-left">
           <div className="ds-tags">
-            <EnergyIcon code={breakdown.coverCards[0]?.attribute ?? 11} size={22} />
+            <EnergyIcon
+              code={breakdown.total > 0 ? (breakdown.coverCards[0]?.attribute ?? 11) : 11}
+              size={22}
+            />
             <span className="pill pill-dark">{breakdown.total}/60</span>
             <span className="pill pill-dark">
               {activeDeck.format === "standard" ? "标准" : "开放"}
             </span>
+            {!activeDeckLegal && (
+              <span className="pill pill-dark">{breakdown.total < 60 ? "草稿" : "需调整"}</span>
+            )}
           </div>
           <h2 className="ds-name">{activeDeck.name}</h2>
           <div className="ds-acts">
-            <button
-              className="btn btn-y"
-              data-testid="home-goto-play-btn"
-              onClick={() => openLobbyWithMode("online_matchmaking")}
-            >
-              开始对战
-            </button>
-            <button
-              className="ds-ghost"
-              onClick={() => {
-                setEditingDeckId(activeDeck.id);
-                setRoute("builder");
-              }}
-            >
-              编辑卡组
-            </button>
-            <button
-              className="ds-ghost"
-              data-testid="home-switch-deck-btn"
-              onClick={() => setDeckPickerOpen(true)}
-            >
-              切换
-            </button>
+            {activeDeckLegal ? (
+              <>
+                <button
+                  className="btn btn-y"
+                  data-testid="home-goto-play-btn"
+                  onClick={() => openLobbyWithMode("online_matchmaking")}
+                >
+                  开始对战
+                </button>
+                <button
+                  className="ds-ghost"
+                  onClick={() => {
+                    setEditingDeckId(activeDeck.id);
+                    setRoute("builder");
+                  }}
+                >
+                  编辑卡组
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  className="btn btn-y"
+                  data-testid="home-continue-builder-btn"
+                  onClick={() => {
+                    setEditingDeckId(activeDeck.id);
+                    setRoute("builder");
+                  }}
+                >
+                  继续构筑
+                </button>
+                <button
+                  type="button"
+                  className="ds-ghost"
+                  data-testid="home-import-deck-btn"
+                  onClick={() => setImportOpen(true)}
+                >
+                  导入代码
+                </button>
+              </>
+            )}
+            {decks.length > 1 && (
+              <button
+                className="ds-ghost"
+                data-testid="home-switch-deck-btn"
+                onClick={() => setDeckPickerOpen(true)}
+              >
+                切换
+              </button>
+            )}
           </div>
         </div>
         {breakdown.total > 0 ? (
@@ -197,12 +236,14 @@ export function HomeScreen() {
         {!totalMatches && (
           <EmptyState
             compact
-            icon={decks.length === 0 ? "cards" : "swords"}
+            icon={!hasLegalDeck ? "cards" : "swords"}
             title="暂无练牌记录"
             description={
               decks.length === 0
                 ? "创建或导入一套 60 张卡组后，即可开启练牌对局。"
-                : "开一局双边试牌，实战测试起手与展开节奏。"
+                : !hasLegalDeck
+                  ? "补齐一套 60 张合法卡组后，即可开启练牌对局。"
+                  : "开一局双边试牌，实战测试起手与展开节奏。"
             }
             actions={[
               decks.length === 0
@@ -212,12 +253,22 @@ export function HomeScreen() {
                     testId: "home-recent-create-deck-btn",
                     onClick: () => setRoute("decks"),
                   }
-                : {
-                    label: "开始第一局练牌",
-                    variant: "ghost",
-                    testId: "home-recent-start-practice-btn",
-                    onClick: () => openLobbyWithMode("solo_mirror"),
-                  },
+                : !hasLegalDeck && activeDeck
+                  ? {
+                      label: "继续构筑卡组",
+                      variant: "ghost",
+                      testId: "home-recent-continue-deck-btn",
+                      onClick: () => {
+                        setEditingDeckId(activeDeck.id);
+                        setRoute("builder");
+                      },
+                    }
+                  : {
+                      label: "开始第一局练牌",
+                      variant: "ghost",
+                      testId: "home-recent-start-practice-btn",
+                      onClick: () => openLobbyWithMode("solo_mirror"),
+                    },
             ]}
           />
         )}
@@ -255,9 +306,11 @@ export function HomeScreen() {
             </div>
             <button
               className="btn btn-ghost btn-sm"
-              disabled={!activeDeck}
+              disabled={!activeDeckLegal}
               onClick={() => {
-                if (activeDeck) void challengeFriend(f, activeDeck.id, activeDeck.format);
+                if (activeDeck && activeDeckLegal) {
+                  void challengeFriend(f, activeDeck.id, activeDeck.format);
+                }
               }}
             >
               约战

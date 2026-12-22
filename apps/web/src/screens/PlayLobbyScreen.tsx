@@ -69,7 +69,6 @@ export function PlayLobbyScreen() {
   }, [mobileDrawerOpen]);
 
   const legalDecks = decks.filter((d) => checkDeckLegality(d.cards, format).legal);
-  const hasOnlyIncompleteDrafts = decks.length > 0 && legalDecks.length === 0;
   const isSingleLegalDeck = legalDecks.length === 1;
 
   const validSelectedA = selectedA && decks.some((d) => d.id === selectedA) ? selectedA : undefined;
@@ -511,7 +510,7 @@ export function PlayLobbyScreen() {
       );
     }
 
-    const canContinueDraft = hasOnlyIncompleteDrafts && inspectedBreakdown.total < 60;
+    const canContinueDraft = !inspectedLegality.legal && inspectedBreakdown.total < 60;
 
     return (
       <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>

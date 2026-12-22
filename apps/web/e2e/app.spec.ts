@@ -67,8 +67,12 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     page,
   }, testInfo) => {
     const consoleErrors: string[] = [];
+    let allowExpected400 = false;
     page.on("console", (msg) => {
-      if (msg.type() === "error") consoleErrors.push(msg.text());
+      if (msg.type() === "error") {
+        if (allowExpected400 && msg.text().includes("400")) return;
+        consoleErrors.push(msg.text());
+      }
     });
 
     await page.goto("/");
@@ -172,33 +176,32 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     await expect(page.getByTestId("spectate-room-btn")).toBeEnabled();
     await assertNoHorizontalOverflow(page);
 
-    // From Home empty stage, create a 0/60 blank draft -> verify builder draft empty state & lobby draft CTA
+    // From Home empty stage, create a 0/60 blank draft -> verify builder draft empty state, Home draft guards & lobby draft CTA
     await page.getByTestId("nav-home").click();
+    const createDraftResp = page.waitForResponse(
+      (r) =>
+        r.request().method() === "POST" && new URL(r.url()).pathname.endsWith("/decks") && r.ok(),
+    );
     await page.getByTestId("home-create-deck-btn").click();
+    await createDraftResp;
     await expect(page.getByTestId("builder-draft-empty-state")).toBeVisible();
     if (isMobile) {
       await expect(page.getByTestId("builder-mobile-goto-catalog-btn")).toBeVisible();
     }
-    await page.getByTestId("nav-play").click();
-    if (isMobile) {
-      await page.getByTestId("lobby-deck-grid").locator("button").first().click();
-    }
-    await expect(page.getByTestId("lobby-continue-builder-btn")).toBeVisible();
-    await page.getByTestId("lobby-continue-builder-btn").click();
-    await expect(page.getByTestId("builder-draft-empty-state")).toBeVisible();
 
-    // Delete the blank draft -> back to empty state cleanly
-    await page.getByTestId("deck-subnav-decks").click();
-    const deleteDraftResp = page.waitForResponse(
-      (r) => r.request().method() === "DELETE" && r.url().includes("/api/decks/") && r.ok(),
-    );
-    await page.locator("[data-testid^='delete-deck-']").first().click();
-    await deleteDraftResp;
-    await expect(page.getByTestId("decks-empty-state")).toBeVisible();
-
-    // From Home empty stage, import a legal 60-card OPD2 deck -> verify single-deck mirror badge -> delete it cleanly
+    // Returning to Home with only a 0/60 draft must show "继续构筑" (no "开始对战" / "切换" / "开始第一局练牌")
     await page.getByTestId("nav-home").click();
-    await expect(page.getByTestId("home-empty-decks-card")).toBeVisible();
+    await expect(page.getByTestId("home-continue-builder-btn")).toBeVisible();
+    await expect(page.getByTestId("home-goto-play-btn")).toHaveCount(0);
+    await expect(page.getByTestId("home-switch-deck-btn")).toHaveCount(0);
+    await expect(page.getByTestId("home-recent-continue-deck-btn")).toBeVisible();
+
+    // First deck is automatically marked as active ("出战中") on DecksScreen
+    await page.getByTestId("nav-decks").click();
+    await expect(page.getByText("出战中", { exact: true })).toBeVisible();
+
+    // Import modal guards: disabled when empty, preserves error on invalid code, falls back when name is blank
+    await page.getByTestId("nav-home").click();
     const importCode = encodeDeckShare({
       catalogNamespace: "verification",
       contentVersion: "verification",
@@ -206,32 +209,53 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
       cards: PRESET_DECKS[0]!.cards,
     });
     await page.getByTestId("home-import-deck-btn").click();
-    await page.getByPlaceholder("卡组名称").fill("首页导入卡组");
+    const confirmImportBtn = page.getByRole("button", { name: "确认导入" });
+    await expect(confirmImportBtn).toBeDisabled();
+    await page.getByPlaceholder("卡组名称").fill("   ");
+    await page.getByPlaceholder("粘贴 OPD2-... 卡组代码").fill("OPD2-invalid-code");
+    await expect(confirmImportBtn).toBeEnabled();
+    allowExpected400 = true;
+    await confirmImportBtn.click();
+    await expect(page.getByText(/卡组代码无效/)).toBeVisible();
+    allowExpected400 = false;
     await page.getByPlaceholder("粘贴 OPD2-... 卡组代码").fill(importCode);
     const createImportedResp = page.waitForResponse(
       (r) =>
         r.request().method() === "POST" && new URL(r.url()).pathname.endsWith("/decks") && r.ok(),
     );
-    await page.getByRole("button", { name: "确认导入" }).click();
+    await confirmImportBtn.click();
     await createImportedResp;
     await expect(page.getByTestId("builder-legality-status")).toContainText("60/60");
 
+    // Mixed state (1 legal deck + 1 incomplete 0/60 draft): selecting the draft in Play Lobby still offers "继续构筑这套卡组"
     await page.getByTestId("nav-play").click();
     await page.getByTestId("mode-tab-solo_mirror").click();
+    await page
+      .getByTestId("lobby-deck-grid")
+      .getByRole("button", { name: /新建卡组/ })
+      .click();
+    await expect(page.getByTestId("lobby-continue-builder-btn")).toBeVisible();
     if (isMobile) {
-      await page.getByTestId("lobby-deck-grid").locator("button").first().click();
+      await page.getByRole("button", { name: "关闭卡组详情" }).click();
     }
+    await page
+      .getByTestId("lobby-deck-grid")
+      .getByRole("button", { name: /导入卡组/ })
+      .click();
     await expect(page.getByTestId("lobby-mirror-badge")).toContainText("镜像内战");
     if (isMobile) {
       await page.getByRole("button", { name: "关闭卡组详情" }).click();
     }
 
+    // Delete both decks down to 0 -> verify clean return to empty state
     await page.getByTestId("nav-decks").click();
-    const deleteLastResp = page.waitForResponse(
-      (r) => r.request().method() === "DELETE" && r.url().includes("/api/decks/") && r.ok(),
-    );
-    await page.locator("[data-testid^='delete-deck-']").first().click();
-    await deleteLastResp;
+    for (let i = 0; i < 2; i += 1) {
+      const deleteResp = page.waitForResponse(
+        (r) => r.request().method() === "DELETE" && r.url().includes("/api/decks/") && r.ok(),
+      );
+      await page.locator("[data-testid^='delete-deck-']").first().click();
+      await deleteResp;
+    }
     await expect(page.getByTestId("decks-empty-state")).toBeVisible();
 
     await page.getByTestId("nav-home").click();

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Format } from "@open-poke-dojo/cards/client";
 import { UiIcon } from "@open-poke-dojo/ui";
 import { catalog } from "../services/catalog";
@@ -22,31 +22,40 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    if (open) setError(null);
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
-    setError(null);
     const dismiss = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onCloseRef.current();
     };
     window.addEventListener("keydown", dismiss);
     return () => window.removeEventListener("keydown", dismiss);
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
+  const trimmedCode = code.trim();
+  const canSubmit = !submitting && trimmedCode.length > 0;
+
   const handleImport = async () => {
-    if (submitting) return;
+    if (!canSubmit) return;
     setSubmitting(true);
     setError(null);
     try {
       const { cards: parsed } = await apiClient.importDeck({
-        code: code.trim(),
+        code: trimmedCode,
         format,
       });
-      createDeck(name, format, parsed);
+      createDeck(name.trim() || "导入卡组", format, parsed);
       setCode("");
       setName("导入卡组");
-      onClose();
+      onCloseRef.current();
       showToast("卡组清单代码导入成功");
       setRoute("builder");
     } catch {
@@ -163,16 +172,16 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
           </button>
           <button
             type="button"
-            disabled={submitting}
+            disabled={!canSubmit}
             onClick={() => void handleImport()}
             style={{
               border: "none",
               borderRadius: 10,
               padding: "8px 16px",
-              backgroundColor: "var(--yellow)",
-              color: "var(--navy)",
+              backgroundColor: canSubmit ? "var(--yellow)" : "var(--line)",
+              color: canSubmit ? "var(--navy)" : "var(--ink3)",
               fontWeight: 900,
-              cursor: submitting ? "wait" : "pointer",
+              cursor: submitting ? "wait" : canSubmit ? "pointer" : "not-allowed",
             }}
           >
             确认导入
