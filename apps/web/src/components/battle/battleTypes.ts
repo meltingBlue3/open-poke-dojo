@@ -648,7 +648,7 @@ export function describeBoardPromptTitle(
 }
 
 export interface TurnQuotaItem {
-  id: "attach" | "supporter" | "retreat" | "play_stadium" | "use_stadium";
+  id: "attach" | "supporter" | "retreat";
   label: string;
   status: "available" | "used" | "blocked" | "inactive";
   title: string;
@@ -666,7 +666,6 @@ export function getTurnQuotaItems(
   isMobile: boolean,
 ): TurnQuotaItem[] {
   const firstTurnRestricted = view.turn === 1 && view.firstPlayer === seat;
-  const hasStadium = Boolean(view.stadium);
 
   const mk = (
     id: TurnQuotaItem["id"],
@@ -702,15 +701,6 @@ export function getTurnQuotaItems(
       firstTurnRestricted ? "先攻首回合不可使用支援者" : undefined,
     ),
     mk("retreat", "撤退", "退", Boolean(selfPlayer.retreated)),
-    mk("play_stadium", "置场", "置", Boolean(selfPlayer.stadiumPlayed)),
-    mk(
-      "use_stadium",
-      "用场",
-      "用",
-      Boolean(selfPlayer.stadiumUsed),
-      undefined,
-      !hasStadium ? "场上暂无竞技场" : undefined,
-    ),
   ];
 }
 

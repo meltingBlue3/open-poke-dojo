@@ -200,11 +200,11 @@ export function UiIcon({ name, size = 18, strokeWidth = 1.9, className, ...rest 
       )}
       {name === "settings" && (
         <>
-          <circle {...common} cx="12" cy="12" r="3" />
           <path
             {...common}
-            d="M12 3.8V6M12 18V20.2M3.8 12H6M18 12H20.2M6.2 6.2L7.8 7.8M16.2 16.2L17.8 17.8M17.8 6.2L16.2 7.8M7.8 16.2L6.2 17.8"
+            d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
           />
+          <circle {...common} cx="12" cy="12" r="3" />
         </>
       )}
       {name === "history" && (
@@ -263,7 +263,16 @@ export function UiIcon({ name, size = 18, strokeWidth = 1.9, className, ...rest 
       {name === "play" && (
         <path {...common} d="M7.5 5.5L18.5 12L7.5 18.5V5.5Z" fill="currentColor" />
       )}
-      {name === "log" && <path {...common} d="M5 6.5H19M5 12H15M5 17.5H19" />}
+      {name === "log" && (
+        <>
+          <path
+            {...common}
+            d="M14.5 3.5H7A2 2 0 0 0 5 5.5V18.5A2 2 0 0 0 7 20.5H17A2 2 0 0 0 19 18.5V8L14.5 3.5Z"
+          />
+          <path {...common} d="M14 3.5V8.5H19" />
+          <path {...common} d="M8.5 12H15.5M8.5 15.5H13.5" />
+        </>
+      )}
       {name === "bot" && (
         <>
           <rect {...common} x="4.5" y="7.5" width="15" height="11.5" rx="3" />

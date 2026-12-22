@@ -201,18 +201,6 @@ export function BattleAuxModals({
                   ))}
                 </div>
                 <div className="mobile-sheet-actions">
-                  {!isSpectator && (
-                    <button
-                      type="button"
-                      className="mobile-sheet-concede-btn"
-                      data-testid="mobile-sheet-concede-btn"
-                      aria-label="投降"
-                      onClick={() => onSetSystem("concede")}
-                    >
-                      <UiIcon name="flag" size={13} />
-                      <span>投降</span>
-                    </button>
-                  )}
                   <button
                     type="button"
                     className="mobile-sheet-close"

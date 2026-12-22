@@ -937,7 +937,7 @@
 }
 
 .match [data-hand-ref] {
-  touch-action: pan-x;
+  touch-action: none;
   cursor: grab;
 }
 .match [data-hand-ref][data-dragging="true"] {
@@ -1989,10 +1989,22 @@
   border-bottom: 1px solid var(--line);
 }
 .mobile-match .solo-mirror-bar {
+  width: fit-content;
+  max-width: min(320px, calc(100% - 24px));
+  margin: 4px auto 0;
+  padding: 4px 8px;
+  border-radius: 10px;
   background: rgba(27, 42, 74, 0.16);
   border-bottom: none;
-  padding: 3px max(10px, calc(50% - 270px));
-  margin-top: 4px;
+  justify-content: center;
+}
+.mobile-match .solo-seat-tabs {
+  flex: 0 1 auto;
+}
+.mobile-match .solo-seat-tab {
+  flex: 0 1 auto;
+  min-width: 72px;
+  padding: 4px 12px;
 }
 .solo-seat-tabs {
   display: flex;
@@ -3313,17 +3325,20 @@
   width: 28px;
   height: 28px;
   border-radius: 999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.52);
-  background: rgba(20, 32, 58, 0.88);
-  color: #ffffff;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  color: var(--navy);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(15, 25, 45, 0.34);
+  box-shadow: 0 4px 12px rgba(15, 25, 45, 0.16);
   transition:
     background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease,
     transform 0.14s ease;
 }
 .hand-scroll-btn.left {
@@ -3333,11 +3348,13 @@
   right: 4px;
 }
 .hand-scroll-btn:hover {
-  background: var(--blue);
+  background: #eef4ff;
+  border-color: var(--blue);
+  color: var(--blue);
   transform: translateY(-50%) scale(1.06);
 }
 
-/* Pure Battle Arena (Sidebar Collapsed) — Top-Right Floating Quick Dock */
+/* Pure Battle Arena (Sidebar Collapsed) — Top-Right Floating Quick Dock (Unified Light Surface) */
 .collapsed-battle-dock {
   position: absolute;
   top: 10px;
@@ -3348,10 +3365,12 @@
   gap: 4px;
   padding: 4px 5px;
   border-radius: 999px;
-  background: rgba(20, 32, 58, 0.86);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 10px 26px rgba(10, 18, 36, 0.32);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 8px 22px rgba(15, 25, 45, 0.14),
+    0 1px 2px rgba(15, 25, 45, 0.06);
 }
 .collapsed-dock-btn {
   width: 30px;
@@ -3359,7 +3378,7 @@
   border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
-  color: rgba(241, 245, 255, 0.92);
+  color: var(--navy);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3371,21 +3390,27 @@
     color 0.14s ease;
 }
 .collapsed-dock-btn:hover {
-  background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
+  background: #eef4ff;
+  border-color: rgba(47, 128, 237, 0.34);
+  color: var(--blue);
 }
 .collapsed-dock-btn.active {
   background: var(--blue);
-  border-color: rgba(255, 255, 255, 0.35);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+.collapsed-dock-btn.active:hover {
+  background: #2470d8;
+  border-color: #2470d8;
   color: #ffffff;
 }
 .collapsed-dock-btn.danger:hover {
-  background: rgba(255, 90, 95, 0.28);
-  border-color: rgba(255, 90, 95, 0.65);
-  color: #ff9fa3;
+  background: #fff1f2;
+  border-color: var(--coral);
+  color: var(--coral-d);
 }
 
-/* Pure Battle Arena — Top-Left Mini Match HUD */
+/* Pure Battle Arena — Top-Left Mini Match HUD (Unified Light Surface) */
 .collapsed-match-hud {
   position: absolute;
   top: 10px;
@@ -3394,37 +3419,51 @@
   width: 172px;
   padding: 7px 8px;
   border-radius: 14px;
-  background: rgba(20, 32, 58, 0.84);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #ffffff;
+  border: 1px solid var(--line);
+  color: var(--navy);
   display: flex;
   flex-direction: column;
   gap: 6px;
-  box-shadow: 0 10px 26px rgba(10, 18, 36, 0.3);
+  box-shadow:
+    0 8px 22px rgba(15, 25, 45, 0.14),
+    0 1px 2px rgba(15, 25, 45, 0.06);
 }
 .collapsed-match-hud .battle-timer-pill {
   margin-right: 0;
   width: 100%;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.16);
-  color: rgba(226, 234, 248, 0.88);
+  background: var(--bg);
+  border-color: var(--line);
+  color: var(--navy);
   padding: 2px 5px;
 }
 .collapsed-match-hud .battle-timer-pill .timer-clock-ico {
-  color: rgba(226, 234, 248, 0.72);
+  color: var(--ink3);
 }
 .collapsed-match-hud .battle-timer-pill .timer-seg {
-  color: rgba(226, 234, 248, 0.86);
+  color: var(--ink2);
   padding: 1px 4px;
 }
 .collapsed-match-hud .battle-timer-pill .timer-seg.ticking {
-  background: var(--blue);
+  background: #2563eb;
   color: #ffffff;
+}
+.collapsed-match-hud .battle-timer-pill .timer-seg.ticking em {
+  color: #dbeafe;
+  opacity: 1;
+}
+.collapsed-match-hud .battle-timer-pill .timer-seg.low {
+  background: #ffe4e6;
+  color: var(--coral-d);
 }
 .collapsed-match-hud .battle-timer-pill .timer-seg.ticking.low {
   background: var(--coral-d);
+  color: #ffffff;
+}
+.collapsed-match-hud .battle-timer-pill .timer-seg.ticking.low em {
+  color: #ffffff;
 }
 .collapsed-players {
   display: flex;
@@ -3437,12 +3476,12 @@
   gap: 6px;
   padding: 3px 5px;
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--surface2);
   border: 1px solid transparent;
 }
 .collapsed-player-chip.active {
-  background: rgba(46, 204, 154, 0.16);
-  border-color: rgba(46, 204, 154, 0.45);
+  background: #e6f9f1;
+  border-color: rgba(46, 204, 154, 0.55);
 }
 .collapsed-player-meta {
   min-width: 0;
@@ -3457,7 +3496,7 @@
 .collapsed-player-name-row b {
   font-size: 11px;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--navy);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3466,16 +3505,16 @@
   display: block;
   font-size: 10px;
   font-weight: 700;
-  color: rgba(226, 234, 248, 0.8);
+  color: var(--ink2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .collapsed-solo-wrap .solo-mirror-bar.compact {
-  padding: 4px 0 0;
+  padding: 5px 0 0;
   background: transparent;
   border-bottom: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid var(--line);
   flex-direction: column;
   align-items: stretch;
   gap: 4px;
@@ -3483,22 +3522,27 @@
 .collapsed-solo-wrap .solo-seat-tab {
   padding: 3px 5px;
   font-size: 10px;
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.18);
-  color: rgba(241, 245, 255, 0.9);
+  background: var(--surface2);
+  border-color: var(--line);
+  color: var(--ink2);
 }
-.collapsed-solo-wrap .solo-seat-tab.active {
-  background: var(--yellow);
-  border-color: var(--yellow);
+.collapsed-solo-wrap .solo-seat-tab:hover:not(:disabled) {
+  background: #eef4ff;
+  border-color: rgba(47, 128, 237, 0.45);
   color: var(--navy);
 }
-.collapsed-solo-wrap .solo-seat-tab.pending {
-  background: rgba(255, 201, 60, 0.22);
-  border-color: var(--yellow);
+.collapsed-solo-wrap .solo-seat-tab.active {
+  background: #2563eb;
+  border-color: #2563eb;
   color: #ffffff;
 }
+.collapsed-solo-wrap .solo-seat-tab.pending {
+  background: #fffbeb;
+  border-color: var(--yellow-d);
+  color: var(--navy);
+}
 .collapsed-solo-wrap .solo-auto-toggle {
-  color: rgba(226, 234, 248, 0.88);
+  color: var(--ink2);
   font-size: 10px;
   justify-content: flex-end;
 }
@@ -3511,7 +3555,7 @@
   top: 88px;
 }
 
-/* Pure Battle Arena — Bottom-Left Compact Turn Quota Strip */
+/* Pure Battle Arena — Bottom-Left Compact Turn Quota Strip (Unified Light Surface) */
 .collapsed-quota-wrap {
   position: absolute;
   left: 12px;
@@ -3519,13 +3563,15 @@
   z-index: 41;
 }
 .collapsed-quota-wrap .action-strip {
-  background: rgba(20, 32, 58, 0.82);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 4px 6px;
   gap: 4px;
-  box-shadow: 0 8px 20px rgba(10, 18, 36, 0.26);
+  box-shadow:
+    0 8px 20px rgba(15, 25, 45, 0.14),
+    0 1px 2px rgba(15, 25, 45, 0.06);
 }
 .collapsed-quota-wrap .action-strip .quota-pill {
   flex: none;
@@ -3533,13 +3579,11 @@
   font-size: 10px;
   border-radius: 7px;
 }
-.collapsed-quota-wrap .action-strip .quota-pill.inactive {
-  background: rgba(255, 255, 255, 0.12);
-  color: rgba(226, 234, 248, 0.72);
-}
-.collapsed-quota-wrap .action-strip .quota-pill.used {
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(226, 234, 248, 0.56);
+.collapsed-quota-wrap .mobile-quota-tip {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--line);
+  color: var(--navy);
+  box-shadow: 0 8px 20px rgba(15, 25, 45, 0.16);
 }
 
 /* Pure Battle Arena — Non-Blocking Floating Log Window */
@@ -3554,7 +3598,7 @@
   background: var(--surface);
   border: 1.5px solid var(--line);
   border-radius: 16px;
-  box-shadow: 0 18px 42px rgba(15, 25, 45, 0.34);
+  box-shadow: 0 14px 36px rgba(15, 25, 45, 0.18);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -3957,7 +4001,7 @@
 .mobile-match[data-playmat-tone="dark"] .solo-mirror-bar {
   background: rgba(12, 22, 46, 0.58);
   backdrop-filter: blur(8px);
-  border-block: 1px solid rgba(147, 197, 253, 0.24);
+  border: 1px solid rgba(147, 197, 253, 0.24);
 }
 .mobile-match[data-playmat-tone="dark"] .solo-seat-tab {
   background: rgba(255, 255, 255, 0.12);

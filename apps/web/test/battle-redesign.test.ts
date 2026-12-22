@@ -16,6 +16,11 @@ import { buildBattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { CardFace, CardZoomModal } from "@open-poke-dojo/ui";
 import { command, example, opening } from "../../../packages/test-utils/src/index.js";
 import { BattlePromptModals } from "../src/components/BattlePromptModals";
+import {
+  classifyTouchHandGesture,
+  isDragDropReady,
+  shouldPromoteHandScrollToDrag,
+} from "../src/hooks/useBattleGesture";
 import { resolveBattleViewportMode } from "../src/hooks/useViewport";
 import { BattleBoardOverlays } from "../src/components/battle/BattleBoardOverlays";
 import {
@@ -551,11 +556,10 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
     const s0 = buildState([17534, 21850], [17534]);
     const e0 = envFor(s0, "A");
     const qBefore = getTurnQuotaItems(e0.view.players.A, e0.view, "A", true, false);
+    expect(qBefore.map((x) => x.id)).toEqual(["attach", "supporter", "retreat"]);
     expect(qBefore.find((x) => x.id === "attach")?.status).toBe("available");
     expect(qBefore.find((x) => x.id === "supporter")?.status).toBe("blocked"); // Turn 1 first player
     expect(qBefore.find((x) => x.id === "retreat")?.status).toBe("available");
-    expect(qBefore.find((x) => x.id === "play_stadium")?.status).toBe("available");
-    expect(qBefore.find((x) => x.id === "use_stadium")?.status).toBe("inactive"); // No stadium in play
 
     // Attach 1 energy from hand -> attach quota becomes "used"
     const attachAct = e0.legalActions.find((a) => a.kind === "attach")!;
@@ -1778,5 +1782,167 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
     );
     expect(html).toContain('data-testid="collapsed-detail-btn"');
     expect(html).not.toContain('data-testid="expand-sidebar-btn"');
+  });
+
+  test("S2-3: Mobile hand touch gesture allows wide diagonal play angles, preserves horizontal hand scroll, and supports diagonal drops", () => {
+    // Non-scrollable hand: shallow diagonal and sideways thumb arcs enter drag immediately (no 45-deg cliff)
+    expect(
+      classifyTouchHandGesture({
+        dx: 24,
+        lift: 8, // ~18.4 deg
+        canScrollLeft: false,
+        canScrollRight: false,
+        isCardSelected: false,
+      }),
+    ).toBe("drag");
+    expect(
+      classifyTouchHandGesture({
+        dx: -20,
+        lift: 3, // ~8.5 deg
+        canScrollLeft: false,
+        canScrollRight: false,
+        isCardSelected: false,
+      }),
+    ).toBe("drag");
+    expect(
+      classifyTouchHandGesture({
+        dx: 18,
+        lift: -3, // brief slight thumb dip before curving up
+        canScrollLeft: false,
+        canScrollRight: false,
+        isCardSelected: false,
+      }),
+    ).toBe("drag");
+    // Straight downward pull waits instead of killing the gesture
+    expect(
+      classifyTouchHandGesture({
+        dx: 1,
+        lift: -14,
+        canScrollLeft: false,
+        canScrollRight: false,
+        isCardSelected: false,
+      }),
+    ).toBe("wait");
+
+    // Scrollable hand: >= 17 deg diagonal upward drags immediately (e.g. left card -> right bench ~22-30 deg)
+    expect(
+      classifyTouchHandGesture({
+        dx: 24,
+        lift: 9, // ~20.5 deg
+        canScrollLeft: true,
+        canScrollRight: true,
+        isCardSelected: false,
+      }),
+    ).toBe("drag");
+    expect(
+      classifyTouchHandGesture({
+        dx: -20,
+        lift: 10, // ~26.6 deg
+        canScrollLeft: true,
+        canScrollRight: true,
+        isCardSelected: false,
+      }),
+    ).toBe("drag");
+    // Scrollable hand: flat horizontal swipe (< 17 deg) enters horizontal hand scroll
+    expect(
+      classifyTouchHandGesture({
+        dx: -20,
+        lift: 2, // ~5.7 deg
+        canScrollLeft: true,
+        canScrollRight: true,
+        isCardSelected: false,
+      }),
+    ).toBe("scroll");
+    // Scrollable hand at edge (cannot scroll in swipe direction): drags even at flat angle
+    expect(
+      classifyTouchHandGesture({
+        dx: 20,
+        lift: 2,
+        canScrollLeft: false,
+        canScrollRight: true,
+        isCardSelected: false,
+      }),
+    ).toBe("drag");
+    // Already-selected raised card on scrollable hand: always drags regardless of angle
+    expect(
+      classifyTouchHandGesture({
+        dx: -22,
+        lift: 1,
+        canScrollLeft: true,
+        canScrollRight: true,
+        isCardSelected: true,
+      }),
+    ).toBe("drag");
+
+    // Promotable scroll -> drag when user curves upward after a tiny initial horizontal wiggle
+    expect(
+      shouldPromoteHandScrollToDrag({
+        dx: 22,
+        lift: 24,
+        scrolledPx: 12,
+        clientY: 770,
+        cardTop: 745,
+      }),
+    ).toBe(true);
+    expect(
+      shouldPromoteHandScrollToDrag({
+        dx: 18,
+        lift: 15,
+        scrolledPx: 10,
+        clientY: 738,
+        cardTop: 745,
+      }),
+    ).toBe(true);
+    // Genuine horizontal hand scroll (> 42px) never accidentally promotes into a card drag
+    expect(
+      shouldPromoteHandScrollToDrag({
+        dx: -85,
+        lift: 24,
+        scrolledPx: 85,
+        clientY: 730,
+        cardTop: 745,
+      }),
+    ).toBe(false);
+
+    // Diagonal mobile drag onto board is ready to play; returning to hand tray cancels cleanly
+    expect(
+      isDragDropReady({
+        isTouch: true,
+        dx: 92,
+        lift: 38,
+        cardHeight: 89,
+        sensitivity: 1,
+        elapsedMs: 240,
+        onBoard: true,
+        droppedOnBoard: true,
+        blocked: false,
+      }),
+    ).toBe(true);
+    expect(
+      isDragDropReady({
+        isTouch: true,
+        dx: 20,
+        lift: 8,
+        cardHeight: 89,
+        sensitivity: 1,
+        elapsedMs: 240,
+        onBoard: true,
+        droppedOnBoard: false,
+        blocked: false,
+      }),
+    ).toBe(false);
+    expect(
+      isDragDropReady({
+        isTouch: true,
+        dx: 92,
+        lift: 60,
+        cardHeight: 89,
+        sensitivity: 1,
+        elapsedMs: 240,
+        onBoard: true,
+        droppedOnBoard: true,
+        blocked: true,
+      }),
+    ).toBe(false);
   });
 });

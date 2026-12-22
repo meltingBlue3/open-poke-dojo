@@ -356,6 +356,7 @@ export function BattleHandTray({
                     key={item.ref}
                     data-testid={`hand-card-slot-${idx}`}
                     data-hand-ref={item.ref}
+                    data-selected={isSelected ? "true" : "false"}
                     data-dragging={dragRef === item.ref}
                     className={`hand-item ${isSelected || (inCandyStage2Step && isCandyStage2Pick) ? "raised" : ""}`.trim()}
                     style={{

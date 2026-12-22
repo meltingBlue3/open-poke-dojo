@@ -783,12 +783,7 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
 
         // After confirming >= 2 full AI cycles, finish to ResultScreen if match hasn't already ended naturally
         if (humanTurnsCompleted >= 2) {
-          if (isMobile) {
-            await page.getByTestId("mobile-battle-drawer-btn").click();
-            await page.getByTestId("mobile-sheet-concede-btn").click();
-          } else {
-            await page.getByTestId("concede-btn").click();
-          }
+          await page.getByTestId("concede-btn").click();
           await page.getByTestId("confirm-battle-action").click();
           break;
         }
@@ -955,11 +950,22 @@ test("Battle preview, pointer drag cancellation and settings", async ({ page }, 
       ty = target.y + target.height / 2;
     if (mobile) {
       const touch = await page.context().newCDPSession(page);
+      // Start with a shallow ~22-deg diagonal swipe (|dx| > lift) to verify wide-angle mobile drag never drops selection
+      const shallowX = x + (tx >= x ? 44 : -44);
+      const shallowY = y - 18;
       await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
-      for (let i = 1; i <= 8; i++)
+      for (let i = 1; i <= 4; i++)
         await touch.send("Input.dispatchTouchEvent", {
           type: "touchMove",
-          touchPoints: [{ x: x + ((tx - x) * i) / 8, y: y + ((ty - y) * i) / 8 }],
+          touchPoints: [{ x: x + ((shallowX - x) * i) / 4, y: y + ((shallowY - y) * i) / 4 }],
+        });
+      await expect(page.getByTestId("drag-preview")).toBeVisible();
+      for (let i = 1; i <= 6; i++)
+        await touch.send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: [
+            { x: shallowX + ((tx - shallowX) * i) / 6, y: shallowY + ((ty - shallowY) * i) / 6 },
+          ],
         });
       await expect(page.locator('[data-field-slot="0"]')).toHaveAttribute("data-aiming", "true");
       await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
@@ -1580,8 +1586,20 @@ test("9. Dark playmat contrast, entity zoom collection, pure battle arena, mobil
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("card-zoom-modal")).toHaveCount(0);
 
+  const assertLightSurface = async (selector: string) => {
+    const rgb = await page.locator(selector).evaluate((el) => {
+      const bg = window.getComputedStyle(el).backgroundColor;
+      const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(bg);
+      return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+    });
+    expect(rgb, `${selector} should render a light background`).not.toBeNull();
+    expect(rgb![0]).toBeGreaterThanOrEqual(230);
+    expect(rgb![1]).toBeGreaterThanOrEqual(230);
+    expect(rgb![2]).toBeGreaterThanOrEqual(230);
+  };
+
   if (!isMobile) {
-    // Desktop Pure Battle Arena: collapse sidebar -> full 1280px board + floating dock/HUD + non-blocking log
+    // Desktop Pure Battle Arena: collapse sidebar -> full 1280px board + unified light floating dock/HUD + non-blocking log
     await page.getByTestId("collapse-sidebar-btn").click();
     await expect(page.getByTestId("battle-right-sidebar")).toHaveCount(0);
     await expect(battleScreen).toHaveAttribute("data-sidebar-collapsed", "true");
@@ -1589,6 +1607,9 @@ test("9. Dark playmat contrast, entity zoom collection, pure battle arena, mobil
     expect(expandedBoard.width).toBeCloseTo(1280, 0);
     await expect(page.getByTestId("collapsed-battle-dock")).toBeVisible();
     await expect(page.getByTestId("collapsed-match-hud")).toBeVisible();
+    await assertLightSurface('[data-testid="collapsed-battle-dock"]');
+    await assertLightSurface('[data-testid="collapsed-match-hud"]');
+    await assertLightSurface('[data-testid="collapsed-quota-strip"] .action-strip');
 
     await page.getByTestId("collapsed-log-btn").click();
     const floatingLog = page.getByTestId("floating-log-window");
@@ -1670,6 +1691,9 @@ test("9. Dark playmat contrast, entity zoom collection, pure battle arena, mobil
     await expect(page.getByTestId("collapsed-battle-dock")).toBeVisible();
     await expect(page.getByTestId("collapsed-detail-btn")).toBeVisible();
     await expect(page.getByTestId("collapsed-quota-strip")).toBeVisible();
+    await assertLightSurface('[data-testid="collapsed-battle-dock"]');
+    await assertLightSurface('[data-testid="collapsed-match-hud"]');
+    await assertLightSurface('[data-testid="collapsed-quota-strip"] .action-strip');
     const landBox = (await wideBoard.boundingBox())!;
     expect(landBox.width).toBeCloseTo(844, 0);
     expect(landBox.height).toBeCloseTo(390, 0);

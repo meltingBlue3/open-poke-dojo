@@ -253,28 +253,77 @@ export function BattleScreen() {
 
   const controls = (
     <div className="match-controls" data-mirror={isSoloMirror}>
-      <button
-        type="button"
-        className="battle-tool-icon-btn"
-        title="对战设置"
-        aria-label="对战设置"
-        onClick={() => ui.setSystem("settings")}
-      >
-        <UiIcon name="settings" size={14} />
-      </button>
-      {timers && (
-        <BattleTimerPill
-          timers={timers}
-          seat={seat}
-          oppSeat={oppSeat}
-          isSpectator={isSpectator}
-          compact={isPortraitBoard}
-        />
-      )}
-      {!isSpectator && (
-        <button type="button" data-testid="battle-leave-btn" onClick={() => setRoute("home")}>
-          暂离
-        </button>
+      {isPortraitBoard ? (
+        <>
+          {timers && (
+            <BattleTimerPill
+              timers={timers}
+              seat={seat}
+              oppSeat={oppSeat}
+              isSpectator={isSpectator}
+              compact
+            />
+          )}
+          <button
+            type="button"
+            className="battle-tool-icon-btn"
+            title="对战设置"
+            aria-label="对战设置"
+            onClick={() => ui.setSystem("settings")}
+          >
+            <UiIcon name="settings" size={14} />
+          </button>
+          {!isSpectator && (
+            <button
+              type="button"
+              className="battle-tool-icon-btn"
+              data-testid="battle-leave-btn"
+              title="暂离对局"
+              aria-label="暂离"
+              onClick={() => setRoute("home")}
+            >
+              <UiIcon name="log-out" size={14} />
+            </button>
+          )}
+          {!isSpectator && (
+            <button
+              type="button"
+              className="battle-tool-icon-btn concede"
+              data-testid="concede-btn"
+              title="投降"
+              aria-label="投降"
+              onClick={() => ui.setSystem("concede")}
+            >
+              <UiIcon name="flag" size={14} />
+            </button>
+          )}
+        </>
+      ) : (
+        <>
+          <button
+            type="button"
+            className="battle-tool-icon-btn"
+            title="对战设置"
+            aria-label="对战设置"
+            onClick={() => ui.setSystem("settings")}
+          >
+            <UiIcon name="settings" size={14} />
+          </button>
+          {timers && (
+            <BattleTimerPill
+              timers={timers}
+              seat={seat}
+              oppSeat={oppSeat}
+              isSpectator={isSpectator}
+              compact={false}
+            />
+          )}
+          {!isSpectator && (
+            <button type="button" data-testid="battle-leave-btn" onClick={() => setRoute("home")}>
+              暂离
+            </button>
+          )}
+        </>
       )}
     </div>
   );

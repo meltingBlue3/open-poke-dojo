@@ -661,33 +661,47 @@ export function useBattleInteraction({
   };
 
   const handlePointerUpDrop = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!drag || !gesture.hasPointer() || !event.isPrimary || event.button !== 0) return;
+    const activeDrag = gesture.resolveDrop(event.clientX, event.clientY) ?? drag;
+    if (!activeDrag || !gesture.hasPointer() || !event.isPrimary || event.button !== 0) return;
     gesture.cancel();
-    if (drag.blocked || controlsLocked || activeBoardPrompt) return;
+    if (activeDrag.blocked || controlsLocked || activeBoardPrompt) return;
     const slotEl = document
       .elementFromPoint(event.clientX, event.clientY)
       ?.closest<HTMLElement>("[data-field-slot]");
     const slotNum = slotEl ? Number(slotEl.dataset.fieldSlot) : null;
 
-    if (slotNum !== null && dragCandyTargets.has(slotNum)) {
-      setSelected({ kind: "hand", ref: drag.ref, printId: drag.print });
+    const dropTargets = getValidFieldTargetsForHand(activeDrag.ref, legalActions);
+    const dropCandyTargets = new Set<number>();
+    for (const act of candyEvolveActions) {
+      if (act.candy === activeDrag.ref) dropCandyTargets.add(act.target);
+    }
+    const dropDirectAction =
+      legalActions.find(
+        (a) =>
+          (a.kind === "play" && a.card === activeDrag.ref) ||
+          (a.kind === "stadium" && a.card === activeDrag.ref) ||
+          (a.kind === "trainer" && a.cards.length === 1 && a.cards[0] === activeDrag.ref),
+      ) ?? null;
+
+    if (slotNum !== null && dropCandyTargets.has(slotNum)) {
+      setSelected({ kind: "hand", ref: activeDrag.ref, printId: activeDrag.print });
       setMode({
         kind: "candy",
-        candyRef: drag.ref,
+        candyRef: activeDrag.ref,
         targetSlot: slotNum,
         stage2Ref: null,
       });
       return;
     }
 
-    const slotActions = slotNum !== null ? validFieldTargets.get(slotNum) : undefined;
+    const slotActions = slotNum !== null ? dropTargets.get(slotNum) : undefined;
     if (slotActions && slotActions.length > 0) {
       if (slotActions.length === 1) {
         fireAction(slotActions[0]!);
       } else {
         setMode({
           kind: "hand_multi_action",
-          cardRef: drag.ref,
+          cardRef: activeDrag.ref,
           targetSlot: slotNum!,
           actions: slotActions,
         });
@@ -695,11 +709,11 @@ export function useBattleInteraction({
       return;
     }
 
-    if (drag.ready) {
-      if (directHandAction) {
-        fireAction(directHandAction);
-      } else if (slotNum === null && validFieldTargets.size === 1) {
-        const [onlySlot, onlyActions] = Array.from(validFieldTargets.entries())[0]!;
+    if (activeDrag.ready) {
+      if (dropDirectAction) {
+        fireAction(dropDirectAction);
+      } else if (slotNum === null && dropTargets.size === 1) {
+        const [onlySlot, onlyActions] = Array.from(dropTargets.entries())[0]!;
         if (
           onlyActions.length === 1 &&
           (onlyActions[0]!.kind === "attach" ||
@@ -710,15 +724,15 @@ export function useBattleInteraction({
         } else if (onlyActions.length > 1) {
           setMode({
             kind: "hand_multi_action",
-            cardRef: drag.ref,
+            cardRef: activeDrag.ref,
             targetSlot: onlySlot,
             actions: onlyActions,
           });
         } else {
-          handleSelectHandCard(drag.ref, drag.print);
+          handleSelectHandCard(activeDrag.ref, activeDrag.print);
         }
       } else {
-        handleSelectHandCard(drag.ref, drag.print);
+        handleSelectHandCard(activeDrag.ref, activeDrag.print);
       }
     }
   };
