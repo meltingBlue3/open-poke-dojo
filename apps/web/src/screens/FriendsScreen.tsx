@@ -398,17 +398,11 @@ export function FriendsScreen() {
             <input
               type="text"
               id="friend-input"
+              className="field-control field-control-lg"
               value={searchId}
               onChange={(e) => setSearchId(e.target.value)}
               placeholder="输入训练家编号"
-              style={{
-                flex: 1,
-                border: "1.5px solid var(--line)",
-                borderRadius: 12,
-                padding: "10px 14px",
-                fontSize: 13.5,
-                backgroundColor: "var(--surface)",
-              }}
+              style={{ flex: 1, minWidth: 0 }}
             />
             <button
               type="submit"

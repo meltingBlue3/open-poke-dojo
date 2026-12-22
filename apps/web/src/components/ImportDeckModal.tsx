@@ -131,25 +131,15 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
         </div>
         <input
           type="text"
+          className="field-control"
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="卡组名称"
-          style={{
-            border: "1px solid var(--line)",
-            borderRadius: 10,
-            padding: "9px 12px",
-            fontSize: 13.5,
-          }}
         />
         <select
+          className="field-control"
           value={format}
           onChange={(e) => setFormat(e.target.value as Format)}
-          style={{
-            border: "1px solid var(--line)",
-            borderRadius: 10,
-            padding: "9px 12px",
-            fontSize: 13.5,
-          }}
         >
           {catalog.formats.map((fmt) => (
             <option key={fmt} value={fmt}>
@@ -161,6 +151,7 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
           {issue || hint || "支持 OPD2 代码或 tcg.mik.moe 卡表（数量 卡名 系列 编号）"}
         </div>
         <textarea
+          className="field-control field-control-compact"
           aria-label="卡组代码或卡表"
           rows={6}
           value={code}
@@ -169,12 +160,6 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
             setCode(e.target.value);
           }}
           placeholder="粘贴 OPD2-... 卡组代码或完整卡表"
-          style={{
-            border: "1px solid var(--line)",
-            borderRadius: 10,
-            padding: "9px 12px",
-            fontSize: 13,
-          }}
         />
         {error && (
           <div style={{ color: "var(--coral-d)", fontSize: 12, fontWeight: 700 }}>{error}</div>

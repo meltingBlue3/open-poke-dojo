@@ -147,16 +147,13 @@ export function DeckBuilderScreen() {
         <div style={{ flex: "1 1 180px", position: "relative" }}>
           <input
             type="text"
+            className="field-control field-control-compact field-control-muted"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="搜索卡牌名称或编号..."
             style={{
               width: "100%",
-              border: "1px solid var(--line)",
-              borderRadius: 10,
               padding: "8px 12px",
-              fontSize: 13,
-              backgroundColor: "var(--surface2)",
             }}
           />
         </div>
@@ -549,30 +546,20 @@ export function DeckBuilderScreen() {
         </div>
         <input
           type="text"
+          className="field-control field-control-strong"
           value={deck.name}
           onChange={(e) => updateDeck(deck.id, { name: e.target.value })}
           style={{
             width: isMobile ? "100%" : 220,
             flex: "1 1 140px",
-            background: "white",
-            border: "1px solid var(--line)",
-            borderRadius: 10,
             padding: "7px 10px",
-            fontSize: 14.5,
-            fontWeight: 800,
-            color: "var(--navy)",
           }}
         />
         <select
+          className="field-control field-control-compact"
           value={deck.format}
           onChange={(e) => updateDeck(deck.id, { format: e.target.value as Format })}
-          style={{
-            border: "1px solid var(--line)",
-            borderRadius: 10,
-            padding: "7px 10px",
-            fontSize: 12.5,
-            fontWeight: 700,
-          }}
+          style={{ fontWeight: 700 }}
         >
           {activeCatalog.formats.map((format) => (
             <option key={format} value={format}>

@@ -17,6 +17,71 @@ async function assertZeroRankWording(page: Page) {
   expect(bodyText).not.toMatch(PROHIBITED_RANK_RE);
 }
 
+async function assertMobileFormFontSizes(page: Page, context: string) {
+  const collectControls = () =>
+    page.evaluate(() => {
+      const nonTextTypes = new Set([
+        "checkbox",
+        "radio",
+        "range",
+        "button",
+        "submit",
+        "reset",
+        "hidden",
+        "file",
+        "color",
+      ]);
+      const list: Array<{
+        tag: string;
+        type: string;
+        label: string;
+        fontSize: number;
+      }> = [];
+      for (const el of document.querySelectorAll("input, textarea, select")) {
+        const tag = el.tagName.toLowerCase();
+        const type =
+          tag === "input" ? ((el as HTMLInputElement).type || "text").toLowerCase() : tag;
+        if (tag === "input" && nonTextTypes.has(type)) continue;
+        const style = window.getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
+        if (
+          style.display === "none" ||
+          style.visibility === "hidden" ||
+          el.getClientRects().length === 0 ||
+          rect.width <= 0 ||
+          rect.height <= 0
+        ) {
+          continue;
+        }
+        const label =
+          el.getAttribute("aria-label") ||
+          el.getAttribute("placeholder") ||
+          el.getAttribute("data-testid") ||
+          el.id ||
+          tag;
+        list.push({
+          tag,
+          type,
+          label,
+          fontSize: Number.parseFloat(style.fontSize),
+        });
+      }
+      return list;
+    });
+
+  await expect
+    .poll(async () => (await collectControls()).length, {
+      message: `[${context}] expected at least one visible form control`,
+    })
+    .toBeGreaterThan(0);
+
+  const controls = await collectControls();
+  const offenders = controls.filter((c) => !Number.isFinite(c.fontSize) || c.fontSize < 16);
+  expect(offenders, `[${context}] found form controls smaller than 16px on mobile/touch`).toEqual(
+    [],
+  );
+}
+
 async function loginAsGuest(page: Page, nickname = "道馆测试员") {
   await page.goto("/");
   await page.getByTestId("guest-entry-btn").click();
@@ -85,6 +150,14 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     const fanCards = page.locator("[data-testid^='login-fan-card-']");
     await expect(fanCards).toHaveCount(expectedFanCount);
 
+    if (isMobile) {
+      await assertMobileFormFontSizes(page, "login-portrait");
+      // Landscape touch viewport (>=768px wide, coarse pointer) must still keep >=16px inputs
+      await page.setViewportSize({ width: 844, height: 390 });
+      await assertMobileFormFontSizes(page, "login-landscape-touch");
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
+
     // Inspect outer slot transform & z-index before and after hover on inner card
     const targetIdx = isMobile ? 1 : 2;
     const outer = page.getByTestId(`login-fan-card-${targetIdx}`);
@@ -125,6 +198,9 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     await expect(page.locator(".m-status, .m-home")).toHaveCount(0);
     await expect(page.locator("[data-testid^='avatar-opt-']")).toHaveCount(11);
     await expect(page.getByTestId("onboard-next-btn")).toHaveCount(0);
+    if (isMobile) {
+      await assertMobileFormFontSizes(page, "onboard");
+    }
     await page.getByTestId("onboard-nickname-input").fill("初来训练家");
     await page.getByTestId("avatar-opt-dragon").click();
     await page.getByTestId("onboard-finish-btn").click();
@@ -151,6 +227,9 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     // Friends empty state (list + requests)
     await page.getByTestId("nav-friends").click();
     await expect(page.getByTestId("friends-empty-state")).toBeVisible();
+    if (isMobile) {
+      await assertMobileFormFontSizes(page, "friends");
+    }
     await page.getByRole("button", { name: /好友申请/ }).click();
     await expect(page.getByTestId("friend-requests-empty-state")).toBeVisible();
     await assertNoHorizontalOverflow(page);
@@ -159,6 +238,9 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     await page.getByTestId("nav-profile").click();
     await expect(page.locator("[data-testid^='profile-avatar-opt-']")).toHaveCount(11);
     await page.getByTestId("profile-nickname-edit-btn").click();
+    if (isMobile) {
+      await assertMobileFormFontSizes(page, "profile-nickname-edit");
+    }
     await page.getByTestId("profile-nickname-input").fill("道馆测试员");
     await page.getByTestId("profile-nickname-save-btn").click();
     await expect(page.getByTestId("profile-nickname-edit-btn")).toContainText("道馆测试员");
@@ -172,6 +254,9 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     await expect(page.getByTestId("mode-tab-friend_room")).toBeVisible();
     await expect(page.getByTestId("lobby-empty-state")).toBeVisible();
     await page.getByTestId("mode-tab-friend_room").click();
+    if (isMobile) {
+      await assertMobileFormFontSizes(page, "play-lobby-friend-room");
+    }
     await expect(page.getByTestId("create-room-btn")).toBeDisabled();
     await expect(page.getByTestId("join-room-btn")).toBeDisabled();
     await page.getByTestId("join-room-code-input").fill("123-456");
@@ -189,7 +274,10 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     await createDraftResp;
     await expect(page.getByTestId("builder-draft-empty-state")).toBeVisible();
     if (isMobile) {
+      await assertMobileFormFontSizes(page, "deck-builder-header");
       await expect(page.getByTestId("builder-mobile-goto-catalog-btn")).toBeVisible();
+      await page.getByTestId("builder-mobile-goto-catalog-btn").click();
+      await assertMobileFormFontSizes(page, "deck-builder-catalog");
     }
 
     // Returning to Home with only a 0/60 draft must show "继续构筑" (no "开始对战" / "切换" / "开始第一局练牌")
@@ -212,6 +300,9 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
       cards: PRESET_DECKS[0]!.cards,
     });
     await page.getByTestId("home-import-deck-btn").click();
+    if (isMobile) {
+      await assertMobileFormFontSizes(page, "import-deck-modal");
+    }
     const confirmImportBtn = page.getByRole("button", { name: "确认导入" });
     await expect(confirmImportBtn).toBeDisabled();
     await page.getByPlaceholder("卡组名称").fill("   ");
@@ -252,6 +343,11 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
 
     // Delete both decks down to 0 -> verify clean return to empty state
     await page.getByTestId("nav-decks").click();
+    if (isMobile) {
+      await page.locator('button[title="导出代码"]').first().click();
+      await assertMobileFormFontSizes(page, "decks-export-modal");
+      await page.getByRole("button", { name: "关闭导出" }).click();
+    }
     for (let i = 0; i < 2; i += 1) {
       const deleteResp = page.waitForResponse(
         (r) => r.request().method() === "DELETE" && r.url().includes("/api/decks/") && r.ok(),
@@ -316,6 +412,11 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     // Verify AI Practice remains available from the Play Lobby mode tabs
     await page.getByTestId("mode-tab-ai_practice").click();
     await expect(page.getByText("与 AI 陪练测试卡组展开")).toBeVisible();
+    if (isMobile) {
+      await page.getByTestId(`lobby-deck-${deckIds["deck-charizard-ex"]}`).click();
+      await assertMobileFormFontSizes(page, "play-lobby-ai-practice");
+      await page.getByTestId("lobby-mobile-drawer-backdrop").click({ position: { x: 10, y: 10 } });
+    }
     await page.getByTestId("mode-tab-online_matchmaking").click();
     await expect(page.getByText("公开实时切磋，纯粹自由练习")).toBeVisible();
 
@@ -396,10 +497,15 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
 
   test("4. Card Compendium unified filter draft, dynamic Pokemon attributes, and discard-on-close", async ({
     page,
-  }) => {
+  }, testInfo) => {
+    const isMobile = testInfo.project.name.includes("mobile");
     await loginAsGuest(page);
     await page.getByTestId("nav-decks").click();
     await page.getByTestId("deck-subnav-gallery").click();
+
+    if (isMobile) {
+      await assertMobileFormFontSizes(page, "gallery");
+    }
 
     const initialCount = Number(await page.getByTestId("gallery-result-count").innerText());
     expect(initialCount).toBeGreaterThan(10);
@@ -998,6 +1104,9 @@ test("8. Continuous Gardevoir ex Embrace, in-place counter allocation, mobile in
   const resolveSearchModal = async (preferredNames: string[]) => {
     const modal = page.getByTestId("deck-search-modal");
     if (!(await modal.isVisible().catch(() => false))) return;
+    if (isMobile) {
+      await assertMobileFormFontSizes(page, "battle-card-search-modal");
+    }
     let picked = false;
     for (const name of preferredNames) {
       const cand = modal.locator(`.search-card-tile [data-card-name="${name}"]`).first();

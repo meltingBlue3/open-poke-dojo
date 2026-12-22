@@ -371,6 +371,7 @@ export function PlayLobbyScreen() {
         <div style={{ display: "flex", gap: 6 }}>
           <input
             type="text"
+            className="field-control field-control-compact"
             data-testid="join-room-code-input"
             value={joinCode}
             onChange={(e) => setJoinCode(e.target.value)}
@@ -378,11 +379,7 @@ export function PlayLobbyScreen() {
             style={{
               flex: 1,
               minWidth: 0,
-              border: "1px solid var(--line)",
               borderRadius: 9,
-              padding: "7px 10px",
-              fontSize: 12.5,
-              backgroundColor: "var(--surface)",
             }}
           />
           <button
@@ -811,17 +808,10 @@ export function PlayLobbyScreen() {
               >
                 AI 使用卡组
                 <select
+                  className="field-control field-control-compact"
                   value={deckBId}
                   onChange={(e) => setDeckBId(e.target.value)}
-                  style={{
-                    border: "1px solid var(--line)",
-                    borderRadius: 9,
-                    padding: "7px 10px",
-                    backgroundColor: "var(--surface)",
-                    color: "var(--navy)",
-                    fontSize: 13,
-                    fontWeight: 600,
-                  }}
+                  style={{ borderRadius: 9, fontWeight: 600 }}
                 >
                   {decks.map((d) => (
                     <option key={d.id} value={d.id}>

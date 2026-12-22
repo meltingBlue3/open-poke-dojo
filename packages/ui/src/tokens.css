@@ -34,6 +34,10 @@
   --ratio: 1.3967;
   --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
 
+  /* Form Control Typography (16px baseline prevents iOS WebKit focus auto-zoom) */
+  --input-font-size: 16px;
+  --input-font-size-compact: 16px;
+
   /* Motion Curves & Durations */
   --ease-fan: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-attack: 0.4s;
@@ -42,6 +46,14 @@
   --dur-pop: 0.5s;
   --dur-draw: 0.6s;
   --dur-banner: 1.4s;
+}
+
+/* Compact input density applies ONLY on wide desktop viewports with a fine pointer */
+@media (min-width: 768px) and (pointer: fine) {
+  :root {
+    --input-font-size: 14px;
+    --input-font-size-compact: 13px;
+  }
 }
 
 /* Login fan card hover rule: lift ONLY inner image/card along local Y-axis */

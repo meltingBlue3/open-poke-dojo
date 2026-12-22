@@ -379,7 +379,7 @@
   border: 1.5px solid #dce4f2;
   background: #f8fafe;
   padding: 0 15px;
-  font-size: 14px;
+  font-size: var(--input-font-size);
   font-weight: 600;
   color: var(--navy);
   outline: none;
@@ -390,6 +390,38 @@
 .field input:focus {
   border-color: var(--blue);
   background: #fff;
+}
+.field-control {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 12px;
+  background-color: var(--surface);
+  color: var(--navy);
+  font-size: var(--input-font-size);
+  line-height: 1.4;
+  outline: none;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.field-control:focus {
+  border-color: var(--blue);
+  background-color: var(--surface);
+}
+.field-control-compact {
+  padding: 7px 10px;
+  font-size: var(--input-font-size-compact);
+}
+.field-control-lg {
+  border-width: 1.5px;
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.field-control-muted {
+  background-color: var(--surface2);
+}
+.field-control-strong {
+  font-weight: 800;
 }
 .auth-meta {
   display: flex;
@@ -494,8 +526,7 @@
   margin-bottom: 10px;
 }
 .m-login-sheet .field input {
-  height: 41px;
-  font-size: 13.5px;
+  height: 43px;
 }
 .m-login-sheet .auth-div {
   margin: 13px 0 11px;
@@ -2505,6 +2536,7 @@
 .nickname-edit input {
   min-width: 0;
   flex: 1;
+  font-size: var(--input-font-size);
 }
 .screen .avatar-picker {
   gap: 5px;
@@ -2650,7 +2682,7 @@
   padding: 8px 10px;
   min-width: 110px;
   flex: 1;
-  font-size: 13px;
+  font-size: var(--input-font-size-compact);
 }
 .search-tools button {
   padding: 5px;

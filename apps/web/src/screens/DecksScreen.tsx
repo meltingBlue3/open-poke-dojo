@@ -342,12 +342,11 @@ export function DecksScreen() {
             </div>
             <textarea
               readOnly
+              className="field-control field-control-compact field-control-muted"
               aria-label="卡组代码"
               style={{
                 width: "100%",
                 padding: 12,
-                fontSize: 13,
-                background: "var(--surface2)",
                 borderRadius: 12,
                 marginBottom: 10,
               }}

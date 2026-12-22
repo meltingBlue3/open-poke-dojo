@@ -29,6 +29,25 @@ textarea {
   font-family: inherit;
 }
 
+/* Default text/select/textarea controls to --input-font-size (16px on touch/narrow viewports) */
+:where(
+  input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="button"],
+    [type="submit"],
+    [type="reset"],
+    [type="hidden"],
+    [type="file"],
+    [type="color"]
+  ),
+  select,
+  textarea
+) {
+  font-size: var(--input-font-size);
+}
+
 /* Custom sleek scrollbars */
 ::-webkit-scrollbar {
   width: 6px;

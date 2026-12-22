@@ -311,17 +311,11 @@ export function GalleryScreen() {
         <div style={{ flex: 1, position: "relative" }}>
           <input
             type="text"
+            className="field-control field-control-lg"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="搜索全卡库中文卡名或编号..."
-            style={{
-              width: "100%",
-              border: "1.5px solid var(--line)",
-              borderRadius: 13,
-              padding: "10px 14px",
-              fontSize: 14,
-              backgroundColor: "var(--surface)",
-            }}
+            style={{ width: "100%", borderRadius: 13 }}
           />
         </div>
 
