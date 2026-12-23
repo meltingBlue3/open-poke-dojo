@@ -64,7 +64,15 @@ test("CSV3C exports play across private choices, a reload and the Lost Zone", as
   const gardevoir = await importList(page, "gardevoir-csv3c", "沙奈朵");
   await page.getByTestId("nav-play").click();
   await page.getByTestId("mode-tab-solo_mirror").click();
+  // The first imported deck is the default, so the lobby opens in its CSV3C format.
+  await expect(lost).toHaveAttribute("data-deck-legal", "true");
+  await page.getByTestId("format-toggle-standard").click();
   await expect(lost).toHaveAttribute("data-deck-legal", "false");
+  await expect(gardevoir).toHaveAttribute("data-deck-legal", "false");
+  // Desktop always exposes the detail panel; phones show its launch action in a drawer.
+  if (isMobile) await lost.click();
+  await expect(page.getByTestId("launch-match-btn")).toBeDisabled();
+  if (isMobile) await page.getByRole("button", { name: "关闭卡组详情" }).click();
   await page.getByTestId("format-toggle-era-csv3c").click();
   await expect(lost).toHaveAttribute("data-deck-legal", "true");
   await expect(gardevoir).toHaveAttribute("data-deck-legal", "true");
