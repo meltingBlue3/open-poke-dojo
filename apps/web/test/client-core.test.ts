@@ -1,5 +1,5 @@
 import "./catalog-fixture";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, test } from "vitest";
 import { expandDeck, simulateTestHand } from "@open-poke-dojo/cards";
 import { PRESET_DECKS, standardPlayableContent } from "@open-poke-dojo/cards/verification";
 import { buildHudFromProjectedEntity } from "../src/utils/battleHud";
@@ -251,5 +251,23 @@ describe("Open Poke Dojo client hardening & engine boundary unit tests", () => {
     } finally {
       useDojoStore.setState(before);
     }
+  });
+});
+
+test("hydration preserves a saved deck whose current profile is unavailable", () => {
+  const restored = sanitizePersistedSlice({
+    decks: [
+      {
+        id: "archived-deck",
+        name: "历史卡组",
+        format: "removed-format",
+        cards: [{ printId: 12345, count: 2 }],
+      },
+    ],
+  });
+  expect(restored.decks).toHaveLength(1);
+  expect(restored.decks[0]).toMatchObject({
+    format: "removed-format",
+    cards: [{ printId: 12345, count: 2 }],
   });
 });

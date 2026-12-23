@@ -2763,3 +2763,14 @@
     flex-shrink: 0;
   }
 }
+
+.catalog-load-state {
+  min-height: 140px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--ink2);
+  font-size: 13px;
+}

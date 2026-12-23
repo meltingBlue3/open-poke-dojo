@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Action, Decision, SeatId } from "@open-poke-dojo/engine";
 import { validDraft, type DeckCardEntry, type Format } from "@open-poke-dojo/cards/client";
-import { cardsForFormat, catalog, catalogScope } from "./catalog";
+import { cardsForFormat, catalog, catalogScope, ensureFormatCatalog } from "./catalog";
 import type {
   BattleViewEnvelope,
   ClientCommandEnvelope,
@@ -500,7 +500,7 @@ export function sanitizePersistedSlice(raw: unknown): {
   if (Array.isArray(obj.decks)) {
     decks = obj.decks.flatMap((item): UserDeck[] => {
       if (!isRecord(item) || typeof item.id !== "string" || !item.id.trim()) return [];
-      if (typeof item.format !== "string" || !catalog.formats.includes(item.format)) return [];
+      if (typeof item.format !== "string" || !item.format.trim()) return [];
       const format = item.format;
       const rawCards = Array.isArray(item.cards)
         ? item.cards.flatMap((c): DeckCardEntry[] => {
@@ -2051,7 +2051,28 @@ export const useDojoStore = create<DojoStoreState>()(
             (d) => d.id === deckId || d.id === resolveRemoteDeckId(deckId),
           );
           const requestedFormat = format;
-          if (!deck || !requestedFormat || !checkDeckForPlay(deck, requestedFormat).legal) {
+          const loaded =
+            deck &&
+            deck.format === requestedFormat &&
+            (await ensureFormatCatalog(deck.format).then(
+              () => true,
+              () => false,
+            ));
+          if (get().authToken !== authToken) return false;
+          const latest = get().decks.find(
+            (d) => d.id === deckId || d.id === resolveRemoteDeckId(deckId),
+          );
+          if (latest && latest.format === requestedFormat && !loaded) {
+            const msg = "无法加载出战赛制目录，请重试。";
+            set({ matchError: msg, toastMessage: msg });
+            return false;
+          }
+          if (
+            !latest ||
+            !requestedFormat ||
+            !loaded ||
+            !checkDeckForPlay(latest, requestedFormat).legal
+          ) {
             const msg = requestedFormat
               ? `请选择一套合法的${formatLabel(requestedFormat)}卡组`
               : "请选择合法卡组";
@@ -2088,7 +2109,28 @@ export const useDojoStore = create<DojoStoreState>()(
             (d) => d.id === deckId || d.id === resolveRemoteDeckId(deckId),
           );
           const requestedFormat = format;
-          if (!deck || !requestedFormat || !checkDeckForPlay(deck, requestedFormat).legal) {
+          const loaded =
+            deck &&
+            deck.format === requestedFormat &&
+            (await ensureFormatCatalog(deck.format).then(
+              () => true,
+              () => false,
+            ));
+          if (get().authToken !== authToken) return false;
+          const latest = get().decks.find(
+            (d) => d.id === deckId || d.id === resolveRemoteDeckId(deckId),
+          );
+          if (latest && latest.format === requestedFormat && !loaded) {
+            const msg = "无法加载出战赛制目录，请重试。";
+            set({ matchError: msg, toastMessage: msg });
+            return false;
+          }
+          if (
+            !latest ||
+            !requestedFormat ||
+            !loaded ||
+            !checkDeckForPlay(latest, requestedFormat).legal
+          ) {
             const msg = requestedFormat
               ? `请选择一套合法的${formatLabel(requestedFormat)}卡组`
               : "请选择合法卡组";
@@ -2119,7 +2161,28 @@ export const useDojoStore = create<DojoStoreState>()(
             (d) => d.id === deckId || d.id === resolveRemoteDeckId(deckId),
           );
           const requestedFormat = format;
-          if (!deck || !requestedFormat || !checkDeckForPlay(deck, requestedFormat).legal) {
+          const loaded =
+            deck &&
+            deck.format === requestedFormat &&
+            (await ensureFormatCatalog(deck.format).then(
+              () => true,
+              () => false,
+            ));
+          if (get().authToken !== authToken) return false;
+          const latest = get().decks.find(
+            (d) => d.id === deckId || d.id === resolveRemoteDeckId(deckId),
+          );
+          if (latest && latest.format === requestedFormat && !loaded) {
+            const msg = "无法加载出战赛制目录，请重试。";
+            set({ matchError: msg, toastMessage: msg });
+            return false;
+          }
+          if (
+            !latest ||
+            !requestedFormat ||
+            !loaded ||
+            !checkDeckForPlay(latest, requestedFormat).legal
+          ) {
             const msg = requestedFormat
               ? `请选择一套合法的${formatLabel(requestedFormat)}卡组`
               : "请选择合法卡组";
@@ -2155,7 +2218,28 @@ export const useDojoStore = create<DojoStoreState>()(
               ? get().incomingInvite?.format
               : undefined) ??
             deck?.format;
-          if (!deck || !requestedFormat || !checkDeckForPlay(deck, requestedFormat).legal) {
+          const loaded =
+            deck &&
+            deck.format === requestedFormat &&
+            (await ensureFormatCatalog(deck.format).then(
+              () => true,
+              () => false,
+            ));
+          if (get().authToken !== authToken) return false;
+          const latest = get().decks.find(
+            (d) => d.id === deckId || d.id === resolveRemoteDeckId(deckId),
+          );
+          if (latest && latest.format === requestedFormat && !loaded) {
+            const msg = "无法加载出战赛制目录，请重试。";
+            set({ matchError: msg, toastMessage: msg });
+            return false;
+          }
+          if (
+            !latest ||
+            !requestedFormat ||
+            !loaded ||
+            !checkDeckForPlay(latest, requestedFormat).legal
+          ) {
             const msg = requestedFormat
               ? `请选择一套合法的${formatLabel(requestedFormat)}卡组`
               : "请选择合法卡组";

@@ -6,7 +6,12 @@ import {
   testHandStats,
   type Format,
 } from "@open-poke-dojo/cards/client";
-import { cardsForFormat, catalog as activeCatalog, sampleHand } from "../services/catalog";
+import {
+  cardsForFormat,
+  catalog as activeCatalog,
+  sampleHand,
+  ensureFormatCatalog,
+} from "../services/catalog";
 import { CardBackSvg, CardFace, UiIcon, EnergyIcon, getAttributeMeta } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
 import { useCatalogQuery, useDecksQuery } from "../services/queries";
@@ -32,7 +37,8 @@ export function DeckBuilderScreen() {
 
   const deck = decks.find((d) => d.id === editingDeckId) ?? decks[0] ?? null;
   const format = deck?.format ?? activeCatalog.formats[0]!;
-  const { data: catalog } = useCatalogQuery(format);
+  const { data: catalog = [] } = useCatalogQuery(format, Boolean(deck));
+  const [switchingFormat, setSwitchingFormat] = useState(false);
   const scopedCards = cardsForFormat(format);
   const legality = deck ? checkDeckLegality(deck.cards, deck.format) : null;
   const breakdown = deck ? getDeckBreakdown(deck.cards, deck.format) : null;
@@ -375,6 +381,19 @@ export function DeckBuilderScreen() {
         <i className="e" style={{ flex: breakdown.energy }} />
       </div>
       {/* Live Deck Cards */}
+      {deck.cards.some((entry) => !scopedCards[entry.printId]) && (
+        <button
+          type="button"
+          className="btn btn-line btn-sm"
+          onClick={() =>
+            updateDeck(deck.id, {
+              cards: deck.cards.filter((entry) => !!scopedCards[entry.printId]),
+            })
+          }
+        >
+          移除全部当前赛制不可用卡牌
+        </button>
+      )}
       <div style={{ maxHeight: isMobile ? "none" : "58vh", overflowY: "auto" }}>
         {deck.cards.length === 0 ? (
           <EmptyState
@@ -416,13 +435,7 @@ export function DeckBuilderScreen() {
                     <span>
                       当前赛制不可用 · #{printId} ×{count}
                     </span>
-                    <button
-                      type="button"
-                      data-testid={`deck-dec-${printId}`}
-                      onClick={() => adjustCard(printId, -1)}
-                    >
-                      移除一张
-                    </button>
+                    <span> · 请移除不可用牌</span>
                   </div>
                 );
               return (
@@ -488,13 +501,7 @@ export function DeckBuilderScreen() {
                     <span>
                       当前赛制不可用 · #{printId} ×{count}
                     </span>
-                    <button
-                      type="button"
-                      data-testid={`deck-dec-${printId}`}
-                      onClick={() => adjustCard(printId, -1)}
-                    >
-                      移除一张
-                    </button>
+                    <span> · 请移除不可用牌</span>
                   </div>
                 );
               return (
@@ -588,25 +595,42 @@ export function DeckBuilderScreen() {
         <select
           className="field-control field-control-compact"
           value={deck.format}
-          onChange={(e) => {
+          disabled={switchingFormat}
+          onChange={async (e) => {
             const next = e.target.value as Format;
-            const nextCards = cardsForFormat(next);
-            if (deck.cards.some((entry) => !nextCards[entry.printId])) {
-              showToast("这套卡组包含目标赛制不可用卡牌，请先移除再切换赛制。");
-              return;
+            setSwitchingFormat(true);
+            try {
+              const nextCards = await ensureFormatCatalog(next);
+              // Edits may have completed while the requested profile was loading.
+              const latest = useDojoStore.getState().decks.find((item) => item.id === deck.id);
+              if (!latest || latest.format !== deck.format) return;
+              if (latest.cards.some((entry) => !nextCards[entry.printId])) {
+                showToast("这套卡组包含目标赛制不可用卡牌，请先移除再切换赛制。");
+                return;
+              }
+              setTestHandOpen(false);
+              setTestSession(null);
+              updateDeck(latest.id, { format: next });
+            } catch {
+              showToast("目标赛制目录加载失败，请重试。");
+            } finally {
+              setSwitchingFormat(false);
             }
-            setTestHandOpen(false);
-            setTestSession(null);
-            updateDeck(deck.id, { format: next });
           }}
           style={{ fontWeight: 700 }}
         >
+          {!activeCatalog.formats.includes(deck.format) && (
+            <option disabled value={deck.format}>
+              {formatLabel(deck.format)}（已不可用）
+            </option>
+          )}
           {activeCatalog.formats.map((format) => (
             <option key={format} value={format}>
               {formatLabel(format)}
             </option>
           ))}
         </select>
+        {switchingFormat && <span role="status">正在加载目标赛制…</span>}
       </header>
 
       {isMobile ? (

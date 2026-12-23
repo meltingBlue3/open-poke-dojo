@@ -1,6 +1,5 @@
 import { useDrawerSwipe } from "../hooks/useDrawerSwipe";
 import { byShowcase } from "../cardImages";
-import { cardsForFormat } from "../services/catalog";
 import { useEffect, useMemo, useState } from "react";
 import type { CardCatalogEntry, Format } from "@open-poke-dojo/cards";
 import { ATTRIBUTE_META, CardFace, EnergyIcon, UiIcon } from "@open-poke-dojo/ui";
@@ -49,9 +48,11 @@ export function GalleryScreen() {
 
   const [search, setSearch] = useState("");
   const [applied, setApplied] = useState<GalleryFilterState>(DEFAULT_FILTER);
-  const { data: catalog } = useCatalogQuery(applied.format);
+  const appliedQuery = useCatalogQuery(applied.format);
   const [draft, setDraft] = useState<GalleryFilterState>(DEFAULT_FILTER);
   const [filterOpen, setFilterOpen] = useState(false);
+  const draftQuery = useCatalogQuery(draft.format, filterOpen);
+  const catalog = appliedQuery.data;
   const drawer = useDrawerSwipe(() => discardAndClose(), dragSensitivity);
 
   // Close without confirming discards draft
@@ -93,12 +94,12 @@ export function GalleryScreen() {
   };
 
   const filteredCards = useMemo(
-    () => applyFilters(catalog, search, applied).toSorted(byShowcase),
+    () => applyFilters(catalog ?? [], search, applied).toSorted(byShowcase),
     [catalog, search, applied],
   );
   const draftPreviewCount = useMemo(
-    () => applyFilters(Object.values(cardsForFormat(draft.format)), search, draft).length,
-    [search, draft],
+    () => (draftQuery.data ? applyFilters(draftQuery.data, search, draft).length : undefined),
+    [draftQuery.data, search, draft],
   );
 
   const activeConditionCount =
@@ -238,6 +239,14 @@ export function GalleryScreen() {
         </div>
       )}
 
+      {draftQuery.isError && (
+        <div role="alert">
+          无法加载所选赛制。
+          <button type="button" onClick={() => void draftQuery.refetch()}>
+            重试
+          </button>
+        </div>
+      )}
       {/* Footer Actions */}
       <div style={{ display: "flex", gap: 8, paddingTop: 10, borderTop: "1px solid var(--line)" }}>
         <button
@@ -260,6 +269,7 @@ export function GalleryScreen() {
         <button
           type="button"
           data-testid="filter-apply-btn"
+          disabled={draftPreviewCount === undefined}
           onClick={() => {
             setApplied(draft);
             setFilterOpen(false);
@@ -276,7 +286,7 @@ export function GalleryScreen() {
             cursor: "pointer",
           }}
         >
-          确认应用 ({draftPreviewCount})
+          {draftPreviewCount !== undefined ? `确认应用 (${draftPreviewCount})` : "载入中…"}
         </button>
       </div>
     </div>
@@ -495,7 +505,20 @@ export function GalleryScreen() {
 
       {/* Card Grid */}
       <div style={{ fontSize: 12.5, color: "var(--ink2)", fontWeight: 700, marginBottom: 10 }}>
-        <span data-testid="gallery-result-count">{filteredCards.length}</span> 张卡牌
+        {appliedQuery.isError ? (
+          <span role="alert">
+            无法加载当前赛制。
+            <button type="button" onClick={() => void appliedQuery.refetch()}>
+              重试
+            </button>
+          </span>
+        ) : catalog ? (
+          <>
+            <span data-testid="gallery-result-count">{filteredCards.length}</span> 张卡牌
+          </>
+        ) : (
+          <span role="status">正在加载当前赛制…</span>
+        )}
       </div>
       <div
         data-testid="gallery-card-grid"

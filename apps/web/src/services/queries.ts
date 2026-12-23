@@ -1,7 +1,13 @@
-import { QueryClient, useQuery } from "@tanstack/react-query";
+import { QueryClient, useQuery, useQueries } from "@tanstack/react-query";
 import type { Format } from "@open-poke-dojo/cards/client";
-import { catalogScope, cardsForFormat } from "./catalog";
-import { useDojoStore } from "./dojoStore";
+import {
+  catalog,
+  catalogScope,
+  cardsForFormat,
+  ensureFormatCatalog,
+  isFormatCatalogLoaded,
+} from "./catalog";
+import { useDojoStore, computeDeckAccent } from "./dojoStore";
 
 export const dojoQueryClient = new QueryClient({
   defaultOptions: {
@@ -20,12 +26,41 @@ function sortedCards(format: Format) {
   });
 }
 
-export function useCatalogQuery(format: Format) {
-  return useQuery({
-    queryKey: ["catalog", catalogScope(), format],
-    queryFn: async () => sortedCards(format),
-    initialData: () => sortedCards(format),
-  });
+function catalogQuery(format: Format, enabled = true) {
+  return {
+    queryKey: ["catalog", catalogScope(), format] as const,
+    queryFn: async () => {
+      await ensureFormatCatalog(format);
+      // Deck records can arrive before their profile; refresh cosmetic accents only.
+      const state = useDojoStore.getState();
+      const decks = state.decks.map((deck) => {
+        if (deck.format !== format) return deck;
+        const accentHex = computeDeckAccent(deck.cards, format);
+        return accentHex === deck.accentHex ? deck : { ...deck, accentHex };
+      });
+      if (decks.some((deck, i) => deck !== state.decks[i]))
+        useDojoStore.setState({ decks, deckRevision: state.deckRevision + 1 });
+      return sortedCards(format);
+    },
+    initialData: () => (isFormatCatalogLoaded(format) ? sortedCards(format) : undefined),
+    enabled: enabled && catalog.formats.includes(format),
+    staleTime: Infinity,
+  };
+}
+
+export function useCatalogQuery(format: Format, enabled = true) {
+  return useQuery(catalogQuery(format, enabled));
+}
+
+/** Mount only the profiles that the next screen actually needs. */
+export function useCatalogProfiles(formats: readonly Format[]) {
+  const selected = [...new Set(formats)].filter((format) => catalog.formats.includes(format));
+  const results = useQueries({ queries: selected.map((format) => catalogQuery(format)) });
+  return {
+    pending: results.some((query) => query.isPending && !query.isError),
+    failed: results.some((query) => query.isError),
+    retry: () => results.filter((query) => query.isError).forEach((query) => void query.refetch()),
+  };
 }
 
 export function useDecksQuery() {

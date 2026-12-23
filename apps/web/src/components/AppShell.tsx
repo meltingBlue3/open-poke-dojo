@@ -1,4 +1,4 @@
-import { cardsForFormat } from "../services/catalog";
+import { cardsForFormat, ensureFormatCatalog } from "../services/catalog";
 import { Emblem } from "./Brand";
 import { EffectiveCardRules } from "./EffectiveCardRules";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
@@ -69,9 +69,18 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const showFloatingMatchPill = !hideShellChrome && activeMatch !== null && !activeMatch.ended;
 
-  const handleAcceptInvite = () => {
+  const handleAcceptInvite = async () => {
     if (!incomingInvite) return;
-    const compatible = decks.filter((d) => checkDeckForPlay(d, incomingInvite.format).legal);
+    try {
+      await ensureFormatCatalog(incomingInvite.format);
+    } catch {
+      showToast("无法加载邀请对应赛制，请重试。");
+      return;
+    }
+    if (useDojoStore.getState().incomingInvite?.id !== incomingInvite.id) return;
+    const compatible = useDojoStore
+      .getState()
+      .decks.filter((d) => checkDeckForPlay(d, incomingInvite.format).legal);
     const defaultDeck = compatible.find((d) => d.id === account.defaultDeckId) ?? compatible[0];
     if (!defaultDeck) {
       showToast(`请先构筑一套合法的${formatLabel(incomingInvite.format)}卡组`);
@@ -548,16 +557,25 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button
             className="btn btn-y"
             data-testid="gallery-add"
-            onClick={() => {
-              const deckFace = cardsForFormat(currentDeck.format)[zoomCard.printId];
+            onClick={async () => {
+              try {
+                await ensureFormatCatalog(currentDeck.format);
+              } catch {
+                showToast("无法加载当前卡组赛制，请重试。");
+                return;
+              }
+              const latest = useDojoStore
+                .getState()
+                .decks.find((deck) => deck.id === currentDeck.id);
+              if (!latest || latest.format !== currentDeck.format) return;
+              const deckFace = cardsForFormat(latest.format)[zoomCard.printId];
               if (!deckFace) {
                 showToast("此卡牌不适用于当前卡组的赛制，请切换赛制或卡组。");
                 return;
               }
-              const count =
-                currentDeck.cards.find((c) => c.printId === deckFace.printId)?.count ?? 0;
+              const count = latest.cards.find((c) => c.printId === deckFace.printId)?.count ?? 0;
               setZoomCard(null);
-              if (currentDeck.cards.reduce((sum, c) => sum + c.count, 0) >= 60) {
+              if (latest.cards.reduce((sum, c) => sum + c.count, 0) >= 60) {
                 showToast("卡组已满，请先在构筑器移除一张卡");
                 return;
               }
@@ -566,10 +584,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                 return;
               }
               const cards = count
-                ? currentDeck.cards.map((c) =>
+                ? latest.cards.map((c) =>
                     c.printId === zoomCard.printId ? { ...c, count: count + 1 } : c,
                   )
-                : [...currentDeck.cards, { printId: zoomCard.printId, count: 1 }];
+                : [...latest.cards, { printId: zoomCard.printId, count: 1 }];
               updateDeck(currentDeck.id, { cards });
               showToast(`已将「${deckFace.name}」加入「${currentDeck.name}」`);
             }}

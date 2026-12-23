@@ -5,7 +5,7 @@ import type { MatchMode } from "@open-poke-dojo/protocol";
 import type { Difficulty } from "@open-poke-dojo/simulator";
 import { CardBackSvg, CardFace, UiIcon, EnergyIcon, resolveCardArtUrl } from "@open-poke-dojo/ui";
 import { useDojoStore, type UserDeck } from "../services/dojoStore";
-import { useDecksQuery } from "../services/queries";
+import { useCatalogQuery, useDecksQuery } from "../services/queries";
 import { useIsMobile } from "../hooks/useViewport";
 import { checkDeckForPlay, formatLabel, getDeckBreakdown } from "../utils/deckHelpers";
 import { DeckFanCover } from "../components/DeckFanCover";
@@ -52,6 +52,9 @@ export function PlayLobbyScreen() {
       : catalog.formats[0]!,
   );
   const format = mode === "friend_room" && activeRoom ? activeRoom.format : selectedFormat;
+  const matchingFormat = decks.filter((d) => d.format === format);
+  const profile = useCatalogQuery(format, matchingFormat.length > 0);
+  const profileReady = Boolean(profile.data);
   const [selectedA, setDeckAId] = useState<string>();
   const [selectedB, setDeckBId] = useState<string>();
   const [soloPreviewSlot, setSoloPreviewSlot] = useState<"A" | "B">("A");
@@ -74,15 +77,18 @@ export function PlayLobbyScreen() {
     return () => window.removeEventListener("keydown", onEscape);
   }, [mobileDrawerOpen]);
 
-  const legalDecks = decks.filter((d) => checkDeckForPlay(d, format).legal);
+  const legalDecks = matchingFormat.filter(
+    (d) => profileReady && checkDeckForPlay(d, format).legal,
+  );
   const isSingleLegalDeck = legalDecks.length === 1;
 
   const validSelectedA = selectedA && decks.some((d) => d.id === selectedA) ? selectedA : undefined;
   const validSelectedB = selectedB && decks.some((d) => d.id === selectedB) ? selectedB : undefined;
 
-  const matchingFormat = decks.filter((d) => d.format === format);
   const fallbackA =
-    (defaultDeck && checkDeckForPlay(defaultDeck, format).legal ? defaultDeck.id : undefined) ??
+    (defaultDeck && profileReady && checkDeckForPlay(defaultDeck, format).legal
+      ? defaultDeck.id
+      : undefined) ??
     legalDecks[0]?.id ??
     matchingFormat[0]?.id ??
     defaultDeck?.id ??
@@ -111,6 +117,7 @@ export function PlayLobbyScreen() {
 
   const canLaunch = Boolean(
     isOnlineAuthed &&
+    profileReady &&
     deckA &&
     legalityA?.legal &&
     (mode === "solo_mirror" || mode === "ai_practice" ? Boolean(deckB && legalityB?.legal) : true),
@@ -517,6 +524,22 @@ export function PlayLobbyScreen() {
       );
     }
 
+    if (inspectedDeck.format === format && !profileReady) {
+      return (
+        <section className="catalog-load-state" role={profile.isError ? "alert" : "status"}>
+          {profile.isError ? (
+            <>
+              无法加载当前赛制。
+              <button type="button" onClick={() => void profile.refetch()}>
+                重试
+              </button>
+            </>
+          ) : (
+            "正在加载当前赛制…"
+          )}
+        </section>
+      );
+    }
     const canContinueDraft = !inspectedLegality.legal && inspectedBreakdown.total < 60;
 
     return (
@@ -587,7 +610,7 @@ export function PlayLobbyScreen() {
           }}
         >
           <div className="deck-preview">
-            {inspectedBreakdown.coverCards.length > 0 ? (
+            {inspectedDeck.format === format && inspectedBreakdown.coverCards.length > 0 ? (
               <CardFace
                 card={inspectedBreakdown.coverCards[0]!}
                 width={isMobile ? 58 : 74}
@@ -836,91 +859,101 @@ export function PlayLobbyScreen() {
           {mode === "friend_room" && renderFriendRoomControls()}
 
           {/* Ratio Bar & Grouped Card Thumbnails */}
-          <div>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                fontSize: 12,
-                fontWeight: 700,
-                color: "var(--ink2)",
-                marginBottom: 6,
-              }}
-            >
-              <span>宝可梦 {inspectedBreakdown.pokemon}</span>
-              <span>训练家 {inspectedBreakdown.trainer}</span>
-              <span>能量 {inspectedBreakdown.energy}</span>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                height: 7,
-                borderRadius: 999,
-                overflow: "hidden",
-                backgroundColor: "var(--line)",
-              }}
-            >
-              <div
-                style={{
-                  width: `${(inspectedBreakdown.pokemon / 60) * 100}%`,
-                  backgroundColor: "#e04f33",
-                }}
-              />
-              <div
-                style={{
-                  width: `${(inspectedBreakdown.trainer / 60) * 100}%`,
-                  backgroundColor: "#2f80ed",
-                }}
-              />
-              <div
-                style={{
-                  width: `${(inspectedBreakdown.energy / 60) * 100}%`,
-                  backgroundColor: "#2ecc9a",
-                }}
-              />
-            </div>
-          </div>
+          {inspectedDeck.format === format ? (
+            <>
+              <div>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    fontSize: 12,
+                    fontWeight: 700,
+                    color: "var(--ink2)",
+                    marginBottom: 6,
+                  }}
+                >
+                  <span>宝可梦 {inspectedBreakdown.pokemon}</span>
+                  <span>训练家 {inspectedBreakdown.trainer}</span>
+                  <span>能量 {inspectedBreakdown.energy}</span>
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    height: 7,
+                    borderRadius: 999,
+                    overflow: "hidden",
+                    backgroundColor: "var(--line)",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: `${(inspectedBreakdown.pokemon / 60) * 100}%`,
+                      backgroundColor: "#e04f33",
+                    }}
+                  />
+                  <div
+                    style={{
+                      width: `${(inspectedBreakdown.trainer / 60) * 100}%`,
+                      backgroundColor: "#2f80ed",
+                    }}
+                  />
+                  <div
+                    style={{
+                      width: `${(inspectedBreakdown.energy / 60) * 100}%`,
+                      backgroundColor: "#2ecc9a",
+                    }}
+                  />
+                </div>
+              </div>
 
-          {(
-            [
-              { title: "宝可梦", list: inspectedBreakdown.pokemonEntries },
-              { title: "训练家", list: inspectedBreakdown.trainerEntries },
-              { title: "能量", list: inspectedBreakdown.energyEntries },
-            ] as const
-          ).map((group) => (
-            <div key={group.title}>
-              <div style={{ fontSize: 12, fontWeight: 800, color: "var(--ink2)", marginBottom: 8 }}>
-                {group.title} ({group.list.reduce((s, e) => s + e.count, 0)})
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
-                {group.list.map(({ card, count }) => (
-                  <div key={card.printId} style={{ position: "relative" }}>
-                    <CardFace
-                      card={card}
-                      width="100%"
-                      density="micro"
-                      onClick={() => setZoomCard(card)}
-                    />
-                    <span
-                      style={{
-                        position: "absolute",
-                        right: 3,
-                        bottom: 3,
-                        backgroundColor: "rgba(27,42,74,0.88)",
-                        color: "#ffffff",
-                        fontSize: 10,
-                        fontWeight: 800,
-                        padding: "1px 5px",
-                        borderRadius: 6,
-                      }}
-                    >
-                      ×{count}
-                    </span>
+              {(
+                [
+                  { title: "宝可梦", list: inspectedBreakdown.pokemonEntries },
+                  { title: "训练家", list: inspectedBreakdown.trainerEntries },
+                  { title: "能量", list: inspectedBreakdown.energyEntries },
+                ] as const
+              ).map((group) => (
+                <div key={group.title}>
+                  <div
+                    style={{ fontSize: 12, fontWeight: 800, color: "var(--ink2)", marginBottom: 8 }}
+                  >
+                    {group.title} ({group.list.reduce((s, e) => s + e.count, 0)})
                   </div>
-                ))}
-              </div>
-            </div>
-          ))}
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
+                    {group.list.map(({ card, count }) => (
+                      <div key={card.printId} style={{ position: "relative" }}>
+                        <CardFace
+                          card={card}
+                          width="100%"
+                          density="micro"
+                          onClick={() => setZoomCard(card)}
+                        />
+                        <span
+                          style={{
+                            position: "absolute",
+                            right: 3,
+                            bottom: 3,
+                            backgroundColor: "rgba(27,42,74,0.88)",
+                            color: "#ffffff",
+                            fontSize: 10,
+                            fontWeight: 800,
+                            padding: "1px 5px",
+                            borderRadius: 6,
+                          }}
+                        >
+                          ×{count}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </>
+          ) : (
+            <p style={{ color: "var(--ink2)", fontSize: 12 }}>
+              切换至{formatLabel(inspectedDeck.format)}以查看对应的生效卡牌。
+            </p>
+          )}
         </div>
 
         {/* Pinned Launch Bar */}
@@ -1088,6 +1121,8 @@ export function PlayLobbyScreen() {
             {decks.map((deck) => {
               const leg = checkDeckForPlay(deck, format);
               const info = getDeckBreakdown(deck.cards, deck.format);
+              const showFaces = deck.format === format && profileReady;
+              const loading = deck.format === format && !profileReady;
               const selectedA = deck.id === deckA?.id;
               const selectedB = mode === "solo_mirror" && deck.id === deckB?.id;
               const highlighted = selectedA || selectedB;
@@ -1097,12 +1132,12 @@ export function PlayLobbyScreen() {
                   key={deck.id}
                   type="button"
                   data-testid={`lobby-deck-${deck.id}`}
-                  data-deck-legal={leg.legal ? "true" : "false"}
+                  data-deck-legal={loading ? "loading" : leg.legal ? "true" : "false"}
                   onClick={() => handleSelectDeckCard(deck)}
                   className={`dcard ${highlighted ? (selectedA ? "on" : "on-b") : ""} ${leg.legal ? "" : "bad"}`}
                 >
                   <div className="dc-art">
-                    {info.coverCards.length === 0 ? (
+                    {!showFaces || info.coverCards.length === 0 ? (
                       <div
                         style={{
                           height: "100%",
@@ -1124,11 +1159,15 @@ export function PlayLobbyScreen() {
                       <DeckFanCover cards={info.coverCards} cardWidth={62} height={102} />
                     )}
                     <span className={leg.legal ? "pill pill-dark" : "pill pill-err"}>
-                      {leg.legal
-                        ? `${info.total}/60`
-                        : info.total < 60
-                          ? `草稿 ${info.total}/60`
-                          : "当前赛制锁定"}
+                      {loading
+                        ? "目录加载中"
+                        : deck.format !== format
+                          ? formatLabel(deck.format)
+                          : leg.legal
+                            ? `${info.total}/60`
+                            : info.total < 60
+                              ? `草稿 ${info.total}/60`
+                              : "当前赛制锁定"}
                     </span>
                     {mode === "solo_mirror" && highlighted && (
                       <span className={`side-tag ${selectedB ? "b" : ""}`}>
@@ -1139,7 +1178,9 @@ export function PlayLobbyScreen() {
                   <div className="dc-row">
                     <b>{deck.name}</b>
                     <EnergyIcon
-                      code={info.total > 0 ? (info.coverCards[0]?.attribute ?? 11) : 11}
+                      code={
+                        showFaces && info.total > 0 ? (info.coverCards[0]?.attribute ?? 11) : 11
+                      }
                       size={19}
                     />
                   </div>

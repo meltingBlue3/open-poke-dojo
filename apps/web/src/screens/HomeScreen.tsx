@@ -14,7 +14,7 @@ import { ShowcaseFan, deckTheme } from "../components/ShowcaseFan";
 import { PracticeStats } from "../components/PracticeStats";
 import { EmptyState } from "../components/EmptyState";
 import { ImportDeckModal } from "../components/ImportDeckModal";
-import { catalog } from "../services/catalog";
+import { catalog, isFormatCatalogLoaded } from "../services/catalog";
 
 export function HomeScreen() {
   const isMobile = useIsMobile();
@@ -40,7 +40,13 @@ export function HomeScreen() {
   const activeDeckLegal = Boolean(
     activeDeck && checkDeckLegality(activeDeck.cards, activeDeck.format).legal,
   );
-  const hasLegalDeck = decks.some((d) => checkDeckLegality(d.cards, d.format).legal);
+  const hasLegalDeck = decks.some(
+    (d) => isFormatCatalogLoaded(d.format) && checkDeckLegality(d.cards, d.format).legal,
+  );
+  const hasUnloadedDeck = decks.some(
+    (d) => catalog.formats.includes(d.format) && !isFormatCatalogLoaded(d.format),
+  );
+  const canChooseDeck = hasLegalDeck || hasUnloadedDeck;
   const onlineFriends = friends.filter((f) => f.status !== "offline");
 
   const totalMatches = history.length;
@@ -240,14 +246,16 @@ export function HomeScreen() {
         {!totalMatches && (
           <EmptyState
             compact
-            icon={!hasLegalDeck ? "cards" : "swords"}
+            icon={!canChooseDeck ? "cards" : "swords"}
             title="暂无练牌记录"
             description={
               decks.length === 0
                 ? "创建或导入一套 60 张卡组后，即可开启练牌对局。"
-                : !hasLegalDeck
+                : !canChooseDeck
                   ? "补齐一套 60 张合法卡组后，即可开启练牌对局。"
-                  : "开一局双边试牌，实战测试起手与展开节奏。"
+                  : hasLegalDeck
+                    ? "开一局双边试牌，实战测试起手与展开节奏。"
+                    : "选择卡组及其赛制，验证后开启练习。"
             }
             actions={[
               decks.length === 0
@@ -257,7 +265,7 @@ export function HomeScreen() {
                     testId: "home-recent-create-deck-btn",
                     onClick: () => setRoute("decks"),
                   }
-                : !hasLegalDeck && activeDeck
+                : !canChooseDeck && activeDeck
                   ? {
                       label: "继续构筑卡组",
                       variant: "ghost",
