@@ -14,10 +14,16 @@ let formatCatalogs = new Map<Format, PublicCardFaces>();
 let pending = new Map<Format, Promise<PublicCardFaces>>();
 const EMPTY_FACES: PublicCardFaces = Object.freeze({});
 
+export class CatalogChanged extends Error {}
+
 function validateResponse(manifest: PublicCatalog, format: Format, result: PublicFormatCatalog) {
   if (
     result.catalogNamespace !== manifest.catalogNamespace ||
     result.contentVersion !== manifest.contentVersion ||
+    (result.format === format && result.formatRevision !== manifest.formatRevisions?.[format])
+  )
+    throw new CatalogChanged("Mismatched format catalog: release changed");
+  if (
     result.format !== format ||
     !manifest.formats.includes(format) ||
     !Object.keys(result.cards).length ||
@@ -34,6 +40,11 @@ export function installCatalog(value: PublicCatalog, scoped: readonly PublicForm
     !["verification", "package"].includes(value.catalogNamespace) ||
     !value.formats.length ||
     new Set(value.formats).size !== value.formats.length ||
+    (value.formatRevisions !== undefined &&
+      (Object.keys(value.formatRevisions).length !== value.formats.length ||
+        value.formats.some(
+          (format) => !/^[a-f0-9]{64}$/u.test(value.formatRevisions![format] ?? ""),
+        ))) ||
     value.formats.some((format) => value.formatMeta[format]?.id !== format)
   )
     throw Error("Missing catalog");

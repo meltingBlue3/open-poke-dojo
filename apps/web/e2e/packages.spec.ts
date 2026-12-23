@@ -51,6 +51,7 @@ test("packaged catalog supports ordered shares, rejects foreign codes and deals 
   await page.getByTestId("nav-decks").click();
   await page.getByTestId("deck-subnav-gallery").click();
   await page.getByTestId("gallery-filter-btn").click();
+  await page.getByTestId("filter-format-picker").click();
   await expect(page.getByTestId("filter-format-standard")).toBeVisible();
   await expect(page.getByTestId("filter-format-expanded")).toHaveCount(0);
   await page.getByTestId("filter-close-btn").click();
@@ -146,6 +147,7 @@ test("package mirror retries a lost start, resumes on reload and ends after five
     }
   });
   await page.getByTestId("home-mode-solo_mirror").click();
+  await page.getByTestId("format-toggle-picker").click();
   await expect(page.getByTestId("format-toggle-standard")).toBeVisible();
   await expect(page.getByTestId("format-toggle-expanded")).toHaveCount(0);
   await page.getByTestId(`lobby-deck-${deckId}`).click();

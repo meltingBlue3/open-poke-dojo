@@ -1,0 +1,111 @@
+.fmt-picker {
+  width: min(100%, 25rem);
+  min-width: 0;
+  font-size: 14px;
+}
+.fmt-picker button {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.fmt-trigger,
+.fmt-search {
+  width: 100%;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 0.55rem 0.75rem;
+}
+.fmt-trigger {
+  min-height: 44px;
+  text-align: left;
+}
+.fmt-caption,
+.fmt-options small {
+  color: var(--ink2);
+  font-size: 12px;
+}
+.fmt-trigger strong,
+.fmt-options b {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fmt-trigger svg,
+.fmt-caption {
+  flex: none;
+}
+.fmt-trigger[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.fmt-trigger:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.fmt-panel {
+  margin-top: 4px;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.fmt-search {
+  background: var(--surface2);
+  padding: 0.4rem 0.6rem;
+}
+.fmt-search input {
+  min-width: 0;
+  flex: 1;
+  font: inherit;
+  font-size: var(--input-font-size);
+  background: transparent;
+}
+.fmt-options {
+  max-height: min(14rem, 32dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-top: 0.25rem;
+}
+.fmt-heading,
+.fmt-options p {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink2);
+  padding: 0.35rem 0.45rem;
+}
+.fmt-options button {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+  padding: 0.4rem 0.5rem;
+}
+.fmt-options button[aria-pressed="true"] {
+  background: var(--surface2);
+  color: var(--navy);
+}
+.fmt-options button:focus-visible,
+.fmt-trigger:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: -2px;
+}
+.fmt-options span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fmt-options small,
+.fmt-options b {
+  display: block;
+}
+.fmt-options svg {
+  flex: none;
+}

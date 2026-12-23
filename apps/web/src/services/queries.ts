@@ -3,6 +3,7 @@ import type { Format } from "@open-poke-dojo/cards/client";
 import {
   catalog,
   catalogScope,
+  CatalogChanged,
   cardsForFormat,
   ensureFormatCatalog,
   isFormatCatalogLoaded,
@@ -28,7 +29,12 @@ function sortedCards(format: Format) {
 
 function catalogQuery(format: Format, enabled = true) {
   return {
-    queryKey: ["catalog", catalogScope(), format] as const,
+    queryKey: [
+      "catalog",
+      catalogScope(),
+      format,
+      catalog.formatRevisions?.[format] ?? null,
+    ] as const,
     queryFn: async () => {
       await ensureFormatCatalog(format);
       // Deck records can arrive before their profile; refresh cosmetic accents only.
@@ -59,6 +65,7 @@ export function useCatalogProfiles(formats: readonly Format[]) {
   return {
     pending: results.some((query) => query.isPending && !query.isError),
     failed: results.some((query) => query.isError),
+    error: results.find((query) => query.error instanceof CatalogChanged)?.error,
     retry: () => results.filter((query) => query.isError).forEach((query) => void query.refetch()),
   };
 }

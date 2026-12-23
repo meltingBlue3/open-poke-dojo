@@ -1,3 +1,5 @@
+import { FormatPicker } from "../components/FormatPicker";
+import { CatalogRecovery } from "../components/CatalogRecovery";
 import { useDrawerSwipe } from "../hooks/useDrawerSwipe";
 import { byShowcase } from "../cardImages";
 import { useEffect, useMemo, useState } from "react";
@@ -122,47 +124,11 @@ export function GalleryScreen() {
         </button>
       </div>
 
-      {/* Format */}
-      <div>
-        <div style={{ fontSize: 12.5, fontWeight: 800, color: "var(--ink2)", marginBottom: 8 }}>
-          赛制
-        </div>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns:
-              activeCatalog.formats.length <= 2
-                ? `repeat(${activeCatalog.formats.length}, 1fr)`
-                : "repeat(auto-fit, minmax(96px, 1fr))",
-            gap: 6,
-          }}
-        >
-          {activeCatalog.formats
-            .map((id) => ({ id, label: formatLabel(id) }))
-            .map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                data-testid={`filter-format-${opt.id}`}
-                onClick={() => setDraft((prev) => ({ ...prev, format: opt.id }))}
-                style={{
-                  border:
-                    draft.format === opt.id ? "2px solid var(--navy)" : "1px solid var(--line)",
-                  borderRadius: 10,
-                  padding: "7px 8px",
-                  backgroundColor: draft.format === opt.id ? "var(--navy)" : "var(--surface2)",
-                  color: draft.format === opt.id ? "#ffffff" : "var(--navy)",
-                  fontSize: 12.5,
-                  fontWeight: 700,
-                  cursor: "pointer",
-                }}
-              >
-                {opt.label}
-              </button>
-            ))}
-        </div>
-      </div>
-
+      <FormatPicker
+        prefix="filter-format"
+        value={draft.format}
+        onChange={(format) => setDraft((prev) => ({ ...prev, format }))}
+      />
       {/* Category */}
       <div>
         <div style={{ fontSize: 12.5, fontWeight: 800, color: "var(--ink2)", marginBottom: 8 }}>
@@ -241,10 +207,7 @@ export function GalleryScreen() {
 
       {draftQuery.isError && (
         <div role="alert">
-          无法加载所选赛制。
-          <button type="button" onClick={() => void draftQuery.refetch()}>
-            重试
-          </button>
+          <CatalogRecovery error={draftQuery.error} retry={() => void draftQuery.refetch()} />
         </div>
       )}
       {/* Footer Actions */}
@@ -378,7 +341,9 @@ export function GalleryScreen() {
                 position: "absolute",
                 top: "calc(100% + 8px)",
                 right: 0,
-                width: 410,
+                width: "min(410px, 100%)",
+                maxHeight: "65dvh",
+                overflowY: "auto",
                 backgroundColor: "var(--surface)",
                 borderRadius: 18,
                 padding: 18,
@@ -507,10 +472,7 @@ export function GalleryScreen() {
       <div style={{ fontSize: 12.5, color: "var(--ink2)", fontWeight: 700, marginBottom: 10 }}>
         {appliedQuery.isError ? (
           <span role="alert">
-            无法加载当前赛制。
-            <button type="button" onClick={() => void appliedQuery.refetch()}>
-              重试
-            </button>
+            <CatalogRecovery error={appliedQuery.error} retry={() => void appliedQuery.refetch()} />
           </span>
         ) : catalog ? (
           <>

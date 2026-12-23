@@ -434,6 +434,7 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     }
 
     // Switch to Expanded -> Porygon deck unlocks
+    await page.getByTestId("format-toggle-picker").click();
     await page.getByTestId("format-toggle-expanded").click();
     await expect(porygonCard).toHaveAttribute("data-deck-legal", "true");
     if (isMobile) {
@@ -1773,11 +1774,13 @@ test("format-scoped catalog switches the effective face and prevents saving an i
   expect(requested).toEqual(["standard"]);
   await page.getByTestId("gallery-filter-btn").click();
   await expect(page.getByTestId("filter-format-all")).toHaveCount(0);
+  await page.getByTestId("filter-format-picker").click();
   await page.getByTestId("filter-format-expanded").click();
   await expect.poll(() => requested.slice()).toEqual(["standard", "expanded"]);
   await page.getByTestId("filter-close-btn").click();
   await expect(grid.locator('[data-card-print-id="209"]')).toHaveAttribute("aria-label", "伊布");
   await page.getByTestId("gallery-filter-btn").click();
+  await page.getByTestId("filter-format-picker").click();
   await page.getByTestId("filter-format-expanded").click();
   await page.getByTestId("filter-apply-btn").click();
   await expect(page.getByTestId("gallery-format-label")).toContainText("开放");
@@ -1793,6 +1796,7 @@ test("format-scoped catalog switches the effective face and prevents saving an i
 
   // Repeated switches reuse each format's cache, and never mix rule versions.
   await page.getByTestId("gallery-filter-btn").click();
+  await page.getByTestId("filter-format-picker").click();
   await page.getByTestId("filter-format-standard").click();
   await page.getByTestId("filter-apply-btn").click();
   await expect(grid.locator('[data-card-print-id="209"]')).toHaveAttribute("aria-label", "伊布");
@@ -1801,6 +1805,7 @@ test("format-scoped catalog switches the effective face and prevents saving an i
   // The lobby must reject a legal saved deck from a different format.
   const ids = await seedVerificationDecks(page, ["deck-charizard-ex", "deck-porygon-reversal"]);
   await page.getByTestId("nav-play").click();
+  await page.getByTestId("format-toggle-picker").click();
   await page.getByTestId("format-toggle-expanded").click();
   await expect(page.getByTestId(`lobby-deck-${ids["deck-charizard-ex"]}`)).toHaveAttribute(
     "data-deck-legal",

@@ -1,3 +1,5 @@
+import { FormatPicker } from "../components/FormatPicker";
+import { CatalogRecovery } from "../components/CatalogRecovery";
 import { useDrawerSwipe } from "../hooks/useDrawerSwipe";
 import { useEffect, useState } from "react";
 import type { Format } from "@open-poke-dojo/cards";
@@ -529,10 +531,7 @@ export function PlayLobbyScreen() {
         <section className="catalog-load-state" role={profile.isError ? "alert" : "status"}>
           {profile.isError ? (
             <>
-              无法加载当前赛制。
-              <button type="button" onClick={() => void profile.refetch()}>
-                重试
-              </button>
+              <CatalogRecovery error={profile.error} retry={() => void profile.refetch()} />
             </>
           ) : (
             "正在加载当前赛制…"
@@ -1065,19 +1064,12 @@ export function PlayLobbyScreen() {
           ))}
         </div>
         <div className="format-row">
-          <div className="seg" role="group" aria-label="选择赛制">
-            {catalog.formats.map((fmt) => (
-              <button
-                key={fmt}
-                className={format === fmt ? "on" : ""}
-                data-testid={`format-toggle-${fmt}`}
-                disabled={Boolean(activeRoom && mode === "friend_room") || matchmakingActive}
-                onClick={() => setFormat(fmt)}
-              >
-                {formatLabel(fmt)}
-              </button>
-            ))}
-          </div>
+          <FormatPicker
+            prefix="format-toggle"
+            value={format}
+            onChange={setFormat}
+            disabled={Boolean(activeRoom && mode === "friend_room") || matchmakingActive}
+          />
           <small style={{ color: "var(--ink2)", fontSize: 11 }}>
             {MODE_TABS.find((m) => m.id === mode)?.desc}
           </small>

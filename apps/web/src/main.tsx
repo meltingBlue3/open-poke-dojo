@@ -1,8 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { setCardArtResolver } from "@open-poke-dojo/ui";
-import { apiClient } from "./services/apiClient";
-import { installCatalog, setFormatCatalogLoader } from "./services/catalog";
+import { ApiError, apiClient } from "./services/apiClient";
+import { CatalogChanged, installCatalog, setFormatCatalogLoader } from "./services/catalog";
 import { catalogImage } from "./cardImages";
 import "./index.css";
 
@@ -10,7 +10,15 @@ async function boot(root: HTMLElement) {
   try {
     const manifest = await apiClient.catalog();
     installCatalog(manifest);
-    setFormatCatalogLoader(apiClient.formatCatalog);
+    setFormatCatalogLoader(async (format) => {
+      try {
+        return await apiClient.formatCatalog(format);
+      } catch (error) {
+        // A format advertised by this manifest may have been removed during publication.
+        if (error instanceof ApiError && error.status === 404) throw new CatalogChanged();
+        throw error;
+      }
+    });
     if (import.meta.env.VITE_CARD_ART_ROOT || import.meta.env.VITE_CARD_ART_BASE_URL)
       setCardArtResolver(catalogImage);
     const { App } = await import("./App");

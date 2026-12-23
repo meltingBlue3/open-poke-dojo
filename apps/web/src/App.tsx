@@ -1,3 +1,4 @@
+import { CatalogRecovery } from "./components/CatalogRecovery";
 import { useEffect } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "motion/react";
@@ -51,10 +52,7 @@ function RouteView() {
   if (profiles.failed)
     return (
       <section role="alert" className="catalog-load-state">
-        赛制卡牌目录加载失败，请重试。
-        <button type="button" onClick={profiles.retry}>
-          重试
-        </button>
+        <CatalogRecovery error={profiles.error} retry={profiles.retry} />
       </section>
     );
   if (profiles.pending)

@@ -1,4 +1,5 @@
 import { sql, type DojoDatabase } from "@open-poke-dojo/database";
+import { catalogRoutes } from "./catalog.js";
 import { readiness } from "./readiness.js";
 import { verify } from "../rooms/recovery.js";
 import type { FastifyInstance, FastifyRequest } from "fastify";
@@ -30,10 +31,11 @@ export function routes(
     guest: true,
     onboarded: true,
   }).partial();
-  app.get("/api/catalog", async () => store.catalog);
-  app.get("/api/catalog/formats/:format", async (r) =>
-    store.catalogForFormat(P.FormatSchema.parse(param(r, "format"))),
-  );
+  // Only the two successful public catalog routes override this default.
+  app.addHook("onRequest", async (_, reply) => {
+    reply.header("Cache-Control", "no-store");
+  });
+  catalogRoutes(app, store);
   const ready = readiness(() => db.db.execute(sql`select 1`));
   app.get("/api/health", async (_, reply) => {
     reply.header("Cache-Control", "no-store");
