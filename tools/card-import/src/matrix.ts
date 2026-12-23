@@ -128,12 +128,31 @@ function compareSlot(
   return { differences, rawDifferences };
 }
 
+function loadMatrix09(path: string) {
+  const matrix = JSON.parse(readFileSync(path, "utf8")) as Matrix;
+  const digest = createHash("sha256").update(JSON.stringify(matrix)).digest("hex");
+  return { matrix, digest };
+}
+
+// A matching surviving slot is not evidence that no other slot or rule box
+// was omitted. Expose only the independently pinned per-print expectations.
+export function readReviewedPrintIndex(path: string) {
+  const { matrix, digest } = loadMatrix09(path);
+  if (digest !== MATRIX_DIGEST) throw Error("Unrecognized reviewed 09 matrix");
+  const entries = new Map(
+    matrix.printIndex.map(
+      ([id, name, category, members, signals, , mark]) =>
+        [id, { name, category, members, signals, mark }] as const,
+    ),
+  );
+  return { digest, lookup: (id: number) => entries.get(id) };
+}
+
 export function crossCheckAgainstMatrix09(
   archives: readonly NormalizedPrintArchive[],
   matrix09Path: string,
 ): Matrix09CrossCheck {
-  const matrix = JSON.parse(readFileSync(matrix09Path, "utf8")) as Matrix;
-  const digest = createHash("sha256").update(JSON.stringify(matrix)).digest("hex");
+  const { matrix, digest } = loadMatrix09(matrix09Path);
   const baselineMismatches: string[] = [];
   if (digest !== MATRIX_DIGEST) baselineMismatches.push(`unrecognized 09 baseline: ${digest}`);
   const rows = [

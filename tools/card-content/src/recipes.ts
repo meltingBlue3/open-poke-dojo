@@ -1,6 +1,8 @@
+import { fileURLToPath } from "node:url";
 import {
   BASIC_ENERGY_ATTRIBUTE_BY_NAME,
   isWholeFieldSentinel,
+  readReviewedPrintIndex,
   type ConfirmedSource,
 } from "@open-poke-dojo/card-import";
 import type {
@@ -57,14 +59,17 @@ const monFields = [
   "weaknessFormula",
   "resistanceType",
   "resistanceFormula",
-  // These are conditional lookup inputs in the source. Do not discard them
-  // as cosmetic: review such prints separately until these facts are modeled.
+  // Intentionally omit conditional lookup inputs (e.g. height, Pokédex
+  // category) until recipes can preserve them instead of dropping them.
 ];
 const listMetadata = new Set(
   "id name cardType commodityCode yorenCode nameSamePokemonId imgUrl cdnImgUrl".split(" "),
 );
 
-function extract({ archive: a, lineage: l, raw }: Evidence) {
+type ReferenceIndex = ReturnType<typeof readReviewedPrintIndex>;
+let reference: ReferenceIndex | undefined;
+
+function extract({ archive: a, lineage: l, raw }: Evidence, index: ReferenceIndex) {
   const { printId, baseFacts: f, rawSlots } = a;
   const diagnostics: Diagnostic[] = [];
   const issue = (code: string, path: string) => diagnostics.push({ code, path });
@@ -104,6 +109,24 @@ function extract({ archive: a, lineage: l, raw }: Evidence) {
   if (category !== "energy" && category !== "pokemon")
     issue("unsupported_category", "detail.cardType");
   if (diagnostics.length) return result();
+
+  // The import receipt may legitimately approve differences from the reference.
+  // Even in that batch we cannot use a surviving member as a whole-card recipe.
+  const expected = index.lookup(printId);
+  if (
+    !expected ||
+    expected.name !== a.rawName ||
+    expected.category !== raw.card_type ||
+    expected.mark !== f.regulationMarkText
+  )
+    issue("unverified_reference_identity", "09.printIndex");
+  if (
+    !expected ||
+    expected.members.length !== slots.length ||
+    expected.members.some((id, i) => id !== slots[i]?.memberId)
+  )
+    issue("unverified_reference_slot_sequence", "09.printIndex.members");
+  if (expected?.signals.length) issue("reference_has_rule_signal", "09.printIndex.signals");
 
   const detail: unknown = raw.detail_json === null ? null : JSON.parse(raw.detail_json);
   const list: unknown = JSON.parse(raw.list_json);
@@ -274,6 +297,11 @@ export function recipeReport(source: ConfirmedSource, requested: readonly number
   if (requested.length > maxRecipePrints)
     throw Error("Select at most " + maxRecipePrints + " print IDs per review");
   const selected = selectPrintIds(source, requested);
+  const index = (reference ??= readReviewedPrintIndex(
+    fileURLToPath(
+      new URL("../../../docs/specs/battle-rules/data/09-rule-coverage.json", import.meta.url),
+    ),
+  ));
   return {
     kind: "card_recipe_review",
     schemaVersion: 1,
@@ -284,8 +312,9 @@ export function recipeReport(source: ConfirmedSource, requested: readonly number
       manifestSha256: r.manifestSha256,
       sourceSnapshotId: r.sourceSnapshotId,
     },
+    reviewedMatrixSha256: index.digest,
     sourcePrintCount: source.printIds.length,
     selectedPrintCount: selected.length,
-    prints: selected.map((id) => extract(source.readPrint(id))),
+    prints: selected.map((id) => extract(source.readPrint(id), index)),
   };
 }
