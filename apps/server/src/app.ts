@@ -1,4 +1,5 @@
-import Fastify, { type FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
+import { httpServer, runtimePolicy } from "./http/runtime.js";
 import cors from "@fastify/cors";
 import type { ContentProvider } from "./content.js";
 import { createDatabase, type DatabaseOptions, type DojoDatabase } from "@open-poke-dojo/database";
@@ -24,16 +25,17 @@ export interface DojoServer {
 export async function createDojoServer(options: DojoServerOptions = {}): Promise<DojoServer> {
   const { provider } = options;
   if (!provider) throw Error("CONTENT_REQUIRED");
+  const policy = runtimePolicy(process.env);
   const db = options.db ?? (await createDatabase(options));
   await db.ensureSchema();
-  const app = Fastify();
+  const app = httpServer(policy.production);
   await app.register(cors, {
-    origin: true,
+    origin: (origin, cb) => cb(null, policy.allows(origin)),
     credentials: true,
     methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"],
   });
-  const io = socketServer(app),
+  const io = socketServer(app, policy.allows),
     presence = new Presence(),
     store = platform(db, presence, provider),
     auth = authService(db);
@@ -46,7 +48,7 @@ export async function createDojoServer(options: DojoServerOptions = {}): Promise
     rooms = new Rooms(store, game);
   await game.recoverAllActive();
   bind(io, auth, presence, store, game, rooms);
-  routes(app, db.driver, auth, store, io, game, rooms);
+  routes(app, db, auth, store, io, game, rooms);
   return {
     provider,
     app,

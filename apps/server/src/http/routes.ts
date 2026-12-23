@@ -1,3 +1,5 @@
+import { sql, type DojoDatabase } from "@open-poke-dojo/database";
+import { readiness } from "./readiness.js";
 import { verify } from "../rooms/recovery.js";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
@@ -12,7 +14,7 @@ import { meta, timeline } from "../rooms/summary.js";
 const seatQuery = z.strictObject({ as: z.enum(["A", "B"]).optional() });
 export function routes(
   app: FastifyInstance,
-  driver: string,
+  db: DojoDatabase,
   auth: ReturnType<typeof authService>,
   store: Platform,
   io: IO,
@@ -29,17 +31,13 @@ export function routes(
     guest: true,
     onboarded: true,
   }).partial();
-  app.setErrorHandler((err, _, reply) => {
-    const status =
-      err instanceof Error && ["DECK_CHANGED", "START_CONFLICT"].includes(err.message)
-        ? 409
-        : err instanceof z.ZodError
-          ? 400
-          : ((err as { statusCode?: number }).statusCode ?? 500);
-    reply.code(status).send({ error: status === 401 ? "Unauthorized" : "Request refused" });
-  });
   app.get("/api/catalog", async () => ({ ...store.catalog, presets: [] }));
-  app.get("/api/health", async () => ({ ok: true, driver }));
+  const ready = readiness(() => db.db.execute(sql`select 1`));
+  app.get("/api/health", async (_, reply) => {
+    reply.header("Cache-Control", "no-store");
+    if (!(await ready())) return reply.code(503).send({ ok: false });
+    return { ok: true, driver: db.driver };
+  });
   app.post("/api/auth/register", async (r, res) => {
     res.code(201);
     return auth.register(P.RegisterRequestSchema.parse(r.body));
