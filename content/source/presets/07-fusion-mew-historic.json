@@ -1,0 +1,112 @@
+{
+  "id": "fusion-mew-historic",
+  "name": "汇流梦幻",
+  "accentHex": "#B06898",
+  "format": "era-lugia-mew",
+  "cards": [
+    {
+      "printId": 7969,
+      "count": 4
+    },
+    {
+      "printId": 7932,
+      "count": 3
+    },
+    {
+      "printId": 7933,
+      "count": 2
+    },
+    {
+      "printId": 8272,
+      "count": 2
+    },
+    {
+      "printId": 7921,
+      "count": 1
+    },
+    {
+      "printId": 8253,
+      "count": 1
+    },
+    {
+      "printId": 8008,
+      "count": 3
+    },
+    {
+      "printId": 21845,
+      "count": 2
+    },
+    {
+      "printId": 21843,
+      "count": 1
+    },
+    {
+      "printId": 7470,
+      "count": 1
+    },
+    {
+      "printId": 8301,
+      "count": 4
+    },
+    {
+      "printId": 21732,
+      "count": 4
+    },
+    {
+      "printId": 8297,
+      "count": 4
+    },
+    {
+      "printId": 8002,
+      "count": 4
+    },
+    {
+      "printId": 4152,
+      "count": 4
+    },
+    {
+      "printId": 21734,
+      "count": 2
+    },
+    {
+      "printId": 10426,
+      "count": 2
+    },
+    {
+      "printId": 9391,
+      "count": 1
+    },
+    {
+      "printId": 6311,
+      "count": 1
+    },
+    {
+      "printId": 11938,
+      "count": 1
+    },
+    {
+      "printId": 4156,
+      "count": 1
+    },
+    {
+      "printId": 10433,
+      "count": 2
+    },
+    {
+      "printId": 11943,
+      "count": 2
+    },
+    {
+      "printId": 8016,
+      "count": 4
+    },
+    {
+      "printId": 12655,
+      "count": 2
+    },
+    {
+      "printId": 9181,
+      "count": 2
+    }
+  ]
+}

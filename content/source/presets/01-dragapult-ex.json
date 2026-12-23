@@ -1,0 +1,116 @@
+{
+  "id": "dragapult-ex",
+  "name": "多龙巴鲁托ex",
+  "format": "standard",
+  "accentHex": "#236B74",
+  "cards": [
+    {
+      "printId": 17534,
+      "count": 4
+    },
+    {
+      "printId": 17535,
+      "count": 4
+    },
+    {
+      "printId": 17606,
+      "count": 3
+    },
+    {
+      "printId": 18793,
+      "count": 1
+    },
+    {
+      "printId": 17712,
+      "count": 2
+    },
+    {
+      "printId": 17459,
+      "count": 2
+    },
+    {
+      "printId": 17460,
+      "count": 1
+    },
+    {
+      "printId": 19661,
+      "count": 1
+    },
+    {
+      "printId": 19600,
+      "count": 2
+    },
+    {
+      "printId": 19844,
+      "count": 1
+    },
+    {
+      "printId": 17626,
+      "count": 1
+    },
+    {
+      "printId": 19584,
+      "count": 1
+    },
+    {
+      "printId": 21846,
+      "count": 4
+    },
+    {
+      "printId": 13312,
+      "count": 4
+    },
+    {
+      "printId": 9432,
+      "count": 3
+    },
+    {
+      "printId": 23329,
+      "count": 1
+    },
+    {
+      "printId": 16424,
+      "count": 4
+    },
+    {
+      "printId": 21837,
+      "count": 3
+    },
+    {
+      "printId": 16941,
+      "count": 3
+    },
+    {
+      "printId": 964,
+      "count": 3
+    },
+    {
+      "printId": 17797,
+      "count": 2
+    },
+    {
+      "printId": 629,
+      "count": 1
+    },
+    {
+      "printId": 19934,
+      "count": 2
+    },
+    {
+      "printId": 16129,
+      "count": 2
+    },
+    {
+      "printId": 16126,
+      "count": 1
+    },
+    {
+      "printId": 21958,
+      "count": 3
+    },
+    {
+      "printId": 20668,
+      "count": 1
+    }
+  ]
+}

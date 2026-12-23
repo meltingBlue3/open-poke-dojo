@@ -8,7 +8,6 @@ type Print = Authoring["prints"][number];
 type Preset = Authoring["presets"][number];
 type PolicyResult = ReturnType<ReturnType<typeof compileEligibility>>;
 const hash = (obj: unknown) => sha256(canonicalBytes(obj));
-const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 function index<T, K>(rows: T[], key: (r: T) => K, kind: string) {
   const result = new Map<K, T>();
   for (const r of rows) {
@@ -23,64 +22,6 @@ function get<T, K>(map: Map<K, T>, key: K, kind: string) {
   if (value === undefined) throw Error("UNKNOWN_" + kind + ": " + String(key));
   return value;
 }
-function pin(stored: string, computed: string, scope: string) {
-  if (stored !== computed)
-    throw Error(
-      "STALE_REVIEW: " + scope + "; inspect the change before accepting computed " + computed,
-    );
-}
-export function rosterDigest(preset: Preset, prints: Map<number, Print>) {
-  const members = preset.cards.map(({ printId, count }) => {
-    const p = get(prints, printId, "ROSTER_PRINT");
-    return {
-      printId,
-      count,
-      gameplayId: p.gameplayId,
-      setCode: p.setCode ?? null,
-      collectorNumber: p.collectorNumber ?? null,
-    };
-  });
-  return hash({ id: preset.id, format: preset.format, members });
-}
-export function bindingsDigest(
-  f: Pick<
-    Profile,
-    | "id"
-    | "effectiveDefinitions"
-    | "membership"
-    | "firstTurn"
-    | "toolsAreItems"
-    | "unresolvedCombinations"
-  >,
-  revisions: Map<string, { gameplayId: string; digest: string }>,
-) {
-  const { kind, policyId, revision, asOf } = f.membership;
-  return hash({
-    format: f.id,
-    scope: {
-      kind,
-      policyId,
-      revision,
-      asOf,
-      ...(f.membership.kind === "source-policy" ? { mode: f.membership.mode } : {}),
-    },
-    rules: {
-      firstTurn: f.firstTurn ?? { attack: false, supporter: false },
-      toolsAreItems: f.toolsAreItems ?? false,
-      unresolvedCombinations: f.unresolvedCombinations
-        .map((g) => [...g].sort())
-        .sort((a, b) => compare(JSON.stringify(a), JSON.stringify(b))),
-    },
-    bindings: [...f.effectiveDefinitions]
-      .sort((a, b) => compare(a.gameplayId, b.gameplayId))
-      .map((b) => {
-        const r = get(revisions, b.definitionId, "DEFINITION");
-        if (r.gameplayId !== b.gameplayId)
-          throw Error("DEFINITION_OWNER_MISMATCH: " + b.definitionId);
-        return { ...b, revisionSha256: r.digest };
-      }),
-  });
-}
 type Practice = Extract<Profile["membership"], { kind: "reviewed-practice" }>;
 function practiceMembers(
   format: string,
@@ -91,11 +32,13 @@ function practiceMembers(
   const members = new Map<number, string[]>();
   const admit = (id: number, reason: string) =>
     members.set(id, [...(members.get(id) ?? []), reason].sort());
-  for (const r of index(basis.rosters, (r) => r.presetId, "ROSTER_REVIEW").values()) {
-    const p = get(presets, r.presetId, "PRESET");
+  for (const roster of index(basis.rosters, (r) => r, "ROSTER_REVIEW").values()) {
+    const p = get(presets, roster, "PRESET");
     if (p.format !== format) throw Error("CROSS_FORMAT_ROSTER: " + p.id);
-    pin(r.sha256, rosterDigest(p, prints), "roster " + p.id);
-    for (const c of p.cards) admit(c.printId, p.id);
+    for (const c of p.cards) {
+      get(prints, c.printId, "ROSTER_PRINT");
+      admit(c.printId, p.id);
+    }
   }
   for (const e of index(basis.exceptions, (e) => e.printId, "PRACTICE_EXCEPTION").values()) {
     const p = get(prints, e.printId, "EXCEPTION_PRINT");
@@ -111,12 +54,9 @@ function practiceMembers(
   return members;
 }
 const unknown = (reason: string) => ({ verdict: "unknown" as const, reason });
-export function factsDigest(rows: Authoring["eligibility"]["facts"]) {
-  return hash([...rows].sort((a, b) => a.printId - b.printId).map((r) => [r.printId, hash(r)]));
-}
 type Trace = false | { format?: string; printIds?: ReadonlySet<number> };
 export function deriveMembership(input: unknown, trace: Trace = {}) {
-  const { eligibility, formats, ...rest } = authoringSchema.parse(input);
+  const { eligibility, formats, reviewedDefinitions, ...rest } = authoringSchema.parse(input);
   const prints = index(rest.prints, (p) => p.printId, "PRINT");
   const ordered = [...prints.values()].sort((a, b) => a.printId - b.printId);
   const presets = index(rest.presets, (p) => p.id, "PRESET");
@@ -129,6 +69,14 @@ export function deriveMembership(input: unknown, trace: Trace = {}) {
     (r) => r.id,
     "DEFINITION",
   );
+  const ready = index(reviewedDefinitions, (id) => id, "REVIEWED_DEFINITION");
+  for (const id of ready.keys()) get(revisions, id, "REVIEWED_DEFINITION");
+  const candidates = new Map<string, string[]>();
+  for (const { id, gameplayId } of revisions.values()) {
+    const group = candidates.get(gameplayId) ?? [];
+    group.push(id);
+    candidates.set(gameplayId, group);
+  }
   const policyKey = (id: string, rev: string) => JSON.stringify([id, rev]);
   const policies = index(eligibility.policies, (p) => policyKey(p.id, p.revision), "POLICY");
   const factsById = index(eligibility.facts, (f) => f.printId, "FACT_PRINT");
@@ -157,27 +105,28 @@ export function deriveMembership(input: unknown, trace: Trace = {}) {
       unresolved.set(printId, "ambiguous_print_identity");
     else facts.push(f);
   }
-  const factsSha256 = factsDigest(eligibility.facts);
   const reviewedFormats = index(formats, (f) => f.id, "FORMAT");
   if (trace && trace.format !== undefined) get(reviewedFormats, trace.format, "TRACE_FORMAT");
   if (trace && trace.printIds) for (const id of trace.printIds) get(prints, id, "TRACE_PRINT");
   const evaluators = new Map<string, ReturnType<typeof compileEligibility>>();
   const reports = [];
   const result = [];
-  for (const { membership: m, bindingReview, ...format } of reviewedFormats.values()) {
+  const lockedFormats = [];
+  const lockedPrints = new Map<number, string>();
+  const lockedRevisions = new Map<string, string>();
+  for (const { membership: m, definitionOverrides = [], ...format } of reviewedFormats.values()) {
     const { id } = format;
-    const bindings = index(format.effectiveDefinitions, (b) => b.gameplayId, "BINDING");
-    pin(
-      bindingReview.sha256,
-      bindingsDigest({ ...format, membership: m }, revisions),
-      "effective definitions " + id,
-    );
+    const overrides = index(definitionOverrides, (b) => b.gameplayId, "OVERRIDE");
+    for (const b of overrides.values()) {
+      const rev = get(revisions, b.definitionId, "DEFINITION");
+      if (rev.gameplayId !== b.gameplayId)
+        throw Error("DEFINITION_OWNER_MISMATCH: " + b.definitionId);
+      if (!ready.has(b.definitionId)) throw Error("UNREVIEWED_OVERRIDE: " + b.definitionId);
+    }
+    const bindings = new Map<string, string>();
     const k = policyKey(m.policyId, m.revision);
     const policy = m.kind === "source-policy" ? get(policies, k, "POLICY_REVISION") : undefined;
-    if (m.kind === "source-policy" && policy) {
-      pin(m.policySha256, hash(policy), "policy " + k);
-      pin(m.factsSha256, factsSha256, "fact snapshot " + k);
-    }
+    const contributingFacts = new Map<string, string>();
     if (policy && !evaluators.has(k)) {
       for (const link of policy.practiceReprints) {
         const a = factsByKey.get(link.print.key),
@@ -190,7 +139,6 @@ export function deriveMembership(input: unknown, trace: Trace = {}) {
     const pool =
       m.kind === "reviewed-practice" ? practiceMembers(id, m, presets, prints) : undefined;
     const playablePrintIds: number[] = [];
-    const used = new Set<string>();
     const includeTrace = trace !== false && (trace.format === undefined || trace.format === id);
     const counts = { registered: ordered.length, eligible: 0, illegal: 0, unknown: 0, selected: 0 };
     const decisions = ordered.flatMap((p) => {
@@ -200,16 +148,32 @@ export function deriveMembership(input: unknown, trace: Trace = {}) {
         m.kind === "source-policy" && f ? evaluators.get(k)!(f.key, m.asOf, m.mode) : undefined;
       const selected = pool?.get(p.printId) ?? [];
       const allowed = ruled ? ruled.decision.verdict === "legal" : selected.length > 0;
-      const b = bindings.get(p.gameplayId);
-      if (allowed && b) {
+      const group = candidates.get(p.gameplayId) ?? [];
+      const only = group.length === 1 ? group[0] : undefined;
+      const definitionId =
+        overrides.get(p.gameplayId)?.definitionId ?? (only && ready.has(only) ? only : undefined);
+      const ambiguous = group.length > 1 && group.some((v) => ready.has(v)) && !definitionId;
+      if (allowed && ambiguous) throw Error("FORMAT_OVERRIDE_REQUIRED: " + id + "/" + p.gameplayId);
+      if (allowed && definitionId) {
         playablePrintIds.push(p.printId);
-        used.add(p.gameplayId);
+        bindings.set(p.gameplayId, definitionId);
+        lockedPrints.set(p.printId, hash(p));
+        lockedRevisions.set(definitionId, get(revisions, definitionId, "DEFINITION").digest);
+        // Only facts actually consulted to admit a playable print are pinned here.
+        // Newly allowed and newly banned prints change the explicit membership below.
+        if (ruled && f) {
+          contributingFacts.set(f.key, hash(f));
+          if (ruled.practiceWitness) {
+            const w = get(factsByKey, ruled.practiceWitness.key, "WITNESS");
+            contributingFacts.set(w.facts.key, hash(w.facts));
+          }
+        }
       }
       const strict = ruled?.physicalEligibility.verdict;
       if (strict === "legal") counts.eligible++;
       else if (strict === "illegal") counts.illegal++;
       else counts.unknown++;
-      if (allowed && b) counts.selected++;
+      if (allowed && definitionId) counts.selected++;
       if (!includeTrace || (trace && trace.printIds && !trace.printIds.has(p.printId))) return [];
       return [
         {
@@ -231,10 +195,10 @@ export function deriveMembership(input: unknown, trace: Trace = {}) {
                 ...(ruled.practiceWitness ? { practiceWitness: ruled.practiceWitness } : {}),
               }
             : {}),
-          binding: b
-            ? { status: "reviewed", definitionId: b.definitionId }
-            : { status: "not_reviewed" },
-          selectedForBuild: allowed && !!b,
+          binding: definitionId
+            ? { status: "reviewed", definitionId }
+            : { status: ambiguous ? "needs_override" : "not_reviewed" },
+          selectedForBuild: allowed && !!definitionId,
         },
       ];
     });
@@ -243,19 +207,47 @@ export function deriveMembership(input: unknown, trace: Trace = {}) {
         format: id,
         membership: m,
         ...(policy ? { policySha256: hash(policy), policyEvidence: policy.evidence } : {}),
-        bindingReview,
         counts,
         decisions,
       });
+    lockedFormats.push({
+      id,
+      // Preserve rule switches, isolation, scope, selections and executable identities.
+      rules: {
+        firstTurn: format.firstTurn ?? { attack: false, supporter: false },
+        toolsAreItems: format.toolsAreItems ?? false,
+        unresolvedCombinations: format.unresolvedCombinations,
+      },
+      membership: m,
+      ...(policy
+        ? { policySha256: hash(policy), contributingFacts: Object.fromEntries(contributingFacts) }
+        : {}),
+      playablePrintIds,
+      bindings: Object.fromEntries(bindings),
+    });
     result.push({
       ...format,
       playablePrintIds,
-      effectiveDefinitions: format.effectiveDefinitions.filter((b) => used.has(b.gameplayId)),
+      effectiveDefinitions: Array.from(bindings, ([gameplayId, definitionId]) => ({
+        gameplayId,
+        definitionId,
+      })),
     });
   }
   // Never relax unresolved pair isolation. The v2 writer also validates every
   // published preset against exactly the derived profile and validates the DSL.
   return {
+    lock: {
+      schemaVersion: 1,
+      formats: lockedFormats,
+      rosters: rest.presets.map((p) => ({
+        id: p.id,
+        format: p.format,
+        cards: p.cards.map((c) => c.printId + "x" + c.count),
+      })),
+      printSha256: Object.fromEntries(lockedPrints),
+      revisionSha256: Object.fromEntries(lockedRevisions),
+    },
     body: { ...rest, formats: result },
     report: { version: rest.version, formats: reports },
   };

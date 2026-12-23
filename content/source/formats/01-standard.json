@@ -1,0 +1,15 @@
+{
+  "id": "standard",
+  "name": "标准赛制",
+  "shortName": "标准",
+  "unresolvedCombinations": [],
+  "membership": {
+    "kind": "reviewed-practice",
+    "policyId": "dojo-practice-standard",
+    "revision": "cn-multi-7.3-b-rosters.1",
+    "asOf": "2026-12-23",
+    "rosters": ["dragapult-ex", "gardevoir-ex", "marnie-grimmsnarl-ex"],
+    "exceptions": [],
+    "note": "仅限所列预组和单独获准的练习印刷；不代表实体赛事资格。"
+  }
+}

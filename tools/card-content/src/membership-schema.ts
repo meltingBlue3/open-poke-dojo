@@ -5,7 +5,8 @@ const token = z
   .string()
   .min(1)
   .refine((s) => s.trim() === s);
-const digest = z.string().regex(/^[a-f0-9]{64}$/u);
+const definitionId =
+  packageBodySchema.shape.formats.element.shape.effectiveDefinitions.element.shape.definitionId;
 const profile = packageBodySchema.shape.formats.element;
 export const printShape = packageBodySchema.shape.prints.element;
 const exception = printShape
@@ -16,18 +17,18 @@ const basis = { policyId: token, revision: token, asOf: day };
 const practice = z.strictObject({
   ...basis,
   kind: z.literal("reviewed-practice"),
-  evidence: citation,
-  rosters: z.array(z.strictObject({ presetId: token, sha256: digest })),
+  note: token,
+  evidence: citation.optional(),
+  rosters: token.array(),
   exceptions: z.array(exception),
 });
 const sourced = z.strictObject({
   ...basis,
   kind: z.literal("source-policy"),
   mode: z.enum(["tournament", "practice"]),
-  policySha256: digest,
-  factsSha256: digest,
 });
 export const authoringSchema = packageBodySchema.extend({
+  reviewedDefinitions: definitionId.array(),
   eligibility: z.strictObject({
     policies: policySchema.array(),
     facts: z
@@ -39,11 +40,10 @@ export const authoringSchema = packageBodySchema.extend({
       .array(),
   }),
   formats: profile
-    .omit({ playablePrintIds: true })
+    .omit({ playablePrintIds: true, effectiveDefinitions: true })
     .extend({
       membership: z.discriminatedUnion("kind", [practice, sourced]),
-      effectiveDefinitions: profile.shape.effectiveDefinitions.element.array(),
-      bindingReview: z.strictObject({ sha256: digest, evidence: citation }),
+      definitionOverrides: profile.shape.effectiveDefinitions.element.array().optional(),
     })
     .array()
     .min(1),

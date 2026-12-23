@@ -1,0 +1,136 @@
+{
+  "id": "gardevoir-ex",
+  "name": "沙奈朵ex",
+  "format": "standard",
+  "accentHex": "#7952A5",
+  "cards": [
+    {
+      "printId": 13951,
+      "count": 3
+    },
+    {
+      "printId": 12791,
+      "count": 2
+    },
+    {
+      "printId": 12713,
+      "count": 2
+    },
+    {
+      "printId": 22830,
+      "count": 2
+    },
+    {
+      "printId": 22831,
+      "count": 1
+    },
+    {
+      "printId": 20189,
+      "count": 1
+    },
+    {
+      "printId": 20703,
+      "count": 1
+    },
+    {
+      "printId": 21482,
+      "count": 1
+    },
+    {
+      "printId": 20705,
+      "count": 2
+    },
+    {
+      "printId": 19658,
+      "count": 1
+    },
+    {
+      "printId": 12875,
+      "count": 1
+    },
+    {
+      "printId": 20639,
+      "count": 1
+    },
+    {
+      "printId": 21846,
+      "count": 4
+    },
+    {
+      "printId": 16992,
+      "count": 1
+    },
+    {
+      "printId": 22167,
+      "count": 3
+    },
+    {
+      "printId": 12103,
+      "count": 1
+    },
+    {
+      "printId": 20728,
+      "count": 1
+    },
+    {
+      "printId": 20727,
+      "count": 1
+    },
+    {
+      "printId": 11190,
+      "count": 2
+    },
+    {
+      "printId": 13610,
+      "count": 2
+    },
+    {
+      "printId": 20713,
+      "count": 3
+    },
+    {
+      "printId": 20715,
+      "count": 2
+    },
+    {
+      "printId": 12920,
+      "count": 2
+    },
+    {
+      "printId": 20721,
+      "count": 2
+    },
+    {
+      "printId": 22156,
+      "count": 1
+    },
+    {
+      "printId": 12354,
+      "count": 1
+    },
+    {
+      "printId": 17553,
+      "count": 1
+    },
+    {
+      "printId": 21090,
+      "count": 2
+    },
+    {
+      "printId": 22164,
+      "count": 1
+    },
+    {
+      "printId": 12935,
+      "count": 2
+    },
+    {
+      "printId": 21850,
+      "count": 7
+    },
+    {
+      "printId": 21851,
+      "count": 3
+    }
+  ]
+}

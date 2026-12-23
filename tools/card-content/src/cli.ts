@@ -1,50 +1,14 @@
 import { parseArgs } from "node:util";
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync, writeFileSync } from "node:fs";
+import { authoringInput } from "./authoring.js";
+import { checkLock, refreshLock } from "./authoring-lock.js";
 import { playPair } from "./play.js";
-import { buildPackage, readPackage, readContentJson } from "@open-poke-dojo/cards";
+import { buildPackage, readPackage } from "@open-poke-dojo/cards";
 import { auditContentBundle } from "@open-poke-dojo/rule-audit";
 import { inspectSource } from "./source.js";
 import { listWishLabEras, eraToFormatInfo } from "./eras.js";
 import { sha256 } from "./hash.js";
 import { deriveMembership } from "./membership.js";
-
-function authoringInput(input: string) {
-  const read = (path: string) => readContentJson(readFileSync(path), "authoring");
-  if (!statSync(input).isDirectory()) return read(input);
-  const decks = read(join(input, "decks.json"));
-  if (
-    !decks ||
-    typeof decks !== "object" ||
-    Array.isArray(decks) ||
-    ["cards", "prints", "revisions"].some((k) => Object.hasOwn(decks, k))
-  )
-    throw Error("decks.json cannot declare prints or revisions; put registry records in cards/");
-  const dir = join(input, "cards");
-  const prints: unknown[] = [],
-    revisions: unknown[] = [];
-  const files = readdirSync(dir, { withFileTypes: true })
-    .filter((f) => f.isFile() && f.name.endsWith(".json"))
-    .map((f) => f.name)
-    .sort();
-  for (const file of files) {
-    const shard = read(join(dir, file));
-    if (
-      !shard ||
-      typeof shard !== "object" ||
-      Array.isArray(shard) ||
-      !("prints" in shard) ||
-      !Array.isArray(shard.prints) ||
-      !("revisions" in shard) ||
-      !Array.isArray(shard.revisions) ||
-      Object.keys(shard).length !== 2
-    )
-      throw Error("Expected prints and revisions in " + file);
-    for (const p of shard.prints) prints.push(p);
-    for (const r of shard.revisions) revisions.push(r);
-  }
-  return { ...decks, prints, revisions };
-}
 
 function verify(encoded: Uint8Array) {
   const pkg = readPackage(encoded, sha256);
@@ -148,6 +112,7 @@ function run() {
     // the eligibility/readiness intersection as a verified package in that case.
     try {
       const { pkg, blockedPairs } = verify(encodeDerived(derived));
+      checkLock(required("input"), derived.lock);
       return {
         schemaVersion: 1,
         packageStatus: "verified",
@@ -165,15 +130,23 @@ function run() {
     }
   }
   if (operation === "build") allow("input", "out");
-  else if (operation === "check") allow("input");
+  else if (operation === "check" || operation === "refresh-lock") allow("input");
   else if (operation === "play") allow("input", "a", "b", "seed");
-  else throw Error("Expected build, membership, check, play, inspect-source or list-eras");
+  else
+    throw Error(
+      "Expected build, refresh-lock, membership, check, play, inspect-source or list-eras",
+    );
   const input = required("input");
   const derived =
-    operation === "build" ? deriveMembership(authoringInput(input), false) : undefined;
+    operation === "build" || operation === "refresh-lock"
+      ? deriveMembership(authoringInput(input), false)
+      : undefined;
+  if (derived && operation === "build") checkLock(input, derived.lock);
   const encoded = derived ? encodeDerived(derived) : readFileSync(input);
   const { pkg, blockedPairs } = verify(encoded);
   const identity = { version: pkg.version, sha256: pkg.sha256 };
+  if (operation === "refresh-lock" && derived)
+    return { ...identity, lock: refreshLock(input, derived.lock) };
   if (operation === "play") {
     const seed = values.seed ?? "42";
     if (!/^(0|[1-9]\d*)$/u.test(seed) || Number(seed) > 0xffff_ffff)

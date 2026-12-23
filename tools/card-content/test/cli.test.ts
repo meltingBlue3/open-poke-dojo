@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, test } from "vitest";
 import { runContentCli } from "./process.js";
-import { reviewFixture } from "./membership-fixture.js";
+import { writeApprovedFixture } from "./membership-fixture.js";
 
 const sample = resolve(import.meta.dirname, "../../../content/packages/sample-1.json");
 const starter = resolve(import.meta.dirname, "../examples/starter.json");
@@ -39,9 +39,19 @@ test("one deterministic Git artifact, check digest and refuse accidental replace
 test("builds one file per gameplay card without a second card index", async () => {
   const cwd = mkdtempSync(join(tmpdir(), "opd-author-"));
   try {
-    const { prints, revisions, ...decks } = JSON.parse(readFileSync(starter, "utf8"));
+    const { prints, revisions, formats, presets, eligibility, reviewedDefinitions, version } =
+      JSON.parse(readFileSync(starter, "utf8"));
     mkdirSync(join(cwd, "cards"));
-    writeFileSync(join(cwd, "decks.json"), JSON.stringify(decks));
+    const write = (path: string, x: unknown) => writeFileSync(join(cwd, path), JSON.stringify(x));
+    for (const [name, rows] of Object.entries({ formats, presets })) {
+      mkdirSync(join(cwd, name));
+      (rows as unknown[]).forEach((row, i) => write(name + "/" + i + ".json", row));
+    }
+    mkdirSync(join(cwd, "eligibility"));
+    write("release.json", { version });
+    write("reviewed-definitions.json", reviewedDefinitions);
+    write("eligibility/facts.json", eligibility.facts);
+    write("eligibility/policies.json", eligibility.policies);
     for (const [i, revision] of revisions.reverse().entries()) {
       const group = prints.filter(
         (p: { gameplayId: string }) => p.gameplayId === revision.definition.gameplayId,
@@ -52,11 +62,14 @@ test("builds one file per gameplay card without a second card index", async () =
       );
     }
     const build = () => runContentCli(cwd, "build", "--input", ".", "--out", "pkg.json");
+    expect((await build()).stderr).toContain("STALE_AUTHORING_LOCK");
+    const refresh = await runContentCli(cwd, "refresh-lock", "--input", ".");
+    expect(refresh.status, refresh.stderr).toBe(0);
     const result = await build();
     expect(result.status, result.stderr).toBe(0);
     expect(readFileSync(join(cwd, "pkg.json"), "utf8")).toBe(readFileSync(sample, "utf8"));
-    writeFileSync(join(cwd, "decks.json"), JSON.stringify({ ...decks, prints }));
-    expect((await build()).stderr).toContain("decks.json");
+    write("release.json", { version, prints });
+    expect((await build()).stderr).toContain("prints");
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }
@@ -106,7 +119,7 @@ test("refuses a selected pending combination and still plays an unrelated pair",
     source.revisions.push({
       definition: { ...source.revisions[1].definition, ...extra, name: "验证用基础宝可梦", hp: 80 },
     });
-    profile.effectiveDefinitions.push(extra);
+    source.reviewedDefinitions.push(extra.definitionId);
     source.presets.push({
       ...source.presets[0],
       id: "other",
@@ -117,7 +130,7 @@ test("refuses a selected pending combination and still plays an unrelated pair",
     });
     // Neither deck contains both definitions on its own.
     profile.unresolvedCombinations = [["D9999", "T0297.2"]];
-    writeFileSync(join(cwd, "source.json"), JSON.stringify(reviewFixture(source)));
+    await writeApprovedFixture(cwd, source);
     const built = await runContentCli(cwd, "build", "--input", "source.json", "--out", "pkg.json");
     expect(built.status, built.stderr).toBe(0);
     expect(JSON.parse(built.stdout).blockedPairs).toEqual(["sample-ball/other"]);
@@ -155,9 +168,6 @@ test("multi-format package plays matching era pairs, rejects cross-era pairs and
       startsOn: "2025-05-16",
       legalMarks: ["E", "F", "G"],
     };
-    standard.effectiveDefinitions = standard.effectiveDefinitions.filter(
-      (r: { gameplayId: string }) => r.gameplayId !== "ball",
-    );
     source.formats.push(era);
     source.prints.push({ printId: 90071, gameplayId: "eevee" });
     source.presets = [
@@ -193,7 +203,7 @@ test("multi-format package plays matching era pairs, rejects cross-era pairs and
         ],
       },
     ];
-    writeFileSync(join(cwd, "source.json"), JSON.stringify(reviewFixture(source)));
+    await writeApprovedFixture(cwd, source);
     const built = await runContentCli(
       cwd,
       "build",

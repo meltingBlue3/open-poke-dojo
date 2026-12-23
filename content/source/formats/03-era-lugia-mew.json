@@ -1,0 +1,19 @@
+{
+  "id": "era-lugia-mew",
+  "name": "碧海暗影 · 历史练习（含复刻）",
+  "shortName": "碧海暗影",
+  "eraId": "CS6aC+CS6bC",
+  "startsOn": "2024-09-20",
+  "legalMarks": ["D", "E", "F"],
+  "toolsAreItems": true,
+  "unresolvedCombinations": [],
+  "membership": {
+    "kind": "reviewed-practice",
+    "policyId": "dojo-practice-era-lugia-mew",
+    "revision": "cn-multi-7.3-b-rosters.1",
+    "asOf": "2026-12-23",
+    "rosters": ["lugia-vstar-historic", "fusion-mew-historic"],
+    "exceptions": [],
+    "note": "仅限所列预组和单独获准的练习印刷；不代表实体赛事资格。"
+  }
+}
