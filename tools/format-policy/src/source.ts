@@ -1,0 +1,40 @@
+import type { ConfirmedSource } from "@open-poke-dojo/card-import";
+import type { PrintFacts } from "./model.js";
+
+// This source cannot attest release, official reprint equivalence or exhaustive abilities.
+// Do not turn missing source marks into an observation of an unmarked physical card.
+export function factsFromConfirmedSource(source: ConfirmedSource, printId: number): PrintFacts {
+  const { archive, lineage } = source.readPrint(printId);
+  const { dataset, sourceSystem, region, language } = source.receipt.scope;
+  const revision = source.receipt.manifestSha256;
+  const pin = {
+    key: JSON.stringify([sourceSystem, dataset, region, language, printId]),
+    revision,
+    region,
+    language,
+    evidence: [
+      {
+        uri: "urn:opd:confirmed-source:" + source.receipt.batchId,
+        revision,
+        locator: "print:" + printId,
+      },
+    ],
+  };
+  if (lineage.detached) return pin;
+  const abilities = [
+    ...new Set(
+      archive.rawSlots.filter((s) => s.kind === "F" && s.rawName?.trim()).map((s) => s.rawName!),
+    ),
+  ].sort();
+  return {
+    ...pin,
+    ...(archive.rawName.trim() ? { name: archive.rawName } : {}),
+    ...(archive.commodityCode?.trim() ? { product: archive.commodityCode } : {}),
+    ...(archive.collectionNumber?.trim() ? { number: archive.collectionNumber } : {}),
+    ...(archive.baseFacts.regulationMarkText &&
+    /^[A-Z]$/u.test(archive.baseFacts.regulationMarkText)
+      ? { mark: archive.baseFacts.regulationMarkText }
+      : {}),
+    ...(abilities.length ? { abilities: { observed: abilities, complete: false } } : {}),
+  };
+}
