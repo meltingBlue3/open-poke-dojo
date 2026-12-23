@@ -1,0 +1,77 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P802",
+      "printId": 3429,
+      "setCode": "CSM2.5C",
+      "collectorNumber": "023/061",
+      "slotText": {
+        "E4274": "如果对手的战斗宝可梦是「究极异兽」的话，则追加造成60点伤害。",
+        "F0839": "如果这只宝可梦在备战区的话，则在自己的回合可以使用1次。将场上的竞技场放于弃牌区。然后，将这只宝可梦，以及放于其身上的所有卡牌，放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P802",
+        "definitionId": "P802.v1",
+        "name": "玛夏多",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 80,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 20
+        },
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0839",
+            "name": "重置洞穴",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "remove_field_card",
+                  "targets": ["stadium"],
+                  "destination": "discard"
+                },
+                {
+                  "kind": "dependent",
+                  "step": 0,
+                  "nodes": [
+                    {
+                      "kind": "discard_source"
+                    }
+                  ]
+                }
+              ],
+              "position": "bench"
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E4274",
+            "name": "赤红拳斗",
+            "cost": [11],
+            "damage": 10,
+            "damageBonus": {
+              "kind": "opponent_trait",
+              "trait": "ultra_beast",
+              "damage": 60
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

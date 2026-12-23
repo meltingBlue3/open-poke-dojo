@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P215.3435",
+      "printId": 3435,
+      "setCode": "CSM2.5C",
+      "collectorNumber": "029/061"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P215.3435",
+        "definitionId": "P215.3435.v1",
+        "name": "狃拉",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 70,
+        "attribute": 7,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 5,
+          "amount": 20
+        },
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "D0422",
+            "name": "劈开",
+            "cost": [7, 11],
+            "damage": 30
+          }
+        ]
+      }
+    }
+  ]
+}

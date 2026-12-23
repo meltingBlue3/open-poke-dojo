@@ -136,8 +136,12 @@ export function renderBoardGuideBanner({
             <strong>{title}</strong>
             <span>
               已分配 {used}/{total}
-              {activePrompt.maxPerTarget ? ` · 每只最多 ${activePrompt.maxPerTarget} 个` : ""}
-              {!isTouchInput ? " · 左键 +1 / 右键 -1" : ""}
+              {activePrompt.maxPerTarget
+                ? ` · ${activePrompt.fixedPerTarget ? "每只选中目标固定" : "每只最多"} ${activePrompt.maxPerTarget} 个`
+                : ""}
+              {!isTouchInput
+                ? ` · 左键 +${activePrompt.fixedPerTarget ?? 1} / 右键 -${activePrompt.fixedPerTarget ?? 1}`
+                : ""}
             </span>
           </div>
           <div className="board-guide-actions">
@@ -720,6 +724,13 @@ export function BattleBoardOverlays({
     const fallbackAttacks = slotAttacks
       .filter((a) => !knownAttackIds.has(a.attack))
       .map((a) => {
+        const borrowed = /^perfection:(\d+):(.+)$/.exec(a.attack);
+        if (borrowed) {
+          const print = Number(borrowed[1]);
+          const found = catalog[print]?.attacksSummary.find((s) => s.id === borrowed[2]);
+          if (found)
+            return { ...found, id: a.attack, name: catalog[print]!.name + " · " + found.name };
+        }
         const lookupPrints = [
           ...entity.forms.flat(),
           ...entity.attachments,

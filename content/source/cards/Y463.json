@@ -5,6 +5,19 @@
       "printId": 21851,
       "setCode": "30thDC",
       "collectorNumber": "DAR"
+    },
+    {
+      "gameplayId": "Y463",
+      "printId": 12657,
+      "setCode": "CSVH1C",
+      "collectorNumber": "DAR",
+      "productAliases": ["CSVE1C", "CSVE1C1", "CSVE1C2"]
+    },
+    {
+      "gameplayId": "Y463",
+      "printId": 3580,
+      "setCode": "CSMAC",
+      "collectorNumber": "DAR"
     }
   ],
   "revisions": [

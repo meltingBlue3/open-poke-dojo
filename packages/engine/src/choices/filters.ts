@@ -1,13 +1,17 @@
 import {
   canBenchBasic,
   hasRuleBox,
+  other,
   seats,
   type CardDefinition,
   type SeatId,
 } from "../domain/content.js";
-import type { CardInstanceId } from "../domain/identity.js";
+import type { CardInstanceId, InPlayEntityId } from "../domain/identity.js";
 import type { MatchState } from "../state/model.js";
-import { board } from "../state/queries.js";
+import { board, definition, pokemon, top } from "../state/queries.js";
+import type { EnergyAttributeCode } from "../domain/identity.js";
+import { protectedTarget, handPlayLocked } from "../modifiers/rules.js";
+import { canAttachEnergy } from "../modifiers/index.js";
 import type { EffectNode } from "../resolution/frame.js";
 import type { CardFilter } from "../resolution/frame.js";
 
@@ -27,6 +31,67 @@ export function energyAttribute(
   if (step.attribute !== undefined)
     return d.provides.includes(step.attribute) ? step.attribute : undefined;
   return d.provides[0];
+}
+
+export type EffectEnergyStep = Extract<EffectNode, { kind: "attach_effect_energy" }>;
+export function effectEnergyMatch(d: CardDefinition, step: EffectEnergyStep) {
+  return (
+    d.category === "energy" &&
+    (d.basic || step.anyEnergy === true) &&
+    (step.attribute === undefined || d.provides?.includes(step.attribute))
+  );
+}
+export function effectEnergyHosts(
+  s: MatchState,
+  seat: SeatId,
+  step: EffectEnergyStep,
+  source?: CardInstanceId,
+  iteration?: InPlayEntityId,
+) {
+  if (step.zone === "hand" && handPlayLocked(s)) return [];
+  const p = s.players[seat];
+  return board(p).flatMap((host, index) =>
+    (step.target === "source"
+      ? top(host) === source
+      : step.target === "iteration"
+        ? host.id === iteration
+        : step.target === "bench"
+          ? p.bench.includes(host)
+          : true) &&
+    (step.hostAttribute === undefined || pokemon(s, host).attribute === step.hostAttribute)
+      ? [index]
+      : [],
+  );
+}
+export function canEffectAttachEnergy(
+  s: MatchState,
+  seat: SeatId,
+  step: EffectEnergyStep,
+  source?: CardInstanceId,
+) {
+  const p = s.players[seat];
+  const hosts = effectEnergyHosts(s, seat, step, source);
+  return p[step.zone].some(
+    (id) =>
+      effectEnergyMatch(definition(s, id), step) &&
+      hosts.some((i) => canAttachEnergy(s, board(p)[i]!, definition(s, id), step.zone)),
+  );
+}
+export function opponentEnergyIndices(
+  s: MatchState,
+  seat: SeatId,
+  step: Extract<EffectNode, { kind: "discard_opponent_energy" }>,
+) {
+  const host = s.players[other(seat)].active;
+  if (
+    !host ||
+    protectedTarget(s, host) ||
+    (host.protections?.preventAttackEffects ?? pokemon(s, host).protections?.preventAttackEffects)
+  )
+    return [];
+  return host.attachments.flatMap((a, i) =>
+    a.role === "special_energy" || (!step.specialOnly && a.role === "basic_energy") ? [i] : [],
+  );
 }
 
 export function fieldCards(
@@ -52,6 +117,10 @@ export function matchesFilter(
   toolsAreItems = false,
 ): boolean {
   switch (filter) {
+    case "tag_team":
+      return !!d.ruleTags?.includes("tag_team");
+    case "distinct_pokemon_types":
+      return d.category === "pokemon";
     case "basic_pokemon":
       return d.category === "pokemon" && d.basic;
     case "water_pokemon":
@@ -76,6 +145,60 @@ export function matchesFilter(
   }
 }
 
+export function recoverMatch(
+  s: MatchState,
+  card: CardInstanceId,
+  n: Extract<EffectNode, { kind: "recover_discard" }>,
+  source?: CardInstanceId,
+  paid: CardInstanceId[] = [],
+) {
+  return (
+    matchesAny(definition(s, card), n.filters ?? n.buckets.map((b) => b.filter)) &&
+    (!n.excludeSourceName || !source || definition(s, card).name !== definition(s, source).name) &&
+    (!n.excludePaidCards || !paid.includes(card))
+  );
+}
+export function additionalDiscardChoices(
+  s: MatchState,
+  seat: SeatId,
+  n: Extract<EffectNode, { kind: "additional_discard" }>,
+  remaining: number,
+  source?: CardInstanceId,
+) {
+  const p = s.players[seat];
+  const base = n.unpaid[0];
+  const choices =
+    base?.kind === "recover_discard" && !p.discard.some((id) => recoverMatch(s, id, base, source))
+      ? []
+      : [0];
+  if (
+    remaining >= n.count &&
+    (!n.requires || (n.requires === "deck" ? p.deck.length > 0 : !!p.active?.damageCounters))
+  )
+    choices.push(1);
+  return choices;
+}
+// Host timing and compatibility are independent of the hidden zone searched.
+export function evolutionFromDeckEligible(
+  s: MatchState,
+  seat: SeatId,
+  host: ReturnType<typeof board>[number],
+  n: Extract<EffectNode, { kind: "evolve_from_deck" }>,
+) {
+  return (
+    s.players[seat].personalTurns > 1 &&
+    host.evolutionEligibleTurn < s.turn &&
+    host.enteredPlayTurn < s.turn &&
+    host.lastEvolvedTurn !== s.turn &&
+    Object.values(s.config.content.definitions).some(
+      (d) =>
+        d.category === "pokemon" &&
+        !d.basic &&
+        d.evolvesFrom === pokemon(s, host).name &&
+        d.ruleTags?.includes(n.trait),
+    )
+  );
+}
 export function discardBenchMatch(
   d: CardDefinition,
   step: Extract<EffectNode, { kind: "bench_from_discard" }>,
@@ -84,7 +207,25 @@ export function discardBenchMatch(
     d.category === "pokemon" &&
     (step.allowEvolution ? d.stage !== "vunion" && !d.vunionPart && !d.setup : canBenchBasic(d)) &&
     (!step.name || d.name === step.name) &&
+    (!step.traits || d.ruleTags?.some((tag) => step.traits!.includes(tag))) &&
     (step.attribute === undefined || d.attribute === step.attribute) &&
     (!step.noRuleBox || !hasRuleBox(d))
+  );
+}
+
+/** Current attachment role and the underlying printed Basic Energy must both match. */
+export function movableBasicEnergy(s: MatchState, seat: SeatId, attribute: EnergyAttributeCode) {
+  const hosts = board(s.players[seat]);
+  if (hosts.length < 2) return [];
+  return hosts.flatMap((host, hostIndex) =>
+    host.attachments.flatMap((a) => {
+      const d = definition(s, a.card);
+      return a.role === "basic_energy" &&
+        d.category === "energy" &&
+        d.basic &&
+        d.provides?.includes(attribute)
+        ? [{ card: a.card, host: hostIndex }]
+        : [];
+    }),
   );
 }

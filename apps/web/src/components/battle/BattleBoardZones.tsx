@@ -707,6 +707,7 @@ export function BattleCollapsedChrome({
                   </div>
                   <small data-testid={isSelf ? undefined : "opp-zone-counts"}>
                     手牌 {player.handCount} · 奖赏 {prizeCount}
+                    {player.gxUsed ? " · GX 已使用" : ""}
                   </small>
                 </div>
               </div>

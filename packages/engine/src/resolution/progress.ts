@@ -63,7 +63,7 @@ export interface Progress {
   rps: { round: number; A: HandSign; B: HandSign; winner: SeatId | null }[];
   locks: Partial<
     Record<
-      "survival" | "trainer" | "protection" | "tails",
+      "survival" | "trainer" | "protection" | "tails" | "hand" | "trainer_hand",
       { seat: SeatId; turn: number; target?: InPlayEntityId }
     >
   >;

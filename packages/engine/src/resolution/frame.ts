@@ -23,7 +23,14 @@ export const searchBuckets = [
 ] as const;
 export type SearchBucket = (typeof searchBuckets)[number];
 export type CardFilter =
-  SearchBucket | "pokemon" | "trainer" | "basic_energy" | "basic_pokemon" | "no_rule_pokemon";
+  | SearchBucket
+  | "tag_team"
+  | "distinct_pokemon_types"
+  | "pokemon"
+  | "trainer"
+  | "basic_energy"
+  | "basic_pokemon"
+  | "no_rule_pokemon";
 export type HandCost = {
   kind: "pay_discard_cost" | "pay_lost_zone_cost";
   count: number;
@@ -34,6 +41,19 @@ export type EffectNode =
   | { kind: "attach_hand_energy" | "capture_search" }
   | { kind: "force_tails" | "discard_energy" }
   | { kind: "discard_energy_units"; count: number }
+  | { kind: "discard_opponent_energy"; count?: number | "all"; specialOnly?: boolean }
+  | { kind: "discard_top"; side: Side; count: number }
+  | {
+      kind: "attach_effect_energy";
+      zone: "hand" | "discard";
+      max: number;
+      min?: number;
+      attribute?: EnergyAttributeCode;
+      target: "source" | "bench" | "board" | "iteration";
+      hostAttribute?: EnergyAttributeCode;
+      anyEnergy?: boolean;
+      optional?: boolean;
+    }
   | { kind: "discard_bench_to"; side: Side; remaining: number }
   | { kind: "lock_attack" }
   | { kind: "return_pokemon" }
@@ -46,7 +66,17 @@ export type EffectNode =
   | { kind: "coins"; count: number; offerAfter?: number; designated?: boolean; forced?: boolean }
   | {
       kind:
-        "designate" | "trainer_lock" | "gx_survival" | "clear_poison" | "pause" | "return_bench";
+        | "designate"
+        | "trainer_lock"
+        | "gx_survival"
+        | "clear_poison"
+        | "pause"
+        | "return_bench"
+        | "hand_play_lock"
+        | "trainer_hand_lock"
+        | "heal_team"
+        | "delayed_knockout"
+        | "return_source_with_attachments";
     }
   | {
       kind: "modifier";
@@ -61,19 +91,33 @@ export type EffectNode =
   | { kind: "extra_turn" | "heal_all" | "clear_conditions" }
   | { kind: "attach_discard"; target: number; index: number }
   | { kind: "detach"; target: number; index: number }
-  | { kind: "sequence" | "batch"; nodes: EffectNode[]; iterationTarget?: InPlayEntityId }
+  | {
+      kind: "sequence" | "batch";
+      nodes: EffectNode[];
+      iterationTarget?: InPlayEntityId;
+      remainingIterationTargets?: InPlayEntityId[];
+    }
   | {
       kind: "conditional";
       condition: "has_hand" | "has_deck" | "has_bench";
       then: EffectNode[];
       otherwise?: EffectNode[];
     }
-  | { kind: "optional"; nodes: EffectNode[] }
+  | { kind: "optional"; nodes: EffectNode[]; usageGroup?: string }
+  | { kind: "move_basic_energy"; attribute: EnergyAttributeCode }
   | { kind: "choose_one" | "choose_order"; branches: EffectNode[][] }
   | { kind: "repeat"; count: number; nodes: EffectNode[] }
   | { kind: "for_each"; side: Side; nodes: EffectNode[] }
   | { kind: "random_branch"; heads: EffectNode[]; tails: EffectNode[] }
-  | { kind: "dependent"; step: number; nodes: EffectNode[] }
+  | { kind: "dependent"; step: number; nodes: EffectNode[]; useSelectedTarget?: boolean }
+  | {
+      kind: "additional_discard";
+      count: number;
+      requires?: "deck" | "damaged_active";
+      unpaid: EffectNode[];
+      paid: EffectNode[];
+    }
+  | { kind: "return_hand_card"; count: number; filter: "pokemon" }
   | HandCost
   | {
       kind: "remove_field_card";
@@ -127,6 +171,7 @@ export type EffectNode =
       | { buckets: SearchBucket[]; filter?: never; max?: never; maxHp?: never }
     ))
   | { kind: "evolve_bench"; max: number }
+  | { kind: "evolve_from_deck"; trait: RuleTag }
   | {
       kind: "bench_from_discard";
       name?: string;
@@ -135,8 +180,16 @@ export type EffectNode =
       attribute?: EnergyAttributeCode;
       noRuleBox?: boolean;
       allowEvolution?: boolean;
+      traits?: RuleTag[];
+      exact?: boolean;
+      onPlaced?: EffectNode[];
     }
-  | ({ kind: "recover_discard"; destination: "hand" | "deck" } & (
+  | ({
+      kind: "recover_discard";
+      destination: "hand" | "deck";
+      excludeSourceName?: boolean;
+      excludePaidCards?: boolean;
+    } & (
       | { filters: CardFilter[]; max: number; buckets?: never }
       | {
           buckets: { filter: "pokemon" | "basic_energy" | "trainer"; max: number }[];
@@ -152,6 +205,7 @@ export type EffectNode =
         | "knock_out_opponent"
         | "swap_hand_deck_top";
     }
+  | { kind: "shuffle_opponent_hand_cards"; count: number }
   | { kind: "discard_hand_cards"; count: number }
   | {
       kind: "switch_active";
@@ -165,6 +219,7 @@ export type EffectNode =
       kind: "allocate_damage_counters";
       total: number;
       perTarget?: number;
+      fixedPerTarget?: boolean;
       optional?: boolean;
       zone?: "bench" | "board";
     }
@@ -197,10 +252,14 @@ export interface ResolutionFrame {
   locals: StepResult[];
   costCommitted: boolean;
   disposedSources: { card: CardInstanceId; destination: "discard" | "lost_zone" }[];
-  returnTarget: "M" | "A6" | "parent" | "Z" | "checkpoint";
+  returnTarget: "M" | "A4" | "A6" | "parent" | "Z" | "checkpoint";
   pendingEnergy?: { cards: CardInstanceId[]; next: number };
+  movingEnergy?: CardInstanceId;
   inspected?: CardInstanceId;
+  inspectedCards?: CardInstanceId[];
+  blindSelected?: number[];
   evolution?: { targets: InPlayEntityId[]; choices: (CardInstanceId | null)[] };
   transfer?: { from: InPlayEntityId; to?: InPlayEntityId };
   iterationTarget?: InPlayEntityId;
+  remainingIterationTargets?: InPlayEntityId[];
 }

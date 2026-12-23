@@ -1,0 +1,46 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y306",
+      "printId": 1907,
+      "setCode": "CSM2DC",
+      "collectorNumber": "322/342",
+      "text": "将自己的战斗宝可梦与备战宝可梦互换。\n另外，当使用这张卡牌时，可将2张自己的手牌放于弃牌区。在这种情况下，回复被换到备战区的宝可梦「120」点HP。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y306",
+        "definitionId": "T0153",
+        "name": "玛奥&水莲",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "bench",
+        "effect": [
+          {
+            "kind": "additional_discard",
+            "count": 2,
+            "requires": "damaged_active",
+            "unpaid": [
+              {
+                "kind": "switch_active",
+                "side": "self",
+                "target": "active"
+              }
+            ],
+            "paid": [
+              {
+                "kind": "switch_active",
+                "side": "self",
+                "target": "active",
+                "healOutgoing": 120
+              }
+            ]
+          }
+        ],
+        "ruleTags": ["tag_team"]
+      }
+    }
+  ]
+}

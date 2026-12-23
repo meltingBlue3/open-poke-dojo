@@ -114,6 +114,7 @@ export const PromptSchema = object({
   reason: Id.optional(),
   targetSeat: seat.optional(),
   maxPerTarget: n.optional(),
+  fixedPerTarget: n.positive().optional(),
   benchOptions: Id.array().optional(),
   canDecline: bool.optional(),
   overflow: z
@@ -123,6 +124,7 @@ export const PromptSchema = object({
   uniqueEntities: z.literal(true).optional(),
   zone: z.enum(["hand", "deck", "discard", "bench", "field", "prizes", "attachment"]).optional(),
   requiredUnits: n.positive().optional(),
+  requiredCardGroup: object({ options: Id.array().min(1), min: n.positive() }).optional(),
   filterDesc: Id.optional(),
   targetBench: n.optional(),
   candidates: z
@@ -147,6 +149,7 @@ export const PromptSchema = object({
   ...(p.exact === undefined ? {} : { exact: p.exact }),
   ...(p.targetSeat === undefined ? {} : { targetSeat: p.targetSeat }),
   ...(p.maxPerTarget === undefined ? {} : { maxPerTarget: p.maxPerTarget }),
+  ...(p.fixedPerTarget === undefined ? {} : { fixedPerTarget: p.fixedPerTarget }),
   ...(p.reason === undefined ? {} : { reason: p.reason }),
   ...(p.attackNames === undefined ? {} : { attackNames: p.attackNames }),
   ...(p.benchOptions === undefined ? {} : { benchOptions: p.benchOptions }),
@@ -156,6 +159,7 @@ export const PromptSchema = object({
   ...(p.uniqueEntities === undefined ? {} : { uniqueEntities: p.uniqueEntities }),
   ...(p.zone === undefined ? {} : { zone: p.zone }),
   ...(p.requiredUnits === undefined ? {} : { requiredUnits: p.requiredUnits }),
+  ...(p.requiredCardGroup === undefined ? {} : { requiredCardGroup: p.requiredCardGroup }),
   ...(p.filterDesc === undefined ? {} : { filterDesc: p.filterDesc }),
   ...(p.targetBench === undefined ? {} : { targetBench: p.targetBench }),
   ...(p.candidates === undefined ? {} : { candidates: p.candidates }),
@@ -183,7 +187,7 @@ const event = z.union([
   object({ type: z.literal("damage"), seat, target: z.literal("active"), D6: n }),
   object({ type: z.literal("damage"), seat, target: z.literal("bench"), bench: n, D6: n }),
   object({
-    type: z.enum(["cardsRevealed", "cardsDiscarded", "cardsLost", "trainerUsed"]),
+    type: z.enum(["cardsInspected", "cardsRevealed", "cardsDiscarded", "cardsLost", "trainerUsed"]),
     seat,
     prints: PrintId.array(),
   }),
@@ -237,6 +241,7 @@ const player = object({
   retreated: bool.default(false),
   supporterUsed: bool,
   vstarUsed: bool,
+  gxUsed: bool.default(false),
   stadiumPlayed: bool,
   stadiumUsed: bool.default(false),
   locks: object({ items: bool, tools: bool }).default({ items: false, tools: false }),

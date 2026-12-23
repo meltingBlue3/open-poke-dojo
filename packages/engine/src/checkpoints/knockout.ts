@@ -2,7 +2,7 @@ import { other, seats } from "../domain/content.js";
 import type { Mutation } from "../effects/mutate.js";
 import type { InPlayEntityRecord } from "../state/model.js";
 import { remainingHP } from "../state/queries.js";
-import { beginTurn, endTurn } from "../lifecycle/turn.js";
+import { beginTurn, checkupAfterEndTurn, endTurn } from "../lifecycle/turn.js";
 import { moves } from "../modifiers/rules.js";
 import { victory } from "./victory.js";
 export function checkpoint(m: Mutation) {
@@ -38,6 +38,7 @@ export function settle(m: Mutation) {
   };
   m.victory(facts);
   const winner = victory(facts);
+  if (winner === "continue" && s.checkpointOrigin === "end_turn") return checkupAfterEndTurn(m);
   if (winner === "continue" && s.progress.endTurn) return endTurn(m);
   if (winner === "continue" && s.checkpointOrigin === "effect") return m.main();
   if (winner === "continue" && s.checkpointOrigin === "attack") {

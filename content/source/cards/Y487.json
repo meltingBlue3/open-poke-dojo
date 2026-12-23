@@ -2,6 +2,13 @@
   "prints": [
     {
       "gameplayId": "Y487",
+      "printId": 4163,
+      "setCode": "CSAC",
+      "collectorNumber": "021/024",
+      "text": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。"
+    },
+    {
+      "gameplayId": "Y487",
       "printId": 9432,
       "setCode": "CS5DC",
       "collectorNumber": "157/153",

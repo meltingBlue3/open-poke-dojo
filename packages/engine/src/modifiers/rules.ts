@@ -51,22 +51,28 @@ export function copyableAttacks(s: S, move: AttackSlotDefinition) {
       : [];
   return sources.flatMap(({ e, index }) =>
     pokemon(s, e)
-      .attacks.filter((a) => !a.copyOpponentAttack && !a.copyOwnBenchAttack)
+      .attacks.filter(
+        (a) =>
+          !a.copyOpponentAttack &&
+          !a.copyOwnBenchAttack &&
+          (a.powerKind !== "gx" || (available(p, "gx") && !move.powerKind)),
+      )
       .map((body) => ({ source: top(e), body, index, name: pokemon(s, e).name })),
   );
 }
 export function executingAttack(s: S, id: string) {
   const declared = attacks(s, s.players[s.current].active!).find((a) => a.id === id);
-  if (!declared) return;
   const copied = s.progress.strike?.copied;
-  if (!copied) return { declared, body: declared };
-  if (!declared.copyOpponentAttack && !declared.copyOwnBenchAttack) return;
+  if (!copied) return declared ? { declared, body: declared } : undefined;
+  const perfection = id.startsWith("perfection:");
+  if (!perfection && (!declared || (!declared.copyOpponentAttack && !declared.copyOwnBenchAttack)))
+    return;
   const source = definition(s, copied.source);
   const form = source.asPokemon ?? (source.category === "pokemon" ? source : undefined);
   const body = form?.attacks.find(
     (a) => a.id === copied.slot && !a.copyOpponentAttack && !a.copyOwnBenchAttack,
   );
-  if (body) return { declared, body };
+  if (body) return { declared: perfection ? { ...body, id } : declared!, body };
 }
 export function moves(s: S, second = false) {
   const p = s.players[s.current],
@@ -114,6 +120,18 @@ export function embrace(s: S, seat: SeatId) {
         : [],
     );
   });
+}
+export function handPlayLocked(s: S, trainerOnly = false) {
+  const lock = s.progress.locks[trainerOnly ? "trainer_hand" : "hand"];
+  return lock?.seat === s.current && lock.turn === s.players[s.current].personalTurns;
+}
+export function benchRecipients(s: S, move: AttackSlotDefinition) {
+  return s.players[other(s.current)].bench.flatMap((e, i) =>
+    !move.benchDamageTraits ||
+    pokemon(s, e).ruleTags?.some((t) => move.benchDamageTraits!.includes(t))
+      ? [i + 1]
+      : [],
+  );
 }
 export const actor = (s: S, t: Task) =>
   t.kind === "switch"

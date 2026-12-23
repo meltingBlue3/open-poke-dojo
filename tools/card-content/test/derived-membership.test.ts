@@ -240,14 +240,14 @@ test("practice roster admits only reviewed identity, count and order; new preset
   Object.assign(mixed.formats[0]!, { playablePrintIds: [999] });
   expect(() => deriveMembership(mixed)).toThrow(/playablePrintIds/);
 });
-test("production practice compilation is byte-identical to the reviewed artifact for all three profiles and seven ordered lists", async () => {
+test("production compilation recreates the reviewed artifact and preserves previous practice memberships", async () => {
   const dir = mkdtempSync(join(tmpdir(), "opd-practice-"));
   try {
     const input = join(root, "content/source");
     const r = await runContentCli(dir, "build", "--input", input, "--out", "pkg.json");
     expect(r.status, r.stderr).toBe(0);
     expect(readFileSync(join(dir, "pkg.json"))).toEqual(
-      readFileSync(join(root, "content/packages/cn-multi-7.3-b.json")),
+      readFileSync(join(root, "content/packages/cn-multi-7.3-c.json")),
     );
     const a = await runContentCli(dir, "membership", "--input", input);
     expect(a.status, a.stderr).toBe(0);
@@ -267,12 +267,14 @@ test("production practice compilation is byte-identical to the reviewed artifact
     expect(out.formats[0].counts.selected).toBe(48);
     expect(out.formats[0].decisions.map((d: { printId: number }) => d.printId)).toEqual([16129]);
     const rows = JSON.parse(a.stdout).formats;
-    expect(rows.map((f: { counts: unknown }) => f.counts)).toEqual(
+    const registrySize = JSON.parse(readFileSync(join(dir, "pkg.json"), "utf8")).prints.length;
+    expect(rows).toHaveLength(4);
+    expect(rows.slice(0, 3).map((f: { counts: unknown }) => f.counts)).toEqual(
       [78, 48, 47].map((playable) => ({
-        registered: 155,
+        registered: registrySize,
         eligible: 0,
         illegal: 0,
-        unknown: 155,
+        unknown: registrySize,
         selected: playable,
       })),
     );

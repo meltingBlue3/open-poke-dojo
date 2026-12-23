@@ -409,3 +409,74 @@ test("CSV3C recovers private Prize inspection and its exchange on hosts without 
     /searchRef|prizes-A-|prizesShuffled|openingSnapshot|randomCursor/,
   );
 });
+
+test("TAG TEAM history resumes the exact private Tag Call choice on another PostgreSQL host with a different installed package", async () => {
+  const provider = packageProvider(
+    readFileSync(new URL("../content/packages/cn-multi-7.3-c.json", import.meta.url)),
+  );
+  const one = await host(left, { provider, nextMatchSeed: () => 232262 });
+  const { token } = await api(one)("auth/guest", {}, "POST", 201);
+  const client = api(one, token);
+  async function pick(id: string) {
+    const saved = await seedDeck(
+      client,
+      provider.presets.find((p) => p.id === id)!,
+    );
+    return { deckId: saved.id, revision: saved.revision };
+  }
+  const { matchId: id } = await client(
+    "matches/mirror",
+    {
+      A: await pick("dark-mewtwo-historic"),
+      B: await pick("shadow-rider-historic"),
+      requestId: randomUUID(),
+      catalogNamespace: "package",
+      format: "era-tag-team-cde",
+      contentVersion: provider.catalog.contentVersion,
+    },
+    "POST",
+    201,
+  );
+  const first = play(one, token, id);
+  const chooseSeat = (await first.view("A")).prompt?.kind === "order" ? "A" : "B";
+  await first.act(chooseSeat, { kind: "order", choice: chooseSeat === "A" ? "first" : "second" });
+  await first.place("A");
+  await first.place("B");
+  for (const seat of ["A", "B"] as const) {
+    if ((await first.view(seat)).prompt?.kind === "bonus")
+      await first.act(seat, { kind: "bonus", count: 0 });
+  }
+  const hand = (await first.view("A")).view.players.A.hand!;
+  const tagCall = hand.find((c) => c.print === 3176);
+  expect(tagCall).toBeDefined();
+  const issued = await first.act("A", { kind: "trainer", cards: [tagCall!.ref] });
+  const before = await first.view("A"),
+    otherBefore = await first.view("B");
+  expect(before.prompt).toMatchObject({
+    kind: "select_cards",
+    zone: "deck",
+    filterDesc: "tag_team",
+    min: 0,
+    max: 2,
+  });
+  expect(otherBefore.prompt).toBeNull();
+  const tokenRef = String(before.prompt!.options[0]);
+  expect(tokenRef).toBeTruthy();
+  expect(JSON.stringify(otherBefore)).not.toContain(tokenRef);
+  const afterRestart = play(await host(right), token, id);
+  expect(await afterRestart.view("A")).toEqual(before);
+  expect(await afterRestart.view("B")).toEqual(otherBefore);
+  const picked = await afterRestart.act("A", { kind: "select_cards", cards: [tokenRef] });
+  const resumed = await afterRestart.view("A");
+  expect(resumed.prompt).toBeNull();
+  expect(resumed.view.players.A.hand!.length).toBe(before.view.players.A.hand!.length + 1);
+  for (const cmd of [issued, picked]) {
+    const retry = await client(first.path + "/commands?as=A", cmd);
+    expect(retry.status).toBe("idempotent_replay");
+    expect(JSON.stringify(retry)).not.toContain(tokenRef);
+  }
+  await client(first.path + "/concede?as=B", {});
+  const replay = await client(first.path + "/replay");
+  expect(replay.result.winner).toBe("A");
+  expect(JSON.stringify(replay)).not.toContain(tokenRef);
+});

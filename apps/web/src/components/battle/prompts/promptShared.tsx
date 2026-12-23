@@ -9,6 +9,9 @@ export const REASON_LABELS: Record<string, string> = {
   copy_attack: "选择对手战斗宝可梦拥有的一个招式",
   blind_hand: "选择对手的一张背面手牌",
   optional_energy: "是否从牌库选择能量并附着？",
+  additional_discard_cost: "是否弃置额外手牌，发动追加效果？",
+  evolve_from_deck_target: "选择己方要进化的宝可梦",
+  energy_move_target: "选择接收转移能量的己方宝可梦",
   optional_shuffle_source: "是否将使用招式的宝可梦及其全部附着卡洗回牌库？",
   optional_stadium_discard: "是否弃置场上的竞技场？",
   optional_search: "是否发动特性并检索牌库？",
@@ -26,6 +29,8 @@ export const REASON_LABELS: Record<string, string> = {
 };
 
 export function selectionLabels(p: PlayerPrompt) {
+  if (p.filterDesc === "attach_effect_energy" && p.targetBench !== undefined)
+    return { title: `备战 ${p.targetBench + 1} · 选择附着能量`, confirm: "确认附着" };
   switch (p.filterDesc) {
     case "discard_bench":
       return { title: "选择要弃置的己方备战宝可梦", confirm: "弃置所选宝可梦" };
@@ -37,8 +42,20 @@ export function selectionLabels(p: PlayerPrompt) {
       return { title: "选择道具或竞技场", confirm: "放入放逐区" };
     case "field_discard":
       return { title: "选择场上的卡牌", confirm: "放入弃牌区" };
+    case "discard_opponent_energy":
+      return { title: "选择对手战斗宝可梦身上要弃置的能量", confirm: "弃置能量" };
+    case "attach_effect_energy":
+      return { title: "选择要附着的能量", confirm: "选择能量" };
+    case "return_pokemon_cost":
+      return { title: "选择要交换回牌库的宝可梦", confirm: "放回牌库" };
     case "discard_energy_units":
       return { title: "弃置附着能量", confirm: "确认弃置" };
+    case "move_basic_energy":
+      return { title: "选择要转移的基本能量", confirm: "选择移出能量" };
+    case "tag_team":
+      return { title: "检索 TAG TEAM 卡牌", confirm: "加入手牌" };
+    case "distinct_pokemon_types":
+      return { title: "选择属性各不相同的宝可梦", confirm: "加入手牌" };
     case "attach_special_energy":
       return { title: "选择要附着的特殊能量", confirm: "确认选择" };
     case "attach_any_energy":
@@ -72,8 +89,10 @@ export function selectionLabels(p: PlayerPrompt) {
   }
   if (p.filterDesc === "evolve_bench")
     return { title: "选择要进化的备战宝可梦", confirm: "确认目标" };
-  if (p.filterDesc === "evolve_from_deck" && p.targetBench !== undefined)
-    return { title: `备战 ${p.targetBench + 1} · 选择进化卡`, confirm: "确认选择" };
+  if (p.filterDesc === "evolve_from_deck")
+    return p.targetBench !== undefined
+      ? { title: `备战 ${p.targetBench + 1} · 选择进化卡`, confirm: "确认选择" }
+      : { title: "选择进化卡", confirm: "确认进化" };
   if (p.filterDesc === "look_top") return { title: "查看牌库顶", confirm: "加入手牌" };
   return { title: "检索卡牌", confirm: "确认检索" };
 }

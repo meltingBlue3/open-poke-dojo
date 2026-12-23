@@ -1,4 +1,8 @@
-import { matchesFilter } from "../choices/filters.js";
+import {
+  movableBasicEnergy,
+  evolutionFromDeckEligible,
+  matchesFilter,
+} from "../choices/filters.js";
 import type { FormLayer, AttachmentRecord } from "../state/model.js";
 import { intent, stateDigest, digest } from "../state/evidence.js";
 import { canAttachEnergy, overflows } from "../modifiers/index.js";
@@ -13,7 +17,7 @@ import { board, definition, remainingHP } from "../state/queries.js";
 import { promptFor, allowed } from "../legality/queries.js";
 import { consume, type RandomState } from "../random/index.js";
 import { project } from "../visibility/projector.js";
-import { energyAttribute } from "../choices/filters.js";
+import { energyAttribute, effectEnergyHosts, effectEnergyMatch } from "../choices/filters.js";
 function validPrivateSelection(s: MatchState, f: ResolutionFrame) {
   const n = f.nodes[f.stepIndex];
   if (
@@ -22,9 +26,53 @@ function validPrivateSelection(s: MatchState, f: ResolutionFrame) {
       !s.players[other(f.controller)].hand.includes(f.inspected))
   )
     return false;
+  if (
+    f.movingEnergy &&
+    (n?.kind !== "move_basic_energy" ||
+      !movableBasicEnergy(s, f.controller, n.attribute).some((a) => a.card === f.movingEnergy))
+  )
+    return false;
+  if (f.blindSelected || f.inspectedCards) {
+    if (n?.kind !== "shuffle_opponent_hand_cards" || (f.blindSelected && f.inspectedCards))
+      return false;
+    const hand = s.players[other(f.controller)].hand;
+    const count = Math.min(n.count, hand.length);
+    if (
+      f.blindSelected &&
+      (f.blindSelected.length >= count ||
+        new Set(f.blindSelected).size !== f.blindSelected.length ||
+        f.blindSelected.some((i) => !Number.isInteger(i) || i < 0 || i >= hand.length))
+    )
+      return false;
+    if (
+      f.inspectedCards &&
+      (f.inspectedCards.length !== count ||
+        new Set(f.inspectedCards).size !== count ||
+        f.inspectedCards.some((id) => !hand.includes(id)))
+    )
+      return false;
+  }
   if (!f.pendingEnergy) return true;
   const { cards, next } = f.pendingEnergy;
   const p = s.players[f.controller];
+  if (n?.kind === "attach_effect_energy") {
+    const slots = effectEnergyHosts(s, f.controller, n, f.sourceCards[0], f.iterationTarget);
+    return (
+      Number.isSafeInteger(next) &&
+      next >= 0 &&
+      next < cards.length &&
+      cards.length <= n.max &&
+      new Set(cards).size === cards.length &&
+      cards.every(
+        (id, i) =>
+          effectEnergyMatch(definition(s, id), n) &&
+          (i >= next
+            ? p[n.zone].includes(id) &&
+              slots.some((slot) => canAttachEnergy(s, board(p)[slot]!, definition(s, id), n.zone))
+            : slots.some((slot) => board(p)[slot]!.attachments.some((a) => a.card === id))),
+      )
+    );
+  }
   return (
     n?.kind === "attach_deck_energy" &&
     Number.isSafeInteger(next) &&
@@ -70,17 +118,18 @@ function validEvolution(s: MatchState, f: ResolutionFrame) {
     p = s.players[f.controller];
   const cards = choices.filter((id) => id !== null);
   return (
-    n?.kind === "evolve_bench" &&
+    (n?.kind === "evolve_bench" || n?.kind === "evolve_from_deck") &&
     targets.length > 0 &&
-    targets.length <= n.max &&
+    targets.length <= (n.kind === "evolve_bench" ? n.max : 1) &&
     new Set(targets).size === targets.length &&
     choices.length < targets.length &&
     new Set(cards).size === cards.length &&
     targets.every((target, i) => {
-      const host = p.bench.find((e) => e.id === target);
+      const host = (n.kind === "evolve_bench" ? p.bench : board(p)).find((e) => e.id === target);
       const card = choices[i];
       return (
         !!host &&
+        (n.kind !== "evolve_from_deck" || evolutionFromDeckEligible(s, f.controller, host, n)) &&
         (i >= choices.length ||
           card === null ||
           (!!card && p.deck.includes(card) && evolvesFrom(s, host, card)))
@@ -288,7 +337,9 @@ export function checkInvariants(s: MatchState) {
               s.checkpointOrigin === "checkup" &&
               ["K", "H", "C", "ended"].includes(s.window)
                 ? 0
-                : 2)
+                : clock.at(-1)?.window === "Z" && s.checkpointOrigin === "end_turn"
+                  ? 1
+                  : 2)
             : 0) &&
         clock.every(
           (e, i) =>
@@ -524,6 +575,7 @@ export function checkInvariants(s: MatchState) {
                   e.seat === a &&
                   (e.type === "handPlayed" ||
                     e.type === "handDeckTopSwapped" ||
+                    e.type === "handCardsReturned" ||
                     e.type === "attach" ||
                     e.type === "trainerUsed" ||
                     (e.type === "trainerCheck" && !e.passed)),
@@ -591,25 +643,28 @@ export function checkInvariants(s: MatchState) {
             (!!f.nodes[f.stepIndex] || task?.kind === "effect") &&
             (i
               ? f.returnTarget === "parent"
-              : s.window === "A5"
-                ? f.returnTarget === "A6"
-                : s.window === "M" &&
-                  f.returnTarget === "M" &&
-                  f.sourceCards.length > 0 &&
-                  new Set(f.sourceCards).size === f.sourceCards.length &&
-                  f.sourceCards.every(
-                    (card) =>
-                      (isHandCost(f.nodes[f.stepIndex]) &&
-                        s.players[f.controller].hand.includes(card)) ||
-                      board(s.players[f.controller]).some(
-                        (e) =>
-                          e.layers.at(-1)?.card === card ||
-                          e.attachments.some((a) => a.card === card),
-                      ) ||
-                      (s.stadium?.card === card && s.players[f.controller].stadiumUsed === true) ||
-                      s.staging.some((x) => x.card === card && x.frameId === f.frameId) ||
-                      f.disposedSources.some((x) => x.card === card),
-                  )),
+              : s.window === "A4"
+                ? f.returnTarget === "A4"
+                : s.window === "A5"
+                  ? f.returnTarget === "A6"
+                  : s.window === "M" &&
+                    f.returnTarget === "M" &&
+                    f.sourceCards.length > 0 &&
+                    new Set(f.sourceCards).size === f.sourceCards.length &&
+                    f.sourceCards.every(
+                      (card) =>
+                        (isHandCost(f.nodes[f.stepIndex]) &&
+                          s.players[f.controller].hand.includes(card)) ||
+                        board(s.players[f.controller]).some(
+                          (e) =>
+                            e.layers.at(-1)?.card === card ||
+                            e.attachments.some((a) => a.card === card),
+                        ) ||
+                        (s.stadium?.card === card &&
+                          s.players[f.controller].stadiumUsed === true) ||
+                        s.staging.some((x) => x.card === card && x.frameId === f.frameId) ||
+                        f.disposedSources.some((x) => x.card === card),
+                    )),
         ) &&
         (next.type === "action"
           ? s.window === "M" &&

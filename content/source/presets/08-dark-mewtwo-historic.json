@@ -1,0 +1,116 @@
+{
+  "id": "dark-mewtwo-historic",
+  "name": "恶超梦",
+  "accentHex": "#705084",
+  "format": "era-tag-team-cde",
+  "cards": [
+    {
+      "printId": 1748,
+      "count": 2
+    },
+    {
+      "printId": 2754,
+      "count": 1
+    },
+    {
+      "printId": 3093,
+      "count": 1
+    },
+    {
+      "printId": 3092,
+      "count": 1
+    },
+    {
+      "printId": 7425,
+      "count": 2
+    },
+    {
+      "printId": 3435,
+      "count": 1
+    },
+    {
+      "printId": 3436,
+      "count": 3
+    },
+    {
+      "printId": 1687,
+      "count": 2
+    },
+    {
+      "printId": 7450,
+      "count": 2
+    },
+    {
+      "printId": 5745,
+      "count": 1
+    },
+    {
+      "printId": 3117,
+      "count": 1
+    },
+    {
+      "printId": 7672,
+      "count": 1
+    },
+    {
+      "printId": 6859,
+      "count": 1
+    },
+    {
+      "printId": 3429,
+      "count": 1
+    },
+    {
+      "printId": 21845,
+      "count": 4
+    },
+    {
+      "printId": 11948,
+      "count": 2
+    },
+    {
+      "printId": 1917,
+      "count": 2
+    },
+    {
+      "printId": 1907,
+      "count": 1
+    },
+    {
+      "printId": 3388,
+      "count": 1
+    },
+    {
+      "printId": 1891,
+      "count": 1
+    },
+    {
+      "printId": 1850,
+      "count": 4
+    },
+    {
+      "printId": 3176,
+      "count": 4
+    },
+    {
+      "printId": 4152,
+      "count": 4
+    },
+    {
+      "printId": 1926,
+      "count": 3
+    },
+    {
+      "printId": 22537,
+      "count": 3
+    },
+    {
+      "printId": 12657,
+      "count": 10
+    },
+    {
+      "printId": 12656,
+      "count": 1
+    }
+  ]
+}

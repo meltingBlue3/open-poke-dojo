@@ -2,6 +2,13 @@
   "prints": [
     {
       "gameplayId": "Y485",
+      "printId": 4161,
+      "setCode": "CSAC",
+      "collectorNumber": "019/024",
+      "text": "将自己的手牌全部放于弃牌区，从牌库上方抽取7张卡牌。"
+    },
+    {
+      "gameplayId": "Y485",
       "printId": 11948,
       "setCode": "CSV1C",
       "collectorNumber": "121/127",

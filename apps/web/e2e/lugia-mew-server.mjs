@@ -7,7 +7,7 @@ import { packageProvider } from "../../server/dist/content.js";
 // Battle VIP Pass; no forced hands or injected battle state are needed.
 const server = await createDojoServer({
   provider: packageProvider(
-    readFileSync(new URL("../../../content/packages/cn-multi-7.3-b.json", import.meta.url)),
+    readFileSync(new URL("../../../content/packages/cn-multi-7.3-c.json", import.meta.url)),
   ),
   nextMatchSeed: () => 232262,
 });

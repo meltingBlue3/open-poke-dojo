@@ -77,6 +77,7 @@ export type RuleEvent =
       seat: SeatId;
       cards: CardInstanceId[];
     }
+  | { type: "handCardsReturned"; seat: SeatId; cards: CardInstanceId[] }
   | { type: "deckShuffled" | "switched" | "handDeckTopSwapped"; seat: SeatId }
   | {
       type: "effectBlocked" | "damageCountersPlaced";
@@ -124,6 +125,7 @@ export type RuleEvent =
   | { type: "attach" | "play" | "promote"; seat: SeatId; card: CardInstanceId }
   | { type: "retreat"; seat: SeatId; discard: CardInstanceId[] }
   | { type: "attack"; seat: SeatId; attack: string; card?: CardInstanceId }
+  | { type: "cardsInspected"; seat: SeatId; cards: CardInstanceId[] }
   | { type: "attackCopied"; seat: SeatId; attack: string; card: CardInstanceId }
   | { type: "coinFlipped"; seat: SeatId; flips: boolean[]; source?: CardInstanceId }
   | {

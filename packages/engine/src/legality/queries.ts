@@ -1,5 +1,15 @@
-import { discardBenchMatch, fieldCards, matchesAny, matchesFilter } from "../choices/filters.js";
+import {
+  movableBasicEnergy,
+  additionalDiscardChoices,
+  evolutionFromDeckEligible,
+  recoverMatch,
+  discardBenchMatch,
+  fieldCards,
+  canEffectAttachEnergy,
+  matchesFilter,
+} from "../choices/filters.js";
 import { effectPrompt, targetPrompt, validEffectChoice } from "../choices/effect.js";
+import type { CardInstanceId } from "../domain/identity.js";
 import type { EffectNode } from "../resolution/frame.js";
 import {
   queryEffectiveAbilities,
@@ -38,10 +48,13 @@ import {
   ref,
   remainingPrizes,
   retreatCost,
+  top,
 } from "../state/queries.js";
 import {
   executingAttack,
   copyableAttacks,
+  benchRecipients,
+  handPlayLocked,
   moves,
   field,
   has,
@@ -98,6 +111,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
   function meetsRequirements(
     d: Extract<CardDefinition, { category: "trainer" }>,
     remaining: number,
+    source?: CardInstanceId,
   ) {
     if (d.requiresMoreRemainingPrizes && remainingPrizes(p) <= remainingPrizes(opponent))
       return false;
@@ -105,7 +119,21 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
     if (d.firstTurnOnly && p.personalTurns !== 1) return false;
     if (d.maxOpponentPrizes !== undefined && remainingPrizes(opponent) > d.maxOpponentPrizes)
       return false;
-    const first = d.effect.find(costFree);
+    const additional = d.effect[0]?.kind === "additional_discard" ? d.effect[0] : undefined;
+    if (additional && !additionalDiscardChoices(s, seat, additional, remaining, source).length)
+      return false;
+    const first = additional ? additional.unpaid[0] : d.effect.find(costFree);
+    if (
+      first?.kind === "return_hand_card" &&
+      p.hand.filter((id) => id !== source && matchesFilter(definition(s, id), first.filter))
+        .length < first.count
+    )
+      return false;
+    if (
+      first?.kind === "evolve_from_deck" &&
+      !hosts.some((host) => evolutionFromDeckEligible(s, seat, host, first))
+    )
+      return false;
     if (
       first?.kind === "attach_deck_energy" &&
       first.hostTrait &&
@@ -145,7 +173,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
       d.category === "trainer" &&
       d.subtype === "stadium" &&
       d.effect.length &&
-      d.effect.every(costFree) &&
+      canPay(d.effect, p.hand.length) &&
       meetsRequirements(d, p.hand.length)
     )
       actions.push({ kind: "use_stadium" });
@@ -186,6 +214,17 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
         if (!canPay(spec.effect, p.hand.length)) continue;
         if (spec.position && spec.position !== (target === 0 ? "active" : "bench")) continue;
         const first = spec.effect[0];
+        if (
+          first?.kind === "move_basic_energy" &&
+          !movableBasicEnergy(s, seat, first.attribute).length
+        )
+          continue;
+        if (
+          first?.kind === "attach_effect_energy" &&
+          !canEffectAttachEnergy(s, seat, first, top(e))
+        )
+          continue;
+        if (first?.kind === "remove_field_card" && !fieldCards(s, first).length) continue;
         if (first?.kind === "swap_hand_deck_top" && (!p.hand.length || !p.deck.length)) continue;
         if (
           first?.kind === "bench_from_discard" &&
@@ -219,6 +258,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
           continue;
         if (
           !p.deck.length &&
+          first?.kind !== "attach_effect_energy" &&
           spec.effect.some(
             (n) =>
               n.kind === "look_top" || n.kind === "draw_cards" || n.kind === "attach_deck_energy",
@@ -242,8 +282,10 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
   const toolBlocked = has(s, s.players[other(seat)].active, "block_items_and_tools");
   const itemBlocked = toolBlocked || values(s, seat, "cannot_play_item", active).length > 0;
   p.hand.forEach((id, i) => {
+    if (handPlayLocked(s)) return;
     const card = ref(s, seat, i);
     const d = rewritten(s, seat, definition(s, id));
+    if (d.category === "trainer" && handPlayLocked(s, true)) return;
     if (itemBlocked && matchesFilter(d, "item", s.config.rules.toolsAreItems)) return;
     if (d.setup === "optional" || d.setup === "ban") return;
     if (d.asPokemon || canBenchBasic(d)) {
@@ -294,15 +336,10 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
       )
         return;
       if ((s.config.rules.trainerCheck || trainerLocked(s)) && sources > 1) return;
-      if (!meetsRequirements(d, remaining)) return;
+      if (!meetsRequirements(d, remaining, id)) return;
       if (!canPay(d.effect, remaining, id)) return;
       const first = d.effect.find(costFree);
-      if (
-        first?.kind === "recover_discard" &&
-        !p.discard.some((id) =>
-          matchesAny(definition(s, id), first.filters ?? first.buckets.map((b) => b.filter)),
-        )
-      )
+      if (first?.kind === "recover_discard" && !p.discard.some((id) => recoverMatch(s, id, first)))
         return;
       if (first?.kind === "bench_from_discard") {
         const target = first.side === "opponent" ? other(seat) : seat;
@@ -330,7 +367,13 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
             return;
           const name = pokemon(s, e).name;
           if (d.evolvesFrom === name) actions.push({ kind: "evolve", card, target });
-          if (!itemBlocked && d.stage === "stage2" && d.skipFrom === name && pokemon(s, e).basic)
+          if (
+            !handPlayLocked(s, true) &&
+            !itemBlocked &&
+            d.stage === "stage2" &&
+            d.skipFrom === name &&
+            pokemon(s, e).basic
+          )
             p.hand.forEach((x, j) => {
               if (definition(s, x).candy)
                 actions.push({ kind: "evolve", card, target, candy: ref(s, seat, j) });
@@ -342,7 +385,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
       });
   });
   actions.push(...embrace(s, seat));
-  if (!p.attached && field(s, seat, "harmony")) {
+  if (!handPlayLocked(s) && !p.attached && field(s, seat, "harmony")) {
     const cards = p.hand.flatMap((id, i) =>
       definition(s, id).category === "energy" ? [{ ref: ref(s, seat, i), id }] : [],
     );
@@ -423,7 +466,10 @@ export function promptFor(s: MatchState, seat: SeatId, kind: Decision["kind"]): 
         const move = executingAttack(s, task.move)?.body;
         const benchOnly = move?.benchDamage || move?.damageTarget === "opponent_bench";
         prompt.options = prompt.options.filter(
-          (_, i) => (!benchOnly || i > 0) && !task.chosen?.includes(i),
+          (_, i) =>
+            (!benchOnly ||
+              (i > 0 && (!move?.benchDamageTraits || benchRecipients(s, move).includes(i)))) &&
+            !task.chosen?.includes(i),
         );
         return prompt;
       }

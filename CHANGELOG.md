@@ -5,6 +5,10 @@ All notable changes to **Open Poké Dojo** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2026-12-24 · TAG TEAM 历史练习
+
+- 恶超梦、黑马支持原卡表导入及历史练习；同一包保留既有三个赛制、七套预组。两份原卡表含后期复刻，请勿据此认定实体赛资格。
+
 ## 历史练习：碧海暗影
 
 - 新内容包 `cn-multi-7.3-b` 接入洛奇亚 VSTAR 和汇流梦幻 VMAX，原有五套预组保持不变。使用独立历史规则；参见[卡组与印刷说明](docs/how-to/build-card-content.md#historic-df)。

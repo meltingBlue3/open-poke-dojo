@@ -83,6 +83,7 @@ export function project(s: MatchState, o: ObserverRole) {
       retreated: p.retreated,
       supporterUsed: p.supporterUsed,
       vstarUsed: p.vstarUsed,
+      gxUsed: p.gxUsed,
       stadiumPlayed: p.stadiumPlayed,
       stadiumUsed: Boolean(p.stadiumUsed),
       locks: { items: itemLocked, tools: toolLocked },
@@ -202,6 +203,10 @@ export function project(s: MatchState, o: ObserverRole) {
                 D6: e.trace.D6,
               };
             return { type: e.type, seat: e.seat, target: "active" as const, D6: e.trace.D6 };
+          case "cardsInspected":
+            return seat === e.seat
+              ? { type: "cardsInspected" as const, seat: e.seat, prints: e.cards.map(print) }
+              : null;
           case "cardsRevealed":
           case "cardsDiscarded":
           case "cardsLost":

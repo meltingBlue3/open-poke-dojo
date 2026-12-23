@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y376",
+      "printId": 3176,
+      "setCode": "CSM2cC",
+      "collectorNumber": "129/150",
+      "text": "将自己牌库中最多2张「TAG TEAM」卡，在给对手看过之后，加入手牌。并重洗牌库。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y376",
+        "definitionId": "T0390",
+        "name": "联手呼唤",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "search_deck",
+            "filter": "tag_team",
+            "max": 2,
+            "reveal": true
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
+      }
+    }
+  ]
+}

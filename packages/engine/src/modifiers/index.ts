@@ -35,7 +35,9 @@ export interface ActiveModifier {
     | "cannot_attack"
     | "cannot_retreat"
     | "cannot_play_stadium"
+    | "cannot_attach_special_energy"
     | "cannot_play_item"
+    | "delayed_knockout"
     | "extra_prize"
     | "zero_prize";
   value: number;
@@ -177,11 +179,14 @@ export function queryEffectiveAttackCost(s: S, e: E, move: AttackSlotDefinition)
     )
   )
     return [];
-  if (!abilities.some((a) => a.reduceColorlessByOpponentPrizes === move.id)) return move.cost;
   const opponent = other(ownerOf(s, e));
-  let reduction = s.events.filter(
-    (event) => event.type === "prize" && event.seat === opponent,
-  ).length;
+  let reduction = abilities.some((a) => a.reduceColorlessByOpponentPrizes === move.id)
+    ? s.events.filter((event) => event.type === "prize" && event.seat === opponent).length
+    : 0;
+  if (abilities.some((a) => a.reduceColorlessByOpponentV))
+    reduction += board(s.players[opponent]).filter((host) =>
+      pokemon(s, host).ruleTags?.some((tag) => ["V", "VMAX", "VSTAR", "V-UNION"].includes(tag)),
+    ).length;
   return move.cost.filter((unit) => {
     if (unit !== 11 || !reduction) return true;
     reduction--;
@@ -201,6 +206,12 @@ export function canAttachEnergy(
   originZone: "hand" | "deck" | "discard" | "attachment" = "deck",
 ) {
   if (d.category !== "energy") return false;
+  if (
+    originZone === "hand" &&
+    !d.basic &&
+    values(s, ownerOf(s, e), "cannot_attach_special_energy", e).length
+  )
+    return false;
   // Suppression begins only after a special Energy is in play. It cannot
   // waive a hand attachment cost or let a non-matching host receive a new
   // restricted Energy. Movement of an already attached card is different.
@@ -299,6 +310,29 @@ export function attackBaseDamage(
                 definition(s, a.card).name === bonus.name,
             ).length
       );
+    case "own_board_energy":
+      return (
+        move.damage +
+        bonus.per *
+          board(s.players[seat]).reduce(
+            (sum, host) =>
+              sum +
+              queryEffectiveEnergyUnits(s, host).filter((unit) => unit.includes(bonus.attribute))
+                .length,
+            0,
+          )
+      );
+    case "opponent_taken_prizes":
+      return (
+        move.damage +
+        bonus.per *
+          s.events.filter((event) => event.type === "prize" && event.seat === other(seat)).length
+      );
+    case "opponent_trait":
+      return (
+        move.damage +
+        (pokemon(s, opponent.active!).ruleTags?.includes(bonus.trait) ? bonus.damage : 0)
+      );
     case "own_stadium":
       return move.damage + (s.stadium?.owner === seat ? bonus.damage : 0);
     case "self_energy":
@@ -311,6 +345,11 @@ export function attackBaseDamage(
       return move.damage + bonus.per * user.damageCounters;
     case "both_benches":
       return move.damage + bonus.per * (s.players[seat].bench.length + opponent.bench.length);
+    case "opponent_hand_trainers":
+      return (
+        move.damage +
+        bonus.per * opponent.hand.filter((id) => definition(s, id).category === "trainer").length
+      );
     case "opponent_energy":
       return move.damage + bonus.per * queryEffectiveEnergyUnits(s, opponent.active!).length;
     case "extra_energy": {
@@ -399,11 +438,46 @@ export function queryEffectiveAbilities(s: S, e: E) {
     });
   return result;
 }
-export const attacks = (s: S, e: E) => [
+// The borrowed slot is keyed by the publicly visible print and native slot.
+export function perfectionAttacks(s: S, e: E) {
+  if (!queryEffectiveAbilities(s, e).some((a) => a.rule === "perfection")) return [];
+  const p = s.players[ownerOf(s, e)];
+  const sources = [...p.bench.map(top), ...p.discard];
+  const unique = new Map<
+    string,
+    AttackSlotDefinition & { grant: null; borrowed: { source: CardInstanceId; slot: string } }
+  >();
+  for (const source of sources) {
+    const def = definition(s, source);
+    if (def.category !== "pokemon" || !def.ruleTags?.some((t) => t === "GX" || t === "EX"))
+      continue;
+    for (const body of def.attacks) {
+      if (
+        body.copyOpponentAttack ||
+        body.copyOwnBenchAttack ||
+        body.externalCheck ||
+        body.powerKind === "vstar"
+      )
+        continue;
+      const id = "perfection:" + s.instances[source]!.printId + ":" + body.id;
+      if (!unique.has(id))
+        unique.set(id, { ...body, id, grant: null, borrowed: { source, slot: body.id } });
+    }
+  }
+  return [...unique.values()];
+}
+export const attacks = (
+  s: S,
+  e: E,
+): (AttackSlotDefinition & {
+  grant: AttachmentRecord | null;
+  borrowed?: { source: CardInstanceId; slot: string };
+})[] => [
   ...pokemon(s, e).attacks.map((move) => ({ ...move, grant: null })),
   ...effectiveTools(s, e).flatMap((a) =>
     (definition(s, a.card).grantedAttacks ?? []).map((move) => ({ ...move, grant: a })),
   ),
+  ...perfectionAttacks(s, e),
 ];
 export function queryEffectiveBenchLimit(s: S, seat: SeatId) {
   const limits = values(s, seat, "bench_limit");

@@ -1,0 +1,67 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y785",
+      "printId": 7450,
+      "setCode": "CS3.5C",
+      "collectorNumber": "041/066",
+      "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E0472": "给这只宝可梦也造成30点伤害。",
+        "F0160": "在自己的回合可以使用1次。选择自己弃牌区中的1张【恶】能量，附着于这只宝可梦身上。在这个回合，如果已经使用了其他的「邪焰之翼」的话，则无法使用这个特性。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y785",
+        "definitionId": "Y785.v1",
+        "name": "伽勒尔 火焰鸟V",
+        "category": "pokemon",
+        "ruleTags": ["V"],
+        "prizes": 2,
+        "basic": true,
+        "stage": "basic",
+        "hp": 220,
+        "attribute": 7,
+        "weakness": {
+          "attribute": 1,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [
+          {
+            "id": "F0160",
+            "name": "邪焰之翼",
+            "quota": {
+              "group": "F0160"
+            },
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "attach_effect_energy",
+                  "zone": "discard",
+                  "target": "source",
+                  "max": 1,
+                  "attribute": 7
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0472",
+            "name": "气场燃烧",
+            "cost": [7, 7, 11],
+            "damage": 190,
+            "selfDamage": 30
+          }
+        ]
+      }
+    }
+  ]
+}

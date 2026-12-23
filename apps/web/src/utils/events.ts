@@ -59,6 +59,11 @@ export function describeProjectedEventSegments(
         { kind: "text", text: `${actor} 弃置 ` },
         ...interleaveCardSegments(ev.prints, cardName),
       ];
+    case "cardsInspected":
+      return [
+        { kind: "text", text: `${actor} 查看对手手牌 ` },
+        ...interleaveCardSegments(ev.prints, cardName),
+      ];
     case "cardsRevealed":
       return [
         { kind: "text", text: `${actor} 展示 ` },
@@ -110,6 +115,8 @@ export function describeProjectedEvent(
       return `${actor} 使用 ${ev.prints.map(cardName).join("、")}`;
     case "cardsDiscarded":
       return `${actor} 弃置 ${ev.prints.map(cardName).join("、")}`;
+    case "cardsInspected":
+      return `${actor} 查看对手手牌 ${ev.prints.map(cardName).join("、")}`;
     case "cardsRevealed":
       return `${actor} 展示 ${ev.prints.map(cardName).join("、")}`;
     case "cardsLost":

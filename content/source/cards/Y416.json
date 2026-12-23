@@ -1,0 +1,76 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y416",
+      "printId": 3422,
+      "setCode": "CSM2.5C",
+      "collectorNumber": "016/061",
+      "text": "当TAG TEAM【昏厥】时，对手将拿取3张奖赏卡。",
+      "slotText": {
+        "E0971": "在不看正面的前提下选择对手2张手牌，在查看过该卡牌之后，放回对手牌库并重洗牌库。",
+        "E1315": "在下一个对手的回合结束时，受到这个招式影响的宝可梦会【昏厥】。如果追加附有1个【超】能量的话，则将附着于对手战斗宝可梦身上的能量，全部放于弃牌区。[对战中，己方的GX招式只能使用1次。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y416",
+        "definitionId": "Y416.v1",
+        "name": "朽木妖&黑夜魔灵GX",
+        "category": "pokemon",
+        "ruleTags": ["GX", "tag_team"],
+        "prizes": 3,
+        "basic": true,
+        "stage": "basic",
+        "hp": 270,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 20
+        },
+        "retreat": 3,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0971",
+            "name": "守夜人",
+            "cost": [5, 5, 5],
+            "damage": 150,
+            "a5Effect": [
+              {
+                "kind": "shuffle_opponent_hand_cards",
+                "count": 2
+              }
+            ]
+          },
+          {
+            "id": "E1315",
+            "name": "苍月GX",
+            "powerKind": "gx",
+            "cost": [5, 11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "delayed_knockout"
+              }
+            ],
+            "extraEnergyEffect": {
+              "cost": [5],
+              "effect": [
+                {
+                  "kind": "discard_opponent_energy",
+                  "count": "all"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

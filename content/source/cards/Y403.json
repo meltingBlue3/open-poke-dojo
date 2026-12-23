@@ -1,0 +1,59 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y403",
+      "printId": 3388,
+      "setCode": "PROMO",
+      "collectorNumber": "036/SM-P",
+      "text": "选择自己牌库中最多2张基本能量，在给对手看过之后，加入手牌。并重洗牌库。\n另外，在使用这张卡牌时，可将自己的5张手牌放于弃牌区。在这种情况下，可再选择属性各不相同的宝可梦最多3张，加入手牌。",
+      "productAliases": ["SMP"]
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y403",
+        "definitionId": "T0277",
+        "name": "娜姿&哈奇库",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "additional_discard",
+            "count": 5,
+            "unpaid": [
+              {
+                "kind": "search_deck",
+                "filter": "basic_energy",
+                "max": 2,
+                "reveal": true
+              },
+              {
+                "kind": "shuffle_deck"
+              }
+            ],
+            "paid": [
+              {
+                "kind": "search_deck",
+                "filter": "basic_energy",
+                "max": 2,
+                "reveal": true
+              },
+              {
+                "kind": "search_deck",
+                "filter": "distinct_pokemon_types",
+                "max": 3,
+                "reveal": true
+              },
+              {
+                "kind": "shuffle_deck"
+              }
+            ]
+          }
+        ],
+        "ruleTags": ["tag_team"]
+      }
+    }
+  ]
+}

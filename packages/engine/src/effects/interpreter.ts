@@ -2,7 +2,13 @@ import type { Mutation } from "./mutate.js";
 import { checkpoint } from "../checkpoints/knockout.js";
 import { endTurn } from "../lifecycle/turn.js";
 import { isHandCost, other } from "../domain/content.js";
-import { fieldCards } from "../choices/filters.js";
+import {
+  movableBasicEnergy,
+  effectEnergyHosts,
+  fieldCards,
+  opponentEnergyIndices,
+} from "../choices/filters.js";
+import { hit } from "../lifecycle/attack.js";
 import { attacks, queryEffectiveBenchLimit } from "../modifiers/index.js";
 import { effectPrompt, owner } from "../choices/effect.js";
 import { field, has, Unresolved, energyIndices } from "../modifiers/rules.js";
@@ -67,6 +73,11 @@ export function resolve(m: Mutation, answer?: Decision) {
           );
           continue;
         }
+        case "A4": {
+          const declaration = s.events.findLast((event) => event.type === "attack");
+          if (!declaration) throw Error("missing pre-damage declaration");
+          return hit(m, declaration.attack);
+        }
         case "A6":
           return finishAttack(m);
         case "checkpoint":
@@ -83,10 +94,56 @@ export function resolve(m: Mutation, answer?: Decision) {
     answer = undefined;
     const prompt = effectPrompt(s, !d);
     if (prompt && !d) return m.prompt(prompt);
-    function child(nodes: EffectNode[], target = f.iterationTarget) {
-      m.pushFrame(nodes, f.sourceCards, "parent", target);
+    function child(
+      nodes: EffectNode[],
+      target = f.iterationTarget,
+      remaining = f.remainingIterationTargets,
+    ) {
+      m.pushFrame(nodes, f.sourceCards, "parent", target, remaining);
     }
     switch (n.kind) {
+      case "move_basic_energy":
+        if (d?.kind === "select_cards") {
+          const card = movableBasicEnergy(s, seat, n.attribute)[
+            prompt!.options.indexOf(d.cards[0]!)
+          ]!.card;
+          m.selectMovingEnergy(card);
+        } else if (d?.kind === "select_target") {
+          m.complete(result(1, m.moveBasicEnergy(Number(d.target.split("-").at(-1)), n.attribute)));
+        } else m.complete(result(0));
+        break;
+      case "additional_discard":
+        m.expandStep(
+          d?.kind === "choose_option" && d.option === 1
+            ? [{ kind: "pay_discard_cost", count: n.count }, ...n.paid]
+            : n.unpaid,
+        );
+        break;
+      case "return_hand_card": {
+        const cards =
+          d?.kind === "select_cards"
+            ? d.cards.map((r) => p.hand[handRefs(s, seat).indexOf(r)]!)
+            : [];
+        m.returnCardsToDeck(cards);
+        m.complete(result(cards.length, { selectedCards: cards }));
+        break;
+      }
+      case "evolve_from_deck": {
+        if (d?.kind === "select_target") {
+          m.planEvolution(Number(d.target.split("-").at(-1)));
+          break;
+        }
+        if (d?.kind !== "select_cards") {
+          m.complete(result(0));
+          break;
+        }
+        const cards = d.cards.map(
+          (r) => p.deck[prompt!.candidates!.findIndex((c) => c.searchRef === r)]!,
+        );
+        const evolved = m.selectEvolution(cards);
+        m.complete(result(evolved?.selectedCards.length ?? 0, evolved));
+        break;
+      }
       case "attach_hand_energy":
         m.complete(result(m.finishHandEnergy()));
         break;
@@ -134,6 +191,42 @@ export function resolve(m: Mutation, answer?: Decision) {
         );
         break;
       }
+      case "discard_opponent_energy": {
+        const host = s.players[other(seat)].active!;
+        const qualifying = opponentEnergyIndices(s, seat, n);
+        const indices = (
+          n.count === "all"
+            ? qualifying
+            : d?.kind === "select_cards"
+              ? d.cards.map((ref) => Number(ref.split("-").at(-1)))
+              : []
+        ).sort((a, b) => b - a);
+        for (const index of indices) m.detach(host, index);
+        m.complete(result(indices.length));
+        break;
+      }
+      case "discard_top":
+        m.complete(result(m.discardTop(owner(seat, n.side), n.count)));
+        break;
+      case "attach_effect_energy": {
+        if (!prompt) {
+          m.complete(result(0));
+        } else if (d?.kind === "select_cards") {
+          const cards = d.cards.map(
+            (ref) => p[n.zone][prompt.candidates!.findIndex((c) => c.searchRef === ref)]!,
+          );
+          const host = effectEnergyHosts(s, seat, n, f.sourceCards[0], f.iterationTarget)[0];
+          if (!cards.length) m.complete(result(0));
+          else if (n.target === "source" || n.target === "iteration") {
+            for (const card of cards) m.attachEffectEnergy(card, host!, n.zone);
+            m.complete(result(cards.length, { selectedCards: cards }));
+          } else m.prepareEnergy(cards);
+        } else if (d?.kind === "select_target") {
+          const attached = m.attachNextEffectEnergy(Number(d.target.split("-").at(-1)), n.zone);
+          if (attached) m.complete(result(attached.length, { selectedCards: attached }));
+        } else throw Error("energy selection required");
+        break;
+      }
       case "discard_energy_units": {
         if (!prompt) {
           m.complete(result(0));
@@ -169,6 +262,14 @@ export function resolve(m: Mutation, answer?: Decision) {
         const source = board(p).find((e) => top(e) === f.sourceCards[0]);
         if (source) m.remove(seat, source, n.kind === "shuffle_source" ? "deck" : "discard");
         m.complete(result(Number(!!source)));
+        break;
+      }
+      case "shuffle_opponent_hand_cards": {
+        if (!prompt) m.complete(result(0));
+        else if (d?.kind === "choose_option" && !f.inspectedCards)
+          m.selectBlindHandCard(d.option, n.count);
+        else if (d?.kind === "select_cards") m.complete(result(m.shuffleInspectedCards()));
+        else throw Error("blind hand selection required");
         break;
       }
       case "shuffle_opponent_hand_card": {
@@ -252,6 +353,30 @@ export function resolve(m: Mutation, answer?: Decision) {
         m.lock("trainer");
         m.complete(result(1));
         break;
+      case "trainer_hand_lock":
+      case "hand_play_lock":
+        m.lock(n.kind === "hand_play_lock" ? "hand" : "trainer_hand");
+        m.complete(result(1));
+        break;
+      case "delayed_knockout":
+        m.modify({
+          kind: "modifier",
+          side: "opponent",
+          modifier: {
+            kind: "delayed_knockout",
+            scope: "entity",
+            duration: "until_end_of_opponent_next_turn",
+            value: 1,
+          },
+        });
+        m.complete(result(1));
+        break;
+      case "heal_team":
+        m.complete(result(m.healTeam()));
+        break;
+      case "return_source_with_attachments":
+        m.complete(result(m.returnSourceWithAttachments()));
+        break;
       case "gx_survival":
         if (energyUnits(s, p.active!).length >= 4) m.lock("survival");
         m.complete(result(1));
@@ -310,7 +435,7 @@ export function resolve(m: Mutation, answer?: Decision) {
       }
       case "sequence":
       case "batch":
-        child(n.nodes, n.iterationTarget);
+        child(n.nodes, n.iterationTarget, n.remainingIterationTargets);
         break;
       case "conditional":
         child(
@@ -320,7 +445,10 @@ export function resolve(m: Mutation, answer?: Decision) {
         );
         break;
       case "dependent":
-        child(f.locals[n.step]?.executed ? n.nodes : []);
+        child(
+          f.locals[n.step]?.executed ? n.nodes : [],
+          n.useSelectedTarget ? f.locals[n.step]?.selectedTargets?.[0] : f.iterationTarget,
+        );
         break;
       case "repeat":
         child(Array.from({ length: n.count }, () => ({ kind: "sequence", nodes: n.nodes })));
@@ -346,6 +474,7 @@ export function resolve(m: Mutation, answer?: Decision) {
           break;
         }
         if (d?.kind !== "choose_option") throw Error("option required");
+        if (n.kind === "optional" && d.option && n.usageGroup) m.acceptNamedTrigger(n.usageGroup);
         child(n.kind === "optional" ? (d.option ? n.nodes : []) : n.branches[d.option]!);
         break;
       case "choose_order":
@@ -383,7 +512,37 @@ export function resolve(m: Mutation, answer?: Decision) {
           if (evolved) m.complete(result(evolved.selectedCards.length, evolved));
           break;
         }
-        if (n.kind === "bench_from_discard") m.take(cards, n, prompt.targetSeat ?? seat);
+        if (n.kind === "bench_from_discard") {
+          m.take(cards, n, prompt.targetSeat ?? seat);
+          if (n.onPlaced) {
+            const follow = n.onPlaced[0];
+            if (
+              n.max > 2 ||
+              !n.exact ||
+              n.side === "opponent" ||
+              n.onPlaced.length !== 1 ||
+              follow?.kind !== "attach_effect_energy" ||
+              follow.target !== "iteration" ||
+              follow.zone !== "discard" ||
+              follow.max > 2 ||
+              follow.optional ||
+              follow.min !== undefined
+            )
+              throw new Unresolved("unsupported simultaneous revival allocation");
+            const revived = s.players[prompt.targetSeat ?? seat].bench.filter((e) =>
+              cards.includes(top(e)),
+            );
+            child(
+              revived.map((e, i) => ({
+                kind: "sequence",
+                nodes: n.onPlaced!,
+                iterationTarget: e.id,
+                remainingIterationTargets: revived.slice(i + 1).map((x) => x.id),
+              })),
+            );
+            break;
+          }
+        }
         if (n.kind === "look_top") m.takeFromTop(cards, n);
         if (n.kind === "recover_discard") {
           m.reveal(cards);

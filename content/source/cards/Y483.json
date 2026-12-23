@@ -2,6 +2,13 @@
   "prints": [
     {
       "gameplayId": "Y483",
+      "printId": 4159,
+      "setCode": "CSAC",
+      "collectorNumber": "017/024",
+      "text": "身上放有这张卡牌的宝可梦，【撤退】所需能量减少2个。"
+    },
+    {
+      "gameplayId": "Y483",
       "printId": 22537,
       "setCode": "CSV10.5C",
       "collectorNumber": "082/086",

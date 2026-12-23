@@ -91,7 +91,10 @@ export function auditContentBundle(
             source.category === "pokemon"
               ? [
                   ...source.abilities.flatMap((a) => a.activation?.effect ?? []),
-                  ...source.attacks.flatMap((a) => a.a5Effect ?? []),
+                  ...source.attacks.flatMap((a) => [
+                    ...(a.a5Effect ?? []),
+                    ...(a.extraEnergyEffect?.effect ?? []),
+                  ]),
                 ]
               : source.category === "trainer"
                 ? source.effect
@@ -177,7 +180,7 @@ export function auditContentBundle(
     if (
       (d.category === "trainer" && !validCosts(d.effect)) ||
       [...(mon?.attacks ?? []), ...(d.grantedAttacks ?? [])].some((a) =>
-        a.a5Effect?.some((n) => !costFree(n)),
+        [...(a.a5Effect ?? []), ...(a.extraEnergyEffect?.effect ?? [])].some((n) => !costFree(n)),
       )
     )
       errors.push("cost " + key);

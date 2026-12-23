@@ -1,0 +1,29 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y462",
+      "printId": 12656,
+      "setCode": "CSVH1C",
+      "collectorNumber": "FIG",
+      "productAliases": ["CSVE1C", "CSVE1C1", "CSVE1C2"]
+    },
+    {
+      "gameplayId": "Y462",
+      "printId": 3579,
+      "setCode": "CSMAC",
+      "collectorNumber": "FIG"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y462",
+        "definitionId": "B06",
+        "name": "基本斗能量",
+        "category": "energy",
+        "basic": true,
+        "provides": [6]
+      }
+    }
+  ]
+}

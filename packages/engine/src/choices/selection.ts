@@ -19,6 +19,11 @@ export function fitsCardSelection(p: PlayerPrompt, refs: readonly string[], part
     if (count > (c.bucketLimit ?? 1)) return false;
     used.set(c.bucket, count);
   }
+  if (p.requiredCardGroup) {
+    const group = p.requiredCardGroup;
+    const selected = refs.filter((ref) => group.options.includes(ref)).length;
+    if (selected + (partial ? p.max - refs.length : 0) < group.min) return false;
+  }
   const required = p.requiredUnits;
   if (required === undefined) return true;
   const units = chosen.map((c) => c?.units ?? 0);

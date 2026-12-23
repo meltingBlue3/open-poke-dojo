@@ -1,0 +1,79 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y637",
+      "printId": 5745,
+      "setCode": "CS2bC",
+      "collectorNumber": "074/115",
+      "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E0693": "使对手的战斗宝可梦陷入【中毒】状态。",
+        "F0189": "在自己的回合，当将这张卡牌从手牌使出放于备战区时，可使用1次。从牌库上方抽取卡牌，直到自己的手牌变为6张为止。在这个回合，如果已经使用了其他的「暗夜资产」了的话，则无法使用这个特性。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y637",
+        "definitionId": "Y637.v1",
+        "name": "叉字蝠V",
+        "category": "pokemon",
+        "ruleTags": ["V"],
+        "prizes": 2,
+        "basic": true,
+        "stage": "basic",
+        "hp": 180,
+        "attribute": 7,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0189",
+            "name": "暗夜资产",
+            "quota": {
+              "group": "F0189"
+            },
+            "activation": {
+              "trigger": "hand_to_bench",
+              "effect": [
+                {
+                  "kind": "optional",
+                  "nodes": [
+                    {
+                      "kind": "draw_cards",
+                      "count": {
+                        "untilHand": 6
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0693",
+            "name": "毒牙",
+            "cost": [7, 11],
+            "damage": 70,
+            "a5Effect": [
+              {
+                "kind": "condition",
+                "spec": {
+                  "kind": "poison"
+                },
+                "side": "opponent"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

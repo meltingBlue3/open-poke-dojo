@@ -169,11 +169,13 @@ export function GenericPromptModal({
   if (prompt.kind === "allocate_counters") {
     const total = prompt.total ?? 1;
     const used = allocations.reduce((a, b) => a + b, 0);
+    const increment = prompt.fixedPerTarget ?? 1;
     const ready =
       allocations.length === prompt.options.length &&
       (used === total || (prompt.allowZero && used < total));
     const full = (index: number) =>
-      used >= total || (allocations[index] ?? 0) >= (prompt.maxPerTarget ?? total);
+      used + increment > total ||
+      (allocations[index] ?? 0) + increment > (prompt.maxPerTarget ?? total);
     return (
       <div role="dialog" aria-modal="true" aria-label="分配伤害指示物" className="prompt-scrim">
         <div ref={dialogRef} tabIndex={-1} className="prompt-card generic-dialog">
@@ -182,7 +184,8 @@ export function GenericPromptModal({
           </h3>
           {prompt.maxPerTarget && (
             <p className="prompt-subtitle">
-              每只最多 {prompt.maxPerTarget} 个{prompt.allowZero ? "，可跳过" : ""}
+              {prompt.fixedPerTarget ? "每只选中目标固定" : "每只最多"} {prompt.maxPerTarget} 个
+              {prompt.allowZero ? "，可跳过" : ""}
             </p>
           )}
           <div className="prompt-option-col">
@@ -195,7 +198,7 @@ export function GenericPromptModal({
                     aria-label="减少伤害指示物"
                     onClick={() =>
                       onChangeAllocations((prev) =>
-                        prev.map((v, i) => (i === idx ? Math.max(0, v - 1) : v)),
+                        prev.map((v, i) => (i === idx ? Math.max(0, v - increment) : v)),
                       )
                     }
                   >
@@ -207,7 +210,9 @@ export function GenericPromptModal({
                     aria-label="增加伤害指示物"
                     disabled={full(idx)}
                     onClick={() =>
-                      onChangeAllocations((prev) => prev.map((v, i) => (i === idx ? v + 1 : v)))
+                      onChangeAllocations((prev) =>
+                        prev.map((v, i) => (i === idx ? v + increment : v)),
+                      )
                     }
                   >
                     <UiIcon name="plus" size={14} />
@@ -238,7 +243,11 @@ export function GenericPromptModal({
   const subtitle = prompt.reason
     ? prompt.reason === "optional_shuffle_source" && selfPlayer.bench.length === 0
       ? `${REASON_LABELS[prompt.reason] ?? prompt.reason}（注意：己方备战区为空，洗回后将立即判负）`
-      : (REASON_LABELS[prompt.reason] ?? prompt.reason)
+      : prompt.reason === "additional_discard_cost" &&
+          prompt.options.length === 1 &&
+          Number(prompt.options[0]) === 1
+        ? "当前只能执行追加效果，需先支付额外弃牌费用"
+        : (REASON_LABELS[prompt.reason] ?? prompt.reason)
     : null;
 
   return (
@@ -411,30 +420,36 @@ export function GenericPromptModal({
               >
                 {prompt.attackNames?.[idx] ??
                   (prompt.reason === "blind_hand"
-                    ? "手牌 " + (idx + 1)
-                    : prompt.reason === "optional_energy" || prompt.reason === "optional_search"
-                      ? idx
-                        ? "发动特性"
-                        : "不发动"
-                      : prompt.reason === "optional_stadium_discard"
+                    ? "手牌 " + (Number(opt) + 1)
+                    : prompt.reason === "additional_discard_cost"
+                      ? Number(opt) === 1
+                        ? "支付额外费用"
+                        : "不支付额外费用"
+                      : prompt.reason === "optional_named_ability" ||
+                          prompt.reason === "optional_energy" ||
+                          prompt.reason === "optional_search"
                         ? idx
-                          ? stadiumName
-                            ? `弃置「${stadiumName}」`
-                            : "弃置竞技场"
-                          : stadiumName
-                            ? `保留「${stadiumName}」`
-                            : "保留竞技场"
-                        : prompt.reason === "optional_shuffle_source"
+                          ? "发动特性"
+                          : "不发动"
+                        : prompt.reason === "optional_stadium_discard"
                           ? idx
-                            ? "洗回牌库"
-                            : "留在场上"
-                          : prompt.reason === "counter_count"
-                            ? `移动 ${opt} 个`
-                            : String(opt) === "decline"
-                              ? "不发动 / 保持原状"
-                              : String(opt) === "reroll"
-                                ? "发动重掷"
-                                : `选项 ${idx + 1}（${String(opt)}）`)}
+                            ? stadiumName
+                              ? `弃置「${stadiumName}」`
+                              : "弃置竞技场"
+                            : stadiumName
+                              ? `保留「${stadiumName}」`
+                              : "保留竞技场"
+                          : prompt.reason === "optional_shuffle_source"
+                            ? idx
+                              ? "洗回牌库"
+                              : "留在场上"
+                            : prompt.reason === "counter_count"
+                              ? `移动 ${opt} 个`
+                              : String(opt) === "decline"
+                                ? "不发动 / 保持原状"
+                                : String(opt) === "reroll"
+                                  ? "发动重掷"
+                                  : `选项 ${idx + 1}（${String(opt)}）`)}
               </button>
             ))}
           </div>
