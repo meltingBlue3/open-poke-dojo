@@ -1,0 +1,64 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P263",
+      "printId": 4447,
+      "setCode": "CS1bC",
+      "collectorNumber": "059/136",
+      "slotText": {
+        "E0859": "抛掷1次硬币如果为反面，则这个招式失败。",
+        "F0269": "在自己的回合，当将这张卡牌从手牌使出放于备战区时，可使用1次。给对手的1只宝可梦身上，放置1个伤害指示物。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P263",
+        "definitionId": "P263.v1",
+        "name": "伽勒尔 蛇纹熊",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 70,
+        "attribute": 7,
+        "weakness": {
+          "attribute": 1,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0269",
+            "name": "暴躁头击",
+            "activation": {
+              "trigger": "hand_to_bench",
+              "effect": [
+                {
+                  "kind": "optional",
+                  "nodes": [
+                    {
+                      "kind": "allocate_damage_counters",
+                      "total": 1,
+                      "zone": "board"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0859",
+            "name": "偷袭",
+            "cost": [7, 11],
+            "damage": 30,
+            "failOnTails": true
+          }
+        ]
+      }
+    }
+  ]
+}

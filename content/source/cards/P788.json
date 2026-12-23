@@ -1,0 +1,52 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P788",
+      "printId": 1662,
+      "setCode": "CSM2DC",
+      "collectorNumber": "077/342",
+      "slotText": {
+        "E2684": "这个招式，如果对手场上有「究极异兽」的话，则只需要1个【无】能量便可使用。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P788",
+        "definitionId": "P788.v1",
+        "name": "卡璞・鳍鳍",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 120,
+        "attribute": 3,
+        "weakness": {
+          "attribute": 1,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "D0247",
+            "name": "鳍之利刃",
+            "cost": [3],
+            "damage": 20
+          },
+          {
+            "id": "E2684",
+            "name": "自然波",
+            "cost": [3, 3, 11],
+            "damage": 100,
+            "altCostIfOpponentTrait": {
+              "trait": "ultra_beast",
+              "cost": [11]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

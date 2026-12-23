@@ -538,12 +538,14 @@ export function describePeekSummary(
               ? "选择要放逐的手牌"
               : prompt.filterDesc === "item_cost"
                 ? "选择要弃置的物品（费用）"
-                : prompt.filterDesc === "energy_cost"
-                  ? "选择要弃置的能量"
-                  : prompt.filterDesc === "discard_cost" ||
-                      prompt.filterDesc === "discard_hand_cards"
-                    ? "选择要弃置的手牌"
-                    : "选择手牌";
+                : prompt.filterDesc === "fire_energy_cost"
+                  ? "选择要弃置的火能量"
+                  : prompt.filterDesc === "energy_cost"
+                    ? "选择要弃置的能量"
+                    : prompt.filterDesc === "discard_cost" ||
+                        prompt.filterDesc === "discard_hand_cards"
+                      ? "选择要弃置的手牌"
+                      : "选择手牌";
       return `${label} · 已选 ${selectedCount}/${max}`;
     }
     if (prompt.filterDesc?.startsWith("look_") || prompt.filterDesc === "attach_top_energy")
@@ -630,6 +632,7 @@ export function describeBoardPromptTitle(
   }
   if (prompt.kind === "select_cards" && prompt.zone === "bench") {
     const max = prompt.exact ?? prompt.max;
+    if (prompt.filterDesc === "heal_bench") return `${prefix}选择 ${max} 只备战宝可梦，回复全部HP`;
     if (prompt.filterDesc === "discard_bench") return `${prefix}选择己方 ${max} 只备战宝可梦弃置`;
     return `${prefix || "招式学习器 进化："}点击己方最多 ${max} 只备战宝可梦作为进化目标`;
   }

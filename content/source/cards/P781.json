@@ -1,0 +1,67 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P781",
+      "printId": 1458,
+      "setCode": "CSM1.5C",
+      "collectorNumber": "015/060",
+      "slotText": {
+        "E3605": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。",
+        "F0844": "只要这只宝可梦在场上，自己的【钢】宝可梦使用的招式，给对手战斗宝可梦造成的伤害「+10」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P781",
+        "definitionId": "P781.v1",
+        "name": "破破舵轮",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 120,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 20
+        },
+        "retreat": 2,
+        "abilities": [
+          {
+            "id": "F0844",
+            "name": "钢能力者",
+            "damageAura": {
+              "attribute": 8,
+              "amount": 10
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E3605",
+            "name": "掷锚",
+            "cost": [5, 11, 11],
+            "damage": 70,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_retreat",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -333,5 +333,462 @@
         }
       }
     ]
+  },
+  {
+    "id": "dojo-source-blacephalon-adpz-abcd",
+    "revision": "cn-20231109-practice-r1",
+    "region": "CN",
+    "language": "zh-CN",
+    "window": {
+      "from": "2023-11-09",
+      "until": "2023-11-10"
+    },
+    "evidence": {
+      "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+      "revision": "2023-11-06",
+      "locator": "截至十一月九日，A/B/C/D 标记和九类基本能量适用；部分 A 标记禁用。"
+    },
+    "allowCoverage": "partial",
+    "banCoverage": "closed",
+    "rules": [
+      {
+        "id": "abcd-marks",
+        "kind": "allow",
+        "where": {
+          "markIn": ["A", "B", "C", "D"]
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "截至十一月九日，A/B/C/D 标记和九类基本能量适用；部分 A 标记禁用。"
+        }
+      },
+      {
+        "id": "basic-grass",
+        "kind": "allow",
+        "where": {
+          "name": "基本草能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "截至十一月九日，A/B/C/D 标记和九类基本能量适用；部分 A 标记禁用。"
+        }
+      },
+      {
+        "id": "basic-fire",
+        "kind": "allow",
+        "where": {
+          "name": "基本火能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "截至十一月九日，A/B/C/D 标记和九类基本能量适用；部分 A 标记禁用。"
+        }
+      },
+      {
+        "id": "basic-water",
+        "kind": "allow",
+        "where": {
+          "name": "基本水能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "截至十一月九日，A/B/C/D 标记和九类基本能量适用；部分 A 标记禁用。"
+        }
+      },
+      {
+        "id": "basic-lightning",
+        "kind": "allow",
+        "where": {
+          "name": "基本雷能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "截至十一月九日，A/B/C/D 标记和九类基本能量适用；部分 A 标记禁用。"
+        }
+      },
+      {
+        "id": "basic-psychic",
+        "kind": "allow",
+        "where": {
+          "name": "基本超能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "截至十一月九日，A/B/C/D 标记和九类基本能量适用；部分 A 标记禁用。"
+        }
+      },
+      {
+        "id": "basic-fighting",
+        "kind": "allow",
+        "where": {
+          "name": "基本斗能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "截至十一月九日，A/B/C/D 标记和九类基本能量适用；部分 A 标记禁用。"
+        }
+      },
+      {
+        "id": "basic-dark",
+        "kind": "allow",
+        "where": {
+          "name": "基本恶能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "截至十一月九日，A/B/C/D 标记和九类基本能量适用；部分 A 标记禁用。"
+        }
+      },
+      {
+        "id": "basic-metal",
+        "kind": "allow",
+        "where": {
+          "name": "基本钢能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "截至十一月九日，A/B/C/D 标记和九类基本能量适用；部分 A 标记禁用。"
+        }
+      },
+      {
+        "id": "basic-fairy",
+        "kind": "allow",
+        "where": {
+          "name": "基本妖能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "截至十一月九日，A/B/C/D 标记和九类基本能量适用；部分 A 标记禁用。"
+        }
+      },
+      {
+        "id": "banned-raichu",
+        "kind": "ban",
+        "where": {
+          "name": "雷丘",
+          "ability": "进化冲击"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "banned-oricorio",
+        "kind": "ban",
+        "where": {
+          "name": "花舞鸟",
+          "attack": "奇异之舞"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "banned-marshadow",
+        "kind": "ban",
+        "where": {
+          "name": "玛夏多",
+          "ability": "破罐破摔"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "banned-sudowoodo",
+        "kind": "ban",
+        "where": {
+          "name": "树才怪",
+          "ability": "拦路"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "banned-acerola",
+        "kind": "ban",
+        "where": {
+          "name": "阿塞萝拉"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "banned-guzma",
+        "kind": "ban",
+        "where": {
+          "name": "古兹马"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "banned-plumeria",
+        "kind": "ban",
+        "where": {
+          "name": "布尔美丽"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "banned-max-potion",
+        "kind": "ban",
+        "where": {
+          "name": "全满药"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "banned-ultra-ball",
+        "kind": "ban",
+        "where": {
+          "name": "高级球"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "banned-enhanced-hammer",
+        "kind": "ban",
+        "where": {
+          "name": "改造之锤"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "banned-counter-catcher",
+        "kind": "ban",
+        "where": {
+          "name": "反击捕捉器"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "banned-double-colorless",
+        "kind": "ban",
+        "where": {
+          "name": "双重无色能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      }
+    ],
+    "practiceReprints": [
+      {
+        "id": "catalog-substitute-21845-4163",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21845]",
+          "revision": "83d3bb0d1495a8de608d2a88c68d1b89eab603b799a6730fcaf073792c3174f7"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4163]",
+          "revision": "55b258ee487a97d9cb55edfd2a1248aa67f00e9b31f9b9b95502670294f89475"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2026-09-16",
+          "witnessSaleOn": "2023-05-19",
+          "definitionId": "T0005"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
+          "revision": "1",
+          "locator": "21845 ↔ 4163，核对同一玩法与历史商品日，仅用于复刻练习。"
+        }
+      },
+      {
+        "id": "catalog-substitute-11948-4161",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",11948]",
+          "revision": "58a098be6656b23e187749fa14d4152fc528a6687488e032cc92a4e3c3db7ad6"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4161]",
+          "revision": "121968226c6fc69f300454fab5edac25e88fb77afb2af1f53a68228aa6e48a82"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2025-01-17",
+          "witnessSaleOn": "2023-05-19",
+          "definitionId": "T0001"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
+          "revision": "1",
+          "locator": "11948 ↔ 4161，核对同一玩法与历史商品日，仅用于复刻练习。"
+        }
+      },
+      {
+        "id": "catalog-substitute-21734-4345",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21734]",
+          "revision": "0114df8654559a6ab5ff03b40577dfda51bd82065c4b3d2d236f1b5f879e514c"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4345]",
+          "revision": "bf04cb6946e7faba096953e1982f9d816cb323a928c988a6add0e1988a2ef91d"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2026-09-16",
+          "witnessSaleOn": "2023-05-19",
+          "definitionId": "T0298"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
+          "revision": "1",
+          "locator": "21734 ↔ 4345，核对同一玩法与历史商品日，仅用于复刻练习。"
+        }
+      },
+      {
+        "id": "catalog-substitute-12367-223",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",12367]",
+          "revision": "e9a1d5687b96fb3f3a54bb0261a42c36ba62581b71964d096b981fa5d5013a8e"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",223]",
+          "revision": "6950b31aef3dfcd7785ab8dd7bd00e5270345f9559f7210c497e6b38d1e5d819"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2025-01-17",
+          "witnessSaleOn": "2022-10-28",
+          "definitionId": "T0299.1"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
+          "revision": "1",
+          "locator": "12367 ↔ 223，核对同一玩法与历史商品日，仅用于复刻练习。"
+        }
+      },
+      {
+        "id": "catalog-substitute-22014-4331",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",22014]",
+          "revision": "7a470997992644e160bb7287cbfa406f21b100b0cb3074fa7a8fdf1efc7e6666"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4331]",
+          "revision": "f77f0d5e0421231ca31ead8d239c9ae468c1e5a09e7c2a0899ed6502390191dc"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2026-10-16",
+          "witnessSaleOn": "2023-05-19",
+          "definitionId": "T0304.4"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
+          "revision": "1",
+          "locator": "22014 ↔ 4331，核对同一玩法与历史商品日，仅用于复刻练习。"
+        }
+      },
+      {
+        "id": "catalog-substitute-12652-3575",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",12652]",
+          "revision": "624051462378b08ded8b678193cd678a513a750c014bc778b8b2a24389b20327"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3575]",
+          "revision": "24895ae5deac790b85b8c2e4db6154f6a7222029e238678dc0a7a89e5d85511c"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2025-01-17",
+          "witnessSaleOn": "2023-03-17",
+          "definitionId": "B02"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
+          "revision": "1",
+          "locator": "12652 ↔ 3575，核对同一玩法与历史商品日，仅用于复刻练习。"
+        }
+      },
+      {
+        "id": "catalog-substitute-12653-3576",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",12653]",
+          "revision": "2e59f4ecbf555432c04e985264f6c3d76813e4b17215a1e4face848663635dbf"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3576]",
+          "revision": "f82f4caa5e5272ae79fd9e0551d514affa61bddefe8cba7464db936142bc56fb"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2025-01-17",
+          "witnessSaleOn": "2023-03-17",
+          "definitionId": "B03"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
+          "revision": "1",
+          "locator": "12653 ↔ 3576，核对同一玩法与历史商品日，仅用于复刻练习。"
+        }
+      },
+      {
+        "id": "catalog-substitute-12658-3581",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",12658]",
+          "revision": "c0b5aede8080b532ff66bb92fc0976fd6ab42cb87316bea266b1deb4f588abf2"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3581]",
+          "revision": "99286492b991f4353fa711b0365d6c886a04a059554ea36990dfa09a384a7f02"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2025-01-17",
+          "witnessSaleOn": "2023-03-17",
+          "definitionId": "B08"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
+          "revision": "1",
+          "locator": "12658 ↔ 3581，核对同一玩法与历史商品日，仅用于复刻练习。"
+        }
+      }
+    ]
   }
 ]

@@ -22,6 +22,7 @@ export function visibleFaces(
   if ("players" in projected) {
     if (projected.stadium) ids.add(projected.stadium.print);
     for (const p of Object.values(projected.players)) {
+      for (const face of p.faceUpPrizes ?? []) if (face !== null) ids.add(face);
       add(p.discard);
       add(p.lostZone);
       for (const c of p.hand ?? []) ids.add(c.print);

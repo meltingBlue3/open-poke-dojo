@@ -1,5 +1,7 @@
 import {
   movableBasicEnergy,
+  benchMatches,
+  returnEligible,
   additionalDiscardChoices,
   evolutionFromDeckEligible,
   recoverMatch,
@@ -17,6 +19,7 @@ import {
   queryEffectiveBenchLimit,
   queryEffectiveToolLimit,
   queryAttackRestrictions,
+  effectiveTools,
   attachmentUnits,
   canAttachEnergy,
   tools,
@@ -93,9 +96,14 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
   const opponent = s.players[other(seat)];
   function canPay(nodes: EffectNode[], remaining: number, excluded?: string) {
     if (mandatoryCost(nodes) > remaining) return false;
-    return (["energy", "item"] as const).every((filter) => {
+    return (["energy", "fire_energy", "item"] as const).every((filter) => {
       const due = nodes.reduce(
-        (total, n) => total + (isHandCost(n) && n.filter === filter ? n.count : 0),
+        (total, n) =>
+          total +
+          (isHandCost(n) &&
+          (n.filter === filter || (filter === "energy" && n.filter === "fire_energy"))
+            ? n.count
+            : 0),
         0,
       );
       return (
@@ -138,6 +146,34 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
       first?.kind === "attach_deck_energy" &&
       first.hostTrait &&
       !board(p).some((e) => pokemon(s, e).ruleTags?.includes(first.hostTrait!))
+    )
+      return false;
+    if (first?.kind === "attach_effect_energy" && !canEffectAttachEnergy(s, seat, first, source))
+      return false;
+    if (first?.kind === "move_basic_energy" && !movableBasicEnergy(s, seat, first.attribute).length)
+      return false;
+    if (
+      first?.kind === "switch_active" &&
+      first.benchTraits &&
+      !s.players[first.side === "self" ? seat : other(seat)].bench.some((host) =>
+        benchMatches(s, host, first),
+      )
+    )
+      return false;
+    if (
+      first?.kind === "return_pokemon" &&
+      !hosts.some((host) => returnEligible(s, host, first.excludeVAndGX))
+    )
+      return false;
+    if (
+      first?.kind === "choose_one" &&
+      first.branches.every((branch) => {
+        const recover = branch[0];
+        return (
+          recover?.kind === "recover_discard" &&
+          !p.discard.some((card) => recoverMatch(s, card, recover, source))
+        );
+      })
     )
       return false;
     if (first?.kind === "exchange_prize" && !remainingPrizes(p)) return false;
@@ -405,9 +441,17 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
   }
   const lock = queryAttackRestrictions(s, active),
     condition = active.conditions.exclusive;
-  if (condition?.kind === "sleep" || condition?.kind === "paralysis") return actions;
-  if (active.statuses.some((x) => x === "sleep" || x === "paralysis")) return actions;
-  for (const attack of moves(s)) actions.push({ kind: "attack", attack });
+  const immobilized =
+    condition?.kind === "sleep" ||
+    condition?.kind === "paralysis" ||
+    active.statuses.some((x) => x === "sleep" || x === "paralysis");
+  if (!immobilized) {
+    for (const attack of moves(s)) actions.push({ kind: "attack", attack });
+  } else if (
+    !effectiveTools(s, active).some((a) => definition(s, a.card).retreatWhileImmobilized)
+  ) {
+    return actions;
+  }
   if (!pokemon(s, active).cannotRetreat && !lock.cannotRetreat && !p.retreated && p.bench.length) {
     const cost = retreatCost(s, active);
     function choose(start: number, discard: number[]) {

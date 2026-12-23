@@ -62,6 +62,11 @@ function match(r: Rule, p: PrintFacts) {
       "abilities",
       p.abilities?.observed.includes(w.ability) ? true : p.abilities?.complete ? false : undefined,
     ]);
+  if (w.attack)
+    terms.push([
+      "attacks",
+      p.attacks?.observed.includes(w.attack) ? true : p.attacks?.complete ? false : undefined,
+    ]);
   const missing = terms.filter(([, b]) => b === undefined).map(([k]) => k);
   return {
     rule: r,

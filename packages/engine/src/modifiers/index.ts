@@ -38,6 +38,7 @@ export interface ActiveModifier {
     | "cannot_attach_special_energy"
     | "cannot_play_item"
     | "delayed_knockout"
+    | "attack_damage_prize"
     | "extra_prize"
     | "zero_prize";
   value: number;
@@ -58,6 +59,7 @@ export interface ActiveModifier {
     | "until_end_of_own_turn"
     | "until_end_of_opponent_next_turn"
     | "until_end_of_next_turn_of"
+    | "until_match_end"
     | "until_attack_end";
   nextTurnOf?: SeatId;
   expires?: { seat: SeatId; turn: number };
@@ -70,6 +72,7 @@ export function anchorModifier(s: S, m: ActiveModifier): ActiveModifier {
   if (
     duration === "while_in_play" ||
     duration === "while_active" ||
+    duration === "until_match_end" ||
     duration === "until_attack_end"
   )
     return { ...m };
@@ -180,14 +183,20 @@ export function queryEffectiveAttackCost(s: S, e: E, move: AttackSlotDefinition)
   )
     return [];
   const opponent = other(ownerOf(s, e));
+  const alternate = move.altCostIfOpponentTrait;
+  const cost =
+    alternate &&
+    board(s.players[opponent]).some((host) => pokemon(s, host).ruleTags?.includes(alternate.trait))
+      ? alternate.cost
+      : move.cost;
   let reduction = abilities.some((a) => a.reduceColorlessByOpponentPrizes === move.id)
-    ? s.events.filter((event) => event.type === "prize" && event.seat === opponent).length
+    ? Math.max(0, s.config.rules.prizeCount - remainingPrizes(s.players[opponent]))
     : 0;
   if (abilities.some((a) => a.reduceColorlessByOpponentV))
     reduction += board(s.players[opponent]).filter((host) =>
       pokemon(s, host).ruleTags?.some((tag) => ["V", "VMAX", "VSTAR", "V-UNION"].includes(tag)),
     ).length;
-  return move.cost.filter((unit) => {
+  return cost.filter((unit) => {
     if (unit !== 11 || !reduction) return true;
     reduction--;
     return false;
@@ -324,9 +333,7 @@ export function attackBaseDamage(
       );
     case "opponent_taken_prizes":
       return (
-        move.damage +
-        bonus.per *
-          s.events.filter((event) => event.type === "prize" && event.seat === other(seat)).length
+        move.damage + bonus.per * Math.max(0, s.config.rules.prizeCount - remainingPrizes(opponent))
       );
     case "opponent_trait":
       return (
@@ -343,12 +350,21 @@ export function attackBaseDamage(
       );
     case "self_counters":
       return move.damage + bonus.per * user.damageCounters;
+    case "opponent_bench":
+      return move.damage + bonus.per * opponent.bench.length;
     case "both_benches":
       return move.damage + bonus.per * (s.players[seat].bench.length + opponent.bench.length);
     case "opponent_hand_trainers":
       return (
         move.damage +
         bonus.per * opponent.hand.filter((id) => definition(s, id).category === "trainer").length
+      );
+    case "both_active_energy":
+      return (
+        move.damage +
+        bonus.per *
+          (queryEffectiveEnergyUnits(s, user).length +
+            queryEffectiveEnergyUnits(s, opponent.active!).length)
       );
     case "opponent_energy":
       return move.damage + bonus.per * queryEffectiveEnergyUnits(s, opponent.active!).length;
@@ -367,12 +383,21 @@ export function queryAttackDamageModifiers(s: S, user: E, target: E) {
   const opponentAttack = ownerOf(s, user) !== seat;
   const traits = pokemon(s, target).ruleTags;
   const used = new Set<string>();
-  let reduction = 0;
+  let reduction = queryEffectiveAbilities(s, target).reduce(
+    (sum, a) =>
+      sum + (a.damageReduction && "selfOnly" in a.damageReduction ? a.damageReduction.amount : 0),
+    0,
+  );
   if (opponentAttack) {
     for (const host of board(s.players[seat])) {
       for (const ability of queryEffectiveAbilities(s, host)) {
         const aura = ability.damageReduction;
-        if (!aura || !traits?.includes(aura.trait) || (aura.nonStacking && used.has(ability.id)))
+        if (
+          !aura ||
+          !("trait" in aura) ||
+          !traits?.includes(aura.trait) ||
+          (aura.nonStacking && used.has(ability.id))
+        )
           continue;
         used.add(ability.id);
         reduction += aura.amount;
@@ -382,12 +407,34 @@ export function queryAttackDamageModifiers(s: S, user: E, target: E) {
   return {
     attacker: opponentAttack
       ? sum(values(s, ownerOf(s, user), "damage_out", user, undefined, target)) +
-        (s.players[seat].active === target &&
-        traits?.some((t) => ["V", "VSTAR", "VMAX", "V-UNION"].includes(t))
-          ? effectiveTools(s, user).reduce(
-              (n, a) => n + (definition(s, a.card).damageToActiveV ?? 0),
+        (s.players[seat].active === target
+          ? board(s.players[ownerOf(s, user)]).reduce(
+              (total, ally) =>
+                total +
+                queryEffectiveAbilities(s, ally).reduce(
+                  (subtotal, a) =>
+                    subtotal +
+                    (a.damageAura?.attribute === pokemon(s, user).attribute
+                      ? a.damageAura.amount
+                      : 0),
+                  0,
+                ),
               0,
             )
+          : 0) +
+        (s.players[seat].active === target && traits
+          ? effectiveTools(s, user).reduce((n, a) => {
+              const tool = definition(s, a.card);
+              const traitBonus = tool.damageToActiveTraits;
+              const v = traits.some((t) => ["V", "VSTAR", "VMAX", "V-UNION"].includes(t));
+              return (
+                n +
+                (v ? (tool.damageToActiveV ?? 0) : 0) +
+                (traitBonus && traits.some((t) => traitBonus.traits.includes(t))
+                  ? traitBonus.amount
+                  : 0)
+              );
+            }, 0)
           : 0)
       : 0,
     defender: delta(s, target, "damage_in") - reduction,

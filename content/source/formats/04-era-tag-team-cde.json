@@ -16,6 +16,7 @@
     "policyId": "dojo-source-tag-team-cde",
     "revision": "cn-20240301-practice-r2",
     "asOf": "2024-03-01",
-    "mode": "practice"
+    "mode": "practice",
+    "presetPracticePool": true
   }
 }

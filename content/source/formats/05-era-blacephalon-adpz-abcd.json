@@ -1,0 +1,22 @@
+{
+  "id": "era-blacephalon-adpz-abcd",
+  "name": "剑盾早期 · 砰头小丑与 ADPZ 历史练习（含复刻）",
+  "shortName": "剑盾早期",
+  "eraId": "CN-ABCD",
+  "startsOn": "2023-11-09",
+  "legalMarks": ["A", "B", "C", "D"],
+  "toolsAreItems": true,
+  "firstTurn": {
+    "attack": false,
+    "supporter": false
+  },
+  "unresolvedCombinations": [],
+  "membership": {
+    "kind": "source-policy",
+    "policyId": "dojo-source-blacephalon-adpz-abcd",
+    "revision": "cn-20231109-practice-r1",
+    "asOf": "2023-11-09",
+    "mode": "practice",
+    "presetPracticePool": true
+  }
+}

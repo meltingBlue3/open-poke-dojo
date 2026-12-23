@@ -11,7 +11,7 @@ import {
 import { hit } from "../lifecycle/attack.js";
 import { attacks, queryEffectiveBenchLimit } from "../modifiers/index.js";
 import { effectPrompt, owner } from "../choices/effect.js";
-import { field, has, Unresolved, energyIndices } from "../modifiers/rules.js";
+import { field, has, Unresolved, energyIndices, executingAttack } from "../modifiers/rules.js";
 import {
   board,
   boardTraitCount,
@@ -76,6 +76,19 @@ export function resolve(m: Mutation, answer?: Decision) {
         case "A4": {
           const declaration = s.events.findLast((event) => event.type === "attack");
           if (!declaration) throw Error("missing pre-damage declaration");
+          const resource = executingAttack(s, declaration.attack)?.body;
+          if (resource?.prizeOrEnergyDamage) {
+            const selected = f.locals[0];
+            return hit(
+              m,
+              declaration.attack,
+              resource.damage + (selected?.actualCount ?? 0) * resource.prizeOrEnergyDamage.per,
+              [],
+              resource.prizeOrEnergyDamage.kind === "lost_board_energy"
+                ? selected?.selectedCards
+                : undefined,
+            );
+          }
           return hit(m, declaration.attack);
         }
         case "A6":
@@ -102,6 +115,54 @@ export function resolve(m: Mutation, answer?: Decision) {
       m.pushFrame(nodes, f.sourceCards, "parent", target, remaining);
     }
     switch (n.kind) {
+      case "discard_all_self_energy": {
+        const host = p.active!;
+        const cards = host.attachments
+          .filter((a) => a.role === "special_energy" || a.role === "basic_energy")
+          .map((a) => a.card);
+        m.removeBoardEnergy(cards, false);
+        m.complete(result(cards.length));
+        break;
+      }
+      case "heal_bench": {
+        if (d?.kind === "select_cards")
+          m.healBench(d.cards.map((ref) => Number(ref.split("-").at(-1))));
+        m.complete(result(d?.kind === "select_cards" ? d.cards.length : 0));
+        break;
+      }
+      case "discard_prize_attach_energy": {
+        if (d?.kind === "choose_option") {
+          const hasTarget = m.markBurstPrize(d.option);
+          if (hasTarget) break;
+        } else if (d?.kind === "select_target")
+          m.finishBurstPrize(Number(d.target.split("-").at(-1)));
+        m.complete(result(1));
+        break;
+      }
+      case "select_attack_resource": {
+        if (n.mode === "reveal_prize") {
+          const id = d?.kind === "choose_option" ? m.flipPrize(d.option) : null;
+          const card = id && definition(s, id);
+          m.complete(
+            result(
+              card && card.category === "energy" && card.provides?.includes(n.attribute) ? 1 : 0,
+            ),
+          );
+        } else {
+          const cards =
+            d?.kind === "select_cards"
+              ? d.cards.map((ref) => {
+                  if (n.mode === "discard_hand_energy")
+                    return p.hand[handRefs(s, seat).indexOf(ref)]!;
+                  const [host, index] = ref.split("-").slice(-2).map(Number);
+                  return board(p)[host!]!.attachments[index!]!.card;
+                })
+              : [];
+          if (n.mode === "discard_hand_energy") m.discard(cards);
+          m.complete(result(cards.length, { selectedCards: cards }));
+        }
+        break;
+      }
       case "move_basic_energy":
         if (d?.kind === "select_cards") {
           const card = movableBasicEnergy(s, seat, n.attribute)[
@@ -222,7 +283,11 @@ export function resolve(m: Mutation, answer?: Decision) {
             m.complete(result(cards.length, { selectedCards: cards }));
           } else m.prepareEnergy(cards);
         } else if (d?.kind === "select_target") {
-          const attached = m.attachNextEffectEnergy(Number(d.target.split("-").at(-1)), n.zone);
+          const attached = m.attachNextEffectEnergy(
+            Number(d.target.split("-").at(-1)),
+            n.zone,
+            n.sameHost,
+          );
           if (attached) m.complete(result(attached.length, { selectedCards: attached }));
         } else throw Error("energy selection required");
         break;
@@ -251,10 +316,34 @@ export function resolve(m: Mutation, answer?: Decision) {
         break;
       }
       case "remove_field_card": {
-        const index = d?.kind === "select_cards" ? prompt!.options.indexOf(d.cards[0]!) : 0;
-        const target = fieldCards(s, n)[index];
-        if (target) m.removeFieldCard(target, n.destination);
-        m.complete(result(Number(!!target)));
+        const available = fieldCards(s, n);
+        // Freeze simultaneous targets before removing any attachment.
+        const targets =
+          d?.kind === "select_cards"
+            ? d.cards.map((ref) => available[prompt!.options.indexOf(ref)]!)
+            : available.slice(0, 1);
+        let removed = 0;
+        for (const target of targets) {
+          const stadium = target.host === undefined ? definition(s, target.card) : undefined;
+          const rootSource = s.stack[0]?.sourceCards[0];
+          const root = rootSource ? definition(s, rootSource) : undefined;
+          // Heat Factory ◇ can be selected (including as the only target).
+          // Only an Item or Supporter actually played from hand is ineffective.
+          if (
+            stadium &&
+            "immuneToHandTrainerEffects" in stadium &&
+            stadium.immuneToHandTrainerEffects &&
+            root?.category === "trainer" &&
+            (root.subtype === "item" || root.subtype === "supporter") &&
+            s.staging.some(
+              (entry) => entry.card === rootSource && entry.purpose === "in_use_trainer",
+            )
+          )
+            continue;
+          m.removeFieldCard(target, n.destination);
+          removed++;
+        }
+        m.complete(result(removed, { blocked: removed < targets.length }));
         break;
       }
       case "shuffle_source":
@@ -262,6 +351,24 @@ export function resolve(m: Mutation, answer?: Decision) {
         const source = board(p).find((e) => top(e) === f.sourceCards[0]);
         if (source) m.remove(seat, source, n.kind === "shuffle_source" ? "deck" : "discard");
         m.complete(result(Number(!!source)));
+        break;
+      }
+      case "bench_opponent_hand_basics":
+      case "inspect_discard_opponent_supporters": {
+        if (!prompt) {
+          m.complete(result(0));
+          break;
+        }
+        if (d?.kind !== "select_cards") throw Error("inspection confirmation required");
+        const rival = s.players[other(seat)];
+        const cards = d.cards.map(
+          (ref) => rival.hand[prompt.candidates!.findIndex((c) => c.searchRef === ref)]!,
+        );
+        m.complete(
+          result(m.resolveInspectedHand(cards, n.kind === "bench_opponent_hand_basics"), {
+            selectedCards: cards,
+          }),
+        );
         break;
       }
       case "shuffle_opponent_hand_cards": {
@@ -286,7 +393,14 @@ export function resolve(m: Mutation, answer?: Decision) {
           const ids = d.cards.map(
             (ref) => p.deck[prompt!.candidates!.findIndex((c) => c.searchRef === ref)]!,
           );
-          if (ids.length) m.prepareEnergy(ids);
+          if (ids.length && n.toSource) {
+            const host = board(p).findIndex((e) => top(e) === f.sourceCards[0]);
+            if (host < 0 || !n.lookTop) throw Error("invalid top energy source");
+            m.prepareEnergy(ids);
+            m.attachNextEnergy(host, true);
+            const drawn = m.takeRemainingTop(n.lookTop - ids.length);
+            m.complete(result(ids.length + drawn, { selectedCards: ids }));
+          } else if (ids.length) m.prepareEnergy(ids);
           else {
             const drawn = n.lookTop ? m.takeRemainingTop(n.lookTop) : 0;
             m.complete(result(drawn));

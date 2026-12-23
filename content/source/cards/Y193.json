@@ -1,0 +1,35 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y193",
+      "printId": 22014,
+      "setCode": "CSVH6C",
+      "collectorNumber": "031/054",
+      "text": "选择自己场上的宝可梦身上附着的1个基本能量，转附于自己的其他宝可梦身上。\n在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "Y193",
+      "printId": 4331,
+      "setCode": "CS1DC",
+      "collectorNumber": "165/207",
+      "text": "选择附着于自己场上宝可梦身上的1个基本能量，转附于自己其他宝可梦身上。\n在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y193",
+        "definitionId": "T0304.4",
+        "name": "能量转移",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "move_basic_energy"
+          }
+        ]
+      }
+    }
+  ]
+}

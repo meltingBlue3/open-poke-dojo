@@ -77,6 +77,15 @@ export function project(s: MatchState, o: ObserverRole) {
       prizes: p.prizes.map(
         (x) => !!x.card || (hidden?.seat === a && hidden.slots.includes(x.slot)),
       ),
+      faceUpPrizes: p.prizes.map((x) => {
+        const id =
+          x.faceUp && x.card
+            ? x.card
+            : hidden?.seat === a
+              ? hidden.faceUp?.find((v) => v.slot === x.slot)?.card
+              : null;
+        return id ? print(id) : null;
+      }),
       discard: p.discard.map(print),
       lostZone: p.lostZone.map(print),
       attached: p.attached,
@@ -133,7 +142,11 @@ export function project(s: MatchState, o: ObserverRole) {
     if (prompt.kind === "select_target" && step && frame) {
       if (prompt.reason === "attach_energy" && frame.pendingEnergy && seat === frame.controller) {
         const { cards, next } = frame.pendingEnergy;
-        if (step.kind !== "attach_deck_energy" || !step.sameHost || cards.length === 1)
+        if (
+          (step.kind !== "attach_deck_energy" && step.kind !== "attach_effect_energy") ||
+          !step.sameHost ||
+          cards.length === 1
+        )
           meta.energyPrint = print(cards[next]!);
       }
       if (prompt.targetSeat) meta.targetSeat = prompt.targetSeat;

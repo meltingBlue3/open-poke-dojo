@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y354",
+      "printId": 2851,
+      "setCode": "CSM2bC",
+      "collectorNumber": "131/150",
+      "text": "将自己牌库中的1张「宝可梦GX」，在给对手看过之后，加入手牌。并重洗牌库。\n在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y354",
+        "definitionId": "T0371",
+        "name": "贵重球",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "search_deck",
+            "filter": "gx_pokemon",
+            "max": 1,
+            "reveal": true
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
+      }
+    }
+  ]
+}

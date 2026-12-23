@@ -1,0 +1,60 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P806",
+      "printId": 3415,
+      "setCode": "CSM2.5C",
+      "collectorNumber": "009/061",
+      "slotText": {
+        "E3861": "将自己的1张反面朝上的奖赏卡翻为正面。如果该卡牌是【火】能量的话，则追加造成50点伤害。（在对战结束前，一直保持正面朝上状态。）",
+        "E3874": "将自己手牌中任意数量的【火】能量放于弃牌区，造成其张数×50点伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P806",
+        "definitionId": "P806.v1",
+        "name": "砰头小丑",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 120,
+        "attribute": 2,
+        "weakness": {
+          "attribute": 3,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E3861",
+            "name": "火源",
+            "cost": [2],
+            "damage": 10,
+            "prizeOrEnergyDamage": {
+              "kind": "reveal_prize",
+              "attribute": 2,
+              "per": 50
+            }
+          },
+          {
+            "id": "E3874",
+            "name": "火球杂耍",
+            "cost": [2, 2, 2],
+            "damage": 0,
+            "prizeOrEnergyDamage": {
+              "kind": "discard_hand_energy",
+              "attribute": 2,
+              "per": 50
+            }
+          }
+        ],
+        "ruleTags": ["ultra_beast"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y386",
+      "printId": 3194,
+      "setCode": "CSM2cC",
+      "collectorNumber": "147/150",
+      "text": "双方玩家，每次在自己的回合有1次机会，可将自己的1张手牌，放于弃牌区。在这种情况下，将自己牌库中最多2张【火】能量，在给对手看过之后，加入手牌。并重洗牌库。\n在自己的回合只可以将1张竞技场卡放到战斗区旁。如果有别的名称的竞技场卡被放入场上，则将此卡放入弃牌区。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y386",
+        "definitionId": "T0685",
+        "name": "巨大炉灶",
+        "category": "trainer",
+        "subtype": "stadium",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "pay_discard_cost",
+            "count": 1
+          },
+          {
+            "kind": "conditional",
+            "condition": "has_deck",
+            "then": [
+              {
+                "kind": "search_deck",
+                "filter": "fire_energy",
+                "max": 2,
+                "reveal": true
+              },
+              {
+                "kind": "shuffle_deck"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

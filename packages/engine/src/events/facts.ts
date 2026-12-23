@@ -49,6 +49,7 @@ export type RuleEvent =
       effect: "heal" | "nightmare";
     }
   | { type: "attachBatch"; seat: SeatId; target: InPlayEntityId; members: CardInstanceId[] }
+  | { type: "prizeFaceUp" | "prizeDiscarded"; seat: SeatId; slot: number; card: CardInstanceId }
   | { type: "prizeSwap"; seat: SeatId; i: number; j: number }
   | {
       type: "prizesShuffled";
@@ -77,6 +78,7 @@ export type RuleEvent =
       seat: SeatId;
       cards: CardInstanceId[];
     }
+  | { type: "handCardsBenched"; seat: SeatId; cards: CardInstanceId[] }
   | { type: "handCardsReturned"; seat: SeatId; cards: CardInstanceId[] }
   | { type: "deckShuffled" | "switched" | "handDeckTopSwapped"; seat: SeatId }
   | {

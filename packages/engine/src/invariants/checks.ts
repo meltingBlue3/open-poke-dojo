@@ -21,6 +21,13 @@ import { energyAttribute, effectEnergyHosts, effectEnergyMatch } from "../choice
 function validPrivateSelection(s: MatchState, f: ResolutionFrame) {
   const n = f.nodes[f.stepIndex];
   if (
+    f.burstPrize &&
+    (n?.kind !== "discard_prize_attach_energy" ||
+      !s.players[f.controller].prizes.some((x) => x.faceUp && x.card === f.burstPrize) ||
+      definition(s, f.burstPrize).category !== "energy")
+  )
+    return false;
+  if (
     f.inspected !== undefined &&
     (n?.kind !== "shuffle_opponent_hand_card" ||
       !s.players[other(f.controller)].hand.includes(f.inspected))
@@ -75,6 +82,7 @@ function validPrivateSelection(s: MatchState, f: ResolutionFrame) {
   }
   return (
     n?.kind === "attach_deck_energy" &&
+    !n.toSource &&
     Number.isSafeInteger(next) &&
     next >= 0 &&
     next < cards.length &&
@@ -279,7 +287,9 @@ export function checkInvariants(s: MatchState) {
         const i = earned.findIndex((x) => x.knockoutId === e.knockoutId && x.seat === e.seat);
         const taken = events
           .slice(0, index)
-          .filter((x) => x.type === "prize" && x.seat === e.seat).length;
+          .filter(
+            (x) => (x.type === "prize" || x.type === "prizeDiscarded") && x.seat === e.seat,
+          ).length;
         check(
           "I07",
           i >= 0 && earned.filter((x) => x.seat === e.seat).length > 6 - taken,
@@ -439,12 +449,24 @@ export function checkInvariants(s: MatchState) {
       const placed = events.filter((e) => e.type === "prizesPlaced").filter((e) => e.seat === a);
       const assigned = [...(placed[0]?.cards ?? [])];
       const emptied = new Set<number>();
+      const faceUp = new Set<number>();
       const shuffles = s.random.records.flatMap((r, i) =>
         r.purpose === "shuffle-prizes-" + a ? [i] : [],
       );
       for (const [index, event] of events.entries()) {
         if (!("seat" in event) || event.seat !== a) continue;
-        if (event.type === "prize") {
+        if (event.type === "prizeFaceUp") {
+          check(
+            "I07",
+            assigned[event.slot] === event.card &&
+              !emptied.has(event.slot) &&
+              !faceUp.has(event.slot),
+            "newly exposed Prize",
+          );
+          faceUp.add(event.slot);
+        }
+        if (event.type === "prize" || event.type === "prizeDiscarded") {
+          faceUp.delete(event.slot);
           check(
             "I07",
             assigned[event.slot] === event.card && !emptied.has(event.slot),
@@ -452,9 +474,17 @@ export function checkInvariants(s: MatchState) {
           );
           emptied.add(event.slot);
         }
-        if (event.type === "prizeSwap")
+        if (event.type === "prizeSwap") {
           [assigned[event.i], assigned[event.j]] = [assigned[event.j]!, assigned[event.i]!];
+          const left = faceUp.has(event.i),
+            right = faceUp.has(event.j);
+          faceUp.delete(event.i);
+          faceUp.delete(event.j);
+          if (left) faceUp.add(event.j);
+          if (right) faceUp.add(event.i);
+        }
         if (event.type === "prizesShuffled") {
+          faceUp.clear();
           const { slots, exchange, randomIndex } = event;
           const order = s.random.records[randomIndex]?.result;
           const available = assigned.flatMap((_, i) => (emptied.has(i) ? [] : [i]));
@@ -524,8 +554,8 @@ export function checkInvariants(s: MatchState) {
           p.prizes.every(
             (x, i) =>
               x.slot === i &&
-              taken.filter((e) => e.type === "prize" && e.slot === i).length ===
-                (x.card || reset ? 0 : 1),
+              faceUp.has(i) === !!x.faceUp &&
+              emptied.has(i) === (!x.card && !reset),
           ),
         a + " prize history",
       );
@@ -576,6 +606,7 @@ export function checkInvariants(s: MatchState) {
                   (e.type === "handPlayed" ||
                     e.type === "handDeckTopSwapped" ||
                     e.type === "handCardsReturned" ||
+                    e.type === "handCardsBenched" ||
                     e.type === "attach" ||
                     e.type === "trainerUsed" ||
                     (e.type === "trainerCheck" && !e.passed)),

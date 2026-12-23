@@ -75,7 +75,12 @@ export interface Progress {
   supporter?: string;
   ending?: "attack" | "supporter" | "ability" | "pass";
   interrupted?: Task;
-  concealed?: { seat: SeatId; slots: number[]; handCount: number };
+  concealed?: {
+    seat: SeatId;
+    slots: number[];
+    handCount: number;
+    faceUp?: { slot: number; card: CardInstanceId }[];
+  };
   bonusDepth?: number;
   endTurn?: boolean | "ability";
 }

@@ -1,0 +1,71 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P385",
+      "printId": 177,
+      "setCode": "CSM1aC",
+      "collectorNumber": "077/151",
+      "slotText": {
+        "F0825": "如果这只宝可梦在战斗场上的话，则在自己的回合可以使用1次。\n查看自己牌库上方5张卡牌。将其中1张训练家，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。然后，使这只宝可梦陷入【睡眠】状态。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P385",
+        "definitionId": "P385.v1",
+        "name": "基拉祈",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 70,
+        "attribute": 8,
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 5,
+          "amount": 20
+        },
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0825",
+            "name": "许愿星",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "look_top",
+                  "count": 5,
+                  "pickCount": 1,
+                  "filter": "trainer",
+                  "remainderDestination": "deck_shuffle"
+                },
+                {
+                  "kind": "condition",
+                  "side": "self",
+                  "spec": {
+                    "kind": "sleep"
+                  }
+                }
+              ],
+              "position": "active"
+            },
+            "quota": "entity"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D0021",
+            "name": "巴掌",
+            "cost": [8, 11],
+            "damage": 30
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -100,9 +100,13 @@ export function BattlePiles({
 export function BattlePrizeTrack({
   prizes,
   prizeW,
+  faceUpPrizes,
+  catalog,
   backId,
 }: {
   prizes: readonly boolean[];
+  faceUpPrizes?: readonly (number | null)[] | undefined;
+  catalog: BattleCatalog;
   prizeW: number;
   backId: string;
 }) {
@@ -110,7 +114,12 @@ export function BattlePrizeTrack({
     <div className="table-prizes" data-count={prizes.filter(Boolean).length}>
       {prizes.map((has, idx) => (
         <div className="prize-slot" key={idx} style={{ width: prizeW, aspectRatio: "1 / 1.3967" }}>
-          {has && <TableBack backId={backId} width={prizeW} />}
+          {has &&
+            (faceUpPrizes?.[idx] && catalog[faceUpPrizes[idx]!] ? (
+              <CardFace card={catalog[faceUpPrizes[idx]!]!} width={prizeW} density="micro" />
+            ) : (
+              <TableBack backId={backId} width={prizeW} />
+            ))}
         </div>
       ))}
     </div>

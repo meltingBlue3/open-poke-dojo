@@ -1,0 +1,86 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y238",
+      "printId": 1446,
+      "setCode": "CSM1.5C",
+      "collectorNumber": "003/060",
+      "text": "当宝可梦GX【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E2364": "使对手的战斗宝可梦陷入【灼伤】和【混乱】状态。",
+        "E1977": "将附着于自己场上宝可梦身上的任意数量的【火】能量放于放逐区，造成其张数×50点伤害。",
+        "E2400": "将自己的1张奖赏卡放于弃牌区，如果该奖赏卡是能量的话，则将其附着于自己的宝可梦身上。[对战中，己方的GX招式只能使用1次。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y238",
+        "definitionId": "Y238.v1",
+        "name": "砰头小丑GX",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 180,
+        "attribute": 2,
+        "weakness": {
+          "attribute": 3,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2364",
+            "name": "炸裂燃烧",
+            "cost": [2],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "condition",
+                "side": "opponent",
+                "spec": {
+                  "kind": "burn"
+                }
+              },
+              {
+                "kind": "condition",
+                "side": "opponent",
+                "spec": {
+                  "kind": "confusion"
+                }
+              }
+            ]
+          },
+          {
+            "id": "E1977",
+            "name": "惊爆大头",
+            "cost": [2, 2],
+            "damage": 0,
+            "prizeOrEnergyDamage": {
+              "kind": "lost_board_energy",
+              "attribute": 2,
+              "per": 50
+            }
+          },
+          {
+            "id": "E2400",
+            "name": "爆破GX",
+            "cost": [2],
+            "damage": 0,
+            "powerKind": "gx",
+            "a5Effect": [
+              {
+                "kind": "discard_prize_attach_energy"
+              }
+            ]
+          }
+        ],
+        "ruleTags": ["GX", "ultra_beast"],
+        "prizes": 2
+      }
+    }
+  ]
+}

@@ -419,37 +419,42 @@ export function GenericPromptModal({
                 className="prompt-option-btn"
               >
                 {prompt.attackNames?.[idx] ??
-                  (prompt.reason === "blind_hand"
-                    ? "手牌 " + (Number(opt) + 1)
-                    : prompt.reason === "additional_discard_cost"
-                      ? Number(opt) === 1
-                        ? "支付额外费用"
-                        : "不支付额外费用"
-                      : prompt.reason === "optional_named_ability" ||
-                          prompt.reason === "optional_energy" ||
-                          prompt.reason === "optional_search"
-                        ? idx
-                          ? "发动特性"
-                          : "不发动"
-                        : prompt.reason === "optional_stadium_discard"
+                  (prompt.reason === "recover_hand_or_deck"
+                    ? Number(opt) === 0
+                      ? "将 1 张宝可梦加入手牌"
+                      : "将 3 张宝可梦洗回牌库（不足时全部）"
+                    : prompt.reason === "blind_hand"
+                      ? "手牌 " + (Number(opt) + 1)
+                      : prompt.reason === "additional_discard_cost"
+                        ? Number(opt) === 1
+                          ? "支付额外费用"
+                          : "不支付额外费用"
+                        : prompt.reason === "optional_named_ability" ||
+                            prompt.reason === "optional_inspect_bench" ||
+                            prompt.reason === "optional_energy" ||
+                            prompt.reason === "optional_search"
                           ? idx
-                            ? stadiumName
-                              ? `弃置「${stadiumName}」`
-                              : "弃置竞技场"
-                            : stadiumName
-                              ? `保留「${stadiumName}」`
-                              : "保留竞技场"
-                          : prompt.reason === "optional_shuffle_source"
+                            ? "发动特性"
+                            : "不发动"
+                          : prompt.reason === "optional_stadium_discard"
                             ? idx
-                              ? "洗回牌库"
-                              : "留在场上"
-                            : prompt.reason === "counter_count"
-                              ? `移动 ${opt} 个`
-                              : String(opt) === "decline"
-                                ? "不发动 / 保持原状"
-                                : String(opt) === "reroll"
-                                  ? "发动重掷"
-                                  : `选项 ${idx + 1}（${String(opt)}）`)}
+                              ? stadiumName
+                                ? `弃置「${stadiumName}」`
+                                : "弃置竞技场"
+                              : stadiumName
+                                ? `保留「${stadiumName}」`
+                                : "保留竞技场"
+                            : prompt.reason === "optional_shuffle_source"
+                              ? idx
+                                ? "洗回牌库"
+                                : "留在场上"
+                              : prompt.reason === "counter_count"
+                                ? `移动 ${opt} 个`
+                                : String(opt) === "decline"
+                                  ? "不发动 / 保持原状"
+                                  : String(opt) === "reroll"
+                                    ? "发动重掷"
+                                    : `选项 ${idx + 1}（${String(opt)}）`)}
               </button>
             ))}
           </div>

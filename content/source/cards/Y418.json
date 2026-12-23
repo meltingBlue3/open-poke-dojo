@@ -1,0 +1,81 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y418",
+      "printId": 3427,
+      "setCode": "CSM2.5C",
+      "collectorNumber": "021/061",
+      "text": "当宝可梦GX【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E2016": "将这只宝可梦与备战宝可梦互换。[对战中，己方的GX招式只能使用1次。]",
+        "F0351": "在上一个对手的回合，如果自己的宝可梦【昏厥】的话，则在自己的回合可以使用1次。从自己的牌库上方抽取3张卡牌。如果在这个回合，已经使用了其他的「供奉之舞」了的话，则无法使用这个特性。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y418",
+        "definitionId": "Y418.v1",
+        "name": "花舞鸟GX",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 170,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 20
+        },
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0351",
+            "name": "供奉之舞",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "draw_cards",
+                  "count": 3
+                }
+              ],
+              "afterOpponentKnockout": true
+            },
+            "quota": {
+              "group": "DanceOfTribute"
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D0418",
+            "name": "锐利之羽",
+            "cost": [5, 11, 11],
+            "damage": 80
+          },
+          {
+            "id": "E2016",
+            "name": "折返瞬击GX",
+            "cost": [5, 11, 11],
+            "damage": 100,
+            "powerKind": "gx",
+            "a5Effect": [
+              {
+                "kind": "switch_active",
+                "side": "self",
+                "target": "bench"
+              }
+            ]
+          }
+        ],
+        "ruleTags": ["GX"],
+        "prizes": 2
+      }
+    }
+  ]
+}

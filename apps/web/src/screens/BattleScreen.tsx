@@ -665,7 +665,13 @@ export function BattleScreen() {
             )}
           </div>
 
-          <BattlePrizeTrack prizes={oppPlayer.prizes} prizeW={prizeW} backId={opponentBack} />
+          <BattlePrizeTrack
+            catalog={catalog}
+            faceUpPrizes={oppPlayer.faceUpPrizes}
+            prizes={oppPlayer.prizes}
+            prizeW={prizeW}
+            backId={opponentBack}
+          />
         </div>
 
         <BattleCenterSeam
@@ -709,6 +715,8 @@ export function BattleScreen() {
           )}
 
           <BattlePrizeTrack
+            catalog={catalog}
+            faceUpPrizes={selfPlayer.faceUpPrizes}
             prizes={selfPlayer.prizes}
             prizeW={prizeW}
             backId={account.cosmetics.cardBackId}

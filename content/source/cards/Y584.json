@@ -1,0 +1,72 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y584",
+      "printId": 5223,
+      "setCode": "CS1.5C",
+      "collectorNumber": "040/055",
+      "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E2998": "选择自己牌库中任意卡牌最多2张，加入手牌。并重洗牌库。",
+        "E1736": "将附着于这只宝可梦身上的所有能量放于弃牌区，给对手的1只宝可梦，造成160点伤害。[备战宝可梦不计算弱点、抗性。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y584",
+        "definitionId": "Y584.v1",
+        "name": "古月鸟V",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 200,
+        "attribute": 11,
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2998",
+            "name": "鸟嘴捕捉",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "search_deck",
+                "max": 2,
+                "upTo": true,
+                "reveal": false
+              },
+              {
+                "kind": "shuffle_deck"
+              }
+            ]
+          },
+          {
+            "id": "E1736",
+            "name": "喷吐射击",
+            "cost": [11, 11, 11],
+            "damage": 160,
+            "damageTarget": "any_opponent",
+            "a5Effect": [
+              {
+                "kind": "discard_all_self_energy"
+              }
+            ]
+          }
+        ],
+        "ruleTags": ["V"],
+        "prizes": 2
+      }
+    }
+  ]
+}

@@ -30,7 +30,7 @@ pnpm card-content play --input content/packages/sample-1.json
 随仓[规则](../../content/source/cards)、[赛制](../../content/source/formats)与[预组](../../content/source/presets)生成多赛制统一包。当前标准 3 套、无畏太晶 CSV3C 2 套不变；另有[碧海暗影历史练习](#historic-df)的洛奇亚与汇流梦幻。不同历史环境保持独立。
 
 ```powershell
-$package = "content/packages/cn-multi-7.3-c.json"
+$package = "content/packages/cn-multi-7.3-d.json"
 pnpm card-content build --input content/source --out $package
 pnpm card-content check --input $package
 foreach ($seed in 1, 42, 72, 2026) {
@@ -50,7 +50,7 @@ foreach ($seed in 1, 42, 72, 2026) {
 新建本地开发库时只应用 `0000_initial.sql` 和 `0001_content_packages.sql`。旧演练库与新迁移历史不兼容，请使用空库或新的 `PGLITE_DATA_DIR`。不设置数据库连接和数据目录时使用进程内临时库。需要跨进程保留对局时指定持久目录或独立 PostgreSQL 数据库。
 
 ```powershell
-$env:OPD_CONTENT_PACKAGE = (Resolve-Path content/packages/cn-multi-7.3-c.json).Path
+$env:OPD_CONTENT_PACKAGE = (Resolve-Path content/packages/cn-multi-7.3-d.json).Path
 pnpm --filter @open-poke-dojo/server start
 ```
 
@@ -102,5 +102,13 @@ pnpm card-content inspect-source --store $store --confirmed-batch $batchId --man
 在卡组导入或双边试牌选择「九彩汇聚 · TAG TEAM 历史练习（含复刻）」。同一模拟交换两座位：
 
 ```sh
-pnpm card-content play --input content/packages/cn-multi-7.3-c.json --a dark-mewtwo-historic --b shadow-rider-historic --seed 42
+pnpm card-content play --input content/packages/cn-multi-7.3-d.json --a dark-mewtwo-historic --b shadow-rider-historic --seed 42
+```
+
+### 对练砰头小丑与 ADPZ
+
+在卡组导入或双边试牌选择「剑盾早期 · 砰头小丑与 ADPZ 历史练习（含复刻）」。两份原表独立于九彩汇聚赛制；参见[日期、禁卡与印刷见证](../explanation/blacephalon-adpz.md)。
+
+```sh
+pnpm card-content play --input content/packages/cn-multi-7.3-d.json --a blacephalon-historic --b adpz-historic --seed 42
 ```

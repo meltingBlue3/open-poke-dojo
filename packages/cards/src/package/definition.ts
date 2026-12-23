@@ -49,6 +49,7 @@ const modifier = z.strictObject({
     "cannot_attach_special_energy",
     "cannot_play_item",
     "extra_prize",
+    "attack_damage_prize",
     "zero_prize",
   ]),
   scope: z.enum(["entity", "seat", "global", "active", "bench"]),
@@ -59,6 +60,7 @@ const modifier = z.strictObject({
     "until_end_of_opponent_next_turn",
     "until_end_of_next_turn_of",
     "until_attack_end",
+    "until_match_end",
   ]),
   value: z.number().int().safe(),
   nextTurnOf: z.enum(["A", "B"]).optional(),
@@ -86,9 +88,12 @@ const filter = z.enum([
   ...searchBuckets,
   "pokemon",
   "tag_team",
+  "ultra_beast",
+  "fire_energy",
   "distinct_pokemon_types",
   "trainer",
   "basic_energy",
+  "gx_pokemon",
   "basic_pokemon",
   "no_rule_pokemon",
 ]);
@@ -98,6 +103,8 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
       kind: z.enum([
         "force_tails",
         "discard_energy",
+        "discard_prize_attach_energy",
+        "discard_all_self_energy",
         "reset_prizes",
         "restore_prizes",
         "transfer_energy",
@@ -113,7 +120,6 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
         "clear_poison",
         "clear_conditions",
         "return_bench",
-        "return_pokemon",
         "extra_turn",
         "heal_all",
         "shuffle_deck",
@@ -122,12 +128,16 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
         "lock_attack",
         "shuffle_source",
         "shuffle_opponent_hand_card",
+        "bench_opponent_hand_basics",
+        "inspect_discard_opponent_supporters",
         "knock_out_source",
         "knock_out_opponent",
         "swap_hand_deck_top",
       ]),
     }),
-    z.strictObject({ kind: z.literal("move_basic_energy"), attribute: energy }),
+    z.strictObject({ kind: z.literal("return_pokemon"), excludeVAndGX: flag }),
+    z.strictObject({ kind: z.literal("move_basic_energy"), attribute: energy.optional() }),
+    z.strictObject({ kind: z.literal("heal_bench"), count: count.max(8) }),
     z.strictObject({ kind: z.literal("prize_swap"), i: natural.max(5), j: natural.max(5) }),
     z.strictObject({ kind: z.literal("exchange_prize"), filter: z.literal("basic_pokemon") }),
     z.strictObject({ kind: z.literal("discard_energy_units"), count: count.max(60) }),
@@ -145,6 +155,7 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
       attribute: energy.optional(),
       target: z.enum(["source", "bench", "board", "iteration"]),
       hostAttribute: energy.optional(),
+      sameHost: flag,
       anyEnergy: flag,
       optional: flag,
     }),
@@ -213,7 +224,7 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
     }),
     z.strictObject({
       kind: z.enum(["pay_discard_cost", "pay_lost_zone_cost"]),
-      filter: z.enum(["energy", "item"]).optional(),
+      filter: z.enum(["energy", "fire_energy", "item"]).optional(),
       count,
     }),
     z.strictObject({
@@ -227,6 +238,7 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
     }),
     z.strictObject({
       kind: z.literal("remove_field_card"),
+      max: count.max(2).optional(),
       targets: z
         .enum(["pokemon_tool", "stadium"])
         .array()
@@ -255,8 +267,8 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
       kind: z.literal("look_top"),
       count,
       pickCount: count.optional(),
-      filter: z.enum(["supporter", "item"]).optional(),
-      remainderDestination: z.enum(["bottom", "deck_shuffle", "lost_zone"]).optional(),
+      filter: z.enum(["supporter", "item", "trainer"]).optional(),
+      remainderDestination: z.enum(["bottom", "deck_shuffle", "lost_zone", "discard"]).optional(),
     }),
     z.strictObject({
       kind: z.literal("attach_deck_energy"),
@@ -265,6 +277,7 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
       namePrefix: name.optional(),
       distinctAttributes: flag,
       lookTop: count.max(60).optional(),
+      toSource: flag,
       specialOnly: flag,
       anyEnergy: flag,
       sameHost: flag,
@@ -276,6 +289,8 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
     z.strictObject({ kind: z.literal("evolve_from_deck"), trait: tag }),
     z.strictObject({
       kind: z.literal("search_deck"),
+      secondPlayersFirstTurnMax: count.max(3).optional(),
+      upTo: flag,
       namePrefix: name.optional(),
       max: count.optional(),
       filter: z
@@ -310,6 +325,7 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
       kind: z.literal("recover_discard"),
       excludeSourceName: flag,
       excludePaidCards: flag,
+      exact: flag,
       filters: filter.array().min(1).optional(),
       buckets: z
         .strictObject({
@@ -321,7 +337,7 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
         .max(3)
         .refine((xs) => new Set(xs.map((b) => b.filter)).size === xs.length)
         .optional(),
-      destination: z.enum(["hand", "deck"]),
+      destination: z.enum(["hand", "deck", "deck_top"]),
       max: count.optional(),
     }),
     z.strictObject({
@@ -329,6 +345,7 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
       side,
       target: z.enum(["active", "bench"]),
       chooser: side.optional(),
+      benchTraits: tag.array().min(1).optional(),
       basicOnly: flag,
       healOutgoing: count.multipleOf(10).optional(),
     }),
@@ -377,12 +394,26 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
     }
     if (n.kind === "attach_effect_energy")
       return (
+        (!n.sameHost || (n.target === "board" && !n.anyEnergy && n.attribute !== undefined)) &&
         (n.min === undefined || n.min <= n.max) &&
         (!n.anyEnergy || (n.zone === "discard" && n.attribute === undefined))
       );
     if (n.kind === "allocate_damage_counters" && n.fixedPerTarget)
       return !!n.perTarget && n.total % n.perTarget === 0;
+    if (
+      n.kind === "modifier" &&
+      (n.modifier.duration === "until_match_end" || n.modifier.kind === "attack_damage_prize")
+    )
+      return (
+        n.side === "self" &&
+        n.modifier.scope === "seat" &&
+        n.modifier.duration === "until_match_end" &&
+        (n.modifier.kind === "damage_out" || n.modifier.kind === "attack_damage_prize") &&
+        n.modifier.filter?.opponentActiveOnly === true &&
+        n.modifier.value > 0
+      );
     if (n.kind === "look_top") return (n.pickCount ?? 1) <= n.count;
+    if (n.kind === "switch_active" && n.benchTraits && n.target !== "bench") return false;
     if (n.kind === "switch_active" && (n.basicOnly || n.healOutgoing))
       return n.side === "self" && n.target === "active";
     if (n.kind === "recover_discard")
@@ -390,6 +421,7 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
     if (n.kind === "attach_deck_energy")
       return (
         (!n.lookTop || n.max <= n.lookTop) &&
+        (!n.toSource || (!!n.lookTop && !n.distinctTargets && !n.hostTrait && !n.namePrefix)) &&
         (!n.distinctAttributes || n.attribute === undefined) &&
         !(n.specialOnly && n.anyEnergy) &&
         !(n.sameHost && n.distinctTargets) &&
@@ -398,6 +430,8 @@ const node: z.ZodType<EffectNode> = z.lazy(() => {
         (!n.energyName || !!(n.specialOnly || n.anyEnergy))
       );
     if (n.kind !== "search_deck") return true;
+    if (n.secondPlayersFirstTurnMax !== undefined && (n.filter !== "basic_energy" || n.max !== 1))
+      return false;
     if (n.namePrefix && n.filter !== "pokemon") return false;
     if ((n.filter === "bench_named") !== (n.name !== undefined)) return false;
     if ((n.filter === "basic_pokemon_or_energy") !== (n.attribute !== undefined)) return false;
@@ -417,8 +451,12 @@ const ability = z
     powerKind,
     knockoutCounters: count.optional(),
     removeWeaknessForAttribute: energy.optional(),
+    damageAura: z.strictObject({ attribute: energy, amount: count.multipleOf(10) }).optional(),
     damageReduction: z
-      .strictObject({ trait: tag, amount: count.multipleOf(10), nonStacking: flag })
+      .union([
+        z.strictObject({ trait: tag, amount: count.multipleOf(10), nonStacking: flag }),
+        z.strictObject({ selfOnly: z.literal(true), amount: count.multipleOf(10) }),
+      ])
       .optional(),
     weaknessOverride: z
       .strictObject({ targetAttribute: energy, attribute: energy, factor: count })
@@ -483,6 +521,7 @@ const ability = z
       x.knockoutCounters !== undefined ||
       x.removeWeaknessForAttribute !== undefined ||
       x.damageReduction !== undefined ||
+      x.damageAura !== undefined ||
       x.activation !== undefined ||
       x.rule !== undefined ||
       x.mechanic !== undefined ||
@@ -494,6 +533,15 @@ const ability = z
   );
 const attack = z
   .strictObject({
+    prizeOrEnergyDamage: z
+      .strictObject({
+        kind: z.enum(["reveal_prize", "discard_hand_energy", "lost_board_energy"]),
+        attribute: energy,
+        per: count.multipleOf(10),
+      })
+      .optional(),
+    altCostIfOpponentTrait: z.strictObject({ trait: tag, cost: energy.array().min(1) }).optional(),
+    ignoreResistance: flag,
     copyOpponentAttack: flag,
     copyOwnBenchAttack: tag.optional(),
     minLostZone: count.max(60).optional(),
@@ -530,7 +578,9 @@ const attack = z
           kind: z.enum([
             "self_counters",
             "both_benches",
+            "opponent_bench",
             "opponent_energy",
+            "both_active_energy",
             "opponent_taken_prizes",
           ]),
           per: count,
@@ -570,6 +620,21 @@ const attack = z
       (!move.benchDamageTraits || !!move.benchDamage) &&
       !(move.extraPrizeOnTraitKnockout && move.extraPrizeOnBasicKnockout),
     "Choose one damage targeting mode",
+  )
+  .refine(
+    (move) =>
+      !move.prizeOrEnergyDamage ||
+      !(
+        move.damageTarget ||
+        move.benchDamage ||
+        move.rpsDamage ||
+        move.damageBonus ||
+        move.discardTopDamage ||
+        move.preDamageEffect ||
+        move.preDamageSwitch ||
+        move.failOnTails
+      ),
+    "Conflicting resource calculation",
   )
   .refine(
     (move) => !move.discardTopDamage || (!move.damageBonus && !move.rpsDamage && !move.damage),
@@ -624,10 +689,14 @@ const base = {
   forest: flag,
   burnLock: flag,
   retreatReduction: count.optional(),
+  retreatWhileImmobilized: flag,
   hpBonus: z.number().int().safe().optional(),
   hpBonusBasicOnly: flag,
   damageOut: z.number().int().safe().optional(),
   damageToActiveV: count.optional(),
+  damageToActiveTraits: z
+    .strictObject({ traits: tag.array().min(1), amount: count.multipleOf(10) })
+    .optional(),
   preserveOnEvolution: z
     .enum(["sleep", "poison", "burn", "confusion", "paralysis"])
     .array()
@@ -636,7 +705,14 @@ const base = {
   grantedAttacks: attack.array().optional(),
   discardAtTurnEnd: flag,
   stadiumRule: z
-    .enum(["expand", "shrink", "suppress_energy", "suppress_tools", "knockouts_to_lost"])
+    .enum([
+      "expand",
+      "shrink",
+      "suppress_energy",
+      "suppress_tools",
+      "knockouts_to_lost",
+      "discard_replacing_stadium",
+    ])
     .optional(),
   candy: flag,
 };
@@ -684,6 +760,7 @@ export const definition = z.discriminatedUnion("category", [
       "either_bench",
       "none",
     ]),
+    immuneToHandTrainerEffects: flag,
     pairPlayCount: z.literal(2).optional(),
     firstTurnOnly: flag,
     maxOpponentPrizes: count.max(6).optional(),

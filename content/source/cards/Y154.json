@@ -1,0 +1,28 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y154",
+      "printId": 884,
+      "setCode": "CSM1cC",
+      "collectorNumber": "129/151",
+      "text": "宝可梦道具可以附着在自己的宝可梦身上。每只宝可梦身上只可以附着1张宝可梦道具，并保持附加状态。\n身上放有这张卡牌的宝可梦所使用的招式，给对手战斗场上的「宝可梦GX・EX」造成的伤害「+30」。\n在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y154",
+        "definitionId": "T0512",
+        "name": "讲究头带",
+        "category": "trainer",
+        "subtype": "pokemon_tool",
+        "requires": "none",
+        "effect": [],
+        "damageToActiveTraits": {
+          "traits": ["EX", "GX"],
+          "amount": 30
+        }
+      }
+    }
+  ]
+}

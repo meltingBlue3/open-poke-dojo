@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y111",
+      "printId": 576,
+      "setCode": "CSM1bC",
+      "collectorNumber": "145/151",
+      "text": "双方玩家，在自己的回合有1次机会，可将自己牌库中的1张「究极异兽」，在给对手看过之后，加入手牌。在这种情况下，重洗牌库。\n在自己的回合只可以将1张竞技场卡放到战斗区旁。如果有别的名称的竞技场卡被放入场上，则将此卡放入弃牌区。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y111",
+        "definitionId": "T0717",
+        "name": "究极空间",
+        "category": "trainer",
+        "subtype": "stadium",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "search_deck",
+            "filter": "ultra_beast",
+            "max": 1,
+            "reveal": true
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
+      }
+    }
+  ]
+}

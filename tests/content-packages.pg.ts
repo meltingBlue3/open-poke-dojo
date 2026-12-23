@@ -480,3 +480,118 @@ test("TAG TEAM history resumes the exact private Tag Call choice on another Post
   expect(replay.result.winner).toBe("A");
   expect(JSON.stringify(replay)).not.toContain(tokenRef);
 });
+
+test("A–D historical practice restores Jirachi's private top-five choice from PostgreSQL without the historical package", async () => {
+  const provider = packageProvider(
+    readFileSync(new URL("../content/packages/cn-multi-7.3-d.json", import.meta.url)),
+  );
+  const one = await createDojoServer({
+    db: left,
+    provider,
+    nextMatchSeed: () => 232262,
+    timerConfig: { tickIntervalMs: 60000 },
+  });
+  let closed = false;
+  onTestFinished(async () => {
+    if (!closed) await one.close();
+  });
+  const { token } = await api(one)("auth/guest", {}, "POST", 201);
+  const client = api(one, token);
+  async function pick(id: string) {
+    const saved = await seedDeck(
+      client,
+      provider.presets.find((p) => p.id === id)!,
+    );
+    return { deckId: saved.id, revision: saved.revision };
+  }
+  const { matchId: id } = await client(
+    "matches/mirror",
+    {
+      A: await pick("blacephalon-historic"),
+      B: await pick("adpz-historic"),
+      format: "era-blacephalon-adpz-abcd",
+      catalogNamespace: "package",
+      contentVersion: provider.catalog.contentVersion,
+      requestId: randomUUID(),
+    },
+    "POST",
+    201,
+  );
+  const first = play(one, token, id);
+  const chooser = (await first.view("A")).prompt?.kind === "order" ? "A" : "B";
+  await first.act(chooser, { kind: "order", choice: chooser === "A" ? "first" : "second" });
+  for (const [seat, print] of [
+    ["A", 3415],
+    ["B", 177],
+  ] as const) {
+    const view = await first.view(seat);
+    const card = view.view.players[seat].hand!.find((c) => c.print === print);
+    expect(card).toBeDefined();
+    expect(view.prompt?.options).toContain(card!.ref);
+    await first.act(seat, { kind: "placement", active: card!.ref, bench: [] });
+  }
+  for (const seat of ["A", "B"] as const) {
+    if ((await first.view(seat)).prompt?.kind === "bonus")
+      await first.act(seat, { kind: "bonus", count: 0 });
+  }
+  await first.act("A", { kind: "pass" });
+  const issued = await first.act("B", { kind: "ability", target: 0, slot: "F0825" });
+  const before = await first.view("B");
+  const choice = before.prompt!;
+  expect(choice).toMatchObject({
+    kind: "select_cards",
+    zone: "deck",
+    filterDesc: "look_trainer",
+    min: 0,
+    max: 1,
+  });
+  expect(choice.candidates).toHaveLength(5);
+  const selected = choice.candidates!.find((c) => choice.options.includes(c.searchRef))!;
+  expect(selected).toBeDefined();
+  const privateRefs = choice.candidates!.map((c) => c.searchRef);
+  const opponentBefore = await client(first.path + "/view?as=A");
+  expect(opponentBefore.envelope.prompt).toBeNull();
+  expect(opponentBefore.envelope.view.players.B.hand).toBeNull();
+  expect(JSON.stringify(opponentBefore)).not.toMatch(
+    /candidates|searchRef|openingSnapshot|stateSnapshot/,
+  );
+  const privatePrints = choice
+    .candidates!.map((c) => c.print)
+    .filter((p) => !opponentBefore.faces[p]);
+  expect(privatePrints.length).toBeGreaterThan(0);
+
+  // Close the issuing host before recovery. The replacement has only the
+  // unrelated three-card sample package; the ongoing match owns frozen rules and faces.
+  await one.close();
+  closed = true;
+  const two = await host(right);
+  expect(two.provider.catalog.contentVersion).not.toBe(provider.catalog.contentVersion);
+  const cold = api(two, token),
+    resumed = play(two, token, id);
+  expect(await resumed.view("B")).toEqual(before);
+  const opponentAfter = await cold(first.path + "/view?as=A");
+  expect(opponentAfter.envelope).toEqual(opponentBefore.envelope);
+  expect(opponentAfter.faces).toEqual(opponentBefore.faces);
+  const own = await cold(first.path + "/view?as=B");
+  for (const print of privatePrints) expect(own.faces).toHaveProperty(String(print));
+  const rejected = await cold(first.path + "/commands?as=B", issued);
+  expect(rejected.status).toBe("idempotent_replay");
+  const picked = await resumed.act("B", { kind: "select_cards", cards: [selected.searchRef] });
+  const settled = await resumed.view("B");
+  expect(settled.prompt).toBeNull();
+  expect(settled.view.players.B.hand!.length).toBe(before.view.players.B.hand!.length + 1);
+  expect(settled.view.players.B.hand!.at(-1)?.print).toBe(selected.print);
+  expect(settled.view.players.B.active).toMatchObject({ conditions: { exclusive: "sleep" } });
+  const receipt = await cold(first.path + "/commands?as=B", picked);
+  expect(receipt.status).toBe("idempotent_replay");
+  expect(await resumed.view("B")).toEqual(settled);
+  const rival = await cold(first.path + "/view?as=A");
+  expect(rival.faces).toHaveProperty(String(selected.print)); // The selected Trainer is revealed.
+  for (const print of privatePrints.filter((p) => p !== selected.print))
+    expect(rival.faces).not.toHaveProperty(String(print));
+  for (const ref of privateRefs) expect(JSON.stringify(rival)).not.toContain(ref);
+  await cold(first.path + "/concede?as=A", {});
+  const replay = await cold(first.path + "/replay");
+  expect(replay.result.winner).toBe("B");
+  expect(JSON.stringify(replay)).not.toMatch(/searchRef|openingSnapshot|randomCursor/);
+});

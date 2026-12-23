@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y149",
+      "printId": 879,
+      "setCode": "CSM1cC",
+      "collectorNumber": "124/151",
+      "text": "查看自己牌库上方2张卡牌，将其中1张加入手牌。将剩余的卡牌放于弃牌区。\n在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y149",
+        "definitionId": "T0357",
+        "name": "越野自行车",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "look_top",
+            "count": 2,
+            "pickCount": 1,
+            "remainderDestination": "discard"
+          }
+        ]
+      }
+    }
+  ]
+}

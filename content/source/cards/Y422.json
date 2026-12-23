@@ -1,0 +1,95 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y422",
+      "printId": 3442,
+      "setCode": "CSM2.5C",
+      "collectorNumber": "036/061",
+      "text": "当TAG TEAM【昏厥】时，对手将拿取3张奖赏卡。",
+      "slotText": {
+        "E0762": "将自己牌库中最多3张基本能量，以任意方式附着于自己的宝可梦身上。并重洗牌库。",
+        "E0783": "在这场对战结束前，自己的所有宝可梦使用的招式，给对手的战斗宝可梦造成的伤害「+30」。如果追加附有1个【水】能量的话，则自己的所有宝可梦使用招式的伤害导致对手战斗宝可梦【昏厥】时，多拿取1张奖赏卡。[对战中，己方的GX招式只能使用1次。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y422",
+        "definitionId": "Y422.v1",
+        "name": "阿尔宙斯&帝牙卢卡&帕路奇亚GX",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 280,
+        "attribute": 10,
+        "weakness": {
+          "attribute": 9,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 3,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0762",
+            "name": "终极射线",
+            "cost": [3, 8, 11],
+            "damage": 150,
+            "a5Effect": [
+              {
+                "kind": "attach_deck_energy",
+                "max": 3
+              },
+              {
+                "kind": "shuffle_deck"
+              }
+            ]
+          },
+          {
+            "id": "E0783",
+            "name": "起源变更GX",
+            "cost": [8],
+            "damage": 0,
+            "powerKind": "gx",
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "damage_out",
+                  "scope": "seat",
+                  "duration": "until_match_end",
+                  "value": 30,
+                  "filter": {
+                    "opponentActiveOnly": true
+                  }
+                }
+              }
+            ],
+            "extraEnergyEffect": {
+              "cost": [3],
+              "effect": [
+                {
+                  "kind": "modifier",
+                  "side": "self",
+                  "modifier": {
+                    "kind": "attack_damage_prize",
+                    "scope": "seat",
+                    "duration": "until_match_end",
+                    "value": 1,
+                    "filter": {
+                      "opponentActiveOnly": true
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "ruleTags": ["GX", "tag_team"],
+        "prizes": 3
+      }
+    }
+  ]
+}
