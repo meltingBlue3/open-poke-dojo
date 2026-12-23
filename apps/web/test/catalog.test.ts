@@ -62,6 +62,9 @@ test("same print in different formats has independent effective facts, HUD and t
     const latest = structuredClone(scoped);
     latest[1]!.cards[209]!.name = "当前伊布";
     installCatalog(manifest, latest);
+    // A detached historical match keeps its exact face even if no catalog profile is loaded.
+    installCatalog(manifest);
+    expect(cardsForFormat("standard")[209]).toBeUndefined();
     expect(
       formatProjectedEvent(
         { type: "cardsRevealed", seat: "A", prints: [209] },

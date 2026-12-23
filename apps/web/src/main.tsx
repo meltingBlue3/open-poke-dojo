@@ -2,17 +2,15 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { setCardArtResolver } from "@open-poke-dojo/ui";
 import { apiClient } from "./services/apiClient";
-import { installCatalog } from "./services/catalog";
+import { installCatalog, setFormatCatalogLoader } from "./services/catalog";
 import { catalogImage } from "./cardImages";
 import "./index.css";
 
 async function boot(root: HTMLElement) {
   try {
     const manifest = await apiClient.catalog();
-    const scoped = await Promise.all(
-      manifest.formats.map((format) => apiClient.formatCatalog(format)),
-    );
-    installCatalog(manifest, scoped);
+    installCatalog(manifest);
+    setFormatCatalogLoader(apiClient.formatCatalog);
     if (import.meta.env.VITE_CARD_ART_ROOT || import.meta.env.VITE_CARD_ART_BASE_URL)
       setCardArtResolver(catalogImage);
     const { App } = await import("./App");

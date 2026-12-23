@@ -1,7 +1,7 @@
 import { PracticeStats } from "../components/PracticeStats";
 import { EmptyState } from "../components/EmptyState";
 import { useEffect, useState } from "react";
-import { catalog, cardsForFormat } from "../services/catalog";
+import { catalog } from "../services/catalog";
 import type { MatchMode } from "@open-poke-dojo/protocol";
 import {
   AVATAR_OPTIONS,
@@ -21,15 +21,12 @@ import {
   useDojoStore,
   type MatchHistoryRecord,
 } from "../services/dojoStore";
-import { useMatchHistoryQuery } from "../services/queries";
+import { useMatchHistoryQuery, useCatalogQuery } from "../services/queries";
 import { useIsMobile } from "../hooks/useViewport";
 import { modeLabel } from "../utils/deckHelpers";
 
 type ProfileSubTab = "card" | "history" | "cosmetics" | "settings";
 
-const [previewA, previewB] = Object.values(cardsForFormat(catalog.formats[0]!)).filter(
-  (card) => card.category === "pokemon",
-);
 export function ProfileScreen() {
   const isMobile = useIsMobile();
   const account = useDojoStore((s) => s.account);
@@ -45,6 +42,8 @@ export function ProfileScreen() {
 
   const entry = useDojoStore((s) => s.profileEntry);
   const [subTab, setSubTab] = useState<ProfileSubTab>(entry?.section ?? "card");
+  const preview = useCatalogQuery(catalog.formats[0]!, subTab === "cosmetics");
+  const [previewA, previewB] = (preview.data ?? []).filter((card) => card.category === "pokemon");
   const [editingNick, setEditingNick] = useState(false);
   const [nickDraft, setNickDraft] = useState(account.nickname);
   const [historyFilter, setHistoryFilter] = useState<"all" | MatchMode>("all");

@@ -1,3 +1,4 @@
+import { useCatalogQuery } from "../services/queries";
 import { useEffect, useRef, useState } from "react";
 import { isDeckList, parseDeckList, DeckListError } from "@open-poke-dojo/cards/client";
 import type { Format } from "@open-poke-dojo/cards/client";
@@ -20,6 +21,7 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
   const [name, setName] = useState("导入卡组");
   const [format, setFormat] = useState<Format>(catalog.formats[0]!);
   const [code, setCode] = useState("");
+  const profile = useCatalogQuery(format, open);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -44,7 +46,7 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
   const trimmedCode = code.trim();
   let hint = "",
     issue = "";
-  if (isDeckList(code)) {
+  if (profile.data && isDeckList(code)) {
     try {
       const result = parseDeckList(code, cardsForFormat(format), format);
       hint = [
@@ -55,7 +57,7 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
       issue = cause instanceof DeckListError ? cause.message : "卡表格式无效";
     }
   }
-  const canSubmit = !issue && !submitting && trimmedCode.length > 0;
+  const canSubmit = Boolean(profile.data && !issue && !submitting && trimmedCode.length > 0);
 
   const handleImport = async () => {
     if (!canSubmit) return;
@@ -161,6 +163,17 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
           }}
           placeholder="粘贴 OPD2-... 卡组代码或完整卡表"
         />
+        {!profile.data &&
+          (profile.isError ? (
+            <div role="alert">
+              无法加载所选赛制。
+              <button type="button" onClick={() => void profile.refetch()}>
+                重试
+              </button>
+            </div>
+          ) : (
+            <div role="status">正在加载所选赛制…</div>
+          ))}
         {error && (
           <div style={{ color: "var(--coral-d)", fontSize: 12, fontWeight: 700 }}>{error}</div>
         )}
