@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import {
   BASIC_ENERGY_ATTRIBUTE_BY_NAME,
   isWholeFieldSentinel,
+  parseAttackCost,
   readReviewedPrintIndex,
   type ConfirmedSource,
 } from "@open-poke-dojo/card-import";
@@ -10,6 +11,8 @@ import type {
   CardDefinition,
   EnergyAttributeCode,
 } from "@open-poke-dojo/engine";
+import { isDeepStrictEqual } from "node:util";
+import { vettedCorrections } from "./recipe-corrections.js";
 import { selectPrintIds } from "./inventory.js";
 
 type Mon = Extract<CardDefinition, { category: "pokemon" }>;
@@ -69,7 +72,9 @@ const listMetadata = new Set(
 type ReferenceIndex = ReturnType<typeof readReviewedPrintIndex>;
 let reference: ReferenceIndex | undefined;
 
-function extract({ archive: a, lineage: l, raw }: Evidence, index: ReferenceIndex) {
+function extract(source: ConfirmedSource, print: Evidence, index: ReferenceIndex) {
+  const { archive: a, lineage: l, raw } = print;
+  const corrections = vettedCorrections(source, print);
   const { printId, baseFacts: f, rawSlots } = a;
   const diagnostics: Diagnostic[] = [];
   const issue = (code: string, path: string) => diagnostics.push({ code, path });
@@ -82,6 +87,7 @@ function extract({ archive: a, lineage: l, raw }: Evidence, index: ReferenceInde
   const evidence = {
     printId,
     slots,
+    corrections: corrections.accepted,
     cleaningRulesVersion: l.cleaningRulesVersion,
     fieldPaths: [] as string[],
   };
@@ -98,10 +104,19 @@ function extract({ archive: a, lineage: l, raw }: Evidence, index: ReferenceInde
       ? a.availabilityBlockers
       : ["archive.dataAvailability"])
       issue("source_not_ready", path);
-  // Promoting a previously corrected print needs a reviewer of the adopted evidence.
-  for (const finding of a.findings)
-    if (finding.severity !== "display_only") issue(finding.code, finding.fieldPath);
-  for (const d of a.decisionApplications) issue("review_source_decision", d.decisionId);
+  for (const finding of a.findings) {
+    if (finding.severity === "display_only") continue;
+    if (
+      corrections.accepted.some((c) => c.outcome === "applied") &&
+      finding.code === "missing_retreat_cost" &&
+      finding.slotKey === null &&
+      finding.fieldPath === "detail.retreatCost" &&
+      a.resolvedFindingKeys.includes(finding.findingKey)
+    )
+      continue;
+    issue(finding.code, finding.fieldPath);
+  }
+  for (const id of corrections.blocked) issue("review_source_decision", id);
   for (const hit of a.ruleSignals) issue("unsupported_rule_signal", hit.id);
   if (a.grantedPowers.length || f.currentRoleClues.length)
     issue("unsupported_additional_role", "archive");
@@ -246,7 +261,23 @@ function extract({ archive: a, lineage: l, raw }: Evidence, index: ReferenceInde
   }
   if (!Array.isArray(detail.abilityItemList) || detail.abilityItemList.length !== rawSlots.length)
     issue("incomplete_attack_inventory", "detail.abilityItemList");
-  const attacks = rawSlots.flatMap((s) => {
+  const attackRows: unknown[] = Array.isArray(detail.abilityItemList) ? detail.abilityItemList : [];
+  const attacks = rawSlots.flatMap((s, i) => {
+    const row = attackRows[i];
+    if (!record(row)) {
+      issue("missing_attack_object", s.sourceFieldPath);
+      return [];
+    }
+    for (const key of Object.keys(row))
+      if (!["abilityName", "abilityText", "abilityCost", "abilityDamage"].includes(key))
+        issue("unsupported_attack_field", s.sourceFieldPath + "." + key);
+    if (
+      row.abilityName !== s.rawName ||
+      row.abilityText !== s.sentinelRaw ||
+      row.abilityDamage !== s.damage?.raw ||
+      !isDeepStrictEqual(parseAttackCost(row, "abilityCost"), s.cost)
+    )
+      issue("inconsistent_attack_fields", s.sourceFieldPath);
     if (s.kind !== "D" || s.disposition || s.textlessSubtype !== "numeric_with_cost") {
       issue("unsupported_attack", s.sourceFieldPath);
       return [];
@@ -315,6 +346,6 @@ export function recipeReport(source: ConfirmedSource, requested: readonly number
     reviewedMatrixSha256: index.digest,
     sourcePrintCount: source.printIds.length,
     selectedPrintCount: selected.length,
-    prints: selected.map((id) => extract(source.readPrint(id), index)),
+    prints: selected.map((id) => extract(source, source.readPrint(id), index)),
   };
 }

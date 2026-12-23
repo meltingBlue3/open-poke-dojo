@@ -6,6 +6,7 @@ import {
   runCardPipeline,
   freezeSourceSnapshot,
   type RawCardRow,
+  type CorrectionDecision,
 } from "@open-poke-dojo/card-import";
 
 // Isolated spec 13 round trip using a fabricated scope and the test extracts
@@ -50,7 +51,11 @@ const rows = [
   raw(13927, "皮卡丘", "1", mon),
 ];
 
-export function confirm(dir: string, transform = (row: RawCardRow): RawCardRow => row) {
+export function confirm(
+  dir: string,
+  transform = (row: RawCardRow): RawCardRow => row,
+  decisions?: readonly CorrectionDecision[],
+) {
   const fixtureRows = rows.map(transform);
   const sqlitePath = join(dir, "source.sqlite3"),
     db = new DatabaseSync(sqlitePath);
@@ -86,7 +91,19 @@ export function confirm(dir: string, transform = (row: RawCardRow): RawCardRow =
       sevenColumnSha256,
     },
   };
-  const probe = runCardPipeline({ scope, sqlitePath, matrix09Path, purpose: "formal" });
+  const decisionArgs: string[] = [];
+  if (decisions) {
+    const path = join(dir, "decisions.json");
+    writeFileSync(path, JSON.stringify(decisions));
+    decisionArgs.push("--decisions", path);
+  }
+  const probe = runCardPipeline({
+    scope,
+    sqlitePath,
+    matrix09Path,
+    purpose: "formal",
+    ...(decisions ? { decisions } : {}),
+  });
   const scopeFile = join(dir, "scope.json");
   writeFileSync(
     scopeFile,
@@ -103,6 +120,7 @@ export function confirm(dir: string, transform = (row: RawCardRow): RawCardRow =
     process.execPath,
     [
       cli,
+      ...decisionArgs,
       "--db",
       sqlitePath,
       "--verify-09",
