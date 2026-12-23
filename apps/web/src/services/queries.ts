@@ -4,9 +4,9 @@ import {
   catalog,
   catalogScope,
   CatalogChanged,
-  cardsForFormat,
-  ensureFormatCatalog,
-  isFormatCatalogLoaded,
+  selectedPrintFaces,
+  ensurePrintFaces,
+  arePrintFacesLoaded,
 } from "./catalog";
 import { useDojoStore, computeDeckAccent } from "./dojoStore";
 
@@ -19,57 +19,69 @@ export const dojoQueryClient = new QueryClient({
   },
 });
 
-function sortedCards(format: Format) {
-  return Object.values(cardsForFormat(format)).sort((a, b) => {
-    const order = { pokemon: 0, trainer: 1, energy: 2 } as const;
-    if (order[a.category] !== order[b.category]) return order[a.category] - order[b.category];
-    return a.printId - b.printId;
-  });
-}
-
-function catalogQuery(format: Format, enabled = true) {
+function printQuery(format: Format, printIds: readonly number[], enabled = true) {
+  const ids = [...new Set(printIds)].sort((a, b) => a - b);
   return {
     queryKey: [
-      "catalog",
+      "printed-faces",
       catalogScope(),
       format,
       catalog.formatRevisions?.[format] ?? null,
+      catalog.browseRevision ?? null,
+      ids,
     ] as const,
     queryFn: async () => {
-      await ensureFormatCatalog(format);
-      // Deck records can arrive before their profile; refresh cosmetic accents only.
+      const faces = await ensurePrintFaces(format, ids);
       const state = useDojoStore.getState();
       const decks = state.decks.map((deck) => {
-        if (deck.format !== format) return deck;
+        if (
+          deck.format !== format ||
+          !arePrintFacesLoaded(
+            format,
+            deck.cards.map((c) => c.printId),
+          )
+        )
+          return deck;
         const accentHex = computeDeckAccent(deck.cards, format);
         return accentHex === deck.accentHex ? deck : { ...deck, accentHex };
       });
-      if (decks.some((deck, i) => deck !== state.decks[i]))
+      if (decks.some((d, i) => d !== state.decks[i]))
         useDojoStore.setState({ decks, deckRevision: state.deckRevision + 1 });
-      return sortedCards(format);
+      return faces;
     },
-    initialData: () => (isFormatCatalogLoaded(format) ? sortedCards(format) : undefined),
+    initialData: () =>
+      arePrintFacesLoaded(format, ids) ? selectedPrintFaces(format, ids) : undefined,
     enabled: enabled && catalog.formats.includes(format),
     staleTime: Infinity,
   };
 }
-
-export function useCatalogQuery(format: Format, enabled = true) {
-  return useQuery(catalogQuery(format, enabled));
+export function usePrintFaces(format: Format, ids: readonly number[], enabled = true) {
+  return useQuery(printQuery(format, ids, enabled));
 }
-
-/** Mount only the profiles that the next screen actually needs. */
-export function useCatalogProfiles(formats: readonly Format[]) {
-  const selected = [...new Set(formats)].filter((format) => catalog.formats.includes(format));
-  const results = useQueries({ queries: selected.map((format) => catalogQuery(format)) });
+interface DeckScope {
+  format: Format;
+  cards: readonly { printId: number }[];
+}
+export function useDeckProfiles(decks: readonly DeckScope[]) {
+  const groups = new Map<Format, Set<number>>();
+  for (const deck of decks) {
+    if (!catalog.formats.includes(deck.format)) continue;
+    const ids = groups.get(deck.format) ?? new Set<number>();
+    for (const card of deck.cards) ids.add(card.printId);
+    groups.set(deck.format, ids);
+  }
+  const results = useQueries({
+    queries: [...groups].map(([format, ids]) => printQuery(format, [...ids])),
+  });
   return {
-    pending: results.some((query) => query.isPending && !query.isError),
-    failed: results.some((query) => query.isError),
-    error: results.find((query) => query.error instanceof CatalogChanged)?.error,
-    retry: () => results.filter((query) => query.isError).forEach((query) => void query.refetch()),
+    pending: results.some((q) => q.isPending && !q.isError),
+    failed: results.some((q) => q.isError),
+    error:
+      results.find((q) => q.error instanceof CatalogChanged)?.error ??
+      results.find((q) => q.isError)?.error,
+    retry: () => results.filter((q) => q.isError).forEach((q) => void q.refetch()),
   };
 }
-
 export function useDecksQuery() {
   const decks = useDojoStore((s) => s.decks);
   const deckRevision = useDojoStore((s) => s.deckRevision);

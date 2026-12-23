@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { setCardArtResolver } from "@open-poke-dojo/ui";
 import { ApiError, apiClient } from "./services/apiClient";
-import { CatalogChanged, installCatalog, setFormatCatalogLoader } from "./services/catalog";
+import { CatalogChanged, installCatalog, setPrintFaceLoader } from "./services/catalog";
 import { catalogImage } from "./cardImages";
 import "./index.css";
 
@@ -10,9 +10,9 @@ async function boot(root: HTMLElement) {
   try {
     const manifest = await apiClient.catalog();
     installCatalog(manifest);
-    setFormatCatalogLoader(async (format) => {
+    setPrintFaceLoader(async (format, ids) => {
       try {
-        return await apiClient.formatCatalog(format);
+        return await apiClient.lookupPrints(format, ids);
       } catch (error) {
         // A format advertised by this manifest may have been removed during publication.
         if (error instanceof ApiError && error.status === 404) throw new CatalogChanged();

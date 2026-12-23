@@ -13,6 +13,11 @@ export interface DeckBreakdown {
   coverCards: CardCatalogEntry[];
 }
 
+/** Request only these physical print coordinates; never infer identity from name or set. */
+export function deckPrintIds(cards: readonly DeckCardEntry[]) {
+  return cards.map(({ printId }) => printId);
+}
+
 export function getDeckBreakdown(cards: DeckCardEntry[], format: Format): DeckBreakdown {
   const pokemonEntries: { card: CardCatalogEntry; count: number }[] = [];
   const trainerEntries: { card: CardCatalogEntry; count: number }[] = [];
@@ -80,25 +85,20 @@ export function checkDeckLegality(cards: DeckCardEntry[], format: Format) {
   result.formatViolations.push(...unavailable);
   result.missingCards = result.missingCards.filter((id) => !unavailable.includes(id));
   const reasons: string[] = [];
-  if (result.missingCards.length) reasons.push(`含${formatLabel(format)}不可用卡牌`);
-  if (result.totalCards !== 60) {
-    reasons.push(`卡组需恰好 60 张（当前 ${result.totalCards} 张）`);
-  }
-  if (result.formatViolations.length > 0) {
-    const names = result.formatViolations
+  const unavailableIds = [...new Set([...result.missingCards, ...result.formatViolations])].sort(
+    (a, b) => a - b,
+  );
+  if (unavailableIds.length) {
+    const names = unavailableIds
       .slice(0, 3)
       .map((id) => faces[id]?.name ?? `#${id}`)
       .join("、");
-    const suffix = result.formatViolations.length > 3 ? " 等" : "";
-    const onlyClassic =
-      format === "standard" &&
-      catalog?.formats.length === 2 &&
-      catalog.formats.includes("expanded");
     reasons.push(
-      onlyClassic
-        ? `含仅限开放赛制卡牌（${names}${suffix}）`
-        : `含${formatLabel(format)}不可用卡牌（${names}${suffix}）`,
+      `含${formatLabel(format)}不可用卡牌（${names}${unavailableIds.length > 3 ? " 等" : ""}）`,
     );
+  }
+  if (result.totalCards !== 60) {
+    reasons.push(`卡组需恰好 60 张（当前 ${result.totalCards} 张）`);
   }
   if (result.copyViolations.length > 0) {
     reasons.push(`同名卡牌超过 4 张上限：${[...new Set(result.copyViolations)].join("、")}`);

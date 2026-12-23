@@ -1,6 +1,20 @@
 import type { CardCatalogEntry, Format } from "./catalog-types.js";
 import type { DeckCardEntry } from "./decks.js";
 
+export type ImportFace = Pick<
+  CardCatalogEntry,
+  | "printId"
+  | "name"
+  | "formats"
+  | "category"
+  | "setCode"
+  | "collectorNumber"
+  | "productAliases"
+  | "gameplayId"
+  | "attribute"
+  | "basic"
+>;
+
 export class DeckListError extends Error {}
 
 export function isDeckList(code: string) {
@@ -24,13 +38,25 @@ const BASIC_ENERGY_FALLBACKS: Readonly<Record<string, { name: string; attribute:
   MET: { name: "基本钢能量", attribute: 8 },
 };
 
-export function parseDeckList(
-  code: string,
-  catalog: Record<number, CardCatalogEntry>,
-  format: Format,
-) {
+export function parseDeckList(code: string, catalog: Record<number, ImportFace>, format: Format) {
+  return createDeckListParser(Object.values(catalog), format)(code);
+}
+
+/** Build only from admitted metadata belonging to a single practice profile. */
+export function createDeckListParser(catalog: Iterable<ImportFace>, format: Format) {
+  const names = new Map<string, ImportFace[]>();
+  for (const face of catalog) {
+    if (!face.formats.includes(format)) continue;
+    const key = normalize(face.name),
+      group = names.get(key);
+    if (group) group.push(face);
+    else names.set(key, [face]);
+  }
+  return (code: string) => resolveList(code, names);
+}
+
+function resolveList(code: string, names: ReadonlyMap<string, ImportFace[]>) {
   if (code.length > 8192) throw new DeckListError("卡表过长");
-  const cards = Object.values(catalog).filter((card) => card.formats.includes(format));
   const entries = new Map<number, DeckCardEntry>();
   const substitutions = new Set<string>();
   let total = 0;
@@ -48,7 +74,7 @@ export function parseDeckList(
     const count = Number(qty);
     total += count;
     if (total > 60) throw new DeckListError(prefix + "累计超过 60 张");
-    const sameName = cards.filter((card) => normalize(card.name) === name);
+    const sameName = names.get(name) ?? [];
     let matches = sameName.filter(
       (card) =>
         (card.setCode === set || card.productAliases?.includes(set)) &&

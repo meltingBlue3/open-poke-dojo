@@ -200,6 +200,11 @@ test("package mirror retries a lost start, resumes on reload and ends after five
 test("text import reports a bad print and accepts comments and duplicate lines", async ({
   page,
 }) => {
+  const requestedFormats: string[] = [];
+  page.on("request", (r) => {
+    const path = new URL(r.url()).pathname;
+    if (/^\/api\/catalog\/formats\/[^/]+$/u.test(path)) requestedFormats.push(path);
+  });
   await enter(page);
   await page.getByTestId("nav-decks").click();
   await page.getByTestId("import-deck-open-btn").click();
@@ -208,9 +213,32 @@ test("text import reports a bad print and accepts comments and duplicate lines",
   await field.fill("# Created by: tcg.mik.moe\n\n1 伊布 CN 1");
   await expect(page.getByText(/第3行/)).toBeVisible();
   await expect(submit).toBeDisabled();
-  await field.fill(
-    "# Created by: tcg.mik.moe\n\n1 伊布 CN 209\n29 基本草能量 CN 1\n30 基本草能量 CN 1",
+  const valid =
+    "# Created by: tcg.mik.moe\n\n1 伊布 CN 209\n29 基本草能量 CN 1\n30 基本草能量 CN 1";
+  // Even an OK response cannot install a preview resolved against a different release.
+  await page.route(
+    "**/api/decks/import",
+    async (route) => {
+      const response = await route.fetch();
+      expect(response.ok()).toBe(true);
+      const body = await response.json();
+      expect(route.request().postDataJSON()).toMatchObject({
+        format: "standard",
+        catalogNamespace: body.catalogNamespace,
+        contentVersion: body.contentVersion,
+        formatRevision: body.formatRevision,
+      });
+      await route.fulfill({ response, json: { ...body, contentVersion: "stale-release" } });
+    },
+    { times: 1 },
   );
+  await field.fill(valid);
+  await expect(page.getByText(/卡池版本已更新/)).toBeVisible();
+  await expect(submit).toBeDisabled();
+  // A new input must clear both the stale preview and any prior diagnostics.
+  await field.fill(valid + "\n# 同一张卡表");
+  await expect(page.getByText("60 张", { exact: true })).toBeVisible();
   await submit.click();
   await expect(page.getByTestId("builder-legality-status")).toContainText("60/60");
+  expect(requestedFormats).toEqual([]);
 });

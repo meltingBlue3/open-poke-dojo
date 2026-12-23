@@ -1,4 +1,6 @@
 import { sql, type DojoDatabase } from "@open-poke-dojo/database";
+import { DeckListError } from "@open-poke-dojo/cards/client";
+import type { BrowseCatalog } from "../catalog/browse.js";
 import { catalogRoutes } from "./catalog.js";
 import { readiness } from "./readiness.js";
 import { verify } from "../rooms/recovery.js";
@@ -20,6 +22,7 @@ export function routes(
   io: IO,
   game: Coordinator,
   rooms: Rooms,
+  browse: BrowseCatalog,
 ) {
   const me = (r: FastifyRequest) =>
     auth.resolve(/^Bearer (.+)$/i.exec(r.headers.authorization ?? "")?.[1]);
@@ -35,7 +38,7 @@ export function routes(
   app.addHook("onRequest", async (_, reply) => {
     reply.header("Cache-Control", "no-store");
   });
-  catalogRoutes(app, store);
+  catalogRoutes(app, browse);
   const ready = readiness(() => db.db.execute(sql`select 1`));
   app.get("/api/health", async (_, reply) => {
     reply.header("Cache-Control", "no-store");
@@ -86,10 +89,31 @@ export function routes(
     await me(r);
     return store.validate(P.ValidateDeckRequestSchema.parse(r.body));
   });
-  app.post("/api/decks/import", async (r) => {
+  app.post("/api/decks/import", async (r, reply) => {
     await me(r);
-    const { code, format } = P.ImportDeckRequestSchema.parse(r.body);
-    return P.ImportDeckResponseSchema.parse({ format, cards: store.importCards(code, format) });
+    const { code, format, ...expected } = P.ImportDeckRequestSchema.parse(r.body);
+    const { catalogNamespace, contentVersion, formatRevisions } = browse.manifest;
+    if (!Object.hasOwn(formatRevisions, format)) fail(404);
+    const formatRevision = formatRevisions[format]!;
+    if (
+      (expected.catalogNamespace !== undefined && expected.catalogNamespace !== catalogNamespace) ||
+      (expected.contentVersion !== undefined && expected.contentVersion !== contentVersion) ||
+      (expected.formatRevision !== undefined && expected.formatRevision !== formatRevision)
+    )
+      fail(409);
+    try {
+      return P.ImportDeckResponseSchema.parse({
+        format,
+        catalogNamespace,
+        contentVersion,
+        formatRevision,
+        ...store.resolveImport(code, format),
+      });
+    } catch (e) {
+      // Only the parser's fixed localized diagnostics/line count; never echo input or generic errors.
+      if (e instanceof DeckListError) return reply.code(400).send({ error: e.message });
+      throw e;
+    }
   });
   app.get("/api/friends", async (r) => {
     const { trainerId: id } = await me(r);

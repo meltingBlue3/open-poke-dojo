@@ -21,7 +21,7 @@ import {
   useDojoStore,
   type MatchHistoryRecord,
 } from "../services/dojoStore";
-import { useMatchHistoryQuery, useCatalogQuery } from "../services/queries";
+import { useMatchHistoryQuery, usePrintFaces } from "../services/queries";
 import { useIsMobile } from "../hooks/useViewport";
 import { modeLabel } from "../utils/deckHelpers";
 
@@ -42,8 +42,16 @@ export function ProfileScreen() {
 
   const entry = useDojoStore((s) => s.profileEntry);
   const [subTab, setSubTab] = useState<ProfileSubTab>(entry?.section ?? "card");
-  const preview = useCatalogQuery(catalog.formats[0]!, subTab === "cosmetics");
-  const [previewA, previewB] = (preview.data ?? []).filter((card) => card.category === "pokemon");
+  const decks = useDojoStore((s) => s.decks);
+  const previewDeck = decks.find((deck) => deck.id === account.defaultDeckId) ?? decks[0];
+  // Preview two cards the player actually owns. No discovery sweep on a settings screen.
+  const previewIds = previewDeck?.cards.slice(0, 2).map((entry) => entry.printId) ?? [];
+  const preview = usePrintFaces(
+    previewDeck?.format ?? catalog.formats[0]!,
+    previewIds,
+    subTab === "cosmetics" && previewIds.length > 0,
+  );
+  const [previewA, previewB] = previewIds.map((id) => preview.data?.[id]);
   const [editingNick, setEditingNick] = useState(false);
   const [nickDraft, setNickDraft] = useState(account.nickname);
   const [historyFilter, setHistoryFilter] = useState<"all" | MatchMode>("all");
@@ -106,7 +114,6 @@ export function ProfileScreen() {
     if (entry.match) void openReplayModal(entry.match);
     else setTimelineRecord(null);
   }, [entry]);
-  const decks = useDojoStore((s) => s.decks);
   const playmat = getPlaymatTheme(account.cosmetics.playmatId);
 
   const filteredHistory = history.filter((item) =>
@@ -476,7 +483,11 @@ export function ProfileScreen() {
                 }}
               >
                 <CardBackSvg backId={account.cosmetics.cardBackId} width={44} />
-                {previewA && <CardFace card={previewA} width={56} density="micro" />}
+                {previewA ? (
+                  <CardFace card={previewA} width={56} density="micro" />
+                ) : (
+                  <CardBackSvg backId={account.cosmetics.cardBackId} width={56} />
+                )}
                 <CoinSvg coinId={account.cosmetics.coinId} size={42} />
               </div>
               <div style={{ height: 2, backgroundColor: playmat.dividerColor }} />
@@ -494,7 +505,11 @@ export function ProfileScreen() {
                     <CardBackSvg key={i} backId={account.cosmetics.cardBackId} width={16} />
                   ))}
                 </div>
-                {previewB && <CardFace card={previewB} width={62} density="micro" />}
+                {previewB ? (
+                  <CardFace card={previewB} width={62} density="micro" />
+                ) : (
+                  <CardBackSvg backId={account.cosmetics.cardBackId} width={62} />
+                )}
                 <CardBackSvg backId={account.cosmetics.cardBackId} width={44} />
               </div>
             </div>

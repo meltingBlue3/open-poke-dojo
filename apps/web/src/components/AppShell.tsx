@@ -1,11 +1,11 @@
-import { cardsForFormat, ensureFormatCatalog } from "../services/catalog";
+import { ensurePrintFaces } from "../services/catalog";
 import { Emblem } from "./Brand";
 import { EffectiveCardRules } from "./EffectiveCardRules";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { CardZoomModal, TrainerAvatar, UiIcon, type UiIconName } from "@open-poke-dojo/ui";
 import { useDojoStore, type AppRoute } from "../services/dojoStore";
 import { useIsMobile } from "../hooks/useViewport";
-import { checkDeckForPlay, formatLabel, modeLabel } from "../utils/deckHelpers";
+import { checkDeckForPlay, deckPrintIds, formatLabel, modeLabel } from "../utils/deckHelpers";
 
 interface NavItem {
   id: AppRoute;
@@ -72,7 +72,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   const handleAcceptInvite = async () => {
     if (!incomingInvite) return;
     try {
-      await ensureFormatCatalog(incomingInvite.format);
+      const matching = useDojoStore
+        .getState()
+        .decks.filter((deck) => deck.format === incomingInvite.format);
+      await ensurePrintFaces(
+        incomingInvite.format,
+        matching.flatMap((deck) => deckPrintIds(deck.cards)),
+      );
     } catch {
       showToast("无法加载邀请对应赛制，请重试。");
       return;
@@ -558,17 +564,25 @@ export function AppShell({ children }: { children: ReactNode }) {
             className="btn btn-y"
             data-testid="gallery-add"
             onClick={async () => {
+              let faces: Awaited<ReturnType<typeof ensurePrintFaces>>;
               try {
-                await ensureFormatCatalog(currentDeck.format);
+                faces = await ensurePrintFaces(currentDeck.format, [zoomCard.printId]);
               } catch {
                 showToast("无法加载当前卡组赛制，请重试。");
                 return;
               }
-              const latest = useDojoStore
-                .getState()
-                .decks.find((deck) => deck.id === currentDeck.id);
-              if (!latest || latest.format !== currentDeck.format) return;
-              const deckFace = cardsForFormat(latest.format)[zoomCard.printId];
+              const state = useDojoStore.getState();
+              const latest =
+                state.decks.find((deck) => deck.id === state.account.defaultDeckId) ??
+                state.decks[0];
+              if (
+                state.route !== "gallery" ||
+                state.zoomCard !== zoomCard ||
+                latest?.id !== currentDeck.id ||
+                latest.format !== currentDeck.format
+              )
+                return;
+              const deckFace = faces[zoomCard.printId];
               if (!deckFace) {
                 showToast("此卡牌不适用于当前卡组的赛制，请切换赛制或卡组。");
                 return;

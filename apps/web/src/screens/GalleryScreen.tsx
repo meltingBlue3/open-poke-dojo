@@ -1,12 +1,15 @@
 import { FormatPicker } from "../components/FormatPicker";
 import { CatalogRecovery } from "../components/CatalogRecovery";
 import { useDrawerSwipe } from "../hooks/useDrawerSwipe";
-import { byShowcase } from "../cardImages";
-import { useEffect, useMemo, useState } from "react";
-import type { CardCatalogEntry, Format } from "@open-poke-dojo/cards";
-import { ATTRIBUTE_META, CardFace, EnergyIcon, UiIcon } from "@open-poke-dojo/ui";
+import { CatalogPrintTile, CatalogPager } from "../components/CatalogPrintTile";
+import { CatalogSelection } from "../components/CatalogSelection";
+import "../components/catalogBrowse.css";
+import { useCallback, useEffect, useState } from "react";
+import type { Format } from "@open-poke-dojo/cards";
+import { ATTRIBUTE_META, EnergyIcon, UiIcon } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
-import { useCatalogQuery } from "../services/queries";
+import { useBrowseSearch, useCatalogBrowse } from "../services/catalogBrowse";
+import type { PublicCatalogBrowseRow } from "@open-poke-dojo/protocol/client";
 import { useIsMobile } from "../hooks/useViewport";
 import { DeckCenterSubNav } from "./DecksScreen";
 import { catalog as activeCatalog } from "../services/catalog";
@@ -26,35 +29,32 @@ const DEFAULT_FILTER: GalleryFilterState = {
 
 const POKEMON_ATTR_CODES = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11] as const;
 
-function applyFilters(
-  cards: CardCatalogEntry[],
-  search: string,
-  f: GalleryFilterState,
-): CardCatalogEntry[] {
-  const q = search.trim().toLowerCase();
-  return cards.filter((card) => {
-    if (q && !card.name.toLowerCase().includes(q) && !String(card.printId).includes(q))
-      return false;
-    if (f.category !== "all" && card.category !== f.category) return false;
-    if (f.category === "pokemon" && f.attributes.length > 0) {
-      if (!card.attribute || !f.attributes.includes(card.attribute)) return false;
-    }
-    return true;
-  });
-}
-
 export function GalleryScreen() {
   const isMobile = useIsMobile();
   const dragSensitivity = useDojoStore((s) => s.account.settings.dragSensitivity);
-  const setZoomCard = useDojoStore((s) => s.setZoomCard);
 
   const [search, setSearch] = useState("");
   const [applied, setApplied] = useState<GalleryFilterState>(DEFAULT_FILTER);
-  const appliedQuery = useCatalogQuery(applied.format);
+  const [availability, setAvailability] = useState<"all" | "playable" | "catalog_only">("all");
+  const [selection, setSelection] = useState<{
+    row: PublicCatalogBrowseRow;
+    format: Format;
+  } | null>(null);
+  const dismissSelection = useCallback(() => setSelection(null), []);
+  const { q, settled } = useBrowseSearch(search);
+  const appliedQuery = useCatalogBrowse({ ...applied, q, availability }, settled);
   const [draft, setDraft] = useState<GalleryFilterState>(DEFAULT_FILTER);
   const [filterOpen, setFilterOpen] = useState(false);
-  const draftQuery = useCatalogQuery(draft.format, filterOpen);
-  const catalog = appliedQuery.data;
+  const sameDraft =
+    draft.format === applied.format &&
+    draft.category === applied.category &&
+    draft.attributes.length === applied.attributes.length &&
+    draft.attributes.every((code) => applied.attributes.includes(code));
+  const draftQuery = useCatalogBrowse(
+    { ...draft, q, availability },
+    filterOpen && !sameDraft && settled,
+    true,
+  );
   const drawer = useDrawerSwipe(() => discardAndClose(), dragSensitivity);
 
   // Close without confirming discards draft
@@ -95,15 +95,8 @@ export function GalleryScreen() {
     }));
   };
 
-  const filteredCards = useMemo(
-    () => applyFilters(catalog ?? [], search, applied).toSorted(byShowcase),
-    [catalog, search, applied],
-  );
-  const draftPreviewCount = useMemo(
-    () => (draftQuery.data ? applyFilters(draftQuery.data, search, draft).length : undefined),
-    [draftQuery.data, search, draft],
-  );
-
+  const draftPreviewCount = sameDraft ? appliedQuery.page?.total : draftQuery.page?.total;
+  const preview = sameDraft ? appliedQuery : draftQuery;
   const activeConditionCount =
     (applied.format !== DEFAULT_FILTER.format ? 1 : 0) +
     (applied.category !== "all" ? 1 : 0) +
@@ -205,9 +198,9 @@ export function GalleryScreen() {
         </div>
       )}
 
-      {draftQuery.isError && (
+      {preview.error != null && (
         <div role="alert">
-          <CatalogRecovery error={draftQuery.error} retry={() => void draftQuery.refetch()} />
+          <CatalogRecovery error={preview.error} retry={preview.retry} />
         </div>
       )}
       {/* Footer Actions */}
@@ -288,7 +281,9 @@ export function GalleryScreen() {
             className="field-control field-control-lg"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="搜索当前赛制卡名或编号..."
+            aria-label="搜索卡牌"
+            maxLength={160}
+            placeholder="搜索卡名、系列或编号…"
             style={{ width: "100%", borderRadius: 13 }}
           />
         </div>
@@ -363,6 +358,29 @@ export function GalleryScreen() {
         style={{ fontSize: 12, color: "var(--ink2)", marginBottom: 8 }}
       >
         当前赛制：{formatLabel(applied.format)}
+      </div>
+      <div className="print-availability" role="group" aria-label="图鉴展示范围">
+        {(
+          [
+            ["all", "全图鉴"],
+            ["playable", "此赛制可玩"],
+            ["catalog_only", "仅图鉴"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            type="button"
+            className="btn btn-line btn-sm"
+            key={id}
+            aria-pressed={availability === id}
+            data-testid={"gallery-scope-" + id}
+            onClick={() => {
+              dismissSelection();
+              setAvailability(id);
+            }}
+          >
+            {label}
+          </button>
+        ))}
       </div>
       {/* Removable Active Filter Chips + Clear All */}
       {activeConditionCount > 0 && (
@@ -470,13 +488,13 @@ export function GalleryScreen() {
 
       {/* Card Grid */}
       <div style={{ fontSize: 12.5, color: "var(--ink2)", fontWeight: 700, marginBottom: 10 }}>
-        {appliedQuery.isError ? (
+        {appliedQuery.error != null ? (
           <span role="alert">
-            <CatalogRecovery error={appliedQuery.error} retry={() => void appliedQuery.refetch()} />
+            <CatalogRecovery error={appliedQuery.error} retry={appliedQuery.retry} />
           </span>
-        ) : catalog ? (
+        ) : appliedQuery.page ? (
           <>
-            <span data-testid="gallery-result-count">{filteredCards.length}</span> 张卡牌
+            <span data-testid="gallery-result-count">{appliedQuery.page.total}</span> 个印刷
           </>
         ) : (
           <span role="status">正在加载当前赛制…</span>
@@ -490,17 +508,31 @@ export function GalleryScreen() {
           gap: isMobile ? 7 : 11,
         }}
       >
-        {filteredCards.map((card) => (
-          <CardFace
-            key={card.printId}
-            card={card}
-            width="100%"
-            density={isMobile ? "compact" : "medium"}
-            onClick={() => setZoomCard(card)}
+        {appliedQuery.page?.rows.map((row) => (
+          <CatalogPrintTile
+            key={row.printId}
+            row={row}
+            onOpen={() => setSelection({ row, format: applied.format })}
           />
         ))}
+        {appliedQuery.page?.total === 0 && <span>没有匹配的卡牌。</span>}
       </div>
 
+      <CatalogPager
+        prefix="gallery"
+        page={appliedQuery.page}
+        index={appliedQuery.index}
+        previous={appliedQuery.previous}
+        next={appliedQuery.next}
+      />
+      {selection && selection.format === applied.format && (
+        <CatalogSelection
+          key={selection.row.printId}
+          row={selection.row}
+          format={applied.format}
+          onClose={dismissSelection}
+        />
+      )}
       {/* Mobile Right Slide-out Filter Drawer */}
       {isMobile && filterOpen && (
         <div

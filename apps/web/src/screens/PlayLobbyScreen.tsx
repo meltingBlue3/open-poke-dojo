@@ -7,9 +7,14 @@ import type { MatchMode } from "@open-poke-dojo/protocol";
 import type { Difficulty } from "@open-poke-dojo/simulator";
 import { CardBackSvg, CardFace, UiIcon, EnergyIcon, resolveCardArtUrl } from "@open-poke-dojo/ui";
 import { useDojoStore, type UserDeck } from "../services/dojoStore";
-import { useCatalogQuery, useDecksQuery } from "../services/queries";
+import { usePrintFaces, useDecksQuery } from "../services/queries";
 import { useIsMobile } from "../hooks/useViewport";
-import { checkDeckForPlay, formatLabel, getDeckBreakdown } from "../utils/deckHelpers";
+import {
+  checkDeckForPlay,
+  deckPrintIds,
+  formatLabel,
+  getDeckBreakdown,
+} from "../utils/deckHelpers";
 import { DeckFanCover } from "../components/DeckFanCover";
 import { EmptyState } from "../components/EmptyState";
 import { ImportDeckModal } from "../components/ImportDeckModal";
@@ -55,7 +60,13 @@ export function PlayLobbyScreen() {
   );
   const format = mode === "friend_room" && activeRoom ? activeRoom.format : selectedFormat;
   const matchingFormat = decks.filter((d) => d.format === format);
-  const profile = useCatalogQuery(format, matchingFormat.length > 0);
+  // An account may have several decks in this format, but unrelated prints
+  // never enter its selection request. The lookup service batches exact IDs.
+  const profile = usePrintFaces(
+    format,
+    matchingFormat.flatMap((deck) => deckPrintIds(deck.cards)),
+    matchingFormat.length > 0,
+  );
   const profileReady = Boolean(profile.data);
   const [selectedA, setDeckAId] = useState<string>();
   const [selectedB, setDeckBId] = useState<string>();

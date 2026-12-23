@@ -6,6 +6,8 @@
 
 > 按[构建与试跑指南](docs/how-to/build-card-content.md)加载统一练习包。十一套预组分属五个环境：标准、无畏太晶、碧海暗影、九彩汇聚，以及新增的[剑盾早期砰头小丑与 ADPZ](docs/explanation/blacephalon-adpz.md)。历史练习保留输入卡表中的晚期复刻，不是实体赛事资格证明。
 
+可选的[只读全量图鉴](docs/how-to/browse-card-index.md)支持按印刷检索与分页；可见的印刷只有完成赛制规则准入后才能对战。
+
 ## 快速开始
 
 在仓库根目录使用 **Node.js 24** 和 **pnpm 10** 运行基础检查。

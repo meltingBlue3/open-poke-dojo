@@ -202,8 +202,8 @@ test("multi-format package exposes formatMeta, enforces era legality and isolate
 
     expect(catalog).not.toHaveProperty("cards");
     expect(catalog).not.toHaveProperty("profiles");
-    const current = await pub("catalog/formats/standard"),
-      historical = await pub("catalog/formats/era-csv3c");
+    const current = await pub("catalog/formats/standard/lookup?ids=209,901"),
+      historical = await pub("catalog/formats/era-csv3c/lookup?ids=209,901");
     expect(current.cards[209]).toMatchObject({
       hp: 60,
       attacksSummary: [{ damage: 20, text: "当前版本招式说明" }],
@@ -219,7 +219,7 @@ test("multi-format package exposes formatMeta, enforces era legality and isolate
       collectorNumber: "091",
     });
     expect(JSON.stringify(historical)).not.toMatch(/definitionId|unresolvedCombinations|"effect"/);
-    await pub("catalog/formats/era-unknown", undefined, "GET", 404);
+    await pub("catalog/formats/era-unknown/lookup?ids=209", undefined, "GET", 404);
     const g1 = await pub("auth/guest", {}, "POST", 201);
     const g2 = await pub("auth/guest", {}, "POST", 201);
     const g3 = await pub("auth/guest", {}, "POST", 201);

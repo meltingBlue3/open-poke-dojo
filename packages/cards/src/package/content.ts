@@ -196,21 +196,49 @@ function compile(body: PackageBody) {
     // Validate lightweight membership/binding indexes now, share immutable DSL
     // objects, and only project rich public faces if this profile is requested.
     let faces: Record<number, CardCatalogEntry> | undefined;
+    const face = (id: number) => {
+      if (faces) return faces[id];
+      const member = content.prints[id];
+      if (!member) return undefined;
+      const p = byPrint.get(id)!;
+      const d = content.definitions[member.gameplayId]!;
+      const revisionFace = byRevision.get(d.definitionId)!.face;
+      return freeze(
+        cardFace(
+          d,
+          revisionFace ? { ...p, text: revisionFace.text, slotText: revisionFace.slotText } : p,
+          [f.id],
+        ),
+      );
+    };
     profiles[f.id] = Object.freeze({
       content: freeze(content),
       rules: freeze(rules),
+      face,
+      summary(id: number) {
+        const member = content.prints[id];
+        if (!member) return undefined;
+        const p = byPrint.get(id)!;
+        const d = content.definitions[member.gameplayId]!;
+        const attribute = cardAttribute(d);
+        return {
+          printId: id,
+          name: d.name,
+          category: d.category,
+          gameplayId: d.gameplayId,
+          formats: [f.id],
+          ...(d.category !== "trainer" ? { basic: d.basic } : {}),
+          ...(p.productAliases ? { productAliases: p.productAliases } : {}),
+          printed: { setCode: p.setCode ?? null, collectorNumber: p.collectorNumber ?? null },
+          setCode: p.setCode ?? "CN",
+          collectorNumber: p.collectorNumber ?? String(id),
+          ...(attribute ? { attribute } : {}),
+          accentHex: p.accentHex ?? "#60728C",
+        };
+      },
       get catalog() {
         if (faces) return faces;
-        const result: Record<number, CardCatalogEntry> = {};
-        for (const id of f.playablePrintIds) {
-          const p = byPrint.get(id)!;
-          const d = content.definitions[p.gameplayId]!;
-          const { face } = byRevision.get(d.definitionId)!;
-          result[id] = cardFace(d, face ? { ...p, text: face.text, slotText: face.slotText } : p, [
-            f.id,
-          ]);
-        }
-        faces = freeze(result);
+        faces = Object.freeze(Object.fromEntries(f.playablePrintIds.map((id) => [id, face(id)!])));
         return faces;
       },
     });

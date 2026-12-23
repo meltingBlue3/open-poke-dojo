@@ -25,7 +25,20 @@ export const DeckRecordSchema = CreateDeckRequestSchema.merge(CatalogScopeSchema
   owner: TrainerIdSchema,
   revision: Revision,
 });
-export const ImportDeckRequestSchema = z.strictObject({ code: Id, format: FormatSchema });
+export const ImportDeckRequestSchema = z.strictObject({
+  // Preserve original line numbers in pasted text (including leading blank lines).
+  code: z
+    .string()
+    .min(1)
+    .max(8192)
+    .refine((s) => s.trim().length > 0),
+  format: FormatSchema,
+  ...CatalogScopeSchema.partial().shape,
+  formatRevision: z
+    .string()
+    .regex(/^[a-f0-9]{64}$/u)
+    .optional(),
+});
 export const ValidateDeckResponseSchema = z.strictObject({
   legal: z.boolean(),
   totalCards: z.number().int().nonnegative(),
@@ -39,7 +52,14 @@ export const ValidateDeckResponseSchema = z.strictObject({
 });
 export const CreateDeckResponseSchema = DeckRecordSchema,
   UpdateDeckResponseSchema = DeckRecordSchema,
-  ImportDeckResponseSchema = ValidateDeckRequestSchema,
+  ImportDeckResponseSchema = ValidateDeckRequestSchema.extend({
+    ...CatalogScopeSchema.partial().shape,
+    formatRevision: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/u)
+      .optional(),
+    substitutions: z.array(z.string()).optional(),
+  }),
   ListDecksResponseSchema = DeckRecordSchema.array(),
   DeleteDeckRequestSchema = z.strictObject({ id: Id }),
   DeleteDeckResponseSchema = z.strictObject({ deleted: z.boolean() });

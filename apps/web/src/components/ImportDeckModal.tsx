@@ -1,13 +1,49 @@
-import { CatalogRecovery } from "./CatalogRecovery";
-import { useCatalogQuery } from "../services/queries";
 import { useEffect, useRef, useState } from "react";
-import { isDeckList, parseDeckList, DeckListError } from "@open-poke-dojo/cards/client";
+import { isDeckList } from "@open-poke-dojo/cards/client";
 import type { Format } from "@open-poke-dojo/cards/client";
 import { UiIcon } from "@open-poke-dojo/ui";
-import { catalog, cardsForFormat } from "../services/catalog";
-import { apiClient } from "../services/apiClient";
+import { catalog, CatalogChanged, catalogScope, ensurePrintFaces } from "../services/catalog";
+import { apiClient, ApiError } from "../services/apiClient";
 import { useDojoStore } from "../services/dojoStore";
 import { formatLabel } from "../utils/deckHelpers";
+
+type ImportResolution = Awaited<ReturnType<typeof apiClient.importDeck>>;
+type Preview =
+  | { format: Format; code: string; result: ImportResolution }
+  | { format: Format; code: string; issue: string; retryable: boolean };
+
+async function resolveImport(format: Format, code: string, signal: AbortSignal) {
+  const scope = catalogScope();
+  const formatRevision = catalog.formatRevisions?.[format];
+  const result = await apiClient.importDeck(
+    { format, code, ...scope, ...(formatRevision ? { formatRevision } : {}) },
+    signal,
+  );
+  if (
+    result.format !== format ||
+    result.catalogNamespace !== scope.catalogNamespace ||
+    result.contentVersion !== scope.contentVersion ||
+    (formatRevision !== undefined && result.formatRevision !== formatRevision) ||
+    scope.catalogNamespace !== catalog.catalogNamespace ||
+    scope.contentVersion !== catalog.contentVersion ||
+    formatRevision !== catalog.formatRevisions?.[format]
+  )
+    throw new CatalogChanged("Import catalog changed");
+  return result;
+}
+
+function importIssue(cause: unknown, isText: boolean): { issue: string; retryable: boolean } {
+  if (cause instanceof ApiError && cause.status === 400) {
+    if (isText && /^(?:第\d+行|卡表过长|请粘贴卡表正文)/u.test(cause.message)) {
+      return { issue: cause.message, retryable: false };
+    }
+    return { issue: "卡组代码无效，或与当前卡池版本、赛制不匹配", retryable: false };
+  }
+  if (cause instanceof CatalogChanged || (cause instanceof ApiError && cause.status === 409)) {
+    return { issue: "卡池版本已更新，请刷新页面后重新导入", retryable: false };
+  }
+  return { issue: "无法核对卡表，请检查服务连接后重试", retryable: true };
+}
 
 export interface ImportDeckModalProps {
   open: boolean;
@@ -15,6 +51,7 @@ export interface ImportDeckModalProps {
 }
 
 export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
+  const authToken = useDojoStore((s) => s.authToken);
   const createDeck = useDojoStore((s) => s.createDeck);
   const setRoute = useDojoStore((s) => s.setRoute);
   const showToast = useDojoStore((s) => s.showToast);
@@ -22,16 +59,43 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
   const [name, setName] = useState("导入卡组");
   const [format, setFormat] = useState<Format>(catalog.formats[0]!);
   const [code, setCode] = useState("");
-  const profile = useCatalogQuery(format, open);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [retry, setRetry] = useState(0);
+  const submitController = useRef<AbortController | null>(null);
+  const trimmedCode = code.trim();
+  const textList = isDeckList(trimmedCode);
+  // Resolve only the pasted list. Results stay in this dialog, not in a
+  // shared query cache. A late answer for a different input cannot be used.
+  useEffect(() => {
+    setPreview(null);
+    setError(null);
+    setSubmitting(false);
+    const controller = new AbortController();
+    const timer =
+      open && textList && trimmedCode.length <= 8192
+        ? window.setTimeout(() => {
+            void resolveImport(format, trimmedCode, controller.signal).then(
+              (result) => {
+                if (!controller.signal.aborted) setPreview({ code: trimmedCode, format, result });
+              },
+              (cause: unknown) => {
+                if (!controller.signal.aborted)
+                  setPreview({ code: trimmedCode, format, ...importIssue(cause, true) });
+              },
+            );
+          }, 220)
+        : undefined;
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+      submitController.current?.abort();
+    };
+  }, [open, trimmedCode, textList, format, retry, authToken]);
 
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
-
-  useEffect(() => {
-    if (open) setError(null);
-  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -44,41 +108,53 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
 
   if (!open) return null;
 
-  const trimmedCode = code.trim();
-  let hint = "",
-    issue = "";
-  if (profile.data && isDeckList(code)) {
-    try {
-      const result = parseDeckList(code, cardsForFormat(format), format);
-      hint = [
-        result.cards.reduce((total, entry) => total + entry.count, 0) + " 张",
-        ...result.substitutions,
-      ].join(" · ");
-    } catch (cause) {
-      issue = cause instanceof DeckListError ? cause.message : "卡表格式无效";
-    }
-  }
-  const canSubmit = Boolean(profile.data && !issue && !submitting && trimmedCode.length > 0);
+  const current = preview?.code === trimmedCode && preview.format === format ? preview : null;
+  const parsed = current && "result" in current ? current.result : null;
+  const hint = parsed
+    ? [parsed.cards.reduce((n, entry) => n + entry.count, 0) + " 张", ...parsed.substitutions].join(
+        " · ",
+      )
+    : "";
+  const issue =
+    trimmedCode.length > 8192 ? "卡表过长" : current && "issue" in current ? current.issue : "";
+  const canSubmit = Boolean(!issue && !submitting && trimmedCode && (!textList || parsed));
 
   const handleImport = async () => {
-    if (!canSubmit) return;
+    if (!canSubmit || (submitController.current && !submitController.current.signal.aborted))
+      return;
+    const request = new AbortController();
+    submitController.current = request;
     setSubmitting(true);
     setError(null);
     try {
-      const { cards: parsed } = await apiClient.importDeck({
-        code: trimmedCode,
-        format,
-      });
-      createDeck(name.trim() || "导入卡组", format, parsed);
+      const result = parsed ?? (await resolveImport(format, trimmedCode, request.signal));
+      if (request.signal.aborted) return;
+      const ids = result.cards.map(({ printId }) => printId);
+      const faces = await ensurePrintFaces(format, ids);
+      if (request.signal.aborted) return;
+      if (useDojoStore.getState().authToken !== authToken) return;
+      if (
+        result.catalogNamespace !== catalog.catalogNamespace ||
+        result.contentVersion !== catalog.contentVersion ||
+        (catalog.formatRevisions && result.formatRevision !== catalog.formatRevisions[format]) ||
+        ids.some((id) => !faces[id])
+      ) {
+        setError("卡池版本已更新，请刷新页面后重新导入");
+        return;
+      }
+      createDeck(name.trim() || "导入卡组", format, result.cards);
       setCode("");
       setName("导入卡组");
       onCloseRef.current();
       showToast("卡组导入成功");
       setRoute("builder");
-    } catch {
-      setError("卡组代码无效，或与当前卡池版本、赛制不匹配");
+    } catch (cause) {
+      if (!request.signal.aborted) setError(importIssue(cause, textList).issue);
     } finally {
-      setSubmitting(false);
+      if (submitController.current === request) {
+        submitController.current = null;
+        if (!request.signal.aborted) setSubmitting(false);
+      }
     }
   };
 
@@ -151,7 +227,16 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
           ))}
         </select>
         <div style={{ fontSize: 13 }} aria-live="polite">
-          {issue || hint || "支持 OPD2 代码或 tcg.mik.moe 卡表（数量 卡名 系列 编号）"}
+          {issue ||
+            hint ||
+            (textList
+              ? "正在核对卡表…"
+              : "支持 OPD2 代码或 tcg.mik.moe 卡表（数量 卡名 系列 编号）")}
+          {current && "issue" in current && current.retryable && (
+            <button type="button" onClick={() => setRetry((n) => n + 1)}>
+              重试
+            </button>
+          )}
         </div>
         <textarea
           className="field-control field-control-compact"
@@ -164,14 +249,6 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
           }}
           placeholder="粘贴 OPD2-... 卡组代码或完整卡表"
         />
-        {!profile.data &&
-          (profile.isError ? (
-            <div role="alert">
-              <CatalogRecovery error={profile.error} retry={() => void profile.refetch()} />
-            </div>
-          ) : (
-            <div role="status">正在加载所选赛制…</div>
-          ))}
         {error && (
           <div style={{ color: "var(--coral-d)", fontSize: 12, fontWeight: 700 }}>{error}</div>
         )}

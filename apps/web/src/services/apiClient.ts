@@ -2,7 +2,7 @@ import type { DeckCardEntry, Format } from "@open-poke-dojo/cards";
 import type { SeatId } from "@open-poke-dojo/engine";
 import type {
   PublicCatalog,
-  PublicFormatCatalog,
+  PublicCatalogLookup,
   PublicCardFaces,
   MirrorRequest,
   BattleAck,
@@ -190,6 +190,7 @@ async function request<T>(
     body?: unknown;
     auth?: boolean;
     extraHeaders?: Record<string, string>;
+    signal?: AbortSignal;
   } = {},
 ): Promise<T> {
   const method = options.method ?? "GET";
@@ -201,6 +202,7 @@ async function request<T>(
     headers.Authorization = `Bearer ${currentToken}`;
   }
   const init: RequestInit = { method, headers };
+  if (options.signal) init.signal = options.signal;
   if (options.body !== undefined) {
     init.body = JSON.stringify(options.body);
   }
@@ -222,10 +224,13 @@ async function request<T>(
 
 export const apiClient = {
   catalog: () => request<PublicCatalog>("/api/catalog", { auth: false }),
-  formatCatalog: (format: Format) =>
-    request<PublicFormatCatalog>(`/api/catalog/formats/${encodeURIComponent(format)}`, {
-      auth: false,
-    }),
+  lookupPrints: (format: Format, ids: number[]) =>
+    request<PublicCatalogLookup>(
+      `/api/catalog/formats/${encodeURIComponent(format)}/lookup?ids=${ids.join(",")}`,
+      {
+        auth: false,
+      },
+    ),
   // Auth & Profile
   register(email: string, password: string): Promise<AuthResponsePayload> {
     return request<AuthResponsePayload>("/api/auth/register", {
@@ -308,14 +313,24 @@ export const apiClient = {
     });
   },
 
-  importDeck(body: {
-    code: string;
-    format: Format;
-  }): Promise<{ format: Format; cards: DeckCardEntry[] }> {
-    return request<{ format: Format; cards: DeckCardEntry[] }>("/api/decks/import", {
-      method: "POST",
-      body,
-    });
+  importDeck(
+    body: {
+      code: string;
+      format: Format;
+      catalogNamespace: PublicCatalog["catalogNamespace"];
+      contentVersion: string;
+      formatRevision?: string;
+    },
+    signal: AbortSignal,
+  ) {
+    return request<{
+      format: Format;
+      cards: DeckCardEntry[];
+      substitutions: string[];
+      catalogNamespace: PublicCatalog["catalogNamespace"];
+      contentVersion: string;
+      formatRevision: string;
+    }>("/api/decks/import", { method: "POST", body, signal });
   },
 
   // Friends

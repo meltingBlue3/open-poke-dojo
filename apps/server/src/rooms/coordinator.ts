@@ -636,7 +636,10 @@ export function coordinator(
       const frozen = {
         config,
         faces: Object.fromEntries(
-          Object.keys(material.content.prints).map((id) => [id, profile.catalog[Number(id)]!]),
+          Object.keys(material.content.prints).map((id) => [
+            id,
+            profile.face ? profile.face(Number(id))! : profile.catalog[Number(id)]!,
+          ]),
         ),
         timerSeconds: initial,
         intentDigest: digest(

@@ -1,38 +1,46 @@
 import type {
   PublicCatalog,
   PublicFormatCatalog,
+  PublicCatalogLookup,
   PublicCardFaces,
 } from "@open-poke-dojo/protocol/client";
 import { dealTestHand, type Format } from "@open-poke-dojo/cards/client";
 
-// Installed before importing the app. Each format owns its own effective faces;
-// a reload is the boundary for changing the active content version.
+// Only requested effective faces are hydrated. Match/replay faces never enter this cache.
 export let catalog: PublicCatalog;
-type Loader = (format: Format) => Promise<PublicFormatCatalog>;
-let loadFormat: Loader | undefined;
-let formatCatalogs = new Map<Format, PublicCardFaces>();
-let pending = new Map<Format, Promise<PublicCardFaces>>();
+type Loader = (format: Format, ids: number[]) => Promise<PublicCatalogLookup>;
+let loadFaces: Loader | undefined;
+interface Entries {
+  faces: PublicCardFaces;
+  absent: Set<number>;
+  pending: Map<number, Promise<void>>;
+}
+let formats = new Map<Format, Entries>();
 const EMPTY_FACES: PublicCardFaces = Object.freeze({});
-
 export class CatalogChanged extends Error {}
 
-function validateResponse(manifest: PublicCatalog, format: Format, result: PublicFormatCatalog) {
+function scopeMatches(value: PublicCatalog, format: Format, result: PublicFormatCatalog) {
   if (
-    result.catalogNamespace !== manifest.catalogNamespace ||
-    result.contentVersion !== manifest.contentVersion ||
-    (result.format === format && result.formatRevision !== manifest.formatRevisions?.[format])
+    result.catalogNamespace !== value.catalogNamespace ||
+    result.contentVersion !== value.contentVersion ||
+    (result.format === format && result.formatRevision !== value.formatRevisions?.[format])
   )
     throw new CatalogChanged("Mismatched format catalog: release changed");
   if (
     result.format !== format ||
-    !manifest.formats.includes(format) ||
-    !Object.keys(result.cards).length ||
+    !value.formats.includes(format) ||
     Object.entries(result.cards).some(
-      ([id, card]) => Number(id) !== card.printId || !card.formats.includes(format),
+      ([id, face]) =>
+        String(face.printId) !== id ||
+        !Number.isSafeInteger(face.printId) ||
+        face.printId < 1 ||
+        !face.formats.includes(format),
     )
-  ) {
+  )
     throw Error("Mismatched format catalog");
-  }
+}
+function empty(): Entries {
+  return { faces: Object.create(null) as PublicCardFaces, absent: new Set(), pending: new Map() };
 }
 export function installCatalog(value: PublicCatalog, scoped: readonly PublicFormatCatalog[] = []) {
   if (
@@ -42,56 +50,96 @@ export function installCatalog(value: PublicCatalog, scoped: readonly PublicForm
     new Set(value.formats).size !== value.formats.length ||
     (value.formatRevisions !== undefined &&
       (Object.keys(value.formatRevisions).length !== value.formats.length ||
-        value.formats.some(
-          (format) => !/^[a-f0-9]{64}$/u.test(value.formatRevisions![format] ?? ""),
-        ))) ||
-    value.formats.some((format) => value.formatMeta[format]?.id !== format)
+        value.formats.some((f) => !/^[a-f0-9]{64}$/u.test(value.formatRevisions![f] ?? "")))) ||
+    (value.browseRevision !== undefined && !/^[a-f0-9]{64}$/u.test(value.browseRevision)) ||
+    value.formats.some((f) => value.formatMeta[f]?.id !== f)
   )
     throw Error("Missing catalog");
-  const next = new Map<Format, PublicCardFaces>();
+  const next = new Map<Format, Entries>();
   for (const entry of scoped) {
     if (next.has(entry.format)) throw Error("Mismatched format catalog");
-    validateResponse(value, entry.format, entry);
-    next.set(entry.format, entry.cards);
+    scopeMatches(value, entry.format, entry);
+    next.set(entry.format, { ...empty(), faces: { ...entry.cards } });
   }
   catalog = value;
-  // One generation per installed namespace/version: a pending older response
-  // must not populate the new scope even if it arrives after a successful fetch.
-  formatCatalogs = next;
-  pending = new Map();
+  formats = next;
 }
-export function setFormatCatalogLoader(loader: Loader) {
-  loadFormat = loader;
+export function setPrintFaceLoader(loader: Loader) {
+  loadFaces = loader;
 }
-export function isFormatCatalogLoaded(format: Format) {
-  return formatCatalogs.has(format);
-}
-export function ensureFormatCatalog(format: Format): Promise<PublicCardFaces> {
-  const manifest = catalog;
-  if (!manifest?.formats.includes(format)) return Promise.reject(Error("Unknown format"));
-  const cache = formatCatalogs,
-    requests = pending,
-    loader = loadFormat;
-  const ready = cache.get(format);
-  if (ready) return Promise.resolve(ready);
-  const active = requests.get(format);
-  if (active) return active;
-  if (!loader) return Promise.reject(Error("Missing format catalog loader"));
-  const request = Promise.resolve()
-    .then(() => loader(format))
-    .then((result) => {
-      if (cache !== formatCatalogs) throw Error("Catalog scope changed");
-      validateResponse(manifest, format, result);
-      cache.set(format, result.cards);
-      return result.cards;
-    })
-    .finally(() => requests.delete(format));
-  requests.set(format, request);
-  return request;
-}
+
 export function cardsForFormat(format: Format): PublicCardFaces {
-  // Reads in display and art helpers must never cause I/O or trigger loading other formats.
-  return formatCatalogs.get(format) ?? EMPTY_FACES;
+  return formats.get(format)?.faces ?? EMPTY_FACES;
+}
+export function arePrintFacesLoaded(format: Format, ids: readonly number[]): boolean {
+  const scope = formats.get(format);
+  return (
+    Boolean(catalog?.formats.includes(format)) &&
+    ids.every((id) => scope?.faces[id] !== undefined || scope?.absent.has(id))
+  );
+}
+export function selectedPrintFaces(format: Format, ids: readonly number[]): PublicCardFaces {
+  const faces = cardsForFormat(format);
+  return Object.fromEntries(
+    ids.filter((id) => faces[id] !== undefined).map((id) => [id, faces[id]!]),
+  );
+}
+/** De-duplicate even partially overlapping lookups; a response may populate only IDs it was asked for. */
+export async function ensurePrintFaces(
+  format: Format,
+  ids: readonly number[],
+): Promise<PublicCardFaces> {
+  const manifest = catalog,
+    active = formats,
+    loader = loadFaces;
+  if (!manifest?.formats.includes(format)) throw Error("Unknown format");
+  if (ids.some((id) => !Number.isSafeInteger(id) || id < 1)) throw Error("Invalid print ID");
+  let record = formats.get(format);
+  if (!record) {
+    record = empty();
+    formats.set(format, record);
+  }
+  const scope = record;
+  const distinct = [...new Set(ids)].sort((a, b) => a - b);
+  const waits = new Set<Promise<void>>(),
+    missing: number[] = [];
+  for (const id of distinct) {
+    const flight = scope.pending.get(id);
+    if (flight) waits.add(flight);
+    else if (!scope.faces[id] && !scope.absent.has(id)) missing.push(id);
+  }
+  if (missing.length && !loader) throw Error("Missing print lookup");
+  // The HTTP contract bounds each batch (deck collections can have >64 distinct prints).
+  for (let i = 0; i < missing.length; i += 64) {
+    const batch = missing.slice(i, i + 64),
+      requested = new Set(batch);
+    const request = Promise.resolve()
+      .then(() => loader!(format, batch))
+      .then((result) => {
+        if (active !== formats) throw new CatalogChanged("Catalog scope changed");
+        scopeMatches(manifest, format, result);
+        if (manifest.browseRevision !== result.browseRevision)
+          throw new CatalogChanged("Browse catalog changed");
+        if (Object.keys(result.cards).some((k) => !requested.has(Number(k))))
+          throw Error("Unrequested print in lookup");
+        for (const id of batch) {
+          if (result.cards[id]) scope.faces[id] = result.cards[id]!;
+          else {
+            // A bad import must not leave an unbounded history of guessed IDs.
+            if (scope.absent.size >= 1024) scope.absent.delete(scope.absent.values().next().value!);
+            scope.absent.add(id);
+          }
+        }
+      })
+      .finally(() => {
+        for (const id of batch) scope.pending.delete(id);
+      });
+    for (const id of batch) scope.pending.set(id, request);
+    waits.add(request);
+  }
+  await Promise.all(waits);
+  if (active !== formats) throw new CatalogChanged("Catalog scope changed");
+  return selectedPrintFaces(format, distinct);
 }
 export function catalogScope() {
   const { catalogNamespace, contentVersion } = catalog;

@@ -4,8 +4,11 @@ import { z } from "zod";
 import { ValidateDeckRequestSchema, CatalogScopeSchema, Revision, FormatSchema } from "./deck.js";
 import { Id } from "./ids.js";
 
+export * from "./browse.js";
+
 export type PublicCardFaces = Record<number, CardCatalogEntry>;
 export interface PublicCatalog extends z.infer<typeof CatalogScopeSchema> {
+  browseRevision?: string;
   formats: Format[];
   formatMeta: Record<Format, FormatInfo>;
   /** Per-format public representation revisions, when served by a validating catalog. */

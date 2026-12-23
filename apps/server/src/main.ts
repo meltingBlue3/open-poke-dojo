@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { readBrowseIndexBytes } from "./catalog/browse.js";
 import { createDojoServer } from "./app.js";
 import { packageProvider, verificationProvider } from "./content.js";
 async function start() {
@@ -11,6 +12,9 @@ async function start() {
   if (!verification && !OPD_CONTENT_PACKAGE)
     throw Error("Set OPD_CONTENT_PACKAGE or start with --verification");
   const server = await createDojoServer({
+    ...(process.env.OPD_BROWSE_INDEX !== undefined
+      ? { browseIndex: readBrowseIndexBytes(process.env.OPD_BROWSE_INDEX) }
+      : {}),
     provider: OPD_CONTENT_PACKAGE
       ? packageProvider(readFileSync(OPD_CONTENT_PACKAGE))
       : await verificationProvider(),

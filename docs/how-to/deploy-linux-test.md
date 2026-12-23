@@ -31,6 +31,7 @@ cat "$root/current/release.json"
 ```
 
 - 把包内 `deploy/opd-test.env.example` 作为新建 `/etc/opd-test/service.env` 的模板。只在服务器填写 `DATABASE_URL`，按 URL 规则编码特殊字符；该文件仅供管理员及 systemd 读取，不要记录其内容。配置实际 `OPD_NODE` 和 `CORS_ORIGIN`（例如 `https://example.test:9443`）。保留 `HOST=127.0.0.1`、`NODE_ENV=production` 和包内相对路径 `OPD_CONTENT_PACKAGE=content/package.json`。
+- 可选：按[全量图鉴操作指南](browse-card-index.md)生成只读投影，在 Web 根以外独立安装版本文件，以 `OPD_BROWSE_INDEX` 指定。保留文件摘要及旧版本；未配置时只展示规则包印刷。不要将私有源库或投影文件放进发布 tarball。
 - 由管理员检查并单独安装包内的 `deploy/opd-test.service` 为新的测试单元，不覆盖已有单元。调整用户及路径后，用 `systemd-analyze verify /etc/systemd/system/opd-test.service`、`systemctl daemon-reload`、`systemctl start opd-test.service`。通过 `systemctl status opd-test.service` 和 `journalctl -u opd-test.service -n 50` 确认正常；是否随机器开机启动由管理员决定。
 - `deploy/Caddyfile` 是独立站点块。默认仅绑定回环；按需填入专用监听 IP、访问名称或 IP、证书及密钥路径、静态资源根和后端回环地址。Caddy 的变量与应用环境文件分开配置，也可在新站点块中直接替换占位值。现有 Caddy 实例请在其已约定的站点目录引入一个新块，先验证**完整配置**再由管理员决定是否 reload。不要覆盖原文件，也不要启动会争用 80/443 或管理端口的第二个实例。
 - Caddy 仅读取 `current/web` 和 `shared/card-art`，不要把 `current` 或 `runtime` 暴露为站点根。API、Socket.IO（含 WebSocket 升级）、静态 Web 和卡图均走同一 HTTPS 源。证书私钥在发布目录之外且仅允许 Caddy 读取。配置 CORS 白名单不等于身份验证；对外测试前确认应用构建已落实该白名单，并由管理员安排测试访问范围。

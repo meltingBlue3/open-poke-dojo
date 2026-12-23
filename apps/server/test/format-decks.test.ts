@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import {
   encodeDeckShare,
   type PublicCatalog,
-  type PublicFormatCatalog,
+  type PublicCatalogLookup,
 } from "@open-poke-dojo/protocol";
 import { createDojoServer } from "../src/app.js";
 import { packageProvider } from "../src/content.js";
@@ -22,8 +22,11 @@ test("all seven practice lists import, save, validate and start under their live
     expect(formats).toEqual(["standard", "era-csv3c", "era-lugia-mew"]);
     expect(provider.presets).toHaveLength(7);
     for (const format of formats) {
-      const { cards: faces }: PublicFormatCatalog = await pub("catalog/formats/" + format);
       for (const preset of provider.presets.filter((p) => p.format === format)) {
+        const ids = preset.cards.map((c) => c.printId).join(",");
+        const { cards: faces }: PublicCatalogLookup = await pub(
+          "catalog/formats/" + format + "/lookup?ids=" + ids,
+        );
         const code = encodeDeckShare({
           catalogNamespace,
           contentVersion,
@@ -32,11 +35,12 @@ test("all seven practice lists import, save, validate and start under their live
         });
         const imported = await player("decks/import", { code, format });
         expect(imported.cards).toEqual(preset.cards);
-        expect(await player("decks/validate", imported)).toMatchObject({
+        const draft = { format, cards: imported.cards };
+        expect(await player("decks/validate", draft)).toMatchObject({
           legal: true,
           totalCards: 60,
         });
-        const saved = await player("decks", { ...imported, name: preset.name }, "POST", 201);
+        const saved = await player("decks", { ...draft, name: preset.name }, "POST", 201);
         const pick = { deckId: saved.id, revision: saved.revision };
         const match = await player(
           "matches/mirror",

@@ -20,12 +20,18 @@ assert.equal(catalog.contentVersion, content.version);
 assert.equal(catalog.catalogNamespace, "package");
 assert.equal(catalog.cards, undefined);
 const format = content.presets[0].format;
-const scoped = await api("catalog/formats/" + format);
+const base = "catalog/formats/" + format;
+const requested = content.presets[0].cards.map((entry) => entry.printId);
+const scoped = await api(base + "/lookup?ids=" + requested.join(","));
 assert.equal(scoped.format, format);
 assert.equal(scoped.contentVersion, catalog.contentVersion);
 assert.ok(
   content.presets[0].cards.every(({ printId }) => scoped.cards[printId]?.formats.includes(format)),
 );
+const page = await api(base + "/prints?limit=12&availability=all");
+assert.equal(page.rows.length, 12);
+assert.equal(page.browseRevision, catalog.browseRevision);
+assert.ok(page.nextCursor);
 if (phase === "before") {
   const index = await (await fetch(origin)).text();
   assert.match(index, /id="root"/);
@@ -87,18 +93,43 @@ if (phase === "before") {
     contentVersion: content.version,
   };
   const { matchId } = await api("matches/mirror", intent, token);
-  const { envelope } = await api("matches/" + matchId + "/view?as=B", null, token);
+  const { envelope, faces } = await api("matches/" + matchId + "/view?as=B", null, token);
   writeFileSync(
     stateFile,
-    JSON.stringify({ token, trainerId: profile.trainerId, intent, matchId, view: envelope.view }),
+    JSON.stringify({
+      token,
+      trainerId: profile.trainerId,
+      intent,
+      matchId,
+      view: envelope.view,
+      faces,
+      initialTotal: page.total,
+    }),
     { mode: 0o600, flag: "wx" },
   );
 } else if (phase === "after") {
-  const { token, trainerId, intent, matchId, view } = JSON.parse(readFileSync(stateFile));
+  const { token, trainerId, intent, matchId, view, faces, initialTotal } = JSON.parse(
+    readFileSync(stateFile),
+  );
   assert.equal((await api("auth/me", null, token)).profile.trainerId, trainerId);
-  assert.deepEqual(
-    (await api("matches/" + matchId + "/view?as=B", null, token)).envelope.view,
-    view,
+  const resumed = await api("matches/" + matchId + "/view?as=B", null, token);
+  assert.deepEqual(resumed.envelope.view, view);
+  assert.deepEqual(resumed.faces, faces);
+  assert.equal(page.total, initialTotal + 21696);
+  const results = await Promise.all(
+    Array.from({ length: 8 }, (_, i) =>
+      api(base + "/prints?availability=catalog_only&limit=48&q=" + (500000 + i)),
+    ),
+  );
+  for (const [i, result] of results.entries()) {
+    assert.ok(result.rows.length <= 48);
+    assert.ok(
+      result.rows.some((r) => r.printId === 500000 + i && r.availability === "catalog_only"),
+    );
+  }
+  assert.deepEqual((await api(base + "/lookup?ids=500000")).cards, {});
+  console.log(
+    "Synthetic browse under active PostgreSQL match: records=21696, concurrent searches=8; scoped match and replay faces unchanged.",
   );
   assert.equal((await api("matches/mirror", intent, token)).matchId, matchId);
 } else throw Error("Expected before or after");
