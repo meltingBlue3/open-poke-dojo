@@ -50,14 +50,15 @@ const rows = [
   raw(13927, "皮卡丘", "1", mon),
 ];
 
-export function confirm(dir: string) {
+export function confirm(dir: string, transform = (row: RawCardRow): RawCardRow => row) {
+  const fixtureRows = rows.map(transform);
   const sqlitePath = join(dir, "source.sqlite3"),
     db = new DatabaseSync(sqlitePath);
   try {
     const keys = Object.keys(rows[0]!);
     db.exec("CREATE TABLE cards(" + keys.join(",") + ")");
     const insert = db.prepare("INSERT INTO cards VALUES(" + keys.map(() => "?").join(",") + ")");
-    for (const row of rows) insert.run(...Object.values(row));
+    for (const row of fixtureRows) insert.run(...Object.values(row));
   } finally {
     db.close();
   }
@@ -74,7 +75,7 @@ export function confirm(dir: string) {
     completeCredential: true,
     effectiveAt: "2026-12-15T00:00:00Z",
   };
-  const { printIdsSha256, sevenColumnSha256 } = freezeSourceSnapshot(rows, coverage).digests;
+  const { printIdsSha256, sevenColumnSha256 } = freezeSourceSnapshot(fixtureRows, coverage).digests;
   const scope = {
     ...coverage,
     attestation: {

@@ -8,10 +8,25 @@ last_reviewed: 2026-12-23
 
 第一批先定同一赛制的两份真实卡表，每份恰好 60 张。保留印刷编号、顺序和数量。取双方印刷编号的并集，按共用卡、各自的基础与进化线、其余专属卡依次实现。随仓[三张卡样本](../../tools/card-content/examples/starter.json)只演示格式与测试流程。
 
+## 从确认印刷生成待审配方
+
+先按[离线导入指南](verify-card-import.md)取得已确认的来源批次和清单 SHA-256。用具体 Card Print ID 选择本次要审的牌；示例 ID 只在对应批次确有这两张时有效：
+
+```sh
+pnpm build
+pnpm --silent card-recipes --store "$STORE" --confirmed-batch "$BATCH" --manifest-sha256 "$DIGEST" --ids 1,209
+```
+
+命令只向标准输出写一份 JSON。每张牌独立返回 `candidate`（可供人工编制）或 `needs_review`（没有配方）。前者附归一化的属性、数值、费用和槽序，后者给出待核字段或槽号；两者都可按批次、印刷、来源字段和矩阵成员回查 `inspect-source`。选牌或来源身份不明确时整条命令失败，没有部分输出。
+
+仅支持单个基本能量槽的普通供能，以及普通基础宝可梦全卡均为定额、显式无文本招式的情况。缺槽、未核成员、额外规则文本、未建模的检索线索（如身高、图鉴分类）、弱点 `+20` 等留给人工；普通基础宝可梦的弱点或抗性两个字段均未提供时遵循此来源的无该项编码，单边缺失则不采用。印刷来源不能裁定勘误、赛制或同名异版：报告不含 Gameplay Card ID、Card Definition ID、赛制绑定或可执行包，不能直接交给构建器。
+
+每批最多选 128 张；一次读入并验证整份离线来源后，只为选中印刷计算逐槽证据。不要为每张印刷重复启动命令。来源总数、候选数与可对战数量是三个不同口径；模板测试不代表完整来源的覆盖率或吞吐量。
+
 ## 每张卡只写一份规则
 
 1. 按[构建指南](build-card-content.md)用 `inspect-source` 从已确认批次核对印刷、勘误、原槽和清洗后的成员。资料缺失就回到[清洗管线](../explanation/card-data-pipeline.md)修复。按简体中文官方规则核对当期赛制和卡文，跨区依据注明适用范围。
-2. 在 `cards/<gameplayId>.json` 写一个 `{ prints, definition }`。同规则异画共用定义。展示文字放在印刷记录，招式、特性、构筑限制、赋予效果与角色转换写在 [CardDefinition](../../packages/cards/src/package/definition.ts)。目录、构筑提示和开局校验直接读取这些事实。
+2. 在 `cards/<gameplayId>.json` 写一个 `{ prints, revisions }`；每条修订包含 `definition`。同机制印刷可共用 Gameplay Card ID，在赛制中显式绑定有效的 Card Definition。展示文字放在印刷记录，招式、特性、构筑限制、赋予效果与角色转换写在 [CardDefinition](../../packages/cards/src/package/definition.ts)。目录、构筑提示和开局校验直接读取这些事实。
 3. 对照[规则编制实例](../specs/battle-rules/12-definition-examples.md)检查宣告条件、目标、费用、效果顺序和返回窗口。优先复用引擎已有的通用能力。若缺少能力，先为最小局面补失败测试，再在纯引擎中实现通用语义。卡号分支留在测试里。
 4. 遇到会改变结算的待核交互，在 `decks.json` 的 `unresolvedCombinations` 写入最小的 `definitionId` 组合，附对应回归。仅该组合在双方并集中出现时拦截。整张卡未确定时可用单个 ID 隔离。裁定落实后用正反例替换拦截。
 

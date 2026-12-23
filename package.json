@@ -23,7 +23,8 @@
     "card-content": "tsx tools/card-content/src/cli.ts",
     "card-import": "pnpm --filter @open-poke-dojo/card-import exec tsx src/cli.ts",
     "test:baseline": "node scripts/require-baseline.mjs && vitest run tools/card-import/test/baseline-sqlite.test.ts",
-    "card-inventory": "node tools/card-content/dist/inventory-cli.js"
+    "card-inventory": "node tools/card-content/dist/inventory-cli.js",
+    "card-recipes": "node tools/card-content/dist/recipes-cli.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.22.0",
