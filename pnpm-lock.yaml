@@ -276,6 +276,18 @@ importers:
         specifier: ^3.24.2
         version: 3.25.76
 
+  tools/format-policy:
+    dependencies:
+      '@open-poke-dojo/card-import':
+        specifier: workspace:*
+        version: link:../card-import
+      '@open-poke-dojo/cards':
+        specifier: workspace:*
+        version: link:../../packages/cards
+      zod:
+        specifier: ^3.24.2
+        version: 3.25.76
+
   tools/rule-audit:
     dependencies:
       '@open-poke-dojo/cards':

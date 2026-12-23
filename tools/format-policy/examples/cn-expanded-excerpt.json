@@ -1,0 +1,139 @@
+{
+  "on": "2026-11-16",
+  "mode": "tournament",
+  "key": "CN:PROMO:002/30th-P",
+  "policy": {
+    "id": "cn-expanded-official-excerpt",
+    "revision": "cn-20261116-day1-r1",
+    "region": "CN",
+    "language": "zh-CN",
+    "window": {
+      "from": "2026-11-16",
+      "until": "2026-11-17"
+    },
+    "evidence": {
+      "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+      "revision": "2026-11-16",
+      "locator": "开放赛制／可在开放赛制中使用的卡牌及禁止条款"
+    },
+    "allowCoverage": "partial",
+    "banCoverage": "closed",
+    "rules": [
+      {
+        "id": "known-series",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾", "朱&紫"]
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制／可在开放赛制中使用的卡牌及禁止条款"
+        }
+      },
+      {
+        "id": "marked-30thC",
+        "kind": "allow",
+        "where": {
+          "product": "30thC",
+          "hasMark": true
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制／可在开放赛制中使用的卡牌及禁止条款"
+        }
+      },
+      {
+        "id": "30thDC",
+        "kind": "allow",
+        "where": {
+          "product": "30thDC"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制／可在开放赛制中使用的卡牌及禁止条款"
+        }
+      },
+      {
+        "id": "anniversary-promo",
+        "kind": "allow",
+        "where": {
+          "product": "PROMO",
+          "numberForm": "30th-promo-three-digits"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制／可在开放赛制中使用的卡牌及禁止条款"
+        }
+      },
+      {
+        "id": "marshadow-let-loose",
+        "kind": "ban",
+        "where": {
+          "name": "玛夏多",
+          "ability": "破罐破摔"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制／可在开放赛制中使用的卡牌及禁止条款"
+        }
+      },
+      {
+        "id": "acerola",
+        "kind": "ban",
+        "where": {
+          "name": "阿塞萝拉"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制／可在开放赛制中使用的卡牌及禁止条款"
+        }
+      },
+      {
+        "id": "max-potion",
+        "kind": "ban",
+        "where": {
+          "name": "全满药"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制／可在开放赛制中使用的卡牌及禁止条款"
+        }
+      }
+    ],
+    "practiceReprints": []
+  },
+  "prints": [
+    {
+      "key": "CN:PROMO:002/30th-P",
+      "revision": "official-event-22567:1",
+      "region": "CN",
+      "language": "zh-CN",
+      "name": "小火龙",
+      "product": "PROMO",
+      "number": "002/30th-P",
+      "evidence": [
+        {
+          "uri": "https://www.pokemon.cn/tcg/event/22567.html",
+          "revision": "2026-06-27",
+          "locator": "7月18日赛事／文末 002/30th-P 小火龙（印刷身份及已发行上界，不是本查询的赛制）"
+        }
+      ],
+      "release": {
+        "kind": "by",
+        "date": "2026-07-18",
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/event/22567.html",
+          "revision": "2026-06-27",
+          "locator": "7月18日赛事／文末 002/30th-P 小火龙（印刷身份及已发行上界，不是本查询的赛制）"
+        }
+      }
+    }
+  ]
+}
