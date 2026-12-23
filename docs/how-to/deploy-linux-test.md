@@ -40,7 +40,7 @@ cat "$root/current/release.json"
 
 从测试客户端打开真实 HTTPS 地址，确认训练家入口和卡图；刷新深链接，并检查浏览器没有跨域或混合内容请求。打开 `/api/health` 应得到 `{"ok":true,"driver":"pg"}`。这个成功响应本身不能证明每次请求检查了数据库；另用一次游客开局、重启新测试单元后重进同一局确认真实持久化。不要在共享库执行写入型烟测。
 
-GitHub 工作流在临时目录解包，启动只监听其私有 Unix socket 的独立 PostgreSQL，再经临时 HTTPS Caddy 检查 SPA/JS、图片路径隔离、API、Socket.IO 轮询与 WSS，建立双边试牌，重启 Node 后检查同一会话、对局视角和幂等开局。它不启动真正的 systemd 单元，不代表目标系统证书、权限、防火墙、真机浏览器或并发容量已验收。
+GitHub 工作流在临时目录解包，启动仅在随机回环端口监听、使用一次性密码的独立 PostgreSQL，再经临时 HTTPS Caddy 检查 SPA/JS、图片路径隔离、API、Socket.IO 轮询与 WSS，建立双边试牌，重启 Node 后检查同一会话、对局视角和幂等开局。它不启动真正的 systemd 单元，不代表目标系统证书、权限、防火墙、真机浏览器或并发容量已验收。
 
 示例 Node 堆上限 192 MiB，服务软/硬限制 320/384 MiB；V8 堆不包含所有原生分配。测试机有约 1.7 GiB 内存时，也要为系统、PG 与 Caddy 留余量。用 `systemctl show opd-test.service -p MemoryCurrent -p MemoryPeak -p NRestarts` 配合 `free -h` 和 PG 进程观察。健康检查成功不代表并发负载可承受；如出现重启、OOM 或频繁换页，先减少并发，核实余量后再调整。
 

@@ -25,7 +25,7 @@ cd "$tmp/source"
 pnpm install --frozen-lockfile
 VITE_API_BASE_URL='' VITE_CARD_ART_BASE_URL='' VITE_CARD_ART_ROOT=/card-art pnpm -r run build
 pkg=content/packages/$version.json
-pnpm card-content check --input "$pkg"
+node tools/card-content/dist/cli.js check --input "$pkg"
 bundle=$tmp/bundle
 runtime=$bundle/runtime
 mkdir -p "$runtime" "$bundle/content" "$bundle/deploy"

@@ -53,6 +53,7 @@ jobs:
       - name: Stage, start, exercise and restart the extracted release
         run: |
           export PATH="$(pg_config --bindir):$PATH"
+          systemd-analyze verify deploy/linux/opd-test.service
           bash scripts/release/smoke.sh artifacts/linux-release
       - name: Record archive digest
         run: |

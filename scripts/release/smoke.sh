@@ -28,8 +28,8 @@ python3 "$installer" activate "$rid" "$root"
 release=$root/current
 test "$(realpath "$release")" == "$root/releases/$rid"
 export OPD_WEB="$release/web" OPD_ART="$tmp/art" OPD_BIND_IP=127.0.0.1 OPD_SITE=127.0.0.1
-# Obtain two distinct unused high ports; fail if another listener races the bind.
-read -r PORT OPD_HTTPS_PORT < <(python3 -c 'import socket; a,b=socket.socket(),socket.socket(); a.bind(("127.0.0.1",0)); b.bind(("127.0.0.1",0)); print(a.getsockname()[1],b.getsockname()[1])')
+# Obtain three distinct unused high ports; fail if another listener races the bind.
+read -r PORT OPD_HTTPS_PORT pg_port < <(python3 -c 'import socket; ss=[socket.socket() for _ in range(3)]; [s.bind(("127.0.0.1",0)) for s in ss]; print(*(s.getsockname()[1] for s in ss))')
 export PORT OPD_HTTPS_PORT HOST=127.0.0.1 NODE_ENV=production OPD_NODE="$(command -v node)"
 export OPD_BACKEND="127.0.0.1:$PORT" CORS_ORIGIN="https://127.0.0.1:$OPD_HTTPS_PORT"
 export OPD_CONTENT_PACKAGE=content/package.json
@@ -37,7 +37,7 @@ unset PGLITE_DATA_DIR OPD_CONTENT_MODE PGOPTIONS
 export OPD_TLS_CERT="$tmp/cert.pem" OPD_TLS_KEY="$tmp/key.pem"
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=127.0.0.1' -addext 'subjectAltName=IP:127.0.0.1' -keyout "$OPD_TLS_KEY" -out "$OPD_TLS_CERT" 2>/dev/null
 export NODE_EXTRA_CA_CERTS="$OPD_TLS_CERT"
-mkdir -p "$OPD_ART"/{thumbs,webp} "$tmp/sock"
+mkdir -p "$OPD_ART"/{thumbs,webp}
 # Non-card 1x1 WebP exists only inside this disposable directory.
 for size in thumbs webp; do
   printf '%s' 'UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA' | base64 -d > "$OPD_ART/$size/1.webp"
@@ -46,11 +46,12 @@ printf '{"cards":[{"prints":[{"printId":1}]}]}' > "$tmp/art-test.json"
 node "$release/deploy/check-art.mjs" "$tmp/art-test.json" "$OPD_ART"
 if node "$release/deploy/check-art.mjs" "$release/content/package.json" "$OPD_ART" > /dev/null 2>&1; then echo 'Incomplete art passed check' >&2; exit 1; fi
 initdb --version
-initdb -D "$tmp/pg" -U opd_smoke -A trust --no-locale --encoding=UTF8 > "$tmp/init.log"
-pg_ctl -D "$tmp/pg" -o "-c listen_addresses='' -k '$tmp/sock'" -l "$tmp/pg.log" -w start >/dev/null
+openssl rand -hex 24 > "$tmp/pg-password"
+initdb -D "$tmp/pg" -U opd_smoke -A scram-sha-256 --pwfile="$tmp/pg-password" --no-locale --encoding=UTF8 > "$tmp/init.log"
+pg_ctl -D "$tmp/pg" -o "-c listen_addresses=127.0.0.1 -p $pg_port -c unix_socket_directories=''" -l "$tmp/pg.log" -w start >/dev/null
 pg_started=yes
-# Explicit socket in a private directory: no fallback to localhost or a pre-existing cluster.
-export DATABASE_URL="postgresql://opd_smoke@/postgres?host=$tmp/sock"
+# Fresh local cluster + random per-run password; never accept a caller-provided DSN.
+export DATABASE_URL="postgresql://opd_smoke:$(cat "$tmp/pg-password")@127.0.0.1:$pg_port/postgres"
 export XDG_DATA_HOME="$tmp/caddy-data" XDG_CONFIG_HOME="$tmp/caddy-config"
 printf '{\n admin off\n auto_https disable_redirects\n}\n' > "$tmp/Caddyfile"
 cat "$release/deploy/Caddyfile" >> "$tmp/Caddyfile"

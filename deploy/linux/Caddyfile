@@ -9,7 +9,7 @@ https://{$OPD_SITE:example.test}:{$OPD_HTTPS_PORT:9443} {
 		reverse_proxy {$OPD_BACKEND:127.0.0.1:3001}
 	}
 
-	@art path_regexp ^/card-art/(thumbs|webp)/[0-9]+\.webp$
+	@art path_regexp cardfile ^/card-art/(thumbs|webp)/[0-9]+\.webp$
 	handle @art {
 		root * {$OPD_ART:/srv/opd-test/shared/card-art}
 		uri strip_prefix /card-art
