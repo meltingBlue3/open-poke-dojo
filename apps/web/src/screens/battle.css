@@ -3126,6 +3126,11 @@
   flex-direction: column;
   gap: 6px;
 }
+.copy-attack-source {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .copy-attack-opt-hd {
   display: flex;
   align-items: center;

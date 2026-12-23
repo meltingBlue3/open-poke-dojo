@@ -1,0 +1,38 @@
+{
+  "formats": ["era-lugia-mew"],
+  "prints": [
+    {
+      "printId": 4156,
+      "setCode": "CSAC",
+      "collectorNumber": "014/024",
+      "text": "可选其中一项或两项：从弃牌区选最多2张宝可梦、最多2张基本能量，将所选卡放回牌库并洗牌。"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y481",
+    "definitionId": "T0340",
+    "name": "普通钓竿",
+    "category": "trainer",
+    "subtype": "item",
+    "requires": "none",
+    "effect": [
+      {
+        "kind": "recover_discard",
+        "buckets": [
+          {
+            "filter": "pokemon",
+            "max": 2
+          },
+          {
+            "filter": "basic_energy",
+            "max": 2
+          }
+        ],
+        "destination": "deck"
+      },
+      {
+        "kind": "shuffle_deck"
+      }
+    ]
+  }
+}

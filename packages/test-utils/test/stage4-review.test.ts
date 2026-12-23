@@ -338,3 +338,50 @@ test("audit rejects incorrect slot lists, energy costs, metadata and evolution g
   delete top.skipFrom;
   expect(audit()).toContain("evolution " + top.gameplayId);
 });
+
+test("only explicit off-roster evolution with an admitted same-format placement source may omit a predecessor", () => {
+  const c = clone(content),
+    catalog = clone(CARD_CATALOG);
+  const target = lookup(c, 32003),
+    source = lookup(c, 209),
+    basic = lookup(c, 32001);
+  if (
+    target.category !== "pokemon" ||
+    source.category !== "pokemon" ||
+    basic.category !== "pokemon"
+  )
+    throw Error("bad fixture");
+  const err = "evolution " + target.gameplayId;
+  const audit = () => auditContentBundle(c, catalog, [], standardRuleset).errors;
+  target.evolvesFrom = "absent stage-one name";
+  delete target.skipFrom;
+  expect(audit()).toContain(err);
+  target.offRosterEvolution = true;
+  expect(audit()).toContain(err);
+  source.attacks[0]!.a5Effect = [
+    {
+      kind: "bench_from_discard",
+      max: 2,
+      allowEvolution: true,
+      attribute: target.attribute,
+      noRuleBox: true,
+    },
+  ];
+  expect(audit()).toContain(err); // ex target does not qualify
+  source.attacks[0]!.a5Effect = [
+    { kind: "bench_from_discard", max: 2, allowEvolution: true, attribute: target.attribute },
+  ];
+  expect(audit()).not.toContain(err);
+  target.evolvesFrom = basic.name; // a known card with the wrong evolution stage
+  expect(audit()).toContain(err);
+  target.evolvesFrom = "absent stage-one name";
+  source.attacks[0]!.a5Effect = [
+    {
+      kind: "bench_from_discard",
+      max: 2,
+      allowEvolution: true,
+      attribute: target.attribute === 1 ? 2 : 1,
+    },
+  ];
+  expect(audit()).toContain(err);
+});

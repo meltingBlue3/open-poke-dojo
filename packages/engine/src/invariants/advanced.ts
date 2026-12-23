@@ -44,6 +44,7 @@ export function advancedChecks(
       "second",
       "switch",
       "copy_attack",
+      "copy_bench_attack",
       "damage_target",
       "h",
       "dream",
@@ -55,7 +56,8 @@ export function advancedChecks(
     !t || (interactive ? s.next.type === "decision" : s.next.type === "auto_continue"),
     "task responsibility",
   );
-  if (t?.kind === "copy_attack")
+  if (t?.kind === "copy_attack" || t?.kind === "copy_bench_attack") {
+    const move = executingAttack(s, t.move)?.declared;
     check(
       "I06",
       s.window === "A3" &&
@@ -63,10 +65,12 @@ export function advancedChecks(
         g.strike?.user === p.active.id &&
         !g.strike.copied &&
         s.events.findLast((e) => e.type === "attack")?.attack === t.move &&
-        executingAttack(s, t.move)?.declared.copyOpponentAttack &&
-        copyableAttacks(s).length > 0,
+        move &&
+        (t.kind === "copy_attack" ? move.copyOpponentAttack : move.copyOwnBenchAttack) &&
+        copyableAttacks(s, move).length > 0,
       "native attack selection before damage",
     );
+  }
   if (t?.kind === "damage_target")
     check(
       "I06",

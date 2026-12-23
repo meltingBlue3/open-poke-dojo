@@ -51,7 +51,7 @@ export function parseDeckList(
     const sameName = cards.filter((card) => normalize(card.name) === name);
     let matches = sameName.filter(
       (card) =>
-        card.setCode === set &&
+        (card.setCode === set || card.productAliases?.includes(set)) &&
         (number.includes("/")
           ? card.collectorNumber === number
           : numberPart(card.collectorNumber) === numberPart(number)),

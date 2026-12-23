@@ -1,5 +1,5 @@
 {
-  "formats": ["standard", "era-csv3c"],
+  "formats": ["standard", "era-csv3c", "era-lugia-mew"],
   "prints": [
     {
       "printId": 9432,
@@ -12,7 +12,8 @@
       "printId": 21845,
       "setCode": "30thDC",
       "collectorNumber": "039/040",
-      "text": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。"
+      "text": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。",
+      "formats": ["standard", "era-csv3c", "era-lugia-mew"]
     }
   ],
   "definition": {

@@ -5,7 +5,7 @@ on:
     inputs:
       content_version:
         description: "Git package name under content/packages (without .json)"
-        default: cn-multi-7.3-a
+        default: cn-multi-7.3-b
         required: true
   pull_request:
     branches: [main]
@@ -40,7 +40,7 @@ jobs:
           cache: pnpm
       - name: Build Linux archive from checked-out Git revision
         env:
-          CONTENT_VERSION: ${{ inputs.content_version || 'cn-multi-7.3-a' }}
+          CONTENT_VERSION: ${{ inputs.content_version || 'cn-multi-7.3-b' }}
         run: bash scripts/release/build.sh "$CONTENT_VERSION"
       - name: Obtain isolated Caddy executable without installing a service
         run: |

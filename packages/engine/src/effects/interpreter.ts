@@ -3,11 +3,12 @@ import { checkpoint } from "../checkpoints/knockout.js";
 import { endTurn } from "../lifecycle/turn.js";
 import { isHandCost, other } from "../domain/content.js";
 import { fieldCards } from "../choices/filters.js";
-import { attacks } from "../modifiers/index.js";
+import { attacks, queryEffectiveBenchLimit } from "../modifiers/index.js";
 import { effectPrompt, owner } from "../choices/effect.js";
 import { field, has, Unresolved, energyIndices } from "../modifiers/rules.js";
 import {
   board,
+  boardTraitCount,
   top,
   handRefs,
   definition,
@@ -86,6 +87,26 @@ export function resolve(m: Mutation, answer?: Decision) {
       m.pushFrame(nodes, f.sourceCards, "parent", target);
     }
     switch (n.kind) {
+      case "attach_hand_energy":
+        m.complete(result(m.finishHandEnergy()));
+        break;
+      case "capture_search":
+        if (p.bench.length < queryEffectiveBenchLimit(s, seat) && p.deck.length)
+          child([{ kind: "search_deck", max: 1, filter: "bench_basic" }, { kind: "shuffle_deck" }]);
+        else m.complete(result(0));
+        break;
+      case "discard_bench_to": {
+        if (!prompt) {
+          m.complete(result(0));
+          break;
+        }
+        if (d?.kind !== "select_cards") throw Error("bench selection required");
+        const target = owner(seat, n.side);
+        const hosts = d.cards.map((ref) => s.players[target].bench[prompt.options.indexOf(ref)]!);
+        for (const host of hosts) m.remove(target, host);
+        m.complete(result(hosts.length, { selectedTargets: hosts.map((h) => h.id) }));
+        break;
+      }
       case "lock_attack": {
         if (d?.kind !== "choose_option") {
           m.complete(result(0));
@@ -170,7 +191,7 @@ export function resolve(m: Mutation, answer?: Decision) {
             m.complete(result(drawn));
           }
         } else if (d?.kind === "select_target") {
-          const attached = m.attachNextEnergy(Number(d.target.split("-").at(-1)));
+          const attached = m.attachNextEnergy(Number(d.target.split("-").at(-1)), n.sameHost);
           if (attached) {
             const drawn = n.lookTop ? m.takeRemainingTop(n.lookTop - attached.length) : 0;
             m.complete(result(attached.length + drawn, { selectedCards: attached }));
@@ -320,6 +341,10 @@ export function resolve(m: Mutation, answer?: Decision) {
         break;
       case "optional":
       case "choose_one":
+        if (!prompt && n.kind === "optional") {
+          m.complete(result(0));
+          break;
+        }
         if (d?.kind !== "choose_option") throw Error("option required");
         child(n.kind === "optional" ? (d.option ? n.nodes : []) : n.branches[d.option]!);
         break;
@@ -373,7 +398,8 @@ export function resolve(m: Mutation, answer?: Decision) {
           if (
             f.returnTarget === "M" &&
             !isHandCost(f.nodes[f.stepIndex + 1]) &&
-            p.hand.includes(f.sourceCards[0]!)
+            p.hand.includes(f.sourceCards[0]!) &&
+            definition(s, f.sourceCards[0]!).category === "trainer"
           )
             m.stageTrainer();
         }
@@ -395,6 +421,23 @@ export function resolve(m: Mutation, answer?: Decision) {
         m.shuffleDeck();
         m.complete(result(1));
         break;
+      case "swap_hand_deck_top":
+      case "discard_hand_cards": {
+        if (!prompt) {
+          m.complete(result(0));
+          break;
+        }
+        if (d?.kind !== "select_cards") throw Error("hand selection required");
+        const cards = d.cards.map((ref) => p.hand[handRefs(s, seat).indexOf(ref)]!);
+        if (n.kind === "swap_hand_deck_top") m.swapHandDeckTop(cards[0]!);
+        else m.discard(cards);
+        m.complete(result(cards.length, { selectedCards: cards }));
+        break;
+      }
+      case "knock_out_opponent": {
+        m.complete(result(Number(m.markOpponentKnockout())));
+        break;
+      }
       case "discard_hand": {
         const cards = p.hand.slice();
         m.discard(cards);
@@ -419,9 +462,14 @@ export function resolve(m: Mutation, answer?: Decision) {
                 ? prizes
                 : "untilHand" in n.count
                   ? Math.max(0, n.count.untilHand - player.hand.length)
-                  : prizes === n.count.whenRemaining
-                    ? n.count.then
-                    : n.count.otherwise;
+                  : "untilOwnTrait" in n.count
+                    ? Math.max(
+                        0,
+                        boardTraitCount(s, target, n.count.untilOwnTrait) - player.hand.length,
+                      )
+                    : prizes === n.count.whenRemaining
+                      ? n.count.then
+                      : n.count.otherwise;
           const actual = Math.min(amount, player.deck.length);
           m.draw(target, "effect", actual);
           count += actual;
@@ -492,7 +540,7 @@ export function resolve(m: Mutation, answer?: Decision) {
         if (d?.kind === "select_target") {
           m.selectTransferTarget(Number(d.target.split("-").at(-1)));
         } else if (d?.kind === "choose_option") {
-          m.complete(result(d.option, { selectedTargets: m.moveCounters(d.option) }));
+          m.complete(result(d.option, m.moveCounters(d.option)));
         } else m.complete(result(0));
         break;
       }

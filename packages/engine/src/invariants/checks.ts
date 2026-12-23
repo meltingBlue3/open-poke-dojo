@@ -1,8 +1,9 @@
+import { matchesFilter } from "../choices/filters.js";
 import type { FormLayer, AttachmentRecord } from "../state/model.js";
 import { intent, stateDigest, digest } from "../state/evidence.js";
-import { overflows } from "../modifiers/index.js";
+import { canAttachEnergy, overflows } from "../modifiers/index.js";
 import { actor } from "../modifiers/rules.js";
-import { basics, evolvesFrom } from "../state/queries.js";
+import { basics, evolvesFrom, pokemon } from "../state/queries.js";
 import { isBasic, isHandCost, seats, other, validateDeck } from "../domain/content.js";
 import { victory } from "../checkpoints/victory.js";
 import { instanceId, manifest } from "../effects/mutate.js";
@@ -29,10 +30,21 @@ function validPrivateSelection(s: MatchState, f: ResolutionFrame) {
     Number.isSafeInteger(next) &&
     next >= 0 &&
     next < cards.length &&
+    (!n.sameHost || next === 0) &&
+    (!n.distinctTargets ||
+      board(p).filter((host) => host.attachments.some((a) => cards.slice(0, next).includes(a.card)))
+        .length === next) &&
     cards.length <= n.max &&
     (!n.distinctAttributes ||
       new Set(cards.map((id) => energyAttribute(definition(s, id), n))).size === cards.length) &&
     new Set(cards).size === cards.length &&
+    (!n.sameHost ||
+      board(p).some(
+        (host) =>
+          (!n.namePrefix || pokemon(s, host).name.startsWith(n.namePrefix)) &&
+          (!n.hostTrait || pokemon(s, host).ruleTags?.includes(n.hostTrait)) &&
+          cards.every((id) => canAttachEnergy(s, host, definition(s, id), "deck")),
+      )) &&
     cards.every((id, i) => {
       if (
         i >= next
@@ -41,6 +53,8 @@ function validPrivateSelection(s: MatchState, f: ResolutionFrame) {
               (host) =>
                 (!n.namePrefix ||
                   definition(s, host.layers.at(-1)!.card).name.startsWith(n.namePrefix)) &&
+                (!n.hostTrait || pokemon(s, host).ruleTags?.includes(n.hostTrait)) &&
+                canAttachEnergy(s, host, definition(s, id), "deck") &&
                 host.attachments.some((a) => a.card === id),
             )
       )
@@ -177,7 +191,8 @@ export function checkInvariants(s: MatchState) {
                 ((cost.kind !== "pay_lost_zone_cost" &&
                   s.players[frame.controller].discard.includes(card)) ||
                   s.players[frame.controller].lostZone.includes(card)) &&
-                (!cost.filter || definition(s, card).category === cost.filter) &&
+                (!cost.filter ||
+                  matchesFilter(definition(s, card), cost.filter, s.config.rules.toolsAreItems)) &&
                 !frame.sourceCards.includes(card),
             ) &&
             events.some(
@@ -508,6 +523,7 @@ export function checkInvariants(s: MatchState) {
                   "seat" in e &&
                   e.seat === a &&
                   (e.type === "handPlayed" ||
+                    e.type === "handDeckTopSwapped" ||
                     e.type === "attach" ||
                     e.type === "trainerUsed" ||
                     (e.type === "trainerCheck" && !e.passed)),

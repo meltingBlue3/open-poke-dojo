@@ -1,11 +1,12 @@
 {
-  "formats": ["era-csv3c"],
+  "formats": ["era-csv3c", "era-lugia-mew"],
   "prints": [
     {
       "printId": 11938,
       "setCode": "CSV1C",
       "collectorNumber": "111/127",
-      "text": "选择自己弃牌区中最多2张支援者，在给对手看过之后，放回牌库并重洗牌库。"
+      "text": "选择自己弃牌区中最多2张支援者，在给对手看过之后，放回牌库并重洗牌库。",
+      "formats": ["era-csv3c", "era-lugia-mew"]
     }
   ],
   "definition": {

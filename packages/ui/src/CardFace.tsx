@@ -423,6 +423,23 @@ export function CardFace({
                 code={card.attribute ?? 11}
                 size={isMicro ? 22 : isCompact ? 30 : isFull ? 66 : 38}
               />
+              {isFull && card.energyText && (
+                <p
+                  style={{
+                    margin: "4px 0",
+                    padding: "8px 10px",
+                    borderRadius: 6,
+                    fontSize: 12,
+                    lineHeight: 1.4,
+                    color: "#ffffff",
+                    backgroundColor: "rgba(27,42,74,0.86)",
+                    textAlign: "left",
+                    overflowWrap: "anywhere",
+                  }}
+                >
+                  {card.energyText}
+                </p>
+              )}
               <span
                 style={{
                   fontSize: isMicro ? 7 : isFull ? 11 : 8,
@@ -433,7 +450,7 @@ export function CardFace({
                   borderRadius: 999,
                 }}
               >
-                能量
+                {card.basic === false ? "特殊能量" : "能量"}
               </span>
             </div>
           </div>
@@ -653,7 +670,7 @@ export function CardFace({
                           <div
                             style={{ display: "flex", alignItems: "center", gap: 2, minWidth: 0 }}
                           >
-                            {atk.cost.slice(0, 3).map((code, idx) => (
+                            {(isFull ? atk.cost : atk.cost.slice(0, 3)).map((code, idx) => (
                               <EnergyIcon
                                 key={`${atk.id}-${idx}`}
                                 code={code}

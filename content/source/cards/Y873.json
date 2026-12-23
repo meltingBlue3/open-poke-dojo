@@ -1,0 +1,23 @@
+{
+  "formats": ["era-lugia-mew"],
+  "prints": [
+    {
+      "printId": 8016,
+      "setCode": "CS4bC",
+      "collectorNumber": "132/132",
+      "text": "只可附着于汇流宝可梦，若附在其他宝可梦身上则弃置。附着后可提供任一属性的1个能量，并防止对手宝可梦的特性对此宝可梦造成的效果。"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y873",
+    "definitionId": "N0011",
+    "name": "汇流能量",
+    "category": "energy",
+    "basic": false,
+    "energyProfile": {
+      "units": [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]],
+      "hostTrait": "fusion_strike",
+      "protectAbilities": true
+    }
+  }
+}

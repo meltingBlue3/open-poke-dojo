@@ -210,7 +210,10 @@ export function BattlePromptModals({
   }
 
   // 3. Copy Attack Modal (Mew ex "基因侵入")
-  if (prompt.kind === "resolve" && prompt.reason === "copy_attack") {
+  if (
+    prompt.kind === "resolve" &&
+    (prompt.reason === "copy_attack" || prompt.reason === "copy_bench_attack")
+  ) {
     const oppSeat: SeatId = seat === "A" ? "B" : "A";
     const oppActive = envelope.view.players[oppSeat].active;
     const oppMon = oppActive && !("faceDown" in oppActive) ? oppActive : null;
@@ -220,6 +223,9 @@ export function BattlePromptModals({
         prompt={prompt}
         oppMon={oppMon}
         oppCard={oppCard}
+        ownBenchCards={selfPlayer.bench.map((e) =>
+          "faceDown" in e ? undefined : catalog[e.print],
+        )}
         isMobile={isMobile}
         dialogRef={dialogRef}
         peekButton={peekButton}

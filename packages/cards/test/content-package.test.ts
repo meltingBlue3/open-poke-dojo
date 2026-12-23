@@ -12,6 +12,30 @@ const source = () =>
     ),
   );
 const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+test("special Energy print text is client-safe display data, separate from the executable rule", () => {
+  const input = source();
+  const special = {
+    prints: [{ printId: 12345, text: "附着后提供1个火能量，火属性宿主的最大HP增加20点。" }],
+    definition: {
+      category: "energy",
+      basic: false,
+      gameplayId: "heat_test",
+      definitionId: "heat_test.v1",
+      name: "高温能量样本",
+      energyProfile: { units: [[2]], hpBonusAttribute: 2 },
+      hpBonus: 20,
+    },
+  };
+  input.cards.push(special);
+  const loaded = readPackage(buildPackage(input, sha), sha);
+  expect(loaded.catalog[12345]).toMatchObject({
+    energyText: special.prints[0]!.text,
+    attribute: 2,
+  });
+  expect(loaded.catalog[12345]).not.toHaveProperty("energyProfile");
+  expect(loaded.catalog[1]).not.toHaveProperty("energyText");
+  expect(loaded.catalog[881]).not.toHaveProperty("energyText");
+});
 test("a Git package supports multiple prints and slots with no parallel rule metadata", () => {
   const input = source();
   const mon = input.cards[1];

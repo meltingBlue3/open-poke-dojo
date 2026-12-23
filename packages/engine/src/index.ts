@@ -16,6 +16,7 @@ export * from "./energy/matcher.js";
 export * from "./checkpoints/victory.js";
 export * from "./legality/queries.js";
 export { fitsCardSelection } from "./choices/selection.js";
+export { discardBenchMatch } from "./choices/filters.js";
 export * from "./invariants/checks.js";
 export * from "./core/engine.js";
 export * from "./replay/verify.js";

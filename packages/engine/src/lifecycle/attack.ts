@@ -41,15 +41,21 @@ export function attack(m: Mutation, id: string) {
   m.attack(id);
   if (move.powerKind) m.power(move.powerKind, id, move.grant?.card ?? top(e), move.grant?.id);
   m.window("A3");
-  if (move.copyOpponentAttack) return m.request({ kind: "copy_attack", move: id });
+  if (move.copyOpponentAttack || move.copyOwnBenchAttack)
+    return m.request({
+      kind: move.copyOwnBenchAttack ? "copy_bench_attack" : "copy_attack",
+      move: id,
+    });
   return executeMove(m, id, move);
 }
 
 export function copyAttack(m: Mutation, id: string, index: number) {
-  const move = copyableAttacks(m.s)[index]!;
-  if (move.powerKind || move.externalCheck) throw new Unresolved("copy_attack", [id, move.id]);
-  m.copyAttack(move.id);
-  return executeMove(m, id, move);
+  const declared = executingAttack(m.s, id)?.declared;
+  if (!declared) throw Error("missing declared attack");
+  const { source, body } = copyableAttacks(m.s, declared)[index]!;
+  if (body.powerKind || body.externalCheck) throw new Unresolved("copy_attack", [id, body.id]);
+  m.copyAttack(source, body.id);
+  return executeMove(m, id, body);
 }
 
 // A borrowed attack replaces the text, not the user or the A1 declaration.
@@ -129,10 +135,10 @@ export function hit(m: Mutation, id: string, base?: number, chosen: number[] = [
         ...(pierces ? { defender: 0 } : {}),
         ...(bench ? { bench: true } : {}),
         ...(blocked ? { prevented: true } : {}),
-        ...(!move.ignoreWeakness && weakness?.attribute === user.attribute
+        ...(seat === target && !move.ignoreWeakness && weakness?.attribute === user.attribute
           ? { weakness: weakness.factor }
           : {}),
-        ...(defender.resistance?.attribute === user.attribute
+        ...(seat === target && defender.resistance?.attribute === user.attribute
           ? { resistance: defender.resistance.amount }
           : {}),
       }),
@@ -145,7 +151,9 @@ export function hit(m: Mutation, id: string, base?: number, chosen: number[] = [
   if (move.benchDamage && chosen.length) plan(target, chosen[0]!, move.benchDamage);
   if (move.selfBenchDamage)
     for (const i of s.players[s.current].bench.keys()) plan(s.current, i + 1, move.selfBenchDamage);
-  for (const { seat, trace, receiver } of batch) m.damage(seat, trace, receiver);
+  if (move.selfDamage) plan(s.current, 0, move.selfDamage);
+  for (const { seat, trace, receiver } of batch)
+    m.damage(seat, trace, receiver, move.extraPrizeOnBasicKnockout);
   m.window("A5");
 
   if (move.a5Effect) {

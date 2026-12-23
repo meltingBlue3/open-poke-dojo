@@ -1,0 +1,22 @@
+{
+  "formats": ["era-lugia-mew"],
+  "prints": [
+    {
+      "printId": 4166,
+      "setCode": "CSAC",
+      "collectorNumber": "024/024",
+      "text": "从手牌附着此卡前，须弃置另一张手牌。附着后可提供任一属性的能量，但总计只有1个能量。"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y490",
+    "definitionId": "N0010",
+    "name": "极光能量",
+    "category": "energy",
+    "basic": false,
+    "energyProfile": {
+      "units": [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]],
+      "text": "aurora"
+    }
+  }
+}

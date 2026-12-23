@@ -29,6 +29,7 @@ last_reviewed: 2026-12-23
 - `damageTarget: "any_opponent"` 在 A4 选定伤害对象。备战目标跳过弱点和抗性，太晶在 D6 防止伤害。A5 的 `allocate_damage_counters` 独立结算。见[目标与承伤回归](../../packages/test-utils/test/attack-recipients.test.ts)。
 - 动态基础伤害用 `damageBonus`（自身伤害指示物、对手有效能量单位、双方备战数量或超出宣告费用的额外能量单位），有效弱点覆写用 `weaknessOverride`。见[伤害与弱点回归](../../packages/test-utils/test/damage-formulas.test.ts)。
 - 借用对手战斗宝可梦原生招式用 `copyOpponentAttack`，在 A3 锁定来源招式、保留原宣告记录，且额外能量加伤仍按实际宣告招式的费用计算。见[借招回归](../../packages/test-utils/test/copy-attack.test.ts)。
+- 借用指定标签的己方备战宝可梦原生招式用 `copyOwnBenchAttack`，只公布备战序号及招式槽，执行者仍为原宣告招式的宝可梦。标签计数补牌用 `draw_cards.count.untilOwnTrait`；命名附着能量的伤害按实体卡数量而非能量单位计算（`own_attached_named`）；标签限定、不可叠加的持续减伤用 `damageReduction`。参见[日方扩展包介绍（跨区旁证）](https://www.pokemon-card.com/products/s/s8.html)与[汇流回归](../../packages/test-utils/test/fusion-pokemon.test.ts)。
 - 竞技场主动效果按每名玩家每回合独立额度在主阶段通过 `use_stadium` 发动；效果进化备战宝可梦用 `evolve_bench`（不受当回合刚上场限制，统一重洗一次牌库）；回合末弃置道具标记 `discardAtTurnEnd`，被压制时延后至解除压制后的回合末生效。见[竞技场与效果进化回归](../../packages/test-utils/test/stadium-evolution.test.ts)。
 
 手牌进化触发用 `hand_evolution`，从牌库进化不触发。`attach_deck_energy` 先私下选基本能量，再逐张选择符合名称前缀的己方宿主，不占手动附能额度。用 `benchDamage` 在 A4 追加一个备战伤害对象，分别计算防止与昏厥。检查时的特性读取双方当时有效的特性。见[玛俐卡组回归](../../tools/card-content/test/batch-d.test.ts)。
@@ -45,6 +46,10 @@ last_reviewed: 2026-12-23
 ## 持续效果
 
 特殊能量的基础供能写在 `energyProfile.units`，条件与替代供能写在 `override`。查询时按宿主当前进化阶段和附着卡当前用途重算。道具失效时仍占用附着位置，竞技场被替换后立刻恢复效果；基础宝可梦限定生命值加成标记 `hpBonusBasicOnly`，失效或进化后立刻重算昏厥检查。按奖赏减费的特性引用同一形态的招式槽 ID，只扣无色需求；在战斗场同时封锁物品与道具的特性用 `block_items_and_tools`，弃牌区循环附能并放指示物用 `embrace`。见[持续效果回归](../../packages/test-utils/test/continuous-effects.test.ts)。
+
+历史特殊能量的手牌附着效果使用 `energyProfile.text`：`capture` 在备战有空位时检索并重洗（即使条件检索零选），`aurora` 在附着前另付弃牌费用，二者从牌库、弃牌区附着或转移已附着能量时均不触发。全属性的一份能量写作一个包含多个属性的单位；`gift` 仅在对手招式伤害导致昏厥、且结算昏厥时仍有效附着时补抽至七张，先于领取奖赏。`hpBonusAttribute`、`damageOutAttribute` 分别限定当前火属性宿主生命加成、无色属性宿主增伤；`damageOutActiveOnly` 限定对手战斗宝可梦承伤；`hostTrait` 限定附着资格并在恢复有效文字后弃置不符合条件的附着卡，`protectAbilities` 防止对手宝可梦特性对宿主的效果。参见[历史特殊能量回归](../../packages/test-utils/test/historic-energy.test.ts)及日方官方问答（跨区旁证）：[捕获能量](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E3%82%AD%E3%83%A3%E3%83%97%E3%83%81%E3%83%A3%E3%83%BC%E3%82%A8%E3%83%8D%E3%83%AB%E3%82%AE%E3%83%BC&regulation_faq_main_item1=all)、[极光能量](https://www.pokemon-card.com/rules/faq/search.php?page=5&regulation=all&sc_group_id=702)、[馈赠能量](https://www.pokemon-card.com/rules/faq/search.php?sc_group_id=857)、[汇流能量](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E3%83%95%E3%83%A5%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3%E3%82%A8%E3%83%8D%E3%83%AB%E3%82%AE%E3%83%BC&regulation_faq_main_item1=all)。
+
+已经附着的特殊能量效果失效，不免除从手牌附着前的弃牌费用或限定新附着宿主的资格。参见[日方特性「ゴーストブリーチ」附着前费用问答](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E3%82%B4%E3%83%BC%E3%82%B9%E3%83%88&page=3&regulation_faq_main=)（跨区旁证）。
 
 ## 用行为验收
 

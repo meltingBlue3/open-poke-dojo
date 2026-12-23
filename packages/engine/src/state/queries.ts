@@ -3,7 +3,7 @@ import {
   queryEffectiveRetreat,
   queryEffectiveEnergyUnits,
 } from "../modifiers/index.js";
-import { isBasic, lookup, type SeatId } from "../domain/content.js";
+import { isBasic, lookup, type SeatId, type RuleTag } from "../domain/content.js";
 import type { CardInstanceId } from "../domain/identity.js";
 import type { InPlayEntityRecord, MatchState, PlayerState } from "./model.js";
 export const definition = (s: MatchState, id: CardInstanceId) =>
@@ -25,6 +25,8 @@ export const remainingHP = (s: MatchState, e: InPlayEntityRecord) =>
 export const retreatCost = (s: MatchState, e: InPlayEntityRecord) => queryEffectiveRetreat(s, e);
 export const remainingPrizes = (p: PlayerState) => p.prizes.filter((slot) => slot.card).length;
 export const board = (p: PlayerState) => (p.active ? [p.active, ...p.bench] : p.bench);
+export const boardTraitCount = (s: MatchState, seat: SeatId, trait: RuleTag) =>
+  board(s.players[seat]).filter((e) => pokemon(s, e).ruleTags?.includes(trait)).length;
 export const energyUnits = (s: MatchState, e: InPlayEntityRecord) =>
   queryEffectiveEnergyUnits(s, e);
 export const ref = (s: MatchState, seat: SeatId, i: number) =>

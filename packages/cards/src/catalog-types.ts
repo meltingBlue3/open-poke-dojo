@@ -7,6 +7,7 @@ export interface FormatInfo {
   eraId?: string;
   startsOn?: string;
   legalMarks?: string[];
+  toolsAreItems?: boolean;
 }
 export interface CardCatalogEntry {
   printId: number;
@@ -23,10 +24,12 @@ export interface CardCatalogEntry {
   formats: Format[];
   ruleTags: string[];
   setCode: string;
+  productAliases?: string[];
   collectorNumber: string;
   attacksSummary: { id: string; name: string; cost: number[]; damage: number; text: string }[];
   abilitiesSummary: { id: string; name: string; text: string }[];
   trainerText?: string;
+  energyText?: string;
   basic?: boolean;
   hpBonus?: number;
   switchSide?: "self" | "opponent";

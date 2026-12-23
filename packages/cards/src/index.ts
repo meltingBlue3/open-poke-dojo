@@ -1,3 +1,4 @@
+export { cardAttribute } from "./card-attribute.js";
 export * from "./schemas.js";
 export type * from "./catalog-types.js";
 export { expandDeck, validDraft, type DeckCardEntry, type PresetDeck } from "./decks.js";

@@ -3,6 +3,7 @@ import {
   type SeatId,
   type CardDefinition,
   type AbilitySlotDefinition,
+  type AttackSlotDefinition,
 } from "../domain/content.js";
 import type { MatchState as S, InPlayEntityRecord as E } from "../state/model.js";
 import { board, definition, remainingHP, pokemon, top } from "../state/queries.js";
@@ -38,19 +39,33 @@ export function rewritten(s: S, seat: SeatId, d: CardDefinition) {
     : d;
 }
 // Only a current form's own slots can be borrowed. Nested borrowing is not supported.
-export function copyableAttacks(s: S) {
-  const target = s.players[other(s.current)].active;
-  return target ? pokemon(s, target).attacks.filter((a) => !a.copyOpponentAttack) : [];
+export function copyableAttacks(s: S, move: AttackSlotDefinition) {
+  const p = s.players[s.current];
+  const rival = s.players[other(s.current)].active;
+  const sources = move.copyOwnBenchAttack
+    ? p.bench.flatMap((e, index) =>
+        pokemon(s, e).ruleTags?.includes(move.copyOwnBenchAttack!) ? [{ e, index }] : [],
+      )
+    : move.copyOpponentAttack && rival
+      ? [{ e: rival, index: -1 }]
+      : [];
+  return sources.flatMap(({ e, index }) =>
+    pokemon(s, e)
+      .attacks.filter((a) => !a.copyOpponentAttack && !a.copyOwnBenchAttack)
+      .map((body) => ({ source: top(e), body, index, name: pokemon(s, e).name })),
+  );
 }
 export function executingAttack(s: S, id: string) {
   const declared = attacks(s, s.players[s.current].active!).find((a) => a.id === id);
   if (!declared) return;
   const copied = s.progress.strike?.copied;
   if (!copied) return { declared, body: declared };
-  if (!declared.copyOpponentAttack) return;
+  if (!declared.copyOpponentAttack && !declared.copyOwnBenchAttack) return;
   const source = definition(s, copied.source);
   const form = source.asPokemon ?? (source.category === "pokemon" ? source : undefined);
-  const body = form?.attacks.find((a) => a.id === copied.slot && !a.copyOpponentAttack);
+  const body = form?.attacks.find(
+    (a) => a.id === copied.slot && !a.copyOpponentAttack && !a.copyOwnBenchAttack,
+  );
   if (body) return { declared, body };
 }
 export function moves(s: S, second = false) {
@@ -79,7 +94,7 @@ export function moves(s: S, second = false) {
         (s.turn > 1 || a.firstTurn) &&
         p.lostZone.length >= (a.minLostZone ?? 0) &&
         !values(s, s.current, "cannot_attack", e, a.id).length &&
-        (!a.copyOpponentAttack || copyableAttacks(s).length) &&
+        (!(a.copyOpponentAttack || a.copyOwnBenchAttack) || copyableAttacks(s, a).length) &&
         (!second || has(s, e, "repeat") || (!a.grant && !first?.granted)) &&
         (!a.requiresBench || s.players[other(s.current)].bench.length) &&
         available(p, a.powerKind) &&
@@ -156,7 +171,13 @@ export function options(s: S, t: Task) {
     case "discard_energy":
       return energyIndices(s);
     case "copy_attack":
-      return copyableAttacks(s).map((a) => a.id);
+    case "copy_bench_attack": {
+      const move = executingAttack(s, t.move)?.declared;
+      if (!move) return [];
+      return copyableAttacks(s, move).map((a) =>
+        t.kind === "copy_attack" ? a.body.id : a.index + ":" + a.body.id,
+      );
+    }
     case "second":
       return ["decline", ...t.moves];
     case "switch":

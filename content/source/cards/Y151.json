@@ -1,5 +1,5 @@
 {
-  "formats": ["standard", "era-csv3c"],
+  "formats": ["standard", "era-csv3c", "era-lugia-mew"],
   "prints": [
     {
       "printId": 964,
@@ -27,7 +27,7 @@
       "setCode": "30thC",
       "collectorNumber": "101/103",
       "text": "只有将自己的2张手牌放于弃牌区后才可以使用这张卡牌。\n\n选择自己牌库中的1张宝可梦，在给对手看过之后加入手牌。并重洗牌库。",
-      "formats": ["era-csv3c"]
+      "formats": ["era-csv3c", "era-lugia-mew"]
     }
   ],
   "definition": {

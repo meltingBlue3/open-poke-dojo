@@ -1,0 +1,149 @@
+import { readFileSync } from "node:fs";
+import { expect, test } from "vitest";
+import { parseDeckList } from "@open-poke-dojo/cards/client";
+import { expandDeck } from "@open-poke-dojo/cards";
+import { materialize, standardRuleset } from "@open-poke-dojo/rules";
+import { readMatch } from "@open-poke-dojo/engine";
+import { readPackage, sha256 } from "../src/index.js";
+import { playPair } from "../src/play.js";
+import { act, answer, hand, permutation } from "./match.js";
+import {
+  active,
+  attach,
+  attack,
+  can,
+  cycle,
+  pass,
+  play,
+  prints,
+  prompt,
+  resume,
+  select,
+  starter,
+} from "./batch-fixture.js";
+const load = (v: string) =>
+  readPackage(
+    readFileSync(new URL(`../../../content/packages/${v}.json`, import.meta.url)),
+    sha256,
+  );
+const batch = load("cn-multi-7.3-b"),
+  old = load("cn-multi-7.3-a"),
+  era = "era-lugia-mew",
+  lugia = "lugia-vstar-historic",
+  mew = "fusion-mew-historic";
+const start = starter({ ...batch, format: era }, 7932, 12655);
+test("preserves prior formats and five rosters; both exact text imports round-trip without replacement", () => {
+  expect(batch.presets.slice(0, 5)).toEqual(old.presets);
+  for (const f of old.formats)
+    expect(
+      Object.values(batch.catalog)
+        .filter((c) => c.formats.includes(f))
+        .map((c) => c.printId),
+    ).toEqual(
+      Object.values(old.catalog)
+        .filter((c) => c.formats.includes(f))
+        .map((c) => c.printId),
+    );
+  for (const [id, printsN] of [
+    [lugia, 28],
+    [mew, 26],
+  ] as const) {
+    const list = readFileSync(new URL(`./fixtures/${id}.txt`, import.meta.url), "utf8"),
+      p = batch.presets.find((x) => x.id === id)!;
+    const parsed = parseDeckList(list, batch.catalog, era);
+    expect(parsed).toEqual({ cards: p.cards, substitutions: [] });
+    expect(p.cards).toHaveLength(printsN);
+    expect(expandDeck(p.cards)).toHaveLength(60);
+    for (const f of old.formats) expect(() => parseDeckList(list, batch.catalog, f)).toThrow();
+  }
+  for (const c of Object.values(batch.catalog)) {
+    if (c.category === "trainer" && c.formats.includes(era) && !old.catalog[c.printId]) {
+      expect(c.trainerText, c.name).toBeTruthy();
+      expect(c.trainerText, c.name).not.toBe(c.name);
+    }
+  }
+  expect(batch.catalog[12655]).toMatchObject({
+    setCode: "CSVH1C",
+    productAliases: expect.arrayContaining(["CSVE1C"]),
+    gameplayId: "Y461",
+  });
+  expect(batch.catalog[12655]?.formats).toEqual([era]);
+  const a = expandDeck(batch.presets[5]!.cards),
+    b = expandDeck(batch.presets[6]!.cards);
+  const m = materialize(batch.content, { ...standardRuleset, format: era }, { A: a, B: b });
+  expect(m?.rules.toolsAreItems).toBe(true);
+  expect(
+    materialize(batch.content, { ...standardRuleset, format: "standard" }, { A: a, B: b }),
+  ).toBeNull();
+});
+test("Cram-o-matic accepts another Item, including an era Tool, never itself; tails pays but does not search", () => {
+  const solo = start([7932, 8297]);
+  expect(can(solo, 8297)).toBe(false);
+  const c = start([7932, 8297, 11943], { tape: [false] });
+  const paid = play(c, 8297);
+  expect(prompt(paid).options).toEqual([hand(paid, "A", 11943)]);
+  const ended = select(resume(paid), 11943);
+  expect(ended.window).toBe("M");
+  expect(prints(ended, ended.players.A.discard)).toEqual([11943, 8297]);
+});
+test("Irida privately selects at most one Water Pokémon and one historic Item or Tool", () => {
+  let s = cycle(start([7932, 9413], { tail: [9556, 11943, 4152], tape: [permutation(43)] }));
+  s = play(s, 9413);
+  const p = prompt(s);
+  expect(p.candidates?.filter((c) => c.bucket).map((c) => [c.print, c.bucket])).toEqual([
+    [9556, "water_pokemon"],
+    [11943, "item"],
+    [4152, "item"],
+  ]);
+  for (const role of [
+    { role: "player", seat: "B" },
+    { role: "spectator" },
+    { role: "public_replay" },
+  ] as const)
+    expect(JSON.stringify(readMatch(s, role))).not.toContain("water_pokemon");
+  s = select(resume(s), 9556, 11943);
+  expect(prints(s, s.players.A.hand)).toEqual(expect.arrayContaining([9556, 11943]));
+  expect(resume(s).window).toBe("M");
+});
+test("Avery's opponent selects which of their benched Pokémon to discard; no prize or Lost City replacement", () => {
+  let s = start([7932, 7470, 10433], { B: [7932, 7969, 8253, 8272, 7921], benchB: [1, 2, 3, 4] });
+  s = act(s, { kind: "stadium", card: hand(s, "A", 10433) });
+  s = cycle(s);
+  s = play(s, 7470);
+  const p = prompt(s, "B");
+  expect(p).toMatchObject({ seat: "B", filterDesc: "discard_bench", zone: "bench", exact: 1 });
+  expect(readMatch(s, { role: "spectator" })).toHaveProperty("prompt", null);
+  s = answer(resume(s), "B", { kind: "select_cards", cards: [String(p.options[2])] });
+  expect(prints(s, s.players.B.discard)).toContain(8272);
+  expect(s.players.B.lostZone).toHaveLength(0);
+  expect(s.pendingPrizes).toHaveLength(0);
+});
+test("Power Tablet stacks and Choice Belt adds only against an opposing Active V; power survives switching attacker within the turn", () => {
+  let s = start([8272, 8002, 8002, 11943, 8016], { B: [7932, 7969], benchB: [1] });
+  s = cycle(attach(s, 8016));
+  s = attach(s, 12655);
+  s = act(s, { kind: "tool", target: 0, card: hand(s, "A", 11943) });
+  s = play(play(s, 8002), 8002);
+  s = attack(resume(s), "E2109");
+  expect(active(s, "B").damageCounters).toBe(16);
+});
+test("an actual knockout in Lost City sends the form to Lost Zone, but its Tool goes to discard", () => {
+  let s = start([8272, 8002, 8002, 8016, 10433], { B: [8253, 7932, 11943], benchB: [1] });
+  s = act(s, { kind: "stadium", card: hand(s, "A", 10433) });
+  s = pass(attach(s, 8016));
+  s = act(s, { kind: "tool", target: 0, card: hand(s, "B", 11943) });
+  s = pass(s);
+  s = attach(s, 12655);
+  s = play(play(s, 8002), 8002);
+  s = attack(s, "E2109");
+  expect(prints(s, s.players.B.lostZone)).toEqual([8253]);
+  expect(prints(s, s.players.B.discard)).toEqual([11943]);
+  expect(resume(s).pendingPrizes).toHaveLength(1);
+});
+test("both submitted rosters finish after swapping seats with deterministic replay", () => {
+  const { games } = playPair(batch, 42, lugia, mew);
+  expect(games).toHaveLength(2);
+  expect(
+    games.every((g) => ["ordinary", "deck_out"].includes(g.reason) && g.replay === "verified"),
+  ).toBe(true);
+}, 120000);

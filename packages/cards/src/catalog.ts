@@ -1,3 +1,4 @@
+import { cardAttribute } from "./card-attribute.js";
 import {
   clone,
   lookup,
@@ -157,8 +158,7 @@ for (const p of Object.values(content.prints)) {
   const id = p.printId,
     d = lookup(content, id),
     mon = d.category === "pokemon" ? d : d.asPokemon;
-  const attribute =
-    mon?.attribute ?? (d.category === "energy" ? (d.provides?.[0] ?? 11) : undefined);
+  const attribute = cardAttribute(d);
   p.formats = standard.has(id) ? ["standard", "expanded"] : ["expanded"];
   CARD_CATALOG[id] = {
     printId: id,

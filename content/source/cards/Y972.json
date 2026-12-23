@@ -1,5 +1,5 @@
 {
-  "formats": ["era-csv3c"],
+  "formats": ["era-csv3c", "era-lugia-mew"],
   "prints": [
     {
       "printId": 9553,
@@ -9,7 +9,8 @@
       "slotText": {
         "E0318": "将这只宝可梦，以及放于其身上的所有卡牌，放回自己的牌库并重洗牌库。",
         "F0096": "在自己的回合，当将这张卡牌从手牌使出放于备战区时，可使用1次。选择自己牌库中的1张支援者，在给对手看过之后，加入手牌。并重洗牌库。"
-      }
+      },
+      "formats": ["era-csv3c", "era-lugia-mew"]
     }
   ],
   "definition": {

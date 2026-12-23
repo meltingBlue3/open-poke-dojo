@@ -1,0 +1,44 @@
+{
+  "formats": ["era-lugia-mew"],
+  "prints": [
+    {
+      "printId": 7701,
+      "setCode": "CS4aC",
+      "collectorNumber": "112/132",
+      "slotText": {
+        "F0204": "在场时令双方所有无属性宝可梦没有弱点。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "P206",
+    "definitionId": "P206.v1",
+    "name": "土龙弟弟",
+    "category": "pokemon",
+    "basic": true,
+    "stage": "basic",
+    "hp": 60,
+    "attribute": 11,
+    "weakness": {
+      "attribute": 6,
+      "factor": 2
+    },
+    "resistance": null,
+    "retreat": 1,
+    "abilities": [
+      {
+        "id": "F0204",
+        "name": "神奇巢穴",
+        "removeWeaknessForAttribute": 11
+      }
+    ],
+    "attacks": [
+      {
+        "id": "D0026",
+        "name": "滚动",
+        "cost": [11, 11],
+        "damage": 30
+      }
+    ]
+  }
+}

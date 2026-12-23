@@ -1,3 +1,4 @@
+import { cardAttribute } from "../card-attribute.js";
 import { z } from "zod";
 import {
   costFree,
@@ -26,11 +27,13 @@ const formatInfo = z.strictObject({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/u)
     .optional(),
+  toolsAreItems: z.literal(true).optional(),
   legalMarks: z.array(z.string().trim().min(1).max(16)).min(1).max(20).optional(),
 });
 const print = z.strictObject({
   printId,
   setCode: z.string().min(1).optional(),
+  productAliases: z.array(identifier).min(1).max(16).optional(),
   collectorNumber: z.string().min(1).optional(),
   accentHex: color.optional(),
   text: z.string().optional(),
@@ -82,8 +85,7 @@ export function cardFace(
   formats: CardCatalogEntry["formats"],
 ): CardCatalogEntry {
   const mon = d.category === "pokemon" ? d : d.asPokemon;
-  const attribute =
-    mon?.attribute ?? (d.category === "energy" ? (d.provides?.[0] ?? 11) : undefined);
+  const attribute = cardAttribute(d);
   return {
     printId: p.printId,
     gameplayId: d.gameplayId,
@@ -92,6 +94,7 @@ export function cardFace(
     formats,
     ruleTags: d.ruleTags ?? [],
     setCode: p.setCode ?? "CN",
+    ...(p.productAliases ? { productAliases: [...p.productAliases] } : {}),
     collectorNumber: p.collectorNumber ?? String(p.printId),
     accentHex: p.accentHex ?? "#60728C",
     ...(attribute ? { attribute } : {}),
@@ -108,6 +111,7 @@ export function cardFace(
     ...(d.category === "trainer"
       ? { subtype: d.subtype, trainerText: p.text ?? d.name, ...switchHint(d) }
       : {}),
+    ...(d.category === "energy" && p.text ? { energyText: p.text } : {}),
     attacksSummary: [...(mon?.attacks ?? []), ...(d.grantedAttacks ?? [])].map(
       ({ id, name, cost, damage }) => ({ id, name, cost, damage, text: p.slotText?.[id] ?? "" }),
     ),
@@ -141,6 +145,7 @@ function compile(body: Body) {
         ...(entry.shortName !== undefined ? { shortName: entry.shortName } : {}),
         ...(entry.eraId !== undefined ? { eraId: entry.eraId } : {}),
         ...(entry.startsOn !== undefined ? { startsOn: entry.startsOn } : {}),
+        ...(entry.toolsAreItems ? { toolsAreItems: true } : {}),
         ...(entry.legalMarks !== undefined ? { legalMarks: [...entry.legalMarks] } : {}),
       };
       formats.push(entry.id);
@@ -164,6 +169,9 @@ function compile(body: Body) {
     version,
     prints: {},
     definitions: {},
+    ...(body.formats?.some((f) => f.toolsAreItems)
+      ? { toolsAreItemsFormats: body.formats.filter((f) => f.toolsAreItems).map((f) => f.id) }
+      : {}),
     unresolvedCombinations: unresolvedCombinations as CardDefinitionId[][],
   };
   const catalog: Record<number, CardCatalogEntry> = {};

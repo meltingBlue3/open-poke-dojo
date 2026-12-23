@@ -7,7 +7,7 @@ import { packageProvider } from "../../server/dist/content.js";
 // Lost Zone Box access to both private top-deck choices on its first turn.
 const server = await createDojoServer({
   provider: packageProvider(
-    readFileSync(new URL("../../../content/packages/cn-multi-7.3-a.json", import.meta.url)),
+    readFileSync(new URL("../../../content/packages/cn-multi-7.3-b.json", import.meta.url)),
   ),
   nextMatchSeed: () => 282632,
 });

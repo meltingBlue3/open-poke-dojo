@@ -1,11 +1,12 @@
 {
-  "formats": ["era-csv3c"],
+  "formats": ["era-csv3c", "era-lugia-mew"],
   "prints": [
     {
       "printId": 9391,
       "setCode": "CS5DC",
       "collectorNumber": "116/153",
-      "text": "将自己战斗场上的【基础】宝可梦与备战宝可梦互换。然后，回复被换入备战区的宝可梦「30」点HP。"
+      "text": "将自己战斗场上的【基础】宝可梦与备战宝可梦互换。然后，回复被换入备战区的宝可梦「30」点HP。",
+      "formats": ["era-csv3c", "era-lugia-mew"]
     }
   ],
   "definition": {

@@ -39,6 +39,7 @@ import {
   remainingHP,
   remainingPrizes,
 } from "../state/queries.js";
+import { discardBenchMatch } from "../choices/filters.js";
 import { promptFor } from "../legality/queries.js";
 import type { DamageCalculationTrace } from "../damage/pipeline.js";
 import type { VictoryFacts } from "../checkpoints/victory.js";
@@ -52,6 +53,8 @@ import {
   effectiveTools,
   values,
   queryEffectiveAbilities,
+  canAttachEnergy,
+  protectsFromAbility,
   live,
 } from "../modifiers/index.js";
 import type { Action } from "../state/model.js";
@@ -301,11 +304,47 @@ export class Mutation {
       seat = s.current,
       p = s.players[seat],
       e = board(p)[target]!;
+    const source = p.hand[handRefs(s, seat).indexOf(ref)]!;
+    if (this.handEnergyFrame([source], e)) return;
     const card = p.hand.splice(handRefs(s, seat).indexOf(ref), 1)[0]!;
     p.epoch++;
     p.attached = true;
     this.bind(card, e, "hand");
     s.events.push({ type: "attach", seat, card });
+  }
+  // Reserve the hand sources until the discard cost is paid. A capture search
+  // follows attachment, and only happens for cards actually played from hand.
+  private handEnergyFrame(cards: CardInstanceId[], host: InPlayEntityRecord) {
+    const s = this.s;
+    const profiles = cards.map((card) => definition(s, card).energyProfile);
+    const cost = profiles.filter((p) => p?.text === "aurora").length;
+    const captures = suppressed(s, host) ? 0 : profiles.filter((p) => p?.text === "capture").length;
+    if (!cost && !captures) return false;
+    const nodes: EffectNode[] = [];
+    if (cost) nodes.push({ kind: "pay_discard_cost", count: cost });
+    nodes.push({ kind: "attach_hand_energy" });
+    for (let i = 0; i < captures; i++) nodes.push({ kind: "capture_search" });
+    this.pushFrame(nodes, cards, "M", host.id);
+    return true;
+  }
+  finishHandEnergy() {
+    const s = this.s,
+      p = s.players[s.current],
+      f = s.stack.at(-1)!;
+    const host = board(p).find((e) => e.id === f.iterationTarget)!;
+    const cards = f.sourceCards;
+    if (!host || cards.some((card) => !p.hand.includes(card)))
+      throw Error("hand energy left its source");
+    p.hand = p.hand.filter((card) => !cards.includes(card));
+    p.epoch++;
+    p.attached = true;
+    if (cards.length > 1) {
+      s.events.push({ type: "attach", seat: s.current, card: cards[0]! });
+      s.events.push({ type: "attachBatch", seat: s.current, target: host.id, members: cards });
+    }
+    for (const card of cards) this.bind(card, host, "hand");
+    if (cards.length === 1) s.events.push({ type: "attach", seat: s.current, card: cards[0]! });
+    return cards.length;
   }
   bind(card: CardInstanceId, e: InPlayEntityRecord, originZone: Trigger["originZone"]) {
     const s = this.s,
@@ -331,7 +370,17 @@ export class Mutation {
         id: "hp:" + card,
         kind: "max_hp",
         value: d.hpBonus,
-        ...(d.hpBonusBasicOnly ? { filter: { basic: true } } : {}),
+        ...(d.hpBonusBasicOnly || d.energyProfile?.hpBonusAttribute
+          ? {
+              filter: {
+                ...(d.hpBonusBasicOnly ? { basic: true } : {}),
+                ...(d.energyProfile?.hpBonusAttribute
+                  ? { pokemonType: d.energyProfile.hpBonusAttribute }
+                  : {}),
+              },
+            }
+          : {}),
+        ...(d.category === "energy" && !d.basic ? { specialText: true } : {}),
       });
     if (d.damageOut)
       s.modifiers.push({
@@ -340,6 +389,16 @@ export class Mutation {
         kind: "damage_out",
         value: d.damageOut,
         specialText: d.category === "energy" && !d.basic,
+        ...(d.energyProfile?.damageOutAttribute || d.energyProfile?.damageOutActiveOnly
+          ? {
+              filter: {
+                ...(d.energyProfile?.damageOutAttribute
+                  ? { pokemonType: d.energyProfile.damageOutAttribute }
+                  : {}),
+                ...(d.energyProfile?.damageOutActiveOnly ? { opponentActiveOnly: true } : {}),
+              },
+            }
+          : {}),
       });
     this.trigger(e, card, "attached", originZone);
   }
@@ -374,10 +433,12 @@ export class Mutation {
     return cards.filter((id) => p.discard.includes(id) && definition(s, id).category === "energy")
       .length;
   }
-  damage(seat: SeatId, trace: DamageCalculationTrace, e: InPlayEntityRecord) {
+  damage(seat: SeatId, trace: DamageCalculationTrace, e: InPlayEntityRecord, bonusPrize = 0) {
     const opponent = seat !== this.s.current;
     const full = e.damageCounters === 0,
       lethal = trace.D6 > 0 && trace.D6 >= remainingHP(this.s, e);
+    if (opponent && lethal && bonusPrize && isBasic(pokemon(this.s, e)))
+      (this.s.progress.attackPrizeBonus ??= []).push({ target: e.id, count: bonusPrize });
     if (opponent && trace.D6 > 0 && this.s.progress.hit)
       (this.s.progress.earlierHits ??= []).push(this.s.progress.hit);
     if (opponent && trace.D6 > 0)
@@ -404,6 +465,20 @@ export class Mutation {
         remaining: remainingHP(this.s, e),
       });
   }
+  markOpponentKnockout() {
+    const s = this.s,
+      seat = other(s.current),
+      e = s.players[seat].active!;
+    if (
+      protectedTarget(s, e) ||
+      (e.protections?.preventAttackEffects ?? pokemon(s, e).protections?.preventAttackEffects)
+    ) {
+      s.events.push({ type: "effectBlocked", seat, target: e.id, count: 1 });
+      return false;
+    }
+    e.pendingKnockout = true;
+    return true;
+  }
   markSourceKnockout(card: CardInstanceId) {
     const e = board(this.s.players[this.s.current]).find(
       (host) => top(host) === card || host.attachments.some((a) => a.card === card),
@@ -421,9 +496,38 @@ export class Mutation {
           0,
           (pokemon(s, e).prizes ?? 1) +
             effectiveTools(s, e).reduce((n, a) => n + (definition(s, a.card).prizeDelta ?? 0), 0) +
-            values(s, seat, "extra_prize", e).reduce((a, b) => a + b, 0),
+            values(s, seat, "extra_prize", e).reduce((a, b) => a + b, 0) +
+            (s.progress.attackPrizeBonus ?? [])
+              .filter((bonus) => bonus.target === e.id)
+              .reduce((sum, bonus) => sum + bonus.count, 0),
         );
-    this.remove(seat, e);
+    // Resolve the draw before discard replacements and before Prize selection.
+    // Only a lethal hit in the current attack qualifies, never counters,
+    // conditions, a lost HP bonus or a direct knockout effect.
+    const attackStart = s.events.findLastIndex((event) => event.type === "attack");
+    if (
+      s.checkpointOrigin === "attack" &&
+      seat !== s.current &&
+      s.progress.strike?.turn === s.turn &&
+      attackStart >= 0 &&
+      s.events
+        .slice(attackStart)
+        .some((event) => event.type === "damage" && event.target === e.id && event.lethal) &&
+      remainingHP(s, e) <= 0 &&
+      !suppressed(s, e) &&
+      e.attachments.some(
+        (a) => a.role === "special_energy" && definition(s, a.card).energyProfile?.text === "gift",
+      )
+    ) {
+      this.draw(seat, "effect", Math.min(p.deck.length, Math.max(0, 7 - p.hand.length)));
+    }
+    this.remove(
+      seat,
+      e,
+      s.stadium && definition(s, s.stadium.card).stadiumRule === "knockouts_to_lost"
+        ? "lost_zone"
+        : "discard",
+    );
     const knockoutId = s.events.length;
     s.events.push({
       type: "knockout",
@@ -440,6 +544,7 @@ export class Mutation {
   }
   capPrizes() {
     const s = this.s;
+    delete s.progress.attackPrizeBonus;
     const remaining = {
       A: remainingPrizes(s.players.A),
       B: remainingPrizes(s.players.B),
@@ -689,6 +794,14 @@ export class Mutation {
     delete f.inspected;
     this.shuffleDeck(seat);
   }
+  swapHandDeckTop(card: CardInstanceId) {
+    const p = this.s.players[this.s.current];
+    const index = p.hand.indexOf(card);
+    if (index < 0 || !p.deck.length) throw Error("invalid top exchange");
+    [p.deck[0], p.hand[index]] = [card, p.deck[0]!];
+    p.epoch++;
+    this.s.events.push({ type: "handDeckTopSwapped", seat: this.s.current });
+  }
   prepareEnergy(cards: CardInstanceId[]) {
     this.s.stack.at(-1)!.pendingEnergy = { cards, next: 0 };
   }
@@ -698,17 +811,19 @@ export class Mutation {
     p.hand.push(...cards);
     return cards.length;
   }
-  attachNextEnergy(index: number) {
+  attachNextEnergy(index: number, sameHost = false) {
     const s = this.s,
       seat = s.current,
       p = s.players[seat],
       f = s.stack.at(-1)!;
     const plan = f.pendingEnergy!;
-    const card = plan.cards[plan.next++]!;
-    const i = p.deck.indexOf(card);
-    if (i < 0) throw Error("selected energy left deck");
-    p.deck.splice(i, 1);
-    this.bind(card, board(p)[index]!, "deck");
+    do {
+      const card = plan.cards[plan.next++]!;
+      const i = p.deck.indexOf(card);
+      if (i < 0) throw Error("selected energy left deck");
+      p.deck.splice(i, 1);
+      this.bind(card, board(p)[index]!, "deck");
+    } while (sameHost && plan.next < plan.cards.length);
 
     if (plan.next < plan.cards.length) return;
     delete f.pendingEnergy;
@@ -750,7 +865,9 @@ export class Mutation {
             !p[from].includes(id) ||
             (step.kind === "search_deck" && step.filter === "bench_named"
               ? d.category !== "pokemon" || d.name !== step.name || d.stage === "vunion"
-              : !canBenchBasic(d))
+              : step.kind === "bench_from_discard"
+                ? !discardBenchMatch(d, step)
+                : !canBenchBasic(d))
           );
         }))
     )
@@ -808,6 +925,7 @@ export class Mutation {
     const protection = { ...pokemon(s, e).protections, ...e.protections };
     if (
       protection.preventSwitch ||
+      (source === "ability" && protectsFromAbility(s, e, s.current)) ||
       (source === "attack" && (protection.preventAttackEffects || protectedTarget(s, e))) ||
       (source === "trainer" && protection.preventTrainerEffects)
     ) {
@@ -837,10 +955,16 @@ export class Mutation {
     const from = board(s.players[f.controller]).find((e) => e.id === f.transfer!.from)!;
     const to = board(s.players[seat]).find((e) => e.id === f.transfer!.to)!;
     from.damageCounters -= count;
-    to.damageCounters += count;
-    s.events.push({ type: "damageCountersMoved", seat, source: from.id, target: to.id, count });
+    const blocked = this.isPokemonAbility() && protectsFromAbility(s, to, f.controller);
+    if (blocked) {
+      s.events.push({ type: "damageCountersRemoved", seat: f.controller, source: from.id, count });
+      s.events.push({ type: "effectBlocked", seat, target: to.id, count });
+    } else {
+      to.damageCounters += count;
+      s.events.push({ type: "damageCountersMoved", seat, source: from.id, target: to.id, count });
+    }
     delete f.transfer;
-    return [from.id, to.id];
+    return { selectedTargets: [from.id, to.id], blocked };
   }
   moveCountersFromEach(target: InPlayEntityRecord, max: number) {
     const s = this.s,
@@ -878,8 +1002,9 @@ export class Mutation {
     if (
       s.window === "A5"
         ? protectedTarget(s, e) || protection.preventAttackEffects
-        : protection.preventTrainerEffects &&
-          s.staging.some((item) => item.purpose === "in_use_trainer")
+        : (protection.preventTrainerEffects &&
+            s.staging.some((item) => item.purpose === "in_use_trainer")) ||
+          (this.isPokemonAbility() && protectsFromAbility(s, e, s.current))
     ) {
       s.events.push({ type: "effectBlocked", seat, target: e.id, count });
       return 0;
@@ -887,6 +1012,22 @@ export class Mutation {
     e.damageCounters += count;
     s.events.push({ type: "damageCountersPlaced", seat, target: e.id, count });
     return count;
+  }
+  private isPokemonAbility() {
+    const s = this.s;
+    return (
+      s.window === "M" &&
+      !!s.stack
+        .at(-1)
+        ?.sourceCards.some(
+          (card) =>
+            definition(s, card).category === "pokemon" ||
+            board(s.players[s.current]).some((e) =>
+              e.attachments.some((a) => a.card === card && !!definition(s, card).grant),
+            ),
+        ) &&
+      !s.progress.borrowed
+    );
   }
   send(cards: CardInstanceId[], host?: InPlayEntityRecord, fromHand = false, lost = false) {
     const s = this.s;
@@ -936,7 +1077,7 @@ export class Mutation {
   remove(
     seat: SeatId,
     e: InPlayEntityRecord,
-    destination: "discard" | "hand" | "deck" = "discard",
+    destination: "discard" | "hand" | "deck" | "lost_zone" = "discard",
   ) {
     const p = this.s.players[seat];
     const attachments = e.attachments.map((a) => a.card);
@@ -950,7 +1091,7 @@ export class Mutation {
     } else if (destination === "deck") {
       p.deck.push(...forms, ...attachments);
       this.shuffleDeck(seat);
-    } else this.send(forms);
+    } else this.send(forms, undefined, false, destination === "lost_zone");
     this.clear(e);
     if (p.active === e) p.active = null;
     else p.bench.splice(p.bench.indexOf(e), 1);
@@ -995,6 +1136,21 @@ export class Mutation {
   }
   capacity() {
     const s = this.s;
+    // An energy with an attachment restriction must be discarded as soon as
+    // its current host is ineligible and its special text is effective.
+    for (const p of Object.values(s.players))
+      for (const e of board(p)) {
+        for (let i = e.attachments.length - 1; i >= 0; i--) {
+          const a = e.attachments[i]!;
+          if (
+            a.role === "special_energy" &&
+            !suppressed(s, e) &&
+            definition(s, a.card).energyProfile?.hostTrait &&
+            !canAttachEnergy(s, e, definition(s, a.card))
+          )
+            this.detach(e, i);
+        }
+      }
     ensureResolved(s);
     s.modifiers = s.modifiers.filter((m) => live(s, m));
     s.pendingOverflows = overflows(s);
@@ -1064,7 +1220,12 @@ export class Mutation {
     }
   }
   devolve(e: InPlayEntityRecord, to: "hand" | "discard" | "deck" = "hand") {
-    if (e.layers.length < 2 || (this.s.window === "A5" && protectedTarget(this.s, e))) return;
+    if (
+      e.layers.length < 2 ||
+      (this.s.window === "A5" && protectedTarget(this.s, e)) ||
+      (this.isPokemonAbility() && protectsFromAbility(this.s, e, this.s.current))
+    )
+      return;
     const s = this.s,
       layer = e.layers.pop()!,
       p = s.players[s.instances[layer.card]!.owner];
@@ -1262,6 +1423,13 @@ export class Mutation {
       owner = s.current,
       seat = n.side === "self" ? owner : other(owner),
       frame = s.stack.at(-1)!;
+    if (
+      n.modifier.scope === "entity" &&
+      seat !== owner &&
+      this.isPokemonAbility() &&
+      protectsFromAbility(s, s.players[seat].active!, owner)
+    )
+      return;
     if (s.window === "A5" && n.modifier.scope === "entity" && seat !== owner) {
       const e = s.players[seat].active!;
       if (
@@ -1317,7 +1485,7 @@ export class Mutation {
       this.detach(e, n.index);
     } else {
       const card = p.discard[n.index];
-      if (!card || definition(s, card).category !== "energy") return 0;
+      if (!card || !canAttachEnergy(s, e, definition(s, card), "discard")) return 0;
       s.progress.delayed = s.progress.delayed.filter((x) => x.card !== card);
       p.discard.splice(n.index, 1);
       this.bind(card, e, "discard");
@@ -1332,6 +1500,7 @@ export class Mutation {
       e = s.players[seat].active!;
     if (
       pokemon(s, e).immuneConditions ||
+      (this.isPokemonAbility() && protectsFromAbility(s, e, s.current)) ||
       (s.window === "A5" &&
         seat !== s.current &&
         (protectedTarget(s, e) ||
@@ -1367,9 +1536,8 @@ export class Mutation {
     else if (task.kind === "damage_target") this.ask("select_target", [this.s.current]);
     else this.ask("resolve", [actor(this.s, task)]);
   }
-  copyAttack(slot: string) {
-    const s = this.s;
-    s.progress.strike!.copied = { source: top(s.players[other(s.current)].active!), slot };
+  copyAttack(source: CardInstanceId, slot: string) {
+    this.s.progress.strike!.copied = { source, slot };
   }
   closeChain() {
     delete this.s.progress.strike;
@@ -1389,6 +1557,7 @@ export class Mutation {
       host = board(p)[target]!,
       refs = handRefs(s, s.current);
     const ids = cards.map((x) => p.hand[refs.indexOf(x)]!);
+    if (this.handEnergyFrame(ids, host)) return;
     p.hand = p.hand.filter((x) => !ids.includes(x));
     p.epoch++;
     p.attached = true;
@@ -1430,7 +1599,7 @@ export class Mutation {
       const attacker = s.players[s.current].active;
       if (e === s.players[seat].active && attacker && attacker.id === s.progress.strike?.user) {
         for (const ability of queryEffectiveAbilities(s, e)) {
-          if (ability.knockoutCounters)
+          if (ability.knockoutCounters && !protectsFromAbility(s, attacker, seat))
             this.countersOn(s.current, attacker, ability.knockoutCounters);
         }
       }
@@ -1572,7 +1741,11 @@ export class Mutation {
     for (const source of hosts) {
       if (!source.abilities.some((a) => a.rule === "checkup_counters_on_abilities")) continue;
       for (const host of hosts) {
-        if (host.abilities.length && host.name !== source.name)
+        if (
+          host.abilities.length &&
+          host.name !== source.name &&
+          !protectsFromAbility(s, host.e, source.seat)
+        )
           this.countersOn(host.seat, host.e, 1);
       }
     }

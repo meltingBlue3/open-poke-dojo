@@ -1,0 +1,21 @@
+{
+  "formats": ["era-lugia-mew"],
+  "prints": [
+    {
+      "printId": 10433,
+      "setCode": "CS6bC",
+      "collectorNumber": "130/131",
+      "text": "任一方的宝可梦气绝时，将该宝可梦及其进化前的卡放入放逐区，附属卡照常弃掉。"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y1111",
+    "definitionId": "T0667",
+    "name": "放逐市",
+    "category": "trainer",
+    "subtype": "stadium",
+    "requires": "none",
+    "effect": [],
+    "stadiumRule": "knockouts_to_lost"
+  }
+}

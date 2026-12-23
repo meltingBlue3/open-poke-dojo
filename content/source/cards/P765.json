@@ -1,0 +1,52 @@
+{
+  "formats": ["era-lugia-mew"],
+  "prints": [
+    {
+      "printId": 5219,
+      "setCode": "CS1.5C",
+      "collectorNumber": "036/055",
+      "slotText": {
+        "F0188": "每回合一次，选择一张手牌，与自己牌库顶交换。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "P765",
+    "definitionId": "P765.v1",
+    "name": "智挥猩",
+    "category": "pokemon",
+    "basic": true,
+    "stage": "basic",
+    "hp": 120,
+    "attribute": 11,
+    "weakness": {
+      "attribute": 6,
+      "factor": 2
+    },
+    "resistance": null,
+    "retreat": 2,
+    "abilities": [
+      {
+        "id": "F0188",
+        "name": "智慧猩",
+        "quota": "entity",
+        "activation": {
+          "trigger": "manual",
+          "effect": [
+            {
+              "kind": "swap_hand_deck_top"
+            }
+          ]
+        }
+      }
+    ],
+    "attacks": [
+      {
+        "id": "D0127",
+        "name": "打倒",
+        "cost": [11, 11, 11],
+        "damage": 70
+      }
+    ]
+  }
+}

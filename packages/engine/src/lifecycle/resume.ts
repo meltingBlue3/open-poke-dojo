@@ -32,6 +32,7 @@ export function resume(m: Mutation, answers: Partial<Record<SeatId, Decision>> =
       if (!i) return endTurn(m);
       return attack(m, t.moves[i - 1]!);
     case "copy_attack":
+    case "copy_bench_attack":
       return copyAttack(m, t.move, i);
     case "switch": {
       if (!m.swap(opp, i, t.seat === opp ? "active" : "bench", "attack")) return finishAttack(m);

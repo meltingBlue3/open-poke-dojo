@@ -1,5 +1,5 @@
 {
-  "formats": ["era-csv3c"],
+  "formats": ["era-csv3c", "era-lugia-mew"],
   "prints": [
     {
       "printId": 9556,
@@ -7,7 +7,8 @@
       "collectorNumber": "052/128",
       "slotText": {
         "F0144": "只要这只宝可梦在场上，自己所有的备战宝可梦，不会受到对手招式的伤害。"
-      }
+      },
+      "formats": ["era-csv3c", "era-lugia-mew"]
     }
   ],
   "definition": {

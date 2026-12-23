@@ -407,13 +407,17 @@ export function GenericPromptModal({
                       ? idx
                         ? "发动特性"
                         : "不发动"
-                      : prompt.reason === "counter_count"
-                        ? `移动 ${opt} 个`
-                        : String(opt) === "decline"
-                          ? "不发动 / 保持原状"
-                          : String(opt) === "reroll"
-                            ? "发动重掷"
-                            : `选项 ${idx + 1}（${String(opt)}）`)}
+                      : prompt.reason === "optional_shuffle_source"
+                        ? idx
+                          ? "洗回牌库"
+                          : "留在场上"
+                        : prompt.reason === "counter_count"
+                          ? `移动 ${opt} 个`
+                          : String(opt) === "decline"
+                            ? "不发动 / 保持原状"
+                            : String(opt) === "reroll"
+                              ? "发动重掷"
+                              : `选项 ${idx + 1}（${String(opt)}）`)}
               </button>
             ))}
           </div>
