@@ -8,3 +8,6 @@ pnpm-lock.yaml
 docs/specs/battle-rules/
 artifacts/
 .scratch/
+
+# Generated and compared by card-content refresh-lock.
+**/*.lock.json

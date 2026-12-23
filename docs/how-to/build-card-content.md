@@ -20,9 +20,14 @@ pnpm card-content play --input content/packages/sample-1.json
 
 ## 按卡编制与换边试跑
 
-多人编制时可把输入拆成目录：`decks.json` 保存版本、资格事实和政策、按赛制的定义复核与预组；每个 `cards/*.json` 登记实体印刷和规则修订，自动汇总。单文件和分卡目录走同一条编译路径。编制输入不接受手填 `playablePrintIds`；它由[赛制成员编译](check-format-eligibility.md#compile-memberships)生成。
+多人编制使用[分卡目录](../../content/source)。先找到自己要改的内容：
 
-随仓[分卡源文件](../../content/source/cards)和[预组](../../content/source/decks.json)生成多赛制统一包。当前标准 3 套、无畏太晶 CSV3C 2 套不变；另有[碧海暗影历史练习](#historic-df)的洛奇亚与汇流梦幻。不同历史环境保持独立。
+- `release.json` 保存版本。`formats/*.json` 一赛制一文件；`presets/*.json` 一预组一文件。两个目录分别按文件名排序；数字前缀用于稳定展示次序，卡表内顺序按原样保留。
+- `cards/*.json` 保存印刷与规则修订；[已复核定义](../../content/source/reviewed-definitions.json)只登记可执行且已核验的 `definitionId`。不要把草稿或只有资料的印刷加入此表。只有一个修订且它已复核时，无需在每个赛制再写绑定；存在多个修订时，准入它的每个赛制必须用 `definitionOverrides` 精确选版。
+- `eligibility/policies.json` 和 `eligibility/facts.json` 分别保存正式政策与印刷事实。练习预组引用及有证据的额外印刷在各赛制的 `membership` 中维护。资格、规则就绪及[待核组合](check-format-eligibility.md#compile-memberships)分别判断。
+- 改完后执行 `pnpm card-content refresh-lock --input content/source`，审查 `authoring.lock.json` 的 Git 差异，再运行下列构建检查。无需手算摘要、复制报错中的哈希或创建引用自己的旧提交链接。单文件示例也用同一命令，锁在源文件旁的 `<文件名>.lock.json`。只有显式刷新命令会写锁；它先验证运行包和预组，不会替你证明来源可靠或规则正确。
+
+随仓[规则](../../content/source/cards)、[赛制](../../content/source/formats)与[预组](../../content/source/presets)生成多赛制统一包。当前标准 3 套、无畏太晶 CSV3C 2 套不变；另有[碧海暗影历史练习](#historic-df)的洛奇亚与汇流梦幻。不同历史环境保持独立。
 
 ```powershell
 $package = "content/packages/cn-multi-7.3-b.json"

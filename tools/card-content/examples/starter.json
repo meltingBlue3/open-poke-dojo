@@ -5,50 +5,15 @@
       "id": "standard",
       "name": "标准赛制",
       "shortName": "标准",
-      "effectiveDefinitions": [
-        {
-          "gameplayId": "ball",
-          "definitionId": "T0297.2"
-        },
-        {
-          "gameplayId": "eevee",
-          "definitionId": "D0033"
-        },
-        {
-          "gameplayId": "grass",
-          "definitionId": "B01"
-        }
-      ],
       "unresolvedCombinations": [],
       "membership": {
         "kind": "reviewed-practice",
         "policyId": "dojo-practice-standard",
         "revision": "sample-1-rosters.1",
         "asOf": "2026-12-23",
-        "evidence": {
-          "uri": "https://github.com/meltingBlue3/open-poke-dojo/blob/e37e4f4f7b55f80b3de862795747f3044a3f1845/content/packages/sample-1.json",
-          "revision": "e37e4f4f7b55f80b3de862795747f3044a3f1845",
-          "locator": "formats/standard; presets in this practice profile only"
-        },
-        "rosters": [
-          {
-            "presetId": "sample-plain",
-            "sha256": "e1c430d268283ba609550ad65aae400e8b657882b9ba95d8fe14a8ead859b725"
-          },
-          {
-            "presetId": "sample-ball",
-            "sha256": "f6a5aecef48f0498415a40e801f1d5f7492e50a7085ca4673dd3cffd4288303b"
-          }
-        ],
-        "exceptions": []
-      },
-      "bindingReview": {
-        "sha256": "0fc4efe5437d2000598552d166e7c2c5c43a0bb7960f2715ebf88f8d9b57ae00",
-        "evidence": {
-          "uri": "https://github.com/meltingBlue3/open-poke-dojo/blob/e37e4f4f7b55f80b3de862795747f3044a3f1845/content/packages/sample-1.json",
-          "revision": "e37e4f4f7b55f80b3de862795747f3044a3f1845",
-          "locator": "formats/standard/effectiveDefinitions and selected executable revisions"
-        }
+        "rosters": ["sample-plain", "sample-ball"],
+        "exceptions": [],
+        "note": "仅限所列预组和单独获准的练习印刷；不代表实体赛事资格。"
       }
     }
   ],
@@ -175,5 +140,6 @@
   "eligibility": {
     "policies": [],
     "facts": []
-  }
+  },
+  "reviewedDefinitions": ["B01", "D0033", "T0297.2"]
 }

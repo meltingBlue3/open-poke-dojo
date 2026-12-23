@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { expect, test } from "vitest";
 import { deriveMembership } from "../src/membership.js";
 import { authoringSchema, type Authoring } from "../src/membership-schema.js";
-import { reviewFixture } from "./membership-fixture.js";
+import { writeApprovedFixture } from "./membership-fixture.js";
 import { runContentCli } from "./process.js";
 
 const root = resolve(import.meta.dirname, "../../..");
@@ -23,31 +23,26 @@ function official(): Authoring {
     revision: policy.revision,
     mode: "tournament",
     asOf: "2026-11-16",
-    policySha256: "0".repeat(64),
-    factsSha256: "0".repeat(64),
   };
-  return reviewFixture(
-    authoringSchema.parse({
-      version: "formal-policy-fixture",
-      formats: [
-        {
-          id: "expanded",
-          name: "开放资格局部验例",
-          membership: scope,
-          bindingReview: { sha256: "0".repeat(64), evidence },
-          effectiveDefinitions: [{ gameplayId: "Y1294", definitionId: "T0007" }],
-          unresolvedCombinations: [],
-        },
-      ],
-      prints,
-      revisions,
-      presets: [],
-      eligibility: {
-        policies: [policy],
-        facts: [read("tools/card-content/test/fixtures/csv3c-eligibility-fact.json")],
+  return authoringSchema.parse({
+    reviewedDefinitions: ["T0007"],
+    version: "formal-policy-fixture",
+    formats: [
+      {
+        id: "expanded",
+        name: "开放资格局部验例",
+        membership: scope,
+        unresolvedCombinations: [],
       },
-    }),
-  );
+    ],
+    prints,
+    revisions,
+    presets: [],
+    eligibility: {
+      policies: [policy],
+      facts: [read("tools/card-content/test/fixtures/csv3c-eligibility-fact.json")],
+    },
+  });
 }
 const sample = (): Authoring =>
   authoringSchema.parse(read("tools/card-content/examples/starter.json"));
@@ -55,7 +50,7 @@ test("actual compiler builds from reviewed CN policy and exact print identity, i
   const dir = mkdtempSync(join(tmpdir(), "opd-official-"));
   try {
     const x = official();
-    writeFileSync(join(dir, "src.json"), JSON.stringify(x));
+    await writeApprovedFixture(dir, x, "src.json");
     const r = await runContentCli(dir, "build", "--input", "src.json", "--out", "package.json");
     expect(r.status, r.stderr).toBe(0);
     const wire = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
@@ -92,8 +87,7 @@ test("actual compiler builds from reviewed CN policy and exact print identity, i
         binding: { status: "reviewed", definitionId: "T0007" },
       }),
     );
-    x.formats[0]!.effectiveDefinitions = [];
-    reviewFixture(x);
+    x.reviewedDefinitions = [];
     writeFileSync(join(dir, "src.json"), JSON.stringify(x));
     expect(
       deriveMembership(x).report.formats[0]!.decisions.find((d) => d.printId === 13286),
@@ -103,43 +97,56 @@ test("actual compiler builds from reviewed CN policy and exact print identity, i
       selectedForBuild: false,
     });
     const empty = await runContentCli(dir, "build", "--input", "src.json", "--out", "empty.json");
-    expect(empty.stderr).toContain("EMPTY_PLAYABLE_PROFILE");
+    expect(empty.stderr).toMatch(/STALE_AUTHORING_LOCK|EMPTY_PLAYABLE_PROFILE/);
     const blocked = await runContentCli(dir, "membership", "--input", "src.json");
     expect(JSON.parse(blocked.stdout)).toMatchObject({
       packageStatus: "blocked",
-      packageError: expect.stringContaining("EMPTY_PLAYABLE_PROFILE"),
+      packageError: expect.stringMatching(/EMPTY_PLAYABLE_PROFILE|STALE_AUTHORING_LOCK/),
     });
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
-test("stale policy, fact and implementation pins fail before use; selector cannot silently relink another physical print", () => {
-  const mutate = (change: (x: Authoring) => void, error: RegExp) => {
+test("per-format generated lock tracks relevant facts, policy, behavior and rules without hand pins", () => {
+  const original = deriveMembership(official()).lock;
+  for (const change of [
+    (x: Authoring) => {
+      x.eligibility.policies[0]!.rules = [];
+    },
+    (x: Authoring) => {
+      x.eligibility.facts[0]!.facts.name = "其他";
+    },
+    (x: Authoring) => {
+      x.revisions[0]!.definition.name = "edited";
+    },
+    (x: Authoring) => {
+      x.formats[0]!.firstTurn = { attack: true, supporter: false };
+    },
+  ]) {
     const x = official();
     change(x);
-    expect(() => deriveMembership(x)).toThrow(error);
-  };
-  mutate((x) => {
-    x.formats[0]!.membership.revision = "different";
-  }, /STALE_REVIEW|UNKNOWN_POLICY_REVISION/);
-  mutate((x) => {
-    x.eligibility.policies[0]!.rules = [];
-  }, /STALE_REVIEW: policy/);
-  mutate((x) => {
-    x.eligibility.facts[0]!.facts.name = "其他";
-  }, /STALE_REVIEW: fact snapshot/);
-  mutate((x) => {
-    x.eligibility.facts[0]!.printId = 13312;
-  }, /FACT_PRINT_IDENTITY_MISMATCH/);
-  mutate((x) => {
-    x.revisions[0]!.definition.name = "changed";
-  }, /STALE_REVIEW: effective definitions/);
-  mutate((x) => {
-    x.formats[0]!.effectiveDefinitions[0]!.definitionId = "unknown";
-  }, /UNKNOWN_DEFINITION/);
-  mutate((x) => {
-    x.eligibility.facts.push(structuredClone(x.eligibility.facts[0]!));
-  }, /DUPLICATE_FACT_PRINT/);
+    expect(deriveMembership(x).lock).not.toEqual(original);
+  }
+  const bad = official();
+  bad.eligibility.facts[0]!.printId = 13312;
+  expect(() => deriveMembership(bad)).toThrow(/FACT_PRINT_IDENTITY_MISMATCH/);
+  const dup = official();
+  dup.eligibility.facts.push(structuredClone(dup.eligibility.facts[0]!));
+  expect(() => deriveMembership(dup)).toThrow(/DUPLICATE_FACT_PRINT/);
+  const unused = official();
+  const unrelated = structuredClone(unused.eligibility.facts[0]!);
+  unrelated.printId = 13312;
+  unrelated.facts.key = "other-policy:example";
+  unrelated.facts.number = unused.prints.find((p) => p.printId === 13312)!.collectorNumber!;
+  unrelated.facts.region = "other-region";
+  unused.eligibility.facts.push(unrelated);
+  unused.eligibility.policies.push({
+    ...structuredClone(unused.eligibility.policies[0]!),
+    id: "unreferenced",
+  });
+  expect(deriveMembership(unused).lock).toEqual(original);
+});
+test("a ban or an out-of-window policy prevents admission despite reviewed definitions", () => {
   const x = official();
   const rule = x.eligibility.policies[0]!.rules[0]!;
   x.eligibility.policies[0]!.rules.push({
@@ -148,7 +155,6 @@ test("stale policy, fact and implementation pins fail before use; selector canno
     kind: "ban",
     where: { name: "奇树" },
   });
-  reviewFixture(x);
   expect(
     deriveMembership(x).report.formats[0]!.decisions.find((d) => d.printId === 13286),
   ).toMatchObject({
@@ -156,7 +162,6 @@ test("stale policy, fact and implementation pins fail before use; selector canno
     selectedForBuild: false,
   });
   x.formats[0]!.membership.asOf = "2026-11-17";
-  reviewFixture(x);
   expect(
     deriveMembership(x).report.formats[0]!.decisions.find((d) => d.printId === 13286),
   ).toMatchObject({
@@ -167,7 +172,6 @@ test("stale policy, fact and implementation pins fail before use; selector canno
 test("unresolved crosswalk cannot select an incomplete or ambiguous print, even with a reviewed rule", () => {
   const x = official();
   delete x.eligibility.facts[0]!.facts.product;
-  reviewFixture(x);
   expect(
     deriveMembership(x).report.formats[0]!.decisions.find((d) => d.printId === 13286),
   ).toMatchObject({
@@ -176,7 +180,6 @@ test("unresolved crosswalk cannot select an incomplete or ambiguous print, even 
   });
   const y = official();
   y.prints.push({ ...y.prints.find((p) => p.printId === 13286)!, printId: 99999 });
-  reviewFixture(y);
   expect(
     deriveMembership(y).report.formats[0]!.decisions.find((d) => d.printId === 13286),
   ).toMatchObject({
@@ -203,7 +206,6 @@ test("a policy reprint witness cannot attest the behavior of an unrelated gamepl
     witness: { key: witness.facts.key, revision: witness.facts.revision },
     evidence,
   });
-  reviewFixture(x);
   expect(() => deriveMembership(x)).toThrow(/REPRINT_GAMEPLAY_MISMATCH/);
 });
 test("practice roster admits only reviewed identity, count and order; new presets never grant membership", () => {
@@ -224,16 +226,16 @@ test("practice roster admits only reviewed identity, count and order; new preset
     selectedForBuild: false,
   });
   first.cards.reverse();
-  expect(() => deriveMembership(x)).toThrow(/STALE_REVIEW: roster/);
+  expect(deriveMembership(x).lock.rosters).not.toEqual(r.lock.rosters);
   const fork = sample();
   fork.formats[0]!.toolsAreItems = true;
-  expect(() => deriveMembership(fork)).toThrow(/STALE_REVIEW: effective definitions/);
+  expect(deriveMembership(fork).lock).not.toEqual(deriveMembership(sample()).lock);
   const isolated = sample();
   isolated.formats[0]!.unresolvedCombinations = [["B01"]];
-  expect(() => deriveMembership(isolated)).toThrow(/STALE_REVIEW: effective definitions/);
+  expect(deriveMembership(isolated).lock).not.toEqual(deriveMembership(sample()).lock);
   const turn = sample();
   turn.formats[0]!.firstTurn = { attack: true, supporter: true };
-  expect(() => deriveMembership(turn)).toThrow(/STALE_REVIEW: effective definitions/);
+  expect(deriveMembership(turn).lock).not.toEqual(deriveMembership(sample()).lock);
   const mixed = sample();
   Object.assign(mixed.formats[0]!, { playablePrintIds: [999] });
   expect(() => deriveMembership(mixed)).toThrow(/playablePrintIds/);
@@ -277,6 +279,65 @@ test("production practice compilation is byte-identical to the reviewed artifact
     expect(rows[1].membership.exceptions.map((e: { printId: number }) => e.printId)).toEqual([
       16129,
     ]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("multiple registered revisions require a reviewed override in each admitting format; the older face and rules survive", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "opd-revisions-"));
+  try {
+    const x = sample();
+    const old = x.revisions.find((r) => r.definition.gameplayId === "ball")!;
+    old.face = { text: "old face" };
+    const next = authoringSchema.shape.revisions.element.parse({
+      definition: { ...old.definition, definitionId: "ball.new", name: "新版高级球" },
+      face: { text: "new face" },
+    });
+    x.revisions.push(next);
+    const f = x.formats[0]!;
+    const other = structuredClone(f);
+    other.id = "expanded";
+    x.formats.push(other);
+    for (const p of x.presets.slice())
+      x.presets.push({ ...structuredClone(p), id: p.id + "-second", format: other.id });
+    if (other.membership.kind !== "reviewed-practice") throw Error("fixture");
+    other.membership.rosters = x.presets.filter((p) => p.format === other.id).map((p) => p.id);
+    expect(() => deriveMembership(x)).toThrow(/FORMAT_OVERRIDE_REQUIRED: standard\/ball/);
+    f.definitionOverrides = [{ gameplayId: "ball", definitionId: old.definition.definitionId }];
+    expect(() => deriveMembership(x)).toThrow(/FORMAT_OVERRIDE_REQUIRED: expanded\/ball/);
+    other.definitionOverrides = [{ gameplayId: "ball", definitionId: "ball.new" }];
+    expect(() => deriveMembership(x)).toThrow(/UNREVIEWED_OVERRIDE/);
+    x.reviewedDefinitions.push("ball.new");
+    const wrong = structuredClone(x);
+    wrong.formats[0]!.definitionOverrides![0]!.definitionId = "B01";
+    expect(() => deriveMembership(wrong)).toThrow(/DEFINITION_OWNER_MISMATCH/);
+    await writeApprovedFixture(dir, x);
+    const build = () => runContentCli(dir, "build", "--input", "source.json", "--out", "v2.json");
+    const out = await build();
+    expect(out.status, out.stderr).toBe(0);
+    const { readPackage, sha256 } = await import("../src/index.js");
+    const pkg = readPackage(readFileSync(join(dir, "v2.json")), sha256);
+    expect(pkg.profiles.standard!.catalog[881]!.trainerText).toBe("old face");
+    expect(pkg.profiles.expanded!.catalog[881]!.trainerText).toBe("new face");
+    expect(pkg.profiles.expanded!.content.definitions.ball!.name).toBe("新版高级球");
+    const lockPath = join(dir, "source.json.lock.json");
+    const bytes = readFileSync(lockPath);
+    expect((await runContentCli(dir, "refresh-lock", "--input", "source.json")).status).toBe(0);
+    expect(readFileSync(lockPath)).toEqual(bytes);
+    next.face!.text = "unexpected edit";
+    writeFileSync(join(dir, "source.json"), JSON.stringify(x));
+    expect((await build()).stderr).toContain("STALE_AUTHORING_LOCK");
+    expect(readFileSync(lockPath)).toEqual(bytes);
+    const report = await runContentCli(dir, "membership", "--input", "source.json");
+    expect(JSON.parse(report.stdout)).toMatchObject({ packageStatus: "blocked" });
+    // A refresh is explicit, but cannot bless an invalid multi-revision face.
+    delete old.face;
+    writeFileSync(join(dir, "source.json"), JSON.stringify(x));
+    expect((await runContentCli(dir, "refresh-lock", "--input", "source.json")).stderr).toContain(
+      "MISSING_REVISION_FACE",
+    );
+    expect(readFileSync(lockPath)).toEqual(bytes);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

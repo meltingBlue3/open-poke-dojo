@@ -1,0 +1,120 @@
+{
+  "id": "lugia-vstar-historic",
+  "name": "洛奇亚",
+  "accentHex": "#6473A5",
+  "format": "era-lugia-mew",
+  "cards": [
+    {
+      "printId": 10698,
+      "count": 4
+    },
+    {
+      "printId": 10687,
+      "count": 3
+    },
+    {
+      "printId": 10688,
+      "count": 2
+    },
+    {
+      "printId": 9553,
+      "count": 2
+    },
+    {
+      "printId": 10159,
+      "count": 1
+    },
+    {
+      "printId": 9556,
+      "count": 1
+    },
+    {
+      "printId": 7660,
+      "count": 1
+    },
+    {
+      "printId": 7701,
+      "count": 1
+    },
+    {
+      "printId": 6068,
+      "count": 1
+    },
+    {
+      "printId": 6616,
+      "count": 1
+    },
+    {
+      "printId": 5219,
+      "count": 1
+    },
+    {
+      "printId": 11948,
+      "count": 3
+    },
+    {
+      "printId": 21845,
+      "count": 3
+    },
+    {
+      "printId": 4164,
+      "count": 3
+    },
+    {
+      "printId": 9413,
+      "count": 1
+    },
+    {
+      "printId": 21732,
+      "count": 4
+    },
+    {
+      "printId": 4153,
+      "count": 4
+    },
+    {
+      "printId": 4152,
+      "count": 4
+    },
+    {
+      "printId": 10426,
+      "count": 1
+    },
+    {
+      "printId": 6311,
+      "count": 1
+    },
+    {
+      "printId": 10212,
+      "count": 1
+    },
+    {
+      "printId": 11943,
+      "count": 1
+    },
+    {
+      "printId": 5238,
+      "count": 4
+    },
+    {
+      "printId": 4166,
+      "count": 4
+    },
+    {
+      "printId": 5545,
+      "count": 4
+    },
+    {
+      "printId": 9181,
+      "count": 2
+    },
+    {
+      "printId": 5235,
+      "count": 1
+    },
+    {
+      "printId": 10716,
+      "count": 1
+    }
+  ]
+}

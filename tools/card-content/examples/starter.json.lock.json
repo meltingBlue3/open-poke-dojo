@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "formats": [
+    {
+      "id": "standard",
+      "rules": {
+        "firstTurn": {
+          "attack": false,
+          "supporter": false
+        },
+        "toolsAreItems": false,
+        "unresolvedCombinations": []
+      },
+      "membership": {
+        "policyId": "dojo-practice-standard",
+        "revision": "sample-1-rosters.1",
+        "asOf": "2026-12-23",
+        "kind": "reviewed-practice",
+        "note": "仅限所列预组和单独获准的练习印刷；不代表实体赛事资格。",
+        "rosters": [
+          "sample-plain",
+          "sample-ball"
+        ],
+        "exceptions": []
+      },
+      "playablePrintIds": [
+        1,
+        209,
+        881
+      ],
+      "bindings": {
+        "grass": "B01",
+        "eevee": "D0033",
+        "ball": "T0297.2"
+      }
+    }
+  ],
+  "rosters": [
+    {
+      "id": "sample-plain",
+      "format": "standard",
+      "cards": [
+        "209x1",
+        "1x59"
+      ]
+    },
+    {
+      "id": "sample-ball",
+      "format": "standard",
+      "cards": [
+        "209x4",
+        "881x4",
+        "1x52"
+      ]
+    }
+  ],
+  "printSha256": {
+    "1": "77cf3b2c20fda8dd228d18a3229ffa9155c614b78d30909e5091bd463e5ef6b6",
+    "209": "b93f09e7695faec3e7ad261ed66560e6222cadd2810100b8d27f7606c4615176",
+    "881": "a87aac71c7257993fc80ddd54744df8838fc4b248c6cf8bf9578cd3baf9475ac"
+  },
+  "revisionSha256": {
+    "B01": "635a7a8708f07712be46c9ed83a45c7a75861ec734eac2b6c73659e1fb385e8d",
+    "D0033": "ed5cae5090b4606230cbd9da719e39cf1e1f16bc69553459c51d9ed2d9c242fc",
+    "T0297.2": "26ae9694ee5888df8d46ab44f3735c5aade64c1d9deb7bbe59e9a3921b5d0a9b"
+  }
+}

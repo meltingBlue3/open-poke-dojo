@@ -1,0 +1,112 @@
+{
+  "id": "marnie-grimmsnarl-ex",
+  "name": "玛俐的长毛巨魔ex",
+  "format": "standard",
+  "accentHex": "#633858",
+  "cards": [
+    {
+      "printId": 17471,
+      "count": 4
+    },
+    {
+      "printId": 20097,
+      "count": 3
+    },
+    {
+      "printId": 20098,
+      "count": 2
+    },
+    {
+      "printId": 20099,
+      "count": 2
+    },
+    {
+      "printId": 16223,
+      "count": 3
+    },
+    {
+      "printId": 16225,
+      "count": 2
+    },
+    {
+      "printId": 19600,
+      "count": 1
+    },
+    {
+      "printId": 17537,
+      "count": 1
+    },
+    {
+      "printId": 19959,
+      "count": 1
+    },
+    {
+      "printId": 15629,
+      "count": 1
+    },
+    {
+      "printId": 21846,
+      "count": 4
+    },
+    {
+      "printId": 12103,
+      "count": 4
+    },
+    {
+      "printId": 13286,
+      "count": 3
+    },
+    {
+      "printId": 21845,
+      "count": 2
+    },
+    {
+      "printId": 21733,
+      "count": 3
+    },
+    {
+      "printId": 15701,
+      "count": 2
+    },
+    {
+      "printId": 17797,
+      "count": 2
+    },
+    {
+      "printId": 11936,
+      "count": 1
+    },
+    {
+      "printId": 17553,
+      "count": 1
+    },
+    {
+      "printId": 12383,
+      "count": 1
+    },
+    {
+      "printId": 16343,
+      "count": 1
+    },
+    {
+      "printId": 20167,
+      "count": 3
+    },
+    {
+      "printId": 14776,
+      "count": 2
+    },
+    {
+      "printId": 22537,
+      "count": 1
+    },
+    {
+      "printId": 14777,
+      "count": 1
+    },
+    {
+      "printId": 21851,
+      "count": 9
+    }
+  ]
+}
