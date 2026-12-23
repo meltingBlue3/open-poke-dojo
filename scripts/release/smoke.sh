@@ -42,7 +42,7 @@ mkdir -p "$OPD_ART"/{thumbs,webp}
 for size in thumbs webp; do
   printf '%s' 'UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA' | base64 -d > "$OPD_ART/$size/1.webp"
 done
-printf '{"cards":[{"prints":[{"printId":1}]}]}' > "$tmp/art-test.json"
+printf '{"prints":[{"printId":1}]}' > "$tmp/art-test.json"
 node "$release/deploy/check-art.mjs" "$tmp/art-test.json" "$OPD_ART"
 if node "$release/deploy/check-art.mjs" "$release/content/package.json" "$OPD_ART" > /dev/null 2>&1; then echo 'Incomplete art passed check' >&2; exit 1; fi
 initdb --version
