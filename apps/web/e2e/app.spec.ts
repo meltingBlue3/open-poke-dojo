@@ -1673,10 +1673,14 @@ test("9. Dark playmat contrast, entity zoom collection, pure battle arena, mobil
     const seBox = (await wideBoard.boundingBox())!;
     expect(seBox.width).toBeCloseTo(375, 0);
     expect(seBox.height).toBeCloseTo(667, 0);
-    const seScaleVar = await wideBoard.evaluate((el) =>
-      Number.parseFloat((el as HTMLElement).style.getPropertyValue("--battle-scale")),
-    );
-    expect(seScaleVar).toBeCloseTo(667 / 844, 2);
+    // CSS bounds can resize before React renders the new viewport scale.
+    await expect
+      .poll(() =>
+        wideBoard.evaluate((el) =>
+          Number.parseFloat((el as HTMLElement).style.getPropertyValue("--battle-scale")),
+        ),
+      )
+      .toBeCloseTo(667 / 844, 2);
     await assertNoHorizontalOverflow(page);
 
     // Stage 2: Landscape phone touch (844x390) switches to landscape 960x800 pure arena instead of 0.46x portrait shrink
@@ -1697,10 +1701,13 @@ test("9. Dark playmat contrast, entity zoom collection, pure battle arena, mobil
     const landBox = (await wideBoard.boundingBox())!;
     expect(landBox.width).toBeCloseTo(844, 0);
     expect(landBox.height).toBeCloseTo(390, 0);
-    const landScaleVar = await wideBoard.evaluate((el) =>
-      Number.parseFloat((el as HTMLElement).style.getPropertyValue("--battle-scale")),
-    );
-    expect(landScaleVar).toBeCloseTo(390 / 800, 2);
+    await expect
+      .poll(() =>
+        wideBoard.evaluate((el) =>
+          Number.parseFloat((el as HTMLElement).style.getPropertyValue("--battle-scale")),
+        ),
+      )
+      .toBeCloseTo(390 / 800, 2);
     const landPassBox = (await page.getByTestId("pass-turn-btn").boundingBox())!;
     expect(landPassBox.x).toBeGreaterThanOrEqual(0);
     expect(landPassBox.x + landPassBox.width).toBeLessThanOrEqual(844);
