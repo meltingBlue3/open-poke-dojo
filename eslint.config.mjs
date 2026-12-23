@@ -31,6 +31,32 @@ const localModules = {
     return { ImportDeclaration: check, ExportNamedDeclaration: check, ExportAllDeclaration: check };
   },
 };
+// Zero-Emoji guardrail (ADR-0008): reject Unicode Emoji in authored UI source files.
+const EMOJI_RE =
+  /(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}\u{1F300}-\u{1F9FF}\u{1FA00}-\u{1FAFF}\u2600-\u26FF\u2700-\u27BF]|\uFE0F)/gu;
+const noEmoji = {
+  meta: { type: "problem", schema: [] },
+  create(context) {
+    return {
+      Program(node) {
+        const text = context.sourceCode.getText();
+        for (const match of text.matchAll(EMOJI_RE)) {
+          const start = context.sourceCode.getLocFromIndex(match.index);
+          context.report({
+            node,
+            loc: {
+              start,
+              end: { line: start.line, column: start.column + match[0].length },
+            },
+            message:
+              "Forbidden Emoji character (ADR-0008 Zero-Emoji rule). Use @open-poke-dojo/ui SVG icons instead.",
+          });
+        }
+      },
+    };
+  },
+};
+
 export default tseslint.config(
   {
     ignores: [
@@ -73,6 +99,13 @@ export default tseslint.config(
       globals: {
         ...globals.browser,
       },
+    },
+  },
+  {
+    files: ["apps/web/src/**/*.{ts,tsx}", "packages/ui/src/**/*.{ts,tsx}"],
+    plugins: { dojo: { rules: { "no-emoji": noEmoji } } },
+    rules: {
+      "dojo/no-emoji": "error",
     },
   },
   {

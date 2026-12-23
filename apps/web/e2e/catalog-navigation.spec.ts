@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { PRESET_DECKS } from "@open-poke-dojo/cards/verification";
 
 async function guest(page: Page) {
   await page.goto("/");
@@ -142,4 +143,133 @@ test("transient errors retry; a publish between manifest and faces offers a safe
   await page.getByTestId("nav-decks").click();
   await page.getByTestId("deck-subnav-gallery").click();
   await expect(page.getByTestId("gallery-result-count")).toBeVisible();
+});
+
+test("FormatPicker and Gallery filter detach from document flow and stay within viewport", async ({
+  page,
+  isMobile,
+}) => {
+  await guest(page);
+  const preset = PRESET_DECKS[0]!;
+  await page.evaluate(async (deck) => {
+    const raw = localStorage.getItem("open-poke-dojo-client-verification");
+    const token = raw
+      ? (JSON.parse(raw) as { state?: { authToken?: string } }).state?.authToken
+      : null;
+    if (!token) throw Error("Missing verification authToken");
+    const res = await fetch("/api/decks", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ name: deck.name, format: deck.format, cards: deck.cards }),
+    });
+    if (!res.ok) throw Error(`Failed to seed deck: ${res.status}`);
+  }, preset);
+  await page.reload();
+  await expect(page.getByTestId("dojo-practice-stats")).toBeVisible();
+
+  const viewport = page.viewportSize()!;
+  const assertInViewport = (
+    box: { x: number; y: number; width: number; height: number } | null,
+    label: string,
+  ) => {
+    expect(box, `${label} boundingBox should exist`).not.toBeNull();
+    expect(box!.width, `${label} width`).toBeGreaterThan(0);
+    expect(box!.height, `${label} height`).toBeGreaterThan(0);
+    expect(box!.x, `${label} left bound`).toBeGreaterThanOrEqual(0);
+    expect(box!.y, `${label} top bound`).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width, `${label} right bound`).toBeLessThanOrEqual(viewport.width + 0.5);
+    expect(box!.y + box!.height, `${label} bottom bound`).toBeLessThanOrEqual(
+      viewport.height + 0.5,
+    );
+  };
+
+  // 1. PlayLobbyScreen: FormatPicker must float without pushing the deck grid below it
+  await page.getByTestId("nav-play").click();
+  const lobbyPicker = page.getByTestId("format-toggle-picker");
+  const lobbyGrid = page.getByTestId("lobby-deck-grid");
+  await expect(lobbyPicker).toBeVisible();
+  await expect(lobbyGrid).toBeVisible();
+
+  const gridBefore = await lobbyGrid.boundingBox();
+  expect(gridBefore).not.toBeNull();
+
+  await lobbyPicker.click();
+  const lobbyPanel = page.getByTestId("format-toggle-panel");
+  await expect(lobbyPanel).toBeVisible();
+
+  const gridAfter = await lobbyGrid.boundingBox();
+  expect(gridAfter).not.toBeNull();
+  expect(Math.abs(gridAfter!.y - gridBefore!.y)).toBeLessThanOrEqual(1);
+  assertInViewport(await lobbyPanel.boundingBox(), "lobby FormatPicker panel");
+  expect(await lobbyPanel.evaluate((el) => el.parentElement === document.body)).toBe(true);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+  ).toBe(true);
+
+  await page.keyboard.press("Escape");
+  await expect(lobbyPanel).toHaveCount(0);
+  await expect(lobbyPicker).toBeFocused();
+
+  // 2. GalleryScreen: filter popover/drawer and nested FormatPicker must not shift content or clip
+  await page.getByTestId("nav-decks").click();
+  await page.getByTestId("deck-subnav-gallery").click();
+  await expect(page.getByTestId("gallery-result-count")).toBeVisible();
+
+  const galleryGrid = page.getByTestId("gallery-card-grid");
+  const galleryGridBefore = await galleryGrid.boundingBox();
+  expect(galleryGridBefore).not.toBeNull();
+
+  await page.getByTestId("gallery-filter-btn").click();
+  const filterHost = isMobile
+    ? page.getByTestId("gallery-filter-drawer")
+    : page.getByTestId("gallery-filter-popover");
+  await expect(filterHost).toBeVisible();
+
+  const galleryGridAfter = await galleryGrid.boundingBox();
+  expect(galleryGridAfter).not.toBeNull();
+  expect(Math.abs(galleryGridAfter!.y - galleryGridBefore!.y)).toBeLessThanOrEqual(1);
+  if (!isMobile) {
+    assertInViewport(await filterHost.boundingBox(), "desktop gallery filter popover");
+    expect(await filterHost.evaluate((el) => el.parentElement === document.body)).toBe(true);
+  }
+
+  const catBtn = page.getByTestId("filter-cat-all");
+  const applyBtn = page.getByTestId("filter-apply-btn");
+  const catBefore = await catBtn.boundingBox();
+  const applyBefore = await applyBtn.boundingBox();
+  expect(catBefore).not.toBeNull();
+  expect(applyBefore).not.toBeNull();
+
+  const galleryPicker = page.getByTestId("filter-format-picker");
+  await galleryPicker.click();
+  const galleryPanel = page.getByTestId("filter-format-panel");
+  await expect(galleryPanel).toBeVisible();
+
+  const catAfter = await catBtn.boundingBox();
+  const applyAfter = await applyBtn.boundingBox();
+  expect(catAfter).not.toBeNull();
+  expect(applyAfter).not.toBeNull();
+  expect(Math.abs(catAfter!.y - catBefore!.y)).toBeLessThanOrEqual(1);
+  expect(Math.abs(applyAfter!.y - applyBefore!.y)).toBeLessThanOrEqual(1);
+  assertInViewport(await galleryPanel.boundingBox(), "gallery nested FormatPicker panel");
+  expect(await galleryPanel.evaluate((el) => el.parentElement === document.body)).toBe(true);
+
+  // Escape closes only the nested FormatPicker and keeps the parent filter surface open
+  await page.keyboard.press("Escape");
+  await expect(galleryPanel).toHaveCount(0);
+  await expect(galleryPicker).toBeFocused();
+  await expect(filterHost).toBeVisible();
+
+  // Selecting an option inside the nested portal keeps the parent filter surface open
+  await galleryPicker.click();
+  await expect(galleryPanel).toBeVisible();
+  await page.getByTestId("filter-format-expanded").click();
+  await expect(galleryPanel).toHaveCount(0);
+  await expect(filterHost).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+  ).toBe(true);
 });

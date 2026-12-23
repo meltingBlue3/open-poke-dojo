@@ -46,6 +46,16 @@
   --dur-pop: 0.5s;
   --dur-draw: 0.6s;
   --dur-banner: 1.4s;
+
+  /* Semantic Z-Index Layers (aligned with existing battle/client stacking ranges) */
+  --z-board-hud: 6;
+  --z-floating: 45;
+  --z-popover: 55;
+  --z-drawer: 65;
+  --z-dropdown: 75;
+  --z-modal: 160;
+  --z-toast: 200;
+  --z-zoom: 1000;
 }
 
 /* Compact input density applies ONLY on wide desktop viewports with a fine pointer */
@@ -250,7 +260,7 @@
   bottom: 4px;
   left: 4%;
   right: 4%;
-  z-index: 6;
+  z-index: var(--z-board-hud);
   pointer-events: none;
   display: flex;
   flex-direction: column;
@@ -373,7 +383,7 @@
 .opd-zoom-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: var(--z-zoom);
   background-color: rgba(15, 25, 45, 0.74);
   backdrop-filter: blur(8px);
   display: flex;
@@ -701,4 +711,18 @@
   box-shadow:
     0 0 0 2.5px rgba(219, 39, 119, 0.82),
     0 0 16px rgba(148, 86, 184, 0.62) !important;
+}
+
+/* Shared Portal Popover Primitive */
+.opd-popover-backdrop {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+}
+
+.opd-popover {
+  position: fixed;
+  box-sizing: border-box;
+  margin: 0;
+  font-family: var(--font-sans);
 }

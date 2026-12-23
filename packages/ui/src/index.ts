@@ -8,3 +8,4 @@ export * from "./CoinSvg.js";
 export * from "./StatusBadgeSvg.js";
 export * from "./CardFace.js";
 export * from "./CardZoomModal.js";
+export * from "./AnchoredPopover.js";

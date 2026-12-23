@@ -1,7 +1,7 @@
 ---
 owner: product-ui
 status: design-baseline
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # UI 设计系统规范
@@ -61,6 +61,21 @@ last_reviewed: 2026-12-22
 | 钢（Metal）       | `--metal`     | `#7D8B99` |
 | 龙（Dragon）      | `--dragon`    | `#A4A12E` |
 | 无色（Colorless） | `--colorless` | `#949BA4` |
+
+### 2.3 语义层级 Token（`z-index`）
+
+定义于 `packages/ui/src/tokens.css`，与现有对战棋盘（`battle.css`）及客户端外壳（`client.css`）的存量层级区间对齐。新增与重构的浮层组件必须引用语义变量，禁止新增硬编码魔法 `z-index`（由前端静态门禁以基线棘轮拦截）：
+
+| Token           | 数值   | 用途与相对关系                                                                                   |
+| :-------------- | :----- | :----------------------------------------------------------------------------------------------- |
+| `--z-board-hud` | `6`    | 场上宝可梦 HUD（血条、伤害指示物、能量珠），位于卡面宿主（`2`）之上                              |
+| `--z-floating`  | `45`   | 页面角标类常驻悬浮控件（如全局对局中折叠胶囊）                                                   |
+| `--z-popover`   | `55`   | 锚定面板型筛选/信息浮层（如桌面端图鉴筛选浮层），高于普通正文与角落胶囊                          |
+| `--z-drawer`    | `65`   | 侧滑/底部抽屉及其遮罩层（如移动端卡组详情抽屉、图鉴筛选抽屉）                                    |
+| `--z-dropdown`  | `75`   | 锚定下拉选择器与菜单（`AnchoredPopover` 默认层级），高于抽屉与筛选浮层以防嵌套遮挡，低于全局弹窗 |
+| `--z-modal`     | `160`  | 模态对话框与全屏遮罩弹窗（高于存量弹窗与通知遮罩）                                               |
+| `--z-toast`     | `200`  | 非阻塞全局轻提示（Toast），高于模态弹窗                                                          |
+| `--z-zoom`      | `1000` | 全局 3D 卡图预览弹窗（`CardZoomModal`），位于最顶层                                              |
 
 ---
 
@@ -144,3 +159,52 @@ Web 桌面端应用外壳（`home / play / decks / builder / gallery / friends /
 - **硬币（4 款 3D 矢量）**：`精灵球金` · `超级球蓝` · `高级球黑金` · `道馆极简银`
 - **系统设置项**：动效速度（标准/快速）、拖拽灵敏度、自动跳过无操作阶段开关、悬停看大卡开关、对局音效开关、背景音乐开关、音量滑块（`0–100`）、允许好友切磋邀请开关、允许好友观战开关。
 - **对战持久化偏好**：快速动画（同步全局动效速度）、招式二次确认、拖动瞄准线、双边试牌「自动切视角」、桌面右侧栏收起状态。
+
+---
+
+## 7. 浮层红线、共享原语选用与视觉自查
+
+### 7.1 浮层与文档流红线
+
+1. **必须脱离文档流**：所有下拉选择器、筛选浮层、菜单、气泡与弹窗必须通过共享 Portal 浮层原语（`AnchoredPopover` 等）渲染到 `document.body`，并使用第 2.3 节语义 `--z-*` Token，不得依赖局部父容器的层叠上下文。
+2. **严禁文档流挤压与容器裁切**：禁止使用普通文档流元素条件渲染展开面板导致下方或相邻内容发生位移（layout push）；同时禁止把浮层留在带 `overflow: hidden / clip / auto` 的祖先容器内部而被裁切。
+3. **视口避让与键盘无障碍**：锚定浮层必须根据触发元素 `getBoundingClientRect()` 动态定位，底部空间不足时自动向上翻转、左右越界时贴边收束并兼顾移动端安全区，在窗口 `resize` 与祖先滚动时同步更新位置；同时支持外部点击关闭、`Escape` 仅关闭最顶层浮层并恢复焦点至触发器、以及 `aria-expanded` / `aria-controls` 关联。
+
+### 7.2 通用组件与原语选用对照表
+
+新增或修改前端控件前先查本表；优先复用或扩展共享原语，禁止绕过原语手搓浮层、图标或空状态：
+
+| UI 场景                    | 首选共享组件 / 原语                                                      | 位置                                              | 使用约定与禁区                                                                 |
+| :------------------------- | :----------------------------------------------------------------------- | :------------------------------------------------ | :----------------------------------------------------------------------------- |
+| 锚定浮层 / 下拉 / 筛选浮层 | `AnchoredPopover`                                                        | `@open-poke-dojo/ui`                              | 通过 `createPortal(..., document.body)` 渲染；支持嵌套浮层、自动翻转与视口收束 |
+| 赛制选择器                 | `FormatPicker`                                                           | `apps/web/src/components/FormatPicker.tsx`        | 基于 `AnchoredPopover` 封装分组检索与键盘导航，禁止另起内联赛制下拉            |
+| 弹窗 / 抽屉 / 卡面详情     | `CardZoomModal` / `CatalogPrintDetail` / `useDrawerSwipe`                | `@open-poke-dojo/ui` · `apps/web/src/components/` | 全屏检卡用 `CardZoomModal`；仅图鉴详情用原生 `<dialog>`；新弹窗/抽屉用 `--z-*` |
+| 图标 / 属性 / 头像 / 硬币  | `UiIcon` / `EnergyIcon` / `TrainerAvatar` / `StatusBadgeSvg` / `CoinSvg` | `@open-poke-dojo/ui`                              | 全站零 Emoji；缺图标时先扩展 `UiIcon`，严禁粘贴 Unicode Emoji                  |
+| 空状态与目录异常恢复       | `EmptyState` / `CatalogRecovery`                                         | `apps/web/src/components/`                        | 统一空态文案、图标与行动按钮，避免各屏手写零散空态占位块                       |
+| 实卡卡面与卡组封面         | `CardFace` / `CardBackSvg` / `DeckFanCover`                              | `@open-poke-dojo/ui` · `apps/web/src/components/` | 统一复用 `--ratio: 1.3967` 与卡图解析管线，禁止绕过 `CardFace` 手拼卡面 DOM    |
+
+### 7.3 交互态截图与读图自查流程
+
+1. **强制触发范围**：凡修改 `apps/web/src/screens/**`、`apps/web/src/components/**`、`apps/web/src/**/*.css` 或 `packages/ui/**`，不得仅凭单测或 E2E 通过即交付。
+2. **轻量单页双端截图命令**：构建后运行 `apps/web` 内置单页快检脚本（仅拉起单套必要服务，结束后自动清理子进程与浏览器，输出到 gitignored 的 `test-results/ui-inspect/`）：
+
+   ```bash
+   # 例 1：截取对战大厅展开赛制下拉的双端截图
+   pnpm --filter @open-poke-dojo/web inspect:ui -- play \
+     --click '[data-testid="format-toggle-picker"]' \
+     --name play-format-open
+
+   # 例 2：截取图鉴打开筛选面板后再展开赛制下拉的双端截图
+   pnpm --filter @open-poke-dojo/web inspect:ui -- gallery \
+     --click '[data-testid="gallery-filter-btn"]' \
+     --click '[data-testid="filter-format-picker"]' \
+     --name gallery-format-open
+   ```
+
+   常用参数：`--click <selector>`（可重复按序点击交互态）、`--wait <selector>`（等待目标出现）、`--name <label>`（输出文件名前缀）、`--viewports desktop,mobile`（默认双端 `1280×800` 与 `390×844`）、`--no-seed`（不预置示例卡组，用于检查空态）、`--full-page`（整页长截图）。
+
+3. **实际读图与核查清单**：生成截图后必须实际打开/读取 Web（`1280×800`）与 Mobile（`390×844`）两张图像，逐项确认：
+   - 浮层已脱离文档流，展开前后下方或相邻区块无布局挤压；
+   - 浮层完整落在视口内，无 `overflow` 裁切、无非预期遮挡、无水平溢出；
+   - 移动端文本输入字号保持 `--input-font-size: 16px` 基线，无 Emoji 漏网；
+   - 在最终交付报告中写明核查的页面/交互态及双端视觉结论；严禁提交截图产物。

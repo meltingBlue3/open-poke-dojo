@@ -3,7 +3,8 @@
   min-width: 0;
   font-size: 14px;
 }
-.fmt-picker button {
+.fmt-picker button,
+.fmt-panel button {
   cursor: pointer;
   font: inherit;
   color: inherit;
@@ -46,13 +47,18 @@
   cursor: default;
 }
 .fmt-panel {
-  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
   padding: 0.5rem;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
+  color: var(--navy);
+  font-size: 14px;
+  box-shadow: 0 16px 38px rgba(27, 42, 74, 0.16);
 }
 .fmt-search {
+  flex: none;
   background: var(--surface2);
   padding: 0.4rem 0.6rem;
 }
@@ -64,6 +70,8 @@
   background: transparent;
 }
 .fmt-options {
+  flex: 1 1 auto;
+  min-height: 0;
   max-height: min(14rem, 32dvh);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -88,6 +96,9 @@
   background: transparent;
   text-align: left;
   padding: 0.4rem 0.5rem;
+}
+.fmt-options button:hover {
+  background: var(--surface2);
 }
 .fmt-options button[aria-pressed="true"] {
   background: var(--surface2);

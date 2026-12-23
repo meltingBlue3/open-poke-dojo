@@ -4,9 +4,9 @@ import { useDrawerSwipe } from "../hooks/useDrawerSwipe";
 import { CatalogPrintTile, CatalogPager } from "../components/CatalogPrintTile";
 import { CatalogSelection } from "../components/CatalogSelection";
 import "../components/catalogBrowse.css";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { Format } from "@open-poke-dojo/cards";
-import { ATTRIBUTE_META, EnergyIcon, UiIcon } from "@open-poke-dojo/ui";
+import { AnchoredPopover, ATTRIBUTE_META, EnergyIcon, UiIcon } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
 import { useBrowseSearch, useCatalogBrowse } from "../services/catalogBrowse";
 import type { PublicCatalogBrowseRow } from "@open-poke-dojo/protocol/client";
@@ -45,6 +45,8 @@ export function GalleryScreen() {
   const appliedQuery = useCatalogBrowse({ ...applied, q, availability }, settled);
   const [draft, setDraft] = useState<GalleryFilterState>(DEFAULT_FILTER);
   const [filterOpen, setFilterOpen] = useState(false);
+  const filterBtnRef = useRef<HTMLButtonElement>(null);
+  const filterPopoverId = useId();
   const sameDraft =
     draft.format === applied.format &&
     draft.category === applied.category &&
@@ -58,19 +60,19 @@ export function GalleryScreen() {
   const drawer = useDrawerSwipe(() => discardAndClose(), dragSensitivity);
 
   // Close without confirming discards draft
-  const discardAndClose = () => {
+  const discardAndClose = useCallback(() => {
     setDraft(applied);
     setFilterOpen(false);
-  };
+  }, [applied]);
 
   useEffect(() => {
-    if (!filterOpen) return;
+    if (!filterOpen || !isMobile) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") discardAndClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  });
+  }, [filterOpen, isMobile, discardAndClose]);
 
   const openFilterPanel = () => {
     setDraft(applied);
@@ -289,8 +291,11 @@ export function GalleryScreen() {
         </div>
 
         <button
+          ref={filterBtnRef}
           type="button"
           data-testid="gallery-filter-btn"
+          aria-expanded={filterOpen}
+          aria-controls={!isMobile && filterOpen ? filterPopoverId : undefined}
           onClick={() => (filterOpen ? discardAndClose() : openFilterPanel())}
           style={{
             border: activeConditionCount > 0 ? "2px solid var(--navy)" : "1.5px solid var(--line)",
@@ -326,31 +331,33 @@ export function GalleryScreen() {
           )}
         </button>
 
-        {/* Desktop Popover Filter Panel */}
-        {!isMobile && filterOpen && (
-          <>
-            <div onClick={discardAndClose} style={{ position: "fixed", inset: 0, zIndex: 50 }} />
-            <div
-              data-testid="gallery-filter-popover"
-              style={{
-                position: "absolute",
-                top: "calc(100% + 8px)",
-                right: 0,
-                width: "min(410px, 100%)",
-                maxHeight: "65dvh",
-                overflowY: "auto",
-                backgroundColor: "var(--surface)",
-                borderRadius: 18,
-                padding: 18,
-                boxShadow: "0 20px 50px rgba(27,42,74,0.2)",
-                border: "1px solid var(--line)",
-                zIndex: 55,
-              }}
-            >
-              {renderFilterBody()}
-            </div>
-          </>
-        )}
+        {/* Desktop Popover Filter Panel (portaled via AnchoredPopover) */}
+        <AnchoredPopover
+          open={!isMobile && filterOpen}
+          anchorRef={filterBtnRef}
+          onClose={discardAndClose}
+          id={filterPopoverId}
+          ariaLabel="筛选卡牌"
+          data-testid="gallery-filter-popover"
+          align="end"
+          offset={8}
+          matchAnchorWidth={false}
+          backdrop
+          closeOnFocusOutside={false}
+          zIndex="var(--z-popover)"
+          style={{
+            width: "min(410px, calc(100vw - 24px))",
+            maxHeight: "65dvh",
+            overflowY: "auto",
+            backgroundColor: "var(--surface)",
+            borderRadius: 18,
+            padding: 18,
+            boxShadow: "0 20px 50px rgba(27,42,74,0.2)",
+            border: "1px solid var(--line)",
+          }}
+        >
+          {renderFilterBody()}
+        </AnchoredPopover>
       </div>
 
       <div
@@ -540,7 +547,7 @@ export function GalleryScreen() {
           style={{
             position: "fixed",
             inset: 0,
-            zIndex: 65,
+            zIndex: "var(--z-drawer)",
             backgroundColor: "rgba(15,25,45,var(--shade,.48))",
             display: "flex",
             justifyContent: "flex-end",
