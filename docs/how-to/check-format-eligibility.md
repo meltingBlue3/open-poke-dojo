@@ -27,6 +27,34 @@ pnpm --silent --filter @open-poke-dojo/format-policy evaluate examples/cn-expand
 - 历史练习另选 `practice`。仅在有明确复刻对应、双方事实版本匹配、该日见证印刷在实体模式下允许且本印刷无待解禁用时，才可能改判练习资格。它不能沿多次替代推导；`physicalEligibility` 始终保留实体判定。见证与结论在 `practiceWitness`、`decision` 中。实体赛事模式不会采用练习替代。
 - 批处理可调用 `compileEligibility(policy, prints)` 后按印刷、日期、模式重复查询。[来源适配器](../../tools/format-policy/src/source.ts)只接收已确认的离线批次；它不会从商品编码猜系列、将资料时间当发行时间或从未收录特性推断其不存在。缺少证据时应另行复核，再绑定新版事实。
 
+## 从已确认批次生成一组练习事实
+
+已有印刷注册表时，可以一次读取全部登记印刷，不必逐张编写事实或摘要。准备[已确认批次和冻结数据库](verify-card-import.md)，以及本地复核范围文件。例如以下为虚构范围：只选定固定发售批次 `TEST`，不解释任何系列码。
+
+```json
+{
+  "products": ["TEST"],
+  "series": [],
+  "evidence": { "uri": "urn:example:test", "revision": "1", "locator": "仅示例：TEST 固定商品" }
+}
+```
+
+实际运行需填写可复核的商品范围依据。不要把后续持续收录的特典或促销集合当作单次发售。只有查清来源字典后，才在 `series` 加入 `{code,label,evidence}`；保留原码，不从名称、年份或包号推断。商品缺失、重复（即使日期相同）、非法或空日期都不能提供练习发售依据。
+
+在仓库根目录运行。以下为 Bash 示例；也可以通过 `--scope-json` 直接传同一份 JSON。工具只读，输出走标准输出。真实批次会重验整套离线材料，内存需求高于 SQLite 文件大小；例如可用 `node --max-old-space-size=8192` 提高堆上限，具体用量取决于批次。
+
+```sh
+cli=tools/format-policy/dist/batch-cli.js
+args=(--store "$STORE" --confirmed-batch "$BATCH" --manifest-sha256 "$MANIFEST"
+      --db "$FROZEN_DB" --registry content/source/cards --scope "$SCOPE")
+node "$cli" preview "${args[@]}"
+node "$cli" emit "${args[@]}" --review-sha256 "$REVIEW"
+```
+
+先审 `preview` 中批次、商品原行（含日期、系列码）、关联数量、逐印刷异常与校正应用，再将本次 `reviewSha256` 赋给 `REVIEW`。七列卡行摘要必须与已确认批次相同；商品时间表是**另一个**摘要，不由卡行清单证明。改日期、范围、卡行、校正或注册映射后，旧回执不可重用。摘要证明输入未变，不认证复核人，也不授予对局权限。`emit` 的 `facts` 可直接填入编制输入的 `eligibility.facts`；只有图鉴中按印刷 ID、商品及完整编号对上的登记成员才输出。不把整份数据库复制到源码或运行包。
+
+在 `source-policy` 的 `practice` 模式下，已审商品的 `saleOn` 和系列仅供练习判定；早于该日不会经商品路径放行。实体发售事实、官方复刻和赛制标记都不会由此推导。旧版复刻见证仍须独立满足实体条件。命中禁卡仍禁用、禁用清单不完整仍未知；排除同名特性禁用还需该印刷的特性和 VSTAR 栏均明确存在，经清洗核对名称、槽数、特性标记且无印刷阻塞。漏栏不同于显式空列表。练习资格、实体资格和可执行定义仍分别报告。
+
 <a id="compile-memberships"></a>
 
 ## 编译卡池：先判资格，再选已复核的定义
