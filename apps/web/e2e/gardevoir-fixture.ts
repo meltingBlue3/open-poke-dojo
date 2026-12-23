@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { test } from "@playwright/test";
 import { preview } from "vite";
-import { createDojoServer, verificationProvider } from "../../server/dist/index.js";
+import { createDojoServer, verificationProvider } from "@open-poke-dojo/server";
 
 // Only this scenario needs an exact deal. Keep the real server, rules and Web
 // client; other browser tests and ordinary matches retain their own randomness.
