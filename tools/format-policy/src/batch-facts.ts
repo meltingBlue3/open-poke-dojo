@@ -1,0 +1,168 @@
+import type { ConfirmedSource } from "@open-poke-dojo/card-import";
+import { packageBodySchema } from "@open-poke-dojo/cards";
+import { z } from "zod";
+import { citation, day, printSchema, type PrintFacts } from "./model.js";
+import { fingerprint, readProductSnapshot } from "./product-snapshot.js";
+import { factsFromRead } from "./source.js";
+
+const text = z
+  .string()
+  .min(1)
+  .refine((s) => s === s.trim());
+const unique = (s: readonly string[]) => s.length === new Set(s).size;
+export const scopeSchema = z.strictObject({
+  // Only a reviewed fixed-release product cohort, not every item sharing a promo code.
+  products: z.array(text).min(1).refine(unique),
+  series: z
+    .array(z.strictObject({ code: text, label: text, evidence: citation }))
+    .refine((xs) => unique(xs.map((x) => x.code))),
+  evidence: citation,
+});
+// Validate the full v2 print (including display fields) before projecting
+// only its crosswalk. Display text cannot become policy evidence.
+export const registryPrint = packageBodySchema.shape.prints.element.transform(
+  ({ printId, gameplayId, setCode, collectorNumber }) => ({
+    printId,
+    gameplayId,
+    ...(setCode === undefined ? {} : { setCode }),
+    ...(collectorNumber === undefined ? {} : { collectorNumber }),
+  }),
+);
+type Read = ReturnType<ConfirmedSource["readPrint"]>;
+function completeAbilities(r: Read) {
+  if (r.lineage.detached || r.archive.dataAvailability !== "ready_for_authoring") return false;
+  const f = r.lineage.fields;
+  const n = (path: string) => {
+    const x = f[path];
+    if (x?.state === "empty_array") return 0;
+    return x?.state === "present" && "length" in x ? x.length : undefined;
+  };
+  // Both named-slot arrays must actually exist and match the adopted archive.
+  // An absent field, unknown form, partial name or conflicting feature flag is not absence.
+  const features = r.archive.rawSlots.filter((s) => s.kind === "F");
+  const powers = r.archive.rawSlots.filter((s) => s.kind === "V");
+  const flag = f["detail.featureFlag"];
+  return (
+    n("detail.cardFeatureItemList") === features.length &&
+    n("detail.skills") === powers.length &&
+    flag !== undefined &&
+    "raw" in flag &&
+    (features.length ? flag.raw === "1" : flag.raw === "0" || flag.raw === "2") &&
+    powers.every((s) => s.powerForm === "attack" || s.powerForm === "feature") &&
+    [...features, ...powers].every((s) => !!s.rawName?.trim() && s.rawName === s.rawName.trim())
+  );
+}
+
+export function buildBatchFacts(
+  source: ConfirmedSource,
+  db: string,
+  registry: unknown,
+  scopeInput: unknown,
+) {
+  if (
+    source.receipt.scope.sourceSystem !== "wishlab-sqlite" ||
+    source.receipt.scope.dataset !== "cards" ||
+    source.receipt.scope.region !== "CN" ||
+    source.receipt.scope.language !== "zh-CN"
+  )
+    throw Error("NOT_CN_WISHLAB_SOURCE");
+  const scope = scopeSchema.parse(scopeInput);
+  scope.products.sort();
+  scope.series.sort((a, b) => (a.code < b.code ? -1 : a.code > b.code ? 1 : 0));
+  const selected = registryPrint
+    .array()
+    .min(1)
+    .parse(registry)
+    .sort((a, b) => a.printId - b.printId);
+  if (new Set(selected.map((x) => x.printId)).size !== selected.length)
+    throw Error("DUPLICATE_REGISTERED_PRINT");
+  const scopeSha256 = fingerprint(scope);
+  const timeline = readProductSnapshot(db, source.manifest.digests.sevenColumnSha256);
+  const byCode = Map.groupBy(timeline.rows, (r) => r.code);
+  const cohort = new Set(scope.products);
+  const labels = new Map(scope.series.map((s) => [s.code, s]));
+  const known = new Set(source.printIds);
+  const diagnostics: { printId: number; reason: string }[] = [];
+  const corrections = [];
+  const facts: { printId: number; gameplayId: string; facts: PrintFacts }[] = [];
+  for (const registered of selected) {
+    const { printId, gameplayId } = registered;
+    const issue = (reason: string) => diagnostics.push({ printId, reason });
+    if (!known.has(printId)) {
+      issue("missing_confirmed_print");
+      continue;
+    }
+    const r = source.readPrint(printId);
+    for (const { decisionId, revision, outcome, fieldPath } of r.archive.decisionApplications)
+      corrections.push({ printId, decisionId, revision, outcome, fieldPath });
+    const f = factsFromRead(source, r);
+    if (r.lineage.detached) {
+      issue("detached_identity");
+      continue;
+    }
+    if (!registered.setCode || !registered.collectorNumber || !f.product || !f.number) {
+      issue("incomplete_print_identity");
+      continue;
+    }
+    if (registered.setCode !== f.product || registered.collectorNumber !== f.number)
+      throw Error("REGISTRY_SOURCE_MISMATCH: " + printId);
+    const rows = byCode.get(f.product);
+    if (!rows?.length) issue("missing_product");
+    else if (rows.length !== 1) issue("ambiguous_product");
+    else if (!day.safeParse(rows[0]!.salesDate).success) issue("invalid_sales_date");
+    else if (!cohort.has(f.product)) issue("product_outside_review");
+    else if (r.archive.dataAvailability !== "ready_for_authoring") issue("restricted_archive");
+    else {
+      const p = rows[0]!;
+      const label = p.series === null ? undefined : labels.get(String(p.series));
+      const complete = completeAbilities(r);
+      if (!label) issue("unmapped_series");
+      if (!complete) issue("incomplete_ability_inventory");
+      if (complete && !f.abilities) f.abilities = { observed: [], complete: false };
+      f.practiceProduct = {
+        saleOn: p.salesDate!,
+        ...(label ? { series: label.label } : {}),
+        completeAbilities: complete,
+        evidence: [
+          {
+            uri: "urn:opd:wishlab-product-timeline",
+            revision: timeline.sha256,
+            locator: JSON.stringify(["commodity_products", p.code, p.salesDate, p.series]),
+          },
+          scope.evidence,
+          ...(label ? [label.evidence] : []),
+        ],
+      };
+    }
+    // Witness revisions also change on a product correction or cohort review.
+    f.revision = fingerprint({
+      source: f.revision,
+      receipt: source.receiptSha256,
+      timeline: timeline.sha256,
+      scope: scopeSha256,
+      printId,
+    });
+    facts.push({ printId, gameplayId, facts: printSchema.parse(f) });
+  }
+  const factsSha256 = fingerprint(facts.map((r) => [r.printId, fingerprint(r)]));
+  const receipt = {
+    version: 1,
+    use: "practice_product_facts",
+    confirmedBatchId: source.receipt.batchId,
+    manifestSha256: source.receipt.manifestSha256,
+    receiptSha256: source.receiptSha256,
+    cardRowsSha256: source.manifest.digests.sevenColumnSha256,
+    productRows: timeline.rows.length,
+    timelineSha256: timeline.sha256,
+    reviewedProducts: scope.products.map((code) => ({ code, rows: byCode.get(code) ?? [] })),
+    reviewedScope: scope,
+    registrySha256: fingerprint(selected),
+    correctionSha256: fingerprint(corrections),
+    diagnosticsSha256: fingerprint(diagnostics),
+    factsSha256,
+    registered: selected.length,
+    generated: facts.length,
+    practiceProductJoined: facts.filter((r) => r.facts.practiceProduct).length,
+  };
+  return { facts, receipt, reviewSha256: fingerprint(receipt), diagnostics, corrections };
+}

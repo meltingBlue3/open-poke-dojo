@@ -4,7 +4,13 @@ import type { PrintFacts } from "./model.js";
 // This source cannot attest release, official reprint equivalence or exhaustive abilities.
 // Do not turn missing source marks into an observation of an unmarked physical card.
 export function factsFromConfirmedSource(source: ConfirmedSource, printId: number): PrintFacts {
-  const { archive, lineage } = source.readPrint(printId);
+  return factsFromRead(source, source.readPrint(printId));
+}
+export function factsFromRead(
+  source: ConfirmedSource,
+  { archive, lineage }: ReturnType<ConfirmedSource["readPrint"]>,
+): PrintFacts {
+  const printId = archive.printId;
   const { dataset, sourceSystem, region, language } = source.receipt.scope;
   const revision = source.receipt.manifestSha256;
   const pin = {
@@ -23,7 +29,14 @@ export function factsFromConfirmedSource(source: ConfirmedSource, printId: numbe
   if (lineage.detached) return pin;
   const abilities = [
     ...new Set(
-      archive.rawSlots.filter((s) => s.kind === "F" && s.rawName?.trim()).map((s) => s.rawName!),
+      archive.rawSlots
+        .filter(
+          (s) =>
+            (s.kind === "F" || (s.kind === "V" && s.powerForm === "feature")) &&
+            s.rawName?.trim() &&
+            s.rawName === s.rawName.trim(),
+        )
+        .map((s) => s.rawName!),
     ),
   ].sort();
   return {

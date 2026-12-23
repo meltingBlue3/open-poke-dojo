@@ -26,6 +26,16 @@ export const printSchema = identity.extend({
   evidence: z.array(citation).min(1),
   // "by" proves existence no later than a date; it cannot prove absence beforehand.
   release: z.strictObject({ kind: z.enum(["on", "by"]), date: day, evidence: citation }).optional(),
+  // A reviewed catalogue cohort is evidence for practice on/after the sale
+  // date only. It is never proof of an exact physical print release.
+  practiceProduct: z
+    .strictObject({
+      saleOn: day,
+      series: text.optional(),
+      completeAbilities: z.boolean(),
+      evidence: z.array(citation).min(1),
+    })
+    .optional(),
   name: text.optional(),
   series: text.optional(),
   product: text.optional(),

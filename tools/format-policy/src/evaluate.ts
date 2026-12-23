@@ -220,6 +220,39 @@ function resolve(
       }
     }
   }
+  // A sale date belongs to the reviewed product cohort, not to the official
+  // print record. Never lend a catalogue-only sale date to a proxy witness.
+  const product = p.practiceProduct;
+  if (
+    mode === "practice" &&
+    product &&
+    !p.release &&
+    inWindow(policy.window, on) &&
+    p.region === policy.region &&
+    p.language === policy.language
+  ) {
+    const local = {
+      ...p,
+      evidence: [...p.evidence, ...product.evidence],
+      ...(p.series || !product.series ? {} : { series: product.series }),
+      ...(p.abilities && product.completeAbilities
+        ? { abilities: { ...p.abilities, complete: true } }
+        : {}),
+      release: { kind: "on" as const, date: product.saleOn, evidence: product.evidence[0]! },
+    };
+    const veto = banAssessment(activeMatches(policy, local, on), policy);
+    if (veto) decision = tag(veto, local, policy);
+    else if (decision.verdict !== "legal" && strict.reason !== "banned") {
+      const cohort = physical(policy, local, on);
+      const reason =
+        cohort.reason === "permitted"
+          ? "reviewed_product_practice"
+          : cohort.reason === "not_yet_released"
+            ? "before_practice_product_sale"
+            : cohort.reason;
+      decision = tag({ ...cohort, reason }, local, policy);
+    }
+  }
   return {
     policyId: policy.id,
     policyRevision: policy.revision,
