@@ -156,7 +156,40 @@ test("a confirmed but unsupported +20 weakness or unexpected basic energy text h
   }
 });
 
-test("never emits a partial candidate for mixed, incomplete, corrected or ambiguous source facts", () => {
+test("a confirmed print missing an entire slot is refused even when its remaining member matches", () => {
+  const other = mkdtempSync(join(tmpdir(), "opd-recipe-incomplete-"));
+  try {
+    const pin = confirm(other, (row) => {
+      if (row.id !== 209) return row;
+      // 1686 shares the fixture's first reviewed member, but also has a second attack.
+      const id = 1686,
+        name = "光电伞蜥";
+      const rewrite = (json: string, key: string) =>
+        JSON.stringify({ ...JSON.parse(json), id, [key]: name });
+      return {
+        ...row,
+        id,
+        name,
+        list_json: rewrite(row.list_json, "name"),
+        detail_json: rewrite(row.detail_json!, "cardName"),
+      };
+    });
+    const changed = readConfirmedSource(other, pin.batchId, pin.manifestSha256);
+    expect(changed.readPrint(1686).lineage.slots.map((s) => s.memberId)).toEqual(["D0033"]);
+    const [print] = recipeReport(changed, [1686]).prints;
+    expect(print).toMatchObject({
+      status: "needs_review",
+      diagnostics: expect.arrayContaining([
+        { code: "unverified_reference_slot_sequence", path: "09.printIndex.members" },
+      ]),
+    });
+    expect(print).not.toHaveProperty("recipe");
+  } finally {
+    rmSync(other, { recursive: true, force: true });
+  }
+});
+
+test("never emits a partial candidate for mixed, incomplete or ambiguous source facts", () => {
   type Print = ReturnType<ConfirmedSource["readPrint"]>;
   const patchDetail = (p: Print, additions: object) => ({
     ...p,
@@ -179,7 +212,11 @@ test("never emits a partial candidate for mixed, incomplete, corrected or ambigu
       "unsupported_weakness",
     ],
     [209, (p) => patchDetail(p, { unclassifiedRule: true }), "unsupported_field"],
-    [209, (p) => ({ ...p, lineage: { ...p.lineage, slots: [] } }), "incomplete_slot_inventory"],
+    [
+      209,
+      (p) => ({ ...p, lineage: { ...p.lineage, slots: [] } }),
+      "unverified_reference_slot_sequence",
+    ],
     [
       209,
       (p) => ({ ...p, lineage: { ...p.lineage, detached: true } }),
@@ -191,7 +228,7 @@ test("never emits a partial candidate for mixed, incomplete, corrected or ambigu
         ...p,
         lineage: { ...p.lineage, slots: p.lineage.slots.map((s) => ({ ...s, memberId: null })) },
       }),
-      "unverified_slot_member",
+      "unverified_reference_slot_sequence",
     ],
     [
       209,
