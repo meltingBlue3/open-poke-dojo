@@ -22,7 +22,7 @@ export type Task =
   | { kind: "designation" | "discard_energy" }
   | { kind: "second"; moves: string[] }
   | { kind: "switch"; seat: SeatId; move: string }
-  | { kind: "copy_attack"; move: string }
+  | { kind: "copy_attack" | "copy_bench_attack"; move: string }
   | { kind: "damage_target"; move: string; base?: number; chosen?: number[] }
   | { kind: "damage"; move: string; target: InPlayEntityId }
   | { kind: "rps"; round: number; reward: "draw" | "protect" | "damage"; move?: string }
@@ -56,6 +56,7 @@ export interface Progress {
     granted: boolean;
     copied?: { source: CardInstanceId; slot: string };
   };
+  attackPrizeBonus?: { target: InPlayEntityId; count: number }[];
   earlierHits?: DamageHit[];
   hit?: DamageHit;
   coins: CoinFlipGroup[];

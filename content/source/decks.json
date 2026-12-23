@@ -1,5 +1,5 @@
 {
-  "version": "cn-multi-7.3-a",
+  "version": "cn-multi-7.3-b",
   "formats": [
     {
       "id": "standard",
@@ -13,6 +13,15 @@
       "eraId": "CSV3C",
       "startsOn": "2025-05-16",
       "legalMarks": ["E", "F", "G"]
+    },
+    {
+      "id": "era-lugia-mew",
+      "name": "碧海暗影 · 历史练习（含复刻）",
+      "shortName": "碧海暗影",
+      "eraId": "CS6aC+CS6bC",
+      "startsOn": "2024-09-20",
+      "legalMarks": ["D", "E", "F"],
+      "toolsAreItems": true
     }
   ],
   "presets": [
@@ -616,6 +625,238 @@
         },
         {
           "printId": 21849,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "lugia-vstar-historic",
+      "name": "洛奇亚",
+      "accentHex": "#6473A5",
+      "format": "era-lugia-mew",
+      "cards": [
+        {
+          "printId": 10698,
+          "count": 4
+        },
+        {
+          "printId": 10687,
+          "count": 3
+        },
+        {
+          "printId": 10688,
+          "count": 2
+        },
+        {
+          "printId": 9553,
+          "count": 2
+        },
+        {
+          "printId": 10159,
+          "count": 1
+        },
+        {
+          "printId": 9556,
+          "count": 1
+        },
+        {
+          "printId": 7660,
+          "count": 1
+        },
+        {
+          "printId": 7701,
+          "count": 1
+        },
+        {
+          "printId": 6068,
+          "count": 1
+        },
+        {
+          "printId": 6616,
+          "count": 1
+        },
+        {
+          "printId": 5219,
+          "count": 1
+        },
+        {
+          "printId": 11948,
+          "count": 3
+        },
+        {
+          "printId": 21845,
+          "count": 3
+        },
+        {
+          "printId": 4164,
+          "count": 3
+        },
+        {
+          "printId": 9413,
+          "count": 1
+        },
+        {
+          "printId": 21732,
+          "count": 4
+        },
+        {
+          "printId": 4153,
+          "count": 4
+        },
+        {
+          "printId": 4152,
+          "count": 4
+        },
+        {
+          "printId": 10426,
+          "count": 1
+        },
+        {
+          "printId": 6311,
+          "count": 1
+        },
+        {
+          "printId": 10212,
+          "count": 1
+        },
+        {
+          "printId": 11943,
+          "count": 1
+        },
+        {
+          "printId": 5238,
+          "count": 4
+        },
+        {
+          "printId": 4166,
+          "count": 4
+        },
+        {
+          "printId": 5545,
+          "count": 4
+        },
+        {
+          "printId": 9181,
+          "count": 2
+        },
+        {
+          "printId": 5235,
+          "count": 1
+        },
+        {
+          "printId": 10716,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "fusion-mew-historic",
+      "name": "汇流梦幻",
+      "accentHex": "#B06898",
+      "format": "era-lugia-mew",
+      "cards": [
+        {
+          "printId": 7969,
+          "count": 4
+        },
+        {
+          "printId": 7932,
+          "count": 3
+        },
+        {
+          "printId": 7933,
+          "count": 2
+        },
+        {
+          "printId": 8272,
+          "count": 2
+        },
+        {
+          "printId": 7921,
+          "count": 1
+        },
+        {
+          "printId": 8253,
+          "count": 1
+        },
+        {
+          "printId": 8008,
+          "count": 3
+        },
+        {
+          "printId": 21845,
+          "count": 2
+        },
+        {
+          "printId": 21843,
+          "count": 1
+        },
+        {
+          "printId": 7470,
+          "count": 1
+        },
+        {
+          "printId": 8301,
+          "count": 4
+        },
+        {
+          "printId": 21732,
+          "count": 4
+        },
+        {
+          "printId": 8297,
+          "count": 4
+        },
+        {
+          "printId": 8002,
+          "count": 4
+        },
+        {
+          "printId": 4152,
+          "count": 4
+        },
+        {
+          "printId": 21734,
+          "count": 2
+        },
+        {
+          "printId": 10426,
+          "count": 2
+        },
+        {
+          "printId": 9391,
+          "count": 1
+        },
+        {
+          "printId": 6311,
+          "count": 1
+        },
+        {
+          "printId": 11938,
+          "count": 1
+        },
+        {
+          "printId": 4156,
+          "count": 1
+        },
+        {
+          "printId": 10433,
+          "count": 2
+        },
+        {
+          "printId": 11943,
+          "count": 2
+        },
+        {
+          "printId": 8016,
+          "count": 4
+        },
+        {
+          "printId": 12655,
+          "count": 2
+        },
+        {
+          "printId": 9181,
           "count": 2
         }
       ]

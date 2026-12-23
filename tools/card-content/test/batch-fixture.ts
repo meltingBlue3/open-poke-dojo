@@ -13,13 +13,13 @@ import {
 } from "@open-poke-dojo/engine";
 import { materialize } from "@open-poke-dojo/rules";
 import { act, answer, hand, input, open, permutation } from "./match.js";
-export const deck = (opening: number[], tail: number[] = []) => [
+export const deck = (opening: number[], tail: number[] = [], filler = 16129) => [
   ...opening,
-  ...Array<number>(60 - opening.length - tail.length).fill(16129),
+  ...Array<number>(60 - opening.length - tail.length).fill(filler),
   ...tail,
 ];
 
-export function starter(pool: LoadedPackage, defaultActive: number) {
+export function starter(pool: LoadedPackage, defaultActive: number, filler = 16129) {
   const rules = { ...packageRules, format: pool.format };
   return function start(
     A: number[],
@@ -37,7 +37,10 @@ export function starter(pool: LoadedPackage, defaultActive: number) {
       tape?: (boolean | number[])[];
     } = {},
   ) {
-    const frozen = materialize(pool.content, rules, { A: deck(A, tail), B: deck(B) });
+    const frozen = materialize(pool.content, rules, {
+      A: deck(A, tail, filler),
+      B: deck(B, [], filler),
+    });
     if (!frozen) throw Error("Illegal fixture deck");
     return open(
       {

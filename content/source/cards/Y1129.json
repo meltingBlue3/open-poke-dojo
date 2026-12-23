@@ -1,0 +1,77 @@
+{
+  "formats": ["era-lugia-mew"],
+  "prints": [
+    {
+      "printId": 10688,
+      "setCode": "CS6aC",
+      "collectorNumber": "103/131",
+      "text": "此宝可梦昏厥时对手取得两张奖赏卡。",
+      "slotText": {
+        "E1401": "可以弃掉当前竞技场。",
+        "V0032": "整局限一次 VSTAR 力量。将弃牌区中一至两张无规则的无属性宝可梦直接放入备战区。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y1129",
+    "definitionId": "Y1129.v1",
+    "name": "洛奇亚VSTAR",
+    "category": "pokemon",
+    "ruleTags": ["VSTAR"],
+    "prizes": 2,
+    "basic": false,
+    "stage": "vstar",
+    "evolvesFrom": "洛奇亚V",
+    "hp": 280,
+    "attribute": 11,
+    "weakness": {
+      "attribute": 4,
+      "factor": 2
+    },
+    "resistance": {
+      "attribute": 6,
+      "amount": 30
+    },
+    "retreat": 2,
+    "abilities": [
+      {
+        "id": "V0032",
+        "name": "星耀汇聚",
+        "quota": "entity",
+        "powerKind": "vstar",
+        "activation": {
+          "trigger": "manual",
+          "effect": [
+            {
+              "kind": "bench_from_discard",
+              "max": 2,
+              "attribute": 11,
+              "noRuleBox": true,
+              "allowEvolution": true
+            }
+          ]
+        }
+      }
+    ],
+    "attacks": [
+      {
+        "id": "E1401",
+        "name": "风暴俯冲",
+        "cost": [11, 11, 11, 11],
+        "damage": 220,
+        "a5Effect": [
+          {
+            "kind": "optional",
+            "nodes": [
+              {
+                "kind": "remove_field_card",
+                "targets": ["stadium"],
+                "destination": "discard"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

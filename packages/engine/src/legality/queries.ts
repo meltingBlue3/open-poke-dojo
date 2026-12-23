@@ -1,4 +1,4 @@
-import { fieldCards, matchesAny } from "../choices/filters.js";
+import { discardBenchMatch, fieldCards, matchesAny, matchesFilter } from "../choices/filters.js";
 import { effectPrompt, targetPrompt, validEffectChoice } from "../choices/effect.js";
 import type { EffectNode } from "../resolution/frame.js";
 import {
@@ -8,6 +8,7 @@ import {
   queryEffectiveToolLimit,
   queryAttackRestrictions,
   attachmentUnits,
+  canAttachEnergy,
   tools,
   values,
 } from "../modifiers/index.js";
@@ -30,6 +31,7 @@ import {
 } from "../state/model.js";
 import {
   board,
+  boardTraitCount,
   basics,
   definition,
   pokemon,
@@ -39,6 +41,7 @@ import {
 } from "../state/queries.js";
 import {
   executingAttack,
+  copyableAttacks,
   moves,
   field,
   has,
@@ -75,15 +78,22 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
   const room = p.bench.length < queryEffectiveBenchLimit(s, seat);
   const hosts = board(p);
   const opponent = s.players[other(seat)];
-  function canPay(nodes: EffectNode[], remaining: number) {
+  function canPay(nodes: EffectNode[], remaining: number, excluded?: string) {
     if (mandatoryCost(nodes) > remaining) return false;
-    const energy = nodes.reduce(
-      (total, n) => total + (isHandCost(n) && n.filter === "energy" ? n.count : 0),
-      0,
-    );
-    return (
-      !energy || p.hand.filter((card) => definition(s, card).category === "energy").length >= energy
-    );
+    return (["energy", "item"] as const).every((filter) => {
+      const due = nodes.reduce(
+        (total, n) => total + (isHandCost(n) && n.filter === filter ? n.count : 0),
+        0,
+      );
+      return (
+        !due ||
+        p.hand.filter(
+          (card) =>
+            card !== excluded &&
+            matchesFilter(definition(s, card), filter, s.config.rules.toolsAreItems),
+        ).length >= due
+      );
+    });
   }
   function meetsRequirements(
     d: Extract<CardDefinition, { category: "trainer" }>,
@@ -96,6 +106,12 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
     if (d.maxOpponentPrizes !== undefined && remainingPrizes(opponent) > d.maxOpponentPrizes)
       return false;
     const first = d.effect.find(costFree);
+    if (
+      first?.kind === "attach_deck_energy" &&
+      first.hostTrait &&
+      !board(p).some((e) => pokemon(s, e).ruleTags?.includes(first.hostTrait!))
+    )
+      return false;
     if (first?.kind === "exchange_prize" && !remainingPrizes(p)) return false;
     if (
       first?.kind === "switch_active" &&
@@ -170,6 +186,12 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
         if (!canPay(spec.effect, p.hand.length)) continue;
         if (spec.position && spec.position !== (target === 0 ? "active" : "bench")) continue;
         const first = spec.effect[0];
+        if (first?.kind === "swap_hand_deck_top" && (!p.hand.length || !p.deck.length)) continue;
+        if (
+          first?.kind === "bench_from_discard" &&
+          (!room || !p.discard.some((id) => discardBenchMatch(definition(s, id), first)))
+        )
+          continue;
         if (first?.kind === "switch_active" && first.side === "opponent" && !opponent.bench.length)
           continue;
         const energy = spec.requiresEnergy;
@@ -183,8 +205,9 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
             (n) =>
               n.kind === "draw_cards" &&
               typeof n.count === "object" &&
-              "untilHand" in n.count &&
-              p.hand.length >= n.count.untilHand,
+              (("untilHand" in n.count && p.hand.length >= n.count.untilHand) ||
+                ("untilOwnTrait" in n.count &&
+                  p.hand.length >= boardTraitCount(s, seat, n.count.untilOwnTrait))),
           )
         )
           continue;
@@ -221,7 +244,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
   p.hand.forEach((id, i) => {
     const card = ref(s, seat, i);
     const d = rewritten(s, seat, definition(s, id));
-    if (itemBlocked && d.category === "trainer" && d.subtype === "item") return;
+    if (itemBlocked && matchesFilter(d, "item", s.config.rules.toolsAreItems)) return;
     if (d.setup === "optional" || d.setup === "ban") return;
     if (d.asPokemon || canBenchBasic(d)) {
       if (room) actions.push({ kind: "play", card });
@@ -267,7 +290,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
         return;
       if ((s.config.rules.trainerCheck || trainerLocked(s)) && sources > 1) return;
       if (!meetsRequirements(d, remaining)) return;
-      if (!canPay(d.effect, remaining)) return;
+      if (!canPay(d.effect, remaining, id)) return;
       const first = d.effect.find(costFree);
       if (
         first?.kind === "recover_discard" &&
@@ -281,10 +304,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
         const player = s.players[target];
         if (
           player.bench.length >= queryEffectiveBenchLimit(s, target) ||
-          !player.discard.some((id) => {
-            const d = definition(s, id);
-            return canBenchBasic(d) && (!first.name || d.name === first.name);
-          })
+          !player.discard.some((id) => discardBenchMatch(definition(s, id), first))
         )
           return;
       }
@@ -312,18 +332,27 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
             });
         });
     } else if (!p.attached)
-      board(p).forEach((_, target) => actions.push({ kind: "attach", card, target }));
+      board(p).forEach((host, target) => {
+        if (canAttachEnergy(s, host, d, "hand")) actions.push({ kind: "attach", card, target });
+      });
   });
   actions.push(...embrace(s, seat));
   if (!p.attached && field(s, seat, "harmony")) {
     const cards = p.hand.flatMap((id, i) =>
-      definition(s, id).category === "energy" ? [ref(s, seat, i)] : [],
+      definition(s, id).category === "energy" ? [{ ref: ref(s, seat, i), id }] : [],
     );
     for (const [i, card] of cards.entries())
-      for (const [target] of hosts.entries()) {
-        actions.push({ kind: "attach_batch", cards: [card], target });
-        for (const b of cards.slice(i + 1))
-          actions.push({ kind: "attach_batch", cards: [card, b], target });
+      for (const [target, host] of hosts.entries()) {
+        if (!canAttachEnergy(s, host, definition(s, card.id), "hand")) continue;
+        actions.push({ kind: "attach_batch", cards: [card.ref], target });
+        for (const b of cards.slice(i + 1)) {
+          if (!canAttachEnergy(s, host, definition(s, b.id), "hand")) continue;
+          const cost = [card, b].filter(
+            (x) => definition(s, x.id).energyProfile?.text === "aurora",
+          ).length;
+          if (p.hand.length >= 2 + cost)
+            actions.push({ kind: "attach_batch", cards: [card.ref, b.ref], target });
+        }
       }
   }
   const lock = queryAttackRestrictions(s, active),
@@ -355,8 +384,20 @@ export function promptFor(s: MatchState, seat: SeatId, kind: Decision["kind"]): 
   switch (kind) {
     case "rps":
       return { ...base, options: ["rock", "paper", "scissors"] };
-    case "resolve":
-      return { ...base, reason: s.progress.task!.kind, options: options(s, s.progress.task!) };
+    case "resolve": {
+      const task = s.progress.task!;
+      const choices = { ...base, reason: task.kind, options: options(s, task) };
+      if (task.kind !== "copy_bench_attack") return choices;
+      const move = executingAttack(s, task.move)?.declared;
+      return {
+        ...choices,
+        attackNames: move
+          ? copyableAttacks(s, move).map((a) =>
+              ("备战 " + (a.index + 1) + " · " + a.name + " · " + a.body.name).slice(0, 160),
+            )
+          : [],
+      };
+    }
     case "overflow": {
       const t = s.pendingOverflows[0]!;
       return {

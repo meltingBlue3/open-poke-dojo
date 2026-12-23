@@ -1,0 +1,58 @@
+{
+  "formats": ["era-lugia-mew"],
+  "prints": [
+    {
+      "printId": 8253,
+      "setCode": "CS4.5C",
+      "collectorNumber": "004/063",
+      "slotText": {
+        "F0198": "己方汇流宝可梦受到对方招式的伤害减少20点；多只同特性花舞鸟不会重复减伤。",
+        "E0716": "自由分配5枚伤害指示物给对方场上宝可梦。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "P741",
+    "definitionId": "P741.v1",
+    "name": "花舞鸟",
+    "category": "pokemon",
+    "ruleTags": ["fusion_strike"],
+    "prizes": 1,
+    "basic": true,
+    "stage": "basic",
+    "hp": 90,
+    "attribute": 2,
+    "weakness": {
+      "attribute": 3,
+      "factor": 2
+    },
+    "resistance": null,
+    "retreat": 1,
+    "abilities": [
+      {
+        "id": "F0198",
+        "name": "热血课程",
+        "damageReduction": {
+          "trait": "fusion_strike",
+          "amount": 20,
+          "nonStacking": true
+        }
+      }
+    ],
+    "attacks": [
+      {
+        "id": "E0716",
+        "name": "热情水滴",
+        "cost": [2, 11],
+        "damage": 0,
+        "a5Effect": [
+          {
+            "kind": "allocate_damage_counters",
+            "total": 5,
+            "zone": "board"
+          }
+        ]
+      }
+    ]
+  }
+}

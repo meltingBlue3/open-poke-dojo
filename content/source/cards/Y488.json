@@ -1,0 +1,42 @@
+{
+  "formats": ["era-lugia-mew"],
+  "prints": [
+    {
+      "printId": 4164,
+      "setCode": "CSAC",
+      "collectorNumber": "022/024",
+      "text": "双方分别将自己的手牌洗乱后放到牌库底。若至少一方以此放回了牌，使用者抽5张，对手抽4张。"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y488",
+    "definitionId": "T0019",
+    "name": "玛俐",
+    "category": "trainer",
+    "subtype": "supporter",
+    "requires": "either_hand",
+    "effect": [
+      {
+        "kind": "return_hand",
+        "side": "both",
+        "destination": "bottom"
+      },
+      {
+        "kind": "dependent",
+        "step": 0,
+        "nodes": [
+          {
+            "kind": "draw_cards",
+            "count": 5,
+            "side": "self"
+          },
+          {
+            "kind": "draw_cards",
+            "count": 4,
+            "side": "opponent"
+          }
+        ]
+      }
+    ]
+  }
+}

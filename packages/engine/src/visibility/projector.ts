@@ -128,7 +128,8 @@ export function project(s: MatchState, o: ObserverRole) {
     if (prompt.kind === "select_target" && step && frame) {
       if (prompt.reason === "attach_energy" && frame.pendingEnergy && seat === frame.controller) {
         const { cards, next } = frame.pendingEnergy;
-        meta.energyPrint = print(cards[next]!);
+        if (step.kind !== "attach_deck_energy" || !step.sameHost || cards.length === 1)
+          meta.energyPrint = print(cards[next]!);
       }
       if (prompt.targetSeat) meta.targetSeat = prompt.targetSeat;
       else if (step.kind === "return_pokemon") meta.targetSeat = frame.controller;
@@ -219,6 +220,7 @@ export function project(s: MatchState, o: ObserverRole) {
           case "trainerUsed":
             return { type: e.type, seat: e.seat, prints: e.cards.map(print) };
           case "deckShuffled":
+          case "handDeckTopSwapped":
           case "trainerCheck":
           case "switched":
             return e;

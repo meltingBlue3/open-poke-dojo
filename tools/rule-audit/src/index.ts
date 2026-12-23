@@ -1,22 +1,28 @@
 import {
   attackSlots,
+  discardBenchMatch,
   costFree,
   validCosts,
   unresolvedCombination,
   createMatch,
   type CardDefinition,
+  type EffectNode,
   type MatchRuleset,
   type MatchContentBundle,
 } from "@open-poke-dojo/engine";
-import { expandDeck, type PresetDeck, type CardCatalogEntry } from "@open-poke-dojo/cards";
+import {
+  cardAttribute,
+  expandDeck,
+  type PresetDeck,
+  type CardCatalogEntry,
+} from "@open-poke-dojo/cards";
 import { validateDeckForFormat } from "@open-poke-dojo/rules";
 function matches(c: CardCatalogEntry, d: CardDefinition) {
   const mon = d.category === "pokemon" ? d : d.asPokemon;
   const attacks = [...(mon?.attacks ?? []), ...(d.grantedAttacks ?? [])];
   const abilities = [...(mon?.abilities ?? []), ...(d.grant ? [d.grant] : [])];
   return (
-    c.attribute ===
-      (mon?.attribute ?? (d.category === "energy" ? (d.provides?.[0] ?? 11) : undefined)) &&
+    c.attribute === cardAttribute(d) &&
     c.hp === mon?.hp &&
     c.retreat === mon?.retreat &&
     c.stage === (mon ? (mon.stage ?? "basic") : undefined) &&
@@ -54,6 +60,47 @@ export function auditContentBundle(
       mons.some((base) => base.name === d.evolvesFrom && cycle(base, new Set([...path, d.name])))
     );
   }
+  function admitsDiscardPlacement(nodes: EffectNode[], target: CardDefinition): boolean {
+    return nodes.some((node) => {
+      if (node.kind === "bench_from_discard")
+        return !!node.allowEvolution && node.side !== "opponent" && discardBenchMatch(target, node);
+      if (node.kind === "conditional")
+        return admitsDiscardPlacement([...node.then, ...(node.otherwise ?? [])], target);
+      if (node.kind === "choose_one" || node.kind === "choose_order")
+        return node.branches.some((branch) => admitsDiscardPlacement(branch, target));
+      if (node.kind === "random_branch")
+        return admitsDiscardPlacement([...node.heads, ...node.tails], target);
+      return "nodes" in node && admitsDiscardPlacement(node.nodes, target);
+    });
+  }
+  const printFormats = (d: CardDefinition) =>
+    new Set(
+      Object.values(content.prints)
+        .filter((p) => p.gameplayId === d.gameplayId)
+        .flatMap((p) => p.formats ?? []),
+    );
+  function hasPlacementSource(target: CardDefinition) {
+    const formats = printFormats(target);
+    return (
+      formats.size > 0 &&
+      [...formats].every((format) =>
+        Object.values(content.definitions).some((source) => {
+          if (source.gameplayId === target.gameplayId || !printFormats(source).has(format))
+            return false;
+          const nodes =
+            source.category === "pokemon"
+              ? [
+                  ...source.abilities.flatMap((a) => a.activation?.effect ?? []),
+                  ...source.attacks.flatMap((a) => a.a5Effect ?? []),
+                ]
+              : source.category === "trainer"
+                ? source.effect
+                : [];
+          return admitsDiscardPlacement(nodes, target);
+        }),
+      )
+    );
+  }
   const definitions = new Set<string>();
   for (const [key, d] of Object.entries(content.definitions)) {
     if (
@@ -83,8 +130,16 @@ export function auditContentBundle(
           (required !== "basic" || b.basic) &&
           (!(stage === "vstar" || stage === "vmax") || b.ruleTags?.includes("V")),
       );
+      const offRoster =
+        !!mon.offRosterEvolution &&
+        (stage === "stage1" || stage === "stage2") &&
+        !!mon.evolvesFrom?.trim() &&
+        !mon.skipFrom &&
+        !mons.some((base) => base.name === mon.evolvesFrom) &&
+        hasPlacementSource(d);
       if (
-        (required && (!mon.evolvesFrom?.trim() || !bases.length)) ||
+        (mon.offRosterEvolution && !offRoster) ||
+        (required && (!mon.evolvesFrom?.trim() || (!bases.length && !offRoster))) ||
         (!required && mon.evolvesFrom !== undefined) ||
         cycle(mon) ||
         (mon.skipFrom !== undefined &&

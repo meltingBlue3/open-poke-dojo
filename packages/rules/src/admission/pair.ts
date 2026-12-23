@@ -35,6 +35,12 @@ export function materialize(
   return structuredClone({
     content,
     rosters,
-    rules: { ...rules, strictCombinationAdmission: true },
+    rules: {
+      ...rules,
+      ...(rules.format && source.toolsAreItemsFormats?.includes(rules.format)
+        ? { toolsAreItems: true }
+        : {}),
+      strictCombinationAdmission: true,
+    },
   });
 }

@@ -1,0 +1,30 @@
+{
+  "formats": ["era-lugia-mew"],
+  "prints": [
+    {
+      "printId": 4153,
+      "setCode": "CSAC",
+      "collectorNumber": "011/024",
+      "text": "从牌库找1张进化宝可梦，展示并加入手牌，然后洗牌。"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y480",
+    "definitionId": "T0344",
+    "name": "进化熏香",
+    "category": "trainer",
+    "subtype": "item",
+    "requires": "deck",
+    "effect": [
+      {
+        "kind": "search_deck",
+        "reveal": true,
+        "filter": "evolution",
+        "max": 1
+      },
+      {
+        "kind": "shuffle_deck"
+      }
+    ]
+  }
+}

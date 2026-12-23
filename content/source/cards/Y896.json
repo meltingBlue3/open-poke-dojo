@@ -1,0 +1,39 @@
+{
+  "formats": ["era-lugia-mew"],
+  "prints": [
+    {
+      "printId": 8297,
+      "setCode": "CS4.5C",
+      "collectorNumber": "048/063",
+      "text": "另弃掉1张手牌中的物品，然后掷硬币。正面时可从牌库找1张卡加入手牌，并洗牌。"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y896",
+    "definitionId": "T0419",
+    "name": "机器鹕",
+    "category": "trainer",
+    "subtype": "item",
+    "requires": "deck",
+    "effect": [
+      {
+        "kind": "pay_discard_cost",
+        "count": 1,
+        "filter": "item"
+      },
+      {
+        "kind": "random_branch",
+        "heads": [
+          {
+            "kind": "search_deck",
+            "max": 1
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ],
+        "tails": []
+      }
+    ]
+  }
+}

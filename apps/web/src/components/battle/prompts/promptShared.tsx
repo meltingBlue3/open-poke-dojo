@@ -5,9 +5,12 @@ import type { BattleCatalog } from "../../../utils/battleHud";
 import { resolvePromptTarget } from "../battleTypes";
 
 export const REASON_LABELS: Record<string, string> = {
+  copy_bench_attack: "选择符合条件的己方备战宝可梦的一个招式",
   copy_attack: "选择对手战斗宝可梦拥有的一个招式",
   blind_hand: "选择对手的一张背面手牌",
   optional_energy: "是否从牌库选择能量并附着？",
+  optional_shuffle_source: "是否将使用招式的宝可梦及其全部附着卡洗回牌库？",
+  optional_stadium_discard: "是否弃置场上的竞技场？",
   optional_search: "是否发动特性并检索牌库？",
   lock_attack: "选择对手战斗宝可梦下个回合无法使用的招式",
   counter_target_all: "选择接收伤害指示物的对手宝可梦",
@@ -24,6 +27,10 @@ export const REASON_LABELS: Record<string, string> = {
 
 export function selectionLabels(p: PlayerPrompt) {
   switch (p.filterDesc) {
+    case "discard_bench":
+      return { title: "选择要弃置的己方备战宝可梦", confirm: "弃置所选宝可梦" };
+    case "item_cost":
+      return { title: "弃置一张物品作为费用", confirm: "确认弃置" };
     case "exchange_prize":
       return { title: "查看奖赏卡", confirm: "互换并重洗" };
     case "field_lost_zone":
@@ -32,6 +39,10 @@ export function selectionLabels(p: PlayerPrompt) {
       return { title: "选择场上的卡牌", confirm: "放入弃牌区" };
     case "discard_energy_units":
       return { title: "弃置附着能量", confirm: "确认弃置" };
+    case "attach_special_energy":
+      return { title: "选择要附着的特殊能量", confirm: "确认选择" };
+    case "attach_any_energy":
+      return { title: "选择要附着的能量", confirm: "确认选择" };
     case "attach_top_energy":
       return { title: "选择要附着的基本能量", confirm: "确认选择" };
     case "attach_distinct_energy":

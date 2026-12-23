@@ -1,4 +1,10 @@
-import { hasRuleBox, seats, type CardDefinition, type SeatId } from "../domain/content.js";
+import {
+  canBenchBasic,
+  hasRuleBox,
+  seats,
+  type CardDefinition,
+  type SeatId,
+} from "../domain/content.js";
 import type { CardInstanceId } from "../domain/identity.js";
 import type { MatchState } from "../state/model.js";
 import { board } from "../state/queries.js";
@@ -14,7 +20,10 @@ export function energyAttribute(
   d: CardDefinition,
   step: Extract<EffectNode, { kind: "attach_deck_energy" }>,
 ) {
-  if (d.category !== "energy" || !d.basic || !d.provides?.length) return;
+  if (d.category !== "energy" || (step.energyName && d.name !== step.energyName)) return;
+  if (step.specialOnly) return d.basic ? undefined : 11;
+  if (step.anyEnergy && !d.basic) return 11;
+  if (!d.basic || !d.provides?.length) return;
   if (step.attribute !== undefined)
     return d.provides.includes(step.attribute) ? step.attribute : undefined;
   return d.provides[0];
@@ -37,8 +46,21 @@ export function fieldCards(
   return cards;
 }
 
-export function matchesFilter(d: CardDefinition, filter: CardFilter): boolean {
+export function matchesFilter(
+  d: CardDefinition,
+  filter: CardFilter,
+  toolsAreItems = false,
+): boolean {
   switch (filter) {
+    case "basic_pokemon":
+      return d.category === "pokemon" && d.basic;
+    case "water_pokemon":
+      return d.category === "pokemon" && d.attribute === 3;
+    case "item":
+      return (
+        d.category === "trainer" &&
+        (d.subtype === "item" || (toolsAreItems && d.subtype === "pokemon_tool"))
+      );
     case "basic_energy":
       return d.category === "energy" && d.basic;
     case "no_rule_pokemon":
@@ -52,4 +74,17 @@ export function matchesFilter(d: CardDefinition, filter: CardFilter): boolean {
     default:
       return d.category === "trainer" && d.subtype === filter;
   }
+}
+
+export function discardBenchMatch(
+  d: CardDefinition,
+  step: Extract<EffectNode, { kind: "bench_from_discard" }>,
+) {
+  return (
+    d.category === "pokemon" &&
+    (step.allowEvolution ? d.stage !== "vunion" && !d.vunionPart && !d.setup : canBenchBasic(d)) &&
+    (!step.name || d.name === step.name) &&
+    (step.attribute === undefined || d.attribute === step.attribute) &&
+    (!step.noRuleBox || !hasRuleBox(d))
+  );
 }

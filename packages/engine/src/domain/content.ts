@@ -72,7 +72,9 @@ export interface AbilitySlotDefinition {
     | "reroll"
     | "exempt"
     | "other_exempt";
+  damageReduction?: { trait: RuleTag; amount: number; nonStacking?: boolean };
   knockoutCounters?: number;
+  removeWeaknessForAttribute?: Energy;
   weaknessOverride?: { targetAttribute: Energy; attribute: Energy; factor: number };
   reduceColorlessByOpponentPrizes?: string;
   waiveAttackCost?: { minLostZone: number };
@@ -101,17 +103,21 @@ export interface AbilitySlotDefinition {
 export interface AttackSlotDefinition {
   minLostZone?: number;
   copyOpponentAttack?: boolean;
+  copyOwnBenchAttack?: RuleTag;
   requiresSupporter?: string;
   benchDamage?: number;
   damageTarget?: "any_opponent" | "opponent_bench";
   targetCount?: number;
   selfBenchDamage?: number;
+  selfDamage?: number;
+  extraPrizeOnBasicKnockout?: number;
   discardTopDamage?: { count: number; perEnergy: number };
   ignoreWeakness?: boolean;
   ignoreDefenderEffects?: boolean;
   damageBonus?:
     | { kind: "self_energy"; attribute: Energy; per: number }
     | { kind: "own_stadium"; damage: number }
+    | { kind: "own_attached_named"; name: string; per: number }
     | { kind: "self_counters" | "both_benches" | "opponent_energy"; per: number }
     | { kind: "extra_energy"; units: number; damage: number };
   preDamageSwitch?: "self" | "opponent";
@@ -138,7 +144,12 @@ export type CardDefinition = GameplayCard & {
   energyProfile?: {
     units: Energy[][];
     override?: { when: "other_special_energy" | "stage2"; units: Energy[][] };
-    text?: "jet" | "recycle" | "reversal" | "turbo";
+    text?: "jet" | "recycle" | "reversal" | "turbo" | "capture" | "aurora" | "gift";
+    hostTrait?: RuleTag;
+    protectAbilities?: boolean;
+    hpBonusAttribute?: Energy;
+    damageOutAttribute?: Energy;
+    damageOutActiveOnly?: boolean;
   };
   asAttachment?: "special_energy" | "pokemon_tool";
   hostName?: string;
@@ -155,11 +166,12 @@ export type CardDefinition = GameplayCard & {
   hpBonus?: number;
   hpBonusBasicOnly?: boolean;
   damageOut?: number;
+  damageToActiveV?: number;
   preserveOnEvolution?: ("sleep" | "poison" | "burn" | "confusion" | "paralysis")[];
   grant?: AbilitySlotDefinition;
   grantedAttacks?: AttackSlotDefinition[];
   discardAtTurnEnd?: boolean;
-  stadiumRule?: "expand" | "shrink" | "suppress_energy" | "suppress_tools";
+  stadiumRule?: "expand" | "shrink" | "suppress_energy" | "suppress_tools" | "knockouts_to_lost";
   candy?: boolean;
   asPokemon?: Extract<CardDefinition, { category: "pokemon" }>;
 } & (
@@ -169,6 +181,8 @@ export type CardDefinition = GameplayCard & {
         basic: boolean;
         stage?: "basic" | "stage1" | "stage2" | "vstar" | "vmax" | "vunion";
         evolvesFrom?: string;
+        /** Content audit annotation; runtime evolution still checks the printed predecessor. */
+        offRosterEvolution?: true;
         skipFrom?: string;
         vunionGroup?: string;
         vunionPart?: 1 | 2 | 3 | 4;
@@ -202,6 +216,7 @@ export type CardDefinition = GameplayCard & {
     | { category: "energy"; basic: boolean; provides?: Energy[] }
   );
 export interface MatchRuleset {
+  toolsAreItems?: boolean;
   format?: FormatId;
   strictCombinationAdmission?: boolean;
   granular?: boolean;
@@ -213,6 +228,7 @@ export interface MatchRuleset {
   copyLimit: 4;
 }
 export interface MatchContentBundle {
+  toolsAreItemsFormats?: FormatId[];
   /** Content review blocks only rosters containing all listed definitions. */
   unresolvedCombinations?: CardDefinitionId[][];
   version: string;
@@ -262,6 +278,8 @@ export function validActivation(ability: AbilitySlotDefinition) {
   if (!spec) return true;
   if (
     ability.knockoutCounters ||
+    ability.removeWeaknessForAttribute !== undefined ||
+    ability.damageReduction ||
     ability.mechanic ||
     ability.rule ||
     ability.reduceColorlessByOpponentPrizes ||

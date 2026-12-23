@@ -83,6 +83,8 @@ export function describeProjectedEvent(
       return `${actor} 将 ${ev.prints.map(cardName).join("、")} 放逐至放逐区`;
     case "returned":
       return `${actor} 将 ${cardName(ev.print)} 收回`;
+    case "handDeckTopSwapped":
+      return `${actor} 互换一张手牌和牌库顶`;
     case "deckShuffled":
       return `${actor} 洗切牌库`;
     case "switched":

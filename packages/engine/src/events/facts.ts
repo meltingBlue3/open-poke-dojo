@@ -77,7 +77,7 @@ export type RuleEvent =
       seat: SeatId;
       cards: CardInstanceId[];
     }
-  | { type: "deckShuffled" | "switched"; seat: SeatId }
+  | { type: "deckShuffled" | "switched" | "handDeckTopSwapped"; seat: SeatId }
   | {
       type: "effectBlocked" | "damageCountersPlaced";
       seat: SeatId;

@@ -68,6 +68,37 @@ const pool = readPackage(
   (bytes) => createHash("sha256").update(bytes).digest("hex"),
 );
 
+test("full fallback card faces show Special Energy text and every attack cost symbol", () => {
+  const energy = Object.values(pool.catalog).find((c) => c.category === "energy")!;
+  const words = "附着后提供1个火能量，火属性宿主的最大HP增加20点。";
+  const energyHtml = renderToStaticMarkup(
+    createElement(CardFace, {
+      card: { ...energy, basic: false, energyText: words },
+      density: "full",
+      artBaseUrl: "",
+      width: 280,
+    }),
+  );
+  expect(energyHtml).toContain(words);
+  const pokemon = Object.values(pool.catalog).find((c) => c.category === "pokemon")!;
+  const pokemonHtml = renderToStaticMarkup(
+    createElement(CardFace, {
+      card: {
+        ...pokemon,
+        attribute: 1,
+        abilitiesSummary: [],
+        attacksSummary: [
+          { id: "five", name: "五个火能量", cost: [2, 2, 2, 2, 2], damage: 120, text: "" },
+        ],
+      },
+      density: "full",
+      artBaseUrl: "",
+      width: 280,
+    }),
+  );
+  expect(pokemonHtml.match(/aria-label="火能量"/g)).toHaveLength(5);
+});
+
 vi.mock("../src/services/battleSession", () => ({
   useBattleSession: () => ({ catalog: pool.catalog, setZoomCard: () => {} }),
 }));
@@ -433,6 +464,42 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
     expect(copyHtml).toContain("200");
     expect(copyHtml).toContain("将6个伤害指示物");
     expect(copyHtml).toContain("免费借用");
+
+    for (const isMobile of [false, true]) {
+      const ownBenchHtml = renderToStaticMarkup(
+        createElement(BattlePromptModals, {
+          seat: "A",
+          envelope: {
+            ...env,
+            prompt: {
+              ...copyPrompt,
+              reason: "copy_bench_attack",
+              options: ["0:D1794", "0:E0631"],
+            },
+            view: {
+              ...env.view,
+              players: {
+                ...env.view.players,
+                A: {
+                  ...env.view.players.A,
+                  bench: [{ ...oppBase, print: 17606, hp: 320, maxHp: 320 }],
+                },
+              },
+            },
+          },
+          cardBackId: "classic-blue",
+          isMobile,
+          boardDirectHandled: true,
+          onSubmitDecision: () => {},
+        }),
+      );
+      expect(ownBenchHtml).toContain("选择己方备战宝可梦的招式");
+      expect(ownBenchHtml).toContain("多龙巴鲁托ex");
+      expect(ownBenchHtml).toContain("幻影潜袭");
+      expect(ownBenchHtml).toContain("将6个伤害指示物");
+      expect(ownBenchHtml).not.toContain("0:E0631");
+      expect(ownBenchHtml).not.toContain("免费借用对手战斗宝可梦");
+    }
 
     const lookTopPrompt: PlayerPrompt = {
       seat: "A",

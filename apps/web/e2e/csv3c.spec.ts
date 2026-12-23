@@ -27,7 +27,11 @@ async function importList(page: Page, id: string, name: string) {
   const dialog = page.getByTestId("import-deck-modal");
   await dialog.getByPlaceholder("卡组名称").fill(name);
   const select = dialog.getByRole("combobox");
-  await expect(select.locator("option")).toHaveText(["标准赛制", "无畏太晶 (CSV3C)"]);
+  await expect(select.locator("option")).toHaveText([
+    "标准赛制",
+    "无畏太晶 (CSV3C)",
+    "碧海暗影 · 历史练习（含复刻）",
+  ]);
   await dialog.getByLabel("卡组代码或卡表").fill(list);
   const confirm = dialog.getByRole("button", { name: "确认导入" });
   await select.selectOption("standard");

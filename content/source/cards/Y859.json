@@ -1,0 +1,35 @@
+{
+  "formats": ["era-lugia-mew"],
+  "prints": [
+    {
+      "printId": 8002,
+      "setCode": "CS4bC",
+      "collectorNumber": "118/132",
+      "text": "本回合己方「汇流」宝可梦对对方战斗宝可梦造成的招式伤害增加30。"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y859",
+    "definitionId": "T0361",
+    "name": "强力糖锭",
+    "category": "trainer",
+    "subtype": "item",
+    "requires": "none",
+    "effect": [
+      {
+        "kind": "modifier",
+        "side": "self",
+        "modifier": {
+          "kind": "damage_out",
+          "scope": "seat",
+          "duration": "until_end_of_own_turn",
+          "value": 30,
+          "filter": {
+            "requireTrait": "fusion_strike",
+            "opponentActiveOnly": true
+          }
+        }
+      }
+    ]
+  }
+}

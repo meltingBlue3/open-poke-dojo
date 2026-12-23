@@ -10,9 +10,9 @@ last_reviewed: 2026-12-23
 
 ## 取得可信构建
 
-1. 在 Actions → **Linux test release** → **Run workflow** 选择已评审且包含本工作流的提交所在分支，填写 Git 中的内容版本，默认 `cn-multi-7.3-a`。核对运行的 commit SHA。PR 构建使用临时合并提交，仅用于验收；部署请使用已审查分支的手动运行。
+1. 在 Actions → **Linux test release** → **Run workflow** 选择已评审且包含本工作流的提交所在分支，填写 Git 中的内容版本，默认 `cn-multi-7.3-b`。核对运行的 commit SHA。PR 构建使用临时合并提交，仅用于验收；部署请使用已审查分支的手动运行。
 2. 从成功运行下载 `opd-linux-x64-…` artifact 并解开外层 ZIP。内有以 Git SHA 和内容版本命名的 tar.gz、SHA-256 文件和 `install.py`。在运行摘要中独立核对 **tar.gz 摘要**（不是 GitHub 外层 ZIP 的 digest）；同包的摘要文件不是签名。未发布 GitHub Release，也不会连接测试机。Actions 产物保留 7 天，需要长期保留的版本请自行妥善归档。
-3. 在 Linux 构建机复现时，用 [Node 版本文件](../../deploy/linux/node-version) 中的精确版本和 pnpm 10.34.5 运行 `bash scripts/release/build.sh cn-multi-7.3-a`。构建只读取 `git archive HEAD`，不会打入未提交修改。包内 `release.json` 记录提交、内容文件摘要、锁文件摘要和工具版本。运行依赖含相对链接，请用 tarball 传输，不要单独复制 node_modules 或只拷贝 dist。
+3. 在 Linux 构建机复现时，用 [Node 版本文件](../../deploy/linux/node-version) 中的精确版本和 pnpm 10.34.5 运行 `bash scripts/release/build.sh cn-multi-7.3-b`。构建只读取 `git archive HEAD`，不会打入未提交修改。包内 `release.json` 记录提交、内容文件摘要、锁文件摘要和工具版本。运行依赖含相对链接，请用 tarball 传输，不要单独复制 node_modules 或只拷贝 dist。
 
 ## 首次安装
 
@@ -22,7 +22,7 @@ last_reviewed: 2026-12-23
 
 ```bash
 umask 022
-archive='opd-<完整提交 SHA>-cn-multi-7.3-a-linux-x64.tar.gz'
+archive='opd-<完整提交 SHA>-cn-multi-7.3-b-linux-x64.tar.gz'
 digest='<该运行摘要中的 64 位 SHA-256>'
 root=/srv/opd-test
 rid=$(python3 install.py stage "$archive" "$digest" "$root") || exit 1

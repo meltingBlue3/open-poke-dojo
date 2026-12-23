@@ -1,0 +1,73 @@
+{
+  "formats": ["era-lugia-mew"],
+  "prints": [
+    {
+      "printId": 7969,
+      "setCode": "CS4bC",
+      "collectorNumber": "085/132",
+      "slotText": {
+        "F0277": "每个场上盖诺赛克特V在己方回合可发动一次，补牌至己方场上的汇流宝可梦数量。",
+        "E1414": "此宝可梦在己方下一回合不能攻击。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y852",
+    "definitionId": "Y852.v1",
+    "name": "盖诺赛克特V",
+    "category": "pokemon",
+    "ruleTags": ["V", "fusion_strike"],
+    "prizes": 2,
+    "basic": true,
+    "stage": "basic",
+    "hp": 190,
+    "attribute": 8,
+    "weakness": {
+      "attribute": 2,
+      "factor": 2
+    },
+    "resistance": {
+      "attribute": 1,
+      "amount": 30
+    },
+    "retreat": 2,
+    "abilities": [
+      {
+        "id": "F0277",
+        "name": "汇流系统",
+        "quota": "entity",
+        "activation": {
+          "trigger": "manual",
+          "effect": [
+            {
+              "kind": "draw_cards",
+              "count": {
+                "untilOwnTrait": "fusion_strike"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "attacks": [
+      {
+        "id": "E1414",
+        "name": "高科技光炮",
+        "cost": [8, 8, 11],
+        "damage": 210,
+        "a5Effect": [
+          {
+            "kind": "modifier",
+            "side": "self",
+            "modifier": {
+              "kind": "cannot_attack",
+              "scope": "entity",
+              "duration": "until_end_of_next_turn_of",
+              "value": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

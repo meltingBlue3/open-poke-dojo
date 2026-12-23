@@ -171,7 +171,7 @@ const event = z.union([
     seat,
     prints: PrintId.array(),
   }),
-  object({ type: z.enum(["deckShuffled", "switched"]), seat }),
+  object({ type: z.enum(["deckShuffled", "switched", "handDeckTopSwapped"]), seat }),
   object({ type: z.literal("trainerCheck"), seat, passed: bool }),
   object({
     type: z.enum(["effectBlocked", "damageCountersPlaced", "damageCountersMoved"]),

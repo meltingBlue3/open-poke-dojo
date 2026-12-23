@@ -528,7 +528,15 @@ export function describePeekSummary(
   }
   if (prompt.kind === "select_cards") {
     const max = prompt.exact ?? prompt.max;
-    if (prompt.zone === "hand") return `选择手牌 · 已选 ${selectedCount}/${max}`;
+    if (prompt.zone === "hand") {
+      const label =
+        prompt.filterDesc === "swap_hand_deck_top"
+          ? "选择与牌库顶互换的手牌"
+          : prompt.filterDesc === "discard_hand_cards"
+            ? "选择要弃置的手牌"
+            : "选择手牌";
+      return `${label} · 已选 ${selectedCount}/${max}`;
+    }
     if (prompt.filterDesc?.startsWith("look_") || prompt.filterDesc === "attach_top_energy")
       return `查看牌库顶 · 已选 ${selectedCount}/${max}`;
     if (prompt.zone === "prizes") return `查看奖赏卡 · 已选 ${selectedCount}/${max}`;
@@ -538,6 +546,7 @@ export function describePeekSummary(
     return `检索卡牌 · 已选 ${selectedCount}/${max}`;
   }
   if (prompt.kind === "resolve") {
+    if (prompt.reason === "copy_bench_attack") return "选择己方备战宝可梦的招式";
     if (prompt.reason === "copy_attack") return "基因侵入 · 选择要借用的招式";
     if (prompt.reason === "borrow") return "检视对手手牌 · 选择借用效果";
     if (prompt.reason === "reroll") return "硬币判定 · 决定是否重掷";
@@ -604,6 +613,7 @@ export function describeBoardPromptTitle(
   }
   if (prompt.kind === "select_cards" && prompt.zone === "bench") {
     const max = prompt.exact ?? prompt.max;
+    if (prompt.filterDesc === "discard_bench") return `${prefix}选择己方 ${max} 只备战宝可梦弃置`;
     return `${prefix || "招式学习器 进化："}点击己方最多 ${max} 只备战宝可梦作为进化目标`;
   }
   if (prompt.kind === "overflow" && prompt.overflow?.kind === "bench") {

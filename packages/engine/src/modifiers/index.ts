@@ -4,6 +4,7 @@ import {
   seats,
   type SeatId,
   type RuleTag,
+  type CardDefinition,
   type AbilitySlotDefinition,
   type AttackSlotDefinition,
 } from "../domain/content.js";
@@ -41,10 +42,12 @@ export interface ActiveModifier {
   filter?: {
     basic?: boolean;
     ruleBox?: boolean;
+    requireTrait?: RuleTag;
     excludeTrait?: RuleTag;
     excludeSlotId?: string;
     attackSlotId?: string;
     pokemonType?: Energy;
+    opponentActiveOnly?: boolean;
     sourceSlotId?: string;
   };
   duration:
@@ -100,6 +103,7 @@ export function values(
   kind: ActiveModifier["kind"],
   e?: E,
   slot?: string,
+  recipient?: E,
 ): number[] {
   return s.modifiers
     .filter((m) => {
@@ -120,6 +124,7 @@ export function values(
       if (!f) return true;
       if (f.excludeSlotId && slot === f.excludeSlotId) return false;
       if (f.attackSlotId && f.attackSlotId !== slot) return false;
+      if (f.opponentActiveOnly && recipient !== s.players[other(seat)].active) return false;
       if (
         f.sourceSlotId &&
         !board(s.players[m.owner]).some(
@@ -134,6 +139,7 @@ export function values(
       return (
         (f.basic === undefined || d.basic === f.basic) &&
         (f.ruleBox === undefined || hasRuleBox(d) === f.ruleBox) &&
+        (!f.requireTrait || !!d.ruleTags?.includes(f.requireTrait)) &&
         (!f.excludeTrait || !d.ruleTags?.includes(f.excludeTrait)) &&
         (!f.pokemonType || d.attribute === f.pokemonType)
       );
@@ -188,6 +194,34 @@ export const queryAttackRestrictions = (s: S, e: E) => ({
 });
 export const suppressed = (s: S, e: E) =>
   stadium(s) === "suppress_energy" || !!delta(s, e, "suppress_special_energy");
+export function canAttachEnergy(
+  s: S,
+  e: E,
+  d: CardDefinition,
+  originZone: "hand" | "deck" | "discard" | "attachment" = "deck",
+) {
+  if (d.category !== "energy") return false;
+  // Suppression begins only after a special Energy is in play. It cannot
+  // waive a hand attachment cost or let a non-matching host receive a new
+  // restricted Energy. Movement of an already attached card is different.
+  if (d.basic || originZone === "attachment") return true;
+  const profile = d.energyProfile;
+  if (profile?.hostTrait && !pokemon(s, e).ruleTags?.includes(profile.hostTrait)) return false;
+  return !(
+    originZone === "hand" &&
+    profile?.text === "aurora" &&
+    s.players[ownerOf(s, e)].hand.length <= 1
+  );
+}
+export function protectsFromAbility(s: S, e: E, source: SeatId) {
+  return (
+    source !== ownerOf(s, e) &&
+    !suppressed(s, e) &&
+    e.attachments.some(
+      (a) => a.role === "special_energy" && definition(s, a.card).energyProfile?.protectAbilities,
+    )
+  );
+}
 export function attachmentUnits(s: S, e: E, a: AttachmentRecord): Energy[][] {
   if (a.role !== "basic_energy" && a.role !== "special_energy") return [];
   if (a.role === "special_energy" && suppressed(s, e)) return [[11]];
@@ -220,6 +254,18 @@ export const queryEffectiveEnergyUnits = (s: S, e: E) =>
   e.attachments.flatMap((a) => attachmentUnits(s, e, a));
 export function queryEffectiveWeakness(s: S, target: E) {
   const d = pokemon(s, target);
+  if (
+    seats.some((seat) =>
+      board(s.players[seat]).some((source) =>
+        queryEffectiveAbilities(s, source).some(
+          (a) =>
+            a.removeWeaknessForAttribute === d.attribute && !protectsFromAbility(s, target, seat),
+        ),
+      ),
+    )
+  )
+    return null;
+  if (protectsFromAbility(s, target, other(ownerOf(s, target)))) return d.weakness;
   for (const source of board(s.players[other(ownerOf(s, target))])) {
     for (const { weaknessOverride } of queryEffectiveAbilities(s, source)) {
       if (weaknessOverride?.targetAttribute === d.attribute)
@@ -240,6 +286,19 @@ export function attackBaseDamage(
   const seat = ownerOf(s, user);
   const opponent = s.players[other(seat)];
   switch (bonus.kind) {
+    case "own_attached_named":
+      // Counts physical, named Energy cards in their current attached Energy role.
+      return (
+        move.damage +
+        bonus.per *
+          board(s.players[seat])
+            .flatMap((e) => e.attachments)
+            .filter(
+              (a) =>
+                (a.role === "basic_energy" || a.role === "special_energy") &&
+                definition(s, a.card).name === bonus.name,
+            ).length
+      );
     case "own_stadium":
       return move.damage + (s.stadium?.owner === seat ? bonus.damage : 0);
     case "self_energy":
@@ -265,9 +324,34 @@ export function attackBaseDamage(
 }
 
 export function queryAttackDamageModifiers(s: S, user: E, target: E) {
+  const seat = ownerOf(s, target);
+  const opponentAttack = ownerOf(s, user) !== seat;
+  const traits = pokemon(s, target).ruleTags;
+  const used = new Set<string>();
+  let reduction = 0;
+  if (opponentAttack) {
+    for (const host of board(s.players[seat])) {
+      for (const ability of queryEffectiveAbilities(s, host)) {
+        const aura = ability.damageReduction;
+        if (!aura || !traits?.includes(aura.trait) || (aura.nonStacking && used.has(ability.id)))
+          continue;
+        used.add(ability.id);
+        reduction += aura.amount;
+      }
+    }
+  }
   return {
-    attacker: ownerOf(s, user) !== ownerOf(s, target) ? delta(s, user, "damage_out") : 0,
-    defender: delta(s, target, "damage_in"),
+    attacker: opponentAttack
+      ? sum(values(s, ownerOf(s, user), "damage_out", user, undefined, target)) +
+        (s.players[seat].active === target &&
+        traits?.some((t) => ["V", "VSTAR", "VMAX", "V-UNION"].includes(t))
+          ? effectiveTools(s, user).reduce(
+              (n, a) => n + (definition(s, a.card).damageToActiveV ?? 0),
+              0,
+            )
+          : 0)
+      : 0,
+    defender: delta(s, target, "damage_in") - reduction,
   };
 }
 export function nativeSlots(s: S, e: E) {
@@ -281,6 +365,7 @@ function suppresses(s: S, source: Source, e: E, a: AbilitySlotDefinition) {
     d = pokemon(s, e),
     otherSide = seat !== ownerOf(s, e);
   if (host === e || slot.id === a.id) return false;
+  if (protectsFromAbility(s, e, seat)) return false;
   if (slot.rule === "gas") return otherSide;
   if (slot.rule === "basic_lock") return d.basic;
   if (slot.rule === "opposing_basics") return otherSide && d.basic && !hasRuleBox(d);
@@ -307,7 +392,7 @@ export function queryEffectiveAbilities(s: S, e: E) {
     sources = effectiveSources(s);
   const abilities = nativeSlots(s, e).filter((a) => !sources.some((x) => suppresses(s, x, e, a)));
   const result: (AbilitySlotDefinition & { attachment?: number })[] = [...abilities];
-  if (!toolsSuppressed(s) && d.ruleTags?.includes("V"))
+  if (!toolsSuppressed(s) && d.ruleTags?.some((t) => ["V", "VMAX", "VSTAR", "V-UNION"].includes(t)))
     e.attachments.forEach((a, attachment) => {
       const g = definition(s, a.card).grant;
       if (a.role === "pokemon_tool" && g) result.push({ ...g, attachment });

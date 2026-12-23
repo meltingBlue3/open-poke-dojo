@@ -1,8 +1,19 @@
-import { attacks, attachmentUnits, queryEffectiveBenchLimit } from "../modifiers/index.js";
+import {
+  attacks,
+  attachmentUnits,
+  canAttachEnergy,
+  queryEffectiveBenchLimit,
+} from "../modifiers/index.js";
 import { canBenchBasic, hasRuleBox, isBasic, other, type SeatId } from "../domain/content.js";
 import type { MatchState, PlayerPrompt, Decision } from "../state/model.js";
 import type { Side } from "../resolution/frame.js";
-import { energyAttribute, fieldCards, matchesAny, matchesFilter } from "./filters.js";
+import {
+  discardBenchMatch,
+  energyAttribute,
+  fieldCards,
+  matchesAny,
+  matchesFilter,
+} from "./filters.js";
 import { fitsCardSelection } from "./selection.js";
 import { board, definition, evolvesFrom, handRefs, pokemon, top } from "../state/queries.js";
 export const owner = (seat: SeatId, side: Side) => (side === "self" ? seat : other(seat));
@@ -31,11 +42,32 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
     n = f.nodes[f.stepIndex]!,
     seat = f.controller,
     p = s.players[seat];
-  const actor = n.kind === "switch_active" ? owner(seat, n.chooser ?? "self") : seat;
+  const actor =
+    n.kind === "discard_bench_to"
+      ? owner(seat, n.side)
+      : n.kind === "switch_active"
+        ? owner(seat, n.chooser ?? "self")
+        : seat;
   const generation = s.observerPromptSeq[actor] + Number(issuing);
   const base = { generation, seat: actor, max: 1 };
   const indices = (length: number) => Array.from({ length }, (_, i) => i);
   switch (n.kind) {
+    case "discard_bench_to": {
+      const bench = s.players[actor].bench;
+      const count = bench.length - n.remaining;
+      if (count <= 0) return null;
+      const refs = bench.map((_, i) => ["bench", actor, generation, i].join("-"));
+      return {
+        ...base,
+        kind: "select_cards",
+        zone: "bench",
+        filterDesc: "discard_bench",
+        min: count,
+        max: count,
+        exact: count,
+        options: refs,
+      };
+    }
     case "lock_attack": {
       const active = s.players[other(seat)].active;
       const attackNames = active ? attacks(s, active).map((a) => a.name) : [];
@@ -83,6 +115,22 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
         max: Math.min(candidates.length, requiredUnits),
         candidates,
         options: candidates.map((c) => c.searchRef),
+      };
+    }
+    case "discard_hand_cards":
+    case "swap_hand_deck_top": {
+      if (!p.hand.length || (n.kind === "swap_hand_deck_top" && !p.deck.length)) return null;
+      const count = "count" in n ? Math.min(n.count, p.hand.length) : 1;
+      return {
+        ...base,
+        kind: "select_cards",
+        zone: "hand",
+        filterDesc: n.kind,
+        min: count,
+        max: count,
+        exact: count,
+        options: handRefs(s, seat),
+        uniqueEntities: true,
       };
     }
     case "exchange_prize": {
@@ -153,10 +201,21 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
     case "attach_deck_energy": {
       const hosts = board(p);
       const matchesHost = (i: number) =>
-        !n.namePrefix || definition(s, top(hosts[i]!)).name.startsWith(n.namePrefix);
+        (!n.namePrefix || definition(s, top(hosts[i]!)).name.startsWith(n.namePrefix)) &&
+        (!n.hostTrait || pokemon(s, hosts[i]!).ruleTags?.includes(n.hostTrait));
+      const accepts = (i: number, card: (typeof p.deck)[number]) =>
+        matchesHost(i) && canAttachEnergy(s, hosts[i]!, definition(s, card), "deck");
       if (f.pendingEnergy) {
         const prompt = targetPrompt(s, seat, generation, seat, "attach_energy");
-        prompt.options = prompt.options.filter((_, i) => matchesHost(i));
+        const { cards, next } = f.pendingEnergy;
+        prompt.options = prompt.options.filter(
+          (_, i) =>
+            (n.sameHost ? cards.slice(next) : [cards[next]!]).every((card) => accepts(i, card)) &&
+            (!n.distinctTargets ||
+              !hosts[i]!.attachments.some((attachment) =>
+                cards.slice(0, next).includes(attachment.card),
+              )),
+        );
         return prompt;
       }
       const pool = n.lookTop ? p.deck.slice(0, n.lookTop) : p.deck;
@@ -168,9 +227,11 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
           ? { bucket: "energy_" + attributes[i] }
           : {}),
       }));
-      const options = hosts.some((_, i) => matchesHost(i))
-        ? candidates.flatMap(({ searchRef }, i) => (attributes[i] === undefined ? [] : [searchRef]))
-        : [];
+      const options = candidates.flatMap(({ searchRef }, i) =>
+        attributes[i] !== undefined && hosts.some((_, j) => accepts(j, pool[i]!))
+          ? [searchRef]
+          : [],
+      );
       return {
         ...base,
         kind: "select_cards",
@@ -179,11 +240,16 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
           ? "attach_top_energy"
           : n.distinctAttributes
             ? "attach_distinct_energy"
-            : "attach_deck_energy",
+            : n.specialOnly
+              ? "attach_special_energy"
+              : n.anyEnergy
+                ? "attach_any_energy"
+                : "attach_deck_energy",
         max: Math.min(
           n.max,
           options.length,
           n.distinctAttributes ? new Set(attributes.filter(Boolean)).size : n.max,
+          n.distinctTargets ? hosts.filter((_, i) => matchesHost(i)).length : n.max,
         ),
         min: 0,
         allowZero: true,
@@ -263,17 +329,21 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
       const limits = n.kind === "recover_discard" ? n.buckets : undefined;
       const grouped = buckets ?? limits?.map((b) => b.filter);
       const groups =
-        grouped && pool.map((id) => grouped.find((b) => matchesFilter(definition(s, id), b)));
+        grouped &&
+        pool.map((id) =>
+          grouped.find((b) => matchesFilter(definition(s, id), b, s.config.rules.toolsAreItems)),
+        );
       const options = refs.filter((_, i) => {
         const id = pool[i]!;
-        if (n.kind === "look_top" && n.filter) return matchesFilter(definition(s, id), n.filter);
+        if (n.kind === "look_top" && n.filter)
+          return matchesFilter(definition(s, id), n.filter, s.config.rules.toolsAreItems);
         if (n.kind === "pay_discard_cost" || n.kind === "pay_lost_zone_cost")
           return (
-            !f.sourceCards.includes(id) && (!n.filter || matchesFilter(definition(s, id), n.filter))
+            !f.sourceCards.includes(id) &&
+            (!n.filter || matchesFilter(definition(s, id), n.filter, s.config.rules.toolsAreItems))
           );
         if (n.kind === "bench_from_discard") {
-          const card = definition(s, id);
-          return canBenchBasic(card) && (!n.name || card.name === n.name);
+          return discardBenchMatch(definition(s, id), n);
         }
         if (groups) return groups[i] !== undefined;
         if (n.kind === "recover_discard")
@@ -300,7 +370,8 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
             (n.maxHp === undefined || card.hp <= n.maxHp)
           );
         return (
-          (!n.namePrefix || card.name.startsWith(n.namePrefix)) && matchesFilter(card, n.filter)
+          (!n.namePrefix || card.name.startsWith(n.namePrefix)) &&
+          matchesFilter(card, n.filter, s.config.rules.toolsAreItems)
         );
       });
       if ((n.kind === "select_cards" || n.kind === "recover_discard") && !options.length)
@@ -358,7 +429,9 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
           n.kind === "pay_lost_zone_cost"
             ? "lost_cost"
             : n.kind === "pay_discard_cost" && n.filter
-              ? "energy_cost"
+              ? n.filter === "item"
+                ? "item_cost"
+                : "energy_cost"
               : n.kind === "look_top"
                 ? n.filter
                   ? "look_" + n.filter
@@ -449,15 +522,30 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
       };
     }
     case "optional":
+      if (
+        n.nodes.length === 1 &&
+        n.nodes[0]?.kind === "remove_field_card" &&
+        !fieldCards(s, n.nodes[0]).length
+      )
+        return null;
       return {
         ...base,
         kind: "choose_option",
         options: [0, 1],
         ...(n.nodes.some((x) => x.kind === "attach_deck_energy")
           ? { reason: "optional_energy" }
-          : n.nodes.some((x) => x.kind === "search_deck")
-            ? { reason: "optional_search" }
-            : {}),
+          : n.nodes.some(
+                (x) =>
+                  x.kind === "remove_field_card" &&
+                  x.targets.length === 1 &&
+                  x.targets[0] === "stadium",
+              )
+            ? { reason: "optional_stadium_discard" }
+            : n.nodes.some((x) => x.kind === "search_deck")
+              ? { reason: "optional_search" }
+              : n.nodes.some((x) => x.kind === "shuffle_source")
+                ? { reason: "optional_shuffle_source" }
+                : {}),
       };
     case "choose_one":
       return {

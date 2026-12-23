@@ -1,0 +1,50 @@
+{
+  "formats": ["era-lugia-mew"],
+  "prints": [
+    {
+      "printId": 6616,
+      "setCode": "CS3bC",
+      "collectorNumber": "100/122",
+      "text": "此宝可梦昏厥时对手取得两张奖赏卡。",
+      "slotText": {
+        "E0870": "此招式的伤害使对手基础宝可梦昏厥时，多取一张奖赏。",
+        "E1214": "对使用者自身造成三十伤害。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y717",
+    "definitionId": "Y717.v1",
+    "name": "长毛狗V",
+    "category": "pokemon",
+    "ruleTags": ["V"],
+    "prizes": 2,
+    "basic": true,
+    "stage": "basic",
+    "hp": 210,
+    "attribute": 11,
+    "weakness": {
+      "attribute": 6,
+      "factor": 2
+    },
+    "resistance": null,
+    "retreat": 3,
+    "abilities": [],
+    "attacks": [
+      {
+        "id": "E0870",
+        "name": "再续獠牙",
+        "cost": [11, 11, 11],
+        "damage": 40,
+        "extraPrizeOnBasicKnockout": 1
+      },
+      {
+        "id": "E1214",
+        "name": "疯狂冲撞",
+        "cost": [11, 11, 11, 11],
+        "damage": 200,
+        "selfDamage": 30
+      }
+    ]
+  }
+}

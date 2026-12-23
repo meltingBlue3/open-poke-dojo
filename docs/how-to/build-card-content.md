@@ -22,13 +22,15 @@ pnpm card-content play --input content/packages/sample-1.json
 
 多人编制时也可把输入拆成目录。`decks.json` 保存[输入字段](../reference/content-package-format.md)中除 `cards` 外的所有内容。每个 `cards/*.json` 存放一项 `{ prints, definition }`。编译器自动收集文件，按印刷编号排序，无需列文件清单。两种输入用同一个编译器，内容相同时输出字节一致。
 
-随仓[分卡源文件](../../content/source/cards)和[预组](../../content/source/decks.json)已合并为多赛制统一包，包含当前标准（多龙巴鲁托 ex、沙奈朵 ex、玛俐的长毛巨魔 ex）与历史环境 `era-csv3c`（无畏太晶 CSV3C：沙奈朵、Lost Zone Box）共 5 套预组，可直接试跑同赛制跨套换边对战（传入相同 `--a`/`--b` 可测镜像内战）。
+随仓[分卡源文件](../../content/source/cards)和[预组](../../content/source/decks.json)生成多赛制统一包。当前标准 3 套、无畏太晶 CSV3C 2 套不变；另有[碧海暗影历史练习](#historic-df)的洛奇亚与汇流梦幻。不同历史环境保持独立。
 
 ```powershell
-$package = "content/packages/cn-multi-7.3-a.json"
+$package = "content/packages/cn-multi-7.3-b.json"
 pnpm card-content build --input content/source --out $package
 pnpm card-content check --input $package
 foreach ($seed in 1, 42, 72, 2026) {
+  pnpm card-content play --input $package --a lugia-vstar-historic --b fusion-mew-historic --seed $seed
+  if ($LASTEXITCODE -ne 0) { throw "历史练习失败，种子 $seed" }
   pnpm card-content play --input $package --a gardevoir-csv3c --b lost-zone-box-csv3c --seed $seed
   if ($LASTEXITCODE -ne 0) { throw "试跑失败，种子 $seed" }
 }
@@ -43,7 +45,7 @@ foreach ($seed in 1, 42, 72, 2026) {
 新建本地开发库时只应用 `0000_initial.sql` 和 `0001_content_packages.sql`。旧演练库与新迁移历史不兼容，请使用空库或新的 `PGLITE_DATA_DIR`。不设置数据库连接和数据目录时使用进程内临时库。需要跨进程保留对局时指定持久目录或独立 PostgreSQL 数据库。
 
 ```powershell
-$env:OPD_CONTENT_PACKAGE = (Resolve-Path content/packages/cn-multi-7.3-a.json).Path
+$env:OPD_CONTENT_PACKAGE = (Resolve-Path content/packages/cn-multi-7.3-b.json).Path
 pnpm --filter @open-poke-dojo/server start
 ```
 
@@ -60,7 +62,17 @@ pnpm --filter @open-poke-dojo/server start
 9 基本恶能量 CSVE1C DAR
 ```
 
-导入使用当前赛制的目录，按首次出现顺序合并重复印刷，最多 60 张。编号可省略前导零和分母。若同一编号有多个同规则印刷，选当前包中印刷 ID 最小的一个。卡名或编号不符时按行提示，整份卡表暂不导入。当前冻结来源缺少 CSVE1C；基本能量（如 `CSVE1C DAR` / `PSY` / `WAT` / `LIG`）会自动改用当前赛制下已核对的同名基本能量印刷并给出替换提示。构筑合法性仍由服务器校验。
+导入使用当前赛制的目录，按首次出现顺序合并重复印刷，最多 60 张。编号可省略前导零和分母。若同一编号有多个同规则印刷，选当前包中印刷 ID 最小的一个。卡名或编号不符时按行提示，整份卡表暂不导入。已核实的商品别名会优先解析为原印刷；只有当前赛制确实缺少该基本能量印刷时，才会回退到同名基本能量并显示替换提示。构筑合法性仍由服务器校验。
+
+<a id="historic-df"></a>
+
+## 碧海暗影历史练习
+
+在「我的卡组」或「双边试牌」选「碧海暗影」。洛奇亚与汇流梦幻保留两份输入卡表的实际印刷与张数，双方共 47 个不同印刷，其中 36 个是新版包新增的卡图编号。卡图不在 Git 中；部署时按版本包生成的印刷清单补齐本地图片。无需覆盖旧包，旧局沿用开局快照。
+
+本环境是[碧海暗影](https://www.pokemon.cn/tcg/product/15732.html)的 D/E/F 规则练习，允许使用卡表指定的后期同效果印刷，不宣称这些卡面能参加当年的线下赛事。[官方改规](https://www.pokemon.cn/tcg/other/17144.html)前道具仍属于物品，因此机器鹕可弃置讲究腰带，珠贝可将其作为物品检索；现行标准与 CSV3C 不适用此历史规则。卡表中的高级球、讲究腰带、裁判、博士的研究、老大的指令、宝可梦交替与朋友手册均有 D–F 时代的同效果见证印刷。
+
+印刷编号、商品、卡名和成员依据[固定目录快照](https://github.com/duanxr/PTCG-CHS-Datasets/tree/5b507fb0ac457efb73f653095c63586ff7124581)与[仓内覆盖表](../specs/battle-rules/data/09-rule-coverage.json)核对；同编号同玩法不同闪面的输入未区分闪面，沿用最低精确印刷编号。基本超能量 12655 的目录主商品是 CSVH1C，同时在[共梦](https://www.pokemon.cn/tcg/product/15551.html)上下两组均有收录，故卡表的 `CSVE1C PSY` 直接识别为此印刷。`PSY` 是目录键，并非卡面上印有的收录序号。本地 12655 卡图使用目录代表图，左下为 PSY，并非共梦实体卡面左下的 CSVE1c 标识；玩法与商品映射不变。卡面、原始数据集和小程序分享码均不随本次更新分发。
 
 ## 离线查询历史环境目录（可选）
 

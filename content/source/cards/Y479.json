@@ -1,0 +1,34 @@
+{
+  "formats": ["era-lugia-mew"],
+  "prints": [
+    {
+      "printId": 4152,
+      "setCode": "CSAC",
+      "collectorNumber": "010/024",
+      "text": "先弃掉手牌中的另1张卡。从牌库找1张基础宝可梦，展示并加入手牌，然后洗牌。"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y479",
+    "definitionId": "T0324",
+    "name": "先机球",
+    "category": "trainer",
+    "subtype": "item",
+    "requires": "deck",
+    "effect": [
+      {
+        "kind": "pay_discard_cost",
+        "count": 1
+      },
+      {
+        "kind": "search_deck",
+        "reveal": true,
+        "max": 1,
+        "filter": "basic_pokemon"
+      },
+      {
+        "kind": "shuffle_deck"
+      }
+    ]
+  }
+}
