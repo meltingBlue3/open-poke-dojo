@@ -1,0 +1,29 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y464",
+      "printId": 12658,
+      "setCode": "CSVH1C",
+      "collectorNumber": "MET",
+      "productAliases": ["CSVE1C", "CSVE1C1", "CSVE1C2"]
+    },
+    {
+      "gameplayId": "Y464",
+      "printId": 3581,
+      "setCode": "CSMAC",
+      "collectorNumber": "MET"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y464",
+        "definitionId": "B08",
+        "name": "基本钢能量",
+        "category": "energy",
+        "basic": true,
+        "provides": [8]
+      }
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 
 一个由玩家共建、为玩家服务的**非营利、开源**宝可梦集换式卡牌（PTCG）在线对战与练牌平台，致力于为训练家提供自由构筑、卡组测试、实战切磋与复盘交流的空间。_By Trainers, for Trainers._
 
-> 按[构建与试跑指南](docs/how-to/build-card-content.md)加载统一练习包。九套预组分属四种环境：标准、无畏太晶、碧海暗影和九彩汇聚。九彩汇聚保留恶超梦、黑马两份原始卡表的具体印刷和数量，按[历史玩法与资格依据](docs/explanation/tag-team-cde-provenance.md)练习，不作为实体赛事资格证明。
+> 按[构建与试跑指南](docs/how-to/build-card-content.md)加载统一练习包。十一套预组分属五个环境：标准、无畏太晶、碧海暗影、九彩汇聚，以及新增的[剑盾早期砰头小丑与 ADPZ](docs/explanation/blacephalon-adpz.md)。历史练习保留输入卡表中的晚期复刻，不是实体赛事资格证明。
 
 ## 快速开始
 

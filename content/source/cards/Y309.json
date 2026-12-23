@@ -1,0 +1,44 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y309",
+      "printId": 1914,
+      "setCode": "CSM2DC",
+      "collectorNumber": "329/342",
+      "text": "将自己手牌中最多2张【火】能量，附着于自己的1只宝可梦身上。然后，从自己牌库上方抽取3张卡牌。\n\n在自己的回合只可以使用1张支援者卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y309",
+        "definitionId": "T0051",
+        "name": "熔接工",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "attach_effect_energy",
+            "zone": "hand",
+            "target": "board",
+            "attribute": 2,
+            "max": 2,
+            "min": 1,
+            "sameHost": true
+          },
+          {
+            "kind": "dependent",
+            "step": 0,
+            "nodes": [
+              {
+                "kind": "draw_cards",
+                "count": 3
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y11",
+      "printId": 154,
+      "setCode": "CSM1aC",
+      "collectorNumber": "054/151",
+      "text": "当宝可梦GX【昏厥】时，对手可拿取2张奖赏卡。",
+      "slotText": {
+        "E0526": "造成双方战斗宝可梦身上附有的能量数量×20点伤害。这个招式的伤害不计算弱点、抗性。",
+        "E0402": "将自己的2只备战宝可梦的HP，全部回复。[对战中，己方的GX招式只能使用1次。]",
+        "F0131": "在自己的回合，当将这张卡牌从手牌使出放于备战区时，可使用1次。将自己牌库中的1张支援者，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y11",
+        "definitionId": "Y11.v1",
+        "name": "卡璞・蝶蝶GX",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 170,
+        "attribute": 5,
+        "weakness": null,
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0131",
+            "name": "奇迹触摸",
+            "activation": {
+              "trigger": "hand_to_bench",
+              "effect": [
+                {
+                  "kind": "optional",
+                  "nodes": [
+                    {
+                      "kind": "search_deck",
+                      "filter": "supporter",
+                      "max": 1,
+                      "reveal": true
+                    },
+                    {
+                      "kind": "shuffle_deck"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0526",
+            "name": "能量驱动",
+            "cost": [11, 11],
+            "damage": 0,
+            "damageBonus": {
+              "kind": "both_active_energy",
+              "per": 20
+            },
+            "ignoreWeakness": true,
+            "ignoreResistance": true
+          },
+          {
+            "id": "E0402",
+            "name": "卡璞治愈GX",
+            "cost": [5],
+            "damage": 0,
+            "powerKind": "gx",
+            "a5Effect": [
+              {
+                "kind": "heal_bench",
+                "count": 2
+              }
+            ]
+          }
+        ],
+        "ruleTags": ["GX"],
+        "prizes": 2
+      }
+    }
+  ]
+}

@@ -74,7 +74,10 @@ export interface AbilitySlotDefinition {
     | "exempt"
     | "other_exempt"
     | "perfection";
-  damageReduction?: { trait: RuleTag; amount: number; nonStacking?: boolean };
+  /** While this ability is effective, allied attackers of this type hit the opposing Active harder. */
+  damageAura?: { attribute: Energy; amount: number };
+  damageReduction?:
+    { trait: RuleTag; amount: number; nonStacking?: boolean } | { selfOnly: true; amount: number };
   knockoutCounters?: number;
   removeWeaknessForAttribute?: Energy;
   weaknessOverride?: { targetAttribute: Energy; attribute: Energy; factor: number };
@@ -104,6 +107,13 @@ export interface AbilitySlotDefinition {
   name: string;
 }
 export interface AttackSlotDefinition {
+  prizeOrEnergyDamage?: {
+    kind: "reveal_prize" | "discard_hand_energy" | "lost_board_energy";
+    attribute: Energy;
+    per: number;
+  };
+  altCostIfOpponentTrait?: { trait: RuleTag; cost: Energy[] };
+  ignoreResistance?: boolean;
   minLostZone?: number;
   copyOpponentAttack?: boolean;
   copyOwnBenchAttack?: RuleTag;
@@ -126,7 +136,15 @@ export interface AttackSlotDefinition {
     | { kind: "opponent_trait"; trait: RuleTag; damage: number }
     | { kind: "own_stadium"; damage: number }
     | { kind: "own_attached_named"; name: string; per: number }
-    | { kind: "self_counters" | "both_benches" | "opponent_energy"; per: number }
+    | {
+        kind:
+          | "self_counters"
+          | "both_benches"
+          | "opponent_bench"
+          | "opponent_energy"
+          | "both_active_energy";
+        per: number;
+      }
     | { kind: "opponent_hand_trainers"; per: number }
     | { kind: "extra_energy"; units: number; damage: number };
   preDamageSwitch?: "self" | "opponent";
@@ -176,15 +194,23 @@ export type CardDefinition = GameplayCard & {
   forest?: boolean;
   burnLock?: boolean;
   retreatReduction?: number;
+  retreatWhileImmobilized?: boolean;
   hpBonus?: number;
   hpBonusBasicOnly?: boolean;
   damageOut?: number;
   damageToActiveV?: number;
+  damageToActiveTraits?: { traits: RuleTag[]; amount: number };
   preserveOnEvolution?: ("sleep" | "poison" | "burn" | "confusion" | "paralysis")[];
   grant?: AbilitySlotDefinition;
   grantedAttacks?: AttackSlotDefinition[];
   discardAtTurnEnd?: boolean;
-  stadiumRule?: "expand" | "shrink" | "suppress_energy" | "suppress_tools" | "knockouts_to_lost";
+  stadiumRule?:
+    | "expand"
+    | "shrink"
+    | "suppress_energy"
+    | "suppress_tools"
+    | "knockouts_to_lost"
+    | "discard_replacing_stadium";
   candy?: boolean;
   asPokemon?: Extract<CardDefinition, { category: "pokemon" }>;
 } & (
@@ -210,6 +236,7 @@ export type CardDefinition = GameplayCard & {
     | {
         category: "trainer";
         subtype: "item" | "supporter" | "pokemon_tool" | "stadium";
+        immuneToHandTrainerEffects?: boolean;
         pairPlayCount?: 2;
         firstTurnOnly?: boolean;
         maxOpponentPrizes?: number;
@@ -297,6 +324,7 @@ export function validActivation(ability: AbilitySlotDefinition) {
     ability.knockoutCounters ||
     ability.removeWeaknessForAttribute !== undefined ||
     ability.damageReduction ||
+    ability.damageAura ||
     ability.mechanic ||
     ability.rule ||
     ability.reduceColorlessByOpponentPrizes ||
@@ -334,12 +362,15 @@ export function mandatoryCost(nodes: EffectNode[]) {
 export function validCosts(nodes: EffectNode[]) {
   let leading = true;
   let unfiltered = false;
+  let generalEnergy = false;
   return nodes.every((n) => {
     if (n.kind === "additional_discard")
       return nodes.length === 1 && n.unpaid.every(costFree) && n.paid.every(costFree);
     if (isHandCost(n)) {
       // Pay restricted costs first so a preceding free choice cannot strand a later payment.
       if (n.filter && unfiltered) return false;
+      if (n.filter === "fire_energy" && generalEnergy) return false;
+      if (n.filter === "energy") generalEnergy = true;
       if (!n.filter) unfiltered = true;
       return leading && Number.isSafeInteger(n.count) && n.count > 0;
     }

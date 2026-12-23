@@ -5,6 +5,19 @@
       "printId": 22146,
       "setCode": "CSVH6C",
       "collectorNumber": "WAT"
+    },
+    {
+      "gameplayId": "Y459",
+      "printId": 12653,
+      "setCode": "CSVH1C",
+      "collectorNumber": "WAT",
+      "productAliases": ["CSVE1C", "CSVE1C1", "CSVE1C2"]
+    },
+    {
+      "gameplayId": "Y459",
+      "printId": 3576,
+      "setCode": "CSMAC",
+      "collectorNumber": "WAT"
     }
   ],
   "revisions": [

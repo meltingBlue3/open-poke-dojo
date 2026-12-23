@@ -1,0 +1,50 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y92",
+      "printId": 557,
+      "setCode": "CSM1bC",
+      "collectorNumber": "126/151",
+      "text": "将自己弃牌区中的1张宝可梦，在给对手看过之后，加入手牌。或者，将自己弃牌区中的3张宝可梦，在给对手看过之后，放回牌库并重洗牌库。\n在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y92",
+        "definitionId": "T0316",
+        "name": "救援担架",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "choose_one",
+            "branches": [
+              [
+                {
+                  "kind": "recover_discard",
+                  "filters": ["pokemon"],
+                  "destination": "hand",
+                  "max": 1
+                }
+              ],
+              [
+                {
+                  "kind": "recover_discard",
+                  "filters": ["pokemon"],
+                  "destination": "deck",
+                  "max": 3,
+                  "exact": true
+                },
+                {
+                  "kind": "shuffle_deck"
+                }
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

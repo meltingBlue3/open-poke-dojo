@@ -1,0 +1,108 @@
+{
+  "id": "adpz-historic",
+  "name": "ADPZ",
+  "accentHex": "#526B88",
+  "format": "era-blacephalon-adpz-abcd",
+  "cards": [
+    {
+      "printId": 4491,
+      "count": 3
+    },
+    {
+      "printId": 177,
+      "count": 3
+    },
+    {
+      "printId": 3442,
+      "count": 2
+    },
+    {
+      "printId": 1687,
+      "count": 2
+    },
+    {
+      "printId": 3438,
+      "count": 1
+    },
+    {
+      "printId": 154,
+      "count": 1
+    },
+    {
+      "printId": 1662,
+      "count": 1
+    },
+    {
+      "printId": 1458,
+      "count": 1
+    },
+    {
+      "printId": 11948,
+      "count": 4
+    },
+    {
+      "printId": 21845,
+      "count": 3
+    },
+    {
+      "printId": 4164,
+      "count": 2
+    },
+    {
+      "printId": 21734,
+      "count": 4
+    },
+    {
+      "printId": 4348,
+      "count": 4
+    },
+    {
+      "printId": 4152,
+      "count": 4
+    },
+    {
+      "printId": 879,
+      "count": 3
+    },
+    {
+      "printId": 2851,
+      "count": 2
+    },
+    {
+      "printId": 550,
+      "count": 2
+    },
+    {
+      "printId": 22014,
+      "count": 2
+    },
+    {
+      "printId": 226,
+      "count": 1
+    },
+    {
+      "printId": 3451,
+      "count": 1
+    },
+    {
+      "printId": 3463,
+      "count": 1
+    },
+    {
+      "printId": 229,
+      "count": 2
+    },
+    {
+      "printId": 884,
+      "count": 1
+    },
+    {
+      "printId": 12658,
+      "count": 8
+    },
+    {
+      "printId": 12653,
+      "count": 2
+    }
+  ]
+}

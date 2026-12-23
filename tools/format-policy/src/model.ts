@@ -43,6 +43,7 @@ export const printSchema = identity.extend({
   // Explicit null is reviewed evidence that there is no mark. Omission is unknown.
   mark: markCode.nullable().optional(),
   abilities: listFacts.optional(),
+  attacks: listFacts.optional(),
 });
 const where = z
   .strictObject({
@@ -56,6 +57,7 @@ const where = z
     markIn: z.array(markCode).min(1).refine(unique).optional(),
     hasMark: z.boolean().optional(),
     ability: text.optional(),
+    attack: text.optional(),
   })
   .refine((x) => Object.values(x).some((v) => v !== undefined), "Empty policy selector");
 const rule = z

@@ -1,0 +1,35 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y85",
+      "printId": 550,
+      "setCode": "CSM1bC",
+      "collectorNumber": "119/151",
+      "text": "将自己牌库中的1张基本能量，在给对手看过之后，加入手牌。并重洗牌库。如果是后攻玩家在其最初的回合使用的话，则可加入手牌的基本能量的张数变为最多3张。\n在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y85",
+        "definitionId": "T0434",
+        "name": "能量指尖陀螺",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "search_deck",
+            "filter": "basic_energy",
+            "max": 1,
+            "reveal": true,
+            "secondPlayersFirstTurnMax": 3
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
+      }
+    }
+  ]
+}

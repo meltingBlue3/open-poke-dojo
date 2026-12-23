@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y429",
+      "printId": 3454,
+      "setCode": "CSM2.5C",
+      "collectorNumber": "048/061",
+      "text": "将自己弃牌区中的3张【火】能量，在给对手看过之后，加入手牌。\n在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y429",
+        "definitionId": "T0367",
+        "name": "火之结晶",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "recover_discard",
+            "filters": ["fire_energy"],
+            "destination": "hand",
+            "max": 3,
+            "exact": true
+          }
+        ]
+      }
+    }
+  ]
+}

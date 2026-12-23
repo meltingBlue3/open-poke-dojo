@@ -1,0 +1,36 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y55",
+      "printId": 248,
+      "setCode": "CSM1aC",
+      "collectorNumber": "148/151",
+      "text": "双方玩家，每次在自己的回合有1次机会，可将自己手牌中的1张【火】能量，放于弃牌区。如果成功将能量放于弃牌区的话，则从自己的牌库上方抽取3张卡牌。\n\n只要这张竞技场在场上，双方玩家从手牌使出物品或支援者时，不受其效果影响。\n在自己的回合只可以将1张竞技场卡放到战斗区旁。如果有别的名称的竞技场卡被放入场上，则将此卡放入弃牌区。\n在1副卡组中只能放入1张同名的◇（棱镜之星）卡。这张卡牌不会被放入弃牌区，而会被放入放逐区。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y55",
+        "definitionId": "T0726",
+        "name": "火力工厂◇",
+        "category": "trainer",
+        "subtype": "stadium",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "pay_discard_cost",
+            "count": 1,
+            "filter": "fire_energy"
+          },
+          {
+            "kind": "draw_cards",
+            "count": 3
+          }
+        ],
+        "ruleTags": ["prism_star"],
+        "immuneToHandTrainerEffects": true
+      }
+    }
+  ]
+}

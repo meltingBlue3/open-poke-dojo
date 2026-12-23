@@ -23,6 +23,7 @@ function selectionHint(p: PlayerPrompt, selected: string[]) {
     );
     return `${units}/${p.requiredUnits} 个能量`;
   }
+  if (p.filterDesc === "look_trainer") return "展示所选训练家，其余卡牌洗回牌库";
   if (p.filterDesc === "exchange_prize")
     return p.options.length ? "仅自己可见，可选 1 张基础宝可梦" : "没有基础宝可梦，仅重洗奖赏卡";
   if (p.filterDesc === "attach_top_energy") return "其余加入手牌";
@@ -57,6 +58,8 @@ function handTrayLabels(filterDesc: string | undefined) {
         confirm: "确认弃置",
         hint: "所选物品将放入弃牌堆",
       };
+    case "fire_energy_cost":
+      return { title: "弃置火能量", confirm: "确认弃置", hint: "从手牌中选择 1 张火能量" };
     case "energy_cost":
       return {
         title: "弃置能量",

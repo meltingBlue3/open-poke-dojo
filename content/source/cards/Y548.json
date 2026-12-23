@@ -1,0 +1,59 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y548",
+      "printId": 4508,
+      "setCode": "CS1bC",
+      "collectorNumber": "120/136",
+      "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E1786": "追加造成对手已经获得的奖赏卡张数×30点伤害。",
+        "F0140": "这只宝可梦所受到的招式的伤害「-30」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y548",
+        "definitionId": "Y548.v1",
+        "name": "毛毛角羊V",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 210,
+        "attribute": 11,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [
+          {
+            "id": "F0140",
+            "name": "柔软羊毛",
+            "damageReduction": {
+              "selfOnly": true,
+              "amount": 30
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E1786",
+            "name": "复仇爆破",
+            "cost": [11, 11, 11],
+            "damage": 120,
+            "damageBonus": {
+              "kind": "opponent_taken_prizes",
+              "per": 30
+            }
+          }
+        ],
+        "ruleTags": ["V"],
+        "prizes": 2
+      }
+    }
+  ]
+}

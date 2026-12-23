@@ -1,0 +1,84 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y421",
+      "printId": 3438,
+      "setCode": "CSM2.5C",
+      "collectorNumber": "032/061",
+      "text": "当宝可梦GX【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E1147": "追加造成对手备战宝可梦数量×30点伤害。",
+        "E0961": "查看对手的手牌，将其中的支援者，全部放于弃牌区。[对战中，己方的GX招式只能使用1次。]",
+        "F0337": "在自己的回合，当将这张卡牌从手牌使出放于备战区时，可使用1次。查看对手的手牌，将其中任意数量的【基础】宝可梦，放于对手备战区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y421",
+        "definitionId": "Y421.v1",
+        "name": "大嘴娃GX",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 170,
+        "attribute": 8,
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 5,
+          "amount": 20
+        },
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0337",
+            "name": "魅惑眨眼",
+            "activation": {
+              "trigger": "hand_to_bench",
+              "effect": [
+                {
+                  "kind": "optional",
+                  "nodes": [
+                    {
+                      "kind": "bench_opponent_hand_basics"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E1147",
+            "name": "活力啃咬",
+            "cost": [8, 11],
+            "damage": 10,
+            "damageBonus": {
+              "kind": "opponent_bench",
+              "per": 30
+            }
+          },
+          {
+            "id": "E0961",
+            "name": "大食客GX",
+            "cost": [8, 11],
+            "damage": 0,
+            "powerKind": "gx",
+            "a5Effect": [
+              {
+                "kind": "inspect_discard_opponent_supporters"
+              }
+            ]
+          }
+        ],
+        "ruleTags": ["GX"],
+        "prizes": 2
+      }
+    }
+  ]
+}

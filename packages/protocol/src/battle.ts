@@ -235,6 +235,7 @@ const player = object({
   active: entity.nullable(),
   bench: entity.array(),
   prizes: bool.array(),
+  faceUpPrizes: PrintId.nullable().array().default([]),
   discard: PrintId.array(),
   lostZone: PrintId.array(),
   attached: bool.default(false),

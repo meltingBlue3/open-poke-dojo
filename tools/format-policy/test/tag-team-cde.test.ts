@@ -10,8 +10,15 @@ const real = () => {
   const rows: { printId: number; facts: PrintFacts }[] = read(
     "content/source/eligibility/facts.json",
   );
-  const prints = printSchema.array().parse(rows.map((r) => r.facts));
-  const byId = new Map(rows.map((r, i) => [r.printId, prints[i]!]));
+  // Keep this test fixed to the original C/D/E publication cohort, even as
+  // the shared source-fact catalogue grows for independent historical dates.
+  const artifact = read("content/packages/cn-multi-7.3-c.json");
+  const cohort = new Set(
+    artifact.formats.find((f: { id: string }) => f.id === "era-tag-team-cde").playablePrintIds,
+  );
+  const scoped = rows.filter((r) => cohort.has(r.printId));
+  const prints = printSchema.array().parse(scoped.map((r) => r.facts));
+  const byId = new Map(scoped.map((r, i) => [r.printId, prints[i]!]));
   return { policy: policy!, prints, byId };
 };
 const date = "2024-03-01";

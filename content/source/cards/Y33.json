@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y33",
+      "printId": 226,
+      "setCode": "CSM1aC",
+      "collectorNumber": "126/151",
+      "text": "将场上最多2张「宝可梦道具」或「竞技场」，放于弃牌区。\n在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y33",
+        "definitionId": "T0354",
+        "name": "场地吹风机",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "remove_field_card",
+            "targets": ["pokemon_tool", "stadium"],
+            "destination": "discard",
+            "max": 2
+          }
+        ]
+      }
+    }
+  ]
+}

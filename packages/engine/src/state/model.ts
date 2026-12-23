@@ -53,6 +53,7 @@ export interface InPlayEntityRecord {
   statuses: ("sleep" | "paralysis" | "confusion" | "poison" | "burn")[];
 }
 export interface PrizeSlotRecord {
+  faceUp?: true;
   slot: number;
   card: CardInstanceId | null;
 }

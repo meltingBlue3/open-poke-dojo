@@ -1,0 +1,36 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y426",
+      "printId": 3451,
+      "setCode": "CSM2.5C",
+      "collectorNumber": "045/061",
+      "text": "这张卡牌，只有将自己的2张手牌放于弃牌区后才可使用。\n\n选择对手备战区的1只「宝可梦GX・EX」，将其和战斗宝可梦互换。\n在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y426",
+        "definitionId": "T0438",
+        "name": "超强捕捉器",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "pay_discard_cost",
+            "count": 2
+          },
+          {
+            "kind": "switch_active",
+            "side": "opponent",
+            "target": "bench",
+            "chooser": "self",
+            "benchTraits": ["GX", "EX"]
+          }
+        ]
+      }
+    }
+  ]
+}

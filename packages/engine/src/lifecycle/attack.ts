@@ -17,6 +17,7 @@ import {
 import { matchEnergy } from "../energy/matcher.js";
 import { checkpoint } from "../checkpoints/knockout.js";
 import { other, type AttackSlotDefinition, type SeatId } from "../domain/content.js";
+import type { CardInstanceId } from "../domain/identity.js";
 import type { InPlayEntityRecord } from "../state/model.js";
 import type { Mutation } from "../effects/mutate.js";
 import { board, pokemon, top } from "../state/queries.js";
@@ -76,7 +77,7 @@ function executeMove(m: Mutation, id: string, move: AttackSlotDefinition) {
   const s = m.s,
     target = other(s.current),
     e = s.players[s.current].active!;
-  if (move.damageBonus?.kind === "opponent_hand_trainers") m.inspectHandForDamage();
+  if (move.damageBonus?.kind === "opponent_hand_trainers") m.inspectRivalHand();
   if (move.discardBefore && e.attachments.length) m.detach(e, 0);
   if (move.requiresSupporter && s.progress.supporter !== move.requiresSupporter)
     return finishAttack(m);
@@ -88,6 +89,11 @@ function executeMove(m: Mutation, id: string, move: AttackSlotDefinition) {
   }
   if (move.rpsDamage) return m.request({ kind: "rps", reward: "damage", move: id, round: 1 });
   m.window("A4");
+  if (move.prizeOrEnergyDamage) {
+    const { kind: mode, attribute } = move.prizeOrEnergyDamage;
+    m.pushFrame([{ kind: "select_attack_resource", mode, attribute }], [top(e)], "A4");
+    return resolve(m);
+  }
   if (move.preDamageEffect) {
     m.pushFrame(move.preDamageEffect, [top(e)], "A4");
     return resolve(m);
@@ -108,7 +114,13 @@ export function afterCoin(m: Mutation, id: string) {
   if (!group.rounds[group.activeRoundIndex]!.flips[0]!.adopted) return finishAttack(m);
   return hit(m, id);
 }
-export function hit(m: Mutation, id: string, base?: number, chosen: number[] = []) {
+export function hit(
+  m: Mutation,
+  id: string,
+  base?: number,
+  chosen: number[] = [],
+  lostEnergy?: CardInstanceId[],
+) {
   const s = m.s,
     target = other(s.current),
     e = s.players[s.current].active!,
@@ -158,7 +170,9 @@ export function hit(m: Mutation, id: string, base?: number, chosen: number[] = [
         ...(seat === target && !move.ignoreWeakness && weakness?.attribute === user.attribute
           ? { weakness: weakness.factor }
           : {}),
-        ...(seat === target && defender.resistance?.attribute === user.attribute
+        ...(seat === target &&
+        !move.ignoreResistance &&
+        defender.resistance?.attribute === user.attribute
           ? { resistance: defender.resistance.amount }
           : {}),
       }),
@@ -186,6 +200,7 @@ export function hit(m: Mutation, id: string, base?: number, chosen: number[] = [
       !move.extraPrizeOnKnockout && !move.extraPrizeOnTraitKnockout,
     );
   m.window("A5");
+  if (lostEnergy?.length) m.removeBoardEnergy(lostEnergy, true);
 
   const extra = move.extraEnergyEffect;
   const bonus =

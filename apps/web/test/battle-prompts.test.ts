@@ -329,3 +329,44 @@ test("historical board-direct labels and peek summaries preserve the action and 
   expect(peek("move_basic_energy", "attachment")).toContain("转移附着能量");
   expect(peek("distinct_pokemon_types", "deck")).toContain("不同属性");
 });
+
+for (const mobile of [false, true]) {
+  test(`public Prize slot is distinguishable on reveal, discard, and regular prize pick (mobile ${mobile})`, () => {
+    const players = {
+      ...envelope.view.players,
+      A: { ...envelope.view.players.A, faceUpPrizes: [20703, null, null, null, null, null] },
+    };
+    for (const reason of ["reveal_prize", "discard_prize", undefined]) {
+      const choice: Partial<PlayerPrompt> = reason
+        ? {
+            kind: "choose_option",
+            reason,
+            options: reason === "reveal_prize" ? [1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5],
+          }
+        : { kind: "prize", options: [0, 1, 2, 3, 4, 5], exact: 1 };
+      const view = modal(choice, mobile, { players });
+      expect(view).toContain("opd-card-face");
+      expect(view).toContain('data-testid="prize-slot-btn-0"');
+      expect(view).toContain(
+        reason === "reveal_prize"
+          ? "公开一张反面奖赏卡"
+          : reason === "discard_prize"
+            ? "弃置一张奖赏卡"
+            : "翻开奖赏卡",
+      );
+    }
+  });
+  test(`Stellar Wish distinguishes trainer selection from putting the remainder on the bottom (mobile ${mobile})`, () => {
+    const view = modal(
+      {
+        zone: "deck",
+        filterDesc: "look_trainer",
+        options: ["deck-A-1-0"],
+        candidates: [{ searchRef: "deck-A-1-0", print: 20703 }],
+      },
+      mobile,
+    );
+    expect(view).toContain("其余卡牌洗回牌库");
+    expect(view).not.toContain("牌库底");
+  });
+}

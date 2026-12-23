@@ -34,7 +34,12 @@ export function LookTopPromptModal({
   const minReq = prompt.exact ?? prompt.min ?? 0;
   const maxAllowed = prompt.exact ?? prompt.max;
   const validCount = selectedStrings.length >= minReq && selectedStrings.length <= maxAllowed;
-  const remainder = prompt.filterDesc === "look_lost" ? "放入放逐区" : "放回牌库底";
+  const remainder =
+    prompt.filterDesc === "look_lost"
+      ? "放入放逐区"
+      : prompt.filterDesc === "look_discard"
+        ? "放入弃牌区"
+        : "放回牌库底";
   const extra = candidates.length > maxAllowed;
   const legalSet = new Set(prompt.options.map(String));
 

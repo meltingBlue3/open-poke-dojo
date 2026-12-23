@@ -1,10 +1,13 @@
 import { useState, type ReactNode, type RefObject } from "react";
 import type { Decision, PlayerPrompt } from "@open-poke-dojo/engine";
-import { CardBackSvg } from "@open-poke-dojo/ui";
+import { CardFace, CardBackSvg } from "@open-poke-dojo/ui";
 
+import type { BattleCatalog } from "../../../utils/battleHud";
 export interface PrizePromptModalProps {
   prompt: PlayerPrompt;
   prizes: readonly boolean[];
+  faceUpPrizes?: readonly (number | null)[] | undefined;
+  catalog: BattleCatalog;
   cardBackId: string;
   animationSpeed: "standard" | "fast";
   dialogRef: RefObject<HTMLDivElement | null>;
@@ -17,6 +20,8 @@ export interface PrizePromptModalProps {
 export function PrizePromptModal({
   prompt,
   prizes,
+  faceUpPrizes,
+  catalog,
   cardBackId,
   animationSpeed,
   dialogRef,
@@ -33,7 +38,11 @@ export function PrizePromptModal({
     if (!legalSlots.has(slot)) return;
     setLastPickedSlot(slot);
     if (exact === 1) {
-      onSubmitDecision({ kind: "prize", slots: [slot] });
+      onSubmitDecision(
+        prompt.kind === "choose_option"
+          ? { kind: "choose_option", option: slot }
+          : { kind: "prize", slots: [slot] },
+      );
       return;
     }
     onChangeSelected((prev) =>
@@ -45,6 +54,8 @@ export function PrizePromptModal({
     );
   };
 
+  const reveal = prompt.reason === "reveal_prize",
+    discard = prompt.reason === "discard_prize";
   return (
     <div
       role="dialog"
@@ -56,10 +67,22 @@ export function PrizePromptModal({
     >
       <div ref={dialogRef} tabIndex={-1} className="prompt-card prize-dialog">
         <div className="prompt-modal-hd center">
-          <h3 className="prompt-title">翻开奖赏卡（需选择 {exact} 张）</h3>
+          <h3 className="prompt-title">
+            {reveal
+              ? "公开一张反面奖赏卡"
+              : discard
+                ? "弃置一张奖赏卡"
+                : `翻开奖赏卡（需选择 ${exact} 张）`}
+          </h3>
           {peekButton}
         </div>
-        <p className="prompt-subtitle">点击闪烁金光的奖赏卡槽位收入手牌</p>
+        <p className="prompt-subtitle">
+          {reveal
+            ? "翻开的卡将保持正面朝上。"
+            : discard
+              ? "若选中能量，选择己方宝可梦进行附着。"
+              : "点击闪烁金光的奖赏卡槽位收入手牌"}
+        </p>
         <div className="prize-pick-grid">
           {prizes.map((hasCard, slot) => {
             const selectable = hasCard && legalSlots.has(slot);
@@ -77,7 +100,15 @@ export function PrizePromptModal({
               >
                 {hasCard ? (
                   <div className="prize-slot-inner">
-                    <CardBackSvg backId={cardBackId} width="100%" highlighted={selectable} />
+                    {faceUpPrizes?.[slot] && catalog[faceUpPrizes[slot]!] ? (
+                      <CardFace
+                        card={catalog[faceUpPrizes[slot]!]!}
+                        width="100%"
+                        density="compact"
+                      />
+                    ) : (
+                      <CardBackSvg backId={cardBackId} width="100%" highlighted={selectable} />
+                    )}
                     {picked && <span className="prize-pick-order">#{pickOrder + 1}</span>}
                   </div>
                 ) : (

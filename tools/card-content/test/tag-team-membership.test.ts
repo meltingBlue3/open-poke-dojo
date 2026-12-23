@@ -27,6 +27,13 @@ function fixture() {
   x.eligibility.facts = facts.filter((f: { printId: number }) => [11938, 4340].includes(f.printId));
   x.eligibility.policies = source;
   x.formats.push(read("content/source/formats/04-era-tag-team-cde.json"));
+  x.presets.push({
+    id: "witness-scope-fixture",
+    name: "fixture",
+    accentHex: "#123456",
+    format: "era-tag-team-cde",
+    cards: [{ printId: 11938, count: 1 }],
+  });
   return { x, baseline };
 }
 

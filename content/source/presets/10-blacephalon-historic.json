@@ -1,0 +1,108 @@
+{
+  "id": "blacephalon-historic",
+  "name": "砰头小丑",
+  "accentHex": "#B74E32",
+  "format": "era-blacephalon-adpz-abcd",
+  "cards": [
+    {
+      "printId": 177,
+      "count": 3
+    },
+    {
+      "printId": 3415,
+      "count": 3
+    },
+    {
+      "printId": 5745,
+      "count": 1
+    },
+    {
+      "printId": 1700,
+      "count": 1
+    },
+    {
+      "printId": 5223,
+      "count": 1
+    },
+    {
+      "printId": 3427,
+      "count": 1
+    },
+    {
+      "printId": 4447,
+      "count": 1
+    },
+    {
+      "printId": 154,
+      "count": 1
+    },
+    {
+      "printId": 1662,
+      "count": 1
+    },
+    {
+      "printId": 4508,
+      "count": 1
+    },
+    {
+      "printId": 1446,
+      "count": 1
+    },
+    {
+      "printId": 1914,
+      "count": 4
+    },
+    {
+      "printId": 21845,
+      "count": 1
+    },
+    {
+      "printId": 224,
+      "count": 4
+    },
+    {
+      "printId": 5226,
+      "count": 4
+    },
+    {
+      "printId": 3454,
+      "count": 4
+    },
+    {
+      "printId": 4152,
+      "count": 4
+    },
+    {
+      "printId": 21734,
+      "count": 3
+    },
+    {
+      "printId": 12367,
+      "count": 2
+    },
+    {
+      "printId": 557,
+      "count": 1
+    },
+    {
+      "printId": 248,
+      "count": 1
+    },
+    {
+      "printId": 576,
+      "count": 1
+    },
+    {
+      "printId": 3194,
+      "count": 1
+    },
+    {
+      "printId": 229,
+      "count": 1
+    },
+    {
+      "printId": 12652,
+      "count": 14
+    }
+  ]
+}

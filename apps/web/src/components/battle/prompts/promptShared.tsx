@@ -8,6 +8,8 @@ export const REASON_LABELS: Record<string, string> = {
   copy_bench_attack: "选择符合条件的己方备战宝可梦的一个招式",
   copy_attack: "选择对手战斗宝可梦拥有的一个招式",
   blind_hand: "选择对手的一张背面手牌",
+  optional_inspect_bench: "是否查看对手手牌，并将其中的基础宝可梦放入对手备战区？",
+  recover_hand_or_deck: "选择如何回收弃牌区的宝可梦",
   optional_energy: "是否从牌库选择能量并附着？",
   additional_discard_cost: "是否弃置额外手牌，发动追加效果？",
   evolve_from_deck_target: "选择己方要进化的宝可梦",
@@ -19,6 +21,7 @@ export const REASON_LABELS: Record<string, string> = {
   counter_target_all: "选择接收伤害指示物的对手宝可梦",
   attach_energy: "选择接收能量的宝可梦",
   damage_target: "选择承受招式伤害的宝可梦",
+  burst_energy_target: "选择获得奖赏能量的宝可梦",
   counter_source: "选择移出伤害指示物的宝可梦",
   counter_target: "选择接收伤害指示物的宝可梦",
   counter_count: "选择移动的伤害指示物数量",
@@ -34,8 +37,22 @@ export function selectionLabels(p: PlayerPrompt) {
   switch (p.filterDesc) {
     case "discard_bench":
       return { title: "选择要弃置的己方备战宝可梦", confirm: "弃置所选宝可梦" };
+    case "lost_board_energy":
+      return { title: "选择己方场上的火能量", confirm: "放入放逐区" };
+    case "discard_hand_energy":
+      return { title: "选择手牌中的火能量", confirm: "弃置所选能量" };
+    case "heal_bench":
+      return { title: "选择要回复全部HP的备战宝可梦", confirm: "全部回复" };
+    case "look_trainer":
+      return { title: "查看牌库顶并选择训练家", confirm: "展示并加入手牌" };
+    case "recover_deck_top":
+      return { title: "选择弃牌区的支援者", confirm: "展示并放回牌库顶" };
     case "item_cost":
       return { title: "弃置一张物品作为费用", confirm: "确认弃置" };
+    case "bench_opponent_hand_basics":
+      return { title: "查看对手手牌，选择基础宝可梦", confirm: "放入对手备战区" };
+    case "inspect_discard_opponent_supporters":
+      return { title: "查看对手手牌中的支援者", confirm: "弃置全部支援者" };
     case "exchange_prize":
       return { title: "查看奖赏卡", confirm: "互换并重洗" };
     case "field_lost_zone":
@@ -52,6 +69,12 @@ export function selectionLabels(p: PlayerPrompt) {
       return { title: "弃置附着能量", confirm: "确认弃置" };
     case "move_basic_energy":
       return { title: "选择要转移的基本能量", confirm: "选择移出能量" };
+    case "fire_energy":
+      return { title: "检索火能量", confirm: "加入手牌" };
+    case "gx_pokemon":
+      return { title: "检索宝可梦GX", confirm: "加入手牌" };
+    case "ultra_beast":
+      return { title: "检索究极异兽", confirm: "加入手牌" };
     case "tag_team":
       return { title: "检索 TAG TEAM 卡牌", confirm: "加入手牌" };
     case "distinct_pokemon_types":

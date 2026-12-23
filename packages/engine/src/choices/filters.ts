@@ -117,6 +117,11 @@ export function matchesFilter(
   toolsAreItems = false,
 ): boolean {
   switch (filter) {
+    case "fire_energy":
+      // Special Energy that supplies Fire only while attached is not Fire in hand/deck.
+      return d.category === "energy" && d.basic && !!d.provides?.includes(2);
+    case "ultra_beast":
+      return d.category === "pokemon" && !!d.ruleTags?.includes("ultra_beast");
     case "tag_team":
       return !!d.ruleTags?.includes("tag_team");
     case "distinct_pokemon_types":
@@ -130,6 +135,8 @@ export function matchesFilter(
         d.category === "trainer" &&
         (d.subtype === "item" || (toolsAreItems && d.subtype === "pokemon_tool"))
       );
+    case "gx_pokemon":
+      return d.category === "pokemon" && !!d.ruleTags?.includes("GX");
     case "basic_energy":
       return d.category === "energy" && d.basic;
     case "no_rule_pokemon":
@@ -213,8 +220,31 @@ export function discardBenchMatch(
   );
 }
 
+/** Pokémon V includes VSTAR, VMAX and V-UNION; modern ex, old EX and Prism Star remain eligible. */
+export function returnEligible(
+  s: MatchState,
+  entity: ReturnType<typeof board>[number],
+  excludeVAndGX?: boolean,
+) {
+  return (
+    !excludeVAndGX ||
+    !pokemon(s, entity).ruleTags?.some(
+      (tag) =>
+        tag === "V" || tag === "VMAX" || tag === "VSTAR" || tag === "V-UNION" || tag === "GX",
+    )
+  );
+}
+export function benchMatches(
+  s: MatchState,
+  entity: ReturnType<typeof board>[number],
+  n: Extract<EffectNode, { kind: "switch_active" }>,
+) {
+  return (
+    !n.benchTraits || !!pokemon(s, entity).ruleTags?.some((tag) => n.benchTraits!.includes(tag))
+  );
+}
 /** Current attachment role and the underlying printed Basic Energy must both match. */
-export function movableBasicEnergy(s: MatchState, seat: SeatId, attribute: EnergyAttributeCode) {
+export function movableBasicEnergy(s: MatchState, seat: SeatId, attribute?: EnergyAttributeCode) {
   const hosts = board(s.players[seat]);
   if (hosts.length < 2) return [];
   return hosts.flatMap((host, hostIndex) =>
@@ -223,7 +253,7 @@ export function movableBasicEnergy(s: MatchState, seat: SeatId, attribute: Energ
       return a.role === "basic_energy" &&
         d.category === "energy" &&
         d.basic &&
-        d.provides?.includes(attribute)
+        (attribute === undefined || d.provides?.includes(attribute))
         ? [{ card: a.card, host: hostIndex }]
         : [];
     }),

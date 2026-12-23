@@ -1,0 +1,25 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y438",
+      "printId": 3463,
+      "setCode": "CSM2.5C",
+      "collectorNumber": "057/061",
+      "text": "当双方玩家，从手牌使出别的名字的竞技场时，将这张竞技场放于弃牌区之后，那张竞技场也会被放于弃牌区。（新出场的竞技场的效果不产生作用。）\n在自己的回合只可以将1张竞技场卡放到战斗区旁。如果有别的名称的竞技场卡被放入场上，则将此卡放入弃牌区。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y438",
+        "definitionId": "T0716",
+        "name": "混沌潮漩",
+        "category": "trainer",
+        "subtype": "stadium",
+        "requires": "none",
+        "effect": [],
+        "stadiumRule": "discard_replacing_stadium"
+      }
+    }
+  ]
+}

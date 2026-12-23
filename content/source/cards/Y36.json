@@ -1,0 +1,26 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y36",
+      "printId": 229,
+      "setCode": "CSM1aC",
+      "collectorNumber": "129/151",
+      "text": "宝可梦道具可以附着在自己的宝可梦身上。每只宝可梦身上只可以附着1张宝可梦道具，并保持附加状态。\n身上放有这张卡牌的宝可梦，【撤退】所需能量减少1个，并且即使处于【睡眠】或者【麻痹】状态，也可以撤退。\n在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y36",
+        "definitionId": "T0538",
+        "name": "逃脱滑板",
+        "category": "trainer",
+        "subtype": "pokemon_tool",
+        "requires": "none",
+        "effect": [],
+        "retreatReduction": 1,
+        "retreatWhileImmobilized": true
+      }
+    }
+  ]
+}

@@ -458,8 +458,18 @@ export class Mutation {
     const opponent = seat !== this.s.current;
     const full = e.damageCounters === 0,
       lethal = trace.D6 > 0 && trace.D6 >= remainingHP(this.s, e);
-    if (opponent && lethal && bonusPrize && (!basicOnly || isBasic(pokemon(this.s, e))))
-      (this.s.progress.attackPrizeBonus ??= []).push({ target: e.id, count: bonusPrize });
+    if (opponent && lethal) {
+      const extra = values(
+        this.s,
+        this.s.current,
+        "attack_damage_prize",
+        this.s.players[this.s.current].active!,
+        undefined,
+        e,
+      ).reduce((sum, n) => sum + n, 0);
+      const count = extra + (!basicOnly || isBasic(pokemon(this.s, e)) ? bonusPrize : 0);
+      if (count) (this.s.progress.attackPrizeBonus ??= []).push({ target: e.id, count });
+    }
     if (opponent && trace.D6 > 0 && this.s.progress.hit)
       (this.s.progress.earlierHits ??= []).push(this.s.progress.hit);
     if (opponent && trace.D6 > 0)
@@ -586,9 +596,15 @@ export class Mutation {
       card = item.card!;
     s.progress.concealed = {
       seat,
+      ...(s.progress.concealed?.faceUp ? { faceUp: s.progress.concealed.faceUp } : {}),
       slots: [...(s.progress.concealed?.slots ?? []), slot],
       handCount: s.progress.concealed?.handCount ?? p.hand.length,
     };
+    if (item.faceUp) {
+      const past = s.progress.concealed.faceUp ?? [];
+      s.progress.concealed.faceUp = [...past, { slot, card }];
+    }
+    delete item.faceUp;
     item.card = null;
     const { knockoutId } = s.pendingPrizes.shift()!;
     if (s.events[knockoutId]?.type === "bonusPrize")
@@ -818,7 +834,28 @@ export class Mutation {
   reveal(cards: CardInstanceId[]) {
     if (cards.length) this.s.events.push({ type: "cardsRevealed", seat: this.s.current, cards });
   }
-  inspectHandForDamage() {
+  resolveInspectedHand(cards: CardInstanceId[], bench: boolean) {
+    const s = this.s,
+      seat = other(s.current),
+      p = s.players[seat];
+    this.inspectRivalHand();
+    const moving = bench
+      ? cards
+      : p.hand.filter((id) => {
+          const d = definition(s, id);
+          return d.category === "trainer" && d.subtype === "supporter";
+        });
+    if (!moving.length) return 0;
+    p.hand = p.hand.filter((id) => !moving.includes(id));
+    p.epoch++;
+    if (bench) {
+      s.events.push({ type: "handCardsBenched", seat, cards: moving });
+      // Effect placement is not a play by the hand's owner and must not trigger their on-play abilities.
+      for (const id of moving) this.placeOnBench(seat, id);
+    } else this.send(moving, undefined, true);
+    return moving.length;
+  }
+  inspectRivalHand() {
     const s = this.s;
     s.events.push({
       type: "cardsInspected",
@@ -923,10 +960,12 @@ export class Mutation {
     } else s.progress.delayed = s.progress.delayed.filter((x) => x.card !== card);
     this.bind(card, host, zone);
   }
-  attachNextEffectEnergy(index: number, zone: "hand" | "discard") {
+  attachNextEffectEnergy(index: number, zone: "hand" | "discard", sameHost = false) {
     const f = this.s.stack.at(-1)!;
     const plan = f.pendingEnergy!;
-    this.attachEffectEnergy(plan.cards[plan.next++]!, index, zone);
+    do {
+      this.attachEffectEnergy(plan.cards[plan.next++]!, index, zone);
+    } while (sameHost && plan.next < plan.cards.length);
     if (plan.next < plan.cards.length) return;
     delete f.pendingEnergy;
     return plan.cards;
@@ -939,6 +978,7 @@ export class Mutation {
     p.hand.push(...cards);
     const remainder = viewed.filter((id) => !cards.includes(id));
     if (step.remainderDestination === "lost_zone") this.send(remainder, undefined, false, true);
+    else if (step.remainderDestination === "discard") this.send(remainder);
     else if (step.remainderDestination === "deck_shuffle") {
       p.deck.unshift(...remainder);
       this.shuffleDeck();
@@ -981,10 +1021,12 @@ export class Mutation {
     }
     p.hand.push(...cards);
   }
-  recover(cards: CardInstanceId[], destination: "hand" | "deck") {
+  recover(cards: CardInstanceId[], destination: "hand" | "deck" | "deck_top") {
     const p = this.s.players[this.s.current];
     p.discard = p.discard.filter((id) => !cards.includes(id));
-    p[destination].push(...cards);
+    if (destination === "deck_top") {
+      p.deck.unshift(...cards);
+    } else p[destination].push(...cards);
   }
   returnHand(seat: SeatId, destination: "bottom" | "deck") {
     const s = this.s,
@@ -1446,15 +1488,26 @@ export class Mutation {
     }
     play(card);
     if (a.kind === "stadium") {
+      // Usage belongs to the Stadium in play, not to all Stadiums with activated effects.
+      delete s.players.A.stadiumUsed;
+      delete s.players.B.stadiumUsed;
+      p.stadiumPlayed = true;
       if (s.stadium) {
         // Only losing an expanded Bench gives the outgoing owner priority.
         // A new reduction after a neutral Stadium starts with its own owner.
         if (definition(s, s.stadium.card).stadiumRule === "expand")
           s.overflowFirst = s.stadium.owner;
+        const alsoDiscardIncoming =
+          definition(s, s.stadium.card).stadiumRule === "discard_replacing_stadium";
         this.send([s.stadium.card]);
+        if (alsoDiscardIncoming) {
+          // The incoming Stadium was played from hand, but never applies its effects.
+          s.stadium = null;
+          this.send([card]);
+          return;
+        }
       }
       s.stadium = { card, owner: seat, enteredAtCommit: s.commitVersion + 1 };
-      p.stadiumPlayed = true;
       return;
     }
     const e = board(p)[a.target]!;
@@ -2198,6 +2251,52 @@ export class Mutation {
     e.damageCounters += count;
     this.s.events.push({ type: "damageCountersPlaced", seat, target: e.id, count });
   }
+  flipPrize(slot: number) {
+    const item = this.s.players[this.s.current].prizes[slot]!;
+    if (!item.card || item.faceUp) throw Error("expected a face-down prize");
+    item.faceUp = true;
+    this.s.events.push({ type: "prizeFaceUp", seat: this.s.current, slot, card: item.card });
+    this.reveal([item.card]);
+    return item.card;
+  }
+  markBurstPrize(slot: number) {
+    const s = this.s,
+      p = s.players[s.current],
+      item = p.prizes[slot]!,
+      card = item.card!;
+    if (!item.faceUp) s.events.push({ type: "prizeFaceUp", seat: s.current, slot, card });
+    item.faceUp = true;
+    this.reveal([card]);
+    const f = s.stack.at(-1)!;
+    f.burstPrize = card;
+    if (board(p).some((host) => canAttachEnergy(s, host, definition(s, card), "discard")))
+      return true;
+    this.finishBurstPrize();
+    return false;
+  }
+  finishBurstPrize(target?: number) {
+    const s = this.s,
+      p = s.players[s.current],
+      card = s.stack.at(-1)!.burstPrize!;
+    delete s.stack.at(-1)!.burstPrize;
+    const slot = p.prizes.find((x) => x.card === card)!;
+    s.events.push({ type: "prizeDiscarded", seat: s.current, slot: slot.slot, card });
+    slot.card = null;
+    delete slot.faceUp;
+    if (target === undefined) this.send([card]);
+    else this.bind(card, board(p)[target]!, "prizes");
+  }
+  removeBoardEnergy(cards: CardInstanceId[], lost: boolean) {
+    for (const host of board(this.s.players[this.s.current]))
+      for (const card of cards) {
+        const index = host.attachments.findIndex((a) => a.card === card);
+        if (index >= 0) this.detach(host, index, lost);
+      }
+  }
+  healBench(indices: number[]) {
+    const p = this.s.players[this.s.current];
+    for (const i of indices) p.bench[i]!.damageCounters = 0;
+  }
   exchangePrize(index: number) {
     const s = this.s,
       seat = s.current,
@@ -2223,6 +2322,7 @@ export class Mutation {
     s.random = shuffle(s.random, "shuffle-prizes-" + seat, slots.length);
     const order = s.random.records[randomIndex]!.result as number[];
     slots.forEach((x, i) => {
+      delete x.faceUp;
       x.card = cards[order[i]!]!;
     });
     // Only the reveal above is public. The permutation and replacement slot are verifier evidence.
@@ -2243,6 +2343,12 @@ export class Mutation {
       b = p.prizes[j]!;
     this.reveal([a.card!]);
     [a.card, b.card] = [b.card, a.card];
+    const faceA = a.faceUp,
+      faceB = b.faceUp;
+    delete a.faceUp;
+    delete b.faceUp;
+    if (faceA) b.faceUp = true;
+    if (faceB) a.faceUp = true;
     s.events.push({ type: "prizeSwap", seat, i, j });
   }
   resetPrizes(restore: boolean) {
@@ -2252,7 +2358,11 @@ export class Mutation {
     if (restore) {
       const reset = s.progress.reset;
       if (reset) {
-        p.prizes = reset.cards.map((card, slot) => ({ card, slot }));
+        p.prizes = reset.cards.map((card, slot) => ({
+          card,
+          slot,
+          ...(p.prizes[slot]?.faceUp ? { faceUp: true as const } : {}),
+        }));
         delete s.progress.reset;
       }
     } else if (p.prizes.every((x) => x.card)) {
@@ -2266,7 +2376,7 @@ export class Mutation {
   selectMovingEnergy(card: CardInstanceId) {
     this.s.stack.at(-1)!.movingEnergy = card;
   }
-  moveBasicEnergy(target: number, attribute: EnergyAttributeCode) {
+  moveBasicEnergy(target: number, attribute?: EnergyAttributeCode) {
     const s = this.s,
       f = s.stack.at(-1)!,
       hosts = board(s.players[f.controller]);

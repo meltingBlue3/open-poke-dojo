@@ -1,0 +1,65 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P150",
+      "printId": 1700,
+      "setCode": "CSM2DC",
+      "collectorNumber": "115/342",
+      "slotText": {
+        "E2593": "这个招式的伤害，不计算对手的战斗宝可梦身上所附加的效果。",
+        "F0424": "在自己的回合，当将这张卡牌从手牌使出放于备战区时，可使用1次。将自己弃牌区中的1张支援者，在给对手看过之后，放回牌库上方。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P150",
+        "definitionId": "P150.v1",
+        "name": "超梦",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 120,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 5,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [
+          {
+            "id": "F0424",
+            "name": "意志传达",
+            "activation": {
+              "trigger": "hand_to_bench",
+              "effect": [
+                {
+                  "kind": "optional",
+                  "nodes": [
+                    {
+                      "kind": "recover_discard",
+                      "destination": "deck_top",
+                      "filters": ["supporter"],
+                      "max": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E2593",
+            "name": "精神冲击",
+            "cost": [5, 11, 11],
+            "damage": 70,
+            "ignoreDefenderEffects": true
+          }
+        ]
+      }
+    }
+  ]
+}

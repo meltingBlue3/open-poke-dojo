@@ -26,6 +26,8 @@ const sourced = z.strictObject({
   ...basis,
   kind: z.literal("source-policy"),
   mode: z.enum(["tournament", "practice"]),
+  // Opt-in publication boundary for a curated practice release; never a grant of legality.
+  presetPracticePool: z.literal(true).optional(),
 });
 export const authoringSchema = packageBodySchema.extend({
   reviewedDefinitions: definitionId.array(),

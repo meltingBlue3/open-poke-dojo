@@ -1,0 +1,29 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y587",
+      "printId": 5226,
+      "setCode": "CS1.5C",
+      "collectorNumber": "043/055",
+      "text": "选择自己的1只宝可梦（除「宝可梦V・GX」外），放回手牌。（除宝可梦以外的卡牌，全部放于弃牌区。）\n在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y587",
+        "definitionId": "T0353",
+        "name": "回收网",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "return_pokemon",
+            "excludeVAndGX": true
+          }
+        ]
+      }
+    }
+  ]
+}

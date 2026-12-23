@@ -1,0 +1,38 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y31",
+      "printId": 224,
+      "setCode": "CSM1aC",
+      "collectorNumber": "124/151",
+      "text": "这张卡牌，只有将自己的2张手牌放于弃牌区后才可使用。\n\n将自己牌库中最多4张【火】能量，在给对手看过之后，加入手牌。并重洗牌库。\n在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y31",
+        "definitionId": "T0338",
+        "name": "打火石",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "pay_discard_cost",
+            "count": 2
+          },
+          {
+            "kind": "search_deck",
+            "filter": "fire_energy",
+            "max": 4,
+            "reveal": true
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
+      }
+    }
+  ]
+}

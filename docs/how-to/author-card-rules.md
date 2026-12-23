@@ -68,6 +68,10 @@ pnpm --silent card-recipes --store "$STORE" --confirmed-batch "$BATCH" --manifes
 
 ## 持续效果
 
+- 有主动效果的竞技场按在场实体、玩家及回合限次；用过旧竞技场后换上新竞技场，可以发动新卡的效果。[日方同名竞技场重放问答（跨区旁证）](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E3%82%B9%E3%83%94%E3%83%BC%E3%83%89%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%A2%E3%83%A0&regulation_faq_main_item1=all)。混沌潮漩被手牌中的其他竞技场替换时，两张按各自去向处理，新竞技场不生效；棱镜之星的弃牌替代去向仍是拥有者的放逐区。
+- 火力工厂◇可在牌库为空时弃置火能量；巨大炉灶依先弃手牌、再检索的简中卡文及同序裁定类推，牌库为空时只完成弃牌。只在附着时提供火属性的特殊能量不符合手牌费用或牌库检索。[日方火力工厂问答（跨区旁证）](https://www.pokemon-card.com/rules/faq/search.php?page=555&regulation=all)及[巨大炉灶问答](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E5%B7%A8%E5%A4%A7%E3%81%AA%E3%82%AB%E3%83%9E%E3%83%89&regulation_faq_main_item1=all)。
+- 道具的 `retreatWhileImmobilized` 只放宽睡眠、麻痹对撤退的限制；`damageToActiveTraits` 在 D2 对符合标签的对手战斗宝可梦加伤，再计算弱点、抗性。两者均受道具效果失效影响。见[历史竞技场、道具与放逐替代回归](../../packages/test-utils/test/legacy-stadia-tools.test.ts)。
+
 特殊能量的基础供能写在 `energyProfile.units`，条件与替代供能写在 `override`。查询时按宿主当前进化阶段和附着卡当前用途重算。道具失效时仍占用附着位置，竞技场被替换后立刻恢复效果；基础宝可梦限定生命值加成标记 `hpBonusBasicOnly`，失效或进化后立刻重算昏厥检查。按奖赏减费的特性引用同一形态的招式槽 ID，只扣无色需求；在战斗场同时封锁物品与道具的特性用 `block_items_and_tools`，弃牌区循环附能并放指示物用 `embrace`。见[持续效果回归](../../packages/test-utils/test/continuous-effects.test.ts)。
 
 历史特殊能量的手牌附着效果使用 `energyProfile.text`：`capture` 在备战有空位时检索并重洗（即使条件检索零选），`aurora` 在附着前另付弃牌费用，二者从牌库、弃牌区附着或转移已附着能量时均不触发。全属性的一份能量写作一个包含多个属性的单位；`gift` 仅在对手招式伤害导致昏厥、且结算昏厥时仍有效附着时补抽至七张，先于领取奖赏。`hpBonusAttribute`、`damageOutAttribute` 分别限定当前火属性宿主生命加成、无色属性宿主增伤；`damageOutActiveOnly` 限定对手战斗宝可梦承伤；`hostTrait` 限定附着资格并在恢复有效文字后弃置不符合条件的附着卡，`protectAbilities` 防止对手宝可梦特性对宿主的效果。参见[历史特殊能量回归](../../packages/test-utils/test/historic-energy.test.ts)及日方官方问答（跨区旁证）：[捕获能量](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E3%82%AD%E3%83%A3%E3%83%97%E3%83%81%E3%83%A3%E3%83%BC%E3%82%A8%E3%83%8D%E3%83%AB%E3%82%AE%E3%83%BC&regulation_faq_main_item1=all)、[极光能量](https://www.pokemon-card.com/rules/faq/search.php?page=5&regulation=all&sc_group_id=702)、[馈赠能量](https://www.pokemon-card.com/rules/faq/search.php?sc_group_id=857)、[汇流能量](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E3%83%95%E3%83%A5%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3%E3%82%A8%E3%83%8D%E3%83%AB%E3%82%AE%E3%83%BC&regulation_faq_main_item1=all)。
@@ -85,3 +89,9 @@ pnpm --silent card-recipes --store "$STORE" --confirmed-batch "$BATCH" --manifes
 同一个 Git PR 交付源定义、卡表、针对性测试和版本包，说明卡文依据与仍受限的组合。无需另交槽位复核表、审批记录或对局归档。完整裁定参考[卡牌内容规范](../specs/battle-rules/12-card-content.md)。
 
 GX 复活的同时附能采用 `bench_from_discard` 的 `exact: true`（实际最多取两只，受可取卡和空位限制）和 `onPlaced` 单个 `attach_effect_energy` 子步骤（`target: "iteration"`、`zone: "discard"`、`max: 2`、`anyEnergy: true`）。两只新入场目标间按实际可附着的能量卡合法分配，最多两张/只；少于四张时允许不同的合法分配，但不能因选择而遗漏本来可以附着的卡。此复合机制仅允许指定的一次最多两只复活与每只最多两张附能。
+
+### 奖赏公开与按能量卡结算
+
+- `prizeOrEnergyDamage` 在伤害计算中按选择结果计数。无反面奖赏可翻时仍造成基础伤害；已经公开的卡面持续向双方及观战者展示。选择场上能量放逐时按实际卡牌张数计，不按供能单位计；已选择的能量对本次伤害的修正仍然生效。见[日版砰头小丑对应裁定](https://www.pokemon-card.com/rules/faq/search.php?freeword=ズガドーン)。
+- `discard_prize_attach_energy` 不进入领取奖赏的触发窗口。卡牌若为能量且能附着，先选择自己场上的合法宿主。计算“已获得的奖赏卡张数”以初始设置数减去当前剩余数为准。见[日版复仇爆破裁定](https://www.pokemon-card.com/rules/faq/details.php?id=8372)。
+- `search_deck` 的无条件 `upTo` 检索在牌库非空时必须选至少一张，所选卡牌不公开，除非指定 `reveal`。古月鸟V的伤害在弃置附着能量前计算；选择备战目标时不计算弱点抗性。见[日版古月鸟V对应裁定](https://www.pokemon-card.com/rules/faq/search.php?freeword=ウッウV)与[结算回归](../../packages/test-utils/test/prize-and-energy-attacks.test.ts)。

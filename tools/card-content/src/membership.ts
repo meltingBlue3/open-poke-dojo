@@ -138,6 +138,19 @@ export function deriveMembership(input: unknown, trace: Trace = {}) {
     }
     const pool =
       m.kind === "reviewed-practice" ? practiceMembers(id, m, presets, prints) : undefined;
+    let publishedPool: Set<number> | undefined;
+    if (m.kind === "source-policy" && m.presetPracticePool) {
+      if (m.mode !== "practice") throw Error("PRESET_POOL_REQUIRES_PRACTICE: " + id);
+      publishedPool = new Set(
+        rest.presets.filter((p) => p.format === id).flatMap((p) => p.cards.map((c) => c.printId)),
+      );
+      for (const link of policy!.practiceReprints) {
+        const subject = factsByKey.get(link.print.key);
+        const witness = factsByKey.get(link.witness.key);
+        if (subject && witness && publishedPool.has(subject.printId))
+          publishedPool.add(witness.printId);
+      }
+    }
     const playablePrintIds: number[] = [];
     const includeTrace = trace !== false && (trace.format === undefined || trace.format === id);
     const counts = { registered: ordered.length, eligible: 0, illegal: 0, unknown: 0, selected: 0 };
@@ -147,7 +160,9 @@ export function deriveMembership(input: unknown, trace: Trace = {}) {
       const ruled: PolicyResult | undefined =
         m.kind === "source-policy" && f ? evaluators.get(k)!(f.key, m.asOf, m.mode) : undefined;
       const selected = pool?.get(p.printId) ?? [];
-      const allowed = ruled ? ruled.decision.verdict === "legal" : selected.length > 0;
+      const inPublishedPool = !publishedPool || publishedPool.has(p.printId);
+      const allowed =
+        inPublishedPool && (ruled ? ruled.decision.verdict === "legal" : selected.length > 0);
       const group = candidates.get(p.gameplayId) ?? [];
       const only = group.length === 1 ? group[0] : undefined;
       const definitionId =
@@ -205,6 +220,7 @@ export function deriveMembership(input: unknown, trace: Trace = {}) {
           binding: definitionId
             ? { status: "reviewed", definitionId }
             : { status: ambiguous ? "needs_override" : "not_reviewed" },
+          ...(publishedPool ? { inPublishedPool } : {}),
           selectedForBuild: allowed && !!definitionId,
         },
       ];

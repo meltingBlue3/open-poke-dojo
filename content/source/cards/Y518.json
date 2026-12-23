@@ -1,0 +1,33 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y518",
+      "printId": 4348,
+      "setCode": "CS1DC",
+      "collectorNumber": "182/207",
+      "text": "选择自己弃牌区中的1张【钢】能量，附着于自己备战区的【钢】宝可梦身上。\n在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y518",
+        "definitionId": "T0372",
+        "name": "金属碟",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "attach_effect_energy",
+            "zone": "discard",
+            "target": "bench",
+            "attribute": 8,
+            "hostAttribute": 8,
+            "max": 1
+          }
+        ]
+      }
+    }
+  ]
+}
