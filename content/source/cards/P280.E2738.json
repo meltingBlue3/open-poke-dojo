@@ -1,0 +1,43 @@
+{
+  "formats": ["era-csv3c"],
+  "prints": [
+    {
+      "printId": 10963,
+      "setCode": "CS6.5C",
+      "collectorNumber": "029/072",
+      "slotText": {
+        "E2738": "选择1个对手战斗宝可梦所拥有的招式。在下一个对手的回合，受到这个招式影响的宝可梦，将无法使用被选择的招式。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "P280.E2738",
+    "definitionId": "P280.E2738.v1",
+    "name": "拉鲁拉丝",
+    "category": "pokemon",
+    "basic": true,
+    "stage": "basic",
+    "hp": 60,
+    "attribute": 5,
+    "weakness": {
+      "attribute": 8,
+      "factor": 2
+    },
+    "resistance": null,
+    "retreat": 1,
+    "abilities": [],
+    "attacks": [
+      {
+        "id": "E2738",
+        "name": "记忆跳越",
+        "cost": [5],
+        "damage": 10,
+        "a5Effect": [
+          {
+            "kind": "lock_attack"
+          }
+        ]
+      }
+    ]
+  }
+}

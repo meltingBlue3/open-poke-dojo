@@ -1,4 +1,4 @@
-import type { EffectNode, Protections } from "../resolution/frame.js";
+import type { EffectNode, HandCost, Protections } from "../resolution/frame.js";
 import type {
   CardDefinitionId,
   GameplayCardId,
@@ -51,6 +51,7 @@ export type RuleTag =
 export interface AbilitySlotDefinition {
   rule?:
     | "block_items_and_tools"
+    | "protect_bench_damage"
     | "checkup_counters_on_abilities"
     | "free_basic_retreat"
     | "opposing_basics"
@@ -74,11 +75,13 @@ export interface AbilitySlotDefinition {
   knockoutCounters?: number;
   weaknessOverride?: { targetAttribute: Energy; attribute: Energy; factor: number };
   reduceColorlessByOpponentPrizes?: string;
+  waiveAttackCost?: { minLostZone: number };
   activation?: {
     trigger: "manual" | "hand_to_bench" | "hand_evolution";
     position?: "active" | "bench";
     requiresEnergy?: Energy;
     afterOpponentKnockout?: boolean;
+    endTurn?: boolean;
     effect: EffectNode[];
   };
   quota?: "entity" | { group: string };
@@ -96,11 +99,19 @@ export interface AbilitySlotDefinition {
   name: string;
 }
 export interface AttackSlotDefinition {
+  minLostZone?: number;
   copyOpponentAttack?: boolean;
   requiresSupporter?: string;
   benchDamage?: number;
-  damageTarget?: "any_opponent";
+  damageTarget?: "any_opponent" | "opponent_bench";
+  targetCount?: number;
+  selfBenchDamage?: number;
+  discardTopDamage?: { count: number; perEnergy: number };
+  ignoreWeakness?: boolean;
+  ignoreDefenderEffects?: boolean;
   damageBonus?:
+    | { kind: "self_energy"; attribute: Energy; per: number }
+    | { kind: "own_stadium"; damage: number }
     | { kind: "self_counters" | "both_benches" | "opponent_energy"; per: number }
     | { kind: "extra_energy"; units: number; damage: number };
   preDamageSwitch?: "self" | "opponent";
@@ -173,11 +184,15 @@ export type CardDefinition = GameplayCard & {
         category: "trainer";
         subtype: "item" | "supporter" | "pokemon_tool" | "stadium";
         pairPlayCount?: 2;
+        firstTurnOnly?: boolean;
+        maxOpponentPrizes?: number;
+        minLostZone?: number;
         requiresMoreRemainingPrizes?: boolean;
         effect: EffectNode[];
         requires:
           | "deck"
           | "hand_or_deck"
+          | "deck_or_stadium"
           | "either_hand"
           | "bench"
           | "opponent_bench"
@@ -223,8 +238,12 @@ export function attackSlots(d: Extract<CardDefinition, { category: "pokemon" }>)
   return new Map(d.attacks.map((a) => [a.id, a]));
 }
 // Costs belong to the declaration, never to a branch entered after commitment.
+export function isHandCost(node?: EffectNode): node is HandCost {
+  return node?.kind === "pay_discard_cost" || node?.kind === "pay_lost_zone_cost";
+}
 export function costFree(node: EffectNode): boolean {
   switch (node.kind) {
+    case "pay_lost_zone_cost":
     case "pay_discard_cost":
       return false;
     case "conditional":
@@ -246,14 +265,16 @@ export function validActivation(ability: AbilitySlotDefinition) {
     ability.mechanic ||
     ability.rule ||
     ability.reduceColorlessByOpponentPrizes ||
+    ability.waiveAttackCost ||
     ability.weaknessOverride ||
     !spec.effect.length ||
-    !spec.effect.every(costFree)
+    !(spec.trigger === "manual" ? validCosts(spec.effect) : spec.effect.every(costFree))
   )
     return false;
   if (spec.trigger === "manual") return !!ability.quota;
   return (
     !spec.position &&
+    !spec.endTurn &&
     !ability.powerKind &&
     spec.requiresEnergy === undefined &&
     !spec.afterOpponentKnockout
@@ -262,16 +283,21 @@ export function validActivation(ability: AbilitySlotDefinition) {
 export function mandatoryCost(nodes: EffectNode[]) {
   let total = 0;
   for (const node of nodes) {
-    if (node.kind !== "pay_discard_cost") break;
+    if (!isHandCost(node)) break;
     total += node.count;
   }
   return total;
 }
 export function validCosts(nodes: EffectNode[]) {
   let leading = true;
+  let unfiltered = false;
   return nodes.every((n) => {
-    if (n.kind === "pay_discard_cost")
+    if (isHandCost(n)) {
+      // Pay restricted costs first so a preceding free choice cannot strand a later payment.
+      if (n.filter && unfiltered) return false;
+      if (!n.filter) unfiltered = true;
       return leading && Number.isSafeInteger(n.count) && n.count > 0;
+    }
     leading = false;
     return costFree(n);
   });

@@ -31,6 +31,7 @@ export function visibleFaces(
       }
     }
     add(projected.viewing ?? []);
+    if (projected.promptMeta?.energyPrint) ids.add(projected.promptMeta.energyPrint);
     for (const c of projected.prompt?.candidates ?? []) ids.add(c.print);
     for (const m of projected.mulligans) add(m.prints);
     for (const c of projected.staging) ids.add(c.print);

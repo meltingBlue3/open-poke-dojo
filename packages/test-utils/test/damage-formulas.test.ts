@@ -16,6 +16,7 @@ import {
   cycle,
   evolve,
   pass,
+  stadium,
   tool,
   use,
   condition,
@@ -125,4 +126,71 @@ it("a basic-only tool stays attached but stops modifying maximum HP when the hos
   expect(queryEffectiveMaxHP(before, active(before))).toBe(base.hp + 50);
   expect(queryEffectiveMaxHP(after, active(after))).toBe(evolved.hp);
   expect(active(after).attachments).toHaveLength(1);
+});
+
+it("counts matching effective units and checks ownership of a Stadium at D1", () => {
+  const c = config([31030, 30002, 11005], [9100, 11005]);
+  const user = lookup(c.content, 31030),
+    rival = lookup(c.content, 9100);
+  if (user.category !== "pokemon" || rival.category !== "pokemon") throw Error("forms");
+  rival.hp = 300;
+  rival.weakness = rival.resistance = null;
+  lookup(c.content, 30002).energyProfile = { units: [[3, 5], [5], [11]] };
+  user.attacks = [
+    {
+      id: "units",
+      name: "单位",
+      cost: [],
+      damage: 60,
+      damageBonus: { kind: "self_energy", attribute: 5, per: 30 },
+    },
+    {
+      id: "stadium",
+      name: "场地",
+      cost: [],
+      damage: 80,
+      damageBonus: { kind: "own_stadium", damage: 80 },
+    },
+  ];
+  const ready = attach(opening(c), 30002);
+  expect(trace(attack(cycle(ready), "units")).D1).toBe(120);
+  expect(trace(attack(cycle(stadium(ready, 11005)), "stadium")).D1).toBe(160);
+  expect(trace(attack(pass(stadium(pass(ready), 11005)), "stadium")).D1).toBe(80);
+});
+it("skips weakness separately from piercing defensive modifiers and damage prevention", () => {
+  const c = config(
+    [31030],
+    [9100, 30016],
+    [],
+    [
+      {
+        kind: "modifier",
+        side: "self",
+        modifier: {
+          scope: "entity",
+          kind: "damage_in",
+          duration: "until_end_of_opponent_next_turn",
+          value: -20,
+        },
+      },
+    ],
+  );
+  const user = lookup(c.content, 31030),
+    rival = lookup(c.content, 9100);
+  if (user.category !== "pokemon" || rival.category !== "pokemon") throw Error("forms");
+  rival.hp = 300;
+  rival.weakness = { attribute: user.attribute, factor: 2 };
+  rival.resistance = { attribute: user.attribute, amount: 30 };
+  user.attacks = [
+    { id: "ignore", name: "无视", cost: [], damage: 110, ignoreWeakness: true },
+    { id: "pierce", name: "贯穿", cost: [], damage: 50, ignoreDefenderEffects: true },
+  ];
+  expect(trace(attack(cycle(opening(c)), "ignore"))).toMatchObject({ D3: null, D4: 80, D6: 80 });
+  expect(trace(attack(pass(use(pass(opening(c)))), "ignore"))).toMatchObject({ D5: 60, D6: 60 });
+  rival.protections = { preventAttackDamage: true };
+  expect(trace(attack(pass(use(pass(opening(c)))), "pierce"))).toMatchObject({
+    D3: 100,
+    D4: 70,
+    D6: 70,
+  });
 });

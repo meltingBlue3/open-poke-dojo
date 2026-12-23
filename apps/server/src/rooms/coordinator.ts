@@ -42,6 +42,8 @@ type Room = {
 };
 export interface Options {
   timerConfig?: TimerConfig;
+  /** Server-owned randomness for repeatable integration tests. Never taken from a player request. */
+  nextMatchSeed?: () => number;
   afterCommitHook?: () => unknown;
   beforeCommitHook?: () => unknown;
 }
@@ -600,7 +602,7 @@ export function coordinator(
         decks: material.rosters,
         random: {
           version: "xoshiro128ss-v1" as const,
-          seed: splitMixSeed(op.seed ?? randomInt(2 ** 32)),
+          seed: splitMixSeed(op.seed ?? options.nextMatchSeed?.() ?? randomInt(2 ** 32)),
         },
       };
       const opening = createMatch(config);

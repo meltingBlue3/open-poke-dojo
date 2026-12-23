@@ -1,0 +1,69 @@
+{
+  "formats": ["era-csv3c"],
+  "prints": [
+    {
+      "printId": 10954,
+      "setCode": "CS6.5C",
+      "collectorNumber": "020/072",
+      "text": "1副卡组中只能放入1张光辉宝可梦卡。",
+      "slotText": {
+        "E2167": "将附着于这只宝可梦身上的2个能量放于弃牌区，给对手的2只宝可梦，各造成90点伤害。[备战宝可梦不计算弱点、抗性。]",
+        "F0581": "在自己的回合，如果将自己手牌中的1张能量放于弃牌区的话，则可使用1次。从自己牌库上方抽取2张卡牌。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y1160",
+    "definitionId": "Y1160.v1",
+    "name": "光辉甲贺忍蛙",
+    "category": "pokemon",
+    "ruleTags": ["radiant"],
+    "basic": true,
+    "stage": "basic",
+    "hp": 130,
+    "attribute": 3,
+    "weakness": {
+      "attribute": 4,
+      "factor": 2
+    },
+    "resistance": null,
+    "retreat": 1,
+    "abilities": [
+      {
+        "id": "F0581",
+        "name": "隐藏牌",
+        "quota": "entity",
+        "activation": {
+          "trigger": "manual",
+          "effect": [
+            {
+              "kind": "pay_discard_cost",
+              "count": 1,
+              "filter": "energy"
+            },
+            {
+              "kind": "draw_cards",
+              "count": 2
+            }
+          ]
+        }
+      }
+    ],
+    "attacks": [
+      {
+        "id": "E2167",
+        "name": "月光手里剑",
+        "cost": [3, 3, 11],
+        "damage": 90,
+        "damageTarget": "any_opponent",
+        "targetCount": 2,
+        "a5Effect": [
+          {
+            "kind": "discard_energy_units",
+            "count": 2
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "formats": ["era-csv3c"],
+  "prints": [
+    {
+      "printId": 10355,
+      "setCode": "CS6bC",
+      "collectorNumber": "052/131",
+      "slotText": {
+        "F0328": "如果这只宝可梦在战斗场上的话，则在自己的回合可以使用1次。查看自己牌库上方2张卡牌，选择其中1张卡牌，加入手牌。将剩余的卡牌放于放逐区。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "P764",
+    "definitionId": "P764.v1",
+    "name": "花疗环环",
+    "category": "pokemon",
+    "basic": true,
+    "stage": "basic",
+    "hp": 70,
+    "attribute": 5,
+    "weakness": {
+      "attribute": 8,
+      "factor": 2
+    },
+    "resistance": null,
+    "retreat": 1,
+    "abilities": [
+      {
+        "id": "F0328",
+        "name": "选花",
+        "quota": "entity",
+        "activation": {
+          "trigger": "manual",
+          "position": "active",
+          "effect": [
+            {
+              "kind": "look_top",
+              "count": 2,
+              "pickCount": 1,
+              "remainderDestination": "lost_zone"
+            }
+          ]
+        }
+      }
+    ],
+    "attacks": [
+      {
+        "id": "D1190",
+        "name": "回转攻击",
+        "cost": [5, 11],
+        "damage": 30
+      }
+    ]
+  }
+}

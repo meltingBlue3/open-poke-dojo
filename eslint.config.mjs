@@ -43,6 +43,7 @@ export default tseslint.config(
       "**/test-results/**",
       "docs/specs/battle-rules/**",
       "artifacts/**",
+      ".scratch/**",
     ],
   },
   js.configs.recommended,

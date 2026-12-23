@@ -42,7 +42,7 @@ export function resume(m: Mutation, answers: Partial<Record<SeatId, Decision>> =
     }
     case "damage_target":
       if (d?.kind !== "select_target") throw Error("missing damage recipient");
-      return hit(m, t.move, t.base, Number(d.target.split("-").at(-1)));
+      return hit(m, t.move, t.base, [...(t.chosen ?? []), Number(d.target.split("-").at(-1))]);
     case "damage":
       return hit(m, t.move);
     case "checkup":

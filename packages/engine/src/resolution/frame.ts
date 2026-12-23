@@ -22,10 +22,18 @@ export const searchBuckets = [
 ] as const;
 export type SearchBucket = (typeof searchBuckets)[number];
 export type CardFilter = SearchBucket | "pokemon" | "trainer" | "basic_energy" | "no_rule_pokemon";
+export type HandCost = {
+  kind: "pay_discard_cost" | "pay_lost_zone_cost";
+  count: number;
+  filter?: "energy";
+};
 export type EffectNode =
   | { kind: "force_tails" | "discard_energy" }
+  | { kind: "discard_energy_units"; count: number }
+  | { kind: "lock_attack" }
   | { kind: "return_pokemon" }
   | { kind: "prize_swap"; i: number; j: number }
+  | { kind: "exchange_prize"; filter: "basic_pokemon" }
   | { kind: "reset_prizes" | "restore_prizes" | "transfer_energy" | "return_opponent" }
   | { kind: "rps"; reward: "draw" | "protect" }
   | { kind: "borrow"; from: "own_hand" | "rival_hand" | "rival_discard" }
@@ -61,10 +69,28 @@ export type EffectNode =
   | { kind: "for_each"; side: Side; nodes: EffectNode[] }
   | { kind: "random_branch"; heads: EffectNode[]; tails: EffectNode[] }
   | { kind: "dependent"; step: number; nodes: EffectNode[] }
-  | { kind: "pay_discard_cost"; count: number }
-  | { kind: "look_top"; count: number; filter?: "supporter" }
-  | { kind: "discard_source" | "shuffle_opponent_hand_card" }
-  | { kind: "attach_deck_energy"; max: number; attribute: EnergyAttributeCode; namePrefix: string }
+  | HandCost
+  | {
+      kind: "remove_field_card";
+      targets: ("pokemon_tool" | "stadium")[];
+      destination: "discard" | "lost_zone";
+    }
+  | {
+      kind: "look_top";
+      count: number;
+      pickCount?: number;
+      filter?: "supporter" | "item";
+      remainderDestination?: "bottom" | "deck_shuffle" | "lost_zone";
+    }
+  | { kind: "discard_source" | "shuffle_source" | "shuffle_opponent_hand_card" }
+  | {
+      kind: "attach_deck_energy";
+      max: number;
+      attribute?: EnergyAttributeCode;
+      namePrefix?: string;
+      distinctAttributes?: boolean;
+      lookTop?: number;
+    }
   | { kind: "return_hand"; side?: Side | "both"; destination: "bottom" | "deck" }
   | {
       kind: "draw_cards";
@@ -77,15 +103,44 @@ export type EffectNode =
     }
   | ({ kind: "search_deck"; reveal?: boolean; namePrefix?: string } & (
       | { max: number; filter?: CardFilter; maxHp?: never; buckets?: never }
+      | { max: number; filter: "pokemon"; maxHp: number; buckets?: never }
+      | {
+          max: number;
+          filter: "basic_pokemon_or_energy";
+          attribute: EnergyAttributeCode;
+          buckets?: never;
+        }
+      | { max: number; filter: "bench_named"; name: string; buckets?: never }
       | { max: number; filter: "bench_basic"; maxHp?: number; noRuleBox?: boolean; buckets?: never }
       | { buckets: SearchBucket[]; filter?: never; max?: never; maxHp?: never }
     ))
   | { kind: "evolve_bench"; max: number }
-  | { kind: "bench_from_discard"; name: string; max: number }
-  | { kind: "recover_discard"; filters: CardFilter[]; destination: "hand" | "deck"; max: number }
+  | { kind: "bench_from_discard"; name?: string; side?: Side; max: number }
+  | ({ kind: "recover_discard"; destination: "hand" | "deck" } & (
+      | { filters: CardFilter[]; max: number; buckets?: never }
+      | {
+          buckets: { filter: "pokemon" | "basic_energy" | "trainer"; max: number }[];
+          filters?: never;
+          max?: never;
+        }
+    ))
   | { kind: "shuffle_deck" | "discard_hand" | "knock_out_source" }
-  | { kind: "switch_active"; side: Side; target: "active" | "bench"; chooser?: Side }
-  | { kind: "allocate_damage_counters"; total: number; perTarget?: number; optional?: boolean }
+  | {
+      kind: "switch_active";
+      side: Side;
+      target: "active" | "bench";
+      chooser?: Side;
+      basicOnly?: boolean;
+      healOutgoing?: number;
+    }
+  | {
+      kind: "allocate_damage_counters";
+      total: number;
+      perTarget?: number;
+      optional?: boolean;
+      zone?: "bench" | "board";
+    }
+  | { kind: "move_counters_from_each"; max: number }
   | { kind: "dispose_in_use"; destination?: "discard" | "lost_zone" }
   | { kind: "select_cards"; zone: "hand" | "discard" | "bench"; min: number; max: number }
   | { kind: "select_target"; side: Side; zone: "active" | "bench" | "board" }

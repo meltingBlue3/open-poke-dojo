@@ -1,0 +1,32 @@
+{
+  "formats": ["era-csv3c"],
+  "prints": [
+    {
+      "printId": 6311,
+      "setCode": "CS3DC",
+      "collectorNumber": "127/170",
+      "text": "双方玩家，各将自己的战斗宝可梦与备战宝可梦互换。（互换由对手开始执行。备战区没有宝可梦的玩家不用执行互换。）"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y144",
+    "definitionId": "T0313",
+    "name": "离洞绳",
+    "category": "trainer",
+    "subtype": "item",
+    "requires": "either_bench",
+    "effect": [
+      {
+        "kind": "switch_active",
+        "side": "opponent",
+        "target": "active",
+        "chooser": "opponent"
+      },
+      {
+        "kind": "switch_active",
+        "side": "self",
+        "target": "active"
+      }
+    ]
+  }
+}

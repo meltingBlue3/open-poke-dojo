@@ -1,10 +1,12 @@
 {
+  "formats": ["standard", "era-csv3c"],
   "prints": [
     {
       "printId": 12354,
       "setCode": "CSVH1C",
       "collectorNumber": "041/059",
-      "text": "选择自己弃牌区中的宝可梦和基本能量合计最多3张，在给对手看过之后，放回牌库并重洗牌库"
+      "text": "选择自己弃牌区中的宝可梦和基本能量合计最多3张，在给对手看过之后，放回牌库并重洗牌库",
+      "formats": ["standard"]
     },
     {
       "printId": 11936,

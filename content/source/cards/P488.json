@@ -1,0 +1,53 @@
+{
+  "formats": ["era-csv3c"],
+  "prints": [
+    {
+      "printId": 10967,
+      "setCode": "CS6.5C",
+      "collectorNumber": "033/072",
+      "slotText": {
+        "E1091": "选择放置于自己所有宝可梦身上的伤害指示物各2个，转放于对手的1只宝可梦身上。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "P488",
+    "definitionId": "P488.v1",
+    "name": "克雷色利亚",
+    "category": "pokemon",
+    "basic": true,
+    "stage": "basic",
+    "hp": 120,
+    "attribute": 5,
+    "weakness": {
+      "attribute": 7,
+      "factor": 2
+    },
+    "resistance": {
+      "attribute": 6,
+      "amount": 30
+    },
+    "retreat": 1,
+    "abilities": [],
+    "attacks": [
+      {
+        "id": "E1091",
+        "name": "月光逆动",
+        "cost": [5],
+        "damage": 0,
+        "a5Effect": [
+          {
+            "kind": "move_counters_from_each",
+            "max": 2
+          }
+        ]
+      },
+      {
+        "id": "D1282",
+        "name": "月光爆破",
+        "cost": [5, 5, 11],
+        "damage": 110
+      }
+    ]
+  }
+}

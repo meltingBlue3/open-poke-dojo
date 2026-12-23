@@ -88,6 +88,7 @@ export const ClientCommandEnvelopeSchema = z.union([
 ]);
 const bool = z.boolean();
 export const PromptSchema = object({
+  attackNames: z.string().min(1).max(160).array().optional(),
   seat,
   generation: n,
   kind: z.enum([
@@ -120,13 +121,18 @@ export const PromptSchema = object({
     .optional(),
   allowZero: bool.optional(),
   uniqueEntities: z.literal(true).optional(),
-  zone: z.enum(["hand", "deck", "discard", "bench"]).optional(),
+  zone: z.enum(["hand", "deck", "discard", "bench", "field", "prizes", "attachment"]).optional(),
+  requiredUnits: n.positive().optional(),
   filterDesc: Id.optional(),
   targetBench: n.optional(),
   candidates: z
     .union([
       object({ searchRef: Id, print: PrintId }),
+      object({ searchRef: Id, print: PrintId, units: n.positive() }),
       object({ searchRef: Id, print: PrintId, bucket: Id }),
+      object({ searchRef: Id, print: PrintId, bucket: Id, bucketLimit: n.positive() }),
+      object({ searchRef: Id, print: PrintId, owner: seat, host: n }),
+      object({ searchRef: Id, print: PrintId, owner: seat }),
     ])
     .array()
     .optional(),
@@ -142,12 +148,14 @@ export const PromptSchema = object({
   ...(p.targetSeat === undefined ? {} : { targetSeat: p.targetSeat }),
   ...(p.maxPerTarget === undefined ? {} : { maxPerTarget: p.maxPerTarget }),
   ...(p.reason === undefined ? {} : { reason: p.reason }),
+  ...(p.attackNames === undefined ? {} : { attackNames: p.attackNames }),
   ...(p.benchOptions === undefined ? {} : { benchOptions: p.benchOptions }),
   ...(p.canDecline === undefined ? {} : { canDecline: p.canDecline }),
   ...(p.overflow === undefined ? {} : { overflow: p.overflow }),
   ...(p.allowZero === undefined ? {} : { allowZero: p.allowZero }),
   ...(p.uniqueEntities === undefined ? {} : { uniqueEntities: p.uniqueEntities }),
   ...(p.zone === undefined ? {} : { zone: p.zone }),
+  ...(p.requiredUnits === undefined ? {} : { requiredUnits: p.requiredUnits }),
   ...(p.filterDesc === undefined ? {} : { filterDesc: p.filterDesc }),
   ...(p.targetBench === undefined ? {} : { targetBench: p.targetBench }),
   ...(p.candidates === undefined ? {} : { candidates: p.candidates }),
@@ -262,6 +270,7 @@ export const ObserverViewSchema = object({
   prompt: PromptSchema.nullable(),
   promptMeta: object({
     sourcePrint: PrintId.optional(),
+    energyPrint: PrintId.optional(),
     targetSeat: seat.optional(),
     reason: Id.optional(),
     transferFrom: n.optional(),
@@ -269,6 +278,7 @@ export const ObserverViewSchema = object({
   })
     .transform((m) => ({
       ...(m.sourcePrint === undefined ? {} : { sourcePrint: m.sourcePrint }),
+      ...(m.energyPrint === undefined ? {} : { energyPrint: m.energyPrint }),
       ...(m.targetSeat === undefined ? {} : { targetSeat: m.targetSeat }),
       ...(m.reason === undefined ? {} : { reason: m.reason }),
       ...(m.transferFrom === undefined ? {} : { transferFrom: m.transferFrom }),
@@ -336,6 +346,10 @@ export const BattleViewEnvelopeSchema = object({
       (["A", "B"] as const).every((s) => (v.players[s].hand !== null) === (s === self)) &&
       (!prompt || prompt.seat === self) &&
       (v.promptMeta === null || Boolean(prompt)) &&
+      (v.promptMeta?.energyPrint === undefined ||
+        (prompt?.kind === "select_target" &&
+          prompt.reason === "attach_energy" &&
+          self === v.current)) &&
       JSON.stringify(v.prompt) === JSON.stringify(prompt) &&
       JSON.stringify(v.actions) === JSON.stringify(legalActions) &&
       (self !== null || (!legalActions.length && !v.viewing && !v.provisionalCoins))

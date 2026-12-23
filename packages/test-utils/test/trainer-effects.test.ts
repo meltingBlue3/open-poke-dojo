@@ -14,6 +14,7 @@ import {
   act,
   actions,
   answer,
+  attack,
   attach,
   auto,
   cold,
@@ -268,4 +269,234 @@ it("uses current role for attachments, and returning the last Pokémon awards no
   expect(end.players.A.discard.map((id) => end.instances[id]!.printId)).toEqual([504, 30016]);
   expect(end.events.some((e) => e.type === "knockout" || e.type === "prize")).toBe(false);
   expect(end.result?.winner).toBe("B");
+});
+
+it("limits direct placement to each player's personal first turn", () => {
+  const c = config(
+    [209, 30016],
+    [209, 30016],
+    [],
+    [{ kind: "search_deck", filter: "bench_basic", max: 2 }],
+  );
+  const card = lookup(c.content, 30016);
+  if (card.category !== "trainer") throw Error("fixture");
+  card.firstTurnOnly = true;
+  let s = opening(c);
+  for (const expected of [true, true, false, false]) {
+    expect(actions(s).some((a) => a.kind === "trainer")).toBe(expected);
+    s = act(s, { kind: "pass" });
+  }
+});
+it("distinguishes an HP cap on any Pokémon, a basic attribute union and direct placement by exact name", () => {
+  const state = (step: EffectNode) => {
+    const c = config([209, 30016], [209], [], [step]);
+    const mon = lookup(c.content, 12713);
+    if (mon.category !== "pokemon") throw Error("fixture");
+    mon.hp = 90;
+    c.decks.A.splice(14, 6, 31029, 12713, 5, 30002, 209, 9100);
+    return use(opening(c));
+  };
+  const prints = (s: MatchState) => {
+    const p = currentPrompt(s);
+    return p.candidates!.filter((c) => p.options.includes(c.searchRef)).map((c) => c.print);
+  };
+  expect(prints(state({ kind: "search_deck", filter: "pokemon", max: 1, maxHp: 90 }))).toEqual([
+    12713, 209,
+  ]);
+  expect(
+    prints(state({ kind: "search_deck", filter: "basic_pokemon_or_energy", attribute: 5, max: 1 })),
+  ).toEqual([31029, 5]);
+  const mid = state({ kind: "search_deck", filter: "bench_named", name: "沙奈朵ex", max: 3 });
+  expect(prints(mid)).toEqual([12713]);
+  const done = cold(select(mid, String(currentPrompt(mid).options[0])));
+  expect(done.players.A.bench[0]!.layers[0]!.card).toBe(mid.players.A.deck[1]);
+});
+
+function emptyHand(c: ReturnType<typeof config>) {
+  const d = lookup(c.content, 881);
+  if (d.category !== "trainer") throw Error("fixture");
+  d.effect = [{ kind: "discard_hand" }, { kind: "draw_cards", count: 1 }];
+}
+it("recovers from disjoint public buckets in one decision, requiring at least one and at most two of each", () => {
+  const c = config(
+    [209, 881, 209, 209, 9100, 5, 3],
+    [209],
+    [],
+    [
+      {
+        kind: "recover_discard",
+        destination: "hand",
+        buckets: [
+          { filter: "pokemon", max: 2 },
+          { filter: "basic_energy", max: 2 },
+        ],
+      },
+    ],
+  );
+  emptyHand(c);
+  c.decks.A[14] = 30016;
+  const pending = cold(use(use(opening(c), 881)));
+  const p = currentPrompt(pending);
+  expect(p).toMatchObject({ min: 1, max: 4, zone: "discard" });
+  const cards = p.options.map(String);
+  reject(pending);
+  reject(pending, ...cards.slice(0, 3));
+  reject(pending, ...cards.slice(3, 6));
+  expect(cold(select(pending, ...cards.slice(3, 5))).players.A.hand).toEqual(
+    pending.players.A.discard.slice(3, 5),
+  );
+  const view = readMatch(pending, { role: "player", seat: "A" });
+  if (!("prompt" in view)) throw Error("player");
+  expect(PromptSchema.parse(view.prompt)).toMatchObject({ min: 1, max: 4 });
+  for (const mode of ["beginner", "tactical"] as const) {
+    const d = chooseObserverInput(view, "A", mode, () => 0.99, policyFacts(c.content));
+    if (d.type !== "decision") throw Error("missing decision");
+    expect(cold(answer(pending, d.decision)).players.A.hand).toHaveLength(4);
+  }
+});
+
+it("puts only an opposing discarded Basic on that opponent's Bench, with room required", () => {
+  const prepare = (full: boolean) => {
+    const c = config(
+      [209, 30016],
+      [209, 881, 9100, 9100, 9100, 9101, 9101],
+      [],
+      [{ kind: "bench_from_discard", side: "opponent", max: 1 }],
+    );
+    c.decks.B[13] = 209;
+    emptyHand(c);
+    const before = opening(c, [], full ? [2, 3, 4, 5, 6] : []);
+    expect(actions(before).some((a) => a.kind === "trainer")).toBe(false);
+    return act(use(act(before, { kind: "pass" }), 881), { kind: "pass" });
+  };
+  expect(actions(prepare(true)).some((a) => a.kind === "trainer")).toBe(false);
+  const mid = cold(use(prepare(false)));
+  expect(currentPrompt(mid)).toMatchObject({
+    seat: "A",
+    targetSeat: "B",
+    zone: "discard",
+    min: 1,
+    max: 1,
+  });
+  const done = cold(select(mid, String(currentPrompt(mid).options[0])));
+  expect(done.players.A.bench).toEqual([]);
+  expect(done.players.B.bench[0]?.layers[0]?.card).toBe(mid.players.B.discard[0]);
+});
+
+it("switches a Basic only, healing the outgoing host after a successful switch", () => {
+  const c = config(
+    [209, 9100, 30016, 881],
+    [209],
+    [],
+    [{ kind: "switch_active", side: "self", target: "active", basicOnly: true, healOutgoing: 30 }],
+  );
+  const setup = lookup(c.content, 881);
+  if (setup.category !== "trainer") throw Error("fixture");
+  setup.effect = [
+    { kind: "select_target", side: "self", zone: "active" },
+    { kind: "place_counter", count: 5 },
+  ];
+  const before = use(opening(c, [1]), 881);
+  const damaged = answer(before, {
+    kind: "select_target",
+    target: String(currentPrompt(before).options[0]),
+  });
+  const mid = cold(use(damaged));
+  const done = cold(
+    answer(mid, { kind: "select_target", target: String(currentPrompt(mid).options[0]) }),
+  );
+  expect(done.players.A.bench[0]).toMatchObject({
+    id: before.players.A.active!.id,
+    damageCounters: 2,
+  });
+  expect(done.players.A.active?.damageCounters).toBe(0);
+  const evo = config([31029, 12713, 9100, 30016]);
+  const cart = lookup(evo.content, 30016),
+    original = lookup(c.content, 30016);
+  if (cart.category !== "trainer" || original.category !== "trainer") throw Error("item");
+  cart.effect = original.effect;
+  expect(actions(evolve(cycle(opening(evo, [2])), 12713)).some((a) => a.kind === "trainer")).toBe(
+    false,
+  );
+});
+
+it("each player chooses their own switch, opponent first, skipping only the empty Bench", () => {
+  const prepare = (a: boolean, b: boolean) => {
+    const c = config(
+      [209, 9100, 30016],
+      [209, 9100],
+      [],
+      [
+        { kind: "switch_active", side: "opponent", target: "active", chooser: "opponent" },
+        { kind: "switch_active", side: "self", target: "active" },
+      ],
+    );
+    const rope = lookup(c.content, 30016);
+    if (rope.category !== "trainer") throw Error("item");
+    rope.requires = "either_bench";
+    return opening(c, a ? [1] : [], b ? [1] : []);
+  };
+  const swap = (s: MatchState) =>
+    answer(s, { kind: "select_target", target: String(currentPrompt(s).options[0]) });
+  expect(actions(prepare(false, false)).some((a) => a.kind === "trainer")).toBe(false);
+  expect(currentPrompt(use(prepare(true, false))).seat).toBe("A");
+  expect(cold(swap(use(prepare(false, true)))).next.type).toBe("action");
+  const b = cold(use(prepare(true, true)));
+  expect(currentPrompt(b).seat).toBe("B");
+  const a = cold(swap(b));
+  expect(currentPrompt(a).seat).toBe("A");
+  expect(cold(swap(a)).events.filter((e) => e.type === "switched")).toEqual([
+    { type: "switched", seat: "B" },
+    { type: "switched", seat: "A" },
+  ]);
+});
+
+it("makes a conditional shuffle-draw depend on the opponent's remaining Prizes and draws different counts", () => {
+  function prepare(prizes: number) {
+    const c = config(
+      [209, 209, 30016],
+      [31030],
+      [permutation().slice(0, 51), permutation().slice(0, 53 + prizes)],
+      [
+        { kind: "return_hand", side: "both", destination: "deck" },
+        { kind: "draw_cards", count: 6 },
+        { kind: "draw_cards", side: "opponent", count: 2 },
+      ],
+    );
+    lookup(c.content, 209).prizes = prizes;
+    const d = lookup(c.content, 30016);
+    if (d.category !== "trainer") throw Error("item");
+    d.maxOpponentPrizes = 3;
+    const before = opening(c, [1]);
+    expect(actions(before).some((a) => a.kind === "trainer")).toBe(false);
+    const mid = attack(act(before, { kind: "pass" }), "lethal");
+    return answer(answer(mid, { kind: "prize", slots: permutation().slice(0, prizes) }), {
+      kind: "promote",
+      bench: 0,
+    });
+  }
+  expect(actions(prepare(2)).some((a) => a.kind === "trainer")).toBe(false);
+  const done = cold(use(prepare(3)));
+  expect(done.players.A.hand).toHaveLength(6);
+  expect(done.players.B.hand).toHaveLength(2);
+});
+it("draws and discards the Stadium, allowing either effect to resolve alone", () => {
+  const c = config(
+    [209, 30016, 11005],
+    [209],
+    [],
+    [
+      { kind: "draw_cards", count: 3 },
+      { kind: "remove_field_card", targets: ["stadium"], destination: "discard" },
+    ],
+  );
+  const worker = lookup(c.content, 30016);
+  if (worker.category !== "trainer") throw Error("fixture");
+  worker.requires = "deck_or_stadium";
+  const before = opening(c);
+  const done = cold(use(act(before, { kind: "stadium", card: ref(before, 11005) })));
+  expect(done.players.A.deck).toHaveLength(43);
+  expect(done.stadium).toBeNull();
+  expect(done.players.A.discard.map((id) => done.instances[id]!.printId)).toEqual([11005, 30016]);
+  expect(cold(use(before)).players.A.deck).toHaveLength(43);
 });

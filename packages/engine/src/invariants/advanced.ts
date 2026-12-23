@@ -73,7 +73,19 @@ export function advancedChecks(
       s.window === "A4" &&
         p.active &&
         s.events.findLast((e) => e.type === "attack")?.attack === t.move &&
+        (!t.chosen ||
+          (new Set(t.chosen).size === t.chosen.length &&
+            t.chosen.length < (executingAttack(s, t.move)?.body.targetCount ?? 1) &&
+            t.chosen.every(
+              (i) =>
+                Number.isSafeInteger(i) &&
+                i >= 0 &&
+                i <= r.bench.length &&
+                (i !== 0 || executingAttack(s, t.move)?.body.damageTarget === "any_opponent"),
+            ))) &&
         (executingAttack(s, t.move)?.body.damageTarget === "any_opponent" ||
+          (executingAttack(s, t.move)?.body.damageTarget === "opponent_bench" &&
+            r.bench.length > 0) ||
           (!!executingAttack(s, t.move)?.body.benchDamage && r.bench.length > 0)) &&
         s.next.type === "decision" &&
         s.next.group.prompts[0]?.kind === "select_target",
@@ -95,9 +107,9 @@ export function advancedChecks(
   const conclusions = new Set<string>(),
     unawakened = new Set<string>(),
     followups = new Set<string>();
-  let lethal: string | null = null;
+  const lethal = new Set<string>();
   for (const [index, event] of s.events.entries()) {
-    if (event.type === "window" && event.window === "A1") lethal = null;
+    if (event.type === "window" && event.window === "A1") lethal.clear();
     if (event.type === "damage") {
       check(
         "I16",
@@ -107,15 +119,15 @@ export function advancedChecks(
           event.full === (event.remaining + event.trace.D6 === event.maxHP),
         "D6 evidence",
       );
-      lethal = event.lethal ? event.target : null;
+      if (event.lethal) lethal.add(event.target);
     }
     if (event.type === "survival") {
       check(
         "I16",
-        event.target === lethal && event.remaining === 10,
+        lethal.has(event.target) && event.remaining === 10,
         "survival requires a lethal hit",
       );
-      lethal = null;
+      lethal.delete(event.target);
     }
     if (event.type === "attachBatch") {
       check(

@@ -1,0 +1,48 @@
+{
+  "formats": ["era-csv3c"],
+  "prints": [
+    {
+      "printId": 9827,
+      "setCode": "CS5aC",
+      "collectorNumber": "043/127",
+      "slotText": {
+        "E2520": "将这只宝可梦与备战宝可梦互换。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "P280.E2520",
+    "definitionId": "P280.E2520.v1",
+    "name": "拉鲁拉丝",
+    "category": "pokemon",
+    "basic": true,
+    "stage": "basic",
+    "hp": 70,
+    "attribute": 5,
+    "weakness": {
+      "attribute": 7,
+      "factor": 2
+    },
+    "resistance": {
+      "attribute": 6,
+      "amount": 30
+    },
+    "retreat": 1,
+    "abilities": [],
+    "attacks": [
+      {
+        "id": "E2520",
+        "name": "瞬移破坏",
+        "cost": [5],
+        "damage": 10,
+        "a5Effect": [
+          {
+            "kind": "switch_active",
+            "side": "self",
+            "target": "active"
+          }
+        ]
+      }
+    ]
+  }
+}

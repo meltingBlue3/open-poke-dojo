@@ -1,0 +1,55 @@
+{
+  "formats": ["era-csv3c"],
+  "prints": [
+    {
+      "printId": 10966,
+      "setCode": "CS6.5C",
+      "collectorNumber": "032/072",
+      "slotText": {
+        "E2087": "这个招式，只有在自己的放逐区有10张以上（包含10张）卡牌时才可使用。将12个伤害指示物，以任意方式放置于对手的宝可梦身上。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "P302",
+    "definitionId": "P302.v1",
+    "name": "勾魂眼",
+    "category": "pokemon",
+    "basic": true,
+    "stage": "basic",
+    "hp": 80,
+    "attribute": 5,
+    "weakness": {
+      "attribute": 7,
+      "factor": 2
+    },
+    "resistance": {
+      "attribute": 6,
+      "amount": 30
+    },
+    "retreat": 1,
+    "abilities": [],
+    "attacks": [
+      {
+        "id": "D0848",
+        "name": "抓",
+        "cost": [11],
+        "damage": 20
+      },
+      {
+        "id": "E2087",
+        "name": "放逐矿脉",
+        "cost": [5],
+        "damage": 0,
+        "minLostZone": 10,
+        "a5Effect": [
+          {
+            "kind": "allocate_damage_counters",
+            "zone": "board",
+            "total": 12
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,4 +1,3 @@
-import type * as Crypto from "node:crypto";
 import { readFileSync } from "node:fs";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -14,10 +13,6 @@ import { sample } from "../apps/server/test/sample.js";
 import { api, seedDeck } from "../apps/server/test/helpers.js";
 import { owner, play } from "../apps/server/test/mirror.js";
 
-vi.mock("node:crypto", async (importOriginal) => {
-  const crypto = await importOriginal<typeof Crypto>();
-  return { ...crypto, randomInt: (n: number) => (n === 2 ** 32 ? 425 : crypto.randomInt(n)) };
-});
 let pg: Awaited<ReturnType<typeof temporaryPostgres>>, left: DojoDatabase, right: DojoDatabase;
 beforeAll(async () => {
   pg = await temporaryPostgres();
@@ -32,6 +27,7 @@ async function host(db: DojoDatabase, opts: DojoServerOptions = {}) {
   const server = await createDojoServer({
     db,
     provider: sample(),
+    nextMatchSeed: () => 425,
     timerConfig: { tickIntervalMs: 60000 },
     ...opts,
   });
@@ -312,4 +308,83 @@ test("the real Standard pairing recovers Ultra Ball payment and private search f
   );
   await api(three, token)(first.path + "/concede?as=B", {});
   expect((await client(first.path + "/replay")).result.winner).toBe("A");
+});
+
+test("CSV3C recovers private Prize inspection and its exchange on hosts without the package", async () => {
+  const provider = packageProvider(
+    readFileSync(new URL("../content/packages/cn-multi-7.3-a.json", import.meta.url)),
+  );
+  const one = await host(left, { provider, nextMatchSeed: () => 282632 });
+  const { token } = await api(one)("auth/guest", {}, "POST", 201);
+  const client = api(one, token);
+  async function pick(id: string) {
+    const d = await seedDeck(
+      client,
+      provider.catalog.presets.find((p) => p.id === id)!,
+    );
+    return { deckId: d.id, revision: d.revision };
+  }
+  const request = {
+    A: await pick("lost-zone-box-csv3c"),
+    B: await pick("gardevoir-csv3c"),
+    requestId: randomUUID(),
+    format: "era-csv3c",
+    catalogNamespace: "package",
+    contentVersion: provider.content.version,
+  };
+  await client("matches/mirror", { ...request, seed: 42 }, "POST", 400);
+  const { matchId: id } = await client("matches/mirror", request, "POST", 201);
+  const first = play(one, token, id);
+  await first.act("B", { kind: "order", choice: "first" });
+  await first.place("A");
+  await first.place("B");
+  await first.act("B", { kind: "pass" });
+  const hand = (await first.view("A")).view.players.A.hand!;
+  const open = await first.act("A", {
+    kind: "trainer",
+    cards: [hand.find((c) => c.print === 10212)!.ref],
+  });
+  const before = await first.view("A");
+  expect(before.prompt).toMatchObject({ zone: "prizes", filterDesc: "exchange_prize" });
+  expect(before.prompt!.candidates).toHaveLength(6);
+  const chosen = before.prompt!.candidates!.find((c) => c.print === 10954)!;
+  const other = await client(first.path + "/view?as=B");
+  expect(other.envelope.prompt).toBeNull();
+  expect(other.faces).toBeUndefined();
+  expect(JSON.stringify(other)).not.toMatch(
+    /candidates|searchRef|prizes-A-|prizesShuffled|openingSnapshot/,
+  );
+
+  const two = await host(right),
+    second = play(two, token, id);
+  expect(await second.view("A")).toEqual(before);
+  const coldApi = api(two, token);
+  const opp = await coldApi(first.path + "/view?as=B");
+  expect(opp.envelope).toEqual(other.envelope);
+  expect(opp.faces).not.toHaveProperty("10954");
+  expect((await coldApi(first.path + "/view?as=A")).faces).toHaveProperty("10954");
+  const exchange = await second.act("A", { kind: "select_cards", cards: [chosen.searchRef] });
+  const after = await second.view("A");
+  expect(after.prompt).toBeNull();
+  expect(after.view.players.A.prizes).toEqual(Array(6).fill(true));
+  expect(after.view.players.A.hand?.at(-1)?.print).toBe(10954);
+  expect(after.view.players.A.discard).not.toContain(10212);
+  const three = await host(left),
+    third = play(three, token, id);
+  const resumed = await third.view("A");
+  expect(resumed.view).toEqual(after.view);
+  expect(resumed.legalActions).toEqual(after.legalActions);
+  const cold = api(three, token);
+  for (const command of [open, exchange]) {
+    const retry = await cold(first.path + "/commands?as=A", command);
+    expect(retry.status).toBe("idempotent_replay");
+    expect(JSON.stringify(retry)).not.toMatch(/searchRef|prizes-A-|prizesShuffled/);
+    expect(await third.view("A")).toEqual(resumed);
+  }
+  await cold(first.path + "/concede?as=B", {});
+  const replay = await cold(first.path + "/replay");
+  expect(replay.result.winner).toBe("A");
+  expect(JSON.stringify(replay)).not.toMatch(
+    /searchRef|prizes-A-|prizesShuffled|openingSnapshot|randomCursor/,
+  );
 });

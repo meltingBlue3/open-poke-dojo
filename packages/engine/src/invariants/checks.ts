@@ -3,7 +3,7 @@ import { intent, stateDigest, digest } from "../state/evidence.js";
 import { overflows } from "../modifiers/index.js";
 import { actor } from "../modifiers/rules.js";
 import { basics, evolvesFrom } from "../state/queries.js";
-import { seats, other, validateDeck } from "../domain/content.js";
+import { isBasic, isHandCost, seats, other, validateDeck } from "../domain/content.js";
 import { victory } from "../checkpoints/victory.js";
 import { instanceId, manifest } from "../effects/mutate.js";
 import type { ResolutionFrame } from "../resolution/frame.js";
@@ -12,6 +12,7 @@ import { board, definition, remainingHP } from "../state/queries.js";
 import { promptFor, allowed } from "../legality/queries.js";
 import { consume, type RandomState } from "../random/index.js";
 import { project } from "../visibility/projector.js";
+import { energyAttribute } from "../choices/filters.js";
 function validPrivateSelection(s: MatchState, f: ResolutionFrame) {
   const n = f.nodes[f.stepIndex];
   if (
@@ -29,20 +30,22 @@ function validPrivateSelection(s: MatchState, f: ResolutionFrame) {
     next >= 0 &&
     next < cards.length &&
     cards.length <= n.max &&
+    (!n.distinctAttributes ||
+      new Set(cards.map((id) => energyAttribute(definition(s, id), n))).size === cards.length) &&
     new Set(cards).size === cards.length &&
     cards.every((id, i) => {
       if (
         i >= next
-          ? !p.deck.includes(id)
+          ? !(n.lookTop ? p.deck.slice(0, n.lookTop - next) : p.deck).includes(id)
           : !board(p).some(
               (host) =>
-                definition(s, host.layers.at(-1)!.card).name.startsWith(n.namePrefix) &&
+                (!n.namePrefix ||
+                  definition(s, host.layers.at(-1)!.card).name.startsWith(n.namePrefix)) &&
                 host.attachments.some((a) => a.card === id),
             )
       )
         return false;
-      const d = definition(s, id);
-      return d.category === "energy" && d.basic && d.provides?.includes(n.attribute);
+      return energyAttribute(definition(s, id), n) !== undefined;
     })
   );
 }
@@ -162,7 +165,7 @@ export function checkInvariants(s: MatchState) {
         "cost commitment",
       );
       for (const [index, cost] of frame.nodes.slice(0, frame.stepIndex).entries()) {
-        if (cost.kind !== "pay_discard_cost") continue;
+        if (!isHandCost(cost)) continue;
         const paid = frame.locals[index]?.paidCards ?? [];
         check(
           "I07",
@@ -171,8 +174,10 @@ export function checkInvariants(s: MatchState) {
             new Set(paid).size === paid.length &&
             paid.every(
               (card) =>
-                (s.players[frame.controller].discard.includes(card) ||
+                ((cost.kind !== "pay_lost_zone_cost" &&
+                  s.players[frame.controller].discard.includes(card)) ||
                   s.players[frame.controller].lostZone.includes(card)) &&
+                (!cost.filter || definition(s, card).category === cost.filter) &&
                 !frame.sourceCards.includes(card),
             ) &&
             events.some(
@@ -186,9 +191,12 @@ export function checkInvariants(s: MatchState) {
       }
     }
     const recipients: MatchState["attackDamaged"] = [];
+    let attackingSeat: MatchState["current"] | undefined;
     const earned: MatchState["pendingPrizes"] = [];
     events.forEach((e, index) => {
-      if (e.type === "damage" && e.trace.D6 > 0) recipients.push(e.target);
+      if (e.type === "attack") attackingSeat = e.seat;
+      if (e.type === "damage" && e.trace.D6 > 0 && e.seat !== attackingSeat)
+        recipients.push(e.target);
       if (e.type === "attackDamageRecipients") {
         check("I07", canonical(e.targets) === canonical(recipients), "A6 damage recipients");
         recipients.length = 0;
@@ -364,9 +372,64 @@ export function checkInvariants(s: MatchState) {
       const taken = events.filter((e) => e.type === "prize").filter((e) => e.seat === a);
       const placed = events.filter((e) => e.type === "prizesPlaced").filter((e) => e.seat === a);
       const assigned = [...(placed[0]?.cards ?? [])];
-      for (const event of events)
-        if (event.type === "prizeSwap" && event.seat === a)
+      const emptied = new Set<number>();
+      const shuffles = s.random.records.flatMap((r, i) =>
+        r.purpose === "shuffle-prizes-" + a ? [i] : [],
+      );
+      for (const [index, event] of events.entries()) {
+        if (!("seat" in event) || event.seat !== a) continue;
+        if (event.type === "prize") {
+          check(
+            "I07",
+            assigned[event.slot] === event.card && !emptied.has(event.slot),
+            "taken Prize",
+          );
+          emptied.add(event.slot);
+        }
+        if (event.type === "prizeSwap")
           [assigned[event.i], assigned[event.j]] = [assigned[event.j]!, assigned[event.i]!];
+        if (event.type === "prizesShuffled") {
+          const { slots, exchange, randomIndex } = event;
+          const order = s.random.records[randomIndex]?.result;
+          const available = assigned.flatMap((_, i) => (emptied.has(i) ? [] : [i]));
+          check(
+            "I07",
+            shuffles.shift() === randomIndex &&
+              Array.isArray(order) &&
+              order.length === available.length &&
+              canonical(slots) === canonical(available),
+            "Prize shuffle evidence",
+          );
+          if (exchange) {
+            const { slot, source, card } = exchange;
+            const reveal = events[index - 1];
+            const played = events
+              .slice(0, index)
+              .findLast((e) => e.type === "trainerUsed" && e.seat === a);
+            check(
+              "I07",
+              available.includes(slot) &&
+                assigned[slot] === card &&
+                isBasic(definition(s, card)) &&
+                reveal?.type === "cardsRevealed" &&
+                reveal.seat === a &&
+                reveal.cards.length === 1 &&
+                reveal.cards[0] === card &&
+                played?.type === "trainerUsed" &&
+                played.cards.length === 1 &&
+                played.cards[0] === source,
+              "Prize exchange evidence",
+            );
+            assigned[slot] = source;
+          }
+          const cards = available.map((i) => assigned[i]!);
+          if (Array.isArray(order))
+            available.forEach((slot, i) => {
+              assigned[slot] = cards[order[i]!]!;
+            });
+        }
+      }
+      check("I07", !shuffles.length, "unaccounted Prize shuffle");
       const reset = s.progress.reset?.seat === a ? s.progress.reset : null;
       if (reset)
         check(
@@ -381,7 +444,9 @@ export function checkInvariants(s: MatchState) {
         "I07",
         placed.length === Number(!!p.prizes.length) &&
           assigned.length === p.prizes.length &&
-          new Set(assigned).size === assigned.length &&
+          new Set(assigned.filter((_, i) => !emptied.has(i))).size ===
+            assigned.length - emptied.size &&
+          new Set(placed[0]?.cards).size === assigned.length &&
           assigned.every((id) => s.instances[id]?.owner === a) &&
           taken.every((e) => assigned[e.slot] === e.card) &&
           p.prizes.every((x, i) => x.card === null || assigned[i] === x.card),
@@ -516,18 +581,18 @@ export function checkInvariants(s: MatchState) {
                   f.returnTarget === "M" &&
                   f.sourceCards.length > 0 &&
                   new Set(f.sourceCards).size === f.sourceCards.length &&
-                  f.sourceCards.every((card) =>
-                    f.nodes[f.stepIndex]?.kind === "pay_discard_cost"
-                      ? s.players[f.controller].hand.includes(card)
-                      : board(s.players[f.controller]).some(
-                          (e) =>
-                            e.layers.at(-1)?.card === card ||
-                            e.attachments.some((a) => a.card === card),
-                        ) ||
-                        (s.stadium?.card === card &&
-                          s.players[f.controller].stadiumUsed === true) ||
-                        s.staging.some((x) => x.card === card && x.frameId === f.frameId) ||
-                        f.disposedSources.some((x) => x.card === card),
+                  f.sourceCards.every(
+                    (card) =>
+                      (isHandCost(f.nodes[f.stepIndex]) &&
+                        s.players[f.controller].hand.includes(card)) ||
+                      board(s.players[f.controller]).some(
+                        (e) =>
+                          e.layers.at(-1)?.card === card ||
+                          e.attachments.some((a) => a.card === card),
+                      ) ||
+                      (s.stadium?.card === card && s.players[f.controller].stadiumUsed === true) ||
+                      s.staging.some((x) => x.card === card && x.frameId === f.frameId) ||
+                      f.disposedSources.some((x) => x.card === card),
                   )),
         ) &&
         (next.type === "action"

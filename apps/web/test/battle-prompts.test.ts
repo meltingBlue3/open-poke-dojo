@@ -81,3 +81,90 @@ for (const isMobile of [false, true]) {
     expect(copy).not.toMatch(/D1791|D1792|copy_attack/);
   });
 }
+
+for (const mobile of [false, true]) {
+  test(`top cards show the exact pick count and the correct destination on ${mobile ? "mobile" : "desktop"}`, () => {
+    const candidates = [20703, 17534, 21850, 20703, 21850].map((print, i) => ({
+      print,
+      searchRef: "c" + i,
+    }));
+    const dialog = modal(
+      {
+        zone: "deck",
+        filterDesc: "look_lost",
+        min: 3,
+        max: 3,
+        exact: 3,
+        candidates,
+        options: candidates.map((x) => x.searchRef),
+      },
+      mobile,
+    );
+    expect(dialog).toContain("look-top-strip");
+    expect(dialog).toContain("选择 3 张");
+    expect(dialog).toContain("放逐区");
+    expect(dialog).not.toContain("牌库底");
+    expect(modal({ zone: "deck", filterDesc: "look_item" }, mobile)).toContain("选择物品");
+    expect(modal({ zone: "deck", filterDesc: "attach_top_energy" }, mobile)).toContain(
+      "其余加入手牌",
+    );
+    expect(modal({ zone: "deck", filterDesc: "attach_distinct_energy" }, mobile)).toContain(
+      "每种属性最多 1 张",
+    );
+  });
+  test(`private prizes, costs and field targets have explicit labels on ${mobile ? "mobile" : "desktop"}`, () => {
+    const prizes = modal(
+      {
+        zone: "prizes",
+        filterDesc: "exchange_prize",
+        min: 0,
+        allowZero: true,
+        candidates: [{ searchRef: "p", print: 21850 }],
+      },
+      mobile,
+    );
+    expect(prizes).toContain("查看奖赏卡");
+    expect(prizes).toContain("仅重洗");
+    expect(prizes).toContain("基本超能量");
+    expect(prizes).not.toMatch(/deck-search-confirm-btn" disabled/);
+    expect(modal({ zone: "hand", filterDesc: "lost_cost" }, mobile)).toContain("放逐手牌");
+    expect(modal({ zone: "hand", filterDesc: "energy_cost" }, mobile)).toContain("弃置能量");
+    const targets = modal(
+      {
+        zone: "field",
+        filterDesc: "field_lost_zone",
+        options: ["s", "a", "b"],
+        candidates: [
+          { searchRef: "s", print: 20703, owner: "B" },
+          { searchRef: "a", print: 20703, owner: "A", host: 0 },
+          { searchRef: "b", print: 20703, owner: "B", host: 2 },
+        ],
+      },
+      mobile,
+    );
+    for (const location of ["对手 · 竞技场", "我方 · 战斗场", "对手 · 备战 2", "放入放逐区"])
+      expect(targets).toContain(location);
+    expect(
+      modal({ zone: "discard", filterDesc: "bench_from_discard", targetSeat: "B" }, mobile),
+    ).toContain("对手备战区");
+    expect(
+      modal({ zone: "attachment", filterDesc: "discard_energy_units", requiredUnits: 2 }, mobile),
+    ).toContain("0/2 个能量");
+  });
+  test(`choice buttons identify the opposing attack and the optional search on ${mobile ? "mobile" : "desktop"}`, () => {
+    const dialog = modal(
+      {
+        kind: "choose_option",
+        reason: "lock_attack",
+        options: [0, 1],
+        attackNames: ["撕裂", "巨龙强风"],
+      },
+      mobile,
+    );
+    expect(dialog).toContain("巨龙强风");
+    expect(dialog).not.toContain("lock_attack");
+    expect(
+      modal({ kind: "choose_option", reason: "optional_search", options: [0, 1] }, mobile),
+    ).toContain("不发动");
+  });
+}

@@ -1,0 +1,36 @@
+{
+  "formats": ["era-csv3c"],
+  "prints": [
+    {
+      "printId": 10217,
+      "setCode": "CS5.5C",
+      "collectorNumber": "065/066",
+      "text": "这张卡牌，只有在对手的剩余奖赏卡张数在3张以下（包含3张）时才可使用。\n\n双方玩家，各将所有手牌放回牌库并重洗牌库。然后，自己从牌库上方抽取6张卡牌，对手从牌库上方抽取2张卡牌。"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y1083",
+    "definitionId": "T0039",
+    "name": "杜娟",
+    "category": "trainer",
+    "subtype": "supporter",
+    "requires": "none",
+    "effect": [
+      {
+        "kind": "return_hand",
+        "side": "both",
+        "destination": "deck"
+      },
+      {
+        "kind": "draw_cards",
+        "count": 6
+      },
+      {
+        "kind": "draw_cards",
+        "count": 2,
+        "side": "opponent"
+      }
+    ],
+    "maxOpponentPrizes": 3
+  }
+}

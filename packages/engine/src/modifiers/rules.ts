@@ -13,6 +13,7 @@ import {
   queryAttackRestrictions,
   queryEffectiveEnergyUnits,
   queryEffectiveAttackCost,
+  values,
 } from "./index.js";
 import { available } from "../usage/index.js";
 import { matchEnergy } from "../energy/matcher.js";
@@ -76,6 +77,8 @@ export function moves(s: S, second = false) {
     .filter(
       (a) =>
         (s.turn > 1 || a.firstTurn) &&
+        p.lostZone.length >= (a.minLostZone ?? 0) &&
+        !values(s, s.current, "cannot_attack", e, a.id).length &&
         (!a.copyOpponentAttack || copyableAttacks(s).length) &&
         (!second || has(s, e, "repeat") || (!a.grant && !first?.granted)) &&
         (!a.requiresBench || s.players[other(s.current)].bench.length) &&

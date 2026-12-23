@@ -1,10 +1,19 @@
 {
+  "formats": ["standard", "era-csv3c"],
   "prints": [
     {
       "printId": 12935,
       "setCode": "CSV2C",
       "collectorNumber": "127/128",
-      "text": "双方玩家，每次在自己的回合有1次机会，可选择自己牌库中的1张【基础】宝可梦（除「拥有规则的宝可梦」外），放于备战区。并重洗牌库。"
+      "text": "双方玩家，每次在自己的回合有1次机会，可选择自己牌库中的1张【基础】宝可梦（除「拥有规则的宝可梦」外），放于备战区。并重洗牌库。",
+      "formats": ["standard"]
+    },
+    {
+      "printId": 12785,
+      "setCode": "CSV2C",
+      "collectorNumber": "127/128",
+      "text": "双方玩家，每次在自己的回合有1次机会，可选择自己牌库中的1张【基础】宝可梦（除「拥有规则的宝可梦」外），放于备战区。并重洗牌库。",
+      "formats": ["era-csv3c"]
     }
   ],
   "definition": {

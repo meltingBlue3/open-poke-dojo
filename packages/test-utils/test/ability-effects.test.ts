@@ -20,6 +20,7 @@ import {
   cold,
   config,
   cycle,
+  evolve,
   pass,
   ref,
   use,
@@ -276,4 +277,151 @@ it("only hand-to-bench entry offers a bounded optional allocation, never placeme
   expect(act(noBench, { kind: "play", card: ref(noBench, 209) }).next.type).toBe("action");
   const one = opening(c, [], [1]);
   expect(currentPrompt(act(one, { kind: "play", card: ref(one, 209) })).total).toBe(1);
+});
+
+it("requires a payable hand cost and a nonempty deck for a manual draw, without staging the host", () => {
+  const prepare = (energy: boolean, filtered: boolean, drain = false) => {
+    const c = config(
+      [209, 30016, 881, 881, 881, 881, energy ? 5 : 9100],
+      [209],
+      [],
+      [{ kind: "draw_cards", count: 46 }],
+    );
+    c.decks.A[13] = 9100;
+    ability(c, 209, [
+      { kind: "pay_discard_cost", count: 1, ...(filtered ? { filter: "energy" as const } : {}) },
+      { kind: "draw_cards", count: 2 },
+    ]);
+    const s = opening(c);
+    return drain ? use(s) : s;
+  };
+  expect(canUse(prepare(false, true))).toEqual([]);
+  expect(canUse(prepare(true, true, true))).toEqual([]);
+  const start = prepare(true, true);
+  const pay = cold(invoke(start));
+  expect(currentPrompt(pay).options).toEqual([ref(start, 5)]);
+  expect(
+    advanceMatch(pay, command(pay, "A", { kind: "select_cards", cards: [ref(pay, 881)] })).status,
+  ).toBe("rejected");
+  const done = cold(answer(pay, { kind: "select_cards", cards: [ref(pay, 5)] }));
+  expect(canUse(done)).toEqual([]);
+  expect(done.players.A.discard).toEqual([start.players.A.hand[5]]);
+  expect(done.players.A.hand.slice(-2)).toEqual(start.players.A.deck.slice(0, 2));
+  expect(done.staging).toHaveLength(0);
+  expect(done.events.some((e) => e.type === "trainerUsed")).toBe(false);
+  expect(canUse(cycle(done))).toHaveLength(1);
+  const any = prepare(false, false);
+  expect(currentPrompt(invoke(any)).options).toHaveLength(any.players.A.hand.length);
+});
+
+it("assigns distinct basic Energy types one by one without consuming the turn attachment", () => {
+  const c = config([209, 9100], [209], [Array.from({ length: 44 }, (_, i) => i)]);
+  c.decks.A.splice(14, 4, 5, 5, 3, 30002);
+  ability(c, 209, [
+    { kind: "attach_deck_energy", max: 2, distinctAttributes: true },
+    { kind: "shuffle_deck" },
+  ]);
+  const pending = cold(invoke(opening(c, [1])));
+  const refs = currentPrompt(pending).options.map(String);
+  expect(refs).toHaveLength(45);
+  expect(
+    advanceMatch(pending, command(pending, "A", { kind: "select_cards", cards: refs.slice(0, 2) }))
+      .status,
+  ).toBe("rejected");
+  const first = cold(answer(pending, { kind: "select_cards", cards: [refs[0]!, refs[2]!] }));
+  const second = cold(target(first, 1));
+  for (const [state, energyPrint] of [
+    [first, 5],
+    [second, 3],
+  ] as const) {
+    expect(readMatch(state, { role: "player", seat: "A" })).toMatchObject({
+      promptMeta: { energyPrint },
+    });
+    for (const o of [
+      { role: "player", seat: "B" },
+      { role: "spectator" },
+      { role: "public_replay" },
+    ] as const)
+      expect(readMatch(state, o)).toMatchObject({ prompt: null, promptMeta: null });
+  }
+  const done = cold(target(second, 0));
+  expect(done.players.A.bench[0]!.attachments[0]?.card).toBe(pending.players.A.deck[0]);
+  expect(active(done).attachments[0]?.card).toBe(pending.players.A.deck[2]);
+  expect(done.players.A.attached).toBe(false);
+  expect(done.players.A.deckEpoch).toBe(2);
+});
+
+it("reveals only the top two to the controller, attaching any basic Energies and drawing all others", () => {
+  const c = config([209, 9100]);
+  c.decks.A.splice(14, 3, 5, 881, 3);
+  ability(c, 209, [{ kind: "attach_deck_energy", max: 2, lookTop: 2 }]);
+  const pending = invoke(opening(c, [1]));
+  const p = currentPrompt(pending);
+  expect(p.candidates?.map((x) => x.print)).toEqual([5, 881]);
+  expect(p.options).toHaveLength(1);
+  const both = cold(answer(pending, { kind: "select_cards", cards: [] }));
+  expect(both.players.A.hand.slice(-2)).toEqual(pending.players.A.deck.slice(0, 2));
+  const mid = cold(answer(pending, { kind: "select_cards", cards: p.options.map(String) }));
+  const done = cold(target(mid, 1));
+  expect(done.players.A.hand.at(-1)).toBe(pending.players.A.deck[1]);
+  expect(done.players.A.deck).toEqual(pending.players.A.deck.slice(2));
+  expect(done.players.A.deckEpoch).toBe(1);
+  expect(readMatch(done, { role: "player", seat: "B" })).toMatchObject({
+    players: { A: { hand: null } },
+  });
+});
+
+it("ends the turn after a typed Energy search and shuffle, including a declined search", () => {
+  for (const take of [true, false]) {
+    const c = config([209], [209], [Array.from({ length: take ? 45 : 46 }, (_, i) => i)]);
+    c.decks.A[14] = 5;
+    ability(
+      c,
+      209,
+      [{ kind: "attach_deck_energy", max: 1, attribute: 5 }, { kind: "shuffle_deck" }],
+      { endTurn: true },
+    );
+    const pending = invoke(opening(c));
+    const choice = answer(pending, {
+      kind: "select_cards",
+      cards: take ? currentPrompt(pending).options.map(String) : [],
+    });
+    const done = cold(take ? target(choice) : choice);
+    expect(done.current).toBe("B");
+    expect(done.players.A.deckEpoch).toBe(2);
+    expect(done.progress.ending).toBe("ability");
+    expect(active(done).attachments).toHaveLength(Number(take));
+  }
+});
+
+it("shuffles an entire benched host into the deck, with every Form and Attachment", () => {
+  const c = config([209, 31029, 12713, 5, 30021], [209], [Array.from({ length: 49 }, (_, i) => i)]);
+  ability(c, 12713, [{ kind: "shuffle_source" }], { position: "bench" });
+  const ready = evolve(cycle(attach(opening(c, [1]), 5, 1)), 12713, 1);
+  const before = act(ready, { kind: "tool", card: ref(ready, 30021), target: 1 });
+  const host = before.players.A.bench[0]!;
+  expect(canUse(before)).toHaveLength(1);
+  const done = cold(invoke(before, 1));
+  expect(done.players.A.bench).toEqual([]);
+  expect(done.players.A.deck.slice(-4)).toEqual([
+    ...host.layers.map((x) => x.card),
+    ...host.attachments.map((x) => x.card),
+  ]);
+  expect(done.players.A.discard).toEqual([]);
+  expect(done.players.A.deckEpoch).toBe(2);
+});
+it("shuffles an attacking host away at A5 and promotes only at the checkpoint", () => {
+  const c = config([209, 9100, 5], [9100], [Array.from({ length: 47 }, (_, i) => i)]);
+  const d = lookup(c.content, 209);
+  if (d.category !== "pokemon") throw Error("host");
+  d.attacks = [
+    { id: "return", name: "回转", cost: [5], damage: 20, a5Effect: [{ kind: "shuffle_source" }] },
+  ];
+  const ready = cycle(attach(opening(c, [1]), 5));
+  const mid = cold(attack(ready, "return"));
+  expect(active(mid, "B").damageCounters).toBe(2);
+  expect(mid.players.A.active).toBeNull();
+  expect(mid.players.A.deck).toContain(active(ready).layers[0]!.card);
+  expect(currentPrompt(mid)).toMatchObject({ kind: "promote", seat: "A" });
+  expect(cold(answer(mid, { kind: "promote", bench: 0 })).current).toBe("B");
 });

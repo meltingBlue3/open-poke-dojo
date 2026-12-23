@@ -529,7 +529,11 @@ export function describePeekSummary(
   if (prompt.kind === "select_cards") {
     const max = prompt.exact ?? prompt.max;
     if (prompt.zone === "hand") return `选择手牌 · 已选 ${selectedCount}/${max}`;
-    if (prompt.filterDesc === "look_top") return `查看牌库顶 · 已选 ${selectedCount}/${max}`;
+    if (prompt.filterDesc?.startsWith("look_") || prompt.filterDesc === "attach_top_energy")
+      return `查看牌库顶 · 已选 ${selectedCount}/${max}`;
+    if (prompt.zone === "prizes") return `查看奖赏卡 · 已选 ${selectedCount}/${max}`;
+    if (prompt.zone === "field") return `选择场上的卡牌 · 已选 ${selectedCount}/${max}`;
+    if (prompt.zone === "attachment") return `弃置附着能量 · 已选 ${selectedCount} 张`;
     if (prompt.zone === "discard") return `弃牌区选择 · 已选 ${selectedCount}/${max}`;
     return `检索卡牌 · 已选 ${selectedCount}/${max}`;
   }
@@ -632,14 +636,20 @@ export function describeBoardPromptTitle(
         return `${prefix}点击己方 1 只高亮宝可梦放回手牌`;
       case "place_counter":
         return `${prefix}点击对手 1 只高亮宝可梦放置伤害指示物`;
-      case "attach_energy":
-        return prefix + "点击己方高亮宝可梦附着能量";
+      case "attach_energy": {
+        const print = envelope.view.promptMeta?.energyPrint;
+        return print
+          ? `为己方宝可梦附着${catalog[print]?.name ?? "能量"}`
+          : prefix + "点击己方高亮宝可梦附着能量";
+      }
       case "damage_target":
         return `${prefix}点击对手 1 只高亮宝可梦承受招式伤害`;
       case "counter_source":
         return `${prefix || "亢奋脑力："}（1/3）点击己方 1 只带伤宝可梦作为移出来源`;
       case "counter_target":
         return `${prefix || "亢奋脑力："}（2/3）点击对手 1 只宝可梦作为接收目标`;
+      case "counter_target_all":
+        return `${prefix}选择对手 1 只宝可梦接收伤害指示物`;
       default:
         return `${prefix}点击棋盘上高亮的宝可梦作为目标`;
     }

@@ -2804,6 +2804,22 @@
 .look-top-panel.mobile {
   padding: 16px;
 }
+.look-top-panel.multi {
+  width: min(94vw, 800px);
+  max-height: 88dvh;
+  overflow-y: auto;
+}
+.look-top-panel.multi .look-top-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(112px, 28%), 1fr));
+  gap: 12px;
+}
+.look-top-panel.multi .search-card-tile {
+  width: 100%;
+}
+.look-top-panel.multi .look-top-tag {
+  padding-inline: 3px;
+}
 .copy-attack-dialog {
   width: min(94vw, 600px);
   max-height: 88dvh;
@@ -2971,6 +2987,13 @@
   font-size: 12px;
   color: var(--ink2);
   margin-top: 2px;
+}
+.prompt-card-caption {
+  text-align: center;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--navy);
 }
 .prompt-search-body {
   padding: 14px 18px 18px;

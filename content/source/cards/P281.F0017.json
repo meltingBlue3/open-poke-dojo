@@ -1,0 +1,58 @@
+{
+  "formats": ["era-csv3c"],
+  "prints": [
+    {
+      "printId": 10964,
+      "setCode": "CS6.5C",
+      "collectorNumber": "030/072",
+      "slotText": {
+        "F0017": "在自己的回合，如果将自己的1张手牌放于弃牌区的话，则可使用1次。从自己牌库上方抽取2张卡牌。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "P281.F0017",
+    "definitionId": "P281.F0017.v1",
+    "name": "奇鲁莉安",
+    "category": "pokemon",
+    "basic": false,
+    "stage": "stage1",
+    "evolvesFrom": "拉鲁拉丝",
+    "hp": 80,
+    "attribute": 5,
+    "weakness": {
+      "attribute": 8,
+      "factor": 2
+    },
+    "resistance": null,
+    "retreat": 2,
+    "abilities": [
+      {
+        "id": "F0017",
+        "name": "精炼",
+        "quota": "entity",
+        "activation": {
+          "trigger": "manual",
+          "effect": [
+            {
+              "kind": "pay_discard_cost",
+              "count": 1
+            },
+            {
+              "kind": "draw_cards",
+              "count": 2
+            }
+          ]
+        }
+      }
+    ],
+    "attacks": [
+      {
+        "id": "D1281",
+        "name": "巴掌",
+        "cost": [5, 11],
+        "damage": 30
+      }
+    ]
+  }
+}

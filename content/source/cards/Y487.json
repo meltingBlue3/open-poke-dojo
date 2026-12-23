@@ -1,10 +1,12 @@
 {
+  "formats": ["standard", "era-csv3c"],
   "prints": [
     {
       "printId": 9432,
       "setCode": "CS5DC",
       "collectorNumber": "157/153",
-      "text": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。"
+      "text": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。",
+      "formats": ["standard"]
     },
     {
       "printId": 21845,

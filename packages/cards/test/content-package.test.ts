@@ -58,7 +58,7 @@ test("a prize-based discount references a native attack of this form", () => {
   expect(readPackage(buildPackage(input, sha), sha).content.definitions.eevee).toBeDefined();
 });
 
-test("active effects require a supported trigger, explicit usage and cost-free bounded work", () => {
+test("active effects require a supported trigger, explicit usage and bounded work without nested costs", () => {
   const look = { kind: "look_top", count: 2 };
   const activation = { trigger: "manual", effect: [look] };
   const valid = { id: "look", name: "查看", quota: "entity", activation };
@@ -106,7 +106,11 @@ test("rejects ambiguous private limits, invalid discard filters, and impossible 
     { kind: "search_deck", buckets: ["trainer", "item"] },
     { kind: "search_deck", buckets: ["item"], max: 2 },
     { kind: "search_deck", buckets: ["energy"], filter: "basic_energy" },
-    { kind: "search_deck", filter: "pokemon", max: 1, maxHp: 70 },
+    { kind: "search_deck", filter: "energy", max: 1, maxHp: 70 },
+    { kind: "search_deck", filter: "bench_named", max: 2 },
+    { kind: "search_deck", filter: "basic_pokemon_or_energy", max: 1 },
+    { kind: "look_top", count: 2, pickCount: 3 },
+    { kind: "look_top", count: 2, remainderDestination: "hand" },
     { kind: "recover_discard", filters: [], destination: "hand", max: 1 },
     { kind: "recover_discard", filters: ["pokemon"], destination: "bench", max: 3 },
     { kind: "draw_cards", count: { whenRemaining: 7, then: 8, otherwise: 6 } },

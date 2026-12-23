@@ -60,6 +60,17 @@ export default defineConfig({
   ],
   webServer: [
     {
+      command: "node e2e/csv3c-server.mjs",
+      url: "http://127.0.0.1:3102/api/health",
+      timeout: 60000,
+    },
+    {
+      command: "pnpm exec vite --host 127.0.0.1 --port 4175 --strictPort",
+      url: "http://127.0.0.1:4175",
+      env: { VITE_PROXY_TARGET: "http://127.0.0.1:3102" },
+      timeout: 60000,
+    },
+    {
       command: "node ../server/dist/main.js",
       url: "http://127.0.0.1:3002/api/health",
       env: {

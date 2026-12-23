@@ -1,4 +1,5 @@
 {
+  "formats": ["standard", "era-csv3c"],
   "prints": [
     {
       "printId": 16129,

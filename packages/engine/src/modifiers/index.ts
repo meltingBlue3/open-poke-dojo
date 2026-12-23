@@ -43,6 +43,7 @@ export interface ActiveModifier {
     ruleBox?: boolean;
     excludeTrait?: RuleTag;
     excludeSlotId?: string;
+    attackSlotId?: string;
     pokemonType?: Energy;
     sourceSlotId?: string;
   };
@@ -118,6 +119,7 @@ export function values(
       const f = m.filter;
       if (!f) return true;
       if (f.excludeSlotId && slot === f.excludeSlotId) return false;
+      if (f.attackSlotId && f.attackSlotId !== slot) return false;
       if (
         f.sourceSlotId &&
         !board(s.players[m.owner]).some(
@@ -160,8 +162,16 @@ export function queryEffectiveRetreat(s: S, e: E) {
   return Math.max(0, d.retreat + delta(s, e, "retreat_delta") - reduction);
 }
 export function queryEffectiveAttackCost(s: S, e: E, move: AttackSlotDefinition) {
-  if (!queryEffectiveAbilities(s, e).some((a) => a.reduceColorlessByOpponentPrizes === move.id))
-    return move.cost;
+  const abilities = queryEffectiveAbilities(s, e);
+  if (
+    abilities.some(
+      (a) =>
+        a.waiveAttackCost &&
+        s.players[ownerOf(s, e)].lostZone.length >= a.waiveAttackCost.minLostZone,
+    )
+  )
+    return [];
+  if (!abilities.some((a) => a.reduceColorlessByOpponentPrizes === move.id)) return move.cost;
   const opponent = other(ownerOf(s, e));
   let reduction = s.events.filter(
     (event) => event.type === "prize" && event.seat === opponent,
@@ -230,6 +240,14 @@ export function attackBaseDamage(
   const seat = ownerOf(s, user);
   const opponent = s.players[other(seat)];
   switch (bonus.kind) {
+    case "own_stadium":
+      return move.damage + (s.stadium?.owner === seat ? bonus.damage : 0);
+    case "self_energy":
+      return (
+        move.damage +
+        bonus.per *
+          queryEffectiveEnergyUnits(s, user).filter((unit) => unit.includes(bonus.attribute)).length
+      );
     case "self_counters":
       return move.damage + bonus.per * user.damageCounters;
     case "both_benches":

@@ -1,7 +1,7 @@
 ---
 owner: card-data
 status: active
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-23
 ---
 
 # 单卡编制与两套卡组验收
@@ -34,6 +34,13 @@ last_reviewed: 2026-12-22
 手牌进化触发用 `hand_evolution`，从牌库进化不触发。`attach_deck_energy` 先私下选基本能量，再逐张选择符合名称前缀的己方宿主，不占手动附能额度。用 `benchDamage` 在 A4 追加一个备战伤害对象，分别计算防止与昏厥。检查时的特性读取双方当时有效的特性。见[玛俐卡组回归](../../tools/card-content/test/batch-d.test.ts)。
 
 铁包袱「强力吹风机」在对手无备战时不能发动。换位受阻时不弃置来源，以 `dependent` 关联前一步。参考[日方官方问答（跨区旁证）](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E3%83%86%E3%83%84%E3%83%8E%E3%83%84%E3%83%84%E3%83%9F&regulation_faq_main_item1=all)。
+
+## 放逐区、奖赏互换与多目标结算
+
+- 放逐区门槛用 `minLostZone` 表达；`look_top` 支持指定选牌张数与剩余牌去向（沉底、洗回牌库或放逐区），`remove_field_card` 要求场上存在合法道具或竞技场并将目标移入拥有者的放逐区。带手牌费用的主动特性按相同前置费用口径校验，见[放逐区回归](../../packages/test-utils/test/lost-zone.test.ts)。
+- 公开弃牌区按类分别限额回收用 `recover_discard` 分桶上限；`exchange_prize` 查看己方全部反面奖赏卡，选基础宝可梦展示入手并将使用中的牌反面换入奖赏区后重洗（无目标或选零时仅重洗并正常弃置），须通过四视角隐藏信息不可区分测试，见[奖赏互换回归](../../packages/test-utils/test/prize-exchange.test.ts)。
+- 双方换位由对手先选，基础限定换位在换位后仅回复被换下的原战斗宝可梦；`return_to_deck` 将对象及全部附着卡洗回牌库并在状态检查点补位；备战缩容竞技场替换普通竞技场时，由新竞技场持有者先弃置超限备战，见[CSV3C 实包回归](../../tools/card-content/test/csv3c.test.ts)。
+- 多目标招式在全部目标选定后再同时结算伤害，按有效能量单位选择弃能并拒绝超额弃牌；备战防伤仅阻挡对手招式伤害，不阻挡己方自伤与伤害指示物；单招封锁在目标回合结束、退回备战或进化时解除。克雷色利亚「月光逆动」遇到效果防护时仍先移除己方伤害指示物但不放到对手身上，参考[日方官方问答（跨区旁证）](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E3%83%A0%E3%83%BC%E3%83%B3%E3%83%A9%E3%82%A4%E3%83%88%E3%83%AA%E3%83%90%E3%83%BC%E3%82%B9&regulation_faq_main_item1=all)。
 
 ## 持续效果
 

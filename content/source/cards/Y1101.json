@@ -1,0 +1,64 @@
+{
+  "formats": ["era-csv3c"],
+  "prints": [
+    {
+      "printId": 10415,
+      "setCode": "CS6bC",
+      "collectorNumber": "112/131",
+      "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E3065": "如果场上有自己的竞技场的话，则追加造成80点伤害。",
+        "F0745": "如果这只宝可梦在备战区的话，则在自己的回合可以使用1次。将这只宝可梦，以及放于其身上的所有卡牌，放回自己的牌库并重洗牌库。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y1101",
+    "definitionId": "Y1101.v1",
+    "name": "大比鸟V",
+    "category": "pokemon",
+    "ruleTags": ["V"],
+    "prizes": 2,
+    "basic": true,
+    "stage": "basic",
+    "hp": 210,
+    "attribute": 11,
+    "weakness": {
+      "attribute": 4,
+      "factor": 2
+    },
+    "resistance": {
+      "attribute": 6,
+      "amount": 30
+    },
+    "retreat": 1,
+    "abilities": [
+      {
+        "id": "F0745",
+        "name": "消失之翼",
+        "quota": "entity",
+        "activation": {
+          "trigger": "manual",
+          "position": "bench",
+          "effect": [
+            {
+              "kind": "shuffle_source"
+            }
+          ]
+        }
+      }
+    ],
+    "attacks": [
+      {
+        "id": "E3065",
+        "name": "乘风飞翔",
+        "cost": [11, 11, 11],
+        "damage": 80,
+        "damageBonus": {
+          "kind": "own_stadium",
+          "damage": 80
+        }
+      }
+    ]
+  }
+}

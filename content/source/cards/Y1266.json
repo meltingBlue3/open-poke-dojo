@@ -1,0 +1,22 @@
+{
+  "formats": ["era-csv3c"],
+  "prints": [
+    {
+      "printId": 12786,
+      "setCode": "CSV2C",
+      "collectorNumber": "128/128",
+      "text": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【无】能量。\n\n如果自己的剩余奖赏卡张数，比对手的剩余奖赏卡张数多的话，则这张卡牌，只要被附着于进化宝可梦身上（除「拥有规则的宝可梦」外），就被视作3个所有属性的能量。"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y1266",
+    "definitionId": "N0013",
+    "name": "逆转能量",
+    "category": "energy",
+    "basic": false,
+    "energyProfile": {
+      "units": [[11]],
+      "text": "reversal"
+    }
+  }
+}

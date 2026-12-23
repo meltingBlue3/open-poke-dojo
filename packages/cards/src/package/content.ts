@@ -182,7 +182,8 @@ function compile(body: Body) {
       if (ability.activation) checkEffectWork(ability.activation.effect);
     }
     for (const attack of attacks) if (attack.a5Effect) checkEffectWork(attack.a5Effect);
-    if (d.category === "trainer") checkEffectWork(d.effect);
+    if (d.category === "trainer")
+      checkEffectWork(d.effect, d.subtype === "item" && !d.pairPlayCount);
     if (
       new Set(slots.map((slot) => slot.id)).size !== slots.length ||
       (mon && mon.basic !== ((mon.stage ?? "basic") === "basic")) ||

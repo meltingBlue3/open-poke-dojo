@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Decision, PlayerPrompt, SeatId } from "@open-poke-dojo/engine";
+import { fitsCardSelection } from "@open-poke-dojo/engine";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { useBattleSession } from "../services/battleSession";
 import { canPeekBoard, describePeekSummary, isBoardDirectPrompt } from "./battle/battleTypes";
@@ -128,7 +129,7 @@ export function BattlePromptModals({
       setSelectedStrings((prev) =>
         prev.includes(ref)
           ? prev.filter((x) => x !== ref)
-          : prev.length < maxAllowed
+          : fitsCardSelection(prompt, [...prev, ref], true)
             ? [...prev, ref]
             : prev,
       );
@@ -141,6 +142,11 @@ export function BattlePromptModals({
           ? prompt.candidates.map((c) => ({
               searchRef: c.searchRef,
               print: c.print,
+              caption: c.owner
+                ? `${c.owner === seat ? "我方" : "对手"} · ${c.host === undefined ? "竞技场" : c.host === 0 ? "战斗场" : "备战 " + c.host}`
+                : c.units
+                  ? `${c.units} 个能量`
+                  : "",
               fallbackLabel: `卡牌 #${c.print}`,
             }))
           : prompt.options.map((opt) => {
@@ -162,7 +168,7 @@ export function BattlePromptModals({
               };
             });
 
-    if (prompt.filterDesc === "look_top") {
+    if (prompt.filterDesc === "look_top" || prompt.filterDesc === "look_lost") {
       const sourcePrint = envelope.view.promptMeta?.sourcePrint;
       const sourceName = sourcePrint ? catalog[sourcePrint]?.name : undefined;
       return (
@@ -175,7 +181,7 @@ export function BattlePromptModals({
           dialogRef={dialogRef}
           selectedStrings={selectedStrings}
           peekButton={peekButton}
-          onSelectRef={(ref) => setSelectedStrings([ref])}
+          onSelectRef={maxAllowed === 1 ? (ref) => setSelectedStrings([ref]) : toggleRef}
           onZoomCard={setZoomCard}
           onSubmitDecision={onSubmitDecision}
         />

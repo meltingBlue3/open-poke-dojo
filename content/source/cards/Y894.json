@@ -1,0 +1,47 @@
+{
+  "formats": ["era-csv3c"],
+  "prints": [
+    {
+      "printId": 8287,
+      "setCode": "CS4.5C",
+      "collectorNumber": "038/063",
+      "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E2079": "这个招式的伤害，不计算对手的战斗宝可梦身上所附加的效果。",
+        "E1889": "给自己的所有备战宝可梦，也各造成20点伤害。[备战宝可梦不计算弱点、抗性。]"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y894",
+    "definitionId": "Y894.v1",
+    "name": "快龙V",
+    "category": "pokemon",
+    "ruleTags": ["V"],
+    "prizes": 2,
+    "basic": true,
+    "stage": "basic",
+    "hp": 230,
+    "attribute": 10,
+    "weakness": null,
+    "resistance": null,
+    "retreat": 3,
+    "abilities": [],
+    "attacks": [
+      {
+        "id": "E2079",
+        "name": "撕裂",
+        "cost": [11, 11],
+        "damage": 50,
+        "ignoreDefenderEffects": true
+      },
+      {
+        "id": "E1889",
+        "name": "巨龙强风",
+        "cost": [3, 3, 4],
+        "damage": 250,
+        "selfBenchDamage": 20
+      }
+    ]
+  }
+}

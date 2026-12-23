@@ -1,0 +1,59 @@
+{
+  "formats": ["era-csv3c"],
+  "prints": [
+    {
+      "printId": 7303,
+      "setCode": "CSDC",
+      "collectorNumber": "002/024",
+      "slotText": {
+        "F0151": "如果这只宝可梦在战斗场上的话，则在自己的回合可以使用1次。查看自己牌库上方6张卡牌。选择其中1张物品，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "P151",
+    "definitionId": "P151.v1",
+    "name": "梦幻",
+    "category": "pokemon",
+    "basic": true,
+    "stage": "basic",
+    "hp": 60,
+    "attribute": 5,
+    "weakness": {
+      "attribute": 7,
+      "factor": 2
+    },
+    "resistance": {
+      "attribute": 6,
+      "amount": 30
+    },
+    "retreat": 1,
+    "abilities": [
+      {
+        "id": "F0151",
+        "name": "神奇尾巴",
+        "quota": "entity",
+        "activation": {
+          "trigger": "manual",
+          "position": "active",
+          "effect": [
+            {
+              "kind": "look_top",
+              "count": 6,
+              "filter": "item",
+              "remainderDestination": "deck_shuffle"
+            }
+          ]
+        }
+      }
+    ],
+    "attacks": [
+      {
+        "id": "D0880",
+        "name": "精神射击",
+        "cost": [5, 11],
+        "damage": 30
+      }
+    ]
+  }
+}

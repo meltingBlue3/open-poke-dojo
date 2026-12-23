@@ -23,7 +23,7 @@ export type Task =
   | { kind: "second"; moves: string[] }
   | { kind: "switch"; seat: SeatId; move: string }
   | { kind: "copy_attack"; move: string }
-  | { kind: "damage_target"; move: string; base?: number }
+  | { kind: "damage_target"; move: string; base?: number; chosen?: number[] }
   | { kind: "damage"; move: string; target: InPlayEntityId }
   | { kind: "rps"; round: number; reward: "draw" | "protect" | "damage"; move?: string }
   | { kind: "loan" | "reroll" | "coins" | "effect" | "batch" | "h" | "dream" }
@@ -72,11 +72,11 @@ export interface Progress {
   rerolled?: boolean;
   failureMove?: string;
   supporter?: string;
-  ending?: "attack" | "supporter" | "pass";
+  ending?: "attack" | "supporter" | "ability" | "pass";
   interrupted?: Task;
   concealed?: { seat: SeatId; slots: number[]; handCount: number };
   bonusDepth?: number;
-  endTurn?: boolean;
+  endTurn?: boolean | "ability";
 }
 export function outcome(A: HandSign, B: HandSign) {
   return A === B

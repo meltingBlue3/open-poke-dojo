@@ -90,7 +90,12 @@ function answer(p: PlayerPrompt, random: Random, tactical: boolean): Decision {
     case "promote":
       return { kind, bench: nums[0]! };
     case "select_cards": {
-      if (!p.allowZero) return { kind, cards: strings.slice(0, p.max) };
+      if (p.requiredUnits) {
+        const units = (ref: string) => p.candidates!.find((c) => c.searchRef === ref)!.units!;
+        return { kind, cards: strings.sort((a, b) => units(b) - units(a)).slice(0, p.min) };
+      }
+      if (!p.allowZero && !p.candidates?.some((c) => c.bucket))
+        return { kind, cards: strings.slice(0, p.max) };
       const cards: string[] = [];
       for (const ref of strings) {
         if (cards.length === p.max) break;

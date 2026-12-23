@@ -4,7 +4,7 @@
 
 一个由玩家共建、为玩家服务的**非营利、开源**宝可梦集换式卡牌（PTCG）在线对战与练牌平台，致力于为训练家提供自由构筑、卡组测试、实战切磋与复盘交流的空间。_By Trainers, for Trainers._
 
-> **Stage 7.2 三套标准预组已可跨套对战。** 按[构建与试跑指南](docs/how-to/build-card-content.md)加载多龙巴鲁托 ex、沙奈朵 ex 与玛俐的长毛巨魔 ex 版本包，导入 tcg.mik.moe 卡表，或直接运行换边模拟与重演。完整阶段进度见[路线图](docs/reference/roadmap.md)。
+> **Stage 7.3 多赛制统一包已支持跨版本对战。** 按[构建与试跑指南](docs/how-to/build-card-content.md)加载统一版本包（含当前标准 3 套预组与 `CSV3C` 无畏太晶历史环境 2 套预组：沙奈朵 / Lost Zone Box），导入 tcg.mik.moe 卡表，或直接运行换边模拟与重演。完整阶段进度见[路线图](docs/reference/roadmap.md)。
 
 ## 快速开始
 

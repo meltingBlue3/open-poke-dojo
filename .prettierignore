@@ -7,3 +7,4 @@ coverage/
 pnpm-lock.yaml
 docs/specs/battle-rules/
 artifacts/
+.scratch/

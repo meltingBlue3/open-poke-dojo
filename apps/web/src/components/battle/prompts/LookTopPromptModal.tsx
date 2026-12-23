@@ -34,12 +34,13 @@ export function LookTopPromptModal({
   const minReq = prompt.exact ?? prompt.min ?? 0;
   const maxAllowed = prompt.exact ?? prompt.max;
   const validCount = selectedStrings.length >= minReq && selectedStrings.length <= maxAllowed;
-  const pickedRef = selectedStrings[0] ?? null;
+  const remainder = prompt.filterDesc === "look_lost" ? "放入放逐区" : "放回牌库底";
+  const extra = candidates.length > maxAllowed;
   const legalSet = new Set(prompt.options.map(String));
 
   const handleLookTopClick = (ref: string) => {
     if (!legalSet.has(ref)) return;
-    if (pickedRef === ref && maxAllowed === 1) {
+    if (selectedStrings.includes(ref) && maxAllowed === 1) {
       onSubmitDecision({ kind: "select_cards", cards: [ref] });
       return;
     }
@@ -57,7 +58,7 @@ export function LookTopPromptModal({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className={`prompt-card look-top-panel ${isMobile ? "mobile" : ""}`.trim()}
+        className={`prompt-card look-top-panel ${isMobile ? "mobile" : ""} ${candidates.length > 2 ? "multi" : ""}`.trim()}
       >
         <div className="prompt-modal-hd center">
           <h3 className="prompt-title">
@@ -65,12 +66,14 @@ export function LookTopPromptModal({
           </h3>
           {peekButton}
         </div>
-        <p className="prompt-subtitle">点选 1 张加入手牌，另一张将放回牌库底</p>
+        <p className="prompt-subtitle">
+          选择 {maxAllowed} 张加入手牌{extra && `，其余${remainder}`}
+        </p>
         <div className={`look-top-row ${isMobile ? "mobile" : ""}`.trim()}>
           {candidates.map((cand) => {
             const card = cand.print !== null ? catalog[cand.print] : undefined;
-            const picked = pickedRef === cand.searchRef;
-            const otherPicked = pickedRef !== null && !picked;
+            const picked = selectedStrings.includes(cand.searchRef);
+            const otherPicked = validCount && !picked;
             const legal = legalSet.has(cand.searchRef);
             return (
               <div key={cand.searchRef} className="look-top-item">
@@ -78,7 +81,7 @@ export function LookTopPromptModal({
                   <div className="search-card-tile">
                     <CardFace
                       card={card}
-                      width={isMobile ? 132 : 168}
+                      width={candidates.length > 2 ? "100%" : isMobile ? 132 : 168}
                       density="full"
                       playable={legal && !picked}
                       selected={picked}
@@ -108,7 +111,7 @@ export function LookTopPromptModal({
                 <span
                   className={`look-top-tag ${picked ? "picked" : otherPicked ? "bottom" : ""}`.trim()}
                 >
-                  {picked ? "加入手牌" : otherPicked ? "放回牌库底" : (card?.name ?? "")}
+                  {picked ? "加入手牌" : otherPicked ? remainder : (card?.name ?? "")}
                 </span>
               </div>
             );
@@ -121,7 +124,9 @@ export function LookTopPromptModal({
           onClick={() => onSubmitDecision({ kind: "select_cards", cards: selectedStrings })}
           className="prompt-primary-btn full"
         >
-          {validCount ? "确认加入手牌（其余放回牌库底）" : "请先点击选择 1 张卡牌"}
+          {validCount
+            ? "确认加入手牌" + (extra ? `（其余${remainder}）` : "")
+            : `已选 ${selectedStrings.length}/${maxAllowed} 张`}
         </button>
       </div>
     </div>

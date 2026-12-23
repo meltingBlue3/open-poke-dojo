@@ -1,0 +1,21 @@
+{
+  "formats": ["era-csv3c"],
+  "prints": [
+    {
+      "printId": 11005,
+      "setCode": "CS6.5C",
+      "collectorNumber": "071/072",
+      "text": "双方玩家可以放于备战区的宝可梦数量，变为4只。［关于变更备战宝可梦的数量的效果，优先执行数量更少的效果。］\n\n（当这张卡牌被放于场上时，备战区有5只以上宝可梦（包含5只）的玩家，将宝可梦放于弃牌区直到备战区宝可梦变为4只为止。放于弃牌区的动作由这张卡牌的持有者开始执行。）"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y1175",
+    "definitionId": "T0657",
+    "name": "崩塌的竞技场",
+    "category": "trainer",
+    "subtype": "stadium",
+    "requires": "none",
+    "effect": [],
+    "stadiumRule": "shrink"
+  }
+}

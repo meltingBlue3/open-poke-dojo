@@ -400,19 +400,20 @@ export function GenericPromptModal({
                 }
                 className="prompt-option-btn"
               >
-                {prompt.reason === "blind_hand"
-                  ? "手牌 " + (idx + 1)
-                  : prompt.reason === "optional_energy"
-                    ? idx
-                      ? "发动特性"
-                      : "不发动"
-                    : prompt.reason === "counter_count"
-                      ? `移动 ${opt} 个`
-                      : String(opt) === "decline"
-                        ? "不发动 / 保持原状"
-                        : String(opt) === "reroll"
-                          ? "发动重掷"
-                          : `选项 ${idx + 1}（${String(opt)}）`}
+                {prompt.attackNames?.[idx] ??
+                  (prompt.reason === "blind_hand"
+                    ? "手牌 " + (idx + 1)
+                    : prompt.reason === "optional_energy" || prompt.reason === "optional_search"
+                      ? idx
+                        ? "发动特性"
+                        : "不发动"
+                      : prompt.reason === "counter_count"
+                        ? `移动 ${opt} 个`
+                        : String(opt) === "decline"
+                          ? "不发动 / 保持原状"
+                          : String(opt) === "reroll"
+                            ? "发动重掷"
+                            : `选项 ${idx + 1}（${String(opt)}）`)}
               </button>
             ))}
           </div>

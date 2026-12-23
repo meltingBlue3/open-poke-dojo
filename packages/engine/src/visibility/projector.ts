@@ -105,6 +105,7 @@ export function project(s: MatchState, o: ObserverRole) {
   // Presentation-only prompt context lives on promptMeta so view.prompt matches the persisted prompt.
   type PromptMeta = {
     sourcePrint?: number;
+    energyPrint?: number;
     targetSeat?: SeatId;
     reason?: string;
     transferFrom?: number;
@@ -125,6 +126,10 @@ export function project(s: MatchState, o: ObserverRole) {
       meta.sourcePrint = print(frame.sourceCards[0]);
     }
     if (prompt.kind === "select_target" && step && frame) {
+      if (prompt.reason === "attach_energy" && frame.pendingEnergy && seat === frame.controller) {
+        const { cards, next } = frame.pendingEnergy;
+        meta.energyPrint = print(cards[next]!);
+      }
       if (prompt.targetSeat) meta.targetSeat = prompt.targetSeat;
       else if (step.kind === "return_pokemon") meta.targetSeat = frame.controller;
       else if (step.kind === "switch_active")

@@ -1,7 +1,9 @@
 import type { Mutation } from "./mutate.js";
 import { checkpoint } from "../checkpoints/knockout.js";
 import { endTurn } from "../lifecycle/turn.js";
-import { other } from "../domain/content.js";
+import { isHandCost, other } from "../domain/content.js";
+import { fieldCards } from "../choices/filters.js";
+import { attacks } from "../modifiers/index.js";
 import { effectPrompt, owner } from "../choices/effect.js";
 import { field, has, Unresolved, energyIndices } from "../modifiers/rules.js";
 import {
@@ -84,9 +86,67 @@ export function resolve(m: Mutation, answer?: Decision) {
       m.pushFrame(nodes, f.sourceCards, "parent", target);
     }
     switch (n.kind) {
+      case "lock_attack": {
+        if (d?.kind !== "choose_option") {
+          m.complete(result(0));
+          break;
+        }
+        const active = s.players[other(seat)].active!;
+        const move = attacks(s, active)[d.option]!;
+        const before = s.modifiers.length;
+        m.modify({
+          kind: "modifier",
+          side: "opponent",
+          modifier: {
+            kind: "cannot_attack",
+            scope: "entity",
+            duration: "until_end_of_opponent_next_turn",
+            filter: { attackSlotId: move.id },
+            value: 1,
+          },
+        });
+        m.complete(
+          result(s.modifiers.length - before, {
+            blocked: s.modifiers.length === before,
+            selectedTargets: [active.id],
+          }),
+        );
+        break;
+      }
+      case "discard_energy_units": {
+        if (!prompt) {
+          m.complete(result(0));
+          break;
+        }
+        if (d?.kind !== "select_cards") throw Error("energy discard required");
+        const indices = d.cards.map((ref) => Number(ref.split("-").at(-1))).sort((a, b) => b - a);
+        const cards = indices.map((i) => p.active!.attachments[i]!.card);
+        for (const i of indices) m.detach(p.active!, i);
+        m.complete(result(cards.length, { selectedCards: cards }));
+        break;
+      }
+      case "exchange_prize": {
+        if (!prompt) {
+          m.complete(result(0));
+          break;
+        }
+        if (d?.kind !== "select_cards") throw Error("prize selection required");
+        const index = prompt.candidates!.findIndex((c) => c.searchRef === d.cards[0]);
+        m.exchangePrize(index);
+        m.complete(result(d.cards.length));
+        break;
+      }
+      case "remove_field_card": {
+        const index = d?.kind === "select_cards" ? prompt!.options.indexOf(d.cards[0]!) : 0;
+        const target = fieldCards(s, n)[index];
+        if (target) m.removeFieldCard(target, n.destination);
+        m.complete(result(Number(!!target)));
+        break;
+      }
+      case "shuffle_source":
       case "discard_source": {
         const source = board(p).find((e) => top(e) === f.sourceCards[0]);
-        if (source) m.remove(seat, source);
+        if (source) m.remove(seat, source, n.kind === "shuffle_source" ? "deck" : "discard");
         m.complete(result(Number(!!source)));
         break;
       }
@@ -105,10 +165,16 @@ export function resolve(m: Mutation, answer?: Decision) {
             (ref) => p.deck[prompt!.candidates!.findIndex((c) => c.searchRef === ref)]!,
           );
           if (ids.length) m.prepareEnergy(ids);
-          else m.complete(result(0));
+          else {
+            const drawn = n.lookTop ? m.takeRemainingTop(n.lookTop) : 0;
+            m.complete(result(drawn));
+          }
         } else if (d?.kind === "select_target") {
           const attached = m.attachNextEnergy(Number(d.target.split("-").at(-1)));
-          if (attached) m.complete(result(attached.length, { selectedCards: attached }));
+          if (attached) {
+            const drawn = n.lookTop ? m.takeRemainingTop(n.lookTop - attached.length) : 0;
+            m.complete(result(attached.length + drawn, { selectedCards: attached }));
+          }
         } else throw Error("energy selection required");
         break;
       }
@@ -264,6 +330,7 @@ export function resolve(m: Mutation, answer?: Decision) {
       case "select_cards":
       case "look_top":
       case "pay_discard_cost":
+      case "pay_lost_zone_cost":
       case "search_deck":
       case "bench_from_discard":
       case "evolve_bench":
@@ -272,9 +339,17 @@ export function resolve(m: Mutation, answer?: Decision) {
           m.complete(result(0, { selectedCards: [] }));
           break;
         }
-        if (d?.kind !== "select_cards" || !prompt?.zone) throw Error("selection required");
+        if (
+          d?.kind !== "select_cards" ||
+          !prompt?.zone ||
+          prompt.zone === "field" ||
+          prompt.zone === "prizes" ||
+          prompt.zone === "attachment"
+        )
+          throw Error("selection required");
         const { zone, candidates, options } = prompt;
-        const pool = zone === "bench" ? p.bench.map(top) : p[zone];
+        const pool =
+          zone === "bench" ? p.bench.map(top) : s.players[prompt.targetSeat ?? seat][zone];
         const refs =
           zone === "hand" ? handRefs(s, seat) : (candidates?.map((c) => c.searchRef) ?? options);
         const cards = d.cards.map((r) => pool[refs.indexOf(r)]!);
@@ -283,31 +358,30 @@ export function resolve(m: Mutation, answer?: Decision) {
           if (evolved) m.complete(result(evolved.selectedCards.length, evolved));
           break;
         }
-        if (n.kind === "bench_from_discard") m.take(cards, true, "discard");
-        if (n.kind === "look_top") {
-          if (n.filter) {
-            m.reveal(cards);
-            m.take(cards, false);
-          } else m.takeFromTop(cards[0]!, n.count);
-        }
+        if (n.kind === "bench_from_discard") m.take(cards, n, prompt.targetSeat ?? seat);
+        if (n.kind === "look_top") m.takeFromTop(cards, n);
         if (n.kind === "recover_discard") {
           m.reveal(cards);
           m.recover(cards, n.destination);
         }
         if (n.kind === "search_deck") {
           if (n.reveal) m.reveal(cards);
-          m.take(cards, n.filter === "bench_basic");
+          m.take(cards, n);
         }
-        if (n.kind === "pay_discard_cost") {
-          m.discard(cards, true);
-          if (f.returnTarget === "M" && f.nodes[f.stepIndex + 1]?.kind !== "pay_discard_cost")
+        if (isHandCost(n)) {
+          m.discard(cards, true, n.kind === "pay_lost_zone_cost");
+          if (
+            f.returnTarget === "M" &&
+            !isHandCost(f.nodes[f.stepIndex + 1]) &&
+            p.hand.includes(f.sourceCards[0]!)
+          )
             m.stageTrainer();
         }
         m.complete(
           result(cards.length, {
             selectedCards: cards,
             ...(n.kind === "select_cards" ? { executed: false, visibleChange: false } : {}),
-            ...(n.kind === "pay_discard_cost" ? { paidCards: cards, executed: false } : {}),
+            ...(isHandCost(n) ? { paidCards: cards, executed: false } : {}),
           }),
         );
         break;
@@ -385,21 +459,33 @@ export function resolve(m: Mutation, answer?: Decision) {
             : definition(s, f.sourceCards[0]!).category === "pokemon"
               ? "ability"
               : "trainer",
+          n.healOutgoing,
         );
         m.complete(result(Number(ok), { blocked: !ok, selectedTargets: [id] }));
         break;
       }
       case "allocate_damage_counters": {
         const a = other(seat),
-          bench = s.players[a].bench;
+          recipients = n.zone === "board" ? board(s.players[a]) : s.players[a].bench;
         const allocations = d?.kind === "allocate_counters" ? d.allocations : [];
-        const count = allocations.reduce((sum, x, i) => sum + m.placeCounters(a, bench[i]!, x), 0);
+        const count = allocations.reduce(
+          (sum, x, i) => sum + m.placeCounters(a, recipients[i]!, x),
+          0,
+        );
         m.complete(
           result(count, {
             blocked: count < allocations.reduce((a, b) => a + b, 0),
-            selectedTargets: bench.filter((_, i) => allocations[i]).map((e) => e.id),
+            selectedTargets: recipients.filter((_, i) => allocations[i]).map((e) => e.id),
           }),
         );
+        break;
+      }
+      case "move_counters_from_each": {
+        if (d?.kind === "select_target") {
+          const target = board(s.players[other(seat)])[Number(d.target.split("-").at(-1))]!;
+          const { count, blocked } = m.moveCountersFromEach(target, n.max);
+          m.complete(result(count, { selectedTargets: [target.id], blocked }));
+        } else m.complete(result(0));
         break;
       }
       case "move_counters": {

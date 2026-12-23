@@ -1,0 +1,29 @@
+{
+  "formats": ["era-csv3c"],
+  "prints": [
+    {
+      "printId": 11000,
+      "setCode": "CS6.5C",
+      "collectorNumber": "066/072",
+      "text": "身上放有这张卡牌的「宝可梦V」，可以使用这个【VSTAR】力量。 \n\n[特性] 星耀炼金术\n在自己的回合可以使用。选择自己牌库中任意1张卡牌，加入手牌。并重洗牌库。[对战中，己方的【VSTAR】力量只能使用1次。]",
+      "slotText": {
+        "T0548": "在自己的回合可以使用。选择自己牌库中任意1张卡牌，加入手牌。并重洗牌库。[对战中，己方的【VSTAR】力量只能使用1次。]"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y1172",
+    "definitionId": "T0548",
+    "name": "森林封印石",
+    "category": "trainer",
+    "subtype": "pokemon_tool",
+    "requires": "none",
+    "effect": [],
+    "grant": {
+      "id": "T0548",
+      "name": "星耀炼金术",
+      "mechanic": "search",
+      "powerKind": "vstar"
+    }
+  }
+}

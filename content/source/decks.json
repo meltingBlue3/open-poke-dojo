@@ -1,6 +1,20 @@
 {
-  "version": "cn-standard-7.2-d",
-  "format": "standard",
+  "version": "cn-multi-7.3-a",
+  "formats": [
+    {
+      "id": "standard",
+      "name": "标准赛制",
+      "shortName": "标准"
+    },
+    {
+      "id": "era-csv3c",
+      "name": "无畏太晶 (CSV3C)",
+      "shortName": "CSV3C 无畏太晶",
+      "eraId": "CSV3C",
+      "startsOn": "2025-05-16",
+      "legalMarks": ["E", "F", "G"]
+    }
+  ],
   "presets": [
     {
       "id": "dragapult-ex",
@@ -363,6 +377,246 @@
         {
           "printId": 21851,
           "count": 9
+        }
+      ]
+    },
+    {
+      "id": "gardevoir-csv3c",
+      "name": "沙奈朵",
+      "format": "era-csv3c",
+      "accentHex": "#835398",
+      "cards": [
+        {
+          "printId": 9827,
+          "count": 3
+        },
+        {
+          "printId": 10963,
+          "count": 1
+        },
+        {
+          "printId": 10964,
+          "count": 3
+        },
+        {
+          "printId": 6576,
+          "count": 1
+        },
+        {
+          "printId": 12713,
+          "count": 2
+        },
+        {
+          "printId": 6577,
+          "count": 2
+        },
+        {
+          "printId": 7318,
+          "count": 1
+        },
+        {
+          "printId": 10954,
+          "count": 1
+        },
+        {
+          "printId": 10967,
+          "count": 1
+        },
+        {
+          "printId": 9556,
+          "count": 1
+        },
+        {
+          "printId": 7303,
+          "count": 1
+        },
+        {
+          "printId": 9553,
+          "count": 1
+        },
+        {
+          "printId": 13286,
+          "count": 3
+        },
+        {
+          "printId": 21845,
+          "count": 2
+        },
+        {
+          "printId": 11948,
+          "count": 1
+        },
+        {
+          "printId": 10710,
+          "count": 1
+        },
+        {
+          "printId": 6623,
+          "count": 4
+        },
+        {
+          "printId": 8301,
+          "count": 4
+        },
+        {
+          "printId": 21732,
+          "count": 3
+        },
+        {
+          "printId": 12383,
+          "count": 3
+        },
+        {
+          "printId": 11936,
+          "count": 2
+        },
+        {
+          "printId": 6316,
+          "count": 2
+        },
+        {
+          "printId": 10426,
+          "count": 1
+        },
+        {
+          "printId": 11938,
+          "count": 1
+        },
+        {
+          "printId": 11005,
+          "count": 1
+        },
+        {
+          "printId": 12785,
+          "count": 1
+        },
+        {
+          "printId": 11000,
+          "count": 1
+        },
+        {
+          "printId": 21850,
+          "count": 10
+        },
+        {
+          "printId": 12786,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "lost-zone-box-csv3c",
+      "name": "Lost Zone Box",
+      "format": "era-csv3c",
+      "accentHex": "#246782",
+      "cards": [
+        {
+          "printId": 10355,
+          "count": 4
+        },
+        {
+          "printId": 10966,
+          "count": 2
+        },
+        {
+          "printId": 10415,
+          "count": 1
+        },
+        {
+          "printId": 7307,
+          "count": 1
+        },
+        {
+          "printId": 10329,
+          "count": 1
+        },
+        {
+          "printId": 10954,
+          "count": 1
+        },
+        {
+          "printId": 8287,
+          "count": 1
+        },
+        {
+          "printId": 9556,
+          "count": 1
+        },
+        {
+          "printId": 10428,
+          "count": 4
+        },
+        {
+          "printId": 10217,
+          "count": 1
+        },
+        {
+          "printId": 7469,
+          "count": 1
+        },
+        {
+          "printId": 8301,
+          "count": 4
+        },
+        {
+          "printId": 10425,
+          "count": 4
+        },
+        {
+          "printId": 9391,
+          "count": 4
+        },
+        {
+          "printId": 12367,
+          "count": 3
+        },
+        {
+          "printId": 6311,
+          "count": 3
+        },
+        {
+          "printId": 11936,
+          "count": 3
+        },
+        {
+          "printId": 20142,
+          "count": 2
+        },
+        {
+          "printId": 10426,
+          "count": 1
+        },
+        {
+          "printId": 11938,
+          "count": 1
+        },
+        {
+          "printId": 7466,
+          "count": 1
+        },
+        {
+          "printId": 10212,
+          "count": 1
+        },
+        {
+          "printId": 12785,
+          "count": 2
+        },
+        {
+          "printId": 11000,
+          "count": 2
+        },
+        {
+          "printId": 22146,
+          "count": 5
+        },
+        {
+          "printId": 21850,
+          "count": 4
+        },
+        {
+          "printId": 21849,
+          "count": 2
         }
       ]
     }

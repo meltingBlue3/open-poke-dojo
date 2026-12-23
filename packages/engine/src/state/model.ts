@@ -131,6 +131,7 @@ export type AdvanceInput = {
   | { actorSeat: "system"; expectedCommitVersion: number; payload: { type: "auto_continue" } }
 );
 export interface PlayerPrompt {
+  attackNames?: string[];
   reason?: string;
   targetSeat?: SeatId;
   maxPerTarget?: number;
@@ -141,10 +142,19 @@ export interface PlayerPrompt {
   exact?: number;
   allowZero?: boolean;
   uniqueEntities?: true;
-  zone?: "hand" | "deck" | "discard" | "bench";
+  zone?: "hand" | "deck" | "discard" | "bench" | "field" | "prizes" | "attachment";
+  requiredUnits?: number;
   filterDesc?: string;
   targetBench?: number;
-  candidates?: { searchRef: string; print: number; bucket?: string }[];
+  candidates?: {
+    searchRef: string;
+    print: number;
+    bucket?: string;
+    bucketLimit?: number;
+    owner?: SeatId;
+    host?: number;
+    units?: number;
+  }[];
   total?: number;
   seat: SeatId;
   generation: number;

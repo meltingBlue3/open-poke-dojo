@@ -1,0 +1,31 @@
+{
+  "formats": ["era-csv3c"],
+  "prints": [
+    {
+      "printId": 6623,
+      "setCode": "CS3bC",
+      "collectorNumber": "107/122",
+      "text": "从自己牌库中，选择1张HP在「90」以下（包含「90」）的宝可梦，在给对手看过之后，加入手牌。并重洗牌库。"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y719",
+    "definitionId": "T0314",
+    "name": "等级球",
+    "category": "trainer",
+    "subtype": "item",
+    "requires": "deck",
+    "effect": [
+      {
+        "kind": "search_deck",
+        "filter": "pokemon",
+        "max": 1,
+        "maxHp": 90,
+        "reveal": true
+      },
+      {
+        "kind": "shuffle_deck"
+      }
+    ]
+  }
+}

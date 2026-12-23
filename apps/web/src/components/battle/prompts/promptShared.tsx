@@ -8,6 +8,9 @@ export const REASON_LABELS: Record<string, string> = {
   copy_attack: "选择对手战斗宝可梦拥有的一个招式",
   blind_hand: "选择对手的一张背面手牌",
   optional_energy: "是否从牌库选择能量并附着？",
+  optional_search: "是否发动特性并检索牌库？",
+  lock_attack: "选择对手战斗宝可梦下个回合无法使用的招式",
+  counter_target_all: "选择接收伤害指示物的对手宝可梦",
   attach_energy: "选择接收能量的宝可梦",
   damage_target: "选择承受招式伤害的宝可梦",
   counter_source: "选择移出伤害指示物的宝可梦",
@@ -20,6 +23,27 @@ export const REASON_LABELS: Record<string, string> = {
 };
 
 export function selectionLabels(p: PlayerPrompt) {
+  switch (p.filterDesc) {
+    case "exchange_prize":
+      return { title: "查看奖赏卡", confirm: "互换并重洗" };
+    case "field_lost_zone":
+      return { title: "选择道具或竞技场", confirm: "放入放逐区" };
+    case "field_discard":
+      return { title: "选择场上的卡牌", confirm: "放入弃牌区" };
+    case "discard_energy_units":
+      return { title: "弃置附着能量", confirm: "确认弃置" };
+    case "attach_top_energy":
+      return { title: "选择要附着的基本能量", confirm: "确认选择" };
+    case "attach_distinct_energy":
+      return { title: "选择不同属性的基本能量", confirm: "确认选择" };
+    case "look_item":
+      return { title: "查看牌库顶，选择物品", confirm: "确认并洗牌" };
+    case "bench_named":
+    case "bench_basic":
+      return { title: "选择备战宝可梦", confirm: "放入备战区" };
+    case "basic_pokemon_or_energy":
+      return { title: "选择基础宝可梦或基本能量", confirm: "加入手牌" };
+  }
   if (p.filterDesc === "inspect_opponent")
     return { title: "查看对手手牌", confirm: "洗回对手牌库" };
   if (p.filterDesc === "attach_deck_energy")
@@ -27,6 +51,8 @@ export function selectionLabels(p: PlayerPrompt) {
   if (p.filterDesc === "look_supporter")
     return { title: "查看牌库顶，选择支援者", confirm: "确认并洗牌" };
   if (p.zone === "discard") {
+    if (p.filterDesc === "bench_from_discard" && p.targetSeat && p.targetSeat !== p.seat)
+      return { title: "对手弃牌区", confirm: "放入对手备战区" };
     if (p.filterDesc === "bench_from_discard")
       return { title: "弃牌区选择", confirm: "放入备战区" };
     if (p.filterDesc === "recover_deck") return { title: "弃牌区回收", confirm: "洗回牌库" };

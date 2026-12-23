@@ -1,0 +1,62 @@
+{
+  "formats": ["era-csv3c"],
+  "prints": [
+    {
+      "printId": 6577,
+      "setCode": "CS3bC",
+      "collectorNumber": "061/122",
+      "slotText": {
+        "E1302": "追加造成这只宝可梦身上附有的【超】能量数量×30点伤害。",
+        "F0305": "在自己的回合可以使用1次。查看自己牌库上方2张卡牌，选择其中任意数量的基本能量，以任意方式附着于自己的宝可梦身上。将剩余的卡牌加入手牌。"
+      }
+    }
+  ],
+  "definition": {
+    "gameplayId": "P282",
+    "definitionId": "P282.v1",
+    "name": "沙奈朵",
+    "category": "pokemon",
+    "basic": false,
+    "stage": "stage2",
+    "evolvesFrom": "奇鲁莉安",
+    "skipFrom": "拉鲁拉丝",
+    "hp": 140,
+    "attribute": 5,
+    "weakness": {
+      "attribute": 8,
+      "factor": 2
+    },
+    "resistance": null,
+    "retreat": 2,
+    "abilities": [
+      {
+        "id": "F0305",
+        "name": "秘术闪耀",
+        "quota": "entity",
+        "activation": {
+          "trigger": "manual",
+          "effect": [
+            {
+              "kind": "attach_deck_energy",
+              "max": 2,
+              "lookTop": 2
+            }
+          ]
+        }
+      }
+    ],
+    "attacks": [
+      {
+        "id": "E1302",
+        "name": "脑电波",
+        "cost": [11, 11, 11],
+        "damage": 60,
+        "damageBonus": {
+          "kind": "self_energy",
+          "attribute": 5,
+          "per": 30
+        }
+      }
+    ]
+  }
+}

@@ -50,6 +50,13 @@ export type RuleEvent =
     }
   | { type: "attachBatch"; seat: SeatId; target: InPlayEntityId; members: CardInstanceId[] }
   | { type: "prizeSwap"; seat: SeatId; i: number; j: number }
+  | {
+      type: "prizesShuffled";
+      seat: SeatId;
+      slots: number[];
+      randomIndex: number;
+      exchange?: { slot: number; source: CardInstanceId; card: CardInstanceId };
+    }
   | { type: "bonusPrize"; seat: SeatId; knockoutId: number }
   | { type: "rpsReveal"; round: number; winner: SeatId | null }
   | {
@@ -85,6 +92,7 @@ export type RuleEvent =
       count: number;
     }
   | { type: "attackDamageRecipients"; targets: InPlayEntityId[] }
+  | { type: "damageCountersRemoved"; seat: SeatId; source: InPlayEntityId; count: number }
   | { type: "trainerCheck"; seat: SeatId; passed: boolean }
   | { type: "window"; window: Exclude<Window, "C">; turn: number; seat: SeatId }
   | {

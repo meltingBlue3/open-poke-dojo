@@ -1,0 +1,25 @@
+{
+  "formats": ["era-csv3c"],
+  "prints": [
+    {
+      "printId": 10212,
+      "setCode": "CS5.5C",
+      "collectorNumber": "060/066",
+      "text": "查看自己所有反面朝上的奖赏卡。选择其中1张【基础】宝可梦，在给对手看过之后，与这张「洗翠的沉重球」互换，加入手牌。将查看过的奖赏卡及被换入的卡牌反面朝上重洗过后，作为奖赏卡放置。"
+    }
+  ],
+  "definition": {
+    "gameplayId": "Y1078",
+    "definitionId": "T0342.1",
+    "name": "洗翠的沉重球",
+    "category": "trainer",
+    "subtype": "item",
+    "requires": "none",
+    "effect": [
+      {
+        "kind": "exchange_prize",
+        "filter": "basic_pokemon"
+      }
+    ]
+  }
+}

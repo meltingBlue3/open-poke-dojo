@@ -1,7 +1,7 @@
 ---
 owner: qa-engine
 status: design-baseline
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-23
 ---
 
 # 测试与验证体系说明
@@ -99,6 +99,13 @@ last_reviewed: 2026-12-22
 [标准包 D](../../content/packages/cn-standard-7.2-d.json)新增 20 个印刷、11 个构筑定义，累计 78 个印刷、57 个定义。玛俐的长毛巨魔 ex 预组含 20 张宝可梦、31 张训练家卡、9 张基本恶能量。[原文导入回归](../../tools/card-content/test/batch-d.test.ts)按顺序比对全部 26 行，基本恶能量的印刷替代见[导入说明](../how-to/build-card-content.md)。
 
 使用 1、42、72、2026 四个种子分别与多龙巴鲁托 ex、沙奈朵 ex 和自身换边试跑。24 局均自然结束，逐步不变量与重演通过。桌面和移动端另用同一份文本完成导入、保存、双边试牌开局和刷新续局。专项测试覆盖从手牌与牌库进化的触发差异、逐张附能、双目标承伤、检查时放置指示物、盲选手牌及中途恢复。
+
+## Stage 7.3 多赛制统一包与 CSV3C 历史环境
+
+2026-12-23 完成多赛制历史环境底座与 `era-csv3c`（无畏太晶 `CSV3C`，2025-05-16，赛标 `E–G`）两套历史卡组（沙奈朵、Lost Zone Box）接入，并合并生成统一版本包 [cn-multi-7.3-a.json](../../content/packages/cn-multi-7.3-a.json)（SHA-256 `488a4430df74b72395b8eb6a402aa64eccca2ef29de318381a59490b7ecdeac1`）：全包累计 119 个印刷、95 个构筑定义与 5 套预组，完整保留原有标准赛制 78 个印刷、57 个定义与 3 套标准预组。
+
+- **规则与内容验证**：补齐放逐区链路（[放逐区回归](../../packages/test-utils/test/lost-zone.test.ts)）、洗翠的沉重球四视角隐藏信息不可区分与奖赏互换（[奖赏互换回归](../../packages/test-utils/test/prize-exchange.test.ts)）、多目标承伤与克雷色利亚「月光逆动」效果防护旁证、离洞绳/交替推车/自回牌库与 [CSV3C 实包回归](../../tools/card-content/test/csv3c.test.ts)（含两份原始 `tcg.mik.moe` 牌表精确导入与基本能量替换校验）。
+- **换边模拟与全量门禁**：历史组（沙奈朵 vs Lost Zone Box，8 局）与标准组三种配对（24 局）在种子 1、42、72、2026 下共 32 局全部自然结束并通过逐步不变量与确定性重演。本地复验通过：`pnpm format:check`、`pnpm docs:check`、`pnpm build`、`pnpm typecheck`、`pnpm lint`、`pnpm card-content build/check`、`pnpm test`（59 文件 / 787 项通过，12 项独立源库基线跳过且已单独通过）、`pnpm test:pg`（7 项通过，含 CSV3C 奖赏私看与互换跨宿主换包恢复）、`pnpm --filter @open-poke-dojo/web test`（6 文件 / 52 项通过）以及桌面与移动端 Playwright E2E（[csv3c.spec.ts](../../apps/web/e2e/csv3c.spec.ts) 在内共 36 项通过）。
 
 ## 1. 验证哲学：四维断言与四类预期
 
