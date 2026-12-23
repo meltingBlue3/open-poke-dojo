@@ -6,7 +6,7 @@ import { expandDeck } from "@open-poke-dojo/cards";
 import { materialize } from "@open-poke-dojo/rules";
 import { readMatch } from "@open-poke-dojo/engine";
 import { readPackage, sha256 } from "../src/index.js";
-import { playPair } from "../src/play.js";
+import { runContentCli } from "./process.js";
 import { act, answer, hand, permutation } from "./match.js";
 import {
   active,
@@ -159,10 +159,23 @@ test("an actual knockout in Lost City sends the form to Lost Zone, but its Tool 
   expect(prints(s, s.players.B.discard)).toEqual([11943]);
   expect(resume(s).pendingPrizes).toHaveLength(1);
 });
-test("both submitted rosters finish after swapping seats with deterministic replay", () => {
-  const { games } = playPair(batch, 42, lugia, mew);
-  expect(games).toHaveLength(2);
-  expect(
-    games.every((g) => ["ordinary", "deck_out"].includes(g.reason) && g.replay === "verified"),
-  ).toBe(true);
+test("both submitted rosters finish after swapping seats with deterministic replay", async () => {
+  // Keep the Vitest worker responsive while the compiled CLI plays two complete games.
+  const result = await runContentCli(
+    import.meta.dirname,
+    "play",
+    "--input",
+    "../../../content/packages/cn-multi-7.3-b.json",
+    "--a",
+    lugia,
+    "--b",
+    mew,
+    "--seed",
+    "42",
+  );
+  expect(result.status, result.stderr).toBe(0);
+  expect(JSON.parse(result.stdout).games).toEqual([
+    expect.objectContaining({ A: lugia, B: mew, reason: "deck_out", replay: "verified" }),
+    expect.objectContaining({ A: mew, B: lugia, reason: "deck_out", replay: "verified" }),
+  ]);
 }, 120000);
