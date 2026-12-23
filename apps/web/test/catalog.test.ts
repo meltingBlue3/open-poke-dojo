@@ -1,9 +1,13 @@
 import { manifest, formatFixtures } from "./catalog-fixture";
 import { expect, test, vi } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { EffectiveCardRules } from "../src/components/EffectiveCardRules";
 import { buildHudFromProjectedEntity } from "../src/utils/battleHud";
 import { cardsForFormat, catalog, installCatalog, sampleHand } from "../src/services/catalog";
 import {
   checkDeckLegality,
+  checkDeckForPlay,
   formatLabel,
   formatShortLabel,
   getDeckBreakdown,
@@ -117,4 +121,44 @@ test("refuses mixing profiles from different versions or swapping response forma
   scoped[1]!.contentVersion = manifest.contentVersion;
   scoped[1]!.format = scoped[0]!.format;
   expect(() => installCatalog(manifest, scoped)).toThrow("Mismatched format catalog");
+});
+
+test("inspection renders every effective supplied rule rather than using current catalog text or artwork", () => {
+  const live = cardsForFormat("standard")[209]!;
+  const pinned = {
+    ...live,
+    hp: 80,
+    attacksSummary: [
+      { id: "historical-attack", cost: [2, 5], name: "历史攻击", damage: 30, text: "历史效果文本" },
+    ],
+    abilitiesSummary: [{ id: "historical-ability", name: "旧特性", text: "旧特性文本" }],
+  };
+  vi.stubEnv("VITE_CARD_ART_ROOT", "https://art.example.test");
+  try {
+    const html = renderToStaticMarkup(createElement(EffectiveCardRules, { cards: [pinned] }));
+    expect(html).toContain("生效规则");
+    expect(html).toContain("HP 80");
+    expect(html).toContain("历史效果文本");
+    expect(html).toContain("旧特性文本");
+    expect(html).not.toContain("HP 60");
+    expect(html).not.toContain("art.example.test");
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+test("shared legal prints do not imply a deck saved in another format can join a match", () => {
+  const deck = {
+    format: "standard",
+    cards: [
+      { printId: 209, count: 1 },
+      { printId: 1, count: 59 },
+    ],
+  };
+  expect(checkDeckLegality(deck.cards, "expanded").legal).toBe(true);
+  expect(checkDeckForPlay(deck, "standard").legal).toBe(true);
+  expect(checkDeckForPlay(deck, "expanded")).toMatchObject({
+    legal: false,
+    reasons: [expect.stringContaining("卡组赛制")],
+  });
 });
