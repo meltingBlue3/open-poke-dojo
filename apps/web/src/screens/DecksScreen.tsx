@@ -221,12 +221,12 @@ export function DecksScreen() {
       ) : (
         <div className="decks-grid">
           {decks.map((deck) => {
-            const info = getDeckBreakdown(deck.cards);
+            const info = getDeckBreakdown(deck.cards, deck.format);
             const leg = checkDeckLegality(deck.cards, deck.format);
             const isActive = deck.id === account.defaultDeckId;
             return (
               <article className={`dk-tile ${isActive ? "is-act" : ""}`} key={deck.id}>
-                {info.total > 0 ? (
+                {info.coverCards.length > 0 ? (
                   <ShowcaseFan cards={info.coverCards} variant="dk" onZoom={setZoomCard} />
                 ) : (
                   <div

@@ -1,25 +1,29 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "Y1378",
       "printId": 20727,
       "setCode": "CSVM2cC",
       "collectorNumber": "027/032",
       "text": "选择自己场上的1只宝可梦，放回手牌。（除宝可梦以外的卡牌，全部放于弃牌区。）"
     }
   ],
-  "definition": {
-    "gameplayId": "Y1378",
-    "definitionId": "T0015",
-    "name": "弗图博士的剧本",
-    "category": "trainer",
-    "subtype": "supporter",
-    "requires": "none",
-    "effect": [
-      {
-        "kind": "return_pokemon"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1378",
+        "definitionId": "T0015",
+        "name": "弗图博士的剧本",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "return_pokemon"
+          }
+        ],
+        "ruleTags": ["future"]
       }
-    ],
-    "ruleTags": ["future"]
-  }
+    }
+  ]
 }

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { CARD_CATALOG } from "../services/catalog";
 import { CardFace } from "@open-poke-dojo/ui";
 import { formatReplayTimelineHighlights, useDojoStore } from "../services/dojoStore";
 import { useIsMobile } from "../hooks/useViewport";
@@ -7,6 +6,7 @@ import { useIsMobile } from "../hooks/useViewport";
 export function ResultScreen() {
   const isMobile = useIsMobile();
   const match = useDojoStore((s) => s.activeMatch);
+  const lastResultFaces = useDojoStore((s) => s.lastResultFaces);
   const lastResult = useDojoStore((s) => s.lastResult);
   const lastResultRole = useDojoStore((s) => s.lastResultRole);
   const lastMatchLogs = useDojoStore((s) => s.lastMatchLogs);
@@ -105,7 +105,7 @@ export function ResultScreen() {
             <b>关键卡牌</b>
             <div className="res-mvp-cards" data-testid="result-key-cards">
               {lastResult.keyCardPrintIds.map((pid) => {
-                const card = (match?.faces ?? CARD_CATALOG)[pid];
+                const card = lastResultFaces[pid];
                 return card ? (
                   <CardFace
                     key={pid}

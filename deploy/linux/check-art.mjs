@@ -4,8 +4,8 @@ import { join } from "node:path";
 
 const [content, directory] = process.argv.slice(2);
 if (!content || !directory) throw Error("Usage: node check-art.mjs CONTENT_JSON ART_DIRECTORY");
-const { cards } = JSON.parse(readFileSync(content, "utf8"));
-const ids = new Set(cards.flatMap((card) => card.prints.map((p) => p.printId)));
+const { prints } = JSON.parse(readFileSync(content, "utf8"));
+const ids = new Set(prints.map((p) => p.printId));
 let missing = 0;
 for (const id of ids) {
   if (!Number.isSafeInteger(id) || id < 1) throw Error("Unexpected print ID");

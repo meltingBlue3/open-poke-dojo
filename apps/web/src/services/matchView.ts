@@ -10,9 +10,8 @@ import type {
   BattleViewEnvelope,
   MatchMode,
   MatchResultSummary,
-  PublicCatalog,
+  PublicCardFaces,
 } from "@open-poke-dojo/protocol";
-import { CARD_CATALOG } from "./catalog";
 
 export type { ProjectedLogSegment };
 
@@ -40,12 +39,12 @@ export interface MatchSnapshot {
   otherSeatPending: boolean;
   logs: BattleLogEntry[];
   ended: boolean;
-  faces?: PublicCatalog["cards"];
+  faces: PublicCardFaces;
   isSpectator?: boolean;
   roomCode?: string | null;
 }
 
-function resolveAttackName(id: string, cards: PublicCatalog["cards"]): string {
+function resolveAttackName(id: string, cards: PublicCardFaces): string {
   for (const card of Object.values(cards)) {
     const found = card.attacksSummary.find((atk) => atk.id === id);
     if (found) return found.name;
@@ -56,7 +55,7 @@ function resolveAttackName(id: string, cards: PublicCatalog["cards"]): string {
 export function formatProjectedEvent(
   ev: BattleViewEnvelope["recentEvents"][number],
   seatLabel: (seat: SeatId) => string,
-  cards = CARD_CATALOG,
+  cards: PublicCardFaces,
 ) {
   return describeProjectedEvent(
     ev,
@@ -69,7 +68,7 @@ export function formatProjectedEvent(
 export function formatProjectedEventSegments(
   ev: BattleViewEnvelope["recentEvents"][number],
   seatLabel: (seat: SeatId) => string,
-  cards = CARD_CATALOG,
+  cards: PublicCardFaces,
 ): ProjectedLogSegment[] {
   return describeProjectedEventSegments(
     ev,

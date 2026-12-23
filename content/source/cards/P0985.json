@@ -1,7 +1,7 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "P0985",
       "printId": 19658,
       "setCode": "CSV9.5C",
       "collectorNumber": "078/208",
@@ -10,44 +10,48 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "P0985",
-    "definitionId": "P0985.v1",
-    "name": "吼叫尾",
-    "category": "pokemon",
-    "ruleTags": ["ancient"],
-    "basic": true,
-    "stage": "basic",
-    "hp": 90,
-    "attribute": 5,
-    "weakness": {
-      "attribute": 7,
-      "factor": 2
-    },
-    "resistance": {
-      "attribute": 6,
-      "amount": 30
-    },
-    "retreat": 1,
-    "abilities": [],
-    "attacks": [
-      {
-        "id": "D1609",
-        "name": "巴掌",
-        "cost": [5],
-        "damage": 30
-      },
-      {
-        "id": "E0221",
-        "name": "凶暴吼叫",
-        "cost": [5, 11],
-        "damage": 0,
-        "damageTarget": "any_opponent",
-        "damageBonus": {
-          "kind": "self_counters",
-          "per": 20
-        }
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0985",
+        "definitionId": "P0985.v1",
+        "name": "吼叫尾",
+        "category": "pokemon",
+        "ruleTags": ["ancient"],
+        "basic": true,
+        "stage": "basic",
+        "hp": 90,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "D1609",
+            "name": "巴掌",
+            "cost": [5],
+            "damage": 30
+          },
+          {
+            "id": "E0221",
+            "name": "凶暴吼叫",
+            "cost": [5, 11],
+            "damage": 0,
+            "damageTarget": "any_opponent",
+            "damageBonus": {
+              "kind": "self_counters",
+              "per": 20
+            }
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

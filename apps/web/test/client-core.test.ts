@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { expandDeck, simulateTestHand } from "@open-poke-dojo/cards";
 import { PRESET_DECKS, standardPlayableContent } from "@open-poke-dojo/cards/verification";
 import { buildHudFromProjectedEntity } from "../src/utils/battleHud";
-import { CARD_CATALOG as verificationCatalog } from "../src/services/catalog";
+import { cardsForFormat } from "../src/services/catalog";
+const verificationCatalog = cardsForFormat("expanded");
 import {
   DEFAULT_COSMETICS,
   DEFAULT_SETTINGS,

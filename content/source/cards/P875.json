@@ -1,7 +1,7 @@
 {
-  "formats": ["era-lugia-mew"],
   "prints": [
     {
+      "gameplayId": "P875",
       "printId": 7921,
       "setCode": "CS4bC",
       "collectorNumber": "037/132",
@@ -10,43 +10,47 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "P875",
-    "definitionId": "P875.v1",
-    "name": "冰砌鹅",
-    "category": "pokemon",
-    "ruleTags": ["fusion_strike"],
-    "prizes": 1,
-    "basic": true,
-    "stage": "basic",
-    "hp": 110,
-    "attribute": 3,
-    "weakness": {
-      "attribute": 8,
-      "factor": 2
-    },
-    "resistance": null,
-    "retreat": 1,
-    "abilities": [],
-    "attacks": [
-      {
-        "id": "E1552",
-        "name": "冰块滑梯",
-        "cost": [3, 11],
-        "damage": 0,
-        "damageTarget": "any_opponent",
-        "damageBonus": {
-          "kind": "own_attached_named",
-          "name": "汇流能量",
-          "per": 40
-        }
-      },
-      {
-        "id": "D0978",
-        "name": "冰柱导弹",
-        "cost": [3, 3, 11],
-        "damage": 100
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P875",
+        "definitionId": "P875.v1",
+        "name": "冰砌鹅",
+        "category": "pokemon",
+        "ruleTags": ["fusion_strike"],
+        "prizes": 1,
+        "basic": true,
+        "stage": "basic",
+        "hp": 110,
+        "attribute": 3,
+        "weakness": {
+          "attribute": 8,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1552",
+            "name": "冰块滑梯",
+            "cost": [3, 11],
+            "damage": 0,
+            "damageTarget": "any_opponent",
+            "damageBonus": {
+              "kind": "own_attached_named",
+              "name": "汇流能量",
+              "per": 40
+            }
+          },
+          {
+            "id": "D0978",
+            "name": "冰柱导弹",
+            "cost": [3, 3, 11],
+            "damage": 100
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

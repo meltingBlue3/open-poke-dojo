@@ -1,26 +1,30 @@
 {
-  "formats": ["era-lugia-mew"],
   "prints": [
     {
+      "gameplayId": "Y118",
       "printId": 21734,
       "setCode": "30thC",
       "collectorNumber": "103/103",
       "text": "将己方战斗宝可梦与1只自己的备战宝可梦交换。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y118",
-    "definitionId": "T0298",
-    "name": "宝可梦交替",
-    "category": "trainer",
-    "subtype": "item",
-    "requires": "bench",
-    "effect": [
-      {
-        "kind": "switch_active",
-        "side": "self",
-        "target": "active"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y118",
+        "definitionId": "T0298",
+        "name": "宝可梦交替",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "bench",
+        "effect": [
+          {
+            "kind": "switch_active",
+            "side": "self",
+            "target": "active"
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

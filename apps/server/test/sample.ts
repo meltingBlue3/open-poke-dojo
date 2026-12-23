@@ -10,11 +10,15 @@ export function sample(version = "sample-1", replace = false, block = false) {
     ),
   );
   data.version = version;
+  const eevee = data.revisions.find(
+    (r: { definition: { gameplayId: string } }) => r.definition.gameplayId === "eevee",
+  );
+  eevee.face = { slotText: { "slot.bite": replace ? "新版本招式" : "冻结的招式说明" } };
   if (replace) {
-    data.cards[1].definition.name = "新版本";
-    data.cards[1].definition.hp = 100;
+    eevee.definition.name = "新版本";
+    eevee.definition.hp = 100;
   }
-  if (block) data.unresolvedCombinations = [["D0033", "T0297.2"]];
+  if (block) data.formats[0].unresolvedCombinations = [["D0033", "T0297.2"]];
   return packageProvider(
     buildPackage(data, (bytes) => createHash("sha256").update(bytes).digest("hex")),
   );

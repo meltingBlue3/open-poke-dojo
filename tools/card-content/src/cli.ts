@@ -2,7 +2,7 @@ import { parseArgs } from "node:util";
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { playPair } from "./play.js";
-import { buildPackage, readPackage, readContentJson, packageRules } from "@open-poke-dojo/cards";
+import { buildPackage, readPackage, readContentJson } from "@open-poke-dojo/cards";
 import { auditContentBundle } from "@open-poke-dojo/rule-audit";
 import { inspectSource } from "./source.js";
 import { listWishLabEras, eraToFormatInfo } from "./eras.js";
@@ -12,15 +12,37 @@ function authoringInput(input: string) {
   const read = (path: string) => readContentJson(readFileSync(path), "authoring");
   if (!statSync(input).isDirectory()) return read(input);
   const decks = read(join(input, "decks.json"));
-  if (!decks || typeof decks !== "object" || Array.isArray(decks) || Object.hasOwn(decks, "cards"))
+  if (
+    !decks ||
+    typeof decks !== "object" ||
+    Array.isArray(decks) ||
+    ["cards", "prints", "revisions"].some((k) => Object.hasOwn(decks, k))
+  )
     throw Error("decks.json must contain package metadata and presets only");
   const dir = join(input, "cards");
-  const cards = readdirSync(dir, { withFileTypes: true })
+  const prints: unknown[] = [],
+    revisions: unknown[] = [];
+  const files = readdirSync(dir, { withFileTypes: true })
     .filter((f) => f.isFile() && f.name.endsWith(".json"))
     .map((f) => f.name)
-    .sort()
-    .map((name) => read(join(dir, name)));
-  return { ...decks, cards };
+    .sort();
+  for (const file of files) {
+    const shard = read(join(dir, file));
+    if (
+      !shard ||
+      typeof shard !== "object" ||
+      Array.isArray(shard) ||
+      !("prints" in shard) ||
+      !Array.isArray(shard.prints) ||
+      !("revisions" in shard) ||
+      !Array.isArray(shard.revisions) ||
+      Object.keys(shard).length !== 2
+    )
+      throw Error("Expected prints and revisions in " + file);
+    for (const p of shard.prints) prints.push(p);
+    for (const r of shard.revisions) revisions.push(r);
+  }
+  return { ...decks, prints, revisions };
 }
 
 const [operation, ...args] = process.argv.slice(2);
@@ -96,9 +118,19 @@ function run() {
   const encoded =
     operation === "build" ? buildPackage(authoringInput(input), sha256) : readFileSync(input);
   const pkg = readPackage(encoded, sha256);
-  const audit = auditContentBundle(pkg.content, pkg.catalog, pkg.presets, packageRules);
-  if (!audit.ok) throw Error(audit.errors.join("\n"));
-  const identity = { version: pkg.content.version, sha256: pkg.sha256 };
+  const blockedPairs: string[] = [];
+  for (const format of pkg.formats) {
+    const p = pkg.profiles[format]!;
+    const audit = auditContentBundle(
+      p.content,
+      p.catalog,
+      pkg.presets.filter((d) => d.format === format),
+      p.rules,
+    );
+    if (!audit.ok) throw Error(format + ": " + audit.errors.join("\n"));
+    blockedPairs.push(...audit.blockedPairs);
+  }
+  const identity = { version: pkg.version, sha256: pkg.sha256 };
   if (operation === "play") {
     const seed = values.seed ?? "42";
     if (!/^(0|[1-9]\d*)$/u.test(seed) || Number(seed) > 0xffff_ffff)
@@ -117,7 +149,7 @@ function run() {
   }
   return {
     ...identity,
-    ...(audit.blockedPairs.length ? { blockedPairs: audit.blockedPairs } : {}),
+    ...(blockedPairs.length ? { blockedPairs } : {}),
   };
 }
 try {

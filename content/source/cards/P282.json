@@ -1,7 +1,7 @@
 {
-  "formats": ["era-csv3c"],
   "prints": [
     {
+      "gameplayId": "P282",
       "printId": 6577,
       "setCode": "CS3bC",
       "collectorNumber": "061/122",
@@ -11,52 +11,56 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "P282",
-    "definitionId": "P282.v1",
-    "name": "沙奈朵",
-    "category": "pokemon",
-    "basic": false,
-    "stage": "stage2",
-    "evolvesFrom": "奇鲁莉安",
-    "skipFrom": "拉鲁拉丝",
-    "hp": 140,
-    "attribute": 5,
-    "weakness": {
-      "attribute": 8,
-      "factor": 2
-    },
-    "resistance": null,
-    "retreat": 2,
-    "abilities": [
-      {
-        "id": "F0305",
-        "name": "秘术闪耀",
-        "quota": "entity",
-        "activation": {
-          "trigger": "manual",
-          "effect": [
-            {
-              "kind": "attach_deck_energy",
-              "max": 2,
-              "lookTop": 2
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P282",
+        "definitionId": "P282.v1",
+        "name": "沙奈朵",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage2",
+        "evolvesFrom": "奇鲁莉安",
+        "skipFrom": "拉鲁拉丝",
+        "hp": 140,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 8,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [
+          {
+            "id": "F0305",
+            "name": "秘术闪耀",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "attach_deck_energy",
+                  "max": 2,
+                  "lookTop": 2
+                }
+              ]
             }
-          ]
-        }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E1302",
+            "name": "脑电波",
+            "cost": [11, 11, 11],
+            "damage": 60,
+            "damageBonus": {
+              "kind": "self_energy",
+              "attribute": 5,
+              "per": 30
+            }
+          }
+        ]
       }
-    ],
-    "attacks": [
-      {
-        "id": "E1302",
-        "name": "脑电波",
-        "cost": [11, 11, 11],
-        "damage": 60,
-        "damageBonus": {
-          "kind": "self_energy",
-          "attribute": 5,
-          "per": 30
-        }
-      }
-    ]
-  }
+    }
+  ]
 }

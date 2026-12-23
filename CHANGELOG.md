@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 内容包切换为[统一多赛制 v2 格式](docs/reference/content-package-format.md)。同一印刷按所选赛制展示并执行相应修订；新对局冻结已解析的规则与卡面。
+
 - 验证卡池、预置卡组和旧分享码迁至 `@open-poke-dojo/cards/verification`。模拟器必须传入内容，机器人从当局印刷读取公开属性。正式 Web 构建不载入样本，服务端默认拒绝无批准内容的启动。开发和测试保留验证模式。
 
 ### Fixed

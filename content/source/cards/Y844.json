@@ -1,7 +1,7 @@
 {
-  "formats": ["era-lugia-mew"],
   "prints": [
     {
+      "gameplayId": "Y844",
       "printId": 7933,
       "setCode": "CS4bC",
       "collectorNumber": "049/132",
@@ -11,43 +11,47 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "Y844",
-    "definitionId": "Y844.v1",
-    "name": "梦幻VMAX",
-    "category": "pokemon",
-    "ruleTags": ["VMAX", "fusion_strike"],
-    "prizes": 3,
-    "basic": false,
-    "stage": "vmax",
-    "hp": 310,
-    "attribute": 5,
-    "weakness": {
-      "attribute": 7,
-      "factor": 2
-    },
-    "resistance": {
-      "attribute": 6,
-      "amount": 30
-    },
-    "retreat": 0,
-    "abilities": [],
-    "attacks": [
-      {
-        "id": "E0565",
-        "name": "交错汇流",
-        "cost": [11, 11],
-        "damage": 0,
-        "copyOwnBenchAttack": "fusion_strike"
-      },
-      {
-        "id": "E0683",
-        "name": "极巨奇迹",
-        "cost": [5, 5],
-        "damage": 130,
-        "ignoreDefenderEffects": true
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y844",
+        "definitionId": "Y844.v1",
+        "name": "梦幻VMAX",
+        "category": "pokemon",
+        "ruleTags": ["VMAX", "fusion_strike"],
+        "prizes": 3,
+        "basic": false,
+        "stage": "vmax",
+        "hp": 310,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 0,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0565",
+            "name": "交错汇流",
+            "cost": [11, 11],
+            "damage": 0,
+            "copyOwnBenchAttack": "fusion_strike"
+          },
+          {
+            "id": "E0683",
+            "name": "极巨奇迹",
+            "cost": [5, 5],
+            "damage": 130,
+            "ignoreDefenderEffects": true
+          }
+        ],
+        "evolvesFrom": "梦幻V"
       }
-    ],
-    "evolvesFrom": "梦幻V"
-  }
+    }
+  ]
 }

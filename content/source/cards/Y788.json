@@ -1,26 +1,30 @@
 {
-  "formats": ["era-csv3c"],
   "prints": [
     {
+      "gameplayId": "Y788",
       "printId": 7466,
       "setCode": "CS3.5C",
       "collectorNumber": "057/066",
       "text": "选择对手弃牌区中的1张【基础】宝可梦，放于对手的备战区。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y788",
-    "definitionId": "T0381",
-    "name": "山谷回声喇叭",
-    "category": "trainer",
-    "subtype": "item",
-    "requires": "none",
-    "effect": [
-      {
-        "kind": "bench_from_discard",
-        "side": "opponent",
-        "max": 1
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y788",
+        "definitionId": "T0381",
+        "name": "山谷回声喇叭",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "bench_from_discard",
+            "side": "opponent",
+            "max": 1
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

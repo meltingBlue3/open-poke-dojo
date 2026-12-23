@@ -1,7 +1,7 @@
 {
-  "formats": ["era-csv3c"],
   "prints": [
     {
+      "gameplayId": "P764",
       "printId": 10355,
       "setCode": "CS6bC",
       "collectorNumber": "052/131",
@@ -10,47 +10,51 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "P764",
-    "definitionId": "P764.v1",
-    "name": "花疗环环",
-    "category": "pokemon",
-    "basic": true,
-    "stage": "basic",
-    "hp": 70,
-    "attribute": 5,
-    "weakness": {
-      "attribute": 8,
-      "factor": 2
-    },
-    "resistance": null,
-    "retreat": 1,
-    "abilities": [
-      {
-        "id": "F0328",
-        "name": "选花",
-        "quota": "entity",
-        "activation": {
-          "trigger": "manual",
-          "position": "active",
-          "effect": [
-            {
-              "kind": "look_top",
-              "count": 2,
-              "pickCount": 1,
-              "remainderDestination": "lost_zone"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P764",
+        "definitionId": "P764.v1",
+        "name": "花疗环环",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 70,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 8,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0328",
+            "name": "选花",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "position": "active",
+              "effect": [
+                {
+                  "kind": "look_top",
+                  "count": 2,
+                  "pickCount": 1,
+                  "remainderDestination": "lost_zone"
+                }
+              ]
             }
-          ]
-        }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D1190",
+            "name": "回转攻击",
+            "cost": [5, 11],
+            "damage": 30
+          }
+        ]
       }
-    ],
-    "attacks": [
-      {
-        "id": "D1190",
-        "name": "回转攻击",
-        "cost": [5, 11],
-        "damage": 30
-      }
-    ]
-  }
+    }
+  ]
 }

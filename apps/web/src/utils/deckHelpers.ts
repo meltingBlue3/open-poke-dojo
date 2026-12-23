@@ -1,5 +1,5 @@
 import type { CardCatalogEntry, DeckCardEntry, Format } from "@open-poke-dojo/cards/client";
-import { CARD_CATALOG, catalog } from "../services/catalog";
+import { cardsForFormat, catalog } from "../services/catalog";
 import { standardRuleset, summarizeDeck } from "@open-poke-dojo/rules";
 
 export interface DeckBreakdown {
@@ -13,7 +13,7 @@ export interface DeckBreakdown {
   coverCards: CardCatalogEntry[];
 }
 
-export function getDeckBreakdown(cards: DeckCardEntry[]): DeckBreakdown {
+export function getDeckBreakdown(cards: DeckCardEntry[], format: Format): DeckBreakdown {
   const pokemonEntries: { card: CardCatalogEntry; count: number }[] = [];
   const trainerEntries: { card: CardCatalogEntry; count: number }[] = [];
   const energyEntries: { card: CardCatalogEntry; count: number }[] = [];
@@ -21,8 +21,9 @@ export function getDeckBreakdown(cards: DeckCardEntry[]): DeckBreakdown {
   let trainer = 0;
   let energy = 0;
 
+  const faces = cardsForFormat(format);
   for (const entry of cards) {
-    const card = CARD_CATALOG[entry.printId];
+    const card = faces[entry.printId];
     if (!card) continue;
     if (card.category === "pokemon") {
       pokemon += entry.count;
@@ -52,13 +53,13 @@ export function getDeckBreakdown(cards: DeckCardEntry[]): DeckBreakdown {
     }
     if (coverCards.length === 3) break;
   }
-  while (coverCards.length < 3) {
-    const fallback = candidates[0] ?? Object.values(CARD_CATALOG)[0]!;
+  while (coverCards.length > 0 && coverCards.length < 3) {
+    const fallback = candidates[0]!;
     coverCards.push(fallback);
   }
 
   return {
-    total: pokemon + trainer + energy,
+    total: cards.reduce((sum, entry) => sum + entry.count, 0),
     pokemon,
     trainer,
     energy,
@@ -70,16 +71,23 @@ export function getDeckBreakdown(cards: DeckCardEntry[]): DeckBreakdown {
 }
 
 export function checkDeckLegality(cards: DeckCardEntry[], format: Format) {
-  const result = summarizeDeck(cards, (id) => CARD_CATALOG[id], standardRuleset, format);
+  const faces = cardsForFormat(format);
+  const result = summarizeDeck(cards, (id) => faces[id], standardRuleset, format);
+  // Compare membership only; never borrow another format's effective face for validation.
+  const unavailable = result.missingCards.filter((id) =>
+    catalog.formats.some((candidate) => !!cardsForFormat(candidate)[id]),
+  );
+  result.formatViolations.push(...unavailable);
+  result.missingCards = result.missingCards.filter((id) => !unavailable.includes(id));
   const reasons: string[] = [];
-  if (result.missingCards.length) reasons.push("含当前目录不可用卡牌");
+  if (result.missingCards.length) reasons.push(`含${formatLabel(format)}不可用卡牌`);
   if (result.totalCards !== 60) {
     reasons.push(`卡组需恰好 60 张（当前 ${result.totalCards} 张）`);
   }
   if (result.formatViolations.length > 0) {
     const names = result.formatViolations
       .slice(0, 3)
-      .map((id) => CARD_CATALOG[id]?.name ?? `#${id}`)
+      .map((id) => faces[id]?.name ?? `#${id}`)
       .join("、");
     const suffix = result.formatViolations.length > 3 ? " 等" : "";
     const onlyClassic =

@@ -1,18 +1,22 @@
 {
-  "formats": ["era-csv3c"],
   "prints": [
     {
+      "gameplayId": "Y459",
       "printId": 22146,
       "setCode": "CSVH6C",
       "collectorNumber": "WAT"
     }
   ],
-  "definition": {
-    "gameplayId": "Y459",
-    "definitionId": "B03",
-    "name": "基本水能量",
-    "category": "energy",
-    "basic": true,
-    "provides": [3]
-  }
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y459",
+        "definitionId": "B03",
+        "name": "基本水能量",
+        "category": "energy",
+        "basic": true,
+        "provides": [3]
+      }
+    }
+  ]
 }

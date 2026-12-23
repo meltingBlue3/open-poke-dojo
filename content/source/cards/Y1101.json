@@ -1,7 +1,7 @@
 {
-  "formats": ["era-csv3c"],
   "prints": [
     {
+      "gameplayId": "Y1101",
       "printId": 10415,
       "setCode": "CS6bC",
       "collectorNumber": "112/131",
@@ -12,53 +12,57 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "Y1101",
-    "definitionId": "Y1101.v1",
-    "name": "大比鸟V",
-    "category": "pokemon",
-    "ruleTags": ["V"],
-    "prizes": 2,
-    "basic": true,
-    "stage": "basic",
-    "hp": 210,
-    "attribute": 11,
-    "weakness": {
-      "attribute": 4,
-      "factor": 2
-    },
-    "resistance": {
-      "attribute": 6,
-      "amount": 30
-    },
-    "retreat": 1,
-    "abilities": [
-      {
-        "id": "F0745",
-        "name": "消失之翼",
-        "quota": "entity",
-        "activation": {
-          "trigger": "manual",
-          "position": "bench",
-          "effect": [
-            {
-              "kind": "shuffle_source"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1101",
+        "definitionId": "Y1101.v1",
+        "name": "大比鸟V",
+        "category": "pokemon",
+        "ruleTags": ["V"],
+        "prizes": 2,
+        "basic": true,
+        "stage": "basic",
+        "hp": 210,
+        "attribute": 11,
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0745",
+            "name": "消失之翼",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "position": "bench",
+              "effect": [
+                {
+                  "kind": "shuffle_source"
+                }
+              ]
             }
-          ]
-        }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E3065",
+            "name": "乘风飞翔",
+            "cost": [11, 11, 11],
+            "damage": 80,
+            "damageBonus": {
+              "kind": "own_stadium",
+              "damage": 80
+            }
+          }
+        ]
       }
-    ],
-    "attacks": [
-      {
-        "id": "E3065",
-        "name": "乘风飞翔",
-        "cost": [11, 11, 11],
-        "damage": 80,
-        "damageBonus": {
-          "kind": "own_stadium",
-          "damage": 80
-        }
-      }
-    ]
-  }
+    }
+  ]
 }

@@ -8,7 +8,11 @@ import "./index.css";
 
 async function boot(root: HTMLElement) {
   try {
-    installCatalog(await apiClient.catalog());
+    const manifest = await apiClient.catalog();
+    const scoped = await Promise.all(
+      manifest.formats.map((format) => apiClient.formatCatalog(format)),
+    );
+    installCatalog(manifest, scoped);
     if (import.meta.env.VITE_CARD_ART_ROOT || import.meta.env.VITE_CARD_ART_BASE_URL)
       setCardArtResolver(catalogImage);
     const { App } = await import("./App");

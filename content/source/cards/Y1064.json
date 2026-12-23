@@ -1,7 +1,7 @@
 {
-  "formats": ["era-lugia-mew"],
   "prints": [
     {
+      "gameplayId": "Y1064",
       "printId": 10159,
       "setCode": "CS5.5C",
       "collectorNumber": "007/066",
@@ -12,51 +12,55 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "Y1064",
-    "definitionId": "Y1064.v1",
-    "name": "光辉喷火龙",
-    "category": "pokemon",
-    "ruleTags": ["radiant"],
-    "basic": true,
-    "stage": "basic",
-    "hp": 160,
-    "attribute": 2,
-    "weakness": {
-      "attribute": 3,
-      "factor": 2
-    },
-    "resistance": null,
-    "retreat": 3,
-    "abilities": [
-      {
-        "id": "F0441",
-        "name": "振奋之心",
-        "reduceColorlessByOpponentPrizes": "E2362"
-      }
-    ],
-    "attacks": [
-      {
-        "id": "E2362",
-        "name": "炎爆",
-        "cost": [2, 11, 11, 11, 11],
-        "damage": 250,
-        "a5Effect": [
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1064",
+        "definitionId": "Y1064.v1",
+        "name": "光辉喷火龙",
+        "category": "pokemon",
+        "ruleTags": ["radiant"],
+        "basic": true,
+        "stage": "basic",
+        "hp": 160,
+        "attribute": 2,
+        "weakness": {
+          "attribute": 3,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 3,
+        "abilities": [
           {
-            "kind": "modifier",
-            "side": "self",
-            "modifier": {
-              "kind": "cannot_attack",
-              "scope": "entity",
-              "duration": "until_end_of_next_turn_of",
-              "value": 1,
-              "filter": {
-                "attackSlotId": "E2362"
+            "id": "F0441",
+            "name": "振奋之心",
+            "reduceColorlessByOpponentPrizes": "E2362"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E2362",
+            "name": "炎爆",
+            "cost": [2, 11, 11, 11, 11],
+            "damage": 250,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1,
+                  "filter": {
+                    "attackSlotId": "E2362"
+                  }
+                }
               }
-            }
+            ]
           }
         ]
       }
-    ]
-  }
+    }
+  ]
 }

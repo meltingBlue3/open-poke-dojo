@@ -1,14 +1,17 @@
 import { canonicalBytes, readContentJson } from "@open-poke-dojo/cards/client";
-import type { CardCatalogEntry, Format, FormatInfo, PresetDeck } from "@open-poke-dojo/cards";
+import type { CardCatalogEntry, Format, FormatInfo } from "@open-poke-dojo/cards";
 import { z } from "zod";
 import { ValidateDeckRequestSchema, CatalogScopeSchema, Revision, FormatSchema } from "./deck.js";
 import { Id } from "./ids.js";
 
+export type PublicCardFaces = Record<number, CardCatalogEntry>;
 export interface PublicCatalog extends z.infer<typeof CatalogScopeSchema> {
-  cards: Record<number, CardCatalogEntry>;
-  presets: PresetDeck[];
-  formats: z.infer<typeof FormatSchema>[];
-  formatMeta?: Record<Format, FormatInfo>;
+  formats: Format[];
+  formatMeta: Record<Format, FormatInfo>;
+}
+export interface PublicFormatCatalog extends z.infer<typeof CatalogScopeSchema> {
+  format: Format;
+  cards: PublicCardFaces;
 }
 const selection = z.strictObject({ deckId: Id, revision: Revision });
 export const MirrorRequestSchema = CatalogScopeSchema.extend({

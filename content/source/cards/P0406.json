@@ -1,7 +1,7 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "P0406",
       "printId": 19600,
       "setCode": "CSV9.5C",
       "collectorNumber": "004/208",
@@ -10,41 +10,45 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "P0406",
-    "definitionId": "P0406.v1",
-    "name": "含羞苞",
-    "category": "pokemon",
-    "basic": true,
-    "stage": "basic",
-    "hp": 30,
-    "attribute": 1,
-    "weakness": {
-      "attribute": 2,
-      "factor": 2
-    },
-    "resistance": null,
-    "retreat": 0,
-    "abilities": [],
-    "attacks": [
-      {
-        "id": "E0737",
-        "name": "痒痒花粉",
-        "cost": [],
-        "damage": 10,
-        "a5Effect": [
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0406",
+        "definitionId": "P0406.v1",
+        "name": "含羞苞",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 30,
+        "attribute": 1,
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 0,
+        "abilities": [],
+        "attacks": [
           {
-            "kind": "modifier",
-            "side": "opponent",
-            "modifier": {
-              "kind": "cannot_play_item",
-              "scope": "seat",
-              "duration": "until_end_of_opponent_next_turn",
-              "value": 1
-            }
+            "id": "E0737",
+            "name": "痒痒花粉",
+            "cost": [],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_play_item",
+                  "scope": "seat",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
           }
         ]
       }
-    ]
-  }
+    }
+  ]
 }

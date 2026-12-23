@@ -1,7 +1,7 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "P425",
       "printId": 12875,
       "setCode": "CSV2C",
       "collectorNumber": "060/128",
@@ -10,42 +10,46 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "P425",
-    "definitionId": "P425.v1",
-    "name": "飘飘球",
-    "category": "pokemon",
-    "basic": true,
-    "stage": "basic",
-    "hp": 70,
-    "attribute": 5,
-    "weakness": {
-      "attribute": 7,
-      "factor": 2
-    },
-    "resistance": {
-      "attribute": 6,
-      "amount": 30
-    },
-    "retreat": 1,
-    "abilities": [],
-    "attacks": [
-      {
-        "id": "D1422",
-        "name": "起风",
-        "cost": [11, 11],
-        "damage": 10
-      },
-      {
-        "id": "E0473",
-        "name": "气球炸弹",
-        "cost": [5, 5],
-        "damage": 0,
-        "damageBonus": {
-          "kind": "self_counters",
-          "per": 30
-        }
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P425",
+        "definitionId": "P425.v1",
+        "name": "飘飘球",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 70,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "D1422",
+            "name": "起风",
+            "cost": [11, 11],
+            "damage": 10
+          },
+          {
+            "id": "E0473",
+            "name": "气球炸弹",
+            "cost": [5, 5],
+            "damage": 0,
+            "damageBonus": {
+              "kind": "self_counters",
+              "per": 30
+            }
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

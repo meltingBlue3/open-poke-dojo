@@ -8,7 +8,7 @@ export const batch = readPackage(
   readFileSync(new URL("../../../content/packages/cn-standard-7.2-c.json", import.meta.url)),
   sha256,
 );
-export const start = starter(batch, 19584);
+export const start = starter(batch.profiles.standard!, 19584);
 export const tool = (s: S, print: number, target = 0) =>
   act(s, { kind: "tool", card: hand(s, s.current, print), target });
 export const stadium = (s: S, print: number) =>

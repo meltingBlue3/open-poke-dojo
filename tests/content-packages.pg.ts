@@ -207,7 +207,7 @@ test("a new process with only the replacement package can resume a sealed choice
  import {readFileSync} from "node:fs";
  const body=JSON.parse(readFileSync("tools/card-content/examples/starter.json","utf8"));
  body.version="replacement";
- body.cards[1].definition.name="replacement";
+ body.revisions.find(r=>r.definition.gameplayId==="eevee").definition.name="replacement";
  const provider=packageProvider(buildPackage(body,b=>createHash("sha256").update(b).digest("hex")));
  const server=await createDojoServer({provider,connectionString:process.env.OPD_TEST_DSN});
  try{
@@ -263,9 +263,7 @@ test("the real Standard pairing recovers Ultra Ball payment and private search f
   const one = await host(left, { provider });
   const { token } = await api(one)("auth/guest", {}, "POST", 201);
   const client = api(one, token);
-  const rosters = await Promise.all(
-    provider.catalog.presets.map((preset) => seedDeck(client, preset)),
-  );
+  const rosters = await Promise.all(provider.presets.map((preset) => seedDeck(client, preset)));
   function pick(name: string) {
     const d = rosters.find((d) => d.name === name)!;
     return { deckId: d.id, revision: d.revision };
@@ -278,7 +276,7 @@ test("the real Standard pairing recovers Ultra Ball payment and private search f
       requestId: randomUUID(),
       format: "standard",
       catalogNamespace: "package",
-      contentVersion: provider.content.version,
+      contentVersion: provider.catalog.contentVersion,
     },
     "POST",
     201,
@@ -341,7 +339,7 @@ test("CSV3C recovers private Prize inspection and its exchange on hosts without 
   async function pick(id: string) {
     const d = await seedDeck(
       client,
-      provider.catalog.presets.find((p) => p.id === id)!,
+      provider.presets.find((p) => p.id === id)!,
     );
     return { deckId: d.id, revision: d.revision };
   }
@@ -351,7 +349,7 @@ test("CSV3C recovers private Prize inspection and its exchange on hosts without 
     requestId: randomUUID(),
     format: "era-csv3c",
     catalogNamespace: "package",
-    contentVersion: provider.content.version,
+    contentVersion: provider.catalog.contentVersion,
   };
   await client("matches/mirror", { ...request, seed: 42 }, "POST", 400);
   const { matchId: id } = await client("matches/mirror", request, "POST", 201);
@@ -371,7 +369,7 @@ test("CSV3C recovers private Prize inspection and its exchange on hosts without 
   const chosen = before.prompt!.candidates!.find((c) => c.print === 10954)!;
   const other = await client(first.path + "/view?as=B");
   expect(other.envelope.prompt).toBeNull();
-  expect(other.faces).toBeUndefined();
+  expect(other.faces).not.toHaveProperty("10954");
   expect(JSON.stringify(other)).not.toMatch(
     /candidates|searchRef|prizes-A-|prizesShuffled|openingSnapshot/,
   );

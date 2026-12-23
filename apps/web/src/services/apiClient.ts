@@ -2,6 +2,8 @@ import type { DeckCardEntry, Format } from "@open-poke-dojo/cards";
 import type { SeatId } from "@open-poke-dojo/engine";
 import type {
   PublicCatalog,
+  PublicFormatCatalog,
+  PublicCardFaces,
   MirrorRequest,
   BattleAck,
   BattleViewEnvelope,
@@ -67,19 +69,20 @@ export interface ServerMatchMeta {
 }
 
 export interface ServerMatchViewResponse {
-  faces?: PublicCatalog["cards"];
+  faces: PublicCardFaces;
   matchMeta: ServerMatchMeta;
   envelope: BattleViewEnvelope;
   result?: MatchResultSummary;
 }
 
 export interface ServerHistoryItem extends ServerMatchMeta {
+  faces: PublicCardFaces;
   result: MatchResultSummary;
   reason: string;
 }
 
 export interface ServerReplayResponse {
-  faces?: PublicCatalog["cards"];
+  faces: PublicCardFaces;
   matchMeta: ServerMatchMeta & { reason: string };
   result: MatchResultSummary;
   timeline: ReplayTurnSummary[];
@@ -219,6 +222,10 @@ async function request<T>(
 
 export const apiClient = {
   catalog: () => request<PublicCatalog>("/api/catalog", { auth: false }),
+  formatCatalog: (format: Format) =>
+    request<PublicFormatCatalog>(`/api/catalog/formats/${encodeURIComponent(format)}`, {
+      auth: false,
+    }),
   // Auth & Profile
   register(email: string, password: string): Promise<AuthResponsePayload> {
     return request<AuthResponsePayload>("/api/auth/register", {
@@ -396,8 +403,11 @@ export const apiClient = {
     );
   },
 
-  concedeMatch(matchId: string, seat?: SeatId): Promise<{ result: MatchResultSummary }> {
-    return request<{ result: MatchResultSummary }>(
+  concedeMatch(
+    matchId: string,
+    seat?: SeatId,
+  ): Promise<{ result: MatchResultSummary; faces: PublicCardFaces }> {
+    return request<{ result: MatchResultSummary; faces: PublicCardFaces }>(
       `/api/matches/${encodeURIComponent(matchId)}/concede${seat ? "?as=" + seat : ""}`,
       {
         method: "POST",

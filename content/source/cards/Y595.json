@@ -1,23 +1,27 @@
 {
-  "formats": ["era-lugia-mew"],
   "prints": [
     {
+      "gameplayId": "Y595",
       "printId": 5235,
       "setCode": "CS1.5C",
       "collectorNumber": "052/055",
       "text": "附着后提供1个火能量。附有此卡的火属性宝可梦的最大HP增加20点。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y595",
-    "definitionId": "N0047",
-    "name": "高温【火】能量",
-    "category": "energy",
-    "basic": false,
-    "energyProfile": {
-      "units": [[2]],
-      "hpBonusAttribute": 2
-    },
-    "hpBonus": 20
-  }
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y595",
+        "definitionId": "N0047",
+        "name": "高温【火】能量",
+        "category": "energy",
+        "basic": false,
+        "energyProfile": {
+          "units": [[2]],
+          "hpBonusAttribute": 2
+        },
+        "hpBonus": 20
+      }
+    }
+  ]
 }

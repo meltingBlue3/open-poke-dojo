@@ -1,35 +1,39 @@
 {
-  "formats": ["standard", "era-csv3c"],
   "prints": [
     {
+      "gameplayId": "Y89",
       "printId": 629,
       "setCode": "CSM1bC",
       "collectorNumber": "198/151",
-      "text": "选择自己手牌中的1张【2阶进化】宝可梦，放于自己场上能够进化成该宝可梦的【基础】宝可梦身上，跳过【1阶进化】进行进化。（在自己最初的回合，以及对这个回合刚出场的宝可梦无法使用。）",
-      "formats": ["standard"]
+      "text": "选择自己手牌中的1张【2阶进化】宝可梦，放于自己场上能够进化成该宝可梦的【基础】宝可梦身上，跳过【1阶进化】进行进化。（在自己最初的回合，以及对这个回合刚出场的宝可梦无法使用。）"
     },
     {
+      "gameplayId": "Y89",
       "printId": 12920,
       "setCode": "CSV2C",
       "collectorNumber": "112/128",
-      "text": "选择自己手牌中的1张【2阶进化】宝可梦，放于自己场上能够进化成该宝可梦的【基础】宝可梦身上，跳过【1阶进化】进行进化。（在自己最初的回合，以及对这个回合刚出场的宝可梦无法使用。）",
-      "formats": ["standard"]
+      "text": "选择自己手牌中的1张【2阶进化】宝可梦，放于自己场上能够进化成该宝可梦的【基础】宝可梦身上，跳过【1阶进化】进行进化。（在自己最初的回合，以及对这个回合刚出场的宝可梦无法使用。）"
     },
     {
+      "gameplayId": "Y89",
       "printId": 12383,
       "setCode": "CSVH1C",
       "collectorNumber": "045/059",
       "text": "选择自己手牌中的1张【2阶进化】宝可梦，放于自己场上能够进化成该宝可梦的【基础】宝可梦身上，跳过【1阶进化】进行进化。（在自己最初的回合，以及对这个回合刚出场的宝可梦无法使用。）\n\n在自己的回合可以使用任意张物品卡。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y89",
-    "definitionId": "T0296.1",
-    "name": "神奇糖果",
-    "category": "trainer",
-    "subtype": "item",
-    "requires": "none",
-    "effect": [],
-    "candy": true
-  }
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y89",
+        "definitionId": "T0296.1",
+        "name": "神奇糖果",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [],
+        "candy": true
+      }
+    }
+  ]
 }

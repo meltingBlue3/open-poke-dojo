@@ -1,7 +1,7 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "Y1506",
       "printId": 18793,
       "setCode": "CSV9C",
       "collectorNumber": "223/208",
@@ -12,52 +12,56 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "Y1506",
-    "definitionId": "Y1506.v1",
-    "name": "拉帝亚斯ex",
-    "category": "pokemon",
-    "ruleTags": ["ex"],
-    "prizes": 2,
-    "basic": true,
-    "stage": "basic",
-    "hp": 210,
-    "attribute": 5,
-    "weakness": {
-      "attribute": 7,
-      "factor": 2
-    },
-    "resistance": {
-      "attribute": 6,
-      "amount": 30
-    },
-    "retreat": 2,
-    "abilities": [
-      {
-        "id": "F0388",
-        "name": "天际线",
-        "rule": "free_basic_retreat"
-      }
-    ],
-    "attacks": [
-      {
-        "id": "E2116",
-        "name": "无限之刃",
-        "cost": [5, 5, 11],
-        "damage": 200,
-        "a5Effect": [
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1506",
+        "definitionId": "Y1506.v1",
+        "name": "拉帝亚斯ex",
+        "category": "pokemon",
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "basic": true,
+        "stage": "basic",
+        "hp": 210,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 2,
+        "abilities": [
           {
-            "kind": "modifier",
-            "side": "self",
-            "modifier": {
-              "kind": "cannot_attack",
-              "scope": "entity",
-              "duration": "until_end_of_next_turn_of",
-              "value": 1
-            }
+            "id": "F0388",
+            "name": "天际线",
+            "rule": "free_basic_retreat"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E2116",
+            "name": "无限之刃",
+            "cost": [5, 5, 11],
+            "damage": 200,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
           }
         ]
       }
-    ]
-  }
+    }
+  ]
 }

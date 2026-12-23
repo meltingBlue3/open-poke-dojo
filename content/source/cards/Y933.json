@@ -1,21 +1,25 @@
 {
-  "formats": ["era-lugia-mew"],
   "prints": [
     {
+      "gameplayId": "Y933",
       "printId": 11943,
       "setCode": "CSV1C",
       "collectorNumber": "116/127",
       "text": "附有此道具的宝可梦使用招式攻击对方战斗场的宝可梦V时，伤害增加30。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y933",
-    "definitionId": "T0510",
-    "name": "讲究腰带",
-    "category": "trainer",
-    "subtype": "pokemon_tool",
-    "requires": "none",
-    "effect": [],
-    "damageToActiveV": 30
-  }
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y933",
+        "definitionId": "T0510",
+        "name": "讲究腰带",
+        "category": "trainer",
+        "subtype": "pokemon_tool",
+        "requires": "none",
+        "effect": [],
+        "damageToActiveV": 30
+      }
+    }
+  ]
 }

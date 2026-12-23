@@ -1,36 +1,41 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "Y1403",
       "printId": 16424,
       "setCode": "CSV7C",
       "collectorNumber": "258/204",
       "text": "选择自己牌库中，最多2张HP在「70」及以下的【基础】宝可梦，放于备战区。并重洗牌库。"
     },
     {
+      "gameplayId": "Y1403",
       "printId": 16343,
       "setCode": "CSV7C",
       "collectorNumber": "177/204",
       "text": "选择自己牌库中，最多2张HP在「70」及以下的【基础】宝可梦，放于备战区。并重洗牌库。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y1403",
-    "definitionId": "T0322",
-    "name": "友好宝芬",
-    "category": "trainer",
-    "subtype": "item",
-    "requires": "deck",
-    "effect": [
-      {
-        "kind": "search_deck",
-        "filter": "bench_basic",
-        "maxHp": 70,
-        "max": 2
-      },
-      {
-        "kind": "shuffle_deck"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1403",
+        "definitionId": "T0322",
+        "name": "友好宝芬",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "search_deck",
+            "filter": "bench_basic",
+            "maxHp": 70,
+            "max": 2
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

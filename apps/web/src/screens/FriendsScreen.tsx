@@ -1,6 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { CARD_CATALOG } from "../services/catalog";
-import { CardFace, TrainerAvatar, UiIcon } from "@open-poke-dojo/ui";
+import { TrainerAvatar, UiIcon } from "@open-poke-dojo/ui";
 import { useDojoStore, type FriendItem } from "../services/dojoStore";
 import { useDecksQuery, useFriendsQuery } from "../services/queries";
 import { useIsMobile } from "../hooks/useViewport";
@@ -17,7 +16,6 @@ export function FriendsScreen() {
   const challengeFriend = useDojoStore((s) => s.challengeFriend);
   const openLobbyWithMode = useDojoStore((s) => s.openLobbyWithMode);
   const showToast = useDojoStore((s) => s.showToast);
-  const setZoomCard = useDojoStore((s) => s.setZoomCard);
 
   useEffect(() => {
     void refreshFriends();
@@ -99,25 +97,11 @@ export function FriendsScreen() {
         </div>
       </div>
 
-      {/* Favorite Deck Mini Cards */}
+      {/* Friend summary has no format-scoped card faces. */}
       <div
         style={{ display: "flex", alignItems: "center", gap: 10, justifyContent: "space-between" }}
       >
-        <div style={{ display: "flex", gap: 4 }}>
-          {friend.favoriteCardPrints.slice(0, 3).map((pid) => {
-            const c = CARD_CATALOG[pid];
-            if (!c) return null;
-            return (
-              <CardFace
-                key={pid}
-                card={c}
-                width={34}
-                density="micro"
-                onClick={() => setZoomCard(c)}
-              />
-            );
-          })}
-        </div>
+        <div />
 
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
           <button

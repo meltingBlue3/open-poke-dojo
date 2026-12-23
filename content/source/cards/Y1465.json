@@ -1,34 +1,38 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "Y1465",
       "printId": 17553,
       "setCode": "CSV8C",
       "collectorNumber": "176/207",
       "text": "这张卡牌，只有将自己的3张手牌放于弃牌区后才可使用。\n选择自己牌库中「物品」「宝可梦道具」「支援者」「竞技场」各1张，在给对手看过之后，加入手牌。并重洗牌库。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y1465",
-    "definitionId": "T0492",
-    "name": "秘密箱",
-    "category": "trainer",
-    "subtype": "item",
-    "requires": "deck",
-    "effect": [
-      {
-        "kind": "pay_discard_cost",
-        "count": 3
-      },
-      {
-        "kind": "search_deck",
-        "buckets": ["item", "pokemon_tool", "supporter", "stadium"],
-        "reveal": true
-      },
-      {
-        "kind": "shuffle_deck"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1465",
+        "definitionId": "T0492",
+        "name": "秘密箱",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "pay_discard_cost",
+            "count": 3
+          },
+          {
+            "kind": "search_deck",
+            "buckets": ["item", "pokemon_tool", "supporter", "stadium"],
+            "reveal": true
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ],
+        "ruleTags": ["ace_spec"]
       }
-    ],
-    "ruleTags": ["ace_spec"]
-  }
+    }
+  ]
 }

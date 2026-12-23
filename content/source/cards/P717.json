@@ -1,7 +1,7 @@
 {
-  "formats": ["era-lugia-mew"],
   "prints": [
     {
+      "gameplayId": "P717",
       "printId": 6068,
       "setCode": "CS2.5C",
       "collectorNumber": "029/059",
@@ -10,37 +10,41 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "P717",
-    "definitionId": "P717.v1",
-    "name": "伊裴尔塔尔",
-    "category": "pokemon",
-    "basic": true,
-    "stage": "basic",
-    "hp": 110,
-    "attribute": 7,
-    "weakness": {
-      "attribute": 4,
-      "factor": 2
-    },
-    "resistance": {
-      "attribute": 6,
-      "amount": 30
-    },
-    "retreat": 2,
-    "abilities": [],
-    "attacks": [
-      {
-        "id": "E4715",
-        "name": "奇幻终焉",
-        "cost": [2, 5, 7, 11, 11],
-        "damage": 0,
-        "a5Effect": [
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P717",
+        "definitionId": "P717.v1",
+        "name": "伊裴尔塔尔",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 110,
+        "attribute": 7,
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 2,
+        "abilities": [],
+        "attacks": [
           {
-            "kind": "knock_out_opponent"
+            "id": "E4715",
+            "name": "奇幻终焉",
+            "cost": [2, 5, 7, 11, 11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "knock_out_opponent"
+              }
+            ]
           }
         ]
       }
-    ]
-  }
+    }
+  ]
 }

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { expandDeck, packageRules } from "@open-poke-dojo/cards";
+import { expandDeck } from "@open-poke-dojo/cards";
 import {
   energyUnits,
   lookup,
@@ -33,7 +33,7 @@ import { auto, batch, lastDamage, stadium, start, tool } from "./batch-c-fixture
 
 test("both Standard rosters admit exactly the reviewed 58 prints and 46 gameplay identities", () => {
   const [a, b] = batch.presets;
-  expect(batch.content.version).toBe("cn-standard-7.2-c");
+  expect(batch.profiles.standard!.content.version).toBe("cn-standard-7.2-c");
   expect(batch.format).toBe("standard");
   expect(batch.presets.map((p) => p.id)).toEqual(["dragapult-ex", "gardevoir-ex"]);
   expect(b!.cards.map((c) => [c.printId, c.count])).toEqual([
@@ -73,14 +73,20 @@ test("both Standard rosters admit exactly the reviewed 58 prints and 46 gameplay
   const decks = { A: expandDeck(a!.cards), B: expandDeck(b!.cards) };
   expect(decks.A).toHaveLength(60);
   expect(decks.B).toHaveLength(60);
-  const admitted = materialize(batch.content, { ...packageRules, format: batch.format }, decks)!;
+  const admitted = materialize(
+    batch.profiles.standard!.content,
+    batch.profiles.standard!.rules,
+    decks,
+  )!;
   expect(new Set([...decks.A, ...decks.B])).toEqual(
-    new Set(Object.keys(batch.content.prints).map(Number)),
+    new Set(Object.keys(batch.profiles.standard!.content.prints).map(Number)),
   );
   expect(Object.keys(admitted.content.prints)).toHaveLength(58);
   expect(Object.keys(admitted.content.definitions)).toHaveLength(46);
-  expect(lookup(batch.content, 19658).ruleTags).toEqual(["ancient"]);
-  expect(lookup(batch.content, 22164).grantedAttacks).toMatchObject([{ name: "进化", cost: [11] }]);
+  expect(lookup(batch.profiles.standard!.content, 19658).ruleTags).toEqual(["ancient"]);
+  expect(lookup(batch.profiles.standard!.content, 22164).grantedAttacks).toMatchObject([
+    { name: "进化", cost: [11] },
+  ]);
 });
 test("swaps real decks and verifies the complete action history in both directions", () => {
   const { games } = playPair(batch, 42);

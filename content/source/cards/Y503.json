@@ -1,7 +1,7 @@
 {
-  "formats": ["era-lugia-mew"],
   "prints": [
     {
+      "gameplayId": "Y503",
       "printId": 7932,
       "setCode": "CS4bC",
       "collectorNumber": "048/132",
@@ -11,61 +11,65 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "Y503",
-    "definitionId": "Y503.v1",
-    "name": "梦幻V",
-    "category": "pokemon",
-    "ruleTags": ["V", "fusion_strike"],
-    "prizes": 2,
-    "basic": true,
-    "stage": "basic",
-    "hp": 180,
-    "attribute": 5,
-    "weakness": {
-      "attribute": 7,
-      "factor": 2
-    },
-    "resistance": {
-      "attribute": 6,
-      "amount": 30
-    },
-    "retreat": 0,
-    "abilities": [],
-    "attacks": [
-      {
-        "id": "E1295",
-        "name": "能量混合",
-        "cost": [5],
-        "damage": 0,
-        "a5Effect": [
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y503",
+        "definitionId": "Y503.v1",
+        "name": "梦幻V",
+        "category": "pokemon",
+        "ruleTags": ["V", "fusion_strike"],
+        "prizes": 2,
+        "basic": true,
+        "stage": "basic",
+        "hp": 180,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 0,
+        "abilities": [],
+        "attacks": [
           {
-            "kind": "attach_deck_energy",
-            "max": 1,
-            "anyEnergy": true,
-            "hostTrait": "fusion_strike"
+            "id": "E1295",
+            "name": "能量混合",
+            "cost": [5],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "attach_deck_energy",
+                "max": 1,
+                "anyEnergy": true,
+                "hostTrait": "fusion_strike"
+              },
+              {
+                "kind": "shuffle_deck"
+              }
+            ]
           },
           {
-            "kind": "shuffle_deck"
-          }
-        ]
-      },
-      {
-        "id": "E1265",
-        "name": "精神跳跃",
-        "cost": [5, 11],
-        "damage": 70,
-        "a5Effect": [
-          {
-            "kind": "optional",
-            "nodes": [
+            "id": "E1265",
+            "name": "精神跳跃",
+            "cost": [5, 11],
+            "damage": 70,
+            "a5Effect": [
               {
-                "kind": "shuffle_source"
+                "kind": "optional",
+                "nodes": [
+                  {
+                    "kind": "shuffle_source"
+                  }
+                ]
               }
             ]
           }
         ]
       }
-    ]
-  }
+    }
+  ]
 }

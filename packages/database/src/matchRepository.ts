@@ -12,7 +12,11 @@ import {
 export type MatchRow = typeof matches.$inferSelect;
 type Tx = Parameters<Parameters<DojoDatabase["db"]["transaction"]>[0]>[0];
 type Guard = { matchId: string; expectedCommitVersion: number; writerLease: string };
-type Result = Omit<typeof matchResults.$inferInsert, "matchId">;
+type Result = Pick<typeof matchResults.$inferInsert, "winner" | "reason"> &
+  (typeof matchResults.$inferInsert)["presentation"];
+function storedResult(matchId: string, { winner, reason, summary, faces }: Result) {
+  return { matchId, winner, reason, presentation: { summary, faces } };
+}
 type Events = {
   ruleEvents: MatchRow["stateSnapshot"]["events"];
   presentationEvents: (typeof matchPresentationEvents.$inferInsert)[];
@@ -253,7 +257,7 @@ export function matchRepository({ db }: DojoDatabase, verification = true) {
         if (terminalResult)
           await tx
             .insert(matchResults)
-            .values({ ...terminalResult, matchId })
+            .values(storedResult(matchId, terminalResult))
             .onConflictDoNothing();
         await p.beforeCommitHook?.();
         return { outcome: "committed" } as const;
@@ -319,7 +323,7 @@ export function matchRepository({ db }: DojoDatabase, verification = true) {
         });
         await tx
           .insert(matchResults)
-          .values({ ...p.terminalResult, matchId: p.matchId })
+          .values(storedResult(p.matchId, p.terminalResult))
           .onConflictDoNothing();
         return true;
       });
@@ -328,7 +332,8 @@ export function matchRepository({ db }: DojoDatabase, verification = true) {
       db
         .select({
           match: summary,
-          result: { summary: matchResults.summary, reason: matchResults.reason },
+          result: matchResults.presentation,
+          reason: matchResults.reason,
         })
         .from(matches)
         .innerJoin(matchResults, eq(matches.id, matchResults.matchId))
@@ -386,7 +391,17 @@ export function matchRepository({ db }: DojoDatabase, verification = true) {
           .from(matchRuleEvents)
           .where(eq(matchRuleEvents.matchId, id))
           .orderBy(asc(matchRuleEvents.id));
-        return { match, result, presentationEvents, commands, ruleEvents };
+        return {
+          match,
+          result: result && {
+            winner: result.winner,
+            reason: result.reason,
+            ...result.presentation,
+          },
+          presentationEvents,
+          commands,
+          ruleEvents,
+        };
       });
     },
   };

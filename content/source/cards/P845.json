@@ -1,7 +1,7 @@
 {
-  "formats": ["era-csv3c"],
   "prints": [
     {
+      "gameplayId": "P845",
       "printId": 10329,
       "setCode": "CS6bC",
       "collectorNumber": "026/131",
@@ -11,38 +11,42 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "P845",
-    "definitionId": "P845.v1",
-    "name": "古月鸟",
-    "category": "pokemon",
-    "basic": true,
-    "stage": "basic",
-    "hp": 110,
-    "attribute": 3,
-    "weakness": {
-      "attribute": 4,
-      "factor": 2
-    },
-    "resistance": null,
-    "retreat": 1,
-    "abilities": [
-      {
-        "id": "F0448",
-        "name": "放逐供应",
-        "waiveAttackCost": {
-          "minLostZone": 4
-        }
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P845",
+        "definitionId": "P845.v1",
+        "name": "古月鸟",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 110,
+        "attribute": 3,
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0448",
+            "name": "放逐供应",
+            "waiveAttackCost": {
+              "minLostZone": 4
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E2546",
+            "name": "稀里鹕吐",
+            "cost": [3, 3, 11],
+            "damage": 110,
+            "ignoreWeakness": true
+          }
+        ]
       }
-    ],
-    "attacks": [
-      {
-        "id": "E2546",
-        "name": "稀里鹕吐",
-        "cost": [3, 3, 11],
-        "damage": 110,
-        "ignoreWeakness": true
-      }
-    ]
-  }
+    }
+  ]
 }

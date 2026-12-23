@@ -1,3 +1,4 @@
+import { visibleFaces } from "../rooms/faces.js";
 import { Server } from "socket.io";
 import type { FastifyInstance } from "fastify";
 import * as P from "@open-poke-dojo/protocol";
@@ -38,10 +39,11 @@ export function delivery(io: IO, complete: (id: string) => void): Delivery {
       io.to(s ? personal(s === "A" ? r.seatATrainerId : r.seatBTrainerId) : watch(r.id)).emit(
         "battle:view",
         v,
+        visibleFaces(r.openingSnapshot.faces, v.view),
       );
     },
     end: (r, v) => {
-      all(r).emit("battle:result", v);
+      all(r).emit("battle:result", v, visibleFaces(r.openingSnapshot.faces, v));
       for (const socket of io.sockets.sockets.values())
         if (socket.data.watchingMatchId === r.id) delete socket.data.watchingMatchId;
       io.in(watch(r.id)).socketsLeave(watch(r.id));
@@ -198,20 +200,20 @@ export function bind(
           fail(403);
         if (ticket !== generation) return;
         await leave();
-        const { envelope, matchMeta } = await game.view(row.id, userId, true);
+        const { envelope, matchMeta, faces } = await game.view(row.id, userId, true);
         if (ticket !== generation || !s.connected || matchMeta.status !== "active") return;
         s.data.watchingMatchId = row.id;
         await s.join(watch(row.id));
-        s.emit("battle:view", envelope);
+        s.emit("battle:view", envelope, faces);
       }),
     );
     s.on("battle:join", (raw) =>
       run(async () => {
         const { matchId } = P.BattleJoinSchema.parse(raw);
         await game.authorize(matchId, userId);
-        const { envelope, result } = await game.view(matchId, userId);
-        s.emit("battle:view", envelope);
-        if (result) s.emit("battle:result", result);
+        const { envelope, result, faces } = await game.view(matchId, userId);
+        s.emit("battle:view", envelope, faces);
+        if (result) s.emit("battle:result", result, visibleFaces(faces, result));
       }),
     );
     s.on("battle:concede", (raw) =>

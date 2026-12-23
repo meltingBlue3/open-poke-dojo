@@ -1,7 +1,7 @@
 {
-  "formats": ["era-csv3c"],
   "prints": [
     {
+      "gameplayId": "P151",
       "printId": 7303,
       "setCode": "CSDC",
       "collectorNumber": "002/024",
@@ -10,50 +10,54 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "P151",
-    "definitionId": "P151.v1",
-    "name": "梦幻",
-    "category": "pokemon",
-    "basic": true,
-    "stage": "basic",
-    "hp": 60,
-    "attribute": 5,
-    "weakness": {
-      "attribute": 7,
-      "factor": 2
-    },
-    "resistance": {
-      "attribute": 6,
-      "amount": 30
-    },
-    "retreat": 1,
-    "abilities": [
-      {
-        "id": "F0151",
-        "name": "神奇尾巴",
-        "quota": "entity",
-        "activation": {
-          "trigger": "manual",
-          "position": "active",
-          "effect": [
-            {
-              "kind": "look_top",
-              "count": 6,
-              "filter": "item",
-              "remainderDestination": "deck_shuffle"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P151",
+        "definitionId": "P151.v1",
+        "name": "梦幻",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 60,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0151",
+            "name": "神奇尾巴",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "position": "active",
+              "effect": [
+                {
+                  "kind": "look_top",
+                  "count": 6,
+                  "filter": "item",
+                  "remainderDestination": "deck_shuffle"
+                }
+              ]
             }
-          ]
-        }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D0880",
+            "name": "精神射击",
+            "cost": [5, 11],
+            "damage": 30
+          }
+        ]
       }
-    ],
-    "attacks": [
-      {
-        "id": "D0880",
-        "name": "精神射击",
-        "cost": [5, 11],
-        "damage": 30
-      }
-    ]
-  }
+    }
+  ]
 }

@@ -1,37 +1,40 @@
 {
-  "formats": ["standard", "era-csv3c"],
   "prints": [
     {
+      "gameplayId": "Y30",
       "printId": 20715,
       "setCode": "CSVM2cC",
       "collectorNumber": "015/032",
-      "text": "选择自己牌库中的1张【基础】宝可梦，放于备战区。并重洗牌库。",
-      "formats": ["standard"]
+      "text": "选择自己牌库中的1张【基础】宝可梦，放于备战区。并重洗牌库。"
     },
     {
+      "gameplayId": "Y30",
       "printId": 12367,
       "setCode": "CSVH1C",
       "collectorNumber": "043/059",
-      "text": "选择自己牌库中的1张【基础】宝可梦，放于备战区。并重洗牌库。",
-      "formats": ["era-csv3c"]
+      "text": "选择自己牌库中的1张【基础】宝可梦，放于备战区。并重洗牌库。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y30",
-    "definitionId": "T0299.1",
-    "name": "巢穴球",
-    "category": "trainer",
-    "subtype": "item",
-    "requires": "deck",
-    "effect": [
-      {
-        "kind": "search_deck",
-        "filter": "bench_basic",
-        "max": 1
-      },
-      {
-        "kind": "shuffle_deck"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y30",
+        "definitionId": "T0299.1",
+        "name": "巢穴球",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "search_deck",
+            "filter": "bench_basic",
+            "max": 1
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

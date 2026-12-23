@@ -1,31 +1,35 @@
 {
-  "formats": ["era-lugia-mew"],
   "prints": [
     {
+      "gameplayId": "Y219",
       "printId": 21843,
       "setCode": "30thDC",
       "collectorNumber": "037/040",
       "text": "双方各自将手牌洗回牌库，再各抽4张。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y219",
-    "definitionId": "T0002.2",
-    "name": "裁判",
-    "category": "trainer",
-    "subtype": "supporter",
-    "requires": "hand_or_deck",
-    "effect": [
-      {
-        "kind": "return_hand",
-        "side": "both",
-        "destination": "deck"
-      },
-      {
-        "kind": "draw_cards",
-        "count": 4,
-        "side": "both"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y219",
+        "definitionId": "T0002.2",
+        "name": "裁判",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "hand_or_deck",
+        "effect": [
+          {
+            "kind": "return_hand",
+            "side": "both",
+            "destination": "deck"
+          },
+          {
+            "kind": "draw_cards",
+            "count": 4,
+            "side": "both"
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

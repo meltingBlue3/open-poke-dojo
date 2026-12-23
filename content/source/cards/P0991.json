@@ -1,7 +1,7 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "P0991",
       "printId": 15629,
       "setCode": "CSV6C",
       "collectorNumber": "042/128",
@@ -11,72 +11,76 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "P0991",
-    "definitionId": "P0991.v1",
-    "name": "铁包袱",
-    "category": "pokemon",
-    "basic": true,
-    "stage": "basic",
-    "hp": 100,
-    "attribute": 3,
-    "weakness": {
-      "attribute": 4,
-      "factor": 2
-    },
-    "resistance": null,
-    "retreat": 1,
-    "abilities": [
-      {
-        "id": "F0026",
-        "name": "强力吹风机",
-        "quota": "entity",
-        "activation": {
-          "trigger": "manual",
-          "position": "bench",
-          "effect": [
-            {
-              "kind": "switch_active",
-              "side": "opponent",
-              "target": "active",
-              "chooser": "opponent"
-            },
-            {
-              "kind": "dependent",
-              "step": 0,
-              "nodes": [
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0991",
+        "definitionId": "P0991.v1",
+        "name": "铁包袱",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 100,
+        "attribute": 3,
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0026",
+            "name": "强力吹风机",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "position": "bench",
+              "effect": [
                 {
-                  "kind": "discard_source"
+                  "kind": "switch_active",
+                  "side": "opponent",
+                  "target": "active",
+                  "chooser": "opponent"
+                },
+                {
+                  "kind": "dependent",
+                  "step": 0,
+                  "nodes": [
+                    {
+                      "kind": "discard_source"
+                    }
+                  ]
                 }
               ]
             }
-          ]
-        }
-      }
-    ],
-    "attacks": [
-      {
-        "id": "E0065",
-        "name": "冷却喷射",
-        "cost": [3, 11, 11],
-        "damage": 80,
-        "a5Effect": [
-          {
-            "kind": "modifier",
-            "side": "opponent",
-            "modifier": {
-              "kind": "cannot_attack",
-              "scope": "entity",
-              "duration": "until_end_of_opponent_next_turn",
-              "value": 1,
-              "filter": {
-                "basic": false
-              }
-            }
           }
-        ]
+        ],
+        "attacks": [
+          {
+            "id": "E0065",
+            "name": "冷却喷射",
+            "cost": [3, 11, 11],
+            "damage": 80,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1,
+                  "filter": {
+                    "basic": false
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "ruleTags": ["future"]
       }
-    ],
-    "ruleTags": ["future"]
-  }
+    }
+  ]
 }

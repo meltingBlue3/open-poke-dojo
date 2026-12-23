@@ -1,7 +1,7 @@
 import { PracticeStats } from "../components/PracticeStats";
 import { EmptyState } from "../components/EmptyState";
 import { useEffect, useState } from "react";
-import { CARD_CATALOG } from "../services/catalog";
+import { catalog, cardsForFormat } from "../services/catalog";
 import type { MatchMode } from "@open-poke-dojo/protocol";
 import {
   AVATAR_OPTIONS,
@@ -27,7 +27,7 @@ import { modeLabel } from "../utils/deckHelpers";
 
 type ProfileSubTab = "card" | "history" | "cosmetics" | "settings";
 
-const [previewA, previewB] = Object.values(CARD_CATALOG).filter(
+const [previewA, previewB] = Object.values(cardsForFormat(catalog.formats[0]!)).filter(
   (card) => card.category === "pokemon",
 );
 export function ProfileScreen() {
@@ -73,7 +73,7 @@ export function ProfileScreen() {
           cur && cur.id === item.id
             ? {
                 ...cur,
-                ...(replay.faces ? { faces: replay.faces } : {}),
+                faces: replay.faces,
                 prizeScore: replay.result.prizeScore,
                 stats: replay.result.stats,
                 keyCardPrintIds:
@@ -855,7 +855,7 @@ export function ProfileScreen() {
 
             <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
               {timelineRecord.keyCardPrintIds.map((pid) => {
-                const c = (timelineRecord.faces ?? CARD_CATALOG)[pid];
+                const c = timelineRecord.faces?.[pid];
                 if (!c) return null;
                 return (
                   <CardFace

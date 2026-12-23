@@ -1,7 +1,7 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "Y1461",
       "printId": 19584,
       "setCode": "CSV9.5C",
       "collectorNumber": "247/208",
@@ -12,49 +12,53 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "Y1461",
-    "definitionId": "Y1461.v1",
-    "name": "月月熊 赫月ex",
-    "category": "pokemon",
-    "ruleTags": ["ex"],
-    "prizes": 2,
-    "basic": true,
-    "stage": "basic",
-    "hp": 260,
-    "attribute": 11,
-    "weakness": {
-      "attribute": 6,
-      "factor": 2
-    },
-    "resistance": null,
-    "retreat": 3,
-    "abilities": [
-      {
-        "id": "F0061",
-        "name": "老练招式",
-        "reduceColorlessByOpponentPrizes": "E0207"
-      }
-    ],
-    "attacks": [
-      {
-        "id": "E0207",
-        "name": "血月",
-        "cost": [11, 11, 11, 11, 11],
-        "damage": 240,
-        "a5Effect": [
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1461",
+        "definitionId": "Y1461.v1",
+        "name": "月月熊 赫月ex",
+        "category": "pokemon",
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "basic": true,
+        "stage": "basic",
+        "hp": 260,
+        "attribute": 11,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 3,
+        "abilities": [
           {
-            "kind": "modifier",
-            "side": "self",
-            "modifier": {
-              "kind": "cannot_attack",
-              "scope": "entity",
-              "duration": "until_end_of_next_turn_of",
-              "value": 1
-            }
+            "id": "F0061",
+            "name": "老练招式",
+            "reduceColorlessByOpponentPrizes": "E0207"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0207",
+            "name": "血月",
+            "cost": [11, 11, 11, 11, 11],
+            "damage": 240,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
           }
         ]
       }
-    ]
-  }
+    }
+  ]
 }

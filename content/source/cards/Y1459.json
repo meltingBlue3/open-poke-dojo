@@ -1,7 +1,7 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "Y1459",
       "printId": 17606,
       "setCode": "CSV8C",
       "collectorNumber": "229/207",
@@ -11,42 +11,46 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "Y1459",
-    "definitionId": "Y1459.v1",
-    "name": "多龙巴鲁托ex",
-    "category": "pokemon",
-    "ruleTags": ["ex", "tera"],
-    "prizes": 2,
-    "basic": false,
-    "stage": "stage2",
-    "evolvesFrom": "多龙奇",
-    "skipFrom": "多龙梅西亚",
-    "hp": 320,
-    "attribute": 10,
-    "weakness": null,
-    "resistance": null,
-    "retreat": 1,
-    "abilities": [],
-    "attacks": [
-      {
-        "id": "D1794",
-        "name": "喷射头击",
-        "cost": [11],
-        "damage": 70
-      },
-      {
-        "id": "E0631",
-        "name": "幻影潜袭",
-        "cost": [2, 5],
-        "damage": 200,
-        "a5Effect": [
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1459",
+        "definitionId": "Y1459.v1",
+        "name": "多龙巴鲁托ex",
+        "category": "pokemon",
+        "ruleTags": ["ex", "tera"],
+        "prizes": 2,
+        "basic": false,
+        "stage": "stage2",
+        "evolvesFrom": "多龙奇",
+        "skipFrom": "多龙梅西亚",
+        "hp": 320,
+        "attribute": 10,
+        "weakness": null,
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
           {
-            "kind": "allocate_damage_counters",
-            "total": 6
+            "id": "D1794",
+            "name": "喷射头击",
+            "cost": [11],
+            "damage": 70
+          },
+          {
+            "id": "E0631",
+            "name": "幻影潜袭",
+            "cost": [2, 5],
+            "damage": 200,
+            "a5Effect": [
+              {
+                "kind": "allocate_damage_counters",
+                "total": 6
+              }
+            ]
           }
         ]
       }
-    ]
-  }
+    }
+  ]
 }

@@ -1,7 +1,7 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "P701",
       "printId": 19844,
       "setCode": "CSV9.5C",
       "collectorNumber": "095/208",
@@ -10,45 +10,49 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "P701",
-    "definitionId": "P701.v1",
-    "name": "摔角鹰人",
-    "category": "pokemon",
-    "basic": true,
-    "stage": "basic",
-    "hp": 70,
-    "attribute": 6,
-    "weakness": {
-      "attribute": 5,
-      "factor": 2
-    },
-    "resistance": null,
-    "retreat": 1,
-    "abilities": [
-      {
-        "id": "F0023",
-        "name": "飞身入场",
-        "activation": {
-          "trigger": "hand_to_bench",
-          "effect": [
-            {
-              "kind": "allocate_damage_counters",
-              "total": 2,
-              "perTarget": 1,
-              "optional": true
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P701",
+        "definitionId": "P701.v1",
+        "name": "摔角鹰人",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 70,
+        "attribute": 6,
+        "weakness": {
+          "attribute": 5,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0023",
+            "name": "飞身入场",
+            "activation": {
+              "trigger": "hand_to_bench",
+              "effect": [
+                {
+                  "kind": "allocate_damage_counters",
+                  "total": 2,
+                  "perTarget": 1,
+                  "optional": true
+                }
+              ]
             }
-          ]
-        }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D1397",
+            "name": "翅膀攻击",
+            "cost": [6, 11, 11],
+            "damage": 70
+          }
+        ]
       }
-    ],
-    "attacks": [
-      {
-        "id": "D1397",
-        "name": "翅膀攻击",
-        "cost": [6, 11, 11],
-        "damage": 70
-      }
-    ]
-  }
+    }
+  ]
 }

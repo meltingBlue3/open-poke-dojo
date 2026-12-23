@@ -11,6 +11,7 @@ import {
 import type { AdvanceInput, MatchState, SeatId } from "@open-poke-dojo/engine";
 import type {
   DeckRecord,
+  PublicCardFaces,
   TrainerProfile,
   MatchResultSummary,
   MatchMode,
@@ -89,6 +90,7 @@ export const matches = pgTable("matches", {
   openingSnapshot: jsonb("opening_snapshot")
     .$type<{
       config: MatchState["config"];
+      faces: PublicCardFaces;
       timerSeconds: number;
       intentDigest: string;
       checksum: string;
@@ -165,6 +167,8 @@ export const matchResults = pgTable("match_results", {
     .references(() => matches.id, { onDelete: "cascade" }),
   winner: text("winner").$type<MatchResultSummary["winner"]>().notNull(),
   reason: text("reason").notNull(),
-  summary: jsonb("summary").$type<MatchResultSummary>().notNull(),
+  presentation: jsonb("summary")
+    .$type<{ summary: MatchResultSummary; faces: PublicCardFaces }>()
+    .notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });

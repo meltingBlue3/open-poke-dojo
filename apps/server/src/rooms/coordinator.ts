@@ -19,9 +19,9 @@ import {
   policyStreams,
   type Difficulty,
 } from "@open-poke-dojo/simulator";
-import { materialize, standardRuleset } from "@open-poke-dojo/rules";
+import { materialize } from "@open-poke-dojo/rules";
 import { expandDeck } from "@open-poke-dojo/cards";
-import { digest, type ContentProvider } from "../content.js";
+import { digest, requireProfile, type ContentProvider } from "../content.js";
 import type { Identity } from "../sessions/auth.js";
 import { fail } from "../sessions/failure.js";
 import { Clock, acting, type TimerConfig } from "./timers.js";
@@ -169,6 +169,7 @@ export function coordinator(
       r.events,
       loser ? other(loser) : "draw",
       reason,
+      r.row.openingSnapshot.faces,
     );
     const input = {
       commandId: randomUUID(),
@@ -200,7 +201,7 @@ export function coordinator(
     r.row.endedAt = new Date();
     r.summary = terminalResult.summary;
     broadcast(r);
-    return r.summary;
+    return { result: r.summary, faces: terminalResult.faces };
   }
   async function expired(r: Room) {
     const out = r.clock.charge(r.row.stateSnapshot);
@@ -225,6 +226,7 @@ export function coordinator(
           [...r.events, ...presentationEvents],
           state.result.winner,
           state.result.reason,
+          row.openingSnapshot.faces,
         )
       : null;
     const actor = input.actorSeat;
@@ -575,7 +577,7 @@ export function coordinator(
       const participants = entries.map(({ user, deck }) => {
         if (
           deck.catalogNamespace !== catalogNamespace ||
-          deck.contentVersion !== provider.content.version ||
+          deck.contentVersion !== provider.catalog.contentVersion ||
           deck.format !== format
         )
           fail(409);
@@ -586,15 +588,12 @@ export function coordinator(
           revision: deck.revision,
         };
       });
+      const profile = requireProfile(provider, format);
       const material =
-        materialize(
-          provider.content,
-          { ...standardRuleset, format, granular: true },
-          {
-            A: expandDeck(a.deck.cards),
-            B: expandDeck(opponent.cards),
-          },
-        ) ?? fail(409);
+        materialize(profile.content, profile.rules, {
+          A: expandDeck(a.deck.cards),
+          B: expandDeck(opponent.cards),
+        }) ?? fail(409);
       const config = {
         matchId: id,
         content: material.content,
@@ -612,7 +611,7 @@ export function coordinator(
       const events = publicEvents(state, 0);
       const metadata = {
         id,
-        contentVersion: provider.content.version,
+        contentVersion: provider.catalog.contentVersion,
         contentDigest: provider.digest,
         creationKey: creationKey(
           op.mode,
@@ -636,6 +635,9 @@ export function coordinator(
       };
       const frozen = {
         config,
+        faces: Object.fromEntries(
+          Object.keys(material.content.prints).map((id) => [id, profile.catalog[Number(id)]!]),
+        ),
         timerSeconds: initial,
         intentDigest: digest(
           op.intent ?? {
@@ -689,9 +691,10 @@ export function coordinator(
         const projected = envelope(r, seat);
         return {
           matchMeta: { ...meta(r.row, user), seat },
-          ...(r.row.contentDigest !== provider.digest
-            ? { faces: visibleFaces(r.row, projected.view) }
-            : {}),
+          faces: {
+            ...(r.summary ? visibleFaces(r.row.openingSnapshot.faces, r.summary) : {}),
+            ...visibleFaces(r.row.openingSnapshot.faces, projected.view),
+          },
           envelope: projected,
           ...(r.summary ? { result: r.summary } : {}),
         };

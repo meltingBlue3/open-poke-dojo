@@ -1,7 +1,7 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "P1015",
       "printId": 19661,
       "setCode": "CSV9.5C",
       "collectorNumber": "082/208",
@@ -11,6 +11,7 @@
       }
     },
     {
+      "gameplayId": "P1015",
       "printId": 20705,
       "setCode": "CSVM2cC",
       "collectorNumber": "005/032",
@@ -20,6 +21,7 @@
       }
     },
     {
+      "gameplayId": "P1015",
       "printId": 21482,
       "setCode": "CBB6C",
       "collectorNumber": "27 02/07",
@@ -29,6 +31,7 @@
       }
     },
     {
+      "gameplayId": "P1015",
       "printId": 17471,
       "setCode": "CSV8C",
       "collectorNumber": "094/207",
@@ -38,57 +41,61 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "P1015",
-    "definitionId": "P1015.v1",
-    "name": "愿增猿",
-    "category": "pokemon",
-    "basic": true,
-    "stage": "basic",
-    "hp": 110,
-    "attribute": 5,
-    "weakness": {
-      "attribute": 7,
-      "factor": 2
-    },
-    "resistance": {
-      "attribute": 6,
-      "amount": 30
-    },
-    "retreat": 1,
-    "abilities": [
-      {
-        "id": "F0004",
-        "name": "亢奋脑力",
-        "quota": "entity",
-        "activation": {
-          "trigger": "manual",
-          "requiresEnergy": 7,
-          "effect": [
-            {
-              "kind": "move_counters",
-              "max": 3
-            }
-          ]
-        }
-      }
-    ],
-    "attacks": [
-      {
-        "id": "E0013",
-        "name": "精神幻觉",
-        "cost": [5, 11],
-        "damage": 60,
-        "a5Effect": [
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P1015",
+        "definitionId": "P1015.v1",
+        "name": "愿增猿",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 110,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 1,
+        "abilities": [
           {
-            "kind": "condition",
-            "side": "opponent",
-            "spec": {
-              "kind": "confusion"
+            "id": "F0004",
+            "name": "亢奋脑力",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "requiresEnergy": 7,
+              "effect": [
+                {
+                  "kind": "move_counters",
+                  "max": 3
+                }
+              ]
             }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0013",
+            "name": "精神幻觉",
+            "cost": [5, 11],
+            "damage": 60,
+            "a5Effect": [
+              {
+                "kind": "condition",
+                "side": "opponent",
+                "spec": {
+                  "kind": "confusion"
+                }
+              }
+            ]
           }
         ]
       }
-    ]
-  }
+    }
+  ]
 }

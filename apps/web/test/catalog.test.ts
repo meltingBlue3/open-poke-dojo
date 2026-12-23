@@ -1,19 +1,24 @@
-import "./catalog-fixture";
-import { expect, test } from "vitest";
+import { manifest, formatFixtures } from "./catalog-fixture";
+import { expect, test, vi } from "vitest";
 import { buildHudFromProjectedEntity } from "../src/utils/battleHud";
-import { catalog, installCatalog, sampleHand } from "../src/services/catalog";
-import { checkDeckLegality, formatLabel, formatShortLabel } from "../src/utils/deckHelpers";
+import { cardsForFormat, catalog, installCatalog, sampleHand } from "../src/services/catalog";
+import {
+  checkDeckLegality,
+  formatLabel,
+  formatShortLabel,
+  getDeckBreakdown,
+} from "../src/utils/deckHelpers";
 import { catalogImage } from "../src/cardImages";
-import { vi } from "vitest";
-test("same print numbers from a new catalog never pick up fixture images, HUD or test hand eligibility", () => {
-  const first = catalog;
-  const second = structuredClone(first);
-  second.catalogNamespace = "package";
-  second.contentVersion = "sample-2";
-  const face = second.cards[209]!;
-  face.hp = 80;
-  face.setup = "ban";
-  delete second.cards[9001]!.artPrintId;
+import { formatProjectedEvent } from "../src/services/matchView";
+
+test("same print in different formats has independent effective facts, HUD and test hand eligibility", () => {
+  const scoped = structuredClone(formatFixtures);
+  const standard = scoped.find((item) => item.format === "standard")!;
+  const expanded = scoped.find((item) => item.format === "expanded")!;
+  expanded.cards[209]!.hp = 80;
+  expanded.cards[209]!.setup = "ban";
+  expanded.cards[209]!.name = "伊布（历史）";
+  delete standard.cards[9001]!.artPrintId;
   const entity = {
     print: 209,
     hp: 50,
@@ -23,27 +28,53 @@ test("same print numbers from a new catalog never pick up fixture images, HUD or
     forms: [[209]],
     attachments: [1],
   };
-  expect(buildHudFromProjectedEntity(first.cards, entity)).toMatchObject({ maxHp: 60 });
-  expect(buildHudFromProjectedEntity(second.cards, entity)).toMatchObject({ maxHp: 80 });
   const deck = Array<number>(60).fill(209);
-  expect(sampleHand(deck, 2).hasOrdinaryBasic).toBe(true);
   vi.stubEnv("VITE_CARD_ART_ROOT", "/test");
   try {
-    installCatalog(second);
+    installCatalog(manifest, scoped);
+    expect(cardsForFormat("standard")[209]?.hp).toBe(60);
+    expect(cardsForFormat("expanded")[209]?.hp).toBe(80);
+    expect(buildHudFromProjectedEntity(cardsForFormat("standard"), entity)).toMatchObject({
+      maxHp: 60,
+    });
+    expect(buildHudFromProjectedEntity(cardsForFormat("expanded"), entity)).toMatchObject({
+      maxHp: 80,
+    });
     expect(catalogImage(9001)).toBe("/test/webp/9001.webp");
-    expect(sampleHand(deck, 2).hasOrdinaryBasic).toBe(false);
-    expect(() => sampleHand([777777, ...deck.slice(1)], 2)).toThrow();
+    expect(sampleHand(deck, 2, "standard").hasOrdinaryBasic).toBe(true);
+    expect(sampleHand(deck, 2, "expanded").hasOrdinaryBasic).toBe(false);
+    expect(() => sampleHand([777777, ...deck.slice(1)], 2, "expanded")).toThrow();
+    const entries = [
+      { printId: 209, count: 1 },
+      { printId: 1, count: 59 },
+    ];
+    expect(checkDeckLegality(entries, "standard").legal).toBe(true);
+    expect(checkDeckLegality(entries, "expanded").legal).toBe(false);
+    expect(getDeckBreakdown(entries, "expanded").pokemonEntries[0]?.card.name).toBe("伊布（历史）");
+    expect(getDeckBreakdown(entries, "standard").pokemonEntries[0]?.card.name).toBe(
+      standard.cards[209]!.name,
+    );
+    const historical = structuredClone(expanded.cards);
+    const latest = structuredClone(scoped);
+    latest[1]!.cards[209]!.name = "当前伊布";
+    installCatalog(manifest, latest);
+    expect(
+      formatProjectedEvent(
+        { type: "cardsRevealed", seat: "A", prints: [209] },
+        (s) => s,
+        historical,
+      ),
+    ).toContain("伊布（历史）");
   } finally {
-    installCatalog(first);
+    installCatalog(manifest, formatFixtures);
     vi.unstubAllEnvs();
   }
 });
 
-test("format labels and legality messages read formatMeta for historical eras", () => {
-  const first = catalog;
-  const second = structuredClone(first);
-  second.formats = ["standard", "era-csv3c"];
-  second.formatMeta = {
+test("format labels and legality read formatMeta, and unavailable print facts are never borrowed", () => {
+  const next = structuredClone(manifest);
+  next.formats = ["standard", "era-csv3c"];
+  next.formatMeta = {
     standard: { id: "standard", name: "当前标准", shortName: "标准" },
     "era-csv3c": {
       id: "era-csv3c",
@@ -53,8 +84,12 @@ test("format labels and legality messages read formatMeta for historical eras", 
       startsOn: "2025-05-16",
     },
   };
-  second.cards[209]!.formats = ["standard"];
-  installCatalog(second);
+  const standard = structuredClone(formatFixtures[0]!);
+  const era = structuredClone(formatFixtures[1]!);
+  era.format = "era-csv3c";
+  delete era.cards[209];
+  Object.values(era.cards).forEach((face) => (face.formats = ["era-csv3c"]));
+  installCatalog(next, [standard, era]);
   try {
     expect(formatLabel("standard")).toBe("当前标准");
     expect(formatShortLabel("standard")).toBe("标准");
@@ -62,8 +97,24 @@ test("format labels and legality messages read formatMeta for historical eras", 
     expect(formatShortLabel("era-csv3c")).toBe("CSV3C 无畏太晶");
     const leg = checkDeckLegality([{ printId: 209, count: 1 }], "era-csv3c");
     expect(leg.legal).toBe(false);
+    expect(leg.formatViolations).toContain(209);
     expect(leg.reasons.some((r) => r.includes("无畏太晶 (CSV3C)"))).toBe(true);
+    expect(getDeckBreakdown([{ printId: 209, count: 1 }], "era-csv3c")).toMatchObject({
+      total: 1,
+      pokemonEntries: [],
+      coverCards: [],
+    });
   } finally {
-    installCatalog(first);
+    installCatalog(manifest, formatFixtures);
   }
+});
+
+test("refuses mixing profiles from different versions or swapping response formats", () => {
+  const scoped = structuredClone(formatFixtures);
+  scoped[1]!.contentVersion = "stale";
+  expect(() => installCatalog(manifest, scoped)).toThrow("Mismatched format catalog");
+  expect(catalog.contentVersion).toBe(manifest.contentVersion);
+  scoped[1]!.contentVersion = manifest.contentVersion;
+  scoped[1]!.format = scoped[0]!.format;
+  expect(() => installCatalog(manifest, scoped)).toThrow("Mismatched format catalog");
 });

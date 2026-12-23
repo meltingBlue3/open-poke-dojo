@@ -1,18 +1,22 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "Y463",
       "printId": 21851,
       "setCode": "30thDC",
       "collectorNumber": "DAR"
     }
   ],
-  "definition": {
-    "gameplayId": "Y463",
-    "definitionId": "B07",
-    "name": "基本恶能量",
-    "category": "energy",
-    "basic": true,
-    "provides": [7]
-  }
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y463",
+        "definitionId": "B07",
+        "name": "基本恶能量",
+        "category": "energy",
+        "basic": true,
+        "provides": [7]
+      }
+    }
+  ]
 }

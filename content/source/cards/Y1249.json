@@ -1,7 +1,7 @@
 {
-  "formats": ["standard", "era-csv3c"],
   "prints": [
     {
+      "gameplayId": "Y1249",
       "printId": 12713,
       "setCode": "CSV2C",
       "collectorNumber": "055/128",
@@ -12,47 +12,51 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "Y1249",
-    "definitionId": "Y1249.v1",
-    "name": "沙奈朵ex",
-    "category": "pokemon",
-    "ruleTags": ["ex"],
-    "prizes": 2,
-    "basic": false,
-    "stage": "stage2",
-    "evolvesFrom": "奇鲁莉安",
-    "skipFrom": "拉鲁拉丝",
-    "hp": 310,
-    "attribute": 5,
-    "weakness": {
-      "attribute": 7,
-      "factor": 2
-    },
-    "resistance": {
-      "attribute": 6,
-      "amount": 30
-    },
-    "retreat": 2,
-    "abilities": [
-      {
-        "id": "F0058",
-        "name": "精神拥抱",
-        "rule": "embrace"
-      }
-    ],
-    "attacks": [
-      {
-        "id": "E0182",
-        "name": "奇迹之力",
-        "cost": [5, 5, 11],
-        "damage": 190,
-        "a5Effect": [
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1249",
+        "definitionId": "Y1249.v1",
+        "name": "沙奈朵ex",
+        "category": "pokemon",
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "basic": false,
+        "stage": "stage2",
+        "evolvesFrom": "奇鲁莉安",
+        "skipFrom": "拉鲁拉丝",
+        "hp": 310,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 2,
+        "abilities": [
           {
-            "kind": "clear_conditions"
+            "id": "F0058",
+            "name": "精神拥抱",
+            "rule": "embrace"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0182",
+            "name": "奇迹之力",
+            "cost": [5, 5, 11],
+            "damage": 190,
+            "a5Effect": [
+              {
+                "kind": "clear_conditions"
+              }
+            ]
           }
         ]
       }
-    ]
-  }
+    }
+  ]
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { isDeckList, parseDeckList, DeckListError } from "@open-poke-dojo/cards/client";
 import type { Format } from "@open-poke-dojo/cards/client";
 import { UiIcon } from "@open-poke-dojo/ui";
-import { catalog } from "../services/catalog";
+import { catalog, cardsForFormat } from "../services/catalog";
 import { apiClient } from "../services/apiClient";
 import { useDojoStore } from "../services/dojoStore";
 import { formatLabel } from "../utils/deckHelpers";
@@ -46,7 +46,7 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
     issue = "";
   if (isDeckList(code)) {
     try {
-      const result = parseDeckList(code, catalog.cards, format);
+      const result = parseDeckList(code, cardsForFormat(format), format);
       hint = [
         result.cards.reduce((total, entry) => total + entry.count, 0) + " 张",
         ...result.substitutions,

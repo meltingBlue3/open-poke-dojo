@@ -1,7 +1,7 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "Y1684",
       "printId": 22831,
       "setCode": "CSV10.6C",
       "collectorNumber": "042/086",
@@ -12,46 +12,50 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "Y1684",
-    "definitionId": "Y1684.v1",
-    "name": "胖嘟嘟ex",
-    "category": "pokemon",
-    "ruleTags": ["ex"],
-    "prizes": 2,
-    "basic": false,
-    "stage": "stage1",
-    "evolvesFrom": "轻飘飘",
-    "hp": 270,
-    "attribute": 5,
-    "weakness": {
-      "attribute": 7,
-      "factor": 2
-    },
-    "resistance": {
-      "attribute": 6,
-      "amount": 30
-    },
-    "retreat": 3,
-    "abilities": [
-      {
-        "id": "F0480",
-        "name": "海之咒术",
-        "rule": "block_items_and_tools"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1684",
+        "definitionId": "Y1684.v1",
+        "name": "胖嘟嘟ex",
+        "category": "pokemon",
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "basic": false,
+        "stage": "stage1",
+        "evolvesFrom": "轻飘飘",
+        "hp": 270,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 3,
+        "abilities": [
+          {
+            "id": "F0480",
+            "name": "海之咒术",
+            "rule": "block_items_and_tools"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E1598",
+            "name": "力量压制",
+            "cost": [5, 11],
+            "damage": 80,
+            "damageBonus": {
+              "kind": "extra_energy",
+              "units": 2,
+              "damage": 80
+            }
+          }
+        ]
       }
-    ],
-    "attacks": [
-      {
-        "id": "E1598",
-        "name": "力量压制",
-        "cost": [5, 11],
-        "damage": 80,
-        "damageBonus": {
-          "kind": "extra_energy",
-          "units": 2,
-          "damage": 80
-        }
-      }
-    ]
-  }
+    }
+  ]
 }

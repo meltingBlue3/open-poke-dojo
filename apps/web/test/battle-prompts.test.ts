@@ -12,7 +12,7 @@ import { BattlePromptModals } from "../src/components/BattlePromptModals";
 const pool = readPackage(
   readFileSync(new URL("../../../content/packages/cn-standard-7.2-c.json", import.meta.url)),
   (bytes) => createHash("sha256").update(bytes).digest("hex"),
-);
+).profiles.standard!;
 vi.mock("../src/services/battleSession", () => ({
   useBattleSession: () => ({ catalog: pool.catalog }),
 }));

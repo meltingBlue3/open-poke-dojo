@@ -1,5 +1,5 @@
 import { expect } from "vitest";
-import { packageRules, type LoadedPackage } from "@open-poke-dojo/cards";
+import type { LoadedPackage } from "@open-poke-dojo/cards";
 import {
   advanceMatch,
   checkInvariants,
@@ -19,8 +19,11 @@ export const deck = (opening: number[], tail: number[] = [], filler = 16129) => 
   ...tail,
 ];
 
-export function starter(pool: LoadedPackage, defaultActive: number, filler = 16129) {
-  const rules = { ...packageRules, format: pool.format };
+export function starter(
+  { content, rules }: LoadedPackage["profiles"][string],
+  defaultActive: number,
+  filler = 16129,
+) {
   return function start(
     A: number[],
     {
@@ -37,14 +40,14 @@ export function starter(pool: LoadedPackage, defaultActive: number, filler = 161
       tape?: (boolean | number[])[];
     } = {},
   ) {
-    const frozen = materialize(pool.content, rules, {
+    const frozen = materialize(content, rules, {
       A: deck(A, tail, filler),
       B: deck(B, [], filler),
     });
     if (!frozen) throw Error("Illegal fixture deck");
     return open(
       {
-        matchId: pool.content.version,
+        matchId: content.version,
         content: frozen.content,
         rules: frozen.rules,
         decks: frozen.rosters,

@@ -1,6 +1,6 @@
 import { QueryClient, useQuery } from "@tanstack/react-query";
-import type { CardCatalogEntry } from "@open-poke-dojo/cards/client";
-import { CARD_CATALOG } from "./catalog";
+import type { Format } from "@open-poke-dojo/cards/client";
+import { catalogScope, cardsForFormat } from "./catalog";
 import { useDojoStore } from "./dojoStore";
 
 export const dojoQueryClient = new QueryClient({
@@ -12,17 +12,19 @@ export const dojoQueryClient = new QueryClient({
   },
 });
 
-const ALL_CATALOG_CARDS: CardCatalogEntry[] = Object.values(CARD_CATALOG).sort((a, b) => {
-  const order = { pokemon: 0, trainer: 1, energy: 2 } as const;
-  if (order[a.category] !== order[b.category]) return order[a.category] - order[b.category];
-  return a.printId - b.printId;
-});
+function sortedCards(format: Format) {
+  return Object.values(cardsForFormat(format)).sort((a, b) => {
+    const order = { pokemon: 0, trainer: 1, energy: 2 } as const;
+    if (order[a.category] !== order[b.category]) return order[a.category] - order[b.category];
+    return a.printId - b.printId;
+  });
+}
 
-export function useCatalogQuery() {
+export function useCatalogQuery(format: Format) {
   return useQuery({
-    queryKey: ["catalog", "v1"],
-    queryFn: async () => ALL_CATALOG_CARDS,
-    initialData: ALL_CATALOG_CARDS,
+    queryKey: ["catalog", catalogScope(), format],
+    queryFn: async () => sortedCards(format),
+    initialData: () => sortedCards(format),
   });
 }
 
@@ -51,9 +53,7 @@ export function useFriendsQuery() {
 
 export function useMatchHistoryQuery() {
   const history = useDojoStore((s) => s.history);
-  return useQuery({
-    queryKey: ["history", history.length, history.map((h) => h.id).join(",")],
-    queryFn: async () => history,
-    initialData: history,
-  });
+  // Already loaded from the server by the store; preserve updated frozen faces even
+  // when a newly finished match and the subsequent history fetch have the same ID.
+  return { data: history };
 }

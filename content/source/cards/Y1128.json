@@ -1,7 +1,7 @@
 {
-  "formats": ["era-lugia-mew"],
   "prints": [
     {
+      "gameplayId": "Y1128",
       "printId": 10687,
       "setCode": "CS6aC",
       "collectorNumber": "102/131",
@@ -12,68 +12,72 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "Y1128",
-    "definitionId": "Y1128.v1",
-    "name": "洛奇亚V",
-    "category": "pokemon",
-    "ruleTags": ["V"],
-    "prizes": 2,
-    "basic": true,
-    "stage": "basic",
-    "hp": 220,
-    "attribute": 11,
-    "weakness": {
-      "attribute": 4,
-      "factor": 2
-    },
-    "resistance": {
-      "attribute": 6,
-      "amount": 30
-    },
-    "retreat": 2,
-    "abilities": [],
-    "attacks": [
-      {
-        "id": "E1334",
-        "name": "读风",
-        "cost": [11],
-        "damage": 0,
-        "a5Effect": [
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1128",
+        "definitionId": "Y1128.v1",
+        "name": "洛奇亚V",
+        "category": "pokemon",
+        "ruleTags": ["V"],
+        "prizes": 2,
+        "basic": true,
+        "stage": "basic",
+        "hp": 220,
+        "attribute": 11,
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 2,
+        "abilities": [],
+        "attacks": [
           {
-            "kind": "discard_hand_cards",
-            "count": 1
-          },
-          {
-            "kind": "dependent",
-            "step": 0,
-            "nodes": [
+            "id": "E1334",
+            "name": "读风",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
               {
-                "kind": "draw_cards",
-                "count": 3
+                "kind": "discard_hand_cards",
+                "count": 1
+              },
+              {
+                "kind": "dependent",
+                "step": 0,
+                "nodes": [
+                  {
+                    "kind": "draw_cards",
+                    "count": 3
+                  }
+                ]
               }
             ]
-          }
-        ]
-      },
-      {
-        "id": "E1126",
-        "name": "气旋俯冲",
-        "cost": [11, 11, 11, 11],
-        "damage": 130,
-        "a5Effect": [
+          },
           {
-            "kind": "optional",
-            "nodes": [
+            "id": "E1126",
+            "name": "气旋俯冲",
+            "cost": [11, 11, 11, 11],
+            "damage": 130,
+            "a5Effect": [
               {
-                "kind": "remove_field_card",
-                "targets": ["stadium"],
-                "destination": "discard"
+                "kind": "optional",
+                "nodes": [
+                  {
+                    "kind": "remove_field_card",
+                    "targets": ["stadium"],
+                    "destination": "discard"
+                  }
+                ]
               }
             ]
           }
         ]
       }
-    ]
-  }
+    }
+  ]
 }

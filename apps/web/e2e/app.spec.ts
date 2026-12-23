@@ -1746,3 +1746,53 @@ test("9. Dark playmat contrast, entity zoom collection, pure battle arena, mobil
   await assertNoHorizontalOverflow(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("format-scoped catalog switches the effective face and prevents saving an incompatible deck", async ({
+  page,
+}, testInfo) => {
+  const requested: string[] = [];
+  await page.route("**/api/catalog/formats/*", async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    const format = body.format as string;
+    requested.push(format);
+    // Deliberately reuse an existing physical print with distinct effective facts.
+    if (format === "expanded") body.cards[209].name = "历史赛制伊布";
+    await route.fulfill({ response, json: body });
+  });
+  await loginAsGuest(page);
+  expect(requested.sort()).toEqual(["expanded", "standard"]);
+  const ids = await seedVerificationDecks(page, ["deck-porygon-reversal"]);
+  await page.getByTestId("nav-decks").click();
+  await page.getByTestId("deck-subnav-gallery").click();
+  const grid = page.getByTestId("gallery-card-grid");
+  await expect(grid.locator('[data-card-print-id="209"]')).toHaveAttribute("aria-label", "伊布");
+  await page.getByTestId("gallery-filter-btn").click();
+  await expect(page.getByTestId("filter-format-all")).toHaveCount(0);
+  await page.getByTestId("filter-format-expanded").click();
+  await page.getByTestId("filter-close-btn").click();
+  await expect(grid.locator('[data-card-print-id="209"]')).toHaveAttribute("aria-label", "伊布");
+  await page.getByTestId("gallery-filter-btn").click();
+  await page.getByTestId("filter-format-expanded").click();
+  await page.getByTestId("filter-apply-btn").click();
+  await expect(page.getByTestId("gallery-format-label")).toContainText("开放");
+  await expect(grid.locator('[data-card-print-id="209"]')).toHaveAttribute(
+    "aria-label",
+    "历史赛制伊布",
+  );
+
+  // The deck's own format governs construction and no incompatible format change is saved.
+  await page.getByTestId("deck-subnav-decks").click();
+  await page.getByTestId(`edit-deck-${ids["deck-porygon-reversal"]}`).click();
+  const select = page.getByRole("combobox");
+  await expect(select).toHaveValue("expanded");
+  await select.selectOption("standard");
+  await expect(select).toHaveValue("expanded");
+  await expect(
+    page.getByText("这套卡组包含目标赛制不可用卡牌，请先移除再切换赛制。"),
+  ).toBeVisible();
+  if (testInfo.project.name.includes("mobile")) {
+    await page.getByRole("button", { name: "添加卡牌", exact: true }).click();
+  }
+  await assertNoHorizontalOverflow(page);
+});

@@ -91,7 +91,7 @@ export function moves(s: S, second = false) {
   return attacks(s, e)
     .filter(
       (a) =>
-        (s.turn > 1 || a.firstTurn) &&
+        (s.turn > 1 || s.config.rules.firstTurn?.attack || a.firstTurn) &&
         p.lostZone.length >= (a.minLostZone ?? 0) &&
         !values(s, s.current, "cannot_attack", e, a.id).length &&
         (!(a.copyOpponentAttack || a.copyOwnBenchAttack) || copyableAttacks(s, a).length) &&

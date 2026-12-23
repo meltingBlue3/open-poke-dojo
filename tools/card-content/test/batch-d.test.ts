@@ -28,7 +28,7 @@ const batch = readPackage(
   readFileSync(new URL("../../../content/packages/cn-standard-7.2-d.json", import.meta.url)),
   sha256,
 );
-const start = starter(batch, 19959);
+const start = starter(batch.profiles.standard!, 19959);
 const list = `# Created by: tcg.mik.moe
 
 # 宝可梦官方微信小程序卡组ID: wyfJ0p03snEj0hRSBQ
@@ -62,7 +62,7 @@ const list = `# Created by: tcg.mik.moe
 test("the supplied deck list resolves exactly to the new preset", () => {
   const { cards, substitutions } = parseDeckList(
     list.replaceAll("\n", "\r\n\r\n"),
-    batch.catalog,
+    batch.profiles.standard!.catalog,
     "standard",
   );
   expect(cards).toEqual(batch.presets[2]!.cards);
@@ -75,9 +75,13 @@ test("the supplied deck list resolves exactly to the new preset", () => {
     "0 愿增猿 CSV8C 094",
     list + "\n1 愿增猿 CSV8C 094",
   ])
-    expect(() => parseDeckList(bad, batch.catalog, "standard")).toThrow();
+    expect(() => parseDeckList(bad, batch.profiles.standard!.catalog, "standard")).toThrow();
   expect(
-    parseDeckList("1 愿增猿 CSV8C 94\n3 愿增猿 CSV8C 094/207", batch.catalog, "standard").cards,
+    parseDeckList(
+      "1 愿增猿 CSV8C 94\n3 愿增猿 CSV8C 094/207",
+      batch.profiles.standard!.catalog,
+      "standard",
+    ).cards,
   ).toEqual([cards[0]]);
 });
 test("hand evolution attaches only basic Darkness to the named line, then damages both recipients", () => {

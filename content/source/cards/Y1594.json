@@ -1,7 +1,7 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "Y1594",
       "printId": 20099,
       "setCode": "CSV10C",
       "collectorNumber": "148/222",
@@ -12,58 +12,62 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "Y1594",
-    "definitionId": "Y1594.v1",
-    "name": "玛俐的长毛巨魔ex",
-    "category": "pokemon",
-    "basic": false,
-    "stage": "stage2",
-    "hp": 320,
-    "attribute": 7,
-    "weakness": {
-      "attribute": 1,
-      "factor": 2
-    },
-    "resistance": null,
-    "retreat": 2,
-    "abilities": [
-      {
-        "id": "F0679",
-        "name": "庞克泵感",
-        "activation": {
-          "trigger": "hand_evolution",
-          "effect": [
-            {
-              "kind": "optional",
-              "nodes": [
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1594",
+        "definitionId": "Y1594.v1",
+        "name": "玛俐的长毛巨魔ex",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage2",
+        "hp": 320,
+        "attribute": 7,
+        "weakness": {
+          "attribute": 1,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [
+          {
+            "id": "F0679",
+            "name": "庞克泵感",
+            "activation": {
+              "trigger": "hand_evolution",
+              "effect": [
                 {
-                  "kind": "attach_deck_energy",
-                  "attribute": 7,
-                  "max": 5,
-                  "namePrefix": "玛俐的"
-                },
-                {
-                  "kind": "shuffle_deck"
+                  "kind": "optional",
+                  "nodes": [
+                    {
+                      "kind": "attach_deck_energy",
+                      "attribute": 7,
+                      "max": 5,
+                      "namePrefix": "玛俐的"
+                    },
+                    {
+                      "kind": "shuffle_deck"
+                    }
+                  ]
                 }
               ]
             }
-          ]
-        }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E3674",
+            "name": "暗影子弹",
+            "cost": [7, 7],
+            "damage": 180,
+            "benchDamage": 30
+          }
+        ],
+        "evolvesFrom": "玛俐的诈唬魔",
+        "skipFrom": "玛俐的捣蛋小妖",
+        "ruleTags": ["ex"],
+        "prizes": 2
       }
-    ],
-    "attacks": [
-      {
-        "id": "E3674",
-        "name": "暗影子弹",
-        "cost": [7, 7],
-        "damage": 180,
-        "benchDamage": 30
-      }
-    ],
-    "evolvesFrom": "玛俐的诈唬魔",
-    "skipFrom": "玛俐的捣蛋小妖",
-    "ruleTags": ["ex"],
-    "prizes": 2
-  }
+    }
+  ]
 }

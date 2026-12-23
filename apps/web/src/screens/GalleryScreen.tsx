@@ -1,5 +1,6 @@
 import { useDrawerSwipe } from "../hooks/useDrawerSwipe";
 import { byShowcase } from "../cardImages";
+import { cardsForFormat } from "../services/catalog";
 import { useEffect, useMemo, useState } from "react";
 import type { CardCatalogEntry, Format } from "@open-poke-dojo/cards";
 import { ATTRIBUTE_META, CardFace, EnergyIcon, UiIcon } from "@open-poke-dojo/ui";
@@ -11,13 +12,13 @@ import { catalog as activeCatalog } from "../services/catalog";
 import { formatLabel } from "../utils/deckHelpers";
 
 interface GalleryFilterState {
-  format: "all" | Format;
+  format: Format;
   category: "all" | "pokemon" | "trainer" | "energy";
   attributes: number[];
 }
 
 const DEFAULT_FILTER: GalleryFilterState = {
-  format: "all",
+  format: activeCatalog.formats[0]!,
   category: "all",
   attributes: [],
 };
@@ -33,7 +34,6 @@ function applyFilters(
   return cards.filter((card) => {
     if (q && !card.name.toLowerCase().includes(q) && !String(card.printId).includes(q))
       return false;
-    if (f.format !== "all" && !card.formats.includes(f.format)) return false;
     if (f.category !== "all" && card.category !== f.category) return false;
     if (f.category === "pokemon" && f.attributes.length > 0) {
       if (!card.attribute || !f.attributes.includes(card.attribute)) return false;
@@ -46,10 +46,10 @@ export function GalleryScreen() {
   const isMobile = useIsMobile();
   const dragSensitivity = useDojoStore((s) => s.account.settings.dragSensitivity);
   const setZoomCard = useDojoStore((s) => s.setZoomCard);
-  const { data: catalog } = useCatalogQuery();
 
   const [search, setSearch] = useState("");
   const [applied, setApplied] = useState<GalleryFilterState>(DEFAULT_FILTER);
+  const { data: catalog } = useCatalogQuery(applied.format);
   const [draft, setDraft] = useState<GalleryFilterState>(DEFAULT_FILTER);
   const [filterOpen, setFilterOpen] = useState(false);
   const drawer = useDrawerSwipe(() => discardAndClose(), dragSensitivity);
@@ -97,12 +97,12 @@ export function GalleryScreen() {
     [catalog, search, applied],
   );
   const draftPreviewCount = useMemo(
-    () => applyFilters(catalog, search, draft).length,
-    [catalog, search, draft],
+    () => applyFilters(Object.values(cardsForFormat(draft.format)), search, draft).length,
+    [search, draft],
   );
 
   const activeConditionCount =
-    (applied.format !== "all" ? 1 : 0) +
+    (applied.format !== DEFAULT_FILTER.format ? 1 : 0) +
     (applied.category !== "all" ? 1 : 0) +
     applied.attributes.length;
 
@@ -131,36 +131,34 @@ export function GalleryScreen() {
             display: "grid",
             gridTemplateColumns:
               activeCatalog.formats.length <= 2
-                ? `repeat(${1 + activeCatalog.formats.length}, 1fr)`
+                ? `repeat(${activeCatalog.formats.length}, 1fr)`
                 : "repeat(auto-fit, minmax(96px, 1fr))",
             gap: 6,
           }}
         >
-          {(
-            [
-              { id: "all", label: "全部" },
-              ...activeCatalog.formats.map((id) => ({ id, label: formatLabel(id) })),
-            ] as const
-          ).map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              data-testid={`filter-format-${opt.id}`}
-              onClick={() => setDraft((prev) => ({ ...prev, format: opt.id }))}
-              style={{
-                border: draft.format === opt.id ? "2px solid var(--navy)" : "1px solid var(--line)",
-                borderRadius: 10,
-                padding: "7px 8px",
-                backgroundColor: draft.format === opt.id ? "var(--navy)" : "var(--surface2)",
-                color: draft.format === opt.id ? "#ffffff" : "var(--navy)",
-                fontSize: 12.5,
-                fontWeight: 700,
-                cursor: "pointer",
-              }}
-            >
-              {opt.label}
-            </button>
-          ))}
+          {activeCatalog.formats
+            .map((id) => ({ id, label: formatLabel(id) }))
+            .map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                data-testid={`filter-format-${opt.id}`}
+                onClick={() => setDraft((prev) => ({ ...prev, format: opt.id }))}
+                style={{
+                  border:
+                    draft.format === opt.id ? "2px solid var(--navy)" : "1px solid var(--line)",
+                  borderRadius: 10,
+                  padding: "7px 8px",
+                  backgroundColor: draft.format === opt.id ? "var(--navy)" : "var(--surface2)",
+                  color: draft.format === opt.id ? "#ffffff" : "var(--navy)",
+                  fontSize: 12.5,
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                {opt.label}
+              </button>
+            ))}
         </div>
       </div>
 
@@ -317,7 +315,7 @@ export function GalleryScreen() {
             className="field-control field-control-lg"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="搜索全卡库中文卡名或编号..."
+            placeholder="搜索当前赛制卡名或编号..."
             style={{ width: "100%", borderRadius: 13 }}
           />
         </div>
@@ -385,6 +383,12 @@ export function GalleryScreen() {
         )}
       </div>
 
+      <div
+        data-testid="gallery-format-label"
+        style={{ fontSize: 12, color: "var(--ink2)", marginBottom: 8 }}
+      >
+        当前赛制：{formatLabel(applied.format)}
+      </div>
       {/* Removable Active Filter Chips + Clear All */}
       {activeConditionCount > 0 && (
         <div
@@ -397,10 +401,10 @@ export function GalleryScreen() {
             marginBottom: 14,
           }}
         >
-          {applied.format !== "all" && (
+          {applied.format !== DEFAULT_FILTER.format && (
             <button
               type="button"
-              onClick={() => setApplied((prev) => ({ ...prev, format: "all" }))}
+              onClick={() => setApplied((prev) => ({ ...prev, format: DEFAULT_FILTER.format }))}
               style={{
                 border: "1px solid var(--line)",
                 borderRadius: 999,

@@ -1,13 +1,45 @@
 {
   "version": "sample-1",
-  "format": "standard",
-  "cards": [
+  "formats": [
     {
-      "prints": [
+      "id": "standard",
+      "name": "标准赛制",
+      "shortName": "标准",
+      "playablePrintIds": [1, 209, 881],
+      "effectiveDefinitions": [
         {
-          "printId": 1
+          "gameplayId": "ball",
+          "definitionId": "T0297.2"
+        },
+        {
+          "gameplayId": "eevee",
+          "definitionId": "D0033"
+        },
+        {
+          "gameplayId": "grass",
+          "definitionId": "B01"
         }
       ],
+      "unresolvedCombinations": []
+    }
+  ],
+  "prints": [
+    {
+      "gameplayId": "grass",
+      "printId": 1
+    },
+    {
+      "gameplayId": "eevee",
+      "printId": 209
+    },
+    {
+      "gameplayId": "ball",
+      "printId": 881,
+      "text": "弃掉自己的2张其他手牌。从牌库选择1张宝可梦，给对手看过后加入手牌，重洗牌库。"
+    }
+  ],
+  "revisions": [
+    {
       "definition": {
         "gameplayId": "grass",
         "definitionId": "B01",
@@ -18,11 +50,6 @@
       }
     },
     {
-      "prints": [
-        {
-          "printId": 209
-        }
-      ],
       "definition": {
         "gameplayId": "eevee",
         "definitionId": "D0033",
@@ -50,12 +77,6 @@
       }
     },
     {
-      "prints": [
-        {
-          "printId": 881,
-          "text": "弃掉自己的2张其他手牌。从牌库选择1张宝可梦，给对手看过后加入手牌，重洗牌库。"
-        }
-      ],
       "definition": {
         "gameplayId": "ball",
         "definitionId": "T0297.2",
@@ -121,6 +142,5 @@
         }
       ]
     }
-  ],
-  "unresolvedCombinations": []
+  ]
 }

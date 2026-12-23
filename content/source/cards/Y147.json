@@ -1,39 +1,45 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "Y147",
       "printId": 16941,
       "setCode": "CSVM1aC",
       "collectorNumber": "011/033",
       "text": "这张卡牌，只有在自己的剩余奖赏卡张数，比对手的剩余奖赏卡张数多时才可使用。\n选择对手的1只备战宝可梦，将其与战斗宝可梦互换。"
     },
     {
+      "gameplayId": "Y147",
       "printId": 22156,
       "setCode": "CSVH6aC",
       "collectorNumber": "009/023",
       "text": "这张卡牌，只有在自己的剩余奖赏卡张数，比对手的剩余奖赏卡张数多时才可使用。\n选择对手的1只备战宝可梦，将其与战斗宝可梦互换。"
     },
     {
+      "gameplayId": "Y147",
       "printId": 15701,
       "setCode": "CSV6C",
       "collectorNumber": "114/128",
       "text": "这张卡牌，只有在自己的剩余奖赏卡张数，比对手的剩余奖赏卡张数多时才可使用。\n\n选择对手的1只备战宝可梦，将其与战斗宝可梦互换。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y147",
-    "definitionId": "T0306.1",
-    "name": "反击捕捉器",
-    "category": "trainer",
-    "subtype": "item",
-    "requires": "opponent_bench",
-    "effect": [
-      {
-        "kind": "switch_active",
-        "side": "opponent",
-        "target": "bench"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y147",
+        "definitionId": "T0306.1",
+        "name": "反击捕捉器",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "opponent_bench",
+        "effect": [
+          {
+            "kind": "switch_active",
+            "side": "opponent",
+            "target": "bench"
+          }
+        ],
+        "requiresMoreRemainingPrizes": true
       }
-    ],
-    "requiresMoreRemainingPrizes": true
-  }
+    }
+  ]
 }

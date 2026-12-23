@@ -1,7 +1,7 @@
 {
-  "formats": ["era-csv3c"],
   "prints": [
     {
+      "gameplayId": "P382",
       "printId": 7307,
       "setCode": "CSDC",
       "collectorNumber": "006/024",
@@ -10,41 +10,45 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "P382",
-    "definitionId": "P382.v1",
-    "name": "盖欧卡",
-    "category": "pokemon",
-    "basic": true,
-    "stage": "basic",
-    "hp": 130,
-    "attribute": 3,
-    "weakness": {
-      "attribute": 4,
-      "factor": 2
-    },
-    "resistance": null,
-    "retreat": 3,
-    "abilities": [],
-    "attacks": [
-      {
-        "id": "E4939",
-        "name": "水流风暴",
-        "cost": [3, 3, 11],
-        "damage": 0,
-        "damageTarget": "opponent_bench",
-        "targetCount": 2,
-        "discardTopDamage": {
-          "count": 5,
-          "perEnergy": 50
-        }
-      },
-      {
-        "id": "D0882",
-        "name": "冲浪",
-        "cost": [3, 3, 11, 11],
-        "damage": 120
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P382",
+        "definitionId": "P382.v1",
+        "name": "盖欧卡",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 130,
+        "attribute": 3,
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 3,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E4939",
+            "name": "水流风暴",
+            "cost": [3, 3, 11],
+            "damage": 0,
+            "damageTarget": "opponent_bench",
+            "targetCount": 2,
+            "discardTopDamage": {
+              "count": 5,
+              "perEnergy": 50
+            }
+          },
+          {
+            "id": "D0882",
+            "name": "冲浪",
+            "cost": [3, 3, 11, 11],
+            "damage": 120
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

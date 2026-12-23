@@ -47,12 +47,10 @@ test("the unified edition preserves the standard pool and all three standard ros
   });
   expect(batch.presets).toHaveLength(5);
   expect(batch.presets.filter((p) => p.format === "standard")).toEqual(old.presets);
-  const standard = Object.values(batch.catalog).filter((c) => c.formats.includes("standard"));
-  expect(standard.map((c) => ({ ...c, formats: ["standard"] }))).toEqual(
-    Object.values(old.catalog),
+  expect(batch.profiles.standard!.catalog).toEqual(old.profiles.standard!.catalog);
+  expect(batch.profiles.standard!.content.definitions).toEqual(
+    old.profiles.standard!.content.definitions,
   );
-  for (const [id, d] of Object.entries(old.content.definitions))
-    expect(batch.content.definitions[id]).toEqual(d);
 });
 
 test.each([
@@ -71,15 +69,15 @@ test.each([
     const list = readFileSync(new URL(`./fixtures/${id}.txt`, import.meta.url), "utf8");
     const preset = batch.presets.find((p) => p.id === id);
     expect(preset?.format).toBe(era);
-    const parsed = parseDeckList(list, batch.catalog, era);
+    const parsed = parseDeckList(list, batch.profiles[era]!.catalog, era);
     expect(parsed.cards).toEqual(preset?.cards);
     expect(parsed.substitutions).toEqual(substitutions);
     expect(parsed.cards.reduce((n, c) => n + c.count, 0)).toBe(60);
-    expect(() => parseDeckList(list, batch.catalog, "standard")).toThrow();
+    expect(() => parseDeckList(list, batch.profiles.standard!.catalog, "standard")).toThrow();
   },
 );
 
-const start = starter({ ...batch, format: era }, 9827);
+const start = starter(batch.profiles[era]!, 9827);
 const stadium = (s: MatchState, id: number) =>
   act(s, { kind: "stadium", card: hand(s, s.current, id) });
 const equip = (s: MatchState, target: number) =>

@@ -1,29 +1,33 @@
 {
-  "formats": ["era-lugia-mew"],
   "prints": [
     {
+      "gameplayId": "Y956",
       "printId": 9413,
       "setCode": "CS5DC",
       "collectorNumber": "138/153",
       "text": "从牌库各找1张水属性宝可梦和1张物品，展示后加入手牌，然后洗牌。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y956",
-    "definitionId": "T0029",
-    "name": "珠贝",
-    "category": "trainer",
-    "subtype": "supporter",
-    "requires": "deck",
-    "effect": [
-      {
-        "kind": "search_deck",
-        "reveal": true,
-        "buckets": ["water_pokemon", "item"]
-      },
-      {
-        "kind": "shuffle_deck"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y956",
+        "definitionId": "T0029",
+        "name": "珠贝",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "search_deck",
+            "reveal": true,
+            "buckets": ["water_pokemon", "item"]
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

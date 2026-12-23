@@ -1,31 +1,35 @@
 {
-  "formats": ["era-csv3c"],
   "prints": [
     {
+      "gameplayId": "Y690",
       "printId": 6316,
       "setCode": "CS3DC",
       "collectorNumber": "132/170",
       "text": "选择自己牌库中的1张【超】属性的【基础】宝可梦或【超】能量，在给对手看过之后，加入手牌。并重洗牌库。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y690",
-    "definitionId": "T0329",
-    "name": "雾之水晶",
-    "category": "trainer",
-    "subtype": "item",
-    "requires": "deck",
-    "effect": [
-      {
-        "kind": "search_deck",
-        "filter": "basic_pokemon_or_energy",
-        "max": 1,
-        "attribute": 5,
-        "reveal": true
-      },
-      {
-        "kind": "shuffle_deck"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y690",
+        "definitionId": "T0329",
+        "name": "雾之水晶",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "search_deck",
+            "filter": "basic_pokemon_or_energy",
+            "max": 1,
+            "attribute": 5,
+            "reveal": true
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

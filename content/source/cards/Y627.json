@@ -1,24 +1,28 @@
 {
-  "formats": ["era-lugia-mew"],
   "prints": [
     {
+      "gameplayId": "Y627",
       "printId": 5545,
       "setCode": "CS2aC",
       "collectorNumber": "115/115",
       "text": "附着后提供1个无色能量。附有此卡的无色宝可梦使用招式时，对对手战斗宝可梦的伤害增加20点。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y627",
-    "definitionId": "N0027",
-    "name": "强力【无】能量",
-    "category": "energy",
-    "basic": false,
-    "energyProfile": {
-      "units": [[11]],
-      "damageOutAttribute": 11,
-      "damageOutActiveOnly": true
-    },
-    "damageOut": 20
-  }
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y627",
+        "definitionId": "N0027",
+        "name": "强力【无】能量",
+        "category": "energy",
+        "basic": false,
+        "energyProfile": {
+          "units": [[11]],
+          "damageOutAttribute": 11,
+          "damageOutActiveOnly": true
+        },
+        "damageOut": 20
+      }
+    }
+  ]
 }

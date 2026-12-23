@@ -14,7 +14,7 @@ import { ShowcaseFan, deckTheme } from "../components/ShowcaseFan";
 import { PracticeStats } from "../components/PracticeStats";
 import { EmptyState } from "../components/EmptyState";
 import { ImportDeckModal } from "../components/ImportDeckModal";
-import { CARD_CATALOG, catalog } from "../services/catalog";
+import { catalog } from "../services/catalog";
 
 export function HomeScreen() {
   const isMobile = useIsMobile();
@@ -36,7 +36,7 @@ export function HomeScreen() {
   const [importOpen, setImportOpen] = useState(false);
 
   const activeDeck = decks.find((d) => d.id === account.defaultDeckId) ?? decks[0] ?? null;
-  const breakdown = activeDeck ? getDeckBreakdown(activeDeck.cards) : null;
+  const breakdown = activeDeck ? getDeckBreakdown(activeDeck.cards, activeDeck.format) : null;
   const activeDeckLegal = Boolean(
     activeDeck && checkDeckLegality(activeDeck.cards, activeDeck.format).legal,
   );
@@ -47,7 +47,7 @@ export function HomeScreen() {
   const hero =
     activeDeck && breakdown ? (
       <section
-        className={`deck-stage ${breakdown.total > 0 ? deckTheme(breakdown.coverCards) : "empty-stage"}`}
+        className={`deck-stage ${breakdown.coverCards.length > 0 ? deckTheme(breakdown.coverCards) : "empty-stage"}`}
       >
         <div className="ds-left">
           <div className="ds-tags">
@@ -115,7 +115,7 @@ export function HomeScreen() {
             )}
           </div>
         </div>
-        {breakdown.total > 0 ? (
+        {breakdown.coverCards.length > 0 ? (
           <ShowcaseFan variant="ds" cards={breakdown.coverCards} onZoom={setZoomCard} />
         ) : (
           <div className="ds-fan-empty" aria-hidden="true">
@@ -220,12 +220,12 @@ export function HomeScreen() {
             <span className={`mres ${h.result === "win" ? "w" : h.result === "loss" ? "l" : "s"}`}>
               {h.result === "win" ? "胜" : h.result === "loss" ? "负" : "平"}
             </span>
-            {h.keyCardPrintIds[0] && CARD_CATALOG[h.keyCardPrintIds[0]] && (
+            {h.keyCardPrintIds[0] && h.faces[h.keyCardPrintIds[0]] && (
               <CardFace
-                card={CARD_CATALOG[h.keyCardPrintIds[0]]!}
+                card={h.faces[h.keyCardPrintIds[0]]!}
                 width={30}
                 density="micro"
-                onClick={() => setZoomCard(CARD_CATALOG[h.keyCardPrintIds[0]!]!)}
+                onClick={() => setZoomCard(h.faces[h.keyCardPrintIds[0]!]!)}
               />
             )}
             <button className="minfo" data-testid={"recent-" + h.id}>

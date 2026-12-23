@@ -1,45 +1,48 @@
 {
-  "formats": ["era-csv3c", "era-lugia-mew"],
   "prints": [
     {
+      "gameplayId": "P490",
       "printId": 9556,
       "setCode": "CS5bC",
       "collectorNumber": "052/128",
       "slotText": {
         "F0144": "只要这只宝可梦在场上，自己所有的备战宝可梦，不会受到对手招式的伤害。"
-      },
-      "formats": ["era-csv3c", "era-lugia-mew"]
+      }
     }
   ],
-  "definition": {
-    "gameplayId": "P490",
-    "definitionId": "P490.v1",
-    "name": "玛纳霏",
-    "category": "pokemon",
-    "basic": true,
-    "stage": "basic",
-    "hp": 70,
-    "attribute": 3,
-    "weakness": {
-      "attribute": 4,
-      "factor": 2
-    },
-    "resistance": null,
-    "retreat": 1,
-    "abilities": [
-      {
-        "id": "F0144",
-        "name": "浪花水帘",
-        "rule": "protect_bench_damage"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P490",
+        "definitionId": "P490.v1",
+        "name": "玛纳霏",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 70,
+        "attribute": 3,
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0144",
+            "name": "浪花水帘",
+            "rule": "protect_bench_damage"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D0568",
+            "name": "泼水",
+            "cost": [3],
+            "damage": 20
+          }
+        ]
       }
-    ],
-    "attacks": [
-      {
-        "id": "D0568",
-        "name": "泼水",
-        "cost": [3],
-        "damage": 20
-      }
-    ]
-  }
+    }
+  ]
 }
