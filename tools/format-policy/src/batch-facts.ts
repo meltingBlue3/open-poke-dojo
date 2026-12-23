@@ -2,7 +2,7 @@ import type { ConfirmedSource } from "@open-poke-dojo/card-import";
 import { packageBodySchema } from "@open-poke-dojo/cards";
 import { z } from "zod";
 import { citation, day, printSchema, type PrintFacts } from "./model.js";
-import { fingerprint, readProductSnapshot } from "./product-snapshot.js";
+import { fingerprint, readProductSnapshot, type ProductRow } from "./product-snapshot.js";
 import { factsFromRead } from "./source.js";
 
 const text = z
@@ -53,12 +53,7 @@ function completeAbilities(r: Read) {
   );
 }
 
-export function buildBatchFacts(
-  source: ConfirmedSource,
-  db: string,
-  registry: unknown,
-  scopeInput: unknown,
-) {
+function checkSourceScope(source: ConfirmedSource) {
   if (
     source.receipt.scope.sourceSystem !== "wishlab-sqlite" ||
     source.receipt.scope.dataset !== "cards" ||
@@ -66,6 +61,66 @@ export function buildBatchFacts(
     source.receipt.scope.language !== "zh-CN"
   )
     throw Error("NOT_CN_WISHLAB_SOURCE");
+}
+
+function productJoin(index: Map<string, ProductRow[]>, code: string | null) {
+  const rows = code ? index.get(code) : undefined;
+  if (!rows?.length) return { status: "missing_product" } as const;
+  if (rows.length !== 1) return { status: "ambiguous_product" } as const;
+  if (!day.safeParse(rows[0]!.salesDate).success) return { status: "invalid_sales_date" } as const;
+  return { status: "matched", product: rows[0]! } as const;
+}
+
+// All confirmed source prints; no registry, policy, evidence grants or invented
+// gameplay identity. A match here is a product-table join, never admission.
+export function catalogCoverage(source: ConfirmedSource, db: string) {
+  checkSourceScope(source);
+  const timeline = readProductSnapshot(db, source.manifest.digests.sevenColumnSha256);
+  const products = Map.groupBy(timeline.rows, (r) => r.code);
+  const joins = {
+    matched: 0,
+    missing_product: 0,
+    ambiguous_product: 0,
+    invalid_sales_date: 0,
+    detached_identity: 0,
+  };
+  const abilities = { complete: 0, incomplete: 0 };
+  let correctionsApplied = 0;
+  for (const id of source.printIds) {
+    const r = source.readPrint(id);
+    joins[
+      r.lineage.detached
+        ? "detached_identity"
+        : productJoin(products, r.archive.commodityCode).status
+    ]++;
+    abilities[completeAbilities(r) ? "complete" : "incomplete"]++;
+    correctionsApplied += r.archive.decisionApplications.filter(
+      (a) => a.outcome === "applied",
+    ).length;
+  }
+  return {
+    kind: "confirmed_source_coverage",
+    confirmedBatchId: source.receipt.batchId,
+    manifestSha256: source.receipt.manifestSha256,
+    cardRowsSha256: source.manifest.digests.sevenColumnSha256,
+    timelineSha256: timeline.sha256,
+    productRows: timeline.rows.length,
+    sourcePrints: source.printIds.length,
+    productJoins: joins,
+    practiceAbilityInventory: abilities,
+    correctionsApplied,
+    eligiblePrintCount: null,
+    playablePrintCount: null,
+  };
+}
+
+export function buildBatchFacts(
+  source: ConfirmedSource,
+  db: string,
+  registry: unknown,
+  scopeInput: unknown,
+) {
+  checkSourceScope(source);
   const scope = scopeSchema.parse(scopeInput);
   scope.products.sort();
   scope.series.sort((a, b) => (a.code < b.code ? -1 : a.code > b.code ? 1 : 0));
@@ -106,14 +161,12 @@ export function buildBatchFacts(
     }
     if (registered.setCode !== f.product || registered.collectorNumber !== f.number)
       throw Error("REGISTRY_SOURCE_MISMATCH: " + printId);
-    const rows = byCode.get(f.product);
-    if (!rows?.length) issue("missing_product");
-    else if (rows.length !== 1) issue("ambiguous_product");
-    else if (!day.safeParse(rows[0]!.salesDate).success) issue("invalid_sales_date");
+    const join = productJoin(byCode, f.product);
+    if (join.status !== "matched") issue(join.status);
     else if (!cohort.has(f.product)) issue("product_outside_review");
     else if (r.archive.dataAvailability !== "ready_for_authoring") issue("restricted_archive");
     else {
-      const p = rows[0]!;
+      const p = join.product;
       const label = p.series === null ? undefined : labels.get(String(p.series));
       const complete = completeAbilities(r);
       if (!label) issue("unmapped_series");
