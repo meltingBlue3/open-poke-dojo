@@ -5,6 +5,7 @@ import { useDecksQuery, useFriendsQuery, useMatchHistoryQuery } from "../service
 import { useIsMobile } from "../hooks/useViewport";
 import {
   checkDeckLegality,
+  deckPrintIds,
   formatLabel,
   formatShortLabel,
   getDeckBreakdown,
@@ -14,7 +15,7 @@ import { ShowcaseFan, deckTheme } from "../components/ShowcaseFan";
 import { PracticeStats } from "../components/PracticeStats";
 import { EmptyState } from "../components/EmptyState";
 import { ImportDeckModal } from "../components/ImportDeckModal";
-import { catalog, isFormatCatalogLoaded } from "../services/catalog";
+import { catalog, arePrintFacesLoaded } from "../services/catalog";
 
 export function HomeScreen() {
   const isMobile = useIsMobile();
@@ -41,10 +42,13 @@ export function HomeScreen() {
     activeDeck && checkDeckLegality(activeDeck.cards, activeDeck.format).legal,
   );
   const hasLegalDeck = decks.some(
-    (d) => isFormatCatalogLoaded(d.format) && checkDeckLegality(d.cards, d.format).legal,
+    (d) =>
+      arePrintFacesLoaded(d.format, deckPrintIds(d.cards)) &&
+      checkDeckLegality(d.cards, d.format).legal,
   );
   const hasUnloadedDeck = decks.some(
-    (d) => catalog.formats.includes(d.format) && !isFormatCatalogLoaded(d.format),
+    (d) =>
+      catalog.formats.includes(d.format) && !arePrintFacesLoaded(d.format, deckPrintIds(d.cards)),
   );
   const canChooseDeck = hasLegalDeck || hasUnloadedDeck;
   const onlineFriends = friends.filter((f) => f.status !== "offline");

@@ -106,6 +106,11 @@ test("format labels and legality read formatMeta, and unavailable print facts ar
     expect(leg.legal).toBe(false);
     expect(leg.formatViolations).toContain(209);
     expect(leg.reasons.some((r) => r.includes("无畏太晶 (CSV3C)"))).toBe(true);
+    // Loading a face for another practice format never changes the human-facing verdict.
+    installCatalog(next, [era]);
+    const cold = checkDeckLegality([{ printId: 209, count: 1 }], "era-csv3c");
+    expect(cold.reasons).toEqual(leg.reasons);
+    expect(cold.legal).toBe(false);
     expect(getDeckBreakdown([{ printId: 209, count: 1 }], "era-csv3c")).toMatchObject({
       total: 1,
       pokemonEntries: [],

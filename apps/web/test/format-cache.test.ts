@@ -1,61 +1,73 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { formatFixtures, manifest } from "./catalog-fixture";
-import type { PublicFormatCatalog } from "@open-poke-dojo/protocol/client";
+import type { PublicCatalogLookup } from "@open-poke-dojo/protocol/client";
 import {
+  arePrintFacesLoaded,
   cardsForFormat,
-  ensureFormatCatalog,
+  ensurePrintFaces,
   installCatalog,
-  isFormatCatalogLoaded,
-  setFormatCatalogLoader,
+  setPrintFaceLoader,
 } from "../src/services/catalog";
 
+const revision = "b".repeat(64),
+  formats = Object.fromEntries(manifest.formats.map((f) => [f, revision]));
+const current = { ...manifest, browseRevision: revision, formatRevisions: formats };
+function reply(format: string, ids: readonly number[]): PublicCatalogLookup {
+  const s = formatFixtures.find((e) => e.format === format)!;
+  return {
+    ...s,
+    formatRevision: revision,
+    browseRevision: revision,
+    cards: Object.fromEntries(ids.filter((id) => s.cards[id]).map((id) => [id, s.cards[id]!])),
+  };
+}
 afterEach(() => installCatalog(manifest, formatFixtures));
-
-test("requests only the selected formats once, even through concurrent consumers and a switch back", async () => {
-  const request = vi.fn(async (format: string) => formatFixtures.find((c) => c.format === format)!);
-  setFormatCatalogLoader(request);
-  installCatalog(manifest);
-  // Listing formats and asking what art/faces are already present are side-effect free.
-  expect(cardsForFormat("expanded")).toEqual({});
-  expect(request).not.toHaveBeenCalled();
-  const a = ensureFormatCatalog("standard");
-  expect(ensureFormatCatalog("standard")).toBe(a);
-  await a;
-  expect(request.mock.calls).toEqual([["standard"]]);
-  expect(isFormatCatalogLoaded("expanded")).toBe(false);
-  await ensureFormatCatalog("expanded");
-  await ensureFormatCatalog("standard");
-  expect(request.mock.calls).toEqual([["standard"], ["expanded"]]);
-  await expect(ensureFormatCatalog("era-undeclared")).rejects.toThrow("Unknown format");
-  expect(request).toHaveBeenCalledTimes(2);
-});
-
-test("late loads cannot cross content version or namespace; wrong-format replies are retryable", async () => {
-  const old = Promise.withResolvers<PublicFormatCatalog>();
-  const current = {
-    ...manifest,
-    catalogNamespace: "package" as const,
-    contentVersion: "release-b",
-  };
-  const release = {
-    ...formatFixtures[0]!,
-    catalogNamespace: current.catalogNamespace,
-    contentVersion: current.contentVersion,
-  };
-  const request = vi
-    .fn<(format: string) => Promise<PublicFormatCatalog>>()
-    .mockReturnValueOnce(old.promise)
-    .mockResolvedValueOnce({ ...release, format: "expanded" })
-    .mockResolvedValueOnce(release);
-  setFormatCatalogLoader(request);
-  installCatalog(manifest);
-  const obsolete = ensureFormatCatalog("standard");
-  await Promise.resolve();
+test("overlapping lookups batch missing IDs, remember negative results, and return requested keys only", async () => {
   installCatalog(current);
-  await expect(ensureFormatCatalog("standard")).rejects.toThrow("Mismatched format catalog");
-  expect(isFormatCatalogLoaded("standard")).toBe(false);
-  await expect(ensureFormatCatalog("standard")).resolves.toBe(release.cards);
-  old.resolve(formatFixtures[0]!);
+  const load = vi.fn(async (format: string, ids: number[]) => reply(format, ids));
+  setPrintFaceLoader(load);
+  expect(cardsForFormat("expanded")).toEqual({});
+  const a = ensurePrintFaces("standard", [209, 1, 209, 999999]);
+  const b = ensurePrintFaces("standard", [209, 9001]);
+  expect(Object.keys(await a).sort()).toEqual(["1", "209"]);
+  expect(Object.keys(await b).sort()).toEqual(["209", "9001"]);
+  expect(load.mock.calls).toEqual([
+    ["standard", [1, 209, 999999]],
+    ["standard", [9001]],
+  ]);
+  expect(arePrintFacesLoaded("standard", [999999])).toBe(true);
+  expect(arePrintFacesLoaded("expanded", [999999])).toBe(false);
+  expect(await ensurePrintFaces("standard", [999999])).toEqual({});
+  expect(await ensurePrintFaces("standard", [])).toEqual({});
+  await expect(ensurePrintFaces("undeclared", [1])).rejects.toThrow("Unknown format");
+  expect(load).toHaveBeenCalledTimes(2);
+});
+test("splits large collections into bounded unique batches; malformed/failed batches cannot populate the cache", async () => {
+  installCatalog(current);
+  const load = vi.fn(async (format: string, ids: number[]) => reply(format, ids));
+  setPrintFaceLoader(load);
+  await ensurePrintFaces(
+    "standard",
+    Array.from({ length: 130 }, (_, i) => 100000 + i),
+  );
+  expect(load.mock.calls.map(([, ids]) => ids.length)).toEqual([64, 64, 2]);
+  setPrintFaceLoader(async () => reply("standard", [1, 209]));
+  await expect(ensurePrintFaces("standard", [1])).rejects.toThrow("Unrequested print");
+  expect(arePrintFacesLoaded("standard", [1])).toBe(false);
+  setPrintFaceLoader(load);
+  expect((await ensurePrintFaces("standard", [1]))[1]).toBeDefined();
+});
+test("old response is discarded on reinstall; same-version different browse revisions are rejected", async () => {
+  installCatalog(current);
+  const old = Promise.withResolvers<PublicCatalogLookup>();
+  setPrintFaceLoader(() => old.promise);
+  const obsolete = ensurePrintFaces("standard", [209]);
+  await Promise.resolve();
+  installCatalog({ ...current, browseRevision: "d".repeat(64) });
+  setPrintFaceLoader(async () => reply("standard", [209]));
+  await expect(ensurePrintFaces("standard", [209])).rejects.toThrow("Browse catalog changed");
+  expect(cardsForFormat("standard")).toEqual({});
+  old.resolve(reply("standard", [209]));
   await expect(obsolete).rejects.toThrow("Catalog scope changed");
-  expect(cardsForFormat("standard")).toBe(release.cards);
+  expect(cardsForFormat("standard")).toEqual({});
 });

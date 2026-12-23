@@ -1,7 +1,7 @@
 ---
 owner: card-data
 status: active
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-24
 ---
 
 # 验证与恢复离线卡牌资料批次
@@ -112,3 +112,16 @@ pnpm --silent card-inventory prints --store $out --confirmed-batch $batch --mani
 - `currentSnapshot` 是本批的印刷数、不同原始卡名数、原槽引用数及可编制／待核数量。撤出的印刷只计入相对前驱的 `withdrawnFromPredecessor`，不加进当前印刷数。诊断按未关闭问题组及其代码统计，一个问题组可能涉及多张印刷；弱点字段不完整和缺撤退另按印刷统计。
 - 印刷行给出编号、原卡名、商品、收录编号、原赛制标记、印刷类别、原槽数量及资料阻塞原因。缺值保留为空，来源标记不自动转换为参赛资格。需要核对正文、费用和校正时，再使用[内容构建指南](build-card-content.md)中的 `inspect-source`。
 - 报告不读取赛制策略或引擎实现。所有行的资格为 `unknown`，实现状态为 `not_reviewed`，两项总数为 `null`（未评估，不能解读为零）。后续如叠加资格或支持率，需要按来源与印刷编号连接独立的、注明生效版本的政策判定及行为验证证据。当前工具不能据此发布卡片或开放对局。
+
+## 从已确认资料生成图鉴索引并验证分页
+
+用 `--status` 获取已确认的批次和 manifest 摘要。准备一个资料库外的私有输出目录，目标文件必须尚不存在。请勿将全量索引、原始 SQLite 或图片提交到 Git。输出统计中的「可编制」仅指资料可供写规则，不代表此印刷可加入某赛制的卡组。
+
+```powershell
+pnpm card-browse-project --store $out --confirmed-batch $batch --manifest-sha256 $digest --out $indexPath
+pnpm card-browse-bench --package content/packages/cn-multi-7.3-d.json --index $indexPath
+```
+
+投影器只输出印刷编号、名称、类型、属性、系列代码、收藏编号和标记，按印刷编号去重校验并排序。投影包含资料尚受限的印刷，不包含卡文、图片、规则定义或赛事资格。只有服务端独立载入的规则包才能开放构筑和对局。
+
+没有私有源库时运行 `pnpm card-browse-bench --package content/packages/cn-multi-7.3-d.json --synthetic`。此模式使用明确标记的合成资料，不代表真实印刷测量。在两个模式中，基准均在独立 Node 进程测量 500、2,000 和全量印刷；保留已实现的印刷，仅对余量抽样。它运行生产图鉴查询，逐页验证集合无重无漏，比较未变化的预组冻结材料，并报告索引和单页的原始及 gzip 大小、查询 p50/p95、冷启动分项和进程峰值 RSS。测试不计入网络、浏览器、PostgreSQL 或带活跃对局的完整服务进程，不能据此保证部署内存上限。

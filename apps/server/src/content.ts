@@ -7,7 +7,7 @@ import {
   type ResolvedProfile,
 } from "@open-poke-dojo/cards";
 import { canonical } from "@open-poke-dojo/engine";
-import type { PublicCatalog, PublicFormatCatalog } from "@open-poke-dojo/protocol";
+import type { PublicCatalog } from "@open-poke-dojo/protocol";
 import { standardRuleset } from "@open-poke-dojo/rules";
 import { fail } from "./sessions/failure.js";
 
@@ -24,15 +24,6 @@ export const digest = (value: unknown) =>
 export function requireProfile(provider: ContentProvider, format: string): ResolvedProfile {
   if (!Object.hasOwn(provider.profiles, format)) fail(404);
   return provider.profiles[format]!;
-}
-export function publicFormat(provider: ContentProvider, format: string): PublicFormatCatalog {
-  const { catalogNamespace, contentVersion } = provider.catalog;
-  return {
-    catalogNamespace,
-    contentVersion,
-    format,
-    cards: requireProfile(provider, format).catalog,
-  };
 }
 export function packageProvider(bytes: Uint8Array): ContentProvider {
   const pkg = readPackage(bytes, sha256);

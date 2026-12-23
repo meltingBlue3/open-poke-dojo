@@ -70,7 +70,12 @@ test("browse a large manifest by group, date and keyboard without requesting fac
   await expect(page.getByTestId("filter-apply-btn")).toBeEnabled();
   await page.getByTestId("filter-apply-btn").click();
   await expect(page.getByTestId("gallery-format-label")).toContainText("开放");
-  expect(loads.map((p) => p.split("/").pop())).toEqual(["standard", "expanded"]);
+  expect([...new Set(loads)]).toEqual([
+    "/api/catalog/formats/standard/prints",
+    "/api/catalog/formats/expanded/prints",
+  ]);
+  // A one-row count preview cannot stand in for the chosen format's first page.
+  await expect(page.getByTestId("gallery-result-count")).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
   ).toBe(true);
@@ -79,13 +84,14 @@ test("browse a large manifest by group, date and keyboard without requesting fac
 test("Chromium revalidates the public profile on the wire and reuses the cached body", async ({
   page,
 }) => {
-  const path = "/api/catalog/formats/standard";
+  const path = "/api/catalog/formats/standard/prints?availability=playable&limit=8";
   const network = await page.context().newCDPSession(page);
   await network.send("Network.enable");
   const ids = new Set<string>(),
     statuses = new Map<string, number>();
   network.on("Network.requestWillBeSent", (e) => {
-    if (new URL(e.request.url).pathname === path) ids.add(e.requestId);
+    if (new URL(e.request.url).pathname + new URL(e.request.url).search === path)
+      ids.add(e.requestId);
   });
   network.on("Network.responseReceivedExtraInfo", (e) => {
     statuses.set(e.requestId, e.statusCode);
@@ -112,7 +118,7 @@ test("transient errors retry; a publish between manifest and faces offers a safe
   page,
 }) => {
   let mode: "fail" | "stale" | "current" = "fail";
-  await page.route("**/api/catalog/formats/standard", async (route) => {
+  await page.route("**/api/catalog/formats/standard/prints?**", async (route) => {
     if (mode === "fail") return route.fulfill({ status: 503, body: "temporary" });
     const r = await route.fetch();
     const body = await r.json();

@@ -1,0 +1,117 @@
+.print-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink1);
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+.print-tile-art,
+.print-detail-art {
+  display: block;
+  aspect-ratio: 1/1.3967;
+  overflow: hidden;
+  background: var(--surface2);
+  border-radius: 9px;
+  box-shadow: 0 2px 8px rgba(27, 42, 74, 0.14);
+}
+.print-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 9%;
+  gap: 3px;
+  color: var(--navy);
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+  text-align: left;
+}
+.print-fallback small,
+.print-tile-status,
+.print-detail small {
+  font-size: 11px;
+  color: var(--ink2);
+}
+.print-tile-name {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 750;
+  margin-top: 4px;
+}
+.print-tile:focus-visible,
+.print-pagination button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.print-pagination,
+.print-availability {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.print-pagination {
+  justify-content: center;
+  margin: 12px 0;
+  font-size: 12px;
+}
+.print-availability {
+  margin: 0 0 12px;
+}
+.print-availability button[aria-pressed="true"] {
+  background: var(--navy);
+  color: white;
+}
+.print-detail {
+  border: 1px solid var(--line);
+  padding: 0;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink1);
+  width: min(420px, calc(100vw - 28px));
+  max-height: 88dvh;
+  overflow: auto;
+}
+.print-detail::backdrop {
+  background: rgba(15, 25, 45, 0.55);
+}
+.print-detail-body {
+  padding: 18px;
+}
+.print-detail header,
+.print-detail dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.print-detail h2 {
+  font-size: 18px;
+  margin: 4px 0;
+}
+.print-detail-art {
+  width: min(58%, 180px);
+  margin: 12px auto;
+}
+.print-detail dt,
+.print-detail p {
+  color: var(--ink2);
+  font-size: 13px;
+}
+.print-detail dd {
+  margin: 0;
+  font-size: 13px;
+}

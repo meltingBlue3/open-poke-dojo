@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { syntheticBrowseBytes } from "../../../scripts/release/synthetic-browse.mjs";
 import { createDojoServer } from "../../server/dist/app.js";
 import { packageProvider } from "../../server/dist/content.js";
 
@@ -9,6 +10,7 @@ const server = await createDojoServer({
   provider: packageProvider(
     readFileSync(new URL("../../../content/packages/cn-multi-7.3-d.json", import.meta.url)),
   ),
+  browseIndex: syntheticBrowseBytes(),
   nextMatchSeed: () => 232262,
 });
 await server.listen(3103, "127.0.0.1");

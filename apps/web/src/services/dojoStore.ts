@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Action, Decision, SeatId } from "@open-poke-dojo/engine";
 import { validDraft, type DeckCardEntry, type Format } from "@open-poke-dojo/cards/client";
-import { cardsForFormat, catalog, catalogScope, ensureFormatCatalog } from "./catalog";
+import { cardsForFormat, catalog, catalogScope, ensurePrintFaces } from "./catalog";
 import type {
   BattleViewEnvelope,
   ClientCommandEnvelope,
@@ -46,7 +46,7 @@ import {
   type ClientMatchResultSummary,
   type MatchSnapshot,
 } from "./matchView";
-import { checkDeckForPlay, formatLabel } from "../utils/deckHelpers";
+import { checkDeckForPlay, deckPrintIds, formatLabel } from "../utils/deckHelpers";
 
 export type AppRoute =
   | "login"
@@ -2117,7 +2117,7 @@ export const useDojoStore = create<DojoStoreState>()(
           const loaded =
             deck &&
             deck.format === requestedFormat &&
-            (await ensureFormatCatalog(deck.format).then(
+            (await ensurePrintFaces(deck.format, deckPrintIds(deck.cards)).then(
               () => true,
               () => false,
             ));
@@ -2175,7 +2175,7 @@ export const useDojoStore = create<DojoStoreState>()(
           const loaded =
             deck &&
             deck.format === requestedFormat &&
-            (await ensureFormatCatalog(deck.format).then(
+            (await ensurePrintFaces(deck.format, deckPrintIds(deck.cards)).then(
               () => true,
               () => false,
             ));
@@ -2227,7 +2227,7 @@ export const useDojoStore = create<DojoStoreState>()(
           const loaded =
             deck &&
             deck.format === requestedFormat &&
-            (await ensureFormatCatalog(deck.format).then(
+            (await ensurePrintFaces(deck.format, deckPrintIds(deck.cards)).then(
               () => true,
               () => false,
             ));
@@ -2284,7 +2284,7 @@ export const useDojoStore = create<DojoStoreState>()(
           const loaded =
             deck &&
             deck.format === requestedFormat &&
-            (await ensureFormatCatalog(deck.format).then(
+            (await ensurePrintFaces(deck.format, deckPrintIds(deck.cards)).then(
               () => true,
               () => false,
             ));

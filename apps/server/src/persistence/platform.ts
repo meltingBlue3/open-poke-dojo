@@ -1,4 +1,4 @@
-import { isDeckList, parseDeckList } from "@open-poke-dojo/cards/client";
+import { isDeckList, createDeckListParser } from "@open-poke-dojo/cards/client";
 import { randomUUID } from "node:crypto";
 import {
   and,
@@ -13,7 +13,7 @@ import {
   type DojoDatabase,
 } from "@open-poke-dojo/database";
 import * as P from "@open-poke-dojo/protocol";
-import { publicFormat, requireProfile, type ContentProvider } from "../content.js";
+import { requireProfile, type ContentProvider } from "../content.js";
 import { validateDeckForFormat } from "@open-poke-dojo/rules";
 import { fail, profile, type Identity, type Presence } from "../sessions/auth.js";
 function record({
@@ -72,25 +72,43 @@ export function platform({ db }: DojoDatabase, presence: Presence, provider: Con
       eq(decks.ownerUserId, user),
     );
   const owned = (user: string, id: string) => and(mine(user), eq(decks.id, id));
-  function importCards(code: string, format: P.Format) {
-    const { catalog: faces } = requireProfile(provider, format);
-    try {
-      if (code.startsWith("OPD2-")) {
-        const share = P.decodeDeckShare(code);
+  // Only small, selected-format name indexes are retained; pasted text is never cached.
+  const importParsers = new Map<string, ReturnType<typeof createDeckListParser>>();
+  const maxImportProfiles = 4;
+  function resolveImport(code: string, format: P.Format) {
+    const profile = requireProfile(provider, format);
+    const trimmed = code.trim();
+    if (trimmed.startsWith("OPD2-")) {
+      try {
+        const share = P.decodeDeckShare(trimmed);
         if (
           share.catalogNamespace !== catalogNamespace ||
           share.contentVersion !== contentVersion ||
           share.format !== format ||
-          share.cards.some((c) => !faces[c.printId])
+          share.cards.some((c) => !Object.hasOwn(profile.content.prints, c.printId))
         )
           fail();
-        return share.cards;
+        return { cards: share.cards, substitutions: [] };
+      } catch {
+        fail();
       }
-      if (isDeckList(code)) return parseDeckList(code, faces, format).cards;
-      fail();
-    } catch {
-      fail();
     }
+    if (!isDeckList(code)) fail();
+    let parse = importParsers.get(format);
+    if (parse) importParsers.delete(format);
+    else {
+      const faces = profile.summary
+        ? Object.keys(profile.content.prints).map((k) => profile.summary!(Number(k))!)
+        : Object.values(profile.catalog);
+      parse = createDeckListParser(faces, format);
+      if (importParsers.size >= maxImportProfiles)
+        importParsers.delete(importParsers.keys().next().value!);
+    }
+    importParsers.set(format, parse);
+    return parse(code);
+  }
+  function importCards(code: string, format: P.Format) {
+    return resolveImport(code, format).cards;
   }
   async function deck(user: string, id: string) {
     const [d] = await db.select().from(decks).where(owned(user, id));
@@ -118,7 +136,7 @@ export function platform({ db }: DojoDatabase, presence: Presence, provider: Con
   }
   return {
     catalog,
-    catalogForFormat: (format: P.Format) => publicFormat(provider, format),
+    resolveImport,
     validate,
     importCards,
     deck,

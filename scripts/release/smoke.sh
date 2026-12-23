@@ -33,7 +33,7 @@ read -r PORT OPD_HTTPS_PORT pg_port < <(python3 -c 'import socket; ss=[socket.so
 export PORT OPD_HTTPS_PORT HOST=127.0.0.1 NODE_ENV=production OPD_NODE="$(command -v node)"
 export OPD_BACKEND="127.0.0.1:$PORT" CORS_ORIGIN="https://127.0.0.1:$OPD_HTTPS_PORT"
 export OPD_CONTENT_PACKAGE=content/package.json
-unset PGLITE_DATA_DIR OPD_CONTENT_MODE PGOPTIONS
+unset OPD_BROWSE_INDEX PGLITE_DATA_DIR OPD_CONTENT_MODE PGOPTIONS
 export OPD_TLS_CERT="$tmp/cert.pem" OPD_TLS_KEY="$tmp/key.pem"
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=127.0.0.1' -addext 'subjectAltName=IP:127.0.0.1' -keyout "$OPD_TLS_KEY" -out "$OPD_TLS_CERT" 2>/dev/null
 export NODE_EXTRA_CA_CERTS="$OPD_TLS_CERT"
@@ -73,5 +73,16 @@ start
 node "$repo/scripts/release/client-smoke.mjs" before "$CORS_ORIGIN" "$release/content/package.json" "$tmp/state.json"
 grep -E 'Vm(Peak|HWM|RSS):' /proc/"$app_pid"/status
 kill -TERM "$app_pid"; wait "$app_pid"; app_pid=''
+# Adding an external 21,696-row browse artifact must not change a previously frozen match.
+export OPD_BROWSE_INDEX="$tmp/synthetic-browse.json"
+node --input-type=module - "$repo/scripts/release/synthetic-browse.mjs" "$OPD_BROWSE_INDEX" <<'JS'
+import { writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+const { syntheticBrowseBytes } = await import(pathToFileURL(process.argv[2]));
+writeFileSync(process.argv[3],syntheticBrowseBytes(),{flag:"wx"});
+JS
 start
 node "$repo/scripts/release/client-smoke.mjs" after "$CORS_ORIGIN" "$release/content/package.json" "$tmp/state.json"
+# This is application RSS, not the PostgreSQL host total. Keep smoke checks structural;
+# report hardware-dependent memory, rather than setting a flaky universal timing gate.
+grep -E 'Vm(Peak|HWM|RSS):' /proc/"$app_pid"/status

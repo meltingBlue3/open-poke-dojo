@@ -862,7 +862,11 @@ test("Client shortcuts, gallery actions and solo side selection", async ({ page 
   await expect(page.getByTestId("match-history-list")).toBeVisible();
   await page.getByTestId("nav-decks").click();
   await page.getByTestId("deck-subnav-gallery").click();
-  await page.getByTestId("gallery-card-grid").locator("[data-card-print-id]").first().click();
+  await page
+    .getByTestId("gallery-card-grid")
+    .locator('[data-availability="playable"]')
+    .first()
+    .click();
   await expect(page.getByTestId("gallery-add")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByTestId("nav-home").click();
@@ -1758,32 +1762,49 @@ test("9. Dark playmat contrast, entity zoom collection, pure battle arena, mobil
 test("format-scoped catalog switches the effective face and prevents saving an incompatible deck", async ({
   page,
 }, testInfo) => {
-  const requested: string[] = [];
-  await page.route("**/api/catalog/formats/*", async (route) => {
+  const pages: string[] = [],
+    previews: string[] = [],
+    lookups: string[] = [],
+    unbounded: string[] = [];
+  await page.route("**/api/catalog/formats/**", async (route) => {
+    const url = new URL(route.request().url());
     const response = await route.fetch();
     const body = await response.json();
     const format = body.format as string;
-    requested.push(format);
-    // Deliberately reuse an existing physical print with distinct effective facts.
-    if (format === "expanded") {
-      body.cards[209].name = "历史赛制伊布";
-      body.cards[209].hp = 80;
+    if (url.pathname.endsWith("/prints")) {
+      (url.searchParams.get("limit") === "1" ? previews : pages).push(format);
+      expect(Number(url.searchParams.get("limit"))).toBeLessThanOrEqual(48);
+      // Reuse an existing physical print with a distinct public summary in this format.
+      const row = body.rows.find((item: { printId: number }) => item.printId === 209);
+      if (format === "expanded" && row) row.name = "历史赛制伊布";
+    } else if (url.pathname.endsWith("/lookup")) {
+      lookups.push(format + ":" + url.searchParams.get("ids"));
+      if (format === "expanded" && body.cards[209]) {
+        body.cards[209].name = "历史赛制伊布";
+        body.cards[209].hp = 80;
+      }
+    } else {
+      unbounded.push(url.pathname);
     }
     await route.fulfill({ response, json: body });
   });
   await loginAsGuest(page);
   // With no saved decks login must not request any format faces.
-  expect(requested).toEqual([]);
+  expect(pages).toEqual([]);
   await page.getByTestId("nav-decks").click();
   await page.getByTestId("deck-subnav-gallery").click();
   const grid = page.getByTestId("gallery-card-grid");
   await expect(grid.locator('[data-card-print-id="209"]')).toHaveAttribute("aria-label", "伊布");
-  expect(requested).toEqual(["standard"]);
+  // Dev StrictMode can abort and reissue an initial request. No other format loads,
+  // and the count must stay fixed when the completed page is revisited below.
+  expect([...new Set(pages)]).toEqual(["standard"]);
+  const initialStandardPages = pages.length;
+  expect(lookups).toEqual([]);
   await page.getByTestId("gallery-filter-btn").click();
   await expect(page.getByTestId("filter-format-all")).toHaveCount(0);
   await page.getByTestId("filter-format-picker").click();
   await page.getByTestId("filter-format-expanded").click();
-  await expect.poll(() => requested.slice()).toEqual(["standard", "expanded"]);
+  await expect.poll(() => previews).toContain("expanded");
   await page.getByTestId("filter-close-btn").click();
   await expect(grid.locator('[data-card-print-id="209"]')).toHaveAttribute("aria-label", "伊布");
   await page.getByTestId("gallery-filter-btn").click();
@@ -1807,7 +1828,9 @@ test("format-scoped catalog switches the effective face and prevents saving an i
   await page.getByTestId("filter-format-standard").click();
   await page.getByTestId("filter-apply-btn").click();
   await expect(grid.locator('[data-card-print-id="209"]')).toHaveAttribute("aria-label", "伊布");
-  expect(requested).toEqual(["standard", "expanded"]);
+  expect(pages.filter((f) => f === "standard")).toHaveLength(initialStandardPages);
+  expect(lookups).toContain("expanded:209");
+  expect(unbounded).toEqual([]);
 
   // The lobby must reject a legal saved deck from a different format.
   const ids = await seedVerificationDecks(page, ["deck-charizard-ex", "deck-porygon-reversal"]);

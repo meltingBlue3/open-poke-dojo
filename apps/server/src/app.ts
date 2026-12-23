@@ -1,3 +1,4 @@
+import { createBrowseCatalog, parseBrowseIndex } from "./catalog/browse.js";
 import type { FastifyInstance } from "fastify";
 import { httpServer, runtimePolicy } from "./http/runtime.js";
 import cors from "@fastify/cors";
@@ -12,6 +13,7 @@ import { routes } from "./http/routes.js";
 export interface DojoServerOptions extends Options, DatabaseOptions {
   db?: DojoDatabase;
   provider?: ContentProvider;
+  browseIndex?: Uint8Array;
 }
 export interface DojoServer {
   provider: ContentProvider;
@@ -25,8 +27,14 @@ export interface DojoServer {
 export async function createDojoServer(options: DojoServerOptions = {}): Promise<DojoServer> {
   const { provider } = options;
   if (!provider) throw Error("CONTENT_REQUIRED");
+  const browse = createBrowseCatalog(
+    provider,
+    options.browseIndex === undefined ? undefined : parseBrowseIndex(options.browseIndex),
+  );
+  // The coordinator lives for the life of the server; do not retain the raw index bytes with its options.
+  const { db: injectedDb, provider: _selected, browseIndex: _consumed, ...runtime } = options;
   const policy = runtimePolicy(process.env);
-  const db = options.db ?? (await createDatabase(options));
+  const db = injectedDb ?? (await createDatabase(runtime));
   await db.ensureSchema();
   const app = httpServer(policy.production);
   await app.register(cors, {
@@ -42,14 +50,14 @@ export async function createDojoServer(options: DojoServerOptions = {}): Promise
     auth = authService(db);
   const game = coordinator(
       db,
-      options,
+      runtime,
       delivery(io, (id) => rooms.complete(id)),
       provider,
     ),
     rooms = new Rooms(store, game);
   await game.recoverAllActive();
   bind(io, auth, presence, store, game, rooms);
-  routes(app, db, auth, store, io, game, rooms);
+  routes(app, db, auth, store, io, game, rooms, browse);
   return {
     provider,
     app,
@@ -61,7 +69,7 @@ export async function createDojoServer(options: DojoServerOptions = {}): Promise
       await game.close();
       await io.close();
       await app.close();
-      if (!options.db) await db.close();
+      if (!injectedDb) await db.close();
     },
   };
 }

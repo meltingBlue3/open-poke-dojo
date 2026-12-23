@@ -33,6 +33,29 @@ export type PackageBody = z.infer<typeof source>;
 export interface ResolvedProfile {
   content: MatchContentBundle;
   catalog: Record<number, CardCatalogEntry>;
+  /** A single immutable effective face, without projecting the rest of the format. */
+  face?(printId: number): CardCatalogEntry | undefined;
+  /** Lightweight public fields, without attack, ability or trainer text projection. */
+  summary?(
+    printId: number,
+  ):
+    | (Pick<
+        CardCatalogEntry,
+        | "printId"
+        | "name"
+        | "category"
+        | "setCode"
+        | "collectorNumber"
+        | "attribute"
+        | "artPrintId"
+        | "accentHex"
+        | "showcaseOrder"
+        | "gameplayId"
+        | "formats"
+        | "basic"
+        | "productAliases"
+      > & { printed: { setCode: string | null; collectorNumber: string | null } })
+    | undefined;
   rules: MatchRuleset;
 }
 export function publicFormat(f: PackageBody["formats"][number]): FormatInfo {

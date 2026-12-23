@@ -9,21 +9,21 @@ test("only successful public representations revalidate; tags cannot cross paths
     const get = (url: string, tag?: string) =>
       s.app.inject({ method: "GET", url, ...(tag ? { headers: { "if-none-match": tag } } : {}) });
     const manifest = await get("/api/catalog");
-    const standard = await get("/api/catalog/formats/standard"),
-      expanded = await get("/api/catalog/formats/expanded");
+    const standard = await get("/api/catalog/formats/standard/prints"),
+      expanded = await get("/api/catalog/formats/expanded/prints");
     const tags = [manifest, standard, expanded].map((r) => String(r.headers.etag));
     expect(new Set(tags).size).toBe(3);
     expect(manifest.json().formatRevisions.standard).toBe(standard.json().formatRevision);
     for (const tag of [tags[1]!, tags[1]!.slice(2), '"another", ' + tags[1], "*"]) {
-      const r = await get("/api/catalog/formats/standard", tag);
+      const r = await get("/api/catalog/formats/standard/prints", tag);
       expect(r.statusCode).toBe(304);
       expect(r.body).toBe("");
       expect(r.headers.etag).toBe(tags[1]);
       expect(r.headers["cache-control"]).toBe("public, no-cache, must-revalidate");
     }
     expect((await get("/api/catalog", tags[0])).statusCode).toBe(304);
-    expect((await get("/api/catalog/formats/standard", tags[2])).statusCode).toBe(200);
-    expect((await get("/api/catalog/formats/expanded", tags[0])).statusCode).toBe(200);
+    expect((await get("/api/catalog/formats/standard/prints", tags[2])).statusCode).toBe(200);
+    expect((await get("/api/catalog/formats/expanded/prints", tags[0])).statusCode).toBe(200);
     const head = await s.app.inject({
       method: "HEAD",
       url: "/api/catalog",
@@ -32,8 +32,8 @@ test("only successful public representations revalidate; tags cannot cross paths
     expect(head.statusCode).toBe(304);
     for (const [url, code] of [
       ["/api/decks", 401],
-      ["/api/catalog/formats/era-missing", 404],
-      ["/api/catalog/formats/missing", 400],
+      ["/api/catalog/formats/era-missing/prints", 404],
+      ["/api/catalog/formats/missing/prints", 400],
       ["/api/health", 200],
     ] as const) {
       const r = await get(url, "*");
@@ -51,7 +51,7 @@ test("even a replacement using the same display version invalidates the manifest
   for (const changed of [false, true]) {
     const s = await createDojoServer({ provider: sample("same-version", changed) });
     try {
-      for (const [i, path] of ["/api/catalog", "/api/catalog/formats/standard"].entries()) {
+      for (const [i, path] of ["/api/catalog", "/api/catalog/formats/standard/prints"].entries()) {
         const r = await s.app.inject({
           method: "GET",
           url: path,

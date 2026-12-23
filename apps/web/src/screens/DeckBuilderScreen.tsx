@@ -1,5 +1,10 @@
-import { byShowcase } from "../cardImages";
-import { useMemo, useState } from "react";
+import { CatalogPager, CatalogPrintTile } from "../components/CatalogPrintTile";
+import { CatalogRecovery } from "../components/CatalogRecovery";
+import { CatalogSelection } from "../components/CatalogSelection";
+import "../components/catalogBrowse.css";
+import type { PublicCatalogBrowseRow } from "@open-poke-dojo/protocol/client";
+import { useCatalogBrowse, useBrowseSearch } from "../services/catalogBrowse";
+import { useCallback, useMemo, useState } from "react";
 import {
   drawNextTestCard,
   expandDeck,
@@ -10,11 +15,11 @@ import {
   cardsForFormat,
   catalog as activeCatalog,
   sampleHand,
-  ensureFormatCatalog,
+  ensurePrintFaces,
 } from "../services/catalog";
 import { CardBackSvg, CardFace, UiIcon, EnergyIcon, getAttributeMeta } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
-import { useCatalogQuery, useDecksQuery } from "../services/queries";
+import { usePrintFaces, useDecksQuery } from "../services/queries";
 import { useIsMobile } from "../hooks/useViewport";
 import { checkDeckLegality, formatLabel, getDeckBreakdown } from "../utils/deckHelpers";
 import { DeckCenterSubNav } from "./DecksScreen";
@@ -37,7 +42,14 @@ export function DeckBuilderScreen() {
 
   const deck = decks.find((d) => d.id === editingDeckId) ?? decks[0] ?? null;
   const format = deck?.format ?? activeCatalog.formats[0]!;
-  const { data: catalog = [] } = useCatalogQuery(format, Boolean(deck));
+  const ids = deck?.cards.map((entry) => entry.printId) ?? [];
+  const deckFaces = usePrintFaces(format, ids, Boolean(deck));
+  const facesReady = ids.length === 0 || Boolean(deckFaces.data && !deckFaces.isError);
+  const [selection, setSelection] = useState<{
+    row: PublicCatalogBrowseRow;
+    format: Format;
+  } | null>(null);
+  const dismissSelection = useCallback(() => setSelection(null), []);
   const [switchingFormat, setSwitchingFormat] = useState(false);
   const scopedCards = cardsForFormat(format);
   const legality = deck ? checkDeckLegality(deck.cards, deck.format) : null;
@@ -63,19 +75,17 @@ export function DeckBuilderScreen() {
     return m;
   }, [deck]);
 
-  const filteredCatalog = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return catalog
-      .filter((card) => {
-        if (attribute !== null && card.attribute !== attribute) return false;
-        if (catFilter !== "all" && card.category !== catFilter) return false;
-        if (q && !card.name.toLowerCase().includes(q) && !String(card.printId).includes(q))
-          return false;
-        return true;
-      })
-      .sort(byShowcase);
-  }, [catalog, catFilter, search, attribute]);
-
+  const { q, settled } = useBrowseSearch(search);
+  const browse = useCatalogBrowse(
+    {
+      format,
+      q,
+      category: catFilter,
+      attributes: attribute === null ? [] : [attribute],
+      availability: "playable",
+    },
+    settled && Boolean(deck) && (!isMobile || mobileTab === "catalog"),
+  );
   if (!deck || !legality || !breakdown) {
     return (
       <div style={{ padding: 0, width: "100%", margin: "0 auto" }}>
@@ -117,18 +127,39 @@ export function DeckBuilderScreen() {
     );
   }
 
-  const adjustCard = (printId: number, delta: number) => {
-    const current = countMap.get(printId) ?? 0;
-    const next = Math.max(0, current + delta);
-    if (delta > 0 && (breakdown.total >= 60 || !scopedCards[printId])) return;
-    const nextCards = deck.cards
-      .filter((c) => c.printId !== printId)
-      .concat(next > 0 ? [{ printId, count: next }] : []);
-    updateDeck(deck.id, { cards: nextCards });
+  const adjustCard = async (printId: number, delta: number) => {
+    try {
+      if (delta > 0 && !(await ensurePrintFaces(format, [printId]))[printId]) {
+        showToast("这张印刷在当前赛制不可用。");
+        return;
+      }
+      const state = useDojoStore.getState();
+      const latest = state.decks.find((d) => d.id === deck.id);
+      if (
+        !latest ||
+        latest.format !== format ||
+        state.route !== "builder" ||
+        (state.editingDeckId && state.editingDeckId !== deck.id)
+      )
+        return;
+      const current = latest.cards.find((c) => c.printId === printId)?.count ?? 0;
+      if (
+        (delta > 0 && latest.cards.reduce((n, c) => n + c.count, 0) >= 60) ||
+        (delta < 0 && !current)
+      )
+        return;
+      const next = Math.max(0, current + delta);
+      const nextCards = latest.cards
+        .filter((c) => c.printId !== printId)
+        .concat(next ? [{ printId, count: next }] : []);
+      updateDeck(latest.id, { cards: nextCards });
+    } catch {
+      showToast("卡牌资料加载失败，请重试。");
+    }
   };
 
   const openTestHand = (nextSeed?: number) => {
-    if (!legality.legal) return;
+    if (!facesReady || !legality.legal) return;
     const seedToUse = nextSeed ?? testSeed + 17;
     const expanded = expandDeck(deck.cards);
     const session = sampleHand(expanded, seedToUse, deck.format);
@@ -159,7 +190,9 @@ export function DeckBuilderScreen() {
             className="field-control field-control-compact field-control-muted"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="搜索卡牌名称或编号..."
+            aria-label="搜索此赛制可用卡牌"
+            maxLength={160}
+            placeholder="搜索卡名、系列或编号…"
             style={{
               width: "100%",
               padding: "8px 12px",
@@ -223,17 +256,23 @@ export function DeckBuilderScreen() {
           paddingRight: 2,
         }}
       >
-        {filteredCatalog.map((card) => {
+        {browse.error != null && (
+          <div role="alert">
+            <CatalogRecovery error={browse.error} retry={browse.retry} />
+          </div>
+        )}
+        {!browse.page && !browse.error && <span role="status">正在加载可玩卡牌…</span>}
+        {browse.page?.total === 0 && <span>没有匹配的可玩卡牌。</span>}
+        {browse.page?.rows.map((card) => {
           const count = countMap.get(card.printId) ?? 0;
 
           return (
             <div key={card.printId} style={{ display: "flex", flexDirection: "column", gap: 5 }}>
               <div style={{ position: "relative" }}>
-                <CardFace
-                  card={card}
-                  width="100%"
-                  density="compact"
-                  onClick={() => setZoomCard(card)}
+                <CatalogPrintTile
+                  row={card}
+                  showAvailability={false}
+                  onOpen={() => setSelection({ row: card, format })}
                 />
                 {count > 0 && (
                   <span
@@ -263,6 +302,7 @@ export function DeckBuilderScreen() {
               >
                 <button
                   type="button"
+                  aria-label={`减少 ${card.name}`}
                   disabled={count === 0}
                   onClick={() => adjustCard(card.printId, -1)}
                   style={{
@@ -278,6 +318,8 @@ export function DeckBuilderScreen() {
                 </button>
                 <button
                   type="button"
+                  aria-label={`添加 ${card.name}`}
+                  data-testid={"catalog-add-" + card.printId}
                   disabled={breakdown.total >= 60}
                   onClick={() => adjustCard(card.printId, 1)}
                   style={{
@@ -298,6 +340,13 @@ export function DeckBuilderScreen() {
           );
         })}
       </div>
+      <CatalogPager
+        prefix="builder"
+        page={browse.page}
+        index={browse.index}
+        previous={browse.previous}
+        next={browse.next}
+      />
     </section>
   );
 
@@ -347,14 +396,22 @@ export function DeckBuilderScreen() {
         }}
       >
         <div data-testid="builder-legality-status" style={{ fontSize: 12.5, fontWeight: 800 }}>
-          {legality.legal
-            ? `${formatLabel(deck.format)} 合法 · ${breakdown.total}/60 张`
-            : (legality.reasons[0] ?? "卡组尚未满足 60 张规则")}
+          {!facesReady ? (
+            deckFaces.isError ? (
+              <CatalogRecovery error={deckFaces.error} retry={() => void deckFaces.refetch()} />
+            ) : (
+              "正在核对卡组…"
+            )
+          ) : legality.legal ? (
+            `${formatLabel(deck.format)} 合法 · ${breakdown.total}/60 张`
+          ) : (
+            (legality.reasons[0] ?? "卡组尚未满足 60 张规则")
+          )}
         </div>
         <button
           type="button"
           data-testid="open-test-hand-btn"
-          disabled={!legality.legal}
+          disabled={!facesReady || !legality.legal}
           onClick={() => openTestHand()}
           style={{
             border: "none",
@@ -381,15 +438,17 @@ export function DeckBuilderScreen() {
         <i className="e" style={{ flex: breakdown.energy }} />
       </div>
       {/* Live Deck Cards */}
-      {deck.cards.some((entry) => !scopedCards[entry.printId]) && (
+      {facesReady && deck.cards.some((entry) => !scopedCards[entry.printId]) && (
         <button
           type="button"
           className="btn btn-line btn-sm"
-          onClick={() =>
-            updateDeck(deck.id, {
-              cards: deck.cards.filter((entry) => !!scopedCards[entry.printId]),
-            })
-          }
+          onClick={() => {
+            const latest = useDojoStore.getState().decks.find((d) => d.id === deck.id);
+            if (latest?.format === format && latest.cards === deck.cards)
+              updateDeck(deck.id, {
+                cards: deck.cards.filter((entry) => !!scopedCards[entry.printId]),
+              });
+          }}
         >
           移除全部当前赛制不可用卡牌
         </button>
@@ -419,6 +478,8 @@ export function DeckBuilderScreen() {
                 : undefined
             }
           />
+        ) : !facesReady ? (
+          <p role="status">等待卡组资料…</p>
         ) : viewMode === "grid" ? (
           <div
             style={{
@@ -600,10 +661,14 @@ export function DeckBuilderScreen() {
             const next = e.target.value as Format;
             setSwitchingFormat(true);
             try {
-              const nextCards = await ensureFormatCatalog(next);
+              const nextCards = await ensurePrintFaces(next, ids);
               // Edits may have completed while the requested profile was loading.
               const latest = useDojoStore.getState().decks.find((item) => item.id === deck.id);
               if (!latest || latest.format !== deck.format) return;
+              if (latest.cards.some((entry) => !ids.includes(entry.printId))) {
+                showToast("卡组已变更，请重新选择赛制。");
+                return;
+              }
               if (latest.cards.some((entry) => !nextCards[entry.printId])) {
                 showToast("这套卡组包含目标赛制不可用卡牌，请先移除再切换赛制。");
                 return;
@@ -692,6 +757,14 @@ export function DeckBuilderScreen() {
         </div>
       )}
 
+      {selection && selection.format === format && (
+        <CatalogSelection
+          key={selection.row.printId}
+          row={selection.row}
+          format={format}
+          onClose={dismissSelection}
+        />
+      )}
       {/* Test Hand Simulator Modal */}
       {testHandOpen && testSession && (
         <div

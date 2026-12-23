@@ -2,7 +2,7 @@ import { CatalogRecovery } from "./components/CatalogRecovery";
 import { useEffect } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "motion/react";
-import { dojoQueryClient, useCatalogProfiles } from "./services/queries";
+import { dojoQueryClient, useDeckProfiles } from "./services/queries";
 import { useDojoStore } from "./services/dojoStore";
 import { BattleSessionContext } from "./services/battleSession";
 import { AppShell } from "./components/AppShell";
@@ -39,11 +39,11 @@ function RouteView() {
     decks[0];
   const required =
     loggedIn && route === "decks"
-      ? decks.map((deck) => deck.format)
+      ? decks
       : loggedIn && (route === "home" || route === "builder") && activeDeck
-        ? [activeDeck.format]
+        ? [activeDeck]
         : [];
-  const profiles = useCatalogProfiles(required);
+  const profiles = useDeckProfiles(required);
 
   if (!loggedIn && route !== "login") {
     return <LoginScreen />;
@@ -58,7 +58,7 @@ function RouteView() {
   if (profiles.pending)
     return (
       <section role="status" className="catalog-load-state">
-        正在加载卡组所属赛制的卡牌目录…
+        正在加载卡组用到的卡牌…
       </section>
     );
 
