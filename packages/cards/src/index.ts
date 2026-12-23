@@ -6,3 +6,4 @@ export * from "./test-hand.js";
 export * from "./package/codec.js";
 export * from "./package/content.js";
 export type { ResolvedProfile } from "./package/profile.js";
+export { source as packageBodySchema } from "./package/profile.js";

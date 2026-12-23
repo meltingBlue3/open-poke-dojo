@@ -5,7 +5,6 @@
       "id": "standard",
       "name": "标准赛制",
       "shortName": "标准",
-      "playablePrintIds": [1, 209, 881],
       "effectiveDefinitions": [
         {
           "gameplayId": "ball",
@@ -20,7 +19,37 @@
           "definitionId": "B01"
         }
       ],
-      "unresolvedCombinations": []
+      "unresolvedCombinations": [],
+      "membership": {
+        "kind": "reviewed-practice",
+        "policyId": "dojo-practice-standard",
+        "revision": "sample-1-rosters.1",
+        "asOf": "2026-12-23",
+        "evidence": {
+          "uri": "https://github.com/meltingBlue3/open-poke-dojo/blob/e37e4f4f7b55f80b3de862795747f3044a3f1845/content/packages/sample-1.json",
+          "revision": "e37e4f4f7b55f80b3de862795747f3044a3f1845",
+          "locator": "formats/standard; presets in this practice profile only"
+        },
+        "rosters": [
+          {
+            "presetId": "sample-plain",
+            "sha256": "e1c430d268283ba609550ad65aae400e8b657882b9ba95d8fe14a8ead859b725"
+          },
+          {
+            "presetId": "sample-ball",
+            "sha256": "f6a5aecef48f0498415a40e801f1d5f7492e50a7085ca4673dd3cffd4288303b"
+          }
+        ],
+        "exceptions": []
+      },
+      "bindingReview": {
+        "sha256": "0fc4efe5437d2000598552d166e7c2c5c43a0bb7960f2715ebf88f8d9b57ae00",
+        "evidence": {
+          "uri": "https://github.com/meltingBlue3/open-poke-dojo/blob/e37e4f4f7b55f80b3de862795747f3044a3f1845/content/packages/sample-1.json",
+          "revision": "e37e4f4f7b55f80b3de862795747f3044a3f1845",
+          "locator": "formats/standard/effectiveDefinitions and selected executable revisions"
+        }
+      }
     }
   ],
   "prints": [
@@ -142,5 +171,9 @@
         }
       ]
     }
-  ]
+  ],
+  "eligibility": {
+    "policies": [],
+    "facts": []
+  }
 }

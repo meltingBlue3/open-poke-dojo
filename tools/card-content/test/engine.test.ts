@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { readContentJson } from "@open-poke-dojo/cards";
 import {
   advanceMatch,
   checkInvariants,
@@ -11,16 +10,10 @@ import {
   type MatchConfig,
 } from "@open-poke-dojo/engine";
 import { act, answer, hand, input, open, permutation, submit } from "./match.js";
-import { buildPackage, readPackage, sha256 } from "../src/index.js";
+import { readPackage, sha256 } from "../src/index.js";
 
 const candidate = readPackage(
-  buildPackage(
-    readContentJson(
-      readFileSync(new URL("../examples/starter.json", import.meta.url)),
-      "authoring",
-    ),
-    sha256,
-  ),
+  readFileSync(new URL("../../../content/packages/sample-1.json", import.meta.url)),
   sha256,
 );
 const deck = () => [209, ...Array<number>(59).fill(1)];

@@ -4,11 +4,10 @@ import { buildPackage } from "@open-poke-dojo/cards";
 import { packageProvider } from "../src/content.js";
 export function sample(version = "sample-1", replace = false, block = false) {
   const data = JSON.parse(
-    readFileSync(
-      new URL("../../../tools/card-content/examples/starter.json", import.meta.url),
-      "utf8",
-    ),
+    readFileSync(new URL("../../../content/packages/sample-1.json", import.meta.url), "utf8"),
   );
+  delete data.schemaVersion;
+  delete data.sha256;
   data.version = version;
   const eevee = data.revisions.find(
     (r: { definition: { gameplayId: string } }) => r.definition.gameplayId === "eevee",

@@ -1,0 +1,35 @@
+{
+  "printId": 13286,
+  "facts": {
+    "key": "CN:CSV3C:123/130",
+    "revision": "csv3c-123-20261116.1",
+    "region": "CN",
+    "language": "zh-CN",
+    "name": "奇树",
+    "series": "朱&紫",
+    "product": "CSV3C",
+    "number": "123/130",
+    "evidence": [
+      {
+        "uri": "https://github.com/meltingBlue3/open-poke-dojo/blob/e37e4f4f7b55f80b3de862795747f3044a3f1845/content/source/cards/Y1294.json",
+        "revision": "e37e4f4f7b55f80b3de862795747f3044a3f1845",
+        "locator": "prints[printId=13286] CSV3C 123/130 and Y1294 / 奇树"
+      },
+      {
+        "uri": "https://www.pokemon.cn/tcg/product/15544.html",
+        "revision": "2025-06-27 product release",
+        "locator": "在售的朱&紫系列补充包无畏太晶；商品发售信息"
+      }
+    ],
+    "release": {
+      "kind": "by",
+      "date": "2025-06-27",
+      "evidence": {
+        "uri": "https://www.pokemon.cn/tcg/product/15544.html",
+        "revision": "2025-06-27 product release",
+        "locator": "在售的朱&紫系列补充包无畏太晶；只取已发售上界"
+      }
+    }
+  },
+  "gameplayId": "Y1294"
+}

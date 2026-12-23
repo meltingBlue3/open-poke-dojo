@@ -1,0 +1,283 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { expect, test } from "vitest";
+import { deriveMembership } from "../src/membership.js";
+import { authoringSchema, type Authoring } from "../src/membership-schema.js";
+import { reviewFixture } from "./membership-fixture.js";
+import { runContentCli } from "./process.js";
+
+const root = resolve(import.meta.dirname, "../../..");
+const read = (p: string) => JSON.parse(readFileSync(join(root, p), "utf8"));
+const evidence = {
+  uri: "https://github.com/meltingBlue3/open-poke-dojo/blob/e37e4f4f7b55f80b3de862795747f3044a3f1845/content/source/decks.json",
+  revision: "e37e4f4f7b55f80b3de862795747f3044a3f1845",
+  locator: "reviewed fixture: Y1294 T0007 as in the verified standard profile",
+};
+function official(): Authoring {
+  const { policy } = read("tools/format-policy/examples/cn-expanded-excerpt.json");
+  const { prints, revisions } = read("content/source/cards/Y1294.json");
+  const scope = {
+    kind: "source-policy",
+    policyId: policy.id,
+    revision: policy.revision,
+    mode: "tournament",
+    asOf: "2026-11-16",
+    policySha256: "0".repeat(64),
+    factsSha256: "0".repeat(64),
+  };
+  return reviewFixture(
+    authoringSchema.parse({
+      version: "formal-policy-fixture",
+      formats: [
+        {
+          id: "expanded",
+          name: "开放资格局部验例",
+          membership: scope,
+          bindingReview: { sha256: "0".repeat(64), evidence },
+          effectiveDefinitions: [{ gameplayId: "Y1294", definitionId: "T0007" }],
+          unresolvedCombinations: [],
+        },
+      ],
+      prints,
+      revisions,
+      presets: [],
+      eligibility: {
+        policies: [policy],
+        facts: [read("tools/card-content/test/fixtures/csv3c-eligibility-fact.json")],
+      },
+    }),
+  );
+}
+const sample = (): Authoring =>
+  authoringSchema.parse(read("tools/card-content/examples/starter.json"));
+test("actual compiler builds from reviewed CN policy and exact print identity, independent of presets; a same-name sibling remains unknown", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "opd-official-"));
+  try {
+    const x = official();
+    writeFileSync(join(dir, "src.json"), JSON.stringify(x));
+    const r = await runContentCli(dir, "build", "--input", "src.json", "--out", "package.json");
+    expect(r.status, r.stderr).toBe(0);
+    const wire = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+    expect(wire.formats[0].playablePrintIds).toEqual([13286]);
+    expect(wire.formats[0].effectiveDefinitions).toEqual([
+      { gameplayId: "Y1294", definitionId: "T0007" },
+    ]);
+    const audit = await runContentCli(dir, "membership", "--input", "src.json");
+    expect(audit.status, audit.stderr).toBe(0);
+    expect(JSON.parse(audit.stdout)).toMatchObject({
+      packageStatus: "verified",
+      packageSha256: wire.sha256,
+    });
+    const f = JSON.parse(audit.stdout).formats[0];
+    expect(f).toMatchObject({
+      membership: { kind: "source-policy", revision: "cn-20261116-day1-r1", asOf: "2026-11-16" },
+      counts: { eligible: 1, illegal: 0, selected: 1 },
+    });
+    expect(f.decisions).toContainEqual(
+      expect.objectContaining({
+        printId: 13286,
+        selectedForBuild: true,
+        physicalEligibility: expect.objectContaining({
+          verdict: "legal",
+          clauseIds: ["known-series"],
+        }),
+      }),
+    );
+    expect(f.decisions).toContainEqual(
+      expect.objectContaining({
+        printId: 13312,
+        selectedForBuild: false,
+        physicalEligibility: { verdict: "unknown", reason: "no_reviewed_facts" },
+        binding: { status: "reviewed", definitionId: "T0007" },
+      }),
+    );
+    x.formats[0]!.effectiveDefinitions = [];
+    reviewFixture(x);
+    writeFileSync(join(dir, "src.json"), JSON.stringify(x));
+    expect(
+      deriveMembership(x).report.formats[0]!.decisions.find((d) => d.printId === 13286),
+    ).toMatchObject({
+      physicalEligibility: { verdict: "legal" },
+      binding: { status: "not_reviewed" },
+      selectedForBuild: false,
+    });
+    const empty = await runContentCli(dir, "build", "--input", "src.json", "--out", "empty.json");
+    expect(empty.stderr).toContain("EMPTY_PLAYABLE_PROFILE");
+    const blocked = await runContentCli(dir, "membership", "--input", "src.json");
+    expect(JSON.parse(blocked.stdout)).toMatchObject({
+      packageStatus: "blocked",
+      packageError: expect.stringContaining("EMPTY_PLAYABLE_PROFILE"),
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+test("stale policy, fact and implementation pins fail before use; selector cannot silently relink another physical print", () => {
+  const mutate = (change: (x: Authoring) => void, error: RegExp) => {
+    const x = official();
+    change(x);
+    expect(() => deriveMembership(x)).toThrow(error);
+  };
+  mutate((x) => {
+    x.formats[0]!.membership.revision = "different";
+  }, /STALE_REVIEW|UNKNOWN_POLICY_REVISION/);
+  mutate((x) => {
+    x.eligibility.policies[0]!.rules = [];
+  }, /STALE_REVIEW: policy/);
+  mutate((x) => {
+    x.eligibility.facts[0]!.facts.name = "其他";
+  }, /STALE_REVIEW: fact snapshot/);
+  mutate((x) => {
+    x.eligibility.facts[0]!.printId = 13312;
+  }, /FACT_PRINT_IDENTITY_MISMATCH/);
+  mutate((x) => {
+    x.revisions[0]!.definition.name = "changed";
+  }, /STALE_REVIEW: effective definitions/);
+  mutate((x) => {
+    x.formats[0]!.effectiveDefinitions[0]!.definitionId = "unknown";
+  }, /UNKNOWN_DEFINITION/);
+  mutate((x) => {
+    x.eligibility.facts.push(structuredClone(x.eligibility.facts[0]!));
+  }, /DUPLICATE_FACT_PRINT/);
+  const x = official();
+  const rule = x.eligibility.policies[0]!.rules[0]!;
+  x.eligibility.policies[0]!.rules.push({
+    ...rule,
+    id: "synthetic-ban",
+    kind: "ban",
+    where: { name: "奇树" },
+  });
+  reviewFixture(x);
+  expect(
+    deriveMembership(x).report.formats[0]!.decisions.find((d) => d.printId === 13286),
+  ).toMatchObject({
+    physicalEligibility: { verdict: "illegal", reason: "banned" },
+    selectedForBuild: false,
+  });
+  x.formats[0]!.membership.asOf = "2026-11-17";
+  reviewFixture(x);
+  expect(
+    deriveMembership(x).report.formats[0]!.decisions.find((d) => d.printId === 13286),
+  ).toMatchObject({
+    physicalEligibility: { verdict: "unknown", reason: "outside_reviewed_dates" },
+    selectedForBuild: false,
+  });
+});
+test("unresolved crosswalk cannot select an incomplete or ambiguous print, even with a reviewed rule", () => {
+  const x = official();
+  delete x.eligibility.facts[0]!.facts.product;
+  reviewFixture(x);
+  expect(
+    deriveMembership(x).report.formats[0]!.decisions.find((d) => d.printId === 13286),
+  ).toMatchObject({
+    physicalEligibility: { reason: "incomplete_print_identity", verdict: "unknown" },
+    selectedForBuild: false,
+  });
+  const y = official();
+  y.prints.push({ ...y.prints.find((p) => p.printId === 13286)!, printId: 99999 });
+  reviewFixture(y);
+  expect(
+    deriveMembership(y).report.formats[0]!.decisions.find((d) => d.printId === 13286),
+  ).toMatchObject({
+    physicalEligibility: { reason: "ambiguous_print_identity", verdict: "unknown" },
+    selectedForBuild: false,
+  });
+});
+test("a policy reprint witness cannot attest the behavior of an unrelated gameplay identity", () => {
+  const x = official();
+  const orig = x.eligibility.facts[0]!;
+  const witness = { ...structuredClone(orig), printId: 99999, gameplayId: "unrelated" };
+  witness.facts.key = "fixture:unrelated";
+  witness.facts.number = "fixture-2";
+  x.prints.push({
+    printId: witness.printId,
+    gameplayId: witness.gameplayId,
+    setCode: witness.facts.product!,
+    collectorNumber: witness.facts.number,
+  });
+  x.eligibility.facts.push(witness);
+  x.eligibility.policies[0]!.practiceReprints.push({
+    id: "wrong-witness",
+    print: { key: orig.facts.key, revision: orig.facts.revision },
+    witness: { key: witness.facts.key, revision: witness.facts.revision },
+    evidence,
+  });
+  reviewFixture(x);
+  expect(() => deriveMembership(x)).toThrow(/REPRINT_GAMEPLAY_MISMATCH/);
+});
+test("practice roster admits only reviewed identity, count and order; new presets never grant membership", () => {
+  const x = sample();
+  const first = x.presets[0]!;
+  const newPrint = { ...x.prints[0]!, printId: 999 };
+  x.prints.push(newPrint);
+  x.presets.push({
+    ...structuredClone(first),
+    id: "unreviewed",
+    cards: [{ printId: 999, count: 60 }],
+  });
+  const r = deriveMembership(x);
+  expect(r.body.formats[0]!.playablePrintIds).not.toContain(999);
+  expect(r.report.formats[0]!.decisions.find((d) => d.printId === 999)).toMatchObject({
+    physicalEligibility: { verdict: "unknown" },
+    admission: { verdict: "not_reviewed" },
+    selectedForBuild: false,
+  });
+  first.cards.reverse();
+  expect(() => deriveMembership(x)).toThrow(/STALE_REVIEW: roster/);
+  const fork = sample();
+  fork.formats[0]!.toolsAreItems = true;
+  expect(() => deriveMembership(fork)).toThrow(/STALE_REVIEW: effective definitions/);
+  const isolated = sample();
+  isolated.formats[0]!.unresolvedCombinations = [["B01"]];
+  expect(() => deriveMembership(isolated)).toThrow(/STALE_REVIEW: effective definitions/);
+  const turn = sample();
+  turn.formats[0]!.firstTurn = { attack: true, supporter: true };
+  expect(() => deriveMembership(turn)).toThrow(/STALE_REVIEW: effective definitions/);
+  const mixed = sample();
+  Object.assign(mixed.formats[0]!, { playablePrintIds: [999] });
+  expect(() => deriveMembership(mixed)).toThrow(/playablePrintIds/);
+});
+test("production practice compilation is byte-identical to the reviewed artifact for all three profiles and seven ordered lists", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "opd-practice-"));
+  try {
+    const input = join(root, "content/source");
+    const r = await runContentCli(dir, "build", "--input", input, "--out", "pkg.json");
+    expect(r.status, r.stderr).toBe(0);
+    expect(readFileSync(join(dir, "pkg.json"))).toEqual(
+      readFileSync(join(root, "content/packages/cn-multi-7.3-b.json")),
+    );
+    const a = await runContentCli(dir, "membership", "--input", input);
+    expect(a.status, a.stderr).toBe(0);
+    const filtered = await runContentCli(
+      dir,
+      "membership",
+      "--input",
+      input,
+      "--format",
+      "era-csv3c",
+      "--prints",
+      "16129",
+    );
+    const out = JSON.parse(filtered.stdout);
+    expect(out.packageSha256).toBe(JSON.parse(a.stdout).packageSha256);
+    expect(out.formats).toHaveLength(1);
+    expect(out.formats[0].counts.selected).toBe(48);
+    expect(out.formats[0].decisions.map((d: { printId: number }) => d.printId)).toEqual([16129]);
+    const rows = JSON.parse(a.stdout).formats;
+    expect(rows.map((f: { counts: unknown }) => f.counts)).toEqual(
+      [78, 48, 47].map((playable) => ({
+        registered: 155,
+        eligible: 0,
+        illegal: 0,
+        unknown: 155,
+        selected: playable,
+      })),
+    );
+    expect(rows[1].membership.exceptions.map((e: { printId: number }) => e.printId)).toEqual([
+      16129,
+    ]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

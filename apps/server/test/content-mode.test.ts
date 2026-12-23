@@ -130,11 +130,10 @@ test("pending combinations stop only the affected pair", async () => {
 
 test("multi-format package exposes formatMeta, enforces era legality and isolates matchmaking queues by era", async () => {
   const raw = JSON.parse(
-    readFileSync(
-      new URL("../../../tools/card-content/examples/starter.json", import.meta.url),
-      "utf8",
-    ),
+    readFileSync(new URL("../../../content/packages/sample-1.json", import.meta.url), "utf8"),
   );
+  delete raw.schemaVersion;
+  delete raw.sha256;
   const standard = raw.formats[0];
   raw.version = "multi-era-server";
   raw.formats = [

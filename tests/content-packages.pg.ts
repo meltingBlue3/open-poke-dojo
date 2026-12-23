@@ -205,7 +205,9 @@ test("a new process with only the replacement package can resume a sealed choice
  import {buildPackage} from "./packages/cards/dist/index.js";
  import {createHash} from "node:crypto";
  import {readFileSync} from "node:fs";
- const body=JSON.parse(readFileSync("tools/card-content/examples/starter.json","utf8"));
+ const body=JSON.parse(readFileSync("content/packages/sample-1.json","utf8"));
+ delete body.schemaVersion;
+ delete body.sha256;
  body.version="replacement";
  body.revisions.find(r=>r.definition.gameplayId==="eevee").definition.name="replacement";
  const provider=packageProvider(buildPackage(body,b=>createHash("sha256").update(b).digest("hex")));

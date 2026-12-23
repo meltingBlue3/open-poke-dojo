@@ -254,6 +254,9 @@ importers:
       '@open-poke-dojo/engine':
         specifier: workspace:*
         version: link:../../packages/engine
+      '@open-poke-dojo/format-policy':
+        specifier: workspace:*
+        version: link:../format-policy
       '@open-poke-dojo/rule-audit':
         specifier: workspace:*
         version: link:../rule-audit
@@ -263,6 +266,9 @@ importers:
       '@open-poke-dojo/simulator':
         specifier: workspace:*
         version: link:../simulator
+      zod:
+        specifier: ^3.24.2
+        version: 3.25.76
 
   tools/card-import:
     dependencies:

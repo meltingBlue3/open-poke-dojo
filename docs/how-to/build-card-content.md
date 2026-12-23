@@ -20,7 +20,7 @@ pnpm card-content play --input content/packages/sample-1.json
 
 ## 按卡编制与换边试跑
 
-多人编制时也可把输入拆成目录。`decks.json` 保存[输入字段](../reference/content-package-format.md)中的 `version`、`formats` 和 `presets`。每个 `cards/*.json` 含两组记录：`prints` 登记实体印刷与玩法标识，`revisions` 登记规则定义。编译器自动合并同名数组，无需列文件清单。新增印刷后，还要在对应赛制的 `playablePrintIds` 中选入，并在 `effectiveDefinitions` 中为该玩法标识指定一个规则版本。两种输入用同一个编译器，内容相同时输出字节一致。
+多人编制时可把输入拆成目录：`decks.json` 保存版本、资格事实和政策、按赛制的定义复核与预组；每个 `cards/*.json` 登记实体印刷和规则修订，自动汇总。单文件和分卡目录走同一条编译路径。编制输入不接受手填 `playablePrintIds`；它由[赛制成员编译](check-format-eligibility.md#compile-memberships)生成。
 
 随仓[分卡源文件](../../content/source/cards)和[预组](../../content/source/decks.json)生成多赛制统一包。当前标准 3 套、无畏太晶 CSV3C 2 套不变；另有[碧海暗影历史练习](#historic-df)的洛奇亚与汇流梦幻。不同历史环境保持独立。
 

@@ -12,7 +12,7 @@ import {
 } from "./model.js";
 
 type Verdict = "legal" | "illegal" | "unknown";
-interface Finding {
+export interface Finding {
   verdict: Verdict;
   reason: string;
   clauseIds: string[];

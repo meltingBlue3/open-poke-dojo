@@ -27,4 +27,21 @@ pnpm --silent --filter @open-poke-dojo/format-policy evaluate examples/cn-expand
 - 历史练习另选 `practice`。仅在有明确复刻对应、双方事实版本匹配、该日见证印刷在实体模式下允许且本印刷无待解禁用时，才可能改判练习资格。它不能沿多次替代推导；`physicalEligibility` 始终保留实体判定。见证与结论在 `practiceWitness`、`decision` 中。实体赛事模式不会采用练习替代。
 - 批处理可调用 `compileEligibility(policy, prints)` 后按印刷、日期、模式重复查询。[来源适配器](../../tools/format-policy/src/source.ts)只接收已确认的离线批次；它不会从商品编码猜系列、将资料时间当发行时间或从未收录特性推断其不存在。缺少证据时应另行复核，再绑定新版事实。
 
-这是生成详细资格依据的前置工具，目前没有生成或替换对战包的人工赛制成员。将来编译器需要用**指定赛制及日期的允许印刷 ∩ 有核准有效修订且行为已验证的定义**产生可玩清单。同名异文、组合裁定、构筑合法性或未实现的行为不由这个工具判定。
+<a id="compile-memberships"></a>
+
+## 编译卡池：先判资格，再选已复核的定义
+
+`pnpm card-content build` 将[编制输入](../../tools/card-content/src/membership-schema.ts)投影为版本包；作者不直接填写产物的 `playablePrintIds`。用同一份输入查看每张印刷被纳入或排除的原因：
+
+```sh
+pnpm card-content membership --input content/source --format era-csv3c --prints 16129
+pnpm card-content build --input content/source --out content/packages/cn-multi-7.3-b.json
+```
+
+- **正式政策**：在 `eligibility.policies` 中放入已复核政策，`eligibility.facts` 登记 `{printId, gameplayId, facts}` 的证据映射。赛制的 `membership.kind: source-policy` 选定 `policyId`、`revision`、`asOf`（当地自然日）、`mode` 及政策和事实的内容摘要。映射的印刷编号、玩法标识、商品及完整收录编号必须一致；商品或编号证据不全，或两张登记印刷无法据此区分时，该张保留未知，亦不能当作复刻见证。复刻两端若属于不同玩法身份则拒绝政策映射。不取相邻资料，不按同名补全。
+- **定义复核**：`effectiveDefinitions` 声明此赛制选用的玩法身份与定义版本，`bindingReview` 绑定其依据及摘要。摘要覆盖赛制、模式、日期、先手与道具规则、待核组合、全部绑定和生效定义的完整内容（含展示覆写）。增加绑定、改规则或改日期需重新复核；不选“最新版本”。资格允许但没有复核绑定的印刷仍不能入包。空赛制、坏预组、无效规则或失效的隔离组合会阻止构建。
+- **有限练习**：`reviewed-practice` 仅批准指定练习卡表中的实际印刷，或附有证据、精确绑定印刷身份的额外选项。卡表必须同赛制；摘要绑定预组 ID、赛制、印刷身份、有序张数，新增或改动预组不会自动增加权限。随仓七套预组覆盖标准 78 个与碧海暗影 47 个印刷；CSV3C 的预组覆盖 47 个，另保留既有练习印刷 16129（基本超能量 CSVL2C 136/052）。三个赛制都不把练习证据当成线下资格。`asOf` 是练习复核日期，并非卡面的历史发售日。
+- **看报告**：可省略 `--format`、`--prints` 查看全部；过滤只缩小逐印刷明细，不改变完整包的计算、校验或计数。`physicalEligibility` 是实体判定；`admission` 是所选模式的资格；`binding` 是行为版本复核；`selectedForBuild` 是二者交集。未审、未知或禁用的印刷不因另一张同玩法卡已实现而放行。`membership` 也运行版本包及审计检查：只有 `packageStatus: verified` 的报告才带产物摘要；`blocked` 仍保留诊断，不能据此发布。真正构建用 `build`，任何阻塞均非零退出。两种命令不联网、不覆写证据；修订或数值摘要不是数字签名，新增条款仍需要人工核查原始依据。
+- **复核变更**：先核对[政策与示例](../../tools/format-policy/examples/cn-expanded-excerpt.json)、来源映射、预组次序与受影响回归。摘要不符会报 `STALE_REVIEW` 并给出本次计算值；不能只复制新值便声称复核通过。可将 `membership` 的 JSON 与对应包摘要随评审保留。运行包只保留准入结果，不携带整份事实档案。
+
+[端到端用例](../../tools/card-content/test/derived-membership.test.ts)将[已复核的奇树 CSV3C 123/130](../../tools/card-content/test/fixtures/csv3c-eligibility-fact.json)与 2026-11-16 简中开放赛制的局部政策送入真实构建命令。[官方商品说明](https://www.pokemon.cn/tcg/product/15544.html)确认「无畏太晶」属于朱&紫系列且已在售；印刷与商品对应来自固定仓内版本。此例的同玩法印刷 149/130 没有单独事实记录，保持未知；移除奇树的生效定义绑定，123/130 仍判定实体合法但不能进入运行包。该验例不发布新赛制，不代表已核查开放赛制全部卡牌。
