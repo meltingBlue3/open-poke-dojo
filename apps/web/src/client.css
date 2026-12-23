@@ -2701,3 +2701,65 @@
 .fan-preview img {
   transition: transform 0.08s linear;
 }
+
+/* Effective rules accompany physical card art in all card inspections. */
+.opd-effective-rules {
+  width: min(87vw, 480px);
+  max-height: min(21dvh, 180px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 9px 12px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--navy);
+  font-size: 12.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.opd-effective-rules header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 9px;
+}
+.opd-effective-rules header small,
+.opd-effective-meta {
+  color: var(--ink2);
+  font-size: 11px;
+}
+.opd-effective-card {
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+  padding-top: 6px;
+}
+.opd-effective-card p {
+  margin: 4px 0 0;
+}
+.opd-effective-card p > span {
+  display: block;
+}
+.opd-effective-attack {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.opd-zoom-backdrop:has(.opd-effective-rules) {
+  gap: 10px;
+}
+.opd-zoom-backdrop:has(.opd-effective-rules) .opd-zoom-card-wrap {
+  width: min(75vw, 310px, 41dvh);
+}
+.opd-zoom-backdrop:has(.opd-effective-rules) .opd-zoom-card-wrap.is-collection-multi {
+  width: max(120px, min(calc(100vw - 120px), 280px, calc((100dvh - 400px) / 1.3967)));
+}
+@media (max-height: 550px) {
+  .opd-zoom-backdrop:has(.opd-effective-rules) {
+    overflow-y: auto;
+    justify-content: flex-start;
+  }
+  .opd-zoom-backdrop:has(.opd-effective-rules) .opd-zoom-stage {
+    flex-shrink: 0;
+  }
+}

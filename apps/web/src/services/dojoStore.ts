@@ -46,7 +46,7 @@ import {
   type ClientMatchResultSummary,
   type MatchSnapshot,
 } from "./matchView";
-import { checkDeckLegality, formatLabel } from "../utils/deckHelpers";
+import { checkDeckForPlay, formatLabel } from "../utils/deckHelpers";
 
 export type AppRoute =
   | "login"
@@ -754,7 +754,7 @@ interface DojoStoreState {
   joinMatchmaking: (deckId: string, format: Format) => Promise<boolean>;
   leaveMatchmaking: () => void;
   createFriendRoom: (deckId: string, format: Format, spectators: boolean) => Promise<boolean>;
-  joinFriendRoom: (roomCode: string, deckId: string) => Promise<boolean>;
+  joinFriendRoom: (roomCode: string, deckId: string, format?: Format) => Promise<boolean>;
   leaveFriendRoom: (roomCode: string) => void;
   setFriendRoomReady: (roomCode: string, ready: boolean) => void;
   spectateFriendRoom: (roomCode: string) => Promise<boolean>;
@@ -2047,6 +2047,17 @@ export const useDojoStore = create<DojoStoreState>()(
             set({ toastMessage: "请先连接对战服务器。" });
             return false;
           }
+          const deck = get().decks.find(
+            (d) => d.id === deckId || d.id === resolveRemoteDeckId(deckId),
+          );
+          const requestedFormat = format;
+          if (!deck || !requestedFormat || !checkDeckForPlay(deck, requestedFormat).legal) {
+            const msg = requestedFormat
+              ? `请选择一套合法的${formatLabel(requestedFormat)}卡组`
+              : "请选择合法卡组";
+            set({ matchError: msg, toastMessage: msg });
+            return false;
+          }
           leaveSpectateChannelIfActive();
           registerRemoteHandlersOnce();
           const connected = await remoteClient.ensureConnected(authToken);
@@ -2073,6 +2084,17 @@ export const useDojoStore = create<DojoStoreState>()(
         joinMatchmaking: async (deckId, format) => {
           const { serverOnline, authToken } = get();
           if (!serverOnline || !authToken) return false;
+          const deck = get().decks.find(
+            (d) => d.id === deckId || d.id === resolveRemoteDeckId(deckId),
+          );
+          const requestedFormat = format;
+          if (!deck || !requestedFormat || !checkDeckForPlay(deck, requestedFormat).legal) {
+            const msg = requestedFormat
+              ? `请选择一套合法的${formatLabel(requestedFormat)}卡组`
+              : "请选择合法卡组";
+            set({ matchError: msg, toastMessage: msg });
+            return false;
+          }
           leaveSpectateChannelIfActive();
           registerRemoteHandlersOnce();
           const connected = await remoteClient.ensureConnected(authToken);
@@ -2093,6 +2115,17 @@ export const useDojoStore = create<DojoStoreState>()(
         createFriendRoom: async (deckId, format, spectators) => {
           const { serverOnline, authToken } = get();
           if (!serverOnline || !authToken) return false;
+          const deck = get().decks.find(
+            (d) => d.id === deckId || d.id === resolveRemoteDeckId(deckId),
+          );
+          const requestedFormat = format;
+          if (!deck || !requestedFormat || !checkDeckForPlay(deck, requestedFormat).legal) {
+            const msg = requestedFormat
+              ? `请选择一套合法的${formatLabel(requestedFormat)}卡组`
+              : "请选择合法卡组";
+            set({ matchError: msg, toastMessage: msg });
+            return false;
+          }
           leaveSpectateChannelIfActive();
           registerRemoteHandlersOnce();
           const connected = await remoteClient.ensureConnected(authToken);
@@ -2105,7 +2138,7 @@ export const useDojoStore = create<DojoStoreState>()(
           return true;
         },
 
-        joinFriendRoom: async (roomCode, deckId) => {
+        joinFriendRoom: async (roomCode, deckId, format) => {
           const normalized = roomCode.trim();
           if (!/^\d{3}-\d{3}$/.test(normalized)) {
             set({ matchError: "请输入有效的 6 位房号（格式如 482-915）" });
@@ -2113,6 +2146,22 @@ export const useDojoStore = create<DojoStoreState>()(
           }
           const { serverOnline, authToken } = get();
           if (!serverOnline || !authToken) return false;
+          const deck = get().decks.find(
+            (d) => d.id === deckId || d.id === resolveRemoteDeckId(deckId),
+          );
+          const requestedFormat =
+            format ??
+            (get().incomingInvite?.roomCode === normalized
+              ? get().incomingInvite?.format
+              : undefined) ??
+            deck?.format;
+          if (!deck || !requestedFormat || !checkDeckForPlay(deck, requestedFormat).legal) {
+            const msg = requestedFormat
+              ? `请选择一套合法的${formatLabel(requestedFormat)}卡组`
+              : "请选择合法卡组";
+            set({ matchError: msg, toastMessage: msg });
+            return false;
+          }
           leaveSpectateChannelIfActive();
           registerRemoteHandlersOnce();
           const connected = await remoteClient.ensureConnected(authToken);
@@ -2198,7 +2247,7 @@ export const useDojoStore = create<DojoStoreState>()(
             });
             return false;
           }
-          const legA = checkDeckLegality(deckA.cards, format);
+          const legA = checkDeckForPlay(deckA, format);
           if (!legA.legal) {
             const msg = `我方卡组「${deckA.name}」不符合${formatLabel(format)}：${legA.reasons[0] ?? "规则校验未通过"}`;
             set({ matchError: msg, toastMessage: msg });
@@ -2212,7 +2261,7 @@ export const useDojoStore = create<DojoStoreState>()(
             set({ matchError: msg, toastMessage: msg });
             return false;
           }
-          const legB = checkDeckLegality(deckB.cards, format);
+          const legB = checkDeckForPlay(deckB, format);
           if (!legB.legal) {
             const msg = `对手卡组「${deckB.name}」不符合${formatLabel(format)}：${legB.reasons[0] ?? "规则校验未通过"}`;
             set({ matchError: msg, toastMessage: msg });

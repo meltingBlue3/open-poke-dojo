@@ -1,5 +1,7 @@
 import { expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readPackage } from "@open-poke-dojo/cards";
 import {
   advanceMatch,
   lookup,
@@ -7,7 +9,6 @@ import {
   type AbilitySlotId,
   type MatchConfig,
   type AttackSlotDefinition,
-  type CardDefinition,
 } from "@open-poke-dojo/engine";
 import { buildBattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { command, currentPrompt, opening, permutation } from "../src/index.js";
@@ -219,13 +220,16 @@ it("damage aura covers all own Fusion Pokémon once, not non-Fusion targets or o
   expect(active(pierced, "B").damageCounters).toBe(13);
 });
 
+const historic = readPackage(
+  readFileSync(new URL("../../../content/packages/cn-multi-7.3-b.json", import.meta.url)),
+  (bytes) => createHash("sha256").update(bytes).digest("hex"),
+).profiles["era-lugia-mew"]!.content;
+
 function actualCard(c: MatchConfig, printId: number, id: string) {
-  const source = JSON.parse(
-    readFileSync(new URL("../../../content/source/cards/" + id + ".json", import.meta.url), "utf8"),
-  ) as { prints: { printId: number }[]; definition: CardDefinition };
-  expect(source.prints[0]?.printId).toBe(printId);
-  c.content.definitions[id] = source.definition;
-  c.content.prints[printId] = { printId, gameplayId: source.definition.gameplayId };
+  const d = lookup(historic, printId);
+  expect(d.gameplayId).toBe(id);
+  c.content.definitions[id] = d;
+  c.content.prints[printId] = { printId, gameplayId: d.gameplayId };
 }
 
 it("the authored Mew VMAX can decline or copy Psychic Leap and shuffle exactly its own evolution layers, Tool and Energy", () => {

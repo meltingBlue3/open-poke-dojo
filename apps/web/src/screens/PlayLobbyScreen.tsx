@@ -7,7 +7,7 @@ import { CardBackSvg, CardFace, UiIcon, EnergyIcon, resolveCardArtUrl } from "@o
 import { useDojoStore, type UserDeck } from "../services/dojoStore";
 import { useDecksQuery } from "../services/queries";
 import { useIsMobile } from "../hooks/useViewport";
-import { checkDeckLegality, formatLabel, getDeckBreakdown } from "../utils/deckHelpers";
+import { checkDeckForPlay, formatLabel, getDeckBreakdown } from "../utils/deckHelpers";
 import { DeckFanCover } from "../components/DeckFanCover";
 import { EmptyState } from "../components/EmptyState";
 import { ImportDeckModal } from "../components/ImportDeckModal";
@@ -45,7 +45,13 @@ export function PlayLobbyScreen() {
   const matchError = useDojoStore((s) => s.matchError);
   const { data: decks } = useDecksQuery();
 
-  const [format, setFormat] = useState<Format>(catalog.formats[0]!);
+  const defaultDeck = decks.find((d) => d.id === account.defaultDeckId);
+  const [selectedFormat, setFormat] = useState<Format>(() =>
+    defaultDeck && catalog.formats.includes(defaultDeck.format)
+      ? defaultDeck.format
+      : catalog.formats[0]!,
+  );
+  const format = mode === "friend_room" && activeRoom ? activeRoom.format : selectedFormat;
   const [selectedA, setDeckAId] = useState<string>();
   const [selectedB, setDeckBId] = useState<string>();
   const [soloPreviewSlot, setSoloPreviewSlot] = useState<"A" | "B">("A");
@@ -68,24 +74,25 @@ export function PlayLobbyScreen() {
     return () => window.removeEventListener("keydown", onEscape);
   }, [mobileDrawerOpen]);
 
-  const legalDecks = decks.filter((d) => checkDeckLegality(d.cards, format).legal);
+  const legalDecks = decks.filter((d) => checkDeckForPlay(d, format).legal);
   const isSingleLegalDeck = legalDecks.length === 1;
 
   const validSelectedA = selectedA && decks.some((d) => d.id === selectedA) ? selectedA : undefined;
   const validSelectedB = selectedB && decks.some((d) => d.id === selectedB) ? selectedB : undefined;
 
-  const defaultDeck = decks.find((d) => d.id === account.defaultDeckId);
+  const matchingFormat = decks.filter((d) => d.format === format);
   const fallbackA =
-    (defaultDeck && checkDeckLegality(defaultDeck.cards, format).legal
-      ? defaultDeck.id
-      : undefined) ??
+    (defaultDeck && checkDeckForPlay(defaultDeck, format).legal ? defaultDeck.id : undefined) ??
     legalDecks[0]?.id ??
+    matchingFormat[0]?.id ??
     defaultDeck?.id ??
     decks[0]?.id;
   const deckAId = validSelectedA ?? fallbackA;
   const fallbackB =
     legalDecks.find((d) => d.id !== deckAId)?.id ??
     legalDecks[0]?.id ??
+    matchingFormat.find((d) => d.id !== deckAId)?.id ??
+    matchingFormat[0]?.id ??
     decks.find((d) => d.id !== deckAId)?.id ??
     decks[0]?.id;
   const deckBId = validSelectedB ?? fallbackB;
@@ -94,8 +101,8 @@ export function PlayLobbyScreen() {
   const inspectedDeck: UserDeck | null =
     mode === "solo_mirror" && soloPreviewSlot === "B" ? deckB : deckA;
 
-  const legalityA = deckA ? checkDeckLegality(deckA.cards, format) : null;
-  const legalityB = deckB ? checkDeckLegality(deckB.cards, format) : null;
+  const legalityA = deckA ? checkDeckForPlay(deckA, format) : null;
+  const legalityB = deckB ? checkDeckForPlay(deckB, format) : null;
   const inspectedLegality =
     mode === "solo_mirror" && soloPreviewSlot === "B" ? legalityB : legalityA;
   const inspectedBreakdown = inspectedDeck
@@ -279,6 +286,7 @@ export function PlayLobbyScreen() {
             <button
               type="button"
               data-testid="room-ready-btn"
+              disabled={!isMeReady && !canLaunch}
               onClick={() => setFriendRoomReady(activeRoom.roomCode, !isMeReady)}
               style={{
                 flex: 1,
@@ -388,7 +396,7 @@ export function PlayLobbyScreen() {
             type="button"
             data-testid="join-room-btn"
             disabled={!canLaunch || !joinCode.trim()}
-            onClick={() => deckA && void joinFriendRoom(joinCode, deckA.id)}
+            onClick={() => deckA && void joinFriendRoom(joinCode, deckA.id, format)}
             style={{
               border: "none",
               borderRadius: 9,
@@ -1030,6 +1038,7 @@ export function PlayLobbyScreen() {
                 key={fmt}
                 className={format === fmt ? "on" : ""}
                 data-testid={`format-toggle-${fmt}`}
+                disabled={Boolean(activeRoom && mode === "friend_room") || matchmakingActive}
                 onClick={() => setFormat(fmt)}
               >
                 {formatLabel(fmt)}
@@ -1077,7 +1086,7 @@ export function PlayLobbyScreen() {
         ) : (
           <div className="deck-grid" data-testid="lobby-deck-grid">
             {decks.map((deck) => {
-              const leg = checkDeckLegality(deck.cards, format);
+              const leg = checkDeckForPlay(deck, format);
               const info = getDeckBreakdown(deck.cards, deck.format);
               const selectedA = deck.id === deckA?.id;
               const selectedB = mode === "solo_mirror" && deck.id === deckB?.id;

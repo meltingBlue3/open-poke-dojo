@@ -1757,7 +1757,10 @@ test("format-scoped catalog switches the effective face and prevents saving an i
     const format = body.format as string;
     requested.push(format);
     // Deliberately reuse an existing physical print with distinct effective facts.
-    if (format === "expanded") body.cards[209].name = "历史赛制伊布";
+    if (format === "expanded") {
+      body.cards[209].name = "历史赛制伊布";
+      body.cards[209].hp = 80;
+    }
     await route.fulfill({ response, json: body });
   });
   await loginAsGuest(page);
@@ -1780,6 +1783,11 @@ test("format-scoped catalog switches the effective face and prevents saving an i
     "aria-label",
     "历史赛制伊布",
   );
+
+  await grid.locator('[data-card-print-id="209"]').click();
+  await expect(page.getByTestId("effective-card-rules")).toContainText("HP 80");
+  await expect(page.getByTestId("effective-card-rules")).not.toContainText("HP 60");
+  await page.getByRole("button", { name: "关闭卡图预览" }).click();
 
   // The deck's own format governs construction and no incompatible format change is saved.
   await page.getByTestId("deck-subnav-decks").click();

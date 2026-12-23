@@ -121,6 +121,17 @@ export function checkDeckLegality(cards: DeckCardEntry[], format: Format) {
   };
 }
 
+export function checkDeckForPlay(deck: { cards: DeckCardEntry[]; format: Format }, format: Format) {
+  const result = checkDeckLegality(deck.cards, deck.format);
+  return deck.format === format
+    ? result
+    : {
+        ...result,
+        legal: false,
+        reasons: [`卡组赛制为${formatLabel(deck.format)}，请使用${formatLabel(format)}卡组`],
+      };
+}
+
 export function formatLabel(format: Format): string {
   const meta = catalog?.formatMeta?.[format];
   if (meta?.name) return meta.name;

@@ -1,10 +1,11 @@
 import { cardsForFormat } from "../services/catalog";
 import { Emblem } from "./Brand";
+import { EffectiveCardRules } from "./EffectiveCardRules";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { CardZoomModal, TrainerAvatar, UiIcon, type UiIconName } from "@open-poke-dojo/ui";
 import { useDojoStore, type AppRoute } from "../services/dojoStore";
 import { useIsMobile } from "../hooks/useViewport";
-import { formatLabel, modeLabel } from "../utils/deckHelpers";
+import { checkDeckForPlay, formatLabel, modeLabel } from "../utils/deckHelpers";
 
 interface NavItem {
   id: AppRoute;
@@ -70,14 +71,15 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const handleAcceptInvite = () => {
     if (!incomingInvite) return;
-    const defaultDeck = decks.find((d) => d.id === account.defaultDeckId) ?? decks[0];
+    const compatible = decks.filter((d) => checkDeckForPlay(d, incomingInvite.format).legal);
+    const defaultDeck = compatible.find((d) => d.id === account.defaultDeckId) ?? compatible[0];
     if (!defaultDeck) {
-      showToast("请先在卡组中心创建或导入一套 60 张卡组");
+      showToast(`请先构筑一套合法的${formatLabel(incomingInvite.format)}卡组`);
       return;
     }
     if (serverOnline && authToken && /^\d{3}-\d{3}$/.test(incomingInvite.roomCode)) {
       openLobbyWithMode("friend_room");
-      void joinFriendRoom(incomingInvite.roomCode, defaultDeck.id);
+      void joinFriendRoom(incomingInvite.roomCode, defaultDeck.id, incomingInvite.format);
       return;
     }
     showToast("无法加入好友房，请检查网络连接和房号");
@@ -533,6 +535,15 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Global 3D Card Zoom Modal */}
       <CardZoomModal card={zoomCard} collection={zoomCollection} onClose={handleCloseZoom}>
+        <EffectiveCardRules
+          cards={
+            zoomCollection?.items.length
+              ? zoomCollection.items.map((item) => item.card)
+              : zoomCard
+                ? [zoomCard]
+                : []
+          }
+        />
         {route === "gallery" && zoomCard && currentDeck && (
           <button
             className="btn btn-y"
