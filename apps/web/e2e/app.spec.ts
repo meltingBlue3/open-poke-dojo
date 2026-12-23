@@ -1,6 +1,7 @@
 import { encodeDeckShare } from "@open-poke-dojo/protocol/client";
 import { PRESET_DECKS } from "@open-poke-dojo/cards/verification";
 import { completePreMatchToBattle } from "./board";
+import { gardevoirTest } from "./gardevoir-fixture";
 import { expect, test, type Page } from "@playwright/test";
 
 const PROHIBITED_RANK_RE = /排位赛|天梯|段位|ELO|排名|积分/i;
@@ -82,8 +83,8 @@ async function assertMobileFormFontSizes(page: Page, context: string) {
   );
 }
 
-async function loginAsGuest(page: Page, nickname = "道馆测试员") {
-  await page.goto("/");
+async function loginAsGuest(page: Page, nickname = "道馆测试员", url = "/") {
+  await page.goto(url);
   await page.getByTestId("guest-entry-btn").click();
   await page.getByTestId("onboard-nickname-input").fill(nickname);
   await page.getByTestId("avatar-opt-fire").click();
@@ -980,9 +981,7 @@ test("Battle preview, pointer drag cancellation and settings", async ({ page }, 
   }
 });
 
-test("8. Continuous Gardevoir ex Embrace, in-place counter allocation, mobile inline seam banner, and log card zoom", async ({
-  page,
-}, testInfo) => {
+gardevoirTest("8. Gardevoir ex: Embrace and counters", async ({ page, dealURL }, testInfo) => {
   test.setTimeout(120_000);
   const consoleErrors: string[] = [];
   page.on("console", (msg) => {
@@ -990,7 +989,7 @@ test("8. Continuous Gardevoir ex Embrace, in-place counter allocation, mobile in
   });
 
   const isMobile = testInfo.project.name.includes("mobile");
-  await loginAsGuest(page);
+  await loginAsGuest(page, undefined, dealURL);
 
   // Switch animation speed to fast for deterministic E2E timing
   await page.getByTestId("nav-profile").click();
