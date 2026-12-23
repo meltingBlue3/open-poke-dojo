@@ -57,6 +57,7 @@ export function FormatPicker({
   const trigger = useRef<HTMLButtonElement>(null),
     input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const picker = useRef<HTMLDivElement>(null);
   const id = useId();
   const shown = open && !disabled;
   useEffect(() => {
@@ -66,6 +67,16 @@ export function FormatPicker({
     setOpen(false);
     setSearch("");
   };
+  useEffect(() => {
+    if (!shown) return;
+    // Close after an outside click has activated its target. Closing on blur
+    // collapses the list between pointerdown and pointerup and can swallow a tap.
+    const outside = (event: MouseEvent) => {
+      if (!picker.current?.contains(event.target as Node | null)) close();
+    };
+    document.addEventListener("click", outside);
+    return () => document.removeEventListener("click", outside);
+  }, [shown]);
   const finish = () => {
     close();
     trigger.current?.focus();
@@ -74,11 +85,15 @@ export function FormatPicker({
   return (
     <div
       className="fmt-picker"
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close();
-      }}
+      ref={picker}
       onKeyDown={(e) => {
         if (!shown) return;
+        if (e.key === "Tab") {
+          requestAnimationFrame(() => {
+            if (picker.current && !picker.current.contains(document.activeElement)) close();
+          });
+          return;
+        }
         if (e.key === "Escape") {
           e.stopPropagation();
           e.preventDefault();
