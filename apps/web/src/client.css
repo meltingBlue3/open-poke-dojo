@@ -1845,20 +1845,7 @@
   gap: 8px;
   margin: 14px 0;
 }
-.format-row .seg {
-  margin: 0;
-  background: #e8eef7;
-  flex-wrap: wrap;
-  max-width: 100%;
-}
-.format-row .seg button {
-  padding: 6px 12px;
-  font-size: 12px;
-}
-.format-row .seg .on {
-  background: white;
-  color: var(--navy);
-}
+
 .dcard {
   min-width: 0;
   text-align: left;
@@ -2445,12 +2432,9 @@
 .screen .format-row {
   margin-bottom: 32px;
 }
-.screen .format-row small {
+.screen .format-row > small {
   max-width: 49%;
   text-align: right;
-}
-.screen .format-row .seg button {
-  padding: 7px 10px;
 }
 .deck-actions {
   display: flex;

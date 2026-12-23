@@ -8,10 +8,13 @@ export type PublicCardFaces = Record<number, CardCatalogEntry>;
 export interface PublicCatalog extends z.infer<typeof CatalogScopeSchema> {
   formats: Format[];
   formatMeta: Record<Format, FormatInfo>;
+  /** Per-format public representation revisions, when served by a validating catalog. */
+  formatRevisions?: Record<Format, string>;
 }
 export interface PublicFormatCatalog extends z.infer<typeof CatalogScopeSchema> {
   format: Format;
   cards: PublicCardFaces;
+  formatRevision?: string;
 }
 const selection = z.strictObject({ deckId: Id, revision: Revision });
 export const MirrorRequestSchema = CatalogScopeSchema.extend({

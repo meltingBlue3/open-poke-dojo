@@ -1,3 +1,4 @@
+import { CatalogRecovery } from "./CatalogRecovery";
 import { useCatalogQuery } from "../services/queries";
 import { useEffect, useRef, useState } from "react";
 import { isDeckList, parseDeckList, DeckListError } from "@open-poke-dojo/cards/client";
@@ -166,10 +167,7 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
         {!profile.data &&
           (profile.isError ? (
             <div role="alert">
-              无法加载所选赛制。
-              <button type="button" onClick={() => void profile.refetch()}>
-                重试
-              </button>
+              <CatalogRecovery error={profile.error} retry={() => void profile.refetch()} />
             </div>
           ) : (
             <div role="status">正在加载所选赛制…</div>

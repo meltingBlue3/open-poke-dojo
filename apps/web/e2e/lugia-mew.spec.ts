@@ -61,10 +61,12 @@ test("historic Lugia and Fusion Mew imports summon Archeops and copy a bench att
   await page.getByTestId("nav-play").click();
   await page.getByTestId("mode-tab-solo_mirror").click();
   for (const format of ["standard", "era-csv3c"]) {
+    await page.getByTestId("format-toggle-picker").click();
     await page.getByTestId(`format-toggle-${format}`).click();
     await expect(lugia).toHaveAttribute("data-deck-legal", "false");
     await expect(mew).toHaveAttribute("data-deck-legal", "false");
   }
+  await page.getByTestId("format-toggle-picker").click();
   await page.getByTestId("format-toggle-era-lugia-mew").click();
   await expect(lugia).toHaveAttribute("data-deck-legal", "true");
   await expect(mew).toHaveAttribute("data-deck-legal", "true");

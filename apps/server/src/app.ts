@@ -33,7 +33,8 @@ export async function createDojoServer(options: DojoServerOptions = {}): Promise
     origin: (origin, cb) => cb(null, policy.allows(origin)),
     credentials: true,
     methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"],
+    allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key", "If-None-Match"],
+    exposedHeaders: ["ETag"],
   });
   const io = socketServer(app, policy.allows),
     presence = new Presence(),
