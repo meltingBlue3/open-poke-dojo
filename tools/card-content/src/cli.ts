@@ -5,6 +5,7 @@ import { playPair } from "./play.js";
 import { buildPackage, readPackage, readContentJson, packageRules } from "@open-poke-dojo/cards";
 import { auditContentBundle } from "@open-poke-dojo/rule-audit";
 import { inspectSource } from "./source.js";
+import { listWishLabEras, eraToFormatInfo } from "./eras.js";
 import { sha256 } from "./hash.js";
 
 function authoringInput(input: string) {
@@ -31,6 +32,8 @@ function run() {
     options: {
       input: string,
       out: string,
+      source: string,
+      era: string,
       store: string,
       "confirmed-batch": string,
       "manifest-sha256": string,
@@ -62,6 +65,21 @@ function run() {
       expectedManifestSha256: required("manifest-sha256"),
     };
   }
+  if (operation === "list-eras") {
+    allow("source", "era");
+    const eras = listWishLabEras(required("source"));
+    const filter = values.era?.trim();
+    const matched = filter
+      ? eras.filter((e) => e.identifier === filter || e.commodityCodes.includes(filter))
+      : eras;
+    if (filter && !matched.length) throw Error("Unknown era: " + filter);
+    return {
+      schemaVersion: 1,
+      operation,
+      count: matched.length,
+      eras: matched.map((era) => ({ ...era, suggestedFormat: eraToFormatInfo(era) })),
+    };
+  }
   if (operation === "inspect-source") {
     allow(...locators, "prints");
     const ids = required("prints")
@@ -73,15 +91,12 @@ function run() {
   if (operation === "build") allow("input", "out");
   else if (operation === "check") allow("input");
   else if (operation === "play") allow("input", "a", "b", "seed");
-  else throw Error("Expected build, check, play or inspect-source");
+  else throw Error("Expected build, check, play, inspect-source or list-eras");
   const input = required("input");
   const encoded =
     operation === "build" ? buildPackage(authoringInput(input), sha256) : readFileSync(input);
   const pkg = readPackage(encoded, sha256);
-  const audit = auditContentBundle(pkg.content, pkg.catalog, pkg.presets, {
-    ...packageRules,
-    format: pkg.format,
-  });
+  const audit = auditContentBundle(pkg.content, pkg.catalog, pkg.presets, packageRules);
   if (!audit.ok) throw Error(audit.errors.join("\n"));
   const identity = { version: pkg.content.version, sha256: pkg.sha256 };
   if (operation === "play") {

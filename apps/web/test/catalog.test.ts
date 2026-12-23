@@ -2,6 +2,7 @@ import "./catalog-fixture";
 import { expect, test } from "vitest";
 import { buildHudFromProjectedEntity } from "../src/utils/battleHud";
 import { catalog, installCatalog, sampleHand } from "../src/services/catalog";
+import { checkDeckLegality, formatLabel, formatShortLabel } from "../src/utils/deckHelpers";
 import { catalogImage } from "../src/cardImages";
 import { vi } from "vitest";
 test("same print numbers from a new catalog never pick up fixture images, HUD or test hand eligibility", () => {
@@ -35,5 +36,34 @@ test("same print numbers from a new catalog never pick up fixture images, HUD or
   } finally {
     installCatalog(first);
     vi.unstubAllEnvs();
+  }
+});
+
+test("format labels and legality messages read formatMeta for historical eras", () => {
+  const first = catalog;
+  const second = structuredClone(first);
+  second.formats = ["standard", "era-csv3c"];
+  second.formatMeta = {
+    standard: { id: "standard", name: "当前标准", shortName: "标准" },
+    "era-csv3c": {
+      id: "era-csv3c",
+      name: "无畏太晶 (CSV3C)",
+      shortName: "CSV3C 无畏太晶",
+      eraId: "CSV3C",
+      startsOn: "2025-05-16",
+    },
+  };
+  second.cards[209]!.formats = ["standard"];
+  installCatalog(second);
+  try {
+    expect(formatLabel("standard")).toBe("当前标准");
+    expect(formatShortLabel("standard")).toBe("标准");
+    expect(formatLabel("era-csv3c")).toBe("无畏太晶 (CSV3C)");
+    expect(formatShortLabel("era-csv3c")).toBe("CSV3C 无畏太晶");
+    const leg = checkDeckLegality([{ printId: 209, count: 1 }], "era-csv3c");
+    expect(leg.legal).toBe(false);
+    expect(leg.reasons.some((r) => r.includes("无畏太晶 (CSV3C)"))).toBe(true);
+  } finally {
+    installCatalog(first);
   }
 });

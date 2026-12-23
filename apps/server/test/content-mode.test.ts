@@ -1,7 +1,13 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
+import { buildPackage } from "@open-poke-dojo/cards";
 import { createDatabase, decks, eq, matches } from "@open-poke-dojo/database";
 import { createDojoServer } from "../src/app.js";
 import { packageProvider, verificationProvider } from "../src/content.js";
+import { Queue } from "../src/matchmaking/queue.js";
+import { platform } from "../src/persistence/platform.js";
+import { authService, Presence } from "../src/sessions/auth.js";
 import { api, seedDeck } from "./helpers.js";
 import { sample } from "./sample.js";
 
@@ -120,6 +126,132 @@ test("pending combinations stop only the affected pair", async () => {
     );
     await owner("matches/mirror", start, "POST", 201);
     expect(await server.coordinator.repo.listAllActiveMatches()).toHaveLength(1);
+  } finally {
+    await server.close();
+  }
+});
+
+test("multi-format package exposes formatMeta, enforces era legality and isolates matchmaking queues by era", async () => {
+  const raw = JSON.parse(
+    readFileSync(
+      new URL("../../../tools/card-content/examples/starter.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  delete raw.format;
+  raw.version = "multi-era-server";
+  raw.formats = [
+    { id: "standard", name: "当前标准", shortName: "标准" },
+    {
+      id: "era-csv3c",
+      name: "无畏太晶 (CSV3C)",
+      shortName: "CSV3C 无畏太晶",
+      eraId: "CSV3C",
+      startsOn: "2025-05-16",
+      legalMarks: ["E", "F", "G"],
+    },
+  ];
+  raw.cards[1].prints.push({ printId: 901, formats: ["era-csv3c"] });
+  raw.cards[2].formats = ["era-csv3c"];
+  raw.presets = [
+    {
+      id: "std-plain",
+      name: "标准卡组",
+      accentHex: "#529e53",
+      format: "standard",
+      cards: [
+        { printId: 209, count: 1 },
+        { printId: 1, count: 59 },
+      ],
+    },
+    {
+      id: "era-plain",
+      name: "CSV3C 卡组",
+      accentHex: "#7952a5",
+      format: "era-csv3c",
+      cards: [
+        { printId: 901, count: 1 },
+        { printId: 1, count: 59 },
+      ],
+    },
+  ];
+  const provider = packageProvider(
+    buildPackage(raw, (bytes) => createHash("sha256").update(bytes).digest("hex")),
+  );
+  const server = await createDojoServer({ provider });
+  try {
+    const pub = api(server);
+    const catalog = await pub("catalog");
+    expect(catalog.formats).toEqual(["standard", "era-csv3c"]);
+    expect(catalog.formatMeta["era-csv3c"]).toMatchObject({
+      name: "无畏太晶 (CSV3C)",
+      eraId: "CSV3C",
+    });
+
+    const g1 = await pub("auth/guest", {}, "POST", 201);
+    const g2 = await pub("auth/guest", {}, "POST", 201);
+    const g3 = await pub("auth/guest", {}, "POST", 201);
+    const u1 = api(server, g1.token),
+      u2 = api(server, g2.token),
+      u3 = api(server, g3.token);
+
+    const stdDeck = await seedDeck(u1, provider.catalog.presets[0]!);
+    const eraDeckA = await seedDeck(u2, provider.catalog.presets[1]!);
+    const eraDeckB = await seedDeck(u3, provider.catalog.presets[1]!);
+
+    // Era deck is rejected under standard format
+    const check = await u2(
+      "decks/validate",
+      { format: "standard", cards: eraDeckA.cards },
+      "POST",
+      200,
+    );
+    expect(check.legal).toBe(false);
+    expect(check.formatViolations).toEqual([901]);
+
+    // Era mirror works
+    const mirror = await u2(
+      "matches/mirror",
+      {
+        A: { deckId: eraDeckA.id, revision: eraDeckA.revision },
+        B: { deckId: eraDeckA.id, revision: eraDeckA.revision },
+        requestId: "era-mirror-1",
+        catalogNamespace: "package",
+        contentVersion: "multi-era-server",
+        format: "era-csv3c",
+      },
+      "POST",
+      201,
+    );
+    expect(mirror.envelope.format).toBe("era-csv3c");
+    await u2("matches/" + mirror.matchId + "/concede?as=A", {});
+
+    // Queue isolates standard and era-csv3c pools
+    const auth = authService(server.db);
+    const store = platform(server.db, new Presence(), provider);
+    const queue = new Queue(store, server.coordinator);
+    const [id1, id2, id3] = await Promise.all([
+      auth.resolve(g1.token),
+      auth.resolve(g2.token),
+      auth.resolve(g3.token),
+    ]);
+    expect(
+      await queue.join(
+        { user: id1, deckId: stdDeck.id, socket: "s1", alive: () => true },
+        "standard",
+      ),
+    ).toBeUndefined();
+    expect(
+      await queue.join(
+        { user: id2, deckId: eraDeckA.id, socket: "s2", alive: () => true },
+        "era-csv3c",
+      ),
+    ).toBeUndefined();
+    const matched = await queue.join(
+      { user: id3, deckId: eraDeckB.id, socket: "s3", alive: () => true },
+      "era-csv3c",
+    );
+    expect(matched).toMatchObject({ format: "era-csv3c", a: id2.trainerId, b: id3.trainerId });
   } finally {
     await server.close();
   }

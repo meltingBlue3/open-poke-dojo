@@ -1841,11 +1841,15 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 14px 0;
 }
 .format-row .seg {
   margin: 0;
   background: #e8eef7;
+  flex-wrap: wrap;
+  max-width: 100%;
 }
 .format-row .seg button {
   padding: 6px 12px;

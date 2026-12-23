@@ -9,14 +9,25 @@ import {
   type MatchContentBundle,
   type MatchRuleset,
 } from "@open-poke-dojo/engine";
-import type { CardCatalogEntry } from "../catalog-types.js";
+import type { CardCatalogEntry, Format, FormatInfo } from "../catalog-types.js";
 import { expandDeck } from "../decks.js";
 import { canonicalBytes, readContentJson, type Sha256 } from "./codec.js";
 import { checkEffectWork, definition, identifier } from "./definition.js";
 
 const color = z.string().regex(/^#[a-fA-F0-9]{6}$/u);
 const printId = z.number().int().positive().safe();
-const format = z.enum(["standard", "expanded"]);
+const formatId = z.string().regex(/^(?:standard|expanded|era-[a-z0-9][a-z0-9._-]{0,59})$/u);
+const formatInfo = z.strictObject({
+  id: formatId,
+  name: z.string().trim().min(1).max(64),
+  shortName: z.string().trim().min(1).max(24).optional(),
+  eraId: z.string().trim().min(1).max(128).optional(),
+  startsOn: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/u)
+    .optional(),
+  legalMarks: z.array(z.string().trim().min(1).max(16)).min(1).max(20).optional(),
+});
 const print = z.strictObject({
   printId,
   setCode: z.string().min(1).optional(),
@@ -24,12 +35,13 @@ const print = z.strictObject({
   accentHex: color.optional(),
   text: z.string().optional(),
   slotText: z.record(identifier, z.string()).optional(),
+  formats: formatId.array().min(1).optional(),
 });
 const preset = z.strictObject({
   id: identifier,
   name: z.string().min(1).max(64),
   accentHex: color,
-  format,
+  format: formatId,
   cards: z
     .array(z.strictObject({ printId, count: printId.max(60) }))
     .min(1)
@@ -37,8 +49,17 @@ const preset = z.strictObject({
 });
 const source = z.strictObject({
   version: identifier.refine((v) => v !== "verification"),
-  format,
-  cards: z.array(z.strictObject({ prints: print.array().min(1), definition })).min(1),
+  format: formatId.optional(),
+  formats: formatInfo.array().min(1).optional(),
+  cards: z
+    .array(
+      z.strictObject({
+        prints: print.array().min(1),
+        definition,
+        formats: formatId.array().min(1).optional(),
+      }),
+    )
+    .min(1),
   presets: preset.array(),
   unresolvedCombinations: z.array(identifier.array().min(1)),
 });
@@ -47,6 +68,12 @@ const document = source.extend({
   sha256: z.string().regex(/^[0-9a-f]{64}$/u),
 });
 type Body = z.infer<typeof source>;
+
+export function defaultFormatInfo(id: Format): FormatInfo {
+  if (id === "standard") return { id, name: "标准赛制", shortName: "标准" };
+  if (id === "expanded") return { id, name: "开放赛制", shortName: "开放" };
+  return { id, name: id };
+}
 
 // Projection depends only on published print data, never on the two rosters.
 export function cardFace(
@@ -101,7 +128,38 @@ export function freeze<T>(value: T): T {
   return value;
 }
 function compile(body: Body) {
-  const { version, format, presets, unresolvedCombinations } = body;
+  const { version, presets, unresolvedCombinations } = body;
+  if (!body.format && !body.formats?.length) throw Error("MISSING_FORMAT");
+  const formatMeta: Record<Format, FormatInfo> = {};
+  const formats: Format[] = [];
+  if (body.formats?.length) {
+    for (const entry of body.formats) {
+      if (Object.hasOwn(formatMeta, entry.id)) throw Error("DUPLICATE_FORMAT: " + entry.id);
+      formatMeta[entry.id] = {
+        id: entry.id,
+        name: entry.name,
+        ...(entry.shortName !== undefined ? { shortName: entry.shortName } : {}),
+        ...(entry.eraId !== undefined ? { eraId: entry.eraId } : {}),
+        ...(entry.startsOn !== undefined ? { startsOn: entry.startsOn } : {}),
+        ...(entry.legalMarks !== undefined ? { legalMarks: [...entry.legalMarks] } : {}),
+      };
+      formats.push(entry.id);
+    }
+    if (body.format && !Object.hasOwn(formatMeta, body.format))
+      throw Error("UNKNOWN_FORMAT: " + body.format);
+  } else {
+    const id = body.format!;
+    formatMeta[id] = defaultFormatInfo(id);
+    formats.push(id);
+  }
+  const declaredFormats = new Set(formats);
+  const primaryFormat = body.format ?? formats[0]!;
+  const resolveFormats = (declared: Format[] | undefined, fallback: Format[], context: string) => {
+    const list = declared ?? fallback;
+    if (new Set(list).size !== list.length || list.some((id) => !declaredFormats.has(id)))
+      throw Error("INVALID_FORMAT: " + context);
+    return list;
+  };
   const content: MatchContentBundle = {
     version,
     prints: {},
@@ -110,10 +168,11 @@ function compile(body: Body) {
   };
   const catalog: Record<number, CardCatalogEntry> = {};
   const known = new Set<string>();
-  for (const { prints, definition: d } of body.cards) {
+  for (const { prints, definition: d, formats: cardDeclaredFormats } of body.cards) {
     if (known.has(d.definitionId) || Object.hasOwn(content.definitions, d.gameplayId))
       throw Error("DUPLICATE_DEFINITION: " + d.definitionId);
     known.add(d.definitionId);
+    const cardFormats = resolveFormats(cardDeclaredFormats, formats, d.definitionId);
     const mon = d.category === "pokemon" ? d : d.asPokemon;
     const attacks = [...(mon?.attacks ?? []), ...(d.grantedAttacks ?? [])];
     const abilities = [...(mon?.abilities ?? []), ...(d.grant ? [d.grant] : [])];
@@ -140,12 +199,13 @@ function compile(body: Body) {
     content.definitions[d.gameplayId] = d;
     for (const p of prints) {
       if (content.prints[p.printId]) throw Error("DUPLICATE_PRINT: " + p.printId);
+      const printFormats = resolveFormats(p.formats, cardFormats, String(p.printId));
       content.prints[p.printId] = {
         printId: p.printId,
         gameplayId: d.gameplayId,
-        formats: [format],
+        formats: [...printFormats],
       };
-      catalog[p.printId] = cardFace(d, p, [format]);
+      catalog[p.printId] = cardFace(d, p, [...printFormats]);
     }
   }
   for (const group of unresolvedCombinations) {
@@ -156,13 +216,13 @@ function compile(body: Body) {
   for (const p of presets) {
     if (
       ids.has(p.id) ||
-      format !== p.format ||
-      !validateDeck(expandDeck(p.cards), content, { ...packageRules, format })
+      !declaredFormats.has(p.format) ||
+      !validateDeck(expandDeck(p.cards), content, { ...packageRules, format: p.format })
     )
       throw Error("INVALID_PRESET: " + p.id);
     ids.add(p.id);
   }
-  return freeze({ content, catalog, presets, format });
+  return freeze({ content, catalog, presets, format: primaryFormat, formats, formatMeta });
 }
 
 export const packageRules: MatchRuleset = Object.freeze({

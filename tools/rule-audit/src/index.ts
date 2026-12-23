@@ -156,6 +156,15 @@ export function auditContentBundle(
   });
   for (const [i, a] of valid.entries())
     for (const b of valid.slice(i)) {
+      const pairFormat =
+        a.format === b.format
+          ? a.format
+          : [a.format, b.format, "expanded"].find(
+              (f) =>
+                validateDeckForFormat(a.cards, content, rules, f).legal &&
+                validateDeckForFormat(b.cards, content, rules, f).legal,
+            );
+      if (!pairFormat) continue;
       const matchId = a.id + "/" + b.id;
       // A declared pending ruling blocks just that pairing at admission.
       if (unresolvedCombination(content, [...expandDeck(a.cards), ...expandDeck(b.cards)])) {
@@ -167,7 +176,7 @@ export function auditContentBundle(
         content,
         rules: {
           ...rules,
-          format: a.format === "expanded" || b.format === "expanded" ? "expanded" : "standard",
+          format: pairFormat,
           strictCombinationAdmission: true,
         },
         decks: { A: expandDeck(a.cards), B: expandDeck(b.cards) },

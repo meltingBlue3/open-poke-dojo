@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { freeze, readPackage, type DeckCardEntry } from "@open-poke-dojo/cards";
+import { defaultFormatInfo, freeze, readPackage, type DeckCardEntry } from "@open-poke-dojo/cards";
 import { canonical, type MatchContentBundle } from "@open-poke-dojo/engine";
 import type { PublicCatalog } from "@open-poke-dojo/protocol";
 
@@ -14,14 +14,22 @@ export const digest = (value: unknown) =>
   createHash("sha256").update(canonical(value)).digest("hex");
 
 export function packageProvider(bytes: Uint8Array): ContentProvider {
-  const { content, catalog: cards, presets, format, sha256: hash } = readPackage(bytes, sha256);
+  const {
+    content,
+    catalog: cards,
+    presets,
+    formats,
+    formatMeta,
+    sha256: hash,
+  } = readPackage(bytes, sha256);
   return freeze({
     content,
     digest: hash,
     catalog: {
       catalogNamespace: "package",
       contentVersion: content.version,
-      formats: [format],
+      formats: [...formats],
+      formatMeta: { ...formatMeta },
       cards,
       presets,
     },
@@ -38,6 +46,10 @@ export async function verificationProvider(): Promise<ContentProvider> {
     cards,
     presets: PRESET_DECKS,
     formats: ["standard", "expanded"],
+    formatMeta: {
+      standard: defaultFormatInfo("standard"),
+      expanded: defaultFormatInfo("expanded"),
+    },
   };
   return freeze({
     content,

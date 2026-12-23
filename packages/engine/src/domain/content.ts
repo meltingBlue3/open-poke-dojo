@@ -21,8 +21,9 @@ export type ZoneName =
   | "attachment"
   | "staging"
   | "lost_zone";
+export type FormatId = string;
 export interface CardPrint {
-  formats?: ("standard" | "expanded")[];
+  formats?: FormatId[];
   printId: CardPrintId;
   gameplayId: GameplayCardId;
 }
@@ -186,7 +187,7 @@ export type CardDefinition = GameplayCard & {
     | { category: "energy"; basic: boolean; provides?: Energy[] }
   );
 export interface MatchRuleset {
-  format?: "standard" | "expanded";
+  format?: FormatId;
   strictCombinationAdmission?: boolean;
   granular?: boolean;
   version: string;

@@ -5,7 +5,7 @@ import type { Platform } from "../persistence/platform.js";
 import type { Coordinator } from "../rooms/coordinator.js";
 type Entry = { user: Identity; deckId: string; socket: string; alive: () => boolean };
 export class Queue {
-  private waiting: Record<Format, Entry[]> = { standard: [], expanded: [] };
+  private waiting = new Map<Format, Entry[]>();
   private generations = new Map<string, symbol>();
   private owners = new Map<string, string>();
   private reservingUsers = new Set<string>();
@@ -14,12 +14,23 @@ export class Queue {
     private store: Platform,
     private game: Coordinator,
   ) {}
+  private pool(format: Format) {
+    let list = this.waiting.get(format);
+    if (!list) {
+      list = [];
+      this.waiting.set(format, list);
+    }
+    return list;
+  }
   leave(user: string, socket?: string) {
     if (socket && this.owners.get(user) !== socket) return;
     this.generations.delete(user);
     this.owners.delete(user);
-    for (const format of ["standard", "expanded"] as const)
-      this.waiting[format] = this.waiting[format].filter((e) => e.user.userId !== user);
+    for (const [format, list] of this.waiting) {
+      const next = list.filter((e) => e.user.userId !== user);
+      if (next.length) this.waiting.set(format, next);
+      else this.waiting.delete(format);
+    }
   }
   join(entry: Entry, format: Format) {
     const uid = entry.user.userId;
@@ -36,8 +47,9 @@ export class Queue {
       const active = await this.game.repo.listActiveMatchesForUser(uid);
       if (!valid()) return;
       if (active.length) fail(409);
-      while (this.waiting[format].length) {
-        const first = this.waiting[format].shift()!,
+      const pool = this.pool(format);
+      while (pool.length) {
+        const first = pool.shift()!,
           peer = first.user.userId;
         const peerGeneration = this.generations.get(peer);
         const live = () =>
@@ -75,10 +87,10 @@ export class Queue {
         } finally {
           this.reservingUsers.delete(uid);
           this.reservingUsers.delete(peer);
-          if (restore && live()) this.waiting[format].unshift(first);
+          if (restore && live()) this.pool(format).unshift(first);
         }
       }
-      if (valid()) this.waiting[format].push(entry);
+      if (valid()) this.pool(format).push(entry);
     });
     this.pending = work.then(
       () => {},

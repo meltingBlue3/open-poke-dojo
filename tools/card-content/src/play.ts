@@ -1,10 +1,10 @@
 import { expandDeck, type LoadedPackage, type PresetDeck } from "@open-poke-dojo/cards";
 import { replayMatch, splitMixSeed, type MatchConfig } from "@open-poke-dojo/engine";
-import { materialize, standardRuleset } from "@open-poke-dojo/rules";
+import { materialize, standardRuleset, validateDeckForFormat } from "@open-poke-dojo/rules";
 import { runSimulatedMatch } from "@open-poke-dojo/simulator";
 
 export function playPair(pkg: LoadedPackage, seed: number, a?: string, b?: string) {
-  const { presets, content, format } = pkg;
+  const { presets, content, formats } = pkg;
   if (a === undefined && b === undefined && presets.length === 2) {
     a = presets[0]!.id;
     b = presets[1]!.id;
@@ -13,11 +13,22 @@ export function playPair(pkg: LoadedPackage, seed: number, a?: string, b?: strin
   const left = presets.find((d) => d.id === a),
     right = presets.find((d) => d.id === b);
   if (!left || !right) throw Error("Unknown preset: " + (!left ? a : b));
+  const matchFormat =
+    left.format === right.format
+      ? left.format
+      : [left.format, right.format, ...formats].find(
+          (f) =>
+            validateDeckForFormat(left.cards, content, standardRuleset, f).legal &&
+            validateDeckForFormat(right.cards, content, standardRuleset, f).legal,
+        );
+  if (!matchFormat)
+    throw Error(`FORMAT_MISMATCH: ${left.id} (${left.format}) vs ${right.id} (${right.format})`);
+  const resolvedFormat: string = matchFormat;
 
   function play(A: PresetDeck, B: PresetDeck, swapPolicies: boolean) {
     const material = materialize(
       content,
-      { ...standardRuleset, format, granular: true },
+      { ...standardRuleset, format: resolvedFormat, granular: true },
       {
         A: expandDeck(A.cards),
         B: expandDeck(B.cards),

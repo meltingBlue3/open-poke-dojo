@@ -3,7 +3,13 @@ import { CardBackSvg, TrainerAvatar, UiIcon, EnergyIcon, CardFace } from "@open-
 import { useDojoStore } from "../services/dojoStore";
 import { useDecksQuery, useFriendsQuery, useMatchHistoryQuery } from "../services/queries";
 import { useIsMobile } from "../hooks/useViewport";
-import { checkDeckLegality, formatLabel, getDeckBreakdown, modeLabel } from "../utils/deckHelpers";
+import {
+  checkDeckLegality,
+  formatLabel,
+  formatShortLabel,
+  getDeckBreakdown,
+  modeLabel,
+} from "../utils/deckHelpers";
 import { ShowcaseFan, deckTheme } from "../components/ShowcaseFan";
 import { PracticeStats } from "../components/PracticeStats";
 import { EmptyState } from "../components/EmptyState";
@@ -50,9 +56,7 @@ export function HomeScreen() {
               size={22}
             />
             <span className="pill pill-dark">{breakdown.total}/60</span>
-            <span className="pill pill-dark">
-              {activeDeck.format === "standard" ? "标准" : "开放"}
-            </span>
+            <span className="pill pill-dark">{formatShortLabel(activeDeck.format)}</span>
             {!activeDeckLegal && (
               <span className="pill pill-dark">{breakdown.total < 60 ? "草稿" : "需调整"}</span>
             )}
@@ -172,7 +176,7 @@ export function HomeScreen() {
           [
             "online_matchmaking",
             "wifi",
-            catalog.formats.map((f) => formatLabel(f).replace("赛制", "")).join(" / "),
+            catalog.formats.map((f) => formatShortLabel(f)).join(" / "),
             "m",
           ],
           ["solo_mirror", "swap", "左手打右手", "s"],

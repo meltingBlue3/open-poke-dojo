@@ -1,7 +1,7 @@
 ---
 owner: card-data
 status: active
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-23
 ---
 
 # 构建与使用卡牌内容包
@@ -60,7 +60,15 @@ pnpm --filter @open-poke-dojo/server start
 9 基本恶能量 CSVE1C DAR
 ```
 
-导入使用当前赛制的目录，按首次出现顺序合并重复印刷，最多 60 张。编号可省略前导零和分母。若同一编号有多个同规则印刷，选当前包中印刷 ID 最小的一个。卡名或编号不符时按行提示，整份卡表暂不导入。当前冻结来源缺少 CSVE1C；仅「基本恶能量 CSVE1C DAR」提示改用已核对的 30thDC DAR。构筑合法性仍由服务器校验。
+导入使用当前赛制的目录，按首次出现顺序合并重复印刷，最多 60 张。编号可省略前导零和分母。若同一编号有多个同规则印刷，选当前包中印刷 ID 最小的一个。卡名或编号不符时按行提示，整份卡表暂不导入。当前冻结来源缺少 CSVE1C；基本能量（如 `CSVE1C DAR` / `PSY` / `WAT` / `LIG`）会自动改用当前赛制下已核对的同名基本能量印刷并给出替换提示。构筑合法性仍由服务器校验。
+
+## 离线查询历史环境目录（可选）
+
+编制历史版本赛制时，可离线只读查询本地 WishLab `cards.sqlite3` 的发售时间线，获取标准化的 `eraId` 与建议赛制元数据（运行时不会访问源库）：
+
+```powershell
+pnpm card-content list-eras --source $cardsSqlite --era CSV3C
+```
 
 ## 核对源资料
 

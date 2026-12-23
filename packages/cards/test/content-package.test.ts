@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { buildPackage, readPackage, canonicalBytes } from "../src/index.js";
+import { parseDeckList } from "../src/client.js";
 
 const source = () =>
   JSON.parse(
@@ -170,4 +171,118 @@ test("a rehashed file cannot bypass rule checks and printing a grant needs no se
   const bad = canonicalBytes({ ...body, sha256: sha(canonicalBytes(body)) });
   expect(() => readPackage(bad, sha)).toThrow(/INVALID_RULE/);
   expect(() => buildPackage(input, sha)).toThrow(/INVALID_RULE/);
+});
+
+test("multi-format package supports historical era metadata, card/print format inheritance and CSVE1C basic energy fallbacks", () => {
+  const input = source();
+  delete input.format;
+  input.version = "multi-era-1";
+  input.formats = [
+    { id: "standard", name: "当前标准", shortName: "标准", legalMarks: ["H", "I", "J"] },
+    {
+      id: "era-csv3c",
+      name: "无畏太晶 (CSV3C)",
+      shortName: "CSV3C 无畏太晶",
+      eraId: "CSV3C",
+      startsOn: "2025-05-16",
+      legalMarks: ["E", "F", "G"],
+    },
+  ];
+  // Card 0 (grass energy) has no explicit formats -> inherits all package formats
+  input.cards[0].prints[0].setCode = "30thDC";
+  input.cards[0].prints[0].collectorNumber = "GRA";
+  // Card 1 (eevee) is available in both formats, with a second print only in era-csv3c
+  input.cards[1].formats = ["standard", "era-csv3c"];
+  input.cards[1].prints.push({ printId: 901, formats: ["era-csv3c"] });
+  // Card 2 (ultra ball) only in era-csv3c
+  input.cards[2].formats = ["era-csv3c"];
+  input.cards.push(
+    {
+      prints: [{ printId: 3001, setCode: "CSVL2C", collectorNumber: "PSY" }],
+      definition: {
+        gameplayId: "psychic",
+        definitionId: "B05",
+        category: "energy",
+        name: "基本超能量",
+        basic: true,
+        provides: [5],
+      },
+    },
+    {
+      prints: [{ printId: 3002, setCode: "CS1DC", collectorNumber: "WAT" }],
+      definition: {
+        gameplayId: "water",
+        definitionId: "B03",
+        category: "energy",
+        name: "基本水能量",
+        basic: true,
+        provides: [3],
+      },
+    },
+  );
+  input.presets = [
+    {
+      id: "std-plain",
+      name: "标准验证",
+      accentHex: "#529e53",
+      format: "standard",
+      cards: [
+        { printId: 209, count: 1 },
+        { printId: 1, count: 59 },
+      ],
+    },
+    {
+      id: "era-ball",
+      name: "CSV3C 经典",
+      accentHex: "#7952a5",
+      format: "era-csv3c",
+      cards: [
+        { printId: 901, count: 1 },
+        { printId: 881, count: 2 },
+        { printId: 3001, count: 57 },
+      ],
+    },
+  ];
+
+  const pkg = readPackage(buildPackage(input, sha), sha);
+  expect(pkg.formats).toEqual(["standard", "era-csv3c"]);
+  expect(pkg.format).toBe("standard");
+  expect(pkg.formatMeta["era-csv3c"]).toMatchObject({
+    id: "era-csv3c",
+    eraId: "CSV3C",
+    startsOn: "2025-05-16",
+    legalMarks: ["E", "F", "G"],
+  });
+  expect(pkg.content.prints[1]!.formats).toEqual(["standard", "era-csv3c"]);
+  expect(pkg.content.prints[209]!.formats).toEqual(["standard", "era-csv3c"]);
+  expect(pkg.content.prints[901]!.formats).toEqual(["era-csv3c"]);
+  expect(pkg.content.prints[881]!.formats).toEqual(["era-csv3c"]);
+
+  const parsed = parseDeckList(
+    "2 基本草能量 CSVE1C GRA\n3 基本超能量 CSVE1C PSY\n1 基本水能量 CSVE1C WAT",
+    pkg.catalog,
+    "era-csv3c",
+  );
+  expect(parsed.cards).toEqual([
+    { printId: 1, count: 2 },
+    { printId: 3001, count: 3 },
+    { printId: 3002, count: 1 },
+  ]);
+  expect(parsed.substitutions).toHaveLength(3);
+
+  // Reject invalid format declarations
+  for (const edit of [
+    (x: ReturnType<typeof source>) => {
+      delete x.formats;
+      delete x.format;
+    },
+    (x: ReturnType<typeof source>) => x.formats.push(x.formats[0]),
+    (x: ReturnType<typeof source>) => (x.cards[2].formats = ["unknown-era"]),
+    (x: ReturnType<typeof source>) => (x.presets[0].cards[0].printId = 901),
+    (x: ReturnType<typeof source>) => (x.formats[0].id = "all"),
+  ]) {
+    const broken = structuredClone(input);
+    edit(broken);
+    expect(() => buildPackage(broken, sha)).toThrow();
+  }
 });

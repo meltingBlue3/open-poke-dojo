@@ -1,4 +1,5 @@
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, test } from "vitest";
@@ -129,6 +130,133 @@ test("refuses a selected pending combination and still plays an unrelated pair",
         { A: "sample-plain", B: "other" },
       ],
     });
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});
+
+test("multi-format package plays matching era pairs, rejects cross-era pairs and lists WishLab eras offline", async () => {
+  const cwd = mkdtempSync(join(tmpdir(), "opd-eras-"));
+  try {
+    const source = JSON.parse(readFileSync(starter, "utf8"));
+    delete source.format;
+    source.version = "multi-era-cli";
+    source.formats = [
+      { id: "standard", name: "当前标准", shortName: "标准" },
+      {
+        id: "era-csv3c",
+        name: "无畏太晶 (CSV3C)",
+        shortName: "CSV3C 无畏太晶",
+        eraId: "CSV3C",
+        startsOn: "2025-05-16",
+        legalMarks: ["E", "F", "G"],
+      },
+    ];
+    source.cards[1].prints[0].formats = ["standard"];
+    source.cards[1].prints.push({ printId: 90071, formats: ["era-csv3c"] });
+    source.cards[2].formats = ["era-csv3c"];
+    source.presets = [
+      {
+        id: "std-deck",
+        name: "标准预组",
+        accentHex: "#529e53",
+        format: "standard",
+        cards: [
+          { printId: 209, count: 1 },
+          { printId: 1, count: 59 },
+        ],
+      },
+      {
+        id: "era-deck-a",
+        name: "CSV3C 预组 A",
+        accentHex: "#7952a5",
+        format: "era-csv3c",
+        cards: [
+          { printId: 90071, count: 1 },
+          { printId: 1, count: 59 },
+        ],
+      },
+      {
+        id: "era-deck-b",
+        name: "CSV3C 预组 B",
+        accentHex: "#236b74",
+        format: "era-csv3c",
+        cards: [
+          { printId: 90071, count: 1 },
+          { printId: 881, count: 2 },
+          { printId: 1, count: 57 },
+        ],
+      },
+    ];
+    writeFileSync(join(cwd, "source.json"), JSON.stringify(source));
+    const built = await runContentCli(
+      cwd,
+      "build",
+      "--input",
+      "source.json",
+      "--out",
+      "multi.json",
+    );
+    expect(built.status, built.stderr).toBe(0);
+    const sameEra = await runContentCli(
+      cwd,
+      "play",
+      "--input",
+      "multi.json",
+      "--a",
+      "era-deck-a",
+      "--b",
+      "era-deck-b",
+      "--seed",
+      "7",
+    );
+    expect(sameEra.status, sameEra.stderr).toBe(0);
+    expect(JSON.parse(sameEra.stdout).games).toHaveLength(2);
+    const crossEra = await runContentCli(
+      cwd,
+      "play",
+      "--input",
+      "multi.json",
+      "--a",
+      "std-deck",
+      "--b",
+      "era-deck-b",
+    );
+    expect(crossEra.status).toBe(1);
+    expect(crossEra.stderr).toContain("FORMAT_MISMATCH");
+
+    const dbPath = join(cwd, "wishlab.sqlite3");
+    const db = new DatabaseSync(dbPath);
+    db.exec(`
+      CREATE TABLE commodity_parents (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+      CREATE TABLE commodity_products (
+        id INTEGER PRIMARY KEY,
+        parent_id INTEGER NOT NULL,
+        commodity_code TEXT NOT NULL,
+        name TEXT NOT NULL,
+        sales_date TEXT,
+        environment_override INTEGER
+      );
+      INSERT INTO commodity_parents VALUES (1, '补充包 奇迹启程'), (2, '补充包 无畏太晶'), (3, '宝石包 VOL.6');
+      INSERT INTO commodity_products VALUES
+        (10, 1, 'CSV2C', '补充包 奇迹启程', '2025-03-21', NULL),
+        (11, 2, 'CSV3C', '补充包 无畏太晶', '2025-05-16', NULL),
+        (12, 3, 'CBB6C', '宝石包 VOL.6', '2026-08-07', NULL);
+    `);
+    db.close();
+    const listed = await runContentCli(cwd, "list-eras", "--source", dbPath);
+    expect(listed.status, listed.stderr).toBe(0);
+    const payload = JSON.parse(listed.stdout);
+    expect(payload.count).toBe(2);
+    expect(payload.eras[1]).toMatchObject({
+      identifier: "CSV3C",
+      name: "无畏太晶",
+      startsOn: "2025-05-16",
+      suggestedFormat: { id: "era-csv3c", eraId: "CSV3C" },
+    });
+    const filtered = await runContentCli(cwd, "list-eras", "--source", dbPath, "--era", "CSV3C");
+    expect(filtered.status, filtered.stderr).toBe(0);
+    expect(JSON.parse(filtered.stdout).count).toBe(1);
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }

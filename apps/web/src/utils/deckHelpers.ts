@@ -1,5 +1,5 @@
 import type { CardCatalogEntry, DeckCardEntry, Format } from "@open-poke-dojo/cards/client";
-import { CARD_CATALOG } from "../services/catalog";
+import { CARD_CATALOG, catalog } from "../services/catalog";
 import { standardRuleset, summarizeDeck } from "@open-poke-dojo/rules";
 
 export interface DeckBreakdown {
@@ -81,10 +81,15 @@ export function checkDeckLegality(cards: DeckCardEntry[], format: Format) {
       .slice(0, 3)
       .map((id) => CARD_CATALOG[id]?.name ?? `#${id}`)
       .join("、");
+    const suffix = result.formatViolations.length > 3 ? " 等" : "";
+    const onlyClassic =
+      format === "standard" &&
+      catalog?.formats.length === 2 &&
+      catalog.formats.includes("expanded");
     reasons.push(
-      format === "standard"
-        ? `含仅限开放赛制卡牌（${names}${result.formatViolations.length > 3 ? " 等" : ""}）`
-        : `含当前赛制不可用卡牌（${names}）`,
+      onlyClassic
+        ? `含仅限开放赛制卡牌（${names}${suffix}）`
+        : `含${formatLabel(format)}不可用卡牌（${names}${suffix}）`,
     );
   }
   if (result.copyViolations.length > 0) {
@@ -109,7 +114,17 @@ export function checkDeckLegality(cards: DeckCardEntry[], format: Format) {
 }
 
 export function formatLabel(format: Format): string {
-  return format === "standard" ? "标准赛制" : "开放赛制";
+  const meta = catalog?.formatMeta?.[format];
+  if (meta?.name) return meta.name;
+  if (format === "standard") return "标准赛制";
+  if (format === "expanded") return "开放赛制";
+  return format;
+}
+
+export function formatShortLabel(format: Format): string {
+  const meta = catalog?.formatMeta?.[format];
+  if (meta?.shortName) return meta.shortName;
+  return formatLabel(format).replace(/赛制$/u, "");
 }
 
 export function modeLabel(mode: string): string {

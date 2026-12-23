@@ -13,6 +13,17 @@ export function isDeckList(code: string) {
 const normalize = (value: string) => value.trim().replace(/\s+/gu, " ");
 const numberPart = (value: string) => value.split("/")[0]!.replace(/^0+(?=\d)/u, "");
 
+const BASIC_ENERGY_FALLBACKS: Readonly<Record<string, { name: string; attribute: number }>> = {
+  GRA: { name: "基本草能量", attribute: 1 },
+  FIR: { name: "基本火能量", attribute: 2 },
+  WAT: { name: "基本水能量", attribute: 3 },
+  LIG: { name: "基本雷能量", attribute: 4 },
+  PSY: { name: "基本超能量", attribute: 5 },
+  FIG: { name: "基本斗能量", attribute: 6 },
+  DAR: { name: "基本恶能量", attribute: 7 },
+  MET: { name: "基本钢能量", attribute: 8 },
+};
+
 export function parseDeckList(
   code: string,
   catalog: Record<number, CardCatalogEntry>,
@@ -45,17 +56,23 @@ export function parseDeckList(
           ? card.collectorNumber === number
           : numberPart(card.collectorNumber) === numberPart(number)),
     );
-    // The frozen CN source lacks CSVE1C. Only substitute the verified identical basic energy.
-    if (!matches.length && set === "CSVE1C" && number === "DAR" && name === "基本恶能量") {
-      matches = sameName.filter(
+    // The frozen CN source lacks CSVE1C. Substitute a verified identical basic energy print in the active format.
+    const basicFallback = set === "CSVE1C" ? BASIC_ENERGY_FALLBACKS[number] : undefined;
+    if (!matches.length && basicFallback && name === basicFallback.name) {
+      const sameBasic = sameName.filter(
         (card) =>
-          card.category === "energy" &&
-          card.basic &&
-          card.attribute === 7 &&
-          card.setCode === "30thDC" &&
-          card.collectorNumber === "DAR",
+          card.category === "energy" && card.basic && card.attribute === basicFallback.attribute,
       );
-      if (matches.length) substitutions.add("基本恶能量 CSVE1C DAR 将使用 30thDC DAR");
+      const preferred = sameBasic.filter(
+        (card) => card.setCode === "30thDC" && card.collectorNumber === number,
+      );
+      matches = preferred.length ? preferred : sameBasic;
+      if (matches.length) {
+        const chosen = matches.reduce((a, b) => (a.printId < b.printId ? a : b));
+        substitutions.add(
+          `${name} CSVE1C ${number} 将使用 ${chosen.setCode} ${chosen.collectorNumber}`,
+        );
+      }
     }
     if (!matches.length) throw new DeckListError(prefix + "在当前卡池或赛制中找不到对应印刷");
     if (new Set(matches.map((card) => card.gameplayId)).size !== 1)

@@ -27,7 +27,7 @@ export function summarizeDeck(
       }
     | undefined,
   rules: MatchRuleset,
-  format: "standard" | "expanded",
+  format: string,
 ) {
   const missingCards: number[] = [],
     formatViolations: number[] = [],
@@ -88,7 +88,7 @@ export function validateDeckForFormat(
   entries: { printId: number; count: number }[],
   content: MatchContentBundle,
   rules: MatchRuleset,
-  format: "standard" | "expanded",
+  format: string,
 ) {
   const result = summarizeDeck(
     entries,

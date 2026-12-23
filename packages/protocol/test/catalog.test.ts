@@ -17,6 +17,8 @@ const code = (text: string) => "OPD2-" + Buffer.from(text).toString("base64url")
 test("CP49 share carries source, format and ordered lines, without ownership or a legality assertion", () => {
   expect(encodeDeckShare({ ...ref, cards })).toBe(code(json));
   expect(decodeDeckShare(code(json))).toEqual({ ...ref, cards });
+  const eraRef = { ...ref, format: "era-csv3c" };
+  expect(decodeDeckShare(encodeDeckShare({ ...eraRef, cards }))).toEqual({ ...eraRef, cards });
 });
 
 test("CP49 legacy, ambiguous and oversized shares fail closed before any print remapping", () => {

@@ -13,7 +13,7 @@ import { chooseObserverInput, policyFacts, type Difficulty } from "./ai.js";
 export interface SimulationOptions extends Partial<MatchConfig> {
   decks: MatchConfig["decks"];
   content: MatchConfig["content"];
-  format?: "standard" | "expanded";
+  format?: string;
   seed: number;
   difficulty?: Difficulty;
   maxCommits?: number;

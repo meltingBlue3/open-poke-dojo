@@ -1,5 +1,13 @@
 import type { CardDefinition } from "@open-poke-dojo/engine";
-export type Format = "standard" | "expanded";
+export type Format = string;
+export interface FormatInfo {
+  id: Format;
+  name: string;
+  shortName?: string;
+  eraId?: string;
+  startsOn?: string;
+  legalMarks?: string[];
+}
 export interface CardCatalogEntry {
   printId: number;
   artPrintId?: number | null;

@@ -129,7 +129,10 @@ export function GalleryScreen() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: `repeat(${1 + activeCatalog.formats.length}, 1fr)`,
+            gridTemplateColumns:
+              activeCatalog.formats.length <= 2
+                ? `repeat(${1 + activeCatalog.formats.length}, 1fr)`
+                : "repeat(auto-fit, minmax(96px, 1fr))",
             gap: 6,
           }}
         >
