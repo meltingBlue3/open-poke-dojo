@@ -1,4 +1,9 @@
-import type { CardInPlayHud, CardPresentation, SpecialStatusKind } from "@open-poke-dojo/ui";
+import type {
+  CardEnergyGroup,
+  CardInPlayHud,
+  CardPresentation,
+  SpecialStatusKind,
+} from "@open-poke-dojo/ui";
 
 export type BattleCatalog = Readonly<
   Record<
@@ -42,11 +47,34 @@ export function buildHudFromProjectedEntity(
   const toolCount = toolPrints.length;
   const energyCodes = entity.energyUnits.map((unit) => (unit.length === 1 ? unit[0]! : unit));
 
+  const energyGroups: CardEnergyGroup[] = [];
+  if (
+    entity.attachmentEnergyUnits &&
+    entity.attachmentEnergyUnits.length === entity.attachments.length &&
+    entity.attachmentEnergyUnits.reduce((acc, n) => acc + n, 0) === energyCodes.length
+  ) {
+    let cursor = 0;
+    for (let i = 0; i < entity.attachments.length; i += 1) {
+      const units = entity.attachmentEnergyUnits[i] ?? 0;
+      if (units <= 0) continue;
+      const codes = energyCodes.slice(cursor, cursor + units);
+      cursor += units;
+      const attCard = catalog[entity.attachments[i]!];
+      const label = attCard
+        ? units > 1
+          ? `${attCard.name}（1 张 · 提供 ${units} 能量）`
+          : attCard.name
+        : undefined;
+      energyGroups.push(label ? { codes, label } : { codes });
+    }
+  }
+
   return {
     remainingHp: entity.hp,
     maxHp: effectiveMaxHp,
     ...(hpBonus > 0 ? { hpBonus } : {}),
     energyCodes,
+    ...(energyGroups.length > 0 ? { energyGroups } : {}),
     toolCount,
     ...(toolPrints.length > 0 ? { toolPrints } : {}),
     ...(toolsSuppressed && toolCount > 0 ? { toolsSuppressed: true } : {}),

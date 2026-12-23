@@ -53,9 +53,15 @@ function formatStripRoleLabel(item: CardZoomItem): string {
       return item.dimmed ? "道具(封)" : "道具";
     case "energy": {
       const badge = item.badge?.trim();
-      if (badge && badge.startsWith("×")) {
-        const compactMultiplier = badge.replace(/\s*能量$/, "");
-        return `能量 ${compactMultiplier}`;
+      if (badge) {
+        const unitMatch = badge.match(/(\d+)\s*能/);
+        if (unitMatch) {
+          return `能量·${unitMatch[1]}能`;
+        }
+        if (badge.startsWith("×")) {
+          const compactMultiplier = badge.replace(/\s*能量$/, "");
+          return `能量 ${compactMultiplier}`;
+        }
       }
       if (item.roleLabel.includes("充当")) {
         return "充当能量";

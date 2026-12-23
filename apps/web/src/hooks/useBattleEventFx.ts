@@ -14,6 +14,13 @@ export interface OpponentSpotlightState {
   sub?: string;
 }
 
+export interface CoinFlipFxState {
+  key: string;
+  seat: SeatId;
+  flips: boolean[];
+  card?: CardPresentation;
+}
+
 export interface SlotHpSnapshot {
   print: number;
   damage: number;
@@ -76,6 +83,7 @@ export function extractIncrementalBattleFx(params: {
   seqKey: string;
 }): {
   spotlight: OpponentSpotlightState | null;
+  coinFlip: CoinFlipFxState | null;
   floats: Record<string, DamageFloatBadge>;
 } {
   const { newEvents, seat, envelope, catalog, prevDamageMap, nextDamageMap, sameSeat, seqKey } =
@@ -85,9 +93,20 @@ export function extractIncrementalBattleFx(params: {
   const oppActive = asLiveEntity(oppPlayer.active);
 
   let spotlight: OpponentSpotlightState | null = null;
+  let coinFlip: CoinFlipFxState | null = null;
   const floats: Record<string, DamageFloatBadge> = {};
 
   newEvents.forEach((ev, idx) => {
+    if (ev.type === "coinFlipped" && ev.flips.length > 0) {
+      const card = ev.print !== undefined ? catalog[ev.print] : undefined;
+      coinFlip = {
+        key: `${seqKey}-coin-${idx}`,
+        seat: ev.seat,
+        flips: ev.flips,
+        ...(card ? { card } : {}),
+      };
+    }
+
     if (ev.type === "damage" && ev.D6 > 0) {
       const owner: "self" | "opp" = ev.seat === seat ? "self" : "opp";
       const slot = ev.target === "active" ? 0 : ev.bench + 1;
@@ -141,7 +160,7 @@ export function extractIncrementalBattleFx(params: {
     });
   }
 
-  return { spotlight, floats };
+  return { spotlight, coinFlip, floats };
 }
 
 export function useBattleEventFx(
@@ -151,6 +170,7 @@ export function useBattleEventFx(
   animationSpeed: "standard" | "fast",
 ) {
   const [spotlight, setSpotlight] = useState<OpponentSpotlightState | null>(null);
+  const [coinFlip, setCoinFlip] = useState<CoinFlipFxState | null>(null);
   const [damageFloats, setDamageFloats] = useState<Record<string, DamageFloatBadge>>({});
 
   const seenRef = useRef<{
@@ -161,11 +181,13 @@ export function useBattleEventFx(
     damageMap: Map<string, SlotHpSnapshot>;
   } | null>(null);
   const spotTimerRef = useRef<number | null>(null);
+  const coinTimerRef = useRef<number | null>(null);
   const floatTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     return () => {
       if (spotTimerRef.current !== null) window.clearTimeout(spotTimerRef.current);
+      if (coinTimerRef.current !== null) window.clearTimeout(coinTimerRef.current);
       if (floatTimerRef.current !== null) window.clearTimeout(floatTimerRef.current);
     };
   }, []);
@@ -178,6 +200,7 @@ export function useBattleEventFx(
     if (!envelope) {
       seenRef.current = null;
       setSpotlight(null);
+      setCoinFlip(null);
       setDamageFloats({});
       return;
     }
@@ -189,6 +212,7 @@ export function useBattleEventFx(
     if (!prev || prev.matchId !== matchId) {
       seenRef.current = { matchId, seat, obsVersion, eventCount, damageMap: nextDamageMap };
       setSpotlight(null);
+      setCoinFlip(null);
       setDamageFloats({});
       return;
     }
@@ -198,7 +222,11 @@ export function useBattleEventFx(
     const sameSeat = prev.seat === seat;
     const seqKey = `${obsVersion}-${eventCount}`;
 
-    const { spotlight: nextSpot, floats: nextFloats } = extractIncrementalBattleFx({
+    const {
+      spotlight: nextSpot,
+      coinFlip: nextCoin,
+      floats: nextFloats,
+    } = extractIncrementalBattleFx({
       newEvents,
       seat,
       envelope,
@@ -220,6 +248,15 @@ export function useBattleEventFx(
       );
     }
 
+    if (nextCoin) {
+      setCoinFlip(nextCoin);
+      if (coinTimerRef.current !== null) window.clearTimeout(coinTimerRef.current);
+      coinTimerRef.current = window.setTimeout(
+        () => setCoinFlip(null),
+        animationSpeed === "fast" ? 1300 : 2400,
+      );
+    }
+
     if (Object.keys(nextFloats).length > 0) {
       setDamageFloats(nextFloats);
       if (floatTimerRef.current !== null) window.clearTimeout(floatTimerRef.current);
@@ -230,5 +267,5 @@ export function useBattleEventFx(
     }
   }, [envelope, matchId, seat, obsVersion, eventCount, catalog, animationSpeed]);
 
-  return { spotlight, damageFloats };
+  return { spotlight, coinFlip, damageFloats };
 }

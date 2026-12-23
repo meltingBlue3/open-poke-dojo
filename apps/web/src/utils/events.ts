@@ -16,6 +16,14 @@ function interleaveCardSegments(
   return segments;
 }
 
+function formatCoinOutcome(flips: readonly boolean[]): string {
+  if (flips.length === 1) return flips[0] ? "正面" : "反面";
+  const heads = flips.filter(Boolean).length;
+  const tails = flips.length - heads;
+  const detail = flips.map((h) => (h ? "正" : "反")).join("、");
+  return `${heads} 正 ${tails} 反（${detail}）`;
+}
+
 export function describeProjectedEventSegments(
   ev: BattleViewEnvelope["recentEvents"][number],
   seatLabel: (seat: SeatId) => string,
@@ -24,6 +32,23 @@ export function describeProjectedEventSegments(
 ): ProjectedLogSegment[] {
   const actor = seatLabel(ev.seat);
   switch (ev.type) {
+    case "coinFlipped": {
+      const summary = formatCoinOutcome(ev.flips);
+      if (ev.print !== undefined) {
+        return [
+          { kind: "text", text: `${actor} 投掷硬币（` },
+          { kind: "card", printId: ev.print, name: cardName(ev.print) },
+          { kind: "text", text: `）：${summary}` },
+        ];
+      }
+      return [{ kind: "text", text: `${actor} 投掷硬币：${summary}` }];
+    }
+    case "attackCopied":
+      return [
+        { kind: "text", text: `${actor} 借用 ` },
+        { kind: "card", printId: ev.print, name: cardName(ev.print) },
+        { kind: "text", text: ` 的招式（${attackName(ev.attack)}）` },
+      ];
     case "trainerUsed":
       return [
         { kind: "text", text: `${actor} 使用 ` },
@@ -71,6 +96,14 @@ export function describeProjectedEvent(
   switch (ev.type) {
     case "attack":
       return `${actor} 宣告攻击（${attackName(ev.attack)}）`;
+    case "attackCopied":
+      return `${actor} 借用 ${cardName(ev.print)} 的招式（${attackName(ev.attack)}）`;
+    case "coinFlipped": {
+      const summary = formatCoinOutcome(ev.flips);
+      return ev.print !== undefined
+        ? `${actor} 投掷硬币（${cardName(ev.print)}）：${summary}`
+        : `${actor} 投掷硬币：${summary}`;
+    }
     case "damage":
       return `${actor}的${ev.target === "bench" ? `备战位 ${ev.bench + 1}` : "战斗宝可梦"}受到 ${ev.D6} 点伤害`;
     case "trainerUsed":

@@ -232,6 +232,14 @@ export function GenericPromptModal({
   const viewingCards = envelope.view.viewing ?? null;
   const provisionalCoins = envelope.view.provisionalCoins ?? null;
   const headsCount = provisionalCoins ? provisionalCoins.filter(Boolean).length : 0;
+  const stadiumName = envelope.view.stadium
+    ? catalog[envelope.view.stadium.print]?.name
+    : undefined;
+  const subtitle = prompt.reason
+    ? prompt.reason === "optional_shuffle_source" && selfPlayer.bench.length === 0
+      ? `${REASON_LABELS[prompt.reason] ?? prompt.reason}（注意：己方备战区为空，洗回后将立即判负）`
+      : (REASON_LABELS[prompt.reason] ?? prompt.reason)
+    : null;
 
   return (
     <div
@@ -255,9 +263,7 @@ export function GenericPromptModal({
           </h3>
           {peekButton}
         </div>
-        {prompt.reason && (
-          <p className="prompt-subtitle">{REASON_LABELS[prompt.reason] ?? prompt.reason}</p>
-        )}
+        {subtitle && <p className="prompt-subtitle">{subtitle}</p>}
 
         {viewingCards && viewingCards.length > 0 && (
           <div className="prompt-viewing-wrap">
@@ -395,7 +401,10 @@ export function GenericPromptModal({
                   onSubmitDecision(
                     prompt.kind === "resolve"
                       ? { kind: "resolve", index: idx }
-                      : { kind: "choose_option", option: Number(opt) || idx },
+                      : {
+                          kind: "choose_option",
+                          option: typeof opt === "number" ? opt : Number(opt) || idx,
+                        },
                   )
                 }
                 className="prompt-option-btn"
@@ -407,17 +416,25 @@ export function GenericPromptModal({
                       ? idx
                         ? "发动特性"
                         : "不发动"
-                      : prompt.reason === "optional_shuffle_source"
+                      : prompt.reason === "optional_stadium_discard"
                         ? idx
-                          ? "洗回牌库"
-                          : "留在场上"
-                        : prompt.reason === "counter_count"
-                          ? `移动 ${opt} 个`
-                          : String(opt) === "decline"
-                            ? "不发动 / 保持原状"
-                            : String(opt) === "reroll"
-                              ? "发动重掷"
-                              : `选项 ${idx + 1}（${String(opt)}）`)}
+                          ? stadiumName
+                            ? `弃置「${stadiumName}」`
+                            : "弃置竞技场"
+                          : stadiumName
+                            ? `保留「${stadiumName}」`
+                            : "保留竞技场"
+                        : prompt.reason === "optional_shuffle_source"
+                          ? idx
+                            ? "洗回牌库"
+                            : "留在场上"
+                          : prompt.reason === "counter_count"
+                            ? `移动 ${opt} 个`
+                            : String(opt) === "decline"
+                              ? "不发动 / 保持原状"
+                              : String(opt) === "reroll"
+                                ? "发动重掷"
+                                : `选项 ${idx + 1}（${String(opt)}）`)}
               </button>
             ))}
           </div>

@@ -67,13 +67,24 @@ export function ProfileScreen() {
           replay.matchMeta.seatAName,
           replay.matchMeta.seatBName,
           replay.faces,
+          {
+            mode: replay.matchMeta.mode,
+            deckAName: replay.matchMeta.seatADeckName ?? item.myDeckName,
+            deckBName: replay.matchMeta.seatBDeckName ?? item.opponentDeckName,
+          },
         );
+        const mySeat =
+          replay.matchMeta.mode === "solo_mirror" ? "A" : (replay.matchMeta.seat ?? "A");
+        const alignedPrizeScore =
+          mySeat === "B"
+            ? { A: replay.result.prizeScore.B, B: replay.result.prizeScore.A }
+            : replay.result.prizeScore;
         setTimelineRecord((cur) =>
           cur && cur.id === item.id
             ? {
                 ...cur,
                 faces: replay.faces,
-                prizeScore: replay.result.prizeScore,
+                prizeScore: alignedPrizeScore,
                 stats: replay.result.stats,
                 keyCardPrintIds:
                   replay.result.keyCardPrintIds.length > 0
@@ -351,49 +362,67 @@ export function ProfileScreen() {
                 }
               />
             ) : (
-              filteredHistory.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  data-testid={`history-item-${item.id}`}
-                  onClick={() => void openReplayModal(item)}
-                  style={{
-                    textAlign: "left",
-                    border: "1px solid var(--line)",
-                    borderRadius: 16,
-                    padding: 14,
-                    backgroundColor: "var(--surface)",
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 12,
-                  }}
-                >
-                  <div>
-                    <div style={{ fontSize: 14.5, fontWeight: 800, color: "var(--navy)" }}>
-                      {item.myDeckName} vs {item.opponentDeckName}
+              filteredHistory.map((item) => {
+                const isSoloMirror = item.mode === "solo_mirror";
+                const soloOutcomeLabel =
+                  item.winnerSeat === "draw" || item.result === "draw"
+                    ? "平局"
+                    : item.winnerSeat === "B" || (!item.winnerSeat && item.result === "loss")
+                      ? `${item.opponentDeckName} 胜出`
+                      : `${item.myDeckName} 胜出`;
+                const scoreColor = isSoloMirror
+                  ? "var(--navy)"
+                  : item.result === "win"
+                    ? "var(--mint-d)"
+                    : item.result === "loss"
+                      ? "var(--coral-d)"
+                      : "var(--ink2)";
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    data-testid={`history-item-${item.id}`}
+                    onClick={() => void openReplayModal(item)}
+                    style={{
+                      textAlign: "left",
+                      border: "1px solid var(--line)",
+                      borderRadius: 16,
+                      padding: 14,
+                      backgroundColor: "var(--surface)",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 12,
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: 14.5, fontWeight: 800, color: "var(--navy)" }}>
+                        {item.myDeckName} vs {item.opponentDeckName}
+                      </div>
+                      <div style={{ fontSize: 12, color: "var(--ink2)", marginTop: 4 }}>
+                        {isSoloMirror
+                          ? `${modeLabel(item.mode)} · ${soloOutcomeLabel} · ${item.dateLabel}`
+                          : `${modeLabel(item.mode)} · 对手 ${item.opponentName} · ${item.dateLabel}`}
+                      </div>
                     </div>
-                    <div style={{ fontSize: 12, color: "var(--ink2)", marginTop: 4 }}>
-                      {modeLabel(item.mode)} · 对手 {item.opponentName} · {item.dateLabel}
+                    <div style={{ textAlign: "right", flexShrink: 0 }}>
+                      <div
+                        style={{
+                          fontSize: 15,
+                          fontWeight: 900,
+                          color: scoreColor,
+                        }}
+                      >
+                        {item.prizeScore.A} : {item.prizeScore.B}
+                      </div>
+                      <div style={{ fontSize: 11.5, color: "var(--blue)", fontWeight: 700 }}>
+                        查看 T1–Tn 复盘
+                      </div>
                     </div>
-                  </div>
-                  <div style={{ textAlign: "right", flexShrink: 0 }}>
-                    <div
-                      style={{
-                        fontSize: 15,
-                        fontWeight: 900,
-                        color: item.result === "win" ? "var(--mint-d)" : "var(--coral-d)",
-                      }}
-                    >
-                      {item.prizeScore.A} : {item.prizeScore.B}
-                    </div>
-                    <div style={{ fontSize: 11.5, color: "var(--blue)", fontWeight: 700 }}>
-                      查看 T1–Tn 复盘
-                    </div>
-                  </div>
-                </button>
-              ))
+                  </button>
+                );
+              })
             )}
           </div>
         </section>

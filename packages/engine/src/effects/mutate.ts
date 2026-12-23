@@ -422,8 +422,13 @@ export class Mutation {
       discard: discard.filter((id) => p.discard.includes(id)),
     });
   }
-  attack(attack: string) {
-    this.s.events.push({ type: "attack", seat: this.s.current, attack });
+  attack(attack: string, card?: CardInstanceId) {
+    this.s.events.push({
+      type: "attack",
+      seat: this.s.current,
+      attack,
+      ...(card ? { card } : {}),
+    });
   }
   discardTopEnergyCount(count: number) {
     const s = this.s,
@@ -1538,6 +1543,7 @@ export class Mutation {
   }
   copyAttack(source: CardInstanceId, slot: string) {
     this.s.progress.strike!.copied = { source, slot };
+    this.s.events.push({ type: "attackCopied", seat: this.s.current, attack: slot, card: source });
   }
   closeChain() {
     delete this.s.progress.strike;
@@ -1880,6 +1886,15 @@ export class Mutation {
       this.request({ kind: "reroll" });
       return false;
     }
+    const active = s.players[s.current].active;
+    const source =
+      s.stack.at(-1)?.sourceCards[0] ?? (g.source === "attack" && active ? top(active) : undefined);
+    s.events.push({
+      type: "coinFlipped",
+      seat: s.current,
+      flips: round.flips.map((f) => f.adopted),
+      ...(source ? { source } : {}),
+    });
     return true;
   }
   attemptCard(action: Action) {

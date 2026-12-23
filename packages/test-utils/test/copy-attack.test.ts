@@ -80,6 +80,24 @@ it("resumes one attack through A3 selection and A4 targeting, paying only the de
   expect(active(result, "B").damageCounters).toBe(6);
   expect(result.players.A.hand.length).toBe(a.players.A.hand.length + 1);
   expect(result.events.filter((e) => e.type === "attack")).toMatchObject([{ attack: "copy" }]);
+  expect(result.events.filter((e) => e.type === "attackCopied")).toMatchObject([
+    { seat: "A", attack: "aim" },
+  ]);
+  const replayView = buildBattleViewEnvelope(
+    result,
+    { role: "public_replay" },
+    "online_matchmaking",
+    () => "unused",
+  );
+  expect(replayView.recentEvents).toEqual(
+    expect.arrayContaining([
+      { type: "attack", seat: "A", attack: "copy", print: 30006 },
+      { type: "attackCopied", seat: "A", attack: "aim", print: 9100 },
+    ]),
+  );
+  expect(replayView.view.eventTurns).toHaveLength(replayView.recentEvents.length);
+  expect(JSON.stringify(replayView)).not.toContain(active(result, "A").id);
+  expect(JSON.stringify(replayView)).not.toContain(active(result, "B").id);
   expect(result.events.filter((e) => e.type === "window" && e.window === "A2")).toHaveLength(1);
   expect(hit(1).players.B.bench[0]?.damageCounters).toBe(3);
 });

@@ -29,7 +29,11 @@ const envelope = buildBattleViewEnvelope(
   () => "test",
 );
 
-function modal(choice: Partial<PlayerPrompt>, isMobile: boolean) {
+function modal(
+  choice: Partial<PlayerPrompt>,
+  isMobile: boolean,
+  viewOverrides?: Partial<typeof envelope.view>,
+) {
   const prompt: PlayerPrompt = {
     seat: "A",
     generation: 1,
@@ -41,7 +45,11 @@ function modal(choice: Partial<PlayerPrompt>, isMobile: boolean) {
   return renderToStaticMarkup(
     createElement(BattlePromptModals, {
       seat: "A",
-      envelope: { ...envelope, prompt },
+      envelope: {
+        ...envelope,
+        prompt,
+        view: viewOverrides ? { ...envelope.view, ...viewOverrides } : envelope.view,
+      },
       cardBackId: "classic-blue",
       isMobile,
       onSubmitDecision: () => {},
@@ -166,5 +174,46 @@ for (const mobile of [false, true]) {
     expect(
       modal({ kind: "choose_option", reason: "optional_search", options: [0, 1] }, mobile),
     ).toContain("不发动");
+
+    const stadiumPrint = Object.values(pool.catalog).find(
+      (c) => c.category === "trainer" && c.subtype === "stadium",
+    )!;
+    const stadiumChoice = modal(
+      { kind: "choose_option", reason: "optional_stadium_discard", options: [0, 1] },
+      mobile,
+      { stadium: { print: stadiumPrint.printId, owner: "B", toolsSuppressed: false } },
+    );
+    expect(stadiumChoice).toContain(`保留「${stadiumPrint.name}」`);
+    expect(stadiumChoice).toContain(`弃置「${stadiumPrint.name}」`);
+    expect(stadiumChoice).not.toContain("选项 1");
+
+    const shuffleChoice = modal(
+      { kind: "choose_option", reason: "optional_shuffle_source", options: [0, 1] },
+      mobile,
+    );
+    expect(shuffleChoice).toContain("备战区为空");
+
+    const swapTray = modal(
+      { zone: "hand", filterDesc: "swap_hand_deck_top", exact: 1, min: 1, max: 1 },
+      mobile,
+      { promptMeta: { sourcePrint: 20703 } },
+    );
+    expect(swapTray).toContain("与牌库顶互换");
+    expect(swapTray).toContain("确认互换");
+    expect(swapTray).toContain(pool.catalog[20703]!.name);
+
+    const discardCostTray = modal(
+      { zone: "hand", filterDesc: "discard_cost", exact: 1, min: 1, max: 1 },
+      mobile,
+    );
+    expect(discardCostTray).toContain("弃置手牌（费用）");
+    expect(discardCostTray).toContain("确认弃置");
+
+    const itemCostTray = modal(
+      { zone: "hand", filterDesc: "item_cost", exact: 1, min: 1, max: 1 },
+      mobile,
+    );
+    expect(itemCostTray).toContain("弃置物品（费用）");
+    expect(itemCostTray).toContain("确认弃置");
   });
 }

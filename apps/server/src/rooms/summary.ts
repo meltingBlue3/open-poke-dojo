@@ -11,10 +11,10 @@ export type PublicEvent = typeof matchPresentationEvents.$inferInsert;
 export function publicEvents(s: MatchState, turn: number, offset = 0): PublicEvent[] {
   const v = readMatch(s, { role: "public_replay" });
   if (!("events" in v)) throw Error("Projection failed");
-  return v.events.slice(offset).map((event) => ({
+  return v.events.slice(offset).map((event, idx) => ({
     matchId: s.config.matchId,
     commitVersion: s.commitVersion,
-    turn,
+    turn: v.eventTurns[offset + idx] ?? turn,
     audience: "public",
     event,
   }));

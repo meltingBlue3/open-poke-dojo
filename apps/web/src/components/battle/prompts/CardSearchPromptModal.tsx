@@ -38,8 +38,56 @@ function selectionHint(p: PlayerPrompt, selected: string[]) {
   return "确认后将自动结算";
 }
 
+function handTrayLabels(filterDesc: string | undefined) {
+  switch (filterDesc) {
+    case "lost_cost":
+      return {
+        title: "放逐手牌",
+        confirm: "确认放逐",
+        hint: "所选手牌将放入放逐区",
+      };
+    case "item_cost":
+      return {
+        title: "弃置物品（费用）",
+        confirm: "确认弃置",
+        hint: "所选物品将放入弃牌堆",
+      };
+    case "energy_cost":
+      return {
+        title: "弃置能量",
+        confirm: "确认弃置",
+        hint: "所选能量将放入弃牌堆",
+      };
+    case "discard_cost":
+      return {
+        title: "弃置手牌（费用）",
+        confirm: "确认弃置",
+        hint: "所选手牌将作为费用放入弃牌堆",
+      };
+    case "discard_hand_cards":
+      return {
+        title: "弃置手牌",
+        confirm: "确认弃置",
+        hint: "所选手牌将放入弃牌堆",
+      };
+    case "swap_hand_deck_top":
+      return {
+        title: "与牌库顶互换",
+        confirm: "确认互换",
+        hint: "将所选手牌放回牌库顶，并抽原牌库顶 1 张",
+      };
+    default:
+      return {
+        title: "请选择手牌",
+        confirm: "确认选择",
+        hint: "",
+      };
+  }
+}
+
 export interface CardSearchPromptModalProps {
   prompt: PlayerPrompt;
+  sourceName?: string | undefined;
   selfPlayer: BattlePlayerView;
   catalog: BattleCatalog;
   isMobile: boolean;
@@ -58,6 +106,7 @@ export interface CardSearchPromptModalProps {
 
 export function CardSearchPromptModal({
   prompt,
+  sourceName,
   selfPlayer,
   catalog,
   isMobile,
@@ -80,24 +129,24 @@ export function CardSearchPromptModal({
   if (prompt.zone === "hand" && !prompt.candidates) {
     const hand = selfPlayer.hand ?? [];
     const legalSet = new Set(prompt.options.map(String));
+    const tray = handTrayLabels(prompt.filterDesc);
+    const fullTitle = sourceName ? `${sourceName} · ${tray.title}` : tray.title;
     return (
       <div
         ref={dialogRef}
         tabIndex={-1}
         role="dialog"
         aria-modal="false"
-        aria-label="选择手牌"
+        aria-label={fullTitle}
         data-testid="hand-discard-tray"
         className="prompt-hand-tray"
       >
         <div className={`prompt-hand-tray-hd ${isMobile ? "mobile" : ""}`.trim()}>
           <div className="prompt-hand-tray-title">
-            {prompt.filterDesc === "lost_cost"
-              ? "放逐手牌"
-              : prompt.filterDesc === "energy_cost"
-                ? "弃置能量"
-                : "请选择手牌"}
-            （已选 {selectedStrings.length} / {maxAllowed}）
+            <span>
+              {fullTitle}（已选 {selectedStrings.length} / {maxAllowed}）
+            </span>
+            {tray.hint && <span className="prompt-hand-tray-hint">{tray.hint}</span>}
           </div>
           <div className="prompt-hd-actions">
             {peekButton}
@@ -108,7 +157,7 @@ export function CardSearchPromptModal({
               onClick={() => onSubmitDecision({ kind: "select_cards", cards: selectedStrings })}
               className="prompt-primary-btn compact"
             >
-              {prompt.filterDesc === "lost_cost" ? "确认放逐" : "确认选择"}
+              {tray.confirm}
             </button>
           </div>
         </div>

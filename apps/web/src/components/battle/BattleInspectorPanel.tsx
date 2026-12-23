@@ -115,7 +115,7 @@ export function BattleInspectorPanel({
           <div className="inspector-att-group">
             <div className="inspector-att-label">
               <span>
-                已附着能量（{entity.energyUnits.length} 单位 / {energies.length} 张）
+                已附着能量（{energies.length} 张 · 共提供 {entity.energyUnits.length} 能量）
               </span>
             </div>
             <div className="inspector-thumb-row">
@@ -125,11 +125,17 @@ export function BattleInspectorPanel({
                   type="button"
                   className="inspector-thumb-card"
                   data-testid={`inspector-energy-${card.printId}`}
+                  title={`${card.name}（1 张 · 提供 ${units} 能量）`}
                   onClick={() => onZoomCard(card)}
                 >
                   <div className="inspector-thumb-wrap">
                     <CardFace card={card} width={48} density="micro" />
-                    <span className="inspector-unit-pill">×{units}</span>
+                    <span
+                      className="inspector-unit-pill"
+                      data-testid={`inspector-energy-units-${card.printId}`}
+                    >
+                      {units}能
+                    </span>
                   </div>
                   <span>{card.name}</span>
                 </button>
@@ -450,8 +456,8 @@ export function BattleLogSection({
           (log) =>
             filter === "全部" ||
             (filter === "招式"
-              ? /宣告攻击|点伤害|伤害指示物/
-              : /使用 |弃置 |展示 |放逐至|收回|交替场上/
+              ? /宣告攻击|借用 |点伤害|伤害指示物/
+              : /使用 |弃置 |展示 |放逐至|收回|交替场上|投掷硬币|互换/
             ).test(log.text),
         )
         .map((log) => (

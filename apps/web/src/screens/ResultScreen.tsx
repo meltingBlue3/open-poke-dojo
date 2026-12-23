@@ -3,12 +3,71 @@ import { CardFace } from "@open-poke-dojo/ui";
 import { formatReplayTimelineHighlights, useDojoStore } from "../services/dojoStore";
 import { useIsMobile } from "../hooks/useViewport";
 
+export function resolveResultPresentation(params: {
+  lastResult: NonNullable<ReturnType<typeof useDojoStore.getState>["lastResult"]>;
+  lastResultRole: ReturnType<typeof useDojoStore.getState>["lastResultRole"];
+  lastResultMeta: ReturnType<typeof useDojoStore.getState>["lastResultMeta"];
+  activeMatch: ReturnType<typeof useDojoStore.getState>["activeMatch"];
+}) {
+  const { lastResult, lastResultRole, lastResultMeta, activeMatch } = params;
+  const isSpectatorResult = lastResultRole === "spectator";
+  const resultMeta = lastResultMeta?.matchId === lastResult.matchId ? lastResultMeta : null;
+  const activeMeta = activeMatch?.matchId === lastResult.matchId ? activeMatch : null;
+  const isSoloMirror =
+    !isSpectatorResult &&
+    (resultMeta ? resultMeta.mode === "solo_mirror" : activeMeta?.mode === "solo_mirror");
+  const deckAName = resultMeta?.deckAName ?? activeMeta?.deckAName ?? "席位 A";
+  const deckBName = resultMeta?.deckBName ?? activeMeta?.deckBName ?? "席位 B";
+
+  const title = isSpectatorResult
+    ? "观战对局结束"
+    : isSoloMirror
+      ? lastResult.winner === "draw"
+        ? "双边试牌平局"
+        : `${lastResult.winner === "A" ? deckAName : deckBName} 胜出`
+      : lastResult.winner === "draw"
+        ? "平局结束"
+        : lastResult.winner === lastResultRole
+          ? "切磋胜出"
+          : "完成练习对局";
+
+  const { A, B } = lastResult.prizeScore;
+  const scoreDisplay = !isSoloMirror && lastResultRole === "B" ? `${B} - ${A}` : `${A} - ${B}`;
+  const outcome: "win" | "loss" = isSoloMirror
+    ? "win"
+    : lastResult.winner === lastResultRole
+      ? "win"
+      : "loss";
+  const seatNames: [string, string] = isSoloMirror
+    ? [`A · ${deckAName}`, `B · ${deckBName}`]
+    : resultMeta
+      ? [resultMeta.seatAName, resultMeta.seatBName]
+      : activeMeta
+        ? [activeMeta.seatAName, activeMeta.seatBName]
+        : ["席位 A", "席位 B"];
+  if (!isSoloMirror && lastResultRole === "B") seatNames.reverse();
+  const modePill = isSpectatorResult ? "观战" : isSoloMirror ? "双边试牌" : "对局结算";
+
+  return {
+    isSpectatorResult,
+    isSoloMirror,
+    deckAName,
+    deckBName,
+    title,
+    scoreDisplay,
+    outcome,
+    seatNames,
+    modePill,
+  };
+}
+
 export function ResultScreen() {
   const isMobile = useIsMobile();
   const match = useDojoStore((s) => s.activeMatch);
   const lastResultFaces = useDojoStore((s) => s.lastResultFaces);
   const lastResult = useDojoStore((s) => s.lastResult);
   const lastResultRole = useDojoStore((s) => s.lastResultRole);
+  const lastResultMeta = useDojoStore((s) => s.lastResultMeta);
   const lastMatchLogs = useDojoStore((s) => s.lastMatchLogs);
   const fetchMatchReplay = useDojoStore((s) => s.fetchMatchReplay);
   const setRoute = useDojoStore((s) => s.setRoute);
@@ -31,17 +90,22 @@ export function ResultScreen() {
     );
   }
 
-  const isSpectatorResult = lastResultRole === "spectator";
-  const title = isSpectatorResult
-    ? "观战对局结束"
-    : lastResult.winner === "draw"
-      ? "平局结束"
-      : lastResult.winner === lastResultRole
-        ? "切磋胜出"
-        : "完成练习对局";
+  const {
+    isSpectatorResult,
+    deckAName,
+    deckBName,
+    title,
+    scoreDisplay,
+    outcome,
+    seatNames,
+    modePill,
+  } = resolveResultPresentation({
+    lastResult,
+    lastResultRole,
+    lastResultMeta,
+    activeMatch: match,
+  });
 
-  const { A, B } = lastResult.prizeScore;
-  const scoreDisplay = lastResultRole === "B" ? `${B} - ${A}` : `${A} - ${B}`;
   const toggleTimeline = async () => {
     const next = !timelineOpen;
     setTimelineOpen(next);
@@ -54,18 +118,16 @@ export function ResultScreen() {
             replay.matchMeta.seatAName,
             replay.matchMeta.seatBName,
             replay.faces,
+            {
+              mode: replay.matchMeta.mode,
+              deckAName: replay.matchMeta.seatADeckName ?? deckAName,
+              deckBName: replay.matchMeta.seatBDeckName ?? deckBName,
+            },
           ),
         );
       }
     }
   };
-
-  const outcome = lastResult.winner === lastResultRole ? "win" : "loss";
-  const seatNames =
-    match?.matchId === lastResult.matchId
-      ? [match.seatAName, match.seatBName]
-      : ["席位 A", "席位 B"];
-  if (lastResultRole === "B") seatNames.reverse();
   return (
     <section className={`res-wrap ${outcome}`} data-testid="result-screen">
       <div className="res-card">
@@ -73,7 +135,7 @@ export function ResultScreen() {
           <h1 className={`res-title ${outcome}`} data-testid="result-title">
             {title}
           </h1>
-          <span className="pill pill-blue">{isSpectatorResult ? "观战" : "对局结算"}</span>
+          <span className="pill pill-blue">{modePill}</span>
         </header>
         <div className="res-vs">
           <div className="res-side">

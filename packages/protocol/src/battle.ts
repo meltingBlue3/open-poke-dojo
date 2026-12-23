@@ -163,7 +163,23 @@ export const PromptSchema = object({
 }));
 const event = z.union([
   object({ type: z.literal("returned"), seat, print: PrintId }),
-  object({ type: z.literal("attack"), seat, attack: Id }),
+  object({ type: z.literal("attack"), seat, attack: Id, print: PrintId.optional() }).transform(
+    (e): { type: "attack"; seat: SeatId; attack: string; print?: number } =>
+      e.print === undefined
+        ? { type: e.type, seat: e.seat, attack: e.attack }
+        : { type: e.type, seat: e.seat, attack: e.attack, print: e.print },
+  ),
+  object({ type: z.literal("attackCopied"), seat, attack: Id, print: PrintId }),
+  object({
+    type: z.literal("coinFlipped"),
+    seat,
+    flips: bool.array().min(1),
+    print: PrintId.optional(),
+  }).transform((e): { type: "coinFlipped"; seat: SeatId; flips: boolean[]; print?: number } =>
+    e.print === undefined
+      ? { type: e.type, seat: e.seat, flips: e.flips }
+      : { type: e.type, seat: e.seat, flips: e.flips, print: e.print },
+  ),
   object({ type: z.literal("damage"), seat, target: z.literal("active"), D6: n }),
   object({ type: z.literal("damage"), seat, target: z.literal("bench"), bench: n, D6: n }),
   object({
@@ -292,6 +308,7 @@ export const ObserverViewSchema = object({
   waiting: bool,
   staging: object({ seat, print: PrintId }).array(),
   events: event.array(),
+  eventTurns: n.array().default([]),
   actions: ActionSchema.array(),
   observerVersion: n,
   mulligans: object({

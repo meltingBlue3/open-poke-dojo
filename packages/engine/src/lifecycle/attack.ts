@@ -38,7 +38,7 @@ export function attack(m: Mutation, id: string) {
     return checkpoint(m);
   }
   m.strike(!!move.grant);
-  m.attack(id);
+  m.attack(id, move.grant?.card ?? top(e));
   if (move.powerKind) m.power(move.powerKind, id, move.grant?.card ?? top(e), move.grant?.id);
   m.window("A3");
   if (move.copyOpponentAttack || move.copyOwnBenchAttack)

@@ -7,8 +7,11 @@ export function PracticeStats({
   decks: UserDeck[];
 }) {
   const totalMatches = history.length;
-  const wins = history.filter((h) => h.result === "win").length;
-  const practiceWinRate = totalMatches ? `${Math.round((100 * wins) / totalMatches)}%` : "—";
+  const nonMirror = history.filter((h) => h.mode !== "solo_mirror");
+  const wins = nonMirror.filter((h) => h.result === "win").length;
+  const practiceWinRate = nonMirror.length
+    ? `${Math.round((100 * wins) / nonMirror.length)}%`
+    : "—";
   return (
     <>
       <div className="stat3" style={decks.length === 0 ? { marginBottom: 0 } : undefined}>
@@ -28,17 +31,33 @@ export function PracticeStats({
       {decks.length > 0 && (
         <div className="dojo-bars" data-testid="practice-deck-bars">
           {decks.slice(0, 3).map((d) => {
-            const played = history.filter((h) => h.myDeckName === d.name);
-            const rate = played.length
-              ? Math.round((played.filter((h) => h.result === "win").length * 100) / played.length)
-              : 0;
+            let deckGames = 0;
+            let deckWins = 0;
+            for (const h of history) {
+              if (h.mode === "solo_mirror") {
+                const winner =
+                  h.winnerSeat ?? (h.result === "draw" ? "draw" : h.result === "win" ? "A" : "B");
+                if (h.myDeckName === d.name) {
+                  deckGames += 1;
+                  if (winner === "A") deckWins += 1;
+                }
+                if (h.opponentDeckName === d.name) {
+                  deckGames += 1;
+                  if (winner === "B") deckWins += 1;
+                }
+              } else if (h.myDeckName === d.name) {
+                deckGames += 1;
+                if (h.result === "win") deckWins += 1;
+              }
+            }
+            const rate = deckGames ? Math.round((deckWins * 100) / deckGames) : 0;
             return (
               <div key={d.id} className="dbar-row">
                 <span className="dn">{d.name}</span>
                 <div className="dbar-track">
                   <i style={{ width: rate + "%", background: d.accentHex }} />
                 </div>
-                <span className="dv">{played.length ? rate + "%" : "—"}</span>
+                <span className="dv">{deckGames ? rate + "%" : "—"}</span>
               </div>
             );
           })}

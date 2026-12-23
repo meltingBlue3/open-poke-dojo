@@ -143,7 +143,8 @@ export interface MatchHistoryRecord {
   opponentName: string;
   opponentDeckName: string;
   result: "win" | "loss" | "draw";
-  /** Aligned to viewer perspective: A = viewer, B = opponent */
+  winnerSeat?: "A" | "B" | "draw";
+  /** Aligned to viewer perspective: A = viewer, B = opponent (or Seat A : Seat B for solo_mirror) */
   prizeScore: { A: number; B: number };
   stats: {
     totalDamage: number;
@@ -153,6 +154,15 @@ export interface MatchHistoryRecord {
   };
   keyCardPrintIds: number[];
   turnHighlights: { turn: number; actor: string; summary: string }[];
+}
+
+export interface LastResultMeta {
+  matchId: string;
+  mode: MatchMode;
+  seatAName: string;
+  seatBName: string;
+  deckAName: string;
+  deckBName: string;
 }
 
 export interface StartMatchParams {
@@ -299,13 +309,30 @@ function formatDateLabel(iso: string | null): string {
   return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`;
 }
 
+export function formatMatchSeatLabel(
+  seat: SeatId,
+  seatAName: string,
+  seatBName: string,
+  options?: { mode?: MatchMode; deckAName?: string | undefined; deckBName?: string | undefined },
+): string {
+  const mode = options?.mode;
+  const deckA = options?.deckAName;
+  const deckB = options?.deckBName;
+  if (mode === "solo_mirror" || seatAName === seatBName) {
+    const deck = seat === "A" ? deckA : deckB;
+    return deck ? `${seat}·${deck}` : `席位 ${seat}`;
+  }
+  return seat === "A" ? seatAName : seatBName;
+}
+
 export function formatReplayTimelineHighlights(
   timeline: ReplayTurnSummary[],
   seatAName: string,
   seatBName: string,
   faces: PublicCardFaces,
+  options?: { mode?: MatchMode; deckAName?: string | undefined; deckBName?: string | undefined },
 ): { turn: number; actor: string; summary: string }[] {
-  const seatLabel = (s: SeatId) => (s === "A" ? seatAName : seatBName);
+  const seatLabel = (s: SeatId) => formatMatchSeatLabel(s, seatAName, seatBName, options);
   const out: { turn: number; actor: string; summary: string }[] = [];
   for (const turnItem of timeline) {
     for (const ev of turnItem.events) {
@@ -320,7 +347,8 @@ export function formatReplayTimelineHighlights(
 }
 
 function mapServerHistoryItem(item: ServerHistoryItem): MatchHistoryRecord {
-  const mySeat: SeatId = item.seat ?? "A";
+  const isSoloMirror = item.mode === "solo_mirror";
+  const mySeat: SeatId = isSoloMirror ? "A" : (item.seat ?? "A");
   const oppSeat: SeatId = mySeat === "A" ? "B" : "A";
   const myName = mySeat === "A" ? item.seatAName : item.seatBName;
   const oppName = oppSeat === "A" ? item.seatAName : item.seatBName;
@@ -342,6 +370,7 @@ function mapServerHistoryItem(item: ServerHistoryItem): MatchHistoryRecord {
     opponentName: oppName,
     opponentDeckName: oppDeckName,
     result: res,
+    winnerSeat: item.result.winner,
     prizeScore: alignedPrizeScore,
     stats: item.result.stats,
     faces: item.faces,
@@ -351,6 +380,7 @@ function mapServerHistoryItem(item: ServerHistoryItem): MatchHistoryRecord {
       item.seatAName,
       item.seatBName,
       item.faces,
+      { mode: item.mode, deckAName: item.seatADeckName, deckBName: item.seatBDeckName },
     ),
   };
 }
@@ -383,21 +413,30 @@ function buildRemoteLogs(
   envelope: BattleViewEnvelope,
   seatAName: string,
   seatBName: string,
+  deckAName: string,
+  deckBName: string,
   faces: PublicCardFaces,
 ): BattleLogEntry[] {
-  const seatLabel = (s: SeatId) => (s === "A" ? seatAName : seatBName);
+  const labelOpts = { mode: envelope.mode, deckAName, deckBName };
+  const seatLabel = (s: SeatId) => formatMatchSeatLabel(s, seatAName, seatBName, labelOpts);
+  const startText =
+    envelope.mode === "solo_mirror"
+      ? `双边试牌：${seatLabel("A")} vs ${seatLabel("B")}`
+      : `在线对局：${seatAName} vs ${seatBName}`;
   const logs: BattleLogEntry[] = [
     {
       id: "log-start",
       turn: 0,
       seat: "system",
-      text: `在线对局：${seatAName} vs ${seatBName}`,
+      text: startText,
     },
   ];
+  const eventTurns = envelope.view.eventTurns;
   envelope.recentEvents.forEach((ev, idx) => {
+    const turn = eventTurns?.[idx] ?? Math.max(0, envelope.view.turn);
     logs.push({
       id: `log-ev-${idx + 1}`,
-      turn: Math.max(0, envelope.view.turn),
+      turn,
       seat: ev.seat,
       text: formatProjectedEvent(ev, seatLabel, faces),
       segments: formatProjectedEventSegments(ev, seatLabel, faces),
@@ -443,7 +482,7 @@ function buildRemoteSnapshot(
       !envelope.legalActions.length &&
       !envelope.view.result,
     faces,
-    logs: buildRemoteLogs(envelope, seatAName, seatBName, faces),
+    logs: buildRemoteLogs(envelope, seatAName, seatBName, deckAName, deckBName, faces),
     ended: Boolean(envelope.view.result || envelope.view.window === "ended"),
     isSpectator,
     roomCode,
@@ -691,6 +730,7 @@ interface DojoStoreState {
   lastResult: ClientMatchResultSummary | null;
   lastResultFaces: PublicCardFaces;
   lastResultRole: ResultViewerRole;
+  lastResultMeta: LastResultMeta | null;
   lastMatchLogs: BattleLogEntry[];
   commandPending: boolean;
   matchError: string | null;
@@ -1052,8 +1092,14 @@ export const useDojoStore = create<DojoStoreState>()(
         expectedMatchIds.delete(summary.matchId);
 
         const cachedMeta = matchMetaCache.get(summary.matchId);
+        const mode = cachedMeta?.mode ?? current?.mode ?? "online_matchmaking";
         const seatAName = cachedMeta?.seatAName ?? current?.seatAName ?? "训练家 A";
         const seatBName = cachedMeta?.seatBName ?? current?.seatBName ?? "训练家 B";
+        const deckAName = cachedMeta?.seatADeckName ?? current?.deckAName ?? seatAName;
+        const deckBName = cachedMeta?.seatBDeckName ?? current?.deckBName ?? seatBName;
+        const labelOpts = { mode, deckAName, deckBName };
+        const labelA = formatMatchSeatLabel("A", seatAName, seatBName, labelOpts);
+        const labelB = formatMatchSeatLabel("B", seatAName, seatBName, labelOpts);
         const keyCardPrintIds =
           summary.keyCardPrintIds.length > 0
             ? summary.keyCardPrintIds
@@ -1064,21 +1110,37 @@ export const useDojoStore = create<DojoStoreState>()(
           keyCardPrintIds,
         };
 
+        const resultMeta: LastResultMeta = {
+          matchId: summary.matchId,
+          mode,
+          seatAName,
+          seatBName,
+          deckAName,
+          deckBName,
+        };
+
         const logs: BattleLogEntry[] = [
           {
             id: "log-start",
             turn: 0,
             seat: "system",
-            text: `在线对局：${seatAName} vs ${seatBName}`,
+            text:
+              mode === "solo_mirror"
+                ? `双边试牌：${labelA} vs ${labelB}`
+                : `在线对局：${seatAName} vs ${seatBName}`,
           },
-          ...formatReplayTimelineHighlights(summary.timeline, seatAName, seatBName, faces).map(
-            (h, idx) => ({
-              id: `res-ev-${idx + 1}`,
-              turn: h.turn,
-              seat: (h.actor === seatAName ? "A" : "B") as SeatId,
-              text: h.summary,
-            }),
-          ),
+          ...formatReplayTimelineHighlights(
+            summary.timeline,
+            seatAName,
+            seatBName,
+            faces,
+            labelOpts,
+          ).map((h, idx) => ({
+            id: `res-ev-${idx + 1}`,
+            turn: h.turn,
+            seat: (h.actor === labelA ? "A" : "B") as SeatId,
+            text: h.summary,
+          })),
         ];
 
         if (matchesSpectator) {
@@ -1088,6 +1150,7 @@ export const useDojoStore = create<DojoStoreState>()(
             lastResult: clientSummary,
             lastResultFaces: faces,
             lastResultRole: "spectator",
+            lastResultMeta: resultMeta,
             lastMatchLogs: logs,
             spectatingMatchId: null,
             spectatingRoomCode: null,
@@ -1099,20 +1162,15 @@ export const useDojoStore = create<DojoStoreState>()(
           return;
         }
 
-        const mySeat: SeatId =
-          current?.envelope.observerRole.role === "player"
+        const isSoloMirror = mode === "solo_mirror";
+        const mySeat: SeatId = isSoloMirror
+          ? "A"
+          : current?.envelope.observerRole.role === "player"
             ? current.envelope.observerRole.seat
             : (cachedMeta?.seat ?? "A");
         const oppName = mySeat === "A" ? seatBName : seatAName;
-        const myName = mySeat === "A" ? seatAName : seatBName;
-        const myDeckName =
-          (mySeat === "A" ? cachedMeta?.seatADeckName : cachedMeta?.seatBDeckName) ??
-          (mySeat === "A" ? current?.deckAName : current?.deckBName) ??
-          myName;
-        const oppDeckName =
-          (mySeat === "A" ? cachedMeta?.seatBDeckName : cachedMeta?.seatADeckName) ??
-          (mySeat === "A" ? current?.deckBName : current?.deckAName) ??
-          oppName;
+        const myDeckName = mySeat === "A" ? deckAName : deckBName;
+        const oppDeckName = mySeat === "A" ? deckBName : deckAName;
 
         const alignedPrizeScore =
           mySeat === "A"
@@ -1126,13 +1184,14 @@ export const useDojoStore = create<DojoStoreState>()(
           ? {
               id: summary.matchId,
               dateLabel: "刚刚",
-              mode: cachedMeta?.mode ?? current?.mode ?? "online_matchmaking",
+              mode,
               format: matchFormat,
               myDeckName,
               opponentName: oppName,
               opponentDeckName: oppDeckName,
               result:
                 summary.winner === "draw" ? "draw" : summary.winner === mySeat ? "win" : "loss",
+              winnerSeat: summary.winner,
               prizeScore: alignedPrizeScore,
               stats: summary.stats,
               keyCardPrintIds,
@@ -1142,6 +1201,7 @@ export const useDojoStore = create<DojoStoreState>()(
                 seatAName,
                 seatBName,
                 faces,
+                labelOpts,
               ),
             }
           : null;
@@ -1152,6 +1212,7 @@ export const useDojoStore = create<DojoStoreState>()(
           lastResult: clientSummary,
           lastResultFaces: faces,
           lastResultRole: mySeat,
+          lastResultMeta: resultMeta,
           lastMatchLogs: logs.length > 1 ? logs : (current?.logs ?? logs),
           onlineMatchId: null,
           activeRoom: null,
@@ -1455,6 +1516,7 @@ export const useDojoStore = create<DojoStoreState>()(
         lastResult: null,
         lastResultFaces: {},
         lastResultRole: "A",
+        lastResultMeta: null,
         lastMatchLogs: [],
         matchError: null,
         soloAutoSwitch: true,
@@ -1768,6 +1830,7 @@ export const useDojoStore = create<DojoStoreState>()(
             lastResult: null,
             lastResultFaces: {},
             lastResultRole: "A",
+            lastResultMeta: null,
             lastMatchLogs: [],
             matchError: null,
             account: { ...DEFAULT_ACCOUNT },

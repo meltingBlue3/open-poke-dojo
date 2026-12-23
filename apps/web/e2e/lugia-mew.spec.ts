@@ -111,6 +111,7 @@ test("historic Lugia and Fusion Mew imports summon Archeops and copy a bench att
   await expect(fieldCard(0)).toHaveAttribute("data-card-name", "洛奇亚V");
   await play("高级球");
   const cost = page.getByTestId("hand-discard-tray");
+  await expect(cost).toContainText("弃置手牌（费用）");
   const birds = cost.locator('[data-card-name="始祖大鸟"]');
   await expect(birds).toHaveCount(2);
   const pay = cost.getByTestId("hand-tray-confirm-btn");
@@ -186,7 +187,36 @@ test("historic Lugia and Fusion Mew imports summon Archeops and copy a bench att
       .locator('[data-board-owner="opp"][data-board-slot="0"]')
       .getByTestId("status-cannot-attack"),
   ).toBeVisible();
+  // Verify distinct solo-mirror seat labels, preserved historical turn numbers, and copied attack log
+  if (isMobile) {
+    await page.getByTestId("mobile-battle-drawer-btn").click();
+  }
+  const battleLog = page.locator(isMobile ? ".mobile-sheet-log" : ".table-log").first();
+  await expect(battleLog).toContainText("A·洛奇亚");
+  await expect(battleLog).toContainText("B·汇流梦幻");
+  await expect(battleLog).toContainText("第 1 回合");
+  await expect(battleLog).toContainText("第 4 回合");
+  await expect(battleLog).toContainText("高科技光炮");
+  await expect(battleLog).not.toContainText("E0565");
+  await expect(battleLog).not.toContainText("E1401");
+  if (isMobile) {
+    await page.getByTestId("mobile-battle-sheet-close").click();
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
+  // Concede Seat A to verify canonical solo-mirror ResultScreen and server replay attack name resolution
+  await page.getByTestId("concede-btn").click();
+  await page.getByRole("button", { name: "确认投降" }).click();
+  await expect(page.getByTestId("result-screen")).toBeVisible();
+  await expect(page.getByTestId("result-title")).toContainText("汇流梦幻 胜出");
+  await expect(page.getByTestId("result-screen")).toContainText("双边试牌");
+  await expect(page.getByTestId("result-screen")).toContainText("A · 洛奇亚");
+  await expect(page.getByTestId("result-screen")).toContainText("B · 汇流梦幻");
+  await page.getByTestId("result-timeline-btn").click();
+  const replayPanel = page.getByTestId("result-timeline-panel");
+  await expect(replayPanel).toContainText("交错汇流");
+  await expect(replayPanel).toContainText("高科技光炮");
+  await expect(replayPanel).not.toContainText("E0565");
+  await expect(replayPanel).not.toContainText("E1401");
 });

@@ -16,7 +16,7 @@ export function visibleFaces(
   const events =
     "players" in projected ? projected.events : projected.timeline.flatMap((t) => t.events);
   for (const event of events) {
-    if ("print" in event) ids.add(event.print);
+    if ("print" in event && event.print !== undefined) ids.add(event.print);
     if ("prints" in event) add(event.prints);
   }
   if ("players" in projected) {

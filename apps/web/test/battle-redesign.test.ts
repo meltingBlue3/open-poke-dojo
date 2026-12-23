@@ -59,9 +59,17 @@ import {
   slotHasContextActions,
 } from "../src/components/battle/battleTypes";
 import { extractIncrementalBattleFx } from "../src/hooks/useBattleEventFx";
-import { sanitizePersistedSlice, useDojoStore } from "../src/services/dojoStore";
+import {
+  formatMatchSeatLabel,
+  formatReplayTimelineHighlights,
+  sanitizePersistedSlice,
+  useDojoStore,
+  type MatchHistoryRecord,
+} from "../src/services/dojoStore";
+import { PracticeStats } from "../src/components/PracticeStats";
+import { resolveResultPresentation } from "../src/screens/ResultScreen";
 import { buildHudFromProjectedEntity } from "../src/utils/battleHud";
-import { describeProjectedEventSegments } from "../src/utils/events";
+import { describeProjectedEvent, describeProjectedEventSegments } from "../src/utils/events";
 
 const pool = readPackage(
   readFileSync(new URL("../../../content/packages/cn-standard-7.2-c.json", import.meta.url)),
@@ -1320,10 +1328,10 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
       { roleLabel: "进化底座", badge: "1 阶", dimmed: undefined },
       { roleLabel: "进化底座", badge: "基础", dimmed: undefined },
       { roleLabel: "宝可梦道具", badge: undefined, dimmed: false },
-      { roleLabel: "基本能量", badge: "×1", dimmed: undefined },
-      { roleLabel: "特殊能量", badge: "×2", dimmed: undefined },
-      { roleLabel: "充当能量", badge: "×2", dimmed: undefined },
-      { roleLabel: "充当能量", badge: "×1", dimmed: undefined },
+      { roleLabel: "基本能量", badge: "提供 1 能", dimmed: undefined },
+      { roleLabel: "特殊能量", badge: "提供 2 能", dimmed: undefined },
+      { roleLabel: "充当能量", badge: "提供 2 能", dimmed: undefined },
+      { roleLabel: "充当能量", badge: "提供 1 能", dimmed: undefined },
     ]);
 
     // toolsSuppressed: true marks tool item dimmed with 道具失效 badge, and focusGroup/focusPrintId pick exact initialIndex
@@ -1413,6 +1421,8 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
     expect(html).toContain('data-testid="zoom-prev-btn"');
     expect(html).toContain('data-testid="zoom-next-btn"');
     expect(html).toContain('data-testid="zoom-collection-strip"');
+    expect(html).toContain("能量·2能");
+    expect(html).not.toContain("能量 ×2");
     for (let idx = 0; idx < collection.items.length; idx += 1) {
       expect(html).toContain(`data-testid="zoom-collection-item-${idx}"`);
     }
@@ -2011,5 +2021,330 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
         blocked: true,
       }),
     ).toBe(false);
+  });
+
+  test("R1: Multi-unit energy cards group icons on board HUD and use unambiguous unit labels in inspector and retreat strip", () => {
+    const entity = {
+      print: 17606,
+      hp: 320,
+      maxHp: 320,
+      retreatCost: 2,
+      energyUnits: [[11], [11]],
+      attachmentEnergyUnits: [2],
+      statuses: [],
+      roles: ["special_energy"],
+      forms: [[17606]],
+      attachments: [20668],
+    };
+    const hud = buildHudFromProjectedEntity(pool.catalog, entity, false, false);
+    expect(hud.energyCodes).toEqual([11, 11]);
+    expect(hud.energyGroups).toHaveLength(1);
+    expect(hud.energyGroups![0]!.codes).toEqual([11, 11]);
+    expect(hud.energyGroups![0]!.label).toContain("1 张 · 提供 2 能量");
+
+    const cardHtml = renderToStaticMarkup(
+      createElement(CardFace, {
+        card: pool.catalog[17606]!,
+        width: 104,
+        density: "compact",
+        hud,
+      }),
+    );
+    expect(cardHtml).toContain('data-testid="energy-card-group"');
+
+    const baseEnv = buildBattleViewEnvelope(
+      opening({
+        ...example(),
+        content: pool.content,
+        decks: {
+          A: [17534, ...Array<number>(59).fill(21850)],
+          B: [17534, ...Array<number>(59).fill(21850)],
+        },
+      }),
+      { role: "player", seat: "A" },
+      "solo_mirror",
+      () => "test",
+    );
+    const selfPlayer = {
+      ...baseEnv.view.players.A,
+      active: {
+        ...entity,
+        energyUnits: [[11], [11]] as EnergyAttributeCode[][],
+        statuses: [],
+        conditions: { poison: null, burn: null, exclusive: null },
+        cannotAttack: false,
+        cannotRetreat: false,
+        weaknessOverride: null,
+        roles: ["special_energy" as const],
+      },
+    };
+    const inspectorHtml = renderToStaticMarkup(
+      createElement(BattleInspectorPanel, {
+        isMobile: false,
+        isSpectator: false,
+        seat: "A",
+        view: { ...baseEnv.view, players: { ...baseEnv.view.players, A: selfPlayer } },
+        selfPlayer,
+        oppPlayer: baseEnv.view.players.B,
+        catalog: pool.catalog,
+        legalActions: [],
+        isMyTurn: true,
+        selected: { kind: "field", owner: "self", slot: 0, printId: 17606 },
+        hoverPrint: null,
+        validFieldTargets: new Map(),
+        candyEvolveForSelected: false,
+        multiCardTrainerActions: [],
+        onFireAction: () => {},
+        onOpenCostTray: () => {},
+        onZoomCard: () => {},
+      }),
+    );
+    expect(inspectorHtml).toContain("已附着能量（1 张 · 共提供 2 能量）");
+    expect(inspectorHtml).toContain("2能");
+    expect(inspectorHtml).not.toContain("×2");
+
+    const retreatActions: Extract<Action, { kind: "retreat" }>[] = [
+      { kind: "retreat", bench: 0, discard: [0] },
+    ];
+    const retreatAnalysis = analyzeRetreatState(retreatActions, selfPlayer.active, []);
+    const overlayHtml = renderToStaticMarkup(
+      createElement(BattleBoardOverlays, {
+        isMobile: false,
+        isTouchInput: false,
+        useSheetInspector: false,
+        isSpectator: false,
+        boardRef: { current: null },
+        seat: "A",
+        oppSeat: "B",
+        oppName: "B·对手",
+        envelope: baseEnv,
+        catalog: pool.catalog,
+        selfPlayer,
+        oppPlayer: baseEnv.view.players.B,
+        legalActions: retreatActions,
+        isMyTurn: true,
+        mode: { kind: "retreat", selectedDiscard: [] },
+        selected: null,
+        activePrompt: null,
+        retreatAnalysis,
+        retreatActions,
+        embraceActions: [],
+        discardPsychicCount: 0,
+        validHandTargetCount: 0,
+        allocations: [],
+        evolveBenchSelected: [],
+        overflowBenchSelected: [],
+        transferSourceSlot: null,
+        transferTargetSlot: null,
+        transferHoverSlot: null,
+        spotlight: null,
+        askAttack: false,
+        otherSeatPending: false,
+        commandPending: false,
+        scale: 1,
+        onSetMode: () => {},
+        onCancelMode: () => {},
+        onFireAction: () => {},
+        onRequestConfirmAttack: () => {},
+        onSubmitDecision: () => {},
+        onToggleRetreatDiscard: () => {},
+        onStartRetreat: () => {},
+        onResetAllocations: () => {},
+        onResetOverflowBench: () => {},
+        onOpenMobileInspector: () => {},
+        onSwitchSeat: () => {},
+        onZoomCard: () => {},
+        onInspectFieldEntity: () => {},
+      }),
+    );
+    expect(overlayHtml).toContain("2能");
+    expect(overlayHtml).not.toContain(">×2<");
+  });
+
+  test("R2: Coin flip FX, copied attack log formatting, and solo mirror ResultScreen/PracticeStats", () => {
+    const baseEnv = buildBattleViewEnvelope(
+      opening({
+        ...example(),
+        content: pool.content,
+        decks: {
+          A: [17534, ...Array<number>(59).fill(21850)],
+          B: [17534, ...Array<number>(59).fill(21850)],
+        },
+      }),
+      { role: "player", seat: "A" },
+      "solo_mirror",
+      () => "test",
+    );
+    const fx = extractIncrementalBattleFx({
+      newEvents: [{ type: "coinFlipped", seat: "A", flips: [true], print: 21090 }],
+      seat: "A",
+      envelope: baseEnv,
+      catalog: pool.catalog,
+      prevDamageMap: null,
+      nextDamageMap: new Map(),
+      sameSeat: true,
+      seqKey: "1-1",
+    });
+    expect(fx.coinFlip).toMatchObject({ seat: "A", flips: [true] });
+    expect(fx.coinFlip?.card?.printId).toBe(21090);
+
+    const seatLabel = (s: "A" | "B") =>
+      formatMatchSeatLabel(s, "试牌员", "试牌员", {
+        mode: "solo_mirror",
+        deckAName: "洛奇亚",
+        deckBName: "汇流梦幻",
+      });
+    expect(seatLabel("A")).toBe("A·洛奇亚");
+    expect(seatLabel("B")).toBe("B·汇流梦幻");
+
+    const cardName = (id: number) => pool.catalog[id]?.name ?? `#${id}`;
+    const attackName = (id: string) => {
+      for (const c of Object.values(pool.catalog)) {
+        const found = c.attacksSummary.find((a) => a.id === id);
+        if (found) return found.name;
+      }
+      return id;
+    };
+    const coinText = describeProjectedEvent(
+      { type: "coinFlipped", seat: "B", flips: [false], print: 21090 },
+      seatLabel,
+      cardName,
+      attackName,
+    );
+    expect(coinText).toContain("B·汇流梦幻");
+    expect(coinText).toContain(pool.catalog[21090]!.name);
+    expect(coinText).toContain("反面");
+
+    const atk = pool.catalog[17606]!.attacksSummary[0]!;
+    const copiedText = describeProjectedEvent(
+      { type: "attackCopied", seat: "B", attack: atk.id, print: 17606 },
+      seatLabel,
+      cardName,
+      attackName,
+    );
+    expect(copiedText).toContain("B·汇流梦幻");
+    expect(copiedText).toContain(pool.catalog[17606]!.name);
+    expect(copiedText).toContain(atk.name);
+    expect(copiedText).not.toContain(atk.id);
+
+    const replayHighlights = formatReplayTimelineHighlights(
+      [
+        {
+          turn: 4,
+          seat: "A",
+          events: [{ type: "attack", seat: "A", attack: atk.id, print: 17606 }],
+        },
+      ],
+      "试牌员",
+      "试牌员",
+      pool.catalog,
+      { mode: "solo_mirror", deckAName: "洛奇亚", deckBName: "汇流梦幻" },
+    );
+    expect(replayHighlights[0]).toMatchObject({ turn: 4, actor: "A·洛奇亚" });
+    expect(replayHighlights[0]!.summary).toContain(atk.name);
+    expect(replayHighlights[0]!.summary).not.toContain(atk.id);
+
+    const mirrorRecord: MatchHistoryRecord = {
+      id: "m-solo-1",
+      dateLabel: "刚刚",
+      mode: "solo_mirror",
+      format: "standard",
+      myDeckName: "洛奇亚",
+      opponentName: "试牌员",
+      opponentDeckName: "汇流梦幻",
+      result: "loss",
+      winnerSeat: "B",
+      prizeScore: { A: 0, B: 2 },
+      stats: { totalDamage: 240, knockouts: 1, supportersPlayed: 2, evolutions: 2 },
+      keyCardPrintIds: [17606],
+      faces: pool.catalog,
+      turnHighlights: replayHighlights,
+    };
+    const statsHtml = renderToStaticMarkup(
+      createElement(PracticeStats, {
+        history: [mirrorRecord],
+        decks: [
+          {
+            id: "d1",
+            revision: 1,
+            name: "洛奇亚",
+            format: "standard",
+            accentHex: "#2F80ED",
+            cards: [],
+            updatedAt: "刚刚",
+          },
+          {
+            id: "d2",
+            revision: 1,
+            name: "汇流梦幻",
+            format: "standard",
+            accentHex: "#9B59B6",
+            cards: [],
+            updatedAt: "刚刚",
+          },
+        ],
+      }),
+    );
+    expect(statsHtml).toContain('data-testid="practice-win-rate">—</b>');
+    expect(statsHtml).toContain("100%");
+    expect(statsHtml).toContain("0%");
+
+    const soloPresentation = resolveResultPresentation({
+      lastResult: {
+        matchId: "m-solo-1",
+        winner: "B",
+        prizeScore: { A: 0, B: 2 },
+        stats: mirrorRecord.stats,
+        keyCardPrintIds: [17606],
+        timeline: [],
+      },
+      lastResultRole: "B",
+      lastResultMeta: {
+        matchId: "m-solo-1",
+        mode: "solo_mirror",
+        seatAName: "试牌员",
+        seatBName: "试牌员",
+        deckAName: "洛奇亚",
+        deckBName: "汇流梦幻",
+      },
+      activeMatch: null,
+    });
+    expect(soloPresentation).toMatchObject({
+      isSoloMirror: true,
+      title: "汇流梦幻 胜出",
+      modePill: "双边试牌",
+      seatNames: ["A · 洛奇亚", "B · 汇流梦幻"],
+      scoreDisplay: "0 - 2",
+      outcome: "win",
+    });
+
+    const pvpSeatBPresentation = resolveResultPresentation({
+      lastResult: {
+        matchId: "m-pvp-1",
+        winner: "B",
+        prizeScore: { A: 2, B: 6 },
+        stats: mirrorRecord.stats,
+        keyCardPrintIds: [17606],
+        timeline: [],
+      },
+      lastResultRole: "B",
+      lastResultMeta: {
+        matchId: "m-pvp-1",
+        mode: "online_matchmaking",
+        seatAName: "小智",
+        seatBName: "小茂",
+        deckAName: "洛奇亚",
+        deckBName: "汇流梦幻",
+      },
+      activeMatch: null,
+    });
+    expect(pvpSeatBPresentation).toMatchObject({
+      isSoloMirror: false,
+      title: "切磋胜出",
+      modePill: "对局结算",
+      seatNames: ["小茂", "小智"],
+      scoreDisplay: "6 - 2",
+      outcome: "win",
+    });
   });
 });

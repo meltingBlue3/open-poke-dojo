@@ -329,7 +329,7 @@
 .opd-field-hud.is-compact .opd-attachments svg + svg {
   margin-left: -1.5px;
 }
-.opd-attachments span {
+.opd-attachments > span:not(.opd-energy-group) {
   margin-left: 2px;
   font-size: 9.5px;
   font-weight: 800;
@@ -342,11 +342,31 @@
   padding: 0 4px;
   line-height: 1.3;
 }
-.opd-field-hud.is-compact .opd-attachments span {
+.opd-field-hud.is-compact .opd-attachments > span:not(.opd-energy-group) {
   margin-left: 1px;
   font-size: 8px;
   padding: 0 3px;
   line-height: 1.25;
+}
+.opd-energy-group {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 2px;
+  border-radius: 999px;
+  background: rgba(20, 32, 58, 0.72);
+  border: 1px solid rgba(255, 224, 125, 0.85);
+  box-shadow: 0 1px 3px rgba(15, 25, 45, 0.42);
+  margin: 0 1px;
+}
+.opd-energy-group svg + svg {
+  margin-left: -3px;
+}
+.opd-field-hud.is-compact .opd-energy-group {
+  padding: 0.5px 1.5px;
+  margin: 0 0.5px;
+}
+.opd-field-hud.is-compact .opd-energy-group svg + svg {
+  margin-left: -2.5px;
 }
 
 /* CardZoomModal collection gallery layout */

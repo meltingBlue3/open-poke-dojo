@@ -4,17 +4,88 @@ import { resolveCardArtUrl } from "./cardArt.js";
 import { EnergyIcon, getAttributeMeta } from "./EnergyIcon.js";
 import { StatusBadgeSvg, type SpecialStatusKind } from "./StatusBadgeSvg.js";
 
+export interface CardEnergyGroup {
+  codes: (number | number[])[];
+  label?: string | undefined;
+}
+
 export interface CardInPlayHud {
   remainingHp: number;
   maxHp: number;
   hpBonus?: number;
   energyCodes: (number | number[])[];
+  energyGroups?: readonly CardEnergyGroup[] | undefined;
   toolCount?: number;
   readonly toolPrints?: number[];
   toolsSuppressed?: boolean;
   statuses?: SpecialStatusKind[];
   evolutionDepth?: number;
   compactHpOnly?: boolean;
+}
+
+interface VisibleEnergySlot {
+  grouped: boolean;
+  codes: (number | number[])[];
+  label?: string | undefined;
+}
+
+function buildVisibleEnergySlots(
+  energyCodes: (number | number[])[],
+  energyGroups: readonly CardEnergyGroup[] | undefined,
+  maxVisible: number,
+): { slots: VisibleEnergySlot[]; overflow: number } {
+  if (!energyGroups || energyGroups.length === 0) {
+    const shown = energyCodes.slice(0, maxVisible);
+    return {
+      slots: shown.map((code) => ({ grouped: false, codes: [code] })),
+      overflow: Math.max(0, energyCodes.length - shown.length),
+    };
+  }
+  const slots: VisibleEnergySlot[] = [];
+  let shown = 0;
+  for (const group of energyGroups) {
+    if (group.codes.length === 0) continue;
+    const remaining = maxVisible - shown;
+    if (remaining <= 0) break;
+    if (group.codes.length <= remaining) {
+      slots.push({
+        grouped: group.codes.length > 1,
+        codes: group.codes,
+        label: group.label,
+      });
+      shown += group.codes.length;
+    } else if (shown === 0) {
+      slots.push({
+        grouped: group.codes.length > 1,
+        codes: group.codes.slice(0, remaining),
+        label: group.label,
+      });
+      shown += remaining;
+      break;
+    } else {
+      break;
+    }
+  }
+  return { slots, overflow: Math.max(0, energyCodes.length - shown) };
+}
+
+function renderEnergySlots(slots: VisibleEnergySlot[], iconSize: number, keyPrefix: string) {
+  return slots.map((slot, sIdx) =>
+    slot.grouped ? (
+      <span
+        key={`${keyPrefix}-g-${sIdx}`}
+        className="opd-energy-group"
+        data-testid="energy-card-group"
+        title={slot.label}
+      >
+        {slot.codes.map((code, cIdx) => (
+          <EnergyIcon key={`${keyPrefix}-g-${sIdx}-${cIdx}`} code={code} size={iconSize} />
+        ))}
+      </span>
+    ) : (
+      <EnergyIcon key={`${keyPrefix}-${sIdx}`} code={slot.codes[0]!} size={iconSize} />
+    ),
+  );
 }
 
 // Card views do not need a gameplay identity or execution material.
@@ -249,12 +320,17 @@ export function CardFace({
   className = "",
   style,
 }: CardFaceProps) {
-  const artUrl = resolveCardArtUrl(
-    card.printId,
-    artBaseUrl,
-    density !== "full" &&
-      (typeof width === "number" ? width <= 160 : density === "micro" || density === "compact"),
-  );
+  const artUrl =
+    card.artPrintId === null
+      ? null
+      : resolveCardArtUrl(
+          card.artPrintId ?? card.printId,
+          artBaseUrl,
+          density !== "full" &&
+            (typeof width === "number"
+              ? width <= 160
+              : density === "micro" || density === "compact"),
+        );
   const [imgFailed, setImgFailed] = useState(false);
 
   useEffect(() => {
@@ -736,6 +812,11 @@ export function CardFace({
       {hud &&
         (() => {
           const maxVisibleEnergies = hud.compactHpOnly ? (hud.energyCodes.length > 3 ? 2 : 3) : 5;
+          const visibleEnergies = buildVisibleEnergySlots(
+            hud.energyCodes,
+            hud.energyGroups,
+            maxVisibleEnergies,
+          );
           const hasFallbackToolBadge =
             Boolean(hud.toolCount) && !(hud.toolPrints && hud.toolPrints.length > 0);
           const hasAttachments = hud.energyCodes.length > 0 || hasFallbackToolBadge;
@@ -814,12 +895,8 @@ export function CardFace({
                   </div>
                   {hasAttachments && (
                     <div className="opd-attachments">
-                      {hud.energyCodes.slice(0, maxVisibleEnergies).map((code, i) => (
-                        <EnergyIcon key={i} code={code} size={hud.compactHpOnly ? 11 : 15} />
-                      ))}
-                      {hud.energyCodes.length > maxVisibleEnergies && (
-                        <span>+{hud.energyCodes.length - maxVisibleEnergies}</span>
-                      )}
+                      {renderEnergySlots(visibleEnergies.slots, hud.compactHpOnly ? 11 : 15, "hud")}
+                      {visibleEnergies.overflow > 0 && <span>+{visibleEnergies.overflow}</span>}
                       {hasFallbackToolBadge && (
                         <span
                           style={
@@ -856,10 +933,8 @@ export function CardFace({
                 >
                   {hud.energyCodes.length > 0 && (
                     <div style={{ display: "flex", alignItems: "center", gap: 1 }}>
-                      {hud.energyCodes.slice(0, maxVisibleEnergies).map((code, idx) => (
-                        <EnergyIcon key={`be-${idx}`} code={code} size={11} />
-                      ))}
-                      {hud.energyCodes.length > maxVisibleEnergies && (
+                      {renderEnergySlots(visibleEnergies.slots, 11, "be")}
+                      {visibleEnergies.overflow > 0 && (
                         <span
                           style={{
                             fontSize: 8,
@@ -870,7 +945,7 @@ export function CardFace({
                             padding: "0 3px",
                           }}
                         >
-                          +{hud.energyCodes.length - maxVisibleEnergies}
+                          +{visibleEnergies.overflow}
                         </span>
                       )}
                     </div>
@@ -978,10 +1053,8 @@ export function CardFace({
                           flexWrap: "nowrap",
                         }}
                       >
-                        {hud.energyCodes.slice(0, 5).map((code, idx) => (
-                          <EnergyIcon key={`e-${idx}`} code={code} size={14} />
-                        ))}
-                        {hud.energyCodes.length > 5 && (
+                        {renderEnergySlots(visibleEnergies.slots, 14, "e")}
+                        {visibleEnergies.overflow > 0 && (
                           <span
                             style={{
                               fontSize: 9,
@@ -992,7 +1065,7 @@ export function CardFace({
                               borderRadius: 999,
                             }}
                           >
-                            +{hud.energyCodes.length - 5}
+                            +{visibleEnergies.overflow}
                           </span>
                         )}
                       </div>

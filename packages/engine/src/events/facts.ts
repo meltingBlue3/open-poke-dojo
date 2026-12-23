@@ -123,7 +123,9 @@ export type RuleEvent =
     }
   | { type: "attach" | "play" | "promote"; seat: SeatId; card: CardInstanceId }
   | { type: "retreat"; seat: SeatId; discard: CardInstanceId[] }
-  | { type: "attack"; seat: SeatId; attack: string }
+  | { type: "attack"; seat: SeatId; attack: string; card?: CardInstanceId }
+  | { type: "attackCopied"; seat: SeatId; attack: string; card: CardInstanceId }
+  | { type: "coinFlipped"; seat: SeatId; flips: boolean[]; source?: CardInstanceId }
   | {
       type: "damage";
       bench?: number;

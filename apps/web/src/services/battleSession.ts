@@ -16,19 +16,22 @@ export interface BattleSession {
     cosmetics: { coinId: string; cardBackId: string; playmatId: string };
     settings: Preferences;
   };
-  activeMatch: Pick<
-    MatchSnapshot,
-    | "activeSeat"
-    | "mode"
-    | "seatAName"
-    | "seatBName"
-    | "roomCode"
-    | "isSpectator"
-    | "ended"
-    | "envelope"
-    | "otherSeatPending"
-    | "logs"
-  > | null;
+  activeMatch:
+    | (Pick<
+        MatchSnapshot,
+        | "activeSeat"
+        | "mode"
+        | "seatAName"
+        | "seatBName"
+        | "roomCode"
+        | "isSpectator"
+        | "ended"
+        | "envelope"
+        | "otherSeatPending"
+        | "logs"
+      > &
+        Partial<Pick<MatchSnapshot, "deckAName" | "deckBName">>)
+    | null;
   commandPending: boolean;
   matchError: string | null;
   pausedReason: string | null;

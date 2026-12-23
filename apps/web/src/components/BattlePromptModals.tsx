@@ -168,9 +168,10 @@ export function BattlePromptModals({
               };
             });
 
+    const sourcePrint = envelope.view.promptMeta?.sourcePrint;
+    const sourceName = sourcePrint ? catalog[sourcePrint]?.name : undefined;
+
     if (prompt.filterDesc === "look_top" || prompt.filterDesc === "look_lost") {
-      const sourcePrint = envelope.view.promptMeta?.sourcePrint;
-      const sourceName = sourcePrint ? catalog[sourcePrint]?.name : undefined;
       return (
         <LookTopPromptModal
           prompt={prompt}
@@ -191,6 +192,7 @@ export function BattlePromptModals({
     return (
       <CardSearchPromptModal
         prompt={prompt}
+        sourceName={sourceName}
         selfPlayer={selfPlayer}
         catalog={catalog}
         isMobile={isMobile}

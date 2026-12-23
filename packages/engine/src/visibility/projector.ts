@@ -101,6 +101,10 @@ export function project(s: MatchState, o: ObserverRole) {
     if (step?.kind === "recover_discard")
       prompt = { ...prompt, filterDesc: "recover_" + step.destination };
     else if (step?.kind === "bench_from_discard") prompt = { ...prompt, filterDesc: step.kind };
+  } else if (prompt?.zone === "hand" && prompt.filterDesc === "any") {
+    const frame = s.stack.at(-1);
+    const step = frame?.nodes[frame.stepIndex];
+    if (step?.kind === "pay_discard_cost") prompt = { ...prompt, filterDesc: "discard_cost" };
   }
   // Presentation-only prompt context lives on promptMeta so view.prompt matches the persisted prompt.
   type PromptMeta = {
@@ -160,6 +164,66 @@ export function project(s: MatchState, o: ObserverRole) {
     }
     if (Object.keys(meta).length) promptMeta = meta;
   }
+  const eventTurns: number[] = [];
+  let eventTurn = 0;
+  const projectedEvents = s.events
+    .map((e) => {
+      if (e.type === "window" && e.window === "T0") {
+        eventTurn = e.turn;
+        return null;
+      }
+      const mapped = (() => {
+        switch (e.type) {
+          case "returned":
+            return { type: e.type, seat: e.seat, print: print(e.card) };
+          case "attack":
+            return {
+              type: e.type,
+              seat: e.seat,
+              attack: e.attack,
+              ...(e.card ? { print: print(e.card) } : {}),
+            };
+          case "attackCopied":
+            return { type: e.type, seat: e.seat, attack: e.attack, print: print(e.card) };
+          case "coinFlipped":
+            return {
+              type: e.type,
+              seat: e.seat,
+              flips: e.flips,
+              ...(e.source ? { print: print(e.source) } : {}),
+            };
+          case "damage":
+            if (e.bench !== undefined)
+              return {
+                type: e.type,
+                seat: e.seat,
+                target: "bench" as const,
+                bench: e.bench,
+                D6: e.trace.D6,
+              };
+            return { type: e.type, seat: e.seat, target: "active" as const, D6: e.trace.D6 };
+          case "cardsRevealed":
+          case "cardsDiscarded":
+          case "cardsLost":
+          case "trainerUsed":
+            return { type: e.type, seat: e.seat, prints: e.cards.map(print) };
+          case "deckShuffled":
+          case "handDeckTopSwapped":
+          case "trainerCheck":
+          case "switched":
+            return e;
+          case "effectBlocked":
+          case "damageCountersPlaced":
+          case "damageCountersMoved":
+            return { type: e.type, seat: e.seat, count: e.count };
+          default:
+            return null;
+        }
+      })();
+      if (mapped !== null) eventTurns.push(eventTurn);
+      return mapped;
+    })
+    .filter((e) => e !== null);
   return clone({
     stadium: s.stadium
       ? {
@@ -197,42 +261,8 @@ export function project(s: MatchState, o: ObserverRole) {
     staging: s.staging
       .filter((x) => x.purpose === "in_use_trainer")
       .map((x) => ({ seat: x.owner, print: print(x.card) })),
-    events: s.events
-      .map((e) => {
-        switch (e.type) {
-          case "returned":
-            return { type: e.type, seat: e.seat, print: print(e.card) };
-          case "attack":
-            return { type: e.type, seat: e.seat, attack: e.attack };
-          case "damage":
-            if (e.bench !== undefined)
-              return {
-                type: e.type,
-                seat: e.seat,
-                target: "bench" as const,
-                bench: e.bench,
-                D6: e.trace.D6,
-              };
-            return { type: e.type, seat: e.seat, target: "active" as const, D6: e.trace.D6 };
-          case "cardsRevealed":
-          case "cardsDiscarded":
-          case "cardsLost":
-          case "trainerUsed":
-            return { type: e.type, seat: e.seat, prints: e.cards.map(print) };
-          case "deckShuffled":
-          case "handDeckTopSwapped":
-          case "trainerCheck":
-          case "switched":
-            return e;
-          case "effectBlocked":
-          case "damageCountersPlaced":
-          case "damageCountersMoved":
-            return { type: e.type, seat: e.seat, count: e.count };
-          default:
-            return null;
-        }
-      })
-      .filter((e) => e !== null),
+    events: projectedEvents,
+    eventTurns,
     actions: seat ? legalActions(s, seat) : [],
     observerVersion:
       s.observerVersions[seat ?? (o.role === "public_replay" ? "public_replay" : "spectator")],

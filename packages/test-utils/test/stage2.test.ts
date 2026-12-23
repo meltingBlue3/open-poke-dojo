@@ -744,12 +744,14 @@ it("publishes attack slot and actual damage through recovery without entity ids"
   for (const s of [a5, cold(a5)])
     for (const o of [...observers, { role: "player", seat: "A" }] as const) {
       const view = readMatch(s, o);
+      if (view.role === "verifier") throw Error("unexpected verifier view");
       expect(view).toMatchObject({
         events: expect.arrayContaining([
-          { type: "attack", seat: "A", attack: "E0030" },
+          { type: "attack", seat: "A", attack: "E0030", print: 16275 },
           { type: "damage", seat: "B", target: "active", D6: 90 },
         ]),
       });
+      expect(view.eventTurns).toHaveLength(view.events.length);
       expect(JSON.stringify(view)).not.toContain(s.players.B.active!.id);
     }
 });

@@ -500,3 +500,46 @@ it("draws and discards the Stadium, allowing either effect to resolve alone", ()
   expect(done.players.A.discard.map((id) => done.instances[id]!.printId)).toEqual([11005, 30016]);
   expect(cold(use(before)).players.A.deck).toHaveLength(43);
 });
+
+it("projects coin flips, discard cost filterDesc, and pinned historical event turns across turns", () => {
+  const c = config(
+    [209, 30016, 881, 1, 2],
+    [209],
+    [true],
+    [
+      { kind: "pay_discard_cost", count: 1 },
+      { kind: "coins", count: 1 },
+      { kind: "draw_cards", count: 1 },
+    ],
+  );
+  const start = opening(c);
+  const paying = cold(use(start, 30016));
+  const payView = readMatch(paying, { role: "player", seat: "A" });
+  if (payView.role === "verifier") throw Error("unexpected verifier view");
+  expect(payView.prompt).toMatchObject({ zone: "hand", filterDesc: "discard_cost" });
+
+  const afterFlip = cold(select(paying, String(currentPrompt(paying).options[0])));
+  const later = cold(act(act(afterFlip, { kind: "pass" }), { kind: "pass" }));
+  expect(later.turn).toBe(3);
+
+  for (const observer of [
+    { role: "player", seat: "A" },
+    { role: "player", seat: "B" },
+    { role: "spectator" },
+    { role: "public_replay" },
+  ] as const) {
+    const view = readMatch(later, observer);
+    if (view.role === "verifier") throw Error("unexpected verifier view");
+    const coinIdx = view.events.findIndex((e) => e.type === "coinFlipped");
+    expect(coinIdx).toBeGreaterThanOrEqual(0);
+    expect(view.events[coinIdx]).toEqual({
+      type: "coinFlipped",
+      seat: "A",
+      flips: [true],
+      print: 30016,
+    });
+    expect(view.eventTurns).toHaveLength(view.events.length);
+    expect(view.eventTurns[coinIdx]).toBe(1);
+    expect(JSON.stringify(view)).not.toContain(afterFlip.players.A.discard[0]!);
+  }
+});

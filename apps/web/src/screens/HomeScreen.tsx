@@ -215,34 +215,54 @@ export function HomeScreen() {
         </button>
       </div>
       <div className="match-list">
-        {history.slice(0, isMobile ? 2 : 3).map((h) => (
-          <div
-            key={h.id}
-            className="mrow"
-            onClick={(e) => {
-              if (!(e.target as Element).closest("[data-card-print-id]")) openProfile("history", h);
-            }}
-          >
-            <span className={`mres ${h.result === "win" ? "w" : h.result === "loss" ? "l" : "s"}`}>
-              {h.result === "win" ? "胜" : h.result === "loss" ? "负" : "平"}
-            </span>
-            {h.keyCardPrintIds[0] && h.faces[h.keyCardPrintIds[0]] && (
-              <CardFace
-                card={h.faces[h.keyCardPrintIds[0]]!}
-                width={30}
-                density="micro"
-                onClick={() => setZoomCard(h.faces[h.keyCardPrintIds[0]!]!)}
-              />
-            )}
-            <button className="minfo" data-testid={"recent-" + h.id}>
-              <b>{h.opponentName}</b>
-            </button>
-            <span className="mscore">
-              {h.prizeScore.A} : {h.prizeScore.B}
-            </span>
-            <span className="mtime">{h.dateLabel}</span>
-          </div>
-        ))}
+        {history.slice(0, isMobile ? 2 : 3).map((h) => {
+          const isSoloMirror = h.mode === "solo_mirror";
+          const badgeClass = isSoloMirror
+            ? "s"
+            : h.result === "win"
+              ? "w"
+              : h.result === "loss"
+                ? "l"
+                : "s";
+          const badgeText = isSoloMirror
+            ? h.winnerSeat === "draw" || h.result === "draw"
+              ? "平"
+              : h.winnerSeat === "B" || (!h.winnerSeat && h.result === "loss")
+                ? "B胜"
+                : "A胜"
+            : h.result === "win"
+              ? "胜"
+              : h.result === "loss"
+                ? "负"
+                : "平";
+          return (
+            <div
+              key={h.id}
+              className="mrow"
+              onClick={(e) => {
+                if (!(e.target as Element).closest("[data-card-print-id]"))
+                  openProfile("history", h);
+              }}
+            >
+              <span className={`mres ${badgeClass}`}>{badgeText}</span>
+              {h.keyCardPrintIds[0] && h.faces[h.keyCardPrintIds[0]] && (
+                <CardFace
+                  card={h.faces[h.keyCardPrintIds[0]]!}
+                  width={30}
+                  density="micro"
+                  onClick={() => setZoomCard(h.faces[h.keyCardPrintIds[0]!]!)}
+                />
+              )}
+              <button className="minfo" data-testid={"recent-" + h.id}>
+                <b>{isSoloMirror ? `${h.myDeckName} vs ${h.opponentDeckName}` : h.opponentName}</b>
+              </button>
+              <span className="mscore">
+                {h.prizeScore.A} : {h.prizeScore.B}
+              </span>
+              <span className="mtime">{h.dateLabel}</span>
+            </div>
+          );
+        })}
         {!totalMatches && (
           <EmptyState
             compact

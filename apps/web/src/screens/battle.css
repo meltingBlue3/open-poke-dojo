@@ -2929,8 +2929,107 @@
   padding: 10px 14px;
 }
 .prompt-hand-tray-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   font-size: 13.5px;
   font-weight: 800;
+  min-width: 0;
+}
+.prompt-hand-tray-hint {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* Non-blocking SVG coin flip result toast (sits above prompt scrims) */
+@keyframes coin-toast-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -14px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+.coin-flip-toast {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 92;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 10px;
+  border-radius: 999px;
+  background: rgba(20, 32, 58, 0.94);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 14px 36px rgba(10, 18, 36, 0.44);
+  max-width: calc(100vw - 24px);
+  animation: coin-toast-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.web-match .coin-flip-toast {
+  left: calc((100vw - var(--battle-sidebar-w, 0px)) / 2);
+}
+.mobile-match .coin-flip-toast {
+  top: 10px;
+  padding: 6px 13px 6px 8px;
+  gap: 8px;
+}
+.coin-flip-toast.heads {
+  border-color: rgba(255, 201, 60, 0.8);
+}
+.coin-flip-toast.tails {
+  border-color: rgba(148, 163, 184, 0.65);
+}
+.coin-flip-toast.mixed {
+  border-color: rgba(96, 165, 250, 0.78);
+}
+.coin-flip-toast-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.coin-flip-toast-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: rgba(226, 232, 240, 0.88);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.coin-flip-toast-meta b {
+  color: #ffffff;
+  font-weight: 800;
+}
+.coin-flip-toast-result {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 13.5px;
+  line-height: 1.25;
+}
+.coin-flip-toast.heads .coin-flip-toast-result strong {
+  color: var(--yellow);
+}
+.coin-flip-toast.tails .coin-flip-toast-result strong {
+  color: #cbd5e1;
+}
+.coin-flip-toast.mixed .coin-flip-toast-result strong {
+  color: #93c5fd;
+}
+.coin-flip-toast-seq {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(226, 232, 240, 0.78);
 }
 .prompt-hand-tray-scroll {
   overflow-x: auto;

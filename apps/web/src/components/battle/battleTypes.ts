@@ -532,9 +532,15 @@ export function describePeekSummary(
       const label =
         prompt.filterDesc === "swap_hand_deck_top"
           ? "选择与牌库顶互换的手牌"
-          : prompt.filterDesc === "discard_hand_cards"
-            ? "选择要弃置的手牌"
-            : "选择手牌";
+          : prompt.filterDesc === "lost_cost"
+            ? "选择要放逐的手牌"
+            : prompt.filterDesc === "item_cost"
+              ? "选择要弃置的物品（费用）"
+              : prompt.filterDesc === "energy_cost"
+                ? "选择要弃置的能量"
+                : prompt.filterDesc === "discard_cost" || prompt.filterDesc === "discard_hand_cards"
+                  ? "选择要弃置的手牌"
+                  : "选择手牌";
       return `${label} · 已选 ${selectedCount}/${max}`;
     }
     if (prompt.filterDesc?.startsWith("look_") || prompt.filterDesc === "attach_top_energy")
@@ -860,7 +866,7 @@ export function buildEntityZoomCollection(params: {
       card,
       group: "energy",
       roleLabel,
-      ...(units > 0 ? { badge: `×${units}` } : {}),
+      ...(units > 0 ? { badge: `提供 ${units} 能` } : {}),
     });
   });
 

@@ -580,7 +580,12 @@ export function BattleBoardOverlays({
                     selected={opt.selected}
                     dimmed={!opt.canToggle}
                   />
-                  <span className="retreat-unit-badge">×{opt.units}</span>
+                  <span
+                    className="retreat-unit-badge"
+                    title={`${card.name}（1 张 · 可抵 ${opt.units} 撤退费用）`}
+                  >
+                    {opt.units}能
+                  </span>
                   {opt.selected && <span className="retreat-pick-badge">弃置</span>}
                 </div>
                 <span className="retreat-energy-name">{card.name}</span>

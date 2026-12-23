@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import type { SeatId } from "@open-poke-dojo/engine";
-import { getPlaymatTheme, TrainerAvatar, UiIcon } from "@open-poke-dojo/ui";
+import { CoinSvg, getPlaymatTheme, TrainerAvatar, UiIcon } from "@open-poke-dojo/ui";
 import { BattlePromptModals } from "../components/BattlePromptModals";
 import { BattleAuxModals } from "../components/battle/BattleAuxModals";
 import {
@@ -41,6 +41,7 @@ import { useBattleInteraction } from "../hooks/useBattleInteraction";
 import { useBattleTimers } from "../hooks/useBattleTimers";
 import { useBattleViewportMode } from "../hooks/useViewport";
 import { useBattleSession } from "../services/battleSession";
+import { formatMatchSeatLabel } from "../services/dojoStore";
 import "./battle.css";
 
 export function BattleScreen() {
@@ -186,8 +187,23 @@ export function BattleScreen() {
   const oppSeat: SeatId = seat === "A" ? "B" : "A";
   const selfPlayer = view.players[seat];
   const oppPlayer = view.players[oppSeat];
-  const selfName = seat === "A" ? activeMatch.seatAName : activeMatch.seatBName;
-  const oppName = oppSeat === "A" ? activeMatch.seatAName : activeMatch.seatBName;
+  const seatLabelOpts = {
+    mode: activeMatch.mode,
+    deckAName: activeMatch.deckAName,
+    deckBName: activeMatch.deckBName,
+  };
+  const selfName = formatMatchSeatLabel(
+    seat,
+    activeMatch.seatAName,
+    activeMatch.seatBName,
+    seatLabelOpts,
+  );
+  const oppName = formatMatchSeatLabel(
+    oppSeat,
+    activeMatch.seatAName,
+    activeMatch.seatBName,
+    seatLabelOpts,
+  );
   const isMyTurn =
     !ui.controlsLocked &&
     view.current === seat &&
@@ -331,8 +347,8 @@ export function BattleScreen() {
   const soloBar = isSoloMirror ? (
     <SoloMirrorBar
       seat={seat}
-      seatAName={activeMatch.seatAName}
-      seatBName={activeMatch.seatBName}
+      seatAName={activeMatch.deckAName || activeMatch.seatAName}
+      seatBName={activeMatch.deckBName || activeMatch.seatBName}
       otherSeatPending={activeMatch.otherSeatPending}
       commandPending={commandPending}
       autoSwitch={soloAutoSwitch}
@@ -967,6 +983,64 @@ export function BattleScreen() {
           />
         </div>
       )}
+
+      {fx.coinFlip &&
+        (() => {
+          const flips = fx.coinFlip.flips;
+          const heads = flips.filter(Boolean).length;
+          const tails = flips.length - heads;
+          const latestHeads = Boolean(flips[flips.length - 1]);
+          const actorLabel = formatMatchSeatLabel(
+            fx.coinFlip.seat,
+            activeMatch.seatAName,
+            activeMatch.seatBName,
+            seatLabelOpts,
+          );
+          const outcomeText =
+            flips.length === 1
+              ? latestHeads
+                ? "硬币正面"
+                : "硬币反面"
+              : `${heads} 正 ${tails} 反`;
+          const outcomeAttr =
+            flips.length === 1 ? (latestHeads ? "heads" : "tails") : heads > 0 ? "mixed" : "tails";
+          return (
+            <div
+              key={fx.coinFlip.key}
+              className={`coin-flip-toast ${outcomeAttr}`}
+              data-testid="coin-flip-toast"
+              data-coin-outcome={outcomeAttr}
+              role="status"
+              aria-live="polite"
+            >
+              <CoinSvg
+                coinId={account.cosmetics.coinId}
+                size={isPortraitBoard ? 30 : 36}
+                side={latestHeads ? "heads" : "tails"}
+                spinning
+              />
+              <div className="coin-flip-toast-body">
+                <div className="coin-flip-toast-meta">
+                  <span>{actorLabel}</span>
+                  {fx.coinFlip.card && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <b>{fx.coinFlip.card.name}</b>
+                    </>
+                  )}
+                </div>
+                <div className="coin-flip-toast-result">
+                  <strong>{outcomeText}</strong>
+                  {flips.length > 1 && (
+                    <span className="coin-flip-toast-seq">
+                      {flips.map((f) => (f ? "正" : "反")).join(" / ")}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
     </div>
   );
 }
