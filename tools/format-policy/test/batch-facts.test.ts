@@ -283,3 +283,34 @@ test("all checked-in v2 registry shards validate; emitted crosswalk never includ
   expect(parsed.every((p) => !("text" in p) && !("slotText" in p))).toBe(true);
   expect(() => registryPrint.parse({ ...raw[0], unknown_extra: true })).toThrow();
 });
+
+test("coverage scans the full confirmed source without a registry and does not label counts as eligible or playable", () => {
+  const result = spawnSync(
+    process.execPath,
+    [
+      cli,
+      "coverage",
+      "--store",
+      dir,
+      "--confirmed-batch",
+      receipt.batchId,
+      "--manifest-sha256",
+      receipt.manifestSha256,
+      "--db",
+      dbPath,
+    ],
+    { encoding: "utf8" },
+  );
+  expect(result.status, result.stderr).toBe(0);
+  const report = JSON.parse(result.stdout);
+  expect(report).toMatchObject({
+    sourcePrints: 4,
+    productRows: 1,
+    productJoins: { matched: 4, ambiguous_product: 0, missing_product: 0 },
+    practiceAbilityInventory: { complete: 2, incomplete: 2 },
+    eligiblePrintCount: null,
+    playablePrintCount: null,
+  });
+  expect(report).not.toHaveProperty("facts");
+  expect(args("coverage").status).toBe(1);
+});

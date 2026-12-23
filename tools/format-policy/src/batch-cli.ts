@@ -4,10 +4,10 @@ import { join } from "node:path";
 import { readContentJson } from "@open-poke-dojo/cards/client";
 import { readConfirmedSource } from "@open-poke-dojo/card-import";
 import { z } from "zod";
-import { buildBatchFacts, registryPrint } from "./batch-facts.js";
+import { buildBatchFacts, catalogCoverage, registryPrint } from "./batch-facts.js";
 
 const usage =
-  "batch-facts preview|emit --store DIR --confirmed-batch ID --manifest-sha256 SHA --db FROZEN.sqlite3 --registry cards/ (--scope cohort.json | --scope-json JSON) [emit: --review-sha256 SHA]";
+  "batch-facts coverage|preview|emit --store DIR --confirmed-batch ID --manifest-sha256 SHA --db FROZEN.sqlite3 [preview/emit: --registry cards/ (--scope cohort.json | --scope-json JSON)] [emit: --review-sha256 SHA]";
 const read = (path: string) => readContentJson(readFileSync(path), "authoring");
 function registry(path: string) {
   const shard = z.object({ prints: registryPrint.array() });
@@ -43,14 +43,23 @@ function main([command, ...args]: string[]) {
     "manifest-sha256": manifest,
     "review-sha256": pin,
   } = values;
+  if (!store || !db || !batch || !manifest || tokens.length !== Object.keys(values).length)
+    throw Error(usage);
+  if (command === "coverage") {
+    if (
+      path !== undefined ||
+      scope !== undefined ||
+      values["scope-json"] !== undefined ||
+      pin !== undefined
+    )
+      throw Error(usage);
+    return console.log(
+      JSON.stringify(catalogCoverage(readConfirmedSource(store, batch, manifest), db)),
+    );
+  }
   if (
-    !store ||
-    !db ||
     !path ||
     (scope === undefined) === (values["scope-json"] === undefined) ||
-    !batch ||
-    !manifest ||
-    tokens.length !== Object.keys(values).length ||
     (command !== "preview" && command !== "emit") ||
     (command === "emit") !== !!pin
   )
