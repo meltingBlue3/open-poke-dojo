@@ -68,7 +68,7 @@ last_reviewed: 2026-12-23
 
 [三张卡的示例](../../tools/card-content/examples/starter.json)用于可重复测试。
 
-[浏览器 CI 任务](../../.github/workflows/ci.yml)在桌面与移动端 Chromium 视口运行同一份 Playwright 套件，遇到未移除的 `test.only` 会失败。测试结束后可在 Actions 的 `playwright-results` 中下载 HTML 报告，保留 7 天；若失败时已生成 Trace 或截图，可从报告打开。本任务不使用私有源库或外部玩家数据库，不能代替真机浏览器、托管 PostgreSQL 或公开部署验收。
+[浏览器 CI 任务](../../.github/workflows/ci.yml)在桌面与移动端 Chromium 视口运行同一份 Playwright 套件，遇到未移除的 `test.only` 会失败。测试结束后可在 Actions 的 `playwright-results` 中下载 HTML 报告，保留 7 天；若失败时已生成 Trace 或截图，可从报告打开。沙奈朵 ex 连续特性场景使用隔离测试服务与固定洗牌，确保两端都走到同一段交互；不改变普通对局的发牌。本任务不使用私有源库或外部玩家数据库，不能代替真机浏览器、托管 PostgreSQL 或公开部署验收。
 
 ## Stage 7.2 Batch A
 
