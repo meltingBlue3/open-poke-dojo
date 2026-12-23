@@ -1,3 +1,11 @@
-export { evaluatePolicy, compileEligibility } from "./evaluate.js";
-export { policySchema, printSchema, requestSchema, type Policy, type PrintFacts } from "./model.js";
+export { evaluatePolicy, compileEligibility, type Finding } from "./evaluate.js";
+export {
+  day,
+  citation,
+  policySchema,
+  printSchema,
+  requestSchema,
+  type Policy,
+  type PrintFacts,
+} from "./model.js";
 export { factsFromConfirmedSource } from "./source.js";

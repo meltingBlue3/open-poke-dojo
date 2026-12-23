@@ -6,9 +6,9 @@ last_reviewed: 2026-12-23
 
 # 内容包 JSON 格式
 
-[最小编制示例](../../tools/card-content/examples/starter.json)与[操作指南](../how-to/build-card-content.md)使用同一个[严格输入模型](../../packages/cards/src/package/profile.ts)。一个包可以包含多个赛制，但不能不选赛制就查询印刷的生效卡文。
+[最小编制示例](../../tools/card-content/examples/starter.json)与[操作指南](../how-to/build-card-content.md)使用[编制模型](../../tools/card-content/src/membership-schema.ts)，经资格与定义复核生成下列[运行包结构](../../packages/cards/src/package/profile.ts)。一个包可以包含多个赛制，但不能不选赛制就查询印刷的生效卡文。
 
-| 输入          | 含义                                                                                                                               |
+| 运行包字段    | 含义                                                                                                                               |
 | :------------ | :--------------------------------------------------------------------------------------------------------------------------------- |
 | `version`     | 内容版本；保留 `verification` 给开发卡池。                                                                                         |
 | `prints[]`    | 每个实体印刷只登记一次：`printId`、归属的 `gameplayId`、可选系列、商品别名、收录编号、配色和原印刷文字。登记本身不允许使用该印刷。 |
@@ -18,10 +18,10 @@ last_reviewed: 2026-12-23
 
 ## 每个赛制选择什么
 
-- `playablePrintIds` 是**该练习环境已支持的印刷**；`effectiveDefinitions` 指定其中每个构筑身份对应哪个定义。两份清单都必须显式给出，缺项、重复、悬空、归属不符或多余绑定会导致构建失败。不会从卡名、印刷时间、上一个赛制或最新定义推断结果。
+- `playablePrintIds` 是**该练习环境已支持的印刷**；`effectiveDefinitions` 指定其中每个构筑身份对应哪个定义。两份清单在产物内显式保存，作为解析索引。编制时只指定经过复核的定义和政策，不手填可玩印刷编号。运行包中缺项、重复、悬空、归属不符或多余绑定会导致加载失败。不会从卡名、印刷时间、上一个赛制或最新定义推断结果。
 - `unresolvedCombinations` 使用本赛制已选择的定义 ID。双边卡表并集同时出现整组定义时拒绝开局；单个 ID 可隔离一张卡。一个赛制的待核记录不会误伤另一个修订。
 - `toolsAreItems: true` 表示道具也视作物品；可选的 `firstTurn: {attack, supporter}` 独立描述先手在全局第一个回合能否攻击和使用支援者，省略时两项均为否。卡牌自身首回合攻击例外仍有效。两者都随本局的规则一起冻结。
-- `shortName`、`eraId`、`startsOn`、`legalMarks` 为可选元数据。它们不会自动证明实体卡在历史比赛合法。正式赛事政策推导是[后续工作](roadmap.md#format-expansion)。
+- `shortName`、`eraId`、`startsOn`、`legalMarks` 为可选元数据。它们不会自动证明实体卡在历史比赛合法。正式赛事资格由[离线政策及证据](../how-to/check-format-eligibility.md#compile-memberships)决定，不能用这些展示字段替代。
 
 ## 文案与执行一致性
 

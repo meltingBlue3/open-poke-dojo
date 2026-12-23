@@ -4,13 +4,14 @@ import { expect, test } from "vitest";
 import { buildPackage, readPackage, canonicalBytes } from "../src/index.js";
 import { parseDeckList } from "../src/client.js";
 
-const source = () =>
-  JSON.parse(
-    readFileSync(
-      new URL("../../../tools/card-content/examples/starter.json", import.meta.url),
-      "utf8",
-    ),
+const source = () => {
+  const data = JSON.parse(
+    readFileSync(new URL("../../../content/packages/sample-1.json", import.meta.url), "utf8"),
   );
+  delete data.schemaVersion;
+  delete data.sha256;
+  return data;
+};
 const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 test("special Energy print text is client-safe display data, separate from the executable rule", () => {
   const input = source();

@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, test } from "vitest";
 import { runContentCli } from "./process.js";
+import { reviewFixture } from "./membership-fixture.js";
 
 const sample = resolve(import.meta.dirname, "../../../content/packages/sample-1.json");
 const starter = resolve(import.meta.dirname, "../examples/starter.json");
@@ -106,7 +107,6 @@ test("refuses a selected pending combination and still plays an unrelated pair",
       definition: { ...source.revisions[1].definition, ...extra, name: "验证用基础宝可梦", hp: 80 },
     });
     profile.effectiveDefinitions.push(extra);
-    profile.playablePrintIds.push(90070);
     source.presets.push({
       ...source.presets[0],
       id: "other",
@@ -117,7 +117,7 @@ test("refuses a selected pending combination and still plays an unrelated pair",
     });
     // Neither deck contains both definitions on its own.
     profile.unresolvedCombinations = [["D9999", "T0297.2"]];
-    writeFileSync(join(cwd, "source.json"), JSON.stringify(source));
+    writeFileSync(join(cwd, "source.json"), JSON.stringify(reviewFixture(source)));
     const built = await runContentCli(cwd, "build", "--input", "source.json", "--out", "pkg.json");
     expect(built.status, built.stderr).toBe(0);
     expect(JSON.parse(built.stdout).blockedPairs).toEqual(["sample-ball/other"]);
@@ -154,9 +154,7 @@ test("multi-format package plays matching era pairs, rejects cross-era pairs and
       eraId: "CSV3C",
       startsOn: "2025-05-16",
       legalMarks: ["E", "F", "G"],
-      playablePrintIds: [1, 881, 90071],
     };
-    standard.playablePrintIds = [1, 209];
     standard.effectiveDefinitions = standard.effectiveDefinitions.filter(
       (r: { gameplayId: string }) => r.gameplayId !== "ball",
     );
@@ -195,7 +193,7 @@ test("multi-format package plays matching era pairs, rejects cross-era pairs and
         ],
       },
     ];
-    writeFileSync(join(cwd, "source.json"), JSON.stringify(source));
+    writeFileSync(join(cwd, "source.json"), JSON.stringify(reviewFixture(source)));
     const built = await runContentCli(
       cwd,
       "build",

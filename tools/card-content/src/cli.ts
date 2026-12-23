@@ -7,6 +7,7 @@ import { auditContentBundle } from "@open-poke-dojo/rule-audit";
 import { inspectSource } from "./source.js";
 import { listWishLabEras, eraToFormatInfo } from "./eras.js";
 import { sha256 } from "./hash.js";
+import { deriveMembership } from "./membership.js";
 
 function authoringInput(input: string) {
   const read = (path: string) => readContentJson(readFileSync(path), "authoring");
@@ -18,7 +19,7 @@ function authoringInput(input: string) {
     Array.isArray(decks) ||
     ["cards", "prints", "revisions"].some((k) => Object.hasOwn(decks, k))
   )
-    throw Error("decks.json must contain package metadata and presets only");
+    throw Error("decks.json cannot declare prints or revisions; put registry records in cards/");
   const dir = join(input, "cards");
   const prints: unknown[] = [],
     revisions: unknown[] = [];
@@ -45,6 +46,29 @@ function authoringInput(input: string) {
   return { ...decks, prints, revisions };
 }
 
+function verify(encoded: Uint8Array) {
+  const pkg = readPackage(encoded, sha256);
+  const blockedPairs: string[] = [];
+  for (const format of pkg.formats) {
+    const p = pkg.profiles[format]!;
+    const audit = auditContentBundle(
+      p.content,
+      p.catalog,
+      pkg.presets.filter((d) => d.format === format),
+      p.rules,
+    );
+    if (!audit.ok) throw Error(format + ": " + audit.errors.join("\n"));
+    blockedPairs.push(...audit.blockedPairs);
+  }
+  return { pkg, blockedPairs };
+}
+function encodeDerived(derived: ReturnType<typeof deriveMembership>) {
+  for (const f of derived.body.formats)
+    if (!f.playablePrintIds.length)
+      throw Error("EMPTY_PLAYABLE_PROFILE: " + f.id + "; inspect card-content membership");
+  return buildPackage(derived.body, sha256);
+}
+
 const [operation, ...args] = process.argv.slice(2);
 function run() {
   const string = { type: "string" } as const;
@@ -56,6 +80,7 @@ function run() {
       out: string,
       source: string,
       era: string,
+      format: string,
       store: string,
       "confirmed-batch": string,
       "manifest-sha256": string,
@@ -110,26 +135,44 @@ function run() {
     return { schemaVersion: 1, operation, ...inspectSource(pin(), ids) };
   }
 
+  if (operation === "membership") {
+    allow("input", "prints", "format");
+    const ids = values.prints?.split(",").map((v) => (/^[1-9]\d*$/u.test(v) ? Number(v) : NaN));
+    if (ids && (new Set(ids).size !== ids.length || ids.some((id) => !Number.isSafeInteger(id))))
+      throw Error("Expected unique positive --prints");
+    const derived = deriveMembership(authoringInput(required("input")), {
+      ...(values.format !== undefined ? { format: required("format") } : {}),
+      ...(ids ? { printIds: new Set(ids) } : {}),
+    });
+    // A trace is useful even when no profile can be emitted. Do not represent
+    // the eligibility/readiness intersection as a verified package in that case.
+    try {
+      const { pkg, blockedPairs } = verify(encodeDerived(derived));
+      return {
+        schemaVersion: 1,
+        packageStatus: "verified",
+        packageSha256: pkg.sha256,
+        blockedPairs,
+        ...derived.report,
+      };
+    } catch (error) {
+      return {
+        schemaVersion: 1,
+        packageStatus: "blocked",
+        packageError: error instanceof Error ? error.message : "Invalid package",
+        ...derived.report,
+      };
+    }
+  }
   if (operation === "build") allow("input", "out");
   else if (operation === "check") allow("input");
   else if (operation === "play") allow("input", "a", "b", "seed");
-  else throw Error("Expected build, check, play, inspect-source or list-eras");
+  else throw Error("Expected build, membership, check, play, inspect-source or list-eras");
   const input = required("input");
-  const encoded =
-    operation === "build" ? buildPackage(authoringInput(input), sha256) : readFileSync(input);
-  const pkg = readPackage(encoded, sha256);
-  const blockedPairs: string[] = [];
-  for (const format of pkg.formats) {
-    const p = pkg.profiles[format]!;
-    const audit = auditContentBundle(
-      p.content,
-      p.catalog,
-      pkg.presets.filter((d) => d.format === format),
-      p.rules,
-    );
-    if (!audit.ok) throw Error(format + ": " + audit.errors.join("\n"));
-    blockedPairs.push(...audit.blockedPairs);
-  }
+  const derived =
+    operation === "build" ? deriveMembership(authoringInput(input), false) : undefined;
+  const encoded = derived ? encodeDerived(derived) : readFileSync(input);
+  const { pkg, blockedPairs } = verify(encoded);
   const identity = { version: pkg.version, sha256: pkg.sha256 };
   if (operation === "play") {
     const seed = values.seed ?? "42";

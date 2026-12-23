@@ -5,14 +5,6 @@
       "id": "standard",
       "name": "标准赛制",
       "shortName": "标准",
-      "playablePrintIds": [
-        629, 964, 9432, 11190, 11936, 12103, 12354, 12383, 12713, 12791, 12875, 12920, 12935, 13286,
-        13312, 13610, 13951, 14776, 14777, 15629, 15701, 16126, 16129, 16223, 16225, 16343, 16424,
-        16941, 16992, 17459, 17460, 17471, 17534, 17535, 17537, 17553, 17606, 17626, 17712, 17797,
-        18793, 19584, 19600, 19658, 19661, 19844, 19934, 19959, 20097, 20098, 20099, 20167, 20189,
-        20639, 20668, 20703, 20705, 20713, 20715, 20721, 20727, 20728, 21090, 21482, 21733, 21837,
-        21845, 21846, 21850, 21851, 21958, 22156, 22164, 22167, 22537, 22830, 22831, 23329
-      ],
       "effectiveDefinitions": [
         {
           "gameplayId": "P0406",
@@ -243,7 +235,41 @@
           "definitionId": "T0296.1"
         }
       ],
-      "unresolvedCombinations": []
+      "unresolvedCombinations": [],
+      "membership": {
+        "kind": "reviewed-practice",
+        "policyId": "dojo-practice-standard",
+        "revision": "cn-multi-7.3-b-rosters.1",
+        "asOf": "2026-12-23",
+        "evidence": {
+          "uri": "https://github.com/meltingBlue3/open-poke-dojo/blob/e37e4f4f7b55f80b3de862795747f3044a3f1845/content/packages/cn-multi-7.3-b.json",
+          "revision": "e37e4f4f7b55f80b3de862795747f3044a3f1845",
+          "locator": "formats/standard; presets in this practice profile only"
+        },
+        "rosters": [
+          {
+            "presetId": "dragapult-ex",
+            "sha256": "31d2c2378d1daf2c675f26c31e66ae19066c88c313c9a3451fb58e5c2f69db1e"
+          },
+          {
+            "presetId": "gardevoir-ex",
+            "sha256": "1701c6b9f7330f98d7aac3509e03225b7ac1385f8be8b12db3afc29395b8e047"
+          },
+          {
+            "presetId": "marnie-grimmsnarl-ex",
+            "sha256": "073a81fd96764b261c2e60fdbd0872a1acab72a40d3abdb8230693be767d7052"
+          }
+        ],
+        "exceptions": []
+      },
+      "bindingReview": {
+        "sha256": "8fb9cc0cad277215c461551bb833f2f1a6ae3e83e5ee17d038f4c8f1411dbc8a",
+        "evidence": {
+          "uri": "https://github.com/meltingBlue3/open-poke-dojo/blob/e37e4f4f7b55f80b3de862795747f3044a3f1845/content/packages/cn-multi-7.3-b.json",
+          "revision": "e37e4f4f7b55f80b3de862795747f3044a3f1845",
+          "locator": "formats/standard/effectiveDefinitions and selected executable revisions"
+        }
+      }
     },
     {
       "id": "era-csv3c",
@@ -252,12 +278,6 @@
       "eraId": "CSV3C",
       "startsOn": "2025-05-16",
       "legalMarks": ["E", "F", "G"],
-      "playablePrintIds": [
-        6311, 6316, 6576, 6577, 6623, 7303, 7307, 7318, 7466, 7469, 8287, 8301, 9391, 9553, 9556,
-        9827, 10212, 10217, 10329, 10355, 10415, 10425, 10426, 10428, 10710, 10954, 10963, 10964,
-        10966, 10967, 11000, 11005, 11936, 11938, 11948, 12367, 12383, 12713, 12785, 12786, 13286,
-        16129, 20142, 21732, 21845, 21849, 21850, 22146
-      ],
       "effectiveDefinitions": [
         {
           "gameplayId": "P151",
@@ -448,7 +468,49 @@
           "definitionId": "Y972.v1"
         }
       ],
-      "unresolvedCombinations": []
+      "unresolvedCombinations": [],
+      "membership": {
+        "kind": "reviewed-practice",
+        "policyId": "dojo-practice-era-csv3c",
+        "revision": "cn-multi-7.3-b-rosters.1",
+        "asOf": "2026-12-23",
+        "evidence": {
+          "uri": "https://github.com/meltingBlue3/open-poke-dojo/blob/e37e4f4f7b55f80b3de862795747f3044a3f1845/content/packages/cn-multi-7.3-b.json",
+          "revision": "e37e4f4f7b55f80b3de862795747f3044a3f1845",
+          "locator": "formats/era-csv3c; presets in this practice profile only"
+        },
+        "rosters": [
+          {
+            "presetId": "gardevoir-csv3c",
+            "sha256": "54aa0792b42149767f63b20c1070b4670b507575377e27f544265540356a2f74"
+          },
+          {
+            "presetId": "lost-zone-box-csv3c",
+            "sha256": "8c87c9c1594aa925f25823e6a49c319af92f3b2dabcf71c550d0392b10de686c"
+          }
+        ],
+        "exceptions": [
+          {
+            "printId": 16129,
+            "gameplayId": "Y461",
+            "setCode": "CSVL2C",
+            "collectorNumber": "136/052",
+            "evidence": {
+              "uri": "https://github.com/meltingBlue3/open-poke-dojo/blob/e37e4f4f7b55f80b3de862795747f3044a3f1845/content/packages/cn-multi-7.3-b.json",
+              "revision": "e37e4f4f7b55f80b3de862795747f3044a3f1845",
+              "locator": "formats/era-csv3c/playablePrintIds: 16129; retained non-roster practice print"
+            }
+          }
+        ]
+      },
+      "bindingReview": {
+        "sha256": "a7ab76722a6667f0fe73c8f1321e6b2b5f27a4d3891fed90b42f886f0b764e88",
+        "evidence": {
+          "uri": "https://github.com/meltingBlue3/open-poke-dojo/blob/e37e4f4f7b55f80b3de862795747f3044a3f1845/content/packages/cn-multi-7.3-b.json",
+          "revision": "e37e4f4f7b55f80b3de862795747f3044a3f1845",
+          "locator": "formats/era-csv3c/effectiveDefinitions and selected executable revisions"
+        }
+      }
     },
     {
       "id": "era-lugia-mew",
@@ -458,12 +520,6 @@
       "startsOn": "2024-09-20",
       "legalMarks": ["D", "E", "F"],
       "toolsAreItems": true,
-      "playablePrintIds": [
-        4152, 4153, 4156, 4164, 4166, 5219, 5235, 5238, 5545, 6068, 6311, 6616, 7470, 7660, 7701,
-        7921, 7932, 7933, 7969, 8002, 8008, 8016, 8253, 8272, 8297, 8301, 9181, 9391, 9413, 9553,
-        9556, 10159, 10212, 10426, 10433, 10687, 10688, 10698, 10716, 11938, 11943, 11948, 12655,
-        21732, 21734, 21843, 21845
-      ],
       "effectiveDefinitions": [
         {
           "gameplayId": "P206",
@@ -654,7 +710,37 @@
           "definitionId": "Y972.v1"
         }
       ],
-      "unresolvedCombinations": []
+      "unresolvedCombinations": [],
+      "membership": {
+        "kind": "reviewed-practice",
+        "policyId": "dojo-practice-era-lugia-mew",
+        "revision": "cn-multi-7.3-b-rosters.1",
+        "asOf": "2026-12-23",
+        "evidence": {
+          "uri": "https://github.com/meltingBlue3/open-poke-dojo/blob/e37e4f4f7b55f80b3de862795747f3044a3f1845/content/packages/cn-multi-7.3-b.json",
+          "revision": "e37e4f4f7b55f80b3de862795747f3044a3f1845",
+          "locator": "formats/era-lugia-mew; presets in this practice profile only"
+        },
+        "rosters": [
+          {
+            "presetId": "lugia-vstar-historic",
+            "sha256": "dc5623a26e370ee562d63b95dcd7f509a5c23426cbc95506e783a6589267caed"
+          },
+          {
+            "presetId": "fusion-mew-historic",
+            "sha256": "d1d83f1cbc85e4cde1f8cedea7947bd060db55569db6050cbba687cb8c8773aa"
+          }
+        ],
+        "exceptions": []
+      },
+      "bindingReview": {
+        "sha256": "e2ef065f591769b4832106d2df8e2cde04f6a35332460715e6af881af02ea92e",
+        "evidence": {
+          "uri": "https://github.com/meltingBlue3/open-poke-dojo/blob/e37e4f4f7b55f80b3de862795747f3044a3f1845/content/packages/cn-multi-7.3-b.json",
+          "revision": "e37e4f4f7b55f80b3de862795747f3044a3f1845",
+          "locator": "formats/era-lugia-mew/effectiveDefinitions and selected executable revisions"
+        }
+      }
     }
   ],
   "presets": [
@@ -1494,5 +1580,9 @@
         }
       ]
     }
-  ]
+  ],
+  "eligibility": {
+    "policies": [],
+    "facts": []
+  }
 }
