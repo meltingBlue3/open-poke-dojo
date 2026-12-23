@@ -4,7 +4,14 @@ import { promisify } from "node:util";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import { temporaryPostgres } from "../packages/database/test/cluster.js";
-import { decks, eq, matches, sql, type DojoDatabase } from "../packages/database/src/index.js";
+import {
+  createDatabase,
+  decks,
+  eq,
+  matches,
+  sql,
+  type DojoDatabase,
+} from "../packages/database/src/index.js";
 import { createDojoServer, type DojoServerOptions } from "../apps/server/src/app.js";
 import { packageProvider } from "../apps/server/src/content.js";
 import { authService, Presence } from "../apps/server/src/sessions/auth.js";
@@ -34,6 +41,20 @@ async function host(db: DojoDatabase, opts: DojoServerOptions = {}) {
   onTestFinished(() => server.close());
   return server;
 }
+
+test("reports pg readiness and becomes unavailable when its own pool disconnects", async () => {
+  const probeDb = await createDatabase({ connectionString: pg.url("readiness") });
+  let closed = false;
+  try {
+    const server = await host(probeDb);
+    expect(await api(server)("health")).toEqual({ ok: true, driver: "pg" });
+    await probeDb.close();
+    closed = true;
+    expect(await api(server)("health", undefined, "GET", 503)).toEqual({ ok: false });
+  } finally {
+    if (!closed) await probeDb.close();
+  }
+});
 
 test("two hosts coalesce concurrent starts, reject intent changes and CAS the same deck only once", async () => {
   const one = await host(left),

@@ -8,13 +8,20 @@ import { Queue } from "../matchmaking/queue.js";
 import type { Rooms } from "../matchmaking/rooms.js";
 export const personal = (id: string) => "trainer:" + id;
 const watch = (id: string) => "watch:" + id;
-export function socketServer(app: FastifyInstance) {
+export function socketServer(
+  app: FastifyInstance,
+  allows: (origin: string | undefined) => boolean,
+) {
   return new Server<
     P.ClientToServerEvents,
     P.ServerToClientEvents,
     Record<string, never>,
     Identity & { token: string; expiresAt: Date; watchingMatchId?: string }
-  >(app.server, { cors: { origin: true, credentials: true } });
+  >(app.server, {
+    cors: { origin: (origin, cb) => cb(null, allows(origin)), credentials: true },
+    // Browsers do not enforce CORS on WebSocket upgrades.
+    allowRequest: (req, cb) => cb(null, allows(req.headers.origin)),
+  });
 }
 export type IO = ReturnType<typeof socketServer>;
 export function delivery(io: IO, complete: (id: string) => void): Delivery {

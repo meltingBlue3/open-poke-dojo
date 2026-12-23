@@ -12,7 +12,7 @@ export async function createDatabase(options: DatabaseOptions = {}) {
   const pool = options.connectionString
     ? new Pool({ connectionString: options.connectionString })
     : null;
-  pool?.on("error", (err) => console.error("[opd-db] idle pool error:", err.message));
+  pool?.on("error", () => console.error(JSON.stringify({ level: 50, msg: "database_pool_error" })));
   const local = pool ? null : new PGlite(options.dataDir);
   const db = pool ? postgres(pool, { schema }) : embedded(local!, { schema });
   return {
