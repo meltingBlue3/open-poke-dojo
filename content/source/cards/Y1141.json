@@ -1,22 +1,26 @@
 {
-  "formats": ["era-lugia-mew"],
   "prints": [
     {
+      "gameplayId": "Y1141",
       "printId": 10716,
       "setCode": "CS6aC",
       "collectorNumber": "131/131",
       "text": "附着后提供1个无色能量。附有此卡的宝可梦因对手招式的伤害而昏厥时，从牌库抽牌至手牌达到7张。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y1141",
-    "definitionId": "N0014",
-    "name": "馈赠能量",
-    "category": "energy",
-    "basic": false,
-    "energyProfile": {
-      "units": [[11]],
-      "text": "gift"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1141",
+        "definitionId": "N0014",
+        "name": "馈赠能量",
+        "category": "energy",
+        "basic": false,
+        "energyProfile": {
+          "units": [[11]],
+          "text": "gift"
+        }
+      }
     }
-  }
+  ]
 }

@@ -11,22 +11,22 @@ const starter = resolve(import.meta.dirname, "../examples/starter.json");
 test("one deterministic Git artifact, check digest and refuse accidental replacement", async () => {
   const cwd = mkdtempSync(join(tmpdir(), "opd-package-"));
   try {
-    const args = ["build", "--input", starter, "--out", "v1.json"];
+    const args = ["build", "--input", starter, "--out", "pkg.json"];
     const first = await runContentCli(cwd, ...args);
     expect(first.status, first.stderr).toBe(0);
-    const bytes = readFileSync(join(cwd, "v1.json"), "utf8");
+    const bytes = readFileSync(join(cwd, "pkg.json"), "utf8");
     expect(bytes).toBe(readFileSync(sample, "utf8"));
     const pkg = JSON.parse(bytes);
     expect(JSON.parse(first.stdout)).toEqual({ version: "sample-1", sha256: pkg.sha256 });
     expect(await runContentCli(cwd, ...args)).toEqual(first);
-    expect(await runContentCli(cwd, "check", "--input", "v1.json")).toEqual(first);
-    writeFileSync(join(cwd, "v1.json"), bytes.replace("sample-1", "sample-2"));
-    const check = await runContentCli(cwd, "check", "--input", "v1.json");
+    expect(await runContentCli(cwd, "check", "--input", "pkg.json")).toEqual(first);
+    writeFileSync(join(cwd, "pkg.json"), bytes.replace("sample-1", "sample-2"));
+    const check = await runContentCli(cwd, "check", "--input", "pkg.json");
     expect(check.status).toBe(1);
     expect(check.stderr).toContain("PACKAGE_DIGEST_MISMATCH");
     expect((await runContentCli(cwd, ...args)).status).toBe(1);
-    expect(readFileSync(join(cwd, "v1.json"), "utf8")).toContain("sample-2");
-    writeFileSync(join(cwd, "bad.json"), '{"cards":[],"cards":[]}');
+    expect(readFileSync(join(cwd, "pkg.json"), "utf8")).toContain("sample-2");
+    writeFileSync(join(cwd, "bad.json"), '{"prints":[],"prints":[]}');
     expect(
       (await runContentCli(cwd, "build", "--input", "bad.json", "--out", "bad.out")).stderr,
     ).toContain("duplicate key");
@@ -38,16 +38,23 @@ test("one deterministic Git artifact, check digest and refuse accidental replace
 test("builds one file per gameplay card without a second card index", async () => {
   const cwd = mkdtempSync(join(tmpdir(), "opd-author-"));
   try {
-    const { cards, ...decks } = JSON.parse(readFileSync(starter, "utf8"));
+    const { prints, revisions, ...decks } = JSON.parse(readFileSync(starter, "utf8"));
     mkdirSync(join(cwd, "cards"));
     writeFileSync(join(cwd, "decks.json"), JSON.stringify(decks));
-    for (const [i, card] of cards.reverse().entries())
-      writeFileSync(join(cwd, "cards", i + ".json"), JSON.stringify(card));
-    const build = () => runContentCli(cwd, "build", "--input", ".", "--out", "v1.json");
+    for (const [i, revision] of revisions.reverse().entries()) {
+      const group = prints.filter(
+        (p: { gameplayId: string }) => p.gameplayId === revision.definition.gameplayId,
+      );
+      writeFileSync(
+        join(cwd, "cards", i + ".json"),
+        JSON.stringify({ prints: group, revisions: [revision] }),
+      );
+    }
+    const build = () => runContentCli(cwd, "build", "--input", ".", "--out", "pkg.json");
     const result = await build();
     expect(result.status, result.stderr).toBe(0);
-    expect(readFileSync(join(cwd, "v1.json"), "utf8")).toBe(readFileSync(sample, "utf8"));
-    writeFileSync(join(cwd, "decks.json"), JSON.stringify({ ...decks, cards }));
+    expect(readFileSync(join(cwd, "pkg.json"), "utf8")).toBe(readFileSync(sample, "utf8"));
+    writeFileSync(join(cwd, "decks.json"), JSON.stringify({ ...decks, prints }));
     expect((await build()).stderr).toContain("decks.json");
   } finally {
     rmSync(cwd, { recursive: true, force: true });
@@ -90,18 +97,16 @@ test("refuses a selected pending combination and still plays an unrelated pair",
   try {
     const source = JSON.parse(readFileSync(starter, "utf8"));
     source.version = "expanded-test";
-    source.format = "expanded";
-    for (const preset of source.presets) preset.format = source.format;
-    source.cards.push({
-      prints: [{ printId: 90070 }],
-      definition: {
-        ...source.cards[1].definition,
-        gameplayId: "extra",
-        definitionId: "D9999",
-        name: "验证用基础宝可梦",
-        hp: 80,
-      },
+    const profile = source.formats[0];
+    profile.id = "expanded";
+    for (const preset of source.presets) preset.format = profile.id;
+    const extra = { gameplayId: "extra", definitionId: "D9999" };
+    source.prints.push({ printId: 90070, gameplayId: extra.gameplayId });
+    source.revisions.push({
+      definition: { ...source.revisions[1].definition, ...extra, name: "验证用基础宝可梦", hp: 80 },
     });
+    profile.effectiveDefinitions.push(extra);
+    profile.playablePrintIds.push(90070);
     source.presets.push({
       ...source.presets[0],
       id: "other",
@@ -111,12 +116,12 @@ test("refuses a selected pending combination and still plays an unrelated pair",
       ],
     });
     // Neither deck contains both definitions on its own.
-    source.unresolvedCombinations = [["D9999", "T0297.2"]];
+    profile.unresolvedCombinations = [["D9999", "T0297.2"]];
     writeFileSync(join(cwd, "source.json"), JSON.stringify(source));
-    const built = await runContentCli(cwd, "build", "--input", "source.json", "--out", "v1.json");
+    const built = await runContentCli(cwd, "build", "--input", "source.json", "--out", "pkg.json");
     expect(built.status, built.stderr).toBe(0);
     expect(JSON.parse(built.stdout).blockedPairs).toEqual(["sample-ball/other"]);
-    const play = (...args: string[]) => runContentCli(cwd, "play", "--input", "v1.json", ...args);
+    const play = (...args: string[]) => runContentCli(cwd, "play", "--input", "pkg.json", ...args);
     expect((await play()).status).toBe(1);
     const blocked = await play("--a", "sample-ball", "--b", "other");
     expect(blocked.status).toBe(1);
@@ -139,22 +144,24 @@ test("multi-format package plays matching era pairs, rejects cross-era pairs and
   const cwd = mkdtempSync(join(tmpdir(), "opd-eras-"));
   try {
     const source = JSON.parse(readFileSync(starter, "utf8"));
-    delete source.format;
     source.version = "multi-era-cli";
-    source.formats = [
-      { id: "standard", name: "当前标准", shortName: "标准" },
-      {
-        id: "era-csv3c",
-        name: "无畏太晶 (CSV3C)",
-        shortName: "CSV3C 无畏太晶",
-        eraId: "CSV3C",
-        startsOn: "2025-05-16",
-        legalMarks: ["E", "F", "G"],
-      },
-    ];
-    source.cards[1].prints[0].formats = ["standard"];
-    source.cards[1].prints.push({ printId: 90071, formats: ["era-csv3c"] });
-    source.cards[2].formats = ["era-csv3c"];
+    const standard = source.formats[0];
+    const era = {
+      ...structuredClone(standard),
+      id: "era-csv3c",
+      name: "无畏太晶 (CSV3C)",
+      shortName: "CSV3C 无畏太晶",
+      eraId: "CSV3C",
+      startsOn: "2025-05-16",
+      legalMarks: ["E", "F", "G"],
+      playablePrintIds: [1, 881, 90071],
+    };
+    standard.playablePrintIds = [1, 209];
+    standard.effectiveDefinitions = standard.effectiveDefinitions.filter(
+      (r: { gameplayId: string }) => r.gameplayId !== "ball",
+    );
+    source.formats.push(era);
+    source.prints.push({ printId: 90071, gameplayId: "eevee" });
     source.presets = [
       {
         id: "std-deck",

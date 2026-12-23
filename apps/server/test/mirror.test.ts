@@ -88,7 +88,11 @@ async function search(hit: boolean) {
     expect((await cold.view("A")).prompt).toEqual(search);
     expect((await cold.view("A")).view.players.A.discard).toHaveLength(2);
     const restored = await api(server, watcher.token)(path + "/view");
-    expect(restored.faces[209]?.name).toBe("伊布");
+    expect(restored.faces[209]).toMatchObject({
+      name: "伊布",
+      hp: 60,
+      attacksSummary: [{ text: "冻结的招式说明" }],
+    });
     expect(JSON.stringify(restored)).not.toMatch(/candidates|searchRef|新版本/);
     expect(await outside()).toEqual(snapshots.at(-1));
     const finish = await cold.act("A", { kind: "select_cards", cards: [] });

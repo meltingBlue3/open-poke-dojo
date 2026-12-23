@@ -1,7 +1,7 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "P477",
       "printId": 17460,
       "setCode": "CSV8C",
       "collectorNumber": "083/207",
@@ -11,69 +11,73 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "P477",
-    "definitionId": "P477.v1",
-    "name": "黑夜魔灵",
-    "category": "pokemon",
-    "basic": false,
-    "stage": "stage2",
-    "evolvesFrom": "彷徨夜灵",
-    "skipFrom": "夜巡灵",
-    "hp": 160,
-    "attribute": 5,
-    "weakness": {
-      "attribute": 7,
-      "factor": 2
-    },
-    "resistance": {
-      "attribute": 6,
-      "amount": 30
-    },
-    "retreat": 3,
-    "abilities": [
-      {
-        "id": "F0069",
-        "name": "咒怨炸弹",
-        "quota": "entity",
-        "activation": {
-          "trigger": "manual",
-          "effect": [
-            {
-              "kind": "select_target",
-              "side": "opponent",
-              "zone": "board"
-            },
-            {
-              "kind": "place_counter",
-              "count": 13
-            },
-            {
-              "kind": "knock_out_source"
-            }
-          ]
-        }
-      }
-    ],
-    "attacks": [
-      {
-        "id": "E0234",
-        "name": "影子束缚",
-        "cost": [5, 5, 11],
-        "damage": 150,
-        "a5Effect": [
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P477",
+        "definitionId": "P477.v1",
+        "name": "黑夜魔灵",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage2",
+        "evolvesFrom": "彷徨夜灵",
+        "skipFrom": "夜巡灵",
+        "hp": 160,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 3,
+        "abilities": [
           {
-            "kind": "modifier",
-            "side": "opponent",
-            "modifier": {
-              "kind": "cannot_retreat",
-              "scope": "entity",
-              "duration": "until_end_of_opponent_next_turn",
-              "value": 1
+            "id": "F0069",
+            "name": "咒怨炸弹",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "select_target",
+                  "side": "opponent",
+                  "zone": "board"
+                },
+                {
+                  "kind": "place_counter",
+                  "count": 13
+                },
+                {
+                  "kind": "knock_out_source"
+                }
+              ]
             }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0234",
+            "name": "影子束缚",
+            "cost": [5, 5, 11],
+            "damage": 150,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_retreat",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
           }
         ]
       }
-    ]
-  }
+    }
+  ]
 }

@@ -278,7 +278,12 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
     }
     if (d.candy) return;
     if (d.category === "trainer") {
-      if (d.subtype !== "item" && (d.subtype !== "supporter" || p.supporterUsed || s.turn === 1))
+      if (
+        d.subtype !== "item" &&
+        (d.subtype !== "supporter" ||
+          p.supporterUsed ||
+          (s.turn === 1 && !s.config.rules.firstTurn?.supporter))
+      )
         return;
       const sources = d.pairPlayCount ?? 1,
         remaining = p.hand.length - sources;

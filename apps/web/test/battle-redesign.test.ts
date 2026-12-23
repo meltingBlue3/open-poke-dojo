@@ -66,7 +66,7 @@ import { describeProjectedEventSegments } from "../src/utils/events";
 const pool = readPackage(
   readFileSync(new URL("../../../content/packages/cn-standard-7.2-c.json", import.meta.url)),
   (bytes) => createHash("sha256").update(bytes).digest("hex"),
-);
+).profiles.standard!;
 
 test("full fallback card faces show Special Energy text and every attack cost symbol", () => {
   const energy = Object.values(pool.catalog).find((c) => c.category === "energy")!;

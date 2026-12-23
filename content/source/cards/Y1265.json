@@ -1,38 +1,41 @@
 {
-  "formats": ["standard", "era-csv3c"],
   "prints": [
     {
+      "gameplayId": "Y1265",
       "printId": 12935,
       "setCode": "CSV2C",
       "collectorNumber": "127/128",
-      "text": "双方玩家，每次在自己的回合有1次机会，可选择自己牌库中的1张【基础】宝可梦（除「拥有规则的宝可梦」外），放于备战区。并重洗牌库。",
-      "formats": ["standard"]
+      "text": "双方玩家，每次在自己的回合有1次机会，可选择自己牌库中的1张【基础】宝可梦（除「拥有规则的宝可梦」外），放于备战区。并重洗牌库。"
     },
     {
+      "gameplayId": "Y1265",
       "printId": 12785,
       "setCode": "CSV2C",
       "collectorNumber": "127/128",
-      "text": "双方玩家，每次在自己的回合有1次机会，可选择自己牌库中的1张【基础】宝可梦（除「拥有规则的宝可梦」外），放于备战区。并重洗牌库。",
-      "formats": ["era-csv3c"]
+      "text": "双方玩家，每次在自己的回合有1次机会，可选择自己牌库中的1张【基础】宝可梦（除「拥有规则的宝可梦」外），放于备战区。并重洗牌库。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y1265",
-    "definitionId": "T0647",
-    "name": "深钵镇",
-    "category": "trainer",
-    "subtype": "stadium",
-    "requires": "deck",
-    "effect": [
-      {
-        "kind": "search_deck",
-        "filter": "bench_basic",
-        "noRuleBox": true,
-        "max": 1
-      },
-      {
-        "kind": "shuffle_deck"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1265",
+        "definitionId": "T0647",
+        "name": "深钵镇",
+        "category": "trainer",
+        "subtype": "stadium",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "search_deck",
+            "filter": "bench_basic",
+            "noRuleBox": true,
+            "max": 1
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

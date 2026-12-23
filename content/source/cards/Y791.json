@@ -1,35 +1,39 @@
 {
-  "formats": ["era-csv3c"],
   "prints": [
     {
+      "gameplayId": "Y791",
       "printId": 7469,
       "setCode": "CS3.5C",
       "collectorNumber": "060/066",
       "text": "选择自己弃牌区中最多2张宝可梦，和最多2张基本能量，在给对手看过之后，加入手牌。（可只选择宝可梦或只选择基本能量。）"
     }
   ],
-  "definition": {
-    "gameplayId": "Y791",
-    "definitionId": "T0027",
-    "name": "克拉拉",
-    "category": "trainer",
-    "subtype": "supporter",
-    "requires": "none",
-    "effect": [
-      {
-        "kind": "recover_discard",
-        "buckets": [
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y791",
+        "definitionId": "T0027",
+        "name": "克拉拉",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "none",
+        "effect": [
           {
-            "filter": "pokemon",
-            "max": 2
-          },
-          {
-            "filter": "basic_energy",
-            "max": 2
+            "kind": "recover_discard",
+            "buckets": [
+              {
+                "filter": "pokemon",
+                "max": 2
+              },
+              {
+                "filter": "basic_energy",
+                "max": 2
+              }
+            ],
+            "destination": "hand"
           }
-        ],
-        "destination": "hand"
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

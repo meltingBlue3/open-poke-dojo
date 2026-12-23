@@ -1,37 +1,41 @@
 {
-  "formats": ["era-lugia-mew"],
   "prints": [
     {
+      "gameplayId": "Y792",
       "printId": 7470,
       "setCode": "CS3.5C",
       "collectorNumber": "061/066",
       "text": "抽3张牌。若以此抽了牌，对手须自行弃掉备战宝可梦，直到只剩3只；不足4只时不用弃。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y792",
-    "definitionId": "T0165",
-    "name": "赛宝利",
-    "category": "trainer",
-    "subtype": "supporter",
-    "requires": "deck",
-    "effect": [
-      {
-        "kind": "draw_cards",
-        "count": 3,
-        "side": "self"
-      },
-      {
-        "kind": "dependent",
-        "step": 0,
-        "nodes": [
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y792",
+        "definitionId": "T0165",
+        "name": "赛宝利",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "deck",
+        "effect": [
           {
-            "kind": "discard_bench_to",
-            "side": "opponent",
-            "remaining": 3
+            "kind": "draw_cards",
+            "count": 3,
+            "side": "self"
+          },
+          {
+            "kind": "dependent",
+            "step": 0,
+            "nodes": [
+              {
+                "kind": "discard_bench_to",
+                "side": "opponent",
+                "remaining": 3
+              }
+            ]
           }
         ]
       }
-    ]
-  }
+    }
+  ]
 }

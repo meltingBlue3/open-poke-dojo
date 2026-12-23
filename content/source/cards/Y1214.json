@@ -1,35 +1,40 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "Y1214",
       "printId": 12103,
       "setCode": "CSV1C",
       "collectorNumber": "123/127",
       "text": "选择自己牌库中「物品」和「宝可梦道具」各1张，在给对手看过之后，加入手牌。并重洗牌库。"
     },
     {
+      "gameplayId": "Y1214",
       "printId": 20728,
       "setCode": "CSVM2cC",
       "collectorNumber": "028/032",
       "text": "选择自己牌库中「物品」和「宝可梦道具」各1张，在给对手看过之后，加入手牌。并重洗牌库。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y1214",
-    "definitionId": "T0011",
-    "name": "派帕",
-    "category": "trainer",
-    "subtype": "supporter",
-    "requires": "deck",
-    "effect": [
-      {
-        "kind": "search_deck",
-        "buckets": ["item", "pokemon_tool"],
-        "reveal": true
-      },
-      {
-        "kind": "shuffle_deck"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1214",
+        "definitionId": "T0011",
+        "name": "派帕",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "search_deck",
+            "buckets": ["item", "pokemon_tool"],
+            "reveal": true
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

@@ -1,18 +1,22 @@
 {
-  "formats": ["era-csv3c"],
   "prints": [
     {
+      "gameplayId": "Y460",
       "printId": 21849,
       "setCode": "30thDC",
       "collectorNumber": "LIG"
     }
   ],
-  "definition": {
-    "gameplayId": "Y460",
-    "definitionId": "B04",
-    "name": "基本雷能量",
-    "category": "energy",
-    "basic": true,
-    "provides": [4]
-  }
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y460",
+        "definitionId": "B04",
+        "name": "基本雷能量",
+        "category": "energy",
+        "basic": true,
+        "provides": [4]
+      }
+    }
+  ]
 }

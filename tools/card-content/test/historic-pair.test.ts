@@ -1,8 +1,9 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { parseDeckList } from "@open-poke-dojo/cards/client";
 import { expandDeck } from "@open-poke-dojo/cards";
-import { materialize, standardRuleset } from "@open-poke-dojo/rules";
+import { materialize } from "@open-poke-dojo/rules";
 import { readMatch } from "@open-poke-dojo/engine";
 import { readPackage, sha256 } from "../src/index.js";
 import { playPair } from "../src/play.js";
@@ -31,49 +32,67 @@ const batch = load("cn-multi-7.3-b"),
   era = "era-lugia-mew",
   lugia = "lugia-vstar-historic",
   mew = "fusion-mew-historic";
-const start = starter({ ...batch, format: era }, 7932, 12655);
+const start = starter(batch.profiles[era]!, 7932, 12655);
+// Independent golden from 10ed8919 (before the profile migration): for each format,
+// sort the legal [print, gameplay, definition] triples by print; keep deck order.
+test("the seven-deck migration preserves every roster and all 173 format memberships", () => {
+  const memberships = batch.formats.map((id) => {
+    const { content } = batch.profiles[id]!;
+    const rows = Object.values(content.prints)
+      .sort((a, b) => a.printId - b.printId)
+      .map((p) => [p.printId, p.gameplayId, content.definitions[p.gameplayId]!.definitionId]);
+    return [id, rows] as const;
+  });
+  const rosters = batch.presets.map((p) => [
+    p.id,
+    p.format,
+    p.cards.map((c) => [c.printId, c.count]),
+  ]);
+  const digest = (v: unknown) => createHash("sha256").update(JSON.stringify(v)).digest("hex");
+  expect(memberships.map(([, rows]) => rows.length)).toEqual([78, 48, 47]);
+  expect(digest(memberships)).toBe(
+    "b12abca2fb38f1cb1d7ef03655d32069d52c119a826cf3037b778007be24b3d1",
+  );
+  expect(rosters).toHaveLength(7);
+  expect(digest(rosters)).toBe("90c0b7dfeb89dbc6de7a4ddaf67aa48de3bca35b1195ed3a3c3d497ecb6098e2");
+});
 test("preserves prior formats and five rosters; both exact text imports round-trip without replacement", () => {
   expect(batch.presets.slice(0, 5)).toEqual(old.presets);
-  for (const f of old.formats)
-    expect(
-      Object.values(batch.catalog)
-        .filter((c) => c.formats.includes(f))
-        .map((c) => c.printId),
-    ).toEqual(
-      Object.values(old.catalog)
-        .filter((c) => c.formats.includes(f))
-        .map((c) => c.printId),
-    );
+  for (const f of old.formats) expect(batch.profiles[f]!.catalog).toEqual(old.profiles[f]!.catalog);
   for (const [id, printsN] of [
     [lugia, 28],
     [mew, 26],
   ] as const) {
     const list = readFileSync(new URL(`./fixtures/${id}.txt`, import.meta.url), "utf8"),
       p = batch.presets.find((x) => x.id === id)!;
-    const parsed = parseDeckList(list, batch.catalog, era);
+    const parsed = parseDeckList(list, batch.profiles[era]!.catalog, era);
     expect(parsed).toEqual({ cards: p.cards, substitutions: [] });
     expect(p.cards).toHaveLength(printsN);
     expect(expandDeck(p.cards)).toHaveLength(60);
-    for (const f of old.formats) expect(() => parseDeckList(list, batch.catalog, f)).toThrow();
+    for (const f of old.formats)
+      expect(() => parseDeckList(list, batch.profiles[f]!.catalog, f)).toThrow();
   }
-  for (const c of Object.values(batch.catalog)) {
-    if (c.category === "trainer" && c.formats.includes(era) && !old.catalog[c.printId]) {
+  for (const c of Object.values(batch.profiles[era]!.catalog)) {
+    if (
+      c.category === "trainer" &&
+      old.formats.every((f) => !old.profiles[f]!.catalog[c.printId])
+    ) {
       expect(c.trainerText, c.name).toBeTruthy();
       expect(c.trainerText, c.name).not.toBe(c.name);
     }
   }
-  expect(batch.catalog[12655]).toMatchObject({
+  expect(batch.profiles[era]!.catalog[12655]).toMatchObject({
     setCode: "CSVH1C",
     productAliases: expect.arrayContaining(["CSVE1C"]),
     gameplayId: "Y461",
   });
-  expect(batch.catalog[12655]?.formats).toEqual([era]);
+  expect(batch.profiles[era]!.catalog[12655]?.formats).toEqual([era]);
   const a = expandDeck(batch.presets[5]!.cards),
     b = expandDeck(batch.presets[6]!.cards);
-  const m = materialize(batch.content, { ...standardRuleset, format: era }, { A: a, B: b });
+  const m = materialize(batch.profiles[era]!.content, batch.profiles[era]!.rules, { A: a, B: b });
   expect(m?.rules.toolsAreItems).toBe(true);
   expect(
-    materialize(batch.content, { ...standardRuleset, format: "standard" }, { A: a, B: b }),
+    materialize(batch.profiles.standard!.content, batch.profiles.standard!.rules, { A: a, B: b }),
   ).toBeNull();
 });
 test("Cram-o-matic accepts another Item, including an era Tool, never itself; tails pays but does not search", () => {

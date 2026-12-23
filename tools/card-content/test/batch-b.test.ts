@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { expandDeck, packageRules } from "@open-poke-dojo/cards";
+import { expandDeck } from "@open-poke-dojo/cards";
 import {
   advanceMatch,
   attacks,
@@ -16,6 +16,7 @@ import {
 } from "@open-poke-dojo/engine";
 import { materialize } from "@open-poke-dojo/rules";
 import { buildPackage, readPackage, sha256 } from "../src/index.js";
+import { withFixtureCards } from "./authoring-fixture.js";
 import { playPair } from "../src/play.js";
 import { act, answer, hand, input, permutation } from "./match.js";
 import {
@@ -48,7 +49,7 @@ const bytes = readFileSync(
   new URL("../../../content/packages/cn-standard-7.2-b.json", import.meta.url),
 );
 const batch = readPackage(bytes, sha256);
-const start = starter(batch, 19584);
+const start = starter(batch.profiles.standard!, 19584);
 const rainbow = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 function invalid(s: S, decision: Decision) {
   const i = input(s, s.current, { type: "decision", decision });
@@ -56,10 +57,10 @@ function invalid(s: S, decision: Decision) {
 }
 
 test("the Standard mirror freezes just 27 of 34 identities and keeps shared art and ACE SPEC limits distinct", () => {
-  expect(batch.content.version).toBe("cn-standard-7.2-b");
+  expect(batch.profiles.standard!.content.version).toBe("cn-standard-7.2-b");
   expect(batch.format).toBe("standard");
-  expect(Object.keys(batch.content.definitions)).toHaveLength(34);
-  expect(Object.keys(batch.content.prints)).toHaveLength(46);
+  expect(Object.keys(batch.profiles.standard!.content.definitions)).toHaveLength(34);
+  expect(Object.keys(batch.profiles.standard!.content.prints)).toHaveLength(46);
   expect(batch.presets.map((p) => p.id)).toEqual(["dragapult-ex"]);
   const preset = batch.presets[0]!;
   expect(preset.cards.map((c) => [c.printId, c.count])).toEqual([
@@ -93,8 +94,8 @@ test("the Standard mirror freezes just 27 of 34 identities and keeps shared art 
   ]);
   const A = expandDeck(preset.cards);
   expect(A).toHaveLength(60);
-  const rules = { ...packageRules, format: batch.format };
-  const pair = materialize(batch.content, rules, { A, B: A });
+  const { rules } = batch.profiles.standard!;
+  const pair = materialize(batch.profiles.standard!.content, rules, { A, B: A });
   expect(pair?.rosters).toEqual({ A, B: A });
   expect(Object.keys(pair!.content.definitions)).toHaveLength(27);
   expect(Object.keys(pair!.content.prints)).toHaveLength(27);
@@ -102,11 +103,22 @@ test("the Standard mirror freezes just 27 of 34 identities and keeps shared art 
     [19661, 20705, 21482],
     [17626, 20639],
   ] as const) {
-    for (const id of reprints) expect(lookup(batch.content, id)).toBe(lookup(batch.content, first));
+    for (const id of reprints)
+      expect(lookup(batch.profiles.standard!.content, id)).toBe(
+        lookup(batch.profiles.standard!.content, first),
+      );
   }
-  expect(validateDeck(deck([19661, 20705, 21482, 20705, 19661]), batch.content, rules)).toBe(false);
+  expect(
+    validateDeck(
+      deck([19661, 20705, 21482, 20705, 19661]),
+      batch.profiles.standard!.content,
+      rules,
+    ),
+  ).toBe(false);
   for (const id of [17553, 20668])
-    expect(validateDeck(deck([17534, 20668, id]), batch.content, rules)).toBe(false);
+    expect(validateDeck(deck([17534, 20668, id]), batch.profiles.standard!.content, rules)).toBe(
+      false,
+    );
 });
 
 test("the packaged mirror finishes both ways with independent policies, no invariant violations and verified logs", () => {
@@ -454,34 +466,27 @@ const tool = 90001;
 const withTool = starter(
   readPackage(
     buildPackage(
-      {
-        version: "batch-b-tool",
-        format: batch.format,
-        presets: [],
-        unresolvedCombinations: [],
-        cards: [
-          ...(JSON.parse(bytes.toString("utf8")) as { cards: unknown[] }).cards,
-          {
-            prints: [{ printId: tool }],
-            definition: {
-              gameplayId: "fixture-tool",
-              definitionId: "fixture-tool",
-              name: "测试道具",
-              category: "trainer",
-              subtype: "pokemon_tool",
-              requires: "none",
-              effect: [],
-              hpBonus: 40,
-              damageOut: 20,
-              grantedAttacks: [{ id: "extra", name: "测试招式", cost: [], damage: 10 }],
-            },
+      withFixtureCards(bytes, "batch-b-tool", [
+        {
+          printId: tool,
+          definition: {
+            gameplayId: "fixture-tool",
+            definitionId: "fixture-tool",
+            name: "测试道具",
+            category: "trainer",
+            subtype: "pokemon_tool",
+            requires: "none",
+            effect: [],
+            hpBonus: 40,
+            damageOut: 20,
+            grantedAttacks: [{ id: "extra", name: "测试招式", cost: [], damage: 10 }],
           },
-        ],
-      },
+        },
+      ]),
       sha256,
     ),
     sha256,
-  ),
+  ).profiles.standard!,
   19584,
 );
 

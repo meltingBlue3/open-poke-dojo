@@ -4,7 +4,6 @@ import { verify } from "../rooms/recovery.js";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import * as P from "@open-poke-dojo/protocol";
-import { visibleFaces } from "../rooms/faces.js";
 import { fail, type authService } from "../sessions/auth.js";
 import type { Platform } from "../persistence/platform.js";
 import { personal, type IO } from "../realtime/socket.js";
@@ -31,7 +30,10 @@ export function routes(
     guest: true,
     onboarded: true,
   }).partial();
-  app.get("/api/catalog", async () => ({ ...store.catalog, presets: [] }));
+  app.get("/api/catalog", async () => store.catalog);
+  app.get("/api/catalog/formats/:format", async (r) =>
+    store.catalogForFormat(P.FormatSchema.parse(param(r, "format"))),
+  );
   const ready = readiness(() => db.db.execute(sql`select 1`));
   app.get("/api/health", async (_, reply) => {
     reply.header("Cache-Control", "no-store");
@@ -187,11 +189,14 @@ export function routes(
   app.get("/api/matches/history", async (r) => {
     const { userId } = await me(r);
     return {
-      history: (await game.repo.listMatchHistoryForUser(userId)).map(({ match, result }) => ({
-        ...meta(match, userId),
-        result: result.summary,
-        reason: result.reason,
-      })),
+      history: (await game.repo.listMatchHistoryForUser(userId)).map(
+        ({ match, result, reason }) => ({
+          ...meta(match, userId),
+          result: result.summary,
+          faces: result.faces,
+          reason,
+        }),
+      ),
     };
   });
   const match = "/api/matches/:matchId";
@@ -206,7 +211,7 @@ export function routes(
   app.post(match + "/concede", async (r) => {
     const id = param(r, "matchId"),
       seat = await game.authorize(id, (await me(r)).userId, false, seatQuery.parse(r.query).as);
-    return { result: await game.concede(id, seat!) };
+    return game.concede(id, seat!);
   });
   app.get(match + "/replay", async (r) => {
     const id = param(r, "matchId"),
@@ -223,9 +228,7 @@ export function routes(
     return {
       matchMeta: { ...meta(row, userId), reason: result.reason },
       result: P.MatchResultSummarySchema.parse(result.summary),
-      ...(row.contentVersion !== store.catalog.contentVersion
-        ? { faces: visibleFaces(row, result.summary) }
-        : {}),
+      faces: result.faces,
       timeline: timeline(presentationEvents),
       events: presentationEvents.map((e) => e.event),
     };

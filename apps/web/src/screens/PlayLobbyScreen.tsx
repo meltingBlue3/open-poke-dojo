@@ -98,7 +98,9 @@ export function PlayLobbyScreen() {
   const legalityB = deckB ? checkDeckLegality(deckB.cards, format) : null;
   const inspectedLegality =
     mode === "solo_mirror" && soloPreviewSlot === "B" ? legalityB : legalityA;
-  const inspectedBreakdown = inspectedDeck ? getDeckBreakdown(inspectedDeck.cards) : null;
+  const inspectedBreakdown = inspectedDeck
+    ? getDeckBreakdown(inspectedDeck.cards, inspectedDeck.format)
+    : null;
 
   const canLaunch = Boolean(
     isOnlineAuthed &&
@@ -577,7 +579,7 @@ export function PlayLobbyScreen() {
           }}
         >
           <div className="deck-preview">
-            {inspectedBreakdown.total > 0 ? (
+            {inspectedBreakdown.coverCards.length > 0 ? (
               <CardFace
                 card={inspectedBreakdown.coverCards[0]!}
                 width={isMobile ? 58 : 74}
@@ -1076,7 +1078,7 @@ export function PlayLobbyScreen() {
           <div className="deck-grid" data-testid="lobby-deck-grid">
             {decks.map((deck) => {
               const leg = checkDeckLegality(deck.cards, format);
-              const info = getDeckBreakdown(deck.cards);
+              const info = getDeckBreakdown(deck.cards, deck.format);
               const selectedA = deck.id === deckA?.id;
               const selectedB = mode === "solo_mirror" && deck.id === deckB?.id;
               const highlighted = selectedA || selectedB;
@@ -1091,7 +1093,7 @@ export function PlayLobbyScreen() {
                   className={`dcard ${highlighted ? (selectedA ? "on" : "on-b") : ""} ${leg.legal ? "" : "bad"}`}
                 >
                   <div className="dc-art">
-                    {info.total === 0 ? (
+                    {info.coverCards.length === 0 ? (
                       <div
                         style={{
                           height: "100%",

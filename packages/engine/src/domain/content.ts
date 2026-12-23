@@ -29,8 +29,6 @@ export interface CardPrint {
 }
 export interface GameplayCard {
   gameplayId: GameplayCardId;
-  definitionId: CardDefinitionId;
-  name: string;
 }
 export type RuleTag =
   | "ex"
@@ -136,6 +134,8 @@ export interface AttackSlotDefinition {
   damage: number;
 }
 export type CardDefinition = GameplayCard & {
+  definitionId: CardDefinitionId;
+  name: string;
   ruleTags?: RuleTag[];
   hasRuleBox?: boolean;
   immuneConditions?: boolean;
@@ -216,6 +216,8 @@ export type CardDefinition = GameplayCard & {
     | { category: "energy"; basic: boolean; provides?: Energy[] }
   );
 export interface MatchRuleset {
+  /** Rules for the opening player’s first turn, independent of card-specific exceptions. */
+  firstTurn?: { attack: boolean; supporter: boolean };
   toolsAreItems?: boolean;
   format?: FormatId;
   strictCombinationAdmission?: boolean;
@@ -228,7 +230,6 @@ export interface MatchRuleset {
   copyLimit: 4;
 }
 export interface MatchContentBundle {
-  toolsAreItemsFormats?: FormatId[];
   /** Content review blocks only rosters containing all listed definitions. */
   unresolvedCombinations?: CardDefinitionId[][];
   version: string;

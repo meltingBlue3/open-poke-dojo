@@ -1,7 +1,7 @@
 {
-  "formats": ["era-csv3c"],
   "prints": [
     {
+      "gameplayId": "P280.E2738",
       "printId": 10963,
       "setCode": "CS6.5C",
       "collectorNumber": "029/072",
@@ -10,34 +10,38 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "P280.E2738",
-    "definitionId": "P280.E2738.v1",
-    "name": "拉鲁拉丝",
-    "category": "pokemon",
-    "basic": true,
-    "stage": "basic",
-    "hp": 60,
-    "attribute": 5,
-    "weakness": {
-      "attribute": 8,
-      "factor": 2
-    },
-    "resistance": null,
-    "retreat": 1,
-    "abilities": [],
-    "attacks": [
-      {
-        "id": "E2738",
-        "name": "记忆跳越",
-        "cost": [5],
-        "damage": 10,
-        "a5Effect": [
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P280.E2738",
+        "definitionId": "P280.E2738.v1",
+        "name": "拉鲁拉丝",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 60,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 8,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
           {
-            "kind": "lock_attack"
+            "id": "E2738",
+            "name": "记忆跳越",
+            "cost": [5],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "lock_attack"
+              }
+            ]
           }
         ]
       }
-    ]
-  }
+    }
+  ]
 }

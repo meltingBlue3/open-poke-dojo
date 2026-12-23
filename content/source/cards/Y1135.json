@@ -1,30 +1,34 @@
 {
-  "formats": ["era-csv3c"],
   "prints": [
     {
+      "gameplayId": "Y1135",
       "printId": 10710,
       "setCode": "CS6aC",
       "collectorNumber": "125/131",
       "text": "从自己牌库上方抽取3张卡牌。将场上的竞技场放于弃牌区。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y1135",
-    "definitionId": "T0142",
-    "name": "工人",
-    "category": "trainer",
-    "subtype": "supporter",
-    "requires": "deck_or_stadium",
-    "effect": [
-      {
-        "kind": "draw_cards",
-        "count": 3
-      },
-      {
-        "kind": "remove_field_card",
-        "targets": ["stadium"],
-        "destination": "discard"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1135",
+        "definitionId": "T0142",
+        "name": "工人",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "deck_or_stadium",
+        "effect": [
+          {
+            "kind": "draw_cards",
+            "count": 3
+          },
+          {
+            "kind": "remove_field_card",
+            "targets": ["stadium"],
+            "destination": "discard"
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

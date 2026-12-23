@@ -1,29 +1,32 @@
 {
-  "formats": ["era-csv3c", "era-lugia-mew"],
   "prints": [
     {
+      "gameplayId": "Y485",
       "printId": 11948,
       "setCode": "CSV1C",
       "collectorNumber": "121/127",
-      "text": "将自己的手牌全部放于弃牌区，从牌库上方抽取7张卡牌。",
-      "formats": ["era-csv3c", "era-lugia-mew"]
+      "text": "将自己的手牌全部放于弃牌区，从牌库上方抽取7张卡牌。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y485",
-    "definitionId": "T0001",
-    "name": "博士的研究",
-    "category": "trainer",
-    "subtype": "supporter",
-    "requires": "hand_or_deck",
-    "effect": [
-      {
-        "kind": "discard_hand"
-      },
-      {
-        "kind": "draw_cards",
-        "count": 7
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y485",
+        "definitionId": "T0001",
+        "name": "博士的研究",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "hand_or_deck",
+        "effect": [
+          {
+            "kind": "discard_hand"
+          },
+          {
+            "kind": "draw_cards",
+            "count": 7
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

@@ -1,7 +1,7 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "Y1583",
       "printId": 20189,
       "setCode": "CSV10C",
       "collectorNumber": "238/222",
@@ -12,45 +12,49 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "Y1583",
-    "definitionId": "Y1583.v1",
-    "name": "莉莉艾的皮皮ex",
-    "category": "pokemon",
-    "ruleTags": ["ex"],
-    "prizes": 2,
-    "basic": true,
-    "stage": "basic",
-    "hp": 190,
-    "attribute": 5,
-    "weakness": {
-      "attribute": 8,
-      "factor": 2
-    },
-    "resistance": null,
-    "retreat": 1,
-    "abilities": [
-      {
-        "id": "F0394",
-        "name": "妖精领域",
-        "weaknessOverride": {
-          "targetAttribute": 10,
-          "attribute": 5,
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1583",
+        "definitionId": "Y1583.v1",
+        "name": "莉莉艾的皮皮ex",
+        "category": "pokemon",
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "basic": true,
+        "stage": "basic",
+        "hp": 190,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 8,
           "factor": 2
-        }
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0394",
+            "name": "妖精领域",
+            "weaknessOverride": {
+              "targetAttribute": 10,
+              "attribute": 5,
+              "factor": 2
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E2313",
+            "name": "满月回旋曲",
+            "cost": [5, 11],
+            "damage": 20,
+            "damageBonus": {
+              "kind": "both_benches",
+              "per": 20
+            }
+          }
+        ]
       }
-    ],
-    "attacks": [
-      {
-        "id": "E2313",
-        "name": "满月回旋曲",
-        "cost": [5, 11],
-        "damage": 20,
-        "damageBonus": {
-          "kind": "both_benches",
-          "per": 20
-        }
-      }
-    ]
-  }
+    }
+  ]
 }

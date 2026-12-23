@@ -1,7 +1,7 @@
 {
-  "formats": ["era-csv3c"],
   "prints": [
     {
+      "gameplayId": "Y1160",
       "printId": 10954,
       "setCode": "CS6.5C",
       "collectorNumber": "020/072",
@@ -12,58 +12,62 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "Y1160",
-    "definitionId": "Y1160.v1",
-    "name": "光辉甲贺忍蛙",
-    "category": "pokemon",
-    "ruleTags": ["radiant"],
-    "basic": true,
-    "stage": "basic",
-    "hp": 130,
-    "attribute": 3,
-    "weakness": {
-      "attribute": 4,
-      "factor": 2
-    },
-    "resistance": null,
-    "retreat": 1,
-    "abilities": [
-      {
-        "id": "F0581",
-        "name": "隐藏牌",
-        "quota": "entity",
-        "activation": {
-          "trigger": "manual",
-          "effect": [
-            {
-              "kind": "pay_discard_cost",
-              "count": 1,
-              "filter": "energy"
-            },
-            {
-              "kind": "draw_cards",
-              "count": 2
-            }
-          ]
-        }
-      }
-    ],
-    "attacks": [
-      {
-        "id": "E2167",
-        "name": "月光手里剑",
-        "cost": [3, 3, 11],
-        "damage": 90,
-        "damageTarget": "any_opponent",
-        "targetCount": 2,
-        "a5Effect": [
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1160",
+        "definitionId": "Y1160.v1",
+        "name": "光辉甲贺忍蛙",
+        "category": "pokemon",
+        "ruleTags": ["radiant"],
+        "basic": true,
+        "stage": "basic",
+        "hp": 130,
+        "attribute": 3,
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [
           {
-            "kind": "discard_energy_units",
-            "count": 2
+            "id": "F0581",
+            "name": "隐藏牌",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "pay_discard_cost",
+                  "count": 1,
+                  "filter": "energy"
+                },
+                {
+                  "kind": "draw_cards",
+                  "count": 2
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E2167",
+            "name": "月光手里剑",
+            "cost": [3, 3, 11],
+            "damage": 90,
+            "damageTarget": "any_opponent",
+            "targetCount": 2,
+            "a5Effect": [
+              {
+                "kind": "discard_energy_units",
+                "count": 2
+              }
+            ]
           }
         ]
       }
-    ]
-  }
+    }
+  ]
 }

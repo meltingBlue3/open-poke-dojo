@@ -18,6 +18,14 @@ assert.deepEqual(await api("health"), { ok: true, driver: "pg" });
 const catalog = await api("catalog");
 assert.equal(catalog.contentVersion, content.version);
 assert.equal(catalog.catalogNamespace, "package");
+assert.equal(catalog.cards, undefined);
+const format = content.presets[0].format;
+const scoped = await api("catalog/formats/" + format);
+assert.equal(scoped.format, format);
+assert.equal(scoped.contentVersion, catalog.contentVersion);
+assert.ok(
+  content.presets[0].cards.every(({ printId }) => scoped.cards[printId]?.formats.includes(format)),
+);
 if (phase === "before") {
   const index = await (await fetch(origin)).text();
   assert.match(index, /id="root"/);

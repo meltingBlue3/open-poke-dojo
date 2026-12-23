@@ -1,7 +1,7 @@
 {
-  "formats": ["era-csv3c"],
   "prints": [
     {
+      "gameplayId": "P281.E1895",
       "printId": 6576,
       "setCode": "CS3bC",
       "collectorNumber": "060/122",
@@ -10,41 +10,45 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "P281.E1895",
-    "definitionId": "P281.E1895.v1",
-    "name": "奇鲁莉安",
-    "category": "pokemon",
-    "basic": false,
-    "stage": "stage1",
-    "evolvesFrom": "拉鲁拉丝",
-    "hp": 80,
-    "attribute": 5,
-    "weakness": {
-      "attribute": 8,
-      "factor": 2
-    },
-    "resistance": null,
-    "retreat": 1,
-    "abilities": [],
-    "attacks": [
-      {
-        "id": "E1895",
-        "name": "幻影舞步",
-        "cost": [5],
-        "damage": 0,
-        "a5Effect": [
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P281.E1895",
+        "definitionId": "P281.E1895.v1",
+        "name": "奇鲁莉安",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage1",
+        "evolvesFrom": "拉鲁拉丝",
+        "hp": 80,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 8,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
           {
-            "kind": "search_deck",
-            "filter": "bench_named",
-            "max": 3,
-            "name": "奇鲁莉安"
-          },
-          {
-            "kind": "shuffle_deck"
+            "id": "E1895",
+            "name": "幻影舞步",
+            "cost": [5],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "search_deck",
+                "filter": "bench_named",
+                "max": 3,
+                "name": "奇鲁莉安"
+              },
+              {
+                "kind": "shuffle_deck"
+              }
+            ]
           }
         ]
       }
-    ]
-  }
+    }
+  ]
 }

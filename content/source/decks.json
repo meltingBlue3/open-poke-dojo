@@ -4,7 +4,246 @@
     {
       "id": "standard",
       "name": "标准赛制",
-      "shortName": "标准"
+      "shortName": "标准",
+      "playablePrintIds": [
+        629, 964, 9432, 11190, 11936, 12103, 12354, 12383, 12713, 12791, 12875, 12920, 12935, 13286,
+        13312, 13610, 13951, 14776, 14777, 15629, 15701, 16126, 16129, 16223, 16225, 16343, 16424,
+        16941, 16992, 17459, 17460, 17471, 17534, 17535, 17537, 17553, 17606, 17626, 17712, 17797,
+        18793, 19584, 19600, 19658, 19661, 19844, 19934, 19959, 20097, 20098, 20099, 20167, 20189,
+        20639, 20668, 20703, 20705, 20713, 20715, 20721, 20727, 20728, 21090, 21482, 21733, 21837,
+        21845, 21846, 21850, 21851, 21958, 22156, 22164, 22167, 22537, 22830, 22831, 23329
+      ],
+      "effectiveDefinitions": [
+        {
+          "gameplayId": "P0406",
+          "definitionId": "P0406.v1"
+        },
+        {
+          "gameplayId": "P0859",
+          "definitionId": "P0859.v1"
+        },
+        {
+          "gameplayId": "P0860",
+          "definitionId": "P0860.v1"
+        },
+        {
+          "gameplayId": "P0978",
+          "definitionId": "P0978.v1"
+        },
+        {
+          "gameplayId": "P0985",
+          "definitionId": "P0985.v1"
+        },
+        {
+          "gameplayId": "P0991",
+          "definitionId": "P0991.v1"
+        },
+        {
+          "gameplayId": "P1015",
+          "definitionId": "P1015.v1"
+        },
+        {
+          "gameplayId": "P280",
+          "definitionId": "P280.v1"
+        },
+        {
+          "gameplayId": "P281",
+          "definitionId": "P281.v1"
+        },
+        {
+          "gameplayId": "P355",
+          "definitionId": "P355.v1"
+        },
+        {
+          "gameplayId": "P356",
+          "definitionId": "P356.v1"
+        },
+        {
+          "gameplayId": "P361",
+          "definitionId": "P361.v1"
+        },
+        {
+          "gameplayId": "P425",
+          "definitionId": "P425.v1"
+        },
+        {
+          "gameplayId": "P477",
+          "definitionId": "P477.v1"
+        },
+        {
+          "gameplayId": "P478",
+          "definitionId": "P478.v1"
+        },
+        {
+          "gameplayId": "P556",
+          "definitionId": "P556.v1"
+        },
+        {
+          "gameplayId": "P592",
+          "definitionId": "P592.v1"
+        },
+        {
+          "gameplayId": "P701",
+          "definitionId": "P701.v1"
+        },
+        {
+          "gameplayId": "P885",
+          "definitionId": "P885.v1"
+        },
+        {
+          "gameplayId": "P886",
+          "definitionId": "P886.v1"
+        },
+        {
+          "gameplayId": "Y1191",
+          "definitionId": "Y1191.v1"
+        },
+        {
+          "gameplayId": "Y1207",
+          "definitionId": "T0301.2"
+        },
+        {
+          "gameplayId": "Y1211",
+          "definitionId": "T0507"
+        },
+        {
+          "gameplayId": "Y1214",
+          "definitionId": "T0011"
+        },
+        {
+          "gameplayId": "Y1218",
+          "definitionId": "N0003.1"
+        },
+        {
+          "gameplayId": "Y1249",
+          "definitionId": "Y1249.v1"
+        },
+        {
+          "gameplayId": "Y1265",
+          "definitionId": "T0647"
+        },
+        {
+          "gameplayId": "Y1294",
+          "definitionId": "T0007"
+        },
+        {
+          "gameplayId": "Y1347",
+          "definitionId": "T0511.2"
+        },
+        {
+          "gameplayId": "Y1348",
+          "definitionId": "T0519"
+        },
+        {
+          "gameplayId": "Y1371",
+          "definitionId": "T0318"
+        },
+        {
+          "gameplayId": "Y1378",
+          "definitionId": "T0015"
+        },
+        {
+          "gameplayId": "Y1403",
+          "definitionId": "T0322"
+        },
+        {
+          "gameplayId": "Y1429",
+          "definitionId": "N0038"
+        },
+        {
+          "gameplayId": "Y1455",
+          "definitionId": "Y1455.v1"
+        },
+        {
+          "gameplayId": "Y1459",
+          "definitionId": "Y1459.v1"
+        },
+        {
+          "gameplayId": "Y1461",
+          "definitionId": "Y1461.v1"
+        },
+        {
+          "gameplayId": "Y1465",
+          "definitionId": "T0492"
+        },
+        {
+          "gameplayId": "Y147",
+          "definitionId": "T0306.1"
+        },
+        {
+          "gameplayId": "Y1472",
+          "definitionId": "T0317"
+        },
+        {
+          "gameplayId": "Y1491",
+          "definitionId": "T0644"
+        },
+        {
+          "gameplayId": "Y1506",
+          "definitionId": "Y1506.v1"
+        },
+        {
+          "gameplayId": "Y151",
+          "definitionId": "T0297.1"
+        },
+        {
+          "gameplayId": "Y1583",
+          "definitionId": "Y1583.v1"
+        },
+        {
+          "gameplayId": "Y1594",
+          "definitionId": "Y1594.v1"
+        },
+        {
+          "gameplayId": "Y1629",
+          "definitionId": "T0684"
+        },
+        {
+          "gameplayId": "Y1655",
+          "definitionId": "T0455"
+        },
+        {
+          "gameplayId": "Y1669",
+          "definitionId": "T0288"
+        },
+        {
+          "gameplayId": "Y1672",
+          "definitionId": "T0068"
+        },
+        {
+          "gameplayId": "Y1684",
+          "definitionId": "Y1684.v1"
+        },
+        {
+          "gameplayId": "Y30",
+          "definitionId": "T0299.1"
+        },
+        {
+          "gameplayId": "Y458",
+          "definitionId": "B02"
+        },
+        {
+          "gameplayId": "Y461",
+          "definitionId": "B05"
+        },
+        {
+          "gameplayId": "Y463",
+          "definitionId": "B07"
+        },
+        {
+          "gameplayId": "Y483",
+          "definitionId": "T0516.2"
+        },
+        {
+          "gameplayId": "Y487",
+          "definitionId": "T0005"
+        },
+        {
+          "gameplayId": "Y89",
+          "definitionId": "T0296.1"
+        }
+      ],
+      "unresolvedCombinations": []
     },
     {
       "id": "era-csv3c",
@@ -12,7 +251,204 @@
       "shortName": "CSV3C 无畏太晶",
       "eraId": "CSV3C",
       "startsOn": "2025-05-16",
-      "legalMarks": ["E", "F", "G"]
+      "legalMarks": ["E", "F", "G"],
+      "playablePrintIds": [
+        6311, 6316, 6576, 6577, 6623, 7303, 7307, 7318, 7466, 7469, 8287, 8301, 9391, 9553, 9556,
+        9827, 10212, 10217, 10329, 10355, 10415, 10425, 10426, 10428, 10710, 10954, 10963, 10964,
+        10966, 10967, 11000, 11005, 11936, 11938, 11948, 12367, 12383, 12713, 12785, 12786, 13286,
+        16129, 20142, 21732, 21845, 21849, 21850, 22146
+      ],
+      "effectiveDefinitions": [
+        {
+          "gameplayId": "P151",
+          "definitionId": "P151.v1"
+        },
+        {
+          "gameplayId": "P280.E2520",
+          "definitionId": "P280.E2520.v1"
+        },
+        {
+          "gameplayId": "P280.E2738",
+          "definitionId": "P280.E2738.v1"
+        },
+        {
+          "gameplayId": "P281.E1895",
+          "definitionId": "P281.E1895.v1"
+        },
+        {
+          "gameplayId": "P281.F0017",
+          "definitionId": "P281.F0017.v1"
+        },
+        {
+          "gameplayId": "P282",
+          "definitionId": "P282.v1"
+        },
+        {
+          "gameplayId": "P302",
+          "definitionId": "P302.v1"
+        },
+        {
+          "gameplayId": "P382",
+          "definitionId": "P382.v1"
+        },
+        {
+          "gameplayId": "P488",
+          "definitionId": "P488.v1"
+        },
+        {
+          "gameplayId": "P490",
+          "definitionId": "P490.v1"
+        },
+        {
+          "gameplayId": "P764",
+          "definitionId": "P764.v1"
+        },
+        {
+          "gameplayId": "P845",
+          "definitionId": "P845.v1"
+        },
+        {
+          "gameplayId": "Y1078",
+          "definitionId": "T0342.1"
+        },
+        {
+          "gameplayId": "Y1083",
+          "definitionId": "T0039"
+        },
+        {
+          "gameplayId": "Y1101",
+          "definitionId": "Y1101.v1"
+        },
+        {
+          "gameplayId": "Y1104",
+          "definitionId": "T0412"
+        },
+        {
+          "gameplayId": "Y1105",
+          "definitionId": "T0333.1"
+        },
+        {
+          "gameplayId": "Y1107",
+          "definitionId": "T0088"
+        },
+        {
+          "gameplayId": "Y1135",
+          "definitionId": "T0142"
+        },
+        {
+          "gameplayId": "Y1160",
+          "definitionId": "Y1160.v1"
+        },
+        {
+          "gameplayId": "Y1172",
+          "definitionId": "T0548"
+        },
+        {
+          "gameplayId": "Y1175",
+          "definitionId": "T0657"
+        },
+        {
+          "gameplayId": "Y1207",
+          "definitionId": "T0301.2"
+        },
+        {
+          "gameplayId": "Y1249",
+          "definitionId": "Y1249.v1"
+        },
+        {
+          "gameplayId": "Y1265",
+          "definitionId": "T0647"
+        },
+        {
+          "gameplayId": "Y1266",
+          "definitionId": "N0013"
+        },
+        {
+          "gameplayId": "Y1294",
+          "definitionId": "T0007"
+        },
+        {
+          "gameplayId": "Y144",
+          "definitionId": "T0313"
+        },
+        {
+          "gameplayId": "Y146",
+          "definitionId": "T0307.3"
+        },
+        {
+          "gameplayId": "Y151",
+          "definitionId": "T0297.1"
+        },
+        {
+          "gameplayId": "Y30",
+          "definitionId": "T0299.1"
+        },
+        {
+          "gameplayId": "Y459",
+          "definitionId": "B03"
+        },
+        {
+          "gameplayId": "Y460",
+          "definitionId": "B04"
+        },
+        {
+          "gameplayId": "Y461",
+          "definitionId": "B05"
+        },
+        {
+          "gameplayId": "Y485",
+          "definitionId": "T0001"
+        },
+        {
+          "gameplayId": "Y487",
+          "definitionId": "T0005"
+        },
+        {
+          "gameplayId": "Y546",
+          "definitionId": "Y546.v1"
+        },
+        {
+          "gameplayId": "Y690",
+          "definitionId": "T0329"
+        },
+        {
+          "gameplayId": "Y719",
+          "definitionId": "T0314"
+        },
+        {
+          "gameplayId": "Y788",
+          "definitionId": "T0381"
+        },
+        {
+          "gameplayId": "Y791",
+          "definitionId": "T0027"
+        },
+        {
+          "gameplayId": "Y87",
+          "definitionId": "T0308.1"
+        },
+        {
+          "gameplayId": "Y89",
+          "definitionId": "T0296.1"
+        },
+        {
+          "gameplayId": "Y894",
+          "definitionId": "Y894.v1"
+        },
+        {
+          "gameplayId": "Y900",
+          "definitionId": "T0327"
+        },
+        {
+          "gameplayId": "Y951",
+          "definitionId": "T0326"
+        },
+        {
+          "gameplayId": "Y972",
+          "definitionId": "Y972.v1"
+        }
+      ],
+      "unresolvedCombinations": []
     },
     {
       "id": "era-lugia-mew",
@@ -21,7 +457,204 @@
       "eraId": "CS6aC+CS6bC",
       "startsOn": "2024-09-20",
       "legalMarks": ["D", "E", "F"],
-      "toolsAreItems": true
+      "toolsAreItems": true,
+      "playablePrintIds": [
+        4152, 4153, 4156, 4164, 4166, 5219, 5235, 5238, 5545, 6068, 6311, 6616, 7470, 7660, 7701,
+        7921, 7932, 7933, 7969, 8002, 8008, 8016, 8253, 8272, 8297, 8301, 9181, 9391, 9413, 9553,
+        9556, 10159, 10212, 10426, 10433, 10687, 10688, 10698, 10716, 11938, 11943, 11948, 12655,
+        21732, 21734, 21843, 21845
+      ],
+      "effectiveDefinitions": [
+        {
+          "gameplayId": "P206",
+          "definitionId": "P206.v1"
+        },
+        {
+          "gameplayId": "P490",
+          "definitionId": "P490.v1"
+        },
+        {
+          "gameplayId": "P567",
+          "definitionId": "P567.v1"
+        },
+        {
+          "gameplayId": "P648",
+          "definitionId": "P648.v1"
+        },
+        {
+          "gameplayId": "P710",
+          "definitionId": "P710.v1"
+        },
+        {
+          "gameplayId": "P717",
+          "definitionId": "P717.v1"
+        },
+        {
+          "gameplayId": "P741",
+          "definitionId": "P741.v1"
+        },
+        {
+          "gameplayId": "P765",
+          "definitionId": "P765.v1"
+        },
+        {
+          "gameplayId": "P875",
+          "definitionId": "P875.v1"
+        },
+        {
+          "gameplayId": "Y1064",
+          "definitionId": "Y1064.v1"
+        },
+        {
+          "gameplayId": "Y1078",
+          "definitionId": "T0342.1"
+        },
+        {
+          "gameplayId": "Y1105",
+          "definitionId": "T0333.1"
+        },
+        {
+          "gameplayId": "Y1111",
+          "definitionId": "T0667"
+        },
+        {
+          "gameplayId": "Y1128",
+          "definitionId": "Y1128.v1"
+        },
+        {
+          "gameplayId": "Y1129",
+          "definitionId": "Y1129.v1"
+        },
+        {
+          "gameplayId": "Y1141",
+          "definitionId": "N0014"
+        },
+        {
+          "gameplayId": "Y118",
+          "definitionId": "T0298"
+        },
+        {
+          "gameplayId": "Y144",
+          "definitionId": "T0313"
+        },
+        {
+          "gameplayId": "Y151",
+          "definitionId": "T0297.1"
+        },
+        {
+          "gameplayId": "Y219",
+          "definitionId": "T0002.2"
+        },
+        {
+          "gameplayId": "Y461",
+          "definitionId": "B05"
+        },
+        {
+          "gameplayId": "Y479",
+          "definitionId": "T0324"
+        },
+        {
+          "gameplayId": "Y480",
+          "definitionId": "T0344"
+        },
+        {
+          "gameplayId": "Y481",
+          "definitionId": "T0340"
+        },
+        {
+          "gameplayId": "Y485",
+          "definitionId": "T0001"
+        },
+        {
+          "gameplayId": "Y487",
+          "definitionId": "T0005"
+        },
+        {
+          "gameplayId": "Y488",
+          "definitionId": "T0019"
+        },
+        {
+          "gameplayId": "Y490",
+          "definitionId": "N0010"
+        },
+        {
+          "gameplayId": "Y503",
+          "definitionId": "Y503.v1"
+        },
+        {
+          "gameplayId": "Y595",
+          "definitionId": "N0047"
+        },
+        {
+          "gameplayId": "Y598",
+          "definitionId": "N0009"
+        },
+        {
+          "gameplayId": "Y627",
+          "definitionId": "N0027"
+        },
+        {
+          "gameplayId": "Y717",
+          "definitionId": "Y717.v1"
+        },
+        {
+          "gameplayId": "Y792",
+          "definitionId": "T0165"
+        },
+        {
+          "gameplayId": "Y844",
+          "definitionId": "Y844.v1"
+        },
+        {
+          "gameplayId": "Y852",
+          "definitionId": "Y852.v1"
+        },
+        {
+          "gameplayId": "Y859",
+          "definitionId": "T0361"
+        },
+        {
+          "gameplayId": "Y865",
+          "definitionId": "T0062"
+        },
+        {
+          "gameplayId": "Y87",
+          "definitionId": "T0308.1"
+        },
+        {
+          "gameplayId": "Y873",
+          "definitionId": "N0011"
+        },
+        {
+          "gameplayId": "Y896",
+          "definitionId": "T0419"
+        },
+        {
+          "gameplayId": "Y900",
+          "definitionId": "T0327"
+        },
+        {
+          "gameplayId": "Y933",
+          "definitionId": "T0510"
+        },
+        {
+          "gameplayId": "Y935",
+          "definitionId": "N0002"
+        },
+        {
+          "gameplayId": "Y951",
+          "definitionId": "T0326"
+        },
+        {
+          "gameplayId": "Y956",
+          "definitionId": "T0029"
+        },
+        {
+          "gameplayId": "Y972",
+          "definitionId": "Y972.v1"
+        }
+      ],
+      "unresolvedCombinations": []
     }
   ],
   "presets": [
@@ -861,6 +1494,5 @@
         }
       ]
     }
-  ],
-  "unresolvedCombinations": []
+  ]
 }

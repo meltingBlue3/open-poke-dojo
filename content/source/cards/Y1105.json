@@ -1,31 +1,34 @@
 {
-  "formats": ["era-csv3c", "era-lugia-mew"],
   "prints": [
     {
+      "gameplayId": "Y1105",
       "printId": 10426,
       "setCode": "CS6bC",
       "collectorNumber": "123/131",
-      "text": "这张卡牌，只有将自己的1张手牌，放于放逐区后才可使用。\n\n选择放于双方场上宝可梦身上的「宝可梦道具」以及场上的「竞技场」中的1张，放于放逐区。",
-      "formats": ["era-csv3c", "era-lugia-mew"]
+      "text": "这张卡牌，只有将自己的1张手牌，放于放逐区后才可使用。\n\n选择放于双方场上宝可梦身上的「宝可梦道具」以及场上的「竞技场」中的1张，放于放逐区。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y1105",
-    "definitionId": "T0333.1",
-    "name": "放逐吸尘器",
-    "category": "trainer",
-    "subtype": "item",
-    "requires": "none",
-    "effect": [
-      {
-        "kind": "pay_lost_zone_cost",
-        "count": 1
-      },
-      {
-        "kind": "remove_field_card",
-        "targets": ["pokemon_tool", "stadium"],
-        "destination": "lost_zone"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1105",
+        "definitionId": "T0333.1",
+        "name": "放逐吸尘器",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "pay_lost_zone_cost",
+            "count": 1
+          },
+          {
+            "kind": "remove_field_card",
+            "targets": ["pokemon_tool", "stadium"],
+            "destination": "lost_zone"
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

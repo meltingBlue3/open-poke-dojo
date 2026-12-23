@@ -1,7 +1,7 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "P356",
       "printId": 17459,
       "setCode": "CSV8C",
       "collectorNumber": "082/207",
@@ -10,56 +10,60 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "P356",
-    "definitionId": "P356.v1",
-    "name": "彷徨夜灵",
-    "category": "pokemon",
-    "basic": false,
-    "stage": "stage1",
-    "evolvesFrom": "夜巡灵",
-    "hp": 90,
-    "attribute": 5,
-    "weakness": {
-      "attribute": 7,
-      "factor": 2
-    },
-    "resistance": {
-      "attribute": 6,
-      "amount": 30
-    },
-    "retreat": 2,
-    "abilities": [
-      {
-        "id": "F0070",
-        "name": "咒怨炸弹",
-        "quota": "entity",
-        "activation": {
-          "trigger": "manual",
-          "effect": [
-            {
-              "kind": "select_target",
-              "side": "opponent",
-              "zone": "board"
-            },
-            {
-              "kind": "place_counter",
-              "count": 5
-            },
-            {
-              "kind": "knock_out_source"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P356",
+        "definitionId": "P356.v1",
+        "name": "彷徨夜灵",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage1",
+        "evolvesFrom": "夜巡灵",
+        "hp": 90,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 2,
+        "abilities": [
+          {
+            "id": "F0070",
+            "name": "咒怨炸弹",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "select_target",
+                  "side": "opponent",
+                  "zone": "board"
+                },
+                {
+                  "kind": "place_counter",
+                  "count": 5
+                },
+                {
+                  "kind": "knock_out_source"
+                }
+              ]
             }
-          ]
-        }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D1766",
+            "name": "磷火",
+            "cost": [5, 5],
+            "damage": 50
+          }
+        ]
       }
-    ],
-    "attacks": [
-      {
-        "id": "D1766",
-        "name": "磷火",
-        "cost": [5, 5],
-        "damage": 50
-      }
-    ]
-  }
+    }
+  ]
 }

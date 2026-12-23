@@ -1,56 +1,59 @@
 {
-  "formats": ["standard", "era-csv3c", "era-lugia-mew"],
   "prints": [
     {
+      "gameplayId": "Y151",
       "printId": 964,
       "setCode": "CSM1cC",
       "collectorNumber": "209/151",
-      "text": "这张卡牌，只有将自己的2张手牌放于弃牌区后才可使用。\n选择自己牌库中的1张宝可梦，在给对手看过之后，加入手牌。并重洗牌库。",
-      "formats": ["standard"]
+      "text": "这张卡牌，只有将自己的2张手牌放于弃牌区后才可使用。\n选择自己牌库中的1张宝可梦，在给对手看过之后，加入手牌。并重洗牌库。"
     },
     {
+      "gameplayId": "Y151",
       "printId": 11190,
       "setCode": "CSXC",
       "collectorNumber": "008/020",
-      "text": "这张卡牌，只有将自己的2张手牌放于弃牌区后才可使用。\n选择自己牌库中的1张宝可梦，在给对手看过之后，加入手牌。并重洗牌库。",
-      "formats": ["standard"]
+      "text": "这张卡牌，只有将自己的2张手牌放于弃牌区后才可使用。\n选择自己牌库中的1张宝可梦，在给对手看过之后，加入手牌。并重洗牌库。"
     },
     {
+      "gameplayId": "Y151",
       "printId": 13610,
       "setCode": "CSVH2C",
       "collectorNumber": "044/058",
-      "text": "这张卡牌，只有将自己的2张手牌放于弃牌区后才可使用。\n选择自己牌库中的1张宝可梦，在给对手看过之后，加入手牌。并重洗牌库。",
-      "formats": ["standard"]
+      "text": "这张卡牌，只有将自己的2张手牌放于弃牌区后才可使用。\n选择自己牌库中的1张宝可梦，在给对手看过之后，加入手牌。并重洗牌库。"
     },
     {
+      "gameplayId": "Y151",
       "printId": 21732,
       "setCode": "30thC",
       "collectorNumber": "101/103",
-      "text": "只有将自己的2张手牌放于弃牌区后才可以使用这张卡牌。\n\n选择自己牌库中的1张宝可梦，在给对手看过之后加入手牌。并重洗牌库。",
-      "formats": ["era-csv3c", "era-lugia-mew"]
+      "text": "只有将自己的2张手牌放于弃牌区后才可以使用这张卡牌。\n\n选择自己牌库中的1张宝可梦，在给对手看过之后加入手牌。并重洗牌库。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y151",
-    "definitionId": "T0297.1",
-    "name": "高级球",
-    "category": "trainer",
-    "subtype": "item",
-    "requires": "deck",
-    "effect": [
-      {
-        "kind": "pay_discard_cost",
-        "count": 2
-      },
-      {
-        "kind": "search_deck",
-        "filter": "pokemon",
-        "max": 1,
-        "reveal": true
-      },
-      {
-        "kind": "shuffle_deck"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y151",
+        "definitionId": "T0297.1",
+        "name": "高级球",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "pay_discard_cost",
+            "count": 2
+          },
+          {
+            "kind": "search_deck",
+            "filter": "pokemon",
+            "max": 1,
+            "reveal": true
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

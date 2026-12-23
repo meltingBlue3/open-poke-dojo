@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { readContentJson, packageRules } from "@open-poke-dojo/cards";
+import { readContentJson } from "@open-poke-dojo/cards";
 import {
   advanceMatch,
   checkInvariants,
@@ -25,8 +25,7 @@ const candidate = readPackage(
 );
 const deck = () => [209, ...Array<number>(59).fill(1)];
 function config(A = deck(), extra: (number[] | boolean)[] = []): MatchConfig {
-  const { content, format } = candidate;
-  const rules = { ...packageRules, format };
+  const { content, rules } = candidate.profiles.standard!;
   return {
     matchId: "isolated-profile",
     decks: { A, B: deck() },
@@ -38,7 +37,7 @@ function config(A = deck(), extra: (number[] | boolean)[] = []): MatchConfig {
 test("CP24 the compiled 209 + 1 finish in six turns, five attacks and two attachments", () => {
   const cfg = config();
   let s = open(cfg);
-  expect(s.manifest.cardSetVersion).toBe(candidate.content.version);
+  expect(s.manifest.cardSetVersion).toBe(candidate.version);
   expect(Object.keys(s.instances)).toHaveLength(120);
   for (let turn = 1; turn <= 6; turn++) {
     if (turn <= 2) s = act(s, { kind: "attach", card: hand(s, s.current, 1), target: 0 });

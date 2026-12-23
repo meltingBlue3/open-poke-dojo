@@ -1,7 +1,7 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "P886",
       "printId": 17535,
       "setCode": "CSV8C",
       "collectorNumber": "158/207",
@@ -10,42 +10,46 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "P886",
-    "definitionId": "P886.v1",
-    "name": "多龙奇",
-    "category": "pokemon",
-    "basic": false,
-    "stage": "stage1",
-    "evolvesFrom": "多龙梅西亚",
-    "hp": 90,
-    "attribute": 10,
-    "weakness": null,
-    "resistance": null,
-    "retreat": 1,
-    "abilities": [
-      {
-        "id": "F0088",
-        "name": "侦察指令",
-        "quota": "entity",
-        "activation": {
-          "trigger": "manual",
-          "effect": [
-            {
-              "kind": "look_top",
-              "count": 2
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P886",
+        "definitionId": "P886.v1",
+        "name": "多龙奇",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage1",
+        "evolvesFrom": "多龙梅西亚",
+        "hp": 90,
+        "attribute": 10,
+        "weakness": null,
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0088",
+            "name": "侦察指令",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "look_top",
+                  "count": 2
+                }
+              ]
             }
-          ]
-        }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D1793",
+            "name": "龙之头击",
+            "cost": [2, 5],
+            "damage": 70
+          }
+        ]
       }
-    ],
-    "attacks": [
-      {
-        "id": "D1793",
-        "name": "龙之头击",
-        "cost": [2, 5],
-        "damage": 70
-      }
-    ]
-  }
+    }
+  ]
 }

@@ -47,8 +47,8 @@ test("Batch A contains exactly the requested twenty-eight prints under nineteen 
     17553, 17797, 20713, 20715, 20721, 20727, 20728, 21837, 21846, 21850, 21851, 22156, 22167,
     23329,
   ];
-  expect(Object.keys(batch.catalog).map(Number)).toEqual(ids);
-  const cards = Object.values(batch.content.definitions);
+  expect(Object.keys(batch.profiles.standard!.catalog).map(Number)).toEqual(ids);
+  const cards = Object.values(batch.profiles.standard!.content.definitions);
   expect(cards.filter((d) => d.category === "energy")).toHaveLength(3);
   expect(cards.filter((d) => d.category === "trainer" && d.subtype === "item")).toHaveLength(10);
   expect(cards.filter((d) => d.category === "trainer" && d.subtype === "supporter")).toHaveLength(
@@ -64,13 +64,18 @@ test("Batch A contains exactly the requested twenty-eight prints under nineteen 
     ["Y1472", [17797, 20721]],
   ] as const) {
     for (const id of prints)
-      expect(lookup(batch.content, id)).toBe(batch.content.definitions[identity]);
+      expect(lookup(batch.profiles.standard!.content, id)).toBe(
+        batch.profiles.standard!.content.definitions[identity],
+      );
   }
-  expect(lookup(batch.content, 9432)).toMatchObject({ gameplayId: "Y487", definitionId: "T0005" });
-  expect(lookup(batch.content, 629).definitionId).toBe("T0296.1");
-  expect(lookup(batch.content, 964).definitionId).toBe("T0297.1");
-  expect(batch.catalog[20713]?.ruleTags).toContain("ancient");
-  expect(batch.catalog[20727]?.ruleTags).toContain("future");
+  expect(lookup(batch.profiles.standard!.content, 9432)).toMatchObject({
+    gameplayId: "Y487",
+    definitionId: "T0005",
+  });
+  expect(lookup(batch.profiles.standard!.content, 629).definitionId).toBe("T0296.1");
+  expect(lookup(batch.profiles.standard!.content, 964).definitionId).toBe("T0297.1");
+  expect(batch.profiles.standard!.catalog[20713]?.ruleTags).toContain("ancient");
+  expect(batch.profiles.standard!.catalog[20727]?.ruleTags).toContain("future");
 });
 
 function revealed(s: S, expected: number[]) {
@@ -95,7 +100,9 @@ test.each([
     const s = resume(attach(start([basic, id, 16129]), id));
     expect(energyUnits(s, s.players.A.active!)).toEqual([[attribute]]);
     expect(legalActions(s, "A").some((a) => a.kind === "attach")).toBe(false);
-    expect(validateDeck([basic, ...Array<number>(59).fill(id)], pool.content, rules)).toBe(true);
+    expect(
+      validateDeck([basic, ...Array<number>(59).fill(id)], pool.profiles.standard!.content, rules),
+    ).toBe(true);
   },
 );
 
@@ -105,8 +112,12 @@ test("copy limits span reprints, and Secret Box is an ACE SPEC", () => {
     [13312, 16992, 22167, 22167, 22167],
     [17553, 17553],
   ]) {
-    expect(validateDeck(deck([basic, ...copies.slice(1)]), pool.content, rules)).toBe(true);
-    expect(validateDeck(deck([basic, ...copies]), pool.content, rules)).toBe(false);
+    expect(
+      validateDeck(deck([basic, ...copies.slice(1)]), pool.profiles.standard!.content, rules),
+    ).toBe(true);
+    expect(validateDeck(deck([basic, ...copies]), pool.profiles.standard!.content, rules)).toBe(
+      false,
+    );
   }
 });
 
@@ -147,7 +158,7 @@ test.each([
 ])(
   "search $id resolves a single reveal and shuffle across all chosen categories",
   ({ id, paid, picks }) => {
-    const supporter = batch.catalog[id]!.subtype === "supporter";
+    const supporter = batch.profiles.standard!.catalog[id]!.subtype === "supporter";
     const tail = [
       first,
       second,

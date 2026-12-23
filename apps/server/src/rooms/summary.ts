@@ -1,8 +1,10 @@
+import { visibleFaces } from "./faces.js";
 import { lookup, readMatch, type MatchState, type SeatId } from "@open-poke-dojo/engine";
 import {
   MatchResultSummarySchema,
   type MatchResultSummary,
   type ReplayTurnSummary,
+  type PublicCardFaces,
 } from "@open-poke-dojo/protocol";
 import type { MatchSummary, matchPresentationEvents } from "@open-poke-dojo/database";
 export type PublicEvent = typeof matchPresentationEvents.$inferInsert;
@@ -30,6 +32,7 @@ export function result(
   events: PublicEvent[],
   winner: MatchResultSummary["winner"],
   reason: string,
+  frozenFaces: PublicCardFaces,
 ) {
   const prizes = (seat: SeatId) => s.players[seat].prizes.filter((p) => !p.card).length;
   const stats = {
@@ -50,18 +53,15 @@ export function result(
         if (card.category === "trainer" && card.subtype === "supporter") stats.supportersPlayed++;
       }
   }
-  return {
+  const summary = MatchResultSummarySchema.parse({
+    matchId: s.config.matchId,
     winner,
-    reason,
-    summary: MatchResultSummarySchema.parse({
-      matchId: s.config.matchId,
-      winner,
-      prizeScore: { A: prizes("A"), B: prizes("B") },
-      stats,
-      keyCardPrintIds: [...keys].slice(0, 3),
-      timeline: timeline(events),
-    }),
-  };
+    prizeScore: { A: prizes("A"), B: prizes("B") },
+    stats,
+    keyCardPrintIds: [...keys].slice(0, 3),
+    timeline: timeline(events),
+  });
+  return { winner, reason, summary, faces: visibleFaces(frozenFaces, summary) };
 }
 import { fail } from "../sessions/failure.js";
 export function seatFor(r: MatchSummary, user: string, mirrorSeat?: SeatId) {

@@ -1,52 +1,56 @@
 {
-  "formats": ["standard", "era-csv3c"],
   "prints": [
     {
+      "gameplayId": "Y1294",
       "printId": 13312,
       "setCode": "CSV3C",
       "collectorNumber": "149/130",
-      "text": "双方玩家，各将自己所有的手牌反面朝上重洗，放回牌库下方。然后，各从牌库上方抽取与自己剩余奖赏卡张数相同数量的卡牌。",
-      "formats": ["standard"]
+      "text": "双方玩家，各将自己所有的手牌反面朝上重洗，放回牌库下方。然后，各从牌库上方抽取与自己剩余奖赏卡张数相同数量的卡牌。"
     },
     {
+      "gameplayId": "Y1294",
       "printId": 16992,
       "setCode": "PROMOSVEVENT01",
       "collectorNumber": "154/SV-P",
-      "text": "双方玩家，各将自己所有的手牌反面朝上重洗，放回牌库下方。然后，各从牌库上方抽取与自己剩余奖赏卡张数相同数量的卡牌。",
-      "formats": ["standard"]
+      "text": "双方玩家，各将自己所有的手牌反面朝上重洗，放回牌库下方。然后，各从牌库上方抽取与自己剩余奖赏卡张数相同数量的卡牌。"
     },
     {
+      "gameplayId": "Y1294",
       "printId": 22167,
       "setCode": "CSVH6aC",
       "collectorNumber": "020/023",
-      "text": "双方玩家，各将自己所有的手牌反面朝上重洗，放回牌库下方。然后，各从牌库上方抽取与自己剩余奖赏卡张数相同数量的卡牌。",
-      "formats": ["standard"]
+      "text": "双方玩家，各将自己所有的手牌反面朝上重洗，放回牌库下方。然后，各从牌库上方抽取与自己剩余奖赏卡张数相同数量的卡牌。"
     },
     {
+      "gameplayId": "Y1294",
       "printId": 13286,
       "setCode": "CSV3C",
       "collectorNumber": "123/130",
       "text": "双方玩家，各将自己所有的手牌反面朝上重洗，放回牌库下方。然后，各从牌库上方抽取与自己剩余奖赏卡张数相同数量的卡牌。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y1294",
-    "definitionId": "T0007",
-    "name": "奇树",
-    "category": "trainer",
-    "subtype": "supporter",
-    "requires": "either_hand",
-    "effect": [
-      {
-        "kind": "return_hand",
-        "side": "both",
-        "destination": "bottom"
-      },
-      {
-        "kind": "draw_cards",
-        "side": "both",
-        "count": "remaining_prizes"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1294",
+        "definitionId": "T0007",
+        "name": "奇树",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "either_hand",
+        "effect": [
+          {
+            "kind": "return_hand",
+            "side": "both",
+            "destination": "bottom"
+          },
+          {
+            "kind": "draw_cards",
+            "side": "both",
+            "count": "remaining_prizes"
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

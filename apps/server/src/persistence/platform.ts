@@ -13,8 +13,8 @@ import {
   type DojoDatabase,
 } from "@open-poke-dojo/database";
 import * as P from "@open-poke-dojo/protocol";
-import type { ContentProvider } from "../content.js";
-import { standardRuleset, validateDeckForFormat } from "@open-poke-dojo/rules";
+import { publicFormat, requireProfile, type ContentProvider } from "../content.js";
+import { validateDeckForFormat } from "@open-poke-dojo/rules";
 import { fail, profile, type Identity, type Presence } from "../sessions/auth.js";
 function record({
   id,
@@ -46,13 +46,25 @@ function request({
   return P.FriendRequestSchema.parse({ id, from, to, status });
 }
 export function platform({ db }: DojoDatabase, presence: Presence, provider: ContentProvider) {
-  const { catalog, content } = provider;
+  const { catalog } = provider;
+  const knownPrintIds = new Set<number>(
+    Object.values(provider.profiles).flatMap((p) => Object.keys(p.content.prints).map(Number)),
+  );
   const { catalogNamespace, contentVersion } = catalog;
   const scope = { catalogNamespace, contentVersion };
-  const validate = ({ cards, format }: Pick<P.DeckRecord, "cards" | "format">) =>
-    P.ValidateDeckResponseSchema.parse(
-      validateDeckForFormat(cards, content, standardRuleset, format),
-    );
+  const validate = ({ cards, format }: Pick<P.DeckRecord, "cards" | "format">) => {
+    const { content, rules } = requireProfile(provider, format);
+    const result = validateDeckForFormat(cards, content, rules, format);
+    // Only the selected profile can supply card rules; classify missing print IDs separately.
+    return P.ValidateDeckResponseSchema.parse({
+      ...result,
+      missingCards: result.missingCards.filter((id) => !knownPrintIds.has(id)),
+      formatViolations: [
+        ...result.formatViolations,
+        ...result.missingCards.filter((id) => knownPrintIds.has(id)),
+      ],
+    });
+  };
   const mine = (user: string) =>
     and(
       eq(decks.catalogNamespace, catalogNamespace),
@@ -61,30 +73,21 @@ export function platform({ db }: DojoDatabase, presence: Presence, provider: Con
     );
   const owned = (user: string, id: string) => and(mine(user), eq(decks.id, id));
   function importCards(code: string, format: P.Format) {
+    const { catalog: faces } = requireProfile(provider, format);
     try {
       if (code.startsWith("OPD2-")) {
         const share = P.decodeDeckShare(code);
         if (
           share.catalogNamespace !== catalogNamespace ||
           share.contentVersion !== contentVersion ||
-          share.format !== format
+          share.format !== format ||
+          share.cards.some((c) => !faces[c.printId])
         )
           fail();
         return share.cards;
       }
-      if (isDeckList(code)) return parseDeckList(code, catalog.cards, format).cards;
-      if (!provider.legacyImport) fail();
-      if (code.startsWith("OPD1-")) return provider.legacyImport(code);
-      if (code.startsWith("{") || code.startsWith("[")) {
-        const parsed = JSON.parse(code);
-        return P.ValidateDeckRequestSchema.shape.cards.parse(
-          Array.isArray(parsed) ? parsed : parsed.cards,
-        );
-      }
-      return code.split(/[,;\n]+/).map((line) => {
-        const m = /^\s*(\d+)\s*x\s*(\d+)\s*$/i.exec(line) ?? fail();
-        return { printId: Number(m[1]), count: Number(m[2]) };
-      });
+      if (isDeckList(code)) return parseDeckList(code, faces, format).cards;
+      fail();
     } catch {
       fail();
     }
@@ -115,6 +118,7 @@ export function platform({ db }: DojoDatabase, presence: Presence, provider: Con
   }
   return {
     catalog,
+    catalogForFormat: (format: P.Format) => publicFormat(provider, format),
     validate,
     importCards,
     deck,
@@ -143,11 +147,8 @@ export function platform({ db }: DojoDatabase, presence: Presence, provider: Con
       input: Pick<P.DeckRecord, "cards" | "format" | "name">,
       edit?: { id: string; expectedRevision: number },
     ) {
-      if (
-        !catalog.formats.includes(input.format) ||
-        input.cards.some((c) => !content.prints[c.printId])
-      )
-        fail();
+      const { content } = requireProfile(provider, input.format);
+      if (input.cards.some((c) => !content.prints[c.printId])) fail();
       const [d] = edit
         ? await db
             .update(decks)
@@ -196,8 +197,8 @@ export function platform({ db }: DojoDatabase, presence: Presence, provider: Con
     async playable(u: Identity, id: string, format: P.Format, expectedRevision?: number) {
       const d = await deck(u.userId, id);
       if (expectedRevision !== undefined && expectedRevision !== d.revision) fail(409);
-      if (!catalog.formats.includes(format) || !validate({ cards: d.cards, format }).legal) fail();
-      return { user: u, deck: { ...d, format } };
+      if (d.format !== format || !validate(d).legal) fail();
+      return { user: u, deck: d };
     },
     async requests(id: string) {
       return (

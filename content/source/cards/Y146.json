@@ -1,30 +1,34 @@
 {
-  "formats": ["era-csv3c"],
   "prints": [
     {
+      "gameplayId": "Y146",
       "printId": 20142,
       "setCode": "CSV10C",
       "collectorNumber": "191/222",
       "text": "选择自己弃牌区中最多5张基本能量，在给对手看过之后放回牌库并重洗牌库。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y146",
-    "definitionId": "T0307.3",
-    "name": "能量再利用",
-    "category": "trainer",
-    "subtype": "item",
-    "requires": "none",
-    "effect": [
-      {
-        "kind": "recover_discard",
-        "filters": ["basic_energy"],
-        "max": 5,
-        "destination": "deck"
-      },
-      {
-        "kind": "shuffle_deck"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y146",
+        "definitionId": "T0307.3",
+        "name": "能量再利用",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "recover_discard",
+            "filters": ["basic_energy"],
+            "max": 5,
+            "destination": "deck"
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

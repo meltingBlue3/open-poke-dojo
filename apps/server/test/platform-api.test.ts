@@ -10,7 +10,7 @@ it("authenticates trainers without preset decks, persists profile, decks and fri
     const url = await server.listen(0),
       publicApi = api(server);
     expect(await publicApi("health")).toEqual({ ok: true, driver: "pglite" });
-    expect((await publicApi("catalog")).presets).toEqual([]);
+    expect(await publicApi("catalog")).not.toHaveProperty("presets");
     await publicApi("auth/me", undefined, "GET", 401);
     const credentials = { email: "test@dojo.example", password: "sample-password" };
     const user = await publicApi("auth/register", credentials, "POST", 201);
@@ -46,13 +46,9 @@ it("authenticates trainers without preset decks, persists profile, decks and fri
     });
     const { cards, format } = PRESET_DECKS[0]!;
     expect((await request("decks/validate", { cards, format })).legal).toBe(true);
-    expect(await request("decks/import", { code: "2 x 3", format })).toEqual({
-      format,
-      cards: [{ printId: 2, count: 3 }],
-    });
-    expect((await request("decks/import", { code: JSON.stringify(cards), format })).cards).toEqual(
-      cards,
-    );
+    // Only a scoped share or a supported printed decklist can be imported.
+    await request("decks/import", { code: "2 x 3", format }, "POST", 400);
+    await request("decks/import", { code: JSON.stringify(cards), format }, "POST", 400);
     const deck = await seedDeck(request, PRESET_DECKS[0]!);
     const secondDeck = await seedDeck(request, PRESET_DECKS[1]!);
     const patch = {

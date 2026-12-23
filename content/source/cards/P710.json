@@ -1,7 +1,7 @@
 {
-  "formats": ["era-lugia-mew"],
   "prints": [
     {
+      "gameplayId": "P710",
       "printId": 7660,
       "setCode": "CS4aC",
       "collectorNumber": "071/132",
@@ -10,52 +10,56 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "P710",
-    "definitionId": "P710.v1",
-    "name": "南瓜精",
-    "category": "pokemon",
-    "basic": true,
-    "stage": "basic",
-    "hp": 60,
-    "attribute": 5,
-    "weakness": {
-      "attribute": 7,
-      "factor": 2
-    },
-    "resistance": {
-      "attribute": 6,
-      "amount": 30
-    },
-    "retreat": 2,
-    "abilities": [
-      {
-        "id": "F0365",
-        "name": "南瓜洞穴",
-        "activation": {
-          "trigger": "hand_to_bench",
-          "effect": [
-            {
-              "kind": "optional",
-              "nodes": [
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P710",
+        "definitionId": "P710.v1",
+        "name": "南瓜精",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 60,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 2,
+        "abilities": [
+          {
+            "id": "F0365",
+            "name": "南瓜洞穴",
+            "activation": {
+              "trigger": "hand_to_bench",
+              "effect": [
                 {
-                  "kind": "remove_field_card",
-                  "targets": ["stadium"],
-                  "destination": "discard"
+                  "kind": "optional",
+                  "nodes": [
+                    {
+                      "kind": "remove_field_card",
+                      "targets": ["stadium"],
+                      "destination": "discard"
+                    }
+                  ]
                 }
               ]
             }
-          ]
-        }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D0932",
+            "name": "踩",
+            "cost": [11, 11],
+            "damage": 20
+          }
+        ]
       }
-    ],
-    "attacks": [
-      {
-        "id": "D0932",
-        "name": "踩",
-        "cost": [11, 11],
-        "damage": 20
-      }
-    ]
-  }
+    }
+  ]
 }

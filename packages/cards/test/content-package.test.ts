@@ -15,7 +15,11 @@ const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("he
 test("special Energy print text is client-safe display data, separate from the executable rule", () => {
   const input = source();
   const special = {
-    prints: [{ printId: 12345, text: "附着后提供1个火能量，火属性宿主的最大HP增加20点。" }],
+    print: {
+      printId: 12345,
+      gameplayId: "heat_test",
+      text: "附着后提供1个火能量，火属性宿主的最大HP增加20点。",
+    },
     definition: {
       category: "energy",
       basic: false,
@@ -26,31 +30,41 @@ test("special Energy print text is client-safe display data, separate from the e
       hpBonus: 20,
     },
   };
-  input.cards.push(special);
+  input.prints.push(special.print);
+  input.revisions.push({ definition: special.definition });
+  input.formats[0].playablePrintIds.push(special.print.printId);
+  input.formats[0].effectiveDefinitions.push({
+    gameplayId: "heat_test",
+    definitionId: "heat_test.v1",
+  });
   const loaded = readPackage(buildPackage(input, sha), sha);
-  expect(loaded.catalog[12345]).toMatchObject({
-    energyText: special.prints[0]!.text,
+  expect(loaded.profiles.standard!.catalog[12345]).toMatchObject({
+    energyText: special.print.text,
     attribute: 2,
   });
-  expect(loaded.catalog[12345]).not.toHaveProperty("energyProfile");
-  expect(loaded.catalog[1]).not.toHaveProperty("energyText");
-  expect(loaded.catalog[881]).not.toHaveProperty("energyText");
+  expect(loaded.profiles.standard!.catalog[12345]).not.toHaveProperty("energyProfile");
+  expect(loaded.profiles.standard!.catalog[1]).not.toHaveProperty("energyText");
+  expect(loaded.profiles.standard!.catalog[881]).not.toHaveProperty("energyText");
 });
 test("a Git package supports multiple prints and slots with no parallel rule metadata", () => {
   const input = source();
-  const mon = input.cards[1];
-  mon.prints.push({ printId: 900 });
+  const mon = input.revisions[1];
+  input.prints.push({ printId: 900, gameplayId: "eevee" });
+  input.formats[0].playablePrintIds.push(900);
   mon.definition.attacks.push({ id: "another", name: "第二招", cost: [1, 1], damage: 50 });
   mon.definition.abilities.push({ id: "one", name: "回复", mechanic: "heal" });
   const bytes = buildPackage(input, sha);
   const { sha256, ...body } = JSON.parse(Buffer.from(bytes).toString());
   expect(sha256).toBe(sha(canonicalBytes(body)));
   const loaded = readPackage(bytes, sha);
-  expect(loaded.content.prints[900]!.gameplayId).toBe("eevee");
-  expect(loaded.catalog[900]!.attacksSummary).toHaveLength(2);
-  expect(loaded.catalog[209]!.abilitiesSummary[0]!.id).toBe("one");
-  expect(Object.isFrozen(loaded.content.definitions.eevee)).toBe(true);
-  input.cards.reverse();
+  expect(loaded.profiles.standard!.content.prints[900]!.gameplayId).toBe("eevee");
+  expect(loaded.profiles.standard!.catalog[900]!.attacksSummary).toHaveLength(2);
+  expect(loaded.profiles.standard!.catalog[209]!.abilitiesSummary[0]!.id).toBe("one");
+  expect(Object.isFrozen(loaded.profiles.standard!.content.definitions.eevee)).toBe(true);
+  input.prints.reverse();
+  input.revisions.reverse();
+  input.formats[0].playablePrintIds.reverse();
+  input.formats[0].effectiveDefinitions.reverse();
   expect(buildPackage(input, sha)).toEqual(bytes);
   expect(() =>
     readPackage(canonicalBytes({ ...body, sha256, version: "different" }), sha),
@@ -58,12 +72,13 @@ test("a Git package supports multiple prints and slots with no parallel rule met
 });
 test("invalid declarations, references and unhandled effects fail the build", () => {
   for (const edit of [
-    (x: ReturnType<typeof source>) => x.cards.push(x.cards[0]),
+    (x: ReturnType<typeof source>) => x.revisions.push(x.revisions[0]),
     (x: ReturnType<typeof source>) =>
-      x.cards[1].definition.attacks.push(x.cards[1].definition.attacks[0]),
-    (x: ReturnType<typeof source>) => x.cards[2].definition.effect.reverse(),
-    (x: ReturnType<typeof source>) => x.cards[2].definition.effect.push({ kind: "guess" }),
-    (x: ReturnType<typeof source>) => x.unresolvedCombinations.push(["D0033", "missing"]),
+      x.revisions[1].definition.attacks.push(x.revisions[1].definition.attacks[0]),
+    (x: ReturnType<typeof source>) => x.revisions[2].definition.effect.reverse(),
+    (x: ReturnType<typeof source>) => x.revisions[2].definition.effect.push({ kind: "guess" }),
+    (x: ReturnType<typeof source>) =>
+      x.formats[0].unresolvedCombinations.push(["D0033", "missing"]),
     (x: ReturnType<typeof source>) => (x.presets[0].cards[0].count = 2),
     (x: ReturnType<typeof source>) => (x.version = "verification"),
   ]) {
@@ -75,11 +90,13 @@ test("invalid declarations, references and unhandled effects fail the build", ()
 
 test("a prize-based discount references a native attack of this form", () => {
   const input = source();
-  const mon = input.cards[1].definition;
+  const mon = input.revisions[1].definition;
   mon.abilities.push({ id: "discount", name: "减费", reduceColorlessByOpponentPrizes: "unknown" });
   expect(() => buildPackage(input, sha)).toThrow(/INVALID_RULE/);
   mon.abilities[0].reduceColorlessByOpponentPrizes = mon.attacks[0].id;
-  expect(readPackage(buildPackage(input, sha), sha).content.definitions.eevee).toBeDefined();
+  expect(
+    readPackage(buildPackage(input, sha), sha).profiles.standard!.content.definitions.eevee,
+  ).toBeDefined();
 });
 
 test("active effects require a supported trigger, explicit usage and bounded work without nested costs", () => {
@@ -112,13 +129,13 @@ test("active effects require a supported trigger, explicit usage and bounded wor
   ]) {
     const input = source();
     const ability = { ...valid, ...fields };
-    input.cards[1].definition.abilities.push(
+    input.revisions[1].definition.abilities.push(
       ability.quota ? ability : { id: valid.id, name: valid.name, activation },
     );
     expect(() => buildPackage(input, sha)).toThrow();
   }
   const input = source();
-  input.cards[1].definition.abilities.push(valid);
+  input.revisions[1].definition.abilities.push(valid);
   expect(() => readPackage(buildPackage(input, sha), sha)).not.toThrow();
 });
 
@@ -141,7 +158,7 @@ test("rejects ambiguous private limits, invalid discard filters, and impossible 
     { kind: "return_hand", destination: "top" },
   ]) {
     const input = source();
-    input.cards[2].definition.effect = [node];
+    input.revisions[2].definition.effect = [node];
     expect(() => buildPackage(input, sha)).toThrow();
   }
 });
@@ -164,8 +181,8 @@ test("expansion is bounded for trainer text, attacks and grants, including empty
   ];
   for (const effect of nodes) {
     const input = source();
-    const attack = input.cards[1].definition.attacks[0];
-    const trainer = input.cards[2].definition;
+    const attack = input.revisions[1].definition.attacks[0];
+    const trainer = input.revisions[2].definition;
     trainer.effect.push(effect);
     expect(() => buildPackage(input, sha)).toThrow(/EFFECT_LIMIT/);
     trainer.effect.pop();
@@ -176,7 +193,7 @@ test("expansion is bounded for trainer text, attacks and grants, including empty
     expect(() => buildPackage(input, sha)).toThrow(/EFFECT_LIMIT/);
   }
   const ok = source();
-  ok.cards[2].definition.effect.push({
+  ok.revisions[2].definition.effect.push({
     kind: "repeat",
     count: 2,
     nodes: [{ kind: "coins", count: 2 }],
@@ -186,68 +203,65 @@ test("expansion is bounded for trainer text, attacks and grants, including empty
 
 test("a rehashed file cannot bypass rule checks and printing a grant needs no second slot list", () => {
   const input = source();
-  const tool = input.cards[2].definition;
+  const tool = input.revisions[2].definition;
   tool.subtype = "pokemon_tool";
   tool.grant = { id: "power", name: "回复", mechanic: "heal", powerKind: "vstar" };
   tool.grantedAttacks = [{ id: "bonus", name: "借用", cost: [1], damage: 30 }];
   const bytes = buildPackage(input, sha);
   const pkg = readPackage(bytes, sha);
-  expect(pkg.catalog[881]!.abilitiesSummary.map((x) => x.id)).toEqual(["power"]);
-  expect(pkg.catalog[881]!.attacksSummary.map((x) => x.id)).toEqual(["bonus"]);
+  expect(pkg.profiles.standard!.catalog[881]!.abilitiesSummary.map((x) => x.id)).toEqual(["power"]);
+  expect(pkg.profiles.standard!.catalog[881]!.attacksSummary.map((x) => x.id)).toEqual(["bonus"]);
   tool.grantedAttacks[0].id = "power";
-  const body = { ...input, schemaVersion: 1 };
+  const body = { ...input, schemaVersion: 2 };
   const bad = canonicalBytes({ ...body, sha256: sha(canonicalBytes(body)) });
   expect(() => readPackage(bad, sha)).toThrow(/INVALID_RULE/);
   expect(() => buildPackage(input, sha)).toThrow(/INVALID_RULE/);
 });
 
-test("multi-format package supports historical era metadata, card/print format inheritance and CSVE1C basic energy fallbacks", () => {
+test("multi-format package resolves explicit print memberships and CSVE1C basic energy fallbacks", () => {
   const input = source();
-  delete input.format;
   input.version = "multi-era-1";
-  input.formats = [
-    { id: "standard", name: "当前标准", shortName: "标准", legalMarks: ["H", "I", "J"] },
-    {
-      id: "era-csv3c",
-      name: "无畏太晶 (CSV3C)",
-      shortName: "CSV3C 无畏太晶",
-      eraId: "CSV3C",
-      startsOn: "2025-05-16",
-      legalMarks: ["E", "F", "G"],
-    },
-  ];
-  // Card 0 (grass energy) has no explicit formats -> inherits all package formats
-  input.cards[0].prints[0].setCode = "30thDC";
-  input.cards[0].prints[0].collectorNumber = "GRA";
-  // Card 1 (eevee) is available in both formats, with a second print only in era-csv3c
-  input.cards[1].formats = ["standard", "era-csv3c"];
-  input.cards[1].prints.push({ printId: 901, formats: ["era-csv3c"] });
-  // Card 2 (ultra ball) only in era-csv3c
-  input.cards[2].formats = ["era-csv3c"];
-  input.cards.push(
-    {
-      prints: [{ printId: 3001, setCode: "CSVL2C", collectorNumber: "PSY" }],
-      definition: {
-        gameplayId: "psychic",
-        definitionId: "B05",
-        category: "energy",
-        name: "基本超能量",
-        basic: true,
-        provides: [5],
-      },
-    },
-    {
-      prints: [{ printId: 3002, setCode: "CS1DC", collectorNumber: "WAT" }],
-      definition: {
-        gameplayId: "water",
-        definitionId: "B03",
-        category: "energy",
-        name: "基本水能量",
-        basic: true,
-        provides: [3],
-      },
-    },
+  const std = input.formats[0];
+  const historical = {
+    ...structuredClone(std),
+    id: "era-csv3c",
+    name: "无畏太晶 (CSV3C)",
+    shortName: "CSV3C 无畏太晶",
+    eraId: "CSV3C",
+    startsOn: "2025-05-16",
+    legalMarks: ["E", "F", "G"],
+  };
+  std.name = "当前标准";
+  std.legalMarks = ["H", "I", "J"];
+  std.playablePrintIds = [1, 209];
+  std.effectiveDefinitions = std.effectiveDefinitions.filter(
+    (r: { gameplayId: string }) => r.gameplayId !== "ball",
   );
+  input.formats.push(historical);
+  input.prints[0].setCode = "30thDC";
+  input.prints[0].collectorNumber = "GRA";
+  input.prints.push({ printId: 901, gameplayId: "eevee" });
+  historical.playablePrintIds.push(901);
+  for (const [printId, setCode, collectorNumber, gameplayId, definitionId, name, attribute] of [
+    [3001, "CSVL2C", "PSY", "psychic", "B05", "基本超能量", 5],
+    [3002, "CS1DC", "WAT", "water", "B03", "基本水能量", 3],
+  ] as const) {
+    input.prints.push({ printId, setCode, collectorNumber, gameplayId });
+    input.revisions.push({
+      definition: {
+        gameplayId,
+        definitionId,
+        name,
+        category: "energy",
+        basic: true,
+        provides: [attribute],
+      },
+    });
+    for (const profile of input.formats) {
+      profile.playablePrintIds.push(printId);
+      profile.effectiveDefinitions.push({ gameplayId, definitionId });
+    }
+  }
   input.presets = [
     {
       id: "std-plain",
@@ -281,14 +295,18 @@ test("multi-format package supports historical era metadata, card/print format i
     startsOn: "2025-05-16",
     legalMarks: ["E", "F", "G"],
   });
-  expect(pkg.content.prints[1]!.formats).toEqual(["standard", "era-csv3c"]);
-  expect(pkg.content.prints[209]!.formats).toEqual(["standard", "era-csv3c"]);
-  expect(pkg.content.prints[901]!.formats).toEqual(["era-csv3c"]);
-  expect(pkg.content.prints[881]!.formats).toEqual(["era-csv3c"]);
+  for (const f of pkg.formats) {
+    expect(pkg.profiles[f]!.content.prints[1]!.formats).toEqual([f]);
+    expect(pkg.profiles[f]!.content.prints[209]!.formats).toEqual([f]);
+  }
+  for (const id of [901, 881]) {
+    expect(pkg.profiles["era-csv3c"]!.content.prints[id]!.formats).toEqual(["era-csv3c"]);
+    expect(pkg.profiles.standard!.content.prints[id]).toBeUndefined();
+  }
 
   const parsed = parseDeckList(
     "2 基本草能量 CSVE1C GRA\n3 基本超能量 CSVE1C PSY\n1 基本水能量 CSVE1C WAT",
-    pkg.catalog,
+    pkg.profiles["era-csv3c"]!.catalog,
     "era-csv3c",
   );
   expect(parsed.cards).toEqual([
@@ -302,10 +320,9 @@ test("multi-format package supports historical era metadata, card/print format i
   for (const edit of [
     (x: ReturnType<typeof source>) => {
       delete x.formats;
-      delete x.format;
     },
     (x: ReturnType<typeof source>) => x.formats.push(x.formats[0]),
-    (x: ReturnType<typeof source>) => (x.cards[2].formats = ["unknown-era"]),
+    (x: ReturnType<typeof source>) => x.formats[0].playablePrintIds.push(99999),
     (x: ReturnType<typeof source>) => (x.presets[0].cards[0].printId = 901),
     (x: ReturnType<typeof source>) => (x.formats[0].id = "all"),
   ]) {

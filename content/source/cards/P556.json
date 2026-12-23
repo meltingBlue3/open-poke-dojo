@@ -1,7 +1,7 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "P556",
       "printId": 19959,
       "setCode": "CSV10C",
       "collectorNumber": "008/222",
@@ -11,47 +11,51 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "P556",
-    "definitionId": "P556.v1",
-    "name": "沙铃仙人掌",
-    "category": "pokemon",
-    "basic": true,
-    "stage": "basic",
-    "hp": 110,
-    "attribute": 1,
-    "weakness": {
-      "attribute": 2,
-      "factor": 2
-    },
-    "resistance": null,
-    "retreat": 2,
-    "abilities": [
-      {
-        "id": "F0287",
-        "name": "炸裂针刺",
-        "knockoutCounters": 6
-      }
-    ],
-    "attacks": [
-      {
-        "id": "E1241",
-        "name": "穷追不舍",
-        "cost": [11],
-        "damage": 20,
-        "a5Effect": [
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P556",
+        "definitionId": "P556.v1",
+        "name": "沙铃仙人掌",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 110,
+        "attribute": 1,
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [
           {
-            "kind": "modifier",
-            "side": "opponent",
-            "modifier": {
-              "kind": "cannot_retreat",
-              "scope": "entity",
-              "duration": "until_end_of_opponent_next_turn",
-              "value": 1
-            }
+            "id": "F0287",
+            "name": "炸裂针刺",
+            "knockoutCounters": 6
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E1241",
+            "name": "穷追不舍",
+            "cost": [11],
+            "damage": 20,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_retreat",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
           }
         ]
       }
-    ]
-  }
+    }
+  ]
 }

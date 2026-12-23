@@ -1,7 +1,7 @@
 {
-  "formats": ["era-csv3c"],
   "prints": [
     {
+      "gameplayId": "Y546",
       "printId": 7318,
       "setCode": "CSDC",
       "collectorNumber": "017/024",
@@ -12,56 +12,60 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "Y546",
-    "definitionId": "Y546.v1",
-    "name": "苍响V",
-    "category": "pokemon",
-    "ruleTags": ["V"],
-    "prizes": 2,
-    "basic": true,
-    "stage": "basic",
-    "hp": 220,
-    "attribute": 5,
-    "weakness": {
-      "attribute": 8,
-      "factor": 2
-    },
-    "resistance": null,
-    "retreat": 2,
-    "abilities": [
-      {
-        "id": "F0617",
-        "name": "剑之咆哮",
-        "quota": "entity",
-        "activation": {
-          "trigger": "manual",
-          "endTurn": true,
-          "effect": [
-            {
-              "kind": "attach_deck_energy",
-              "max": 1,
-              "attribute": 5
-            },
-            {
-              "kind": "shuffle_deck"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y546",
+        "definitionId": "Y546.v1",
+        "name": "苍响V",
+        "category": "pokemon",
+        "ruleTags": ["V"],
+        "prizes": 2,
+        "basic": true,
+        "stage": "basic",
+        "hp": 220,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 8,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [
+          {
+            "id": "F0617",
+            "name": "剑之咆哮",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "endTurn": true,
+              "effect": [
+                {
+                  "kind": "attach_deck_energy",
+                  "max": 1,
+                  "attribute": 5
+                },
+                {
+                  "kind": "shuffle_deck"
+                }
+              ]
             }
-          ]
-        }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E4439",
+            "name": "风暴之刃",
+            "cost": [11, 11, 11],
+            "damage": 60,
+            "damageBonus": {
+              "kind": "self_energy",
+              "attribute": 5,
+              "per": 30
+            }
+          }
+        ]
       }
-    ],
-    "attacks": [
-      {
-        "id": "E4439",
-        "name": "风暴之刃",
-        "cost": [11, 11, 11],
-        "damage": 60,
-        "damageBonus": {
-          "kind": "self_energy",
-          "attribute": 5,
-          "per": 30
-        }
-      }
-    ]
-  }
+    }
+  ]
 }

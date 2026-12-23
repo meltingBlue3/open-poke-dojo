@@ -1,31 +1,35 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "Y1629",
       "printId": 20167,
       "setCode": "CSV10C",
       "collectorNumber": "216/222",
       "text": "双方玩家每次在自己的回合有1次机会，可以选择自己牌库中的1张「玛俐的宝可梦」，在给对手看过之后加入手牌。并重洗牌库。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y1629",
-    "definitionId": "T0684",
-    "name": "尖钉镇道馆",
-    "category": "trainer",
-    "subtype": "stadium",
-    "requires": "deck",
-    "effect": [
-      {
-        "kind": "search_deck",
-        "filter": "pokemon",
-        "namePrefix": "玛俐的",
-        "max": 1,
-        "reveal": true
-      },
-      {
-        "kind": "shuffle_deck"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1629",
+        "definitionId": "T0684",
+        "name": "尖钉镇道馆",
+        "category": "trainer",
+        "subtype": "stadium",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "search_deck",
+            "filter": "pokemon",
+            "namePrefix": "玛俐的",
+            "max": 1,
+            "reveal": true
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

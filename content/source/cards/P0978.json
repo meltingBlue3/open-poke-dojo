@@ -1,7 +1,7 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "P0978",
       "printId": 17537,
       "setCode": "CSV8C",
       "collectorNumber": "160/207",
@@ -10,46 +10,50 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "P0978",
-    "definitionId": "P0978.v1",
-    "name": "米立龙",
-    "category": "pokemon",
-    "basic": true,
-    "stage": "basic",
-    "hp": 70,
-    "attribute": 10,
-    "weakness": null,
-    "resistance": null,
-    "retreat": 1,
-    "abilities": [
-      {
-        "id": "F0009",
-        "name": "揽客",
-        "quota": "entity",
-        "activation": {
-          "trigger": "manual",
-          "position": "active",
-          "effect": [
-            {
-              "kind": "look_top",
-              "count": 6,
-              "filter": "supporter"
-            },
-            {
-              "kind": "shuffle_deck"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0978",
+        "definitionId": "P0978.v1",
+        "name": "米立龙",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 70,
+        "attribute": 10,
+        "weakness": null,
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0009",
+            "name": "揽客",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "position": "active",
+              "effect": [
+                {
+                  "kind": "look_top",
+                  "count": 6,
+                  "filter": "supporter"
+                },
+                {
+                  "kind": "shuffle_deck"
+                }
+              ]
             }
-          ]
-        }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D1795",
+            "name": "冲浪",
+            "cost": [2, 3],
+            "damage": 50
+          }
+        ]
       }
-    ],
-    "attacks": [
-      {
-        "id": "D1795",
-        "name": "冲浪",
-        "cost": [2, 3],
-        "damage": 50
-      }
-    ]
-  }
+    }
+  ]
 }

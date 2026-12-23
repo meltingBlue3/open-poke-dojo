@@ -6,6 +6,7 @@ import type {
   ClientCommandEnvelope,
   ClientToServerEvents,
   MatchResultSummary,
+  PublicCardFaces,
   ServerToClientEvents,
 } from "@open-poke-dojo/protocol";
 import {
@@ -38,9 +39,9 @@ export interface RemoteEventHandlers {
   onQueueMatched?: (payload: QueueMatchedPayload) => void;
   onRoomUpdate?: (room: ServerFriendRoom) => void;
   onBattleChanged?: (notice: { matchId: string; seat: "A" | "B" }) => void;
-  onBattleView?: (envelope: BattleViewEnvelope) => void;
+  onBattleView?: (envelope: BattleViewEnvelope, faces: PublicCardFaces) => void;
   onBattleAck?: (ack: BattleAck) => void;
-  onBattleResult?: (result: MatchResultSummary) => void;
+  onBattleResult?: (result: MatchResultSummary, faces: PublicCardFaces) => void;
   onBattleError?: (payload: { code: string; message: string; matchId?: string }) => void;
   onFriendUpdate?: (friend: ServerFriend) => void;
   onFriendRequest?: (req: ServerFriendRequest) => void;
@@ -139,16 +140,16 @@ class RemoteRealtimeClient {
     });
 
     socket.on("battle:changed", (notice) => this.handlers.onBattleChanged?.(notice));
-    socket.on("battle:view", (envelope) => {
-      this.handlers.onBattleView?.(envelope);
+    socket.on("battle:view", (envelope, faces) => {
+      this.handlers.onBattleView?.(envelope, faces);
     });
 
     socket.on("battle:ack", (ack) => {
       this.handlers.onBattleAck?.(ack);
     });
 
-    socket.on("battle:result", (result) => {
-      this.handlers.onBattleResult?.(result);
+    socket.on("battle:result", (result, faces) => {
+      this.handlers.onBattleResult?.(result, faces);
     });
 
     socket.on("battle:error", (payload) => {

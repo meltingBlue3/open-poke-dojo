@@ -5,3 +5,4 @@ export { expandDeck, validDraft, type DeckCardEntry, type PresetDeck } from "./d
 export * from "./test-hand.js";
 export * from "./package/codec.js";
 export * from "./package/content.js";
+export type { ResolvedProfile } from "./package/profile.js";

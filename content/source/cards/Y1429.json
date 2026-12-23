@@ -1,29 +1,33 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "Y1429",
       "printId": 20668,
       "setCode": "CSVM2bC",
       "collectorNumber": "033/034",
       "text": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【无】能量。\n\n如果被附着于【2阶进化】宝可梦身上的话，则被视作2个所有属性的能量。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y1429",
-    "definitionId": "N0038",
-    "name": "新冲天能量",
-    "category": "energy",
-    "basic": false,
-    "ruleTags": ["ace_spec"],
-    "energyProfile": {
-      "units": [[11]],
-      "override": {
-        "when": "stage2",
-        "units": [
-          [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-          [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-        ]
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1429",
+        "definitionId": "N0038",
+        "name": "新冲天能量",
+        "category": "energy",
+        "basic": false,
+        "ruleTags": ["ace_spec"],
+        "energyProfile": {
+          "units": [[11]],
+          "override": {
+            "when": "stage2",
+            "units": [
+              [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+              [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+            ]
+          }
+        }
       }
     }
-  }
+  ]
 }

@@ -1,38 +1,42 @@
 {
-  "formats": ["standard"],
   "prints": [
     {
+      "gameplayId": "P885",
       "printId": 17534,
       "setCode": "CSV8C",
       "collectorNumber": "157/207"
     }
   ],
-  "definition": {
-    "gameplayId": "P885",
-    "definitionId": "P885.v1",
-    "name": "多龙梅西亚",
-    "category": "pokemon",
-    "basic": true,
-    "stage": "basic",
-    "hp": 70,
-    "attribute": 10,
-    "weakness": null,
-    "resistance": null,
-    "retreat": 1,
-    "abilities": [],
-    "attacks": [
-      {
-        "id": "D1791",
-        "name": "小哀怨",
-        "cost": [5],
-        "damage": 10
-      },
-      {
-        "id": "D1792",
-        "name": "咬住",
-        "cost": [2, 5],
-        "damage": 40
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P885",
+        "definitionId": "P885.v1",
+        "name": "多龙梅西亚",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 70,
+        "attribute": 10,
+        "weakness": null,
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "D1791",
+            "name": "小哀怨",
+            "cost": [5],
+            "damage": 10
+          },
+          {
+            "id": "D1792",
+            "name": "咬住",
+            "cost": [2, 5],
+            "damage": 40
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

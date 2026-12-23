@@ -13,3 +13,4 @@
 | [0007](0007-decoupled-offline-card-data-pipeline.md)                      | 离线卡牌清洗管线与不可变版本化内容包        | accepted | 脏数据隔离与旧局版本锁定 vs 运行时直连源卡库         |
 | [0008](0008-card-first-zero-emoji-ui-language.md)                         | 卡面优先极简界面与全站零 Emoji 纯 SVG 规范  | accepted | 视觉辨识度与跨平台一致性 vs 快捷文字说明与系统 Emoji |
 | [0009](0009-pin-approved-content-at-match-creation.md)                    | 已批准执行材料与开局绑定共用事务域          | rejected | 旧局独立核验与原子切换所需的存储及权限成本           |
+| [0010](0010-select-card-definitions-by-format.md)                         | 在赛制内绑定构筑身份与规则修订              | accepted | 单一共享印刷目录与赛制投影 vs 单一全局规则或复制整包 |

@@ -1,12 +1,14 @@
-import { cardFace, type CardCatalogEntry } from "@open-poke-dojo/cards";
-import { lookup } from "@open-poke-dojo/engine";
 import type { MatchRow } from "@open-poke-dojo/database";
-import type { BattleViewEnvelope, MatchResultSummary } from "@open-poke-dojo/protocol";
+import type {
+  BattleViewEnvelope,
+  MatchResultSummary,
+  PublicCardFaces,
+} from "@open-poke-dojo/protocol";
 
 // Only enrich IDs which survived observer projection. Even the keys of the
 // opening's print table disclose private cards and must never be sent.
 export function visibleFaces(
-  row: MatchRow,
+  frozen: MatchRow["openingSnapshot"]["faces"],
   projected: BattleViewEnvelope["view"] | MatchResultSummary,
 ) {
   const ids = new Set<number>();
@@ -31,14 +33,17 @@ export function visibleFaces(
       }
     }
     add(projected.viewing ?? []);
+    if (projected.promptMeta?.sourcePrint) ids.add(projected.promptMeta.sourcePrint);
     if (projected.promptMeta?.energyPrint) ids.add(projected.promptMeta.energyPrint);
     for (const c of projected.prompt?.candidates ?? []) ids.add(c.print);
     for (const m of projected.mulligans) add(m.prints);
     for (const c of projected.staging) ids.add(c.print);
   } else add(projected.keyCardPrintIds);
-  const content = row.openingSnapshot.config.content;
-  const cards: Record<number, CardCatalogEntry> = {};
-  for (const printId of ids)
-    cards[printId] = cardFace(lookup(content, printId), { printId }, [row.format]);
+  const cards: PublicCardFaces = {};
+  for (const printId of ids) {
+    const face = frozen[printId];
+    if (!face) throw Error("Missing frozen card face");
+    cards[printId] = face;
+  }
   return cards;
 }

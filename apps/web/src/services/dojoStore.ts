@@ -2,13 +2,14 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Action, Decision, SeatId } from "@open-poke-dojo/engine";
 import { validDraft, type DeckCardEntry, type Format } from "@open-poke-dojo/cards/client";
-import { CARD_CATALOG, catalog, catalogScope } from "./catalog";
+import { cardsForFormat, catalog, catalogScope } from "./catalog";
 import type {
   BattleViewEnvelope,
   ClientCommandEnvelope,
   DeckRecord,
   MatchMode,
   MatchResultSummary,
+  PublicCardFaces,
   ReplayTurnSummary,
   TrainerProfile,
 } from "@open-poke-dojo/protocol";
@@ -35,7 +36,6 @@ import {
   type ServerFriendRoom,
   type ServerHistoryItem,
   type ServerMatchMeta,
-  type ServerMatchViewResponse,
   type ServerReplayResponse,
 } from "./apiClient";
 import { remoteClient } from "./remoteClient";
@@ -134,7 +134,7 @@ export interface IncomingDuelInvite {
 }
 
 export interface MatchHistoryRecord {
-  faces?: ServerMatchViewResponse["faces"];
+  faces: PublicCardFaces;
   id: string;
   dateLabel: string;
   mode: MatchMode;
@@ -262,7 +262,7 @@ function mapServerDeck(record: DeckRecord): UserDeck {
     revision: record.revision,
     name: record.name,
     format: record.format,
-    accentHex: computeDeckAccent(record.cards),
+    accentHex: computeDeckAccent(record.cards, record.format),
     cards: record.cards.map((c) => ({ ...c })),
     updatedAt: "已同步",
   };
@@ -303,7 +303,7 @@ export function formatReplayTimelineHighlights(
   timeline: ReplayTurnSummary[],
   seatAName: string,
   seatBName: string,
-  faces = CARD_CATALOG,
+  faces: PublicCardFaces,
 ): { turn: number; actor: string; summary: string }[] {
   const seatLabel = (s: SeatId) => (s === "A" ? seatAName : seatBName);
   const out: { turn: number; actor: string; summary: string }[] = [];
@@ -344,18 +344,21 @@ function mapServerHistoryItem(item: ServerHistoryItem): MatchHistoryRecord {
     result: res,
     prizeScore: alignedPrizeScore,
     stats: item.result.stats,
-    keyCardPrintIds:
-      item.contentVersion === catalog.contentVersion ? item.result.keyCardPrintIds : [],
+    faces: item.faces,
+    keyCardPrintIds: item.result.keyCardPrintIds,
     turnHighlights: formatReplayTimelineHighlights(
       item.result.timeline,
       item.seatAName,
       item.seatBName,
-      item.contentVersion === catalog.contentVersion ? CARD_CATALOG : {},
+      item.faces,
     ),
   };
 }
 
-function collectObservedKeyPrints(envelope: BattleViewEnvelope | null): number[] {
+function collectObservedKeyPrints(
+  envelope: BattleViewEnvelope | null,
+  faces: PublicCardFaces,
+): number[] {
   if (!envelope) return [];
   const prints: number[] = [];
   for (const s of ["A", "B"] as const) {
@@ -368,7 +371,7 @@ function collectObservedKeyPrints(envelope: BattleViewEnvelope | null): number[]
   }
   const unique: number[] = [];
   for (const pid of prints) {
-    if (CARD_CATALOG[pid] && !unique.includes(pid)) {
+    if (faces[pid] && !unique.includes(pid)) {
       unique.push(pid);
     }
     if (unique.length === 3) break;
@@ -380,7 +383,7 @@ function buildRemoteLogs(
   envelope: BattleViewEnvelope,
   seatAName: string,
   seatBName: string,
-  faces = CARD_CATALOG,
+  faces: PublicCardFaces,
 ): BattleLogEntry[] {
   const seatLabel = (s: SeatId) => (s === "A" ? seatAName : seatBName);
   const logs: BattleLogEntry[] = [
@@ -408,6 +411,7 @@ function buildRemoteSnapshot(
   meta: ServerMatchMeta | null,
   prev: MatchSnapshot | null,
   roomCodeFallback: string | null,
+  faces: PublicCardFaces,
 ): MatchSnapshot {
   const isSpectator = envelope.observerRole.role !== "player";
   const activeSeat: SeatId =
@@ -438,17 +442,18 @@ function buildRemoteSnapshot(
       !envelope.prompt &&
       !envelope.legalActions.length &&
       !envelope.view.result,
-    logs: buildRemoteLogs(envelope, seatAName, seatBName),
+    faces,
+    logs: buildRemoteLogs(envelope, seatAName, seatBName, faces),
     ended: Boolean(envelope.view.result || envelope.view.window === "ended"),
     isSpectator,
     roomCode,
   };
 }
 
-export function computeDeckAccent(cards: DeckCardEntry[]): string {
+export function computeDeckAccent(cards: DeckCardEntry[], format: Format): string {
   const counts = new Map<string, number>();
   for (const entry of cards) {
-    const meta = CARD_CATALOG[entry.printId];
+    const meta = cardsForFormat(format)[entry.printId];
     if (!meta) continue;
     const weight = meta.category === "pokemon" ? entry.count * 2 : entry.count;
     counts.set(meta.accentHex, (counts.get(meta.accentHex) ?? 0) + weight);
@@ -495,6 +500,8 @@ export function sanitizePersistedSlice(raw: unknown): {
   if (Array.isArray(obj.decks)) {
     decks = obj.decks.flatMap((item): UserDeck[] => {
       if (!isRecord(item) || typeof item.id !== "string" || !item.id.trim()) return [];
+      if (typeof item.format !== "string" || !catalog.formats.includes(item.format)) return [];
+      const format = item.format;
       const rawCards = Array.isArray(item.cards)
         ? item.cards.flatMap((c): DeckCardEntry[] => {
             if (
@@ -504,7 +511,7 @@ export function sanitizePersistedSlice(raw: unknown): {
               !Number.isSafeInteger(c.printId) ||
               !Number.isSafeInteger(c.count) ||
               c.count < 1 ||
-              !CARD_CATALOG[c.printId]
+              c.printId < 1
             ) {
               return [];
             }
@@ -512,7 +519,6 @@ export function sanitizePersistedSlice(raw: unknown): {
           })
         : [];
       const safeCards = validDraft(rawCards) ? rawCards : [];
-      const format = catalog.formats.find((f) => f === item.format) ?? catalog.formats[0]!;
       return [
         {
           id: item.id,
@@ -530,7 +536,7 @@ export function sanitizePersistedSlice(raw: unknown): {
           accentHex:
             typeof item.accentHex === "string" && /^#[0-9a-fA-F]{6}$/.test(item.accentHex)
               ? item.accentHex
-              : computeDeckAccent(safeCards),
+              : computeDeckAccent(safeCards, format),
           cards: safeCards,
           updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : "刚刚",
         },
@@ -628,9 +634,7 @@ export function sanitizePersistedSlice(raw: unknown): {
   const friendRequests = Array.isArray(obj.friendRequests)
     ? (obj.friendRequests as FriendRequestItem[])
     : INITIAL_REQUESTS;
-  const history = Array.isArray(obj.history)
-    ? (obj.history as MatchHistoryRecord[])
-    : INITIAL_HISTORY;
+  const history = INITIAL_HISTORY; // History is always refreshed from authenticated match records.
 
   const soloAutoSwitch = typeof obj.soloAutoSwitch === "boolean" ? obj.soloAutoSwitch : true;
   const battleAskAttack = typeof obj.battleAskAttack === "boolean" ? obj.battleAskAttack : false;
@@ -685,6 +689,7 @@ interface DojoStoreState {
   // Live match runtime (strictly observer-scoped; never persisted)
   activeMatch: MatchSnapshot | null;
   lastResult: ClientMatchResultSummary | null;
+  lastResultFaces: PublicCardFaces;
   lastResultRole: ResultViewerRole;
   lastMatchLogs: BattleLogEntry[];
   commandPending: boolean;
@@ -910,9 +915,9 @@ export const useDojoStore = create<DojoStoreState>()(
 
       const applyRemoteBattleView = (
         envelope: BattleViewEnvelope,
-        metaOverride?: ServerMatchMeta | null,
-        forceRoute?: AppRoute,
-        faces?: ServerMatchViewResponse["faces"],
+        metaOverride: ServerMatchMeta | null | undefined,
+        forceRoute: AppRoute | undefined,
+        faces: PublicCardFaces,
       ): void => {
         const state = get();
         const isSpectator = envelope.observerRole.role !== "player";
@@ -942,12 +947,8 @@ export const useDojoStore = create<DojoStoreState>()(
           cachedMeta,
           prev,
           state.spectatingRoomCode ?? state.activeRoom?.roomCode ?? null,
+          faces,
         );
-
-        if (faces) {
-          snapshot.faces = faces;
-          snapshot.logs = buildRemoteLogs(envelope, snapshot.seatAName, snapshot.seatBName, faces);
-        }
         // Fetch full match metadata once per matchId so real player & deck names appear
         if (!cachedMeta && state.serverOnline && state.authToken) {
           const gen = sessionGeneration;
@@ -965,6 +966,7 @@ export const useDojoStore = create<DojoStoreState>()(
                     matchMeta,
                     latest,
                     matchMeta.roomCode,
+                    latest.faces,
                   ),
                   ...(matchMeta.status === "paused_unresolved"
                     ? { pausedReason: PAUSED_RULING_MESSAGE }
@@ -1000,6 +1002,11 @@ export const useDojoStore = create<DojoStoreState>()(
 
         set({
           activeMatch: snapshot,
+          ...(isNewMatch ||
+          prev?.activeSeat !== snapshot.activeSeat ||
+          prev?.isSpectator !== snapshot.isSpectator
+            ? { zoomCard: null, zoomCollection: null }
+            : {}),
           matchError: null,
           matchmakingActive: false,
           ...(isPaused ? { pausedReason: PAUSED_RULING_MESSAGE } : {}),
@@ -1025,9 +1032,12 @@ export const useDojoStore = create<DojoStoreState>()(
         }
       };
 
-      const applyRemoteBattleResult = (summary: MatchResultSummary): void => {
+      const applyRemoteBattleResult = (
+        summary: MatchResultSummary,
+        faces: PublicCardFaces,
+      ): void => {
         const state = get();
-        const current = state.activeMatch;
+        const current = state.activeMatch?.matchId === summary.matchId ? state.activeMatch : null;
         const matchesActivePlayer =
           state.onlineMatchId === summary.matchId ||
           (!current?.isSpectator && current?.matchId === summary.matchId);
@@ -1047,7 +1057,7 @@ export const useDojoStore = create<DojoStoreState>()(
         const keyCardPrintIds =
           summary.keyCardPrintIds.length > 0
             ? summary.keyCardPrintIds
-            : collectObservedKeyPrints(current?.envelope ?? null);
+            : collectObservedKeyPrints(current?.envelope ?? null, faces);
 
         const clientSummary: ClientMatchResultSummary = {
           ...summary,
@@ -1061,17 +1071,14 @@ export const useDojoStore = create<DojoStoreState>()(
             seat: "system",
             text: `在线对局：${seatAName} vs ${seatBName}`,
           },
-          ...formatReplayTimelineHighlights(
-            summary.timeline,
-            seatAName,
-            seatBName,
-            current?.faces,
-          ).map((h, idx) => ({
-            id: `res-ev-${idx + 1}`,
-            turn: h.turn,
-            seat: (h.actor === seatAName ? "A" : "B") as SeatId,
-            text: h.summary,
-          })),
+          ...formatReplayTimelineHighlights(summary.timeline, seatAName, seatBName, faces).map(
+            (h, idx) => ({
+              id: `res-ev-${idx + 1}`,
+              turn: h.turn,
+              seat: (h.actor === seatAName ? "A" : "B") as SeatId,
+              text: h.summary,
+            }),
+          ),
         ];
 
         if (matchesSpectator) {
@@ -1079,6 +1086,7 @@ export const useDojoStore = create<DojoStoreState>()(
           remoteClient.setReconnectContext({ matchId: null, spectateRoomCode: null });
           set({
             lastResult: clientSummary,
+            lastResultFaces: faces,
             lastResultRole: "spectator",
             lastMatchLogs: logs,
             spectatingMatchId: null,
@@ -1111,25 +1119,38 @@ export const useDojoStore = create<DojoStoreState>()(
             ? summary.prizeScore
             : { A: summary.prizeScore.B, B: summary.prizeScore.A };
 
-        const record: MatchHistoryRecord = {
-          id: summary.matchId,
-          dateLabel: "刚刚",
-          mode: cachedMeta?.mode ?? current?.mode ?? "online_matchmaking",
-          format: cachedMeta?.format ?? current?.format ?? catalog.formats[0]!,
-          myDeckName,
-          opponentName: oppName,
-          opponentDeckName: oppDeckName,
-          result: summary.winner === "draw" ? "draw" : summary.winner === mySeat ? "win" : "loss",
-          prizeScore: alignedPrizeScore,
-          stats: summary.stats,
-          keyCardPrintIds,
-          turnHighlights: formatReplayTimelineHighlights(summary.timeline, seatAName, seatBName),
-        };
+        const matchFormat = cachedMeta?.format ?? current?.format;
+        // A result may arrive before the first view. In that case let authenticated
+        // history supply the format rather than guessing from the current catalog.
+        const record: MatchHistoryRecord | null = matchFormat
+          ? {
+              id: summary.matchId,
+              dateLabel: "刚刚",
+              mode: cachedMeta?.mode ?? current?.mode ?? "online_matchmaking",
+              format: matchFormat,
+              myDeckName,
+              opponentName: oppName,
+              opponentDeckName: oppDeckName,
+              result:
+                summary.winner === "draw" ? "draw" : summary.winner === mySeat ? "win" : "loss",
+              prizeScore: alignedPrizeScore,
+              stats: summary.stats,
+              keyCardPrintIds,
+              faces,
+              turnHighlights: formatReplayTimelineHighlights(
+                summary.timeline,
+                seatAName,
+                seatBName,
+                faces,
+              ),
+            }
+          : null;
 
         remoteClient.setReconnectContext({ matchId: null, spectateRoomCode: null });
 
         set((prev) => ({
           lastResult: clientSummary,
+          lastResultFaces: faces,
           lastResultRole: mySeat,
           lastMatchLogs: logs.length > 1 ? logs : (current?.logs ?? logs),
           onlineMatchId: null,
@@ -1137,7 +1158,9 @@ export const useDojoStore = create<DojoStoreState>()(
           pausedReason: null,
           matchError: null,
           activeMatch: current ? { ...current, ended: true } : null,
-          history: [record, ...prev.history.filter((h) => h.id !== record.id)].slice(0, 30),
+          history: record
+            ? [record, ...prev.history.filter((h) => h.id !== record.id)].slice(0, 30)
+            : prev.history,
           route: "result",
         }));
 
@@ -1159,7 +1182,7 @@ export const useDojoStore = create<DojoStoreState>()(
         )
           return;
         applyRemoteBattleView(response.envelope, response.matchMeta, undefined, response.faces);
-        if (response.result) applyRemoteBattleResult(response.result);
+        if (response.result) applyRemoteBattleResult(response.result, response.faces);
       }
       async function send(seat: SeatId, cmd: ClientCommandEnvelope) {
         const current = get().activeMatch;
@@ -1281,18 +1304,13 @@ export const useDojoStore = create<DojoStoreState>()(
             }
           },
 
-          onBattleView: (envelope) => {
-            const current = get().activeMatch;
+          onBattleView: (envelope, faces) => {
             if (envelope.mode === "solo_mirror") return;
-            if (current?.matchId === envelope.matchId && current.faces) {
-              void refreshBoard(envelope.matchId).catch(() => undefined);
-              return;
-            }
-            applyRemoteBattleView(envelope);
+            applyRemoteBattleView(envelope, undefined, undefined, faces);
           },
 
-          onBattleResult: (summary) => {
-            applyRemoteBattleResult(summary);
+          onBattleResult: (summary, faces) => {
+            applyRemoteBattleResult(summary, faces);
           },
 
           onBattleError: (payload) => {
@@ -1435,6 +1453,7 @@ export const useDojoStore = create<DojoStoreState>()(
 
         activeMatch: null,
         lastResult: null,
+        lastResultFaces: {},
         lastResultRole: "A",
         lastMatchLogs: [],
         matchError: null,
@@ -1510,7 +1529,7 @@ export const useDojoStore = create<DojoStoreState>()(
               );
 
               if (viewRes.result) {
-                applyRemoteBattleResult(viewRes.result);
+                applyRemoteBattleResult(viewRes.result, viewRes.faces);
               } else if (activeMeta.mode !== "solo_mirror") {
                 remoteClient.setReconnectContext({
                   matchId: viewRes.matchMeta.matchId,
@@ -1747,6 +1766,7 @@ export const useDojoStore = create<DojoStoreState>()(
             pendingMatchRequest: null,
             incomingInvite: null,
             lastResult: null,
+            lastResultFaces: {},
             lastResultRole: "A",
             lastMatchLogs: [],
             matchError: null,
@@ -1815,7 +1835,7 @@ export const useDojoStore = create<DojoStoreState>()(
             revision: 1,
             name: name.trim() || "新建卡组",
             format,
-            accentHex: cards.length ? computeDeckAccent(cards) : "#2F80ED",
+            accentHex: cards.length ? computeDeckAccent(cards, format) : "#2F80ED",
             cards: cards.map((c) => ({ ...c })),
             updatedAt: "刚刚",
           };
@@ -1884,7 +1904,10 @@ export const useDojoStore = create<DojoStoreState>()(
                 revision: persisted ? expectedRevision + 1 : expectedRevision,
                 cards: nextCards,
                 accentHex:
-                  patch.accentHex ?? (patch.cards ? computeDeckAccent(nextCards) : d.accentHex),
+                  patch.accentHex ??
+                  (patch.cards || patch.format
+                    ? computeDeckAccent(nextCards, patch.format ?? d.format)
+                    : d.accentHex),
                 updatedAt: "刚刚",
               };
             }),
@@ -2263,11 +2286,12 @@ export const useDojoStore = create<DojoStoreState>()(
           starting = true;
           void apiClient
             .concedeMatch(cur.matchId, seat)
-            .then(({ result }) => {
+            .then(({ result, faces }) => {
               starting = false;
               if (!isSessionCurrent(gen, authToken) || get().activeMatch?.matchId !== cur.matchId)
                 return;
-              if (get().lastResult?.matchId !== result.matchId) applyRemoteBattleResult(result);
+              if (get().lastResult?.matchId !== result.matchId)
+                applyRemoteBattleResult(result, faces);
               get().startMatch(pending);
             })
             .catch(() => {
@@ -2344,9 +2368,9 @@ export const useDojoStore = create<DojoStoreState>()(
           const seat = current.mode === "solo_mirror" ? current.activeSeat : undefined;
           void apiClient
             .concedeMatch(current.matchId, seat)
-            .then(({ result }) => {
+            .then(({ result, faces }) => {
               if (isSessionCurrent(gen, tok) && get().lastResult?.matchId !== result.matchId)
-                applyRemoteBattleResult(result);
+                applyRemoteBattleResult(result, faces);
             })
             .catch(() => {
               if (isSessionCurrent(gen, tok))

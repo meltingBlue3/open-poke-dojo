@@ -37,9 +37,6 @@ export function materialize(
     rosters,
     rules: {
       ...rules,
-      ...(rules.format && source.toolsAreItemsFormats?.includes(rules.format)
-        ? { toolsAreItems: true }
-        : {}),
       strictCombinationAdmission: true,
     },
   });

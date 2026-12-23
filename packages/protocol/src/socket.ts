@@ -1,3 +1,4 @@
+import type { PublicCardFaces } from "./catalog.js";
 import type { z } from "zod";
 import type * as social from "./social.js";
 import type {
@@ -27,9 +28,9 @@ export interface ServerToClientEvents {
   "queue:matched": Handler<typeof social.QueueMatchedSchema>;
   "room:update": Handler<typeof social.FriendRoomSchema>;
   "battle:changed": (notice: { matchId: string; seat: "A" | "B" }) => void;
-  "battle:view": (view: BattleViewEnvelope) => void;
+  "battle:view": (view: BattleViewEnvelope, faces: PublicCardFaces) => void;
   "battle:ack": (ack: BattleAck) => void;
-  "battle:result": (result: MatchResultSummary) => void;
+  "battle:result": (result: MatchResultSummary, faces: PublicCardFaces) => void;
   "battle:error": (payload: { code: string; message: string; matchId?: string }) => void;
   "friend:update": Handler<typeof social.FriendSchema>;
   "friend:request": Handler<typeof social.FriendRequestSchema>;

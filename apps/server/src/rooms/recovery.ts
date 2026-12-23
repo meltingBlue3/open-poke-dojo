@@ -208,11 +208,13 @@ export function verify(
     start = end;
   }
   check(start === ruleEvents.length);
-  if (saved)
+  if (saved) {
+    const projected = result(state, presentationEvents, saved.winner, saved.reason, frozen.faces);
     check(
       saved.winner === snap.result?.winner &&
-        canonical(saved.summary) ===
-          canonical(result(state, presentationEvents, saved.winner, saved.reason).summary),
+        canonical(saved.summary) === canonical(projected.summary) &&
+        canonical(saved.faces) === canonical(projected.faces),
     );
+  }
   return terminal ? snap : state;
 }

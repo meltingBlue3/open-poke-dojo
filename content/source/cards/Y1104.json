@@ -1,30 +1,34 @@
 {
-  "formats": ["era-csv3c"],
   "prints": [
     {
+      "gameplayId": "Y1104",
       "printId": 10425,
       "setCode": "CS6bC",
       "collectorNumber": "122/131",
       "text": "这张卡牌，只有在自己放逐区有7张以上（包含7张）卡牌时才可使用。\n \n从自己牌库中，选择最多2张属性各不同的基本能量，以任意方式附着于自己的宝可梦身上。并重洗牌库。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y1104",
-    "definitionId": "T0412",
-    "name": "幻象之门",
-    "category": "trainer",
-    "subtype": "item",
-    "requires": "deck",
-    "effect": [
-      {
-        "kind": "attach_deck_energy",
-        "max": 2,
-        "distinctAttributes": true
-      },
-      {
-        "kind": "shuffle_deck"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1104",
+        "definitionId": "T0412",
+        "name": "幻象之门",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "attach_deck_energy",
+            "max": 2,
+            "distinctAttributes": true
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ],
+        "minLostZone": 7
       }
-    ],
-    "minLostZone": 7
-  }
+    }
+  ]
 }

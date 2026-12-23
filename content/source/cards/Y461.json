@@ -1,32 +1,35 @@
 {
-  "formats": ["standard", "era-csv3c", "era-lugia-mew"],
   "prints": [
     {
+      "gameplayId": "Y461",
       "printId": 16129,
       "setCode": "CSVL2C",
-      "collectorNumber": "136/052",
-      "formats": ["standard", "era-csv3c"]
+      "collectorNumber": "136/052"
     },
     {
+      "gameplayId": "Y461",
       "printId": 21850,
       "setCode": "30thDC",
-      "collectorNumber": "PSY",
-      "formats": ["standard", "era-csv3c"]
+      "collectorNumber": "PSY"
     },
     {
+      "gameplayId": "Y461",
       "printId": 12655,
       "setCode": "CSVH1C",
       "collectorNumber": "PSY",
-      "productAliases": ["CSVE1C", "CSVE1C1", "CSVE1C2"],
-      "formats": ["era-lugia-mew"]
+      "productAliases": ["CSVE1C", "CSVE1C1", "CSVE1C2"]
     }
   ],
-  "definition": {
-    "gameplayId": "Y461",
-    "definitionId": "B05",
-    "name": "基本超能量",
-    "category": "energy",
-    "basic": true,
-    "provides": [5]
-  }
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y461",
+        "definitionId": "B05",
+        "name": "基本超能量",
+        "category": "energy",
+        "basic": true,
+        "provides": [5]
+      }
+    }
+  ]
 }

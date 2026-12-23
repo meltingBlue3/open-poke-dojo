@@ -10,6 +10,7 @@ import { platform } from "../src/persistence/platform.js";
 import { authService, Presence } from "../src/sessions/auth.js";
 import { api, seedDeck } from "./helpers.js";
 import { sample } from "./sample.js";
+import { play } from "./mirror.js";
 
 test("unconfigured or damaged content never falls through to verification", async () => {
   await expect(
@@ -32,9 +33,7 @@ test("one API isolates catalogs, checks revisions and admits just the selected d
     const { token } = await publicApi("auth/guest", {}, "POST", 201);
     const owner = api(server, token);
     expect(await owner("decks")).toEqual([]);
-    const templates = [...server.provider.catalog.presets].sort(
-      (x, y) => x.cards.length - y.cards.length,
-    );
+    const templates = [...server.provider.presets].sort((x, y) => x.cards.length - y.cards.length);
     const a = await seedDeck(owner, templates[0]!),
       b = await seedDeck(owner, templates[1]!);
     expect(a.revision).toBe(1);
@@ -104,9 +103,7 @@ test("pending combinations stop only the affected pair", async () => {
   const server = await createDojoServer({ provider: sample("pending", false, true) });
   try {
     const owner = api(server, (await api(server)("auth/guest", {}, "POST", 201)).token);
-    const templates = [...server.provider.catalog.presets].sort(
-      (x, y) => x.cards.length - y.cards.length,
-    );
+    const templates = [...server.provider.presets].sort((x, y) => x.cards.length - y.cards.length);
     const a = await seedDeck(owner, templates[0]!),
       b = await seedDeck(owner, templates[1]!);
     const pick = { deckId: a.id, revision: 1 };
@@ -138,11 +135,12 @@ test("multi-format package exposes formatMeta, enforces era legality and isolate
       "utf8",
     ),
   );
-  delete raw.format;
+  const standard = raw.formats[0];
   raw.version = "multi-era-server";
   raw.formats = [
-    { id: "standard", name: "当前标准", shortName: "标准" },
+    { ...standard, name: "当前标准" },
     {
+      ...structuredClone(standard),
       id: "era-csv3c",
       name: "无畏太晶 (CSV3C)",
       shortName: "CSV3C 无畏太晶",
@@ -151,8 +149,22 @@ test("multi-format package exposes formatMeta, enforces era legality and isolate
       legalMarks: ["E", "F", "G"],
     },
   ];
-  raw.cards[1].prints.push({ printId: 901, formats: ["era-csv3c"] });
-  raw.cards[2].formats = ["era-csv3c"];
+  const era = raw.formats[1];
+  const eevee = raw.revisions.find(
+    (r: { definition: { gameplayId: string } }) => r.definition.gameplayId === "eevee",
+  );
+  eevee.face = { slotText: { "slot.bite": "当前版本招式说明" } };
+  const older = structuredClone(eevee);
+  older.definition.definitionId = "D0033.old";
+  older.definition.hp = 50;
+  older.definition.attacks[0].damage = 10;
+  older.face.slotText["slot.bite"] = "历史版本招式说明";
+  raw.revisions.push(older);
+  era.effectiveDefinitions.find(
+    (d: { gameplayId: string }) => d.gameplayId === "eevee",
+  ).definitionId = older.definition.definitionId;
+  raw.prints.push({ printId: 901, gameplayId: "eevee", setCode: "OLD", collectorNumber: "091" });
+  era.playablePrintIds.push(901);
   raw.presets = [
     {
       id: "std-plain",
@@ -178,7 +190,8 @@ test("multi-format package exposes formatMeta, enforces era legality and isolate
   const provider = packageProvider(
     buildPackage(raw, (bytes) => createHash("sha256").update(bytes).digest("hex")),
   );
-  const server = await createDojoServer({ provider });
+  // 425 deals the lone Basic to both players, so the private face is visible without a mulligan.
+  const server = await createDojoServer({ provider, nextMatchSeed: () => 425 });
   try {
     const pub = api(server);
     const catalog = await pub("catalog");
@@ -188,6 +201,26 @@ test("multi-format package exposes formatMeta, enforces era legality and isolate
       eraId: "CSV3C",
     });
 
+    expect(catalog).not.toHaveProperty("cards");
+    expect(catalog).not.toHaveProperty("profiles");
+    const current = await pub("catalog/formats/standard"),
+      historical = await pub("catalog/formats/era-csv3c");
+    expect(current.cards[209]).toMatchObject({
+      hp: 60,
+      attacksSummary: [{ damage: 20, text: "当前版本招式说明" }],
+    });
+    expect(current.cards).not.toHaveProperty("901");
+    expect(historical.cards[209]).toMatchObject({
+      hp: 50,
+      attacksSummary: [{ damage: 10, text: "历史版本招式说明" }],
+    });
+    expect(historical.cards[901]).toMatchObject({
+      gameplayId: historical.cards[209].gameplayId,
+      setCode: "OLD",
+      collectorNumber: "091",
+    });
+    expect(JSON.stringify(historical)).not.toMatch(/definitionId|unresolvedCombinations|"effect"/);
+    await pub("catalog/formats/era-unknown", undefined, "GET", 404);
     const g1 = await pub("auth/guest", {}, "POST", 201);
     const g2 = await pub("auth/guest", {}, "POST", 201);
     const g3 = await pub("auth/guest", {}, "POST", 201);
@@ -195,10 +228,20 @@ test("multi-format package exposes formatMeta, enforces era legality and isolate
       u2 = api(server, g2.token),
       u3 = api(server, g3.token);
 
-    const stdDeck = await seedDeck(u1, provider.catalog.presets[0]!);
-    const eraDeckA = await seedDeck(u2, provider.catalog.presets[1]!);
-    const eraDeckB = await seedDeck(u3, provider.catalog.presets[1]!);
+    const stdDeck = await seedDeck(u1, provider.presets[0]!);
+    const eraDeckA = await seedDeck(u2, provider.presets[1]!);
+    const eraDeckB = await seedDeck(u3, provider.presets[1]!);
 
+    expect(
+      (await u2("decks/import", { code: "1 伊布 OLD 091", format: "era-csv3c" })).cards,
+    ).toEqual([{ printId: 901, count: 1 }]);
+    await u2("decks/import", { code: "1 伊布 OLD 091", format: "standard" }, "POST", 400);
+    await u2(
+      "decks",
+      { name: "wrong pool", cards: eraDeckA.cards, format: "standard" },
+      "POST",
+      400,
+    );
     // Era deck is rejected under standard format
     const check = await u2(
       "decks/validate",
@@ -209,12 +252,30 @@ test("multi-format package exposes formatMeta, enforces era legality and isolate
     expect(check.legal).toBe(false);
     expect(check.formatViolations).toEqual([901]);
 
+    // The same physical list is legal in both formats, but a saved deck is scoped
+    // to the profile its owner selected. Switching the match format is not a
+    // substitute for choosing another deck/profile.
+    const samePrint = await seedDeck(u2, { ...provider.presets[0]!, format: "era-csv3c" });
+    const pick = { deckId: samePrint.id, revision: samePrint.revision };
+    await u2(
+      "matches/mirror",
+      {
+        A: pick,
+        B: pick,
+        requestId: "wrong-saved-scope",
+        catalogNamespace: "package",
+        contentVersion: raw.version,
+        format: "standard",
+      },
+      "POST",
+      400,
+    );
     // Era mirror works
     const mirror = await u2(
       "matches/mirror",
       {
-        A: { deckId: eraDeckA.id, revision: eraDeckA.revision },
-        B: { deckId: eraDeckA.id, revision: eraDeckA.revision },
+        A: pick,
+        B: pick,
         requestId: "era-mirror-1",
         catalogNamespace: "package",
         contentVersion: "multi-era-server",
@@ -224,6 +285,14 @@ test("multi-format package exposes formatMeta, enforces era legality and isolate
       201,
     );
     expect(mirror.envelope.format).toBe("era-csv3c");
+    const row = (await server.coordinator.repo.getMatchRecord(mirror.matchId))!;
+    expect(row.openingSnapshot.config.content.definitions.eevee?.definitionId).toBe("D0033.old");
+    expect(row.openingSnapshot.faces[209]).toEqual(historical.cards[209]);
+    expect(row.openingSnapshot.faces).not.toHaveProperty("901");
+    const setup = play(server, g2.token, mirror.matchId);
+    await setup.act(mirror.envelope.observerRole.seat, { kind: "order", choice: "first" });
+    const ownView = await u2(setup.path + "/view?as=A");
+    expect(ownView.faces[209]).toEqual(historical.cards[209]);
     await u2("matches/" + mirror.matchId + "/concede?as=A", {});
 
     // Queue isolates standard and era-csv3c pools

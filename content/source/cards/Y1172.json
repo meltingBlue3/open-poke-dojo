@@ -1,7 +1,7 @@
 {
-  "formats": ["era-csv3c"],
   "prints": [
     {
+      "gameplayId": "Y1172",
       "printId": 11000,
       "setCode": "CS6.5C",
       "collectorNumber": "066/072",
@@ -11,19 +11,23 @@
       }
     }
   ],
-  "definition": {
-    "gameplayId": "Y1172",
-    "definitionId": "T0548",
-    "name": "森林封印石",
-    "category": "trainer",
-    "subtype": "pokemon_tool",
-    "requires": "none",
-    "effect": [],
-    "grant": {
-      "id": "T0548",
-      "name": "星耀炼金术",
-      "mechanic": "search",
-      "powerKind": "vstar"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1172",
+        "definitionId": "T0548",
+        "name": "森林封印石",
+        "category": "trainer",
+        "subtype": "pokemon_tool",
+        "requires": "none",
+        "effect": [],
+        "grant": {
+          "id": "T0548",
+          "name": "星耀炼金术",
+          "mechanic": "search",
+          "powerKind": "vstar"
+        }
+      }
     }
-  }
+  ]
 }

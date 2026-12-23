@@ -1,3 +1,4 @@
+import { cardsForFormat } from "../services/catalog";
 import { Emblem } from "./Brand";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { CardZoomModal, TrainerAvatar, UiIcon, type UiIconName } from "@open-poke-dojo/ui";
@@ -537,17 +538,19 @@ export function AppShell({ children }: { children: ReactNode }) {
             className="btn btn-y"
             data-testid="gallery-add"
             onClick={() => {
+              const deckFace = cardsForFormat(currentDeck.format)[zoomCard.printId];
+              if (!deckFace) {
+                showToast("此卡牌不适用于当前卡组的赛制，请切换赛制或卡组。");
+                return;
+              }
               const count =
-                currentDeck.cards.find((c) => c.printId === zoomCard.printId)?.count ?? 0;
+                currentDeck.cards.find((c) => c.printId === deckFace.printId)?.count ?? 0;
               setZoomCard(null);
               if (currentDeck.cards.reduce((sum, c) => sum + c.count, 0) >= 60) {
                 showToast("卡组已满，请先在构筑器移除一张卡");
                 return;
               }
-              if (
-                count >= 4 &&
-                !(zoomCard.category === "energy" && zoomCard.name.startsWith("基本"))
-              ) {
+              if (count >= 4 && !(deckFace.category === "energy" && deckFace.basic)) {
                 showToast("该卡已达同名卡上限");
                 return;
               }
@@ -557,7 +560,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   )
                 : [...currentDeck.cards, { printId: zoomCard.printId, count: 1 }];
               updateDeck(currentDeck.id, { cards });
-              showToast(`已将「${zoomCard.name}」加入「${currentDeck.name}」`);
+              showToast(`已将「${deckFace.name}」加入「${currentDeck.name}」`);
             }}
           >
             ＋ 加入当前卡组（{currentDeck.name}）

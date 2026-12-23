@@ -1,27 +1,31 @@
 {
-  "formats": ["era-csv3c"],
   "prints": [
     {
+      "gameplayId": "Y1107",
       "printId": 10428,
       "setCode": "CS6bC",
       "collectorNumber": "125/131",
       "text": "查看自己牌库上方5张卡牌，选择其中3张卡牌，加入手牌。将剩余的卡牌放于放逐区。"
     }
   ],
-  "definition": {
-    "gameplayId": "Y1107",
-    "definitionId": "T0088",
-    "name": "阿克罗玛的实验",
-    "category": "trainer",
-    "subtype": "supporter",
-    "requires": "deck",
-    "effect": [
-      {
-        "kind": "look_top",
-        "count": 5,
-        "pickCount": 3,
-        "remainderDestination": "lost_zone"
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1107",
+        "definitionId": "T0088",
+        "name": "阿克罗玛的实验",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "look_top",
+            "count": 5,
+            "pickCount": 3,
+            "remainderDestination": "lost_zone"
+          }
+        ]
       }
-    ]
-  }
+    }
+  ]
 }

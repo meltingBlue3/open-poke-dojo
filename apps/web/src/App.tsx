@@ -4,7 +4,6 @@ import { MotionConfig } from "motion/react";
 import { dojoQueryClient } from "./services/queries";
 import { useDojoStore } from "./services/dojoStore";
 import { BattleSessionContext } from "./services/battleSession";
-import { CARD_CATALOG } from "./services/catalog";
 import { AppShell } from "./components/AppShell";
 import { LoginScreen } from "./screens/LoginScreen";
 import { OnboardScreen } from "./screens/OnboardScreen";
@@ -22,9 +21,7 @@ import { ProfileScreen } from "./screens/ProfileScreen";
 function BattleBoard() {
   const state = useDojoStore();
   return (
-    <BattleSessionContext.Provider
-      value={{ ...state, catalog: state.activeMatch?.faces ?? CARD_CATALOG }}
-    >
+    <BattleSessionContext.Provider value={{ ...state, catalog: state.activeMatch?.faces ?? {} }}>
       {state.route === "prematch" ? <PreMatchScreen /> : <BattleScreen />}
     </BattleSessionContext.Provider>
   );

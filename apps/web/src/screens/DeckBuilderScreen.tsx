@@ -6,7 +6,7 @@ import {
   testHandStats,
   type Format,
 } from "@open-poke-dojo/cards/client";
-import { CARD_CATALOG, catalog as activeCatalog, sampleHand } from "../services/catalog";
+import { cardsForFormat, catalog as activeCatalog, sampleHand } from "../services/catalog";
 import { CardBackSvg, CardFace, UiIcon, EnergyIcon, getAttributeMeta } from "@open-poke-dojo/ui";
 import { useDojoStore } from "../services/dojoStore";
 import { useCatalogQuery, useDecksQuery } from "../services/queries";
@@ -23,16 +23,19 @@ export function DeckBuilderScreen() {
   const account = useDojoStore((s) => s.account);
   const editingDeckId = useDojoStore((s) => s.editingDeckId);
   const updateDeck = useDojoStore((s) => s.updateDeck);
+  const showToast = useDojoStore((s) => s.showToast);
   const setZoomCard = useDojoStore((s) => s.setZoomCard);
 
   const { data: decks } = useDecksQuery();
-  const { data: catalog } = useCatalogQuery();
   const createDeck = useDojoStore((s) => s.createDeck);
   const [importOpen, setImportOpen] = useState(false);
 
   const deck = decks.find((d) => d.id === editingDeckId) ?? decks[0] ?? null;
+  const format = deck?.format ?? activeCatalog.formats[0]!;
+  const { data: catalog } = useCatalogQuery(format);
+  const scopedCards = cardsForFormat(format);
   const legality = deck ? checkDeckLegality(deck.cards, deck.format) : null;
-  const breakdown = deck ? getDeckBreakdown(deck.cards) : null;
+  const breakdown = deck ? getDeckBreakdown(deck.cards, deck.format) : null;
 
   const [mobileTab, setMobileTab] = useState<"deck" | "catalog">("deck");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
@@ -111,7 +114,7 @@ export function DeckBuilderScreen() {
   const adjustCard = (printId: number, delta: number) => {
     const current = countMap.get(printId) ?? 0;
     const next = Math.max(0, current + delta);
-    if (delta > 0 && breakdown.total >= 60) return;
+    if (delta > 0 && (breakdown.total >= 60 || !scopedCards[printId])) return;
     const nextCards = deck.cards
       .filter((c) => c.printId !== printId)
       .concat(next > 0 ? [{ printId, count: next }] : []);
@@ -122,8 +125,8 @@ export function DeckBuilderScreen() {
     if (!legality.legal) return;
     const seedToUse = nextSeed ?? testSeed + 17;
     const expanded = expandDeck(deck.cards);
-    const session = sampleHand(expanded, seedToUse);
-    const stats = testHandStats(100, (i) => sampleHand(expanded, seedToUse + i));
+    const session = sampleHand(expanded, seedToUse, deck.format);
+    const stats = testHandStats(100, (i) => sampleHand(expanded, seedToUse + i, deck.format));
     setTestSeed(seedToUse);
     setTestSession(session);
     setStatsSummary(stats);
@@ -216,7 +219,7 @@ export function DeckBuilderScreen() {
       >
         {filteredCatalog.map((card) => {
           const count = countMap.get(card.printId) ?? 0;
-          const allowedInFmt = card.formats.includes(deck.format);
+
           return (
             <div key={card.printId} style={{ display: "flex", flexDirection: "column", gap: 5 }}>
               <div style={{ position: "relative" }}>
@@ -224,7 +227,6 @@ export function DeckBuilderScreen() {
                   card={card}
                   width="100%"
                   density="compact"
-                  dimmed={!allowedInFmt}
                   onClick={() => setZoomCard(card)}
                 />
                 {count > 0 && (
@@ -407,8 +409,22 @@ export function DeckBuilderScreen() {
             }}
           >
             {deck.cards.map(({ printId, count }) => {
-              const card = CARD_CATALOG[printId];
-              if (!card) return null;
+              const card = scopedCards[printId];
+              if (!card)
+                return (
+                  <div key={printId} data-testid={`deck-unavailable-${printId}`}>
+                    <span>
+                      当前赛制不可用 · #{printId} ×{count}
+                    </span>
+                    <button
+                      type="button"
+                      data-testid={`deck-dec-${printId}`}
+                      onClick={() => adjustCard(printId, -1)}
+                    >
+                      移除一张
+                    </button>
+                  </div>
+                );
               return (
                 <div key={printId} style={{ position: "relative" }}>
                   <CardFace
@@ -465,8 +481,22 @@ export function DeckBuilderScreen() {
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {deck.cards.map(({ printId, count }) => {
-              const card = CARD_CATALOG[printId];
-              if (!card) return null;
+              const card = scopedCards[printId];
+              if (!card)
+                return (
+                  <div key={printId} data-testid={`deck-unavailable-${printId}`}>
+                    <span>
+                      当前赛制不可用 · #{printId} ×{count}
+                    </span>
+                    <button
+                      type="button"
+                      data-testid={`deck-dec-${printId}`}
+                      onClick={() => adjustCard(printId, -1)}
+                    >
+                      移除一张
+                    </button>
+                  </div>
+                );
               return (
                 <div
                   key={printId}
@@ -558,7 +588,17 @@ export function DeckBuilderScreen() {
         <select
           className="field-control field-control-compact"
           value={deck.format}
-          onChange={(e) => updateDeck(deck.id, { format: e.target.value as Format })}
+          onChange={(e) => {
+            const next = e.target.value as Format;
+            const nextCards = cardsForFormat(next);
+            if (deck.cards.some((entry) => !nextCards[entry.printId])) {
+              showToast("这套卡组包含目标赛制不可用卡牌，请先移除再切换赛制。");
+              return;
+            }
+            setTestHandOpen(false);
+            setTestSession(null);
+            updateDeck(deck.id, { format: next });
+          }}
           style={{ fontWeight: 700 }}
         >
           {activeCatalog.formats.map((format) => (
@@ -778,7 +818,7 @@ export function DeckBuilderScreen() {
                 }}
               >
                 {testSession.hand.map((pid, idx) => {
-                  const card = CARD_CATALOG[pid];
+                  const card = scopedCards[pid];
                   if (!card) return null;
                   const isBasicHit = testSession.basicIndices.includes(idx);
                   return (
@@ -838,7 +878,7 @@ export function DeckBuilderScreen() {
                 }}
               >
                 {testSession.prizes.map((pid, idx) => {
-                  const card = CARD_CATALOG[pid];
+                  const card = scopedCards[pid];
                   if (!revealPrizes || !card) {
                     return (
                       <CardBackSvg

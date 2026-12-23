@@ -13,64 +13,21 @@ import {
 import type { CardCatalogEntry, Format, FormatInfo } from "../catalog-types.js";
 import { expandDeck } from "../decks.js";
 import { canonicalBytes, readContentJson, type Sha256 } from "./codec.js";
-import { checkEffectWork, definition, identifier } from "./definition.js";
+import { checkEffectWork } from "./definition.js";
 
-const color = z.string().regex(/^#[a-fA-F0-9]{6}$/u);
-const printId = z.number().int().positive().safe();
-const formatId = z.string().regex(/^(?:standard|expanded|era-[a-z0-9][a-z0-9._-]{0,59})$/u);
-const formatInfo = z.strictObject({
-  id: formatId,
-  name: z.string().trim().min(1).max(64),
-  shortName: z.string().trim().min(1).max(24).optional(),
-  eraId: z.string().trim().min(1).max(128).optional(),
-  startsOn: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/u)
-    .optional(),
-  toolsAreItems: z.literal(true).optional(),
-  legalMarks: z.array(z.string().trim().min(1).max(16)).min(1).max(20).optional(),
-});
-const print = z.strictObject({
-  printId,
-  setCode: z.string().min(1).optional(),
-  productAliases: z.array(identifier).min(1).max(16).optional(),
-  collectorNumber: z.string().min(1).optional(),
-  accentHex: color.optional(),
-  text: z.string().optional(),
-  slotText: z.record(identifier, z.string()).optional(),
-  formats: formatId.array().min(1).optional(),
-});
-const preset = z.strictObject({
-  id: identifier,
-  name: z.string().min(1).max(64),
-  accentHex: color,
-  format: formatId,
-  cards: z
-    .array(z.strictObject({ printId, count: printId.max(60) }))
-    .min(1)
-    .max(60),
-});
-const source = z.strictObject({
-  version: identifier.refine((v) => v !== "verification"),
-  format: formatId.optional(),
-  formats: formatInfo.array().min(1).optional(),
-  cards: z
-    .array(
-      z.strictObject({
-        prints: print.array().min(1),
-        definition,
-        formats: formatId.array().min(1).optional(),
-      }),
-    )
-    .min(1),
-  presets: preset.array(),
-  unresolvedCombinations: z.array(identifier.array().min(1)),
-});
+import type { print } from "./fields.js";
+import {
+  source,
+  publicFormat,
+  indexBy,
+  type PackageBody,
+  type ResolvedProfile,
+} from "./profile.js";
+
 const document = source.extend({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.literal(2),
   sha256: z.string().regex(/^[0-9a-f]{64}$/u),
 });
-type Body = z.infer<typeof source>;
 
 export function defaultFormatInfo(id: Format): FormatInfo {
   if (id === "standard") return { id, name: "标准赛制", shortName: "标准" };
@@ -131,107 +88,30 @@ export function freeze<T>(value: T): T {
   }
   return value;
 }
-function compile(body: Body) {
-  const { version, presets, unresolvedCombinations } = body;
-  if (!body.format && !body.formats?.length) throw Error("MISSING_FORMAT");
-  const formatMeta: Record<Format, FormatInfo> = {};
-  const formats: Format[] = [];
-  if (body.formats?.length) {
-    for (const entry of body.formats) {
-      if (Object.hasOwn(formatMeta, entry.id)) throw Error("DUPLICATE_FORMAT: " + entry.id);
-      formatMeta[entry.id] = {
-        id: entry.id,
-        name: entry.name,
-        ...(entry.shortName !== undefined ? { shortName: entry.shortName } : {}),
-        ...(entry.eraId !== undefined ? { eraId: entry.eraId } : {}),
-        ...(entry.startsOn !== undefined ? { startsOn: entry.startsOn } : {}),
-        ...(entry.toolsAreItems ? { toolsAreItems: true } : {}),
-        ...(entry.legalMarks !== undefined ? { legalMarks: [...entry.legalMarks] } : {}),
-      };
-      formats.push(entry.id);
-    }
-    if (body.format && !Object.hasOwn(formatMeta, body.format))
-      throw Error("UNKNOWN_FORMAT: " + body.format);
-  } else {
-    const id = body.format!;
-    formatMeta[id] = defaultFormatInfo(id);
-    formats.push(id);
+function validateDefinition(d: CardDefinition) {
+  const mon = d.category === "pokemon" ? d : d.asPokemon;
+  const attacks = [...(mon?.attacks ?? []), ...(d.grantedAttacks ?? [])];
+  const abilities = [...(mon?.abilities ?? []), ...(d.grant ? [d.grant] : [])];
+  const slots = [...attacks, ...abilities];
+  for (const ability of abilities) {
+    if (!validActivation(ability)) throw Error("INVALID_RULE: " + d.definitionId);
+    if (ability.activation) checkEffectWork(ability.activation.effect);
   }
-  const declaredFormats = new Set(formats);
-  const primaryFormat = body.format ?? formats[0]!;
-  const resolveFormats = (declared: Format[] | undefined, fallback: Format[], context: string) => {
-    const list = declared ?? fallback;
-    if (new Set(list).size !== list.length || list.some((id) => !declaredFormats.has(id)))
-      throw Error("INVALID_FORMAT: " + context);
-    return list;
-  };
-  const content: MatchContentBundle = {
-    version,
-    prints: {},
-    definitions: {},
-    ...(body.formats?.some((f) => f.toolsAreItems)
-      ? { toolsAreItemsFormats: body.formats.filter((f) => f.toolsAreItems).map((f) => f.id) }
-      : {}),
-    unresolvedCombinations: unresolvedCombinations as CardDefinitionId[][],
-  };
-  const catalog: Record<number, CardCatalogEntry> = {};
-  const known = new Set<string>();
-  for (const { prints, definition: d, formats: cardDeclaredFormats } of body.cards) {
-    if (known.has(d.definitionId) || Object.hasOwn(content.definitions, d.gameplayId))
-      throw Error("DUPLICATE_DEFINITION: " + d.definitionId);
-    known.add(d.definitionId);
-    const cardFormats = resolveFormats(cardDeclaredFormats, formats, d.definitionId);
-    const mon = d.category === "pokemon" ? d : d.asPokemon;
-    const attacks = [...(mon?.attacks ?? []), ...(d.grantedAttacks ?? [])];
-    const abilities = [...(mon?.abilities ?? []), ...(d.grant ? [d.grant] : [])];
-    const slots = [...attacks, ...abilities];
-    for (const ability of abilities) {
-      if (!validActivation(ability)) throw Error("INVALID_RULE: " + d.definitionId);
-      if (ability.activation) checkEffectWork(ability.activation.effect);
-    }
-    for (const attack of attacks) if (attack.a5Effect) checkEffectWork(attack.a5Effect);
-    if (d.category === "trainer")
-      checkEffectWork(d.effect, d.subtype === "item" && !d.pairPlayCount);
-    if (
-      new Set(slots.map((slot) => slot.id)).size !== slots.length ||
-      (mon && mon.basic !== ((mon.stage ?? "basic") === "basic")) ||
-      mon?.abilities.some(
-        (a) =>
-          a.reduceColorlessByOpponentPrizes &&
-          !mon.attacks.some((move) => move.id === a.reduceColorlessByOpponentPrizes),
-      ) ||
-      attacks.some((a) => a.a5Effect?.some((n) => !costFree(n))) ||
-      (d.category === "trainer" && !validCosts(d.effect)) ||
-      (d.category === "energy" && !d.provides?.length && !d.energyProfile)
-    )
-      throw Error("INVALID_RULE: " + d.definitionId);
-    content.definitions[d.gameplayId] = d;
-    for (const p of prints) {
-      if (content.prints[p.printId]) throw Error("DUPLICATE_PRINT: " + p.printId);
-      const printFormats = resolveFormats(p.formats, cardFormats, String(p.printId));
-      content.prints[p.printId] = {
-        printId: p.printId,
-        gameplayId: d.gameplayId,
-        formats: [...printFormats],
-      };
-      catalog[p.printId] = cardFace(d, p, [...printFormats]);
-    }
-  }
-  for (const group of unresolvedCombinations) {
-    if (group.some((id) => !known.has(id)) || new Set(group).size !== group.length)
-      throw Error("INVALID_COMBINATION");
-  }
-  const ids = new Set<string>();
-  for (const p of presets) {
-    if (
-      ids.has(p.id) ||
-      !declaredFormats.has(p.format) ||
-      !validateDeck(expandDeck(p.cards), content, { ...packageRules, format: p.format })
-    )
-      throw Error("INVALID_PRESET: " + p.id);
-    ids.add(p.id);
-  }
-  return freeze({ content, catalog, presets, format: primaryFormat, formats, formatMeta });
+  for (const attack of attacks) if (attack.a5Effect) checkEffectWork(attack.a5Effect);
+  if (d.category === "trainer") checkEffectWork(d.effect, d.subtype === "item" && !d.pairPlayCount);
+  if (
+    new Set(slots.map((slot) => slot.id)).size !== slots.length ||
+    (mon && mon.basic !== ((mon.stage ?? "basic") === "basic")) ||
+    mon?.abilities.some(
+      (a) =>
+        a.reduceColorlessByOpponentPrizes &&
+        !mon.attacks.some((move) => move.id === a.reduceColorlessByOpponentPrizes),
+    ) ||
+    attacks.some((a) => a.a5Effect?.some((n) => !costFree(n))) ||
+    (d.category === "trainer" && !validCosts(d.effect)) ||
+    (d.category === "energy" && !d.provides?.length && !d.energyProfile)
+  )
+    throw Error("INVALID_RULE: " + d.definitionId);
 }
 
 export const packageRules: MatchRuleset = Object.freeze({
@@ -243,12 +123,108 @@ export const packageRules: MatchRuleset = Object.freeze({
   granular: true,
   strictCombinationAdmission: true,
 });
+function compile(body: PackageBody) {
+  const { version, presets } = body;
+  const byPrint = indexBy(body.prints, (p) => p.printId, "PRINT");
+  const byRevision = indexBy(
+    body.revisions,
+    (r): string => r.definition.definitionId,
+    "DEFINITION",
+  );
+  const revisionCounts = new Map<string, number>();
+  for (const { definition: d } of body.revisions) {
+    validateDefinition(d);
+    revisionCounts.set(d.gameplayId, (revisionCounts.get(d.gameplayId) ?? 0) + 1);
+  }
+  for (const r of body.revisions)
+    if (revisionCounts.get(r.definition.gameplayId)! > 1 && !r.face)
+      throw Error("MISSING_REVISION_FACE: " + r.definition.definitionId);
+
+  const formats = [...indexBy(body.formats, (f) => f.id, "FORMAT").keys()];
+  const profiles: Record<Format, ResolvedProfile> = Object.create(null);
+  const formatMeta: Record<Format, FormatInfo> = Object.create(null);
+  for (const f of body.formats) {
+    formatMeta[f.id] = publicFormat(f);
+    const rules: MatchRuleset = {
+      ...packageRules,
+      format: f.id,
+      firstTurn: f.firstTurn ?? { attack: false, supporter: false },
+      ...(f.toolsAreItems ? { toolsAreItems: true } : {}),
+    };
+    const content: MatchContentBundle = {
+      version,
+      prints: {},
+      definitions: {},
+      unresolvedCombinations: f.unresolvedCombinations as CardDefinitionId[][],
+    };
+    const bindings = indexBy(f.effectiveDefinitions, (b) => b.gameplayId, "BINDING");
+    const selectedIds = new Set<string>();
+    for (const { gameplayId, definitionId } of bindings.values()) {
+      const r = byRevision.get(definitionId);
+      if (!r) throw Error("UNKNOWN_DEFINITION: " + definitionId);
+      if (r.definition.gameplayId !== gameplayId)
+        throw Error("DEFINITION_OWNER_MISMATCH: " + definitionId);
+      content.definitions[gameplayId] = r.definition;
+      selectedIds.add(definitionId);
+    }
+    const used = new Set<string>();
+    for (const id of f.playablePrintIds) {
+      if (Object.hasOwn(content.prints, id)) throw Error("DUPLICATE_PLAYABLE_PRINT: " + id);
+      const p = byPrint.get(id);
+      if (!p) throw Error("UNKNOWN_PRINT: " + id);
+      const binding = bindings.get(p.gameplayId);
+      if (!binding) throw Error("MISSING_BINDING: " + p.gameplayId);
+      const d = content.definitions[p.gameplayId]!;
+      used.add(p.gameplayId);
+      content.prints[id] = { printId: id, gameplayId: d.gameplayId, formats: [f.id] };
+    }
+    for (const id of bindings.keys()) if (!used.has(id)) throw Error("UNUSED_BINDING: " + id);
+    for (const group of f.unresolvedCombinations)
+      if (new Set(group).size !== group.length || group.some((id) => !selectedIds.has(id)))
+        throw Error("INVALID_COMBINATION: " + f.id);
+    // Validate lightweight membership/binding indexes now, share immutable DSL
+    // objects, and only project rich public faces if this profile is requested.
+    let faces: Record<number, CardCatalogEntry> | undefined;
+    profiles[f.id] = Object.freeze({
+      content: freeze(content),
+      rules: freeze(rules),
+      get catalog() {
+        if (faces) return faces;
+        const result: Record<number, CardCatalogEntry> = {};
+        for (const id of f.playablePrintIds) {
+          const p = byPrint.get(id)!;
+          const d = content.definitions[p.gameplayId]!;
+          const { face } = byRevision.get(d.definitionId)!;
+          result[id] = cardFace(d, face ? { ...p, text: face.text, slotText: face.slotText } : p, [
+            f.id,
+          ]);
+        }
+        faces = freeze(result);
+        return faces;
+      },
+    });
+  }
+  indexBy(presets, (p) => p.id, "PRESET");
+  for (const p of presets) {
+    const profile = profiles[p.format];
+    if (!profile || !validateDeck(expandDeck(p.cards), profile.content, profile.rules))
+      throw Error("INVALID_PRESET: " + p.id);
+  }
+  return freeze({ version, profiles, presets, format: formats[0]!, formats, formatMeta });
+}
+
 export function buildPackage(input: unknown, sha: Sha256) {
   const data = source.parse(input);
-  for (const card of data.cards) card.prints.sort((a, b) => a.printId - b.printId);
-  data.cards.sort((a, b) => a.prints[0]!.printId - b.prints[0]!.printId);
+  // Format and preset order is user-facing; registry ordering carries no meaning.
+  const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+  data.prints.sort((a, b) => a.printId - b.printId);
+  data.revisions.sort((a, b) => cmp(a.definition.definitionId, b.definition.definitionId));
+  for (const f of data.formats) {
+    f.playablePrintIds.sort((a, b) => a - b);
+    f.effectiveDefinitions.sort((a, b) => cmp(a.gameplayId, b.gameplayId));
+  }
   compile(data);
-  const body = { schemaVersion: 1, ...data };
+  const body = { schemaVersion: 2, ...data };
   return canonicalBytes({ ...body, sha256: sha(canonicalBytes(body)) });
 }
 export function readPackage(bytes: Uint8Array, sha: Sha256) {
