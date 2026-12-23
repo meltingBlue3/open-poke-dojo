@@ -96,3 +96,19 @@ pnpm card-import --status --out $out
 ```
 
 本地资料交接使用单个 SQLite 日志和同卷目录改名。备份时保留日志与对应的全部材料。进程中断恢复测试不覆盖操作系统断电或网络文件系统故障。
+
+## 5. 盘点已确认的资料
+
+完成构建后，使用第 2 节取得的资料目录、确认编号和清单摘要。工具只读指定批次，不追随当前指针。默认统计单位是该快照中的印刷，不是卡名、定义或比赛可用卡。
+
+```powershell
+pnpm --silent card-inventory summary --store $out --confirmed-batch $batch --manifest-sha256 $digest
+pnpm --silent card-inventory prints --store $out --confirmed-batch $batch --manifest-sha256 $digest --ids 1,209
+pnpm --silent card-inventory prints --store $out --confirmed-batch $batch --manifest-sha256 $digest --all
+```
+
+输出为 UTF-8 JSON Lines。首行始终是整批摘要及来源标识；指定印刷不会改变分母。后续每行一张印刷，按印刷编号升序排列。若要保存，请重定向到本地文件，仅在命令成功退出后使用结果。无需提交报告、卡图或原始资料。
+
+- `currentSnapshot` 是本批的印刷数、不同原始卡名数、原槽引用数及可编制／待核数量。撤出的印刷只计入相对前驱的 `withdrawnFromPredecessor`，不加进当前印刷数。诊断按未关闭问题组及其代码统计，一个问题组可能涉及多张印刷；弱点字段不完整和缺撤退另按印刷统计。
+- 印刷行给出编号、原卡名、商品、收录编号、原赛制标记、印刷类别、原槽数量及资料阻塞原因。缺值保留为空，来源标记不自动转换为参赛资格。需要核对正文、费用和校正时，再使用[内容构建指南](build-card-content.md)中的 `inspect-source`。
+- 报告不读取赛制策略或引擎实现。所有行的资格为 `unknown`，实现状态为 `not_reviewed`，两项总数为 `null`（未评估，不能解读为零）。后续如叠加资格或支持率，需要按来源与印刷编号连接独立的、注明生效版本的政策判定及行为验证证据。当前工具不能据此发布卡片或开放对局。

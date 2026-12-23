@@ -172,6 +172,13 @@ export function readConfirmedSource(
   // Hide mutable Map methods. Recreate a requested 04 row only from already verified,
   // immutable inputs. Subsequent reads never reopen a path.
   deepFreeze(r);
+  // Detached archives are already verified and frozen. Bulk fact readers need
+  // not reconstruct raw text spans and slot lineage for every print again.
+  function readArchive(printId: number) {
+    const archive = r.archiveById.get(printId);
+    if (!archive) throw Error("Unknown source print: " + printId);
+    return archive;
+  }
   return deepFreeze({
     receipt,
     receiptSha256,
@@ -183,10 +190,11 @@ export function readConfirmedSource(
     verification: r.verification,
     dictionaryDigest: r.dictionaryDigest,
     catalog: r.catalog,
+    readArchive,
     readPrint(printId: number) {
-      const record = snapshot.recordById.get(printId),
-        archive = r.archiveById.get(printId);
-      if (!record || !archive) throw Error("Unknown source print: " + printId);
+      const archive = readArchive(printId);
+      const record = snapshot.recordById.get(printId);
+      if (!record) throw Error("Unknown source print: " + printId);
       return deepFreeze({
         raw: record.row,
         archive,
