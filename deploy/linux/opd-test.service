@@ -1,0 +1,23 @@
+[Unit]
+Description=Open Poke Dojo isolated test instance
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=opd-test
+Group=opd-test
+WorkingDirectory=/srv/opd-test/current
+EnvironmentFile=/etc/opd-test/service.env
+ExecStart=/usr/bin/bash deploy/start.sh
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+MemoryHigh=320M
+MemoryMax=384M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

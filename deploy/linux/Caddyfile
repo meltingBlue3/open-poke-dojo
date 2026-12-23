@@ -1,0 +1,32 @@
+# Standalone site block. Use an unused port. Set these variables for Caddy,
+# independently of the application service's EnvironmentFile.
+https://{$OPD_SITE:example.test}:{$OPD_HTTPS_PORT:9443} {
+	bind {$OPD_BIND_IP:127.0.0.1}
+	tls {$OPD_TLS_CERT:/etc/opd-test/tls/cert.pem} {$OPD_TLS_KEY:/etc/opd-test/tls/key.pem}
+
+	@backend path /api /api/* /socket.io /socket.io/*
+	handle @backend {
+		reverse_proxy {$OPD_BACKEND:127.0.0.1:3001}
+	}
+
+	@art path_regexp ^/card-art/(thumbs|webp)/[0-9]+\.webp$
+	handle @art {
+		root * {$OPD_ART:/srv/opd-test/shared/card-art}
+		uri strip_prefix /card-art
+		file_server
+	}
+	@otherArt path /card-art /card-art/*
+	handle @otherArt {
+		respond 404
+	}
+
+	handle /assets/* {
+		root * {$OPD_WEB:/srv/opd-test/current/web}
+		file_server
+	}
+	handle {
+		root * {$OPD_WEB:/srv/opd-test/current/web}
+		try_files {path} /index.html
+		file_server
+	}
+}

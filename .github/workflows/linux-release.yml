@@ -1,0 +1,65 @@
+name: Linux test release
+
+on:
+  workflow_dispatch:
+    inputs:
+      content_version:
+        description: "Git package name under content/packages (without .json)"
+        default: cn-multi-7.3-a
+        required: true
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/linux-release.yml"
+      - "deploy/linux/**"
+      - "scripts/release/**"
+      - "docs/how-to/deploy-linux-test.md"
+      - "content/packages/**"
+      - "apps/**"
+      - "packages/**"
+      - "tools/simulator/**"
+      - "pnpm*.yaml"
+      - "package.json"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Build and rehearse extracted bundle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: deploy/linux/node-version
+          cache: pnpm
+      - name: Build Linux archive from checked-out Git revision
+        env:
+          CONTENT_VERSION: ${{ inputs.content_version || 'cn-multi-7.3-a' }}
+        run: bash scripts/release/build.sh "$CONTENT_VERSION"
+      - name: Obtain isolated Caddy executable without installing a service
+        run: |
+          mkdir -p "$RUNNER_TEMP/caddy"
+          cd "$RUNNER_TEMP/caddy"
+          sudo apt-get update -qq
+          apt-get download caddy
+          dpkg-deb -x ./*.deb unpacked
+          echo "$PWD/unpacked/usr/bin" >> "$GITHUB_PATH"
+      - name: Stage, start, exercise and restart the extracted release
+        run: |
+          export PATH="$(pg_config --bindir):$PATH"
+          bash scripts/release/smoke.sh artifacts/linux-release
+      - name: Record archive digest
+        run: |
+          cat artifacts/linux-release/*.sha256 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opd-linux-x64-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/linux-release/
+          retention-days: 7
+          if-no-files-found: error
