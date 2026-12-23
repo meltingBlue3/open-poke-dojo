@@ -747,16 +747,23 @@ export function useBattleInteraction({
     const used = allocations.reduce((a, b) => a + b, 0);
     const count = allocations[allocOptIdx] ?? 0;
     const maxPer = activeBoardPrompt.maxPerTarget ?? total;
+    const increment = activeBoardPrompt.fixedPerTarget ?? 1;
     return {
       count,
-      canInc: used < total && count < maxPer,
+      canInc: used + increment <= total && count + increment <= maxPer,
       canDec: count > 0,
       onInc: () =>
         setAllocations((prev) =>
-          prev.map((v, i) => (i === allocOptIdx && used < total && v < maxPer ? v + 1 : v)),
+          prev.map((v, i) =>
+            i === allocOptIdx && used + increment <= total && v + increment <= maxPer
+              ? v + increment
+              : v,
+          ),
         ),
       onDec: () =>
-        setAllocations((prev) => prev.map((v, i) => (i === allocOptIdx ? Math.max(0, v - 1) : v))),
+        setAllocations((prev) =>
+          prev.map((v, i) => (i === allocOptIdx ? Math.max(0, v - increment) : v)),
+        ),
     };
   };
 

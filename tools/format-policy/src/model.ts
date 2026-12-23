@@ -77,6 +77,17 @@ const proxy = z
     id: text,
     print: identity,
     witness: identity,
+    // Only an explicitly reviewed later-art practice substitute may cite a
+    // dated catalogue witness instead of a strictly legal physical print.
+    // Both catalogue dates and the authored rule identity are pinned.
+    catalogWitness: z
+      .strictObject({
+        subjectSaleOn: day,
+        witnessSaleOn: day,
+        definitionId: text,
+      })
+      .refine((v) => v.witnessSaleOn < v.subjectSaleOn, "Witness must precede later print")
+      .optional(),
     evidence: citation,
     window: window.optional(),
   })

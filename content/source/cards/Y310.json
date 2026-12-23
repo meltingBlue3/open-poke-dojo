@@ -1,0 +1,60 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y310",
+      "printId": 1917,
+      "setCode": "CSM2DC",
+      "collectorNumber": "332/342",
+      "text": "从自己的牌库中选择1张，从自己场上1只宝可梦进化而来的「宝可梦GX」，放于该宝可梦身上进行进化。并重洗牌库。（对自己最初回合以及刚放出的宝可梦无法使用。）\n另外，当使用这张卡牌时，可将2张自己的手牌放于弃牌区。在这种情况下，将自己牌库中最多2张基本能量附着于进化后的宝可梦身上。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y310",
+        "definitionId": "T0208",
+        "name": "赤红&青绿",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "additional_discard",
+            "count": 2,
+            "unpaid": [
+              {
+                "kind": "evolve_from_deck",
+                "trait": "GX"
+              },
+              {
+                "kind": "shuffle_deck"
+              }
+            ],
+            "paid": [
+              {
+                "kind": "evolve_from_deck",
+                "trait": "GX"
+              },
+              {
+                "kind": "dependent",
+                "step": 1,
+                "useSelectedTarget": true,
+                "nodes": [
+                  {
+                    "kind": "attach_deck_energy",
+                    "max": 2,
+                    "sameHost": true
+                  }
+                ]
+              },
+              {
+                "kind": "shuffle_deck"
+              }
+            ]
+          }
+        ],
+        "ruleTags": ["tag_team"]
+      }
+    }
+  ]
+}

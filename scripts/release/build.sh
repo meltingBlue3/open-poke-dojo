@@ -3,7 +3,7 @@
 set -euo pipefail
 umask 022
 export LC_ALL=C
-version=${1:-cn-multi-7.3-b}
+version=${1:-cn-multi-7.3-c}
 [[ $version =~ ^[a-z0-9][a-z0-9.-]{0,63}$ ]] || { echo "Invalid content version" >&2; exit 1; }
 [[ $(uname -sm) == 'Linux x86_64' ]] || { echo "Requires Linux x86_64" >&2; exit 1; }
 root=$(git rev-parse --show-toplevel)

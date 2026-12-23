@@ -135,6 +135,7 @@ export interface PlayerPrompt {
   reason?: string;
   targetSeat?: SeatId;
   maxPerTarget?: number;
+  fixedPerTarget?: number;
   benchOptions?: string[];
   canDecline?: boolean;
   overflow?: { kind: "bench" } | { kind: "tools"; target: number };
@@ -144,6 +145,8 @@ export interface PlayerPrompt {
   uniqueEntities?: true;
   zone?: "hand" | "deck" | "discard" | "bench" | "field" | "prizes" | "attachment";
   requiredUnits?: number;
+  /** Optional subset that must be represented in a choice, even when there is surplus. */
+  requiredCardGroup?: { options: string[]; min: number };
   filterDesc?: string;
   targetBench?: number;
   candidates?: {
@@ -240,7 +243,7 @@ export interface MatchState {
   choiceHolder: SeatId;
   observerVersions: Record<SeatId | "spectator" | "public_replay", number>;
   observerPromptSeq: Record<SeatId, number>;
-  checkpointOrigin: "attack" | "checkup" | "effect";
+  checkpointOrigin: "attack" | "checkup" | "effect" | "end_turn";
   events: RuleEvent[];
   commitVersion: number;
   inputs: AdvanceInput[];

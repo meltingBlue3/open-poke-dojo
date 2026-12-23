@@ -2,6 +2,13 @@
   "prints": [
     {
       "gameplayId": "Y118",
+      "printId": 4345,
+      "setCode": "CS1DC",
+      "collectorNumber": "179/207",
+      "text": "将自己的战斗宝可梦与备战宝可梦互换。"
+    },
+    {
+      "gameplayId": "Y118",
       "printId": 21734,
       "setCode": "30thC",
       "collectorNumber": "103/103",

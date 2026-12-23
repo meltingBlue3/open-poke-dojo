@@ -1,0 +1,21 @@
+{
+  "id": "era-tag-team-cde",
+  "name": "九彩汇聚 · TAG TEAM 历史练习（含复刻）",
+  "shortName": "九彩汇聚",
+  "eraId": "CS4aC+CS4bC",
+  "startsOn": "2024-03-01",
+  "legalMarks": ["C", "D", "E"],
+  "toolsAreItems": true,
+  "firstTurn": {
+    "attack": false,
+    "supporter": false
+  },
+  "unresolvedCombinations": [],
+  "membership": {
+    "kind": "source-policy",
+    "policyId": "dojo-source-tag-team-cde",
+    "revision": "cn-20240301-practice-r2",
+    "asOf": "2024-03-01",
+    "mode": "practice"
+  }
+}

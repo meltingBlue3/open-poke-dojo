@@ -155,6 +155,13 @@ export function deriveMembership(input: unknown, trace: Trace = {}) {
       const ambiguous = group.length > 1 && group.some((v) => ready.has(v)) && !definitionId;
       if (allowed && ambiguous) throw Error("FORMAT_OVERRIDE_REQUIRED: " + id + "/" + p.gameplayId);
       if (allowed && definitionId) {
+        if (ruled?.decision.reason === "reviewed_catalog_practice_reprint") {
+          const link = policy!.practiceReprints.find(
+            (l) => l.print.key === f!.key && l.print.revision === f!.revision,
+          );
+          if (link?.catalogWitness?.definitionId !== definitionId)
+            throw Error("STALE_CATALOG_WITNESS_DEFINITION: " + p.printId);
+        }
         playablePrintIds.push(p.printId);
         bindings.set(p.gameplayId, definitionId);
         lockedPrints.set(p.printId, hash(p));

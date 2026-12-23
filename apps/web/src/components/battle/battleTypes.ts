@@ -530,25 +530,34 @@ export function describePeekSummary(
     const max = prompt.exact ?? prompt.max;
     if (prompt.zone === "hand") {
       const label =
-        prompt.filterDesc === "swap_hand_deck_top"
-          ? "选择与牌库顶互换的手牌"
-          : prompt.filterDesc === "lost_cost"
-            ? "选择要放逐的手牌"
-            : prompt.filterDesc === "item_cost"
-              ? "选择要弃置的物品（费用）"
-              : prompt.filterDesc === "energy_cost"
-                ? "选择要弃置的能量"
-                : prompt.filterDesc === "discard_cost" || prompt.filterDesc === "discard_hand_cards"
-                  ? "选择要弃置的手牌"
-                  : "选择手牌";
+        prompt.filterDesc === "return_pokemon_cost"
+          ? "选择要放回牌库的宝可梦"
+          : prompt.filterDesc === "swap_hand_deck_top"
+            ? "选择与牌库顶互换的手牌"
+            : prompt.filterDesc === "lost_cost"
+              ? "选择要放逐的手牌"
+              : prompt.filterDesc === "item_cost"
+                ? "选择要弃置的物品（费用）"
+                : prompt.filterDesc === "energy_cost"
+                  ? "选择要弃置的能量"
+                  : prompt.filterDesc === "discard_cost" ||
+                      prompt.filterDesc === "discard_hand_cards"
+                    ? "选择要弃置的手牌"
+                    : "选择手牌";
       return `${label} · 已选 ${selectedCount}/${max}`;
     }
     if (prompt.filterDesc?.startsWith("look_") || prompt.filterDesc === "attach_top_energy")
       return `查看牌库顶 · 已选 ${selectedCount}/${max}`;
     if (prompt.zone === "prizes") return `查看奖赏卡 · 已选 ${selectedCount}/${max}`;
     if (prompt.zone === "field") return `选择场上的卡牌 · 已选 ${selectedCount}/${max}`;
-    if (prompt.zone === "attachment") return `弃置附着能量 · 已选 ${selectedCount} 张`;
+    if (prompt.zone === "attachment")
+      return `${prompt.filterDesc === "move_basic_energy" ? "转移附着能量" : "弃置附着能量"} · 已选 ${selectedCount} 张`;
     if (prompt.zone === "discard") return `弃牌区选择 · 已选 ${selectedCount}/${max}`;
+    if (prompt.filterDesc === "tag_team") return `检索 TAG TEAM · 已选 ${selectedCount}/${max}`;
+    if (prompt.filterDesc === "distinct_pokemon_types")
+      return `选择不同属性的宝可梦 · 已选 ${selectedCount}/${max}`;
+    if (prompt.filterDesc === "evolve_from_deck")
+      return `选择进化卡 · 已选 ${selectedCount}/${max}`;
     return `检索卡牌 · 已选 ${selectedCount}/${max}`;
   }
   if (prompt.kind === "resolve") {
@@ -567,7 +576,9 @@ export function describePeekSummary(
   }
   const sourcePrint = envelope.view.promptMeta?.sourcePrint ?? envelope.view.staging.at(-1)?.print;
   const sourceName = sourcePrint ? catalog[sourcePrint]?.name : undefined;
-  return sourceName ? `${sourceName} · 选择结算选项` : "选择结算选项";
+  const choice =
+    prompt.reason === "additional_discard_cost" ? "选择是否支付追加费用" : "选择结算选项";
+  return sourceName ? `${sourceName} · ${choice}` : choice;
 }
 
 /**
@@ -650,6 +661,10 @@ export function describeBoardPromptTitle(
         return `${prefix}点击己方 1 只高亮备战宝可梦换上战斗场`;
       case "return_pokemon":
         return `${prefix}点击己方 1 只高亮宝可梦放回手牌`;
+      case "evolve_from_deck_target":
+        return `${prefix}点击己方 1 只高亮宝可梦作为进化目标`;
+      case "energy_move_target":
+        return `${prefix}点击己方 1 只高亮宝可梦接收转移的能量`;
       case "place_counter":
         return `${prefix}点击对手 1 只高亮宝可梦放置伤害指示物`;
       case "attach_energy": {

@@ -40,6 +40,12 @@ export function policyFacts(content: MatchContentBundle) {
       evolvesFrom: mon?.evolvesFrom,
       attackCost: preferred?.cost,
       preferredAttack: preferred?.id,
+      energyTransfers: mon?.abilities.flatMap((a) => {
+        const step = a.activation?.effect[0];
+        return step?.kind === "move_basic_energy"
+          ? [{ slot: a.id, attribute: step.attribute }]
+          : [];
+      }),
       selfKnockouts: mon?.abilities
         .filter((a) => a.activation?.effect.some((n) => n.kind === "knock_out_source"))
         .map((a) => a.id),
@@ -90,6 +96,14 @@ function answer(p: PlayerPrompt, random: Random, tactical: boolean): Decision {
     case "promote":
       return { kind, bench: nums[0]! };
     case "select_cards": {
+      if (p.requiredCardGroup) {
+        const required = new Set(p.requiredCardGroup.options);
+        const cards = strings.filter((ref) => required.has(ref)).slice(0, p.requiredCardGroup.min);
+        return {
+          kind,
+          cards: [...cards, ...strings.filter((ref) => !cards.includes(ref))].slice(0, p.max),
+        };
+      }
       if (p.requiredUnits) {
         const units = (ref: string) => p.candidates!.find((c) => c.searchRef === ref)!.units!;
         return { kind, cards: strings.sort((a, b) => units(b) - units(a)).slice(0, p.min) };
@@ -148,7 +162,9 @@ export function chooseObserverInput(
         e?.print ? [facts(e.print)?.name] : [],
       );
       const priority = (ref: string | number) => {
-        const id = prompt.candidates?.find((c) => c.searchRef === ref)?.print;
+        const candidate = prompt.candidates?.find((c) => c.searchRef === ref);
+        if (prompt.filterDesc === "move_basic_energy") return candidate?.host ? 1 : 0;
+        const id = candidate?.print;
         const card = id && facts(id);
         if (!card) return 0;
         if (card.evolvesFrom && inPlay.includes(card.evolvesFrom)) return 3;
@@ -179,6 +195,21 @@ export function chooseObserverInput(
         return 95;
       case "ability": {
         const host = a.target === 0 ? player.active : player.bench[a.target - 1];
+        const transfer =
+          host?.print && facts(host.print)?.energyTransfers?.find((t) => t.slot === a.slot);
+        if (transfer) {
+          // Do not repeatedly move the same energy back and forth. Only move a visible
+          // eligible bench Energy to an Active that cannot currently attack.
+          return !canAttack &&
+            player.bench.some((e) =>
+              e.attachments?.some(
+                (p, i) =>
+                  e.roles?.[i] === "basic_energy" && facts(p)?.attribute === transfer.attribute,
+              ),
+            )
+            ? 60
+            : -1;
+        }
         const opponent = view.players[role === "A" ? "B" : "A"];
         if (
           host?.print &&

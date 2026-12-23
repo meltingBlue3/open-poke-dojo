@@ -1,0 +1,55 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y302",
+      "printId": 1891,
+      "setCode": "CSM2DC",
+      "collectorNumber": "306/342",
+      "text": "将自己弃牌区中的1张支援者（除「竹兰&嘉德丽雅」以及因为这张卡牌的效果而被放于弃牌区的卡牌之外），在给对手看过之后，加入手牌。\n另外，当使用这张卡牌时，可将1张自己的手牌放于弃牌区。在这种情况下，可从自己的牌库上方抽取3张卡牌。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y302",
+        "definitionId": "T0082",
+        "name": "竹兰&嘉德丽雅",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "additional_discard",
+            "count": 1,
+            "requires": "deck",
+            "unpaid": [
+              {
+                "kind": "recover_discard",
+                "filters": ["supporter"],
+                "max": 1,
+                "destination": "hand",
+                "excludeSourceName": true,
+                "excludePaidCards": true
+              }
+            ],
+            "paid": [
+              {
+                "kind": "recover_discard",
+                "filters": ["supporter"],
+                "max": 1,
+                "destination": "hand",
+                "excludeSourceName": true,
+                "excludePaidCards": true
+              },
+              {
+                "kind": "draw_cards",
+                "count": 3
+              }
+            ]
+          }
+        ],
+        "ruleTags": ["tag_team"]
+      }
+    }
+  ]
+}

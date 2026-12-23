@@ -245,6 +245,7 @@ export function PlayerStatusList({
               <small data-testid={isSelf ? undefined : "opp-zone-counts"}>
                 手牌 {player.handCount} · 牌库 {player.deck} · {isMobile ? "奖赏" : "剩余奖赏"}
                 &nbsp;{player.prizes.filter(Boolean).length}
+                {player.gxUsed ? " · GX 已使用" : ""}
               </small>
             </div>
             {!isMobile && (

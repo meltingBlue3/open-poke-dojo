@@ -1,0 +1,94 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y368",
+      "printId": 3093,
+      "setCode": "CSM2cC",
+      "collectorNumber": "046/150",
+      "text": "当TAG TEAM【昏厥】时，对手将拿取3张奖赏卡。",
+      "slotText": {
+        "E1030": "追加造成自己场上宝可梦身上附有的【恶】能量数量×30点伤害。",
+        "E1086": "将自己弃牌区中的2张【恶】属性的「宝可梦GX・EX」，放于备战区。如果追加附有1个能量的话，则给新出场的宝可梦身上，各附着2张弃牌区中的能量。[对战中，己方的GX招式只能使用1次。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y368",
+        "definitionId": "Y368.v1",
+        "name": "甲贺忍蛙&索罗亚克GX",
+        "category": "pokemon",
+        "ruleTags": ["GX", "tag_team"],
+        "prizes": 3,
+        "basic": true,
+        "stage": "basic",
+        "hp": 250,
+        "attribute": 7,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 5,
+          "amount": 20
+        },
+        "retreat": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1030",
+            "name": "恶之波动",
+            "cost": [7, 11],
+            "damage": 30,
+            "damageBonus": {
+              "kind": "own_board_energy",
+              "attribute": 7,
+              "per": 30
+            }
+          },
+          {
+            "id": "E1086",
+            "name": "暗夜同盟GX",
+            "powerKind": "gx",
+            "cost": [7, 11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "bench_from_discard",
+                "max": 2,
+                "exact": true,
+                "attribute": 7,
+                "allowEvolution": true,
+                "traits": ["GX", "EX"]
+              }
+            ],
+            "extraEnergyEffect": {
+              "replace": true,
+              "cost": [11],
+              "effect": [
+                {
+                  "kind": "bench_from_discard",
+                  "max": 2,
+                  "exact": true,
+                  "attribute": 7,
+                  "allowEvolution": true,
+                  "traits": ["GX", "EX"],
+                  "onPlaced": [
+                    {
+                      "kind": "attach_effect_energy",
+                      "target": "iteration",
+                      "zone": "discard",
+                      "max": 2,
+                      "anyEnergy": true
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,1 +1,337 @@
-[]
+[
+  {
+    "id": "dojo-source-tag-team-cde",
+    "revision": "cn-20240301-practice-r2",
+    "region": "CN",
+    "language": "zh-CN",
+    "window": {
+      "from": "2024-03-01",
+      "until": "2024-03-02"
+    },
+    "evidence": {
+      "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+      "revision": "2023-11-06",
+      "locator": "标准赛制自 2023-11-17 使用 C/D/E 和九种基本能量；开放赛制禁止条款另列"
+    },
+    "allowCoverage": "partial",
+    "banCoverage": "closed",
+    "rules": [
+      {
+        "id": "historic-cde",
+        "kind": "allow",
+        "where": {
+          "markIn": ["C", "D", "E"]
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "标准赛制自 2023-11-17 使用 C/D/E 和九种基本能量；开放赛制禁止条款另列"
+        }
+      },
+      {
+        "id": "basic-grass",
+        "kind": "allow",
+        "where": {
+          "name": "基本草能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "标准赛制自 2023-11-17 使用 C/D/E 和九种基本能量；开放赛制禁止条款另列"
+        }
+      },
+      {
+        "id": "basic-fire",
+        "kind": "allow",
+        "where": {
+          "name": "基本火能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "标准赛制自 2023-11-17 使用 C/D/E 和九种基本能量；开放赛制禁止条款另列"
+        }
+      },
+      {
+        "id": "basic-water",
+        "kind": "allow",
+        "where": {
+          "name": "基本水能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "标准赛制自 2023-11-17 使用 C/D/E 和九种基本能量；开放赛制禁止条款另列"
+        }
+      },
+      {
+        "id": "basic-lightning",
+        "kind": "allow",
+        "where": {
+          "name": "基本雷能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "标准赛制自 2023-11-17 使用 C/D/E 和九种基本能量；开放赛制禁止条款另列"
+        }
+      },
+      {
+        "id": "basic-psychic",
+        "kind": "allow",
+        "where": {
+          "name": "基本超能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "标准赛制自 2023-11-17 使用 C/D/E 和九种基本能量；开放赛制禁止条款另列"
+        }
+      },
+      {
+        "id": "basic-fighting",
+        "kind": "allow",
+        "where": {
+          "name": "基本斗能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "标准赛制自 2023-11-17 使用 C/D/E 和九种基本能量；开放赛制禁止条款另列"
+        }
+      },
+      {
+        "id": "basic-dark",
+        "kind": "allow",
+        "where": {
+          "name": "基本恶能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "标准赛制自 2023-11-17 使用 C/D/E 和九种基本能量；开放赛制禁止条款另列"
+        }
+      },
+      {
+        "id": "basic-metal",
+        "kind": "allow",
+        "where": {
+          "name": "基本钢能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "标准赛制自 2023-11-17 使用 C/D/E 和九种基本能量；开放赛制禁止条款另列"
+        }
+      },
+      {
+        "id": "basic-fairy",
+        "kind": "allow",
+        "where": {
+          "name": "基本妖能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "标准赛制自 2023-11-17 使用 C/D/E 和九种基本能量；开放赛制禁止条款另列"
+        }
+      },
+      {
+        "id": "sky-pillar-mark-correction",
+        "kind": "ban",
+        "where": {
+          "product": "CSM2DC",
+          "number": "339/342",
+          "name": "天空之柱"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "天空之柱（CSM2D 339/342）赛制标记视作 B；本日非 C/D/E 范围"
+        }
+      },
+      {
+        "id": "unreleased-cs4dac",
+        "kind": "ban",
+        "where": {
+          "product": "CS4DaC"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17160.html",
+          "revision": "2024-04-19",
+          "locator": "标准赛制 2024-05-16 之前；CS4DaC 2024-05-17 前未正式发售"
+        }
+      }
+    ],
+    "practiceReprints": [
+      {
+        "id": "catalog-substitute-11938-4340",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",11938]",
+          "revision": "eb635db5ed90074e5b3af9cb7706704cfaca342768041669315a3561a084cf96"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4340]",
+          "revision": "a82e5c731a04bed7c24dfdfbfd6430617659f87a66bae7927f30c39bb110b57f"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2025-01-17",
+          "witnessSaleOn": "2023-05-19",
+          "definitionId": "T0308.1"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+          "revision": "2",
+          "locator": "11938 CSV1C 111/127 使用旧印刷 4340 CS1DC 174/207 的已审规则 T0308.1；两者目录销售日独立固定，不声称为实体合法复刻"
+        }
+      },
+      {
+        "id": "catalog-substitute-11948-4161",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",11948]",
+          "revision": "58a098be6656b23e187749fa14d4152fc528a6687488e032cc92a4e3c3db7ad6"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4161]",
+          "revision": "121968226c6fc69f300454fab5edac25e88fb77afb2af1f53a68228aa6e48a82"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2025-01-17",
+          "witnessSaleOn": "2023-05-19",
+          "definitionId": "T0001"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+          "revision": "2",
+          "locator": "11948 CSV1C 121/127 使用旧印刷 4161 CSAC 019/024 的已审规则 T0001；两者目录销售日独立固定，不声称为实体合法复刻"
+        }
+      },
+      {
+        "id": "catalog-substitute-12655-3578",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",12655]",
+          "revision": "e4841e66e6d26c2b7f9ffc372c47c795286397f3e01bed65e7bdea2773c235f9"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3578]",
+          "revision": "7f106bf0f9ad8769ff3b87f93a46392f1f9bee68504139a5e7abc2721222f33d"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2025-01-17",
+          "witnessSaleOn": "2023-03-17",
+          "definitionId": "B05"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+          "revision": "2",
+          "locator": "12655 CSVH1C PSY 使用旧印刷 3578 CSMAC PSY 的已审规则 B05；两者目录销售日独立固定，不声称为实体合法复刻"
+        }
+      },
+      {
+        "id": "catalog-substitute-12656-3579",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",12656]",
+          "revision": "27a0c549687f579d132f90f915421239fd24deda34ebf7bffe521ae4ea68b47e"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3579]",
+          "revision": "ddc93e17f0e1c2e0094e7f1a12bb9ec82567c32bb9a41b558eff5911de0685cc"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2025-01-17",
+          "witnessSaleOn": "2023-03-17",
+          "definitionId": "B06"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+          "revision": "2",
+          "locator": "12656 CSVH1C FIG 使用旧印刷 3579 CSMAC FIG 的已审规则 B06；两者目录销售日独立固定，不声称为实体合法复刻"
+        }
+      },
+      {
+        "id": "catalog-substitute-12657-3580",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",12657]",
+          "revision": "22084eb3fdf3ba76cdf6bd14a5d6a3e91fba2a7870f5ec62115f14c4d4eaff98"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3580]",
+          "revision": "aaada4b1fa5c38e0f0a3a32f0c594d1422edb90547c53edb2b36f4374abdb262"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2025-01-17",
+          "witnessSaleOn": "2023-03-17",
+          "definitionId": "B07"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+          "revision": "2",
+          "locator": "12657 CSVH1C DAR 使用旧印刷 3580 CSMAC DAR 的已审规则 B07；两者目录销售日独立固定，不声称为实体合法复刻"
+        }
+      },
+      {
+        "id": "catalog-substitute-21734-4345",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21734]",
+          "revision": "0114df8654559a6ab5ff03b40577dfda51bd82065c4b3d2d236f1b5f879e514c"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4345]",
+          "revision": "bf04cb6946e7faba096953e1982f9d816cb323a928c988a6add0e1988a2ef91d"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2026-09-16",
+          "witnessSaleOn": "2023-05-19",
+          "definitionId": "T0298"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+          "revision": "2",
+          "locator": "21734 30thC 103/103 使用旧印刷 4345 CS1DC 179/207 的已审规则 T0298；两者目录销售日独立固定，不声称为实体合法复刻"
+        }
+      },
+      {
+        "id": "catalog-substitute-21845-4163",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21845]",
+          "revision": "83d3bb0d1495a8de608d2a88c68d1b89eab603b799a6730fcaf073792c3174f7"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4163]",
+          "revision": "55b258ee487a97d9cb55edfd2a1248aa67f00e9b31f9b9b95502670294f89475"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2026-09-16",
+          "witnessSaleOn": "2023-05-19",
+          "definitionId": "T0005"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+          "revision": "2",
+          "locator": "21845 30thDC 039/040 使用旧印刷 4163 CSAC 021/024 的已审规则 T0005；两者目录销售日独立固定，不声称为实体合法复刻"
+        }
+      },
+      {
+        "id": "catalog-substitute-22537-4159",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",22537]",
+          "revision": "8c98f3df29eb27d680ea6b07cf61d052a80140213b5d6dac070754d0e5326985"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4159]",
+          "revision": "1f0a8b0a4c630502ce2d96d318a5ecf64f1cc72f9680024c8a644f0501f5e318"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2026-11-06",
+          "witnessSaleOn": "2023-05-19",
+          "definitionId": "T0516.2"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+          "revision": "2",
+          "locator": "22537 CSV10.5C 082/086 使用旧印刷 4159 CSAC 017/024 的已审规则 T0516.2；两者目录销售日独立固定，不声称为实体合法复刻"
+        }
+      }
+    ]
+  }
+]

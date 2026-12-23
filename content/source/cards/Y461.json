@@ -18,6 +18,12 @@
       "setCode": "CSVH1C",
       "collectorNumber": "PSY",
       "productAliases": ["CSVE1C", "CSVE1C1", "CSVE1C2"]
+    },
+    {
+      "gameplayId": "Y461",
+      "printId": 3578,
+      "setCode": "CSMAC",
+      "collectorNumber": "PSY"
     }
   ],
   "revisions": [

@@ -1,0 +1,70 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { expect, test } from "vitest";
+import { deriveMembership } from "../src/membership.js";
+import { authoringSchema } from "../src/membership-schema.js";
+
+const root = resolve(import.meta.dirname, "../../..");
+const read = (path: string) => JSON.parse(readFileSync(resolve(root, path), "utf8"));
+function fixture() {
+  const x = authoringSchema.parse(read("tools/card-content/examples/starter.json"));
+  const facts = read("content/source/eligibility/facts.json");
+  const y87 = read("content/source/cards/Y87.json");
+  const old = y87.prints.find((p: { printId: number }) => p.printId === 4340) ?? {
+    gameplayId: "Y87",
+    printId: 4340,
+    setCode: "CS1DC",
+    collectorNumber: "174/207",
+  };
+  const source = read("content/source/eligibility/policies.json");
+  x.prints.push(
+    y87.prints.find((p: { printId: number }) => p.printId === 11938),
+    old,
+  );
+  x.revisions.push(...y87.revisions);
+  x.reviewedDefinitions.push("T0308.1");
+  const baseline = deriveMembership(x).lock.formats[0];
+  x.eligibility.facts = facts.filter((f: { printId: number }) => [11938, 4340].includes(f.printId));
+  x.eligibility.policies = source;
+  x.formats.push(read("content/source/formats/04-era-tag-team-cde.json"));
+  return { x, baseline };
+}
+
+test("source-policy admits exact reviewed practice print and pins old witness without expanding an existing roster format", () => {
+  const { x, baseline } = fixture();
+  const got = deriveMembership(x);
+  const f = got.lock.formats[1]!;
+  expect(got.lock.formats[0]).toEqual(baseline);
+  expect(f.playablePrintIds).toEqual([4340, 11938]);
+  expect(f.bindings).toEqual({ Y87: "T0308.1" });
+  expect(Object.keys(f.contributingFacts!)).toEqual(
+    expect.arrayContaining(x.eligibility.facts.map((r) => r.facts.key)),
+  );
+  expect(Object.keys(f.contributingFacts!)).toHaveLength(2);
+  expect(f.rules).toMatchObject({
+    firstTurn: { attack: false, supporter: false },
+    toolsAreItems: true,
+  });
+
+  const altered = fixture();
+  altered.x.eligibility.policies[0]!.practiceReprints.find(
+    (l) => l.id === "catalog-substitute-11938-4340",
+  )!.catalogWitness!.definitionId = "different";
+  expect(() => deriveMembership(altered.x)).toThrow(/STALE_CATALOG_WITNESS_DEFINITION/);
+  const notReviewed = fixture().x;
+  notReviewed.reviewedDefinitions = notReviewed.reviewedDefinitions.filter(
+    (id) => id !== "T0308.1",
+  );
+  expect(deriveMembership(notReviewed).lock.formats[1]!.playablePrintIds).toEqual([]);
+});
+
+test("the three existing format source files still use reviewed-practice; only fourth file opts into source policy", () => {
+  for (const name of ["01-standard", "02-era-csv3c", "03-era-lugia-mew"])
+    expect(read(`content/source/formats/${name}.json`).membership.kind).toBe("reviewed-practice");
+  expect(read("content/source/formats/04-era-tag-team-cde.json")).toMatchObject({
+    id: "era-tag-team-cde",
+    eraId: "CS4aC+CS4bC",
+    legalMarks: ["C", "D", "E"],
+    membership: { kind: "source-policy", mode: "practice", asOf: "2024-03-01" },
+  });
+});

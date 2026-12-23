@@ -1,0 +1,38 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y316",
+      "printId": 1926,
+      "setCode": "CSM2DC",
+      "collectorNumber": "341/342",
+      "text": "双方玩家，每次在自己的回合有1次机会，可将自己的1张手牌，放于弃牌区。在这种情况下，将自己牌库中的1张基本能量，在给对手看过之后，加入手牌。并重洗牌库。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y316",
+        "definitionId": "T0658",
+        "name": "常青森林",
+        "category": "trainer",
+        "subtype": "stadium",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "pay_discard_cost",
+            "count": 1
+          },
+          {
+            "kind": "search_deck",
+            "filter": "basic_energy",
+            "max": 1,
+            "reveal": true
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
+      }
+    }
+  ]
+}

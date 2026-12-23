@@ -1,5 +1,6 @@
 import {
   copyableAttacks,
+  benchRecipients,
   executingAttack,
   field,
   protectedTarget,
@@ -10,7 +11,10 @@ import {
   attackBaseDamage,
   queryAttackDamageModifiers,
   queryEffectiveWeakness,
+  queryEffectiveAttackCost,
+  queryEffectiveEnergyUnits,
 } from "../modifiers/index.js";
+import { matchEnergy } from "../energy/matcher.js";
 import { checkpoint } from "../checkpoints/knockout.js";
 import { other, type AttackSlotDefinition, type SeatId } from "../domain/content.js";
 import type { InPlayEntityRecord } from "../state/model.js";
@@ -39,7 +43,14 @@ export function attack(m: Mutation, id: string) {
   }
   m.strike(!!move.grant);
   m.attack(id, move.grant?.card ?? top(e));
-  if (move.powerKind) m.power(move.powerKind, id, move.grant?.card ?? top(e), move.grant?.id);
+  if (move.borrowed) m.copyAttack(move.borrowed.source, move.borrowed.slot);
+  if (move.powerKind)
+    m.power(
+      move.powerKind,
+      move.borrowed?.slot ?? id,
+      move.borrowed?.source ?? move.grant?.card ?? top(e),
+      move.grant?.id,
+    );
   m.window("A3");
   if (move.copyOpponentAttack || move.copyOwnBenchAttack)
     return m.request({
@@ -53,7 +64,9 @@ export function copyAttack(m: Mutation, id: string, index: number) {
   const declared = executingAttack(m.s, id)?.declared;
   if (!declared) throw Error("missing declared attack");
   const { source, body } = copyableAttacks(m.s, declared)[index]!;
-  if (body.powerKind || body.externalCheck) throw new Unresolved("copy_attack", [id, body.id]);
+  if (body.powerKind === "vstar" || body.externalCheck)
+    throw new Unresolved("copy_attack", [id, body.id]);
+  if (body.powerKind) m.power(body.powerKind, body.id, source);
   m.copyAttack(source, body.id);
   return executeMove(m, id, body);
 }
@@ -63,6 +76,7 @@ function executeMove(m: Mutation, id: string, move: AttackSlotDefinition) {
   const s = m.s,
     target = other(s.current),
     e = s.players[s.current].active!;
+  if (move.damageBonus?.kind === "opponent_hand_trainers") m.inspectHandForDamage();
   if (move.discardBefore && e.attachments.length) m.detach(e, 0);
   if (move.requiresSupporter && s.progress.supporter !== move.requiresSupporter)
     return finishAttack(m);
@@ -74,6 +88,10 @@ function executeMove(m: Mutation, id: string, move: AttackSlotDefinition) {
   }
   if (move.rpsDamage) return m.request({ kind: "rps", reward: "damage", move: id, round: 1 });
   m.window("A4");
+  if (move.preDamageEffect) {
+    m.pushFrame(move.preDamageEffect, [top(e)], "A4");
+    return resolve(m);
+  }
   if (move.preDamageSwitch) {
     if (!s.players[target].bench.length) return finishAttack(m);
     return m.request({
@@ -103,7 +121,9 @@ export function hit(m: Mutation, id: string, base?: number, chosen: number[] = [
     move.damageTarget || move.benchDamage
       ? Math.min(
           move.targetCount ?? 1,
-          s.players[target].bench.length + Number(move.damageTarget === "any_opponent"),
+          (move.benchDamageTraits
+            ? benchRecipients(s, move).length
+            : s.players[target].bench.length) + Number(move.damageTarget === "any_opponent"),
         )
       : 0;
   if (chosen.length < count)
@@ -153,11 +173,33 @@ export function hit(m: Mutation, id: string, base?: number, chosen: number[] = [
     for (const i of s.players[s.current].bench.keys()) plan(s.current, i + 1, move.selfBenchDamage);
   if (move.selfDamage) plan(s.current, 0, move.selfDamage);
   for (const { seat, trace, receiver } of batch)
-    m.damage(seat, trace, receiver, move.extraPrizeOnBasicKnockout);
+    m.damage(
+      seat,
+      trace,
+      receiver,
+      move.extraPrizeOnKnockout ??
+        (move.extraPrizeOnTraitKnockout?.traits.some((t) =>
+          pokemon(s, receiver).ruleTags?.includes(t),
+        )
+          ? move.extraPrizeOnTraitKnockout.count
+          : move.extraPrizeOnBasicKnockout),
+      !move.extraPrizeOnKnockout && !move.extraPrizeOnTraitKnockout,
+    );
   m.window("A5");
 
-  if (move.a5Effect) {
-    m.pushFrame(move.a5Effect, [top(s.players[s.current].active!)], "A6");
+  const extra = move.extraEnergyEffect;
+  const bonus =
+    extra &&
+    matchEnergy(
+      [...queryEffectiveAttackCost(s, e, declared), ...extra.cost],
+      queryEffectiveEnergyUnits(s, e),
+    );
+  const effects = [
+    ...(bonus && extra.replace ? [] : (move.a5Effect ?? [])),
+    ...(bonus ? extra.effect : []),
+  ];
+  if (effects.length) {
+    m.pushFrame(effects, [top(s.players[s.current].active!)], "A6");
     resolve(m);
   } else finishAttack(m);
 }

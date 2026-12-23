@@ -12,7 +12,12 @@ export function endTurn(m: Mutation) {
   m.endCause();
   m.window("Z");
   m.discardExpiringTools();
+  const delayed = m.endTurnKnockouts();
   m.expire();
+  if (delayed) return checkpoint(m);
+  checkupAfterEndTurn(m);
+}
+export function checkupAfterEndTurn(m: Mutation) {
   m.window("C");
   if (m.checkup()) return;
   checkpoint(m);

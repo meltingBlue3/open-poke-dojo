@@ -1,0 +1,61 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y345",
+      "printId": 2754,
+      "setCode": "CSM2bC",
+      "collectorNumber": "034/150",
+      "text": "当TAG TEAM【昏厥】时，对手将拿取3张奖赏卡。",
+      "slotText": {
+        "E0968": "如果追加附有1个能量的话，则将自己所有宝可梦的HP，全部回复。[对战中，己方的GX招式只能使用1次。]",
+        "F0250": "这只宝可梦，可以使用所有自己的备战区或弃牌区中的「宝可梦GX・EX」所拥有的招式。[需要满足使用招式所需能量。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y345",
+        "definitionId": "Y345.v1",
+        "name": "超梦&梦幻GX",
+        "category": "pokemon",
+        "ruleTags": ["GX", "tag_team"],
+        "prizes": 3,
+        "basic": true,
+        "stage": "basic",
+        "hp": 270,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 5,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [
+          {
+            "id": "F0250",
+            "name": "完美无缺",
+            "rule": "perfection"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0968",
+            "name": "奇迹双子GX",
+            "powerKind": "gx",
+            "cost": [5, 5, 11],
+            "damage": 200,
+            "extraEnergyEffect": {
+              "cost": [11],
+              "effect": [
+                {
+                  "kind": "heal_team"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

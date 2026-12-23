@@ -1,1 +1,1836 @@
-[]
+[
+  {
+    "printId": 1687,
+    "gameplayId": "Y276",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",1687]",
+      "revision": "1a555696ea4914280ba2bdad2978f4b6f4098dd7948aef5ba899a3601d27c455",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:1687"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-01-18",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSM2DC\",\"2023-01-18\",\"1\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "咚咚鼠GX",
+      "product": "CSM2DC",
+      "number": "102/342",
+      "mark": "C",
+      "abilities": {
+        "observed": ["咚咚替换"],
+        "complete": false
+      }
+    }
+  },
+  {
+    "printId": 1748,
+    "gameplayId": "Y281",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",1748]",
+      "revision": "90582253d568ca783ef06a978aa250c1583136f12ba6af5102a051108b719ef5",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:1748"
+        }
+      ],
+      "name": "月亮伊布&达克莱伊GX",
+      "product": "CSM2DC",
+      "number": "163/342",
+      "mark": "C",
+      "practiceProduct": {
+        "saleOn": "2023-01-18",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSM2DC\",\"2023-01-18\",\"1\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "2",
+            "locator": "独立印刷审阅与补充目录证据；仅用于历史练习；见 docs/explanation/tag-team-cde-provenance.md"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "2",
+            "locator": "简中卡面 1748 CSM2DC 163/342 E0849：原费用 11,12，末尾 12 是加号，基础费用 [11]；额外能量 [7, 7, 7, 7, 7]；1748:E:2"
+          },
+          {
+            "uri": "https://asia.pokemon-card.com/hk/card-search/detail/4424/",
+            "revision": "reviewed-2026-12-23",
+            "locator": "异区对应卡面，GX 费用「+」及额外能量效果；非简中实体发行日"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "printId": 1850,
+    "gameplayId": "Y288",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",1850]",
+      "revision": "cfd9f4cedc4a2d33e3d756479e4064c750bb6959e688182902cea7d76d33a0c5",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:1850"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-01-18",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSM2DC\",\"2023-01-18\",\"1\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "宝可梦通信",
+      "product": "CSM2DC",
+      "number": "265/342",
+      "mark": "C"
+    }
+  },
+  {
+    "printId": 1891,
+    "gameplayId": "Y302",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",1891]",
+      "revision": "04f352ffbb607d3ed0d6f12fa25fde8f9154d470b4ccc77f5e9ceb547c05d5c8",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:1891"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-01-18",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSM2DC\",\"2023-01-18\",\"1\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "竹兰&嘉德丽雅",
+      "product": "CSM2DC",
+      "number": "306/342",
+      "mark": "C"
+    }
+  },
+  {
+    "printId": 1907,
+    "gameplayId": "Y306",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",1907]",
+      "revision": "f03ead3f9e7c3b76c607c1aa30d5e6d788834f7760494215347cec3ac0ce6548",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:1907"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-01-18",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSM2DC\",\"2023-01-18\",\"1\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "玛奥&水莲",
+      "product": "CSM2DC",
+      "number": "322/342",
+      "mark": "C"
+    }
+  },
+  {
+    "printId": 1917,
+    "gameplayId": "Y310",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",1917]",
+      "revision": "22037762112d5ebb5d2f3b2a64ba83f5cefced5bba196006b0397dc5ec90de1c",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:1917"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-01-18",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSM2DC\",\"2023-01-18\",\"1\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "赤红&青绿",
+      "product": "CSM2DC",
+      "number": "332/342",
+      "mark": "C"
+    }
+  },
+  {
+    "printId": 1926,
+    "gameplayId": "Y316",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",1926]",
+      "revision": "2c4c410ebf3c55c8542d1201f0c8df179949b1a7de537672b34c5b9cdb9c2a85",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:1926"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-01-18",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSM2DC\",\"2023-01-18\",\"1\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "常青森林",
+      "product": "CSM2DC",
+      "number": "341/342",
+      "mark": "C"
+    }
+  },
+  {
+    "printId": 2753,
+    "gameplayId": "Y344",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",2753]",
+      "revision": "aaa9a6ff42a21337bffb1ed41cb5b2f3e831bf20a2b671bf01cddc66a81a798b",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:2753"
+        }
+      ],
+      "name": "耿鬼&谜拟丘GX",
+      "product": "CSM2bC",
+      "number": "033/150",
+      "mark": "C",
+      "practiceProduct": {
+        "saleOn": "2023-01-18",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSM2bC\",\"2023-01-18\",\"1\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "2",
+            "locator": "独立印刷审阅与补充目录证据；仅用于历史练习；见 docs/explanation/tag-team-cde-provenance.md"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "2",
+            "locator": "简中卡面 2753 CSM2bC 033/150 E1418：原费用 5,12，末尾 12 是加号，基础费用 [5]；额外能量 [5]；2753:E:2"
+          },
+          {
+            "uri": "https://asia.pokemon-card.com/hk/card-search/detail/3342/",
+            "revision": "reviewed-2026-12-23",
+            "locator": "异区对应卡面，GX 费用「+」及额外能量效果；非简中实体发行日"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "printId": 2754,
+    "gameplayId": "Y345",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",2754]",
+      "revision": "31367dfac4b0ea51efd2f5ee5791b007ca7ef567d425c7c96bfd4d9dddca9193",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:2754"
+        }
+      ],
+      "name": "超梦&梦幻GX",
+      "product": "CSM2bC",
+      "number": "034/150",
+      "mark": "C",
+      "abilities": {
+        "observed": ["完美无缺"],
+        "complete": false
+      },
+      "practiceProduct": {
+        "saleOn": "2023-01-18",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSM2bC\",\"2023-01-18\",\"1\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "2",
+            "locator": "独立印刷审阅与补充目录证据；仅用于历史练习；见 docs/explanation/tag-team-cde-provenance.md"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "2",
+            "locator": "简中卡面 2754 CSM2bC 034/150 E0968：原费用 5,5,11,12，末尾 12 是加号，基础费用 [5, 5, 11]；额外能量 [11]；2754:E:1"
+          },
+          {
+            "uri": "https://asia.pokemon-card.com/hk/card-search/detail/4366/",
+            "revision": "reviewed-2026-12-23",
+            "locator": "异区对应卡面，GX 费用「+」及额外能量效果；非简中实体发行日"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "printId": 3092,
+    "gameplayId": "Y367",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3092]",
+      "revision": "890240a5b280381e241b41cf483fc6fc32a96fdca8a21b622c6d94af0e9f68dd",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:3092"
+        }
+      ],
+      "name": "超级勾魂眼&班基拉斯GX",
+      "product": "CSM2cC",
+      "number": "045/150",
+      "mark": "C",
+      "practiceProduct": {
+        "saleOn": "2023-01-18",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSM2cC\",\"2023-01-18\",\"1\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "2",
+            "locator": "独立印刷审阅与补充目录证据；仅用于历史练习；见 docs/explanation/tag-team-cde-provenance.md"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "2",
+            "locator": "简中卡面 3092 CSM2cC 045/150 E2624：原费用 7,7,7,7,11,12，末尾 12 是加号，基础费用 [7, 7, 7, 7, 11]；额外能量 [11, 11, 11, 11, 11]；3092:E:2"
+          },
+          {
+            "uri": "https://asia.pokemon-card.com/hk/card-search/detail/4425/",
+            "revision": "reviewed-2026-12-23",
+            "locator": "异区对应卡面，GX 费用「+」及额外能量效果；非简中实体发行日"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "printId": 3093,
+    "gameplayId": "Y368",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3093]",
+      "revision": "856b9ec436f38ec9e4a217075196120cd137f2c63e099ed0acbc030565a19123",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:3093"
+        }
+      ],
+      "name": "甲贺忍蛙&索罗亚克GX",
+      "product": "CSM2cC",
+      "number": "046/150",
+      "mark": "C",
+      "practiceProduct": {
+        "saleOn": "2023-01-18",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSM2cC\",\"2023-01-18\",\"1\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "2",
+            "locator": "独立印刷审阅与补充目录证据；仅用于历史练习；见 docs/explanation/tag-team-cde-provenance.md"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "2",
+            "locator": "简中卡面 3093 CSM2cC 046/150 E1086：原费用 7,11,12，末尾 12 是加号，基础费用 [7, 11]；额外能量 [11]；3093:E:2"
+          },
+          {
+            "uri": "https://asia.pokemon-card.com/tw/card-search/detail/2833/",
+            "revision": "reviewed-2026-12-23",
+            "locator": "异区对应卡面，GX 费用「+」及额外能量效果；非简中实体发行日"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "printId": 3117,
+    "gameplayId": "P799",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3117]",
+      "revision": "58cac64c77fd22405f04c68b640002cd3c017998984efdb3c23c551df08cb65e",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:3117"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-01-18",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSM2cC\",\"2023-01-18\",\"1\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "恶食大王",
+      "product": "CSM2cC",
+      "number": "070/150",
+      "mark": "C"
+    }
+  },
+  {
+    "printId": 3176,
+    "gameplayId": "Y376",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3176]",
+      "revision": "815e6c849cb649bf399f3c5e96d6cb5b08cacae964d8632f3fa07ff85fcea7e3",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:3176"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-01-18",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSM2cC\",\"2023-01-18\",\"1\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "联手呼唤",
+      "product": "CSM2cC",
+      "number": "129/150",
+      "mark": "C"
+    }
+  },
+  {
+    "printId": 3388,
+    "gameplayId": "Y403",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3388]",
+      "revision": "bb172baa00f92f87902097d626668384b253d2cc1389c85e9119f5c323d8fec7",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:3388"
+        },
+        {
+          "uri": "https://www.iyingdi.com/tz/post/5252905",
+          "revision": "2023-03-02",
+          "locator": "同日转载官方活动公告保留第三张完整简中卡面 娜姿&哈奇库 036/SM-P C；官方迁站后二图仍存"
+        }
+      ],
+      "name": "娜姿&哈奇库",
+      "product": "PROMO",
+      "number": "036/SM-P",
+      "mark": "C",
+      "release": {
+        "kind": "by",
+        "date": "2023-03-26",
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/event/16314.html",
+          "revision": "2023-03-02",
+          "locator": "2023-03-25 至 03-26 广州大师赛 活动特别包三张特典卡之一；不是首发日证明"
+        }
+      }
+    }
+  },
+  {
+    "printId": 3422,
+    "gameplayId": "Y416",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3422]",
+      "revision": "1383a98ec6cc119c15379dadcbd8ade5bc52cc8ec68c377d2212f6922cafbf21",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:3422"
+        }
+      ],
+      "name": "朽木妖&黑夜魔灵GX",
+      "product": "CSM2.5C",
+      "number": "016/061",
+      "mark": "C",
+      "practiceProduct": {
+        "saleOn": "2023-03-17",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSM2.5C\",\"2023-03-17\",\"1\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "2",
+            "locator": "独立印刷审阅与补充目录证据；仅用于历史练习；见 docs/explanation/tag-team-cde-provenance.md"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "2",
+            "locator": "简中卡面 3422 CSM2.5C 016/061 E1315：原费用 5,11,12，末尾 12 是加号，基础费用 [5, 11]；额外能量 [5]；3422:E:2"
+          },
+          {
+            "uri": "https://asia.pokemon-card.com/hk/card-search/detail/4368/",
+            "revision": "reviewed-2026-12-23",
+            "locator": "异区对应卡面，GX 费用「+」及额外能量效果；非简中实体发行日"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "printId": 3429,
+    "gameplayId": "P802",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3429]",
+      "revision": "4e91633920bb964d80b416d228becddf595d172bde1fcd1d3895f4e70d02e719",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:3429"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-03-17",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSM2.5C\",\"2023-03-17\",\"1\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "玛夏多",
+      "product": "CSM2.5C",
+      "number": "023/061",
+      "mark": "C",
+      "abilities": {
+        "observed": ["重置洞穴"],
+        "complete": false
+      }
+    }
+  },
+  {
+    "printId": 3435,
+    "gameplayId": "P215.3435",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3435]",
+      "revision": "b4ba5673303c21a5b87a56b1339dd28f281963e86682c7b4d4ee493d6fc1c1ce",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:3435"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-03-17",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSM2.5C\",\"2023-03-17\",\"1\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "狃拉",
+      "product": "CSM2.5C",
+      "number": "029/061",
+      "mark": "C"
+    }
+  },
+  {
+    "printId": 3436,
+    "gameplayId": "Y420",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3436]",
+      "revision": "f4e83f613deb5a2bb280d877dd4079fb4061eea6f7e5aa2fc6e13907801e3a03",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:3436"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-03-17",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSM2.5C\",\"2023-03-17\",\"1\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "玛狃拉GX",
+      "product": "CSM2.5C",
+      "number": "030/061",
+      "mark": "C",
+      "abilities": {
+        "observed": ["暗影连接"],
+        "complete": false
+      }
+    }
+  },
+  {
+    "printId": 3578,
+    "gameplayId": "Y461",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3578]",
+      "revision": "7f106bf0f9ad8769ff3b87f93a46392f1f9bee68504139a5e7abc2721222f33d",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:3578"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-03-17",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSMAC\",\"2023-03-17\",\"1\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "基本超能量",
+      "product": "CSMAC",
+      "number": "PSY",
+      "mark": "C"
+    }
+  },
+  {
+    "printId": 3579,
+    "gameplayId": "Y462",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3579]",
+      "revision": "ddc93e17f0e1c2e0094e7f1a12bb9ec82567c32bb9a41b558eff5911de0685cc",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:3579"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-03-17",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSMAC\",\"2023-03-17\",\"1\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "基本斗能量",
+      "product": "CSMAC",
+      "number": "FIG",
+      "mark": "C"
+    }
+  },
+  {
+    "printId": 3580,
+    "gameplayId": "Y463",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3580]",
+      "revision": "aaada4b1fa5c38e0f0a3a32f0c594d1422edb90547c53edb2b36f4374abdb262",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:3580"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-03-17",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSMAC\",\"2023-03-17\",\"1\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "基本恶能量",
+      "product": "CSMAC",
+      "number": "DAR",
+      "mark": "C"
+    }
+  },
+  {
+    "printId": 4152,
+    "gameplayId": "Y479",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4152]",
+      "revision": "bb7138f42f80be8cd4ca685844a90d173dc4ddfca8c6c801e706c5a2034a4fe4",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:4152"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-05-19",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSAC\",\"2023-05-19\",\"2\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "先机球",
+      "product": "CSAC",
+      "number": "010/024",
+      "mark": "D"
+    }
+  },
+  {
+    "printId": 4153,
+    "gameplayId": "Y480",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4153]",
+      "revision": "7336a1e8f15971640287f4ab7615594bdd81eaaefd0d1712b26e2c99a6c037b3",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:4153"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-05-19",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSAC\",\"2023-05-19\",\"2\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "进化熏香",
+      "product": "CSAC",
+      "number": "011/024",
+      "mark": "D"
+    }
+  },
+  {
+    "printId": 4156,
+    "gameplayId": "Y481",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4156]",
+      "revision": "0a9721964d4d37a13a89e6cccffbe01eb74ac4f5e46d3bbb9814152e97865930",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:4156"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-05-19",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSAC\",\"2023-05-19\",\"2\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "普通钓竿",
+      "product": "CSAC",
+      "number": "014/024",
+      "mark": "D"
+    }
+  },
+  {
+    "printId": 4159,
+    "gameplayId": "Y483",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4159]",
+      "revision": "1f0a8b0a4c630502ce2d96d318a5ecf64f1cc72f9680024c8a644f0501f5e318",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:4159"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-05-19",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSAC\",\"2023-05-19\",\"2\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "气球",
+      "product": "CSAC",
+      "number": "017/024",
+      "mark": "D"
+    }
+  },
+  {
+    "printId": 4161,
+    "gameplayId": "Y485",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4161]",
+      "revision": "121968226c6fc69f300454fab5edac25e88fb77afb2af1f53a68228aa6e48a82",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:4161"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-05-19",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSAC\",\"2023-05-19\",\"2\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "博士的研究",
+      "product": "CSAC",
+      "number": "019/024",
+      "mark": "D"
+    }
+  },
+  {
+    "printId": 4163,
+    "gameplayId": "Y487",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4163]",
+      "revision": "55b258ee487a97d9cb55edfd2a1248aa67f00e9b31f9b9b95502670294f89475",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:4163"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-05-19",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSAC\",\"2023-05-19\",\"2\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "老大的指令",
+      "product": "CSAC",
+      "number": "021/024",
+      "mark": "D"
+    }
+  },
+  {
+    "printId": 4164,
+    "gameplayId": "Y488",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4164]",
+      "revision": "761a93145fccc648f000509b2837b35e19c544c59138d822cf0af486d69775cc",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:4164"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-05-19",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSAC\",\"2023-05-19\",\"2\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "玛俐",
+      "product": "CSAC",
+      "number": "022/024",
+      "mark": "D"
+    }
+  },
+  {
+    "printId": 4340,
+    "gameplayId": "Y87",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4340]",
+      "revision": "a82e5c731a04bed7c24dfdfbfd6430617659f87a66bae7927f30c39bb110b57f",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:4340"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-05-19",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CS1DC\",\"2023-05-19\",\"2\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "朋友手册",
+      "product": "CS1DC",
+      "number": "174/207",
+      "mark": "D"
+    }
+  },
+  {
+    "printId": 4345,
+    "gameplayId": "Y118",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4345]",
+      "revision": "bf04cb6946e7faba096953e1982f9d816cb323a928c988a6add0e1988a2ef91d",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:4345"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-05-19",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CS1DC\",\"2023-05-19\",\"2\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "宝可梦交替",
+      "product": "CS1DC",
+      "number": "179/207",
+      "mark": "D"
+    }
+  },
+  {
+    "printId": 5745,
+    "gameplayId": "Y637",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",5745]",
+      "revision": "7bd8cef6c5c6a3263ddad36e7bbc50ac0f40c9df06e89c59c3816d3ee5d24c4b",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:5745"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-08-18",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CS2bC\",\"2023-08-18\",\"2\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "叉字蝠V",
+      "product": "CS2bC",
+      "number": "074/115",
+      "mark": "D",
+      "abilities": {
+        "observed": ["暗夜资产"],
+        "complete": false
+      }
+    }
+  },
+  {
+    "printId": 6316,
+    "gameplayId": "Y690",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",6316]",
+      "revision": "5425be80c5cf3fcff3ece0f4669a9233918502ff7800252199597f5131871bd5",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:6316"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-11-17",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CS3DC\",\"2023-11-17\",\"2\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "雾之水晶",
+      "product": "CS3DC",
+      "number": "132/170",
+      "mark": "E"
+    }
+  },
+  {
+    "printId": 6853,
+    "gameplayId": "Y680",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",6853]",
+      "revision": "f6517834704e78f45f33a99fd6f413ed12296f4ca7d77582e68c1d6af0e9f5e0",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:6853"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-11-17",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CS3aC\",\"2023-11-17\",\"2\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "黑马蕾冠王V",
+      "product": "CS3aC",
+      "number": "054/125",
+      "mark": "E"
+    }
+  },
+  {
+    "printId": 6854,
+    "gameplayId": "Y732",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",6854]",
+      "revision": "8fb547fd16b9aa8e4907677a81f1cee1dd4377494eeead00970fb1c729765090",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:6854"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-11-17",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CS3aC\",\"2023-11-17\",\"2\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "黑马蕾冠王VMAX",
+      "product": "CS3aC",
+      "number": "055/125",
+      "mark": "E",
+      "abilities": {
+        "observed": ["冥界之门"],
+        "complete": false
+      }
+    }
+  },
+  {
+    "printId": 6859,
+    "gameplayId": "Y733",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",6859]",
+      "revision": "2cb78b0695f86356bc77b06c6faa18d90c97e3eb4b866e4d900052fb427426ce",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:6859"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-11-17",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CS3aC\",\"2023-11-17\",\"2\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "伽勒尔 闪电鸟V",
+      "product": "CS3aC",
+      "number": "060/125",
+      "mark": "E",
+      "abilities": {
+        "observed": ["斗争本能"],
+        "complete": false
+      }
+    }
+  },
+  {
+    "printId": 7318,
+    "gameplayId": "Y546",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",7318]",
+      "revision": "343ec2351f1b2b0df03e41e21fb7b6a297f6566b5c638147acbeb706d41c1076",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:7318"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2023-12-08",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSDC\",\"2023-12-08\",\"2\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "苍响V",
+      "product": "CSDC",
+      "number": "017/024",
+      "mark": "E",
+      "abilities": {
+        "observed": ["剑之咆哮"],
+        "complete": false
+      }
+    }
+  },
+  {
+    "printId": 7425,
+    "gameplayId": "P215.7425",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",7425]",
+      "revision": "f945c634186ad921dbe11e61f82dd223f51fa38ea7c7e91c7c92b874d5da54b5",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:7425"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2024-01-05",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CS3.5C\",\"2024-01-05\",\"2\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "狃拉",
+      "product": "CS3.5C",
+      "number": "016/066",
+      "mark": "E"
+    }
+  },
+  {
+    "printId": 7450,
+    "gameplayId": "Y785",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",7450]",
+      "revision": "97035dbbcf0eb594faff29a0869b2962b60f679f3cbdc0676c68043c6a842b5d",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:7450"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2024-01-05",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CS3.5C\",\"2024-01-05\",\"2\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "伽勒尔 火焰鸟V",
+      "product": "CS3.5C",
+      "number": "041/066",
+      "mark": "E",
+      "abilities": {
+        "observed": ["邪焰之翼"],
+        "complete": false
+      }
+    }
+  },
+  {
+    "printId": 7672,
+    "gameplayId": "Y820",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",7672]",
+      "revision": "32bdfb5bc8237c06024472acc4a6f63a1c10348e2a53250c066f1b1f6ebc1ed0",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:7672"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2024-03-01",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CS4aC\",\"2024-03-01\",\"2\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "伽勒尔 火焰鸟",
+      "product": "CS4aC",
+      "number": "083/132",
+      "mark": "E",
+      "abilities": {
+        "observed": ["邪恶充能"],
+        "complete": false
+      }
+    }
+  },
+  {
+    "printId": 11938,
+    "gameplayId": "Y87",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",11938]",
+      "revision": "eb635db5ed90074e5b3af9cb7706704cfaca342768041669315a3561a084cf96",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:11938"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2025-01-17",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSV1C\",\"2025-01-17\",\"3\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "朋友手册",
+      "product": "CSV1C",
+      "number": "111/127",
+      "mark": "G"
+    }
+  },
+  {
+    "printId": 11948,
+    "gameplayId": "Y485",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",11948]",
+      "revision": "58a098be6656b23e187749fa14d4152fc528a6687488e032cc92a4e3c3db7ad6",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:11948"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2025-01-17",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSV1C\",\"2025-01-17\",\"3\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "博士的研究",
+      "product": "CSV1C",
+      "number": "121/127",
+      "mark": "G"
+    }
+  },
+  {
+    "printId": 12655,
+    "gameplayId": "Y461",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",12655]",
+      "revision": "e4841e66e6d26c2b7f9ffc372c47c795286397f3e01bed65e7bdea2773c235f9",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:12655"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2025-01-17",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSVH1C\",\"2025-01-17\",\"3\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "基本超能量",
+      "product": "CSVH1C",
+      "number": "PSY"
+    }
+  },
+  {
+    "printId": 12656,
+    "gameplayId": "Y462",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",12656]",
+      "revision": "27a0c549687f579d132f90f915421239fd24deda34ebf7bffe521ae4ea68b47e",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:12656"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2025-01-17",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSVH1C\",\"2025-01-17\",\"3\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "基本斗能量",
+      "product": "CSVH1C",
+      "number": "FIG"
+    }
+  },
+  {
+    "printId": 12657,
+    "gameplayId": "Y463",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",12657]",
+      "revision": "22084eb3fdf3ba76cdf6bd14a5d6a3e91fba2a7870f5ec62115f14c4d4eaff98",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:12657"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2025-01-17",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSVH1C\",\"2025-01-17\",\"3\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "基本恶能量",
+      "product": "CSVH1C",
+      "number": "DAR"
+    }
+  },
+  {
+    "printId": 21734,
+    "gameplayId": "Y118",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21734]",
+      "revision": "0114df8654559a6ab5ff03b40577dfda51bd82065c4b3d2d236f1b5f879e514c",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:21734"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2026-09-16",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"30thC\",\"2026-09-16\",\"99\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "宝可梦交替",
+      "product": "30thC",
+      "number": "103/103",
+      "mark": "I"
+    }
+  },
+  {
+    "printId": 21845,
+    "gameplayId": "Y487",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21845]",
+      "revision": "83d3bb0d1495a8de608d2a88c68d1b89eab603b799a6730fcaf073792c3174f7",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:21845"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2026-09-16",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"30thDC\",\"2026-09-16\",\"99\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "老大的指令",
+      "product": "30thDC",
+      "number": "039/040",
+      "mark": "I"
+    }
+  },
+  {
+    "printId": 22537,
+    "gameplayId": "Y483",
+    "facts": {
+      "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",22537]",
+      "revision": "8c98f3df29eb27d680ea6b07cf61d052a80140213b5d6dac070754d0e5326985",
+      "region": "CN",
+      "language": "zh-CN",
+      "evidence": [
+        {
+          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "locator": "print:22537"
+        }
+      ],
+      "practiceProduct": {
+        "saleOn": "2026-11-06",
+        "completeAbilities": false,
+        "evidence": [
+          {
+            "uri": "urn:opd:wishlab-product-timeline",
+            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "locator": "[\"commodity_products\",\"CSV10.5C\",\"2026-11-06\",\"3\"]"
+          },
+          {
+            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+            "revision": "1",
+            "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
+          }
+        ]
+      },
+      "name": "气球",
+      "product": "CSV10.5C",
+      "number": "082/086",
+      "mark": "I"
+    }
+  }
+]

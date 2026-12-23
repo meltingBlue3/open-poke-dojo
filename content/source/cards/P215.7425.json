@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P215.7425",
+      "printId": 7425,
+      "setCode": "CS3.5C",
+      "collectorNumber": "016/066",
+      "slotText": {
+        "E3187": "抛掷1次硬币如果为正面，则选择附着于对手战斗宝可梦身上的1个能量，放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P215.7425",
+        "definitionId": "P215.7425.v1",
+        "name": "狃拉",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 70,
+        "attribute": 3,
+        "weakness": {
+          "attribute": 8,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E3187",
+            "name": "劈落",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  {
+                    "kind": "discard_opponent_energy"
+                  }
+                ],
+                "tails": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -14,6 +14,8 @@ export interface CardSearchCandidate {
 }
 
 function selectionHint(p: PlayerPrompt, selected: string[]) {
+  if (p.requiredCardGroup)
+    return `至少选择 ${p.requiredCardGroup.min} 张只能附于当前宝可梦的能量，确保其余能量可分配给另一只宝可梦`;
   if (p.requiredUnits) {
     const units = selected.reduce(
       (sum, ref) => sum + (p.candidates?.find((c) => c.searchRef === ref)?.units ?? 0),
@@ -24,7 +26,10 @@ function selectionHint(p: PlayerPrompt, selected: string[]) {
   if (p.filterDesc === "exchange_prize")
     return p.options.length ? "仅自己可见，可选 1 张基础宝可梦" : "没有基础宝可梦，仅重洗奖赏卡";
   if (p.filterDesc === "attach_top_energy") return "其余加入手牌";
-  if (p.filterDesc === "attach_distinct_energy") return "每种属性最多 1 张";
+  if (p.filterDesc === "attach_distinct_energy" || p.filterDesc === "distinct_pokemon_types")
+    return "每种属性最多 1 张";
+  if (p.filterDesc === "tag_team") return "可选择联手宝可梦或联手支援者";
+  if (p.filterDesc === "move_basic_energy") return "先选出能量，再选择接收宝可梦";
   if (p.filterDesc === "one_per_category") return "每类最多选 1 张";
   const limits = new Map<string, number>();
   for (const { bucket, bucketLimit } of p.candidates ?? [])
@@ -69,6 +74,12 @@ function handTrayLabels(filterDesc: string | undefined) {
         title: "弃置手牌",
         confirm: "确认弃置",
         hint: "所选手牌将放入弃牌堆",
+      };
+    case "return_pokemon_cost":
+      return {
+        title: "选择要放回牌库的宝可梦",
+        confirm: "放回牌库",
+        hint: "展示所选宝可梦，然后放回牌库",
       };
     case "swap_hand_deck_top":
       return {

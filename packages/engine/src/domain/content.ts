@@ -37,6 +37,8 @@ export type RuleTag =
   | "VMAX"
   | "V-UNION"
   | "GX"
+  | "tag_team"
+  | "EX"
   | "radiant"
   | "ace_spec"
   | "prism_star"
@@ -45,7 +47,8 @@ export type RuleTag =
   | "rapid_strike"
   | "single_strike"
   | "fusion_strike"
-  | "tera";
+  | "tera"
+  | "ultra_beast";
 export interface AbilitySlotDefinition {
   rule?:
     | "block_items_and_tools"
@@ -69,12 +72,14 @@ export interface AbilitySlotDefinition {
     | "rps_block"
     | "reroll"
     | "exempt"
-    | "other_exempt";
+    | "other_exempt"
+    | "perfection";
   damageReduction?: { trait: RuleTag; amount: number; nonStacking?: boolean };
   knockoutCounters?: number;
   removeWeaknessForAttribute?: Energy;
   weaknessOverride?: { targetAttribute: Energy; attribute: Energy; factor: number };
   reduceColorlessByOpponentPrizes?: string;
+  reduceColorlessByOpponentV?: boolean;
   waiveAttackCost?: { minLostZone: number };
   activation?: {
     trigger: "manual" | "hand_to_bench" | "hand_evolution";
@@ -84,7 +89,7 @@ export interface AbilitySlotDefinition {
     endTurn?: boolean;
     effect: EffectNode[];
   };
-  quota?: "entity" | { group: string };
+  quota?: "entity" | "unlimited" | { group: string };
   powerKind?: "vstar" | "gx";
   mechanic?:
     | "stadium_lock"
@@ -104,21 +109,28 @@ export interface AttackSlotDefinition {
   copyOwnBenchAttack?: RuleTag;
   requiresSupporter?: string;
   benchDamage?: number;
+  benchDamageTraits?: RuleTag[];
   damageTarget?: "any_opponent" | "opponent_bench";
   targetCount?: number;
   selfBenchDamage?: number;
   selfDamage?: number;
   extraPrizeOnBasicKnockout?: number;
+  extraPrizeOnKnockout?: number;
+  extraPrizeOnTraitKnockout?: { traits: RuleTag[]; count: number };
   discardTopDamage?: { count: number; perEnergy: number };
   ignoreWeakness?: boolean;
   ignoreDefenderEffects?: boolean;
   damageBonus?:
-    | { kind: "self_energy"; attribute: Energy; per: number }
+    | { kind: "self_energy" | "own_board_energy"; attribute: Energy; per: number }
+    | { kind: "opponent_taken_prizes"; per: number }
+    | { kind: "opponent_trait"; trait: RuleTag; damage: number }
     | { kind: "own_stadium"; damage: number }
     | { kind: "own_attached_named"; name: string; per: number }
     | { kind: "self_counters" | "both_benches" | "opponent_energy"; per: number }
+    | { kind: "opponent_hand_trainers"; per: number }
     | { kind: "extra_energy"; units: number; damage: number };
   preDamageSwitch?: "self" | "opponent";
+  preDamageEffect?: EffectNode[];
   requiresBench?: boolean;
   rpsDamage?: boolean;
   firstTurn?: boolean;
@@ -128,6 +140,7 @@ export interface AttackSlotDefinition {
 
   externalCheck?: boolean;
   a5Effect?: EffectNode[];
+  extraEnergyEffect?: { cost: Energy[]; effect: EffectNode[]; replace?: boolean };
   id: string;
   name: string;
   cost: Energy[];
@@ -260,6 +273,7 @@ export function isHandCost(node?: EffectNode): node is HandCost {
 }
 export function costFree(node: EffectNode): boolean {
   switch (node.kind) {
+    case "additional_discard":
     case "pay_lost_zone_cost":
     case "pay_discard_cost":
       return false;
@@ -268,6 +282,8 @@ export function costFree(node: EffectNode): boolean {
     case "choose_order":
     case "choose_one":
       return node.branches.every((branch) => branch.every(costFree));
+    case "bench_from_discard":
+      return (node.onPlaced ?? []).every(costFree);
     case "random_branch":
       return [...node.heads, ...node.tails].every(costFree);
     default:
@@ -284,6 +300,7 @@ export function validActivation(ability: AbilitySlotDefinition) {
     ability.mechanic ||
     ability.rule ||
     ability.reduceColorlessByOpponentPrizes ||
+    ability.reduceColorlessByOpponentV ||
     ability.waiveAttackCost ||
     ability.weaknessOverride ||
     !spec.effect.length ||
@@ -292,6 +309,13 @@ export function validActivation(ability: AbilitySlotDefinition) {
     return false;
   if (spec.trigger === "manual") return !!ability.quota;
   return (
+    // A single entry event is already scoped to its entering entity.
+    (ability.quota === undefined ||
+      ability.quota === "entity" ||
+      (spec.trigger === "hand_to_bench" &&
+        typeof ability.quota === "object" &&
+        spec.effect.length === 1 &&
+        spec.effect[0]?.kind === "optional")) &&
     !spec.position &&
     !spec.endTurn &&
     !ability.powerKind &&
@@ -311,6 +335,8 @@ export function validCosts(nodes: EffectNode[]) {
   let leading = true;
   let unfiltered = false;
   return nodes.every((n) => {
+    if (n.kind === "additional_discard")
+      return nodes.length === 1 && n.unpaid.every(costFree) && n.paid.every(costFree);
     if (isHandCost(n)) {
       // Pay restricted costs first so a preceding free choice cannot strand a later payment.
       if (n.filter && unfiltered) return false;
@@ -328,6 +354,7 @@ const ruleBoxTags: ReadonlySet<RuleTag> = new Set([
   "VMAX",
   "V-UNION",
   "GX",
+  "EX",
   "radiant",
   "prism_star",
   "tera",
@@ -358,7 +385,14 @@ export function validateDeck(deck: number[], c: MatchContentBundle, r: MatchRule
     if (d.category !== "energy" || !d.basic || d.ruleTags?.includes("prism_star")) {
       if (
         d.category === "pokemon"
-          ? !attackSlots(d) || d.attacks.some((a) => a.a5Effect?.some((node) => !costFree(node)))
+          ? !attackSlots(d) ||
+            d.attacks.some((a) =>
+              [
+                ...(a.a5Effect ?? []),
+                ...(a.preDamageEffect ?? []),
+                ...(a.extraEnergyEffect?.effect ?? []),
+              ].some((node) => !costFree(node)),
+            )
           : d.category === "trainer" && !validCosts(d.effect)
       )
         return false;

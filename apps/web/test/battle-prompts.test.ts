@@ -8,6 +8,10 @@ import type { PlayerPrompt } from "@open-poke-dojo/engine";
 import { buildBattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { example, opening } from "../../../packages/test-utils/src/index.js";
 import { BattlePromptModals } from "../src/components/BattlePromptModals";
+import {
+  describeBoardPromptTitle,
+  describePeekSummary,
+} from "../src/components/battle/battleTypes";
 
 const pool = readPackage(
   readFileSync(new URL("../../../content/packages/cn-standard-7.2-c.json", import.meta.url)),
@@ -217,3 +221,111 @@ for (const mobile of [false, true]) {
     expect(itemCostTray).toContain("确认弃置");
   });
 }
+
+for (const mobile of [false, true]) {
+  test(`historical TAG TEAM prompts describe extra fees by option value and every search destination on ${mobile ? "mobile" : "desktop"}`, () => {
+    const choice = { kind: "choose_option", reason: "additional_discard_cost" } as const;
+    const both = modal({ ...choice, options: [0, 1] }, mobile);
+    expect(both).toContain(">不支付额外费用<");
+    expect(both).toContain(">支付额外费用<");
+    expect(both).not.toContain("选项 1");
+    const paidOnly = modal({ ...choice, options: [1] }, mobile);
+    expect(paidOnly).toContain("当前只能执行追加效果");
+    expect(paidOnly).toContain(">支付额外费用<");
+    expect(paidOnly).not.toContain("不支付额外费用");
+
+    const returned = modal(
+      { zone: "hand", filterDesc: "return_pokemon_cost", exact: 1, min: 1 },
+      mobile,
+    );
+    expect(returned).toContain("选择要放回牌库的宝可梦");
+    expect(returned).toContain(">放回牌库<");
+    expect(returned).not.toContain("确认弃置");
+
+    const tag = modal(
+      { zone: "deck", filterDesc: "tag_team", min: 0, allowZero: true, max: 2 },
+      mobile,
+    );
+    expect(tag).toContain("联手宝可梦或联手支援者");
+    expect(tag).toContain("加入手牌");
+
+    const distinct = modal(
+      {
+        zone: "deck",
+        filterDesc: "distinct_pokemon_types",
+        min: 0,
+        max: 3,
+        allowZero: true,
+        candidates: [
+          { print: 20703, searchRef: "p1", bucket: "pokemon_type_5" },
+          { print: 17534, searchRef: "p2", bucket: "pokemon_type_5" },
+        ],
+        options: ["p1", "p2"],
+      },
+      mobile,
+    );
+    expect(distinct).toContain("属性各不相同的宝可梦");
+    expect(distinct).toContain("每种属性最多 1 张");
+
+    expect(modal({ zone: "deck", filterDesc: "evolve_from_deck" }, mobile)).toContain("确认进化");
+    expect(
+      modal(
+        { kind: "select_target", reason: "evolve_from_deck_target", options: ["A-1-0"] },
+        mobile,
+      ),
+    ).toContain("选择己方要进化的宝可梦");
+  });
+  test(`moving identically printed energy shows distinct host positions and never calls it discard on ${mobile ? "mobile" : "desktop"}`, () => {
+    const moved = modal(
+      {
+        zone: "attachment",
+        filterDesc: "move_basic_energy",
+        exact: 1,
+        min: 1,
+        candidates: [
+          { print: 21850, searchRef: "move-energy-A-1-0", owner: "A", host: 0 },
+          { print: 21850, searchRef: "move-energy-A-1-1", owner: "A", host: 2 },
+        ],
+        options: ["move-energy-A-1-0", "move-energy-A-1-1"],
+      },
+      mobile,
+    );
+    expect(moved).toContain("选择要转移的基本能量");
+    expect(moved).toContain("我方 · 战斗场");
+    expect(moved).toContain("我方 · 备战 2");
+    expect(moved).not.toContain("弃置附着能量");
+    expect(
+      modal({ kind: "select_target", reason: "energy_move_target", options: ["A-1-0"] }, mobile),
+    ).toContain("选择接收转移能量的己方宝可梦");
+  });
+}
+
+test("historical board-direct labels and peek summaries preserve the action and destination", () => {
+  const pick: PlayerPrompt = {
+    seat: "A",
+    generation: 1,
+    kind: "select_target",
+    options: ["A-1-0"],
+    max: 1,
+  };
+  expect(
+    describeBoardPromptTitle(
+      { ...pick, reason: "evolve_from_deck_target" },
+      envelope,
+      pool.catalog,
+    ),
+  ).toContain("作为进化目标");
+  expect(
+    describeBoardPromptTitle({ ...pick, reason: "energy_move_target" }, envelope, pool.catalog),
+  ).toContain("接收转移的能量");
+  const peek = (filterDesc: string, zone: NonNullable<PlayerPrompt["zone"]>) =>
+    describePeekSummary(
+      { ...pick, kind: "select_cards", filterDesc, zone },
+      0,
+      pool.catalog,
+      envelope,
+    );
+  expect(peek("return_pokemon_cost", "hand")).toContain("放回牌库");
+  expect(peek("move_basic_energy", "attachment")).toContain("转移附着能量");
+  expect(peek("distinct_pokemon_types", "deck")).toContain("不同属性");
+});

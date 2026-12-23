@@ -39,6 +39,12 @@ pnpm --silent card-recipes --store "$STORE" --confirmed-batch "$BATCH" --manifes
 - `return_hand` 的 `bottom` 只洗手牌，`deck` 让手牌参与整库重洗。双方都要处理时，先完成双方放回，再用 `draw_cards` 分别计算抽牌数。见[简中进阶指南第 63 页](https://image.pokemon.com.cn/wp-content/uploads/2025/12/20251204153741105.pdf#page=63)。
 - `return_pokemon` 将全部进化层回手，按当前用途处理附着卡，效果结束后补位。宝可梦当作能量附着时的处理参考[日方问答（跨区旁证）](https://www.pokemon-card.com/rules/faq/search.php?sc_group_id=627)。见[训练家效果回归](../../packages/test-utils/test/trainer-effects.test.ts)。
 
+- 联手支援者的额外费用使用 `additional_discard`：先确定普通或额外分支，再宣告并支付指定张数，不能在看过牌库、回收支援者或交换战斗宝可梦后补付。带费用的竞技场激活同样先校验并支付；竞技场本身保持在场。以简中印刷和 [赤红&青绿日方问答（跨区旁证）](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E3%83%AC%E3%83%83%E3%83%89+%E3%82%B0%E3%83%AA%E3%83%BC%E3%83%B3&regulation_header_search_item1=all) 为依据。
+- `return_hand_card` 展示指定手牌并放回牌库，后续检索可以选中刚放回的卡；检索后重洗。联手检索使用明确的 `tag_team` 标签（含支援者与宝可梦），不同属性检索 `distinct_pokemon_types` 按宝可梦印刷属性每种最多一张。
+- `evolve_from_deck` 先选择符合通常进化时间限制的己方场上宝可梦，再按指定标签选择直接进化的牌；后续效果通过 `dependent.useSelectedTarget` 绑定这只进化后的宝可梦，未进化不执行。
+- 回收支援者可排除同名来源及已支付的卡（`excludeSourceName`、`excludePaidCards`）。竹兰&嘉德丽雅按简中卡文排除本次费用弃牌；[日方问答（跨区旁证）](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E3%82%B7%E3%83%AD%E3%83%8A%EF%BC%86%E3%82%AB%E3%83%88%E3%83%AC%E3%82%A2)确认有额外抽牌可执行时，即使弃牌区没有可回收支援者仍可使用。有关同名费用牌的日方细则不覆盖简中印刷。
+- [玛奥&水莲日方问答（跨区旁证）](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E3%83%9E%E3%82%AA%EF%BC%86%E3%82%B9%E3%82%A4%E3%83%AC%E3%83%B3)：原战斗宝可梦满血时不能付额外费用，完成互换后只回复被换下的宝可梦。历史赛制的道具仍为道具附着角色，用 `toolsAreItems` 同时处理物品分类。见[历史训练家回归](../../packages/test-utils/test/historic-trainers.test.ts)。
+
 ## 特性与招式
 
 - 主动特性用 `activation.trigger: "manual"`，按宿主或具名组设置 `quota`。手牌登场触发用 `hand_to_bench`，开局放置、从牌库或弃牌区直接上场均不触发。见[特性回归](../../packages/test-utils/test/ability-effects.test.ts)。
@@ -68,6 +74,8 @@ pnpm --silent card-recipes --store "$STORE" --confirmed-batch "$BATCH" --manifes
 
 已经附着的特殊能量效果失效，不免除从手牌附着前的弃牌费用或限定新附着宿主的资格。参见[日方特性「ゴーストブリーチ」附着前费用问答](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E3%82%B4%E3%83%BC%E3%82%B9%E3%83%88&page=3&regulation_faq_main=)（跨区旁证）。
 
+历史宝可梦的跨区旁证：黑马蕾冠王VMAX「冥界之门」从手牌附着基本超能量（不能选恐怖超能量），即使牌库为空也能附着，有牌时必须抽取。见[日方官方问答](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E3%81%93%E3%81%8F%E3%81%B0%E3%83%90%E3%83%89%E3%83%AC%E3%83%83%E3%82%AF%E3%82%B9VMAX&regulation_faq_main_item1=all)。效果附能用 `attach_effect_energy` 选择手牌或弃牌区基本能量及实际宿主，不消耗手动附能次数；固定宿主可选零至多张，公开弃牌区选择按卡文的最小数量执行。前伤害效果用 `preDamageEffect` 在 A4 继续前保存选择；`fixedPerTarget` 令伤害指示物按固定数量落在每个不同目标上，区别于自由分配。见[非 GX 宝可梦回归](../../packages/test-utils/test/tag-team-nongx.test.ts)。
+
 ## 用行为验收
 
 参考[费用、检索与终局测试](../../tools/card-content/test/engine.test.ts)，给新规则各写一个可用与不可用局面，核对状态、合法行动和可见结果。涉及等待、随机或延迟结算时，从中间状态恢复并核对同一输入的重演结果。涉及隐藏区时，对比有目标选零与无目标等局面，检查对手、观众和公开回放。详见[验证方法](../explanation/testing-and-verification.md)。
@@ -75,3 +83,5 @@ pnpm --silent card-recipes --store "$STORE" --confirmed-batch "$BATCH" --manifes
 把每份卡表单独放进 `presets/*.json`，并在目标练习赛制列出预组 ID。按[构建、检查和对战](build-card-content.md)生成版本包，运行 `play`。两局交换座位后均须自然结束、逐步不变量通过、重演一致。再用主应用双边试牌，手动覆盖模拟器未选择的关键分支，刷新一次验证续局。模拟成功只能说明本次路径可走通。
 
 同一个 Git PR 交付源定义、卡表、针对性测试和版本包，说明卡文依据与仍受限的组合。无需另交槽位复核表、审批记录或对局归档。完整裁定参考[卡牌内容规范](../specs/battle-rules/12-card-content.md)。
+
+GX 复活的同时附能采用 `bench_from_discard` 的 `exact: true`（实际最多取两只，受可取卡和空位限制）和 `onPlaced` 单个 `attach_effect_energy` 子步骤（`target: "iteration"`、`zone: "discard"`、`max: 2`、`anyEnergy: true`）。两只新入场目标间按实际可附着的能量卡合法分配，最多两张/只；少于四张时允许不同的合法分配，但不能因选择而遗漏本来可以附着的卡。此复合机制仅允许指定的一次最多两只复活与每只最多两张附能。

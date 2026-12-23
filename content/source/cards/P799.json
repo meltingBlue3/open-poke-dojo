@@ -1,0 +1,61 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P799",
+      "printId": 3117,
+      "setCode": "CSM2cC",
+      "collectorNumber": "070/150",
+      "slotText": {
+        "E3288": "将对手牌库上方的1张卡牌放于弃牌区。",
+        "E4201": "如果因为这个招式的伤害，对手的宝可梦【昏厥】的话，则多拿取1张奖赏卡。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P799",
+        "definitionId": "P799.v1",
+        "name": "恶食大王",
+        "category": "pokemon",
+        "ruleTags": ["ultra_beast"],
+        "basic": true,
+        "stage": "basic",
+        "hp": 150,
+        "attribute": 7,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 5,
+          "amount": 20
+        },
+        "retreat": 4,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E3288",
+            "name": "啃食山野",
+            "cost": [7],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "discard_top",
+                "side": "opponent",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "E4201",
+            "name": "腥红盛宴",
+            "cost": [7, 7, 11, 11],
+            "damage": 120,
+            "extraPrizeOnKnockout": 1
+          }
+        ]
+      }
+    }
+  ]
+}

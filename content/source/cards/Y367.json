@@ -1,0 +1,70 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y367",
+      "printId": 3092,
+      "setCode": "CSM2cC",
+      "collectorNumber": "045/150",
+      "text": "当TAG TEAM【昏厥】时，对手将拿取3张奖赏卡。",
+      "slotText": {
+        "E2748": "如果因这个招式的伤害，对手的「宝可梦GX・EX」【昏厥】的话，则多拿取1张奖赏卡。",
+        "E2624": "如果追加附有5个能量的话，则从对手的牌库上方将15张卡牌放于弃牌区。[对战中，己方的GX招式只能使用1次。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y367",
+        "definitionId": "Y367.v1",
+        "name": "超级勾魂眼&班基拉斯GX",
+        "category": "pokemon",
+        "ruleTags": ["GX", "tag_team"],
+        "prizes": 3,
+        "basic": true,
+        "stage": "basic",
+        "hp": 280,
+        "attribute": 7,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 5,
+          "amount": 20
+        },
+        "retreat": 4,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2748",
+            "name": "贪婪粉碎",
+            "cost": [7, 7, 7, 7, 11],
+            "damage": 210,
+            "extraPrizeOnTraitKnockout": {
+              "traits": ["GX", "EX"],
+              "count": 1
+            }
+          },
+          {
+            "id": "E2624",
+            "name": "终极坠落GX",
+            "powerKind": "gx",
+            "cost": [7, 7, 7, 7, 11],
+            "damage": 250,
+            "extraEnergyEffect": {
+              "cost": [11, 11, 11, 11, 11],
+              "effect": [
+                {
+                  "kind": "discard_top",
+                  "side": "opponent",
+                  "count": 15
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

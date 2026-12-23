@@ -11,6 +11,7 @@ import { canBenchBasic, isBasic, isHandCost, other, type SeatId } from "../domai
 import {
   ENGINE_VERSION,
   type CardInstanceId,
+  type EnergyAttributeCode,
   type AttachmentId,
   type InPlayEntityId,
   type FormId,
@@ -39,7 +40,7 @@ import {
   remainingHP,
   remainingPrizes,
 } from "../state/queries.js";
-import { discardBenchMatch } from "../choices/filters.js";
+import { movableBasicEnergy, discardBenchMatch } from "../choices/filters.js";
 import { promptFor } from "../legality/queries.js";
 import type { DamageCalculationTrace } from "../damage/pipeline.js";
 import type { VictoryFacts } from "../checkpoints/victory.js";
@@ -272,9 +273,13 @@ export class Mutation {
     // Setup and moves from the deck, prizes or discard are not hand plays in M.
     if (s.window === "M" && !active) {
       for (const host of placed) {
-        const effects = queryEffectiveAbilities(s, host).flatMap((a) =>
-          a.activation?.trigger === "hand_to_bench" ? a.activation.effect : [],
-        );
+        const effects = queryEffectiveAbilities(s, host).flatMap((a): EffectNode[] => {
+          if (a.activation?.trigger !== "hand_to_bench") return [];
+          if (typeof a.quota !== "object") return a.activation.effect;
+          const option = a.activation.effect[0];
+          if (option?.kind !== "optional" || p.namedAbilityUsed.includes(a.quota.group)) return [];
+          return [{ ...option, usageGroup: a.quota.group }];
+        });
         if (effects.length) this.pushFrame(effects, [top(host)], "M");
       }
     }
@@ -438,11 +443,22 @@ export class Mutation {
     return cards.filter((id) => p.discard.includes(id) && definition(s, id).category === "energy")
       .length;
   }
-  damage(seat: SeatId, trace: DamageCalculationTrace, e: InPlayEntityRecord, bonusPrize = 0) {
+  discardTop(seat: SeatId, count: number) {
+    const cards = this.s.players[seat].deck.splice(0, count);
+    this.send(cards);
+    return cards.length;
+  }
+  damage(
+    seat: SeatId,
+    trace: DamageCalculationTrace,
+    e: InPlayEntityRecord,
+    bonusPrize = 0,
+    basicOnly = true,
+  ) {
     const opponent = seat !== this.s.current;
     const full = e.damageCounters === 0,
       lethal = trace.D6 > 0 && trace.D6 >= remainingHP(this.s, e);
-    if (opponent && lethal && bonusPrize && isBasic(pokemon(this.s, e)))
+    if (opponent && lethal && bonusPrize && (!basicOnly || isBasic(pokemon(this.s, e))))
       (this.s.progress.attackPrizeBonus ??= []).push({ target: e.id, count: bonusPrize });
     if (opponent && trace.D6 > 0 && this.s.progress.hit)
       (this.s.progress.earlierHits ??= []).push(this.s.progress.hit);
@@ -636,6 +652,7 @@ export class Mutation {
     sourceCards: CardInstanceId[],
     returnTarget: ResolutionFrame["returnTarget"],
     iterationTarget?: InPlayEntityId,
+    remainingIterationTargets?: InPlayEntityId[],
   ) {
     const s = this.s,
       parent = s.stack.at(-1),
@@ -655,7 +672,28 @@ export class Mutation {
       disposedSources: [],
       returnTarget,
       ...(iterationTarget ? { iterationTarget } : {}),
+      ...(remainingIterationTargets ? { remainingIterationTargets } : {}),
     });
+  }
+  expandStep(nodes: EffectNode[]) {
+    const f = this.s.stack.at(-1)!;
+    f.nodes.splice(f.stepIndex, 1, ...clone(nodes));
+  }
+  returnCardsToDeck(cards: CardInstanceId[]) {
+    const p = this.s.players[this.s.current];
+    this.reveal(cards);
+    p.hand = p.hand.filter((c) => !cards.includes(c));
+    p.deck.push(...cards);
+    if (cards.length) {
+      p.epoch++;
+      this.s.events.push({ type: "handCardsReturned", seat: this.s.current, cards });
+    }
+  }
+  planEvolution(index: number) {
+    const s = this.s,
+      p = s.players[s.current],
+      f = s.stack.at(-1)!;
+    f.evolution = { targets: [board(p)[index]!.id], choices: [] };
   }
   popFrame() {
     return this.s.stack.pop()!;
@@ -780,6 +818,44 @@ export class Mutation {
   reveal(cards: CardInstanceId[]) {
     if (cards.length) this.s.events.push({ type: "cardsRevealed", seat: this.s.current, cards });
   }
+  inspectHandForDamage() {
+    const s = this.s;
+    s.events.push({
+      type: "cardsInspected",
+      seat: s.current,
+      cards: [...s.players[other(s.current)].hand],
+    });
+  }
+  selectBlindHandCard(index: number, count: number) {
+    const f = this.s.stack.at(-1)!;
+    const indices = [...(f.blindSelected ?? []), index];
+    if (indices.length < Math.min(count, this.s.players[other(this.s.current)].hand.length)) {
+      f.blindSelected = indices;
+      return;
+    }
+    delete f.blindSelected;
+    this.inspectOpponentCards(indices);
+  }
+  inspectOpponentCards(indices: number[]) {
+    const s = this.s,
+      hand = s.players[other(s.current)].hand;
+    s.random = shuffle(s.random, "blind-hand-choice", hand.length);
+    const positions = s.random.records.at(-1)!.result as number[];
+    s.stack.at(-1)!.inspectedCards = indices.map((i) => hand[positions[i]!]!);
+  }
+  shuffleInspectedCards() {
+    const s = this.s,
+      seat = other(s.current),
+      p = s.players[seat],
+      f = s.stack.at(-1)!;
+    const cards = f.inspectedCards!;
+    if (cards.some((id) => !p.hand.includes(id))) throw Error("inspected card left hand");
+    p.hand = p.hand.filter((id) => !cards.includes(id));
+    p.deck.push(...cards);
+    delete f.inspectedCards;
+    this.shuffleDeck(seat);
+    return cards.length;
+  }
   inspectOpponent(index: number) {
     const s = this.s;
     const hand = s.players[other(s.current)].hand;
@@ -830,6 +906,27 @@ export class Mutation {
       this.bind(card, board(p)[index]!, "deck");
     } while (sameHost && plan.next < plan.cards.length);
 
+    if (plan.next < plan.cards.length) return;
+    delete f.pendingEnergy;
+    return plan.cards;
+  }
+  attachEffectEnergy(card: CardInstanceId, index: number, zone: "hand" | "discard") {
+    const s = this.s,
+      p = s.players[s.current],
+      host = board(p)[index]!;
+    const pos = p[zone].indexOf(card);
+    if (pos < 0 || !host) throw Error("selected Energy left source zone");
+    p[zone].splice(pos, 1);
+    if (zone === "hand") {
+      p.epoch++;
+      s.events.push({ type: "handPlayed", seat: s.current, card });
+    } else s.progress.delayed = s.progress.delayed.filter((x) => x.card !== card);
+    this.bind(card, host, zone);
+  }
+  attachNextEffectEnergy(index: number, zone: "hand" | "discard") {
+    const f = this.s.stack.at(-1)!;
+    const plan = f.pendingEnergy!;
+    this.attachEffectEnergy(plan.cards[plan.next++]!, index, zone);
     if (plan.next < plan.cards.length) return;
     delete f.pendingEnergy;
     return plan.cards;
@@ -1323,8 +1420,10 @@ export class Mutation {
         grant = a.attachment === undefined ? undefined : e.attachments[a.attachment],
         source = grant?.card ?? top(e);
       if (ability.powerKind) this.power(ability.powerKind, a.slot, source, grant?.id);
-      p.entityAbilityUsed.push(e.id + "/" + a.slot);
-      p.namedAbilityUsed.push(typeof ability.quota === "object" ? ability.quota.group : a.slot);
+      if (ability.quota !== "unlimited") {
+        p.entityAbilityUsed.push(e.id + "/" + a.slot);
+        p.namedAbilityUsed.push(typeof ability.quota === "object" ? ability.quota.group : a.slot);
+      }
       if (ability.activation?.trigger === "manual") {
         if (ability.activation.endTurn) s.progress.endTurn = "ability";
         this.pushFrame(ability.activation.effect, [source], "M");
@@ -1382,7 +1481,7 @@ export class Mutation {
     for (const [i, card] of choices.entries()) {
       if (card)
         this.evolve(
-          p.bench.find((e) => e.id === targets[i])!,
+          board(p).find((e) => e.id === targets[i])!,
           card,
           "deck",
         );
@@ -1476,6 +1575,45 @@ export class Mutation {
   }
   queueExtra() {
     this.s.extraTurnQueue.push(this.s.current);
+  }
+  endTurnKnockouts() {
+    const s = this.s,
+      p = s.players[s.current],
+      active = p.active;
+    if (
+      !active ||
+      !s.modifiers.some(
+        (m) =>
+          m.kind === "delayed_knockout" &&
+          m.target === active.id &&
+          m.expires?.seat === s.current &&
+          m.expires.turn === p.personalTurns,
+      )
+    )
+      return false;
+    active.pendingKnockout = true;
+    s.checkpointOrigin = "end_turn";
+    return true;
+  }
+  healTeam() {
+    let healed = 0;
+    for (const e of board(this.s.players[this.s.current])) {
+      healed += e.damageCounters;
+      e.damageCounters = 0;
+    }
+    return healed;
+  }
+  returnSourceWithAttachments() {
+    const s = this.s,
+      seat = s.current,
+      p = s.players[seat],
+      e = p.active;
+    if (!e) return 0;
+    const attachments = e.attachments.map((a) => a.card);
+    e.attachments = [];
+    p.hand.push(...attachments);
+    this.remove(seat, e, "hand");
+    return 1;
   }
   heal() {
     this.s.players[this.s.current].active!.damageCounters = 0;
@@ -1786,13 +1924,13 @@ export class Mutation {
       }
     }
   }
-  lock(kind: "trainer" | "protection" | "survival" | "tails") {
+  lock(kind: "trainer" | "protection" | "survival" | "tails" | "hand" | "trainer_hand") {
     const s = this.s,
       seat = other(s.current);
     s.progress.locks[kind] = {
       seat,
       turn: s.players[seat].personalTurns + 1,
-      ...(kind === "trainer" || kind === "tails"
+      ...(kind === "trainer" || kind === "tails" || kind === "hand" || kind === "trainer_hand"
         ? {}
         : { target: s.players[s.current].active!.id }),
     };
@@ -2121,6 +2259,32 @@ export class Mutation {
       s.progress.reset = { seat, cards: p.prizes.map((x) => x.card!) };
       for (const x of p.prizes) x.card = null;
     }
+  }
+  acceptNamedTrigger(group: string) {
+    this.s.players[this.s.current].namedAbilityUsed.push(group);
+  }
+  selectMovingEnergy(card: CardInstanceId) {
+    this.s.stack.at(-1)!.movingEnergy = card;
+  }
+  moveBasicEnergy(target: number, attribute: EnergyAttributeCode) {
+    const s = this.s,
+      f = s.stack.at(-1)!,
+      hosts = board(s.players[f.controller]);
+    const choice = movableBasicEnergy(s, f.controller, attribute).find(
+      (a) => a.card === f.movingEnergy,
+    );
+    if (!choice || !hosts[target] || choice.host === target)
+      throw Error("invalid basic energy move");
+    const from = hosts[choice.host]!,
+      to = hosts[target]!;
+    from.attachments.splice(
+      from.attachments.findIndex((a) => a.card === choice.card),
+      1,
+    );
+    s.modifiers = s.modifiers.filter((x) => x.sourceCardId !== choice.card);
+    this.bind(choice.card, to, "attachment");
+    delete f.movingEnergy;
+    return { selectedCards: [choice.card], selectedTargets: [from.id, to.id] };
   }
   transfer() {
     const s = this.s,

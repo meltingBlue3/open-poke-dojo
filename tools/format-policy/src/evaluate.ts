@@ -140,6 +140,28 @@ function tag(f: Finding, p: PrintFacts, policy: Policy): Finding {
   const sorted = new Map(refs.map((e) => [key(e), e]));
   return { ...f, evidence: [...sorted.keys()].sort().map((k) => ({ ...sorted.get(k)! })) };
 }
+/** A catalogue join is sufficient only for the named practice projection,
+ * never for rewriting the physical finding or recursively resolving a proxy. */
+function practiceProductFacts(policy: Policy, p: PrintFacts, on: string): PrintFacts | undefined {
+  const product = p.practiceProduct;
+  if (
+    !product ||
+    p.release ||
+    !inWindow(policy.window, on) ||
+    p.region !== policy.region ||
+    p.language !== policy.language
+  )
+    return undefined;
+  return {
+    ...p,
+    evidence: [...p.evidence, ...product.evidence],
+    ...(p.series || !product.series ? {} : { series: product.series }),
+    ...(p.abilities && product.completeAbilities
+      ? { abilities: { ...p.abilities, complete: true } }
+      : {}),
+    release: { kind: "on", date: product.saleOn, evidence: product.evidence[0]! },
+  };
+}
 function indexPrints(prints: PrintFacts[]) {
   return new Map(prints.map((p) => [p.key, p]));
 }
@@ -197,8 +219,29 @@ function resolve(
           policy,
         );
       } else {
-        // A practice route only references a strictly legal witness. No chained proxies.
+        // Existing practice reprints still require a strictly legal witness.
+        // The exceptional later-art route uses the exact *catalogue* dates
+        // pinned by this link and only a directly evaluated eligible old print.
         const w = tag(physical(policy, witness, on), witness, policy);
+        const dates = link.catalogWitness;
+        const catalog =
+          dates &&
+          w.reason === "release_unconfirmed" &&
+          p.name !== undefined &&
+          p.name === witness.name &&
+          witness.mark !== undefined &&
+          witness.mark !== null &&
+          dates.subjectSaleOn > on &&
+          dates.witnessSaleOn <= on &&
+          p.practiceProduct?.saleOn === dates.subjectSaleOn &&
+          witness.practiceProduct?.saleOn === dates.witnessSaleOn &&
+          practiceProductFacts(policy, p, on)
+            ? practiceProductFacts(policy, witness, on)
+            : undefined;
+        const c = catalog && tag(physical(policy, catalog, on), catalog, policy);
+        const viaCatalog = c?.verdict === "legal";
+        const verified = dates ? viaCatalog : w.verdict === "legal";
+        const findingBasis = viaCatalog ? c : w;
         practiceWitness = {
           key: witness.key,
           revision: witness.revision,
@@ -207,12 +250,21 @@ function resolve(
         };
         decision = tag(
           {
-            verdict: w.verdict === "legal" ? "legal" : "unknown",
-            reason:
-              w.verdict === "legal" ? "verified_practice_reprint" : "witness_not_strictly_legal",
-            missing: w.missing,
-            clauseIds: [link.id, ...w.clauseIds].sort(),
-            evidence: [link.evidence, ...w.evidence],
+            verdict: verified ? "legal" : "unknown",
+            reason: verified
+              ? viaCatalog
+                ? "reviewed_catalog_practice_reprint"
+                : "verified_practice_reprint"
+              : dates
+                ? "catalog_witness_not_reviewed"
+                : "witness_not_strictly_legal",
+            missing: findingBasis.missing,
+            clauseIds: [link.id, ...findingBasis.clauseIds].sort(),
+            evidence: [
+              link.evidence,
+              ...findingBasis.evidence,
+              ...(viaCatalog ? p.practiceProduct!.evidence : []),
+            ],
           },
           p,
           policy,
@@ -221,28 +273,17 @@ function resolve(
     }
   }
   // A sale date belongs to the reviewed product cohort, not to the official
-  // print record. Never lend a catalogue-only sale date to a proxy witness.
-  const product = p.practiceProduct;
-  if (
-    mode === "practice" &&
-    product &&
-    !p.release &&
-    inWindow(policy.window, on) &&
-    p.region === policy.region &&
-    p.language === policy.language
-  ) {
-    const local = {
-      ...p,
-      evidence: [...p.evidence, ...product.evidence],
-      ...(p.series || !product.series ? {} : { series: product.series }),
-      ...(p.abilities && product.completeAbilities
-        ? { abilities: { ...p.abilities, complete: true } }
-        : {}),
-      release: { kind: "on" as const, date: product.saleOn, evidence: product.evidence[0]! },
-    };
+  // print record. Reprint links must resolve on their own exact evidence; no
+  // silent fallback to the generic cohort projection if a reviewed link fails.
+  const local = mode === "practice" ? practiceProductFacts(policy, p, on) : undefined;
+  if (local) {
     const veto = banAssessment(activeMatches(policy, local, on), policy);
     if (veto) decision = tag(veto, local, policy);
-    else if (decision.verdict !== "legal" && strict.reason !== "banned") {
+    else if (
+      decision.verdict !== "legal" &&
+      strict.reason !== "banned" &&
+      !policy.practiceReprints.some((x) => x.print.key === p.key && inWindow(x.window, on))
+    ) {
       const cohort = physical(policy, local, on);
       const reason =
         cohort.reason === "permitted"

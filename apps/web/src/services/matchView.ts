@@ -45,6 +45,11 @@ export interface MatchSnapshot {
 }
 
 function resolveAttackName(id: string, cards: PublicCardFaces): string {
+  const borrowed = /^perfection:(\d+):(.+)$/.exec(id);
+  if (borrowed) {
+    const name = cards[Number(borrowed[1])]?.attacksSummary.find((a) => a.id === borrowed[2])?.name;
+    if (name) return name;
+  }
   for (const card of Object.values(cards)) {
     const found = card.attacksSummary.find((atk) => atk.id === id);
     if (found) return found.name;

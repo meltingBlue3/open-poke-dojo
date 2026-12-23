@@ -1,0 +1,84 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y732",
+      "printId": 6854,
+      "setCode": "CS3aC",
+      "collectorNumber": "055/125",
+      "text": "当宝可梦VMAX【昏厥】时，对手将拿取3张奖赏卡。",
+      "slotText": {
+        "E0469": "追加造成自己场上宝可梦身上附有的【超】能量数量×30点伤害。",
+        "F0122": "在自己的回合可以使用1次。选择自己手牌中的1张【超】能量，附着于自己备战区的【超】宝可梦身上。然后，从自己牌库上方抽取2张卡牌。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y732",
+        "definitionId": "Y732.v1",
+        "name": "黑马蕾冠王VMAX",
+        "category": "pokemon",
+        "ruleTags": ["VMAX"],
+        "prizes": 3,
+        "basic": false,
+        "stage": "vmax",
+        "hp": 320,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 2,
+        "evolvesFrom": "黑马蕾冠王V",
+        "abilities": [
+          {
+            "id": "F0122",
+            "name": "冥界之门",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "attach_effect_energy",
+                  "zone": "hand",
+                  "target": "bench",
+                  "max": 1,
+                  "attribute": 5,
+                  "hostAttribute": 5
+                },
+                {
+                  "kind": "dependent",
+                  "step": 0,
+                  "nodes": [
+                    {
+                      "kind": "draw_cards",
+                      "count": 2
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0469",
+            "name": "极巨灵魂",
+            "cost": [11, 11, 11],
+            "damage": 10,
+            "damageBonus": {
+              "kind": "own_board_energy",
+              "attribute": 5,
+              "per": 30
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

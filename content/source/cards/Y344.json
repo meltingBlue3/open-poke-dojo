@@ -1,0 +1,77 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y344",
+      "printId": 2753,
+      "setCode": "CSM2bC",
+      "collectorNumber": "033/150",
+      "text": "当TAG TEAM【昏厥】时，对手将拿取3张奖赏卡。",
+      "slotText": {
+        "E1173": "查看对手的手牌，造成其中训练家张数×50点伤害。",
+        "E1418": "在下一个对手的回合，对手无法从手牌使出卡牌。如果追加附有1个【超】能量的话，则双方玩家各从牌库上方抽取卡牌，直到手牌变为7张为止。[对战中，己方的GX招式只能使用1次。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y344",
+        "definitionId": "Y344.v1",
+        "name": "耿鬼&谜拟丘GX",
+        "category": "pokemon",
+        "ruleTags": ["GX", "tag_team"],
+        "prizes": 3,
+        "basic": true,
+        "stage": "basic",
+        "hp": 240,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 20
+        },
+        "retreat": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1173",
+            "name": "灵骚",
+            "cost": [5, 5],
+            "damage": 0,
+            "damageBonus": {
+              "kind": "opponent_hand_trainers",
+              "per": 50
+            }
+          },
+          {
+            "id": "E1418",
+            "name": "鬼屋GX",
+            "powerKind": "gx",
+            "cost": [5],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "hand_play_lock"
+              }
+            ],
+            "extraEnergyEffect": {
+              "cost": [5],
+              "effect": [
+                {
+                  "kind": "draw_cards",
+                  "side": "both",
+                  "count": {
+                    "untilHand": 7
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
