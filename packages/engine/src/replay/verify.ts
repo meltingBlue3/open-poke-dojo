@@ -2,12 +2,45 @@ import { advanceMatch, createMatch } from "../core/engine.js";
 import { canonical, type AdvanceInput, type MatchConfig, type MatchState } from "../state/model.js";
 import { checkInvariants } from "../invariants/checks.js";
 import { manifest } from "../effects/mutate.js";
+import { withBehaviorSet } from "../behaviors/registry.js";
+import type { CardBehaviorSet } from "../behaviors/types.js";
 
 export function replayMatch(
   trustedConfig: MatchConfig,
   inputs: AdvanceInput[],
   expected?: MatchState,
+  behaviors?: CardBehaviorSet,
 ) {
+  return behaviors
+    ? withBehaviorSet(behaviors, () => replay(trustedConfig, inputs, expected))
+    : replay(trustedConfig, inputs, expected);
+}
+function prefixMismatch(expected: MatchState, state: MatchState, at: number) {
+  const receipt = state.receipts.at(-1),
+    saved = expected.receipts[at - 1];
+  if (receipt) {
+    if (!saved) return "receipt";
+    for (const field of [
+      "seat",
+      "commandId",
+      "intent",
+      "commitVersion",
+      "eventEnd",
+      "cursor",
+      "nextDigest",
+      "stateDigest",
+    ] as const)
+      if (receipt[field] !== saved[field]) return "receipt." + field;
+  }
+  if (canonical(state.events) !== canonical(expected.events.slice(0, state.events.length)))
+    return "events";
+  if (
+    canonical(state.random.records) !==
+    canonical(expected.random.records.slice(0, state.random.records.length))
+  )
+    return "random.records";
+}
+function replay(trustedConfig: MatchConfig, inputs: AdvanceInput[], expected?: MatchState) {
   let at = 0;
   const diverged = (field: string) => ({ status: "diverged" as const, at, field });
   try {
@@ -20,29 +53,8 @@ export function replayMatch(
     }
     for (;;) {
       if (expected) {
-        const receipt = state.receipts.at(-1),
-          saved = expected.receipts[at - 1];
-        if (receipt) {
-          if (!saved) return diverged("receipt");
-          for (const field of [
-            "seat",
-            "commandId",
-            "intent",
-            "commitVersion",
-            "eventEnd",
-            "cursor",
-            "nextDigest",
-            "stateDigest",
-          ] as const)
-            if (receipt[field] !== saved[field]) return diverged("receipt." + field);
-        }
-        if (canonical(state.events) !== canonical(expected.events.slice(0, state.events.length)))
-          return diverged("events");
-        if (
-          canonical(state.random.records) !==
-          canonical(expected.random.records.slice(0, state.random.records.length))
-        )
-          return diverged("random.records");
+        const mismatch = prefixMismatch(expected, state, at);
+        if (mismatch) return diverged(mismatch);
       }
       if (at === inputs.length) break;
       const input = inputs[at++]!;
@@ -69,7 +81,16 @@ export function replayMatch(
     };
   }
 }
-export function restoreMatch(snapshot: MatchState, trustedConfig: MatchConfig) {
+export function restoreMatch(
+  snapshot: MatchState,
+  trustedConfig: MatchConfig,
+  behaviors?: CardBehaviorSet,
+) {
+  return behaviors
+    ? withBehaviorSet(behaviors, () => restore(snapshot, trustedConfig))
+    : restore(snapshot, trustedConfig);
+}
+function restore(snapshot: MatchState, trustedConfig: MatchConfig) {
   try {
     if (
       trustedConfig &&

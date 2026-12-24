@@ -2,6 +2,12 @@ import { expect, it } from "vitest";
 import {
   activeBehaviorIds,
   advanceMatch,
+  BUILTIN_BEHAVIORS,
+  canonical,
+  collectDefinitionBehaviors,
+  createBehaviorSet,
+  currentBehaviorSet,
+  findBehaviorResolutionErrors,
   attacks,
   canBehaviorAttackAgain,
   clone,
@@ -20,12 +26,16 @@ import {
   queryEffectiveAbilities,
   readMatch,
   registerCardBehavior,
+  replayMatch,
+  restoreMatch,
+  withBehaviorSet,
   rewritten,
   type AbilitySlotDefinition,
   type Action,
   type AdvanceInput,
   type BehaviorMutation,
   type CardBehavior,
+  type CardBehaviorSet,
   type CardDefinition,
   type CardDefinitionId,
   type Decision,
@@ -62,7 +72,7 @@ const pokemon = {
   attacks: [body],
   abilities: [],
 } satisfies CardDefinition;
-function config(id = "test-behavior"): MatchConfig {
+function config(id: string | null = "test-behavior"): MatchConfig {
   const defs: CardDefinition[] = [
     {
       ...pokemon,
@@ -89,7 +99,7 @@ function config(id = "test-behavior"): MatchConfig {
       category: "trainer",
       subtype: "item",
       requires: "none",
-      effect: nodes(id),
+      effect: id === null ? [] : nodes(id),
     },
     { ...pokemon, ...identity("Opponent") },
   ];
@@ -116,42 +126,55 @@ function config(id = "test-behavior"): MatchConfig {
     random: { version: "scripted-tape-v1", tape: [true, order, order] },
   };
 }
-function next(s: MatchState, input: AdvanceInput) {
-  const r = advanceMatch(s, input);
+function next(s: MatchState, input: AdvanceInput, behaviors?: CardBehaviorSet) {
+  const r = advanceMatch(s, input, behaviors);
   expect(r.status).toBe("candidate");
   return r.state;
 }
-function answer(s: MatchState, seat: SeatId, decision: Decision) {
-  return next(s, {
-    commandId: "d" + s.commitVersion,
-    actorSeat: seat,
-    expectedPromptGeneration: s.observerPromptSeq[seat],
-    payload: { type: "decision", decision },
-  });
+function answer(s: MatchState, seat: SeatId, decision: Decision, behaviors?: CardBehaviorSet) {
+  return next(
+    s,
+    {
+      commandId: "d" + s.commitVersion,
+      actorSeat: seat,
+      expectedPromptGeneration: s.observerPromptSeq[seat],
+      payload: { type: "decision", decision },
+    },
+    behaviors,
+  );
 }
-function act(s: MatchState, action: Action) {
-  return next(s, {
-    commandId: "a" + s.commitVersion,
-    actorSeat: s.current,
-    expectedCommitVersion: s.commitVersion,
-    payload: { type: "action", action },
-  });
+function act(s: MatchState, action: Action, behaviors?: CardBehaviorSet) {
+  return next(
+    s,
+    {
+      commandId: "a" + s.commitVersion,
+      actorSeat: s.current,
+      expectedCommitVersion: s.commitVersion,
+      payload: { type: "action", action },
+    },
+    behaviors,
+  );
 }
-function opening(id?: string) {
-  let s = createMatch(config(id)).state;
-  s = answer(s, "A", { kind: "order", choice: "first" });
+function opening(id?: string | null, behaviors?: CardBehaviorSet) {
+  let s = createMatch(config(id), behaviors).state;
+  s = answer(s, "A", { kind: "order", choice: "first" }, behaviors);
   for (const seat of ["A", "B"] as const) {
     const hand = handRefs(s, seat);
-    s = answer(s, seat, {
-      kind: "placement",
-      active: hand[0]!,
-      bench: seat === "A" ? [hand[1]!] : [],
-    });
+    s = answer(
+      s,
+      seat,
+      {
+        kind: "placement",
+        active: hand[0]!,
+        bench: seat === "A" ? [hand[1]!] : [],
+      },
+      behaviors,
+    );
   }
   return s;
 }
 function withBuiltinBoard() {
-  const s = opening(),
+  const s = opening(null),
     p = s.players.A;
   const stadium = p.hand.splice(
     p.hand.findIndex((card) => s.instances[card]!.printId === 3),
@@ -285,11 +308,11 @@ const example: CardBehavior = {
   effectValidateStepState: (_s, _f, data, params) =>
     Object.keys(data).length === 1 && data.pending === params?.points,
   effectProjectPromptMeta: (_s, f, _prompt, seat) =>
-    seat === other(f.controller) ? { energyPrint: 4 } : undefined,
+    seat === other(f.controller) ? { kind: "energy", energyPrint: 4 } : undefined,
 };
-function playItem(s: MatchState) {
+function playItem(s: MatchState, behaviors?: CardBehaviorSet) {
   const i = s.players.A.hand.findIndex((id) => s.instances[id]!.printId === 5);
-  return act(s, { kind: "trainer", cards: [handRefs(s, "A")[i]!] });
+  return act(s, { kind: "trainer", cards: [handRefs(s, "A")[i]!] }, behaviors);
 }
 
 it("runs a new plugin through createMatch/advanceMatch, private prompts, JSON restoration and cleanup", () => {
@@ -330,10 +353,10 @@ it("runs a new plugin through createMatch/advanceMatch, private prompts, JSON re
   expect(() => getCardBehavior(example.id)).toThrow(/unregistered/);
 });
 it("rejects missing plugins, missing executors and state without a validator", () => {
-  expect(() => playItem(opening("missing"))).toThrow(/unregistered card behavior/);
+  expect(() => createMatch(config("missing"))).toThrow(/unregistered card behavior/);
   const stop = registerCardBehavior({ id: "incomplete" });
   try {
-    expect(() => playItem(opening("incomplete"))).toThrow(/missing effectExecute/);
+    expect(() => createMatch(config("incomplete"))).toThrow(/missing effectExecute/);
   } finally {
     stop();
   }
@@ -390,3 +413,202 @@ it("accepts only lossless plain JSON within its depth limit", () => {
   ])
     expect(isSerializableJson(value)).toBe(false);
 });
+it("orders frozen snapshots independently of registration and keeps nested scopes isolated", () => {
+  const z: CardBehavior = { id: "Z" };
+  const a: CardBehavior = { id: "a" };
+  const early: CardBehavior = { id: "early", priority: -20 };
+  const reversed = createBehaviorSet([z, a, early]);
+  const forward = createBehaviorSet([early, a, z]);
+  expect([...reversed.keys()]).toEqual([...forward.keys()]);
+  expect([...reversed.keys()]).toEqual([
+    "early",
+    "embrace",
+    "Z",
+    "a",
+    "festival",
+    "harmony",
+    "perfection",
+    "rewrite",
+  ]);
+  expect(Object.isFrozen(reversed)).toBe(true);
+  expect(Object.isFrozen(reversed.get("a"))).toBe(true);
+  expect(Object.isFrozen(BUILTIN_BEHAVIORS)).toBe(true);
+  expect(BUILTIN_BEHAVIORS.every(Object.isFrozen)).toBe(true);
+  expect(() => Object.assign(a, { priority: 99 })).not.toThrow();
+  expect(reversed.get("a")?.priority).toBeUndefined();
+  expect(() => createBehaviorSet([{ id: " " }])).toThrow(/invalid/);
+  expect(() => createBehaviorSet([{ id: "harmony" }])).toThrow(/duplicate/);
+  expect(() =>
+    createBehaviorSet([{ id: "same" }, { id: "same" }], { includeBuiltins: false }),
+  ).toThrow(/duplicate/);
+  const isolated = createBehaviorSet([z], { includeBuiltins: false });
+  const before = currentBehaviorSet();
+  withBehaviorSet(reversed, () => {
+    expect(listCardBehaviors().map((b) => b.id)).toEqual([...forward.keys()]);
+    expect(() =>
+      withBehaviorSet(isolated, () => {
+        expect(listCardBehaviors().map((b) => b.id)).toEqual(["Z"]);
+        throw Error("nested");
+      }),
+    ).toThrow("nested");
+    expect(currentBehaviorSet()).toBe(reversed);
+  });
+  expect(currentBehaviorSet()).toBe(before);
+  const first = [registerCardBehavior(z), registerCardBehavior(early)];
+  const order = listCardBehaviors().map((b) => b.id);
+  first.forEach((stop) => stop());
+  const second = [registerCardBehavior(early), registerCardBehavior(z)];
+  try {
+    expect(listCardBehaviors().map((b) => b.id)).toEqual(order);
+  } finally {
+    second.forEach((stop) => stop());
+  }
+});
+
+it("explicit behavior sets follow synchronous match entry points without entering snapshots or defaults", () => {
+  const set = createBehaviorSet([example]);
+  const global = currentBehaviorSet();
+  const paused = playItem(opening(example.id, set), set);
+  expect(currentBehaviorSet()).toBe(global);
+  expect(() => getCardBehavior(example.id)).toThrow(/unregistered/);
+  expect(readMatch(paused, { role: "player", seat: "B" }, set)).toMatchObject({
+    promptMeta: { energyPrint: 4 },
+  });
+  const final = answer(paused, "B", { kind: "choose_option", option: 1 }, set);
+  const json = JSON.parse(JSON.stringify(final)) as MatchState;
+  expect(isSerializableJson(final)).toBe(true);
+  expect(canonical(json)).toBe(canonical(final));
+  expect(replayMatch(config(), json.inputs, json, set)).toEqual({
+    status: "verified",
+    state: final,
+  });
+  expect(restoreMatch(json, config(), set)).toEqual({ status: "restored", state: final });
+  expect(currentBehaviorSet()).toBe(global);
+  expect(() => createMatch(config())).toThrow(/unregistered/);
+});
+
+it("scans every definition effect location and nested branch, merging execution requirements", () => {
+  const node = (id: string): EffectNode => ({ kind: "behavior", id });
+  const attack = {
+    ...body,
+    preDamageEffect: [node("pre")],
+    a5Effect: [
+      {
+        kind: "conditional",
+        condition: "has_deck",
+        then: [{ kind: "repeat", count: 2, nodes: [node("then")] }],
+        otherwise: [
+          {
+            kind: "choose_one",
+            branches: [[node("one")], [{ kind: "choose_order", branches: [[node("order")]] }]],
+          },
+        ],
+      },
+      { kind: "random_branch", heads: [node("heads")], tails: [node("tails")] },
+      {
+        kind: "bench_from_discard",
+        max: 1,
+        onPlaced: [{ kind: "dependent", step: 0, nodes: [node("placed")] }],
+      },
+    ] satisfies EffectNode[],
+    extraEnergyEffect: { cost: [], effect: [node("extra")] },
+  };
+  const definition: CardDefinition = {
+    ...identity("Trainer"),
+    category: "trainer",
+    subtype: "pokemon_tool",
+    requires: "none",
+    effect: [
+      { kind: "additional_discard", count: 1, paid: [node("paid")], unpaid: [node("unpaid")] },
+    ],
+    grant: slot("grant", {
+      behavior: "grant",
+      activation: { trigger: "manual", effect: [node("grant")] },
+    }),
+    grantedAttacks: [{ ...body, a5Effect: [node("granted")] }],
+    asPokemon: {
+      ...pokemon,
+      abilities: [
+        slot("explicit", { behavior: "as-pokemon" }),
+        slot("bad", { rule: "not-a-rule" as NonNullable<AbilitySlotDefinition["rule"]> }),
+        slot("activated", { activation: { trigger: "manual", effect: [node("activation")] } }),
+      ],
+      attacks: [attack],
+    },
+  };
+  const { requirements, errors } = collectDefinitionBehaviors(definition);
+  expect(errors).toEqual([expect.stringContaining("not-a-rule")]);
+  expect(requirements).toEqual(
+    [
+      "activation",
+      "as-pokemon",
+      "extra",
+      "grant",
+      "granted",
+      "heads",
+      "one",
+      "order",
+      "paid",
+      "placed",
+      "pre",
+      "tails",
+      "then",
+      "unpaid",
+    ].map((id) => ({ id, requiresEffectExecute: id !== "as-pokemon" })),
+  );
+});
+
+it.each(["ability", "nested", "executor", "rule"] as const)(
+  "fails fast on %s at opening, but only for reachable definitions",
+  (mode) => {
+    const c = config(null);
+    const mon = c.content.definitions.Host!;
+    if (mon.category !== "pokemon") throw Error("fixture");
+    // The fixture shares base arrays with its rival; mutate only the reachable Host definition.
+    mon.abilities = [...mon.abilities];
+    mon.attacks = [...mon.attacks];
+    if (mode === "ability") mon.abilities.push(slot("custom", { behavior: "missing-ability" }));
+    else if (mode === "rule")
+      mon.abilities.push(
+        slot("custom", { rule: "bad-rule" as NonNullable<AbilitySlotDefinition["rule"]> }),
+      );
+    else
+      mon.attacks[0] = {
+        ...body,
+        a5Effect: [
+          {
+            kind: "conditional",
+            condition: "has_deck",
+            then: [
+              {
+                kind: "repeat",
+                count: 2,
+                nodes: nodes(mode === "nested" ? "missing-nested" : "no-executor"),
+              },
+            ],
+          },
+        ],
+      };
+    const set = createBehaviorSet([{ id: "no-executor" }]);
+    const message = {
+      ability: "missing-ability",
+      nested: "missing-nested",
+      executor: "missing effectExecute",
+      rule: "bad-rule",
+    }[mode];
+    expect(() => createMatch(c, set)).toThrow(message);
+    c.rules.strictCombinationAdmission = true;
+    const rejected = createMatch(c, set);
+    expect(rejected).toMatchObject({
+      status: "unresolved_ruling",
+      events: [],
+      receipt: null,
+      diagnostic: { step: "admission", missingEvidence: expect.stringContaining(message) },
+    });
+    expect(rejected.state.random.cursor).toBe(0);
+    expect(findBehaviorResolutionErrors(c.content, c.decks.B, set)).toEqual([]);
+    expect(findBehaviorResolutionErrors(c.content, undefined, set)).toEqual([
+      expect.stringContaining(message),
+    ]);
+  },
+);

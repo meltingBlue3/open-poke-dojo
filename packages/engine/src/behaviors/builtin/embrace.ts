@@ -2,6 +2,7 @@ import { board, definition, pokemon } from "../../state/board.js";
 import type { CardBehavior } from "../types.js";
 export const embraceBehavior: CardBehavior = {
   id: "embrace",
+  priority: -10,
   legalMainActions(s, seat, ctx) {
     const p = s.players[seat];
     return p.discard.flatMap((id, index) => {

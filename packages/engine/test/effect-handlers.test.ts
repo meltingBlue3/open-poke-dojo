@@ -1,6 +1,6 @@
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import type { CardDefinitionId, GameplayCardId } from "../src/domain/identity.js";
-import type { MatchConfig } from "../src/state/model.js";
+import type { MatchConfig, PlayerPrompt } from "../src/state/model.js";
 import type { EffectNode, StepState } from "../src/resolution/frame.js";
 import { resolve } from "../src/effects/interpreter.js";
 import { project } from "../src/visibility/projector.js";
@@ -476,7 +476,10 @@ describe("handler-owned prompt metadata", () => {
     m.prepareEnergy([a(0)], node.kind);
     const prompt = effectPrompt(s, true)!;
     expect(prompt.kind).toBe("select_target");
-    expect(projectEffectPromptMeta(s, frame, prompt, "A")).toEqual({ energyPrint: 1 });
+    expect(projectEffectPromptMeta(s, frame, prompt, "A")).toEqual({
+      kind: "energy",
+      energyPrint: 1,
+    });
     expect(projectEffectPromptMeta(s, frame, prompt, "B")).toBeUndefined();
     expect(
       projectEffectPromptMeta(s, frame, { ...prompt, kind: "select_cards" }, "A"),
@@ -486,7 +489,10 @@ describe("handler-owned prompt metadata", () => {
     m.prepareEnergy([a(0), a(3)], node.kind);
     expect(projectEffectPromptMeta(s, frame, prompt, "A")).toBeUndefined();
     m.prepareEnergy([a(0)], node.kind);
-    expect(projectEffectPromptMeta(s, frame, prompt, "A")).toEqual({ energyPrint: 1 });
+    expect(projectEffectPromptMeta(s, frame, prompt, "A")).toEqual({
+      kind: "energy",
+      energyPrint: 1,
+    });
     m.prompt(prompt);
     expect(project(s, { role: "player", seat: "A" })).toMatchObject({
       promptMeta: { energyPrint: 1 },
@@ -500,10 +506,14 @@ describe("handler-owned prompt metadata", () => {
     m.placeOnBench("B", b(3));
     m.selectTransferTarget(1);
     const target = effectPrompt(s, true)!;
-    expect(projectEffectPromptMeta(s, frame, target, "A")).toEqual({ transferFrom: 1 });
+    expect(projectEffectPromptMeta(s, frame, target, "A")).toEqual({
+      kind: "transfer",
+      transferFrom: 1,
+    });
     m.selectTransferTarget(0);
     const count = effectPrompt(s, true)!;
     expect(projectEffectPromptMeta(s, frame, count, "A")).toEqual({
+      kind: "transfer",
       transferFrom: 1,
       transferTo: 0,
     });
@@ -518,3 +528,42 @@ describe("handler-owned prompt metadata", () => {
     expect(project(s, { role: "spectator" })).toMatchObject({ promptMeta: null });
   });
 });
+it.each([
+  [
+    { kind: "select_attack_resource", mode: "reveal_prize", attribute: 3 },
+    "choose_option",
+    { kind: "prize", prizeAction: "reveal" },
+    { prizeAction: "reveal" },
+  ],
+  [
+    { kind: "discard_prize_attach_energy" },
+    "choose_option",
+    { kind: "prize", prizeAction: "discard" },
+    { prizeAction: "discard" },
+  ],
+  [
+    { kind: "discard_prize_attach_energy" },
+    "select_target",
+    { kind: "reason", reason: "attach_prize_energy" },
+    { reason: "attach_prize_energy", targetSeat: "A" },
+  ],
+] as const)(
+  "projects prize and reason metadata without leaking the internal discriminant",
+  (node, kind, internal, wire) => {
+    const { m, s, frame } = fixture(node);
+    const prompt: PlayerPrompt = {
+      kind,
+      seat: "A",
+      generation: 1,
+      max: 1,
+      options: [0],
+      ...(kind === "select_target" ? { targetSeat: "A" as const } : {}),
+    };
+    expect(projectEffectPromptMeta(s, frame, prompt, "A")).toEqual(internal);
+    m.prompt(prompt);
+    expect(project(s, { role: "player", seat: "A" })).toMatchObject({ promptMeta: wire });
+    expect(project(s, { role: "player", seat: "A" })).not.toMatchObject({
+      promptMeta: { kind: expect.anything() },
+    });
+  },
+);

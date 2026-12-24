@@ -179,10 +179,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
   "packages/engine/src/choices/selection.ts": {
     complexity: 21,
   },
-  "packages/engine/src/core/engine.ts": {
-    maxFn: 161,
-    complexity: 83,
-  },
   "packages/engine/src/domain/content.ts": {
     complexity: 40,
   },
@@ -207,19 +203,9 @@ export const LEGACY_COMPLEXITY_LIMITS = {
   "packages/engine/src/lifecycle/resume.ts": {
     complexity: 57,
   },
-  "packages/engine/src/replay/verify.ts": {
-    complexity: 24,
-  },
-  "packages/engine/src/visibility/projector.ts": {
-    maxFn: 240,
-    complexity: 71,
-  },
   "packages/protocol/src/battle.ts": {
     complexity: 41,
     maxLines: 482,
-  },
-  "packages/rules/src/index.ts": {
-    complexity: 35,
   },
   "packages/ui/src/AnchoredPopover.tsx": {
     complexity: 30,
@@ -318,10 +304,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
   "tools/format-policy/src/evaluate.ts": {
     complexity: 42,
     maxFn: 123,
-  },
-  "tools/rule-audit/src/index.ts": {
-    complexity: 89,
-    maxFn: 200,
   },
   "tools/simulator/src/ai.ts": {
     complexity: 69,

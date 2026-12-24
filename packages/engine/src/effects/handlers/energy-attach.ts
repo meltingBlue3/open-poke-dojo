@@ -34,7 +34,7 @@ function energyPromptMeta(
   )
     return;
   if (!n.sameHost || plan.cards.length === 1)
-    return { energyPrint: s.instances[plan.cards[plan.next]!]!.printId };
+    return { kind: "energy", energyPrint: s.instances[plan.cards[plan.next]!]!.printId };
 }
 export const energyAttachHandlers = [
   defineHandler("attach_deck_energy", {

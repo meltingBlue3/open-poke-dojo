@@ -2,6 +2,7 @@ export * from "./domain/constants.js";
 export { EFFECT_NODE_KINDS } from "./effects/handlers/registry.js";
 export * from "./behaviors/types.js";
 export * from "./behaviors/registry.js";
+export * from "./behaviors/validation.js";
 export * from "./domain/identity.js";
 export * from "./modifiers/index.js";
 export * from "./modifiers/rules.js";

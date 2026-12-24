@@ -1,12 +1,12 @@
 ---
 owner: architecture
 status: active
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-25
 ---
 
 # Stage 7.1 内容包与旧局恢复
 
-一次[离线构建](../how-to/build-card-content.md)生成一份[版本化 JSON](../reference/content-package-format.md)。Git 负责评审、回退和保留旧版。数据库只保存对局与卡组需要的数据。
+一次[离线构建](../how-to/build-card-content.md)生成一份[版本化 JSON](../reference/content-package-format.md)。Git 只评审 `content/source/`（含锁文件），编译产物不入库；详见 [ADR-0011](../adr/0011-source-only-git-and-reproducible-content-builds.md)。数据库保存对局与卡组需要的数据，包括旧局独立恢复所需的开局冻结定义。
 
 ## 内容选择
 
@@ -23,7 +23,7 @@ last_reviewed: 2026-12-21
 ## 开局与恢复
 
 1. 对带请求标识的开局，先查同一用户、模式、命名空间和请求标识的提交结果。重试原请求可以找回原局，改变意图会被拒绝。
-2. 以卡组声明的赛制取得唯一规则上下文和有效定义。[双边检查](../../packages/rules/src/admission/pair.ts)验证构筑与双方定义并集中的待核组合，再裁剪到实际印刷和定义。引擎仍检查冲突与不变量。
+2. 以卡组声明的赛制取得唯一规则上下文和有效定义。[双边检查](../../packages/rules/src/admission/pair.ts)验证构筑、双方定义并集中的待核组合与 L5 行为可解析性，再裁剪到实际印刷和定义。引擎仍在开局前检查行为、冲突与不变量。
 3. [协调器](../../apps/server/src/rooms/coordinator.ts)生成随机源并在同一事务中复核卡组修订，写入版本、整包摘要、私有开局快照、初始状态和事件。对局列表不读大快照。
 4. [恢复](../../apps/server/src/rooms/recovery.ts)从独立开局快照重放持久化输入，对照当前状态、回执、事件与结果。开局校验和用于发现误改。缺失或冲突的材料使进行中的对局暂停，不自动判负。旧局无须访问当前牌组或原版本文件。
 5. 双边试牌由同一账号切换座位。推送只通知刷新，服务端重新投影该座位。旧版卡面只按投影中可见的印刷编号生成，私有卡表和随机源不出库到客户端。

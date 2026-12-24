@@ -40,6 +40,21 @@ export function summarizeDeck(
     valid = true;
   const counts = new Map<string, number>(),
     aces: number[] = [];
+  function countCopies(d: NonNullable<ReturnType<typeof facts>>, count: number) {
+    if (d.category !== "energy" || !d.basic || d.ruleTags?.includes("prism_star")) {
+      const n = (counts.get(d.name) ?? 0) + count;
+      counts.set(d.name, n);
+      if (n > rules.copyLimit) copyViolations.push(d.name);
+      if (n > 1 && d.ruleTags?.includes("prism_star")) prismStarViolations.push(d.name);
+    }
+  }
+  function recordFacts(id: number, count: number, d: NonNullable<ReturnType<typeof facts>>) {
+    if (!d.formats?.includes(format)) formatViolations.push(id);
+    if (d.category === "pokemon" && d.basic && !d.setup) noOrdinaryBasic = false;
+    if (d.ruleTags?.includes("radiant")) radiant.push(id, ...(count > 1 ? [id] : []));
+    if (d.ruleTags?.includes("ace_spec")) aces.push(id, ...(count > 1 ? [id] : []));
+    countCopies(d, count);
+  }
   for (const { printId: id, count } of entries) {
     if (!Number.isSafeInteger(count) || count < 1) {
       valid = false;
@@ -51,16 +66,7 @@ export function summarizeDeck(
       missingCards.push(id);
       continue;
     }
-    if (!d.formats?.includes(format)) formatViolations.push(id);
-    if (d.category === "pokemon" && d.basic && !d.setup) noOrdinaryBasic = false;
-    if (d.ruleTags?.includes("radiant")) radiant.push(id, ...(count > 1 ? [id] : []));
-    if (d.ruleTags?.includes("ace_spec")) aces.push(id, ...(count > 1 ? [id] : []));
-    if (d.category !== "energy" || !d.basic || d.ruleTags?.includes("prism_star")) {
-      const n = (counts.get(d.name) ?? 0) + count;
-      counts.set(d.name, n);
-      if (n > rules.copyLimit) copyViolations.push(d.name);
-      if (n > 1 && d.ruleTags?.includes("prism_star")) prismStarViolations.push(d.name);
-    }
+    recordFacts(id, count, d);
   }
   if (aces.length > 1) aceSpecViolations.push(...aces);
   return {
@@ -121,3 +127,4 @@ export function validateDeckForFormat(
   };
 }
 export { materialize, type MatchMaterial } from "./admission/pair.js";
+export { DEFAULT_RULES_BEHAVIORS, createRulesBehaviorSet } from "./behaviors/index.js";

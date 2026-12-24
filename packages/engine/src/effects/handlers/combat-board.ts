@@ -27,7 +27,7 @@ export const combatBoardHandlers = [
   defineHandler("select_attack_resource", {
     projectPromptMeta(_s, _frame, prompt, _seat, n) {
       if (n.mode === "reveal_prize" && prompt.kind === "choose_option")
-        return { prizeAction: "reveal" };
+        return { kind: "prize", prizeAction: "reveal" };
     },
     prompt({ s, seat, generation, base }, n) {
       const p = s.players[seat];

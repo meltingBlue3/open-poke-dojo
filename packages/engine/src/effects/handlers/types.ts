@@ -33,13 +33,11 @@ export interface EffectExecContext {
   child(nodes: EffectNode[], target?: InPlayEntityId, remaining?: InPlayEntityId[]): void;
 }
 
-export interface EffectPromptMeta {
-  prizeAction?: "reveal" | "discard";
-  reason?: string;
-  energyPrint?: number;
-  transferFrom?: number;
-  transferTo?: number;
-}
+export type EffectPromptMeta =
+  | { kind: "prize"; prizeAction: "reveal" | "discard" }
+  | { kind: "reason"; reason: string }
+  | { kind: "energy"; energyPrint: number }
+  | { kind: "transfer"; transferFrom?: number; transferTo?: number };
 
 export interface EffectHandler<K extends EffectNode["kind"]> {
   readonly kind: K;

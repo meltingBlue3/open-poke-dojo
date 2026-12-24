@@ -1,6 +1,8 @@
 import { test, expect, expectTypeOf } from "vitest";
 import {
   clone,
+  createBehaviorSet,
+  withBehaviorSet,
   lookup,
   validateDeck,
   advanceMatch,
@@ -385,3 +387,47 @@ test("only explicit off-roster evolution with an admitted same-format placement 
   ];
   expect(audit()).toContain(err);
 });
+test.each(["ability", "nested", "executor", "rule"] as const)(
+  "audits unresolved %s even in definitions not used by any deck",
+  (mode) => {
+    const c = clone(content);
+    const mon = lookup(c, 209);
+    if (mon.category !== "pokemon") throw Error("fixture");
+    if (mode === "ability")
+      mon.abilities.push({
+        id: "custom" as AbilitySlotId,
+        name: "Custom",
+        behavior: "missing-ability",
+      });
+    else if (mode === "rule")
+      Reflect.set(mon.abilities, 0, { id: "rule", name: "Rule", rule: "unknown-rule" });
+    else
+      mon.attacks[0]!.a5Effect = [
+        {
+          kind: "conditional",
+          condition: "has_deck",
+          then: [
+            {
+              kind: "repeat",
+              count: 1,
+              nodes: [
+                { kind: "behavior", id: mode === "nested" ? "missing-nested" : "no-executor" },
+              ],
+            },
+          ],
+        },
+      ];
+    const set = createBehaviorSet([{ id: "no-executor" }]);
+    const result = withBehaviorSet(set, () =>
+      auditContentBundle(c, CARD_CATALOG, [], standardRuleset),
+    );
+    const message = {
+      ability: "missing-ability",
+      nested: "missing-nested",
+      executor: "missing effectExecute",
+      rule: "unknown-rule",
+    }[mode];
+    expect(result.ok).toBe(false);
+    expect(result.errors).toContainEqual(expect.stringContaining(message));
+  },
+);

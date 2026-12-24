@@ -47,7 +47,7 @@ export const counterHandlers = [
         (prompt.reason !== "counter_target" && prompt.reason !== "counter_count")
       )
         return;
-      const meta: EffectPromptMeta = {};
+      const meta: EffectPromptMeta = { kind: "transfer" };
       const fromSlot = board(s.players[frame.controller]).findIndex((e) => e.id === plan.from);
       if (fromSlot >= 0) meta.transferFrom = fromSlot;
       if (plan.to) {

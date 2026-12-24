@@ -1,8 +1,14 @@
 import { expect, test } from "vitest";
-import { materialize, standardRuleset } from "../src/index.js";
+import {
+  createRulesBehaviorSet,
+  DEFAULT_RULES_BEHAVIORS,
+  materialize,
+  standardRuleset,
+} from "../src/index.js";
 import {
   createMatch,
   type AbilitySlotId,
+  type EffectNode,
   type MatchContentBundle,
   type GameplayCardId,
   type CardDefinitionId,
@@ -102,3 +108,32 @@ test("strict engine suppression conflict is still checked on the reduced match",
   expect(open(B)).toBe("unresolved_ruling");
   expect(open(A)).toBe("candidate");
 });
+test.each(["ability", "nested", "executor", "rule"] as const)(
+  "rejects unresolved %s in either roster before materializing",
+  (mode) => {
+    const { content, rules, A, B } = example();
+    const rival = content.definitions["13"]!;
+    if (rival.category !== "pokemon") throw Error("fixture");
+    if (mode === "ability")
+      rival.abilities.push({ id: "custom" as AbilitySlotId, name: "Custom", behavior: "plugin" });
+    else if (mode === "rule")
+      Reflect.set(rival.abilities, 0, { id: "rule", name: "Rule", rule: "unknown-rule" });
+    else {
+      const nodes: EffectNode[] = [
+        { kind: "behavior", id: mode === "executor" ? "no-executor" : "nested" },
+      ];
+      rival.attacks[0]!.a5Effect = [
+        { kind: "conditional", condition: "has_deck", then: [{ kind: "repeat", count: 1, nodes }] },
+      ];
+    }
+    const set = createRulesBehaviorSet([{ id: "no-executor" }]);
+    expect(DEFAULT_RULES_BEHAVIORS.has("embrace")).toBe(true);
+    expect(materialize(content, rules, { A, B }, set)).toBeNull();
+    expect(materialize(content, rules, { A: B, B: A }, set)).toBeNull();
+    expect(materialize(content, rules, { A, B: A }, set)).not.toBeNull();
+    if (mode === "ability")
+      expect(
+        materialize(content, rules, { A, B }, createRulesBehaviorSet([{ id: "plugin" }])),
+      ).not.toBeNull();
+  },
+);

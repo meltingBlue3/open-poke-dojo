@@ -157,7 +157,9 @@ flowchart TB
 
 > 放弃第一版自研通用脚本 DSL，采用“数据配置 + 模板组合 + 受限 TS 特例”混合方案（见 [ADR-0004](../adr/0004-explicit-serializable-resolution-stack-and-hybrid-effects.md)）。
 
-L5 行为通过 `registerCardBehavior` 注册。特性的 `behavior`（兼容旧 `rule`）只保存字符串 ID，调度时从当前生效的特性中去重；`{ kind: "behavior", id, params? }` 可作为普通效果步骤。钩子通过只读视图查询状态，只能用当前调用的 `BehaviorMutation` 写入。跨步进度必须由 `setStepState` 写入纯 JSON，并提供 `effectValidateStepState`；恢复时拒绝 ID 不匹配、非 JSON 或未通过校验的数据，不从闭包恢复。回放使用同一组已注册行为。
+L5 行为的官方承载位为 `packages/rules/src/behaviors/`；引擎 `behaviors/builtin/` 仅冻结五个历史兼容行为，不再新增卡牌专项行为。宿主用 `createRulesBehaviorSet` 创建不可变行为集并显式传给开局、推进、视图读取、回放和恢复；`registerCardBehavior` 是兼容旧调用的默认集合入口。所有调度按 `priority`（默认 0，越小越先）与 ID 标准字典序确定顺序，不依赖注册先后。行为集仅存在于同步调用作用域，不进入 `MatchConfig` 或 `MatchState`，回放与恢复须使用同一行为集。
+
+特性的 `behavior`（兼容旧 `rule`）只保存字符串 ID，调度时从当前生效的特性中去重；`{ kind: "behavior", id, params? }` 可作为普通效果步骤。双边开局准入和全包内容审计均预先校验行为引用、效果执行钩子及已知 `rule` 词汇。钩子通过只读视图查询状态，只能用当前调用的 `BehaviorMutation` 写入。跨步进度必须由 `setStepState` 写入纯 JSON，并提供 `effectValidateStepState`；恢复时拒绝 ID 不匹配、非 JSON 或未通过校验的数据，不从闭包恢复。
 
 持续规则的查询期派生统一通过 `StaticModifierSpec` 与 `CardPredicate` 表达，特性、有效道具、未封锁特殊能量与竞技场的静态规则在查询时收集，不写入结算快照。旧版附着时已写入的 HP 与伤害修饰仍保留原状态结构及回放摘要。
 

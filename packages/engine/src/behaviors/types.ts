@@ -37,6 +37,8 @@ export interface BehaviorMainContext {
 /** Hooks are synchronous; persist progress only via m.setStepState(), never in closures. */
 export interface CardBehavior {
   readonly id: string;
+  /** Lower priorities execute first; ties use the ID's standard lexical order. */
+  readonly priority?: number;
   rewriteCard?(s: BehaviorState, seat: SeatId, def: CardDefinition): CardDefinition;
   extraAttacks?(s: BehaviorState, entity: InPlayEntityRecord): ExtraAttack[];
   resolveBorrowedAttack?(
@@ -73,6 +75,9 @@ export interface CardBehavior {
     params?: BehaviorParams,
   ): boolean;
 }
+
+/** Runtime capabilities, kept entirely outside JSON match material. */
+export type CardBehaviorSet = ReadonlyMap<string, Readonly<CardBehavior>>;
 
 function children(value: object): unknown[] | undefined {
   const array = Array.isArray(value),
