@@ -51,6 +51,8 @@ export type RuleTag =
   | "tera"
   | "ultra_beast";
 export interface AbilitySlotDefinition {
+  /** Serializable reference to a registered L5 behavior. */
+  behavior?: string;
   rule?:
     | "block_items_and_tools"
     | "protect_bench_damage"

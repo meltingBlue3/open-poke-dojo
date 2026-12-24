@@ -6,7 +6,7 @@ import {
   type AttackSlotDefinition,
 } from "../domain/content.js";
 import type { MatchState as S, InPlayEntityRecord as E } from "../state/model.js";
-import { board, definition, remainingHP, pokemon, top } from "../state/queries.js";
+import { board, definition, pokemon, top } from "../state/queries.js";
 import {
   queryEffectiveAbilities,
   attacks,
@@ -16,6 +16,12 @@ import {
   queryEffectiveAttackCost,
   values,
 } from "./index.js";
+import {
+  applyBehaviorCardRewrites,
+  collectBehaviorMainActions,
+  resolveBehaviorBorrowedAttack,
+  canBehaviorAttackAgain,
+} from "../behaviors/registry.js";
 import { available } from "../usage/index.js";
 import { matchEnergy } from "../energy/matcher.js";
 import type { Task } from "../resolution/progress.js";
@@ -24,19 +30,8 @@ export const has = (s: S, e: E | null, rule: string) =>
 export const field = (s: S, a: SeatId, rule: string) =>
   board(s.players[a]).some((e) => has(s, e, rule));
 export function rewritten(s: S, seat: SeatId, d: CardDefinition) {
-  return d.category === "trainer" &&
-    d.subtype === "supporter" &&
-    has(s, s.players[other(seat)].active, "rewrite")
-    ? {
-        ...d,
-        requires: "deck" as const,
-        effect: [
-          { kind: "draw_cards" as const, count: 1 },
-          { kind: "pause" as const },
-          { kind: "draw_cards" as const, count: 2 },
-        ],
-      }
-    : d;
+  const rival = s.players[other(seat)].active;
+  return rival ? applyBehaviorCardRewrites(s, seat, d, queryEffectiveAbilities(s, rival)) : d;
 }
 // Only a current form's own slots can be borrowed. Nested borrowing is not supported.
 export function copyableAttacks(s: S, move: AttackSlotDefinition) {
@@ -64,15 +59,15 @@ export function executingAttack(s: S, id: string) {
   const declared = attacks(s, s.players[s.current].active!).find((a) => a.id === id);
   const copied = s.progress.strike?.copied;
   if (!copied) return declared ? { declared, body: declared } : undefined;
-  const perfection = id.startsWith("perfection:");
-  if (!perfection && (!declared || (!declared.copyOpponentAttack && !declared.copyOwnBenchAttack)))
-    return;
+  const resolved = resolveBehaviorBorrowedAttack(s, id, copied);
+  if (resolved) return resolved;
+  if (!declared || (!declared.copyOpponentAttack && !declared.copyOwnBenchAttack)) return;
   const source = definition(s, copied.source);
   const form = source.asPokemon ?? (source.category === "pokemon" ? source : undefined);
   const body = form?.attacks.find(
     (a) => a.id === copied.slot && !a.copyOpponentAttack && !a.copyOwnBenchAttack,
   );
-  if (body) return { declared: perfection ? { ...body, id } : declared!, body };
+  if (body) return { declared, body };
 }
 export function moves(s: S, second = false) {
   const p = s.players[s.current],
@@ -86,11 +81,10 @@ export function moves(s: S, second = false) {
     x?.kind === "paralysis"
   )
     return [];
-  const festival =
-    !!s.stadium && definition(s, s.stadium.card).festivalGrounds && has(s, e, "festival");
+  const again = canBehaviorAttackAgain(s, e, queryEffectiveAbilities(s, e));
   if (
     second &&
-    (!first || first.count !== 1 || first.user !== e.id || (!festival && !has(s, e, "repeat")))
+    (!first || first.count !== 1 || first.user !== e.id || (!again && !has(s, e, "repeat")))
   )
     return [];
   const units = queryEffectiveEnergyUnits(s, e);
@@ -109,18 +103,16 @@ export function moves(s: S, second = false) {
     .map((a) => a.id);
 }
 export function embrace(s: S, seat: SeatId) {
-  const p = s.players[seat];
-  if (!field(s, seat, "embrace")) return [];
-  return p.discard.flatMap((id, index) => {
-    const d = definition(s, id);
-    if (d.category !== "energy" || !d.basic || !d.provides?.includes(5)) return [];
-    return board(p).flatMap((e, target) =>
-      pokemon(s, e).attribute === 5 && remainingHP(s, e) > 20
-        ? [{ kind: "embrace" as const, index, target }]
-        : [],
-    );
-  });
+  return collectBehaviorMainActions(
+    s,
+    seat,
+    { handPlayLocked: handPlayLocked(s) },
+    boardAbilities(s, seat),
+    "embrace",
+  ).filter((a) => a.kind === "embrace");
 }
+export const boardAbilities = (s: S, seat: SeatId) =>
+  board(s.players[seat]).flatMap((e) => queryEffectiveAbilities(s, e));
 export function handPlayLocked(s: S, trainerOnly = false) {
   const lock = s.progress.locks[trainerOnly ? "trainer_hand" : "hand"];
   return lock?.seat === s.current && lock.turn === s.players[s.current].personalTurns;

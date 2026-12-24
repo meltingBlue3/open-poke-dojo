@@ -2,6 +2,7 @@ import { digest, intent, stateDigest } from "../../state/evidence.js";
 import { project } from "../../visibility/projector.js";
 import { other, type SeatId } from "../../domain/content.js";
 import { ENGINE_VERSION, type CardInstanceId, type InPlayEntityId } from "../../domain/identity.js";
+import { isSerializableJson } from "../../behaviors/types.js";
 import { coin } from "../../random/index.js";
 import {
   canonical,
@@ -193,6 +194,21 @@ export abstract class MutationCore {
       ...(iterationTarget ? { iterationTarget } : {}),
       ...(remainingIterationTargets ? { remainingIterationTargets } : {}),
     });
+  }
+
+  setBehaviorStepState(data: Record<string, unknown>) {
+    const f = this.s.stack.at(-1),
+      node = f?.nodes[f.stepIndex];
+    if (
+      !f ||
+      node?.kind !== "behavior" ||
+      !data ||
+      typeof data !== "object" ||
+      Array.isArray(data) ||
+      !isSerializableJson(data)
+    )
+      throw Error("invalid behavior step state");
+    f.stepState = { kind: "behavior", id: node.id, data: clone(data) };
   }
 
   popFrame() {

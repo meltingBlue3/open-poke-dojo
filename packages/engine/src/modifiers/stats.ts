@@ -3,7 +3,7 @@ import { board, pokemon, definition, remainingPrizes } from "../state/board.js";
 import { ownerOf, effectiveTools, protectsFromAbility, values, delta, stadium } from "./active.js";
 import { queryEffectiveAbilities } from "./abilities.js";
 import type { MatchState as S, InPlayEntityRecord as E } from "../state/model.js";
-export const queryEffectiveMaxHP = (s: S, e: E) => pokemon(s, e).hp + delta(s, e, "max_hp");
+export { queryEffectiveMaxHP } from "./active.js";
 export function queryEffectiveRetreat(s: S, e: E) {
   const d = pokemon(s, e);
   if (

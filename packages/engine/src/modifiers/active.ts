@@ -234,3 +234,5 @@ export function attachmentUnits(s: S, e: E, a: AttachmentRecord): Energy[][] {
 }
 export const queryEffectiveEnergyUnits = (s: S, e: E) =>
   e.attachments.flatMap((a) => attachmentUnits(s, e, a));
+export const queryEffectiveMaxHP = (s: S, e: E) => pokemon(s, e).hp + delta(s, e, "max_hp");
+export const remainingHP = (s: S, e: E) => queryEffectiveMaxHP(s, e) - 10 * e.damageCounters;

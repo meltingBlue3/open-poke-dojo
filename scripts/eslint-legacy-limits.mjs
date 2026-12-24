@@ -193,12 +193,12 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     complexity: 21,
   },
   "packages/engine/src/core/engine.ts": {
-    maxFn: 168,
-    complexity: 84,
+    maxFn: 161,
+    complexity: 83,
   },
   "packages/engine/src/domain/content.ts": {
     complexity: 40,
-    maxLines: 427,
+    maxLines: 414,
   },
   "packages/engine/src/invariants/advanced.ts": {
     maxFn: 521,
@@ -211,9 +211,9 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     maxLines: 732,
   },
   "packages/engine/src/legality/queries.ts": {
-    maxFn: 389,
+    maxFn: 378,
     complexity: 58,
-    maxLines: 594,
+    maxLines: 583,
   },
   "packages/engine/src/lifecycle/attack.ts": {
     complexity: 33,

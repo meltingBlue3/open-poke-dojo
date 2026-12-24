@@ -8,7 +8,8 @@ import {
 } from "../domain/content.js";
 import type { CardInstanceId } from "../domain/identity.js";
 import type { AttachmentRecord, MatchState as S, InPlayEntityRecord as E } from "../state/model.js";
-import { pokemon, definition, top } from "../state/board.js";
+import { collectBehaviorExtraAttacks } from "../behaviors/registry.js";
+import { pokemon, definition } from "../state/board.js";
 import { ownerOf, values, effectiveTools, toolsSuppressed, protectsFromAbility } from "./active.js";
 export function nativeSlots(s: S, e: E) {
   return pokemon(s, e).abilities.filter(
@@ -55,33 +56,9 @@ export function queryEffectiveAbilities(s: S, e: E) {
     });
   return result;
 }
-// The borrowed slot is keyed by the publicly visible print and native slot.
+// Compatibility entry point; do not include other plugins' attacks.
 export function perfectionAttacks(s: S, e: E) {
-  if (!queryEffectiveAbilities(s, e).some((a) => a.rule === "perfection")) return [];
-  const p = s.players[ownerOf(s, e)];
-  const sources = [...p.bench.map(top), ...p.discard];
-  const unique = new Map<
-    string,
-    AttackSlotDefinition & { grant: null; borrowed: { source: CardInstanceId; slot: string } }
-  >();
-  for (const source of sources) {
-    const def = definition(s, source);
-    if (def.category !== "pokemon" || !def.ruleTags?.some((t) => t === "GX" || t === "EX"))
-      continue;
-    for (const body of def.attacks) {
-      if (
-        body.copyOpponentAttack ||
-        body.copyOwnBenchAttack ||
-        body.externalCheck ||
-        body.powerKind === "vstar"
-      )
-        continue;
-      const id = "perfection:" + s.instances[source]!.printId + ":" + body.id;
-      if (!unique.has(id))
-        unique.set(id, { ...body, id, grant: null, borrowed: { source, slot: body.id } });
-    }
-  }
-  return [...unique.values()];
+  return collectBehaviorExtraAttacks(s, e, queryEffectiveAbilities(s, e), "perfection");
 }
 export const attacks = (
   s: S,
@@ -94,5 +71,5 @@ export const attacks = (
   ...effectiveTools(s, e).flatMap((a) =>
     (definition(s, a.card).grantedAttacks ?? []).map((move) => ({ ...move, grant: a })),
   ),
-  ...perfectionAttacks(s, e),
+  ...collectBehaviorExtraAttacks(s, e, queryEffectiveAbilities(s, e)),
 ];

@@ -1,3 +1,5 @@
+export * from "./behaviors/types.js";
+export * from "./behaviors/registry.js";
 export * from "./domain/identity.js";
 export * from "./modifiers/index.js";
 export * from "./modifiers/rules.js";

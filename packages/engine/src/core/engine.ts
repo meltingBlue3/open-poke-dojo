@@ -1,16 +1,25 @@
 import { resume, afterEffect } from "../lifecycle/resume.js";
-import { conflict, diagnostic, Unresolved, trainerLocked } from "../modifiers/rules.js";
-import { board, definition } from "../state/queries.js";
+import {
+  boardAbilities,
+  conflict,
+  diagnostic,
+  Unresolved,
+  trainerLocked,
+} from "../modifiers/rules.js";
+import { executeBehaviorMainAction } from "../behaviors/registry.js";
+import { assertBehaviorFrameStates } from "../effects/handlers/behavior.js";
+import { definition } from "../state/queries.js";
 import { resolve } from "../effects/interpreter.js";
 import { intent } from "../state/evidence.js";
 import {
   clone,
   canonical,
+  type Action,
   type AdvanceInput,
   type MatchConfig,
   type MatchState,
 } from "../state/model.js";
-import { seats, validateDeck, unresolvedGroup } from "../domain/content.js";
+import { seats, validateDeck, unresolvedGroup, type SeatId } from "../domain/content.js";
 import { Mutation, initial } from "../effects/mutate.js";
 import { allowed, isLegal } from "../legality/queries.js";
 import { setup, resumeOpening } from "../lifecycle/setup.js";
@@ -56,6 +65,7 @@ export function createMatch(config: MatchConfig) {
 }
 export function advanceMatch(state: MatchState, input: AdvanceInput) {
   try {
+    assertBehaviorFrameStates(state);
     return propose(state, input);
   } catch (error) {
     if (!(error instanceof Unresolved)) throw error;
@@ -74,6 +84,10 @@ export function advanceMatch(state: MatchState, input: AdvanceInput) {
       },
     };
   }
+}
+function runBehaviorAction(m: Mutation, seat: SeatId, a: Action) {
+  if (!executeBehaviorMainAction(m, seat, a, boardAbilities(m.s, seat), () => afterEffect(m)))
+    throw Error("unhandled behavior action: " + a.kind);
 }
 function propose(state: MatchState, input: AdvanceInput) {
   const {
@@ -153,16 +167,9 @@ function propose(state: MatchState, input: AdvanceInput) {
           m.batch(a.cards, a.target);
           afterEffect(m);
           break;
-        case "embrace": {
-          const e = board(m.s.players[seat])[a.target]!;
-          m.attachmentEffect({ kind: "attach_discard", target: a.target, index: a.index });
-          if (state.config.rules.granular) m.pause({ kind: "embrace", target: e.id, count: 2 });
-          else {
-            m.countersOn(seat, e, 2);
-            afterEffect(m);
-          }
+        case "embrace":
+          runBehaviorAction(m, seat, a);
           break;
-        }
         case "assemble":
         case "evolve":
         case "tool":

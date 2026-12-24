@@ -15,7 +15,10 @@ import { evolutionHandlers } from "./evolution.js";
 import { counterHandlers } from "./counters.js";
 import type { EffectHandler, EffectPromptMeta, NodeOf } from "./types.js";
 
+import { behaviorHandler } from "./behavior.js";
+
 const registered = [
+  behaviorHandler,
   ...energyAttachHandlers,
   ...evolutionHandlers,
   ...counterHandlers,
