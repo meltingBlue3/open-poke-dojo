@@ -157,11 +157,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     complexity: 33,
     maxFn: 181,
   },
-  "apps/web/src/services/dojoStore.ts": {
-    maxLines: 2438,
-    complexity: 53,
-    maxFn: 1599,
-  },
   "apps/web/src/utils/events.ts": {
     complexity: 22,
   },
