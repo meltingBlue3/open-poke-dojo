@@ -187,9 +187,8 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     maxLines: 404,
   },
   "packages/engine/src/choices/effect.ts": {
-    maxFn: 787,
-    complexity: 212,
-    maxLines: 854,
+    maxFn: 230,
+    complexity: 49,
   },
   "packages/engine/src/choices/filters.ts": {
     complexity: 34,
@@ -206,9 +205,8 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     maxLines: 427,
   },
   "packages/engine/src/effects/interpreter.ts": {
-    maxFn: 758,
-    complexity: 312,
-    maxLines: 799,
+    maxFn: 177,
+    complexity: 73,
   },
   "packages/engine/src/invariants/advanced.ts": {
     maxFn: 521,

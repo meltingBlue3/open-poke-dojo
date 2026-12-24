@@ -1,11 +1,24 @@
 import type { EffectNode, ResolutionFrame } from "../../resolution/frame.js";
 import type { MatchState } from "../../state/model.js";
-import { discardPrizeAttachEnergy } from "./prizes.js";
+import { controlHandlers } from "./control.js";
+import { locksModifiersHandlers } from "./locks-modifiers.js";
+import { combatBoardHandlers } from "./combat-board.js";
+import { boardTargetsHandlers } from "./board-targets.js";
+import { zonesHandHandlers } from "./zones-hand.js";
+import { deckSearchHandlers } from "./deck-search.js";
+import { discardPrizeAttachEnergy, prizesHandlers } from "./prizes.js";
 import { moveBasicEnergy, healBench } from "./board-energy.js";
 import { shuffleOpponentHandCard, shuffleOpponentHandCards } from "./hand-disruption.js";
 import type { EffectHandler, NodeOf } from "./types.js";
 
 const registered = [
+  ...controlHandlers,
+  ...locksModifiersHandlers,
+  ...combatBoardHandlers,
+  ...boardTargetsHandlers,
+  ...zonesHandHandlers,
+  ...deckSearchHandlers,
+  ...prizesHandlers,
   discardPrizeAttachEnergy,
   moveBasicEnergy,
   shuffleOpponentHandCard,

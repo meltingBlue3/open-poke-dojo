@@ -1,7 +1,9 @@
-import { describe, expect, expectTypeOf, it } from "vitest";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import type { CardDefinitionId, GameplayCardId } from "../src/domain/identity.js";
 import type { MatchConfig } from "../src/state/model.js";
 import type { EffectNode, StepState } from "../src/resolution/frame.js";
+import { resolve } from "../src/effects/interpreter.js";
+import { effectPrompt } from "../src/choices/effect.js";
 import { initial, instanceId, Mutation } from "../src/effects/mutate.js";
 import { getEffectHandler, validateStepState } from "../src/effects/handlers/registry.js";
 import type { NodeOf } from "../src/effects/handlers/types.js";
@@ -80,9 +82,9 @@ describe("effect handler registry", () => {
   });
 
   it("leaves other effects in the legacy dispatcher and extracts individual node kinds", () => {
-    expect(getEffectHandler("draw_cards")).toBeUndefined();
-    expect(getEffectHandler("discard_all_self_energy")).toBeUndefined();
-    expect(getEffectHandler("discard_source")).toBeUndefined();
+    expect(getEffectHandler("attach_deck_energy")).toBeUndefined();
+    expect(getEffectHandler("evolve_bench")).toBeUndefined();
+    expect(getEffectHandler("move_counters")).toBeUndefined();
     expectTypeOf<NodeOf<"discard_prize_attach_energy">>().toEqualTypeOf<{
       kind: "discard_prize_attach_energy";
     }>();
@@ -201,5 +203,152 @@ describe("exclusive frame stepState", () => {
     expect(frame.nodes[0]).toEqual({ kind: "heal_bench", count: 1 });
     expect(frame).not.toHaveProperty("stepState");
     expect(validateStepState(s, frame)).toBe(true);
+  });
+});
+
+describe("M1.3a handler dispatch", () => {
+  it("registers every effect kind except the six cross-step effects", () => {
+    const reserved = [
+      "attach_deck_energy",
+      "attach_effect_energy",
+      "evolve_bench",
+      "evolve_from_deck",
+      "move_counters",
+      "move_counters_from_each",
+    ] as const;
+    const migrated = [
+      "additional_discard",
+      "allocate_damage_counters",
+      "attach_discard",
+      "attach_hand_energy",
+      "batch",
+      "bench_from_discard",
+      "bench_opponent_hand_basics",
+      "borrow",
+      "capture_search",
+      "choose_one",
+      "choose_order",
+      "clear_conditions",
+      "clear_poison",
+      "coins",
+      "condition",
+      "conditional",
+      "delayed_knockout",
+      "dependent",
+      "designate",
+      "detach",
+      "devolve",
+      "discard_all_self_energy",
+      "discard_bench_to",
+      "discard_energy",
+      "discard_energy_units",
+      "discard_hand",
+      "discard_hand_cards",
+      "discard_opponent_energy",
+      "discard_prize_attach_energy",
+      "discard_source",
+      "discard_top",
+      "dispose_in_use",
+      "draw_cards",
+      "end_requirement",
+      "exchange_prize",
+      "extra_turn",
+      "for_each",
+      "force_tails",
+      "gx_survival",
+      "hand_play_lock",
+      "heal_all",
+      "heal_bench",
+      "heal_team",
+      "inspect_discard_opponent_supporters",
+      "knock_out_opponent",
+      "knock_out_source",
+      "lock_attack",
+      "look_top",
+      "modifier",
+      "move_basic_energy",
+      "optional",
+      "pause",
+      "pay_discard_cost",
+      "pay_lost_zone_cost",
+      "place_counter",
+      "prize_swap",
+      "random_branch",
+      "recover_discard",
+      "remove_field_card",
+      "repeat",
+      "reset_prizes",
+      "restore_prizes",
+      "return_bench",
+      "return_hand",
+      "return_hand_card",
+      "return_opponent",
+      "return_pokemon",
+      "return_source_with_attachments",
+      "reveal_shuffle",
+      "rps",
+      "search_deck",
+      "select_attack_resource",
+      "select_cards",
+      "select_target",
+      "sequence",
+      "shuffle_deck",
+      "shuffle_opponent_hand_card",
+      "shuffle_opponent_hand_cards",
+      "shuffle_source",
+      "swap_hand_deck_top",
+      "switch_active",
+      "trainer_hand_lock",
+      "trainer_lock",
+      "transfer_energy",
+    ] as const;
+    expectTypeOf<(typeof migrated)[number]>().toEqualTypeOf<
+      Exclude<EffectNode["kind"], (typeof reserved)[number]>
+    >();
+    expect(new Set(migrated).size).toBe(84);
+    for (const kind of migrated) expect(getEffectHandler(kind)?.kind).toBe(kind);
+    for (const kind of reserved) expect(getEffectHandler(kind)).toBeUndefined();
+  });
+  it.each([
+    { kind: "pause" },
+    { kind: "rps", reward: "draw" },
+    { kind: "coins", count: 1 },
+    { kind: "random_branch", heads: [], tails: [] },
+    { kind: "designate" },
+    { kind: "borrow", from: "rival_hand" },
+    { kind: "discard_energy" },
+  ] satisfies EffectNode[])("stops resolution on a suspended $kind", (node) => {
+    const { m, s, frame } = fixture(node, { kind: "shuffle_deck" });
+    s.config = { ...s.config, rules: { ...s.config.rules, granular: true } };
+    if (node.kind === "discard_energy") s.players.A.active = s.players.A.bench.shift()!;
+    const coins = vi.spyOn(m, "coins").mockReturnValue(false);
+    // A missing yield must fail promptly, not hang the test runner.
+    vi.spyOn(m, "interrupt")
+      .mockReturnValueOnce(false)
+      .mockImplementation(() => {
+        throw Error("advanced a suspended effect");
+      });
+    resolve(m);
+    expect(frame.stepIndex).toBe(node.kind === "pause" ? 1 : 0);
+    if (node.kind === "coins" || node.kind === "random_branch")
+      expect(coins).toHaveBeenCalledTimes(1);
+    else if (node.kind === "pause") expect(s.next.type).toBe("auto_continue");
+    else expect(s.next.type).toBe("decision");
+  });
+  it.each([
+    [{ kind: "discard_bench_to", side: "opponent", remaining: 0 }, "bench-B-8-0"],
+    [{ kind: "switch_active", side: "opponent", chooser: "opponent", target: "bench" }, "B-8-1"],
+  ] as const)("uses the answering opponent's prompt sequence for %j", (node, ref) => {
+    const { m, s, frame } = fixture(node);
+    m.placeOnBench("B", b(1));
+    s.players.B.active = s.players.B.bench.shift()!;
+    m.placeOnBench("B", b(3));
+    s.observerPromptSeq.A = 3;
+    s.observerPromptSeq.B = 7;
+    expect(effectPrompt(s, true)).toMatchObject({ seat: "B", generation: 8, options: [ref] });
+    resolve(m);
+    expect(frame.actor).toBe("B");
+    expect(s.observerPromptSeq).toMatchObject({ A: 3, B: 8 });
+    expect(effectPrompt(s)).toMatchObject({ seat: "B", generation: 8, options: [ref] });
   });
 });

@@ -4,12 +4,19 @@ import type { EffectNode, ResolutionFrame, StepResult } from "../../resolution/f
 import type { Decision, MatchState, PlayerPrompt } from "../../state/model.js";
 import type { Mutation } from "../mutate.js";
 
-export type NodeOf<K extends EffectNode["kind"]> = Extract<EffectNode, { kind: K }>;
+// Some frame variants share one payload across several discriminants.
+type SplitKind<N extends EffectNode, K extends N["kind"] = N["kind"]> = N extends EffectNode
+  ? K extends N["kind"]
+    ? { [P in keyof N]: P extends "kind" ? K : N[P] }
+    : never
+  : never;
+export type NodeOf<K extends EffectNode["kind"]> = Extract<SplitKind<EffectNode>, { kind: K }>;
 
 export interface EffectPromptContext {
   s: MatchState;
   frame: ResolutionFrame;
   seat: SeatId;
+  actor: SeatId;
   issuing: boolean;
   generation: number;
   base: Pick<PlayerPrompt, "generation" | "seat" | "max">;
@@ -28,7 +35,15 @@ export interface EffectExecContext {
 
 export interface EffectHandler<K extends EffectNode["kind"]> {
   readonly kind: K;
+  promptActor?(s: MatchState, frame: ResolutionFrame, node: NodeOf<K>): SeatId;
   prompt?(ctx: EffectPromptContext, node: NodeOf<K>): PlayerPrompt | null;
-  execute(ctx: EffectExecContext, node: NodeOf<K>): void;
+  execute(ctx: EffectExecContext, node: NodeOf<K>): "yield" | void;
   validateStepState?(s: MatchState, frame: ResolutionFrame, node: NodeOf<K>): boolean;
+}
+
+export function defineHandler<K extends EffectNode["kind"]>(
+  kind: K,
+  hooks: Omit<EffectHandler<NoInfer<K>>, "kind">,
+): EffectHandler<K> {
+  return { kind, ...hooks };
 }
