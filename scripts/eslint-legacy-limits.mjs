@@ -247,10 +247,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     maxFn: 322,
     complexity: 54,
   },
-  "tools/card-content/src/cli.ts": {
-    maxFn: 131,
-    complexity: 36,
-  },
   "tools/card-content/src/membership.ts": {
     maxFn: 213,
     complexity: 53,

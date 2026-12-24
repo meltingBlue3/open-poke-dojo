@@ -33,6 +33,11 @@ jobs:
       - name: Build packages
         run: pnpm build
 
+      - name: Verify source content and frozen-package boundary
+        run: |
+          pnpm content:check
+          pnpm health:check
+
       - name: Typecheck
         run: pnpm typecheck
 

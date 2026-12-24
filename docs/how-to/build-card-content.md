@@ -1,7 +1,7 @@
 ---
 owner: card-data
 status: active
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-25
 ---
 
 # 构建与使用卡牌内容包
@@ -11,14 +11,16 @@ last_reviewed: 2026-12-23
 ## 构建、检查与回退
 
 ```powershell
-pnpm card-content build --input tools/card-content/examples/starter.json --out content/packages/sample-1.json
-pnpm card-content check --input content/packages/sample-1.json
-pnpm card-content play --input content/packages/sample-1.json
+pnpm card-content build --input tools/card-content/examples/starter.json
+pnpm card-content check --input artifacts/packages/sample-1.json
+pnpm card-content play --input artifacts/packages/sample-1.json
 ```
 
-样本只覆盖基础能量、伊布和高级球。重复构建相同字节可成功，已有路径内容不同时拒绝覆盖。修改规则或展示内容时使用新版本和新文件名。提交源文件、对应回归测试与构建结果，评审时核对 [JSON 格式](../reference/content-package-format.md) 和卡文。回退时让服务指向 Git 中上一份包并重启。
+样本只覆盖基础能量、伊布和高级球。构建默认将产物写到 Git 忽略的 `artifacts/packages/<version>.json`（可用 `--out` 显式指定），相同字节重复构建成功，已有路径内容不同时拒绝覆盖。修改规则或展示内容时使用新版本，提交源文件、锁文件及对应回归测试；评审时核对 [JSON 格式](../reference/content-package-format.md) 和卡文。现有九个历史兼容测试夹具冻结于 [content/packages](../../content/packages)，不可增删或改动；新版和全卡池产物不得提交到 Git。回退时可使用保留的历史产物或以前的源码提交重建对应版本。
 
 ## 按卡编制与换边试跑
+
+[content/source](../../content/source) 及其中的 `authoring.lock.json` 是正式内容的唯一入库真相源。运行 `pnpm content:check` 校验锁、完整编译、读取并审计内容包（不写文件，失败返回非零）；运行 `pnpm content:build` 生成当前版本产物。Linux 发版默认在干净 Git 提交中确定性现编现验，详见[部署指南](deploy-linux-test.md)。
 
 多人编制使用[分卡目录](../../content/source)。先找到自己要改的内容：
 
@@ -30,8 +32,9 @@ pnpm card-content play --input content/packages/sample-1.json
 随仓[规则](../../content/source/cards)、[赛制](../../content/source/formats)与[预组](../../content/source/presets)生成多赛制统一包。当前标准 3 套、无畏太晶 CSV3C 2 套不变；另有[碧海暗影历史练习](#historic-df)的洛奇亚与汇流梦幻。不同历史环境保持独立。
 
 ```powershell
-$package = "content/packages/cn-multi-7.3-d.json"
-pnpm card-content build --input content/source --out $package
+$package = "artifacts/packages/" + (Get-Content content/source/release.json | ConvertFrom-Json).version + ".json"
+pnpm content:check
+pnpm content:build
 pnpm card-content check --input $package
 foreach ($seed in 1, 42, 72, 2026) {
   pnpm card-content play --input $package --a lugia-vstar-historic --b fusion-mew-historic --seed $seed
@@ -50,7 +53,7 @@ foreach ($seed in 1, 42, 72, 2026) {
 新建本地开发库时只应用 `0000_initial.sql` 和 `0001_content_packages.sql`。旧演练库与新迁移历史不兼容，请使用空库或新的 `PGLITE_DATA_DIR`。不设置数据库连接和数据目录时使用进程内临时库。需要跨进程保留对局时指定持久目录或独立 PostgreSQL 数据库。
 
 ```powershell
-$env:OPD_CONTENT_PACKAGE = (Resolve-Path content/packages/cn-multi-7.3-d.json).Path
+$env:OPD_CONTENT_PACKAGE = (Resolve-Path $package).Path
 pnpm --filter @open-poke-dojo/server start
 ```
 

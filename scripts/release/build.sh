@@ -3,14 +3,21 @@
 set -euo pipefail
 umask 022
 export LC_ALL=C
-version=${1:-cn-multi-7.3-d}
-[[ $version =~ ^[a-z0-9][a-z0-9.-]{0,63}$ ]] || { echo "Invalid content version" >&2; exit 1; }
 [[ $(uname -sm) == 'Linux x86_64' ]] || { echo "Requires Linux x86_64" >&2; exit 1; }
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 commit=$(git rev-parse HEAD)
+source_version=$(git show "$commit:content/source/release.json" | node -e 'const {version}=JSON.parse(require("node:fs").readFileSync(0,"utf8")); if (typeof version !== "string") throw Error("Missing source version"); process.stdout.write(version)')
+version=${1:-$source_version}
+[[ $source_version =~ ^[a-z0-9][a-z0-9.-]{0,63}$ && $version =~ ^[a-z0-9][a-z0-9.-]{0,63}$ ]] || { echo "Invalid content version" >&2; exit 1; }
 id=opd-$commit-$version-linux-x64
-git cat-file -e "$commit:content/packages/$version.json"
+if [[ $version == "$source_version" ]]; then
+  content_mode=source
+  git cat-file -e "$commit:content/source/authoring.lock.json"
+else
+  content_mode=frozen
+  git cat-file -e "$commit:content/packages/$version.json"
+fi
 out=$(realpath -m "${2:-artifacts/linux-release}")
 [[ ! -e $out/$id.tar.gz && ! -e $out/$id.tar.gz.sha256 ]] || { echo "Use a fresh output directory" >&2; exit 1; }
 tmp=$(mktemp -d)
@@ -24,7 +31,12 @@ cd "$tmp/source"
 # Always build the Web app with same-origin routes, without Turbo's cached environment.
 pnpm install --frozen-lockfile
 VITE_API_BASE_URL='' VITE_CARD_ART_BASE_URL='' VITE_CARD_ART_ROOT=/card-art pnpm -r run build
-pkg=content/packages/$version.json
+if [[ $content_mode == source ]]; then
+  pkg="$tmp/content-package.json"
+  node tools/card-content/dist/cli.js build --input content/source --out "$pkg"
+else
+  pkg=content/packages/$version.json
+fi
 node tools/card-content/dist/cli.js check --input "$pkg"
 bundle=$tmp/bundle
 runtime=$bundle/runtime

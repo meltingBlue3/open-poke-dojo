@@ -2,6 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { LEGACY_COMPLEXITY_LIMITS, LEGACY_HARDCODED_UI_FILES } from "./eslint-legacy-limits.mjs";
 
+import { checkFrozenContentPackages } from "./check-frozen-content-packages.mjs";
+
 const ROOT = path.resolve(import.meta.dirname, "..");
 const MAX_DTS_BYTES = 80 * 1024;
 const errors = [];
@@ -59,6 +61,10 @@ for (const rel of LEGACY_HARDCODED_UI_FILES) {
   }
 }
 
+// 4. Reject new compiled packages, bloated or missing historical fixtures.
+const frozen = checkFrozenContentPackages(path.join(ROOT, "content", "packages"));
+errors.push(...frozen.errors);
+
 dtsFiles.sort((a, b) => b.size - a.size);
 const largest = dtsFiles[0];
 
@@ -73,5 +79,5 @@ console.log(
     largest ? `${largest.rel} ${(largest.size / 1024).toFixed(1)} KB` : "none"
   }), ${Object.keys(LEGACY_COMPLEXITY_LIMITS).length} legacy complexity ratchet entries, ${
     LEGACY_HARDCODED_UI_FILES.length
-  } legacy UI hardcoding entries.`,
+  } legacy UI hardcoding entries, ${frozen.checked} frozen content packages checked.`,
 );

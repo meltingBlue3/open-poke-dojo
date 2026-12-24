@@ -21,6 +21,8 @@
     "docs:lint": "markdownlint-cli2",
     "docs:check": "node scripts/check-docs.mjs && pnpm run docs:lint",
     "health:check": "node scripts/check-code-health.mjs",
+    "content:build": "node tools/card-content/dist/cli.js build --input content/source",
+    "content:check": "node tools/card-content/dist/cli.js check-source --input content/source",
     "card-content": "node tools/card-content/dist/cli.js",
     "card-import": "pnpm --filter @open-poke-dojo/card-import exec tsx src/cli.ts",
     "test:baseline": "node scripts/require-baseline.mjs && vitest run tools/card-import/test/baseline-sqlite.test.ts",
