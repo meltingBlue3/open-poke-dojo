@@ -1,61 +1,12 @@
-import {
-  hasRuleBox,
-  other,
-  type AttackSlotDefinition,
-  type CardDefinition,
-  type RuleTag,
-  type SeatId,
-} from "./content.js";
+import { other, type AttackSlotDefinition, type RuleTag, type SeatId } from "./content.js";
 import type { EnergyAttributeCode as Energy } from "./identity.js";
 import type { MatchState, InPlayEntityRecord } from "../state/model.js";
 import { board, definition, pokemon, remainingPrizes } from "../state/board.js";
 import { queryEffectiveEnergyUnits } from "../modifiers/active.js";
 import { queryEffectiveAttackCost } from "../modifiers/stats.js";
 
-type Pokemon = Extract<CardDefinition, { category: "pokemon" }>;
-
-/** Matches a definition, or the current form returned by pokemon(state, entity). */
-export type CardPredicate =
-  | { kind: "category"; value: CardDefinition["category"] }
-  | { kind: "basic" | "hasRuleBox"; value: boolean }
-  | { kind: "stage"; value: NonNullable<Pokemon["stage"]> }
-  | { kind: "attribute"; value: Energy }
-  | { kind: "hasTrait" | "excludeTrait"; value: RuleTag }
-  | { kind: "name" | "namePrefix"; value: string }
-  | { kind: "all" | "any"; predicates: CardPredicate[] }
-  | { kind: "not"; predicate: CardPredicate };
-
-export function matchesCardPredicate(def: CardDefinition, pred: CardPredicate): boolean {
-  switch (pred.kind) {
-    case "all":
-      return pred.predicates.every((p) => matchesCardPredicate(def, p));
-    case "any":
-      return pred.predicates.some((p) => matchesCardPredicate(def, p));
-    case "not":
-      return !matchesCardPredicate(def, pred.predicate);
-    case "category":
-      return def.category === pred.value;
-    case "basic":
-      return "basic" in def && def.basic === pred.value;
-    case "stage":
-      return (
-        def.category === "pokemon" &&
-        (def.stage ?? (def.basic ? "basic" : undefined)) === pred.value
-      );
-    case "attribute":
-      return def.category === "pokemon" && def.attribute === pred.value;
-    case "hasRuleBox":
-      return hasRuleBox(def) === pred.value;
-    case "hasTrait":
-      return !!def.ruleTags?.includes(pred.value);
-    case "excludeTrait":
-      return !def.ruleTags?.includes(pred.value);
-    case "name":
-      return def.name === pred.value;
-    case "namePrefix":
-      return def.name.startsWith(pred.value);
-  }
-}
+import { matchesCardPredicate, type CardPredicate } from "./predicate.js";
+export { matchesCardPredicate, type CardPredicate } from "./predicate.js";
 
 type UnitScope = "self" | "opponent_active" | "both_active" | "own_board";
 export type ValueExpr =

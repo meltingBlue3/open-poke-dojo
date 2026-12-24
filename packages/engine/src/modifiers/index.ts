@@ -16,3 +16,4 @@ export {
 export * from "./stats.js";
 export * from "./abilities.js";
 export * from "./damage.js";
+export * from "./static.js";

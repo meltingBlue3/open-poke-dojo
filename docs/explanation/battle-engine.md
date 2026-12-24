@@ -159,6 +159,8 @@ flowchart TB
 
 L5 行为通过 `registerCardBehavior` 注册。特性的 `behavior`（兼容旧 `rule`）只保存字符串 ID，调度时从当前生效的特性中去重；`{ kind: "behavior", id, params? }` 可作为普通效果步骤。钩子通过只读视图查询状态，只能用当前调用的 `BehaviorMutation` 写入。跨步进度必须由 `setStepState` 写入纯 JSON，并提供 `effectValidateStepState`；恢复时拒绝 ID 不匹配、非 JSON 或未通过校验的数据，不从闭包恢复。回放使用同一组已注册行为。
 
+持续规则的查询期派生统一通过 `StaticModifierSpec` 与 `CardPredicate` 表达，特性、有效道具、未封锁特殊能量与竞技场的静态规则在查询时收集，不写入结算快照。旧版附着时已写入的 HP 与伤害修饰仍保留原状态结构及回放摘要。
+
 ### 5.2 四次独立判断与卡文细微语义
 
 每段效果严格分离四次判断：**能否宣告 → 能否选择 → 能否作用（防护/免疫/替代）→ 能否继续（后段依赖）**。例如对方唯一备战受保护时，「古兹马」仍可宣告但首段受阻，后续己方换位不再进入。

@@ -44,7 +44,11 @@ export interface CardBehavior {
     attackId: string,
     copied: BorrowedSlot,
   ): { declared: AttackSlotDefinition; body: AttackSlotDefinition } | undefined;
-  legalMainActions?(s: BehaviorState, seat: SeatId, ctx: { handPlayLocked: boolean }): Action[];
+  legalMainActions?(
+    s: BehaviorState,
+    seat: SeatId,
+    ctx: { handPlayLocked: boolean; remainingHP: (e: InPlayEntityRecord) => number },
+  ): Action[];
   executeMainAction?(ctx: BehaviorMainContext, action: Action): boolean;
   canAttackAgain?(s: BehaviorState, entity: InPlayEntityRecord): boolean;
   effectPromptActor?(

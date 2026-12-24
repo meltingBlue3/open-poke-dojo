@@ -49,6 +49,7 @@ import {
   definition,
   pokemon,
   ref,
+  remainingHP,
   remainingPrizes,
   retreatCost,
   top,
@@ -379,10 +380,9 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
         return;
       if (first?.kind === "bench_from_discard") {
         const target = first.side === "opponent" ? other(seat) : seat;
-        const player = s.players[target];
         if (
-          player.bench.length >= queryEffectiveBenchLimit(s, target) ||
-          !player.discard.some((id) => discardBenchMatch(definition(s, id), first))
+          s.players[target].bench.length >= queryEffectiveBenchLimit(s, target) ||
+          !s.players[target].discard.some((id) => discardBenchMatch(definition(s, id), first))
         )
           return;
       }
@@ -424,7 +424,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
     ...collectBehaviorMainActions(
       s,
       seat,
-      { handPlayLocked: handPlayLocked(s) },
+      { handPlayLocked: handPlayLocked(s), remainingHP: (e) => remainingHP(s, e) },
       boardAbilities(s, seat),
     ),
   );

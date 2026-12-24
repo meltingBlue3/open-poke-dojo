@@ -7,6 +7,7 @@ import { embraceBehavior } from "./builtin/embrace.js";
 import { festival } from "./builtin/festival.js";
 import { harmony } from "./builtin/harmony.js";
 import type { CardBehavior, BorrowedSlot } from "./types.js";
+import { board } from "../state/board.js";
 import { readView, withBehaviorMutation } from "./view.js";
 
 const registry = new Map<string, CardBehavior>();
@@ -80,12 +81,23 @@ export function resolveBehaviorBorrowedAttack(s: MatchState, id: string, copied:
 export function collectBehaviorMainActions(
   s: MatchState,
   seat: SeatId,
-  ctx: { handPlayLocked: boolean },
+  ctx: { handPlayLocked: boolean; remainingHP: (e: InPlayEntityRecord) => number },
   abilities: readonly AbilitySlotDefinition[],
   only?: string,
 ): Action[] {
   const v = readView(s);
-  return enabled(abilities, only).flatMap((b) => b.legalMainActions?.(v, seat, ctx) ?? []);
+  // The read-only hook receives proxies. Query HP with the canonical entity, not the proxy.
+  const context = {
+    ...ctx,
+    remainingHP: (entity: InPlayEntityRecord) => {
+      const host = Object.values(s.players)
+        .flatMap(board)
+        .find((e) => e.id === entity.id);
+      if (!host) throw Error("missing behavior HP target");
+      return ctx.remainingHP(host);
+    },
+  };
+  return enabled(abilities, only).flatMap((b) => b.legalMainActions?.(v, seat, context) ?? []);
 }
 export function executeBehaviorMainAction(
   m: Mutation,

@@ -6,7 +6,7 @@ import {
   type AttackSlotDefinition,
 } from "../domain/content.js";
 import type { MatchState as S, InPlayEntityRecord as E } from "../state/model.js";
-import { board, definition, pokemon, top } from "../state/queries.js";
+import { board, definition, pokemon, top, remainingHP } from "../state/queries.js";
 import {
   queryEffectiveAbilities,
   attacks,
@@ -106,7 +106,7 @@ export function embrace(s: S, seat: SeatId) {
   return collectBehaviorMainActions(
     s,
     seat,
-    { handPlayLocked: handPlayLocked(s) },
+    { handPlayLocked: handPlayLocked(s), remainingHP: (e) => remainingHP(s, e) },
     boardAbilities(s, seat),
     "embrace",
   ).filter((a) => a.kind === "embrace");

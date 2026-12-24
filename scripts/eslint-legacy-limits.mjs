@@ -198,7 +198,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
   },
   "packages/engine/src/domain/content.ts": {
     complexity: 40,
-    maxLines: 414,
   },
   "packages/engine/src/invariants/advanced.ts": {
     maxFn: 521,
@@ -211,7 +210,7 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     maxLines: 732,
   },
   "packages/engine/src/legality/queries.ts": {
-    maxFn: 378,
+    maxFn: 377,
     complexity: 58,
     maxLines: 583,
   },

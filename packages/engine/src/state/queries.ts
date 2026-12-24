@@ -13,7 +13,7 @@ export function evolvesFrom(s: MatchState, host: InPlayEntityRecord, card: CardI
   return form.category === "pokemon" && !form.basic && form.evolvesFrom === pokemon(s, host).name;
 }
 export const effectiveMaxHP = (s: MatchState, e: InPlayEntityRecord) => queryEffectiveMaxHP(s, e);
-export { remainingHP } from "../modifiers/active.js";
+export { remainingHP } from "../modifiers/stats.js";
 export const retreatCost = (s: MatchState, e: InPlayEntityRecord) => queryEffectiveRetreat(s, e);
 export const boardTraitCount = (s: MatchState, seat: SeatId, trait: RuleTag) =>
   board(s.players[seat]).filter((e) => pokemon(s, e).ruleTags?.includes(trait)).length;

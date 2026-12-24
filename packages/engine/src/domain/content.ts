@@ -1,5 +1,8 @@
+import { costFree, validCosts } from "./costs.js";
+export { costFree, isHandCost, mandatoryCost, validCosts } from "./costs.js";
+import type { StaticModifierSpec } from "../modifiers/static.js";
 import type { LegacyDamageBonus, ValueExpr } from "./expr.js";
-import type { EffectNode, HandCost, Protections } from "../resolution/frame.js";
+import type { EffectNode, Protections } from "../resolution/frame.js";
 import type {
   CardDefinitionId,
   GameplayCardId,
@@ -53,6 +56,7 @@ export type RuleTag =
 export interface AbilitySlotDefinition {
   /** Serializable reference to a registered L5 behavior. */
   behavior?: string;
+  staticModifiers?: StaticModifierSpec[];
   rule?:
     | "block_items_and_tools"
     | "protect_bench_damage"
@@ -154,6 +158,7 @@ export interface AttackSlotDefinition {
   damage: number;
 }
 export type CardDefinition = GameplayCard & {
+  staticModifiers?: StaticModifierSpec[];
   definitionId: CardDefinitionId;
   name: string;
   ruleTags?: RuleTag[];
@@ -283,43 +288,30 @@ export function attackSlots(d: Extract<CardDefinition, { category: "pokemon" }>)
   if (ids.some((id) => !id) || new Set(ids).size !== ids.length) return null;
   return new Map(d.attacks.map((a) => [a.id, a]));
 }
-// Costs belong to the declaration, never to a branch entered after commitment.
-export function isHandCost(node?: EffectNode): node is HandCost {
-  return node?.kind === "pay_discard_cost" || node?.kind === "pay_lost_zone_cost";
-}
-export function costFree(node: EffectNode): boolean {
-  switch (node.kind) {
-    case "additional_discard":
-    case "pay_lost_zone_cost":
-    case "pay_discard_cost":
-      return false;
-    case "conditional":
-      return [...node.then, ...(node.otherwise ?? [])].every(costFree);
-    case "choose_order":
-    case "choose_one":
-      return node.branches.every((branch) => branch.every(costFree));
-    case "bench_from_discard":
-      return (node.onPlaced ?? []).every(costFree);
-    case "random_branch":
-      return [...node.heads, ...node.tails].every(costFree);
-    default:
-      return !("nodes" in node) || node.nodes.every(costFree);
-  }
+const incompatibleActivation = [
+  "knockoutCounters",
+  "damageReduction",
+  "damageAura",
+  "mechanic",
+  "rule",
+  "reduceColorlessByOpponentPrizes",
+  "reduceColorlessByOpponentV",
+  "waiveAttackCost",
+  "weaknessOverride",
+] as const satisfies readonly (keyof AbilitySlotDefinition)[];
+function hasPassiveAbility(a: AbilitySlotDefinition) {
+  return (
+    a.removeWeaknessForAttribute !== undefined ||
+    a.behavior !== undefined ||
+    !!a.staticModifiers?.length ||
+    incompatibleActivation.some((key) => !!a[key])
+  );
 }
 export function validActivation(ability: AbilitySlotDefinition) {
   const spec = ability.activation;
   if (!spec) return true;
   if (
-    ability.knockoutCounters ||
-    ability.removeWeaknessForAttribute !== undefined ||
-    ability.damageReduction ||
-    ability.damageAura ||
-    ability.mechanic ||
-    ability.rule ||
-    ability.reduceColorlessByOpponentPrizes ||
-    ability.reduceColorlessByOpponentV ||
-    ability.waiveAttackCost ||
-    ability.weaknessOverride ||
+    hasPassiveAbility(ability) ||
     !spec.effect.length ||
     !(spec.trigger === "manual" ? validCosts(spec.effect) : spec.effect.every(costFree))
   )
@@ -339,33 +331,6 @@ export function validActivation(ability: AbilitySlotDefinition) {
     spec.requiresEnergy === undefined &&
     !spec.afterOpponentKnockout
   );
-}
-export function mandatoryCost(nodes: EffectNode[]) {
-  let total = 0;
-  for (const node of nodes) {
-    if (!isHandCost(node)) break;
-    total += node.count;
-  }
-  return total;
-}
-export function validCosts(nodes: EffectNode[]) {
-  let leading = true;
-  let unfiltered = false;
-  let generalEnergy = false;
-  return nodes.every((n) => {
-    if (n.kind === "additional_discard")
-      return nodes.length === 1 && n.unpaid.every(costFree) && n.paid.every(costFree);
-    if (isHandCost(n)) {
-      // Pay restricted costs first so a preceding free choice cannot strand a later payment.
-      if (n.filter && unfiltered) return false;
-      if (n.filter === "fire_energy" && generalEnergy) return false;
-      if (n.filter === "energy") generalEnergy = true;
-      if (!n.filter) unfiltered = true;
-      return leading && Number.isSafeInteger(n.count) && n.count > 0;
-    }
-    leading = false;
-    return costFree(n);
-  });
 }
 const ruleBoxTags: ReadonlySet<RuleTag> = new Set([
   "ex",
