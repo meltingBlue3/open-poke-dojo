@@ -210,10 +210,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     complexity: 338,
     maxLines: 840,
   },
-  "packages/engine/src/effects/mutate.ts": {
-    complexity: 46,
-    maxLines: 2412,
-  },
   "packages/engine/src/invariants/advanced.ts": {
     maxFn: 521,
     complexity: 211,
