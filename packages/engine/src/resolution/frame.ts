@@ -10,7 +10,9 @@ export interface Protections {
   blockBurnCure?: boolean;
   preventSwitch?: boolean;
 }
-export type Side = "self" | "opponent";
+export const EFFECT_SIDES = ["self", "opponent"] as const;
+export type Side = (typeof EFFECT_SIDES)[number];
+export const DRAW_SIDES = [...EFFECT_SIDES, "both"] as const;
 // These categories are mutually exclusive by printed identity.
 export const searchBuckets = [
   "item",
@@ -22,18 +24,20 @@ export const searchBuckets = [
   "energy",
 ] as const;
 export type SearchBucket = (typeof searchBuckets)[number];
-export type CardFilter =
-  | SearchBucket
-  | "tag_team"
-  | "ultra_beast"
-  | "fire_energy"
-  | "distinct_pokemon_types"
-  | "pokemon"
-  | "trainer"
-  | "basic_energy"
-  | "gx_pokemon"
-  | "basic_pokemon"
-  | "no_rule_pokemon";
+export const CARD_FILTERS = [
+  ...searchBuckets,
+  "tag_team",
+  "ultra_beast",
+  "fire_energy",
+  "distinct_pokemon_types",
+  "pokemon",
+  "trainer",
+  "basic_energy",
+  "gx_pokemon",
+  "basic_pokemon",
+  "no_rule_pokemon",
+] as const;
+export type CardFilter = (typeof CARD_FILTERS)[number];
 export type HandCost = {
   kind: "pay_discard_cost" | "pay_lost_zone_cost";
   count: number;
@@ -163,10 +167,10 @@ export type EffectNode =
       hostTrait?: RuleTag;
       energyName?: string;
     }
-  | { kind: "return_hand"; side?: Side | "both"; destination: "bottom" | "deck" }
+  | { kind: "return_hand"; side?: (typeof DRAW_SIDES)[number]; destination: "bottom" | "deck" }
   | {
       kind: "draw_cards";
-      side?: Side | "both";
+      side?: (typeof DRAW_SIDES)[number];
       count:
         | number
         | "remaining_prizes"

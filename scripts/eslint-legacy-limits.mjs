@@ -174,11 +174,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
   "packages/cards/src/package/content.ts": {
     complexity: 31,
   },
-  "packages/cards/src/package/definition.ts": {
-    maxFn: 346,
-    complexity: 87,
-    maxLines: 844,
-  },
   "packages/cards/src/stage3.ts": {
     maxLines: 405,
   },

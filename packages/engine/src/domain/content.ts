@@ -1,3 +1,12 @@
+import type {
+  RULE_TAGS,
+  ABILITY_RULES,
+  ABILITY_MECHANICS,
+  STADIUM_RULES,
+  TRAINER_REQUIREMENTS,
+  POKEMON_STAGES,
+} from "./constants.js";
+import type { ConditionSpec } from "../conditions/index.js";
 import { costFree, validCosts } from "./costs.js";
 export { costFree, isHandCost, mandatoryCost, validCosts } from "./costs.js";
 import type { StaticModifierSpec } from "../modifiers/static.js";
@@ -34,53 +43,12 @@ export interface CardPrint {
 export interface GameplayCard {
   gameplayId: GameplayCardId;
 }
-export type RuleTag =
-  | "ex"
-  | "V"
-  | "VSTAR"
-  | "VMAX"
-  | "V-UNION"
-  | "GX"
-  | "tag_team"
-  | "EX"
-  | "radiant"
-  | "ace_spec"
-  | "prism_star"
-  | "future"
-  | "ancient"
-  | "rapid_strike"
-  | "single_strike"
-  | "fusion_strike"
-  | "tera"
-  | "ultra_beast";
+export type RuleTag = (typeof RULE_TAGS)[number];
 export interface AbilitySlotDefinition {
   /** Serializable reference to a registered L5 behavior. */
   behavior?: string;
   staticModifiers?: StaticModifierSpec[];
-  rule?:
-    | "block_items_and_tools"
-    | "protect_bench_damage"
-    | "checkup_counters_on_abilities"
-    | "free_basic_retreat"
-    | "opposing_basics"
-    | "festival"
-    | "repeat"
-    | "harmony"
-    | "embrace"
-    | "gas"
-    | "basic_lock"
-    | "survive"
-    | "rewrite"
-    | "poison_sac"
-    | "sleep_heal"
-    | "nightmare"
-    | "double_sleep"
-    | "burn_lock"
-    | "rps_block"
-    | "reroll"
-    | "exempt"
-    | "other_exempt"
-    | "perfection";
+  rule?: (typeof ABILITY_RULES)[number];
   /** While this ability is effective, allied attackers of this type hit the opposing Active harder. */
   damageAura?: { attribute: Energy; amount: number };
   damageReduction?:
@@ -101,14 +69,7 @@ export interface AbilitySlotDefinition {
   };
   quota?: "entity" | "unlimited" | { group: string };
   powerKind?: "vstar" | "gx";
-  mechanic?:
-    | "stadium_lock"
-    | "devolve"
-    | "heal"
-    | "search"
-    | "expand_tools"
-    | "suppress_box"
-    | "suppress_active";
+  mechanic?: (typeof ABILITY_MECHANICS)[number];
 
   id: AbilitySlotId;
   name: string;
@@ -194,17 +155,11 @@ export type CardDefinition = GameplayCard & {
   damageOut?: number;
   damageToActiveV?: number;
   damageToActiveTraits?: { traits: RuleTag[]; amount: number };
-  preserveOnEvolution?: ("sleep" | "poison" | "burn" | "confusion" | "paralysis")[];
+  preserveOnEvolution?: ConditionSpec["kind"][];
   grant?: AbilitySlotDefinition;
   grantedAttacks?: AttackSlotDefinition[];
   discardAtTurnEnd?: boolean;
-  stadiumRule?:
-    | "expand"
-    | "shrink"
-    | "suppress_energy"
-    | "suppress_tools"
-    | "knockouts_to_lost"
-    | "discard_replacing_stadium";
+  stadiumRule?: (typeof STADIUM_RULES)[number];
   candy?: boolean;
   asPokemon?: Extract<CardDefinition, { category: "pokemon" }>;
 } & (
@@ -212,7 +167,7 @@ export type CardDefinition = GameplayCard & {
         category: "pokemon";
         protections?: Protections;
         basic: boolean;
-        stage?: "basic" | "stage1" | "stage2" | "vstar" | "vmax" | "vunion";
+        stage?: (typeof POKEMON_STAGES)[number];
         evolvesFrom?: string;
         /** Content audit annotation; runtime evolution still checks the printed predecessor. */
         offRosterEvolution?: true;
@@ -237,15 +192,7 @@ export type CardDefinition = GameplayCard & {
         minLostZone?: number;
         requiresMoreRemainingPrizes?: boolean;
         effect: EffectNode[];
-        requires:
-          | "deck"
-          | "hand_or_deck"
-          | "deck_or_stadium"
-          | "either_hand"
-          | "bench"
-          | "opponent_bench"
-          | "either_bench"
-          | "none";
+        requires: (typeof TRAINER_REQUIREMENTS)[number];
       }
     | { category: "energy"; basic: boolean; provides?: Energy[] }
   );

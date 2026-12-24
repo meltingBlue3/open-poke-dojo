@@ -1,5 +1,8 @@
 export {
   type ActiveModifier,
+  MODIFIER_KINDS,
+  MODIFIER_SCOPES,
+  MODIFIER_DURATIONS,
   anchorModifier,
   ownerOf,
   toolsSuppressed,

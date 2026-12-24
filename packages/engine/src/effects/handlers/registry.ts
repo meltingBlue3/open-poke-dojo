@@ -51,6 +51,9 @@ function register(handler: RegisteredHandler) {
 
 for (const handler of registered) register(handler);
 
+/** Discriminants from the exhaustive registry, for consumers validating content coverage. */
+export const EFFECT_NODE_KINDS = Object.freeze(registered.map((handler) => handler.kind));
+
 export function getEffectHandler<K extends EffectNode["kind"]>(kind: K): EffectHandler<K> {
   // Registration keys each handler by its own discriminant.
   const handler = handlers.get(kind);

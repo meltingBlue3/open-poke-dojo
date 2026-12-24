@@ -12,6 +12,35 @@ import type {
 } from "../domain/identity.js";
 import type { MatchState as S, InPlayEntityRecord as E, AttachmentRecord } from "../state/model.js";
 import { board, pokemon, definition, top, remainingPrizes } from "../state/board.js";
+export const MODIFIER_KINDS = [
+  "damage_out",
+  "damage_in",
+  "max_hp",
+  "retreat_delta",
+  "bench_limit",
+  "tool_limit",
+  "suppress_abilities",
+  "suppress_special_energy",
+  "cannot_attack",
+  "cannot_retreat",
+  "cannot_play_stadium",
+  "cannot_attach_special_energy",
+  "cannot_play_item",
+  "delayed_knockout",
+  "attack_damage_prize",
+  "extra_prize",
+  "zero_prize",
+] as const;
+export const MODIFIER_SCOPES = ["entity", "seat", "global", "active", "bench"] as const;
+export const MODIFIER_DURATIONS = [
+  "while_in_play",
+  "while_active",
+  "until_end_of_own_turn",
+  "until_end_of_opponent_next_turn",
+  "until_end_of_next_turn_of",
+  "until_match_end",
+  "until_attack_end",
+] as const;
 export interface ActiveModifier {
   id: string;
   sourceEntityId?: InPlayEntityId;
@@ -19,25 +48,8 @@ export interface ActiveModifier {
   owner: SeatId;
   target?: InPlayEntityId;
   seat?: SeatId;
-  scope: "entity" | "seat" | "global" | "active" | "bench";
-  kind:
-    | "damage_out"
-    | "damage_in"
-    | "max_hp"
-    | "retreat_delta"
-    | "bench_limit"
-    | "tool_limit"
-    | "suppress_abilities"
-    | "suppress_special_energy"
-    | "cannot_attack"
-    | "cannot_retreat"
-    | "cannot_play_stadium"
-    | "cannot_attach_special_energy"
-    | "cannot_play_item"
-    | "delayed_knockout"
-    | "attack_damage_prize"
-    | "extra_prize"
-    | "zero_prize";
+  scope: (typeof MODIFIER_SCOPES)[number];
+  kind: (typeof MODIFIER_KINDS)[number];
   value: number;
   filter?: {
     basic?: boolean;
@@ -50,14 +62,7 @@ export interface ActiveModifier {
     opponentActiveOnly?: boolean;
     sourceSlotId?: string;
   };
-  duration:
-    | "while_in_play"
-    | "while_active"
-    | "until_end_of_own_turn"
-    | "until_end_of_opponent_next_turn"
-    | "until_end_of_next_turn_of"
-    | "until_match_end"
-    | "until_attack_end";
+  duration: (typeof MODIFIER_DURATIONS)[number];
   nextTurnOf?: SeatId;
   expires?: { seat: SeatId; turn: number };
   attackApplied?: boolean;
