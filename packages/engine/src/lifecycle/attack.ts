@@ -1,3 +1,4 @@
+import { needsOpponentHandInspection } from "../domain/expr.js";
 import {
   copyableAttacks,
   benchRecipients,
@@ -77,7 +78,7 @@ function executeMove(m: Mutation, id: string, move: AttackSlotDefinition) {
   const s = m.s,
     target = other(s.current),
     e = s.players[s.current].active!;
-  if (move.damageBonus?.kind === "opponent_hand_trainers") m.inspectRivalHand();
+  if (needsOpponentHandInspection(move)) m.inspectRivalHand();
   if (move.discardBefore && e.attachments.length) m.detach(e, 0);
   if (move.requiresSupporter && s.progress.supporter !== move.requiresSupporter)
     return finishAttack(m);

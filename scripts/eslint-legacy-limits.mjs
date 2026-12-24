@@ -221,10 +221,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
   "packages/engine/src/lifecycle/resume.ts": {
     complexity: 57,
   },
-  "packages/engine/src/modifiers/index.ts": {
-    complexity: 46,
-    maxLines: 548,
-  },
   "packages/engine/src/replay/verify.ts": {
     complexity: 24,
   },

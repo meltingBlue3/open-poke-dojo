@@ -6,6 +6,7 @@ export * from "./usage/index.js";
 export * from "./resolution/progress.js";
 export * from "./resolution/frame.js";
 export * from "./domain/content.js";
+export * from "./domain/expr.js";
 export * from "./state/model.js";
 export { stateDigest } from "./state/evidence.js";
 export * from "./state/queries.js";

@@ -1,3 +1,4 @@
+import type { LegacyDamageBonus, ValueExpr } from "./expr.js";
 import type { EffectNode, HandCost, Protections } from "../resolution/frame.js";
 import type {
   CardDefinitionId,
@@ -130,23 +131,9 @@ export interface AttackSlotDefinition {
   discardTopDamage?: { count: number; perEnergy: number };
   ignoreWeakness?: boolean;
   ignoreDefenderEffects?: boolean;
-  damageBonus?:
-    | { kind: "self_energy" | "own_board_energy"; attribute: Energy; per: number }
-    | { kind: "opponent_taken_prizes"; per: number }
-    | { kind: "opponent_trait"; trait: RuleTag; damage: number }
-    | { kind: "own_stadium"; damage: number }
-    | { kind: "own_attached_named"; name: string; per: number }
-    | {
-        kind:
-          | "self_counters"
-          | "both_benches"
-          | "opponent_bench"
-          | "opponent_energy"
-          | "both_active_energy";
-        per: number;
-      }
-    | { kind: "opponent_hand_trainers"; per: number }
-    | { kind: "extra_energy"; units: number; damage: number };
+  /** Additive damage: base = damage + evaluateValueExpr(damageExpr). Takes precedence over damageBonus. */
+  damageExpr?: ValueExpr;
+  damageBonus?: LegacyDamageBonus;
   preDamageSwitch?: "self" | "opponent";
   preDamageEffect?: EffectNode[];
   requiresBench?: boolean;
