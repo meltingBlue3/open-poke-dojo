@@ -145,8 +145,8 @@ export abstract class AttachmentMutation extends BoardMutation {
     return cards.length;
   }
 
-  prepareEnergy(cards: CardInstanceId[]) {
-    this.s.stack.at(-1)!.pendingEnergy = { cards, next: 0 };
+  prepareEnergy(cards: CardInstanceId[], kind: "attach_deck_energy" | "attach_effect_energy") {
+    this.s.stack.at(-1)!.stepState = { kind, cards, next: 0 };
   }
 
   attachNextEnergy(index: number, sameHost = false) {
@@ -154,7 +154,8 @@ export abstract class AttachmentMutation extends BoardMutation {
       seat = s.current,
       p = s.players[seat],
       f = s.stack.at(-1)!;
-    const plan = f.pendingEnergy!;
+    const plan = f.stepState;
+    if (plan?.kind !== "attach_deck_energy") throw Error("missing deck energy plan");
     do {
       const card = plan.cards[plan.next++]!;
       const i = p.deck.indexOf(card);
@@ -164,7 +165,7 @@ export abstract class AttachmentMutation extends BoardMutation {
     } while (sameHost && plan.next < plan.cards.length);
 
     if (plan.next < plan.cards.length) return;
-    delete f.pendingEnergy;
+    delete f.stepState;
     return plan.cards;
   }
 
@@ -184,12 +185,13 @@ export abstract class AttachmentMutation extends BoardMutation {
 
   attachNextEffectEnergy(index: number, zone: "hand" | "discard", sameHost = false) {
     const f = this.s.stack.at(-1)!;
-    const plan = f.pendingEnergy!;
+    const plan = f.stepState;
+    if (plan?.kind !== "attach_effect_energy") throw Error("missing effect energy plan");
     do {
       this.attachEffectEnergy(plan.cards[plan.next++]!, index, zone);
     } while (sameHost && plan.next < plan.cards.length);
     if (plan.next < plan.cards.length) return;
-    delete f.pendingEnergy;
+    delete f.stepState;
     return plan.cards;
   }
 

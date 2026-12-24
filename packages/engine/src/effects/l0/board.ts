@@ -140,19 +140,22 @@ export abstract class BoardMutation extends ZoneMutation {
     if (field(s, other(s.instances[top(e)]!.owner), "poison_sac")) e.conditions.poison = poison;
   }
 
-  selectEvolution(cards: CardInstanceId[]) {
+  selectEvolution(cards: CardInstanceId[], kind: "evolve_bench" | "evolve_from_deck") {
     const s = this.s,
       p = s.players[s.current],
       f = s.stack.at(-1)!;
-    if (!f.evolution) {
-      f.evolution = {
+    if (!f.stepState && kind === "evolve_bench") {
+      f.stepState = {
+        kind,
         targets: cards.map((id) => p.bench.find((e) => top(e) === id)!.id),
         choices: [],
       };
       return;
     }
     // Reserve each selection privately. A skipped search is a choice too.
-    const { targets, choices } = f.evolution;
+    const plan = f.stepState;
+    if (plan?.kind !== kind) throw Error("missing evolution plan");
+    const { targets, choices } = plan;
     choices.push(cards[0] ?? null);
     if (choices.length < targets.length) return;
     const chosen = choices.filter((card) => card !== null);
@@ -165,7 +168,7 @@ export abstract class BoardMutation extends ZoneMutation {
           "deck",
         );
     }
-    delete f.evolution;
+    delete f.stepState;
     return { selectedCards: chosen, selectedTargets: targets };
   }
 
@@ -173,7 +176,7 @@ export abstract class BoardMutation extends ZoneMutation {
     const s = this.s,
       p = s.players[s.current],
       f = s.stack.at(-1)!;
-    f.evolution = { targets: [board(p)[index]!.id], choices: [] };
+    f.stepState = { kind: "evolve_from_deck", targets: [board(p)[index]!.id], choices: [] };
   }
 
   retreat(bench: number, indices: number[]) {

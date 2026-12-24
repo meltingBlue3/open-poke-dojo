@@ -186,10 +186,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     maxFn: 324,
     maxLines: 404,
   },
-  "packages/engine/src/choices/effect.ts": {
-    maxFn: 230,
-    complexity: 49,
-  },
   "packages/engine/src/choices/filters.ts": {
     complexity: 34,
   },
@@ -204,10 +200,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     complexity: 40,
     maxLines: 427,
   },
-  "packages/engine/src/effects/interpreter.ts": {
-    maxFn: 177,
-    complexity: 73,
-  },
   "packages/engine/src/invariants/advanced.ts": {
     maxFn: 521,
     complexity: 211,
@@ -215,8 +207,8 @@ export const LEGACY_COMPLEXITY_LIMITS = {
   },
   "packages/engine/src/invariants/checks.ts": {
     complexity: 210,
-    maxFn: 689,
-    maxLines: 831,
+    maxFn: 681,
+    maxLines: 732,
   },
   "packages/engine/src/legality/queries.ts": {
     maxFn: 389,
@@ -237,8 +229,8 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     complexity: 24,
   },
   "packages/engine/src/visibility/projector.ts": {
-    maxFn: 263,
-    complexity: 83,
+    maxFn: 240,
+    complexity: 71,
   },
   "packages/protocol/src/battle.ts": {
     complexity: 41,

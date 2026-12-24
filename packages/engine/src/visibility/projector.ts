@@ -7,7 +7,6 @@ import {
   energyUnits,
   retreatCost,
   pokemon,
-  board,
   top,
 } from "../state/queries.js";
 import {
@@ -18,6 +17,7 @@ import {
   values,
 } from "../modifiers/index.js";
 import { has } from "../modifiers/rules.js";
+import { projectEffectPromptMeta } from "../effects/handlers/registry.js";
 import { legalActions } from "../legality/queries.js";
 export function project(s: MatchState, o: ObserverRole) {
   if (o.role === "verifier") return clone({ role: o.role, state: s });
@@ -140,15 +140,6 @@ export function project(s: MatchState, o: ObserverRole) {
       meta.sourcePrint = print(frame.sourceCards[0]);
     }
     if (prompt.kind === "select_target" && step && frame) {
-      if (prompt.reason === "attach_energy" && frame.pendingEnergy && seat === frame.controller) {
-        const { cards, next } = frame.pendingEnergy;
-        if (
-          (step.kind !== "attach_deck_energy" && step.kind !== "attach_effect_energy") ||
-          !step.sameHost ||
-          cards.length === 1
-        )
-          meta.energyPrint = print(cards[next]!);
-      }
       if (prompt.targetSeat) meta.targetSeat = prompt.targetSeat;
       else if (step.kind === "return_pokemon") meta.targetSeat = frame.controller;
       else if (step.kind === "switch_active")
@@ -161,21 +152,7 @@ export function project(s: MatchState, o: ObserverRole) {
       else if (step.kind === "select_target" && frame.nodes.some((x) => x.kind === "place_counter"))
         meta.reason = "place_counter";
     }
-    if (
-      frame?.transfer &&
-      (prompt.reason === "counter_target" || prompt.reason === "counter_count")
-    ) {
-      const fromSlot = board(s.players[frame.controller]).findIndex(
-        (e) => e.id === frame.transfer?.from,
-      );
-      if (fromSlot >= 0) meta.transferFrom = fromSlot;
-      if (frame.transfer.to) {
-        const toSlot = board(s.players[other(frame.controller)]).findIndex(
-          (e) => e.id === frame.transfer?.to,
-        );
-        if (toSlot >= 0) meta.transferTo = toSlot;
-      }
-    }
+    if (frame && seat) Object.assign(meta, projectEffectPromptMeta(s, frame, prompt, seat));
     if (Object.keys(meta).length) promptMeta = meta;
   }
   const eventTurns: number[] = [];

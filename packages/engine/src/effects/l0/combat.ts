@@ -151,8 +151,10 @@ export abstract class CombatMutation extends AttachmentMutation {
     const s = this.s,
       f = s.stack.at(-1)!,
       seat = other(f.controller);
-    const from = board(s.players[f.controller]).find((e) => e.id === f.transfer!.from)!;
-    const to = board(s.players[seat]).find((e) => e.id === f.transfer!.to)!;
+    const plan = f.stepState;
+    if (plan?.kind !== "move_counters") throw Error("missing counter transfer");
+    const from = board(s.players[f.controller]).find((e) => e.id === plan.from)!;
+    const to = board(s.players[seat]).find((e) => e.id === plan.to)!;
     from.damageCounters -= count;
     const blocked = this.isPokemonAbility() && protectsFromAbility(s, to, f.controller);
     if (blocked) {
@@ -162,7 +164,7 @@ export abstract class CombatMutation extends AttachmentMutation {
       to.damageCounters += count;
       s.events.push({ type: "damageCountersMoved", seat, source: from.id, target: to.id, count });
     }
-    delete f.transfer;
+    delete f.stepState;
     return { selectedTargets: [from.id, to.id], blocked };
   }
 
@@ -199,8 +201,9 @@ export abstract class CombatMutation extends AttachmentMutation {
   selectTransferTarget(index: number) {
     const s = this.s,
       f = s.stack.at(-1)!;
-    if (f.transfer) f.transfer.to = board(s.players[other(f.controller)])[index]!.id;
-    else f.transfer = { from: board(s.players[f.controller])[index]!.id };
+    if (f.stepState?.kind === "move_counters")
+      f.stepState.to = board(s.players[other(f.controller)])[index]!.id;
+    else f.stepState = { kind: "move_counters", from: board(s.players[f.controller])[index]!.id };
   }
 
   heal() {

@@ -264,6 +264,11 @@ export interface StepResult {
   paidCards?: CardInstanceId[];
 }
 export type StepState =
+  | { kind: "attach_deck_energy"; cards: CardInstanceId[]; next: number }
+  | { kind: "attach_effect_energy"; cards: CardInstanceId[]; next: number }
+  | { kind: "evolve_bench"; targets: InPlayEntityId[]; choices: (CardInstanceId | null)[] }
+  | { kind: "evolve_from_deck"; targets: InPlayEntityId[]; choices: (CardInstanceId | null)[] }
+  | { kind: "move_counters"; from: InPlayEntityId; to?: InPlayEntityId }
   | { kind: "discard_prize_attach_energy"; burstPrize: CardInstanceId }
   | { kind: "move_basic_energy"; movingEnergy: CardInstanceId }
   | { kind: "shuffle_opponent_hand_card"; inspected: CardInstanceId }
@@ -286,10 +291,7 @@ export interface ResolutionFrame {
   costCommitted: boolean;
   disposedSources: { card: CardInstanceId; destination: "discard" | "lost_zone" }[];
   returnTarget: "M" | "A4" | "A6" | "parent" | "Z" | "checkpoint";
-  pendingEnergy?: { cards: CardInstanceId[]; next: number };
   stepState?: StepState;
-  evolution?: { targets: InPlayEntityId[]; choices: (CardInstanceId | null)[] };
-  transfer?: { from: InPlayEntityId; to?: InPlayEntityId };
   iterationTarget?: InPlayEntityId;
   remainingIterationTargets?: InPlayEntityId[];
 }

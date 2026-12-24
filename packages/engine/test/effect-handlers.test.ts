@@ -3,9 +3,14 @@ import type { CardDefinitionId, GameplayCardId } from "../src/domain/identity.js
 import type { MatchConfig } from "../src/state/model.js";
 import type { EffectNode, StepState } from "../src/resolution/frame.js";
 import { resolve } from "../src/effects/interpreter.js";
+import { project } from "../src/visibility/projector.js";
 import { effectPrompt } from "../src/choices/effect.js";
 import { initial, instanceId, Mutation } from "../src/effects/mutate.js";
-import { getEffectHandler, validateStepState } from "../src/effects/handlers/registry.js";
+import {
+  getEffectHandler,
+  projectEffectPromptMeta,
+  validateStepState,
+} from "../src/effects/handlers/registry.js";
 import type { NodeOf } from "../src/effects/handlers/types.js";
 
 const energy = "energy" as GameplayCardId;
@@ -81,10 +86,10 @@ describe("effect handler registry", () => {
     expect(handler?.validateStepState === undefined).toBe(kind === "heal_bench");
   });
 
-  it("leaves other effects in the legacy dispatcher and extracts individual node kinds", () => {
-    expect(getEffectHandler("attach_deck_energy")).toBeUndefined();
-    expect(getEffectHandler("evolve_bench")).toBeUndefined();
-    expect(getEffectHandler("move_counters")).toBeUndefined();
+  it("registers formerly legacy effects and extracts individual node kinds", () => {
+    expect(getEffectHandler("attach_deck_energy").kind).toBe("attach_deck_energy");
+    expect(getEffectHandler("evolve_bench").kind).toBe("evolve_bench");
+    expect(getEffectHandler("move_counters").kind).toBe("move_counters");
     expectTypeOf<NodeOf<"discard_prize_attach_energy">>().toEqualTypeOf<{
       kind: "discard_prize_attach_energy";
     }>();
@@ -107,7 +112,7 @@ describe("exclusive frame stepState", () => {
     expect(validateStepState(s, frame)).toBe(false);
   });
 
-  it("rejects private state for a registered handler without a validator or an unregistered node", () => {
+  it("rejects private state for a registered handler without a validator or another registered handler without a validator", () => {
     const { s, frame } = fixture({ kind: "heal_bench", count: 1 }, { kind: "shuffle_deck" });
     // Deliberately malformed input crossing the runtime validation boundary.
     frame.stepState = { kind: "heal_bench" } as unknown as StepState;
@@ -206,17 +211,16 @@ describe("exclusive frame stepState", () => {
   });
 });
 
-describe("M1.3a handler dispatch", () => {
-  it("registers every effect kind except the six cross-step effects", () => {
-    const reserved = [
+describe("effect handler dispatch", () => {
+  it("registers all 90 effect kinds", () => {
+    const migrated = [
       "attach_deck_energy",
       "attach_effect_energy",
       "evolve_bench",
       "evolve_from_deck",
       "move_counters",
       "move_counters_from_each",
-    ] as const;
-    const migrated = [
+
       "additional_discard",
       "allocate_damage_counters",
       "attach_discard",
@@ -302,12 +306,12 @@ describe("M1.3a handler dispatch", () => {
       "trainer_lock",
       "transfer_energy",
     ] as const;
-    expectTypeOf<(typeof migrated)[number]>().toEqualTypeOf<
-      Exclude<EffectNode["kind"], (typeof reserved)[number]>
-    >();
-    expect(new Set(migrated).size).toBe(84);
-    for (const kind of migrated) expect(getEffectHandler(kind)?.kind).toBe(kind);
-    for (const kind of reserved) expect(getEffectHandler(kind)).toBeUndefined();
+    expectTypeOf<(typeof migrated)[number]>().toEqualTypeOf<EffectNode["kind"]>();
+    expect(new Set(migrated).size).toBe(90);
+    for (const kind of migrated) expect(getEffectHandler(kind).kind).toBe(kind);
+    expect(() => getEffectHandler("unknown" as EffectNode["kind"])).toThrow(
+      "unregistered effect handler: unknown",
+    );
   });
   it.each([
     { kind: "pause" },
@@ -350,5 +354,166 @@ describe("M1.3a handler dispatch", () => {
     expect(frame.actor).toBe("B");
     expect(s.observerPromptSeq).toMatchObject({ A: 3, B: 8 });
     expect(effectPrompt(s)).toMatchObject({ seat: "B", generation: 8, options: [ref] });
+  });
+});
+
+describe("private cross-step selection", () => {
+  it("validates a deck Energy plan and clears it after attachment", () => {
+    const { m, s, frame } = fixture({ kind: "attach_deck_energy", max: 2 });
+    s.players.A.deck = [a(0)];
+    m.prepareEnergy([a(0)], "attach_deck_energy");
+    expect(frame.stepState).toEqual({ kind: "attach_deck_energy", cards: [a(0)], next: 0 });
+    expect(validateStepState(s, frame)).toBe(true);
+    frame.stepState = { kind: "attach_deck_energy", cards: [a(0), a(0)], next: 0 };
+    expect(validateStepState(s, frame)).toBe(false);
+    frame.stepState = { kind: "attach_deck_energy", cards: [a(0)], next: 1 };
+    expect(validateStepState(s, frame)).toBe(false);
+    frame.stepState = { kind: "attach_deck_energy", cards: [a(1)], next: 0 };
+    expect(validateStepState(s, frame)).toBe(false);
+    m.prepareEnergy([a(0)], "attach_deck_energy");
+    expect(m.attachNextEnergy(0)).toEqual([a(0)]);
+    expect(frame).not.toHaveProperty("stepState");
+  });
+  it("validates a multi-host effect Energy plan and source zone", () => {
+    const { m, s, frame } = fixture({
+      kind: "attach_effect_energy",
+      zone: "hand",
+      target: "board",
+      max: 2,
+    });
+    s.players.A.hand = [a(0)];
+    m.prepareEnergy([a(3), a(0)], "attach_effect_energy");
+    frame.stepState = { kind: "attach_effect_energy", cards: [a(3), a(0)], next: 1 };
+    expect(validateStepState(s, frame)).toBe(true);
+    frame.stepState.next = 0;
+    expect(validateStepState(s, frame)).toBe(false);
+    frame.stepState = { kind: "attach_effect_energy", cards: [a(1)], next: 0 };
+    expect(validateStepState(s, frame)).toBe(false);
+    frame.stepState = { kind: "attach_deck_energy", cards: [a(0)], next: 0 };
+    expect(validateStepState(s, frame)).toBe(false);
+    m.prepareEnergy([a(0)], "attach_effect_energy");
+    expect(m.attachNextEffectEnergy(1, "hand")).toEqual([a(0)]);
+    expect(frame).not.toHaveProperty("stepState");
+  });
+  it("validates bench evolution plans including intermediate skipped choices", () => {
+    const { m, s, frame } = fixture({ kind: "evolve_bench", max: 2 });
+    const targets = s.players.A.bench.map((e) => e.id);
+    expect(m.selectEvolution([a(1), a(2)], "evolve_bench")).toBeUndefined();
+    expect(frame.stepState).toEqual({ kind: "evolve_bench", targets, choices: [] });
+    expect(validateStepState(s, frame)).toBe(true);
+    m.selectEvolution([], "evolve_bench");
+    expect(validateStepState(s, frame)).toBe(true);
+    frame.stepState = { kind: "evolve_bench", targets, choices: [a(0)] };
+    expect(validateStepState(s, frame)).toBe(false);
+    frame.stepState = { kind: "evolve_bench", targets: [targets[0]!, targets[0]!], choices: [] };
+    expect(validateStepState(s, frame)).toBe(false);
+    frame.stepState = { kind: "evolve_bench", targets, choices: [null, null] };
+    expect(validateStepState(s, frame)).toBe(false);
+  });
+  it("validates deck evolution plans and eligibility", () => {
+    const { m, s, frame } = fixture({ kind: "evolve_from_deck", trait: "GX" });
+    const evolved = "evolution" as GameplayCardId;
+    const base = config.content.definitions[creature]!;
+    if (base.category !== "pokemon") throw Error("invalid fixture");
+    s.config = {
+      ...config,
+      content: {
+        ...config.content,
+        definitions: {
+          ...config.content.definitions,
+          [evolved]: {
+            ...base,
+            gameplayId: evolved,
+            definitionId: "evolved" as CardDefinitionId,
+            name: "Evolution",
+            category: "pokemon",
+            basic: false,
+            evolvesFrom: "Creature",
+            ruleTags: ["GX"],
+          },
+        },
+      },
+    };
+    s.turn = 2;
+    s.players.A.personalTurns = 2;
+    m.planEvolution(0);
+    expect(validateStepState(s, frame)).toBe(true);
+    s.players.A.personalTurns = 1;
+    expect(validateStepState(s, frame)).toBe(false);
+    s.players.A.personalTurns = 2;
+    frame.stepState = {
+      kind: "evolve_from_deck",
+      targets: s.players.A.bench.map((e) => e.id),
+      choices: [],
+    };
+    expect(validateStepState(s, frame)).toBe(false);
+  });
+  it("validates a damaged counter source and opposing destination", () => {
+    const { m, s, frame } = fixture({ kind: "move_counters", max: 2 });
+    const source = s.players.A.bench[0]!;
+    source.damageCounters = 3;
+    m.placeOnBench("B", b(3));
+    m.selectTransferTarget(0);
+    expect(validateStepState(s, frame)).toBe(true);
+    m.selectTransferTarget(0);
+    expect(validateStepState(s, frame)).toBe(true);
+    source.damageCounters = 0;
+    expect(validateStepState(s, frame)).toBe(false);
+    source.damageCounters = 3;
+    frame.stepState = { kind: "move_counters", from: source.id, to: s.players.A.bench[1]!.id };
+    expect(validateStepState(s, frame)).toBe(false);
+  });
+});
+describe("handler-owned prompt metadata", () => {
+  it.each([
+    { kind: "attach_deck_energy", max: 2 },
+    { kind: "attach_effect_energy", max: 2, target: "board", zone: "hand" },
+  ] satisfies EffectNode[])("keeps selected $kind Energy private", (node) => {
+    const { m, s, frame } = fixture(node);
+    if (node.kind !== "attach_deck_energy" && node.kind !== "attach_effect_energy")
+      throw Error("invalid fixture");
+    m.prepareEnergy([a(0)], node.kind);
+    const prompt = effectPrompt(s, true)!;
+    expect(prompt.kind).toBe("select_target");
+    expect(projectEffectPromptMeta(s, frame, prompt, "A")).toEqual({ energyPrint: 1 });
+    expect(projectEffectPromptMeta(s, frame, prompt, "B")).toBeUndefined();
+    expect(
+      projectEffectPromptMeta(s, frame, { ...prompt, kind: "select_cards" }, "A"),
+    ).toBeUndefined();
+    expect(projectEffectPromptMeta(s, frame, { ...prompt, reason: "other" }, "A")).toBeUndefined();
+    frame.nodes[0] = { ...node, sameHost: true };
+    m.prepareEnergy([a(0), a(3)], node.kind);
+    expect(projectEffectPromptMeta(s, frame, prompt, "A")).toBeUndefined();
+    m.prepareEnergy([a(0)], node.kind);
+    expect(projectEffectPromptMeta(s, frame, prompt, "A")).toEqual({ energyPrint: 1 });
+    m.prompt(prompt);
+    expect(project(s, { role: "player", seat: "A" })).toMatchObject({
+      promptMeta: { energyPrint: 1 },
+    });
+    expect(project(s, { role: "player", seat: "B" })).toMatchObject({ promptMeta: null });
+    expect(project(s, { role: "spectator" })).toMatchObject({ promptMeta: null });
+  });
+  it("projects counter slots for target and count prompts", () => {
+    const { m, s, frame } = fixture({ kind: "move_counters", max: 3 });
+    s.players.A.bench[1]!.damageCounters = 2;
+    m.placeOnBench("B", b(3));
+    m.selectTransferTarget(1);
+    const target = effectPrompt(s, true)!;
+    expect(projectEffectPromptMeta(s, frame, target, "A")).toEqual({ transferFrom: 1 });
+    m.selectTransferTarget(0);
+    const count = effectPrompt(s, true)!;
+    expect(projectEffectPromptMeta(s, frame, count, "A")).toEqual({
+      transferFrom: 1,
+      transferTo: 0,
+    });
+    expect(projectEffectPromptMeta(s, frame, { ...count, reason: "other" }, "A")).toBeUndefined();
+    expect(
+      projectEffectPromptMeta(s, frame, { ...count, reason: "counter_source" }, "A"),
+    ).toBeUndefined();
+    m.prompt(count);
+    expect(project(s, { role: "player", seat: "A" })).toMatchObject({
+      promptMeta: { transferFrom: 1, transferTo: 0 },
+    });
+    expect(project(s, { role: "spectator" })).toMatchObject({ promptMeta: null });
   });
 });

@@ -33,11 +33,24 @@ export interface EffectExecContext {
   child(nodes: EffectNode[], target?: InPlayEntityId, remaining?: InPlayEntityId[]): void;
 }
 
+export interface EffectPromptMeta {
+  energyPrint?: number;
+  transferFrom?: number;
+  transferTo?: number;
+}
+
 export interface EffectHandler<K extends EffectNode["kind"]> {
   readonly kind: K;
   promptActor?(s: MatchState, frame: ResolutionFrame, node: NodeOf<K>): SeatId;
   prompt?(ctx: EffectPromptContext, node: NodeOf<K>): PlayerPrompt | null;
   execute(ctx: EffectExecContext, node: NodeOf<K>): "yield" | void;
+  projectPromptMeta?(
+    s: MatchState,
+    frame: ResolutionFrame,
+    prompt: PlayerPrompt,
+    seat: SeatId,
+    node: NodeOf<K>,
+  ): EffectPromptMeta | void;
   validateStepState?(s: MatchState, frame: ResolutionFrame, node: NodeOf<K>): boolean;
 }
 
