@@ -19,6 +19,13 @@ import {
 import { has } from "../modifiers/rules.js";
 import { projectEffectPromptMeta } from "../effects/handlers/registry.js";
 import { legalActions } from "../legality/queries.js";
+import type { EffectPromptMeta } from "../effects/handlers/types.js";
+
+type PromptMeta = EffectPromptMeta & {
+  sourcePrint?: number;
+  targetSeat?: SeatId;
+};
+
 export function project(s: MatchState, o: ObserverRole) {
   if (o.role === "verifier") return clone({ role: o.role, state: s });
   const seat = o.role === "player" ? o.seat : null;
@@ -117,14 +124,6 @@ export function project(s: MatchState, o: ObserverRole) {
     if (step?.kind === "pay_discard_cost") prompt = { ...prompt, filterDesc: "discard_cost" };
   }
   // Presentation-only prompt context lives on promptMeta so view.prompt matches the persisted prompt.
-  type PromptMeta = {
-    sourcePrint?: number;
-    energyPrint?: number;
-    targetSeat?: SeatId;
-    reason?: string;
-    transferFrom?: number;
-    transferTo?: number;
-  };
   let promptMeta: PromptMeta | null = null;
   if (prompt) {
     const frame = s.stack.at(-1);

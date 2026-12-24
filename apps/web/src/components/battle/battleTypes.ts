@@ -7,6 +7,9 @@ import {
   type ProjectedEntityShape,
 } from "../../utils/battleHud";
 
+import { isEmbraceCard, presentationReason } from "./presentation";
+export { getEmbraceAbilityName, isEmbraceCard } from "./presentation";
+
 export type SelectedSubject =
   | { kind: "hand"; ref: string; printId: number }
   | { kind: "field"; owner: "self" | "opp"; slot: number; printId: number }
@@ -71,7 +74,7 @@ export function describeActionKind(kind: Action["kind"]): string {
     case "ability":
       return "发动宝可梦特性";
     case "embrace":
-      return "精神拥抱";
+      return "弃牌区附能";
     case "assemble":
       return "组合 V-UNION";
     case "discard_self":
@@ -87,14 +90,6 @@ export function describeActionKind(kind: Action["kind"]): string {
       return String(_exhaustive);
     }
   }
-}
-
-export function isEmbraceCard(catalog: BattleCatalog, printId: number): boolean {
-  const card = catalog[printId];
-  if (!card) return false;
-  return card.abilitiesSummary.some(
-    (ab) => ab.id === "F0058" || ab.name === "精神拥抱" || ab.text === "embrace",
-  );
 }
 
 export function findEmbraceSourceSlots(
@@ -522,6 +517,8 @@ export function describePeekSummary(
   envelope: BattleViewEnvelope,
 ): string {
   if (!prompt) return "选择中";
+  const reason = presentationReason(prompt, envelope);
+  if (reason === "attach_prize_energy") return "选择获得奖赏能量的宝可梦";
   if (prompt.kind === "prize") {
     const exact = prompt.exact ?? 1;
     return `翻开奖赏卡 · 已选 ${selectedCount}/${exact}`;
@@ -563,10 +560,10 @@ export function describePeekSummary(
     return `检索卡牌 · 已选 ${selectedCount}/${max}`;
   }
   if (prompt.kind === "resolve") {
-    if (prompt.reason === "copy_bench_attack") return "选择己方备战宝可梦的招式";
-    if (prompt.reason === "copy_attack") return "基因侵入 · 选择要借用的招式";
-    if (prompt.reason === "borrow") return "检视对手手牌 · 选择借用效果";
-    if (prompt.reason === "reroll") return "硬币判定 · 决定是否重掷";
+    if (reason === "copy_bench_attack") return "选择己方备战宝可梦的招式";
+    if (reason === "copy_attack") return "基因侵入 · 选择要借用的招式";
+    if (reason === "borrow") return "检视对手手牌 · 选择借用效果";
+    if (reason === "reroll") return "硬币判定 · 决定是否重掷";
     return "效果裁定 · 选择结算选项";
   }
   if (prompt.kind === "overflow") {
@@ -578,8 +575,7 @@ export function describePeekSummary(
   }
   const sourcePrint = envelope.view.promptMeta?.sourcePrint ?? envelope.view.staging.at(-1)?.print;
   const sourceName = sourcePrint ? catalog[sourcePrint]?.name : undefined;
-  const choice =
-    prompt.reason === "additional_discard_cost" ? "选择是否支付追加费用" : "选择结算选项";
+  const choice = reason === "additional_discard_cost" ? "选择是否支付追加费用" : "选择结算选项";
   return sourceName ? `${sourceName} · ${choice}` : choice;
 }
 
@@ -625,7 +621,7 @@ export function describeBoardPromptTitle(
   const sourcePrint = envelope.view.promptMeta?.sourcePrint ?? envelope.view.staging.at(-1)?.print;
   const sourceName = sourcePrint ? catalog[sourcePrint]?.name : undefined;
   const prefix = sourceName ? `${sourceName}：` : "";
-  const effectiveReason = prompt.reason ?? envelope.view.promptMeta?.reason;
+  const effectiveReason = presentationReason(prompt, envelope);
 
   if (prompt.kind === "promote") {
     return "战斗宝可梦已离场 · 点击己方高亮备战宝可梦推上战斗场";
@@ -676,6 +672,8 @@ export function describeBoardPromptTitle(
           ? `为己方宝可梦附着${catalog[print]?.name ?? "能量"}`
           : prefix + "点击己方高亮宝可梦附着能量";
       }
+      case "attach_prize_energy":
+        return `${prefix}选择获得奖赏能量的宝可梦`;
       case "damage_target":
         return `${prefix}点击对手 1 只高亮宝可梦承受招式伤害`;
       case "counter_source":

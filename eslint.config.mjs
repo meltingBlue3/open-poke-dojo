@@ -2,11 +2,7 @@ import path from "node:path";
 import js from "@eslint/js";
 import globals from "globals";
 import tseslint from "typescript-eslint";
-import {
-  CODE_HEALTH_DEFAULTS,
-  LEGACY_COMPLEXITY_LIMITS,
-  LEGACY_HARDCODED_UI_FILES,
-} from "./scripts/eslint-legacy-limits.mjs";
+import { CODE_HEALTH_DEFAULTS, LEGACY_COMPLEXITY_LIMITS } from "./scripts/eslint-legacy-limits.mjs";
 
 // The engine has one dependency boundary: local modules inside its own source tree.
 // Check resolved relative paths as well as package names and re-exports.
@@ -209,12 +205,6 @@ export default tseslint.config(
     rules: {
       "dojo/no-emoji": "error",
       "dojo/no-hardcoded-card-logic": "error",
-    },
-  },
-  {
-    files: LEGACY_HARDCODED_UI_FILES,
-    rules: {
-      "dojo/no-hardcoded-card-logic": "off",
     },
   },
   {

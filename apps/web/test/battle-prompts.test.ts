@@ -336,25 +336,36 @@ for (const mobile of [false, true]) {
       ...envelope.view.players,
       A: { ...envelope.view.players.A, faceUpPrizes: [20703, null, null, null, null, null] },
     };
-    for (const reason of ["reveal_prize", "discard_prize", undefined]) {
-      const choice: Partial<PlayerPrompt> = reason
+    for (const prizeAction of ["reveal", "discard", undefined] as const) {
+      const choice: Partial<PlayerPrompt> = prizeAction
         ? {
             kind: "choose_option",
-            reason,
-            options: reason === "reveal_prize" ? [1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5],
+            options: prizeAction === "reveal" ? [1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5],
           }
         : { kind: "prize", options: [0, 1, 2, 3, 4, 5], exact: 1 };
-      const view = modal(choice, mobile, { players });
+      const view = modal(choice, mobile, {
+        players,
+        promptMeta: prizeAction ? { prizeAction } : null,
+      });
       expect(view).toContain("opd-card-face");
       expect(view).toContain('data-testid="prize-slot-btn-0"');
       expect(view).toContain(
-        reason === "reveal_prize"
+        prizeAction === "reveal"
           ? "公开一张反面奖赏卡"
-          : reason === "discard_prize"
+          : prizeAction === "discard"
             ? "弃置一张奖赏卡"
             : "翻开奖赏卡",
       );
     }
+  });
+  test(`prize Energy targeting uses the presentation reason (mobile ${mobile})`, () => {
+    const html = modal(
+      { kind: "select_target", reason: "burst_energy_target", options: ["A-1-0"] },
+      mobile,
+      { promptMeta: { reason: "attach_prize_energy" } },
+    );
+    expect(html).toContain("选择获得奖赏能量的宝可梦");
+    expect(html).not.toContain("burst_energy_target");
   });
   test(`Stellar Wish distinguishes trainer selection from putting the remainder on the bottom (mobile ${mobile})`, () => {
     const view = modal(

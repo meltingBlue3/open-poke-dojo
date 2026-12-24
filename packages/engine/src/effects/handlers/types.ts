@@ -34,6 +34,8 @@ export interface EffectExecContext {
 }
 
 export interface EffectPromptMeta {
+  prizeAction?: "reveal" | "discard";
+  reason?: string;
   energyPrint?: number;
   transferFrom?: number;
   transferTo?: number;

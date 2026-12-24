@@ -21,7 +21,7 @@ export const REASON_LABELS: Record<string, string> = {
   counter_target_all: "选择接收伤害指示物的对手宝可梦",
   attach_energy: "选择接收能量的宝可梦",
   damage_target: "选择承受招式伤害的宝可梦",
-  burst_energy_target: "选择获得奖赏能量的宝可梦",
+  attach_prize_energy: "选择获得奖赏能量的宝可梦",
   counter_source: "选择移出伤害指示物的宝可梦",
   counter_target: "选择接收伤害指示物的宝可梦",
   counter_count: "选择移动的伤害指示物数量",
@@ -31,76 +31,67 @@ export const REASON_LABELS: Record<string, string> = {
   check: "结算训练家检查判定",
 };
 
+export function promptSubtitle(
+  prompt: PlayerPrompt,
+  reason: string | undefined,
+  benchSize: number,
+) {
+  return reason
+    ? reason === "optional_shuffle_source" && benchSize === 0
+      ? `${REASON_LABELS[reason] ?? reason}（注意：己方备战区为空，洗回后将立即判负）`
+      : reason === "additional_discard_cost" &&
+          prompt.options.length === 1 &&
+          Number(prompt.options[0]) === 1
+        ? "当前只能执行追加效果，需先支付额外弃牌费用"
+        : (REASON_LABELS[reason] ?? reason)
+    : null;
+}
+
+const SELECTION_LABELS: Record<string, { title: string; confirm: string }> = {
+  discard_bench: { title: "选择要弃置的己方备战宝可梦", confirm: "弃置所选宝可梦" },
+  lost_board_energy: { title: "选择己方场上的火能量", confirm: "放入放逐区" },
+  discard_hand_energy: { title: "选择手牌中的火能量", confirm: "弃置所选能量" },
+  heal_bench: { title: "选择要回复全部HP的备战宝可梦", confirm: "全部回复" },
+  look_trainer: { title: "查看牌库顶并选择训练家", confirm: "展示并加入手牌" },
+  recover_deck_top: { title: "选择弃牌区的支援者", confirm: "展示并放回牌库顶" },
+  item_cost: { title: "弃置一张物品作为费用", confirm: "确认弃置" },
+  bench_opponent_hand_basics: { title: "查看对手手牌，选择基础宝可梦", confirm: "放入对手备战区" },
+  inspect_discard_opponent_supporters: {
+    title: "查看对手手牌中的支援者",
+    confirm: "弃置全部支援者",
+  },
+  exchange_prize: { title: "查看奖赏卡", confirm: "互换并重洗" },
+  field_lost_zone: { title: "选择道具或竞技场", confirm: "放入放逐区" },
+  field_discard: { title: "选择场上的卡牌", confirm: "放入弃牌区" },
+  discard_opponent_energy: { title: "选择对手战斗宝可梦身上要弃置的能量", confirm: "弃置能量" },
+  attach_effect_energy: { title: "选择要附着的能量", confirm: "选择能量" },
+  return_pokemon_cost: { title: "选择要交换回牌库的宝可梦", confirm: "放回牌库" },
+  discard_energy_units: { title: "弃置附着能量", confirm: "确认弃置" },
+  move_basic_energy: { title: "选择要转移的基本能量", confirm: "选择移出能量" },
+  fire_energy: { title: "检索火能量", confirm: "加入手牌" },
+  gx_pokemon: { title: "检索宝可梦GX", confirm: "加入手牌" },
+  ultra_beast: { title: "检索究极异兽", confirm: "加入手牌" },
+  tag_team: { title: "检索 TAG TEAM 卡牌", confirm: "加入手牌" },
+  distinct_pokemon_types: { title: "选择属性各不相同的宝可梦", confirm: "加入手牌" },
+  attach_special_energy: { title: "选择要附着的特殊能量", confirm: "确认选择" },
+  attach_any_energy: { title: "选择要附着的能量", confirm: "确认选择" },
+  attach_top_energy: { title: "选择要附着的基本能量", confirm: "确认选择" },
+  attach_distinct_energy: { title: "选择不同属性的基本能量", confirm: "确认选择" },
+  look_item: { title: "查看牌库顶，选择物品", confirm: "确认并洗牌" },
+  bench_basic: { title: "选择备战宝可梦", confirm: "放入备战区" },
+  basic_pokemon_or_energy: { title: "选择基础宝可梦或基本能量", confirm: "加入手牌" },
+  inspect_opponent: { title: "查看对手手牌", confirm: "洗回对手牌库" },
+  attach_deck_energy: { title: "选择要附着的基本能量", confirm: "确认选择" },
+  look_supporter: { title: "查看牌库顶，选择支援者", confirm: "确认并洗牌" },
+  bench_named: { title: "选择备战宝可梦", confirm: "放入备战区" },
+};
+
 export function selectionLabels(p: PlayerPrompt) {
   if (p.filterDesc === "attach_effect_energy" && p.targetBench !== undefined)
     return { title: `备战 ${p.targetBench + 1} · 选择附着能量`, confirm: "确认附着" };
-  switch (p.filterDesc) {
-    case "discard_bench":
-      return { title: "选择要弃置的己方备战宝可梦", confirm: "弃置所选宝可梦" };
-    case "lost_board_energy":
-      return { title: "选择己方场上的火能量", confirm: "放入放逐区" };
-    case "discard_hand_energy":
-      return { title: "选择手牌中的火能量", confirm: "弃置所选能量" };
-    case "heal_bench":
-      return { title: "选择要回复全部HP的备战宝可梦", confirm: "全部回复" };
-    case "look_trainer":
-      return { title: "查看牌库顶并选择训练家", confirm: "展示并加入手牌" };
-    case "recover_deck_top":
-      return { title: "选择弃牌区的支援者", confirm: "展示并放回牌库顶" };
-    case "item_cost":
-      return { title: "弃置一张物品作为费用", confirm: "确认弃置" };
-    case "bench_opponent_hand_basics":
-      return { title: "查看对手手牌，选择基础宝可梦", confirm: "放入对手备战区" };
-    case "inspect_discard_opponent_supporters":
-      return { title: "查看对手手牌中的支援者", confirm: "弃置全部支援者" };
-    case "exchange_prize":
-      return { title: "查看奖赏卡", confirm: "互换并重洗" };
-    case "field_lost_zone":
-      return { title: "选择道具或竞技场", confirm: "放入放逐区" };
-    case "field_discard":
-      return { title: "选择场上的卡牌", confirm: "放入弃牌区" };
-    case "discard_opponent_energy":
-      return { title: "选择对手战斗宝可梦身上要弃置的能量", confirm: "弃置能量" };
-    case "attach_effect_energy":
-      return { title: "选择要附着的能量", confirm: "选择能量" };
-    case "return_pokemon_cost":
-      return { title: "选择要交换回牌库的宝可梦", confirm: "放回牌库" };
-    case "discard_energy_units":
-      return { title: "弃置附着能量", confirm: "确认弃置" };
-    case "move_basic_energy":
-      return { title: "选择要转移的基本能量", confirm: "选择移出能量" };
-    case "fire_energy":
-      return { title: "检索火能量", confirm: "加入手牌" };
-    case "gx_pokemon":
-      return { title: "检索宝可梦GX", confirm: "加入手牌" };
-    case "ultra_beast":
-      return { title: "检索究极异兽", confirm: "加入手牌" };
-    case "tag_team":
-      return { title: "检索 TAG TEAM 卡牌", confirm: "加入手牌" };
-    case "distinct_pokemon_types":
-      return { title: "选择属性各不相同的宝可梦", confirm: "加入手牌" };
-    case "attach_special_energy":
-      return { title: "选择要附着的特殊能量", confirm: "确认选择" };
-    case "attach_any_energy":
-      return { title: "选择要附着的能量", confirm: "确认选择" };
-    case "attach_top_energy":
-      return { title: "选择要附着的基本能量", confirm: "确认选择" };
-    case "attach_distinct_energy":
-      return { title: "选择不同属性的基本能量", confirm: "确认选择" };
-    case "look_item":
-      return { title: "查看牌库顶，选择物品", confirm: "确认并洗牌" };
-    case "bench_named":
-    case "bench_basic":
-      return { title: "选择备战宝可梦", confirm: "放入备战区" };
-    case "basic_pokemon_or_energy":
-      return { title: "选择基础宝可梦或基本能量", confirm: "加入手牌" };
-  }
-  if (p.filterDesc === "inspect_opponent")
-    return { title: "查看对手手牌", confirm: "洗回对手牌库" };
-  if (p.filterDesc === "attach_deck_energy")
-    return { title: "选择要附着的基本能量", confirm: "确认选择" };
-  if (p.filterDesc === "look_supporter")
-    return { title: "查看牌库顶，选择支援者", confirm: "确认并洗牌" };
+  const label =
+    p.filterDesc && Object.hasOwn(SELECTION_LABELS, p.filterDesc) && SELECTION_LABELS[p.filterDesc];
+  if (label) return label;
   if (p.zone === "discard") {
     if (p.filterDesc === "bench_from_discard" && p.targetSeat && p.targetSeat !== p.seat)
       return { title: "对手弃牌区", confirm: "放入对手备战区" };

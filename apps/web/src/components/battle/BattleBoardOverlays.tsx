@@ -1,3 +1,4 @@
+import { EmbraceBanner, EmbraceButton } from "./EmbraceControls";
 import { useLayoutEffect, useState, type ReactElement, type RefObject } from "react";
 import type { Action, Decision, PlayerPrompt, SeatId } from "@open-poke-dojo/engine";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
@@ -9,6 +10,7 @@ import {
   describeBoardPromptTitle,
   getAttackDisabledReason,
   getEntityAtSlot,
+  getEmbraceAbilityName,
   isEmbraceCard,
   type BattlePlayerView,
   type BoardInteractionMode,
@@ -269,24 +271,13 @@ export function renderBoardGuideBanner({
 
   if (mode.kind === "embrace") {
     return (
-      <div className="board-guide-banner" data-testid="board-mode-banner" data-mode="embrace">
-        <div className="board-guide-text">
-          <strong>精神拥抱：点击己方高亮超属性宝可梦附着 1 张基本超能量（+20 伤害）</strong>
-          <span data-testid="embrace-remaining-count">
-            弃牌区剩余基本超能量：{discardPsychicCount} 张 · 可连续点击充能
-          </span>
-        </div>
-        <div className="board-guide-actions">
-          <button
-            type="button"
-            className="guide-btn primary"
-            data-testid="embrace-done-btn"
-            onClick={onCancelMode}
-          >
-            完成
-          </button>
-        </div>
-      </div>
+      <EmbraceBanner
+        catalog={catalog}
+        selfPlayer={selfPlayer}
+        sourceSlot={mode.sourceSlot}
+        discardPsychicCount={discardPsychicCount}
+        onCancelMode={onCancelMode}
+      />
     );
   }
 
@@ -889,18 +880,11 @@ export function BattleBoardOverlays({
           {!isSpectator && (slotAbilities.length > 0 || showEmbrace) && (
             <div className="field-popover-group">
               {showEmbrace && (
-                <button
-                  type="button"
-                  className="popover-act-btn ability"
-                  data-testid="ability-btn-embrace"
-                  onClick={() => onSetMode({ kind: "embrace", sourceSlot: slot })}
-                >
-                  <div className="popover-act-row">
-                    <UiIcon name="sparkles" size={13} />
-                    <span className="popover-act-name">特性 · 精神拥抱</span>
-                    <span className="popover-pill-count">弃牌超×{discardPsychicCount}</span>
-                  </div>
-                </button>
+                <EmbraceButton
+                  name={getEmbraceAbilityName(catalog, entity.print)}
+                  discardPsychicCount={discardPsychicCount}
+                  onSelect={() => onSetMode({ kind: "embrace", sourceSlot: slot })}
+                />
               )}
               {slotAbilities.map((ab, idx) => (
                 <button

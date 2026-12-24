@@ -6,6 +6,10 @@ import { targetPrompt } from "../../choices/target.js";
 
 export const discardPrizeAttachEnergy: EffectHandler<"discard_prize_attach_energy"> = {
   kind: "discard_prize_attach_energy",
+  projectPromptMeta(_s, _frame, prompt) {
+    if (prompt.kind === "choose_option") return { prizeAction: "discard" };
+    if (prompt.kind === "select_target") return { reason: "attach_prize_energy" };
+  },
   prompt({ s, frame, seat, generation, base }) {
     const p = s.players[seat];
     if (frame.stepState?.kind === "discard_prize_attach_energy") {

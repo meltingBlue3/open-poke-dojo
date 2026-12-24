@@ -92,9 +92,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     complexity: 44,
     maxLines: 451,
   },
-  "apps/web/src/components/battle/prompts/promptShared.tsx": {
-    complexity: 47,
-  },
   "apps/web/src/hooks/useBattleEventFx.ts": {
     complexity: 22,
   },
@@ -340,11 +337,5 @@ export const LEGACY_COMPLEXITY_LIMITS = {
   },
 };
 
-// Temporary UI allowlist for pre-existing card-specific branching (scheduled for removal in M3).
-export const LEGACY_HARDCODED_UI_FILES = [
-  "apps/web/src/components/BattlePromptModals.tsx",
-  "apps/web/src/components/battle/BattleBoardOverlays.tsx",
-  "apps/web/src/components/battle/battleTypes.ts",
-  "apps/web/src/components/battle/prompts/PrizePromptModal.tsx",
-  "apps/web/src/components/battle/prompts/promptShared.tsx",
-];
+// Frozen at zero: all web/UI source files use the same hardcoding guard.
+export const LEGACY_HARDCODED_UI_FILES = [];

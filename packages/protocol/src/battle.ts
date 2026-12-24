@@ -46,6 +46,12 @@ export const MatchModeSchema = z.enum([
   "ai_practice",
   "friend_room",
 ]);
+// Strip explicit undefined keys from strict objects with only optional fields.
+function definedFields<T extends object>(fields: T) {
+  return Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined)) as {
+    [K in keyof T]?: Exclude<T[K], undefined>;
+  };
+}
 const n = z.number().int().nonnegative().safe(),
   seat = z.enum(["A", "B"]),
   sign = z.enum(["rock", "paper", "scissors"]),
@@ -321,20 +327,14 @@ export const ObserverViewSchema: z.ZodType<ObserverView, z.ZodTypeDef, unknown> 
   prompt: PromptSchema.nullable(),
   promptMeta: object({
     sourcePrint: PrintId.optional(),
+    prizeAction: z.enum(["reveal", "discard"]).optional(),
     energyPrint: PrintId.optional(),
     targetSeat: seat.optional(),
     reason: Id.optional(),
     transferFrom: n.optional(),
     transferTo: n.optional(),
   })
-    .transform((m) => ({
-      ...(m.sourcePrint === undefined ? {} : { sourcePrint: m.sourcePrint }),
-      ...(m.energyPrint === undefined ? {} : { energyPrint: m.energyPrint }),
-      ...(m.targetSeat === undefined ? {} : { targetSeat: m.targetSeat }),
-      ...(m.reason === undefined ? {} : { reason: m.reason }),
-      ...(m.transferFrom === undefined ? {} : { transferFrom: m.transferFrom }),
-      ...(m.transferTo === undefined ? {} : { transferTo: m.transferTo }),
-    }))
+    .transform(definedFields)
     .nullable()
     .default(null),
   viewing: PrintId.array().nullable(),

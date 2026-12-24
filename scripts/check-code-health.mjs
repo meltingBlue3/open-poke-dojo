@@ -55,15 +55,30 @@ for (const rel of Object.keys(LEGACY_COMPLEXITY_LIMITS)) {
     errors.push(`Stale entry in scripts/eslint-legacy-limits.mjs (file removed): ${rel}`);
   }
 }
-for (const rel of LEGACY_HARDCODED_UI_FILES) {
-  if (!fs.existsSync(path.join(ROOT, rel))) {
-    errors.push(`Stale UI allowlist entry in scripts/eslint-legacy-limits.mjs: ${rel}`);
-  }
+if (LEGACY_HARDCODED_UI_FILES.length) {
+  errors.push("UI hardcoding exemptions are frozen at zero.");
 }
 
 // 4. Reject new compiled packages, bloated or missing historical fixtures.
 const frozen = checkFrozenContentPackages(path.join(ROOT, "content", "packages"));
 errors.push(...frozen.errors);
+
+// 5. Freeze the legacy global sheets; put new styles in component *.module.css files.
+const globalCssLimits = [
+  { rel: "apps/web/src/screens/battle.css", lines: 4303, bytes: 91500 },
+  { rel: "apps/web/src/client.css", lines: 2760, bytes: 51239 },
+];
+for (const { rel, lines, bytes } of globalCssLimits) {
+  // Compare the Git LF representation regardless of checkout line endings.
+  const css = fs.readFileSync(path.join(ROOT, rel), "utf8").replaceAll("\r\n", "\n");
+  const lineCount =
+    (css.match(/\n/gu)?.length ?? 0) + Number(css.length > 0 && !css.endsWith("\n"));
+  const byteCount = Buffer.byteLength(css);
+  if (lineCount > lines || byteCount > bytes)
+    errors.push(
+      `Frozen CSS grew: ${rel}: ${lineCount}/${lines} lines, ${byteCount}/${bytes} bytes. Use component *.module.css files.`,
+    );
+}
 
 dtsFiles.sort((a, b) => b.size - a.size);
 const largest = dtsFiles[0];
@@ -79,5 +94,5 @@ console.log(
     largest ? `${largest.rel} ${(largest.size / 1024).toFixed(1)} KB` : "none"
   }), ${Object.keys(LEGACY_COMPLEXITY_LIMITS).length} legacy complexity ratchet entries, ${
     LEGACY_HARDCODED_UI_FILES.length
-  } legacy UI hardcoding entries, ${frozen.checked} frozen content packages checked.`,
+  } legacy UI hardcoding entries, ${frozen.checked} frozen content packages checked, ${globalCssLimits.length} frozen global CSS files checked.`,
 );
