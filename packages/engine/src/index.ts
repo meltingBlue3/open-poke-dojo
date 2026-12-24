@@ -1,3 +1,8 @@
+export * from "./domain/constants.js";
+export { EFFECT_NODE_KINDS } from "./effects/handlers/registry.js";
+export * from "./behaviors/types.js";
+export * from "./behaviors/registry.js";
+export * from "./behaviors/validation.js";
 export * from "./domain/identity.js";
 export * from "./modifiers/index.js";
 export * from "./modifiers/rules.js";
@@ -6,6 +11,8 @@ export * from "./usage/index.js";
 export * from "./resolution/progress.js";
 export * from "./resolution/frame.js";
 export * from "./domain/content.js";
+export * from "./domain/expr.js";
+export * from "./domain/predicate.js";
 export * from "./state/model.js";
 export { stateDigest } from "./state/evidence.js";
 export * from "./state/queries.js";

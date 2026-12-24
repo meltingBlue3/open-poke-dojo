@@ -4,19 +4,54 @@ import {
   type EnergyAttributeCode,
   type AdvanceInput,
   type Action,
+  type Decision,
   type PlayerPrompt,
   type SeatId,
 } from "@open-poke-dojo/engine";
-type ProjectedView = Extract<ReturnType<typeof readMatch>, { actions: Action[] }>;
 import { z } from "zod";
 import { Id } from "./ids.js";
 import { FormatSchema, PrintId } from "./deck.js";
+import type {
+  BattleAck,
+  BattleObserverRole,
+  BattleViewEnvelope,
+  ClientCommandEnvelope,
+  MatchMode,
+  MatchResultSummary,
+  ObserverView,
+  ProjectedEvent,
+  ReplayTurnSummary,
+} from "./battle-types.js";
+
+export type {
+  BattleAck,
+  BattleObserverRole,
+  BattleViewEnvelope,
+  ClientCommandEnvelope,
+  MatchMode,
+  MatchResultSummary,
+  ObserverView,
+  ProjectedEntity,
+  ProjectedEvent,
+  ProjectedPlayer,
+  PromptMeta,
+  ReplayTurnSummary,
+} from "./battle-types.js";
+
+type ProjectedView = Extract<ReturnType<typeof readMatch>, { actions: Action[] }>;
+
 export const MatchModeSchema = z.enum([
   "online_matchmaking",
   "solo_mirror",
   "ai_practice",
   "friend_room",
 ]);
+// Strip explicit undefined keys from strict objects with only optional fields.
+function definedFields<T extends object>(fields: T) {
+  return Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined)) as {
+    [K in keyof T]?: Exclude<T[K], undefined>;
+  };
+}
 const n = z.number().int().nonnegative().safe(),
   seat = z.enum(["A", "B"]),
   sign = z.enum(["rock", "paper", "scissors"]),
@@ -24,7 +59,7 @@ const n = z.number().int().nonnegative().safe(),
 const object = z.strictObject;
 const action = <K extends string, S extends z.ZodRawShape>(kind: K, shape: S) =>
   object({ kind: z.literal(kind), ...shape });
-export const ActionSchema = z
+export const ActionSchema: z.ZodType<Action, z.ZodTypeDef, unknown> = z
   .union([
     action("attach_batch", { cards: Id.array().min(1), target: n }),
     action("embrace", { index: n, target: n }),
@@ -54,7 +89,7 @@ export const ActionSchema = z
     }
     return a;
   });
-export const DecisionSchema = z.union([
+export const DecisionSchema: z.ZodType<Decision, z.ZodTypeDef, unknown> = z.union([
   action("rps", { sign }),
   action("resolve", { index: n }),
   action("overflow", { indices: n.array() }),
@@ -73,21 +108,21 @@ export const DecisionSchema = z.union([
 ]);
 // Authenticated transport binds actorSeat. Only the coordinator schedules auto_continue.
 const command = { matchId: Id, commandId: Id };
-export const ClientCommandEnvelopeSchema = z.union([
-  object({
-    ...command,
-    actionToken: Id,
-    payload: object({ type: z.literal("action"), action: ActionSchema }),
-  }),
-  object({
-    ...command,
-
-    expectedPromptGeneration: n,
-    payload: object({ type: z.literal("decision"), decision: DecisionSchema }),
-  }),
-]);
+export const ClientCommandEnvelopeSchema: z.ZodType<ClientCommandEnvelope, z.ZodTypeDef, unknown> =
+  z.union([
+    object({
+      ...command,
+      actionToken: Id,
+      payload: object({ type: z.literal("action"), action: ActionSchema }),
+    }),
+    object({
+      ...command,
+      expectedPromptGeneration: n,
+      payload: object({ type: z.literal("decision"), decision: DecisionSchema }),
+    }),
+  ]);
 const bool = z.boolean();
-export const PromptSchema = object({
+export const PromptSchema: z.ZodType<PlayerPrompt, z.ZodTypeDef, unknown> = object({
   attackNames: z.string().min(1).max(160).array().optional(),
   seat,
   generation: n,
@@ -165,7 +200,7 @@ export const PromptSchema = object({
   ...(p.candidates === undefined ? {} : { candidates: p.candidates }),
   ...(p.total === undefined ? {} : { total: p.total }),
 }));
-const event = z.union([
+const event: z.ZodType<ProjectedEvent, z.ZodTypeDef, unknown> = z.union([
   object({ type: z.literal("returned"), seat, print: PrintId }),
   object({ type: z.literal("attack"), seat, attack: Id, print: PrintId.optional() }).transform(
     (e): { type: "attack"; seat: SeatId; attack: string; print?: number } =>
@@ -249,12 +284,12 @@ const player = object({
   personalTurns: n,
 });
 const publicRole = z.enum(["spectator", "public_replay"]);
-export const ObserverRoleSchema = z.union([
+export const ObserverRoleSchema: z.ZodType<BattleObserverRole, z.ZodTypeDef, unknown> = z.union([
   object({ role: z.literal("player"), seat }),
   object({ role: publicRole }),
 ]);
 const role = z.enum(["player", "spectator", "public_replay"]);
-export const ObserverViewSchema = object({
+export const ObserverViewSchema: z.ZodType<ObserverView, z.ZodTypeDef, unknown> = object({
   role,
   stadium: object({ print: PrintId, owner: seat, toolsSuppressed: bool.default(false) }).nullable(),
   choiceHolder: seat,
@@ -292,20 +327,14 @@ export const ObserverViewSchema = object({
   prompt: PromptSchema.nullable(),
   promptMeta: object({
     sourcePrint: PrintId.optional(),
+    prizeAction: z.enum(["reveal", "discard"]).optional(),
     energyPrint: PrintId.optional(),
     targetSeat: seat.optional(),
     reason: Id.optional(),
     transferFrom: n.optional(),
     transferTo: n.optional(),
   })
-    .transform((m) => ({
-      ...(m.sourcePrint === undefined ? {} : { sourcePrint: m.sourcePrint }),
-      ...(m.energyPrint === undefined ? {} : { energyPrint: m.energyPrint }),
-      ...(m.targetSeat === undefined ? {} : { targetSeat: m.targetSeat }),
-      ...(m.reason === undefined ? {} : { reason: m.reason }),
-      ...(m.transferFrom === undefined ? {} : { transferFrom: m.transferFrom }),
-      ...(m.transferTo === undefined ? {} : { transferTo: m.transferTo }),
-    }))
+    .transform(definedFields)
     .nullable()
     .default(null),
   viewing: PrintId.array().nullable(),
@@ -324,62 +353,63 @@ export const ObserverViewSchema = object({
     mutual: bool,
   }).array(),
 });
-export const BattleViewEnvelopeSchema = object({
-  matchId: Id,
-  mode: MatchModeSchema,
-  format: FormatSchema,
-  observerRole: ObserverRoleSchema,
-  // Supply only to the acting seat. A sealed decision uses prompt.generation.
-  actionToken: Id.optional(),
-  observerVersion: n,
-  view: ObserverViewSchema,
-  legalActions: ActionSchema.array(),
-  prompt: PromptSchema.nullable(),
-  recentEvents: event.array(),
-  timers: object({ A: n, B: n }).optional(),
-}).refine(
-  ({
-    actionToken,
-    recentEvents,
-    observerRole: o,
-    observerVersion,
-    view: v,
-    legalActions,
-    prompt,
-  }) => {
-    const self = o.role === "player" ? o.seat : null;
-    return (
-      v.role === o.role &&
-      observerVersion === v.observerVersion &&
-      (legalActions.length
-        ? !!actionToken &&
-          self !== null &&
-          v.current === self &&
-          v.window === "M" &&
-          !v.waiting &&
-          !prompt &&
-          !v.result
-        : actionToken === undefined) &&
-      JSON.stringify(recentEvents) === JSON.stringify(v.events) &&
-      (!prompt || !v.waiting) &&
-      (v.viewing === null ||
-        (self === v.current && prompt?.kind === "resolve" && prompt.reason === "borrow")) &&
-      (v.provisionalCoins === null ||
-        (self === v.current && prompt?.kind === "resolve" && prompt.reason === "reroll")) &&
-      (["A", "B"] as const).every((s) => (v.players[s].hand !== null) === (s === self)) &&
-      (!prompt || prompt.seat === self) &&
-      (v.promptMeta === null || Boolean(prompt)) &&
-      (v.promptMeta?.energyPrint === undefined ||
-        (prompt?.kind === "select_target" &&
-          prompt.reason === "attach_energy" &&
-          self === v.current)) &&
-      JSON.stringify(v.prompt) === JSON.stringify(prompt) &&
-      JSON.stringify(v.actions) === JSON.stringify(legalActions) &&
-      (self !== null || (!legalActions.length && !v.viewing && !v.provisionalCoins))
-    );
-  },
-);
-export const BattleAckSchema = object({
+export const BattleViewEnvelopeSchema: z.ZodType<BattleViewEnvelope, z.ZodTypeDef, unknown> =
+  object({
+    matchId: Id,
+    mode: MatchModeSchema,
+    format: FormatSchema,
+    observerRole: ObserverRoleSchema,
+    // Supply only to the acting seat. A sealed decision uses prompt.generation.
+    actionToken: Id.optional(),
+    observerVersion: n,
+    view: ObserverViewSchema,
+    legalActions: ActionSchema.array(),
+    prompt: PromptSchema.nullable(),
+    recentEvents: event.array(),
+    timers: object({ A: n, B: n }).optional(),
+  }).refine(
+    ({
+      actionToken,
+      recentEvents,
+      observerRole: o,
+      observerVersion,
+      view: v,
+      legalActions,
+      prompt,
+    }) => {
+      const self = o.role === "player" ? o.seat : null;
+      return (
+        v.role === o.role &&
+        observerVersion === v.observerVersion &&
+        (legalActions.length
+          ? !!actionToken &&
+            self !== null &&
+            v.current === self &&
+            v.window === "M" &&
+            !v.waiting &&
+            !prompt &&
+            !v.result
+          : actionToken === undefined) &&
+        JSON.stringify(recentEvents) === JSON.stringify(v.events) &&
+        (!prompt || !v.waiting) &&
+        (v.viewing === null ||
+          (self === v.current && prompt?.kind === "resolve" && prompt.reason === "borrow")) &&
+        (v.provisionalCoins === null ||
+          (self === v.current && prompt?.kind === "resolve" && prompt.reason === "reroll")) &&
+        (["A", "B"] as const).every((s) => (v.players[s].hand !== null) === (s === self)) &&
+        (!prompt || prompt.seat === self) &&
+        (v.promptMeta === null || Boolean(prompt)) &&
+        (v.promptMeta?.energyPrint === undefined ||
+          (prompt?.kind === "select_target" &&
+            prompt.reason === "attach_energy" &&
+            self === v.current)) &&
+        JSON.stringify(v.prompt) === JSON.stringify(prompt) &&
+        JSON.stringify(v.actions) === JSON.stringify(legalActions) &&
+        (self !== null || (!legalActions.length && !v.viewing && !v.provisionalCoins))
+      );
+    },
+  );
+export const BattleAckSchema: z.ZodType<BattleAck, z.ZodTypeDef, unknown> = object({
   ...command,
   status: z.enum([
     "accepted",
@@ -391,21 +421,20 @@ export const BattleAckSchema = object({
   ]),
   actionToken: Id.optional(),
 });
-export const ReplayTurnSummarySchema = object({ turn: n, seat, events: event.array() });
-export const MatchResultSummarySchema = object({
-  matchId: Id,
-  winner,
-  prizeScore: object({ A: n.max(6), B: n.max(6) }),
-  stats: object({ totalDamage: n, knockouts: n, supportersPlayed: n, evolutions: n }),
-  keyCardPrintIds: PrintId.array().max(3),
-  timeline: ReplayTurnSummarySchema.array(),
+export const ReplayTurnSummarySchema: z.ZodType<ReplayTurnSummary, z.ZodTypeDef, unknown> = object({
+  turn: n,
+  seat,
+  events: event.array(),
 });
-export type MatchMode = z.infer<typeof MatchModeSchema>;
-export type ClientCommandEnvelope = z.infer<typeof ClientCommandEnvelopeSchema>;
-export type BattleViewEnvelope = z.infer<typeof BattleViewEnvelopeSchema>;
-export type BattleAck = z.infer<typeof BattleAckSchema>;
-export type ReplayTurnSummary = z.infer<typeof ReplayTurnSummarySchema>;
-export type MatchResultSummary = z.infer<typeof MatchResultSummarySchema>;
+export const MatchResultSummarySchema: z.ZodType<MatchResultSummary, z.ZodTypeDef, unknown> =
+  object({
+    matchId: Id,
+    winner,
+    prizeScore: object({ A: n.max(6), B: n.max(6) }),
+    stats: object({ totalDamage: n, knockouts: n, supportersPlayed: n, evolutions: n }),
+    keyCardPrintIds: PrintId.array().max(3),
+    timeline: ReplayTurnSummarySchema.array(),
+  });
 
 export function toEngineAdvanceInput(
   envelope: ClientCommandEnvelope,
@@ -422,14 +451,14 @@ export function toEngineAdvanceInput(
         expectedPromptGeneration: parsed.expectedPromptGeneration,
       };
 }
-export function fromEngineObserverView(view: ProjectedView) {
+export function fromEngineObserverView(view: ProjectedView): ObserverView {
   return ObserverViewSchema.parse(view) satisfies ProjectedView;
 }
 // The coordinator authenticates observerRole and binds an opaque token to this
 // match, seat and action opportunity. Never derive the token from a commit count.
 export function buildBattleViewEnvelope(
   state: MatchState,
-  observerRole: z.infer<typeof ObserverRoleSchema>,
+  observerRole: BattleObserverRole,
   mode: MatchMode,
   issueToken: (matchId: string, seat: SeatId, observerVersion: number) => string,
   format = state.config.rules.format ?? "standard",

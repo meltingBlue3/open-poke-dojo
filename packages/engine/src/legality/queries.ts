@@ -49,6 +49,7 @@ import {
   definition,
   pokemon,
   ref,
+  remainingHP,
   remainingPrizes,
   retreatCost,
   top,
@@ -59,12 +60,12 @@ import {
   benchRecipients,
   handPlayLocked,
   moves,
-  field,
+  boardAbilities,
   has,
-  embrace,
   rewritten,
   options,
 } from "../modifiers/rules.js";
+import { collectBehaviorMainActions } from "../behaviors/registry.js";
 import { trainerLocked } from "../modifiers/rules.js";
 // A confirmed knockout is already in the event log. A checkup belongs to neither turn.
 function lostOnLastOpponentTurn(s: MatchState, seat: SeatId) {
@@ -379,10 +380,9 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
         return;
       if (first?.kind === "bench_from_discard") {
         const target = first.side === "opponent" ? other(seat) : seat;
-        const player = s.players[target];
         if (
-          player.bench.length >= queryEffectiveBenchLimit(s, target) ||
-          !player.discard.some((id) => discardBenchMatch(definition(s, id), first))
+          s.players[target].bench.length >= queryEffectiveBenchLimit(s, target) ||
+          !s.players[target].discard.some((id) => discardBenchMatch(definition(s, id), first))
         )
           return;
       }
@@ -420,25 +420,14 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
         if (canAttachEnergy(s, host, d, "hand")) actions.push({ kind: "attach", card, target });
       });
   });
-  actions.push(...embrace(s, seat));
-  if (!handPlayLocked(s) && !p.attached && field(s, seat, "harmony")) {
-    const cards = p.hand.flatMap((id, i) =>
-      definition(s, id).category === "energy" ? [{ ref: ref(s, seat, i), id }] : [],
-    );
-    for (const [i, card] of cards.entries())
-      for (const [target, host] of hosts.entries()) {
-        if (!canAttachEnergy(s, host, definition(s, card.id), "hand")) continue;
-        actions.push({ kind: "attach_batch", cards: [card.ref], target });
-        for (const b of cards.slice(i + 1)) {
-          if (!canAttachEnergy(s, host, definition(s, b.id), "hand")) continue;
-          const cost = [card, b].filter(
-            (x) => definition(s, x.id).energyProfile?.text === "aurora",
-          ).length;
-          if (p.hand.length >= 2 + cost)
-            actions.push({ kind: "attach_batch", cards: [card.ref, b.ref], target });
-        }
-      }
-  }
+  actions.push(
+    ...collectBehaviorMainActions(
+      s,
+      seat,
+      { handPlayLocked: handPlayLocked(s), remainingHP: (e) => remainingHP(s, e) },
+      boardAbilities(s, seat),
+    ),
+  );
   const lock = queryAttackRestrictions(s, active),
     condition = active.conditions.exclusive;
   const immobilized =

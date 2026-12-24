@@ -3,7 +3,8 @@ import type { Decision, PlayerPrompt, SeatId } from "@open-poke-dojo/engine";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { CardFace, UiIcon, type CardPresentation } from "@open-poke-dojo/ui";
 import { buildHudFromProjectedEntity, type BattleCatalog } from "../../../utils/battleHud";
-import { REASON_LABELS, resolveTargetLabel } from "./promptShared";
+import { presentationReason } from "../presentation";
+import { promptSubtitle, REASON_LABELS, resolveTargetLabel } from "./promptShared";
 
 export interface GenericPromptModalProps {
   prompt: PlayerPrompt;
@@ -93,6 +94,7 @@ export function GenericPromptModal({
   onZoomCard,
   onSubmitDecision,
 }: GenericPromptModalProps) {
+  const reason = presentationReason(prompt, envelope);
   const selfPlayer = envelope.view.players[seat];
 
   // Standalone fallback: Promote modal (when boardDirectHandled === false)
@@ -134,7 +136,7 @@ export function GenericPromptModal({
 
   // Standalone fallback: Select Target modal
   if (prompt.kind === "select_target") {
-    const title = (prompt.reason && REASON_LABELS[prompt.reason]) || "选择效果目标";
+    const title = (reason && REASON_LABELS[reason]) || "选择效果目标";
     return (
       <div
         role="dialog"
@@ -240,15 +242,7 @@ export function GenericPromptModal({
   const stadiumName = envelope.view.stadium
     ? catalog[envelope.view.stadium.print]?.name
     : undefined;
-  const subtitle = prompt.reason
-    ? prompt.reason === "optional_shuffle_source" && selfPlayer.bench.length === 0
-      ? `${REASON_LABELS[prompt.reason] ?? prompt.reason}（注意：己方备战区为空，洗回后将立即判负）`
-      : prompt.reason === "additional_discard_cost" &&
-          prompt.options.length === 1 &&
-          Number(prompt.options[0]) === 1
-        ? "当前只能执行追加效果，需先支付额外弃牌费用"
-        : (REASON_LABELS[prompt.reason] ?? prompt.reason)
-    : null;
+  const subtitle = promptSubtitle(prompt, reason, selfPlayer.bench.length);
 
   return (
     <div
@@ -419,24 +413,24 @@ export function GenericPromptModal({
                 className="prompt-option-btn"
               >
                 {prompt.attackNames?.[idx] ??
-                  (prompt.reason === "recover_hand_or_deck"
+                  (reason === "recover_hand_or_deck"
                     ? Number(opt) === 0
                       ? "将 1 张宝可梦加入手牌"
                       : "将 3 张宝可梦洗回牌库（不足时全部）"
-                    : prompt.reason === "blind_hand"
+                    : reason === "blind_hand"
                       ? "手牌 " + (Number(opt) + 1)
-                      : prompt.reason === "additional_discard_cost"
+                      : reason === "additional_discard_cost"
                         ? Number(opt) === 1
                           ? "支付额外费用"
                           : "不支付额外费用"
-                        : prompt.reason === "optional_named_ability" ||
-                            prompt.reason === "optional_inspect_bench" ||
-                            prompt.reason === "optional_energy" ||
-                            prompt.reason === "optional_search"
+                        : reason === "optional_named_ability" ||
+                            reason === "optional_inspect_bench" ||
+                            reason === "optional_energy" ||
+                            reason === "optional_search"
                           ? idx
                             ? "发动特性"
                             : "不发动"
-                          : prompt.reason === "optional_stadium_discard"
+                          : reason === "optional_stadium_discard"
                             ? idx
                               ? stadiumName
                                 ? `弃置「${stadiumName}」`
@@ -444,11 +438,11 @@ export function GenericPromptModal({
                               : stadiumName
                                 ? `保留「${stadiumName}」`
                                 : "保留竞技场"
-                            : prompt.reason === "optional_shuffle_source"
+                            : reason === "optional_shuffle_source"
                               ? idx
                                 ? "洗回牌库"
                                 : "留在场上"
-                              : prompt.reason === "counter_count"
+                              : reason === "counter_count"
                                 ? `移动 ${opt} 个`
                                 : String(opt) === "decline"
                                   ? "不发动 / 保持原状"

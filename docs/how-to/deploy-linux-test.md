@@ -1,7 +1,7 @@
 ---
 owner: maintainers
 status: active
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-25
 ---
 
 # 在隔离的 Linux 测试机上安装与回退
@@ -10,9 +10,9 @@ last_reviewed: 2026-12-23
 
 ## 取得可信构建
 
-1. 在 Actions → **Linux test release** → **Run workflow** 选择已评审且包含本工作流的提交所在分支，填写 Git 中的内容版本，默认 `cn-multi-7.3-d`。核对运行的 commit SHA。PR 构建使用临时合并提交，仅用于验收；部署请使用已审查分支的手动运行。
+1. 在 Actions → **Linux test release** → **Run workflow** 选择已评审且包含本工作流的提交所在分支，内容版本留空则按该提交的 `content/source/release.json` 确定性现编现验；填写历史冻结版本号则选用该提交 `content/packages/` 中对应的包。核对运行的 commit SHA。PR 构建使用临时合并提交，仅用于验收；部署请使用已审查分支的手动运行。
 2. 从成功运行下载 `opd-linux-x64-…` artifact 并解开外层 ZIP。内有以 Git SHA 和内容版本命名的 tar.gz、SHA-256 文件和 `install.py`。在运行摘要中独立核对 **tar.gz 摘要**（不是 GitHub 外层 ZIP 的 digest）；同包的摘要文件不是签名。未发布 GitHub Release，也不会连接测试机。Actions 产物保留 7 天，需要长期保留的版本请自行妥善归档。
-3. 在 Linux 构建机复现时，用 [Node 版本文件](../../deploy/linux/node-version) 中的精确版本和 pnpm 10.34.5 运行 `bash scripts/release/build.sh cn-multi-7.3-d`。构建只读取 `git archive HEAD`，不会打入未提交修改。包内 `release.json` 记录提交、内容文件摘要、锁文件摘要和工具版本。运行依赖含相对链接，请用 tarball 传输，不要单独复制 node_modules 或只拷贝 dist。
+3. 在 Linux 构建机复现时，用 [Node 版本文件](../../deploy/linux/node-version) 中的精确版本和 pnpm 10.34.5 运行 `bash scripts/release/build.sh`（指定历史版本可加第一个参数，留空默认当前源码版）。发布直接从唯一入库真相源 `content/source/` 校验锁并编译，无需提交新版编译产物；日常本地使用 `pnpm content:check`、`pnpm content:build`，产物落到 Git 忽略的 `artifacts/packages/<version>.json`，九个历史测试包冻结不变。构建只读取 `git archive HEAD`，不会打入未提交修改。包内 `release.json` 记录提交、内容文件摘要、锁文件摘要和工具版本。运行依赖含相对链接，请用 tarball 传输，不要单独复制 node_modules 或只拷贝 dist。
 
 ## 首次安装
 

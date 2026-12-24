@@ -1,3 +1,4 @@
+import { summaryBehavior } from "./ability-summary.js";
 import { cardAttribute } from "./card-attribute.js";
 import {
   clone,
@@ -153,14 +154,16 @@ const attackText: Record<string, string> = {
   plasma: "下个自己的回合不能使用招式。",
   E0030: "在对手的备战宝可梦身上分配2个伤害指示物。",
 };
+// CP49 freezes this public Stage 4 snapshot. Live UI faces can carry additive metadata.
 export const CARD_CATALOG: Record<number, CardCatalogEntry> = {};
+export const presentationCatalog: Record<number, CardCatalogEntry> = {};
 for (const p of Object.values(content.prints)) {
   const id = p.printId,
     d = lookup(content, id),
     mon = d.category === "pokemon" ? d : d.asPokemon;
   const attribute = cardAttribute(d);
   p.formats = standard.has(id) ? ["standard", "expanded"] : ["expanded"];
-  CARD_CATALOG[id] = {
+  const face: CardCatalogEntry = {
     printId: id,
     gameplayId: d.gameplayId,
     name: d.name,
@@ -190,9 +193,17 @@ for (const p of Object.values(content.prints)) {
     abilitiesSummary: [...(mon?.abilities ?? []), ...(d.grant ? [d.grant] : [])].map((a) => ({
       id: a.id,
       name: a.name,
+      ...summaryBehavior(a),
       text: descriptions[id] ?? a.rule ?? a.mechanic ?? a.name,
     })),
   };
+  presentationCatalog[id] = face;
+  CARD_CATALOG[id] = face.abilitiesSummary.some((a) => a.behavior !== undefined)
+    ? {
+        ...face,
+        abilitiesSummary: face.abilitiesSummary.map(({ id, name, text }) => ({ id, name, text })),
+      }
+    : face;
 }
 function freezeContent(value: unknown) {
   if (!value || typeof value !== "object" || Object.isFrozen(value)) return;
@@ -201,4 +212,5 @@ function freezeContent(value: unknown) {
 }
 freezeContent(content);
 freezeContent(CARD_CATALOG);
+freezeContent(presentationCatalog);
 export const standardPlayableContent: MatchContentBundle = content;

@@ -13,8 +13,9 @@ export interface Conditions {
     | null;
 }
 export const healthy = (): Conditions => ({ poison: null, burn: null, exclusive: null });
+export const CONDITION_KINDS = ["sleep", "burn", "paralysis", "confusion", "poison"] as const;
 export type ConditionSpec = {
-  kind: "sleep" | "burn" | "paralysis" | "confusion" | "poison";
+  kind: (typeof CONDITION_KINDS)[number];
   counters?: number;
   coinsRequired?: number;
   headsRequired?: number;

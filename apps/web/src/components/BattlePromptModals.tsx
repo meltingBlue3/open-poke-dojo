@@ -96,6 +96,8 @@ export function BattlePromptModals({
   if (!prompt || prompt.seat !== seat) return null;
   if (boardDirectHandled && isBoardDirectPrompt(prompt)) return null;
 
+  const promptMeta = envelope.view.promptMeta;
+  const prizeAction = promptMeta?.prizeAction;
   const selfPlayer = envelope.view.players[seat];
   const peekButton = (
     <PeekToggleButton
@@ -106,13 +108,10 @@ export function BattlePromptModals({
   );
 
   // 1. Prize Picker: 2x3 6-slot grid with smooth selection/flip transitions
-  if (
-    prompt.kind === "prize" ||
-    (prompt.kind === "choose_option" &&
-      (prompt.reason === "reveal_prize" || prompt.reason === "discard_prize"))
-  ) {
+  if (prompt.kind === "prize" || (prompt.kind === "choose_option" && Boolean(prizeAction))) {
     return (
       <PrizePromptModal
+        prizeAction={prizeAction}
         prompt={prompt}
         catalog={catalog}
         faceUpPrizes={selfPlayer.faceUpPrizes}
@@ -174,7 +173,7 @@ export function BattlePromptModals({
               };
             });
 
-    const sourcePrint = envelope.view.promptMeta?.sourcePrint;
+    const sourcePrint = promptMeta?.sourcePrint;
     const sourceName = sourcePrint ? catalog[sourcePrint]?.name : undefined;
 
     if (["look_top", "look_lost", "look_discard"].includes(prompt.filterDesc ?? "")) {

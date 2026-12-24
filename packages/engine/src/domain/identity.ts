@@ -1,3 +1,4 @@
+import type { CARD_CATEGORIES } from "./constants.js";
 /**
  * Core domain identity types aligned with CONTEXT.md and Spec 08/11/12.
  * Pure TypeScript only — zero framework, network, clock, or database dependencies.
@@ -14,7 +15,7 @@ export type FormId = DomainId<"FormId">;
 export type AttachmentId = DomainId<"AttachmentId">;
 export type AbilitySlotId = DomainId<"AbilitySlotId">;
 
-export type PrintedCardCategory = "pokemon" | "trainer" | "energy";
+export type PrintedCardCategory = (typeof CARD_CATEGORIES)[number];
 
 export type CurrentRole =
   "pokemon" | "trainer" | "basic_energy" | "special_energy" | "pokemon_tool" | "stadium";

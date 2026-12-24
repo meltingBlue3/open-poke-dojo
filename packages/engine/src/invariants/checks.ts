@@ -1,151 +1,18 @@
-import {
-  movableBasicEnergy,
-  evolutionFromDeckEligible,
-  matchesFilter,
-} from "../choices/filters.js";
+import { matchesFilter } from "../choices/filters.js";
 import type { FormLayer, AttachmentRecord } from "../state/model.js";
 import { intent, stateDigest, digest } from "../state/evidence.js";
-import { canAttachEnergy, overflows } from "../modifiers/index.js";
+import { overflows } from "../modifiers/index.js";
 import { actor } from "../modifiers/rules.js";
-import { basics, evolvesFrom, pokemon } from "../state/queries.js";
+import { basics } from "../state/queries.js";
 import { isBasic, isHandCost, seats, other, validateDeck } from "../domain/content.js";
 import { victory } from "../checkpoints/victory.js";
 import { instanceId, manifest } from "../effects/mutate.js";
-import type { ResolutionFrame } from "../resolution/frame.js";
+import { validateStepState } from "../effects/handlers/registry.js";
 import { canonical, type MatchState } from "../state/model.js";
 import { board, definition, remainingHP } from "../state/queries.js";
 import { promptFor, allowed } from "../legality/queries.js";
 import { consume, type RandomState } from "../random/index.js";
 import { project } from "../visibility/projector.js";
-import { energyAttribute, effectEnergyHosts, effectEnergyMatch } from "../choices/filters.js";
-function validPrivateSelection(s: MatchState, f: ResolutionFrame) {
-  const n = f.nodes[f.stepIndex];
-  if (
-    f.burstPrize &&
-    (n?.kind !== "discard_prize_attach_energy" ||
-      !s.players[f.controller].prizes.some((x) => x.faceUp && x.card === f.burstPrize) ||
-      definition(s, f.burstPrize).category !== "energy")
-  )
-    return false;
-  if (
-    f.inspected !== undefined &&
-    (n?.kind !== "shuffle_opponent_hand_card" ||
-      !s.players[other(f.controller)].hand.includes(f.inspected))
-  )
-    return false;
-  if (
-    f.movingEnergy &&
-    (n?.kind !== "move_basic_energy" ||
-      !movableBasicEnergy(s, f.controller, n.attribute).some((a) => a.card === f.movingEnergy))
-  )
-    return false;
-  if (f.blindSelected || f.inspectedCards) {
-    if (n?.kind !== "shuffle_opponent_hand_cards" || (f.blindSelected && f.inspectedCards))
-      return false;
-    const hand = s.players[other(f.controller)].hand;
-    const count = Math.min(n.count, hand.length);
-    if (
-      f.blindSelected &&
-      (f.blindSelected.length >= count ||
-        new Set(f.blindSelected).size !== f.blindSelected.length ||
-        f.blindSelected.some((i) => !Number.isInteger(i) || i < 0 || i >= hand.length))
-    )
-      return false;
-    if (
-      f.inspectedCards &&
-      (f.inspectedCards.length !== count ||
-        new Set(f.inspectedCards).size !== count ||
-        f.inspectedCards.some((id) => !hand.includes(id)))
-    )
-      return false;
-  }
-  if (!f.pendingEnergy) return true;
-  const { cards, next } = f.pendingEnergy;
-  const p = s.players[f.controller];
-  if (n?.kind === "attach_effect_energy") {
-    const slots = effectEnergyHosts(s, f.controller, n, f.sourceCards[0], f.iterationTarget);
-    return (
-      Number.isSafeInteger(next) &&
-      next >= 0 &&
-      next < cards.length &&
-      cards.length <= n.max &&
-      new Set(cards).size === cards.length &&
-      cards.every(
-        (id, i) =>
-          effectEnergyMatch(definition(s, id), n) &&
-          (i >= next
-            ? p[n.zone].includes(id) &&
-              slots.some((slot) => canAttachEnergy(s, board(p)[slot]!, definition(s, id), n.zone))
-            : slots.some((slot) => board(p)[slot]!.attachments.some((a) => a.card === id))),
-      )
-    );
-  }
-  return (
-    n?.kind === "attach_deck_energy" &&
-    !n.toSource &&
-    Number.isSafeInteger(next) &&
-    next >= 0 &&
-    next < cards.length &&
-    (!n.sameHost || next === 0) &&
-    (!n.distinctTargets ||
-      board(p).filter((host) => host.attachments.some((a) => cards.slice(0, next).includes(a.card)))
-        .length === next) &&
-    cards.length <= n.max &&
-    (!n.distinctAttributes ||
-      new Set(cards.map((id) => energyAttribute(definition(s, id), n))).size === cards.length) &&
-    new Set(cards).size === cards.length &&
-    (!n.sameHost ||
-      board(p).some(
-        (host) =>
-          (!n.namePrefix || pokemon(s, host).name.startsWith(n.namePrefix)) &&
-          (!n.hostTrait || pokemon(s, host).ruleTags?.includes(n.hostTrait)) &&
-          cards.every((id) => canAttachEnergy(s, host, definition(s, id), "deck")),
-      )) &&
-    cards.every((id, i) => {
-      if (
-        i >= next
-          ? !(n.lookTop ? p.deck.slice(0, n.lookTop - next) : p.deck).includes(id)
-          : !board(p).some(
-              (host) =>
-                (!n.namePrefix ||
-                  definition(s, host.layers.at(-1)!.card).name.startsWith(n.namePrefix)) &&
-                (!n.hostTrait || pokemon(s, host).ruleTags?.includes(n.hostTrait)) &&
-                canAttachEnergy(s, host, definition(s, id), "deck") &&
-                host.attachments.some((a) => a.card === id),
-            )
-      )
-        return false;
-      return energyAttribute(definition(s, id), n) !== undefined;
-    })
-  );
-}
-function validEvolution(s: MatchState, f: ResolutionFrame) {
-  if (!f.evolution) return true;
-  const { targets, choices } = f.evolution,
-    n = f.nodes[f.stepIndex],
-    p = s.players[f.controller];
-  const cards = choices.filter((id) => id !== null);
-  return (
-    (n?.kind === "evolve_bench" || n?.kind === "evolve_from_deck") &&
-    targets.length > 0 &&
-    targets.length <= (n.kind === "evolve_bench" ? n.max : 1) &&
-    new Set(targets).size === targets.length &&
-    choices.length < targets.length &&
-    new Set(cards).size === cards.length &&
-    targets.every((target, i) => {
-      const host = (n.kind === "evolve_bench" ? p.bench : board(p)).find((e) => e.id === target);
-      const card = choices[i];
-      return (
-        !!host &&
-        (n.kind !== "evolve_from_deck" || evolutionFromDeckEligible(s, f.controller, host, n)) &&
-        (i >= choices.length ||
-          card === null ||
-          (!!card && p.deck.includes(card) && evolvesFrom(s, host, card)))
-      );
-    })
-  );
-}
-
 function validLayer(s: MatchState, l: FormLayer) {
   if (l.cards[0] !== l.card) return false;
   const d = definition(s, l.card);
@@ -661,15 +528,7 @@ export function checkInvariants(s: MatchState) {
                   : s.players[f.controller].discard
                 ).includes(x.card),
             ) &&
-            validPrivateSelection(s, f) &&
-            validEvolution(s, f) &&
-            (!f.transfer ||
-              (f.nodes[f.stepIndex]?.kind === "move_counters" &&
-                board(s.players[f.controller]).some(
-                  (e) => e.id === f.transfer!.from && e.damageCounters > 0,
-                ) &&
-                (f.transfer.to === undefined ||
-                  board(s.players[other(f.controller)]).some((e) => e.id === f.transfer!.to)))) &&
+            validateStepState(s, f) &&
             f.stepIndex === f.locals.length &&
             (!!f.nodes[f.stepIndex] || task?.kind === "effect") &&
             (i

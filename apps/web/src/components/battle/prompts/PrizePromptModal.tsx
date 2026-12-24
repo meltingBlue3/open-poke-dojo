@@ -5,6 +5,7 @@ import { CardFace, CardBackSvg } from "@open-poke-dojo/ui";
 import type { BattleCatalog } from "../../../utils/battleHud";
 export interface PrizePromptModalProps {
   prompt: PlayerPrompt;
+  prizeAction?: "reveal" | "discard" | undefined;
   prizes: readonly boolean[];
   faceUpPrizes?: readonly (number | null)[] | undefined;
   catalog: BattleCatalog;
@@ -19,6 +20,7 @@ export interface PrizePromptModalProps {
 
 export function PrizePromptModal({
   prompt,
+  prizeAction,
   prizes,
   faceUpPrizes,
   catalog,
@@ -54,8 +56,8 @@ export function PrizePromptModal({
     );
   };
 
-  const reveal = prompt.reason === "reveal_prize",
-    discard = prompt.reason === "discard_prize";
+  const reveal = prizeAction === "reveal",
+    discard = prizeAction === "discard";
   return (
     <div
       role="dialog"

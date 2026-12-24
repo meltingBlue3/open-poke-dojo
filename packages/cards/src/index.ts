@@ -7,3 +7,4 @@ export * from "./package/codec.js";
 export * from "./package/content.js";
 export type { ResolvedProfile } from "./package/profile.js";
 export { source as packageBodySchema } from "./package/profile.js";
+export { cardPredicate, valueExpr, staticModifier, effectNode } from "./package/definition.js";

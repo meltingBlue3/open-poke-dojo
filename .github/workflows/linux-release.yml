@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       content_version:
-        description: "Git package name under content/packages (without .json)"
-        default: cn-multi-7.3-d
-        required: true
+        description: "Empty: compile the current source version; historical version: use its frozen package (without .json)"
+        default: ""
+        required: false
   pull_request:
     branches: [main]
     paths:
@@ -15,6 +15,8 @@ on:
       - "scripts/release/**"
       - "docs/how-to/deploy-linux-test.md"
       - "content/packages/**"
+      - "content/source/**"
+      - "tools/card-content/**"
       - "apps/**"
       - "packages/**"
       - "tools/simulator/**"
@@ -40,8 +42,8 @@ jobs:
           cache: pnpm
       - name: Build Linux archive from checked-out Git revision
         env:
-          CONTENT_VERSION: ${{ inputs.content_version || 'cn-multi-7.3-d' }}
-        run: bash scripts/release/build.sh "$CONTENT_VERSION"
+          CONTENT_VERSION: ${{ inputs.content_version || '' }}
+        run: bash scripts/release/build.sh "${CONTENT_VERSION}"
       - name: Obtain isolated Caddy executable without installing a service
         run: |
           mkdir -p "$RUNNER_TEMP/caddy"

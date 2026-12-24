@@ -16,6 +16,8 @@ last_reviewed: 2026-12-24
 | `formats[]`   | 每项含唯一 `id`（`standard`、`expanded` 或 `era-*`）、名称，以及下面列出的明确选择；格式顺序是展示顺序。                           |
 | `presets[]`   | 每套有 `id`、名称、配色、指定赛制与有序 `cards: [{printId, count}]`。允许没有预组。                                                |
 
+卡定义及特性可用 `staticModifiers`（1 至 16 项）；攻击的 `damageExpr` 表示加在印刷伤害上的增量。表达式与卡牌谓词最多嵌套 8 层。特性的 `behavior` 及效果节点的 `{kind: "behavior", id, params?}` 引用插件标识：静态编包不要求插件已注册，执行前需由宿主注册。参数最多 16 个键，仅接受字符串、布尔值和有限数值；发行包沿用规范 JSON 的安全整数限制。详见[可执行定义的校验入口](../../packages/cards/src/package/definition.ts)。
+
 ## 每个赛制选择什么
 
 - `playablePrintIds` 是**该练习环境已支持的印刷**；`effectiveDefinitions` 指定其中每个构筑身份对应哪个定义。两份清单在产物内显式保存，作为解析索引。编制时只指定经过复核的定义和政策，不手填可玩印刷编号。运行包中缺项、重复、悬空、归属不符或多余绑定会导致加载失败。不会从卡名、印刷时间、上一个赛制或最新定义推断结果。

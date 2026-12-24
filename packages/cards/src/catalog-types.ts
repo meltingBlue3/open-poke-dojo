@@ -27,7 +27,7 @@ export interface CardCatalogEntry {
   productAliases?: string[];
   collectorNumber: string;
   attacksSummary: { id: string; name: string; cost: number[]; damage: number; text: string }[];
-  abilitiesSummary: { id: string; name: string; text: string }[];
+  abilitiesSummary: { id: string; name: string; text: string; behavior?: string }[];
   trainerText?: string;
   energyText?: string;
   basic?: boolean;

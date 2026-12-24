@@ -4,6 +4,8 @@ import {
   type MatchContentBundle,
   type MatchRuleset,
   validateDeck,
+  findBehaviorResolutionErrors,
+  type CardBehaviorSet,
   unresolvedCombination,
   type SeatId,
 } from "@open-poke-dojo/engine";
@@ -20,10 +22,15 @@ export function materialize(
   source: MatchContentBundle,
   rules: MatchRuleset,
   rosters: MatchMaterial["rosters"],
+  behaviors?: CardBehaviorSet,
 ): MatchMaterial | null {
   if (!seats.every((s) => validateDeck(rosters[s], source, rules))) return null;
   const ids = [...rosters.A, ...rosters.B];
-  if (unresolvedCombination(source, ids)) return null;
+  if (
+    unresolvedCombination(source, ids) ||
+    findBehaviorResolutionErrors(source, ids, behaviors).length
+  )
+    return null;
   const content: MatchContentBundle = { version: source.version, prints: {}, definitions: {} };
   const needed = new Set<GameplayCardId>();
   for (const id of new Set(ids)) {

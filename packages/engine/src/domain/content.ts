@@ -1,4 +1,17 @@
-import type { EffectNode, HandCost, Protections } from "../resolution/frame.js";
+import type {
+  RULE_TAGS,
+  ABILITY_RULES,
+  ABILITY_MECHANICS,
+  STADIUM_RULES,
+  TRAINER_REQUIREMENTS,
+  POKEMON_STAGES,
+} from "./constants.js";
+import type { ConditionSpec } from "../conditions/index.js";
+import { costFree, validCosts } from "./costs.js";
+export { costFree, isHandCost, mandatoryCost, validCosts } from "./costs.js";
+import type { StaticModifierSpec } from "../modifiers/static.js";
+import type { LegacyDamageBonus, ValueExpr } from "./expr.js";
+import type { EffectNode, Protections } from "../resolution/frame.js";
 import type {
   CardDefinitionId,
   GameplayCardId,
@@ -30,50 +43,12 @@ export interface CardPrint {
 export interface GameplayCard {
   gameplayId: GameplayCardId;
 }
-export type RuleTag =
-  | "ex"
-  | "V"
-  | "VSTAR"
-  | "VMAX"
-  | "V-UNION"
-  | "GX"
-  | "tag_team"
-  | "EX"
-  | "radiant"
-  | "ace_spec"
-  | "prism_star"
-  | "future"
-  | "ancient"
-  | "rapid_strike"
-  | "single_strike"
-  | "fusion_strike"
-  | "tera"
-  | "ultra_beast";
+export type RuleTag = (typeof RULE_TAGS)[number];
 export interface AbilitySlotDefinition {
-  rule?:
-    | "block_items_and_tools"
-    | "protect_bench_damage"
-    | "checkup_counters_on_abilities"
-    | "free_basic_retreat"
-    | "opposing_basics"
-    | "festival"
-    | "repeat"
-    | "harmony"
-    | "embrace"
-    | "gas"
-    | "basic_lock"
-    | "survive"
-    | "rewrite"
-    | "poison_sac"
-    | "sleep_heal"
-    | "nightmare"
-    | "double_sleep"
-    | "burn_lock"
-    | "rps_block"
-    | "reroll"
-    | "exempt"
-    | "other_exempt"
-    | "perfection";
+  /** Serializable reference to a registered L5 behavior. */
+  behavior?: string;
+  staticModifiers?: StaticModifierSpec[];
+  rule?: (typeof ABILITY_RULES)[number];
   /** While this ability is effective, allied attackers of this type hit the opposing Active harder. */
   damageAura?: { attribute: Energy; amount: number };
   damageReduction?:
@@ -94,14 +69,7 @@ export interface AbilitySlotDefinition {
   };
   quota?: "entity" | "unlimited" | { group: string };
   powerKind?: "vstar" | "gx";
-  mechanic?:
-    | "stadium_lock"
-    | "devolve"
-    | "heal"
-    | "search"
-    | "expand_tools"
-    | "suppress_box"
-    | "suppress_active";
+  mechanic?: (typeof ABILITY_MECHANICS)[number];
 
   id: AbilitySlotId;
   name: string;
@@ -130,23 +98,9 @@ export interface AttackSlotDefinition {
   discardTopDamage?: { count: number; perEnergy: number };
   ignoreWeakness?: boolean;
   ignoreDefenderEffects?: boolean;
-  damageBonus?:
-    | { kind: "self_energy" | "own_board_energy"; attribute: Energy; per: number }
-    | { kind: "opponent_taken_prizes"; per: number }
-    | { kind: "opponent_trait"; trait: RuleTag; damage: number }
-    | { kind: "own_stadium"; damage: number }
-    | { kind: "own_attached_named"; name: string; per: number }
-    | {
-        kind:
-          | "self_counters"
-          | "both_benches"
-          | "opponent_bench"
-          | "opponent_energy"
-          | "both_active_energy";
-        per: number;
-      }
-    | { kind: "opponent_hand_trainers"; per: number }
-    | { kind: "extra_energy"; units: number; damage: number };
+  /** Additive damage: base = damage + evaluateValueExpr(damageExpr). Takes precedence over damageBonus. */
+  damageExpr?: ValueExpr;
+  damageBonus?: LegacyDamageBonus;
   preDamageSwitch?: "self" | "opponent";
   preDamageEffect?: EffectNode[];
   requiresBench?: boolean;
@@ -165,6 +119,7 @@ export interface AttackSlotDefinition {
   damage: number;
 }
 export type CardDefinition = GameplayCard & {
+  staticModifiers?: StaticModifierSpec[];
   definitionId: CardDefinitionId;
   name: string;
   ruleTags?: RuleTag[];
@@ -200,17 +155,11 @@ export type CardDefinition = GameplayCard & {
   damageOut?: number;
   damageToActiveV?: number;
   damageToActiveTraits?: { traits: RuleTag[]; amount: number };
-  preserveOnEvolution?: ("sleep" | "poison" | "burn" | "confusion" | "paralysis")[];
+  preserveOnEvolution?: ConditionSpec["kind"][];
   grant?: AbilitySlotDefinition;
   grantedAttacks?: AttackSlotDefinition[];
   discardAtTurnEnd?: boolean;
-  stadiumRule?:
-    | "expand"
-    | "shrink"
-    | "suppress_energy"
-    | "suppress_tools"
-    | "knockouts_to_lost"
-    | "discard_replacing_stadium";
+  stadiumRule?: (typeof STADIUM_RULES)[number];
   candy?: boolean;
   asPokemon?: Extract<CardDefinition, { category: "pokemon" }>;
 } & (
@@ -218,7 +167,7 @@ export type CardDefinition = GameplayCard & {
         category: "pokemon";
         protections?: Protections;
         basic: boolean;
-        stage?: "basic" | "stage1" | "stage2" | "vstar" | "vmax" | "vunion";
+        stage?: (typeof POKEMON_STAGES)[number];
         evolvesFrom?: string;
         /** Content audit annotation; runtime evolution still checks the printed predecessor. */
         offRosterEvolution?: true;
@@ -243,15 +192,7 @@ export type CardDefinition = GameplayCard & {
         minLostZone?: number;
         requiresMoreRemainingPrizes?: boolean;
         effect: EffectNode[];
-        requires:
-          | "deck"
-          | "hand_or_deck"
-          | "deck_or_stadium"
-          | "either_hand"
-          | "bench"
-          | "opponent_bench"
-          | "either_bench"
-          | "none";
+        requires: (typeof TRAINER_REQUIREMENTS)[number];
       }
     | { category: "energy"; basic: boolean; provides?: Energy[] }
   );
@@ -294,43 +235,30 @@ export function attackSlots(d: Extract<CardDefinition, { category: "pokemon" }>)
   if (ids.some((id) => !id) || new Set(ids).size !== ids.length) return null;
   return new Map(d.attacks.map((a) => [a.id, a]));
 }
-// Costs belong to the declaration, never to a branch entered after commitment.
-export function isHandCost(node?: EffectNode): node is HandCost {
-  return node?.kind === "pay_discard_cost" || node?.kind === "pay_lost_zone_cost";
-}
-export function costFree(node: EffectNode): boolean {
-  switch (node.kind) {
-    case "additional_discard":
-    case "pay_lost_zone_cost":
-    case "pay_discard_cost":
-      return false;
-    case "conditional":
-      return [...node.then, ...(node.otherwise ?? [])].every(costFree);
-    case "choose_order":
-    case "choose_one":
-      return node.branches.every((branch) => branch.every(costFree));
-    case "bench_from_discard":
-      return (node.onPlaced ?? []).every(costFree);
-    case "random_branch":
-      return [...node.heads, ...node.tails].every(costFree);
-    default:
-      return !("nodes" in node) || node.nodes.every(costFree);
-  }
+const incompatibleActivation = [
+  "knockoutCounters",
+  "damageReduction",
+  "damageAura",
+  "mechanic",
+  "rule",
+  "reduceColorlessByOpponentPrizes",
+  "reduceColorlessByOpponentV",
+  "waiveAttackCost",
+  "weaknessOverride",
+] as const satisfies readonly (keyof AbilitySlotDefinition)[];
+function hasPassiveAbility(a: AbilitySlotDefinition) {
+  return (
+    a.removeWeaknessForAttribute !== undefined ||
+    a.behavior !== undefined ||
+    !!a.staticModifiers?.length ||
+    incompatibleActivation.some((key) => !!a[key])
+  );
 }
 export function validActivation(ability: AbilitySlotDefinition) {
   const spec = ability.activation;
   if (!spec) return true;
   if (
-    ability.knockoutCounters ||
-    ability.removeWeaknessForAttribute !== undefined ||
-    ability.damageReduction ||
-    ability.damageAura ||
-    ability.mechanic ||
-    ability.rule ||
-    ability.reduceColorlessByOpponentPrizes ||
-    ability.reduceColorlessByOpponentV ||
-    ability.waiveAttackCost ||
-    ability.weaknessOverride ||
+    hasPassiveAbility(ability) ||
     !spec.effect.length ||
     !(spec.trigger === "manual" ? validCosts(spec.effect) : spec.effect.every(costFree))
   )
@@ -350,33 +278,6 @@ export function validActivation(ability: AbilitySlotDefinition) {
     spec.requiresEnergy === undefined &&
     !spec.afterOpponentKnockout
   );
-}
-export function mandatoryCost(nodes: EffectNode[]) {
-  let total = 0;
-  for (const node of nodes) {
-    if (!isHandCost(node)) break;
-    total += node.count;
-  }
-  return total;
-}
-export function validCosts(nodes: EffectNode[]) {
-  let leading = true;
-  let unfiltered = false;
-  let generalEnergy = false;
-  return nodes.every((n) => {
-    if (n.kind === "additional_discard")
-      return nodes.length === 1 && n.unpaid.every(costFree) && n.paid.every(costFree);
-    if (isHandCost(n)) {
-      // Pay restricted costs first so a preceding free choice cannot strand a later payment.
-      if (n.filter && unfiltered) return false;
-      if (n.filter === "fire_energy" && generalEnergy) return false;
-      if (n.filter === "energy") generalEnergy = true;
-      if (!n.filter) unfiltered = true;
-      return leading && Number.isSafeInteger(n.count) && n.count > 0;
-    }
-    leading = false;
-    return costFree(n);
-  });
 }
 const ruleBoxTags: ReadonlySet<RuleTag> = new Set([
   "ex",

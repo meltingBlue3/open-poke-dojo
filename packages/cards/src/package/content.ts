@@ -1,3 +1,4 @@
+import { summaryBehavior } from "../ability-summary.js";
 import { cardAttribute } from "../card-attribute.js";
 import { z } from "zod";
 import {
@@ -72,9 +73,12 @@ export function cardFace(
     attacksSummary: [...(mon?.attacks ?? []), ...(d.grantedAttacks ?? [])].map(
       ({ id, name, cost, damage }) => ({ id, name, cost, damage, text: p.slotText?.[id] ?? "" }),
     ),
-    abilitiesSummary: [...(mon?.abilities ?? []), ...(d.grant ? [d.grant] : [])].map(
-      ({ id, name }) => ({ id, name, text: p.slotText?.[id] ?? "" }),
-    ),
+    abilitiesSummary: [...(mon?.abilities ?? []), ...(d.grant ? [d.grant] : [])].map((a) => ({
+      id: a.id,
+      name: a.name,
+      text: p.slotText?.[a.id] ?? "",
+      ...summaryBehavior(a),
+    })),
   };
 }
 function switchHint(d: Extract<CardDefinition, { category: "trainer" }>) {

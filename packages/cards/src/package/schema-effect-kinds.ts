@@ -1,0 +1,43 @@
+import type { EffectNode } from "@open-poke-dojo/engine";
+// Frame continuations generated only inside the engine; never package inputs.
+export const internalEffectKinds = [
+  "select_attack_resource",
+  "attach_hand_energy",
+  "capture_search",
+  "pause",
+] as const satisfies readonly EffectNode["kind"][];
+
+export const simpleEffectKinds = [
+  "force_tails",
+  "discard_energy",
+  "discard_prize_attach_energy",
+  "discard_all_self_energy",
+  "reset_prizes",
+  "restore_prizes",
+  "transfer_energy",
+  "return_opponent",
+  "designate",
+  "trainer_lock",
+  "hand_play_lock",
+  "trainer_hand_lock",
+  "heal_team",
+  "delayed_knockout",
+  "return_source_with_attachments",
+  "gx_survival",
+  "clear_poison",
+  "clear_conditions",
+  "return_bench",
+  "extra_turn",
+  "heal_all",
+  "shuffle_deck",
+  "discard_hand",
+  "discard_source",
+  "lock_attack",
+  "shuffle_source",
+  "shuffle_opponent_hand_card",
+  "bench_opponent_hand_basics",
+  "inspect_discard_opponent_supporters",
+  "knock_out_source",
+  "knock_out_opponent",
+  "swap_hand_deck_top",
+] as const satisfies readonly EffectNode["kind"][];

@@ -1,5 +1,5 @@
 import { lookup } from "@open-poke-dojo/engine";
-import { CARD_CATALOG, standardPlayableContent } from "../catalog.js";
+import { presentationCatalog, standardPlayableContent } from "../catalog.js";
 import { cardFace } from "../package/content.js";
 // Local verification prints only. These asset aliases never enter decks or match state.
 // A representative illustration does not imply rule admission for that print.
@@ -29,7 +29,7 @@ const showcaseOrder = [32003, 32001, 32002, 12713, 32004, 31029, 16257, 16275, 3
 
 export function verificationFaces() {
   return Object.fromEntries(
-    Object.values(CARD_CATALOG).map((face) => {
+    Object.values(presentationCatalog).map((face) => {
       const id = face.printId;
       return [
         id,
