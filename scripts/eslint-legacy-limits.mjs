@@ -254,10 +254,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
   "tools/card-content/src/recipe-corrections.ts": {
     complexity: 44,
   },
-  "tools/card-content/src/recipes.ts": {
-    maxFn: 235,
-    complexity: 95,
-  },
   "tools/card-import/src/artifacts.ts": {
     complexity: 29,
   },
