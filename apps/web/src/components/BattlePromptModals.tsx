@@ -1,16 +1,11 @@
-import { useEffect, useRef, useState } from "react";
-import type { Decision, PlayerPrompt, SeatId } from "@open-poke-dojo/engine";
-import { fitsCardSelection } from "@open-poke-dojo/engine";
+import type { SeatId, Decision, PlayerPrompt } from "@open-poke-dojo/engine";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { useBattleSession } from "../services/battleSession";
-import { canPeekBoard, describePeekSummary, isBoardDirectPrompt } from "./battle/battleTypes";
-import {
-  CardSearchPromptModal,
-  type CardSearchCandidate,
-} from "./battle/prompts/CardSearchPromptModal";
+import { canPeekBoard, isBoardDirectPrompt } from "./battle/logic/promptTargets";
+import { usePromptModalState } from "./battle/prompts/usePromptModalState";
+import { renderSelectCardsPrompt } from "./battle/prompts/SelectCardsPrompt";
 import { CopyAttackPromptModal } from "./battle/prompts/CopyAttackPromptModal";
 import { GenericPromptModal } from "./battle/prompts/GenericPromptModal";
-import { LookTopPromptModal } from "./battle/prompts/LookTopPromptModal";
 import { PrizePromptModal } from "./battle/prompts/PrizePromptModal";
 import { PeekToggleButton } from "./battle/prompts/promptShared";
 
@@ -40,59 +35,23 @@ export function BattlePromptModals({
 }: BattlePromptModalsProps) {
   const { catalog, setZoomCard } = useBattleSession();
   const prompt: PlayerPrompt | null = envelope.prompt;
-  const dialogRef = useRef<HTMLDivElement | null>(null);
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("all");
-  const [selectedStrings, setSelectedStrings] = useState<string[]>([]);
-  const [selectedNumbers, setSelectedNumbers] = useState<number[]>([]);
-  const [allocations, setAllocations] = useState<number[]>([]);
-  const [orderedOptions, setOrderedOptions] = useState<number[]>([]);
-
-  useEffect(() => {
-    setSearch("");
-    setCategory("all");
-    setSelectedStrings([]);
-    setSelectedNumbers([]);
-    if (prompt?.kind === "allocate_counters") {
-      setAllocations(prompt.options.map(() => 0));
-    } else {
-      setAllocations([]);
-    }
-    if (prompt?.kind === "choose_order") {
-      setOrderedOptions(prompt.options.map(Number));
-    } else {
-      setOrderedOptions([]);
-    }
-  }, [prompt?.generation, prompt?.kind, prompt?.options]);
-
-  // Focus mandatory prompt dialog on appearance; mandatory engine prompts never dismiss on Escape.
-  useEffect(() => {
-    if (prompt && prompt.seat === seat && !(boardDirectHandled && isBoardDirectPrompt(prompt))) {
-      dialogRef.current?.focus();
-    }
-  }, [prompt, seat, boardDirectHandled]);
-
-  const currentSelectedCount =
-    prompt?.kind === "select_cards"
-      ? selectedStrings.length
-      : prompt?.kind === "prize" || prompt?.kind === "overflow"
-        ? selectedNumbers.length
-        : 0;
-
-  useEffect(() => {
-    if (!onPeekSummaryChange || !prompt || prompt.seat !== seat) return;
-    if (boardDirectHandled && isBoardDirectPrompt(prompt)) return;
-    onPeekSummaryChange(describePeekSummary(prompt, currentSelectedCount, catalog, envelope));
-  }, [
-    onPeekSummaryChange,
+  const state = usePromptModalState(
     prompt,
     seat,
     boardDirectHandled,
-    currentSelectedCount,
+    onPeekSummaryChange,
     catalog,
     envelope,
-  ]);
-
+  );
+  const {
+    dialogRef,
+    selectedNumbers,
+    setSelectedNumbers,
+    allocations,
+    setAllocations,
+    orderedOptions,
+    moveOrderItem,
+  } = state;
   if (!prompt || prompt.seat !== seat) return null;
   if (boardDirectHandled && isBoardDirectPrompt(prompt)) return null;
 
@@ -126,96 +85,18 @@ export function BattlePromptModals({
       />
     );
   }
-
-  // 2. Select Cards: Hand tray | Look-top showcase strip | Deck / Discard search
-  if (prompt.kind === "select_cards") {
-    const maxAllowed = prompt.exact ?? prompt.max;
-    const toggleRef = (ref: string) => {
-      setSelectedStrings((prev) =>
-        prev.includes(ref)
-          ? prev.filter((x) => x !== ref)
-          : fitsCardSelection(prompt, [...prev, ref], true)
-            ? [...prev, ref]
-            : prev,
-      );
-    };
-
-    const candidates: CardSearchCandidate[] =
-      prompt.zone === "hand" && !prompt.candidates
-        ? []
-        : prompt.candidates
-          ? prompt.candidates.map((c) => ({
-              searchRef: c.searchRef,
-              print: c.print,
-              caption: c.owner
-                ? `${c.owner === seat ? "我方" : "对手"} · ${c.host === undefined ? "竞技场" : c.host === 0 ? "战斗场" : "备战 " + c.host}`
-                : c.units
-                  ? `${c.units} 个能量`
-                  : "",
-              fallbackLabel: `卡牌 #${c.print}`,
-            }))
-          : prompt.options.map((opt) => {
-              const refStr = String(opt);
-              const trailingIdx = Number(refStr.split("-").at(-1));
-              let resolvedPrint: number | null = null;
-              if (Number.isSafeInteger(trailingIdx) && trailingIdx >= 0) {
-                if (prompt.zone === "discard") {
-                  resolvedPrint = selfPlayer.discard[trailingIdx] ?? null;
-                } else if (prompt.zone === "bench") {
-                  const mon = selfPlayer.bench[trailingIdx];
-                  resolvedPrint = mon && !("faceDown" in mon) ? mon.print : null;
-                }
-              }
-              return {
-                searchRef: refStr,
-                print: resolvedPrint,
-                fallbackLabel: `${prompt.zone === "discard" ? "弃牌区" : "备战区"} #${trailingIdx + 1}`,
-              };
-            });
-
-    const sourcePrint = promptMeta?.sourcePrint;
-    const sourceName = sourcePrint ? catalog[sourcePrint]?.name : undefined;
-
-    if (["look_top", "look_lost", "look_discard"].includes(prompt.filterDesc ?? "")) {
-      return (
-        <LookTopPromptModal
-          prompt={prompt}
-          sourceName={sourceName}
-          candidates={candidates}
-          catalog={catalog}
-          isMobile={isMobile}
-          dialogRef={dialogRef}
-          selectedStrings={selectedStrings}
-          peekButton={peekButton}
-          onSelectRef={maxAllowed === 1 ? (ref) => setSelectedStrings([ref]) : toggleRef}
-          onZoomCard={setZoomCard}
-          onSubmitDecision={onSubmitDecision}
-        />
-      );
-    }
-
-    return (
-      <CardSearchPromptModal
-        prompt={prompt}
-        sourceName={sourceName}
-        selfPlayer={selfPlayer}
-        catalog={catalog}
-        isMobile={isMobile}
-        dialogRef={dialogRef}
-        search={search}
-        category={category}
-        selectedStrings={selectedStrings}
-        candidates={candidates}
-        peekButton={peekButton}
-        onChangeSearch={setSearch}
-        onChangeCategory={setCategory}
-        onToggleRef={toggleRef}
-        onZoomCard={setZoomCard}
-        onSubmitDecision={onSubmitDecision}
-      />
-    );
-  }
-
+  if (prompt.kind === "select_cards")
+    return renderSelectCardsPrompt({
+      prompt,
+      seat,
+      envelope,
+      catalog,
+      setZoomCard,
+      isMobile,
+      peekButton,
+      onSubmitDecision,
+      state,
+    });
   // 3. Copy Attack Modal (Mew ex "基因侵入")
   if (
     prompt.kind === "resolve" &&
@@ -258,16 +139,7 @@ export function BattlePromptModals({
       peekButton={peekButton}
       onChangeSelectedNumbers={setSelectedNumbers}
       onChangeAllocations={setAllocations}
-      onMoveOrderItem={(index, delta) => {
-        const target = index + delta;
-        if (target < 0 || target >= orderedOptions.length) return;
-        setOrderedOptions((prev) => {
-          const next = [...prev];
-          const [item] = next.splice(index, 1);
-          next.splice(target, 0, item!);
-          return next;
-        });
-      }}
+      onMoveOrderItem={moveOrderItem}
       onZoomCard={setZoomCard}
       onSubmitDecision={onSubmitDecision}
     />

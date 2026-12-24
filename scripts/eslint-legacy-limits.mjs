@@ -40,10 +40,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     complexity: 38,
     maxLines: 601,
   },
-  "apps/web/src/components/BattlePromptModals.tsx": {
-    maxFn: 228,
-    complexity: 38,
-  },
   "apps/web/src/components/FormatPicker.tsx": {
     maxFn: 123,
   },
@@ -55,11 +51,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     maxFn: 486,
     complexity: 32,
     maxLines: 538,
-  },
-  "apps/web/src/components/battle/BattleBoardOverlays.tsx": {
-    maxFn: 629,
-    complexity: 56,
-    maxLines: 1017,
   },
   "apps/web/src/components/battle/BattleBoardZones.tsx": {
     maxFn: 224,
@@ -74,11 +65,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     maxFn: 361,
     complexity: 53,
     maxLines: 464,
-  },
-  "apps/web/src/components/battle/battleTypes.ts": {
-    complexity: 45,
-    maxLines: 837,
-    maxFn: 142,
   },
   "apps/web/src/components/battle/prompts/CardSearchPromptModal.tsx": {
     maxFn: 247,
@@ -100,18 +86,8 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     complexity: 22,
     maxLines: 427,
   },
-  "apps/web/src/hooks/useBattleInteraction.ts": {
-    maxFn: 855,
-    complexity: 73,
-    maxLines: 910,
-  },
   "apps/web/src/hooks/useBattleTimers.ts": {
     complexity: 25,
-  },
-  "apps/web/src/screens/BattleScreen.tsx": {
-    maxFn: 964,
-    complexity: 106,
-    maxLines: 1009,
   },
   "apps/web/src/screens/DeckBuilderScreen.tsx": {
     maxFn: 952,

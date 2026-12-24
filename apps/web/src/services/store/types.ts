@@ -20,8 +20,8 @@ import {
   type ClientMatchResultSummary,
   type MatchSnapshot,
 } from "../matchView";
-import { type StoreRuntime } from "./runtime";
-import { type RemoteBattle } from "./remoteBattle";
+import type { StoreRuntime } from "./runtime";
+import type { RemoteBattle } from "./remoteBattle";
 
 export type AppRoute =
   | "login"
