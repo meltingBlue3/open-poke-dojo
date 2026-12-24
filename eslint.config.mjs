@@ -2,6 +2,11 @@ import path from "node:path";
 import js from "@eslint/js";
 import globals from "globals";
 import tseslint from "typescript-eslint";
+import {
+  CODE_HEALTH_DEFAULTS,
+  LEGACY_COMPLEXITY_LIMITS,
+  LEGACY_HARDCODED_UI_FILES,
+} from "./scripts/eslint-legacy-limits.mjs";
 
 // The engine has one dependency boundary: local modules inside its own source tree.
 // Check resolved relative paths as well as package names and re-exports.
@@ -31,6 +36,7 @@ const localModules = {
     return { ImportDeclaration: check, ExportNamedDeclaration: check, ExportAllDeclaration: check };
   },
 };
+
 // Zero-Emoji guardrail (ADR-0008): reject Unicode Emoji in authored UI source files.
 const EMOJI_RE =
   /(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}\u{1F300}-\u{1F9FF}\u{1FA00}-\u{1FAFF}\u2600-\u26FF\u2700-\u27BF]|\uFE0F)/gu;
@@ -56,6 +62,70 @@ const noEmoji = {
     };
   },
 };
+
+// UI anti-hardcoding guardrail (M0): prevent card-specific slot IDs, gameplay IDs,
+// or card-specific prompt reasons from leaking into UI presentation code.
+const CARD_ID_LITERAL_RE = /^(?:[EF]\d{4}|[PY]\d{2,5}(?:\.\d+)?)$/u;
+const FORBIDDEN_UI_CARD_REASONS = new Set(["discard_prize", "reveal_prize", "burst_energy_target"]);
+const noHardcodedCardLogic = {
+  meta: { type: "problem", schema: [] },
+  create(context) {
+    function inspectString(node, value) {
+      if (CARD_ID_LITERAL_RE.test(value)) {
+        context.report({
+          node,
+          message: `Hardcoded card/slot identifier "${value}" is forbidden in UI source. Drive UI from protocol/catalog metadata instead.`,
+        });
+      } else if (FORBIDDEN_UI_CARD_REASONS.has(value)) {
+        context.report({
+          node,
+          message: `Card-specific prompt reason "${value}" is forbidden in UI source. Use generic prompt presentation fields instead.`,
+        });
+      } else if (value.includes("精神拥抱")) {
+        context.report({
+          node,
+          message:
+            'Card-specific ability name "精神拥抱" is forbidden in UI source. Render ability names from catalog metadata instead.',
+        });
+      }
+    }
+    return {
+      Literal(node) {
+        if (typeof node.value === "string") inspectString(node, node.value);
+      },
+      JSXText(node) {
+        if (typeof node.value === "string" && node.value.includes("精神拥抱")) {
+          inspectString(node, node.value);
+        }
+      },
+    };
+  },
+};
+
+const legacyComplexityOverrides = Object.entries(LEGACY_COMPLEXITY_LIMITS).map(
+  ([file, limits]) => ({
+    files: [file],
+    rules: {
+      ...(limits.maxLines
+        ? {
+            "max-lines": [
+              "error",
+              { max: limits.maxLines, skipBlankLines: true, skipComments: true },
+            ],
+          }
+        : {}),
+      ...(limits.maxFn
+        ? {
+            "max-lines-per-function": [
+              "error",
+              { max: limits.maxFn, skipBlankLines: true, skipComments: true, IIFEs: true },
+            ],
+          }
+        : {}),
+      ...(limits.complexity ? { complexity: ["error", limits.complexity] } : {}),
+    },
+  }),
+);
 
 export default tseslint.config(
   {
@@ -102,10 +172,49 @@ export default tseslint.config(
     },
   },
   {
+    // Code-health size & complexity guardrail (M0 ratchet).
+    files: [
+      "packages/*/src/**/*.{ts,tsx}",
+      "apps/*/src/**/*.{ts,tsx}",
+      "tools/*/src/**/*.{ts,tsx}",
+    ],
+    rules: {
+      "max-lines": [
+        "error",
+        { max: CODE_HEALTH_DEFAULTS.maxLines, skipBlankLines: true, skipComments: true },
+      ],
+      "max-lines-per-function": [
+        "error",
+        {
+          max: CODE_HEALTH_DEFAULTS.maxFn,
+          skipBlankLines: true,
+          skipComments: true,
+          IIFEs: true,
+        },
+      ],
+      complexity: ["error", CODE_HEALTH_DEFAULTS.complexity],
+    },
+  },
+  ...legacyComplexityOverrides,
+  {
     files: ["apps/web/src/**/*.{ts,tsx}", "packages/ui/src/**/*.{ts,tsx}"],
-    plugins: { dojo: { rules: { "no-emoji": noEmoji } } },
+    plugins: {
+      dojo: {
+        rules: {
+          "no-emoji": noEmoji,
+          "no-hardcoded-card-logic": noHardcodedCardLogic,
+        },
+      },
+    },
     rules: {
       "dojo/no-emoji": "error",
+      "dojo/no-hardcoded-card-logic": "error",
+    },
+  },
+  {
+    files: LEGACY_HARDCODED_UI_FILES,
+    rules: {
+      "dojo/no-hardcoded-card-logic": "off",
     },
   },
   {
