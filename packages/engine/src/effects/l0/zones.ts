@@ -238,12 +238,14 @@ export abstract class ZoneMutation extends MutationCore {
 
   selectBlindHandCard(index: number, count: number) {
     const f = this.s.stack.at(-1)!;
-    const indices = [...(f.blindSelected ?? []), index];
+    const selected =
+      f.stepState?.kind === "shuffle_opponent_hand_cards" ? f.stepState.blindSelected : undefined;
+    const indices = [...(selected ?? []), index];
     if (indices.length < Math.min(count, this.s.players[other(this.s.current)].hand.length)) {
-      f.blindSelected = indices;
+      f.stepState = { kind: "shuffle_opponent_hand_cards", blindSelected: indices };
       return;
     }
-    delete f.blindSelected;
+    delete f.stepState;
     this.inspectOpponentCards(indices);
   }
 
@@ -252,7 +254,10 @@ export abstract class ZoneMutation extends MutationCore {
       hand = s.players[other(s.current)].hand;
     s.random = shuffle(s.random, "blind-hand-choice", hand.length);
     const positions = s.random.records.at(-1)!.result as number[];
-    s.stack.at(-1)!.inspectedCards = indices.map((i) => hand[positions[i]!]!);
+    s.stack.at(-1)!.stepState = {
+      kind: "shuffle_opponent_hand_cards",
+      inspectedCards: indices.map((i) => hand[positions[i]!]!),
+    };
   }
 
   shuffleInspectedCards() {
@@ -260,11 +265,13 @@ export abstract class ZoneMutation extends MutationCore {
       seat = other(s.current),
       p = s.players[seat],
       f = s.stack.at(-1)!;
-    const cards = f.inspectedCards!;
+    const cards =
+      f.stepState?.kind === "shuffle_opponent_hand_cards" ? f.stepState.inspectedCards : undefined;
+    if (!cards) throw Error("missing inspected cards");
     if (cards.some((id) => !p.hand.includes(id))) throw Error("inspected card left hand");
     p.hand = p.hand.filter((id) => !cards.includes(id));
     p.deck.push(...cards);
-    delete f.inspectedCards;
+    delete f.stepState;
     this.shuffleDeck(seat);
     return cards.length;
   }
@@ -275,7 +282,10 @@ export abstract class ZoneMutation extends MutationCore {
     // A face-down position must not identify a known card just put into the hand.
     s.random = shuffle(s.random, "blind-hand-choice", hand.length);
     const positions = s.random.records.at(-1)!.result as number[];
-    s.stack.at(-1)!.inspected = hand[positions[index]!]!;
+    s.stack.at(-1)!.stepState = {
+      kind: "shuffle_opponent_hand_card",
+      inspected: hand[positions[index]!]!,
+    };
   }
 
   shuffleInspected() {
@@ -283,10 +293,11 @@ export abstract class ZoneMutation extends MutationCore {
       seat = other(s.current),
       p = s.players[seat],
       f = s.stack.at(-1)!;
-    const index = p.hand.indexOf(f.inspected!);
+    if (f.stepState?.kind !== "shuffle_opponent_hand_card") throw Error("missing inspected card");
+    const index = p.hand.indexOf(f.stepState.inspected);
     if (index < 0) throw Error("inspected card left hand");
     p.deck.push(...p.hand.splice(index, 1));
-    delete f.inspected;
+    delete f.stepState;
     this.shuffleDeck(seat);
   }
 }

@@ -201,11 +201,13 @@ export abstract class MutationCore {
 
   expandStep(nodes: EffectNode[]) {
     const f = this.s.stack.at(-1)!;
+    delete f.stepState;
     f.nodes.splice(f.stepIndex, 1, ...clone(nodes));
   }
 
   complete(result: StepResult) {
     const f = this.s.stack.at(-1)!;
+    delete f.stepState;
     f.locals.push(result);
     f.stepIndex++;
     f.actor = f.controller;

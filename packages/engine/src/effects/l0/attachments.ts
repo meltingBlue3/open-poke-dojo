@@ -202,16 +202,15 @@ export abstract class AttachmentMutation extends BoardMutation {
   }
 
   selectMovingEnergy(card: CardInstanceId) {
-    this.s.stack.at(-1)!.movingEnergy = card;
+    this.s.stack.at(-1)!.stepState = { kind: "move_basic_energy", movingEnergy: card };
   }
 
   moveBasicEnergy(target: number, attribute?: EnergyAttributeCode) {
     const s = this.s,
       f = s.stack.at(-1)!,
       hosts = board(s.players[f.controller]);
-    const choice = movableBasicEnergy(s, f.controller, attribute).find(
-      (a) => a.card === f.movingEnergy,
-    );
+    const card = f.stepState?.kind === "move_basic_energy" ? f.stepState.movingEnergy : undefined;
+    const choice = movableBasicEnergy(s, f.controller, attribute).find((a) => a.card === card);
     if (!choice || !hosts[target] || choice.host === target)
       throw Error("invalid basic energy move");
     const from = hosts[choice.host]!,
@@ -222,7 +221,7 @@ export abstract class AttachmentMutation extends BoardMutation {
     );
     s.modifiers = s.modifiers.filter((x) => x.sourceCardId !== choice.card);
     this.bind(choice.card, to, "attachment");
-    delete f.movingEnergy;
+    delete f.stepState;
     return { selectedCards: [choice.card], selectedTargets: [from.id, to.id] };
   }
 

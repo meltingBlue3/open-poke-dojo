@@ -1,13 +1,9 @@
 import type { Mutation } from "./mutate.js";
+import { getEffectHandler, type RegisteredEffectNode } from "./handlers/registry.js";
 import { checkpoint } from "../checkpoints/knockout.js";
 import { endTurn } from "../lifecycle/turn.js";
 import { isHandCost, other } from "../domain/content.js";
-import {
-  movableBasicEnergy,
-  effectEnergyHosts,
-  fieldCards,
-  opponentEnergyIndices,
-} from "../choices/filters.js";
+import { effectEnergyHosts, fieldCards, opponentEnergyIndices } from "../choices/filters.js";
 import { hit } from "../lifecycle/attack.js";
 import { attacks, queryEffectiveBenchLimit } from "../modifiers/index.js";
 import { effectPrompt, owner } from "../choices/effect.js";
@@ -114,6 +110,11 @@ export function resolve(m: Mutation, answer?: Decision) {
     ) {
       m.pushFrame(nodes, f.sourceCards, "parent", target, remaining);
     }
+    const handler = getEffectHandler(n.kind);
+    if (handler) {
+      handler.execute({ m, s, frame: f, seat, prompt, answer: d, result, child }, n);
+      continue;
+    }
     switch (n.kind) {
       case "discard_all_self_energy": {
         const host = p.active!;
@@ -122,21 +123,6 @@ export function resolve(m: Mutation, answer?: Decision) {
           .map((a) => a.card);
         m.removeBoardEnergy(cards, false);
         m.complete(result(cards.length));
-        break;
-      }
-      case "heal_bench": {
-        if (d?.kind === "select_cards")
-          m.healBench(d.cards.map((ref) => Number(ref.split("-").at(-1))));
-        m.complete(result(d?.kind === "select_cards" ? d.cards.length : 0));
-        break;
-      }
-      case "discard_prize_attach_energy": {
-        if (d?.kind === "choose_option") {
-          const hasTarget = m.markBurstPrize(d.option);
-          if (hasTarget) break;
-        } else if (d?.kind === "select_target")
-          m.finishBurstPrize(Number(d.target.split("-").at(-1)));
-        m.complete(result(1));
         break;
       }
       case "select_attack_resource": {
@@ -163,16 +149,6 @@ export function resolve(m: Mutation, answer?: Decision) {
         }
         break;
       }
-      case "move_basic_energy":
-        if (d?.kind === "select_cards") {
-          const card = movableBasicEnergy(s, seat, n.attribute)[
-            prompt!.options.indexOf(d.cards[0]!)
-          ]!.card;
-          m.selectMovingEnergy(card);
-        } else if (d?.kind === "select_target") {
-          m.complete(result(1, m.moveBasicEnergy(Number(d.target.split("-").at(-1)), n.attribute)));
-        } else m.complete(result(0));
-        break;
       case "additional_discard":
         m.expandStep(
           d?.kind === "choose_option" && d.option === 1
@@ -369,23 +345,6 @@ export function resolve(m: Mutation, answer?: Decision) {
             selectedCards: cards,
           }),
         );
-        break;
-      }
-      case "shuffle_opponent_hand_cards": {
-        if (!prompt) m.complete(result(0));
-        else if (d?.kind === "choose_option" && !f.inspectedCards)
-          m.selectBlindHandCard(d.option, n.count);
-        else if (d?.kind === "select_cards") m.complete(result(m.shuffleInspectedCards()));
-        else throw Error("blind hand selection required");
-        break;
-      }
-      case "shuffle_opponent_hand_card": {
-        if (!prompt) m.complete(result(0));
-        else if (d?.kind === "choose_option") m.inspectOpponent(d.option);
-        else {
-          m.shuffleInspected();
-          m.complete(result(1));
-        }
         break;
       }
       case "attach_deck_energy": {
@@ -836,7 +795,8 @@ export function resolve(m: Mutation, answer?: Decision) {
         m.complete(result(m.dispose(n.destination ?? "discard")));
         break;
       default:
-        n satisfies never;
+        // Registered effects already dispatched above; all other kinds are exhaustive here.
+        n satisfies RegisteredEffectNode;
         throw new Unresolved("unknown effect");
     }
   }

@@ -187,9 +187,9 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     maxLines: 404,
   },
   "packages/engine/src/choices/effect.ts": {
-    maxFn: 901,
-    complexity: 225,
-    maxLines: 986,
+    maxFn: 787,
+    complexity: 212,
+    maxLines: 854,
   },
   "packages/engine/src/choices/filters.ts": {
     complexity: 34,
@@ -206,9 +206,9 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     maxLines: 427,
   },
   "packages/engine/src/effects/interpreter.ts": {
-    maxFn: 795,
-    complexity: 338,
-    maxLines: 840,
+    maxFn: 758,
+    complexity: 312,
+    maxLines: 799,
   },
   "packages/engine/src/invariants/advanced.ts": {
     maxFn: 521,
@@ -218,7 +218,7 @@ export const LEGACY_COMPLEXITY_LIMITS = {
   "packages/engine/src/invariants/checks.ts": {
     complexity: 210,
     maxFn: 689,
-    maxLines: 872,
+    maxLines: 831,
   },
   "packages/engine/src/legality/queries.ts": {
     maxFn: 389,

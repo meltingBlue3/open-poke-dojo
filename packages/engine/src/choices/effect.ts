@@ -7,8 +7,10 @@ import {
 import { canBenchBasic, hasRuleBox, isBasic, other, type SeatId } from "../domain/content.js";
 import type { MatchState, PlayerPrompt, Decision } from "../state/model.js";
 import type { Side } from "../resolution/frame.js";
+import { getEffectHandler } from "../effects/handlers/registry.js";
+import { targetPrompt } from "./target.js";
+export { targetPrompt } from "./target.js";
 import {
-  movableBasicEnergy,
   returnEligible,
   benchMatches,
   additionalDiscardChoices,
@@ -25,26 +27,6 @@ import {
 import { fitsCardSelection } from "./selection.js";
 import { board, definition, evolvesFrom, handRefs, pokemon, top } from "../state/queries.js";
 export const owner = (seat: SeatId, side: Side) => (side === "self" ? seat : other(seat));
-export function targetPrompt(
-  s: MatchState,
-  seat: SeatId,
-  generation: number,
-  targetSeat: SeatId,
-  reason: string,
-  damagedOnly = false,
-): PlayerPrompt {
-  return {
-    seat,
-    generation,
-    kind: "select_target",
-    max: 1,
-    reason,
-    targetSeat,
-    options: board(s.players[targetSeat]).flatMap((e, i) =>
-      damagedOnly && !e.damageCounters ? [] : [seat + "-" + generation + "-" + i],
-    ),
-  };
-}
 export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | null {
   const f = s.stack.at(-1)!,
     n = f.nodes[f.stepIndex]!,
@@ -58,43 +40,10 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
         : seat;
   const generation = s.observerPromptSeq[actor] + Number(issuing);
   const base = { generation, seat: actor, max: 1 };
+  const handler = getEffectHandler(n.kind);
+  if (handler) return handler.prompt?.({ s, frame: f, seat, issuing, generation, base }, n) ?? null;
   const indices = (length: number) => Array.from({ length }, (_, i) => i);
   switch (n.kind) {
-    case "heal_bench": {
-      const count = Math.min(p.bench.length, n.count);
-      if (!count) return null;
-      const candidates = p.bench.map((host, i) => ({
-        searchRef: ["bench", seat, generation, i].join("-"),
-        print: s.instances[top(host)]!.printId,
-        owner: seat,
-        host: i + 1,
-      }));
-      return {
-        ...base,
-        kind: "select_cards",
-        zone: "bench",
-        filterDesc: "heal_bench",
-        candidates,
-        options: candidates.map((x) => x.searchRef),
-        min: count,
-        exact: count,
-        max: count,
-      };
-    }
-    case "discard_prize_attach_energy": {
-      if (f.burstPrize) {
-        const card = definition(s, f.burstPrize);
-        const prompt = targetPrompt(s, seat, generation, seat, "burst_energy_target");
-        prompt.options = prompt.options.filter((_, i) =>
-          canAttachEnergy(s, board(p)[i]!, card, "discard"),
-        );
-        return prompt.options.length ? prompt : null;
-      }
-      const options = p.prizes.filter((x) => x.card).map((x) => x.slot);
-      return options.length
-        ? { ...base, kind: "choose_option", reason: "discard_prize", options }
-        : null;
-    }
     case "select_attack_resource": {
       if (n.mode === "reveal_prize") {
         const options = p.prizes.filter((x) => x.card && !x.faceUp).map((x) => x.slot);
@@ -149,33 +98,6 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
         max: count,
         exact: count,
         options: refs,
-      };
-    }
-    case "move_basic_energy": {
-      const eligible = movableBasicEnergy(s, seat, n.attribute);
-      if (!eligible.length) return null;
-      if (f.movingEnergy) {
-        const source = eligible.find((e) => e.card === f.movingEnergy);
-        if (!source) return null;
-        const prompt = targetPrompt(s, seat, generation, seat, "energy_move_target");
-        return { ...prompt, options: prompt.options.filter((_, i) => i !== source.host) };
-      }
-      const candidates = eligible.map((a, i) => ({
-        searchRef: ["move-energy", seat, generation, i].join("-"),
-        print: s.instances[a.card]!.printId,
-        owner: seat,
-        host: a.host,
-      }));
-      return {
-        ...base,
-        kind: "select_cards",
-        zone: "attachment",
-        filterDesc: n.kind,
-        exact: 1,
-        min: 1,
-        max: 1,
-        candidates,
-        options: candidates.map((c) => c.searchRef),
       };
     }
     case "lock_attack": {
@@ -437,60 +359,6 @@ export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | nul
         uniqueEntities: true,
         candidates,
         options,
-      };
-    }
-    case "shuffle_opponent_hand_cards": {
-      const hand = s.players[other(seat)].hand;
-      if (!hand.length) return null;
-      const count = Math.min(n.count, hand.length);
-      const selected = f.inspectedCards;
-      if (!selected)
-        return {
-          ...base,
-          kind: "choose_option",
-          reason: "blind_hand",
-          options: indices(hand.length).filter((i) => !f.blindSelected?.includes(i)),
-        };
-      const refs = Array.from(
-        { length: selected.length },
-        (_, i) => "blind-" + seat + "-" + generation + "-" + i,
-      );
-      return {
-        ...base,
-        kind: "select_cards",
-        zone: "hand",
-        filterDesc: "inspect_opponent",
-        min: count,
-        max: count,
-        exact: count,
-        uniqueEntities: true,
-        options: refs,
-        candidates: selected.map((id, i) => ({
-          searchRef: refs[i]!,
-          print: s.instances[id]!.printId,
-        })),
-      };
-    }
-    case "shuffle_opponent_hand_card": {
-      const hand = s.players[other(seat)].hand;
-      if (!hand.length) return null;
-      if (!f.inspected)
-        return {
-          ...base,
-          kind: "choose_option",
-          reason: "blind_hand",
-          options: indices(hand.length),
-        };
-      const searchRef = "inspect-" + seat + "-" + generation;
-      return {
-        ...base,
-        kind: "select_cards",
-        zone: "hand",
-        filterDesc: "inspect_opponent",
-        min: 1,
-        exact: 1,
-        options: [searchRef],
-        candidates: [{ searchRef, print: s.instances[f.inspected]!.printId }],
       };
     }
     case "attach_deck_energy": {

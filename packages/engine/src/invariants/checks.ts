@@ -1,8 +1,4 @@
-import {
-  movableBasicEnergy,
-  evolutionFromDeckEligible,
-  matchesFilter,
-} from "../choices/filters.js";
+import { evolutionFromDeckEligible, matchesFilter } from "../choices/filters.js";
 import type { FormLayer, AttachmentRecord } from "../state/model.js";
 import { intent, stateDigest, digest } from "../state/evidence.js";
 import { canAttachEnergy, overflows } from "../modifiers/index.js";
@@ -12,6 +8,7 @@ import { isBasic, isHandCost, seats, other, validateDeck } from "../domain/conte
 import { victory } from "../checkpoints/victory.js";
 import { instanceId, manifest } from "../effects/mutate.js";
 import type { ResolutionFrame } from "../resolution/frame.js";
+import { validateStepState } from "../effects/handlers/registry.js";
 import { canonical, type MatchState } from "../state/model.js";
 import { board, definition, remainingHP } from "../state/queries.js";
 import { promptFor, allowed } from "../legality/queries.js";
@@ -19,46 +16,8 @@ import { consume, type RandomState } from "../random/index.js";
 import { project } from "../visibility/projector.js";
 import { energyAttribute, effectEnergyHosts, effectEnergyMatch } from "../choices/filters.js";
 function validPrivateSelection(s: MatchState, f: ResolutionFrame) {
+  if (!validateStepState(s, f)) return false;
   const n = f.nodes[f.stepIndex];
-  if (
-    f.burstPrize &&
-    (n?.kind !== "discard_prize_attach_energy" ||
-      !s.players[f.controller].prizes.some((x) => x.faceUp && x.card === f.burstPrize) ||
-      definition(s, f.burstPrize).category !== "energy")
-  )
-    return false;
-  if (
-    f.inspected !== undefined &&
-    (n?.kind !== "shuffle_opponent_hand_card" ||
-      !s.players[other(f.controller)].hand.includes(f.inspected))
-  )
-    return false;
-  if (
-    f.movingEnergy &&
-    (n?.kind !== "move_basic_energy" ||
-      !movableBasicEnergy(s, f.controller, n.attribute).some((a) => a.card === f.movingEnergy))
-  )
-    return false;
-  if (f.blindSelected || f.inspectedCards) {
-    if (n?.kind !== "shuffle_opponent_hand_cards" || (f.blindSelected && f.inspectedCards))
-      return false;
-    const hand = s.players[other(f.controller)].hand;
-    const count = Math.min(n.count, hand.length);
-    if (
-      f.blindSelected &&
-      (f.blindSelected.length >= count ||
-        new Set(f.blindSelected).size !== f.blindSelected.length ||
-        f.blindSelected.some((i) => !Number.isInteger(i) || i < 0 || i >= hand.length))
-    )
-      return false;
-    if (
-      f.inspectedCards &&
-      (f.inspectedCards.length !== count ||
-        new Set(f.inspectedCards).size !== count ||
-        f.inspectedCards.some((id) => !hand.includes(id)))
-    )
-      return false;
-  }
   if (!f.pendingEnergy) return true;
   const { cards, next } = f.pendingEnergy;
   const p = s.players[f.controller];

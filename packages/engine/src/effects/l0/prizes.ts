@@ -140,7 +140,7 @@ export abstract class PrizeMutation extends CombatMutation {
     item.faceUp = true;
     this.reveal([card]);
     const f = s.stack.at(-1)!;
-    f.burstPrize = card;
+    f.stepState = { kind: "discard_prize_attach_energy", burstPrize: card };
     if (board(p).some((host) => canAttachEnergy(s, host, definition(s, card), "discard")))
       return true;
     this.finishBurstPrize();
@@ -150,8 +150,10 @@ export abstract class PrizeMutation extends CombatMutation {
   finishBurstPrize(target?: number) {
     const s = this.s,
       p = s.players[s.current],
-      card = s.stack.at(-1)!.burstPrize!;
-    delete s.stack.at(-1)!.burstPrize;
+      f = s.stack.at(-1)!;
+    if (f.stepState?.kind !== "discard_prize_attach_energy") throw Error("missing burst prize");
+    const card = f.stepState.burstPrize;
+    delete f.stepState;
     const slot = p.prizes.find((x) => x.card === card)!;
     s.events.push({ type: "prizeDiscarded", seat: s.current, slot: slot.slot, card });
     slot.card = null;

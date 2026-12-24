@@ -46,7 +46,8 @@ export type EffectNode =
       mode: "reveal_prize" | "discard_hand_energy" | "lost_board_energy";
       attribute: EnergyAttributeCode;
     }
-  | { kind: "discard_prize_attach_energy" | "discard_all_self_energy" }
+  | { kind: "discard_prize_attach_energy" }
+  | { kind: "discard_all_self_energy" }
   | { kind: "heal_bench"; count: number }
   | { kind: "attach_hand_energy" | "capture_search" }
   | { kind: "force_tails" | "discard_energy" }
@@ -144,7 +145,8 @@ export type EffectNode =
       filter?: "supporter" | "item" | "trainer";
       remainderDestination?: "bottom" | "deck_shuffle" | "lost_zone" | "discard";
     }
-  | { kind: "discard_source" | "shuffle_source" | "shuffle_opponent_hand_card" }
+  | { kind: "discard_source" | "shuffle_source" }
+  | { kind: "shuffle_opponent_hand_card" }
   | {
       kind: "attach_deck_energy";
       max: number;
@@ -261,6 +263,15 @@ export interface StepResult {
   selectedTargets?: InPlayEntityId[];
   paidCards?: CardInstanceId[];
 }
+export type StepState =
+  | { kind: "discard_prize_attach_energy"; burstPrize: CardInstanceId }
+  | { kind: "move_basic_energy"; movingEnergy: CardInstanceId }
+  | { kind: "shuffle_opponent_hand_card"; inspected: CardInstanceId }
+  | {
+      kind: "shuffle_opponent_hand_cards";
+      blindSelected?: number[];
+      inspectedCards?: CardInstanceId[];
+    };
 export interface ResolutionFrame {
   frameId: string;
   parentFrameId: string | null;
@@ -276,11 +287,7 @@ export interface ResolutionFrame {
   disposedSources: { card: CardInstanceId; destination: "discard" | "lost_zone" }[];
   returnTarget: "M" | "A4" | "A6" | "parent" | "Z" | "checkpoint";
   pendingEnergy?: { cards: CardInstanceId[]; next: number };
-  movingEnergy?: CardInstanceId;
-  burstPrize?: CardInstanceId;
-  inspected?: CardInstanceId;
-  inspectedCards?: CardInstanceId[];
-  blindSelected?: number[];
+  stepState?: StepState;
   evolution?: { targets: InPlayEntityId[]; choices: (CardInstanceId | null)[] };
   transfer?: { from: InPlayEntityId; to?: InPlayEntityId };
   iterationTarget?: InPlayEntityId;
