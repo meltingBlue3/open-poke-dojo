@@ -76,6 +76,7 @@ export function command(
     case "assemble":
     case "use_stadium":
     case "discard_self":
+    case "recover_discard":
     case "trainer":
     case "play":
     case "attach":

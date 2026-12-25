@@ -1,0 +1,66 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P887",
+      "printId": 13099,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "067/177",
+      "slotText": {
+        "E2264": "造成自己场上「汇流」宝可梦数量×30点伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P887",
+        "definitionId": "P887.v1",
+        "name": "多龙巴鲁托",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage2",
+        "hp": 150,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 0,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2264",
+            "name": "汇流突袭",
+            "cost": [5],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 30,
+              "expr": {
+                "kind": "board_count",
+                "side": "self",
+                "zone": "board",
+                "predicate": {
+                  "kind": "hasTrait",
+                  "value": "fusion_strike"
+                }
+              }
+            }
+          },
+          {
+            "id": "D0988",
+            "name": "高速攻击",
+            "cost": [5, 11],
+            "damage": 120
+          }
+        ],
+        "evolvesFrom": "多龙奇",
+        "ruleTags": ["fusion_strike"]
+      }
+    }
+  ]
+}

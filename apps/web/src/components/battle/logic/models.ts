@@ -26,6 +26,8 @@ export type BoardInteractionMode =
       actions: Action[];
     };
 
+export type ZoneInspectorState = { title: string; prints: number[]; ownDiscard?: true };
+
 export type BattlePlayerView = BattleViewEnvelope["view"]["players"]["A"];
 
 export function asLiveEntity(

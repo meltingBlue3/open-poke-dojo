@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P616",
+      "printId": 13079,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "008/177"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P616",
+        "definitionId": "P616.v1",
+        "name": "小嘴蜗",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 70,
+        "attribute": 1,
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 3,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "D0965",
+            "name": "喷吐光束",
+            "cost": [1],
+            "damage": 20
+          }
+        ],
+        "ruleTags": ["fusion_strike"]
+      }
+    }
+  ]
+}

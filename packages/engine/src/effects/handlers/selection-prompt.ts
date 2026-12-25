@@ -1,4 +1,5 @@
 import type { CardDefinition } from "../../domain/content.js";
+import { matchesCardPredicate } from "../../domain/predicate.js";
 import { queryEffectiveBenchLimit } from "../../modifiers/index.js";
 import { canBenchBasic, hasRuleBox, isBasic, other } from "../../domain/content.js";
 import type { CardInstanceId } from "../../domain/identity.js";
@@ -75,8 +76,9 @@ function matchesBenchBasic(
   );
 }
 function matchesSearch(s: MatchState, id: CardInstanceId, n: NodeOf<"search_deck">) {
-  if (!n.filter) return true;
   const card = definition(s, id);
+  if (n.predicate && !matchesCardPredicate(card, n.predicate)) return false;
+  if (!n.filter) return true;
   if (n.filter === "bench_named")
     return card.category === "pokemon" && card.stage !== "vunion" && card.name === n.name;
   if (n.filter === "basic_pokemon_or_energy")
@@ -102,8 +104,13 @@ function eligible(
   groups: (string | undefined)[] | undefined,
   i: number,
 ) {
-  if (n.kind === "look_top" && n.filter)
-    return matchesFilter(definition(s, id), n.filter, s.config.rules.toolsAreItems);
+  if (n.kind === "look_top") {
+    const card = definition(s, id);
+    return (
+      (!n.filter || matchesFilter(card, n.filter, s.config.rules.toolsAreItems)) &&
+      (!n.predicate || matchesCardPredicate(card, n.predicate))
+    );
+  }
   if (n.kind === "pay_discard_cost" || n.kind === "pay_lost_zone_cost")
     return (
       !f.sourceCards.includes(id) &&
@@ -120,7 +127,8 @@ function eligible(
       f.sourceCards[0],
       f.locals.flatMap((x) => x.paidCards ?? []),
     );
-  if (groups) return groups[i] !== undefined;
+  if (groups)
+    return groups[i] !== undefined && (n.kind !== "search_deck" || matchesSearch(s, id, n));
 
   return n.kind !== "search_deck" || matchesSearch(s, id, n);
 }
@@ -134,25 +142,30 @@ type SelectionData = ReturnType<typeof selectionData>;
 function searchBounds(
   { s, seat }: EffectPromptContext,
   n: NodeOf<"search_deck">,
-  { pool, groups, distinct, options }: SelectionData,
+  { pool, refs, groups, distinct, options }: SelectionData,
 ) {
   const p = s.players[seat];
+  const eligibleGroups = groups
+    ? new Set(groups.filter((g, i) => g && options.includes(refs[i]!)))
+    : undefined;
   let max = n.buckets
-    ? new Set(groups!.filter(Boolean)).size
+    ? eligibleGroups!.size
     : Math.min(
         n.secondPlayersFirstTurnMax && s.first !== seat && p.personalTurns === 1
           ? n.secondPlayersFirstTurnMax
           : n.max,
         pool.length,
       );
-  if (distinct) max = Math.min(max, new Set(groups!.filter(Boolean)).size);
+  if (distinct) max = Math.min(max, eligibleGroups!.size);
+  if (n.predicate) max = Math.min(max, options.length);
   if (n.filter === "bench_basic" || n.filter === "bench_named")
     max = Math.min(
       max,
       options.length,
       Math.max(0, queryEffectiveBenchLimit(s, seat) - p.bench.length),
     );
-  const min = n.allowZero || n.filter || n.buckets ? 0 : n.upTo ? Math.min(1, max) : max;
+  const min =
+    n.allowZero || n.filter || n.buckets || n.predicate ? 0 : n.upTo ? Math.min(1, max) : max;
   return { min, max };
 }
 function selectionBounds(ctx: EffectPromptContext, n: SelectionNode, data: SelectionData) {
@@ -163,8 +176,8 @@ function selectionBounds(ctx: EffectPromptContext, n: SelectionNode, data: Selec
   switch (n.kind) {
     case "look_top":
       if (!pool.length) return null;
-      max = Math.min(n.pickCount ?? 1, pool.length);
-      min = n.filter ? 0 : max;
+      max = Math.min(n.pickCount ?? 1, n.predicate ? options.length : pool.length);
+      min = n.filter || n.predicate || n.discardAndDraw ? 0 : max;
       break;
     case "pay_discard_cost":
     case "pay_lost_zone_cost":
@@ -200,6 +213,8 @@ function selectionBounds(ctx: EffectPromptContext, n: SelectionNode, data: Selec
   return { min, max };
 }
 function describeSelection(n: SelectionNode) {
+  if (n.kind === "search_deck" && n.destination === "deck_top") return "search_deck_top";
+  if (n.kind === "look_top" && n.discardAndDraw) return "look_choose_discard_draw";
   const filter = n.kind === "search_deck" ? n.filter : undefined,
     buckets = n.kind === "search_deck" ? n.buckets : undefined;
   return n.kind === "pay_lost_zone_cost"

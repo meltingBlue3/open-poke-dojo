@@ -1,0 +1,52 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1136",
+      "printId": 13126,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "152/177",
+      "text": "这张卡牌，可以从2个效果中选择1个使用。\n\n◆选择自己的最多3张手牌，放于弃牌区。（必须至少选择1张。）然后，从牌库上方抽取卡牌，直到自己的手牌变为5张为止。\n\n◆选择对手备战区的1只「宝可梦V」，将其与战斗宝可梦互换。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1136",
+        "definitionId": "T0118",
+        "name": "莎莉娜",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "choose_one",
+            "onlyAvailable": true,
+            "branches": [
+              [
+                {
+                  "kind": "discard_hand_cards",
+                  "min": 1,
+                  "max": 3
+                },
+                {
+                  "kind": "draw_cards",
+                  "count": {
+                    "untilHand": 5
+                  }
+                }
+              ],
+              [
+                {
+                  "kind": "switch_active",
+                  "side": "opponent",
+                  "target": "bench",
+                  "benchTraits": ["V", "VMAX", "VSTAR", "V-UNION"]
+                }
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

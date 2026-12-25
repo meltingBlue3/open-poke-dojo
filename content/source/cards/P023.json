@@ -1,0 +1,54 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P023",
+      "printId": 13106,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "078/177",
+      "slotText": {
+        "E1371": "抛掷1次硬币如果为正面，则选择对手战斗宝可梦身上附着的1个能量，放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P023",
+        "definitionId": "P023.v1",
+        "name": "阿柏蛇",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 70,
+        "attribute": 7,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1371",
+            "name": "酸液炸弹",
+            "cost": [7, 7],
+            "damage": 30,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  {
+                    "kind": "discard_opponent_energy",
+                    "count": 1
+                  }
+                ],
+                "tails": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

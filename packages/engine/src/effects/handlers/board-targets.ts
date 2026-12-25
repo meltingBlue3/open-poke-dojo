@@ -1,7 +1,7 @@
 import { other } from "../../domain/content.js";
 import type { PlayerPrompt } from "../../state/model.js";
 import { returnEligible, benchMatches, fieldCards } from "../../choices/filters.js";
-import { board, definition, pokemon, top } from "../../state/queries.js";
+import { board, definition, isSourceHost, pokemon, top } from "../../state/queries.js";
 import {
   defineHandler,
   type NodeOf,
@@ -252,9 +252,11 @@ export const boardTargetsHandlers = [
     execute({ m, s, frame: f, seat, result }, n) {
       const p = s.players[seat];
       const target =
-        f.iterationTarget ??
-        s.stack.flatMap((frame) => frame.locals).findLast((x) => x.selectedTargets)
-          ?.selectedTargets?.[0];
+        n.target === "source"
+          ? board(p).find((e) => isSourceHost(e, f.sourceCards[0]))?.id
+          : (f.iterationTarget ??
+            s.stack.flatMap((frame) => frame.locals).findLast((x) => x.selectedTargets)
+              ?.selectedTargets?.[0]);
       const a = board(p).some((e) => e.id === target) ? seat : other(seat);
       const e = board(s.players[a]).find((x) => x.id === target);
       const count = e ? m.placeCounters(a, e, n.count) : 0;

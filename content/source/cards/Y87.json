@@ -13,6 +13,13 @@
       "setCode": "CSV1C",
       "collectorNumber": "111/127",
       "text": "选择自己弃牌区中最多2张支援者，在给对手看过之后，放回牌库并重洗牌库。"
+    },
+    {
+      "gameplayId": "Y87",
+      "printId": 13119,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "115/177",
+      "text": "选择自己弃牌区中最多2张支援者，在给对手看过之后，放回牌库并重洗牌库。"
     }
   ],
   "revisions": [

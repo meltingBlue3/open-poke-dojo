@@ -1,0 +1,46 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y871",
+      "printId": 13128,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "166/177",
+      "text": "双方玩家，每次在自己的回合有1次机会，可选择自己牌库中的1张【雷】或【龙】属性的【基础】宝可梦，放于备战区。并重洗牌库。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y871",
+        "name": "风暴山脉",
+        "category": "trainer",
+        "definitionId": "T0663",
+        "subtype": "stadium",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "search_deck",
+            "filter": "bench_basic",
+            "max": 1,
+            "predicate": {
+              "kind": "any",
+              "predicates": [
+                {
+                  "kind": "attribute",
+                  "value": 4
+                },
+                {
+                  "kind": "attribute",
+                  "value": 10
+                }
+              ]
+            }
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
+      }
+    }
+  ]
+}

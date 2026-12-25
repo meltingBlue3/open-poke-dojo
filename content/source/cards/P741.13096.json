@@ -1,0 +1,62 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P741.13096",
+      "printId": 13096,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "064/177",
+      "slotText": {
+        "E3844": "选择自己牌库中的宝可梦和支援者各1张，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P741.13096",
+        "definitionId": "P741.13096.v1",
+        "name": "花舞鸟",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 90,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E3844",
+            "name": "混合呼唤",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "search_deck",
+                "buckets": ["pokemon", "supporter"],
+                "reveal": true
+              },
+              {
+                "kind": "shuffle_deck"
+              }
+            ]
+          },
+          {
+            "id": "D0418",
+            "name": "锐利之羽",
+            "cost": [5, 11, 11],
+            "damage": 80
+          }
+        ],
+        "ruleTags": ["fusion_strike"]
+      }
+    }
+  ]
+}

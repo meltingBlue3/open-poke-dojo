@@ -1,0 +1,55 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y864",
+      "printId": 13123,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "139/177",
+      "text": "查看对手的手牌，选择其中的「宝可梦道具」「竞技场」「特殊能量」合计最多2张，放于弃牌区。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y864",
+        "definitionId": "T0159",
+        "name": "花月",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "inspect_discard_opponent_hand",
+            "predicate": {
+              "kind": "any",
+              "predicates": [
+                {
+                  "kind": "subtype",
+                  "value": "pokemon_tool"
+                },
+                {
+                  "kind": "subtype",
+                  "value": "stadium"
+                },
+                {
+                  "kind": "all",
+                  "predicates": [
+                    {
+                      "kind": "category",
+                      "value": "energy"
+                    },
+                    {
+                      "kind": "basic",
+                      "value": false
+                    }
+                  ]
+                }
+              ]
+            },
+            "max": 2
+          }
+        ]
+      }
+    }
+  ]
+}

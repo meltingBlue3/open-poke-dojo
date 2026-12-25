@@ -29,11 +29,119 @@ const ALL_RULE_SIGNALS: readonly RuleSignalId[] = [
   "R17",
 ];
 
-/**
- * Stage 6: Build exact catalog summary across all 7 slot kinds (E/D/F/T/N/B/V),
- * trainer dual comparison counts (795 legacy vs 792 clean), energy breakdown, and R01-R17 stats.
- */
-export function buildCatalogSummary(archives: readonly NormalizedPrintArchive[]): CatalogSummary {
+function summarizeBase(archives: readonly NormalizedPrintArchive[]) {
+  const allRawNames = new Set<string>();
+  const allLooseNames = new Set<string>();
+
+  const partialWeaknessPrints: number[] = [];
+  const missingRetreatPrints: number[] = [];
+  const emptyResistanceFormulaPrints: number[] = [];
+
+  for (const arch of archives) {
+    allRawNames.add(arch.rawName);
+    allLooseNames.add(arch.looseName);
+
+    if (arch.baseFacts.weaknessPairStatus === "partial_anomaly") {
+      partialWeaknessPrints.push(arch.printId);
+    }
+    if (
+      arch.baseFacts.printedCategory === "pokemon" &&
+      arch.baseFacts.retreatMissingness !== "present" &&
+      arch.baseFacts.retreatMissingness !== "explicit_zero"
+    ) {
+      missingRetreatPrints.push(arch.printId);
+    }
+    if (arch.baseFacts.resistancePairStatus === "empty_string_formula") {
+      emptyResistanceFormulaPrints.push(arch.printId);
+    }
+  }
+  return {
+    totalRawNames: allRawNames.size,
+    totalLooseNames: allLooseNames.size,
+    baseFieldAnomalies: {
+      partialWeaknessPrints,
+      missingRetreatPrints,
+      emptyResistanceFormulaPrints,
+    },
+  };
+}
+
+function summarizeTrainers(archives: readonly NormalizedPrintArchive[]) {
+  const trainerSubtypeCounts: Record<TrainerSubtype, number> = {
+    supporter: 0,
+    item: 0,
+    pokemon_tool: 0,
+    stadium: 0,
+    unclassified: 0,
+  };
+  const trainerReclassifiedPrints: number[] = [];
+  const trainerGluedPrefixPrints: number[] = [];
+  const trainerLegacyBodyPairs = new Set<string>();
+  const trainerCleanBodyPairs = new Set<string>();
+
+  for (const arch of archives) {
+    if (arch.trainer) {
+      trainerSubtypeCounts[arch.trainer.adoptedSubtype] += 1;
+      if (arch.trainer.reclassifiedFromRaw) trainerReclassifiedPrints.push(arch.printId);
+      if (arch.trainer.hasGluedLegacyToolPrefix) trainerGluedPrefixPrints.push(arch.printId);
+      trainerLegacyBodyPairs.add(`${arch.rawName}\0${arch.trainer.legacyBodyKey}`);
+      trainerCleanBodyPairs.add(`${arch.rawName}\0${arch.trainer.cleanBodyKey}`);
+    }
+  }
+  return {
+    trainerSubtypeCounts,
+    trainerReclassifiedPrints,
+    trainerGluedPrefixPrints,
+    trainerLegacyBodyPairs: trainerLegacyBodyPairs.size,
+    trainerCleanBodyPairs: trainerCleanBodyPairs.size,
+  };
+}
+
+function summarizeSignals(archives: readonly NormalizedPrintArchive[]) {
+  const signalPrints: Record<RuleSignalId, Set<number>> = Object.fromEntries(
+    ALL_RULE_SIGNALS.map((id) => [id, new Set<number>()]),
+  ) as Record<RuleSignalId, Set<number>>;
+  const signalNames: Record<RuleSignalId, Set<string>> = Object.fromEntries(
+    ALL_RULE_SIGNALS.map((id) => [id, new Set<string>()]),
+  ) as Record<RuleSignalId, Set<string>>;
+  const unionSignalPrints = new Set<number>();
+  const unionSignalNames = new Set<string>();
+  const multiSignalPrints = new Set<number>();
+  const multiSignalNames = new Set<string>();
+
+  for (const arch of archives) {
+    if (arch.ruleSignals.length > 0) {
+      unionSignalPrints.add(arch.printId);
+      unionSignalNames.add(arch.rawName);
+      if (arch.ruleSignals.length > 1) {
+        multiSignalPrints.add(arch.printId);
+        multiSignalNames.add(arch.rawName);
+      }
+      for (const sig of arch.ruleSignals) {
+        signalPrints[sig.id].add(arch.printId);
+        signalNames[sig.id].add(arch.rawName);
+      }
+    }
+  }
+  const ruleSignalCounts = Object.fromEntries(
+    ALL_RULE_SIGNALS.map((id) => [
+      id,
+      { prints: signalPrints[id].size, names: signalNames[id].size },
+    ]),
+  ) as CatalogSummary["ruleSignalCounts"];
+
+  return {
+    ruleSignalCounts,
+    ruleSignalUnion: {
+      prints: unionSignalPrints.size,
+      names: unionSignalNames.size,
+      multiSignalPrints: multiSignalPrints.size,
+      multiSignalNames: multiSignalNames.size,
+    },
+  };
+}
+
+function summarizeSlots(archives: readonly NormalizedPrintArchive[]) {
   const slotRefs: Record<RawSlotKind, number> = { E: 0, D: 0, F: 0, T: 0, N: 0, B: 0, V: 0 };
   const catalogSets: Record<RawSlotKind, Set<string>> = {
     E: new Set(),
@@ -63,21 +171,6 @@ export function buildCatalogSummary(archives: readonly NormalizedPrintArchive[])
     V: new Set(),
   };
 
-  const allRawNames = new Set<string>();
-  const allLooseNames = new Set<string>();
-
-  const trainerSubtypeCounts: Record<TrainerSubtype, number> = {
-    supporter: 0,
-    item: 0,
-    pokemon_tool: 0,
-    stadium: 0,
-    unclassified: 0,
-  };
-  const trainerReclassifiedPrints: number[] = [];
-  const trainerGluedPrefixPrints: number[] = [];
-  const trainerLegacyBodyPairs = new Set<string>();
-  const trainerCleanBodyPairs = new Set<string>();
-
   const basicEnergyCounts = { total: 0, rawAttribute: 0, derivedByName: 0, conflict: 0 };
   const attackTextlessBreakdown = {
     numericWithCost: 0,
@@ -95,60 +188,7 @@ export function buildCatalogSummary(archives: readonly NormalizedPrintArchive[])
   };
   let attackMissingCostTotal = 0;
 
-  const signalPrints: Record<RuleSignalId, Set<number>> = Object.fromEntries(
-    ALL_RULE_SIGNALS.map((id) => [id, new Set<number>()]),
-  ) as Record<RuleSignalId, Set<number>>;
-  const signalNames: Record<RuleSignalId, Set<string>> = Object.fromEntries(
-    ALL_RULE_SIGNALS.map((id) => [id, new Set<string>()]),
-  ) as Record<RuleSignalId, Set<string>>;
-  const unionSignalPrints = new Set<number>();
-  const unionSignalNames = new Set<string>();
-  const multiSignalPrints = new Set<number>();
-  const multiSignalNames = new Set<string>();
-
-  const partialWeaknessPrints: number[] = [];
-  const missingRetreatPrints: number[] = [];
-  const emptyResistanceFormulaPrints: number[] = [];
-
   for (const arch of archives) {
-    allRawNames.add(arch.rawName);
-    allLooseNames.add(arch.looseName);
-
-    if (arch.baseFacts.weaknessPairStatus === "partial_anomaly") {
-      partialWeaknessPrints.push(arch.printId);
-    }
-    if (
-      arch.baseFacts.printedCategory === "pokemon" &&
-      arch.baseFacts.retreatMissingness !== "present" &&
-      arch.baseFacts.retreatMissingness !== "explicit_zero"
-    ) {
-      missingRetreatPrints.push(arch.printId);
-    }
-    if (arch.baseFacts.resistancePairStatus === "empty_string_formula") {
-      emptyResistanceFormulaPrints.push(arch.printId);
-    }
-
-    if (arch.trainer) {
-      trainerSubtypeCounts[arch.trainer.adoptedSubtype] += 1;
-      if (arch.trainer.reclassifiedFromRaw) trainerReclassifiedPrints.push(arch.printId);
-      if (arch.trainer.hasGluedLegacyToolPrefix) trainerGluedPrefixPrints.push(arch.printId);
-      trainerLegacyBodyPairs.add(`${arch.rawName}\0${arch.trainer.legacyBodyKey}`);
-      trainerCleanBodyPairs.add(`${arch.rawName}\0${arch.trainer.cleanBodyKey}`);
-    }
-
-    if (arch.ruleSignals.length > 0) {
-      unionSignalPrints.add(arch.printId);
-      unionSignalNames.add(arch.rawName);
-      if (arch.ruleSignals.length > 1) {
-        multiSignalPrints.add(arch.printId);
-        multiSignalNames.add(arch.rawName);
-      }
-      for (const sig of arch.ruleSignals) {
-        signalPrints[sig.id].add(arch.printId);
-        signalNames[sig.id].add(arch.rawName);
-      }
-    }
-
     for (const slot of arch.rawSlots) {
       slotRefs[slot.kind] += 1;
       catalogSets[slot.kind].add(slot.catalogSignature);
@@ -187,7 +227,6 @@ export function buildCatalogSummary(archives: readonly NormalizedPrintArchive[])
       }
     }
   }
-
   const byKind = Object.fromEntries(
     ALL_SLOT_KINDS.map((k) => [
       k,
@@ -206,41 +245,46 @@ export function buildCatalogSummary(archives: readonly NormalizedPrintArchive[])
     0,
   );
 
-  const ruleSignalCounts = Object.fromEntries(
-    ALL_RULE_SIGNALS.map((id) => [
-      id,
-      { prints: signalPrints[id].size, names: signalNames[id].size },
-    ]),
-  ) as CatalogSummary["ruleSignalCounts"];
+  return {
+    byKind,
+    totalSlotRefs,
+    totalExactCatalogPositions,
+    basicEnergyCounts,
+    attackTextlessBreakdown,
+    attackDamageBreakdown,
+    attackMissingCostTotal,
+  };
+}
 
+/**
+ * Stage 6: Build exact catalog summary across all 7 slot kinds (E/D/F/T/N/B/V),
+ * trainer dual comparison counts (795 legacy vs 792 clean), energy breakdown, and R01-R17 stats.
+ */
+export function buildCatalogSummary(archives: readonly NormalizedPrintArchive[]): CatalogSummary {
+  const {
+    byKind,
+    totalSlotRefs,
+    totalExactCatalogPositions,
+    basicEnergyCounts,
+    attackTextlessBreakdown,
+    attackDamageBreakdown,
+    attackMissingCostTotal,
+  } = summarizeSlots(archives);
+  const { totalRawNames, totalLooseNames, baseFieldAnomalies } = summarizeBase(archives);
   return {
     byKind,
     totalSlotRefs,
     totalExactCatalogPositions,
     totalPrints: archives.length,
-    totalRawNames: allRawNames.size,
-    totalLooseNames: allLooseNames.size,
-    trainerSubtypeCounts,
-    trainerReclassifiedPrints,
-    trainerGluedPrefixPrints,
-    trainerLegacyBodyPairs: trainerLegacyBodyPairs.size,
-    trainerCleanBodyPairs: trainerCleanBodyPairs.size,
+    totalRawNames,
+    totalLooseNames,
+    ...summarizeTrainers(archives),
     basicEnergyCounts,
     attackTextlessBreakdown,
     attackDamageBreakdown,
     attackMissingCostTotal,
-    ruleSignalCounts,
-    ruleSignalUnion: {
-      prints: unionSignalPrints.size,
-      names: unionSignalNames.size,
-      multiSignalPrints: multiSignalPrints.size,
-      multiSignalNames: multiSignalNames.size,
-    },
-    baseFieldAnomalies: {
-      partialWeaknessPrints,
-      missingRetreatPrints,
-      emptyResistanceFormulaPrints,
-    },
+    ...summarizeSignals(archives),
+    baseFieldAnomalies,
   };
 }
 

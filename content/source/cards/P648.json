@@ -8,6 +8,15 @@
       "slotText": {
         "E2109": "己方场上每张附着中的汇流能量提供70点基础伤害。"
       }
+    },
+    {
+      "gameplayId": "P648",
+      "printId": 13093,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "059/177",
+      "slotText": {
+        "E2109": "造成自己场上宝可梦身上附有的「汇流能量」数量×70点伤害。"
+      }
     }
   ],
   "revisions": [

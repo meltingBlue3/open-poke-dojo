@@ -40,6 +40,8 @@ export const pred = {
   hasTrait: (value: RuleTag): CardPredicate => predicate({ kind: "hasTrait", value }),
   excludeTrait: (value: RuleTag): CardPredicate => predicate({ kind: "excludeTrait", value }),
   hasRuleBox: (value = true): CardPredicate => predicate({ kind: "hasRuleBox", value }),
+  hasDamageCounters: (value = true): CardPredicate =>
+    predicate({ kind: "hasDamageCounters", value }),
   name: (value: string): CardPredicate => predicate({ kind: "name", value }),
   namePrefix: (value: string): CardPredicate => predicate({ kind: "namePrefix", value }),
   all: (...predicates: CardPredicate[]): CardPredicate => predicate({ kind: "all", predicates }),
@@ -85,11 +87,36 @@ export const expr = {
       scope: "opponent",
       ...(predicate === undefined ? {} : { predicate }),
     }),
+  zoneCards: (
+    side: Expr<"zone_cards">["side"],
+    zone: Expr<"zone_cards">["zone"],
+    predicate?: CardPredicate,
+  ): ValueExpr =>
+    expression({
+      kind: "zone_cards",
+      side,
+      zone,
+      ...(predicate === undefined ? {} : { predicate }),
+    }),
+  boardCount: (
+    side: Expr<"board_count">["side"],
+    zone: Expr<"board_count">["zone"],
+    predicate?: CardPredicate,
+  ): ValueExpr =>
+    expression({
+      kind: "board_count",
+      side,
+      zone,
+      ...(predicate === undefined ? {} : { predicate }),
+    }),
   surplusEnergy: (): ValueExpr => expression({ kind: "surplus_energy" }),
   cond: {
     opponentActiveMatches: (predicate: CardPredicate): ValueCondition =>
       condition({ kind: "opponent_active_matches", predicate }),
     ownStadium: (): ValueCondition => condition({ kind: "own_stadium" }),
+    boardMatches: (
+      spec: Omit<Extract<ValueCondition, { kind: "board_matches" }>, "kind">,
+    ): ValueCondition => condition({ ...spec, kind: "board_matches" }),
     gte: (expr: ValueExpr, min: number): ValueCondition => condition({ kind: "gte", expr, min }),
   },
 };
@@ -117,6 +144,8 @@ export const staticMod = {
     modifier({ ...spec, kind: "override_weakness" }),
   benchLimit: (spec: Mod<"bench_limit">): StaticModifierSpec =>
     modifier({ ...spec, kind: "bench_limit" }),
+  immuneConditions: (spec: Mod<"immune_conditions">): StaticModifierSpec =>
+    modifier({ ...spec, kind: "immune_conditions" }),
   toolLimit: (spec: Mod<"tool_limit">): StaticModifierSpec =>
     modifier({ ...spec, kind: "tool_limit" }),
 };

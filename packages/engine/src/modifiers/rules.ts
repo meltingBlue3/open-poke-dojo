@@ -153,16 +153,20 @@ export function damageTargets(
   if (body.damageTarget === "any_opponent") slots.unshift(0);
   return {
     slots,
-    count: Math.min(bonus?.targetCount ?? body.targetCount ?? 1, slots.length),
+    count: body.benchDamageAll
+      ? 0
+      : Math.min(bonus?.targetCount ?? body.targetCount ?? 1, slots.length),
     damage,
   };
 }
 export const actor = (s: S, t: Task) =>
-  t.kind === "switch"
-    ? t.seat
-    : t.kind === "h" || t.kind === "dream"
-      ? s.staging[0]!.owner
-      : s.current;
+  t.kind === "damage_response_order"
+    ? other(s.current)
+    : t.kind === "switch"
+      ? t.seat
+      : t.kind === "h" || t.kind === "dream"
+        ? s.staging[0]!.owner
+        : (s.stack.at(-1)?.controller ?? s.current);
 export function prizeOpportunity(s: S, id: S["staging"][number]["card"]) {
   const effect = definition(s, id).prizeEffect;
   return effect === "dream" ||
@@ -202,7 +206,7 @@ export function ensureResolved(s: S) {
   if (sources) throw new Unresolved("abilities", sources);
 }
 export const energyIndices = (s: S) =>
-  s.players[s.current].active!.attachments.flatMap((a, i) =>
+  s.players[s.stack.at(-1)?.controller ?? s.current].active!.attachments.flatMap((a, i) =>
     a.role === "basic_energy" || a.role === "special_energy" ? [i] : [],
   );
 export function options(s: S, t: Task) {

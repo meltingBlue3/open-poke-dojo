@@ -81,7 +81,7 @@ export abstract class BoardMutation extends ZoneMutation {
 
   protected evolve(e: InPlayEntityRecord, card: CardInstanceId, from: "hand" | "deck") {
     const s = this.s,
-      seat = s.current,
+      seat = this.effectSeat,
       p = s.players[seat];
     const retained = definition(s, card).preserveOnEvolution ?? [],
       before = e.conditions;
@@ -117,7 +117,7 @@ export abstract class BoardMutation extends ZoneMutation {
     if (
       e.layers.length < 2 ||
       (this.s.window === "A5" && protectedTarget(this.s, e)) ||
-      (this.isPokemonAbility() && protectsFromAbility(this.s, e, this.s.current))
+      (this.isPokemonAbility() && protectsFromAbility(this.s, e, this.effectSeat))
     )
       return;
     const s = this.s,
@@ -142,7 +142,7 @@ export abstract class BoardMutation extends ZoneMutation {
 
   selectEvolution(cards: CardInstanceId[], kind: "evolve_bench" | "evolve_from_deck") {
     const s = this.s,
-      p = s.players[s.current],
+      p = s.players[this.effectSeat],
       f = s.stack.at(-1)!;
     if (!f.stepState && kind === "evolve_bench") {
       f.stepState = {
@@ -174,7 +174,7 @@ export abstract class BoardMutation extends ZoneMutation {
 
   planEvolution(index: number) {
     const s = this.s,
-      p = s.players[s.current],
+      p = s.players[this.effectSeat],
       f = s.stack.at(-1)!;
     f.stepState = { kind: "evolve_from_deck", targets: [board(p)[index]!.id], choices: [] };
   }
@@ -322,13 +322,13 @@ export abstract class BoardMutation extends ZoneMutation {
 
   returnBench() {
     const s = this.s,
-      p = s.players[s.current],
+      p = s.players[this.effectSeat],
       e = p.bench.shift();
     if (e) p.hand.push(...e.layers.flatMap((l) => l.cards), ...e.attachments.map((a) => a.card));
   }
 
   returnOpponent() {
-    const p = this.s.players[other(this.s.current)],
+    const p = this.s.players[other(this.effectSeat)],
       e = p.active!;
     if (this.s.window === "A5" && protectedTarget(this.s, e)) return;
     p.hand.push(...e.layers.flatMap((l) => l.cards), ...e.attachments.map((a) => a.card));
@@ -337,7 +337,7 @@ export abstract class BoardMutation extends ZoneMutation {
 
   returnSourceWithAttachments() {
     const s = this.s,
-      seat = s.current,
+      seat = this.effectSeat,
       p = s.players[seat],
       e = p.active;
     if (!e) return 0;

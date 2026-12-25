@@ -1,0 +1,30 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1150",
+      "printId": 13120,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "116/177",
+      "text": "查看自己牌库上方1张卡牌，将那张卡牌加入手牌。或者，将那张卡牌放于弃牌区，从自己牌库上方抽取1张卡牌。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1150",
+        "definitionId": "T0330",
+        "name": "健行鞋",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "look_top",
+            "count": 1,
+            "discardAndDraw": true
+          }
+        ]
+      }
+    }
+  ]
+}

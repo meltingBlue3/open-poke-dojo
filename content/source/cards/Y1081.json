@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1081",
+      "printId": 13125,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "146/177",
+      "text": "在这个回合，自己的【斗】宝可梦所使用的招式，给对手战斗宝可梦造成的伤害「+30」。\n\n在自己的回合，如果将2张自己的手牌（除「查克洛」外）放于弃牌区的话，则将这张「查克洛」从弃牌区，在给对手看过之后，加入手牌。（这个效果，不包含在自己的回合可以使用的支援者的张数内。）"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1081",
+        "definitionId": "T0070",
+        "name": "查克洛",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "modifier",
+            "side": "self",
+            "modifier": {
+              "kind": "damage_out",
+              "scope": "seat",
+              "value": 30,
+              "filter": {
+                "pokemonType": 6,
+                "opponentActiveOnly": true
+              },
+              "duration": "until_end_of_own_turn"
+            }
+          }
+        ],
+        "discardRecovery": {
+          "discardCost": 2,
+          "excludeSameName": true
+        }
+      }
+    }
+  ]
+}

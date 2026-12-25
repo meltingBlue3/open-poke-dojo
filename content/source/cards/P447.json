@@ -1,0 +1,39 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P447",
+      "printId": 13103,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "073/177"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P447",
+        "definitionId": "P447.v1",
+        "name": "利欧路",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 60,
+        "attribute": 6,
+        "weakness": {
+          "attribute": 5,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "D1110",
+            "name": "踢倒",
+            "cost": [6, 6],
+            "damage": 50
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -4,7 +4,12 @@ import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { CardFace, UiIcon, type CardPresentation } from "@open-poke-dojo/ui";
 import { buildHudFromProjectedEntity, type BattleCatalog } from "../../../utils/battleHud";
 import { presentationReason } from "../presentation";
-import { promptSubtitle, REASON_LABELS, resolveTargetLabel } from "./promptShared";
+import {
+  fallbackOptionLabel,
+  promptSubtitle,
+  REASON_LABELS,
+  resolveTargetLabel,
+} from "./promptShared";
 
 export interface GenericPromptModalProps {
   prompt: PlayerPrompt;
@@ -448,7 +453,7 @@ export function GenericPromptModal({
                                   ? "不发动 / 保持原状"
                                   : String(opt) === "reroll"
                                     ? "发动重掷"
-                                    : `选项 ${idx + 1}（${String(opt)}）`)}
+                                    : fallbackOptionLabel(prompt.kind, opt, idx))}
               </button>
             ))}
           </div>

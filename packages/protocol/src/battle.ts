@@ -71,6 +71,7 @@ export const ActionSchema: z.ZodType<Action, z.ZodTypeDef, unknown> = z
     action("ability", { target: n, slot: Id, attachment: n.optional() }),
     action("assemble", { group: Id, parts: n.array() }),
     action("discard_self", { target: n }),
+    action("recover_discard", { index: n }),
     action("trainer", { cards: Id.array().min(1) }),
     action("pass", {}),
     action("attack", { attack: Id }),

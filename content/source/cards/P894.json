@@ -1,0 +1,58 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P894",
+      "printId": 13092,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "051/177",
+      "slotText": {
+        "E0863": "将附着于这只宝可梦身上的所有【雷】能量放于弃牌区，给对手的2只备战宝可梦，也各造成40点伤害。[备战宝可梦不计算弱点、抗性。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P894",
+        "definitionId": "P894.v1",
+        "name": "雷吉艾勒奇",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 120,
+        "attribute": 4,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "D1018",
+            "name": "劈啪作响",
+            "cost": [11],
+            "damage": 20
+          },
+          {
+            "id": "E0863",
+            "name": "兆级电光",
+            "cost": [4, 4, 11],
+            "damage": 120,
+            "benchDamage": 40,
+            "targetCount": 2,
+            "preDamageEffect": [
+              {
+                "kind": "discard_attached_energy",
+                "attribute": 4,
+                "target": "source",
+                "count": "all"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

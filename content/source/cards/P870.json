@@ -1,0 +1,80 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P870",
+      "printId": 13105,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "076/177",
+      "slotText": {
+        "E2098": "如果对手的战斗宝可梦是「宝可梦V」的话，则追加造成50点伤害。这个招式的伤害不计算弱点。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P870",
+        "definitionId": "P870.v1",
+        "name": "列阵兵",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 100,
+        "attribute": 6,
+        "weakness": {
+          "attribute": 5,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2098",
+            "name": "斗志头锤",
+            "cost": [6],
+            "damage": 10,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "opponent_active_matches",
+                "predicate": {
+                  "kind": "any",
+                  "predicates": [
+                    {
+                      "kind": "hasTrait",
+                      "value": "V"
+                    },
+                    {
+                      "kind": "hasTrait",
+                      "value": "VMAX"
+                    },
+                    {
+                      "kind": "hasTrait",
+                      "value": "VSTAR"
+                    },
+                    {
+                      "kind": "hasTrait",
+                      "value": "V-UNION"
+                    }
+                  ]
+                }
+              },
+              "then": {
+                "kind": "const",
+                "value": 50
+              }
+            },
+            "ignoreWeakness": true
+          },
+          {
+            "id": "D1113",
+            "name": "喷射头击",
+            "cost": [6, 11, 11],
+            "damage": 80
+          }
+        ]
+      }
+    }
+  ]
+}

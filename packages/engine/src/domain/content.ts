@@ -81,12 +81,17 @@ export interface AttackSlotDefinition {
     per: number;
   };
   altCostIfOpponentTrait?: { trait: RuleTag; cost: Energy[] };
+  alternateCost?: { when: "moved_to_active_this_turn"; cost: Energy[] };
+  /** Damage adds per adopted Heads before the first Tails (no fixed count). */
+  coinDamageUntilTails?: { per: number };
   ignoreResistance?: boolean;
   minLostZone?: number;
   copyOpponentAttack?: boolean;
   copyOwnBenchAttack?: RuleTag;
   requiresSupporter?: string;
   benchDamage?: number;
+  /** Apply benchDamage to every matching opponent Benched entity without selecting targets. */
+  benchDamageAll?: boolean;
   extraEnergyBenchDamage?: {
     cost: Energy[];
     damage: number;
@@ -109,6 +114,8 @@ export interface AttackSlotDefinition {
   damageBonus?: LegacyDamageBonus;
   preDamageSwitch?: "self" | "opponent";
   preDamageEffect?: EffectNode[];
+  /** Add per unit of the named pre-damage step's actual completed count to base damage. */
+  preDamageCount?: { step: number; per: number };
   requiresBench?: boolean;
   rpsDamage?: boolean;
   firstTurn?: boolean;
@@ -126,6 +133,7 @@ export interface AttackSlotDefinition {
 }
 export type CardDefinition = GameplayCard & {
   staticModifiers?: StaticModifierSpec[];
+  discardRecovery?: { discardCost: number; excludeSameName?: boolean };
   definitionId: CardDefinitionId;
   name: string;
   ruleTags?: RuleTag[];
@@ -151,6 +159,8 @@ export type CardDefinition = GameplayCard & {
   setup?: "second" | "active" | "ban" | "optional";
   prizeEffect?: "bonus" | "coin" | "dream";
   survivalTool?: boolean;
+  /** A6 responses whose controller is the damaged host's owner. */
+  onActiveAttackDamage?: EffectNode[];
   boomerang?: boolean;
   forest?: boolean;
   burnLock?: boolean;

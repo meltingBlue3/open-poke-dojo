@@ -123,3 +123,30 @@ GX 复活的同时附能采用 `bench_from_discard` 的 `exact: true`（实际�
 - `prizeOrEnergyDamage` 在伤害计算中按选择结果计数。无反面奖赏可翻时仍造成基础伤害；已经公开的卡面持续向双方及观战者展示。选择场上能量放逐时按实际卡牌张数计，不按供能单位计；已选择的能量对本次伤害的修正仍然生效。见[日版砰头小丑对应裁定](https://www.pokemon-card.com/rules/faq/search.php?freeword=ズガドーン)。
 - `discard_prize_attach_energy` 不进入领取奖赏的触发窗口。卡牌若为能量且能附着，先选择自己场上的合法宿主。计算“已获得的奖赏卡张数”以初始设置数减去当前剩余数为准。见[日版复仇爆破裁定](https://www.pokemon-card.com/rules/faq/details.php?id=8372)。
 - `search_deck` 未设置 `allowZero` 的无条件 `upTo` 检索在牌库非空时必须选至少一张，所选卡牌不公开，除非指定 `reveal`。古月鸟V的伤害在弃置附着能量前计算；选择备战目标时不计算弱点抗性。见[日版古月鸟V对应裁定](https://www.pokemon-card.com/rules/faq/search.php?freeword=ウッウV)与[结算回归](../../packages/test-utils/test/prize-and-energy-attacks.test.ts)。
+
+## M5.1a：CSVE1C2 批次
+
+`cn-multi-7.5-m5.1a` 仅新增[共梦下练习档](../../content/source/formats/07-era-csve1c2-practice.json)，不改旧六个赛制。对本地 SQLite 按主商品码 CSVE1C2 只读取全 51 行，按 printId 排序并使用冻结工具的七列 UTF-8 投影；SHA-256 为 `51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad`。36 张宝可梦、14 张训练家和 1 张特殊能量共 80 个槽；10 个 `featureFlag="1"` 均核对原始特性段，20 个 `abilityText="none"` 均为无文本直伤槽，不当作规则文字。这里的来源快照不是已确认的整库导入收据。
+
+按[逐卡分类账与原语清单](../reference/csve1c2-m51a.md)审查未准入卡。两种花舞鸟、多龙梅西亚和多龙奇均按实际印刷核对；同 yoren 但数值或规则不同的不得覆盖旧定义。共用基本能量另按商品关联核对 CSVH1C 印刷 12651–12658（独立八行七列摘要 `65bc50c6e55b742d1abd5a79635bee9f7cc02516d7fcac818b3727b0dd6ff62e`），不计入 51 行。需要复核原件时用 `OPD_M51A_SOURCE_SQLITE` 指向本地只读源，运行[来源测试](../../tools/card-content/test/m51a-source.test.ts)。
+
+两套新预组是本项目编制的练习卡表，不是官方原封卡组。执行 `pnpm card-content play --input artifacts/packages/cn-multi-7.5-m5.1a.json --a csve1c2-fusion --b csve1c2-lightning` 会交换座位，各自完赛并验证回放。
+
+### M5.1b-1：共梦下首批通用原语
+
+在同一只读来源及独立练习档内，M5.1b-1 完整建模 17 张印刷，解除原有两条未决组合。该版本中有 40 张 CSVE1C2 印刷正式准入，11 张待补，参见上方分类账。两个练习预组重新编排，未进入预组的已审印刷继续通过明确的印刷例外纳入练习档；已有六个赛制不变。
+
+- `zone_cards` 与 `board_count` 按指定一方、区域和谓词计实体卡或场上宝可梦；`attached_energy_units` 的 `opponent_board` 统计对方全场有效能量单位。`hasDamageCounters` 查询当前在场实体的受伤状态。
+- `immune_conditions` 按声明的异常状态种类保护，非整种类免疫。按当前有效供给属性、实际弃置实体能量卡数量计伤；`place_counter` 可绑定特性来源。先攻首回合招式豁免继续复用 `firstTurn`。
+- 分桶检索一次选定、统一公开并入手，之后整体重洗；`search_deck` 与 `look_top` 可应用组合 `CardPredicate`。弃手牌由指定一方自己选择，私有选项不泄露。
+- `return_hand` 后的抽牌宣告检查考虑前一效果归还手牌后的可用牌库，避免空库但有手牌的合法组合被误杀。其余缺口保持待补，不因卡文有近似旧节点而放行。
+
+### M5.1b-2：完整准入与检视、触发、费用编制
+
+CSVE1C2 的 51 张主商品印刷现全部正式准入；8 张关联的基本能量不计入 51，历史六档不扩池。逐印刷身份与 G01–G20 见[批次核查表](../reference/csve1c2-m51a.md)。不要由同名印刷推算费用或弱抗。
+
+- 区分“看牌”“公开”“入手”：检索后置顶用 `search_deck.destination: "deck_top"` 与 `reveal`，先洗余牌再放回所选牌；健行鞋用 `look_top.discardAndDraw` 先私看再选，不提前宣告分支。花月只公开实际弃置的卡，其余对方手牌不向旁观者公开。
+- 对顶部批量附能用 `lookTop`、`hostZone`、`hostPredicate` 与 `remainderDestination: "deck_shuffle"`，不把未选牌加入手牌。坚毅铁镐使用公开顶牌路由，任意牌均须展示，仅基本斗能量须附至备战。日文[同卡官方问答](https://www.pokemon-card.com/rules/faq/search.php?freeword=ガッツのつるはし)明确空牌库或无备战均不能使用；这条跨地区裁定只限制宣告，不能把合法附能改为可选。
+- `alternateCost` 检查移动过的实体而不是卡名；`coinDamageUntilTails` 以首次反面停止，正面数用于实际 A4 招式伤害。道具的 `onActiveAttackDamage` 只对战斗场实际受到的正数招式伤害触发，弃手由卡文指定的一方决定。[简中商品说明](https://www.pokemon.cn/tcg/product/15512.html)确认触发前提；[日文道具裁定](https://www.pokemon-card.com/rules/faq/search.php?freeword=れいかいのお面)说明先处理招式的其余效果，再处理已触发的道具效果。
+- 弃牌区的 `discardRecovery` 与手牌打出支援者是两种动作。前者按定义另付排除同名的费用并公开回手，不消耗支援者限额。莎莉娜用 `choose_one.onlyAvailable` 过滤不可执行的分支；弃 1–3 张后抽至 5，不要求牌库非空。真实莎莉娜与火狐狸进化线按正式档结算。
+- 仅在分支入口可预判时使用 `onlyAvailable`：弃手、检视对手手牌弃置、换位、移除场上卡、从公开弃牌区取卡（不依赖尚未支付的费用），或以上入口的组合。未支持的入口由 Schema 拒绝；后继步骤允许无额外变化，例如弃后手牌已满五张。

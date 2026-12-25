@@ -1,0 +1,58 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P334",
+      "printId": 13111,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "089/177",
+      "slotText": {
+        "F0062": "在自己的回合可以使用1次。选择自己牌库中的1张支援者，给对手查看。将剩余的牌库重洗，并将选择的卡牌放回牌库上方。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P334",
+        "definitionId": "P334.v1",
+        "name": "七夕青鸟",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage1",
+        "hp": 90,
+        "attribute": 10,
+        "retreat": 0,
+        "weakness": null,
+        "resistance": null,
+        "abilities": [
+          {
+            "id": "F0062",
+            "name": "诱惑音调",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "search_deck",
+                  "max": 1,
+                  "filter": "supporter",
+                  "reveal": true,
+                  "destination": "deck_top"
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D1003",
+            "name": "滑翔",
+            "cost": [3, 8],
+            "damage": 60
+          }
+        ],
+        "evolvesFrom": "青绵鸟"
+      }
+    }
+  ]
+}

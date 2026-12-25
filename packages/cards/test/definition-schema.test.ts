@@ -39,8 +39,14 @@ const basic = { kind: "basic", value: true } as const;
 const one = { kind: "const", value: 1 } as const;
 type Cases<T extends { kind: string }> = { [K in T["kind"]]: T & { kind: K } };
 
-test("the schema covers the registered effect kinds except the four engine-owned continuations", () => {
-  const internal = ["select_attack_resource", "attach_hand_energy", "capture_search", "pause"];
+test("the schema covers the registered effect kinds except engine-owned continuations", () => {
+  const internal = [
+    "discard_recovery",
+    "select_attack_resource",
+    "attach_hand_energy",
+    "capture_search",
+    "pause",
+  ];
   expect(internal.every((k) => EFFECT_NODE_KINDS.some((actual) => actual === k))).toBe(true);
   expect([...packageEffectKinds].sort()).toEqual(
     EFFECT_NODE_KINDS.filter((k) => !internal.includes(k)).sort(),
@@ -98,10 +104,12 @@ test("authored rule vocabularies accept the engine tuples without independent sc
 test("all predicate leaves and combinators round-trip", () => {
   const cases = {
     category: { kind: "category", value: "energy" },
+    subtype: { kind: "subtype", value: "pokemon_tool" },
     basic,
     stage: { kind: "stage", value: "stage1" },
     attribute: { kind: "attribute", value: 5 },
     hasRuleBox: { kind: "hasRuleBox", value: false },
+    hasDamageCounters: { kind: "hasDamageCounters", value: true },
     hasTrait: { kind: "hasTrait", value: "GX" },
     excludeTrait: { kind: "excludeTrait", value: "GX" },
     name: { kind: "name", value: "Host" },
@@ -117,6 +125,7 @@ test("all numeric expressions and conditions round-trip without lost fields", ()
   const conditions = {
     opponent_active_matches: { kind: "opponent_active_matches", predicate: basic },
     own_stadium: { kind: "own_stadium" },
+    board_matches: { kind: "board_matches", side: "self", zone: "bench", predicate: basic, min: 1 },
     gte: { kind: "gte", expr: one, min: 1 },
   } satisfies Cases<ValueCondition>;
   const cases = {
@@ -131,6 +140,8 @@ test("all numeric expressions and conditions round-trip without lost fields", ()
     taken_prizes: { kind: "taken_prizes", scope: "opponent" },
     hand_cards: { kind: "hand_cards", scope: "opponent", predicate: basic },
     surplus_energy: { kind: "surplus_energy" },
+    zone_cards: { kind: "zone_cards", side: "self", zone: "discard", predicate: basic },
+    board_count: { kind: "board_count", side: "opponent", zone: "board", predicate: basic },
   } satisfies Cases<ValueExpr>;
   for (const item of [
     ...Object.values(cases),
@@ -139,7 +150,7 @@ test("all numeric expressions and conditions round-trip without lost fields", ()
     expect(valueExpr.parse(item)).toEqual(item);
 });
 
-test("all eleven static modifiers round-trip with predicates and optional fields", () => {
+test("all static modifiers round-trip with predicates and optional fields", () => {
   const cases = {
     damage_out: {
       kind: "damage_out",
@@ -182,6 +193,7 @@ test("all eleven static modifiers round-trip with predicates and optional fields
       requiresOwnBoardMatch: basic,
     },
     tool_limit: { kind: "tool_limit", scope: "self", limit: 3 },
+    immune_conditions: { kind: "immune_conditions", scope: "self", conditions: ["paralysis"] },
   } satisfies Cases<StaticModifierSpec>;
   for (const item of Object.values(cases)) expect(staticModifier.parse(item)).toEqual(item);
 });

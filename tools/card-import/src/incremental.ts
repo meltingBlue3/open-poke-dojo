@@ -1,12 +1,13 @@
-import { sameCoverage, isReferenceSnapshot } from "./scope.js";
-import { cleanSinglePrint } from "./cleaning.js";
-import { applyDecisionsToPrint, buildReviewIssues, decisionDigest } from "./decisions.js";
-import { isDeepStrictEqual } from "node:util";
 import {
-  buildReverseDependencies,
-  dependencyDifferences,
-  sameDependencies,
-} from "./dependencies.js";
+  classifyMembership,
+  initialReasons,
+  classifyChanges,
+  type Membership,
+} from "./incremental-classify.js";
+import { cleanSinglePrint } from "./cleaning.js";
+import { applyDecisionsToPrint, buildReviewIssues } from "./decisions.js";
+import { isDeepStrictEqual } from "node:util";
+import { buildReverseDependencies, dependencyDifferences } from "./dependencies.js";
 import type {
   CorrectionDecision,
   Matrix09Member,
@@ -38,39 +39,7 @@ export interface EquivalenceReport {
   readonly differences: readonly string[];
 }
 
-function complete(snapshot: FrozenSourceSnapshot): boolean {
-  return (
-    snapshot.scope.scopeKind === "full_snapshot" &&
-    snapshot.scope.completeCredential &&
-    snapshot.batchBlockingErrors.length === 0 &&
-    (snapshot.scope.attestation !== undefined || isReferenceSnapshot(snapshot))
-  );
-}
-
-const displayJsonKeys = new Set(["imgUrl", "cdnImgUrl", "commodityCodeImgUrl"]);
-// Only these top-level image references are presentation fields. Invalid JSON and
-// similarly named nested fields retain byte-sensitive comparison.
-function sameRuleJson(
-  before: string | null,
-  after: string | null,
-  oldObject: Record<string, unknown> | null,
-  newObject: Record<string, unknown> | null,
-): boolean {
-  if (before === after) return true;
-  if (!oldObject || !newObject) return false;
-  const ruleFields = (o: Record<string, unknown>) =>
-    Object.entries(o).filter(([k]) => !displayJsonKeys.has(k));
-  return (
-    [...displayJsonKeys].some((k) => oldObject[k] !== newObject[k]) &&
-    isDeepStrictEqual(ruleFields(oldObject), ruleFields(newObject))
-  );
-}
-
-/**
- * Compute set-level & layered diff between a previous confirmed PipelineResult and a new snapshot,
- * including reverse-dependency propagation (Spec 13 App 5 §2-§3).
- */
-export function planAndExecuteIncremental(params: {
+type IncrementalParams = {
   readonly previous: Pick<
     PipelineResult,
     "snapshot" | "archives" | "archiveById" | "matrix09Check" | "reverseDependencies"
@@ -80,128 +49,21 @@ export function planAndExecuteIncremental(params: {
   readonly historicalWithdrawnIds?: ReadonlySet<number>;
   readonly rulesOrDictionaryChanged?: boolean;
   readonly slotMembers?: Readonly<Record<string, Matrix09Member>>;
-}): {
-  readonly archives: readonly NormalizedPrintArchive[];
-  readonly changes: IncrementalChangeSet;
-  readonly issues: readonly ReviewIssue[];
-  readonly reverseDependencies: readonly ReverseDependencyEdge[];
-} {
-  const { previous, nextSnapshot, decisions, historicalWithdrawnIds, rulesOrDictionaryChanged } =
-    params;
-
-  const prevIds = new Set(previous.snapshot.records.map((r) => r.printId));
-  const nextIds = new Set(nextSnapshot.records.map((r) => r.printId));
-  const sameDomain = sameCoverage(previous.snapshot.scope, nextSnapshot.scope);
-  const scopeComplete = sameDomain && complete(previous.snapshot) && complete(nextSnapshot);
-  const addedPrintIds: number[] = [];
-  const reappearedPrintIds: number[] = [];
-  const withdrawnPrintIds: number[] = [];
-  const absentUnconfirmedPrintIds: number[] = [];
-  const continuingChangedPrintIds: number[] = [];
-  const continuingUnchangedPrintIds: number[] = [];
-  const displayOnlyChangedPrintIds: number[] = [];
-
-  for (const id of nextIds) {
-    if (!prevIds.has(id)) {
-      if (historicalWithdrawnIds?.has(id)) {
-        reappearedPrintIds.push(id);
-      } else {
-        addedPrintIds.push(id);
-      }
-    }
-  }
-
-  for (const id of prevIds) {
-    if (!nextIds.has(id)) {
-      if (scopeComplete) {
-        withdrawnPrintIds.push(id);
-      } else {
-        absentUnconfirmedPrintIds.push(id);
-      }
-    }
-  }
-
-  const env = nextSnapshot.scope;
-  const prevEnv = previous.snapshot.scope;
-  const fullRebuildReasons = new Set<string>();
-  if (rulesOrDictionaryChanged) fullRebuildReasons.add("rules_or_dictionary_changed");
-  if (!scopeComplete) fullRebuildReasons.add("unconfirmed_input");
-  if (!sameDomain) fullRebuildReasons.add("environment_changed");
-  if (
-    previous.archives.length !== prevIds.size ||
-    previous.archiveById.size !== prevIds.size ||
-    previous.archives.some(
-      (a) => !prevIds.has(a.printId) || previous.archiveById.get(a.printId) !== a,
-    )
-  )
-    fullRebuildReasons.add("invalid_previous_archive_index");
-  if (
-    !sameDependencies(
-      buildReverseDependencies(previous.archives, previous.matrix09Check?.slotMembers),
-      previous.reverseDependencies,
-    )
-  )
-    fullRebuildReasons.add("invalid_previous_dependencies");
-  if (addedPrintIds.length || reappearedPrintIds.length || withdrawnPrintIds.length)
-    fullRebuildReasons.add("membership_change_unbounded_predicates");
-  for (const nextRec of nextSnapshot.records) {
-    if (!prevIds.has(nextRec.printId)) continue;
-    const prevRec = previous.snapshot.recordById.get(nextRec.printId)!;
-
-    const rulePayloadIdentical =
-      prevRec.row.name === nextRec.row.name &&
-      prevRec.row.yoren_code === nextRec.row.yoren_code &&
-      prevRec.row.card_type === nextRec.row.card_type &&
-      prevRec.row.commodity_code === nextRec.row.commodity_code &&
-      sameRuleJson(
-        prevRec.row.list_json,
-        nextRec.row.list_json,
-        prevRec.parsedList,
-        nextRec.parsedList,
-      ) &&
-      sameRuleJson(
-        prevRec.row.detail_json,
-        nextRec.row.detail_json,
-        prevRec.parsedDetail,
-        nextRec.parsedDetail,
-      ) &&
-      !decisions.some(
-        (d) =>
-          d.scope.printIds.includes(nextRec.printId) &&
-          d.precondition.fieldPath.startsWith("detail.") &&
-          displayJsonKeys.has(d.precondition.fieldPath.slice(7)) &&
-          prevRec.row.detail_json !== nextRec.row.detail_json,
-      );
-
-    const displayChanged =
-      prevRec.row.list_json !== nextRec.row.list_json ||
-      prevRec.row.detail_json !== nextRec.row.detail_json ||
-      prevRec.row.image_url !== nextRec.row.image_url ||
-      prevRec.row.cdn_image_url !== nextRec.row.cdn_image_url ||
-      prevRec.row.local_image_path !== nextRec.row.local_image_path ||
-      prevRec.row.updated_at !== nextRec.row.updated_at;
-
-    const archive = previous.archiveById.get(nextRec.printId);
-    const decisionChanged =
-      archive?.decisionInputDigest !== decisionDigest(nextRec.printId, decisions);
-    const effectiveChanged =
-      prevEnv.effectiveAt !== env.effectiveAt &&
-      decisions.some((d) => d.scope.printIds.includes(nextRec.printId));
-    if (!rulePayloadIdentical) {
-      // Without approved definition references a text / classification change can affect
-      // exclusions and aggregate predicates even on cards outside the current index.
-      fullRebuildReasons.add("source_change_unbounded_predicates");
-    }
-    if (!rulePayloadIdentical || decisionChanged || effectiveChanged || rulesOrDictionaryChanged) {
-      continuingChangedPrintIds.push(nextRec.printId);
-    } else if (displayChanged) {
-      displayOnlyChangedPrintIds.push(nextRec.printId);
-      continuingUnchangedPrintIds.push(nextRec.printId);
-    } else {
-      continuingUnchangedPrintIds.push(nextRec.printId);
-    }
-  }
-
+};
+function propagate(
+  params: IncrementalParams,
+  membership: Membership,
+  fullRebuildReasons: Set<string>,
+) {
+  const { previous, nextSnapshot } = params;
+  const {
+    nextIds,
+    addedPrintIds,
+    reappearedPrintIds,
+    withdrawnPrintIds,
+    absentUnconfirmedPrintIds,
+    continuingChangedPrintIds,
+  } = membership;
   const dirtySeeds = new Set([
     ...addedPrintIds,
     ...reappearedPrintIds,
@@ -235,6 +97,15 @@ export function planAndExecuteIncremental(params: {
   }
   if (fullRebuildReasons.size)
     for (const id of nextIds) if (!dirtySeeds.has(id)) affectedByReverseDeps.add(id);
+  return { dirtySeeds, affectedByReverseDeps, affectedReaders };
+}
+function rebuild(
+  params: IncrementalParams,
+  dirtySeeds: Set<number>,
+  affectedByReverseDeps: Set<number>,
+) {
+  const { previous, nextSnapshot, decisions } = params;
+  const env = nextSnapshot.scope;
   const archives: NormalizedPrintArchive[] = [];
   const recomputedPrintIds: number[] = [];
   const reusedPrintIds: number[] = [];
@@ -266,6 +137,36 @@ export function planAndExecuteIncremental(params: {
     }
   }
 
+  return { archives, recomputedPrintIds, reusedPrintIds };
+}
+export function planAndExecuteIncremental(params: IncrementalParams): {
+  readonly archives: readonly NormalizedPrintArchive[];
+  readonly changes: IncrementalChangeSet;
+  readonly issues: readonly ReviewIssue[];
+  readonly reverseDependencies: readonly ReverseDependencyEdge[];
+} {
+  const membership = classifyMembership(params);
+  const fullRebuildReasons = initialReasons(params, membership);
+  classifyChanges(params, membership, fullRebuildReasons);
+  const { dirtySeeds, affectedByReverseDeps, affectedReaders } = propagate(
+    params,
+    membership,
+    fullRebuildReasons,
+  );
+  const { archives, recomputedPrintIds, reusedPrintIds } = rebuild(
+    params,
+    dirtySeeds,
+    affectedByReverseDeps,
+  );
+  const {
+    addedPrintIds,
+    reappearedPrintIds,
+    withdrawnPrintIds,
+    absentUnconfirmedPrintIds,
+    continuingChangedPrintIds,
+    continuingUnchangedPrintIds,
+    displayOnlyChangedPrintIds,
+  } = membership;
   const reverseDependencies = buildReverseDependencies(archives, params.slotMembers);
   for (const edge of reverseDependencies)
     if (dirtySeeds.has(edge.sourcePrintId)) affectedReaders.push(edge);

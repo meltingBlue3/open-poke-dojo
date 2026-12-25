@@ -139,6 +139,8 @@ export type RuleEvent =
       lethal: boolean;
       maxHP: number;
       trace: DamageCalculationTrace;
+      /** Internal A4 witness for attached, effective Tools eligible to respond in A6. */
+      responseTools?: CardInstanceId[];
       remaining: number;
     }
   | { type: "prize"; knockoutId: number; seat: SeatId; slot: number; card: CardInstanceId }

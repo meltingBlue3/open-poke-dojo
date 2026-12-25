@@ -70,7 +70,14 @@ const predicateNode: z.ZodType<CardPredicate> = z.lazy(
 ) as z.ZodType<CardPredicate>;
 const predicates = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("category"), value: z.enum(CARD_CATEGORIES) }),
-  z.strictObject({ kind: z.enum(["basic", "hasRuleBox"]), value: z.boolean() }),
+  z.strictObject({
+    kind: z.literal("subtype"),
+    value: z.enum(["item", "supporter", "pokemon_tool", "stadium"]),
+  }),
+  z.strictObject({
+    kind: z.enum(["basic", "hasRuleBox", "hasDamageCounters"]),
+    value: z.boolean(),
+  }),
   z.strictObject({ kind: z.literal("stage"), value: z.enum(POKEMON_STAGES) }),
   z.strictObject({ kind: z.literal("attribute"), value: energy }),
   z.strictObject({ kind: z.enum(["hasTrait", "excludeTrait"]), value: tag }),
@@ -80,10 +87,25 @@ const predicates = z.discriminatedUnion("kind", [
 ]);
 export const cardPredicate: z.ZodType<CardPredicate> = boundedTree(predicateNode, 8, 1024);
 
+const boardConditionNode = z.strictObject({
+  kind: z.literal("board_matches"),
+  side,
+  zone: z.enum(["active", "bench", "board"]),
+  predicate: predicateNode.optional(),
+  min: natural.optional(),
+});
+export const boardCondition: z.ZodType<Extract<ValueCondition, { kind: "board_matches" }>> =
+  boundedTree(
+    boardConditionNode as z.ZodType<Extract<ValueCondition, { kind: "board_matches" }>>,
+    8,
+    1024,
+  );
+
 const expr: z.ZodType<ValueExpr> = z.lazy(() => expressions) as z.ZodType<ValueExpr>;
 const conditions = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("opponent_active_matches"), predicate: predicateNode }),
   z.strictObject({ kind: z.literal("own_stadium") }),
+  boardConditionNode,
   z.strictObject({ kind: z.literal("gte"), expr, min: integer }),
 ]);
 const expressions = z.discriminatedUnion("kind", [
@@ -93,7 +115,7 @@ const expressions = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("if"), cond: conditions, then: expr, else: expr.optional() }),
   z.strictObject({
     kind: z.literal("attached_energy_units"),
-    scope: z.enum(["self", "opponent_active", "both_active", "own_board"]),
+    scope: z.enum(["self", "opponent_active", "both_active", "own_board", "opponent_board"]),
     attribute: energy.optional(),
   }),
   z.strictObject({ kind: z.literal("attached_energy_cards"), scope: own, name: name.optional() }),
@@ -103,6 +125,18 @@ const expressions = z.discriminatedUnion("kind", [
   z.strictObject({
     kind: z.literal("hand_cards"),
     scope: z.literal("opponent"),
+    predicate: predicateNode.optional(),
+  }),
+  z.strictObject({
+    kind: z.literal("zone_cards"),
+    side: z.enum(["self", "opponent"]),
+    zone: z.enum(["hand", "deck", "discard", "lost_zone"]),
+    predicate: predicateNode.optional(),
+  }),
+  z.strictObject({
+    kind: z.literal("board_count"),
+    side: z.enum(["self", "opponent"]),
+    zone: z.enum(["active", "bench", "board"]),
     predicate: predicateNode.optional(),
   }),
   z.strictObject({ kind: z.literal("surplus_energy") }),
@@ -175,6 +209,17 @@ const modifiers = z.discriminatedUnion("kind", [
     requiresOwnBoardMatch: target,
   }),
   z.strictObject({ kind: z.literal("tool_limit"), scope: own, limit: natural.max(60), target }),
+  z.strictObject({
+    kind: z.literal("immune_conditions"),
+    scope: either,
+    conditions: z
+      .enum(CONDITION_KINDS)
+      .array()
+      .min(1)
+      .max(CONDITION_KINDS.length)
+      .refine((list) => new Set(list).size === list.length),
+    target,
+  }),
 ]);
 export const staticModifier = modifiers as z.ZodType<StaticModifierSpec>;
 export const staticModifiers = z

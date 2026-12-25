@@ -7,6 +7,30 @@ import { energyIndices } from "../modifiers/rules.js";
 import { attack, copyAttack, hit, afterCoin } from "./attack.js";
 import { endTurn } from "./turn.js";
 import { board } from "../state/queries.js";
+import type { Task } from "../resolution/progress.js";
+function resumeRps(
+  m: Mutation,
+  t: Extract<Task, { kind: "rps" }>,
+  answers: Partial<Record<SeatId, Decision>>,
+  seat: SeatId,
+) {
+  const { A, B } = answers;
+  if (A?.kind !== "rps" || B?.kind !== "rps") throw Error("missing signs");
+  const winner = m.revealSigns(t.round, A.sign, B.sign);
+  if (!winner) {
+    m.request({ ...t, round: t.round + 1 });
+    return true;
+  }
+  if (t.reward === "damage") {
+    hit(m, t.move!, winner === seat ? 120 : 60);
+    return true;
+  }
+  if (winner === seat) {
+    if (t.reward === "draw") m.draw(seat, "effect", 2);
+    else m.lock("protection");
+  }
+  return false;
+}
 export function afterEffect(m: Mutation) {
   if (m.s.progress.task || m.s.progress.interrupted) return;
   if (m.s.stack.length) return resolve(m);
@@ -16,12 +40,16 @@ export function afterEffect(m: Mutation) {
 export function resume(m: Mutation, answers: Partial<Record<SeatId, Decision>> = {}) {
   const s = m.s,
     t = m.takeTask(),
-    seat = s.current,
+    seat = s.stack.at(-1)?.controller ?? s.current,
     p = s.players[seat],
     opp = other(seat);
   const d = answers.A ?? answers.B,
     i = d?.kind === "resolve" ? d.index : 0;
   switch (t.kind) {
+    case "damage_response_order":
+      if (d?.kind !== "choose_order") throw Error("missing response order");
+      m.orderDamageResponses(d.order);
+      return finishAttack(m);
     case "designation":
       m.designate(i);
       break;
@@ -83,18 +111,9 @@ export function resume(m: Mutation, answers: Partial<Record<SeatId, Decision>> =
     case "dream":
       if (!m.prizeWindow(i, t.kind === "dream")) settle(m);
       return;
-    case "rps": {
-      const { A, B } = answers;
-      if (A?.kind !== "rps" || B?.kind !== "rps") throw Error("missing signs");
-      const winner = m.revealSigns(t.round, A.sign, B.sign);
-      if (!winner) return m.request({ ...t, round: t.round + 1 });
-      if (t.reward === "damage") return hit(m, t.move!, winner === seat ? 120 : 60);
-      if (winner === seat) {
-        if (t.reward === "draw") m.draw(seat, "effect", 2);
-        else m.lock("protection");
-      }
+    case "rps":
+      if (resumeRps(m, t, answers, seat)) return;
       break;
-    }
     case "reroll":
       if (!m.coins(!!i)) return;
       break;

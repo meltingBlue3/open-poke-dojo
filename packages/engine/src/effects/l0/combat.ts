@@ -11,6 +11,7 @@ import {
   values,
   protectsFromAbility,
   queryEffectiveMaxHP,
+  queryStaticConditionImmunity,
   suppressed,
 } from "../../modifiers/index.js";
 
@@ -63,6 +64,7 @@ export abstract class CombatMutation extends AttachmentMutation {
         damage: trace.D6,
       };
     e.damageCounters += trace.D6 / 10;
+    const responses = this.reserveDamageResponses(seat, trace.D6, e);
     if (opponent && trace.D6 > 0) this.s.attackDamaged.push(e.id);
     else if (trace.input.prevented && trace.D5)
       this.s.events.push({ type: "effectBlocked", seat, target: e.id, count: trace.D5 / 10 });
@@ -76,8 +78,40 @@ export abstract class CombatMutation extends AttachmentMutation {
         lethal,
         maxHP: queryEffectiveMaxHP(this.s, e),
         trace,
+        ...(responses.length ? { responseTools: responses } : {}),
         remaining: remainingHP(this.s, e),
       });
+  }
+
+  private reserveDamageResponses(seat: SeatId, damage: number, e: InPlayEntityRecord) {
+    const s = this.s;
+    if (seat === s.current || damage <= 0 || e !== s.players[seat].active) return [];
+    const responses = effectiveTools(s, e).flatMap((tool) =>
+      definition(s, tool.card).onActiveAttackDamage?.length ? [tool.card] : [],
+    );
+    if (responses.length) (s.progress.damageResponses ??= []).push(...responses);
+    return responses;
+  }
+
+  orderDamageResponses(order: number[]) {
+    const queue = this.s.progress.damageResponses!;
+    this.s.progress.damageResponses = order.map((i) => queue[i]!);
+  }
+
+  nextDamageResponse() {
+    const s = this.s;
+    const card = s.progress.damageResponses?.shift();
+    if (!s.progress.damageResponses?.length) delete s.progress.damageResponses;
+    if (!card) return false;
+    this.pushFrame(
+      definition(s, card).onActiveAttackDamage!,
+      [card],
+      "A7",
+      undefined,
+      undefined,
+      other(s.current),
+    );
+    return true;
   }
 
   finishDamage() {
@@ -98,7 +132,6 @@ export abstract class CombatMutation extends AttachmentMutation {
     this.s.events.push({ type: "attackDamageRecipients", targets: this.s.attackDamaged });
     this.s.attackDamaged = [];
     this.s.modifiers = this.s.modifiers.filter((m) => m.duration !== "until_attack_end");
-    this.window("A7");
   }
 
   discardTop(seat: SeatId, count: number) {
@@ -137,7 +170,7 @@ export abstract class CombatMutation extends AttachmentMutation {
         ? protectedTarget(s, e) || protection.preventAttackEffects
         : (protection.preventTrainerEffects &&
             s.staging.some((item) => item.purpose === "in_use_trainer")) ||
-          (this.isPokemonAbility() && protectsFromAbility(s, e, s.current))
+          (this.isPokemonAbility() && protectsFromAbility(s, e, this.effectSeat))
     ) {
       s.events.push({ type: "effectBlocked", seat, target: e.id, count });
       return 0;
@@ -170,20 +203,25 @@ export abstract class CombatMutation extends AttachmentMutation {
 
   moveCountersFromEach(target: InPlayEntityRecord, max: number) {
     const s = this.s,
-      seat = other(s.current);
+      seat = other(this.effectSeat);
     const blocked = !!(
       protectedTarget(s, target) ||
       (target.protections?.preventAttackEffects ??
         pokemon(s, target).protections?.preventAttackEffects)
     );
     let total = 0;
-    for (const source of board(s.players[s.current])) {
+    for (const source of board(s.players[this.effectSeat])) {
       const count = Math.min(max, source.damageCounters);
       if (!count) continue;
       source.damageCounters -= count;
       total += count;
       if (blocked)
-        s.events.push({ type: "damageCountersRemoved", seat: s.current, source: source.id, count });
+        s.events.push({
+          type: "damageCountersRemoved",
+          seat: this.effectSeat,
+          source: source.id,
+          count,
+        });
       else
         s.events.push({
           type: "damageCountersMoved",
@@ -207,17 +245,17 @@ export abstract class CombatMutation extends AttachmentMutation {
   }
 
   heal() {
-    this.s.players[this.s.current].active!.damageCounters = 0;
+    this.s.players[this.effectSeat].active!.damageCounters = 0;
   }
 
   healBench(indices: number[]) {
-    const p = this.s.players[this.s.current];
+    const p = this.s.players[this.effectSeat];
     for (const i of indices) p.bench[i]!.damageCounters = 0;
   }
 
   healTeam() {
     let healed = 0;
-    for (const e of board(this.s.players[this.s.current])) {
+    for (const e of board(this.s.players[this.effectSeat])) {
       healed += e.damageCounters;
       e.damageCounters = 0;
     }
@@ -229,9 +267,10 @@ export abstract class CombatMutation extends AttachmentMutation {
       e = s.players[seat].active!;
     if (
       pokemon(s, e).immuneConditions ||
-      (this.isPokemonAbility() && protectsFromAbility(s, e, s.current)) ||
+      queryStaticConditionImmunity(s, e, spec.kind) ||
+      (this.isPokemonAbility() && protectsFromAbility(s, e, this.effectSeat)) ||
       (s.window === "A5" &&
-        seat !== s.current &&
+        seat !== this.effectSeat &&
         (protectedTarget(s, e) ||
           e.protections?.preventAttackEffects ||
           pokemon(s, e).protections?.preventAttackEffects))
@@ -244,18 +283,18 @@ export abstract class CombatMutation extends AttachmentMutation {
         id: "condition:" + s.nextConditionSeq++,
         source: s.stack.at(-1)?.frameId ?? "rule",
       },
-      s.current,
-      s.players[s.current].personalTurns,
+      this.effectSeat,
+      s.players[this.effectSeat].personalTurns,
     );
   }
 
   clearPoison() {
-    this.s.players[this.s.current].active!.conditions.poison = null;
+    this.s.players[this.effectSeat].active!.conditions.poison = null;
   }
 
   markOpponentKnockout() {
     const s = this.s,
-      seat = other(s.current),
+      seat = other(this.effectSeat),
       e = s.players[seat].active!;
     if (
       protectedTarget(s, e) ||
@@ -269,7 +308,7 @@ export abstract class CombatMutation extends AttachmentMutation {
   }
 
   markSourceKnockout(card: CardInstanceId) {
-    const e = board(this.s.players[this.s.current]).find(
+    const e = board(this.s.players[this.effectSeat]).find(
       (host) => top(host) === card || host.attachments.some((a) => a.card === card),
     );
     if (!e) throw new Unresolved("knockout source left play");

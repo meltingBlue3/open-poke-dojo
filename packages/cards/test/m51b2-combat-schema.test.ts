@@ -1,0 +1,53 @@
+import { expect, test } from "vitest";
+import { attack } from "../src/package/schema-slots.js";
+import { definition } from "../src/package/definition.js";
+
+const move = { id: "x", name: "X", damage: 30, cost: [1, 11, 11] };
+test("G01 alternate cost and G11 coin damage parse as optional declarations", () => {
+  const alternate = { ...move, alternateCost: { when: "moved_to_active_this_turn", cost: [1] } };
+  const coin = { ...move, coinDamageUntilTails: { per: 30 } };
+  expect(attack.parse(alternate)).toEqual(alternate);
+  expect(attack.parse(coin)).toEqual(coin);
+});
+test.each([
+  { alternateCost: { when: "wrong", cost: [1] } },
+  { alternateCost: { when: "moved_to_active_this_turn", cost: [999] } },
+  {
+    alternateCost: { when: "moved_to_active_this_turn", cost: [1] },
+    altCostIfOpponentTrait: { trait: "V", cost: [1] },
+  },
+  { coinDamageUntilTails: { per: 0 } },
+  { coinDamageUntilTails: { per: 15 } },
+  { coinDamageUntilTails: { per: 20 }, failOnTails: true },
+  { coinDamageUntilTails: { per: 20 }, damageExpr: { kind: "const", value: 10 } },
+])("rejects invalid alternative or conflicting coin damage %o", (patch) => {
+  expect(attack.safeParse({ ...move, ...patch }).success).toBe(false);
+});
+const card = {
+  gameplayId: "x",
+  definitionId: "x.v1",
+  name: "X",
+  category: "trainer",
+  subtype: "pokemon_tool",
+  requires: "none",
+  effect: [],
+  onActiveAttackDamage: [{ kind: "discard_hand_cards", side: "opponent", count: 1 }],
+};
+test("G17 declares a Tool response using existing opponent hand discard", () => {
+  expect(definition.parse(card)).toEqual(card);
+  expect(definition.safeParse({ ...card, subtype: "item" }).success).toBe(false);
+  expect(
+    definition.safeParse({
+      ...card,
+      onActiveAttackDamage: [
+        { kind: "sequence", nodes: [{ kind: "draw_cards", side: "self", count: 1 }] },
+      ],
+    }).success,
+  ).toBe(true);
+  expect(
+    definition.safeParse({
+      ...card,
+      onActiveAttackDamage: [{ kind: "discard_hand_cards", side: "opponent", count: 0 }],
+    }).success,
+  ).toBe(false);
+});

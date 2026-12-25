@@ -1,0 +1,60 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P886.13098",
+      "printId": 13098,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "066/177",
+      "slotText": {
+        "E1955": "将这只宝可梦与备战宝可梦互换。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P886.13098",
+        "definitionId": "P886.13098.v1",
+        "name": "多龙奇",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage1",
+        "hp": 90,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "D0987",
+            "name": "幽魂射击",
+            "cost": [5],
+            "damage": 20
+          },
+          {
+            "id": "E1955",
+            "name": "急速折返",
+            "cost": [5, 11],
+            "damage": 30,
+            "a5Effect": [
+              {
+                "kind": "switch_active",
+                "side": "self",
+                "target": "active"
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "多龙梅西亚",
+        "ruleTags": ["fusion_strike"]
+      }
+    }
+  ]
+}

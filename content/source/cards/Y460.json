@@ -5,6 +5,13 @@
       "printId": 21849,
       "setCode": "30thDC",
       "collectorNumber": "LIG"
+    },
+    {
+      "gameplayId": "Y460",
+      "printId": 12654,
+      "setCode": "CSVH1C",
+      "collectorNumber": "LIG",
+      "productAliases": ["CSVE1C1", "CSVE1C2", "CSVH2C"]
     }
   ],
   "revisions": [

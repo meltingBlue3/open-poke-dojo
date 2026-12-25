@@ -1,0 +1,72 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1183",
+      "printId": 13107,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "079/177",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E2172": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。",
+        "E1958": "对手选择对手自己的2张手牌，放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1183",
+        "definitionId": "Y1183.v1",
+        "name": "阿柏怪ex",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage1",
+        "hp": 270,
+        "attribute": 7,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2172",
+            "name": "束缚",
+            "cost": [7, 7],
+            "damage": 70,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_retreat",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "E1958",
+            "name": "恐吓獠牙",
+            "cost": [7, 7, 7],
+            "damage": 150,
+            "a5Effect": [
+              {
+                "kind": "discard_hand_cards",
+                "side": "opponent",
+                "count": 2
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "阿柏蛇",
+        "ruleTags": ["ex"],
+        "prizes": 2
+      }
+    }
+  ]
+}

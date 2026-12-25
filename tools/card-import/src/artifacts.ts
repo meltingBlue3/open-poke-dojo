@@ -234,63 +234,26 @@ function readLines<T>(dir: string, name: MaterialName, materials: Materials): T[
   return rows;
 }
 
-export function readConfirmedMaterials(
-  base: string,
-  materialId: string,
-  manifestSha256: string,
-  confirmedId: string,
-): PipelineResult {
-  const dir = artifactDirectory(base, materialId);
-  const { manifest } = readManifest(dir, manifestSha256);
-  const materials = manifest.materials!;
-  if (fileDigest(path.join(dir, files[2])) !== materials[files[2]])
-    throw Error("Material digest mismatch: " + files[2]);
-  if (
-    manifest.batchId !== materialId ||
-    manifest.purpose !== "formal" ||
-    manifest.verdicts.batchIntegrity !== "valid"
-  )
-    throw new Error("Not an approved source batch");
-  const report = readJson<
-    Pick<
-      PipelineResult,
-      "identities" | "verification" | "catalog" | "matrix09Check" | "dictionaryDigest"
-    > & {
-      scope: PipelineResult["snapshot"]["scope"];
-      digests: PipelineResult["snapshot"]["digests"];
-      canHandoff: boolean;
-      nextResponsibility: string;
-      gates: PipelineResult["gates"];
-      verdicts: PipelineBatchManifest["verdicts"];
-      restrictions: unknown;
-    }
-  >(dir, files[5], materials);
-  // JSON has no dictionary prototype. Restore the lookup semantics used by the
-  // matrix builder so inherited keys cannot become accidental member matches.
-  if (report.matrix09Check) {
-    Object.setPrototypeOf(report.matrix09Check.slotMembers, null);
-    Object.setPrototypeOf(report.matrix09Check.slotsByMember, null);
-  }
-  const raw = readLines<{ row: RawCardRow }>(dir, files[0], materials);
-  const snapshot = freezeSourceSnapshot(
-    raw.map((r) => r.row),
-    report.scope,
-  );
-  const archives = readLines<NormalizedPrintArchive>(dir, files[1], materials);
-  const reverseDependencies = readLines<ReverseDependencyEdge>(dir, files[3], materials);
-  const { decisions, issues, applications } = readJson<
-    Pick<PipelineResult, "issues" | "decisions"> & { applications: unknown }
-  >(dir, files[4], materials);
-  if (
-    !isDeepStrictEqual(
-      applications,
-      archives.flatMap((a) => a.decisionApplications),
-    )
-  )
-    throw Error("Inconsistent decision applications: " + files[4]);
-  if (digestRows(rawRecords({ snapshot })) !== materials[files[0]])
-    throw Error("Inconsistent raw members: " + files[0]);
-  const { candidateArchiveSha256: archiveHash, ...sourceDigests } = manifest.digests;
+type ConfirmedReport = Pick<
+  PipelineResult,
+  "identities" | "verification" | "catalog" | "matrix09Check" | "dictionaryDigest"
+> & {
+  scope: PipelineResult["snapshot"]["scope"];
+  digests: PipelineResult["snapshot"]["digests"];
+  canHandoff: boolean;
+  nextResponsibility: string;
+  gates: PipelineResult["gates"];
+  verdicts: PipelineBatchManifest["verdicts"];
+  restrictions: unknown;
+};
+
+function assertConfirmedReport(
+  manifest: PipelineBatchManifest,
+  report: ConfirmedReport,
+  snapshot: PipelineResult["snapshot"],
+  archives: readonly NormalizedPrintArchive[],
+) {
+  const { candidateArchiveSha256: _archiveHash, ...sourceDigests } = manifest.digests;
   const { attemptId, executionPlanId, sourceSnapshotId, targetMaterialId } = manifest;
   if (
     report.canHandoff !== true ||
@@ -320,6 +283,53 @@ export function readConfirmedMaterials(
       (report.verification.changeSet?.withdrawnPrintIds.length ?? 0)
   )
     throw Error("Inconsistent report: " + files[5]);
+}
+
+export function readConfirmedMaterials(
+  base: string,
+  materialId: string,
+  manifestSha256: string,
+  confirmedId: string,
+): PipelineResult {
+  const dir = artifactDirectory(base, materialId);
+  const { manifest } = readManifest(dir, manifestSha256);
+  const materials = manifest.materials!;
+  if (fileDigest(path.join(dir, files[2])) !== materials[files[2]])
+    throw Error("Material digest mismatch: " + files[2]);
+  if (
+    manifest.batchId !== materialId ||
+    manifest.purpose !== "formal" ||
+    manifest.verdicts.batchIntegrity !== "valid"
+  )
+    throw new Error("Not an approved source batch");
+  const report = readJson<ConfirmedReport>(dir, files[5], materials);
+  // JSON has no dictionary prototype. Restore the lookup semantics used by the
+  // matrix builder so inherited keys cannot become accidental member matches.
+  if (report.matrix09Check) {
+    Object.setPrototypeOf(report.matrix09Check.slotMembers, null);
+    Object.setPrototypeOf(report.matrix09Check.slotsByMember, null);
+  }
+  const raw = readLines<{ row: RawCardRow }>(dir, files[0], materials);
+  const snapshot = freezeSourceSnapshot(
+    raw.map((r) => r.row),
+    report.scope,
+  );
+  const archives = readLines<NormalizedPrintArchive>(dir, files[1], materials);
+  const reverseDependencies = readLines<ReverseDependencyEdge>(dir, files[3], materials);
+  const { decisions, issues, applications } = readJson<
+    Pick<PipelineResult, "issues" | "decisions"> & { applications: unknown }
+  >(dir, files[4], materials);
+  if (
+    !isDeepStrictEqual(
+      applications,
+      archives.flatMap((a) => a.decisionApplications),
+    )
+  )
+    throw Error("Inconsistent decision applications: " + files[4]);
+  if (digestRows(rawRecords({ snapshot })) !== materials[files[0]])
+    throw Error("Inconsistent raw members: " + files[0]);
+  assertConfirmedReport(manifest, report, snapshot, archives);
+  const archiveHash = manifest.digests.candidateArchiveSha256;
   if (
     snapshot.batchBlockingErrors.length ||
     manifest.sourceSnapshotId !== snapshot.sourceSnapshotId ||

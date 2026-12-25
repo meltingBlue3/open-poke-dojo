@@ -1,0 +1,77 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P877",
+      "printId": 13110,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "085/177",
+      "slotText": {
+        "E0450": "选择自己弃牌区中的1张物品，在给对手看过之后，加入手牌。",
+        "E0508": "如果自己没有手牌的话，则追加造成90点伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P877",
+        "definitionId": "P877.v1",
+        "name": "莫鲁贝可",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 80,
+        "attribute": 7,
+        "weakness": {
+          "attribute": 1,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0450",
+            "name": "捡食",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "recover_discard",
+                "filters": ["item"],
+                "max": 1,
+                "destination": "hand"
+              }
+            ]
+          },
+          {
+            "id": "E0508",
+            "name": "空腹撞击",
+            "cost": [7],
+            "damage": 20,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "gte",
+                "expr": {
+                  "kind": "zone_cards",
+                  "side": "self",
+                  "zone": "hand"
+                },
+                "min": 1
+              },
+              "then": {
+                "kind": "const",
+                "value": 0
+              },
+              "else": {
+                "kind": "const",
+                "value": 90
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

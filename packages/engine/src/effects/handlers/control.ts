@@ -1,7 +1,9 @@
 import type { MatchState } from "../../state/model.js";
 import { queryEffectiveBenchLimit } from "../../modifiers/index.js";
 import { other } from "../../domain/content.js";
+import { matchesBoardCondition } from "../../domain/expr.js";
 import { additionalDiscardChoices, fieldCards } from "../../choices/filters.js";
+import { availableChoiceBranches } from "../../choices/branch-availability.js";
 import { board } from "../../state/queries.js";
 import { has } from "../../modifiers/rules.js";
 import { defineHandler, type NodeOf, type EffectExecContext } from "./types.js";
@@ -47,7 +49,7 @@ function executeOptional(
   { m, prompt, answer: d, result, child }: EffectExecContext,
   n: NodeOf<"optional" | "choose_one">,
 ) {
-  if (!prompt && n.kind === "optional") {
+  if (!prompt && (n.kind === "optional" || n.onlyAvailable)) {
     m.complete(result(0));
     return;
   }
@@ -62,11 +64,11 @@ export const controlHandlers = [
   defineHandler("conditional", {
     execute({ s, seat, child }, n) {
       const p = s.players[seat];
-      child(
-        { has_hand: p.hand, has_deck: p.deck, has_bench: p.bench }[n.condition].length
-          ? n.then
-          : (n.otherwise ?? []),
-      );
+      const matched =
+        typeof n.condition === "string"
+          ? { has_hand: p.hand, has_deck: p.deck, has_bench: p.bench }[n.condition].length > 0
+          : matchesBoardCondition(s, seat, n.condition);
+      child(matched ? n.then : (n.otherwise ?? []));
     },
   }),
   defineHandler("dependent", {
@@ -139,7 +141,9 @@ export const controlHandlers = [
     execute: executeOptional,
   }),
   defineHandler("choose_one", {
-    prompt({ base }, n) {
+    prompt({ s, seat, frame, base }, n) {
+      const options = availableChoiceBranches(s, seat, n, frame.sourceCards[0]);
+      if (!options.length) return null;
       return {
         ...base,
         kind: "choose_option",
@@ -149,7 +153,7 @@ export const controlHandlers = [
         n.branches[1][0].destination === "deck"
           ? { reason: "recover_hand_or_deck" }
           : {}),
-        options: indices(n.branches.length),
+        options,
       };
     },
     execute: executeOptional,

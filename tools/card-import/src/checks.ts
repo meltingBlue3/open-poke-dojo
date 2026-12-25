@@ -8,7 +8,7 @@ import type {
   VerificationReport,
 } from "./types.js";
 import { buildReverseDependencies, sameDependencies } from "./dependencies.js";
-import { normalizeLoose } from "./text.js";
+import { checkArchive } from "./checks-archive.js";
 import { isReferenceSnapshot } from "./scope.js";
 import { digestRows, matrixDiffDigest } from "./proof.js";
 
@@ -23,90 +23,24 @@ interface GateInputs {
   readonly predecessorBatchId?: string | null;
 }
 
-function checkArchive(arch: NormalizedPrintArchive, snapshot: FrozenSourceSnapshot): string[] {
-  const rec = snapshot.recordById.get(arch.printId);
-  const problems: string[] = [];
-  if (
-    !rec ||
-    arch.rawName !== (rec.row.name ?? "") ||
-    arch.looseName !== normalizeLoose(arch.rawName)
-  )
-    return ["identity_or_lookup_key_mismatch:" + arch.printId];
-  if (rec.crossLocationIssues.length) {
-    if (
-      arch.rawSlots.length ||
-      arch.grantedPowers.length ||
-      arch.dataAvailability !== "review_or_reject_only"
-    )
-      problems.push("conflicting_source_joined:" + arch.printId);
-    return problems;
-  }
-  const detail = rec.parsedDetail ?? {};
-  // Derive expected positions directly from the source arrays, before normalisation.
-  for (const [field, kinds] of [
-    ["abilityItemList", "ED"],
-    ["cardFeatureItemList", "F"],
-    ["skills", "V"],
-  ] as const) {
-    const items = detail[field];
-    if (!Array.isArray(items)) continue;
-    const positions = arch.rawSlots.filter((s) => kinds.includes(s.kind));
-    for (const [i, item] of items.entries()) {
-      const slot = positions.find((s) => s.originalOrder === i + 1);
-      if (!slot || slot.sourceFieldPath !== "detail." + field + "[" + (i + 1) + "]") {
-        if (
-          arch.dataAvailability === "ready_for_authoring" ||
-          !arch.findings.some((f) => f.fieldPath.includes(field))
-        )
-          problems.push("unaccounted_slot:" + arch.printId + ":" + field + ":" + i);
-        continue;
-      }
-      if (!item || typeof item !== "object") continue;
-      const raw = item as Record<string, unknown>;
-      const [n, t] =
-        field === "skills"
-          ? ["name", "desc"]
-          : field === "abilityItemList"
-            ? ["abilityName", "abilityText"]
-            : ["featureName", "featureDesc"];
-      if (
-        (typeof raw[n] === "string" && raw[n] !== slot.rawName) ||
-        (typeof raw[t] === "string" && raw[t] !== slot.rawText)
-      )
-        problems.push("raw_slot_mismatch:" + slot.slotKey);
-    }
-  }
-  if (arch.trainer) {
-    const body = typeof detail["ruleText"] === "string" ? detail["ruleText"] : "";
-    let offset = 0;
-    for (const s of arch.trainer.segments) {
-      if (s.span.start !== offset || s.span.end !== offset + Array.from(s.rawText).length)
-        problems.push("invalid_span:" + arch.printId);
-      offset = s.span.end;
-    }
-    if (arch.trainer.segments.map((s) => s.rawText).join("") !== body)
-      problems.push("lost_fragment:" + arch.printId);
-  }
-  return problems;
-}
-
-export function evaluateHandoffGates(p: GateInputs): {
-  batchIntegrity: BatchIntegrityVerdict;
-  gates: HandoffGateResult[];
-} {
-  const { snapshot, archives, catalog, matrix09Check: m, verification: v } = p;
-  const source = [...snapshot.batchBlockingErrors],
-    archive: string[] = [],
-    corrections: string[] = [],
-    relations: string[] = [],
-    correctness: string[] = [],
-    isolation: string[] = [],
-    retrievability: string[] = [];
+type Blockers = {
+  source: string[];
+  archive: string[];
+  corrections: string[];
+  relations: string[];
+  correctness: string[];
+  isolation: string[];
+  retrievability: string[];
+};
+function checkSourceAndMatrix(
+  p: GateInputs,
+  blockers: Blockers,
+  pinned: boolean,
+  reviewedDiff: boolean,
+) {
+  const { snapshot, archives, matrix09Check: m } = p;
   const { attestation } = snapshot.scope;
-  const pinned = isReferenceSnapshot(snapshot);
-  const matrixEvidence = matrixDiffDigest(m, snapshot.sourceSnapshotId);
-  const reviewedDiff =
-    !!m && !pinned && !!attestation && attestation.approvedMatrixDiffSha256 === matrixEvidence;
+  const { source, archive, relations } = blockers;
   if (p.purpose === "formal") {
     if (snapshot.scope.scopeKind !== "full_snapshot") source.push("formal_requires_full_snapshot");
     if (!attestation && !(pinned && m?.trustedBaseline))
@@ -132,6 +66,13 @@ export function evaluateHandoffGates(p: GateInputs): {
       if (p.purpose === "formal" && !pinned) source.push("new_snapshot_needs_reviewed_diff");
     }
   }
+}
+function checkArchiveFindings(
+  archives: GateInputs["archives"],
+  snapshot: GateInputs["snapshot"],
+  blockers: Blockers,
+) {
+  const { source, archive, isolation, corrections } = blockers;
   for (const a of archives) {
     archive.push(...checkArchive(a, snapshot));
     const resolved = new Set(a.resolvedFindingKeys);
@@ -157,6 +98,14 @@ export function evaluateHandoffGates(p: GateInputs): {
         corrections.push("unverified_decision:" + a.printId + ":" + d.decisionId);
     }
   }
+}
+function checkVerification(
+  p: GateInputs,
+  blockers: Blockers,
+  matrixEvidence: ReturnType<typeof matrixDiffDigest>,
+) {
+  const { snapshot, archives, matrix09Check: m, verification: v } = p;
+  const { relations, correctness, retrievability } = blockers;
   const expected = buildReverseDependencies(archives, m?.slotMembers);
   if (!sameDependencies(expected, p.reverseDependencies))
     relations.push("missing_or_changed_reverse_dependency");
@@ -176,6 +125,38 @@ export function evaluateHandoffGates(p: GateInputs): {
     )
   )
     retrievability.push("snapshot_evidence_missing");
+
+  return expected;
+}
+export function evaluateHandoffGates(p: GateInputs): {
+  batchIntegrity: BatchIntegrityVerdict;
+  gates: HandoffGateResult[];
+} {
+  const { snapshot, archives, catalog, matrix09Check: m, verification: v } = p;
+  const source = [...snapshot.batchBlockingErrors],
+    archive: string[] = [],
+    corrections: string[] = [],
+    relations: string[] = [],
+    correctness: string[] = [],
+    isolation: string[] = [],
+    retrievability: string[] = [];
+  const { attestation } = snapshot.scope;
+  const pinned = isReferenceSnapshot(snapshot);
+  const matrixEvidence = matrixDiffDigest(m, snapshot.sourceSnapshotId);
+  const reviewedDiff =
+    !!m && !pinned && !!attestation && attestation.approvedMatrixDiffSha256 === matrixEvidence;
+  const blockers = {
+    source,
+    archive,
+    corrections,
+    relations,
+    correctness,
+    isolation,
+    retrievability,
+  };
+  checkSourceAndMatrix(p, blockers, pinned, reviewedDiff);
+  checkArchiveFindings(archives, snapshot, blockers);
+  const expected = checkVerification(p, blockers, matrixEvidence);
   // At this boundary this is a preflight only. The storage receipt is granted after
   // writing, re-reading and checking each file in the actual output directory.
   const gates: HandoffGateResult[] = [];

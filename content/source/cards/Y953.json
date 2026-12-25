@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y953",
+      "printId": 13118,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "110/177",
+      "text": "将自己牌库上方的1张卡牌翻到正面，如果该卡牌是【斗】能量的话，则附着于自己的备战宝可梦身上。如果不是【斗】能量的话，则在给对手看过之后，加入手牌。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y953",
+        "definitionId": "T0407",
+        "name": "坚毅铁镐",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "bench",
+        "effect": [
+          {
+            "kind": "attach_deck_energy",
+            "max": 1,
+            "attribute": 6,
+            "hostZone": "bench",
+            "revealTop": true
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -47,7 +47,7 @@ function report(result: HandoffAttemptResult) {
   print({ status: result.status, batchId, handoffId, manifestSha256, materialBatchId });
 }
 
-function main() {
+function parseArguments() {
   const { values: a, tokens } = parseArgs({ options, strict: true, tokens: true });
   const inputs = new Set<string>();
   for (const token of tokens) {
@@ -61,6 +61,12 @@ function main() {
       if (name !== "out" && !allowed.includes(name))
         throw new Error("Incompatible option --" + name);
   }
+  return { a, allow };
+}
+type Arguments = ReturnType<typeof parseArguments>["a"];
+type AllowOptions = ReturnType<typeof parseArguments>["allow"];
+
+function help(a: Arguments, allow: AllowOptions) {
   if (a.help) {
     allow("help");
     console.log(
@@ -70,19 +76,22 @@ function main() {
     console.log(
       "pnpm card-import --rollback BATCH --predecessor CURRENT --target-digest SHA256 --reviewer NAME --reason TEXT --handoff-id ID [--out DIR]",
     );
-    return;
+    return true;
   }
-  const out = resolve(a.out ?? "artifacts/card-batches");
+  return false;
+}
+
+function handleStatusCommands(a: Arguments, allow: AllowOptions, out: string) {
   if (a.status) {
     allow("status");
     print(new AtomicHandoffStore(out).getStatus());
-    return;
+    return true;
   }
   if (a.ack) {
     allow("ack");
     if (!new AtomicHandoffStore(out).markDelivered(a.ack)) throw new Error("Unknown handoff id");
     print({ status: "delivered", handoffId: a.ack });
-    return;
+    return true;
   }
   if (a.read) {
     allow("read");
@@ -96,8 +105,12 @@ function main() {
       prints: r.archives.length,
       dependencies: r.reverseDependencies.length,
     });
-    return;
+    return true;
   }
+  return false;
+}
+
+function handleRollback(a: Arguments, allow: AllowOptions, out: string) {
   if (a.rollback) {
     allow("rollback", "predecessor", "target-digest", "reviewer", "reason", "handoff-id");
     report(
@@ -113,8 +126,34 @@ function main() {
         },
       }),
     );
-    return;
+    return true;
   }
+  return false;
+}
+
+function validateScope(a: Arguments, validation: boolean): SourceScopeDeclaration {
+  if (validation && a["handoff-id"]) throw new Error("Validation cannot have a handoff id");
+  if (!validation && !a.scope && !a["verify-09"])
+    throw new Error(
+      "Formal import requires an attested --scope or the pinned --verify-09 baseline",
+    );
+  if (a["checkpoint-dir"] && a.predecessor)
+    throw new Error("Incremental control runs cannot reuse checkpoints");
+  // Only the frozen reference may omit an external scope in a formal run.
+  return a.scope
+    ? (SourceScopeSchema.parse(readJson(a.scope)) as SourceScopeDeclaration)
+    : {
+        sourceSystem: REFERENCE_09.sourceSystem,
+        dataset: REFERENCE_09.dataset,
+        region: REFERENCE_09.region,
+        language: REFERENCE_09.language,
+        scopeKind: "full_snapshot",
+        completeCredential: validation || !!a["verify-09"],
+        effectiveAt: "2026-12-16T00:00:00Z",
+      };
+}
+
+function importInputs(a: Arguments, allow: AllowOptions, out: string) {
   allow(
     "db",
     "scope",
@@ -127,25 +166,7 @@ function main() {
   );
   const sqlitePath = resolve(required(a.db, "db"));
   const validation = !!a["validation-only"];
-  if (validation && a["handoff-id"]) throw new Error("Validation cannot have a handoff id");
-  if (!validation && !a.scope && !a["verify-09"])
-    throw new Error(
-      "Formal import requires an attested --scope or the pinned --verify-09 baseline",
-    );
-  if (a["checkpoint-dir"] && a.predecessor)
-    throw new Error("Incremental control runs cannot reuse checkpoints");
-  // Only the frozen reference may omit an external scope in a formal run.
-  const scope: SourceScopeDeclaration = a.scope
-    ? (SourceScopeSchema.parse(readJson(a.scope)) as SourceScopeDeclaration)
-    : {
-        sourceSystem: REFERENCE_09.sourceSystem,
-        dataset: REFERENCE_09.dataset,
-        region: REFERENCE_09.region,
-        language: REFERENCE_09.language,
-        scopeKind: "full_snapshot",
-        completeCredential: validation || !!a["verify-09"],
-        effectiveAt: "2026-12-16T00:00:00Z",
-      };
+  const scope = validateScope(a, validation);
   const decisions = a.decisions ? parseDecisions(readJson(a.decisions)) : undefined;
   const predecessor = a.predecessor;
   const store = predecessor || !validation ? new AtomicHandoffStore(out) : undefined;
@@ -165,8 +186,13 @@ function main() {
     ...(decisions ? { decisions } : {}),
     ...(prior ? { previous: prior, historicalWithdrawnIds } : {}),
   });
+  return { result, scope, validation, predecessor, store };
+}
+type ImportResult = ReturnType<typeof importInputs>;
+
+function importSummary({ result, scope }: ImportResult) {
   const { manifest, verification, catalog } = result;
-  const summary = {
+  return {
     candidate: manifest.batchId,
     effectiveAt: scope.effectiveAt,
     verdicts: manifest.verdicts,
@@ -181,38 +207,49 @@ function main() {
     reused: verification.reused.length,
     gates: manifest.gates,
   };
+}
+type ImportSummary = ReturnType<typeof importSummary>;
+
+function reportRejected({ result, scope }: ImportResult, out: string, summary: ImportSummary) {
+  const { manifest, verification } = result;
+  const diagnostics = path.join(out, "diagnostics");
+  mkdirSync(diagnostics, { recursive: true });
+  const reportPath = path.join(diagnostics, manifest.batchId + "-" + randomUUID() + ".json");
+  const check = result.matrix09Check;
+  writeFileSync(
+    reportPath,
+    JSON.stringify({
+      ...summary,
+      status: "rejected",
+      scope,
+      sourceSnapshotId: result.snapshot.sourceSnapshotId,
+      differences: verification.differences,
+      issues: result.issues,
+      matrix: check
+        ? {
+            baseline: check.baselineMismatches,
+            added: check.addedPrints,
+            missing: check.missingPrints,
+            counts: check.slotCountMismatches,
+            members: check.memberMismatches,
+            signals: check.ruleSignalMismatches,
+            positions: Object.entries(check.slotMembers).filter(
+              ([, m]) => m.differences.length || m.rawDifferences.length || m.memberId === null,
+            ),
+          }
+        : null,
+    }) + "\n",
+    { flag: "wx" },
+  );
+  console.error(JSON.stringify({ ...summary, status: "rejected", reportPath }));
+  process.exitCode = 1;
+}
+function finishImport(a: Arguments, run: ImportResult, out: string) {
+  const { result, validation, predecessor, store } = run;
+  const { manifest } = result;
+  const summary = importSummary(run);
   if (result.batchIntegrity !== "valid") {
-    const diagnostics = path.join(out, "diagnostics");
-    mkdirSync(diagnostics, { recursive: true });
-    const reportPath = path.join(diagnostics, manifest.batchId + "-" + randomUUID() + ".json");
-    const check = result.matrix09Check;
-    writeFileSync(
-      reportPath,
-      JSON.stringify({
-        ...summary,
-        status: "rejected",
-        scope,
-        sourceSnapshotId: result.snapshot.sourceSnapshotId,
-        differences: verification.differences,
-        issues: result.issues,
-        matrix: check
-          ? {
-              baseline: check.baselineMismatches,
-              added: check.addedPrints,
-              missing: check.missingPrints,
-              counts: check.slotCountMismatches,
-              members: check.memberMismatches,
-              signals: check.ruleSignalMismatches,
-              positions: Object.entries(check.slotMembers).filter(
-                ([, m]) => m.differences.length || m.rawDifferences.length || m.memberId === null,
-              ),
-            }
-          : null,
-      }) + "\n",
-      { flag: "wx" },
-    );
-    console.error(JSON.stringify({ ...summary, status: "rejected", reportPath }));
-    process.exitCode = 1;
+    reportRejected(run, out, summary);
     return;
   }
   if (validation) {
@@ -228,6 +265,14 @@ function main() {
   if (!response.record) throw new Error(response.status + " " + response.reason);
   const { batchId, handoffId, manifestSha256 } = response.record;
   print({ ...summary, status: response.status, batchId, handoffId, manifestSha256 });
+}
+
+function main() {
+  const { a, allow } = parseArguments();
+  if (help(a, allow)) return;
+  const out = resolve(a.out ?? "artifacts/card-batches");
+  if (handleStatusCommands(a, allow, out) || handleRollback(a, allow, out)) return;
+  finishImport(a, importInputs(a, allow, out), out);
 }
 
 try {

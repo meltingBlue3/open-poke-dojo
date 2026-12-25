@@ -1,0 +1,112 @@
+{
+  "id": "era-csve1c2-practice",
+  "name": "对战派对 共梦 下 · 练习",
+  "shortName": "共梦下",
+  "eraId": "CSVE1C2",
+  "startsOn": "2025-04-18",
+  "legalMarks": ["E", "F", "G"],
+  "unresolvedCombinations": [],
+  "membership": {
+    "kind": "reviewed-practice",
+    "policyId": "dojo-csve1c2-practice",
+    "revision": "m5.1b2-r1",
+    "asOf": "2025-04-18",
+    "rosters": ["csve1c2-fusion", "csve1c2-lightning"],
+    "exceptions": [
+      {
+        "printId": 13088,
+        "gameplayId": "P179",
+        "setCode": "CSVE1C2",
+        "collectorNumber": "045/177",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2",
+          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "locator": "CSVE1C2 primary print 13088 / 045/177"
+        }
+      },
+      {
+        "printId": 13089,
+        "gameplayId": "P180",
+        "setCode": "CSVE1C2",
+        "collectorNumber": "046/177",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2",
+          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "locator": "CSVE1C2 primary print 13089 / 046/177"
+        }
+      },
+      {
+        "printId": 13091,
+        "gameplayId": "P807",
+        "setCode": "CSVE1C2",
+        "collectorNumber": "050/177",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2",
+          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "locator": "CSVE1C2 primary print 13091 / 050/177"
+        }
+      },
+      {
+        "printId": 13094,
+        "gameplayId": "P677",
+        "setCode": "CSVE1C2",
+        "collectorNumber": "060/177",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2",
+          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "locator": "CSVE1C2 primary print 13094 / 060/177"
+        }
+      },
+      {
+        "printId": 13095,
+        "gameplayId": "P678",
+        "setCode": "CSVE1C2",
+        "collectorNumber": "061/177",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2",
+          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "locator": "CSVE1C2 primary print 13095 / 061/177"
+        }
+      },
+      {
+        "printId": 13102,
+        "gameplayId": "Y846",
+        "setCode": "CSVE1C2",
+        "collectorNumber": "070/177",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2",
+          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "locator": "CSVE1C2 primary print 13102 / 070/177"
+        }
+      },
+      {
+        "printId": 13105,
+        "gameplayId": "P870",
+        "setCode": "CSVE1C2",
+        "collectorNumber": "076/177",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2",
+          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "locator": "CSVE1C2 primary print 13105 / 076/177"
+        }
+      },
+      {
+        "printId": 13108,
+        "gameplayId": "Y820",
+        "setCode": "CSVE1C2",
+        "collectorNumber": "080/177",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2",
+          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "locator": "CSVE1C2 primary print 13108 / 080/177"
+        }
+      }
+    ],
+    "evidence": {
+      "uri": "urn:opd:wishlab-sqlite:csve1c2",
+      "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+      "locator": "51 exact primary-product prints; read-only subset, not tournament approval"
+    },
+    "note": "仅限核验的 CSVE1C2 印刷与商品关联基本能量，不代表实体赛事资格。"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y457",
+      "printId": 12651,
+      "setCode": "CSVH1C",
+      "collectorNumber": "GRA",
+      "productAliases": ["CSVE1C1", "CSVE1C2", "CSVH2C"]
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y457",
+        "definitionId": "B01",
+        "name": "基本草能量",
+        "category": "energy",
+        "basic": true,
+        "provides": [1]
+      }
+    }
+  ]
+}

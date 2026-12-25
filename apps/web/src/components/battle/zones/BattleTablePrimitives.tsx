@@ -1,6 +1,6 @@
 import { CardBackSvg, CardFace } from "@open-poke-dojo/ui";
 import type { BattleCatalog } from "../../../utils/battleHud";
-import type { BattlePlayerView } from "../battleTypes";
+import type { BattlePlayerView, ZoneInspectorState } from "../logic/models";
 
 export function TableBack({ backId, width }: { backId: string; width: number }) {
   if (backId !== "classic-blue" && backId !== "crimson-dojo")
@@ -30,7 +30,7 @@ export function BattlePiles({
   pileW: number;
   backId: string;
   catalog: BattleCatalog;
-  onOpenZoneModal: (zone: { title: string; prints: number[] }) => void;
+  onOpenZoneModal: (zone: ZoneInspectorState) => void;
 }) {
   const top = player.discard.at(-1);
   const lastCard = top === undefined ? undefined : catalog[top];
@@ -48,7 +48,13 @@ export function BattlePiles({
           style={{ width: pileW }}
           aria-label={opponent ? "查看对手弃牌堆" : "查看我方弃牌堆"}
           data-testid={opponent ? "opp-discard-btn" : "self-discard-btn"}
-          onClick={() => onOpenZoneModal({ title: name + " 弃牌堆", prints: player.discard })}
+          onClick={() =>
+            onOpenZoneModal({
+              title: name + " 弃牌堆",
+              prints: player.discard,
+              ...(opponent ? {} : { ownDiscard: true }),
+            })
+          }
         >
           {lastCard && <CardFace card={lastCard} width="100%" density="micro" />}
           <span>弃牌 {player.discard.length}</span>

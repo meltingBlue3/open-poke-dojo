@@ -194,6 +194,10 @@ function dispatchAction(m: Mutation, seat: SeatId, a: Action) {
         checkpoint(m);
       }
       break;
+    case "recover_discard":
+      m.pushFrame([{ kind: "discard_recovery" }], [m.s.players[seat].discard[a.index]!], "M");
+      resolve(m);
+      break;
     case "trainer":
       if (m.trainer(a.cards)) resolve(m);
       break;

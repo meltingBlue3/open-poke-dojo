@@ -10,6 +10,7 @@ export interface CoinFlipGroup {
   designation?: boolean;
   groupId: string;
   count: number;
+  untilTails?: true;
   offerAfter?: number;
   rounds: CoinFlipRound[];
   activeRoundIndex: number;
@@ -19,7 +20,7 @@ export interface CoinFlipGroup {
   rerollUsed?: boolean;
 }
 export type Task =
-  | { kind: "designation" | "discard_energy" }
+  | { kind: "designation" | "discard_energy" | "damage_response_order" }
   | { kind: "second"; moves: string[] }
   | { kind: "switch"; seat: SeatId; move: string }
   | { kind: "copy_attack" | "copy_bench_attack"; move: string }
@@ -57,6 +58,8 @@ export interface Progress {
     copied?: { source: CardInstanceId; slot: string };
   };
   attackPrizeBonus?: { target: InPlayEntityId; count: number }[];
+  /** Tool responses reserved when their Active host receives positive attack damage. */
+  damageResponses?: CardInstanceId[];
   earlierHits?: DamageHit[];
   hit?: DamageHit;
   coins: CoinFlipGroup[];

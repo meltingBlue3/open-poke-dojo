@@ -80,13 +80,14 @@ function executeSelection(ctx: EffectExecContext, n: SelectionNode) {
     m.recover(cards, n.destination);
   }
   if (n.kind === "search_deck") {
-    if (n.reveal) m.reveal(cards);
+    if (n.reveal || n.destination === "deck_top") m.reveal(cards);
     m.take(cards, n);
   }
 
   if (isHandCost(n)) payCost(ctx, n, cards);
+  const discardedTop = n.kind === "look_top" && n.discardAndDraw && !cards.length;
   m.complete(
-    result(cards.length, {
+    result(discardedTop ? 1 : cards.length, {
       selectedCards: cards,
       ...(n.kind === "select_cards" ? { executed: false, visibleChange: false } : {}),
       ...(isHandCost(n) ? { paidCards: cards, executed: false } : {}),

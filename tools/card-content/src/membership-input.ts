@@ -1,0 +1,104 @@
+import { canonicalBytes } from "@open-poke-dojo/cards";
+import { type compileEligibility, type PrintFacts } from "@open-poke-dojo/format-policy";
+import { authoringSchema, type Authoring } from "./membership-schema.js";
+import { sha256 } from "./hash.js";
+
+export type Profile = Authoring["formats"][number];
+export type Print = Authoring["prints"][number];
+export type Preset = Authoring["presets"][number];
+export type PolicyResult = ReturnType<ReturnType<typeof compileEligibility>>;
+export const hash = (obj: unknown) => sha256(canonicalBytes(obj));
+export function index<T, K>(rows: T[], key: (r: T) => K, kind: string) {
+  const result = new Map<K, T>();
+  for (const r of rows) {
+    const k = key(r);
+    if (result.has(k)) throw Error("DUPLICATE_" + kind + ": " + String(k));
+    result.set(k, r);
+  }
+  return result;
+}
+export function get<T, K>(map: Map<K, T>, key: K, kind: string) {
+  const value = map.get(key);
+  if (value === undefined) throw Error("UNKNOWN_" + kind + ": " + String(key));
+  return value;
+}
+export type Practice = Extract<Profile["membership"], { kind: "reviewed-practice" }>;
+export type Trace = false | { format?: string; printIds?: ReadonlySet<number> };
+type FactIndex = Map<number, Authoring["eligibility"]["facts"][number]>;
+function reviewFacts(ordered: Print[], prints: Map<number, Print>, factsById: FactIndex) {
+  const facts: PrintFacts[] = [];
+  const unresolved = new Map<number, string>();
+  const identity = (p: Print) => JSON.stringify([p.setCode, p.collectorNumber]);
+  const numberCounts = new Map<string, number>();
+  for (const p of ordered) {
+    const k = identity(p);
+    numberCounts.set(k, (numberCounts.get(k) ?? 0) + 1);
+  }
+  for (const { printId, gameplayId, facts: f } of factsById.values()) {
+    const p = get(prints, printId, "FACT_PRINT");
+    if (
+      p.gameplayId !== gameplayId ||
+      (p.setCode && f.product && f.product !== p.setCode) ||
+      (p.collectorNumber && f.number && f.number !== p.collectorNumber)
+    )
+      throw Error("FACT_PRINT_IDENTITY_MISMATCH: " + printId);
+    // A conflicting crosswalk is invalid; incomplete or ambiguous evidence
+    // remains unknown for this print (also exclude it as a reprint witness).
+    if (!p.setCode || !f.product || !p.collectorNumber || !f.number)
+      unresolved.set(printId, "incomplete_print_identity");
+    else if (numberCounts.get(identity(p)) !== 1)
+      unresolved.set(printId, "ambiguous_print_identity");
+    else facts.push(f);
+  }
+  return { facts, unresolved };
+}
+
+export function prepareMembership(input: unknown, trace: Trace) {
+  const { eligibility, formats, reviewedDefinitions, ...rest } = authoringSchema.parse(input);
+  const prints = index(rest.prints, (p) => p.printId, "PRINT");
+  const ordered = [...prints.values()].sort((a, b) => a.printId - b.printId);
+  const presets = index(rest.presets, (p) => p.id, "PRESET");
+  const revisions = index(
+    rest.revisions.map((r) => ({
+      id: r.definition.definitionId,
+      gameplayId: r.definition.gameplayId,
+      digest: hash(r),
+    })),
+    (r) => r.id,
+    "DEFINITION",
+  );
+  const ready = index(reviewedDefinitions, (id) => id, "REVIEWED_DEFINITION");
+  for (const id of ready.keys()) get(revisions, id, "REVIEWED_DEFINITION");
+  const candidates = new Map<string, string[]>();
+  for (const { id, gameplayId } of revisions.values()) {
+    const group = candidates.get(gameplayId) ?? [];
+    group.push(id);
+    candidates.set(gameplayId, group);
+  }
+  const policyKey = (id: string, rev: string) => JSON.stringify([id, rev]);
+  const policies = index(eligibility.policies, (p) => policyKey(p.id, p.revision), "POLICY");
+  const factsById = index(eligibility.facts, (f) => f.printId, "FACT_PRINT");
+  const factsByKey = index(eligibility.facts, (f) => f.facts.key, "FACT_KEY");
+  const { facts, unresolved } = reviewFacts(ordered, prints, factsById);
+  const reviewedFormats = index(formats, (f) => f.id, "FORMAT");
+  if (trace && trace.format !== undefined) get(reviewedFormats, trace.format, "TRACE_FORMAT");
+  if (trace && trace.printIds) for (const id of trace.printIds) get(prints, id, "TRACE_PRINT");
+  return {
+    rest,
+    prints,
+    ordered,
+    presets,
+    revisions,
+    ready,
+    candidates,
+    policyKey,
+    policies,
+    factsById,
+    factsByKey,
+    facts,
+    unresolved,
+    reviewedFormats,
+  };
+}
+
+export type MembershipInput = ReturnType<typeof prepareMembership>;

@@ -1,0 +1,71 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P359",
+      "printId": 13109,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "084/177",
+      "slotText": {
+        "E0327": "给对手的所有宝可梦，各造成10点伤害。[备战宝可梦不计算弱点、抗性。]",
+        "E0324": "如果对手的战斗宝可梦身上放置有伤害指示物的话，则追加造成70点伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P359",
+        "definitionId": "P359.v1",
+        "name": "阿勃梭鲁",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 100,
+        "attribute": 7,
+        "weakness": {
+          "attribute": 1,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0327",
+            "name": "漩涡灾祸",
+            "cost": [7],
+            "damage": 10,
+            "benchDamage": 10,
+            "benchDamageAll": true
+          },
+          {
+            "id": "E0324",
+            "name": "深挖伤口",
+            "cost": [7, 11],
+            "damage": 50,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "gte",
+                "expr": {
+                  "kind": "board_count",
+                  "side": "opponent",
+                  "zone": "active",
+                  "predicate": {
+                    "kind": "hasDamageCounters",
+                    "value": true
+                  }
+                },
+                "min": 1
+              },
+              "then": {
+                "kind": "const",
+                "value": 70
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

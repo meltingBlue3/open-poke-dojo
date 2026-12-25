@@ -54,7 +54,11 @@ export function renderSelectCardsPrompt({
   const sourcePrint = promptMeta?.sourcePrint;
   const sourceName = sourcePrint ? catalog[sourcePrint]?.name : undefined;
 
-  if (["look_top", "look_lost", "look_discard"].includes(prompt.filterDesc ?? "")) {
+  if (
+    ["look_top", "look_lost", "look_discard", "look_choose_discard_draw"].includes(
+      prompt.filterDesc ?? "",
+    )
+  ) {
     return (
       <LookTopPromptModal
         prompt={prompt}

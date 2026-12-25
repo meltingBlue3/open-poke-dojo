@@ -10,6 +10,8 @@ import {
   moves,
 } from "../modifiers/rules.js";
 import { outcome } from "../resolution/progress.js";
+import { validCoinGroups } from "./coin-groups.js";
+import { validDamageResponseQueue } from "./damage-response.js";
 export function advancedChecks(
   s: MatchState,
   check: (id: string, ok: unknown, detail: string) => void,
@@ -53,6 +55,7 @@ export function advancedChecks(
       "copy_attack",
       "copy_bench_attack",
       "damage_target",
+      "damage_response_order",
       "h",
       "dream",
       "borrow",
@@ -179,49 +182,8 @@ export function advancedChecks(
       conclusions.add(key);
     }
   }
-  const seen = new Set<number>();
-  check(
-    "I14",
-    g.coins.every(
-      (group, i) =>
-        group.groupId === "group-" + i &&
-        group.rounds.length === group.activeRoundIndex + 1 &&
-        group.rounds.length === (group.rerollUsed ? 2 : 1) &&
-        group.rounds.every(
-          (round, j) =>
-            round.invalidated === (j !== group.activeRoundIndex) &&
-            (round.flips.length === group.count ||
-              (group.source === "checkup" &&
-                t?.kind === "checkup" &&
-                i === g.coins.length - 1 &&
-                round.flips.length === t.flips.length) ||
-              (group.rerollPrompted && j === 0 && round.flips.length === group.offerAfter) ||
-              (t?.kind === "coins" && j === 1 && i === g.coins.length - 1)) &&
-            round.flips.every((flip, k) => {
-              if (
-                flip.adopted !==
-                (flip.forced
-                  ? false
-                  : (group.forcedOutcome ?? flip.raw ?? group.designation ?? true))
-              )
-                return false;
-              if (group.designation !== undefined && !j && !k)
-                return flip.raw === null && flip.cursor === null;
-              if (flip.cursor === null || seen.has(flip.cursor)) return false;
-              seen.add(flip.cursor);
-              return s.random.records.some(
-                (x) =>
-                  x.start === flip.cursor &&
-                  x.result === flip.raw &&
-                  (group.source === "checkup"
-                    ? ["burn", "sleep"].includes(x.purpose)
-                    : x.purpose === "group:" + group.groupId),
-              );
-            }),
-        ),
-    ),
-    "coin rounds and cursor",
-  );
+  check("I14", validCoinGroups(s), "coin rounds and cursor");
+  check("I06", validDamageResponseQueue(s), "pending damage responses");
   const c = t?.kind === "checkup" ? t : null,
     e = c?.index === 1 ? r.active : p.active;
   check(
@@ -245,7 +207,7 @@ export function advancedChecks(
           (hit) => hit.damage > 0 && board(r).some((y) => y.id === hit.target),
         ))) &&
       (!g.hit ||
-        (["A5", "K"].includes(s.window) &&
+        (["A5", "A6", "K"].includes(s.window) &&
           board(r).some((y) => y.id === g.hit!.target) &&
           g.hit.damage > 0)) &&
       (t?.kind !== "survive" ||

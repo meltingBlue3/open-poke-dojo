@@ -1,0 +1,61 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P819",
+      "printId": 13114,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "100/177",
+      "slotText": {
+        "F0073": "在自己的回合可以使用1次。将自己所有的手牌翻到反面重洗，放回牌库下方。然后，从牌库上方抽取1张卡牌。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P819",
+        "definitionId": "P819.v1",
+        "name": "贪心栗鼠",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 60,
+        "attribute": 11,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0073",
+            "name": "巢穴藏身",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "return_hand",
+                  "destination": "bottom"
+                },
+                {
+                  "kind": "draw_cards",
+                  "count": 1
+                }
+              ]
+            },
+            "quota": "entity"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D0199",
+            "name": "咬住",
+            "cost": [11, 11],
+            "damage": 20
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -144,6 +144,17 @@ function answer(p: PlayerPrompt, random: Random, tactical: boolean): Decision {
       return { kind, sign: (["rock", "paper", "scissors"] as const)[Math.floor(random() * 3)]! };
   }
 }
+function scoreTrainer(
+  player: ObserverView["players"][SeatId],
+  trainer: string | undefined,
+  canAttack: boolean,
+) {
+  if (trainer === "refresh") return player.deck > 9 && player.hand!.length < 5 ? 60 : -1;
+  if (trainer === "switch")
+    return !canAttack && player.bench.some((e) => e.attachments?.length) ? 25 : -1;
+  if (trainer === "search" && player.bench.length >= 3) return -1;
+  return 65;
+}
 export function chooseObserverInput(
   view: ObserverView,
   role: SeatId,
@@ -248,12 +259,7 @@ export function chooseObserverInput(
       }
       case "trainer": {
         const id = print(a.cards[0]!);
-        const trainer = id && facts(id)?.trainer;
-        if (trainer === "refresh") return player.deck > 9 && player.hand!.length < 5 ? 60 : -1;
-        if (trainer === "switch")
-          return !canAttack && player.bench.some((e) => e.attachments?.length) ? 25 : -1;
-        if (trainer === "search" && player.bench.length >= 3) return -1;
-        return 65;
+        return scoreTrainer(player, id ? facts(id)?.trainer : undefined, canAttack);
       }
       case "attack":
         return player.active?.print && facts(player.active.print)?.preferredAttack === a.attack
@@ -263,6 +269,8 @@ export function chooseObserverInput(
         return !canAttack && player.bench[a.bench]?.attachments?.length ? 20 : -1;
       case "pass":
         return 0;
+      case "recover_discard":
+        return player.supporterUsed ? -1 : 62;
       case "discard_self":
         return -1;
     }

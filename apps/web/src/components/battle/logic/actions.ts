@@ -35,6 +35,8 @@ export function describeActionKind(kind: Action["kind"]): string {
       return "弃牌区附能";
     case "assemble":
       return "组合 V-UNION";
+    case "recover_discard":
+      return "\u56de\u6536\u5f03\u724c";
     case "discard_self":
       return "主动弃置此卡";
     case "retreat":

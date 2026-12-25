@@ -80,9 +80,9 @@ function executeMove(m: Mutation, id: string, move: AttackSlotDefinition) {
   if (move.discardBefore && e.attachments.length) m.detach(e, 0);
   if (move.requiresSupporter && s.progress.supporter !== move.requiresSupporter)
     return finishAttack(m);
-  if (move.failOnTails) {
+  if (move.failOnTails || move.coinDamageUntilTails) {
     m.failure(id);
-    m.beginCoins({ kind: "coins", count: 1 });
+    m.beginCoins({ kind: "coins", count: 1 }, !!move.coinDamageUntilTails);
     if (!m.coins()) return;
     return afterCoin(m, id);
   }
@@ -110,7 +110,15 @@ function executeMove(m: Mutation, id: string, move: AttackSlotDefinition) {
 export function afterCoin(m: Mutation, id: string) {
   m.failure();
   const group = m.s.progress.coins.at(-1)!;
-  if (!group.rounds[group.activeRoundIndex]!.flips[0]!.adopted) return finishAttack(m);
+  const flips = group.rounds[group.activeRoundIndex]!.flips;
+  const move = executingAttack(m.s, id)!.body;
+  if (move.coinDamageUntilTails)
+    return hit(
+      m,
+      id,
+      move.damage + flips.filter((flip) => flip.adopted).length * move.coinDamageUntilTails.per,
+    );
+  if (!flips[0]!.adopted) return finishAttack(m);
   return hit(m, id);
 }
 export function hit(
@@ -128,7 +136,8 @@ export function hit(
   // A discard feeding D1 happens once, before any target prompt. Resume with the frozen result.
   if (base === undefined && move.discardTopDamage)
     base = m.discardTopEnergyCount(move.discardTopDamage.count) * move.discardTopDamage.perEnergy;
-  const { count, damage: benchDamage } = damageTargets(s, { declared, body: move });
+  const { count, slots, damage: benchDamage } = damageTargets(s, { declared, body: move });
+  chosen = move.benchDamageAll ? slots : chosen;
   if (chosen.length < count)
     return m.request({
       kind: "damage_target",

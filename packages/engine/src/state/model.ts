@@ -91,6 +91,7 @@ export type Action =
   | { kind: "ability"; target: number; slot: string; attachment?: number }
   | { kind: "assemble"; group: string; parts: number[] }
   | { kind: "discard_self"; target: number }
+  | { kind: "recover_discard"; index: number }
   | { kind: "trainer"; cards: string[] }
   | { kind: "pass" }
   | { kind: "attack"; attack: string }

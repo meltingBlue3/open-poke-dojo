@@ -1,9 +1,11 @@
 import type { EffectNode, ResolutionFrame } from "../../resolution/frame.js";
 import type { SeatId } from "../../domain/content.js";
 import type { MatchState, PlayerPrompt } from "../../state/model.js";
+import { discardRecoveryHandler } from "./discard-recovery.js";
 import { controlHandlers } from "./control.js";
 import { locksModifiersHandlers } from "./locks-modifiers.js";
 import { combatBoardHandlers } from "./combat-board.js";
+import { discardAttachedEnergy } from "./discard-attached-energy.js";
 import { boardTargetsHandlers } from "./board-targets.js";
 import { zonesHandHandlers } from "./zones-hand.js";
 import { deckSearchHandlers } from "./deck-search.js";
@@ -19,12 +21,14 @@ import { behaviorHandler } from "./behavior.js";
 
 const registered = [
   behaviorHandler,
+  discardRecoveryHandler,
   ...energyAttachHandlers,
   ...evolutionHandlers,
   ...counterHandlers,
   ...controlHandlers,
   ...locksModifiersHandlers,
   ...combatBoardHandlers,
+  discardAttachedEnergy,
   ...boardTargetsHandlers,
   ...zonesHandHandlers,
   ...deckSearchHandlers,

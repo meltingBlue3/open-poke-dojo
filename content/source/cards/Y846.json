@@ -1,0 +1,84 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y846",
+      "printId": 13102,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "070/177",
+      "slotText": {
+        "E0990": "若希望，可将附着于这只宝可梦身上的能量，全部放于弃牌区。在这种情况下，使对手的战斗宝可梦陷入【麻痹】状态。",
+        "F0226": "在自己的回合，当将这张卡牌从手牌使出放于备战区时，可使用1次。选择自己手牌中最多2张【斗】能量，附着于这只宝可梦身上。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y846",
+        "definitionId": "Y846.v1",
+        "name": "伽勒尔 闪电鸟",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 110,
+        "attribute": 6,
+        "weakness": {
+          "attribute": 5,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 0,
+        "abilities": [
+          {
+            "id": "F0226",
+            "name": "健步充能",
+            "activation": {
+              "trigger": "hand_to_bench",
+              "effect": [
+                {
+                  "kind": "attach_effect_energy",
+                  "zone": "hand",
+                  "target": "source",
+                  "max": 2,
+                  "attribute": 6,
+                  "optional": true
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0990",
+            "name": "幻灭踢",
+            "cost": [6, 6, 11],
+            "damage": 70,
+            "a5Effect": [
+              {
+                "kind": "optional",
+                "nodes": [
+                  {
+                    "kind": "discard_all_self_energy"
+                  },
+                  {
+                    "kind": "dependent",
+                    "step": 0,
+                    "nodes": [
+                      {
+                        "kind": "condition",
+                        "side": "opponent",
+                        "spec": {
+                          "kind": "paralysis"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

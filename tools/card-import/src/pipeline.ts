@@ -57,8 +57,7 @@ export interface RunPipelineOptions {
 
 export { writeBatchArtifacts } from "./artifacts.js";
 
-/** Create a candidate, never a confirmation. A run without explicit purpose is diagnostic. */
-export function runCardPipeline(options: RunPipelineOptions): PipelineResult {
+function initialize(options: RunPipelineOptions) {
   if ((options.rawRows === undefined) === (options.sqlitePath === undefined))
     throw new Error("Provide exactly one source");
   options.signal?.throwIfAborted();
@@ -84,7 +83,7 @@ export function runCardPipeline(options: RunPipelineOptions): PipelineResult {
       decisions,
       effectiveAt: scope.effectiveAt,
     }).slice(0, 32);
-  const strategy = previous ? "incremental" : "full";
+  const strategy: VerificationReport["strategy"] = previous ? "incremental" : "full";
   const executionPlanId =
     "plan-" +
     digest({
@@ -96,6 +95,24 @@ export function runCardPipeline(options: RunPipelineOptions): PipelineResult {
       scope,
       matrix: !!options.matrix09Path,
     }).slice(0, 32);
+  return {
+    purpose,
+    decisions,
+    snapshot,
+    scope,
+    sourceSnapshotId,
+    dictionaryDigest,
+    previous,
+    predecessorManifestSha256,
+    predecessorBatchId,
+    targetMaterialId,
+    strategy,
+    executionPlanId,
+  };
+}
+type PipelineContext = ReturnType<typeof initialize>;
+function recomputeFull(options: RunPipelineOptions, context: PipelineContext) {
+  const { previous, executionPlanId, snapshot, scope, decisions } = context;
   const chunkSize = options.chunkSize ?? 1000;
   if (!Number.isSafeInteger(chunkSize) || chunkSize < 1) throw new Error("Invalid chunk size");
   const full: NormalizedPrintArchive[] = [];
@@ -112,6 +129,39 @@ export function runCardPipeline(options: RunPipelineOptions): PipelineResult {
     );
     for (const a of result) full.push(a);
   }
+  return full;
+}
+function checkPreviousIdentity(
+  previous: PipelineResult,
+  context: PipelineContext,
+  differences: string[],
+) {
+  const { scope, predecessorBatchId } = context;
+  if (!sameCoverage(previous.snapshot.scope, scope)) differences.push("different_source_coverage");
+  if (
+    !previous.canHandoff ||
+    !previous.identities.confirmedBatchId ||
+    previous.identities.confirmedBatchId !== predecessorBatchId
+  )
+    differences.push("unconfirmed_or_wrong_predecessor");
+  if (scope.parentSnapshotId && scope.parentSnapshotId !== previous.snapshot.sourceSnapshotId)
+    differences.push("wrong_parent_snapshot");
+}
+function comparePrevious(
+  options: RunPipelineOptions,
+  context: PipelineContext,
+  full: readonly NormalizedPrintArchive[],
+) {
+  const {
+    previous,
+    purpose,
+    predecessorBatchId,
+    predecessorManifestSha256,
+    scope,
+    snapshot,
+    decisions,
+    dictionaryDigest,
+  } = context;
   const compareMatrix = (archives: readonly NormalizedPrintArchive[]) =>
     options.matrix09Path ? crossCheckAgainstMatrix09(archives, options.matrix09Path) : null;
   const fullMatrix = compareMatrix(full);
@@ -125,16 +175,7 @@ export function runCardPipeline(options: RunPipelineOptions): PipelineResult {
   let inc: ReturnType<typeof planAndExecuteIncremental> | undefined;
   let matrix09Check = fullMatrix;
   if (previous) {
-    if (!sameCoverage(previous.snapshot.scope, scope))
-      differences.push("different_source_coverage");
-    if (
-      !previous.canHandoff ||
-      !previous.identities.confirmedBatchId ||
-      previous.identities.confirmedBatchId !== predecessorBatchId
-    )
-      differences.push("unconfirmed_or_wrong_predecessor");
-    if (scope.parentSnapshotId && scope.parentSnapshotId !== previous.snapshot.sourceSnapshotId)
-      differences.push("wrong_parent_snapshot");
+    checkPreviousIdentity(previous, context, differences);
     inc = planAndExecuteIncremental({
       previous,
       nextSnapshot: snapshot,
@@ -170,6 +211,31 @@ export function runCardPipeline(options: RunPipelineOptions): PipelineResult {
   } else if (scope.parentSnapshotId || scope.withdrawnPrintIds?.length) {
     differences.push("verified_predecessor_required_for_withdrawals_or_parent");
   }
+  return { inc, matrix09Check, fullMatrix, fullEdges, fullIssues, differences };
+}
+/** Create a candidate, never a confirmation. A run without explicit purpose is diagnostic. */
+export function runCardPipeline(options: RunPipelineOptions): PipelineResult {
+  const context = initialize(options);
+  const {
+    purpose,
+    decisions,
+    snapshot,
+    scope,
+    sourceSnapshotId,
+    dictionaryDigest,
+    previous,
+    predecessorManifestSha256,
+    predecessorBatchId,
+    targetMaterialId,
+    strategy,
+    executionPlanId,
+  } = context;
+  const full = recomputeFull(options, context);
+  const { inc, matrix09Check, fullEdges, fullIssues, differences } = comparePrevious(
+    options,
+    context,
+    full,
+  );
   const archives = inc?.archives ?? full;
   const issues = inc?.issues ?? fullIssues;
   const reverseDependencies = inc?.reverseDependencies ?? fullEdges;

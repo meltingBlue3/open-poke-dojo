@@ -1,0 +1,79 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P807",
+      "printId": 13091,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "050/177",
+      "slotText": {
+        "E1042": "如果对手的战斗宝可梦为进化宝可梦的话，则追加造成30点伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P807",
+        "definitionId": "P807.v1",
+        "name": "捷拉奥拉",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 110,
+        "attribute": 4,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 0,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1042",
+            "name": "战斗利爪",
+            "cost": [4],
+            "damage": 30,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "opponent_active_matches",
+                "predicate": {
+                  "kind": "any",
+                  "predicates": [
+                    {
+                      "kind": "stage",
+                      "value": "stage1"
+                    },
+                    {
+                      "kind": "stage",
+                      "value": "stage2"
+                    },
+                    {
+                      "kind": "stage",
+                      "value": "vstar"
+                    },
+                    {
+                      "kind": "stage",
+                      "value": "vmax"
+                    }
+                  ]
+                }
+              },
+              "then": {
+                "kind": "const",
+                "value": 30
+              }
+            }
+          },
+          {
+            "id": "D1127",
+            "name": "音速伏特",
+            "cost": [4, 11, 11],
+            "damage": 80
+          }
+        ]
+      }
+    }
+  ]
+}

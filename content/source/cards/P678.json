@@ -1,0 +1,70 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P678",
+      "printId": 13095,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "061/177",
+      "slotText": {
+        "F0437": "在自己的回合，当将这张卡牌从手牌使出并进行进化时，可使用1次。选择自己牌库中最多2张支援者，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P678",
+        "definitionId": "P678.v1",
+        "name": "超能妙喵",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage1",
+        "hp": 90,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0437",
+            "name": "招招耳",
+            "activation": {
+              "trigger": "hand_evolution",
+              "effect": [
+                {
+                  "kind": "optional",
+                  "nodes": [
+                    {
+                      "kind": "search_deck",
+                      "filter": "supporter",
+                      "max": 2,
+                      "reveal": true
+                    },
+                    {
+                      "kind": "shuffle_deck"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D1129",
+            "name": "超念力",
+            "cost": [5, 11, 11],
+            "damage": 80
+          }
+        ],
+        "evolvesFrom": "妙喵"
+      }
+    }
+  ]
+}

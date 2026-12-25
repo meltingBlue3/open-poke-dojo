@@ -126,19 +126,7 @@ function slotFields(detail: Record<string, unknown>, slot: RawSlotRecord) {
   );
 }
 
-export function buildLineage(
-  record: FrozenRawRecord,
-  archive: NormalizedPrintArchive,
-  slotMembers?: Matrix09CrossCheck["slotMembers"],
-) {
-  const { printId } = record;
-  if (archive.printId !== printId || record.row.id !== printId)
-    throw new Error("Lineage print identity mismatch");
-  const detail = record.parsedDetail ?? {};
-  const detached =
-    record.crossLocationIssues.length > 0 ||
-    archive.findings.some((f) => f.fieldPath === "identity" && f.severity === "blocking_print");
-  const trainer = detached ? undefined : archive.trainer;
+function describeFields(record: FrozenRawRecord, detail: Record<string, unknown>) {
   const fields: Record<string, ReturnType<typeof describe>> = {};
   const missing: string[] = [];
   for (const key of baseKeys) {
@@ -155,6 +143,16 @@ export function buildLineage(
   }
   for (const key of Object.keys(children)) fields["detail." + key] = describe(detail[key]);
 
+  return { fields, missing };
+}
+
+function describeSlots(
+  archive: NormalizedPrintArchive,
+  detail: Record<string, unknown>,
+  printId: number,
+  detached: boolean,
+  slotMembers?: Matrix09CrossCheck["slotMembers"],
+) {
   const slots = detached
     ? []
     : archive.rawSlots.map((slot) => {
@@ -188,6 +186,15 @@ export function buildLineage(
           ...(slot.disposition ? { disposition: slot.disposition } : {}),
         };
       });
+  return slots;
+}
+
+function describeRuleText(
+  detail: Record<string, unknown>,
+  archive: NormalizedPrintArchive,
+  detached: boolean,
+  trainer: NormalizedPrintArchive["trainer"],
+) {
   const ruleText = typeof detail["ruleText"] === "string" ? detail["ruleText"] : "";
   const segments =
     trainer?.segments ??
@@ -213,6 +220,25 @@ export function buildLineage(
             literal: m[1],
           };
         });
+  return { segments, rewards };
+}
+
+export function buildLineage(
+  record: FrozenRawRecord,
+  archive: NormalizedPrintArchive,
+  slotMembers?: Matrix09CrossCheck["slotMembers"],
+) {
+  const { printId } = record;
+  if (archive.printId !== printId || record.row.id !== printId)
+    throw new Error("Lineage print identity mismatch");
+  const detail = record.parsedDetail ?? {};
+  const detached =
+    record.crossLocationIssues.length > 0 ||
+    archive.findings.some((f) => f.fieldPath === "identity" && f.severity === "blocking_print");
+  const trainer = detached ? undefined : archive.trainer;
+  const { fields, missing } = describeFields(record, detail);
+  const slots = describeSlots(archive, detail, printId, detached, slotMembers);
+  const { segments, rewards } = describeRuleText(detail, archive, detached, trainer);
   return {
     printId,
     rawName: record.row.name,

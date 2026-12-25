@@ -1,0 +1,81 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P448",
+      "printId": 13104,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "074/177",
+      "slotText": {
+        "E0547": "将附着于这只宝可梦身上的【斗】能量全部放于弃牌区，追加造成其张数×60点伤害。",
+        "F0136": "在自己的回合可以使用1次。给这只宝可梦身上放置2个伤害指示物。然后，选择自己牌库中的1张【斗】能量，附着于这只宝可梦身上。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P448",
+        "definitionId": "P448.v1",
+        "name": "路卡利欧",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage1",
+        "hp": 120,
+        "attribute": 6,
+        "weakness": {
+          "attribute": 5,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [
+          {
+            "id": "F0136",
+            "name": "旺盛斗气",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "place_counter",
+                  "count": 2,
+                  "target": "source"
+                },
+                {
+                  "kind": "attach_deck_energy",
+                  "attribute": 6,
+                  "max": 1,
+                  "toSource": true
+                },
+                {
+                  "kind": "shuffle_deck"
+                }
+              ]
+            },
+            "quota": "entity"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0547",
+            "name": "连续波导弹",
+            "cost": [6, 6],
+            "damage": 10,
+            "preDamageEffect": [
+              {
+                "kind": "discard_attached_energy",
+                "attribute": 6,
+                "target": "source",
+                "count": "all"
+              }
+            ],
+            "preDamageCount": {
+              "step": 0,
+              "per": 60
+            }
+          }
+        ],
+        "evolvesFrom": "利欧路"
+      }
+    }
+  ]
+}

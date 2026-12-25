@@ -1,0 +1,48 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P617",
+      "printId": 13080,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "009/177",
+      "slotText": {
+        "E1018": "在这个回合，如果这只宝可梦从备战区被放于战斗场上的话，则这个招式仅需1个【草】能量便可使用。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P617",
+        "definitionId": "P617.v1",
+        "name": "敏捷虫",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage1",
+        "hp": 90,
+        "attribute": 1,
+        "retreat": 1,
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1018",
+            "name": "忍者龙卷风",
+            "cost": [1, 11, 11],
+            "damage": 120,
+            "alternateCost": {
+              "when": "moved_to_active_this_turn",
+              "cost": [1]
+            }
+          }
+        ],
+        "evolvesFrom": "小嘴蜗",
+        "ruleTags": ["fusion_strike"]
+      }
+    }
+  ]
+}

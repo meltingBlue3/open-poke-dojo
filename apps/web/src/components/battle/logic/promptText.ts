@@ -33,7 +33,7 @@ function describeCardSelection(prompt: PlayerPrompt, selectedCount: number): str
     const label = handSelectionLabel(prompt.filterDesc);
     return `${label} · 已选 ${selectedCount}/${max}`;
   }
-  if (prompt.filterDesc?.startsWith("look_") || prompt.filterDesc === "attach_top_energy")
+  if (prompt.filterDesc?.startsWith("look_") || prompt.filterDesc?.startsWith("attach_top_energy"))
     return `查看牌库顶 · 已选 ${selectedCount}/${max}`;
   if (prompt.zone === "prizes") return `查看奖赏卡 · 已选 ${selectedCount}/${max}`;
   if (prompt.zone === "field") return `选择场上的卡牌 · 已选 ${selectedCount}/${max}`;

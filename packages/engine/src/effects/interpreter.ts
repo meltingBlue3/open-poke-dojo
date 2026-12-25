@@ -18,7 +18,13 @@ function result(actualCount: number, extra: Partial<StepResult> = {}): StepResul
 }
 export { branch } from "./handlers/control.js";
 export function finishAttack(m: Mutation) {
-  m.finishDamage();
+  if (m.s.window !== "A6") {
+    m.finishDamage();
+    if ((m.s.progress.damageResponses?.length ?? 0) > 1)
+      return m.request({ kind: "damage_response_order" });
+  }
+  if (m.nextDamageResponse()) return resolve(m);
+  m.window("A7");
   checkpoint(m);
 }
 function completeChild(m: Mutation, f: ResolutionFrame) {
@@ -40,33 +46,43 @@ function completeChild(m: Mutation, f: ResolutionFrame) {
     ),
   );
 }
-function finishFrame(m: Mutation, f: ResolutionFrame): "continue" | void {
+function finishPreDamage(m: Mutation, f: ResolutionFrame) {
   const s = m.s;
+  const declaration = s.events.findLast((event) => event.type === "attack");
+  if (!declaration) throw Error("missing pre-damage declaration");
+  const resource = executingAttack(s, declaration.attack)?.body;
+  if (resource?.prizeOrEnergyDamage) {
+    const selected = f.locals[0];
+    return hit(
+      m,
+      declaration.attack,
+      resource.damage + (selected?.actualCount ?? 0) * resource.prizeOrEnergyDamage.per,
+      [],
+      resource.prizeOrEnergyDamage.kind === "lost_board_energy"
+        ? selected?.selectedCards
+        : undefined,
+    );
+  }
+  const count = resource?.preDamageCount;
+  if (resource && count)
+    return hit(
+      m,
+      declaration.attack,
+      resource.damage + (f.locals[count.step]?.actualCount ?? 0) * count.per,
+    );
+  return hit(m, declaration.attack);
+}
+function finishFrame(m: Mutation, f: ResolutionFrame): "continue" | void {
   if (f.returnTarget === "M") m.dispose("discard");
   m.popFrame();
   switch (f.returnTarget) {
     case "parent":
       completeChild(m, f);
       return "continue";
-    case "A4": {
-      const declaration = s.events.findLast((event) => event.type === "attack");
-      if (!declaration) throw Error("missing pre-damage declaration");
-      const resource = executingAttack(s, declaration.attack)?.body;
-      if (resource?.prizeOrEnergyDamage) {
-        const selected = f.locals[0];
-        return hit(
-          m,
-          declaration.attack,
-          resource.damage + (selected?.actualCount ?? 0) * resource.prizeOrEnergyDamage.per,
-          [],
-          resource.prizeOrEnergyDamage.kind === "lost_board_energy"
-            ? selected?.selectedCards
-            : undefined,
-        );
-      }
-      return hit(m, declaration.attack);
-    }
+    case "A4":
+      return finishPreDamage(m, f);
     case "A6":
+    case "A7":
       return finishAttack(m);
     case "checkpoint":
       return checkpoint(m);

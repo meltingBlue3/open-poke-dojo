@@ -18,8 +18,7 @@ function registry(path: string) {
     .sort()
     .flatMap((f) => shard.parse(read(join(path, f))).prints);
 }
-function main([command, ...args]: string[]) {
-  if (command === "--help") return console.log(usage);
+function parseOptions(args: string[]) {
   const { values, tokens } = parseArgs({
     args,
     tokens: true,
@@ -34,6 +33,41 @@ function main([command, ...args]: string[]) {
       "review-sha256": { type: "string" },
     },
   });
+  const { store, db, "confirmed-batch": batch, "manifest-sha256": manifest } = values;
+  if (!store || !db || !batch || !manifest || tokens.length !== Object.keys(values).length)
+    throw Error(usage);
+  return { ...values, store, db, "confirmed-batch": batch, "manifest-sha256": manifest };
+}
+
+function requireCoverageOptions(
+  path: string | undefined,
+  scope: string | undefined,
+  scopeJson: string | undefined,
+  pin: string | undefined,
+) {
+  if (path !== undefined || scope !== undefined || scopeJson !== undefined || pin !== undefined)
+    throw Error(usage);
+}
+
+function requireReviewOptions(
+  command: string | undefined,
+  path: string | undefined,
+  scope: string | undefined,
+  scopeJson: string | undefined,
+  pin: string | undefined,
+) {
+  if (
+    !path ||
+    (scope === undefined) === (scopeJson === undefined) ||
+    (command !== "preview" && command !== "emit") ||
+    (command === "emit") !== !!pin
+  )
+    throw Error(usage);
+}
+
+function main([command, ...args]: string[]) {
+  if (command === "--help") return console.log(usage);
+  const values = parseOptions(args);
   const {
     store,
     db,
@@ -43,32 +77,18 @@ function main([command, ...args]: string[]) {
     "manifest-sha256": manifest,
     "review-sha256": pin,
   } = values;
-  if (!store || !db || !batch || !manifest || tokens.length !== Object.keys(values).length)
-    throw Error(usage);
   if (command === "coverage") {
-    if (
-      path !== undefined ||
-      scope !== undefined ||
-      values["scope-json"] !== undefined ||
-      pin !== undefined
-    )
-      throw Error(usage);
+    requireCoverageOptions(path, scope, values["scope-json"], pin);
     return console.log(
       JSON.stringify(catalogCoverage(readConfirmedSource(store, batch, manifest), db)),
     );
   }
-  if (
-    !path ||
-    (scope === undefined) === (values["scope-json"] === undefined) ||
-    (command !== "preview" && command !== "emit") ||
-    (command === "emit") !== !!pin
-  )
-    throw Error(usage);
+  requireReviewOptions(command, path, scope, values["scope-json"], pin);
   const source = readConfirmedSource(store, batch, manifest);
   const { facts, ...review } = buildBatchFacts(
     source,
     db,
-    registry(path),
+    registry(path!),
     scope !== undefined
       ? read(scope)
       : readContentJson(Buffer.from(values["scope-json"]!), "authoring"),

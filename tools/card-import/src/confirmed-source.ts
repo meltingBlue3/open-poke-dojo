@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { DatabaseSync, type SQLOutputValue } from "node:sqlite";
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 import { readConfirmedMaterials, sourceFragments } from "./artifacts.js";
@@ -35,6 +35,52 @@ const receiptSchema = z.strictObject({
   }),
 });
 
+function verifyReceiptKind(
+  db: DatabaseSync,
+  r: z.infer<typeof receiptSchema>,
+  id: string,
+  expected: string,
+  row: Record<string, SQLOutputValue>,
+) {
+  if (r.kind === "normal") {
+    if (
+      r.materialBatchId !== id ||
+      r.restoredBatchId !== undefined ||
+      digest(["normal", id, r.predecessorBatchId, expected]) !== row.request_digest
+    )
+      throw Error("Inconsistent normal confirmation");
+  } else {
+    const key = digest([
+      "rollback",
+      r.predecessorBatchId,
+      r.restoredBatchId,
+      expected,
+      r.reason,
+      r.reviewer,
+    ]);
+    const target =
+      r.restoredBatchId &&
+      db
+        .prepare("SELECT receipt FROM handoffs WHERE batch_id=? AND seq<?")
+        .get(r.restoredBatchId, row.seq!);
+    if (
+      !target ||
+      r.restoredBatchId === r.predecessorBatchId ||
+      key !== row.request_digest ||
+      id !== "rollback-" + key.slice(0, 40)
+    )
+      throw Error("Invalid rollback confirmation");
+    const old = receiptSchema.parse(JSON.parse(String(target.receipt)));
+    if (
+      old.batchId !== r.restoredBatchId ||
+      old.manifestSha256 !== expected ||
+      old.materialBatchId !== r.materialBatchId ||
+      old.sourceSnapshotId !== r.sourceSnapshotId ||
+      !isDeepStrictEqual(old.scope, r.scope)
+    )
+      throw Error("Rollback target mismatch");
+  }
+}
 function readReceipt(base: string, id: string, expected: string) {
   const db = new DatabaseSync(join(base, "handoffs.sqlite3"), { readOnly: true });
   try {
@@ -54,44 +100,7 @@ function readReceipt(base: string, id: string, expected: string) {
       r.predecessorBatchId !== (previous?.batch_id ?? null)
     )
       throw Error("Confirmation does not match requested identity or predecessor");
-    if (r.kind === "normal") {
-      if (
-        r.materialBatchId !== id ||
-        r.restoredBatchId !== undefined ||
-        digest(["normal", id, r.predecessorBatchId, expected]) !== row.request_digest
-      )
-        throw Error("Inconsistent normal confirmation");
-    } else {
-      const key = digest([
-        "rollback",
-        r.predecessorBatchId,
-        r.restoredBatchId,
-        expected,
-        r.reason,
-        r.reviewer,
-      ]);
-      const target =
-        r.restoredBatchId &&
-        db
-          .prepare("SELECT receipt FROM handoffs WHERE batch_id=? AND seq<?")
-          .get(r.restoredBatchId, row.seq!);
-      if (
-        !target ||
-        r.restoredBatchId === r.predecessorBatchId ||
-        key !== row.request_digest ||
-        id !== "rollback-" + key.slice(0, 40)
-      )
-        throw Error("Invalid rollback confirmation");
-      const old = receiptSchema.parse(JSON.parse(String(target.receipt)));
-      if (
-        old.batchId !== r.restoredBatchId ||
-        old.manifestSha256 !== expected ||
-        old.materialBatchId !== r.materialBatchId ||
-        old.sourceSnapshotId !== r.sourceSnapshotId ||
-        !isDeepStrictEqual(old.scope, r.scope)
-      )
-        throw Error("Rollback target mismatch");
-    }
+    verifyReceiptKind(db, r, id, expected, row);
     const predecessor = previous ? receiptSchema.parse(JSON.parse(String(previous.receipt))) : null;
     if ((predecessor?.batchId ?? null) !== r.predecessorBatchId)
       throw Error("Invalid predecessor receipt");
@@ -106,29 +115,12 @@ function readReceipt(base: string, id: string, expected: string) {
   }
 }
 
-/** An exact, detached spec 13 read. Does not follow the head, mark delivery or create storage. */
-export function readConfirmedSource(
+function verifyMaterials(
   store: string,
-  confirmedBatchId: string,
-  expectedManifestSha256: string,
+  receipt: HandoffRecord,
+  predecessor: ReturnType<typeof readReceipt>["predecessor"],
+  r: ReturnType<typeof readConfirmedMaterials>,
 ) {
-  if (
-    !store?.trim() ||
-    !confirmation.safeParse(confirmedBatchId).success ||
-    !sha.safeParse(expectedManifestSha256).success
-  )
-    throw Error("An explicit store, confirmation and manifest SHA-256 are required");
-  const { receipt, receiptSha256, predecessor } = readReceipt(
-    store,
-    confirmedBatchId,
-    expectedManifestSha256,
-  );
-  const r = readConfirmedMaterials(
-    store,
-    receipt.materialBatchId,
-    expectedManifestSha256,
-    confirmedBatchId,
-  );
   const { manifest, snapshot } = r;
   if (
     !manifest.materials ||
@@ -169,6 +161,32 @@ export function readConfirmedSource(
     throw Error("Could not reproduce seven handoff gates");
   if (digestRows(sourceFragments(r)) !== manifest.materials["04-source-fragments.jsonl"])
     throw Error("Cannot reconstruct 04-source-fragments.jsonl");
+}
+/** An exact, detached spec 13 read. Does not follow the head, mark delivery or create storage. */
+export function readConfirmedSource(
+  store: string,
+  confirmedBatchId: string,
+  expectedManifestSha256: string,
+) {
+  if (
+    !store?.trim() ||
+    !confirmation.safeParse(confirmedBatchId).success ||
+    !sha.safeParse(expectedManifestSha256).success
+  )
+    throw Error("An explicit store, confirmation and manifest SHA-256 are required");
+  const { receipt, receiptSha256, predecessor } = readReceipt(
+    store,
+    confirmedBatchId,
+    expectedManifestSha256,
+  );
+  const r = readConfirmedMaterials(
+    store,
+    receipt.materialBatchId,
+    expectedManifestSha256,
+    confirmedBatchId,
+  );
+  const { manifest, snapshot } = r;
+  verifyMaterials(store, receipt, predecessor, r);
   // Hide mutable Map methods. Recreate a requested 04 row only from already verified,
   // immutable inputs. Subsequent reads never reopen a path.
   deepFreeze(r);
