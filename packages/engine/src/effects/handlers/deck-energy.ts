@@ -15,7 +15,7 @@ import {
   type EffectPromptMeta,
 } from "./types.js";
 import { targetPrompt } from "../../choices/target.js";
-import { cardPrompt } from "./shared.js";
+import { cardPrompt, selectedCards } from "./shared.js";
 
 type DeckEnergy = NodeOf<"attach_deck_energy">;
 type EnergyNode = NodeOf<"attach_deck_energy" | "attach_effect_energy">;
@@ -28,16 +28,6 @@ function hostMatches(s: MatchState, f: ResolutionFrame, n: DeckEnergy, host: InP
     matchesDeckEnergyHost(s, f.controller, n, host)
   );
 }
-function accepts(
-  s: MatchState,
-  f: ResolutionFrame,
-  n: DeckEnergy,
-  host: InPlayEntityRecord,
-  card: CardInstanceId,
-) {
-  return hostMatches(s, f, n, host) && canAttachEnergy(s, host, definition(s, card), "deck");
-}
-
 function allocationMode(n: EnergyNode) {
   return n.sameHost
     ? "same"
@@ -244,10 +234,7 @@ function revealTop(ctx: EffectExecContext, n: DeckEnergy) {
     return;
   }
   m.reveal([card]);
-  if (
-    energyAttribute(definition(s, card), n) !== undefined &&
-    board(p).some((host) => accepts(s, f, n, host, card))
-  ) {
+  if (energyGraph(s, f, n, [card])[0]!.length) {
     m.prepareEnergy([card], "attach_deck_energy");
   } else {
     m.complete(result(m.takeRemainingTop(1), { selectedCards: [card] }));
@@ -258,9 +245,7 @@ function executeDeckEnergy(ctx: EffectExecContext, n: DeckEnergy) {
   if (!d && n.revealTop) return revealTop(ctx, n);
   if (d?.kind === "select_cards") {
     const p = s.players[seat];
-    const ids = d.cards.map(
-      (ref) => p.deck[prompt!.candidates!.findIndex((c) => c.searchRef === ref)]!,
-    );
+    const ids = selectedCards(s, seat, prompt!, d);
     if (!ids.length) return completeDeckEnergy(ctx, n, []);
     m.prepareEnergy(ids, "attach_deck_energy");
     if (n.toSource) {

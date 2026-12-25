@@ -25,6 +25,11 @@ export const REASON_LABELS: Record<string, string> = {
   counter_source: "选择移出伤害指示物的宝可梦",
   counter_target: "选择接收伤害指示物的宝可梦",
   counter_count: "选择移动的伤害指示物数量",
+  heal_discard_energy: "选择附有指定能量的己方宝可梦",
+  shuffle_pokemon: "选择对手的备战宝可梦洗回牌库",
+  reorder_top: "查看并重排牌库顶，第 1 位为牌库最上方",
+  discard_top_count: "选择要从牌库顶弃置的卡牌数量",
+  swap_opponent_prize_deck_top: "选择对手的背面奖赏卡与牌库顶互换",
   borrow: "查看对手手牌并决定是否借用效果",
   reroll: "决定是否采纳当前硬币投掷结果或重掷",
   trigger: "选择要优先结算的触发效果",
@@ -64,6 +69,7 @@ const SELECTION_LABELS: Record<string, { title: string; confirm: string }> = {
     title: "查看对手手牌中的支援者",
     confirm: "弃置全部支援者",
   },
+  inspect_hand_bottom_trainer: { title: "查看对手手牌，选择训练家", confirm: "放回对手牌库底" },
   exchange_prize: { title: "查看奖赏卡", confirm: "互换并重洗" },
   field_lost_zone: { title: "选择道具或竞技场", confirm: "放入放逐区" },
   field_discard: { title: "选择场上的卡牌", confirm: "放入弃牌区" },
@@ -158,4 +164,46 @@ export function PeekToggleButton({
 export function fallbackOptionLabel(kind: string, option: string | number, index: number) {
   if (kind === "choose_option" && typeof option === "number") return `选项 ${option + 1}`;
   return `选项 ${index + 1}（${String(option)}）`;
+}
+
+function stadiumDiscardLabel(idx: number, name: string | undefined) {
+  const verb = idx ? "弃置" : "保留";
+  return name ? `${verb}「${name}」` : verb + "竞技场";
+}
+
+export function genericOptionLabel(
+  prompt: PlayerPrompt,
+  opt: string | number,
+  idx: number,
+  reason: string | undefined,
+  stadiumName: string | undefined,
+) {
+  if (prompt.attackNames?.[idx]) return prompt.attackNames[idx];
+  switch (reason) {
+    case "recover_hand_or_deck":
+      return Number(opt) === 0 ? "将 1 张宝可梦加入手牌" : "将 3 张宝可梦洗回牌库（不足时全部）";
+    case "blind_hand":
+      return "手牌 " + (Number(opt) + 1);
+    case "additional_discard_cost":
+      return Number(opt) === 1 ? "支付额外费用" : "不支付额外费用";
+    case "optional_named_ability":
+    case "optional_inspect_bench":
+    case "optional_energy":
+    case "optional_search":
+      return idx ? "发动特性" : "不发动";
+    case "optional_stadium_discard":
+      return stadiumDiscardLabel(idx, stadiumName);
+    case "optional_shuffle_source":
+      return idx ? "洗回牌库" : "留在场上";
+    case "counter_count":
+      return `移动 ${opt} 个`;
+    case "discard_top_count":
+      return `弃置 ${opt} 张`;
+    default:
+      return String(opt) === "decline"
+        ? "不发动 / 保持原状"
+        : String(opt) === "reroll"
+          ? "发动重掷"
+          : fallbackOptionLabel(prompt.kind, opt, idx);
+  }
 }

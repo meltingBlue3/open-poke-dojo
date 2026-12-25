@@ -1,0 +1,90 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P826",
+      "printId": 5188,
+      "setCode": "CS1.5C",
+      "collectorNumber": "005/055",
+      "slotText": {
+        "E2678": "追加造成这只宝可梦身上附有的【超】能量数量×30点伤害。",
+        "F0453": "在自己的回合可以使用1次。查看对手牌库上方3张卡牌，以任意顺序重新排列，放回牌库上方。"
+      }
+    },
+    {
+      "gameplayId": "P826",
+      "printId": 5241,
+      "setCode": "CS1.5C",
+      "collectorNumber": "058/055",
+      "slotText": {
+        "E2678": "追加造成这只宝可梦身上附有的【超】能量数量×30点伤害。",
+        "F0453": "在自己的回合可以使用1次。查看对手牌库上方3张卡牌，以任意顺序重新排列，放回牌库上方。"
+      }
+    },
+    {
+      "gameplayId": "P826",
+      "printId": 5282,
+      "setCode": "CS1.5C",
+      "collectorNumber": "005/055",
+      "slotText": {
+        "E2678": "追加造成这只宝可梦身上附有的【超】能量数量×30点伤害。",
+        "F0453": "在自己的回合可以使用1次。查看对手牌库上方3张卡牌，以任意顺序重新排列，放回牌库上方。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P826",
+        "definitionId": "P826.v1",
+        "name": "以欧路普",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage2",
+        "hp": 130,
+        "attribute": 1,
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0453",
+            "name": "昆虫雷达",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "look_top",
+                  "side": "opponent",
+                  "count": 3,
+                  "reorder": true
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E2678",
+            "name": "脑电波",
+            "cost": [1, 11],
+            "damage": 90,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 30,
+              "expr": {
+                "kind": "attached_energy_units",
+                "scope": "self",
+                "attribute": 5
+              }
+            }
+          }
+        ],
+        "evolvesFrom": "天罩虫"
+      }
+    }
+  ]
+}

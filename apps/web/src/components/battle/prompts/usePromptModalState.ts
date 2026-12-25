@@ -19,7 +19,9 @@ export function usePromptModalState(
   const [selectedStrings, setSelectedStrings] = useState<string[]>([]);
   const [selectedNumbers, setSelectedNumbers] = useState<number[]>([]);
   const [allocations, setAllocations] = useState<number[]>([]);
-  const [orderedOptions, setOrderedOptions] = useState<number[]>([]);
+  const [orderedOptions, setOrderedOptions] = useState<number[]>(() =>
+    prompt?.kind === "choose_order" ? prompt.options.map(Number) : [],
+  );
 
   useEffect(() => {
     setSearch("");

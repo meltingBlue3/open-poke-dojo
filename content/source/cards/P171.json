@@ -1,0 +1,64 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P171",
+      "printId": 5199,
+      "setCode": "CS1.5C",
+      "collectorNumber": "016/055",
+      "slotText": {
+        "E4438": "查看对手的手牌，如果其中有能量的话，则使对手的战斗宝可梦陷入【麻痹】状态。"
+      }
+    },
+    {
+      "gameplayId": "P171",
+      "printId": 5291,
+      "setCode": "CS1.5C",
+      "collectorNumber": "016/055",
+      "slotText": {
+        "E4438": "查看对手的手牌，如果其中有能量的话，则使对手的战斗宝可梦陷入【麻痹】状态。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P171",
+        "definitionId": "P171.v1",
+        "name": "电灯怪",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage1",
+        "hp": 120,
+        "attribute": 4,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "D0610",
+            "name": "冲撞",
+            "cost": [11],
+            "damage": 30
+          },
+          {
+            "id": "E4438",
+            "name": "频闪冲击",
+            "cost": [4, 11, 11],
+            "damage": 90,
+            "a5Effect": [
+              {
+                "kind": "behavior",
+                "id": "rules.inspect-hand-paralyze-on-energy"
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "灯笼鱼"
+      }
+    }
+  ]
+}

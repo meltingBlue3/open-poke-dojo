@@ -18,7 +18,7 @@
     },
     {
       "printId": 5198,
-      "count": 3
+      "count": 2
     },
     {
       "printId": 5219,
@@ -26,10 +26,6 @@
     },
     {
       "printId": 5223,
-      "count": 2
-    },
-    {
-      "printId": 5193,
       "count": 2
     },
     {
@@ -49,12 +45,8 @@
       "count": 2
     },
     {
-      "printId": 5229,
-      "count": 2
-    },
-    {
       "printId": 5238,
-      "count": 3
+      "count": 2
     },
     {
       "printId": 13,
@@ -67,6 +59,18 @@
     {
       "printId": 5236,
       "count": 4
+    },
+    {
+      "printId": 5199,
+      "count": 2
+    },
+    {
+      "printId": 5228,
+      "count": 2
+    },
+    {
+      "printId": 5231,
+      "count": 2
     }
   ]
 }

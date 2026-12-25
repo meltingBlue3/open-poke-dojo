@@ -30,6 +30,10 @@ export {
   compileLegacyStadiumModifiers,
 } from "./static-legacy.js";
 
+type HostTarget = { scope: "self" | "own_board" | "both_boards"; target?: CardPredicate };
+type ScopedDelta = HostTarget & { delta: number; nonStacking?: boolean };
+type WeaknessProtection = { target?: CardPredicate; blockedByAbilityProtection?: boolean };
+
 /** Pure query-time declarations. Values never get materialized in MatchState.modifiers. */
 export type StaticModifierSpec =
   | {
@@ -50,22 +54,8 @@ export type StaticModifierSpec =
       opponentAttackOnly?: boolean;
       nonStacking?: boolean;
     }
-  | {
-      kind: "max_hp";
-      delta: number;
-      perAttachedEnergy?: Energy;
-      scope: "self" | "own_board" | "both_boards";
-      target?: CardPredicate;
-      nonStacking?: boolean;
-    }
-  | {
-      kind: "retreat_delta";
-      delta: number;
-      scope: "self" | "own_board" | "both_boards";
-      activeOnly?: boolean;
-      target?: CardPredicate;
-      nonStacking?: boolean;
-    }
+  | (ScopedDelta & { kind: "max_hp"; perAttachedEnergy?: Energy })
+  | (ScopedDelta & { kind: "retreat_delta"; activeOnly?: boolean })
   | { kind: "retreat_free"; scope: "self" | "own_board"; target?: CardPredicate }
   | { kind: "waive_attack_cost"; scope: "self"; minLostZone?: number; attackId?: string }
   | {
@@ -77,20 +67,13 @@ export type StaticModifierSpec =
       amount?: number;
       match?: CardPredicate;
     }
-  | {
-      kind: "remove_weakness";
-      scope: "self" | "own_board" | "both_boards";
-      target?: CardPredicate;
-      blockedByAbilityProtection?: boolean;
-    }
-  | {
+  | (WeaknessProtection & { kind: "remove_weakness"; scope: HostTarget["scope"] })
+  | (WeaknessProtection & {
       kind: "override_weakness";
       scope: "opponent_board" | "both_boards";
-      target?: CardPredicate;
       attribute: Energy;
       factor: number;
-      blockedByAbilityProtection?: boolean;
-    }
+    })
   | {
       kind: "bench_limit";
       limit: number;
@@ -98,12 +81,7 @@ export type StaticModifierSpec =
       requiresOwnBoardMatch?: CardPredicate;
     }
   | { kind: "tool_limit"; limit: number; scope: "self" | "own_board"; target?: CardPredicate }
-  | {
-      kind: "immune_conditions";
-      scope: "self" | "own_board" | "both_boards";
-      conditions: ConditionSpec["kind"][];
-      target?: CardPredicate;
-    };
+  | (HostTarget & { kind: "immune_conditions"; conditions: ConditionSpec["kind"][] });
 
 type Kind = StaticModifierSpec["kind"];
 type Spec<K extends Kind> = Extract<StaticModifierSpec, { kind: K }>;

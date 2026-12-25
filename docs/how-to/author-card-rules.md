@@ -97,7 +97,7 @@ pnpm --silent card-recipes --store "$STORE" --confirmed-batch "$BATCH" --manifes
 - **大比鸟ex** 正常准入。支持逐级进化与神奇糖果跳阶；「音速搜索」的具名组 `F0162` 使两只大比鸟ex 共用一个回合额度。以 `search_deck` 私下选一张并洗牌。「狂风呼啸」的 `optional` 仅含一个弃置竞技场的 `remove_field_card`；场上没有竞技场时不询问。拆掉零之大空洞后触发裁撤；M4.3 起直接通过正式准入测试。见[对局回归](../../tools/card-content/test/m42-pidgeot.test.ts)。
 - **阿尔宙斯进化线**：`hostTrait: "V"` 只匹配字面标签，不是「宝可梦V」全族谓词。三重蓄能与三重新星在普通 V 间可分配基本能量，但不能附给仅有 VMAX 或 VSTAR 标签的真实目标，包括阿尔宙斯VSTAR 自身。因此在 M4.2 版本曾分别隔离 `Y932.v1` 与 `Y1022.v1`，不是两张同场才阻断。不改历史定义标签。见[合法宿主与严格准入回归](../../tools/card-content/test/m42-arceus.test.ts)。
 - **星耀诞生**：`powerKind: "vstar"` 与其他 VSTAR 招式及特性共享整局额度。未声明 `allowZero` 的 `search_deck(upTo: true)` 在牌库非空时最少选一张；M4.2 当时通过检索前的 `optional` 跳过，仍然消耗力量并洗牌。选一、二张走私有检索；这不是“看过候选后再选零”。对手、观众、公开回放在等待时与结算后均不获知私有候选或选中牌身份。
-- **L5 外部行为**：两条进化线均未使用插件。另以[测试专用插件](../../tools/card-content/test/m42-plugin.test.ts)验证 `createRulesBehaviorSet`。将同一冻结集传给 `createMatch`、`advanceMatch`、`readMatch`、`restoreMatch`、`replayMatch` 和 `materialize`；直接调用 `legalActions` 或 `auditContentBundle` 时用同步的 `withBehaviorSet(set, fn)` 包住整次操作。测试包含 JSON 快照中途恢复、篡改拦截、私有提示投影、跨输入顺序的真实执行顺序与三处准入，默认集合不注册测试插件。
+- **L5 外部行为**：两条进化线均未使用插件。另以[测试专用插件](../../tools/card-content/test/m42-plugin.test.ts)验证 `createRulesBehaviorSet`。将同一冻结集传给 `createMatch`、`advanceMatch`、`readMatch`、`restoreMatch`、`replayMatch` 和 `materialize`；直接调用 `legalActions` 时用同步的 `withBehaviorSet(set, fn)` 包住整次操作；`auditContentBundle` 默认使用正式外部行为集合，审计其他插件时通过第五个参数显式传入对应集合。测试包含 JSON 快照中途恢复、篡改拦截、私有提示投影、跨输入顺序的真实执行顺序与三处准入，默认集合不注册测试插件。
 
 ## M4.3：四个通用原语与正式准入
 

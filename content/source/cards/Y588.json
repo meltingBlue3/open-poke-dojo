@@ -1,0 +1,36 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y588",
+      "printId": 5228,
+      "setCode": "CS1.5C",
+      "collectorNumber": "045/055",
+      "text": "选择自己牌库中，与自己弃牌区中的宝可梦名字相同的1张宝可梦，在给对手看过之后，加入手牌。并重洗牌库。"
+    },
+    {
+      "gameplayId": "Y588",
+      "printId": 5314,
+      "setCode": "CS1.5C",
+      "collectorNumber": "045/055",
+      "text": "选择自己牌库中，与自己弃牌区中的宝可梦名字相同的1张宝可梦，在给对手看过之后，加入手牌。并重洗牌库。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y588",
+        "definitionId": "T0464",
+        "name": "相仿铃铛",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "behavior",
+            "id": "rules.search-same-name-as-discard-pokemon"
+          }
+        ]
+      }
+    }
+  ]
+}

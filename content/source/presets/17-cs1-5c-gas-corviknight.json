@@ -45,12 +45,8 @@
       "count": 3
     },
     {
-      "printId": 5226,
-      "count": 2
-    },
-    {
       "printId": 5238,
-      "count": 3
+      "count": 1
     },
     {
       "printId": 16,
@@ -59,6 +55,14 @@
     {
       "printId": 14,
       "count": 7
+    },
+    {
+      "printId": 5231,
+      "count": 2
+    },
+    {
+      "printId": 5228,
+      "count": 2
     }
   ]
 }

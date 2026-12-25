@@ -235,11 +235,12 @@ export const attack = z
   .refine(
     (move) =>
       !move.preDamageCount ||
-      (move.preDamageEffect?.[move.preDamageCount.step]?.kind === "discard_attached_energy" &&
+      ((move.preDamageEffect?.[move.preDamageCount.step]?.kind === "discard_attached_energy" ||
+        move.preDamageEffect?.[move.preDamageCount.step]?.kind === "behavior") &&
         !move.damageExpr &&
         !move.damageBonus &&
         !move.discardTopDamage),
-    "Pre-damage count must refer to an Energy discard step",
+    "Pre-damage count must refer to an Energy discard or registered behavior step",
   )
   .refine(
     (move) =>

@@ -6,19 +6,17 @@ import {
 } from "./deck-energy.js";
 import { effectEnergyHosts } from "../../choices/filters.js";
 import { defineHandler } from "./types.js";
+import { selectedCards } from "./shared.js";
 
 export const energyAttachHandlers = [
   deckEnergyHandler,
   defineHandler("attach_effect_energy", {
     prompt: promptEnergy,
     execute({ m, s, seat, frame: f, prompt, answer: d, result }, n) {
-      const p = s.players[seat];
       if (!prompt) {
         m.complete(result(0));
       } else if (d?.kind === "select_cards") {
-        const cards = d.cards.map(
-          (ref) => p[n.zone][prompt.candidates!.findIndex((c) => c.searchRef === ref)]!,
-        );
+        const cards = selectedCards(s, seat, prompt, d);
         const host = effectEnergyHosts(s, seat, n, f.sourceCards[0], f.iterationTarget)[0];
         if (!cards.length) m.complete(result(0));
         else if (n.target === "source" || n.target === "iteration") {

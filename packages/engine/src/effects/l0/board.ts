@@ -332,12 +332,9 @@ export abstract class BoardMutation extends ZoneMutation {
     const s = this.s,
       t = s.pendingOverflows[0]!,
       p = s.players[t.seat];
+    const host = t.host && board(p).find((e) => e.id === t.host)!;
     for (const i of [...indices].sort((a, b) => b - a)) {
-      if (t.host)
-        this.detach(
-          board(p).find((e) => e.id === t.host)!,
-          i,
-        );
+      if (t.host) this.detach(host!, i);
       else this.remove(t.seat, p.bench[i]!);
     }
   }

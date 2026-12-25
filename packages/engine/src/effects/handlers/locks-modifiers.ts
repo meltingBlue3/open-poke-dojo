@@ -3,7 +3,7 @@ import { other } from "../../domain/content.js";
 import { definition, energyUnits } from "../../state/queries.js";
 import { field, Unresolved } from "../../modifiers/rules.js";
 import { defineHandler, type NodeOf, type EffectExecContext } from "./types.js";
-import { indices, owner } from "./shared.js";
+import { indices, owner, completeHandler } from "./shared.js";
 
 function executeTrainerHandLock(
   { m, result }: EffectExecContext,
@@ -14,43 +14,14 @@ function executeTrainerHandLock(
 }
 
 export const locksModifiersHandlers = [
-  defineHandler("modifier", {
-    execute({ m, result }, n) {
-      m.modify(n);
-      m.complete(result(1));
-    },
-  }),
-  defineHandler("condition", {
-    execute({ m, seat, result }, n) {
-      m.condition(owner(seat, n.side), n.spec);
-      m.complete(result(1));
-    },
-  }),
-  defineHandler("clear_conditions", {
-    execute({ m, s, seat, result }) {
-      const p = s.players[seat];
-      m.clearConditions(p.active!);
-      m.complete(result(1));
-    },
-  }),
-  defineHandler("clear_poison", {
-    execute({ m, result }) {
-      m.clearPoison();
-      m.complete(result(1));
-    },
-  }),
-  defineHandler("force_tails", {
-    execute({ m, result }) {
-      m.lock("tails");
-      m.complete(result(1));
-    },
-  }),
-  defineHandler("trainer_lock", {
-    execute({ m, result }) {
-      m.lock("trainer");
-      m.complete(result(1));
-    },
-  }),
+  completeHandler("modifier", ({ m }, n) => m.modify(n)),
+  completeHandler("condition", ({ m, seat }, n) => m.condition(owner(seat, n.side), n.spec)),
+  completeHandler("clear_conditions", ({ m, s, seat }) =>
+    m.clearConditions(s.players[seat].active!),
+  ),
+  completeHandler("clear_poison", ({ m }) => m.clearPoison()),
+  completeHandler("force_tails", ({ m }) => m.lock("tails")),
+  completeHandler("trainer_lock", ({ m }) => m.lock("trainer")),
   defineHandler("trainer_hand_lock", { execute: executeTrainerHandLock }),
   defineHandler("hand_play_lock", { execute: executeTrainerHandLock }),
   defineHandler("delayed_knockout", {
@@ -116,12 +87,7 @@ export const locksModifiersHandlers = [
       );
     },
   }),
-  defineHandler("extra_turn", {
-    execute({ m, result }) {
-      m.queueExtra();
-      m.complete(result(1));
-    },
-  }),
+  completeHandler("extra_turn", ({ m }) => m.queueExtra()),
   defineHandler("designate", {
     execute({ m }) {
       m.request({ kind: "designation" });

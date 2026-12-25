@@ -1,15 +1,12 @@
 import type { ReactNode, RefObject } from "react";
 import type { Decision, PlayerPrompt, SeatId } from "@open-poke-dojo/engine";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
-import { CardFace, UiIcon, type CardPresentation } from "@open-poke-dojo/ui";
-import { buildHudFromProjectedEntity, type BattleCatalog } from "../../../utils/battleHud";
+import { CardFace, type CardPresentation } from "@open-poke-dojo/ui";
+import type { BattleCatalog } from "../../../utils/battleHud";
+import { PromoteFallback, TargetFallback, AllocateFallback } from "./GenericPromptFallbacks";
+import { OrderPrompt } from "./OrderPrompt";
 import { presentationReason } from "../presentation";
-import {
-  fallbackOptionLabel,
-  promptSubtitle,
-  REASON_LABELS,
-  resolveTargetLabel,
-} from "./promptShared";
+import { genericOptionLabel, promptSubtitle } from "./promptShared";
 
 export interface GenericPromptModalProps {
   prompt: PlayerPrompt;
@@ -81,172 +78,14 @@ function ProvisionalCoinBadge({ isHeads, index }: { isHeads: boolean; index: num
   );
 }
 
-export function GenericPromptModal({
-  prompt,
-  seat,
-  envelope,
-  catalog,
-  isMobile,
-  animationSpeed,
-  dialogRef,
-  selectedNumbers,
-  allocations,
-  orderedOptions,
-  peekButton,
-  onChangeSelectedNumbers,
-  onChangeAllocations,
-  onMoveOrderItem,
-  onZoomCard,
-  onSubmitDecision,
-}: GenericPromptModalProps) {
+export function GenericPromptModal(props: GenericPromptModalProps) {
+  const { prompt, seat, envelope, animationSpeed, dialogRef, peekButton } = props;
+  if (prompt.kind === "promote") return <PromoteFallback {...props} />;
+  if (prompt.kind === "select_target") return <TargetFallback {...props} />;
+  if (prompt.kind === "allocate_counters") return <AllocateFallback {...props} />;
   const reason = presentationReason(prompt, envelope);
   const selfPlayer = envelope.view.players[seat];
 
-  // Standalone fallback: Promote modal (when boardDirectHandled === false)
-  if (prompt.kind === "promote") {
-    const legalBench = new Set(prompt.options.map(Number));
-    const toolsSuppressed = Boolean(envelope.view.stadium?.toolsSuppressed);
-    return (
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="选择备战宝可梦上场"
-        data-testid="promote-modal"
-        className="prompt-scrim"
-      >
-        <div ref={dialogRef} tabIndex={-1} className="prompt-card promote-dialog">
-          <h3 className="prompt-title center">选择 1 只备战宝可梦推上战斗场</h3>
-          <div className="prompt-promote-row">
-            {selfPlayer.bench.map((mon, idx) => {
-              if ("faceDown" in mon || !legalBench.has(idx)) return null;
-              const entry = catalog[mon.print];
-              if (!entry) return null;
-              return (
-                <CardFace
-                  key={idx}
-                  card={entry}
-                  width={isMobile ? 84 : 112}
-                  density="compact"
-                  validTarget
-                  hud={buildHudFromProjectedEntity(catalog, mon, false, toolsSuppressed)}
-                  onClick={() => onSubmitDecision({ kind: "promote", bench: idx })}
-                />
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Standalone fallback: Select Target modal
-  if (prompt.kind === "select_target") {
-    const title = (reason && REASON_LABELS[reason]) || "选择效果目标";
-    return (
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        data-testid="select-target-modal"
-        className="prompt-scrim"
-      >
-        <div ref={dialogRef} tabIndex={-1} className="prompt-card generic-dialog">
-          <h3 className="prompt-title">{title}</h3>
-          <div className="prompt-option-col">
-            {prompt.options.map((opt) => {
-              const target = String(opt);
-              return (
-                <button
-                  key={target}
-                  type="button"
-                  onClick={() => onSubmitDecision({ kind: "select_target", target })}
-                  className="prompt-option-btn"
-                >
-                  {resolveTargetLabel(catalog, target, seat, envelope, false)}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Standalone fallback: Allocate Counters modal
-  if (prompt.kind === "allocate_counters") {
-    const total = prompt.total ?? 1;
-    const used = allocations.reduce((a, b) => a + b, 0);
-    const increment = prompt.fixedPerTarget ?? 1;
-    const ready =
-      allocations.length === prompt.options.length &&
-      (used === total || (prompt.allowZero && used < total));
-    const full = (index: number) =>
-      used + increment > total ||
-      (allocations[index] ?? 0) + increment > (prompt.maxPerTarget ?? total);
-    return (
-      <div role="dialog" aria-modal="true" aria-label="分配伤害指示物" className="prompt-scrim">
-        <div ref={dialogRef} tabIndex={-1} className="prompt-card generic-dialog">
-          <h3 className="prompt-title">
-            分配伤害指示物（已分配 {used} / {total}）
-          </h3>
-          {prompt.maxPerTarget && (
-            <p className="prompt-subtitle">
-              {prompt.fixedPerTarget ? "每只选中目标固定" : "每只最多"} {prompt.maxPerTarget} 个
-              {prompt.allowZero ? "，可跳过" : ""}
-            </p>
-          )}
-          <div className="prompt-option-col">
-            {prompt.options.map((opt, idx) => (
-              <div key={String(opt)} className="prompt-alloc-row">
-                <span>{resolveTargetLabel(catalog, String(opt), seat, envelope, true)}</span>
-                <div className="prompt-alloc-ctl">
-                  <button
-                    type="button"
-                    aria-label="减少伤害指示物"
-                    onClick={() =>
-                      onChangeAllocations((prev) =>
-                        prev.map((v, i) => (i === idx ? Math.max(0, v - increment) : v)),
-                      )
-                    }
-                  >
-                    <UiIcon name="minus" size={14} />
-                  </button>
-                  <span>{allocations[idx] ?? 0}</span>
-                  <button
-                    type="button"
-                    aria-label="增加伤害指示物"
-                    disabled={full(idx)}
-                    onClick={() =>
-                      onChangeAllocations((prev) =>
-                        prev.map((v, i) => (i === idx ? v + increment : v)),
-                      )
-                    }
-                  >
-                    <UiIcon name="plus" size={14} />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-          <button
-            type="button"
-            disabled={!ready}
-            onClick={() => onSubmitDecision({ kind: "allocate_counters", allocations })}
-            className="prompt-primary-btn full"
-          >
-            {prompt.allowZero && !used ? "跳过" : "确认分配"}
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  const viewingCards = envelope.view.viewing ?? null;
-  const provisionalCoins = envelope.view.provisionalCoins ?? null;
-  const headsCount = provisionalCoins ? provisionalCoins.filter(Boolean).length : 0;
-  const stadiumName = envelope.view.stadium
-    ? catalog[envelope.view.stadium.print]?.name
-    : undefined;
   const subtitle = promptSubtitle(prompt, reason, selfPlayer.bench.length);
 
   return (
@@ -266,199 +105,176 @@ export function GenericPromptModal({
               : prompt.kind === "overflow"
                 ? `场上超出上限，请选择 ${prompt.exact ?? 1} 项弃置`
                 : prompt.kind === "choose_order"
-                  ? "调整结算顺序"
+                  ? prompt.candidates
+                    ? "重排牌库顶"
+                    : "调整结算顺序"
                   : "选择结算选项"}
           </h3>
           {peekButton}
         </div>
         {subtitle && <p className="prompt-subtitle">{subtitle}</p>}
 
-        {viewingCards && viewingCards.length > 0 && (
-          <div className="prompt-viewing-wrap">
-            <div className="prompt-section-label blue">
-              当前公开检视的手牌 ({viewingCards.length})
-            </div>
-            <div className="prompt-viewing-row">
-              {viewingCards.map((pid, idx) => {
-                const c = catalog[pid];
-                if (!c) return null;
-                return (
-                  <CardFace
-                    key={`${pid}-${idx}`}
-                    card={c}
-                    width={68}
-                    density="micro"
-                    onClick={() => onZoomCard?.(c)}
-                  />
-                );
-              })}
-            </div>
-          </div>
-        )}
+        <PromptPreview {...props} />
 
-        {provisionalCoins && provisionalCoins.length > 0 && (
-          <div className="provisional-coins-stage" data-testid="provisional-coins-stage">
-            <div className="provisional-coins-row">
-              {provisionalCoins.map((isHeads, idx) => (
-                <ProvisionalCoinBadge key={idx} isHeads={isHeads} index={idx} />
-              ))}
-            </div>
-            <div className="provisional-coins-summary">
-              共 {provisionalCoins.length} 枚 · {headsCount} 正 /{" "}
-              {provisionalCoins.length - headsCount} 反
-            </div>
-          </div>
-        )}
-
-        {prompt.kind === "rps" ? (
-          <div className="prompt-rps-grid">
-            {(
-              [
-                { sign: "rock", label: "石头" },
-                { sign: "paper", label: "布" },
-                { sign: "scissors", label: "剪刀" },
-              ] as const
-            ).map((item) => (
-              <button
-                key={item.sign}
-                type="button"
-                onClick={() => onSubmitDecision({ kind: "rps", sign: item.sign })}
-                className="prompt-rps-btn"
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        ) : prompt.kind === "overflow" ? (
-          <div className="prompt-option-col">
-            <div className="prompt-overflow-wrap">
-              {prompt.options.map((opt) => {
-                const idx = Number(opt);
-                const picked = selectedNumbers.includes(idx);
-                const benchMon =
-                  prompt.overflow?.kind === "bench" ? selfPlayer.bench[idx] : undefined;
-                const label =
-                  benchMon && !("faceDown" in benchMon)
-                    ? `备战 #${idx + 1} · ${catalog[benchMon.print]?.name ?? "宝可梦"}`
-                    : `位置 #${idx + 1}`;
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() =>
-                      onChangeSelectedNumbers((prev) =>
-                        prev.includes(idx) ? prev.filter((n) => n !== idx) : [...prev, idx],
-                      )
-                    }
-                    className={`prompt-overflow-chip ${picked ? "picked" : ""}`.trim()}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
-            <button
-              type="button"
-              disabled={selectedNumbers.length !== (prompt.exact ?? 1)}
-              onClick={() => onSubmitDecision({ kind: "overflow", indices: selectedNumbers })}
-              className="prompt-primary-btn full"
-            >
-              确认弃置 ({selectedNumbers.length}/{prompt.exact ?? 1})
-            </button>
-          </div>
-        ) : prompt.kind === "choose_order" ? (
-          <div className="prompt-option-col">
-            {orderedOptions.map((optNum, idx) => (
-              <div key={optNum} className="prompt-order-row">
-                <span>
-                  第 {idx + 1} 位 · 效果分支 #{optNum + 1}
-                </span>
-                <div className="prompt-order-btns">
-                  <button
-                    type="button"
-                    disabled={idx === 0}
-                    onClick={() => onMoveOrderItem(idx, -1)}
-                  >
-                    上移
-                  </button>
-                  <button
-                    type="button"
-                    disabled={idx === orderedOptions.length - 1}
-                    onClick={() => onMoveOrderItem(idx, 1)}
-                  >
-                    下移
-                  </button>
-                </div>
-              </div>
-            ))}
-            <button
-              type="button"
-              onClick={() => onSubmitDecision({ kind: "choose_order", order: orderedOptions })}
-              className="prompt-primary-btn full"
-            >
-              确认排列顺序
-            </button>
-          </div>
-        ) : (
-          <div className="prompt-option-col">
-            {prompt.options.map((opt, idx) => (
-              <button
-                key={`${String(opt)}-${idx}`}
-                type="button"
-                onClick={() =>
-                  onSubmitDecision(
-                    prompt.kind === "resolve"
-                      ? { kind: "resolve", index: idx }
-                      : {
-                          kind: "choose_option",
-                          option: typeof opt === "number" ? opt : Number(opt) || idx,
-                        },
-                  )
-                }
-                className="prompt-option-btn"
-              >
-                {prompt.attackNames?.[idx] ??
-                  (reason === "recover_hand_or_deck"
-                    ? Number(opt) === 0
-                      ? "将 1 张宝可梦加入手牌"
-                      : "将 3 张宝可梦洗回牌库（不足时全部）"
-                    : reason === "blind_hand"
-                      ? "手牌 " + (Number(opt) + 1)
-                      : reason === "additional_discard_cost"
-                        ? Number(opt) === 1
-                          ? "支付额外费用"
-                          : "不支付额外费用"
-                        : reason === "optional_named_ability" ||
-                            reason === "optional_inspect_bench" ||
-                            reason === "optional_energy" ||
-                            reason === "optional_search"
-                          ? idx
-                            ? "发动特性"
-                            : "不发动"
-                          : reason === "optional_stadium_discard"
-                            ? idx
-                              ? stadiumName
-                                ? `弃置「${stadiumName}」`
-                                : "弃置竞技场"
-                              : stadiumName
-                                ? `保留「${stadiumName}」`
-                                : "保留竞技场"
-                            : reason === "optional_shuffle_source"
-                              ? idx
-                                ? "洗回牌库"
-                                : "留在场上"
-                              : reason === "counter_count"
-                                ? `移动 ${opt} 个`
-                                : String(opt) === "decline"
-                                  ? "不发动 / 保持原状"
-                                  : String(opt) === "reroll"
-                                    ? "发动重掷"
-                                    : fallbackOptionLabel(prompt.kind, opt, idx))}
-              </button>
-            ))}
-          </div>
-        )}
+        <PromptCommands {...props} />
       </div>
     </div>
+  );
+}
+
+function PromptPreview({ envelope, catalog, onZoomCard }: GenericPromptModalProps) {
+  const viewingCards = envelope.view.viewing ?? null;
+  const provisionalCoins = envelope.view.provisionalCoins ?? null;
+  const headsCount = provisionalCoins ? provisionalCoins.filter(Boolean).length : 0;
+  return (
+    <>
+      {viewingCards && viewingCards.length > 0 && (
+        <div className="prompt-viewing-wrap">
+          <div className="prompt-section-label blue">
+            当前公开检视的手牌 ({viewingCards.length})
+          </div>
+          <div className="prompt-viewing-row">
+            {viewingCards.map((pid, idx) => {
+              const c = catalog[pid];
+              if (!c) return null;
+              return (
+                <CardFace
+                  key={`${pid}-${idx}`}
+                  card={c}
+                  width={68}
+                  density="micro"
+                  onClick={() => onZoomCard?.(c)}
+                />
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {provisionalCoins && provisionalCoins.length > 0 && (
+        <div className="provisional-coins-stage" data-testid="provisional-coins-stage">
+          <div className="provisional-coins-row">
+            {provisionalCoins.map((isHeads, idx) => (
+              <ProvisionalCoinBadge key={idx} isHeads={isHeads} index={idx} />
+            ))}
+          </div>
+          <div className="provisional-coins-summary">
+            共 {provisionalCoins.length} 枚 · {headsCount} 正 /{" "}
+            {provisionalCoins.length - headsCount} 反
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function PromptCommands({
+  prompt,
+  seat,
+  envelope,
+  catalog,
+  selectedNumbers,
+  orderedOptions,
+  onChangeSelectedNumbers,
+  onMoveOrderItem,
+  onZoomCard,
+  onSubmitDecision,
+}: GenericPromptModalProps) {
+  const selfPlayer = envelope.view.players[seat];
+  const reason = presentationReason(prompt, envelope);
+  const stadiumName = envelope.view.stadium
+    ? catalog[envelope.view.stadium.print]?.name
+    : undefined;
+  return (
+    <>
+      {prompt.kind === "rps" ? (
+        <div className="prompt-rps-grid">
+          {(
+            [
+              { sign: "rock", label: "石头" },
+              { sign: "paper", label: "布" },
+              { sign: "scissors", label: "剪刀" },
+            ] as const
+          ).map((item) => (
+            <button
+              key={item.sign}
+              type="button"
+              onClick={() => onSubmitDecision({ kind: "rps", sign: item.sign })}
+              className="prompt-rps-btn"
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      ) : prompt.kind === "overflow" ? (
+        <div className="prompt-option-col">
+          <div className="prompt-overflow-wrap">
+            {prompt.options.map((opt) => {
+              const idx = Number(opt);
+              const picked = selectedNumbers.includes(idx);
+              const benchMon =
+                prompt.overflow?.kind === "bench" ? selfPlayer.bench[idx] : undefined;
+              const label =
+                benchMon && !("faceDown" in benchMon)
+                  ? `备战 #${idx + 1} · ${catalog[benchMon.print]?.name ?? "宝可梦"}`
+                  : `位置 #${idx + 1}`;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() =>
+                    onChangeSelectedNumbers((prev) =>
+                      prev.includes(idx) ? prev.filter((n) => n !== idx) : [...prev, idx],
+                    )
+                  }
+                  className={`prompt-overflow-chip ${picked ? "picked" : ""}`.trim()}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            disabled={selectedNumbers.length !== (prompt.exact ?? 1)}
+            onClick={() => onSubmitDecision({ kind: "overflow", indices: selectedNumbers })}
+            className="prompt-primary-btn full"
+          >
+            确认弃置 ({selectedNumbers.length}/{prompt.exact ?? 1})
+          </button>
+        </div>
+      ) : prompt.kind === "choose_order" ? (
+        <OrderPrompt
+          prompt={prompt}
+          options={orderedOptions}
+          catalog={catalog}
+          onMove={onMoveOrderItem}
+          onZoom={onZoomCard}
+          onSubmit={onSubmitDecision}
+        />
+      ) : (
+        <div className="prompt-option-col">
+          {prompt.options.map((opt, idx) => (
+            <button
+              key={`${String(opt)}-${idx}`}
+              type="button"
+              onClick={() =>
+                onSubmitDecision(
+                  prompt.kind === "resolve"
+                    ? { kind: "resolve", index: idx }
+                    : {
+                        kind: "choose_option",
+                        option: typeof opt === "number" ? opt : Number(opt) || idx,
+                      },
+                )
+              }
+              className="prompt-option-btn"
+            >
+              {genericOptionLabel(prompt, opt, idx, reason, stadiumName)}
+            </button>
+          ))}
+        </div>
+      )}
+    </>
   );
 }

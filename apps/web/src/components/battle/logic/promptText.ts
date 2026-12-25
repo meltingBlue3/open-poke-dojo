@@ -73,8 +73,12 @@ export function describePeekSummary(
     return `场上超出上限 · 已选 ${selectedCount}/${exact}`;
   }
   if (prompt.kind === "choose_order") {
-    return `调整结算顺序 · 共 ${prompt.options.length} 项`;
+    return prompt.candidates
+      ? `重排牌库顶 · 共 ${prompt.options.length} 张`
+      : `调整结算顺序 · 共 ${prompt.options.length} 项`;
   }
+  if (reason === "discard_top_count") return "选择从牌库顶弃置的卡牌数量";
+  if (reason === "swap_opponent_prize_deck_top") return "选择对手的背面奖赏卡与牌库顶互换";
   const sourceName = promptSourceName(envelope, catalog);
   const choice = reason === "additional_discard_cost" ? "选择是否支付追加费用" : "选择结算选项";
   return sourceName ? `${sourceName} · ${choice}` : choice;

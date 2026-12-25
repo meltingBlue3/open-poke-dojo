@@ -217,7 +217,8 @@ function effectAnswer(
       return {
         kind,
         option:
-          tactical && (p.reason === "counter_count" || p.reason === "optional_energy")
+          p.reason === "discard_top_count" ||
+          (tactical && (p.reason === "counter_count" || p.reason === "optional_energy"))
             ? nums.at(-1)!
             : nums[0]!,
       };

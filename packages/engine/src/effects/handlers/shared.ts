@@ -1,7 +1,8 @@
 import { other, type SeatId } from "../../domain/content.js";
 import type { MatchState, PlayerPrompt, Decision } from "../../state/model.js";
-import type { Side } from "../../resolution/frame.js";
+import type { EffectNode, Side } from "../../resolution/frame.js";
 import { handRefs, top } from "../../state/queries.js";
+import { defineHandler, type EffectExecContext, type NodeOf } from "./types.js";
 
 export const owner = (seat: SeatId, side: Side) => (side === "self" ? seat : other(seat));
 export const indices = (length: number) => Array.from({ length }, (_, i) => i);
@@ -45,4 +46,17 @@ export function cardPrompt(
     ...(typeof bounds === "number" ? { min: bounds, max: bounds, exact: bounds } : bounds),
     ...details,
   };
+}
+
+// Synchronous effects without a prompt complete in one step. A void mutation
+// retains the historical fixed count of one; a numeric result supplies the count.
+export function completeHandler<K extends EffectNode["kind"]>(
+  kind: K,
+  run: (ctx: EffectExecContext, node: NodeOf<NoInfer<K>>) => number | void,
+) {
+  return defineHandler(kind, {
+    execute(ctx, node) {
+      ctx.m.complete(ctx.result(run(ctx, node) ?? 1));
+    },
+  });
 }

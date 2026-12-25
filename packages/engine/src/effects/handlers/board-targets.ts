@@ -8,7 +8,7 @@ import {
   type EffectExecContext,
   type EffectPromptContext,
 } from "./types.js";
-import { cardPrompt, owner } from "./shared.js";
+import { cardPrompt, owner, completeHandler } from "./shared.js";
 
 function executeShuffleSource(
   { m, s, frame: f, seat, result }: EffectExecContext,
@@ -125,16 +125,14 @@ export const boardTargetsHandlers = [
         ...location,
       }));
       return candidates.length
-        ? {
-            ...base,
-            kind: "select_cards",
-            zone: "field",
-            filterDesc: "field_" + n.destination,
-            min: 1,
-            ...(n.max ? { max: Math.min(n.max, candidates.length) } : { exact: 1 }),
-            candidates,
-            options: candidates.map((c) => c.searchRef),
-          }
+        ? cardPrompt(
+            base,
+            "field",
+            "field_" + n.destination,
+            candidates.map((c) => c.searchRef),
+            { min: 1, max: n.max ? Math.min(n.max, candidates.length) : base.max },
+            { candidates, ...(!n.max ? { exact: 1 } : {}) },
+          )
         : null;
     },
     execute({ m, s, seat, prompt, answer: d, result }, n) {
@@ -170,23 +168,9 @@ export const boardTargetsHandlers = [
   }),
   defineHandler("shuffle_source", { execute: executeShuffleSource }),
   defineHandler("discard_source", { execute: executeShuffleSource }),
-  defineHandler("return_bench", {
-    execute({ m, result }) {
-      m.returnBench();
-      m.complete(result(1));
-    },
-  }),
-  defineHandler("return_opponent", {
-    execute({ m, result }) {
-      m.returnOpponent();
-      m.complete(result(1));
-    },
-  }),
-  defineHandler("return_source_with_attachments", {
-    execute({ m, result }) {
-      m.complete(result(m.returnSourceWithAttachments()));
-    },
-  }),
+  completeHandler("return_bench", ({ m }) => m.returnBench()),
+  completeHandler("return_opponent", ({ m }) => m.returnOpponent()),
+  completeHandler("return_source_with_attachments", ({ m }) => m.returnSourceWithAttachments()),
   defineHandler("return_pokemon", { prompt: promptSelectTarget, execute: executeSelectTarget }),
   defineHandler("switch_active", {
     promptActor(_s, frame, n) {
@@ -195,17 +179,10 @@ export const boardTargetsHandlers = [
     prompt: promptSelectTarget,
     execute: executeSelectTarget,
   }),
-  defineHandler("knock_out_source", {
-    execute({ m, frame: f, result }) {
-      m.markSourceKnockout(f.sourceCards[0]!);
-      m.complete(result(1));
-    },
-  }),
-  defineHandler("knock_out_opponent", {
-    execute({ m, result }) {
-      m.complete(result(Number(m.markOpponentKnockout())));
-    },
-  }),
+  completeHandler("knock_out_source", ({ m, frame }) =>
+    m.markSourceKnockout(frame.sourceCards[0]!),
+  ),
+  completeHandler("knock_out_opponent", ({ m }) => Number(m.markOpponentKnockout())),
   defineHandler("allocate_damage_counters", {
     prompt({ s, seat, actor, generation, base }, n) {
       const opponent = s.players[other(seat)];

@@ -9,7 +9,7 @@ import { definition, handRefs, top } from "../../state/queries.js";
 import type { NodeOf, EffectPromptContext } from "./types.js";
 import { cardPrompt } from "./shared.js";
 
-type SelectionNode = NodeOf<
+export type SelectionNode = NodeOf<
   | "pay_discard_cost"
   | "pay_lost_zone_cost"
   | "look_top"
@@ -24,16 +24,11 @@ function selectionPool({ s, seat, generation }: EffectPromptContext, n: Selectio
   const zone =
     n.kind === "select_cards"
       ? n.zone
-      : (
-          {
-            search_deck: "deck",
-            look_top: "deck",
-            pay_discard_cost: "hand",
-            pay_lost_zone_cost: "hand",
-            recover_discard: "discard",
-            bench_from_discard: "discard",
-          } as const
-        )[n.kind];
+      : n.kind === "look_top" || n.kind === "search_deck"
+        ? "deck"
+        : n.kind === "pay_discard_cost" || n.kind === "pay_lost_zone_cost"
+          ? "hand"
+          : "discard";
   const targetSeat = n.kind === "bench_from_discard" && n.side === "opponent" ? other(seat) : seat;
   const player = s.players[targetSeat];
   const pool =
@@ -46,7 +41,7 @@ function selectionPool({ s, seat, generation }: EffectPromptContext, n: Selectio
     zone === "hand"
       ? handRefs(s, seat)
       : pool.map((_, i) => [zone, seat, generation, p.deckEpoch, i].join("-"));
-  return { zone, targetSeat, pool, refs };
+  return { zone, targetSeat, pool, refs } as const;
 }
 function selectionGroups(s: MatchState, n: SelectionNode, pool: CardInstanceId[]) {
   const filter = n.kind === "search_deck" ? n.filter : undefined;
@@ -105,19 +100,14 @@ function eligible(
   groups: (string | undefined)[] | undefined,
   i: number,
 ) {
-  if (n.kind === "look_top") {
+  if (n.kind === "look_top" || n.kind === "pay_discard_cost" || n.kind === "pay_lost_zone_cost") {
     const card = definition(s, id);
     return (
+      (n.kind === "look_top" || !f.sourceCards.includes(id)) &&
       (!n.filter || matchesFilter(card, n.filter, s.config.rules.toolsAreItems)) &&
       (!n.predicate || matchesCardPredicate(card, n.predicate))
     );
   }
-  if (n.kind === "pay_discard_cost" || n.kind === "pay_lost_zone_cost")
-    return (
-      !f.sourceCards.includes(id) &&
-      (!n.filter || matchesFilter(definition(s, id), n.filter, s.config.rules.toolsAreItems)) &&
-      (!n.predicate || matchesCardPredicate(definition(s, id), n.predicate))
-    );
   if (n.kind === "bench_from_discard") {
     return discardBenchMatch(definition(s, id), n);
   }
@@ -129,10 +119,9 @@ function eligible(
       f.sourceCards[0],
       s.stack.flatMap((frame) => frame.locals.flatMap((x) => x.paidCards ?? [])),
     );
-  if (groups)
-    return groups[i] !== undefined && (n.kind !== "search_deck" || matchesSearch(s, id, n));
-
-  return n.kind !== "search_deck" || matchesSearch(s, id, n);
+  return (
+    (!groups || groups[i] !== undefined) && (n.kind !== "search_deck" || matchesSearch(s, id, n))
+  );
 }
 function selectionData(ctx: EffectPromptContext, n: SelectionNode) {
   const data = selectionPool(ctx, n);
@@ -144,7 +133,7 @@ type SelectionData = ReturnType<typeof selectionData>;
 function searchBounds(
   { s, seat }: EffectPromptContext,
   n: NodeOf<"search_deck">,
-  { pool, refs, groups, distinct, options }: SelectionData,
+  { refs, groups, distinct, options }: SelectionData,
 ) {
   const p = s.players[seat];
   const eligibleGroups = groups
@@ -152,20 +141,13 @@ function searchBounds(
     : undefined;
   let max = n.buckets
     ? eligibleGroups!.size
-    : Math.min(
-        n.secondPlayersFirstTurnMax && s.first !== seat && p.personalTurns === 1
-          ? n.secondPlayersFirstTurnMax
-          : n.max,
-        pool.length,
-      );
+    : n.secondPlayersFirstTurnMax && s.first !== seat && p.personalTurns === 1
+      ? n.secondPlayersFirstTurnMax
+      : n.max;
   if (distinct) max = Math.min(max, eligibleGroups!.size);
   max = Math.min(max, options.length);
   if (n.filter === "bench_basic" || n.filter === "bench_named")
-    max = Math.min(
-      max,
-      options.length,
-      Math.max(0, queryEffectiveBenchLimit(s, seat) - p.bench.length),
-    );
+    max = Math.min(max, Math.max(0, queryEffectiveBenchLimit(s, seat) - p.bench.length));
   const min =
     n.allowZero || n.filter || n.buckets || n.predicate ? 0 : n.upTo ? Math.min(1, max) : max;
   return { min, max };
@@ -174,34 +156,27 @@ function selectionBounds(ctx: EffectPromptContext, n: SelectionNode, data: Selec
   const { s } = ctx,
     { pool, options, targetSeat, groups, refs } = data;
   const player = s.players[targetSeat];
-  let min: number, max: number;
   switch (n.kind) {
-    case "look_top":
+    case "look_top": {
       if (!pool.length) return null;
-      max = Math.min(n.pickCount ?? 1, options.length);
-      min = n.filter || n.predicate || n.discardAndDraw ? 0 : max;
-      break;
+      const max = Math.min(n.pickCount ?? 1, options.length);
+      return { min: n.filter || n.predicate || n.discardAndDraw ? 0 : max, max };
+    }
     case "pay_discard_cost":
     case "pay_lost_zone_cost":
-      min = max = n.count;
-      break;
+      return { min: n.count, max: n.count };
     case "select_cards":
-      min = Math.min(n.min, pool.length);
-      max = Math.min(n.max, pool.length);
-      break;
-    case "bench_from_discard":
-      min = 1;
-      max = Math.min(
+      return { min: Math.min(n.min, pool.length), max: Math.min(n.max, pool.length) };
+    case "bench_from_discard": {
+      const max = Math.min(
         n.max,
         options.length,
         queryEffectiveBenchLimit(s, targetSeat) - player.bench.length,
       );
-      if (max < 1) return null;
-      if (n.exact) min = max;
-      break;
-    case "recover_discard":
-      min = 1;
-      max = n.buckets
+      return max < 1 ? null : { min: n.exact ? max : 1, max };
+    }
+    case "recover_discard": {
+      const max = n.buckets
         ? n.buckets.reduce(
             (total, b) =>
               total +
@@ -212,35 +187,39 @@ function selectionBounds(ctx: EffectPromptContext, n: SelectionNode, data: Selec
             0,
           )
         : Math.min(n.max, options.length);
-      if (n.exact) min = max;
-      break;
+      return { min: n.exact ? max : 1, max };
+    }
     case "search_deck":
       return searchBounds(ctx, n, data);
   }
-  return { min, max };
 }
 function describeSelection(n: SelectionNode) {
-  if (n.kind === "search_deck" && n.destination === "deck_top") return "search_deck_top";
-  if (n.kind === "look_top" && n.discardAndDraw) return "look_choose_discard_draw";
-  const filter = n.kind === "search_deck" ? n.filter : undefined,
-    buckets = n.kind === "search_deck" ? n.buckets : undefined;
-  return n.kind === "pay_lost_zone_cost"
-    ? "lost_cost"
-    : n.kind === "pay_discard_cost" && n.filter
-      ? n.filter === "item"
-        ? "item_cost"
-        : n.filter === "fire_energy"
-          ? "fire_energy_cost"
-          : "energy_cost"
-      : n.kind === "look_top"
-        ? n.filter
-          ? "look_" + n.filter
-          : n.remainderDestination === "lost_zone"
-            ? "look_lost"
-            : n.remainderDestination === "discard"
-              ? "look_discard"
-              : "look_top"
-        : (filter ?? (buckets ? "one_per_category" : "any"));
+  switch (n.kind) {
+    case "search_deck":
+      return n.destination === "deck_top"
+        ? "search_deck_top"
+        : (n.filter ?? (n.buckets ? "one_per_category" : "any"));
+    case "pay_lost_zone_cost":
+      return "lost_cost";
+    case "pay_discard_cost":
+      return !n.filter
+        ? "any"
+        : n.filter === "item"
+          ? "item_cost"
+          : n.filter === "fire_energy"
+            ? "fire_energy_cost"
+            : "energy_cost";
+    case "look_top":
+      if (n.discardAndDraw) return "look_choose_discard_draw";
+      if (n.filter) return "look_" + n.filter;
+      return n.remainderDestination === "lost_zone"
+        ? "look_lost"
+        : n.remainderDestination === "discard"
+          ? "look_discard"
+          : "look_top";
+    default:
+      return "any";
+  }
 }
 export function selectionPrompt(ctx: EffectPromptContext, n: SelectionNode): PlayerPrompt | null {
   const { s, seat, base } = ctx;

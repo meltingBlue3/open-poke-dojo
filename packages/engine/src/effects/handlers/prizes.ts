@@ -3,6 +3,7 @@ import { isBasic } from "../../domain/content.js";
 import { board, definition } from "../../state/queries.js";
 import { defineHandler, type NodeOf, type EffectExecContext, type EffectHandler } from "./types.js";
 import { targetPrompt } from "../../choices/target.js";
+import { cardPrompt, completeHandler } from "./shared.js";
 
 export const discardPrizeAttachEnergy: EffectHandler<"discard_prize_attach_energy"> = {
   kind: "discard_prize_attach_energy",
@@ -64,17 +65,18 @@ export const prizesHandlers = [
       const options = candidates.flatMap(({ searchRef }, i) =>
         isBasic(definition(s, cards[i]!)) ? [searchRef] : [],
       );
-      return {
-        ...base,
-        kind: "select_cards",
-        zone: "prizes",
-        filterDesc: "exchange_prize",
-        min: 0,
-        allowZero: true,
-        uniqueEntities: true,
+      return cardPrompt(
+        base,
+        "prizes",
+        "exchange_prize",
         options,
-        candidates,
-      };
+        { min: 0, max: base.max },
+        {
+          allowZero: true,
+          uniqueEntities: true,
+          candidates,
+        },
+      );
     },
     execute({ m, prompt, answer: d, result }) {
       if (!prompt) {
@@ -87,12 +89,7 @@ export const prizesHandlers = [
       m.complete(result(d.cards.length));
     },
   }),
-  defineHandler("prize_swap", {
-    execute({ m, result }, n) {
-      m.swapPrizes(n.i, n.j);
-      m.complete(result(1));
-    },
-  }),
+  completeHandler("prize_swap", ({ m }, n) => m.swapPrizes(n.i, n.j)),
   defineHandler("reset_prizes", { execute: executeResetPrizes }),
   defineHandler("restore_prizes", { execute: executeResetPrizes }),
 ] as const;

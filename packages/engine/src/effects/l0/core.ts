@@ -104,6 +104,20 @@ export function initial(config: MatchConfig): MatchState {
   };
 }
 
+function openPrompt(
+  s: MatchState,
+  actors: SeatId[],
+  opened: number,
+  prompts: () => PlayerPrompt[],
+) {
+  for (const seat of actors) s.observerPromptSeq[seat]++;
+  s.generation++;
+  s.next = {
+    type: "decision",
+    group: { generation: s.generation, opened, prompts: prompts(), sealed: {} },
+  };
+}
+
 export abstract class MutationCore {
   constructor(readonly s: MatchState) {}
 
@@ -132,18 +146,10 @@ export abstract class MutationCore {
   }
 
   ask(kind: Decision["kind"], actors: SeatId[]) {
-    for (const a of actors) this.s.observerPromptSeq[a]++;
     const s = this.s;
-    s.generation++;
-    s.next = {
-      type: "decision",
-      group: {
-        generation: s.generation,
-        opened: kind === "order" ? 0 : s.commitVersion + 1,
-        prompts: actors.map((a) => promptFor(s, a, kind)),
-        sealed: {},
-      },
-    };
+    openPrompt(s, actors, kind === "order" ? 0 : s.commitVersion + 1, () =>
+      actors.map((a) => promptFor(s, a, kind)),
+    );
   }
 
   answer(seat: SeatId, d: Decision) {
@@ -157,19 +163,9 @@ export abstract class MutationCore {
   }
 
   prompt(prompt: PlayerPrompt) {
-    this.s.observerPromptSeq[prompt.seat]++;
     const s = this.s;
     s.stack.at(-1)!.actor = prompt.seat;
-    s.generation++;
-    s.next = {
-      type: "decision",
-      group: {
-        generation: s.generation,
-        opened: s.commitVersion + 1,
-        prompts: [prompt],
-        sealed: {},
-      },
-    };
+    openPrompt(s, [prompt.seat], s.commitVersion + 1, () => [prompt]);
   }
 
   pushFrame(

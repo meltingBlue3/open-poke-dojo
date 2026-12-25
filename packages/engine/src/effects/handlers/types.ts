@@ -34,7 +34,7 @@ export interface EffectExecContext {
 }
 
 export type EffectPromptMeta =
-  | { kind: "prize"; prizeAction: "reveal" | "discard" }
+  | { kind: "prize"; prizeAction: "reveal" | "discard" | "swap_deck_top" }
   | { kind: "reason"; reason: string }
   | { kind: "energy"; energyPrint: number }
   | { kind: "transfer"; transferFrom?: number; transferTo?: number };

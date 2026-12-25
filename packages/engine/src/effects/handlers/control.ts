@@ -16,7 +16,7 @@ import {
   type EffectExecContext,
   type EffectPromptContext,
 } from "./types.js";
-import { indices, owner } from "./shared.js";
+import { indices, owner, completeHandler } from "./shared.js";
 import type { Mutation } from "../mutate.js";
 
 export function branch(m: Mutation) {
@@ -207,18 +207,10 @@ export const controlHandlers = [
       m.complete(result(1));
     },
   }),
-  defineHandler("end_requirement", {
-    execute({ m, s, seat, result }, n) {
-      const p = s.players[seat];
-      m.requireEnd(!!s.progress.borrowed || !has(s, p.active, n.match));
-      m.complete(result(1));
-    },
-  }),
-  defineHandler("dispose_in_use", {
-    execute({ m, result }, n) {
-      m.complete(result(m.dispose(n.destination ?? "discard")));
-    },
-  }),
+  completeHandler("end_requirement", ({ m, s, seat }, n) =>
+    m.requireEnd(!!s.progress.borrowed || !has(s, s.players[seat].active, n.match)),
+  ),
+  completeHandler("dispose_in_use", ({ m }, n) => m.dispose(n.destination ?? "discard")),
   defineHandler("additional_discard", {
     prompt({ s, frame: f, seat, base }, n) {
       const p = s.players[seat];

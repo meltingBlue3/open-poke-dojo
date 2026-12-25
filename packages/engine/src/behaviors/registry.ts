@@ -54,8 +54,8 @@ export function createBehaviorSet(
 
 let defaultBehaviors = createBehaviorSet();
 let activeBehaviors: CardBehaviorSet | undefined;
-export function currentBehaviorSet(): CardBehaviorSet {
-  return activeBehaviors ?? defaultBehaviors;
+export function currentBehaviorSet(fallback = defaultBehaviors): CardBehaviorSet {
+  return activeBehaviors ?? fallback;
 }
 
 /** Synchronous only; never retain an active set across an asynchronous boundary. */

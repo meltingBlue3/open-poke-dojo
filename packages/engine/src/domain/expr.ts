@@ -14,6 +14,11 @@ export { matchesCardPredicate, type CardPredicate } from "./predicate.js";
 
 type UnitScope = "self" | "opponent_active" | "both_active" | "own_board" | "opponent_board";
 type Side = "self" | "opponent";
+type BoardQuery = {
+  side: Side;
+  zone: "active" | "bench" | "board";
+  predicate?: CardPredicate;
+};
 export type ValueExpr =
   | { kind: "const"; value: number }
   | { kind: "add"; terms: ValueExpr[] }
@@ -31,22 +36,11 @@ export type ValueExpr =
       zone: "hand" | "deck" | "discard" | "lost_zone";
       predicate?: CardPredicate;
     }
-  | {
-      kind: "board_count";
-      side: Side;
-      zone: "active" | "bench" | "board";
-      predicate?: CardPredicate;
-    }
+  | ({ kind: "board_count" } & BoardQuery)
   | { kind: "effective_retreat"; scope: "opponent_active" }
   | { kind: "surplus_energy" };
 
-export type BoardMatchCondition = {
-  kind: "board_matches";
-  side: Side;
-  zone: "active" | "bench" | "board";
-  predicate?: CardPredicate;
-  min?: number;
-};
+export type BoardMatchCondition = BoardQuery & { kind: "board_matches"; min?: number };
 export type ValueCondition =
   | BoardMatchCondition
   | { kind: "opponent_active_matches"; predicate: CardPredicate }
@@ -163,11 +157,7 @@ function countZoneCards(
     : cards.length;
 }
 
-function countBoard(
-  s: MatchState,
-  seat: SeatId,
-  expr: Omit<Extract<ValueExpr, { kind: "board_count" }>, "kind">,
-) {
+function countBoard(s: MatchState, seat: SeatId, expr: BoardQuery) {
   const p = s.players[expr.side === "self" ? seat : other(seat)];
   const hosts =
     expr.zone === "board" ? board(p) : expr.zone === "bench" ? p.bench : p.active ? [p.active] : [];
@@ -268,15 +258,10 @@ function compileBonus(bonus: LegacyDamageBonus): ValueExpr {
         name: bonus.name,
       });
     case "own_board_energy":
-      return per(bonus.per, {
-        kind: "attached_energy_units",
-        scope: "own_board",
-        attribute: bonus.attribute,
-      });
     case "self_energy":
       return per(bonus.per, {
         kind: "attached_energy_units",
-        scope: "self",
+        scope: bonus.kind === "self_energy" ? "self" : "own_board",
         attribute: bonus.attribute,
       });
     case "opponent_energy":
@@ -295,9 +280,11 @@ function compileBonus(bonus: LegacyDamageBonus): ValueExpr {
     case "self_counters":
       return per(bonus.per, { kind: "damage_counters", scope: "self" });
     case "opponent_bench":
-      return per(bonus.per, { kind: "bench_count", scope: "opponent" });
     case "both_benches":
-      return per(bonus.per, { kind: "bench_count", scope: "both" });
+      return per(bonus.per, {
+        kind: "bench_count",
+        scope: bonus.kind === "opponent_bench" ? "opponent" : "both",
+      });
     case "opponent_hand_trainers":
       return per(bonus.per, {
         kind: "hand_cards",

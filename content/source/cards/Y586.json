@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y586",
+      "printId": 5225,
+      "setCode": "CS1.5C",
+      "collectorNumber": "042/055",
+      "text": "选择自己的1只宝可梦，回复其「80」点HP。然后，选择附着于该宝可梦身上的1个【超】能量，放于弃牌区。（对身上没有附有【超】能量的宝可梦无法使用。）"
+    },
+    {
+      "gameplayId": "Y586",
+      "printId": 5276,
+      "setCode": "CS1.5C",
+      "collectorNumber": "093/055",
+      "text": "选择自己的1只宝可梦，回复其「80」点HP。然后，选择附着于该宝可梦身上的1个【超】能量，放于弃牌区。（对身上没有附有【超】能量的宝可梦无法使用。）"
+    },
+    {
+      "gameplayId": "Y586",
+      "printId": 5311,
+      "setCode": "CS1.5C",
+      "collectorNumber": "042/055",
+      "text": "选择自己的1只宝可梦，回复其「80」点HP。然后，选择附着于该宝可梦身上的1个【超】能量，放于弃牌区。（对身上没有附有【超】能量的宝可梦无法使用。）"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y586",
+        "definitionId": "T0409",
+        "name": "奇异罐头",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "behavior",
+            "id": "rules.heal-discard-psychic-energy"
+          }
+        ]
+      }
+    }
+  ]
+}

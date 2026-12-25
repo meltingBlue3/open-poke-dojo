@@ -144,6 +144,20 @@ export abstract class ZoneMutation extends MutationCore {
     } else p.deck.push(...remainder);
   }
 
+  reorderDeckTop(seat: SeatId, order: number[]) {
+    const p = this.s.players[seat];
+    const cards = p.deck.slice(0, order.length);
+    if (
+      cards.length !== order.length ||
+      new Set(order).size !== order.length ||
+      [...order].some((i) => !Number.isSafeInteger(i) || i < 0 || i >= cards.length)
+    )
+      throw Error("invalid deck top order");
+    p.deck.splice(0, order.length, ...order.map((i) => cards[i]!));
+    p.deckEpoch++;
+    this.s.events.push({ type: "deckTopReordered", seat });
+  }
+
   takeRemainingTop(count: number) {
     const p = this.s.players[this.effectSeat];
     const cards = p.deck.splice(0, count);
@@ -196,6 +210,26 @@ export abstract class ZoneMutation extends MutationCore {
     p.epoch++;
     p.deckEpoch++;
     s.events.push({ type: "deckShuffled", seat });
+  }
+
+  putHandCardBottom(seat: SeatId, card: CardInstanceId) {
+    const p = this.s.players[seat],
+      index = p.hand.indexOf(card);
+    if (index < 0) throw Error("card not in hand");
+    p.deck.push(...p.hand.splice(index, 1));
+    p.epoch++;
+    this.s.events.push({ type: "handCardBottom", seat });
+  }
+
+  swapPrizeWithDeckTop(seat: SeatId, slot: number) {
+    const p = this.s.players[seat],
+      prize = p.prizes[slot];
+    if (!prize?.card || prize.faceUp || !p.deck.length) throw Error("invalid blind Prize exchange");
+    const old = prize.card,
+      incoming = p.deck[0]!;
+    [prize.card, p.deck[0]] = [incoming, old];
+    p.deckEpoch++;
+    this.s.events.push({ type: "prizeDeckTopSwapped", seat, slot, old, incoming });
   }
 
   swapHandDeckTop(card: CardInstanceId) {

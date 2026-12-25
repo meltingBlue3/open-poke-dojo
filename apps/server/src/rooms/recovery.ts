@@ -8,6 +8,7 @@ import {
   type MatchResult,
 } from "@open-poke-dojo/engine";
 import type { MatchRow, TerminalInput, matchRepository } from "@open-poke-dojo/database";
+import { DEFAULT_RULES_BEHAVIORS } from "@open-poke-dojo/rules";
 import { digest } from "../content.js";
 import { acting } from "./timers.js";
 import { publicEvents, result } from "./summary.js";
@@ -104,10 +105,7 @@ export function openingChecksum(
     opening,
   });
 }
-export function verify(
-  row: MatchRow,
-  { commands, ruleEvents, presentationEvents, result: saved }: Evidence,
-) {
+function verifyOpening(row: MatchRow) {
   const snap = row.stateSnapshot;
   const { checksum, ...frozen } = row.openingSnapshot;
   const { config, timerSeconds } = frozen;
@@ -126,25 +124,15 @@ export function verify(
       (n) => Number.isSafeInteger(n) && n >= 0 && n <= timerSeconds,
     ),
   );
-  const last = commands.at(-1)?.inputPayload;
-  const terminal =
-    last?.payload.type === "timeout" || last?.payload.type === "concede"
-      ? (last as TerminalInput)
-      : null;
-  // Replay the durable log once, independently of state_snapshot and the active provider.
-  const opening = createMatch(config);
-  check(opening.status === "candidate");
-  let state = opening.state;
-  const projected = publicEvents(state, 0);
-  for (const command of terminal ? commands.slice(0, -1) : commands) {
-    const next = advanceMatch(state, command.inputPayload as AdvanceInput);
-    check(next.status === "candidate");
-    projected.push(...publicEvents(next.state, state.turn, projected.length));
-    state = next.state;
-  }
-  check(
-    canonical(projected) === canonical(presentationEvents.map(({ id: _id, ...event }) => event)),
-  );
+  return frozen;
+}
+function reviewOutcome(
+  row: MatchRow,
+  state: MatchState,
+  terminal: TerminalInput | null,
+  saved: Evidence["result"],
+) {
+  const snap = row.stateSnapshot;
   if (terminal) {
     check(!state.result);
     const { type, loser } = terminal.payload;
@@ -169,12 +157,13 @@ export function verify(
     check(canonical(state) === canonical(snap));
     check((state.result?.reason ?? null) === (saved?.reason ?? null));
   }
-  check(
-    row.commitVersion === snap.commitVersion &&
-      row.id === state.config.matchId &&
-      canonical(row.versionManifest) === canonical(state.manifest),
-  );
-  check((row.status === "ended") === !!saved && commands.length === row.commitVersion);
+}
+function verifyCommands(
+  row: MatchRow,
+  state: MatchState,
+  commands: Evidence["commands"],
+  terminal: TerminalInput | null,
+) {
   for (const [i, c] of commands.entries()) {
     const input = state.inputs[i] ?? terminal;
     const receipt =
@@ -192,10 +181,16 @@ export function verify(
         canonical(c.receipt) === canonical(receipt),
     );
   }
+}
+function verifyEventLog(
+  state: MatchState,
+  ruleEvents: Evidence["ruleEvents"],
+  openingLength: number,
+) {
   check(ruleEvents.length === state.events.length);
   let start = 0;
   for (let version = 0; version <= state.commitVersion; version++) {
-    const end = version === 0 ? opening.events.length : state.receipts[version - 1]!.eventEnd;
+    const end = version === 0 ? openingLength : state.receipts[version - 1]!.eventEnd;
     for (let i = start; i < end; i++) {
       const e = ruleEvents[i];
       check(
@@ -208,6 +203,42 @@ export function verify(
     start = end;
   }
   check(start === ruleEvents.length);
+}
+export function verify(
+  row: MatchRow,
+  { commands, ruleEvents, presentationEvents, result: saved }: Evidence,
+) {
+  const snap = row.stateSnapshot;
+  const frozen = verifyOpening(row);
+  const { config } = frozen;
+  const last = commands.at(-1)?.inputPayload;
+  const terminal =
+    last?.payload.type === "timeout" || last?.payload.type === "concede"
+      ? (last as TerminalInput)
+      : null;
+  // Replay the durable log once, independently of state_snapshot and the active provider.
+  const opening = createMatch(config, DEFAULT_RULES_BEHAVIORS);
+  check(opening.status === "candidate");
+  let state = opening.state;
+  const projected = publicEvents(state, 0);
+  for (const command of terminal ? commands.slice(0, -1) : commands) {
+    const next = advanceMatch(state, command.inputPayload as AdvanceInput, DEFAULT_RULES_BEHAVIORS);
+    check(next.status === "candidate");
+    projected.push(...publicEvents(next.state, state.turn, projected.length));
+    state = next.state;
+  }
+  check(
+    canonical(projected) === canonical(presentationEvents.map(({ id: _id, ...event }) => event)),
+  );
+  reviewOutcome(row, state, terminal, saved);
+  check(
+    row.commitVersion === snap.commitVersion &&
+      row.id === state.config.matchId &&
+      canonical(row.versionManifest) === canonical(state.manifest),
+  );
+  check((row.status === "ended") === !!saved && commands.length === row.commitVersion);
+  verifyCommands(row, state, commands, terminal);
+  verifyEventLog(state, ruleEvents, opening.events.length);
   if (saved) {
     const projected = result(state, presentationEvents, saved.winner, saved.reason, frozen.faces);
     check(

@@ -5,7 +5,7 @@ import { CardFace, CardBackSvg } from "@open-poke-dojo/ui";
 import type { BattleCatalog } from "../../../utils/battleHud";
 export interface PrizePromptModalProps {
   prompt: PlayerPrompt;
-  prizeAction?: "reveal" | "discard" | undefined;
+  prizeAction?: "reveal" | "discard" | "swap_deck_top" | undefined;
   prizes: readonly boolean[];
   faceUpPrizes?: readonly (number | null)[] | undefined;
   catalog: BattleCatalog;
@@ -57,7 +57,8 @@ export function PrizePromptModal({
   };
 
   const reveal = prizeAction === "reveal",
-    discard = prizeAction === "discard";
+    discard = prizeAction === "discard",
+    swap = prizeAction === "swap_deck_top";
   return (
     <div
       role="dialog"
@@ -74,7 +75,9 @@ export function PrizePromptModal({
               ? "公开一张反面奖赏卡"
               : discard
                 ? "弃置一张奖赏卡"
-                : `翻开奖赏卡（需选择 ${exact} 张）`}
+                : swap
+                  ? "选择对手一张背面奖赏卡"
+                  : `翻开奖赏卡（需选择 ${exact} 张）`}
           </h3>
           {peekButton}
         </div>
@@ -83,7 +86,9 @@ export function PrizePromptModal({
             ? "翻开的卡将保持正面朝上。"
             : discard
               ? "若选中能量，选择己方宝可梦进行附着。"
-              : "点击闪烁金光的奖赏卡槽位收入手牌"}
+              : swap
+                ? "与对手牌库最上方的卡互换，两张卡均保持背面。"
+                : "点击闪烁金光的奖赏卡槽位收入手牌"}
         </p>
         <div className="prize-pick-grid">
           {prizes.map((hasCard, slot) => {

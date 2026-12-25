@@ -170,6 +170,8 @@ export type EffectNode =
     }
   | {
       kind: "look_top";
+      side?: Side;
+      reorder?: true;
       count: number;
       pickCount?: number;
       filter?: "supporter" | "item" | "trainer";

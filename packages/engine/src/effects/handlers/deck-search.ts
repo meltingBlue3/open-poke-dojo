@@ -1,21 +1,17 @@
 import { queryEffectiveBenchLimit } from "../../modifiers/index.js";
-import { isHandCost, type SeatId } from "../../domain/content.js";
+import { isHandCost, other, type SeatId } from "../../domain/content.js";
 import type { CardInstanceId } from "../../domain/identity.js";
 import { definition, top } from "../../state/queries.js";
 import { Unresolved } from "../../modifiers/rules.js";
-import { defineHandler, type NodeOf, type EffectExecContext } from "./types.js";
+import {
+  defineHandler,
+  type NodeOf,
+  type EffectExecContext,
+  type EffectPromptContext,
+} from "./types.js";
 import { selectedCards } from "./shared.js";
-import { selectionPrompt } from "./selection-prompt.js";
+import { selectionPrompt, type SelectionNode } from "./selection-prompt.js";
 
-type SelectionNode = NodeOf<
-  | "select_cards"
-  | "look_top"
-  | "pay_discard_cost"
-  | "pay_lost_zone_cost"
-  | "search_deck"
-  | "bench_from_discard"
-  | "recover_discard"
->;
 function revive(
   { m, s, child }: EffectExecContext,
   targetSeat: SeatId,
@@ -95,6 +91,35 @@ function executeSelection(ctx: EffectExecContext, n: SelectionNode) {
   );
 }
 
+function reorderPrompt({ s, seat, generation, base }: EffectPromptContext, n: NodeOf<"look_top">) {
+  const targetSeat = n.side === "opponent" ? other(seat) : seat;
+  const p = s.players[targetSeat],
+    cards = p.deck.slice(0, n.count);
+  return cards.length
+    ? {
+        ...base,
+        kind: "choose_order" as const,
+        options: cards.map((_, i) => i),
+        max: cards.length,
+        reason: "reorder_top",
+        zone: "deck" as const,
+        targetSeat,
+        candidates: cards.map((id, i) => ({
+          searchRef: ["deck", seat, generation, p.deckEpoch, i].join("-"),
+          print: s.instances[id]!.printId,
+        })),
+      }
+    : null;
+}
+function executeLook(ctx: EffectExecContext, n: NodeOf<"look_top">) {
+  if (!n.reorder) return executeSelection(ctx, n);
+  const { m, seat, prompt, answer, result } = ctx;
+  if (!prompt) return m.complete(result(0));
+  if (answer?.kind !== "choose_order") throw Error("order required");
+  m.reorderDeckTop(n.side === "opponent" ? other(seat) : seat, answer.order);
+  m.complete(result(answer.order.length));
+}
+
 export const deckSearchHandlers = [
   defineHandler("capture_search", {
     execute({ m, s, seat, result, child }) {
@@ -104,7 +129,10 @@ export const deckSearchHandlers = [
       else m.complete(result(0));
     },
   }),
-  defineHandler("look_top", { prompt: selectionPrompt, execute: executeSelection }),
+  defineHandler("look_top", {
+    prompt: (ctx, n) => (n.reorder ? reorderPrompt(ctx, n) : selectionPrompt(ctx, n)),
+    execute: executeLook,
+  }),
   defineHandler("search_deck", { prompt: selectionPrompt, execute: executeSelection }),
   defineHandler("bench_from_discard", { prompt: selectionPrompt, execute: executeSelection }),
   defineHandler("recover_discard", { prompt: selectionPrompt, execute: executeSelection }),

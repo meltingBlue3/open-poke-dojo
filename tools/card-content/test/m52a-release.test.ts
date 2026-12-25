@@ -1,23 +1,14 @@
 import { expect, test } from "vitest";
 import { canonicalBytes, expandDeck } from "@open-poke-dojo/cards";
 import { createMatch, findBehaviorResolutionErrors, splitMixSeed } from "@open-poke-dojo/engine";
-import { materialize, validateDeckForFormat } from "@open-poke-dojo/rules";
+import { DEFAULT_RULES_BEHAVIORS, materialize, validateDeckForFormat } from "@open-poke-dojo/rules";
 import { auditContentBundle } from "@open-poke-dojo/rule-audit";
 import { sha256 } from "../src/hash.js";
 import { playPair } from "../src/play.js";
 import { deck } from "./batch-fixture.js";
 import { derived, format, profile, release } from "./m52a-fixture.js";
 
-const admittedPrints = [
-  5184, 5185, 5186, 5187, 5189, 5190, 5191, 5192, 5193, 5195, 5196, 5197, 5198, 5200, 5201, 5202,
-  5203, 5204, 5205, 5206, 5207, 5208, 5209, 5210, 5211, 5212, 5213, 5214, 5215, 5217, 5219, 5220,
-  5221, 5222, 5223, 5224, 5226, 5227, 5229, 5230, 5232, 5233, 5234, 5235, 5236, 5237, 5238, 5239,
-  5240, 5242, 5243, 5244, 5245, 5247, 5248, 5249, 5250, 5251, 5252, 5253, 5254, 5255, 5256, 5257,
-  5258, 5259, 5260, 5261, 5262, 5264, 5265, 5266, 5267, 5268, 5269, 5270, 5272, 5273, 5274, 5275,
-  5277, 5278, 5279, 5280, 5281, 5283, 5284, 5285, 5286, 5288, 5289, 5290, 5292, 5293, 5294, 5295,
-  5296, 5297, 5298, 5299, 5300, 5301, 5302, 5303, 5305, 5307, 5308, 5309, 5310, 5313, 5315, 5316,
-  5318, 5319, 5320, 5321, 5322, 5323, 5324,
-];
+const admittedPrints = Array.from({ length: 141 }, (_, i) => 5184 + i).filter((id) => id !== 5312);
 const reused = ["P765", "Y584", "Y587", "Y595", "Y598"];
 const added = [
   "P824",
@@ -62,15 +53,23 @@ const added = [
   "Y596",
   "Y597",
   "Y583",
+  "P826",
+  "P866",
+  "P171",
+  "P164",
+  "P660",
+  "Y586",
+  "Y588",
+  "Y591",
 ];
 const basic = Array.from({ length: 8 }, (_, i) => i + 10);
 const presets = release.presets.filter((p) => p.format === format);
 
-test("admission is restricted to all 119 verified CS1.5C faces of 47 identities and eight same-era basic energies", () => {
+test("admission is restricted to all 140 verified CS1.5C faces of 55 identities and eight same-era basic energies", () => {
   const prints = Object.keys(profile.content.prints)
     .map(Number)
     .sort((a, b) => a - b);
-  expect(admittedPrints).toHaveLength(119);
+  expect(admittedPrints).toHaveLength(140);
   expect(prints).toEqual([...basic, ...admittedPrints]);
   expect(Object.keys(profile.content.definitions).sort()).toEqual(
     [...reused, ...added, ...Array.from({ length: 8 }, (_, i) => "Y" + (457 + i))].sort(),
@@ -119,11 +118,16 @@ test("all admitted print faces can enter strict opening; deferred prints are out
       random: { version: "xoshiro128ss-v1" as const, seed: splitMixSeed(42) },
     };
     if (admittedPrints.includes(id)) {
-      expect(materialize(config.content, config.rules, config.decks), String(id)).not.toBeNull();
-      expect(createMatch(config).status).toBe("candidate");
+      expect(
+        materialize(config.content, config.rules, config.decks, DEFAULT_RULES_BEHAVIORS),
+        String(id),
+      ).not.toBeNull();
+      expect(createMatch(config, DEFAULT_RULES_BEHAVIORS).status).toBe("candidate");
     } else {
-      expect(materialize(config.content, config.rules, config.decks)).toBeNull();
-      expect(() => createMatch(config)).toThrow("invalid deck");
+      expect(
+        materialize(config.content, config.rules, config.decks, DEFAULT_RULES_BEHAVIORS),
+      ).toBeNull();
+      expect(() => createMatch(config, DEFAULT_RULES_BEHAVIORS)).toThrow("invalid deck");
     }
   }
 });
@@ -139,7 +143,9 @@ test("all four 60-card rosters pass membership and package audit", () => {
     expect(expandDeck(p.cards)).toHaveLength(60);
     expect(validateDeckForFormat(p.cards, profile.content, profile.rules, format).legal).toBe(true);
   }
-  expect(findBehaviorResolutionErrors(profile.content)).toEqual([]);
+  expect(findBehaviorResolutionErrors(profile.content, undefined, DEFAULT_RULES_BEHAVIORS)).toEqual(
+    [],
+  );
   expect(auditContentBundle(profile.content, profile.catalog, presets, profile.rules)).toEqual({
     ok: true,
     errors: [],

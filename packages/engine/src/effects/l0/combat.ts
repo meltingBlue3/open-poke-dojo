@@ -35,6 +35,13 @@ function recordAttackPrizeBonus(
   if (count) (s.progress.attackPrizeBonus ??= []).push({ target: e.id, count });
 }
 
+function attackEffectBlocked(s: MatchState, e: InPlayEntityRecord) {
+  return !!(
+    protectedTarget(s, e) ||
+    (e.protections?.preventAttackEffects ?? pokemon(s, e).protections?.preventAttackEffects)
+  );
+}
+
 export abstract class CombatMutation extends AttachmentMutation {
   attack(attack: string, card?: CardInstanceId) {
     this.s.events.push({
@@ -155,10 +162,7 @@ export abstract class CombatMutation extends AttachmentMutation {
   }
 
   counters(seat: SeatId, count: number) {
-    const s = this.s,
-      e = s.players[seat].active!;
-    e.damageCounters += count;
-    s.events.push({ type: "damageCountersPlaced", seat, target: e.id, count });
+    this.countersOn(seat, this.s.players[seat].active!, count);
   }
 
   countersOn(seat: SeatId, e: InPlayEntityRecord, count: number) {
@@ -180,8 +184,7 @@ export abstract class CombatMutation extends AttachmentMutation {
       s.events.push({ type: "effectBlocked", seat, target: e.id, count });
       return 0;
     }
-    e.damageCounters += count;
-    s.events.push({ type: "damageCountersPlaced", seat, target: e.id, count });
+    this.countersOn(seat, e, count);
     return count;
   }
 
@@ -209,11 +212,7 @@ export abstract class CombatMutation extends AttachmentMutation {
   moveCountersFromEach(target: InPlayEntityRecord, max: number) {
     const s = this.s,
       seat = other(this.effectSeat);
-    const blocked = !!(
-      protectedTarget(s, target) ||
-      (target.protections?.preventAttackEffects ??
-        pokemon(s, target).protections?.preventAttackEffects)
-    );
+    const blocked = attackEffectBlocked(s, target);
     let total = 0;
     for (const source of board(s.players[this.effectSeat])) {
       const count = Math.min(max, source.damageCounters);
@@ -309,10 +308,7 @@ export abstract class CombatMutation extends AttachmentMutation {
     const s = this.s,
       seat = other(this.effectSeat),
       e = s.players[seat].active!;
-    if (
-      protectedTarget(s, e) ||
-      (e.protections?.preventAttackEffects ?? pokemon(s, e).protections?.preventAttackEffects)
-    ) {
+    if (attackEffectBlocked(s, e)) {
       s.events.push({ type: "effectBlocked", seat, target: e.id, count: 1 });
       return false;
     }

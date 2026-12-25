@@ -31,7 +31,7 @@ import type { ResolutionFrame, EffectNode } from "../resolution/frame.js";
 type PromptMeta = {
   sourcePrint?: number;
   targetSeat?: SeatId;
-  prizeAction?: "reveal" | "discard";
+  prizeAction?: "reveal" | "discard" | "swap_deck_top";
   reason?: string;
   energyPrint?: number;
   transferFrom?: number;

@@ -4,6 +4,8 @@ import { cardPredicate, count, energy, name, flag, tag, filter } from "./schema-
 
 export const lookTop = z.strictObject({
   kind: z.literal("look_top"),
+  side: z.enum(["self", "opponent"]).optional(),
+  reorder: z.literal(true).optional(),
   predicate: cardPredicate.optional(),
   count,
   pickCount: count.optional(),
@@ -124,6 +126,11 @@ function validSearchTop(n: z.output<typeof searchDeck>) {
   );
 }
 export function validLookTop(n: z.output<typeof lookTop>) {
+  if (n.reorder)
+    return [n.pickCount, n.filter, n.predicate, n.remainderDestination, n.discardAndDraw].every(
+      (value) => value === undefined,
+    );
+  if (n.side === "opponent") return false;
   if (n.discardAndDraw)
     return (
       n.count === 1 &&

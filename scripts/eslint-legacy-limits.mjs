@@ -21,16 +21,8 @@ export const LEGACY_COMPLEXITY_LIMITS = {
   "apps/server/src/realtime/socket.ts": {
     maxFn: 205,
   },
-  "apps/server/src/rooms/coordinator.ts": {
-    maxFn: 664,
-    complexity: 30,
-    maxLines: 717,
-  },
   "apps/server/src/rooms/faces.ts": {
     complexity: 29,
-  },
-  "apps/server/src/rooms/recovery.ts": {
-    complexity: 58,
   },
   "apps/web/src/App.tsx": {
     complexity: 24,
@@ -67,11 +59,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
   },
   "apps/web/src/components/battle/prompts/CopyAttackPromptModal.tsx": {
     complexity: 26,
-  },
-  "apps/web/src/components/battle/prompts/GenericPromptModal.tsx": {
-    maxFn: 377,
-    complexity: 44,
-    maxLines: 451,
   },
   "apps/web/src/hooks/useBattleEventFx.ts": {
     complexity: 22,
@@ -115,16 +102,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     maxFn: 521,
     complexity: 211,
     maxLines: 526,
-  },
-  "packages/engine/src/invariants/checks.ts": {
-    complexity: 210,
-    maxFn: 681,
-    maxLines: 732,
-  },
-  "packages/engine/src/legality/queries.ts": {
-    maxFn: 377,
-    complexity: 58,
-    maxLines: 583,
   },
   "packages/ui/src/AnchoredPopover.tsx": {
     complexity: 30,

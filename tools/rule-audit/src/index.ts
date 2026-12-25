@@ -5,7 +5,9 @@ import {
   validCosts,
   unresolvedCombination,
   createMatch,
+  currentBehaviorSet,
   findBehaviorResolutionErrors,
+  type CardBehaviorSet,
   type CardDefinition,
   type EffectNode,
   type MatchRuleset,
@@ -17,7 +19,7 @@ import {
   type PresetDeck,
   type CardCatalogEntry,
 } from "@open-poke-dojo/cards";
-import { validateDeckForFormat } from "@open-poke-dojo/rules";
+import { DEFAULT_RULES_BEHAVIORS, validateDeckForFormat } from "@open-poke-dojo/rules";
 type PokemonDefinition = Extract<CardDefinition, { category: "pokemon" }>;
 const pokemonForm = (d: CardDefinition) => (d.category === "pokemon" ? d : d.asPokemon);
 const validUnits = (units: number[]) =>
@@ -259,6 +261,7 @@ function auditPairs(
   decks: PresetDeck[],
   rules: MatchRuleset,
   errors: string[],
+  behaviors: CardBehaviorSet,
 ) {
   const blockedPairs: string[] = [];
   const valid = decks.filter((d) => {
@@ -283,17 +286,20 @@ function auditPairs(
         blockedPairs.push(matchId);
         continue;
       }
-      const result = createMatch({
-        matchId,
-        content,
-        rules: {
-          ...rules,
-          format: pairFormat,
-          strictCombinationAdmission: true,
+      const result = createMatch(
+        {
+          matchId,
+          content,
+          rules: {
+            ...rules,
+            format: pairFormat,
+            strictCombinationAdmission: true,
+          },
+          decks: { A: expandDeck(a.cards), B: expandDeck(b.cards) },
+          random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
         },
-        decks: { A: expandDeck(a.cards), B: expandDeck(b.cards) },
-        random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
-      });
+        behaviors,
+      );
       if (result.status !== "candidate") errors.push("combination " + matchId);
     }
   return blockedPairs;
@@ -304,10 +310,11 @@ export function auditContentBundle(
   catalog: Record<number, CardCatalogEntry>,
   decks: PresetDeck[],
   rules: MatchRuleset,
+  behaviors: CardBehaviorSet = currentBehaviorSet(DEFAULT_RULES_BEHAVIORS),
 ) {
-  const errors = findBehaviorResolutionErrors(content);
+  const errors = findBehaviorResolutionErrors(content, undefined, behaviors);
   auditDefinitions(content, errors);
   auditCatalog(content, catalog, errors);
-  const blockedPairs = auditPairs(content, decks, rules, errors);
+  const blockedPairs = auditPairs(content, decks, rules, errors, behaviors);
   return { ok: !errors.length, errors, blockedPairs };
 }

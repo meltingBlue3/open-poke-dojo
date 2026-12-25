@@ -1,0 +1,54 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y591",
+      "printId": 5231,
+      "setCode": "CS1.5C",
+      "collectorNumber": "048/055",
+      "text": "这张卡牌，只有将自己的2张手牌放于弃牌区后才可使用。\n\n查看对手的手牌，选择其中1张训练家，放回对手的牌库下方。"
+    },
+    {
+      "gameplayId": "Y591",
+      "printId": 5263,
+      "setCode": "CS1.5C",
+      "collectorNumber": "080/055",
+      "text": "这张卡牌，只有将自己的2张手牌放于弃牌区后才可使用。\n\n查看对手的手牌，选择其中1张训练家，放回对手的牌库下方。"
+    },
+    {
+      "gameplayId": "Y591",
+      "printId": 5271,
+      "setCode": "CS1.5C",
+      "collectorNumber": "088/055",
+      "text": "这张卡牌，只有将自己的2张手牌放于弃牌区后才可使用。\n\n查看对手的手牌，选择其中1张训练家，放回对手的牌库下方。"
+    },
+    {
+      "gameplayId": "Y591",
+      "printId": 5317,
+      "setCode": "CS1.5C",
+      "collectorNumber": "048/055",
+      "text": "这张卡牌，只有将自己的2张手牌放于弃牌区后才可使用。\n\n查看对手的手牌，选择其中1张训练家，放回对手的牌库下方。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y591",
+        "definitionId": "T0187",
+        "name": "奥利薇",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "pay_discard_cost",
+            "count": 2
+          },
+          {
+            "kind": "behavior",
+            "id": "rules.inspect-hand-bottom-trainer"
+          }
+        ]
+      }
+    }
+  ]
+}

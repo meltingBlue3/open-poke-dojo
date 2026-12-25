@@ -2,6 +2,7 @@ import {
   advanceMatch,
   createMatch,
   readMatch,
+  withBehaviorSet,
   checkInvariants,
   xoshiro128ss,
   splitMixSeed,
@@ -9,7 +10,7 @@ import {
   type MatchConfig,
   type MatchState,
 } from "@open-poke-dojo/engine";
-import { standardRuleset } from "@open-poke-dojo/rules";
+import { DEFAULT_RULES_BEHAVIORS, standardRuleset } from "@open-poke-dojo/rules";
 import { chooseObserverInput, policyFacts, type Difficulty } from "./ai.js";
 export interface SimulationOptions extends Partial<MatchConfig> {
   decks: MatchConfig["decks"];
@@ -31,7 +32,11 @@ export function policyStreams(seed: number, swap = false) {
   }
   return swap ? { A: policy(2), B: policy(1) } : { A: policy(1), B: policy(2) };
 }
-export function runSimulatedMatch({
+export function runSimulatedMatch(options: SimulationOptions) {
+  return withBehaviorSet(DEFAULT_RULES_BEHAVIORS, () => simulate(options));
+}
+
+function simulate({
   decks,
   seed,
   matchId = "simulation",

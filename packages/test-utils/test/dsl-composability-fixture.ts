@@ -3,31 +3,21 @@ import { cardAttribute, type CardCatalogEntry } from "@open-poke-dojo/cards";
 import { definition as cardDefinition } from "../../cards/src/package/definition.js";
 import { auditContentBundle } from "@open-poke-dojo/rule-audit";
 import {
-  advanceMatch,
-  checkInvariants,
   createMatch,
-  readMatch,
-  restoreMatch,
-  replayMatch,
   coin,
   shuffle,
   splitMixSeed,
-  fitsCardSelection,
   queryEffectiveAbilities,
   queryEffectiveMaxHP,
   type AbilitySlotId,
-  type MatchState,
   type MatchConfig,
   type EffectNode,
   type CardDefinition,
   type GameplayCardId,
   type CardDefinitionId,
-  type Decision,
-  type PlayerPrompt,
   type RandomState,
-  type AdvanceInput,
 } from "@open-poke-dojo/engine";
-import { command, currentPrompt, step } from "../src/index.js";
+import { currentPrompt, step } from "../src/index.js";
 import { attach, stadium, tool } from "./scenarios.js";
 
 export const identity = (id: string, name = id) => ({
@@ -306,95 +296,4 @@ export function start(c: MatchConfig, scenario: Scenario) {
   if (scenario.suppressed) expect(queryEffectiveMaxHP(s, s.players.A.active!)).toBe(100);
   return s;
 }
-function subsets(options: string[], max: number): string[][] {
-  const out: string[][] = [[]];
-  for (const option of options) {
-    out.push(...out.filter((x) => x.length < max).map((x) => [...x, option]));
-  }
-  return out;
-}
-function proposedAnswers(p: PlayerPrompt): Decision[] {
-  switch (p.kind) {
-    case "select_cards":
-      return subsets(p.options.map(String), p.max).map((cards) => ({
-        kind: "select_cards",
-        cards,
-      }));
-    case "select_target":
-      return p.options.map((target) => ({ kind: "select_target", target: String(target) }));
-    case "choose_option":
-      return p.options.map((option) => ({ kind: "choose_option", option: Number(option) }));
-    case "resolve":
-      return p.options.map((index) => ({ kind: "resolve", index: Number(index) }));
-    default:
-      throw Error("Unexpected prompt " + p.kind);
-  }
-}
-export function checkState(s: MatchState) {
-  expect(checkInvariants(s)).toEqual([]);
-  const restored = restoreMatch(JSON.parse(JSON.stringify(s)) as MatchState, s.config);
-  expect(restored.status).toBe("restored");
-  if (restored.status !== "restored") throw Error("Invalid snapshot");
-  // restoreMatch already verifies the entire prefix by replay; independently verify each terminal path.
-  if (s.next.type === "action" || s.next.type === "ended")
-    expect(replayMatch(s.config, s.inputs, s).status).toBe("verified");
-  for (const observer of [
-    { role: "player", seat: "A" },
-    { role: "player", seat: "B" },
-    { role: "spectator" },
-    { role: "public_replay" },
-  ] as const) {
-    const v = readMatch(s, observer);
-    if (v.role === "verifier") throw Error("unexpected verifier");
-    for (const seat of ["A", "B"] as const) {
-      if (observer.role !== "player" || observer.seat !== seat)
-        expect(v.players[seat].hand).toBeNull();
-      expect(typeof v.players[seat].deck).toBe("number");
-    }
-    if (
-      s.next.type === "decision" &&
-      (observer.role !== "player" || observer.seat !== currentPrompt(s).seat)
-    ) {
-      expect(v.prompt).toBeNull();
-      expect(v.viewing).toBeNull();
-      expect(v.promptMeta).toBeNull();
-    }
-    const encoded = JSON.stringify(v);
-    expect(Object.keys(s.instances).some((id) => encoded.includes(JSON.stringify(id)))).toBe(false);
-  }
-  return restored.state;
-}
-export function drive(s: MatchState, depth = 0): number {
-  expect(depth).toBeLessThan(20);
-  const restored = checkState(s);
-  if (s.next.type === "action" || s.next.type === "ended") return 1;
-  const input: AdvanceInput[] =
-    s.next.type === "auto_continue"
-      ? [
-          {
-            actorSeat: "system",
-            commandId: "auto-" + s.commitVersion,
-            expectedCommitVersion: s.commitVersion,
-            payload: { type: "auto_continue" },
-          },
-        ]
-      : proposedAnswers(currentPrompt(s)).map((d) => command(s, currentPrompt(s).seat, d));
-  let accepted = 0;
-  for (const cmd of input) {
-    const result = advanceMatch(s, cmd);
-    if (cmd.payload.type === "decision" && cmd.payload.decision.kind === "select_cards") {
-      expect(result.status === "candidate").toBe(
-        fitsCardSelection(currentPrompt(s), cmd.payload.decision.cards),
-      );
-    }
-    if (result.status !== "candidate") {
-      expect(result.status).toBe("rejected");
-      continue;
-    }
-    const replayed = advanceMatch(restored, cmd);
-    expect(replayed).toEqual(result);
-    accepted += drive(result.state, depth + 1);
-  }
-  expect(accepted).toBeGreaterThan(0);
-  return accepted;
-}
+export { checkState, drive } from "./dsl-composability-traversal.js";

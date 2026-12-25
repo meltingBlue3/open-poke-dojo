@@ -68,13 +68,14 @@ export function BattlePromptModals({
 
   // 1. Prize Picker: 2x3 6-slot grid with smooth selection/flip transitions
   if (prompt.kind === "prize" || (prompt.kind === "choose_option" && Boolean(prizeAction))) {
+    const prizePlayer = envelope.view.players[prompt.targetSeat ?? seat];
     return (
       <PrizePromptModal
         prizeAction={prizeAction}
         prompt={prompt}
         catalog={catalog}
-        faceUpPrizes={selfPlayer.faceUpPrizes}
-        prizes={selfPlayer.prizes}
+        faceUpPrizes={prizePlayer.faceUpPrizes}
+        prizes={prizePlayer.prizes}
         cardBackId={cardBackId}
         animationSpeed={animationSpeed}
         dialogRef={dialogRef}

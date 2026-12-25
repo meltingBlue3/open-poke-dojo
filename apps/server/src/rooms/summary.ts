@@ -1,3 +1,4 @@
+import { DEFAULT_RULES_BEHAVIORS } from "@open-poke-dojo/rules";
 import { visibleFaces } from "./faces.js";
 import { lookup, readMatch, type MatchState, type SeatId } from "@open-poke-dojo/engine";
 import {
@@ -9,7 +10,7 @@ import {
 import type { MatchSummary, matchPresentationEvents } from "@open-poke-dojo/database";
 export type PublicEvent = typeof matchPresentationEvents.$inferInsert;
 export function publicEvents(s: MatchState, turn: number, offset = 0): PublicEvent[] {
-  const v = readMatch(s, { role: "public_replay" });
+  const v = readMatch(s, { role: "public_replay" }, DEFAULT_RULES_BEHAVIORS);
   if (!("events" in v)) throw Error("Projection failed");
   return v.events.slice(offset).map((event, idx) => ({
     matchId: s.config.matchId,

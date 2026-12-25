@@ -14,11 +14,22 @@ export type BehaviorState = Readonly<MatchState>;
 export type BorrowedSlot = { source: CardInstanceId; slot: string };
 export type ExtraAttack = AttackSlotDefinition & { grant: null; borrowed: BorrowedSlot };
 
+type CardMovement = "draw" | "discard" | "attach" | "attachmentEffect" | "discardTop";
+type HiddenZoneAction = "inspectRivalHand" | "putHandCardBottom" | "swapPrizeWithDeckTop";
+type ResolutionControl = "pause" | "complete" | "pushFrame" | "flip";
+
 /** Synchronous capabilities only. There is no raw Mutation, state, or writable frame. */
 export type BehaviorMutation = Pick<
   Mutation,
-  "draw" | "discard" | "attach" | "attachmentEffect" | "pause" | "complete" | "pushFrame" | "flip"
+  CardMovement | HiddenZoneAction | ResolutionControl
 > & {
+  healEntity(seat: SeatId, target: InPlayEntityId, amount: number): number;
+  detachAttachment(seat: SeatId, target: InPlayEntityId, index: number, lost?: boolean): void;
+  removeEntity(
+    seat: SeatId,
+    target: InPlayEntityId,
+    destination: "discard" | "hand" | "deck" | "lost_zone",
+  ): void;
   countersOn(seat: SeatId, target: InPlayEntityId, count: number): void;
   setStepState(data: Record<string, unknown>): void;
 };
@@ -53,6 +64,12 @@ export interface CardBehavior {
   ): Action[];
   executeMainAction?(ctx: BehaviorMainContext, action: Action): boolean;
   canAttackAgain?(s: BehaviorState, entity: InPlayEntityRecord): boolean;
+  canExecuteEffect?(
+    s: BehaviorState,
+    seat: SeatId,
+    source: CardInstanceId | undefined,
+    params?: BehaviorParams,
+  ): boolean;
   effectPromptActor?(
     s: BehaviorState,
     frame: Readonly<ResolutionFrame>,

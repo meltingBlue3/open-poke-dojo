@@ -18,6 +18,11 @@ const move = {
 };
 test("accepts actual discard counting, exact source attachment and source counter placement", () => {
   expect(attack.parse(move)).toEqual(move);
+  const behaviorMove = {
+    ...move,
+    preDamageEffect: [{ kind: "behavior", id: "test.count-producing-behavior" }],
+  };
+  expect(attack.parse(behaviorMove)).toEqual(behaviorMove);
   expect(effectNode.parse(discard)).toEqual(discard);
   const attach = { kind: "attach_deck_energy", max: 1, attribute: 4, toSource: true };
   expect(effectNode.parse(attach)).toEqual(attach);

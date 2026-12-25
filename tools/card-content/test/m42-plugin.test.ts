@@ -4,6 +4,7 @@ import {
   canonical,
   checkInvariants,
   createMatch,
+  createBehaviorSet,
   currentBehaviorSet,
   findBehaviorResolutionErrors,
   isSerializableJson,
@@ -186,8 +187,7 @@ it("createMatch, materialize and full catalog/preset audit fail fast without the
   const previous = currentBehaviorSet();
   const incomplete = createRulesBehaviorSet([{ id: interactiveId }]);
   const complete = createRulesBehaviorSet([interactive]);
-  const audit = (set: CardBehaviorSet) =>
-    withBehaviorSet(set, () => auditContentBundle(content, catalog, decks, rules));
+  const audit = (set: CardBehaviorSet) => auditContentBundle(content, catalog, decks, rules, set);
   for (const [set, diagnostic] of [
     [DEFAULT_RULES_BEHAVIORS, interactiveId],
     [incomplete, "missing effectExecute"],
@@ -237,7 +237,7 @@ it("omitting a priority plugin referenced by an ability fails all three admissio
   const complete = createRulesBehaviorSet([last, first]);
   const incomplete = createRulesBehaviorSet([first]);
   const audit = (set: CardBehaviorSet) =>
-    withBehaviorSet(set, () => auditContentBundle(config.content, catalog, decks, config.rules));
+    auditContentBundle(config.content, catalog, decks, config.rules, set);
   const admitted = (set: CardBehaviorSet) =>
     materialize(config.content, config.rules, config.decks, set);
   expect(createMatch(config, incomplete)).toMatchObject({
@@ -253,4 +253,24 @@ it("omitting a priority plugin referenced by an ability fails all three admissio
   expect(admitted(complete)).not.toBeNull();
   expect(audit(complete)).toEqual({ ok: true, errors: [], blockedPairs: [] });
   expect(DEFAULT_RULES_BEHAVIORS.has(last.id)).toBe(false);
+});
+
+it("admits a shipped L5 through the audited default but not through a missing or empty engine set", () => {
+  const id = "rules.discard-top-up-to";
+  const { config, catalog, decks } = fixture([{ kind: "behavior", id, params: { max: 6 } }]);
+  const empty = createBehaviorSet();
+  expect(auditContentBundle(config.content, catalog, decks, config.rules).ok).toBe(true);
+  expect(auditContentBundle(config.content, catalog, decks, config.rules, empty).ok).toBe(false);
+  const audit = (set?: CardBehaviorSet) =>
+    auditContentBundle(config.content, catalog, decks, config.rules, set);
+  expect(withBehaviorSet(empty, () => audit()).ok).toBe(false);
+  expect(withBehaviorSet(empty, () => audit(DEFAULT_RULES_BEHAVIORS)).ok).toBe(true);
+  for (const behaviors of [undefined, empty]) {
+    expect(findBehaviorResolutionErrors(config.content, undefined, behaviors)).toEqual([
+      expect.stringContaining(id),
+    ]);
+    expect(materialize(config.content, config.rules, config.decks, behaviors)).toBeNull();
+    expect(createMatch(config, behaviors).status).toBe("unresolved_ruling");
+  }
+  expect(createMatch(config, DEFAULT_RULES_BEHAVIORS).status).toBe("candidate");
 });

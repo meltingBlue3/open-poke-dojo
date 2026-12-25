@@ -10,7 +10,7 @@ import {
   type EffectExecContext,
   type EffectPromptContext,
 } from "./types.js";
-import { cardPrompt, owner } from "./shared.js";
+import { cardPrompt, owner, completeHandler } from "./shared.js";
 
 type InspectNode = NodeOf<
   | "bench_opponent_hand_basics"
@@ -147,11 +147,7 @@ function executeReturnHand(
 }
 
 export const zonesHandHandlers = [
-  defineHandler("discard_top", {
-    execute({ m, seat, result }, n) {
-      m.complete(result(m.discardTop(owner(seat, n.side), n.count)));
-    },
-  }),
+  completeHandler("discard_top", ({ m, seat }, n) => m.discardTop(owner(seat, n.side), n.count)),
   defineHandler("bench_opponent_hand_basics", {
     prompt: promptInspectHand,
     execute: executeInspectHand,
@@ -199,12 +195,7 @@ export const zonesHandHandlers = [
       m.complete(result(1));
     },
   }),
-  defineHandler("shuffle_deck", {
-    execute({ m, result }) {
-      m.shuffleDeck();
-      m.complete(result(1));
-    },
-  }),
+  completeHandler("shuffle_deck", ({ m }) => m.shuffleDeck()),
   defineHandler("discard_hand", {
     execute({ m, s, seat, result }) {
       const p = s.players[seat];

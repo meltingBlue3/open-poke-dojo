@@ -4,6 +4,7 @@ import { opponentEnergyIndices } from "../../choices/filters.js";
 import { board, definition, handRefs, top } from "../../state/queries.js";
 import { energyIndices } from "../../modifiers/rules.js";
 import { defineHandler, type NodeOf, type EffectExecContext } from "./types.js";
+import { cardPrompt, completeHandler } from "./shared.js";
 
 function executeAttachDiscard(
   { m, result }: EffectExecContext,
@@ -58,17 +59,14 @@ export const combatBoardHandlers = [
             ),
           );
       if (!candidates.length) return null;
-      return {
-        ...base,
-        kind: "select_cards",
-        zone: hand ? "hand" : "attachment",
-        filterDesc: n.mode,
-        candidates,
-        options: candidates.map((c) => c.searchRef),
-        min: 0,
-        max: candidates.length,
-        allowZero: true,
-      };
+      return cardPrompt(
+        base,
+        hand ? "hand" : "attachment",
+        n.mode,
+        candidates.map((c) => c.searchRef),
+        { min: 0, max: candidates.length },
+        { candidates, allowZero: true },
+      );
     },
     execute({ m, s, seat, answer: d, result }, n) {
       const p = s.players[seat];
@@ -130,17 +128,14 @@ export const combatBoardHandlers = [
       let min = 0,
         sum = 0;
       while (sum < requiredUnits) sum += sorted[min++]!;
-      return {
-        ...base,
-        kind: "select_cards",
-        zone: "attachment",
-        filterDesc: n.kind,
-        requiredUnits,
-        min,
-        max: Math.min(candidates.length, requiredUnits),
-        candidates,
-        options: candidates.map((c) => c.searchRef),
-      };
+      return cardPrompt(
+        base,
+        "attachment",
+        n.kind,
+        candidates.map((c) => c.searchRef),
+        { min, max: Math.min(candidates.length, requiredUnits) },
+        { candidates, requiredUnits },
+      );
     },
     execute({ m, s, seat, prompt, answer: d, result }) {
       const p = s.players[seat];
@@ -168,17 +163,14 @@ export const combatBoardHandlers = [
         host: 0,
       }));
       const count = Math.min(n.count ?? 1, candidates.length);
-      return {
-        ...base,
-        kind: "select_cards",
-        zone: "attachment",
-        filterDesc: n.kind,
-        min: count,
-        max: count,
-        exact: count,
-        candidates,
-        options: candidates.map((c) => c.searchRef),
-      };
+      return cardPrompt(
+        base,
+        "attachment",
+        n.kind,
+        candidates.map((c) => c.searchRef),
+        count,
+        { candidates },
+      );
     },
     execute({ m, s, seat, answer: d, result }, n) {
       const host = s.players[other(seat)].active!;
@@ -194,19 +186,10 @@ export const combatBoardHandlers = [
       m.complete(result(indices.length));
     },
   }),
-  defineHandler("attach_hand_energy", {
-    execute({ m, result }) {
-      m.complete(result(m.finishHandEnergy()));
-    },
-  }),
+  completeHandler("attach_hand_energy", ({ m }) => m.finishHandEnergy()),
   defineHandler("attach_discard", { execute: executeAttachDiscard }),
   defineHandler("detach", { execute: executeAttachDiscard }),
-  defineHandler("transfer_energy", {
-    execute({ m, result }) {
-      m.transfer();
-      m.complete(result(1));
-    },
-  }),
+  completeHandler("transfer_energy", ({ m }) => m.transfer()),
   defineHandler("heal", {
     execute({ m, s, seat, frame, result }, n) {
       const source = board(s.players[seat]).find((e) => top(e) === frame.sourceCards[0]);
@@ -223,9 +206,5 @@ export const combatBoardHandlers = [
       m.complete(result(1));
     },
   }),
-  defineHandler("heal_team", {
-    execute({ m, result }) {
-      m.complete(result(m.healTeam()));
-    },
-  }),
+  completeHandler("heal_team", ({ m }) => m.healTeam()),
 ] as const;

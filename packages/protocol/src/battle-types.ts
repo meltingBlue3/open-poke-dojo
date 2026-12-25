@@ -93,7 +93,7 @@ export interface ProjectedPlayer {
 }
 
 export interface PromptMeta {
-  prizeAction?: "reveal" | "discard";
+  prizeAction?: "reveal" | "discard" | "swap_deck_top";
   sourcePrint?: number;
   energyPrint?: number;
   targetSeat?: SeatId;

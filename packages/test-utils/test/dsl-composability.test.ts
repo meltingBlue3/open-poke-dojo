@@ -18,6 +18,7 @@ import {
 } from "./dsl-composability-fixture.js";
 import "./dsl-m52b-cases.js";
 import "./dsl-m52c1-cases.js";
+import "./dsl-m52c2-cases.js";
 
 const combos: EffectNode[] = [
   { kind: "attach_deck_energy", max: 2, anyEnergy: true, sameHost: true },

@@ -14,7 +14,7 @@
   "membership": {
     "kind": "reviewed-practice",
     "policyId": "dojo-cs1-5c-practice",
-    "revision": "m5.2c1-r1",
+    "revision": "m5.2c2-r1",
     "asOf": "2023-06-28",
     "rosters": [
       "cs1-5c-lightning",
@@ -43,17 +43,6 @@
           "uri": "urn:opd:wishlab-sqlite:cs1dc",
           "revision": "3335446e7f208286af99f6aec02c0fd21e75e4ce11daa6652854e61d9d6cc7e8",
           "locator": "CS1DC print 15 / FIG"
-        }
-      },
-      {
-        "printId": 5215,
-        "gameplayId": "P163",
-        "setCode": "CS1.5C",
-        "collectorNumber": "032/055",
-        "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:cs1.5c",
-          "revision": "d3baf77eb159047a1f6ea1b6f9e4da8b27d4bc499950839e60d6c8337e18bf97",
-          "locator": "CS1.5C print 5215 / 032/055"
         }
       },
       {
@@ -934,6 +923,182 @@
           "uri": "urn:opd:wishlab-sqlite:cs1.5c",
           "revision": "d3baf77eb159047a1f6ea1b6f9e4da8b27d4bc499950839e60d6c8337e18bf97",
           "locator": "CS1.5C print 5261 / 078/055"
+        }
+      },
+      {
+        "printId": 5241,
+        "gameplayId": "P826",
+        "setCode": "CS1.5C",
+        "collectorNumber": "058/055",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:cs1.5c",
+          "revision": "d3baf77eb159047a1f6ea1b6f9e4da8b27d4bc499950839e60d6c8337e18bf97",
+          "locator": "CS1.5C print 5241 / 058/055"
+        }
+      },
+      {
+        "printId": 5282,
+        "gameplayId": "P826",
+        "setCode": "CS1.5C",
+        "collectorNumber": "005/055",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:cs1.5c",
+          "revision": "d3baf77eb159047a1f6ea1b6f9e4da8b27d4bc499950839e60d6c8337e18bf97",
+          "locator": "CS1.5C print 5282 / 005/055"
+        }
+      },
+      {
+        "printId": 5246,
+        "gameplayId": "P866",
+        "setCode": "CS1.5C",
+        "collectorNumber": "063/055",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:cs1.5c",
+          "revision": "d3baf77eb159047a1f6ea1b6f9e4da8b27d4bc499950839e60d6c8337e18bf97",
+          "locator": "CS1.5C print 5246 / 063/055"
+        }
+      },
+      {
+        "printId": 5287,
+        "gameplayId": "P866",
+        "setCode": "CS1.5C",
+        "collectorNumber": "011/055",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:cs1.5c",
+          "revision": "d3baf77eb159047a1f6ea1b6f9e4da8b27d4bc499950839e60d6c8337e18bf97",
+          "locator": "CS1.5C print 5287 / 011/055"
+        }
+      },
+      {
+        "printId": 5291,
+        "gameplayId": "P171",
+        "setCode": "CS1.5C",
+        "collectorNumber": "016/055",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:cs1.5c",
+          "revision": "d3baf77eb159047a1f6ea1b6f9e4da8b27d4bc499950839e60d6c8337e18bf97",
+          "locator": "CS1.5C print 5291 / 016/055"
+        }
+      },
+      {
+        "printId": 5304,
+        "gameplayId": "P164",
+        "setCode": "CS1.5C",
+        "collectorNumber": "033/055",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:cs1.5c",
+          "revision": "d3baf77eb159047a1f6ea1b6f9e4da8b27d4bc499950839e60d6c8337e18bf97",
+          "locator": "CS1.5C print 5304 / 033/055"
+        }
+      },
+      {
+        "printId": 5306,
+        "gameplayId": "P660",
+        "setCode": "CS1.5C",
+        "collectorNumber": "035/055",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:cs1.5c",
+          "revision": "d3baf77eb159047a1f6ea1b6f9e4da8b27d4bc499950839e60d6c8337e18bf97",
+          "locator": "CS1.5C print 5306 / 035/055"
+        }
+      },
+      {
+        "printId": 5276,
+        "gameplayId": "Y586",
+        "setCode": "CS1.5C",
+        "collectorNumber": "093/055",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:cs1.5c",
+          "revision": "d3baf77eb159047a1f6ea1b6f9e4da8b27d4bc499950839e60d6c8337e18bf97",
+          "locator": "CS1.5C print 5276 / 093/055"
+        }
+      },
+      {
+        "printId": 5311,
+        "gameplayId": "Y586",
+        "setCode": "CS1.5C",
+        "collectorNumber": "042/055",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:cs1.5c",
+          "revision": "d3baf77eb159047a1f6ea1b6f9e4da8b27d4bc499950839e60d6c8337e18bf97",
+          "locator": "CS1.5C print 5311 / 042/055"
+        }
+      },
+      {
+        "printId": 5314,
+        "gameplayId": "Y588",
+        "setCode": "CS1.5C",
+        "collectorNumber": "045/055",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:cs1.5c",
+          "revision": "d3baf77eb159047a1f6ea1b6f9e4da8b27d4bc499950839e60d6c8337e18bf97",
+          "locator": "CS1.5C print 5314 / 045/055"
+        }
+      },
+      {
+        "printId": 5263,
+        "gameplayId": "Y591",
+        "setCode": "CS1.5C",
+        "collectorNumber": "080/055",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:cs1.5c",
+          "revision": "d3baf77eb159047a1f6ea1b6f9e4da8b27d4bc499950839e60d6c8337e18bf97",
+          "locator": "CS1.5C print 5263 / 080/055"
+        }
+      },
+      {
+        "printId": 5271,
+        "gameplayId": "Y591",
+        "setCode": "CS1.5C",
+        "collectorNumber": "088/055",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:cs1.5c",
+          "revision": "d3baf77eb159047a1f6ea1b6f9e4da8b27d4bc499950839e60d6c8337e18bf97",
+          "locator": "CS1.5C print 5271 / 088/055"
+        }
+      },
+      {
+        "printId": 5317,
+        "gameplayId": "Y591",
+        "setCode": "CS1.5C",
+        "collectorNumber": "048/055",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:cs1.5c",
+          "revision": "d3baf77eb159047a1f6ea1b6f9e4da8b27d4bc499950839e60d6c8337e18bf97",
+          "locator": "CS1.5C print 5317 / 048/055"
+        }
+      },
+      {
+        "printId": 5190,
+        "gameplayId": "P840",
+        "setCode": "CS1.5C",
+        "collectorNumber": "007/055",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:cs1.5c",
+          "revision": "d3baf77eb159047a1f6ea1b6f9e4da8b27d4bc499950839e60d6c8337e18bf97",
+          "locator": "CS1.5C print 5190 / 007/055"
+        }
+      },
+      {
+        "printId": 5192,
+        "gameplayId": "P842",
+        "setCode": "CS1.5C",
+        "collectorNumber": "009/055",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:cs1.5c",
+          "revision": "d3baf77eb159047a1f6ea1b6f9e4da8b27d4bc499950839e60d6c8337e18bf97",
+          "locator": "CS1.5C print 5192 / 009/055"
+        }
+      },
+      {
+        "printId": 5229,
+        "gameplayId": "Y589",
+        "setCode": "CS1.5C",
+        "collectorNumber": "046/055",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:cs1.5c",
+          "revision": "d3baf77eb159047a1f6ea1b6f9e4da8b27d4bc499950839e60d6c8337e18bf97",
+          "locator": "CS1.5C print 5229 / 046/055"
         }
       }
     ],

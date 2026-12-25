@@ -1,23 +1,20 @@
 import { discardRecoveryActions } from "../choices/discard-recovery.js";
-import { meetsDeckRequirements } from "./deck-requirements.js";
-import { entryChoiceAllowed } from "../choices/branch-availability.js";
-import { deckEnergyAvailable } from "../choices/deck-energy.js";
+import {
+  meetsDeckRequirements,
+  meetsRequirements,
+  canPay,
+  behaviorAvailable,
+} from "./deck-requirements.js";
 import {
   movableBasicEnergy,
   benchMatches,
-  returnEligible,
-  additionalDiscardChoices,
-  evolutionFromDeckEligible,
   recoverMatch,
   discardBenchMatch,
   fieldCards,
   canEffectAttachEnergy,
   matchesFilter,
 } from "../choices/filters.js";
-import { effectPrompt, targetPrompt, validEffectChoice } from "../choices/effect.js";
-import type { CardInstanceId } from "../domain/identity.js";
 import type { EffectNode } from "../resolution/frame.js";
-import { matchesCardPredicate } from "../domain/predicate.js";
 import {
   queryEffectiveAbilities,
   queryEffectiveEnergyUnits,
@@ -34,8 +31,6 @@ import { available } from "../usage/index.js";
 import { lostOnLastOpponentTurn } from "../domain/expr.js";
 import {
   costFree,
-  isHandCost,
-  mandatoryCost,
   other,
   canBenchBasic,
   type CardDefinition,
@@ -45,159 +40,46 @@ import {
   canonical,
   type Action,
   type MatchState,
-  type Decision,
-  type PlayerPrompt,
+  type InPlayEntityRecord,
 } from "../state/model.js";
 import {
   board,
-  basics,
   definition,
   pokemon,
   ref,
   remainingHP,
-  remainingPrizes,
   retreatCost,
   top,
 } from "../state/queries.js";
-import {
-  executingAttack,
-  copyableAttacks,
-  damageTargets,
-  handPlayLocked,
-  moves,
-  boardAbilities,
-  has,
-  rewritten,
-  options,
-} from "../modifiers/rules.js";
+import { handPlayLocked, moves, boardAbilities, has, rewritten } from "../modifiers/rules.js";
 import { collectBehaviorMainActions } from "../behaviors/registry.js";
 import { trainerLocked } from "../modifiers/rules.js";
-export function legalActions(s: MatchState, seat: SeatId): Action[] {
-  if (
-    s.pendingOverflows.length ||
-    s.next.type !== "action" ||
-    s.next.seat !== seat ||
-    s.window !== "M"
-  )
-    return [];
-  const p = s.players[seat],
-    active = p.active!,
-    actions: Action[] = [{ kind: "pass" }, ...discardRecoveryActions(s, seat)];
-  const room = p.bench.length < queryEffectiveBenchLimit(s, seat);
-  const hosts = board(p);
-  const opponent = s.players[other(seat)];
-  function canPay(nodes: EffectNode[], remaining: number, ...excluded: string[]) {
-    if (mandatoryCost(nodes) > remaining) return false;
-    for (const n of nodes) {
-      if (
-        isHandCost(n) &&
-        n.predicate &&
-        p.hand.filter(
-          (id) => !excluded.includes(id) && matchesCardPredicate(definition(s, id), n.predicate!),
-        ).length < n.count
-      )
-        return false;
-    }
-    return (["energy", "fire_energy", "item"] as const).every((filter) => {
-      const due = nodes.reduce(
-        (total, n) =>
-          total +
-          (isHandCost(n) &&
-          (n.filter === filter || (filter === "energy" && n.filter === "fire_energy"))
-            ? n.count
-            : 0),
-        0,
-      );
-      return (
-        !due ||
-        p.hand.filter(
-          (card) =>
-            !excluded.includes(card) &&
-            matchesFilter(definition(s, card), filter, s.config.rules.toolsAreItems),
-        ).length >= due
-      );
-    });
-  }
-  function meetsRequirements(
-    d: Extract<CardDefinition, { category: "trainer" }>,
-    remaining: number,
-    source?: CardInstanceId,
-  ) {
-    if (d.requiresMoreRemainingPrizes && remainingPrizes(p) <= remainingPrizes(opponent))
-      return false;
-    if (p.lostZone.length < (d.minLostZone ?? 0)) return false;
-    if (d.firstTurnOnly && p.personalTurns !== 1) return false;
-    if (d.maxOpponentPrizes !== undefined && remainingPrizes(opponent) > d.maxOpponentPrizes)
-      return false;
-    const additional = d.effect[0]?.kind === "additional_discard" ? d.effect[0] : undefined;
-    if (additional && !additionalDiscardChoices(s, seat, additional, remaining, source).length)
-      return false;
-    const first = additional ? additional.unpaid[0] : d.effect.find(costFree);
-    if (
-      first?.kind === "return_hand_card" &&
-      p.hand.filter((id) => id !== source && matchesFilter(definition(s, id), first.filter))
-        .length < first.count
-    )
-      return false;
-    if (
-      first?.kind === "evolve_from_deck" &&
-      (!p.deck.length || !hosts.some((host) => evolutionFromDeckEligible(s, seat, host, first)))
-    )
-      return false;
-    if (first?.kind === "attach_deck_energy" && !deckEnergyAvailable(s, seat, first)) return false;
-    if (first?.kind === "attach_effect_energy" && !canEffectAttachEnergy(s, seat, first, source))
-      return false;
-    if (first?.kind === "move_basic_energy" && !movableBasicEnergy(s, seat, first.attribute).length)
-      return false;
-    if (
-      first?.kind === "switch_active" &&
-      (first.benchTraits || first.benchPredicate) &&
-      !s.players[first.side === "self" ? seat : other(seat)].bench.some((host) =>
-        benchMatches(s, host, first),
-      )
-    )
-      return false;
-    if (
-      first?.kind === "return_pokemon" &&
-      !hosts.some((host) => returnEligible(s, host, first, source))
-    )
-      return false;
-    if (!entryChoiceAllowed(s, seat, first, source)) return false;
-    if (first?.kind === "exchange_prize" && !remainingPrizes(p)) return false;
-    if (
-      first?.kind === "switch_active" &&
-      first.basicOnly &&
-      (!pokemon(s, active).basic || !p.bench.length)
-    )
-      return false;
-    if (first?.kind === "remove_field_card" && !fieldCards(s, first, seat).length) return false;
-    if (
-      !room &&
-      d.effect.some(
-        (n) =>
-          n.kind === "search_deck" && (n.filter === "bench_basic" || n.filter === "bench_named"),
-      )
-    )
-      return false;
-    return !!{
-      deck: p.deck.length,
-      hand_or_deck: p.deck.length || remaining,
-      deck_or_stadium: p.deck.length || s.stadium,
-      either_hand: remaining || opponent.hand.length,
-      bench: p.bench.length,
-      opponent_bench: opponent.bench.length,
-      either_bench: p.bench.length || opponent.bench.length,
-      none: true,
-    }[d.requires];
-  }
+function abilityCard(e: InPlayEntityRecord, attachment?: number) {
+  return e.attachments[attachment ?? -1]?.card ?? top(e);
+}
+function actionContext(s: MatchState, seat: SeatId, actions: Action[]) {
+  const p = s.players[seat];
+  return {
+    s,
+    seat,
+    actions,
+    p,
+    active: p.active!,
+    opponent: s.players[other(seat)],
+    hosts: board(p),
+    room: p.bench.length < queryEffectiveBenchLimit(s, seat),
+  };
+}
+type Query = ReturnType<typeof actionContext>;
+function stadiumAndAssembly({ s, seat, actions, p, room }: Query) {
   if (s.stadium && !p.stadiumUsed) {
     const d = definition(s, s.stadium.card);
     if (
       d.category === "trainer" &&
       d.subtype === "stadium" &&
       d.effect.length &&
-      canPay(d.effect, p.hand.length) &&
-      meetsRequirements(d, p.hand.length)
+      canPay(s, seat, d.effect, p.hand.length) &&
+      meetsRequirements(s, seat, d, p.hand.length, s.stadium.card)
     )
       actions.push({ kind: "use_stadium" });
   }
@@ -221,6 +103,8 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
     for (const slot of slots) sets = sets.flatMap((set) => slot.map((i) => [...set, i]));
     for (const parts of sets) actions.push({ kind: "assemble", group, parts });
   }
+}
+function abilityActions({ s, seat, actions, p, hosts }: Query) {
   hosts.forEach((e, target) => {
     if (
       definition(s, e.layers[0]!.card).asPokemon &&
@@ -232,54 +116,10 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
       if (!available(p, a.powerKind)) continue;
       if (a.quota === "entity" && p.entityAbilityUsed.includes(e.id + "/" + a.id)) continue;
       if (typeof a.quota === "object" && p.namedAbilityUsed.includes(a.quota.group)) continue;
-      const spec = a.activation;
-      if (spec?.trigger === "manual") {
-        if (!canPay(spec.effect, p.hand.length)) continue;
-        if (spec.position && spec.position !== (target === 0 ? "active" : "bench")) continue;
-        const first = spec.effect[0];
-        if (
-          first?.kind === "move_basic_energy" &&
-          !movableBasicEnergy(s, seat, first.attribute).length
-        )
-          continue;
-        if (
-          first?.kind === "attach_effect_energy" &&
-          !canEffectAttachEnergy(s, seat, first, top(e))
-        )
-          continue;
-        if (first?.kind === "remove_field_card" && !fieldCards(s, first, seat).length) continue;
-        if (first?.kind === "swap_hand_deck_top" && (!p.hand.length || !p.deck.length)) continue;
-        if (
-          first?.kind === "bench_from_discard" &&
-          (!room || !p.discard.some((id) => discardBenchMatch(definition(s, id), first)))
-        )
-          continue;
-        const switchNode =
-          first?.kind === "random_branch" && first.heads.length === 1 && !first.tails.length
-            ? first.heads[0]
-            : first;
-        if (
-          switchNode?.kind === "switch_active" &&
-          switchNode.side === "opponent" &&
-          !opponent.bench.some((host) => benchMatches(s, host, switchNode))
-        )
-          continue;
-        const energy = spec.requiresEnergy;
-        if (
-          energy !== undefined &&
-          !queryEffectiveEnergyUnits(s, e).some((units) => units.includes(energy))
-        )
-          continue;
-        if (!meetsDeckRequirements(s, seat, spec.effect)) continue;
-        if (spec.afterOpponentKnockout && !lostOnLastOpponentTurn(s, seat)) continue;
-        if (
-          spec.effect.some((n) => n.kind === "move_counters") &&
-          !hosts.some((e) => e.damageCounters > 0)
-        )
-          continue;
-      }
+      const manual = a.activation?.trigger === "manual";
+      if (manual && !manualAbilityAvailable(s, seat, e, target, a)) continue;
       if (
-        spec?.trigger === "manual" ||
+        manual ||
         (a.mechanic === "heal" && e.damageCounters) ||
         (a.mechanic === "search" && p.deck.length)
       )
@@ -291,6 +131,69 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
         });
     }
   });
+}
+
+type Ability = ReturnType<typeof queryEffectiveAbilities>[number];
+function manualAbilityAvailable(
+  s: MatchState,
+  seat: SeatId,
+  e: InPlayEntityRecord,
+  target: number,
+  a: Ability,
+) {
+  const spec = a.activation!;
+  if (spec.trigger !== "manual") return false;
+  const p = s.players[seat],
+    energy = spec.requiresEnergy;
+  return (
+    canPay(s, seat, spec.effect, p.hand.length) &&
+    (!spec.position || spec.position === (target === 0 ? "active" : "bench")) &&
+    behaviorAvailable(s, seat, spec.effect[0], abilityCard(e, a.attachment)) &&
+    manualTargetAvailable(s, seat, e, spec.effect[0]) &&
+    (energy === undefined ||
+      queryEffectiveEnergyUnits(s, e).some((units) => units.includes(energy))) &&
+    meetsDeckRequirements(s, seat, spec.effect) &&
+    (!spec.afterOpponentKnockout || lostOnLastOpponentTurn(s, seat)) &&
+    (!spec.effect.some((n) => n.kind === "move_counters") ||
+      board(p).some((e) => e.damageCounters > 0))
+  );
+}
+function manualTargetAvailable(
+  s: MatchState,
+  seat: SeatId,
+  e: InPlayEntityRecord,
+  first: EffectNode | undefined,
+) {
+  const p = s.players[seat];
+  switch (first?.kind) {
+    case "move_basic_energy":
+      return movableBasicEnergy(s, seat, first.attribute).length > 0;
+    case "attach_effect_energy":
+      return canEffectAttachEnergy(s, seat, first, top(e));
+    case "remove_field_card":
+      return fieldCards(s, first, seat).length > 0;
+    case "swap_hand_deck_top":
+      return p.hand.length > 0 && p.deck.length > 0;
+    case "bench_from_discard":
+      return (
+        p.bench.length < queryEffectiveBenchLimit(s, seat) &&
+        p.discard.some((id) => discardBenchMatch(definition(s, id), first))
+      );
+    default: {
+      const n =
+        first?.kind === "random_branch" && first.heads.length === 1 && !first.tails.length
+          ? first.heads[0]
+          : first;
+      return (
+        n?.kind !== "switch_active" ||
+        n.side !== "opponent" ||
+        s.players[other(seat)].bench.some((host) => benchMatches(s, host, n))
+      );
+    }
+  }
+}
+function handActions(ctx: Query) {
+  const { s, seat, actions, p, hosts, room, active } = ctx;
   const toolBlocked = has(s, s.players[other(seat)].active, "block_items_and_tools");
   const itemBlocked = toolBlocked || values(s, seat, "cannot_play_item", active).length > 0;
   p.hand.forEach((id, i) => {
@@ -304,13 +207,9 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
       if (room) actions.push({ kind: "play", card });
       return;
     }
-    if (
-      toolBlocked &&
-      (d.asAttachment === "pokemon_tool" ||
-        (d.category === "trainer" && d.subtype === "pokemon_tool"))
-    )
-      return;
-    if (d.asAttachment || (d.category === "trainer" && d.subtype === "pokemon_tool")) {
+    const tool = d.category === "trainer" && d.subtype === "pokemon_tool";
+    if (toolBlocked && (d.asAttachment === "pokemon_tool" || tool)) return;
+    if (d.asAttachment || tool) {
       hosts.forEach((e, target) => {
         if (d.hostName && pokemon(s, e).name !== d.hostName) return;
         if (d.asAttachment !== "special_energy" && tools(e).length >= queryEffectiveToolLimit(s, e))
@@ -318,87 +217,112 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
         actions.push({ kind: d.asAttachment ? "role" : "tool", card, target });
       });
     }
-    if (d.category === "trainer" && d.subtype === "stadium") {
-      if (
-        !queryEffectiveAbilities(s, s.players[other(seat)].active!).some(
-          (a) => a.mechanic === "stadium_lock",
-        ) &&
-        !p.stadiumPlayed &&
-        !values(s, seat, "cannot_play_stadium", active).length &&
-        (!s.stadium || definition(s, s.stadium.card).name !== d.name)
-      )
-        actions.push({ kind: "stadium", card });
-      return;
-    }
-    if (d.candy) return;
-    if (d.category === "trainer") {
-      if (
-        d.subtype !== "item" &&
-        (d.subtype !== "supporter" ||
-          p.supporterUsed ||
-          (s.turn === 1 && !s.config.rules.firstTurn?.supporter))
-      )
-        return;
-      const sources = d.pairPlayCount ?? 1,
-        remaining = p.hand.length - sources;
-      // Paired checks need an explicit ruling on the number of checks and disposal.
-      if (
-        !opponent.hand.length &&
-        d.effect.some((n) => n.kind === "borrow" && n.from === "rival_hand")
-      )
-        return;
-      if ((s.config.rules.trainerCheck || trainerLocked(s)) && sources > 1) return;
-      if (!meetsRequirements(d, remaining, id)) return;
-      if (!canPay(d.effect, remaining, id)) return;
-      const first = d.effect.find(costFree);
-      if (first?.kind === "recover_discard" && !p.discard.some((id) => recoverMatch(s, id, first)))
-        return;
-      if (first?.kind === "bench_from_discard") {
-        const target = first.side === "opponent" ? other(seat) : seat;
-        if (
-          s.players[target].bench.length >= queryEffectiveBenchLimit(s, target) ||
-          !s.players[target].discard.some((id) => discardBenchMatch(definition(s, id), first))
-        )
-          return;
-      }
-      if (sources === 1) actions.push({ kind: "trainer", cards: [card] });
-      else
-        p.hand.forEach((x, j) => {
-          if (
-            j > i &&
-            definition(s, x).gameplayId === d.gameplayId &&
-            canPay(d.effect, remaining, id, x)
-          )
-            actions.push({ kind: "trainer", cards: [card, ref(s, seat, j)] });
-        });
-    } else if (d.category === "pokemon") {
-      if (p.personalTurns > 1)
-        hosts.forEach((e, target) => {
-          if (
-            e.evolutionEligibleTurn >= s.turn ||
-            e.enteredPlayTurn === s.turn ||
-            e.lastEvolvedTurn === s.turn
-          )
-            return;
-          const name = pokemon(s, e).name;
-          if (d.evolvesFrom === name) actions.push({ kind: "evolve", card, target });
-          if (
-            !handPlayLocked(s, true) &&
-            !itemBlocked &&
-            d.stage === "stage2" &&
-            d.skipFrom === name &&
-            pokemon(s, e).basic
-          )
-            p.hand.forEach((x, j) => {
-              if (definition(s, x).candy)
-                actions.push({ kind: "evolve", card, target, candy: ref(s, seat, j) });
-            });
-        });
-    } else if (!p.attached)
-      board(p).forEach((host, target) => {
-        if (canAttachEnergy(s, host, d, "hand")) actions.push({ kind: "attach", card, target });
-      });
+    if (d.category === "trainer" && d.subtype === "stadium") return stadiumAction(ctx, d, card);
+    ordinaryHandActions(ctx, d, i, card, itemBlocked);
   });
+}
+
+function ordinaryHandActions(
+  ctx: Query,
+  d: CardDefinition,
+  i: number,
+  card: string,
+  itemBlocked: boolean,
+) {
+  const { s, actions, p, hosts } = ctx;
+  if (d.candy) return;
+  if (d.category === "trainer") trainerActions(ctx, d, i);
+  else if (d.category === "pokemon") evolveActions(ctx, d, card, itemBlocked);
+  else if (!p.attached)
+    hosts.forEach((host, target) => {
+      if (canAttachEnergy(s, host, d, "hand")) actions.push({ kind: "attach", card, target });
+    });
+}
+type Trainer = Extract<CardDefinition, { category: "trainer" }>;
+function stadiumAction({ s, seat, actions, p, active, opponent }: Query, d: Trainer, card: string) {
+  if (
+    !queryEffectiveAbilities(s, opponent.active!).some((a) => a.mechanic === "stadium_lock") &&
+    !p.stadiumPlayed &&
+    !values(s, seat, "cannot_play_stadium", active).length &&
+    (!s.stadium || definition(s, s.stadium.card).name !== d.name)
+  )
+    actions.push({ kind: "stadium", card });
+}
+function trainerActions({ s, seat, actions, p, opponent }: Query, d: Trainer, i: number) {
+  const id = p.hand[i]!,
+    card = ref(s, seat, i);
+  if (
+    d.subtype !== "item" &&
+    (d.subtype !== "supporter" ||
+      p.supporterUsed ||
+      (s.turn === 1 && !s.config.rules.firstTurn?.supporter))
+  )
+    return;
+  const sources = d.pairPlayCount ?? 1,
+    remaining = p.hand.length - sources;
+  // Paired checks need an explicit ruling on the number of checks and disposal.
+  if (!opponent.hand.length && d.effect.some((n) => n.kind === "borrow" && n.from === "rival_hand"))
+    return;
+  if ((s.config.rules.trainerCheck || trainerLocked(s)) && sources > 1) return;
+  if (!meetsRequirements(s, seat, d, remaining, id)) return;
+  if (!canPay(s, seat, d.effect, remaining, id)) return;
+  if (!trainerHandTargets(s, seat, d)) return;
+  if (sources === 1) actions.push({ kind: "trainer", cards: [card] });
+  else
+    p.hand.forEach((x, j) => {
+      if (
+        j > i &&
+        definition(s, x).gameplayId === d.gameplayId &&
+        canPay(s, seat, d.effect, remaining, id, x)
+      )
+        actions.push({ kind: "trainer", cards: [card, ref(s, seat, j)] });
+    });
+}
+function trainerHandTargets(s: MatchState, seat: SeatId, d: Trainer) {
+  const first = d.effect.find(costFree),
+    p = s.players[seat];
+  if (first?.kind === "recover_discard" && !p.discard.some((id) => recoverMatch(s, id, first)))
+    return false;
+  if (first?.kind === "bench_from_discard") {
+    const target = first.side === "opponent" ? other(seat) : seat;
+    if (
+      s.players[target].bench.length >= queryEffectiveBenchLimit(s, target) ||
+      !s.players[target].discard.some((id) => discardBenchMatch(definition(s, id), first))
+    )
+      return false;
+  }
+  return true;
+}
+function evolveActions(
+  { s, seat, actions, p, hosts }: Query,
+  d: Extract<CardDefinition, { category: "pokemon" }>,
+  card: string,
+  itemBlocked: boolean,
+) {
+  if (p.personalTurns > 1)
+    hosts.forEach((e, target) => {
+      if (
+        e.evolutionEligibleTurn >= s.turn ||
+        e.enteredPlayTurn === s.turn ||
+        e.lastEvolvedTurn === s.turn
+      )
+        return;
+      const name = pokemon(s, e).name;
+      if (d.evolvesFrom === name) actions.push({ kind: "evolve", card, target });
+      if (
+        !handPlayLocked(s, true) &&
+        !itemBlocked &&
+        d.stage === "stage2" &&
+        d.skipFrom === name &&
+        pokemon(s, e).basic
+      )
+        p.hand.forEach((x, j) => {
+          if (definition(s, x).candy)
+            actions.push({ kind: "evolve", card, target, candy: ref(s, seat, j) });
+        });
+    });
+}
+function attackAndRetreat({ s, seat, actions, p, active }: Query) {
   actions.push(
     ...collectBehaviorMainActions(
       s,
@@ -418,7 +342,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
   } else if (
     !effectiveTools(s, active).some((a) => definition(s, a.card).retreatWhileImmobilized)
   ) {
-    return actions;
+    return;
   }
   if (!pokemon(s, active).cannotRetreat && !lock.cannotRetreat && !p.retreated && p.bench.length) {
     const cost = retreatCost(s, active);
@@ -436,129 +360,23 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
     }
     choose(0, []);
   }
+}
+export function legalActions(s: MatchState, seat: SeatId): Action[] {
+  if (
+    s.pendingOverflows.length ||
+    s.next.type !== "action" ||
+    s.next.seat !== seat ||
+    s.window !== "M"
+  )
+    return [];
+  const actions: Action[] = [{ kind: "pass" }, ...discardRecoveryActions(s, seat)];
+  const ctx = actionContext(s, seat, actions);
+  stadiumAndAssembly(ctx);
+  abilityActions(ctx);
+  handActions(ctx);
+  attackAndRetreat(ctx);
   return actions;
 }
-export function promptFor(s: MatchState, seat: SeatId, kind: Decision["kind"]): PlayerPrompt {
-  const p = s.players[seat],
-    base = { seat, kind, generation: s.observerPromptSeq[seat], max: 1 };
-  switch (kind) {
-    case "rps":
-      return { ...base, options: ["rock", "paper", "scissors"] };
-    case "resolve": {
-      const task = s.progress.task!;
-      const choices = { ...base, reason: task.kind, options: options(s, task) };
-      if (task.kind !== "copy_bench_attack") return choices;
-      const move = executingAttack(s, task.move)?.declared;
-      return {
-        ...choices,
-        attackNames: move
-          ? copyableAttacks(s, move).map((a) =>
-              ("备战 " + (a.index + 1) + " · " + a.name + " · " + a.body.name).slice(0, 160),
-            )
-          : [],
-      };
-    }
-    case "overflow": {
-      const t = s.pendingOverflows[0]!;
-      return {
-        ...base,
-        overflow: t.host
-          ? { kind: "tools", target: board(p).findIndex((e) => e.id === t.host) }
-          : { kind: "bench" },
-        options: [...t.options],
-        max: t.excess,
-        exact: t.excess,
-        min: t.excess,
-      };
-    }
-    default: {
-      if (kind === "choose_order" && s.progress.task?.kind === "damage_response_order") {
-        const options = s.progress.damageResponses!.map((_, i) => i);
-        return { ...base, options, min: options.length, max: options.length };
-      }
-      if (kind === "select_target" && s.progress.task?.kind === "damage_target") {
-        const prompt = targetPrompt(s, seat, base.generation, other(seat), "damage_target");
-        const task = s.progress.task;
-        const { slots } = damageTargets(s, executingAttack(s, task.move));
-        prompt.options = prompt.options.filter(
-          (_, i) => slots.includes(i) && !task.chosen?.includes(i),
-        );
-        return prompt;
-      }
-      const prompt = effectPrompt(s);
-      if (!prompt) throw Error("missing effect prompt");
-      return prompt;
-    }
-    case "placement":
-      return {
-        ...base,
-        options: basics(s, seat),
-        benchOptions: basics(s, seat, true),
-        canDecline: !basics(s, seat, false, true).length,
-        max: 5,
-      };
-    case "supplement":
-      return { ...base, options: basics(s, seat, true), max: 5 - p.bench.length };
-    case "order":
-      return { ...base, options: ["first", "second"] };
-    case "bonus":
-      return { ...base, options: [], max: p.mulliganBonusMax };
-    case "promote":
-      return { ...base, options: p.bench.map((_, i) => i) };
-    case "prize": {
-      const exact = s.pendingPrizes.filter((x) => x.seat === seat).length;
-      return {
-        ...base,
-        min: exact,
-        max: exact,
-        exact,
-        uniqueEntities: true,
-        options: p.prizes.filter((x) => x.card).map((x) => x.slot),
-      };
-    }
-  }
-}
-export function allowed(p: PlayerPrompt, d: Decision) {
-  if (!d || p.kind !== d.kind) return false;
-  switch (d.kind) {
-    case "rps":
-      return p.options.includes(d.sign);
-    case "resolve":
-      return Number.isInteger(d.index) && d.index >= 0 && d.index < p.options.length;
-    case "overflow":
-      return (
-        Array.isArray(d.indices) &&
-        d.indices.length === p.exact &&
-        new Set(d.indices).size === d.indices.length &&
-        d.indices.every((i) => p.options.includes(i))
-      );
-    default:
-      return validEffectChoice(p, d);
-    case "placement":
-    case "supplement": {
-      if (!Array.isArray(d.bench) || d.bench.length > p.max) return false;
-      if (d.kind === "placement" && d.active === "" && p.canDecline) return !d.bench.length;
-      if (p.benchOptions && !d.bench.every((x) => p.benchOptions!.includes(x))) return false;
-      const cards = d.kind === "placement" ? [d.active, ...d.bench] : d.bench;
-      return new Set(cards).size === cards.length && cards.every((x) => p.options.includes(x));
-    }
-    case "order":
-      return p.options.includes(d.choice);
-    case "bonus":
-      return Number.isInteger(d.count) && d.count >= 0 && d.count <= p.max;
-    case "promote":
-      return p.options.includes(d.bench);
-    case "prize": {
-      if ("slots" in d && "slot" in d) return false;
-      const slots = "slots" in d ? d.slots : [d.slot];
-      return (
-        Array.isArray(slots) &&
-        slots.length === p.exact &&
-        new Set(slots).size === slots.length &&
-        [...slots].every((x) => p.options.includes(x))
-      );
-    }
-  }
-}
+export { promptFor, allowed } from "../choices/effect.js";
 export const isLegal = (s: MatchState, seat: SeatId, a: Action) =>
   legalActions(s, seat).some((x) => canonical(x) === canonical(a));

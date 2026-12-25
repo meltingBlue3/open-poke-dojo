@@ -86,10 +86,10 @@ for (const { rel, lines, bytes } of globalCssLimits) {
 // invoking them. Shadowed members are counted once, getters/setters separately.
 // The exhaustive registry has a compile-time check against EffectNode["kind"].
 const surfaceLimits = {
-  mutationMembers: 155,
+  mutationMembers: 158,
   effectKinds: 95,
   sourceFiles: 91,
-  sourceLines: 13749,
+  sourceLines: 13949,
 };
 function countMutationMembers(prototype) {
   const seen = new Set();

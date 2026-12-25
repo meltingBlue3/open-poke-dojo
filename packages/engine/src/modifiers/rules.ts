@@ -113,10 +113,14 @@ export function embrace(s: S, seat: SeatId) {
 }
 export const boardAbilities = (s: S, seat: SeatId) =>
   board(s.players[seat]).flatMap((e) => queryEffectiveAbilities(s, e));
-export function handPlayLocked(s: S, trainerOnly = false) {
-  const lock = s.progress.locks[trainerOnly ? "trainer_hand" : "hand"];
-  return lock?.seat === s.current && lock.turn === s.players[s.current].personalTurns;
+function currentLock(s: S, key: keyof S["progress"]["locks"]) {
+  const lock = s.progress.locks[key];
+  return lock?.seat === s.current && lock.turn === s.players[s.current].personalTurns
+    ? lock
+    : undefined;
 }
+export const handPlayLocked = (s: S, trainerOnly = false) =>
+  !!currentLock(s, trainerOnly ? "trainer_hand" : "hand");
 function matchingBenchSlots(s: S, traits: AttackSlotDefinition["benchDamageTraits"]) {
   return s.players[other(s.current)].bench.flatMap((e, i) =>
     !traits || pokemon(s, e).ruleTags?.some((t) => traits.includes(t)) ? [i + 1] : [],
@@ -180,17 +184,10 @@ export function dreamCandidates(s: S, seat: SeatId) {
     return d.category === "pokemon" && !d.vunionPart && d.stage !== "vunion" && d.setup !== "ban";
   });
 }
-export function trainerLocked(s: S) {
-  const lock = s.progress.locks.trainer;
-  return lock?.seat === s.current && lock.turn === s.players[s.current].personalTurns;
-}
+export const trainerLocked = (s: S) => !!currentLock(s, "trainer");
 export function protectedTarget(s: S, e: E) {
-  const lock = s.progress.locks.protection;
-  return (
-    lock?.seat === s.current &&
-    lock.turn === s.players[s.current].personalTurns &&
-    lock.target === e.id
-  );
+  const lock = currentLock(s, "protection");
+  return !!lock && lock.target === e.id;
 }
 export class Unresolved extends Error {
   constructor(

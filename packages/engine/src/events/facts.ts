@@ -1,14 +1,16 @@
 import { delta } from "../modifiers/active.js";
 import type { Trigger } from "../triggers/queue.js";
-import type { MatchState, InPlayEntityRecord } from "../state/model.js";
+import type { MatchState, InPlayEntityRecord, Window, MatchResult } from "../state/model.js";
 import type { SeatId } from "../domain/content.js";
 import type { CardInstanceId, InPlayEntityId } from "../domain/identity.js";
-import type { Window, MatchResult } from "../state/model.js";
 import type { DamageCalculationTrace } from "../damage/pipeline.js";
 import type { VictoryFacts } from "../checkpoints/victory.js";
-type MatchStateOrigin = MatchState["checkpointOrigin"];
+type Seated<Tag extends string, Fields = unknown> = { type: Tag; seat: SeatId } & Fields;
+type StatusCheck = { turn: number; instance: string; target: InPlayEntityId };
+type CardList = { cards: CardInstanceId[] };
+type CounterTarget = { target: InPlayEntityId; count: number };
 export type RuleEvent =
-  | { type: "activation"; seat: SeatId }
+  | Seated<"activation">
   | { type: "boomerang"; card: CardInstanceId; event: number }
   | {
       type: "coinDecision";
@@ -23,82 +25,60 @@ export type RuleEvent =
       via: "ability" | "tool" | "protection";
       remaining: number;
     }
-  | {
+  | (StatusCheck & {
       type: "sleepCheck";
-      turn: number;
-      instance: string;
-      target: InPlayEntityId;
       flips: boolean[];
       required: number;
       count: number;
       awake: boolean;
-    }
-  | {
-      type: "burnCheck";
-      turn: number;
-      instance: string;
-      target: InPlayEntityId;
-      heads: boolean;
-      blocked: boolean;
-      cured: boolean;
-    }
-  | {
-      type: "sleepFollowup";
-      turn: number;
-      instance: string;
-      target: InPlayEntityId;
-      effect: "heal" | "nightmare";
-    }
-  | { type: "attachBatch"; seat: SeatId; target: InPlayEntityId; members: CardInstanceId[] }
-  | { type: "prizeFaceUp" | "prizeDiscarded"; seat: SeatId; slot: number; card: CardInstanceId }
-  | { type: "prizeSwap"; seat: SeatId; i: number; j: number }
-  | {
-      type: "prizesShuffled";
-      seat: SeatId;
-      slots: number[];
-      randomIndex: number;
-      exchange?: { slot: number; source: CardInstanceId; card: CardInstanceId };
-    }
-  | { type: "bonusPrize"; seat: SeatId; knockoutId: number }
+    })
+  | (StatusCheck & { type: "burnCheck"; heads: boolean; blocked: boolean; cured: boolean })
+  | (StatusCheck & { type: "sleepFollowup"; effect: "heal" | "nightmare" })
+  | Seated<"attachBatch", { target: InPlayEntityId; members: CardInstanceId[] }>
+  | Seated<"prizeFaceUp" | "prizeDiscarded", { slot: number; card: CardInstanceId }>
+  | Seated<"prizeSwap", { i: number; j: number }>
+  | Seated<"prizeDeckTopSwapped", { slot: number; old: CardInstanceId; incoming: CardInstanceId }>
+  | Seated<"handCardBottom" | "deckTopReordered">
+  | Seated<
+      "prizesShuffled",
+      {
+        slots: number[];
+        randomIndex: number;
+        exchange?: { slot: number; source: CardInstanceId; card: CardInstanceId };
+      }
+    >
+  | Seated<"bonusPrize", { knockoutId: number }>
   | { type: "rpsReveal"; round: number; winner: SeatId | null }
-  | {
-      type: "power";
-      seat: SeatId;
-      sourceCardId: CardInstanceId;
-      slot: string;
-      grantAttachmentId?: string;
-      powerKind: "vstar" | "gx";
-    }
-  | { type: "returned" | "handPlayed" | "attachmentDeckTop"; seat: SeatId; card: CardInstanceId }
+  | Seated<
+      "power",
+      {
+        sourceCardId: CardInstanceId;
+        slot: string;
+        grantAttachmentId?: string;
+        powerKind: "vstar" | "gx";
+      }
+    >
+  | Seated<"returned" | "handPlayed" | "attachmentDeckTop", { card: CardInstanceId }>
   | { type: "checkup"; step: number; unawakened: InPlayEntityId[] }
   | Trigger
-  | { type: "prizeCapped"; seat: SeatId; knockoutId: number }
-  | {
-      type: "trainerUsed" | "cardsDiscarded" | "cardsRevealed" | "cardsLost";
-      fromHand?: boolean;
-      seat: SeatId;
-      cards: CardInstanceId[];
-    }
-  | { type: "handCardsBenched"; seat: SeatId; cards: CardInstanceId[] }
-  | { type: "handCardsReturned"; seat: SeatId; cards: CardInstanceId[] }
-  | { type: "deckShuffled" | "switched" | "handDeckTopSwapped"; seat: SeatId }
-  | {
-      type: "effectBlocked" | "damageCountersPlaced";
-      seat: SeatId;
-      target: InPlayEntityId;
-      count: number;
-    }
-  | {
-      type: "damageCountersMoved";
-      seat: SeatId;
-      source: InPlayEntityId;
-      target: InPlayEntityId;
-      count: number;
-    }
+  | Seated<"prizeCapped", { knockoutId: number }>
+  | Seated<
+      "trainerUsed" | "cardsDiscarded" | "cardsRevealed" | "cardsLost",
+      {
+        fromHand?: boolean;
+
+        cards: CardInstanceId[];
+      }
+    >
+  | Seated<"handCardsBenched", CardList>
+  | Seated<"handCardsReturned", CardList>
+  | Seated<"deckShuffled" | "switched" | "handDeckTopSwapped">
+  | Seated<"effectBlocked" | "damageCountersPlaced", CounterTarget>
+  | Seated<"damageCountersMoved", CounterTarget & { source: InPlayEntityId }>
   | { type: "attackDamageRecipients"; targets: InPlayEntityId[] }
-  | { type: "damageCountersRemoved"; seat: SeatId; source: InPlayEntityId; count: number }
-  | { type: "trainerCheck"; seat: SeatId; passed: boolean }
-  | { type: "window"; window: Exclude<Window, "C">; turn: number; seat: SeatId }
+  | Seated<"damageCountersRemoved", { source: InPlayEntityId; count: number }>
+  | Seated<"trainerCheck", { passed: boolean }>
+  | Seated<"window", { window: Exclude<Window, "C">; turn: number }>
   | {
       type: "window";
       window: "C";
@@ -108,45 +88,44 @@ export type RuleEvent =
       nextSeat: SeatId;
     }
   | { type: "choice"; choiceHolder: SeatId }
-  | { type: "prizesPlaced"; seat: SeatId; cards: CardInstanceId[] }
-  | {
-      type: "knockout";
-      prizes: number;
-      origin: MatchStateOrigin;
-      seat: SeatId;
-      card: CardInstanceId;
-      knockoutId: number;
-      byAttackDamage?: true;
-    }
+  | Seated<"prizesPlaced", CardList>
+  | Seated<
+      "knockout",
+      {
+        prizes: number;
+        origin: MatchState["checkpointOrigin"];
+
+        card: CardInstanceId;
+        knockoutId: number;
+        byAttackDamage?: true;
+      }
+    >
   | { type: "order"; first: SeatId }
-  | { type: "mulligan"; seat: SeatId; prints: number[]; mutual: boolean }
-  | {
-      type: "draw";
-      seat: SeatId;
-      card: CardInstanceId;
-      source: "opening" | "bonus" | "T1" | "effect";
-    }
-  | { type: "attach" | "play" | "promote"; seat: SeatId; card: CardInstanceId }
-  | { type: "retreat"; seat: SeatId; discard: CardInstanceId[] }
-  | { type: "attack"; seat: SeatId; attack: string; card?: CardInstanceId }
-  | { type: "cardsInspected"; seat: SeatId; cards: CardInstanceId[] }
-  | { type: "attackCopied"; seat: SeatId; attack: string; card: CardInstanceId }
-  | { type: "coinFlipped"; seat: SeatId; flips: boolean[]; source?: CardInstanceId }
-  | {
-      type: "damage";
-      bench?: number;
-      seat: SeatId;
-      target: InPlayEntityId;
-      full: boolean;
-      lethal: boolean;
-      maxHP: number;
-      trace: DamageCalculationTrace;
-      /** Internal A4 witness for effective attachments eligible to respond in A6. */
-      responseTools?: CardInstanceId[];
-      retaliationCounters?: number;
-      remaining: number;
-    }
-  | { type: "prize"; knockoutId: number; seat: SeatId; slot: number; card: CardInstanceId }
+  | Seated<"mulligan", { prints: number[]; mutual: boolean }>
+  | Seated<"draw", { card: CardInstanceId; source: "opening" | "bonus" | "T1" | "effect" }>
+  | Seated<"attach" | "play" | "promote", { card: CardInstanceId }>
+  | Seated<"retreat", { discard: CardInstanceId[] }>
+  | Seated<"attack", { attack: string; card?: CardInstanceId }>
+  | Seated<"cardsInspected", CardList>
+  | Seated<"attackCopied", { attack: string; card: CardInstanceId }>
+  | Seated<"coinFlipped", { flips: boolean[]; source?: CardInstanceId }>
+  | Seated<
+      "damage",
+      {
+        bench?: number;
+
+        target: InPlayEntityId;
+        full: boolean;
+        lethal: boolean;
+        maxHP: number;
+        trace: DamageCalculationTrace;
+        /** Internal A4 witness for effective attachments eligible to respond in A6. */
+        responseTools?: CardInstanceId[];
+        retaliationCounters?: number;
+        remaining: number;
+      }
+    >
+  | Seated<"prize", { knockoutId: number; slot: number; card: CardInstanceId }>
   | { type: "victory"; facts: VictoryFacts }
   | { type: "result"; result: MatchResult };
 
