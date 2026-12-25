@@ -1,0 +1,86 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y581",
+      "printId": 5209,
+      "setCode": "CS1.5C",
+      "collectorNumber": "026/055",
+      "text": "当宝可梦VMAX【昏厥】时，对手将拿取3张奖赏卡。",
+      "slotText": {
+        "E2078": "这个招式的伤害，不计算对手的战斗宝可梦身上所附加的效果。",
+        "E2183": "将5个伤害指示物，以任意方式放置于对手的备战宝可梦身上。"
+      }
+    },
+    {
+      "gameplayId": "Y581",
+      "printId": 5268,
+      "setCode": "CS1.5C",
+      "collectorNumber": "085/055",
+      "text": "当宝可梦VMAX【昏厥】时，对手将拿取3张奖赏卡。",
+      "slotText": {
+        "E2078": "这个招式的伤害，不计算对手的战斗宝可梦身上所附加的效果。",
+        "E2183": "将5个伤害指示物，以任意方式放置于对手的备战宝可梦身上。"
+      }
+    },
+    {
+      "gameplayId": "Y581",
+      "printId": 5270,
+      "setCode": "CS1.5C",
+      "collectorNumber": "087/055",
+      "text": "当宝可梦VMAX【昏厥】时，对手将拿取3张奖赏卡。",
+      "slotText": {
+        "E2078": "这个招式的伤害，不计算对手的战斗宝可梦身上所附加的效果。",
+        "E2183": "将5个伤害指示物，以任意方式放置于对手的备战宝可梦身上。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y581",
+        "definitionId": "Y581.v1",
+        "name": "多龙巴鲁托VMAX",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "vmax",
+        "hp": 320,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2078",
+            "name": "撕裂",
+            "cost": [5],
+            "damage": 60,
+            "ignoreDefenderEffects": true
+          },
+          {
+            "id": "E2183",
+            "name": "极巨幻影",
+            "cost": [5, 5],
+            "damage": 130,
+            "a5Effect": [
+              {
+                "kind": "allocate_damage_counters",
+                "total": 5,
+                "zone": "bench"
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "多龙巴鲁托V",
+        "ruleTags": ["VMAX"],
+        "prizes": 3
+      }
+    }
+  ]
+}

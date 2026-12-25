@@ -18,6 +18,13 @@
       "printId": 3576,
       "setCode": "CSMAC",
       "collectorNumber": "WAT"
+    },
+    {
+      "gameplayId": "Y459",
+      "printId": 12,
+      "setCode": "CS1DC",
+      "collectorNumber": "WAT",
+      "productAliases": ["CS3DC", "CSAC"]
     }
   ],
   "revisions": [

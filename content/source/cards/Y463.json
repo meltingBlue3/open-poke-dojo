@@ -18,6 +18,13 @@
       "printId": 3580,
       "setCode": "CSMAC",
       "collectorNumber": "DAR"
+    },
+    {
+      "gameplayId": "Y463",
+      "printId": 16,
+      "setCode": "CS1DC",
+      "collectorNumber": "DAR",
+      "productAliases": ["CS3DC", "CSAC"]
     }
   ],
   "revisions": [

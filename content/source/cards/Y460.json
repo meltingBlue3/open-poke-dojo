@@ -12,6 +12,13 @@
       "setCode": "CSVH1C",
       "collectorNumber": "LIG",
       "productAliases": ["CSVE1C1", "CSVE1C2", "CSVH2C"]
+    },
+    {
+      "gameplayId": "Y460",
+      "printId": 13,
+      "setCode": "CS1DC",
+      "collectorNumber": "LIG",
+      "productAliases": ["CS3DC", "CSAC"]
     }
   ],
   "revisions": [

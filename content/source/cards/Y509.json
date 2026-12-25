@@ -1,0 +1,90 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y509",
+      "printId": 5212,
+      "setCode": "CS1.5C",
+      "collectorNumber": "029/055",
+      "slotText": {
+        "F0565": "在自己的回合，如果将自己的2张手牌放于弃牌区的话，则可使用1次。选择自己牌库中1张「伽勒尔 喵头目」，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "Y509",
+      "printId": 5252,
+      "setCode": "CS1.5C",
+      "collectorNumber": "069/055",
+      "slotText": {
+        "F0565": "在自己的回合，如果将自己的2张手牌放于弃牌区的话，则可使用1次。选择自己牌库中1张「伽勒尔 喵头目」，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "Y509",
+      "printId": 5301,
+      "setCode": "CS1.5C",
+      "collectorNumber": "029/055",
+      "slotText": {
+        "F0565": "在自己的回合，如果将自己的2张手牌放于弃牌区的话，则可使用1次。选择自己牌库中1张「伽勒尔 喵头目」，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y509",
+        "definitionId": "Y509.v1",
+        "name": "伽勒尔 喵喵",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 60,
+        "attribute": 8,
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 1,
+          "amount": 30
+        },
+        "retreat": 2,
+        "abilities": [
+          {
+            "id": "F0565",
+            "name": "进化战吼",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "pay_discard_cost",
+                  "count": 2
+                },
+                {
+                  "kind": "search_deck",
+                  "predicate": {
+                    "kind": "name",
+                    "value": "伽勒尔 喵头目"
+                  },
+                  "max": 1,
+                  "reveal": true
+                },
+                {
+                  "kind": "shuffle_deck"
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D0615",
+            "name": "抓",
+            "cost": [8, 11],
+            "damage": 20
+          }
+        ]
+      }
+    }
+  ]
+}

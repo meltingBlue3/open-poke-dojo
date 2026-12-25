@@ -18,6 +18,13 @@
       "printId": 3575,
       "setCode": "CSMAC",
       "collectorNumber": "FIR"
+    },
+    {
+      "gameplayId": "Y458",
+      "printId": 11,
+      "setCode": "CS1DC",
+      "collectorNumber": "FIR",
+      "productAliases": ["CS3DC", "CSAC"]
     }
   ],
   "revisions": [

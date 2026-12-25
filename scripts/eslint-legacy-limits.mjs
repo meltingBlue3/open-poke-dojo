@@ -111,15 +111,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
   "apps/web/src/utils/events.ts": {
     complexity: 22,
   },
-  "packages/cards/src/deck-list.ts": {
-    complexity: 22,
-  },
-  "packages/cards/src/package/content.ts": {
-    complexity: 31,
-  },
-  "packages/cards/src/stage3.ts": {
-    maxLines: 405,
-  },
   "packages/database/src/matchRepository.ts": {
     maxFn: 324,
     maxLines: 404,
@@ -169,13 +160,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
   "packages/ui/src/UiIcon.tsx": {
     maxFn: 322,
     complexity: 54,
-  },
-  "tools/simulator/src/ai.ts": {
-    complexity: 69,
-    maxFn: 126,
-  },
-  "tools/simulator/src/runner.ts": {
-    complexity: 24,
   },
 };
 

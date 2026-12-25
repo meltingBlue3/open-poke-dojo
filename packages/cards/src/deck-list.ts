@@ -74,32 +74,7 @@ function resolveList(code: string, names: ReadonlyMap<string, ImportFace[]>) {
     const count = Number(qty);
     total += count;
     if (total > 60) throw new DeckListError(prefix + "累计超过 60 张");
-    const sameName = names.get(name) ?? [];
-    let matches = sameName.filter(
-      (card) =>
-        (card.setCode === set || card.productAliases?.includes(set)) &&
-        (number.includes("/")
-          ? card.collectorNumber === number
-          : numberPart(card.collectorNumber) === numberPart(number)),
-    );
-    // The frozen CN source lacks CSVE1C. Substitute a verified identical basic energy print in the active format.
-    const basicFallback = set === "CSVE1C" ? BASIC_ENERGY_FALLBACKS[number] : undefined;
-    if (!matches.length && basicFallback && name === basicFallback.name) {
-      const sameBasic = sameName.filter(
-        (card) =>
-          card.category === "energy" && card.basic && card.attribute === basicFallback.attribute,
-      );
-      const preferred = sameBasic.filter(
-        (card) => card.setCode === "30thDC" && card.collectorNumber === number,
-      );
-      matches = preferred.length ? preferred : sameBasic;
-      if (matches.length) {
-        const chosen = matches.reduce((a, b) => (a.printId < b.printId ? a : b));
-        substitutions.add(
-          `${name} CSVE1C ${number} 将使用 ${chosen.setCode} ${chosen.collectorNumber}`,
-        );
-      }
-    }
+    const matches = matchingPrints(names.get(name) ?? [], name, set, number, substitutions);
     if (!matches.length) throw new DeckListError(prefix + "在当前卡池或赛制中找不到对应印刷");
     if (new Set(matches.map((card) => card.gameplayId)).size !== 1)
       throw new DeckListError(prefix + "对应多张不同卡牌，请核对编号");
@@ -108,4 +83,39 @@ function resolveList(code: string, names: ReadonlyMap<string, ImportFace[]>) {
   }
   if (!total) throw new DeckListError("请粘贴卡表正文，不能只填写卡组 ID");
   return { cards: [...entries.values()], substitutions: [...substitutions] };
+}
+
+function matchingPrints(
+  sameName: ImportFace[],
+  name: string,
+  set: string,
+  number: string,
+  substitutions: Set<string>,
+) {
+  let matches = sameName.filter(
+    (card) =>
+      (card.setCode === set || card.productAliases?.includes(set)) &&
+      (number.includes("/")
+        ? card.collectorNumber === number
+        : numberPart(card.collectorNumber) === numberPart(number)),
+  );
+  // The frozen CN source lacks CSVE1C. Substitute a verified identical basic energy print in the active format.
+  const basicFallback = set === "CSVE1C" ? BASIC_ENERGY_FALLBACKS[number] : undefined;
+  if (!matches.length && basicFallback && name === basicFallback.name) {
+    const sameBasic = sameName.filter(
+      (card) =>
+        card.category === "energy" && card.basic && card.attribute === basicFallback.attribute,
+    );
+    const preferred = sameBasic.filter(
+      (card) => card.setCode === "30thDC" && card.collectorNumber === number,
+    );
+    matches = preferred.length ? preferred : sameBasic;
+    if (matches.length) {
+      const chosen = matches.reduce((a, b) => (a.printId < b.printId ? a : b));
+      substitutions.add(
+        `${name} CSVE1C ${number} 将使用 ${chosen.setCode} ${chosen.collectorNumber}`,
+      );
+    }
+  }
+  return matches;
 }

@@ -6,6 +6,13 @@
       "setCode": "CSVH1C",
       "collectorNumber": "GRA",
       "productAliases": ["CSVE1C1", "CSVE1C2", "CSVH2C"]
+    },
+    {
+      "gameplayId": "Y457",
+      "printId": 10,
+      "setCode": "CS1DC",
+      "collectorNumber": "GRA",
+      "productAliases": ["CS3DC", "CSAC"]
     }
   ],
   "revisions": [

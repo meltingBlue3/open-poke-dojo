@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y197",
+      "printId": 5227,
+      "setCode": "CS1.5C",
+      "collectorNumber": "044/055",
+      "text": "查看自己牌库上方7张卡牌。选择其中1张宝可梦，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。"
+    },
+    {
+      "gameplayId": "Y197",
+      "printId": 5313,
+      "setCode": "CS1.5C",
+      "collectorNumber": "044/055",
+      "text": "查看自己牌库上方7张卡牌。选择其中1张宝可梦，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y197",
+        "definitionId": "Y197.v1",
+        "name": "超级球",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "look_top",
+            "count": 7,
+            "pickCount": 1,
+            "predicate": {
+              "kind": "category",
+              "value": "pokemon"
+            },
+            "remainderDestination": "deck_shuffle"
+          }
+        ]
+      }
+    }
+  ]
+}

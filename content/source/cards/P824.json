@@ -1,0 +1,51 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P824",
+      "printId": 5186,
+      "setCode": "CS1.5C",
+      "collectorNumber": "003/055"
+    },
+    {
+      "gameplayId": "P824",
+      "printId": 5239,
+      "setCode": "CS1.5C",
+      "collectorNumber": "056/055"
+    },
+    {
+      "gameplayId": "P824",
+      "printId": 5280,
+      "setCode": "CS1.5C",
+      "collectorNumber": "003/055"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P824",
+        "definitionId": "P824.v1",
+        "name": "索侦虫",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 50,
+        "attribute": 1,
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "D0605",
+            "name": "啃咬",
+            "cost": [1],
+            "damage": 20
+          }
+        ]
+      }
+    }
+  ]
+}

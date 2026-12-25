@@ -1,0 +1,64 @@
+{
+  "id": "cs1-5c-grass-metal",
+  "name": "极巨攻防 · 草钢联动",
+  "accentHex": "#658C63",
+  "format": "era-cs1.5c-practice",
+  "cards": [
+    {
+      "printId": 5186,
+      "count": 4
+    },
+    {
+      "printId": 5187,
+      "count": 4
+    },
+    {
+      "printId": 5189,
+      "count": 4
+    },
+    {
+      "printId": 5212,
+      "count": 4
+    },
+    {
+      "printId": 5213,
+      "count": 3
+    },
+    {
+      "printId": 5223,
+      "count": 2
+    },
+    {
+      "printId": 5219,
+      "count": 2
+    },
+    {
+      "printId": 5227,
+      "count": 4
+    },
+    {
+      "printId": 5232,
+      "count": 4
+    },
+    {
+      "printId": 5226,
+      "count": 2
+    },
+    {
+      "printId": 5230,
+      "count": 2
+    },
+    {
+      "printId": 5238,
+      "count": 2
+    },
+    {
+      "printId": 10,
+      "count": 11
+    },
+    {
+      "printId": 17,
+      "count": 12
+    }
+  ]
+}

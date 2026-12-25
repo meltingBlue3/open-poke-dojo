@@ -7,6 +7,7 @@ import {
   validActivation,
   validateDeck,
   type CardDefinition,
+  type AttackSlotDefinition,
   type CardDefinitionId,
   type MatchContentBundle,
   type MatchRuleset,
@@ -70,6 +71,12 @@ export function cardFace(
       ? { subtype: d.subtype, trainerText: p.text ?? d.name, ...switchHint(d) }
       : {}),
     ...(d.category === "energy" && p.text ? { energyText: p.text } : {}),
+    ...slotSummaries(d, mon, p),
+  };
+}
+type PokemonBody = Extract<CardDefinition, { category: "pokemon" }> | CardDefinition["asPokemon"];
+function slotSummaries(d: CardDefinition, mon: PokemonBody, p: z.infer<typeof print>) {
+  return {
     attacksSummary: [...(mon?.attacks ?? []), ...(d.grantedAttacks ?? [])].map(
       ({ id, name, cost, damage }) => ({ id, name, cost, damage, text: p.slotText?.[id] ?? "" }),
     ),
@@ -81,6 +88,7 @@ export function cardFace(
     })),
   };
 }
+
 function switchHint(d: Extract<CardDefinition, { category: "trainer" }>) {
   const node = d.effect.find((n) => n.kind === "switch_active");
   return node ? { switchSide: node.side } : {};
@@ -108,33 +116,42 @@ function validateDefinition(d: CardDefinition) {
     if (!validActivation(ability)) throw Error("INVALID_RULE: " + d.definitionId);
     if (ability.activation) checkEffectWork(ability.activation.effect);
   }
-  for (const attack of attacks)
-    checkEffectWork([
-      ...(attack.preDamageEffect ?? []),
-      ...(attack.a5Effect ?? []),
-      ...(attack.extraEnergyEffect?.effect ?? []),
-    ]);
+  for (const attack of attacks) checkEffectWork(attackEffects(attack));
   if (d.category === "trainer") checkEffectWork(d.effect, d.subtype === "item" && !d.pairPlayCount);
   validateResponseEffects(d);
   if (
     new Set(slots.map((slot) => slot.id)).size !== slots.length ||
-    (mon && mon.basic !== ((mon.stage ?? "basic") === "basic")) ||
-    mon?.abilities.some(
-      (a) =>
-        a.reduceColorlessByOpponentPrizes &&
-        !mon.attacks.some((move) => move.id === a.reduceColorlessByOpponentPrizes),
-    ) ||
-    attacks.some((a) =>
-      [
-        ...(a.a5Effect ?? []),
-        ...(a.preDamageEffect ?? []),
-        ...(a.extraEnergyEffect?.effect ?? []),
-      ].some((n) => !costFree(n)),
-    ) ||
-    (d.category === "trainer" && !validCosts(d.effect)) ||
-    (d.category === "energy" && !d.provides?.length && !d.energyProfile)
+    !validPokemonDefinition(mon) ||
+    attacks.some((a) => !attackEffects(a).every(costFree)) ||
+    !validCategoryDefinition(d)
   )
     throw Error("INVALID_RULE: " + d.definitionId);
+}
+
+function validCategoryDefinition(d: CardDefinition) {
+  if (d.category === "trainer") return validCosts(d.effect);
+  if (d.category === "energy") return Boolean(d.provides?.length || d.energyProfile);
+  return true;
+}
+
+function attackEffects(attack: AttackSlotDefinition) {
+  return [
+    ...(attack.preDamageEffect ?? []),
+    ...(attack.a5Effect ?? []),
+    ...(attack.extraEnergyEffect?.effect ?? []),
+  ];
+}
+
+function validPokemonDefinition(mon: PokemonBody) {
+  return (
+    !mon ||
+    (mon.basic === ((mon.stage ?? "basic") === "basic") &&
+      !mon.abilities.some(
+        (a) =>
+          a.reduceColorlessByOpponentPrizes &&
+          !mon.attacks.some((move) => move.id === a.reduceColorlessByOpponentPrizes),
+      ))
+  );
 }
 
 export const packageRules: MatchRuleset = Object.freeze({
@@ -168,92 +185,7 @@ function compile(body: PackageBody) {
   const formatMeta: Record<Format, FormatInfo> = Object.create(null);
   for (const f of body.formats) {
     formatMeta[f.id] = publicFormat(f);
-    const rules: MatchRuleset = {
-      ...packageRules,
-      format: f.id,
-      firstTurn: f.firstTurn ?? { attack: false, supporter: false },
-      ...(f.toolsAreItems ? { toolsAreItems: true } : {}),
-    };
-    const content: MatchContentBundle = {
-      version,
-      prints: {},
-      definitions: {},
-      unresolvedCombinations: f.unresolvedCombinations as CardDefinitionId[][],
-    };
-    const bindings = indexBy(f.effectiveDefinitions, (b) => b.gameplayId, "BINDING");
-    const selectedIds = new Set<string>();
-    for (const { gameplayId, definitionId } of bindings.values()) {
-      const r = byRevision.get(definitionId);
-      if (!r) throw Error("UNKNOWN_DEFINITION: " + definitionId);
-      if (r.definition.gameplayId !== gameplayId)
-        throw Error("DEFINITION_OWNER_MISMATCH: " + definitionId);
-      content.definitions[gameplayId] = r.definition;
-      selectedIds.add(definitionId);
-    }
-    const used = new Set<string>();
-    for (const id of f.playablePrintIds) {
-      if (Object.hasOwn(content.prints, id)) throw Error("DUPLICATE_PLAYABLE_PRINT: " + id);
-      const p = byPrint.get(id);
-      if (!p) throw Error("UNKNOWN_PRINT: " + id);
-      const binding = bindings.get(p.gameplayId);
-      if (!binding) throw Error("MISSING_BINDING: " + p.gameplayId);
-      const d = content.definitions[p.gameplayId]!;
-      used.add(p.gameplayId);
-      content.prints[id] = { printId: id, gameplayId: d.gameplayId, formats: [f.id] };
-    }
-    for (const id of bindings.keys()) if (!used.has(id)) throw Error("UNUSED_BINDING: " + id);
-    for (const group of f.unresolvedCombinations)
-      if (new Set(group).size !== group.length || group.some((id) => !selectedIds.has(id)))
-        throw Error("INVALID_COMBINATION: " + f.id);
-    // Validate lightweight membership/binding indexes now, share immutable DSL
-    // objects, and only project rich public faces if this profile is requested.
-    let faces: Record<number, CardCatalogEntry> | undefined;
-    const face = (id: number) => {
-      if (faces) return faces[id];
-      const member = content.prints[id];
-      if (!member) return undefined;
-      const p = byPrint.get(id)!;
-      const d = content.definitions[member.gameplayId]!;
-      const revisionFace = byRevision.get(d.definitionId)!.face;
-      return freeze(
-        cardFace(
-          d,
-          revisionFace ? { ...p, text: revisionFace.text, slotText: revisionFace.slotText } : p,
-          [f.id],
-        ),
-      );
-    };
-    profiles[f.id] = Object.freeze({
-      content: freeze(content),
-      rules: freeze(rules),
-      face,
-      summary(id: number) {
-        const member = content.prints[id];
-        if (!member) return undefined;
-        const p = byPrint.get(id)!;
-        const d = content.definitions[member.gameplayId]!;
-        const attribute = cardAttribute(d);
-        return {
-          printId: id,
-          name: d.name,
-          category: d.category,
-          gameplayId: d.gameplayId,
-          formats: [f.id],
-          ...(d.category !== "trainer" ? { basic: d.basic } : {}),
-          ...(p.productAliases ? { productAliases: p.productAliases } : {}),
-          printed: { setCode: p.setCode ?? null, collectorNumber: p.collectorNumber ?? null },
-          setCode: p.setCode ?? "CN",
-          collectorNumber: p.collectorNumber ?? String(id),
-          ...(attribute ? { attribute } : {}),
-          accentHex: p.accentHex ?? "#60728C",
-        };
-      },
-      get catalog() {
-        if (faces) return faces;
-        faces = Object.freeze(Object.fromEntries(f.playablePrintIds.map((id) => [id, face(id)!])));
-        return faces;
-      },
-    });
+    profiles[f.id] = compileProfile(f, version, byPrint, byRevision);
   }
   indexBy(presets, (p) => p.id, "PRESET");
   for (const p of presets) {
@@ -262,6 +194,114 @@ function compile(body: PackageBody) {
       throw Error("INVALID_PRESET: " + p.id);
   }
   return freeze({ version, profiles, presets, format: formats[0]!, formats, formatMeta });
+}
+
+type FormatSource = PackageBody["formats"][number];
+type PrintIndex = ReadonlyMap<number, PackageBody["prints"][number]>;
+type RevisionIndex = ReadonlyMap<string, PackageBody["revisions"][number]>;
+
+function compileProfile(
+  f: FormatSource,
+  version: string,
+  byPrint: PrintIndex,
+  byRevision: RevisionIndex,
+): ResolvedProfile {
+  const content = compileMembership(f, version, byPrint, byRevision);
+  const rules: MatchRuleset = {
+    ...packageRules,
+    format: f.id,
+    firstTurn: f.firstTurn ?? { attack: false, supporter: false },
+    ...(f.toolsAreItems ? { toolsAreItems: true } : {}),
+  };
+  // Validate lightweight membership/binding indexes now, share immutable DSL
+  // objects, and only project rich public faces if this profile is requested.
+  let faces: Record<number, CardCatalogEntry> | undefined;
+  const face = (id: number) => {
+    if (faces) return faces[id];
+    const member = content.prints[id];
+    if (!member) return undefined;
+    const p = byPrint.get(id)!;
+    const d = content.definitions[member.gameplayId]!;
+    const revisionFace = byRevision.get(d.definitionId)!.face;
+    return freeze(
+      cardFace(
+        d,
+        revisionFace ? { ...p, text: revisionFace.text, slotText: revisionFace.slotText } : p,
+        [f.id],
+      ),
+    );
+  };
+  return Object.freeze({
+    content: freeze(content),
+    rules: freeze(rules),
+    face,
+    summary(id: number) {
+      const member = content.prints[id];
+      if (!member) return undefined;
+      const p = byPrint.get(id)!;
+      const d = content.definitions[member.gameplayId]!;
+      const attribute = cardAttribute(d);
+      return {
+        printId: id,
+        name: d.name,
+        category: d.category,
+        gameplayId: d.gameplayId,
+        formats: [f.id],
+        ...(d.category !== "trainer" ? { basic: d.basic } : {}),
+        ...(p.productAliases ? { productAliases: p.productAliases } : {}),
+        printed: { setCode: p.setCode ?? null, collectorNumber: p.collectorNumber ?? null },
+        setCode: p.setCode ?? "CN",
+        collectorNumber: p.collectorNumber ?? String(id),
+        ...(attribute ? { attribute } : {}),
+        accentHex: p.accentHex ?? "#60728C",
+      };
+    },
+    get catalog() {
+      if (faces) return faces;
+      faces = Object.freeze(Object.fromEntries(f.playablePrintIds.map((id) => [id, face(id)!])));
+      return faces;
+    },
+  });
+}
+
+function compileMembership(
+  f: FormatSource,
+  version: string,
+  byPrint: PrintIndex,
+  byRevision: RevisionIndex,
+): MatchContentBundle {
+  const content: MatchContentBundle = {
+    version,
+    prints: {},
+    definitions: {},
+    unresolvedCombinations: f.unresolvedCombinations as CardDefinitionId[][],
+  };
+  const bindings = indexBy(f.effectiveDefinitions, (b) => b.gameplayId, "BINDING");
+  const selectedIds = new Set<string>();
+  for (const { gameplayId, definitionId } of bindings.values()) {
+    const r = byRevision.get(definitionId);
+    if (!r) throw Error("UNKNOWN_DEFINITION: " + definitionId);
+    if (r.definition.gameplayId !== gameplayId)
+      throw Error("DEFINITION_OWNER_MISMATCH: " + definitionId);
+    content.definitions[gameplayId] = r.definition;
+    selectedIds.add(definitionId);
+  }
+  const used = new Set<string>();
+  for (const id of f.playablePrintIds) {
+    if (Object.hasOwn(content.prints, id)) throw Error("DUPLICATE_PLAYABLE_PRINT: " + id);
+    const p = byPrint.get(id);
+    if (!p) throw Error("UNKNOWN_PRINT: " + id);
+    const binding = bindings.get(p.gameplayId);
+    if (!binding) throw Error("MISSING_BINDING: " + p.gameplayId);
+    const d = content.definitions[p.gameplayId]!;
+    used.add(p.gameplayId);
+    content.prints[id] = { printId: id, gameplayId: d.gameplayId, formats: [f.id] };
+  }
+  for (const id of bindings.keys()) if (!used.has(id)) throw Error("UNUSED_BINDING: " + id);
+  for (const group of f.unresolvedCombinations)
+    if (new Set(group).size !== group.length || group.some((id) => !selectedIds.has(id)))
+      throw Error("INVALID_COMBINATION: " + f.id);
+  return content;
 }
 
 export function buildPackage(input: unknown, sha: Sha256) {

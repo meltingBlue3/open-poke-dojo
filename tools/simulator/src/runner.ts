@@ -7,6 +7,7 @@ import {
   splitMixSeed,
   type AdvanceInput,
   type MatchConfig,
+  type MatchState,
 } from "@open-poke-dojo/engine";
 import { standardRuleset } from "@open-poke-dojo/rules";
 import { chooseObserverInput, policyFacts, type Difficulty } from "./ai.js";
@@ -51,31 +52,7 @@ export function runSimulatedMatch({
   let state = opening.state;
   const invariantViolations = checkInvariants(state);
   while (state.next.type !== "ended" && state.inputs.length < maxCommits) {
-    const next = state.next,
-      commandId = "sim-" + state.commitVersion,
-      expectedCommitVersion = state.commitVersion;
-    let input: AdvanceInput;
-    if (next.type === "auto_continue")
-      input = {
-        actorSeat: "system",
-        commandId,
-        expectedCommitVersion,
-        payload: { type: "auto_continue" },
-      };
-    else {
-      const actorSeat =
-        next.type === "action"
-          ? next.seat
-          : next.group.prompts.find((p) => !next.group.sealed[p.seat])!.seat;
-      const view = readMatch(state, { role: "player", seat: actorSeat });
-      if (!("actions" in view)) throw Error("invalid role");
-      const payload = chooseObserverInput(view, actorSeat, difficulty, streams[actorSeat], facts);
-      if (payload.type === "auto_continue") throw Error("invalid action");
-      input =
-        payload.type === "action"
-          ? { commandId, actorSeat, payload, expectedCommitVersion }
-          : { commandId, actorSeat, payload, expectedPromptGeneration: view.prompt!.generation };
-    }
+    const input = nextInput(state, difficulty, streams, facts);
     const result = advanceMatch(state, input);
     if (result.status !== "candidate")
       throw Error(JSON.stringify({ seed, input, status: result.status }));
@@ -92,4 +69,36 @@ export function runSimulatedMatch({
     invariantViolations,
     ended: state.next.type === "ended",
   };
+}
+
+function nextInput(
+  state: MatchState,
+  difficulty: Difficulty,
+  streams: ReturnType<typeof policyStreams>,
+  facts: ReturnType<typeof policyFacts>,
+): AdvanceInput {
+  const next = state.next,
+    commandId = "sim-" + state.commitVersion,
+    expectedCommitVersion = state.commitVersion;
+  if (next.type === "auto_continue")
+    return {
+      actorSeat: "system",
+      commandId,
+      expectedCommitVersion,
+      payload: { type: "auto_continue" },
+    };
+  else {
+    if (next.type === "ended") throw Error("match ended");
+    const actorSeat =
+      next.type === "action"
+        ? next.seat
+        : next.group.prompts.find((p) => !next.group.sealed[p.seat])!.seat;
+    const view = readMatch(state, { role: "player", seat: actorSeat });
+    if (!("actions" in view)) throw Error("invalid role");
+    const payload = chooseObserverInput(view, actorSeat, difficulty, streams[actorSeat], facts);
+    if (payload.type === "auto_continue") throw Error("invalid action");
+    return payload.type === "action"
+      ? { commandId, actorSeat, payload, expectedCommitVersion }
+      : { commandId, actorSeat, payload, expectedPromptGeneration: view.prompt!.generation };
+  }
 }

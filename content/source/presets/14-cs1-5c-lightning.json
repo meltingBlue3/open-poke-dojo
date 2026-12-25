@@ -1,0 +1,68 @@
+{
+  "id": "cs1-5c-lightning",
+  "name": "极巨攻防 · 锹农炮虫雷电",
+  "accentHex": "#C28D30",
+  "format": "era-cs1.5c-practice",
+  "cards": [
+    {
+      "printId": 5200,
+      "count": 3
+    },
+    {
+      "printId": 5201,
+      "count": 4
+    },
+    {
+      "printId": 5202,
+      "count": 3
+    },
+    {
+      "printId": 5198,
+      "count": 3
+    },
+    {
+      "printId": 5219,
+      "count": 2
+    },
+    {
+      "printId": 5223,
+      "count": 2
+    },
+    {
+      "printId": 5193,
+      "count": 2
+    },
+    {
+      "printId": 5227,
+      "count": 4
+    },
+    {
+      "printId": 5232,
+      "count": 4
+    },
+    {
+      "printId": 5226,
+      "count": 2
+    },
+    {
+      "printId": 5230,
+      "count": 2
+    },
+    {
+      "printId": 5229,
+      "count": 2
+    },
+    {
+      "printId": 5238,
+      "count": 3
+    },
+    {
+      "printId": 13,
+      "count": 18
+    },
+    {
+      "printId": 12,
+      "count": 6
+    }
+  ]
+}

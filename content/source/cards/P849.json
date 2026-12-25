@@ -1,0 +1,69 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P849",
+      "printId": 5202,
+      "setCode": "CS1.5C",
+      "collectorNumber": "019/055",
+      "slotText": {
+        "E3755": "给对手的所有宝可梦，各造成20点伤害。使对手的战斗宝可梦陷入【中毒】状态。[备战宝可梦不计算弱点、抗性。]"
+      }
+    },
+    {
+      "gameplayId": "P849",
+      "printId": 5293,
+      "setCode": "CS1.5C",
+      "collectorNumber": "019/055",
+      "slotText": {
+        "E3755": "给对手的所有宝可梦，各造成20点伤害。使对手的战斗宝可梦陷入【中毒】状态。[备战宝可梦不计算弱点、抗性。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P849",
+        "definitionId": "P849.v1",
+        "name": "颤弦蝾螈",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage1",
+        "hp": 130,
+        "attribute": 4,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E3755",
+            "name": "毒性高吼",
+            "cost": [4],
+            "damage": 20,
+            "benchDamage": 20,
+            "benchDamageAll": true,
+            "a5Effect": [
+              {
+                "kind": "condition",
+                "side": "opponent",
+                "spec": {
+                  "kind": "poison"
+                }
+              }
+            ]
+          },
+          {
+            "id": "D0611",
+            "name": "头突",
+            "cost": [4, 11, 11],
+            "damage": 90
+          }
+        ],
+        "evolvesFrom": "电音婴"
+      }
+    }
+  ]
+}

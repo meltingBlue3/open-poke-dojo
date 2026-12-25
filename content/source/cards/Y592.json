@@ -1,0 +1,69 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y592",
+      "printId": 5232,
+      "setCode": "CS1.5C",
+      "collectorNumber": "049/055",
+      "text": "将自己的手牌全部放回牌库并重洗牌库。然后，从牌库上方抽取4张卡牌。如果自己场上的宝可梦仅有战斗宝可梦的话，则抽取的卡牌张数变为8张。"
+    },
+    {
+      "gameplayId": "Y592",
+      "printId": 5264,
+      "setCode": "CS1.5C",
+      "collectorNumber": "081/055",
+      "text": "将自己的手牌全部放回牌库并重洗牌库。然后，从牌库上方抽取4张卡牌。如果自己场上的宝可梦仅有战斗宝可梦的话，则抽取的卡牌张数变为8张。"
+    },
+    {
+      "gameplayId": "Y592",
+      "printId": 5272,
+      "setCode": "CS1.5C",
+      "collectorNumber": "089/055",
+      "text": "将自己的手牌全部放回牌库并重洗牌库。然后，从牌库上方抽取4张卡牌。如果自己场上的宝可梦仅有战斗宝可梦的话，则抽取的卡牌张数变为8张。"
+    },
+    {
+      "gameplayId": "Y592",
+      "printId": 5318,
+      "setCode": "CS1.5C",
+      "collectorNumber": "049/055",
+      "text": "将自己的手牌全部放回牌库并重洗牌库。然后，从牌库上方抽取4张卡牌。如果自己场上的宝可梦仅有战斗宝可梦的话，则抽取的卡牌张数变为8张。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y592",
+        "definitionId": "Y592.v1",
+        "name": "卡芜",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "hand_or_deck",
+        "effect": [
+          {
+            "kind": "return_hand",
+            "side": "self",
+            "destination": "deck"
+          },
+          {
+            "kind": "conditional",
+            "condition": "has_bench",
+            "then": [
+              {
+                "kind": "draw_cards",
+                "side": "self",
+                "count": 4
+              }
+            ],
+            "otherwise": [
+              {
+                "kind": "draw_cards",
+                "side": "self",
+                "count": 8
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

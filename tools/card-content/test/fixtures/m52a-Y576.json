@@ -1,0 +1,74 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y576",
+      "printId": 5185,
+      "setCode": "CS1.5C",
+      "collectorNumber": "002/055",
+      "text": "当宝可梦VMAX【昏厥】时，对手将拿取3张奖赏卡。",
+      "slotText": {
+        "E4680": "给对手的1只宝可梦，造成这只宝可梦身上附有的【草】能量数量×30点伤害。[备战宝可梦不计算弱点、抗性。]",
+        "E4905": "在下一个自己的回合，这只宝可梦无法使用「极巨船锚」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y576",
+        "definitionId": "Y576.v1",
+        "name": "破破舵轮VMAX",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "vmax",
+        "hp": 330,
+        "attribute": 1,
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 3,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E4680",
+            "name": "嗡嗡锁链",
+            "cost": [1],
+            "damage": 0,
+            "damageTarget": "any_opponent",
+            "damageBonus": {
+              "kind": "self_energy",
+              "attribute": 1,
+              "per": 30
+            }
+          },
+          {
+            "id": "E4905",
+            "name": "极巨船锚",
+            "cost": [1, 1, 11],
+            "damage": 240,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1,
+                  "filter": {
+                    "attackSlotId": "E4905"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "破破舵轮V",
+        "ruleTags": ["VMAX"],
+        "prizes": 3
+      }
+    }
+  ]
+}

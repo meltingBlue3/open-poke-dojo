@@ -1,0 +1,66 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P848",
+      "printId": 5201,
+      "setCode": "CS1.5C",
+      "collectorNumber": "018/055",
+      "slotText": {
+        "E4042": "抛掷1次硬币如果为正面，则使对手的战斗宝可梦陷入【麻痹】状态。"
+      }
+    },
+    {
+      "gameplayId": "P848",
+      "printId": 5292,
+      "setCode": "CS1.5C",
+      "collectorNumber": "018/055",
+      "slotText": {
+        "E4042": "抛掷1次硬币如果为正面，则使对手的战斗宝可梦陷入【麻痹】状态。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P848",
+        "definitionId": "P848.v1",
+        "name": "电音婴",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 70,
+        "attribute": 4,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E4042",
+            "name": "瞪眼咬住",
+            "cost": [4],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  {
+                    "kind": "condition",
+                    "side": "opponent",
+                    "spec": {
+                      "kind": "paralysis"
+                    }
+                  }
+                ],
+                "tails": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

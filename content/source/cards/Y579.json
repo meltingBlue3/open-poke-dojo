@@ -1,0 +1,81 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y579",
+      "printId": 5200,
+      "setCode": "CS1.5C",
+      "collectorNumber": "017/055",
+      "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E4480": "在下一个对手的回合，对手无法从手牌使出物品。",
+        "E4292": "选择附着于这只宝可梦身上的2个能量，放于弃牌区。"
+      }
+    },
+    {
+      "gameplayId": "Y579",
+      "printId": 5259,
+      "setCode": "CS1.5C",
+      "collectorNumber": "076/055",
+      "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E4480": "在下一个对手的回合，对手无法从手牌使出物品。",
+        "E4292": "选择附着于这只宝可梦身上的2个能量，放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y579",
+        "definitionId": "Y579.v1",
+        "name": "锹农炮虫V",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 210,
+        "attribute": 4,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 3,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E4480",
+            "name": "麻痹伏特",
+            "cost": [4, 11],
+            "damage": 50,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_play_item",
+                  "scope": "seat",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "E4292",
+            "name": "超电磁炮",
+            "cost": [4, 4, 11],
+            "damage": 190,
+            "a5Effect": [
+              {
+                "kind": "discard_energy_units",
+                "count": 2
+              }
+            ]
+          }
+        ],
+        "ruleTags": ["V"],
+        "prizes": 2
+      }
+    }
+  ]
+}

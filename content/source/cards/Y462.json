@@ -12,6 +12,13 @@
       "printId": 3579,
       "setCode": "CSMAC",
       "collectorNumber": "FIG"
+    },
+    {
+      "gameplayId": "Y462",
+      "printId": 15,
+      "setCode": "CS1DC",
+      "collectorNumber": "FIG",
+      "productAliases": ["CS3DC", "CSAC"]
     }
   ],
   "revisions": [

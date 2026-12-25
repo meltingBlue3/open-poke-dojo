@@ -60,8 +60,16 @@ test("all 51 primary-product prints are accounted for exactly once, apart from t
 
 test("the six previous policy and practice memberships, exact bindings and starter rosters stay pinned", () => {
   // da2724e: canonical hashes include all previous membership evidence, rules and print IDs.
-  const oldFormats = derived.lock.formats.filter((f) => f.id !== format);
-  const oldRosters = derived.lock.rosters.filter((p) => p.format !== format);
+  const previous = new Set([
+    "standard",
+    "era-csv3c",
+    "era-lugia-mew",
+    "era-tag-team-cde",
+    "era-blacephalon-adpz-abcd",
+    "era-m4-stress-practice",
+  ]);
+  const oldFormats = derived.lock.formats.filter((f) => previous.has(f.id));
+  const oldRosters = derived.lock.rosters.filter((p) => previous.has(p.format));
   expect(oldFormats).toHaveLength(6);
   expect(sha256(canonicalBytes(oldFormats))).toBe(
     "52d5406f357fa0f8a12e9efcf99afe1ef024b7815b4caca16acad013f6acb47d",

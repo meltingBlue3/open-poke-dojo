@@ -1,0 +1,47 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y589",
+      "printId": 5229,
+      "setCode": "CS1.5C",
+      "collectorNumber": "046/055",
+      "text": "选择自己牌库中最多2张【水】能量，在给对手看过之后，加入手牌。并重洗牌库。"
+    },
+    {
+      "gameplayId": "Y589",
+      "printId": 5315,
+      "setCode": "CS1.5C",
+      "collectorNumber": "046/055",
+      "text": "选择自己牌库中最多2张【水】能量，在给对手看过之后，加入手牌。并重洗牌库。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y589",
+        "definitionId": "Y589.v1",
+        "name": "足量水桶",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "search_deck",
+            "filter": "basic_energy",
+            "predicate": {
+              "kind": "name",
+              "value": "基本水能量"
+            },
+            "max": 2,
+            "upTo": true,
+            "allowZero": true,
+            "reveal": true
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
+      }
+    }
+  ]
+}

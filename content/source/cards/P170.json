@@ -1,0 +1,45 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P170",
+      "printId": 5198,
+      "setCode": "CS1.5C",
+      "collectorNumber": "015/055"
+    },
+    {
+      "gameplayId": "P170",
+      "printId": 5290,
+      "setCode": "CS1.5C",
+      "collectorNumber": "015/055"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P170",
+        "definitionId": "P170.v1",
+        "name": "灯笼鱼",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 70,
+        "attribute": 4,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "D0220",
+            "name": "重掴",
+            "cost": [11, 11],
+            "damage": 30
+          }
+        ]
+      }
+    }
+  ]
+}

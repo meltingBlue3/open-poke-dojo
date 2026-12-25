@@ -24,6 +24,13 @@
       "printId": 3578,
       "setCode": "CSMAC",
       "collectorNumber": "PSY"
+    },
+    {
+      "gameplayId": "Y461",
+      "printId": 14,
+      "setCode": "CS1DC",
+      "collectorNumber": "PSY",
+      "productAliases": ["CS3DC", "CSAC"]
     }
   ],
   "revisions": [

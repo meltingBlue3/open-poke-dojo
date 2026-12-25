@@ -12,6 +12,13 @@
       "printId": 3581,
       "setCode": "CSMAC",
       "collectorNumber": "MET"
+    },
+    {
+      "gameplayId": "Y464",
+      "printId": 17,
+      "setCode": "CS1DC",
+      "collectorNumber": "MET",
+      "productAliases": ["CS3DC", "CSAC"]
     }
   ],
   "revisions": [

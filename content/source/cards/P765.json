@@ -8,6 +8,33 @@
       "slotText": {
         "F0188": "每回合一次，选择一张手牌，与自己牌库顶交换。"
       }
+    },
+    {
+      "gameplayId": "P765",
+      "printId": 5255,
+      "setCode": "CS1.5C",
+      "collectorNumber": "072/055",
+      "slotText": {
+        "F0188": "在自己的回合可以使用1次。选择自己的1张手牌，将其与牌库上方的卡牌互换。"
+      }
+    },
+    {
+      "gameplayId": "P765",
+      "printId": 5275,
+      "setCode": "CS1.5C",
+      "collectorNumber": "092/055",
+      "slotText": {
+        "F0188": "在自己的回合可以使用1次。选择自己的1张手牌，将其与牌库上方的卡牌互换。"
+      }
+    },
+    {
+      "gameplayId": "P765",
+      "printId": 5307,
+      "setCode": "CS1.5C",
+      "collectorNumber": "036/055",
+      "slotText": {
+        "F0188": "在自己的回合可以使用1次。选择自己的1张手牌，将其与牌库上方的卡牌互换。"
+      }
     }
   ],
   "revisions": [

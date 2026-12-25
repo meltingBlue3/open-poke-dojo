@@ -1,0 +1,90 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P863",
+      "printId": 5213,
+      "setCode": "CS1.5C",
+      "collectorNumber": "030/055",
+      "slotText": {
+        "F0331": "只要这只宝可梦在场上，自己的【钢】宝可梦使用的招式，给对手战斗宝可梦造成的伤害「+20」。"
+      }
+    },
+    {
+      "gameplayId": "P863",
+      "printId": 5253,
+      "setCode": "CS1.5C",
+      "collectorNumber": "070/055",
+      "slotText": {
+        "F0331": "只要这只宝可梦在场上，自己的【钢】宝可梦使用的招式，给对手战斗宝可梦造成的伤害「+20」。"
+      }
+    },
+    {
+      "gameplayId": "P863",
+      "printId": 5274,
+      "setCode": "CS1.5C",
+      "collectorNumber": "091/055",
+      "slotText": {
+        "F0331": "只要这只宝可梦在场上，自己的【钢】宝可梦使用的招式，给对手战斗宝可梦造成的伤害「+20」。"
+      }
+    },
+    {
+      "gameplayId": "P863",
+      "printId": 5302,
+      "setCode": "CS1.5C",
+      "collectorNumber": "030/055",
+      "slotText": {
+        "F0331": "只要这只宝可梦在场上，自己的【钢】宝可梦使用的招式，给对手战斗宝可梦造成的伤害「+20」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P863",
+        "definitionId": "P863.v1",
+        "name": "伽勒尔 喵头目",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage1",
+        "hp": 120,
+        "attribute": 8,
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 1,
+          "amount": 30
+        },
+        "retreat": 2,
+        "abilities": [
+          {
+            "id": "F0331",
+            "name": "钢之意志",
+            "staticModifiers": [
+              {
+                "kind": "damage_out",
+                "amount": 20,
+                "scope": "own_board",
+                "opponentActiveOnly": true,
+                "attacker": {
+                  "kind": "attribute",
+                  "value": 8
+                }
+              }
+            ]
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D0616",
+            "name": "金属爪",
+            "cost": [8, 8, 11],
+            "damage": 70
+          }
+        ],
+        "evolvesFrom": "伽勒尔 喵喵"
+      }
+    }
+  ]
+}

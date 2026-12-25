@@ -1,0 +1,45 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y590",
+      "printId": 5230,
+      "setCode": "CS1.5C",
+      "collectorNumber": "047/055",
+      "text": "选择放于双方场上宝可梦身上的最多2张「宝可梦道具」，放于弃牌区。"
+    },
+    {
+      "gameplayId": "Y590",
+      "printId": 5278,
+      "setCode": "CS1.5C",
+      "collectorNumber": "095/055",
+      "text": "选择放于双方场上宝可梦身上的最多2张「宝可梦道具」，放于弃牌区。"
+    },
+    {
+      "gameplayId": "Y590",
+      "printId": 5316,
+      "setCode": "CS1.5C",
+      "collectorNumber": "047/055",
+      "text": "选择放于双方场上宝可梦身上的最多2张「宝可梦道具」，放于弃牌区。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y590",
+        "definitionId": "Y590.v1",
+        "name": "道具拆除器",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "remove_field_card",
+            "targets": ["pokemon_tool"],
+            "destination": "discard",
+            "max": 2
+          }
+        ]
+      }
+    }
+  ]
+}
