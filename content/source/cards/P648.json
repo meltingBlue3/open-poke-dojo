@@ -48,10 +48,14 @@
             "name": "旋律回声",
             "cost": [5, 11],
             "damage": 0,
-            "damageBonus": {
-              "kind": "own_attached_named",
-              "name": "汇流能量",
-              "per": 70
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 70,
+              "expr": {
+                "kind": "attached_energy_cards",
+                "scope": "own_board",
+                "name": "汇流能量"
+              }
             }
           }
         ]

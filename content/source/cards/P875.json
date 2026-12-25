@@ -46,10 +46,14 @@
             "cost": [3, 11],
             "damage": 0,
             "damageTarget": "any_opponent",
-            "damageBonus": {
-              "kind": "own_attached_named",
-              "name": "汇流能量",
-              "per": 40
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 40,
+              "expr": {
+                "kind": "attached_energy_cards",
+                "scope": "own_board",
+                "name": "汇流能量"
+              }
             }
           },
           {

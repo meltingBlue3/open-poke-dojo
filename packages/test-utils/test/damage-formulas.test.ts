@@ -3,8 +3,8 @@ import {
   lookup,
   queryEffectiveMaxHP,
   type AbilitySlotId,
-  type AttackSlotDefinition,
   type MatchState,
+  type ValueExpr,
 } from "@open-poke-dojo/engine";
 import { opening } from "../src/index.js";
 import {
@@ -27,7 +27,7 @@ function trace(s: MatchState) {
   if (event?.type !== "damage") throw Error("missing damage trace");
   return event.trace;
 }
-function setup(bonus: NonNullable<AttackSlotDefinition["damageBonus"]>, suppress = false) {
+function setup(damageExpr: ValueExpr, suppress = false) {
   const c = config([30006, 30001, 30002, 209], [suppress ? 31034 : 9100, 30001, 209]);
   const user = lookup(c.content, 30006),
     source = lookup(c.content, 209),
@@ -39,12 +39,21 @@ function setup(bonus: NonNullable<AttackSlotDefinition["damageBonus"]>, suppress
   )
     throw Error("forms");
   user.attribute = 5;
-  user.attacks = [{ id: "scale", name: "计量", damage: 20, cost: [11], damageBonus: bonus }];
+  user.attacks = [{ id: "scale", name: "计量", damage: 20, cost: [11], damageExpr }];
   source.abilities = [
     {
       id: "field" as AbilitySlotId,
       name: "领域",
-      weaknessOverride: { targetAttribute: 10, attribute: 5, factor: 2 },
+      staticModifiers: [
+        {
+          kind: "override_weakness",
+          scope: "opponent_board",
+          target: { kind: "attribute", value: 10 },
+          attribute: 5,
+          factor: 2,
+          blockedByAbilityProtection: true,
+        },
+      ],
     },
   ];
   defender.hp = 300;
@@ -56,7 +65,14 @@ function setup(bonus: NonNullable<AttackSlotDefinition["damageBonus"]>, suppress
 
 it("uses effective energy units, then applies only an unsuppressed opposing weakness override", () => {
   for (const suppressed of [false, true]) {
-    const s = setup({ kind: "opponent_energy", per: 20 }, suppressed);
+    const s = setup(
+      {
+        kind: "mul",
+        factor: 20,
+        expr: { kind: "attached_energy_units", scope: "opponent_active" },
+      },
+      suppressed,
+    );
     expect(trace(attack(s, "scale"))).toMatchObject({
       D1: 60,
       D3: suppressed ? null : 120,
@@ -66,8 +82,19 @@ it("uses effective energy units, then applies only an unsuppressed opposing weak
 });
 
 it("counts both benches and compares surplus against the required cost, not energy cards", () => {
-  expect(trace(attack(setup({ kind: "both_benches", per: 20 }), "scale")).D1).toBe(60);
-  const s = setup({ kind: "extra_energy", units: 2, damage: 80 });
+  expect(
+    trace(
+      attack(
+        setup({ kind: "mul", factor: 20, expr: { kind: "bench_count", scope: "both" } }),
+        "scale",
+      ),
+    ).D1,
+  ).toBe(60);
+  const s = setup({
+    kind: "if",
+    cond: { kind: "gte", expr: { kind: "surplus_energy" }, min: 2 },
+    then: { kind: "const", value: 80 },
+  });
   expect(trace(attack(s, "scale")).D1).toBe(20);
   expect(trace(attack(attach(s, 30002), "scale")).D1).toBe(100);
 });
@@ -111,7 +138,6 @@ it("clears all special conditions at A5 without healing counters or ending other
   const healed = cold(attack(s, "clear"));
   expect(active(healed).conditions).toEqual(active(healed, "B").conditions);
   expect(active(healed).damageCounters).toBe(2);
-  expect(active(healed).statuses).toEqual([]);
   expect(healed.modifiers.some((m) => m.kind === "cannot_attack")).toBe(true);
 });
 
@@ -142,14 +168,18 @@ it("counts matching effective units and checks ownership of a Stadium at D1", ()
       name: "单位",
       cost: [],
       damage: 60,
-      damageBonus: { kind: "self_energy", attribute: 5, per: 30 },
+      damageExpr: {
+        kind: "mul",
+        factor: 30,
+        expr: { kind: "attached_energy_units", scope: "self", attribute: 5 },
+      },
     },
     {
       id: "stadium",
       name: "场地",
       cost: [],
       damage: 80,
-      damageBonus: { kind: "own_stadium", damage: 80 },
+      damageExpr: { kind: "if", cond: { kind: "own_stadium" }, then: { kind: "const", value: 80 } },
     },
   ];
   const ready = attach(opening(c), 30002);

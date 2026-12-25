@@ -56,9 +56,15 @@
             "name": "乘风飞翔",
             "cost": [11, 11, 11],
             "damage": 80,
-            "damageBonus": {
-              "kind": "own_stadium",
-              "damage": 80
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "own_stadium"
+              },
+              "then": {
+                "kind": "const",
+                "value": 80
+              }
             }
           }
         ]

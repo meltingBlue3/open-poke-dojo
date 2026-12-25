@@ -102,7 +102,15 @@ it("free basic retreat follows an effective friendly ability and disappears on l
   const c = config([30006, 30007, 209, 30016], [209], [], [{ kind: "return_bench" }]);
   const source = lookup(c.content, 209);
   if (source.category !== "pokemon") throw Error("test source");
-  source.abilities = [{ id: "aura" as AbilitySlotId, name: "撤退", rule: "free_basic_retreat" }];
+  source.abilities = [
+    {
+      id: "aura" as AbilitySlotId,
+      name: "撤退",
+      staticModifiers: [
+        { kind: "retreat_free", scope: "own_board", target: { kind: "basic", value: true } },
+      ],
+    },
+  ];
   const before = opening(c, [2]);
   expect(actions(before)).toContainEqual({ kind: "retreat", bench: 0, discard: [] });
   const evolved = evolve(cycle(before), 30007);
@@ -151,7 +159,19 @@ it("only discounts colorless symbols on the designated move, using the opponent'
   if (d.category !== "pokemon") throw Error("test body");
   d.attacks = ["selected", "other"].map((id) => ({ id, name: id, cost: [5, 11], damage: 20 }));
   d.abilities = [
-    { id: "discount" as AbilitySlotId, name: "减费", reduceColorlessByOpponentPrizes: "selected" },
+    {
+      id: "discount" as AbilitySlotId,
+      name: "减费",
+      staticModifiers: [
+        {
+          kind: "reduce_colorless_cost",
+          scope: "self",
+          attackId: "selected",
+          by: "opponent_taken_prizes",
+          nonStacking: true,
+        },
+      ],
+    },
   ];
   const s = attack(pass(opening(c, [1])), "lethal");
   const due = answer(s, { kind: "prize", slots: [2] });

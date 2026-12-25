@@ -34,7 +34,15 @@
           {
             "id": "F0441",
             "name": "振奋之心",
-            "reduceColorlessByOpponentPrizes": "E2362"
+            "staticModifiers": [
+              {
+                "kind": "reduce_colorless_cost",
+                "scope": "self",
+                "attackId": "E2362",
+                "by": "opponent_taken_prizes",
+                "nonStacking": true
+              }
+            ]
           }
         ],
         "attacks": [

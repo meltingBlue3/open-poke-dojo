@@ -1,5 +1,92 @@
 import { z } from "zod";
 
+export interface Evidence {
+  uri: string;
+  revision: string;
+  locator: string;
+}
+export interface PolicyWindow {
+  from: string;
+  until: string;
+}
+export interface PrintIdentity {
+  key: string;
+  revision: string;
+}
+export interface ListFacts {
+  observed: string[];
+  complete: boolean;
+}
+export interface PrintFacts extends PrintIdentity {
+  region: string;
+  language: string;
+  evidence: Evidence[];
+  release?: { kind: "on" | "by"; date: string; evidence: Evidence } | undefined;
+  practiceProduct?:
+    | {
+        saleOn: string;
+        series?: string | undefined;
+        completeAbilities: boolean;
+        evidence: Evidence[];
+      }
+    | undefined;
+  name?: string | undefined;
+  series?: string | undefined;
+  product?: string | undefined;
+  number?: string | undefined;
+  mark?: string | null | undefined;
+  abilities?: ListFacts | undefined;
+  attacks?: ListFacts | undefined;
+}
+export interface PolicySelector {
+  key?: string | undefined;
+  revision?: string | undefined;
+  name?: string | undefined;
+  seriesIn?: string[] | undefined;
+  product?: string | undefined;
+  number?: string | undefined;
+  numberForm?: "30th-promo-three-digits" | undefined;
+  markIn?: string[] | undefined;
+  hasMark?: boolean | undefined;
+  ability?: string | undefined;
+  attack?: string | undefined;
+}
+export interface Rule {
+  id: string;
+  kind: "allow" | "ban" | "official_reprint";
+  where: PolicySelector;
+  evidence: Evidence;
+  window?: PolicyWindow | undefined;
+}
+export interface PracticeReprint {
+  id: string;
+  print: PrintIdentity;
+  witness: PrintIdentity;
+  catalogWitness?:
+    { subjectSaleOn: string; witnessSaleOn: string; definitionId: string } | undefined;
+  evidence: Evidence;
+  window?: PolicyWindow | undefined;
+}
+export interface Policy {
+  id: string;
+  revision: string;
+  region: string;
+  language: string;
+  window: PolicyWindow;
+  evidence: Evidence;
+  allowCoverage: "closed" | "partial";
+  banCoverage: "closed" | "partial";
+  rules: Rule[];
+  practiceReprints: PracticeReprint[];
+}
+export interface Request {
+  mode: "tournament" | "practice";
+  on: string;
+  key: string;
+  policy: Policy;
+  prints: PrintFacts[];
+}
+
 const text = z
   .string()
   .min(1)
@@ -7,7 +94,7 @@ const text = z
 const unique = (items: readonly string[]) => new Set(items).size === items.length;
 const markCode = z.string().regex(/^[A-Z]$/u, "Unrecognized regulation mark");
 const names = z.array(text).min(1).refine(unique, "Repeated value");
-export const day = z
+export const day: z.ZodType<string> = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/u)
   .refine((v) => {
@@ -17,10 +104,14 @@ export const day = z
 const window = z
   .strictObject({ from: day, until: day })
   .refine((x) => x.from < x.until, "Empty policy window");
-export const citation = z.strictObject({ uri: z.string().url(), revision: text, locator: text });
+export const citation: z.ZodType<Evidence> = z.strictObject({
+  uri: z.string().url(),
+  revision: text,
+  locator: text,
+});
 const identity = z.strictObject({ key: text, revision: text });
 const listFacts = z.strictObject({ observed: z.array(text).refine(unique), complete: z.boolean() });
-export const printSchema = identity.extend({
+export const printSchema: z.ZodType<PrintFacts> = identity.extend({
   region: text,
   language: text,
   evidence: z.array(citation).min(1),
@@ -94,7 +185,7 @@ const proxy = z
     window: window.optional(),
   })
   .refine((p) => p.print.key !== p.witness.key, "Cannot substitute the same print");
-export const policySchema = z
+export const policySchema: z.ZodType<Policy> = z
   .strictObject({
     id: text,
     revision: text,
@@ -123,12 +214,12 @@ export const policySchema = z
     if (!unique(p.practiceReprints.map((x) => JSON.stringify([x.print.key, x.print.revision]))))
       ctx.addIssue({ code: "custom", message: "Ambiguous practice reprint witness" });
   });
-export const printTable = z
+export const printTable: z.ZodType<PrintFacts[]> = z
   .array(printSchema)
   .min(1)
   .refine((prints) => unique(prints.map((p) => p.key)), "Ambiguous print key");
-export const modeSchema = z.enum(["tournament", "practice"]);
-export const requestSchema = z
+export const modeSchema: z.ZodType<"tournament" | "practice"> = z.enum(["tournament", "practice"]);
+export const requestSchema: z.ZodType<Request> = z
   .strictObject({
     mode: modeSchema,
     on: day,
@@ -140,8 +231,3 @@ export const requestSchema = z
     if (!v.prints.some((p) => p.key === v.key))
       ctx.addIssue({ code: "custom", message: "Missing subject print" });
   });
-export type Policy = z.infer<typeof policySchema>;
-export type PrintFacts = z.infer<typeof printSchema>;
-export type Evidence = z.infer<typeof citation>;
-export type Request = z.infer<typeof requestSchema>;
-export type Rule = Policy["rules"][number];

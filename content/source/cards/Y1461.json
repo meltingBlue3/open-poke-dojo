@@ -35,7 +35,15 @@
           {
             "id": "F0061",
             "name": "老练招式",
-            "reduceColorlessByOpponentPrizes": "E0207"
+            "staticModifiers": [
+              {
+                "kind": "reduce_colorless_cost",
+                "scope": "self",
+                "attackId": "E0207",
+                "by": "opponent_taken_prizes",
+                "nonStacking": true
+              }
+            ]
           }
         ],
         "attacks": [

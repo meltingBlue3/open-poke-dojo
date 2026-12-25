@@ -264,7 +264,15 @@ it("Poltergeist looks at the opposing hand privately, computes trainer count, an
       name: "骚灵现象",
       cost: [],
       damage: 0,
-      damageBonus: { kind: "opponent_hand_trainers", per: 50 },
+      damageExpr: {
+        kind: "mul",
+        factor: 50,
+        expr: {
+          kind: "hand_cards",
+          scope: "opponent",
+          predicate: { kind: "category", value: "trainer" },
+        },
+      },
     },
   ]);
   const defender = mon(c.content, 9100);

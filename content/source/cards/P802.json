@@ -64,10 +64,19 @@
             "name": "赤红拳斗",
             "cost": [11],
             "damage": 10,
-            "damageBonus": {
-              "kind": "opponent_trait",
-              "trait": "ultra_beast",
-              "damage": 60
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "opponent_active_matches",
+                "predicate": {
+                  "kind": "hasTrait",
+                  "value": "ultra_beast"
+                }
+              },
+              "then": {
+                "kind": "const",
+                "value": 60
+              }
             }
           }
         ]

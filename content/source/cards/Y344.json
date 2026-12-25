@@ -41,9 +41,17 @@
             "name": "灵骚",
             "cost": [5, 5],
             "damage": 0,
-            "damageBonus": {
-              "kind": "opponent_hand_trainers",
-              "per": 50
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 50,
+              "expr": {
+                "kind": "hand_cards",
+                "scope": "opponent",
+                "predicate": {
+                  "kind": "category",
+                  "value": "trainer"
+                }
+              }
             }
           },
           {

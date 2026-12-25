@@ -58,12 +58,16 @@
             "name": "能量驱动",
             "cost": [11, 11],
             "damage": 0,
-            "damageBonus": {
-              "kind": "both_active_energy",
-              "per": 20
-            },
             "ignoreWeakness": true,
-            "ignoreResistance": true
+            "ignoreResistance": true,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 20,
+              "expr": {
+                "kind": "attached_energy_units",
+                "scope": "both_active"
+              }
+            }
           },
           {
             "id": "E0402",

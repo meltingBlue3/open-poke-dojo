@@ -313,9 +313,23 @@ it("M02 stages one pair under one root and disposes both", () => {
 it("switch clears conditions without retreating", () => {
   expect(playable(trainers(9002, false))).toBe(false);
   const s = trainers(9002);
-  s.players.A.active!.statuses = ["poison", "sleep"];
+  s.players.A.active!.conditions = {
+    poison: { id: "condition:p", source: "test", counters: 1 },
+    burn: null,
+    exclusive: {
+      kind: "sleep",
+      id: "condition:s",
+      source: "test",
+      coinsRequired: 1,
+      headsRequired: 1,
+    },
+  };
   const done = target(use(s, 9002));
-  expect(done.players.A.bench[0]!.statuses).toEqual([]);
+  expect(done.players.A.bench[0]!.conditions).toEqual({
+    poison: null,
+    burn: null,
+    exclusive: null,
+  });
   expect(done.players.A.active).toEqual(s.players.A.bench[0]);
   expect(done.players.A.retreated).toBe(false);
 });

@@ -10,7 +10,7 @@ import type { ConditionSpec } from "../conditions/index.js";
 import { costFree, validCosts } from "./costs.js";
 export { costFree, isHandCost, mandatoryCost, validCosts } from "./costs.js";
 import type { StaticModifierSpec } from "../modifiers/static.js";
-import type { LegacyDamageBonus, ValueExpr } from "./expr.js";
+import type { ValueExpr } from "./expr.js";
 import type { EffectNode, Protections } from "../resolution/frame.js";
 import type {
   CardDefinitionId,
@@ -49,16 +49,7 @@ export interface AbilitySlotDefinition {
   behavior?: string;
   staticModifiers?: StaticModifierSpec[];
   rule?: (typeof ABILITY_RULES)[number];
-  /** While this ability is effective, allied attackers of this type hit the opposing Active harder. */
-  damageAura?: { attribute: Energy; amount: number };
-  damageReduction?:
-    { trait: RuleTag; amount: number; nonStacking?: boolean } | { selfOnly: true; amount: number };
   knockoutCounters?: number;
-  removeWeaknessForAttribute?: Energy;
-  weaknessOverride?: { targetAttribute: Energy; attribute: Energy; factor: number };
-  reduceColorlessByOpponentPrizes?: string;
-  reduceColorlessByOpponentV?: boolean;
-  waiveAttackCost?: { minLostZone: number };
   activation?: {
     trigger: "manual" | "hand_to_bench" | "hand_evolution";
     position?: "active" | "bench";
@@ -110,9 +101,8 @@ export interface AttackSlotDefinition {
   discardTopDamage?: { count: number; perEnergy: number };
   ignoreWeakness?: boolean;
   ignoreDefenderEffects?: boolean;
-  /** Additive damage: base = damage + evaluateValueExpr(damageExpr). Takes precedence over damageBonus. */
+  /** Additive damage: base = damage + evaluateValueExpr(damageExpr). */
   damageExpr?: ValueExpr;
-  damageBonus?: LegacyDamageBonus;
   preDamageSwitch?: "self" | "opponent";
   preDamageEffect?: EffectNode[];
   /** Add per unit of the named pre-damage step's actual completed count to base damage. */
@@ -167,13 +157,10 @@ export type CardDefinition = GameplayCard & {
   boomerang?: boolean;
   forest?: boolean;
   burnLock?: boolean;
-  retreatReduction?: number;
   retreatWhileImmobilized?: boolean;
   hpBonus?: number;
   hpBonusBasicOnly?: boolean;
   damageOut?: number;
-  damageToActiveV?: number;
-  damageToActiveTraits?: { traits: RuleTag[]; amount: number };
   preserveOnEvolution?: ConditionSpec["kind"][];
   grant?: AbilitySlotDefinition;
   grantedAttacks?: AttackSlotDefinition[];
@@ -256,18 +243,11 @@ export function attackSlots(d: Extract<CardDefinition, { category: "pokemon" }>)
 }
 const incompatibleActivation = [
   "knockoutCounters",
-  "damageReduction",
-  "damageAura",
   "mechanic",
   "rule",
-  "reduceColorlessByOpponentPrizes",
-  "reduceColorlessByOpponentV",
-  "waiveAttackCost",
-  "weaknessOverride",
 ] as const satisfies readonly (keyof AbilitySlotDefinition)[];
 function hasPassiveAbility(a: AbilitySlotDefinition) {
   return (
-    a.removeWeaknessForAttribute !== undefined ||
     a.behavior !== undefined ||
     !!a.staticModifiers?.length ||
     incompatibleActivation.some((key) => !!a[key])

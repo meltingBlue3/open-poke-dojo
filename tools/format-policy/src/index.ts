@@ -5,6 +5,7 @@ export {
   policySchema,
   printSchema,
   requestSchema,
+  type Evidence,
   type Policy,
   type PrintFacts,
 } from "./model.js";

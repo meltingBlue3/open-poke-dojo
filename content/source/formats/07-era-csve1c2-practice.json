@@ -19,8 +19,7 @@
         "setCode": "CSVE1C2",
         "collectorNumber": "045/177",
         "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:csve1c2",
-          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "source": "wishlab-csve1c2",
           "locator": "CSVE1C2 primary print 13088 / 045/177"
         }
       },
@@ -30,8 +29,7 @@
         "setCode": "CSVE1C2",
         "collectorNumber": "046/177",
         "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:csve1c2",
-          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "source": "wishlab-csve1c2",
           "locator": "CSVE1C2 primary print 13089 / 046/177"
         }
       },
@@ -41,8 +39,7 @@
         "setCode": "CSVE1C2",
         "collectorNumber": "050/177",
         "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:csve1c2",
-          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "source": "wishlab-csve1c2",
           "locator": "CSVE1C2 primary print 13091 / 050/177"
         }
       },
@@ -52,8 +49,7 @@
         "setCode": "CSVE1C2",
         "collectorNumber": "060/177",
         "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:csve1c2",
-          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "source": "wishlab-csve1c2",
           "locator": "CSVE1C2 primary print 13094 / 060/177"
         }
       },
@@ -63,8 +59,7 @@
         "setCode": "CSVE1C2",
         "collectorNumber": "061/177",
         "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:csve1c2",
-          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "source": "wishlab-csve1c2",
           "locator": "CSVE1C2 primary print 13095 / 061/177"
         }
       },
@@ -74,8 +69,7 @@
         "setCode": "CSVE1C2",
         "collectorNumber": "070/177",
         "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:csve1c2",
-          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "source": "wishlab-csve1c2",
           "locator": "CSVE1C2 primary print 13102 / 070/177"
         }
       },
@@ -85,8 +79,7 @@
         "setCode": "CSVE1C2",
         "collectorNumber": "076/177",
         "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:csve1c2",
-          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "source": "wishlab-csve1c2",
           "locator": "CSVE1C2 primary print 13105 / 076/177"
         }
       },
@@ -96,15 +89,13 @@
         "setCode": "CSVE1C2",
         "collectorNumber": "080/177",
         "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:csve1c2",
-          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "source": "wishlab-csve1c2",
           "locator": "CSVE1C2 primary print 13108 / 080/177"
         }
       }
     ],
     "evidence": {
-      "uri": "urn:opd:wishlab-sqlite:csve1c2",
-      "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+      "source": "wishlab-csve1c2",
       "locator": "51 exact primary-product prints; read-only subset, not tournament approval"
     },
     "note": "仅限核验的 CSVE1C2 印刷与商品关联基本能量，不代表实体赛事资格。"

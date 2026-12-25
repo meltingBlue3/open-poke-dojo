@@ -159,7 +159,11 @@ it("named-energy damage counts attached physical cards on both of the user's pos
       name: "回响",
       cost: [],
       damage: 0,
-      damageBonus: { kind: "own_attached_named", name: "双重无色能量", per: 40 },
+      damageExpr: {
+        kind: "mul",
+        factor: 40,
+        expr: { kind: "attached_energy_cards", scope: "own_board", name: "双重无色能量" },
+      },
       damageTarget: "any_opponent",
     },
   ];
@@ -194,7 +198,16 @@ it("damage aura covers all own Fusion Pokémon once, not non-Fusion targets or o
     {
       id: "lesson" as AbilitySlotId,
       name: "热血课程",
-      damageReduction: { trait: "fusion_strike", amount: 20, nonStacking: true },
+      staticModifiers: [
+        {
+          kind: "damage_in",
+          scope: "own_board",
+          delta: -20,
+          defender: { kind: "hasTrait", value: "fusion_strike" },
+          opponentAttackOnly: true,
+          nonStacking: true,
+        },
+      ],
     },
   ];
   form(c, 31030, false).hp = 500;

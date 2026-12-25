@@ -71,10 +71,14 @@
             "name": "极巨灵魂",
             "cost": [11, 11, 11],
             "damage": 10,
-            "damageBonus": {
-              "kind": "own_board_energy",
-              "attribute": 5,
-              "per": 30
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 30,
+              "expr": {
+                "kind": "attached_energy_units",
+                "scope": "own_board",
+                "attribute": 5
+              }
             }
           }
         ]

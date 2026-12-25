@@ -1,14 +1,19 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test } from "vitest";
+import { expandFactEntries } from "../src/authoring-expand.js";
 import { deriveMembership } from "../src/membership.js";
-import { authoringSchema } from "../src/membership-schema.js";
+import { authoringSchema, type Authoring } from "../src/membership-schema.js";
 
 const root = resolve(import.meta.dirname, "../../..");
 const read = (path: string) => JSON.parse(readFileSync(resolve(root, path), "utf8"));
 function fixture() {
   const x = authoringSchema.parse(read("tools/card-content/examples/starter.json"));
-  const facts = read("content/source/eligibility/facts.json");
+  const sources = read("content/source/eligibility/sources.json");
+  const facts = expandFactEntries(
+    read("content/source/eligibility/facts.json"),
+    sources,
+  ) as Authoring["eligibility"]["facts"];
   const y87 = read("content/source/cards/Y87.json");
   const old = y87.prints.find((p: { printId: number }) => p.printId === 4340) ?? {
     gameplayId: "Y87",
@@ -41,13 +46,12 @@ test("source-policy admits exact reviewed practice print and pins old witness wi
   const { x, baseline } = fixture();
   const got = deriveMembership(x);
   const f = got.lock.formats[1]!;
+  const bodyFormat = got.body.formats[1]!;
   expect(got.lock.formats[0]).toEqual(baseline);
-  expect(f.playablePrintIds).toEqual([4340, 11938]);
-  expect(f.bindings).toEqual({ Y87: "T0308.1" });
-  expect(Object.keys(f.contributingFacts!)).toEqual(
-    expect.arrayContaining(x.eligibility.facts.map((r) => r.facts.key)),
-  );
-  expect(Object.keys(f.contributingFacts!)).toHaveLength(2);
+  expect(bodyFormat.playablePrintIds).toEqual([4340, 11938]);
+  expect(f.playablePrints).toBe("4340,11938");
+  expect(bodyFormat.effectiveDefinitions).toEqual([{ gameplayId: "Y87", definitionId: "T0308.1" }]);
+  expect(f.contributingFactsCount).toBe(2);
   expect(f.rules).toMatchObject({
     firstTurn: { attack: false, supporter: false },
     toolsAreItems: true,
@@ -62,7 +66,7 @@ test("source-policy admits exact reviewed practice print and pins old witness wi
   notReviewed.reviewedDefinitions = notReviewed.reviewedDefinitions.filter(
     (id) => id !== "T0308.1",
   );
-  expect(deriveMembership(notReviewed).lock.formats[1]!.playablePrintIds).toEqual([]);
+  expect(deriveMembership(notReviewed).body.formats[1]!.playablePrintIds).toEqual([]);
 });
 
 test("the three existing format source files still use reviewed-practice; only fourth file opts into source policy", () => {

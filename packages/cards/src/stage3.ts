@@ -212,8 +212,19 @@ trainer(30018, "棱镜之星◇", "item", {
   ruleTags: ["prism_star"],
   effect: [{ kind: "draw_cards", count: 1 }],
 });
-trainer(18777, "零之大空洞", "stadium", { stadiumRule: "expand" });
-trainer(11005, "崩塌的竞技场", "stadium", { stadiumRule: "shrink" });
+trainer(18777, "零之大空洞", "stadium", {
+  staticModifiers: [
+    {
+      kind: "bench_limit",
+      scope: "both_boards",
+      limit: 8,
+      requiresOwnBoardMatch: { kind: "hasTrait", value: "tera" },
+    },
+  ],
+});
+trainer(11005, "崩塌的竞技场", "stadium", {
+  staticModifiers: [{ kind: "bench_limit", scope: "both_boards", limit: 4 }],
+});
 trainer(9632, "神奥神殿", "stadium", { stadiumRule: "suppress_energy" });
 mon(30019, "太晶样本ex", { ruleTags: ["tera", "ex"], prizes: 2, hasRuleBox: true });
 mon(1688, "虫电宝", {
@@ -252,7 +263,13 @@ mon(30022, "扩容样本ex", {
   hasRuleBox: true,
   ruleTags: ["ex"],
   prizes: 2,
-  abilities: [slot("F0390", "扩容", "expand_tools")],
+  abilities: [
+    {
+      id: "F0390" as AbilitySlotId,
+      name: "扩容",
+      staticModifiers: [{ kind: "tool_limit", scope: "self", limit: 4 }],
+    },
+  ],
 });
 trainer(30023, "额外回合样本", "item", { effect: [{ kind: "extra_turn" }] });
 trainer(30024, "移除附着样本", "item", { effect: [{ kind: "detach", target: 0, index: 0 }] });

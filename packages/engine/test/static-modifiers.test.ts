@@ -21,9 +21,6 @@ import {
   queryStaticWeakness,
   remainingHP,
   validActivation,
-  compileLegacyAbilityModifiers,
-  compileLegacyToolModifiers,
-  compileLegacyStadiumModifiers,
   type AbilitySlotDefinition,
   type AttackSlotDefinition,
   type CardDefinition,
@@ -166,34 +163,63 @@ function fixture() {
     BB = pokemon(s, bb);
   return { s, m, a, b, ab, bb, A, AB, B, BB, take, setStadium, bindTool, bindEnergy };
 }
-it("compiles legacy damage auras, self reduction, non-stacking team reduction and Tool bonuses", () => {
+const v = (): CardPredicate => ({
+  kind: "any",
+  predicates: (["V", "VSTAR", "VMAX", "V-UNION"] as const).map((value) => ({
+    kind: "hasTrait",
+    value,
+  })),
+});
+it("evaluates static damage auras, self reduction, non-stacking team reduction and Tool bonuses", () => {
   const { s, a, b, bb, A, AB, B, BB, bindTool, setStadium } = fixture();
-  const aura = slot("boost", { damageAura: { attribute: 5, amount: 20 } });
+  const aura = slot("boost", {
+    staticModifiers: [
+      {
+        kind: "damage_out",
+        scope: "own_board",
+        amount: 20,
+        attacker: { kind: "attribute", value: 5 },
+        opponentActiveOnly: true,
+      },
+    ],
+  });
   A.abilities.push(aura);
   AB.abilities.push(aura);
   const reduction = slot("guard", {
-    damageReduction: { trait: "ex", amount: 10, nonStacking: true },
+    staticModifiers: [
+      {
+        kind: "damage_in",
+        scope: "own_board",
+        delta: -10,
+        defender: trait("ex"),
+        opponentAttackOnly: true,
+        nonStacking: true,
+      },
+    ],
   });
-  B.abilities.push(reduction, slot("self", { damageReduction: { selfOnly: true, amount: 30 } }));
+  B.abilities.push(
+    reduction,
+    slot("self", {
+      staticModifiers: [
+        { kind: "damage_in", scope: "self", delta: -30, opponentAttackOnly: false },
+      ],
+    }),
+  );
   BB.abilities.push(reduction);
   bindTool({
-    damageToActiveV: 30,
-    damageToActiveTraits: { traits: ["V", "ex"], amount: 20 },
+    staticModifiers: [
+      { kind: "damage_out", scope: "self", amount: 30, defender: v(), opponentActiveOnly: true },
+      {
+        kind: "damage_out",
+        scope: "self",
+        amount: 20,
+        defender: { kind: "any", predicates: [trait("V"), trait("ex")] },
+        opponentActiveOnly: true,
+      },
+    ],
     hpBonus: 20,
     damageOut: 10,
   });
-  expect(compileLegacyAbilityModifiers(aura)).toEqual([
-    {
-      kind: "damage_out",
-      scope: "own_board",
-      amount: 20,
-      attacker: { kind: "attribute", value: 5 },
-      opponentActiveOnly: true,
-    },
-  ]);
-  expect(compileLegacyToolModifiers(s.config.content.definitions.Tool!).map((x) => x.kind)).toEqual(
-    ["damage_out", "damage_out"],
-  );
   expect(queryStaticDamageOut(s, a, b)).toBe(90);
   expect(queryAttackDamageModifiers(s, a, b)).toEqual({ attacker: 100, defender: -40 });
   expect(queryAttackDamageModifiers(s, a, bb)).toEqual({ attacker: 10, defender: -10 });
@@ -205,17 +231,41 @@ it("compiles legacy damage auras, self reduction, non-stacking team reduction an
   expect(queryEffectiveMaxHP(s, a)).toBe(100);
   expect(s.modifiers).toEqual(frozen);
 });
-it("preserves legacy free retreat, Tool retreat reduction, waiver, unique cost discounts, and attack-specific reductions", () => {
+it("evaluates free retreat, Tool retreat reduction, waiver, non-stacking cost discounts, and attack-specific reductions", () => {
   const { s, a, A, AB, B, bindTool, take } = fixture();
-  AB.abilities.push(slot("retreat", { rule: "free_basic_retreat" }));
-  bindTool({ retreatReduction: 2 });
+  AB.abilities.push(
+    slot("retreat", {
+      staticModifiers: [
+        { kind: "retreat_free", scope: "own_board", target: { kind: "basic", value: true } },
+      ],
+    }),
+  );
+  bindTool({ staticModifiers: [{ kind: "retreat_delta", scope: "self", delta: -2 }] });
   expect(queryStaticRetreat(s, a)).toEqual({ free: true, delta: -2 });
   expect(queryEffectiveRetreat(s, a)).toBe(0);
   A.basic = false;
   A.stage = "stage2";
   expect(queryEffectiveRetreat(s, a)).toBe(1);
-  const legacy = { reduceColorlessByOpponentPrizes: move.id, reduceColorlessByOpponentV: true };
-  A.abilities.push(slot("discount", legacy), slot("duplicate", legacy));
+  const discounts: StaticModifierSpec[] = [
+    {
+      kind: "reduce_colorless_cost",
+      scope: "self",
+      attackId: move.id,
+      by: "opponent_taken_prizes",
+      nonStacking: true,
+    },
+    {
+      kind: "reduce_colorless_cost",
+      scope: "self",
+      by: "opponent_board_matching",
+      match: v(),
+      nonStacking: true,
+    },
+  ];
+  A.abilities.push(
+    slot("discount", { staticModifiers: discounts }),
+    slot("duplicate", { staticModifiers: discounts }),
+  );
   s.players.B.prizes = Array.from({ length: 6 }, (_, i) => ({
     slot: i,
     card: i < 2 ? null : take("B", 7),
@@ -223,7 +273,11 @@ it("preserves legacy free retreat, Tool retreat reduction, waiver, unique cost d
   expect(queryStaticAttackCost(s, a, move)).toEqual({ waived: false, colorlessReduction: 4 });
   expect(queryEffectiveAttackCost(s, a, move)).toEqual([5]);
   expect(queryEffectiveAttackCost(s, a, { ...move, id: "other" })).toEqual([5, 11, 11]);
-  A.abilities.push(slot("lost", { waiveAttackCost: { minLostZone: 2 } }));
+  A.abilities.push(
+    slot("lost", {
+      staticModifiers: [{ kind: "waive_attack_cost", scope: "self", minLostZone: 2 }],
+    }),
+  );
   s.players.A.lostZone.push(take("A", 7));
   expect(queryEffectiveAttackCost(s, a, move)).toEqual([5]);
   B.ruleTags = [];
@@ -235,14 +289,31 @@ it("preserves legacy free retreat, Tool retreat reduction, waiver, unique cost d
 it("evaluates both seats' weakness removal before opposing override; respects Ability protection only for abilities", () => {
   const { s, a, A, AB, B, bindEnergy, setStadium } = fixture();
   B.abilities.push(
-    slot("override", { weaknessOverride: { targetAttribute: 5, attribute: 3, factor: 2 } }),
+    slot("override", {
+      staticModifiers: [
+        {
+          kind: "override_weakness",
+          scope: "opponent_board",
+          target: { kind: "attribute", value: 5 },
+          attribute: 3,
+          factor: 2,
+          blockedByAbilityProtection: true,
+        },
+      ],
+    }),
   );
   expect(queryStaticWeakness(s, a)).toEqual({ matched: true, value: { attribute: 3, factor: 2 } });
-  B.abilities.push(slot("remove", { removeWeaknessForAttribute: 5 }));
+  const removeWeakness: StaticModifierSpec = {
+    kind: "remove_weakness",
+    scope: "both_boards",
+    target: { kind: "attribute", value: 5 },
+    blockedByAbilityProtection: true,
+  };
+  B.abilities.push(slot("remove", { staticModifiers: [removeWeakness] }));
   expect(queryEffectiveWeakness(s, a)).toBe(null);
   bindEnergy();
   expect(queryEffectiveWeakness(s, a)).toEqual(A.weakness);
-  AB.abilities.push(slot("ally remove", { removeWeaknessForAttribute: 5 }));
+  AB.abilities.push(slot("ally remove", { staticModifiers: [removeWeakness] }));
   expect(queryEffectiveWeakness(s, a)).toBe(null);
   AB.abilities = [];
   B.abilities.pop();
@@ -256,18 +327,26 @@ it("evaluates both seats' weakness removal before opposing override; respects Ab
   });
   expect(queryEffectiveWeakness(s, a)).toBe(null);
 });
-it("preserves legacy stadium and Tool capacity plus filters both beneficiary boards", () => {
+it("evaluates stadium and Tool capacity plus filters both beneficiary boards", () => {
   const { s, a, A, B, setStadium } = fixture();
-  A.abilities.push(slot("expand", { mechanic: "expand_tools" }));
+  A.abilities.push(
+    slot("expand", { staticModifiers: [{ kind: "tool_limit", scope: "self", limit: 4 }] }),
+  );
   expect(queryStaticToolLimits(s, a)).toEqual([4]);
   expect(queryEffectiveToolLimit(s, a)).toBe(4);
-  setStadium({ stadiumRule: "shrink" });
+  setStadium({ staticModifiers: [{ kind: "bench_limit", scope: "both_boards", limit: 4 }] });
   expect(queryStaticBenchLimits(s, "B")).toEqual([4]);
   expect(queryEffectiveBenchLimit(s, "A")).toBe(4);
-  expect(compileLegacyStadiumModifiers(s.config.content.definitions.Stadium!)).toEqual([
-    { kind: "bench_limit", scope: "both_boards", limit: 4 },
-  ]);
-  setStadium({ stadiumRule: "expand" });
+  setStadium({
+    staticModifiers: [
+      {
+        kind: "bench_limit",
+        scope: "both_boards",
+        limit: 8,
+        requiresOwnBoardMatch: trait("tera"),
+      },
+    ],
+  });
   B.ruleTags = ["tera"];
   expect(queryEffectiveBenchLimit(s, "A")).toBe(5);
   expect(queryEffectiveBenchLimit(s, "B")).toBe(8);
@@ -298,7 +377,7 @@ it("new query-time negative max_hp affects the same HP query and embrace's stric
   expect(embrace(s, "A").some((x) => x.target === 0)).toBe(false);
   expect(s.modifiers).toEqual([]);
 });
-it("authored predicates, non-stacking, suppression and legacy+new declarations compose without persisting modifiers", () => {
+it("authored predicates, non-stacking, suppression and multiple static modifiers compose without persisting modifiers", () => {
   const { s, a, b, A, AB, B, bindTool, bindEnergy, setStadium } = fixture();
   const boost: StaticModifierSpec = {
     kind: "damage_out",
@@ -307,12 +386,17 @@ it("authored predicates, non-stacking, suppression and legacy+new declarations c
     defender: { kind: "all", predicates: [{ kind: "attribute", value: 4 }, trait("ex")] },
     nonStacking: true,
   };
-  const ability = slot("boost", {
-    staticModifiers: [boost],
-    damageAura: { attribute: 5, amount: 10 },
-  });
-  A.abilities.push(ability);
-  AB.abilities.push(ability);
+  const aura: StaticModifierSpec = {
+    kind: "damage_out",
+    scope: "own_board",
+    amount: 10,
+    attacker: { kind: "attribute", value: 5 },
+    opponentActiveOnly: true,
+  };
+  const ability = slot("boost", { staticModifiers: [boost] });
+  const auraSlot = slot("aura", { staticModifiers: [aura] });
+  A.abilities.push(ability, auraSlot);
+  AB.abilities.push(ability, auraSlot);
   B.abilities.push(
     slot("defense", {
       staticModifiers: [

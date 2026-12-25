@@ -35,7 +35,35 @@
           {
             "id": "F0134",
             "name": "斗争本能",
-            "reduceColorlessByOpponentV": true
+            "staticModifiers": [
+              {
+                "kind": "reduce_colorless_cost",
+                "scope": "self",
+                "by": "opponent_board_matching",
+                "match": {
+                  "kind": "any",
+                  "predicates": [
+                    {
+                      "kind": "hasTrait",
+                      "value": "V"
+                    },
+                    {
+                      "kind": "hasTrait",
+                      "value": "VSTAR"
+                    },
+                    {
+                      "kind": "hasTrait",
+                      "value": "VMAX"
+                    },
+                    {
+                      "kind": "hasTrait",
+                      "value": "V-UNION"
+                    }
+                  ]
+                },
+                "nonStacking": true
+              }
+            ]
           }
         ],
         "attacks": [

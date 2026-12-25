@@ -35,11 +35,19 @@
           {
             "id": "F0394",
             "name": "妖精领域",
-            "weaknessOverride": {
-              "targetAttribute": 10,
-              "attribute": 5,
-              "factor": 2
-            }
+            "staticModifiers": [
+              {
+                "kind": "override_weakness",
+                "scope": "opponent_board",
+                "target": {
+                  "kind": "attribute",
+                  "value": 10
+                },
+                "attribute": 5,
+                "factor": 2,
+                "blockedByAbilityProtection": true
+              }
+            ]
           }
         ],
         "attacks": [
@@ -48,9 +56,13 @@
             "name": "满月回旋曲",
             "cost": [5, 11],
             "damage": 20,
-            "damageBonus": {
-              "kind": "both_benches",
-              "per": 20
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 20,
+              "expr": {
+                "kind": "bench_count",
+                "scope": "both"
+              }
             }
           }
         ]

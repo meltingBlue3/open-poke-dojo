@@ -349,7 +349,6 @@ export abstract class AttachmentMutation extends BoardMutation {
         // A new reduction after a neutral Stadium starts with its own owner.
         const outgoing = definition(s, s.stadium.card);
         if (
-          outgoing.stadiumRule === "expand" ||
           outgoing.staticModifiers?.some(
             (m) => m.kind === "bench_limit" && m.limit > s.config.rules.benchSize,
           )

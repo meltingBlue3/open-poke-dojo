@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { buildPackage, readPackage, canonicalBytes } from "../src/index.js";
 import { parseDeckList } from "../src/client.js";
@@ -92,12 +92,38 @@ test("invalid declarations, references and unhandled effects fail the build", ()
 test("a prize-based discount references a native attack of this form", () => {
   const input = source();
   const mon = input.revisions[1].definition;
-  mon.abilities.push({ id: "discount", name: "减费", reduceColorlessByOpponentPrizes: "unknown" });
+  mon.abilities.push({
+    id: "discount",
+    name: "减费",
+    staticModifiers: [
+      {
+        kind: "reduce_colorless_cost",
+        scope: "self",
+        attackId: "unknown",
+        by: "opponent_taken_prizes",
+        nonStacking: true,
+      },
+    ],
+  });
   expect(() => buildPackage(input, sha)).toThrow(/INVALID_RULE/);
-  mon.abilities[0].reduceColorlessByOpponentPrizes = mon.attacks[0].id;
+  mon.abilities[0].staticModifiers[0].attackId = mon.attacks[0].id;
   expect(
     readPackage(buildPackage(input, sha), sha).profiles.standard!.content.definitions.eevee,
   ).toBeDefined();
+});
+
+test("all frozen schemaVersion 2 packages load via boundary normalization without altering bytes", () => {
+  const dir = new URL("../../../content/packages/", import.meta.url);
+  const files = readdirSync(dir).filter((f) => f.endsWith(".json"));
+  expect(files).toHaveLength(9);
+  for (const file of files) {
+    const bytes = readFileSync(new URL(file, dir));
+    const raw = JSON.parse(bytes.toString("utf8"));
+    expect(raw.schemaVersion).toBe(2);
+    const loaded = readPackage(bytes, sha);
+    expect(loaded.sha256).toBe(raw.sha256);
+    expect(loaded.formats.length).toBeGreaterThan(0);
+  }
 });
 
 test("active effects require a supported trigger, explicit usage and bounded work without nested costs", () => {
@@ -213,7 +239,7 @@ test("a rehashed file cannot bypass rule checks and printing a grant needs no se
   expect(pkg.profiles.standard!.catalog[881]!.abilitiesSummary.map((x) => x.id)).toEqual(["power"]);
   expect(pkg.profiles.standard!.catalog[881]!.attacksSummary.map((x) => x.id)).toEqual(["bonus"]);
   tool.grantedAttacks[0].id = "power";
-  const body = { ...input, schemaVersion: 2 };
+  const body = { ...input, schemaVersion: 3 };
   const bad = canonicalBytes({ ...body, sha256: sha(canonicalBytes(body)) });
   expect(() => readPackage(bad, sha)).toThrow(/INVALID_RULE/);
   expect(() => buildPackage(input, sha)).toThrow(/INVALID_RULE/);

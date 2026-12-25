@@ -48,10 +48,19 @@
             "name": "力量压制",
             "cost": [5, 11],
             "damage": 80,
-            "damageBonus": {
-              "kind": "extra_energy",
-              "units": 2,
-              "damage": 80
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "gte",
+                "expr": {
+                  "kind": "surplus_energy"
+                },
+                "min": 2
+              },
+              "then": {
+                "kind": "const",
+                "value": 80
+              }
             }
           }
         ]

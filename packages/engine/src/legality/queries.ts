@@ -333,10 +333,7 @@ function attackAndRetreat({ s, seat, actions, p, active }: Query) {
   );
   const lock = queryAttackRestrictions(s, active),
     condition = active.conditions.exclusive;
-  const immobilized =
-    condition?.kind === "sleep" ||
-    condition?.kind === "paralysis" ||
-    active.statuses.some((x) => x === "sleep" || x === "paralysis");
+  const immobilized = condition?.kind === "sleep" || condition?.kind === "paralysis";
   if (!immobilized) {
     for (const attack of moves(s)) actions.push({ kind: "attack", attack });
   } else if (

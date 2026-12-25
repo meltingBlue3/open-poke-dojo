@@ -25,7 +25,13 @@
         "subtype": "pokemon_tool",
         "requires": "none",
         "effect": [],
-        "retreatReduction": 2
+        "staticModifiers": [
+          {
+            "kind": "retreat_delta",
+            "scope": "self",
+            "delta": -2
+          }
+        ]
       }
     }
   ]

@@ -18,8 +18,14 @@
         "subtype": "pokemon_tool",
         "requires": "none",
         "effect": [],
-        "retreatReduction": 1,
-        "retreatWhileImmobilized": true
+        "retreatWhileImmobilized": true,
+        "staticModifiers": [
+          {
+            "kind": "retreat_delta",
+            "scope": "self",
+            "delta": -1
+          }
+        ]
       }
     }
   ]

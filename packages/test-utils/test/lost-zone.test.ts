@@ -89,7 +89,11 @@ it("gates a continuous cost waiver, Item and attack independently by their contr
       { id: "gate", name: "二", cost: [], damage: 0, minLostZone: 10 },
     ];
     mon.abilities = [
-      { id: "waive" as AbilitySlotId, name: "减费", waiveAttackCost: { minLostZone: 4 } },
+      {
+        id: "waive" as AbilitySlotId,
+        name: "减费",
+        staticModifiers: [{ kind: "waive_attack_cost", scope: "self", minLostZone: 4 }],
+      },
     ];
     item.minLostZone = 7;
     return actions(cycle(select(use(opening(c)), 0)))

@@ -1,4 +1,4 @@
-import { other, type AttackSlotDefinition, type RuleTag, type SeatId } from "./content.js";
+import { other, type AttackSlotDefinition, type SeatId } from "./content.js";
 import type { EnergyAttributeCode as Energy } from "./identity.js";
 import type { MatchState, InPlayEntityRecord } from "../state/model.js";
 import { board, definition, pokemon, remainingPrizes } from "../state/board.js";
@@ -222,91 +222,6 @@ export function evaluateValueExpr(s: MatchState, ctx: ValueContext, expr: ValueE
   }
 }
 
-/** Legacy data shape, retained for existing content. */
-export type LegacyDamageBonus =
-  | { kind: "self_energy" | "own_board_energy"; attribute: Energy; per: number }
-  | { kind: "opponent_taken_prizes"; per: number }
-  | { kind: "opponent_trait"; trait: RuleTag; damage: number }
-  | { kind: "own_stadium"; damage: number }
-  | { kind: "own_attached_named"; name: string; per: number }
-  | {
-      kind:
-        | "self_counters"
-        | "both_benches"
-        | "opponent_bench"
-        | "opponent_energy"
-        | "both_active_energy";
-      per: number;
-    }
-  | { kind: "opponent_hand_trainers"; per: number }
-  | { kind: "extra_energy"; units: number; damage: number };
-
-const constant = (value: number): ValueExpr => ({ kind: "const", value });
-const per = (factor: number, expr: ValueExpr): ValueExpr => ({ kind: "mul", factor, expr });
-const when = (cond: ValueCondition, value: number): ValueExpr => ({
-  kind: "if",
-  cond,
-  then: constant(value),
-});
-
-function compileBonus(bonus: LegacyDamageBonus): ValueExpr {
-  switch (bonus.kind) {
-    case "own_attached_named":
-      return per(bonus.per, {
-        kind: "attached_energy_cards",
-        scope: "own_board",
-        name: bonus.name,
-      });
-    case "own_board_energy":
-    case "self_energy":
-      return per(bonus.per, {
-        kind: "attached_energy_units",
-        scope: bonus.kind === "self_energy" ? "self" : "own_board",
-        attribute: bonus.attribute,
-      });
-    case "opponent_energy":
-      return per(bonus.per, { kind: "attached_energy_units", scope: "opponent_active" });
-    case "both_active_energy":
-      return per(bonus.per, { kind: "attached_energy_units", scope: "both_active" });
-    case "opponent_taken_prizes":
-      return per(bonus.per, { kind: "taken_prizes", scope: "opponent" });
-    case "opponent_trait":
-      return when(
-        { kind: "opponent_active_matches", predicate: { kind: "hasTrait", value: bonus.trait } },
-        bonus.damage,
-      );
-    case "own_stadium":
-      return when({ kind: "own_stadium" }, bonus.damage);
-    case "self_counters":
-      return per(bonus.per, { kind: "damage_counters", scope: "self" });
-    case "opponent_bench":
-    case "both_benches":
-      return per(bonus.per, {
-        kind: "bench_count",
-        scope: bonus.kind === "opponent_bench" ? "opponent" : "both",
-      });
-    case "opponent_hand_trainers":
-      return per(bonus.per, {
-        kind: "hand_cards",
-        scope: "opponent",
-        predicate: { kind: "category", value: "trainer" },
-      });
-    case "extra_energy":
-      return when(
-        { kind: "gte", expr: { kind: "surplus_energy" }, min: bonus.units },
-        bonus.damage,
-      );
-  }
-}
-
-/** Unlike a directly authored damageExpr (a delta), this evaluates to the full legacy base damage. */
-export function compileLegacyDamageBonus(
-  baseDamage: number,
-  bonus: NonNullable<AttackSlotDefinition["damageBonus"]>,
-): ValueExpr {
-  return { kind: "add", terms: [constant(baseDamage), compileBonus(bonus)] };
-}
-
 function readsOpponentHand(expr: ValueExpr): boolean {
   switch (expr.kind) {
     case "hand_cards":
@@ -337,7 +252,6 @@ function readsOpponentHand(expr: ValueExpr): boolean {
 
 export function needsOpponentHandInspection(move: AttackSlotDefinition): boolean {
   return (
-    move.damageBonus?.kind === "opponent_hand_trainers" ||
     (!!move.damageExpr && readsOpponentHand(move.damageExpr)) ||
     (typeof move.coinDamage?.count === "object" && readsOpponentHand(move.coinDamage.count))
   );

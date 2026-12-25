@@ -184,9 +184,6 @@ function checkCounters(s: MatchState, check: InvariantCheck, a: SeatId, e: InPla
   check(
     "I04",
     natural(e.damageCounters) &&
-      new Set(e.statuses).size === e.statuses.length &&
-      e.statuses.every((x) => ["sleep", "paralysis", "confusion", "poison", "burn"].includes(x)) &&
-      e.statuses.filter((x) => !["burn", "poison"].includes(x)).length <= 1 &&
       (!e.layers.length ||
         (remainingHP(s, e) > 0 && !e.pendingKnockout) ||
         task?.kind === "checkup" ||

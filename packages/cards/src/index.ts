@@ -5,6 +5,7 @@ export { expandDeck, validDraft, type DeckCardEntry, type PresetDeck } from "./d
 export * from "./test-hand.js";
 export * from "./package/codec.js";
 export * from "./package/content.js";
-export type { ResolvedProfile } from "./package/profile.js";
+export { normalizePackageV2ToV3 } from "./package/legacy-v2.js";
+export type { PackageBody, ResolvedProfile } from "./package/profile.js";
 export { source as packageBodySchema } from "./package/profile.js";
 export { cardPredicate, valueExpr, staticModifier, effectNode } from "./package/definition.js";

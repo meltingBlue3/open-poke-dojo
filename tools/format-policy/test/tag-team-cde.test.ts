@@ -5,11 +5,42 @@ import { compileEligibility, policySchema, printSchema, type PrintFacts } from "
 
 const root = resolve(import.meta.dirname, "../../..");
 const read = (path: string) => JSON.parse(readFileSync(resolve(root, path), "utf8"));
+type SourceMap = Record<string, { uri: string; revision: string; locator?: string }>;
+function expandCitation(raw: unknown, sources: SourceMap) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return raw;
+  const c = raw as Record<string, unknown>;
+  if (typeof c.source !== "string") return raw;
+  const s = sources[c.source]!;
+  return { uri: s.uri, revision: s.revision, locator: (c.locator as string) ?? s.locator! };
+}
+function expandFacts(
+  rows: { printId: number; facts: Record<string, unknown> }[],
+  sources: SourceMap,
+) {
+  return rows.map((row) => {
+    const f = { ...row.facts };
+    if (Array.isArray(f.evidence)) f.evidence = f.evidence.map((e) => expandCitation(e, sources));
+    if (f.release && typeof f.release === "object") {
+      const rel = { ...(f.release as Record<string, unknown>) };
+      if (rel.evidence) rel.evidence = expandCitation(rel.evidence, sources);
+      f.release = rel;
+    }
+    if (f.practiceProduct && typeof f.practiceProduct === "object") {
+      const prod = { ...(f.practiceProduct as Record<string, unknown>) };
+      if (Array.isArray(prod.evidence))
+        prod.evidence = prod.evidence.map((e) => expandCitation(e, sources));
+      f.practiceProduct = prod;
+    }
+    return { ...row, facts: f };
+  });
+}
 const real = () => {
   const [policy] = policySchema.array().parse(read("content/source/eligibility/policies.json"));
-  const rows: { printId: number; facts: PrintFacts }[] = read(
-    "content/source/eligibility/facts.json",
-  );
+  const sources: SourceMap = read("content/source/eligibility/sources.json");
+  const rows = expandFacts(read("content/source/eligibility/facts.json"), sources) as unknown as {
+    printId: number;
+    facts: PrintFacts;
+  }[];
   // Keep this test fixed to the original C/D/E publication cohort, even as
   // the shared source-fact catalogue grows for independent historical dates.
   const artifact = read("content/packages/cn-multi-7.3-c.json");

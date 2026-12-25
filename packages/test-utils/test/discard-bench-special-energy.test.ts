@@ -241,7 +241,20 @@ it("Colorless weakness removal applies to both sides without affecting other att
   const off = lookup(c.content, 31002);
   if (d.category !== "pokemon" || both.category !== "pokemon" || off.category !== "pokemon")
     throw Error("bad sample");
-  d.abilities = [{ id: slot, name: "weakness removal", removeWeaknessForAttribute: 11 }];
+  d.abilities = [
+    {
+      id: slot,
+      name: "weakness removal",
+      staticModifiers: [
+        {
+          kind: "remove_weakness",
+          scope: "both_boards",
+          target: { kind: "attribute", value: 11 },
+          blockedByAbilityProtection: true,
+        },
+      ],
+    },
+  ];
   both.attribute = 11;
   both.weakness = { attribute: 4, factor: 2 };
   off.attribute = 5;

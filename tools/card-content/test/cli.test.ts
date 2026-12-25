@@ -3,6 +3,8 @@ import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, test } from "vitest";
+import { readPackage } from "@open-poke-dojo/cards";
+import { sha256 } from "../src/hash.js";
 import { runContentCli } from "./process.js";
 import { writeApprovedFixture } from "./membership-fixture.js";
 
@@ -16,8 +18,12 @@ test("one deterministic Git artifact, check digest and refuse accidental replace
     const first = await runContentCli(cwd, ...args);
     expect(first.status, first.stderr).toBe(0);
     const bytes = readFileSync(join(cwd, "pkg.json"), "utf8");
-    expect(bytes).toBe(readFileSync(sample, "utf8"));
+    const built = readPackage(Buffer.from(bytes, "utf8"), sha256);
+    const frozenSample = readPackage(readFileSync(sample), sha256);
+    expect(built.profiles.standard!.content).toEqual(frozenSample.profiles.standard!.content);
+    expect(built.presets).toEqual(frozenSample.presets);
     const pkg = JSON.parse(bytes);
+    expect(pkg.schemaVersion).toBe(3);
     expect(JSON.parse(first.stdout)).toEqual({ version: "sample-1", sha256: pkg.sha256 });
     expect(await runContentCli(cwd, ...args)).toEqual(first);
     expect(await runContentCli(cwd, "check", "--input", "pkg.json")).toEqual(first);
@@ -67,7 +73,10 @@ test("builds one file per gameplay card without a second card index", async () =
     expect(refresh.status, refresh.stderr).toBe(0);
     const result = await build();
     expect(result.status, result.stderr).toBe(0);
-    expect(readFileSync(join(cwd, "pkg.json"), "utf8")).toBe(readFileSync(sample, "utf8"));
+    const built = readPackage(readFileSync(join(cwd, "pkg.json")), sha256);
+    const frozenSample = readPackage(readFileSync(sample), sha256);
+    expect(built.profiles.standard!.content).toEqual(frozenSample.profiles.standard!.content);
+    expect(built.presets).toEqual(frozenSample.presets);
     write("release.json", { version, prints });
     expect((await build()).stderr).toContain("prints");
   } finally {

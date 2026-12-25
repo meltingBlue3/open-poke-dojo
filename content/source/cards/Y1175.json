@@ -18,7 +18,13 @@
         "subtype": "stadium",
         "requires": "none",
         "effect": [],
-        "stadiumRule": "shrink"
+        "staticModifiers": [
+          {
+            "kind": "bench_limit",
+            "scope": "both_boards",
+            "limit": 4
+          }
+        ]
       }
     }
   ]

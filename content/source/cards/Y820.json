@@ -63,9 +63,13 @@
             "name": "怒火中烧",
             "cost": [7, 7, 11],
             "damage": 20,
-            "damageBonus": {
-              "kind": "opponent_taken_prizes",
-              "per": 50
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 50,
+              "expr": {
+                "kind": "taken_prizes",
+                "scope": "opponent"
+              }
             }
           }
         ]

@@ -44,7 +44,7 @@ const aim: AttackSlotDefinition = {
   cost: [1, 1, 1, 1],
   damage: 10,
   damageTarget: "any_opponent",
-  damageBonus: { kind: "both_benches", per: 20 },
+  damageExpr: { kind: "mul", factor: 20, expr: { kind: "bench_count", scope: "both" } },
   a5Effect: [{ kind: "draw_cards", count: 1 }],
 };
 const copy: AttackSlotDefinition = {

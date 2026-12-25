@@ -58,9 +58,13 @@
             "name": "活力啃咬",
             "cost": [8, 11],
             "damage": 10,
-            "damageBonus": {
-              "kind": "opponent_bench",
-              "per": 30
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 30,
+              "expr": {
+                "kind": "bench_count",
+                "scope": "opponent"
+              }
             }
           },
           {

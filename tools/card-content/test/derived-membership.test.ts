@@ -2,10 +2,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, test } from "vitest";
-import { buildPackage } from "@open-poke-dojo/cards";
+import { buildPackage, readPackage } from "@open-poke-dojo/cards";
 import { sha256 } from "../src/hash.js";
 import { deriveMembership } from "../src/membership.js";
-import { authoringSchema, type Authoring } from "../src/membership-schema.js";
+import { authoringSchema, revisionSchema, type Authoring } from "../src/membership-schema.js";
 import { writeApprovedFixture } from "./membership-fixture.js";
 import { runContentCli } from "./process.js";
 
@@ -253,7 +253,7 @@ test("production compilation preserves the historical artifact byte for byte and
     const previous = JSON.parse(frozen.toString("utf8")) as PackageBody;
     const current = JSON.parse(readFileSync(join(dir, "pkg.json"), "utf8")) as PackageBody;
     // The source-only release may grow. Rebuild its historical projection from
-    // current records and compare the entire original canonical artifact.
+    // current records and verify semantic equivalence with the frozen v2 artifact.
     const historical = {
       version: previous.version,
       prints: current.prints.filter((p) => previous.prints.some((q) => q.printId === p.printId)),
@@ -263,7 +263,15 @@ test("production compilation preserves the historical artifact byte for byte and
       formats: current.formats.filter((f) => previous.formats.some((q) => q.id === f.id)),
       presets: current.presets.filter((p) => previous.presets.some((q) => q.id === p.id)),
     };
-    expect(Buffer.from(buildPackage(historical, sha256))).toEqual(frozen);
+    const rebuilt = readPackage(buildPackage(historical, sha256), sha256);
+    const loadedFrozen = readPackage(frozen, sha256);
+    expect(rebuilt.formats).toEqual(loadedFrozen.formats);
+    expect(rebuilt.presets).toEqual(loadedFrozen.presets);
+    for (const format of loadedFrozen.formats) {
+      expect(rebuilt.profiles[format]!.content).toEqual(loadedFrozen.profiles[format]!.content);
+      expect(rebuilt.profiles[format]!.rules).toEqual(loadedFrozen.profiles[format]!.rules);
+      expect(rebuilt.profiles[format]!.catalog).toEqual(loadedFrozen.profiles[format]!.catalog);
+    }
     const a = await runContentCli(dir, "membership", "--input", input);
     expect(a.status, a.stderr).toBe(0);
     const filtered = await runContentCli(
@@ -310,7 +318,7 @@ test("multiple registered revisions require a reviewed override in each admittin
     const x = sample();
     const old = x.revisions.find((r) => r.definition.gameplayId === "ball")!;
     old.face = { text: "old face" };
-    const next = authoringSchema.shape.revisions.element.parse({
+    const next = revisionSchema.parse({
       definition: { ...old.definition, definitionId: "ball.new", name: "新版高级球" },
       face: { text: "new face" },
     });
