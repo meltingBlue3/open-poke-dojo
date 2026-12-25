@@ -48,6 +48,7 @@ export function collectDefinitionBehaviors(def: CardDefinition): {
 
   function scan(card: CardDefinition) {
     if (card.grant) ability(card.grant);
+    effects(card.onActiveAttackDamage);
     if (card.category === "pokemon") card.abilities.forEach(ability);
     if (card.category === "trainer") effects(card.effect);
     const attacks = [

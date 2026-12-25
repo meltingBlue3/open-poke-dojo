@@ -25,6 +25,7 @@ const base = {
   staticModifiers,
   gameplayId: identifier,
   definitionId: identifier,
+  discardRecovery: z.strictObject({ discardCost: count.max(60), excludeSameName: flag }).optional(),
   name,
   ruleTags: tag.array().optional(),
   hasRuleBox: flag,
@@ -53,6 +54,7 @@ const base = {
   setup: z.enum(["second", "active", "ban", "optional"]).optional(),
   prizeEffect: z.enum(["bonus", "coin", "dream"]).optional(),
   survivalTool: flag,
+  onActiveAttackDamage: effects(1).optional(),
   boomerang: flag,
   forest: flag,
   burnLock: flag,
@@ -99,26 +101,34 @@ const pokemon = z.strictObject({
   attacks: attack.array(),
   abilities: ability.array(),
 });
-export const definition = z.discriminatedUnion("category", [
-  pokemon,
-  z.strictObject({
-    ...base,
-    category: z.literal("trainer"),
-    asPokemon: pokemon.optional(),
-    subtype: z.enum(["item", "supporter", "pokemon_tool", "stadium"]),
-    requires: z.enum(TRAINER_REQUIREMENTS),
-    immuneToHandTrainerEffects: flag,
-    pairPlayCount: z.literal(2).optional(),
-    firstTurnOnly: flag,
-    maxOpponentPrizes: count.max(6).optional(),
-    requiresMoreRemainingPrizes: flag,
-    minLostZone: count.max(60).optional(),
-    effect: effects(),
-  }),
-  z.strictObject({
-    ...base,
-    category: z.literal("energy"),
-    basic: z.boolean(),
-    provides: energy.array().min(1).optional(),
-  }),
-]) as unknown as z.ZodType<CardDefinition>;
+export const definition = z
+  .discriminatedUnion("category", [
+    pokemon,
+    z.strictObject({
+      ...base,
+      category: z.literal("trainer"),
+      asPokemon: pokemon.optional(),
+      subtype: z.enum(["item", "supporter", "pokemon_tool", "stadium"]),
+      requires: z.enum(TRAINER_REQUIREMENTS),
+      immuneToHandTrainerEffects: flag,
+      pairPlayCount: z.literal(2).optional(),
+      firstTurnOnly: flag,
+      maxOpponentPrizes: count.max(6).optional(),
+      requiresMoreRemainingPrizes: flag,
+      minLostZone: count.max(60).optional(),
+      effect: effects(),
+    }),
+    z.strictObject({
+      ...base,
+      category: z.literal("energy"),
+      basic: z.boolean(),
+      provides: energy.array().min(1).optional(),
+    }),
+  ])
+  .refine(
+    (card) =>
+      !card.onActiveAttackDamage ||
+      (card.category === "trainer" && card.subtype === "pokemon_tool") ||
+      card.asAttachment === "pokemon_tool",
+    "Attack damage response requires a Pokemon Tool",
+  ) as unknown as z.ZodType<CardDefinition>;

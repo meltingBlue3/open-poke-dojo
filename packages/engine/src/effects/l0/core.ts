@@ -107,6 +107,11 @@ export function initial(config: MatchConfig): MatchState {
 export abstract class MutationCore {
   constructor(readonly s: MatchState) {}
 
+  /** Effects act for their frame's controller; the turn owner is never reassigned. */
+  protected get effectSeat() {
+    return this.s.stack.at(-1)?.controller ?? this.s.current;
+  }
+
   window(window: Window) {
     const s = this.s;
     s.window = window;
@@ -173,17 +178,19 @@ export abstract class MutationCore {
     returnTarget: ResolutionFrame["returnTarget"],
     iterationTarget?: InPlayEntityId,
     remainingIterationTargets?: InPlayEntityId[],
+    controllerOverride?: SeatId,
   ) {
     const s = this.s,
       parent = s.stack.at(-1),
-      rootActionId = parent?.rootActionId ?? "root-" + (s.commitVersion + 1);
+      rootActionId = parent?.rootActionId ?? "root-" + (s.commitVersion + 1),
+      controller = controllerOverride ?? parent?.controller ?? s.current;
     s.stack.push({
       frameId: parent ? parent.frameId + "." + parent.stepIndex : rootActionId,
       rootActionId,
       parentFrameId: parent?.frameId ?? null,
       sourceCards,
-      controller: s.current,
-      actor: s.current,
+      controller,
+      actor: controller,
       window: s.window,
       nodes: clone(nodes),
       stepIndex: 0,
@@ -253,20 +260,22 @@ export abstract class MutationCore {
     return adopted;
   }
 
-  beginCoins(n: Extract<EffectNode, { kind: "coins" }>) {
+  beginCoins(n: Extract<EffectNode, { kind: "coins" }>, untilTails = false) {
     const groups = this.s.progress.coins;
     groups.push({
-      source: this.s.window.startsWith("A")
-        ? "attack"
-        : this.s.window === "C"
-          ? "checkup"
-          : "trainer",
+      source:
+        this.s.window.startsWith("A") && this.s.window !== "A6"
+          ? "attack"
+          : this.s.window === "C"
+            ? "checkup"
+            : "trainer",
       groupId: "group-" + groups.length,
       count: n.count,
+      ...(untilTails ? { untilTails: true } : {}),
       ...(n.offerAfter ? { offerAfter: n.offerAfter } : {}),
       rounds: [{ flips: [], invalidated: false }],
       activeRoundIndex: 0,
-      ...(this.s.window !== "C" &&
+      ...(!["C", "A6"].includes(this.s.window) &&
       (n.designated !== undefined || this.s.progress.designated !== undefined)
         ? {
             designation: n.designated ?? this.s.progress.designated!,
@@ -275,7 +284,7 @@ export abstract class MutationCore {
         : {}),
       ...(n.forced === undefined ? {} : { forcedOutcome: n.forced }),
     });
-    delete this.s.progress.designated;
+    if (this.s.window !== "A6") delete this.s.progress.designated;
   }
 
   coins(reroll = false) {
@@ -294,7 +303,7 @@ export abstract class MutationCore {
       }
     }
     const round = g.rounds[g.activeRoundIndex]!;
-    while (round.flips.length < g.count) {
+    while (g.untilTails ? round.flips.at(-1)?.adopted !== false : round.flips.length < g.count) {
       this.appendGroupFlip(g, round);
       if (!g.rerollPrompted && round.flips.length === g.offerAfter && eligible) break;
     }
@@ -308,7 +317,7 @@ export abstract class MutationCore {
       s.stack.at(-1)?.sourceCards[0] ?? (g.source === "attack" && active ? top(active) : undefined);
     s.events.push({
       type: "coinFlipped",
-      seat: s.current,
+      seat: this.effectSeat,
       flips: round.flips.map((f) => f.adopted),
       ...(source ? { source } : {}),
     });
@@ -332,7 +341,11 @@ export abstract class MutationCore {
   forced() {
     const s = this.s,
       t = s.progress.locks.tails;
-    if (s.window === "C" || t?.seat !== s.current || s.players[s.current].personalTurns !== t.turn)
+    if (
+      s.window === "C" ||
+      t?.seat !== this.effectSeat ||
+      s.players[this.effectSeat].personalTurns !== t.turn
+    )
       return false;
     delete s.progress.locks.tails;
     return true;
@@ -369,6 +382,8 @@ export abstract class MutationCore {
     this.s.progress.task = task;
     if (task.kind === "rps") this.ask("rps", ["A", "B"]);
     else if (task.kind === "damage_target") this.ask("select_target", [this.s.current]);
+    else if (task.kind === "damage_response_order")
+      this.ask("choose_order", [other(this.s.current)]);
     else this.ask("resolve", [actor(this.s, task)]);
   }
 

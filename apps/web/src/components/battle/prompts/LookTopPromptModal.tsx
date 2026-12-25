@@ -34,12 +34,8 @@ export function LookTopPromptModal({
   const minReq = prompt.exact ?? prompt.min ?? 0;
   const maxAllowed = prompt.exact ?? prompt.max;
   const validCount = selectedStrings.length >= minReq && selectedStrings.length <= maxAllowed;
-  const remainder =
-    prompt.filterDesc === "look_lost"
-      ? "放入放逐区"
-      : prompt.filterDesc === "look_discard"
-        ? "放入弃牌区"
-        : "放回牌库底";
+  const remainder = destinationLabel(prompt.filterDesc);
+  const chooseDiscard = prompt.filterDesc === "look_choose_discard_draw";
   const extra = candidates.length > maxAllowed;
   const legalSet = new Set(prompt.options.map(String));
 
@@ -72,13 +68,15 @@ export function LookTopPromptModal({
           {peekButton}
         </div>
         <p className="prompt-subtitle">
-          选择 {maxAllowed} 张加入手牌{extra && `，其余${remainder}`}
+          {chooseDiscard
+            ? "查看后选择加入手牌，或弃置并补抽 1 张。"
+            : `选择 ${maxAllowed} 张加入手牌${extra ? `，其余${remainder}` : ""}`}
         </p>
         <div className={`look-top-row ${isMobile ? "mobile" : ""}`.trim()}>
           {candidates.map((cand) => {
             const card = cand.print !== null ? catalog[cand.print] : undefined;
             const picked = selectedStrings.includes(cand.searchRef);
-            const otherPicked = validCount && !picked;
+            const otherPicked = !chooseDiscard && validCount && !picked;
             const legal = legalSet.has(cand.searchRef);
             return (
               <div key={cand.searchRef} className="look-top-item">
@@ -122,18 +120,80 @@ export function LookTopPromptModal({
             );
           })}
         </div>
+        <LookTopActions
+          {...{
+            chooseDiscard,
+            validCount,
+            candidates,
+            selectedStrings,
+            maxAllowed,
+            extra,
+            remainder,
+            onSubmitDecision,
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function destinationLabel(filterDesc: string | undefined) {
+  if (filterDesc === "look_lost") return "放入放逐区";
+  if (filterDesc === "look_discard") return "放入弃牌区";
+  return "放回牌库底";
+}
+
+function LookTopActions({
+  chooseDiscard,
+  validCount,
+  candidates,
+  selectedStrings,
+  maxAllowed,
+  extra,
+  remainder,
+  onSubmitDecision,
+}: Pick<LookTopPromptModalProps, "candidates" | "selectedStrings" | "onSubmitDecision"> & {
+  chooseDiscard: boolean;
+  validCount: boolean;
+  maxAllowed: number;
+  extra: boolean;
+  remainder: string;
+}) {
+  if (chooseDiscard)
+    return (
+      <div>
         <button
           type="button"
           data-testid="look-top-confirm-btn"
-          disabled={!validCount}
-          onClick={() => onSubmitDecision({ kind: "select_cards", cards: selectedStrings })}
+          disabled={!candidates.length}
           className="prompt-primary-btn full"
+          onClick={() =>
+            onSubmitDecision({ kind: "select_cards", cards: [candidates[0]!.searchRef] })
+          }
         >
-          {validCount
-            ? "确认加入手牌" + (extra ? `（其余${remainder}）` : "")
-            : `已选 ${selectedStrings.length}/${maxAllowed} 张`}
+          加入手牌
+        </button>
+        <button
+          type="button"
+          data-testid="look-top-discard-draw-btn"
+          className="prompt-primary-btn full"
+          onClick={() => onSubmitDecision({ kind: "select_cards", cards: [] })}
+        >
+          弃置并补抽 1 张
         </button>
       </div>
-    </div>
+    );
+  return (
+    <button
+      type="button"
+      data-testid="look-top-confirm-btn"
+      disabled={!validCount}
+      onClick={() => onSubmitDecision({ kind: "select_cards", cards: selectedStrings })}
+      className="prompt-primary-btn full"
+    >
+      {validCount
+        ? "确认加入手牌" + (extra ? `（其余${remainder}）` : "")
+        : `已选 ${selectedStrings.length}/${maxAllowed} 张`}
+    </button>
   );
 }

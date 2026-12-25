@@ -53,6 +53,7 @@ export type EffectNode =
       mode: "reveal_prize" | "discard_hand_energy" | "lost_board_energy";
       attribute: EnergyAttributeCode;
     }
+  | { kind: "discard_recovery" }
   | { kind: "discard_prize_attach_energy" }
   | { kind: "discard_all_self_energy" }
   | { kind: "heal_bench"; count: number }
@@ -81,6 +82,7 @@ export type EffectNode =
     }
   | { kind: "discard_bench_to"; side: Side; remaining: number }
   | { kind: "bench_opponent_hand_basics" | "inspect_discard_opponent_supporters" }
+  | { kind: "inspect_discard_opponent_hand"; predicate: CardPredicate; max: number }
   | { kind: "lock_attack" }
   | { kind: "return_pokemon"; excludeVAndGX?: boolean }
   | { kind: "prize_swap"; i: number; j: number }
@@ -131,7 +133,8 @@ export type EffectNode =
     }
   | { kind: "optional"; nodes: EffectNode[]; usageGroup?: string }
   | { kind: "move_basic_energy"; attribute?: EnergyAttributeCode }
-  | { kind: "choose_one" | "choose_order"; branches: EffectNode[][] }
+  | { kind: "choose_one"; branches: EffectNode[][]; onlyAvailable?: boolean }
+  | { kind: "choose_order"; branches: EffectNode[][] }
   | { kind: "repeat"; count: number; nodes: EffectNode[] }
   | { kind: "for_each"; side: Side; nodes: EffectNode[] }
   | { kind: "random_branch"; heads: EffectNode[]; tails: EffectNode[] }
@@ -158,6 +161,7 @@ export type EffectNode =
       filter?: "supporter" | "item" | "trainer";
       predicate?: CardPredicate;
       remainderDestination?: "bottom" | "deck_shuffle" | "lost_zone" | "discard";
+      discardAndDraw?: boolean;
     }
   | { kind: "discard_source" | "shuffle_source" }
   | { kind: "shuffle_opponent_hand_card" }
@@ -168,6 +172,9 @@ export type EffectNode =
       namePrefix?: string;
       distinctAttributes?: boolean;
       lookTop?: number;
+      remainderDestination?: "deck_shuffle";
+      revealTop?: boolean;
+      hostZone?: "board" | "bench";
       toSource?: boolean;
       specialOnly?: boolean;
       anyEnergy?: boolean;
@@ -194,6 +201,7 @@ export type EffectNode =
       allowZero?: boolean;
       upTo?: boolean;
       reveal?: boolean;
+      destination?: "deck_top";
       namePrefix?: string;
       secondPlayersFirstTurnMax?: number;
     } & (
@@ -246,7 +254,9 @@ export type EffectNode =
         | "swap_hand_deck_top";
     }
   | { kind: "shuffle_opponent_hand_cards"; count: number }
-  | { kind: "discard_hand_cards"; count: number; side?: Side }
+  | ({ kind: "discard_hand_cards"; side?: Side } & (
+      { count: number; min?: never; max?: never } | { count?: never; min: number; max: number }
+    ))
   | {
       kind: "switch_active";
       side: Side;
@@ -308,7 +318,7 @@ export interface ResolutionFrame {
   locals: StepResult[];
   costCommitted: boolean;
   disposedSources: { card: CardInstanceId; destination: "discard" | "lost_zone" }[];
-  returnTarget: "M" | "A4" | "A6" | "parent" | "Z" | "checkpoint";
+  returnTarget: "M" | "A4" | "A6" | "A7" | "parent" | "Z" | "checkpoint";
   stepState?: StepState;
   iterationTarget?: InPlayEntityId;
   remainingIterationTargets?: InPlayEntityId[];

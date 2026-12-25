@@ -6,15 +6,15 @@
   "cards": [
     {
       "printId": 13086,
-      "count": 3
+      "count": 2
     },
     {
       "printId": 13090,
-      "count": 3
+      "count": 2
     },
     {
       "printId": 13092,
-      "count": 3
+      "count": 2
     },
     {
       "printId": 13087,
@@ -50,15 +50,15 @@
     },
     {
       "printId": 13115,
-      "count": 4
+      "count": 2
     },
     {
       "printId": 13128,
-      "count": 3
+      "count": 2
     },
     {
       "printId": 13116,
-      "count": 3
+      "count": 2
     },
     {
       "printId": 13124,
@@ -70,14 +70,30 @@
     },
     {
       "printId": 12654,
-      "count": 11
+      "count": 10
     },
     {
       "printId": 12656,
-      "count": 8
+      "count": 7
     },
     {
       "printId": 12652,
+      "count": 3
+    },
+    {
+      "printId": 13117,
+      "count": 3
+    },
+    {
+      "printId": 13118,
+      "count": 1
+    },
+    {
+      "printId": 13125,
+      "count": 2
+    },
+    {
+      "printId": 13126,
       "count": 3
     }
   ]

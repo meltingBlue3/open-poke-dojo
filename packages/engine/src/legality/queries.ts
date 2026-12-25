@@ -1,5 +1,7 @@
+import { discardRecoveryActions } from "../choices/discard-recovery.js";
 import { meetsDeckRequirements } from "./deck-requirements.js";
-import { matchesEnergyHost } from "../domain/predicate.js";
+import { entryChoiceAllowed } from "../choices/branch-availability.js";
+import { deckEnergyAvailable } from "../choices/deck-energy.js";
 import {
   movableBasicEnergy,
   benchMatches,
@@ -92,7 +94,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
     return [];
   const p = s.players[seat],
     active = p.active!,
-    actions: Action[] = [{ kind: "pass" }];
+    actions: Action[] = [{ kind: "pass" }, ...discardRecoveryActions(s, seat)];
   const room = p.bench.length < queryEffectiveBenchLimit(s, seat);
   const hosts = board(p);
   const opponent = s.players[other(seat)];
@@ -144,11 +146,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
       !hosts.some((host) => evolutionFromDeckEligible(s, seat, host, first))
     )
       return false;
-    if (
-      first?.kind === "attach_deck_energy" &&
-      !hosts.some((host) => matchesEnergyHost(pokemon(s, host), first))
-    )
-      return false;
+    if (first?.kind === "attach_deck_energy" && !deckEnergyAvailable(s, seat, first)) return false;
     if (first?.kind === "attach_effect_energy" && !canEffectAttachEnergy(s, seat, first, source))
       return false;
     if (first?.kind === "move_basic_energy" && !movableBasicEnergy(s, seat, first.attribute).length)
@@ -166,17 +164,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
       !hosts.some((host) => returnEligible(s, host, first.excludeVAndGX))
     )
       return false;
-    if (
-      first?.kind === "choose_one" &&
-      first.branches.every((branch) => {
-        const recover = branch[0];
-        return (
-          recover?.kind === "recover_discard" &&
-          !p.discard.some((card) => recoverMatch(s, card, recover, source))
-        );
-      })
-    )
-      return false;
+    if (!entryChoiceAllowed(s, seat, first, source)) return false;
     if (first?.kind === "exchange_prize" && !remainingPrizes(p)) return false;
     if (
       first?.kind === "switch_active" &&
@@ -474,6 +462,10 @@ export function promptFor(s: MatchState, seat: SeatId, kind: Decision["kind"]): 
       };
     }
     default: {
+      if (kind === "choose_order" && s.progress.task?.kind === "damage_response_order") {
+        const options = s.progress.damageResponses!.map((_, i) => i);
+        return { ...base, options, min: options.length, max: options.length };
+      }
       if (kind === "select_target" && s.progress.task?.kind === "damage_target") {
         const prompt = targetPrompt(s, seat, base.generation, other(seat), "damage_target");
         const task = s.progress.task;

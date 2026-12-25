@@ -25,6 +25,8 @@ export function meetsDeckRequirements(s: MatchState, actor: SeatId, nodes: reado
   const independentAttachment = nodes[0]?.kind === "attach_effect_energy";
   function available(node: EffectNode): boolean {
     if (node.kind === "sequence" || node.kind === "batch") return node.nodes.every(available);
+    if (node.kind === "search_deck" && node.destination === "deck_top")
+      return zones[actor].deck > 0;
     if (node.kind === "look_top" || node.kind === "attach_deck_energy")
       return independentAttachment || zones[actor].deck > 0;
     if (node.kind !== "return_hand" && node.kind !== "draw_cards") return true;

@@ -176,27 +176,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     maxFn: 322,
     complexity: 54,
   },
-  "tools/card-import/src/artifacts.ts": {
-    complexity: 29,
-  },
-  "tools/card-import/src/cli.ts": {
-    maxFn: 181,
-    complexity: 42,
-  },
-  "tools/card-import/src/dependencies.ts": {
-    complexity: 35,
-  },
-  "tools/card-import/src/lineage.ts": {
-    maxFn: 153,
-    complexity: 28,
-  },
-  "tools/card-import/src/reconcile.ts": {
-    maxFn: 194,
-    complexity: 29,
-  },
-  "tools/card-import/src/transition.ts": {
-    complexity: 27,
-  },
   "tools/simulator/src/ai.ts": {
     complexity: 69,
     maxFn: 126,

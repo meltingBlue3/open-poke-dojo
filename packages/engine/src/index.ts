@@ -13,6 +13,7 @@ export * from "./resolution/frame.js";
 export * from "./domain/content.js";
 export * from "./domain/expr.js";
 export * from "./domain/predicate.js";
+export { supportsAvailabilityEntry } from "./domain/choice.js";
 export * from "./state/model.js";
 export { stateDigest } from "./state/evidence.js";
 export * from "./state/queries.js";

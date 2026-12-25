@@ -169,7 +169,7 @@ export class FlowMutation extends CheckupMutation {
     originZone: Trigger["originZone"],
   ) {
     const s = this.s,
-      p = s.players[s.current];
+      p = s.players[this.effectSeat];
     const fact: Trigger = {
       type,
       originZone,
@@ -187,7 +187,7 @@ export class FlowMutation extends CheckupMutation {
 
   drain(limit = Infinity) {
     const s = this.s,
-      p = s.players[s.current];
+      p = s.players[this.effectSeat];
     while (s.triggers.length && limit-- > 0) {
       const t = s.triggers.shift()!,
         host = board(p).find((x) => x.id === t.entityId);
@@ -200,10 +200,10 @@ export class FlowMutation extends CheckupMutation {
         !p.active.protections?.preventSwitch &&
         !pokemon(s, p.active).protections?.preventSwitch
       )
-        this.swap(s.current, p.bench.indexOf(host), "bench", "ability");
+        this.swap(this.effectSeat, p.bench.indexOf(host), "bench", "ability");
       if (
         effect === "devolve" &&
-        board(s.players[other(s.current)]).some((x) => x.layers.length > 1)
+        board(s.players[other(this.effectSeat)]).some((x) => x.layers.length > 1)
       )
         this.pushFrame([{ kind: "optional", nodes: [{ kind: "devolve" }] }], [t.card], "M");
     }
@@ -211,7 +211,7 @@ export class FlowMutation extends CheckupMutation {
 
   modify(n: Extract<EffectNode, { kind: "modifier" }>) {
     const s = this.s,
-      owner = s.current,
+      owner = this.effectSeat,
       seat = n.side === "self" ? owner : other(owner),
       frame = s.stack.at(-1)!;
     if (
@@ -254,7 +254,7 @@ export class FlowMutation extends CheckupMutation {
   }
 
   queueExtra() {
-    this.s.extraTurnQueue.push(this.s.current);
+    this.s.extraTurnQueue.push(this.effectSeat);
   }
 
   nextTurn() {
@@ -303,13 +303,13 @@ export class FlowMutation extends CheckupMutation {
 
   lock(kind: "trainer" | "protection" | "survival" | "tails" | "hand" | "trainer_hand") {
     const s = this.s,
-      seat = other(s.current);
+      seat = other(this.effectSeat);
     s.progress.locks[kind] = {
       seat,
       turn: s.players[seat].personalTurns + 1,
       ...(kind === "trainer" || kind === "tails" || kind === "hand" || kind === "trainer_hand"
         ? {}
-        : { target: s.players[s.current].active!.id }),
+        : { target: s.players[this.effectSeat].active!.id }),
     };
   }
 
@@ -359,13 +359,13 @@ export class FlowMutation extends CheckupMutation {
     }
     if (t.from === "own_hand") {
       this.discard([card]);
-      if (!s.players[s.current].discard.includes(card)) {
+      if (!s.players[this.effectSeat].discard.includes(card)) {
         this.complete({ actualCount: 0, executed: false, visibleChange: true, blocked: true });
         return;
       }
     }
     const d = definition(s, card),
-      text = t.from === "rival_hand" ? rewritten(s, other(s.current), d) : d;
+      text = t.from === "rival_hand" ? rewritten(s, other(this.effectSeat), d) : d;
     if (text.category !== "trainer") throw Error("invalid loan");
     if (text.effect.some((n) => n.kind === "borrow")) throw new Unresolved("nested supporter");
     s.progress.borrowed = { card, from: t.from, parent: f.frameId };
@@ -390,6 +390,6 @@ export class FlowMutation extends CheckupMutation {
   }
 
   acceptNamedTrigger(group: string) {
-    this.s.players[this.s.current].namedAbilityUsed.push(group);
+    this.s.players[this.effectSeat].namedAbilityUsed.push(group);
   }
 }

@@ -177,7 +177,7 @@ function selectionBounds(ctx: EffectPromptContext, n: SelectionNode, data: Selec
     case "look_top":
       if (!pool.length) return null;
       max = Math.min(n.pickCount ?? 1, n.predicate ? options.length : pool.length);
-      min = n.filter || n.predicate ? 0 : max;
+      min = n.filter || n.predicate || n.discardAndDraw ? 0 : max;
       break;
     case "pay_discard_cost":
     case "pay_lost_zone_cost":
@@ -213,6 +213,8 @@ function selectionBounds(ctx: EffectPromptContext, n: SelectionNode, data: Selec
   return { min, max };
 }
 function describeSelection(n: SelectionNode) {
+  if (n.kind === "search_deck" && n.destination === "deck_top") return "search_deck_top";
+  if (n.kind === "look_top" && n.discardAndDraw) return "look_choose_discard_draw";
   const filter = n.kind === "search_deck" ? n.filter : undefined,
     buckets = n.kind === "search_deck" ? n.buckets : undefined;
   return n.kind === "pay_lost_zone_cost"

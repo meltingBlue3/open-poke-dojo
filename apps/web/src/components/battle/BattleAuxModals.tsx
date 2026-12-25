@@ -9,7 +9,8 @@ import { CardFace, UiIcon, type CardPresentation } from "@open-poke-dojo/ui";
 import type { BattleLogEntry } from "../../services/matchView";
 import type { BattleCatalog } from "../../utils/battleHud";
 import { BattleLogSection } from "./BattleInspectorPanel";
-import type { BattlePlayerView } from "./battleTypes";
+import type { BattlePlayerView, ZoneInspectorState } from "./logic/models";
+import { ZoneInspectorModal } from "./ZoneInspectorModal";
 
 export interface BattleAuxModalsProps {
   isMobile: boolean;
@@ -34,7 +35,7 @@ export interface BattleAuxModalsProps {
   onToggleCostDiscard: (ref: string) => void;
   onCancelCostTray: () => void;
   onConfirmCostTray: (action: Action) => void;
-  zoneModal: { title: string; prints: number[] } | null;
+  zoneModal: ZoneInspectorState | null;
   onCloseZoneModal: () => void;
   system: "settings" | "concede" | null;
   confirmAttack: Action | null;
@@ -374,82 +375,17 @@ export function BattleAuxModals({
         </div>
       )}
 
-      {/* Discard / Lost Zone Inspector Modal */}
       {zoneModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={zoneModal.title}
-          onClick={onCloseZoneModal}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 88,
-            backgroundColor: "rgba(15,25,45,0.7)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: 16,
-          }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              width: "min(94vw, 640px)",
-              maxHeight: "82vh",
-              backgroundColor: "var(--surface)",
-              borderRadius: 20,
-              padding: 18,
-              overflowY: "auto",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                marginBottom: 14,
-              }}
-            >
-              <h3 style={{ margin: 0, fontSize: 16, fontWeight: 900 }}>
-                {zoneModal.title} ({zoneModal.prints.length})
-              </h3>
-              <button
-                type="button"
-                aria-label={zoneModal.title.endsWith("放逐区") ? "关闭放逐区" : "关闭弃牌堆"}
-                onClick={onCloseZoneModal}
-                style={{ border: "none", background: "none", cursor: "pointer" }}
-              >
-                <UiIcon name="close" size={18} />
-              </button>
-            </div>
-            {zoneModal.prints.length === 0 ? (
-              <p style={{ color: "var(--ink2)", fontSize: 13 }}>该区域暂无卡牌。</p>
-            ) : (
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: isMobile ? "repeat(3, 1fr)" : "repeat(5, 1fr)",
-                  gap: 10,
-                }}
-              >
-                {zoneModal.prints.map((pid, idx) => {
-                  const card = catalog[pid];
-                  if (!card) return null;
-                  return (
-                    <CardFace
-                      key={`${pid}-${idx}`}
-                      card={card}
-                      width="100%"
-                      density="compact"
-                      onClick={() => onZoomCard(card)}
-                    />
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
+        <ZoneInspectorModal
+          isMobile={isMobile}
+          zone={zoneModal}
+          discard={selfPlayer.discard}
+          catalog={catalog}
+          legalActions={legalActions}
+          onClose={onCloseZoneModal}
+          onZoomCard={onZoomCard}
+          onFireAction={onFireAction}
+        />
       )}
 
       {/* System Settings / Concede / Attack Confirm Dialog */}

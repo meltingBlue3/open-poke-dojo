@@ -1,5 +1,6 @@
 import { queryEffectiveBenchLimit } from "../../modifiers/index.js";
 import { canBenchBasic, other } from "../../domain/content.js";
+import { matchesCardPredicate } from "../../domain/predicate.js";
 import type { PlayerPrompt } from "../../state/model.js";
 import { matchesFilter } from "../../choices/filters.js";
 import { definition, handRefs, boardTraitCount, remainingPrizes } from "../../state/queries.js";
@@ -63,21 +64,72 @@ function executeBenchOpponentHandBasics(
     }),
   );
 }
+function promptInspectDiscardHand(
+  { s, seat, generation, base }: EffectPromptContext,
+  n: NodeOf<"inspect_discard_opponent_hand">,
+): PlayerPrompt | null {
+  const rival = other(seat);
+  const hand = s.players[rival].hand;
+  if (!hand.length) return null;
+  const candidates = hand.map((card, i) => ({
+    searchRef: ["inspect", seat, generation, i].join("-"),
+    print: s.instances[card]!.printId,
+  }));
+  const options = candidates.flatMap((candidate, i) =>
+    matchesCardPredicate(definition(s, hand[i]!), n.predicate) ? [candidate.searchRef] : [],
+  );
+  return {
+    ...base,
+    kind: "select_cards",
+    zone: "hand",
+    targetSeat: rival,
+    filterDesc: n.kind,
+    min: 0,
+    max: Math.min(n.max, options.length),
+    allowZero: true,
+    uniqueEntities: true,
+    candidates,
+    options,
+  };
+}
+
+function executeInspectDiscardHand({ m, s, seat, prompt, answer, result }: EffectExecContext) {
+  if (!prompt) {
+    m.complete(result(0));
+    return;
+  }
+  if (answer?.kind !== "select_cards") throw Error("inspection confirmation required");
+  const rival = other(seat);
+  const hand = s.players[rival].hand;
+  const cards = answer.cards.map(
+    (ref) => hand[prompt.candidates!.findIndex((c) => c.searchRef === ref)]!,
+  );
+  m.inspectRivalHand(seat);
+  m.discard(cards, false, false, rival);
+  m.complete(result(cards.length, { selectedCards: cards }));
+}
+
 function promptDiscardHandCards(
   { s, actor, base }: EffectPromptContext,
   n: NodeOf<"discard_hand_cards" | "swap_hand_deck_top">,
 ): PlayerPrompt | null {
   const p = s.players[actor];
   if (!p.hand.length || (n.kind === "swap_hand_deck_top" && !p.deck.length)) return null;
-  const count = "count" in n ? Math.min(n.count, p.hand.length) : 1;
+  const range =
+    n.kind === "discard_hand_cards" && n.min !== undefined
+      ? { min: n.min, max: Math.min(n.max, p.hand.length) }
+      : (() => {
+          const count = n.kind === "discard_hand_cards" ? Math.min(n.count, p.hand.length) : 1;
+          return { min: count, max: count, exact: count };
+        })();
+  if (range.min > range.max) return null;
   return {
     ...base,
     kind: "select_cards",
     zone: "hand",
     filterDesc: n.kind,
-    min: count,
-    max: count,
-    exact: count,
+    ...range,
+    ...(range.min === 0 ? { allowZero: true } : {}),
     options: handRefs(s, actor),
     uniqueEntities: true,
   };
@@ -144,6 +196,10 @@ export const zonesHandHandlers = [
   defineHandler("inspect_discard_opponent_supporters", {
     prompt: promptBenchOpponentHandBasics,
     execute: executeBenchOpponentHandBasics,
+  }),
+  defineHandler("inspect_discard_opponent_hand", {
+    prompt: promptInspectDiscardHand,
+    execute: executeInspectDiscardHand,
   }),
   defineHandler("return_hand_card", {
     prompt({ s, seat, base }, n) {

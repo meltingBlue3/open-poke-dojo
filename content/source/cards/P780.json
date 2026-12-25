@@ -1,0 +1,63 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P780",
+      "printId": 13113,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "099/177",
+      "slotText": {
+        "E0001": "选择自己牌库中最多2张【基础】宝可梦，放于备战区。并重洗牌库。",
+        "E1329": "抛掷硬币直到出现反面，追加造成正面次数×30点伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P780",
+        "definitionId": "P780.v1",
+        "name": "老翁龙",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 120,
+        "attribute": 11,
+        "retreat": 2,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0001",
+            "name": "呼朋引伴",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "search_deck",
+                "max": 2,
+                "upTo": true,
+                "filter": "bench_basic"
+              },
+              {
+                "kind": "shuffle_deck"
+              }
+            ]
+          },
+          {
+            "id": "E1329",
+            "name": "螺旋突进",
+            "cost": [11, 11],
+            "damage": 30,
+            "coinDamageUntilTails": {
+              "per": 30
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

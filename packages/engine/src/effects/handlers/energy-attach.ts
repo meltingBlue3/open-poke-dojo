@@ -1,36 +1,13 @@
-import { matchesEnergyHost } from "../../domain/predicate.js";
+import { deckEnergyHandler } from "./deck-energy.js";
 import { canAttachEnergy } from "../../modifiers/index.js";
 import type { SeatId } from "../../domain/content.js";
-import type { CardInstanceId } from "../../domain/identity.js";
-import type { InPlayEntityRecord, MatchState, PlayerPrompt } from "../../state/model.js";
+
+import type { MatchState, PlayerPrompt } from "../../state/model.js";
 import type { ResolutionFrame } from "../../resolution/frame.js";
-import { effectEnergyHosts, effectEnergyMatch, energyAttribute } from "../../choices/filters.js";
-import { board, definition, handRefs, isSourceHost, pokemon, top } from "../../state/queries.js";
+import { effectEnergyHosts, effectEnergyMatch } from "../../choices/filters.js";
+import { board, definition, handRefs } from "../../state/queries.js";
 import { defineHandler, type NodeOf, type EffectPromptMeta } from "./types.js";
 import { targetPrompt } from "../../choices/target.js";
-
-function validPlan(cards: CardInstanceId[], next: number, max: number) {
-  return (
-    Number.isSafeInteger(next) &&
-    next >= 0 &&
-    next < cards.length &&
-    cards.length <= max &&
-    new Set(cards).size === cards.length
-  );
-}
-function deckHostMatches(
-  s: MatchState,
-  f: ResolutionFrame,
-  n: NodeOf<"attach_deck_energy">,
-  host: InPlayEntityRecord,
-) {
-  return (
-    (!f.iterationTarget || host.id === f.iterationTarget) &&
-    (!n.toSource || isSourceHost(host, f.sourceCards[0])) &&
-    (!n.namePrefix || definition(s, top(host)).name.startsWith(n.namePrefix)) &&
-    matchesEnergyHost(pokemon(s, host), n)
-  );
-}
 
 function energyPromptMeta(
   s: MatchState,
@@ -52,128 +29,7 @@ function energyPromptMeta(
     return { kind: "energy", energyPrint: s.instances[plan.cards[plan.next]!]!.printId };
 }
 export const energyAttachHandlers = [
-  defineHandler("attach_deck_energy", {
-    prompt({ s, seat, frame: f, generation, base }, n) {
-      const p = s.players[seat];
-      const hosts = board(p);
-      const matchesHost = (i: number) => deckHostMatches(s, f, n, hosts[i]!);
-      const accepts = (i: number, card: (typeof p.deck)[number]) =>
-        matchesHost(i) && canAttachEnergy(s, hosts[i]!, definition(s, card), "deck");
-      if (f.stepState?.kind === "attach_deck_energy") {
-        const prompt = targetPrompt(s, seat, generation, seat, "attach_energy");
-        const { cards, next } = f.stepState;
-        prompt.options = prompt.options.filter(
-          (_, i) =>
-            (n.sameHost ? cards.slice(next) : [cards[next]!]).every((card) => accepts(i, card)) &&
-            (!n.distinctTargets ||
-              !hosts[i]!.attachments.some((attachment) =>
-                cards.slice(0, next).includes(attachment.card),
-              )),
-        );
-        return prompt;
-      }
-      const pool = n.lookTop ? p.deck.slice(0, n.lookTop) : p.deck;
-      const attributes = pool.map((id) => energyAttribute(definition(s, id), n));
-      const candidates = pool.map((id, i) => ({
-        searchRef: ["deck", seat, generation, p.deckEpoch, i].join("-"),
-        print: s.instances[id]!.printId,
-        ...(n.distinctAttributes && attributes[i] !== undefined
-          ? { bucket: "energy_" + attributes[i] }
-          : {}),
-      }));
-      const options = candidates.flatMap(({ searchRef }, i) =>
-        attributes[i] !== undefined && hosts.some((_, j) => accepts(j, pool[i]!))
-          ? [searchRef]
-          : [],
-      );
-      return {
-        ...base,
-        kind: "select_cards",
-        zone: "deck",
-        filterDesc: n.lookTop
-          ? "attach_top_energy"
-          : n.distinctAttributes
-            ? "attach_distinct_energy"
-            : n.specialOnly
-              ? "attach_special_energy"
-              : n.anyEnergy
-                ? "attach_any_energy"
-                : "attach_deck_energy",
-        max: Math.min(
-          n.max,
-          options.length,
-          n.distinctAttributes ? new Set(attributes.filter(Boolean)).size : n.max,
-          n.distinctTargets ? hosts.filter((_, i) => matchesHost(i)).length : n.max,
-        ),
-        min: 0,
-        allowZero: true,
-        uniqueEntities: true,
-        candidates,
-        options,
-      };
-    },
-    execute({ m, s, seat, frame: f, prompt, answer: d, result }, n) {
-      const p = s.players[seat];
-      if (d?.kind === "select_cards") {
-        const ids = d.cards.map(
-          (ref) => p.deck[prompt!.candidates!.findIndex((c) => c.searchRef === ref)]!,
-        );
-        if (ids.length && n.toSource) {
-          const host = board(p).findIndex((e) => isSourceHost(e, f.sourceCards[0]));
-          if (host < 0) throw Error("invalid energy source");
-          m.prepareEnergy(ids, "attach_deck_energy");
-          m.attachNextEnergy(host, true);
-          const drawn = n.lookTop ? m.takeRemainingTop(n.lookTop - ids.length) : 0;
-          m.complete(result(ids.length + drawn, { selectedCards: ids }));
-        } else if (ids.length) m.prepareEnergy(ids, "attach_deck_energy");
-        else {
-          const drawn = n.lookTop ? m.takeRemainingTop(n.lookTop) : 0;
-          m.complete(result(drawn));
-        }
-      } else if (d?.kind === "select_target") {
-        const attached = m.attachNextEnergy(Number(d.target.split("-").at(-1)), n.sameHost);
-        if (attached) {
-          const drawn = n.lookTop ? m.takeRemainingTop(n.lookTop - attached.length) : 0;
-          m.complete(result(attached.length + drawn, { selectedCards: attached }));
-        }
-      } else throw Error("energy selection required");
-    },
-    validateStepState(s, f, n) {
-      const plan = f.stepState;
-      if (plan?.kind !== "attach_deck_energy") return false;
-      const { cards, next } = plan;
-      const p = s.players[f.controller];
-      const eligibleHosts = board(p).filter((host) => deckHostMatches(s, f, n, host));
-      const eligible = (host: InPlayEntityRecord, id: CardInstanceId) =>
-        canAttachEnergy(s, host, definition(s, id), "deck");
-      return (
-        !n.toSource &&
-        validPlan(cards, next, n.max) &&
-        (!n.sameHost || next === 0) &&
-        (!n.distinctTargets ||
-          board(p).filter((host) =>
-            host.attachments.some((a) => cards.slice(0, next).includes(a.card)),
-          ).length === next) &&
-        (!n.distinctAttributes ||
-          new Set(cards.map((id) => energyAttribute(definition(s, id), n))).size ===
-            cards.length) &&
-        (!n.sameHost || eligibleHosts.some((host) => cards.every((id) => eligible(host, id)))) &&
-        cards.every((id, i) => {
-          const pool = n.lookTop ? p.deck.slice(0, n.lookTop - next) : p.deck;
-          if (
-            i >= next
-              ? !pool.includes(id) || !eligibleHosts.some((host) => eligible(host, id))
-              : !eligibleHosts.some(
-                  (host) => eligible(host, id) && host.attachments.some((a) => a.card === id),
-                )
-          )
-            return false;
-          return energyAttribute(definition(s, id), n) !== undefined;
-        })
-      );
-    },
-    projectPromptMeta: energyPromptMeta,
-  }),
+  deckEnergyHandler,
   defineHandler("attach_effect_energy", {
     prompt({ s, seat, frame: f, generation, base }, n) {
       const p = s.players[seat];

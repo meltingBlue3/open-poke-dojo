@@ -88,6 +88,13 @@ export const attack = z
       })
       .optional(),
     altCostIfOpponentTrait: z.strictObject({ trait: tag, cost: energy.array().min(1) }).optional(),
+    alternateCost: z
+      .strictObject({
+        when: z.literal("moved_to_active_this_turn"),
+        cost: energy.array(),
+      })
+      .optional(),
+    coinDamageUntilTails: z.strictObject({ per: count.multipleOf(10) }).optional(),
     ignoreResistance: flag,
     copyOpponentAttack: flag,
     copyOwnBenchAttack: tag.optional(),
@@ -167,6 +174,26 @@ export const attack = z
     discardBefore: flag,
     externalCheck: flag,
   })
+  .refine(
+    (move) => !(move.altCostIfOpponentTrait && move.alternateCost),
+    "Choose one alternate attack cost",
+  )
+  .refine(
+    (move) =>
+      !move.coinDamageUntilTails ||
+      !(
+        move.prizeOrEnergyDamage ||
+        move.damageExpr ||
+        move.damageBonus ||
+        move.preDamageCount ||
+        move.preDamageEffect ||
+        move.preDamageSwitch ||
+        move.discardTopDamage ||
+        move.rpsDamage ||
+        move.failOnTails
+      ),
+    "Conflicting coin damage formula",
+  )
   .refine(
     (move) => !(move.copyOpponentAttack && move.copyOwnBenchAttack),
     "Choose one borrowing scope",

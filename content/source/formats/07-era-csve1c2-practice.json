@@ -9,43 +9,10 @@
   "membership": {
     "kind": "reviewed-practice",
     "policyId": "dojo-csve1c2-practice",
-    "revision": "m5.1b1-r1",
+    "revision": "m5.1b2-r1",
     "asOf": "2025-04-18",
     "rosters": ["csve1c2-fusion", "csve1c2-lightning"],
     "exceptions": [
-      {
-        "printId": 12651,
-        "gameplayId": "Y457",
-        "setCode": "CSVH1C",
-        "collectorNumber": "GRA",
-        "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:csve1c2-basic-energy",
-          "revision": "65bc50c6e55b742d1abd5a79635bee9f7cc02516d7fcac818b3727b0dd6ff62e",
-          "locator": "CSVH1C shared basic energy print 12651; commodityList includes CSVE1C2"
-        }
-      },
-      {
-        "printId": 12658,
-        "gameplayId": "Y464",
-        "setCode": "CSVH1C",
-        "collectorNumber": "MET",
-        "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:csve1c2-basic-energy",
-          "revision": "65bc50c6e55b742d1abd5a79635bee9f7cc02516d7fcac818b3727b0dd6ff62e",
-          "locator": "CSVH1C shared basic energy print 12658; commodityList includes CSVE1C2"
-        }
-      },
-      {
-        "printId": 13079,
-        "gameplayId": "P616",
-        "setCode": "CSVE1C2",
-        "collectorNumber": "008/177",
-        "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:csve1c2",
-          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
-          "locator": "CSVE1C2 primary print 13079 / 008/177"
-        }
-      },
       {
         "printId": 13088,
         "gameplayId": "P179",

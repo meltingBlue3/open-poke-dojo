@@ -239,8 +239,8 @@ test.skipIf(!sourcePath)(
     const faces = body.prints.filter(
       (p) => p.setCode === "CSVE1C2" && profile.content.prints[p.printId],
     );
-    // M5.1b-1 graduates both isolated definitions and fifteen new prints.
-    expect(faces).toHaveLength(40);
+    // Every primary print must now carry a catalog binding independently of the two rosters.
+    expect(faces).toHaveLength(51);
     for (const face of faces) {
       const source = snapshot.recordById.get(face.printId)!;
       expect(source, String(face.printId)).toBeDefined();

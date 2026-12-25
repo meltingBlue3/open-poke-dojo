@@ -27,6 +27,8 @@ function selectionHint(p: PlayerPrompt, selected: string[]) {
   if (p.filterDesc === "exchange_prize")
     return p.options.length ? "仅自己可见，可选 1 张基础宝可梦" : "没有基础宝可梦，仅重洗奖赏卡";
   if (p.filterDesc === "attach_top_energy") return "其余加入手牌";
+  if (p.filterDesc === "attach_top_energy_shuffle") return "其余洗回牌库";
+  if (p.filterDesc === "search_deck_top") return "展示所选牌，洗切余牌后置于牌库顶";
   if (p.filterDesc === "attach_distinct_energy" || p.filterDesc === "distinct_pokemon_types")
     return "每种属性最多 1 张";
   if (p.filterDesc === "tag_team") return "可选择联手宝可梦或联手支援者";

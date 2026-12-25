@@ -66,6 +66,36 @@ function evidence(archive: NormalizedPrintArchive) {
   return { sha256: digest(facts), fields };
 }
 
+function describeEvidenceChange(
+  printId: number,
+  old: NormalizedPrintArchive | undefined,
+  next: NormalizedPrintArchive | undefined,
+): EvidenceChange | null {
+  if (old && next) {
+    const { displayMetadata: _old, ...oldFacts } = old;
+    const { displayMetadata: _next, ...newFacts } = next;
+    if (isDeepStrictEqual(oldFacts, newFacts)) return null;
+  }
+  const before = old ? evidence(old) : null;
+  const after = next ? evidence(next) : null;
+  const paths = new Set([
+    ...Object.keys(before?.fields ?? {}),
+    ...Object.keys(after?.fields ?? {}),
+  ]);
+  const fields: FieldChange[] = [];
+  for (const path of [...paths].sort()) {
+    const a = before?.fields[path],
+      b = after?.fields[path];
+    if (!isDeepStrictEqual(a, b)) fields.push({ path, before: a ?? null, after: b ?? null });
+  }
+  return {
+    printId,
+    beforeSha256: before?.sha256 ?? null,
+    afterSha256: after?.sha256 ?? null,
+    fields: structuredClone(fields),
+  };
+}
+
 export function describeTransition(
   previous: PipelineResult | undefined,
   archives: readonly NormalizedPrintArchive[],
@@ -86,31 +116,12 @@ export function describeTransition(
   const current = new Map(archives.map((a) => [a.printId, a]));
   const ids = new Set([...previous.archiveById.keys(), ...current.keys()]);
   for (const printId of [...ids].sort((a, b) => a - b)) {
-    const old = previous.archiveById.get(printId);
-    const next = current.get(printId);
-    if (old && next) {
-      const { displayMetadata: _old, ...oldFacts } = old;
-      const { displayMetadata: _next, ...newFacts } = next;
-      if (isDeepStrictEqual(oldFacts, newFacts)) continue;
-    }
-    const before = old ? evidence(old) : null;
-    const after = next ? evidence(next) : null;
-    const paths = new Set([
-      ...Object.keys(before?.fields ?? {}),
-      ...Object.keys(after?.fields ?? {}),
-    ]);
-    const fields: FieldChange[] = [];
-    for (const path of [...paths].sort()) {
-      const a = before?.fields[path],
-        b = after?.fields[path];
-      if (!isDeepStrictEqual(a, b)) fields.push({ path, before: a ?? null, after: b ?? null });
-    }
-    report.evidenceChanges.push({
+    const change = describeEvidenceChange(
       printId,
-      beforeSha256: before?.sha256 ?? null,
-      afterSha256: after?.sha256 ?? null,
-      fields: structuredClone(fields),
-    });
+      previous.archiveById.get(printId),
+      current.get(printId),
+    );
+    if (change) report.evidenceChanges.push(change);
   }
   return report;
 }

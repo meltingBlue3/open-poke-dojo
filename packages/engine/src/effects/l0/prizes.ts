@@ -123,20 +123,20 @@ export abstract class PrizeMutation extends CombatMutation {
   }
 
   flipPrize(slot: number) {
-    const item = this.s.players[this.s.current].prizes[slot]!;
+    const item = this.s.players[this.effectSeat].prizes[slot]!;
     if (!item.card || item.faceUp) throw Error("expected a face-down prize");
     item.faceUp = true;
-    this.s.events.push({ type: "prizeFaceUp", seat: this.s.current, slot, card: item.card });
+    this.s.events.push({ type: "prizeFaceUp", seat: this.effectSeat, slot, card: item.card });
     this.reveal([item.card]);
     return item.card;
   }
 
   markBurstPrize(slot: number) {
     const s = this.s,
-      p = s.players[s.current],
+      p = s.players[this.effectSeat],
       item = p.prizes[slot]!,
       card = item.card!;
-    if (!item.faceUp) s.events.push({ type: "prizeFaceUp", seat: s.current, slot, card });
+    if (!item.faceUp) s.events.push({ type: "prizeFaceUp", seat: this.effectSeat, slot, card });
     item.faceUp = true;
     this.reveal([card]);
     const f = s.stack.at(-1)!;
@@ -149,13 +149,13 @@ export abstract class PrizeMutation extends CombatMutation {
 
   finishBurstPrize(target?: number) {
     const s = this.s,
-      p = s.players[s.current],
+      p = s.players[this.effectSeat],
       f = s.stack.at(-1)!;
     if (f.stepState?.kind !== "discard_prize_attach_energy") throw Error("missing burst prize");
     const card = f.stepState.burstPrize;
     delete f.stepState;
     const slot = p.prizes.find((x) => x.card === card)!;
-    s.events.push({ type: "prizeDiscarded", seat: s.current, slot: slot.slot, card });
+    s.events.push({ type: "prizeDiscarded", seat: this.effectSeat, slot: slot.slot, card });
     slot.card = null;
     delete slot.faceUp;
     if (target === undefined) this.send([card]);
@@ -164,7 +164,7 @@ export abstract class PrizeMutation extends CombatMutation {
 
   exchangePrize(index: number) {
     const s = this.s,
-      seat = s.current,
+      seat = this.effectSeat,
       p = s.players[seat],
       frame = s.stack.at(-1)!;
     const slots = p.prizes.filter((x) => x.card);
@@ -202,7 +202,7 @@ export abstract class PrizeMutation extends CombatMutation {
 
   swapPrizes(i: number, j: number) {
     const s = this.s,
-      seat = s.current,
+      seat = this.effectSeat,
       p = s.players[seat];
     if (!p.prizes[i]?.card || !p.prizes[j]?.card) return;
     const a = p.prizes[i]!,
@@ -220,7 +220,7 @@ export abstract class PrizeMutation extends CombatMutation {
 
   resetPrizes(restore: boolean) {
     const s = this.s,
-      seat = s.current,
+      seat = this.effectSeat,
       p = s.players[seat];
     if (restore) {
       const reset = s.progress.reset;

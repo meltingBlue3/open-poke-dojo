@@ -6,6 +6,7 @@ type Pokemon = Extract<CardDefinition, { category: "pokemon" }>;
 /** Matches a definition, or the current form and optional damage state of an in-play entity. */
 export type CardPredicate =
   | { kind: "category"; value: CardDefinition["category"] }
+  | { kind: "subtype"; value: Extract<CardDefinition, { category: "trainer" }>["subtype"] }
   | { kind: "basic" | "hasRuleBox" | "hasDamageCounters"; value: boolean }
   | { kind: "stage"; value: NonNullable<Pokemon["stage"]> }
   | { kind: "attribute"; value: Energy }
@@ -30,8 +31,21 @@ export function matchesCardPredicate(
       return pred.predicates.some((p) => matchesCardPredicate(def, p, entity));
     case "not":
       return !matchesCardPredicate(def, pred.predicate, entity);
+    default:
+      return matchesLeaf(def, pred, entity);
+  }
+}
+
+function matchesLeaf(
+  def: CardDefinition,
+  pred: Exclude<CardPredicate, { kind: "all" | "any" | "not" }>,
+  entity?: { damageCounters: number },
+): boolean {
+  switch (pred.kind) {
     case "category":
       return def.category === pred.value;
+    case "subtype":
+      return def.category === "trainer" && def.subtype === pred.value;
     case "basic":
       return "basic" in def && def.basic === pred.value;
     case "stage":

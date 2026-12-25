@@ -1,0 +1,37 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1206",
+      "printId": 13117,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "108/177",
+      "text": "查看自己牌库上方5张卡牌，选择其中最多2张「基本【雷】能量」，以任意方式附着于备战区的【雷】宝可梦身上。将剩余的卡牌放回牌库并重洗牌库。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1206",
+        "definitionId": "T0336",
+        "name": "电气发生器",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "attach_deck_energy",
+            "max": 2,
+            "lookTop": 5,
+            "attribute": 4,
+            "hostZone": "bench",
+            "hostPredicate": {
+              "kind": "attribute",
+              "value": 4
+            },
+            "remainderDestination": "deck_shuffle"
+          }
+        ]
+      }
+    }
+  ]
+}

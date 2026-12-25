@@ -16,7 +16,7 @@ const newlyAdmitted = [
   13082, 13083, 13086, 13090, 13092, 13096, 13099, 13100, 13101, 13104, 13107, 13109, 13110, 13114,
   13115, 13127, 13128,
 ];
-const pending = [13080, 13111, 13112, 13113, 13117, 13118, 13120, 13122, 13123, 13125, 13126];
+const graduated = [13080, 13111, 13112, 13113, 13117, 13118, 13120, 13122, 13123, 13125, 13126];
 
 const presets = release.presets.filter((p) => p.format === format);
 function probe(print: number) {
@@ -32,20 +32,24 @@ function probe(print: number) {
 }
 
 test("all 51 primary-product prints are accounted for exactly once, apart from the eight shared basic energies", () => {
-  const all = [...reused, ...added, ...newlyAdmitted, ...pending].sort((a, b) => a - b);
+  const all = [...reused, ...added, ...newlyAdmitted, ...graduated].sort((a, b) => a - b);
   expect(all).toEqual(Array.from({ length: 51 }, (_, i) => 13079 + i));
   expect(reused).toHaveLength(9);
   expect(added).toHaveLength(14);
   expect(newlyAdmitted).toHaveLength(17);
-  expect(pending).toHaveLength(11);
+  expect(graduated).toHaveLength(11);
   expect(
     Object.keys(profile.content.prints)
       .map(Number)
       .sort((a, b) => a - b),
   ).toEqual(
-    [...Array.from({ length: 8 }, (_, i) => 12651 + i), ...reused, ...added, ...newlyAdmitted].sort(
-      (a, b) => a - b,
-    ),
+    [
+      ...Array.from({ length: 8 }, (_, i) => 12651 + i),
+      ...reused,
+      ...added,
+      ...newlyAdmitted,
+      ...graduated,
+    ].sort((a, b) => a - b),
   );
   expect(derived.body.formats.find((f) => f.id === format)).toMatchObject({
     eraId: "CSVE1C2",
@@ -67,15 +71,13 @@ test("the six previous policy and practice memberships, exact bindings and start
   );
 });
 
-test("all 40 reviewed definitions admit strict opening and eleven unreviewed prints remain absent", () => {
+test("all 51 reviewed primary prints admit strict opening while out-of-product prints stay absent", () => {
   expect(profile.content.unresolvedCombinations).toEqual([]);
-  for (const id of pending) {
-    const config = probe(id);
-    expect(profile.catalog[id]).toBeUndefined();
-    expect(materialize(config.content, config.rules, config.decks)).toBeNull();
-    expect(() => createMatch(config)).toThrow("invalid deck");
-  }
-  for (const id of [...reused, ...added, ...newlyAdmitted]) {
+  const outsider = probe(999999);
+  expect(profile.catalog[999999]).toBeUndefined();
+  expect(materialize(outsider.content, outsider.rules, outsider.decks)).toBeNull();
+  expect(() => createMatch(outsider)).toThrow("invalid deck");
+  for (const id of [...reused, ...added, ...newlyAdmitted, ...graduated]) {
     const config = probe(id);
     expect(materialize(config.content, config.rules, config.decks), String(id)).not.toBeNull();
     expect(createMatch(config).status).toBe("candidate");
@@ -84,6 +86,10 @@ test("all 40 reviewed definitions admit strict opening and eleven unreviewed pri
 
 test("both authored 60-card practice decks pass product-scoped admission and the package audit", () => {
   expect(presets.map((p) => p.id)).toEqual(["csve1c2-fusion", "csve1c2-lightning"]);
+  const rosterPrints = presets.flatMap((p) => expandDeck(p.cards));
+  expect(rosterPrints).toEqual(expect.arrayContaining(graduated));
+  const lightning = expandDeck(presets[1]!.cards);
+  expect(lightning).toEqual(expect.arrayContaining([13081, 13082, 13083, 13126]));
   for (const p of presets) {
     expect(expandDeck(p.cards)).toHaveLength(60);
     expect(validateDeckForFormat(p.cards, profile.content, profile.rules, format).legal).toBe(true);

@@ -1,6 +1,10 @@
 import { useCallback, useState } from "react";
 import type { Action } from "@open-poke-dojo/engine";
-import type { SelectedSubject, BoardInteractionMode } from "../../components/battle/logic/models";
+import type {
+  SelectedSubject,
+  BoardInteractionMode,
+  ZoneInspectorState,
+} from "../../components/battle/logic/models";
 import type { UseBattleInteractionParams } from "./interactionTypes";
 
 export function useBattleUiState({
@@ -49,7 +53,7 @@ export function useBattleUiState({
   const [peekSummary, setPeekSummary] = useState("选择中");
   const [sidebarTab, setSidebarTab] = useState<"detail" | "log">("detail");
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
-  const [zoneModal, setZoneModal] = useState<{ title: string; prints: number[] } | null>(null);
+  const [zoneModal, setZoneModal] = useState<ZoneInspectorState | null>(null);
   const [costTrayCardRef, setCostTrayCardRef] = useState<string | null>(null);
   const [costTrayDiscards, setCostTrayDiscards] = useState<string[]>([]);
   const [attackAnim, setAttackAnim] = useState<"self" | "opp" | null>(null);

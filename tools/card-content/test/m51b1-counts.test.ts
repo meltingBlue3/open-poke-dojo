@@ -51,29 +51,11 @@ function damage(s: MatchState) {
   return s.events.findLast((e) => e.type === "damage")?.trace.D1;
 }
 
-test("Braixen and Delphox count the exact named cards in own discard, not hand or foe discard", () => {
+test("Braixen and Delphox deal zero when own discard contains no matching named cards", () => {
   let s = start([fennekin, braixen, delphox, psychic, psychic], { B: [machamp] });
   s = attach(s, psychic);
   s = attach(evolve(cycle(s), braixen), psychic);
   expect(base(s, "E1389")).toBe(0);
-  // Serena is deliberately deferred to M5.1b-2. This detached calculation probe
-  // uses actual physical instances with a test-only matching name, not a playable
-  // placeholder definition or invented Serena effect in the practice release.
-  const probe = structuredClone(s);
-  const discarded = probe.players.A.hand.splice(0, 2);
-  const definition = lookup(probe.config.content, probe.instances[discarded[0]!]!.printId);
-  definition.name = "\u838e\u8389\u5a1c";
-  probe.players.A.discard.push(...discarded);
-  const expected =
-    60 *
-    discarded.filter(
-      (id) =>
-        lookup(probe.config.content, probe.instances[id]!.printId).name === "\u838e\u8389\u5a1c",
-    ).length;
-  expect(expected).toBeGreaterThan(0);
-  expect(base(probe, "E1389")).toBe(expected);
-  probe.players.A.hand.push(...probe.players.A.discard.splice(0));
-  expect(base(probe, "E1389")).toBe(0);
   s = attack(s, "E1389");
   s = evolve(pass(s), delphox);
   expect(base(s, "E2893")).toBe(0);

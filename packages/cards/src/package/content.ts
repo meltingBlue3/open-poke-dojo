@@ -92,6 +92,13 @@ export function freeze<T>(value: T): T {
   }
   return value;
 }
+function validateResponseEffects(d: CardDefinition) {
+  if (!d.onActiveAttackDamage) return;
+  checkEffectWork(d.onActiveAttackDamage);
+  if (!d.onActiveAttackDamage.every(costFree))
+    throw Error("INVALID_RULE: response requires cost-free effects " + d.definitionId);
+}
+
 function validateDefinition(d: CardDefinition) {
   const mon = d.category === "pokemon" ? d : d.asPokemon;
   const attacks = [...(mon?.attacks ?? []), ...(d.grantedAttacks ?? [])];
@@ -108,6 +115,7 @@ function validateDefinition(d: CardDefinition) {
       ...(attack.extraEnergyEffect?.effect ?? []),
     ]);
   if (d.category === "trainer") checkEffectWork(d.effect, d.subtype === "item" && !d.pairPlayCount);
+  validateResponseEffects(d);
   if (
     new Set(slots.map((slot) => slot.id)).size !== slots.length ||
     (mon && mon.basic !== ((mon.stage ?? "basic") === "basic")) ||

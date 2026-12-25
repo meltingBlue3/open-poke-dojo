@@ -39,8 +39,14 @@ const basic = { kind: "basic", value: true } as const;
 const one = { kind: "const", value: 1 } as const;
 type Cases<T extends { kind: string }> = { [K in T["kind"]]: T & { kind: K } };
 
-test("the schema covers the registered effect kinds except the four engine-owned continuations", () => {
-  const internal = ["select_attack_resource", "attach_hand_energy", "capture_search", "pause"];
+test("the schema covers the registered effect kinds except engine-owned continuations", () => {
+  const internal = [
+    "discard_recovery",
+    "select_attack_resource",
+    "attach_hand_energy",
+    "capture_search",
+    "pause",
+  ];
   expect(internal.every((k) => EFFECT_NODE_KINDS.some((actual) => actual === k))).toBe(true);
   expect([...packageEffectKinds].sort()).toEqual(
     EFFECT_NODE_KINDS.filter((k) => !internal.includes(k)).sort(),
@@ -98,6 +104,7 @@ test("authored rule vocabularies accept the engine tuples without independent sc
 test("all predicate leaves and combinators round-trip", () => {
   const cases = {
     category: { kind: "category", value: "energy" },
+    subtype: { kind: "subtype", value: "pokemon_tool" },
     basic,
     stage: { kind: "stage", value: "stage1" },
     attribute: { kind: "attribute", value: 5 },

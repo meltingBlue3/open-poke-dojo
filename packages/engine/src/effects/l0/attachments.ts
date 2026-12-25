@@ -127,7 +127,7 @@ export abstract class AttachmentMutation extends BoardMutation {
 
   finishHandEnergy() {
     const s = this.s,
-      p = s.players[s.current],
+      p = s.players[this.effectSeat],
       f = s.stack.at(-1)!;
     const host = board(p).find((e) => e.id === f.iterationTarget)!;
     const cards = f.sourceCards;
@@ -137,11 +137,17 @@ export abstract class AttachmentMutation extends BoardMutation {
     p.epoch++;
     p.attached = true;
     if (cards.length > 1) {
-      s.events.push({ type: "attach", seat: s.current, card: cards[0]! });
-      s.events.push({ type: "attachBatch", seat: s.current, target: host.id, members: cards });
+      s.events.push({ type: "attach", seat: this.effectSeat, card: cards[0]! });
+      s.events.push({
+        type: "attachBatch",
+        seat: this.effectSeat,
+        target: host.id,
+        members: cards,
+      });
     }
     for (const card of cards) this.bind(card, host, "hand");
-    if (cards.length === 1) s.events.push({ type: "attach", seat: s.current, card: cards[0]! });
+    if (cards.length === 1)
+      s.events.push({ type: "attach", seat: this.effectSeat, card: cards[0]! });
     return cards.length;
   }
 
@@ -151,7 +157,7 @@ export abstract class AttachmentMutation extends BoardMutation {
 
   attachNextEnergy(index: number, sameHost = false) {
     const s = this.s,
-      seat = s.current,
+      seat = this.effectSeat,
       p = s.players[seat],
       f = s.stack.at(-1)!;
     const plan = f.stepState;
@@ -171,14 +177,14 @@ export abstract class AttachmentMutation extends BoardMutation {
 
   attachEffectEnergy(card: CardInstanceId, index: number, zone: "hand" | "discard") {
     const s = this.s,
-      p = s.players[s.current],
+      p = s.players[this.effectSeat],
       host = board(p)[index]!;
     const pos = p[zone].indexOf(card);
     if (pos < 0 || !host) throw Error("selected Energy left source zone");
     p[zone].splice(pos, 1);
     if (zone === "hand") {
       p.epoch++;
-      s.events.push({ type: "handPlayed", seat: s.current, card });
+      s.events.push({ type: "handPlayed", seat: this.effectSeat, card });
     } else s.progress.delayed = s.progress.delayed.filter((x) => x.card !== card);
     this.bind(card, host, zone);
   }
@@ -196,7 +202,7 @@ export abstract class AttachmentMutation extends BoardMutation {
   }
 
   removeBoardEnergy(cards: CardInstanceId[], lost: boolean) {
-    for (const host of board(this.s.players[this.s.current]))
+    for (const host of board(this.s.players[this.effectSeat]))
       for (const card of cards) {
         const index = host.attachments.findIndex((a) => a.card === card);
         if (index >= 0) this.detach(host, index, lost);
@@ -229,7 +235,7 @@ export abstract class AttachmentMutation extends BoardMutation {
 
   transfer() {
     const s = this.s,
-      p = s.players[s.current],
+      p = s.players[this.effectSeat],
       e = p.active!,
       b = p.bench[0],
       i = e.attachments.findIndex((a) => a.role.endsWith("energy"));
@@ -251,7 +257,7 @@ export abstract class AttachmentMutation extends BoardMutation {
 
   attachmentEffect(n: Extract<EffectNode, { kind: "attach_discard" | "detach" }>) {
     const s = this.s,
-      p = s.players[s.current],
+      p = s.players[this.effectSeat],
       e = board(p)[n.target];
     if (!e) return 0;
     if (n.kind === "detach") {

@@ -1,3 +1,4 @@
+import { isPendingMainSource } from "../choices/discard-recovery.js";
 import { matchesFilter } from "../choices/filters.js";
 import type { FormLayer, AttachmentRecord } from "../state/model.js";
 import { intent, stateDigest, digest } from "../state/evidence.js";
@@ -44,6 +45,7 @@ function validAttachment(s: MatchState, x: AttachmentRecord) {
   );
 }
 import { advancedChecks } from "./advanced.js";
+import { validFrameController, validAttackFrameTarget } from "./damage-response.js";
 export interface Violation {
   code: string;
   detail: string;
@@ -510,7 +512,7 @@ export function checkInvariants(s: MatchState) {
           (f, i) =>
             (next.type === "decision" || (!!task && next.type === "auto_continue")) &&
             f.window === s.window &&
-            f.controller === s.current &&
+            validFrameController(s, f) &&
             f.parentFrameId === (s.stack[i - 1]?.frameId ?? null) &&
             f.frameId ===
               (i ? s.stack[i - 1]!.frameId + "." + s.stack[i - 1]!.stepIndex : f.rootActionId) &&
@@ -533,28 +535,24 @@ export function checkInvariants(s: MatchState) {
             (!!f.nodes[f.stepIndex] || task?.kind === "effect") &&
             (i
               ? f.returnTarget === "parent"
-              : s.window === "A4"
-                ? f.returnTarget === "A4"
-                : s.window === "A5"
-                  ? f.returnTarget === "A6"
-                  : s.window === "M" &&
-                    f.returnTarget === "M" &&
-                    f.sourceCards.length > 0 &&
-                    new Set(f.sourceCards).size === f.sourceCards.length &&
-                    f.sourceCards.every(
-                      (card) =>
-                        (isHandCost(f.nodes[f.stepIndex]) &&
-                          s.players[f.controller].hand.includes(card)) ||
-                        board(s.players[f.controller]).some(
-                          (e) =>
-                            e.layers.at(-1)?.card === card ||
-                            e.attachments.some((a) => a.card === card),
-                        ) ||
-                        (s.stadium?.card === card &&
-                          s.players[f.controller].stadiumUsed === true) ||
-                        s.staging.some((x) => x.card === card && x.frameId === f.frameId) ||
-                        f.disposedSources.some((x) => x.card === card),
-                    )),
+              : s.window.startsWith("A")
+                ? validAttackFrameTarget(s, f)
+                : s.window === "M" &&
+                  f.returnTarget === "M" &&
+                  f.sourceCards.length > 0 &&
+                  new Set(f.sourceCards).size === f.sourceCards.length &&
+                  f.sourceCards.every(
+                    (card) =>
+                      isPendingMainSource(s, f, card) ||
+                      board(s.players[f.controller]).some(
+                        (e) =>
+                          e.layers.at(-1)?.card === card ||
+                          e.attachments.some((a) => a.card === card),
+                      ) ||
+                      (s.stadium?.card === card && s.players[f.controller].stadiumUsed === true) ||
+                      s.staging.some((x) => x.card === card && x.frameId === f.frameId) ||
+                      f.disposedSources.some((x) => x.card === card),
+                  )),
         ) &&
         (next.type === "action"
           ? s.window === "M" &&
@@ -621,7 +619,7 @@ export function checkInvariants(s: MatchState) {
           case "select_target":
             return task?.kind === "damage_target" || !!s.stack.length;
           default:
-            return !!s.stack.length;
+            return !!s.stack.length || task?.kind === "damage_response_order";
           case "order":
             return s.window === "S0" && p.seat === (s.random.records[0]?.result ? "A" : "B");
           case "placement":

@@ -71,6 +71,10 @@ const predicateNode: z.ZodType<CardPredicate> = z.lazy(
 const predicates = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("category"), value: z.enum(CARD_CATEGORIES) }),
   z.strictObject({
+    kind: z.literal("subtype"),
+    value: z.enum(["item", "supporter", "pokemon_tool", "stadium"]),
+  }),
+  z.strictObject({
     kind: z.enum(["basic", "hasRuleBox", "hasDamageCounters"]),
     value: z.boolean(),
   }),

@@ -2,6 +2,7 @@ import type { EffectNode } from "@open-poke-dojo/engine";
 // Frame continuations generated only inside the engine; never package inputs.
 export const internalEffectKinds = [
   "select_attack_resource",
+  "discard_recovery",
   "attach_hand_energy",
   "capture_search",
   "pause",

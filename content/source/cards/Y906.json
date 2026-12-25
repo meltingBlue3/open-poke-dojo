@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y906",
+      "printId": 13122,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "136/177",
+      "text": "身上放有这张卡牌的宝可梦，在战斗场上受到对手宝可梦的招式的伤害时，对手选择对手自己的1张手牌，放于弃牌区。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y906",
+        "definitionId": "T0536",
+        "name": "灵界面具",
+        "category": "trainer",
+        "subtype": "pokemon_tool",
+        "requires": "none",
+        "effect": [],
+        "onActiveAttackDamage": [
+          {
+            "kind": "discard_hand_cards",
+            "side": "opponent",
+            "count": 1
+          }
+        ]
+      }
+    }
+  ]
+}

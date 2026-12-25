@@ -15,76 +15,109 @@ const predicates = [
   ["granted_power", /招式|特性|力量/],
 ] as const;
 
+function factWriter(edges: ReverseDependencyEdge[], sourcePrintId: number) {
+  return (
+    factKind: ReverseDependencyEdge["factKind"],
+    factKey: string,
+    readerKind = "candidate_domain",
+    readerRef: string = factKind,
+  ) => {
+    edges.push({ factKind, factKey, sourcePrintId, readerKind, readerRef });
+  };
+}
+type FactWriter = ReturnType<typeof factWriter>;
+
+function appendArchiveFacts(a: NormalizedPrintArchive, fact: FactWriter) {
+  const sourcePrintId = a.printId;
+  fact("card_name", a.rawName, "same_name_group", "name:" + a.rawName);
+  if (a.trainer) fact("trainer_subtype", a.trainer.adoptedSubtype);
+  if (a.baseFacts.printedCategory === "pokemon") {
+    fact("retreat_cost", String(a.baseFacts.retreatCost ?? "missing"));
+    fact("hp", String(a.baseFacts.hp ?? "missing"));
+    fact("attribute", String(a.baseFacts.attributeCode ?? "missing"));
+  }
+  for (const signal of a.ruleSignals) fact("rule_signal", signal.id);
+  for (const grant of a.grantedPowers) {
+    fact(
+      "granted_power",
+      grant.powerKind,
+      "host_quota_copy_and_combination_candidates",
+      grant.sourceSlotKey + ":" + grant.powerKind,
+    );
+    if (grant.sharedLimit)
+      fact("granted_power", grant.sourceSlotKey, "shared_limit", grant.sharedLimit);
+  }
+  for (const app of a.decisionApplications) {
+    fact(
+      "decision",
+      app.decisionId + "@" + app.revision,
+      app.outcome,
+      (app.slotKey ?? sourcePrintId) + ":" + app.fieldPath,
+    );
+  }
+}
+
+function appendPredicateReaders(
+  edges: ReverseDependencyEdge[],
+  sourcePrintId: number,
+  key: string,
+  ref: string,
+  text: string,
+) {
+  for (const [domain, pattern] of predicates) {
+    if (!pattern.test(text)) continue;
+    edges.push({
+      factKind: "predicate",
+      factKey: domain,
+      sourcePrintId,
+      readerKind: "candidate_reader",
+      readerRef: ref,
+      readerPrintId: sourcePrintId,
+      readerSlotKey: key,
+      condition: text,
+    });
+  }
+}
+
+function appendSharedLimit(slot: NormalizedPrintArchive["rawSlots"][number], fact: FactWriter) {
+  const key = slot.slotKey;
+  if (slot.kind === "V") fact("raw_slot", key, "shared_limit", "vstar");
+  if ((slot.kind === "E" || slot.kind === "D") && slot.rawName?.endsWith("GX"))
+    fact("raw_slot", key, "shared_limit", "gx");
+}
+
+function appendSlotFacts(
+  a: NormalizedPrintArchive,
+  edges: ReverseDependencyEdge[],
+  fact: FactWriter,
+  slotMembers?: SlotMembers,
+) {
+  const sourcePrintId = a.printId;
+  for (const slot of a.rawSlots) {
+    const key = slot.slotKey;
+    appendSharedLimit(slot, fact);
+    const m = slotMembers?.[key];
+    const ref = m?.memberId ?? key;
+    fact("raw_slot", key, m?.memberId ? "exact_member" : "unmapped_review", ref);
+    if (m?.memberId && m.parentId)
+      fact("multi_text_parent", m.memberId, "exact_variant_parent", m.parentId);
+    if (m?.memberId) for (const target of m.refs) fact("raw_slot", key, "matrix_candidate", target);
+    const text = (slot.kind === "T" ? a.trainer?.proprietaryText : slot.rawText) ?? "";
+    appendPredicateReaders(edges, sourcePrintId, key, ref, text);
+  }
+}
+
 export function buildReverseDependencies(
   archives: readonly NormalizedPrintArchive[],
   slotMembers?: SlotMembers,
 ): ReverseDependencyEdge[] {
   const edges: ReverseDependencyEdge[] = [];
   for (const a of archives) {
-    const sourcePrintId = a.printId;
     if (a.findings.some((f) => f.fieldPath === "identity" && f.severity === "blocking_print"))
       continue;
-    const fact = (
-      factKind: ReverseDependencyEdge["factKind"],
-      factKey: string,
-      readerKind = "candidate_domain",
-      readerRef: string = factKind,
-    ) => {
-      edges.push({ factKind, factKey, sourcePrintId, readerKind, readerRef });
-    };
-    fact("card_name", a.rawName, "same_name_group", "name:" + a.rawName);
-    if (a.trainer) fact("trainer_subtype", a.trainer.adoptedSubtype);
-    if (a.baseFacts.printedCategory === "pokemon") {
-      fact("retreat_cost", String(a.baseFacts.retreatCost ?? "missing"));
-      fact("hp", String(a.baseFacts.hp ?? "missing"));
-      fact("attribute", String(a.baseFacts.attributeCode ?? "missing"));
-    }
-    for (const signal of a.ruleSignals) fact("rule_signal", signal.id);
-    for (const grant of a.grantedPowers) {
-      fact(
-        "granted_power",
-        grant.powerKind,
-        "host_quota_copy_and_combination_candidates",
-        grant.sourceSlotKey + ":" + grant.powerKind,
-      );
-      if (grant.sharedLimit)
-        fact("granted_power", grant.sourceSlotKey, "shared_limit", grant.sharedLimit);
-    }
-    for (const app of a.decisionApplications) {
-      fact(
-        "decision",
-        app.decisionId + "@" + app.revision,
-        app.outcome,
-        (app.slotKey ?? sourcePrintId) + ":" + app.fieldPath,
-      );
-    }
-    for (const slot of a.rawSlots) {
-      const key = slot.slotKey;
-      if (slot.kind === "V") fact("raw_slot", key, "shared_limit", "vstar");
-      if ((slot.kind === "E" || slot.kind === "D") && slot.rawName?.endsWith("GX"))
-        fact("raw_slot", key, "shared_limit", "gx");
-      const m = slotMembers?.[key];
-      const ref = m?.memberId ?? key;
-      fact("raw_slot", key, m?.memberId ? "exact_member" : "unmapped_review", ref);
-      if (m?.memberId && m.parentId)
-        fact("multi_text_parent", m.memberId, "exact_variant_parent", m.parentId);
-      if (m?.memberId)
-        for (const target of m.refs) fact("raw_slot", key, "matrix_candidate", target);
-      const text = (slot.kind === "T" ? a.trainer?.proprietaryText : slot.rawText) ?? "";
-      for (const [domain, pattern] of predicates) {
-        if (!pattern.test(text)) continue;
-        edges.push({
-          factKind: "predicate",
-          factKey: domain,
-          sourcePrintId,
-          readerKind: "candidate_reader",
-          readerRef: ref,
-          readerPrintId: sourcePrintId,
-          readerSlotKey: key,
-          condition: text,
-        });
-      }
-    }
+    const fact = factWriter(edges, a.printId);
+    appendArchiveFacts(a, fact);
+    appendSlotFacts(a, edges, fact, slotMembers);
   }
   return edges;
 }

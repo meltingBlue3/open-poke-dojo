@@ -381,3 +381,27 @@ for (const mobile of [false, true]) {
     expect(view).not.toContain("牌库底");
   });
 }
+
+test.each([false, true])(
+  "deck destination labels and private top-card choice are explicit (mobile=%s)",
+  (mobile) => {
+    const top = {
+      zone: "deck" as const,
+      min: 0,
+      max: 1,
+      allowZero: true,
+      options: ["top"],
+      candidates: [{ searchRef: "top", print: 21850 }],
+    };
+    const choose = modal({ ...top, filterDesc: "look_choose_discard_draw" }, mobile);
+    expect(choose).toContain("look-top-strip");
+    expect(choose).toContain("look-top-discard-draw-btn");
+    expect(choose).toContain("弃置并补抽 1 张");
+    expect(choose).toContain("加入手牌");
+    expect(choose).toContain("基本超能量");
+    const generator = modal({ ...top, filterDesc: "attach_top_energy_shuffle" }, mobile);
+    expect(generator).toContain("其余洗回牌库");
+    expect(generator).not.toContain("其余加入手牌");
+    expect(modal({ ...top, filterDesc: "search_deck_top" }, mobile)).toContain("确认并重洗余牌");
+  },
+);

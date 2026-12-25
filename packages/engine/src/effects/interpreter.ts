@@ -18,7 +18,13 @@ function result(actualCount: number, extra: Partial<StepResult> = {}): StepResul
 }
 export { branch } from "./handlers/control.js";
 export function finishAttack(m: Mutation) {
-  m.finishDamage();
+  if (m.s.window !== "A6") {
+    m.finishDamage();
+    if ((m.s.progress.damageResponses?.length ?? 0) > 1)
+      return m.request({ kind: "damage_response_order" });
+  }
+  if (m.nextDamageResponse()) return resolve(m);
+  m.window("A7");
   checkpoint(m);
 }
 function completeChild(m: Mutation, f: ResolutionFrame) {
@@ -76,6 +82,7 @@ function finishFrame(m: Mutation, f: ResolutionFrame): "continue" | void {
     case "A4":
       return finishPreDamage(m, f);
     case "A6":
+    case "A7":
       return finishAttack(m);
     case "checkpoint":
       return checkpoint(m);

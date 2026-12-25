@@ -56,6 +56,10 @@ const SELECTION_LABELS: Record<string, { title: string; confirm: string }> = {
   recover_deck_top: { title: "选择弃牌区的支援者", confirm: "展示并放回牌库顶" },
   item_cost: { title: "弃置一张物品作为费用", confirm: "确认弃置" },
   bench_opponent_hand_basics: { title: "查看对手手牌，选择基础宝可梦", confirm: "放入对手备战区" },
+  inspect_discard_opponent_hand: {
+    title: "查看对手手牌，选择要丢弃的卡牌",
+    confirm: "弃置所选卡牌",
+  },
   inspect_discard_opponent_supporters: {
     title: "查看对手手牌中的支援者",
     confirm: "弃置全部支援者",
@@ -76,6 +80,8 @@ const SELECTION_LABELS: Record<string, { title: string; confirm: string }> = {
   attach_special_energy: { title: "选择要附着的特殊能量", confirm: "确认选择" },
   attach_any_energy: { title: "选择要附着的能量", confirm: "确认选择" },
   attach_top_energy: { title: "选择要附着的基本能量", confirm: "确认选择" },
+  attach_top_energy_shuffle: { title: "查看牌库顶并选择要附着的能量", confirm: "确认选择" },
+  search_deck_top: { title: "检索要置于牌库顶的卡牌", confirm: "确认并重洗余牌" },
   attach_distinct_energy: { title: "选择不同属性的基本能量", confirm: "确认选择" },
   look_item: { title: "查看牌库顶，选择物品", confirm: "确认并洗牌" },
   bench_basic: { title: "选择备战宝可梦", confirm: "放入备战区" },
@@ -146,4 +152,10 @@ export function PeekToggleButton({
       {!isMobile && <kbd>Tab</kbd>}
     </button>
   );
+}
+
+/** A filtered list keeps the original branch indices printed on the card. */
+export function fallbackOptionLabel(kind: string, option: string | number, index: number) {
+  if (kind === "choose_option" && typeof option === "number") return `选项 ${option + 1}`;
+  return `选项 ${index + 1}（${String(option)}）`;
 }
