@@ -52,11 +52,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     complexity: 32,
     maxLines: 538,
   },
-  "apps/web/src/components/battle/BattleBoardZones.tsx": {
-    maxFn: 224,
-    complexity: 22,
-    maxLines: 866,
-  },
   "apps/web/src/components/battle/BattleFieldCard.tsx": {
     maxFn: 247,
     complexity: 62,
@@ -89,11 +84,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
   "apps/web/src/hooks/useBattleTimers.ts": {
     complexity: 25,
   },
-  "apps/web/src/screens/DeckBuilderScreen.tsx": {
-    maxFn: 952,
-    complexity: 42,
-    maxLines: 980,
-  },
   "apps/web/src/screens/DecksScreen.tsx": {
     maxFn: 317,
   },
@@ -113,21 +103,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
   },
   "apps/web/src/screens/LoginScreen.tsx": {
     maxFn: 217,
-  },
-  "apps/web/src/screens/PlayLobbyScreen.tsx": {
-    maxFn: 1267,
-    complexity: 71,
-    maxLines: 1294,
-  },
-  "apps/web/src/screens/PreMatchScreen.tsx": {
-    maxFn: 811,
-    complexity: 85,
-    maxLines: 823,
-  },
-  "apps/web/src/screens/ProfileScreen.tsx": {
-    maxFn: 870,
-    complexity: 29,
-    maxLines: 897,
   },
   "apps/web/src/screens/ResultScreen.tsx": {
     complexity: 33,
