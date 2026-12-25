@@ -12,6 +12,7 @@ import {
   stadium,
   place,
   verify,
+  historical,
 } from "./m41-fixture.js";
 
 const replacement = 12935;
@@ -29,7 +30,7 @@ function prepareA(
   rival: Parameters<typeof start>[1],
   rivalTurn: (s: ReturnType<typeof start>, i: number) => ReturnType<typeof start> = (s) => s,
 ) {
-  let s = stadium(start(expanding(hollow), rival, { probe: true }), hollow);
+  let s = stadium(start(expanding(hollow), rival), hollow);
   expect(queryEffectiveBenchLimit(s, "A")).toBe(5);
   for (let i = 1; i <= 4; i++) {
     s = pass(rivalTurn(pass(s), i));
@@ -90,7 +91,7 @@ test("M4.1 losing the only Tera through knockout triggers overflow during the ch
   verify(s);
 });
 
-test("M4.1 two expanded boards expose the pure static Stadium replacement owner-order gap", () => {
+test("M4.1 two expanded boards discard in outgoing expansive Stadium owner order", () => {
   // No legacy stadiumRule=expand is authored. Both players legally expand.
   let s = prepareA(expanding(replacement), (state, i) => {
     if (i === 2) return evolve(state, tera, 0, candy);
@@ -103,10 +104,11 @@ test("M4.1 two expanded boards expose the pure static Stadium replacement owner-
   expect(s.players.B.bench).toHaveLength(8);
   expect(s.stadium?.owner).toBe("A");
   s = stadium(s, replacement);
-  expect(s.pendingOverflows.map((t) => t.seat)).toEqual(["B", "A"]);
-  expect(prompt(s, "B")).toMatchObject({ kind: "overflow", exact: 3 });
-  // Printed ruling requires A first. A4/KO/selection checks are sound,
-  // but stadium replacement only records the old owner for the legacy expand flag.
+  expect(s.pendingOverflows.map((t) => t.seat)).toEqual(["A", "B"]);
+  expect(prompt(s, "A")).toMatchObject({ kind: "overflow", exact: 3 });
+  s = answer(s, "A", { kind: "overflow", indices: [0, 5, 7] });
+  s = answer(s, "B", { kind: "overflow", indices: [0, 5, 7] });
+  expect([s.players.A.bench.length, s.players.B.bench.length]).toEqual([5, 5]);
   verify(s);
 });
 
@@ -121,5 +123,15 @@ test("M4.1 explicit Stadium removal through an attack shrinks the Tera board to 
   expect(prompt(s, "A")).toMatchObject({ kind: "overflow", exact: 3 });
   s = answer(s, "A", { kind: "overflow", indices: [0, 5, 7] });
   expect(s.players.A.bench).toHaveLength(5);
+  verify(s);
+});
+
+test("M4.3 a neutral Stadium replaced by a shrinking Stadium still starts with the incoming owner", () => {
+  const seat = (print: number) => ({ opening: [dreepy, ...basics, print], bench: slots });
+  let s = start(seat(replacement), seat(11005), { extraFixtures: (c) => historical(c, 11005) });
+  s = stadium(pass(stadium(s, replacement)), 11005);
+  expect(s.pendingOverflows.map((t) => t.seat)).toEqual(["B", "A"]);
+  s = answer(s, "B", { kind: "overflow", indices: [1] });
+  s = answer(s, "A", { kind: "overflow", indices: [2] });
   verify(s);
 });

@@ -40,7 +40,15 @@
               {
                 "kind": "attach_deck_energy",
                 "max": 3,
-                "hostTrait": "V"
+                "hostPredicate": {
+                  "kind": "any",
+                  "predicates": [
+                    { "kind": "hasTrait", "value": "V" },
+                    { "kind": "hasTrait", "value": "VMAX" },
+                    { "kind": "hasTrait", "value": "VSTAR" },
+                    { "kind": "hasTrait", "value": "V-UNION" }
+                  ]
+                }
               },
               {
                 "kind": "shuffle_deck"

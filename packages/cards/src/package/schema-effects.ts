@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { searchBuckets, type EffectNode } from "@open-poke-dojo/engine";
 import {
+  cardPredicate,
   identifier,
   name,
   count,
@@ -177,6 +178,7 @@ const union = z.discriminatedUnion("kind", [
     sameHost: flag,
     distinctTargets: flag,
     hostTrait: tag.optional(),
+    hostPredicate: cardPredicate.optional(),
     energyName: name.optional(),
   }),
   z.strictObject({ kind: z.literal("evolve_bench"), max: count }),
@@ -185,6 +187,7 @@ const union = z.discriminatedUnion("kind", [
     kind: z.literal("search_deck"),
     secondPlayersFirstTurnMax: count.max(3).optional(),
     upTo: flag,
+    allowZero: flag,
     namePrefix: name.optional(),
     max: count.optional(),
     filter: z
@@ -318,7 +321,8 @@ function validModifier(n: Of<"modifier">) {
 function validEnergy(n: Of<"attach_deck_energy">) {
   return (
     (!n.lookTop || n.max <= n.lookTop) &&
-    (!n.toSource || (!!n.lookTop && !n.distinctTargets && !n.hostTrait && !n.namePrefix)) &&
+    (!n.toSource ||
+      (!!n.lookTop && !n.distinctTargets && !n.hostTrait && !n.hostPredicate && !n.namePrefix)) &&
     (!n.distinctAttributes || n.attribute === undefined) &&
     validEnergyTargets(n)
   );

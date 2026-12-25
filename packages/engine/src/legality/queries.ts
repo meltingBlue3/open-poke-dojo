@@ -1,3 +1,4 @@
+import { matchesEnergyHost } from "../domain/predicate.js";
 import {
   movableBasicEnergy,
   benchMatches,
@@ -57,7 +58,7 @@ import {
 import {
   executingAttack,
   copyableAttacks,
-  benchRecipients,
+  damageTargets,
   handPlayLocked,
   moves,
   boardAbilities,
@@ -145,8 +146,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
       return false;
     if (
       first?.kind === "attach_deck_energy" &&
-      first.hostTrait &&
-      !board(p).some((e) => pokemon(s, e).ruleTags?.includes(first.hostTrait!))
+      !hosts.some((host) => matchesEnergyHost(pokemon(s, host), first))
     )
       return false;
     if (first?.kind === "attach_effect_energy" && !canEffectAttachEnergy(s, seat, first, source))
@@ -496,13 +496,9 @@ export function promptFor(s: MatchState, seat: SeatId, kind: Decision["kind"]): 
       if (kind === "select_target" && s.progress.task?.kind === "damage_target") {
         const prompt = targetPrompt(s, seat, base.generation, other(seat), "damage_target");
         const task = s.progress.task;
-        const move = executingAttack(s, task.move)?.body;
-        const benchOnly = move?.benchDamage || move?.damageTarget === "opponent_bench";
+        const { slots } = damageTargets(s, executingAttack(s, task.move));
         prompt.options = prompt.options.filter(
-          (_, i) =>
-            (!benchOnly ||
-              (i > 0 && (!move?.benchDamageTraits || benchRecipients(s, move).includes(i)))) &&
-            !task.chosen?.includes(i),
+          (_, i) => slots.includes(i) && !task.chosen?.includes(i),
         );
         return prompt;
       }

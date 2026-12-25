@@ -757,28 +757,14 @@
           "supporter": false
         },
         "toolsAreItems": false,
-        "unresolvedCombinations": [
-          [
-            "Y323.v1"
-          ],
-          [
-            "T0645",
-            "Y1459.v1"
-          ],
-          [
-            "Y932.v1"
-          ],
-          [
-            "Y1022.v1"
-          ]
-        ]
+        "unresolvedCombinations": []
       },
       "membership": {
         "policyId": "dojo-m4-stress-practice",
         "revision": "m4.2-r1",
         "asOf": "2026-12-25",
         "kind": "reviewed-practice",
-        "note": "跨时代声明式规则验金专用印刷；不代表实体赛事资格。皮卡丘&捷克罗姆GX 因追加伤害未建模和费用码 12 待核定，开局隔离。 零之大空洞与现有太晶定义同池时因双边裁撤次序待修复而隔离。阿尔宙斯V与阿尔宙斯VSTAR的基本能量附着目标标签无法覆盖完整的宝可梦V族群，分别隔离。",
+        "note": "跨时代声明式规则验金专用印刷；不代表实体赛事资格。",
         "rosters": [],
         "exceptions": [
           {
@@ -1996,10 +1982,10 @@
     "Y548.v1": "f2be3518187106848c07fb0791f40c704be0f0e2a59d1948a8e87e6730a6ac47",
     "Y584.v1": "c3b8f61e68f63a171b9423651fffc37b9f95af859d504bec7fb9d6bc7edb3846",
     "T0353": "b5066c737d382255e7efd18651eb7affdc2b85f7454597a8f60a3bf5451c7cbc",
-    "Y323.v1": "e81f95ec01e7c8febef40e2023b2ff2ee6b8a7875e3ba0d2f76066fb40975e3d",
+    "Y323.v1": "e68b5e370424ff0e08f6f5ac470d799c458956c7ffefaba39487ceffde47cfa3",
     "Y1008.v1": "a2570d438788712276fe641b679639c403515fa9996f89389f7f901fe45cb675",
-    "Y932.v1": "763c920fadbae8a358af49e59ae1dbff3ac0e7c6479ca1a6a80eba60ccfed6b6",
-    "Y1022.v1": "32bb49acc877eebcdbc8036c0fefdba5e3242aabd9920d7363436eec736c7229",
+    "Y932.v1": "1e50d54202ba5d377fe570f06293f5a7a32fc2b17a13c65d8f0eb73d18fd5ec9",
+    "Y1022.v1": "70170794a465633b390846ae63e8a8e23e062c7d0452ab6715a6d2bd83434b47",
     "P016.v1": "0832fb94886b44eece89498a709f32ecee8de7e2c2be24b16ecb1aacc9323779",
     "P017.v1": "ff8b6cfa2acd84068944db9c7bcd51047f740fb6d89231437c73b6bb32c5aec8",
     "Y1315.v1": "a70c12c38fe4fc275f7e9ddf2a4cfe60c5c531c8dff99dc49513e547064caed4",

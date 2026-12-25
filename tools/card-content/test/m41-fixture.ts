@@ -43,27 +43,27 @@ export function roster({ opening, draws = [], filler = psychic }: SeatSetup) {
   );
 }
 
-/** Unsupported cards/combinations stay blocked in production. Opt in only to a bounded
- * test probe that exercises their implemented sub-mechanisms through ordinary engine inputs. */
-export function probeContent() {
-  return { ...structuredClone(profile.content), unresolvedCombinations: [] };
+/** Add an independently verified historical print for cross-era regression scenarios.
+ * Admission still runs on both complete rosters; production exclusions are never removed. */
+export function historical(content: MatchContentBundle, id: number) {
+  const from = Object.values(packageM41.profiles).find((p) => p.content.prints[id])!.content;
+  const face = from.prints[id]!;
+  content.prints[id] = { ...face, formats: [format] };
+  content.definitions[face.gameplayId] = structuredClone(from.definitions[face.gameplayId]!);
 }
 export function start(
   A: SeatSetup,
   B: SeatSetup,
   options: {
-    probe?: boolean;
     tape?: number[][];
-    configureProbe?: (c: MatchContentBundle) => void;
+    extraFixtures?: (c: MatchContentBundle) => void;
   } = {},
 ) {
-  const content = options.probe ? probeContent() : profile.content;
-  if (options.configureProbe) {
-    if (!options.probe) throw Error("Test-only probe required");
-    options.configureProbe(content);
-  }
+  const content = options.extraFixtures ? structuredClone(profile.content) : profile.content;
+  options.extraFixtures?.(content);
   const m = materialize(content, profile.rules, { A: roster(A), B: roster(B) });
   if (!m) throw Error("M4.1 fixture was not admitted");
+  expect(m.rules.strictCombinationAdmission).toBe(true);
   return open(
     {
       matchId: "m41",

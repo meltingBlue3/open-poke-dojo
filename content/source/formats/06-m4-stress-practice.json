@@ -2,7 +2,7 @@
   "id": "era-m4-stress-practice",
   "name": "跨时代 · M4.2 规则验金练习",
   "shortName": "跨时代验金",
-  "unresolvedCombinations": [["Y323.v1"], ["T0645", "Y1459.v1"], ["Y932.v1"], ["Y1022.v1"]],
+  "unresolvedCombinations": [],
   "membership": {
     "kind": "reviewed-practice",
     "policyId": "dojo-m4-stress-practice",
@@ -363,6 +363,6 @@
         }
       }
     ],
-    "note": "跨时代声明式规则验金专用印刷；不代表实体赛事资格。皮卡丘&捷克罗姆GX 因追加伤害未建模和费用码 12 待核定，开局隔离。 零之大空洞与现有太晶定义同池时因双边裁撤次序待修复而隔离。阿尔宙斯V与阿尔宙斯VSTAR的基本能量附着目标标签无法覆盖完整的宝可梦V族群，分别隔离。"
+    "note": "跨时代声明式规则验金专用印刷；不代表实体赛事资格。"
   }
 }

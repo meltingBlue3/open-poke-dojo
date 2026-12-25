@@ -34,6 +34,8 @@ import {
   type StaticModifierSpec,
   type CardPredicate,
 } from "../src/index.js";
+import { damageTargets, executingAttack } from "../src/modifiers/rules.js";
+import { matchesEnergyHost } from "../src/domain/predicate.js";
 import { initial, Mutation } from "../src/effects/mutate.js";
 
 const identity = (name: string) => ({
@@ -385,4 +387,70 @@ it("rejects active abilities mixed with behavior or static modifiers", () => {
     validActivation({ ...manual, staticModifiers: [{ kind: "max_hp", scope: "self", delta: 30 }] }),
   ).toBe(false);
   expect(validActivation({ ...manual, staticModifiers: [] })).toBe(true);
+});
+
+it("uses the actual reduced declaration for a copied A4 bench hit, filtering and capping recipients", () => {
+  const { s, m, A, B, a, b, take } = fixture();
+  const declared: AttackSlotDefinition = {
+    id: "copy",
+    name: "Copy",
+    damage: 0,
+    cost: [11, 11],
+    copyOpponentAttack: true,
+  };
+  const body: AttackSlotDefinition = {
+    id: "snare",
+    name: "Snare",
+    damage: 10,
+    cost: [4, 4, 4],
+    extraEnergyBenchDamage: { cost: [5], damage: 30, targetCount: 2, traits: ["VSTAR"] },
+  };
+  A.attacks = [declared];
+  B.attacks = [body];
+  A.abilities = [
+    slot("reduce", {
+      staticModifiers: [
+        { kind: "reduce_colorless_cost", scope: "self", attackId: "copy", by: "const", amount: 1 },
+      ],
+    }),
+  ];
+  m.strike(false);
+  m.attack(declared.id, a.layers.at(-1)!.card);
+  m.copyAttack(b.layers.at(-1)!.card, body.id);
+  const exec = executingAttack(s, declared.id);
+  expect(exec).toMatchObject({ declared: { id: "copy" }, body: { id: "snare" } });
+  const targets = () => damageTargets(s, exec);
+  m.bind(take("A", 7), a, "deck");
+  expect(targets().count).toBe(0);
+  m.bind(take("A", 7), a, "deck");
+  expect(targets()).toEqual({ slots: [1], count: 1, damage: 30 });
+  const bench = s.players.B.bench;
+  bench.push(
+    { ...structuredClone(bench[0]!), layers: structuredClone(b.layers) },
+    structuredClone(bench[0]!),
+  );
+  expect(targets()).toEqual({ slots: [1, 3], count: 2, damage: 30 });
+});
+
+it("intersects legacy trait and host predicate rather than admitting either constraint alone", () => {
+  const { B, BB } = fixture();
+  const rule = { hostTrait: "ex", hostPredicate: { kind: "hasTrait", value: "VSTAR" } } as const;
+  expect(matchesEnergyHost(B, rule)).toBe(false);
+  expect(matchesEnergyHost(BB, rule)).toBe(true);
+  expect(matchesEnergyHost({ ...BB, ruleTags: ["VSTAR"] }, rule)).toBe(false);
+});
+
+it("admits a deck-attachment trainer only if one on-board form satisfies both host filters", () => {
+  const { s, A, AB, take } = fixture();
+  const def = s.config.content.definitions.Tool!;
+  if (def.category !== "trainer") throw Error("expected trainer");
+  def.subtype = "item";
+  def.effect = [{ kind: "attach_deck_energy", max: 1, hostTrait: "ex", hostPredicate: trait("V") }];
+  s.players.A.hand.push(take("A", 5));
+  const playable = () => legalActions(s, "A").some((action) => action.kind === "trainer");
+  A.ruleTags = ["ex"];
+  AB.ruleTags = ["V"];
+  expect(playable()).toBe(false);
+  AB.ruleTags = ["ex", "V"];
+  expect(playable()).toBe(true);
 });

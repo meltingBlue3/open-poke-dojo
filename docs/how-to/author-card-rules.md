@@ -86,20 +86,27 @@ pnpm --silent card-recipes --store "$STORE" --confirmed-batch "$BATCH" --manifes
 
 专设 `era-m4-stress-practice` 练习档，不扩充已有标准或历史赛制资格。源证据来自本地 WishLab SQLite 的只读三卡抽样清洗（非整批确认收据）：印刷 18777（零之大空洞，CSV9C 207/208，H）、9830（光辉沙奈朵，CS5aC 046/127，F）、2446（皮卡丘&捷克罗姆GX，CSM2aC 054/150，C）；抽样七列 SHA-256 为 `5c06ec75637acdaf596be31033b42ae1be4078cc1308d9e84d836fc5fd0a1cbc`。字段和槽文字保存在卡片源中，构建锁记录可达定义及印刷。
 
-- 零之大空洞使用 `bench_limit` 和 `hasTrait(tera)`，分别查询两席容量。单边替换、拆场、最后一只太晶昏厥均触发裁撤。双边均超限且由非原持有者顶替时，纯声明式赋值未保留原持有者优先权；仅旧 `stadiumRule: "expand"` 分支记录 `overflowFirst`。不混写旧字段，暂隔离 `T0645` 与当前可用太晶定义 `Y1459.v1` 的双边组合（保守地也拦单侧组合）；见[容量回归与最小复现](../../tools/card-content/test/m41-stadium.test.ts)。
+- 零之大空洞以 `bench_limit` 和 `hasTrait(tera)` 分别查询两席容量，失去扩容后触发裁撤。M4.1 暂时隔离了双边裁撤；M4.3 已解决次序并解除隔离，见下文。
 - 光辉沙奈朵（HP 130，超，撤退 2，钢弱点 ×2，无抗性）以不叠加的己方 `damage_in` 光环匹配对手 V/VMAX/VSTAR/V-UNION 攻击者。精神强念费用为超无无，70 加对方战斗宝可梦有效能量单位数 ×20（`damageExpr`）。同类限一与封锁回归见[光辉验金](../../tools/card-content/test/m41-gardevoir.test.ts)。
-- 皮卡丘&捷克罗姆GX（HP 240，雷，撤退 3，斗弱点 ×2，钢抗性 -20，TAG TEAM 昏厥三奖赏）满溢驱动费用雷雷雷，150，使用 `attach_deck_energy`（`max: 3, attribute: 4, sameHost: true`）后 `shuffle_deck`。联手伏特GX 为 200，源费 `4,4,4,12` 中 12 仍是清洗层未核定码；五个同 Y323 本地印刷都如此，卡文明确基础三雷外追加三雷。现有 A4 `benchDamage` 无条件，A5 `extraEnergyEffect` 不支持真实伤害节点。不能用伤害指示物代替招式伤害（会绕开备战伤害保护和伤害修正）。暂记录仅基础招式并单定义隔离 `Y323.v1`，待费用专项裁定及条件伤害原语后才开放。见[GX 回归与最小复现](../../tools/card-content/test/m41-gx.test.ts)。
-
-测试探针在内存中显式解除隔离以验证已实现的机制、完整对局和确定性重演；发布材料不解除隔离。后续新增 L5 行为应继续通过冻结行为集显式注入并在开局前检查可解析性，不以插件绕过本单发现的通用 A4 与容量次序缺口。
+- 皮卡丘&捷克罗姆GX（HP 240，雷，撤退 3，斗弱点 ×2，钢抗性 -20，TAG TEAM 昏厥三奖赏）满溢驱动费用雷雷雷，150，使用 `attach_deck_energy`（`max: 3, attribute: 4, sameHost: true`）后 `shuffle_deck`。联手伏特GX 为 200，M4.1 因缺少追加能量门控的备战伤害而隔离；M4.3 已放行。见[GX 回归](../../tools/card-content/test/m41-gx.test.ts)。
 
 ## M4.2：进化线、准入隔离与外部 L5
 
 `cn-multi-7.4-m4.2` 沿用 `era-m4-stress-practice`，未改其他赛制。五张印刷来自本地 WishLab SQLite 只读抽样，逐槽对照清洗结果：CSV4C 099–101/129（14338 波波、14339 比比鸟、14340 大比鸟ex）与 CS5aC 106–107/127（9890 阿尔宙斯V、9891 阿尔宙斯VSTAR）。五行七列来源摘要为 `1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a`，不等于整批确认收据，也不是发布包文件摘要。见[源字段与模板测试](../../tools/card-content/test/m42-content.test.ts)。
 
-- **大比鸟ex** 正常准入。支持逐级进化与神奇糖果跳阶；「音速搜索」的具名组 `F0162` 使两只大比鸟ex 共用一个回合额度。以 `search_deck` 私下选一张并洗牌。「狂风呼啸」的 `optional` 仅含一个弃置竞技场的 `remove_field_card`；场上没有竞技场时不询问。拆掉零之大空洞后的单方裁撤用内存探针验证，不解除 M4.1 对双边裁撤次序的既有隔离。见[对局回归](../../tools/card-content/test/m42-pidgeot.test.ts)。
-- **阿尔宙斯进化线**：`hostTrait: "V"` 只匹配字面标签，不是「宝可梦V」全族谓词。三重蓄能与三重新星在普通 V 间可分配基本能量，但不能附给仅有 VMAX 或 VSTAR 标签的真实目标，包括阿尔宙斯VSTAR 自身。因为任一张都能单独触发此缺口，正式练习档分别隔离 `Y932.v1` 与 `Y1022.v1`，不是两张同场才阻断。不改历史定义标签。见[合法宿主与准入探针](../../tools/card-content/test/m42-arceus.test.ts)。
-- **星耀诞生**：`powerKind: "vstar"` 与其他 VSTAR 招式及特性共享整局额度。当前无筛选的 `search_deck(upTo: true)` 在牌库非空时最少选一张；零张通过检索前的 `optional` 跳过，仍然消耗力量并洗牌。选一、二张走私有检索；这不是“看过候选后再选零”。对手、观众、公开回放在等待时与结算后均不获知私有候选或选中牌身份。
+- **大比鸟ex** 正常准入。支持逐级进化与神奇糖果跳阶；「音速搜索」的具名组 `F0162` 使两只大比鸟ex 共用一个回合额度。以 `search_deck` 私下选一张并洗牌。「狂风呼啸」的 `optional` 仅含一个弃置竞技场的 `remove_field_card`；场上没有竞技场时不询问。拆掉零之大空洞后触发裁撤；M4.3 起直接通过正式准入测试。见[对局回归](../../tools/card-content/test/m42-pidgeot.test.ts)。
+- **阿尔宙斯进化线**：`hostTrait: "V"` 只匹配字面标签，不是「宝可梦V」全族谓词。三重蓄能与三重新星在普通 V 间可分配基本能量，但不能附给仅有 VMAX 或 VSTAR 标签的真实目标，包括阿尔宙斯VSTAR 自身。因此在 M4.2 版本曾分别隔离 `Y932.v1` 与 `Y1022.v1`，不是两张同场才阻断。不改历史定义标签。见[合法宿主与严格准入回归](../../tools/card-content/test/m42-arceus.test.ts)。
+- **星耀诞生**：`powerKind: "vstar"` 与其他 VSTAR 招式及特性共享整局额度。未声明 `allowZero` 的 `search_deck(upTo: true)` 在牌库非空时最少选一张；M4.2 当时通过检索前的 `optional` 跳过，仍然消耗力量并洗牌。选一、二张走私有检索；这不是“看过候选后再选零”。对手、观众、公开回放在等待时与结算后均不获知私有候选或选中牌身份。
 - **L5 外部行为**：两条进化线均未使用插件。另以[测试专用插件](../../tools/card-content/test/m42-plugin.test.ts)验证 `createRulesBehaviorSet`。将同一冻结集传给 `createMatch`、`advanceMatch`、`readMatch`、`restoreMatch`、`replayMatch` 和 `materialize`；直接调用 `legalActions` 或 `auditContentBundle` 时用同步的 `withBehaviorSet(set, fn)` 包住整次操作。测试包含 JSON 快照中途恢复、篡改拦截、私有提示投影、跨输入顺序的真实执行顺序与三处准入，默认集合不注册测试插件。
+
+## M4.3：四个通用原语与正式准入
+
+练习档 `era-m4-stress-practice` 自 `cn-multi-7.4-m4.3` 起无未决组合；五张目标卡可在同一严格对局开局。其他赛制资格不变。以下规则均不依赖卡号或卡名：
+
+- 旧竞技场以旧式扩容或大于基础容量的 `bench_limit` 扩容时，离场后原持有者先裁撤；普通竞技场被缩容竞技场顶替时，新持有者先裁撤。见[双边次序回归](../../tools/card-content/test/m41-stadium.test.ts)。
+- `extraEnergyBenchDamage` 在 A4 按实际宣告招式的有效费用加额外费用计数。联手伏特GX 基础三雷造成 200，追加三雷后选择备战目标造成 170，备战伤害适用防止与同时昏厥。只读复核 SQLite：Y323 的 `abilityCost: 4,4,4,12` 尾码 `12` 对应 TAG TEAM GX 的「+」追加效果标记，不是第四个能量，追加条件须读卡文。已实装 Y281 和 Y267、Y277、Y278、Y284、Y317 的 GX 槽也带此尾码。
+- `attach_deck_energy.hostPredicate` 匹配宿主当前形态，和既有 `hostTrait` 并存时取交集。「宝可梦V」用 `any` 枚举 V、VMAX、VSTAR、V-UNION，不给旧卡补标签。
+- `search_deck.allowZero: true` 允许查看候选后选零。星耀诞生可选择 0、1 或 2 张，均消耗力量并执行后继洗牌；候选与选入手的身份不公开。未指定此项的旧式无筛选 `upTo` 仍至少选一张（非空）。见[阿尔宙斯回归](../../tools/card-content/test/m42-arceus.test.ts)。
 
 ## 用行为验收
 
@@ -115,4 +122,4 @@ GX 复活的同时附能采用 `bench_from_discard` 的 `exact: true`（实际�
 
 - `prizeOrEnergyDamage` 在伤害计算中按选择结果计数。无反面奖赏可翻时仍造成基础伤害；已经公开的卡面持续向双方及观战者展示。选择场上能量放逐时按实际卡牌张数计，不按供能单位计；已选择的能量对本次伤害的修正仍然生效。见[日版砰头小丑对应裁定](https://www.pokemon-card.com/rules/faq/search.php?freeword=ズガドーン)。
 - `discard_prize_attach_energy` 不进入领取奖赏的触发窗口。卡牌若为能量且能附着，先选择自己场上的合法宿主。计算“已获得的奖赏卡张数”以初始设置数减去当前剩余数为准。见[日版复仇爆破裁定](https://www.pokemon-card.com/rules/faq/details.php?id=8372)。
-- `search_deck` 的无条件 `upTo` 检索在牌库非空时必须选至少一张，所选卡牌不公开，除非指定 `reveal`。古月鸟V的伤害在弃置附着能量前计算；选择备战目标时不计算弱点抗性。见[日版古月鸟V对应裁定](https://www.pokemon-card.com/rules/faq/search.php?freeword=ウッウV)与[结算回归](../../packages/test-utils/test/prize-and-energy-attacks.test.ts)。
+- `search_deck` 未设置 `allowZero` 的无条件 `upTo` 检索在牌库非空时必须选至少一张，所选卡牌不公开，除非指定 `reveal`。古月鸟V的伤害在弃置附着能量前计算；选择备战目标时不计算弱点抗性。见[日版古月鸟V对应裁定](https://www.pokemon-card.com/rules/faq/search.php?freeword=ウッウV)与[结算回归](../../packages/test-utils/test/prize-and-energy-attacks.test.ts)。

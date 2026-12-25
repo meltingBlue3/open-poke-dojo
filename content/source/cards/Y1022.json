@@ -42,7 +42,15 @@
               {
                 "kind": "attach_deck_energy",
                 "max": 3,
-                "hostTrait": "V"
+                "hostPredicate": {
+                  "kind": "any",
+                  "predicates": [
+                    { "kind": "hasTrait", "value": "V" },
+                    { "kind": "hasTrait", "value": "VMAX" },
+                    { "kind": "hasTrait", "value": "VSTAR" },
+                    { "kind": "hasTrait", "value": "V-UNION" }
+                  ]
+                }
               },
               {
                 "kind": "shuffle_deck"
@@ -59,14 +67,10 @@
               "trigger": "manual",
               "effect": [
                 {
-                  "kind": "optional",
-                  "nodes": [
-                    {
-                      "kind": "search_deck",
-                      "upTo": true,
-                      "max": 2
-                    }
-                  ]
+                  "kind": "search_deck",
+                  "max": 2,
+                  "upTo": true,
+                  "allowZero": true
                 },
                 {
                   "kind": "shuffle_deck"

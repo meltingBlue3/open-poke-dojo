@@ -1,11 +1,5 @@
 import { expect, test } from "vitest";
-import {
-  matchEnergy,
-  queryEffectiveEnergyUnits,
-  calculateDamage,
-  readMatch,
-} from "@open-poke-dojo/engine";
-import { buildPackage } from "@open-poke-dojo/cards";
+import { readMatch } from "@open-poke-dojo/engine";
 import {
   active,
   attack,
@@ -17,13 +11,12 @@ import {
   target,
   cycle,
   moves,
+  resume,
   evolve,
 } from "./batch-fixture.js";
 import { answer, permutation, act, hand } from "./match.js";
-import { sha256 } from "../src/hash.js";
 import {
-  authored,
-  profile,
+  historical,
   start,
   pikarom,
   gardevoir,
@@ -47,7 +40,7 @@ function charged(count: number, filler = psychic) {
       draws: [lightning, lightning, lightning, lightning, lightning, lightning],
     },
     { opening: [6853, dreepy], bench: [1] },
-    { probe: true, tape: [permutation(44 - count).reverse()] },
+    { tape: [permutation(44 - count).reverse()] },
   );
 }
 
@@ -135,7 +128,6 @@ test("M4.1 base-only GX consumes player quota and 200 damage; a different GX can
         draws: [psychic, psychic, psychic, 21734],
       },
       { opening: [6853, dreepy], bench: [1] },
-      { probe: true },
     ),
   );
   s = attack(s, "E0769");
@@ -156,65 +148,77 @@ test("M4.1 base-only GX consumes player quota and 200 damage; a different GX can
   verify(s);
 });
 
-test("M4.1 GX conditional real bench damage cannot be authored with the current primitives", () => {
-  const d = profile.content.definitions.Y323!;
-  if (d.category !== "pokemon") throw Error("expected Pokémon");
-  const move = d.attacks[1]!;
-  expect(move).toMatchObject({ id: "E0769", cost: [4, 4, 4], damage: 200, powerKind: "gx" });
-  expect(d).toMatchObject({ prizes: 3, hp: 240, retreat: 3, ruleTags: ["GX", "tag_team"] });
-  const candidate = structuredClone(authored.body);
-  const revision = candidate.revisions.find((r) => r.definition.definitionId === "Y323.v1")!;
-  if (revision.definition.category !== "pokemon") throw Error("expected Pokémon");
-  Object.assign(revision.definition.attacks[1]!, {
-    extraEnergyEffect: { cost: [4, 4, 4], effect: [{ kind: "bench_damage", damage: 170 }] },
-  });
-  expect(() => buildPackage(candidate, sha256)).toThrow();
-  // The existing A4 damage pipeline handles bench weak/resistance correctly, but
-  // benchDamage is always on, not conditioned on extra energy; counters are not damage.
-  expect(calculateDamage({ base: 170, weakness: 2, resistance: 20, bench: true }).D6).toBe(170);
-  let s = threeEnergy(charged(0));
-  s = cycle(attach(cycle(s), lightning));
-  s = cycle(attach(s, lightning));
-  s = attach(s, lightning);
-  expect(matchEnergy([4, 4, 4, 4, 4, 4], queryEffectiveEnergyUnits(s, active(s)))).toHaveLength(6);
-  s = attack(s, "E0769");
-  expect(s.players.B.bench[0]!.damageCounters).toBe(0);
-  expect(s.events.filter((e) => e.type === "damage")).toHaveLength(1);
-  verify(s);
-});
-
-test("M4.1 unconditional legacy benchDamage is not a substitute for extra energy", () => {
+function sixEnergy(rival: Parameters<typeof start>[1], evolveBench = false, manaphy = false) {
   let s = start(
-    { opening: [pikarom, hollow, lightning, lightning, lightning] },
-    { opening: [6853, 10415], bench: [1] },
     {
-      probe: true,
-      configureProbe(content) {
-        const d = content.definitions.Y323!;
-        if (d.category !== "pokemon") throw Error("expected Pokémon");
-        d.attacks[1]!.benchDamage = 170;
-      },
+      opening: [pikarom, lightning, lightning, lightning],
+      draws: [lightning, lightning, lightning],
     },
+    rival,
+    manaphy ? { extraFixtures: (c) => historical(c, 9556) } : {},
   );
-  s = attack(threeEnergy(s), "E0769");
+  for (let i = 0; i < 6; i++) {
+    s = attach(s, lightning);
+    if (i === 5) break;
+    s = pass(s);
+    if (evolveBench && i === 1) s = evolve(s, tera, 1, candy);
+    s = pass(s);
+  }
+  return attack(s, "E0769");
+}
+
+test("M4.3 Tag Bolt with extra lightning opens a resumable A4 bench prompt and ignores bench weakness", () => {
+  let s = sixEnergy({ opening: [6853, 10415], bench: [1] });
   expect(prompt(s)).toMatchObject({
     kind: "select_target",
     reason: "damage_target",
     targetSeat: "B",
   });
-  s = target(s, 0);
-  // This incorrect declaration snipes even with only the three base energy.
-  expect(s.players.B.bench[0]!.damageCounters).toBe(17);
-  expect(s.events.findLast((e) => e.type === "damage")?.trace).toMatchObject({
-    D1: 170,
-    D3: null,
-    D4: null,
-    D6: 170,
+  expect(s.events.some((e) => e.type === "damage")).toBe(false);
+  s = target(resume(s), 0);
+  const hits = s.events.filter((e) => e.type === "damage");
+  expect(hits.map((e) => e.trace.D6)).toEqual([200, 170]);
+  expect(hits[1]!.trace).toMatchObject({ D3: null, D4: null, input: { bench: true } });
+  verify(s);
+});
+
+test.each(["manaphy", "tera"] as const)("M4.3 %s protection prevents the 170 bench hit", (mode) => {
+  const rival =
+    mode === "tera"
+      ? { opening: [6853, dreepy, candy, tera], bench: [1] }
+      : { opening: [6853, 10415, 9556], bench: [1, 2] };
+  let s = sixEnergy(rival, mode === "tera", mode === "manaphy");
+  s = target(resume(s), 0);
+  expect(s.events.filter((e) => e.type === "damage").map((e) => e.trace.D6)).toEqual([200]);
+  expect(s.players.B.bench[0]!.damageCounters).toBe(0);
+  expect(s.events.findLast((e) => e.type === "effectBlocked")).toMatchObject({
+    seat: "B",
+    target: s.players.B.bench[0]!.id,
+    count: 17,
   });
   verify(s);
 });
 
-test("M4.1 bounded full-match probe: all three cards interact, TAG TEAM awards three and replay hashes agree", () => {
+test("M4.3 an empty bench never requests a recipient even with six lightning", () => {
+  const s = sixEnergy({ opening: [6853] });
+  expect(s.progress.task?.kind).not.toBe("damage_target");
+  expect(s.events.filter((e) => e.type === "damage").map((e) => e.trace.D6)).toEqual([200]);
+  verify(s);
+});
+
+test("M4.3 active and benched knockouts are batched before prizes", () => {
+  let s = sixEnergy({ opening: [dreepy, 14338, 6853], bench: [1, 2] });
+  s = target(resume(s), 0);
+  const events = s.events.filter((e) => e.type === "damage" || e.type === "knockout");
+  expect(events.map((e) => e.type)).toEqual(["damage", "damage", "knockout", "knockout"]);
+  expect(prompt(s)).toMatchObject({ kind: "prize", exact: 2 });
+  s = answer(s, "A", { kind: "prize", slots: [0, 1] });
+  s = answer(s, "B", { kind: "promote", bench: 0 });
+  expect(s.players.A.prizes.filter((p) => !p.card)).toHaveLength(2);
+  verify(s);
+});
+
+test("M4.1 full strict match: all three cards interact, TAG TEAM awards three and replay hashes agree", () => {
   const fighting = 12656;
   let s = start(
     {
@@ -223,7 +227,7 @@ test("M4.1 bounded full-match probe: all three cards interact, TAG TEAM awards t
       draws: [candy, tera, psychic, lightning, lightning, lightning],
     },
     { opening: [6859, fighting, psychic, psychic, psychic] },
-    { probe: true, tape: [permutation(42).reverse()] },
+    { tape: [permutation(42).reverse()] },
   );
   s = attach(stadium(s, hollow), lightning);
   s = pass(attach(pass(s), fighting));

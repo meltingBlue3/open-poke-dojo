@@ -105,6 +105,14 @@ export const attack = z
       .optional(),
     requiresSupporter: identifier.optional(),
     benchDamage: count.multipleOf(10).optional(),
+    extraEnergyBenchDamage: z
+      .strictObject({
+        cost: energy.array().min(1),
+        damage: count.multipleOf(10),
+        targetCount: count.max(9).optional(),
+        traits: tag.array().min(1).optional(),
+      })
+      .optional(),
     benchDamageTraits: tag.array().min(1).optional(),
     damageTarget: z.enum(["any_opponent", "opponent_bench"]).optional(),
     targetCount: count.max(9).optional(),
@@ -163,7 +171,8 @@ export const attack = z
   )
   .refine(
     (move) =>
-      !(move.benchDamage && move.damageTarget) &&
+      [move.benchDamage, move.damageTarget, move.extraEnergyBenchDamage].filter(Boolean).length <=
+        1 &&
       (!move.targetCount || !!move.damageTarget) &&
       (!move.benchDamageTraits || !!move.benchDamage) &&
       !(move.extraPrizeOnTraitKnockout && move.extraPrizeOnBasicKnockout),
@@ -175,6 +184,7 @@ export const attack = z
       !(
         move.damageTarget ||
         move.benchDamage ||
+        move.extraEnergyBenchDamage ||
         move.rpsDamage ||
         move.damageExpr ||
         move.damageBonus ||

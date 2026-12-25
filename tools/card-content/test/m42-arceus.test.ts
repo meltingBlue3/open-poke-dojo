@@ -1,6 +1,8 @@
 import { expect, test } from "vitest";
 import {
-  createMatch,
+  restoreMatch,
+  advanceMatch,
+  checkInvariants,
   lookup,
   readMatch,
   type MatchContentBundle,
@@ -8,7 +10,6 @@ import {
   type CardDefinitionId,
 } from "@open-poke-dojo/engine";
 import { stage3Content } from "@open-poke-dojo/cards/verification";
-import { materialize } from "@open-poke-dojo/rules";
 import {
   actions,
   play,
@@ -29,12 +30,10 @@ import {
   target,
   resume,
 } from "./batch-fixture.js";
-import { act, answer, hand, permutation } from "./match.js";
+import { act, input, hand, permutation } from "./match.js";
 import {
   start,
-  profile,
   format,
-  roster,
   psychic,
   lightning,
   dreepy,
@@ -63,7 +62,7 @@ function starSearch(count: number, filler = psychic) {
   let s = start(
     { opening: [arceus, vstar, arceus, vstar], bench: [2], filler },
     { opening: [calyrex] },
-    { probe: true, tape: [permutation(45 - count).reverse()] },
+    { tape: [permutation(45 - count).reverse()] },
   );
   s = cycle(s);
   s = evolve(evolve(s, vstar), vstar, 1);
@@ -79,10 +78,14 @@ function starSearch(count: number, filler = psychic) {
 
 function useStar(s: ReturnType<typeof start>, count: number, filler = psychic) {
   s = invoke(s, starbirth);
-  expect(prompt(s)).toMatchObject({ kind: "choose_option", reason: "optional_search" });
-  if (!count) return answer(s, "A", { kind: "choose_option", option: 0 });
-  s = answer(s, "A", { kind: "choose_option", option: 1 });
-  expect(prompt(s)).toMatchObject({ kind: "select_cards", zone: "deck", min: 1, max: 2 });
+  expect(prompt(s)).toMatchObject({
+    kind: "select_cards",
+    zone: "deck",
+    min: 0,
+    max: 2,
+    allowZero: true,
+  });
+  expect(prompt(s).candidates).toHaveLength(s.players.A.deck.length);
   return select(resume(s), ...Array<number>(count).fill(filler));
 }
 
@@ -107,8 +110,7 @@ test.each([0, 1, 2])(
 );
 
 test("M4.2 Starbirth candidates and selected identities remain private before and after search", () => {
-  const openSearch = (filler: number) =>
-    answer(invoke(starSearch(2, filler), starbirth), "A", { kind: "choose_option", option: 1 });
+  const openSearch = (filler: number) => invoke(starSearch(2, filler), starbirth);
   const a = openSearch(psychic);
   const b = openSearch(fighting);
   expect(prompt(a).candidates).not.toEqual(prompt(b).candidates);
@@ -134,9 +136,8 @@ function vstarAttackSetup() {
     { opening: [30009, 10234, arceus, vstar, psychic], bench: [2] },
     { opening: [calyrex] },
     {
-      probe: true,
       tape: [permutation(44).reverse()],
-      configureProbe(c) {
+      extraFixtures(c) {
         addPrint(c, stage3Content, 30009);
         addPrint(c, stage3Content, 10234);
       },
@@ -151,7 +152,6 @@ function vstarAttackSetup() {
 
 test("M4.2 Starbirth prevents a different, otherwise payable VSTAR attack", () => {
   let s = invoke(vstarAttackSetup(), starbirth, 1);
-  s = answer(s, "A", { kind: "choose_option", option: 1 });
   s = select(s, psychic);
   expect(moves(s)).not.toContain("v-attack");
   expect(s.players.A.vstarUsed).toBe(true);
@@ -176,9 +176,8 @@ function chargeSetup(count: number) {
     },
     { opening: [calyrex] },
     {
-      probe: true,
       tape: [permutation(45 - count).reverse()],
-      configureProbe(c) {
+      extraFixtures(c) {
         const source = packageM41.formats
           .map((f) => packageM41.profiles[f]!.content)
           .find((content) => content.prints[special])!;
@@ -253,7 +252,7 @@ function novaSetup(count: number) {
       draws: [psychic, psychic, arceus, psychic, lightning, fighting],
     },
     { opening: [calyrex] },
-    { probe: true, tape: [permutation(44 - count).reverse()] },
+    { tape: [permutation(44 - count).reverse()] },
   );
   s = cycle(attach(s, psychic));
   s = evolve(evolve(evolve(s, vstar), calyrexMax, 1), lugiaStar, 2);
@@ -261,42 +260,80 @@ function novaSetup(count: number) {
   return attach(s, psychic);
 }
 
-test("M4.2 gap C: real VSTAR and VMAX hosts alone leave Trinity Nova with no valid energy candidates", () => {
-  const setup = novaSetup(0);
-  const board = [active(setup), ...setup.players.A.bench];
-  expect(
-    board.map(
-      (e) => lookup(setup.config.content, setup.instances[e.layers.at(-1)!.card]!.printId).ruleTags,
-    ),
-  ).toEqual([["VSTAR"], ["VMAX"], ["VSTAR"]]);
-  let s = attack(setup, "E0384");
-  expect(s.events.findLast((e) => e.type === "damage")?.trace.D6).toBe(200);
-  expect(prompt(s)).toMatchObject({ kind: "select_cards", zone: "deck", max: 0, options: [] });
-  s = select(s);
-  expect(s.players.A.bench.every((e) => !e.attachments.length)).toBe(true);
-  expect(active(s).attachments).toHaveLength(3);
-  verify(s);
-});
+test.each([0, 1, 2, 3])(
+  "M4.3 Nova distributes %i energy among VSTAR, VMAX and VSTAR without a redundant V tag",
+  (count) => {
+    const setup = novaSetup(count);
+    const board = [active(setup), ...setup.players.A.bench];
+    expect(
+      board.map(
+        (e) =>
+          lookup(setup.config.content, setup.instances[e.layers.at(-1)!.card]!.printId).ruleTags,
+      ),
+    ).toEqual([["VSTAR"], ["VMAX"], ["VSTAR"]]);
+    let s = attack(setup, "E0384");
+    expect(s.events.findLast((e) => e.type === "damage")?.trace.D6).toBe(200);
+    const energy = [psychic, lightning, fighting].slice(0, count);
+    s = select(s, ...energy);
+    for (let i = 0; i < count; i++) {
+      expect(prompt(s).options.map((r) => String(r).split("-").at(-1))).toEqual(["0", "1", "2"]);
+      s = target(resume(s), i);
+    }
+    expect([active(s), ...s.players.A.bench].map((e) => e.attachments.length)).toEqual([
+      3 + Number(count > 0),
+      Number(count > 1),
+      Number(count > 2),
+    ]);
+    verify(s);
+  },
+);
 
-test("M4.2 gap C: Trinity Nova permits ordinary V only, even beside three evolved V hosts", () => {
-  let s = place(novaSetup(3), arceus);
-  s = attack(s, "E0384");
-  expect(prompt(s)).toMatchObject({ min: 0, max: 3, zone: "deck" });
-  s = select(s, psychic, lightning, fighting);
+test("M4.3 Nova also accepts an ordinary V together with evolved hosts", () => {
+  let s = select(attack(place(novaSetup(3), arceus), "E0384"), psychic, lightning, fighting);
   for (let i = 0; i < 3; i++) {
-    expect(prompt(s).options.map((r) => String(r).split("-").at(-1))).toEqual(["3"]);
-    s = target(s, 0);
+    expect(prompt(s).options.map((r) => String(r).split("-").at(-1))).toEqual(["0", "1", "2", "3"]);
+    s = target(s, 3);
   }
-  expect(s.players.A.bench[0]!.attachments).toEqual([]);
-  expect(s.players.A.bench[1]!.attachments).toEqual([]);
   expect(
     prints(
       s,
       s.players.A.bench[2]!.attachments.map((a) => a.card),
     ),
   ).toEqual([psychic, lightning, fighting]);
-  expect(active(s).attachments).toHaveLength(3);
   verify(s);
+});
+
+test("M4.3 a real Tera ex cannot receive Trinity Charge despite being a valid own Pokemon", () => {
+  let s = start(
+    { opening: [arceus, dreepy, 12383, 17606, psychic, psychic], bench: [1] },
+    { opening: [calyrex] },
+    { tape: [permutation(44).reverse()] },
+  );
+  s = evolve(cycle(attach(s, psychic)), 17606, 1, 12383);
+  s = select(attack(attach(s, psychic), "E0840"), psychic);
+  expect(prompt(s).options.map((r) => String(r).split("-").at(-1))).toEqual(["0"]);
+  verify(target(s, 0));
+});
+
+test("M4.3 an illegal non-V energy host and a tampered partial assignment fail closed", () => {
+  let s = select(attack(chargeSetup(2), "E0840"), psychic, lightning);
+  const p = prompt(s);
+  const invalid = input(s, "A", {
+    type: "decision",
+    decision: { kind: "select_target", target: "A-" + p.generation + "-3" },
+  });
+  expect(advanceMatch(s, invalid).status).toBe("rejected");
+  s = target(s, 1);
+  const forged = structuredClone(s);
+  forged.players.A.bench[2]!.attachments.push(forged.players.A.bench[0]!.attachments.pop()!);
+  expect(checkInvariants(forged).length).toBeGreaterThan(0);
+  expect(restoreMatch(forged, s.config).status).toBe("invalid");
+  const badCursor = structuredClone(s);
+  const plan = badCursor.stack.at(-1)!.stepState;
+  if (plan?.kind !== "attach_deck_energy") throw Error("missing plan");
+  plan.next = plan.cards.length;
+  expect(restoreMatch(badCursor, s.config).status).toBe("invalid");
+  verify(target(resume(s), 2));
 });
 
 test("M4.2 Starbirth and a distinct tool-granted VSTAR ability share the same quota", () => {
@@ -308,9 +345,8 @@ test("M4.2 Starbirth and a distinct tool-granted VSTAR ability share the same qu
     { opening: [arceus, vstar, calyrex, stone], bench: [2] },
     { opening: [calyrex] },
     {
-      probe: true,
       tape: [permutation(44).reverse()],
-      configureProbe(c) {
+      extraFixtures(c) {
         addPrint(c, catalog, stone);
       },
     },
@@ -342,16 +378,15 @@ function addUnionPart(c: MatchContentBundle, id: number, onlyUnion: boolean) {
 }
 
 test.each([false, true])(
-  "M4.2 an assembled V-UNION host depends on a redundant V tag (union-only=%s)",
+  "M4.2 an assembled V-UNION host does not require a redundant V tag (union-only=%s)",
   (onlyUnion) => {
     const parts = [30011, 30012, 30013, 30014].map((id) => id + (onlyUnion ? 400 : 0));
     let s = start(
       { opening: [arceus, ...parts, 9001, psychic], draws: [psychic, psychic] },
       { opening: [calyrex] },
       {
-        probe: true,
         tape: [permutation(37).reverse()],
-        configureProbe(c) {
+        extraFixtures(c) {
           addPrint(c, stage3Content, 9001);
           for (const id of parts) addUnionPart(c, id, onlyUnion);
         },
@@ -364,28 +399,9 @@ test.each([false, true])(
     s = act(s, assemble);
     expect(s.players.A.bench[0]!.layers[0]!.cards).toHaveLength(4);
     s = select(attack(s, "E0840"), psychic);
-    expect(prompt(s).options.map((r) => String(r).split("-").at(-1))).toEqual(
-      onlyUnion ? ["0"] : ["0", "1"],
-    );
-    s = target(s, onlyUnion ? 0 : 1);
-    expect(s.players.A.bench[0]!.attachments).toHaveLength(onlyUnion ? 0 : 1);
+    expect(prompt(s).options.map((r) => String(r).split("-").at(-1))).toEqual(["0", "1"]);
+    s = target(s, 1);
+    expect(s.players.A.bench[0]!.attachments).toHaveLength(1);
     verify(s);
   },
 );
-
-test.each([arceus, vstar])("M4.2 gap C isolates print %i before play", (id) => {
-  const decks = { A: roster({ opening: [dreepy, id] }), B: roster({ opening: [dreepy] }) };
-  expect(materialize(profile.content, profile.rules, decks)).toBeNull();
-  expect(
-    createMatch({
-      matchId: "blocked-m42-host-trait",
-      content: profile.content,
-      rules: { ...profile.rules, strictCombinationAdmission: true },
-      decks,
-      random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
-    }),
-  ).toMatchObject({
-    status: "unresolved_ruling",
-    diagnostic: { sources: [lookup(profile.content, id).definitionId] },
-  });
-});

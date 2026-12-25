@@ -1,7 +1,8 @@
 import { needsOpponentHandInspection } from "../domain/expr.js";
 import {
   copyableAttacks,
-  benchRecipients,
+  damageTargets,
+  hasExtraEnergy,
   executingAttack,
   field,
   protectedTarget,
@@ -12,10 +13,7 @@ import {
   attackBaseDamage,
   queryAttackDamageModifiers,
   queryEffectiveWeakness,
-  queryEffectiveAttackCost,
-  queryEffectiveEnergyUnits,
 } from "../modifiers/index.js";
-import { matchEnergy } from "../energy/matcher.js";
 import { checkpoint } from "../checkpoints/knockout.js";
 import { other, type AttackSlotDefinition, type SeatId } from "../domain/content.js";
 import type { CardInstanceId } from "../domain/identity.js";
@@ -130,15 +128,7 @@ export function hit(
   // A discard feeding D1 happens once, before any target prompt. Resume with the frozen result.
   if (base === undefined && move.discardTopDamage)
     base = m.discardTopEnergyCount(move.discardTopDamage.count) * move.discardTopDamage.perEnergy;
-  const count =
-    move.damageTarget || move.benchDamage
-      ? Math.min(
-          move.targetCount ?? 1,
-          (move.benchDamageTraits
-            ? benchRecipients(s, move).length
-            : s.players[target].bench.length) + Number(move.damageTarget === "any_opponent"),
-        )
-      : 0;
+  const { count, damage: benchDamage } = damageTargets(s, { declared, body: move });
   if (chosen.length < count)
     return m.request({
       kind: "damage_target",
@@ -183,7 +173,7 @@ export function hit(
   const damage = base ?? attackBaseDamage(s, e, move, declared);
   if (move.damageTarget) for (const slot of chosen) plan(target, slot, damage);
   else plan(target, 0, damage);
-  if (move.benchDamage && chosen.length) plan(target, chosen[0]!, move.benchDamage);
+  if (benchDamage) for (const slot of chosen) plan(target, slot, benchDamage);
   if (move.selfBenchDamage)
     for (const i of s.players[s.current].bench.keys()) plan(s.current, i + 1, move.selfBenchDamage);
   if (move.selfDamage) plan(s.current, 0, move.selfDamage);
@@ -204,12 +194,7 @@ export function hit(
   if (lostEnergy?.length) m.removeBoardEnergy(lostEnergy, true);
 
   const extra = move.extraEnergyEffect;
-  const bonus =
-    extra &&
-    matchEnergy(
-      [...queryEffectiveAttackCost(s, e, declared), ...extra.cost],
-      queryEffectiveEnergyUnits(s, e),
-    );
+  const bonus = extra && hasExtraEnergy(s, declared, extra.cost);
   const effects = [
     ...(bonus && extra.replace ? [] : (move.a5Effect ?? [])),
     ...(bonus ? extra.effect : []),

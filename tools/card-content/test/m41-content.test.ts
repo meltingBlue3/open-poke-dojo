@@ -129,33 +129,22 @@ test("M4.1 Radiant card rule rejects two copies or two different Radiant Pokémo
   ).toBe(true);
 });
 
-test("M4.1 unresolved GX is rejected at pair admission before play", () => {
-  const decks = { A: roster({ opening: [pikarom] }), B: roster({ opening: [dreepy] }) };
-  expect(materialize(profile.content, profile.rules, decks)).toBeNull();
-  expect(
-    createMatch({
-      matchId: "blocked-m41",
-      content: profile.content,
-      rules: profile.rules,
-      decks,
-      random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
-    }),
-  ).toMatchObject({ status: "unresolved_ruling", diagnostic: { sources: ["Y323.v1"] } });
-});
-
-test("M4.1 isolates Hollow plus the available Tera definition until dual-overflow owner order is fixed", () => {
+test("M4.3 all five featured cards enter the same strict practice match without overrides", () => {
+  expect(profile.content.unresolvedCombinations).toEqual([]);
   const decks = {
-    A: roster({ opening: [dreepy, hollow] }),
-    B: roster({ opening: [dreepy, 17606] }),
+    A: roster({ opening: [pikarom, gardevoir, hollow, 17606, dreepy] }),
+    B: roster({ opening: [14338, 14339, 14340, 9890, 9891] }),
   };
-  expect(materialize(profile.content, profile.rules, decks)).toBeNull();
+  const admitted = materialize(profile.content, profile.rules, decks)!;
+  expect(admitted).not.toBeNull();
+  expect(admitted.rules.strictCombinationAdmission).toBe(true);
   expect(
     createMatch({
-      matchId: "blocked-tera-order",
-      content: profile.content,
-      rules: profile.rules,
-      decks,
+      matchId: "m43-all",
+      content: admitted.content,
+      rules: admitted.rules,
+      decks: admitted.rosters,
       random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
-    }),
-  ).toMatchObject({ status: "unresolved_ruling", diagnostic: { sources: ["T0645", "Y1459.v1"] } });
+    }).status,
+  ).toBe("candidate");
 });

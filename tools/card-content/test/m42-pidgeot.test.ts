@@ -199,8 +199,6 @@ test("M4.2 Blustery Wind with no Stadium needs no optional decision", () => {
 });
 
 test("M4.2 Blustery Wind removing Area Zero Underdepths triggers expanded-board overflow", () => {
-  // Keep the existing M4.1 Area Zero + Tera production isolation; probe only the
-  // implemented single-board overflow mechanism, using real actions throughout.
   const basics = [17471, 17537, 19959, 16223, 10415];
   let s = start(
     { opening: [pidgey, pidgeot, candy, psychic, psychic] },
@@ -209,7 +207,6 @@ test("M4.2 Blustery Wind removing Area Zero Underdepths triggers expanded-board 
       bench: [1, 2, 3, 4, 5],
       draws: [candy, tera, ...basics.slice(0, 3)],
     },
-    { probe: true },
   );
   s = attach(s, psychic);
   s = stadium(pass(s), hollow);
