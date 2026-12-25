@@ -179,37 +179,16 @@ export const LEGACY_COMPLEXITY_LIMITS = {
   "tools/card-import/src/artifacts.ts": {
     complexity: 29,
   },
-  "tools/card-import/src/checks.ts": {
-    complexity: 57,
-    maxFn: 138,
-  },
   "tools/card-import/src/cli.ts": {
     maxFn: 181,
     complexity: 42,
   },
-  "tools/card-import/src/decisions.ts": {
-    maxFn: 384,
-    complexity: 171,
-    maxLines: 648,
-  },
   "tools/card-import/src/dependencies.ts": {
     complexity: 35,
-  },
-  "tools/card-import/src/incremental.ts": {
-    maxFn: 203,
-    complexity: 65,
   },
   "tools/card-import/src/lineage.ts": {
     maxFn: 153,
     complexity: 28,
-  },
-  "tools/card-import/src/matrix.ts": {
-    complexity: 80,
-    maxFn: 189,
-  },
-  "tools/card-import/src/pipeline.ts": {
-    maxFn: 201,
-    complexity: 64,
   },
   "tools/card-import/src/reconcile.ts": {
     maxFn: 194,
@@ -217,9 +196,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
   },
   "tools/card-import/src/transition.ts": {
     complexity: 27,
-  },
-  "tools/card-import/src/types.ts": {
-    maxLines: 491,
   },
   "tools/simulator/src/ai.ts": {
     complexity: 69,

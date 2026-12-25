@@ -1,3 +1,4 @@
+import { meetsDeckRequirements } from "./deck-requirements.js";
 import { matchesEnergyHost } from "../domain/predicate.js";
 import {
   movableBasicEnergy,
@@ -45,7 +46,6 @@ import {
 } from "../state/model.js";
 import {
   board,
-  boardTraitCount,
   basics,
   definition,
   pokemon,
@@ -276,30 +276,11 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
           !queryEffectiveEnergyUnits(s, e).some((units) => units.includes(energy))
         )
           continue;
-        if (
-          spec.effect.some(
-            (n) =>
-              n.kind === "draw_cards" &&
-              typeof n.count === "object" &&
-              (("untilHand" in n.count && p.hand.length >= n.count.untilHand) ||
-                ("untilOwnTrait" in n.count &&
-                  p.hand.length >= boardTraitCount(s, seat, n.count.untilOwnTrait))),
-          )
-        )
-          continue;
+        if (!meetsDeckRequirements(s, seat, spec.effect)) continue;
         if (spec.afterOpponentKnockout && !lostOnLastOpponentTurn(s, seat)) continue;
         if (
           spec.effect.some((n) => n.kind === "move_counters") &&
           !hosts.some((e) => e.damageCounters > 0)
-        )
-          continue;
-        if (
-          !p.deck.length &&
-          first?.kind !== "attach_effect_energy" &&
-          spec.effect.some(
-            (n) =>
-              n.kind === "look_top" || n.kind === "draw_cards" || n.kind === "attach_deck_energy",
-          )
         )
           continue;
       }

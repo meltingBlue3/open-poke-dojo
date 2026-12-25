@@ -1,0 +1,71 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P655",
+      "printId": 13083,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "022/177",
+      "slotText": {
+        "E2893": "造成自己弃牌区中「莎莉娜」的张数×60点伤害。",
+        "E2672": "造成对手场上宝可梦身上附有的能量数量×50点伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P655",
+        "definitionId": "P655.v1",
+        "name": "妖火红狐",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage2",
+        "hp": 150,
+        "attribute": 2,
+        "weakness": {
+          "attribute": 3,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2893",
+            "name": "闪焰巡游",
+            "cost": [11],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 60,
+              "expr": {
+                "kind": "zone_cards",
+                "side": "self",
+                "zone": "discard",
+                "predicate": {
+                  "kind": "name",
+                  "value": "莎莉娜"
+                }
+              }
+            }
+          },
+          {
+            "id": "E2672",
+            "name": "能量粉碎",
+            "cost": [11, 11],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 50,
+              "expr": {
+                "kind": "attached_energy_units",
+                "scope": "opponent_board"
+              }
+            }
+          }
+        ],
+        "evolvesFrom": "长尾火狐"
+      }
+    }
+  ]
+}

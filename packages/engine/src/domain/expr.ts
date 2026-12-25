@@ -8,7 +8,8 @@ import { queryEffectiveAttackCost } from "../modifiers/stats.js";
 import { matchesCardPredicate, type CardPredicate } from "./predicate.js";
 export { matchesCardPredicate, type CardPredicate } from "./predicate.js";
 
-type UnitScope = "self" | "opponent_active" | "both_active" | "own_board";
+type UnitScope = "self" | "opponent_active" | "both_active" | "own_board" | "opponent_board";
+type Side = "self" | "opponent";
 export type ValueExpr =
   | { kind: "const"; value: number }
   | { kind: "add"; terms: ValueExpr[] }
@@ -20,9 +21,29 @@ export type ValueExpr =
   | { kind: "bench_count"; scope: "own" | "opponent" | "both" }
   | { kind: "taken_prizes"; scope: "opponent" }
   | { kind: "hand_cards"; scope: "opponent"; predicate?: CardPredicate }
+  | {
+      kind: "zone_cards";
+      side: Side;
+      zone: "hand" | "deck" | "discard" | "lost_zone";
+      predicate?: CardPredicate;
+    }
+  | {
+      kind: "board_count";
+      side: Side;
+      zone: "active" | "bench" | "board";
+      predicate?: CardPredicate;
+    }
   | { kind: "surplus_energy" };
 
+export type BoardMatchCondition = {
+  kind: "board_matches";
+  side: Side;
+  zone: "active" | "bench" | "board";
+  predicate?: CardPredicate;
+  min?: number;
+};
 export type ValueCondition =
+  | BoardMatchCondition
   | { kind: "opponent_active_matches"; predicate: CardPredicate }
   | { kind: "own_stadium" }
   | { kind: "gte"; expr: ValueExpr; min: number };
@@ -44,6 +65,8 @@ function energyHosts(s: MatchState, { user, seat }: ValueContext, scope: UnitSco
       return [user, s.players[other(seat)].active!];
     case "own_board":
       return board(s.players[seat]);
+    case "opponent_board":
+      return board(s.players[other(seat)]);
   }
 }
 
@@ -78,13 +101,52 @@ function countEnergyCards(
 
 function meets(s: MatchState, ctx: ValueContext, cond: ValueCondition): boolean {
   switch (cond.kind) {
-    case "opponent_active_matches":
-      return matchesCardPredicate(pokemon(s, s.players[other(ctx.seat)].active!), cond.predicate);
+    case "opponent_active_matches": {
+      const active = s.players[other(ctx.seat)].active;
+      return !!active && matchesCardPredicate(pokemon(s, active), cond.predicate, active);
+    }
+    case "board_matches":
+      return matchesBoardCondition(s, ctx.seat, cond);
     case "own_stadium":
       return s.stadium?.owner === ctx.seat;
     case "gte":
       return evaluateValueExpr(s, ctx, cond.expr) >= cond.min;
   }
+}
+
+function countZoneCards(
+  s: MatchState,
+  ctx: ValueContext,
+  expr: Extract<ValueExpr, { kind: "zone_cards" }>,
+) {
+  const p = s.players[expr.side === "self" ? ctx.seat : other(ctx.seat)];
+  const cards = expr.zone === "lost_zone" ? p.lostZone : p[expr.zone];
+  const pred = expr.predicate;
+  return pred
+    ? cards.filter((card) => matchesCardPredicate(definition(s, card), pred)).length
+    : cards.length;
+}
+
+function countBoard(
+  s: MatchState,
+  seat: SeatId,
+  expr: Omit<Extract<ValueExpr, { kind: "board_count" }>, "kind">,
+) {
+  const p = s.players[expr.side === "self" ? seat : other(seat)];
+  const hosts =
+    expr.zone === "board" ? board(p) : expr.zone === "bench" ? p.bench : p.active ? [p.active] : [];
+  const pred = expr.predicate;
+  return pred
+    ? hosts.filter((host) => matchesCardPredicate(pokemon(s, host), pred, host)).length
+    : hosts.length;
+}
+
+export function matchesBoardCondition(
+  s: MatchState,
+  seat: SeatId,
+  cond: BoardMatchCondition,
+): boolean {
+  return countBoard(s, seat, cond) >= (cond.min ?? 1);
 }
 
 export function evaluateValueExpr(s: MatchState, ctx: ValueContext, expr: ValueExpr): number {
@@ -119,6 +181,10 @@ export function evaluateValueExpr(s: MatchState, ctx: ValueContext, expr: ValueE
         ? opponent.hand.filter((card) => matchesCardPredicate(definition(s, card), pred)).length
         : opponent.hand.length;
     }
+    case "zone_cards":
+      return countZoneCards(s, ctx, expr);
+    case "board_count":
+      return countBoard(s, ctx.seat, expr);
     case "surplus_energy":
       return (
         queryEffectiveEnergyUnits(s, ctx.user).length -
@@ -235,6 +301,8 @@ function readsOpponentHand(expr: ValueExpr): boolean {
     case "damage_counters":
     case "bench_count":
     case "taken_prizes":
+    case "zone_cards": // Counts expose only aggregate values, never inspect individual hidden cards.
+    case "board_count":
     case "surplus_energy":
       return false;
   }

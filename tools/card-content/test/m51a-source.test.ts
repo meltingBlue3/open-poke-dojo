@@ -5,16 +5,15 @@ import {
   cleanSinglePrint,
   freezeSourceSnapshot,
   sha256Hex,
-  type FrozenRawRecord,
   type FrozenSourceSnapshot,
   type RawCardRow,
 } from "@open-poke-dojo/card-import";
 import { authoringInput } from "../src/authoring.js";
-import { authoringSchema, type Authoring } from "../src/membership-schema.js";
+import { authoringSchema } from "../src/membership-schema.js";
 import { buildPackage, readPackage } from "@open-poke-dojo/cards";
-import type { CardDefinition } from "@open-poke-dojo/engine";
 import { deriveMembership } from "../src/membership.js";
 import { sha256 } from "../src/hash.js";
+import { checkPrintedPokemon, checkPrintedNonPokemon } from "./m51a-source-slots.js";
 
 // Pin a validation-only subset of the user's local source, not a formal importer receipt.
 // Columns: print ID, name, yoren, collector number, mark, category, feature flag, slot kinds.
@@ -224,124 +223,6 @@ test.skipIf(!sourcePath)(
   },
 );
 
-type Cleaned = ReturnType<typeof cleanSinglePrint>;
-type Face = Authoring["prints"][number];
-type Pokemon = Extract<CardDefinition, { category: "pokemon" }>;
-type Attack = Pokemon["attacks"][number];
-type SourceSlot = Cleaned["rawSlots"][number];
-
-function checkDamage(slot: SourceSlot, attack: Attack) {
-  const evidence = slot.damage!;
-  const text = slot.rawText ?? "";
-  if (evidence.kind === "times") {
-    // The printed multiplier is not base damage: the legacy expression computes
-    // number of attached copies times the coefficient, with a zero printed base.
-    expect(attack.damage).toBe(0);
-    expect(attack.damageBonus).toMatchObject({
-      kind: "own_attached_named",
-      name: "汇流能量",
-      per: evidence.baseValue,
-    });
-    return;
-  }
-  expect(attack.damage).toBe(evidence.baseValue ?? 0);
-  if (evidence.kind === "plus") {
-    const coefficient = Number(text.match(/追加造成(?:.*?×)?(\d+)点伤害/u)?.[1]);
-    expect(coefficient).toBeGreaterThan(0);
-    if (attack.damageExpr) {
-      expect(attack.damageExpr).toMatchObject({
-        kind: "if",
-        then: { kind: "const", value: coefficient },
-      });
-    } else {
-      expect(attack.damageBonus).toMatchObject({ kind: "opponent_taken_prizes", per: coefficient });
-    }
-  }
-  const textOnlyMultiplier = evidence.kind === "sentinel" && text.match(/数量×(\d+)点伤害/u);
-  if (textOnlyMultiplier) {
-    // Ice Block Slider has the database damage sentinel, but a real coefficient in the slot text.
-    expect(attack.damageBonus).toMatchObject({
-      kind: "own_attached_named",
-      name: "汇流能量",
-      per: Number(textOnlyMultiplier[1]),
-    });
-    expect(attack.damageTarget).toBe("any_opponent");
-  }
-}
-
-function checkPrintedSlots(face: Face, definition: Pokemon, cleaned: Cleaned) {
-  const attacks = cleaned.rawSlots.filter((s) => s.kind === "D" || s.kind === "E");
-  const abilities = cleaned.rawSlots.filter((s) => s.kind === "F");
-  expect(definition.attacks.map((a) => a.name)).toEqual(attacks.map((a) => a.rawName));
-  expect(definition.abilities.map((a) => a.name)).toEqual(abilities.map((a) => a.rawName));
-  const sourceTexts: Record<string, string> = {};
-  for (const [i, slot] of attacks.entries()) {
-    const attack = definition.attacks[i]!;
-    expect(slot.cost?.parseComplete).toBe(true);
-    expect(attack.cost).toEqual(slot.cost?.knownCodes);
-    expect(attack.id.startsWith(slot.kind)).toBe(true);
-    checkDamage(slot, attack);
-    if (slot.rawText && slot.rawText !== "none") sourceTexts[attack.id] = slot.rawText;
-  }
-  for (const [i, slot] of abilities.entries()) {
-    const ability = definition.abilities[i]!;
-    expect(ability.id.startsWith(slot.kind)).toBe(true);
-    expect(slot.rawText).not.toBeNull();
-    sourceTexts[ability.id] = slot.rawText!;
-  }
-  // Omission of a "none" text entry is intentional; it is a database sentinel,
-  // not an actual printed rules sentence.
-  expect(face.slotText ?? {}).toEqual(sourceTexts);
-}
-
-function checkPrintedPokemon(
-  face: Face,
-  definition: Pokemon,
-  source: FrozenRawRecord,
-  cleaned: Cleaned,
-) {
-  const f = cleaned.baseFacts;
-  const stage =
-    f.evolveText === "基础" ? "basic" : f.evolveText === "1阶进化" ? "stage1" : "stage2";
-  expect(["基础", "1阶进化", "2阶进化"]).toContain(f.evolveText);
-  expect(definition).toMatchObject({
-    hp: f.hp,
-    attribute: f.attributeCode,
-    retreat: f.retreatCost,
-    basic: stage === "basic",
-    stage,
-    weakness: f.weaknessType
-      ? { attribute: Number(f.weaknessType), factor: Number(f.weaknessFormula?.replace("×", "")) }
-      : null,
-    resistance: f.resistanceType
-      ? { attribute: Number(f.resistanceType), amount: Math.abs(Number(f.resistanceFormula)) }
-      : null,
-  });
-  expect(definition.ruleTags?.includes("fusion_strike") ?? false).toBe(
-    source.parsedDetail?.["specialCard"] === "3",
-  );
-  checkPrintedSlots(face, definition, cleaned);
-}
-
-function checkPrintedNonPokemon(
-  face: Face,
-  definition: Exclude<CardDefinition, Pokemon>,
-  cleaned: Cleaned,
-) {
-  expect(cleaned.rawSlots).toHaveLength(1);
-  const slot = cleaned.rawSlots[0]!;
-  if (definition.category === "trainer") {
-    expect(slot.kind).toBe("T");
-    expect(definition.subtype).toBe(cleaned.trainer?.adoptedSubtype);
-    // Shared usage boilerplate is represented by the subtype, not duplicated into proprietary text.
-    expect(face.text).toBe(cleaned.trainer?.proprietaryText);
-  } else {
-    expect(slot.kind).toBe("N");
-    expect(definition.basic).toBe(false);
-    expect(face.text).toBe(slot.rawText);
-  }
-}
-
 test.skipIf(!sourcePath)(
   "live SQLite validates every admitted CSVE1C2 print's bound card face and ordered slots",
   () => {
@@ -358,8 +239,8 @@ test.skipIf(!sourcePath)(
     const faces = body.prints.filter(
       (p) => p.setCode === "CSVE1C2" && profile.content.prints[p.printId],
     );
-    // M5.1a's release starts with 25 verified faces; this checks any later additions too.
-    expect(faces.length).toBeGreaterThanOrEqual(25);
+    // M5.1b-1 graduates both isolated definitions and fifteen new prints.
+    expect(faces).toHaveLength(40);
     for (const face of faces) {
       const source = snapshot.recordById.get(face.printId)!;
       expect(source, String(face.printId)).toBeDefined();

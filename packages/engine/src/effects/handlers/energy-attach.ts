@@ -5,7 +5,7 @@ import type { CardInstanceId } from "../../domain/identity.js";
 import type { InPlayEntityRecord, MatchState, PlayerPrompt } from "../../state/model.js";
 import type { ResolutionFrame } from "../../resolution/frame.js";
 import { effectEnergyHosts, effectEnergyMatch, energyAttribute } from "../../choices/filters.js";
-import { board, definition, handRefs, pokemon, top } from "../../state/queries.js";
+import { board, definition, handRefs, isSourceHost, pokemon, top } from "../../state/queries.js";
 import { defineHandler, type NodeOf, type EffectPromptMeta } from "./types.js";
 import { targetPrompt } from "../../choices/target.js";
 
@@ -26,7 +26,7 @@ function deckHostMatches(
 ) {
   return (
     (!f.iterationTarget || host.id === f.iterationTarget) &&
-    (!n.toSource || top(host) === f.sourceCards[0]) &&
+    (!n.toSource || isSourceHost(host, f.sourceCards[0])) &&
     (!n.namePrefix || definition(s, top(host)).name.startsWith(n.namePrefix)) &&
     matchesEnergyHost(pokemon(s, host), n)
   );
@@ -119,11 +119,11 @@ export const energyAttachHandlers = [
           (ref) => p.deck[prompt!.candidates!.findIndex((c) => c.searchRef === ref)]!,
         );
         if (ids.length && n.toSource) {
-          const host = board(p).findIndex((e) => top(e) === f.sourceCards[0]);
-          if (host < 0 || !n.lookTop) throw Error("invalid top energy source");
+          const host = board(p).findIndex((e) => isSourceHost(e, f.sourceCards[0]));
+          if (host < 0) throw Error("invalid energy source");
           m.prepareEnergy(ids, "attach_deck_energy");
           m.attachNextEnergy(host, true);
-          const drawn = m.takeRemainingTop(n.lookTop - ids.length);
+          const drawn = n.lookTop ? m.takeRemainingTop(n.lookTop - ids.length) : 0;
           m.complete(result(ids.length + drawn, { selectedCards: ids }));
         } else if (ids.length) m.prepareEnergy(ids, "attach_deck_energy");
         else {

@@ -1,4 +1,5 @@
 import type { CardPredicate } from "../domain/predicate.js";
+import type { BoardMatchCondition } from "../domain/expr.js";
 import type { ActiveModifier } from "../modifiers/index.js";
 import type { ConditionSpec } from "../conditions/index.js";
 import type { SeatId, RuleTag } from "../domain/content.js";
@@ -23,6 +24,7 @@ export const searchBuckets = [
   "evolution",
   "water_pokemon",
   "energy",
+  "pokemon",
 ] as const;
 export type SearchBucket = (typeof searchBuckets)[number];
 export const CARD_FILTERS = [
@@ -31,7 +33,6 @@ export const CARD_FILTERS = [
   "ultra_beast",
   "fire_energy",
   "distinct_pokemon_types",
-  "pokemon",
   "trainer",
   "basic_energy",
   "gx_pokemon",
@@ -58,6 +59,12 @@ export type EffectNode =
   | { kind: "attach_hand_energy" | "capture_search" }
   | { kind: "force_tails" | "discard_energy" }
   | { kind: "discard_energy_units"; count: number }
+  | {
+      kind: "discard_attached_energy";
+      attribute: EnergyAttributeCode;
+      target: "source" | "board";
+      count: "all" | "any";
+    }
   | { kind: "discard_opponent_energy"; count?: number | "all"; specialOnly?: boolean }
   | { kind: "discard_top"; side: Side; count: number }
   | {
@@ -118,7 +125,7 @@ export type EffectNode =
     }
   | {
       kind: "conditional";
-      condition: "has_hand" | "has_deck" | "has_bench";
+      condition: "has_hand" | "has_deck" | "has_bench" | BoardMatchCondition;
       then: EffectNode[];
       otherwise?: EffectNode[];
     }
@@ -149,6 +156,7 @@ export type EffectNode =
       count: number;
       pickCount?: number;
       filter?: "supporter" | "item" | "trainer";
+      predicate?: CardPredicate;
       remainderDestination?: "bottom" | "deck_shuffle" | "lost_zone" | "discard";
     }
   | { kind: "discard_source" | "shuffle_source" }
@@ -182,6 +190,7 @@ export type EffectNode =
     }
   | ({
       kind: "search_deck";
+      predicate?: CardPredicate;
       allowZero?: boolean;
       upTo?: boolean;
       reveal?: boolean;
@@ -237,7 +246,7 @@ export type EffectNode =
         | "swap_hand_deck_top";
     }
   | { kind: "shuffle_opponent_hand_cards"; count: number }
-  | { kind: "discard_hand_cards"; count: number }
+  | { kind: "discard_hand_cards"; count: number; side?: Side }
   | {
       kind: "switch_active";
       side: Side;
@@ -261,7 +270,7 @@ export type EffectNode =
   | { kind: "select_target"; side: Side; zone: "active" | "bench" | "board" }
   | { kind: "reveal_shuffle"; count: number }
   | { kind: "move_counters"; max: number }
-  | { kind: "place_counter"; count: number };
+  | { kind: "place_counter"; count: number; target?: "source" };
 export interface StepResult {
   executed: boolean;
   visibleChange: boolean;

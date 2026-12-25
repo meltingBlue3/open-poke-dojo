@@ -153,7 +153,9 @@ export function damageTargets(
   if (body.damageTarget === "any_opponent") slots.unshift(0);
   return {
     slots,
-    count: Math.min(bonus?.targetCount ?? body.targetCount ?? 1, slots.length),
+    count: body.benchDamageAll
+      ? 0
+      : Math.min(bonus?.targetCount ?? body.targetCount ?? 1, slots.length),
     damage,
   };
 }

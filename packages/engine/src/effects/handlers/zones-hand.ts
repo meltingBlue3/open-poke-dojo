@@ -64,10 +64,10 @@ function executeBenchOpponentHandBasics(
   );
 }
 function promptDiscardHandCards(
-  { s, seat, base }: EffectPromptContext,
+  { s, actor, base }: EffectPromptContext,
   n: NodeOf<"discard_hand_cards" | "swap_hand_deck_top">,
 ): PlayerPrompt | null {
-  const p = s.players[seat];
+  const p = s.players[actor];
   if (!p.hand.length || (n.kind === "swap_hand_deck_top" && !p.deck.length)) return null;
   const count = "count" in n ? Math.min(n.count, p.hand.length) : 1;
   return {
@@ -78,23 +78,25 @@ function promptDiscardHandCards(
     min: count,
     max: count,
     exact: count,
-    options: handRefs(s, seat),
+    options: handRefs(s, actor),
     uniqueEntities: true,
   };
 }
 function executeSwapHandDeckTop(
-  { m, s, seat, prompt, answer: d, result }: EffectExecContext,
+  { m, s, prompt, answer: d, result }: EffectExecContext,
   n: NodeOf<"swap_hand_deck_top" | "discard_hand_cards">,
 ) {
-  const p = s.players[seat];
   if (!prompt) {
     m.complete(result(0));
     return;
   }
   if (d?.kind !== "select_cards") throw Error("hand selection required");
-  const cards = d.cards.map((ref) => p.hand[handRefs(s, seat).indexOf(ref)]!);
+  const actor = prompt.seat;
+  const hand = s.players[actor].hand;
+  const refs = handRefs(s, actor);
+  const cards = d.cards.map((ref) => hand[refs.indexOf(ref)]!);
   if (n.kind === "swap_hand_deck_top") m.swapHandDeckTop(cards[0]!);
-  else m.discard(cards);
+  else m.discard(cards, false, false, actor);
   m.complete(result(cards.length, { selectedCards: cards }));
 }
 function executeReturnHand(
@@ -171,6 +173,7 @@ export const zonesHandHandlers = [
     },
   }),
   defineHandler("discard_hand_cards", {
+    promptActor: (_s, frame, n) => owner(frame.controller, n.side ?? "self"),
     prompt: promptDiscardHandCards,
     execute: executeSwapHandDeckTop,
   }),

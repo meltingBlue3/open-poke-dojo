@@ -1,0 +1,48 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y870",
+      "printId": 13127,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "164/177",
+      "text": "选择自己牌库中最多3张「汇流」宝可梦，在给对手看过之后，加入手牌。并重洗牌库。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y870",
+        "name": "伯特与天桐与寇恩",
+        "category": "trainer",
+        "definitionId": "T0127",
+        "subtype": "supporter",
+        "requires": "deck",
+        "ruleTags": ["fusion_strike"],
+        "effect": [
+          {
+            "kind": "search_deck",
+            "max": 3,
+            "predicate": {
+              "kind": "all",
+              "predicates": [
+                {
+                  "kind": "category",
+                  "value": "pokemon"
+                },
+                {
+                  "kind": "hasTrait",
+                  "value": "fusion_strike"
+                }
+              ]
+            },
+            "reveal": true,
+            "upTo": true
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
+      }
+    }
+  ]
+}

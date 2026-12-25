@@ -128,7 +128,8 @@ export function hit(
   // A discard feeding D1 happens once, before any target prompt. Resume with the frozen result.
   if (base === undefined && move.discardTopDamage)
     base = m.discardTopEnergyCount(move.discardTopDamage.count) * move.discardTopDamage.perEnergy;
-  const { count, damage: benchDamage } = damageTargets(s, { declared, body: move });
+  const { count, slots, damage: benchDamage } = damageTargets(s, { declared, body: move });
+  chosen = move.benchDamageAll ? slots : chosen;
   if (chosen.length < count)
     return m.request({
       kind: "damage_target",

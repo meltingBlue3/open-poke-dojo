@@ -11,6 +11,7 @@ import {
   values,
   protectsFromAbility,
   queryEffectiveMaxHP,
+  queryStaticConditionImmunity,
   suppressed,
 } from "../../modifiers/index.js";
 
@@ -229,6 +230,7 @@ export abstract class CombatMutation extends AttachmentMutation {
       e = s.players[seat].active!;
     if (
       pokemon(s, e).immuneConditions ||
+      queryStaticConditionImmunity(s, e, spec.kind) ||
       (this.isPokemonAbility() && protectsFromAbility(s, e, s.current)) ||
       (s.window === "A5" &&
         seat !== s.current &&

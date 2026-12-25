@@ -1198,18 +1198,11 @@
           "supporter": false
         },
         "toolsAreItems": false,
-        "unresolvedCombinations": [
-          [
-            "P741.13096.v1"
-          ],
-          [
-            "P819.v1"
-          ]
-        ]
+        "unresolvedCombinations": []
       },
       "membership": {
         "policyId": "dojo-csve1c2-practice",
-        "revision": "m5.1a-r1",
+        "revision": "m5.1b1-r1",
         "asOf": "2025-04-18",
         "kind": "reviewed-practice",
         "note": "仅限核验的 CSVE1C2 印刷与商品关联基本能量，不代表实体赛事资格。",
@@ -1235,28 +1228,6 @@
             }
           },
           {
-            "printId": 12656,
-            "gameplayId": "Y462",
-            "setCode": "CSVH1C",
-            "collectorNumber": "FIG",
-            "evidence": {
-              "uri": "urn:opd:wishlab-sqlite:csve1c2-basic-energy",
-              "revision": "65bc50c6e55b742d1abd5a79635bee9f7cc02516d7fcac818b3727b0dd6ff62e",
-              "locator": "CSVH1C shared basic energy print 12656; commodityList includes CSVE1C2"
-            }
-          },
-          {
-            "printId": 12657,
-            "gameplayId": "Y463",
-            "setCode": "CSVH1C",
-            "collectorNumber": "DAR",
-            "evidence": {
-              "uri": "urn:opd:wishlab-sqlite:csve1c2-basic-energy",
-              "revision": "65bc50c6e55b742d1abd5a79635bee9f7cc02516d7fcac818b3727b0dd6ff62e",
-              "locator": "CSVH1C shared basic energy print 12657; commodityList includes CSVE1C2"
-            }
-          },
-          {
             "printId": 12658,
             "gameplayId": "Y464",
             "setCode": "CSVH1C",
@@ -1279,14 +1250,58 @@
             }
           },
           {
-            "printId": 13096,
-            "gameplayId": "P741.13096",
+            "printId": 13088,
+            "gameplayId": "P179",
             "setCode": "CSVE1C2",
-            "collectorNumber": "064/177",
+            "collectorNumber": "045/177",
             "evidence": {
               "uri": "urn:opd:wishlab-sqlite:csve1c2",
               "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
-              "locator": "CSVE1C2 primary print 13096 / 064/177"
+              "locator": "CSVE1C2 primary print 13088 / 045/177"
+            }
+          },
+          {
+            "printId": 13089,
+            "gameplayId": "P180",
+            "setCode": "CSVE1C2",
+            "collectorNumber": "046/177",
+            "evidence": {
+              "uri": "urn:opd:wishlab-sqlite:csve1c2",
+              "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+              "locator": "CSVE1C2 primary print 13089 / 046/177"
+            }
+          },
+          {
+            "printId": 13091,
+            "gameplayId": "P807",
+            "setCode": "CSVE1C2",
+            "collectorNumber": "050/177",
+            "evidence": {
+              "uri": "urn:opd:wishlab-sqlite:csve1c2",
+              "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+              "locator": "CSVE1C2 primary print 13091 / 050/177"
+            }
+          },
+          {
+            "printId": 13094,
+            "gameplayId": "P677",
+            "setCode": "CSVE1C2",
+            "collectorNumber": "060/177",
+            "evidence": {
+              "uri": "urn:opd:wishlab-sqlite:csve1c2",
+              "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+              "locator": "CSVE1C2 primary print 13094 / 060/177"
+            }
+          },
+          {
+            "printId": 13095,
+            "gameplayId": "P678",
+            "setCode": "CSVE1C2",
+            "collectorNumber": "061/177",
+            "evidence": {
+              "uri": "urn:opd:wishlab-sqlite:csve1c2",
+              "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+              "locator": "CSVE1C2 primary print 13095 / 061/177"
             }
           },
           {
@@ -1301,17 +1316,6 @@
             }
           },
           {
-            "printId": 13103,
-            "gameplayId": "P447",
-            "setCode": "CSVE1C2",
-            "collectorNumber": "073/177",
-            "evidence": {
-              "uri": "urn:opd:wishlab-sqlite:csve1c2",
-              "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
-              "locator": "CSVE1C2 primary print 13103 / 073/177"
-            }
-          },
-          {
             "printId": 13105,
             "gameplayId": "P870",
             "setCode": "CSVE1C2",
@@ -1323,17 +1327,6 @@
             }
           },
           {
-            "printId": 13106,
-            "gameplayId": "P023",
-            "setCode": "CSVE1C2",
-            "collectorNumber": "078/177",
-            "evidence": {
-              "uri": "urn:opd:wishlab-sqlite:csve1c2",
-              "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
-              "locator": "CSVE1C2 primary print 13106 / 078/177"
-            }
-          },
-          {
             "printId": 13108,
             "gameplayId": "Y820",
             "setCode": "CSVE1C2",
@@ -1342,17 +1335,6 @@
               "uri": "urn:opd:wishlab-sqlite:csve1c2",
               "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
               "locator": "CSVE1C2 primary print 13108 / 080/177"
-            }
-          },
-          {
-            "printId": 13114,
-            "gameplayId": "P819",
-            "setCode": "CSVE1C2",
-            "collectorNumber": "100/177",
-            "evidence": {
-              "uri": "urn:opd:wishlab-sqlite:csve1c2",
-              "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
-              "locator": "CSVE1C2 primary print 13114 / 100/177"
             }
           }
         ]
@@ -1368,28 +1350,43 @@
         12658,
         13079,
         13081,
+        13082,
+        13083,
         13084,
         13085,
+        13086,
         13087,
         13088,
         13089,
+        13090,
         13091,
+        13092,
         13093,
         13094,
         13095,
         13096,
         13097,
         13098,
+        13099,
+        13100,
+        13101,
         13102,
         13103,
+        13104,
         13105,
         13106,
+        13107,
         13108,
+        13109,
+        13110,
         13114,
+        13115,
         13116,
         13119,
         13121,
         13124,
+        13127,
+        13128,
         13129
       ],
       "bindings": {
@@ -1403,28 +1400,43 @@
         "Y464": "B08",
         "P616": "P616.v1",
         "P653": "P653.v1",
+        "P654": "P654.v1",
+        "P655": "P655.v1",
         "P741": "P741.v1",
         "P875": "P875.v1",
+        "Y1001": "Y1001.v1",
         "P145": "P145.v1",
         "P179": "P179.v1",
         "P180": "P180.v1",
+        "P417": "P417.v1",
         "P807": "P807.v1",
+        "P894": "P894.v1",
         "P648": "P648.v1",
         "P677": "P677.v1",
         "P678": "P678.v1",
         "P741.13096": "P741.13096.v1",
         "P885.13097": "P885.13097.v1",
         "P886.13098": "P886.13098.v1",
+        "P887": "P887.v1",
+        "Y941": "Y941.v1",
+        "Y978": "Y978.v1",
         "Y846": "Y846.v1",
         "P447": "P447.v1",
+        "P448": "P448.v1",
         "P870": "P870.v1",
         "P023": "P023.v1",
+        "Y1183": "Y1183.v1",
         "Y820": "Y820.v1",
+        "P359": "P359.v1",
+        "P877": "P877.v1",
         "P819": "P819.v1",
+        "Y145": "T0323.2",
         "Y146": "T0307.3",
         "Y87": "T0308.1",
         "Y859": "T0361",
         "Y865": "T0062",
+        "Y870": "T0127",
+        "Y871": "T0663",
         "Y873": "N0011"
       }
     }
@@ -1793,40 +1805,53 @@
       "id": "csve1c2-fusion",
       "format": "era-csve1c2-practice",
       "cards": [
-        "13093x4",
-        "13085x3",
+        "13093x3",
+        "13085x2",
         "13084x2",
-        "13094x3",
+        "13096x2",
         "13097x3",
         "13098x2",
-        "13121x4",
-        "13124x4",
+        "13099x2",
+        "13109x2",
+        "13110x1",
+        "13106x2",
+        "13107x2",
+        "13114x1",
+        "13127x4",
+        "13115x4",
         "13119x2",
-        "13116x4",
+        "13116x3",
+        "13121x2",
+        "13124x2",
         "13129x4",
-        "12653x8",
-        "12652x3",
-        "12655x14"
+        "12655x8",
+        "12657x6",
+        "12653x1"
       ]
     },
     {
       "id": "csve1c2-lightning",
       "format": "era-csve1c2-practice",
       "cards": [
-        "13087x4",
-        "13088x4",
-        "13089x4",
-        "13091x4",
-        "13094x4",
-        "13095x3",
+        "13086x3",
+        "13090x3",
+        "13092x3",
+        "13087x2",
+        "13100x2",
+        "13101x2",
+        "13103x2",
+        "13104x2",
         "13081x2",
+        "13082x2",
+        "13083x1",
+        "13115x4",
+        "13128x3",
         "13116x3",
-        "13119x1",
         "13124x2",
-        "13093x3",
-        "13129x3",
-        "12655x4",
-        "12654x19"
+        "13119x2",
+        "12654x11",
+        "12656x8",
+        "12652x3"
       ]
     }
   ],
@@ -1997,28 +2022,43 @@
     "12935": "46e8716384130299296110168675282feb0c0b5cd9d18916c8beb0ca5c692cfb",
     "13079": "4d259015cf1c53d9596df208a4c26c98fb9d1feb7934e221f0227f3fbe8cd7c5",
     "13081": "22ffb6bcb4220ab5a4a2d7ce831924dda5c83390248678449b4d4828bdfe7073",
+    "13082": "1b3e384b9c2f62df541803360159d15b4cd21df92c03cc3db6d60c0975ec497d",
+    "13083": "5594a5304419dc6b8adf2d008bec66ba4126ee1f0b1d0b1965333734ac65e74d",
     "13084": "e56668e22f16e860d29e33a178b2c67628b5d01c9fa60b9d7c94251a66ded37c",
     "13085": "4c1b377f75e51deb1d33c111816ec94f7f33646afa3c7e1ada538968dbfc8b9a",
+    "13086": "a8ac2e3f069ec57c131d84304a582aaccf41a4c96bb75ac9d409d76e31c76087",
     "13087": "090bca9550e3f79bbcacd036e113c6e6e9b49f10c4a431e5d4c43c8cbc23c93a",
     "13088": "7541be902547dcb4387623c52e6cc38040c20a39797254608a5f46982b66698b",
     "13089": "268c98a0bc4585fa3e65beb636858b45e5711a6d5f699cbf969b7e0d58e85bb5",
+    "13090": "adc273c13590e80c0880204968ed9fc8722ac332e4baa781d7b8d9995e2208f2",
     "13091": "2ce820f9b27ecbd886c8729cca1cf592c8f604c5fb80e679ee1c753f38f52a8e",
+    "13092": "80d8fa5229bbe268ee48f4766ec137ec625f83b861be7f11d56caab522dade8a",
     "13093": "8a4f95975ed6bd072f9fae7a6668e7a41c815e0bbd6bfe217e2bb4e86d2ef7d0",
     "13094": "9a2f1875aa397a86b9985612467680e087b71b50664010b344e69f42aab09668",
     "13095": "03f79ebf741944aa643d95610c4fa91cd5c2a4d8471ae9ab90ba1b2936bc3bba",
     "13096": "388c886758fcbf7adaf0971f7730d951b155c4b38bb5a29bfc9c26a40c0c8916",
     "13097": "7bd9773719f26c4d7b7b95769dd0933cc3ba575c6df8cda2ca5e63dc845c5d8d",
     "13098": "3702c5ef84d8f5eea2b94b69134638ca06a1e301a6bc67b8ada38b21a1e5ad33",
+    "13099": "f08150f3fc1e3dc9ac1259e5f662cdf49249f2cf5e55231d22950154fda58e33",
+    "13100": "c50d73285b7a98a1813035758be8c06ed61a224cacb35b4f8b2dcad80d0655cb",
+    "13101": "e5d7f2b3be0f8f0d2426634b9077e9ab3737897437e28ef168e3948ed100022b",
     "13102": "c681ddc9e3ee129ce39d8cf4b7035832f30584c8fb9ab2aa017913f4799721e2",
     "13103": "98db0731eb89e1dc542ce194e1eb589df847c9c70e5fc149c8244570f1a0028d",
+    "13104": "8547250f9a5df1b68658df4acd025c1c8e1485b2cf37a4b28c2112925eb7635d",
     "13105": "41d05b0e8d532c6b0f8f694fc8d4c13134279171ace379102911c1500aebfafa",
     "13106": "b60b4b69dd03c1c432e82ddb1338567bba6c3ffaf4b6272b26f52f9850756a4d",
+    "13107": "9f81ad44bc70bbdc7ea744e84d0e8ef81fe99cbaf21aa7ca2feffd2a7e44d635",
     "13108": "c0464b2c717ea7eaa29898dab82244271675768cbb037b9ce59a87d3183f2d2c",
+    "13109": "6ebf0e16c193bc8600110a9b3e607e47ed0da7af2833b40b213b0a16edd54170",
+    "13110": "57298d46f1a43053862ff48ae9d544a5fee54b79d6b40d53bd58e750b592f23e",
     "13114": "2285e22e401e3da09e612c5f6a6265d88d0eec6e69eb31954f2b88d24362d9a6",
+    "13115": "6001e956f4842823b7790d51992939e4e6461272a1bb2150a59618e217b61509",
     "13116": "7fb0ab0a594195c7343cfe7e1ba6317f5f3d22f63991050f6a08e59c9ca07a6a",
     "13119": "d0642dc7ebd4cc00d8e719de00ad90351ba60a9c73e959e65305a75369b80a5a",
     "13121": "d446baa9a4c33f06ea7e6effdf8d2020fca06e15b616a322faeb80d4033112cd",
     "13124": "6f325de467ed9c270c7d82d879b2e0b5d07315500aa805cdea2eb5cdb0fe4583",
+    "13127": "aa772a68113d42fb400f7367454b5de738a904b800e4ba26d63bc3f39371cdea",
+    "13128": "89c406286293829d3d5225756ebfc5be884fdbca0514c8e4b04d3f39cc37e185",
     "13129": "dee77e4ef80ed1725ffb6a7528652aa36d2f9a8c25b3bd8d5cac012ffd94e9e6",
     "13286": "3572251dbed04fa9584faf2e206601ab25e445e51097b1a6cbd1110e07f423ab",
     "13312": "f321202ff207ab436eac68ffbc767cb6a25823dfae863ca4ac3ba9a7f2af0afe",
@@ -2298,19 +2338,34 @@
     "B01": "0f30226863a46b026f8c8a2c28c3121be3e926271c563720fdb3b14399f38854",
     "P616.v1": "2ee6985800bcccb5d0a041587d3e411dfc0271c51bb2adb3a82ef057e8290a7c",
     "P653.v1": "9231d88f1f468d705cc1869c665399819c9d8799f96a312fbb7b362304286b52",
+    "P654.v1": "1aa9cc71f20f522d5487b213394c8cdf63016f15a60761e66c48481d58b1ecba",
+    "P655.v1": "328773cc4f9c5efd0967fc4e008b76f656e5f8e22380b82197763624143f9885",
+    "Y1001.v1": "590c080fb37d86836ca13e7fd8fa76de52768d27fe7c692ea7a858a8a611ba11",
     "P145.v1": "9e49240206a9abc0364af7806ea8596c2bc261632a18ab374866007e3cfde4f9",
     "P179.v1": "4800e8827c7be462449642bc0f88048d7c4ee46734b8f349a476a5abcd6ac5dd",
     "P180.v1": "b89c76759d73e736a13c55526b884a644ca99556ade2b6a6e2bc20befac451ad",
+    "P417.v1": "7a05d60f5e4bd68edf774dfb0f38b2d0be2299d2d45220e6a139e916bfe43587",
     "P807.v1": "49cf03cd9c8f165a352c2050e119a31ece369f5ff9483d181a24dd372eb56af4",
+    "P894.v1": "e1eac2840670b0967f13d210fbed70a1e686d53e17753226421801a2750371e5",
     "P677.v1": "d4bf698750b1e87be05607799a1a553165bd31c2448fccb5998ef146e19f94b9",
     "P678.v1": "f132811ec890fe17315c6795840c81146307eec11ad3900965275ee7eda30e0c",
-    "P741.13096.v1": "16f1cf2c7f6d9e6e76f14eaaf0dd91fea8e89291be8d405c13edabb7d818ba64",
+    "P741.13096.v1": "94ecb5e5cf7946545b64a63bbb9f14075e1512e8abc491af2694667729ad7653",
     "P885.13097.v1": "d42e831fb1866897fca1b07a1431cb25f77159119b1bd99982ab533a962eeca3",
     "P886.13098.v1": "15596083cad2756792fd71bfb48e1bf7e8452589475acb4b6fa42830cf13fb28",
+    "P887.v1": "29356baf4cabac20659bddf1db91cfd1df9ecd0465d0a956e5a7503cc6e6edec",
+    "Y941.v1": "237db5fabac26ea78176dbb93a11b81fcad2e965786f2df24a6287e52c734a2d",
+    "Y978.v1": "7d3077212d20aec69cc0dd57f51920f47e4d01ff0582e22c02fa383b7de733e1",
     "Y846.v1": "6032aec89da36c3bcefd85f6417f57d93edb2db53e375cb79ae2397d25ae68e3",
     "P447.v1": "29cb4280cdde32003a57b57a815f9f404f1ed69de157d6cfa39b3c8c3d200ee7",
+    "P448.v1": "b7b2fcbbe6e5ae7c4bba71d0a757507d89b4281bea506b31c79dcf80602fce65",
     "P870.v1": "f020c2eefa1a74c3eb6fa34e4602de80c599e0643145c53c32b7cd655590e3a4",
     "P023.v1": "ff9884ea037b54a27b06dc4d8255c3bb0f423ae615b858b58730929b0d9aba72",
-    "P819.v1": "5efabd859af2f58fc7d745884bd0ac178a8a7dfe7a62de8e56d2ee8ffcb22ee7"
+    "Y1183.v1": "96687ba601fb771568e85d2943a355829e236c29c9aa81db936d1b59b0b5fe46",
+    "P359.v1": "d43577c84652807c1667edc2bcf97150b09e8a9d423ac41bb04e56a158985c49",
+    "P877.v1": "622ecb36b6857bb94f553d51df5ea837f10e1219af4d762efd2b41b112a2534c",
+    "P819.v1": "5efabd859af2f58fc7d745884bd0ac178a8a7dfe7a62de8e56d2ee8ffcb22ee7",
+    "T0323.2": "a488f6e79a5ba516774f944fba0fc77d71406872c92a4b3d8612f0d69624017f",
+    "T0127": "0cd71aa6b95c48b6435735d20ac636fc093b0a18c08bf4a2504e69a4cb6e792a",
+    "T0663": "7d0f443f31024aa7ea9a2aa6edc2899877caa5ef6377c120f043db39ca93f03d"
   }
 }

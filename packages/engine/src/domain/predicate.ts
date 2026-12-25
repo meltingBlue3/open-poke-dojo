@@ -3,10 +3,10 @@ import type { EnergyAttributeCode as Energy } from "./identity.js";
 
 type Pokemon = Extract<CardDefinition, { category: "pokemon" }>;
 
-/** Matches a definition, or the current form returned by pokemon(state, entity). */
+/** Matches a definition, or the current form and optional damage state of an in-play entity. */
 export type CardPredicate =
   | { kind: "category"; value: CardDefinition["category"] }
-  | { kind: "basic" | "hasRuleBox"; value: boolean }
+  | { kind: "basic" | "hasRuleBox" | "hasDamageCounters"; value: boolean }
   | { kind: "stage"; value: NonNullable<Pokemon["stage"]> }
   | { kind: "attribute"; value: Energy }
   | { kind: "hasTrait" | "excludeTrait"; value: RuleTag }
@@ -14,27 +14,35 @@ export type CardPredicate =
   | { kind: "all" | "any"; predicates: CardPredicate[] }
   | { kind: "not"; predicate: CardPredicate };
 
-export function matchesCardPredicate(def: CardDefinition, pred: CardPredicate): boolean {
+function matchesStage(def: CardDefinition, value: NonNullable<Pokemon["stage"]>) {
+  return def.category === "pokemon" && (def.stage ?? (def.basic ? "basic" : undefined)) === value;
+}
+
+export function matchesCardPredicate(
+  def: CardDefinition,
+  pred: CardPredicate,
+  entity?: { damageCounters: number },
+): boolean {
   switch (pred.kind) {
     case "all":
-      return pred.predicates.every((p) => matchesCardPredicate(def, p));
+      return pred.predicates.every((p) => matchesCardPredicate(def, p, entity));
     case "any":
-      return pred.predicates.some((p) => matchesCardPredicate(def, p));
+      return pred.predicates.some((p) => matchesCardPredicate(def, p, entity));
     case "not":
-      return !matchesCardPredicate(def, pred.predicate);
+      return !matchesCardPredicate(def, pred.predicate, entity);
     case "category":
       return def.category === pred.value;
     case "basic":
       return "basic" in def && def.basic === pred.value;
     case "stage":
-      return (
-        def.category === "pokemon" &&
-        (def.stage ?? (def.basic ? "basic" : undefined)) === pred.value
-      );
+      return matchesStage(def, pred.value);
     case "attribute":
       return def.category === "pokemon" && def.attribute === pred.value;
     case "hasRuleBox":
       return hasRuleBox(def) === pred.value;
+    case "hasDamageCounters":
+      // Physical cards outside the field have no damage counters.
+      return (entity?.damageCounters ?? 0) > 0 === pred.value;
     case "hasTrait":
       return !!def.ruleTags?.includes(pred.value);
     case "excludeTrait":

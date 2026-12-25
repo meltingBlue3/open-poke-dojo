@@ -2,6 +2,7 @@ import { z } from "zod";
 import { searchBuckets, type EffectNode } from "@open-poke-dojo/engine";
 import {
   cardPredicate,
+  boardCondition,
   identifier,
   name,
   count,
@@ -27,9 +28,8 @@ const params = z
   .pipe(z.record(identifier, z.union([z.string().max(160), z.number().finite(), z.boolean()])));
 const node: z.ZodType<EffectNode> = z.lazy(() => validated) as unknown as z.ZodType<EffectNode>;
 const union = z.discriminatedUnion("kind", [
-  z.strictObject({
-    kind: z.enum(simpleEffectKinds),
-  }),
+  z.strictObject({ kind: z.enum(simpleEffectKinds) }),
+  z.strictObject({ kind: z.literal("discard_hand_cards"), count, side: side.optional() }),
   z.strictObject({ kind: z.literal("return_pokemon"), excludeVAndGX: flag }),
   z.strictObject({ kind: z.literal("move_basic_energy"), attribute: energy.optional() }),
   z.strictObject({ kind: z.literal("heal_bench"), count: count.max(8) }),
@@ -37,9 +37,20 @@ const union = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("exchange_prize"), filter: z.literal("basic_pokemon") }),
   z.strictObject({ kind: z.literal("discard_energy_units"), count: count.max(60) }),
   z.strictObject({
+    kind: z.literal("discard_attached_energy"),
+    attribute: energy,
+    target: z.enum(["source", "board"]),
+    count: z.enum(["all", "any"]),
+  }),
+  z.strictObject({
     kind: z.literal("discard_opponent_energy"),
     count: z.union([count.max(60), z.literal("all")]).optional(),
     specialOnly: flag,
+  }),
+  z.strictObject({
+    kind: z.literal("place_counter"),
+    count,
+    target: z.literal("source").optional(),
   }),
   z.strictObject({ kind: z.literal("discard_top"), side, count: count.max(60) }),
   z.strictObject({
@@ -84,7 +95,7 @@ const union = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.enum(["sequence", "batch", "optional"]), nodes: z.array(node) }),
   z.strictObject({
     kind: z.literal("conditional"),
-    condition: z.enum(["has_hand", "has_deck", "has_bench"]),
+    condition: z.union([z.enum(["has_hand", "has_deck", "has_bench"]), boardCondition]),
     then: z.array(node),
     otherwise: z.array(node).optional(),
   }),
@@ -123,12 +134,7 @@ const union = z.discriminatedUnion("kind", [
     count,
   }),
   z.strictObject({
-    kind: z.enum([
-      "reveal_shuffle",
-      "place_counter",
-      "discard_hand_cards",
-      "shuffle_opponent_hand_cards",
-    ]),
+    kind: z.enum(["reveal_shuffle", "shuffle_opponent_hand_cards"]),
     count,
   }),
   z.strictObject({
@@ -160,6 +166,7 @@ const union = z.discriminatedUnion("kind", [
   }),
   z.strictObject({
     kind: z.literal("look_top"),
+    predicate: cardPredicate.optional(),
     count,
     pickCount: count.optional(),
     filter: z.enum(["supporter", "item", "trainer"]).optional(),
@@ -185,6 +192,7 @@ const union = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("evolve_from_deck"), trait: tag }),
   z.strictObject({
     kind: z.literal("search_deck"),
+    predicate: cardPredicate.optional(),
     secondPlayersFirstTurnMax: count.max(3).optional(),
     upTo: flag,
     allowZero: flag,
@@ -321,8 +329,7 @@ function validModifier(n: Of<"modifier">) {
 function validEnergy(n: Of<"attach_deck_energy">) {
   return (
     (!n.lookTop || n.max <= n.lookTop) &&
-    (!n.toSource ||
-      (!!n.lookTop && !n.distinctTargets && !n.hostTrait && !n.hostPredicate && !n.namePrefix)) &&
+    (!n.toSource || (!n.distinctTargets && !n.hostTrait && !n.hostPredicate && !n.namePrefix)) &&
     (!n.distinctAttributes || n.attribute === undefined) &&
     validEnergyTargets(n)
   );
@@ -343,7 +350,16 @@ function validSearch(n: Of<"search_deck">) {
   if ((n.filter === "bench_named") !== (n.name !== undefined)) return false;
   if ((n.filter === "basic_pokemon_or_energy") !== (n.attribute !== undefined)) return false;
   if (n.noRuleBox !== undefined && n.filter !== "bench_basic") return false;
-  if (n.buckets) return n.max === undefined && n.filter === undefined && n.maxHp === undefined;
+  if (n.buckets)
+    return (
+      n.max === undefined &&
+      n.filter === undefined &&
+      n.maxHp === undefined &&
+      !(
+        n.buckets.includes("pokemon") &&
+        n.buckets.some((b) => b === "evolution" || b === "water_pokemon")
+      )
+    );
   return (
     n.max !== undefined &&
     (n.maxHp === undefined || n.filter === "bench_basic" || n.filter === "pokemon")

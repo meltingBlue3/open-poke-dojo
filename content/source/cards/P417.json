@@ -1,0 +1,69 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P417",
+      "printId": 13090,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "049/177",
+      "slotText": {
+        "E0214": "追加造成自己备战区中【雷】宝可梦数量×20伤害。这个招式的伤害不计算弱点。",
+        "F0075": "这只宝可梦不会陷入【麻痹】状态。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P417",
+        "definitionId": "P417.v1",
+        "name": "帕奇利兹",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 70,
+        "attribute": 4,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0075",
+            "name": "电气袋",
+            "staticModifiers": [
+              {
+                "kind": "immune_conditions",
+                "scope": "self",
+                "conditions": ["paralysis"]
+              }
+            ]
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0214",
+            "name": "一同放电",
+            "cost": [4, 11],
+            "damage": 10,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 20,
+              "expr": {
+                "kind": "board_count",
+                "side": "self",
+                "zone": "bench",
+                "predicate": {
+                  "kind": "attribute",
+                  "value": 4
+                }
+              }
+            },
+            "ignoreWeakness": true
+          }
+        ]
+      }
+    }
+  ]
+}

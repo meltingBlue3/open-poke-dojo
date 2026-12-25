@@ -131,3 +131,12 @@ GX 复活的同时附能采用 `bench_from_discard` 的 `exact: true`（实际�
 按[逐卡分类账与原语清单](../reference/csve1c2-m51a.md)审查未准入卡。两种花舞鸟、多龙梅西亚和多龙奇均按实际印刷核对；同 yoren 但数值或规则不同的不得覆盖旧定义。共用基本能量另按商品关联核对 CSVH1C 印刷 12651–12658（独立八行七列摘要 `65bc50c6e55b742d1abd5a79635bee9f7cc02516d7fcac818b3727b0dd6ff62e`），不计入 51 行。需要复核原件时用 `OPD_M51A_SOURCE_SQLITE` 指向本地只读源，运行[来源测试](../../tools/card-content/test/m51a-source.test.ts)。
 
 两套新预组是本项目编制的练习卡表，不是官方原封卡组。执行 `pnpm card-content play --input artifacts/packages/cn-multi-7.5-m5.1a.json --a csve1c2-fusion --b csve1c2-lightning` 会交换座位，各自完赛并验证回放。
+
+### M5.1b-1：共梦下首批通用原语
+
+在同一只读来源及独立练习档内，M5.1b-1 完整建模 17 张印刷，解除原有两条未决组合。当前 40 张 CSVE1C2 印刷正式准入，11 张待补，参见上方分类账。两个练习预组重新编排，未进入预组的已审印刷继续通过明确的印刷例外纳入练习档；已有六个赛制不变。
+
+- `zone_cards` 与 `board_count` 按指定一方、区域和谓词计实体卡或场上宝可梦；`attached_energy_units` 的 `opponent_board` 统计对方全场有效能量单位。`hasDamageCounters` 查询当前在场实体的受伤状态。
+- `immune_conditions` 按声明的异常状态种类保护，非整种类免疫。按当前有效供给属性、实际弃置实体能量卡数量计伤；`place_counter` 可绑定特性来源。先攻首回合招式豁免继续复用 `firstTurn`。
+- 分桶检索一次选定、统一公开并入手，之后整体重洗；`search_deck` 与 `look_top` 可应用组合 `CardPredicate`。弃手牌由指定一方自己选择，私有选项不泄露。
+- `return_hand` 后的抽牌宣告检查考虑前一效果归还手牌后的可用牌库，避免空库但有手牌的合法组合被误杀。其余缺口保持待补，不因卡文有近似旧节点而放行。

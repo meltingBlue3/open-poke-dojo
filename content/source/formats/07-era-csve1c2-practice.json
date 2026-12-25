@@ -5,11 +5,11 @@
   "eraId": "CSVE1C2",
   "startsOn": "2025-04-18",
   "legalMarks": ["E", "F", "G"],
-  "unresolvedCombinations": [["P741.13096.v1"], ["P819.v1"]],
+  "unresolvedCombinations": [],
   "membership": {
     "kind": "reviewed-practice",
     "policyId": "dojo-csve1c2-practice",
-    "revision": "m5.1a-r1",
+    "revision": "m5.1b1-r1",
     "asOf": "2025-04-18",
     "rosters": ["csve1c2-fusion", "csve1c2-lightning"],
     "exceptions": [
@@ -22,28 +22,6 @@
           "uri": "urn:opd:wishlab-sqlite:csve1c2-basic-energy",
           "revision": "65bc50c6e55b742d1abd5a79635bee9f7cc02516d7fcac818b3727b0dd6ff62e",
           "locator": "CSVH1C shared basic energy print 12651; commodityList includes CSVE1C2"
-        }
-      },
-      {
-        "printId": 12656,
-        "gameplayId": "Y462",
-        "setCode": "CSVH1C",
-        "collectorNumber": "FIG",
-        "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:csve1c2-basic-energy",
-          "revision": "65bc50c6e55b742d1abd5a79635bee9f7cc02516d7fcac818b3727b0dd6ff62e",
-          "locator": "CSVH1C shared basic energy print 12656; commodityList includes CSVE1C2"
-        }
-      },
-      {
-        "printId": 12657,
-        "gameplayId": "Y463",
-        "setCode": "CSVH1C",
-        "collectorNumber": "DAR",
-        "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:csve1c2-basic-energy",
-          "revision": "65bc50c6e55b742d1abd5a79635bee9f7cc02516d7fcac818b3727b0dd6ff62e",
-          "locator": "CSVH1C shared basic energy print 12657; commodityList includes CSVE1C2"
         }
       },
       {
@@ -69,14 +47,58 @@
         }
       },
       {
-        "printId": 13096,
-        "gameplayId": "P741.13096",
+        "printId": 13088,
+        "gameplayId": "P179",
         "setCode": "CSVE1C2",
-        "collectorNumber": "064/177",
+        "collectorNumber": "045/177",
         "evidence": {
           "uri": "urn:opd:wishlab-sqlite:csve1c2",
           "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
-          "locator": "CSVE1C2 primary print 13096 / 064/177"
+          "locator": "CSVE1C2 primary print 13088 / 045/177"
+        }
+      },
+      {
+        "printId": 13089,
+        "gameplayId": "P180",
+        "setCode": "CSVE1C2",
+        "collectorNumber": "046/177",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2",
+          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "locator": "CSVE1C2 primary print 13089 / 046/177"
+        }
+      },
+      {
+        "printId": 13091,
+        "gameplayId": "P807",
+        "setCode": "CSVE1C2",
+        "collectorNumber": "050/177",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2",
+          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "locator": "CSVE1C2 primary print 13091 / 050/177"
+        }
+      },
+      {
+        "printId": 13094,
+        "gameplayId": "P677",
+        "setCode": "CSVE1C2",
+        "collectorNumber": "060/177",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2",
+          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "locator": "CSVE1C2 primary print 13094 / 060/177"
+        }
+      },
+      {
+        "printId": 13095,
+        "gameplayId": "P678",
+        "setCode": "CSVE1C2",
+        "collectorNumber": "061/177",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2",
+          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "locator": "CSVE1C2 primary print 13095 / 061/177"
         }
       },
       {
@@ -91,17 +113,6 @@
         }
       },
       {
-        "printId": 13103,
-        "gameplayId": "P447",
-        "setCode": "CSVE1C2",
-        "collectorNumber": "073/177",
-        "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:csve1c2",
-          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
-          "locator": "CSVE1C2 primary print 13103 / 073/177"
-        }
-      },
-      {
         "printId": 13105,
         "gameplayId": "P870",
         "setCode": "CSVE1C2",
@@ -113,17 +124,6 @@
         }
       },
       {
-        "printId": 13106,
-        "gameplayId": "P023",
-        "setCode": "CSVE1C2",
-        "collectorNumber": "078/177",
-        "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:csve1c2",
-          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
-          "locator": "CSVE1C2 primary print 13106 / 078/177"
-        }
-      },
-      {
         "printId": 13108,
         "gameplayId": "Y820",
         "setCode": "CSVE1C2",
@@ -132,17 +132,6 @@
           "uri": "urn:opd:wishlab-sqlite:csve1c2",
           "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
           "locator": "CSVE1C2 primary print 13108 / 080/177"
-        }
-      },
-      {
-        "printId": 13114,
-        "gameplayId": "P819",
-        "setCode": "CSVE1C2",
-        "collectorNumber": "100/177",
-        "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:csve1c2",
-          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
-          "locator": "CSVE1C2 primary print 13114 / 100/177"
         }
       }
     ],

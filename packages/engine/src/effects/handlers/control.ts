@@ -1,6 +1,7 @@
 import type { MatchState } from "../../state/model.js";
 import { queryEffectiveBenchLimit } from "../../modifiers/index.js";
 import { other } from "../../domain/content.js";
+import { matchesBoardCondition } from "../../domain/expr.js";
 import { additionalDiscardChoices, fieldCards } from "../../choices/filters.js";
 import { board } from "../../state/queries.js";
 import { has } from "../../modifiers/rules.js";
@@ -62,11 +63,11 @@ export const controlHandlers = [
   defineHandler("conditional", {
     execute({ s, seat, child }, n) {
       const p = s.players[seat];
-      child(
-        { has_hand: p.hand, has_deck: p.deck, has_bench: p.bench }[n.condition].length
-          ? n.then
-          : (n.otherwise ?? []),
-      );
+      const matched =
+        typeof n.condition === "string"
+          ? { has_hand: p.hand, has_deck: p.deck, has_bench: p.bench }[n.condition].length > 0
+          : matchesBoardCondition(s, seat, n.condition);
+      child(matched ? n.then : (n.otherwise ?? []));
     },
   }),
   defineHandler("dependent", {

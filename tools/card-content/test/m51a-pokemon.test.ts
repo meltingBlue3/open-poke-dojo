@@ -17,7 +17,6 @@ import {
   reject,
   resume,
   select,
-  starter,
   target,
 } from "./batch-fixture.js";
 import { act, answer, hand, permutation } from "./match.js";
@@ -157,33 +156,18 @@ test("Meowstic may decline an evolution trigger or privately select one/two Supp
   resume(resolved);
 });
 
-test("Psychic Oricorio isolation probe: sequential search would disclose the first card too early", () => {
-  const probe = { ...profile, content: structuredClone(profile.content) };
-  probe.content.unresolvedCombinations = [];
-  let s = starter(
-    probe,
-    meow,
-    psychic,
-  )([13096, psychic], {
-    tail: [meow, support],
-    tape: [permutation(43).reverse()],
-  });
+test("Psychic Oricorio fetches both card types from one private prompt", () => {
+  let s = start([13096, psychic], { tail: [meow, support], tape: [permutation(43).reverse()] });
   s = attack(cycle(attach(s, psychic)), "E3844");
-  expect(
-    prompt(s)
-      .candidates?.filter((c) => prompt(s).options.includes(c.searchRef))
-      .map((c) => c.print),
-  ).toEqual([meow]);
-  s = select(s, meow);
-  expect(prints(s, s.players.A.hand)).toContain(meow);
-  expect(s.events.some((e) => e.type === "cardsRevealed")).toBe(true);
-  expect(
-    prompt(s)
-      .candidates?.filter((c) => prompt(s).options.includes(c.searchRef))
-      .map((c) => c.print),
-  ).toEqual([support]);
-  s = select(resume(s), support);
+  const p = prompt(s);
+  expect(p.candidates?.filter((c) => p.options.includes(c.searchRef)).map((c) => c.print)).toEqual([
+    meow,
+    support,
+  ]);
+  expect(s.events.filter((e) => e.type === "cardsRevealed")).toHaveLength(0);
+  s = select(resume(s), meow, support);
   expect(prints(s, s.players.A.hand)).toEqual(expect.arrayContaining([meow, support]));
+  expect(s.events.filter((e) => e.type === "cardsRevealed")).toHaveLength(1);
   expect(s.events.filter((e) => e.type === "deckShuffled" && e.seat === "A")).toHaveLength(1);
   resume(s);
 });
@@ -245,16 +229,16 @@ test.each([true, false])("Ekans Acid Bomb coin %s controls opponent energy disca
   resume(s);
 });
 
-// Probe the unresolved action-legality boundary only. Production isolation is checked
-// by the release suite. Removing it here is confined to this independent test copy.
-test("Skwovet: initial empty deck but nonempty hand wrongly suppresses its composed ability", () => {
-  const probe = { ...profile, content: structuredClone(profile.content) };
-  probe.content.unresolvedCombinations = [];
-  const s = starter(probe, meow, psychic)([13114, psychic]);
+test("Skwovet can return its hand before drawing from an initially empty deck", () => {
+  const s = start([13114, psychic]);
   expect(hosts(s, "F0073")).toEqual([0]);
   const edge: MatchState = structuredClone(s);
   edge.players.A.discard.push(...edge.players.A.deck.splice(0));
   expect(edge.players.A.hand.length).toBeGreaterThan(0);
+  expect(legalActions(edge, "A").some((a) => a.kind === "ability" && a.slot === "F0073")).toBe(
+    true,
+  );
+  edge.players.A.discard.push(...edge.players.A.hand.splice(0));
   expect(legalActions(edge, "A").some((a) => a.kind === "ability" && a.slot === "F0073")).toBe(
     false,
   );

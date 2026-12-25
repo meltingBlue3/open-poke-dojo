@@ -1,0 +1,71 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y941",
+      "printId": 13100,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "068/177",
+      "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E0603": "如果自己的备战宝可梦身上放置有伤害指示物的话，则追加造成50点伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y941",
+        "definitionId": "Y941.v1",
+        "name": "怪力V",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 220,
+        "attribute": 6,
+        "weakness": {
+          "attribute": 5,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 3,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0603",
+            "name": "复仇爆发",
+            "cost": [6, 11],
+            "damage": 50,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "gte",
+                "expr": {
+                  "kind": "board_count",
+                  "side": "self",
+                  "zone": "bench",
+                  "predicate": {
+                    "kind": "hasDamageCounters",
+                    "value": true
+                  }
+                },
+                "min": 1
+              },
+              "then": {
+                "kind": "const",
+                "value": 50
+              }
+            }
+          },
+          {
+            "id": "D1073",
+            "name": "地球上投",
+            "cost": [6, 6, 11],
+            "damage": 140
+          }
+        ],
+        "ruleTags": ["V"],
+        "prizes": 2
+      }
+    }
+  ]
+}

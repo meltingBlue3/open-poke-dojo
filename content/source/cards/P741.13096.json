@@ -40,14 +40,7 @@
             "a5Effect": [
               {
                 "kind": "search_deck",
-                "filter": "pokemon",
-                "max": 1,
-                "reveal": true
-              },
-              {
-                "kind": "search_deck",
-                "filter": "supporter",
-                "max": 1,
+                "buckets": ["pokemon", "supporter"],
                 "reveal": true
               },
               {

@@ -100,11 +100,13 @@ export const attack = z
     cost: energy.array(),
     a5Effect: effects().optional(),
     preDamageEffect: effects().optional(),
+    preDamageCount: z.strictObject({ step: natural, per: count.multipleOf(10) }).optional(),
     extraEnergyEffect: z
       .strictObject({ cost: energy.array().min(1), effect: effects(1), replace: flag })
       .optional(),
     requiresSupporter: identifier.optional(),
     benchDamage: count.multipleOf(10).optional(),
+    benchDamageAll: flag,
     extraEnergyBenchDamage: z
       .strictObject({
         cost: energy.array().min(1),
@@ -173,8 +175,9 @@ export const attack = z
     (move) =>
       [move.benchDamage, move.damageTarget, move.extraEnergyBenchDamage].filter(Boolean).length <=
         1 &&
-      (!move.targetCount || !!move.damageTarget) &&
+      (!move.targetCount || !!(move.damageTarget || move.benchDamage)) &&
       (!move.benchDamageTraits || !!move.benchDamage) &&
+      (!move.benchDamageAll || (!!move.benchDamage && !move.targetCount)) &&
       !(move.extraPrizeOnTraitKnockout && move.extraPrizeOnBasicKnockout),
     "Choose one damage targeting mode",
   )
@@ -194,6 +197,15 @@ export const attack = z
         move.failOnTails
       ),
     "Conflicting resource calculation",
+  )
+  .refine(
+    (move) =>
+      !move.preDamageCount ||
+      (move.preDamageEffect?.[move.preDamageCount.step]?.kind === "discard_attached_energy" &&
+        !move.damageExpr &&
+        !move.damageBonus &&
+        !move.discardTopDamage),
+    "Pre-damage count must refer to an Energy discard step",
   )
   .refine(
     (move) =>

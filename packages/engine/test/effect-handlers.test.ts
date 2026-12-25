@@ -244,6 +244,7 @@ describe("effect handler dispatch", () => {
       "detach",
       "devolve",
       "discard_all_self_energy",
+      "discard_attached_energy",
       "discard_bench_to",
       "discard_energy",
       "discard_energy_units",
@@ -308,7 +309,7 @@ describe("effect handler dispatch", () => {
       "transfer_energy",
     ] as const;
     expectTypeOf<(typeof migrated)[number]>().toEqualTypeOf<EffectNode["kind"]>();
-    expect(new Set(migrated).size).toBe(91);
+    expect(new Set(migrated).size).toBe(92);
     for (const kind of migrated) expect(getEffectHandler(kind).kind).toBe(kind);
     expect(() => getEffectHandler("unknown" as EffectNode["kind"])).toThrow(
       "unregistered effect handler: unknown",

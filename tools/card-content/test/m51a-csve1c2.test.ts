@@ -12,14 +12,11 @@ const reused = [13084, 13085, 13093, 13108, 13116, 13119, 13121, 13124, 13129];
 const added = [
   13079, 13081, 13087, 13088, 13089, 13091, 13094, 13095, 13097, 13098, 13102, 13103, 13105, 13106,
 ];
-const blocked = new Map([
-  [13096, "P741.13096.v1"],
-  [13114, "P819.v1"],
-]);
-const pending = [
-  13080, 13082, 13083, 13086, 13090, 13092, 13099, 13100, 13101, 13104, 13107, 13109, 13110, 13111,
-  13112, 13113, 13115, 13117, 13118, 13120, 13122, 13123, 13125, 13126, 13127, 13128,
+const newlyAdmitted = [
+  13082, 13083, 13086, 13090, 13092, 13096, 13099, 13100, 13101, 13104, 13107, 13109, 13110, 13114,
+  13115, 13127, 13128,
 ];
+const pending = [13080, 13111, 13112, 13113, 13117, 13118, 13120, 13122, 13123, 13125, 13126];
 
 const presets = release.presets.filter((p) => p.format === format);
 function probe(print: number) {
@@ -35,19 +32,20 @@ function probe(print: number) {
 }
 
 test("all 51 primary-product prints are accounted for exactly once, apart from the eight shared basic energies", () => {
-  const all = [...reused, ...added, ...blocked.keys(), ...pending].sort((a, b) => a - b);
+  const all = [...reused, ...added, ...newlyAdmitted, ...pending].sort((a, b) => a - b);
   expect(all).toEqual(Array.from({ length: 51 }, (_, i) => 13079 + i));
+  expect(reused).toHaveLength(9);
+  expect(added).toHaveLength(14);
+  expect(newlyAdmitted).toHaveLength(17);
+  expect(pending).toHaveLength(11);
   expect(
     Object.keys(profile.content.prints)
       .map(Number)
       .sort((a, b) => a - b),
   ).toEqual(
-    [
-      ...Array.from({ length: 8 }, (_, i) => 12651 + i),
-      ...reused,
-      ...added,
-      ...blocked.keys(),
-    ].sort((a, b) => a - b),
+    [...Array.from({ length: 8 }, (_, i) => 12651 + i), ...reused, ...added, ...newlyAdmitted].sort(
+      (a, b) => a - b,
+    ),
   );
   expect(derived.body.formats.find((f) => f.id === format)).toMatchObject({
     eraId: "CSVE1C2",
@@ -69,24 +67,15 @@ test("the six previous policy and practice memberships, exact bindings and start
   );
 });
 
-test("only both explicitly unresolved definitions may be catalogued without strict admission", () => {
-  expect(profile.content.unresolvedCombinations).toEqual([...blocked.values()].map((id) => [id]));
-  for (const [id, def] of blocked) {
-    const config = probe(id);
-    expect(materialize(config.content, config.rules, config.decks)).toBeNull();
-    expect(createMatch(config)).toMatchObject({
-      status: "unresolved_ruling",
-      diagnostic: { sources: [def] },
-    });
-    expect(presets.every((p) => p.cards.every((c) => c.printId !== id))).toBe(true);
-  }
+test("all 40 reviewed definitions admit strict opening and eleven unreviewed prints remain absent", () => {
+  expect(profile.content.unresolvedCombinations).toEqual([]);
   for (const id of pending) {
     const config = probe(id);
     expect(profile.catalog[id]).toBeUndefined();
     expect(materialize(config.content, config.rules, config.decks)).toBeNull();
     expect(() => createMatch(config)).toThrow("invalid deck");
   }
-  for (const id of [...reused, ...added]) {
+  for (const id of [...reused, ...added, ...newlyAdmitted]) {
     const config = probe(id);
     expect(materialize(config.content, config.rules, config.decks), String(id)).not.toBeNull();
     expect(createMatch(config).status).toBe("candidate");

@@ -1,0 +1,88 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y978",
+      "printId": 13101,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "069/177",
+      "text": "当宝可梦VMAX【昏厥】时，对手将拿取3张奖赏卡。",
+      "slotText": {
+        "E1785": "如果自己的备战宝可梦身上放置有伤害指示物的话，则追加造成140点伤害。",
+        "E2753": "在下一个自己的回合，这只宝可梦无法使用「超极巨会心一击」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y978",
+        "definitionId": "Y978.v1",
+        "name": "怪力VMAX",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "vmax",
+        "hp": 330,
+        "attribute": 6,
+        "weakness": {
+          "attribute": 5,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 3,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1785",
+            "name": "复仇爆发",
+            "cost": [6, 11],
+            "damage": 80,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "gte",
+                "expr": {
+                  "kind": "board_count",
+                  "side": "self",
+                  "zone": "bench",
+                  "predicate": {
+                    "kind": "hasDamageCounters",
+                    "value": true
+                  }
+                },
+                "min": 1
+              },
+              "then": {
+                "kind": "const",
+                "value": 140
+              }
+            }
+          },
+          {
+            "id": "E2753",
+            "name": "超极巨会心一击",
+            "cost": [6, 6, 11],
+            "damage": 240,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1,
+                  "filter": {
+                    "attackSlotId": "E2753"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "怪力V",
+        "ruleTags": ["VMAX"],
+        "prizes": 3
+      }
+    }
+  ]
+}

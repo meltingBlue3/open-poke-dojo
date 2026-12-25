@@ -40,9 +40,8 @@ export abstract class ZoneMutation extends MutationCore {
     this.draw(seat, "opening", 7);
   }
 
-  discard(cards: CardInstanceId[], cost = false, lost = false) {
+  discard(cards: CardInstanceId[], cost = false, lost = false, seat = this.s.current) {
     const s = this.s,
-      seat = s.current,
       p = s.players[seat];
     if (cost) for (const frame of s.stack) frame.costCommitted = true;
     if (!cards.length) return;
@@ -128,7 +127,7 @@ export abstract class ZoneMutation extends MutationCore {
     const p = this.s.players[this.s.current];
     const viewed = p.deck.splice(0, step.count);
     if (cards.some((card) => !viewed.includes(card))) throw Error("card outside viewed portion");
-    if (step.filter) this.reveal(cards);
+    if (step.filter || step.predicate) this.reveal(cards);
     p.hand.push(...cards);
     const remainder = viewed.filter((id) => !cards.includes(id));
     if (step.remainderDestination === "lost_zone") this.send(remainder, undefined, false, true);
@@ -136,7 +135,7 @@ export abstract class ZoneMutation extends MutationCore {
     else if (step.remainderDestination === "deck_shuffle") {
       p.deck.unshift(...remainder);
       this.shuffleDeck();
-    } else if (step.filter && !step.remainderDestination) {
+    } else if ((step.filter || step.predicate) && !step.remainderDestination) {
       // Legacy filtered looks have a separate shuffle step.
       p.deck.unshift(...remainder);
     } else p.deck.push(...remainder);

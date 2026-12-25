@@ -6,6 +6,7 @@ import {
   type AbilitySlotDefinition,
 } from "../domain/content.js";
 import type { EnergyAttributeCode as Energy } from "../domain/identity.js";
+import type { ConditionSpec } from "../conditions/index.js";
 import { matchesCardPredicate, type CardPredicate } from "../domain/predicate.js";
 import type { MatchState as S, InPlayEntityRecord as E } from "../state/model.js";
 import { board, definition, pokemon, remainingPrizes } from "../state/board.js";
@@ -88,7 +89,13 @@ export type StaticModifierSpec =
       scope: "both_boards" | "own_board";
       requiresOwnBoardMatch?: CardPredicate;
     }
-  | { kind: "tool_limit"; limit: number; scope: "self" | "own_board"; target?: CardPredicate };
+  | { kind: "tool_limit"; limit: number; scope: "self" | "own_board"; target?: CardPredicate }
+  | {
+      kind: "immune_conditions";
+      scope: "self" | "own_board" | "both_boards";
+      conditions: ConditionSpec["kind"][];
+      target?: CardPredicate;
+    };
 
 type Kind = StaticModifierSpec["kind"];
 type Spec<K extends Kind> = Extract<StaticModifierSpec, { kind: K }>;
@@ -184,7 +191,7 @@ function inScope(scope: StaticModifierSpec["scope"], source: Source, seat: SeatI
   }
 }
 function matches(s: S, e: E, pred?: CardPredicate) {
-  return pred === undefined || matchesCardPredicate(pokemon(s, e), pred);
+  return pred === undefined || matchesCardPredicate(pokemon(s, e), pred, e);
 }
 function applicable<K extends Kind>(s: S, e: E, kind: K) {
   const seat = ownerOf(s, e);
@@ -310,6 +317,15 @@ export function queryStaticBenchLimits(s: S, seat: SeatId): number[] {
           board(s.players[seat]).some((e) => matches(s, e, spec.requiresOwnBoardMatch))),
     )
     .map(({ spec }) => spec.limit);
+}
+export function queryStaticConditionImmunity(
+  s: S,
+  target: E,
+  kind: ConditionSpec["kind"],
+): boolean {
+  return applicable(s, target, "immune_conditions").some(({ spec }) =>
+    spec.conditions.includes(kind),
+  );
 }
 export function queryStaticToolLimits(s: S, target: E): number[] {
   return applicable(s, target, "tool_limit").map(({ spec }) => spec.limit);

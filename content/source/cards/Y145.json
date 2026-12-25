@@ -1,0 +1,35 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y145",
+      "printId": 13115,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "103/177",
+      "text": "查看自己牌库上方7张卡牌。选择其中1张能量，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y145",
+        "name": "能量签",
+        "category": "trainer",
+        "definitionId": "T0323.2",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "look_top",
+            "count": 7,
+            "pickCount": 1,
+            "predicate": {
+              "kind": "category",
+              "value": "energy"
+            },
+            "remainderDestination": "deck_shuffle"
+          }
+        ]
+      }
+    }
+  ]
+}

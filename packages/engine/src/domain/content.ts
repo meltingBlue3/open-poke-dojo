@@ -87,6 +87,8 @@ export interface AttackSlotDefinition {
   copyOwnBenchAttack?: RuleTag;
   requiresSupporter?: string;
   benchDamage?: number;
+  /** Apply benchDamage to every matching opponent Benched entity without selecting targets. */
+  benchDamageAll?: boolean;
   extraEnergyBenchDamage?: {
     cost: Energy[];
     damage: number;
@@ -109,6 +111,8 @@ export interface AttackSlotDefinition {
   damageBonus?: LegacyDamageBonus;
   preDamageSwitch?: "self" | "opponent";
   preDamageEffect?: EffectNode[];
+  /** Add per unit of the named pre-damage step's actual completed count to base damage. */
+  preDamageCount?: { step: number; per: number };
   requiresBench?: boolean;
   rpsDamage?: boolean;
   firstTurn?: boolean;

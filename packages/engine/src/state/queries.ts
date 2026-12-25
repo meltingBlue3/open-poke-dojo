@@ -8,6 +8,13 @@ import type { CardInstanceId } from "../domain/identity.js";
 import type { InPlayEntityRecord, MatchState } from "./model.js";
 import { board, pokemon, definition, ref } from "./board.js";
 export { board, pokemon, definition, top, remainingPrizes, ref } from "./board.js";
+/** A Pokémon ability source can be its top layer or an attached card granting the effect. */
+export function isSourceHost(host: InPlayEntityRecord, source: CardInstanceId | undefined) {
+  return (
+    source !== undefined &&
+    (host.layers.at(-1)?.card === source || host.attachments.some((a) => a.card === source))
+  );
+}
 export function evolvesFrom(s: MatchState, host: InPlayEntityRecord, card: CardInstanceId) {
   const form = definition(s, card);
   return form.category === "pokemon" && !form.basic && form.evolvesFrom === pokemon(s, host).name;

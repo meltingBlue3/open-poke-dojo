@@ -5,60 +5,80 @@
   "format": "era-csve1c2-practice",
   "cards": [
     {
-      "printId": 13087,
-      "count": 4
-    },
-    {
-      "printId": 13088,
-      "count": 4
-    },
-    {
-      "printId": 13089,
-      "count": 4
-    },
-    {
-      "printId": 13091,
-      "count": 4
-    },
-    {
-      "printId": 13094,
-      "count": 4
-    },
-    {
-      "printId": 13095,
+      "printId": 13086,
       "count": 3
+    },
+    {
+      "printId": 13090,
+      "count": 3
+    },
+    {
+      "printId": 13092,
+      "count": 3
+    },
+    {
+      "printId": 13087,
+      "count": 2
+    },
+    {
+      "printId": 13100,
+      "count": 2
+    },
+    {
+      "printId": 13101,
+      "count": 2
+    },
+    {
+      "printId": 13103,
+      "count": 2
+    },
+    {
+      "printId": 13104,
+      "count": 2
     },
     {
       "printId": 13081,
       "count": 2
     },
     {
-      "printId": 13116,
+      "printId": 13082,
+      "count": 2
+    },
+    {
+      "printId": 13083,
+      "count": 1
+    },
+    {
+      "printId": 13115,
+      "count": 4
+    },
+    {
+      "printId": 13128,
       "count": 3
     },
     {
-      "printId": 13119,
-      "count": 1
+      "printId": 13116,
+      "count": 3
     },
     {
       "printId": 13124,
       "count": 2
     },
     {
-      "printId": 13093,
-      "count": 3
-    },
-    {
-      "printId": 13129,
-      "count": 3
-    },
-    {
-      "printId": 12655,
-      "count": 4
+      "printId": 13119,
+      "count": 2
     },
     {
       "printId": 12654,
-      "count": 19
+      "count": 11
+    },
+    {
+      "printId": 12656,
+      "count": 8
+    },
+    {
+      "printId": 12652,
+      "count": 3
     }
   ]
 }
