@@ -31,17 +31,26 @@ cd "$tmp/source"
 # Always build the Web app with same-origin routes, without Turbo's cached environment.
 pnpm install --frozen-lockfile
 VITE_API_BASE_URL='' VITE_CARD_ART_BASE_URL='' VITE_CARD_ART_ROOT=/card-art pnpm -r run build
-if [[ $content_mode == source ]]; then
-  pkg="$tmp/content-package.json"
-  node tools/card-content/dist/cli.js build --input content/source --out "$pkg"
-else
-  pkg=content/packages/$version.json
-fi
-node tools/card-content/dist/cli.js check --input "$pkg"
 bundle=$tmp/bundle
 runtime=$bundle/runtime
-mkdir -p "$runtime" "$bundle/content" "$bundle/deploy"
-cp "$pkg" "$bundle/content/package.json"
+mkdir -p "$runtime" "$bundle/deploy"
+if [[ $content_mode == source ]]; then
+  # The reviewed authoring source is the Git SSoT. The indexed compiler checks its lock
+  # and complete input without constructing a bounded monolithic runtime JSON package.
+  node tools/card-content/dist/cli.js build-indexed --input content/source --out "$bundle/content"
+  if [[ -n ${OPD_SYNTHETIC_RULES:-} ]]; then
+    [[ $OPD_SYNTHETIC_RULES == /* ]] || { echo "Choose an absolute test fixture directory outside artifacts" >&2; exit 1; }
+    synthetic_out=$(realpath -m "$OPD_SYNTHETIC_RULES")
+    [[ $synthetic_out != "$out" && $synthetic_out != "$out"/* && ! -e $synthetic_out ]] || { echo "Choose a fresh test fixture directory outside artifacts" >&2; exit 1; }
+    node scripts/release/synthetic-rules.mjs "$synthetic_out"
+  fi
+else
+  # Explicit historical frozen fixtures retain their original strict JSON entry.
+  pkg=content/packages/$version.json
+  node tools/card-content/dist/cli.js check --input "$pkg"
+  mkdir "$bundle/content"
+  cp "$pkg" "$bundle/content/package.json"
+fi
 cp -R apps/web/dist "$bundle/web"
 cp LICENSE "$bundle/"
 cp deploy/linux/{Caddyfile,opd-test.service,opd-test.env.example,start.sh,check-art.mjs} "$bundle/deploy/"
@@ -71,17 +80,28 @@ rm -f -- "$runtime/node_modules/.modules.yaml" "$runtime/node_modules/.pnpm-work
 while IFS= read -r -d '' link; do
   [[ $(readlink "$link") != /* && $(realpath -e "$link") == "$runtime/"* ]] || { echo "Non-portable dependency link" >&2; exit 1; }
 done < <(find "$runtime" -type l -print0)
-if find "$bundle" \( -name .env -o -name .git -o -name '*.sqlite*' -o -name '*.webp' -o -name card-art \) -print -quit | grep -q .; then
+# Only the indexed compiler artifact, never a raw source/cleaning DB, may be included.
+rules=none
+if [[ $content_mode == source ]]; then
+  rules=$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1])).artifactFile' "$bundle/content/manifest.json")
+  [[ $rules =~ ^[a-f0-9]{64}\.sqlite$ && -f $bundle/content/$rules ]] || { echo "Invalid compiled rules filename" >&2; exit 1; }
+fi
+if find "$bundle" \( -name .env -o -name .git -o \( -name '*.sqlite*' ! -path "$bundle/content/$rules" \) -o -name '*.webp' -o -name card-art \) -print -quit | grep -q .; then
   echo "Unexpected private input or art in release" >&2; exit 1
 fi
-node --input-type=module - "$bundle" "$id" "$commit" "$version" <<'JS'
+node --input-type=module - "$bundle" "$id" "$commit" "$version" "$content_mode" <<'JS'
 import {readFileSync,writeFileSync} from "node:fs";
 import {createHash} from "node:crypto";
-const [dir,id,commit,contentVersion]=process.argv.slice(2);
-const content=readFileSync(dir+"/content/package.json");
-if (JSON.parse(content).version !== contentVersion) throw Error("Package version differs from filename");
+const [dir,id,commit,contentVersion,mode]=process.argv.slice(2);
+const source = mode === "source";
+const content=readFileSync(dir+"/content/" + (source ? "manifest.json" : "package.json"));
+const parsed=JSON.parse(content);
+if (parsed.version !== contentVersion) throw Error("Package version differs from filename");
 const sha256=data=>createHash("sha256").update(data).digest("hex");
-writeFileSync(dir+"/release.json", JSON.stringify({schema:1,id,commit,contentVersion,contentFileSha256:sha256(content),lockfileSha256:sha256(readFileSync("pnpm-lock.yaml")),node:process.versions.node,pnpm:"10.34.5",platform:"linux-x64"},null,2)+"\n");
+const integrity = source
+  ? {schema:2,rulesManifestSha256:sha256(content),rulesArtifactSha256:parsed.artifactSha256,packageSha256:parsed.packageSha256}
+  : {schema:1,contentFileSha256:sha256(content)};
+writeFileSync(dir+"/release.json", JSON.stringify({...integrity,id,commit,contentVersion,lockfileSha256:sha256(readFileSync("pnpm-lock.yaml")),node:process.versions.node,pnpm:"10.34.5",platform:"linux-x64"},null,2)+"\n");
 JS
 mkdir -p "$out"
 archive=$id.tar.gz

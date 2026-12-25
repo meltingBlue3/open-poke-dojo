@@ -17,6 +17,8 @@ on:
       - "content/packages/**"
       - "content/source/**"
       - "tools/card-content/**"
+      - "scripts/rule-package-bench/**"
+      - "scripts/benchmark-rule*.mjs"
       - "apps/**"
       - "packages/**"
       - "tools/simulator/**"
@@ -30,7 +32,7 @@ jobs:
   package:
     name: Build and rehearse extracted bundle
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,6 +44,7 @@ jobs:
           cache: pnpm
       - name: Build Linux archive from checked-out Git revision
         env:
+          OPD_SYNTHETIC_RULES: ${{ runner.temp }}/synthetic-rules-rehearsal
           CONTENT_VERSION: ${{ inputs.content_version || '' }}
         run: bash scripts/release/build.sh "${CONTENT_VERSION}"
       - name: Obtain isolated Caddy executable without installing a service
@@ -52,7 +55,9 @@ jobs:
           apt-get download caddy
           dpkg-deb -x ./*.deb unpacked
           echo "$PWD/unpacked/usr/bin" >> "$GITHUB_PATH"
-      - name: Stage, start, exercise and restart the extracted release
+      - name: Stage, start, exercise, upgrade and roll back the extracted release
+        env:
+          OPD_SYNTHETIC_RULES: ${{ runner.temp }}/synthetic-rules-rehearsal
         run: |
           export PATH="$(pg_config --bindir):$PATH"
           systemd-analyze verify deploy/linux/opd-test.service

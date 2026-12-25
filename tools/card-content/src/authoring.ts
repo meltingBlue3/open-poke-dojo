@@ -1,8 +1,32 @@
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { closeSync, fstatSync, openSync, readdirSync, readSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { packageBodySchema, readContentJson } from "@open-poke-dojo/cards";
+import { contentLimits, packageBodySchema, readContentJson } from "@open-poke-dojo/cards";
 import { z } from "zod";
-export const read = (path: string) => readContentJson(readFileSync(path), "authoring");
+/** Cap allocation before reading a shard (or generated lock). Reject
+ * unexpected file types, truncation and growth during the bounded read. */
+export function readBoundedFile(path: string, maxBytes: number): Buffer {
+  if (!statSync(path).isFile()) throw Error("INVALID_CONTENT: regular file required");
+  const fd = openSync(path, "r");
+  try {
+    const stat = fstatSync(fd);
+    if (!stat.isFile()) throw Error("INVALID_CONTENT: regular file required");
+    if (stat.size > maxBytes) throw Error("RESOURCE_LIMIT");
+    const bytes = Buffer.allocUnsafe(stat.size + 1);
+    let length = 0;
+    while (length < bytes.length) {
+      const n = readSync(fd, bytes, length, bytes.length - length, null);
+      if (!n) break;
+      length += n;
+    }
+    if (length !== stat.size) throw Error("INVALID_CONTENT: file changed during read");
+    return bytes.subarray(0, length);
+  } finally {
+    closeSync(fd);
+  }
+}
+
+export const read = (path: string) =>
+  readContentJson(readBoundedFile(path, contentLimits.bytes), "authoring");
 export const lockPath = (input: string) =>
   statSync(input).isDirectory() ? join(input, "authoring.lock.json") : input + ".lock.json";
 const release = packageBodySchema.pick({ version: true });

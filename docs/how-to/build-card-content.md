@@ -18,9 +18,21 @@ pnpm card-content play --input artifacts/packages/sample-1.json
 
 样本只覆盖基础能量、伊布和高级球。构建默认将产物写到 Git 忽略的 `artifacts/packages/<version>.json`（可用 `--out` 显式指定），相同字节重复构建成功，已有路径内容不同时拒绝覆盖。修改规则或展示内容时使用新版本，提交源文件、锁文件及对应回归测试；评审时核对 [JSON 格式](../reference/content-package-format.md) 和卡文。现有九个历史兼容测试夹具冻结于 [content/packages](../../content/packages)，不可增删或改动；新版和全卡池产物不得提交到 Git。回退时可使用保留的历史产物或以前的源码提交重建对应版本。
 
+## 构建服务器只读规则索引
+
+在构建机上创建全新的输出目录；不要直接在运行中的目录上写入或刷新。下面的命令读取同一份已锁定的编制源，只有核对通过后才会发布清单。
+
+```powershell
+New-Item -ItemType Directory -Force artifacts/packages | Out-Null
+pnpm card-content build-indexed --input content/source --out artifacts/packages/current-index
+$env:OPD_CONTENT_PACKAGE = (Resolve-Path artifacts/packages/current-index/manifest.json).Path
+```
+
+`manifest.json` 指向同目录中以文件摘要命名的只读 SQLite；将两者作为一个整体保留或复制。清单里的 `packageSha256` 是规范 v2 逻辑包摘要，`artifactSha256` 是具体 SQLite 文件的摘要。服务启动会核对产物完整性；这不能证明发布方身份，清单和归档仍须来自可信构建。临时练习与既有冻结夹具可继续传入显式 JSON 路径，原大小与嵌套限制不变。正式归档的安装、环境变量及回退见[Linux 测试部署](deploy-linux-test.md)。
+
 ## 按卡编制与换边试跑
 
-[content/source](../../content/source) 及其中的 `authoring.lock.json` 是正式内容的唯一入库真相源。运行 `pnpm content:check` 校验锁、完整编译、读取并审计内容包（不写文件，失败返回非零）；运行 `pnpm content:build` 生成当前版本产物。Linux 发版默认在干净 Git 提交中确定性现编现验，详见[部署指南](deploy-linux-test.md)。
+[content/source](../../content/source) 及其中的 `authoring.lock.json` 是正式内容的唯一入库真相源。运行 `pnpm content:check` 重新派生赛制成员与修订，核对锁和逻辑包的规范摘要，并逐个赛制审计（不写文件，失败返回非零）；运行 `pnpm content:build` 显式导出当前小型 JSON，或运行 `build-indexed` 生成只读索引。Linux 发版默认在干净 Git 提交中确定性现编现验，详见[部署指南](deploy-linux-test.md)。
 
 多人编制使用[分卡目录](../../content/source)。先找到自己要改的内容：
 

@@ -15,3 +15,4 @@
 | [0009](0009-pin-approved-content-at-match-creation.md)                    | 已批准执行材料与开局绑定共用事务域          | rejected | 旧局独立核验与原子切换所需的存储及权限成本           |
 | [0010](0010-select-card-definitions-by-format.md)                         | 在赛制内绑定构筑身份与规则修订              | accepted | 单一共享印刷目录与赛制投影 vs 单一全局规则或复制整包 |
 | [0011](0011-source-only-git-and-reproducible-content-builds.md)           | 仅将内容源入库并确定性构建产物              | accepted | Git 历史体积 vs 构建可复现性与旧局独立恢复           |
+| [0012](0012-read-only-rule-index.md)                                      | 以只读索引发布完整规则集                    | accepted | 构建与交付复杂度 vs 宽赛制的启动内存与重复存储       |

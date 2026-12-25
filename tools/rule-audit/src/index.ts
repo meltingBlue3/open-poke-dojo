@@ -57,12 +57,15 @@ function matches(c: CardCatalogEntry, d: CardDefinition) {
   );
 }
 
-function cycle(mons: PokemonDefinition[], d: PokemonDefinition, path = new Set<string>()): boolean {
+type PokemonIndex = Map<string, PokemonDefinition[]>;
+const named = (byName: PokemonIndex, name?: string) => byName.get(name ?? "") ?? [];
+
+function cycle(byName: PokemonIndex, d: PokemonDefinition, path = new Set<string>()): boolean {
   if (path.has(d.name)) return true;
   return (
     !!d.evolvesFrom &&
-    mons.some(
-      (base) => base.name === d.evolvesFrom && cycle(mons, base, new Set([...path, d.name])),
+    (byName.get(d.evolvesFrom) ?? []).some((base) =>
+      cycle(byName, base, new Set([...path, d.name])),
     )
   );
 }
@@ -79,20 +82,30 @@ function admitsDiscardPlacement(nodes: EffectNode[], target: CardDefinition): bo
     return "nodes" in node && admitsDiscardPlacement(node.nodes, target);
   });
 }
-function printFormats(content: MatchContentBundle, d: CardDefinition) {
-  return new Set(
-    Object.values(content.prints)
-      .filter((p) => p.gameplayId === d.gameplayId)
-      .flatMap((p) => p.formats ?? []),
-  );
+type FormatIndex = Map<string, Set<string>>;
+function formatIndex(content: MatchContentBundle): FormatIndex {
+  const formatsByGameplay: FormatIndex = new Map();
+  for (const p of Object.values(content.prints)) {
+    const formats = formatsByGameplay.get(p.gameplayId) ?? new Set<string>();
+    for (const id of p.formats ?? []) formats.add(id);
+    formatsByGameplay.set(p.gameplayId, formats);
+  }
+  return formatsByGameplay;
 }
-function hasPlacementSource(content: MatchContentBundle, target: CardDefinition) {
-  const formats = printFormats(content, target);
+function hasPlacementSource(
+  content: MatchContentBundle,
+  formatsByGameplay: FormatIndex,
+  target: CardDefinition,
+) {
+  const formats = formatsByGameplay.get(target.gameplayId);
   return (
-    formats.size > 0 &&
+    !!formats?.size &&
     [...formats].every((format) =>
       Object.values(content.definitions).some((source) => {
-        if (source.gameplayId === target.gameplayId || !printFormats(content, source).has(format))
+        if (
+          source.gameplayId === target.gameplayId ||
+          !formatsByGameplay.get(source.gameplayId)?.has(format)
+        )
           return false;
         const nodes =
           source.category === "pokemon"
@@ -114,7 +127,8 @@ function hasPlacementSource(content: MatchContentBundle, target: CardDefinition)
 
 function permitsOffRosterEvolution(
   content: MatchContentBundle,
-  mons: PokemonDefinition[],
+  byName: PokemonIndex,
+  formats: FormatIndex,
   d: CardDefinition,
   mon: PokemonDefinition,
 ) {
@@ -124,14 +138,15 @@ function permitsOffRosterEvolution(
     (stage === "stage1" || stage === "stage2") &&
     !!mon.evolvesFrom?.trim() &&
     !mon.skipFrom &&
-    !mons.some((base) => base.name === mon.evolvesFrom) &&
-    hasPlacementSource(content, d)
+    !byName.has(mon.evolvesFrom) &&
+    hasPlacementSource(content, formats, d)
   );
 }
 
 function invalidEvolution(
   content: MatchContentBundle,
-  mons: PokemonDefinition[],
+  byName: PokemonIndex,
+  formats: FormatIndex,
   d: CardDefinition,
   mon: PokemonDefinition,
 ) {
@@ -142,19 +157,19 @@ function invalidEvolution(
       : stage === "stage1" || stage === "vstar" || stage === "vmax"
         ? "basic"
         : undefined;
-  const bases = mons.filter(
+  const bases = named(byName, mon.evolvesFrom).filter(
     (b) =>
       b.name === mon.evolvesFrom &&
       (b.stage ?? "basic") === required &&
       (required !== "basic" || b.basic) &&
       (!(stage === "vstar" || stage === "vmax") || b.ruleTags?.includes("V")),
   );
-  const offRoster = permitsOffRosterEvolution(content, mons, d, mon);
+  const offRoster = permitsOffRosterEvolution(content, byName, formats, d, mon);
   return (
     (mon.offRosterEvolution && !offRoster) ||
     (required && (!mon.evolvesFrom?.trim() || (!bases.length && !offRoster))) ||
     (!required && mon.evolvesFrom !== undefined) ||
-    cycle(mons, mon) ||
+    cycle(byName, mon) ||
     (mon.skipFrom !== undefined &&
       (stage !== "stage2" ||
         !mon.skipFrom.trim() ||
@@ -162,19 +177,14 @@ function invalidEvolution(
   );
 }
 
-function invalidIdentity(
-  content: MatchContentBundle,
-  key: string,
-  d: CardDefinition,
-  seen: Set<string>,
-) {
+function invalidIdentity(formats: FormatIndex, key: string, d: CardDefinition, seen: Set<string>) {
   return (
     !key ||
     key !== d.gameplayId ||
     !d.definitionId ||
     seen.has(d.definitionId) ||
     !d.name ||
-    !Object.values(content.prints).some((p) => p.gameplayId === key)
+    !formats.has(key)
   );
 }
 function invalidEnergy(d: CardDefinition) {
@@ -213,14 +223,16 @@ function auditSlotsAndCosts(
 
 function auditDefinitions(content: MatchContentBundle, errors: string[]) {
   const mons = Object.values(content.definitions).filter((d) => d.category === "pokemon");
+  const byName = Map.groupBy(mons, (m) => m.name);
+  const formats = formatIndex(content);
   const seen = new Set<string>();
   for (const [key, d] of Object.entries(content.definitions)) {
-    if (invalidIdentity(content, key, d, seen)) errors.push("identity " + key);
+    if (invalidIdentity(formats, key, d, seen)) errors.push("identity " + key);
     seen.add(d.definitionId);
     const mon = pokemonForm(d);
     if (mon) {
       if (!attackSlots(mon)) errors.push("slots " + key);
-      if (invalidEvolution(content, mons, d, mon)) errors.push("evolution " + key);
+      if (invalidEvolution(content, byName, formats, d, mon)) errors.push("evolution " + key);
     }
     if (invalidEnergy(d)) errors.push("energy " + key);
     auditSlotsAndCosts(d, key, mon, errors);
