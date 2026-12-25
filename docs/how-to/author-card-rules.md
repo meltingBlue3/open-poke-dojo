@@ -82,6 +82,16 @@ pnpm --silent card-recipes --store "$STORE" --confirmed-batch "$BATCH" --manifes
 
 历史宝可梦的跨区旁证：黑马蕾冠王VMAX「冥界之门」从手牌附着基本超能量（不能选恐怖超能量），即使牌库为空也能附着，有牌时必须抽取。见[日方官方问答](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E3%81%93%E3%81%8F%E3%81%B0%E3%83%90%E3%83%89%E3%83%AC%E3%83%83%E3%82%AF%E3%82%B9VMAX&regulation_faq_main_item1=all)。效果附能用 `attach_effect_energy` 选择手牌或弃牌区基本能量及实际宿主，不消耗手动附能次数；固定宿主可选零至多张，公开弃牌区选择按卡文的最小数量执行。前伤害效果用 `preDamageEffect` 在 A4 继续前保存选择；`fixedPerTarget` 令伤害指示物按固定数量落在每个不同目标上，区别于自由分配。见[非 GX 宝可梦回归](../../packages/test-utils/test/tag-team-nongx.test.ts)。
 
+### M4.1 跨时代声明式验金
+
+专设 `era-m4-stress-practice` 练习档，不扩充已有标准或历史赛制资格。源证据来自本地 WishLab SQLite 的只读三卡抽样清洗（非整批确认收据）：印刷 18777（零之大空洞，CSV9C 207/208，H）、9830（光辉沙奈朵，CS5aC 046/127，F）、2446（皮卡丘&捷克罗姆GX，CSM2aC 054/150，C）；抽样七列 SHA-256 为 `5c06ec75637acdaf596be31033b42ae1be4078cc1308d9e84d836fc5fd0a1cbc`。字段和槽文字保存在卡片源中，构建锁记录可达定义及印刷。
+
+- 零之大空洞使用 `bench_limit` 和 `hasTrait(tera)`，分别查询两席容量。单边替换、拆场、最后一只太晶昏厥均触发裁撤。双边均超限且由非原持有者顶替时，纯声明式赋值未保留原持有者优先权；仅旧 `stadiumRule: "expand"` 分支记录 `overflowFirst`。不混写旧字段，暂隔离 `T0645` 与当前可用太晶定义 `Y1459.v1` 的双边组合（保守地也拦单侧组合）；见[容量回归与最小复现](../../tools/card-content/test/m41-stadium.test.ts)。
+- 光辉沙奈朵（HP 130，超，撤退 2，钢弱点 ×2，无抗性）以不叠加的己方 `damage_in` 光环匹配对手 V/VMAX/VSTAR/V-UNION 攻击者。精神强念费用为超无无，70 加对方战斗宝可梦有效能量单位数 ×20（`damageExpr`）。同类限一与封锁回归见[光辉验金](../../tools/card-content/test/m41-gardevoir.test.ts)。
+- 皮卡丘&捷克罗姆GX（HP 240，雷，撤退 3，斗弱点 ×2，钢抗性 -20，TAG TEAM 昏厥三奖赏）满溢驱动费用雷雷雷，150，使用 `attach_deck_energy`（`max: 3, attribute: 4, sameHost: true`）后 `shuffle_deck`。联手伏特GX 为 200，源费 `4,4,4,12` 中 12 仍是清洗层未核定码；五个同 Y323 本地印刷都如此，卡文明确基础三雷外追加三雷。现有 A4 `benchDamage` 无条件，A5 `extraEnergyEffect` 不支持真实伤害节点。不能用伤害指示物代替招式伤害（会绕开备战伤害保护和伤害修正）。暂记录仅基础招式并单定义隔离 `Y323.v1`，待费用专项裁定及条件伤害原语后才开放。见[GX 回归与最小复现](../../tools/card-content/test/m41-gx.test.ts)。
+
+测试探针在内存中显式解除隔离以验证已实现的机制、完整对局和确定性重演；发布材料不解除隔离。M4.2 的新增 L5 行为应继续通过冻结行为集显式注入并在开局前检查可解析性，不以插件绕过本单发现的通用 A4 与容量次序缺口。
+
 ## 用行为验收
 
 参考[费用、检索与终局测试](../../tools/card-content/test/engine.test.ts)，给新规则各写一个可用与不可用局面，核对状态、合法行动和可见结果。涉及等待、随机或延迟结算时，从中间状态恢复并核对同一输入的重演结果。涉及隐藏区时，对比有目标选零与无目标等局面，检查对手、观众和公开回放。详见[验证方法](../explanation/testing-and-verification.md)。

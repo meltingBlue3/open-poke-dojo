@@ -1,0 +1,35 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1547",
+      "printId": 18777,
+      "setCode": "CSV9C",
+      "collectorNumber": "207/208",
+      "text": "自己场上有「太晶」宝可梦的玩家，可以放于备战区的宝可梦数量变为8只。\n\n（当这张卡牌被放于弃牌区，或者自己场上没有「太晶」宝可梦时，将备战宝可梦放于弃牌区，直到备战宝可梦的数量变为5只为止。双方都要将备战宝可梦放于弃牌区的话，则由这张卡牌的持有者开始执行。）|在自己的回合，可以将1张竞技场卡放于战斗场旁。如果有别的竞技场卡被放于场上的话，则将此卡放于弃牌区。无法将同名的竞技场卡放于场上。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "staticModifiers": [
+          {
+            "kind": "bench_limit",
+            "scope": "both_boards",
+            "limit": 8,
+            "requiresOwnBoardMatch": {
+              "kind": "hasTrait",
+              "value": "tera"
+            }
+          }
+        ],
+        "gameplayId": "Y1547",
+        "definitionId": "T0645",
+        "name": "零之大空洞",
+        "category": "trainer",
+        "subtype": "stadium",
+        "requires": "none",
+        "effect": []
+      }
+    }
+  ]
+}
