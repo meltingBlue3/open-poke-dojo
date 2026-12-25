@@ -90,7 +90,16 @@ pnpm --silent card-recipes --store "$STORE" --confirmed-batch "$BATCH" --manifes
 - 光辉沙奈朵（HP 130，超，撤退 2，钢弱点 ×2，无抗性）以不叠加的己方 `damage_in` 光环匹配对手 V/VMAX/VSTAR/V-UNION 攻击者。精神强念费用为超无无，70 加对方战斗宝可梦有效能量单位数 ×20（`damageExpr`）。同类限一与封锁回归见[光辉验金](../../tools/card-content/test/m41-gardevoir.test.ts)。
 - 皮卡丘&捷克罗姆GX（HP 240，雷，撤退 3，斗弱点 ×2，钢抗性 -20，TAG TEAM 昏厥三奖赏）满溢驱动费用雷雷雷，150，使用 `attach_deck_energy`（`max: 3, attribute: 4, sameHost: true`）后 `shuffle_deck`。联手伏特GX 为 200，源费 `4,4,4,12` 中 12 仍是清洗层未核定码；五个同 Y323 本地印刷都如此，卡文明确基础三雷外追加三雷。现有 A4 `benchDamage` 无条件，A5 `extraEnergyEffect` 不支持真实伤害节点。不能用伤害指示物代替招式伤害（会绕开备战伤害保护和伤害修正）。暂记录仅基础招式并单定义隔离 `Y323.v1`，待费用专项裁定及条件伤害原语后才开放。见[GX 回归与最小复现](../../tools/card-content/test/m41-gx.test.ts)。
 
-测试探针在内存中显式解除隔离以验证已实现的机制、完整对局和确定性重演；发布材料不解除隔离。M4.2 的新增 L5 行为应继续通过冻结行为集显式注入并在开局前检查可解析性，不以插件绕过本单发现的通用 A4 与容量次序缺口。
+测试探针在内存中显式解除隔离以验证已实现的机制、完整对局和确定性重演；发布材料不解除隔离。后续新增 L5 行为应继续通过冻结行为集显式注入并在开局前检查可解析性，不以插件绕过本单发现的通用 A4 与容量次序缺口。
+
+## M4.2：进化线、准入隔离与外部 L5
+
+`cn-multi-7.4-m4.2` 沿用 `era-m4-stress-practice`，未改其他赛制。五张印刷来自本地 WishLab SQLite 只读抽样，逐槽对照清洗结果：CSV4C 099–101/129（14338 波波、14339 比比鸟、14340 大比鸟ex）与 CS5aC 106–107/127（9890 阿尔宙斯V、9891 阿尔宙斯VSTAR）。五行七列来源摘要为 `1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a`，不等于整批确认收据，也不是发布包文件摘要。见[源字段与模板测试](../../tools/card-content/test/m42-content.test.ts)。
+
+- **大比鸟ex** 正常准入。支持逐级进化与神奇糖果跳阶；「音速搜索」的具名组 `F0162` 使两只大比鸟ex 共用一个回合额度。以 `search_deck` 私下选一张并洗牌。「狂风呼啸」的 `optional` 仅含一个弃置竞技场的 `remove_field_card`；场上没有竞技场时不询问。拆掉零之大空洞后的单方裁撤用内存探针验证，不解除 M4.1 对双边裁撤次序的既有隔离。见[对局回归](../../tools/card-content/test/m42-pidgeot.test.ts)。
+- **阿尔宙斯进化线**：`hostTrait: "V"` 只匹配字面标签，不是「宝可梦V」全族谓词。三重蓄能与三重新星在普通 V 间可分配基本能量，但不能附给仅有 VMAX 或 VSTAR 标签的真实目标，包括阿尔宙斯VSTAR 自身。因为任一张都能单独触发此缺口，正式练习档分别隔离 `Y932.v1` 与 `Y1022.v1`，不是两张同场才阻断。不改历史定义标签。见[合法宿主与准入探针](../../tools/card-content/test/m42-arceus.test.ts)。
+- **星耀诞生**：`powerKind: "vstar"` 与其他 VSTAR 招式及特性共享整局额度。当前无筛选的 `search_deck(upTo: true)` 在牌库非空时最少选一张；零张通过检索前的 `optional` 跳过，仍然消耗力量并洗牌。选一、二张走私有检索；这不是“看过候选后再选零”。对手、观众、公开回放在等待时与结算后均不获知私有候选或选中牌身份。
+- **L5 外部行为**：两条进化线均未使用插件。另以[测试专用插件](../../tools/card-content/test/m42-plugin.test.ts)验证 `createRulesBehaviorSet`。将同一冻结集传给 `createMatch`、`advanceMatch`、`readMatch`、`restoreMatch`、`replayMatch` 和 `materialize`；直接调用 `legalActions` 或 `auditContentBundle` 时用同步的 `withBehaviorSet(set, fn)` 包住整次操作。测试包含 JSON 快照中途恢复、篡改拦截、私有提示投影、跨输入顺序的真实执行顺序与三处准入，默认集合不注册测试插件。
 
 ## 用行为验收
 

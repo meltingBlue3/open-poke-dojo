@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P017",
+      "printId": 14339,
+      "setCode": "CSV4C",
+      "collectorNumber": "100/129"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P017",
+        "definitionId": "P017.v1",
+        "name": "比比鸟",
+        "category": "pokemon",
+        "basic": false,
+        "hp": 90,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "stage1",
+        "evolvesFrom": "波波",
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "attacks": [
+          {
+            "id": "D0601",
+            "name": "翅膀攻击",
+            "damage": 40,
+            "cost": [11, 11]
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1022",
+      "printId": 9891,
+      "setCode": "CS5aC",
+      "collectorNumber": "107/127",
+      "text": "当宝可梦VSTAR【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E0384": "选择自己牌库中最多3张基本能量，以任意方式附着于自己的「宝可梦V」身上。并重洗牌库。",
+        "V0017": "在自己的回合可以使用。选择自己牌库中任意卡牌最多2张，加入手牌。并重洗牌库。[对战中，己方的VSTAR力量只能使用1次。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1022",
+        "definitionId": "Y1022.v1",
+        "name": "阿尔宙斯VSTAR",
+        "ruleTags": ["VSTAR"],
+        "prizes": 2,
+        "category": "pokemon",
+        "basic": false,
+        "hp": 280,
+        "attribute": 11,
+        "retreat": 2,
+        "stage": "vstar",
+        "evolvesFrom": "阿尔宙斯V",
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "attacks": [
+          {
+            "id": "E0384",
+            "name": "三重新星",
+            "damage": 200,
+            "cost": [11, 11, 11],
+            "a5Effect": [
+              {
+                "kind": "attach_deck_energy",
+                "max": 3,
+                "hostTrait": "V"
+              },
+              {
+                "kind": "shuffle_deck"
+              }
+            ]
+          }
+        ],
+        "abilities": [
+          {
+            "id": "V0017",
+            "name": "星耀诞生",
+            "powerKind": "vstar",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "optional",
+                  "nodes": [
+                    {
+                      "kind": "search_deck",
+                      "upTo": true,
+                      "max": 2
+                    }
+                  ]
+                },
+                {
+                  "kind": "shuffle_deck"
+                }
+              ]
+            },
+            "quota": "entity"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,12 +1,12 @@
 {
   "id": "era-m4-stress-practice",
-  "name": "跨时代 · M4.1 规则验金练习",
+  "name": "跨时代 · M4.2 规则验金练习",
   "shortName": "跨时代验金",
-  "unresolvedCombinations": [["Y323.v1"], ["T0645", "Y1459.v1"]],
+  "unresolvedCombinations": [["Y323.v1"], ["T0645", "Y1459.v1"], ["Y932.v1"], ["Y1022.v1"]],
   "membership": {
     "kind": "reviewed-practice",
     "policyId": "dojo-m4-stress-practice",
-    "revision": "m4.1-r1",
+    "revision": "m4.2-r1",
     "asOf": "2026-12-25",
     "rosters": [],
     "exceptions": [
@@ -85,6 +85,28 @@
           "uri": "urn:opd:wishlab-sqlite:m4.1-subset",
           "revision": "5c06ec75637acdaf596be31033b42ae1be4078cc1308d9e84d836fc5fd0a1cbc",
           "locator": "print:9830; read-only cleaned subset, not a confirmed batch or tournament ruling"
+        }
+      },
+      {
+        "printId": 9890,
+        "gameplayId": "Y932",
+        "setCode": "CS5aC",
+        "collectorNumber": "106/127",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:m4.2-subset",
+          "revision": "1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a",
+          "locator": "print:9890; read-only cleaned subset, not a confirmed batch or tournament ruling"
+        }
+      },
+      {
+        "printId": 9891,
+        "gameplayId": "Y1022",
+        "setCode": "CS5aC",
+        "collectorNumber": "107/127",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:m4.2-subset",
+          "revision": "1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a",
+          "locator": "print:9891; read-only cleaned subset, not a confirmed batch or tournament ruling"
         }
       },
       {
@@ -173,6 +195,39 @@
           "uri": "urn:opd:practice-review:m4.1",
           "revision": "a218df6",
           "locator": "Previously reviewed exact print 12935 in content/source"
+        }
+      },
+      {
+        "printId": 14338,
+        "gameplayId": "P016",
+        "setCode": "CSV4C",
+        "collectorNumber": "099/129",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:m4.2-subset",
+          "revision": "1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a",
+          "locator": "print:14338; read-only cleaned subset, not a confirmed batch or tournament ruling"
+        }
+      },
+      {
+        "printId": 14339,
+        "gameplayId": "P017",
+        "setCode": "CSV4C",
+        "collectorNumber": "100/129",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:m4.2-subset",
+          "revision": "1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a",
+          "locator": "print:14339; read-only cleaned subset, not a confirmed batch or tournament ruling"
+        }
+      },
+      {
+        "printId": 14340,
+        "gameplayId": "Y1315",
+        "setCode": "CSV4C",
+        "collectorNumber": "101/129",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:m4.2-subset",
+          "revision": "1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a",
+          "locator": "print:14340; read-only cleaned subset, not a confirmed batch or tournament ruling"
         }
       },
       {
@@ -308,6 +363,6 @@
         }
       }
     ],
-    "note": "跨时代声明式规则验金专用印刷；不代表实体赛事资格。皮卡丘&捷克罗姆GX 因追加伤害未建模和费用码 12 待核定，开局隔离。 零之大空洞与现有太晶定义同池时因双边裁撤次序待修复而隔离。"
+    "note": "跨时代声明式规则验金专用印刷；不代表实体赛事资格。皮卡丘&捷克罗姆GX 因追加伤害未建模和费用码 12 待核定，开局隔离。 零之大空洞与现有太晶定义同池时因双边裁撤次序待修复而隔离。阿尔宙斯V与阿尔宙斯VSTAR的基本能量附着目标标签无法覆盖完整的宝可梦V族群，分别隔离。"
   }
 }

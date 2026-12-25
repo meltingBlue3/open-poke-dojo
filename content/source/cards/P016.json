@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P016",
+      "printId": 14338,
+      "setCode": "CSV4C",
+      "collectorNumber": "099/129"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P016",
+        "definitionId": "P016.v1",
+        "name": "波波",
+        "category": "pokemon",
+        "basic": true,
+        "hp": 60,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "attacks": [
+          {
+            "id": "D1535",
+            "name": "起风",
+            "damage": 20,
+            "cost": [11]
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

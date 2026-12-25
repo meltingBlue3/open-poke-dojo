@@ -764,15 +764,21 @@
           [
             "T0645",
             "Y1459.v1"
+          ],
+          [
+            "Y932.v1"
+          ],
+          [
+            "Y1022.v1"
           ]
         ]
       },
       "membership": {
         "policyId": "dojo-m4-stress-practice",
-        "revision": "m4.1-r1",
+        "revision": "m4.2-r1",
         "asOf": "2026-12-25",
         "kind": "reviewed-practice",
-        "note": "跨时代声明式规则验金专用印刷；不代表实体赛事资格。皮卡丘&捷克罗姆GX 因追加伤害未建模和费用码 12 待核定，开局隔离。 零之大空洞与现有太晶定义同池时因双边裁撤次序待修复而隔离。",
+        "note": "跨时代声明式规则验金专用印刷；不代表实体赛事资格。皮卡丘&捷克罗姆GX 因追加伤害未建模和费用码 12 待核定，开局隔离。 零之大空洞与现有太晶定义同池时因双边裁撤次序待修复而隔离。阿尔宙斯V与阿尔宙斯VSTAR的基本能量附着目标标签无法覆盖完整的宝可梦V族群，分别隔离。",
         "rosters": [],
         "exceptions": [
           {
@@ -850,6 +856,28 @@
               "uri": "urn:opd:wishlab-sqlite:m4.1-subset",
               "revision": "5c06ec75637acdaf596be31033b42ae1be4078cc1308d9e84d836fc5fd0a1cbc",
               "locator": "print:9830; read-only cleaned subset, not a confirmed batch or tournament ruling"
+            }
+          },
+          {
+            "printId": 9890,
+            "gameplayId": "Y932",
+            "setCode": "CS5aC",
+            "collectorNumber": "106/127",
+            "evidence": {
+              "uri": "urn:opd:wishlab-sqlite:m4.2-subset",
+              "revision": "1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a",
+              "locator": "print:9890; read-only cleaned subset, not a confirmed batch or tournament ruling"
+            }
+          },
+          {
+            "printId": 9891,
+            "gameplayId": "Y1022",
+            "setCode": "CS5aC",
+            "collectorNumber": "107/127",
+            "evidence": {
+              "uri": "urn:opd:wishlab-sqlite:m4.2-subset",
+              "revision": "1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a",
+              "locator": "print:9891; read-only cleaned subset, not a confirmed batch or tournament ruling"
             }
           },
           {
@@ -938,6 +966,39 @@
               "uri": "urn:opd:practice-review:m4.1",
               "revision": "a218df6",
               "locator": "Previously reviewed exact print 12935 in content/source"
+            }
+          },
+          {
+            "printId": 14338,
+            "gameplayId": "P016",
+            "setCode": "CSV4C",
+            "collectorNumber": "099/129",
+            "evidence": {
+              "uri": "urn:opd:wishlab-sqlite:m4.2-subset",
+              "revision": "1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a",
+              "locator": "print:14338; read-only cleaned subset, not a confirmed batch or tournament ruling"
+            }
+          },
+          {
+            "printId": 14339,
+            "gameplayId": "P017",
+            "setCode": "CSV4C",
+            "collectorNumber": "100/129",
+            "evidence": {
+              "uri": "urn:opd:wishlab-sqlite:m4.2-subset",
+              "revision": "1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a",
+              "locator": "print:14339; read-only cleaned subset, not a confirmed batch or tournament ruling"
+            }
+          },
+          {
+            "printId": 14340,
+            "gameplayId": "Y1315",
+            "setCode": "CSV4C",
+            "collectorNumber": "101/129",
+            "evidence": {
+              "uri": "urn:opd:wishlab-sqlite:m4.2-subset",
+              "revision": "1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a",
+              "locator": "print:14340; read-only cleaned subset, not a confirmed batch or tournament ruling"
             }
           },
           {
@@ -1082,6 +1143,8 @@
         6854,
         6859,
         9830,
+        9890,
+        9891,
         10159,
         10415,
         10687,
@@ -1090,6 +1153,9 @@
         12656,
         12658,
         12935,
+        14338,
+        14339,
+        14340,
         16126,
         16129,
         16223,
@@ -1111,6 +1177,8 @@
         "Y732": "Y732.v1",
         "Y733": "Y733.v1",
         "Y1008": "Y1008.v1",
+        "Y932": "Y932.v1",
+        "Y1022": "Y1022.v1",
         "Y1064": "Y1064.v1",
         "Y1101": "Y1101.v1",
         "Y1128": "Y1128.v1",
@@ -1119,6 +1187,9 @@
         "Y462": "B06",
         "Y464": "B08",
         "Y1265": "T0647",
+        "P016": "P016.v1",
+        "P017": "P017.v1",
+        "Y1315": "Y1315.v1",
         "Y458": "B02",
         "Y461": "B05",
         "P361": "P361.v1",
@@ -1612,6 +1683,8 @@
     "9556": "d4d40e2fe5f39ae8ede4d5ad6a953baa4b172449d0ffd27222c80183fa143354",
     "9827": "009f078d547640472f1eb78df874052b10fd642642ae834b00a209aaf812e614",
     "9830": "2ba8c0ab02d3a787f485c7a65b35e95b2e46a330669615d3c4b9ab86d143f9a8",
+    "9890": "268fafab61e8d17fda6880ec334af91ee4d5a4a699747bb5cadb0457604a2f48",
+    "9891": "5f167eb0b924547202bdc40a7db264aedf563c3b4424fbdce75744abf7dc05f2",
     "10159": "b642d97213d410a4b15e7937652a57732b9b9433442449b4a592e8fdf3d9b261",
     "10212": "3f0bb5da3ecef3f216e949b2ca7c43c1921e1fdc1d52049cdff18f3512c58b2a",
     "10217": "672bc11685a039cae06a79e95a922a9d8f81a05c78ec05ad317f5ed039503195",
@@ -1660,6 +1733,9 @@
     "13312": "f321202ff207ab436eac68ffbc767cb6a25823dfae863ca4ac3ba9a7f2af0afe",
     "13610": "db2e2c1ca1efc746095c9cb1e14e09c9f3b67ced27699b662b5e27db38af1ba8",
     "13951": "dd93ff7316e3f3ca535a874e3b6102c64a740365172d90c7d8c825e63dc4b8f2",
+    "14338": "66ca8695eb31f25dd7604b2186c78807ca7bffa4b767faf961da82d30b29f900",
+    "14339": "ee624c3f16f2d828e3f643a87e401935c14a032463646177903db772082badc7",
+    "14340": "69f7e711aae3e5b7ddbe45d8b085d4250db92020f78f4889dfe39fed8e08c982",
     "14776": "b8eecfaf5d735dcee9512682496273792f0f17e111fa0016adeb1f2df9b2cf5b",
     "14777": "d0097d9a1184507cdccc424aee598f5200e4535ddb54ecc5a90c84bed9207200",
     "15629": "2154f79bb6c744e45aa859b9c2f5fc1fc05b55df87aab37ce3e7d51d40a9de8b",
@@ -1922,6 +1998,11 @@
     "T0353": "b5066c737d382255e7efd18651eb7affdc2b85f7454597a8f60a3bf5451c7cbc",
     "Y323.v1": "e81f95ec01e7c8febef40e2023b2ff2ee6b8a7875e3ba0d2f76066fb40975e3d",
     "Y1008.v1": "a2570d438788712276fe641b679639c403515fa9996f89389f7f901fe45cb675",
+    "Y932.v1": "763c920fadbae8a358af49e59ae1dbff3ac0e7c6479ca1a6a80eba60ccfed6b6",
+    "Y1022.v1": "32bb49acc877eebcdbc8036c0fefdba5e3242aabd9920d7363436eec736c7229",
+    "P016.v1": "0832fb94886b44eece89498a709f32ecee8de7e2c2be24b16ecb1aacc9323779",
+    "P017.v1": "ff8b6cfa2acd84068944db9c7bcd51047f740fb6d89231437c73b6bb32c5aec8",
+    "Y1315.v1": "a70c12c38fe4fc275f7e9ddf2a4cfe60c5c531c8dff99dc49513e547064caed4",
     "T0645": "f2222013e0ba150854395584a1c7de2bf19d44fc956d48fd3aa91d9d165b5eac"
   }
 }
