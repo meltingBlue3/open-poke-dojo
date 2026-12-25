@@ -567,3 +567,22 @@ it.each([
     });
   },
 );
+
+it("same-host attachment plans require a single current form satisfying both filters on recovery", () => {
+  const { s, frame } = fixture({
+    kind: "attach_deck_energy",
+    max: 2,
+    sameHost: true,
+    hostTrait: "V",
+    hostPredicate: { kind: "hasTrait", value: "tera" },
+  });
+  s.players.A.deck = [a(0)];
+  frame.stepState = { kind: "attach_deck_energy", cards: [a(0)], next: 0 };
+  const def = s.config.content.definitions[creature]!;
+  def.ruleTags = ["V"];
+  expect(validateStepState(s, frame)).toBe(false);
+  def.ruleTags = ["tera"];
+  expect(validateStepState(s, frame)).toBe(false);
+  def.ruleTags = ["V", "tera"];
+  expect(validateStepState(s, frame)).toBe(true);
+});

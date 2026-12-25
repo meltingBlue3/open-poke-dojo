@@ -152,7 +152,7 @@ function searchBounds(
       options.length,
       Math.max(0, queryEffectiveBenchLimit(s, seat) - p.bench.length),
     );
-  const min = n.filter || n.buckets ? 0 : n.upTo ? Math.min(1, max) : max;
+  const min = n.allowZero || n.filter || n.buckets ? 0 : n.upTo ? Math.min(1, max) : max;
   return { min, max };
 }
 function selectionBounds(ctx: EffectPromptContext, n: SelectionNode, data: SelectionData) {

@@ -1,3 +1,4 @@
+import type { CardPredicate } from "../domain/predicate.js";
 import type { ActiveModifier } from "../modifiers/index.js";
 import type { ConditionSpec } from "../conditions/index.js";
 import type { SeatId, RuleTag } from "../domain/content.js";
@@ -165,6 +166,7 @@ export type EffectNode =
       sameHost?: boolean;
       distinctTargets?: boolean;
       hostTrait?: RuleTag;
+      hostPredicate?: CardPredicate;
       energyName?: string;
     }
   | { kind: "return_hand"; side?: (typeof DRAW_SIDES)[number]; destination: "bottom" | "deck" }
@@ -180,6 +182,7 @@ export type EffectNode =
     }
   | ({
       kind: "search_deck";
+      allowZero?: boolean;
       upTo?: boolean;
       reveal?: boolean;
       namePrefix?: string;

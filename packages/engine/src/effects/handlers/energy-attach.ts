@@ -1,7 +1,8 @@
+import { matchesEnergyHost } from "../../domain/predicate.js";
 import { canAttachEnergy } from "../../modifiers/index.js";
 import type { SeatId } from "../../domain/content.js";
 import type { CardInstanceId } from "../../domain/identity.js";
-import type { MatchState, PlayerPrompt } from "../../state/model.js";
+import type { InPlayEntityRecord, MatchState, PlayerPrompt } from "../../state/model.js";
 import type { ResolutionFrame } from "../../resolution/frame.js";
 import { effectEnergyHosts, effectEnergyMatch, energyAttribute } from "../../choices/filters.js";
 import { board, definition, handRefs, pokemon, top } from "../../state/queries.js";
@@ -17,6 +18,20 @@ function validPlan(cards: CardInstanceId[], next: number, max: number) {
     new Set(cards).size === cards.length
   );
 }
+function deckHostMatches(
+  s: MatchState,
+  f: ResolutionFrame,
+  n: NodeOf<"attach_deck_energy">,
+  host: InPlayEntityRecord,
+) {
+  return (
+    (!f.iterationTarget || host.id === f.iterationTarget) &&
+    (!n.toSource || top(host) === f.sourceCards[0]) &&
+    (!n.namePrefix || definition(s, top(host)).name.startsWith(n.namePrefix)) &&
+    matchesEnergyHost(pokemon(s, host), n)
+  );
+}
+
 function energyPromptMeta(
   s: MatchState,
   frame: ResolutionFrame,
@@ -41,11 +56,7 @@ export const energyAttachHandlers = [
     prompt({ s, seat, frame: f, generation, base }, n) {
       const p = s.players[seat];
       const hosts = board(p);
-      const matchesHost = (i: number) =>
-        (!f.iterationTarget || f.iterationTarget === hosts[i]!.id) &&
-        (!n.toSource || top(hosts[i]!) === f.sourceCards[0]) &&
-        (!n.namePrefix || definition(s, top(hosts[i]!)).name.startsWith(n.namePrefix)) &&
-        (!n.hostTrait || pokemon(s, hosts[i]!).ruleTags?.includes(n.hostTrait));
+      const matchesHost = (i: number) => deckHostMatches(s, f, n, hosts[i]!);
       const accepts = (i: number, card: (typeof p.deck)[number]) =>
         matchesHost(i) && canAttachEnergy(s, hosts[i]!, definition(s, card), "deck");
       if (f.stepState?.kind === "attach_deck_energy") {
@@ -132,6 +143,9 @@ export const energyAttachHandlers = [
       if (plan?.kind !== "attach_deck_energy") return false;
       const { cards, next } = plan;
       const p = s.players[f.controller];
+      const eligibleHosts = board(p).filter((host) => deckHostMatches(s, f, n, host));
+      const eligible = (host: InPlayEntityRecord, id: CardInstanceId) =>
+        canAttachEnergy(s, host, definition(s, id), "deck");
       return (
         !n.toSource &&
         validPlan(cards, next, n.max) &&
@@ -143,24 +157,14 @@ export const energyAttachHandlers = [
         (!n.distinctAttributes ||
           new Set(cards.map((id) => energyAttribute(definition(s, id), n))).size ===
             cards.length) &&
-        (!n.sameHost ||
-          board(p).some(
-            (host) =>
-              (!n.namePrefix || pokemon(s, host).name.startsWith(n.namePrefix)) &&
-              (!n.hostTrait || pokemon(s, host).ruleTags?.includes(n.hostTrait)) &&
-              cards.every((id) => canAttachEnergy(s, host, definition(s, id), "deck")),
-          )) &&
+        (!n.sameHost || eligibleHosts.some((host) => cards.every((id) => eligible(host, id)))) &&
         cards.every((id, i) => {
+          const pool = n.lookTop ? p.deck.slice(0, n.lookTop - next) : p.deck;
           if (
             i >= next
-              ? !(n.lookTop ? p.deck.slice(0, n.lookTop - next) : p.deck).includes(id)
-              : !board(p).some(
-                  (host) =>
-                    (!n.namePrefix ||
-                      definition(s, host.layers.at(-1)!.card).name.startsWith(n.namePrefix)) &&
-                    (!n.hostTrait || pokemon(s, host).ruleTags?.includes(n.hostTrait)) &&
-                    canAttachEnergy(s, host, definition(s, id), "deck") &&
-                    host.attachments.some((a) => a.card === id),
+              ? !pool.includes(id) || !eligibleHosts.some((host) => eligible(host, id))
+              : !eligibleHosts.some(
+                  (host) => eligible(host, id) && host.attachments.some((a) => a.card === id),
                 )
           )
             return false;

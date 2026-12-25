@@ -87,6 +87,12 @@ export interface AttackSlotDefinition {
   copyOwnBenchAttack?: RuleTag;
   requiresSupporter?: string;
   benchDamage?: number;
+  extraEnergyBenchDamage?: {
+    cost: Energy[];
+    damage: number;
+    targetCount?: number;
+    traits?: RuleTag[];
+  };
   benchDamageTraits?: RuleTag[];
   damageTarget?: "any_opponent" | "opponent_bench";
   targetCount?: number;

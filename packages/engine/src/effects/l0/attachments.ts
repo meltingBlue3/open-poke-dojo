@@ -355,10 +355,15 @@ export abstract class AttachmentMutation extends BoardMutation {
       if (s.stadium) {
         // Only losing an expanded Bench gives the outgoing owner priority.
         // A new reduction after a neutral Stadium starts with its own owner.
-        if (definition(s, s.stadium.card).stadiumRule === "expand")
+        const outgoing = definition(s, s.stadium.card);
+        if (
+          outgoing.stadiumRule === "expand" ||
+          outgoing.staticModifiers?.some(
+            (m) => m.kind === "bench_limit" && m.limit > s.config.rules.benchSize,
+          )
+        )
           s.overflowFirst = s.stadium.owner;
-        const alsoDiscardIncoming =
-          definition(s, s.stadium.card).stadiumRule === "discard_replacing_stadium";
+        const alsoDiscardIncoming = outgoing.stadiumRule === "discard_replacing_stadium";
         this.send([s.stadium.card]);
         if (alsoDiscardIncoming) {
           // The incoming Stadium was played from hand, but never applies its effects.

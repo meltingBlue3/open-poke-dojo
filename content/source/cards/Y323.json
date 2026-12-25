@@ -1,0 +1,68 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y323",
+      "printId": 2446,
+      "setCode": "CSM2aC",
+      "collectorNumber": "054/150",
+      "text": "当TAG TEAM【昏厥】时，对手将拿取3张奖赏卡。",
+      "slotText": {
+        "E0708": "将自己牌库中最多3张【雷】能量，附着于自己的1只宝可梦身上。并重洗牌库。",
+        "E0769": "如果追加附有3个【雷】能量的话，则给对手的1只备战宝可梦，也造成170点伤害。[备战宝可梦不计算弱点、抗性。][对战中，己方的GX招式只能使用1次。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y323",
+        "definitionId": "Y323.v1",
+        "name": "皮卡丘&捷克罗姆GX",
+        "ruleTags": ["GX", "tag_team"],
+        "prizes": 3,
+        "category": "pokemon",
+        "basic": true,
+        "hp": 240,
+        "attribute": 4,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 8,
+          "amount": 20
+        },
+        "attacks": [
+          {
+            "id": "E0708",
+            "name": "满溢驱动",
+            "damage": 150,
+            "cost": [4, 4, 4],
+            "a5Effect": [
+              {
+                "kind": "attach_deck_energy",
+                "max": 3,
+                "attribute": 4,
+                "sameHost": true
+              },
+              {
+                "kind": "shuffle_deck"
+              }
+            ]
+          },
+          {
+            "id": "E0769",
+            "name": "联手伏特GX",
+            "powerKind": "gx",
+            "damage": 200,
+            "cost": [4, 4, 4],
+            "extraEnergyBenchDamage": { "cost": [4, 4, 4], "damage": 170 }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -2,11 +2,14 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, test } from "vitest";
+import { buildPackage } from "@open-poke-dojo/cards";
+import { sha256 } from "../src/hash.js";
 import { deriveMembership } from "../src/membership.js";
 import { authoringSchema, type Authoring } from "../src/membership-schema.js";
 import { writeApprovedFixture } from "./membership-fixture.js";
 import { runContentCli } from "./process.js";
 
+type PackageBody = ReturnType<typeof deriveMembership>["body"];
 const root = resolve(import.meta.dirname, "../../..");
 const read = (p: string) => JSON.parse(readFileSync(join(root, p), "utf8"));
 const evidence = {
@@ -240,15 +243,27 @@ test("practice roster admits only reviewed identity, count and order; new preset
   Object.assign(mixed.formats[0]!, { playablePrintIds: [999] });
   expect(() => deriveMembership(mixed)).toThrow(/playablePrintIds/);
 });
-test("production compilation recreates the reviewed artifact and preserves previous practice memberships", async () => {
+test("production compilation preserves the historical artifact byte for byte and previous practice memberships", async () => {
   const dir = mkdtempSync(join(tmpdir(), "opd-practice-"));
   try {
     const input = join(root, "content/source");
     const r = await runContentCli(dir, "build", "--input", input, "--out", "pkg.json");
     expect(r.status, r.stderr).toBe(0);
-    expect(readFileSync(join(dir, "pkg.json"))).toEqual(
-      readFileSync(join(root, "content/packages/cn-multi-7.3-d.json")),
-    );
+    const frozen = readFileSync(join(root, "content/packages/cn-multi-7.3-d.json"));
+    const previous = JSON.parse(frozen.toString("utf8")) as PackageBody;
+    const current = JSON.parse(readFileSync(join(dir, "pkg.json"), "utf8")) as PackageBody;
+    // The source-only release may grow. Rebuild its historical projection from
+    // current records and compare the entire original canonical artifact.
+    const historical = {
+      version: previous.version,
+      prints: current.prints.filter((p) => previous.prints.some((q) => q.printId === p.printId)),
+      revisions: current.revisions.filter((r) =>
+        previous.revisions.some((q) => q.definition.definitionId === r.definition.definitionId),
+      ),
+      formats: current.formats.filter((f) => previous.formats.some((q) => q.id === f.id)),
+      presets: current.presets.filter((p) => previous.presets.some((q) => q.id === p.id)),
+    };
+    expect(Buffer.from(buildPackage(historical, sha256))).toEqual(frozen);
     const a = await runContentCli(dir, "membership", "--input", input);
     expect(a.status, a.stderr).toBe(0);
     const filtered = await runContentCli(
@@ -268,7 +283,10 @@ test("production compilation recreates the reviewed artifact and preserves previ
     expect(out.formats[0].decisions.map((d: { printId: number }) => d.printId)).toEqual([16129]);
     const rows = JSON.parse(a.stdout).formats;
     const registrySize = JSON.parse(readFileSync(join(dir, "pkg.json"), "utf8")).prints.length;
-    expect(rows).toHaveLength(5);
+    expect(rows).toHaveLength(current.formats.length);
+    expect(current.formats.slice(0, previous.formats.length).map((f) => f.id)).toEqual(
+      previous.formats.map((f) => f.id),
+    );
     expect(rows.slice(0, 3).map((f: { counts: unknown }) => f.counts)).toEqual(
       [78, 48, 47].map((playable) => ({
         registered: registrySize,

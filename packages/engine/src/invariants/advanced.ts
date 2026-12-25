@@ -1,7 +1,14 @@
 import { other, seats } from "../domain/content.js";
 import { board, handRefs, definition, remainingHP } from "../state/queries.js";
 import { canonical, type MatchState } from "../state/model.js";
-import { conflict, copyableAttacks, embrace, executingAttack, moves } from "../modifiers/rules.js";
+import {
+  conflict,
+  damageTargets,
+  copyableAttacks,
+  embrace,
+  executingAttack,
+  moves,
+} from "../modifiers/rules.js";
 import { outcome } from "../resolution/progress.js";
 export function advancedChecks(
   s: MatchState,
@@ -71,30 +78,22 @@ export function advancedChecks(
       "native attack selection before damage",
     );
   }
-  if (t?.kind === "damage_target")
+  if (t?.kind === "damage_target") {
+    const { slots, count } = damageTargets(s, p.active ? executingAttack(s, t.move) : undefined);
+    const chosen = t.chosen ?? [];
     check(
       "I06",
       s.window === "A4" &&
         p.active &&
         s.events.findLast((e) => e.type === "attack")?.attack === t.move &&
-        (!t.chosen ||
-          (new Set(t.chosen).size === t.chosen.length &&
-            t.chosen.length < (executingAttack(s, t.move)?.body.targetCount ?? 1) &&
-            t.chosen.every(
-              (i) =>
-                Number.isSafeInteger(i) &&
-                i >= 0 &&
-                i <= r.bench.length &&
-                (i !== 0 || executingAttack(s, t.move)?.body.damageTarget === "any_opponent"),
-            ))) &&
-        (executingAttack(s, t.move)?.body.damageTarget === "any_opponent" ||
-          (executingAttack(s, t.move)?.body.damageTarget === "opponent_bench" &&
-            r.bench.length > 0) ||
-          (!!executingAttack(s, t.move)?.body.benchDamage && r.bench.length > 0)) &&
+        new Set(chosen).size === chosen.length &&
+        chosen.length < count &&
+        chosen.every((i) => slots.includes(i)) &&
         s.next.type === "decision" &&
         s.next.group.prompts[0]?.kind === "select_target",
       "damage recipient before D1",
     );
+  }
   const strike = g.strike;
   check(
     "I13",

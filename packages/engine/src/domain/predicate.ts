@@ -45,3 +45,14 @@ export function matchesCardPredicate(def: CardDefinition, pred: CardPredicate): 
       return def.name.startsWith(pred.value);
   }
 }
+
+/** Both constraints apply to the current Pokemon form, including past plan assignments. */
+export function matchesEnergyHost(
+  def: CardDefinition,
+  rule: { hostTrait?: RuleTag; hostPredicate?: CardPredicate },
+) {
+  return (
+    (!rule.hostTrait || !!def.ruleTags?.includes(rule.hostTrait)) &&
+    (!rule.hostPredicate || matchesCardPredicate(def, rule.hostPredicate))
+  );
+}

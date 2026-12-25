@@ -1,0 +1,368 @@
+{
+  "id": "era-m4-stress-practice",
+  "name": "跨时代 · M4.2 规则验金练习",
+  "shortName": "跨时代验金",
+  "unresolvedCombinations": [],
+  "membership": {
+    "kind": "reviewed-practice",
+    "policyId": "dojo-m4-stress-practice",
+    "revision": "m4.2-r1",
+    "asOf": "2026-12-25",
+    "rosters": [],
+    "exceptions": [
+      {
+        "printId": 2446,
+        "gameplayId": "Y323",
+        "setCode": "CSM2aC",
+        "collectorNumber": "054/150",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:m4.1-subset",
+          "revision": "5c06ec75637acdaf596be31033b42ae1be4078cc1308d9e84d836fc5fd0a1cbc",
+          "locator": "print:2446; read-only cleaned subset, not a confirmed batch or tournament ruling"
+        }
+      },
+      {
+        "printId": 3427,
+        "gameplayId": "Y418",
+        "setCode": "CSM2.5C",
+        "collectorNumber": "021/061",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 3427 in content/source"
+        }
+      },
+      {
+        "printId": 4491,
+        "gameplayId": "Y546.4491",
+        "setCode": "CS1bC",
+        "collectorNumber": "103/136",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 4491 in content/source"
+        }
+      },
+      {
+        "printId": 6853,
+        "gameplayId": "Y680",
+        "setCode": "CS3aC",
+        "collectorNumber": "054/125",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 6853 in content/source"
+        }
+      },
+      {
+        "printId": 6854,
+        "gameplayId": "Y732",
+        "setCode": "CS3aC",
+        "collectorNumber": "055/125",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 6854 in content/source"
+        }
+      },
+      {
+        "printId": 6859,
+        "gameplayId": "Y733",
+        "setCode": "CS3aC",
+        "collectorNumber": "060/125",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 6859 in content/source"
+        }
+      },
+      {
+        "printId": 9830,
+        "gameplayId": "Y1008",
+        "setCode": "CS5aC",
+        "collectorNumber": "046/127",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:m4.1-subset",
+          "revision": "5c06ec75637acdaf596be31033b42ae1be4078cc1308d9e84d836fc5fd0a1cbc",
+          "locator": "print:9830; read-only cleaned subset, not a confirmed batch or tournament ruling"
+        }
+      },
+      {
+        "printId": 9890,
+        "gameplayId": "Y932",
+        "setCode": "CS5aC",
+        "collectorNumber": "106/127",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:m4.2-subset",
+          "revision": "1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a",
+          "locator": "print:9890; read-only cleaned subset, not a confirmed batch or tournament ruling"
+        }
+      },
+      {
+        "printId": 9891,
+        "gameplayId": "Y1022",
+        "setCode": "CS5aC",
+        "collectorNumber": "107/127",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:m4.2-subset",
+          "revision": "1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a",
+          "locator": "print:9891; read-only cleaned subset, not a confirmed batch or tournament ruling"
+        }
+      },
+      {
+        "printId": 10159,
+        "gameplayId": "Y1064",
+        "setCode": "CS5.5C",
+        "collectorNumber": "007/066",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 10159 in content/source"
+        }
+      },
+      {
+        "printId": 10415,
+        "gameplayId": "Y1101",
+        "setCode": "CS6bC",
+        "collectorNumber": "112/131",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 10415 in content/source"
+        }
+      },
+      {
+        "printId": 10687,
+        "gameplayId": "Y1128",
+        "setCode": "CS6aC",
+        "collectorNumber": "102/131",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 10687 in content/source"
+        }
+      },
+      {
+        "printId": 10688,
+        "gameplayId": "Y1129",
+        "setCode": "CS6aC",
+        "collectorNumber": "103/131",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 10688 in content/source"
+        }
+      },
+      {
+        "printId": 12383,
+        "gameplayId": "Y89",
+        "setCode": "CSVH1C",
+        "collectorNumber": "045/059",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 12383 in content/source"
+        }
+      },
+      {
+        "printId": 12656,
+        "gameplayId": "Y462",
+        "setCode": "CSVH1C",
+        "collectorNumber": "FIG",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 12656 in content/source"
+        }
+      },
+      {
+        "printId": 12658,
+        "gameplayId": "Y464",
+        "setCode": "CSVH1C",
+        "collectorNumber": "MET",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 12658 in content/source"
+        }
+      },
+      {
+        "printId": 12935,
+        "gameplayId": "Y1265",
+        "setCode": "CSV2C",
+        "collectorNumber": "127/128",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 12935 in content/source"
+        }
+      },
+      {
+        "printId": 14338,
+        "gameplayId": "P016",
+        "setCode": "CSV4C",
+        "collectorNumber": "099/129",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:m4.2-subset",
+          "revision": "1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a",
+          "locator": "print:14338; read-only cleaned subset, not a confirmed batch or tournament ruling"
+        }
+      },
+      {
+        "printId": 14339,
+        "gameplayId": "P017",
+        "setCode": "CSV4C",
+        "collectorNumber": "100/129",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:m4.2-subset",
+          "revision": "1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a",
+          "locator": "print:14339; read-only cleaned subset, not a confirmed batch or tournament ruling"
+        }
+      },
+      {
+        "printId": 14340,
+        "gameplayId": "Y1315",
+        "setCode": "CSV4C",
+        "collectorNumber": "101/129",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:m4.2-subset",
+          "revision": "1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a",
+          "locator": "print:14340; read-only cleaned subset, not a confirmed batch or tournament ruling"
+        }
+      },
+      {
+        "printId": 16126,
+        "gameplayId": "Y458",
+        "setCode": "CSVL2C",
+        "collectorNumber": "133/052",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 16126 in content/source"
+        }
+      },
+      {
+        "printId": 16129,
+        "gameplayId": "Y461",
+        "setCode": "CSVL2C",
+        "collectorNumber": "136/052",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 16129 in content/source"
+        }
+      },
+      {
+        "printId": 16223,
+        "gameplayId": "P361",
+        "setCode": "CSV7C",
+        "collectorNumber": "057/204",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 16223 in content/source"
+        }
+      },
+      {
+        "printId": 17471,
+        "gameplayId": "P1015",
+        "setCode": "CSV8C",
+        "collectorNumber": "094/207",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 17471 in content/source"
+        }
+      },
+      {
+        "printId": 17534,
+        "gameplayId": "P885",
+        "setCode": "CSV8C",
+        "collectorNumber": "157/207",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 17534 in content/source"
+        }
+      },
+      {
+        "printId": 17535,
+        "gameplayId": "P886",
+        "setCode": "CSV8C",
+        "collectorNumber": "158/207",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 17535 in content/source"
+        }
+      },
+      {
+        "printId": 17537,
+        "gameplayId": "P0978",
+        "setCode": "CSV8C",
+        "collectorNumber": "160/207",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 17537 in content/source"
+        }
+      },
+      {
+        "printId": 17606,
+        "gameplayId": "Y1459",
+        "setCode": "CSV8C",
+        "collectorNumber": "229/207",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 17606 in content/source"
+        }
+      },
+      {
+        "printId": 18777,
+        "gameplayId": "Y1547",
+        "setCode": "CSV9C",
+        "collectorNumber": "207/208",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:m4.1-subset",
+          "revision": "5c06ec75637acdaf596be31033b42ae1be4078cc1308d9e84d836fc5fd0a1cbc",
+          "locator": "print:18777; read-only cleaned subset, not a confirmed batch or tournament ruling"
+        }
+      },
+      {
+        "printId": 19959,
+        "gameplayId": "P556",
+        "setCode": "CSV10C",
+        "collectorNumber": "008/222",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 19959 in content/source"
+        }
+      },
+      {
+        "printId": 21734,
+        "gameplayId": "Y118",
+        "setCode": "30thC",
+        "collectorNumber": "103/103",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 21734 in content/source"
+        }
+      },
+      {
+        "printId": 21849,
+        "gameplayId": "Y460",
+        "setCode": "30thDC",
+        "collectorNumber": "LIG",
+        "evidence": {
+          "uri": "urn:opd:practice-review:m4.1",
+          "revision": "a218df6",
+          "locator": "Previously reviewed exact print 21849 in content/source"
+        }
+      }
+    ],
+    "note": "跨时代声明式规则验金专用印刷；不代表实体赛事资格。"
+  }
+}

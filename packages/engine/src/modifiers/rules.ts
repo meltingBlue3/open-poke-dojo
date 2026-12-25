@@ -117,13 +117,45 @@ export function handPlayLocked(s: S, trainerOnly = false) {
   const lock = s.progress.locks[trainerOnly ? "trainer_hand" : "hand"];
   return lock?.seat === s.current && lock.turn === s.players[s.current].personalTurns;
 }
-export function benchRecipients(s: S, move: AttackSlotDefinition) {
+function matchingBenchSlots(s: S, traits: AttackSlotDefinition["benchDamageTraits"]) {
   return s.players[other(s.current)].bench.flatMap((e, i) =>
-    !move.benchDamageTraits ||
-    pokemon(s, e).ruleTags?.some((t) => move.benchDamageTraits!.includes(t))
-      ? [i + 1]
-      : [],
+    !traits || pokemon(s, e).ruleTags?.some((t) => traits.includes(t)) ? [i + 1] : [],
   );
+}
+export function benchRecipients(s: S, move: AttackSlotDefinition) {
+  return matchingBenchSlots(s, move.benchDamageTraits);
+}
+/** Conditional costs always extend the declared attack's effective cost, not the copied text. */
+export function hasExtraEnergy(
+  s: S,
+  declared: AttackSlotDefinition,
+  cost: AttackSlotDefinition["cost"],
+) {
+  const e = s.players[s.current].active!;
+  return !!matchEnergy(
+    [...queryEffectiveAttackCost(s, e, declared), ...cost],
+    queryEffectiveEnergyUnits(s, e),
+  );
+}
+/** Single A4 target policy shared by execution, legal prompts and snapshot validation. */
+export function damageTargets(
+  s: S,
+  attack: ReturnType<typeof executingAttack>,
+): { slots: number[]; count: number; damage?: number | undefined } {
+  if (!attack) return { slots: [], count: 0 };
+  const { declared, body } = attack;
+  const extra = body.extraEnergyBenchDamage;
+  const bonus = extra && hasExtraEnergy(s, declared, extra.cost) ? extra : undefined;
+  const damage = bonus?.damage ?? body.benchDamage;
+  if (!damage && !body.damageTarget) return { slots: [], count: 0 };
+  const traits = bonus?.traits ?? body.benchDamageTraits;
+  const slots = matchingBenchSlots(s, traits);
+  if (body.damageTarget === "any_opponent") slots.unshift(0);
+  return {
+    slots,
+    count: Math.min(bonus?.targetCount ?? body.targetCount ?? 1, slots.length),
+    damage,
+  };
 }
 export const actor = (s: S, t: Task) =>
   t.kind === "switch"

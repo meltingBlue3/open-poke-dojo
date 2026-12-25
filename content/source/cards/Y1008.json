@@ -1,0 +1,88 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1008",
+      "printId": 9830,
+      "setCode": "CS5aC",
+      "collectorNumber": "046/127",
+      "text": "1副卡组中只能放入1张光辉宝可梦卡。",
+      "slotText": {
+        "E4117": "追加造成对手战斗宝可梦身上附有的能量数量×20点伤害。",
+        "F0690": "只要这只宝可梦在场上，自己的所有宝可梦，受到对手「宝可梦【V】」的招式的伤害「-20」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1008",
+        "definitionId": "Y1008.v1",
+        "name": "光辉沙奈朵",
+        "ruleTags": ["radiant"],
+        "category": "pokemon",
+        "basic": true,
+        "hp": 130,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 8,
+          "factor": 2
+        },
+        "resistance": null,
+        "attacks": [
+          {
+            "id": "E4117",
+            "name": "精神强念",
+            "damage": 70,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 20,
+              "expr": {
+                "kind": "attached_energy_units",
+                "scope": "opponent_active"
+              }
+            },
+            "cost": [5, 11, 11]
+          }
+        ],
+        "abilities": [
+          {
+            "id": "F0690",
+            "name": "慈爱帘幕",
+            "staticModifiers": [
+              {
+                "kind": "damage_in",
+                "scope": "own_board",
+                "delta": -20,
+                "attacker": {
+                  "kind": "any",
+                  "predicates": [
+                    {
+                      "kind": "hasTrait",
+                      "value": "V"
+                    },
+                    {
+                      "kind": "hasTrait",
+                      "value": "VMAX"
+                    },
+                    {
+                      "kind": "hasTrait",
+                      "value": "VSTAR"
+                    },
+                    {
+                      "kind": "hasTrait",
+                      "value": "V-UNION"
+                    }
+                  ]
+                },
+                "opponentAttackOnly": true,
+                "nonStacking": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
