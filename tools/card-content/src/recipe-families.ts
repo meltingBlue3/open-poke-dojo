@@ -1,23 +1,20 @@
 import { BASIC_ENERGY_ATTRIBUTE_BY_NAME } from "@open-poke-dojo/card-import";
-import type { AttackSlotDefinition, CardDefinition } from "@open-poke-dojo/engine";
-import {
-  monBase,
-  textlessAttacks,
-  type CheckedRecipeContext,
-  type RecipeContext,
-} from "./recipe-checks.js";
+import type { CardDefinition } from "@open-poke-dojo/engine";
+import { monBase, type CheckedRecipeContext, type RecipeContext } from "./recipe-checks.js";
+
+import { checkedAttacks, type RecipeAttack } from "./recipe-attacks.js";
 
 type Mon = Extract<CardDefinition, { category: "pokemon" }>;
 type Energy = Extract<CardDefinition, { category: "energy" }>;
 export type Recipe =
   | { family: "basic_energy"; parameters: Pick<Energy, "category" | "basic" | "provides"> }
   | {
-      family: "textless_fixed_damage";
+      family: "textless_fixed_damage" | "simple_attack_effects";
       parameters: Pick<
         Mon,
         "category" | "basic" | "stage" | "hp" | "attribute" | "retreat" | "weakness" | "resistance"
       > & {
-        attacks: (Pick<AttackSlotDefinition, "cost" | "damage"> & { sourceSlot: string })[];
+        attacks: RecipeAttack[];
       };
     };
 
@@ -63,16 +60,25 @@ function basicEnergy(ctx: CheckedRecipeContext): Recipe | undefined {
     parameters: { category: "energy", basic: true, provides: [attr] },
   };
 }
-function textlessFixedDamage(ctx: CheckedRecipeContext): Recipe | undefined {
+function pokemon(ctx: CheckedRecipeContext): Recipe | undefined {
   const parameters = monBase(ctx);
-  const attacks = textlessAttacks(ctx);
+  const attacks = checkedAttacks(ctx);
   if (!parameters || ctx.diagnostics.length) return;
-  return { family: "textless_fixed_damage", parameters: { ...parameters, attacks } };
+  return {
+    family: attacks.some((a) => a.template) ? "simple_attack_effects" : "textless_fixed_damage",
+    parameters: { ...parameters, attacks },
+  };
 }
 
 const families: readonly RecipeFamily[] = Object.freeze([
   Object.freeze({ id: "basic_energy", category: "energy", extract: basicEnergy }),
-  Object.freeze({ id: "textless_fixed_damage", category: "pokemon", extract: textlessFixedDamage }),
+  Object.freeze({
+    id: "simple_attack_effects",
+    category: "pokemon",
+    matches: (ctx: RecipeContext) => ctx.print.archive.rawSlots.some((s) => s.kind === "E"),
+    extract: pokemon,
+  }),
+  Object.freeze({ id: "textless_fixed_damage", category: "pokemon", extract: pokemon }),
 ]);
 export function listRecipeFamilies(): readonly RecipeFamily[] {
   return families;

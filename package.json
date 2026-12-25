@@ -29,11 +29,14 @@
     "card-inventory": "node tools/card-content/dist/inventory-cli.js",
     "card-recipes": "node tools/card-content/dist/recipes-cli.js",
     "card-browse-project": "node tools/card-content/dist/browse-project-cli.js",
-    "card-browse-bench": "node scripts/benchmark-card-browse.mjs"
+    "card-browse-bench": "node scripts/benchmark-card-browse.mjs",
+    "card-recipes-coverage": "node tools/card-content/dist/recipe-coverage-cli.js",
+    "card-recipes-coverage-bundle": "node scripts/build-recipe-coverage-bundle.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.22.0",
     "@types/node": "^24.0.0",
+    "esbuild": "0.25.12",
     "eslint": "^9.22.0",
     "fast-check": "^5.0.1",
     "globals": "^16.0.0",

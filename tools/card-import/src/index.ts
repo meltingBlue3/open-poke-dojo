@@ -12,4 +12,4 @@ export { buildLineage } from "./lineage.js";
 export { parseDecisions } from "./decision-input.js";
 export { SourceScopeSchema } from "./scope.js";
 export { readConfirmedSource, type ConfirmedSource } from "./confirmed-source.js";
-export { readReviewedPrintIndex } from "./matrix.js";
+export { readReviewedPrintIndex, readReviewedMatrixLeadCounts } from "./matrix.js";

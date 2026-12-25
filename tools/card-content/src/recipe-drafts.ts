@@ -12,6 +12,8 @@ import { canonicalBytes, packageBodySchema, readContentJson } from "@open-poke-d
 import type { ConfirmedSource } from "@open-poke-dojo/card-import";
 import { z } from "zod";
 import { sha256 } from "./hash.js";
+import { defineEnergyCard, definePokemonCard } from "./card-templates.js";
+import { expandAttackTemplate } from "./recipe-attack-templates.js";
 import { maxRecipePrints, recipeReport } from "./recipes.js";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
@@ -154,19 +156,21 @@ export function planDrafts(source: ConfirmedSource, selected: number[], bytes: U
       throw Error("Map exactly the attack slots for print " + printId);
     const archive = source.readArchive(printId);
     const names = new Map(archive.rawSlots.map((slot) => [slot.slotKey, slot.rawName]));
-    const d =
+    const identity = { gameplayId, definitionId, name: archive.rawName };
+    const definition =
       p.recipe.family === "basic_energy"
-        ? p.recipe.parameters
-        : {
+        ? defineEnergyCard({ ...p.recipe.parameters, ...identity })
+        : definePokemonCard({
             ...p.recipe.parameters,
-            abilities: [],
-            attacks: expected.map(({ sourceSlot, cost, damage }) => ({
-              id: bound.get(sourceSlot),
-              name: names.get(sourceSlot),
+            ...identity,
+            attacks: expected.map(({ sourceSlot, cost, damage, template }) => ({
+              id: bound.get(sourceSlot)!,
+              name: names.get(sourceSlot)!,
               cost,
               damage,
+              ...(template ? { a5Effect: [expandAttackTemplate(template)] } : {}),
             })),
-          };
+          });
     const card = shard.parse({
       prints: [
         {
@@ -176,7 +180,7 @@ export function planDrafts(source: ConfirmedSource, selected: number[], bytes: U
           ...(archive.collectionNumber ? { collectorNumber: archive.collectionNumber } : {}),
         },
       ],
-      revisions: [{ definition: { gameplayId, definitionId, name: archive.rawName, ...d } }],
+      revisions: [{ definition }],
     });
     const revision = card.revisions[0]!;
     const known = registered.gameplay.get(gameplayId);
@@ -257,6 +261,12 @@ export function writeDrafts(output: string, store: string, plan: ReturnType<type
     readFileSync(new URL("../templates/draft-cases.mjs", import.meta.url)),
     { flag: "wx", mode: 0o600 },
   );
+  if (plan.records.some((r) => r.review.family === "simple_attack_effects"))
+    writeFileSync(
+      join(path, "effect-cases.mjs"),
+      readFileSync(new URL("../templates/effect-cases.mjs", import.meta.url)),
+      { flag: "wx", mode: 0o600 },
+    );
   // Write the completion manifest last. A partial I/O failure has no review manifest.
   write("review.json", plan.review);
   return { directory: path, drafts: plan.records.length, review: "review.json", reviewOnly: true };

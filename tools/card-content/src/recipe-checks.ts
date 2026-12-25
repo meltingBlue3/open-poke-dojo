@@ -1,11 +1,5 @@
-import {
-  isWholeFieldSentinel,
-  parseAttackCost,
-  type ConfirmedSource,
-  type readReviewedPrintIndex,
-} from "@open-poke-dojo/card-import";
+import { type ConfirmedSource, type readReviewedPrintIndex } from "@open-poke-dojo/card-import";
 import type { CardDefinition, EnergyAttributeCode } from "@open-poke-dojo/engine";
-import { isDeepStrictEqual } from "node:util";
 import { vettedCorrections } from "./recipe-corrections.js";
 
 type Mon = Extract<CardDefinition, { category: "pokemon" }>;
@@ -21,7 +15,7 @@ const energyCode = (s: string | null) =>
   (s && /^(?:[1-9]|1[01])$/u.test(s) ? Number(s) : null) as EnergyAttributeCode | null;
 
 // Skip known display/identity metadata only. A new field must first be classified here;
-// importer acceptance by itself does not prove these two recipes account for it.
+// importer acceptance by itself does not prove these registered recipes account for it.
 const metadata = new Set(
   "id cardName cardType cardTypeText yorenCode commodityCode collectionNumber commodityList commodityCodeImgUrl imgUrl cdnImgUrl rarity rarityText illustratorName collectionFlag anniversaryCode regulationMark regulationMarkText nameSamePokemonId".split(
     " ",
@@ -76,7 +70,10 @@ export function startRecipeCheck(source: ConfirmedSource, print: Evidence) {
   return { print, evidence, diagnostics, issue };
 }
 export type RecipeContext = ReturnType<typeof startRecipeCheck>;
-export type CheckedRecipeContext = RecipeContext & { detail: Record<string, unknown> };
+export type CheckedRecipeContext = RecipeContext & {
+  detail: Record<string, unknown>;
+  index: ReferenceIndex;
+};
 
 function checkReadiness(
   print: Evidence,
@@ -195,6 +192,7 @@ function checkSlots(ctx: RecipeContext) {
 export function checkSourceObjects(
   ctx: RecipeContext,
   category: "energy" | "pokemon",
+  index: ReferenceIndex,
 ): CheckedRecipeContext | undefined {
   const { raw } = ctx.print,
     { issue, evidence } = ctx;
@@ -217,7 +215,7 @@ export function checkSourceObjects(
     "detail.skills",
   );
 
-  return { ...ctx, detail };
+  return { ...ctx, detail, index };
 }
 
 function weaknessOf(
@@ -291,51 +289,4 @@ export function monBase(ctx: CheckedRecipeContext) {
     weakness,
     resistance,
   };
-}
-type RawSlot = Evidence["archive"]["rawSlots"][number];
-function checkAttackFields(row: Record<string, unknown>, s: RawSlot, issue: Issue) {
-  for (const key of Object.keys(row))
-    if (!["abilityName", "abilityText", "abilityCost", "abilityDamage"].includes(key))
-      issue("unsupported_attack_field", s.sourceFieldPath + "." + key);
-  if (
-    row.abilityName !== s.rawName ||
-    row.abilityText !== s.sentinelRaw ||
-    row.abilityDamage !== s.damage?.raw ||
-    !isDeepStrictEqual(parseAttackCost(row, "abilityCost"), s.cost)
-  )
-    issue("inconsistent_attack_fields", s.sourceFieldPath);
-}
-function checkAttack(row: unknown, s: RawSlot, issue: Issue) {
-  if (!record(row)) {
-    issue("missing_attack_object", s.sourceFieldPath);
-    return;
-  }
-
-  checkAttackFields(row, s, issue);
-  if (s.kind !== "D" || s.disposition || s.textlessSubtype !== "numeric_with_cost") {
-    issue("unsupported_attack", s.sourceFieldPath);
-    return;
-  }
-  if (!s.rawName?.trim() || isWholeFieldSentinel(s.rawName) || !isWholeFieldSentinel(s.sentinelRaw))
-    issue("unverified_textless_slot", s.sourceFieldPath + ".abilityText");
-  if (!s.cost?.parseComplete || !s.cost.knownCodes.length) {
-    issue("unverified_attack_cost", s.sourceFieldPath + ".abilityCost");
-    return;
-  }
-  if (s.damage?.kind !== "number" || !between(s.damage.baseValue, 1, 10000)) {
-    issue("not_fixed_damage", s.sourceFieldPath + ".abilityDamage");
-    return;
-  }
-  return { sourceSlot: s.slotKey, cost: [...s.cost.knownCodes], damage: s.damage.baseValue };
-}
-export function textlessAttacks(ctx: CheckedRecipeContext) {
-  const {
-      archive: { rawSlots },
-    } = ctx.print,
-    { detail, issue } = ctx;
-  if (!Array.isArray(detail.abilityItemList) || detail.abilityItemList.length !== rawSlots.length)
-    issue("incomplete_attack_inventory", "detail.abilityItemList");
-  const attackRows: unknown[] = Array.isArray(detail.abilityItemList) ? detail.abilityItemList : [];
-
-  return rawSlots.flatMap((s, i) => checkAttack(attackRows[i], s, issue) ?? []);
 }
