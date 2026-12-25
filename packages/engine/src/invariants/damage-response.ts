@@ -1,3 +1,4 @@
+import { damageResponseTarget } from "../modifiers/active.js";
 import type { CardInstanceId } from "../domain/identity.js";
 import type { ResolutionFrame } from "../resolution/frame.js";
 import { other } from "../domain/content.js";
@@ -49,6 +50,8 @@ function validDamageResponseFrame(s: MatchState, frame: ResolutionFrame) {
     frame.returnTarget === "A7" &&
     frame.sourceCards.length === 1 &&
     validResponseSource(s, frame.sourceCards[0]!) &&
-    canonical(frame.nodes) === canonical(definition(s, frame.sourceCards[0]!).onActiveAttackDamage)
+    canonical(frame.nodes) ===
+      canonical(definition(s, frame.sourceCards[0]!).onActiveAttackDamage) &&
+    frame.iterationTarget === damageResponseTarget(s, frame.sourceCards[0]!)
   );
 }

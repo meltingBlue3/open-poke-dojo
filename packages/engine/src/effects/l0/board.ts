@@ -2,9 +2,10 @@ import { ZoneMutation } from "./zones.js";
 import { ensureResolved, protectedTarget, has, field } from "../../modifiers/rules.js";
 import { other, type SeatId } from "../../domain/content.js";
 import type { CardInstanceId, InPlayEntityId, FormId } from "../../domain/identity.js";
-import type { InPlayEntityRecord } from "../../state/model.js";
+import type { InPlayEntityRecord, MatchState } from "../../state/model.js";
 import type { EffectNode } from "../../resolution/frame.js";
 import { definition, pokemon, board, handRefs, top } from "../../state/queries.js";
+import { meetsDeckRequirements } from "../../legality/deck-requirements.js";
 import { healthy } from "../../conditions/index.js";
 import type { Trigger } from "../../triggers/queue.js";
 import {
@@ -15,6 +16,26 @@ import {
   live,
   suppressed,
 } from "../../modifiers/index.js";
+
+export function newEntity(
+  s: MatchState,
+  card: CardInstanceId,
+  cards = [card],
+  formId = "form:" + card,
+): InPlayEntityRecord {
+  return {
+    id: ("entity:" + card + ":" + s.commitVersion) as InPlayEntityId,
+    layers: [{ id: formId as FormId, card, cards, role: "pokemon" }],
+    attachments: [],
+    statuses: [],
+    conditions: healthy(),
+    damageCounters: 0,
+    enteredPlayTurn: s.turn,
+    evolutionEligibleTurn: s.turn,
+    lastEvolvedTurn: null,
+    formGeneration: 1,
+  };
+}
 
 export abstract class BoardMutation extends ZoneMutation {
   abstract clear(e: InPlayEntityRecord): void;
@@ -34,25 +55,7 @@ export abstract class BoardMutation extends ZoneMutation {
       const card = hand[refs.indexOf(ref)]!;
       if (s.window === "M") s.events.push({ type: "handPlayed", seat, card });
       s.events.push({ type: "play", seat, card });
-      return {
-        id: ("entity:" + card + ":" + s.commitVersion) as InPlayEntityId,
-        layers: [
-          {
-            id: ("form:" + card + ":" + s.commitVersion) as FormId,
-            cards: [card],
-            card,
-            role: "pokemon",
-          },
-        ],
-        attachments: [],
-        damageCounters: 0,
-        statuses: [],
-        conditions: healthy(),
-        formGeneration: 1,
-        enteredPlayTurn: s.turn,
-        lastEvolvedTurn: null,
-        evolutionEligibleTurn: s.turn,
-      };
+      return newEntity(s, card, [card], "form:" + card + ":" + s.commitVersion);
     }
     if (active) {
       p.active = entity(active);
@@ -103,9 +106,18 @@ export abstract class BoardMutation extends ZoneMutation {
     });
     ensureResolved(s);
     this.trigger(e, card, "evolved", from);
-    if (from === "hand" && p.deck.length) {
+    if (from === "hand") {
       const effects = queryEffectiveAbilities(s, e).flatMap((a) =>
-        a.activation?.trigger === "hand_evolution" ? a.activation.effect : [],
+        a.activation?.trigger === "hand_evolution" &&
+        meetsDeckRequirements(s, seat, a.activation.effect) &&
+        (p.deck.length ||
+          !a.activation.effect.some(
+            (n) =>
+              n.kind === "optional" &&
+              n.nodes.some((x) => x.kind === "search_deck" || x.kind === "attach_deck_energy"),
+          ))
+          ? a.activation.effect
+          : [],
       );
       if (effects.length) this.pushFrame(effects, [card], "M");
     }
@@ -172,11 +184,15 @@ export abstract class BoardMutation extends ZoneMutation {
     return { selectedCards: chosen, selectedTargets: targets };
   }
 
-  planEvolution(index: number) {
+  planEvolution(index: number | number[]) {
     const s = this.s,
       p = s.players[this.effectSeat],
       f = s.stack.at(-1)!;
-    f.stepState = { kind: "evolve_from_deck", targets: [board(p)[index]!.id], choices: [] };
+    f.stepState = {
+      kind: "evolve_from_deck",
+      targets: (Array.isArray(index) ? index : [index]).map((i) => board(p)[i]!.id),
+      choices: [],
+    };
   }
 
   retreat(bench: number, indices: number[]) {
@@ -237,14 +253,20 @@ export abstract class BoardMutation extends ZoneMutation {
     seat: SeatId,
     e: InPlayEntityRecord,
     destination: "discard" | "hand" | "deck" | "lost_zone" = "discard",
+    keepAttachments = false,
   ) {
     const p = this.s.players[seat];
     const attachments = e.attachments.map((a) => a.card);
-    if (destination !== "deck") this.send(attachments, e);
+    if (destination !== "deck" && !(destination === "hand" && keepAttachments))
+      this.send(attachments, e);
     // The Pokémon consists of its form layers. Attached cards keep their current
     // roles for discard replacements, even when printed as Pokémon.
     const forms = e.layers.flatMap((l) => l.cards);
     if (destination === "hand") {
+      if (keepAttachments) {
+        forms.push(...attachments);
+        e.attachments = [];
+      }
       p.hand.push(...forms);
       for (const card of forms) this.s.events.push({ type: "returned", seat, card });
     } else if (destination === "deck") {
@@ -363,18 +385,7 @@ export abstract class BoardMutation extends ZoneMutation {
 
   override placeOnBench(seat: SeatId, card: CardInstanceId) {
     const s = this.s;
-    s.players[seat].bench.push({
-      id: ("entity:" + card + ":" + s.commitVersion) as InPlayEntityId,
-      layers: [{ id: ("form:" + card) as FormId, card, cards: [card], role: "pokemon" }],
-      attachments: [],
-      statuses: [],
-      conditions: healthy(),
-      damageCounters: 0,
-      enteredPlayTurn: s.turn,
-      evolutionEligibleTurn: s.turn,
-      lastEvolvedTurn: null,
-      formGeneration: 1,
-    });
+    s.players[seat].bench.push(newEntity(s, card));
     s.events.push({ type: "play", seat, card });
   }
 }

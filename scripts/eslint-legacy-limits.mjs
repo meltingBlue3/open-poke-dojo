@@ -111,9 +111,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
   "apps/web/src/utils/events.ts": {
     complexity: 22,
   },
-  "packages/engine/src/domain/content.ts": {
-    complexity: 40,
-  },
   "packages/engine/src/invariants/advanced.ts": {
     maxFn: 521,
     complexity: 211,
@@ -128,12 +125,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     maxFn: 377,
     complexity: 58,
     maxLines: 583,
-  },
-  "packages/engine/src/lifecycle/attack.ts": {
-    complexity: 33,
-  },
-  "packages/engine/src/lifecycle/resume.ts": {
-    complexity: 57,
   },
   "packages/ui/src/AnchoredPopover.tsx": {
     complexity: 30,

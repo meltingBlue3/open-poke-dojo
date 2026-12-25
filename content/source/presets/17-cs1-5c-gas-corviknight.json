@@ -1,0 +1,64 @@
+{
+  "id": "cs1-5c-gas-corviknight",
+  "name": "极巨攻防 · 双弹瓦斯与钢铠鸦",
+  "accentHex": "#686A83",
+  "format": "era-cs1.5c-practice",
+  "cards": [
+    {
+      "printId": 5210,
+      "count": 4
+    },
+    {
+      "printId": 5211,
+      "count": 3
+    },
+    {
+      "printId": 5220,
+      "count": 4
+    },
+    {
+      "printId": 5221,
+      "count": 3
+    },
+    {
+      "printId": 5222,
+      "count": 3
+    },
+    {
+      "printId": 5203,
+      "count": 3
+    },
+    {
+      "printId": 5204,
+      "count": 2
+    },
+    {
+      "printId": 5227,
+      "count": 4
+    },
+    {
+      "printId": 5232,
+      "count": 4
+    },
+    {
+      "printId": 5233,
+      "count": 3
+    },
+    {
+      "printId": 5226,
+      "count": 2
+    },
+    {
+      "printId": 5238,
+      "count": 3
+    },
+    {
+      "printId": 16,
+      "count": 15
+    },
+    {
+      "printId": 14,
+      "count": 7
+    }
+  ]
+}

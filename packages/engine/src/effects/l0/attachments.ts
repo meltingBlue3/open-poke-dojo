@@ -1,16 +1,9 @@
-import { BoardMutation } from "./board.js";
-import type {
-  CardInstanceId,
-  EnergyAttributeCode,
-  AttachmentId,
-  InPlayEntityId,
-  FormId,
-} from "../../domain/identity.js";
-import type { InPlayEntityRecord, Action } from "../../state/model.js";
+import { BoardMutation, newEntity } from "./board.js";
+import type { CardInstanceId, EnergyAttributeCode, AttachmentId } from "../../domain/identity.js";
+import { clone, type InPlayEntityRecord, type Action } from "../../state/model.js";
 import type { EffectNode } from "../../resolution/frame.js";
-import { definition, board, handRefs, top } from "../../state/queries.js";
+import { definition, board, handRefs, top, pokemon } from "../../state/queries.js";
 import { movableBasicEnergy } from "../../choices/filters.js";
-import { healthy } from "../../conditions/index.js";
 import type { Trigger } from "../../triggers/queue.js";
 import {
   effectiveTools,
@@ -45,6 +38,8 @@ export abstract class AttachmentMutation extends BoardMutation {
   bind(card: CardInstanceId, e: InPlayEntityRecord, originZone: Trigger["originZone"]) {
     const s = this.s,
       d = definition(s, card);
+    const { damageOutAttribute: pokemonType, damageOutActiveOnly: opponentActiveOnly } =
+      d.energyProfile ?? {};
     e.attachments.push({
       id: ("attachment:" + card + ":" + s.commitVersion) as AttachmentId,
       host: e.id,
@@ -60,50 +55,58 @@ export abstract class AttachmentMutation extends BoardMutation {
       scope: "entity",
       duration: "while_in_play",
     } as const;
-    if (d.hpBonus)
-      s.modifiers.push({
-        ...common,
-        id: "hp:" + card,
-        kind: "max_hp",
-        value: d.hpBonus,
-        ...hpBonusFilter(d),
-        ...(d.category === "energy" && !d.basic ? { specialText: true } : {}),
-      });
-    if (d.damageOut)
-      s.modifiers.push({
-        ...common,
-        id: "damage:" + card,
-        kind: "damage_out",
-        value: d.damageOut,
-        specialText: d.category === "energy" && !d.basic,
-        ...(d.energyProfile?.damageOutAttribute || d.energyProfile?.damageOutActiveOnly
-          ? {
-              filter: {
-                ...(d.energyProfile?.damageOutAttribute
-                  ? { pokemonType: d.energyProfile.damageOutAttribute }
-                  : {}),
-                ...(d.energyProfile?.damageOutActiveOnly ? { opponentActiveOnly: true } : {}),
-              },
-            }
-          : {}),
-      });
+    const special = d.category === "energy" && !d.basic;
+    const damageFilter = {
+      ...(pokemonType ? { pokemonType } : {}),
+      ...(opponentActiveOnly ? { opponentActiveOnly } : {}),
+    };
+    for (const [id, kind, value, extra] of [
+      [
+        "hp",
+        "max_hp",
+        d.hpBonus,
+        { ...hpBonusFilter(d), ...(special ? { specialText: true } : {}) },
+      ],
+      [
+        "damage",
+        "damage_out",
+        d.damageOut,
+        {
+          specialText: special,
+          ...(pokemonType || opponentActiveOnly ? { filter: damageFilter } : {}),
+        },
+      ],
+    ] as const)
+      if (value) s.modifiers.push({ ...common, id: id + ":" + card, kind, value, ...extra });
     this.trigger(e, card, "attached", originZone);
   }
 
-  override detach(e: InPlayEntityRecord, i: number, lost = false) {
+  override detach(
+    e: InPlayEntityRecord,
+    i: number,
+    lost = false,
+    destination: "discard" | "deck_top" = "discard",
+  ) {
     const a = e.attachments[i];
     if (!a) return;
     const s = this.s,
       event = s.events.length;
-    const qualifies =
-      ["A3", "A4", "A5"].includes(s.window) &&
-      s.progress.strike?.user === e.id &&
-      definition(s, a.card).boomerang &&
-      !suppressed(s, e);
-    this.send([a.card], e, false, lost);
-    if (qualifies && s.players[s.current].discard.includes(a.card)) {
-      s.progress.delayed.push({ card: a.card, host: e.id, old: a.id, event });
-      s.events.push({ type: "boomerang", card: a.card, event });
+    if (destination === "deck_top") {
+      const seat = s.instances[a.card]!.owner;
+      s.players[seat].deck.unshift(a.card);
+      s.players[seat].deckEpoch++;
+      s.events.push({ type: "attachmentDeckTop", seat, card: a.card });
+    } else {
+      const qualifies =
+        ["A3", "A4", "A5"].includes(s.window) &&
+        s.progress.strike?.user === e.id &&
+        definition(s, a.card).boomerang &&
+        !suppressed(s, e);
+      this.send([a.card], e, false, lost);
+      if (qualifies && s.players[s.current].discard.includes(a.card)) {
+        s.progress.delayed.push({ card: a.card, host: e.id, old: a.id, event });
+        s.events.push({ type: "boomerang", card: a.card, event });
+      }
     }
     e.attachments.splice(i, 1);
     this.s.modifiers = this.s.modifiers.filter((m) => live(this.s, m));
@@ -116,7 +119,7 @@ export abstract class AttachmentMutation extends BoardMutation {
     const profiles = cards.map((card) => definition(s, card).energyProfile);
     const cost = profiles.filter((p) => p?.text === "aurora").length;
     const captures = suppressed(s, host) ? 0 : profiles.filter((p) => p?.text === "capture").length;
-    if (!cost && !captures) return false;
+    if (!cost && !captures && !profiles.some((p) => p?.onHandAttach)) return false;
     const nodes: EffectNode[] = [];
     if (cost) nodes.push({ kind: "pay_discard_cost", count: cost });
     nodes.push({ kind: "attach_hand_energy" });
@@ -148,6 +151,15 @@ export abstract class AttachmentMutation extends BoardMutation {
     for (const card of cards) this.bind(card, host, "hand");
     if (cards.length === 1)
       s.events.push({ type: "attach", seat: this.effectSeat, card: cards[0]! });
+    if (!suppressed(s, host)) {
+      const effects = cards.flatMap((card) => {
+        const spec = definition(s, card).energyProfile?.onHandAttach;
+        return spec && (!spec.hostAttribute || spec.hostAttribute === pokemon(s, host).attribute)
+          ? spec.effect
+          : [];
+      });
+      f.nodes.splice(f.stepIndex + 1, 0, ...clone(effects));
+    }
     return cards.length;
   }
 
@@ -236,12 +248,10 @@ export abstract class AttachmentMutation extends BoardMutation {
 
   discardExpiringTools() {
     const s = this.s;
-    for (const host of board(s.players[s.current])) {
-      for (const tool of effectiveTools(s, host)) {
+    for (const host of board(s.players[s.current]))
+      for (const tool of effectiveTools(s, host))
         if (definition(s, tool.card).discardAtTurnEnd)
           this.detach(host, host.attachments.indexOf(tool));
-      }
-    }
   }
 
   attachmentEffect(n: Extract<EffectNode, { kind: "attach_discard" | "detach" }>) {
@@ -255,9 +265,7 @@ export abstract class AttachmentMutation extends BoardMutation {
     } else {
       const card = p.discard[n.index];
       if (!card || !canAttachEnergy(s, e, definition(s, card), "discard")) return 0;
-      s.progress.delayed = s.progress.delayed.filter((x) => x.card !== card);
-      p.discard.splice(n.index, 1);
-      this.bind(card, e, "discard");
+      this.attachEffectEnergy(card, n.target, "discard");
     }
     return 1;
   }
@@ -305,18 +313,7 @@ export abstract class AttachmentMutation extends BoardMutation {
         card = cards[0]!;
       p.discard = p.discard.filter((x) => !cards.includes(x));
       p.vunionAssembled.push(a.group);
-      p.bench.push({
-        id: ("entity:" + card + ":" + s.commitVersion) as InPlayEntityId,
-        layers: [{ id: ("form:" + card) as FormId, card, cards, role: "pokemon" }],
-        attachments: [],
-        statuses: [],
-        conditions: healthy(),
-        damageCounters: 0,
-        enteredPlayTurn: s.turn,
-        evolutionEligibleTurn: s.turn,
-        lastEvolvedTurn: null,
-        formGeneration: 1,
-      });
+      p.bench.push(newEntity(s, card, cards));
       return;
     }
     if (a.kind === "use_stadium") {

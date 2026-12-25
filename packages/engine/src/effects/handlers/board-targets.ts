@@ -20,7 +20,7 @@ function executeShuffleSource(
   m.complete(result(Number(!!source)));
 }
 function promptSelectTarget(
-  { s, seat, actor, generation, base }: EffectPromptContext,
+  { s, seat, actor, generation, base, frame }: EffectPromptContext,
   n: NodeOf<"select_target" | "return_pokemon" | "switch_active">,
 ): PlayerPrompt | null {
   const side = n.kind === "return_pokemon" ? seat : owner(seat, n.side),
@@ -35,7 +35,7 @@ function promptSelectTarget(
     n.kind === "switch_active" ? "bench" : n.kind === "return_pokemon" ? "board" : n.zone;
   const options = board(player).flatMap((host, i) =>
     (zone === "board" || (zone === "active") === (i === 0)) &&
-    (n.kind !== "return_pokemon" || returnEligible(s, host, n.excludeVAndGX)) &&
+    (n.kind !== "return_pokemon" || returnEligible(s, host, n, frame.sourceCards[0])) &&
     (n.kind !== "switch_active" || benchMatches(s, host, n))
       ? [actor + "-" + generation + "-" + i]
       : [],
@@ -63,7 +63,7 @@ function executeSelectTarget(
   const target = board(player)[n.kind === "switch_active" && n.target === "active" ? 0 : i]!;
   const id = target.id;
   if (n.kind === "return_pokemon") {
-    m.remove(seat, target, "hand");
+    m.remove(seat, target, "hand", n.keepAttachments);
     m.complete(result(1, { selectedTargets: [id] }));
     return;
   }

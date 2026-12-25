@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y596",
+      "printId": 5236,
+      "setCode": "CS1.5C",
+      "collectorNumber": "053/055",
+      "text": "只要这张卡牌，被附着于宝可梦身上，就会被视作1个【雷】能量。\n\n当把这张卡牌从手牌附着于【雷】宝可梦身上时，从自己的牌库上方抽取2张卡牌。"
+    },
+    {
+      "gameplayId": "Y596",
+      "printId": 5322,
+      "setCode": "CS1.5C",
+      "collectorNumber": "053/055",
+      "text": "只要这张卡牌，被附着于宝可梦身上，就会被视作1个【雷】能量。\n\n当把这张卡牌从手牌附着于【雷】宝可梦身上时，从自己的牌库上方抽取2张卡牌。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y596",
+        "definitionId": "N0048",
+        "name": "高速【雷】能量",
+        "category": "energy",
+        "basic": false,
+        "energyProfile": {
+          "units": [[4]],
+          "onHandAttach": {
+            "hostAttribute": 4,
+            "effect": [
+              {
+                "kind": "draw_cards",
+                "side": "self",
+                "count": 2
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

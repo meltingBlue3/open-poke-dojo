@@ -119,6 +119,7 @@ function validateDefinition(d: CardDefinition) {
   for (const attack of attacks) checkEffectWork(attackEffects(attack));
   if (d.category === "trainer") checkEffectWork(d.effect, d.subtype === "item" && !d.pairPlayCount);
   validateResponseEffects(d);
+  if (d.energyProfile?.onHandAttach) checkEffectWork(d.energyProfile.onHandAttach.effect);
   if (
     new Set(slots.map((slot) => slot.id)).size !== slots.length ||
     !validPokemonDefinition(mon) ||

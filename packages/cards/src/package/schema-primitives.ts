@@ -174,6 +174,7 @@ const modifiers = z.discriminatedUnion("kind", [
   }),
   z.strictObject({
     kind: z.literal("max_hp"),
+    perAttachedEnergy: energy.optional(),
     scope: either,
     delta: integer,
     target,

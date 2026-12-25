@@ -89,7 +89,7 @@ const surfaceLimits = {
   mutationMembers: 155,
   effectKinds: 95,
   sourceFiles: 91,
-  sourceLines: 13525,
+  sourceLines: 13749,
 };
 function countMutationMembers(prototype) {
   const seen = new Set();

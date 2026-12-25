@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import {
   checkInvariants,
@@ -6,7 +5,6 @@ import {
   queryEffectiveAbilities,
   top,
   type AbilitySlotId,
-  type CardDefinition,
   type MatchState,
 } from "@open-poke-dojo/engine";
 import {
@@ -38,32 +36,6 @@ const gas = 5211;
 const meowth = 5212;
 const perrserker = 5213;
 const hoothoot = 5215;
-
-function syntheticBase(key: string, name: string) {
-  const draftId = "Y582";
-  const candidate = { ...profile, content: structuredClone(profile.content) };
-  // Draft cards are intentionally not admitted into the playable format without
-  // their exact source predecessors. Preserve the exact source rule here.
-  const draft = JSON.parse(
-    readFileSync(new URL("./fixtures/m52a-" + draftId + ".json", import.meta.url), "utf8"),
-  ) as {
-    prints: { printId: number }[];
-    revisions: { definition: CardDefinition }[];
-  };
-  const definition = draft.revisions[0]!.definition;
-  candidate.content.definitions[draftId] = definition;
-  for (const { printId } of draft.prints) {
-    candidate.content.prints[printId] = {
-      printId,
-      gameplayId: definition.gameplayId,
-      formats: ["era-cs1.5c-practice"],
-    };
-  }
-  const def = candidate.content.definitions[key]!;
-  if (def.category !== "pokemon") throw Error("expected Pokemon");
-  def.name = name;
-  return candidate;
-}
 
 test("Clefairy applies sleep and deals ten damage with its second attack", () => {
   let s = start([clefairy, psychic], { B: [hoothoot], tape: [false] });
@@ -153,10 +125,9 @@ function abilities(s: MatchState, seat: "A" | "B") {
 }
 
 test("Poison gas suppresses opponents only while Active, not the same gas, and poison places four counters", () => {
-  const candidate = syntheticBase("P163", "瓦斯弹");
-  const open = starter(candidate, meowth, darkness);
-  let s = open([hoothoot, gas, meowth, darkness, darkness, darkness], {
-    B: [hoothoot, gas, meowth],
+  const open = starter(profile, meowth, darkness);
+  let s = open([5210, gas, meowth, darkness, darkness, darkness], {
+    B: [5210, gas, meowth],
     benchA: [2],
     benchB: [2],
   });

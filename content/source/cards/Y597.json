@@ -1,0 +1,39 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y597",
+      "printId": 5237,
+      "setCode": "CS1.5C",
+      "collectorNumber": "054/055",
+      "text": "只要这张卡牌，被附着于宝可梦身上，就会被视作1个【超】能量。\n\n身上附有这张卡牌的【超】宝可梦，在战斗场上受到对手宝可梦的招式的伤害时，给使用了招式的宝可梦身上放置2个伤害指示物。"
+    },
+    {
+      "gameplayId": "Y597",
+      "printId": 5323,
+      "setCode": "CS1.5C",
+      "collectorNumber": "054/055",
+      "text": "只要这张卡牌，被附着于宝可梦身上，就会被视作1个【超】能量。\n\n身上附有这张卡牌的【超】宝可梦，在战斗场上受到对手宝可梦的招式的伤害时，给使用了招式的宝可梦身上放置2个伤害指示物。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y597",
+        "definitionId": "N0037",
+        "name": "惊悚【超】能量",
+        "category": "energy",
+        "basic": false,
+        "energyProfile": {
+          "units": [[5]],
+          "onActiveAttackDamageAttribute": 5
+        },
+        "onActiveAttackDamage": [
+          {
+            "kind": "place_counter",
+            "count": 2
+          }
+        ]
+      }
+    }
+  ]
+}

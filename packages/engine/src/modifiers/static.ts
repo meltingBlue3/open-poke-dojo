@@ -10,7 +10,13 @@ import type { ConditionSpec } from "../conditions/index.js";
 import { matchesCardPredicate, type CardPredicate } from "../domain/predicate.js";
 import type { MatchState as S, InPlayEntityRecord as E } from "../state/model.js";
 import { board, definition, pokemon, remainingPrizes } from "../state/board.js";
-import { effectiveTools, ownerOf, protectsFromAbility, suppressed } from "./active.js";
+import {
+  effectiveTools,
+  ownerOf,
+  protectsFromAbility,
+  suppressed,
+  queryEffectiveEnergyUnits,
+} from "./active.js";
 import { queryEffectiveAbilities } from "./abilities.js";
 import {
   compileLegacyAbilityModifiers,
@@ -47,6 +53,7 @@ export type StaticModifierSpec =
   | {
       kind: "max_hp";
       delta: number;
+      perAttachedEnergy?: Energy;
       scope: "self" | "own_board" | "both_boards";
       target?: CardPredicate;
       nonStacking?: boolean;
@@ -204,8 +211,11 @@ function applicable<K extends Kind>(s: S, e: E, kind: K) {
   );
 }
 
-type NumericEntry = Entry<"damage_out" | "damage_in" | "max_hp" | "retreat_delta">;
-function total(entries: NumericEntry[], value: (spec: NumericEntry["spec"]) => number) {
+type NumericKind = "damage_out" | "damage_in" | "max_hp" | "retreat_delta";
+function total<T extends Spec<NumericKind>>(
+  entries: { source: Source; spec: T }[],
+  value: (spec: T) => number,
+) {
   const seen = new Set<string>();
   return entries.reduce((sum, { source, spec }) => {
     // Ability IDs and card gameplay IDs are separate namespaces. Mark even stackable matches,
@@ -232,7 +242,7 @@ export function queryStaticDamageOut(s: S, user: E, target: E): number {
         matches(s, user, spec.attacker) &&
         matches(s, target, spec.defender),
     ),
-    (spec) => (spec.kind === "damage_out" ? spec.amount : 0),
+    (spec) => spec.amount,
   );
 }
 export function queryStaticDamageIn(s: S, user: E, target: E): number {
@@ -246,22 +256,23 @@ export function queryStaticDamageIn(s: S, user: E, target: E): number {
   // Legacy selfOnly is evaluated first, and its ability ID never participates in aura deduplication.
   const self = entries.filter((e) => e.source.legacy && !e.spec.opponentAttackOnly);
   const rest = entries.filter((e) => !self.includes(e));
-  return (
-    self.reduce((sum, e) => sum + e.spec.delta, 0) +
-    total(rest, (spec) => (spec.kind === "damage_in" ? spec.delta : 0))
-  );
+  return self.reduce((sum, e) => sum + e.spec.delta, 0) + total(rest, (spec) => spec.delta);
 }
 export function queryStaticMaxHPDelta(s: S, target: E): number {
-  return total(applicable(s, target, "max_hp"), (spec) =>
-    spec.kind === "max_hp" ? spec.delta : 0,
+  return total(
+    applicable(s, target, "max_hp"),
+    (spec) =>
+      spec.delta *
+      (spec.perAttachedEnergy === undefined
+        ? 1
+        : queryEffectiveEnergyUnits(s, target).filter((u) => u.includes(spec.perAttachedEnergy!))
+            .length),
   );
 }
 export function queryStaticRetreat(s: S, target: E): { free: boolean; delta: number } {
   return {
     free: applicable(s, target, "retreat_free").length > 0,
-    delta: total(applicable(s, target, "retreat_delta"), (spec) =>
-      spec.kind === "retreat_delta" ? spec.delta : 0,
-    ),
+    delta: total(applicable(s, target, "retreat_delta"), (spec) => spec.delta),
   };
 }
 function colorless(s: S, seat: SeatId, spec: Spec<"reduce_colorless_cost">) {

@@ -1,0 +1,87 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P842",
+      "printId": 5192,
+      "setCode": "CS1.5C",
+      "collectorNumber": "009/055",
+      "slotText": {
+        "F0534": "在自己的回合可以使用1次。抛掷1次硬币如果为正面，则选择对手备战区的1只【基础】宝可梦，将其与战斗宝可梦互换。"
+      }
+    },
+    {
+      "gameplayId": "P842",
+      "printId": 5244,
+      "setCode": "CS1.5C",
+      "collectorNumber": "061/055",
+      "slotText": {
+        "F0534": "在自己的回合可以使用1次。抛掷1次硬币如果为正面，则选择对手备战区的1只【基础】宝可梦，将其与战斗宝可梦互换。"
+      }
+    },
+    {
+      "gameplayId": "P842",
+      "printId": 5285,
+      "setCode": "CS1.5C",
+      "collectorNumber": "009/055",
+      "slotText": {
+        "F0534": "在自己的回合可以使用1次。抛掷1次硬币如果为正面，则选择对手备战区的1只【基础】宝可梦，将其与战斗宝可梦互换。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P842",
+        "definitionId": "P842.v1",
+        "name": "丰蜜龙",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage1",
+        "hp": 90,
+        "attribute": 1,
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 3,
+        "abilities": [
+          {
+            "id": "F0534",
+            "name": "美味香气",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "random_branch",
+                  "heads": [
+                    {
+                      "kind": "switch_active",
+                      "side": "opponent",
+                      "target": "bench",
+                      "benchPredicate": {
+                        "kind": "basic",
+                        "value": true
+                      }
+                    }
+                  ],
+                  "tails": []
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D0607",
+            "name": "日光束",
+            "cost": [1, 11],
+            "damage": 70
+          }
+        ],
+        "evolvesFrom": "啃果虫"
+      }
+    }
+  ]
+}

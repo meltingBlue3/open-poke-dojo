@@ -44,7 +44,12 @@ const node: z.ZodType<EffectNode> = z.lazy(() => validated) as unknown as z.ZodT
 const union = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.enum(simpleEffectKinds) }),
   ...handEffectSchemas,
-  z.strictObject({ kind: z.literal("return_pokemon"), excludeVAndGX: flag }),
+  z.strictObject({
+    kind: z.literal("return_pokemon"),
+    excludeVAndGX: flag,
+    keepAttachments: flag,
+    excludeSourceName: flag,
+  }),
   z.strictObject({ kind: z.literal("move_basic_energy"), attribute: energy.optional() }),
   z.strictObject({ kind: z.literal("heal_bench"), count: count.max(8) }),
   z.strictObject({
@@ -65,6 +70,7 @@ const union = z.discriminatedUnion("kind", [
     kind: z.literal("discard_opponent_energy"),
     count: z.union([count.max(60), z.literal("all")]).optional(),
     specialOnly: flag,
+    destination: z.enum(["discard", "deck_top"]).optional(),
   }),
   z.strictObject({
     kind: z.literal("place_counter"),
@@ -186,7 +192,13 @@ const union = z.discriminatedUnion("kind", [
   lookTop,
   attachDeckEnergy,
   z.strictObject({ kind: z.literal("evolve_bench"), max: count }),
-  z.strictObject({ kind: z.literal("evolve_from_deck"), trait: tag }),
+  z.strictObject({
+    kind: z.literal("evolve_from_deck"),
+    trait: tag.optional(),
+    target: z.enum(["board", "source"]).optional(),
+    max: z.number().int().positive().optional(),
+    ignoreTiming: flag,
+  }),
   searchDeck,
   z.strictObject({
     kind: z.literal("bench_from_discard"),
@@ -225,6 +237,7 @@ const union = z.discriminatedUnion("kind", [
     target: z.enum(["active", "bench"]),
     chooser: side.optional(),
     benchTraits: tag.array().min(1).optional(),
+    benchPredicate: cardPredicate.optional(),
     basicOnly: flag,
     healOutgoing: count.multipleOf(10).optional(),
   }),
@@ -301,7 +314,7 @@ function validModifier(n: Of<"modifier">) {
   return true;
 }
 function validSwitch(n: Of<"switch_active">) {
-  if (n.benchTraits && n.target !== "bench") return false;
+  if ((n.benchTraits || n.benchPredicate) && n.target !== "bench") return false;
   return !(n.basicOnly || n.healOutgoing) || (n.side === "self" && n.target === "active");
 }
 function validFieldRemoval(n: Of<"remove_field_card">) {
@@ -348,6 +361,10 @@ const validated = union
       (n.kind !== "pay_discard_cost" && n.kind !== "pay_lost_zone_cost") ||
       !(n.filter && n.predicate),
     "Cost filter and predicate are mutually exclusive",
+  )
+  .refine(
+    (n) => n.kind !== "evolve_from_deck" || n.target !== "source" || (n.max ?? 1) === 1,
+    "Source evolution may select only one host",
   )
   .refine(valid, "Invalid search limits");
 export const effectNode = boundedTree(node, 32, 65536);

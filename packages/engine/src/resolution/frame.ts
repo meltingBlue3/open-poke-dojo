@@ -68,7 +68,12 @@ export type EffectNode =
       target: "source" | "board";
       count: "all" | "any";
     }
-  | { kind: "discard_opponent_energy"; count?: number | "all"; specialOnly?: boolean }
+  | {
+      kind: "discard_opponent_energy";
+      count?: number | "all";
+      specialOnly?: boolean;
+      destination?: "discard" | "deck_top";
+    }
   | { kind: "discard_top"; side: Side; count: number }
   | {
       kind: "attach_effect_energy";
@@ -86,7 +91,12 @@ export type EffectNode =
   | { kind: "bench_opponent_hand_basics" | "inspect_discard_opponent_supporters" }
   | { kind: "inspect_discard_opponent_hand"; predicate: CardPredicate; max: number }
   | { kind: "lock_attack" }
-  | { kind: "return_pokemon"; excludeVAndGX?: boolean }
+  | {
+      kind: "return_pokemon";
+      excludeVAndGX?: boolean;
+      keepAttachments?: boolean;
+      excludeSourceName?: boolean;
+    }
   | { kind: "prize_swap"; i: number; j: number }
   | { kind: "exchange_prize"; filter: "basic_pokemon" }
   | { kind: "reset_prizes" | "restore_prizes" | "transfer_energy" | "return_opponent" }
@@ -222,7 +232,13 @@ export type EffectNode =
       | { buckets: SearchBucket[]; filter?: never; max?: never; maxHp?: never }
     ))
   | { kind: "evolve_bench"; max: number }
-  | { kind: "evolve_from_deck"; trait: RuleTag }
+  | {
+      kind: "evolve_from_deck";
+      trait?: RuleTag;
+      target?: "board" | "source";
+      max?: number;
+      ignoreTiming?: boolean;
+    }
   | {
       kind: "bench_from_discard";
       name?: string;
@@ -267,6 +283,7 @@ export type EffectNode =
       target: "active" | "bench";
       chooser?: Side;
       benchTraits?: RuleTag[];
+      benchPredicate?: CardPredicate;
       basicOnly?: boolean;
       healOutgoing?: number;
     }

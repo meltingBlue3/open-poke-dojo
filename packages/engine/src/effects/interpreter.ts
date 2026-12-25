@@ -1,3 +1,4 @@
+import { board } from "../state/board.js";
 import type { Decision } from "../state/model.js";
 import type { EffectNode, ResolutionFrame, StepResult } from "../resolution/frame.js";
 import { executingAttack } from "../modifiers/rules.js";
@@ -20,6 +21,16 @@ export { branch } from "./handlers/control.js";
 export function finishAttack(m: Mutation) {
   if (m.s.window !== "A6") {
     m.finishDamage();
+    const s = m.s;
+    const attacker = board(s.players[s.current]).find((e) => e.id === s.progress.strike?.user);
+    const start = s.events.findLastIndex((event) => event.type === "attack");
+    const counters = s.events
+      .slice(start + 1)
+      .reduce(
+        (sum, event) => sum + (event.type === "damage" ? (event.retaliationCounters ?? 0) : 0),
+        0,
+      );
+    if (attacker && counters) m.countersOn(s.current, attacker, counters);
     if ((m.s.progress.damageResponses?.length ?? 0) > 1)
       return m.request({ kind: "damage_response_order" });
   }

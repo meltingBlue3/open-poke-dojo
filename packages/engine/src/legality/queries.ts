@@ -141,7 +141,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
       return false;
     if (
       first?.kind === "evolve_from_deck" &&
-      !hosts.some((host) => evolutionFromDeckEligible(s, seat, host, first))
+      (!p.deck.length || !hosts.some((host) => evolutionFromDeckEligible(s, seat, host, first)))
     )
       return false;
     if (first?.kind === "attach_deck_energy" && !deckEnergyAvailable(s, seat, first)) return false;
@@ -151,7 +151,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
       return false;
     if (
       first?.kind === "switch_active" &&
-      first.benchTraits &&
+      (first.benchTraits || first.benchPredicate) &&
       !s.players[first.side === "self" ? seat : other(seat)].bench.some((host) =>
         benchMatches(s, host, first),
       )
@@ -159,7 +159,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
       return false;
     if (
       first?.kind === "return_pokemon" &&
-      !hosts.some((host) => returnEligible(s, host, first.excludeVAndGX))
+      !hosts.some((host) => returnEligible(s, host, first, source))
     )
       return false;
     if (!entryChoiceAllowed(s, seat, first, source)) return false;
@@ -254,7 +254,15 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
           (!room || !p.discard.some((id) => discardBenchMatch(definition(s, id), first)))
         )
           continue;
-        if (first?.kind === "switch_active" && first.side === "opponent" && !opponent.bench.length)
+        const switchNode =
+          first?.kind === "random_branch" && first.heads.length === 1 && !first.tails.length
+            ? first.heads[0]
+            : first;
+        if (
+          switchNode?.kind === "switch_active" &&
+          switchNode.side === "opponent" &&
+          !opponent.bench.some((host) => benchMatches(s, host, switchNode))
+        )
           continue;
         const energy = spec.requiresEnergy;
         if (

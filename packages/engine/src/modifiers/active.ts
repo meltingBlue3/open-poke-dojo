@@ -29,6 +29,7 @@ export const MODIFIER_KINDS = [
   "cannot_play_item",
   "delayed_knockout",
   "attack_damage_prize",
+  "retaliate_counters",
   "extra_prize",
   "zero_prize",
 ] as const;
@@ -240,3 +241,24 @@ export function attachmentUnits(s: S, e: E, a: AttachmentRecord): Energy[][] {
 }
 export const queryEffectiveEnergyUnits = (s: S, e: E) =>
   e.attachments.flatMap((a) => attachmentUnits(s, e, a));
+
+/** A4 attachment eligibility; A6 uses the reserved witness even after lethal damage. */
+export function queryDamageResponseCards(s: S, e: E) {
+  const energy = suppressed(s, e)
+    ? []
+    : e.attachments.filter(
+        (a) =>
+          a.role === "special_energy" &&
+          definition(s, a.card).energyProfile?.onActiveAttackDamageAttribute ===
+            pokemon(s, e).attribute,
+      );
+  return [...effectiveTools(s, e), ...energy]
+    .filter((a) => definition(s, a.card).onActiveAttackDamage?.length)
+    .map((a) => a.card);
+}
+
+export function damageResponseTarget(s: S, card: CardInstanceId) {
+  return definition(s, card).energyProfile?.onActiveAttackDamageAttribute !== undefined
+    ? s.progress.strike?.user
+    : undefined;
+}

@@ -190,7 +190,7 @@ export const combatBoardHandlers = [
             ? d.cards.map((ref) => Number(ref.split("-").at(-1)))
             : []
       ).sort((a, b) => b - a);
-      for (const index of indices) m.detach(host, index);
+      for (const index of indices) m.detach(host, index, false, n.destination);
       m.complete(result(indices.length));
     },
   }),

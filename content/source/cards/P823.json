@@ -1,0 +1,75 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P823",
+      "printId": 5222,
+      "setCode": "CS1.5C",
+      "collectorNumber": "039/055",
+      "slotText": {
+        "F0857": "在自己的回合，当将这张卡牌从手牌使出并进行进化时，可使用1次。选择自己的1只宝可梦（除「钢铠鸦」外），将该宝可梦，以及放于其身上的所有卡牌，放回手牌。"
+      }
+    },
+    {
+      "gameplayId": "P823",
+      "printId": 5310,
+      "setCode": "CS1.5C",
+      "collectorNumber": "039/055",
+      "slotText": {
+        "F0857": "在自己的回合，当将这张卡牌从手牌使出并进行进化时，可使用1次。选择自己的1只宝可梦（除「钢铠鸦」外），将该宝可梦，以及放于其身上的所有卡牌，放回手牌。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P823",
+        "definitionId": "P823.v1",
+        "name": "钢铠鸦",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage2",
+        "hp": 160,
+        "attribute": 11,
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 2,
+        "abilities": [
+          {
+            "id": "F0857",
+            "name": "飞翔出租车",
+            "activation": {
+              "trigger": "hand_evolution",
+              "effect": [
+                {
+                  "kind": "optional",
+                  "nodes": [
+                    {
+                      "kind": "return_pokemon",
+                      "keepAttachments": true,
+                      "excludeSourceName": true
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D0619",
+            "name": "爆破疾风",
+            "cost": [11, 11, 11],
+            "damage": 120
+          }
+        ],
+        "evolvesFrom": "蓝鸦"
+      }
+    }
+  ]
+}

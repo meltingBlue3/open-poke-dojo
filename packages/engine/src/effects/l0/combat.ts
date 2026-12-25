@@ -4,6 +4,8 @@ import { isBasic, other, type SeatId } from "../../domain/content.js";
 import type { CardInstanceId } from "../../domain/identity.js";
 import type { MatchState, InPlayEntityRecord } from "../../state/model.js";
 import { definition, pokemon, board, top, remainingHP } from "../../state/queries.js";
+import { queryDamageResponseCards, damageResponseTarget } from "../../modifiers/active.js";
+import { retaliationWitness } from "../../events/facts.js";
 import type { DamageCalculationTrace } from "../../damage/pipeline.js";
 import { healthy, applyCondition, type ConditionSpec } from "../../conditions/index.js";
 import {
@@ -79,6 +81,7 @@ export abstract class CombatMutation extends AttachmentMutation {
         maxHP: queryEffectiveMaxHP(this.s, e),
         trace,
         ...(responses.length ? { responseTools: responses } : {}),
+        ...retaliationWitness(this.s, seat, e),
         remaining: remainingHP(this.s, e),
       });
   }
@@ -86,10 +89,11 @@ export abstract class CombatMutation extends AttachmentMutation {
   private reserveDamageResponses(seat: SeatId, damage: number, e: InPlayEntityRecord) {
     const s = this.s;
     if (seat === s.current || damage <= 0 || e !== s.players[seat].active) return [];
-    const responses = effectiveTools(s, e).flatMap((tool) =>
-      definition(s, tool.card).onActiveAttackDamage?.length ? [tool.card] : [],
-    );
-    if (responses.length) (s.progress.damageResponses ??= []).push(...responses);
+    const responses = queryDamageResponseCards(s, e);
+    if (responses.length)
+      (s.progress.damageResponses ??= []).push(
+        ...responses.filter((card) => !s.progress.damageResponses?.includes(card)),
+      );
     return responses;
   }
 
@@ -103,11 +107,12 @@ export abstract class CombatMutation extends AttachmentMutation {
     const card = s.progress.damageResponses?.shift();
     if (!s.progress.damageResponses?.length) delete s.progress.damageResponses;
     if (!card) return false;
+    const d = definition(s, card);
     this.pushFrame(
-      definition(s, card).onActiveAttackDamage!,
+      d.onActiveAttackDamage!,
       [card],
       "A7",
-      undefined,
+      damageResponseTarget(s, card),
       undefined,
       other(s.current),
     );

@@ -13,6 +13,7 @@ import type { EnergyAttributeCode } from "../domain/identity.js";
 import { protectedTarget, handPlayLocked } from "../modifiers/rules.js";
 import { canAttachEnergy } from "../modifiers/index.js";
 import type { EffectNode } from "../resolution/frame.js";
+import { matchesCardPredicate } from "../domain/predicate.js";
 import type { CardFilter } from "../resolution/frame.js";
 
 // Search reads the printed category in the source zone, never a possible in-play role.
@@ -83,7 +84,8 @@ export function opponentEnergyIndices(
   step: Extract<EffectNode, { kind: "discard_opponent_energy" }>,
 ) {
   const host = s.players[other(seat)].active;
-  if (!host || attackEffectProtected(s, host)) return [];
+  if (!host || ((s.window === "A4" || s.window === "A5") && attackEffectProtected(s, host)))
+    return [];
   return host.attachments.flatMap((a, i) =>
     a.role === "special_energy" || (!step.specialOnly && a.role === "basic_energy") ? [i] : [],
   );
@@ -212,16 +214,17 @@ export function evolutionFromDeckEligible(
   n: Extract<EffectNode, { kind: "evolve_from_deck" }>,
 ) {
   return (
-    s.players[seat].personalTurns > 1 &&
-    host.evolutionEligibleTurn < s.turn &&
-    host.enteredPlayTurn < s.turn &&
-    host.lastEvolvedTurn !== s.turn &&
+    (n.ignoreTiming ||
+      (s.players[seat].personalTurns > 1 &&
+        host.evolutionEligibleTurn < s.turn &&
+        host.enteredPlayTurn < s.turn &&
+        host.lastEvolvedTurn !== s.turn)) &&
     Object.values(s.config.content.definitions).some(
       (d) =>
         d.category === "pokemon" &&
         !d.basic &&
         d.evolvesFrom === pokemon(s, host).name &&
-        d.ruleTags?.includes(n.trait),
+        (!n.trait || d.ruleTags?.includes(n.trait)),
     )
   );
 }
@@ -243,14 +246,16 @@ export function discardBenchMatch(
 export function returnEligible(
   s: MatchState,
   entity: ReturnType<typeof board>[number],
-  excludeVAndGX?: boolean,
+  n: Extract<EffectNode, { kind: "return_pokemon" }>,
+  source?: CardInstanceId,
 ) {
   return (
-    !excludeVAndGX ||
-    !pokemon(s, entity).ruleTags?.some(
-      (tag) =>
-        tag === "V" || tag === "VMAX" || tag === "VSTAR" || tag === "V-UNION" || tag === "GX",
-    )
+    (!n.excludeSourceName || !source || pokemon(s, entity).name !== definition(s, source).name) &&
+    (!n.excludeVAndGX ||
+      !pokemon(s, entity).ruleTags?.some(
+        (tag) =>
+          tag === "V" || tag === "VMAX" || tag === "VSTAR" || tag === "V-UNION" || tag === "GX",
+      ))
   );
 }
 export function benchMatches(
@@ -259,7 +264,9 @@ export function benchMatches(
   n: Extract<EffectNode, { kind: "switch_active" }>,
 ) {
   return (
-    !n.benchTraits || !!pokemon(s, entity).ruleTags?.some((tag) => n.benchTraits!.includes(tag))
+    (!n.benchTraits ||
+      !!pokemon(s, entity).ruleTags?.some((tag) => n.benchTraits!.includes(tag))) &&
+    (!n.benchPredicate || matchesCardPredicate(pokemon(s, entity), n.benchPredicate, entity))
   );
 }
 /** Current attachment role and the underlying printed Basic Energy must both match. */

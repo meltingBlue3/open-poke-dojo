@@ -449,7 +449,9 @@ export function checkInvariants(s: MatchState) {
       check(
         "I11",
         natural(p.epoch) &&
-          p.deckEpoch === s.random.records.filter((r) => r.purpose === "shuffle-" + a).length &&
+          p.deckEpoch ===
+            s.random.records.filter((r) => r.purpose === "shuffle-" + a).length +
+              events.filter((e) => e.type === "attachmentDeckTop" && e.seat === a).length &&
           p.epoch ===
             events.filter(
               (e) =>

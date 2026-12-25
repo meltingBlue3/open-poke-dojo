@@ -1,12 +1,21 @@
-import type { MatchState } from "../../state/model.js";
 import { queryEffectiveBenchLimit } from "../../modifiers/index.js";
-import { other, type SeatId } from "../../domain/content.js";
+import { other } from "../../domain/content.js";
 import { matchesBoardCondition } from "../../domain/expr.js";
-import { additionalDiscardChoices, fieldCards } from "../../choices/filters.js";
+import {
+  additionalDiscardChoices,
+  fieldCards,
+  opponentEnergyIndices,
+  returnEligible,
+} from "../../choices/filters.js";
 import { availableChoiceBranches } from "../../choices/branch-availability.js";
 import { board } from "../../state/queries.js";
 import { has } from "../../modifiers/rules.js";
-import { defineHandler, type NodeOf, type EffectExecContext } from "./types.js";
+import {
+  defineHandler,
+  type NodeOf,
+  type EffectExecContext,
+  type EffectPromptContext,
+} from "./types.js";
 import { indices, owner } from "./shared.js";
 import type { Mutation } from "../mutate.js";
 
@@ -20,12 +29,21 @@ export function branch(m: Mutation) {
 function executeSequence({ child }: EffectExecContext, n: NodeOf<"sequence" | "batch">) {
   child(n.nodes, n.iterationTarget, n.remainingIterationTargets);
 }
-function hasNoFieldTarget(s: MatchState, n: NodeOf<"optional">, seat: SeatId) {
-  return (
-    n.nodes.length === 1 &&
-    n.nodes[0]?.kind === "remove_field_card" &&
-    !fieldCards(s, n.nodes[0], seat).length
-  );
+function hasNoFieldTarget({ s, seat, frame }: EffectPromptContext, n: NodeOf<"optional">) {
+  if (n.nodes.length !== 1) return false;
+  const first = n.nodes[0];
+  switch (first?.kind) {
+    case "discard_opponent_energy":
+      return !opponentEnergyIndices(s, seat, first).length;
+    case "remove_field_card":
+      return !fieldCards(s, first, seat).length;
+    case "return_pokemon":
+      return !board(s.players[seat]).some((host) =>
+        returnEligible(s, host, first, frame.sourceCards[0]),
+      );
+    default:
+      return false;
+  }
 }
 function optionalReason(n: NodeOf<"optional">) {
   return n.nodes.some((x) => x.kind === "bench_opponent_hand_basics")
@@ -103,8 +121,10 @@ export const controlHandlers = [
     },
   }),
   defineHandler("optional", {
-    prompt({ s, seat, base }, n) {
+    prompt(ctx, n) {
+      const { s, seat, base } = ctx;
       const p = s.players[seat];
+      if (hasNoFieldTarget(ctx, n)) return null;
       if (
         n.nodes[0]?.kind === "bench_opponent_hand_basics" &&
         (!s.players[other(seat)].hand.length ||
@@ -130,7 +150,6 @@ export const controlHandlers = [
           reason: "optional_named_ability",
         };
       }
-      if (hasNoFieldTarget(s, n, seat)) return null;
       return {
         ...base,
         kind: "choose_option",

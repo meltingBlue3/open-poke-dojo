@@ -1,0 +1,85 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y583",
+      "printId": 5214,
+      "setCode": "CS1.5C",
+      "collectorNumber": "031/055",
+      "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E4413": "在下一个对手的回合，当这只宝可梦受到招式的伤害时，将12个伤害指示物放置于使用了招式的宝可梦身上。",
+        "F0842": "这只宝可梦身上每附有1个【钢】能量，这只宝可梦的最大HP就会增加「20」点。"
+      }
+    },
+    {
+      "gameplayId": "Y583",
+      "printId": 5261,
+      "setCode": "CS1.5C",
+      "collectorNumber": "078/055",
+      "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E4413": "在下一个对手的回合，当这只宝可梦受到招式的伤害时，将12个伤害指示物放置于使用了招式的宝可梦身上。",
+        "F0842": "这只宝可梦身上每附有1个【钢】能量，这只宝可梦的最大HP就会增加「20」点。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y583",
+        "definitionId": "Y583.v1",
+        "name": "伽勒尔 泥巴鱼V",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 200,
+        "attribute": 8,
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 1,
+          "amount": 30
+        },
+        "retreat": 4,
+        "abilities": [
+          {
+            "id": "F0842",
+            "name": "金属皮肤",
+            "staticModifiers": [
+              {
+                "kind": "max_hp",
+                "scope": "self",
+                "delta": 20,
+                "perAttachedEnergy": 8
+              }
+            ]
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E4413",
+            "name": "陷阱撕咬",
+            "cost": [11, 11],
+            "damage": 60,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "retaliate_counters",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 12
+                }
+              }
+            ]
+          }
+        ],
+        "ruleTags": ["V"],
+        "prizes": 2
+      }
+    }
+  ]
+}

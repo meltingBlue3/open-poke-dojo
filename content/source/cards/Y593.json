@@ -1,0 +1,54 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y593",
+      "printId": 5233,
+      "setCode": "CS1.5C",
+      "collectorNumber": "050/055",
+      "text": "选择自己场上最多2只宝可梦，从自己的牌库中选择从该宝可梦进化而来的进化卡各1张，各放于其身上进行进化。并重洗牌库。（对自己最初回合以及刚放出的宝可梦无法使用。）"
+    },
+    {
+      "gameplayId": "Y593",
+      "printId": 5265,
+      "setCode": "CS1.5C",
+      "collectorNumber": "082/055",
+      "text": "选择自己场上最多2只宝可梦，从自己的牌库中选择从该宝可梦进化而来的进化卡各1张，各放于其身上进行进化。并重洗牌库。（对自己最初回合以及刚放出的宝可梦无法使用。）"
+    },
+    {
+      "gameplayId": "Y593",
+      "printId": 5273,
+      "setCode": "CS1.5C",
+      "collectorNumber": "090/055",
+      "text": "选择自己场上最多2只宝可梦，从自己的牌库中选择从该宝可梦进化而来的进化卡各1张，各放于其身上进行进化。并重洗牌库。（对自己最初回合以及刚放出的宝可梦无法使用。）"
+    },
+    {
+      "gameplayId": "Y593",
+      "printId": 5319,
+      "setCode": "CS1.5C",
+      "collectorNumber": "050/055",
+      "text": "选择自己场上最多2只宝可梦，从自己的牌库中选择从该宝可梦进化而来的进化卡各1张，各放于其身上进行进化。并重洗牌库。（对自己最初回合以及刚放出的宝可梦无法使用。）"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y593",
+        "definitionId": "T0189",
+        "name": "宝可梦培育家的培训",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "evolve_from_deck",
+            "target": "board",
+            "max": 2
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
+      }
+    }
+  ]
+}

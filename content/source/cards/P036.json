@@ -1,0 +1,72 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P036",
+      "printId": 5204,
+      "setCode": "CS1.5C",
+      "collectorNumber": "021/055",
+      "slotText": {
+        "F0828": "在自己的回合，当将这张卡牌从手牌使出并进行进化时，可使用1次。选择附着于对手战斗宝可梦身上的1个能量，放回对手的牌库上方。"
+      }
+    },
+    {
+      "gameplayId": "P036",
+      "printId": 5295,
+      "setCode": "CS1.5C",
+      "collectorNumber": "021/055",
+      "slotText": {
+        "F0828": "在自己的回合，当将这张卡牌从手牌使出并进行进化时，可使用1次。选择附着于对手战斗宝可梦身上的1个能量，放回对手的牌库上方。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P036",
+        "definitionId": "P036.v1",
+        "name": "皮可西",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage1",
+        "hp": 110,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 8,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [
+          {
+            "id": "F0828",
+            "name": "诙谐",
+            "activation": {
+              "trigger": "hand_evolution",
+              "effect": [
+                {
+                  "kind": "optional",
+                  "nodes": [
+                    {
+                      "kind": "discard_opponent_energy",
+                      "count": 1,
+                      "destination": "deck_top"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D0613",
+            "name": "月亮踢",
+            "cost": [5, 11],
+            "damage": 60
+          }
+        ],
+        "evolvesFrom": "皮皮"
+      }
+    }
+  ]
+}

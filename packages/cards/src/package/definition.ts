@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   STADIUM_RULES,
+  costFree,
   CONDITION_KINDS,
   POKEMON_STAGES,
   TRAINER_REQUIREMENTS,
@@ -44,7 +45,15 @@ const base = {
       hpBonusAttribute: energy.optional(),
       damageOutAttribute: energy.optional(),
       damageOutActiveOnly: flag,
+      onHandAttach: z
+        .strictObject({
+          hostAttribute: energy.optional(),
+          effect: effects(1).refine((nodes) => nodes.every(costFree)),
+        })
+        .optional(),
+      onActiveAttackDamageAttribute: energy.optional(),
     })
+    .refine((profile) => !(profile.text === "capture" && profile.onHandAttach))
     .optional(),
   asAttachment: z.enum(["special_energy", "pokemon_tool"]).optional(),
   hostName: name.optional(),
@@ -129,6 +138,15 @@ export const definition = z
     (card) =>
       !card.onActiveAttackDamage ||
       (card.category === "trainer" && card.subtype === "pokemon_tool") ||
-      card.asAttachment === "pokemon_tool",
-    "Attack damage response requires a Pokemon Tool",
+      card.asAttachment === "pokemon_tool" ||
+      (card.category === "energy" &&
+        !card.basic &&
+        card.energyProfile?.onActiveAttackDamageAttribute !== undefined),
+    "Attack damage response requires a Pokemon Tool or matching special Energy",
+  )
+  .refine(
+    (card) =>
+      card.energyProfile?.onActiveAttackDamageAttribute === undefined ||
+      (card.category === "energy" && !card.basic && !!card.onActiveAttackDamage?.length),
+    "Energy damage response requires special Energy and effects",
   ) as unknown as z.ZodType<CardDefinition>;

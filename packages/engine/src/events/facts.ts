@@ -1,5 +1,6 @@
+import { delta } from "../modifiers/active.js";
 import type { Trigger } from "../triggers/queue.js";
-import type { MatchState } from "../state/model.js";
+import type { MatchState, InPlayEntityRecord } from "../state/model.js";
 import type { SeatId } from "../domain/content.js";
 import type { CardInstanceId, InPlayEntityId } from "../domain/identity.js";
 import type { Window, MatchResult } from "../state/model.js";
@@ -68,7 +69,7 @@ export type RuleEvent =
       grantAttachmentId?: string;
       powerKind: "vstar" | "gx";
     }
-  | { type: "returned" | "handPlayed"; seat: SeatId; card: CardInstanceId }
+  | { type: "returned" | "handPlayed" | "attachmentDeckTop"; seat: SeatId; card: CardInstanceId }
   | { type: "checkup"; step: number; unawakened: InPlayEntityId[] }
   | Trigger
   | { type: "prizeCapped"; seat: SeatId; knockoutId: number }
@@ -140,10 +141,16 @@ export type RuleEvent =
       lethal: boolean;
       maxHP: number;
       trace: DamageCalculationTrace;
-      /** Internal A4 witness for attached, effective Tools eligible to respond in A6. */
+      /** Internal A4 witness for effective attachments eligible to respond in A6. */
       responseTools?: CardInstanceId[];
+      retaliationCounters?: number;
       remaining: number;
     }
   | { type: "prize"; knockoutId: number; seat: SeatId; slot: number; card: CardInstanceId }
   | { type: "victory"; facts: VictoryFacts }
   | { type: "result"; result: MatchResult };
+
+export function retaliationWitness(s: MatchState, seat: SeatId, e: InPlayEntityRecord) {
+  const count = seat !== s.current ? delta(s, e, "retaliate_counters") : 0;
+  return count > 0 ? { retaliationCounters: count } : {};
+}

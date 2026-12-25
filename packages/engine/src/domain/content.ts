@@ -151,6 +151,8 @@ export type CardDefinition = GameplayCard & {
     hpBonusAttribute?: Energy;
     damageOutAttribute?: Energy;
     damageOutActiveOnly?: boolean;
+    onHandAttach?: { hostAttribute?: Energy; effect: EffectNode[] };
+    onActiveAttackDamageAttribute?: Energy;
   };
   asAttachment?: "special_energy" | "pokemon_tool";
   hostName?: string;
@@ -314,41 +316,68 @@ export const isBasic = (d: CardDefinition) =>
   d.category === "pokemon" && d.basic && (!d.stage || d.stage === "basic");
 export const canBenchBasic = (d: CardDefinition) =>
   isBasic(d) && d.setup !== "ban" && d.setup !== "optional";
+function validEnergyEffects(d: CardDefinition) {
+  const profile = d.energyProfile;
+  const spec = profile?.onHandAttach;
+  if (d.category === "energy" && !d.provides?.length && !profile?.units.length) return false;
+  if (spec && (profile?.text === "capture" || !spec.effect.length || !spec.effect.every(costFree)))
+    return false;
+  return validDamageResponse(d);
+}
+function validDamageResponse(d: CardDefinition) {
+  const special = d.energyProfile?.onActiveAttackDamageAttribute !== undefined;
+  const effects = d.onActiveAttackDamage;
+  if (!effects) return !special;
+  if (!effects.length || !effects.every(costFree)) return false;
+  if (special) return d.category === "energy" && !d.basic;
+  return (
+    (d.category === "trainer" && d.subtype === "pokemon_tool") || d.asAttachment === "pokemon_tool"
+  );
+}
+
+function validCardEffects(d: CardDefinition) {
+  if (!validEnergyEffects(d)) return false;
+  const abilities = d.category === "pokemon" ? d.abilities : d.asPokemon?.abilities;
+  if (abilities?.some((a) => !validActivation(a)) || (d.grant && !validActivation(d.grant)))
+    return false;
+  if (d.category === "trainer") return validCosts(d.effect);
+  if (d.category !== "pokemon") return true;
+  return (
+    !!attackSlots(d) &&
+    d.attacks.every((a) =>
+      [a.a5Effect, a.preDamageEffect, a.extraEnergyEffect?.effect].every(
+        (nodes) => !nodes || nodes.every(costFree),
+      ),
+    )
+  );
+}
 export function validateDeck(deck: number[], c: MatchContentBundle, r: MatchRuleset) {
   if (deck.length !== r.deckSize) return false;
-  let radiant = 0,
-    ace = 0;
-  const counts = new Map<string, number>();
-  for (const id of deck) {
-    if (!Number.isSafeInteger(id) || c.prints[id]?.printId !== id) return false;
+  const definitions = deck.flatMap((id) => {
+    const p = c.prints[id];
+    if (
+      !Number.isSafeInteger(id) ||
+      p?.printId !== id ||
+      (r.format && !p.formats?.includes(r.format))
+    )
+      return [];
     const d = lookup(c, id);
-    if (!d || d.gameplayId !== c.prints[id]!.gameplayId) return false;
-    if (r.format && !c.prints[id]!.formats?.includes(r.format)) return false;
-    if (d.ruleTags?.includes("radiant") && ++radiant > 1) return false;
-    if (d.ruleTags?.includes("ace_spec") && ++ace > 1) return false;
-    if (d.category === "energy" && !d.provides?.length && !d.energyProfile?.units.length)
-      return false;
-    const abilities = d.category === "pokemon" ? d.abilities : d.asPokemon?.abilities;
-    if (abilities?.some((a) => !validActivation(a)) || (d.grant && !validActivation(d.grant)))
-      return false;
+    return d?.gameplayId === p.gameplayId && validCardEffects(d) ? [d] : [];
+  });
+  if (definitions.length !== deck.length) return false;
+  if (
+    (["radiant", "ace_spec"] as const).some(
+      (tag) => definitions.filter((d) => d.ruleTags?.includes(tag)).length > 1,
+    )
+  )
+    return false;
+  const counts = new Map<string, number>();
+  for (const d of definitions) {
     if (d.category !== "energy" || !d.basic || d.ruleTags?.includes("prism_star")) {
-      if (
-        d.category === "pokemon"
-          ? !attackSlots(d) ||
-            d.attacks.some((a) =>
-              [
-                ...(a.a5Effect ?? []),
-                ...(a.preDamageEffect ?? []),
-                ...(a.extraEnergyEffect?.effect ?? []),
-              ].some((node) => !costFree(node)),
-            )
-          : d.category === "trainer" && !validCosts(d.effect)
-      )
-        return false;
       const count = (counts.get(d.name) ?? 0) + 1;
       if (count > (d.ruleTags?.includes("prism_star") ? 1 : r.copyLimit)) return false;
       counts.set(d.name, count);
     }
   }
-  return deck.some((id) => isBasic(lookup(c, id)) && !lookup(c, id).setup);
+  return definitions.some((d) => isBasic(d) && !d.setup);
 }

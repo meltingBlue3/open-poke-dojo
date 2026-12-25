@@ -37,25 +37,14 @@ export function afterEffect(m: Mutation) {
   m.effectCheckpoint();
   checkpoint(m);
 }
-export function resume(m: Mutation, answers: Partial<Record<SeatId, Decision>> = {}) {
+function resumeAttack(m: Mutation, t: Task, d: Decision | undefined, seat: SeatId, i: number) {
   const s = m.s,
-    t = m.takeTask(),
-    seat = s.stack.at(-1)?.controller ?? s.current,
-    p = s.players[seat],
     opp = other(seat);
-  const d = answers.A ?? answers.B,
-    i = d?.kind === "resolve" ? d.index : 0;
   switch (t.kind) {
     case "damage_response_order":
       if (d?.kind !== "choose_order") throw Error("missing response order");
       m.orderDamageResponses(d.order);
       return finishAttack(m);
-    case "designation":
-      m.designate(i);
-      break;
-    case "discard_energy":
-      m.detach(p.active!, energyIndices(s)[i]!);
-      break;
     case "second":
       if (!i) return endTurn(m);
       return attack(m, t.moves[i - 1]!);
@@ -74,22 +63,14 @@ export function resume(m: Mutation, answers: Partial<Record<SeatId, Decision>> =
       return hit(m, t.move, t.base, [...(t.chosen ?? []), Number(d.target.split("-").at(-1))]);
     case "damage":
       return hit(m, t.move);
-    case "checkup":
-      if (!m.checkup(t)) checkpoint(m);
-      return;
-    case "survive": {
-      const e = board(s.players[t.seat]).find((x) => x.id === t.target)!;
-      m.detach(
-        e,
-        e.attachments.findIndex((a) => a.id === t.tool),
-      );
-      return checkpoint(m);
-    }
-    case "confusion":
-      m.closeChain();
-      m.counters(seat, t.count);
-      m.window("A7");
-      return checkpoint(m);
+    default:
+      return resumeFrame(m);
+  }
+}
+function resumeEffect(m: Mutation, t: Task, d: Decision | undefined, seat: SeatId, i: number) {
+  const s = m.s,
+    p = s.players[seat];
+  switch (t.kind) {
     case "embrace": {
       const e = board(p).find((x) => x.id === t.target)!;
       m.countersOn(seat, e, t.count);
@@ -111,6 +92,43 @@ export function resume(m: Mutation, answers: Partial<Record<SeatId, Decision>> =
     case "dream":
       if (!m.prizeWindow(i, t.kind === "dream")) settle(m);
       return;
+    case "loan":
+    case "effect":
+      return resolve(m);
+    default:
+      return resumeAttack(m, t, d, seat, i);
+  }
+}
+export function resume(m: Mutation, answers: Partial<Record<SeatId, Decision>> = {}) {
+  const s = m.s,
+    t = m.takeTask(),
+    seat = s.stack.at(-1)?.controller ?? s.current,
+    p = s.players[seat];
+  const d = answers.A ?? answers.B,
+    i = d?.kind === "resolve" ? d.index : 0;
+  switch (t.kind) {
+    case "designation":
+      m.designate(i);
+      break;
+    case "discard_energy":
+      m.detach(p.active!, energyIndices(s)[i]!);
+      break;
+    case "checkup":
+      if (!m.checkup(t)) checkpoint(m);
+      return;
+    case "survive": {
+      const e = board(s.players[t.seat]).find((x) => x.id === t.target)!;
+      m.detach(
+        e,
+        e.attachments.findIndex((a) => a.id === t.tool),
+      );
+      return checkpoint(m);
+    }
+    case "confusion":
+      m.closeChain();
+      m.counters(seat, t.count);
+      m.window("A7");
+      return checkpoint(m);
     case "rps":
       if (resumeRps(m, t, answers, seat)) return;
       break;
@@ -120,10 +138,13 @@ export function resume(m: Mutation, answers: Partial<Record<SeatId, Decision>> =
     case "coins":
       if (!m.coins()) return;
       break;
-    case "loan":
-    case "effect":
-      return resolve(m);
+    default:
+      return resumeEffect(m, t, d, seat, i);
   }
+  resumeFrame(m);
+}
+function resumeFrame(m: Mutation) {
+  const s = m.s;
   if (s.progress.failureMove) return afterCoin(m, s.progress.failureMove);
   const f = s.stack.at(-1);
   if (f?.nodes[f.stepIndex]?.kind === "random_branch") {

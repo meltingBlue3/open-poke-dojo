@@ -23,25 +23,33 @@ import type { Mutation } from "../effects/mutate.js";
 import { board, pokemon, top } from "../state/queries.js";
 import { calculateDamage, type DamageCalculationTrace } from "../damage/pipeline.js";
 import { resolve, finishAttack } from "../effects/interpreter.js";
+function failsDeclaration(m: Mutation, e: InPlayEntityRecord, move: AttackSlotDefinition) {
+  const s = m.s,
+    x = e.conditions.exclusive;
+  const failed = move.externalCheck && !m.flip("external");
+  if (failed || (x?.kind === "confusion" && !m.flip("confusion"))) {
+    if (!failed && x?.kind === "confusion") {
+      if (s.config.rules.granular) {
+        m.pause({ kind: "confusion", target: e.id, count: x.selfDamageCounters });
+        return true;
+      }
+      m.counters(s.current, x.selfDamageCounters);
+    }
+    m.closeChain();
+    m.window("A7");
+    checkpoint(m);
+    return true;
+  }
+  return false;
+}
 export function attack(m: Mutation, id: string) {
   const s = m.s;
   m.window("A1");
   m.window("A2");
   const e = s.players[s.current].active!,
-    move = attacks(s, e).find((a) => a.id === id),
-    x = e.conditions.exclusive;
+    move = attacks(s, e).find((a) => a.id === id);
   if (!move) throw Error("invalid attack slot");
-  const failed = move.externalCheck && !m.flip("external");
-  if (failed || (x?.kind === "confusion" && !m.flip("confusion"))) {
-    if (!failed && x?.kind === "confusion") {
-      if (s.config.rules.granular)
-        return m.pause({ kind: "confusion", target: e.id, count: x.selfDamageCounters });
-      m.counters(s.current, x.selfDamageCounters);
-    }
-    m.closeChain();
-    m.window("A7");
-    return checkpoint(m);
-  }
+  if (failsDeclaration(m, e, move)) return;
   m.strike(!!move.grant);
   m.attack(id, move.grant?.card ?? top(e));
   if (move.borrowed) m.copyAttack(move.borrowed.source, move.borrowed.slot);
@@ -156,61 +164,69 @@ export function hit(
       ...(base === undefined ? {} : { base }),
       ...(chosen.length ? { chosen } : {}),
     });
-  const batch: { seat: SeatId; trace: DamageCalculationTrace; receiver: InPlayEntityRecord }[] = [];
-  const plan = (seat: SeatId, slot: number, damage: number) => {
-    const receiver = board(s.players[seat])[slot]!;
-    const bench = receiver !== s.players[seat].active;
-    const user = pokemon(s, e),
-      defender = pokemon(s, receiver);
-    const weakness = queryEffectiveWeakness(s, receiver);
-    const pierces = move.ignoreDefenderEffects && !bench && seat === target;
-    const blocked =
-      !pierces &&
-      (protectedTarget(s, receiver) ||
-        values(s, seat, "prevent_attack_damage", receiver).length > 0 ||
-        (bench && defender.ruleTags?.includes("tera")) ||
-        (bench && seat === target && field(s, seat, "protect_bench_damage")) ||
-        (receiver.protections?.preventAttackDamage ?? defender.protections?.preventAttackDamage));
-    batch.push({
-      seat,
-      trace: calculateDamage({
-        base: damage,
-        ...queryAttackDamageModifiers(s, e, receiver),
-        ...(pierces ? { defender: 0 } : {}),
-        ...(bench ? { bench: true } : {}),
-        ...(blocked ? { prevented: true } : {}),
-        ...(seat === target && !move.ignoreWeakness && weakness?.attribute === user.attribute
-          ? { weakness: weakness.factor }
-          : {}),
-        ...(seat === target &&
-        !move.ignoreResistance &&
-        defender.resistance?.attribute === user.attribute
-          ? { resistance: defender.resistance.amount }
-          : {}),
-      }),
-      receiver,
-    });
-  };
-  const damage = base ?? attackBaseDamage(s, e, move, declared);
-  if (move.damageTarget) for (const slot of chosen) plan(target, slot, damage);
-  else plan(target, 0, damage);
-  if (benchDamage) for (const slot of chosen) plan(target, slot, benchDamage);
-  if (move.selfBenchDamage)
-    for (const i of s.players[s.current].bench.keys()) plan(s.current, i + 1, move.selfBenchDamage);
-  if (move.selfDamage) plan(s.current, 0, move.selfDamage);
-  for (const { seat, trace, receiver } of batch)
-    m.damage(
-      seat,
-      trace,
-      receiver,
+  const applyDamage = () => {
+    const batch: { seat: SeatId; trace: DamageCalculationTrace; receiver: InPlayEntityRecord }[] =
+      [];
+    const plan = (seat: SeatId, slot: number, damage: number) => {
+      const receiver = board(s.players[seat])[slot]!;
+      const bench = receiver !== s.players[seat].active;
+      const user = pokemon(s, e),
+        defender = pokemon(s, receiver);
+      const weakness = queryEffectiveWeakness(s, receiver);
+      const pierces = move.ignoreDefenderEffects && !bench && seat === target;
+      const blocks = () =>
+        !pierces &&
+        (protectedTarget(s, receiver) ||
+          values(s, seat, "prevent_attack_damage", receiver).length > 0 ||
+          (bench && defender.ruleTags?.includes("tera")) ||
+          (bench && seat === target && field(s, seat, "protect_bench_damage")) ||
+          (receiver.protections?.preventAttackDamage ?? defender.protections?.preventAttackDamage));
+      const blocked = blocks();
+      batch.push({
+        seat,
+        trace: calculateDamage({
+          base: damage,
+          ...queryAttackDamageModifiers(s, e, receiver),
+          ...(pierces ? { defender: 0 } : {}),
+          ...(bench ? { bench: true } : {}),
+          ...(blocked ? { prevented: true } : {}),
+          ...(seat === target && !move.ignoreWeakness && weakness?.attribute === user.attribute
+            ? { weakness: weakness.factor }
+            : {}),
+          ...(seat === target &&
+          !move.ignoreResistance &&
+          defender.resistance?.attribute === user.attribute
+            ? { resistance: defender.resistance.amount }
+            : {}),
+        }),
+        receiver,
+      });
+    };
+    const damage = base ?? attackBaseDamage(s, e, move, declared);
+    if (move.damageTarget) for (const slot of chosen) plan(target, slot, damage);
+    else plan(target, 0, damage);
+    if (benchDamage) for (const slot of chosen) plan(target, slot, benchDamage);
+    if (move.selfBenchDamage)
+      for (const i of s.players[s.current].bench.keys())
+        plan(s.current, i + 1, move.selfBenchDamage);
+    if (move.selfDamage) plan(s.current, 0, move.selfDamage);
+    const prizeBonus = (receiver: InPlayEntityRecord) =>
       move.extraPrizeOnKnockout ??
-        (move.extraPrizeOnTraitKnockout?.traits.some((t) =>
-          pokemon(s, receiver).ruleTags?.includes(t),
-        )
-          ? move.extraPrizeOnTraitKnockout.count
-          : move.extraPrizeOnBasicKnockout),
-      !move.extraPrizeOnKnockout && !move.extraPrizeOnTraitKnockout,
-    );
+      (move.extraPrizeOnTraitKnockout?.traits.some((t) =>
+        pokemon(s, receiver).ruleTags?.includes(t),
+      )
+        ? move.extraPrizeOnTraitKnockout.count
+        : move.extraPrizeOnBasicKnockout);
+    for (const { seat, trace, receiver } of batch)
+      m.damage(
+        seat,
+        trace,
+        receiver,
+        prizeBonus(receiver),
+        !move.extraPrizeOnKnockout && !move.extraPrizeOnTraitKnockout,
+      );
+  };
+  applyDamage();
   m.window("A5");
   if (lostEnergy?.length) m.removeBoardEnergy(lostEnergy, true);
 

@@ -51,3 +51,30 @@ test("G17 declares a Tool response using existing opponent hand discard", () => 
     }).success,
   ).toBe(false);
 });
+
+const responseEnergy = {
+  gameplayId: "response",
+  definitionId: "response.v1",
+  name: "Response",
+  category: "energy",
+  basic: false,
+  energyProfile: { units: [[5]], onActiveAttackDamageAttribute: 5 },
+  onActiveAttackDamage: [{ kind: "place_counter", count: 2 }],
+};
+test("special Energy attack response profile is attribute-gated with a nonempty response", () => {
+  expect(definition.parse(responseEnergy)).toEqual(responseEnergy);
+  expect(definition.safeParse({ ...responseEnergy, basic: true }).success).toBe(false);
+  expect(definition.safeParse({ ...responseEnergy, onActiveAttackDamage: [] }).success).toBe(false);
+  expect(definition.safeParse({ ...responseEnergy, energyProfile: { units: [[5]] } }).success).toBe(
+    false,
+  );
+  expect(definition.safeParse({ ...responseEnergy, onActiveAttackDamage: undefined }).success).toBe(
+    false,
+  );
+  expect(
+    definition.safeParse({
+      ...responseEnergy,
+      energyProfile: { units: [[5]], onActiveAttackDamageAttribute: 999 },
+    }).success,
+  ).toBe(false);
+});
