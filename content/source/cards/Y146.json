@@ -6,6 +6,13 @@
       "setCode": "CSV10C",
       "collectorNumber": "191/222",
       "text": "选择自己弃牌区中最多5张基本能量，在给对手看过之后放回牌库并重洗牌库。"
+    },
+    {
+      "gameplayId": "Y146",
+      "printId": 13116,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "107/177",
+      "text": "选择自己弃牌区中最多5张基本能量，在给对手看过之后，放回牌库并重洗牌库。"
     }
   ],
   "revisions": [

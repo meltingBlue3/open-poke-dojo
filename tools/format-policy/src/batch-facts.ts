@@ -114,6 +114,48 @@ export function catalogCoverage(source: ConfirmedSource, db: string) {
   };
 }
 
+type Scope = z.infer<typeof scopeSchema>;
+
+// Join the reviewed practice cohort without promoting incomplete catalogue facts.
+function addPracticeProduct(
+  f: PrintFacts,
+  product: string,
+  r: Read,
+  byCode: Map<string, ProductRow[]>,
+  cohort: Set<string>,
+  labels: Map<string, Scope["series"][number]>,
+  scope: Scope,
+  timelineSha256: string,
+  issue: (reason: string) => void,
+) {
+  const join = productJoin(byCode, product);
+  if (join.status !== "matched") issue(join.status);
+  else if (!cohort.has(product)) issue("product_outside_review");
+  else if (r.archive.dataAvailability !== "ready_for_authoring") issue("restricted_archive");
+  else {
+    const p = join.product;
+    const label = p.series === null ? undefined : labels.get(String(p.series));
+    const complete = completeAbilities(r);
+    if (!label) issue("unmapped_series");
+    if (!complete) issue("incomplete_ability_inventory");
+    if (complete && !f.abilities) f.abilities = { observed: [], complete: false };
+    f.practiceProduct = {
+      saleOn: p.salesDate!,
+      ...(label ? { series: label.label } : {}),
+      completeAbilities: complete,
+      evidence: [
+        {
+          uri: "urn:opd:wishlab-product-timeline",
+          revision: timelineSha256,
+          locator: JSON.stringify(["commodity_products", p.code, p.salesDate, p.series]),
+        },
+        scope.evidence,
+        ...(label ? [label.evidence] : []),
+      ],
+    };
+  }
+}
+
 export function buildBatchFacts(
   source: ConfirmedSource,
   db: string,
@@ -161,32 +203,7 @@ export function buildBatchFacts(
     }
     if (registered.setCode !== f.product || registered.collectorNumber !== f.number)
       throw Error("REGISTRY_SOURCE_MISMATCH: " + printId);
-    const join = productJoin(byCode, f.product);
-    if (join.status !== "matched") issue(join.status);
-    else if (!cohort.has(f.product)) issue("product_outside_review");
-    else if (r.archive.dataAvailability !== "ready_for_authoring") issue("restricted_archive");
-    else {
-      const p = join.product;
-      const label = p.series === null ? undefined : labels.get(String(p.series));
-      const complete = completeAbilities(r);
-      if (!label) issue("unmapped_series");
-      if (!complete) issue("incomplete_ability_inventory");
-      if (complete && !f.abilities) f.abilities = { observed: [], complete: false };
-      f.practiceProduct = {
-        saleOn: p.salesDate!,
-        ...(label ? { series: label.label } : {}),
-        completeAbilities: complete,
-        evidence: [
-          {
-            uri: "urn:opd:wishlab-product-timeline",
-            revision: timeline.sha256,
-            locator: JSON.stringify(["commodity_products", p.code, p.salesDate, p.series]),
-          },
-          scope.evidence,
-          ...(label ? [label.evidence] : []),
-        ],
-      };
-    }
+    addPracticeProduct(f, f.product, r, byCode, cohort, labels, scope, timeline.sha256, issue);
     // Witness revisions also change on a product correction or cohort review.
     f.revision = fingerprint({
       source: f.revision,

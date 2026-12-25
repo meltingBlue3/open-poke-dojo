@@ -176,13 +176,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     maxFn: 322,
     complexity: 54,
   },
-  "tools/card-content/src/membership.ts": {
-    maxFn: 213,
-    complexity: 53,
-  },
-  "tools/card-content/src/recipe-corrections.ts": {
-    complexity: 44,
-  },
   "tools/card-import/src/artifacts.ts": {
     complexity: 29,
   },
@@ -190,17 +183,9 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     complexity: 57,
     maxFn: 138,
   },
-  "tools/card-import/src/cleaning.ts": {
-    maxFn: 713,
-    complexity: 195,
-    maxLines: 1052,
-  },
   "tools/card-import/src/cli.ts": {
     maxFn: 181,
     complexity: 42,
-  },
-  "tools/card-import/src/confirmed-source.ts": {
-    complexity: 26,
   },
   "tools/card-import/src/decisions.ts": {
     maxFn: 384,
@@ -230,31 +215,11 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     maxFn: 194,
     complexity: 29,
   },
-  "tools/card-import/src/snapshot.ts": {
-    maxFn: 201,
-    complexity: 69,
-    maxLines: 401,
-  },
-  "tools/card-import/src/trainer.ts": {
-    complexity: 58,
-    maxFn: 218,
-    maxLines: 470,
-  },
   "tools/card-import/src/transition.ts": {
     complexity: 27,
   },
   "tools/card-import/src/types.ts": {
     maxLines: 491,
-  },
-  "tools/format-policy/src/batch-cli.ts": {
-    complexity: 21,
-  },
-  "tools/format-policy/src/batch-facts.ts": {
-    complexity: 22,
-  },
-  "tools/format-policy/src/evaluate.ts": {
-    complexity: 42,
-    maxFn: 123,
   },
   "tools/simulator/src/ai.ts": {
     complexity: 69,

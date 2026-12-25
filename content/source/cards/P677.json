@@ -1,0 +1,48 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P677",
+      "printId": 13094,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "060/177"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P677",
+        "definitionId": "P677.v1",
+        "name": "妙喵",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 60,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "D1158",
+            "name": "喃喃自语",
+            "cost": [5],
+            "damage": 10
+          },
+          {
+            "id": "D1283",
+            "name": "重掴",
+            "cost": [11, 11],
+            "damage": 20
+          }
+        ]
+      }
+    }
+  ]
+}

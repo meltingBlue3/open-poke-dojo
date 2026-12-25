@@ -1,0 +1,58 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P885.13097",
+      "printId": 13097,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "065/177",
+      "slotText": {
+        "E2612": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P885.13097",
+        "definitionId": "P885.13097.v1",
+        "name": "多龙梅西亚",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 60,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2612",
+            "name": "纠缠不休",
+            "cost": [5],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_retreat",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ],
+        "ruleTags": ["fusion_strike"]
+      }
+    }
+  ]
+}

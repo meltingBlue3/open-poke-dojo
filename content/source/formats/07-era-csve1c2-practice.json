@@ -1,0 +1,156 @@
+{
+  "id": "era-csve1c2-practice",
+  "name": "对战派对 共梦 下 · 练习",
+  "shortName": "共梦下",
+  "eraId": "CSVE1C2",
+  "startsOn": "2025-04-18",
+  "legalMarks": ["E", "F", "G"],
+  "unresolvedCombinations": [["P741.13096.v1"], ["P819.v1"]],
+  "membership": {
+    "kind": "reviewed-practice",
+    "policyId": "dojo-csve1c2-practice",
+    "revision": "m5.1a-r1",
+    "asOf": "2025-04-18",
+    "rosters": ["csve1c2-fusion", "csve1c2-lightning"],
+    "exceptions": [
+      {
+        "printId": 12651,
+        "gameplayId": "Y457",
+        "setCode": "CSVH1C",
+        "collectorNumber": "GRA",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2-basic-energy",
+          "revision": "65bc50c6e55b742d1abd5a79635bee9f7cc02516d7fcac818b3727b0dd6ff62e",
+          "locator": "CSVH1C shared basic energy print 12651; commodityList includes CSVE1C2"
+        }
+      },
+      {
+        "printId": 12656,
+        "gameplayId": "Y462",
+        "setCode": "CSVH1C",
+        "collectorNumber": "FIG",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2-basic-energy",
+          "revision": "65bc50c6e55b742d1abd5a79635bee9f7cc02516d7fcac818b3727b0dd6ff62e",
+          "locator": "CSVH1C shared basic energy print 12656; commodityList includes CSVE1C2"
+        }
+      },
+      {
+        "printId": 12657,
+        "gameplayId": "Y463",
+        "setCode": "CSVH1C",
+        "collectorNumber": "DAR",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2-basic-energy",
+          "revision": "65bc50c6e55b742d1abd5a79635bee9f7cc02516d7fcac818b3727b0dd6ff62e",
+          "locator": "CSVH1C shared basic energy print 12657; commodityList includes CSVE1C2"
+        }
+      },
+      {
+        "printId": 12658,
+        "gameplayId": "Y464",
+        "setCode": "CSVH1C",
+        "collectorNumber": "MET",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2-basic-energy",
+          "revision": "65bc50c6e55b742d1abd5a79635bee9f7cc02516d7fcac818b3727b0dd6ff62e",
+          "locator": "CSVH1C shared basic energy print 12658; commodityList includes CSVE1C2"
+        }
+      },
+      {
+        "printId": 13079,
+        "gameplayId": "P616",
+        "setCode": "CSVE1C2",
+        "collectorNumber": "008/177",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2",
+          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "locator": "CSVE1C2 primary print 13079 / 008/177"
+        }
+      },
+      {
+        "printId": 13096,
+        "gameplayId": "P741.13096",
+        "setCode": "CSVE1C2",
+        "collectorNumber": "064/177",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2",
+          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "locator": "CSVE1C2 primary print 13096 / 064/177"
+        }
+      },
+      {
+        "printId": 13102,
+        "gameplayId": "Y846",
+        "setCode": "CSVE1C2",
+        "collectorNumber": "070/177",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2",
+          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "locator": "CSVE1C2 primary print 13102 / 070/177"
+        }
+      },
+      {
+        "printId": 13103,
+        "gameplayId": "P447",
+        "setCode": "CSVE1C2",
+        "collectorNumber": "073/177",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2",
+          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "locator": "CSVE1C2 primary print 13103 / 073/177"
+        }
+      },
+      {
+        "printId": 13105,
+        "gameplayId": "P870",
+        "setCode": "CSVE1C2",
+        "collectorNumber": "076/177",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2",
+          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "locator": "CSVE1C2 primary print 13105 / 076/177"
+        }
+      },
+      {
+        "printId": 13106,
+        "gameplayId": "P023",
+        "setCode": "CSVE1C2",
+        "collectorNumber": "078/177",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2",
+          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "locator": "CSVE1C2 primary print 13106 / 078/177"
+        }
+      },
+      {
+        "printId": 13108,
+        "gameplayId": "Y820",
+        "setCode": "CSVE1C2",
+        "collectorNumber": "080/177",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2",
+          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "locator": "CSVE1C2 primary print 13108 / 080/177"
+        }
+      },
+      {
+        "printId": 13114,
+        "gameplayId": "P819",
+        "setCode": "CSVE1C2",
+        "collectorNumber": "100/177",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2",
+          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "locator": "CSVE1C2 primary print 13114 / 100/177"
+        }
+      }
+    ],
+    "evidence": {
+      "uri": "urn:opd:wishlab-sqlite:csve1c2",
+      "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+      "locator": "51 exact primary-product prints; read-only subset, not tournament approval"
+    },
+    "note": "仅限核验的 CSVE1C2 印刷与商品关联基本能量，不代表实体赛事资格。"
+  }
+}

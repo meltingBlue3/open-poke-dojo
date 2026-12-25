@@ -1,0 +1,64 @@
+{
+  "id": "csve1c2-fusion",
+  "name": "共梦下 · 汇流旋律",
+  "accentHex": "#775BAA",
+  "format": "era-csve1c2-practice",
+  "cards": [
+    {
+      "printId": 13093,
+      "count": 4
+    },
+    {
+      "printId": 13085,
+      "count": 3
+    },
+    {
+      "printId": 13084,
+      "count": 2
+    },
+    {
+      "printId": 13094,
+      "count": 3
+    },
+    {
+      "printId": 13097,
+      "count": 3
+    },
+    {
+      "printId": 13098,
+      "count": 2
+    },
+    {
+      "printId": 13121,
+      "count": 4
+    },
+    {
+      "printId": 13124,
+      "count": 4
+    },
+    {
+      "printId": 13119,
+      "count": 2
+    },
+    {
+      "printId": 13116,
+      "count": 4
+    },
+    {
+      "printId": 13129,
+      "count": 4
+    },
+    {
+      "printId": 12653,
+      "count": 8
+    },
+    {
+      "printId": 12652,
+      "count": 3
+    },
+    {
+      "printId": 12655,
+      "count": 14
+    }
+  ]
+}

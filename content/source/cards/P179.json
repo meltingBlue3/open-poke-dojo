@@ -1,0 +1,60 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P179",
+      "printId": 13088,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "045/177",
+      "slotText": {
+        "E0025": "在下一个对手的回合，受到这个招式影响的宝可梦所使用的招式的伤害「-20」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P179",
+        "definitionId": "P179.v1",
+        "name": "咩利羊",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 70,
+        "attribute": 4,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0025",
+            "name": "叫声",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "damage_out",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": -20
+                }
+              }
+            ]
+          },
+          {
+            "id": "D0577",
+            "name": "劈啪作响",
+            "cost": [4, 11],
+            "damage": 20
+          }
+        ]
+      }
+    }
+  ]
+}

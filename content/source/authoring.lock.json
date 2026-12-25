@@ -1189,6 +1189,244 @@
         "Y118": "T0298",
         "Y460": "B04"
       }
+    },
+    {
+      "id": "era-csve1c2-practice",
+      "rules": {
+        "firstTurn": {
+          "attack": false,
+          "supporter": false
+        },
+        "toolsAreItems": false,
+        "unresolvedCombinations": [
+          [
+            "P741.13096.v1"
+          ],
+          [
+            "P819.v1"
+          ]
+        ]
+      },
+      "membership": {
+        "policyId": "dojo-csve1c2-practice",
+        "revision": "m5.1a-r1",
+        "asOf": "2025-04-18",
+        "kind": "reviewed-practice",
+        "note": "仅限核验的 CSVE1C2 印刷与商品关联基本能量，不代表实体赛事资格。",
+        "evidence": {
+          "uri": "urn:opd:wishlab-sqlite:csve1c2",
+          "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+          "locator": "51 exact primary-product prints; read-only subset, not tournament approval"
+        },
+        "rosters": [
+          "csve1c2-fusion",
+          "csve1c2-lightning"
+        ],
+        "exceptions": [
+          {
+            "printId": 12651,
+            "gameplayId": "Y457",
+            "setCode": "CSVH1C",
+            "collectorNumber": "GRA",
+            "evidence": {
+              "uri": "urn:opd:wishlab-sqlite:csve1c2-basic-energy",
+              "revision": "65bc50c6e55b742d1abd5a79635bee9f7cc02516d7fcac818b3727b0dd6ff62e",
+              "locator": "CSVH1C shared basic energy print 12651; commodityList includes CSVE1C2"
+            }
+          },
+          {
+            "printId": 12656,
+            "gameplayId": "Y462",
+            "setCode": "CSVH1C",
+            "collectorNumber": "FIG",
+            "evidence": {
+              "uri": "urn:opd:wishlab-sqlite:csve1c2-basic-energy",
+              "revision": "65bc50c6e55b742d1abd5a79635bee9f7cc02516d7fcac818b3727b0dd6ff62e",
+              "locator": "CSVH1C shared basic energy print 12656; commodityList includes CSVE1C2"
+            }
+          },
+          {
+            "printId": 12657,
+            "gameplayId": "Y463",
+            "setCode": "CSVH1C",
+            "collectorNumber": "DAR",
+            "evidence": {
+              "uri": "urn:opd:wishlab-sqlite:csve1c2-basic-energy",
+              "revision": "65bc50c6e55b742d1abd5a79635bee9f7cc02516d7fcac818b3727b0dd6ff62e",
+              "locator": "CSVH1C shared basic energy print 12657; commodityList includes CSVE1C2"
+            }
+          },
+          {
+            "printId": 12658,
+            "gameplayId": "Y464",
+            "setCode": "CSVH1C",
+            "collectorNumber": "MET",
+            "evidence": {
+              "uri": "urn:opd:wishlab-sqlite:csve1c2-basic-energy",
+              "revision": "65bc50c6e55b742d1abd5a79635bee9f7cc02516d7fcac818b3727b0dd6ff62e",
+              "locator": "CSVH1C shared basic energy print 12658; commodityList includes CSVE1C2"
+            }
+          },
+          {
+            "printId": 13079,
+            "gameplayId": "P616",
+            "setCode": "CSVE1C2",
+            "collectorNumber": "008/177",
+            "evidence": {
+              "uri": "urn:opd:wishlab-sqlite:csve1c2",
+              "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+              "locator": "CSVE1C2 primary print 13079 / 008/177"
+            }
+          },
+          {
+            "printId": 13096,
+            "gameplayId": "P741.13096",
+            "setCode": "CSVE1C2",
+            "collectorNumber": "064/177",
+            "evidence": {
+              "uri": "urn:opd:wishlab-sqlite:csve1c2",
+              "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+              "locator": "CSVE1C2 primary print 13096 / 064/177"
+            }
+          },
+          {
+            "printId": 13102,
+            "gameplayId": "Y846",
+            "setCode": "CSVE1C2",
+            "collectorNumber": "070/177",
+            "evidence": {
+              "uri": "urn:opd:wishlab-sqlite:csve1c2",
+              "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+              "locator": "CSVE1C2 primary print 13102 / 070/177"
+            }
+          },
+          {
+            "printId": 13103,
+            "gameplayId": "P447",
+            "setCode": "CSVE1C2",
+            "collectorNumber": "073/177",
+            "evidence": {
+              "uri": "urn:opd:wishlab-sqlite:csve1c2",
+              "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+              "locator": "CSVE1C2 primary print 13103 / 073/177"
+            }
+          },
+          {
+            "printId": 13105,
+            "gameplayId": "P870",
+            "setCode": "CSVE1C2",
+            "collectorNumber": "076/177",
+            "evidence": {
+              "uri": "urn:opd:wishlab-sqlite:csve1c2",
+              "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+              "locator": "CSVE1C2 primary print 13105 / 076/177"
+            }
+          },
+          {
+            "printId": 13106,
+            "gameplayId": "P023",
+            "setCode": "CSVE1C2",
+            "collectorNumber": "078/177",
+            "evidence": {
+              "uri": "urn:opd:wishlab-sqlite:csve1c2",
+              "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+              "locator": "CSVE1C2 primary print 13106 / 078/177"
+            }
+          },
+          {
+            "printId": 13108,
+            "gameplayId": "Y820",
+            "setCode": "CSVE1C2",
+            "collectorNumber": "080/177",
+            "evidence": {
+              "uri": "urn:opd:wishlab-sqlite:csve1c2",
+              "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+              "locator": "CSVE1C2 primary print 13108 / 080/177"
+            }
+          },
+          {
+            "printId": 13114,
+            "gameplayId": "P819",
+            "setCode": "CSVE1C2",
+            "collectorNumber": "100/177",
+            "evidence": {
+              "uri": "urn:opd:wishlab-sqlite:csve1c2",
+              "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad",
+              "locator": "CSVE1C2 primary print 13114 / 100/177"
+            }
+          }
+        ]
+      },
+      "playablePrintIds": [
+        12651,
+        12652,
+        12653,
+        12654,
+        12655,
+        12656,
+        12657,
+        12658,
+        13079,
+        13081,
+        13084,
+        13085,
+        13087,
+        13088,
+        13089,
+        13091,
+        13093,
+        13094,
+        13095,
+        13096,
+        13097,
+        13098,
+        13102,
+        13103,
+        13105,
+        13106,
+        13108,
+        13114,
+        13116,
+        13119,
+        13121,
+        13124,
+        13129
+      ],
+      "bindings": {
+        "Y457": "B01",
+        "Y458": "B02",
+        "Y459": "B03",
+        "Y460": "B04",
+        "Y461": "B05",
+        "Y462": "B06",
+        "Y463": "B07",
+        "Y464": "B08",
+        "P616": "P616.v1",
+        "P653": "P653.v1",
+        "P741": "P741.v1",
+        "P875": "P875.v1",
+        "P145": "P145.v1",
+        "P179": "P179.v1",
+        "P180": "P180.v1",
+        "P807": "P807.v1",
+        "P648": "P648.v1",
+        "P677": "P677.v1",
+        "P678": "P678.v1",
+        "P741.13096": "P741.13096.v1",
+        "P885.13097": "P885.13097.v1",
+        "P886.13098": "P886.13098.v1",
+        "Y846": "Y846.v1",
+        "P447": "P447.v1",
+        "P870": "P870.v1",
+        "P023": "P023.v1",
+        "Y820": "Y820.v1",
+        "P819": "P819.v1",
+        "Y146": "T0307.3",
+        "Y87": "T0308.1",
+        "Y859": "T0361",
+        "Y865": "T0062",
+        "Y873": "N0011"
+      }
     }
   ],
   "rosters": [
@@ -1550,6 +1788,46 @@
         "12658x8",
         "12653x2"
       ]
+    },
+    {
+      "id": "csve1c2-fusion",
+      "format": "era-csve1c2-practice",
+      "cards": [
+        "13093x4",
+        "13085x3",
+        "13084x2",
+        "13094x3",
+        "13097x3",
+        "13098x2",
+        "13121x4",
+        "13124x4",
+        "13119x2",
+        "13116x4",
+        "13129x4",
+        "12653x8",
+        "12652x3",
+        "12655x14"
+      ]
+    },
+    {
+      "id": "csve1c2-lightning",
+      "format": "era-csve1c2-practice",
+      "cards": [
+        "13087x4",
+        "13088x4",
+        "13089x4",
+        "13091x4",
+        "13094x4",
+        "13095x3",
+        "13081x2",
+        "13116x3",
+        "13119x1",
+        "13124x2",
+        "13093x3",
+        "13129x3",
+        "12655x4",
+        "12654x19"
+      ]
     }
   ],
   "printSha256": {
@@ -1702,8 +1980,10 @@
     "12354": "8d3c7b6c6c79334a6d9690aace093b1f3c6aaa203eee0a5c619c80def5a732f9",
     "12367": "ec623d93d4279a79c2c0869364ba07b7743fec0202a6f43979ef5b21395c6c05",
     "12383": "0a4d3e39ae88e89526aec9e4235b28400eb1713143362dde88a2230ff4f1d70f",
+    "12651": "7f8b10141c7590e388057307eecaf69a87d850e32cfc2edc2f71da61a2c83bdf",
     "12652": "e5b3901705c64621c1c25ee06426647bf4002a2da7c254f8b159c421c574c582",
     "12653": "30df3c2b0fb24b3e70834851a918bc837afc126b07b8541f0dadff3659030c9f",
+    "12654": "96a904e7ab4521d27168cf7ba709bd5ab9a4cb7b83059032d047b79986e7b699",
     "12655": "816a1f7ffd86262fb232c663141aa07239db6578efbcaac9d26a4ca47c10c24f",
     "12656": "15548022cbf69347981ff13c193bcb2ef3249b876aaac04570bcc61a75836e08",
     "12657": "c898257461daa4850696a287cabc30f5cac83c11b77a92489c6f45e5d1a8f7ec",
@@ -1715,6 +1995,31 @@
     "12875": "16294c75402b0edea98af26fecd68e70eee37b1bbb3ab1f0e926abfb3f780118",
     "12920": "34eb840a068dcfc4227a55faa9ddf263493b29a1249f9e0e82ee23d050ef75b3",
     "12935": "46e8716384130299296110168675282feb0c0b5cd9d18916c8beb0ca5c692cfb",
+    "13079": "4d259015cf1c53d9596df208a4c26c98fb9d1feb7934e221f0227f3fbe8cd7c5",
+    "13081": "22ffb6bcb4220ab5a4a2d7ce831924dda5c83390248678449b4d4828bdfe7073",
+    "13084": "e56668e22f16e860d29e33a178b2c67628b5d01c9fa60b9d7c94251a66ded37c",
+    "13085": "4c1b377f75e51deb1d33c111816ec94f7f33646afa3c7e1ada538968dbfc8b9a",
+    "13087": "090bca9550e3f79bbcacd036e113c6e6e9b49f10c4a431e5d4c43c8cbc23c93a",
+    "13088": "7541be902547dcb4387623c52e6cc38040c20a39797254608a5f46982b66698b",
+    "13089": "268c98a0bc4585fa3e65beb636858b45e5711a6d5f699cbf969b7e0d58e85bb5",
+    "13091": "2ce820f9b27ecbd886c8729cca1cf592c8f604c5fb80e679ee1c753f38f52a8e",
+    "13093": "8a4f95975ed6bd072f9fae7a6668e7a41c815e0bbd6bfe217e2bb4e86d2ef7d0",
+    "13094": "9a2f1875aa397a86b9985612467680e087b71b50664010b344e69f42aab09668",
+    "13095": "03f79ebf741944aa643d95610c4fa91cd5c2a4d8471ae9ab90ba1b2936bc3bba",
+    "13096": "388c886758fcbf7adaf0971f7730d951b155c4b38bb5a29bfc9c26a40c0c8916",
+    "13097": "7bd9773719f26c4d7b7b95769dd0933cc3ba575c6df8cda2ca5e63dc845c5d8d",
+    "13098": "3702c5ef84d8f5eea2b94b69134638ca06a1e301a6bc67b8ada38b21a1e5ad33",
+    "13102": "c681ddc9e3ee129ce39d8cf4b7035832f30584c8fb9ab2aa017913f4799721e2",
+    "13103": "98db0731eb89e1dc542ce194e1eb589df847c9c70e5fc149c8244570f1a0028d",
+    "13105": "41d05b0e8d532c6b0f8f694fc8d4c13134279171ace379102911c1500aebfafa",
+    "13106": "b60b4b69dd03c1c432e82ddb1338567bba6c3ffaf4b6272b26f52f9850756a4d",
+    "13108": "c0464b2c717ea7eaa29898dab82244271675768cbb037b9ce59a87d3183f2d2c",
+    "13114": "2285e22e401e3da09e612c5f6a6265d88d0eec6e69eb31954f2b88d24362d9a6",
+    "13116": "7fb0ab0a594195c7343cfe7e1ba6317f5f3d22f63991050f6a08e59c9ca07a6a",
+    "13119": "d0642dc7ebd4cc00d8e719de00ad90351ba60a9c73e959e65305a75369b80a5a",
+    "13121": "d446baa9a4c33f06ea7e6effdf8d2020fca06e15b616a322faeb80d4033112cd",
+    "13124": "6f325de467ed9c270c7d82d879b2e0b5d07315500aa805cdea2eb5cdb0fe4583",
+    "13129": "dee77e4ef80ed1725ffb6a7528652aa36d2f9a8c25b3bd8d5cac012ffd94e9e6",
     "13286": "3572251dbed04fa9584faf2e206601ab25e445e51097b1a6cbd1110e07f423ab",
     "13312": "f321202ff207ab436eac68ffbc767cb6a25823dfae863ca4ac3ba9a7f2af0afe",
     "13610": "db2e2c1ca1efc746095c9cb1e14e09c9f3b67ced27699b662b5e27db38af1ba8",
@@ -1989,6 +2294,23 @@
     "P016.v1": "0832fb94886b44eece89498a709f32ecee8de7e2c2be24b16ecb1aacc9323779",
     "P017.v1": "ff8b6cfa2acd84068944db9c7bcd51047f740fb6d89231437c73b6bb32c5aec8",
     "Y1315.v1": "a70c12c38fe4fc275f7e9ddf2a4cfe60c5c531c8dff99dc49513e547064caed4",
-    "T0645": "f2222013e0ba150854395584a1c7de2bf19d44fc956d48fd3aa91d9d165b5eac"
+    "T0645": "f2222013e0ba150854395584a1c7de2bf19d44fc956d48fd3aa91d9d165b5eac",
+    "B01": "0f30226863a46b026f8c8a2c28c3121be3e926271c563720fdb3b14399f38854",
+    "P616.v1": "2ee6985800bcccb5d0a041587d3e411dfc0271c51bb2adb3a82ef057e8290a7c",
+    "P653.v1": "9231d88f1f468d705cc1869c665399819c9d8799f96a312fbb7b362304286b52",
+    "P145.v1": "9e49240206a9abc0364af7806ea8596c2bc261632a18ab374866007e3cfde4f9",
+    "P179.v1": "4800e8827c7be462449642bc0f88048d7c4ee46734b8f349a476a5abcd6ac5dd",
+    "P180.v1": "b89c76759d73e736a13c55526b884a644ca99556ade2b6a6e2bc20befac451ad",
+    "P807.v1": "49cf03cd9c8f165a352c2050e119a31ece369f5ff9483d181a24dd372eb56af4",
+    "P677.v1": "d4bf698750b1e87be05607799a1a553165bd31c2448fccb5998ef146e19f94b9",
+    "P678.v1": "f132811ec890fe17315c6795840c81146307eec11ad3900965275ee7eda30e0c",
+    "P741.13096.v1": "16f1cf2c7f6d9e6e76f14eaaf0dd91fea8e89291be8d405c13edabb7d818ba64",
+    "P885.13097.v1": "d42e831fb1866897fca1b07a1431cb25f77159119b1bd99982ab533a962eeca3",
+    "P886.13098.v1": "15596083cad2756792fd71bfb48e1bf7e8452589475acb4b6fa42830cf13fb28",
+    "Y846.v1": "6032aec89da36c3bcefd85f6417f57d93edb2db53e375cb79ae2397d25ae68e3",
+    "P447.v1": "29cb4280cdde32003a57b57a815f9f404f1ed69de157d6cfa39b3c8c3d200ee7",
+    "P870.v1": "f020c2eefa1a74c3eb6fa34e4602de80c599e0643145c53c32b7cd655590e3a4",
+    "P023.v1": "ff9884ea037b54a27b06dc4d8255c3bb0f423ae615b858b58730929b0d9aba72",
+    "P819.v1": "5efabd859af2f58fc7d745884bd0ac178a8a7dfe7a62de8e56d2ee8ffcb22ee7"
   }
 }

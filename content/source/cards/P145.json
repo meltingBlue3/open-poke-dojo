@@ -1,0 +1,75 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P145",
+      "printId": 13087,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "044/177",
+      "slotText": {
+        "F0202": "只要这只宝可梦在场上，自己【雷】属性的【基础】宝可梦（除「闪电鸟」外）使用的招式，给对手战斗宝可梦造成的伤害「+10」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P145",
+        "definitionId": "P145.v1",
+        "name": "闪电鸟",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 120,
+        "attribute": 4,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [
+          {
+            "id": "F0202",
+            "name": "电气象征",
+            "staticModifiers": [
+              {
+                "kind": "damage_out",
+                "amount": 10,
+                "scope": "own_board",
+                "opponentActiveOnly": true,
+                "attacker": {
+                  "kind": "all",
+                  "predicates": [
+                    {
+                      "kind": "attribute",
+                      "value": 4
+                    },
+                    {
+                      "kind": "basic",
+                      "value": true
+                    },
+                    {
+                      "kind": "not",
+                      "predicate": {
+                        "kind": "name",
+                        "value": "闪电鸟"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D0691",
+            "name": "雷电球",
+            "cost": [4, 4, 11],
+            "damage": 110
+          }
+        ]
+      }
+    }
+  ]
+}

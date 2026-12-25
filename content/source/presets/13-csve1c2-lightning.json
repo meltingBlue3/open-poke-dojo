@@ -1,0 +1,64 @@
+{
+  "id": "csve1c2-lightning",
+  "name": "共梦下 · 雷电接力",
+  "accentHex": "#C28D30",
+  "format": "era-csve1c2-practice",
+  "cards": [
+    {
+      "printId": 13087,
+      "count": 4
+    },
+    {
+      "printId": 13088,
+      "count": 4
+    },
+    {
+      "printId": 13089,
+      "count": 4
+    },
+    {
+      "printId": 13091,
+      "count": 4
+    },
+    {
+      "printId": 13094,
+      "count": 4
+    },
+    {
+      "printId": 13095,
+      "count": 3
+    },
+    {
+      "printId": 13081,
+      "count": 2
+    },
+    {
+      "printId": 13116,
+      "count": 3
+    },
+    {
+      "printId": 13119,
+      "count": 1
+    },
+    {
+      "printId": 13124,
+      "count": 2
+    },
+    {
+      "printId": 13093,
+      "count": 3
+    },
+    {
+      "printId": 13129,
+      "count": 3
+    },
+    {
+      "printId": 12655,
+      "count": 4
+    },
+    {
+      "printId": 12654,
+      "count": 19
+    }
+  ]
+}

@@ -123,3 +123,11 @@ GX 复活的同时附能采用 `bench_from_discard` 的 `exact: true`（实际�
 - `prizeOrEnergyDamage` 在伤害计算中按选择结果计数。无反面奖赏可翻时仍造成基础伤害；已经公开的卡面持续向双方及观战者展示。选择场上能量放逐时按实际卡牌张数计，不按供能单位计；已选择的能量对本次伤害的修正仍然生效。见[日版砰头小丑对应裁定](https://www.pokemon-card.com/rules/faq/search.php?freeword=ズガドーン)。
 - `discard_prize_attach_energy` 不进入领取奖赏的触发窗口。卡牌若为能量且能附着，先选择自己场上的合法宿主。计算“已获得的奖赏卡张数”以初始设置数减去当前剩余数为准。见[日版复仇爆破裁定](https://www.pokemon-card.com/rules/faq/details.php?id=8372)。
 - `search_deck` 未设置 `allowZero` 的无条件 `upTo` 检索在牌库非空时必须选至少一张，所选卡牌不公开，除非指定 `reveal`。古月鸟V的伤害在弃置附着能量前计算；选择备战目标时不计算弱点抗性。见[日版古月鸟V对应裁定](https://www.pokemon-card.com/rules/faq/search.php?freeword=ウッウV)与[结算回归](../../packages/test-utils/test/prize-and-energy-attacks.test.ts)。
+
+## M5.1a：CSVE1C2 批次
+
+`cn-multi-7.5-m5.1a` 仅新增[共梦下练习档](../../content/source/formats/07-era-csve1c2-practice.json)，不改旧六个赛制。对本地 SQLite 按主商品码 CSVE1C2 只读取全 51 行，按 printId 排序并使用冻结工具的七列 UTF-8 投影；SHA-256 为 `51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad`。36 张宝可梦、14 张训练家和 1 张特殊能量共 80 个槽；10 个 `featureFlag="1"` 均核对原始特性段，20 个 `abilityText="none"` 均为无文本直伤槽，不当作规则文字。这里的来源快照不是已确认的整库导入收据。
+
+按[逐卡分类账与原语清单](../reference/csve1c2-m51a.md)审查未准入卡。两种花舞鸟、多龙梅西亚和多龙奇均按实际印刷核对；同 yoren 但数值或规则不同的不得覆盖旧定义。共用基本能量另按商品关联核对 CSVH1C 印刷 12651–12658（独立八行七列摘要 `65bc50c6e55b742d1abd5a79635bee9f7cc02516d7fcac818b3727b0dd6ff62e`），不计入 51 行。需要复核原件时用 `OPD_M51A_SOURCE_SQLITE` 指向本地只读源，运行[来源测试](../../tools/card-content/test/m51a-source.test.ts)。
+
+两套新预组是本项目编制的练习卡表，不是官方原封卡组。执行 `pnpm card-content play --input artifacts/packages/cn-multi-7.5-m5.1a.json --a csve1c2-fusion --b csve1c2-lightning` 会交换座位，各自完赛并验证回放。
