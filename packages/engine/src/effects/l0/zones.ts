@@ -64,22 +64,17 @@ export abstract class ZoneMutation extends MutationCore {
         s.events.push({ type: "returned", seat, card });
       } else (dest === "discard" ? disc : zone).push(card);
     }
-    if (disc.length) {
-      p.discard.push(...disc);
+    for (const [target, type, moved] of [
+      ["discard", "cardsDiscarded", disc],
+      ["lostZone", "cardsLost", zone],
+    ] as const) {
+      if (!moved.length) continue;
+      p[target].push(...moved);
       s.events.push({
-        type: "cardsDiscarded",
+        type,
         seat,
-        cards: disc,
-        ...(fromHand ? { fromHand: true } : {}),
-      });
-    }
-    if (zone.length) {
-      p.lostZone.push(...zone);
-      s.events.push({
-        type: "cardsLost",
-        seat,
-        cards: zone,
-        ...(fromHand && !disc.length ? { fromHand: true } : {}),
+        cards: moved,
+        ...(fromHand && (target === "discard" || !disc.length) ? { fromHand: true } : {}),
       });
     }
   }
@@ -256,25 +251,32 @@ export abstract class ZoneMutation extends MutationCore {
     this.inspectOpponentCards(indices);
   }
 
-  inspectOpponentCards(indices: number[]) {
+  inspectOpponentCards(indices: number[], single = false) {
     const s = this.s,
       hand = s.players[other(this.effectSeat)].hand;
+    // A face-down position must not identify a known card just put into the hand.
     s.random = shuffle(s.random, "blind-hand-choice", hand.length);
     const positions = s.random.records.at(-1)!.result as number[];
-    s.stack.at(-1)!.stepState = {
-      kind: "shuffle_opponent_hand_cards",
-      inspectedCards: indices.map((i) => hand[positions[i]!]!),
-    };
+    const cards = indices.map((i) => hand[positions[i]!]!);
+    s.stack.at(-1)!.stepState = single
+      ? { kind: "shuffle_opponent_hand_card", inspected: cards[0]! }
+      : { kind: "shuffle_opponent_hand_cards", inspectedCards: cards };
   }
 
-  shuffleInspectedCards() {
+  shuffleInspectedCards(single = false) {
     const s = this.s,
       seat = other(this.effectSeat),
       p = s.players[seat],
       f = s.stack.at(-1)!;
-    const cards =
-      f.stepState?.kind === "shuffle_opponent_hand_cards" ? f.stepState.inspectedCards : undefined;
-    if (!cards) throw Error("missing inspected cards");
+    const plan = f.stepState;
+    const cards = single
+      ? plan?.kind === "shuffle_opponent_hand_card"
+        ? [plan.inspected]
+        : undefined
+      : plan?.kind === "shuffle_opponent_hand_cards"
+        ? plan.inspectedCards
+        : undefined;
+    if (!cards) throw Error(single ? "missing inspected card" : "missing inspected cards");
     if (cards.some((id) => !p.hand.includes(id))) throw Error("inspected card left hand");
     p.hand = p.hand.filter((id) => !cards.includes(id));
     p.deck.push(...cards);
@@ -284,27 +286,6 @@ export abstract class ZoneMutation extends MutationCore {
   }
 
   inspectOpponent(index: number) {
-    const s = this.s;
-    const hand = s.players[other(this.effectSeat)].hand;
-    // A face-down position must not identify a known card just put into the hand.
-    s.random = shuffle(s.random, "blind-hand-choice", hand.length);
-    const positions = s.random.records.at(-1)!.result as number[];
-    s.stack.at(-1)!.stepState = {
-      kind: "shuffle_opponent_hand_card",
-      inspected: hand[positions[index]!]!,
-    };
-  }
-
-  shuffleInspected() {
-    const s = this.s,
-      seat = other(this.effectSeat),
-      p = s.players[seat],
-      f = s.stack.at(-1)!;
-    if (f.stepState?.kind !== "shuffle_opponent_hand_card") throw Error("missing inspected card");
-    const index = p.hand.indexOf(f.stepState.inspected);
-    if (index < 0) throw Error("inspected card left hand");
-    p.deck.push(...p.hand.splice(index, 1));
-    delete f.stepState;
-    this.shuffleDeck(seat);
+    this.inspectOpponentCards([index], true);
   }
 }

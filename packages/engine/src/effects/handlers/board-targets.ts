@@ -8,7 +8,7 @@ import {
   type EffectExecContext,
   type EffectPromptContext,
 } from "./types.js";
-import { owner } from "./shared.js";
+import { cardPrompt, owner } from "./shared.js";
 
 function executeShuffleSource(
   { m, s, frame: f, seat, result }: EffectExecContext,
@@ -102,16 +102,7 @@ export const boardTargetsHandlers = [
       const count = bench.length - n.remaining;
       if (count <= 0) return null;
       const refs = bench.map((_, i) => ["bench", actor, generation, i].join("-"));
-      return {
-        ...base,
-        kind: "select_cards",
-        zone: "bench",
-        filterDesc: "discard_bench",
-        min: count,
-        max: count,
-        exact: count,
-        options: refs,
-      };
+      return cardPrompt(base, "bench", "discard_bench", refs, count);
     },
     execute({ m, s, seat, prompt, answer: d, result }, n) {
       if (!prompt) {

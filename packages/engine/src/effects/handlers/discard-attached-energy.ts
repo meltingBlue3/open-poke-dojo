@@ -1,6 +1,7 @@
 import { attachmentUnits } from "../../modifiers/index.js";
 import { board, isSourceHost } from "../../state/queries.js";
 import { defineHandler, type EffectPromptContext, type NodeOf } from "./types.js";
+import { cardPrompt } from "./shared.js";
 
 function qualifying(
   { s, seat, frame, generation }: Pick<EffectPromptContext, "s" | "seat" | "frame" | "generation">,
@@ -31,17 +32,14 @@ export const discardAttachedEnergy = defineHandler("discard_attached_energy", {
     if (n.count === "all") return null;
     const candidates = qualifying(ctx, n).map((x) => x.candidate);
     if (!candidates.length) return null;
-    return {
-      ...ctx.base,
-      kind: "select_cards",
-      zone: "attachment",
-      filterDesc: n.kind,
-      candidates,
-      options: candidates.map((c) => c.searchRef),
-      min: 0,
-      max: candidates.length,
-      allowZero: true,
-    };
+    return cardPrompt(
+      ctx.base,
+      "attachment",
+      n.kind,
+      candidates.map((c) => c.searchRef),
+      { min: 0, max: candidates.length },
+      { candidates, allowZero: true },
+    );
   },
   execute({ s, m, seat, frame, prompt, answer, result }, n) {
     const eligible = qualifying({ s, seat, frame, generation: prompt?.generation ?? 0 }, n);

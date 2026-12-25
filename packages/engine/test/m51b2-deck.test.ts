@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { initial, Mutation } from "../src/effects/mutate.js";
-import { effectPrompt } from "../src/choices/effect.js";
+import { effectPrompt, validEffectChoice } from "../src/choices/effect.js";
 import { getEffectHandler, validateStepState } from "../src/effects/handlers/registry.js";
 import { deckEnergyAvailable } from "../src/choices/deck-energy.js";
 import type { CardDefinition, MatchContentBundle } from "../src/domain/content.js";
@@ -165,4 +165,34 @@ test("G16 discarding the final deck card does not draw from an empty deck", () =
   expect(p.deck).toHaveLength(0);
   expect(p.hand).toHaveLength(0);
   expect(s.events.filter((e) => e.type === "draw")).toHaveLength(0);
+});
+
+test("exact bucket recovery counts eligible cards, excluding the paid or source card", () => {
+  const { s, p, frame, run } = fixture(
+    {
+      kind: "recover_discard",
+      buckets: [{ filter: "trainer", max: 2 }],
+      exact: true,
+      excludePaidCards: true,
+      destination: "hand",
+    },
+    [4, 4],
+  );
+  p.discard.push(...p.deck.splice(0));
+  const paid = p.discard[0]!;
+  frame.locals.push({
+    actualCount: 1,
+    executed: false,
+    visibleChange: true,
+    blocked: false,
+    paidCards: [paid],
+  });
+  const prompt = effectPrompt(s)!;
+  expect(prompt).toMatchObject({ min: 1, max: 1, exact: 1 });
+  expect(prompt.options).toHaveLength(1);
+  const answer = { kind: "select_cards", cards: prompt.options } as Decision;
+  expect(validEffectChoice(prompt, answer)).toBe(true);
+  run(answer);
+  expect(p.discard).toEqual([paid]);
+  expect(p.hand).toHaveLength(1);
 });

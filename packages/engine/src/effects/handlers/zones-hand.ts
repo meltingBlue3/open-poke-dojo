@@ -10,90 +10,51 @@ import {
   type EffectExecContext,
   type EffectPromptContext,
 } from "./types.js";
-import { owner } from "./shared.js";
+import { cardPrompt, owner } from "./shared.js";
 
-function promptBenchOpponentHandBasics(
+type InspectNode = NodeOf<
+  | "bench_opponent_hand_basics"
+  | "inspect_discard_opponent_supporters"
+  | "inspect_discard_opponent_hand"
+>;
+function promptInspectHand(
   { s, seat, generation, base }: EffectPromptContext,
-  n: NodeOf<"bench_opponent_hand_basics" | "inspect_discard_opponent_supporters">,
+  n: InspectNode,
 ): PlayerPrompt | null {
   const rival = other(seat),
     player = s.players[rival];
+  const bench = n.kind === "bench_opponent_hand_basics";
   const room = queryEffectiveBenchLimit(s, rival) - player.bench.length;
-  if (!player.hand.length || (n.kind === "bench_opponent_hand_basics" && room <= 0)) return null;
-  // Issue one-generation references to the controller, never the opponent’s ordinary hand refs.
+  if (!player.hand.length || (bench && room <= 0)) return null;
+  // Issue generation-scoped references only to the inspecting controller.
   const candidates = player.hand.map((card, i) => ({
     searchRef: ["inspect", seat, generation, i].join("-"),
     print: s.instances[card]!.printId,
   }));
-  const options =
-    n.kind === "bench_opponent_hand_basics"
-      ? candidates.flatMap((c, i) =>
-          canBenchBasic(definition(s, player.hand[i]!)) ? [c.searchRef] : [],
-        )
-      : [];
-  return {
-    ...base,
-    kind: "select_cards",
-    zone: "hand",
-    targetSeat: rival,
-    filterDesc: n.kind,
-    min: 0,
-    max: Math.min(Math.max(0, room), options.length),
-    allowZero: true,
-    uniqueEntities: true,
-    candidates,
+  const options = candidates.flatMap((candidate, i) => {
+    const card = definition(s, player.hand[i]!);
+    const eligible = bench
+      ? canBenchBasic(card)
+      : n.kind === "inspect_discard_opponent_hand" && matchesCardPredicate(card, n.predicate);
+    return eligible ? [candidate.searchRef] : [];
+  });
+  const max = Math.min(
+    n.kind === "inspect_discard_opponent_hand" ? n.max : Math.max(0, room),
+    options.length,
+  );
+  return cardPrompt(
+    base,
+    "hand",
+    n.kind,
     options,
-  };
+    { min: 0, max },
+    { targetSeat: rival, allowZero: true, uniqueEntities: true, candidates },
+  );
 }
-function executeBenchOpponentHandBasics(
-  { m, s, seat, prompt, answer: d, result }: EffectExecContext,
-  n: NodeOf<"bench_opponent_hand_basics" | "inspect_discard_opponent_supporters">,
+function executeInspectHand(
+  { m, s, seat, prompt, answer, result }: EffectExecContext,
+  n: InspectNode,
 ) {
-  if (!prompt) {
-    m.complete(result(0));
-    return;
-  }
-  if (d?.kind !== "select_cards") throw Error("inspection confirmation required");
-  const rival = s.players[other(seat)];
-  const cards = d.cards.map(
-    (ref) => rival.hand[prompt.candidates!.findIndex((c) => c.searchRef === ref)]!,
-  );
-  m.complete(
-    result(m.resolveInspectedHand(cards, n.kind === "bench_opponent_hand_basics"), {
-      selectedCards: cards,
-    }),
-  );
-}
-function promptInspectDiscardHand(
-  { s, seat, generation, base }: EffectPromptContext,
-  n: NodeOf<"inspect_discard_opponent_hand">,
-): PlayerPrompt | null {
-  const rival = other(seat);
-  const hand = s.players[rival].hand;
-  if (!hand.length) return null;
-  const candidates = hand.map((card, i) => ({
-    searchRef: ["inspect", seat, generation, i].join("-"),
-    print: s.instances[card]!.printId,
-  }));
-  const options = candidates.flatMap((candidate, i) =>
-    matchesCardPredicate(definition(s, hand[i]!), n.predicate) ? [candidate.searchRef] : [],
-  );
-  return {
-    ...base,
-    kind: "select_cards",
-    zone: "hand",
-    targetSeat: rival,
-    filterDesc: n.kind,
-    min: 0,
-    max: Math.min(n.max, options.length),
-    allowZero: true,
-    uniqueEntities: true,
-    candidates,
-    options,
-  };
-}
-
-function executeInspectDiscardHand({ m, s, seat, prompt, answer, result }: EffectExecContext) {
   if (!prompt) {
     m.complete(result(0));
     return;
@@ -104,9 +65,17 @@ function executeInspectDiscardHand({ m, s, seat, prompt, answer, result }: Effec
   const cards = answer.cards.map(
     (ref) => hand[prompt.candidates!.findIndex((c) => c.searchRef === ref)]!,
   );
-  m.inspectRivalHand(seat);
-  m.discard(cards, false, false, rival);
-  m.complete(result(cards.length, { selectedCards: cards }));
+  if (n.kind === "inspect_discard_opponent_hand") {
+    m.inspectRivalHand(seat);
+    m.discard(cards, false, false, rival);
+    m.complete(result(cards.length, { selectedCards: cards }));
+  } else {
+    m.complete(
+      result(m.resolveInspectedHand(cards, n.kind === "bench_opponent_hand_basics"), {
+        selectedCards: cards,
+      }),
+    );
+  }
 }
 
 function promptDiscardHandCards(
@@ -123,16 +92,10 @@ function promptDiscardHandCards(
           return { min: count, max: count, exact: count };
         })();
   if (range.min > range.max) return null;
-  return {
-    ...base,
-    kind: "select_cards",
-    zone: "hand",
-    filterDesc: n.kind,
-    ...range,
+  return cardPrompt(base, "hand", n.kind, handRefs(s, actor), range, {
     ...(range.min === 0 ? { allowZero: true } : {}),
-    options: handRefs(s, actor),
     uniqueEntities: true,
-  };
+  });
 }
 function executeSwapHandDeckTop(
   { m, s, prompt, answer: d, result }: EffectExecContext,
@@ -190,16 +153,16 @@ export const zonesHandHandlers = [
     },
   }),
   defineHandler("bench_opponent_hand_basics", {
-    prompt: promptBenchOpponentHandBasics,
-    execute: executeBenchOpponentHandBasics,
+    prompt: promptInspectHand,
+    execute: executeInspectHand,
   }),
   defineHandler("inspect_discard_opponent_supporters", {
-    prompt: promptBenchOpponentHandBasics,
-    execute: executeBenchOpponentHandBasics,
+    prompt: promptInspectHand,
+    execute: executeInspectHand,
   }),
   defineHandler("inspect_discard_opponent_hand", {
-    prompt: promptInspectDiscardHand,
-    execute: executeInspectDiscardHand,
+    prompt: promptInspectHand,
+    execute: executeInspectHand,
   }),
   defineHandler("return_hand_card", {
     prompt({ s, seat, base }, n) {
@@ -208,16 +171,7 @@ export const zonesHandHandlers = [
         matchesFilter(definition(s, p.hand[i]!), n.filter),
       );
       return options.length >= n.count
-        ? {
-            ...base,
-            kind: "select_cards",
-            zone: "hand",
-            filterDesc: "return_pokemon_cost",
-            options,
-            min: n.count,
-            max: n.count,
-            exact: n.count,
-          }
+        ? cardPrompt(base, "hand", "return_pokemon_cost", options, n.count)
         : null;
     },
     execute({ m, s, seat, answer: d, result }) {

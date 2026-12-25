@@ -124,12 +124,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     maxFn: 324,
     maxLines: 404,
   },
-  "packages/engine/src/choices/filters.ts": {
-    complexity: 34,
-  },
-  "packages/engine/src/choices/selection.ts": {
-    complexity: 21,
-  },
   "packages/engine/src/domain/content.ts": {
     complexity: 40,
   },

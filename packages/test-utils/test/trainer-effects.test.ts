@@ -543,3 +543,84 @@ it("projects coin flips, discard cost filterDesc, and pinned historical event tu
     expect(JSON.stringify(view)).not.toContain(afterFlip.players.A.discard[0]!);
   }
 });
+
+it("allows an already-paid discard cost to be recovered before later prompts", () => {
+  const c = config(
+    [209, 30016, 5],
+    [209],
+    [],
+    [
+      { kind: "pay_discard_cost", count: 1 },
+      { kind: "optional", nodes: [] },
+      { kind: "recover_discard", filters: ["basic_energy"], destination: "hand", max: 1 },
+      { kind: "optional", nodes: [] },
+    ],
+  );
+  const start = use(opening(c));
+  const paid = start.players.A.hand.find((id) => start.instances[id]!.printId === 5)!;
+  const payRef = handRefs(start, "A")[start.players.A.hand.indexOf(paid)]!;
+  const afterPay = select(start, payRef);
+  const recovery = answer(afterPay, { kind: "choose_option", option: 0 });
+  const done = cold(select(recovery, String(currentPrompt(recovery).options[0])));
+  expect(done.players.A.hand).toContain(paid);
+  expect(currentPrompt(done).kind).toBe("choose_option");
+  expect(cold(answer(done, { kind: "choose_option", option: 0 })).stack).toEqual([]);
+});
+
+it("does not count a paired trainer's second reserved source as a discard cost", () => {
+  for (const payable of [false, true]) {
+    const c = config(
+      [209, 30016, 30016, ...(payable ? [881] : [])],
+      [209],
+      [],
+      [
+        { kind: "pay_discard_cost", count: 1, filter: "item" },
+        { kind: "draw_cards", count: 1 },
+      ],
+    );
+    const trainer = lookup(c.content, 30016);
+    if (trainer.category !== "trainer") throw Error("fixture");
+    trainer.pairPlayCount = 2;
+    trainer.ruleTags = [];
+    const s = opening(c);
+    const pair = actions(s).find((a) => a.kind === "trainer" && a.cards.length === 2);
+    expect(Boolean(pair)).toBe(payable);
+    if (pair) {
+      const prompt = act(s, pair);
+      const options = currentPrompt(prompt).options;
+      expect(options).toHaveLength(1);
+      expect(cold(select(prompt, String(options[0]))).stack).toEqual([]);
+    }
+  }
+});
+
+it("excludes ancestor payments from nested discard recovery", () => {
+  const c = config(
+    [209, 30016, 5],
+    [209],
+    [],
+    [
+      { kind: "pay_discard_cost", count: 1 },
+      {
+        kind: "sequence",
+        nodes: [
+          {
+            kind: "recover_discard",
+            filters: ["basic_energy"],
+            destination: "hand",
+            max: 1,
+            excludePaidCards: true,
+          },
+          { kind: "optional", nodes: [] },
+        ],
+      },
+    ],
+  );
+  const start = use(opening(c));
+  const paid = start.players.A.hand.find((id) => start.instances[id]!.printId === 5)!;
+  const payRef = handRefs(start, "A")[start.players.A.hand.indexOf(paid)]!;
+  const afterPay = cold(select(start, payRef));
+  expect(currentPrompt(afterPay).kind).toBe("choose_option");
+  expect(afterPay.players.A.discard).toContain(paid);
+  expect(cold(answer(afterPay, { kind: "choose_option", option: 0 })).stack).toEqual([]);
+});

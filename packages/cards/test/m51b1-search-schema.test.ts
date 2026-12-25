@@ -38,3 +38,9 @@ test.each([
 ])("rejects invalid search declaration %o", (node) => {
   expect(effectNode.safeParse(node).success).toBe(false);
 });
+
+test("rejects an impossible explicit selection minimum and accepts valid boundary", () => {
+  const node = { kind: "select_cards", zone: "hand", min: 2, max: 1 };
+  expect(effectNode.safeParse(node).success).toBe(false);
+  expect(effectNode.safeParse({ ...node, min: 1 }).success).toBe(true);
+});

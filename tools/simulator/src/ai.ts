@@ -1,5 +1,6 @@
 import {
   allowed,
+  fitsCardSelection,
   type Action,
   type AdvanceInput,
   type Decision,
@@ -96,6 +97,11 @@ function answer(p: PlayerPrompt, random: Random, tactical: boolean): Decision {
     case "promote":
       return { kind, bench: nums[0]! };
     case "select_cards": {
+      if (p.energyAllocation) {
+        const cards: string[] = [];
+        for (const ref of strings) if (fitsCardSelection(p, [...cards, ref], true)) cards.push(ref);
+        return { kind, cards };
+      }
       if (p.requiredCardGroup) {
         const required = new Set(p.requiredCardGroup.options);
         const cards = strings.filter((ref) => required.has(ref)).slice(0, p.requiredCardGroup.min);

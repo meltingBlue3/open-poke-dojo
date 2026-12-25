@@ -2,8 +2,13 @@ import type { MatchState } from "../../state/model.js";
 import type { ResolutionFrame } from "../../resolution/frame.js";
 import { evolutionFromDeckEligible } from "../../choices/filters.js";
 import { board, definition, evolvesFrom, top } from "../../state/queries.js";
-import { defineHandler, type NodeOf } from "./types.js";
-import { selectedCards } from "./shared.js";
+import {
+  defineHandler,
+  type NodeOf,
+  type EffectPromptContext,
+  type EffectExecContext,
+} from "./types.js";
+import { cardPrompt, selectedCards } from "./shared.js";
 import { targetPrompt } from "../../choices/target.js";
 
 function validEvolution(
@@ -37,103 +42,87 @@ function validEvolution(
   );
 }
 
+type Evolution = NodeOf<"evolve_bench" | "evolve_from_deck">;
+function promptEvolution(
+  { s, seat, frame: f, generation, base }: EffectPromptContext,
+  n: Evolution,
+) {
+  const p = s.players[seat],
+    bench = n.kind === "evolve_bench";
+  const plan = f.stepState?.kind === n.kind ? f.stepState : undefined;
+  if (bench && (!p.bench.length || !p.deck.length)) return null;
+  if (!bench && !plan) {
+    const prompt = targetPrompt(s, seat, generation, seat, "evolve_from_deck_target");
+    prompt.options = prompt.options.filter((_, i) =>
+      evolutionFromDeckEligible(s, seat, board(p)[i]!, n),
+    );
+    return prompt.options.length ? prompt : null;
+  }
+  const zone = plan ? "deck" : "bench";
+  const pool = plan ? p.deck : p.bench.map(top);
+  const target = plan?.targets[plan.choices.length];
+  const host = board(p).find((e) => e.id === target);
+  const candidates = pool.map((id, i) => ({
+    searchRef: [zone, seat, generation, p.deckEpoch, i].join("-"),
+    print: s.instances[id]!.printId,
+  }));
+  const options = candidates.flatMap(({ searchRef }, i) => {
+    const id = pool[i]!;
+    return !plan ||
+      (host &&
+        !plan.choices.includes(id) &&
+        evolvesFrom(s, host, id) &&
+        (bench || definition(s, id).ruleTags?.includes(n.trait)))
+      ? [searchRef]
+      : [];
+  });
+  return cardPrompt(
+    base,
+    zone,
+    plan ? "evolve_from_deck" : "evolve_bench",
+    options,
+    {
+      min: plan ? 0 : 1,
+      max: plan ? Math.min(1, options.length) : Math.min(bench ? n.max : 1, pool.length),
+    },
+    {
+      candidates,
+      allowZero: !!plan,
+      ...(bench
+        ? {
+            uniqueEntities: true,
+            ...(plan ? { targetBench: p.bench.findIndex((e) => e.id === target) } : {}),
+          }
+        : {}),
+    },
+  );
+}
+function executeEvolution(
+  { m, s, seat, prompt, answer: d, result }: EffectExecContext,
+  n: Evolution,
+) {
+  if (d?.kind === "select_target") {
+    m.planEvolution(Number(d.target.split("-").at(-1)));
+    return;
+  }
+  if (!prompt || d?.kind !== "select_cards") {
+    m.complete(result(0, n.kind === "evolve_bench" ? { selectedCards: [] } : {}));
+    return;
+  }
+  const evolved = m.selectEvolution(selectedCards(s, seat, prompt, d), n.kind);
+  if (evolved || n.kind === "evolve_from_deck")
+    m.complete(result(evolved?.selectedCards.length ?? 0, evolved));
+}
+
 export const evolutionHandlers = [
   defineHandler("evolve_bench", {
-    prompt({ s, seat, frame: f, generation, base }, n) {
-      const p = s.players[seat];
-      const plan = f.stepState?.kind === "evolve_bench" ? f.stepState : undefined;
-      if (!p.bench.length || !p.deck.length) return null;
-      const zone = plan ? "deck" : "bench";
-      const targetBench = plan
-        ? p.bench.findIndex((e) => e.id === plan.targets[plan.choices.length])
-        : undefined;
-      const pool = plan ? p.deck : p.bench.map(top);
-      const candidates = pool.map((id, i) => ({
-        searchRef: [zone, seat, generation, p.deckEpoch, i].join("-"),
-        print: s.instances[id]!.printId,
-      }));
-      const options = candidates.flatMap(({ searchRef }, i) => {
-        if (!plan) return [searchRef];
-        const id = pool[i]!;
-        return !plan.choices.includes(id) && evolvesFrom(s, p.bench[targetBench!]!, id)
-          ? [searchRef]
-          : [];
-      });
-      return {
-        ...base,
-        kind: "select_cards",
-        zone,
-        candidates,
-        options,
-        filterDesc: plan ? "evolve_from_deck" : "evolve_bench",
-        ...(targetBench === undefined ? {} : { targetBench }),
-        min: plan ? 0 : 1,
-        max: plan ? Math.min(1, options.length) : Math.min(n.max, pool.length),
-        allowZero: !!plan,
-        uniqueEntities: true,
-      };
-    },
-    execute({ m, s, seat, prompt, answer: d, result }) {
-      if (!prompt) {
-        m.complete(result(0, { selectedCards: [] }));
-        return;
-      }
-      const evolved = m.selectEvolution(selectedCards(s, seat, prompt, d), "evolve_bench");
-      if (evolved) m.complete(result(evolved.selectedCards.length, evolved));
-    },
+    prompt: promptEvolution,
+    execute: executeEvolution,
     validateStepState: validEvolution,
   }),
   defineHandler("evolve_from_deck", {
-    prompt({ s, seat, frame: f, generation, base }, n) {
-      const p = s.players[seat];
-      if (f.stepState?.kind !== "evolve_from_deck") {
-        const prompt = targetPrompt(s, seat, generation, seat, "evolve_from_deck_target");
-        prompt.options = prompt.options.filter((_, i) =>
-          evolutionFromDeckEligible(s, seat, board(p)[i]!, n),
-        );
-        return prompt.options.length ? prompt : null;
-      }
-      const target = f.stepState.targets[0];
-      const host = board(p).find((e) => e.id === target)!;
-      const candidates = p.deck.map((card, i) => ({
-        searchRef: ["deck", seat, generation, p.deckEpoch, i].join("-"),
-        print: s.instances[card]!.printId,
-      }));
-      const options = candidates
-        .filter(
-          (_, i) =>
-            evolvesFrom(s, host, p.deck[i]!) &&
-            definition(s, p.deck[i]!).ruleTags?.includes(n.trait),
-        )
-        .map((c) => c.searchRef);
-      return {
-        ...base,
-        kind: "select_cards",
-        zone: "deck",
-        candidates,
-        options,
-        min: 0,
-        max: Math.min(1, options.length),
-        allowZero: true,
-        filterDesc: "evolve_from_deck",
-      };
-    },
-    execute({ m, s, seat, prompt, answer: d, result }) {
-      const p = s.players[seat];
-      if (d?.kind === "select_target") {
-        m.planEvolution(Number(d.target.split("-").at(-1)));
-        return;
-      }
-      if (d?.kind !== "select_cards") {
-        m.complete(result(0));
-        return;
-      }
-      const cards = d.cards.map(
-        (r) => p.deck[prompt!.candidates!.findIndex((c) => c.searchRef === r)]!,
-      );
-      const evolved = m.selectEvolution(cards, "evolve_from_deck");
-      m.complete(result(evolved?.selectedCards.length ?? 0, evolved));
-    },
+    prompt: promptEvolution,
+    execute: executeEvolution,
     validateStepState: validEvolution,
   }),
 ] as const;

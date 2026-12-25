@@ -1,3 +1,4 @@
+import type { ResolutionFrame } from "../resolution/frame.js";
 import { canonical, type MatchState, type AdvanceInput } from "./model.js";
 export function intent({ payload, expectedCommitVersion, expectedPromptGeneration }: AdvanceInput) {
   return canonical({ payload, expectedCommitVersion, expectedPromptGeneration });
@@ -16,4 +17,33 @@ export function digest(value: unknown) {
 }
 export function stateDigest({ receipts: _receipts, ...state }: MatchState) {
   return digest(state);
+}
+
+export function paymentEvidence(
+  s: MatchState,
+  frame: ResolutionFrame,
+  paid: NonNullable<ResolutionFrame["locals"][number]["paidCards"]>,
+  lost: boolean,
+) {
+  const rootVersion = Number(frame.rootActionId.slice(5));
+  const start = s.receipts.find((r) => r.commitVersion === rootVersion - 1)?.eventEnd ?? 0;
+  return s.events.slice(start).some((e, index, events) => {
+    if (
+      (e.type !== "cardsDiscarded" && e.type !== "cardsLost") ||
+      !e.fromHand ||
+      e.seat !== frame.controller ||
+      (lost && e.type !== "cardsLost")
+    )
+      return false;
+    const next = events[index + 1];
+    const cards =
+      e.cards.length < paid.length &&
+      e.type === "cardsDiscarded" &&
+      next?.type === "cardsLost" &&
+      next.seat === e.seat &&
+      !next.fromHand
+        ? [...e.cards, ...next.cards]
+        : e.cards;
+    return cards.length === paid.length && paid.every((card) => cards.includes(card));
+  });
 }

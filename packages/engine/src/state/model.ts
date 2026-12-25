@@ -149,6 +149,8 @@ export interface PlayerPrompt {
   requiredUnits?: number;
   /** Optional subset that must be represented in a choice, even when there is surplus. */
   requiredCardGroup?: { options: string[]; min: number };
+  /** Chooser-only, public host slots per private card reference. */
+  energyAllocation?: { mode: "same" | "distinct"; hosts: { ref: string; slots: number[] }[] };
   filterDesc?: string;
   targetBench?: number;
   candidates?: {
