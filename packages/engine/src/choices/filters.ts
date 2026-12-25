@@ -7,7 +7,7 @@ import {
   type SeatId,
 } from "../domain/content.js";
 import type { CardInstanceId, InPlayEntityId } from "../domain/identity.js";
-import type { MatchState } from "../state/model.js";
+import type { MatchState, InPlayEntityRecord } from "../state/model.js";
 import { board, definition, pokemon, top } from "../state/queries.js";
 import type { EnergyAttributeCode } from "../domain/identity.js";
 import { protectedTarget, handPlayLocked } from "../modifiers/rules.js";
@@ -83,21 +83,37 @@ export function opponentEnergyIndices(
   step: Extract<EffectNode, { kind: "discard_opponent_energy" }>,
 ) {
   const host = s.players[other(seat)].active;
-  if (
-    !host ||
-    protectedTarget(s, host) ||
-    (host.protections?.preventAttackEffects ?? pokemon(s, host).protections?.preventAttackEffects)
-  )
-    return [];
+  if (!host || attackEffectProtected(s, host)) return [];
   return host.attachments.flatMap((a, i) =>
     a.role === "special_energy" || (!step.specialOnly && a.role === "basic_energy") ? [i] : [],
+  );
+}
+
+function attackEffectProtected(s: MatchState, host: InPlayEntityRecord) {
+  return (
+    protectedTarget(s, host) ||
+    (host.protections?.preventAttackEffects ?? pokemon(s, host).protections?.preventAttackEffects)
   );
 }
 
 export function fieldCards(
   s: MatchState,
   step: Extract<EffectNode, { kind: "remove_field_card" }>,
+  seat = s.current,
 ) {
+  if (step.scope === "opponent_active") {
+    const owner = other(seat),
+      entity = s.players[owner].active;
+    if (
+      !entity ||
+      !step.targets.includes("pokemon_tool") ||
+      ((s.window === "A4" || s.window === "A5") && attackEffectProtected(s, entity))
+    )
+      return [];
+    return entity.attachments.flatMap((a) =>
+      a.role === "pokemon_tool" ? [{ card: a.card, owner, host: 0 }] : [],
+    );
+  }
   const cards: { card: CardInstanceId; owner: SeatId; host?: number }[] = [];
   if (step.targets.includes("stadium") && s.stadium)
     cards.push({ card: s.stadium.card, owner: s.stadium.owner });

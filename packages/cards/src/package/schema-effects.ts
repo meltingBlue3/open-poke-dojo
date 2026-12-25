@@ -1,7 +1,8 @@
 import { z } from "zod";
-import type { EffectNode } from "@open-poke-dojo/engine";
+import { isHandCost, validCosts, type EffectNode } from "@open-poke-dojo/engine";
 import {
   boardCondition,
+  cardPredicate,
   identifier,
   name,
   count,
@@ -46,6 +47,11 @@ const union = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("return_pokemon"), excludeVAndGX: flag }),
   z.strictObject({ kind: z.literal("move_basic_energy"), attribute: energy.optional() }),
   z.strictObject({ kind: z.literal("heal_bench"), count: count.max(8) }),
+  z.strictObject({
+    kind: z.literal("heal"),
+    target: z.enum(["source", "own_board"]),
+    amount: count.multipleOf(10),
+  }),
   z.strictObject({ kind: z.literal("prize_swap"), i: natural.max(5), j: natural.max(5) }),
   z.strictObject({ kind: z.literal("exchange_prize"), filter: z.literal("basic_pokemon") }),
   z.strictObject({ kind: z.literal("discard_energy_units"), count: count.max(60) }),
@@ -141,6 +147,7 @@ const union = z.discriminatedUnion("kind", [
   z.strictObject({
     kind: z.enum(["pay_discard_cost", "pay_lost_zone_cost"]),
     filter: z.enum(["energy", "fire_energy", "item"]).optional(),
+    predicate: cardPredicate.optional(),
     count,
   }),
   z.strictObject({
@@ -149,6 +156,8 @@ const union = z.discriminatedUnion("kind", [
   }),
   z.strictObject({
     kind: z.literal("remove_field_card"),
+    scope: z.literal("opponent_active").optional(),
+    all: flag,
     max: count.max(2).optional(),
     targets: z
       .enum(["pokemon_tool", "stadium"])
@@ -295,6 +304,12 @@ function validSwitch(n: Of<"switch_active">) {
   if (n.benchTraits && n.target !== "bench") return false;
   return !(n.basicOnly || n.healOutgoing) || (n.side === "self" && n.target === "active");
 }
+function validFieldRemoval(n: Of<"remove_field_card">) {
+  return (
+    (!n.scope || (n.targets.length === 1 && n.targets[0] === "pokemon_tool")) &&
+    (!n.all || (n.scope === "opponent_active" && n.max === undefined))
+  );
+}
 function valid(n: Raw) {
   switch (n.kind) {
     case "discard_hand_cards":
@@ -317,6 +332,8 @@ function valid(n: Raw) {
       return validSwitch(n);
     case "recover_discard":
       return n.buckets ? !n.filters && !n.max : !!n.filters && !!n.max;
+    case "remove_field_card":
+      return validFieldRemoval(n);
     case "attach_deck_energy":
       return validEnergy(n);
     case "search_deck":
@@ -325,9 +342,20 @@ function valid(n: Raw) {
       return true;
   }
 }
-const validated = union.refine(valid, "Invalid search limits");
+const validated = union
+  .refine(
+    (n) =>
+      (n.kind !== "pay_discard_cost" && n.kind !== "pay_lost_zone_cost") ||
+      !(n.filter && n.predicate),
+    "Cost filter and predicate are mutually exclusive",
+  )
+  .refine(valid, "Invalid search limits");
 export const effectNode = boundedTree(node, 32, 65536);
 export const effects = (min = 0): z.ZodType<EffectNode[]> =>
   z
     .custom<EffectNode[]>((v) => Array.isArray(v) && v.length <= 4096, "EFFECT_LIMIT")
-    .pipe(boundedTree(node.array().min(min), 32, 65536));
+    .pipe(boundedTree(node.array().min(min), 32, 65536))
+    .refine(
+      (nodes) => !nodes.some((n) => isHandCost(n) && n.predicate) || validCosts(nodes),
+      "Predicate costs must precede unrestricted costs and cannot overlap other restricted costs",
+    );

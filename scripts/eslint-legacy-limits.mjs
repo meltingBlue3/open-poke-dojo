@@ -111,10 +111,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
   "apps/web/src/utils/events.ts": {
     complexity: 22,
   },
-  "packages/database/src/matchRepository.ts": {
-    maxFn: 324,
-    maxLines: 404,
-  },
   "packages/engine/src/domain/content.ts": {
     complexity: 40,
   },
@@ -138,10 +134,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
   },
   "packages/engine/src/lifecycle/resume.ts": {
     complexity: 57,
-  },
-  "packages/protocol/src/battle.ts": {
-    complexity: 41,
-    maxLines: 482,
   },
   "packages/ui/src/AnchoredPopover.tsx": {
     complexity: 30,

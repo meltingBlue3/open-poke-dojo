@@ -1,0 +1,121 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P855",
+      "printId": 5207,
+      "setCode": "CS1.5C",
+      "collectorNumber": "024/055",
+      "slotText": {
+        "E0255": "造成自己弃牌区中，拥有招式「疯狂派对」的宝可梦的数量×20点伤害。",
+        "F0319": "在自己的回合，如果从自己的手牌将拥有招式「疯狂派对」的1张宝可梦放于弃牌区的话，则可使用1次。从自己的牌库上方抽取2张卡牌。"
+      }
+    },
+    {
+      "gameplayId": "P855",
+      "printId": 5249,
+      "setCode": "CS1.5C",
+      "collectorNumber": "066/055",
+      "slotText": {
+        "E0255": "造成自己弃牌区中，拥有招式「疯狂派对」的宝可梦的数量×20点伤害。",
+        "F0319": "在自己的回合，如果从自己的手牌将拥有招式「疯狂派对」的1张宝可梦放于弃牌区的话，则可使用1次。从自己的牌库上方抽取2张卡牌。"
+      }
+    },
+    {
+      "gameplayId": "P855",
+      "printId": 5298,
+      "setCode": "CS1.5C",
+      "collectorNumber": "024/055",
+      "slotText": {
+        "E0255": "造成自己弃牌区中，拥有招式「疯狂派对」的宝可梦的数量×20点伤害。",
+        "F0319": "在自己的回合，如果从自己的手牌将拥有招式「疯狂派对」的1张宝可梦放于弃牌区的话，则可使用1次。从自己的牌库上方抽取2张卡牌。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P855",
+        "definitionId": "P855.v1",
+        "name": "怖思壶",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage1",
+        "hp": 60,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0319",
+            "name": "茶点时间",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "pay_discard_cost",
+                  "count": 1,
+                  "predicate": {
+                    "kind": "all",
+                    "predicates": [
+                      {
+                        "kind": "category",
+                        "value": "pokemon"
+                      },
+                      {
+                        "kind": "hasAttackName",
+                        "value": "疯狂派对"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "draw_cards",
+                  "count": 2
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0255",
+            "name": "疯狂派对",
+            "cost": [11, 11],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 20,
+              "expr": {
+                "kind": "zone_cards",
+                "side": "self",
+                "zone": "discard",
+                "predicate": {
+                  "kind": "all",
+                  "predicates": [
+                    {
+                      "kind": "category",
+                      "value": "pokemon"
+                    },
+                    {
+                      "kind": "hasAttackName",
+                      "value": "疯狂派对"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "evolvesFrom": "来悲茶"
+      }
+    }
+  ]
+}

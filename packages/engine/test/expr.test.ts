@@ -3,6 +3,8 @@ import {
   attackBaseDamage,
   compileLegacyDamageBonus,
   evaluateValueExpr,
+  queryEffectiveRetreat,
+  type ValueCondition,
   matchesCardPredicate,
   needsOpponentHandInspection,
   pokemon,
@@ -322,4 +324,70 @@ it("runs typed damageExpr through the attack lifecycle, inspecting once before d
   const hit = s.events.find((e) => e.type === "damage");
   expect(hit).toMatchObject({ trace: { D1: 43 } });
   expect(s.events.indexOf(inspections[0]!)).toBeLessThan(s.events.indexOf(hit!));
+});
+
+it("queries effective retreat for Active only and follows movement history", () => {
+  const { s, ctx, evalExpr } = fixture();
+  const own = s.players.A,
+    rival = s.players.B;
+  s.config.content = {
+    ...s.config.content,
+    definitions: {
+      ...s.config.content.definitions,
+      [stadium.gameplayId]: {
+        ...stadium,
+        staticModifiers: [
+          { kind: "retreat_delta", delta: 2, scope: "both_boards", activeOnly: true },
+        ],
+      },
+    },
+  };
+  expect(evalExpr({ kind: "effective_retreat", scope: "opponent_active" })).toBe(3);
+  expect(queryEffectiveRetreat(s, own.active!)).toBe(3);
+  expect(queryEffectiveRetreat(s, rival.bench[0]!)).toBe(1);
+  expect(queryEffectiveRetreat(s, own.bench[0]!)).toBe(1);
+  s.turn = 2;
+  s.events.push({ type: "window", window: "T0", seat: "A", turn: 2 });
+  const moved: ValueExpr = {
+    kind: "if",
+    cond: { kind: "moved_to_active_this_turn" },
+    then: { kind: "const", value: 1 },
+  };
+  expect(evalExpr(moved)).toBe(0);
+  s.events.push({ type: "switched", seat: "B" });
+  expect(evalExpr(moved)).toBe(0);
+  s.events.push({ type: "switched", seat: "A" });
+  expect(evalExpr(moved)).toBe(1);
+  expect(evaluateValueExpr(s, { ...ctx, user: own.bench[0]! }, moved)).toBe(0);
+});
+
+it("filters knockout evidence by previous opponent turn, origin, cause and card predicate", () => {
+  const { s, evalExpr } = fixture();
+  s.turn = 3;
+  s.events.push({ type: "window", window: "T0", seat: "B", turn: 2 });
+  const condition: ValueCondition = {
+    kind: "lost_on_last_opponent_turn",
+    byAttackDamage: true,
+    predicate: { kind: "attribute", value: 3 },
+  };
+  const expr: ValueExpr = { kind: "if", cond: condition, then: { kind: "const", value: 90 } };
+  const knockout = {
+    type: "knockout",
+    seat: "A",
+    origin: "attack",
+    card: a(0),
+    knockoutId: s.events.length,
+    prizes: 1,
+  } as const;
+  expect(evalExpr(expr)).toBe(0);
+  s.events.push(knockout);
+  expect(evalExpr(expr)).toBe(0);
+  s.events.push({ ...knockout, byAttackDamage: true, card: a(2) });
+  expect(evalExpr(expr)).toBe(0);
+  s.events.push({ ...knockout, byAttackDamage: true, origin: "checkup" });
+  expect(evalExpr(expr)).toBe(0);
+  s.events.push({ ...knockout, byAttackDamage: true });
+  expect(evalExpr(expr)).toBe(90);
+  s.turn++;
+  expect(evalExpr(expr)).toBe(0);
 });

@@ -1,0 +1,60 @@
+{
+  "id": "cs1-5c-mad-party",
+  "name": "极巨攻防 · 疯狂派对与多龙巴鲁托",
+  "accentHex": "#8B6CA7",
+  "format": "era-cs1.5c-practice",
+  "cards": [
+    {
+      "printId": 5205,
+      "count": 4
+    },
+    {
+      "printId": 5217,
+      "count": 4
+    },
+    {
+      "printId": 5206,
+      "count": 4
+    },
+    {
+      "printId": 5207,
+      "count": 4
+    },
+    {
+      "printId": 5208,
+      "count": 2
+    },
+    {
+      "printId": 5209,
+      "count": 2
+    },
+    {
+      "printId": 5227,
+      "count": 4
+    },
+    {
+      "printId": 5232,
+      "count": 4
+    },
+    {
+      "printId": 5230,
+      "count": 2
+    },
+    {
+      "printId": 5226,
+      "count": 2
+    },
+    {
+      "printId": 5234,
+      "count": 3
+    },
+    {
+      "printId": 5238,
+      "count": 4
+    },
+    {
+      "printId": 14,
+      "count": 21
+    }
+  ]
+}

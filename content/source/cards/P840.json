@@ -1,0 +1,78 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P840",
+      "printId": 5190,
+      "setCode": "CS1.5C",
+      "collectorNumber": "007/055",
+      "slotText": {
+        "E2642": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害。"
+      }
+    },
+    {
+      "gameplayId": "P840",
+      "printId": 5242,
+      "setCode": "CS1.5C",
+      "collectorNumber": "059/055",
+      "slotText": {
+        "E2642": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害。"
+      }
+    },
+    {
+      "gameplayId": "P840",
+      "printId": 5283,
+      "setCode": "CS1.5C",
+      "collectorNumber": "007/055",
+      "slotText": {
+        "E2642": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P840",
+        "definitionId": "P840.v1",
+        "name": "啃果虫",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 40,
+        "attribute": 1,
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2642",
+            "name": "缩入壳中",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  {
+                    "kind": "modifier",
+                    "side": "self",
+                    "modifier": {
+                      "kind": "prevent_attack_damage",
+                      "scope": "entity",
+                      "duration": "until_end_of_opponent_next_turn",
+                      "value": 1
+                    }
+                  }
+                ],
+                "tails": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

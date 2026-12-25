@@ -43,7 +43,7 @@ function entryAvailable(
     case "recover_discard":
       return p.discard.some((card) => recoverMatch(s, card, first, source));
     case "remove_field_card":
-      return fieldCards(s, first).length > 0;
+      return fieldCards(s, first, seat).length > 0;
     case "sequence":
     case "batch":
       return entryAvailable(s, seat, first.nodes[0], source);

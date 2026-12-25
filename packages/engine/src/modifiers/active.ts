@@ -15,6 +15,7 @@ import { board, pokemon, definition, top, remainingPrizes } from "../state/board
 export const MODIFIER_KINDS = [
   "damage_out",
   "damage_in",
+  "prevent_attack_damage",
   "max_hp",
   "retreat_delta",
   "bench_limit",

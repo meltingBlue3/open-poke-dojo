@@ -12,6 +12,7 @@ export type CardPredicate =
   | { kind: "attribute"; value: Energy }
   | { kind: "hasTrait" | "excludeTrait"; value: RuleTag }
   | { kind: "name" | "namePrefix"; value: string }
+  | { kind: "hasAttackName"; value: string }
   | { kind: "all" | "any"; predicates: CardPredicate[] }
   | { kind: "not"; predicate: CardPredicate };
 
@@ -31,6 +32,8 @@ export function matchesCardPredicate(
       return pred.predicates.some((p) => matchesCardPredicate(def, p, entity));
     case "not":
       return !matchesCardPredicate(def, pred.predicate, entity);
+    case "hasAttackName":
+      return def.category === "pokemon" && def.attacks.some((attack) => attack.name === pred.value);
     default:
       return matchesLeaf(def, pred, entity);
   }
@@ -38,7 +41,7 @@ export function matchesCardPredicate(
 
 function matchesLeaf(
   def: CardDefinition,
-  pred: Exclude<CardPredicate, { kind: "all" | "any" | "not" }>,
+  pred: Exclude<CardPredicate, { kind: "all" | "any" | "not" | "hasAttackName" }>,
   entity?: { damageCounters: number },
 ): boolean {
   switch (pred.kind) {

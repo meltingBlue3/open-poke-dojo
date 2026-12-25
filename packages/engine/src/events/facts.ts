@@ -115,6 +115,7 @@ export type RuleEvent =
       seat: SeatId;
       card: CardInstanceId;
       knockoutId: number;
+      byAttackDamage?: true;
     }
   | { type: "order"; first: SeatId }
   | { type: "mulligan"; seat: SeatId; prints: number[]; mutual: boolean }

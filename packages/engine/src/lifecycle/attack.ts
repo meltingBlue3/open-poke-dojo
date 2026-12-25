@@ -1,4 +1,4 @@
-import { needsOpponentHandInspection } from "../domain/expr.js";
+import { evaluateValueExpr, needsOpponentHandInspection } from "../domain/expr.js";
 import {
   copyableAttacks,
   damageTargets,
@@ -13,6 +13,7 @@ import {
   attackBaseDamage,
   queryAttackDamageModifiers,
   queryEffectiveWeakness,
+  values,
 } from "../modifiers/index.js";
 import { checkpoint } from "../checkpoints/knockout.js";
 import { other, type AttackSlotDefinition, type SeatId } from "../domain/content.js";
@@ -80,9 +81,22 @@ function executeMove(m: Mutation, id: string, move: AttackSlotDefinition) {
   if (move.discardBefore && e.attachments.length) m.detach(e, 0);
   if (move.requiresSupporter && s.progress.supporter !== move.requiresSupporter)
     return finishAttack(m);
-  if (move.failOnTails || move.coinDamageUntilTails) {
+  if (move.failOnTails || move.coinDamageUntilTails || move.coinDamage) {
+    const spec = move.coinDamage?.count ?? 1;
+    const count =
+      typeof spec === "number"
+        ? spec
+        : Math.max(
+            0,
+            evaluateValueExpr(
+              s,
+              { user: e, declared: executingAttack(s, id)!.declared, seat: s.current },
+              spec,
+            ),
+          );
+    if (count <= 0) return hit(m, id, move.damage);
     m.failure(id);
-    m.beginCoins({ kind: "coins", count: 1 }, !!move.coinDamageUntilTails);
+    m.beginCoins({ kind: "coins", count }, !!move.coinDamageUntilTails);
     if (!m.coins()) return;
     return afterCoin(m, id);
   }
@@ -112,12 +126,9 @@ export function afterCoin(m: Mutation, id: string) {
   const group = m.s.progress.coins.at(-1)!;
   const flips = group.rounds[group.activeRoundIndex]!.flips;
   const move = executingAttack(m.s, id)!.body;
-  if (move.coinDamageUntilTails)
-    return hit(
-      m,
-      id,
-      move.damage + flips.filter((flip) => flip.adopted).length * move.coinDamageUntilTails.per,
-    );
+  const coinDamage = move.coinDamageUntilTails ?? move.coinDamage;
+  if (coinDamage)
+    return hit(m, id, move.damage + flips.filter((flip) => flip.adopted).length * coinDamage.per);
   if (!flips[0]!.adopted) return finishAttack(m);
   return hit(m, id);
 }
@@ -156,6 +167,7 @@ export function hit(
     const blocked =
       !pierces &&
       (protectedTarget(s, receiver) ||
+        values(s, seat, "prevent_attack_damage", receiver).length > 0 ||
         (bench && defender.ruleTags?.includes("tera")) ||
         (bench && seat === target && field(s, seat, "protect_bench_damage")) ||
         (receiver.protections?.preventAttackDamage ?? defender.protections?.preventAttackDamage));

@@ -1,0 +1,84 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y580",
+      "printId": 5208,
+      "setCode": "CS1.5C",
+      "collectorNumber": "025/055",
+      "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E2573": "在这个回合，如果这只宝可梦从备战区被放于战斗场上的话，则追加造成80点伤害。"
+      }
+    },
+    {
+      "gameplayId": "Y580",
+      "printId": 5260,
+      "setCode": "CS1.5C",
+      "collectorNumber": "077/055",
+      "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E2573": "在这个回合，如果这只宝可梦从备战区被放于战斗场上的话，则追加造成80点伤害。"
+      }
+    },
+    {
+      "gameplayId": "Y580",
+      "printId": 5267,
+      "setCode": "CS1.5C",
+      "collectorNumber": "084/055",
+      "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E2573": "在这个回合，如果这只宝可梦从备战区被放于战斗场上的话，则追加造成80点伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y580",
+        "definitionId": "Y580.v1",
+        "name": "多龙巴鲁托V",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 210,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "D0614",
+            "name": "咬住",
+            "cost": [5],
+            "damage": 30
+          },
+          {
+            "id": "E2573",
+            "name": "突袭喷射",
+            "cost": [5, 5],
+            "damage": 60,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "moved_to_active_this_turn"
+              },
+              "then": {
+                "kind": "const",
+                "value": 80
+              }
+            }
+          }
+        ],
+        "ruleTags": ["V"],
+        "prizes": 2
+      }
+    }
+  ]
+}

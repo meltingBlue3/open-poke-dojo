@@ -3,7 +3,11 @@ import type { EnergyAttributeCode as Energy } from "./identity.js";
 import type { MatchState, InPlayEntityRecord } from "../state/model.js";
 import { board, definition, pokemon, remainingPrizes } from "../state/board.js";
 import { queryEffectiveEnergyUnits } from "../modifiers/active.js";
-import { queryEffectiveAttackCost } from "../modifiers/stats.js";
+import {
+  movedToActiveThisTurn,
+  queryEffectiveAttackCost,
+  queryEffectiveRetreat,
+} from "../modifiers/stats.js";
 
 import { matchesCardPredicate, type CardPredicate } from "./predicate.js";
 export { matchesCardPredicate, type CardPredicate } from "./predicate.js";
@@ -33,6 +37,7 @@ export type ValueExpr =
       zone: "active" | "bench" | "board";
       predicate?: CardPredicate;
     }
+  | { kind: "effective_retreat"; scope: "opponent_active" }
   | { kind: "surplus_energy" };
 
 export type BoardMatchCondition = {
@@ -46,6 +51,8 @@ export type ValueCondition =
   | BoardMatchCondition
   | { kind: "opponent_active_matches"; predicate: CardPredicate }
   | { kind: "own_stadium" }
+  | { kind: "moved_to_active_this_turn" }
+  | { kind: "lost_on_last_opponent_turn"; byAttackDamage?: boolean; predicate?: CardPredicate }
   | { kind: "gte"; expr: ValueExpr; min: number };
 
 export interface ValueContext {
@@ -99,6 +106,31 @@ function countEnergyCards(
   );
 }
 
+// Confirmed knockouts are public history. Checkup belongs to neither turn.
+export function lostOnLastOpponentTurn(
+  s: MatchState,
+  seat: SeatId,
+  cond?: { byAttackDamage?: boolean; predicate?: CardPredicate },
+): boolean {
+  const opponent = other(seat);
+  const start = s.events.findLastIndex(
+    (e) => e.type === "window" && e.window === "T0" && e.turn === s.turn - 1 && e.seat === opponent,
+  );
+  if (start < 0) return false;
+  for (let i = start + 1; i < s.events.length; i++) {
+    const e = s.events[i]!;
+    if (e.type === "window" && (e.window === "Z" || e.window === "T0")) break;
+    if (
+      e.type === "knockout" &&
+      e.seat === seat &&
+      e.origin !== "checkup" &&
+      (cond?.byAttackDamage === undefined || !!e.byAttackDamage === cond.byAttackDamage) &&
+      (!cond?.predicate || matchesCardPredicate(definition(s, e.card), cond.predicate))
+    )
+      return true;
+  }
+  return false;
+}
 function meets(s: MatchState, ctx: ValueContext, cond: ValueCondition): boolean {
   switch (cond.kind) {
     case "opponent_active_matches": {
@@ -109,6 +141,10 @@ function meets(s: MatchState, ctx: ValueContext, cond: ValueCondition): boolean 
       return matchesBoardCondition(s, ctx.seat, cond);
     case "own_stadium":
       return s.stadium?.owner === ctx.seat;
+    case "moved_to_active_this_turn":
+      return movedToActiveThisTurn(s, ctx.user);
+    case "lost_on_last_opponent_turn":
+      return lostOnLastOpponentTurn(s, ctx.seat, cond);
     case "gte":
       return evaluateValueExpr(s, ctx, cond.expr) >= cond.min;
   }
@@ -175,16 +211,19 @@ export function evaluateValueExpr(s: MatchState, ctx: ValueContext, expr: ValueE
     }
     case "taken_prizes":
       return Math.max(0, s.config.rules.prizeCount - remainingPrizes(opponent));
-    case "hand_cards": {
-      const pred = expr.predicate;
-      return pred
-        ? opponent.hand.filter((card) => matchesCardPredicate(definition(s, card), pred)).length
-        : opponent.hand.length;
-    }
+    case "hand_cards":
+      return countZoneCards(s, ctx, {
+        ...expr,
+        kind: "zone_cards",
+        side: "opponent",
+        zone: "hand",
+      });
     case "zone_cards":
       return countZoneCards(s, ctx, expr);
     case "board_count":
       return countBoard(s, ctx.seat, expr);
+    case "effective_retreat":
+      return opponent.active ? queryEffectiveRetreat(s, opponent.active) : 0;
     case "surplus_energy":
       return (
         queryEffectiveEnergyUnits(s, ctx.user).length -
@@ -303,6 +342,7 @@ function readsOpponentHand(expr: ValueExpr): boolean {
     case "taken_prizes":
     case "zone_cards": // Counts expose only aggregate values, never inspect individual hidden cards.
     case "board_count":
+    case "effective_retreat":
     case "surplus_energy":
       return false;
   }
@@ -311,6 +351,7 @@ function readsOpponentHand(expr: ValueExpr): boolean {
 export function needsOpponentHandInspection(move: AttackSlotDefinition): boolean {
   return (
     move.damageBonus?.kind === "opponent_hand_trainers" ||
-    (!!move.damageExpr && readsOpponentHand(move.damageExpr))
+    (!!move.damageExpr && readsOpponentHand(move.damageExpr)) ||
+    (typeof move.coinDamage?.count === "object" && readsOpponentHand(move.coinDamage.count))
   );
 }

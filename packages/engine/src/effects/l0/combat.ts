@@ -244,8 +244,18 @@ export abstract class CombatMutation extends AttachmentMutation {
     else f.stepState = { kind: "move_counters", from: board(s.players[f.controller])[index]!.id };
   }
 
-  heal() {
-    this.s.players[this.effectSeat].active!.damageCounters = 0;
+  heal(amount?: number, source?: InPlayEntityRecord) {
+    const e = source ?? this.s.players[this.effectSeat].active!;
+    const count = Math.min(e.damageCounters, (amount ?? Infinity) / 10);
+    e.damageCounters -= count;
+    if (amount !== undefined && count)
+      this.s.events.push({
+        type: "damageCountersRemoved",
+        seat: this.effectSeat,
+        source: e.id,
+        count,
+      });
+    return count;
   }
 
   healBench(indices: number[]) {
@@ -253,13 +263,11 @@ export abstract class CombatMutation extends AttachmentMutation {
     for (const i of indices) p.bench[i]!.damageCounters = 0;
   }
 
-  healTeam() {
-    let healed = 0;
-    for (const e of board(this.s.players[this.effectSeat])) {
-      healed += e.damageCounters;
-      e.damageCounters = 0;
-    }
-    return healed;
+  healTeam(amount?: number) {
+    return board(this.s.players[this.effectSeat]).reduce(
+      (healed, e) => healed + this.heal(amount, e),
+      0,
+    );
   }
 
   condition(seat: SeatId, spec: ConditionSpec) {
@@ -334,15 +342,17 @@ export abstract class CombatMutation extends AttachmentMutation {
     // Only a lethal hit in the current attack qualifies, never counters,
     // conditions, a lost HP bonus or a direct knockout effect.
     const attackStart = s.events.findLastIndex((event) => event.type === "attack");
-    if (
+    const byAttackDamage =
       s.checkpointOrigin === "attack" &&
-      seat !== s.current &&
       s.progress.strike?.turn === s.turn &&
       attackStart >= 0 &&
       s.events
         .slice(attackStart)
         .some((event) => event.type === "damage" && event.target === e.id && event.lethal) &&
-      remainingHP(s, e) <= 0 &&
+      remainingHP(s, e) <= 0;
+    if (
+      byAttackDamage &&
+      seat !== s.current &&
       !suppressed(s, e) &&
       e.attachments.some(
         (a) => a.role === "special_energy" && definition(s, a.card).energyProfile?.text === "gift",
@@ -365,6 +375,7 @@ export abstract class CombatMutation extends AttachmentMutation {
       knockoutId,
       prizes,
       origin: s.checkpointOrigin,
+      ...(byAttackDamage ? { byAttackDamage: true } : {}),
     });
     for (let i = 0; i < prizes; i++) s.pendingPrizes.push({ seat: other(seat), knockoutId });
   }

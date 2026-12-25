@@ -39,7 +39,8 @@ const meowth = 5212;
 const perrserker = 5213;
 const hoothoot = 5215;
 
-function syntheticBase(key: string, name: string, draftId: "Y581" | "Y582") {
+function syntheticBase(key: string, name: string) {
+  const draftId = "Y582";
   const candidate = { ...profile, content: structuredClone(profile.content) };
   // Draft cards are intentionally not admitted into the playable format without
   // their exact source predecessors. Preserve the exact source rule here.
@@ -152,7 +153,7 @@ function abilities(s: MatchState, seat: "A" | "B") {
 }
 
 test("Poison gas suppresses opponents only while Active, not the same gas, and poison places four counters", () => {
-  const candidate = syntheticBase("P163", "瓦斯弹", "Y582");
+  const candidate = syntheticBase("P163", "瓦斯弹");
   const open = starter(candidate, meowth, darkness);
   let s = open([hoothoot, gas, meowth, darkness, darkness, darkness], {
     B: [hoothoot, gas, meowth],
@@ -177,7 +178,8 @@ test("Poison gas suppresses opponents only while Active, not the same gas, and p
 });
 
 test("Dragapult has three prizes, pierces defender effects, and freely allocates five bench counters", () => {
-  const candidate = syntheticBase("P035", "多龙巴鲁托V", "Y581");
+  const candidate = { ...profile, content: structuredClone(profile.content) };
+  // Y580 and Y581 use their admitted definitions; only the defender is modified.
   const def = candidate.content.definitions.P163!;
   if (def.category !== "pokemon") throw Error("expected Pokemon");
   def.hp = 300;
@@ -189,7 +191,7 @@ test("Dragapult has three prizes, pierces defender effects, and freely allocates
     },
   ];
   const open = starter(candidate, hoothoot, psychic);
-  let s = open([clefairy, dragapult, psychic, psychic], {
+  let s = open([5208, dragapult, psychic, psychic], {
     B: [hoothoot, meowth, meowth],
     benchB: [1, 2],
   });

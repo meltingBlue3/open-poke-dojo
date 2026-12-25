@@ -55,6 +55,7 @@ export type StaticModifierSpec =
       kind: "retreat_delta";
       delta: number;
       scope: "self" | "own_board" | "both_boards";
+      activeOnly?: boolean;
       target?: CardPredicate;
       nonStacking?: boolean;
     }
@@ -197,7 +198,9 @@ function applicable<K extends Kind>(s: S, e: E, kind: K) {
   const seat = ownerOf(s, e);
   return collect(s, kind).filter(
     ({ source, spec }) =>
-      inScope(spec.scope, source, seat, e) && (!("target" in spec) || matches(s, e, spec.target)),
+      inScope(spec.scope, source, seat, e) &&
+      (!("activeOnly" in spec) || !spec.activeOnly || s.players[seat].active === e) &&
+      (!("target" in spec) || matches(s, e, spec.target)),
   );
 }
 

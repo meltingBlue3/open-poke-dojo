@@ -17,6 +17,7 @@ import {
 import { effectPrompt, targetPrompt, validEffectChoice } from "../choices/effect.js";
 import type { CardInstanceId } from "../domain/identity.js";
 import type { EffectNode } from "../resolution/frame.js";
+import { matchesCardPredicate } from "../domain/predicate.js";
 import {
   queryEffectiveAbilities,
   queryEffectiveEnergyUnits,
@@ -30,6 +31,7 @@ import {
   values,
 } from "../modifiers/index.js";
 import { available } from "../usage/index.js";
+import { lostOnLastOpponentTurn } from "../domain/expr.js";
 import {
   costFree,
   isHandCost,
@@ -70,20 +72,6 @@ import {
 } from "../modifiers/rules.js";
 import { collectBehaviorMainActions } from "../behaviors/registry.js";
 import { trainerLocked } from "../modifiers/rules.js";
-// A confirmed knockout is already in the event log. A checkup belongs to neither turn.
-function lostOnLastOpponentTurn(s: MatchState, seat: SeatId) {
-  const opponent = other(seat);
-  const start = s.events.findLastIndex(
-    (e) => e.type === "window" && e.window === "T0" && e.turn === s.turn - 1 && e.seat === opponent,
-  );
-  if (start < 0) return false;
-  for (let i = start + 1; i < s.events.length; i++) {
-    const e = s.events[i]!;
-    if (e.type === "window" && (e.window === "Z" || e.window === "T0")) break;
-    if (e.type === "knockout" && e.seat === seat && e.origin !== "checkup") return true;
-  }
-  return false;
-}
 export function legalActions(s: MatchState, seat: SeatId): Action[] {
   if (
     s.pendingOverflows.length ||
@@ -100,6 +88,16 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
   const opponent = s.players[other(seat)];
   function canPay(nodes: EffectNode[], remaining: number, ...excluded: string[]) {
     if (mandatoryCost(nodes) > remaining) return false;
+    for (const n of nodes) {
+      if (
+        isHandCost(n) &&
+        n.predicate &&
+        p.hand.filter(
+          (id) => !excluded.includes(id) && matchesCardPredicate(definition(s, id), n.predicate!),
+        ).length < n.count
+      )
+        return false;
+    }
     return (["energy", "fire_energy", "item"] as const).every((filter) => {
       const due = nodes.reduce(
         (total, n) =>
@@ -172,7 +170,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
       (!pokemon(s, active).basic || !p.bench.length)
     )
       return false;
-    if (first?.kind === "remove_field_card" && !fieldCards(s, first).length) return false;
+    if (first?.kind === "remove_field_card" && !fieldCards(s, first, seat).length) return false;
     if (
       !room &&
       d.effect.some(
@@ -249,7 +247,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
           !canEffectAttachEnergy(s, seat, first, top(e))
         )
           continue;
-        if (first?.kind === "remove_field_card" && !fieldCards(s, first).length) continue;
+        if (first?.kind === "remove_field_card" && !fieldCards(s, first, seat).length) continue;
         if (first?.kind === "swap_hand_deck_top" && (!p.hand.length || !p.deck.length)) continue;
         if (
           first?.kind === "bench_from_discard" &&

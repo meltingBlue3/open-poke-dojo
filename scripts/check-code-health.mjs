@@ -87,9 +87,9 @@ for (const { rel, lines, bytes } of globalCssLimits) {
 // The exhaustive registry has a compile-time check against EffectNode["kind"].
 const surfaceLimits = {
   mutationMembers: 155,
-  effectKinds: 94,
+  effectKinds: 95,
   sourceFiles: 91,
-  sourceLines: 13417,
+  sourceLines: 13525,
 };
 function countMutationMembers(prototype) {
   const seen = new Set();

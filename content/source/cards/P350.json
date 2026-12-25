@@ -1,0 +1,68 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P350",
+      "printId": 5196,
+      "setCode": "CS1.5C",
+      "collectorNumber": "013/055",
+      "slotText": {
+        "F0353": "在自己的回合可以使用1次。将自己所有宝可梦的HP，各回复「20」点。"
+      }
+    },
+    {
+      "gameplayId": "P350",
+      "printId": 5289,
+      "setCode": "CS1.5C",
+      "collectorNumber": "013/055",
+      "slotText": {
+        "F0353": "在自己的回合可以使用1次。将自己所有宝可梦的HP，各回复「20」点。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P350",
+        "definitionId": "P350.v1",
+        "name": "美纳斯",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage1",
+        "hp": 120,
+        "attribute": 3,
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [
+          {
+            "id": "F0353",
+            "name": "光明治愈",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "heal",
+                  "target": "own_board",
+                  "amount": 20
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D0609",
+            "name": "冲浪",
+            "cost": [3, 11, 11],
+            "damage": 80
+          }
+        ],
+        "evolvesFrom": "丑丑鱼"
+      }
+    }
+  ]
+}

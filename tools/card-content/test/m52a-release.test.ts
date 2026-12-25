@@ -9,10 +9,12 @@ import { deck } from "./batch-fixture.js";
 import { derived, format, profile, release } from "./m52a-fixture.js";
 
 const admittedPrints = [
-  5186, 5187, 5189, 5193, 5198, 5200, 5201, 5202, 5203, 5206, 5212, 5213, 5215, 5219, 5223, 5226,
-  5227, 5229, 5230, 5232, 5235, 5238, 5239, 5240, 5245, 5248, 5252, 5253, 5255, 5257, 5259, 5262,
-  5264, 5266, 5269, 5272, 5274, 5275, 5277, 5278, 5279, 5280, 5281, 5286, 5290, 5292, 5293, 5294,
-  5297, 5301, 5302, 5303, 5307, 5313, 5315, 5316, 5318, 5321, 5324,
+  5184, 5185, 5186, 5187, 5189, 5190, 5191, 5193, 5195, 5196, 5197, 5198, 5200, 5201, 5202, 5203,
+  5205, 5206, 5207, 5208, 5209, 5212, 5213, 5215, 5217, 5219, 5220, 5221, 5223, 5224, 5226, 5227,
+  5229, 5230, 5232, 5234, 5235, 5238, 5239, 5240, 5242, 5243, 5245, 5247, 5248, 5249, 5252, 5253,
+  5254, 5255, 5256, 5257, 5258, 5259, 5260, 5262, 5264, 5266, 5267, 5268, 5269, 5270, 5272, 5274,
+  5275, 5277, 5278, 5279, 5280, 5281, 5283, 5284, 5286, 5288, 5289, 5290, 5292, 5293, 5294, 5296,
+  5297, 5298, 5301, 5302, 5303, 5305, 5307, 5308, 5309, 5313, 5315, 5316, 5318, 5320, 5321, 5324,
 ];
 const reused = ["P765", "Y584", "Y587", "Y595", "Y598"];
 const added = [
@@ -33,15 +35,31 @@ const added = [
   "Y589",
   "Y590",
   "Y592",
+  "P702",
+  "P659",
+  "P855",
+  "P349",
+  "P350",
+  "P821",
+  "P822",
+  "Y585",
+  "P840",
+  "P841",
+  "Y578",
+  "Y594",
+  "Y575",
+  "Y576",
+  "Y580",
+  "Y581",
 ];
 const basic = Array.from({ length: 8 }, (_, i) => i + 10);
 const presets = release.presets.filter((p) => p.format === format);
 
-test("admission is restricted to all 59 verified CS1.5C faces of 22 identities and eight same-era basic energies", () => {
+test("admission is restricted to all 96 verified CS1.5C faces of 38 identities and eight same-era basic energies", () => {
   const prints = Object.keys(profile.content.prints)
     .map(Number)
     .sort((a, b) => a - b);
-  expect(admittedPrints).toHaveLength(59);
+  expect(admittedPrints).toHaveLength(96);
   expect(prints).toEqual([...basic, ...admittedPrints]);
   expect(Object.keys(profile.content.definitions).sort()).toEqual(
     [...reused, ...added, ...Array.from({ length: 8 }, (_, i) => "Y" + (457 + i))].sort(),
@@ -81,7 +99,7 @@ test("all seven previous memberships, their ordered rosters, print hashes and de
 });
 
 test("all admitted print faces can enter strict opening; deferred prints are outside the practice pool", () => {
-  for (const id of [...admittedPrints, 5184, 5234, 5312, 5185, 5191, 5209, 5211]) {
+  for (const id of Array.from({ length: 141 }, (_, i) => 5184 + i)) {
     const config = {
       content: profile.content,
       rules: { ...profile.rules, strictCombinationAdmission: true },
@@ -99,8 +117,12 @@ test("all admitted print faces can enter strict opening; deferred prints are out
   }
 });
 
-test("both 60-card rosters pass membership and package audit", () => {
-  expect(presets.map((p) => p.id)).toEqual(["cs1-5c-lightning", "cs1-5c-grass-metal"]);
+test("all three 60-card rosters pass membership and package audit", () => {
+  expect(presets.map((p) => p.id)).toEqual([
+    "cs1-5c-lightning",
+    "cs1-5c-grass-metal",
+    "cs1-5c-mad-party",
+  ]);
   for (const p of presets) {
     expect(expandDeck(p.cards)).toHaveLength(60);
     expect(validateDeckForFormat(p.cards, profile.content, profile.rules, format).legal).toBe(true);
@@ -113,16 +135,20 @@ test("both 60-card rosters pass membership and package audit", () => {
   });
 });
 
-test("both real practice rosters finish in swapped seats with step invariants and replay verification", () => {
-  const [a, b] = presets.map((p) => p.id);
-  const { games } = playPair(release, 42, a, b);
-  expect(games.map((g) => [g.A, g.B, g.replay])).toEqual([
-    [a, b, "verified"],
-    [b, a, "verified"],
-  ]);
-  for (const g of games) {
-    expect(g.turns).toBeGreaterThan(1);
-    expect(g.commits).toBeGreaterThan(g.turns);
-    expect(g.reason).not.toBe("concession");
-  }
-}, 120_000);
+test.each(["cs1-5c-grass-metal", "cs1-5c-mad-party"])(
+  "practice roster %s finishes in swapped seats with step invariants and replay verification",
+  (b) => {
+    const a = "cs1-5c-lightning";
+    const { games } = playPair(release, 42, a, b);
+    expect(games.map((g) => [g.A, g.B, g.replay])).toEqual([
+      [a, b, "verified"],
+      [b, a, "verified"],
+    ]);
+    for (const g of games) {
+      expect(g.turns).toBeGreaterThan(1);
+      expect(g.commits).toBeGreaterThan(g.turns);
+      expect(g.reason).not.toBe("concession");
+    }
+  },
+  120_000,
+);

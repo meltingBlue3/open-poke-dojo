@@ -94,6 +94,9 @@ export const attack = z
         cost: energy.array(),
       })
       .optional(),
+    coinDamage: z
+      .strictObject({ count: z.union([count, valueExpr]), per: count.multipleOf(10) })
+      .optional(),
     coinDamageUntilTails: z.strictObject({ per: count.multipleOf(10) }).optional(),
     ignoreResistance: flag,
     copyOpponentAttack: flag,
@@ -180,7 +183,7 @@ export const attack = z
   )
   .refine(
     (move) =>
-      !move.coinDamageUntilTails ||
+      !(move.coinDamageUntilTails || move.coinDamage) ||
       !(
         move.prizeOrEnergyDamage ||
         move.damageExpr ||
@@ -193,6 +196,10 @@ export const attack = z
         move.failOnTails
       ),
     "Conflicting coin damage formula",
+  )
+  .refine(
+    (move) => !(move.coinDamage && move.coinDamageUntilTails),
+    "Choose one coin damage formula",
   )
   .refine(
     (move) => !(move.copyOpponentAttack && move.copyOwnBenchAttack),

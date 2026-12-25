@@ -118,8 +118,8 @@ export const boardTargetsHandlers = [
   }),
   defineHandler("remove_field_card", {
     prompt({ s, seat, generation, base }, n) {
-      if (!n.targets.includes("pokemon_tool") && !n.max) return null;
-      const candidates = fieldCards(s, n).map(({ card, ...location }, i) => ({
+      if (n.all || (!n.targets.includes("pokemon_tool") && !n.max)) return null;
+      const candidates = fieldCards(s, n, seat).map(({ card, ...location }, i) => ({
         searchRef: ["field", seat, generation, i].join("-"),
         print: s.instances[card]!.printId,
         ...location,
@@ -137,13 +137,15 @@ export const boardTargetsHandlers = [
           }
         : null;
     },
-    execute({ m, s, prompt, answer: d, result }, n) {
-      const available = fieldCards(s, n);
+    execute({ m, s, seat, prompt, answer: d, result }, n) {
+      const available = fieldCards(s, n, seat);
       // Freeze simultaneous targets before removing any attachment.
       const targets =
         d?.kind === "select_cards"
           ? d.cards.map((ref) => available[prompt!.options.indexOf(ref)]!)
-          : available.slice(0, 1);
+          : n.all
+            ? available
+            : available.slice(0, 1);
       let removed = 0;
       for (const target of targets) {
         const stadium = target.host === undefined ? definition(s, target.card) : undefined;

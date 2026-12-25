@@ -44,6 +44,7 @@ export type HandCost = {
   kind: "pay_discard_cost" | "pay_lost_zone_cost";
   count: number;
   filter?: "energy" | "fire_energy" | "item";
+  predicate?: CardPredicate;
 };
 export type EffectNode =
   | { kind: "behavior"; id: string; params?: Record<string, string | number | boolean> }
@@ -57,6 +58,7 @@ export type EffectNode =
   | { kind: "discard_prize_attach_energy" }
   | { kind: "discard_all_self_energy" }
   | { kind: "heal_bench"; count: number }
+  | { kind: "heal"; target: "source" | "own_board"; amount: number }
   | { kind: "attach_hand_energy" | "capture_search" }
   | { kind: "force_tails" | "discard_energy" }
   | { kind: "discard_energy_units"; count: number }
@@ -151,6 +153,8 @@ export type EffectNode =
   | {
       kind: "remove_field_card";
       targets: ("pokemon_tool" | "stadium")[];
+      scope?: "opponent_active";
+      all?: boolean;
       max?: number;
       destination: "discard" | "lost_zone";
     }

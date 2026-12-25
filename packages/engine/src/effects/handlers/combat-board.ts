@@ -1,7 +1,7 @@
 import { attachmentUnits } from "../../modifiers/index.js";
 import { other } from "../../domain/content.js";
 import { opponentEnergyIndices } from "../../choices/filters.js";
-import { board, definition, handRefs } from "../../state/queries.js";
+import { board, definition, handRefs, top } from "../../state/queries.js";
 import { energyIndices } from "../../modifiers/rules.js";
 import { defineHandler, type NodeOf, type EffectExecContext } from "./types.js";
 
@@ -205,6 +205,16 @@ export const combatBoardHandlers = [
     execute({ m, result }) {
       m.transfer();
       m.complete(result(1));
+    },
+  }),
+  defineHandler("heal", {
+    execute({ m, s, seat, frame, result }, n) {
+      const source = board(s.players[seat]).find((e) => top(e) === frame.sourceCards[0]);
+      m.complete(
+        result(
+          n.target === "own_board" ? m.healTeam(n.amount) : source ? m.heal(n.amount, source) : 0,
+        ),
+      );
     },
   }),
   defineHandler("heal_all", {

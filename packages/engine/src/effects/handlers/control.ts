@@ -1,6 +1,6 @@
 import type { MatchState } from "../../state/model.js";
 import { queryEffectiveBenchLimit } from "../../modifiers/index.js";
-import { other } from "../../domain/content.js";
+import { other, type SeatId } from "../../domain/content.js";
 import { matchesBoardCondition } from "../../domain/expr.js";
 import { additionalDiscardChoices, fieldCards } from "../../choices/filters.js";
 import { availableChoiceBranches } from "../../choices/branch-availability.js";
@@ -20,11 +20,11 @@ export function branch(m: Mutation) {
 function executeSequence({ child }: EffectExecContext, n: NodeOf<"sequence" | "batch">) {
   child(n.nodes, n.iterationTarget, n.remainingIterationTargets);
 }
-function hasNoFieldTarget(s: MatchState, n: NodeOf<"optional">) {
+function hasNoFieldTarget(s: MatchState, n: NodeOf<"optional">, seat: SeatId) {
   return (
     n.nodes.length === 1 &&
     n.nodes[0]?.kind === "remove_field_card" &&
-    !fieldCards(s, n.nodes[0]).length
+    !fieldCards(s, n.nodes[0], seat).length
   );
 }
 function optionalReason(n: NodeOf<"optional">) {
@@ -130,7 +130,7 @@ export const controlHandlers = [
           reason: "optional_named_ability",
         };
       }
-      if (hasNoFieldTarget(s, n)) return null;
+      if (hasNoFieldTarget(s, n, seat)) return null;
       return {
         ...base,
         kind: "choose_option",

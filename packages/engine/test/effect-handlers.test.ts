@@ -212,7 +212,7 @@ describe("exclusive frame stepState", () => {
 });
 
 describe("effect handler dispatch", () => {
-  it("registers all 94 effect kinds", () => {
+  it("registers all 95 effect kinds", () => {
     const migrated = [
       "behavior",
       "attach_deck_energy",
@@ -264,6 +264,7 @@ describe("effect handler dispatch", () => {
       "force_tails",
       "gx_survival",
       "hand_play_lock",
+      "heal",
       "heal_all",
       "heal_bench",
       "heal_team",
@@ -311,7 +312,7 @@ describe("effect handler dispatch", () => {
       "transfer_energy",
     ] as const;
     expectTypeOf<(typeof migrated)[number]>().toEqualTypeOf<EffectNode["kind"]>();
-    expect(new Set(migrated).size).toBe(94);
+    expect(new Set(migrated).size).toBe(95);
     for (const kind of migrated) expect(getEffectHandler(kind).kind).toBe(kind);
     expect(() => getEffectHandler("unknown" as EffectNode["kind"])).toThrow(
       "unregistered effect handler: unknown",

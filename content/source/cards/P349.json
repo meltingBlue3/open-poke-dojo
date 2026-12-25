@@ -1,0 +1,58 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P349",
+      "printId": 5195,
+      "setCode": "CS1.5C",
+      "collectorNumber": "012/055",
+      "slotText": {
+        "E0507": "回复这只宝可梦「20」点HP。"
+      }
+    },
+    {
+      "gameplayId": "P349",
+      "printId": 5288,
+      "setCode": "CS1.5C",
+      "collectorNumber": "012/055",
+      "slotText": {
+        "E0507": "回复这只宝可梦「20」点HP。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P349",
+        "definitionId": "P349.v1",
+        "name": "丑丑鱼",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 30,
+        "attribute": 3,
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0507",
+            "name": "稍事休息",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "heal",
+                "target": "source",
+                "amount": 20
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

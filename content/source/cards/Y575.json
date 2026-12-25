@@ -1,0 +1,93 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y575",
+      "printId": 5184,
+      "setCode": "CS1.5C",
+      "collectorNumber": "001/055",
+      "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E3510": "在上一个对手的回合，如果因为招式的伤害，而导致自己的【草】宝可梦【昏厥】的话，则追加造成90点伤害。",
+        "E4144": "在下一个自己的回合，这只宝可梦无法使用「终极重锤」。"
+      }
+    },
+    {
+      "gameplayId": "Y575",
+      "printId": 5256,
+      "setCode": "CS1.5C",
+      "collectorNumber": "073/055",
+      "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E3510": "在上一个对手的回合，如果因为招式的伤害，而导致自己的【草】宝可梦【昏厥】的话，则追加造成90点伤害。",
+        "E4144": "在下一个自己的回合，这只宝可梦无法使用「终极重锤」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y575",
+        "definitionId": "Y575.v1",
+        "name": "破破舵轮V",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 220,
+        "attribute": 1,
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E3510",
+            "name": "怒锚",
+            "cost": [1],
+            "damage": 30,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "lost_on_last_opponent_turn",
+                "byAttackDamage": true,
+                "predicate": {
+                  "kind": "attribute",
+                  "value": 1
+                }
+              },
+              "then": {
+                "kind": "const",
+                "value": 90
+              }
+            }
+          },
+          {
+            "id": "E4144",
+            "name": "终极重锤",
+            "cost": [1, 1, 11],
+            "damage": 200,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1,
+                  "filter": {
+                    "attackSlotId": "E4144"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "ruleTags": ["V"],
+        "prizes": 2
+      }
+    }
+  ]
+}

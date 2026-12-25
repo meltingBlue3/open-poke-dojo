@@ -1,0 +1,82 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P659",
+      "printId": 5217,
+      "setCode": "CS1.5C",
+      "collectorNumber": "034/055",
+      "slotText": {
+        "E0255": "造成自己弃牌区中，拥有招式「疯狂派对」的宝可梦的数量×20点伤害。"
+      }
+    },
+    {
+      "gameplayId": "P659",
+      "printId": 5254,
+      "setCode": "CS1.5C",
+      "collectorNumber": "071/055",
+      "slotText": {
+        "E0255": "造成自己弃牌区中，拥有招式「疯狂派对」的宝可梦的数量×20点伤害。"
+      }
+    },
+    {
+      "gameplayId": "P659",
+      "printId": 5305,
+      "setCode": "CS1.5C",
+      "collectorNumber": "034/055",
+      "slotText": {
+        "E0255": "造成自己弃牌区中，拥有招式「疯狂派对」的宝可梦的数量×20点伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P659",
+        "definitionId": "P659.v1",
+        "name": "掘掘兔",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 40,
+        "attribute": 11,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0255",
+            "name": "疯狂派对",
+            "cost": [11, 11],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 20,
+              "expr": {
+                "kind": "zone_cards",
+                "side": "self",
+                "zone": "discard",
+                "predicate": {
+                  "kind": "all",
+                  "predicates": [
+                    {
+                      "kind": "category",
+                      "value": "pokemon"
+                    },
+                    {
+                      "kind": "hasAttackName",
+                      "value": "疯狂派对"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

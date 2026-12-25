@@ -1,7 +1,5 @@
 import { expect, test } from "vitest";
-import { readFileSync } from "node:fs";
 import type { CardDefinition } from "@open-poke-dojo/engine";
-import { lookup } from "@open-poke-dojo/engine";
 import {
   active,
   attach,
@@ -28,13 +26,13 @@ const grass = 10,
   lightning = 13,
   psychic = 14;
 const wall = 990001,
-  anchor = 990002,
-  apple = 990003,
+  anchor = 5184,
+  apple = 5190,
   supporter = 990004;
 const item = 5227;
 
-// Test-only neutral high-HP opponent and unadmitted evolution predecessors.
-// Admitted definitions come from the release. Orphan evolution drafts are verified in isolation and never exported.
+// Use the admitted evolution chains, with only a test-only neutral high-HP opponent
+// and supporter for deterministic scenarios.
 const fixture = { ...profile, content: structuredClone(profile.content) };
 function addFixture(id: number, fields: object) {
   const gameplayId = "fixture." + id;
@@ -65,34 +63,7 @@ function basic(name: string) {
     attacks: [{ id: "fixture.hit", name: "Hit", cost: [11], damage: 50 }],
   };
 }
-function loadDraft(id: string) {
-  const draft = JSON.parse(
-    readFileSync(new URL("./fixtures/m52a-" + id + ".json", import.meta.url), "utf8"),
-  ) as { prints: { printId: number }[]; revisions: { definition: CardDefinition }[] };
-  const d = draft.revisions[0]!.definition;
-  if (profile.content.definitions[id]) throw Error("Draft was formally admitted: " + id);
-  fixture.content.definitions[id] = d;
-  for (const p of draft.prints) {
-    if (profile.content.prints[p.printId])
-      throw Error("Draft print was formally admitted: " + p.printId);
-    fixture.content.prints[p.printId] = {
-      gameplayId: d.gameplayId,
-      printId: p.printId,
-      formats: [fixture.rules.format!],
-    };
-  }
-}
-loadDraft("P841");
-loadDraft("Y576");
 addFixture(wall, basic("Fixture target"));
-for (const [id, print] of [
-  [anchor, 5185],
-  [apple, 5191],
-] as const) {
-  const d = lookup(fixture.content, print);
-  if (d.category !== "pokemon") throw Error("missing Pokemon");
-  addFixture(id, basic(d.evolvesFrom!));
-}
 addFixture(supporter, {
   name: "Fixture supporter",
   category: "trainer",

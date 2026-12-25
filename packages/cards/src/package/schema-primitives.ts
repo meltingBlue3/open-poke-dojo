@@ -81,7 +81,7 @@ const predicates = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("stage"), value: z.enum(POKEMON_STAGES) }),
   z.strictObject({ kind: z.literal("attribute"), value: energy }),
   z.strictObject({ kind: z.enum(["hasTrait", "excludeTrait"]), value: tag }),
-  z.strictObject({ kind: z.enum(["name", "namePrefix"]), value: name }),
+  z.strictObject({ kind: z.enum(["name", "namePrefix", "hasAttackName"]), value: name }),
   z.strictObject({ kind: z.enum(["all", "any"]), predicates: predicateNode.array().max(16) }),
   z.strictObject({ kind: z.literal("not"), predicate: predicateNode }),
 ]);
@@ -105,6 +105,12 @@ const expr: z.ZodType<ValueExpr> = z.lazy(() => expressions) as z.ZodType<ValueE
 const conditions = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("opponent_active_matches"), predicate: predicateNode }),
   z.strictObject({ kind: z.literal("own_stadium") }),
+  z.strictObject({ kind: z.literal("moved_to_active_this_turn") }),
+  z.strictObject({
+    kind: z.literal("lost_on_last_opponent_turn"),
+    byAttackDamage: flag,
+    predicate: predicateNode.optional(),
+  }),
   boardConditionNode,
   z.strictObject({ kind: z.literal("gte"), expr, min: integer }),
 ]);
@@ -139,6 +145,7 @@ const expressions = z.discriminatedUnion("kind", [
     zone: z.enum(["active", "bench", "board"]),
     predicate: predicateNode.optional(),
   }),
+  z.strictObject({ kind: z.literal("effective_retreat"), scope: z.literal("opponent_active") }),
   z.strictObject({ kind: z.literal("surplus_energy") }),
 ]);
 export const valueExpr: z.ZodType<ValueExpr> = boundedTree(expr, 8, 1024);
@@ -166,11 +173,19 @@ const modifiers = z.discriminatedUnion("kind", [
     nonStacking,
   }),
   z.strictObject({
-    kind: z.enum(["max_hp", "retreat_delta"]),
+    kind: z.literal("max_hp"),
     scope: either,
     delta: integer,
     target,
     nonStacking,
+  }),
+  z.strictObject({
+    kind: z.literal("retreat_delta"),
+    scope: either,
+    delta: integer,
+    target,
+    nonStacking,
+    activeOnly: flag,
   }),
   z.strictObject({ kind: z.literal("retreat_free"), scope: own, target }),
   z.strictObject({

@@ -1,0 +1,39 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y594",
+      "printId": 5234,
+      "setCode": "CS1.5C",
+      "collectorNumber": "051/055",
+      "text": "双方战斗宝可梦的【撤退】所需能量，各增加2个。"
+    },
+    {
+      "gameplayId": "Y594",
+      "printId": 5320,
+      "setCode": "CS1.5C",
+      "collectorNumber": "051/055",
+      "text": "双方战斗宝可梦的【撤退】所需能量，各增加2个。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y594",
+        "definitionId": "Y594.v1",
+        "name": "伽勒尔矿山",
+        "category": "trainer",
+        "subtype": "stadium",
+        "requires": "none",
+        "effect": [],
+        "staticModifiers": [
+          {
+            "kind": "retreat_delta",
+            "delta": 2,
+            "scope": "both_boards",
+            "activeOnly": true
+          }
+        ]
+      }
+    }
+  ]
+}

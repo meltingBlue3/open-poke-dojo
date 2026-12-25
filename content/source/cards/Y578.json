@@ -1,0 +1,80 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y578",
+      "printId": 5197,
+      "setCode": "CS1.5C",
+      "collectorNumber": "014/055",
+      "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E3785": "追加造成对手战斗宝可梦的【撤退】所需能量数量×50点伤害。",
+        "E3120": "使对手的战斗宝可梦陷入【睡眠】状态。"
+      }
+    },
+    {
+      "gameplayId": "Y578",
+      "printId": 5258,
+      "setCode": "CS1.5C",
+      "collectorNumber": "075/055",
+      "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E3785": "追加造成对手战斗宝可梦的【撤退】所需能量数量×50点伤害。",
+        "E3120": "使对手的战斗宝可梦陷入【睡眠】状态。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y578",
+        "definitionId": "Y578.v1",
+        "name": "美纳斯V",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 210,
+        "attribute": 3,
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E3785",
+            "name": "水流冲击",
+            "cost": [3, 11, 11],
+            "damage": 10,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 50,
+              "expr": {
+                "kind": "effective_retreat",
+                "scope": "opponent_active"
+              }
+            }
+          },
+          {
+            "id": "E3120",
+            "name": "催眠飞溅",
+            "cost": [3, 11, 11, 11],
+            "damage": 150,
+            "a5Effect": [
+              {
+                "kind": "condition",
+                "side": "opponent",
+                "spec": {
+                  "kind": "sleep"
+                }
+              }
+            ]
+          }
+        ],
+        "ruleTags": ["V"],
+        "prizes": 2
+      }
+    }
+  ]
+}

@@ -115,7 +115,8 @@ function eligible(
   if (n.kind === "pay_discard_cost" || n.kind === "pay_lost_zone_cost")
     return (
       !f.sourceCards.includes(id) &&
-      (!n.filter || matchesFilter(definition(s, id), n.filter, s.config.rules.toolsAreItems))
+      (!n.filter || matchesFilter(definition(s, id), n.filter, s.config.rules.toolsAreItems)) &&
+      (!n.predicate || matchesCardPredicate(definition(s, id), n.predicate))
     );
   if (n.kind === "bench_from_discard") {
     return discardBenchMatch(definition(s, id), n);

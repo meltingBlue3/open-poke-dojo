@@ -1,0 +1,63 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P821",
+      "printId": 5220,
+      "setCode": "CS1.5C",
+      "collectorNumber": "037/055",
+      "slotText": {
+        "E0936": "在造成伤害前，将放于对手战斗宝可梦身上的「宝可梦道具」放于弃牌区。"
+      }
+    },
+    {
+      "gameplayId": "P821",
+      "printId": 5308,
+      "setCode": "CS1.5C",
+      "collectorNumber": "037/055",
+      "slotText": {
+        "E0936": "在造成伤害前，将放于对手战斗宝可梦身上的「宝可梦道具」放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P821",
+        "definitionId": "P821.v1",
+        "name": "稚山雀",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 60,
+        "attribute": 11,
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0936",
+            "name": "啄食",
+            "cost": [11],
+            "damage": 10,
+            "preDamageEffect": [
+              {
+                "kind": "remove_field_card",
+                "scope": "opponent_active",
+                "all": true,
+                "targets": ["pokemon_tool"],
+                "destination": "discard"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

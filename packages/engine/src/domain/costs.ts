@@ -35,15 +35,19 @@ export function validCosts(nodes: EffectNode[]) {
   let leading = true;
   let unfiltered = false;
   let generalEnergy = false;
+  const restricted = nodes.filter((n) => isHandCost(n) && (n.filter || n.predicate));
+  // Arbitrary predicates may overlap other restricted payments: no independent choices are safe.
+  if (restricted.length > 1 && restricted.some((n) => isHandCost(n) && n.predicate)) return false;
   return nodes.every((n) => {
     if (n.kind === "additional_discard")
       return nodes.length === 1 && n.unpaid.every(costFree) && n.paid.every(costFree);
     if (isHandCost(n)) {
       // Pay restricted costs first so a preceding free choice cannot strand a later payment.
-      if (n.filter && unfiltered) return false;
+      if ((n.filter || n.predicate) && unfiltered) return false;
+      if (n.filter && n.predicate) return false;
       if (n.filter === "fire_energy" && generalEnergy) return false;
       if (n.filter === "energy") generalEnergy = true;
-      if (!n.filter) unfiltered = true;
+      if (!n.filter && !n.predicate) unfiltered = true;
       return leading && Number.isSafeInteger(n.count) && n.count > 0;
     }
     leading = false;

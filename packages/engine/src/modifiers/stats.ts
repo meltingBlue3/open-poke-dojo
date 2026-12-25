@@ -18,7 +18,7 @@ export function queryEffectiveRetreat(s: S, e: E) {
   return free ? 0 : Math.max(0, pokemon(s, e).retreat + delta(s, e, "retreat_delta") + staticDelta);
 }
 /** Current Active's bench arrival follows the latest turn start, not evolution's activation. */
-function movedToActiveThisTurn(s: S, e: E) {
+export function movedToActiveThisTurn(s: S, e: E) {
   const seat = ownerOf(s, e);
   if (s.players[seat].active !== e || !s.turn) return false;
   const start = s.events.findLastIndex((event) => event.type === "window" && event.window === "T0");

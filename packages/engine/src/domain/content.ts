@@ -82,6 +82,7 @@ export interface AttackSlotDefinition {
   };
   altCostIfOpponentTrait?: { trait: RuleTag; cost: Energy[] };
   alternateCost?: { when: "moved_to_active_this_turn"; cost: Energy[] };
+  coinDamage?: { count: number | ValueExpr; per: number };
   /** Damage adds per adopted Heads before the first Tails (no fixed count). */
   coinDamageUntilTails?: { per: number };
   ignoreResistance?: boolean;

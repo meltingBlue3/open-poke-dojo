@@ -143,13 +143,13 @@ function checkPokemon(face: Face, def: Pokemon, raw: FrozenRawRecord) {
 }
 
 test.skipIf(!sourcePath)(
-  "all 59 admitted product faces match cleaned category, source stats, ordered slots and rule box",
+  "all 96 admitted product faces match cleaned category, source stats, ordered slots and rule box",
   () => {
     const snapshot = readSubset("CS1.5C");
     const faces = derived.body.prints.filter(
       (p) => p.setCode === "CS1.5C" && profile.content.prints[p.printId],
     );
-    expect(faces).toHaveLength(59);
+    expect(faces).toHaveLength(96);
     for (const face of faces) {
       const raw = snapshot.recordById.get(face.printId)!;
       const { rawName, baseFacts, trainer, rawSlots } = cleanSinglePrint(raw);
