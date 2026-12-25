@@ -18,7 +18,35 @@
         "subtype": "pokemon_tool",
         "requires": "none",
         "effect": [],
-        "damageToActiveV": 30
+        "staticModifiers": [
+          {
+            "kind": "damage_out",
+            "scope": "self",
+            "amount": 30,
+            "defender": {
+              "kind": "any",
+              "predicates": [
+                {
+                  "kind": "hasTrait",
+                  "value": "V"
+                },
+                {
+                  "kind": "hasTrait",
+                  "value": "VSTAR"
+                },
+                {
+                  "kind": "hasTrait",
+                  "value": "VMAX"
+                },
+                {
+                  "kind": "hasTrait",
+                  "value": "V-UNION"
+                }
+              ]
+            },
+            "opponentActiveOnly": true
+          }
+        ]
       }
     }
   ]

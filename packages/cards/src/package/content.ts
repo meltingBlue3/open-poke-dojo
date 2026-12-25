@@ -16,6 +16,7 @@ import type { CardCatalogEntry, Format, FormatInfo } from "../catalog-types.js";
 import { expandDeck } from "../decks.js";
 import { canonicalBytes, readContentJson, type Sha256 } from "./codec.js";
 import { checkEffectWork } from "./definition.js";
+import { normalizePackageV2ToV3 } from "./legacy-v2.js";
 
 import type { print } from "./fields.js";
 import {
@@ -27,9 +28,15 @@ import {
 } from "./profile.js";
 
 const document = source.extend({
-  schemaVersion: z.literal(2),
+  schemaVersion: z.literal(3),
   sha256: z.string().regex(/^[0-9a-f]{64}$/u),
 });
+const rawEnvelope = z
+  .object({
+    schemaVersion: z.union([z.literal(2), z.literal(3)]),
+    sha256: z.string().regex(/^[0-9a-f]{64}$/u),
+  })
+  .passthrough();
 
 export function defaultFormatInfo(id: Format): FormatInfo {
   if (id === "standard") return { id, name: "标准赛制", shortName: "标准" };
@@ -144,14 +151,18 @@ function attackEffects(attack: AttackSlotDefinition) {
 }
 
 function validPokemonDefinition(mon: PokemonBody) {
-  return (
-    !mon ||
-    (mon.basic === ((mon.stage ?? "basic") === "basic") &&
-      !mon.abilities.some(
-        (a) =>
-          a.reduceColorlessByOpponentPrizes &&
-          !mon.attacks.some((move) => move.id === a.reduceColorlessByOpponentPrizes),
-      ))
+  if (!mon) return true;
+  if (mon.basic !== ((mon.stage ?? "basic") === "basic")) return false;
+  const selfSpecs = [
+    ...(mon.staticModifiers ?? []),
+    ...mon.abilities.flatMap((a) => a.staticModifiers ?? []),
+  ];
+  return !selfSpecs.some(
+    (spec) =>
+      (spec.kind === "reduce_colorless_cost" || spec.kind === "waive_attack_cost") &&
+      spec.scope === "self" &&
+      spec.attackId !== undefined &&
+      !mon.attacks.some((move) => move.id === spec.attackId),
   );
 }
 
@@ -316,12 +327,18 @@ export function buildPackage(input: unknown, sha: Sha256) {
     f.effectiveDefinitions.sort((a, b) => cmp(a.gameplayId, b.gameplayId));
   }
   compile(data);
-  const body = { schemaVersion: 2, ...data };
+  const body = { schemaVersion: 3, ...data };
   return canonicalBytes({ ...body, sha256: sha(canonicalBytes(body)) });
 }
 export function readPackage(bytes: Uint8Array, sha: Sha256) {
-  const { sha256, ...body } = document.parse(readContentJson(bytes));
-  if (sha(canonicalBytes(body)) !== sha256) throw Error("PACKAGE_DIGEST_MISMATCH");
+  const parsed = rawEnvelope.parse(readContentJson(bytes));
+  const { sha256, ...rawBody } = parsed;
+  if (sha(canonicalBytes(rawBody)) !== sha256) throw Error("PACKAGE_DIGEST_MISMATCH");
+  const normalized =
+    rawBody.schemaVersion === 2
+      ? normalizePackageV2ToV3(rawBody as Record<string, unknown>)
+      : rawBody;
+  const { sha256: _ignored, ...body } = document.parse({ ...normalized, sha256 });
   return Object.freeze({ ...compile(body), sha256 });
 }
 export type LoadedPackage = ReturnType<typeof readPackage>;

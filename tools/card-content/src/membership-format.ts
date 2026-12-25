@@ -144,6 +144,24 @@ const initialCounts = (registered: number) => ({
   selected: 0,
 });
 
+export function compactPrintRanges(ids: readonly number[]): string {
+  if (!ids.length) return "";
+  const sorted = [...ids].sort((a, b) => a - b);
+  const parts: string[] = [];
+  let start = sorted[0]!,
+    prev = sorted[0]!;
+  for (let i = 1; i <= sorted.length; i++) {
+    const cur = sorted[i];
+    if (cur === prev + 1) {
+      prev = cur;
+      continue;
+    }
+    parts.push(start === prev ? String(start) : `${start}..${prev}`);
+    if (cur !== undefined) start = prev = cur;
+  }
+  return parts.join(",");
+}
+
 export function deriveFormat(
   profile: Profile,
   input: MembershipInput,
@@ -177,6 +195,18 @@ export function deriveFormat(
         decisions,
       }
     : undefined;
+  const lockedMembership =
+    m.kind === "reviewed-practice"
+      ? {
+          kind: m.kind,
+          policyId: m.policyId,
+          revision: m.revision,
+          asOf: m.asOf,
+          rosters: m.rosters,
+          exceptionsCount: m.exceptions.length,
+          exceptionsSha256: hash(m.exceptions),
+        }
+      : m;
   const locked = {
     id,
     // Preserve rule switches, isolation, scope, selections and executable identities.
@@ -185,12 +215,18 @@ export function deriveFormat(
       toolsAreItems: format.toolsAreItems ?? false,
       unresolvedCombinations: format.unresolvedCombinations,
     },
-    membership: m,
+    membership: lockedMembership,
     ...(policy
-      ? { policySha256: hash(policy), contributingFacts: Object.fromEntries(contributingFacts) }
+      ? {
+          policySha256: hash(policy),
+          contributingFactsCount: contributingFacts.size,
+          contributingFactsSha256: hash(Object.fromEntries([...contributingFacts].sort())),
+        }
       : {}),
-    playablePrintIds,
-    bindings: Object.fromEntries(bindings),
+    playableCount: playablePrintIds.length,
+    playablePrints: compactPrintRanges(playablePrintIds),
+    bindingsCount: bindings.size,
+    bindingsSha256: hash(Object.fromEntries([...bindings].sort())),
   };
   const body = {
     ...format,

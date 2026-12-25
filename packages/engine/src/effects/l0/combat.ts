@@ -412,6 +412,5 @@ export abstract class CombatMutation extends AttachmentMutation {
 
   clearConditions(e: InPlayEntityRecord) {
     e.conditions = healthy();
-    e.statuses = [];
   }
 }

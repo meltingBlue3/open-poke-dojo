@@ -18,17 +18,6 @@ import {
   queryEffectiveEnergyUnits,
 } from "./active.js";
 import { queryEffectiveAbilities } from "./abilities.js";
-import {
-  compileLegacyAbilityModifiers,
-  compileLegacyToolModifiers,
-  compileLegacyStadiumModifiers,
-} from "./static-legacy.js";
-
-export {
-  compileLegacyAbilityModifiers,
-  compileLegacyToolModifiers,
-  compileLegacyStadiumModifiers,
-} from "./static-legacy.js";
 
 type HostTarget = { scope: "self" | "own_board" | "both_boards"; target?: CardPredicate };
 type ScopedDelta = HostTarget & { delta: number; nonStacking?: boolean };
@@ -66,6 +55,7 @@ export type StaticModifierSpec =
       by: "const" | "opponent_taken_prizes" | "opponent_board_matching";
       amount?: number;
       match?: CardPredicate;
+      nonStacking?: boolean;
     }
   | (WeaknessProtection & { kind: "remove_weakness"; scope: HostTarget["scope"] })
   | (WeaknessProtection & {
@@ -85,31 +75,11 @@ export type StaticModifierSpec =
 
 type Kind = StaticModifierSpec["kind"];
 type Spec<K extends Kind> = Extract<StaticModifierSpec, { kind: K }>;
-type Source = { seat: SeatId; host?: E; id: string; ability?: true; legacy?: true };
+type Source = { seat: SeatId; host?: E; id: string; ability?: true };
 type Entry<K extends Kind> = { source: Source; spec: Spec<K> };
 
 function hasAbilityModifier(a: AbilitySlotDefinition, kind: Kind) {
-  if (a.staticModifiers?.some((spec) => spec.kind === kind)) return true;
-  switch (kind) {
-    case "damage_out":
-      return !!a.damageAura;
-    case "damage_in":
-      return !!a.damageReduction;
-    case "retreat_free":
-      return a.rule === "free_basic_retreat";
-    case "waive_attack_cost":
-      return !!a.waiveAttackCost;
-    case "reduce_colorless_cost":
-      return a.reduceColorlessByOpponentPrizes !== undefined || !!a.reduceColorlessByOpponentV;
-    case "remove_weakness":
-      return a.removeWeaknessForAttribute !== undefined;
-    case "override_weakness":
-      return !!a.weaknessOverride;
-    case "tool_limit":
-      return a.mechanic === "expand_tools";
-    default:
-      return false;
-  }
+  return !!a.staticModifiers?.some((spec) => spec.kind === kind);
 }
 function abilitySources(s: S, host: E, kind: Kind) {
   const printed = pokemon(s, host).abilities;
@@ -120,32 +90,20 @@ function abilitySources(s: S, host: E, kind: Kind) {
 }
 function collect<K extends Kind>(s: S, kind: K): Entry<K>[] {
   const entries: Entry<K>[] = [];
-  const add = (
-    source: Source,
-    specs: readonly StaticModifierSpec[] | undefined,
-    legacy = false,
-  ) => {
+  const add = (source: Source, specs: readonly StaticModifierSpec[] | undefined) => {
     for (const spec of specs ?? [])
-      if (spec.kind === kind)
-        entries.push({
-          source: legacy ? { ...source, legacy: true } : source,
-          spec: spec as Spec<K>,
-        });
+      if (spec.kind === kind) entries.push({ source, spec: spec as Spec<K> });
   };
   for (const seat of seats) {
     for (const host of board(s.players[seat])) {
       const d = pokemon(s, host);
       add({ seat, host, id: d.gameplayId }, d.staticModifiers);
       for (const a of abilitySources(s, host, kind)) {
-        const source: Source = { seat, host, id: a.id, ability: true };
-        add(source, compileLegacyAbilityModifiers(a), true);
-        add(source, a.staticModifiers);
+        add({ seat, host, id: a.id, ability: true }, a.staticModifiers);
       }
       for (const a of effectiveTools(s, host)) {
-        const tool = definition(s, a.card),
-          source = { seat, host, id: tool.gameplayId };
-        add(source, compileLegacyToolModifiers(tool), true);
-        add(source, tool.staticModifiers);
+        const tool = definition(s, a.card);
+        add({ seat, host, id: tool.gameplayId }, tool.staticModifiers);
       }
       if (!suppressed(s, host))
         for (const a of host.attachments) {
@@ -156,10 +114,8 @@ function collect<K extends Kind>(s: S, kind: K): Entry<K>[] {
     }
   }
   if (s.stadium) {
-    const d = definition(s, s.stadium.card),
-      source = { seat: s.stadium.owner, id: d.gameplayId };
-    add(source, compileLegacyStadiumModifiers(d), true);
-    add(source, d.staticModifiers);
+    const d = definition(s, s.stadium.card);
+    add({ seat: s.stadium.owner, id: d.gameplayId }, d.staticModifiers);
   }
   return entries;
 }
@@ -196,14 +152,7 @@ function total<T extends Spec<NumericKind>>(
 ) {
   const seen = new Set<string>();
   return entries.reduce((sum, { source, spec }) => {
-    // Ability IDs and card gameplay IDs are separate namespaces. Mark even stackable matches,
-    // preserving the legacy aura order when one copy is marked nonStacking.
-    const key =
-      (source.ability ? "ability:" : "card:") +
-      source.id +
-      ":" +
-      spec.kind +
-      (source.legacy ? ":legacy" : ":authored");
+    const key = (source.ability ? "ability:" : "card:") + source.id + ":" + spec.kind;
     if (spec.nonStacking && seen.has(key)) return sum;
     seen.add(key);
     return sum + value(spec);
@@ -231,10 +180,7 @@ export function queryStaticDamageIn(s: S, user: E, target: E): number {
       matches(s, target, spec.defender) &&
       matches(s, user, spec.attacker),
   );
-  // Legacy selfOnly is evaluated first, and its ability ID never participates in aura deduplication.
-  const self = entries.filter((e) => e.source.legacy && !e.spec.opponentAttackOnly);
-  const rest = entries.filter((e) => !self.includes(e));
-  return self.reduce((sum, e) => sum + e.spec.delta, 0) + total(rest, (spec) => spec.delta);
+  return total(entries, (spec) => spec.delta);
 }
 export function queryStaticMaxHPDelta(s: S, target: E): number {
   return total(
@@ -274,13 +220,12 @@ export function queryStaticAttackCost(
     ({ spec }) => moveMatches(spec) && s.players[seat].lostZone.length >= (spec.minLostZone ?? 0),
   );
   if (waived) return { waived: true, colorlessReduction: 0 };
-  const legacyKinds = new Set<string>();
+  const nonStackingBy = new Set<string>();
   let reduction = 0;
-  for (const { spec, source } of applicable(s, user, "reduce_colorless_cost")) {
+  for (const { spec } of applicable(s, user, "reduce_colorless_cost")) {
     if (!moveMatches(spec)) continue;
-    // Both old fields were existential (.some), so multiple legacy slots did not stack.
-    if (source.legacy && legacyKinds.has(spec.by)) continue;
-    if (source.legacy) legacyKinds.add(spec.by);
+    if (spec.nonStacking && nonStackingBy.has(spec.by)) continue;
+    if (spec.nonStacking) nonStackingBy.add(spec.by);
     reduction += colorless(s, seat, spec);
   }
   return { waived: false, colorlessReduction: reduction };

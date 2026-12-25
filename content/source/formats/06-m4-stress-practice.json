@@ -16,8 +16,7 @@
         "setCode": "CSM2aC",
         "collectorNumber": "054/150",
         "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:m4.1-subset",
-          "revision": "5c06ec75637acdaf596be31033b42ae1be4078cc1308d9e84d836fc5fd0a1cbc",
+          "source": "wishlab-m4-1",
           "locator": "print:2446; read-only cleaned subset, not a confirmed batch or tournament ruling"
         }
       },
@@ -27,8 +26,7 @@
         "setCode": "CSM2.5C",
         "collectorNumber": "021/061",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 3427 in content/source"
         }
       },
@@ -38,8 +36,7 @@
         "setCode": "CS1bC",
         "collectorNumber": "103/136",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 4491 in content/source"
         }
       },
@@ -49,8 +46,7 @@
         "setCode": "CS3aC",
         "collectorNumber": "054/125",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 6853 in content/source"
         }
       },
@@ -60,8 +56,7 @@
         "setCode": "CS3aC",
         "collectorNumber": "055/125",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 6854 in content/source"
         }
       },
@@ -71,8 +66,7 @@
         "setCode": "CS3aC",
         "collectorNumber": "060/125",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 6859 in content/source"
         }
       },
@@ -82,8 +76,7 @@
         "setCode": "CS5aC",
         "collectorNumber": "046/127",
         "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:m4.1-subset",
-          "revision": "5c06ec75637acdaf596be31033b42ae1be4078cc1308d9e84d836fc5fd0a1cbc",
+          "source": "wishlab-m4-1",
           "locator": "print:9830; read-only cleaned subset, not a confirmed batch or tournament ruling"
         }
       },
@@ -93,8 +86,7 @@
         "setCode": "CS5aC",
         "collectorNumber": "106/127",
         "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:m4.2-subset",
-          "revision": "1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a",
+          "source": "wishlab-m4-2",
           "locator": "print:9890; read-only cleaned subset, not a confirmed batch or tournament ruling"
         }
       },
@@ -104,8 +96,7 @@
         "setCode": "CS5aC",
         "collectorNumber": "107/127",
         "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:m4.2-subset",
-          "revision": "1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a",
+          "source": "wishlab-m4-2",
           "locator": "print:9891; read-only cleaned subset, not a confirmed batch or tournament ruling"
         }
       },
@@ -115,8 +106,7 @@
         "setCode": "CS5.5C",
         "collectorNumber": "007/066",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 10159 in content/source"
         }
       },
@@ -126,8 +116,7 @@
         "setCode": "CS6bC",
         "collectorNumber": "112/131",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 10415 in content/source"
         }
       },
@@ -137,8 +126,7 @@
         "setCode": "CS6aC",
         "collectorNumber": "102/131",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 10687 in content/source"
         }
       },
@@ -148,8 +136,7 @@
         "setCode": "CS6aC",
         "collectorNumber": "103/131",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 10688 in content/source"
         }
       },
@@ -159,8 +146,7 @@
         "setCode": "CSVH1C",
         "collectorNumber": "045/059",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 12383 in content/source"
         }
       },
@@ -170,8 +156,7 @@
         "setCode": "CSVH1C",
         "collectorNumber": "FIG",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 12656 in content/source"
         }
       },
@@ -181,8 +166,7 @@
         "setCode": "CSVH1C",
         "collectorNumber": "MET",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 12658 in content/source"
         }
       },
@@ -192,8 +176,7 @@
         "setCode": "CSV2C",
         "collectorNumber": "127/128",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 12935 in content/source"
         }
       },
@@ -203,8 +186,7 @@
         "setCode": "CSV4C",
         "collectorNumber": "099/129",
         "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:m4.2-subset",
-          "revision": "1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a",
+          "source": "wishlab-m4-2",
           "locator": "print:14338; read-only cleaned subset, not a confirmed batch or tournament ruling"
         }
       },
@@ -214,8 +196,7 @@
         "setCode": "CSV4C",
         "collectorNumber": "100/129",
         "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:m4.2-subset",
-          "revision": "1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a",
+          "source": "wishlab-m4-2",
           "locator": "print:14339; read-only cleaned subset, not a confirmed batch or tournament ruling"
         }
       },
@@ -225,8 +206,7 @@
         "setCode": "CSV4C",
         "collectorNumber": "101/129",
         "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:m4.2-subset",
-          "revision": "1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a",
+          "source": "wishlab-m4-2",
           "locator": "print:14340; read-only cleaned subset, not a confirmed batch or tournament ruling"
         }
       },
@@ -236,8 +216,7 @@
         "setCode": "CSVL2C",
         "collectorNumber": "133/052",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 16126 in content/source"
         }
       },
@@ -247,8 +226,7 @@
         "setCode": "CSVL2C",
         "collectorNumber": "136/052",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 16129 in content/source"
         }
       },
@@ -258,8 +236,7 @@
         "setCode": "CSV7C",
         "collectorNumber": "057/204",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 16223 in content/source"
         }
       },
@@ -269,8 +246,7 @@
         "setCode": "CSV8C",
         "collectorNumber": "094/207",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 17471 in content/source"
         }
       },
@@ -280,8 +256,7 @@
         "setCode": "CSV8C",
         "collectorNumber": "157/207",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 17534 in content/source"
         }
       },
@@ -291,8 +266,7 @@
         "setCode": "CSV8C",
         "collectorNumber": "158/207",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 17535 in content/source"
         }
       },
@@ -302,8 +276,7 @@
         "setCode": "CSV8C",
         "collectorNumber": "160/207",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 17537 in content/source"
         }
       },
@@ -313,8 +286,7 @@
         "setCode": "CSV8C",
         "collectorNumber": "229/207",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 17606 in content/source"
         }
       },
@@ -324,8 +296,7 @@
         "setCode": "CSV9C",
         "collectorNumber": "207/208",
         "evidence": {
-          "uri": "urn:opd:wishlab-sqlite:m4.1-subset",
-          "revision": "5c06ec75637acdaf596be31033b42ae1be4078cc1308d9e84d836fc5fd0a1cbc",
+          "source": "wishlab-m4-1",
           "locator": "print:18777; read-only cleaned subset, not a confirmed batch or tournament ruling"
         }
       },
@@ -335,8 +306,7 @@
         "setCode": "CSV10C",
         "collectorNumber": "008/222",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 19959 in content/source"
         }
       },
@@ -346,8 +316,7 @@
         "setCode": "30thC",
         "collectorNumber": "103/103",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 21734 in content/source"
         }
       },
@@ -357,8 +326,7 @@
         "setCode": "30thDC",
         "collectorNumber": "LIG",
         "evidence": {
-          "uri": "urn:opd:practice-review:m4.1",
-          "revision": "a218df6",
+          "source": "review-m4-1",
           "locator": "Previously reviewed exact print 21849 in content/source"
         }
       }

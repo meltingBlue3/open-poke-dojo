@@ -32,9 +32,13 @@
           {
             "id": "F0448",
             "name": "放逐供应",
-            "waiveAttackCost": {
-              "minLostZone": 4
-            }
+            "staticModifiers": [
+              {
+                "kind": "waive_attack_cost",
+                "scope": "self",
+                "minLostZone": 4
+              }
+            ]
           }
         ],
         "attacks": [

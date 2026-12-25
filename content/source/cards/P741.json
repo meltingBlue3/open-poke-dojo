@@ -44,11 +44,19 @@
           {
             "id": "F0198",
             "name": "热血课程",
-            "damageReduction": {
-              "trait": "fusion_strike",
-              "amount": 20,
-              "nonStacking": true
-            }
+            "staticModifiers": [
+              {
+                "kind": "damage_in",
+                "delta": -20,
+                "scope": "own_board",
+                "defender": {
+                  "kind": "hasTrait",
+                  "value": "fusion_strike"
+                },
+                "opponentAttackOnly": true,
+                "nonStacking": true
+              }
+            ]
           }
         ],
         "attacks": [

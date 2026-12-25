@@ -12,6 +12,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
+import { readPackage } from "@open-poke-dojo/cards";
+import { sha256 } from "../src/hash.js";
 import { runContentCli } from "./process.js";
 
 const repo = resolve(import.meta.dirname, "../../..");
@@ -35,14 +37,18 @@ test("default artifact directory, byte-exact idempotency and refusal to overwrit
     const build = () => runContentCli(cwd, "build", "--input", starter);
     const first = await build();
     expect(first.status, first.stderr).toBe(0);
-    const bytes = readFileSync(sample);
     const out = join("artifacts", "packages", "sample-1.json");
+    const builtBytes = readFileSync(join(cwd, out));
+    const parsed = JSON.parse(builtBytes.toString("utf8"));
+    expect(parsed.schemaVersion).toBe(3);
     expect(JSON.parse(first.stdout)).toEqual({
       version: "sample-1",
-      sha256: JSON.parse(bytes.toString()).sha256,
+      sha256: parsed.sha256,
       out,
     });
-    expect(readFileSync(join(cwd, out))).toEqual(bytes);
+    expect(readPackage(builtBytes, sha256).profiles.standard!.content).toEqual(
+      readPackage(readFileSync(sample), sha256).profiles.standard!.content,
+    );
     expect(await build()).toEqual(first);
     const changed = Buffer.from("modified artifact");
     writeFileSync(join(cwd, out), changed);
@@ -57,12 +63,16 @@ test("explicit output creates nested folders and preserves the old stdout contra
     const out = join("custom", "nested", "pkg.json");
     const first = await runContentCli(cwd, "build", "--input", starter, "--out", out);
     expect(first.status, first.stderr).toBe(0);
-    const bytes = readFileSync(sample);
+    const builtBytes = readFileSync(join(cwd, out));
+    const parsed = JSON.parse(builtBytes.toString("utf8"));
+    expect(parsed.schemaVersion).toBe(3);
     expect(JSON.parse(first.stdout)).toEqual({
       version: "sample-1",
-      sha256: JSON.parse(bytes.toString()).sha256,
+      sha256: parsed.sha256,
     });
-    expect(readFileSync(join(cwd, out))).toEqual(bytes);
+    expect(readPackage(builtBytes, sha256).profiles.standard!.content).toEqual(
+      readPackage(readFileSync(sample), sha256).profiles.standard!.content,
+    );
   }));
 
 test("check-source verifies the real source and refuses stale or invalid source without writing files", () =>

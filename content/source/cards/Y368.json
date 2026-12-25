@@ -41,10 +41,14 @@
             "name": "恶之波动",
             "cost": [7, 11],
             "damage": 30,
-            "damageBonus": {
-              "kind": "own_board_energy",
-              "attribute": 7,
-              "per": 30
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 30,
+              "expr": {
+                "kind": "attached_energy_units",
+                "scope": "own_board",
+                "attribute": 7
+              }
             }
           },
           {

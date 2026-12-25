@@ -1,7 +1,6 @@
 import { expect, it } from "vitest";
 import {
   attackBaseDamage,
-  compileLegacyDamageBonus,
   evaluateValueExpr,
   queryEffectiveRetreat,
   type ValueCondition,
@@ -208,12 +207,11 @@ const handDelta: ValueExpr = {
     },
   ],
 };
-it("adds the authored delta once, honors its precedence, and stays relative to the supplied seat", () => {
+it("adds the authored delta once and stays relative to the supplied seat", () => {
   const { ctx, s, evalExpr } = fixture();
   const move: AttackSlotDefinition = {
     ...declared,
     damageExpr: handDelta,
-    damageBonus: { kind: "self_counters", per: 100 },
   };
   expect(attackBaseDamage(s, ctx.user, move, declared)).toBe(43);
   expect(attackBaseDamage(s, ctx.user, declared, declared)).toBe(30);
@@ -227,52 +225,16 @@ it("adds the authored delta once, honors its precedence, and stays relative to t
   ).toBe(0);
 });
 
-type Legacy = NonNullable<AttackSlotDefinition["damageBonus"]>;
-const legacyCases = {
-  own_attached_named: [{ kind: "own_attached_named", name: "Twin", per: 10 }, 20],
-  own_board_energy: [{ kind: "own_board_energy", attribute: 3, per: 10 }, 40],
-  opponent_taken_prizes: [{ kind: "opponent_taken_prizes", per: 10 }, 20],
-  opponent_trait: [{ kind: "opponent_trait", trait: "future", damage: 25 }, 25],
-  own_stadium: [{ kind: "own_stadium", damage: 40 }, 40],
-  self_energy: [{ kind: "self_energy", attribute: 3, per: 10 }, 20],
-  self_counters: [{ kind: "self_counters", per: 10 }, 20],
-  opponent_bench: [{ kind: "opponent_bench", per: 10 }, 20],
-  both_benches: [{ kind: "both_benches", per: 10 }, 30],
-  opponent_hand_trainers: [{ kind: "opponent_hand_trainers", per: 10 }, 20],
-  both_active_energy: [{ kind: "both_active_energy", per: 10 }, 30],
-  opponent_energy: [{ kind: "opponent_energy", per: 10 }, 10],
-  extra_energy: [{ kind: "extra_energy", units: 1, damage: 40 }, 40],
-} satisfies { [K in Legacy["kind"]]: [Legacy & { kind: K }, number] };
-
-it.each(Object.values(legacyCases))(
-  "compiles %j and preserves its zero boundary",
-  (bonus, delta) => {
-    const { ctx, s, evalExpr } = fixture(),
-      expr = compileLegacyDamageBonus(30, bonus);
-    expect(evalExpr(expr)).toBe(30 + delta);
-    expect(attackBaseDamage(s, ctx.user, { ...declared, damageBonus: bonus }, declared)).toBe(
-      30 + delta,
-    );
-    const opponent = s.players.B;
-    ctx.user.attachments = [];
-    ctx.user.damageCounters = 0;
-    s.players.A.bench = [];
-    opponent.bench = [];
-    opponent.hand = [];
-    opponent.active!.attachments = [];
-    s.stadium = null;
-    delete s.config.content.definitions[foe.gameplayId]!.ruleTags;
-    opponent.prizes = Array.from({ length: 6 }, (_, slot) => ({ slot, card: b(slot + 7) }));
-    expect(evalExpr(expr)).toBe(30);
-  },
-);
-
 it("uses the effective declared cost, not the copied body's cost, for surplus", () => {
   const { ctx, s } = fixture();
   const body: AttackSlotDefinition = {
     ...declared,
     cost: [],
-    damageBonus: { kind: "extra_energy", units: 1, damage: 80 },
+    damageExpr: {
+      kind: "if",
+      cond: { kind: "gte", expr: { kind: "surplus_energy" }, min: 1 },
+      then: { kind: "const", value: 80 },
+    },
   };
   const expensive: AttackSlotDefinition = { ...declared, cost: [11, 11, 11] };
   expect(evaluateValueExpr(s, { ...ctx, declared: expensive }, { kind: "surplus_energy" })).toBe(
@@ -286,7 +248,7 @@ it("uses the effective declared cost, not the copied body's cost, for surplus", 
   expect(attackBaseDamage(s, ctx.user, body, alternate)).toBe(110);
 });
 
-it("detects every nested hand read (including conditions and unchosen branches) and legacy inspection", () => {
+it("detects every nested hand read (including conditions and unchosen branches)", () => {
   for (const damageExpr of [
     hand,
     handDelta,
@@ -300,12 +262,6 @@ it("detects every nested hand read (including conditions and unchosen branches) 
     { kind: "if", cond: { kind: "own_stadium" }, then: hand },
   ] satisfies ValueExpr[])
     expect(needsOpponentHandInspection({ ...declared, damageExpr })).toBe(true);
-  expect(
-    needsOpponentHandInspection({
-      ...declared,
-      damageBonus: { kind: "opponent_hand_trainers", per: 1 },
-    }),
-  ).toBe(true);
   expect(
     needsOpponentHandInspection({
       ...declared,

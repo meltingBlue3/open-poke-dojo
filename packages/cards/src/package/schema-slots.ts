@@ -27,20 +27,6 @@ export const ability = z
     behavior: identifier.optional(),
     staticModifiers,
     knockoutCounters: count.optional(),
-    removeWeaknessForAttribute: energy.optional(),
-    damageAura: z.strictObject({ attribute: energy, amount: count.multipleOf(10) }).optional(),
-    damageReduction: z
-      .union([
-        z.strictObject({ trait: tag, amount: count.multipleOf(10), nonStacking: flag }),
-        z.strictObject({ selfOnly: z.literal(true), amount: count.multipleOf(10) }),
-      ])
-      .optional(),
-    weaknessOverride: z
-      .strictObject({ targetAttribute: energy, attribute: energy, factor: count })
-      .optional(),
-    reduceColorlessByOpponentPrizes: identifier.optional(),
-    reduceColorlessByOpponentV: flag,
-    waiveAttackCost: z.strictObject({ minLostZone: count.max(60) }).optional(),
     activation: z
       .strictObject({
         trigger: z.enum(["manual", "hand_to_bench", "hand_evolution"]),
@@ -66,16 +52,9 @@ export const ability = z
       x.behavior !== undefined ||
       x.staticModifiers !== undefined ||
       x.knockoutCounters !== undefined ||
-      x.removeWeaknessForAttribute !== undefined ||
-      x.damageReduction !== undefined ||
-      x.damageAura !== undefined ||
       x.activation !== undefined ||
       x.rule !== undefined ||
-      x.mechanic !== undefined ||
-      x.weaknessOverride !== undefined ||
-      x.waiveAttackCost !== undefined ||
-      x.reduceColorlessByOpponentPrizes !== undefined ||
-      x.reduceColorlessByOpponentV === true,
+      x.mechanic !== undefined,
     "missing ability behavior",
   ) as unknown as z.ZodType<AbilitySlotDefinition>;
 export const attack = z
@@ -140,35 +119,6 @@ export const attack = z
       .optional(),
     ignoreWeakness: flag,
     ignoreDefenderEffects: flag,
-    damageBonus: z
-      .union([
-        z.strictObject({
-          kind: z.enum([
-            "self_counters",
-            "both_benches",
-            "opponent_bench",
-            "opponent_energy",
-            "both_active_energy",
-            "opponent_taken_prizes",
-          ]),
-          per: count,
-        }),
-        z.strictObject({ kind: z.literal("extra_energy"), units: count, damage: count }),
-        z.strictObject({ kind: z.literal("opponent_hand_trainers"), per: count.multipleOf(10) }),
-        z.strictObject({
-          kind: z.enum(["self_energy", "own_board_energy"]),
-          attribute: energy,
-          per: count.multipleOf(10),
-        }),
-        z.strictObject({
-          kind: z.literal("opponent_trait"),
-          trait: tag,
-          damage: count.multipleOf(10),
-        }),
-        z.strictObject({ kind: z.literal("own_stadium"), damage: count.multipleOf(10) }),
-        z.strictObject({ kind: z.literal("own_attached_named"), name, per: count.multipleOf(10) }),
-      ])
-      .optional(),
     preDamageSwitch: side.optional(),
     requiresBench: flag,
     rpsDamage: flag,
@@ -187,7 +137,6 @@ export const attack = z
       !(
         move.prizeOrEnergyDamage ||
         move.damageExpr ||
-        move.damageBonus ||
         move.preDamageCount ||
         move.preDamageEffect ||
         move.preDamageSwitch ||
@@ -224,7 +173,6 @@ export const attack = z
         move.extraEnergyBenchDamage ||
         move.rpsDamage ||
         move.damageExpr ||
-        move.damageBonus ||
         move.discardTopDamage ||
         move.preDamageEffect ||
         move.preDamageSwitch ||
@@ -238,14 +186,11 @@ export const attack = z
       ((move.preDamageEffect?.[move.preDamageCount.step]?.kind === "discard_attached_energy" ||
         move.preDamageEffect?.[move.preDamageCount.step]?.kind === "behavior") &&
         !move.damageExpr &&
-        !move.damageBonus &&
         !move.discardTopDamage),
     "Pre-damage count must refer to an Energy discard or registered behavior step",
   )
   .refine(
-    (move) =>
-      !move.discardTopDamage ||
-      (!move.damageExpr && !move.damageBonus && !move.rpsDamage && !move.damage),
+    (move) => !move.discardTopDamage || (!move.damageExpr && !move.rpsDamage && !move.damage),
     "Conflicting damage formula",
   )
   .refine(

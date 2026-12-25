@@ -15,12 +15,8 @@ function checkScaling(attack: Attack, coefficient: number) {
     expect(attack.preDamageCount.per).toBe(coefficient);
   } else if (attack.coinDamageUntilTails) {
     expect(attack.coinDamageUntilTails.per).toBe(coefficient);
-  } else if (attack.damageExpr?.kind === "mul") {
-    expect(attack.damageExpr.factor).toBe(coefficient);
-  } else if (attack.damageBonus?.kind === "own_attached_named") {
-    expect(attack.damageBonus).toMatchObject({ name: "汇流能量", per: coefficient });
   } else {
-    expect(attack.damageBonus).toMatchObject({ kind: "opponent_taken_prizes", per: coefficient });
+    expect(attack.damageExpr).toMatchObject({ kind: "mul", factor: coefficient });
   }
 }
 

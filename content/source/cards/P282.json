@@ -53,10 +53,14 @@
             "name": "脑电波",
             "cost": [11, 11, 11],
             "damage": 60,
-            "damageBonus": {
-              "kind": "self_energy",
-              "attribute": 5,
-              "per": 30
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 30,
+              "expr": {
+                "kind": "attached_energy_units",
+                "scope": "self",
+                "attribute": 5
+              }
             }
           }
         ]

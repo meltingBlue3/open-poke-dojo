@@ -27,7 +27,6 @@ export function newEntity(
     id: ("entity:" + card + ":" + s.commitVersion) as InPlayEntityId,
     layers: [{ id: formId as FormId, card, cards, role: "pokemon" }],
     attachments: [],
-    statuses: [],
     conditions: healthy(),
     damageCounters: 0,
     enteredPlayTurn: s.turn,

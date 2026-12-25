@@ -98,10 +98,14 @@ it("T01 mutual redraw then two single redraws, keeper locks prizes before bonus"
 });
 it("retreat discards the selected energy and clears status", () => {
   const s = walkthrough("A", true)[4]!;
-  s.players.A.active!.statuses = ["burn"];
+  s.players.A.active!.conditions.burn = {
+    id: "condition:test-burn",
+    source: "test",
+    counters: 2,
+  };
   const n = step(s, "A", { kind: "retreat", bench: 0, discard: [0] });
   expect(n.players.A.discard).toEqual(["A:1"]);
-  expect(n.players.A.bench[0]!.statuses).toEqual([]);
+  expect(n.players.A.bench[0]!.conditions.burn).toBeNull();
   expect(legalActions(n, "A").some((a) => a.kind === "retreat")).toBe(false);
 });
 it("T04 only loses on the next forced draw", () => {

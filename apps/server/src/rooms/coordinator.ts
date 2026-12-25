@@ -1,4 +1,4 @@
-import type { DojoDatabase } from "@open-poke-dojo/database";
+import type { DojoDatabase, MatchRepository, MatchRow } from "@open-poke-dojo/database";
 import type { SeatId } from "@open-poke-dojo/engine";
 import type * as P from "@open-poke-dojo/protocol";
 import { digest, type ContentProvider } from "../content.js";
@@ -10,12 +10,53 @@ import { RoomLifecycle } from "./room-lifecycle.js";
 import { startRoom } from "./start-room.js";
 import type { Delivery, Options } from "./runtime-types.js";
 export type { Delivery, Options } from "./runtime-types.js";
+
+type StartArgs = Parameters<typeof startRoom> extends [RoomLifecycle, ...infer Rest] ? Rest : never;
+
+export interface Coordinator {
+  repo: MatchRepository;
+  submitCommand(id: string, seat: SeatId, raw: unknown): Promise<P.BattleAck>;
+  recoverAllActive(): Promise<void>;
+  recoverMatch(id: string): Promise<MatchRow>;
+  findCreation(
+    mode: P.MatchMode,
+    user: string,
+    key: string,
+    intent: unknown,
+  ): Promise<string | undefined>;
+  resume(id: string): Promise<void>;
+  start(...args: StartArgs): Promise<string>;
+  authorize(
+    id: string,
+    user: string,
+    allowWatch?: boolean,
+    mirrorSeat?: SeatId,
+  ): Promise<SeatId | null>;
+  view(
+    id: string,
+    user: string,
+    spectate?: boolean,
+    mirrorSeat?: SeatId,
+  ): Promise<{
+    matchMeta: ReturnType<typeof meta> & { seat: SeatId | null };
+    faces: P.PublicCardFaces;
+    envelope: P.BattleViewEnvelope;
+    result?: P.MatchResultSummary;
+  }>;
+  publish(id: string): Promise<void>;
+  concede(
+    id: string,
+    seat: SeatId,
+  ): Promise<{ result: P.MatchResultSummary; faces: P.PublicCardFaces }>;
+  close(): Promise<void>;
+}
+
 export function coordinator(
   database: DojoDatabase,
   options: Options,
   send: Delivery,
   provider: ContentProvider,
-) {
+): Coordinator {
   const runtime = new RoomLifecycle(database, options, send, provider);
   return {
     repo: runtime.repo,
@@ -106,4 +147,3 @@ export function coordinator(
     },
   };
 }
-export type Coordinator = ReturnType<typeof coordinator>;

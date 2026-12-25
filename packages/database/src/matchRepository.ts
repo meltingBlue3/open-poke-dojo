@@ -1,9 +1,11 @@
 import { and, eq, or, desc, sql } from "drizzle-orm";
 import type { DojoDatabase } from "./client.js";
-import { matches, matchCommands, matchResults } from "./schema.js";
+import { matches, matchCommands, matchResults, type TerminalInput } from "./schema.js";
 import {
   type MatchRow,
   type MatchGuard,
+  type MatchEvents,
+  type MatchTerminalResult,
   type MatchTransition,
   matchFilters,
   key,
@@ -46,7 +48,64 @@ const summary = {
   endedAt: matches.endedAt,
 };
 export type MatchSummary = Pick<MatchRow, keyof typeof summary>;
-export function matchRepository({ db }: DojoDatabase, verification = true) {
+export type MatchCommandRow = typeof matchCommands.$inferSelect;
+export type MatchHead = Pick<MatchRow, "id" | "commitVersion" | "status" | "writerLease">;
+export type MatchReplayData = Awaited<ReturnType<typeof getMatchReplay>>;
+export interface MatchRepository {
+  getMatchRecord(id: string): Promise<MatchRow | undefined>;
+  getHead(id: string): Promise<MatchHead | undefined>;
+  getSummary(id: string): Promise<MatchSummary | undefined>;
+  findCreation(creationKey: string, intentDigest: string): Promise<string | undefined>;
+  createMatchRecord(
+    params: MatchEvents & {
+      match: typeof matches.$inferInsert;
+      canStart?: () => boolean;
+      participants: { id: string; owner: string; revision: number; namespace: string }[];
+    },
+  ): Promise<MatchRow>;
+  listAllActiveMatches(): Promise<{ id: string }[]>;
+  activeRoom(code: string): Promise<MatchSummary | undefined>;
+  listActiveMatchesForUser(id: string): Promise<MatchSummary[]>;
+  findCommandRecord(
+    id: string,
+    seat: MatchTransition["seat"],
+    command: string,
+  ): Promise<MatchCommandRow | undefined>;
+  commitMatchTransition(
+    p: MatchTransition,
+  ): Promise<
+    | { outcome: "committed" }
+    | { outcome: "version_conflict" }
+    | { outcome: "command_id_conflict" }
+    | { outcome: "idempotent_replay"; existing: MatchCommandRow }
+  >;
+  pauseMatchOnUnresolved(p: MatchGuard & { reason: string }): Promise<boolean>;
+  checkpointTimers(p: MatchGuard & { timers: MatchRow["timers"] }): Promise<boolean>;
+  claimWriterLease(id: string, writerLease: string): Promise<MatchRow | undefined>;
+  commitTerminalOverride(
+    p: MatchGuard & {
+      input: TerminalInput;
+      normalizedIntent: string;
+      stateSnapshot: MatchRow["stateSnapshot"];
+      concededBy: string | null;
+      timers: MatchRow["timers"];
+      terminalResult: MatchTerminalResult;
+    },
+  ): Promise<boolean>;
+  listMatchHistoryForUser(
+    id: string,
+    limit?: number,
+  ): Promise<
+    {
+      match: MatchSummary;
+      result: (typeof matchResults.$inferSelect)["presentation"];
+      reason: string;
+    }[]
+  >;
+  resumeVerified(p: MatchGuard): Promise<MatchRow | undefined>;
+  getMatchReplay(id: string): Promise<MatchReplayData>;
+}
+export function matchRepository({ db }: DojoDatabase, verification = true): MatchRepository {
   const { scope, byId, scopedGuard } = matchFilters(verification);
   const context = { db, scope, byId, scopedGuard };
   async function getMatchRecord(id: string) {

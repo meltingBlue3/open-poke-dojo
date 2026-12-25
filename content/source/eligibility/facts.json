@@ -9,8 +9,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:154"
         }
       ],
@@ -19,14 +18,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM1aC\",\"2022-10-28\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -50,8 +46,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:177"
         }
       ],
@@ -60,14 +55,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM1aC\",\"2022-10-28\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -91,8 +83,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:223"
         }
       ],
@@ -101,14 +92,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM1aC\",\"2022-10-28\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -128,8 +116,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:224"
         }
       ],
@@ -138,14 +125,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM1aC\",\"2022-10-28\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -165,8 +149,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:226"
         }
       ],
@@ -175,14 +158,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM1aC\",\"2022-10-28\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -202,8 +182,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:229"
         }
       ],
@@ -212,14 +191,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM1aC\",\"2022-10-28\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -239,8 +215,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:248"
         }
       ],
@@ -249,14 +224,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM1aC\",\"2022-10-28\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -276,8 +248,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:550"
         }
       ],
@@ -286,14 +257,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM1bC\",\"2022-10-28\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -313,8 +281,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:557"
         }
       ],
@@ -323,14 +290,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM1bC\",\"2022-10-28\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -350,8 +314,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:576"
         }
       ],
@@ -360,14 +323,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM1bC\",\"2022-10-28\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -387,8 +347,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:879"
         }
       ],
@@ -397,14 +356,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM1cC\",\"2022-10-28\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -424,8 +380,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:884"
         }
       ],
@@ -434,14 +389,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM1cC\",\"2022-10-28\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -461,8 +413,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:1446"
         }
       ],
@@ -471,14 +422,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM1.5C\",\"2022-12-16\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -498,8 +446,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:1458"
         }
       ],
@@ -508,14 +455,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM1.5C\",\"2022-12-16\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -539,8 +483,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:1662"
         }
       ],
@@ -549,14 +492,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2DC\",\"2023-01-18\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -576,8 +516,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:1687"
         }
       ],
@@ -586,13 +525,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2DC\",\"2023-01-18\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -617,8 +554,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:1700"
         }
       ],
@@ -627,14 +563,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2DC\",\"2023-01-18\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -658,8 +591,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:1748"
         }
       ],
@@ -672,18 +604,15 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2DC\",\"2023-01-18\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "2",
+            "source": "review-tag-team-r2",
             "locator": "独立印刷审阅与补充目录证据；仅用于历史练习；见 docs/explanation/tag-team-cde-provenance.md"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "2",
+            "source": "review-tag-team-r2",
             "locator": "简中卡面 1748 CSM2DC 163/342 E0849：原费用 11,12，末尾 12 是加号，基础费用 [11]；额外能量 [7, 7, 7, 7, 7]；1748:E:2"
           },
           {
@@ -705,8 +634,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:1850"
         }
       ],
@@ -715,13 +643,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2DC\",\"2023-01-18\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -742,8 +668,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:1891"
         }
       ],
@@ -752,13 +677,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2DC\",\"2023-01-18\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -779,8 +702,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:1907"
         }
       ],
@@ -789,13 +711,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2DC\",\"2023-01-18\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -816,8 +736,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:1914"
         }
       ],
@@ -826,14 +745,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2DC\",\"2023-01-18\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -853,8 +769,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:1917"
         }
       ],
@@ -863,13 +778,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2DC\",\"2023-01-18\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -890,8 +803,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:1926"
         }
       ],
@@ -900,13 +812,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2DC\",\"2023-01-18\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -927,8 +837,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:2753"
         }
       ],
@@ -941,18 +850,15 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2bC\",\"2023-01-18\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "2",
+            "source": "review-tag-team-r2",
             "locator": "独立印刷审阅与补充目录证据；仅用于历史练习；见 docs/explanation/tag-team-cde-provenance.md"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "2",
+            "source": "review-tag-team-r2",
             "locator": "简中卡面 2753 CSM2bC 033/150 E1418：原费用 5,12，末尾 12 是加号，基础费用 [5]；额外能量 [5]；2753:E:2"
           },
           {
@@ -974,8 +880,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:2754"
         }
       ],
@@ -992,18 +897,15 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2bC\",\"2023-01-18\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "2",
+            "source": "review-tag-team-r2",
             "locator": "独立印刷审阅与补充目录证据；仅用于历史练习；见 docs/explanation/tag-team-cde-provenance.md"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "2",
+            "source": "review-tag-team-r2",
             "locator": "简中卡面 2754 CSM2bC 034/150 E0968：原费用 5,5,11,12，末尾 12 是加号，基础费用 [5, 5, 11]；额外能量 [11]；2754:E:1"
           },
           {
@@ -1025,8 +927,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:2851"
         }
       ],
@@ -1035,14 +936,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2bC\",\"2023-01-18\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -1062,8 +960,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3092"
         }
       ],
@@ -1076,18 +973,15 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2cC\",\"2023-01-18\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "2",
+            "source": "review-tag-team-r2",
             "locator": "独立印刷审阅与补充目录证据；仅用于历史练习；见 docs/explanation/tag-team-cde-provenance.md"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "2",
+            "source": "review-tag-team-r2",
             "locator": "简中卡面 3092 CSM2cC 045/150 E2624：原费用 7,7,7,7,11,12，末尾 12 是加号，基础费用 [7, 7, 7, 7, 11]；额外能量 [11, 11, 11, 11, 11]；3092:E:2"
           },
           {
@@ -1109,8 +1003,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3093"
         }
       ],
@@ -1123,18 +1016,15 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2cC\",\"2023-01-18\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "2",
+            "source": "review-tag-team-r2",
             "locator": "独立印刷审阅与补充目录证据；仅用于历史练习；见 docs/explanation/tag-team-cde-provenance.md"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "2",
+            "source": "review-tag-team-r2",
             "locator": "简中卡面 3093 CSM2cC 046/150 E1086：原费用 7,11,12，末尾 12 是加号，基础费用 [7, 11]；额外能量 [11]；3093:E:2"
           },
           {
@@ -1156,8 +1046,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3117"
         }
       ],
@@ -1166,13 +1055,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2cC\",\"2023-01-18\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -1193,8 +1080,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3176"
         }
       ],
@@ -1203,13 +1089,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2cC\",\"2023-01-18\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -1230,8 +1114,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3194"
         }
       ],
@@ -1240,14 +1123,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2cC\",\"2023-01-18\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -1267,8 +1147,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3388"
         },
         {
@@ -1302,8 +1181,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3415"
         }
       ],
@@ -1312,14 +1190,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2.5C\",\"2023-03-17\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -1339,8 +1214,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3422"
         }
       ],
@@ -1353,18 +1227,15 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2.5C\",\"2023-03-17\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "2",
+            "source": "review-tag-team-r2",
             "locator": "独立印刷审阅与补充目录证据；仅用于历史练习；见 docs/explanation/tag-team-cde-provenance.md"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "2",
+            "source": "review-tag-team-r2",
             "locator": "简中卡面 3422 CSM2.5C 016/061 E1315：原费用 5,11,12，末尾 12 是加号，基础费用 [5, 11]；额外能量 [5]；3422:E:2"
           },
           {
@@ -1386,8 +1257,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3427"
         }
       ],
@@ -1396,14 +1266,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2.5C\",\"2023-03-17\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -1427,8 +1294,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3429"
         }
       ],
@@ -1437,13 +1303,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2.5C\",\"2023-03-17\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -1468,8 +1332,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3435"
         }
       ],
@@ -1478,13 +1341,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2.5C\",\"2023-03-17\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -1505,8 +1366,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3436"
         }
       ],
@@ -1515,13 +1375,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2.5C\",\"2023-03-17\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -1546,8 +1404,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3438"
         }
       ],
@@ -1556,14 +1413,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2.5C\",\"2023-03-17\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -1587,8 +1441,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3442"
         }
       ],
@@ -1601,8 +1454,7 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2.5C\",\"2023-03-17\",\"1\"]"
           },
           {
@@ -1624,8 +1476,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3451"
         }
       ],
@@ -1634,14 +1485,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2.5C\",\"2023-03-17\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -1661,8 +1509,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3454"
         }
       ],
@@ -1671,14 +1518,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2.5C\",\"2023-03-17\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -1698,8 +1542,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3463"
         }
       ],
@@ -1708,14 +1551,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSM2.5C\",\"2023-03-17\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -1735,8 +1575,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3575"
         }
       ],
@@ -1745,14 +1584,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSMAC\",\"2023-03-17\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -1772,8 +1608,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3576"
         }
       ],
@@ -1782,14 +1617,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSMAC\",\"2023-03-17\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -1809,8 +1641,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3578"
         }
       ],
@@ -1819,13 +1650,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSMAC\",\"2023-03-17\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -1846,8 +1675,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3579"
         }
       ],
@@ -1856,13 +1684,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSMAC\",\"2023-03-17\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -1883,8 +1709,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3580"
         }
       ],
@@ -1893,13 +1718,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSMAC\",\"2023-03-17\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -1920,8 +1743,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:3581"
         }
       ],
@@ -1930,14 +1752,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSMAC\",\"2023-03-17\",\"1\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -1957,8 +1776,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:4152"
         }
       ],
@@ -1967,13 +1785,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSAC\",\"2023-05-19\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -1994,8 +1810,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:4153"
         }
       ],
@@ -2004,13 +1819,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSAC\",\"2023-05-19\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -2031,8 +1844,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:4156"
         }
       ],
@@ -2041,13 +1853,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSAC\",\"2023-05-19\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -2068,8 +1878,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:4159"
         }
       ],
@@ -2078,13 +1887,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSAC\",\"2023-05-19\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -2105,8 +1912,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:4161"
         }
       ],
@@ -2115,13 +1921,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSAC\",\"2023-05-19\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -2142,8 +1946,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:4163"
         }
       ],
@@ -2152,13 +1955,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSAC\",\"2023-05-19\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -2179,8 +1980,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:4164"
         }
       ],
@@ -2189,13 +1989,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSAC\",\"2023-05-19\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -2216,8 +2014,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:4331"
         }
       ],
@@ -2226,14 +2023,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CS1DC\",\"2023-05-19\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -2253,8 +2047,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:4340"
         }
       ],
@@ -2263,13 +2056,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CS1DC\",\"2023-05-19\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -2290,8 +2081,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:4345"
         }
       ],
@@ -2300,13 +2090,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CS1DC\",\"2023-05-19\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -2327,8 +2115,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:4348"
         }
       ],
@@ -2337,14 +2124,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CS1DC\",\"2023-05-19\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -2364,8 +2148,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:4447"
         }
       ],
@@ -2374,14 +2157,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CS1bC\",\"2023-05-19\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -2405,8 +2185,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:4491"
         }
       ],
@@ -2415,14 +2194,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CS1bC\",\"2023-05-19\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -2446,8 +2222,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:4508"
         }
       ],
@@ -2456,14 +2231,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CS1bC\",\"2023-05-19\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -2487,8 +2259,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:5223"
         }
       ],
@@ -2497,14 +2268,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CS1.5C\",\"2023-06-28\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -2524,8 +2292,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:5226"
         }
       ],
@@ -2534,14 +2301,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CS1.5C\",\"2023-06-28\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -2561,8 +2325,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:5745"
         }
       ],
@@ -2571,13 +2334,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CS2bC\",\"2023-08-18\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -2602,8 +2363,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:6316"
         }
       ],
@@ -2612,13 +2372,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CS3DC\",\"2023-11-17\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -2639,8 +2397,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:6853"
         }
       ],
@@ -2649,13 +2406,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CS3aC\",\"2023-11-17\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -2676,8 +2431,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:6854"
         }
       ],
@@ -2686,13 +2440,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CS3aC\",\"2023-11-17\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -2717,8 +2469,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:6859"
         }
       ],
@@ -2727,13 +2478,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CS3aC\",\"2023-11-17\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -2758,8 +2507,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:7318"
         }
       ],
@@ -2768,13 +2516,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSDC\",\"2023-12-08\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -2799,8 +2545,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:7425"
         }
       ],
@@ -2809,13 +2554,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CS3.5C\",\"2024-01-05\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -2836,8 +2579,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:7450"
         }
       ],
@@ -2846,13 +2588,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CS3.5C\",\"2024-01-05\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -2877,8 +2617,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:7672"
         }
       ],
@@ -2887,13 +2626,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CS4aC\",\"2024-03-01\",\"2\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -2918,8 +2655,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:11938"
         }
       ],
@@ -2928,13 +2664,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSV1C\",\"2025-01-17\",\"3\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -2955,8 +2689,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:11948"
         }
       ],
@@ -2965,13 +2698,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSV1C\",\"2025-01-17\",\"3\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -2992,8 +2723,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:12367"
         }
       ],
@@ -3002,14 +2732,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSVH1C\",\"2025-01-17\",\"3\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -3029,8 +2756,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:12652"
         }
       ],
@@ -3039,14 +2765,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSVH1C\",\"2025-01-17\",\"3\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -3065,8 +2788,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:12653"
         }
       ],
@@ -3075,14 +2797,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSVH1C\",\"2025-01-17\",\"3\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -3101,8 +2820,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:12655"
         }
       ],
@@ -3111,13 +2829,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSVH1C\",\"2025-01-17\",\"3\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -3137,8 +2853,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:12656"
         }
       ],
@@ -3147,13 +2862,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSVH1C\",\"2025-01-17\",\"3\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -3173,8 +2886,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:12657"
         }
       ],
@@ -3183,13 +2895,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSVH1C\",\"2025-01-17\",\"3\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -3209,8 +2919,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:12658"
         }
       ],
@@ -3219,14 +2928,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSVH1C\",\"2025-01-17\",\"3\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -3245,8 +2951,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:21734"
         }
       ],
@@ -3255,13 +2960,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"30thC\",\"2026-09-16\",\"99\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -3282,8 +2985,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:21845"
         }
       ],
@@ -3292,13 +2994,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"30thDC\",\"2026-09-16\",\"99\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]
@@ -3319,8 +3019,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:22014"
         }
       ],
@@ -3329,14 +3028,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSVH6C\",\"2026-10-16\",\"3\"]"
           },
           {
-            "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
-            "revision": "1",
-            "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+            "source": "review-blacephalon-adpz"
           }
         ]
       },
@@ -3356,8 +3052,7 @@
       "language": "zh-CN",
       "evidence": [
         {
-          "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-          "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+          "source": "confirmed-batch-1",
           "locator": "print:22537"
         }
       ],
@@ -3366,13 +3061,11 @@
         "completeAbilities": false,
         "evidence": [
           {
-            "uri": "urn:opd:wishlab-product-timeline",
-            "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+            "source": "product-timeline-1",
             "locator": "[\"commodity_products\",\"CSV10.5C\",\"2026-11-06\",\"3\"]"
           },
           {
-            "uri": "urn:opd:practice-review:tag-team-2024-03-01",
-            "revision": "1",
+            "source": "review-tag-team-r1",
             "locator": "Exact dated product cohort for uploaded two practice decks; frozen confirmed snapshot and separate timeline, only practice facts"
           }
         ]

@@ -59,11 +59,10 @@ function applyEffectMeta(meta: PromptMeta, effectMeta?: EffectPromptMeta) {
 type Print = (id: string) => number;
 function projectEntity(s: MatchState, e: InPlayEntityRecord, print: Print) {
   if (!s.turn) return { faceDown: true as const };
-  // Older fixtures may still carry status flags. Live conditions own their timers and sources.
-  const statuses = new Set(e.statuses);
-  if (e.conditions.poison) statuses.add("poison");
-  if (e.conditions.burn) statuses.add("burn");
-  if (e.conditions.exclusive) statuses.add(e.conditions.exclusive.kind);
+  const statuses: ("sleep" | "paralysis" | "confusion" | "poison" | "burn")[] = [];
+  if (e.conditions.poison) statuses.push("poison");
+  if (e.conditions.burn) statuses.push("burn");
+  if (e.conditions.exclusive) statuses.push(e.conditions.exclusive.kind);
   const mon = pokemon(s, e);
   const lock = queryAttackRestrictions(s, e);
   const effWeakness = queryEffectiveWeakness(s, e);

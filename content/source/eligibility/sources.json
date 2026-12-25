@@ -1,0 +1,49 @@
+{
+  "confirmed-batch-1": {
+    "uri": "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+    "revision": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e"
+  },
+  "product-timeline-1": {
+    "uri": "urn:opd:wishlab-product-timeline",
+    "revision": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2"
+  },
+  "review-blacephalon-adpz": {
+    "uri": "urn:opd:practice-review:blacephalon-adpz-2023-11-09",
+    "revision": "1",
+    "locator": "Exact dated product cohort for the uploaded two historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+  },
+  "review-tag-team-r1": {
+    "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+    "revision": "1",
+    "locator": "Exact dated product cohort for the uploaded two Tag Team historical practice decks; frozen confirmed source and separate timeline, practice facts only"
+  },
+  "review-tag-team-r2": {
+    "uri": "urn:opd:practice-review:tag-team-2024-03-01",
+    "revision": "2",
+    "locator": "Exact dated product cohort for the uploaded two Tag Team historical practice decks (including ADPZ later-art practice substitute witness cohort); frozen confirmed source and separate timeline, practice facts only"
+  },
+  "review-m4-1": {
+    "uri": "urn:opd:practice-review:m4.1",
+    "revision": "a218df6"
+  },
+  "wishlab-m4-1": {
+    "uri": "urn:opd:wishlab-sqlite:m4.1-subset",
+    "revision": "5c06ec75637acdaf596be31033b42ae1be4078cc1308d9e84d836fc5fd0a1cbc"
+  },
+  "wishlab-m4-2": {
+    "uri": "urn:opd:wishlab-sqlite:m4.2-subset",
+    "revision": "1dff80901313cd0c141032a7db3eb5aab88c82bf32a50e8d8a525698ad3d9d6a"
+  },
+  "wishlab-csve1c2": {
+    "uri": "urn:opd:wishlab-sqlite:csve1c2",
+    "revision": "51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad"
+  },
+  "wishlab-cs1dc": {
+    "uri": "urn:opd:wishlab-sqlite:cs1dc",
+    "revision": "3335446e7f208286af99f6aec02c0fd21e75e4ce11daa6652854e61d9d6cc7e8"
+  },
+  "wishlab-cs1-5c": {
+    "uri": "urn:opd:wishlab-sqlite:cs1.5c",
+    "revision": "d3baf77eb159047a1f6ea1b6f9e4da8b27d4bc499950839e60d6c8337e18bf97"
+  }
+}

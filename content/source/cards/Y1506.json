@@ -38,7 +38,16 @@
           {
             "id": "F0388",
             "name": "天际线",
-            "rule": "free_basic_retreat"
+            "staticModifiers": [
+              {
+                "kind": "retreat_free",
+                "scope": "own_board",
+                "target": {
+                  "kind": "basic",
+                  "value": true
+                }
+              }
+            ]
           }
         ],
         "attacks": [

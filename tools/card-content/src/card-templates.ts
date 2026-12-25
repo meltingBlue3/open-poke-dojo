@@ -27,8 +27,8 @@ export type EnergyCardSpec = Omit<Energy, IdentityKeys> & Identity;
 export type StaticTrainerSpec = Omit<TrainerCardSpec, "subtype" | "staticModifiers"> & {
   staticModifiers: StaticModifierSpec[];
 };
-export type FixedDamageAttackSpec = Omit<AttackSlotDefinition, "damageExpr" | "damageBonus">;
-export type ScalingDamageAttackSpec = Omit<AttackSlotDefinition, "damageExpr" | "damageBonus"> & {
+export type FixedDamageAttackSpec = Omit<AttackSlotDefinition, "damageExpr">;
+export type ScalingDamageAttackSpec = Omit<AttackSlotDefinition, "damageExpr"> & {
   damageExpr: ValueExpr;
 };
 type AbilitySpec = Omit<AbilitySlotDefinition, "id"> & { id: string };

@@ -35,10 +35,18 @@
           {
             "id": "F0844",
             "name": "钢能力者",
-            "damageAura": {
-              "attribute": 8,
-              "amount": 10
-            }
+            "staticModifiers": [
+              {
+                "kind": "damage_out",
+                "amount": 10,
+                "scope": "own_board",
+                "attacker": {
+                  "kind": "attribute",
+                  "value": 8
+                },
+                "opponentActiveOnly": true
+              }
+            ]
           }
         ],
         "attacks": [

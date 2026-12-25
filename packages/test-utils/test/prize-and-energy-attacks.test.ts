@@ -132,7 +132,9 @@ it("applies the target’s own damage reduction to a bench hit, then discards on
     {
       id: "wool" as AbilitySlotId,
       name: "柔软羊毛",
-      damageReduction: { selfOnly: true, amount: 30 },
+      staticModifiers: [
+        { kind: "damage_in", scope: "self", delta: -30, opponentAttackOnly: false },
+      ],
     },
   ];
   const s = attack(cycle(attach(opening(c, [], [1]), 2)), "strike");
@@ -244,7 +246,11 @@ it("counts a discarded Prize toward the opponent's revenge damage without treati
   const d = lookup(c.content, 9100);
   if (d.category !== "pokemon") throw Error();
   d.attacks = [
-    move({ id: "revenge", damage: 120, damageBonus: { kind: "opponent_taken_prizes", per: 30 } }),
+    move({
+      id: "revenge",
+      damage: 120,
+      damageExpr: { kind: "mul", factor: 30, expr: { kind: "taken_prizes", scope: "opponent" } },
+    }),
   ];
   const gx = cold(
     answer(attack(cycle(opening(c, [1])), "strike"), { kind: "choose_option", option: 0 }),
@@ -253,7 +259,11 @@ it("counts a discarded Prize toward the opponent's revenge damage without treati
 });
 it("Energy Drive adds both active Pokémon's effective units while ignoring both weakness and resistance", () => {
   const c = fixture({
-    damageBonus: { kind: "both_active_energy", per: 20 },
+    damageExpr: {
+      kind: "mul",
+      factor: 20,
+      expr: { kind: "attached_energy_units", scope: "both_active" },
+    },
     ignoreWeakness: true,
     ignoreResistance: true,
   });

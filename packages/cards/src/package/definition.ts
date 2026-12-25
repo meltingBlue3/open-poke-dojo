@@ -67,15 +67,10 @@ const base = {
   boomerang: flag,
   forest: flag,
   burnLock: flag,
-  retreatReduction: count.optional(),
   retreatWhileImmobilized: flag,
   hpBonus: z.number().int().safe().optional(),
   hpBonusBasicOnly: flag,
   damageOut: z.number().int().safe().optional(),
-  damageToActiveV: count.optional(),
-  damageToActiveTraits: z
-    .strictObject({ traits: tag.array().min(1), amount: count.multipleOf(10) })
-    .optional(),
   preserveOnEvolution: z.enum(CONDITION_KINDS).array().optional(),
   grant: ability.optional(),
   grantedAttacks: attack.array().optional(),

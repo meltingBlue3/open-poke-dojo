@@ -31,7 +31,17 @@
           {
             "id": "F0204",
             "name": "神奇巢穴",
-            "removeWeaknessForAttribute": 11
+            "staticModifiers": [
+              {
+                "kind": "remove_weakness",
+                "scope": "both_boards",
+                "target": {
+                  "kind": "attribute",
+                  "value": 11
+                },
+                "blockedByAbilityProtection": true
+              }
+            ]
           }
         ],
         "attacks": [

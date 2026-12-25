@@ -49,8 +49,6 @@ export interface InPlayEntityRecord {
   lastEvolvedTurn: number | null;
   evolutionEligibleTurn: number;
   conditions: Conditions;
-  /** Legacy fixture input. New conditions live in conditions. */
-  statuses: ("sleep" | "paralysis" | "confusion" | "poison" | "burn")[];
 }
 export interface PrizeSlotRecord {
   faceUp?: true;

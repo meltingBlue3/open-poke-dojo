@@ -215,7 +215,13 @@ export function fixture(node: EffectNode, scenario: Scenario): MatchConfig {
     )
       throw Error("invalid fixture");
     host.abilities = [
-      { id: "retreat-aura" as AbilitySlotId, name: "Retreat Aura", rule: "free_basic_retreat" },
+      {
+        id: "retreat-aura" as AbilitySlotId,
+        name: "Retreat Aura",
+        staticModifiers: [
+          { kind: "retreat_free", scope: "own_board", target: { kind: "basic", value: true } },
+        ],
+      },
     ];
     rival.abilities = [
       { id: "suppressing-aura" as AbilitySlotId, name: "Suppressing Aura", rule: "gas" },

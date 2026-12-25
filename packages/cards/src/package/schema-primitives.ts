@@ -203,6 +203,7 @@ const modifiers = z.discriminatedUnion("kind", [
     by: z.enum(["const", "opponent_taken_prizes", "opponent_board_matching"]),
     amount: natural.optional(),
     match: target,
+    nonStacking,
   }),
   z.strictObject({
     kind: z.literal("remove_weakness"),

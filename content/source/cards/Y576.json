@@ -37,10 +37,14 @@
             "cost": [1],
             "damage": 0,
             "damageTarget": "any_opponent",
-            "damageBonus": {
-              "kind": "self_energy",
-              "attribute": 1,
-              "per": 30
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 30,
+              "expr": {
+                "kind": "attached_energy_units",
+                "scope": "self",
+                "attribute": 1
+              }
             }
           },
           {

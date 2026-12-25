@@ -18,10 +18,27 @@
         "subtype": "pokemon_tool",
         "requires": "none",
         "effect": [],
-        "damageToActiveTraits": {
-          "traits": ["EX", "GX"],
-          "amount": 30
-        }
+        "staticModifiers": [
+          {
+            "kind": "damage_out",
+            "scope": "self",
+            "amount": 30,
+            "defender": {
+              "kind": "any",
+              "predicates": [
+                {
+                  "kind": "hasTrait",
+                  "value": "EX"
+                },
+                {
+                  "kind": "hasTrait",
+                  "value": "GX"
+                }
+              ]
+            },
+            "opponentActiveOnly": true
+          }
+        ]
       }
     }
   ]

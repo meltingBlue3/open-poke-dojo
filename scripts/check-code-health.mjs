@@ -88,8 +88,8 @@ for (const { rel, lines, bytes } of globalCssLimits) {
 const surfaceLimits = {
   mutationMembers: 158,
   effectKinds: 95,
-  sourceFiles: 91,
-  sourceLines: 13949,
+  sourceFiles: 90,
+  sourceLines: 13651,
 };
 function countMutationMembers(prototype) {
   const seen = new Set();

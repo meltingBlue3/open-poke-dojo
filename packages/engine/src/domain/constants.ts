@@ -23,7 +23,6 @@ export const ABILITY_RULES = [
   "block_items_and_tools",
   "protect_bench_damage",
   "checkup_counters_on_abilities",
-  "free_basic_retreat",
   "opposing_basics",
   "festival",
   "repeat",
@@ -49,13 +48,10 @@ export const ABILITY_MECHANICS = [
   "devolve",
   "heal",
   "search",
-  "expand_tools",
   "suppress_box",
   "suppress_active",
 ] as const;
 export const STADIUM_RULES = [
-  "expand",
-  "shrink",
   "suppress_energy",
   "suppress_tools",
   "knockouts_to_lost",

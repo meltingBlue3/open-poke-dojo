@@ -44,9 +44,13 @@
             "name": "精神强念",
             "cost": [5, 5, 11],
             "damage": 60,
-            "damageBonus": {
-              "kind": "opponent_energy",
-              "per": 20
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 20,
+              "expr": {
+                "kind": "attached_energy_units",
+                "scope": "opponent_active"
+              }
             }
           }
         ]
