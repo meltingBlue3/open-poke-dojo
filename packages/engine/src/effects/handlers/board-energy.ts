@@ -2,6 +2,7 @@ import { movableBasicEnergy } from "../../choices/filters.js";
 import { targetPrompt } from "../../choices/target.js";
 import { top } from "../../state/queries.js";
 import type { EffectHandler } from "./types.js";
+import { cardPrompt } from "./shared.js";
 
 export const moveBasicEnergy: EffectHandler<"move_basic_energy"> = {
   kind: "move_basic_energy",
@@ -21,17 +22,14 @@ export const moveBasicEnergy: EffectHandler<"move_basic_energy"> = {
       owner: seat,
       host: a.host,
     }));
-    return {
-      ...base,
-      kind: "select_cards",
-      zone: "attachment",
-      filterDesc: n.kind,
-      exact: 1,
-      min: 1,
-      max: 1,
-      candidates,
-      options: candidates.map((c) => c.searchRef),
-    };
+    return cardPrompt(
+      base,
+      "attachment",
+      n.kind,
+      candidates.map((c) => c.searchRef),
+      1,
+      { candidates },
+    );
   },
   execute({ m, s, seat, prompt, answer: d, result }, n) {
     if (d?.kind === "select_cards") {
@@ -65,17 +63,14 @@ export const healBench: EffectHandler<"heal_bench"> = {
       owner: seat,
       host: i + 1,
     }));
-    return {
-      ...base,
-      kind: "select_cards",
-      zone: "bench",
-      filterDesc: "heal_bench",
-      candidates,
-      options: candidates.map((x) => x.searchRef),
-      min: count,
-      exact: count,
-      max: count,
-    };
+    return cardPrompt(
+      base,
+      "bench",
+      "heal_bench",
+      candidates.map((c) => c.searchRef),
+      count,
+      { candidates },
+    );
   },
   execute({ m, answer: d, result }) {
     if (d?.kind === "select_cards")

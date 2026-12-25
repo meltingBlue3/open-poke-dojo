@@ -1,22 +1,13 @@
 import { discardRecoveryChoices } from "../../choices/discard-recovery.js";
 import { defineHandler } from "./types.js";
-import { selectedCards } from "./shared.js";
+import { cardPrompt, selectedCards } from "./shared.js";
 
 /** Internal continuation created by recover_discard; not an authored effect node. */
 export const discardRecoveryHandler = defineHandler("discard_recovery", {
   prompt({ s, seat, frame, base }) {
     const choices = discardRecoveryChoices(s, seat, frame.sourceCards[0]!);
     if (!choices) throw Error("invalid discard recovery");
-    return {
-      ...base,
-      kind: "select_cards",
-      zone: "hand",
-      filterDesc: "discard_cost",
-      options: choices.options,
-      min: choices.count,
-      max: choices.count,
-      exact: choices.count,
-    };
+    return cardPrompt(base, "hand", "discard_cost", choices.options, choices.count);
   },
   execute({ m, s, frame, seat, prompt, answer, result }) {
     const source = frame.sourceCards[0]!;

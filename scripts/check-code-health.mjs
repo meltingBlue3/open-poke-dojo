@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { LEGACY_COMPLEXITY_LIMITS, LEGACY_HARDCODED_UI_FILES } from "./eslint-legacy-limits.mjs";
 
 import { checkFrozenContentPackages } from "./check-frozen-content-packages.mjs";
@@ -8,13 +9,13 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const MAX_DTS_BYTES = 80 * 1024;
 const errors = [];
 
-function walkDts(dir, out = []) {
+function walkFiles(dir, suffix, out = []) {
   if (!fs.existsSync(dir)) return out;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (entry.name === "node_modules") continue;
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) walkDts(full, out);
-    else if (entry.name.endsWith(".d.ts")) out.push(full);
+    if (entry.isDirectory()) walkFiles(full, suffix, out);
+    else if (entry.name.endsWith(suffix)) out.push(full);
   }
   return out;
 }
@@ -26,7 +27,7 @@ for (const group of ["packages", "apps", "tools"]) {
   if (!fs.existsSync(groupDir)) continue;
   for (const pkg of fs.readdirSync(groupDir)) {
     const distDir = path.join(groupDir, pkg, "dist");
-    for (const file of walkDts(distDir)) {
+    for (const file of walkFiles(distDir, ".d.ts")) {
       const size = fs.statSync(file).size;
       const rel = path.relative(ROOT, file).replaceAll("\\", "/");
       dtsFiles.push({ rel, size });
@@ -78,6 +79,71 @@ for (const { rel, lines, bytes } of globalCssLimits) {
     errors.push(
       `Frozen CSS grew: ${rel}: ${lineCount}/${lines} lines, ${byteCount}/${bytes} bytes. Use component *.module.css files.`,
     );
+}
+
+// 6. Engine Surface Ratchet. Count runtime prototype members, including TS
+// protected members (publicly accessible in emitted JS), and accessors without
+// invoking them. Shadowed members are counted once, getters/setters separately.
+// The exhaustive registry has a compile-time check against EffectNode["kind"].
+const surfaceLimits = {
+  mutationMembers: 155,
+  effectKinds: 94,
+  sourceFiles: 91,
+  sourceLines: 13417,
+};
+function countMutationMembers(prototype) {
+  const seen = new Set();
+  let count = 0;
+  for (let p = prototype; p && p !== Object.prototype; p = Object.getPrototypeOf(p)) {
+    for (const key of Reflect.ownKeys(p)) {
+      if (key === "constructor" || seen.has(key)) continue;
+      seen.add(key);
+      const descriptor = Object.getOwnPropertyDescriptor(p, key);
+      count += Number(typeof descriptor.value === "function");
+      count += Number(typeof descriptor.get === "function");
+      count += Number(typeof descriptor.set === "function");
+    }
+  }
+  return count;
+}
+
+const engine = path.join(ROOT, "packages", "engine");
+const sourceFiles = walkFiles(path.join(engine, "src"), ".ts");
+const sourceLines = sourceFiles.reduce((count, file) => {
+  const text = fs.readFileSync(file, "utf8").replaceAll("\r\n", "\n");
+  return (
+    count + (text.match(/\n/gu)?.length ?? 0) + Number(text.length > 0 && !text.endsWith("\n"))
+  );
+}, 0);
+
+let surface;
+try {
+  const { Mutation } = await import(
+    pathToFileURL(path.join(engine, "dist/effects/mutate.js")).href
+  );
+  const { EFFECT_NODE_KINDS } = await import(
+    pathToFileURL(path.join(engine, "dist/effects/handlers/registry.js")).href
+  );
+  surface = {
+    mutationMembers: countMutationMembers(Mutation.prototype),
+    effectKinds: EFFECT_NODE_KINDS.length,
+    sourceFiles: sourceFiles.length,
+    sourceLines,
+  };
+  for (const [metric, count] of Object.entries(surface)) {
+    if (count > surfaceLimits[metric])
+      errors.push(`Engine Surface Ratchet grew: ${metric}: ${count}/${surfaceLimits[metric]}.`);
+  }
+  console.log(
+    "Engine Surface Ratchet: " +
+      Object.entries(surface)
+        .map(([metric, count]) => `${metric}=${count}/${surfaceLimits[metric]}`)
+        .join(", "),
+  );
+} catch (error) {
+  errors.push(
+    `Engine Surface Ratchet could not load the engine build. Run pnpm build first: ${error.message}`,
+  );
 }
 
 dtsFiles.sort((a, b) => b.size - a.size);

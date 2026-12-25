@@ -299,6 +299,8 @@ function valid(n: Raw) {
   switch (n.kind) {
     case "discard_hand_cards":
       return validDiscardHandShape(n);
+    case "select_cards":
+      return n.min <= n.max;
     case "choose_one":
       return validFilteredChoice(n);
     case "bench_from_discard":

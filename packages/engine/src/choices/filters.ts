@@ -111,45 +111,48 @@ export function fieldCards(
   return cards;
 }
 
+function matchesPokemonFilter(
+  d: Extract<CardDefinition, { category: "pokemon" }>,
+  filter: CardFilter,
+) {
+  switch (filter) {
+    case "ultra_beast":
+      return !!d.ruleTags?.includes("ultra_beast");
+    case "basic_pokemon":
+      return d.basic;
+    case "water_pokemon":
+      return d.attribute === 3;
+    case "gx_pokemon":
+      return !!d.ruleTags?.includes("GX");
+    case "no_rule_pokemon":
+      return !hasRuleBox(d);
+    case "evolution":
+      return !d.basic && d.stage !== "vunion";
+    default:
+      return filter === "pokemon" || filter === "distinct_pokemon_types";
+  }
+}
 export function matchesFilter(
   d: CardDefinition,
   filter: CardFilter,
   toolsAreItems = false,
 ): boolean {
-  switch (filter) {
-    case "fire_energy":
-      // Special Energy that supplies Fire only while attached is not Fire in hand/deck.
-      return d.category === "energy" && d.basic && !!d.provides?.includes(2);
-    case "ultra_beast":
-      return d.category === "pokemon" && !!d.ruleTags?.includes("ultra_beast");
-    case "tag_team":
-      return !!d.ruleTags?.includes("tag_team");
-    case "distinct_pokemon_types":
-      return d.category === "pokemon";
-    case "basic_pokemon":
-      return d.category === "pokemon" && d.basic;
-    case "water_pokemon":
-      return d.category === "pokemon" && d.attribute === 3;
-    case "item":
-      return (
-        d.category === "trainer" &&
-        (d.subtype === "item" || (toolsAreItems && d.subtype === "pokemon_tool"))
-      );
-    case "gx_pokemon":
-      return d.category === "pokemon" && !!d.ruleTags?.includes("GX");
-    case "basic_energy":
-      return d.category === "energy" && d.basic;
-    case "no_rule_pokemon":
-      return d.category === "pokemon" && !hasRuleBox(d);
-    case "evolution":
-      return d.category === "pokemon" && !d.basic && d.stage !== "vunion";
-    case "trainer":
-    case "pokemon":
-    case "energy":
-      return d.category === filter;
-    default:
-      return d.category === "trainer" && d.subtype === filter;
+  if (filter === "tag_team") return !!d.ruleTags?.includes("tag_team");
+  if (d.category === "pokemon") return matchesPokemonFilter(d, filter);
+  if (d.category === "energy") {
+    // Special Energy that supplies Fire only while attached is not Fire in hand/deck.
+    return (
+      filter === "energy" ||
+      (d.basic &&
+        (filter === "basic_energy" || (filter === "fire_energy" && !!d.provides?.includes(2))))
+    );
   }
+  return (
+    d.category === "trainer" &&
+    (filter === "trainer" ||
+      d.subtype === filter ||
+      (filter === "item" && toolsAreItems && d.subtype === "pokemon_tool"))
+  );
 }
 
 export function recoverMatch(

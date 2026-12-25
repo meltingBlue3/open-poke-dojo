@@ -7,6 +7,7 @@ import type { MatchState, PlayerPrompt } from "../../state/model.js";
 import { recoverMatch, discardBenchMatch, matchesFilter } from "../../choices/filters.js";
 import { definition, handRefs, top } from "../../state/queries.js";
 import type { NodeOf, EffectPromptContext } from "./types.js";
+import { cardPrompt } from "./shared.js";
 
 type SelectionNode = NodeOf<
   | "pay_discard_cost"
@@ -125,7 +126,7 @@ function eligible(
       id,
       n,
       f.sourceCards[0],
-      f.locals.flatMap((x) => x.paidCards ?? []),
+      s.stack.flatMap((frame) => frame.locals.flatMap((x) => x.paidCards ?? [])),
     );
   if (groups)
     return groups[i] !== undefined && (n.kind !== "search_deck" || matchesSearch(s, id, n));
@@ -157,7 +158,7 @@ function searchBounds(
         pool.length,
       );
   if (distinct) max = Math.min(max, eligibleGroups!.size);
-  if (n.predicate) max = Math.min(max, options.length);
+  max = Math.min(max, options.length);
   if (n.filter === "bench_basic" || n.filter === "bench_named")
     max = Math.min(
       max,
@@ -170,13 +171,13 @@ function searchBounds(
 }
 function selectionBounds(ctx: EffectPromptContext, n: SelectionNode, data: SelectionData) {
   const { s } = ctx,
-    { pool, options, targetSeat, groups } = data;
+    { pool, options, targetSeat, groups, refs } = data;
   const player = s.players[targetSeat];
   let min: number, max: number;
   switch (n.kind) {
     case "look_top":
       if (!pool.length) return null;
-      max = Math.min(n.pickCount ?? 1, n.predicate ? options.length : pool.length);
+      max = Math.min(n.pickCount ?? 1, options.length);
       min = n.filter || n.predicate || n.discardAndDraw ? 0 : max;
       break;
     case "pay_discard_cost":
@@ -201,7 +202,12 @@ function selectionBounds(ctx: EffectPromptContext, n: SelectionNode, data: Selec
       min = 1;
       max = n.buckets
         ? n.buckets.reduce(
-            (total, b) => total + Math.min(b.max, groups!.filter((g) => g === b.filter).length),
+            (total, b) =>
+              total +
+              Math.min(
+                b.max,
+                groups!.filter((g, i) => g === b.filter && options.includes(refs[i]!)).length,
+              ),
             0,
           )
         : Math.min(n.max, options.length);
@@ -243,18 +249,11 @@ export function selectionPrompt(ctx: EffectPromptContext, n: SelectionNode): Pla
   const bounds = selectionBounds(ctx, n, data);
   if (!bounds) return null;
   const { min, max } = bounds;
-  return {
-    ...base,
-    kind: "select_cards",
-    zone,
+  return cardPrompt(base, zone, describeSelection(n), options, bounds, {
     ...(targetSeat !== seat ? { targetSeat } : {}),
-    filterDesc: describeSelection(n),
-    min,
-    max,
     ...(min === max ? { exact: min } : {}),
     allowZero: min === 0,
     uniqueEntities: true,
-    options,
     ...(zone === "deck" || n.kind === "recover_discard" || n.kind === "bench_from_discard"
       ? {
           candidates: pool.map((id, i) => ({
@@ -267,5 +266,5 @@ export function selectionPrompt(ctx: EffectPromptContext, n: SelectionNode): Pla
           })),
         }
       : {}),
-  };
+  });
 }

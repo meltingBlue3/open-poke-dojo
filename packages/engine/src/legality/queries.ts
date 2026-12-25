@@ -98,7 +98,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
   const room = p.bench.length < queryEffectiveBenchLimit(s, seat);
   const hosts = board(p);
   const opponent = s.players[other(seat)];
-  function canPay(nodes: EffectNode[], remaining: number, excluded?: string) {
+  function canPay(nodes: EffectNode[], remaining: number, ...excluded: string[]) {
     if (mandatoryCost(nodes) > remaining) return false;
     return (["energy", "fire_energy", "item"] as const).every((filter) => {
       const due = nodes.reduce(
@@ -114,7 +114,7 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
         !due ||
         p.hand.filter(
           (card) =>
-            card !== excluded &&
+            !excluded.includes(card) &&
             matchesFilter(definition(s, card), filter, s.config.rules.toolsAreItems),
         ).length >= due
       );
@@ -358,7 +358,11 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
       if (sources === 1) actions.push({ kind: "trainer", cards: [card] });
       else
         p.hand.forEach((x, j) => {
-          if (j > i && definition(s, x).gameplayId === d.gameplayId)
+          if (
+            j > i &&
+            definition(s, x).gameplayId === d.gameplayId &&
+            canPay(d.effect, remaining, id, x)
+          )
             actions.push({ kind: "trainer", cards: [card, ref(s, seat, j)] });
         });
     } else if (d.category === "pokemon") {

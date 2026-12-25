@@ -1,7 +1,7 @@
 import { isPendingMainSource } from "../choices/discard-recovery.js";
 import { matchesFilter } from "../choices/filters.js";
 import type { FormLayer, AttachmentRecord } from "../state/model.js";
-import { intent, stateDigest, digest } from "../state/evidence.js";
+import { intent, stateDigest, digest, paymentEvidence } from "../state/evidence.js";
 import { overflows } from "../modifiers/index.js";
 import { actor } from "../modifiers/rules.js";
 import { basics } from "../state/queries.js";
@@ -114,19 +114,11 @@ export function checkInvariants(s: MatchState) {
             new Set(paid).size === paid.length &&
             paid.every(
               (card) =>
-                ((cost.kind !== "pay_lost_zone_cost" &&
-                  s.players[frame.controller].discard.includes(card)) ||
-                  s.players[frame.controller].lostZone.includes(card)) &&
                 (!cost.filter ||
                   matchesFilter(definition(s, card), cost.filter, s.config.rules.toolsAreItems)) &&
                 !frame.sourceCards.includes(card),
             ) &&
-            events.some(
-              (e) =>
-                (e.type === "cardsDiscarded" || e.type === "cardsLost") &&
-                e.fromHand &&
-                e.cards.every((c) => paid.includes(c)),
-            ),
+            paymentEvidence(s, frame, paid, cost.kind === "pay_lost_zone_cost"),
           "payment evidence",
         );
       }

@@ -1,40 +1,53 @@
 import { other } from "../../domain/content.js";
-import type { EffectHandler } from "./types.js";
+import type { EffectHandler, EffectPromptContext, EffectExecContext, NodeOf } from "./types.js";
+import { indices, cardPrompt } from "./shared.js";
 
-const indices = (length: number) => Array.from({ length }, (_, i) => i);
-
-export const shuffleOpponentHandCard: EffectHandler<"shuffle_opponent_hand_card"> = {
-  kind: "shuffle_opponent_hand_card",
-  prompt({ s, frame, seat, generation, base }) {
-    const hand = s.players[other(seat)].hand;
-    if (!hand.length) return null;
-    if (frame.stepState?.kind !== "shuffle_opponent_hand_card")
-      return {
-        ...base,
-        kind: "choose_option",
-        reason: "blind_hand",
-        options: indices(hand.length),
-      };
-    const searchRef = "inspect-" + seat + "-" + generation;
+type Blind = NodeOf<"shuffle_opponent_hand_card" | "shuffle_opponent_hand_cards">;
+function promptBlind({ s, frame, seat, generation, base }: EffectPromptContext, n: Blind) {
+  const hand = s.players[other(seat)].hand,
+    plan = frame.stepState;
+  if (!hand.length) return null;
+  const single = n.kind === "shuffle_opponent_hand_card";
+  const selected =
+    plan?.kind === "shuffle_opponent_hand_card"
+      ? [plan.inspected]
+      : plan?.kind === "shuffle_opponent_hand_cards"
+        ? plan.inspectedCards
+        : undefined;
+  const blind = plan?.kind === "shuffle_opponent_hand_cards" ? plan.blindSelected : undefined;
+  if (!selected)
     return {
       ...base,
-      kind: "select_cards",
-      zone: "hand",
-      filterDesc: "inspect_opponent",
-      min: 1,
-      exact: 1,
-      options: [searchRef],
-      candidates: [{ searchRef, print: s.instances[frame.stepState.inspected]!.printId }],
+      kind: "choose_option" as const,
+      reason: "blind_hand",
+      options: indices(hand.length).filter((i) => !blind?.includes(i)),
     };
-  },
-  execute({ m, prompt, answer: d, result }) {
-    if (!prompt) m.complete(result(0));
-    else if (d?.kind === "choose_option") m.inspectOpponent(d.option);
-    else {
-      m.shuffleInspected();
-      m.complete(result(1));
-    }
-  },
+  const refs = selected.map((_, i) =>
+    single ? "inspect-" + seat + "-" + generation : "blind-" + seat + "-" + generation + "-" + i,
+  );
+  const count = single ? 1 : Math.min(n.count, hand.length);
+  const candidates = selected.map((id, i) => ({
+    searchRef: refs[i]!,
+    print: s.instances[id]!.printId,
+  }));
+  return cardPrompt(base, "hand", "inspect_opponent", refs, count, {
+    candidates,
+    ...(single ? {} : { uniqueEntities: true }),
+  });
+}
+function executeBlind({ m, prompt, answer: d, result }: EffectExecContext, n: Blind) {
+  if (!prompt) m.complete(result(0));
+  else if (d?.kind === "choose_option") {
+    if (n.kind === "shuffle_opponent_hand_card") m.inspectOpponent(d.option);
+    else m.selectBlindHandCard(d.option, n.count);
+  } else if (d?.kind === "select_cards")
+    m.complete(result(m.shuffleInspectedCards(n.kind === "shuffle_opponent_hand_card")));
+  else throw Error("blind hand selection required");
+}
+export const shuffleOpponentHandCard: EffectHandler<"shuffle_opponent_hand_card"> = {
+  kind: "shuffle_opponent_hand_card",
+  prompt: promptBlind,
+  execute: executeBlind,
   validateStepState(s, frame) {
     const state = frame.stepState;
     return (
@@ -43,53 +56,10 @@ export const shuffleOpponentHandCard: EffectHandler<"shuffle_opponent_hand_card"
     );
   },
 };
-
 export const shuffleOpponentHandCards: EffectHandler<"shuffle_opponent_hand_cards"> = {
   kind: "shuffle_opponent_hand_cards",
-  prompt({ s, frame, seat, generation, base }, n) {
-    const hand = s.players[other(seat)].hand;
-    if (!hand.length) return null;
-    const count = Math.min(n.count, hand.length);
-    const state =
-      frame.stepState?.kind === "shuffle_opponent_hand_cards" ? frame.stepState : undefined;
-    const selected = state?.inspectedCards;
-    if (!selected)
-      return {
-        ...base,
-        kind: "choose_option",
-        reason: "blind_hand",
-        options: indices(hand.length).filter((i) => !state?.blindSelected?.includes(i)),
-      };
-    const refs = Array.from(
-      { length: selected.length },
-      (_, i) => "blind-" + seat + "-" + generation + "-" + i,
-    );
-    return {
-      ...base,
-      kind: "select_cards",
-      zone: "hand",
-      filterDesc: "inspect_opponent",
-      min: count,
-      max: count,
-      exact: count,
-      uniqueEntities: true,
-      options: refs,
-      candidates: selected.map((id, i) => ({
-        searchRef: refs[i]!,
-        print: s.instances[id]!.printId,
-      })),
-    };
-  },
-  execute({ m, frame, prompt, answer: d, result }, n) {
-    const selected =
-      frame.stepState?.kind === "shuffle_opponent_hand_cards"
-        ? frame.stepState.inspectedCards
-        : undefined;
-    if (!prompt) m.complete(result(0));
-    else if (d?.kind === "choose_option" && !selected) m.selectBlindHandCard(d.option, n.count);
-    else if (d?.kind === "select_cards") m.complete(result(m.shuffleInspectedCards()));
-    else throw Error("blind hand selection required");
-  },
+  prompt: promptBlind,
+  execute: executeBlind,
   validateStepState(s, frame, n) {
     const state = frame.stepState;
     if (state?.kind !== "shuffle_opponent_hand_cards") return false;

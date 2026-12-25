@@ -155,50 +155,39 @@ export abstract class AttachmentMutation extends BoardMutation {
     this.s.stack.at(-1)!.stepState = { kind, cards, next: 0 };
   }
 
-  attachNextEnergy(index: number, sameHost = false) {
-    const s = this.s,
-      seat = this.effectSeat,
-      p = s.players[seat],
-      f = s.stack.at(-1)!;
-    const plan = f.stepState;
-    if (plan?.kind !== "attach_deck_energy") throw Error("missing deck energy plan");
-    do {
-      const card = plan.cards[plan.next++]!;
-      const i = p.deck.indexOf(card);
-      if (i < 0) throw Error("selected energy left deck");
-      p.deck.splice(i, 1);
-      this.bind(card, board(p)[index]!, "deck");
-    } while (sameHost && plan.next < plan.cards.length);
-
-    if (plan.next < plan.cards.length) return;
-    delete f.stepState;
-    return plan.cards;
-  }
-
-  attachEffectEnergy(card: CardInstanceId, index: number, zone: "hand" | "discard") {
-    const s = this.s,
-      p = s.players[this.effectSeat],
-      host = board(p)[index]!;
-    const pos = p[zone].indexOf(card);
-    if (pos < 0 || !host) throw Error("selected Energy left source zone");
-    p[zone].splice(pos, 1);
-    if (zone === "hand") {
-      p.epoch++;
-      s.events.push({ type: "handPlayed", seat: this.effectSeat, card });
-    } else s.progress.delayed = s.progress.delayed.filter((x) => x.card !== card);
-    this.bind(card, host, zone);
-  }
-
-  attachNextEffectEnergy(index: number, zone: "hand" | "discard", sameHost = false) {
+  attachNextEnergy(index: number, sameHost = false, zone: "deck" | "hand" | "discard" = "deck") {
     const f = this.s.stack.at(-1)!;
     const plan = f.stepState;
-    if (plan?.kind !== "attach_effect_energy") throw Error("missing effect energy plan");
+    if (plan?.kind !== (zone === "deck" ? "attach_deck_energy" : "attach_effect_energy"))
+      throw Error(zone === "deck" ? "missing deck energy plan" : "missing effect energy plan");
     do {
       this.attachEffectEnergy(plan.cards[plan.next++]!, index, zone);
     } while (sameHost && plan.next < plan.cards.length);
     if (plan.next < plan.cards.length) return;
     delete f.stepState;
     return plan.cards;
+  }
+
+  attachEffectEnergy(card: CardInstanceId, index: number, zone: "deck" | "hand" | "discard") {
+    const s = this.s,
+      p = s.players[this.effectSeat],
+      host = board(p)[index]!;
+    const pos = p[zone].indexOf(card);
+    if (pos < 0 || !host)
+      throw Error(
+        zone === "deck" ? "selected energy left deck" : "selected Energy left source zone",
+      );
+    p[zone].splice(pos, 1);
+    if (zone === "hand") {
+      p.epoch++;
+      s.events.push({ type: "handPlayed", seat: this.effectSeat, card });
+    } else if (zone === "discard")
+      s.progress.delayed = s.progress.delayed.filter((x) => x.card !== card);
+    this.bind(card, host, zone);
+  }
+
+  attachNextEffectEnergy(index: number, zone: "hand" | "discard", sameHost = false) {
+    return this.attachNextEnergy(index, sameHost, zone);
   }
 
   removeBoardEnergy(cards: CardInstanceId[], lost: boolean) {
