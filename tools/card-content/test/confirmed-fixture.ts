@@ -11,7 +11,7 @@ import {
 
 // Isolated spec 13 round trip using a fabricated scope and the test extracts
 // from matrix.test.ts. This store has no publishing authority.
-function raw(id: number, name: string, cardType: string, fields: object): RawCardRow {
+export function raw(id: number, name: string, cardType: string, fields: object): RawCardRow {
   const common = { id, cardType, yorenCode: String(id), commodityCode: "S" };
   return {
     id,
@@ -56,14 +56,28 @@ export function confirm(
   transform = (row: RawCardRow): RawCardRow => row,
   decisions?: readonly CorrectionDecision[],
 ) {
-  const fixtureRows = rows.map(transform);
+  return confirmRows(dir, rows.map(transform), decisions);
+}
+
+export function confirmRows(
+  dir: string,
+  fixtureRows: readonly RawCardRow[],
+  decisions?: readonly CorrectionDecision[],
+) {
   const sqlitePath = join(dir, "source.sqlite3"),
     db = new DatabaseSync(sqlitePath);
   try {
-    const keys = Object.keys(rows[0]!);
+    const keys = Object.keys(rows[0]!) as (keyof RawCardRow)[];
     db.exec("CREATE TABLE cards(" + keys.join(",") + ")");
     const insert = db.prepare("INSERT INTO cards VALUES(" + keys.map(() => "?").join(",") + ")");
-    for (const row of fixtureRows) insert.run(...Object.values(row));
+    for (const row of fixtureRows)
+      insert.run(
+        ...keys.map((key) => {
+          const value = row[key];
+          if (value === undefined) throw Error("Missing fixture SQL column: " + key);
+          return value;
+        }),
+      );
   } finally {
     db.close();
   }
@@ -86,7 +100,7 @@ export function confirm(
     attestation: {
       sourceRevision: "test",
       reviewedBy: "isolated-test",
-      printCount: rows.length,
+      printCount: fixtureRows.length,
       printIdsSha256,
       sevenColumnSha256,
     },

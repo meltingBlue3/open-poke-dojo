@@ -145,7 +145,67 @@ export function readReviewedPrintIndex(path: string) {
         [id, { name, category, members, signals, mark }] as const,
     ),
   );
-  return { digest, lookup: (id: number) => entries.get(id) };
+  // Only direct main-table attack members. A candidate label is necessary, never
+  // sufficient: callers still verify the complete original slot and whole print.
+  const templates = new Map(
+    matrix.rows.filter((r) => r.k === "招式" && r.direct).map((r) => [r.id, r.direct!]),
+  );
+  return {
+    digest,
+    lookup: (id: number) => entries.get(id),
+    attackTemplate: (id: string) => templates.get(id),
+  };
+}
+
+/** Public source-spec projection: no raw source, receipt, or candidate extraction. */
+export function readReviewedMatrixLeadCounts(path: string) {
+  const { matrix, digest } = loadMatrix09(path);
+  if (digest !== MATRIX_DIGEST) throw Error("Unrecognized reviewed 09 matrix");
+  const templates = ["L07", "L14", "L21"] as const;
+  const leads = templates.map((template) => {
+    const rows = matrix.rows.filter((row) => row.id.startsWith("E") && row.direct === template);
+    const members = new Set(rows.map((row) => row.id));
+    let printReferences = 0;
+    let slotReferences = 0;
+    for (const [, , , slots] of matrix.printIndex) {
+      const count = slots.filter((id) => members.has(id)).length;
+      slotReferences += count;
+      if (count) printReferences++;
+    }
+    return { template, distinctDirectRows: members.size, printReferences, slotReferences, members };
+  });
+  const union = new Set(leads.flatMap((lead) => [...lead.members]));
+  let printsWithDirectLead = 0;
+  let printsWithOnlyLeadOrTextlessSlotsAndNoSignals = 0;
+  let indexedSlotReferences = 0;
+  for (const [, , category, slots, signals] of matrix.printIndex) {
+    indexedSlotReferences += slots.length;
+    if (!slots.some((id) => union.has(id))) continue;
+    printsWithDirectLead++;
+    if (
+      category === "1" &&
+      !signals.length &&
+      slots.every((id) => union.has(id) || id.startsWith("D"))
+    )
+      printsWithOnlyLeadOrTextlessSlotsAndNoSignals++;
+  }
+  return {
+    kind: "recipe_matrix_lead_diagnostic" as const,
+    schemaVersion: 1,
+    reviewOnly: true,
+    sourceBasis: "reviewed_matrix_not_raw_source" as const,
+    reviewedMatrixSha256: digest,
+    indexedPrints: matrix.printIndex.length,
+    indexedSlotReferences,
+    printsWithDirectLead,
+    printsWithOnlyLeadOrTextlessSlotsAndNoSignals,
+    templates: leads.map(({ template, distinctDirectRows, printReferences, slotReferences }) => ({
+      template,
+      distinctDirectRows,
+      printReferences,
+      slotReferences,
+    })),
+  };
 }
 
 export function crossCheckAgainstMatrix09(

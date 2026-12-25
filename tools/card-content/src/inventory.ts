@@ -53,8 +53,19 @@ export function summarizeSource(source: ConfirmedSource) {
   };
 }
 
+// Confirmed readers freeze this list; avoid rescanning the full corpus on
+// every bounded review. Mutable test/diagnostic callers never get a cached set.
+const knownIds = new WeakMap<readonly number[], ReadonlySet<number>>();
+function knownPrintIds(ids: readonly number[]) {
+  const cached = knownIds.get(ids);
+  if (cached) return cached;
+  const known = new Set(ids);
+  if (Object.isFrozen(ids)) knownIds.set(ids, known);
+  return known;
+}
+
 export function selectPrintIds(source: ConfirmedSource, requested: readonly number[] | "all") {
-  const known = new Set(source.printIds);
+  const known = knownPrintIds(source.printIds);
   const ids = requested === "all" ? [...known] : [...requested];
   if (requested !== "all" && (!ids.length || new Set(ids).size !== ids.length))
     throw Error("Expected one or more unique print IDs");

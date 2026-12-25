@@ -44,6 +44,7 @@ import { confirm } from "./confirmed-fixture.js";
 test("the family registry retains strict, print-scoped review diagnostics", () => {
   expect(listRecipeFamilies().map(({ id, category }) => [id, category])).toEqual([
     ["basic_energy", "energy"],
+    ["simple_attack_effects", "pokemon"],
     ["textless_fixed_damage", "pokemon"],
   ]);
   const dir = mkdtempSync(join(tmpdir(), "opd-family-"));

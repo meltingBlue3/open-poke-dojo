@@ -6,9 +6,8 @@ import { resolve } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 
-const { matchEnergy, calculateDamage } = await import(
-  pathToFileURL(resolve("packages/engine/dist/index.js")).href
-);
+const engine = await import(pathToFileURL(resolve("packages/engine/dist/index.js")).href);
+const { matchEnergy, calculateDamage } = engine;
 const read = (name) => JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8"));
 for (const row of read("review.json").prints) {
   assert.equal(row.file, "print-" + row.printId + ".draft.json");
@@ -17,6 +16,10 @@ for (const row of read("review.json").prints) {
   assert.equal(shard.prints[0].printId, row.printId);
   const def = shard.revisions[0].definition;
   assert.equal(def.definitionId, row.definitionId);
+  const checkEffectCase =
+    row.family === "simple_attack_effects"
+      ? (await import("./effect-cases.mjs")).checkEffectCase
+      : undefined;
   for (const [i, scenario] of row.testCases.entries())
     test(def.definitionId + " / " + (i + 1), () => {
       const { given, when, then } = scenario;
@@ -29,7 +32,7 @@ for (const row of read("review.json").prints) {
         ).flat();
         assert.equal(matchEnergy(when.cost, units) !== null, then.payable);
       } else {
-        assert.equal(row.family, "textless_fixed_damage");
+        assert.ok(row.family === "textless_fixed_damage" || checkEffectCase);
         assert.equal(def.category, "pokemon");
         const attack = def.attacks.find((a) => a.id === when.attack);
         assert.ok(attack);
@@ -45,6 +48,7 @@ for (const row of read("review.json").prints) {
           then.legal,
         );
         if (then.legal) assert.equal(calculateDamage({ base: attack.damage }).D6, then.damage);
+        if (checkEffectCase) checkEffectCase(engine, def, attack, scenario, expected.template);
       }
     });
 }
