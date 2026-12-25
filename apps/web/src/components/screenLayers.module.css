@@ -1,0 +1,9 @@
+/* Named stack levels for these screens. Keep the historical computed values:
+   selected cards layer against their siblings; screen dialogs sit above the
+   shared dropdown (75), but below the global modal and card zoom.
+   ICSS exports values without adding a class or changing the DOM. */
+:export {
+  selectedHandCard: 20;
+  screenDialog: 80;
+  testHandDialog: 85;
+}

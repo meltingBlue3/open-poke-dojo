@@ -1,6 +1,7 @@
 import { UiIcon } from "@open-poke-dojo/ui";
 import type { BattleCatalog } from "../../utils/battleHud";
-import { getEmbraceAbilityName, getEntityAtSlot, type BattlePlayerView } from "./battleTypes";
+import { getEmbraceAbilityName } from "./presentation";
+import { getEntityAtSlot, type BattlePlayerView } from "./logic/models";
 
 export function EmbraceBanner({
   catalog,
