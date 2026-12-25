@@ -7,6 +7,7 @@ export { canonicalBytes, readContentJson } from "./package/codec.js";
 export {
   createDeckListParser,
   parseDeckList,
+  resolveDeckList,
   isDeckList,
   DeckListError,
   type ImportFace,

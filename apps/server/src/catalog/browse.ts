@@ -8,7 +8,7 @@ import type {
 import { FormatSchema } from "@open-poke-dojo/protocol";
 import type { CardCatalogEntry } from "@open-poke-dojo/cards";
 import { z } from "zod";
-import { requireProfile, type ContentProvider } from "../content.js";
+import { discovery, requireProfile, type ContentProvider } from "../content.js";
 import { fail } from "../sessions/failure.js";
 import type { CatalogIndexInput } from "./index-file.js";
 export { parseBrowseIndex, readBrowseIndexBytes, type CatalogIndexInput } from "./index-file.js";
@@ -86,39 +86,32 @@ export function createBrowseCatalog(provider: ContentProvider, input?: CatalogIn
   for (const row of input?.prints ?? []) byId.set(row.printId, row);
   // A physical print has one identity across release and discovery. Looking up a
   // compact summary never expands format faces, or confers gameplay on missing IDs.
-  const admitted = new Set<number>();
-  for (const profile of Object.values(provider.profiles))
-    for (const value of Object.keys(profile.content.prints)) {
-      const id = Number(value);
-      if (admitted.has(id)) continue;
-      const summary = profile.summary?.(id);
-      const meta = profile.summary ? summary : profile.catalog[id];
-      if (!meta) throw Error("MISSING_CATALOG_SUMMARY");
-      const src = byId.get(id);
-      // A fallback such as "CN" is suitable for display/import, never identity evidence.
-      const printed = summary?.printed ?? meta;
-      if (
-        src &&
-        ((src.setCode !== null && printed.setCode !== null && src.setCode !== printed.setCode) ||
-          (src.collectorNumber !== null &&
-            printed.collectorNumber !== null &&
-            src.collectorNumber !== printed.collectorNumber))
-      )
-        throw Error("BROWSE_PRINT_IDENTITY_MISMATCH");
-      admitted.add(id);
-      byId.set(id, {
-        printId: id,
-        name: src?.name ?? meta.name,
-        category: src?.category ?? meta.category,
-        attribute: src?.attribute ?? meta.attribute ?? null,
-        setCode: src?.setCode ?? meta.setCode,
-        collectorNumber: src?.collectorNumber ?? meta.collectorNumber,
-        mark: src?.mark ?? null,
-        ...(meta.artPrintId !== undefined ? { artPrintId: meta.artPrintId } : {}),
-        ...(meta.showcaseOrder !== undefined ? { showcaseOrder: meta.showcaseOrder } : {}),
-        ...(meta.accentHex ? { accentHex: meta.accentHex } : {}),
-      });
-    }
+  for (const meta of discovery(provider)) {
+    const id = meta.printId;
+    const src = byId.get(id);
+    // A fallback such as "CN" is suitable for display/import, never identity evidence.
+    const printed = meta.printed ?? meta;
+    if (
+      src &&
+      ((src.setCode !== null && printed.setCode !== null && src.setCode !== printed.setCode) ||
+        (src.collectorNumber !== null &&
+          printed.collectorNumber !== null &&
+          src.collectorNumber !== printed.collectorNumber))
+    )
+      throw Error("BROWSE_PRINT_IDENTITY_MISMATCH");
+    byId.set(id, {
+      printId: id,
+      name: src?.name ?? meta.name,
+      category: src?.category ?? meta.category,
+      attribute: src?.attribute ?? meta.attribute ?? null,
+      setCode: src?.setCode ?? meta.setCode,
+      collectorNumber: src?.collectorNumber ?? meta.collectorNumber,
+      mark: src?.mark ?? null,
+      ...(meta.artPrintId !== undefined ? { artPrintId: meta.artPrintId } : {}),
+      ...(meta.showcaseOrder !== undefined ? { showcaseOrder: meta.showcaseOrder } : {}),
+      ...(meta.accentHex ? { accentHex: meta.accentHex } : {}),
+    });
+  }
   let rows: Indexed[] | undefined;
   function index() {
     if (rows) return rows;
@@ -162,10 +155,11 @@ export function createBrowseCatalog(provider: ContentProvider, input?: CatalogIn
       skip = Number(match[2]);
       if (skip % query.limit !== 0) fail();
     }
+    const admitted = profile.membership();
     const result: PublicCatalogBrowseRow[] = [];
     let total = 0;
     for (const { row, index: words } of index()) {
-      const playable = Object.hasOwn(profile.content.prints, row.printId);
+      const playable = admitted(row.printId);
       if (
         (query.availability === "playable" && !playable) ||
         (query.availability === "catalog_only" && playable) ||
@@ -197,8 +191,8 @@ export function createBrowseCatalog(provider: ContentProvider, input?: CatalogIn
     if (!ids.every(Number.isSafeInteger) || new Set(ids).size !== ids.length) fail();
     const cards: PublicCatalogLookup["cards"] = {};
     for (const id of ids)
-      if (Object.hasOwn(profile.content.prints, id)) {
-        const face = profile.face ? profile.face(id) : profile.catalog[id];
+      if (profile.hasPrint(id)) {
+        const face = profile.face(id);
         if (!face) throw Error("MISSING_CATALOG_FACE");
         cards[id] = face;
       }

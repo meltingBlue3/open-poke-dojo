@@ -4,6 +4,8 @@ import type { CliArgs } from "./cli-args.js";
 import { authoringInput } from "./authoring.js";
 import { checkLock, refreshLock } from "./authoring-lock.js";
 import { playPair } from "./play.js";
+import { auditIndexedBody } from "./indexed-audit.js";
+import { buildIndexedPackage } from "./indexed-build.js";
 import { buildPackage, readPackage } from "@open-poke-dojo/cards";
 import { auditContentBundle } from "@open-poke-dojo/rule-audit";
 import { inspectSource } from "./source.js";
@@ -27,11 +29,11 @@ function verify(encoded: Uint8Array) {
   }
   return { pkg, blockedPairs };
 }
-function encodeDerived(derived: ReturnType<typeof deriveMembership>) {
+function playableBody(derived: ReturnType<typeof deriveMembership>) {
   for (const f of derived.body.formats)
     if (!f.playablePrintIds.length)
       throw Error("EMPTY_PLAYABLE_PROFILE: " + f.id + "; inspect card-content membership");
-  return buildPackage(derived.body, sha256);
+  return derived.body;
 }
 
 const locators = ["store", "confirmed-batch", "manifest-sha256"] as const;
@@ -79,12 +81,12 @@ function membership({ allow, required, values }: CliArgs) {
   // A trace is useful even when no profile can be emitted. Do not represent
   // the eligibility/readiness intersection as a verified package in that case.
   try {
-    const { pkg, blockedPairs } = verify(encodeDerived(derived));
+    const { sha256: packageSha256, blockedPairs } = auditIndexedBody(playableBody(derived));
     checkLock(required("input"), derived.lock);
     return {
       schemaVersion: 1,
       packageStatus: "verified",
-      packageSha256: pkg.sha256,
+      packageSha256,
       blockedPairs,
       ...derived.report,
     };
@@ -109,32 +111,40 @@ function writeArtifact(out: string, encoded: Uint8Array) {
   }
 }
 
-function verifiedSource(input: string, refresh: boolean) {
-  const derived = deriveMembership(authoringInput(input), false);
-  if (!refresh) checkLock(input, derived.lock);
-  const encoded = encodeDerived(derived);
-  return { encoded, ...verify(encoded), derived };
-}
-
 function authoring(
-  operation: "build" | "check-source" | "refresh-lock",
+  operation: "build" | "check-source" | "refresh-lock" | "build-indexed",
   { allow, required, values }: CliArgs,
 ) {
-  if (operation === "build") allow("input", "out");
+  if (operation === "build" || operation === "build-indexed") allow("input", "out");
   else allow("input");
   const input = required("input");
-  const { encoded, pkg, blockedPairs, derived } = verifiedSource(
-    input,
-    operation === "refresh-lock",
-  );
-  const identity = { version: pkg.version, sha256: pkg.sha256 };
-  if (operation === "refresh-lock") return { ...identity, lock: refreshLock(input, derived.lock) };
-  const summary = { ...identity, ...(blockedPairs.length ? { blockedPairs } : {}) };
-  if (operation === "check-source") return summary;
-  const useDefault = values.out === undefined;
-  const out = useDefault ? join("artifacts", "packages", pkg.version + ".json") : required("out");
-  writeArtifact(out, encoded);
-  return { ...summary, ...(useDefault ? { out } : {}) };
+  const derived = deriveMembership(authoringInput(input), false);
+  if (operation !== "refresh-lock") checkLock(input, derived.lock);
+  const body = playableBody(derived);
+  if (operation === "build-indexed") {
+    const out = required("out");
+    mkdirSync(dirname(out), { recursive: true });
+    return buildIndexedPackage(body, out);
+  }
+  if (operation === "build") {
+    const encoded = buildPackage(body, sha256);
+    const { pkg, blockedPairs } = verify(encoded);
+    const useDefault = values.out === undefined;
+    const out = useDefault ? join("artifacts", "packages", pkg.version + ".json") : required("out");
+    writeArtifact(out, encoded);
+    return {
+      version: pkg.version,
+      sha256: pkg.sha256,
+      ...(blockedPairs.length ? { blockedPairs } : {}),
+      ...(useDefault ? { out } : {}),
+    };
+  }
+  // Re-run the semantic admission and offline rule audit without requiring
+  // one v2 JSON envelope or retaining catalogs for all formats at once.
+  const { version, sha256: digest, blockedPairs } = auditIndexedBody(body);
+  if (operation === "refresh-lock")
+    return { version, sha256: digest, lock: refreshLock(input, derived.lock) };
+  return { version, sha256: digest, ...(blockedPairs.length ? { blockedPairs } : {}) };
 }
 
 function existing(operation: "check" | "play", { allow, required, values }: CliArgs) {
@@ -159,6 +169,7 @@ export function run(operation: string | undefined, args: CliArgs) {
     case "membership":
       return membership(args);
     case "build":
+    case "build-indexed":
     case "check-source":
     case "refresh-lock":
       return authoring(operation, args);
@@ -167,7 +178,7 @@ export function run(operation: string | undefined, args: CliArgs) {
       return existing(operation, args);
     default:
       throw Error(
-        "Expected build, check-source, refresh-lock, membership, check, play, inspect-source or list-eras",
+        "Expected build, build-indexed, check-source, refresh-lock, membership, check, play, inspect-source or list-eras",
       );
   }
 }

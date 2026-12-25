@@ -152,16 +152,24 @@ test("release preflight defaults to the archived source and requires a Git packa
   expect(gate?.[2]).toContain("content_mode=frozen");
   expect(gate?.[2]).toContain(frozenRead);
   expect(script.split(frozenRead)).toHaveLength(2);
-  const compile = script.indexOf(
-    'node tools/card-content/dist/cli.js build --input content/source --out "$pkg"',
+  const indexedBuild =
+    'node tools/card-content/dist/cli.js build-indexed --input content/source --out "$bundle/content"';
+  const frozenCheck = 'node tools/card-content/dist/cli.js check --input "$pkg"';
+  const frozenCopy = 'cp "$pkg" "$bundle/content/package.json"';
+  const release = script.match(
+    /if \[\[ \$content_mode == source \]\]; then\r?\n([\s\S]*?)\r?\nelse\r?\n([\s\S]*?)\r?\nfi/u,
   );
-  expect(compile).toBeGreaterThan(script.indexOf('git archive "$commit"'));
-  expect(compile).toBeGreaterThan(script.indexOf("pnpm -r run build"));
-  expect(
-    script.indexOf('node tools/card-content/dist/cli.js check --input "$pkg"'),
-  ).toBeGreaterThan(compile);
-  expect(script).toContain('cp "$pkg" "$bundle/content/package.json"');
-  expect(script).toContain("JSON.parse(content).version !== contentVersion");
+  expect(release?.[1]).toContain(indexedBuild);
+  expect(release?.[1]).not.toContain(frozenCopy);
+  expect(release?.[2]).not.toContain(indexedBuild);
+  expect(release?.[2]).toContain("pkg=content/packages/$version.json");
+  expect(release?.[2]).toContain(frozenCheck);
+  expect(release?.[2]).toContain(frozenCopy);
+  expect(script.indexOf(indexedBuild)).toBeGreaterThan(script.indexOf('git archive "$commit"'));
+  expect(script.indexOf(indexedBuild)).toBeGreaterThan(script.indexOf("pnpm -r run build"));
+  expect(script.indexOf(frozenCopy)).toBeGreaterThan(script.indexOf(frozenCheck));
+  expect(script).toContain('source ? "manifest.json" : "package.json"');
+  expect(script).toContain("parsed.version !== contentVersion");
   const workflow = readFileSync(join(repo, ".github/workflows/linux-release.yml"), "utf8");
   for (const paths of ["content/source/**", "content/packages/**", "tools/card-content/**"])
     expect(workflow).toContain('"' + paths + '"');

@@ -52,10 +52,14 @@ export function createDeckListParser(catalog: Iterable<ImportFace>, format: Form
     if (group) group.push(face);
     else names.set(key, [face]);
   }
-  return (code: string) => resolveList(code, names);
+  return (code: string) => resolveDeckList(code, (name) => names.get(name));
 }
 
-function resolveList(code: string, names: ReadonlyMap<string, ImportFace[]>) {
+/** A server may resolve each normalized name against its immutable per-format index. */
+export function resolveDeckList(
+  code: string,
+  lookup: (name: string) => readonly ImportFace[] | undefined,
+) {
   if (code.length > 8192) throw new DeckListError("卡表过长");
   const entries = new Map<number, DeckCardEntry>();
   const substitutions = new Set<string>();
@@ -74,7 +78,7 @@ function resolveList(code: string, names: ReadonlyMap<string, ImportFace[]>) {
     const count = Number(qty);
     total += count;
     if (total > 60) throw new DeckListError(prefix + "累计超过 60 张");
-    const sameName = names.get(name) ?? [];
+    const sameName = lookup(name) ?? [];
     let matches = sameName.filter(
       (card) =>
         (card.setCode === set || card.productAliases?.includes(set)) &&

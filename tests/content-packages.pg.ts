@@ -1,4 +1,6 @@
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { randomUUID } from "node:crypto";
@@ -13,7 +15,8 @@ import {
   type DojoDatabase,
 } from "../packages/database/src/index.js";
 import { createDojoServer, type DojoServerOptions } from "../apps/server/src/app.js";
-import { packageProvider } from "../apps/server/src/content.js";
+import { packageProvider, type ContentProvider } from "../apps/server/src/content.js";
+import { openIndexedProvider } from "../apps/server/src/indexed-content.js";
 import { authService, Presence } from "../apps/server/src/sessions/auth.js";
 import { platform } from "../apps/server/src/persistence/platform.js";
 import { sample } from "../apps/server/test/sample.js";
@@ -482,9 +485,37 @@ test("TAG TEAM history resumes the exact private Tag Call choice on another Post
 });
 
 test("A–D historical practice restores Jirachi's private top-five choice from PostgreSQL without the historical package", async () => {
-  const provider = packageProvider(
-    readFileSync(new URL("../content/packages/cn-multi-7.3-d.json", import.meta.url)),
+  await restoreJirachiChoice(
+    packageProvider(
+      readFileSync(new URL("../content/packages/cn-multi-7.3-d.json", import.meta.url)),
+    ),
   );
+});
+
+test("a checked indexed release starts a real match and restores its pending private choice and replay without SQLite", async () => {
+  const tmp = mkdtempSync(join(tmpdir(), "dojo-pg-indexed-"));
+  const out = join(tmp, "content");
+  try {
+    await promisify(execFile)(process.execPath, [
+      "tools/card-content/dist/cli.js",
+      "build-indexed",
+      "--input",
+      "content/source",
+      "--out",
+      out,
+    ]);
+    const provider = openIndexedProvider(join(out, "manifest.json"));
+    try {
+      await restoreJirachiChoice(provider);
+    } finally {
+      provider.close();
+    }
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+async function restoreJirachiChoice(provider: ContentProvider) {
   const one = await createDojoServer({
     db: left,
     provider,
@@ -594,4 +625,4 @@ test("A–D historical practice restores Jirachi's private top-five choice from 
   const replay = await cold(first.path + "/replay");
   expect(replay.result.winner).toBe("B");
   expect(JSON.stringify(replay)).not.toMatch(/searchRef|openingSnapshot|randomCursor/);
-});
+}

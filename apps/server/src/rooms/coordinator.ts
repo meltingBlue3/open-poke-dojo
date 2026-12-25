@@ -589,11 +589,10 @@ export function coordinator(
         };
       });
       const profile = requireProfile(provider, format);
+      const rosters = { A: expandDeck(a.deck.cards), B: expandDeck(opponent.cards) };
       const material =
-        materialize(profile.content, profile.rules, {
-          A: expandDeck(a.deck.cards),
-          B: expandDeck(opponent.cards),
-        }) ?? fail(409);
+        materialize(profile.contentFor([...rosters.A, ...rosters.B]), profile.rules, rosters) ??
+        fail(409);
       const config = {
         matchId: id,
         content: material.content,
@@ -638,7 +637,7 @@ export function coordinator(
         faces: Object.fromEntries(
           Object.keys(material.content.prints).map((id) => [
             id,
-            profile.face ? profile.face(Number(id))! : profile.catalog[Number(id)]!,
+            profile.face(Number(id)) ?? fail(409),
           ]),
         ),
         timerSeconds: initial,
