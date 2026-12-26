@@ -3,7 +3,7 @@ import { matchesCardPredicate } from "../../domain/predicate.js";
 import { queryEffectiveBenchLimit } from "../../modifiers/index.js";
 import { canBenchBasic, hasRuleBox, isBasic, other } from "../../domain/content.js";
 import type { CardInstanceId } from "../../domain/identity.js";
-import type { MatchState, PlayerPrompt } from "../../state/model.js";
+import type { Position, PlayerPrompt } from "../../state/model.js";
 import { recoverMatch, discardBenchMatch, matchesFilter } from "../../choices/filters.js";
 import { definition, handRefs, top } from "../../state/queries.js";
 import type { NodeOf, EffectPromptContext } from "./types.js";
@@ -43,7 +43,7 @@ function selectionPool({ s, seat, generation }: EffectPromptContext, n: Selectio
       : pool.map((_, i) => [zone, seat, generation, p.deckEpoch, i].join("-"));
   return { zone, targetSeat, pool, refs } as const;
 }
-function selectionGroups(s: MatchState, n: SelectionNode, pool: CardInstanceId[]) {
+function selectionGroups(s: Position, n: SelectionNode, pool: CardInstanceId[]) {
   const filter = n.kind === "search_deck" ? n.filter : undefined;
   const buckets = n.kind === "search_deck" ? n.buckets : undefined;
   const limits = n.kind === "recover_discard" ? n.buckets : undefined;
@@ -71,7 +71,7 @@ function matchesBenchBasic(
     (n.maxHp === undefined || card.hp <= n.maxHp)
   );
 }
-function matchesSearch(s: MatchState, id: CardInstanceId, n: NodeOf<"search_deck">) {
+function matchesSearch(s: Position, id: CardInstanceId, n: NodeOf<"search_deck">) {
   const card = definition(s, id);
   if (n.predicate && !matchesCardPredicate(card, n.predicate)) return false;
   if (!n.filter) return true;

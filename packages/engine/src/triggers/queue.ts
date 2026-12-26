@@ -1,4 +1,4 @@
-import type { MatchState, InPlayEntityRecord } from "../state/model.js";
+import type { Position, InPlayEntityRecord } from "../state/model.js";
 import type { CardInstanceId, FormId, InPlayEntityId } from "../domain/identity.js";
 import { definition } from "../state/queries.js";
 import { queryEffectiveAbilities, suppressed } from "../modifiers/index.js";
@@ -10,7 +10,7 @@ export interface Trigger {
   formId: FormId;
   card: CardInstanceId;
 }
-export function reaction(s: MatchState, e: InPlayEntityRecord, t: Trigger) {
+export function reaction(s: Position, e: InPlayEntityRecord, t: Trigger) {
   if (t.originZone !== "hand" || t.formId !== e.layers.at(-1)?.id) return;
   if (
     t.type === "attached" &&

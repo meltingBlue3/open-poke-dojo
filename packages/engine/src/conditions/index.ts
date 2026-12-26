@@ -13,7 +13,13 @@ export interface Conditions {
     | null;
 }
 export const healthy = (): Conditions => ({ poison: null, burn: null, exclusive: null });
-export const CONDITION_KINDS = ["sleep", "burn", "paralysis", "confusion", "poison"] as const;
+export const CONDITION_KINDS = Object.freeze([
+  "sleep",
+  "burn",
+  "paralysis",
+  "confusion",
+  "poison",
+] as const);
 export type ConditionSpec = {
   kind: (typeof CONDITION_KINDS)[number];
   counters?: number;

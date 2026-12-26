@@ -4,14 +4,19 @@ import type { Conditions } from "../conditions/index.js";
 import type { SeatId, MatchRuleset, MatchContentBundle } from "../domain/content.js";
 import type {
   CardInstanceId,
-  InPlayEntityId,
   FormId,
-  AttachmentId,
   CurrentRole,
+  AttachmentId,
+  InPlayEntityId,
   MatchVersionManifest,
 } from "../domain/identity.js";
-import type { RandomState, RandomSource } from "../random/index.js";
+import type { RandomCursor, RandomSource, RandomConsumptionRecord } from "../random/index.js";
 import type { RuleEvent } from "../events/facts.js";
+import type { ResolutionFrame, Protections } from "../resolution/frame.js";
+import type { Usage } from "../usage/index.js";
+import type { CardBehaviorSet } from "../behaviors/types.js";
+import type { CoinFlipGroup, Progress, SignReveal } from "../resolution/progress.js";
+
 export interface MatchConfig {
   matchId: string;
   rules: MatchRuleset;
@@ -36,7 +41,6 @@ export interface AttachmentRecord {
   card: CardInstanceId;
   role: CurrentRole;
 }
-import type { ResolutionFrame, Protections } from "../resolution/frame.js";
 export interface InPlayEntityRecord {
   protections?: Protections;
   id: InPlayEntityId;
@@ -46,6 +50,7 @@ export interface InPlayEntityRecord {
   pendingKnockout?: true;
   formGeneration: number;
   enteredPlayTurn: number;
+  movedToActiveTurn: number | null;
   lastEvolvedTurn: number | null;
   evolutionEligibleTurn: number;
   conditions: Conditions;
@@ -78,17 +83,18 @@ export interface PlayerState extends Usage {
   mulliganBonusMax: number;
   epoch: number;
 }
-import type { Usage } from "../usage/index.js";
-export type Action =
-  | { kind: "attach_batch"; cards: string[]; target: number }
-  | { kind: "embrace"; index: number; target: number }
+export type DynamicAction =
   | { kind: "evolve"; card: string; target: number; candy?: string }
   | { kind: "tool" | "role"; card: string; target: number }
   | { kind: "stadium"; card: string }
   | { kind: "use_stadium" }
   | { kind: "ability"; target: number; slot: string; attachment?: number }
   | { kind: "assemble"; group: string; parts: number[] }
-  | { kind: "discard_self"; target: number }
+  | { kind: "discard_self"; target: number };
+export type Action =
+  | { kind: "attach_batch"; cards: string[]; target: number }
+  | { kind: "embrace"; index: number; target: number }
+  | DynamicAction
   | { kind: "recover_discard"; index: number }
   | { kind: "trainer"; cards: string[] }
   | { kind: "pass" }
@@ -193,44 +199,44 @@ export interface MatchResult {
   reason: "ordinary" | "deck_out";
 }
 export type Window =
-  | "S0"
-  | "S1"
-  | "S2"
-  | "S3"
-  | "S4"
-  | "S5"
-  | "S6"
-  | "T0"
-  | "T1"
+  | `S${0 | 1 | 2 | 3 | 4 | 5 | 6}`
+  | `T${0 | 1}`
+  | `A${1 | 2 | 3 | 4 | 5 | 6 | 7}`
   | "M"
-  | "A1"
-  | "A2"
-  | "A3"
-  | "A4"
-  | "A5"
-  | "A6"
-  | "A7"
   | "K"
   | "H"
   | "V"
   | "Z"
   | "C"
   | "ended";
-import type { Progress } from "../resolution/progress.js";
-export interface MatchState {
+export interface TurnKnockoutRecord {
+  victimSeat: SeatId;
+  topCard: CardInstanceId;
+  byAttackDamage: boolean;
+}
+export interface MatchHotState {
+  matchId: string;
+  eventCursor: number;
+  historyDigest: string;
+  transitionSeq: number;
+  turnKnockouts: TurnKnockoutRecord[];
+  previousTurn: { turn: number; seat: SeatId; knockouts: TurnKnockoutRecord[] } | null;
+  stats: { knockouts: number; evolutions: number };
   nextConditionSeq: number;
   progress: Progress;
   stadium: { card: CardInstanceId; owner: SeatId; enteredAtCommit: number } | null;
   modifiers: ActiveModifier[];
   extraTurnQueue: SeatId[];
-  pendingOverflows: { seat: SeatId; host?: InPlayEntityId; excess: number; options: number[] }[];
+  pendingOverflows: {
+    seat: SeatId;
+    host?: InPlayEntityId;
+    excess: number;
+    options: number[];
+  }[];
   overflowFirst: SeatId | null;
   triggers: Trigger[];
-  config: MatchConfig;
-  manifest: MatchVersionManifest;
-  instances: Record<string, CardInstance>;
   players: Record<SeatId, PlayerState>;
-  random: RandomState;
+  random: RandomCursor;
   window: Window;
   turn: number;
   current: SeatId;
@@ -241,15 +247,46 @@ export interface MatchState {
   stack: ResolutionFrame[];
   attackDamaged: InPlayEntityId[];
   staging: ResolutionStagingRecord[];
-  pendingPrizes: { seat: SeatId; knockoutId: number }[];
+  pendingPrizes: { seat: SeatId; knockoutId: number; isBonus: boolean }[];
   choiceHolder: SeatId;
   observerVersions: Record<SeatId | "spectator" | "public_replay", number>;
   observerPromptSeq: Record<SeatId, number>;
   checkpointOrigin: "attack" | "checkup" | "effect" | "end_turn";
-  events: RuleEvent[];
   commitVersion: number;
+}
+interface Opening {
+  readonly config: MatchConfig;
+  readonly manifest: MatchVersionManifest;
+  readonly instances: Record<string, CardInstance>;
+}
+export interface EngineContext extends Opening {
+  readonly behaviors: CardBehaviorSet;
+}
+/** Only this join is visible to rules and hooks. The ledger is owned by the caller. */
+export interface Position extends MatchHotState, Opening {
+  readonly behaviors?: CardBehaviorSet;
+}
+export interface StepJournal {
+  events: RuleEvent[];
+  randomRecords: RandomConsumptionRecord[];
+  coins: CoinFlipGroup[];
+  signs: SignReveal[];
+}
+/** Full offline evidence. Never passed to the production reducer or persisted as a hot snapshot. */
+export interface MatchState extends Position {
+  manifest: MatchVersionManifest;
+  events: RuleEvent[];
+  random: RandomCursor & { records: RandomConsumptionRecord[] };
+  progress: Progress & { coins: CoinFlipGroup[]; rps: SignReveal[] };
   inputs: AdvanceInput[];
   receipts: IdempotencyReceipt[];
+}
+export function hotState(s: MatchState): MatchHotState {
+  const { inputs: _inputs, receipts: _receipts, events: _events, ...position } = s;
+  const { config: _c, instances: _i, manifest: _m, behaviors: _b, ...rest } = position;
+  const { coins: _coins, rps: _rps, ...progress } = s.progress;
+  const { records: _records, ...random } = s.random;
+  return { ...rest, progress, random };
 }
 export function clone<T>(x: T): T {
   return JSON.parse(JSON.stringify(x));

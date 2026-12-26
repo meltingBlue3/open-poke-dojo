@@ -1,5 +1,5 @@
 {
-  "version": "sample-1",
+  "version": "sample-v3",
   "formats": [
     {
       "id": "standard",
@@ -91,9 +91,6 @@
           },
           {
             "kind": "shuffle_deck"
-          },
-          {
-            "kind": "dispose_in_use"
           }
         ]
       }

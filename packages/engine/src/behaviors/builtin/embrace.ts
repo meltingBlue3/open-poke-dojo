@@ -1,6 +1,6 @@
 import { board, definition, pokemon } from "../../state/board.js";
 import type { CardBehavior } from "../types.js";
-export const embraceBehavior: CardBehavior = {
+export const embraceBehavior = Object.freeze<CardBehavior>({
   id: "embrace",
   priority: -10,
   legalMainActions(s, seat, ctx) {
@@ -26,4 +26,4 @@ export const embraceBehavior: CardBehavior = {
     }
     return true;
   },
-};
+});

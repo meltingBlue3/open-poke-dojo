@@ -1,25 +1,26 @@
-import { other, type ObserverRole, type SeatId } from "../domain/content.js";
+import { other, type ProjectedRole, type SeatId } from "../domain/content.js";
 import {
-  clone,
-  type MatchState,
+  type Position,
   type InPlayEntityRecord,
   type PlayerPrompt,
+  type StepJournal,
+  clone,
 } from "../state/model.js";
 import {
-  ref,
+  pokemon,
+  top as topCard,
   remainingHP,
   effectiveMaxHP,
-  energyUnits,
   retreatCost,
-  pokemon,
-  top,
+  energyUnits,
+  ref,
 } from "../state/queries.js";
 import {
-  toolsSuppressed,
-  attachmentUnits,
   queryAttackRestrictions,
   queryEffectiveWeakness,
-  values,
+  attachmentUnits,
+  values as modifierValues,
+  toolsSuppressed,
 } from "../modifiers/index.js";
 import { has } from "../modifiers/rules.js";
 import { projectEffectPromptMeta } from "../effects/handlers/registry.js";
@@ -57,7 +58,7 @@ function applyEffectMeta(meta: PromptMeta, effectMeta?: EffectPromptMeta) {
 }
 
 type Print = (id: string) => number;
-function projectEntity(s: MatchState, e: InPlayEntityRecord, print: Print) {
+function projectEntity(s: Position, e: InPlayEntityRecord, print: Print) {
   if (!s.turn) return { faceDown: true as const };
   const statuses: ("sleep" | "paralysis" | "confusion" | "poison" | "burn")[] = [];
   if (e.conditions.poison) statuses.push("poison");
@@ -73,7 +74,7 @@ function projectEntity(s: MatchState, e: InPlayEntityRecord, print: Print) {
       ? effWeakness
       : null;
   return {
-    print: print(top(e)),
+    print: print(topCard(e)),
     hp: Math.max(0, remainingHP(s, e)),
     maxHp: Math.max(0, effectiveMaxHP(s, e)),
     retreatCost: retreatCost(s, e),
@@ -95,17 +96,17 @@ function projectEntity(s: MatchState, e: InPlayEntityRecord, print: Print) {
 }
 
 function projectPlayer(
-  s: MatchState,
+  s: Position,
   a: SeatId,
   seat: SeatId | null,
-  hidden: MatchState["progress"]["concealed"],
+  hidden: Position["progress"]["concealed"],
   print: Print,
 ) {
   const p = s.players[a];
   const toolLocked = s.turn > 0 && has(s, s.players[other(a)].active, "block_items_and_tools");
   const itemLocked =
     toolLocked ||
-    (s.turn > 0 && values(s, a, "cannot_play_item", p.active ?? undefined).length > 0);
+    (s.turn > 0 && modifierValues(s, a, "cannot_play_item", p.active ?? undefined).length > 0);
   return {
     deck: p.deck.length,
     handCount: hidden?.seat === a ? hidden.handCount : p.hand.length,
@@ -136,7 +137,7 @@ function projectPlayer(
   };
 }
 
-function visiblePrompt(s: MatchState, seat: SeatId | null) {
+function visiblePrompt(s: Position, seat: SeatId | null) {
   const group = s.next.type === "decision" ? s.next.group : null;
   let prompt =
     seat && group && !group.sealed[seat]
@@ -176,7 +177,7 @@ function applyTargetMeta(
     meta.reason = "place_counter";
 }
 function promptMetadata(
-  s: MatchState,
+  s: Position,
   prompt: PlayerPrompt | null,
   seat: SeatId | null,
   print: Print,
@@ -198,7 +199,7 @@ function promptMetadata(
   return Object.keys(meta).length ? meta : null;
 }
 
-type MatchEvent = MatchState["events"][number];
+type MatchEvent = StepJournal["events"][number];
 function projectCombatEvent(e: MatchEvent, print: Print) {
   switch (e.type) {
     case "returned":
@@ -257,10 +258,9 @@ function projectEvent(e: MatchEvent, seat: SeatId | null, print: Print) {
       return null;
   }
 }
-function projectEvents(s: MatchState, seat: SeatId | null, print: Print) {
+function projectEvents(events: MatchEvent[], seat: SeatId | null, print: Print, eventTurn: number) {
   const eventTurns: number[] = [];
-  let eventTurn = 0;
-  const projectedEvents = s.events
+  const projectedEvents = events
     .map((e) => {
       if (e.type === "window" && e.window === "T0") {
         eventTurn = e.turn;
@@ -274,24 +274,26 @@ function projectEvents(s: MatchState, seat: SeatId | null, print: Print) {
   return { projectedEvents, eventTurns };
 }
 
-function viewedCards(s: MatchState, seat: SeatId | null, print: Print) {
+function viewedCards(s: Position, seat: SeatId | null, print: Print) {
   return seat === s.current &&
     s.progress.task?.kind === "borrow" &&
     s.progress.task.from === "rival_hand"
     ? s.players[s.current === "A" ? "B" : "A"].hand.map(print)
     : null;
 }
-function provisionalCoins(s: MatchState, seat: SeatId | null) {
+function provisionalCoins(s: Position, seat: SeatId | null) {
   return seat === s.current && s.progress.task?.kind === "reroll"
-    ? s.progress.coins
-        .at(-1)
-        ?.rounds.at(-1)
-        ?.flips.map((x) => x.adopted)
+    ? s.progress.pendingCoin?.rounds.at(-1)?.flips.map((x) => x.adopted)
     : null;
 }
 
-export function project(s: MatchState, o: ObserverRole) {
-  if (o.role === "verifier") return clone({ role: o.role, state: s });
+export function project(
+  s: Position,
+  o: ProjectedRole,
+  events: MatchEvent[] = [],
+  signs: StepJournal["signs"] = [],
+  fromTurn = 0,
+) {
   const seat = o.role === "player" ? o.seat : null;
   // Do not publish the private selection until disposal or a public effect.
   const hidden = s.progress.concealed?.seat !== seat ? s.progress.concealed : undefined;
@@ -299,7 +301,7 @@ export function project(s: MatchState, o: ObserverRole) {
   const group = s.next.type === "decision" ? s.next.group : null;
   const prompt = visiblePrompt(s, seat);
   const promptMeta = promptMetadata(s, prompt, seat, print);
-  const { projectedEvents, eventTurns } = projectEvents(s, seat, print);
+  const { projectedEvents, eventTurns } = projectEvents(events, seat, print, fromTurn);
   return clone({
     stadium: s.stadium
       ? {
@@ -324,7 +326,7 @@ export function project(s: MatchState, o: ObserverRole) {
     promptMeta,
     viewing: viewedCards(s, seat, print),
     provisionalCoins: provisionalCoins(s, seat),
-    signs: s.progress.rps,
+    signs,
     waiting: !!group && !prompt && !hidden && group.prompts[0]?.kind !== "prize",
     staging: s.staging
       .filter((x) => x.purpose === "in_use_trainer")
@@ -332,8 +334,14 @@ export function project(s: MatchState, o: ObserverRole) {
     events: projectedEvents,
     eventTurns,
     actions: seat ? legalActions(s, seat) : [],
-    observerVersion:
-      s.observerVersions[seat ?? (o.role === "public_replay" ? "public_replay" : "spectator")],
-    mulligans: s.events.filter((e) => e.type === "mulligan"),
+    observerVersion: s.observerVersions[o.role === "player" ? o.seat : o.role],
+    mulligans: events.filter((e) => e.type === "mulligan"),
   });
 }
+
+export type ObserverView = ReturnType<typeof project>;
+export type ObserverKey = keyof Position["observerVersions"];
+export type CachedObserverViews = Record<ObserverKey, ObserverView>;
+export const observerKeys = Object.freeze(["A", "B", "spectator", "public_replay"] as const);
+export const roleFor = (key: ObserverKey): ProjectedRole =>
+  key === "A" || key === "B" ? { role: "player", seat: key } : { role: key };

@@ -2,7 +2,7 @@ import type { AttackSlotDefinition } from "../domain/content.js";
 import { evaluateValueExpr } from "../domain/expr.js";
 import { ownerOf, sum, delta, values } from "./active.js";
 import { queryStaticDamageOut, queryStaticDamageIn } from "./static.js";
-import type { MatchState as S, InPlayEntityRecord as E } from "../state/model.js";
+import type { Position as S, InPlayEntityRecord as E } from "../state/model.js";
 export function attackBaseDamage(
   s: S,
   user: E,

@@ -13,7 +13,7 @@ function executeTrainerHandLock(
   m.complete(result(1));
 }
 
-export const locksModifiersHandlers = [
+export const locksModifiersHandlers = Object.freeze([
   completeHandler("modifier", ({ m }, n) => m.modify(n)),
   completeHandler("condition", ({ m, seat }, n) => m.condition(owner(seat, n.side), n.spec)),
   completeHandler("clear_conditions", ({ m, s, seat }) =>
@@ -125,4 +125,4 @@ export const locksModifiersHandlers = [
       return "yield";
     },
   }),
-] as const;
+] as const);

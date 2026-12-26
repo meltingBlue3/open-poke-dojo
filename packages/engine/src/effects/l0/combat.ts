@@ -2,7 +2,7 @@ import { AttachmentMutation } from "./attachments.js";
 import { Unresolved, protectedTarget } from "../../modifiers/rules.js";
 import { isBasic, other, type SeatId } from "../../domain/content.js";
 import type { CardInstanceId } from "../../domain/identity.js";
-import type { MatchState, InPlayEntityRecord } from "../../state/model.js";
+import type { Position, InPlayEntityRecord } from "../../state/model.js";
 import { definition, pokemon, board, top, remainingHP } from "../../state/queries.js";
 import { queryDamageResponseCards, damageResponseTarget } from "../../modifiers/active.js";
 import { retaliationWitness } from "../../events/facts.js";
@@ -10,20 +10,20 @@ import type { DamageCalculationTrace } from "../../damage/pipeline.js";
 import { healthy, applyCondition, type ConditionSpec } from "../../conditions/index.js";
 import {
   effectiveTools,
-  values,
-  protectsFromAbility,
   queryEffectiveMaxHP,
+  protectsFromAbility,
   queryStaticConditionImmunity,
+  values as modifierValues,
   suppressed,
 } from "../../modifiers/index.js";
 
 function recordAttackPrizeBonus(
-  s: MatchState,
+  s: Position,
   e: InPlayEntityRecord,
   bonusPrize: number,
   basicOnly: boolean,
 ) {
-  const extra = values(
+  const extra = modifierValues(
     s,
     s.current,
     "attack_damage_prize",
@@ -35,7 +35,7 @@ function recordAttackPrizeBonus(
   if (count) (s.progress.attackPrizeBonus ??= []).push({ target: e.id, count });
 }
 
-function attackEffectBlocked(s: MatchState, e: InPlayEntityRecord) {
+function attackEffectBlocked(s: Position, e: InPlayEntityRecord) {
   return !!(
     protectedTarget(s, e) ||
     (e.protections?.preventAttackEffects ?? pokemon(s, e).protections?.preventAttackEffects)
@@ -43,12 +43,22 @@ function attackEffectBlocked(s: MatchState, e: InPlayEntityRecord) {
 }
 
 export abstract class CombatMutation extends AttachmentMutation {
-  attack(attack: string, card?: CardInstanceId) {
-    this.s.events.push({
+  attack(attack: string, card: CardInstanceId, granted: boolean) {
+    const s = this.s;
+    s.progress.strike = {
+      user: s.players[s.current].active!.id,
+      turn: s.turn,
+      count: (s.progress.strike?.count ?? 0) + 1,
+      granted,
+      attack,
+      lethal: [],
+      retaliationCounters: 0,
+    };
+    this.emit({
       type: "attack",
       seat: this.s.current,
       attack,
-      ...(card ? { card } : {}),
+      card,
     });
   }
 
@@ -62,35 +72,38 @@ export abstract class CombatMutation extends AttachmentMutation {
     const opponent = seat !== this.s.current;
     const full = e.damageCounters === 0,
       lethal = trace.D6 > 0 && trace.D6 >= remainingHP(this.s, e);
-    if (opponent && lethal) recordAttackPrizeBonus(this.s, e, bonusPrize, basicOnly);
-    if (opponent && trace.D6 > 0 && this.s.progress.hit)
-      (this.s.progress.earlierHits ??= []).push(this.s.progress.hit);
-    if (opponent && trace.D6 > 0)
-      this.s.progress.hit = {
-        target: e.id,
-        full,
-        lethal,
-        damage: trace.D6,
-      };
+    const hit = opponent && trace.D6 > 0;
+    if (hit) {
+      const progress = this.s.progress;
+      if (lethal) recordAttackPrizeBonus(this.s, e, bonusPrize, basicOnly);
+      if (progress.hit) (progress.earlierHits ??= []).push(progress.hit);
+      progress.hit = { target: e.id, full, lethal, damage: trace.D6 };
+    }
     e.damageCounters += trace.D6 / 10;
     const responses = this.reserveDamageResponses(seat, trace.D6, e);
-    if (opponent && trace.D6 > 0) this.s.attackDamaged.push(e.id);
+    if (hit) this.s.attackDamaged.push(e.id);
     else if (trace.input.prevented && trace.D5)
-      this.s.events.push({ type: "effectBlocked", seat, target: e.id, count: trace.D5 / 10 });
-    if (trace.D6)
-      this.s.events.push({
-        type: "damage",
-        seat,
-        ...(trace.input.bench ? { bench: this.s.players[seat].bench.indexOf(e) } : {}),
-        target: e.id,
-        full,
-        lethal,
-        maxHP: queryEffectiveMaxHP(this.s, e),
-        trace,
-        ...(responses.length ? { responseTools: responses } : {}),
-        ...retaliationWitness(this.s, seat, e),
-        remaining: remainingHP(this.s, e),
-      });
+      this.emit({ type: "effectBlocked", seat, target: e.id, count: trace.D5 / 10 });
+    if (!trace.D6) return;
+    const strike = this.s.progress.strike;
+    const witness = retaliationWitness(this.s, seat, e);
+    if (strike) {
+      if (lethal) strike.lethal.push(e.id);
+      strike.retaliationCounters += witness.retaliationCounters ?? 0;
+    }
+    this.emit({
+      type: "damage",
+      seat,
+      ...(trace.input.bench ? { bench: this.s.players[seat].bench.indexOf(e) } : {}),
+      target: e.id,
+      full,
+      lethal,
+      maxHP: queryEffectiveMaxHP(this.s, e),
+      trace,
+      ...(responses.length ? { responseTools: responses } : {}),
+      ...witness,
+      remaining: remainingHP(this.s, e),
+    });
   }
 
   private reserveDamageResponses(seat: SeatId, damage: number, e: InPlayEntityRecord) {
@@ -131,17 +144,12 @@ export abstract class CombatMutation extends AttachmentMutation {
       p = s.players[s.current];
     for (const t of s.progress.delayed.splice(0)) {
       const host = board(p).find((x) => x.id === t.host);
-      if (
-        !host ||
-        !p.discard.includes(t.card) ||
-        s.events.slice(t.event + 1).some((x) => x.type === "attached" && x.card === t.card)
-      )
-        continue;
+      if (!host || !p.discard.includes(t.card)) continue;
       p.discard.splice(p.discard.indexOf(t.card), 1);
       this.bind(t.card, host, "discard");
     }
     this.window("A6");
-    this.s.events.push({ type: "attackDamageRecipients", targets: this.s.attackDamaged });
+    this.emit({ type: "attackDamageRecipients", targets: this.s.attackDamaged });
     this.s.attackDamaged = [];
     this.s.modifiers = this.s.modifiers.filter((m) => m.duration !== "until_attack_end");
   }
@@ -167,7 +175,7 @@ export abstract class CombatMutation extends AttachmentMutation {
 
   countersOn(seat: SeatId, e: InPlayEntityRecord, count: number) {
     e.damageCounters += count;
-    this.s.events.push({ type: "damageCountersPlaced", seat, target: e.id, count });
+    this.emit({ type: "damageCountersPlaced", seat, target: e.id, count });
   }
 
   placeCounters(seat: SeatId, e: InPlayEntityRecord, count: number) {
@@ -181,7 +189,7 @@ export abstract class CombatMutation extends AttachmentMutation {
             s.staging.some((item) => item.purpose === "in_use_trainer")) ||
           (this.isPokemonAbility() && protectsFromAbility(s, e, this.effectSeat))
     ) {
-      s.events.push({ type: "effectBlocked", seat, target: e.id, count });
+      this.emit({ type: "effectBlocked", seat, target: e.id, count });
       return 0;
     }
     this.countersOn(seat, e, count);
@@ -199,11 +207,11 @@ export abstract class CombatMutation extends AttachmentMutation {
     from.damageCounters -= count;
     const blocked = this.isPokemonAbility() && protectsFromAbility(s, to, f.controller);
     if (blocked) {
-      s.events.push({ type: "damageCountersRemoved", seat: f.controller, source: from.id, count });
-      s.events.push({ type: "effectBlocked", seat, target: to.id, count });
+      this.emit({ type: "damageCountersRemoved", seat: f.controller, source: from.id, count });
+      this.emit({ type: "effectBlocked", seat, target: to.id, count });
     } else {
       to.damageCounters += count;
-      s.events.push({ type: "damageCountersMoved", seat, source: from.id, target: to.id, count });
+      this.emit({ type: "damageCountersMoved", seat, source: from.id, target: to.id, count });
     }
     delete f.stepState;
     return { selectedTargets: [from.id, to.id], blocked };
@@ -220,14 +228,14 @@ export abstract class CombatMutation extends AttachmentMutation {
       source.damageCounters -= count;
       total += count;
       if (blocked)
-        s.events.push({
+        this.emit({
           type: "damageCountersRemoved",
           seat: this.effectSeat,
           source: source.id,
           count,
         });
       else
-        s.events.push({
+        this.emit({
           type: "damageCountersMoved",
           seat,
           source: source.id,
@@ -235,7 +243,7 @@ export abstract class CombatMutation extends AttachmentMutation {
           count,
         });
     }
-    if (blocked) s.events.push({ type: "effectBlocked", seat, target: target.id, count: total });
+    if (blocked) this.emit({ type: "effectBlocked", seat, target: target.id, count: total });
     else target.damageCounters += total;
     return { count: total, blocked };
   }
@@ -253,7 +261,7 @@ export abstract class CombatMutation extends AttachmentMutation {
     const count = Math.min(e.damageCounters, (amount ?? Infinity) / 10);
     e.damageCounters -= count;
     if (amount !== undefined && count)
-      this.s.events.push({
+      this.emit({
         type: "damageCountersRemoved",
         seat: this.effectSeat,
         source: e.id,
@@ -309,7 +317,7 @@ export abstract class CombatMutation extends AttachmentMutation {
       seat = other(this.effectSeat),
       e = s.players[seat].active!;
     if (attackEffectBlocked(s, e)) {
-      s.events.push({ type: "effectBlocked", seat, target: e.id, count: 1 });
+      this.emit({ type: "effectBlocked", seat, target: e.id, count: 1 });
       return false;
     }
     e.pendingKnockout = true;
@@ -328,13 +336,13 @@ export abstract class CombatMutation extends AttachmentMutation {
     const s = this.s,
       p = s.players[seat],
       e = index === undefined ? p.active! : p.bench[index]!;
-    const prizes = values(s, seat, "zero_prize", e).length
+    const prizes = modifierValues(s, seat, "zero_prize", e).length
       ? 0
       : Math.max(
           0,
           (pokemon(s, e).prizes ?? 1) +
             effectiveTools(s, e).reduce((n, a) => n + (definition(s, a.card).prizeDelta ?? 0), 0) +
-            values(s, seat, "extra_prize", e).reduce((a, b) => a + b, 0) +
+            modifierValues(s, seat, "extra_prize", e).reduce((a, b) => a + b, 0) +
             (s.progress.attackPrizeBonus ?? [])
               .filter((bonus) => bonus.target === e.id)
               .reduce((sum, bonus) => sum + bonus.count, 0),
@@ -342,14 +350,10 @@ export abstract class CombatMutation extends AttachmentMutation {
     // Resolve the draw before discard replacements and before Prize selection.
     // Only a lethal hit in the current attack qualifies, never counters,
     // conditions, a lost HP bonus or a direct knockout effect.
-    const attackStart = s.events.findLastIndex((event) => event.type === "attack");
     const byAttackDamage =
       s.checkpointOrigin === "attack" &&
       s.progress.strike?.turn === s.turn &&
-      attackStart >= 0 &&
-      s.events
-        .slice(attackStart)
-        .some((event) => event.type === "damage" && event.target === e.id && event.lethal) &&
+      s.progress.strike.lethal.includes(e.id) &&
       remainingHP(s, e) <= 0;
     if (
       byAttackDamage &&
@@ -368,8 +372,8 @@ export abstract class CombatMutation extends AttachmentMutation {
         ? "lost_zone"
         : "discard",
     );
-    const knockoutId = s.events.length;
-    s.events.push({
+    const knockoutId = s.eventCursor;
+    this.emit({
       type: "knockout",
       seat,
       card: top(e),
@@ -378,7 +382,11 @@ export abstract class CombatMutation extends AttachmentMutation {
       origin: s.checkpointOrigin,
       ...(byAttackDamage ? { byAttackDamage: true } : {}),
     });
-    for (let i = 0; i < prizes; i++) s.pendingPrizes.push({ seat: other(seat), knockoutId });
+    s.stats.knockouts++;
+    if (s.checkpointOrigin === "effect" || s.checkpointOrigin === "attack")
+      s.turnKnockouts.push({ victimSeat: seat, topCard: top(e), byAttackDamage });
+    for (let i = 0; i < prizes; i++)
+      s.pendingPrizes.push({ seat: other(seat), knockoutId, isBonus: false });
   }
 
   endTurnKnockouts() {

@@ -4,12 +4,11 @@ import {
   advanceMatch,
   canonical,
   other,
-  withBehaviorSet,
   type SeatId,
   type AdvanceInput,
 } from "@open-poke-dojo/engine";
 import * as P from "@open-poke-dojo/protocol";
-import { DEFAULT_RULES_BEHAVIORS } from "@open-poke-dojo/rules";
+import { acceptDelta, acceptTerminal, commandEvidence } from "./engine-session.js";
 import type { ContentProvider } from "../content.js";
 import { fail } from "../sessions/failure.js";
 import { terminalSnapshot } from "./recovery.js";
@@ -49,20 +48,19 @@ export abstract class RoomRuntime {
   }
   envelope(r: Room, seat: SeatId | null) {
     const { row } = r;
-    const e = withBehaviorSet(DEFAULT_RULES_BEHAVIORS, () =>
-      P.buildBattleViewEnvelope(
-        row.stateSnapshot,
-        seat ? { role: "player", seat } : { role: "spectator" },
-        row.mode,
-        (matchId, seat, observerVersion) => {
-          for (const [token, t] of r.tokens) if (t.seat === seat) return token;
-          const token = randomBytes(18).toString("base64url");
-          r.tokens.set(token, { seat, observerVersion, matchId, commitVersion: row.commitVersion });
-          return token;
-        },
-        row.format,
-        r.row.timers.sealedDisplay ?? r.clock.seconds,
-      ),
+    const e = P.buildCachedBattleViewEnvelope(
+      r.views,
+      r.context.config,
+      seat ? { role: "player", seat } : { role: "spectator" },
+      row.mode,
+      (matchId, seat, observerVersion) => {
+        for (const [token, t] of r.tokens) if (t.seat === seat) return token;
+        const token = randomBytes(18).toString("base64url");
+        r.tokens.set(token, { seat, observerVersion, matchId, commitVersion: row.commitVersion });
+        return token;
+      },
+      row.format,
+      r.row.timers.sealedDisplay ?? r.clock.seconds,
     );
     if (row.status === "active") return e;
     const { actionToken: _token, ...rest } = e;
@@ -70,7 +68,14 @@ export abstract class RoomRuntime {
       ...rest,
       prompt: null,
       legalActions: [],
-      view: { ...e.view, actions: [], prompt: null, viewing: null, provisionalCoins: null },
+      view: {
+        ...e.view,
+        actions: [],
+        prompt: null,
+        promptMeta: null,
+        viewing: null,
+        provisionalCoins: null,
+      },
     });
   }
   // Preserve the common display across checkpoints, cold reads and lease changes.
@@ -82,12 +87,17 @@ export abstract class RoomRuntime {
     const same = previous.type === "decision" && previous.group.opened === next.group.opened;
     return { ...now, sealedDisplay: same ? (r.row.timers.sealedDisplay ?? now) : now };
   }
+  // The role and match are fixed for a publication slot. The view version covers all
+  // visible rule changes, while the host can independently change status, timers and tokens.
+  protected signature(r: Room, e: P.BattleViewEnvelope) {
+    return canonical([r.row.status, e.observerVersion, e.timers, e.actionToken]);
+  }
   broadcast(r: Room) {
     for (const seat of ["A", "B", null] as const) {
       if (seat === "B" && !r.row.seatBUserId) continue;
       const e = this.envelope(r, seat),
         key = seat ?? "spectator",
-        signature = canonical(e);
+        signature = this.signature(r, e);
       if (r.published.get(key) === signature) continue;
       r.published.set(key, signature);
       this.send.view(r.row, seat, e);
@@ -144,6 +154,7 @@ export abstract class RoomRuntime {
   async finish(r: Room, loser: SeatId | null, reason: "timeout" | "concede") {
     const terminalResult = result(
       r.row.stateSnapshot,
+      r.context.config.content,
       r.events,
       loser ? other(loser) : "draw",
       reason,
@@ -172,6 +183,7 @@ export abstract class RoomRuntime {
       fail(409);
     }
     this.stop(r);
+    acceptTerminal(r, stateSnapshot);
     r.row.stateSnapshot = stateSnapshot;
     r.row.commitVersion = stateSnapshot.commitVersion;
     r.row.timers = r.clock.seconds;
@@ -193,14 +205,15 @@ export abstract class RoomRuntime {
     normalizedIntent: string,
   ): Promise<P.BattleAck["status"]> {
     const { row } = r;
-    const next = advanceMatch(row.stateSnapshot, input, DEFAULT_RULES_BEHAVIORS);
+    const next = advanceMatch(r.context, row.stateSnapshot, input, r);
     if (next.status === "unresolved_ruling") return this.pause(r, "unresolved_ruling");
     if (next.status !== "candidate") return next.status;
     const state = next.state;
-    const presentationEvents = publicEvents(state, row.stateSnapshot.turn, r.events.length);
+    const presentationEvents = publicEvents(next);
     const terminalResult = state.result
       ? result(
           state,
+          r.context.config.content,
           [...r.events, ...presentationEvents],
           state.result.winner,
           state.result.reason,
@@ -217,7 +230,7 @@ export abstract class RoomRuntime {
         commandId: input.commandId,
         normalizedIntent,
         inputPayload: input,
-        receipt: next.receipt,
+        receipt: commandEvidence(next),
         stateSnapshot: state,
         timers,
         ruleEvents: next.events,
@@ -238,6 +251,7 @@ export abstract class RoomRuntime {
       }
       return outcome === "version_conflict" ? "stale" : outcome;
     }
+    acceptDelta(r, next);
     r.events.push(...presentationEvents);
     r.tokens.clear();
     r.clock.resume();

@@ -1,6 +1,6 @@
 import { delta } from "../modifiers/active.js";
 import type { Trigger } from "../triggers/queue.js";
-import type { MatchState, InPlayEntityRecord, Window, MatchResult } from "../state/model.js";
+import type { Position, InPlayEntityRecord, Window, MatchResult } from "../state/model.js";
 import type { SeatId } from "../domain/content.js";
 import type { CardInstanceId, InPlayEntityId } from "../domain/identity.js";
 import type { DamageCalculationTrace } from "../damage/pipeline.js";
@@ -93,7 +93,7 @@ export type RuleEvent =
       "knockout",
       {
         prizes: number;
-        origin: MatchState["checkpointOrigin"];
+        origin: Position["checkpointOrigin"];
 
         card: CardInstanceId;
         knockoutId: number;
@@ -129,7 +129,7 @@ export type RuleEvent =
   | { type: "victory"; facts: VictoryFacts }
   | { type: "result"; result: MatchResult };
 
-export function retaliationWitness(s: MatchState, seat: SeatId, e: InPlayEntityRecord) {
+export function retaliationWitness(s: Position, seat: SeatId, e: InPlayEntityRecord) {
   const count = seat !== s.current ? delta(s, e, "retaliate_counters") : 0;
   return count > 0 ? { retaliationCounters: count } : {};
 }

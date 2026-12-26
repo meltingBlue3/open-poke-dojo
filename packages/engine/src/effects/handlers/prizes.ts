@@ -1,12 +1,11 @@
 import { canAttachEnergy } from "../../modifiers/index.js";
 import { isBasic } from "../../domain/content.js";
 import { board, definition } from "../../state/queries.js";
-import { defineHandler, type NodeOf, type EffectExecContext, type EffectHandler } from "./types.js";
+import { defineHandler, type NodeOf, type EffectExecContext } from "./types.js";
 import { targetPrompt } from "../../choices/target.js";
 import { cardPrompt, completeHandler } from "./shared.js";
 
-export const discardPrizeAttachEnergy: EffectHandler<"discard_prize_attach_energy"> = {
-  kind: "discard_prize_attach_energy",
+export const discardPrizeAttachEnergy = defineHandler("discard_prize_attach_energy", {
   projectPromptMeta(_s, _frame, prompt) {
     if (prompt.kind === "choose_option") return { kind: "prize", prizeAction: "discard" };
     if (prompt.kind === "select_target") return { kind: "reason", reason: "attach_prize_energy" };
@@ -41,7 +40,7 @@ export const discardPrizeAttachEnergy: EffectHandler<"discard_prize_attach_energ
       definition(s, state.burstPrize).category === "energy"
     );
   },
-};
+});
 
 function executeResetPrizes(
   { m, result }: EffectExecContext,
@@ -51,7 +50,7 @@ function executeResetPrizes(
   m.complete(result(1));
 }
 
-export const prizesHandlers = [
+export const prizesHandlers = Object.freeze([
   defineHandler("exchange_prize", {
     prompt({ s, seat, generation, base }) {
       const p = s.players[seat];
@@ -92,4 +91,4 @@ export const prizesHandlers = [
   completeHandler("prize_swap", ({ m }, n) => m.swapPrizes(n.i, n.j)),
   defineHandler("reset_prizes", { execute: executeResetPrizes }),
   defineHandler("restore_prizes", { execute: executeResetPrizes }),
-] as const;
+] as const);

@@ -1,13 +1,13 @@
 import type { SeatId } from "../domain/content.js";
 import { matchesEnergyHost } from "../domain/predicate.js";
 import type { EffectNode } from "../resolution/frame.js";
-import type { MatchState, InPlayEntityRecord } from "../state/model.js";
+import type { Position, InPlayEntityRecord } from "../state/model.js";
 import { board, pokemon } from "../state/queries.js";
 
 type DeckEnergy = Extract<EffectNode, { kind: "attach_deck_energy" }>;
 
 export function matchesDeckEnergyHost(
-  s: MatchState,
+  s: Position,
   seat: SeatId,
   n: DeckEnergy,
   host: InPlayEntityRecord,
@@ -18,7 +18,7 @@ export function matchesDeckEnergyHost(
   );
 }
 
-export function deckEnergyAvailable(s: MatchState, seat: SeatId, n: DeckEnergy) {
+export function deckEnergyAvailable(s: Position, seat: SeatId, n: DeckEnergy) {
   const p = s.players[seat];
   // Looking at hidden cards and shuffling them is itself legal, even without a match.
   if (n.remainderDestination === "deck_shuffle") return p.deck.length > 0;

@@ -14,6 +14,7 @@ import { pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
 import { readPackage } from "@open-poke-dojo/cards";
 import { sha256 } from "../src/hash.js";
+import { authoringInput } from "../src/authoring.js";
 import { runContentCli } from "./process.js";
 
 const repo = resolve(import.meta.dirname, "../../..");
@@ -32,23 +33,47 @@ async function temporary(run: (cwd: string) => Promise<void> | void) {
   }
 }
 
+test("fact shards are ordered, product-scoped, and cannot shadow a second source", () =>
+  temporary((cwd) => {
+    const dir = join(cwd, "eligibility", "facts");
+    mkdirSync(dir, { recursive: true });
+    for (const folder of ["cards", "formats", "presets"]) mkdirSync(join(cwd, folder));
+    writeFileSync(join(cwd, "release.json"), '{"version":"shards"}');
+    writeFileSync(join(cwd, "reviewed-definitions.json"), "[]");
+    writeFileSync(join(cwd, "eligibility", "policies.json"), "[]");
+    const row = (printId: number, product: string) => ({ printId, facts: { product } });
+    writeFileSync(join(dir, "S2.ndjson"), JSON.stringify(row(2, "S2")));
+    const s1 = join(dir, "S1.ndjson");
+    writeFileSync(s1, JSON.stringify(row(1, "S1")) + "\r\n");
+    expect(authoringInput(cwd)).toMatchObject({
+      eligibility: { facts: [row(1, "S1"), row(2, "S2")] },
+    });
+    writeFileSync(s1, '{"facts":{"product":"S1"},"printId":1,"printId":2}');
+    expect(() => authoringInput(cwd)).toThrow(/duplicate key/);
+    writeFileSync(s1, JSON.stringify(row(1, "S2")));
+    expect(() => authoringInput(cwd)).toThrow(/FACT_PRODUCT/);
+    writeFileSync(join(cwd, "eligibility", "facts.json"), "[]");
+    expect(() => authoringInput(cwd)).toThrow(/AMBIGUOUS_FACTS/);
+  }));
+
 test("default artifact directory, byte-exact idempotency and refusal to overwrite", () =>
   temporary(async (cwd) => {
     const build = () => runContentCli(cwd, "build", "--input", starter);
     const first = await build();
     expect(first.status, first.stderr).toBe(0);
-    const out = join("artifacts", "packages", "sample-1.json");
+    const out = join("artifacts", "packages", "sample-v3.json");
     const builtBytes = readFileSync(join(cwd, out));
     const parsed = JSON.parse(builtBytes.toString("utf8"));
     expect(parsed.schemaVersion).toBe(3);
     expect(JSON.parse(first.stdout)).toEqual({
-      version: "sample-1",
+      version: "sample-v3",
       sha256: parsed.sha256,
       out,
     });
-    expect(readPackage(builtBytes, sha256).profiles.standard!.content).toEqual(
-      readPackage(readFileSync(sample), sha256).profiles.standard!.content,
-    );
+    expect(readPackage(builtBytes, sha256).profiles.standard!.content).toEqual({
+      ...readPackage(readFileSync(sample), sha256).profiles.standard!.content,
+      version: "sample-v3",
+    });
     expect(await build()).toEqual(first);
     const changed = Buffer.from("modified artifact");
     writeFileSync(join(cwd, out), changed);
@@ -67,12 +92,13 @@ test("explicit output creates nested folders and preserves the old stdout contra
     const parsed = JSON.parse(builtBytes.toString("utf8"));
     expect(parsed.schemaVersion).toBe(3);
     expect(JSON.parse(first.stdout)).toEqual({
-      version: "sample-1",
+      version: "sample-v3",
       sha256: parsed.sha256,
     });
-    expect(readPackage(builtBytes, sha256).profiles.standard!.content).toEqual(
-      readPackage(readFileSync(sample), sha256).profiles.standard!.content,
-    );
+    expect(readPackage(builtBytes, sha256).profiles.standard!.content).toEqual({
+      ...readPackage(readFileSync(sample), sha256).profiles.standard!.content,
+      version: "sample-v3",
+    });
   }));
 
 test("check-source verifies the real source and refuses stale or invalid source without writing files", () =>

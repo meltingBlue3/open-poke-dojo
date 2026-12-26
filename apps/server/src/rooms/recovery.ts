@@ -1,7 +1,12 @@
 import {
   advanceMatch,
   canonical,
-  createMatch,
+  openMatch,
+  appendJournal,
+  auditSnapshot,
+  journal,
+  checkAuditInvariants,
+  type MatchHotState,
   other,
   type MatchState,
   type AdvanceInput,
@@ -11,6 +16,7 @@ import type { MatchRow, TerminalInput, matchRepository } from "@open-poke-dojo/d
 import { DEFAULT_RULES_BEHAVIORS } from "@open-poke-dojo/rules";
 import { digest } from "../content.js";
 import { acting } from "./timers.js";
+import { sessionFrom, acceptDelta, acceptTerminal, commandEvidence } from "./engine-session.js";
 import { publicEvents, result } from "./summary.js";
 type Evidence = Awaited<ReturnType<ReturnType<typeof matchRepository>["getMatchReplay"]>>;
 export function intent(input: AdvanceInput | TerminalInput) {
@@ -21,7 +27,10 @@ export function intent(input: AdvanceInput | TerminalInput) {
   );
 }
 // Host termination is a separate commit after the last replayable engine boundary.
-export function terminalSnapshot(state: MatchState, winner: MatchResult["winner"]): MatchState {
+export function terminalSnapshot(
+  state: MatchHotState,
+  winner: MatchResult["winner"],
+): MatchHotState {
   const v = state.observerVersions;
   return {
     ...state,
@@ -128,11 +137,10 @@ function verifyOpening(row: MatchRow) {
 }
 function reviewOutcome(
   row: MatchRow,
-  state: MatchState,
+  state: MatchHotState,
   terminal: TerminalInput | null,
   saved: Evidence["result"],
 ) {
-  const snap = row.stateSnapshot;
   if (terminal) {
     check(!state.result);
     const { type, loser } = terminal.payload;
@@ -147,40 +155,28 @@ function reviewOutcome(
       else check(!expired.length && (loser === "A" || loser === "B"));
     }
     const winner = loser ? other(loser) : "draw";
-    check(
-      saved?.reason === type &&
-        saved.winner === winner &&
-        canonical(terminalSnapshot(state, winner)) === canonical(snap),
-    );
+    check(saved?.reason === type && saved.winner === winner);
+    return terminalSnapshot(state, winner);
   } else {
     check(row.concededBy === null);
-    check(canonical(state) === canonical(snap));
     check((state.result?.reason ?? null) === (saved?.reason ?? null));
+    return state;
   }
 }
-function verifyCommands(
-  row: MatchRow,
-  state: MatchState,
-  commands: Evidence["commands"],
-  terminal: TerminalInput | null,
+function verifyCommand(
+  c: Evidence["commands"][number],
+  input: AdvanceInput | TerminalInput,
+  i: number,
+  receipt: unknown,
 ) {
-  for (const [i, c] of commands.entries()) {
-    const input = state.inputs[i] ?? terminal;
-    const receipt =
-      terminal && i === commands.length - 1
-        ? { kind: "host-terminal.v1", timers: row.timers }
-        : (state.receipts[i] ?? null);
-    check(
-      input &&
-        canonical(c.inputPayload) === canonical(input) &&
-        c.seat === input.actorSeat &&
-        c.commandId === input.commandId &&
-        c.normalizedIntent === intent(input) &&
-        c.fromVersion === i &&
-        c.toVersion === i + 1 &&
-        canonical(c.receipt) === canonical(receipt),
-    );
-  }
+  check(
+    c.seat === input.actorSeat &&
+      c.commandId === input.commandId &&
+      c.normalizedIntent === intent(input) &&
+      c.fromVersion === i &&
+      c.toVersion === i + 1 &&
+      canonical(c.receipt) === canonical(receipt),
+  );
 }
 function verifyEventLog(
   state: MatchState,
@@ -217,35 +213,58 @@ export function verify(
       ? (last as TerminalInput)
       : null;
   // Replay the durable log once, independently of state_snapshot and the active provider.
-  const opening = createMatch(config, DEFAULT_RULES_BEHAVIORS);
+  const opening = openMatch(config, DEFAULT_RULES_BEHAVIORS);
   check(opening.status === "candidate");
+  check(canonical(row.versionManifest) === canonical(opening.context.manifest));
+  const session = sessionFrom(opening),
+    log = journal(),
+    inputs: AdvanceInput[] = [];
   let state = opening.state;
-  const projected = publicEvents(state, 0);
+  appendJournal(log, opening);
+  const projected = publicEvents(opening);
   for (const command of terminal ? commands.slice(0, -1) : commands) {
-    const next = advanceMatch(state, command.inputPayload as AdvanceInput, DEFAULT_RULES_BEHAVIORS);
+    const input = command.inputPayload as AdvanceInput;
+    const next = advanceMatch(session.context, state, input, session);
     check(next.status === "candidate");
-    projected.push(...publicEvents(next.state, state.turn, projected.length));
+    inputs.push(input);
+    appendJournal(log, next);
+    projected.push(...publicEvents(next));
+    acceptDelta(session, next);
     state = next.state;
+    verifyCommand(command, input, inputs.length - 1, commandEvidence(next));
   }
+  if (terminal)
+    verifyCommand(commands.at(-1)!, terminal, inputs.length, {
+      kind: "host-terminal.v1",
+      timers: row.timers,
+    });
+  const archive = auditSnapshot(session.context, state, log, inputs, [
+    ...session.receipts.values(),
+  ]);
+  check(checkAuditInvariants(archive, session.context.behaviors).length === 0);
   check(
     canonical(projected) === canonical(presentationEvents.map(({ id: _id, ...event }) => event)),
   );
-  reviewOutcome(row, state, terminal, saved);
-  check(
-    row.commitVersion === snap.commitVersion &&
-      row.id === state.config.matchId &&
-      canonical(row.versionManifest) === canonical(state.manifest),
-  );
+  const restored = reviewOutcome(row, state, terminal, saved);
+  check(canonical(restored) === canonical(snap));
+  check(row.commitVersion === restored.commitVersion && row.id === restored.matchId);
   check((row.status === "ended") === !!saved && commands.length === row.commitVersion);
-  verifyCommands(row, state, commands, terminal);
-  verifyEventLog(state, ruleEvents, opening.events.length);
+  verifyEventLog(archive, ruleEvents, opening.events.length);
   if (saved) {
-    const projected = result(state, presentationEvents, saved.winner, saved.reason, frozen.faces);
+    const projected = result(
+      state,
+      config.content,
+      presentationEvents,
+      saved.winner,
+      saved.reason,
+      frozen.faces,
+    );
     check(
-      saved.winner === snap.result?.winner &&
+      saved.winner === restored.result?.winner &&
         canonical(saved.summary) === canonical(projected.summary) &&
         canonical(saved.faces) === canonical(projected.faces),
     );
   }
-  return terminal ? snap : state;
+  if (terminal) acceptTerminal(session, restored);
+  return { session, state: restored };
 }

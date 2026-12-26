@@ -12,11 +12,11 @@ export interface Protections {
   blockBurnCure?: boolean;
   preventSwitch?: boolean;
 }
-export const EFFECT_SIDES = ["self", "opponent"] as const;
+export const EFFECT_SIDES = Object.freeze(["self", "opponent"] as const);
 export type Side = (typeof EFFECT_SIDES)[number];
-export const DRAW_SIDES = [...EFFECT_SIDES, "both"] as const;
+export const DRAW_SIDES = Object.freeze([...EFFECT_SIDES, "both"] as const);
 // These categories are mutually exclusive by printed identity.
-export const searchBuckets = [
+export const searchBuckets = Object.freeze([
   "item",
   "pokemon_tool",
   "supporter",
@@ -25,9 +25,9 @@ export const searchBuckets = [
   "water_pokemon",
   "energy",
   "pokemon",
-] as const;
+] as const);
 export type SearchBucket = (typeof searchBuckets)[number];
-export const CARD_FILTERS = [
+export const CARD_FILTERS = Object.freeze([
   ...searchBuckets,
   "tag_team",
   "ultra_beast",
@@ -38,7 +38,7 @@ export const CARD_FILTERS = [
   "gx_pokemon",
   "basic_pokemon",
   "no_rule_pokemon",
-] as const;
+] as const);
 export type CardFilter = (typeof CARD_FILTERS)[number];
 export type HandCost = {
   kind: "pay_discard_cost" | "pay_lost_zone_cost";
@@ -298,7 +298,6 @@ export type EffectNode =
       zone?: "bench" | "board";
     }
   | { kind: "move_counters_from_each"; max: number }
-  | { kind: "dispose_in_use"; destination?: "discard" | "lost_zone" }
   | { kind: "select_cards"; zone: "hand" | "discard" | "bench"; min: number; max: number }
   | { kind: "select_target"; side: Side; zone: "active" | "bench" | "board" }
   | { kind: "reveal_shuffle"; count: number }

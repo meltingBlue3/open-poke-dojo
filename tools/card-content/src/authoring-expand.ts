@@ -1,3 +1,4 @@
+import { z } from "zod";
 type SourceEntry = { uri: string; revision: string; locator?: string | undefined };
 type SourceMap = Record<string, SourceEntry>;
 type RawPrint = {
@@ -6,45 +7,47 @@ type RawPrint = {
   setCode?: string;
   collectorNumber?: string;
 };
-type ExceptionGroup = {
-  source: string;
-  setCode: string;
-  printRanges: string[];
-  locator?: string;
-};
+const exceptionGroup = z.strictObject({
+  source: z.string().min(1),
+  setCode: z.string().min(1),
+  printRanges: z.array(z.string().min(1)).min(1),
+  locator: z.string().min(1).optional(),
+});
+const citation = exceptionGroup.pick({ source: true, locator: true });
+type ExceptionGroup = z.infer<typeof exceptionGroup>;
+
+function sourceEntry(sources: SourceMap, id: string) {
+  if (!Object.hasOwn(sources, id)) throw Error("UNKNOWN_EVIDENCE_SOURCE: " + id);
+  return sources[id]!;
+}
 
 function expandCitation(raw: unknown, sources: SourceMap): unknown {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return raw;
   const obj = raw as Record<string, unknown>;
   if (typeof obj.source !== "string") return raw;
-  const entry = sources[obj.source];
-  if (!entry) throw Error("UNKNOWN_EVIDENCE_SOURCE: " + obj.source);
+  citation.parse(obj);
+  const entry = sourceEntry(sources, obj.source);
   const locator = typeof obj.locator === "string" ? obj.locator : entry.locator;
   if (!locator) throw Error("MISSING_CITATION_LOCATOR: " + obj.source);
   return { uri: entry.uri, revision: entry.revision, locator };
 }
 
-function parseRanges(ranges: string[]): number[] {
+function parseRanges(ranges: string[], limit: number): number[] {
   const ids: number[] = [];
   for (const row of ranges) {
-    for (const part of row
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean)) {
-      const bounds = part.split("..");
-      if (bounds.length === 1) {
-        const n = Number(bounds[0]);
-        if (!Number.isSafeInteger(n) || n <= 0) throw Error("INVALID_PRINT_RANGE: " + part);
-        ids.push(n);
-      } else if (bounds.length === 2) {
-        const start = Number(bounds[0]),
-          end = Number(bounds[1]);
-        if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start <= 0 || end < start)
-          throw Error("INVALID_PRINT_RANGE: " + part);
-        for (let n = start; n <= end; n++) ids.push(n);
-      } else {
+    for (const value of row.split(",")) {
+      const part = value.trim();
+      const match = /^([1-9]\d*)(?:\.\.([1-9]\d*))?$/u.exec(part);
+      const start = Number(match?.[1]),
+        end = Number(match?.[2] ?? start);
+      if (
+        !Number.isSafeInteger(start) ||
+        !Number.isSafeInteger(end) ||
+        end < start ||
+        end - start + 1 > limit - ids.length
+      )
         throw Error("INVALID_PRINT_RANGE: " + part);
-      }
+      for (let n = start; n <= end; n++) ids.push(n);
     }
   }
   return ids;
@@ -57,9 +60,8 @@ function expandExceptionGroups(
 ) {
   const expanded: Record<string, unknown>[] = [];
   for (const group of groups) {
-    const entry = sources[group.source];
-    if (!entry) throw Error("UNKNOWN_EVIDENCE_SOURCE: " + group.source);
-    for (const printId of parseRanges(group.printRanges)) {
+    const entry = sourceEntry(sources, group.source);
+    for (const printId of parseRanges(group.printRanges, printsById.size - expanded.length)) {
       const p = printsById.get(printId);
       if (!p) throw Error("UNKNOWN_EXCEPTION_PRINT: " + printId);
       if (p.setCode !== group.setCode || !p.collectorNumber)
@@ -100,11 +102,11 @@ function expandFormat(
   }
   if (Array.isArray(m.exceptionGroups)) {
     const grouped = expandExceptionGroups(
-      m.exceptionGroups as ExceptionGroup[],
+      exceptionGroup.array().parse(m.exceptionGroups),
       printsById,
       sources,
     );
-    const existing = Array.isArray(m.exceptions) ? m.exceptions : [];
+    const existing = z.array(z.unknown()).parse(m.exceptions ?? []);
     m.exceptions = [...existing, ...grouped];
     delete m.exceptionGroups;
   }
@@ -167,7 +169,7 @@ export function expandAuthoringBundle(
     formats: bundle.formats.map((f) => expandFormat(f, printsById, sources)),
     eligibility: {
       policies: bundle.eligibility.policies,
-      facts: bundle.eligibility.facts.map((entry) => expandFactEntry(entry, sources)),
+      facts: expandFactEntries(bundle.eligibility.facts, sources),
     },
   };
 }

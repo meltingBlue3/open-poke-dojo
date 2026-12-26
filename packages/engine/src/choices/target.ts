@@ -1,8 +1,8 @@
 import type { SeatId } from "../domain/content.js";
-import type { MatchState, PlayerPrompt } from "../state/model.js";
+import type { Position, PlayerPrompt } from "../state/model.js";
 import { board } from "../state/queries.js";
 export function targetPrompt(
-  s: MatchState,
+  s: Position,
   seat: SeatId,
   generation: number,
   targetSeat: SeatId,

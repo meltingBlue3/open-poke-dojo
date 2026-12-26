@@ -8,7 +8,7 @@ import { effectEnergyHosts } from "../../choices/filters.js";
 import { defineHandler } from "./types.js";
 import { selectedCards } from "./shared.js";
 
-export const energyAttachHandlers = [
+export const energyAttachHandlers = Object.freeze([
   deckEnergyHandler,
   defineHandler("attach_effect_energy", {
     prompt: promptEnergy,
@@ -35,4 +35,4 @@ export const energyAttachHandlers = [
     validateStepState: validateEnergyPlan,
     projectPromptMeta: energyPromptMeta,
   }),
-] as const;
+] as const);

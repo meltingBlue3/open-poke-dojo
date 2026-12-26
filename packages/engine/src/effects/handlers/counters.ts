@@ -4,7 +4,7 @@ import { defineHandler, type EffectPromptMeta } from "./types.js";
 import { indices } from "./shared.js";
 import { targetPrompt } from "../../choices/target.js";
 
-export const counterHandlers = [
+export const counterHandlers = Object.freeze([
   defineHandler("move_counters", {
     prompt({ s, seat, frame: f, generation, base }, n) {
       const p = s.players[seat];
@@ -72,4 +72,4 @@ export const counterHandlers = [
       } else m.complete(result(0));
     },
   }),
-] as const;
+] as const);

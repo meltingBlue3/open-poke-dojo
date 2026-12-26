@@ -7,11 +7,9 @@ import {
   readMatch,
   shuffle,
   splitMixSeed,
-  withBehaviorSet,
   type CardDefinition,
   type MatchState,
   type EffectNode,
-  type RandomState,
   type MatchConfig,
   type Action,
   type Decision,
@@ -60,26 +58,26 @@ export function formal(a: number[], b: number[] = [31030], prep: EffectNode[] = 
 }
 export function seeded(c: MatchConfig) {
   let seed = 1;
-  let rng: RandomState;
+  let rng: ReturnType<typeof coin>;
   let random: MatchConfig["random"];
   do {
     random = { version: "xoshiro128ss-v1", seed: splitMixSeed(seed++) };
-    rng = coin({ source: random, cursor: 0, records: [] }, "opening");
-  } while (rng.records.at(-1)!.result !== true);
+    rng = coin(random, "opening");
+  } while (rng.record.result !== true);
   c.random = random;
   for (const seat of ["A", "B"] as const) {
-    rng = shuffle(rng, seat, c.decks[seat].length);
+    rng = shuffle(random, seat, c.decks[seat].length, rng.next);
     const desired = c.decks[seat];
     const inverse: number[] = [];
-    (rng.records.at(-1)!.result as number[]).forEach((source, i) => {
+    (rng.record.result as number[]).forEach((source, i) => {
       inverse[source] = desired[i]!;
     });
     c.decks[seat] = inverse;
   }
   return c;
 }
-export function rules<T>(fn: () => T): T {
-  return withBehaviorSet(DEFAULT_RULES_BEHAVIORS, fn);
+export function readFormal(s: MatchState, observer: Parameters<typeof readMatch>[1]) {
+  return readMatch(s, observer, DEFAULT_RULES_BEHAVIORS);
 }
 export const checked = (s: MatchState) => checkState(s);
 export const select = (s: MatchState, ...cards: string[]) =>
@@ -100,14 +98,18 @@ export function legalTrainer(s: MatchState, print: number) {
 }
 export function rejected(s: MatchState, action: Action) {
   expect(actions(s)).not.toContainEqual(action);
-  expect(advanceMatch(s, command(s, s.current, action)).status).toBe("rejected");
+  expect(advanceMatch(s, command(s, s.current, action), DEFAULT_RULES_BEHAVIORS).status).toBe(
+    "rejected",
+  );
   checked(s);
 }
 export function decisionRejected(s: MatchState, d: Decision) {
-  expect(advanceMatch(s, command(s, currentPrompt(s).seat, d)).status).toBe("rejected");
+  expect(
+    advanceMatch(s, command(s, currentPrompt(s).seat, d), DEFAULT_RULES_BEHAVIORS).status,
+  ).toBe("rejected");
 }
 export function onlyActorInspected(s: MatchState) {
-  const operator = readMatch(s, { role: "player", seat: "A" });
+  const operator = readFormal(s, { role: "player", seat: "A" });
   expect(operator.role).toBe("player");
   if (operator.role === "verifier") throw Error("unexpected verifier");
   expect(operator.events.some((e) => e.type === "cardsInspected")).toBe(true);
@@ -116,7 +118,7 @@ export function onlyActorInspected(s: MatchState) {
     { role: "spectator" },
     { role: "public_replay" },
   ] as const) {
-    const v = readMatch(s, observer);
+    const v = readFormal(s, observer);
     if (v.role === "verifier") throw Error("unexpected verifier");
     expect(v.events.some((e) => e.type === "cardsInspected")).toBe(false);
   }
@@ -156,7 +158,11 @@ export function assertPrivatePrompt(s: MatchState) {
     { role: "spectator" },
     { role: "public_replay" },
   ] as const) {
-    expect(readMatch(s, observer)).toMatchObject({ prompt: null, promptMeta: null, viewing: null });
+    expect(readFormal(s, observer)).toMatchObject({
+      prompt: null,
+      promptMeta: null,
+      viewing: null,
+    });
   }
 }
 export { opening, attach, cycle, evolve, pass, use, currentPrompt, trainerAction };

@@ -1,5 +1,5 @@
 import type { CardBehavior } from "../types.js";
-export const rewrite: CardBehavior = {
+export const rewrite = Object.freeze<CardBehavior>({
   id: "rewrite",
   rewriteCard(_s, _seat, def) {
     if (def.category !== "trainer" || def.subtype !== "supporter") return def;
@@ -13,4 +13,4 @@ export const rewrite: CardBehavior = {
       ],
     };
   },
-};
+});

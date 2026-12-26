@@ -11,7 +11,7 @@ import {
   readMatch,
   legalActions,
   restoreMatch,
-  type RandomState,
+  type RandomSource,
   type DamageInput,
 } from "@open-poke-dojo/engine";
 import { validateDeck } from "@open-poke-dojo/rules";
@@ -58,18 +58,18 @@ it("checks deck limits and production shuffle cursor", () => {
   expect(validateDeck(c.decks.A, c.content)).toBe(true);
   for (const d of [[], Array(60).fill(1), Array(60).fill(209), [999, ...c.decks.A.slice(1)]])
     expect(validateDeck(d, c.content)).toBe(false);
-  const r: RandomState = {
-    source: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
-    cursor: 0,
-    records: [],
-  };
+  const source: RandomSource = { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] };
   expect(xoshiro128ss([1, 2, 3, 4]).value).toBe(11520);
-  const x = shuffle(r, "test", 60);
-  expect(x).toEqual(shuffle(r, "test", 60));
-  expect(x.cursor).toBe(59);
-  expect(new Set(x.records[0]!.result as number[])).toEqual(new Set(permutation()));
-  expect(coin(x, "flip").cursor).toBe(60);
-  expect(r.cursor).toBe(0);
+  const x = shuffle(source, "test", 60);
+  expect(x).toEqual(shuffle(source, "test", 60));
+  expect(x.next.cursor).toBe(59);
+  expect(new Set(x.record.result as number[])).toEqual(new Set(permutation()));
+  const y = coin(source, "flip", x.next);
+  expect(y.next).toMatchObject({ cursor: 60, requests: 2 });
+  expect(y.record).toMatchObject({ start: 59, end: 60, purpose: "flip" });
+  expect(y.next).not.toHaveProperty("records");
+  expect(x.next.cursor).toBe(59);
+  expect(source.seed).toEqual([1, 2, 3, 4]);
 });
 it("T01 mutual redraw then two single redraws, keeper locks prizes before bonus", () => {
   const c = example();

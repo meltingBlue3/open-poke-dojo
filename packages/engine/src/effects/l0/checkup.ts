@@ -2,7 +2,7 @@ import { PrizeMutation } from "./prizes.js";
 import { Unresolved, has, field } from "../../modifiers/rules.js";
 import { other, type SeatId } from "../../domain/content.js";
 import type { InPlayEntityId } from "../../domain/identity.js";
-import type { MatchState, InPlayEntityRecord } from "../../state/model.js";
+import type { Position, InPlayEntityRecord } from "../../state/model.js";
 import { definition, pokemon, board, remainingHP } from "../../state/queries.js";
 import {
   effectiveTools,
@@ -12,7 +12,7 @@ import {
 } from "../../modifiers/index.js";
 import type { Task } from "../../resolution/progress.js";
 
-function consumePendingHit(s: MatchState) {
+function consumePendingHit(s: Position) {
   const previous = s.progress.earlierHits?.pop();
   if (previous) s.progress.hit = previous;
   else delete s.progress.hit;
@@ -74,7 +74,7 @@ export abstract class CheckupMutation extends PrizeMutation {
   ) {
     const s = this.s;
     e.damageCounters = queryEffectiveMaxHP(s, e) / 10 - 1;
-    s.events.push({
+    this.emit({
       type: "survival",
       target: e.id,
       via: native ? "ability" : protectedHit ? "protection" : "tool",
@@ -110,7 +110,7 @@ export abstract class CheckupMutation extends PrizeMutation {
         t.index = 2;
       }
       if (t.index === 2) {
-        s.events.push({ type: "checkup", step, unawakened: [...t.unawakened] });
+        this.emit({ type: "checkup", step, unawakened: [...t.unawakened] });
         t.index = 0;
         t.step++;
         if (step === 4 && t.unawakened.length && s.config.rules.granular) {
@@ -173,7 +173,7 @@ export abstract class CheckupMutation extends PrizeMutation {
           e.protections?.blockBurnCure ||
           pokemon(s, e).protections?.blockBurnCure
         );
-      s.events.push({
+      this.emit({
         type: "burnCheck",
         target: e.id,
         turn: s.turn,
@@ -202,7 +202,7 @@ export abstract class CheckupMutation extends PrizeMutation {
     }
     const required = Math.max(x.headsRequired, double ? 2 : 1),
       awake = t.flips.filter(Boolean).length >= required;
-    s.events.push({
+    this.emit({
       type: "sleepCheck",
       turn: s.turn,
       target: e.id,
@@ -220,9 +220,9 @@ export abstract class CheckupMutation extends PrizeMutation {
   private checkupFlip(purpose: "burn" | "sleep", count: number, index: number) {
     const s = this.s;
     if (!index) this.beginCoins({ kind: "coins", count });
-    const group = s.progress.coins.at(-1)!,
+    const group = s.progress.pendingCoin!,
       cursor = s.random.cursor,
-      raw = this.rawFlip(purpose);
+      raw = this.roll(purpose);
     group.rounds[0]!.flips.push({ cursor, raw, adopted: raw });
     return raw;
   }
@@ -271,11 +271,11 @@ export abstract class CheckupMutation extends PrizeMutation {
     for (const { seat, e, instance, heal, nightmare } of effects) {
       const fact = { type: "sleepFollowup", turn: s.turn, instance, target: e.id } as const;
       if (heal) {
-        s.events.push({ ...fact, effect: "heal" });
+        this.emit({ ...fact, effect: "heal" });
         e.damageCounters = 0;
       }
       if (nightmare) {
-        s.events.push({ ...fact, effect: "nightmare" });
+        this.emit({ ...fact, effect: "nightmare" });
         this.counters(other(seat), 6);
       }
     }

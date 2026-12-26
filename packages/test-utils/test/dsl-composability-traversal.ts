@@ -1,3 +1,4 @@
+import { DEFAULT_RULES_BEHAVIORS } from "@open-poke-dojo/rules";
 import { expect } from "vitest";
 import {
   advanceMatch,
@@ -48,20 +49,24 @@ function proposedAnswers(p: PlayerPrompt): Decision[] {
   }
 }
 export function checkState(s: MatchState) {
-  expect(checkInvariants(s)).toEqual([]);
-  const restored = restoreMatch(JSON.parse(JSON.stringify(s)) as MatchState, s.config);
+  expect(checkInvariants(s, DEFAULT_RULES_BEHAVIORS)).toEqual([]);
+  const restored = restoreMatch(
+    JSON.parse(JSON.stringify(s)) as MatchState,
+    s.config,
+    DEFAULT_RULES_BEHAVIORS,
+  );
   expect(restored.status).toBe("restored");
   if (restored.status !== "restored") throw Error("Invalid snapshot");
   // restoreMatch already verifies the entire prefix by replay; independently verify each terminal path.
   if (s.next.type === "action" || s.next.type === "ended")
-    expect(replayMatch(s.config, s.inputs, s).status).toBe("verified");
+    expect(replayMatch(s.config, s.inputs, s, DEFAULT_RULES_BEHAVIORS).status).toBe("verified");
   for (const observer of [
     { role: "player", seat: "A" },
     { role: "player", seat: "B" },
     { role: "spectator" },
     { role: "public_replay" },
   ] as const) {
-    const v = readMatch(s, observer);
+    const v = readMatch(s, observer, DEFAULT_RULES_BEHAVIORS);
     if (v.role === "verifier") throw Error("unexpected verifier");
     for (const seat of ["A", "B"] as const) {
       if (observer.role !== "player" || observer.seat !== seat)
@@ -98,7 +103,7 @@ export function drive(s: MatchState, depth = 0): number {
       : proposedAnswers(currentPrompt(s)).map((d) => command(s, currentPrompt(s).seat, d));
   let accepted = 0;
   for (const cmd of input) {
-    const result = advanceMatch(s, cmd);
+    const result = advanceMatch(s, cmd, DEFAULT_RULES_BEHAVIORS);
     if (cmd.payload.type === "decision" && cmd.payload.decision.kind === "select_cards") {
       expect(result.status === "candidate").toBe(
         fitsCardSelection(currentPrompt(s), cmd.payload.decision.cards),
@@ -108,7 +113,7 @@ export function drive(s: MatchState, depth = 0): number {
       expect(result.status).toBe("rejected");
       continue;
     }
-    const replayed = advanceMatch(restored, cmd);
+    const replayed = advanceMatch(restored, cmd, DEFAULT_RULES_BEHAVIORS);
     expect(replayed).toEqual(result);
     accepted += drive(result.state, depth + 1);
   }

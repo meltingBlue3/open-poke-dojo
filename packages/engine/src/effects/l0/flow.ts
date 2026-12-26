@@ -2,22 +2,27 @@ import { CheckupMutation } from "./checkup.js";
 import { ensureResolved, Unresolved, protectedTarget, rewritten } from "../../modifiers/rules.js";
 import { isHandCost, other, type SeatId } from "../../domain/content.js";
 import type { CardInstanceId } from "../../domain/identity.js";
-import { coin } from "../../random/index.js";
 import { clone, type InPlayEntityRecord, type Action, type HandSign } from "../../state/model.js";
 import type { EffectNode } from "../../resolution/frame.js";
-import { definition, pokemon, board, handRefs, top } from "../../state/queries.js";
+import {
+  attemptedTrainer,
+  definition,
+  pokemon,
+  board,
+  handRefs,
+  top,
+} from "../../state/queries.js";
 import { turnUsage } from "../../usage/index.js";
-import { destination as replaceDiscard } from "../../triggers/replacement.js";
 import { reaction, type Trigger } from "../../triggers/queue.js";
+import { destination as replaceDiscard } from "../../triggers/replacement.js";
 import { anchorModifier, protectsFromAbility } from "../../modifiers/index.js";
 import { outcome, type Task } from "../../resolution/progress.js";
 
 export class FlowMutation extends CheckupMutation {
   start() {
     this.window("S0");
-    this.s.random = coin(this.s.random, "order");
-    this.s.choiceHolder = this.s.random.records[0]!.result ? "A" : "B";
-    this.s.events.push({ type: "choice", choiceHolder: this.s.choiceHolder });
+    this.s.choiceHolder = this.roll("order") ? "A" : "B";
+    this.emit({ type: "choice", choiceHolder: this.s.choiceHolder });
     this.ask("order", [this.s.choiceHolder]);
   }
 
@@ -26,15 +31,17 @@ export class FlowMutation extends CheckupMutation {
   }
 
   order(first: SeatId) {
-    this.s.progress.activeSince[other(first)] = 1;
+    this.s.progress.activeSince[other(first)] = ++this.s.transitionSeq;
     this.s.first = first;
     this.s.current = first;
-    this.s.events.push({ type: "order", first });
+    this.emit({ type: "order", first });
   }
 
   turn(seat: SeatId) {
     const s = this.s,
       p = s.players[seat];
+    if (s.turn) s.previousTurn = { turn: s.turn, seat: s.current, knockouts: s.turnKnockouts };
+    s.turnKnockouts = [];
     s.current = seat;
     s.turn++;
     p.personalTurns++;
@@ -64,7 +71,7 @@ export class FlowMutation extends CheckupMutation {
     if (d.category !== "trainer") throw Error("invalid trainer");
     if (!checked && s.config.rules.trainerCheck && d.subtype === "item") {
       const passed = this.flip("trainer-check");
-      s.events.push({ type: "trainerCheck", seat, passed });
+      this.emit({ type: "trainerCheck", seat, passed });
       if (!passed) {
         p.hand = p.hand.filter((x) => !cards.includes(x));
         p.epoch++;
@@ -101,10 +108,10 @@ export class FlowMutation extends CheckupMutation {
       p.supporterUsed = true;
       if (d.supporterKey) s.progress.supporter = d.supporterKey;
     }
-    s.events.push({ type: "trainerUsed", seat, cards });
+    this.emit({ type: "trainerUsed", seat, cards });
   }
 
-  dispose(destination: "discard" | "lost_zone") {
+  dispose() {
     const s = this.s,
       frame = s.stack[0]!;
     const cards = s.staging.filter((x) => x.frameId === frame.frameId).map((x) => x.card);
@@ -112,12 +119,9 @@ export class FlowMutation extends CheckupMutation {
     for (const card of cards)
       frame.disposedSources.push({
         card,
-        destination:
-          destination === "lost_zone" || replaceDiscard(s, card) === "lost_zone"
-            ? "lost_zone"
-            : "discard",
+        destination: replaceDiscard(s, card) === "lost_zone" ? "lost_zone" : "discard",
       });
-    this.send(cards, undefined, false, destination === "lost_zone");
+    this.send(cards);
     return cards.length;
   }
 
@@ -128,13 +132,13 @@ export class FlowMutation extends CheckupMutation {
     if (passed === undefined) {
       passed = this.flip("trainer-check");
       if (s.config.rules.granular) {
-        this.pause({ kind: "check", action, card: this.attemptCard(action), passed });
+        this.pause({ kind: "check", action, card: attemptedTrainer(s, action)!, passed });
         return;
       }
     }
-    s.events.push({ type: "trainerCheck", seat, passed });
+    this.emit({ type: "trainerCheck", seat, passed });
     if (!passed) {
-      this.send(p.hand.splice(p.hand.indexOf(this.attemptCard(action)), 1));
+      this.send(p.hand.splice(p.hand.indexOf(attemptedTrainer(s, action)!), 1));
       p.epoch++;
       this.main();
       return;
@@ -143,19 +147,6 @@ export class FlowMutation extends CheckupMutation {
     else if (action.kind === "stadium" || action.kind === "tool" || action.kind === "evolve")
       this.dynamic(action);
     else if (action.kind === "play") this.place(seat, [action.card]);
-  }
-
-  attemptCard(action: Action) {
-    const s = this.s,
-      ref =
-        action.kind === "trainer"
-          ? action.cards[0]!
-          : action.kind === "evolve"
-            ? action.candy!
-            : "card" in action
-              ? action.card
-              : "";
-    return s.players[s.current].hand[handRefs(s, s.current).indexOf(ref)]!;
   }
 
   effectCheckpoint() {
@@ -178,7 +169,7 @@ export class FlowMutation extends CheckupMutation {
       formId: e.layers.at(-1)!.id,
       targetSlot: p.active === e ? "active" : "bench",
     };
-    s.events.push(fact);
+    this.emit(fact);
     s.triggers.push(fact);
     if (!this.deferTriggers) this.drain();
   }
@@ -263,21 +254,11 @@ export class FlowMutation extends CheckupMutation {
 
   copyAttack(source: CardInstanceId, slot: string) {
     this.s.progress.strike!.copied = { source, slot };
-    this.s.events.push({ type: "attackCopied", seat: this.s.current, attack: slot, card: source });
+    this.emit({ type: "attackCopied", seat: this.s.current, attack: slot, card: source });
   }
 
   closeChain() {
     delete this.s.progress.strike;
-  }
-
-  strike(granted: boolean) {
-    const s = this.s;
-    s.progress.strike = {
-      user: s.players[s.current].active!.id,
-      turn: s.turn,
-      count: (s.progress.strike?.count ?? 0) + 1,
-      granted,
-    };
   }
 
   batch(cards: string[], target: number) {
@@ -290,8 +271,8 @@ export class FlowMutation extends CheckupMutation {
     p.hand = p.hand.filter((x) => !ids.includes(x));
     p.epoch++;
     p.attached = true;
-    s.events.push({ type: "attach", seat: s.current, card: ids[0]! });
-    s.events.push({ type: "attachBatch", seat: s.current, target: host.id, members: ids });
+    this.emit({ type: "attach", seat: s.current, card: ids[0]! });
+    this.emit({ type: "attachBatch", seat: s.current, target: host.id, members: ids });
     this.deferTriggers = true;
     for (const id of ids) this.bind(id, host, "hand");
     this.deferTriggers = false;
@@ -369,11 +350,7 @@ export class FlowMutation extends CheckupMutation {
     if (text.category !== "trainer") throw Error("invalid loan");
     if (text.effect.some((n) => n.kind === "borrow")) throw new Unresolved("nested supporter");
     s.progress.borrowed = { card, from: t.from, parent: f.frameId };
-    this.pushFrame(
-      text.effect.filter((x) => x.kind !== "dispose_in_use"),
-      f.sourceCards,
-      "parent",
-    );
+    this.pushFrame(text.effect, f.sourceCards, "parent");
   }
 
   takeTask() {
@@ -384,8 +361,8 @@ export class FlowMutation extends CheckupMutation {
 
   revealSigns(round: number, A: HandSign, B: HandSign) {
     const winner = outcome(A, B);
-    this.s.progress.rps.push({ round, A, B, winner });
-    this.s.events.push({ type: "rpsReveal", round, winner });
+    this.journal.signs.push({ round, A, B, winner });
+    this.emit({ type: "rpsReveal", round, winner });
     return winner;
   }
 

@@ -1,12 +1,12 @@
 ---
 owner: architecture
 status: design-baseline
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-26
 ---
 
 # 技术栈与 Monorepo 规范
 
-> 本文记录 Open Poké Dojo 已确认的技术选型、数据存储归属与 Monorepo 规划结构。选型权衡与被否决备选方案见 [ADR-0002](../adr/0002-typescript-monorepo-and-react-dom-over-game-engine.md)、[ADR-0003](../adr/0003-socketio-and-server-projected-views-over-colyseus.md) 与 [ADR-0006](../adr/0006-snapshot-plus-action-log-on-postgresql.md)。
+> 本文记录 Open Poké Dojo 已确认的技术选型、数据存储归属与 Monorepo 规划结构。选型权衡与被否决备选方案见 [ADR-0002](../adr/0002-typescript-monorepo-and-react-dom-over-game-engine.md)、[ADR-0003](../adr/0003-socketio-and-server-projected-views-over-colyseus.md) 与 [ADR-0012](../adr/0012-hot-state-and-verified-recovery.md)。
 
 ## 1. 确认技术栈
 
@@ -40,16 +40,16 @@ last_reviewed: 2026-12-21
 
 ## 2. 数据存储归属矩阵
 
-| 数据类别                       | 存储位置                                                  | 持久化与更新策略                                   |
-| :----------------------------- | :-------------------------------------------------------- | :------------------------------------------------- |
-| 用户账号、训练家名片与装扮偏好 | PostgreSQL                                                | 常规关系表事务读写                                 |
-| 玩家卡组与卡表清单             | PostgreSQL                                                | 关联构筑卡牌 ID 与印刷 ID，保存校验状态            |
-| 版本化卡牌内容包               | [Git 中的 JSON](content-package-format.md)                | 服务端启动时加载，开局冻结双方可达定义             |
-| 正在进行的对局权威态           | 服务端房间内存 + PostgreSQL（快照 JSONB + 操作/事件日志） | 每次有效推进**先 PG 单事务提交，再确认并推送视图** |
-| 对局历史、练牌统计与复盘时间线 | PostgreSQL                                                | 终局事务一次性写入，无段位/天梯积分字段            |
-| 匹配队列、好友房状态、在线状态 | 初期服务内存；多节点时迁入 Redis                          | 临时态，不作为权威历史                             |
-| 高清卡面图片资产               | 对象存储 + CDN                                            | 静态缓存，前端按印刷 ID 引用                       |
-| 上游原始卡牌数据库             | 外部只读快照（WishLab `cards.sqlite3`）                   | 仅离线管线只读消费，**线上服务严禁直连**           |
+| 数据类别                       | 存储位置                                                                                                                       | 持久化与更新策略                                   |
+| :----------------------------- | :----------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------- |
+| 用户账号、训练家名片与装扮偏好 | PostgreSQL                                                                                                                     | 常规关系表事务读写                                 |
+| 玩家卡组与卡表清单             | PostgreSQL                                                                                                                     | 关联构筑卡牌 ID 与印刷 ID，保存校验状态            |
+| 版本化卡牌内容包               | [Git 中的 JSON](content-package-format.md)                                                                                     | 服务端启动时加载，开局冻结双方可达定义             |
+| 正在进行的对局权威态           | 服务端房间内存 + PostgreSQL（[冻结开局与热状态](../explanation/architecture.md#33-冻结开局热状态与增量日志) + 操作和事件日志） | 每次有效推进**先 PG 单事务提交，再确认并推送视图** |
+| 对局历史、练牌统计与复盘时间线 | PostgreSQL                                                                                                                     | 终局事务一次性写入，无段位/天梯积分字段            |
+| 匹配队列、好友房状态、在线状态 | 初期服务内存；多节点时迁入 Redis                                                                                               | 临时态，不作为权威历史                             |
+| 高清卡面图片资产               | 对象存储 + CDN                                                                                                                 | 静态缓存，前端按印刷 ID 引用                       |
+| 上游原始卡牌数据库             | 外部只读快照（WishLab `cards.sqlite3`）                                                                                        | 仅离线管线只读消费，**线上服务严禁直连**           |
 
 ---
 

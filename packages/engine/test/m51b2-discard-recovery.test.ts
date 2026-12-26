@@ -4,7 +4,7 @@ import {
   discardRecoveryChoices,
   isPendingMainSource,
 } from "../src/choices/discard-recovery.js";
-import { initial, instanceId, Mutation } from "../src/effects/mutate.js";
+import { initial, instanceId, Mutation } from "./mutation-fixture.js";
 import type { MatchConfig } from "../src/state/model.js";
 import type { CardDefinitionId, GameplayCardId } from "../src/domain/identity.js";
 

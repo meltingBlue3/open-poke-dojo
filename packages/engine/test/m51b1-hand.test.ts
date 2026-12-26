@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initial, instanceId, Mutation } from "../src/effects/mutate.js";
+import { initial, instanceId, Mutation } from "./mutation-fixture.js";
 import { effectPrompt, validEffectChoice } from "../src/choices/effect.js";
 import { resolve } from "../src/effects/interpreter.js";
 import { meetsDeckRequirements } from "../src/legality/deck-requirements.js";

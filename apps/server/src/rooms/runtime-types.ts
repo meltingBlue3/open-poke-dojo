@@ -9,7 +9,8 @@ export type Token = {
   observerVersion: number;
   commitVersion: number;
 };
-export type Room = {
+import type { EngineSession } from "./engine-session.js";
+export type Room = EngineSession & {
   row: MatchRow;
   clock: Clock;
   events: PublicEvent[];

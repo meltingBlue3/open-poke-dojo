@@ -1,6 +1,6 @@
 import type { AbilitySlotDefinition, CardDefinition, SeatId } from "../domain/content.js";
 import type { Mutation } from "../effects/mutate.js";
-import type { MatchState, Action, InPlayEntityRecord } from "../state/model.js";
+import type { Position, Action, InPlayEntityRecord } from "../state/model.js";
 import { rewrite } from "./builtin/rewrite.js";
 import { perfection } from "./builtin/perfection.js";
 import { embraceBehavior } from "./builtin/embrace.js";
@@ -17,9 +17,7 @@ function compare(a: CardBehavior, b: CardBehavior) {
 // These five behaviors are frozen historical compatibility only. NEVER add a sixth
 // card behavior under packages/engine/src/behaviors/builtin/; new behavior belongs in packages/rules.
 export const BUILTIN_BEHAVIORS: readonly Readonly<CardBehavior>[] = Object.freeze(
-  [rewrite, perfection, embraceBehavior, festival, harmony]
-    .map((behavior) => Object.freeze({ ...behavior }))
-    .sort(compare),
+  [rewrite, perfection, embraceBehavior, festival, harmony].sort(compare),
 );
 
 /** Snapshot the hooks and expose only a frozen read-only facade of the private sorted map.
@@ -52,69 +50,41 @@ export function createBehaviorSet(
   return Object.freeze(set);
 }
 
-let defaultBehaviors = createBehaviorSet();
-let activeBehaviors: CardBehaviorSet | undefined;
-export function currentBehaviorSet(fallback = defaultBehaviors): CardBehaviorSet {
-  return activeBehaviors ?? fallback;
-}
+export const BUILTIN_BEHAVIOR_SET = createBehaviorSet();
 
-/** Synchronous only; never retain an active set across an asynchronous boundary. */
-export function withBehaviorSet<T>(behaviors: CardBehaviorSet, fn: () => T): T {
-  const previous = activeBehaviors;
-  activeBehaviors = behaviors;
-  try {
-    return fn();
-  } finally {
-    activeBehaviors = previous;
-  }
-}
-
-export function registerCardBehavior(behavior: CardBehavior): () => void {
-  const id = behavior.id;
-  defaultBehaviors = createBehaviorSet([...defaultBehaviors.values(), behavior], {
-    includeBuiltins: false,
-  });
-  let registered = true;
-  return () => {
-    if (registered)
-      defaultBehaviors = createBehaviorSet(
-        [...defaultBehaviors.values()].filter((b) => b.id !== id),
-        { includeBuiltins: false },
-      );
-    registered = false;
-  };
-}
-export function getCardBehavior(id: string): CardBehavior {
-  const entry = currentBehaviorSet().get(id);
+export function getCardBehavior(id: string, behaviors = BUILTIN_BEHAVIOR_SET): CardBehavior {
+  const entry = behaviors.get(id);
   if (!entry) throw Error("unregistered card behavior: " + id);
   return entry;
 }
-export function listCardBehaviors(): CardBehavior[] {
-  return [...currentBehaviorSet().values()];
+export function listCardBehaviors(behaviors = BUILTIN_BEHAVIOR_SET): CardBehavior[] {
+  return [...behaviors.values()];
 }
 
-export function activeBehaviorIds(abilities: readonly AbilitySlotDefinition[]): string[] {
+export function activeBehaviorIds(
+  abilities: readonly AbilitySlotDefinition[],
+  behaviors = BUILTIN_BEHAVIOR_SET,
+): string[] {
   const ids = new Set<string>();
-  const behaviors = currentBehaviorSet();
   for (const a of abilities) {
-    if (a.behavior !== undefined) ids.add(getCardBehavior(a.behavior).id);
+    if (a.behavior !== undefined) ids.add(getCardBehavior(a.behavior, behaviors).id);
     if (a.rule && behaviors.has(a.rule)) ids.add(a.rule);
   }
   return [...behaviors.keys()].filter((id) => ids.has(id));
 }
-function enabled(abilities: readonly AbilitySlotDefinition[], only?: string) {
-  const ids = activeBehaviorIds(abilities);
-  return ids.filter((id) => !only || only === id).map(getCardBehavior);
+function enabled(s: Position, abilities: readonly AbilitySlotDefinition[], only?: string) {
+  const ids = activeBehaviorIds(abilities, s.behaviors);
+  return ids.filter((id) => !only || only === id).map((id) => getCardBehavior(id, s.behaviors));
 }
 
 export function applyBehaviorCardRewrites(
-  s: MatchState,
+  s: Position,
   seat: SeatId,
   def: CardDefinition,
   abilities: readonly AbilitySlotDefinition[],
 ) {
   let current = def;
-  for (const { rewriteCard } of enabled(abilities)) {
+  for (const { rewriteCard } of enabled(s, abilities)) {
     if (!rewriteCard) continue;
     const v = readView({ s, current });
     const next = rewriteCard(v.s, seat, v.current);
@@ -123,24 +93,24 @@ export function applyBehaviorCardRewrites(
   return current;
 }
 export function collectBehaviorExtraAttacks(
-  s: MatchState,
+  s: Position,
   e: InPlayEntityRecord,
   abilities: readonly AbilitySlotDefinition[],
   only?: string,
 ) {
   const v = readView({ s, e });
-  return enabled(abilities, only).flatMap((b) => b.extraAttacks?.(v.s, v.e) ?? []);
+  return enabled(s, abilities, only).flatMap((b) => b.extraAttacks?.(v.s, v.e) ?? []);
 }
 /** Eligibility was checked at declaration. Resolve the frozen source even after suppression changes. */
-export function resolveBehaviorBorrowedAttack(s: MatchState, id: string, copied: BorrowedSlot) {
+export function resolveBehaviorBorrowedAttack(s: Position, id: string, copied: BorrowedSlot) {
   const v = readView({ s, copied });
-  for (const b of currentBehaviorSet().values()) {
+  for (const b of (s.behaviors ?? BUILTIN_BEHAVIOR_SET).values()) {
     const move = b.resolveBorrowedAttack?.(v.s, id, v.copied);
     if (move) return move;
   }
 }
 export function collectBehaviorMainActions(
-  s: MatchState,
+  s: Position,
   seat: SeatId,
   ctx: { handPlayLocked: boolean; remainingHP: (e: InPlayEntityRecord) => number },
   abilities: readonly AbilitySlotDefinition[],
@@ -158,7 +128,7 @@ export function collectBehaviorMainActions(
       return ctx.remainingHP(host);
     },
   };
-  return enabled(abilities, only).flatMap((b) => b.legalMainActions?.(v, seat, context) ?? []);
+  return enabled(s, abilities, only).flatMap((b) => b.legalMainActions?.(v, seat, context) ?? []);
 }
 export function executeBehaviorMainAction(
   m: Mutation,
@@ -168,7 +138,7 @@ export function executeBehaviorMainAction(
   afterEffect: () => void,
 ) {
   const v = readView({ s: m.s, action });
-  return enabled(abilities).some((b) => {
+  return enabled(m.s, abilities).some((b) => {
     if (!b.executeMainAction) return false;
     return withBehaviorMutation(m, (mut, duringHook) =>
       b.executeMainAction!(
@@ -179,10 +149,10 @@ export function executeBehaviorMainAction(
   });
 }
 export function canBehaviorAttackAgain(
-  s: MatchState,
+  s: Position,
   e: InPlayEntityRecord,
   abilities: readonly AbilitySlotDefinition[],
 ) {
   const v = readView({ s, e });
-  return enabled(abilities).some((b) => b.canAttackAgain?.(v.s, v.e));
+  return enabled(s, abilities).some((b) => b.canAttackAgain?.(v.s, v.e));
 }

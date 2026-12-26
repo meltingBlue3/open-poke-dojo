@@ -7,10 +7,10 @@ import type {
 } from "../effects/handlers/types.js";
 import type { Mutation } from "../effects/mutate.js";
 import type { ResolutionFrame } from "../resolution/frame.js";
-import type { MatchState, Action, InPlayEntityRecord, PlayerPrompt } from "../state/model.js";
+import type { Position, Action, InPlayEntityRecord, PlayerPrompt } from "../state/model.js";
 
 export type BehaviorParams = Record<string, string | number | boolean>;
-export type BehaviorState = Readonly<MatchState>;
+export type BehaviorState = Readonly<Position>;
 export type BorrowedSlot = { source: CardInstanceId; slot: string };
 export type ExtraAttack = AttackSlotDefinition & { grant: null; borrowed: BorrowedSlot };
 

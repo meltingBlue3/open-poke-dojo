@@ -1,7 +1,7 @@
 import { ownerOf } from "../../modifiers/active.js";
 import { definition, top } from "../../state/board.js";
 import type { CardBehavior, ExtraAttack } from "../types.js";
-export const perfection: CardBehavior = {
+export const perfection = Object.freeze<CardBehavior>({
   id: "perfection",
   extraAttacks(s, e) {
     const p = s.players[ownerOf(s, e)];
@@ -35,4 +35,4 @@ export const perfection: CardBehavior = {
     );
     if (body) return { declared: { ...body, id }, body };
   },
-};
+});

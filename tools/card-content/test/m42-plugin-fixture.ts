@@ -3,7 +3,6 @@ import {
   createMatch,
   handRefs,
   legalActions,
-  withBehaviorSet,
   type AbilitySlotDefinition,
   type CardBehavior,
   type CardBehaviorSet,
@@ -14,6 +13,7 @@ import {
   type GameplayCardId,
   type MatchConfig,
   type MatchState,
+  type Position,
   type SeatId,
 } from "@open-poke-dojo/engine";
 import { cardAttribute, type CardCatalogEntry, type PresetDeck } from "@open-poke-dojo/cards";
@@ -116,7 +116,7 @@ export function fixture(effect: EffectNode[], rewriteIds: string[] = []) {
   return { config, catalog, decks };
 }
 
-function topPrint(s: MatchState, seat: SeatId) {
+function topPrint(s: Readonly<Position>, seat: SeatId) {
   const card = s.players[seat].deck[0];
   return card === undefined ? null : s.instances[card]!.printId;
 }
@@ -191,7 +191,7 @@ export function play(s: MatchState, set: CardBehaviorSet) {
   ]!;
   const action = { kind: "trainer", cards: [card] } as const;
   // legalActions does not itself accept a set; the public synchronous scope is its injection boundary.
-  const actions = withBehaviorSet(set, () => legalActions(s, "A"));
+  const actions = legalActions(s, "A", set);
   const selected = actions.find((a) => a.kind === action.kind && a.cards[0] === card);
   if (!selected) throw Error("external plugin trainer was not legal");
   const result = advanceMatch(s, input(s, "A", { type: "action", action: selected }), set);

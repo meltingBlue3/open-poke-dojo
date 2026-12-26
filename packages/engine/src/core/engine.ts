@@ -1,139 +1,125 @@
 import { resume, afterEffect } from "../lifecycle/resume.js";
 import {
-  boardAbilities,
-  conflict,
-  diagnostic,
+  conflict as findConflict,
+  diagnostic as rulingDiagnostic,
   Unresolved,
+  boardAbilities,
   trainerLocked,
 } from "../modifiers/rules.js";
-import { executeBehaviorMainAction, withBehaviorSet } from "../behaviors/registry.js";
+import {
+  BUILTIN_BEHAVIOR_SET,
+  createBehaviorSet,
+  executeBehaviorMainAction,
+} from "../behaviors/registry.js";
 import { findBehaviorResolutionErrors } from "../behaviors/validation.js";
 import type { CardBehaviorSet } from "../behaviors/types.js";
-import { project } from "../visibility/projector.js";
 import { assertBehaviorFrameStates } from "../effects/handlers/behavior.js";
-import { definition } from "../state/queries.js";
+import { attemptedTrainer, definition } from "../state/queries.js";
 import { resolve } from "../effects/interpreter.js";
 import { intent } from "../state/evidence.js";
 import {
-  clone,
-  canonical,
-  type Action,
-  type Decision,
-  type AdvanceInput,
   type MatchConfig,
-  type MatchState,
+  type EngineContext,
+  canonical,
+  type MatchHotState,
+  type AdvanceInput,
+  type Action,
+  type Position,
+  clone,
+  type Decision,
 } from "../state/model.js";
 import {
+  type MatchContentBundle,
   seats,
   validateDeck,
   unresolvedGroup,
   type SeatId,
-  type ObserverRole,
 } from "../domain/content.js";
-import { Mutation, initial } from "../effects/mutate.js";
+import { Mutation, initial, seal, commandKey, type TransitionCache } from "../effects/mutate.js";
 import { allowed, isLegal } from "../legality/queries.js";
 import { setup, resumeOpening } from "../lifecycle/setup.js";
 import { endTurn } from "../lifecycle/turn.js";
 import { attack } from "../lifecycle/attack.js";
 import { checkpoint, settle } from "../checkpoints/knockout.js";
-import { checkInvariants } from "../invariants/checks.js";
-export function readMatch(state: MatchState, observer: ObserverRole, behaviors?: CardBehaviorSet) {
-  return behaviors
-    ? withBehaviorSet(behaviors, () => project(state, observer))
-    : project(state, observer);
-}
-function candidate(state: MatchState, start: number) {
-  const errors = checkInvariants(state);
-  if (errors.length) throw Error(canonical(errors));
-  return {
-    status: "candidate" as const,
-    state,
-    events: clone(state.events.slice(start)),
-    receipt: clone(state.receipts.at(-1) ?? null),
-  };
-}
-export function createMatch(config: MatchConfig, behaviors?: CardBehaviorSet) {
-  return behaviors ? withBehaviorSet(behaviors, () => create(config)) : create(config);
-}
-function create(config: MatchConfig) {
-  const behaviorErrors = findBehaviorResolutionErrors(config.content, [
-    ...config.decks.A,
-    ...config.decks.B,
-  ]);
-  if (behaviorErrors.length) {
-    const missingEvidence = behaviorErrors.join("; ");
-    if (!config.rules.strictCombinationAdmission) throw Error(missingEvidence);
-    const state = initial(config);
-    return {
-      status: "unresolved_ruling" as const,
-      state,
-      events: [],
-      receipt: null,
-      diagnostic: {
-        sources: [],
-        step: "admission",
-        conflictingOrders: [],
-        missingEvidence,
-        lastTrustedCommitVersion: state.commitVersion,
-      },
-    };
+import { checkHotInvariants } from "../invariants/checks.js";
+
+function freeze(value: unknown) {
+  if (value && typeof value === "object" && !Object.isFrozen(value)) {
+    for (const child of Object.values(value)) freeze(child);
+    Object.freeze(value);
   }
-  if (!seats.every((a) => validateDeck(config.decks[a], config.content, config.rules)))
-    throw Error("invalid deck");
-  const flagged = unresolvedGroup(config.content, [...config.decks.A, ...config.decks.B]);
-  const initialState = initial(config);
-  if (config.rules.strictCombinationAdmission && (flagged || conflict(initialState, true)))
-    return {
-      status: "unresolved_ruling" as const,
-      state: initialState,
-      events: [],
-      receipt: null,
-      diagnostic: flagged
-        ? {
-            ...diagnostic(initialState, true),
-            sources: [...flagged],
-            conflictingOrders: [[...flagged], [...flagged].reverse()],
-            missingEvidence: "unresolved definition group",
-          }
-        : diagnostic(initialState, true),
-    };
-  if (flagged) throw Error("unresolved combination");
-  const m = new Mutation(initialState);
+}
+
+export function reachableContent(source: MatchContentBundle, ids: readonly number[]) {
+  const prints = Object.fromEntries([...new Set(ids)].map((id) => [id, source.prints[id]!]));
+  const keys = [...new Set(Object.values(prints).map((p) => p.gameplayId))].sort();
+  const definitions = Object.fromEntries(keys.map((id) => [id, source.definitions[id]!]));
+  return { version: source.version, prints, definitions };
+}
+
+/** Production opening. The full-roster fixture adapter below shares the same rules. */
+export function openMatch(config: MatchConfig, behaviors = BUILTIN_BEHAVIOR_SET) {
+  return start(config, behaviors, true);
+}
+
+export function start(
+  config: MatchConfig,
+  behaviors: CardBehaviorSet = BUILTIN_BEHAVIOR_SET,
+  production = false,
+) {
+  const ids = [...config.decks.A, ...config.decks.B];
+  const { content, rules: format, decks } = config;
+  const errors = findBehaviorResolutionErrors(content, ids, behaviors);
+  if (!seats.every((a) => validateDeck(decks[a], content, format))) throw Error("invalid deck");
+  const flagged = unresolvedGroup(content, ids);
+  const missing = errors.join("; ") || (flagged ? "unresolved combination" : null);
+  if (missing && !format.strictCombinationAdmission) throw Error(missing);
+  if (production) {
+    config = { ...config, content: reachableContent(config.content, ids) };
+    behaviors = createBehaviorSet([...behaviors.values()], { includeBuiltins: false });
+  }
+  const { config: opening, instances, manifest, ...state } = initial(config);
+  const context: EngineContext = { config: opening, instances, manifest, behaviors };
+  if (production) freeze(context);
+  const s = { ...state, ...context };
+  const conflict = format.strictCombinationAdmission && findConflict(s, true);
+  if (missing || conflict) {
+    const sources = missing ? (flagged ?? []) : conflict || [];
+    const detail = rulingDiagnostic(state, "admission", sources, missing ?? undefined);
+    return { context, ...unresolved(state, detail) };
+  }
+  const m = new Mutation(s);
   m.start();
-  return candidate(m.s, 0);
+  return { context, ...checked(context, seal(m, 0)) };
 }
-export function advanceMatch(state: MatchState, input: AdvanceInput, behaviors?: CardBehaviorSet) {
-  return behaviors
-    ? withBehaviorSet(behaviors, () => advance(state, input))
-    : advance(state, input);
+function checked(ctx: EngineContext, delta: ReturnType<typeof seal>) {
+  const violations = checkHotInvariants(ctx, delta.state, delta);
+  if (violations.length) throw Error(canonical(violations));
+  return delta;
 }
-function advance(state: MatchState, input: AdvanceInput) {
+function unresolved(state: MatchHotState, diagnostic: ReturnType<typeof rulingDiagnostic>) {
+  return { status: "unresolved_ruling" as const, state, events: [], receipt: null, diagnostic };
+}
+
+export function advance(
+  ctx: EngineContext,
+  hot: MatchHotState,
+  input: AdvanceInput,
+  cache: TransitionCache,
+) {
+  if (hot.matchId !== ctx.config.matchId) throw Error("opening mismatch");
   try {
-    assertBehaviorFrameStates(state);
-    return propose(state, input);
+    return propose(ctx, hot, input, cache);
   } catch (error) {
     if (!(error instanceof Unresolved)) throw error;
-    const sources = error.sources;
-    return {
-      status: "unresolved_ruling" as const,
-      state: clone(state),
-      events: [],
-      receipt: null,
-      diagnostic: {
-        sources,
-        step: error.step,
-        conflictingOrders: sources.length ? [sources, [...sources].reverse()] : [],
-        missingEvidence: error.message,
-        lastTrustedCommitVersion: state.commitVersion,
-      },
-    };
+    return unresolved(hot, rulingDiagnostic(hot, error.step, error.sources, error.message));
   }
 }
 function runBehaviorAction(m: Mutation, seat: SeatId, a: Action) {
   if (!executeBehaviorMainAction(m, seat, a, boardAbilities(m.s, seat), () => afterEffect(m)))
     throw Error("unhandled behavior action: " + a.kind);
 }
-function versionError(state: MatchState, input: AdvanceInput) {
+function versionError(state: Position, input: AdvanceInput) {
   const { actorSeat: seat, payload, expectedCommitVersion: v, expectedPromptGeneration: g } = input;
   const group = state.next.type === "decision" ? state.next.group : null;
   if (payload.type === "decision") {
@@ -144,7 +130,7 @@ function versionError(state: MatchState, input: AdvanceInput) {
   else if (v !== state.commitVersion || g !== undefined) return "stale" as const;
 }
 
-function rejectPairedTrainer(state: MatchState, seat: SeatId, a: Action) {
+function rejectPairedTrainer(state: Position, seat: SeatId, a: Action) {
   if (
     a.kind === "trainer" &&
     a.cards?.length === 2 &&
@@ -152,81 +138,66 @@ function rejectPairedTrainer(state: MatchState, seat: SeatId, a: Action) {
     state.current === seat &&
     state.next.type === "action"
   ) {
-    const unlocked = clone(state);
-    unlocked.config.rules.trainerCheck = false;
-    delete unlocked.progress.locks.trainer;
+    const { trainer: _trainer, ...locks } = state.progress.locks;
+    const unlocked = {
+      ...state,
+      config: { ...state.config, rules: { ...state.config.rules, trainerCheck: false } },
+      progress: { ...state.progress, locks },
+    };
     if (isLegal(unlocked, seat, a)) throw new Unresolved("paired trainer check");
   }
 }
 
-function trainerLockApplies(m: Mutation, state: MatchState, seat: SeatId, a: Action) {
+function trainerLockApplies(state: Position, seat: SeatId, a: Action) {
   const lock = state.progress.locks.trainer;
   return (
     lock?.seat === seat &&
     lock.turn === state.players[seat].personalTurns &&
     (["trainer", "tool", "stadium"].includes(a.kind) ||
       (a.kind === "evolve" && a.candy) ||
-      (a.kind === "play" && definition(state, m.attemptCard(a)).category === "trainer"))
+      (a.kind === "play" && definition(state, attemptedTrainer(state, a)!).category === "trainer"))
   );
 }
 
 function dispatchAction(m: Mutation, seat: SeatId, a: Action) {
   switch (a.kind) {
-    case "attach_batch":
-      m.batch(a.cards, a.target);
-      afterEffect(m);
-      break;
     case "embrace":
-      runBehaviorAction(m, seat, a);
-      break;
-    case "assemble":
-    case "evolve":
-    case "tool":
-    case "role":
-    case "stadium":
-    case "use_stadium":
-    case "ability":
-    case "discard_self":
-      m.dynamic(a);
-      if (m.s.stack.length) resolve(m);
-      else {
-        m.effectCheckpoint();
-        checkpoint(m);
-      }
-      break;
-    case "recover_discard":
-      m.pushFrame([{ kind: "discard_recovery" }], [m.s.players[seat].discard[a.index]!], "M");
-      resolve(m);
-      break;
+      return runBehaviorAction(m, seat, a);
+    case "pass":
+      return endTurn(m);
+    case "attack":
+      return attack(m, a.attack);
     case "trainer":
       if (m.trainer(a.cards)) resolve(m);
+      return;
+    case "recover_discard":
+      m.pushFrame([{ kind: "discard_recovery" }], [m.s.players[seat].discard[a.index]!], "M");
+      return resolve(m);
+    case "retreat":
+      m.retreat(a.bench, a.discard);
+      if (m.s.next.type !== "action") return;
       break;
-    case "pass":
-      endTurn(m);
+    case "attach_batch":
+      m.batch(a.cards, a.target);
       break;
     case "play":
       m.place(seat, [a.card]);
-      afterEffect(m);
       break;
     case "attach":
       m.attach(a.card, a.target);
-      afterEffect(m);
       break;
-    case "retreat":
-      m.retreat(a.bench, a.discard);
-      break;
-    case "attack":
-      attack(m, a.attack);
-      break;
+    default:
+      m.dynamic(a);
   }
+  afterEffect(m);
 }
-
-function applyAction(m: Mutation, state: MatchState, seat: SeatId, a: Action) {
+function applyAction(m: Mutation, seat: SeatId, a: Action) {
+  const state = m.s;
   rejectPairedTrainer(state, seat, a);
   if (!isLegal(state, seat, a)) return false;
-  if (trainerLockApplies(m, state, seat, a)) {
+  if (trainerLockApplies(state, seat, a)) {
     if (state.config.rules.granular)
-      m.pause({ kind: "check", action: clone(a), card: m.attemptCard(a) });
+      m.pause({ kind: "check", action: clone(a), card: attemptedTrainer(state, a)! });
     else {
       m.trainerAttempt(a);
       afterEffect(m);
@@ -235,7 +206,8 @@ function applyAction(m: Mutation, state: MatchState, seat: SeatId, a: Action) {
   return true;
 }
 
-function applyDecision(m: Mutation, state: MatchState, seat: SeatId, d: Decision) {
+function applyDecision(m: Mutation, seat: SeatId, d: Decision) {
+  const state = m.s;
   const group = state.next.type === "decision" ? state.next.group : null;
   const p = group?.prompts.find((x) => x.seat === seat);
   if (!p || group!.sealed[seat] || !allowed(p, d)) return false;
@@ -261,12 +233,8 @@ function applyDecision(m: Mutation, state: MatchState, seat: SeatId, d: Decision
   return true;
 }
 
-function applyInput(
-  m: Mutation,
-  state: MatchState,
-  seat: SeatId | "system",
-  payload: AdvanceInput["payload"],
-) {
+function applyInput(m: Mutation, seat: SeatId | "system", payload: AdvanceInput["payload"]) {
+  const state = m.s;
   if (seat === "system") {
     if (
       payload.type !== "auto_continue" ||
@@ -278,51 +246,37 @@ function applyInput(
     else resumeOpening(m);
     return true;
   }
-  if (payload.type === "action") return applyAction(m, state, seat, payload.action);
-  if (payload.type === "decision") return applyDecision(m, state, seat, payload.decision);
+  if (payload.type === "action") return applyAction(m, seat, payload.action);
+  if (payload.type === "decision") return applyDecision(m, seat, payload.decision);
   return false;
 }
 
-function propose(state: MatchState, input: AdvanceInput) {
+function propose(
+  ctx: EngineContext,
+  hot: MatchHotState,
+  input: AdvanceInput,
+  cache: TransitionCache,
+) {
   const { actorSeat: seat, commandId, payload } = input;
+  const state = { ...hot, ...ctx };
+  assertBehaviorFrameStates(state);
+  const unchanged = { state: hot, events: [], receipt: null };
   const reject = (status: "rejected" | "command_id_conflict" | "stale") => ({
+    ...unchanged,
     status,
-    state: clone(state),
-    events: [],
-    receipt: null,
   });
   if (!commandId || seat === "spectator" || (seat !== "system" && !seats.includes(seat)))
     return reject("rejected");
-  const receipt = state.receipts.find((r) => r.seat === seat && r.commandId === commandId);
+  const receipt = cache.receipts.get(commandKey(seat, commandId));
   if (receipt)
     return receipt.intent === intent(input)
-      ? {
-          status: "idempotent_replay" as const,
-          state: clone(state),
-          events: [],
-          receipt: clone(receipt),
-        }
+      ? { ...unchanged, status: "idempotent_replay" as const, receipt: clone(receipt) }
       : reject("command_id_conflict");
   const error = versionError(state, input);
   if (error) return reject(error);
-  const m = new Mutation(clone(state));
-  if (!applyInput(m, state, seat, payload)) return reject("rejected");
-  if (
-    m.s.next.type === "action" &&
-    payload.type === "action" &&
-    payload.action.kind === "retreat"
-  ) {
-    m.effectCheckpoint();
-    checkpoint(m);
-  }
-  if (m.s.turn && conflict(m.s))
-    return {
-      status: "unresolved_ruling" as const,
-      state: clone(state),
-      events: [],
-      receipt: null,
-      diagnostic: diagnostic(state, false, m.s),
-    };
-  m.seal(input, state);
-  return candidate(m.s, state.events.length);
+  const m = new Mutation({ ...clone(hot), ...ctx });
+  if (!applyInput(m, seat, payload)) return reject("rejected");
+  const conflict = m.s.turn && findConflict(m.s);
+  if (conflict) return unresolved(hot, rulingDiagnostic(hot, "abilities", conflict));
+  return checked(ctx, seal(m, hot.turn, input, cache.views));
 }

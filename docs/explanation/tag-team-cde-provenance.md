@@ -1,7 +1,7 @@
 ---
 owner: card-data
 status: active
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-26
 ---
 
 # 九彩汇聚 TAG TEAM 练习的资料依据
@@ -21,7 +21,7 @@ last_reviewed: 2026-12-23
 
 ## 冻结资料和本次人工核定
 
-[资格事实](../../content/source/eligibility/facts.json)仅包含 39 个所给印刷、8 个旧见证印刷。一张卡的印刷编号、商品、收集编号、卡名、槽序和标记来自已确认的简中来源；正面规则仍由相应的逐卡定义编制。
+[资格事实](../../content/source/eligibility/facts/)中此批包含 39 个所给印刷、8 个旧见证印刷。一张卡的印刷编号、商品、收集编号、卡名、槽序和标记来自已确认的简中来源；正面规则仍由相应的逐卡定义编制。
 
 - 确认批次：`batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1`，清单 SHA-256 `c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e`，七列卡库摘要 `ee423321b07620891d9b6336c661d1e2974b6d8a44a24a2f5c6cff1d8552d4df`。
 - 目录商品时间线独立摘要：`ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2`，223 条产品记录，47 条登记事实中的 40 条自动得到练习商品日期。

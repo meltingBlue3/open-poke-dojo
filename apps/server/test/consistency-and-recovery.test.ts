@@ -10,7 +10,13 @@ import {
   matchCommands,
   matchResults,
 } from "@open-poke-dojo/database";
-import { replayMatch, restoreMatch } from "@open-poke-dojo/engine";
+import {
+  type AdvanceInput,
+  createMatch,
+  hotState,
+  replayMatch,
+  restoreMatch,
+} from "@open-poke-dojo/engine";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { createDojoServer } from "../src/app.js";
 import { player, pair, play, once, submit, command, acting } from "./helpers.js";
@@ -91,7 +97,7 @@ it("rolls back the entire transition, serializes racing actions, deduplicates by
         writerLease: "obsolete",
         commandId: "old",
         seat: "A",
-        inputPayload: latest.stateSnapshot.inputs[0]!,
+        inputPayload: (await repo.getMatchReplay(id)).commands[0]!.inputPayload,
         normalizedIntent: "old",
         stateSnapshot: latest.stateSnapshot,
         timers: latest.timers,
@@ -115,7 +121,20 @@ it("recovers a cold match on a fresh server, continues and verifies persisted in
     const matchId = await pair(a, b);
     await play(a, b, matchId, 2);
     const before = (await server.coordinator.repo.getMatchRecord(matchId))!;
-    const view = await a.view(matchId);
+    for (const key of [
+      "config",
+      "manifest",
+      "instances",
+      "events",
+      "inputs",
+      "receipts",
+      "random.records",
+      "progress.coins",
+      "progress.rps",
+    ])
+      expect(before.stateSnapshot).not.toHaveProperty(key);
+    const view = await a.view(matchId),
+      other = await b.view(matchId);
     await server.close();
     server = await createDojoServer({ provider: await verificationProvider(), db });
     const url2 = await server.listen(0),
@@ -124,22 +143,35 @@ it("recovers a cold match on a fresh server, continues and verifies persisted in
     const first = once<BattleViewEnvelope>(a2.socket, "battle:view");
     a2.socket.emit("battle:join", { matchId });
     expect((await first).view).toEqual(view.view);
-    expect((await b2.view(matchId)).view.turn).toBe(view.view.turn);
+    expect((await b2.view(matchId)).view).toEqual(other.view);
     const after = (await server.coordinator.repo.getMatchRecord(matchId))!;
     expect(after.writerLease).not.toBe(before.writerLease);
     expect(after.commitVersion).toBe(before.commitVersion);
-    expect(restoreMatch(after.stateSnapshot, before.stateSnapshot.config).status).toBe("restored");
+    const opening = before.openingSnapshot.config;
+    const archive = await server.coordinator.repo.getMatchReplay(matchId);
+    const inputs = archive.commands.map((c) => c.inputPayload as AdvanceInput);
+    const prior = replayMatch(opening, inputs);
+    if (prior.status !== "insufficient_evidence") throw Error("Invalid log");
+    expect(hotState(prior.state)).toEqual(after.stateSnapshot);
+    expect(restoreMatch(prior.state, opening).status).toBe("restored");
+    const firstRecords = createMatch(opening).state.random.records;
+    const persistedRecords = archive.commands.flatMap(
+      ({ receipt }) => (receipt as { randomRecords: unknown[] }).randomRecords,
+    );
+    expect([...firstRecords, ...persistedRecords]).toEqual(prior.state.random.records);
+    for (const [i, command] of archive.commands.entries())
+      expect(command.receipt).toMatchObject(prior.state.receipts[i]!);
     await play(a2, b2, matchId, 4);
     await b2.request("matches/" + matchId + "/concede", {});
     const { match, result, commands } = await server.coordinator.repo.getMatchReplay(matchId);
     expect(result?.reason).toBe("concede");
     expect(commands.at(-1)?.inputPayload.payload.type).toBe("concede");
-    expect(commands.slice(0, -1).map((c) => c.inputPayload)).toEqual(match!.stateSnapshot.inputs);
-    const replay = replayMatch(before.stateSnapshot.config, match!.stateSnapshot.inputs);
+    const whole = commands.slice(0, -1).map((c) => c.inputPayload as AdvanceInput);
+    expect(whole.slice(0, inputs.length)).toEqual(inputs);
+    expect(whole.length).toBe(match!.commitVersion - 1);
+    const replay = replayMatch(opening, whole);
     if (replay.status !== "insufficient_evidence") throw Error("Invalid replay");
-    expect(
-      replayMatch(before.stateSnapshot.config, match!.stateSnapshot.inputs, replay.state).status,
-    ).toBe("verified");
+    expect(replayMatch(opening, whole, replay.state).status).toBe("verified");
     const terminal = await a2.request("matches/" + matchId + "/view");
     expect(terminal).toMatchObject({
       result: result!.summary,

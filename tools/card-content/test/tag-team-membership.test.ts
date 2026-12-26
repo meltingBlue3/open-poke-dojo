@@ -1,19 +1,17 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test } from "vitest";
-import { expandFactEntries } from "../src/authoring-expand.js";
+import { authoringInput } from "../src/authoring.js";
 import { deriveMembership } from "../src/membership.js";
-import { authoringSchema, type Authoring } from "../src/membership-schema.js";
+import { authoringSchema } from "../src/membership-schema.js";
 
 const root = resolve(import.meta.dirname, "../../..");
 const read = (path: string) => JSON.parse(readFileSync(resolve(root, path), "utf8"));
 function fixture() {
   const x = authoringSchema.parse(read("tools/card-content/examples/starter.json"));
-  const sources = read("content/source/eligibility/sources.json");
-  const facts = expandFactEntries(
-    read("content/source/eligibility/facts.json"),
-    sources,
-  ) as Authoring["eligibility"]["facts"];
+  const { facts } = authoringSchema.parse(
+    authoringInput(resolve(root, "content/source")),
+  ).eligibility;
   const y87 = read("content/source/cards/Y87.json");
   const old = y87.prints.find((p: { printId: number }) => p.printId === 4340) ?? {
     gameplayId: "Y87",

@@ -8,11 +8,12 @@ export interface RandomConsumptionRecord {
   end: number;
   result: boolean | number[];
 }
-export interface RandomState {
-  source: RandomSource;
+export interface RandomCursor {
   cursor: number;
-  records: RandomConsumptionRecord[];
+  requests: number;
+  seed?: Seed;
 }
+export const initialRandom = (): RandomCursor => ({ cursor: 0, requests: 0 });
 const rot = (x: number, k: number) => ((x << k) | (x >>> (32 - k))) >>> 0;
 export function xoshiro128ss([a, b, c, d]: Seed) {
   const value = Math.imul(rot(Math.imul(b, 5), 7), 9) >>> 0;
@@ -26,8 +27,14 @@ export function xoshiro128ss([a, b, c, d]: Seed) {
   return { value, seed: [a >>> 0, b >>> 0, c >>> 0, d] as Seed };
 }
 // A tape item represents one whole request. Production cursors count raw words, including rejections.
-export function consume(random: RandomState, purpose: string, size?: number) {
-  let { source, cursor } = random;
+export function consume(
+  source: RandomSource,
+  random: RandomCursor,
+  purpose: string,
+  size?: number,
+) {
+  let { cursor } = random;
+  const next: RandomCursor = { cursor, requests: random.requests + 1 };
   let result: boolean | number[];
   if (source.version === "scripted-tape-v1") {
     const item = source.tape[cursor++];
@@ -42,7 +49,7 @@ export function consume(random: RandomState, purpose: string, size?: number) {
       throw Error("invalid tape");
     result = item!;
   } else if (source.version === "xoshiro128ss-v1") {
-    let seed = source.seed;
+    let seed = random.seed ?? source.seed;
     if (seed.length !== 4 || seed.every((x) => x === 0) || seed.some((x) => x !== x >>> 0))
       throw Error("invalid seed");
     function below(n: number) {
@@ -61,13 +68,20 @@ export function consume(random: RandomState, purpose: string, size?: number) {
         [result[i], result[j]] = [result[j]!, result[i]!];
       }
     }
-    source = { ...source, seed };
+    next.seed = seed;
   } else throw Error("unsupported RNG version");
   const record = { purpose, start: random.cursor, end: cursor, result };
-  return { source, cursor, records: [...random.records, record] };
+  next.cursor = cursor;
+  return { next, record };
 }
-export const coin = (r: RandomState, purpose: string) => consume(r, purpose);
-export const shuffle = (r: RandomState, purpose: string, size: number) => consume(r, purpose, size);
+export const coin = (source: RandomSource, purpose: string, at = initialRandom()) =>
+  consume(source, at, purpose);
+export const shuffle = (
+  source: RandomSource,
+  purpose: string,
+  size: number,
+  at = initialRandom(),
+) => consume(source, at, purpose, size);
 
 // SplitMix32 expands a numeric seed into four successive xoshiro words.
 export function splitMixSeed(seed: number, stream = 0): Seed {

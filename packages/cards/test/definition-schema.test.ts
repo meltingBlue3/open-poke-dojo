@@ -15,7 +15,8 @@ import {
   createMatch,
   handRefs,
   queryEffectiveMaxHP,
-  registerCardBehavior,
+  createBehaviorSet,
+  type CardBehaviorSet,
   type CardPredicate,
   type ValueExpr,
   type ValueCondition,
@@ -344,13 +345,17 @@ function profile() {
   const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
   return readPackage(buildPackage(source, sha), sha).profiles.standard!;
 }
-function decide(s: MatchState, seat: SeatId, decision: Decision) {
-  const r = advanceMatch(s, {
-    commandId: "d" + s.commitVersion,
-    actorSeat: seat,
-    expectedPromptGeneration: s.observerPromptSeq[seat],
-    payload: { type: "decision", decision },
-  });
+function decide(set: CardBehaviorSet, s: MatchState, seat: SeatId, decision: Decision) {
+  const r = advanceMatch(
+    s,
+    {
+      commandId: "d" + s.commitVersion,
+      actorSeat: seat,
+      expectedPromptGeneration: s.observerPromptSeq[seat],
+      payload: { type: "decision", decision },
+    },
+    set,
+  );
   expect(r.status).toBe("candidate");
   return r.state;
 }
@@ -359,45 +364,50 @@ test("build/read accepts unregistered IDs; the loaded cards execute the expressi
   expect(f.catalog[1]!.attacksSummary[0]!.damage).toBe(30);
   const seen: unknown[] = [];
   let abilityQueries = 0;
-  const unregister = registerCardBehavior({
-    id: behavior,
-    extraAttacks() {
-      abilityQueries++;
-      return [];
+  const set = createBehaviorSet([
+    {
+      id: behavior,
+      extraAttacks() {
+        abilityQueries++;
+        return [];
+      },
+      effectExecute({ m, seat, result }, params) {
+        seen.push(params?.cards);
+        m.draw(seat, "effect", Number(params?.cards));
+        m.complete(result(1));
+      },
     },
-    effectExecute({ m, seat, result }, params) {
-      seen.push(params?.cards);
-      m.draw(seat, "effect", Number(params?.cards));
-      m.complete(result(1));
-    },
-  });
-  try {
-    const order = Array.from({ length: 60 }, (_, i) => i);
-    const deck = (head: number) => [head, ...Array<number>(59).fill(3)];
-    let s = createMatch({
+  ]);
+  const order = Array.from({ length: 60 }, (_, i) => i);
+  const deck = (head: number) => [head, ...Array<number>(59).fill(3)];
+  let s = createMatch(
+    {
       matchId: "schema",
       content: f.content,
       rules: { ...f.rules, granular: false },
       decks: { A: deck(1), B: deck(2) },
       random: { version: "scripted-tape-v1", tape: [true, order, order] },
-    }).state;
-    s = decide(s, "A", { kind: "order", choice: "first" });
-    for (const seat of ["A", "B"] as const)
-      s = decide(s, seat, { kind: "placement", active: handRefs(s, seat)[0]!, bench: [] });
-    expect(queryEffectiveMaxHP(s, s.players.A.active!)).toBe(120);
-    const r = advanceMatch(s, {
+    },
+    set,
+  ).state;
+  s = decide(set, s, "A", { kind: "order", choice: "first" });
+  for (const seat of ["A", "B"] as const)
+    s = decide(set, s, seat, { kind: "placement", active: handRefs(s, seat)[0]!, bench: [] });
+  expect(queryEffectiveMaxHP(s, s.players.A.active!)).toBe(120);
+  const r = advanceMatch(
+    s,
+    {
       commandId: "attack",
       actorSeat: "A",
       expectedCommitVersion: s.commitVersion,
       payload: { type: "action", action: { kind: "attack", attack: "hit" } },
-    });
-    expect(r.status).toBe("candidate");
-    expect(r.state.events.find((e) => e.type === "damage")).toMatchObject({
-      trace: { D1: 45, D6: 90 },
-    });
-    expect(seen).toEqual([1]);
-    expect(abilityQueries).toBeGreaterThan(0);
-  } finally {
-    unregister();
-  }
+    },
+    set,
+  );
+  expect(r.status).toBe("candidate");
+  expect(r.state.events.find((e) => e.type === "damage")).toMatchObject({
+    trace: { D1: 45, D6: 90 },
+  });
+  expect(seen).toEqual([1]);
+  expect(abilityQueries).toBeGreaterThan(0);
 });

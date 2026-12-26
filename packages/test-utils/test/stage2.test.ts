@@ -55,7 +55,7 @@ function fixture(c: MatchConfig, nodes: EffectNode[]) {
   const d = c.content.definitions[c.content.prints[9002]!.gameplayId]!;
   if (d.category !== "trainer") throw Error();
   d.requires = "none";
-  d.effect = [...nodes, { kind: "dispose_in_use" }];
+  d.effect = nodes;
   c.decks.A[1] = 9002;
 }
 function ball(hit = true, take = false, hand = 5, check?: boolean, deck = 20) {
@@ -291,8 +291,8 @@ it("E26 Rope changes chooser and targets active", () => {
   const a = target(cold(b));
   expect(prompt(a).seat).toBe("A");
   const done = target(a);
-  expect(done.players.B.active).toEqual(s.players.B.bench[0]);
-  expect(done.players.A.active).toEqual(s.players.A.bench[0]);
+  expect(done.players.B.active).toEqual({ ...s.players.B.bench[0], movedToActiveTurn: s.turn });
+  expect(done.players.A.active).toEqual({ ...s.players.A.bench[0], movedToActiveTurn: s.turn });
   verify(done);
 });
 it("M02 stages one pair under one root and disposes both", () => {
@@ -306,7 +306,7 @@ it("M02 stages one pair under one root and disposes both", () => {
   expect(s.staging).toHaveLength(2);
   const done = target(cold(s));
   expect(done.players.A.discard).toEqual(s.stack[0]!.sourceCards);
-  expect(done.players.B.active).toEqual(s.players.B.bench[0]);
+  expect(done.players.B.active).toEqual({ ...s.players.B.bench[0], movedToActiveTurn: s.turn });
   expect(done.staging).toEqual([]);
   verify(done);
 });
@@ -330,7 +330,7 @@ it("switch clears conditions without retreating", () => {
     burn: null,
     exclusive: null,
   });
-  expect(done.players.A.active).toEqual(s.players.A.bench[0]);
+  expect(done.players.A.active).toEqual({ ...s.players.A.bench[0], movedToActiveTurn: s.turn });
   expect(done.players.A.retreated).toBe(false);
 });
 it.each([0, 42])("research discards hand and clamps after %i extra draws", (count) => {
@@ -432,8 +432,8 @@ it("E06 payment cannot satisfy dependent, and payment evidence is checked", () =
     { kind: "pay_discard_cost", count: 2 },
     { kind: "dependent", step: 0, nodes: [{ kind: "draw_cards", count: 2 }] },
     { kind: "optional", nodes: [] },
-    { kind: "dispose_in_use", destination: "lost_zone" },
   ]);
+  c.content.definitions[c.content.prints[9002]!.gameplayId]!.ruleTags = ["prism_star"];
   const s = pay(use(opening(c), 9002));
   expect(s.players.A.deck).toHaveLength(46);
   const bad = clone(s);
@@ -695,11 +695,14 @@ it.each([true, false])("retains target across a nested pause, selection inside %
   verify(done);
 });
 it("propagates selected cards and permits a disposed source while paused", () => {
-  const s = runFixture([
+  const c = example();
+  fixture(c, [
     { kind: "sequence", nodes: [{ kind: "select_cards", zone: "hand", min: 1, max: 1 }] },
-    { kind: "dispose_in_use", destination: "lost_zone" },
+    { kind: "discard_source" },
     pause,
   ]);
+  c.content.definitions[c.content.prints[9002]!.gameplayId]!.ruleTags = ["prism_star"];
+  const s = use(opening(c), 9002);
   const pending = search(s, true);
   expect(pending.stack[0]!.locals[0]!.selectedCards).toEqual([s.players.A.hand[0]]);
   expect(pending.staging).toEqual([]);

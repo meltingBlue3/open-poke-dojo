@@ -1,7 +1,7 @@
 ---
 owner: card-data
 status: active
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 ---
 
 # 构建与使用卡牌内容包
@@ -12,8 +12,8 @@ last_reviewed: 2026-12-25
 
 ```powershell
 pnpm card-content build --input tools/card-content/examples/starter.json
-pnpm card-content check --input artifacts/packages/sample-1.json
-pnpm card-content play --input artifacts/packages/sample-1.json
+pnpm card-content check --input artifacts/packages/sample-v3.json
+pnpm card-content play --input artifacts/packages/sample-v3.json
 ```
 
 样本只覆盖基础能量、伊布和高级球。构建默认将产物写到 Git 忽略的 `artifacts/packages/<version>.json`（可用 `--out` 显式指定），相同字节重复构建成功，已有路径内容不同时拒绝覆盖。修改规则或展示内容时使用新版本，提交源文件、锁文件及对应回归测试；评审时核对 [JSON 格式](../reference/content-package-format.md) 和卡文。现有九个历史兼容测试夹具冻结于 [content/packages](../../content/packages)，不可增删或改动；新版和全卡池产物不得提交到 Git。回退时可使用保留的历史产物或以前的源码提交重建对应版本。
@@ -26,8 +26,8 @@ pnpm card-content play --input artifacts/packages/sample-1.json
 
 - `release.json` 保存版本。`formats/*.json` 一赛制一文件；`presets/*.json` 一预组一文件。两个目录分别按文件名排序；数字前缀用于稳定展示次序，卡表内顺序按原样保留。
 - `cards/*.json` 保存印刷与规则修订；[已复核定义](../../content/source/reviewed-definitions.json)只登记可执行且已核验的 `definitionId`。不要把草稿或只有资料的印刷加入此表。只有一个修订且它已复核时，无需在每个赛制再写绑定；存在多个修订时，准入它的每个赛制必须用 `definitionOverrides` 精确选版。
-- `eligibility/policies.json` 和 `eligibility/facts.json` 分别保存正式政策与印刷事实。练习预组引用及有证据的额外印刷在各赛制的 `membership` 中维护。资格、规则就绪及[待核组合](check-format-eligibility.md#compile-memberships)分别判断。
-- 改完后执行 `pnpm card-content refresh-lock --input content/source`，审查 `authoring.lock.json` 的 Git 差异，再运行下列构建检查。无需手算摘要、复制报错中的哈希或创建引用自己的旧提交链接。单文件示例也用同一命令，锁在源文件旁的 `<文件名>.lock.json`。只有显式刷新命令会写锁；它先验证运行包和预组，不会替你证明来源可靠或规则正确。
+- `eligibility/policies.json` 和 `eligibility/facts/<product>.ndjson` 分别保存正式政策与印刷事实。每行一个 JSON 对象，文件名须与记录中的商品代码一致。兼容旧目录的单文件 `facts.json`，两种形式不能并存。共享证据保存在 `eligibility/sources.json`，由 `source` 引用。练习赛制可按 `exceptionGroups` 列出同一来源与系列的印刷范围（如 `"1,3..5"`），编译时对每个编号核对系列与收录编号后再展开。练习预组引用及有证据的额外印刷在各赛制的 `membership` 中维护。资格、规则就绪及[待核组合](check-format-eligibility.md#compile-memberships)分别判断。
+- 改完后执行 `pnpm card-content refresh-lock --input content/source`，审查 `authoring.lock.json` 的 Git 差异，再运行下列构建检查。锁文件的版本独立于运行包，当前用范围、计数与摘要固定成员、绑定及定义。无需手算摘要、复制报错中的哈希或创建引用自己的旧提交链接。单文件示例也用同一命令，锁在源文件旁的 `<文件名>.lock.json`。只有显式刷新命令会写锁；它先验证运行包和预组，不会替你证明来源可靠或规则正确。
 
 随仓[规则](../../content/source/cards)、[赛制](../../content/source/formats)与[预组](../../content/source/presets)生成多赛制统一包。当前标准 3 套、无畏太晶 CSV3C 2 套不变；另有[碧海暗影历史练习](#historic-df)的洛奇亚与汇流梦幻。不同历史环境保持独立。
 

@@ -1,19 +1,19 @@
 import { evaluateValueExpr, needsOpponentHandInspection } from "../domain/expr.js";
 import {
-  copyableAttacks,
-  damageTargets,
-  hasExtraEnergy,
   executingAttack,
-  field,
-  protectedTarget,
+  copyableAttacks,
   Unresolved,
+  damageTargets,
+  protectedTarget,
+  field as attackField,
+  hasExtraEnergy,
 } from "../modifiers/rules.js";
 import {
   attacks,
+  queryEffectiveWeakness,
+  values as modifierValues,
   attackBaseDamage,
   queryAttackDamageModifiers,
-  queryEffectiveWeakness,
-  values,
 } from "../modifiers/index.js";
 import { checkpoint } from "../checkpoints/knockout.js";
 import { other, type AttackSlotDefinition, type SeatId } from "../domain/content.js";
@@ -50,8 +50,7 @@ export function attack(m: Mutation, id: string) {
     move = attacks(s, e).find((a) => a.id === id);
   if (!move) throw Error("invalid attack slot");
   if (failsDeclaration(m, e, move)) return;
-  m.strike(!!move.grant);
-  m.attack(id, move.grant?.card ?? top(e));
+  m.attack(id, move.grant?.card ?? top(e), !!move.grant);
   if (move.borrowed) m.copyAttack(move.borrowed.source, move.borrowed.slot);
   if (move.powerKind)
     m.power(
@@ -131,7 +130,7 @@ function executeMove(m: Mutation, id: string, move: AttackSlotDefinition) {
 }
 export function afterCoin(m: Mutation, id: string) {
   m.failure();
-  const group = m.s.progress.coins.at(-1)!;
+  const group = m.s.progress.pendingCoin!;
   const flips = group.rounds[group.activeRoundIndex]!.flips;
   const move = executingAttack(m.s, id)!.body;
   const coinDamage = move.coinDamageUntilTails ?? move.coinDamage;
@@ -177,9 +176,9 @@ export function hit(
       const blocks = () =>
         !pierces &&
         (protectedTarget(s, receiver) ||
-          values(s, seat, "prevent_attack_damage", receiver).length > 0 ||
+          modifierValues(s, seat, "prevent_attack_damage", receiver).length > 0 ||
           (bench && defender.ruleTags?.includes("tera")) ||
-          (bench && seat === target && field(s, seat, "protect_bench_damage")) ||
+          (bench && seat === target && attackField(s, seat, "protect_bench_damage")) ||
           (receiver.protections?.preventAttackDamage ?? defender.protections?.preventAttackDamage));
       const blocked = blocks();
       batch.push({

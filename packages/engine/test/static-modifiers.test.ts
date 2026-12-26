@@ -33,7 +33,7 @@ import {
 } from "../src/index.js";
 import { damageTargets, executingAttack } from "../src/modifiers/rules.js";
 import { matchesEnergyHost } from "../src/domain/predicate.js";
-import { initial, Mutation } from "../src/effects/mutate.js";
+import { initial, Mutation } from "./mutation-fixture.js";
 
 const identity = (name: string) => ({
   name,
@@ -425,6 +425,21 @@ it("authored predicates, non-stacking, suppression and multiple static modifiers
   expect(queryStaticDamageOut(s, a, b)).toBe(10);
   expect(s.modifiers).toEqual(modifiers);
 });
+it("rechecks a Tool-granted passive when its host or stadium changes", () => {
+  const { s, a, A, bindTool, setStadium } = fixture();
+  bindTool({
+    grant: slot("tool-boost", { staticModifiers: [{ kind: "max_hp", scope: "self", delta: 30 }] }),
+  });
+  A.ruleTags = ["V"];
+  expect(queryEffectiveMaxHP(s, a)).toBe(130);
+  setStadium({ stadiumRule: "suppress_tools" });
+  expect(queryEffectiveMaxHP(s, a)).toBe(100);
+  setStadium({ stadiumRule: "suppress_energy" });
+  expect(queryEffectiveMaxHP(s, a)).toBe(130);
+  A.ruleTags = ["ex"];
+  expect(queryEffectiveMaxHP(s, a)).toBe(100);
+});
+
 it("supports new cost, retreat, bench, tool and weakness rules directly as JSON", () => {
   const { s, a, A, AB } = fixture();
   AB.abilities.push(
@@ -498,8 +513,7 @@ it("uses the actual reduced declaration for a copied A4 bench hit, filtering and
       ],
     }),
   ];
-  m.strike(false);
-  m.attack(declared.id, a.layers.at(-1)!.card);
+  m.attack(declared.id, a.layers.at(-1)!.card, false);
   m.copyAttack(b.layers.at(-1)!.card, body.id);
   const exec = executingAttack(s, declared.id);
   expect(exec).toMatchObject({ declared: { id: "copy" }, body: { id: "snare" } });

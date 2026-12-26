@@ -2,23 +2,23 @@ import { ZoneMutation } from "./zones.js";
 import { ensureResolved, protectedTarget, has, field } from "../../modifiers/rules.js";
 import { other, type SeatId } from "../../domain/content.js";
 import type { CardInstanceId, InPlayEntityId, FormId } from "../../domain/identity.js";
-import type { InPlayEntityRecord, MatchState } from "../../state/model.js";
+import type { InPlayEntityRecord, Position } from "../../state/model.js";
 import type { EffectNode } from "../../resolution/frame.js";
 import { definition, pokemon, board, handRefs, top } from "../../state/queries.js";
 import { meetsDeckRequirements } from "../../legality/deck-requirements.js";
 import { healthy } from "../../conditions/index.js";
 import type { Trigger } from "../../triggers/queue.js";
 import {
-  overflows,
   queryEffectiveAbilities,
-  canAttachEnergy,
   protectsFromAbility,
   live,
   suppressed,
+  canAttachEnergy,
+  overflows,
 } from "../../modifiers/index.js";
 
 export function newEntity(
-  s: MatchState,
+  s: Position,
   card: CardInstanceId,
   cards = [card],
   formId = "form:" + card,
@@ -31,6 +31,7 @@ export function newEntity(
     damageCounters: 0,
     enteredPlayTurn: s.turn,
     evolutionEligibleTurn: s.turn,
+    movedToActiveTurn: null,
     lastEvolvedTurn: null,
     formGeneration: 1,
   };
@@ -50,16 +51,16 @@ export abstract class BoardMutation extends ZoneMutation {
       p = s.players[seat],
       refs = handRefs(s, seat),
       hand = p.hand;
-    function entity(ref: string): InPlayEntityRecord {
+    const entity = (ref: string): InPlayEntityRecord => {
       const card = hand[refs.indexOf(ref)]!;
-      if (s.window === "M") s.events.push({ type: "handPlayed", seat, card });
-      s.events.push({ type: "play", seat, card });
+      if (s.window === "M") this.emit({ type: "handPlayed", seat, card });
+      this.emit({ type: "play", seat, card });
       return newEntity(s, card, [card], "form:" + card + ":" + s.commitVersion);
-    }
+    };
     if (active) {
       p.active = entity(active);
       const cards = p.deck.splice(0, 6);
-      s.events.push({ type: "prizesPlaced", seat, cards });
+      this.emit({ type: "prizesPlaced", seat, cards });
       p.prizes = cards.map((card, slot) => ({ card, slot }));
     }
     const placed = bench.map(entity);
@@ -104,6 +105,7 @@ export abstract class BoardMutation extends ZoneMutation {
       role: "pokemon",
     });
     ensureResolved(s);
+    s.stats.evolutions++;
     this.trigger(e, card, "evolved", from);
     if (from === "hand") {
       const effects = queryEffectiveAbilities(s, e).flatMap((a) =>
@@ -205,10 +207,10 @@ export abstract class BoardMutation extends ZoneMutation {
     this.clear(active);
     p.retreated = true;
     p.active = p.bench[bench]!;
-    this.activate(seat);
+    this.activate(seat, true);
     p.bench[bench] = active;
     ensureResolved(s);
-    s.events.push({
+    this.emit({
       type: "retreat",
       seat,
       discard: discard.filter((id) => p.discard.includes(id)),
@@ -234,15 +236,15 @@ export abstract class BoardMutation extends ZoneMutation {
       (source === "attack" && (protection.preventAttackEffects || protectedTarget(s, e))) ||
       (source === "trainer" && protection.preventTrainerEffects)
     ) {
-      s.events.push({ type: "effectBlocked", seat, target: e.id, count: 1 });
+      this.emit({ type: "effectBlocked", seat, target: e.id, count: 1 });
       return false;
     }
     this.clear(active);
     p.bench[index] = active;
     p.active = bench;
-    this.activate(seat);
+    this.activate(seat, true);
     ensureResolved(s);
-    s.events.push({ type: "switched", seat });
+    this.emit({ type: "switched", seat });
     if (healOutgoing)
       active.damageCounters = Math.max(0, active.damageCounters - healOutgoing / 10);
     return true;
@@ -267,7 +269,7 @@ export abstract class BoardMutation extends ZoneMutation {
         e.attachments = [];
       }
       p.hand.push(...forms);
-      for (const card of forms) this.s.events.push({ type: "returned", seat, card });
+      for (const card of forms) this.emit({ type: "returned", seat, card });
     } else if (destination === "deck") {
       p.deck.push(...forms, ...attachments);
       this.shuffleDeck(seat);
@@ -366,22 +368,23 @@ export abstract class BoardMutation extends ZoneMutation {
     return 1;
   }
 
-  activate(seat: SeatId) {
-    this.s.progress.activeSince[seat] = this.s.events.length;
-    this.s.events.push({ type: "activation", seat });
+  activate(seat: SeatId, moved = false) {
+    if (moved) this.s.players[seat].active!.movedToActiveTurn = this.s.turn;
+    this.s.progress.activeSince[seat] = ++this.s.transitionSeq;
+    this.emit({ type: "activation", seat });
   }
 
   promote(seat: SeatId, i: number) {
     const p = this.s.players[seat];
     p.active = p.bench.splice(i, 1)[0]!;
-    this.activate(seat);
+    this.activate(seat, true);
     ensureResolved(this.s);
-    this.s.events.push({ type: "promote", seat, card: top(p.active) });
+    this.emit({ type: "promote", seat, card: top(p.active) });
   }
 
   override placeOnBench(seat: SeatId, card: CardInstanceId) {
     const s = this.s;
     s.players[seat].bench.push(newEntity(s, card));
-    s.events.push({ type: "play", seat, card });
+    this.emit({ type: "play", seat, card });
   }
 }

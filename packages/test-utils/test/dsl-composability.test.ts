@@ -1,4 +1,5 @@
-import { expect, test } from "vitest";
+import { setImmediate, setTimeout } from "node:timers/promises";
+import { afterEach, expect, test } from "vitest";
 import { effectNode } from "@open-poke-dojo/cards";
 import {
   advanceMatch,
@@ -19,6 +20,9 @@ import {
 import "./dsl-m52b-cases.js";
 import "./dsl-m52c1-cases.js";
 import "./dsl-m52c2-cases.js";
+
+// Also yield between the imported synchronous matrices so Vitest can acknowledge worker updates.
+afterEach(() => setTimeout(0));
 
 const combos: EffectNode[] = [
   { kind: "attach_deck_energy", max: 2, anyEnergy: true, sameHost: true },
@@ -148,7 +152,7 @@ test.each(
     let paths = 0;
     for (const scenario of scenarios) {
       // Yield between deterministic cases so the Vitest worker can acknowledge RPC updates.
-      await new Promise<void>((resolve) => setImmediate(resolve));
+      await setImmediate();
       const c = fixture(node, scenario);
       expect(createMatch(c).status).toBe("candidate");
       const s = start(c, scenario);

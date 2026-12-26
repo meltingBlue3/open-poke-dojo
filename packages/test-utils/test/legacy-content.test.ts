@@ -50,10 +50,10 @@ test("CP49 only the verification entry interprets OPD1 and the Stage 4 catalog",
   expect(() => parseDeckCode("OPD1-4158x1")).toThrow();
   // Full public, executable and preset records remain deterministic.
   expect(fingerprint(content)).toBe(
-    "155b1da2f4e24c088d2fc381ec3eecbd0afb2e127a9299837d601e571e1b8cdc",
+    "d2f9355efbba0d1c98b17da784eb9f5644dff95f9be022d2c4807e14ae3189e0",
   );
   expect(fingerprint(CARD_CATALOG)).toBe(
-    "585385af91fb4cffbdbd57de60fdcbd47113e4e9c213aa938f9403c1d71e8dfb",
+    "db49063bad8fd0c2cb2c2ed00cdee9636a8a8f5ad937329cbd19796bcf272b28",
   );
   expect(fingerprint(PRESET_DECKS)).toBe(
     "b2d5f43ab179020ba61bb2d474ad330d7ed1d7dc63fa9b62cc94644c38d1eeb0",
@@ -149,9 +149,20 @@ test("a2d6b27 can resume its paid search and accept the original private answer"
   const previous = replayMatch(config, recorded.slice(0, -1));
   if (previous.status !== "insufficient_evidence") throw Error(previous.status);
   const snapshot = JSON.parse(JSON.stringify(previous.state)) as MatchState;
+  expect(snapshot.manifest.stateSchemaVersion).toBe("5");
   expect(fingerprint(snapshot)).toBe(
-    "2927a09a60d094643dab0cc2a60c468585a119f11b6b28e23ba72dc6ac9140ae",
+    "40b3eb76481b6fb51d47378e4c1f9bb4bf17f39b247d8e99e02cb75a6292765a",
   );
+  // Historic facts and private choice are independent of the source instruction encoding.
+  expect(
+    fingerprint([
+      snapshot.events,
+      snapshot.random.records,
+      snapshot.inputs,
+      snapshot.next,
+      snapshot.observerVersions,
+    ]),
+  ).toBe("95c538c4a12df5e9cf341e161f18bb6d3b37bdafe15320b567af0f0b357f77cd");
   expect(snapshot.manifest.cardSetVersion).toBe("local-stage4-v1");
   expect(snapshot.manifest.contentDigest).toMatch(/^[0-9a-f]{16}$/u);
   expect(snapshot.next).toMatchObject({

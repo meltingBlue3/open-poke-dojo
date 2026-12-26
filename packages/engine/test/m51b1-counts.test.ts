@@ -14,7 +14,7 @@ import {
   type SeatId,
   type ValueExpr,
 } from "../src/index.js";
-import { initial, Mutation } from "../src/effects/mutate.js";
+import { initial, Mutation } from "./mutation-fixture.js";
 import { getEffectHandler } from "../src/effects/handlers/registry.js";
 import type { EffectNode } from "../src/index.js";
 

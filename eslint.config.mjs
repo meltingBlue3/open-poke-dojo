@@ -6,6 +6,9 @@ import { CODE_HEALTH_DEFAULTS, LEGACY_COMPLEXITY_LIMITS } from "./scripts/eslint
 
 // The engine has one dependency boundary: local modules inside its own source tree.
 // Check resolved relative paths as well as package names and re-exports.
+const moduleBinding = ":matches(Program, Program > ExportNamedDeclaration) > VariableDeclaration";
+const moduleValue = moduleBinding + " > VariableDeclarator";
+const assertedValue = moduleValue + " > :matches(TSAsExpression, TSSatisfiesExpression)";
 const engineSource = path.join(import.meta.dirname, "packages/engine/src");
 const localModules = {
   meta: { type: "problem", schema: [] },
@@ -231,6 +234,19 @@ export default tseslint.config(
       ],
       "no-restricted-syntax": [
         "error",
+        {
+          selector: moduleBinding + "[kind!='const']",
+          message: "Keep mutable bindings inside the match or transition.",
+        },
+        {
+          selector:
+            ":matches(" +
+            moduleValue +
+            ", " +
+            assertedValue +
+            ") > :matches(ArrayExpression, ObjectExpression, NewExpression)",
+          message: "Freeze module-level data or construct it per match.",
+        },
         { selector: "ImportExpression", message: "Dynamic imports are not an engine dependency." },
         { selector: "TSImportEqualsDeclaration", message: "Use local ESM imports in the engine." },
       ],

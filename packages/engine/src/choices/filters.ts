@@ -7,7 +7,7 @@ import {
   type SeatId,
 } from "../domain/content.js";
 import type { CardInstanceId, InPlayEntityId } from "../domain/identity.js";
-import type { MatchState, InPlayEntityRecord } from "../state/model.js";
+import type { Position, InPlayEntityRecord } from "../state/model.js";
 import { board, definition, pokemon, top } from "../state/queries.js";
 import type { EnergyAttributeCode } from "../domain/identity.js";
 import { protectedTarget, handPlayLocked } from "../modifiers/rules.js";
@@ -43,7 +43,7 @@ export function effectEnergyMatch(d: CardDefinition, step: EffectEnergyStep) {
   );
 }
 export function effectEnergyHosts(
-  s: MatchState,
+  s: Position,
   seat: SeatId,
   step: EffectEnergyStep,
   source?: CardInstanceId,
@@ -65,7 +65,7 @@ export function effectEnergyHosts(
   );
 }
 export function canEffectAttachEnergy(
-  s: MatchState,
+  s: Position,
   seat: SeatId,
   step: EffectEnergyStep,
   source?: CardInstanceId,
@@ -79,7 +79,7 @@ export function canEffectAttachEnergy(
   );
 }
 export function opponentEnergyIndices(
-  s: MatchState,
+  s: Position,
   seat: SeatId,
   step: Extract<EffectNode, { kind: "discard_opponent_energy" }>,
 ) {
@@ -91,7 +91,7 @@ export function opponentEnergyIndices(
   );
 }
 
-function attackEffectProtected(s: MatchState, host: InPlayEntityRecord) {
+function attackEffectProtected(s: Position, host: InPlayEntityRecord) {
   return (
     protectedTarget(s, host) ||
     (host.protections?.preventAttackEffects ?? pokemon(s, host).protections?.preventAttackEffects)
@@ -99,7 +99,7 @@ function attackEffectProtected(s: MatchState, host: InPlayEntityRecord) {
 }
 
 export function fieldCards(
-  s: MatchState,
+  s: Position,
   step: Extract<EffectNode, { kind: "remove_field_card" }>,
   seat = s.current,
 ) {
@@ -174,7 +174,7 @@ export function matchesFilter(
 }
 
 export function recoverMatch(
-  s: MatchState,
+  s: Position,
   card: CardInstanceId,
   n: Extract<EffectNode, { kind: "recover_discard" }>,
   source?: CardInstanceId,
@@ -187,7 +187,7 @@ export function recoverMatch(
   );
 }
 export function additionalDiscardChoices(
-  s: MatchState,
+  s: Position,
   seat: SeatId,
   n: Extract<EffectNode, { kind: "additional_discard" }>,
   remaining: number,
@@ -208,7 +208,7 @@ export function additionalDiscardChoices(
 }
 // Host timing and compatibility are independent of the hidden zone searched.
 export function evolutionFromDeckEligible(
-  s: MatchState,
+  s: Position,
   seat: SeatId,
   host: ReturnType<typeof board>[number],
   n: Extract<EffectNode, { kind: "evolve_from_deck" }>,
@@ -244,7 +244,7 @@ export function discardBenchMatch(
 
 /** Pokémon V includes VSTAR, VMAX and V-UNION; modern ex, old EX and Prism Star remain eligible. */
 export function returnEligible(
-  s: MatchState,
+  s: Position,
   entity: ReturnType<typeof board>[number],
   n: Extract<EffectNode, { kind: "return_pokemon" }>,
   source?: CardInstanceId,
@@ -259,7 +259,7 @@ export function returnEligible(
   );
 }
 export function benchMatches(
-  s: MatchState,
+  s: Position,
   entity: ReturnType<typeof board>[number],
   n: Extract<EffectNode, { kind: "switch_active" }>,
 ) {
@@ -270,7 +270,7 @@ export function benchMatches(
   );
 }
 /** Current attachment role and the underlying printed Basic Energy must both match. */
-export function movableBasicEnergy(s: MatchState, seat: SeatId, attribute?: EnergyAttributeCode) {
+export function movableBasicEnergy(s: Position, seat: SeatId, attribute?: EnergyAttributeCode) {
   const hosts = board(s.players[seat]);
   if (hosts.length < 2) return [];
   return hosts.flatMap((host, hostIndex) =>

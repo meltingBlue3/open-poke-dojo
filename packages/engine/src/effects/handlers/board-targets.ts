@@ -16,6 +16,12 @@ function executeShuffleSource(
 ) {
   const p = s.players[seat];
   const source = board(p).find((e) => top(e) === f.sourceCards[0]);
+  if (
+    n.kind === "discard_source" &&
+    !s.progress.borrowed &&
+    s.staging.some((x) => x.purpose === "in_use_trainer" && f.sourceCards.includes(x.card))
+  )
+    return m.complete(result(m.dispose()));
   if (source) m.remove(seat, source, n.kind === "shuffle_source" ? "deck" : "discard");
   m.complete(result(Number(!!source)));
 }
@@ -85,7 +91,7 @@ function executeSelectTarget(
   m.complete(result(Number(ok), { blocked: !ok, selectedTargets: [id] }));
 }
 
-export const boardTargetsHandlers = [
+export const boardTargetsHandlers = Object.freeze([
   defineHandler("devolve", {
     execute({ m, s, seat, result }, n) {
       const targets = board(s.players[other(seat)]).filter((e) => e.layers.length > 1);
@@ -234,4 +240,4 @@ export const boardTargetsHandlers = [
     },
   }),
   defineHandler("select_target", { prompt: promptSelectTarget, execute: executeSelectTarget }),
-] as const;
+] as const);

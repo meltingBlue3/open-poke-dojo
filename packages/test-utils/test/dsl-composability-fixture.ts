@@ -15,7 +15,6 @@ import {
   type CardDefinition,
   type GameplayCardId,
   type CardDefinitionId,
-  type RandomState,
 } from "@open-poke-dojo/engine";
 import { currentPrompt, step } from "../src/index.js";
 import { attach, stadium, tool } from "./scenarios.js";
@@ -191,7 +190,7 @@ export function fixture(node: EffectNode, scenario: Scenario): MatchConfig {
     },
     ...(scenario.clearHand ? [{ kind: "discard_hand" as const }] : []),
   ];
-  const core = cards(scenario.ability ? [] : [...prep, node, { kind: "dispose_in_use" }]);
+  const core = cards(scenario.ability ? [] : [...prep, node]);
   if (scenario.ability) {
     const host = core[0]!;
     if (host.category !== "pokemon") throw Error("invalid fixture");
@@ -242,12 +241,11 @@ export function fixture(node: EffectNode, scenario: Scenario): MatchConfig {
   ];
   const b = [6, ...Array<number>(a.length - 1).fill(5)];
   const random = { version: "xoshiro128ss-v1" as const, seed: splitMixSeed(23) };
-  let rng: RandomState = { source: random, cursor: 0, records: [] };
-  rng = coin(rng, "opening");
-  rng = shuffle(rng, "A", a.length);
-  const deckA = orderedDeck(a, rng.records.at(-1)!.result as number[]);
-  rng = shuffle(rng, "B", b.length);
-  const deckB = orderedDeck(b, rng.records.at(-1)!.result as number[]);
+  const start = coin(random, "opening");
+  const left = shuffle(random, "A", a.length, start.next);
+  const right = shuffle(random, "B", b.length, left.next);
+  const deckA = orderedDeck(a, left.record.result as number[]);
+  const deckB = orderedDeck(b, right.record.result as number[]);
   const c: MatchConfig = {
     matchId: "dsl-property",
     rules: {

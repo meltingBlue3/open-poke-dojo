@@ -1,31 +1,31 @@
 import { discardRecoveryActions } from "../choices/discard-recovery.js";
 import {
-  meetsDeckRequirements,
-  meetsRequirements,
   canPay,
+  meetsRequirements,
   behaviorAvailable,
+  meetsDeckRequirements,
 } from "./deck-requirements.js";
 import {
   movableBasicEnergy,
-  benchMatches,
-  recoverMatch,
-  discardBenchMatch,
-  fieldCards,
   canEffectAttachEnergy,
+  fieldCards,
+  discardBenchMatch,
+  benchMatches,
   matchesFilter,
+  recoverMatch,
 } from "../choices/filters.js";
 import type { EffectNode } from "../resolution/frame.js";
 import {
+  queryEffectiveBenchLimit,
   queryEffectiveAbilities,
   queryEffectiveEnergyUnits,
-  queryEffectiveBenchLimit,
+  values as modifierValues,
+  tools as attachedTools,
   queryEffectiveToolLimit,
-  queryAttackRestrictions,
-  effectiveTools,
-  attachmentUnits,
   canAttachEnergy,
-  tools,
-  values,
+  queryAttackRestrictions,
+  attachmentUnits,
+  effectiveTools,
 } from "../modifiers/index.js";
 import { available } from "../usage/index.js";
 import { lostOnLastOpponentTurn } from "../domain/expr.js";
@@ -36,28 +36,23 @@ import {
   type CardDefinition,
   type SeatId,
 } from "../domain/content.js";
+import { canonical, type Action, type Position, type InPlayEntityRecord } from "../state/model.js";
 import {
-  canonical,
-  type Action,
-  type MatchState,
-  type InPlayEntityRecord,
-} from "../state/model.js";
-import {
+  top as topCard,
   board,
   definition,
-  pokemon,
   ref,
+  pokemon,
   remainingHP,
   retreatCost,
-  top,
 } from "../state/queries.js";
 import { handPlayLocked, moves, boardAbilities, has, rewritten } from "../modifiers/rules.js";
 import { collectBehaviorMainActions } from "../behaviors/registry.js";
 import { trainerLocked } from "../modifiers/rules.js";
 function abilityCard(e: InPlayEntityRecord, attachment?: number) {
-  return e.attachments[attachment ?? -1]?.card ?? top(e);
+  return e.attachments[attachment ?? -1]?.card ?? topCard(e);
 }
-function actionContext(s: MatchState, seat: SeatId, actions: Action[]) {
+function actionContext(s: Position, seat: SeatId, actions: Action[]) {
   const p = s.players[seat];
   return {
     s,
@@ -135,7 +130,7 @@ function abilityActions({ s, seat, actions, p, hosts }: Query) {
 
 type Ability = ReturnType<typeof queryEffectiveAbilities>[number];
 function manualAbilityAvailable(
-  s: MatchState,
+  s: Position,
   seat: SeatId,
   e: InPlayEntityRecord,
   target: number,
@@ -159,7 +154,7 @@ function manualAbilityAvailable(
   );
 }
 function manualTargetAvailable(
-  s: MatchState,
+  s: Position,
   seat: SeatId,
   e: InPlayEntityRecord,
   first: EffectNode | undefined,
@@ -169,7 +164,7 @@ function manualTargetAvailable(
     case "move_basic_energy":
       return movableBasicEnergy(s, seat, first.attribute).length > 0;
     case "attach_effect_energy":
-      return canEffectAttachEnergy(s, seat, first, top(e));
+      return canEffectAttachEnergy(s, seat, first, topCard(e));
     case "remove_field_card":
       return fieldCards(s, first, seat).length > 0;
     case "swap_hand_deck_top":
@@ -195,7 +190,7 @@ function manualTargetAvailable(
 function handActions(ctx: Query) {
   const { s, seat, actions, p, hosts, room, active } = ctx;
   const toolBlocked = has(s, s.players[other(seat)].active, "block_items_and_tools");
-  const itemBlocked = toolBlocked || values(s, seat, "cannot_play_item", active).length > 0;
+  const itemBlocked = toolBlocked || modifierValues(s, seat, "cannot_play_item", active).length > 0;
   p.hand.forEach((id, i) => {
     if (handPlayLocked(s)) return;
     const card = ref(s, seat, i);
@@ -212,7 +207,10 @@ function handActions(ctx: Query) {
     if (d.asAttachment || tool) {
       hosts.forEach((e, target) => {
         if (d.hostName && pokemon(s, e).name !== d.hostName) return;
-        if (d.asAttachment !== "special_energy" && tools(e).length >= queryEffectiveToolLimit(s, e))
+        if (
+          d.asAttachment !== "special_energy" &&
+          attachedTools(e).length >= queryEffectiveToolLimit(s, e)
+        )
           return;
         actions.push({ kind: d.asAttachment ? "role" : "tool", card, target });
       });
@@ -243,7 +241,7 @@ function stadiumAction({ s, seat, actions, p, active, opponent }: Query, d: Trai
   if (
     !queryEffectiveAbilities(s, opponent.active!).some((a) => a.mechanic === "stadium_lock") &&
     !p.stadiumPlayed &&
-    !values(s, seat, "cannot_play_stadium", active).length &&
+    !modifierValues(s, seat, "cannot_play_stadium", active).length &&
     (!s.stadium || definition(s, s.stadium.card).name !== d.name)
   )
     actions.push({ kind: "stadium", card });
@@ -278,7 +276,7 @@ function trainerActions({ s, seat, actions, p, opponent }: Query, d: Trainer, i:
         actions.push({ kind: "trainer", cards: [card, ref(s, seat, j)] });
     });
 }
-function trainerHandTargets(s: MatchState, seat: SeatId, d: Trainer) {
+function trainerHandTargets(s: Position, seat: SeatId, d: Trainer) {
   const first = d.effect.find(costFree),
     p = s.players[seat];
   if (first?.kind === "recover_discard" && !p.discard.some((id) => recoverMatch(s, id, first)))
@@ -358,7 +356,12 @@ function attackAndRetreat({ s, seat, actions, p, active }: Query) {
     choose(0, []);
   }
 }
-export function legalActions(s: MatchState, seat: SeatId): Action[] {
+export function legalActions(
+  s: Position,
+  seat: SeatId,
+  behaviors?: Position["behaviors"],
+): Action[] {
+  if (behaviors) s = { ...s, behaviors };
   if (
     s.pendingOverflows.length ||
     s.next.type !== "action" ||
@@ -375,5 +378,5 @@ export function legalActions(s: MatchState, seat: SeatId): Action[] {
   return actions;
 }
 export { promptFor, allowed } from "../choices/effect.js";
-export const isLegal = (s: MatchState, seat: SeatId, a: Action) =>
+export const isLegal = (s: Position, seat: SeatId, a: Action) =>
   legalActions(s, seat).some((x) => canonical(x) === canonical(a));

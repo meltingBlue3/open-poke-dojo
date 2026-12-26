@@ -7,6 +7,69 @@ import type {
   ValueExpr,
 } from "@open-poke-dojo/engine";
 
+import { z } from "zod";
+import { count, energy, flag, identifier, name, tag } from "./schema-primitives.js";
+
+// Validate fields before replacing them. The strict V3 schema sees only their translations.
+const legacyAttack = z.object({
+  damageBonus: z
+    .union([
+      z.strictObject({
+        kind: z.enum([
+          "self_counters",
+          "both_benches",
+          "opponent_bench",
+          "opponent_energy",
+          "both_active_energy",
+          "opponent_taken_prizes",
+        ]),
+        per: count,
+      }),
+      z.strictObject({ kind: z.literal("extra_energy"), units: count, damage: count }),
+      z.strictObject({ kind: z.literal("opponent_hand_trainers"), per: count.multipleOf(10) }),
+      z.strictObject({
+        kind: z.enum(["self_energy", "own_board_energy"]),
+        attribute: energy,
+        per: count.multipleOf(10),
+      }),
+      z.strictObject({
+        kind: z.literal("opponent_trait"),
+        trait: tag,
+        damage: count.multipleOf(10),
+      }),
+      z.strictObject({ kind: z.literal("own_stadium"), damage: count.multipleOf(10) }),
+      z.strictObject({ kind: z.literal("own_attached_named"), name, per: count.multipleOf(10) }),
+    ])
+    .optional(),
+});
+const legacyAbility = z.object({
+  removeWeaknessForAttribute: energy.optional(),
+  damageAura: z.strictObject({ attribute: energy, amount: count.multipleOf(10) }).optional(),
+  damageReduction: z
+    .union([
+      z.strictObject({ trait: tag, amount: count.multipleOf(10), nonStacking: flag }),
+      z.strictObject({ selfOnly: z.literal(true), amount: count.multipleOf(10) }),
+    ])
+    .optional(),
+  weaknessOverride: z
+    .strictObject({ targetAttribute: energy, attribute: energy, factor: count })
+    .optional(),
+  reduceColorlessByOpponentPrizes: identifier.optional(),
+  reduceColorlessByOpponentV: flag,
+  waiveAttackCost: z.strictObject({ minLostZone: count.max(60) }).optional(),
+});
+const legacyDefinition = z.object({
+  retreatReduction: count.optional(),
+  damageToActiveV: count.optional(),
+  damageToActiveTraits: z
+    .strictObject({ traits: tag.array().min(1), amount: count.multipleOf(10) })
+    .optional(),
+});
+const finalDiscard = z.strictObject({
+  kind: z.literal("dispose_in_use"),
+  destination: z.literal("discard").optional(),
+});
+
 type JsonRecord = Record<string, unknown>;
 
 const trait = (value: RuleTag): CardPredicate => ({ kind: "hasTrait", value });
@@ -20,26 +83,10 @@ const when = (cond: ValueCondition, value: number): ValueExpr => ({
   then: constant(value),
 });
 
-export type LegacyDamageBonus =
-  | { kind: "self_energy" | "own_board_energy"; attribute: EnergyAttributeCode; per: number }
-  | { kind: "opponent_taken_prizes"; per: number }
-  | { kind: "opponent_trait"; trait: RuleTag; damage: number }
-  | { kind: "own_stadium"; damage: number }
-  | { kind: "own_attached_named"; name: string; per: number }
-  | {
-      kind:
-        | "self_counters"
-        | "both_benches"
-        | "opponent_bench"
-        | "opponent_energy"
-        | "both_active_energy";
-      per: number;
-    }
-  | { kind: "opponent_hand_trainers"; per: number }
-  | { kind: "extra_energy"; units: number; damage: number };
+type LegacyDamageBonus = NonNullable<z.infer<typeof legacyAttack>["damageBonus"]>;
 
 /** Convert a legacy AttackSlotDefinition.damageBonus into an additive ValueExpr delta. */
-export function normalizeLegacyDamageBonus(bonus: LegacyDamageBonus): ValueExpr {
+function normalizeLegacyDamageBonus(bonus: LegacyDamageBonus): ValueExpr {
   switch (bonus.kind) {
     case "own_attached_named":
       return per(bonus.per, {
@@ -186,25 +233,31 @@ function collectAbilityCostModifiers(a: JsonRecord, added: StaticModifierSpec[])
   }
 }
 
+function prependModifiers(target: JsonRecord, added: StaticModifierSpec[]) {
+  if (!added.length) return;
+  const list = target.staticModifiers;
+  if (list !== undefined && !Array.isArray(list)) throw Error("INVALID_STATIC_MODIFIERS");
+  target.staticModifiers = [...added, ...(list ?? [])];
+}
+
 function normalizeAbility(raw: unknown): unknown {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return raw;
+  legacyAbility.parse(raw);
   const a: JsonRecord = { ...(raw as JsonRecord) };
   const added: StaticModifierSpec[] = [];
   collectAbilityCombatModifiers(a, added);
   collectAbilityCostModifiers(a, added);
-  if (added.length) {
-    const existing = Array.isArray(a.staticModifiers) ? a.staticModifiers : [];
-    a.staticModifiers = [...added, ...existing];
-  }
+  prependModifiers(a, added);
   return a;
 }
 
 function normalizeAttack(raw: unknown): unknown {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return raw;
   const move: JsonRecord = { ...(raw as JsonRecord) };
-  if (move.damageBonus && typeof move.damageBonus === "object") {
+  const { damageBonus } = legacyAttack.parse(raw);
+  if (damageBonus) {
     if (move.damageExpr === undefined) {
-      move.damageExpr = normalizeLegacyDamageBonus(move.damageBonus as LegacyDamageBonus);
+      move.damageExpr = normalizeLegacyDamageBonus(damageBonus);
     }
     delete move.damageBonus;
   }
@@ -213,7 +266,15 @@ function normalizeAttack(raw: unknown): unknown {
 
 function normalizeDefinition(raw: unknown): unknown {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return raw;
+  legacyDefinition.parse(raw);
   const d: JsonRecord = { ...(raw as JsonRecord) };
+  // Only an unconditional final discard is equivalent to closing the root trainer frame.
+  if (
+    d.category === "trainer" &&
+    Array.isArray(d.effect) &&
+    finalDiscard.safeParse(d.effect.at(-1)).success
+  )
+    d.effect = d.effect.slice(0, -1);
   const added: StaticModifierSpec[] = [];
   if (typeof d.retreatReduction === "number") {
     added.push({ kind: "retreat_delta", scope: "self", delta: -d.retreatReduction });
@@ -252,10 +313,7 @@ function normalizeDefinition(raw: unknown): unknown {
     });
     delete d.stadiumRule;
   }
-  if (added.length) {
-    const existing = Array.isArray(d.staticModifiers) ? d.staticModifiers : [];
-    d.staticModifiers = [...added, ...existing];
-  }
+  prependModifiers(d, added);
   if (Array.isArray(d.attacks)) d.attacks = d.attacks.map(normalizeAttack);
   if (Array.isArray(d.grantedAttacks)) d.grantedAttacks = d.grantedAttacks.map(normalizeAttack);
   if (Array.isArray(d.abilities)) d.abilities = d.abilities.map(normalizeAbility);

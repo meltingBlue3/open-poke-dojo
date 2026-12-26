@@ -1,4 +1,4 @@
-import type { MatchState } from "../../state/model.js";
+import type { Position } from "../../state/model.js";
 import type { CardInstanceId } from "../../domain/identity.js";
 import type { ResolutionFrame } from "../../resolution/frame.js";
 import { evolutionFromDeckEligible } from "../../choices/filters.js";
@@ -13,7 +13,7 @@ import { cardPrompt, selectedCards } from "./shared.js";
 import { targetPrompt } from "../../choices/target.js";
 
 function validEvolution(
-  s: MatchState,
+  s: Position,
   f: ResolutionFrame,
   n: NodeOf<"evolve_bench" | "evolve_from_deck">,
 ) {
@@ -47,7 +47,7 @@ function validEvolution(
 
 type Evolution = NodeOf<"evolve_bench" | "evolve_from_deck">;
 function matchesEvolution(
-  s: MatchState,
+  s: Position,
   host: ReturnType<typeof board>[number],
   card: Parameters<typeof definition>[1],
   n: Evolution,
@@ -152,7 +152,7 @@ function executeEvolution(
   if (evolved) m.complete(result(evolved.selectedCards.length, evolved));
 }
 
-export const evolutionHandlers = [
+export const evolutionHandlers = Object.freeze([
   defineHandler("evolve_bench", {
     prompt: promptEvolution,
     execute: executeEvolution,
@@ -163,4 +163,4 @@ export const evolutionHandlers = [
     execute: executeEvolution,
     validateStepState: validEvolution,
   }),
-] as const;
+] as const);

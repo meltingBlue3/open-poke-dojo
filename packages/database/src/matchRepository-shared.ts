@@ -19,7 +19,7 @@ export function storedResult(
   return { matchId, winner, reason, presentation: { summary, faces } };
 }
 export type MatchEvents = {
-  ruleEvents: MatchRow["stateSnapshot"]["events"];
+  ruleEvents: (typeof matchRuleEvents.$inferInsert)["event"][];
   presentationEvents: (typeof matchPresentationEvents.$inferInsert)[];
 };
 export type MatchTransition = MatchGuard &
