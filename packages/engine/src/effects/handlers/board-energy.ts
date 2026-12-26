@@ -1,3 +1,4 @@
+import { attachmentOps, combatOps, flowOps } from "../operations.js";
 import { movableBasicEnergy } from "../../choices/filters.js";
 import { targetPrompt } from "../../choices/target.js";
 import { top } from "../../state/queries.js";
@@ -30,14 +31,20 @@ export const moveBasicEnergy = defineHandler("move_basic_energy", {
       { candidates },
     );
   },
-  execute({ m, s, seat, prompt, answer: d, result }, n) {
+  execute({ tx, s, seat, prompt, answer: d, result }, n) {
     if (d?.kind === "select_cards") {
       const card = movableBasicEnergy(s, seat, n.attribute)[prompt!.options.indexOf(d.cards[0]!)]!
         .card;
-      m.selectMovingEnergy(card);
+      attachmentOps.selectMovingEnergy(tx, card);
     } else if (d?.kind === "select_target") {
-      m.complete(result(1, m.moveBasicEnergy(Number(d.target.split("-").at(-1)), n.attribute)));
-    } else m.complete(result(0));
+      flowOps.complete(
+        tx,
+        result(
+          1,
+          attachmentOps.moveBasicEnergy(tx, Number(d.target.split("-").at(-1)), n.attribute),
+        ),
+      );
+    } else flowOps.complete(tx, result(0));
   },
   validateStepState(s, frame, n) {
     const state = frame.stepState;
@@ -70,9 +77,10 @@ export const healBench = defineHandler("heal_bench", {
       { candidates },
     );
   },
-  execute({ m, answer: d, result }) {
-    if (d?.kind === "select_cards")
-      m.healBench(d.cards.map((ref) => Number(ref.split("-").at(-1))));
-    m.complete(result(d?.kind === "select_cards" ? d.cards.length : 0));
+  execute({ tx, answer: d, result }) {
+    const indices =
+      d?.kind === "select_cards" ? d.cards.map((ref) => Number(ref.split("-").at(-1))) : [];
+    const healed = combatOps.healBench(tx, indices);
+    flowOps.complete(tx, result(healed, { blocked: healed < indices.length }));
   },
 });

@@ -1,3 +1,4 @@
+import { attachmentOps, flowOps } from "../operations.js";
 import { attachmentUnits } from "../../modifiers/index.js";
 import { board, isSourceHost } from "../../state/queries.js";
 import { defineHandler, type EffectPromptContext, type NodeOf } from "./types.js";
@@ -41,7 +42,7 @@ export const discardAttachedEnergy = defineHandler("discard_attached_energy", {
       { candidates, allowZero: true },
     );
   },
-  execute({ s, m, seat, frame, prompt, answer, result }, n) {
+  execute({ s, tx, seat, frame, prompt, answer, result }, n) {
     const eligible = qualifying({ s, seat, frame, generation: prompt?.generation ?? 0 }, n);
     const selected = new Set(answer?.kind === "select_cards" ? answer.cards : []);
     const cards = eligible
@@ -51,9 +52,10 @@ export const discardAttachedEnergy = defineHandler("discard_attached_energy", {
     const p = s.players[seat];
     for (const host of board(p))
       for (let i = host.attachments.length - 1; i >= 0; i--)
-        if (cards.includes(host.attachments[i]!.card)) m.detach(host, i);
+        if (cards.includes(host.attachments[i]!.card)) attachmentOps.detach(tx, host, i);
     const discarded = cards.filter((id) => p.discard.includes(id));
-    m.complete(
+    flowOps.complete(
+      tx,
       result(discarded.length, {
         selectedCards: discarded,
         visibleChange: cards.length > 0,

@@ -1,11 +1,18 @@
+import {
+  attachmentOps,
+  boardOps,
+  combatOps,
+  flowOps,
+  zonesOps,
+} from "../src/effects/operations.js";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
-import type { CardDefinitionId, GameplayCardId } from "../src/domain/identity.js";
+import type { AbilitySlotId, CardDefinitionId, GameplayCardId } from "../src/domain/identity.js";
 import type { MatchConfig, PlayerPrompt } from "../src/state/model.js";
 import type { EffectNode, StepState } from "../src/resolution/frame.js";
-import { resolve } from "../src/effects/interpreter.js";
+import { resolve } from "../src/lifecycle/resolution.js";
 import { project } from "../src/visibility/projector.js";
 import { effectPrompt } from "../src/choices/effect.js";
-import { initial, instanceId, Mutation } from "./mutation-fixture.js";
+import { initial, instanceId, fixtureTx } from "./mutation-fixture.js";
 import {
   getEffectHandler,
   EFFECT_NODE_KINDS,
@@ -58,18 +65,18 @@ const b = (i: number) => instanceId("B", i);
 
 function fixture(...nodes: EffectNode[]) {
   const s = initial(config);
-  const m = new Mutation(s);
+  const tx = fixtureTx(s);
   s.players.A.deck = [];
   s.players.B.hand = s.players.B.deck.splice(0, 3);
   s.players.A.prizes = [
     { slot: 0, card: a(0), faceUp: true },
     { slot: 1, card: a(4), faceUp: true },
   ];
-  m.placeOnBench("A", a(1));
-  m.placeOnBench("A", a(2));
-  m.bind(a(3), s.players.A.bench[0]!, "hand");
-  m.pushFrame(nodes, [], "M");
-  return { m, s, frame: s.stack.at(-1)! };
+  boardOps.placeOnBench(tx, "A", a(1));
+  boardOps.placeOnBench(tx, "A", a(2));
+  attachmentOps.bind(tx, a(3), s.players.A.bench[0]!, "hand");
+  flowOps.pushFrame(tx, nodes, [], "M");
+  return { tx, s, frame: s.stack.at(-1)! };
 }
 
 describe("effect handler registry", () => {
@@ -193,11 +200,11 @@ describe("exclusive frame stepState", () => {
 
   it("clears the temporary state on complete, even for the next step of the same kind", () => {
     const node = { kind: "shuffle_opponent_hand_card" } as const;
-    const { s, m, frame } = fixture(node, node);
-    m.inspectOpponent(0);
+    const { s, tx, frame } = fixture(node, node);
+    zonesOps.inspectOpponent(tx, 0);
     expect(frame.stepState?.kind).toBe(node.kind);
     expect(validateStepState(s, frame)).toBe(true);
-    m.complete({ executed: true, visibleChange: true, actualCount: 1, blocked: false });
+    flowOps.complete(tx, { executed: true, visibleChange: true, actualCount: 1, blocked: false });
     expect(frame.stepIndex).toBe(1);
     expect(frame).not.toHaveProperty("stepState");
     expect(validateStepState(s, frame)).toBe(true);
@@ -205,11 +212,11 @@ describe("exclusive frame stepState", () => {
 
   it("clears the temporary state on expandStep without advancing the frame", () => {
     const node = { kind: "shuffle_opponent_hand_cards", count: 2 } as const;
-    const { s, m, frame } = fixture(node);
-    m.selectBlindHandCard(0, node.count);
+    const { s, tx, frame } = fixture(node);
+    zonesOps.selectBlindHandCard(tx, 0, node.count);
     expect(frame.stepState).toEqual({ kind: node.kind, blindSelected: [0] });
     expect(validateStepState(s, frame)).toBe(true);
-    m.expandStep([{ kind: "heal_bench", count: 1 }]);
+    flowOps.expandStep(tx, [{ kind: "heal_bench", count: 1 }]);
     expect(frame.stepIndex).toBe(0);
     expect(frame.nodes[0]).toEqual({ kind: "heal_bench", count: 1 });
     expect(frame).not.toHaveProperty("stepState");
@@ -332,20 +339,30 @@ describe("effect handler dispatch", () => {
     { kind: "borrow", from: "rival_hand" },
     { kind: "discard_energy" },
   ] satisfies EffectNode[])("stops resolution on a suspended $kind", (node) => {
-    const { m, s, frame } = fixture(node, { kind: "shuffle_deck" });
+    const { tx, s, frame } = fixture(node, { kind: "shuffle_deck" });
     s.config.rules.granular = true;
     if (node.kind === "discard_energy") s.players.A.active = s.players.A.bench.shift()!;
-    const coins = vi.spyOn(m, "coins").mockReturnValue(false);
+    if (node.kind === "coins" || node.kind === "random_branch") {
+      s.window = "A5";
+      Object.assign(s.config.content.definitions[creature]!, {
+        abilities: [{ id: "retry" as AbilitySlotId, name: "Retry", rule: "reroll" }],
+      });
+    }
     // A missing yield must fail promptly, not hang the test runner.
-    vi.spyOn(m, "interrupt")
+    const guard = vi
+      .spyOn(boardOps, "interrupt")
       .mockReturnValueOnce(false)
       .mockImplementation(() => {
         throw Error("advanced a suspended effect");
       });
-    resolve(m);
+    try {
+      resolve(tx);
+    } finally {
+      guard.mockRestore();
+    }
     expect(frame.stepIndex).toBe(node.kind === "pause" ? 1 : 0);
     if (node.kind === "coins" || node.kind === "random_branch")
-      expect(coins).toHaveBeenCalledTimes(1);
+      expect(s.progress.task).toEqual({ kind: "reroll" });
     else if (node.kind === "pause") expect(s.next.type).toBe("auto_continue");
     else expect(s.next.type).toBe("decision");
   });
@@ -353,14 +370,14 @@ describe("effect handler dispatch", () => {
     [{ kind: "discard_bench_to", side: "opponent", remaining: 0 }, "bench-B-8-0"],
     [{ kind: "switch_active", side: "opponent", chooser: "opponent", target: "bench" }, "B-8-1"],
   ] as const)("uses the answering opponent's prompt sequence for %j", (node, ref) => {
-    const { m, s, frame } = fixture(node);
-    m.placeOnBench("B", b(1));
+    const { tx, s, frame } = fixture(node);
+    boardOps.placeOnBench(tx, "B", b(1));
     s.players.B.active = s.players.B.bench.shift()!;
-    m.placeOnBench("B", b(3));
+    boardOps.placeOnBench(tx, "B", b(3));
     s.observerPromptSeq.A = 3;
     s.observerPromptSeq.B = 7;
     expect(effectPrompt(s, true)).toMatchObject({ seat: "B", generation: 8, options: [ref] });
-    resolve(m);
+    resolve(tx);
     expect(frame.actor).toBe("B");
     expect(s.observerPromptSeq).toMatchObject({ A: 3, B: 8 });
     expect(effectPrompt(s)).toMatchObject({ seat: "B", generation: 8, options: [ref] });
@@ -369,9 +386,9 @@ describe("effect handler dispatch", () => {
 
 describe("private cross-step selection", () => {
   it("validates a deck Energy plan and clears it after attachment", () => {
-    const { m, s, frame } = fixture({ kind: "attach_deck_energy", max: 2 });
+    const { tx, s, frame } = fixture({ kind: "attach_deck_energy", max: 2 });
     s.players.A.deck = [a(0)];
-    m.prepareEnergy([a(0)], "attach_deck_energy");
+    attachmentOps.prepareEnergy(tx, [a(0)], "attach_deck_energy");
     expect(frame.stepState).toEqual({ kind: "attach_deck_energy", cards: [a(0)], next: 0 });
     expect(validateStepState(s, frame)).toBe(true);
     frame.stepState = { kind: "attach_deck_energy", cards: [a(0), a(0)], next: 0 };
@@ -380,19 +397,19 @@ describe("private cross-step selection", () => {
     expect(validateStepState(s, frame)).toBe(false);
     frame.stepState = { kind: "attach_deck_energy", cards: [a(1)], next: 0 };
     expect(validateStepState(s, frame)).toBe(false);
-    m.prepareEnergy([a(0)], "attach_deck_energy");
-    expect(m.attachNextEnergy(0)).toEqual([a(0)]);
+    attachmentOps.prepareEnergy(tx, [a(0)], "attach_deck_energy");
+    expect(attachmentOps.attachNextEnergy(tx, 0)).toEqual([a(0)]);
     expect(frame).not.toHaveProperty("stepState");
   });
   it("validates a multi-host effect Energy plan and source zone", () => {
-    const { m, s, frame } = fixture({
+    const { tx, s, frame } = fixture({
       kind: "attach_effect_energy",
       zone: "hand",
       target: "board",
       max: 2,
     });
     s.players.A.hand = [a(0)];
-    m.prepareEnergy([a(3), a(0)], "attach_effect_energy");
+    attachmentOps.prepareEnergy(tx, [a(3), a(0)], "attach_effect_energy");
     frame.stepState = { kind: "attach_effect_energy", cards: [a(3), a(0)], next: 1 };
     expect(validateStepState(s, frame)).toBe(true);
     frame.stepState.next = 0;
@@ -401,17 +418,17 @@ describe("private cross-step selection", () => {
     expect(validateStepState(s, frame)).toBe(false);
     frame.stepState = { kind: "attach_deck_energy", cards: [a(0)], next: 0 };
     expect(validateStepState(s, frame)).toBe(false);
-    m.prepareEnergy([a(0)], "attach_effect_energy");
-    expect(m.attachNextEffectEnergy(1, "hand")).toEqual([a(0)]);
+    attachmentOps.prepareEnergy(tx, [a(0)], "attach_effect_energy");
+    expect(attachmentOps.attachNextEffectEnergy(tx, 1, "hand")).toEqual([a(0)]);
     expect(frame).not.toHaveProperty("stepState");
   });
   it("validates bench evolution plans including intermediate skipped choices", () => {
-    const { m, s, frame } = fixture({ kind: "evolve_bench", max: 2 });
+    const { tx, s, frame } = fixture({ kind: "evolve_bench", max: 2 });
     const targets = s.players.A.bench.map((e) => e.id);
-    expect(m.selectEvolution([a(1), a(2)], "evolve_bench")).toBeUndefined();
+    expect(boardOps.selectEvolution(tx, [a(1), a(2)], "evolve_bench")).toBeUndefined();
     expect(frame.stepState).toEqual({ kind: "evolve_bench", targets, choices: [] });
     expect(validateStepState(s, frame)).toBe(true);
-    m.selectEvolution([], "evolve_bench");
+    boardOps.selectEvolution(tx, [], "evolve_bench");
     expect(validateStepState(s, frame)).toBe(true);
     frame.stepState = { kind: "evolve_bench", targets, choices: [a(0)] };
     expect(validateStepState(s, frame)).toBe(false);
@@ -421,7 +438,7 @@ describe("private cross-step selection", () => {
     expect(validateStepState(s, frame)).toBe(false);
   });
   function deckEvolutionFixture() {
-    const { m, s, frame } = fixture({ kind: "evolve_from_deck", trait: "GX" });
+    const { tx, s, frame } = fixture({ kind: "evolve_from_deck", trait: "GX" });
     const evolved = "evolution" as GameplayCardId;
     const base = config.content.definitions[creature]!;
     if (base.category !== "pokemon") throw Error("invalid fixture");
@@ -437,11 +454,11 @@ describe("private cross-step selection", () => {
     };
     s.turn = 2;
     s.players.A.personalTurns = 2;
-    return { m, s, frame, evolved };
+    return { tx, s, frame, evolved };
   }
   it("validates deck evolution plans and eligibility", () => {
-    const { m, s, frame } = deckEvolutionFixture();
-    m.planEvolution(0);
+    const { tx, s, frame } = deckEvolutionFixture();
+    boardOps.planEvolution(tx, 0);
     expect(validateStepState(s, frame)).toBe(true);
     s.players.A.personalTurns = 1;
     expect(validateStepState(s, frame)).toBe(false);
@@ -454,18 +471,18 @@ describe("private cross-step selection", () => {
     expect(validateStepState(s, frame)).toBe(false);
   });
   it("preserves a bench arrival across a real deck evolution of the same Active", () => {
-    const { m, s, evolved } = deckEvolutionFixture();
+    const { tx, s, evolved } = deckEvolutionFixture();
     const p = s.players.A;
     p.active = p.bench.shift()!;
     s.config.content.prints[3] = { printId: 3, gameplayId: evolved };
     const card = p.prizes.pop()!.card!;
     s.instances[card]!.printId = 3;
     p.deck.push(card);
-    m.swap("A", 0, "bench", "trainer");
+    boardOps.swap(tx, "A", 0, "bench", { source: "trainer" });
     const host = p.active;
     const sequence = s.progress.activeSince.A;
-    m.planEvolution(0);
-    m.selectEvolution([card], "evolve_from_deck");
+    boardOps.planEvolution(tx, 0);
+    boardOps.selectEvolution(tx, [card], "evolve_from_deck");
     expect(p.active).toBe(host);
     expect(host.layers.at(-1)!.card).toBe(card);
     expect(host.movedToActiveTurn).toBe(s.turn);
@@ -473,13 +490,13 @@ describe("private cross-step selection", () => {
     expect(s.stats.evolutions).toBe(1);
   });
   it("validates a damaged counter source and opposing destination", () => {
-    const { m, s, frame } = fixture({ kind: "move_counters", max: 2 });
+    const { tx, s, frame } = fixture({ kind: "move_counters", max: 2 });
     const source = s.players.A.bench[0]!;
     source.damageCounters = 3;
-    m.placeOnBench("B", b(3));
-    m.selectTransferTarget(0);
+    boardOps.placeOnBench(tx, "B", b(3));
+    combatOps.selectTransferTarget(tx, 0);
     expect(validateStepState(s, frame)).toBe(true);
-    m.selectTransferTarget(0);
+    combatOps.selectTransferTarget(tx, 0);
     expect(validateStepState(s, frame)).toBe(true);
     source.damageCounters = 0;
     expect(validateStepState(s, frame)).toBe(false);
@@ -493,10 +510,10 @@ describe("handler-owned prompt metadata", () => {
     { kind: "attach_deck_energy", max: 2 },
     { kind: "attach_effect_energy", max: 2, target: "board", zone: "hand" },
   ] satisfies EffectNode[])("keeps selected $kind Energy private", (node) => {
-    const { m, s, frame } = fixture(node);
+    const { tx, s, frame } = fixture(node);
     if (node.kind !== "attach_deck_energy" && node.kind !== "attach_effect_energy")
       throw Error("invalid fixture");
-    m.prepareEnergy([a(0)], node.kind);
+    attachmentOps.prepareEnergy(tx, [a(0)], node.kind);
     const prompt = effectPrompt(s, true)!;
     expect(prompt.kind).toBe("select_target");
     expect(projectEffectPromptMeta(s, frame, prompt, "A")).toEqual({
@@ -509,14 +526,14 @@ describe("handler-owned prompt metadata", () => {
     ).toBeUndefined();
     expect(projectEffectPromptMeta(s, frame, { ...prompt, reason: "other" }, "A")).toBeUndefined();
     frame.nodes[0] = { ...node, sameHost: true };
-    m.prepareEnergy([a(0), a(3)], node.kind);
+    attachmentOps.prepareEnergy(tx, [a(0), a(3)], node.kind);
     expect(projectEffectPromptMeta(s, frame, prompt, "A")).toBeUndefined();
-    m.prepareEnergy([a(0)], node.kind);
+    attachmentOps.prepareEnergy(tx, [a(0)], node.kind);
     expect(projectEffectPromptMeta(s, frame, prompt, "A")).toEqual({
       kind: "energy",
       energyPrint: 1,
     });
-    m.prompt(prompt);
+    flowOps.prompt(tx, prompt);
     expect(project(s, { role: "player", seat: "A" })).toMatchObject({
       promptMeta: { energyPrint: 1 },
     });
@@ -524,16 +541,16 @@ describe("handler-owned prompt metadata", () => {
     expect(project(s, { role: "spectator" })).toMatchObject({ promptMeta: null });
   });
   it("projects counter slots for target and count prompts", () => {
-    const { m, s, frame } = fixture({ kind: "move_counters", max: 3 });
+    const { tx, s, frame } = fixture({ kind: "move_counters", max: 3 });
     s.players.A.bench[1]!.damageCounters = 2;
-    m.placeOnBench("B", b(3));
-    m.selectTransferTarget(1);
+    boardOps.placeOnBench(tx, "B", b(3));
+    combatOps.selectTransferTarget(tx, 1);
     const target = effectPrompt(s, true)!;
     expect(projectEffectPromptMeta(s, frame, target, "A")).toEqual({
       kind: "transfer",
       transferFrom: 1,
     });
-    m.selectTransferTarget(0);
+    combatOps.selectTransferTarget(tx, 0);
     const count = effectPrompt(s, true)!;
     expect(projectEffectPromptMeta(s, frame, count, "A")).toEqual({
       kind: "transfer",
@@ -544,7 +561,7 @@ describe("handler-owned prompt metadata", () => {
     expect(
       projectEffectPromptMeta(s, frame, { ...count, reason: "counter_source" }, "A"),
     ).toBeUndefined();
-    m.prompt(count);
+    flowOps.prompt(tx, count);
     expect(project(s, { role: "player", seat: "A" })).toMatchObject({
       promptMeta: { transferFrom: 1, transferTo: 0 },
     });
@@ -573,7 +590,7 @@ it.each([
 ] as const)(
   "projects prize and reason metadata without leaking the internal discriminant",
   (node, kind, internal, wire) => {
-    const { m, s, frame } = fixture(node);
+    const { tx, s, frame } = fixture(node);
     const prompt: PlayerPrompt = {
       kind,
       seat: "A",
@@ -583,7 +600,7 @@ it.each([
       ...(kind === "select_target" ? { targetSeat: "A" as const } : {}),
     };
     expect(projectEffectPromptMeta(s, frame, prompt, "A")).toEqual(internal);
-    m.prompt(prompt);
+    flowOps.prompt(tx, prompt);
     expect(project(s, { role: "player", seat: "A" })).toMatchObject({ promptMeta: wire });
     expect(project(s, { role: "player", seat: "A" })).not.toMatchObject({
       promptMeta: { kind: expect.anything() },

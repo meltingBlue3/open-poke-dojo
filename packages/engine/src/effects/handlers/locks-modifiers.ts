@@ -1,3 +1,4 @@
+import { boardOps, combatOps, flowOps } from "../operations.js";
 import { attacks } from "../../modifiers/index.js";
 import { other } from "../../domain/content.js";
 import { definition, energyUnits } from "../../state/queries.js";
@@ -6,27 +7,29 @@ import { defineHandler, type NodeOf, type EffectExecContext } from "./types.js";
 import { indices, owner, completeHandler } from "./shared.js";
 
 function executeTrainerHandLock(
-  { m, result }: EffectExecContext,
+  { tx, result }: EffectExecContext,
   n: NodeOf<"trainer_hand_lock" | "hand_play_lock">,
 ) {
-  m.lock(n.kind === "hand_play_lock" ? "hand" : "trainer_hand");
-  m.complete(result(1));
+  flowOps.lock(tx, n.kind === "hand_play_lock" ? "hand" : "trainer_hand");
+  flowOps.complete(tx, result(1));
 }
 
 export const locksModifiersHandlers = Object.freeze([
-  completeHandler("modifier", ({ m }, n) => m.modify(n)),
-  completeHandler("condition", ({ m, seat }, n) => m.condition(owner(seat, n.side), n.spec)),
-  completeHandler("clear_conditions", ({ m, s, seat }) =>
-    m.clearConditions(s.players[seat].active!),
+  completeHandler("modifier", ({ tx }, n) => flowOps.modify(tx, n)),
+  completeHandler("condition", ({ tx, seat }, n) =>
+    combatOps.condition(tx, owner(seat, n.side), n.spec),
   ),
-  completeHandler("clear_poison", ({ m }) => m.clearPoison()),
-  completeHandler("force_tails", ({ m }) => m.lock("tails")),
-  completeHandler("trainer_lock", ({ m }) => m.lock("trainer")),
+  completeHandler("clear_conditions", ({ s, seat }) =>
+    boardOps.clearConditions(s.players[seat].active!),
+  ),
+  completeHandler("clear_poison", ({ tx }) => combatOps.clearPoison(tx)),
+  completeHandler("force_tails", ({ tx }) => flowOps.lock(tx, "tails")),
+  completeHandler("trainer_lock", ({ tx }) => flowOps.lock(tx, "trainer")),
   defineHandler("trainer_hand_lock", { execute: executeTrainerHandLock }),
   defineHandler("hand_play_lock", { execute: executeTrainerHandLock }),
   defineHandler("delayed_knockout", {
-    execute({ m, result }) {
-      m.modify({
+    execute({ tx, result }) {
+      const denied = flowOps.modify(tx, {
         kind: "modifier",
         side: "opponent",
         modifier: {
@@ -36,14 +39,14 @@ export const locksModifiersHandlers = Object.freeze([
           value: 1,
         },
       });
-      m.complete(result(1));
+      flowOps.complete(tx, denied ? result(0, denied) : result(1));
     },
   }),
   defineHandler("gx_survival", {
-    execute({ m, s, seat, result }) {
+    execute({ tx, s, seat, result }) {
       const p = s.players[seat];
-      if (energyUnits(s, p.active!).length >= 4) m.lock("survival");
-      m.complete(result(1));
+      if (energyUnits(s, p.active!).length >= 4) flowOps.lock(tx, "survival");
+      flowOps.complete(tx, result(1));
     },
   }),
   defineHandler("lock_attack", {
@@ -60,15 +63,14 @@ export const locksModifiersHandlers = Object.freeze([
           }
         : null;
     },
-    execute({ m, s, seat, answer: d, result }) {
+    execute({ tx, s, seat, answer: d, result }) {
       if (d?.kind !== "choose_option") {
-        m.complete(result(0));
+        flowOps.complete(tx, result(0));
         return;
       }
       const active = s.players[other(seat)].active!;
       const move = attacks(s, active)[d.option]!;
-      const before = s.modifiers.length;
-      m.modify({
+      const denied = flowOps.modify(tx, {
         kind: "modifier",
         side: "opponent",
         modifier: {
@@ -79,33 +81,34 @@ export const locksModifiersHandlers = Object.freeze([
           value: 1,
         },
       });
-      m.complete(
-        result(s.modifiers.length - before, {
-          blocked: s.modifiers.length === before,
+      flowOps.complete(
+        tx,
+        result(denied ? 0 : 1, {
+          blocked: !!denied,
           selectedTargets: [active.id],
         }),
       );
     },
   }),
-  completeHandler("extra_turn", ({ m }) => m.queueExtra()),
+  completeHandler("extra_turn", ({ tx }) => flowOps.queueExtra(tx)),
   defineHandler("designate", {
-    execute({ m }) {
-      m.request({ kind: "designation" });
+    execute({ tx }) {
+      flowOps.request(tx, { kind: "designation" });
       return "yield";
     },
   }),
   defineHandler("rps", {
-    execute({ m, s, seat, result }, n) {
+    execute({ tx, s, seat, result }, n) {
       if (s.window === "M" && !s.progress.borrowed && field(s, other(seat), "rps_block")) {
-        m.complete(result(0));
+        flowOps.complete(tx, result(0));
         return;
       }
-      m.request({ kind: "rps", reward: n.reward, round: 1 });
+      flowOps.request(tx, { kind: "rps", reward: n.reward, round: 1 });
       return "yield";
     },
   }),
   defineHandler("borrow", {
-    execute({ m, s, seat, result }, n) {
+    execute({ tx, s, seat, result }, n) {
       const p = s.players[seat];
       const rival = s.players[other(seat)];
       const pool =
@@ -118,10 +121,10 @@ export const locksModifiersHandlers = Object.freeze([
       if (n.from === "rival_hand" && s.window === "M" && field(s, other(seat), "rps_block"))
         throw new Unresolved("protected hand");
       if (!pool.length) {
-        m.complete(result(0));
+        flowOps.complete(tx, result(0));
         return;
       }
-      m.request({ kind: "borrow", from: n.from, cards });
+      flowOps.request(tx, { kind: "borrow", from: n.from, cards });
       return "yield";
     },
   }),

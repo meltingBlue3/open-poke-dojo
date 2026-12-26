@@ -3,6 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { LEGACY_COMPLEXITY_LIMITS, LEGACY_HARDCODED_UI_FILES } from "./eslint-legacy-limits.mjs";
 
+import { runtimeCycles } from "./engine-dependencies.mjs";
 import { checkFrozenContentPackages } from "./check-frozen-content-packages.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -81,36 +82,19 @@ for (const { rel, lines, bytes } of globalCssLimits) {
     );
 }
 
-// 6. Engine Surface Ratchet. Count runtime prototype members, including TS
-// protected members (publicly accessible in emitted JS), and accessors without
-// invoking them. Shadowed members are counted once, getters/setters separately.
+// 6. Engine Surface Ratchet. Runtime dependencies must form a DAG.
 // The exhaustive registry has a compile-time check against EffectNode["kind"].
 const surfaceLimits = {
-  mutationMembers: 156,
   effectKinds: 94,
-  // M6.2 reviewed baseline: split advanced.ts into four invariant modules and
-  // separate the hot transition from the offline evidence and recovery paths.
-  sourceFiles: 93,
-  sourceLines: 13814,
+  // M6.3 review: 93 -> 103 files, 13,814 -> 14,387 lines. The added modules
+  // separate resolution, behavior writes, target checks and card movement.
+  sourceFiles: 103,
+  sourceLines: 14387,
 };
-function countMutationMembers(prototype) {
-  const seen = new Set();
-  let count = 0;
-  for (let p = prototype; p && p !== Object.prototype; p = Object.getPrototypeOf(p)) {
-    for (const key of Reflect.ownKeys(p)) {
-      if (key === "constructor" || seen.has(key)) continue;
-      seen.add(key);
-      const descriptor = Object.getOwnPropertyDescriptor(p, key);
-      count += Number(typeof descriptor.value === "function");
-      count += Number(typeof descriptor.get === "function");
-      count += Number(typeof descriptor.set === "function");
-    }
-  }
-  return count;
-}
 
 const engine = path.join(ROOT, "packages", "engine");
-const sourceFiles = walkFiles(path.join(engine, "src"), ".ts");
+const src = path.join(engine, "src");
+const sourceFiles = walkFiles(src, ".ts");
 const sourceLines = sourceFiles.reduce((count, file) => {
   const text = fs.readFileSync(file, "utf8").replaceAll("\r\n", "\n");
   return (
@@ -120,14 +104,28 @@ const sourceLines = sourceFiles.reduce((count, file) => {
 
 let surface;
 try {
-  const { Mutation } = await import(
-    pathToFileURL(path.join(engine, "dist/effects/mutate.js")).href
+  const dist = path.join(engine, "dist");
+  const modules = new Map(
+    walkFiles(dist, ".js").map((file) => [
+      path.relative(dist, file).replaceAll("\\", "/"),
+      fs.readFileSync(file, "utf8"),
+    ]),
   );
+  // Include even modules the main entry does not import. An incomplete build cannot prove acyclicity.
+  for (const file of sourceFiles) {
+    if (file.endsWith(".d.ts")) continue;
+    const expected = path.relative(src, file).replaceAll("\\", "/").replace(/\.ts$/u, ".js");
+    if (!modules.has(expected)) throw Error("Missing engine output: " + expected);
+  }
+  const cycles = runtimeCycles(modules);
+  console.log(
+    "Engine runtime graph: " + cycles.length + " SCC, " + cycles.flat().length + " cyclic edges.",
+  );
+  for (const edges of cycles) errors.push("Engine runtime cycle: " + edges.join(", "));
   const { EFFECT_NODE_KINDS } = await import(
     pathToFileURL(path.join(engine, "dist/effects/handlers/registry.js")).href
   );
   surface = {
-    mutationMembers: countMutationMembers(Mutation.prototype),
     effectKinds: EFFECT_NODE_KINDS.length,
     sourceFiles: sourceFiles.length,
     sourceLines,

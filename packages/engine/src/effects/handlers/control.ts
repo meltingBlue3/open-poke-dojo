@@ -1,3 +1,4 @@
+import { type EngineTx, flowOps } from "../operations.js";
 import { queryEffectiveBenchLimit } from "../../modifiers/index.js";
 import { other } from "../../domain/content.js";
 import { matchesBoardCondition } from "../../domain/expr.js";
@@ -17,14 +18,13 @@ import {
   type EffectPromptContext,
 } from "./types.js";
 import { indices, owner, completeHandler } from "./shared.js";
-import type { Mutation } from "../mutate.js";
 
-export function branch(m: Mutation) {
-  const f = m.s.stack.at(-1)!,
+export function branch(tx: EngineTx) {
+  const f = tx.s.stack.at(-1)!,
     n = f.nodes[f.stepIndex];
   if (n?.kind !== "random_branch") throw Error("missing random branch");
-  const heads = m.s.progress.pendingCoin!.rounds.at(-1)!.flips[0]!.adopted;
-  m.pushFrame(heads ? n.heads : n.tails, f.sourceCards, "parent", f.iterationTarget);
+  const heads = tx.s.progress.pendingCoin!.rounds.at(-1)!.flips[0]!.adopted;
+  flowOps.pushFrame(tx, heads ? n.heads : n.tails, f.sourceCards, "parent", f.iterationTarget);
 }
 function executeSequence({ child }: EffectExecContext, n: NodeOf<"sequence" | "batch">) {
   child(n.nodes, n.iterationTarget, n.remainingIterationTargets);
@@ -64,15 +64,16 @@ function optionalReason(n: NodeOf<"optional">) {
             : {};
 }
 function executeOptional(
-  { m, prompt, answer: d, result, child }: EffectExecContext,
+  { tx, prompt, answer: d, result, child }: EffectExecContext,
   n: NodeOf<"optional" | "choose_one">,
 ) {
   if (!prompt && (n.kind === "optional" || n.onlyAvailable)) {
-    m.complete(result(0));
+    flowOps.complete(tx, result(0));
     return;
   }
   if (d?.kind !== "choose_option") throw Error("option required");
-  if (n.kind === "optional" && d.option && n.usageGroup) m.acceptNamedTrigger(n.usageGroup);
+  if (n.kind === "optional" && d.option && n.usageGroup)
+    flowOps.acceptNamedTrigger(tx, n.usageGroup);
   child(n.kind === "optional" ? (d.option ? n.nodes : []) : n.branches[d.option]!);
 }
 
@@ -114,10 +115,10 @@ export const controlHandlers = Object.freeze([
     },
   }),
   defineHandler("random_branch", {
-    execute({ m }) {
-      m.beginCoins({ kind: "coins", count: 1 });
-      if (!m.coins()) return "yield";
-      branch(m);
+    execute({ tx }) {
+      flowOps.beginCoins(tx, { kind: "coins", count: 1 });
+      if (!flowOps.coins(tx)) return "yield";
+      branch(tx);
     },
   }),
   defineHandler("optional", {
@@ -192,23 +193,23 @@ export const controlHandlers = Object.freeze([
     },
   }),
   defineHandler("pause", {
-    execute({ m, s, result }) {
-      m.complete(result(1));
+    execute({ tx, s, result }) {
+      flowOps.complete(tx, result(1));
       if (s.config.rules.granular) {
-        m.pause({ kind: "effect" });
+        flowOps.pause(tx, { kind: "effect" });
         return "yield";
       }
     },
   }),
   defineHandler("coins", {
-    execute({ m, result }, n) {
-      m.beginCoins(n);
-      if (!m.coins()) return "yield";
-      m.complete(result(1));
+    execute({ tx, result }, n) {
+      flowOps.beginCoins(tx, n);
+      if (!flowOps.coins(tx)) return "yield";
+      flowOps.complete(tx, result(1));
     },
   }),
-  completeHandler("end_requirement", ({ m, s, seat }, n) =>
-    m.requireEnd(!!s.progress.borrowed || !has(s, s.players[seat].active, n.match)),
+  completeHandler("end_requirement", ({ tx, s, seat }, n) =>
+    flowOps.requireEnd(tx, !!s.progress.borrowed || !has(s, s.players[seat].active, n.match)),
   ),
   defineHandler("additional_discard", {
     prompt({ s, frame: f, seat, base }, n) {
@@ -218,8 +219,9 @@ export const controlHandlers = Object.freeze([
         ? { ...base, kind: "choose_option", reason: "additional_discard_cost", options }
         : null;
     },
-    execute({ m, answer: d }, n) {
-      m.expandStep(
+    execute({ tx, answer: d }, n) {
+      flowOps.expandStep(
+        tx,
         d?.kind === "choose_option" && d.option === 1
           ? [{ kind: "pay_discard_cost", count: n.count }, ...n.paid]
           : n.unpaid,

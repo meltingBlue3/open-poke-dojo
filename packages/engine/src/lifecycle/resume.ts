@@ -1,156 +1,173 @@
+import {
+  type EngineTx,
+  attachmentOps,
+  boardOps,
+  combatOps,
+  flowOps,
+  prizeOps,
+  zonesOps,
+} from "../effects/operations.js";
 import { other, type SeatId } from "../domain/content.js";
-import type { Mutation } from "../effects/mutate.js";
 import type { Decision } from "../state/model.js";
-import { checkpoint, settle } from "../checkpoints/knockout.js";
-import { resolve, finishAttack, branch } from "../effects/interpreter.js";
+import { branch } from "../effects/interpreter.js";
+import { resolve, finishAttack, hit } from "./resolution.js";
 import { energyIndices } from "../modifiers/rules.js";
-import { attack, copyAttack, hit, afterCoin } from "./attack.js";
-import { endTurn } from "./turn.js";
+import { attack, copyAttack, afterCoin } from "./attack.js";
+import { checkpoint, endTurn, settle } from "./turn.js";
 import { board } from "../state/queries.js";
 import type { Task } from "../resolution/progress.js";
 function resumeRps(
-  m: Mutation,
+  tx: EngineTx,
   t: Extract<Task, { kind: "rps" }>,
   answers: Partial<Record<SeatId, Decision>>,
   seat: SeatId,
 ) {
   const { A, B } = answers;
   if (A?.kind !== "rps" || B?.kind !== "rps") throw Error("missing signs");
-  const winner = m.revealSigns(t.round, A.sign, B.sign);
+  const winner = flowOps.revealSigns(tx, t.round, A.sign, B.sign);
   if (!winner) {
-    m.request({ ...t, round: t.round + 1 });
+    flowOps.request(tx, { ...t, round: t.round + 1 });
     return true;
   }
   if (t.reward === "damage") {
-    hit(m, t.move!, winner === seat ? 120 : 60);
+    hit(tx, t.move!, winner === seat ? 120 : 60);
     return true;
   }
   if (winner === seat) {
-    if (t.reward === "draw") m.draw(seat, "effect", 2);
-    else m.lock("protection");
+    if (t.reward === "draw") zonesOps.draw(tx, seat, "effect", 2);
+    else flowOps.lock(tx, "protection");
   }
   return false;
 }
-export function afterEffect(m: Mutation) {
-  if (m.s.progress.task || m.s.progress.interrupted) return;
-  if (m.s.stack.length) return resolve(m);
-  m.effectCheckpoint();
-  checkpoint(m);
+export function afterEffect(tx: EngineTx) {
+  if (tx.s.progress.task || tx.s.progress.interrupted) return;
+  if (tx.s.stack.length) return resolve(tx);
+  flowOps.effectCheckpoint(tx);
+  checkpoint(tx);
 }
-function resumeAttack(m: Mutation, t: Task, d: Decision | undefined, seat: SeatId, i: number) {
-  const s = m.s,
+function resumeAttack(tx: EngineTx, t: Task, d: Decision | undefined, seat: SeatId, i: number) {
+  const s = tx.s,
     opp = other(seat);
   switch (t.kind) {
     case "damage_response_order":
       if (d?.kind !== "choose_order") throw Error("missing response order");
-      m.orderDamageResponses(d.order);
-      return finishAttack(m);
+      combatOps.orderDamageResponses(tx, d.order);
+      return finishAttack(tx);
     case "second":
-      if (!i) return endTurn(m);
-      return attack(m, t.moves[i - 1]!);
+      if (!i) return endTurn(tx);
+      return attack(tx, t.moves[i - 1]!);
     case "copy_attack":
     case "copy_bench_attack":
-      return copyAttack(m, t.move, i);
+      return copyAttack(tx, t.move, i);
     case "switch": {
-      if (!m.swap(opp, i, t.seat === opp ? "active" : "bench", "attack")) return finishAttack(m);
-      if (m.interrupt({ kind: "damage", move: t.move, target: s.players[opp].active!.id })) return;
+      if (!boardOps.swap(tx, opp, i, t.seat === opp ? "active" : "bench", { source: "attack" }))
+        return finishAttack(tx);
+      if (
+        boardOps.interrupt(tx, { kind: "damage", move: t.move, target: s.players[opp].active!.id })
+      )
+        return;
       if (s.config.rules.granular)
-        return m.pause({ kind: "damage", move: t.move, target: s.players[opp].active!.id });
-      return hit(m, t.move);
+        return flowOps.pause(tx, {
+          kind: "damage",
+          move: t.move,
+          target: s.players[opp].active!.id,
+        });
+      return hit(tx, t.move);
     }
     case "damage_target":
       if (d?.kind !== "select_target") throw Error("missing damage recipient");
-      return hit(m, t.move, t.base, [...(t.chosen ?? []), Number(d.target.split("-").at(-1))]);
+      return hit(tx, t.move, t.base, [...(t.chosen ?? []), Number(d.target.split("-").at(-1))]);
     case "damage":
-      return hit(m, t.move);
+      return hit(tx, t.move);
     default:
-      return resumeFrame(m);
+      return resumeFrame(tx);
   }
 }
-function resumeEffect(m: Mutation, t: Task, d: Decision | undefined, seat: SeatId, i: number) {
-  const s = m.s,
+function resumeEffect(tx: EngineTx, t: Task, d: Decision | undefined, seat: SeatId, i: number) {
+  const s = tx.s,
     p = s.players[seat];
   switch (t.kind) {
     case "embrace": {
       const e = board(p).find((x) => x.id === t.target)!;
-      m.countersOn(seat, e, t.count);
-      return afterEffect(m);
+      combatOps.countersOn(tx, seat, e, t.count);
+      return afterEffect(tx);
     }
     case "batch":
-      m.drain();
-      return afterEffect(m);
+      flowOps.drain(tx);
+      return afterEffect(tx);
     case "check":
-      m.trainerAttempt(t.action, t.passed);
-      if (t.passed !== false) afterEffect(m);
+      flowOps.trainerAttempt(tx, t.action, t.passed);
+      if (t.passed !== false) afterEffect(tx);
       return;
     case "borrow":
-      m.borrow(t, i);
+      flowOps.borrow(tx, t, i);
       if (s.progress.borrowed && s.stack.at(-1)?.nodes.length && s.config.rules.granular)
-        return m.pause({ kind: "loan" });
-      return resolve(m);
+        return flowOps.pause(tx, { kind: "loan" });
+      return resolve(tx);
     case "h":
     case "dream":
-      if (!m.prizeWindow(i, t.kind === "dream")) settle(m);
+      if (!prizeOps.prizeWindow(tx, i, t.kind === "dream")) settle(tx);
       return;
     case "loan":
     case "effect":
-      return resolve(m);
+      return resolve(tx);
     default:
-      return resumeAttack(m, t, d, seat, i);
+      return resumeAttack(tx, t, d, seat, i);
   }
 }
-export function resume(m: Mutation, answers: Partial<Record<SeatId, Decision>> = {}) {
-  const s = m.s,
-    t = m.takeTask(),
+export function resume(tx: EngineTx, answers: Partial<Record<SeatId, Decision>> = {}) {
+  const s = tx.s,
+    t = flowOps.takeTask(tx),
     seat = s.stack.at(-1)?.controller ?? s.current,
     p = s.players[seat];
   const d = answers.A ?? answers.B,
     i = d?.kind === "resolve" ? d.index : 0;
   switch (t.kind) {
     case "designation":
-      m.designate(i);
+      flowOps.designate(tx, i);
       break;
     case "discard_energy":
-      m.detach(p.active!, energyIndices(s)[i]!);
+      attachmentOps.detach(tx, p.active!, energyIndices(s)[i]!);
       break;
     case "checkup":
-      if (!m.checkup(t)) checkpoint(m);
+      if (!flowOps.checkup(tx, t)) checkpoint(tx);
       return;
     case "survive": {
       const e = board(s.players[t.seat]).find((x) => x.id === t.target)!;
-      m.detach(
+      attachmentOps.detach(
+        tx,
         e,
         e.attachments.findIndex((a) => a.id === t.tool),
       );
-      return checkpoint(m);
+      return checkpoint(tx);
     }
     case "confusion":
-      m.closeChain();
-      m.counters(seat, t.count);
-      m.window("A7");
-      return checkpoint(m);
+      flowOps.closeChain(tx);
+      combatOps.counters(tx, seat, t.count);
+      flowOps.setWindow(tx, "A7");
+      return checkpoint(tx);
     case "rps":
-      if (resumeRps(m, t, answers, seat)) return;
+      if (resumeRps(tx, t, answers, seat)) return;
       break;
     case "reroll":
-      if (!m.coins(!!i)) return;
+      if (!flowOps.coins(tx, !!i)) return;
       break;
     case "coins":
-      if (!m.coins()) return;
+      if (!flowOps.coins(tx)) return;
       break;
     default:
-      return resumeEffect(m, t, d, seat, i);
+      return resumeEffect(tx, t, d, seat, i);
   }
-  resumeFrame(m);
+  resumeFrame(tx);
 }
-function resumeFrame(m: Mutation) {
-  const s = m.s;
-  if (s.progress.failureMove) return afterCoin(m, s.progress.failureMove);
+function resumeFrame(tx: EngineTx) {
+  const s = tx.s;
+  if (s.progress.failureMove) return afterCoin(tx, s.progress.failureMove);
   const f = s.stack.at(-1);
   if (f?.nodes[f.stepIndex]?.kind === "random_branch") {
-    branch(m);
-    return resolve(m);
+    branch(tx);
+    return resolve(tx);
   }
-  m.complete({ actualCount: 1, executed: true, visibleChange: true, blocked: false });
-  resolve(m);
+  flowOps.complete(tx, { actualCount: 1, executed: true, visibleChange: true, blocked: false });
+  resolve(tx);
 }

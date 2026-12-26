@@ -1,372 +1,278 @@
-import { CheckupMutation } from "./checkup.js";
-import { ensureResolved, Unresolved, protectedTarget, rewritten } from "../../modifiers/rules.js";
-import { isHandCost, other, type SeatId } from "../../domain/content.js";
+import { checkTarget } from "./protection.js";
+import { other, type SeatId } from "../../domain/content.js";
 import type { CardInstanceId } from "../../domain/identity.js";
-import { clone, type InPlayEntityRecord, type Action, type HandSign } from "../../state/model.js";
+import { clone, type Action, type HandSign } from "../../state/model.js";
 import type { EffectNode } from "../../resolution/frame.js";
-import {
-  attemptedTrainer,
-  definition,
-  pokemon,
-  board,
-  handRefs,
-  top,
-} from "../../state/queries.js";
+import { definition, board, top, attemptedTrainer, handRefs } from "../../state/queries.js";
 import { turnUsage } from "../../usage/index.js";
-import { reaction, type Trigger } from "../../triggers/queue.js";
-import { destination as replaceDiscard } from "../../triggers/replacement.js";
-import { anchorModifier, protectsFromAbility } from "../../modifiers/index.js";
-import { outcome, type Task } from "../../resolution/progress.js";
+import { type Task, outcome } from "../../resolution/progress.js";
+import { ensureResolved, Unresolved, rewritten } from "../../modifiers/rules.js";
+import { anchorModifier } from "../../modifiers/index.js";
+import {
+  type EngineTx,
+  pause,
+  complete,
+  setWindow,
+  flip,
+  effectSeat,
+  emit,
+  pushFrame,
+  ask,
+  roll,
+} from "./core.js";
+import { interrupt, place } from "./board.js";
+import { dynamic, trainer } from "./main-actions.js";
+import { discard } from "./zones.js";
+import { moveCards, takeForPlay } from "./movement.js";
+import { handEnergyFrame, bind } from "./attachments.js";
+import { drain } from "./reactions.js";
 
-export class FlowMutation extends CheckupMutation {
-  start() {
-    this.window("S0");
-    this.s.choiceHolder = this.roll("order") ? "A" : "B";
-    this.emit({ type: "choice", choiceHolder: this.s.choiceHolder });
-    this.ask("order", [this.s.choiceHolder]);
-  }
+export {
+  setWindow,
+  ask,
+  answer,
+  prompt,
+  pushFrame,
+  popFrame,
+  expandStep,
+  complete,
+  flip,
+  beginCoins,
+  coins,
+  pause,
+  request,
+  setBehaviorStepState,
+} from "./core.js";
 
-  pauseOpening() {
-    this.s.next = { type: "auto_continue" };
-  }
+export { power, dynamic, trainer, stageTrainer, dispose } from "./main-actions.js";
 
-  order(first: SeatId) {
-    this.s.progress.activeSince[other(first)] = ++this.s.transitionSeq;
-    this.s.first = first;
-    this.s.current = first;
-    this.emit({ type: "order", first });
-  }
+export { survive, checkup } from "./checkup.js";
 
-  turn(seat: SeatId) {
-    const s = this.s,
-      p = s.players[seat];
-    if (s.turn) s.previousTurn = { turn: s.turn, seat: s.current, knockouts: s.turnKnockouts };
-    s.turnKnockouts = [];
-    s.current = seat;
-    s.turn++;
-    p.personalTurns++;
-    delete s.progress.supporter;
-    delete s.progress.rerolled;
-    delete s.progress.strike;
-    Object.assign(p, turnUsage());
-    delete p.stadiumUsed;
-    delete s.progress.designated;
-    ensureResolved(s);
-    this.window("T0");
-  }
+export { drain } from "./reactions.js";
 
-  main() {
-    if (this.s.pendingOverflows.length) throw Error("unresolved overflow");
-    this.window("M");
-    this.s.next = { type: "action", seat: this.s.current };
-  }
+export function start(tx: EngineTx) {
+  setWindow(tx, "S0");
+  tx.s.choiceHolder = roll(tx, "order") ? "A" : "B";
+  emit(tx, { type: "choice", choiceHolder: tx.s.choiceHolder });
+  ask(tx, "order", [tx.s.choiceHolder]);
+}
 
-  trainer(refs: string[], checked = false) {
-    const s = this.s,
-      seat = s.current,
-      p = s.players[seat],
-      hand = handRefs(s, seat);
-    const cards = refs.map((r) => p.hand[hand.indexOf(r)]!),
-      d = definition(s, cards[0]!);
-    if (d.category !== "trainer") throw Error("invalid trainer");
-    if (!checked && s.config.rules.trainerCheck && d.subtype === "item") {
-      const passed = this.flip("trainer-check");
-      this.emit({ type: "trainerCheck", seat, passed });
-      if (!passed) {
-        p.hand = p.hand.filter((x) => !cards.includes(x));
-        p.epoch++;
-        this.send(cards);
-        return false;
-      }
-    }
-    const text = rewritten(s, seat, d);
-    if (text.category !== "trainer") throw Error("trainer");
-    this.pushFrame(text.effect, cards, "M");
-    // A cost prompt reserves the source in hand until payment commits.
-    if (!isHandCost(text.effect[0])) this.stageTrainer();
-    return true;
-  }
+export function pauseOpening(tx: EngineTx) {
+  tx.s.next = { type: "auto_continue" };
+}
 
-  stageTrainer() {
-    const s = this.s,
-      seat = s.current,
-      p = s.players[seat],
-      cards = s.stack[0]!.sourceCards,
-      d = definition(s, cards[0]!);
-    if (d.category !== "trainer") throw Error("invalid source");
-    p.hand = p.hand.filter((x) => !cards.includes(x));
-    p.epoch++;
-    for (const card of cards)
-      s.staging.push({
-        card,
-        owner: seat,
-        purpose: "in_use_trainer",
-        frameId: s.stack[0]!.frameId,
-        disposal: "discard",
-      });
-    if (d.subtype === "supporter") {
-      p.supporterUsed = true;
-      if (d.supporterKey) s.progress.supporter = d.supporterKey;
-    }
-    this.emit({ type: "trainerUsed", seat, cards });
-  }
+export function order(tx: EngineTx, first: SeatId) {
+  tx.s.progress.activeSince[other(first)] = ++tx.s.transitionSeq;
+  tx.s.first = first;
+  tx.s.current = first;
+  emit(tx, { type: "order", first });
+}
 
-  dispose() {
-    const s = this.s,
-      frame = s.stack[0]!;
-    const cards = s.staging.filter((x) => x.frameId === frame.frameId).map((x) => x.card);
-    s.staging = s.staging.filter((x) => x.frameId !== frame.frameId);
-    for (const card of cards)
-      frame.disposedSources.push({
-        card,
-        destination: replaceDiscard(s, card) === "lost_zone" ? "lost_zone" : "discard",
-      });
-    this.send(cards);
-    return cards.length;
-  }
+export function turn(tx: EngineTx, seat: SeatId) {
+  const s = tx.s,
+    p = s.players[seat];
+  if (s.turn) s.previousTurn = { turn: s.turn, seat: s.current, knockouts: s.turnKnockouts };
+  s.turnKnockouts = [];
+  s.current = seat;
+  s.turn++;
+  p.personalTurns++;
+  delete s.progress.supporter;
+  delete s.progress.rerolled;
+  delete s.progress.strike;
+  Object.assign(p, turnUsage());
+  delete p.stadiumUsed;
+  delete s.progress.designated;
+  ensureResolved(s);
+  setWindow(tx, "T0");
+}
 
-  trainerAttempt(action: Action, passed?: boolean) {
-    const s = this.s,
-      seat = s.current,
-      p = s.players[seat];
-    if (passed === undefined) {
-      passed = this.flip("trainer-check");
-      if (s.config.rules.granular) {
-        this.pause({ kind: "check", action, card: attemptedTrainer(s, action)!, passed });
-        return;
-      }
-    }
-    this.emit({ type: "trainerCheck", seat, passed });
-    if (!passed) {
-      this.send(p.hand.splice(p.hand.indexOf(attemptedTrainer(s, action)!), 1));
-      p.epoch++;
-      this.main();
+export function main(tx: EngineTx) {
+  if (tx.s.pendingOverflows.length) throw Error("unresolved overflow");
+  setWindow(tx, "M");
+  tx.s.next = { type: "action", seat: tx.s.current };
+}
+
+export function trainerAttempt(tx: EngineTx, action: Action, passed?: boolean) {
+  const s = tx.s,
+    seat = s.current;
+  if (passed === undefined) {
+    passed = flip(tx, "trainer-check");
+    if (s.config.rules.granular) {
+      pause(tx, { kind: "check", action, card: attemptedTrainer(s, action)!, passed });
       return;
     }
-    if (action.kind === "trainer") this.trainer(action.cards, true);
-    else if (action.kind === "stadium" || action.kind === "tool" || action.kind === "evolve")
-      this.dynamic(action);
-    else if (action.kind === "play") this.place(seat, [action.card]);
   }
-
-  effectCheckpoint() {
-    this.s.checkpointOrigin = "effect";
-  }
-
-  override trigger(
-    e: InPlayEntityRecord,
-    card: CardInstanceId,
-    type: Trigger["type"],
-    originZone: Trigger["originZone"],
-  ) {
-    const s = this.s,
-      p = s.players[this.effectSeat];
-    const fact: Trigger = {
-      type,
-      originZone,
-      card,
-      entityId: e.id,
-      formId: e.layers.at(-1)!.id,
-      targetSlot: p.active === e ? "active" : "bench",
-    };
-    this.emit(fact);
-    s.triggers.push(fact);
-    if (!this.deferTriggers) this.drain();
-  }
-
-  private deferTriggers = false;
-
-  drain(limit = Infinity) {
-    const s = this.s,
-      p = s.players[this.effectSeat];
-    while (s.triggers.length && limit-- > 0) {
-      const t = s.triggers.shift()!,
-        host = board(p).find((x) => x.id === t.entityId);
-      if (!host) continue;
-      const effect = reaction(s, host, t);
-      if (
-        effect === "switch" &&
-        p.bench.indexOf(host) >= 0 &&
-        p.active &&
-        !p.active.protections?.preventSwitch &&
-        !pokemon(s, p.active).protections?.preventSwitch
-      )
-        this.swap(this.effectSeat, p.bench.indexOf(host), "bench", "ability");
-      if (
-        effect === "devolve" &&
-        board(s.players[other(this.effectSeat)]).some((x) => x.layers.length > 1)
-      )
-        this.pushFrame([{ kind: "optional", nodes: [{ kind: "devolve" }] }], [t.card], "M");
-    }
-  }
-
-  modify(n: Extract<EffectNode, { kind: "modifier" }>) {
-    const s = this.s,
-      owner = this.effectSeat,
-      seat = n.side === "self" ? owner : other(owner),
-      frame = s.stack.at(-1)!;
-    if (
-      n.modifier.scope === "entity" &&
-      seat !== owner &&
-      this.isPokemonAbility() &&
-      protectsFromAbility(s, s.players[seat].active!, owner)
-    )
-      return;
-    if (s.window === "A5" && n.modifier.scope === "entity" && seat !== owner) {
-      const e = s.players[seat].active!;
-      if (
-        protectedTarget(s, e) ||
-        (e.protections?.preventAttackEffects ?? pokemon(s, e).protections?.preventAttackEffects)
-      )
-        return;
-    }
-    const id = frame.frameId + ":" + frame.stepIndex + ":" + s.modifiers.length;
-    const sourceCardId = frame.sourceCards[0]!,
-      source = board(s.players[owner]).find((e) => top(e) === sourceCardId);
-    s.modifiers.push(
-      anchorModifier(s, {
-        ...clone(n.modifier),
-        owner,
-        id,
-        ...(n.modifier.scope === "global" ? {} : { seat }),
-        sourceCardId,
-        ...(source ? { sourceEntityId: source.id } : {}),
-        ...(n.modifier.scope === "entity" ? { target: s.players[seat].active!.id } : {}),
-        attackApplied: s.window === "A5",
-      }),
-    );
-  }
-
-  expire() {
-    const s = this.s;
-    s.modifiers = s.modifiers.filter(
-      (m) => m.expires?.seat !== s.current || m.expires.turn > s.players[s.current].personalTurns,
-    );
-  }
-
-  queueExtra() {
-    this.s.extraTurnQueue.push(this.effectSeat);
-  }
-
-  nextTurn() {
-    return this.s.extraTurnQueue.shift() ?? other(this.s.current);
-  }
-
-  copyAttack(source: CardInstanceId, slot: string) {
-    this.s.progress.strike!.copied = { source, slot };
-    this.emit({ type: "attackCopied", seat: this.s.current, attack: slot, card: source });
-  }
-
-  closeChain() {
-    delete this.s.progress.strike;
-  }
-
-  batch(cards: string[], target: number) {
-    const s = this.s,
-      p = s.players[s.current],
-      host = board(p)[target]!,
-      refs = handRefs(s, s.current);
-    const ids = cards.map((x) => p.hand[refs.indexOf(x)]!);
-    if (this.handEnergyFrame(ids, host)) return;
-    p.hand = p.hand.filter((x) => !ids.includes(x));
-    p.epoch++;
-    p.attached = true;
-    this.emit({ type: "attach", seat: s.current, card: ids[0]! });
-    this.emit({ type: "attachBatch", seat: s.current, target: host.id, members: ids });
-    this.deferTriggers = true;
-    for (const id of ids) this.bind(id, host, "hand");
-    this.deferTriggers = false;
-    this.drain(1);
-    if (s.triggers.length && this.interrupt({ kind: "batch" })) return;
-    if (s.triggers.length && s.config.rules.granular) this.pause({ kind: "batch" });
-    else this.drain();
-  }
-
-  lock(kind: "trainer" | "protection" | "survival" | "tails" | "hand" | "trainer_hand") {
-    const s = this.s,
-      seat = other(this.effectSeat);
-    s.progress.locks[kind] = {
+  emit(tx, { type: "trainerCheck", seat, passed });
+  if (!passed) {
+    moveCards(tx, {
       seat,
-      turn: s.players[seat].personalTurns + 1,
-      ...(kind === "trainer" || kind === "tails" || kind === "hand" || kind === "trainer_hand"
-        ? {}
-        : { target: s.players[this.effectSeat].active!.id }),
-    };
+      cards: [attemptedTrainer(s, action)!],
+      from: "hand",
+      to: "discard",
+      cause: "play",
+    });
+    main(tx);
+    return;
   }
+  if (action.kind === "trainer") trainer(tx, action.cards, true);
+  else if (action.kind === "stadium" || action.kind === "tool" || action.kind === "evolve")
+    dynamic(tx, action);
+  else if (action.kind === "play") place(tx, seat, [action.card]);
+}
 
-  designate(i: number) {
-    if (i !== 2) this.s.progress.designated = i === 0;
+export function effectCheckpoint(tx: EngineTx) {
+  tx.s.checkpointOrigin = "effect";
+}
+
+export function modify(tx: EngineTx, n: Extract<EffectNode, { kind: "modifier" }>) {
+  const s = tx.s,
+    owner = effectSeat(tx),
+    seat = n.side === "self" ? owner : other(owner),
+    frame = s.stack.at(-1)!;
+  if (n.modifier.scope === "entity" && seat !== owner) {
+    const denied = checkTarget(tx, s.players[seat].active!);
+    if (denied) return denied;
   }
+  const id = frame.frameId + ":" + frame.stepIndex + ":" + s.modifiers.length;
+  const sourceCardId = frame.sourceCards[0]!,
+    source = board(s.players[owner]).find((e) => top(e) === sourceCardId);
+  s.modifiers.push(
+    anchorModifier(s, {
+      ...clone(n.modifier),
+      owner,
+      id,
+      ...(n.modifier.scope === "global" ? {} : { seat }),
+      sourceCardId,
+      ...(source ? { sourceEntityId: source.id } : {}),
+      ...(n.modifier.scope === "entity" ? { target: s.players[seat].active!.id } : {}),
+      attackApplied: s.window === "A5",
+    }),
+  );
+}
 
-  failure(id?: string) {
-    if (id) this.s.progress.failureMove = id;
-    else delete this.s.progress.failureMove;
+export function expire(tx: EngineTx) {
+  const s = tx.s;
+  s.modifiers = s.modifiers.filter(
+    (m) => m.expires?.seat !== s.current || m.expires.turn > s.players[s.current].personalTurns,
+  );
+}
+
+export function queueExtra(tx: EngineTx) {
+  tx.s.extraTurnQueue.push(effectSeat(tx));
+}
+
+export function nextTurn(tx: EngineTx) {
+  return tx.s.extraTurnQueue.shift() ?? other(tx.s.current);
+}
+
+export function copyAttack(tx: EngineTx, source: CardInstanceId, slot: string) {
+  tx.s.progress.strike!.copied = { source, slot };
+  emit(tx, { type: "attackCopied", seat: tx.s.current, attack: slot, card: source });
+}
+
+export function closeChain(tx: EngineTx) {
+  delete tx.s.progress.strike;
+}
+
+export function batch(tx: EngineTx, cards: string[], target: number) {
+  const s = tx.s,
+    p = s.players[s.current],
+    host = board(p)[target]!,
+    refs = handRefs(s, s.current);
+  const ids = cards.map((x) => p.hand[refs.indexOf(x)]!);
+  if (handEnergyFrame(tx, ids, host)) return;
+  takeForPlay(tx, s.current, "hand", ids);
+  p.attached = true;
+  emit(tx, { type: "attach", seat: s.current, card: ids[0]! });
+  emit(tx, { type: "attachBatch", seat: s.current, target: host.id, members: ids });
+  for (const id of ids) bind(tx, id, host, "hand", "batch");
+  drain(tx, 1);
+  if (s.triggers.length && interrupt(tx, { kind: "batch" })) return;
+  if (s.triggers.length && s.config.rules.granular) pause(tx, { kind: "batch" });
+  else drain(tx);
+}
+
+export function lock(
+  tx: EngineTx,
+  kind: "trainer" | "protection" | "survival" | "tails" | "hand" | "trainer_hand",
+) {
+  const s = tx.s,
+    seat = other(effectSeat(tx));
+  s.progress.locks[kind] = {
+    seat,
+    turn: s.players[seat].personalTurns + 1,
+    ...(kind === "trainer" || kind === "tails" || kind === "hand" || kind === "trainer_hand"
+      ? {}
+      : { target: s.players[effectSeat(tx)].active!.id }),
+  };
+}
+
+export function designate(tx: EngineTx, i: number) {
+  if (i !== 2) tx.s.progress.designated = i === 0;
+}
+
+export function failure(tx: EngineTx, id?: string) {
+  if (id) tx.s.progress.failureMove = id;
+  else delete tx.s.progress.failureMove;
+}
+
+export function endCause(tx: EngineTx) {
+  const g = tx.s.progress;
+  g.ending =
+    g.endTurn === "ability" ? "ability" : g.endTurn ? "supporter" : g.strike ? "attack" : "pass";
+  delete g.endTurn;
+}
+
+export function restoreTask(tx: EngineTx) {
+  const g = tx.s.progress;
+  g.task = g.interrupted!;
+  delete g.interrupted;
+}
+
+export function requireEnd(tx: EngineTx, required: boolean) {
+  if (required) tx.s.progress.endTurn = true;
+}
+
+export function releaseBorrow(tx: EngineTx) {
+  delete tx.s.progress.borrowed;
+}
+
+export function borrow(tx: EngineTx, t: Extract<Task, { kind: "borrow" }>, index: number) {
+  const s = tx.s,
+    card = t.cards[index - 1],
+    f = s.stack.at(-1)!;
+  if (!card) {
+    complete(tx, { actualCount: 0, executed: false, visibleChange: false, blocked: false });
+    return;
   }
-
-  endCause() {
-    const g = this.s.progress;
-    g.ending =
-      g.endTurn === "ability" ? "ability" : g.endTurn ? "supporter" : g.strike ? "attack" : "pass";
-    delete g.endTurn;
-  }
-
-  override interrupt(task: Task) {
-    if (!this.capacity()) return false;
-    this.s.progress.interrupted = task;
-    return true;
-  }
-
-  restoreTask() {
-    const g = this.s.progress;
-    g.task = g.interrupted!;
-    delete g.interrupted;
-  }
-
-  requireEnd(required: boolean) {
-    if (required) this.s.progress.endTurn = true;
-  }
-
-  releaseBorrow() {
-    delete this.s.progress.borrowed;
-  }
-
-  borrow(t: Extract<Task, { kind: "borrow" }>, index: number) {
-    const s = this.s,
-      card = t.cards[index - 1],
-      f = s.stack.at(-1)!;
-    if (!card) {
-      this.complete({ actualCount: 0, executed: false, visibleChange: false, blocked: false });
+  if (t.from === "own_hand") {
+    discard(tx, [card]);
+    if (!s.players[effectSeat(tx)].discard.includes(card)) {
+      complete(tx, { actualCount: 0, executed: false, visibleChange: true, blocked: true });
       return;
     }
-    if (t.from === "own_hand") {
-      this.discard([card]);
-      if (!s.players[this.effectSeat].discard.includes(card)) {
-        this.complete({ actualCount: 0, executed: false, visibleChange: true, blocked: true });
-        return;
-      }
-    }
-    const d = definition(s, card),
-      text = t.from === "rival_hand" ? rewritten(s, other(this.effectSeat), d) : d;
-    if (text.category !== "trainer") throw Error("invalid loan");
-    if (text.effect.some((n) => n.kind === "borrow")) throw new Unresolved("nested supporter");
-    s.progress.borrowed = { card, from: t.from, parent: f.frameId };
-    this.pushFrame(text.effect, f.sourceCards, "parent");
   }
+  const d = definition(s, card),
+    text = t.from === "rival_hand" ? rewritten(s, other(effectSeat(tx)), d) : d;
+  if (text.category !== "trainer") throw Error("invalid loan");
+  if (text.effect.some((n) => n.kind === "borrow")) throw new Unresolved("nested supporter");
+  s.progress.borrowed = { card, from: t.from, parent: f.frameId };
+  pushFrame(tx, text.effect, f.sourceCards, "parent");
+}
 
-  takeTask() {
-    const t = this.s.progress.task!;
-    this.s.progress.task = null;
-    return t;
-  }
+export function takeTask(tx: EngineTx) {
+  const t = tx.s.progress.task!;
+  tx.s.progress.task = null;
+  return t;
+}
 
-  revealSigns(round: number, A: HandSign, B: HandSign) {
-    const winner = outcome(A, B);
-    this.journal.signs.push({ round, A, B, winner });
-    this.emit({ type: "rpsReveal", round, winner });
-    return winner;
-  }
+export function revealSigns(tx: EngineTx, round: number, A: HandSign, B: HandSign) {
+  const winner = outcome(A, B);
+  tx.journal.signs.push({ round, A, B, winner });
+  emit(tx, { type: "rpsReveal", round, winner });
+  return winner;
+}
 
-  acceptNamedTrigger(group: string) {
-    this.s.players[this.effectSeat].namedAbilityUsed.push(group);
-  }
+export function acceptNamedTrigger(tx: EngineTx, group: string) {
+  tx.s.players[effectSeat(tx)].namedAbilityUsed.push(group);
 }

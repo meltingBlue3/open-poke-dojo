@@ -166,6 +166,12 @@ flowchart TB
 
 > 放弃第一版自研通用脚本 DSL，采用“数据配置 + 模板组合 + 受限 TS 特例”混合方案（见 [ADR-0004](../adr/0004-explicit-serializable-resolution-stack-and-hybrid-effects.md)）。
 
+L0 使用[六组领域服务](../../packages/engine/src/effects/operations.ts)。每次推进建立一个 [`EngineTx`](../../packages/engine/src/effects/mutate.ts)，只持有本步工作局面和本步证据。各服务接收同一个事务上下文，按需调用普通函数。结算帧、任务与待答题目仍保存在局面中，快照不含服务或闭包。
+
+- `zonesOps` 通过 [`moveCards`](../../packages/engine/src/effects/l0/movement.ts) 校验整批牌的所有者、来源和去向，处理次序、公开范围、隐藏引用轮换与弃牌替代。进入场上时，`boardOps` 和 `attachmentOps` 共用同一取牌校验，再建立形态或附着和相应触发。击昏时，宝可梦的形态层与附着物按各自的当前用途确定去向。
+- `combatOps` 结算伤害、指示物和特殊状态，`prizeOps` 负责奖赏卡和胜负，`flowOps` 管理窗口、结算帧、决定和随机记录。[结算调度](../../packages/engine/src/lifecycle/resolution.ts)接收解释器交回的已完成根帧，[回合调度](../../packages/engine/src/lifecycle/turn.ts)接收检查点的处理结果。解释器和检查点不反向调用调度层。
+- 目标筛选与效果执行共用只读的 [`canAffectTarget`](../../packages/engine/src/modifiers/protection.ts)。执行时核对效果来源、换位的实际受影响对象和特殊状态免疫。筛选不产生事件。移出指示物后若放置被阻挡，保留移出结果并记录 `effectBlocked`。伤害按 D1–D6 计算，规则要求的离场和费用独立处理。
+
 新 L5 行为放在 `packages/rules/src/behaviors/`。引擎 `behaviors/builtin/` 只保留五个冻结的历史兼容行为。宿主用 `createRulesBehaviorSet` 创建不可变行为集，开局时显式传入，之后每步通过 `EngineContext` 取用。同一进程内的房间可以使用不同集合。按 `priority`（默认 0，越小越先）与 ID 字典序调度，顺序与构造集合时的输入次序无关。执行代码不写入快照，回放与恢复必须提供匹配的行为集。
 
 特性的 `behavior`（兼容旧 `rule`）只保存字符串 ID，调度时从当前生效的特性中去重；`{ kind: "behavior", id, params? }` 可作为普通效果步骤。双边开局准入和全包内容审计均预先校验行为引用、效果执行钩子及已知 `rule` 词汇。钩子通过只读视图查询状态，只能用当前调用的 `BehaviorMutation` 写入。跨步进度必须由 `setStepState` 写入纯 JSON，并提供 `effectValidateStepState`；恢复时拒绝 ID 不匹配、非 JSON 或未通过校验的数据，不从闭包恢复。
@@ -175,9 +181,9 @@ flowchart TB
 **引擎准入 Rule-of-Three / L5 优先（硬性门禁）**：
 
 - 新卡机制默认复用、组合已有声明式原语。
-- 若现有原语无法表达，且尚未在至少三张功能不同的卡中验证为跨时代高频通用模式，严禁为其扩展核心引擎的 `EffectNode`、`CardDefinition` 或 `Mutation` 字段/方法；必须优先通过 `packages/rules/src/behaviors/` 外部 L5 插件落地。
+- 若现有原语无法表达，且尚未在至少三张功能不同的卡中验证为跨时代高频通用模式，严禁为其扩展核心引擎的 `EffectNode`、`CardDefinition` 或 L0 领域服务的字段和操作。必须优先通过 `packages/rules/src/behaviors/` 外部 L5 插件落地。
 - 经过上述三张卡验证后，也只能通过独立原语 PR 将共性模式沉淀入引擎；同步扩大 DSL 组合属性测试矩阵，完整通过 P1（Schema 与内容审计/建局契约）、P2（每步存在合法决策且无死锁）、P3（不变量、快照恢复和回放一致）、P4（四视角投影安全）。
-- `pnpm check:health` 的 Engine Surface Ratchet 检查 Mutation 原型链方法及访问器、EffectNode 注册种类和引擎源码文件数/总行数。不得无声扩大上限；确需新增通用原语时，必须在独立 PR 明确审查增长及其必要性。
+- `pnpm health:check` 的 Engine Surface Ratchet 统计 `EffectNode` 注册种类和引擎源码文件数、总行数。上限的增长须显式评审。[运行时依赖检查](../../scripts/engine-dependencies.mjs)遍历引擎构建产物的静态导入与再导出，拒绝自环和跨模块循环。纯类型导入在构建后已擦除。
 
 ### 5.2 四次独立判断与卡文细微语义
 

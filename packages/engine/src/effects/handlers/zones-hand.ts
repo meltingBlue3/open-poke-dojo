@@ -1,3 +1,4 @@
+import { flowOps, zonesOps } from "../operations.js";
 import { queryEffectiveBenchLimit } from "../../modifiers/index.js";
 import { canBenchBasic, other } from "../../domain/content.js";
 import { matchesCardPredicate } from "../../domain/predicate.js";
@@ -52,11 +53,11 @@ function promptInspectHand(
   );
 }
 function executeInspectHand(
-  { m, s, seat, prompt, answer, result }: EffectExecContext,
+  { tx, s, seat, prompt, answer, result }: EffectExecContext,
   n: InspectNode,
 ) {
   if (!prompt) {
-    m.complete(result(0));
+    flowOps.complete(tx, result(0));
     return;
   }
   if (answer?.kind !== "select_cards") throw Error("inspection confirmation required");
@@ -66,12 +67,13 @@ function executeInspectHand(
     (ref) => hand[prompt.candidates!.findIndex((c) => c.searchRef === ref)]!,
   );
   if (n.kind === "inspect_discard_opponent_hand") {
-    m.inspectRivalHand(seat);
-    m.discard(cards, false, false, rival);
-    m.complete(result(cards.length, { selectedCards: cards }));
+    zonesOps.inspectRivalHand(tx, seat);
+    zonesOps.discard(tx, cards, false, false, rival);
+    flowOps.complete(tx, result(cards.length, { selectedCards: cards }));
   } else {
-    m.complete(
-      result(m.resolveInspectedHand(cards, n.kind === "bench_opponent_hand_basics"), {
+    flowOps.complete(
+      tx,
+      result(zonesOps.resolveInspectedHand(tx, cards, n.kind === "bench_opponent_hand_basics"), {
         selectedCards: cards,
       }),
     );
@@ -98,11 +100,11 @@ function promptDiscardHandCards(
   });
 }
 function executeSwapHandDeckTop(
-  { m, s, prompt, answer: d, result }: EffectExecContext,
+  { tx, s, prompt, answer: d, result }: EffectExecContext,
   n: NodeOf<"swap_hand_deck_top" | "discard_hand_cards">,
 ) {
   if (!prompt) {
-    m.complete(result(0));
+    flowOps.complete(tx, result(0));
     return;
   }
   if (d?.kind !== "select_cards") throw Error("hand selection required");
@@ -110,12 +112,12 @@ function executeSwapHandDeckTop(
   const hand = s.players[actor].hand;
   const refs = handRefs(s, actor);
   const cards = d.cards.map((ref) => hand[refs.indexOf(ref)]!);
-  if (n.kind === "swap_hand_deck_top") m.swapHandDeckTop(cards[0]!);
-  else m.discard(cards, false, false, actor);
-  m.complete(result(cards.length, { selectedCards: cards }));
+  if (n.kind === "swap_hand_deck_top") zonesOps.swapHandDeckTop(tx, cards[0]!);
+  else zonesOps.discard(tx, cards, false, false, actor);
+  flowOps.complete(tx, result(cards.length, { selectedCards: cards }));
 }
 function executeReturnHand(
-  { m, s, seat, result }: EffectExecContext,
+  { tx, s, seat, result }: EffectExecContext,
   n: NodeOf<"return_hand" | "draw_cards">,
 ) {
   const sides = n.side === "both" ? [seat, other(seat)] : [owner(seat, n.side ?? "self")];
@@ -123,7 +125,7 @@ function executeReturnHand(
   for (const target of sides) {
     const player = s.players[target];
     if (n.kind === "return_hand") {
-      count += m.returnHand(target, n.destination);
+      count += zonesOps.returnHand(tx, target, n.destination);
       continue;
     }
     const prizes = remainingPrizes(player);
@@ -140,14 +142,16 @@ function executeReturnHand(
                 ? n.count.then
                 : n.count.otherwise;
     const actual = Math.min(amount, player.deck.length);
-    m.draw(target, "effect", actual);
+    zonesOps.draw(tx, target, "effect", actual);
     count += actual;
   }
-  m.complete(result(count));
+  flowOps.complete(tx, result(count));
 }
 
 export const zonesHandHandlers = Object.freeze([
-  completeHandler("discard_top", ({ m, seat }, n) => m.discardTop(owner(seat, n.side), n.count)),
+  completeHandler("discard_top", ({ tx, seat }, n) =>
+    zonesOps.discardTop(tx, owner(seat, n.side), n.count),
+  ),
   defineHandler("bench_opponent_hand_basics", {
     prompt: promptInspectHand,
     execute: executeInspectHand,
@@ -170,12 +174,12 @@ export const zonesHandHandlers = Object.freeze([
         ? cardPrompt(base, "hand", "return_pokemon_cost", options, n.count)
         : null;
     },
-    execute({ m, s, seat, answer: d, result }) {
+    execute({ tx, s, seat, answer: d, result }) {
       const p = s.players[seat];
       const cards =
         d?.kind === "select_cards" ? d.cards.map((r) => p.hand[handRefs(s, seat).indexOf(r)]!) : [];
-      m.returnCardsToDeck(cards);
-      m.complete(result(cards.length, { selectedCards: cards }));
+      zonesOps.returnCardsToDeck(tx, cards);
+      flowOps.complete(tx, result(cards.length, { selectedCards: cards }));
     },
   }),
   defineHandler("discard_hand_cards", {
@@ -188,20 +192,20 @@ export const zonesHandHandlers = Object.freeze([
     execute: executeSwapHandDeckTop,
   }),
   defineHandler("reveal_shuffle", {
-    execute({ m, s, seat, result }, n) {
+    execute({ tx, s, seat, result }, n) {
       const p = s.players[seat];
-      m.reveal(p.deck.slice(0, n.count));
-      m.shuffleDeck();
-      m.complete(result(1));
+      zonesOps.reveal(tx, p.deck.slice(0, n.count));
+      zonesOps.shuffleDeck(tx);
+      flowOps.complete(tx, result(1));
     },
   }),
-  completeHandler("shuffle_deck", ({ m }) => m.shuffleDeck()),
+  completeHandler("shuffle_deck", ({ tx }) => zonesOps.shuffleDeck(tx)),
   defineHandler("discard_hand", {
-    execute({ m, s, seat, result }) {
+    execute({ tx, s, seat, result }) {
       const p = s.players[seat];
       const cards = p.hand.slice();
-      m.discard(cards);
-      m.complete(result(cards.length));
+      zonesOps.discard(tx, cards);
+      flowOps.complete(tx, result(cards.length));
     },
   }),
   defineHandler("return_hand", { execute: executeReturnHand }),

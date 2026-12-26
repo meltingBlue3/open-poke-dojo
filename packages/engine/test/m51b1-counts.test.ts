@@ -1,3 +1,4 @@
+import { attachmentOps, boardOps, combatOps, flowOps } from "../src/effects/operations.js";
 import { expect, test } from "vitest";
 import {
   attackBaseDamage,
@@ -14,7 +15,7 @@ import {
   type SeatId,
   type ValueExpr,
 } from "../src/index.js";
-import { initial, Mutation } from "./mutation-fixture.js";
+import { initial, fixtureTx } from "./mutation-fixture.js";
 import { getEffectHandler } from "../src/effects/handlers/registry.js";
 import type { EffectNode } from "../src/index.js";
 
@@ -80,13 +81,13 @@ function fixture() {
     random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
   };
   const s = initial(config),
-    m = new Mutation(s);
+    tx = fixtureTx(s);
   const take = (seat: SeatId) => s.players[seat].deck.shift()!;
   for (const seat of ["A", "B"] as const) {
-    m.placeOnBench(seat, take(seat));
+    boardOps.placeOnBench(tx, seat, take(seat));
     s.players[seat].active = s.players[seat].bench.shift()!;
-    m.placeOnBench(seat, take(seat));
-    m.placeOnBench(seat, take(seat));
+    boardOps.placeOnBench(tx, seat, take(seat));
+    boardOps.placeOnBench(tx, seat, take(seat));
   }
   const own = s.players.A,
     rival = s.players.B;
@@ -94,12 +95,12 @@ function fixture() {
   own.hand.push(take("A"));
   rival.hand.push(rival.deck.pop()!);
   rival.lostZone.push(rival.deck.pop()!);
-  m.bind(take("B"), rival.active!, "deck");
-  m.bind(take("B"), rival.bench[0]!, "deck");
+  attachmentOps.bind(tx, take("B"), rival.active!, "deck");
+  attachmentOps.bind(tx, take("B"), rival.bench[0]!, "deck");
   own.active!.damageCounters = 1;
   rival.bench[1]!.damageCounters = 2;
   const ctx = { user: own.active!, declared: move, seat: "A" as const };
-  return { s, m, ctx, own, rival, take };
+  return { s, tx, ctx, own, rival, take };
 }
 
 test("counts physical cards in requested zones without inspecting hidden hands or mutating state", () => {
@@ -162,7 +163,7 @@ test("counts each live entity once, evaluating composition and damage in its req
 });
 
 test("a board_matches condition branches identically in value expressions and effect handlers, on either side", () => {
-  const { s, m, ctx, own, rival } = fixture();
+  const { s, tx, ctx, own, rival } = fixture();
   const condition = {
     kind: "board_matches",
     side: "opponent",
@@ -175,7 +176,7 @@ test("a board_matches condition branches identically in value expressions and ef
     then: [{ kind: "shuffle_deck" }],
     otherwise: [{ kind: "heal_all" }],
   } satisfies EffectNode;
-  m.pushFrame([node], [], "M");
+  flowOps.pushFrame(tx, [node], [], "M");
   let chosen: EffectNode[] = [];
   const check = (seat: SeatId, matches: boolean) => {
     const expr = {
@@ -186,7 +187,7 @@ test("a board_matches condition branches identically in value expressions and ef
     expect(evaluateValueExpr(s, { ...ctx, seat }, expr)).toBe(Number(matches));
     getEffectHandler("conditional").execute(
       {
-        m,
+        tx,
         s,
         seat,
         frame: s.stack.at(-1)!,
@@ -229,7 +230,7 @@ test("counts opponents' effective Energy units across active and bench, not atta
 });
 
 test("immune_conditions prevents only the specified kinds and respects effective ability suppression", () => {
-  const { s, m, own, rival } = fixture();
+  const { s, tx, own, rival } = fixture();
   s.current = "B";
   pokemon(s, own.active!).abilities = [
     {
@@ -239,16 +240,16 @@ test("immune_conditions prevents only the specified kinds and respects effective
     },
   ];
   expect(queryStaticConditionImmunity(s, own.active!, "paralysis")).toBe(true);
-  m.condition("A", { kind: "paralysis" });
+  combatOps.condition(tx, "A", { kind: "paralysis" });
   expect(own.active!.conditions.exclusive).toBeNull();
-  m.condition("A", { kind: "sleep" });
+  combatOps.condition(tx, "A", { kind: "sleep" });
   expect(own.active!.conditions.exclusive?.kind).toBe("sleep");
-  m.condition("A", { kind: "poison" });
+  combatOps.condition(tx, "A", { kind: "poison" });
   expect(own.active!.conditions.poison).not.toBeNull();
   pokemon(s, rival.active!).abilities = [
     { id: "gas" as AbilitySlotId, name: "Suppression", rule: "gas" },
   ];
   expect(queryStaticConditionImmunity(s, own.active!, "paralysis")).toBe(false);
-  m.condition("A", { kind: "paralysis" });
+  combatOps.condition(tx, "A", { kind: "paralysis" });
   expect(own.active!.conditions.exclusive?.kind).toBe("paralysis");
 });

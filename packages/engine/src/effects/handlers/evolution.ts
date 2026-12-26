@@ -1,3 +1,4 @@
+import { boardOps, flowOps } from "../operations.js";
 import type { Position } from "../../state/model.js";
 import type { CardInstanceId } from "../../domain/identity.js";
 import type { ResolutionFrame } from "../../resolution/frame.js";
@@ -131,25 +132,31 @@ function promptEvolution(ctx: EffectPromptContext, n: Evolution) {
   );
 }
 function executeEvolution(
-  { m, s, seat, frame: f, prompt, answer: d, result }: EffectExecContext,
+  { tx, s, seat, frame: f, prompt, answer: d, result }: EffectExecContext,
   n: Evolution,
 ) {
   if (d?.kind === "select_target") {
-    m.planEvolution(Number(d.target.split("-").at(-1)));
+    boardOps.planEvolution(tx, Number(d.target.split("-").at(-1)));
     return;
   }
   if (!prompt || d?.kind !== "select_cards") {
-    m.complete(result(0, n.kind === "evolve_bench" ? { selectedCards: [] } : {}));
+    flowOps.complete(tx, result(0, n.kind === "evolve_bench" ? { selectedCards: [] } : {}));
     return;
   }
   if (prompt.zone === "field") {
-    m.planEvolution(d.cards.map((ref) => Number(ref.split("-").at(-1))));
+    boardOps.planEvolution(
+      tx,
+      d.cards.map((ref) => Number(ref.split("-").at(-1))),
+    );
     return;
   }
   if (n.kind === "evolve_from_deck" && n.target === "source" && !f.stepState)
-    m.planEvolution(board(s.players[seat]).findIndex((e) => top(e) === f.sourceCards[0]));
-  const evolved = m.selectEvolution(selectedCards(s, seat, prompt, d), n.kind);
-  if (evolved) m.complete(result(evolved.selectedCards.length, evolved));
+    boardOps.planEvolution(
+      tx,
+      board(s.players[seat]).findIndex((e) => top(e) === f.sourceCards[0]),
+    );
+  const evolved = boardOps.selectEvolution(tx, selectedCards(s, seat, prompt, d), n.kind);
+  if (evolved) flowOps.complete(tx, result(evolved.selectedCards.length, evolved));
 }
 
 export const evolutionHandlers = Object.freeze([

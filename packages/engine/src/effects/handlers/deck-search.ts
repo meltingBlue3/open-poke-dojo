@@ -1,3 +1,4 @@
+import { flowOps, zonesOps } from "../operations.js";
 import { queryEffectiveBenchLimit } from "../../modifiers/index.js";
 import { isHandCost, other, type SeatId } from "../../domain/content.js";
 import type { CardInstanceId } from "../../domain/identity.js";
@@ -13,12 +14,12 @@ import { selectedCards } from "./shared.js";
 import { selectionPrompt, type SelectionNode } from "./selection-prompt.js";
 
 function revive(
-  { m, s, child }: EffectExecContext,
+  { tx, s, child }: EffectExecContext,
   targetSeat: SeatId,
   n: NodeOf<"bench_from_discard">,
   cards: CardInstanceId[],
 ) {
-  m.take(cards, n, targetSeat);
+  zonesOps.take(tx, cards, n, targetSeat);
   if (n.onPlaced) {
     const follow = n.onPlaced[0];
     if (
@@ -48,41 +49,42 @@ function revive(
   return false;
 }
 function payCost(
-  { m, s, frame: f, seat }: EffectExecContext,
+  { tx, s, frame: f, seat }: EffectExecContext,
   n: NodeOf<"pay_discard_cost" | "pay_lost_zone_cost">,
   cards: CardInstanceId[],
 ) {
   const p = s.players[seat];
-  m.discard(cards, true, n.kind === "pay_lost_zone_cost");
+  zonesOps.discard(tx, cards, true, n.kind === "pay_lost_zone_cost");
   if (
     f.returnTarget === "M" &&
     !isHandCost(f.nodes[f.stepIndex + 1]) &&
     p.hand.includes(f.sourceCards[0]!) &&
     definition(s, f.sourceCards[0]!).category === "trainer"
   )
-    m.stageTrainer();
+    flowOps.stageTrainer(tx);
 }
 function executeSelection(ctx: EffectExecContext, n: SelectionNode) {
-  const { m, s, seat, prompt, answer: d, result } = ctx;
+  const { tx, s, seat, prompt, answer: d, result } = ctx;
   if (!prompt) {
-    m.complete(result(0, { selectedCards: [] }));
+    flowOps.complete(tx, result(0, { selectedCards: [] }));
     return;
   }
   const cards = selectedCards(s, seat, prompt, d);
   if (n.kind === "bench_from_discard" && revive(ctx, prompt.targetSeat ?? seat, n, cards)) return;
-  if (n.kind === "look_top") m.takeFromTop(cards, n);
+  if (n.kind === "look_top") zonesOps.takeFromTop(tx, cards, n);
   if (n.kind === "recover_discard") {
-    m.reveal(cards);
-    m.recover(cards, n.destination);
+    zonesOps.reveal(tx, cards);
+    zonesOps.recover(tx, cards, n.destination);
   }
   if (n.kind === "search_deck") {
-    if (n.reveal || n.destination === "deck_top") m.reveal(cards);
-    m.take(cards, n);
+    if (n.reveal || n.destination === "deck_top") zonesOps.reveal(tx, cards);
+    zonesOps.take(tx, cards, n);
   }
 
   if (isHandCost(n)) payCost(ctx, n, cards);
   const discardedTop = n.kind === "look_top" && n.discardAndDraw && !cards.length;
-  m.complete(
+  flowOps.complete(
+    tx,
     result(discardedTop ? 1 : cards.length, {
       selectedCards: cards,
       ...(n.kind === "select_cards" ? { executed: false, visibleChange: false } : {}),
@@ -113,20 +115,20 @@ function reorderPrompt({ s, seat, generation, base }: EffectPromptContext, n: No
 }
 function executeLook(ctx: EffectExecContext, n: NodeOf<"look_top">) {
   if (!n.reorder) return executeSelection(ctx, n);
-  const { m, seat, prompt, answer, result } = ctx;
-  if (!prompt) return m.complete(result(0));
+  const { tx, seat, prompt, answer, result } = ctx;
+  if (!prompt) return flowOps.complete(tx, result(0));
   if (answer?.kind !== "choose_order") throw Error("order required");
-  m.reorderDeckTop(n.side === "opponent" ? other(seat) : seat, answer.order);
-  m.complete(result(answer.order.length));
+  zonesOps.reorderDeckTop(tx, n.side === "opponent" ? other(seat) : seat, answer.order);
+  flowOps.complete(tx, result(answer.order.length));
 }
 
 export const deckSearchHandlers = Object.freeze([
   defineHandler("capture_search", {
-    execute({ m, s, seat, result, child }) {
+    execute({ tx, s, seat, result, child }) {
       const p = s.players[seat];
       if (p.bench.length < queryEffectiveBenchLimit(s, seat) && p.deck.length)
         child([{ kind: "search_deck", max: 1, filter: "bench_basic" }, { kind: "shuffle_deck" }]);
-      else m.complete(result(0));
+      else flowOps.complete(tx, result(0));
     },
   }),
   defineHandler("look_top", {

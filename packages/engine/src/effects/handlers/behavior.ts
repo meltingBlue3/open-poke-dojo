@@ -1,6 +1,7 @@
 import { getCardBehavior } from "../../behaviors/registry.js";
 import { isSerializableJson } from "../../behaviors/types.js";
-import { readView, withBehaviorMutation } from "../../behaviors/view.js";
+import { withBehaviorMutation } from "../../behaviors/mutation.js";
+import { readView } from "../../behaviors/view.js";
 import { clone, type Position } from "../../state/model.js";
 import { defineHandler } from "./types.js";
 
@@ -24,9 +25,9 @@ export const behaviorHandler = defineHandler("behavior", {
     if (!isSerializableJson(prompt)) throw Error("invalid behavior prompt");
     return clone(prompt);
   },
-  execute({ m, s, frame, seat, prompt, answer, result }, n) {
+  execute({ tx, s, frame, seat, prompt, answer, result }, n) {
     const v = readView({ s, frame, prompt, answer, n });
-    return withBehaviorMutation(m, (mut) =>
+    return withBehaviorMutation(tx, (mut) =>
       plugin(s, n.id).effectExecute!(
         {
           m: mut,

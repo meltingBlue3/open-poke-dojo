@@ -42,7 +42,7 @@ import {
   type MatchState,
   type SeatId,
 } from "../src/index.js";
-import { Mutation } from "../src/effects/mutate.js";
+import { createEngineTx } from "../src/effects/mutate.js";
 import { validateStepState } from "../src/effects/handlers/registry.js";
 
 const nodes = (id: string): EffectNode[] => [{ kind: "behavior", id, params: { points: 2 } }];
@@ -268,7 +268,7 @@ it.each([true, false])(
     s.config.rules.granular = granular;
     let calls = 0;
     const ok = executeBehaviorMainAction(
-      new Mutation(s),
+      createEngineTx(s),
       "A",
       embrace(s, "A")[0]!,
       queryEffectiveAbilities(s, host),

@@ -1,0 +1,86 @@
+import type { SeatId } from "../../domain/content.js";
+import type { CardInstanceId, InPlayEntityId, FormId } from "../../domain/identity.js";
+import type { Position, InPlayEntityRecord } from "../../state/model.js";
+import { top } from "../../state/queries.js";
+import { ensureResolved } from "../../modifiers/rules.js";
+import type { EffectSource } from "../../modifiers/protection.js";
+import { checkTarget } from "./protection.js";
+import { healthy } from "../../conditions/index.js";
+import { type EngineTx, emit } from "./core.js";
+
+export function newEntity(
+  s: Position,
+  card: CardInstanceId,
+  cards = [card],
+  formId = "form:" + card,
+): InPlayEntityRecord {
+  return {
+    id: ("entity:" + card + ":" + s.commitVersion) as InPlayEntityId,
+    layers: [{ id: formId as FormId, card, cards, role: "pokemon" }],
+    attachments: [],
+    conditions: healthy(),
+    damageCounters: 0,
+    enteredPlayTurn: s.turn,
+    evolutionEligibleTurn: s.turn,
+    movedToActiveTurn: null,
+    lastEvolvedTurn: null,
+    formGeneration: 1,
+  };
+}
+
+export function swap(
+  tx: EngineTx,
+  seat: SeatId,
+  index: number,
+  target: "active" | "bench",
+  options: { source?: EffectSource; healOutgoing?: number } = {},
+) {
+  const { healOutgoing, ...cause } = options;
+  const s = tx.s,
+    p = s.players[seat],
+    active = p.active!,
+    bench = p.bench[index]!,
+    e = target === "active" ? active : bench;
+  if (checkTarget(tx, e, { ...cause, switching: true })) return false;
+  clear(tx, active);
+  p.bench[index] = active;
+  p.active = bench;
+  activate(tx, seat, true);
+  ensureResolved(s);
+  emit(tx, { type: "switched", seat });
+  if (healOutgoing) active.damageCounters = Math.max(0, active.damageCounters - healOutgoing / 10);
+  return true;
+}
+
+export function activate(tx: EngineTx, seat: SeatId, moved = false) {
+  if (moved) tx.s.players[seat].active!.movedToActiveTurn = tx.s.turn;
+  tx.s.progress.activeSince[seat] = ++tx.s.transitionSeq;
+  emit(tx, { type: "activation", seat });
+}
+
+export function promote(tx: EngineTx, seat: SeatId, i: number) {
+  const p = tx.s.players[seat];
+  p.active = p.bench.splice(i, 1)[0]!;
+  activate(tx, seat, true);
+  ensureResolved(tx.s);
+  emit(tx, { type: "promote", seat, card: top(p.active) });
+}
+
+export function placeOnBench(tx: EngineTx, seat: SeatId, card: CardInstanceId) {
+  const s = tx.s;
+  s.players[seat].bench.push(newEntity(s, card));
+  emit(tx, { type: "play", seat, card });
+}
+
+export function clear(tx: EngineTx, e: InPlayEntityRecord) {
+  for (const key of ["survival", "protection"] as const)
+    if (tx.s.progress.locks[key]?.target === e.id) delete tx.s.progress.locks[key];
+  clearConditions(e);
+  tx.s.modifiers = tx.s.modifiers.filter(
+    (m) => !(m.attackApplied && m.scope === "entity" && m.target === e.id),
+  );
+}
+
+export function clearConditions(e: InPlayEntityRecord) {
+  e.conditions = healthy();
+}

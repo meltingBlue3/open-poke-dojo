@@ -1,8 +1,8 @@
+import type { EngineTx } from "../operations.js";
 import type { SeatId } from "../../domain/content.js";
 import type { InPlayEntityId } from "../../domain/identity.js";
 import type { EffectNode, ResolutionFrame, StepResult } from "../../resolution/frame.js";
 import type { Decision, Position, PlayerPrompt } from "../../state/model.js";
-import type { Mutation } from "../mutate.js";
 
 // Some frame variants share one payload across several discriminants.
 type SplitKind<N extends EffectNode, K extends N["kind"] = N["kind"]> = N extends EffectNode
@@ -23,7 +23,7 @@ export interface EffectPromptContext {
 }
 
 export interface EffectExecContext {
-  m: Mutation;
+  tx: EngineTx;
   s: Position;
   frame: ResolutionFrame;
   seat: SeatId;

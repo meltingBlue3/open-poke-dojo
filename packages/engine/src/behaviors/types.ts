@@ -5,8 +5,8 @@ import type {
   EffectPromptContext,
   EffectPromptMeta,
 } from "../effects/handlers/types.js";
-import type { Mutation } from "../effects/mutate.js";
-import type { ResolutionFrame } from "../resolution/frame.js";
+import type { Task } from "../resolution/progress.js";
+import type { EffectNode, ResolutionFrame, StepResult } from "../resolution/frame.js";
 import type { Position, Action, InPlayEntityRecord, PlayerPrompt } from "../state/model.js";
 
 export type BehaviorParams = Record<string, string | number | boolean>;
@@ -14,26 +14,37 @@ export type BehaviorState = Readonly<Position>;
 export type BorrowedSlot = { source: CardInstanceId; slot: string };
 export type ExtraAttack = AttackSlotDefinition & { grant: null; borrowed: BorrowedSlot };
 
-type CardMovement = "draw" | "discard" | "attach" | "attachmentEffect" | "discardTop";
-type HiddenZoneAction = "inspectRivalHand" | "putHandCardBottom" | "swapPrizeWithDeckTop";
-type ResolutionControl = "pause" | "complete" | "pushFrame" | "flip";
-
-/** Synchronous capabilities only. There is no raw Mutation, state, or writable frame. */
-export type BehaviorMutation = Pick<
-  Mutation,
-  CardMovement | HiddenZoneAction | ResolutionControl
-> & {
+/** Synchronous commands only. The transaction, writable state and frame stay private. */
+export interface BehaviorMutation {
+  draw(seat: SeatId, source: "opening" | "bonus" | "T1" | "effect", count: number): void;
+  discard(cards: CardInstanceId[], cost?: boolean, lost?: boolean, seat?: SeatId): void;
+  attach(ref: string, target: number): void;
+  attachmentEffect(node: Extract<EffectNode, { kind: "attach_discard" | "detach" }>): 0 | 1;
+  discardTop(seat: SeatId, count: number): number;
+  inspectRivalHand(seat?: SeatId): void;
+  putHandCardBottom(seat: SeatId, card: CardInstanceId): void;
+  swapPrizeWithDeckTop(seat: SeatId, slot: number): void;
+  pause(task: Task): void;
+  complete(result: StepResult): void;
+  pushFrame(
+    nodes: EffectNode[],
+    sourceCards: CardInstanceId[],
+    returnTarget: ResolutionFrame["returnTarget"],
+    iterationTarget?: InPlayEntityId,
+    remainingIterationTargets?: InPlayEntityId[],
+  ): void;
+  flip(purpose: string): boolean;
   healEntity(seat: SeatId, target: InPlayEntityId, amount: number): number;
   detachAttachment(seat: SeatId, target: InPlayEntityId, index: number, lost?: boolean): void;
   removeEntity(
     seat: SeatId,
     target: InPlayEntityId,
     destination: "discard" | "hand" | "deck" | "lost_zone",
-  ): void;
+  ): { blocked: boolean };
   countersOn(seat: SeatId, target: InPlayEntityId, count: number): void;
   setStepState(data: Record<string, unknown>): void;
-};
-export type BehaviorEffectExecContext = Omit<EffectExecContext, "m" | "s" | "frame"> & {
+}
+export type BehaviorEffectExecContext = Omit<EffectExecContext, "tx" | "s" | "frame"> & {
   m: BehaviorMutation;
   s: BehaviorState;
   frame: Readonly<ResolutionFrame>;

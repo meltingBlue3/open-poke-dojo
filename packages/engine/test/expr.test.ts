@@ -1,3 +1,4 @@
+import { attachmentOps, boardOps, combatOps, flowOps } from "../src/effects/operations.js";
 import { expect, it } from "vitest";
 import {
   attackBaseDamage,
@@ -14,7 +15,7 @@ import {
   type MatchConfig,
   type ValueExpr,
 } from "../src/index.js";
-import { initial, Mutation, instanceId } from "./mutation-fixture.js";
+import { initial, fixtureTx, instanceId } from "./mutation-fixture.js";
 import { attack } from "../src/lifecycle/attack.js";
 
 function identity(name: string) {
@@ -86,22 +87,22 @@ const a = (i: number) => instanceId("A", i),
   b = (i: number) => instanceId("B", i);
 function fixture() {
   const s = initial(config),
-    m = new Mutation(s),
+    tx = fixtureTx(s),
     own = s.players.A,
     opponent = s.players.B;
   const take = (seat: "A" | "B") => s.players[seat].deck.shift()!;
   for (const seat of ["A", "B"] as const) {
-    m.placeOnBench(seat, take(seat));
+    boardOps.placeOnBench(tx, seat, take(seat));
     s.players[seat].active = s.players[seat].bench.shift()!;
-    m.placeOnBench(seat, take(seat));
+    boardOps.placeOnBench(tx, seat, take(seat));
   }
-  m.placeOnBench("B", take("B"));
+  boardOps.placeOnBench(tx, "B", take("B"));
   const user = own.active!,
     rival = opponent.active!;
-  m.bind(take("A"), user, "deck");
-  m.bind(take("A"), own.bench[0]!, "deck");
-  m.bind(take("A"), user, "deck");
-  m.bind(take("B"), rival, "deck");
+  attachmentOps.bind(tx, take("A"), user, "deck");
+  attachmentOps.bind(tx, take("A"), own.bench[0]!, "deck");
+  attachmentOps.bind(tx, take("A"), user, "deck");
+  attachmentOps.bind(tx, take("B"), rival, "deck");
   s.stadium = { owner: "A", card: take("A"), enteredAtCommit: s.commitVersion };
   user.damageCounters = 2;
   opponent.hand = opponent.deck.splice(0, 3);
@@ -110,7 +111,7 @@ function fixture() {
       .splice(0, seat === "A" ? 6 : 4)
       .map((card, slot) => ({ slot, card }));
   const ctx = { user, declared, seat: "A" as const };
-  return { s, m, ctx, evalExpr: (expr: ValueExpr) => evaluateValueExpr(s, ctx, expr) };
+  return { s, tx, ctx, evalExpr: (expr: ValueExpr) => evaluateValueExpr(s, ctx, expr) };
 }
 
 it("matches printed properties and nests all/any/not; uses the resolved form on the board", () => {
@@ -272,9 +273,9 @@ it("detects every nested hand read (including conditions and unchosen branches)"
 });
 
 it("runs typed damageExpr through the attack lifecycle, inspecting once before damage", () => {
-  const { s, m, ctx } = fixture();
+  const { s, tx, ctx } = fixture();
   pokemon(s, ctx.user).attacks = [{ ...declared, damageExpr: handDelta }];
-  attack(m, declared.id);
+  attack(tx, declared.id);
   const inspections = s.events.filter((e) => e.type === "cardsInspected");
   expect(inspections).toEqual([{ type: "cardsInspected", seat: "A", cards: [b(4), b(5), b(6)] }]);
   const hit = s.events.find((e) => e.type === "damage");
@@ -283,7 +284,7 @@ it("runs typed damageExpr through the attack lifecycle, inspecting once before d
 });
 
 it("queries effective retreat for Active only and follows movement history", () => {
-  const { s, m, ctx, evalExpr } = fixture();
+  const { s, tx, ctx, evalExpr } = fixture();
   const own = s.players.A,
     rival = s.players.B;
   s.config.content = {
@@ -310,13 +311,13 @@ it("queries effective retreat for Active only and follows movement history", () 
     then: { kind: "const", value: 1 },
   };
   expect(evalExpr(moved)).toBe(0);
-  m.swap("B", 0, "bench", "trainer");
-  m.activate("A");
+  boardOps.swap(tx, "B", 0, "bench", { source: "trainer" });
+  boardOps.activate(tx, "A");
   expect(evalExpr(moved)).toBe(0);
-  m.swap("A", 0, "bench", "trainer");
-  m.retreat(0, []);
+  boardOps.swap(tx, "A", 0, "bench", { source: "trainer" });
+  boardOps.retreat(tx, 0, []);
   const activated = s.progress.activeSince.A;
-  m.activate("A");
+  boardOps.activate(tx, "A");
   s.events.length = 0;
   expect(s.progress.activeSince.A).toBeGreaterThan(activated);
   expect(own.active!.movedToActiveTurn).toBe(2);
@@ -325,7 +326,7 @@ it("queries effective retreat for Active only and follows movement history", () 
 });
 
 it("filters knockout facts by the previous opposing turn, damage cause and top card", () => {
-  const { s, m, evalExpr } = fixture();
+  const { s, tx, evalExpr } = fixture();
   const condition: ValueCondition = {
     kind: "lost_on_last_opponent_turn",
     byAttackDamage: true,
@@ -333,13 +334,13 @@ it("filters knockout facts by the previous opposing turn, damage cause and top c
   };
   const expr: ValueExpr = { kind: "if", cond: condition, then: { kind: "const", value: 90 } };
   expect(evalExpr(expr)).toBe(0);
-  m.turn("B");
+  flowOps.turn(tx, "B");
   s.checkpointOrigin = "effect";
-  m.knockout("A");
-  m.promote("A", 0);
+  combatOps.knockout(tx, "A");
+  boardOps.promote(tx, "A", 0);
   s.checkpointOrigin = "checkup";
-  m.knockout("A");
-  m.turn("A");
+  combatOps.knockout(tx, "A");
+  flowOps.turn(tx, "A");
   const record = { victimSeat: "A", topCard: a(0), byAttackDamage: false } as const;
   expect(s.previousTurn).toEqual({ turn: 1, seat: "B", knockouts: [record] });
   expect(s.turnKnockouts).toEqual([]);
@@ -351,6 +352,6 @@ it("filters knockout facts by the previous opposing turn, damage cause and top c
   s.events.length = 0;
   expect(evalExpr(expr)).toBe(90);
   s.turnKnockouts.push(...losses);
-  m.turn("A");
+  flowOps.turn(tx, "A");
   expect(evalExpr(expr)).toBe(0);
 });

@@ -1,3 +1,4 @@
+import { flowOps, prizeOps } from "../operations.js";
 import { canAttachEnergy } from "../../modifiers/index.js";
 import { isBasic } from "../../domain/content.js";
 import { board, definition } from "../../state/queries.js";
@@ -25,12 +26,13 @@ export const discardPrizeAttachEnergy = defineHandler("discard_prize_attach_ener
       ? { ...base, kind: "choose_option", reason: "discard_prize", options }
       : null;
   },
-  execute({ m, answer: d, result }) {
+  execute({ tx, answer: d, result }) {
     if (d?.kind === "choose_option") {
-      const hasTarget = m.markBurstPrize(d.option);
+      const hasTarget = prizeOps.markBurstPrize(tx, d.option);
       if (hasTarget) return;
-    } else if (d?.kind === "select_target") m.finishBurstPrize(Number(d.target.split("-").at(-1)));
-    m.complete(result(1));
+    } else if (d?.kind === "select_target")
+      prizeOps.finishBurstPrize(tx, Number(d.target.split("-").at(-1)));
+    flowOps.complete(tx, result(1));
   },
   validateStepState(s, frame) {
     const state = frame.stepState;
@@ -43,11 +45,11 @@ export const discardPrizeAttachEnergy = defineHandler("discard_prize_attach_ener
 });
 
 function executeResetPrizes(
-  { m, result }: EffectExecContext,
+  { tx, result }: EffectExecContext,
   n: NodeOf<"reset_prizes" | "restore_prizes">,
 ) {
-  m.resetPrizes(n.kind === "restore_prizes");
-  m.complete(result(1));
+  prizeOps.resetPrizes(tx, n.kind === "restore_prizes");
+  flowOps.complete(tx, result(1));
 }
 
 export const prizesHandlers = Object.freeze([
@@ -77,18 +79,18 @@ export const prizesHandlers = Object.freeze([
         },
       );
     },
-    execute({ m, prompt, answer: d, result }) {
+    execute({ tx, prompt, answer: d, result }) {
       if (!prompt) {
-        m.complete(result(0));
+        flowOps.complete(tx, result(0));
         return;
       }
       if (d?.kind !== "select_cards") throw Error("prize selection required");
       const index = prompt.candidates!.findIndex((c) => c.searchRef === d.cards[0]);
-      m.exchangePrize(index);
-      m.complete(result(d.cards.length));
+      prizeOps.exchangePrize(tx, index);
+      flowOps.complete(tx, result(d.cards.length));
     },
   }),
-  completeHandler("prize_swap", ({ m }, n) => m.swapPrizes(n.i, n.j)),
+  completeHandler("prize_swap", ({ tx }, n) => prizeOps.swapPrizes(tx, n.i, n.j)),
   defineHandler("reset_prizes", { execute: executeResetPrizes }),
   defineHandler("restore_prizes", { execute: executeResetPrizes }),
 ] as const);
