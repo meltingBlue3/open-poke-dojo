@@ -14,6 +14,7 @@ import { discardTopUpTo, searchSameNameAsDiscardPokemon } from "./deck.js";
 import { healDiscardPsychicEnergy, shuffleSelfAndOpponentBench } from "./field.js";
 import { inspectHandBottomTrainer, inspectHandParalyzeOnEnergy } from "./hand.js";
 import { exchangePrize, swapOpponentPrizeDeckTop } from "./prizes.js";
+import { litmusScripts } from "./litmus.js";
 
 import { rewrite } from "./rewrite.js";
 import { perfection } from "./perfection.js";
@@ -43,6 +44,7 @@ const RULE_SCRIPTS: readonly CardScript[] = [
   inspectHandBottomTrainer,
   swapOpponentPrizeDeckTop,
   exchangePrize,
+  ...litmusScripts,
 ].map((script) =>
   script.effectExecute && !script.validateParams
     ? { ...script, validateParams: (params) => !params || !Object.keys(params).length }

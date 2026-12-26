@@ -1,0 +1,76 @@
+{
+  "id": "era-m6-litmus-practice",
+  "name": "跨时代 · M6.4 脚本试金练习",
+  "shortName": "脚本试金",
+  "unresolvedCombinations": [],
+  "membership": {
+    "kind": "reviewed-practice",
+    "policyId": "dojo-m6-litmus-practice",
+    "revision": "m6.4-r1",
+    "asOf": "2026-12-27",
+    "rosters": [],
+    "exceptions": [
+      {
+        "printId": 2446,
+        "gameplayId": "Y323",
+        "setCode": "CSM2aC",
+        "collectorNumber": "054/150",
+        "evidence": {
+          "source": "wishlab-m4-1",
+          "locator": "print:2446; TAG TEAM GX host for Island Challenge Amulet interaction checks"
+        }
+      },
+      {
+        "printId": 3455,
+        "gameplayId": "Y430",
+        "setCode": "CSM2.5C",
+        "collectorNumber": "049/061",
+        "evidence": {
+          "source": "wishlab-m6-4",
+          "locator": "print:3455; read-only cleaned litmus sample, not tournament approval"
+        }
+      },
+      {
+        "printId": 10331,
+        "gameplayId": "Y1088",
+        "setCode": "CS6bC",
+        "collectorNumber": "028/131",
+        "evidence": {
+          "source": "wishlab-m6-4",
+          "locator": "print:10331; read-only cleaned litmus sample, not tournament approval"
+        }
+      },
+      {
+        "printId": 15638,
+        "gameplayId": "Y1366",
+        "setCode": "CSV6C",
+        "collectorNumber": "051/128",
+        "evidence": {
+          "source": "wishlab-m6-4",
+          "locator": "print:15638; read-only cleaned litmus sample, not tournament approval"
+        }
+      },
+      {
+        "printId": 16129,
+        "gameplayId": "Y461",
+        "setCode": "CSVL2C",
+        "collectorNumber": "136/052",
+        "evidence": {
+          "source": "review-m4-1",
+          "locator": "Previously reviewed exact print 16129 in content/source"
+        }
+      },
+      {
+        "printId": 21849,
+        "gameplayId": "Y460",
+        "setCode": "30thDC",
+        "collectorNumber": "LIG",
+        "evidence": {
+          "source": "review-m4-1",
+          "locator": "Previously reviewed exact print 21849 in content/source"
+        }
+      }
+    ],
+    "note": "M6.4 CardScript SDK 零核心改动试金专用印刷；不代表实体赛事资格。"
+  }
+}

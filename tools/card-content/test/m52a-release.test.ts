@@ -84,8 +84,17 @@ test("admission is restricted to all 140 verified CS1.5C faces of 55 identities 
 });
 
 test("all seven previous memberships, their ordered rosters, print counts and definition revisions stay intact", () => {
-  const oldFormats = derived.body.formats.filter((f) => f.id !== format);
-  const oldRosters = derived.lock.rosters.filter((p) => p.format !== format);
+  const previous = new Set([
+    "standard",
+    "era-csv3c",
+    "era-lugia-mew",
+    "era-tag-team-cde",
+    "era-blacephalon-adpz-abcd",
+    "era-m4-stress-practice",
+    "era-csve1c2-practice",
+  ]);
+  const oldFormats = derived.body.formats.filter((f) => previous.has(f.id));
+  const oldRosters = derived.lock.rosters.filter((p) => previous.has(p.format));
   expect(oldFormats).toHaveLength(7);
   expect(oldRosters).toHaveLength(13);
   const oldPrints = new Set(oldFormats.flatMap((f) => f.playablePrintIds));
