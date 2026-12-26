@@ -343,13 +343,13 @@ export function knockout(tx: EngineTx, seat: SeatId, index?: number) {
     ...(byAttackDamage ? { byAttackDamage: true } : {}),
   });
   s.stats.knockouts++;
-  if (s.checkpointOrigin === "effect" || s.checkpointOrigin === "attack")
+  if (s.checkpointOrigin !== "checkup")
     s.turnKnockouts.push({ victimSeat: seat, topCard: top(e), byAttackDamage });
   for (let i = 0; i < prizes; i++)
     s.pendingPrizes.push({ seat: other(seat), knockoutId, isBonus: false });
 }
 
-export function endTurnKnockouts(tx: EngineTx) {
+export function markDelayedKnockout(tx: EngineTx) {
   const s = tx.s,
     p = s.players[s.current],
     active = p.active;
@@ -363,8 +363,6 @@ export function endTurnKnockouts(tx: EngineTx) {
         m.expires.turn === p.personalTurns,
     )
   )
-    return false;
+    return;
   active.pendingKnockout = true;
-  s.checkpointOrigin = "end_turn";
-  return true;
 }

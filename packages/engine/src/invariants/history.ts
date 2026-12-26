@@ -41,12 +41,20 @@ export function checkHistory(s: MatchState, check: InvariantCheck) {
 function checkTurns(s: MatchState, check: InvariantCheck) {
   let previous: MatchState["previousTurn"] = null,
     current: MatchState["previousTurn"] = null;
+  let phase: "end_turn" | "checkup" | undefined;
   for (const e of s.events) {
     if (e.type === "window" && e.window === "T0") {
+      phase = undefined;
       previous = current;
       current = { turn: e.turn, seat: e.seat, knockouts: [] };
     }
-    if (e.type === "knockout" && (e.origin === "attack" || e.origin === "effect"))
+    if (e.type === "window" && e.window === "Z") phase = "end_turn";
+    if (e.type === "window" && e.window === "C") phase = "checkup";
+    if (e.type !== "knockout") continue;
+    const timing = e.origin === "attack" || e.origin === "effect" ? undefined : e.origin;
+    check("I05", timing === phase, "knockout phase");
+    // Reconstruct from the turn clock independently of the live origin filter.
+    if (phase !== "checkup")
       current?.knockouts.push({
         victimSeat: e.seat,
         topCard: e.card,

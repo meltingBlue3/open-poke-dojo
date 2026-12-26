@@ -2,6 +2,10 @@ import { expect, it } from "vitest";
 import { buildBattleViewEnvelope } from "@open-poke-dojo/protocol";
 import {
   advanceMatch,
+  checkAuditInvariants,
+  lostOnLastOpponentTurn,
+  remainingHP,
+  top,
   lookup,
   readMatch,
   type MatchState as S,
@@ -204,6 +208,82 @@ it("requires a live energy of the right type and moves a positive, bounded amoun
   expect(done.players.B.bench[0]?.damageCounters).toBe(1);
   expect(canUse(done)).toEqual([]);
 });
+function expiringHP(delayed: boolean, withBench = true) {
+  const c = config([30006, 9100], [209, 209]);
+  const host = lookup(c.content, 30006);
+  if (host.category !== "pokemon") throw Error("fixture");
+  host.hp = 100;
+  host.attacks = [
+    {
+      id: "temporary",
+      name: "Temporary HP",
+      cost: [],
+      damage: 0,
+      selfDamage: 100,
+      preDamageEffect: [
+        {
+          kind: "modifier",
+          side: "self",
+          modifier: {
+            kind: "max_hp",
+            scope: "entity",
+            duration: "until_end_of_opponent_next_turn",
+            value: 20,
+          },
+        },
+      ],
+      ...(delayed ? { a5Effect: [{ kind: "delayed_knockout" as const }] } : {}),
+    },
+  ];
+  ability(c, 9100, [{ kind: "draw_cards", count: 3 }], { afterOpponentKnockout: true });
+  const marked = cold(attack(cycle(opening(c, withBench ? [1] : [], [1])), "temporary"));
+  expect(remainingHP(marked, active(marked))).toBe(20);
+  return marked;
+}
+
+it.each([false, true])(
+  "settles HP expiry before checkup with simultaneous delayed knockout = %s",
+  (delayed) => {
+    const marked = expiringHP(delayed);
+    const pending = cold(pass(marked));
+    const records = [{ victimSeat: "A", topCard: top(active(marked)), byAttackDamage: false }];
+    if (delayed)
+      records.push({ victimSeat: "B", topCard: top(active(marked, "B")), byAttackDamage: false });
+    expect(pending.events.findLast((e) => e.type === "knockout")).toMatchObject({
+      origin: "end_turn",
+    });
+    expect(pending.turnKnockouts).toEqual(records);
+    expect(
+      pending.events.some((e) => e.type === "window" && e.turn === marked.turn && e.window === "C"),
+    ).toBe(false);
+    const promoted = promote(delayed ? take(take(pending)) : take(pending));
+    const next = cold(delayed ? promote(promoted) : promoted);
+    expect(next.previousTurn).toEqual({ turn: marked.turn, seat: "B", knockouts: records });
+    expect(
+      next.events.filter((e) => e.type === "window" && e.turn === marked.turn && e.window === "C"),
+    ).toHaveLength(1);
+    expect(canUse(next)).toHaveLength(1);
+    expect(lostOnLastOpponentTurn(next, "A", { byAttackDamage: true })).toBe(false);
+    expect(lostOnLastOpponentTurn(next, "B")).toBe(false);
+    const bad = structuredClone(next);
+    bad.previousTurn!.knockouts = [];
+    expect(checkAuditInvariants(bad)).toContainEqual({ code: "I05", detail: "previous turn" });
+    // An event and summary that agree with each other can still disagree with the clock.
+    const forged = bad.events.find((e) => e.type === "knockout")!;
+    forged.origin = "checkup";
+    expect(checkAuditInvariants(bad)).toContainEqual({ code: "I05", detail: "knockout phase" });
+  },
+);
+
+it("does not run checkup when HP expiry ends the match", () => {
+  const marked = expiringHP(false, false);
+  const end = cold(take(pass(marked)));
+  expect(end.result?.winner).toBe("B");
+  expect(
+    end.events.some((e) => e.type === "window" && e.turn === marked.turn && e.window === "C"),
+  ).toBe(false);
+});
+
 it("excludes checkup knockouts from the previous opponent turn", () => {
   const c = config(
     [209, 9100],
