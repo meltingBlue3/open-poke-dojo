@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { shouldExitEmbraceMode } from "../../components/battle/logic/actions";
+import { shouldExitCardActionMode, matchingActions } from "../../components/battle/logic/actions";
 import type { BattleUiState } from "./useBattleUiState";
 import type { UseBattleInteractionParams } from "./interactionTypes";
 import type { BattleLegality } from "./interactionDerivations";
@@ -19,9 +19,9 @@ export function useBattleResetEffects(
     setCostTrayCardRef,
     setCostTrayDiscards,
   }: BattleUiState,
-  { embraceActions, rawPrompt }: BattleLegality,
+  { scriptActions, rawPrompt }: BattleLegality,
 ) {
-  // Reset UI state on seat change; preserve continuous Embrace mode across obsVersion bumps
+  // Reset UI state on seat change; preserve continuous card action mode across obsVersion bumps
   useEffect(() => {
     setSelected(null);
     setMode({ kind: "idle" });
@@ -43,13 +43,20 @@ export function useBattleResetEffects(
     setSystem(null);
     setCostTrayCardRef(null);
     setCostTrayDiscards([]);
-    setMode((prev) => (prev.kind === "embrace" ? prev : { kind: "idle" }));
+    setMode((prev) => (prev.kind === "card_action" ? prev : { kind: "idle" }));
   }, [obsVersion]);
 
-  // Automatically exit Embrace mode once no embrace actions remain or prompt shifts (never while commandPending)
+  // Automatically exit card action mode once no matching actions remain or prompt shifts (never while commandPending)
   useEffect(() => {
-    if (shouldExitEmbraceMode(mode, commandPending, embraceActions.length, Boolean(rawPrompt))) {
+    if (
+      shouldExitCardActionMode(
+        mode,
+        commandPending,
+        matchingActions(scriptActions, mode).length,
+        Boolean(rawPrompt),
+      )
+    ) {
       setMode({ kind: "idle" });
     }
-  }, [mode, commandPending, embraceActions.length, rawPrompt]);
+  }, [mode, commandPending, scriptActions, rawPrompt]);
 }

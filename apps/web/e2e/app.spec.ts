@@ -1,5 +1,5 @@
 import { encodeDeckShare } from "@open-poke-dojo/protocol/client";
-import { PRESET_DECKS } from "@open-poke-dojo/cards/verification";
+import { PRESET_DECKS } from "@open-poke-dojo/test-utils/verification";
 import { completePreMatchToBattle } from "./board";
 import { gardevoirTest } from "./gardevoir-fixture";
 import { expect, test, type Page } from "@playwright/test";
@@ -996,6 +996,15 @@ gardevoirTest("8. Gardevoir ex: Embrace and counters", async ({ page, dealURL },
   const isMobile = testInfo.project.name.includes("mobile");
   await loginAsGuest(page, undefined, dealURL);
 
+  const capture = async (stage: string) => {
+    const prefix = process.env.OPD_BATTLE_CAPTURE;
+    if (!prefix) return;
+    await assertNoHorizontalOverflow(page);
+    await page.screenshot({
+      path: prefix + "-" + testInfo.project.name + "-" + stage + ".png",
+      animations: "disabled",
+    });
+  };
   // Switch animation speed to fast for deterministic E2E timing
   await page.getByTestId("nav-profile").click();
   await page.getByTestId("profile-tab-settings").click();
@@ -1291,32 +1300,41 @@ gardevoirTest("8. Gardevoir ex: Embrace and counters", async ({ page, dealURL },
         ? await benchSlot1.locator("[data-card-name]").first().getAttribute("data-card-name")
         : null;
       if (!embraceVerified && benchNowName === "沙奈朵ex") {
+        const boardBounds = await battleScreen.boundingBox();
         await benchSlot1.locator("[data-card-print-id]").first().click();
-        const embraceBtn = page.getByTestId("ability-btn-embrace");
+        const embraceBtn = page.getByTestId("ability-btn-script");
         const embraceText = (await embraceBtn.isVisible().catch(() => false))
           ? ((await embraceBtn.textContent()) ?? "")
           : "";
-        const psychicMatch = /弃牌超×(\d+)/.exec(embraceText);
+        const psychicMatch = /可选×(\d+)/.exec(embraceText);
         const discardPsychic = psychicMatch ? Number(psychicMatch[1]) : 0;
         if (discardPsychic >= 2) {
+          expect(await battleScreen.boundingBox()).toEqual(boardBounds);
+          await capture("action-menu");
           await embraceBtn.click();
           const embraceBanner = page.locator(
-            '[data-testid="board-mode-banner"][data-mode="embrace"]',
+            '[data-testid="board-mode-banner"][data-mode="card_action"]',
           );
           await expect(embraceBanner).toBeVisible();
           await assertMobileInlineSeamBannerNoOverlap("board-mode-banner");
           mobileBannerVerified = true;
 
+          expect(await battleScreen.boundingBox()).toEqual(boardBounds);
+          await capture("choose-target");
           // Charge #1 on Bench Gardevoir ex (310 HP -> 290 HP)
           await waitCmd(() => benchSlot1.locator("[data-card-print-id]").first().click());
           // Must remain in continuous embrace mode after commandPending transitions true -> false!
           await expect(embraceBanner).toBeVisible();
 
+          // The target ring remains visible without a tag over the damage badge.
+          await expect(benchSlot1.locator(".opd-target-pulse")).toBeVisible();
+          await expect(page.getByTestId("field-tag-self-1")).toHaveCount(0);
+          await capture("repeat-target");
           // Charge #2 on Bench Gardevoir ex (290 HP -> 270 HP) without re-opening ability popover
           await waitCmd(() => benchSlot1.locator("[data-card-print-id]").first().click());
           embraceVerified = true;
 
-          const doneBtn = page.getByTestId("embrace-done-btn");
+          const doneBtn = page.getByTestId("card-action-done-btn");
           if (await doneBtn.isVisible().catch(() => false)) {
             await doneBtn.click();
           }

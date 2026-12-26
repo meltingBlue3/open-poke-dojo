@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
@@ -89,10 +90,20 @@ test("preserves prior formats and five rosters; both exact text imports round-tr
   expect(batch.profiles[era]!.catalog[12655]?.formats).toEqual([era]);
   const a = expandDeck(batch.presets[5]!.cards),
     b = expandDeck(batch.presets[6]!.cards);
-  const m = materialize(batch.profiles[era]!.content, batch.profiles[era]!.rules, { A: a, B: b });
+  const m = materialize(
+    batch.profiles[era]!.content,
+    batch.profiles[era]!.rules,
+    { A: a, B: b },
+    DEFAULT_RULE_SCRIPTS,
+  );
   expect(m?.rules.toolsAreItems).toBe(true);
   expect(
-    materialize(batch.profiles.standard!.content, batch.profiles.standard!.rules, { A: a, B: b }),
+    materialize(
+      batch.profiles.standard!.content,
+      batch.profiles.standard!.rules,
+      { A: a, B: b },
+      DEFAULT_RULE_SCRIPTS,
+    ),
   ).toBeNull();
 });
 test("Cram-o-matic accepts another Item, including an era Tool, never itself; tails pays but does not search", () => {
@@ -119,7 +130,7 @@ test("Irida privately selects at most one Water Pokémon and one historic Item o
     { role: "spectator" },
     { role: "public_replay" },
   ] as const)
-    expect(JSON.stringify(readMatch(s, role))).not.toContain("water_pokemon");
+    expect(JSON.stringify(readMatch(s, role, DEFAULT_RULE_SCRIPTS))).not.toContain("water_pokemon");
   s = select(resume(s), 9556, 11943);
   expect(prints(s, s.players.A.hand)).toEqual(expect.arrayContaining([9556, 11943]));
   expect(resume(s).window).toBe("M");
@@ -131,7 +142,7 @@ test("Avery's opponent selects which of their benched Pokémon to discard; no pr
   s = play(s, 7470);
   const p = prompt(s, "B");
   expect(p).toMatchObject({ seat: "B", filterDesc: "discard_bench", zone: "bench", exact: 1 });
-  expect(readMatch(s, { role: "spectator" })).toHaveProperty("prompt", null);
+  expect(readMatch(s, { role: "spectator" }, DEFAULT_RULE_SCRIPTS)).toHaveProperty("prompt", null);
   s = answer(resume(s), "B", { kind: "select_cards", cards: [String(p.options[2])] });
   expect(prints(s, s.players.B.discard)).toContain(8272);
   expect(s.players.B.lostZone).toHaveLength(0);

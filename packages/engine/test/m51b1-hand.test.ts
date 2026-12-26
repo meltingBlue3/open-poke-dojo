@@ -34,7 +34,7 @@ function setup() {
   for (const seat of ["A", "B"] as const) s.players[seat].hand = s.players[seat].deck.splice(0);
   return { s, tx: fixtureTx(s) };
 }
-const back: EffectNode = { kind: "return_hand", destination: "bottom" };
+const back: EffectNode = { kind: "move_hand", count: "all", destination: "bottom" };
 const draw: EffectNode = { kind: "draw_cards", count: 1 };
 describe("ordered hand and deck prerequisites", () => {
   it("evaluates a draw after, not before, a guaranteed return", () => {
@@ -67,7 +67,12 @@ describe("self-chosen hand discard", () => {
     (side) => {
       const { s, tx } = setup();
       const actor = side === "self" ? "A" : "B";
-      flowOps.pushFrame(tx, [{ kind: "discard_hand_cards", count: 2, side }], [], "M");
+      flowOps.pushFrame(
+        tx,
+        [{ kind: "move_hand", destination: "discard", count: 2, side }],
+        [],
+        "M",
+      );
       resolve(tx);
       const p = effectPrompt(s)!;
       expect(p).toMatchObject({ seat: actor, min: 2, max: 2, exact: 2 });
@@ -84,7 +89,12 @@ describe("self-chosen hand discard", () => {
   it("does not ask a player with no cards for a selection", () => {
     const { s, tx } = setup();
     s.players.B.hand = [];
-    flowOps.pushFrame(tx, [{ kind: "discard_hand_cards", count: 2, side: "opponent" }], [], "M");
+    flowOps.pushFrame(
+      tx,
+      [{ kind: "move_hand", destination: "discard", count: 2, side: "opponent" }],
+      [],
+      "M",
+    );
     expect(effectPrompt(s)).toBeNull();
   });
 });

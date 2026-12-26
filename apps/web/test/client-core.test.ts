@@ -1,7 +1,8 @@
+import { simulateTestHand } from "@open-poke-dojo/test-utils/verification";
 import "./catalog-fixture";
 import { describe, expect, it, test } from "vitest";
-import { expandDeck, simulateTestHand } from "@open-poke-dojo/cards";
-import { PRESET_DECKS, standardPlayableContent } from "@open-poke-dojo/cards/verification";
+import { expandDeck } from "@open-poke-dojo/cards";
+import { PRESET_DECKS, standardPlayableContent } from "@open-poke-dojo/test-utils/verification";
 import { buildHudFromProjectedEntity } from "../src/utils/battleHud";
 import { cardsForFormat } from "../src/services/catalog";
 const verificationCatalog = cardsForFormat("expanded");

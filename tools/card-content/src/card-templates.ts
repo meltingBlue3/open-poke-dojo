@@ -6,7 +6,7 @@ import type {
   EffectNode,
   StaticModifierSpec,
   ValueExpr,
-  BehaviorParams,
+  ScriptParams,
 } from "@open-poke-dojo/engine";
 import { compact } from "./card-expr-builders.js";
 import { sha256 } from "./hash.js";
@@ -134,9 +134,10 @@ export function activatedAbility(spec: ActivatedAbilitySpec): AbilitySlotDefinit
 }
 export function behaviorAbility(spec: BehaviorAbilitySpec): AbilitySlotDefinition {
   if (spec.behavior === undefined) throw Error("behavior is required");
-  return abilitySlot(spec);
+  const { behavior, ...slot } = spec;
+  return abilitySlot({ ...slot, script: behavior });
 }
-export function behaviorEffect(id: string, params?: BehaviorParams): EffectNode {
+export function behaviorEffect(id: string, params?: ScriptParams): EffectNode {
   const effect = compact(
     effectNode.parse({ kind: "behavior", id, ...(params === undefined ? {} : { params }) }),
   );

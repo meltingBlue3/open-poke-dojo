@@ -33,10 +33,7 @@
             }
           }
         ],
-        "discardRecovery": {
-          "discardCost": 2,
-          "excludeSameName": true
-        }
+        "script": "discard.recover"
       }
     }
   ]

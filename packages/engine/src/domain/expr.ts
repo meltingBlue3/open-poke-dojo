@@ -243,6 +243,8 @@ function readsOpponentHand(expr: ValueExpr): boolean {
 export function needsOpponentHandInspection(move: AttackSlotDefinition): boolean {
   return (
     (!!move.damageExpr && readsOpponentHand(move.damageExpr)) ||
-    (typeof move.coinDamage?.count === "object" && readsOpponentHand(move.coinDamage.count))
+    (typeof move.coin === "object" &&
+      typeof move.coin.count === "object" &&
+      readsOpponentHand(move.coin.count))
   );
 }

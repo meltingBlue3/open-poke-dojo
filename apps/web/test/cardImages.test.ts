@@ -1,7 +1,7 @@
 import "./catalog-fixture";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { catalogImage, imageUrl } from "../src/cardImages";
-import { CARD_CATALOG } from "@open-poke-dojo/cards/verification";
+import { CARD_CATALOG } from "@open-poke-dojo/test-utils/verification";
 
 afterEach(() => vi.unstubAllEnvs());
 describe("Card Print illustrations", () => {

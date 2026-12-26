@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, it } from "vitest";
 import {
   advanceMatch,
@@ -31,7 +32,9 @@ function select(s: MatchState, ...cards: string[]) {
 }
 
 function reject(s: MatchState, ...cards: string[]) {
-  expect(advanceMatch(s, command(s, "A", { kind: "select_cards", cards })).status).toBe("rejected");
+  expect(
+    advanceMatch(s, command(s, "A", { kind: "select_cards", cards }), DEFAULT_RULE_SCRIPTS).status,
+  ).toBe("rejected");
 }
 
 function search(node: EffectNode, prints: number[], count = 0) {
@@ -75,7 +78,7 @@ it("enforces one per category in a single private search, even after restore", (
 
 it("round-trips private groups and both policies take at most one card per group", () => {
   const s = search(categories, [881, 881, 30021, 9001, 31003], 4);
-  const view = readMatch(s, { role: "player", seat: "A" });
+  const view = readMatch(s, { role: "player", seat: "A" }, DEFAULT_RULE_SCRIPTS);
   if (!("prompt" in view) || !view.prompt) throw Error("missing prompt");
   expect(PromptSchema.parse(view.prompt)).toEqual(currentPrompt(s));
   for (const mode of ["beginner", "tactical"] as const) {
@@ -95,8 +98,12 @@ it("does not reveal whether a bucket has a match before or after a zero pick", (
     { role: "spectator" },
     { role: "public_replay" },
   ] as const) {
-    expect(readMatch(a, role)).toEqual(readMatch(b, role));
-    expect(readMatch(select(a), role)).toEqual(readMatch(select(b), role));
+    expect(readMatch(a, role, DEFAULT_RULE_SCRIPTS)).toEqual(
+      readMatch(b, role, DEFAULT_RULE_SCRIPTS),
+    );
+    expect(readMatch(select(a), role, DEFAULT_RULE_SCRIPTS)).toEqual(
+      readMatch(select(b), role, DEFAULT_RULE_SCRIPTS),
+    );
   }
   expect(currentPrompt(b).options).toEqual([]);
   expect(cold(select(b)).players.A.deckEpoch).toBe(2);
@@ -196,8 +203,8 @@ it("shuffles only both hands before either draw, rotates hand references and res
         [1, 2, 3, 4, 5, 0],
       ],
       [
-        { kind: "return_hand", side: "both", destination: "bottom" },
-        { kind: "pause" },
+        { kind: "move_hand", count: "all", side: "both", destination: "bottom" },
+        { kind: "behavior", id: "verify.pause" },
         { kind: "draw_cards", side: "both", count: "remaining_prizes" },
       ],
     ),
@@ -225,7 +232,7 @@ it("shuffles the whole deck with the remaining hand and applies a configurable p
       [209],
       [permutation().slice(0, 52).reverse()],
       [
-        { kind: "return_hand", destination: "deck" },
+        { kind: "move_hand", count: "all", destination: "deck" },
         { kind: "draw_cards", count: { whenRemaining: 6, then: 8, otherwise: 6 } },
       ],
     ),
@@ -318,7 +325,10 @@ it("distinguishes an HP cap on any Pokémon, a basic attribute union and direct 
 function emptyHand(c: ReturnType<typeof config>) {
   const d = lookup(c.content, 881);
   if (d.category !== "trainer") throw Error("fixture");
-  d.effect = [{ kind: "discard_hand" }, { kind: "draw_cards", count: 1 }];
+  d.effect = [
+    { kind: "move_hand", destination: "discard", count: "all" },
+    { kind: "draw_cards", count: 1 },
+  ];
 }
 it("recovers from disjoint public buckets in one decision, requiring at least one and at most two of each", () => {
   const c = config(
@@ -348,7 +358,7 @@ it("recovers from disjoint public buckets in one decision, requiring at least on
   expect(cold(select(pending, ...cards.slice(3, 5))).players.A.hand).toEqual(
     pending.players.A.discard.slice(3, 5),
   );
-  const view = readMatch(pending, { role: "player", seat: "A" });
+  const view = readMatch(pending, { role: "player", seat: "A" }, DEFAULT_RULE_SCRIPTS);
   if (!("prompt" in view)) throw Error("player");
   expect(PromptSchema.parse(view.prompt)).toMatchObject({ min: 1, max: 4 });
   for (const mode of ["beginner", "tactical"] as const) {
@@ -461,7 +471,7 @@ it("makes a conditional shuffle-draw depend on the opponent's remaining Prizes a
       [31030],
       [permutation().slice(0, 51), permutation().slice(0, 53 + prizes)],
       [
-        { kind: "return_hand", side: "both", destination: "deck" },
+        { kind: "move_hand", count: "all", side: "both", destination: "deck" },
         { kind: "draw_cards", count: 6 },
         { kind: "draw_cards", side: "opponent", count: 2 },
       ],
@@ -517,7 +527,7 @@ it("projects coin flips, discard cost filterDesc, and pinned historical event tu
   );
   const start = opening(c);
   const paying = cold(use(start, 30016));
-  const payView = readMatch(paying, { role: "player", seat: "A" });
+  const payView = readMatch(paying, { role: "player", seat: "A" }, DEFAULT_RULE_SCRIPTS);
   if (payView.role === "verifier") throw Error("unexpected verifier view");
   expect(payView.prompt).toMatchObject({ zone: "hand", filterDesc: "discard_cost" });
 
@@ -531,7 +541,7 @@ it("projects coin flips, discard cost filterDesc, and pinned historical event tu
     { role: "spectator" },
     { role: "public_replay" },
   ] as const) {
-    const view = readMatch(later, observer);
+    const view = readMatch(later, observer, DEFAULT_RULE_SCRIPTS);
     if (view.role === "verifier") throw Error("unexpected verifier view");
     const coinIdx = view.events.findIndex((e) => e.type === "coinFlipped");
     expect(coinIdx).toBeGreaterThanOrEqual(0);

@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { it } from "vitest";
 import { challenge, finish } from "./scenarios.js";
 it("T18 Consecutive_attack", () => {
@@ -149,7 +150,7 @@ it("T01 mutual then single redraw", () => {
     miss = permutation();
   [miss[0], miss[12]] = [12, 0];
   c.random = { version: "scripted-tape-v1", tape: [true, miss, miss, permutation(), miss, miss] };
-  let s = step(createMatch(c).state, "A", { kind: "order", choice: "first" });
+  let s = step(createMatch(c, DEFAULT_RULE_SCRIPTS).state, "A", { kind: "order", choice: "first" });
   s = step(s, "B", { kind: "placement", active: "B-2-0", bench: [] });
   expect(s.players.B.mulliganBonusMax).toBe(1);
   expect(s.events.filter((e) => e.type === "mulligan")).toHaveLength(3);
@@ -187,7 +188,8 @@ it("T05 full bench asleep switch", () => {
 function confused(first: boolean) {
   const c = config([31030, 30016], [209], [first, false], [condition("confusion", 3)]);
   const d = lookup(c.content, 31030);
-  if (d.category === "pokemon") d.attacks.find((a) => a.id === "early")!.externalCheck = true;
+  if (d.category === "pokemon")
+    d.attacks.find((a) => a.id === "early")!.script = "verify.declaration";
   return attack(use(opening(c)), "early");
 }
 it("T06 external failure consumes one flip", () => {
@@ -219,7 +221,7 @@ it("T10 simultaneous lethal counters settle in one batch", () => {
       [],
       [1, 2],
       [],
-      [{ kind: "for_each", side: "opponent", nodes: [{ kind: "place_counter", count: 6 }] }],
+      [{ kind: "sequence", forEach: "opponent", nodes: [{ kind: "place_counter", count: 6 }] }],
     ),
   );
   expect(currentPrompt(s).exact).toBe(2);
@@ -281,7 +283,7 @@ it("T15 poison KO belongs to checkup", () => {
 it("T16 wrong seat cannot answer private prompt", () => {
   const s = use(start([209, 881]), 881);
   const d = command(s, "B", { kind: "select_cards", cards: handRefs(s, "A").slice(1, 3) });
-  expect(advanceMatch(s, d).status).toBe("rejected");
+  expect(advanceMatch(s, d, DEFAULT_RULE_SCRIPTS).status).toBe("rejected");
   expect(remainingHP(s, active(s))).toBe(60);
 });
 it("T17 all victory combinations are symmetric", () => {
@@ -298,8 +300,8 @@ function lastPrize() {
     [209, 9100],
     [],
     [
-      { kind: "for_each", side: "self", nodes: [{ kind: "place_counter", count: 6 }] },
-      { kind: "for_each", side: "opponent", nodes: [{ kind: "place_counter", count: 6 }] },
+      { kind: "sequence", forEach: "self", nodes: [{ kind: "place_counter", count: 6 }] },
+      { kind: "sequence", forEach: "opponent", nodes: [{ kind: "place_counter", count: 6 }] },
     ],
   );
   const basic = lookup(c.content, 209),
@@ -307,7 +309,7 @@ function lastPrize() {
   if (basic.category !== "pokemon" || attacker.category !== "pokemon") throw Error();
   basic.prizes = 5;
   attacker.attacks.find((a) => a.id === "lethal")!.a5Effect = [
-    { kind: "for_each", side: "self", nodes: [{ kind: "place_counter", count: 17 }] },
+    { kind: "sequence", forEach: "self", nodes: [{ kind: "place_counter", count: 17 }] },
   ];
   let s = use(opening(c, [1], [1]));
   for (let i = 0; i < 2; i++) s = answer(s, { kind: "prize", slots: [0, 1, 2, 3, 4] });

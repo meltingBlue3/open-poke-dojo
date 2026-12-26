@@ -19,44 +19,7 @@ export const RULE_TAGS = Object.freeze([
   "tera",
   "ultra_beast",
 ] as const);
-export const ABILITY_RULES = Object.freeze([
-  "block_items_and_tools",
-  "protect_bench_damage",
-  "checkup_counters_on_abilities",
-  "opposing_basics",
-  "festival",
-  "repeat",
-  "harmony",
-  "embrace",
-  "gas",
-  "basic_lock",
-  "survive",
-  "rewrite",
-  "poison_sac",
-  "sleep_heal",
-  "nightmare",
-  "double_sleep",
-  "burn_lock",
-  "rps_block",
-  "reroll",
-  "exempt",
-  "other_exempt",
-  "perfection",
-] as const);
-export const ABILITY_MECHANICS = Object.freeze([
-  "stadium_lock",
-  "devolve",
-  "heal",
-  "search",
-  "suppress_box",
-  "suppress_active",
-] as const);
-export const STADIUM_RULES = Object.freeze([
-  "suppress_energy",
-  "suppress_tools",
-  "knockouts_to_lost",
-  "discard_replacing_stadium",
-] as const);
+export const STADIUM_RULES = Object.freeze(["suppress_energy", "suppress_tools"] as const);
 export const TRAINER_REQUIREMENTS = Object.freeze([
   "deck",
   "hand_or_deck",

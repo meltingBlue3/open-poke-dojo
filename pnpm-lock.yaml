@@ -78,6 +78,9 @@ importers:
         specifier: ^3.24.2
         version: 3.25.76
     devDependencies:
+      '@open-poke-dojo/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       socket.io-client:
         specifier: ^4.8.1
         version: 4.8.4
@@ -124,6 +127,9 @@ importers:
       '@open-poke-dojo/server':
         specifier: workspace:*
         version: link:../server
+      '@open-poke-dojo/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@playwright/test':
         specifier: ^1.59.0
         version: 1.66.1
@@ -269,6 +275,10 @@ importers:
       zod:
         specifier: ^3.24.2
         version: 3.25.76
+    devDependencies:
+      '@open-poke-dojo/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
 
   tools/card-import:
     dependencies:

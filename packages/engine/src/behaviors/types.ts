@@ -1,111 +1,106 @@
-import type { AttackSlotDefinition, CardDefinition, SeatId } from "../domain/content.js";
-import type { CardInstanceId, InPlayEntityId } from "../domain/identity.js";
-import type {
-  EffectExecContext,
-  EffectPromptContext,
-  EffectPromptMeta,
-} from "../effects/handlers/types.js";
-import type { Task } from "../resolution/progress.js";
-import type { EffectNode, ResolutionFrame, StepResult } from "../resolution/frame.js";
-import type { Position, Action, InPlayEntityRecord, PlayerPrompt } from "../state/model.js";
+import type { CardAction } from "../domain/card-action.js";
+import type { CardHooks, PassiveZone, ScriptSource } from "./hooks.js";
+export type * from "./hooks.js";
+import type { RuleTag, AttackSlotDefinition, CardDefinition, SeatId } from "../domain/content.js";
+import type { CardInstanceId } from "../domain/identity.js";
+import type { EffectPromptMeta } from "../effects/handlers/types.js";
+import type { RuleOps } from "./ops.js";
+import type { PromptBuilder, ScriptSelection, RuleChoice } from "./prompt.js";
+export type { RuleOps, EntityTarget, ZoneMove, ModifierEffect } from "./ops.js";
+export type { PromptBuilder, ScriptSelection, RuleChoice } from "./prompt.js";
+import type { ResolutionFrame, StepResult } from "../resolution/frame.js";
+import type { Position, InPlayEntityRecord } from "../state/model.js";
 
-export type BehaviorParams = Record<string, string | number | boolean>;
-export type BehaviorState = Readonly<Position>;
+export type ScriptParams = Record<string, string | number | boolean>;
+export type ScriptState = Readonly<Position>;
 export type BorrowedSlot = { source: CardInstanceId; slot: string };
 export type ExtraAttack = AttackSlotDefinition & { grant: null; borrowed: BorrowedSlot };
 
-/** Synchronous commands only. The transaction, writable state and frame stay private. */
-export interface BehaviorMutation {
-  draw(seat: SeatId, source: "opening" | "bonus" | "T1" | "effect", count: number): void;
-  discard(cards: CardInstanceId[], cost?: boolean, lost?: boolean, seat?: SeatId): void;
-  attach(ref: string, target: number): void;
-  attachmentEffect(node: Extract<EffectNode, { kind: "attach_discard" | "detach" }>): 0 | 1;
-  discardTop(seat: SeatId, count: number): number;
-  inspectRivalHand(seat?: SeatId): void;
-  putHandCardBottom(seat: SeatId, card: CardInstanceId): void;
-  swapPrizeWithDeckTop(seat: SeatId, slot: number): void;
-  pause(task: Task): void;
-  complete(result: StepResult): void;
-  pushFrame(
-    nodes: EffectNode[],
-    sourceCards: CardInstanceId[],
-    returnTarget: ResolutionFrame["returnTarget"],
-    iterationTarget?: InPlayEntityId,
-    remainingIterationTargets?: InPlayEntityId[],
-  ): void;
-  flip(purpose: string): boolean;
-  healEntity(seat: SeatId, target: InPlayEntityId, amount: number): number;
-  detachAttachment(seat: SeatId, target: InPlayEntityId, index: number, lost?: boolean): void;
-  removeEntity(
-    seat: SeatId,
-    target: InPlayEntityId,
-    destination: "discard" | "hand" | "deck" | "lost_zone",
-  ): { blocked: boolean };
-  countersOn(seat: SeatId, target: InPlayEntityId, count: number): void;
-  setStepState(data: Record<string, unknown>): void;
-}
-export type BehaviorEffectExecContext = Omit<EffectExecContext, "tx" | "s" | "frame"> & {
-  m: BehaviorMutation;
-  s: BehaviorState;
+export interface RuleContext {
+  s: ScriptState;
   frame: Readonly<ResolutionFrame>;
-};
-export interface BehaviorMainContext {
-  s: BehaviorState;
-  m: BehaviorMutation;
   seat: SeatId;
+  ops: RuleOps;
+  answer: RuleChoice | undefined;
+  result(actualCount: number, extra?: Partial<StepResult>): StepResult;
+}
+export interface ScriptPromptContext {
+  s: ScriptState;
+  frame: Readonly<ResolutionFrame>;
+  seat: SeatId;
+  actor: SeatId;
+  prompt: PromptBuilder;
+}
+export interface ScriptMainContext extends ScriptSource {
+  ops: RuleOps;
   afterEffect(): void;
 }
 
-/** Hooks are synchronous; persist progress only via m.setStepState(), never in closures. */
-export interface CardBehavior {
+/** Hooks are synchronous; persist progress only via ops.flow.setStepState(), never in closures. */
+export interface CardScript extends CardHooks {
   readonly id: string;
   /** Lower priorities execute first; ties use the ID's standard lexical order. */
   readonly priority?: number;
-  rewriteCard?(s: BehaviorState, seat: SeatId, def: CardDefinition): CardDefinition;
-  extraAttacks?(s: BehaviorState, entity: InPlayEntityRecord): ExtraAttack[];
+  readonly declarationCheck?: string;
+  didDeclareAttack?(ctx: {
+    s: ScriptState;
+    seat: SeatId;
+    user: InPlayEntityRecord;
+    move: AttackSlotDefinition;
+    declaredId: string;
+    ops: RuleOps;
+  }): "yield" | void;
+  readonly tactic?: "transfer_energy" | "self_knockout" | "attach_energy" | "recover_supporter";
+  readonly borrowable?: boolean;
+  readonly pauses?: boolean;
+  readonly restoresPrizes?: boolean;
+  /** The same printed-card restriction is checked when reconstructing a public exchange. */
+  readonly acceptsCard?: (definition: CardDefinition) => boolean;
+  readonly validateParams?: (params?: ScriptParams) => boolean;
+  rewriteCard?(s: ScriptState, seat: SeatId, def: CardDefinition): CardDefinition;
+  extraAttacks?(s: ScriptState, entity: InPlayEntityRecord): ExtraAttack[];
   resolveBorrowedAttack?(
-    s: BehaviorState,
+    s: ScriptState,
     attackId: string,
     copied: BorrowedSlot,
   ): { declared: AttackSlotDefinition; body: AttackSlotDefinition } | undefined;
-  legalMainActions?(
-    s: BehaviorState,
-    seat: SeatId,
-    ctx: { handPlayLocked: boolean; remainingHP: (e: InPlayEntityRecord) => number },
-  ): Action[];
-  executeMainAction?(ctx: BehaviorMainContext, action: Action): boolean;
-  canAttackAgain?(s: BehaviorState, entity: InPlayEntityRecord): boolean;
+  executeMainAction?(ctx: ScriptMainContext, action: CardAction): boolean;
+  canAttackAgain?(s: ScriptState, entity: InPlayEntityRecord): boolean;
   canExecuteEffect?(
-    s: BehaviorState,
+    s: ScriptState,
     seat: SeatId,
     source: CardInstanceId | undefined,
-    params?: BehaviorParams,
+    params?: ScriptParams,
   ): boolean;
   effectPromptActor?(
-    s: BehaviorState,
+    s: ScriptState,
     frame: Readonly<ResolutionFrame>,
-    params?: BehaviorParams,
+    params?: ScriptParams,
   ): SeatId;
-  effectPrompt?(ctx: EffectPromptContext, params?: BehaviorParams): PlayerPrompt | null;
-  effectExecute?(ctx: BehaviorEffectExecContext, params?: BehaviorParams): "yield" | void;
+  effectPrompt?(ctx: ScriptPromptContext, params?: ScriptParams): ScriptSelection | null;
+  effectExecute?(ctx: RuleContext, params?: ScriptParams): "yield" | void;
   effectProjectPromptMeta?(
-    s: BehaviorState,
+    s: ScriptState,
     frame: Readonly<ResolutionFrame>,
-    prompt: PlayerPrompt,
+    kind: ScriptSelection["kind"],
     seat: SeatId,
-    params?: BehaviorParams,
+    params?: ScriptParams,
   ): EffectPromptMeta | void;
   /** Required for a persisted behavior stepState. Without a validator it is rejected. */
   effectValidateStepState?(
-    s: BehaviorState,
+    s: ScriptState,
     frame: Readonly<ResolutionFrame>,
     data: Record<string, unknown>,
-    params?: BehaviorParams,
+    params?: ScriptParams,
   ): boolean;
 }
 
 /** Runtime capabilities, kept entirely outside JSON match material. */
-export type CardBehaviorSet = ReadonlyMap<string, Readonly<CardBehavior>>;
+export interface CardScriptSet extends ReadonlyMap<string, Readonly<CardScript>> {
+  readonly tagScripts: Readonly<Partial<Record<RuleTag, string>>>;
+  readonly hooks: readonly (keyof CardHooks)[];
+  readonly passiveHooks: Readonly<Record<PassiveZone, readonly (keyof CardHooks)[]>>;
+}
 
 function children(value: object): unknown[] | undefined {
   const array = Array.isArray(value),

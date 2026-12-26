@@ -1,3 +1,4 @@
+import { actionLocked } from "../behaviors/active.js";
 import { other, type ProjectedRole, type SeatId } from "../domain/content.js";
 import {
   type Position,
@@ -22,7 +23,7 @@ import {
   values as modifierValues,
   toolsSuppressed,
 } from "../modifiers/index.js";
-import { has } from "../modifiers/rules.js";
+
 import { projectEffectPromptMeta } from "../effects/handlers/registry.js";
 import { legalActions } from "../legality/queries.js";
 import type { EffectPromptMeta } from "../effects/handlers/types.js";
@@ -103,7 +104,7 @@ function projectPlayer(
   print: Print,
 ) {
   const p = s.players[a];
-  const toolLocked = s.turn > 0 && has(s, s.players[other(a)].active, "block_items_and_tools");
+  const toolLocked = s.turn > 0 && actionLocked(s, a, "tool");
   const itemLocked =
     toolLocked ||
     (s.turn > 0 && modifierValues(s, a, "cannot_play_item", p.active ?? undefined).length > 0);
@@ -153,7 +154,8 @@ function visiblePrompt(s: Position, seat: SeatId | null) {
   } else if (prompt?.zone === "hand" && prompt.filterDesc === "any") {
     const frame = s.stack.at(-1);
     const step = frame?.nodes[frame.stepIndex];
-    if (step?.kind === "pay_discard_cost") prompt = { ...prompt, filterDesc: "discard_cost" };
+    if (step?.kind === "pay_discard_cost" && !step.destination)
+      prompt = { ...prompt, filterDesc: "discard_cost" };
   }
   return prompt;
 }

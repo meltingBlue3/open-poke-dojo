@@ -1,4 +1,5 @@
-import { discardRecoveryActions } from "../choices/discard-recovery.js";
+import { actionLocked } from "../behaviors/active.js";
+import { manualEffect } from "../behaviors/registry.js";
 import {
   canPay,
   meetsRequirements,
@@ -6,7 +7,6 @@ import {
   meetsDeckRequirements,
 } from "./deck-requirements.js";
 import {
-  movableBasicEnergy,
   canEffectAttachEnergy,
   fieldCards,
   discardBenchMatch,
@@ -27,7 +27,7 @@ import {
   attachmentUnits,
   effectiveTools,
 } from "../modifiers/index.js";
-import { available } from "../usage/index.js";
+import { abilityAvailable } from "../usage/index.js";
 import { lostOnLastOpponentTurn } from "../domain/expr.js";
 import {
   costFree,
@@ -37,17 +37,9 @@ import {
   type SeatId,
 } from "../domain/content.js";
 import { canonical, type Action, type Position, type InPlayEntityRecord } from "../state/model.js";
-import {
-  top as topCard,
-  board,
-  definition,
-  ref,
-  pokemon,
-  remainingHP,
-  retreatCost,
-} from "../state/queries.js";
-import { handPlayLocked, moves, boardAbilities, has, rewritten } from "../modifiers/rules.js";
-import { collectBehaviorMainActions } from "../behaviors/registry.js";
+import { top as topCard, board, definition, ref, pokemon, retreatCost } from "../state/queries.js";
+import { handPlayLocked, moves, rewritten } from "../modifiers/rules.js";
+import { collectScriptMainActions } from "../behaviors/actions.js";
 import { trainerLocked } from "../modifiers/rules.js";
 function abilityCard(e: InPlayEntityRecord, attachment?: number) {
   return e.attachments[attachment ?? -1]?.card ?? topCard(e);
@@ -60,7 +52,6 @@ function actionContext(s: Position, seat: SeatId, actions: Action[]) {
     actions,
     p,
     active: p.active!,
-    opponent: s.players[other(seat)],
     hosts: board(p),
     room: p.bench.length < queryEffectiveBenchLimit(s, seat),
   };
@@ -108,16 +99,10 @@ function abilityActions({ s, seat, actions, p, hosts }: Query) {
     )
       actions.push({ kind: "discard_self", target });
     for (const a of queryEffectiveAbilities(s, e)) {
-      if (!available(p, a.powerKind)) continue;
-      if (a.quota === "entity" && p.entityAbilityUsed.includes(e.id + "/" + a.id)) continue;
-      if (typeof a.quota === "object" && p.namedAbilityUsed.includes(a.quota.group)) continue;
+      if (!abilityAvailable(p, e.id, a)) continue;
       const manual = a.activation?.trigger === "manual";
       if (manual && !manualAbilityAvailable(s, seat, e, target, a)) continue;
-      if (
-        manual ||
-        (a.mechanic === "heal" && e.damageCounters) ||
-        (a.mechanic === "search" && p.deck.length)
-      )
+      if (manual || manualEffect(s, seat, e, a, abilityCard(e, a.attachment))?.length)
         actions.push({
           kind: "ability",
           target,
@@ -161,14 +146,10 @@ function manualTargetAvailable(
 ) {
   const p = s.players[seat];
   switch (first?.kind) {
-    case "move_basic_energy":
-      return movableBasicEnergy(s, seat, first.attribute).length > 0;
     case "attach_effect_energy":
       return canEffectAttachEnergy(s, seat, first, topCard(e));
     case "remove_field_card":
       return fieldCards(s, first, seat).length > 0;
-    case "swap_hand_deck_top":
-      return p.hand.length > 0 && p.deck.length > 0;
     case "bench_from_discard":
       return (
         p.bench.length < queryEffectiveBenchLimit(s, seat) &&
@@ -189,8 +170,9 @@ function manualTargetAvailable(
 }
 function handActions(ctx: Query) {
   const { s, seat, actions, p, hosts, room, active } = ctx;
-  const toolBlocked = has(s, s.players[other(seat)].active, "block_items_and_tools");
-  const itemBlocked = toolBlocked || modifierValues(s, seat, "cannot_play_item", active).length > 0;
+  const toolBlocked = actionLocked(s, seat, "tool");
+  const itemBlocked =
+    actionLocked(s, seat, "item") || modifierValues(s, seat, "cannot_play_item", active).length > 0;
   p.hand.forEach((id, i) => {
     if (handPlayLocked(s)) return;
     const card = ref(s, seat, i);
@@ -199,7 +181,7 @@ function handActions(ctx: Query) {
     if (itemBlocked && matchesFilter(d, "item", s.config.rules.toolsAreItems)) return;
     if (d.setup === "optional" || d.setup === "ban") return;
     if (d.asPokemon || canBenchBasic(d)) {
-      if (room) actions.push({ kind: "play", card });
+      if (room && !actionLocked(s, seat, "basic")) actions.push({ kind: "play", card });
       return;
     }
     const tool = d.category === "trainer" && d.subtype === "pokemon_tool";
@@ -237,21 +219,22 @@ function ordinaryHandActions(
     });
 }
 type Trainer = Extract<CardDefinition, { category: "trainer" }>;
-function stadiumAction({ s, seat, actions, p, active, opponent }: Query, d: Trainer, card: string) {
+function stadiumAction({ s, seat, actions, p, active }: Query, d: Trainer, card: string) {
   if (
-    !queryEffectiveAbilities(s, opponent.active!).some((a) => a.mechanic === "stadium_lock") &&
+    !actionLocked(s, seat, "stadium") &&
     !p.stadiumPlayed &&
     !modifierValues(s, seat, "cannot_play_stadium", active).length &&
     (!s.stadium || definition(s, s.stadium.card).name !== d.name)
   )
     actions.push({ kind: "stadium", card });
 }
-function trainerActions({ s, seat, actions, p, opponent }: Query, d: Trainer, i: number) {
+function trainerActions({ s, seat, actions, p }: Query, d: Trainer, i: number) {
   const id = p.hand[i]!,
     card = ref(s, seat, i);
   if (
     d.subtype !== "item" &&
     (d.subtype !== "supporter" ||
+      actionLocked(s, seat, "supporter") ||
       p.supporterUsed ||
       (s.turn === 1 && !s.config.rules.firstTurn?.supporter))
   )
@@ -259,8 +242,6 @@ function trainerActions({ s, seat, actions, p, opponent }: Query, d: Trainer, i:
   const sources = d.pairPlayCount ?? 1,
     remaining = p.hand.length - sources;
   // Paired checks need an explicit ruling on the number of checks and disposal.
-  if (!opponent.hand.length && d.effect.some((n) => n.kind === "borrow" && n.from === "rival_hand"))
-    return;
   if ((s.config.rules.trainerCheck || trainerLocked(s)) && sources > 1) return;
   if (!meetsRequirements(s, seat, d, remaining, id)) return;
   if (!canPay(s, seat, d.effect, remaining, id)) return;
@@ -321,14 +302,7 @@ function evolveActions(
     });
 }
 function attackAndRetreat({ s, seat, actions, p, active }: Query) {
-  actions.push(
-    ...collectBehaviorMainActions(
-      s,
-      seat,
-      { handPlayLocked: handPlayLocked(s), remainingHP: (e) => remainingHP(s, e) },
-      boardAbilities(s, seat),
-    ),
-  );
+  actions.push(...collectScriptMainActions(s, seat));
   const lock = queryAttackRestrictions(s, active),
     condition = active.conditions.exclusive;
   const immobilized = condition?.kind === "sleep" || condition?.kind === "paralysis";
@@ -369,7 +343,7 @@ export function legalActions(
     s.window !== "M"
   )
     return [];
-  const actions: Action[] = [{ kind: "pass" }, ...discardRecoveryActions(s, seat)];
+  const actions: Action[] = [{ kind: "pass" }];
   const ctx = actionContext(s, seat, actions);
   stadiumAndAssembly(ctx);
   abilityActions(ctx);

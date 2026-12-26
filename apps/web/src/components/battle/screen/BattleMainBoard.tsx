@@ -102,7 +102,7 @@ export function BattleMainBoard({
         legalActions={ui.legalActions}
         isMyTurn={isMyTurn}
         retreatActions={ui.retreatActions}
-        embraceActions={ui.embraceActions}
+        scriptActions={ui.scriptActions}
         transferSourceSlot={ui.transferSourceSlot}
         transferTargetSlot={ui.transferTargetSlot}
         transferHoverSlot={ui.transferHoverSlot}

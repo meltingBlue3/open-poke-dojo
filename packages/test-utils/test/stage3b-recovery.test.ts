@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { it } from "vitest";
 import { challenge, finish, cold } from "./scenarios.js";
 it("M17 Consecutive_attack", () => {
@@ -120,7 +121,14 @@ it("M02 pair shares a root", () => {
   expect(s.staging.map((x) => x.frameId)).toEqual([s.stack[0]?.frameId, s.stack[0]?.frameId]);
 });
 it("M03 returned physical card receives new entity identity", () => {
-  let s = start([209, 209, 209, 30016], [209], [1], [], [], [{ kind: "return_bench" }]);
+  let s = start(
+    [209, 209, 209, 30016],
+    [209],
+    [1],
+    [],
+    [],
+    [{ kind: "behavior", id: "verify.return_bench" }],
+  );
   const old = s.players.A.bench[0]!;
   s = cold(use(s));
   s = cold(
@@ -133,7 +141,9 @@ it("M03 returned physical card receives new entity identity", () => {
   expect(s.players.A.bench[0]!.id).not.toBe(old.id);
 });
 it("M04 candy devolution recovers physical basic", () => {
-  const s = cycle(start([30006, 30008, 212], [209, 30016], [], [], [], [{ kind: "devolve" }]));
+  const s = cycle(
+    start([30006, 30008, 212], [209, 30016], [], [], [], [{ kind: "behavior", id: "devolve" }]),
+  );
   const done = cold(
     use(
       pass(
@@ -192,7 +202,18 @@ it("M09 personal turns survive queued turn", () => {
   expect(s.players.A.personalTurns).toBe(2);
 });
 it("M10 reveal does not take swapped prize", () => {
-  const s = cold(use(start([209, 30016], [209], [], [], [], [{ kind: "prize_swap", i: 1, j: 0 }])));
+  const s = cold(
+    use(
+      start(
+        [209, 30016],
+        [209],
+        [],
+        [],
+        [],
+        [{ kind: "behavior", id: "verify.prize_swap", params: { i: 1, j: 0 } }],
+      ),
+    ),
+  );
   expect(s.players.A.prizes[0]?.card).toBe("A:8");
   expect(s.players.A.prizes.every((x) => x.card)).toBe(true);
 });
@@ -215,26 +236,32 @@ it("M13 lethal A4 waits for A5", () => {
 it("M14 lost response with stale and conflicting retries", () => {
   const s = challenge(13),
     a = command(s, "A", { kind: "rps", sign: "paper" }),
-    done = cold(advanceMatch(s, a).state);
-  expect(advanceMatch(done, a).status).toBe("idempotent_replay");
+    done = cold(advanceMatch(s, a, DEFAULT_RULE_SCRIPTS).state);
+  expect(advanceMatch(done, a, DEFAULT_RULE_SCRIPTS).status).toBe("idempotent_replay");
   expect(
-    advanceMatch(done, {
-      ...command(s, "A", { kind: "rps", sign: "rock" }),
-      commandId: a.commandId,
-    }).status,
+    advanceMatch(
+      done,
+      {
+        ...command(s, "A", { kind: "rps", sign: "rock" }),
+        commandId: a.commandId,
+      },
+      DEFAULT_RULE_SCRIPTS,
+    ).status,
   ).toBe("command_id_conflict");
-  expect(advanceMatch(done, { ...a, commandId: "new" }).status).toBe("rejected");
+  expect(advanceMatch(done, { ...a, commandId: "new" }, DEFAULT_RULE_SCRIPTS).status).toBe(
+    "rejected",
+  );
 });
 it("M15 duplicate with conserved length fails", () => {
   const s = cold(paid());
   s.players.A.hand[0] = s.staging[0]!.card;
-  expect(restoreMatch(s, s.config).status).toBe("invalid");
+  expect(restoreMatch(s, s.config, DEFAULT_RULE_SCRIPTS).status).toBe("invalid");
 });
 it("M16 altered RNG purpose or manifest fails", () => {
   const s = cold(challenge(3));
   const c = clone(s.config);
   c.content.version += "x";
-  expect(restoreMatch(s, c).status).toBe("invalid");
+  expect(restoreMatch(s, c, DEFAULT_RULE_SCRIPTS).status).toBe("invalid");
   s.random.records.at(-1)!.purpose = "burn";
-  expect(restoreMatch(s, s.config).status).toBe("invalid");
+  expect(restoreMatch(s, s.config, DEFAULT_RULE_SCRIPTS).status).toBe("invalid");
 });

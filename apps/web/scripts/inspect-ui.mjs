@@ -31,6 +31,7 @@ const SUPPORTED_ROUTES = new Set([
   "onboard",
   "home",
   "play",
+  "battle",
   "decks",
   "builder",
   "gallery",
@@ -43,7 +44,9 @@ function printUsage() {
   pnpm --filter @open-poke-dojo/web inspect:ui -- <route> [options]
 
 Routes:
-  login | onboard | home | play | decks | builder | gallery | friends | profile
+  login | onboard | home | play | battle | decks | builder | gallery | friends | profile
+
+  battle replays the field and discard action scenarios (supports --viewports, --name and --out).
 
 Options:
   --click <selector>     Click selector before capture (repeatable; supports testid:<id>)
@@ -284,7 +287,7 @@ async function startServices() {
 }
 
 async function loadPresetDecks() {
-  const mod = await import("@open-poke-dojo/cards/verification");
+  const mod = await import("@open-poke-dojo/test-utils/verification");
   return mod.PRESET_DECKS.slice(0, 2).map((d) => ({
     name: d.name,
     format: d.format,
@@ -381,6 +384,35 @@ async function settleFrame(page) {
   await page.waitForTimeout(150);
 }
 
+// Reuse the same seeded real matches and interaction assertions as the browser suite.
+async function inspectBattle(opts, prefix) {
+  if (opts.clicks.length || opts.waits.length || opts.baseUrl || !opts.seed || opts.fullPage)
+    throw Error("Battle inspection uses the seeded interaction sequence and viewport captures.");
+  const require = createRequire(path.join(WEB_DIR, "package.json"));
+  const cli = require.resolve("@playwright/test/cli");
+  const args = [
+    cli,
+    "test",
+    "app.spec.ts",
+    "m51b2-recovery.spec.ts",
+    "--grep",
+    "Gardevoir ex: Embrace and counters|discard inspector exposes",
+    ...opts.viewports.map((key) => "--project=" + VIEWPORTS[key].label),
+  ];
+  const result = await new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, args, {
+      cwd: WEB_DIR,
+      stdio: "inherit",
+      windowsHide: true,
+      env: { ...process.env, OPD_BATTLE_CAPTURE: path.resolve(opts.outDir, prefix) },
+    });
+    child.once("error", reject);
+    child.once("exit", resolve);
+  });
+  if (result !== 0) throw Error("Battle inspection failed");
+  console.log("Battle screenshots saved in " + opts.outDir);
+}
+
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) {
@@ -399,6 +431,7 @@ async function main() {
 
   fs.mkdirSync(opts.outDir, { recursive: true });
   const prefix = opts.name || opts.route;
+  if (opts.route === "battle") return inspectBattle(opts, prefix);
   const seedDecks = opts.seed ? await loadPresetDecks() : [];
 
   let services = null;

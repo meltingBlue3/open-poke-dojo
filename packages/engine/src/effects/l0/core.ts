@@ -1,3 +1,4 @@
+import { boardAbilities } from "../../modifiers/rules.js";
 import { digest } from "../../state/evidence.js";
 import { other, type SeatId } from "../../domain/content.js";
 import { ENGINE_VERSION, type CardInstanceId, type InPlayEntityId } from "../../domain/identity.js";
@@ -16,7 +17,9 @@ import {
 import type { EffectNode, ResolutionFrame, StepResult } from "../../resolution/frame.js";
 import { top } from "../../state/queries.js";
 import { turnUsage } from "../../usage/index.js";
-import { field, actor } from "../../modifiers/rules.js";
+import { collectActiveScripts } from "../../behaviors/active.js";
+import { readView } from "../../behaviors/view.js";
+import { Unresolved, actor } from "../../modifiers/rules.js";
 import type { Task, CoinFlipGroup, CoinFlipRound } from "../../resolution/progress.js";
 import { taskPrompt } from "../../choices/task.js";
 
@@ -251,6 +254,17 @@ export function roll(tx: EngineTx, purpose: string, size?: number) {
   return record.result;
 }
 
+function resolveFlip(s: Position, purpose: string, value: boolean) {
+  let replacement: boolean | undefined;
+  for (const { source, script } of collectActiveScripts(s, "wouldFlipCoin")) {
+    const next = script.wouldFlipCoin!(
+      readView({ ...source, purpose, value: replacement ?? value }),
+    );
+    if (next !== undefined) replacement = next;
+  }
+  return replacement;
+}
+
 export function flip(tx: EngineTx, purpose: string) {
   const s = tx.s;
   const designated = s.window !== "C" ? s.progress.designated : undefined;
@@ -258,13 +272,15 @@ export function flip(tx: EngineTx, purpose: string) {
   const cursor = designated === undefined ? s.random.cursor : null;
   const raw = designated ?? roll(tx, purpose);
   const forced = forceTails(tx),
-    adopted = forced ? false : raw;
+    replacement = forced ? undefined : resolveFlip(s, purpose, raw),
+    adopted = forced ? false : (replacement ?? raw);
   if (purpose === "trainer-check" || purpose === "confusion")
     emit(tx, {
       type: "coinDecision",
       purpose,
       cursor,
       forced,
+      ...(replacement === undefined ? {} : { replacement }),
       adopted,
     });
   return adopted;
@@ -305,7 +321,10 @@ export function beginCoins(
 export function coins(tx: EngineTx, reroll = false) {
   const s = tx.s,
     g = s.progress.pendingCoin!;
-  const eligible = g.source === "attack" && !s.progress.rerolled && field(s, s.current, "reroll");
+  const eligible =
+    g.source === "attack" &&
+    !s.progress.rerolled &&
+    boardAbilities(s, s.current).some((a) => a.script && s.behaviors?.get(a.script)?.mayReroll);
   if (reroll) {
     s.progress.rerolled = true;
     g.rounds[0]!.invalidated = true;
@@ -319,6 +338,7 @@ export function coins(tx: EngineTx, reroll = false) {
   }
   const round = g.rounds[g.activeRoundIndex]!;
   while (g.untilTails ? round.flips.at(-1)?.adopted !== false : round.flips.length < g.count) {
+    if (round.flips.length >= 10000) throw new Unresolved("coin group did not terminate");
     appendGroupFlip(tx, g, round);
     if (!g.rerollPrompted && round.flips.length === g.offerAfter && eligible) break;
   }
@@ -345,10 +365,13 @@ function appendGroupFlip(tx: EngineTx, g: CoinFlipGroup, round: CoinFlipRound) {
   const cursor = designated ? null : s.random.cursor,
     raw = designated ? null : roll(tx, "group:" + g.groupId);
   const forced = forceTails(tx);
+  const value = g.forcedOutcome ?? raw ?? g.designation!;
+  const replacement = forced ? undefined : resolveFlip(s, "group:" + g.groupId, value);
   round.flips.push({
     cursor,
     raw,
-    adopted: forced ? false : (g.forcedOutcome ?? raw ?? g.designation!),
+    adopted: forced ? false : (replacement ?? value),
+    ...(replacement === undefined ? {} : { replacement }),
     ...(forced ? { forced: true } : {}),
   });
 }

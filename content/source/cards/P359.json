@@ -35,8 +35,10 @@
             "name": "漩涡灾祸",
             "cost": [7],
             "damage": 10,
-            "benchDamage": 10,
-            "benchDamageAll": true
+            "targets": {
+              "benchDamage": 10,
+              "all": true
+            }
           },
           {
             "id": "E0324",

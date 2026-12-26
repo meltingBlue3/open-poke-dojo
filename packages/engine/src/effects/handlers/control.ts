@@ -10,14 +10,13 @@ import {
 } from "../../choices/filters.js";
 import { availableChoiceBranches } from "../../choices/branch-availability.js";
 import { board } from "../../state/queries.js";
-import { has } from "../../modifiers/rules.js";
 import {
   defineHandler,
   type NodeOf,
   type EffectExecContext,
   type EffectPromptContext,
 } from "./types.js";
-import { indices, owner, completeHandler } from "./shared.js";
+import { indices, owner } from "./shared.js";
 
 export function branch(tx: EngineTx) {
   const f = tx.s.stack.at(-1)!,
@@ -26,15 +25,25 @@ export function branch(tx: EngineTx) {
   const heads = tx.s.progress.pendingCoin!.rounds.at(-1)!.flips[0]!.adopted;
   flowOps.pushFrame(tx, heads ? n.heads : n.tails, f.sourceCards, "parent", f.iterationTarget);
 }
-function executeSequence({ child }: EffectExecContext, n: NodeOf<"sequence" | "batch">) {
-  child(n.nodes, n.iterationTarget, n.remainingIterationTargets);
+function executeSequence({ s, seat, child }: EffectExecContext, n: NodeOf<"sequence">) {
+  if (n.forEach) {
+    child(
+      board(s.players[owner(seat, n.forEach)]).map((host) => ({
+        kind: "sequence",
+        nodes: n.nodes,
+        iterationTarget: host.id,
+      })),
+    );
+  } else if (n.repeat) {
+    child(Array.from({ length: n.repeat }, () => ({ kind: "sequence", nodes: n.nodes })));
+  } else child(n.nodes, n.iterationTarget, n.remainingIterationTargets);
 }
 function hasNoFieldTarget({ s, seat, frame }: EffectPromptContext, n: NodeOf<"optional">) {
   if (n.nodes.length !== 1) return false;
   const first = n.nodes[0];
   switch (first?.kind) {
-    case "discard_opponent_energy":
-      return !opponentEnergyIndices(s, seat, first).length;
+    case "discard_attached_energy":
+      return first.target === "opponent_active" && !opponentEnergyIndices(s, seat, first).length;
     case "remove_field_card":
       return !fieldCards(s, first, seat).length;
     case "return_pokemon":
@@ -45,8 +54,15 @@ function hasNoFieldTarget({ s, seat, frame }: EffectPromptContext, n: NodeOf<"op
       return false;
   }
 }
+function noBenchSpaceToInspect({ s, seat }: EffectPromptContext, n: NodeOf<"optional">) {
+  const first = n.nodes[0];
+  if (first?.kind !== "inspect_hand" || first.destination !== "bench") return false;
+  const opponent = other(seat),
+    p = s.players[opponent];
+  return !p.hand.length || p.bench.length >= queryEffectiveBenchLimit(s, opponent);
+}
 function optionalReason(n: NodeOf<"optional">) {
-  return n.nodes.some((x) => x.kind === "bench_opponent_hand_basics")
+  return n.nodes.some((x) => x.kind === "inspect_hand" && x.destination === "bench")
     ? { reason: "optional_inspect_bench" }
     : n.nodes.some((x) => x.kind === "attach_deck_energy")
       ? { reason: "optional_energy" }
@@ -59,14 +75,19 @@ function optionalReason(n: NodeOf<"optional">) {
         ? { reason: "optional_stadium_discard" }
         : n.nodes.some((x) => x.kind === "search_deck")
           ? { reason: "optional_search" }
-          : n.nodes.some((x) => x.kind === "shuffle_source")
+          : n.nodes.some((x) => x.kind === "return_pokemon" && x.destination === "deck")
             ? { reason: "optional_shuffle_source" }
             : {};
 }
 function executeOptional(
   { tx, prompt, answer: d, result, child }: EffectExecContext,
-  n: NodeOf<"optional" | "choose_one">,
+  n: NodeOf<"optional" | "choose">,
 ) {
+  if (n.kind === "choose" && n.orderAll) {
+    if (d?.kind !== "choose_order") throw Error("order required");
+    child(d.order.map((i) => ({ kind: "sequence", nodes: n.branches[i]! })));
+    return;
+  }
   if (!prompt && (n.kind === "optional" || n.onlyAvailable)) {
     flowOps.complete(tx, result(0));
     return;
@@ -79,7 +100,6 @@ function executeOptional(
 
 export const controlHandlers = Object.freeze([
   defineHandler("sequence", { execute: executeSequence }),
-  defineHandler("batch", { execute: executeSequence }),
   defineHandler("conditional", {
     execute({ s, seat, child }, n) {
       const p = s.players[seat];
@@ -98,22 +118,6 @@ export const controlHandlers = Object.freeze([
       );
     },
   }),
-  defineHandler("repeat", {
-    execute({ child }, n) {
-      child(Array.from({ length: n.count }, () => ({ kind: "sequence", nodes: n.nodes })));
-    },
-  }),
-  defineHandler("for_each", {
-    execute({ s, seat, child }, n) {
-      child(
-        board(s.players[owner(seat, n.side)]).map((e) => ({
-          kind: "sequence",
-          nodes: n.nodes,
-          iterationTarget: e.id,
-        })),
-      );
-    },
-  }),
   defineHandler("random_branch", {
     execute({ tx }) {
       flowOps.beginCoins(tx, { kind: "coins", count: 1 });
@@ -126,12 +130,7 @@ export const controlHandlers = Object.freeze([
       const { s, seat, base } = ctx;
       const p = s.players[seat];
       if (hasNoFieldTarget(ctx, n)) return null;
-      if (
-        n.nodes[0]?.kind === "bench_opponent_hand_basics" &&
-        (!s.players[other(seat)].hand.length ||
-          s.players[other(seat)].bench.length >= queryEffectiveBenchLimit(s, other(seat)))
-      )
-        return null;
+      if (noBenchSpaceToInspect(ctx, n)) return null;
       if (n.usageGroup) {
         if (p.namedAbilityUsed.includes(n.usageGroup)) return null;
         const first = n.nodes[0];
@@ -143,7 +142,14 @@ export const controlHandlers = Object.freeze([
               p.hand.length >= first.count.untilHand))
         )
           return null;
-        if (first?.kind === "discard_hand" && !p.hand.length && !p.deck.length) return null;
+        if (
+          first?.kind === "move_hand" &&
+          first.count === "all" &&
+          first.destination === "discard" &&
+          !p.hand.length &&
+          !p.deck.length
+        )
+          return null;
         return {
           ...base,
           kind: "choose_option",
@@ -160,8 +166,15 @@ export const controlHandlers = Object.freeze([
     },
     execute: executeOptional,
   }),
-  defineHandler("choose_one", {
+  defineHandler("choose", {
     prompt({ s, seat, frame, base }, n) {
+      if (n.orderAll)
+        return {
+          ...base,
+          kind: "choose_order",
+          max: n.branches.length,
+          options: indices(n.branches.length),
+        };
       const options = availableChoiceBranches(s, seat, n, frame.sourceCards[0]);
       if (!options.length) return null;
       return {
@@ -178,29 +191,6 @@ export const controlHandlers = Object.freeze([
     },
     execute: executeOptional,
   }),
-  defineHandler("choose_order", {
-    prompt({ base }, n) {
-      return {
-        ...base,
-        kind: "choose_order",
-        max: n.branches.length,
-        options: indices(n.branches.length),
-      };
-    },
-    execute({ answer: d, child }, n) {
-      if (d?.kind !== "choose_order") throw Error("order required");
-      child(d.order.map((i) => ({ kind: "sequence", nodes: n.branches[i]! })));
-    },
-  }),
-  defineHandler("pause", {
-    execute({ tx, s, result }) {
-      flowOps.complete(tx, result(1));
-      if (s.config.rules.granular) {
-        flowOps.pause(tx, { kind: "effect" });
-        return "yield";
-      }
-    },
-  }),
   defineHandler("coins", {
     execute({ tx, result }, n) {
       flowOps.beginCoins(tx, n);
@@ -208,9 +198,6 @@ export const controlHandlers = Object.freeze([
       flowOps.complete(tx, result(1));
     },
   }),
-  completeHandler("end_requirement", ({ tx, s, seat }, n) =>
-    flowOps.requireEnd(tx, !!s.progress.borrowed || !has(s, s.players[seat].active, n.match)),
-  ),
   defineHandler("additional_discard", {
     prompt({ s, frame: f, seat, base }, n) {
       const p = s.players[seat];

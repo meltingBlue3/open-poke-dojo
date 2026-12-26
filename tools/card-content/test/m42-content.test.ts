@@ -1,5 +1,6 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
-import { findBehaviorResolutionErrors, type CardDefinition } from "@open-poke-dojo/engine";
+import { findScriptResolutionErrors, type CardDefinition } from "@open-poke-dojo/engine";
 import { auditContentBundle } from "@open-poke-dojo/rule-audit";
 import { fixedDamageAttack } from "../src/card-templates.js";
 import { format, packageM41 as release, profile } from "./m41-fixture.js";
@@ -48,7 +49,7 @@ test.each([
 });
 
 test("M4.2: the two new lines have no external behavior or new builtin dependency", () => {
-  expect(findBehaviorResolutionErrors(profile.content)).toEqual([]);
+  expect(findScriptResolutionErrors(profile.content, undefined, DEFAULT_RULE_SCRIPTS)).toEqual([]);
   expect(auditContentBundle(profile.content, profile.catalog, [], profile.rules)).toEqual({
     ok: true,
     errors: [],
@@ -56,7 +57,7 @@ test("M4.2: the two new lines have no external behavior or new builtin dependenc
   });
   for (const [, gameplay] of prints) {
     const d = mon(gameplay);
-    expect(d.abilities.every((a) => !a.behavior)).toBe(true);
+    expect(d.abilities.every((a) => !a.script)).toBe(true);
     expect(JSON.stringify(d)).not.toContain('"kind":"behavior"');
   }
 });

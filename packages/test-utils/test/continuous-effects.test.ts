@@ -1,3 +1,4 @@
+import { rulesPosition } from "@open-poke-dojo/rules";
 import { expect, it } from "vitest";
 import { buildBattleViewEnvelope } from "@open-poke-dojo/protocol";
 import {
@@ -44,14 +45,14 @@ it("conditional energy uses current roles and the current form, with suppression
     },
   };
   const one = attach(opening(c), 30002);
-  expect(energyUnits(one, active(one))).toEqual(rainbow.units);
+  expect(energyUnits(rulesPosition(one), active(one))).toEqual(rainbow.units);
   const two = cold(attach(cycle(one), 30002));
-  expect(energyUnits(two, active(two))).toEqual([[11], [11]]);
+  expect(energyUnits(rulesPosition(two), active(two))).toEqual([[11], [11]]);
   const before = attach(cycle(evolve(two, 30007)), 30001);
-  expect(energyUnits(before, active(before))).toEqual([[11], [11], [11]]);
+  expect(energyUnits(rulesPosition(before), active(before))).toEqual([[11], [11], [11]]);
   const after = cold(evolve(before, 212));
   const units = [[11], [11], [2, 5], [2, 5]];
-  expect(energyUnits(after, active(after))).toEqual(units);
+  expect(energyUnits(rulesPosition(after), active(after))).toEqual(units);
   const view = buildBattleViewEnvelope(
     after,
     { role: "spectator" },
@@ -60,7 +61,7 @@ it("conditional energy uses current roles and the current form, with suppression
   ).view;
   expect(view.players.A.active).toMatchObject({ energyUnits: units });
   const end = cold(stadium(after, 9632));
-  expect(energyUnits(end, active(end))).toEqual([[11], [11], [11]]);
+  expect(energyUnits(rulesPosition(end), active(end))).toEqual([[11], [11], [11]]);
 });
 
 it("suppression switches off both players' tool text without detaching or freeing slots", () => {
@@ -87,11 +88,13 @@ it("suppression switches off both players' tool text without detaching or freein
       });
       const e = active(s, a);
       expect(e.attachments).toHaveLength(1);
-      expect(queryEffectiveMaxHP(s, e)).toBe(s === muted ? 220 : 260);
-      expect(attacks(s, e).some((x) => x.grant)).toBe(s !== muted);
-      expect(queryEffectiveAbilities(s, e).some((x) => x.attachment === 0)).toBe(s !== muted);
+      expect(queryEffectiveMaxHP(rulesPosition(s), e)).toBe(s === muted ? 220 : 260);
+      expect(attacks(rulesPosition(s), e).some((x) => x.grant)).toBe(s !== muted);
+      expect(queryEffectiveAbilities(rulesPosition(s), e).some((x) => x.attachment === 0)).toBe(
+        s !== muted,
+      );
     }
-    expect(queryAttackDamageModifiers(s, active(s), active(s, "B")).attacker).toBe(
+    expect(queryAttackDamageModifiers(rulesPosition(s), active(s), active(s, "B")).attacker).toBe(
       s === muted ? 0 : 30,
     );
     expect(actions(s).some((x) => x.kind === "tool")).toBe(false);
@@ -99,7 +102,12 @@ it("suppression switches off both players' tool text without detaching or freein
 });
 
 it("free basic retreat follows an effective friendly ability and disappears on loss of source", () => {
-  const c = config([30006, 30007, 209, 30016], [209], [], [{ kind: "return_bench" }]);
+  const c = config(
+    [30006, 30007, 209, 30016],
+    [209],
+    [],
+    [{ kind: "behavior", id: "verify.return_bench" }],
+  );
   const source = lookup(c.content, 209);
   if (source.category !== "pokemon") throw Error("test source");
   source.abilities = [
@@ -114,9 +122,9 @@ it("free basic retreat follows an effective friendly ability and disappears on l
   const before = opening(c, [2]);
   expect(actions(before)).toContainEqual({ kind: "retreat", bench: 0, discard: [] });
   const evolved = evolve(cycle(before), 30007);
-  expect(queryEffectiveRetreat(evolved, active(evolved))).toBe(1);
+  expect(queryEffectiveRetreat(rulesPosition(evolved), active(evolved))).toBe(1);
   const after = cold(use(before));
-  expect(queryEffectiveRetreat(after, active(after))).toBe(1);
+  expect(queryEffectiveRetreat(rulesPosition(after), active(after))).toBe(1);
 });
 
 it("a seat-level Item ban covers Candy and alternate forms but leaves other subtypes playable", () => {

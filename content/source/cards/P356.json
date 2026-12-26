@@ -49,7 +49,8 @@
                   "count": 5
                 },
                 {
-                  "kind": "knock_out_source"
+                  "kind": "behavior",
+                  "id": "knockout.source"
                 }
               ]
             }

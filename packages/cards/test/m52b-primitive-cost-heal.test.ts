@@ -22,10 +22,13 @@ test("predicate cost can precede unrestricted cost, but restricted overlaps requ
     return validCosts(effect);
   };
   expect(effectNode.parse(cost)).toEqual(cost);
-  expect(effectNode.parse({ ...cost, kind: "pay_lost_zone_cost" })).toEqual({
-    ...cost,
-    kind: "pay_lost_zone_cost",
-  });
+  expect(effectNode.parse({ ...cost, kind: "pay_discard_cost", destination: "lost_zone" })).toEqual(
+    {
+      ...cost,
+      kind: "pay_discard_cost",
+      destination: "lost_zone",
+    },
+  );
   expect(effectNode.safeParse({ ...cost, filter: "energy" }).success).toBe(false);
   expect(check([cost, unrestricted])).toBe(true);
   expect(check([unrestricted, cost])).toBe(false);

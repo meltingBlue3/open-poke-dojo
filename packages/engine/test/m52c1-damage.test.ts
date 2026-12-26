@@ -1,3 +1,4 @@
+import { rulesPosition, DEFAULT_RULE_SCRIPTS } from "../../rules/src/behaviors/index.js";
 import { stateDigest } from "../src/state/evidence.js";
 import { expect, test } from "vitest";
 import {
@@ -51,7 +52,7 @@ const defs: CardDefinition[] = [
       move("hit"),
       move("wound", { damage: 180 }),
       move("lethal", { damage: 250 }),
-      move("bench", { damageTarget: "opponent_bench" }),
+      move("bench", { targets: { zone: "opponent_bench" } }),
       move("counters", {
         damage: 0,
         a5Effect: [
@@ -120,19 +121,23 @@ const defs: CardDefinition[] = [
   {
     ...id("gas"),
     ...basic,
-    abilities: [{ id: "gas" as AbilitySlotId, name: "gas", rule: "gas" }],
+    abilities: [{ id: "gas" as AbilitySlotId, name: "gas", script: "gas" }],
     attacks: [move("hit")],
   },
   { ...id("wrongType"), ...basic, attribute: 1, attacks: [move("hit")] },
 ];
 const deck = (opening: number[]) => [...opening, ...Array<number>(60 - opening.length).fill(5)];
 function act(s: MatchState, action: Action) {
-  const r = advanceMatch(s, {
-    actorSeat: s.current,
-    commandId: "v" + s.commitVersion,
-    expectedCommitVersion: s.commitVersion,
-    payload: { type: "action", action },
-  });
+  const r = advanceMatch(
+    s,
+    {
+      actorSeat: s.current,
+      commandId: "v" + s.commitVersion,
+      expectedCommitVersion: s.commitVersion,
+      payload: { type: "action", action },
+    },
+    DEFAULT_RULE_SCRIPTS,
+  );
   if (r.status !== "candidate") throw Error(r.status);
   return r.state;
 }
@@ -140,12 +145,16 @@ function answer(s: MatchState, decision: Decision) {
   if (s.next.type !== "decision") throw Error("no prompt");
   const group = s.next.group;
   const seat = group.prompts.find((p) => !group.sealed[p.seat])!.seat;
-  const r = advanceMatch(s, {
-    actorSeat: seat,
-    commandId: "v" + s.commitVersion,
-    expectedPromptGeneration: s.observerPromptSeq[seat],
-    payload: { type: "decision", decision },
-  });
+  const r = advanceMatch(
+    s,
+    {
+      actorSeat: seat,
+      commandId: "v" + s.commitVersion,
+      expectedPromptGeneration: s.observerPromptSeq[seat],
+      payload: { type: "decision", decision },
+    },
+    DEFAULT_RULE_SCRIPTS,
+  );
   if (r.status !== "candidate") throw Error(r.status);
   return r.state;
 }
@@ -171,7 +180,7 @@ function open(target = 2, attacker = 1, bench = 3) {
     decks: { A: deck([attacker, bench, 5, 5]), B: deck([target, 3, 4, 4, 6, 8, 5]) },
     random: { version: "scripted-tape-v1", tape: [true, permutation, permutation] },
   };
-  let s = createMatch(cfg).state;
+  let s = createMatch(cfg, DEFAULT_RULE_SCRIPTS).state;
   s = answer(s, { kind: "order", choice: "first" });
   for (const seat of ["A", "B"] as const) {
     const refs = handRefs(s, seat);
@@ -188,16 +197,18 @@ function attach(s: MatchState, print: number, target = 0) {
   return act(s, { kind: "attach", card: ref(s, print), target });
 }
 function recover(s: MatchState) {
-  expect(checkInvariants(s)).toEqual([]);
-  expect(restoreMatch(JSON.parse(JSON.stringify(s)), s.config).status).toBe("restored");
-  expect(replayMatch(s.config, s.inputs, s).status).toBe("verified");
+  expect(checkInvariants(s, DEFAULT_RULE_SCRIPTS)).toEqual([]);
+  expect(restoreMatch(JSON.parse(JSON.stringify(s)), s.config, DEFAULT_RULE_SCRIPTS).status).toBe(
+    "restored",
+  );
+  expect(replayMatch(s.config, s.inputs, s, DEFAULT_RULE_SCRIPTS).status).toBe("verified");
   for (const viewer of [
     { role: "player", seat: "A" },
     { role: "player", seat: "B" },
     { role: "spectator" },
     { role: "public_replay" },
   ] as const) {
-    const view = readMatch(s, viewer);
+    const view = readMatch(s, viewer, DEFAULT_RULE_SCRIPTS);
     if (view.role === "verifier") throw Error("unexpected verifier");
     expect(
       Object.keys(s.instances).some((id) => JSON.stringify(view).includes(JSON.stringify(id))),
@@ -240,13 +251,13 @@ test("multiple special Energy and tool responses are ordered and replayable", ()
 });
 test("dynamic metallic skin HP follows effective energy and opposing gas", () => {
   let s = open(7);
-  expect(queryEffectiveMaxHP(s, s.players.B.active!)).toBe(170);
+  expect(queryEffectiveMaxHP(rulesPosition(s), s.players.B.active!)).toBe(170);
   s = attach(s, 5);
-  expect(queryEffectiveMaxHP(s, s.players.B.active!)).toBe(190);
+  expect(queryEffectiveMaxHP(rulesPosition(s), s.players.B.active!)).toBe(190);
   recover(s);
   let gas = open(7, 9);
   gas = attach(gas, 5);
-  expect(queryEffectiveMaxHP(gas, gas.players.B.active!)).toBe(170);
+  expect(queryEffectiveMaxHP(rulesPosition(gas), gas.players.B.active!)).toBe(170);
   recover(gas);
 });
 test("retaliation is recorded as counters in A6 even on a lethal attack", () => {
@@ -281,7 +292,7 @@ test("gas switches off metallic skin immediately and the checkpoint resolves the
   let s = act(attach(open(7, 1, 9), 5), { kind: "pass" });
   s = act(s, { kind: "attack", attack: "wound" });
   expect(s.players.B.active?.damageCounters).toBe(18);
-  expect(queryEffectiveMaxHP(s, s.players.B.active!)).toBe(190);
+  expect(queryEffectiveMaxHP(rulesPosition(s), s.players.B.active!)).toBe(190);
   s = act(s, { kind: "pass" });
   s = act(s, { kind: "retreat", bench: 0, discard: [] });
   expect(s.events.some((e) => e.type === "knockout" && e.seat === "B")).toBe(true);
@@ -294,7 +305,7 @@ test("an A4 hit to a benched entity with a live retaliation modifier is also wit
   s.players.B.active = bench;
   s.players.B.bench[0] = active;
   s.receipts.at(-1)!.stateDigest = stateDigest(s);
-  expect(checkInvariants(s)).toEqual([]);
+  expect(checkInvariants(s, DEFAULT_RULE_SCRIPTS)).toEqual([]);
   let hit = act(s, { kind: "attack", attack: "bench" });
   if (hit.next.type === "decision")
     hit = answer(hit, {
@@ -307,7 +318,7 @@ test("an A4 hit to a benched entity with a live retaliation modifier is also wit
   expect(
     hit.events.some((e) => e.type === "damageCountersPlaced" && e.seat === "A" && e.count === 12),
   ).toBe(true);
-  expect(checkInvariants(hit)).toEqual([]);
+  expect(checkInvariants(hit, DEFAULT_RULE_SCRIPTS)).toEqual([]);
 });
 test("retreat clears attack retaliation on leaving the Active Spot", () => {
   let s = act(open(7), { kind: "attack", attack: "trap" });

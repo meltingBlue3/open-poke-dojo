@@ -33,7 +33,7 @@ test.each([false, true])(
     const c = formal(
       [209, 30016, 5228],
       [31030],
-      [{ kind: "discard_top", side: "self", count: 1 }],
+      [{ kind: "behavior", id: "mill.deck", params: { side: "self", count: 1 } }],
     );
     c.decks.A[14] = 9100;
     c.decks.A[15] = matching ? 9100 : 209;
@@ -113,6 +113,9 @@ test.each([false, true])(
     s = select(s, ...currentPrompt(s).options.slice(0, 2).map(String));
     expect(currentPrompt(s).candidates?.map((c) => c.print)).toEqual(printIds(s, hand));
     expect(currentPrompt(s).options).toHaveLength(hasTrainer ? 1 : 0);
+    // A non-empty hand with no eligible Trainer must still be inspectable and confirmable.
+    const required = hasTrainer ? 1 : 0;
+    expect(currentPrompt(s)).toMatchObject({ min: required, max: required, exact: required });
     assertPrivatePrompt(s);
     s = select(s, ...(hasTrainer ? [candidate(s, 31031)] : []));
     onlyActorInspected(s);
@@ -124,7 +127,11 @@ test.each([false, true])(
   },
 );
 test("Y591 rejects empty opponent hand or insufficient payment", () => {
-  const c = formal([209, 5231], [31030, 30016], [{ kind: "discard_hand" }]);
+  const c = formal(
+    [209, 5231],
+    [31030, 30016],
+    [{ kind: "move_hand", destination: "discard", count: "all" }],
+  );
   let s = pass(opening(seeded(c)));
   s = checked(use(s));
   s = pass(s);

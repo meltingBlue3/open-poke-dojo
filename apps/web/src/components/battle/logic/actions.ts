@@ -1,12 +1,7 @@
 import type { Action, SeatId } from "@open-poke-dojo/engine";
-import type { BattleCatalog, ProjectedEntityShape } from "../../../utils/battleHud";
-import { isEmbraceCard } from "../presentation";
-import {
-  asLiveEntity,
-  getEntityAtSlot,
-  type BattlePlayerView,
-  type BoardInteractionMode,
-} from "./models";
+import type { ProjectedEntityShape } from "../../../utils/battleHud";
+import { actionSource, type CardAction } from "@open-poke-dojo/engine";
+import { getEntityAtSlot, type BattlePlayerView, type BoardInteractionMode } from "./models";
 
 /** Exhaustive action-kind labeler verifying every Action["kind"] is supported by the UI. */
 export function describeActionKind(kind: Action["kind"]): string {
@@ -31,12 +26,10 @@ export function describeActionKind(kind: Action["kind"]): string {
       return "使用训练家卡";
     case "ability":
       return "发动宝可梦特性";
-    case "embrace":
-      return "弃牌区附能";
+    case "card_action":
+      return "发动卡牌效果";
     case "assemble":
       return "组合 V-UNION";
-    case "recover_discard":
-      return "\u56de\u6536\u5f03\u724c";
     case "discard_self":
       return "主动弃置此卡";
     case "retreat":
@@ -52,32 +45,35 @@ export function describeActionKind(kind: Action["kind"]): string {
   }
 }
 
-export function findEmbraceSourceSlots(
-  selfPlayer: BattlePlayerView,
-  catalog: BattleCatalog,
-): number[] {
-  const slots: number[] = [];
-  const active = asLiveEntity(selfPlayer.active);
-  if (active && isEmbraceCard(catalog, active.print)) slots.push(0);
-  selfPlayer.bench.forEach((mon, idx) => {
-    const live = asLiveEntity(mon);
-    if (live && isEmbraceCard(catalog, live.print)) slots.push(idx + 1);
-  });
-  return slots;
+export function actionSourceSlots(actions: readonly Action[]): number[] {
+  return [
+    ...new Set(
+      actions.flatMap((a) => {
+        if (a.kind !== "card_action") return [];
+        const source = actionSource(a.sourceRef);
+        return source && (source.zone === "board" || source.zone === "attachment")
+          ? [source.index]
+          : [];
+      }),
+    ),
+  ];
 }
 
-export function countDiscardBasicPsychic(
-  selfPlayer: BattlePlayerView,
-  catalog: BattleCatalog,
-): number {
-  let count = 0;
-  for (const printId of selfPlayer.discard) {
-    const card = catalog[printId];
-    if (card && card.category === "energy" && card.basic !== false && card.attribute === 5) {
-      count += 1;
-    }
-  }
-  return count;
+export function matchingActions(actions: readonly CardAction[], mode: BoardInteractionMode) {
+  if (mode.kind !== "card_action") return [];
+  return actions.filter((a) => {
+    const source = actionSource(a.sourceRef);
+    return (
+      a.scriptId === mode.scriptId &&
+      source?.index === mode.sourceSlot &&
+      source.attachment === mode.attachment &&
+      (source.zone === "board" || source.zone === "attachment")
+    );
+  });
+}
+
+export function countScriptChoices(actions: readonly CardAction[]) {
+  return new Set(actions.map((a) => a.targets?.[1] ?? a.targets?.[0])).size;
 }
 
 /**
@@ -171,34 +167,28 @@ export function getValidFieldTargetsForHand(
 }
 
 /**
- * Returns own board slots that currently have an activatable manual ability or Embrace.
+ * Only an advertised action marks a source as ready.
  */
-export function getAbilityReadySlots(
-  legalActions: readonly Action[],
-  selfPlayer: BattlePlayerView,
-  catalog: BattleCatalog,
-): Set<number> {
+export function getAbilityReadySlots(legalActions: readonly Action[]): Set<number> {
   const ready = new Set<number>();
   for (const action of legalActions) {
     if (action.kind === "ability") {
       ready.add(action.target);
     }
   }
-  if (legalActions.some((a) => a.kind === "embrace")) {
-    for (const slot of findEmbraceSourceSlots(selfPlayer, catalog)) {
-      ready.add(slot);
-    }
-  }
+  for (const slot of actionSourceSlots(legalActions)) ready.add(slot);
   return ready;
 }
 
-export function shouldExitEmbraceMode(
+export function shouldExitCardActionMode(
   mode: BoardInteractionMode,
   commandPending: boolean,
-  embraceActionCount: number,
+  scriptActionCount: number,
   hasRawPrompt: boolean,
 ): boolean {
-  return mode.kind === "embrace" && !commandPending && (embraceActionCount === 0 || hasRawPrompt);
+  return (
+    mode.kind === "card_action" && !commandPending && (scriptActionCount === 0 || hasRawPrompt)
+  );
 }
 
 export function canSatisfyEnergyCost(
@@ -248,15 +238,13 @@ export function slotHasContextActions(
   isSpectator: boolean,
   selfPlayer: BattlePlayerView,
   legalActions: readonly Action[],
-  catalog: BattleCatalog,
 ): boolean {
   if (isSpectator) return false;
   if (slot === 0) return true;
   const entity = getEntityAtSlot(selfPlayer, slot);
   if (!entity) return false;
   const hasAbility = legalActions.some((a) => a.kind === "ability" && a.target === slot);
-  const hasEmbrace =
-    isEmbraceCard(catalog, entity.print) && legalActions.some((a) => a.kind === "embrace");
+  const hasScript = actionSourceSlots(legalActions).includes(slot);
   const hasDiscardSelf = legalActions.some((a) => a.kind === "discard_self" && a.target === slot);
-  return hasAbility || hasEmbrace || hasDiscardSelf;
+  return hasAbility || hasScript || hasDiscardSelf;
 }

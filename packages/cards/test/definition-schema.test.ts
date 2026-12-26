@@ -1,8 +1,6 @@
 import { createHash } from "node:crypto";
 import { expect, test } from "vitest";
 import {
-  ABILITY_RULES,
-  ABILITY_MECHANICS,
   RULE_TAGS,
   STADIUM_RULES,
   TRAINER_REQUIREMENTS,
@@ -15,8 +13,8 @@ import {
   createMatch,
   handRefs,
   queryEffectiveMaxHP,
-  createBehaviorSet,
-  type CardBehaviorSet,
+  createScriptSet,
+  type CardScriptSet,
   type CardPredicate,
   type ValueExpr,
   type ValueCondition,
@@ -40,29 +38,24 @@ const basic = { kind: "basic", value: true } as const;
 const one = { kind: "const", value: 1 } as const;
 type Cases<T extends { kind: string }> = { [K in T["kind"]]: T & { kind: K } };
 
-test("the schema covers the registered effect kinds except engine-owned continuations", () => {
-  const internal = [
-    "discard_recovery",
-    "select_attack_resource",
-    "attach_hand_energy",
-    "capture_search",
-    "pause",
-  ];
-  expect(internal.every((k) => EFFECT_NODE_KINDS.some((actual) => actual === k))).toBe(true);
-  expect([...packageEffectKinds].sort()).toEqual(
-    EFFECT_NODE_KINDS.filter((k) => !internal.includes(k)).sort(),
-  );
-  for (const kind of internal) expect(effectNode.safeParse({ kind }).success).toBe(false);
+test("the package schema and interpreter agree on every registered effect kind", () => {
+  expect([...packageEffectKinds].sort()).toEqual([...EFFECT_NODE_KINDS].sort());
+  for (const kind of ["attach_hand_energy", "discard_recovery", "capture_search", "exchange_prize"])
+    expect(effectNode.safeParse({ kind }).success).toBe(false);
 });
 
 test("authored rule vocabularies accept the engine tuples without independent schema lists", () => {
   const slot = { id: "ability", name: "Ability" };
-  for (const rule of ABILITY_RULES)
-    expect(definition.safeParse({ ...host, abilities: [{ ...slot, rule }] }).success).toBe(true);
-  for (const mechanic of ABILITY_MECHANICS)
-    expect(definition.safeParse({ ...host, abilities: [{ ...slot, mechanic }] }).success).toBe(
-      true,
-    );
+  expect(
+    definition.safeParse({ ...host, abilities: [{ ...slot, script: "ability.active" }] }).success,
+  ).toBe(true);
+  for (const old of [
+    { rule: "gas" },
+    { mechanic: "heal" },
+    { behavior: "plugin" },
+    { script: "verify.pause" },
+  ])
+    expect(definition.safeParse({ ...host, abilities: [{ ...slot, ...old }] }).success).toBe(false);
   expect(definition.safeParse({ ...host, ruleTags: [...RULE_TAGS] }).success).toBe(true);
   const stadium = {
     category: "trainer",
@@ -230,7 +223,7 @@ test("rejects unknown fields, unsafe numbers, and excessively deep or wide rule 
   expect(staticModifier.safeParse({ kind: "max_hp", scope: "self", delta: 1.5 }).success).toBe(
     false,
   );
-  let tree: unknown = { kind: "force_tails" };
+  let tree: unknown = { kind: "behavior", id: "health-check" };
   for (let i = 0; i < 40; i++) tree = { kind: "sequence", nodes: [tree] };
   expect(effectNode.safeParse(tree).success).toBe(false);
 });
@@ -287,12 +280,12 @@ const host = {
     },
   ],
   abilities: [
-    { id: "plugin", name: "Plugin", behavior },
+    { id: "plugin", name: "Plugin", script: behavior },
     { id: "health", name: "Health", staticModifiers: [mod] },
   ],
 };
 test("activation cannot be combined with an ability behavior or static modifiers", () => {
-  const activation = { trigger: "manual", effect: [{ kind: "force_tails" }] };
+  const activation = { trigger: "manual", effect: [{ kind: "behavior", id: "health-check" }] };
   for (const slot of host.abilities) {
     expect(definition.safeParse({ ...host, abilities: [slot] }).success).toBe(true);
     expect(
@@ -345,7 +338,7 @@ function profile() {
   const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
   return readPackage(buildPackage(source, sha), sha).profiles.standard!;
 }
-function decide(set: CardBehaviorSet, s: MatchState, seat: SeatId, decision: Decision) {
+function decide(set: CardScriptSet, s: MatchState, seat: SeatId, decision: Decision) {
   const r = advanceMatch(
     s,
     {
@@ -364,17 +357,17 @@ test("build/read accepts unregistered IDs; the loaded cards execute the expressi
   expect(f.catalog[1]!.attacksSummary[0]!.damage).toBe(30);
   const seen: unknown[] = [];
   let abilityQueries = 0;
-  const set = createBehaviorSet([
+  const set = createScriptSet([
     {
       id: behavior,
       extraAttacks() {
         abilityQueries++;
         return [];
       },
-      effectExecute({ m, seat, result }, params) {
+      effectExecute({ ops, seat, result }, params) {
         seen.push(params?.cards);
-        m.draw(seat, "effect", Number(params?.cards));
-        m.complete(result(1));
+        ops.zones.draw(seat, Number(params?.cards));
+        ops.flow.complete(result(1));
       },
     },
   ]);

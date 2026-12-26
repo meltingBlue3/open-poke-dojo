@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import {
   attackBaseDamage,
@@ -89,7 +90,7 @@ test("Pachirisu counts only allied Lightning Benched Pokemon and has paralysis-o
   });
   const host = active(s);
   expect(base(s, "E0214")).toBe(50);
-  expect(pokemon(s, host).attacks[0]?.ignoreWeakness).toBe(true);
+  expect(pokemon(s, host).attacks[0]?.ignore?.weakness).toBe(true);
   expect(queryStaticConditionImmunity(s, host, "paralysis")).toBe(true);
   expect(queryStaticConditionImmunity(s, host, "sleep")).toBe(false);
   expect(queryStaticConditionImmunity(s, host, "poison")).toBe(false);
@@ -202,7 +203,10 @@ test.each([false, true])("Morpeko's Empty Belly damage tracks own empty hand (%s
   expect(damage(s)).toBe(empty ? 110 : 20);
   expect(s.events.filter((e) => e.type === "cardsInspected")).toEqual([]);
   for (const observer of outside)
-    expect(readMatch(s, observer)).toMatchObject({ prompt: null, viewing: null });
+    expect(readMatch(s, observer, DEFAULT_RULE_SCRIPTS)).toMatchObject({
+      prompt: null,
+      viewing: null,
+    });
   resume(s);
 });
 

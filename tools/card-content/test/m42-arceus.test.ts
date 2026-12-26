@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import {
   restoreMatch,
@@ -9,7 +10,7 @@ import {
   type GameplayCardId,
   type CardDefinitionId,
 } from "@open-poke-dojo/engine";
-import { stage3Content } from "@open-poke-dojo/cards/verification";
+import { stage3Content } from "@open-poke-dojo/test-utils/verification";
 import {
   actions,
   play,
@@ -115,8 +116,10 @@ test("M4.2 Starbirth candidates and selected identities remain private before an
   const b = openSearch(fighting);
   expect(prompt(a).candidates).not.toEqual(prompt(b).candidates);
   for (const observer of outside) {
-    expect(readMatch(a, observer)).toEqual(readMatch(b, observer));
-    expect(readMatch(a, observer)).toMatchObject({
+    expect(readMatch(a, observer, DEFAULT_RULE_SCRIPTS)).toEqual(
+      readMatch(b, observer, DEFAULT_RULE_SCRIPTS),
+    );
+    expect(readMatch(a, observer, DEFAULT_RULE_SCRIPTS)).toMatchObject({
       prompt: null,
       promptMeta: null,
       viewing: null,
@@ -126,7 +129,9 @@ test("M4.2 Starbirth candidates and selected identities remain private before an
   const picked = select(a, psychic, psychic);
   const other = select(b, fighting, fighting);
   for (const observer of outside)
-    expect(readMatch(picked, observer)).toEqual(readMatch(other, observer));
+    expect(readMatch(picked, observer, DEFAULT_RULE_SCRIPTS)).toEqual(
+      readMatch(other, observer, DEFAULT_RULE_SCRIPTS),
+    );
   verify(picked);
   verify(other);
 });
@@ -322,17 +327,17 @@ test("M4.3 an illegal non-V energy host and a tampered partial assignment fail c
     type: "decision",
     decision: { kind: "select_target", target: "A-" + p.generation + "-3" },
   });
-  expect(advanceMatch(s, invalid).status).toBe("rejected");
+  expect(advanceMatch(s, invalid, DEFAULT_RULE_SCRIPTS).status).toBe("rejected");
   s = target(s, 1);
   const forged = structuredClone(s);
   forged.players.A.bench[2]!.attachments.push(forged.players.A.bench[0]!.attachments.pop()!);
-  expect(checkInvariants(forged).length).toBeGreaterThan(0);
-  expect(restoreMatch(forged, s.config).status).toBe("invalid");
+  expect(checkInvariants(forged, DEFAULT_RULE_SCRIPTS).length).toBeGreaterThan(0);
+  expect(restoreMatch(forged, s.config, DEFAULT_RULE_SCRIPTS).status).toBe("invalid");
   const badCursor = structuredClone(s);
   const plan = badCursor.stack.at(-1)!.stepState;
   if (plan?.kind !== "attach_deck_energy") throw Error("missing plan");
   plan.next = plan.cards.length;
-  expect(restoreMatch(badCursor, s.config).status).toBe("invalid");
+  expect(restoreMatch(badCursor, s.config, DEFAULT_RULE_SCRIPTS).status).toBe("invalid");
   verify(target(resume(s), 2));
 });
 

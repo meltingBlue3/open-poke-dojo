@@ -67,7 +67,8 @@
             "damage": 190,
             "a5Effect": [
               {
-                "kind": "discard_energy_units",
+                "kind": "discard_attached_energy",
+                "target": "active",
                 "count": 2
               }
             ]

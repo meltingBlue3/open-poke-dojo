@@ -20,7 +20,7 @@ export interface BoardGuideBannerProps {
   selected: SelectedSubject;
   activePrompt: PlayerPrompt | null;
   retreatAnalysis: RetreatAnalysis;
-  discardPsychicCount: number;
+  scriptChoiceCount: number;
   validHandTargetCount: number;
   allocations: number[];
   evolveBenchSelected: string[];
@@ -42,7 +42,7 @@ export interface BattleBoardOverlaysProps extends BoardGuideBannerProps {
   legalActions: readonly Action[];
   isMyTurn: boolean;
   retreatActions: readonly Extract<Action, { kind: "retreat" }>[];
-  embraceActions: readonly Extract<Action, { kind: "embrace" }>[];
+  scriptActions: readonly Extract<Action, { kind: "card_action" }>[];
   transferSourceSlot: number | null;
   transferTargetSlot: number | null;
   transferHoverSlot: number | null;

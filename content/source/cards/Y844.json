@@ -40,14 +40,19 @@
             "name": "交错汇流",
             "cost": [11, 11],
             "damage": 0,
-            "copyOwnBenchAttack": "fusion_strike"
+            "copy": {
+              "from": "bench",
+              "trait": "fusion_strike"
+            }
           },
           {
             "id": "E0683",
             "name": "极巨奇迹",
             "cost": [5, 5],
             "damage": 130,
-            "ignoreDefenderEffects": true
+            "ignore": {
+              "defenderEffects": true
+            }
           }
         ],
         "evolvesFrom": "梦幻V"

@@ -87,7 +87,7 @@ function resumeEffect(tx: EngineTx, t: Task, d: Decision | undefined, seat: Seat
   const s = tx.s,
     p = s.players[seat];
   switch (t.kind) {
-    case "embrace": {
+    case "effect_counters": {
       const e = board(p).find((x) => x.id === t.target)!;
       combatOps.countersOn(tx, seat, e, t.count);
       return afterEffect(tx);

@@ -41,8 +41,10 @@
             "name": "漆黑之矛",
             "cost": [7, 7, 11],
             "damage": 150,
-            "benchDamage": 60,
-            "benchDamageTraits": ["GX", "EX"]
+            "targets": {
+              "benchDamage": 60,
+              "traits": ["GX", "EX"]
+            }
           },
           {
             "id": "E0849",
@@ -52,14 +54,16 @@
             "damage": 0,
             "a5Effect": [
               {
-                "kind": "trainer_hand_lock"
+                "kind": "behavior",
+                "id": "lock.trainers"
               }
             ],
             "extraEnergyEffect": {
               "cost": [7, 7, 7, 7, 7],
               "effect": [
                 {
-                  "kind": "knock_out_opponent"
+                  "kind": "behavior",
+                  "id": "knockout.defender"
                 }
               ]
             }

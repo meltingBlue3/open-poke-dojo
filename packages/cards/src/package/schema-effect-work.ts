@@ -10,9 +10,9 @@ export function checkEffectWork(nodes: EffectNode[], singleItem = false) {
 
   function branches(n: EffectNode, weight: number) {
     switch (n.kind) {
-      case "repeat":
-      case "for_each": {
-        const copies = weight * (n.kind === "repeat" ? n.count : 60);
+      case "sequence": {
+        if (!n.repeat && !n.forEach) return visit(n.nodes, weight);
+        const copies = weight * (n.repeat ?? 60);
         spend(copies); // A sequence is materialized even for an empty body.
         visit(n.nodes, copies);
         return;
@@ -25,8 +25,7 @@ export function checkEffectWork(nodes: EffectNode[], singleItem = false) {
         visit(n.then, weight);
         visit(n.otherwise ?? [], weight);
         return;
-      case "choose_one":
-      case "choose_order":
+      case "choose":
         spend(n.branches.length * weight);
         for (const branch of n.branches) visit(branch, weight);
         return;
@@ -47,14 +46,17 @@ export function checkEffectWork(nodes: EffectNode[], singleItem = false) {
   }
   function inspect(n: EffectNode, list: EffectNode[], weight: number) {
     switch (n.kind) {
-      case "exchange_prize":
+      case "behavior":
+        if (n.params?.consumeSource !== true) return;
         if (!singleItem || list !== nodes || n !== nodes.at(-1))
-          throw Error("INVALID_RULE: exchange requires an in-use item");
+          throw Error("INVALID_RULE: source consumption requires an in-use item");
         spend(6 * weight);
         return;
       case "look_top":
-      case "discard_energy_units":
         spend(n.count * weight);
+        return;
+      case "discard_attached_energy":
+        if (typeof n.count === "number") spend(n.count * weight);
         return;
       case "attach_effect_energy":
         spend(n.max * weight);
@@ -68,8 +70,8 @@ export function checkEffectWork(nodes: EffectNode[], singleItem = false) {
       case "recover_discard":
         if (n.buckets) spend(n.buckets.reduce((sum, b) => sum + b.max, 0) * weight);
         return;
-      case "move_counters_from_each":
-        spend(60 * weight);
+      case "move_counters":
+        if (n.from === "each") spend(60 * weight);
         return;
       case "coins":
         spend(2 * n.count * weight); // Include a possible second round.

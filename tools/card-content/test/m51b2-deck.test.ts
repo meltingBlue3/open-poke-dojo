@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import { advanceMatch, readMatch, type MatchState } from "@open-poke-dojo/engine";
 import {
@@ -43,16 +44,18 @@ const refs = (s: MatchState, print: number) =>
 
 function assertPrivate(s: MatchState) {
   const p = prompt(s);
-  expect(readMatch(s, { role: "player", seat: "A" })).toMatchObject({ prompt: p });
+  expect(readMatch(s, { role: "player", seat: "A" }, DEFAULT_RULE_SCRIPTS)).toMatchObject({
+    prompt: p,
+  });
   for (const observer of outside) {
-    const view = readMatch(s, observer);
+    const view = readMatch(s, observer, DEFAULT_RULE_SCRIPTS);
     expect(view).toMatchObject({ prompt: null, promptMeta: null, viewing: null });
     for (const c of p.candidates ?? []) expect(JSON.stringify(view)).not.toContain(c.searchRef);
   }
 }
 function assertRevealed(s: MatchState, print: number) {
   for (const observer of [{ role: "player", seat: "A" }, ...outside] as const) {
-    const view = readMatch(s, observer);
+    const view = readMatch(s, observer, DEFAULT_RULE_SCRIPTS);
     if (!("events" in view)) throw Error("No projected events");
     expect(view.events.filter((e) => e.type === "cardsRevealed")).toContainEqual({
       type: "cardsRevealed",
@@ -83,7 +86,10 @@ test.each([true, false])(
       filterDesc: "search_deck_top",
     });
     expect(prompt(a).options).toEqual(refs(a, supporter));
-    for (const observer of outside) expect(readMatch(a, observer)).toEqual(readMatch(b, observer));
+    for (const observer of outside)
+      expect(readMatch(a, observer, DEFAULT_RULE_SCRIPTS)).toEqual(
+        readMatch(b, observer, DEFAULT_RULE_SCRIPTS),
+      );
     assertPrivate(a);
     reject(a, refs(a, lightning));
     const before = a.players.A.deck;
@@ -131,7 +137,10 @@ test("G14 Generator privately looks at exactly five, distributes two physical Ba
   ]);
   expect(p.options).toEqual(refs(a, lightning));
   assertPrivate(a);
-  for (const observer of outside) expect(readMatch(a, observer)).toEqual(readMatch(b, observer));
+  for (const observer of outside)
+    expect(readMatch(a, observer, DEFAULT_RULE_SCRIPTS)).toEqual(
+      readMatch(b, observer, DEFAULT_RULE_SCRIPTS),
+    );
   reject(a, refs(a, fusion));
   reject(a, refs(a, fighting));
   reject(a, [refs(a, lightning)[0]!, refs(a, lightning)[0]!]);
@@ -145,7 +154,7 @@ test("G14 Generator privately looks at exactly five, distributes two physical Ba
       target: String(prompt(planned).options[0]).replace(/-1$/, "-0"),
     },
   });
-  expect(advanceMatch(planned, illegal).status).toBe("rejected");
+  expect(advanceMatch(planned, illegal, DEFAULT_RULE_SCRIPTS).status).toBe("rejected");
   const first = target(resume(planned), 0);
   expect(prompt(first).options.map((x) => String(x).split("-").at(-1))).toEqual(["1", "3"]);
   const done = resume(target(resume(first), 1));
@@ -192,7 +201,7 @@ test("G15 Pickaxe publicly reveals a Basic Fighting Energy and forces selection 
       target: String(prompt(pending).options[0]).replace(/-1$/, "-0"),
     },
   });
-  expect(advanceMatch(pending, invalid).status).toBe("rejected");
+  expect(advanceMatch(pending, invalid, DEFAULT_RULE_SCRIPTS).status).toBe("rejected");
   const done = resume(target(resume(pending), 0));
   expect(
     prints(
@@ -243,7 +252,9 @@ test.each([true, false])(
     expect(p.candidates?.map((c) => c.print)).toEqual([lightning]);
     assertPrivate(pending);
     for (const observer of outside)
-      expect(readMatch(pending, observer)).toEqual(readMatch(alternative, observer));
+      expect(readMatch(pending, observer, DEFAULT_RULE_SCRIPTS)).toEqual(
+        readMatch(alternative, observer, DEFAULT_RULE_SCRIPTS),
+      );
     const done = resume(take ? select(resume(pending), lightning) : select(resume(pending)));
     const alternativeDone = resume(
       take ? select(resume(alternative), supporter) : select(resume(alternative)),
@@ -252,14 +263,16 @@ test.each([true, false])(
     expect(prints(done, done.players.A.hand.slice(-1))).toEqual([take ? lightning : fighting]);
     if (take) {
       for (const observer of outside)
-        expect(readMatch(done, observer)).toEqual(readMatch(alternativeDone, observer));
+        expect(readMatch(done, observer, DEFAULT_RULE_SCRIPTS)).toEqual(
+          readMatch(alternativeDone, observer, DEFAULT_RULE_SCRIPTS),
+        );
       expect(prints(done, done.players.A.discard)).toEqual([shoes]);
     } else {
       expect(prints(done, done.players.A.discard)).toEqual(
         expect.arrayContaining([lightning, shoes]),
       );
       for (const observer of [{ role: "player", seat: "A" }, ...outside] as const) {
-        const v = readMatch(done, observer);
+        const v = readMatch(done, observer, DEFAULT_RULE_SCRIPTS);
         expect(v).toMatchObject({
           players: { A: { discard: expect.arrayContaining([lightning, shoes]) } },
         });

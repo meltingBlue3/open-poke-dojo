@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "../../rules/src/behaviors/index.js";
 import { expect, test } from "vitest";
 import {
   advanceMatch,
@@ -54,14 +55,14 @@ const attacker: CardDefinition = {
     move("normal"),
     move("lethal", { damage: 100 }),
     move("zero", { damage: 0 }),
-    move("bench", { damageTarget: "opponent_bench" }),
+    move("bench", { targets: { zone: "opponent_bench" } }),
     move("counters", { damage: 0, a5Effect: [{ kind: "place_counter", count: 3 }] }),
     move("after-switch", {
       a5Effect: [{ kind: "switch_active", side: "opponent", target: "active" }],
     }),
     move("before-switch", { preDamageSwitch: "opponent" }),
-    move("coin", { damage: 0, coinDamageUntilTails: { per: 20 } }),
-    move("coin-plus", { damage: 30, coinDamageUntilTails: { per: 30 } }),
+    move("coin", { damage: 0, coin: { count: "until_tails" as const, per: 20 } }),
+    move("coin-plus", { damage: 30, coin: { count: "until_tails" as const, per: 30 } }),
   ],
 };
 const defs: CardDefinition[] = [
@@ -79,7 +80,9 @@ const defs: CardDefinition[] = [
     subtype: "pokemon_tool",
     requires: "none",
     effect: [],
-    onActiveAttackDamage: [{ kind: "discard_hand_cards", side: "opponent", count: 1 }],
+    onActiveAttackDamage: [
+      { kind: "move_hand", destination: "discard", side: "opponent", count: 1 },
+    ],
   },
   {
     ...id("silence"),
@@ -94,7 +97,7 @@ const defs: CardDefinition[] = [
     ...id("reroller"),
     ...basic,
     attacks: [],
-    abilities: [{ id: "reroll" as AbilitySlotId, name: "reroll", rule: "reroll" }],
+    abilities: [{ id: "reroll" as AbilitySlotId, name: "reroll", script: "reroll" }],
   },
   {
     ...id("exchange"),
@@ -115,7 +118,7 @@ const defs: CardDefinition[] = [
         kind: "sequence",
         nodes: [
           { kind: "draw_cards", count: 1 },
-          { kind: "discard_hand_cards", side: "self", count: 1 },
+          { kind: "move_hand", destination: "discard", side: "self", count: 1 },
         ],
       },
     ],
@@ -144,7 +147,7 @@ function open(tape: boolean[] = [], reroll = false, protectedHost = false) {
     decks: { A: deck([1, reroll ? 7 : 3, 6, 8]), B: deck([protectedHost ? 9 : 2, 3, 4, 5, 10, 4]) },
     random: { version: "scripted-tape-v1", tape: [true, permutation, permutation, ...tape] },
   };
-  let s = createMatch(cfg).state;
+  let s = createMatch(cfg, DEFAULT_RULE_SCRIPTS).state;
   s = answer(s, "A", { kind: "order", choice: "first" });
   for (const seat of ["A", "B"] as const) {
     const refs = handRefs(s, seat);
@@ -153,22 +156,30 @@ function open(tape: boolean[] = [], reroll = false, protectedHost = false) {
   return s;
 }
 function act(s: MatchState, action: Action) {
-  const next = advanceMatch(s, {
-    actorSeat: s.current,
-    commandId: "v" + s.commitVersion,
-    expectedCommitVersion: s.commitVersion,
-    payload: { type: "action", action },
-  });
+  const next = advanceMatch(
+    s,
+    {
+      actorSeat: s.current,
+      commandId: "v" + s.commitVersion,
+      expectedCommitVersion: s.commitVersion,
+      payload: { type: "action", action },
+    },
+    DEFAULT_RULE_SCRIPTS,
+  );
   if (next.status !== "candidate") throw Error("action " + next.status);
   return next.state;
 }
 function answer(s: MatchState, seat: SeatId, decision: Decision) {
-  const next = advanceMatch(s, {
-    actorSeat: seat,
-    commandId: "v" + s.commitVersion,
-    expectedPromptGeneration: s.observerPromptSeq[seat],
-    payload: { type: "decision", decision },
-  });
+  const next = advanceMatch(
+    s,
+    {
+      actorSeat: seat,
+      commandId: "v" + s.commitVersion,
+      expectedPromptGeneration: s.observerPromptSeq[seat],
+      payload: { type: "decision", decision },
+    },
+    DEFAULT_RULE_SCRIPTS,
+  );
   if (next.status !== "candidate") throw Error("decision " + next.status);
   return next.state;
 }
@@ -195,10 +206,10 @@ function pickTarget(s: MatchState, seat: SeatId) {
     : answer(s, seat, { kind: "select_target", target: String(p.options[0]) });
 }
 function recover(s: MatchState) {
-  expect(checkInvariants(s)).toEqual([]);
-  const r = restoreMatch(JSON.parse(JSON.stringify(s)), s.config);
+  expect(checkInvariants(s, DEFAULT_RULE_SCRIPTS)).toEqual([]);
+  const r = restoreMatch(JSON.parse(JSON.stringify(s)), s.config, DEFAULT_RULE_SCRIPTS);
   if (r.status !== "restored") throw Error(r.status);
-  expect(replayMatch(s.config, s.inputs, s).status).toBe("verified");
+  expect(replayMatch(s.config, s.inputs, s, DEFAULT_RULE_SCRIPTS).status).toBe("verified");
   return r.state;
 }
 
@@ -247,11 +258,17 @@ test("G01 uses the same effective cost for legality and calculation, then resets
   expect(queryEffectiveAttackCost(s, s.players.A.bench[0]!, alternate)).toEqual([1, 11, 11]);
   s = act(s, { kind: "retreat", bench: 0, discard: [] });
   expect(queryEffectiveAttackCost(s, s.players.A.active!, alternate)).toEqual([1]);
-  expect(legalActions(s, "A")).toContainEqual({ kind: "attack", attack: "alternate" });
+  expect(legalActions(s, "A", DEFAULT_RULE_SCRIPTS)).toContainEqual({
+    kind: "attack",
+    attack: "alternate",
+  });
   recover(s);
   s = act(act(s, { kind: "pass" }), { kind: "pass" });
   expect(queryEffectiveAttackCost(s, s.players.A.active!, alternate)).toEqual([1, 11, 11]);
-  expect(legalActions(s, "A")).not.toContainEqual({ kind: "attack", attack: "alternate" });
+  expect(legalActions(s, "A", DEFAULT_RULE_SCRIPTS)).not.toContainEqual({
+    kind: "attack",
+    attack: "alternate",
+  });
   recover(s);
 });
 
@@ -263,7 +280,10 @@ test("G01 a Trainer switch follows the Active's same-turn bench arrival", () => 
   s = act(s, { kind: "trainer", cards: [handRefs(s, "A")[card]!] });
   s = pickTarget(recover(s), "A");
   expect(queryEffectiveAttackCost(s, s.players.A.active!, alternate)).toEqual([1]);
-  expect(legalActions(s, "A")).toContainEqual({ kind: "attack", attack: "alternate" });
+  expect(legalActions(s, "A", DEFAULT_RULE_SCRIPTS)).toContainEqual({
+    kind: "attack",
+    attack: "alternate",
+  });
   recover(s);
 });
 
@@ -276,26 +296,29 @@ test("G17 the damaged player orders independent generic A6 responses, each keeps
   const ordered = act(s, { kind: "attack", attack: "normal" });
   expect(ordered.window).toBe("A6");
   expect(prompt(ordered, "B")).toMatchObject({ kind: "choose_order", options: [0, 1] });
-  const witness = ordered.events.findLast((event) => event.type === "damage")?.responseTools;
+  const witness = ordered.events.findLast((event) => event.type === "damage")?.responses;
   expect(witness).toEqual(ordered.progress.damageResponses);
   const fake = structuredClone(ordered);
-  fake.progress.damageResponses![0] = fake.players.B.hand.find(
+  fake.progress.damageResponses![0]!.card = fake.players.B.hand.find(
     (id) => fake.instances[id]!.printId === 4,
   )!;
-  expect(checkInvariants(fake)).toContainEqual({ code: "I06", detail: "pending damage responses" });
-  expect(restoreMatch(fake, ordered.config).status).toBe("invalid");
+  expect(checkInvariants(fake, DEFAULT_RULE_SCRIPTS)).toContainEqual({
+    code: "I06",
+    detail: "pending damage responses",
+  });
+  expect(restoreMatch(fake, ordered.config, DEFAULT_RULE_SCRIPTS).status).toBe("invalid");
   const nested = answer(recover(ordered), "B", { kind: "choose_order", order: [1, 0] });
   expect(nested.current).toBe("A");
   expect(nested.players.B.hand.length).toBe(ordered.players.B.hand.length + 1);
   expect(nested.players.A.hand).toEqual(ordered.players.A.hand);
   expect(nested.stack.map((frame) => frame.controller)).toEqual(["B", "B"]);
-  expect(nested.stack[0]?.sourceCards).toEqual([witness![1]!]);
+  expect(nested.stack[0]?.sourceCards).toEqual([witness![1]!.card]);
   expect(prompt(nested, "B").options).toEqual(handRefs(nested, "B"));
   const first = answer(recover(nested), "B", {
     kind: "select_cards",
     cards: [handRefs(nested, "B")[0]!],
   });
-  expect(first.stack[0]?.sourceCards).toEqual([witness![0]!]);
+  expect(first.stack[0]?.sourceCards).toEqual([witness![0]!.card]);
   expect(prompt(first, "A").options).toEqual(handRefs(first, "A"));
   const resolved = answer(recover(first), "A", {
     kind: "select_cards",
@@ -310,7 +333,7 @@ function assertResponse(s: MatchState) {
   expect(s.window).toBe("A6");
   const tampered = structuredClone(s);
   tampered.stack[0]!.controller = "A";
-  expect(restoreMatch(tampered, s.config).status).toBe("invalid");
+  expect(restoreMatch(tampered, s.config, DEFAULT_RULE_SCRIPTS).status).toBe("invalid");
   const p = prompt(s, "A");
   expect(p).toMatchObject({ seat: "A", kind: "select_cards", zone: "hand", min: 1, max: 1 });
   expect(p.options).toEqual(handRefs(s, "A"));
@@ -319,18 +342,22 @@ function assertResponse(s: MatchState) {
     { role: "spectator" },
     { role: "public_replay" },
   ] as const) {
-    const view = readMatch(s, viewer);
+    const view = readMatch(s, viewer, DEFAULT_RULE_SCRIPTS);
     expect(view).toMatchObject({ prompt: null, players: { A: { hand: null } } });
   }
-  const wrong = advanceMatch(s, {
-    actorSeat: "B",
-    commandId: "wrong",
-    expectedPromptGeneration: s.observerPromptSeq.B,
-    payload: {
-      type: "decision",
-      decision: { kind: "select_cards", cards: [String(p.options[0])] },
+  const wrong = advanceMatch(
+    s,
+    {
+      actorSeat: "B",
+      commandId: "wrong",
+      expectedPromptGeneration: s.observerPromptSeq.B,
+      payload: {
+        type: "decision",
+        decision: { kind: "select_cards", cards: [String(p.options[0])] },
+      },
     },
-  });
+    DEFAULT_RULE_SCRIPTS,
+  );
   expect(wrong.status).toBe("rejected");
   const d = { kind: "select_cards", cards: [String(p.options[0])] } as const;
   const decision: Decision = { kind: d.kind, cards: [...d.cards] };

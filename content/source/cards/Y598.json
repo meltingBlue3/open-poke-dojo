@@ -31,9 +31,9 @@
         "category": "energy",
         "basic": false,
         "energyProfile": {
-          "units": [[11]],
-          "text": "capture"
-        }
+          "units": [[11]]
+        },
+        "script": "energy.capture"
       }
     }
   ]

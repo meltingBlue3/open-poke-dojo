@@ -1,3 +1,4 @@
+import { rulesPosition, DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { it, expect } from "vitest";
 import {
   lookup,
@@ -17,7 +18,7 @@ import {
 } from "@open-poke-dojo/engine";
 
 import { validateDeck } from "@open-poke-dojo/rules";
-import { stage3Content } from "@open-poke-dojo/cards/verification";
+import { stage3Content } from "@open-poke-dojo/test-utils/verification";
 import { command, opening, step, currentPrompt, permutation, trainerAction } from "../src/index.js";
 import {
   challenge,
@@ -47,7 +48,7 @@ import {
 const resolve = (index: number): Decision => ({ kind: "resolve", index });
 function isolated(s: S, d: Decision) {
   const copy = clone(s);
-  const result = advanceMatch(s, command(s, currentPrompt(s).seat, d));
+  const result = advanceMatch(s, command(s, currentPrompt(s).seat, d), DEFAULT_RULE_SCRIPTS);
   expect(result.status).toBe("unresolved_ruling");
   expect(result.state).toEqual(copy);
   expect(result.events).toEqual([]);
@@ -62,14 +63,20 @@ it.each([31017, 31018, 31019])("does not publish private H decisions for %i", (i
     waiting = cold(special.after),
     done = cold(pick(waiting));
   const owner = { role: "player", seat: "A" } as const;
-  expect(readMatch(waiting, owner)).toMatchObject({ prompt: { reason: "h" } });
+  expect(readMatch(waiting, owner, DEFAULT_RULE_SCRIPTS)).toMatchObject({
+    prompt: { reason: "h" },
+  });
   for (const view of [
     { role: "player", seat: "B" },
     { role: "spectator" },
     { role: "public_replay" },
   ] as const) {
-    expect(readMatch(waiting, view)).toEqual(readMatch(special.before, view));
-    expect(readMatch(done, view)).toEqual(readMatch(ordinary.after, view));
+    expect(readMatch(waiting, view, DEFAULT_RULE_SCRIPTS)).toEqual(
+      readMatch(special.before, view, DEFAULT_RULE_SCRIPTS),
+    );
+    expect(readMatch(done, view, DEFAULT_RULE_SCRIPTS)).toEqual(
+      readMatch(ordinary.after, view, DEFAULT_RULE_SCRIPTS),
+    );
   }
 });
 it.each([true, false])("two Jets, switched damage and borrowed Guzma, granular %s", (granular) => {
@@ -155,13 +162,13 @@ it("setup restrictions also apply to construction and ordinary placement", () =>
 });
 it("gas shuts off Iron Thorns before tool and rule box queries", () => {
   const s = evolve(cycle(start([31020, 31021, 30022], [16257], [2])), 31021);
-  expect(queryEffectiveAbilities(s, active(s, "B"))).toEqual([]);
-  expect(queryEffectiveToolLimit(s, s.players.A.bench[0]!)).toBe(4);
+  expect(queryEffectiveAbilities(rulesPosition(s), active(s, "B"))).toEqual([]);
+  expect(queryEffectiveToolLimit(rulesPosition(s), s.players.A.bench[0]!)).toBe(4);
 });
 it("static replay rejects and reports the actual group", () => {
   const c = config([31020, 31021], [16275]);
   c.rules.strictCombinationAdmission = true;
-  expect(replayMatch(c, [])).toMatchObject({
+  expect(replayMatch(c, [], undefined, DEFAULT_RULE_SCRIPTS)).toMatchObject({
     status: "unresolved_ruling",
     diagnostic: { sources: ["F0010", "F0364"] },
   });
@@ -171,20 +178,26 @@ it("unverified loans and checked pairs stop before inspecting or flipping", () =
     const s = cycle(start([209, 31006], [rival === 31025 ? rival : 209, 31006]));
     if (rival === 31006) isolated(use(s, 31006), resolve(1));
     else
-      expect(advanceMatch(s, command(s, "A", trainerAction(s, 31006))).status).toBe(
-        "unresolved_ruling",
-      );
+      expect(
+        advanceMatch(s, command(s, "A", trainerAction(s, 31006)), DEFAULT_RULE_SCRIPTS).status,
+      ).toBe("unresolved_ruling");
   }
   const s = attack(cycle(start([31005, 209], [209, 551, 551], [1])), "E4828");
-  expect(advanceMatch(s, command(s, "B", trainerAction(s, 551)))).toMatchObject({
+  expect(
+    advanceMatch(s, command(s, "B", trainerAction(s, 551)), DEFAULT_RULE_SCRIPTS),
+  ).toMatchObject({
     status: "unresolved_ruling",
     events: [],
   });
 });
 it("attack rerolls show provisional results and exclude trainers", () => {
   const s = attack(cycle(start([31030, 31002], [31030], [1], [], [false, true])), "tails");
-  expect(readMatch(s, { role: "player", seat: "A" })).toMatchObject({ provisionalCoins: [false] });
-  expect(readMatch(s, { role: "spectator" })).toMatchObject({ provisionalCoins: null });
+  expect(readMatch(s, { role: "player", seat: "A" }, DEFAULT_RULE_SCRIPTS)).toMatchObject({
+    provisionalCoins: [false],
+  });
+  expect(readMatch(s, { role: "spectator" }, DEFAULT_RULE_SCRIPTS)).toMatchObject({
+    provisionalCoins: null,
+  });
   expect(active(auto(pick(s, 1)), "B").damageCounters).toBe(10);
   expect(use(start([31002, 31038], [209], [], [], [true, false]), 31038).window).toBe("M");
 });
@@ -218,13 +231,13 @@ it("E0083 skips tools when selecting a physical card", () => {
   const s = tool(start([31030, 30021, 2, 2, 31016], [31030]), 30021);
   const ready = cycle(attach(cycle(attach(cycle(attach(s, 2)), 2)), 31016));
   expect(currentPrompt(attack(ready, "E0083")).options).toEqual([1, 2, 3]);
-  expect(energyUnits(boomerang(), active(boomerang()))).toHaveLength(3);
+  expect(energyUnits(rulesPosition(boomerang()), active(boomerang()))).toHaveLength(3);
 });
 function corrupt(code: string, s: S, mutate: (s: S) => void) {
   const bad = clone(s);
   mutate(bad);
   bad.receipts.at(-1)!.stateDigest = stateDigest(bad);
-  const errors = checkInvariants(bad).map((x) => x.code);
+  const errors = checkInvariants(bad, DEFAULT_RULE_SCRIPTS).map((x) => x.code);
   expect(errors).toContain(code);
   expect(errors).not.toContain("I10");
 }
@@ -339,12 +352,16 @@ it("C5 either removes every counter or isolates order-sensitive cross effects", 
   );
   const before = cold(auto(auto(t)));
   expect(
-    advanceMatch(before, {
-      commandId: "order",
-      actorSeat: "system",
-      expectedCommitVersion: before.commitVersion,
-      payload: { type: "auto_continue" },
-    }),
+    advanceMatch(
+      before,
+      {
+        commandId: "order",
+        actorSeat: "system",
+        expectedCommitVersion: before.commitVersion,
+        payload: { type: "auto_continue" },
+      },
+      DEFAULT_RULE_SCRIPTS,
+    ),
   ).toMatchObject({ status: "unresolved_ruling", state: before, events: [] });
 });
 it("a bench exemption does not waive the Supporter ending", () => {
@@ -396,7 +413,10 @@ it("suppressed slots neither form an unresolved pair nor ask to clear poison", (
     );
     expect(s.next.type).toBe("action");
     if (side === "self") expect(active(s).conditions.poison).not.toBeNull();
-    else expect(queryEffectiveAbilities(s, active(s)).map((a) => a.id)).toContain("F0364");
+    else
+      expect(queryEffectiveAbilities(rulesPosition(s), active(s)).map((a) => a.id)).toContain(
+        "F0364",
+      );
   }
 });
 it("a redirected Supporter cannot supply discarded text", () => {
@@ -422,9 +442,9 @@ it("Boomerang tracks A3 and cancels the old occupancy on A5 reattachment", () =>
   const d = lookup(c.content, 31030);
   if (d.category !== "pokemon") throw Error();
   d.attacks.find((a) => a.id === "before")!.a5Effect = [
-    { kind: "pause" },
-    { kind: "attach_discard", index: 0, target: 0 },
-    { kind: "pause" },
+    { kind: "behavior", id: "verify.pause" },
+    { kind: "behavior", id: "verify.attach_discard", params: { index: 0, target: 0 } },
+    { kind: "behavior", id: "verify.pause" },
   ];
   const due = attack(cycle(attach(opening(c), 31016)), "before");
   expect(due.progress.delayed).toHaveLength(1);

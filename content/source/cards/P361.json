@@ -36,7 +36,8 @@
             "damage": 20,
             "a5Effect": [
               {
-                "kind": "shuffle_opponent_hand_card"
+                "kind": "shuffle_opponent_hand_cards",
+                "count": 1
               }
             ]
           }

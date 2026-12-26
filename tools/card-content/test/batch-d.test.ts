@@ -1,3 +1,5 @@
+import { rulesPosition } from "@open-poke-dojo/rules";
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { isDeckList, parseDeckList } from "@open-poke-dojo/cards/client";
@@ -97,7 +99,8 @@ test("hand evolution attaches only basic Darkness to the named line, then damage
   s = evolve(s, 20099, 0, 12383);
   s = answer(resume(s), "A", { kind: "choose_option", option: 1 });
   expect(prompt(s).options).toHaveLength(3);
-  for (const observer of outside) expect(readMatch(s, observer)).toMatchObject({ prompt: null });
+  for (const observer of outside)
+    expect(readMatch(s, observer, DEFAULT_RULE_SCRIPTS)).toMatchObject({ prompt: null });
   s = select(s, 21851, 21851, 21851);
   expect(prompt(s).options).toHaveLength(2);
   s = target(target(target(resume(s), 0), 1), 0);
@@ -132,7 +135,8 @@ test("active-only top six privately offers just supporters, then shuffles", () =
   s = invoke(s, "F0009");
   expect(prompt(s).candidates).toHaveLength(6);
   expect(prompt(s).options).toHaveLength(1);
-  for (const observer of outside) expect(readMatch(s, observer)).toMatchObject({ prompt: null });
+  for (const observer of outside)
+    expect(readMatch(s, observer, DEFAULT_RULE_SCRIPTS)).toMatchObject({ prompt: null });
   s = select(resume(s), 12103);
   expect(hosts(s, "F0009")).toEqual([]);
   expect(prints(s, s.players.A.hand)).toContain(12103);
@@ -156,7 +160,7 @@ test("bench-only switch lets the opponent choose and discards the source with it
   let s = start([15629, 15629, 22537], { benchA: [1], B: [17471, 16223, 17537], benchB: [1, 2] });
   expect(hosts(s, "F0026")).toEqual([1]);
   s = tool(s, 22537, 1);
-  expect(queryEffectiveRetreat(s, s.players.A.bench[0]!)).toBe(0);
+  expect(queryEffectiveRetreat(rulesPosition(s), s.players.A.bench[0]!)).toBe(0);
   s = invoke(s, "F0026", 1);
   const q = prompt(s, "B");
   expect(q.options).toHaveLength(2);
@@ -179,7 +183,8 @@ test("blind hand selection exposes one face only to the attacker before shufflin
   expect(prompt(s).candidates).toBeUndefined();
   s = answer(resume(s), "A", { kind: "choose_option", option: 0 });
   expect(prompt(s).candidates?.map((c) => c.print)).toEqual([20097]);
-  for (const observer of outside) expect(readMatch(s, observer)).toMatchObject({ prompt: null });
+  for (const observer of outside)
+    expect(readMatch(s, observer, DEFAULT_RULE_SCRIPTS)).toMatchObject({ prompt: null });
   s = select(resume(s), 20097);
   expect(prints(s, s.players.B.deck)).toContain(20097);
   resume(s);

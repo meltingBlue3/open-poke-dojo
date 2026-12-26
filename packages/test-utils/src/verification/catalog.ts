@@ -1,5 +1,5 @@
-import { summaryBehavior } from "./ability-summary.js";
-import { cardAttribute } from "./card-attribute.js";
+import { summaryBehavior } from "@open-poke-dojo/cards";
+import { cardAttribute } from "@open-poke-dojo/cards";
 import {
   clone,
   lookup,
@@ -10,7 +10,7 @@ import {
   type EnergyAttributeCode,
 } from "@open-poke-dojo/engine";
 import { stage3Content } from "./stage3.js";
-import type { CardCatalogEntry } from "./catalog-types.js";
+import type { CardCatalogEntry } from "@open-poke-dojo/cards";
 // Local verification set. Synthetic prints and attacks have no official admission.
 const content = clone(stage3Content);
 content.version = "local-stage4-v1";
@@ -191,7 +191,7 @@ for (const p of Object.values(content.prints)) {
       id: a.id,
       name: a.name,
       ...summaryBehavior(a),
-      text: descriptions[id] ?? a.rule ?? a.mechanic ?? a.name,
+      text: descriptions[id] ?? a.script ?? a.name,
     })),
   };
   presentationCatalog[id] = face;

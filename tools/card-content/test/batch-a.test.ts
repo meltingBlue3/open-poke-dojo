@@ -1,3 +1,5 @@
+import { rulesPosition } from "@open-poke-dojo/rules";
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import {
   energyUnits,
@@ -80,7 +82,7 @@ test("Batch A contains exactly the requested twenty-eight prints under nineteen 
 
 function revealed(s: S, expected: number[]) {
   for (const o of outside) {
-    const v = readMatch(s, o);
+    const v = readMatch(s, o, DEFAULT_RULE_SCRIPTS);
     if (!("events" in v)) throw Error("unexpected verifier");
     expect(v.players.A.hand).toBeNull();
     expect(v.events.filter((e) => e.type === "cardsRevealed")).toEqual(
@@ -98,8 +100,8 @@ test.each([
   "basic energy %i supplies one typed unit and consumes the turn attachment",
   (id, attribute) => {
     const s = resume(attach(start([basic, id, 16129]), id));
-    expect(energyUnits(s, s.players.A.active!)).toEqual([[attribute]]);
-    expect(legalActions(s, "A").some((a) => a.kind === "attach")).toBe(false);
+    expect(energyUnits(rulesPosition(s), s.players.A.active!)).toEqual([[attribute]]);
+    expect(legalActions(s, "A", DEFAULT_RULE_SCRIPTS).some((a) => a.kind === "attach")).toBe(false);
     expect(
       validateDeck([basic, ...Array<number>(59).fill(id)], pool.profiles.standard!.content, rules),
     ).toBe(true);
@@ -185,7 +187,10 @@ test.each([
     if (paid) s = select(s, ...Array<number>(paid).fill(16129));
     s = resume(s);
     for (const o of outside) {
-      expect(readMatch(s, o)).toMatchObject({ prompt: null, players: { A: { hand: null } } });
+      expect(readMatch(s, o, DEFAULT_RULE_SCRIPTS)).toMatchObject({
+        prompt: null,
+        players: { A: { hand: null } },
+      });
     }
     const p = prompt(s);
     const refs = (id: number) =>
@@ -250,8 +255,10 @@ test("a private miss and voluntary zero remain indistinguishable through public 
     b = resume(select(miss));
   expect(a.players.A.deckEpoch).toBe(2);
   for (const o of outside) {
-    expect(readMatch(hit, o)).toEqual(readMatch(miss, o));
-    expect(readMatch(a, o)).toEqual(readMatch(b, o));
+    expect(readMatch(hit, o, DEFAULT_RULE_SCRIPTS)).toEqual(
+      readMatch(miss, o, DEFAULT_RULE_SCRIPTS),
+    );
+    expect(readMatch(a, o, DEFAULT_RULE_SCRIPTS)).toEqual(readMatch(b, o, DEFAULT_RULE_SCRIPTS));
   }
 });
 
@@ -296,7 +303,8 @@ test.each([629, 12920])(
   "Rare Candy %i cannot skip the first turn or same-turn bench restriction",
   (id) => {
     const opening = start([basic, basic, id, second]);
-    const evolutions = (s: S) => legalActions(s, "A").filter((a) => a.kind === "evolve");
+    const evolutions = (s: S) =>
+      legalActions(s, "A", DEFAULT_RULE_SCRIPTS).filter((a) => a.kind === "evolve");
     expect(evolutions(opening)).toEqual([]);
     expect(can(opening, id)).toBe(false);
     const t = cycle(opening);

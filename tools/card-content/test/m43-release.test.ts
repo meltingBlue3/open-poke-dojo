@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import { readMatch } from "@open-poke-dojo/engine";
 import { answer, permutation } from "./match.js";
@@ -42,7 +43,7 @@ test("five released cards share one strict match: restore both private searches,
     s = invoke(s, slot, host);
     expect(prompt(s)).toMatchObject({ kind: "select_cards", zone: "deck" });
     for (const role of outside)
-      expect(readMatch(s, role)).toMatchObject({
+      expect(readMatch(s, role, DEFAULT_RULE_SCRIPTS)).toMatchObject({
         prompt: null,
         promptMeta: null,
         players: { A: { hand: null } },

@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { expect, test } from "vitest";
@@ -8,7 +9,7 @@ import {
   standardPlayableContent as content,
   parseDeckCode,
   exportDeckCode,
-} from "@open-poke-dojo/cards/verification";
+} from "@open-poke-dojo/test-utils/verification";
 import {
   canonical,
   lookup,
@@ -48,9 +49,10 @@ test("CP49 only the verification entry interprets OPD1 and the Stage 4 catalog",
   expect(lookup(content, 30021).hpBonus).toBe(50);
   expect(CARD_CATALOG[4158]).toBeUndefined();
   expect(() => parseDeckCode("OPD1-4158x1")).toThrow();
-  // Full public, executable and preset records remain deterministic.
+  // The M6.4 script and attack encoding changes the executable bundle and snapshot hash.
+  // The independently recorded preset, public catalog and history remain pinned below.
   expect(fingerprint(content)).toBe(
-    "d2f9355efbba0d1c98b17da784eb9f5644dff95f9be022d2c4807e14ae3189e0",
+    "975d323957df99c55bc257c7b74a61c69ffd5c3af2ef868adc80d89b91832d66",
   );
   expect(fingerprint(CARD_CATALOG)).toBe(
     "db49063bad8fd0c2cb2c2ed00cdee9636a8a8f5ad937329cbd19796bcf272b28",
@@ -146,12 +148,12 @@ test("a2d6b27 can resume its paid search and accept the original private answer"
     content,
     random: { version: "xoshiro128ss-v1" as const, seed: splitMixSeed(1) },
   };
-  const previous = replayMatch(config, recorded.slice(0, -1));
+  const previous = replayMatch(config, recorded.slice(0, -1), undefined, DEFAULT_RULE_SCRIPTS);
   if (previous.status !== "insufficient_evidence") throw Error(previous.status);
   const snapshot = JSON.parse(JSON.stringify(previous.state)) as MatchState;
   expect(snapshot.manifest.stateSchemaVersion).toBe("5");
   expect(fingerprint(snapshot)).toBe(
-    "40b3eb76481b6fb51d47378e4c1f9bb4bf17f39b247d8e99e02cb75a6292765a",
+    "7cb5eabbfa9d9878288337b3d0d8c4b5e9959ab85df7e9def7cb61e62178d368",
   );
   // Historic facts and private choice are independent of the source instruction encoding.
   expect(
@@ -169,11 +171,11 @@ test("a2d6b27 can resume its paid search and accept the original private answer"
     type: "decision",
     group: { prompts: [{ seat: "A", kind: "select_cards", zone: "deck", generation: 3 }] },
   });
-  const r = restoreMatch(snapshot, config);
+  const r = restoreMatch(snapshot, config, DEFAULT_RULE_SCRIPTS);
   if (r.status !== "restored") throw Error(r.status);
-  const next = advanceMatch(r.state, recorded.at(-1)!);
+  const next = advanceMatch(r.state, recorded.at(-1)!, DEFAULT_RULE_SCRIPTS);
   if (next.status !== "candidate") throw Error(next.status);
-  expect(replayMatch(config, recorded, next.state).status).toBe("verified");
+  expect(replayMatch(config, recorded, next.state, DEFAULT_RULE_SCRIPTS).status).toBe("verified");
 });
 
 test("bot reads public traits from the selected version even for reused numbers", () => {
@@ -203,7 +205,7 @@ test("the built protocol, simulator and general cards entry do not initialize an
  import {registerHooks} from "node:module";
  const seen=[];
  registerHooks({load(url,context,nextLoad){
-   if(url==="node:sqlite"||/\/cards\/dist\/(catalog\.js|stage3\.js|verification\.js|verification\/)/u.test(url)) seen.push(url);
+   if(url==="node:sqlite"||/\/(?:cards|test-utils)\/dist\/(catalog\.js|stage3\.js|verification\.js|verification\/)/u.test(url)) seen.push(url);
    return nextLoad(url,context);
  }});
  await import("@open-poke-dojo/protocol");
@@ -211,7 +213,7 @@ test("the built protocol, simulator and general cards entry do not initialize an
  await import("@open-poke-dojo/simulator");
  if(seen.length)throw Error("implicit content dependency: "+seen.join(","));
  // Positive control: the explicit legacy import must hit the same guard.
- await import("@open-poke-dojo/cards/verification");
+ await import("@open-poke-dojo/test-utils/verification");
  if(!seen.some(url=>url.endsWith("/catalog.js")))throw Error("missing control");
  `,
     ],

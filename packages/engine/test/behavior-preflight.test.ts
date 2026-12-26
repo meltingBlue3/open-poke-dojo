@@ -1,11 +1,11 @@
 import { expect, it } from "vitest";
 import {
   advanceMatch,
-  createBehaviorSet,
+  createScriptSet,
   createMatch,
   handRefs,
   legalActions,
-  type CardBehaviorSet,
+  type CardScriptSet,
   type CardDefinition,
   type CardDefinitionId,
   type Decision,
@@ -70,7 +70,7 @@ function config(): MatchConfig {
     random: { version: "scripted-tape-v1", tape: [true, order, order] },
   };
 }
-function answer(s: MatchState, seat: SeatId, decision: Decision, set: CardBehaviorSet) {
+function answer(s: MatchState, seat: SeatId, decision: Decision, set: CardScriptSet) {
   const r = advanceMatch(
     s,
     {
@@ -84,7 +84,7 @@ function answer(s: MatchState, seat: SeatId, decision: Decision, set: CardBehavi
   expect(r.status).toBe("candidate");
   return r.state;
 }
-function opening(set: CardBehaviorSet) {
+function opening(set: CardScriptSet) {
   let s = createMatch(config(), set).state;
   s = answer(s, "A", { kind: "order", choice: "first" }, set);
   for (const seat of ["A", "B"] as const) {
@@ -93,7 +93,7 @@ function opening(set: CardBehaviorSet) {
   return s;
 }
 function behaviors(allowed: boolean) {
-  return createBehaviorSet([
+  return createScriptSet([
     {
       id: behaviorId,
       canExecuteEffect(s, seat, source, params) {
@@ -107,8 +107,8 @@ function behaviors(allowed: boolean) {
         }).toThrow(/read-only/);
         return allowed;
       },
-      effectExecute({ m, result }) {
-        m.complete(result(1));
+      effectExecute({ ops, result }) {
+        ops.flow.complete(result(1));
       },
     },
   ]);

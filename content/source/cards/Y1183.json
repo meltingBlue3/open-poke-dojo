@@ -56,9 +56,10 @@
             "damage": 150,
             "a5Effect": [
               {
-                "kind": "discard_hand_cards",
-                "side": "opponent",
-                "count": 2
+                "kind": "move_hand",
+                "destination": "discard",
+                "count": 2,
+                "side": "opponent"
               }
             ]
           }

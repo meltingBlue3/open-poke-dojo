@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { it, expect } from "vitest";
 import {
   calculateDamage,
@@ -80,13 +81,16 @@ it("T01 mutual redraw then two single redraws, keeper locks prizes before bonus"
     version: "scripted-tape-v1",
     tape: [true, miss, miss, permutation(), miss, permutation(), miss],
   };
-  let s = step(createMatch(c).state, "A", { kind: "order", choice: "second" });
+  let s = step(createMatch(c, DEFAULT_RULE_SCRIPTS).state, "A", {
+    kind: "order",
+    choice: "second",
+  });
   expect(s.players.B.mulliganBonusMax).toBe(0);
   expect(handRefs(s, "B")[0]).toBe("B-2-0");
   s = step(s, "B", placement(s, "B"));
   expect(s.players.B.prizes).toHaveLength(6);
   expect(s.players.B.mulliganBonusMax).toBe(2);
-  expect(readMatch(s, { role: "player", seat: "A" })).toMatchObject({
+  expect(readMatch(s, { role: "player", seat: "A" }, DEFAULT_RULE_SCRIPTS)).toMatchObject({
     players: { B: { active: { faceDown: true }, hand: null } },
   });
   s = step(s, "A", placement(s, "A"));
@@ -94,7 +98,7 @@ it("T01 mutual redraw then two single redraws, keeper locks prizes before bonus"
   s = step(s, "B", { kind: "supplement", bench: [handRefs(s, "B")[6]!] });
   expect(s.current).toBe("B");
   expect(s.players.B.bench.length).toBe(1);
-  expect(restoreMatch(s, c).status).toBe("restored");
+  expect(restoreMatch(s, c, DEFAULT_RULE_SCRIPTS).status).toBe("restored");
 });
 it("retreat discards the selected energy and clears status", () => {
   const s = walkthrough("A", true)[4]!;
@@ -106,7 +110,7 @@ it("retreat discards the selected energy and clears status", () => {
   const n = step(s, "A", { kind: "retreat", bench: 0, discard: [0] });
   expect(n.players.A.discard).toEqual(["A:1"]);
   expect(n.players.A.bench[0]!.conditions.burn).toBeNull();
-  expect(legalActions(n, "A").some((a) => a.kind === "retreat")).toBe(false);
+  expect(legalActions(n, "A", DEFAULT_RULE_SCRIPTS).some((a) => a.kind === "retreat")).toBe(false);
 });
 it("T04 only loses on the next forced draw", () => {
   let s = walkthrough()[3]!;

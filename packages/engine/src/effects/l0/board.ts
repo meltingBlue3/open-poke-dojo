@@ -1,9 +1,11 @@
+import { collectActiveScripts } from "../../behaviors/active.js";
+import { readView } from "../../behaviors/view.js";
 import { checkTarget } from "./protection.js";
-import { other, type SeatId } from "../../domain/content.js";
+import { type SeatId } from "../../domain/content.js";
 import type { CardInstanceId, FormId } from "../../domain/identity.js";
 import type { EffectNode } from "../../resolution/frame.js";
-import { definition, board, top, handRefs } from "../../state/queries.js";
-import { field, ensureResolved, has } from "../../modifiers/rules.js";
+import { definition, board, top, handRefs, evolvesFrom } from "../../state/queries.js";
+import { ensureResolved } from "../../modifiers/rules.js";
 import type { Task } from "../../resolution/progress.js";
 import type { InPlayEntityRecord } from "../../state/model.js";
 import {
@@ -58,9 +60,20 @@ export function place(tx: EngineTx, seat: SeatId, bench: string[], active?: stri
         if (option?.kind !== "optional" || p.namedAbilityUsed.includes(a.quota.group)) return [];
         return [{ ...option, usageGroup: a.quota.group }];
       });
+      for (const { source, script } of collectActiveScripts(s, "didEnterPlay"))
+        if (source.host === host) effects.push(...(script.didEnterPlay!(readView(source)) ?? []));
       if (effects.length) pushFrame(tx, effects, [top(host)], "M");
     }
   }
+}
+
+export function evolveFromDeck(tx: EngineTx, e: InPlayEntityRecord, card: CardInstanceId) {
+  const seat = effectSeat(tx);
+  if (!board(tx.s.players[seat]).includes(e) || !evolvesFrom(tx.s, e, card) || checkTarget(tx, e))
+    return false;
+  takeForPlay(tx, seat, "deck", [card]);
+  evolve(tx, e, card, "deck");
+  return true;
 }
 
 export function evolve(
@@ -79,8 +92,8 @@ export function evolve(
   if (retained.includes("burn")) e.conditions.burn = before.burn;
   if (before.exclusive && retained.includes(before.exclusive.kind))
     e.conditions.exclusive = before.exclusive;
-  const sac = field(s, other(seat), "poison_sac");
-  if (sac) e.conditions.poison = before.poison;
+  const retainedPoison = !!before.poison && preservePoison(tx, e);
+  if (retainedPoison) e.conditions.poison = before.poison;
   if (e === p.active) activate(tx, seat);
   e.formGeneration++;
   e.lastEvolvedTurn = e.evolutionEligibleTurn = s.turn;
@@ -92,7 +105,7 @@ export function evolve(
   });
   ensureResolved(s);
   s.stats.evolutions++;
-  trigger(tx, e, card, "evolved", from);
+  trigger(tx, e, card, "evolved", from, "immediate", retainedPoison);
   if (from === "hand") {
     const effects = queryEffectiveAbilities(s, e).flatMap((a) =>
       a.activation?.trigger === "hand_evolution" &&
@@ -108,10 +121,12 @@ export function evolve(
     );
     if (effects.length) pushFrame(tx, effects, [card], "M");
   }
-  if (sac && before.poison && p.active === e && has(s, e, "gas"))
-    pushFrame(tx, [{ kind: "optional", nodes: [{ kind: "clear_poison" }] }], [card], "M");
 }
-
+function preservePoison(tx: EngineTx, target: InPlayEntityRecord) {
+  return collectActiveScripts(tx.s, "preservesPoison").some(({ source, script }) =>
+    script.preservesPoison!(readView({ ...source, target })),
+  );
+}
 export function devolve(
   tx: EngineTx,
   e: InPlayEntityRecord,
@@ -135,19 +150,16 @@ export function devolve(
   const poison = e.conditions.poison;
   clear(tx, e);
   ensureResolved(s);
-  if (field(s, other(s.instances[top(e)]!.owner), "poison_sac")) e.conditions.poison = poison;
+  if (preservePoison(tx, e)) e.conditions.poison = poison;
   return true;
 }
 
-export function selectEvolution(
-  tx: EngineTx,
-  cards: CardInstanceId[],
-  kind: "evolve_bench" | "evolve_from_deck",
-) {
+export function selectEvolution(tx: EngineTx, cards: CardInstanceId[], bench: boolean) {
   const s = tx.s,
     p = s.players[effectSeat(tx)],
     f = s.stack.at(-1)!;
-  if (!f.stepState && kind === "evolve_bench") {
+  const kind = "evolve_from_deck";
+  if (!f.stepState && bench) {
     f.stepState = {
       kind,
       targets: cards.map((id) => p.bench.find((e) => top(e) === id)!.id),
@@ -307,30 +319,6 @@ export function shrink(tx: EngineTx, indices: number[]) {
     if (t.host) detach(tx, host!, i);
     else leavePlay(tx, t.seat, p.bench[i]!);
   }
-}
-
-export function returnBench(tx: EngineTx) {
-  const seat = effectSeat(tx),
-    entity = tx.s.players[seat].bench[0];
-  if (entity) moveCards(tx, { seat, from: { entity }, to: "hand", cards: entityCards(entity) });
-}
-
-export function returnOpponent(tx: EngineTx) {
-  const seat = other(effectSeat(tx)),
-    entity = tx.s.players[seat].active!;
-  const denied = checkTarget(tx, entity);
-  if (denied) return denied;
-  moveCards(tx, { seat, from: { entity }, to: "hand", cards: entityCards(entity) });
-}
-
-export function returnSourceWithAttachments(tx: EngineTx) {
-  const seat = effectSeat(tx),
-    e = tx.s.players[seat].active;
-  if (!e) return 0;
-  const attachments = e.attachments.map((a) => a.card);
-  moveCards(tx, { seat, from: { attachments: e }, to: "hand", cards: attachments });
-  leavePlay(tx, seat, e, "hand");
-  return 1;
 }
 
 export function interrupt(tx: EngineTx, task: Task) {

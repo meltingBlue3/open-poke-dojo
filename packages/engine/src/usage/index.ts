@@ -1,3 +1,4 @@
+import type { AbilitySlotDefinition } from "../domain/content.js";
 export interface Usage {
   attached: boolean;
   retreated: boolean;
@@ -20,3 +21,9 @@ export const turnUsage = () => ({
 });
 export const available = (p: Usage, k?: "vstar" | "gx") =>
   !k || !(k === "gx" ? p.gxUsed : p.vstarUsed);
+
+export function abilityAvailable(p: Usage, entityId: string, a: AbilitySlotDefinition) {
+  if (!available(p, a.powerKind)) return false;
+  if (a.quota === "entity") return !p.entityAbilityUsed.includes(entityId + "/" + a.id);
+  return typeof a.quota !== "object" || !p.namedAbilityUsed.includes(a.quota.group);
+}

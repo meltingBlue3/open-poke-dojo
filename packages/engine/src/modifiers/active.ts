@@ -1,6 +1,8 @@
+import { readView } from "../behaviors/view.js";
+import { getCardScript } from "../behaviors/registry.js";
 import {
-  other,
   hasRuleBox,
+  other,
   type RuleTag,
   type CardDefinition,
   type SeatId,
@@ -11,7 +13,7 @@ import type {
   EnergyAttributeCode as Energy,
 } from "../domain/identity.js";
 import type { Position as S, InPlayEntityRecord as E, AttachmentRecord } from "../state/model.js";
-import { board, pokemon, definition, top, remainingPrizes } from "../state/board.js";
+import { board, pokemon, definition, top } from "../state/board.js";
 export const MODIFIER_KINDS = Object.freeze([
   "damage_out",
   "damage_in",
@@ -202,11 +204,17 @@ export function canAttachEnergy(
   if (d.basic || originZone === "attachment") return true;
   const profile = d.energyProfile;
   if (profile?.hostTrait && !pokemon(s, e).ruleTags?.includes(profile.hostTrait)) return false;
-  return !(
-    originZone === "hand" &&
-    profile?.text === "aurora" &&
-    s.players[ownerOf(s, e)].hand.length <= 1
+  return (
+    originZone !== "hand" || s.players[ownerOf(s, e)].hand.length > handAttachmentCost(s, e, d)
   );
+}
+export function handAttachmentCost(s: S, host: E, def: CardDefinition) {
+  const hook = def.script && getCardScript(def.script, s.behaviors).onQueryHandCost;
+  if (!hook) return 0;
+  const view = readView({ s, host, def });
+  const cost = hook(view.s, view.host, view.def);
+  if (!Number.isSafeInteger(cost) || cost < 0) throw Error("invalid hand attachment cost");
+  return cost;
 }
 export function protectsFromAbility(s: S, e: E, source: SeatId) {
   return (
@@ -231,14 +239,12 @@ export function attachmentUnits(s: S, e: E, a: AttachmentRecord): Energy[][] {
       : e.attachments.some((x) => x.id !== a.id && x.role === "special_energy"))
   )
     return override.units.map((u) => [...u]);
-  if (
-    p?.text === "reversal" &&
-    !hasRuleBox(pokemon(s, e)) &&
-    !pokemon(s, e).basic &&
-    pokemon(s, e).stage !== "basic" &&
-    remainingPrizes(s.players[seat]) > remainingPrizes(s.players[other(seat)])
-  )
-    return Array.from({ length: 3 }, () => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  if (d.script) {
+    const units = getCardScript(d.script, s.behaviors).onQueryProvidedEnergy?.(
+      readView({ s, host: e, card: a.card, seat, zone: "attachment" as const }),
+    );
+    if (units) return units.map((x) => [...x]);
+  }
   return p
     ? p.units.map((u) => [...u])
     : d.category === "energy"

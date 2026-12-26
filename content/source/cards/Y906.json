@@ -20,9 +20,10 @@
         "effect": [],
         "onActiveAttackDamage": [
           {
-            "kind": "discard_hand_cards",
-            "side": "opponent",
-            "count": 1
+            "kind": "move_hand",
+            "destination": "discard",
+            "count": 1,
+            "side": "opponent"
           }
         ]
       }

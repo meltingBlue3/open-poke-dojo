@@ -48,7 +48,9 @@
                   "kind": "optional",
                   "nodes": [
                     {
-                      "kind": "discard_hand"
+                      "kind": "move_hand",
+                      "destination": "discard",
+                      "count": "all"
                     },
                     {
                       "kind": "draw_cards",
@@ -82,7 +84,9 @@
                 }
               },
               {
-                "kind": "return_source_with_attachments"
+                "kind": "return_pokemon",
+                "target": "source",
+                "keepAttachments": true
               }
             ]
           }

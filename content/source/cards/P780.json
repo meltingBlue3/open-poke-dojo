@@ -52,7 +52,8 @@
             "name": "螺旋突进",
             "cost": [11, 11],
             "damage": 30,
-            "coinDamageUntilTails": {
+            "coin": {
+              "count": "until_tails",
               "per": 30
             }
           }

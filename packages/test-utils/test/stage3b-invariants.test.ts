@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { it, expect } from "vitest";
 import {
   clone,
@@ -25,11 +26,11 @@ import {
 function corrupt(id: string, build: () => S, breakRule: (s: S) => void) {
   it(id, () => {
     const s = build();
-    expect(checkInvariants(s)).toEqual([]);
+    expect(checkInvariants(s, DEFAULT_RULE_SCRIPTS)).toEqual([]);
     const bad = clone(s);
     breakRule(bad);
-    expect(checkInvariants(bad).map((x) => x.code)).toContain(id);
-    expect(restoreMatch(bad, s.config).status).toBe("invalid");
+    expect(checkInvariants(bad, DEFAULT_RULE_SCRIPTS).map((x) => x.code)).toContain(id);
+    expect(restoreMatch(bad, s.config, DEFAULT_RULE_SCRIPTS).status).toBe("invalid");
   });
 }
 const main = () => start([209]);
@@ -174,15 +175,15 @@ const transients: [string, () => S, (s: S) => void][] = [
 for (const [name, build, drop] of transients)
   it("transient " + name, () => {
     const s = build();
-    expect(checkInvariants(s)).toEqual([]);
+    expect(checkInvariants(s, DEFAULT_RULE_SCRIPTS)).toEqual([]);
     expect(actions(s)).toEqual([]);
     const broken = clone(s);
     drop(broken);
-    expect(checkInvariants(broken).some((e) => e.code !== "I10")).toBe(true);
+    expect(checkInvariants(broken, DEFAULT_RULE_SCRIPTS).some((e) => e.code !== "I10")).toBe(true);
     const opened = clone(s);
     opened.window = "M";
     opened.next = { type: "action", seat: s.current };
-    expect(checkInvariants(opened).some((e) => e.code !== "I10")).toBe(true);
+    expect(checkInvariants(opened, DEFAULT_RULE_SCRIPTS).some((e) => e.code !== "I10")).toBe(true);
   });
 it("trusted state survives either load order", () => {
   const s = cold(challenge(20)),
@@ -192,10 +193,12 @@ it("trusted state survives either load order", () => {
       Object.entries(state.config.content.definitions).reverse(),
     );
     const original = clone(state),
-      r = advanceMatch(state, input);
+      r = advanceMatch(state, input, DEFAULT_RULE_SCRIPTS);
     expect(r.status).toBe("unresolved_ruling");
     expect(r.state).toEqual(original);
     expect(r.state.result).toBeNull();
-    expect(advanceMatch(state, command(state, "A", { kind: "pass" })).status).toBe("candidate");
+    expect(
+      advanceMatch(state, command(state, "A", { kind: "pass" }), DEFAULT_RULE_SCRIPTS).status,
+    ).toBe("candidate");
   }
 });

@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import {
@@ -47,9 +48,10 @@ const searchRef = (s: MatchState, id: number) =>
 const legal = (s: MatchState, id: number) =>
   actions(s).some((x) => x.kind === "trainer" && x.cards.includes(ref(s, id)));
 const reject = (s: MatchState, cards: string[]) =>
-  expect(advanceMatch(s, command(s, s.current, { kind: "select_cards", cards })).status).toBe(
-    "rejected",
-  );
+  expect(
+    advanceMatch(s, command(s, s.current, { kind: "select_cards", cards }), DEFAULT_RULE_SCRIPTS)
+      .status,
+  ).toBe("rejected");
 
 it("Pokémon Communication reveals and returns a Pokémon, then offers it in a private search; cannot use without one", () => {
   const c = setup([209, 1850, 9100], [9101], [46]);
@@ -91,8 +93,12 @@ it("Tag Call includes only explicitly tagged Pokémon and Supporters; zero selec
     { role: "spectator" },
     { role: "public_replay" },
   ] as const) {
-    expect(readMatch(s, role)).toEqual(readMatch(none, role));
-    expect(readMatch(select(s), role)).toEqual(readMatch(select(none), role));
+    expect(readMatch(s, role, DEFAULT_RULE_SCRIPTS)).toEqual(
+      readMatch(none, role, DEFAULT_RULE_SCRIPTS),
+    );
+    expect(readMatch(select(s), role, DEFAULT_RULE_SCRIPTS)).toEqual(
+      readMatch(select(none), role, DEFAULT_RULE_SCRIPTS),
+    );
   }
   s = use(opening(make([9100, 9101, 1891])), 3176);
   // Supply the shuffle of 44 cards for a different resolved path.

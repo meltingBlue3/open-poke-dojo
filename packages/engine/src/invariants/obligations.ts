@@ -36,8 +36,9 @@ export function checkObligations(s: Position, check: InvariantCheck) {
     const validTask = s.next.type === (interactive ? "decision" : "auto_continue");
     check("I06", validTask, "task responsibility");
   }
+  const prev = f?.nodes[f.stepIndex - 1];
   const paused =
-    t?.kind !== "effect" || (!!f && f.stepIndex > 0 && f.nodes[f.stepIndex - 1]?.kind === "pause");
+    t?.kind !== "effect" || (prev?.kind === "behavior" && s.behaviors?.get(prev.id)?.pauses);
   check("I26", paused, "locked text continuation");
   check("I28", !g.endTurn || !open, "turn end obligation");
 }
@@ -82,7 +83,7 @@ export function checkFrameTasks(s: Position, check: InvariantCheck) {
         board(p).some((y) => y.id === x.entityId && y.attachments.some((a) => a.card === x.card)),
       ));
   check("I19", waiting, "partial attachment responses");
-  if (t?.kind === "embrace")
+  if (t?.kind === "effect_counters")
     check(
       "I31",
       t.count === 2 &&
@@ -119,7 +120,12 @@ function checkH(s: Position, check: InvariantCheck) {
     p = s.players[s.current];
   const resetting =
     !!s.progress.reset ===
-    !!(t?.kind === "effect" && node?.kind === "restore_prizes" && p.prizes.every((x) => !x.card));
+    !!(
+      t?.kind === "effect" &&
+      node?.kind === "behavior" &&
+      s.behaviors?.get(node.id)?.restoresPrizes &&
+      p.prizes.every((x) => !x.card)
+    );
   check("I30", resetting, "reset obligation");
   const awaitingPrize =
     !(t?.kind === "h" || t?.kind === "dream") ||

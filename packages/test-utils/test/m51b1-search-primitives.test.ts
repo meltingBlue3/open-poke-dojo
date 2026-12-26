@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import { advanceMatch, readMatch, type EffectNode, type MatchState } from "@open-poke-dojo/engine";
 import { command, currentPrompt, opening } from "../src/index.js";
@@ -29,6 +30,7 @@ function reject(s: MatchState, ...prints: number[]) {
         kind: "select_cards",
         cards: prints.map((print) => p.candidates!.find((c) => c.print === print)!.searchRef),
       }),
+      DEFAULT_RULE_SCRIPTS,
     ).status,
   ).toBe("rejected");
 }
@@ -82,7 +84,10 @@ test("a predicate-limited viewed subset may miss, shuffles all remaining cards o
     { role: "spectator" },
     { role: "public_replay" },
   ] as const) {
-    expect(readMatch(pending, o)).toMatchObject({ prompt: null, viewing: null });
+    expect(readMatch(pending, o, DEFAULT_RULE_SCRIPTS)).toMatchObject({
+      prompt: null,
+      viewing: null,
+    });
   }
   const done = cold(select(cold(pending)));
   expect(done.events.some((e) => e.type === "cardsRevealed")).toBe(false);

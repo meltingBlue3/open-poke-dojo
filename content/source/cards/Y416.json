@@ -56,14 +56,16 @@
             "damage": 0,
             "a5Effect": [
               {
-                "kind": "delayed_knockout"
+                "kind": "behavior",
+                "id": "knockout.at-end"
               }
             ],
             "extraEnergyEffect": {
               "cost": [5],
               "effect": [
                 {
-                  "kind": "discard_opponent_energy",
+                  "kind": "discard_attached_energy",
+                  "target": "opponent_active",
                   "count": "all"
                 }
               ]

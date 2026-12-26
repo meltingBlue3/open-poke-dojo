@@ -17,9 +17,9 @@
         "category": "energy",
         "basic": false,
         "energyProfile": {
-          "units": [[11]],
-          "text": "reversal"
-        }
+          "units": [[11]]
+        },
+        "script": "energy.reversal"
       }
     }
   ]

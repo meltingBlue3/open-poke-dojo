@@ -1,3 +1,5 @@
+import { rulesPosition } from "@open-poke-dojo/rules";
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import {
   handRefs,
@@ -32,7 +34,7 @@ const grass = 12651,
 function cost(s: MatchState) {
   const host = active(s),
     move = pokemon(s, host).attacks.find((a) => a.id === "E1018")!;
-  return queryEffectiveAttackCost(s, host, move);
+  return queryEffectiveAttackCost(rulesPosition(s), host, move);
 }
 test.each([true, false])(
   "敏捷虫: 挪到战斗场并进化顺序不改变条件费用（先进化=%s）",
@@ -103,7 +105,7 @@ test("灵界面具: 对手招式受伤后由攻击方自己选弃，手牌私密
     { role: "spectator" },
     { role: "public_replay" },
   ] as const)
-    expect(readMatch(hit, observer)).toMatchObject({
+    expect(readMatch(hit, observer, DEFAULT_RULE_SCRIPTS)).toMatchObject({
       prompt: null,
       promptMeta: null,
       players: { A: { hand: null } },

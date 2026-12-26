@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, it } from "vitest";
 import {
   advanceMatch,
@@ -18,7 +19,7 @@ function setup(first: number, second = 3) {
     [209, 30016, 30016],
     [209],
     [reverse, reverse],
-    [{ kind: "exchange_prize", filter: "basic_pokemon" }],
+    [{ kind: "behavior", id: "prize.exchange", params: { consumeSource: true } }],
   );
   delete lookup(c.content, 30016).ruleTags;
   c.decks.A.splice(7, 6, first, second, 881, 5, 30002, 2);
@@ -32,7 +33,7 @@ const observers = [
 ] as const;
 function paired(a: MatchState, b: MatchState) {
   for (const o of observers) {
-    expect(readMatch(a, o)).toEqual(readMatch(b, o));
+    expect(readMatch(a, o, DEFAULT_RULE_SCRIPTS)).toEqual(readMatch(b, o, DEFAULT_RULE_SCRIPTS));
     const wire = (s: MatchState) =>
       buildBattleViewEnvelope(s, o, "online_matchmaking", () => "opaque");
     expect(wire(a)).toEqual(wire(b));
@@ -52,7 +53,11 @@ it("privately views every occupied Prize and rotates references on a zero pick w
   const invalid = p.candidates![1]!.searchRef;
   for (const seat of ["A", "B"] as const)
     expect(
-      advanceMatch(a, command(a, seat, { kind: "select_cards", cards: [invalid] })).status,
+      advanceMatch(
+        a,
+        command(a, seat, { kind: "select_cards", cards: [invalid] }),
+        DEFAULT_RULE_SCRIPTS,
+      ).status,
     ).toBe("rejected");
   const done = cold(choose(a));
   paired(done, cold(choose(b)));
@@ -66,7 +71,11 @@ it("privately views every occupied Prize and rotates references on a zero pick w
   const old = p.candidates!.map((c) => c.searchRef);
   expect(currentPrompt(again).candidates?.some((c) => old.includes(c.searchRef))).toBe(false);
   expect(
-    advanceMatch(again, command(again, "A", { kind: "select_cards", cards: [old[0]!] })).status,
+    advanceMatch(
+      again,
+      command(again, "A", { kind: "select_cards", cards: [old[0]!] }),
+      DEFAULT_RULE_SCRIPTS,
+    ).status,
   ).toBe("rejected");
 });
 
@@ -75,7 +84,7 @@ it("replaces the selected Prize with the staged source before shuffling, reveali
     b = setup(9100, 4);
   const take = (s: MatchState) => choose(s, String(currentPrompt(s).options[0]));
   const done = take(a);
-  const restored = restoreMatch(JSON.parse(JSON.stringify(a)), a.config);
+  const restored = restoreMatch(JSON.parse(JSON.stringify(a)), a.config, DEFAULT_RULE_SCRIPTS);
   if (restored.status !== "restored") throw Error("resume");
   expect(take(restored.state)).toEqual(done);
   expect(cold(done)).toEqual(done);
@@ -89,13 +98,13 @@ it("replaces the selected Prize with the staged source before shuffling, reveali
     { type: "cardsRevealed", seat: "A", cards: [selected] },
   ]);
   expect(done.events.some((e) => e.type === "prize")).toBe(false);
-  expect(checkInvariants(done)).toEqual([]);
+  expect(checkInvariants(done, DEFAULT_RULE_SCRIPTS)).toEqual([]);
   const corrupt = clone(done);
   corrupt.players.A.prizes[5]!.card = selected;
-  expect(checkInvariants(corrupt).map((e) => e.code)).toEqual(
+  expect(checkInvariants(corrupt, DEFAULT_RULE_SCRIPTS).map((e) => e.code)).toEqual(
     expect.arrayContaining(["I02", "I07"]),
   );
-  expect(restoreMatch(corrupt, a.config).status).toBe("invalid");
+  expect(restoreMatch(corrupt, a.config, DEFAULT_RULE_SCRIPTS).status).toBe("invalid");
 });
 
 it("leaves taken slots vacant and later draws the replacement through the ordinary prize window", () => {
@@ -103,7 +112,7 @@ it("leaves taken slots vacant and later draws the replacement through the ordina
     [31030, 30016],
     [209, 209, 209],
     [[4, 3, 2, 1, 0]],
-    [{ kind: "exchange_prize", filter: "basic_pokemon" }],
+    [{ kind: "behavior", id: "prize.exchange", params: { consumeSource: true } }],
   );
   c.decks.A[8] = 9100;
   const ready = cycle(opening(c, [], [1, 2]));

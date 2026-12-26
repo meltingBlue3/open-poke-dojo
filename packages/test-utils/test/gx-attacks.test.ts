@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, it } from "vitest";
 import {
   advanceMatch,
@@ -49,7 +50,7 @@ const ownMoves = (c: MatchContentBundle, moves: AttackSlotDefinition[]) => {
 };
 const equip = (c: MatchContentBundle) => {
   const a = ownMoves(c, [gx("native", { cost: [11] })]);
-  a.abilities = [{ id: "perfection" as AbilitySlotId, name: "完美", rule: "perfection" }];
+  a.abilities = [{ id: "perfection" as AbilitySlotId, name: "完美", script: "perfection" }];
   mon(c, 30003).ruleTags = ["GX"];
   mon(c, 30003).attacks = [{ id: "ordinary", name: "普通", damage: 20, cost: [11] }];
   mon(c, 31030).ruleTags = ["GX"];
@@ -63,7 +64,12 @@ const equip = (c: MatchContentBundle) => {
   mon(c, 9100).hp = 350;
 };
 it("Perfection pays copied costs, sees the bench and discard, shares the GX marker and survives replay", () => {
-  const c = config([30006, 30003, 31030, 30001, 30016], [9100], [], [{ kind: "discard_hand" }]);
+  const c = config(
+    [30006, 30003, 31030, 30001, 30016],
+    [9100],
+    [],
+    [{ kind: "move_hand", destination: "discard", count: "all" }],
+  );
   equip(c.content);
   let s = opening(c, [1]);
   expect(actions(s)).not.toContainEqual(borrowed(30003, "ordinary"));
@@ -134,8 +140,7 @@ it("Black Lance targets only a historical GX or EX on the opposing bench", () =>
       name: "黑枪",
       cost: [],
       damage: 30,
-      benchDamage: 60,
-      benchDamageTraits: ["GX", "EX"],
+      targets: { benchDamage: 60, traits: ["GX", "EX"] },
     },
   ]);
   mon(c.content, 31030).ruleTags = ["GX"];
@@ -151,7 +156,13 @@ it("Black Lance targets only a historical GX or EX on the opposing bench", () =>
 it("Trainer hand lock blocks all trainer categories but not Pokémon or Energy, and Horror House also locks those", () => {
   const make = (kind: "trainer_hand_lock" | "hand_play_lock") => {
     const c = config([30006], [9100, 209, 30001, 881, 31004, 31040]);
-    ownMoves(c.content, [gx("lock", { a5Effect: [{ kind }] })]);
+    ownMoves(c.content, [
+      gx("lock", {
+        a5Effect: [
+          { kind: "behavior", id: kind === "trainer_hand_lock" ? "lock.trainers" : "lock.hand" },
+        ],
+      }),
+    ]);
     return cold(attack(cycle(opening(c)), "lock"));
   };
   const t = make("trainer_hand_lock");
@@ -167,7 +178,7 @@ it("Trainer hand lock blocks all trainer categories but not Pokémon or Energy, 
 
 it("delayed knockout happens before checkup at the end of the affected player's next turn; retreat clears it", () => {
   const c = config([30006], [9100, 209, 30001]);
-  ownMoves(c.content, [gx("moon", { a5Effect: [{ kind: "delayed_knockout" }] })]);
+  ownMoves(c.content, [gx("moon", { a5Effect: [{ kind: "behavior", id: "knockout.at-end" }] })]);
   const b = mon(c.content, 9100);
   b.retreat = 1;
   b.hp = 350;
@@ -246,7 +257,16 @@ it("GX trait prize boost only applies when damage KOs GX/EX, not modern ex or di
         name: "打",
         cost: [],
         damage: 100,
-        extraPrizeOnTraitKnockout: { traits: ["GX", "EX"], count: 1 },
+        prizeBonus: {
+          count: 1,
+          where: {
+            kind: "any",
+            predicates: [
+              { kind: "hasTrait" as const, value: "GX" as const },
+              { kind: "hasTrait" as const, value: "EX" as const },
+            ],
+          },
+        },
       },
     ]);
     const defender = mon(c.content, 9100);
@@ -301,7 +321,7 @@ it("Poltergeist looks at the opposing hand privately, computes trainer count, an
 it("a copied GX from an opponent pays the declaration cost and consumes the same marker", () => {
   const c = config([30006], [9100]);
   ownMoves(c.content, [
-    { id: "copy", name: "借用", cost: [], damage: 0, copyOpponentAttack: true },
+    { id: "copy", name: "借用", cost: [], damage: 0, copy: { from: "opponent" as const } },
     gx("native"),
   ]);
   const defender = mon(c.content, 9100);
@@ -326,7 +346,7 @@ it("returning the attacker on a GX returns attached cards to hand, paralyzes def
       damage: 20,
       a5Effect: [
         { kind: "condition", side: "opponent", spec: { kind: "paralysis" } },
-        { kind: "return_source_with_attachments" },
+        { kind: "return_pokemon", target: "source", keepAttachments: true },
       ],
     }),
   ]);
@@ -351,7 +371,7 @@ function reviveScenario(printed: number[]) {
     [30006, 30003, 31030, 30001, 30016, ...printed.slice(0, 2), 209],
     [9100],
     [],
-    [{ kind: "discard_hand" }],
+    [{ kind: "move_hand", destination: "discard", count: "all" }],
   );
   c.decks.A[13] = printed[2] ?? 209;
   ownMoves(c.content, [
@@ -440,9 +460,10 @@ it("revival maximizes actual legal assignment with exclusive Energy and private 
   const exclusive = prompt.requiredCardGroup!.options[0]!;
   expect(prompt.candidates?.find((x) => x.searchRef === exclusive)?.print).toBe(30002);
   const wrong = prompt.options.map(String).find((x) => x !== exclusive)!;
-  expect(advanceMatch(s, command(s, "A", { kind: "select_cards", cards: [wrong] })).status).toBe(
-    "rejected",
-  );
+  expect(
+    advanceMatch(s, command(s, "A", { kind: "select_cards", cards: [wrong] }), DEFAULT_RULE_SCRIPTS)
+      .status,
+  ).toBe("rejected");
   const envelope = buildBattleViewEnvelope(
     s,
     { role: "player", seat: "A" },
@@ -479,7 +500,7 @@ it("Perfection borrows return GX from own bench but returns the actual attacker 
       damage: 50,
       a5Effect: [
         { kind: "condition", side: "opponent", spec: { kind: "paralysis" } },
-        { kind: "return_source_with_attachments" },
+        { kind: "return_pokemon", target: "source", keepAttachments: true },
       ],
     }),
   ];

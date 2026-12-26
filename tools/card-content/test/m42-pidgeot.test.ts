@@ -1,3 +1,5 @@
+import { rulesPosition } from "@open-poke-dojo/rules";
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import { readMatch, queryEffectiveBenchLimit } from "@open-poke-dojo/engine";
 import {
@@ -133,8 +135,8 @@ test("M4.2 Quick Search candidate and chosen-card identity do not leak to oppone
   const b = invoke(twoBirds(12656), search);
   expect(prompt(a).candidates).not.toEqual(prompt(b).candidates);
   for (const observer of outside) {
-    const projection = readMatch(a, observer);
-    expect(projection).toEqual(readMatch(b, observer));
+    const projection = readMatch(a, observer, DEFAULT_RULE_SCRIPTS);
+    expect(projection).toEqual(readMatch(b, observer, DEFAULT_RULE_SCRIPTS));
     expect(projection).toMatchObject({
       prompt: null,
       promptMeta: null,
@@ -152,9 +154,16 @@ test("M4.2 Quick Search candidate and chosen-card identity do not leak to oppone
     prints(pickedB, pickedB.players.A.hand),
   );
   for (const observer of outside) {
-    expect(readMatch(pickedA, observer)).toEqual(readMatch(pickedB, observer));
-    expect(readMatch(pickedA, observer)).toEqual(readMatch(alternatePick, observer));
-    expect(readMatch(pickedA, observer)).toMatchObject({ prompt: null, promptMeta: null });
+    expect(readMatch(pickedA, observer, DEFAULT_RULE_SCRIPTS)).toEqual(
+      readMatch(pickedB, observer, DEFAULT_RULE_SCRIPTS),
+    );
+    expect(readMatch(pickedA, observer, DEFAULT_RULE_SCRIPTS)).toEqual(
+      readMatch(alternatePick, observer, DEFAULT_RULE_SCRIPTS),
+    );
+    expect(readMatch(pickedA, observer, DEFAULT_RULE_SCRIPTS)).toMatchObject({
+      prompt: null,
+      promptMeta: null,
+    });
   }
   expect(pickedA.events.filter((e) => e.type === "cardsRevealed")).toEqual([]);
   verify(pickedA);
@@ -194,7 +203,9 @@ test("M4.2 Blustery Wind with no Stadium needs no optional decision", () => {
   const s = attack(charged(false), gale);
   expect(active(s, "B").damageCounters).toBe(12);
   expect(s.current).toBe("B");
-  expect(readMatch(s, { role: "player", seat: "A" })).toMatchObject({ prompt: null });
+  expect(readMatch(s, { role: "player", seat: "A" }, DEFAULT_RULE_SCRIPTS)).toMatchObject({
+    prompt: null,
+  });
   verify(s);
 });
 
@@ -213,7 +224,7 @@ test("M4.2 Blustery Wind removing Area Zero Underdepths triggers expanded-board 
   s = evolve(pass(s), pidgeot, 0, candy);
   s = attach(s, psychic);
   s = evolve(pass(s), tera, 0, candy);
-  expect(queryEffectiveBenchLimit(s, "B")).toBe(8);
+  expect(queryEffectiveBenchLimit(rulesPosition(s), "B")).toBe(8);
   for (const basic of basics.slice(0, 3)) s = place(cycle(s), basic);
   expect(s.players.B.bench).toHaveLength(8);
   s = attack(pass(s), gale);
@@ -223,7 +234,7 @@ test("M4.2 Blustery Wind removing Area Zero Underdepths triggers expanded-board 
   expect(prompt(s, "B")).toMatchObject({ kind: "overflow", exact: 3 });
   s = answer(s, "B", { kind: "overflow", indices: [5, 6, 7] });
   expect(s.players.B.bench).toHaveLength(5);
-  expect(queryEffectiveBenchLimit(s, "B")).toBe(5);
+  expect(queryEffectiveBenchLimit(rulesPosition(s), "B")).toBe(5);
   expect(prints(s, s.players.B.discard)).toContain(hollow);
   verify(s);
 });

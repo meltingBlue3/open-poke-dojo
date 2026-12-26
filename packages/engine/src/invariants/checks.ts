@@ -123,7 +123,7 @@ function checkPayments(s: MatchState, check: InvariantCheck) {
               matchesFilter(definition(s, card), cost.filter, s.config.rules.toolsAreItems)) &&
             !frame.sourceCards.includes(card),
         ) &&
-        paymentEvidence(s, frame, paid, cost.kind === "pay_lost_zone_cost");
+        paymentEvidence(s, frame, paid, cost.destination === "lost_zone");
       check("I07", validPayment, "payment evidence");
     }
   }

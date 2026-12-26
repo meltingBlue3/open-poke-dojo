@@ -38,8 +38,7 @@ const neutral = {
       name: "Splash",
       cost: [11],
       damage: 20,
-      benchDamage: 10,
-      benchDamageAll: true,
+      targets: { benchDamage: 10, all: true },
     },
   ],
 } as unknown as CardDefinition;

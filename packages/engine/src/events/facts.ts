@@ -1,3 +1,4 @@
+import type { DamageResponse } from "../resolution/progress.js";
 import { delta } from "../modifiers/active.js";
 import type { Trigger } from "../triggers/queue.js";
 import type { Position, InPlayEntityRecord, Window, MatchResult } from "../state/model.js";
@@ -11,13 +12,14 @@ type CardList = { cards: CardInstanceId[] };
 type CounterTarget = { target: InPlayEntityId; count: number };
 export type RuleEvent =
   | Seated<"activation">
-  | { type: "boomerang"; card: CardInstanceId; event: number }
+  | { type: "reattachmentScheduled"; card: CardInstanceId; event: number }
   | {
       type: "coinDecision";
       purpose: string;
       cursor: number | null;
       adopted: boolean;
       forced: boolean;
+      replacement?: boolean;
     }
   | {
       type: "survival";
@@ -120,7 +122,7 @@ export type RuleEvent =
         maxHP: number;
         trace: DamageCalculationTrace;
         /** Internal A4 witness for effective attachments eligible to respond in A6. */
-        responseTools?: CardInstanceId[];
+        responses?: DamageResponse[];
         retaliationCounters?: number;
         remaining: number;
       }

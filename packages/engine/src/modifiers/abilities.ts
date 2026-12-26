@@ -1,15 +1,15 @@
+import { readView } from "../behaviors/view.js";
+import { getCardScript } from "../behaviors/registry.js";
 import {
-  other,
   seats,
-  hasRuleBox,
   type SeatId,
   type AbilitySlotDefinition,
   type AttackSlotDefinition,
 } from "../domain/content.js";
 import type { CardInstanceId } from "../domain/identity.js";
 import type { AttachmentRecord, Position as S, InPlayEntityRecord as E } from "../state/model.js";
-import { collectBehaviorExtraAttacks } from "../behaviors/registry.js";
-import { pokemon, definition } from "../state/board.js";
+import { collectExtraAttacks } from "../behaviors/registry.js";
+import { pokemon, definition, top } from "../state/board.js";
 import { ownerOf, values, effectiveTools, toolsSuppressed, protectsFromAbility } from "./active.js";
 export function nativeSlots(s: S, e: E) {
   return pokemon(s, e).abilities.filter(
@@ -18,16 +18,23 @@ export function nativeSlots(s: S, e: E) {
 }
 type Source = { seat: SeatId; host: E; slot: AbilitySlotDefinition };
 function suppresses(s: S, source: Source, e: E, a: AbilitySlotDefinition) {
-  const { seat, host, slot } = source,
-    d = pokemon(s, e),
-    otherSide = seat !== ownerOf(s, e);
-  if (host === e || slot.id === a.id) return false;
-  if (protectsFromAbility(s, e, seat)) return false;
-  if (slot.rule === "gas") return otherSide;
-  if (slot.rule === "basic_lock") return d.basic;
-  if (slot.rule === "opposing_basics") return otherSide && d.basic && !hasRuleBox(d);
-  if (slot.mechanic === "suppress_active") return otherSide && s.players[other(seat)].active === e;
-  return slot.mechanic === "suppress_box" && hasRuleBox(d) && !d.ruleTags?.includes("future");
+  const { seat, host, slot } = source;
+  if (!slot.script || host === e || slot.id === a.id) return false;
+  const hook = getCardScript(slot.script, s.behaviors).onQuerySuppression;
+  if (!hook || protectsFromAbility(s, e, seat)) return false;
+  return hook(
+    readView({
+      s,
+      seat,
+      host,
+      card: top(host),
+      zone: "board" as const,
+      ability: slot,
+      target: e,
+      targetSeat: ownerOf(s, e),
+      slot: a,
+    }),
+  );
 }
 function effectiveSources(s: S) {
   const sources: Source[] = seats.flatMap((seat) => {
@@ -56,10 +63,6 @@ export function queryEffectiveAbilities(s: S, e: E) {
     });
   return result;
 }
-// Compatibility entry point; do not include other plugins' attacks.
-export function perfectionAttacks(s: S, e: E) {
-  return collectBehaviorExtraAttacks(s, e, queryEffectiveAbilities(s, e), "perfection");
-}
 export const attacks = (
   s: S,
   e: E,
@@ -71,5 +74,5 @@ export const attacks = (
   ...effectiveTools(s, e).flatMap((a) =>
     (definition(s, a.card).grantedAttacks ?? []).map((move) => ({ ...move, grant: a })),
   ),
-  ...collectBehaviorExtraAttacks(s, e, queryEffectiveAbilities(s, e)),
+  ...collectExtraAttacks(s, e, queryEffectiveAbilities(s, e)),
 ];

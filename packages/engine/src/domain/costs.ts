@@ -2,18 +2,16 @@ import type { EffectNode, HandCost } from "../resolution/frame.js";
 
 // Costs belong to the declaration, never to a branch entered after commitment.
 export function isHandCost(node?: EffectNode): node is HandCost {
-  return node?.kind === "pay_discard_cost" || node?.kind === "pay_lost_zone_cost";
+  return node?.kind === "pay_discard_cost";
 }
 export function costFree(node: EffectNode): boolean {
   switch (node.kind) {
     case "additional_discard":
-    case "pay_lost_zone_cost":
     case "pay_discard_cost":
       return false;
     case "conditional":
       return [...node.then, ...(node.otherwise ?? [])].every(costFree);
-    case "choose_order":
-    case "choose_one":
+    case "choose":
       return node.branches.every((branch) => branch.every(costFree));
     case "bench_from_discard":
       return (node.onPlaced ?? []).every(costFree);

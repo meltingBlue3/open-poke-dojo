@@ -59,10 +59,19 @@
             "name": "惊爆大头",
             "cost": [2, 2],
             "damage": 0,
-            "prizeOrEnergyDamage": {
-              "kind": "lost_board_energy",
-              "attribute": 2,
-              "per": 50
+            "preDamageEffect": [
+              {
+                "kind": "behavior",
+                "id": "resource.lost_board_energy",
+                "params": {
+                  "attribute": 2
+                }
+              }
+            ],
+            "preDamageCount": {
+              "step": 0,
+              "per": 50,
+              "removeAfter": "lost_zone"
             }
           },
           {
@@ -73,7 +82,8 @@
             "powerKind": "gx",
             "a5Effect": [
               {
-                "kind": "discard_prize_attach_energy"
+                "kind": "behavior",
+                "id": "prize.energy"
               }
             ]
           }

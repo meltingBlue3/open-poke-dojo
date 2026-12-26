@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import { readMatch, type MatchState } from "@open-poke-dojo/engine";
 import {
@@ -41,7 +42,8 @@ test("Great Ball privately views only seven cards, reveals the chosen Pokemon an
   expect(p.candidates).toHaveLength(7);
   expect(p.options).toEqual([p.candidates![0]!.searchRef]);
   reject(s, [p.candidates![1]!.searchRef]);
-  for (const observer of outside) expect(readMatch(s, observer)).toMatchObject({ prompt: null });
+  for (const observer of outside)
+    expect(readMatch(s, observer, DEFAULT_RULE_SCRIPTS)).toMatchObject({ prompt: null });
   s = resume(select(s, basic));
   expect(prints(s, s.players.A.hand)).toContain(basic);
   expect(s.events.filter((e) => e.type === "cardsRevealed")).toHaveLength(1);

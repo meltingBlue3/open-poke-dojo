@@ -109,7 +109,7 @@ test.each(["deck", "discard"] as const)("Y596 attach from %s does not draw", (zo
     zone === "deck"
       ? [{ kind: "attach_deck_energy", max: 1, anyEnergy: true }]
       : [
-          { kind: "discard_hand" },
+          { kind: "move_hand", destination: "discard", count: "all" },
           { kind: "attach_effect_energy", zone, target: "board", max: 1, anyEnergy: true },
         ];
   const c = fixture(zone === "deck" ? [16257, 30016] : [16257, turbo, 30016], [9100], [], nodes);
@@ -150,7 +150,7 @@ test.each([{ effect: [] }, { effect: [{ kind: "pay_discard_cost", count: 1 }] }]
 test("Y596 rejects capture text combined with onHandAttach", () => {
   const c = fixture([16257, turbo]);
   const d = lookup(c.content, turbo);
-  d.energyProfile!.text = "capture";
+  d.script = "energy.capture";
   expect(definition.safeParse(d).success).toBe(false);
   expect(validateDeck(c.decks.A, c.content, c.rules)).toBe(false);
 });

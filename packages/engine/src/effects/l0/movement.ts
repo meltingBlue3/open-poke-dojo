@@ -1,7 +1,9 @@
+import { Unresolved } from "../../domain/unresolved.js";
 import type { SeatId } from "../../domain/content.js";
 import type { CardInstanceId } from "../../domain/identity.js";
 import type { InPlayEntityRecord, Position, ResolutionStagingRecord } from "../../state/model.js";
-import { board } from "../../state/queries.js";
+import { board, definition } from "../../state/queries.js";
+import { readView } from "../../behaviors/view.js";
 import { destination as replaceDiscard } from "../../triggers/replacement.js";
 import { type EngineTx, effectSeat, emit, roll } from "./core.js";
 
@@ -247,4 +249,94 @@ export function moveCards(tx: EngineTx, move: CardMove) {
       else tx.s.staging.push(...entries);
     }
   }
+}
+
+export function holdPrizes(tx: EngineTx, restore: boolean) {
+  const s = tx.s,
+    seat = effectSeat(tx),
+    p = s.players[seat];
+  if (restore) {
+    const reset = s.progress.reset;
+    if (reset) {
+      if (reset.seat !== seat || p.prizes.some((slot) => slot.card))
+        throw new Unresolved("unsafe prize restoration");
+      p.prizes = reset.cards.map((card, slot) => ({
+        card,
+        slot,
+        ...(p.prizes[slot]?.faceUp ? { faceUp: true as const } : {}),
+      }));
+      delete s.progress.reset;
+    }
+  } else if (p.prizes.every((x) => x.card)) {
+    s.progress.reset = { seat, cards: p.prizes.map((x) => x.card!) };
+    for (const x of p.prizes) x.card = null;
+  }
+}
+
+export function exchangeStaged(tx: EngineTx, slot: number, source: CardInstanceId) {
+  const s = tx.s,
+    seat = effectSeat(tx),
+    frame = s.stack.at(-1);
+  const staged = s.staging.find(
+    (x) => x.card === source && x.purpose === "in_use_trainer" && x.frameId === frame?.frameId,
+  );
+  const node = frame?.nodes[frame.stepIndex];
+  if (
+    !staged ||
+    !frame ||
+    frame.sourceCards.length !== 1 ||
+    frame.sourceCards[0] !== source ||
+    frame.stepIndex !== frame.nodes.length - 1 ||
+    node?.kind !== "behavior" ||
+    node.params?.consumeSource !== true
+  )
+    throw new Unresolved("only the final step may consume a single staged item");
+  const card = s.players[seat].prizes[slot]?.card;
+  if (!card || !s.behaviors?.get(node.id)?.acceptsCard?.(readView(definition(s, card))))
+    throw Error("invalid prize exchange target");
+  moveCards(tx, { seat, from: { prize: slot }, to: "hand", cards: [card], reveal: "public" });
+  moveCards(tx, { seat, from: "staging", to: "prize", slot, cards: [source] });
+  shufflePrizes(tx, seat, { slot, source, card });
+}
+
+export function shufflePrizes(
+  tx: EngineTx,
+  seat: SeatId,
+  exchange?: { slot: number; source: CardInstanceId; card: CardInstanceId },
+) {
+  const slots = tx.s.players[seat].prizes.filter((x) => x.card);
+  if (!slots.length) return;
+  const cards = slots.map((x) => x.card!);
+  const randomIndex = tx.s.random.requests;
+  const order = roll(tx, "shuffle-prizes-" + seat, slots.length);
+  slots.forEach((x, i) => {
+    delete x.faceUp;
+    x.card = cards[order[i]!]!;
+  });
+  // The permutation and exchange slot are private verifier evidence.
+  emit(tx, {
+    type: "prizesShuffled",
+    seat,
+    slots: slots.map((x) => x.slot),
+    randomIndex,
+    ...(exchange ? { exchange } : {}),
+  });
+}
+
+export function swapPrizes(tx: EngineTx, i: number, j: number) {
+  const s = tx.s,
+    seat = effectSeat(tx),
+    p = s.players[seat];
+  if (!p.prizes[i]?.card || !p.prizes[j]?.card) return;
+  const a = p.prizes[i]!,
+    b = p.prizes[j]!;
+  emit(tx, { type: "cardsRevealed", seat, cards: [a.card!] });
+  [a.card, b.card] = [b.card, a.card];
+  const faceA = a.faceUp,
+    faceB = b.faceUp;
+  delete a.faceUp;
+  delete b.faceUp;
+  if (faceA) b.faceUp = true;
+  if (faceB) a.faceUp = true;
+  emit(tx, { type: "prizeSwap", seat, i, j });
 }

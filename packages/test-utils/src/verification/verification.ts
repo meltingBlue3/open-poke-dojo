@@ -69,7 +69,7 @@ trainer(881, "T0297.2", "高级球", "item", "deck", [
   { kind: "shuffle_deck" },
 ]);
 trainer(9001, "research", "博士的研究", "supporter", "hand_or_deck", [
-  { kind: "discard_hand" },
+  { kind: "move_hand", destination: "discard", count: "all" },
   { kind: "draw_cards", count: 7 },
 ]);
 trainer(9002, "switch", "宝可梦交替", "item", "bench", [own]);

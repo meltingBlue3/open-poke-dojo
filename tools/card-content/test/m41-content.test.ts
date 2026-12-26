@@ -1,6 +1,7 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import { buildPackage } from "@open-poke-dojo/cards";
-import { findBehaviorResolutionErrors, createMatch } from "@open-poke-dojo/engine";
+import { findScriptResolutionErrors, createMatch } from "@open-poke-dojo/engine";
 import { materialize, validateDeckForFormat, summarizeDeck } from "@open-poke-dojo/rules";
 import { auditContentBundle } from "@open-poke-dojo/rule-audit";
 import { sha256 } from "../src/hash.js";
@@ -35,7 +36,7 @@ test("M4.1 ships all three exact SQLite prints in a separate, deterministic prac
     expect(profile.catalog[id]).toMatchObject({ name, setCode: product, collectorNumber: number });
     expect(packageM41.profiles.standard!.content.prints[id]).toBeUndefined();
   }
-  expect(findBehaviorResolutionErrors(profile.content)).toEqual([]);
+  expect(findScriptResolutionErrors(profile.content, undefined, DEFAULT_RULE_SCRIPTS)).toEqual([]);
   expect(auditContentBundle(profile.content, profile.catalog, [], profile.rules)).toEqual({
     ok: true,
     errors: [],
@@ -135,16 +136,19 @@ test("M4.3 all five featured cards enter the same strict practice match without 
     A: roster({ opening: [pikarom, gardevoir, hollow, 17606, dreepy] }),
     B: roster({ opening: [14338, 14339, 14340, 9890, 9891] }),
   };
-  const admitted = materialize(profile.content, profile.rules, decks)!;
+  const admitted = materialize(profile.content, profile.rules, decks, DEFAULT_RULE_SCRIPTS)!;
   expect(admitted).not.toBeNull();
   expect(admitted.rules.strictCombinationAdmission).toBe(true);
   expect(
-    createMatch({
-      matchId: "m43-all",
-      content: admitted.content,
-      rules: admitted.rules,
-      decks: admitted.rosters,
-      random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
-    }).status,
+    createMatch(
+      {
+        matchId: "m43-all",
+        content: admitted.content,
+        rules: admitted.rules,
+        decks: admitted.rosters,
+        random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
+      },
+      DEFAULT_RULE_SCRIPTS,
+    ).status,
   ).toBe("candidate");
 });

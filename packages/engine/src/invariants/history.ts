@@ -1,8 +1,10 @@
+import { calculateDamage } from "../damage/pipeline.js";
 import type { InvariantCheck } from "../state/evidence.js";
 import { seats } from "../domain/content.js";
 import { board, definition } from "../state/queries.js";
 import { canonical, type MatchState } from "../state/model.js";
-import { conflict, embrace } from "../modifiers/rules.js";
+import { collectScriptMainActions } from "../behaviors/actions.js";
+import { conflict } from "../modifiers/rules.js";
 export function checkHistory(s: MatchState, check: InvariantCheck) {
   const p = s.players[s.current],
     open = s.next.type === "action";
@@ -34,7 +36,7 @@ export function checkHistory(s: MatchState, check: InvariantCheck) {
   check("I27", validForms, "condition and form identity");
   if (open) {
     const before = canonical(p);
-    embrace(s, s.current);
+    collectScriptMainActions(s, s.current);
     check("I31", canonical(p) === before, "read-only preflight");
   }
 }
@@ -89,11 +91,12 @@ function checkDamage(s: MatchState, check: InvariantCheck) {
     if (event.type === "window" && event.window === "A1") lethal.clear();
     if (event.type === "damage") {
       const validDamage =
+        canonical(calculateDamage(event.trace.input)) === canonical(event.trace) &&
         !!event.trace.input.bench === (event.bench !== undefined) &&
         (event.bench === undefined || (Number.isInteger(event.bench) && event.bench >= 0)) &&
         event.lethal === event.remaining <= 0 &&
         event.full === (event.remaining + event.trace.D6 === event.maxHP);
-      check("I16", validDamage, "D6 evidence");
+      check("I16", validDamage, "D1–D6 evidence");
       if (event.lethal) lethal.add(event.target);
     }
     if (event.type === "survival") {

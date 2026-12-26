@@ -19,7 +19,8 @@
         "requires": "none",
         "effect": [
           {
-            "kind": "inspect_discard_opponent_hand",
+            "kind": "inspect_hand",
+            "destination": "discard",
             "predicate": {
               "kind": "any",
               "predicates": [

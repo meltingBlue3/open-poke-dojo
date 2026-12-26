@@ -63,7 +63,8 @@
               "trigger": "manual",
               "effect": [
                 {
-                  "kind": "swap_hand_deck_top"
+                  "kind": "behavior",
+                  "id": "exchange.hand-top"
                 }
               ]
             }

@@ -35,7 +35,7 @@ function checkCopy(s: Position, check: InvariantCheck) {
       !g.strike.copied &&
       g.strike.attack === t.move &&
       move &&
-      (t.kind === "copy_attack" ? move.copyOpponentAttack : move.copyOwnBenchAttack) &&
+      move.copy?.from === (t.kind === "copy_attack" ? "opponent" : "bench") &&
       copyableAttacks(s, move).length > 0;
     check("I06", allowedCopy, "native attack selection before damage");
   }
@@ -79,7 +79,11 @@ function checkHits(s: Position, check: InvariantCheck) {
           (y) =>
             y.id === t.target &&
             remainingHP(s, y) === 10 &&
-            y.attachments.some((a) => a.id === t.tool && definition(s, a.card).survivalTool),
+            y.attachments.some(
+              (a) =>
+                a.id === t.tool &&
+                s.behaviors?.get(definition(s, a.card).script ?? "")?.wouldSurviveLethalHit,
+            ),
         )));
   check("I16", validHits, "lethal hit or survival disposal");
 }
@@ -114,7 +118,7 @@ function checkDiscard(s: MatchState, check: InvariantCheck) {
     const start = s.events.findLastIndex((x) => x.type === "window" && x.window === "A1");
     for (const event of s.events.slice(start + 1))
       if (
-        event.type === "boomerang" &&
+        event.type === "reattachmentScheduled" &&
         !s.events.slice(event.event + 1).some((x) => x.type === "attached" && x.card === event.card)
       )
         check(
@@ -127,7 +131,7 @@ function checkDiscard(s: MatchState, check: InvariantCheck) {
     (d) =>
       ["A3", "A4", "A5"].includes(s.window) &&
       p.discard.includes(d.card) &&
-      definition(s, d.card).boomerang &&
+      !!s.behaviors?.get(definition(s, d.card).script ?? "")?.didDetach &&
       g.strike?.user === d.host &&
       s.events[d.event]?.type === "cardsDiscarded",
   );

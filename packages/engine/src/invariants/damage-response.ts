@@ -1,10 +1,12 @@
+import { frameResponse, responseNodes } from "../damage/responses.js";
+import type { DamageResponse } from "../resolution/progress.js";
 import { damageResponseTarget } from "../modifiers/active.js";
-import type { CardInstanceId } from "../domain/identity.js";
+
 import type { ResolutionFrame } from "../resolution/frame.js";
 import { other, seats, type SeatId } from "../domain/content.js";
 import { canonical, type MatchState, type Position } from "../state/model.js";
 import { basics, board, definition } from "../state/queries.js";
-import { isPendingMainSource } from "../choices/discard-recovery.js";
+import { isPendingMainSource } from "../choices/main-source.js";
 import { validateStepState } from "../effects/handlers/registry.js";
 import { actor } from "../modifiers/rules.js";
 import { promptFor, allowed } from "../legality/queries.js";
@@ -14,33 +16,35 @@ import type { PlayerPrompt } from "../state/model.js";
 export function validFrameController(s: Position, frame: ResolutionFrame) {
   return frame.controller === (s.window === "A6" ? other(s.current) : s.current);
 }
-function validResponseSource(s: MatchState, card: CardInstanceId) {
+function validResponseSource(s: MatchState, response: DamageResponse | undefined) {
+  if (!response) return false;
+  const { card, script } = response;
   const attack = s.events.findLastIndex((event) => event.type === "attack");
   return (
     attack >= 0 &&
     s.instances[card]?.owner === other(s.current) &&
-    !!definition(s, card).onActiveAttackDamage?.length &&
+    !!responseNodes(s, response)?.length &&
     s.events
       .slice(attack + 1)
       .some(
         (event) =>
           event.type === "damage" &&
           event.seat !== s.current &&
-          event.bench === undefined &&
+          (script !== undefined || event.bench === undefined) &&
           event.trace.D6 > 0 &&
-          event.responseTools?.includes(card),
+          event.responses?.some((x) => x.card === card && x.script === script),
       )
   );
 }
 export function validDamageResponseQueue(s: MatchState) {
   const queue = s.progress.damageResponses;
-  if (s.window === "A6" && s.stack[0] && !validResponseSource(s, s.stack[0].sourceCards[0]!))
+  if (s.window === "A6" && s.stack[0] && !validResponseSource(s, frameResponse(s, s.stack[0])))
     return false;
   return (
     !queue ||
     (["A5", "A6"].includes(s.window) &&
       queue.length > 0 &&
-      new Set(queue).size === queue.length &&
+      new Set(queue.map((x) => canonical(x))).size === queue.length &&
       queue.every((card) => validResponseSource(s, card)))
   );
 }
@@ -50,12 +54,13 @@ export function validAttackFrameTarget(s: Position, frame: ResolutionFrame) {
   return s.window === "A6" && validDamageResponseFrame(s, frame);
 }
 function validDamageResponseFrame(s: Position, frame: ResolutionFrame) {
+  const response = frameResponse(s, frame);
+  if (!response) return false;
   return (
     frame.returnTarget === "A7" &&
     frame.sourceCards.length === 1 &&
     s.instances[frame.sourceCards[0]!]?.owner === other(s.current) &&
-    canonical(frame.nodes) ===
-      canonical(definition(s, frame.sourceCards[0]!).onActiveAttackDamage) &&
+    canonical(frame.nodes) === canonical(responseNodes(s, response)) &&
     frame.iterationTarget === damageResponseTarget(s, frame.sourceCards[0]!)
   );
 }

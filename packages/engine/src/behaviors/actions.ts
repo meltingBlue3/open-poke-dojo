@@ -1,0 +1,106 @@
+import type { SeatId } from "../domain/content.js";
+import { actionSourceRef, type CardAction } from "../domain/card-action.js";
+import { abilityAvailable } from "../usage/index.js";
+import { board, remainingHP, handRefs } from "../state/queries.js";
+import { canonical, type Action, type Position } from "../state/model.js";
+import { handPlayLocked } from "../modifiers/rules.js";
+import { collectActiveScripts } from "./active.js";
+import type { ScriptSource } from "./hooks.js";
+import { readView } from "./view.js";
+
+function publicRef({ s, seat, zone, host, card }: ScriptSource) {
+  const version = s.commitVersion;
+  const p = s.players[seat];
+  if (zone === "discard")
+    return actionSourceRef({ zone, seat, version, index: p.discard.indexOf(card) });
+  if (zone === "stadium") return actionSourceRef({ zone, seat, version, index: 0 });
+  if (!host) return;
+  const index = board(p).indexOf(host);
+  const attachment = host.attachments.findIndex((a) => a.card === card);
+  return actionSourceRef(
+    attachment < 0
+      ? { zone: "board", seat, version, index }
+      : { zone: "attachment", seat, version, index, attachment },
+  );
+}
+
+function* mainSources(s: Position, seat: SeatId) {
+  for (const { source, script } of collectActiveScripts(s, "legalMainActions")) {
+    if (source.seat !== seat) continue;
+    if (
+      source.ability &&
+      (!source.host || !abilityAvailable(s.players[seat], source.host.id, source.ability))
+    )
+      continue;
+    const sourceRef = publicRef(source);
+    if (sourceRef) yield { sourceRef, script, source };
+  }
+}
+export function sourceForAction(s: Position, seat: SeatId, action: CardAction) {
+  for (const entry of mainSources(s, seat)) {
+    if (entry.sourceRef === action.sourceRef && entry.script.id === action.scriptId) return entry;
+  }
+}
+
+export function collectScriptMainActions(s: Position, seat: SeatId): Action[] {
+  const actions = new Map<string, Action>();
+  let batchHand: string[] | undefined;
+  for (const { sourceRef, script, source } of mainSources(s, seat)) {
+    const context = readView(source);
+    const choices = script.legalMainActions!({
+      ...context,
+      handPlayLocked: handPlayLocked(s),
+      remainingHP(entity) {
+        const host = board(s.players[seat]).find((e) => e.id === entity.id);
+        if (!host) throw Error("missing script HP target");
+        return remainingHP(s, host);
+      },
+      action(targets) {
+        return {
+          kind: "card_action",
+          scriptId: script.id,
+          sourceRef,
+          ...(targets?.length ? { targets: [...targets] } : {}),
+        };
+      },
+    });
+    for (const action of choices) {
+      if (action.kind === "card_action") {
+        if (action.sourceRef !== sourceRef || action.scriptId !== script.id)
+          throw Error("invalid card action source");
+        if (
+          action.targets &&
+          (!action.targets.length ||
+            action.targets.length > 60 ||
+            action.targets.some((n) => !Number.isSafeInteger(n) || n < 0 || n >= 60))
+        )
+          throw Error("invalid card action targets");
+        const { targets } = action;
+        const safe: CardAction = {
+          kind: "card_action",
+          sourceRef,
+          scriptId: script.id,
+          ...(targets ? { targets: [...targets] } : {}),
+        };
+        actions.set(canonical(safe), safe);
+        continue;
+      }
+      const refs = (batchHand ??= handRefs(s, seat));
+      if (
+        action.kind !== "attach_batch" ||
+        !board(s.players[seat])[action.target] ||
+        !action.cards.length ||
+        new Set(action.cards).size !== action.cards.length ||
+        action.cards.some((card) => !refs.includes(card))
+      )
+        throw Error("invalid batch action");
+      const batch: Action = {
+        kind: "attach_batch",
+        cards: [...action.cards],
+        target: action.target,
+      };
+      actions.set(canonical(batch), batch);
+    }
+  }
+  return [...actions.values()];
+}

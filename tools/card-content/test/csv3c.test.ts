@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { parseDeckList } from "@open-poke-dojo/cards/client";
@@ -99,12 +100,14 @@ test("a granted VSTAR search requires a V, can take any single card privately an
   expect(p).toMatchObject({ zone: "deck", min: 1, max: 1, exact: 1 });
   expect(p.options).toHaveLength(46);
   reject(s, []);
-  for (const viewer of outside) expect(JSON.stringify(readMatch(s, viewer))).not.toContain("10710");
+  for (const viewer of outside)
+    expect(JSON.stringify(readMatch(s, viewer, DEFAULT_RULE_SCRIPTS))).not.toContain("10710");
   s = select(resume(s), 10710);
   expect(prints(s, s.players.A.hand)).toContain(10710);
   expect(s.players.A.vstarUsed).toBe(true);
   expect(s.players.A.deckEpoch).toBe(2);
-  for (const viewer of outside) expect(JSON.stringify(readMatch(s, viewer))).not.toContain("10710");
+  for (const viewer of outside)
+    expect(JSON.stringify(readMatch(s, viewer, DEFAULT_RULE_SCRIPTS))).not.toContain("10710");
   expect(hosts(resume(cycle(s)), "T0548")).toEqual([]);
 });
 

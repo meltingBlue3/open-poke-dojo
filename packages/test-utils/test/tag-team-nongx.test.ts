@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import {
@@ -106,7 +107,9 @@ test("both Sneasel prints have distinct identity, attribute and executable attac
     min: 1,
     max: 1,
   });
-  expect(readMatch(mid, { role: "player", seat: "B" })).toMatchObject({ prompt: null });
+  expect(readMatch(mid, { role: "player", seat: "B" }, DEFAULT_RULE_SCRIPTS)).toMatchObject({
+    prompt: null,
+  });
   s = cold(selected(mid, 1));
   expect(attached(s, "B")).toEqual([]);
   expect(s.players.B.discard.map((id) => s.instances[id]!.printId)).toContain(1);
@@ -136,16 +139,22 @@ test("Zapdos V counts opposing Pokémon V and discards actual special Energy bef
   expect(legal(one, "E0553")).toBe(false);
 });
 test("Moltres V attaches basic Darkness from discard, with group limit and no manual usage", () => {
-  const c = fixture([7450, 7450, 30016, 7, 7, 5], [6853], [], [{ kind: "discard_hand" }]);
+  const c = fixture(
+    [7450, 7450, 30016, 7, 7, 5],
+    [6853],
+    [],
+    [{ kind: "move_hand", destination: "discard", count: "all" }],
+  );
   let s = opening(c, [1]);
   expect(legal(s, "F0160")).toBe(false);
   s = use(s);
   expect(legal(s, "F0160")).toBe(true);
   const mid = cold(invoke(s, "F0160", 1));
   expect(currentPrompt(mid).options).toHaveLength(2);
-  expect(advanceMatch(mid, command(mid, "A", { kind: "select_cards", cards: [] })).status).toBe(
-    "rejected",
-  );
+  expect(
+    advanceMatch(mid, command(mid, "A", { kind: "select_cards", cards: [] }), DEFAULT_RULE_SCRIPTS)
+      .status,
+  ).toBe("rejected");
   s = cold(selected(mid, 7));
   expect(attached(s, "A", 1)).toEqual([7]);
   expect(s.players.A.attached).toBe(false);
@@ -176,10 +185,13 @@ test("Underworld Door attaches exactly one basic Psychic to a Psychic bench enti
   expect(legal(s, "F0122")).toBe(true);
   let mid = cold(invoke(s, "F0122"));
   expect(currentPrompt(mid).options).toHaveLength(1);
-  expect(readMatch(mid, { role: "spectator" })).toMatchObject({ prompt: null });
-  expect(advanceMatch(mid, command(mid, "A", { kind: "select_cards", cards: [] })).status).toBe(
-    "rejected",
-  );
+  expect(readMatch(mid, { role: "spectator" }, DEFAULT_RULE_SCRIPTS)).toMatchObject({
+    prompt: null,
+  });
+  expect(
+    advanceMatch(mid, command(mid, "A", { kind: "select_cards", cards: [] }), DEFAULT_RULE_SCRIPTS)
+      .status,
+  ).toBe("rejected");
   mid = cold(selected(mid, 5));
   expect(currentPrompt(mid)).toMatchObject({ kind: "select_target", reason: "attach_energy" });
   expect(currentPrompt(mid).options).toHaveLength(1);
@@ -246,8 +258,11 @@ test("Astral Barrage places exactly five counters each on two selected targets w
     fixedPerTarget: 5,
   });
   expect(
-    advanceMatch(mid, command(mid, "A", { kind: "allocate_counters", allocations: [3, 3, 4] }))
-      .status,
+    advanceMatch(
+      mid,
+      command(mid, "A", { kind: "allocate_counters", allocations: [3, 3, 4] }),
+      DEFAULT_RULE_SCRIPTS,
+    ).status,
   ).toBe("rejected");
   s = cold(answer(mid, { kind: "allocate_counters", allocations: [5, 0, 5] }));
   expect([active(s, "B"), ...s.players.B.bench].map((e) => e.damageCounters)).toEqual([5, 0, 5]);
@@ -353,7 +368,7 @@ test("Horror House prevents Underworld Door hand-energy attachment but preserves
       [209, 6853, 7450, 3429, 6854, 31040, 30016],
       [lock === "horror" ? 2753 : 1748, lock === "horror" ? 5 : 1],
       [],
-      [{ kind: "discard_top", side: "self", count: 1 }],
+      [{ kind: "behavior", id: "mill.deck", params: { side: "self", count: 1 } }],
     );
     c.decks.A[13] = 1;
     c.decks.A[14] = 7;

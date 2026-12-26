@@ -5,9 +5,9 @@ import { effectNode } from "../src/package/schema-effects.js";
 const move = { id: "hit", name: "hit", damage: 10, cost: [4] };
 const extra = { cost: [4], damage: 30, targetCount: 2, traits: ["V"] };
 test("accepts energy-gated bench damage without opting historical attacks into it", () => {
-  expect(attack.parse({ ...move, extraEnergyBenchDamage: extra })).toEqual({
+  expect(attack.parse({ ...move, targets: { extraEnergy: extra } })).toEqual({
     ...move,
-    extraEnergyBenchDamage: extra,
+    targets: { extraEnergy: extra },
   });
   expect(attack.parse(move)).toEqual(move);
 });
@@ -23,19 +23,17 @@ test.each([
   { traits: ["unknown"] },
 ])("rejects malformed conditional damage %o", (patch) => {
   expect(
-    attack.safeParse({ ...move, extraEnergyBenchDamage: { ...extra, ...patch } }).success,
+    attack.safeParse({ ...move, targets: { extraEnergy: { ...extra, ...patch } } }).success,
   ).toBe(false);
 });
-test.each([
-  { benchDamage: 30 },
-  { damageTarget: "opponent_bench" },
-  { targetCount: 2 },
-  { benchDamageTraits: ["V"] },
-])("rejects ambiguous A4 targeting %o", (patch) => {
-  expect(attack.safeParse({ ...move, extraEnergyBenchDamage: extra, ...patch }).success).toBe(
-    false,
-  );
-});
+test.each([{ benchDamage: 30 }, { zone: "opponent_bench" }, { count: 2 }, { traits: ["V"] }])(
+  "rejects ambiguous A4 targeting %o",
+  (patch) => {
+    expect(attack.safeParse({ ...move, targets: { extraEnergy: extra, ...patch } }).success).toBe(
+      false,
+    );
+  },
+);
 test("validates both deck host filters, rejects malformed predicates and nonboolean allowZero", () => {
   const attach = {
     kind: "attach_deck_energy",

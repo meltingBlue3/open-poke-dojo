@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { EmbraceBanner } from "../EmbraceControls";
+import { CardActionBanner } from "../CardActionControls";
 import { getEntityAtSlot, type BoardInteractionMode } from "../logic/models";
 import type { BoardGuideBannerProps } from "./overlayTypes";
 import { renderBoardPromptBanner } from "./BoardPromptBanner";
@@ -148,20 +148,20 @@ export function renderBoardGuideBanner(props: BoardGuideBannerProps): ReactEleme
     mode,
     selected,
     activePrompt,
-    discardPsychicCount,
+    scriptChoiceCount,
     validHandTargetCount,
     otherSeatPending,
     onCancelMode,
   } = props;
   if (activePrompt) return renderBoardPromptBanner({ ...props, isTouchInput }, activePrompt);
   if (mode.kind === "retreat") return renderRetreatBanner(props);
-  if (mode.kind === "embrace") {
+  if (mode.kind === "card_action") {
     return (
-      <EmbraceBanner
+      <CardActionBanner
         catalog={catalog}
         selfPlayer={selfPlayer}
-        sourceSlot={mode.sourceSlot}
-        discardPsychicCount={discardPsychicCount}
+        mode={mode}
+        scriptChoiceCount={scriptChoiceCount}
         onCancelMode={onCancelMode}
       />
     );

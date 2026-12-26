@@ -24,7 +24,6 @@
         "category": "trainer",
         "subtype": "pokemon_tool",
         "requires": "none",
-        "discardAtTurnEnd": true,
         "grantedAttacks": [
           {
             "id": "T0511.2",
@@ -33,7 +32,9 @@
             "damage": 0,
             "a5Effect": [
               {
-                "kind": "evolve_bench",
+                "kind": "evolve_from_deck",
+                "target": "bench",
+                "ignoreTiming": true,
                 "max": 2
               },
               {
@@ -42,7 +43,8 @@
             ]
           }
         ],
-        "effect": []
+        "effect": [],
+        "script": "tool.expire"
       }
     }
   ]

@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { describe, it, expect } from "vitest";
 import {
   advanceMatch,
@@ -126,6 +127,7 @@ describe("Example 8", () => {
               ? { kind: "attach", target: 0, card: handRefs(s, "B")[0]! }
               : { kind: "prize", slot: 0 },
         ),
+        DEFAULT_RULE_SCRIPTS,
       );
       expect(r).toMatchObject({ status: "rejected", events: [] });
       expect(r.state).toEqual(before);
@@ -141,42 +143,56 @@ describe("Example 8", () => {
   it.each([1, 2, 4, 7, 11, 12])("cold restores and continues at commit %i", (i) => {
     const s = states[i]!;
     expect(clone(s)).toEqual(s);
-    const r = restoreMatch(clone(s), example());
+    const r = restoreMatch(clone(s), example(), DEFAULT_RULE_SCRIPTS);
     if (r.status !== "restored") throw Error(JSON.stringify(r.errors));
     expect(r.state).toEqual(s);
     let recovered = r.state;
-    for (const input of final.inputs.slice(i)) recovered = advanceMatch(recovered, input).state;
+    for (const input of final.inputs.slice(i))
+      recovered = advanceMatch(recovered, input, DEFAULT_RULE_SCRIPTS).state;
     expect(recovered).toEqual(final);
   });
   it("replays, diagnoses divergence, and deduplicates across terminal commits", () => {
-    expect(replayMatch(example(), final.inputs, final).status).toBe("verified");
+    expect(replayMatch(example(), final.inputs, final, DEFAULT_RULE_SCRIPTS).status).toBe(
+      "verified",
+    );
     const bad = clone(final);
     bad.random.records[1]!.purpose = "wrong";
-    expect(replayMatch(example(), final.inputs, bad)).toMatchObject({
+    expect(replayMatch(example(), final.inputs, bad, DEFAULT_RULE_SCRIPTS)).toMatchObject({
       status: "diverged",
       at: 1,
     });
     const attack = final.inputs[10]!;
-    expect(advanceMatch(final, attack)).toEqual({
+    expect(advanceMatch(final, attack, DEFAULT_RULE_SCRIPTS)).toEqual({
       status: "idempotent_replay",
       events: [],
       receipt: final.receipts[10],
       state: final,
     });
     expect(
-      advanceMatch(final, { ...command(final, "B", { kind: "pass" }), commandId: attack.commandId })
-        .status,
+      advanceMatch(
+        final,
+        { ...command(final, "B", { kind: "pass" }), commandId: attack.commandId },
+        DEFAULT_RULE_SCRIPTS,
+      ).status,
     ).toBe("command_id_conflict");
   });
   it("keeps the sealed generation stable and hides private references", () => {
     const open = states[1]!,
       sealed = states[2]!;
     const input = command(open, "B", placement(open, "B"));
-    expect(advanceMatch(sealed, input).state.players).toEqual(states[3]!.players);
+    expect(advanceMatch(sealed, input, DEFAULT_RULE_SCRIPTS).state.players).toEqual(
+      states[3]!.players,
+    );
     for (const role of ["spectator", "public_replay"] as const)
-      expect(readMatch(open, { role })).toEqual(readMatch(sealed, { role }));
+      expect(readMatch(open, { role }, DEFAULT_RULE_SCRIPTS)).toEqual(
+        readMatch(sealed, { role }, DEFAULT_RULE_SCRIPTS),
+      );
     for (const role of ["spectator", "public_replay", "player"] as const) {
-      const v = readMatch(pending, role === "player" ? { role, seat: "A" } : { role });
+      const v = readMatch(
+        pending,
+        role === "player" ? { role, seat: "A" } : { role },
+        DEFAULT_RULE_SCRIPTS,
+      );
       expect(v).toMatchObject({
         players: { B: { hand: null, prizes: Array(6).fill(true) } },
         prompt: null,
@@ -184,10 +200,13 @@ describe("Example 8", () => {
       });
       expect(JSON.stringify(v)).not.toMatch(/[AB]:\d/);
     }
-    expect(readMatch(pending, { role: "player", seat: "B" })).toMatchObject({
+    expect(readMatch(pending, { role: "player", seat: "B" }, DEFAULT_RULE_SCRIPTS)).toMatchObject({
       prompt: { kind: "prize", options: [0, 1, 2, 3, 4, 5] },
     });
-    expect(readMatch(pending, { role: "verifier" })).toEqual({ role: "verifier", state: pending });
+    expect(readMatch(pending, { role: "verifier" }, DEFAULT_RULE_SCRIPTS)).toEqual({
+      role: "verifier",
+      state: pending,
+    });
   });
   it("promotes before V and supports mirrored seats", () => {
     const s = walkthrough("A", true).at(-1)!;
@@ -218,8 +237,8 @@ const corrupt: Record<string, (s: MatchState) => void> = {
 };
 it.each(Object.keys(corrupt))("%s detects corrupted snapshots", (code) => {
   const s = clone(states[code === "I08" ? 11 : 6]!);
-  expect(checkInvariants(s)).toEqual([]);
+  expect(checkInvariants(s, DEFAULT_RULE_SCRIPTS)).toEqual([]);
   corrupt[code]!(s);
-  expect(checkInvariants(s).map((x) => x.code)).toContain(code);
-  expect(restoreMatch(s, example()).status).toBe("invalid");
+  expect(checkInvariants(s, DEFAULT_RULE_SCRIPTS).map((x) => x.code)).toContain(code);
+  expect(restoreMatch(s, example(), DEFAULT_RULE_SCRIPTS).status).toBe("invalid");
 });

@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import { readMatch, type CardDefinition, type MatchState } from "@open-poke-dojo/engine";
 import { act, hand } from "./match.js";
@@ -113,7 +114,7 @@ test("Milotic V uses Galar Mine's effective Active-only retreat cost in damage a
     { role: "spectator" },
     { role: "public_replay" },
   ] as const) {
-    const v = readMatch(s, observer);
+    const v = readMatch(s, observer, DEFAULT_RULE_SCRIPTS);
     if (!("players" in v)) throw Error("expected board projection");
     for (const p of [v.players.A, v.players.B]) {
       expect(p.active).toMatchObject({ retreatCost: 4 });

@@ -1,8 +1,8 @@
 import { setTimeout } from "node:timers/promises";
 import { afterEach, expect, test } from "vitest";
 import { expandDeck } from "@open-poke-dojo/cards";
-import { createMatch, findBehaviorResolutionErrors, splitMixSeed } from "@open-poke-dojo/engine";
-import { DEFAULT_RULES_BEHAVIORS, materialize, validateDeckForFormat } from "@open-poke-dojo/rules";
+import { createMatch, findScriptResolutionErrors, splitMixSeed } from "@open-poke-dojo/engine";
+import { DEFAULT_RULE_SCRIPTS, materialize, validateDeckForFormat } from "@open-poke-dojo/rules";
 import { auditContentBundle } from "@open-poke-dojo/rule-audit";
 import { playPair } from "../src/play.js";
 import { deck } from "./batch-fixture.js";
@@ -110,15 +110,15 @@ test("all admitted print faces can enter strict opening; deferred prints are out
     };
     if (admittedPrints.includes(id)) {
       expect(
-        materialize(config.content, config.rules, config.decks, DEFAULT_RULES_BEHAVIORS),
+        materialize(config.content, config.rules, config.decks, DEFAULT_RULE_SCRIPTS),
         String(id),
       ).not.toBeNull();
-      expect(createMatch(config, DEFAULT_RULES_BEHAVIORS).status).toBe("candidate");
+      expect(createMatch(config, DEFAULT_RULE_SCRIPTS).status).toBe("candidate");
     } else {
       expect(
-        materialize(config.content, config.rules, config.decks, DEFAULT_RULES_BEHAVIORS),
+        materialize(config.content, config.rules, config.decks, DEFAULT_RULE_SCRIPTS),
       ).toBeNull();
-      expect(() => createMatch(config, DEFAULT_RULES_BEHAVIORS)).toThrow("invalid deck");
+      expect(() => createMatch(config, DEFAULT_RULE_SCRIPTS)).toThrow("invalid deck");
     }
   }
 });
@@ -134,9 +134,7 @@ test("all four 60-card rosters pass membership and package audit", () => {
     expect(expandDeck(p.cards)).toHaveLength(60);
     expect(validateDeckForFormat(p.cards, profile.content, profile.rules, format).legal).toBe(true);
   }
-  expect(findBehaviorResolutionErrors(profile.content, undefined, DEFAULT_RULES_BEHAVIORS)).toEqual(
-    [],
-  );
+  expect(findScriptResolutionErrors(profile.content, undefined, DEFAULT_RULE_SCRIPTS)).toEqual([]);
   expect(auditContentBundle(profile.content, profile.catalog, presets, profile.rules)).toEqual({
     ok: true,
     errors: [],

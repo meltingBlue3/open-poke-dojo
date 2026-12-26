@@ -126,7 +126,7 @@ it("clears all special conditions at A5 without healing counters or ending other
             value: 1,
           },
         },
-        { kind: "clear_conditions" },
+        { kind: "behavior", id: "cure.conditions" },
       ],
     },
   ];
@@ -212,8 +212,8 @@ it("skips weakness separately from piercing defensive modifiers and damage preve
   rival.weakness = { attribute: user.attribute, factor: 2 };
   rival.resistance = { attribute: user.attribute, amount: 30 };
   user.attacks = [
-    { id: "ignore", name: "无视", cost: [], damage: 110, ignoreWeakness: true },
-    { id: "pierce", name: "贯穿", cost: [], damage: 50, ignoreDefenderEffects: true },
+    { id: "ignore", name: "无视", cost: [], damage: 110, ignore: { weakness: true } },
+    { id: "pierce", name: "贯穿", cost: [], damage: 50, ignore: { defenderEffects: true } },
   ];
   expect(trace(attack(cycle(opening(c)), "ignore"))).toMatchObject({ D3: null, D4: 80, D6: 80 });
   expect(trace(attack(pass(use(pass(opening(c)))), "ignore"))).toMatchObject({ D5: 60, D6: 60 });

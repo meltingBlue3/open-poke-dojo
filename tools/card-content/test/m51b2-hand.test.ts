@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import {
   advanceMatch,
@@ -59,11 +60,15 @@ function candidateRefs(s: MatchState, ids: number[]) {
 }
 
 function rejectDecision(s: MatchState, decision: Decision, seat: SeatId = s.current) {
-  const trial = advanceMatch(s, input(s, seat, { type: "decision", decision }));
+  const trial = advanceMatch(
+    s,
+    input(s, seat, { type: "decision", decision }),
+    DEFAULT_RULE_SCRIPTS,
+  );
   expect(trial).toMatchObject({ status: "rejected", events: [] });
 }
 function showEvents(s: MatchState, role: (typeof outside)[number] | { role: "player"; seat: "A" }) {
-  const view = readMatch(s, role);
+  const view = readMatch(s, role, DEFAULT_RULE_SCRIPTS);
   if (!("events" in view)) throw Error("expected projected events");
   return view.events;
 }
@@ -77,10 +82,11 @@ test("G18 inspects entire opposing hand privately, filters cross-category and di
   expect(p.options).toEqual(candidateRefs(pending, [tool, stadium, specialEnergy]));
   expect(prompt(variant).candidates).not.toEqual(p.candidates);
   for (const observer of outside) {
-    const view = readMatch(pending, observer);
+    const view = readMatch(pending, observer, DEFAULT_RULE_SCRIPTS);
     expect(view).toMatchObject({ prompt: null, promptMeta: null, viewing: null });
     for (const c of p.candidates!) expect(JSON.stringify(view)).not.toContain(c.searchRef);
-    if (observer.role !== "player") expect(view).toEqual(readMatch(variant, observer));
+    if (observer.role !== "player")
+      expect(view).toEqual(readMatch(variant, observer, DEFAULT_RULE_SCRIPTS));
     expect(showEvents(pending, observer).filter((e) => e.type === "cardsInspected")).toHaveLength(
       0,
     );
@@ -141,7 +147,7 @@ test.each([1, 3])(
     reject(before, []);
     reject(before, p.options.slice(0, 4).map(String));
     for (const observer of outside)
-      expect(readMatch(before, observer)).toMatchObject({
+      expect(readMatch(before, observer, DEFAULT_RULE_SCRIPTS)).toMatchObject({
         prompt: null,
         promptMeta: null,
         viewing: null,

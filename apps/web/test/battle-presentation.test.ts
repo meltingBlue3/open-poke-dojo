@@ -1,4 +1,5 @@
-import { verificationFaces } from "@open-poke-dojo/cards/verification";
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
+import { verificationFaces } from "@open-poke-dojo/test-utils/verification";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
@@ -19,9 +20,8 @@ import {
 } from "../src/components/battle/BattleBoardOverlays";
 import {
   analyzeRetreatState,
-  findEmbraceSourceSlots,
-  getEmbraceAbilityName,
-  isEmbraceCard,
+  actionSourceSlots,
+  actionName,
 } from "../src/components/battle/battleTypes";
 
 const player = { role: "player", seat: "A" } as const;
@@ -37,7 +37,10 @@ function interrupt(fields: Partial<AttackSlotDefinition>) {
 function expectPresentation(s: MatchState, reason: string, meta: object) {
   const persisted = structuredClone(currentPrompt(s));
   expect(persisted.reason).toBe(reason);
-  expect(readMatch(s, player)).toMatchObject({ prompt: persisted, promptMeta: meta });
+  expect(readMatch(s, player, DEFAULT_RULE_SCRIPTS)).toMatchObject({
+    prompt: persisted,
+    promptMeta: meta,
+  });
   const env = buildBattleViewEnvelope(s, player, "solo_mirror", () => "token");
   expect(BattleViewEnvelopeSchema.parse(env).view).toMatchObject({ promptMeta: meta });
   expect(env.prompt).toEqual(persisted);
@@ -52,12 +55,13 @@ function expectPresentation(s: MatchState, reason: string, meta: object) {
 }
 test("actual prize interruptions preserve persisted reasons and project private presentation metadata", () => {
   const reveal = interrupt({
-    prizeOrEnergyDamage: { kind: "reveal_prize", attribute: 1, per: 50 },
+    preDamageEffect: [{ kind: "behavior", id: "resource.reveal_prize", params: { attribute: 1 } }],
+    preDamageCount: { step: 0, per: 50 },
   });
   expectPresentation(reveal, "reveal_prize", { prizeAction: "reveal" });
   const discard = interrupt({
     powerKind: "gx",
-    a5Effect: [{ kind: "discard_prize_attach_energy" }],
+    a5Effect: [{ kind: "behavior", id: "prize.energy" }],
   });
   expectPresentation(discard, "discard_prize", { prizeAction: "discard" });
   const target = step(discard, "A", { kind: "choose_option", option: 0 });
@@ -70,10 +74,15 @@ function checkEmbraceUi(card: CardCatalogEntry, abilityName: string) {
   const active = env.view.players.A.active;
   if (!active || "faceDown" in active) throw Error("expected live active");
   const selfPlayer = { ...env.view.players.A, active: { ...active, print: card.printId } };
-  expect(isEmbraceCard(catalog, card.printId)).toBe(true);
-  expect(getEmbraceAbilityName(catalog, card.printId)).toBe(abilityName);
-  expect(findEmbraceSourceSlots(selfPlayer, catalog)).toEqual([0]);
-  const embrace = { kind: "embrace", target: 0, index: 0 } as const;
+  const scriptId = card.abilitiesSummary[0]!.behavior!;
+  expect(actionName(catalog, card.printId, scriptId)).toBe(abilityName);
+  const embrace = {
+    kind: "card_action" as const,
+    scriptId,
+    sourceRef: "board-A-0-0",
+    targets: [0, 0],
+  };
+  expect(actionSourceSlots([embrace])).toEqual([0]);
   const noop = () => {};
   const props: BattleBoardOverlaysProps = {
     boardRef: { current: null },
@@ -92,9 +101,9 @@ function checkEmbraceUi(card: CardCatalogEntry, abilityName: string) {
     activePrompt: null,
     retreatAnalysis: analyzeRetreatState([], selfPlayer.active, []),
     retreatActions: [],
-    embraceActions: [embrace],
+    scriptActions: [embrace],
     legalActions: [embrace],
-    discardPsychicCount: 1,
+    scriptChoiceCount: 1,
     validHandTargetCount: 0,
     allocations: [],
     evolveBenchSelected: [],
@@ -125,10 +134,10 @@ function checkEmbraceUi(card: CardCatalogEntry, abilityName: string) {
     renderToStaticMarkup(
       createElement(BattleBoardOverlays, {
         ...props,
-        mode: { kind: "embrace", sourceSlot: 0 },
+        mode: { kind: "card_action", sourceSlot: 0, scriptId },
       }),
     ),
-  ).toContain(`${abilityName}：点击己方`);
+  ).toContain(`${abilityName} · 点击己方`);
 }
 test("catalog metadata drives both UI labels for the frozen pack and for an unrelated ability name", () => {
   const { catalog } = readPackage(
@@ -145,7 +154,7 @@ test("catalog metadata drives both UI labels for the frozen pack and for an unre
     ...legacy,
     printId: 76543,
     abilitiesSummary: [
-      { id: "CUSTOM_01", name: "自定义充能", text: "说明文本", behavior: "embrace" },
+      { id: "CUSTOM_01", name: "自定义充能", text: "说明文本", behavior: "custom-action" },
     ],
   };
   checkEmbraceUi(custom, "自定义充能");
@@ -153,6 +162,6 @@ test("catalog metadata drives both UI labels for the frozen pack and for an unre
     ...custom,
     abilitiesSummary: [{ id: "F0058", name: "精神拥抱", text: "说明文本" }],
   };
-  expect(isEmbraceCard({ [custom.printId]: noBehavior }, custom.printId)).toBe(false);
-  expect(getEmbraceAbilityName({}, custom.printId)).toBe("弃牌区附能特性");
+  expect(actionName({ [custom.printId]: noBehavior }, custom.printId, "other")).toBe(custom.name);
+  expect(actionName({}, custom.printId, "missing")).toBe("卡牌效果");
 });

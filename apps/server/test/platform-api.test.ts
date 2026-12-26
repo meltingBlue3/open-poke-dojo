@@ -1,5 +1,5 @@
 import { verificationProvider } from "../src/content.js";
-import { PRESET_DECKS } from "@open-poke-dojo/cards/verification";
+import { PRESET_DECKS } from "@open-poke-dojo/test-utils/verification";
 import { AvatarAttributeSchema } from "@open-poke-dojo/protocol";
 import { it, expect } from "vitest";
 import { createDojoServer } from "../src/app.js";

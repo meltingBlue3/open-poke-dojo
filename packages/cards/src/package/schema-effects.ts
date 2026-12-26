@@ -31,7 +31,6 @@ import {
   validDiscardHandShape,
   validFilteredChoice,
 } from "./schema-hand-effects.js";
-import { simpleEffectKinds, type internalEffectKinds } from "./schema-effect-kinds.js";
 export { checkEffectWork } from "./schema-effect-work.js";
 
 const params = z
@@ -42,33 +41,26 @@ const params = z
   .pipe(z.record(identifier, z.union([z.string().max(160), z.number().finite(), z.boolean()])));
 const node: z.ZodType<EffectNode> = z.lazy(() => validated) as unknown as z.ZodType<EffectNode>;
 const union = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.enum(simpleEffectKinds) }),
   ...handEffectSchemas,
   z.strictObject({
     kind: z.literal("return_pokemon"),
+    target: z.literal("source").optional(),
+    destination: z.enum(["discard", "deck"]).optional(),
     excludeVAndGX: flag,
     keepAttachments: flag,
     excludeSourceName: flag,
   }),
-  z.strictObject({ kind: z.literal("move_basic_energy"), attribute: energy.optional() }),
-  z.strictObject({ kind: z.literal("heal_bench"), count: count.max(8) }),
   z.strictObject({
     kind: z.literal("heal"),
-    target: z.enum(["source", "own_board"]),
-    amount: count.multipleOf(10),
+    target: z.enum(["source", "own_board", "active", "bench"]),
+    amount: z.union([count.multipleOf(10), z.literal("all")]),
+    count: count.max(8).optional(),
   }),
-  z.strictObject({ kind: z.literal("prize_swap"), i: natural.max(5), j: natural.max(5) }),
-  z.strictObject({ kind: z.literal("exchange_prize"), filter: z.literal("basic_pokemon") }),
-  z.strictObject({ kind: z.literal("discard_energy_units"), count: count.max(60) }),
   z.strictObject({
     kind: z.literal("discard_attached_energy"),
-    attribute: energy,
-    target: z.enum(["source", "board"]),
-    count: z.enum(["all", "any"]),
-  }),
-  z.strictObject({
-    kind: z.literal("discard_opponent_energy"),
-    count: z.union([count.max(60), z.literal("all")]).optional(),
+    target: z.enum(["source", "board", "active", "opponent_active"]),
+    count: z.union([count.max(60), z.enum(["all", "any"])]).optional(),
+    attribute: energy.optional(),
     specialOnly: flag,
     destination: z.enum(["discard", "deck_top"]).optional(),
   }),
@@ -77,7 +69,7 @@ const union = z.discriminatedUnion("kind", [
     count,
     target: z.literal("source").optional(),
   }),
-  z.strictObject({ kind: z.literal("discard_top"), side, count: count.max(60) }),
+  z.strictObject({ kind: z.literal("shuffle_deck"), reveal: count.max(60).optional() }),
   z.strictObject({
     kind: z.literal("attach_effect_energy"),
     zone: z.enum(["hand", "discard"]),
@@ -90,15 +82,6 @@ const union = z.discriminatedUnion("kind", [
     anyEnergy: flag,
     optional: flag,
   }),
-  z.strictObject({ kind: z.literal("rps"), reward: z.enum(["draw", "protect"]) }),
-  z.strictObject({
-    kind: z.literal("borrow"),
-    from: z.enum(["own_hand", "rival_hand", "rival_discard"]),
-  }),
-  z.strictObject({
-    kind: z.literal("end_requirement"),
-    match: z.enum(["exempt", "other_exempt"]),
-  }),
   z.strictObject({
     kind: z.literal("coins"),
     count,
@@ -109,15 +92,12 @@ const union = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("modifier"), side, modifier }),
   z.strictObject({ kind: z.literal("condition"), spec: condition, side }),
   z.strictObject({
-    kind: z.literal("devolve"),
-    destination: z.enum(["hand", "deck", "discard"]).optional(),
+    kind: z.literal("sequence"),
+    repeat: count.optional(),
+    forEach: side.optional(),
+    nodes: z.array(node),
   }),
-  z.strictObject({
-    kind: z.enum(["attach_discard", "detach"]),
-    target: natural,
-    index: natural,
-  }),
-  z.strictObject({ kind: z.enum(["sequence", "batch", "optional"]), nodes: z.array(node) }),
+  z.strictObject({ kind: z.literal("optional"), nodes: z.array(node) }),
   z.strictObject({
     kind: z.literal("conditional"),
     condition: z.union([z.enum(["has_hand", "has_deck", "has_bench"]), boardCondition]),
@@ -125,8 +105,6 @@ const union = z.discriminatedUnion("kind", [
     otherwise: z.array(node).optional(),
   }),
   ...choiceSchemas(node),
-  z.strictObject({ kind: z.literal("repeat"), count, nodes: z.array(node) }),
-  z.strictObject({ kind: z.literal("for_each"), side, nodes: z.array(node) }),
   z.strictObject({
     kind: z.literal("random_branch"),
     heads: z.array(node),
@@ -146,18 +124,14 @@ const union = z.discriminatedUnion("kind", [
     paid: z.array(node).min(1),
   }),
   z.strictObject({
-    kind: z.literal("return_hand_card"),
-    count: count.max(60),
-    filter: z.literal("pokemon"),
-  }),
-  z.strictObject({
-    kind: z.enum(["pay_discard_cost", "pay_lost_zone_cost"]),
+    kind: z.literal("pay_discard_cost"),
+    destination: z.literal("lost_zone").optional(),
     filter: z.enum(["energy", "fire_energy", "item"]).optional(),
     predicate: cardPredicate.optional(),
     count,
   }),
   z.strictObject({
-    kind: z.enum(["reveal_shuffle", "shuffle_opponent_hand_cards"]),
+    kind: z.literal("shuffle_opponent_hand_cards"),
     count,
   }),
   z.strictObject({
@@ -174,11 +148,6 @@ const union = z.discriminatedUnion("kind", [
     destination: z.enum(["discard", "lost_zone"]),
   }),
   z.strictObject({
-    kind: z.literal("return_hand"),
-    side: drawSide,
-    destination: z.enum(["bottom", "deck"]),
-  }),
-  z.strictObject({
     kind: z.literal("draw_cards"),
     side: drawSide,
     count: z.union([
@@ -191,11 +160,10 @@ const union = z.discriminatedUnion("kind", [
   }),
   lookTop,
   attachDeckEnergy,
-  z.strictObject({ kind: z.literal("evolve_bench"), max: count }),
   z.strictObject({
     kind: z.literal("evolve_from_deck"),
     trait: tag.optional(),
-    target: z.enum(["board", "source"]).optional(),
+    target: z.enum(["board", "source", "bench"]).optional(),
     max: z.number().int().positive().optional(),
     ignoreTiming: flag,
   }),
@@ -241,9 +209,12 @@ const union = z.discriminatedUnion("kind", [
     basicOnly: flag,
     healOutgoing: count.multipleOf(10).optional(),
   }),
-  z.strictObject({ kind: z.literal("discard_bench_to"), side, remaining: natural.max(8) }),
-  z.strictObject({ kind: z.literal("move_counters"), max: count }),
-  z.strictObject({ kind: z.literal("move_counters_from_each"), max: count }),
+
+  z.strictObject({
+    kind: z.literal("move_counters"),
+    max: count,
+    from: z.literal("each").optional(),
+  }),
   z.strictObject({
     kind: z.literal("allocate_damage_counters"),
     zone: z.enum(["bench", "board"]).optional(),
@@ -264,11 +235,15 @@ const union = z.discriminatedUnion("kind", [
     zone: z.enum(["active", "bench", "board"]),
   }),
 
-  z.strictObject({ kind: z.literal("behavior"), id: identifier, params: params.optional() }),
+  z.strictObject({
+    kind: z.literal("behavior"),
+    id: identifier.refine((id) => !id.startsWith("verify.")),
+    params: params.optional(),
+  }),
 ]);
 type Raw = z.output<typeof union>;
 type Of<K extends Raw["kind"]> = Extract<Raw, { kind: K }>;
-type Missing = Exclude<EffectNode["kind"], Raw["kind"] | (typeof internalEffectKinds)[number]>;
+type Missing = Exclude<EffectNode["kind"], Raw["kind"]>;
 const exhaustive: [Missing] extends [never] ? true : never = true;
 void exhaustive;
 export const packageEffectKinds: ReadonlyArray<EffectNode["kind"]> = [
@@ -319,20 +294,57 @@ function validFieldRemoval(n: Of<"remove_field_card">) {
     (!n.all || (n.scope === "opponent_active" && n.max === undefined))
   );
 }
-function valid(n: Raw) {
+function validEnergyDiscard(n: Of<"discard_attached_energy">) {
+  if (n.target === "opponent_active") return n.attribute === undefined && n.count !== "any";
+  if (n.specialOnly !== undefined || n.destination !== undefined) return false;
+  if (n.target === "active")
+    return n.attribute === undefined && (n.count === "all" || typeof n.count === "number");
+  return n.attribute !== undefined && (n.count === "all" || n.count === "any");
+}
+function validBoardEffect(n: Raw) {
   switch (n.kind) {
-    case "discard_hand_cards":
+    case "return_pokemon":
+      return n.target
+        ? !(n.excludeSourceName || n.excludeVAndGX || (n.keepAttachments && n.destination))
+        : !n.destination;
+    case "discard_attached_energy":
+      return validEnergyDiscard(n);
+    case "sequence":
+      return !(n.repeat && n.forEach);
+    case "heal":
+      return n.target === "bench"
+        ? !!n.count && n.amount === "all"
+        : !n.count && (n.target !== "active" || n.amount === "all");
+    case "evolve_from_deck":
+      return n.target !== "bench" || (!!n.ignoreTiming && !n.trait && !!n.max);
+
+    default:
+      return true;
+  }
+}
+function validChoiceEffect(n: Raw) {
+  switch (n.kind) {
+    case "inspect_hand":
+      return n.destination === "bench" ? !n.predicate && !n.max : !!n.predicate && !!n.max;
+
+    case "move_hand":
       return validDiscardHandShape(n);
     case "select_cards":
       return n.min <= n.max;
-    case "choose_one":
-      return validFilteredChoice(n);
+    case "choose":
+      return !(n.onlyAvailable && n.orderAll) && validFilteredChoice(n);
     case "bench_from_discard":
       return validBench(n);
     case "attach_effect_energy":
       return validEffectEnergy(n);
     case "allocate_damage_counters":
       return !n.fixedPerTarget || (!!n.perTarget && n.total % n.perTarget === 0);
+    default:
+      return true;
+  }
+}
+function valid(n: Raw) {
+  switch (n.kind) {
     case "modifier":
       return validModifier(n);
     case "look_top":
@@ -348,14 +360,12 @@ function valid(n: Raw) {
     case "search_deck":
       return validSearch(n);
     default:
-      return true;
+      return validBoardEffect(n) && validChoiceEffect(n);
   }
 }
 const validated = union
   .refine(
-    (n) =>
-      (n.kind !== "pay_discard_cost" && n.kind !== "pay_lost_zone_cost") ||
-      !(n.filter && n.predicate),
+    (n) => n.kind !== "pay_discard_cost" || !(n.filter && n.predicate),
     "Cost filter and predicate are mutually exclusive",
   )
   .refine(

@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import {
@@ -64,9 +65,10 @@ function setup(
 }
 const select = (s: MatchState, ...cards: string[]) => answer(s, { kind: "select_cards", cards });
 const reject = (s: MatchState, ...cards: string[]) =>
-  expect(advanceMatch(s, command(s, s.current, { kind: "select_cards", cards })).status).toBe(
-    "rejected",
-  );
+  expect(
+    advanceMatch(s, command(s, s.current, { kind: "select_cards", cards }), DEFAULT_RULE_SCRIPTS)
+      .status,
+  ).toBe("rejected");
 const candidates = (s: MatchState) =>
   currentPrompt(s).candidates!.filter((c) => currentPrompt(s).options.includes(c.searchRef));
 
@@ -100,7 +102,7 @@ it.each([0, 1, 2])(
   "Heat Factory with %i cards remaining discards Fire and draws only what remains",
   (left) => {
     const c = setup([209, factory, 30016, 2], {
-      nodes: [{ kind: "discard_top", side: "self", count: 46 - left }],
+      nodes: [{ kind: "behavior", id: "mill.deck", params: { side: "self", count: 46 - left } }],
     });
     let s = stadium(use(opening(c)), factory);
     expect(s.players.A.deck).toHaveLength(left);
@@ -176,7 +178,9 @@ it("Chaotic Swell drops both owners' Stadiums without applying incoming effects 
 });
 
 it("Prism Star replacement applies to milling and paying a hand cost; different Prism Star names coexist but alternate prints of one name cannot", () => {
-  const cm = setup([209, 30016], { nodes: [{ kind: "discard_top", side: "self", count: 1 }] });
+  const cm = setup([209, 30016], {
+    nodes: [{ kind: "behavior", id: "mill.deck", params: { side: "self", count: 1 } }],
+  });
   cm.decks.A[14] = factory;
   const m = cold(use(opening(cm)));
   expect(ids(m, m.players.A.lostZone)).toEqual([factory]);
@@ -204,7 +208,7 @@ it("Prism Star replacement applies to milling and paying a hand cost; different 
 
 it("Giant Hearth may discard with an empty deck, without looking at or shuffling an empty pile", () => {
   const c = setup([209, hearth, 30016, 1], {
-    nodes: [{ kind: "discard_top", side: "self", count: 46 }],
+    nodes: [{ kind: "behavior", id: "mill.deck", params: { side: "self", count: 46 } }],
   });
   let s = stadium(use(opening(c)), hearth);
   const epoch = s.players.A.deckEpoch;

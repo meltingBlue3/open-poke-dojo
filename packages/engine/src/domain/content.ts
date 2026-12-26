@@ -1,7 +1,6 @@
+import type { CardPredicate } from "./predicate.js";
 import type {
   RULE_TAGS,
-  ABILITY_RULES,
-  ABILITY_MECHANICS,
   STADIUM_RULES,
   POKEMON_STAGES,
   TRAINER_REQUIREMENTS,
@@ -47,9 +46,8 @@ export interface GameplayCard {
 export type RuleTag = (typeof RULE_TAGS)[number];
 export interface AbilitySlotDefinition {
   /** Serializable reference to a registered L5 behavior. */
-  behavior?: string;
+  script?: string;
   staticModifiers?: StaticModifierSpec[];
-  rule?: (typeof ABILITY_RULES)[number];
   knockoutCounters?: number;
   activation?: {
     trigger: "manual" | "hand_to_bench" | "hand_evolution";
@@ -61,75 +59,50 @@ export interface AbilitySlotDefinition {
   };
   quota?: "entity" | "unlimited" | { group: string };
   powerKind?: "vstar" | "gx";
-  mechanic?: (typeof ABILITY_MECHANICS)[number];
 
   id: AbilitySlotId;
   name: string;
 }
+export type AttackTargets =
+  | { zone: "any_opponent" | "opponent_bench"; count?: number }
+  | { benchDamage: number; all?: boolean; count?: number; traits?: RuleTag[] }
+  | {
+      extraEnergy: {
+        cost: EnergyAttributeCode[];
+        damage: number;
+        targetCount?: number;
+        traits?: RuleTag[];
+      };
+    };
 export interface AttackSlotDefinition {
-  prizeOrEnergyDamage?: {
-    kind: "reveal_prize" | "discard_hand_energy" | "lost_board_energy";
-    attribute: EnergyAttributeCode;
-    per: number;
-  };
-  altCostIfOpponentTrait?: { trait: RuleTag; cost: EnergyAttributeCode[] };
-  alternateCost?: { when: "moved_to_active_this_turn"; cost: EnergyAttributeCode[] };
-  coinDamage?: { count: number | ValueExpr; per: number };
-  /** Damage adds per adopted Heads before the first Tails (no fixed count). */
-  coinDamageUntilTails?: { per: number };
-  ignoreResistance?: boolean;
-  minLostZone?: number;
-  copyOpponentAttack?: boolean;
-  copyOwnBenchAttack?: RuleTag;
-  requiresSupporter?: string;
-  benchDamage?: number;
-  /** Apply benchDamage to every matching opponent Benched entity without selecting targets. */
-  benchDamageAll?: boolean;
-  extraEnergyBenchDamage?: {
-    cost: EnergyAttributeCode[];
-    damage: number;
-    targetCount?: number;
-    traits?: RuleTag[];
-  };
-  benchDamageTraits?: RuleTag[];
-  damageTarget?: "any_opponent" | "opponent_bench";
-  targetCount?: number;
-  selfBenchDamage?: number;
-  selfDamage?: number;
-  extraPrizeOnBasicKnockout?: number;
-  extraPrizeOnKnockout?: number;
-  extraPrizeOnTraitKnockout?: { traits: RuleTag[]; count: number };
-  discardTopDamage?: { count: number; perEnergy: number };
-  ignoreWeakness?: boolean;
-  ignoreDefenderEffects?: boolean;
-  /** Additive damage: base = damage + evaluateValueExpr(damageExpr). */
-  damageExpr?: ValueExpr;
-  preDamageSwitch?: "self" | "opponent";
-  preDamageEffect?: EffectNode[];
-  /** Add per unit of the named pre-damage step's actual completed count to base damage. */
-  preDamageCount?: { step: number; per: number };
-  requiresBench?: boolean;
-  rpsDamage?: boolean;
-  firstTurn?: boolean;
-  failOnTails?: boolean;
-  discardBefore?: boolean;
-  powerKind?: "vstar" | "gx";
-
-  externalCheck?: boolean;
-  a5Effect?: EffectNode[];
-  extraEnergyEffect?: {
-    cost: EnergyAttributeCode[];
-    effect: EffectNode[];
-    replace?: boolean;
-  };
   id: string;
   name: string;
   cost: EnergyAttributeCode[];
   damage: number;
+  script?: string;
+  powerKind?: "vstar" | "gx";
+  alternateCost?: { cost: EnergyAttributeCode[] } & (
+    { when: "moved_to_active_this_turn" } | { when: "opponent_trait"; trait: RuleTag }
+  );
+  requirements?: { minLostZone?: number; supporter?: string; bench?: boolean; firstTurn?: boolean };
+  copy?: { from: "opponent" } | { from: "bench"; trait: RuleTag };
+  targets?: AttackTargets;
+  recoil?: { user?: number; bench?: number };
+  ignore?: { weakness?: boolean; resistance?: boolean; defenderEffects?: boolean };
+  prizeBonus?: { count: number; where?: CardPredicate };
+  /** Additive D1 damage before attacker and defender modifiers. */
+  damageExpr?: ValueExpr;
+  coin?: "fail_on_tails" | { count: number | ValueExpr | "until_tails"; per: number };
+  preDamageSwitch?: "self" | "opponent";
+  preDamageEffect?: EffectNode[];
+  /** Use the resolved count once. A delayed removal keeps the selected cards attached through D6. */
+  preDamageCount?: { step: number; per: number; removeAfter?: "lost_zone" };
+  a5Effect?: EffectNode[];
+  extraEnergyEffect?: { cost: EnergyAttributeCode[]; effect: EffectNode[]; replace?: boolean };
 }
 export type CardDefinition = GameplayCard & {
+  script?: string;
   staticModifiers?: StaticModifierSpec[];
-  discardRecovery?: { discardCost: number; excludeSameName?: boolean };
   definitionId: CardDefinitionId;
   name: string;
   ruleTags?: RuleTag[];
@@ -140,7 +113,6 @@ export type CardDefinition = GameplayCard & {
   energyProfile?: {
     units: EnergyAttributeCode[][];
     override?: { when: "other_special_energy" | "stage2"; units: EnergyAttributeCode[][] };
-    text?: "jet" | "recycle" | "reversal" | "turbo" | "capture" | "aurora" | "gift";
     hostTrait?: RuleTag;
     protectAbilities?: boolean;
     hpBonusAttribute?: EnergyAttributeCode;
@@ -152,16 +124,11 @@ export type CardDefinition = GameplayCard & {
   asAttachment?: "special_energy" | "pokemon_tool";
   hostName?: string;
   prizeDelta?: number;
-  festivalGrounds?: boolean;
   supporterKey?: string;
   setup?: "second" | "active" | "ban" | "optional";
   prizeEffect?: "bonus" | "coin" | "dream";
-  survivalTool?: boolean;
   /** A6 responses whose controller is the damaged host's owner. */
   onActiveAttackDamage?: EffectNode[];
-  boomerang?: boolean;
-  forest?: boolean;
-  burnLock?: boolean;
   retreatWhileImmobilized?: boolean;
   hpBonus?: number;
   hpBonusBasicOnly?: boolean;
@@ -169,7 +136,6 @@ export type CardDefinition = GameplayCard & {
   preserveOnEvolution?: ConditionSpec["kind"][];
   grant?: AbilitySlotDefinition;
   grantedAttacks?: AttackSlotDefinition[];
-  discardAtTurnEnd?: boolean;
   stadiumRule?: (typeof STADIUM_RULES)[number];
   candy?: boolean;
   asPokemon?: Extract<CardDefinition, { category: "pokemon" }>;
@@ -248,12 +214,10 @@ export function attackSlots(d: Extract<CardDefinition, { category: "pokemon" }>)
 }
 const incompatibleActivation = Object.freeze([
   "knockoutCounters",
-  "mechanic",
-  "rule",
 ] as const) satisfies readonly (keyof AbilitySlotDefinition)[];
 function hasPassiveAbility(a: AbilitySlotDefinition) {
   return (
-    a.behavior !== undefined ||
+    a.script !== undefined ||
     !!a.staticModifiers?.length ||
     incompatibleActivation.some((key) => !!a[key])
   );
@@ -305,8 +269,7 @@ function validEnergyEffects(d: CardDefinition) {
   const profile = d.energyProfile;
   const spec = profile?.onHandAttach;
   if (d.category === "energy" && !d.provides?.length && !profile?.units.length) return false;
-  if (spec && (profile?.text === "capture" || !spec.effect.length || !spec.effect.every(costFree)))
-    return false;
+  if (spec && (d.script || !spec.effect.length || !spec.effect.every(costFree))) return false;
   return validDamageResponse(d);
 }
 function validDamageResponse(d: CardDefinition) {

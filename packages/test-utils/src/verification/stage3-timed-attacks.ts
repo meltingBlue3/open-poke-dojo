@@ -29,21 +29,30 @@ export function registerTimedAttacks(
           },
         ],
       }),
-      free("E0400", 120, { preDamageSwitch: "self", requiresSupporter: "xerosic" }),
-      free("E1975", 60, { rpsDamage: true }),
-      free("E3562", 90, { a5Effect: [{ kind: "rps", reward: "protect" }] }),
+      free("E0400", 120, { preDamageSwitch: "self", requirements: { supporter: "xerosic" } }),
+      free("E1975", 60, { script: "verify.duel" }),
+      free("E3562", 90, {
+        a5Effect: [{ kind: "behavior", id: "verify.rps", params: { reward: "protect" } }],
+      }),
       free("E0083", 200, {
         cost: [2, 2, 11],
-        a5Effect: [{ kind: "discard_energy" }, { kind: "pause" }],
+        a5Effect: [
+          { kind: "behavior", id: "verify.discard_energy" },
+          { kind: "behavior", id: "verify.pause" },
+        ],
       }),
-      free("E1515", 0, { a5Effect: [{ kind: "borrow", from: "own_hand" }] }),
-      free("E3963", 0, { a5Effect: [{ kind: "borrow", from: "rival_discard" }] }),
+      free("E1515", 0, {
+        a5Effect: [{ kind: "behavior", id: "verify.borrow", params: { from: "own_hand" } }],
+      }),
+      free("E3963", 0, {
+        a5Effect: [{ kind: "behavior", id: "verify.borrow", params: { from: "rival_discard" } }],
+      }),
       free("E0766", 200, {
         cost: [6, 6, 11],
         powerKind: "gx",
-        a5Effect: [{ kind: "gx_survival" }],
+        a5Effect: [{ kind: "behavior", id: "verify.gx_survival" }],
       }),
-      free("E1291", 0, { a5Effect: [{ kind: "force_tails" }] }),
+      free("E1291", 0, { a5Effect: [{ kind: "behavior", id: "verify.force_tails" }] }),
       free("E2818", 0, {
         a5Effect: [
           { kind: "condition", side: "opponent", spec: { kind: "confusion", counters: 6 } },
@@ -64,10 +73,12 @@ export function registerTimedAttacks(
         ],
       }),
       free("lethal", 230),
-      free("early", 10, { firstTurn: true }),
-      free("tails", 100, { failOnTails: true }),
-      free("before", 100, { discardBefore: true }),
-      free("after", 100, { a5Effect: [{ kind: "detach", target: 0, index: 0 }] }),
+      free("early", 10, { requirements: { firstTurn: true } }),
+      free("tails", 100, { coin: "fail_on_tails" }),
+      free("before", 100, { script: "verify.discard-before" }),
+      free("after", 100, {
+        a5Effect: [{ kind: "behavior", id: "verify.detach", params: { target: 0, index: 0 } }],
+      }),
     ],
   });
 }

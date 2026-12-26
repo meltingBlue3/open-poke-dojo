@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import { effectNode } from "@open-poke-dojo/cards";
 import { definition as cardDefinition } from "../../cards/src/package/definition.js";
@@ -105,8 +106,8 @@ function config(p: Probe): MatchConfig {
   const foe = creature(
     "rival",
     [
-      move("normal", { damage: 40, benchDamage: 20, benchDamageAll: true }),
-      move("piercing", { damage: 40, ignoreDefenderEffects: true }),
+      move("normal", { damage: 40, targets: { benchDamage: 20, all: true } }),
+      move("piercing", { damage: 40, ignore: { defenderEffects: true } }),
     ],
     {
       retreat: 1,
@@ -184,16 +185,16 @@ function config(p: Probe): MatchConfig {
     errors: [],
     blockedPairs: [],
   });
-  expect(createMatch(c).status).toBe("candidate");
+  expect(createMatch(c, DEFAULT_RULE_SCRIPTS).status).toBe("candidate");
   return c;
 }
 function act(s: MatchState, action: Action) {
-  expect(legalActions(s, s.current)).toContainEqual(action);
+  expect(legalActions(s, s.current, DEFAULT_RULE_SCRIPTS)).toContainEqual(action);
   const restored = checkState(s);
   const input = command(s, s.current, action);
-  const next = advanceMatch(s, input);
+  const next = advanceMatch(s, input, DEFAULT_RULE_SCRIPTS);
   if (next.status !== "candidate") throw Error(next.status);
-  expect(advanceMatch(restored, input)).toEqual(next);
+  expect(advanceMatch(restored, input, DEFAULT_RULE_SCRIPTS)).toEqual(next);
   checkState(next.state);
   return next.state;
 }
@@ -210,11 +211,11 @@ function ready(p: Probe = {}, energy = false, tools = 0, mine = false) {
 }
 const checkTerminal = (s: MatchState) => expect(drive(s)).toBeGreaterThan(0);
 
-test.each(["pay_discard_cost", "pay_lost_zone_cost"] as const)(
+test.each([{}, { destination: "lost_zone" }] as const)(
   "M5.2b %s predicate + unrestricted cost P1-P4",
-  (kind) => {
+  (destination) => {
     const cost: EffectNode[] = [
-      { kind, count: 1, predicate },
+      { kind: "pay_discard_cost", ...destination, count: 1, predicate },
       { kind: "pay_discard_cost", count: 1 },
       { kind: "draw_cards", count: 1 },
     ];
@@ -238,8 +239,8 @@ test("M5.2b mismatched hand predicates reject declaration P1-P4", () => {
   const s = ready({ cost, matched: false });
   const action: Action = { kind: "trainer", cards: [ref(s, 9)] };
   checkState(s);
-  expect(legalActions(s, "A")).not.toContainEqual(action);
-  expect(advanceMatch(s, command(s, "A", action)).status).toBe("rejected");
+  expect(legalActions(s, "A", DEFAULT_RULE_SCRIPTS)).not.toContainEqual(action);
+  expect(advanceMatch(s, command(s, "A", action), DEFAULT_RULE_SCRIPTS).status).toBe("rejected");
 });
 test.each(["source", "own_board"] as const)(
   "M5.2b heal %s + immunity, fixed/dynamic coin damage P1-P4",
@@ -250,7 +251,7 @@ test.each(["source", "own_board"] as const)(
       ["dynamic", true],
     ] as const) {
       const spec: AttackSlotDefinition = move("attack", {
-        coinDamage: {
+        coin: {
           count: mode === "fixed" ? 3 : { kind: "attached_energy_units", scope: "self" },
           per: 20,
         },
@@ -319,7 +320,7 @@ test.each([0, 1, 2])(
         expect(queryEffectiveRetreat(s, s.players[seat].bench[0]!)).toBe(seat === "A" ? 0 : 2);
       }
       for (const observer of viewers) {
-        const v = readMatch(s, observer);
+        const v = readMatch(s, observer, DEFAULT_RULE_SCRIPTS);
         if (v.role === "verifier") throw Error("unexpected verifier");
         for (const seat of ["A", "B"] as const) {
           expect(v.players[seat].active).toHaveProperty("retreatCost", seat === "A" ? 2 : 3);
@@ -357,7 +358,7 @@ test.each(
     ],
     [
       { kind: "pay_discard_cost", count: 1, predicate },
-      { kind: "pay_lost_zone_cost", count: 1, filter: "energy" },
+      { kind: "pay_discard_cost", destination: "lost_zone", count: 1, filter: "energy" },
     ],
     [
       { kind: "pay_discard_cost", count: 1, predicate },
@@ -369,14 +370,14 @@ test.each(
   expect(effects().safeParse(nodes).success).toBe(false);
 });
 test.each([
-  { coinDamage: { count: 0, per: 20 } },
-  { coinDamage: { count: 1.5, per: 20 } },
-  { coinDamage: { count: 3, per: 15 } },
-  { coinDamage: { count: 3, per: 0 } },
-  { coinDamage: { count: 3, per: 20 }, failOnTails: true },
-  { coinDamage: { count: 3, per: 20 }, coinDamageUntilTails: { per: 20 } },
-  { coinDamage: { count: 3, per: 20 }, rpsDamage: true },
-  { coinDamage: { count: 3, per: 20 }, preDamageEffect: [strip] },
+  { coin: { count: 0, per: 20 } },
+  { coin: { count: 1.5, per: 20 } },
+  { coin: { count: 3, per: 15 } },
+  { coin: { count: 3, per: 0 } },
+  { coin: { count: 3, per: 20 }, failOnTails: true },
+  { coin: { count: 3, per: 20 }, coinDamageUntilTails: { per: 20 } },
+  { coin: { count: 3, per: 20 }, rpsDamage: true },
+  { coin: { count: 3, per: 20 }, preDamageEffect: [strip] },
 ])("M5.2b rejects conflicting / invalid coin damage formula", (patch) =>
   expect(attackSchema.safeParse({ ...move("attack"), ...patch }).success).toBe(false),
 );

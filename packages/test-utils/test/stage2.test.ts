@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { it, expect } from "vitest";
 import {
   advanceMatch,
@@ -33,17 +34,17 @@ function target(s: MatchState) {
   return answer(s, { kind: "select_target", target: String(prompt(s).options[0]) });
 }
 function cold(s: MatchState) {
-  const r = restoreMatch(clone(s), s.config);
+  const r = restoreMatch(clone(s), s.config, DEFAULT_RULE_SCRIPTS);
   if (r.status !== "restored") throw Error(JSON.stringify(r));
   expect(r.state).toEqual(s);
   return r.state;
 }
 function verify(s: MatchState) {
-  expect(replayMatch(s.config, s.inputs, s).status).toBe("verified");
+  expect(replayMatch(s.config, s.inputs, s, DEFAULT_RULE_SCRIPTS).status).toBe("verified");
 }
 function reject(s: MatchState, d: Decision, seat = prompt(s).seat) {
   const before = clone(s);
-  const r = advanceMatch(s, command(s, seat, d));
+  const r = advanceMatch(s, command(s, seat, d), DEFAULT_RULE_SCRIPTS);
   expect(r.status).toBe("rejected");
   expect(r.state).toEqual(before);
   expect(r.events).toEqual([]);
@@ -61,9 +62,9 @@ function fixture(c: MatchConfig, nodes: EffectNode[]) {
 function ball(hit = true, take = false, hand = 5, check?: boolean, deck = 20) {
   const c = example();
   fixture(c, [
-    { kind: "discard_hand" },
+    { kind: "move_hand", destination: "discard", count: "all" },
     { kind: "draw_cards", count: 46 - deck - hand },
-    { kind: "discard_hand" },
+    { kind: "move_hand", destination: "discard", count: "all" },
     { kind: "draw_cards", count: hand },
   ]);
   c.decks.A[60 - deck - hand] = 881;
@@ -81,7 +82,7 @@ function ball(hit = true, take = false, hand = 5, check?: boolean, deck = 20) {
 function ledger(s: MatchState, row: number[]) {
   const p = s.players.A;
   expect([p.hand.length, p.deck.length, p.discard.length - 28, s.staging.length, 35]).toEqual(row);
-  expect(checkInvariants(s)).toEqual([]);
+  expect(checkInvariants(s, DEFAULT_RULE_SCRIPTS)).toEqual([]);
 }
 function pay(s: MatchState) {
   return answer(s, { kind: "select_cards", cards: prompt(s).options.slice(0, 2).map(String) });
@@ -104,7 +105,7 @@ it("M01 five conservation rows and E32 coin", () => {
   const chosen = search(pay(use(ball(true, true, 5, true), 881)), true);
   ledger(chosen, [3, 19, 3, 0, 35]);
   for (const o of observers)
-    expect(readMatch(chosen, o)).toMatchObject({
+    expect(readMatch(chosen, o, DEFAULT_RULE_SCRIPTS)).toMatchObject({
       events: expect.arrayContaining([{ type: "cardsRevealed", seat: "A", prints: [209] }]),
     });
   verify(chosen);
@@ -112,7 +113,9 @@ it("M01 five conservation rows and E32 coin", () => {
 it("E01 rejects insufficient and duplicate cost before any RNG or mutation", () => {
   const s = ball(true, false, 2, true),
     before = clone(s);
-  expect(advanceMatch(s, command(s, "A", trainerAction(s, 881)))).toMatchObject({
+  expect(
+    advanceMatch(s, command(s, "A", trainerAction(s, 881)), DEFAULT_RULE_SCRIPTS),
+  ).toMatchObject({
     status: "rejected",
     state: before,
   });
@@ -128,14 +131,14 @@ it("E02 compares every observer at every hidden boundary", () => {
     a = transition(a);
     b = transition(b);
     for (const o of observers) {
-      expect(readMatch(a, o)).toEqual(readMatch(b, o));
-      expect(readMatch(a, o)).toMatchObject({ prompt: null });
+      expect(readMatch(a, o, DEFAULT_RULE_SCRIPTS)).toEqual(readMatch(b, o, DEFAULT_RULE_SCRIPTS));
+      expect(readMatch(a, o, DEFAULT_RULE_SCRIPTS)).toMatchObject({ prompt: null });
     }
     expect(a.observerVersions).toEqual(b.observerVersions);
     if (a.stack[0]?.costCommitted) {
       expect(prompt(a).options).toHaveLength(1);
       expect(prompt(b).options).toHaveLength(0);
-      expect(readMatch(a, { role: "player", seat: "A" })).toMatchObject({
+      expect(readMatch(a, { role: "player", seat: "A" }, DEFAULT_RULE_SCRIPTS)).toMatchObject({
         prompt: { candidates: expect.any(Array) },
       });
       reject(b, { kind: "select_cards", cards: [String(prompt(a).options[0])] });
@@ -157,24 +160,30 @@ it("recovers before and after payment and after a lost response", () => {
   const done = search(resumed);
   expect(done).toEqual(search(paid));
   for (const current of [paid, cold(done)]) {
-    const retry = advanceMatch(current, play);
+    const retry = advanceMatch(current, play, DEFAULT_RULE_SCRIPTS);
     expect(retry.status).toBe("idempotent_replay");
     expect(retry.receipt).toEqual(cost.receipts.at(-1));
     expect(retry.state).toEqual(current);
   }
-  expect(readMatch(done, { role: "player", seat: "A" })).toMatchObject({ prompt: null });
-  expect(advanceMatch(done, zero).status).toBe("idempotent_replay");
-  expect(advanceMatch(done, { ...zero, commandId: "fresh" }).status).toBe("rejected");
+  expect(readMatch(done, { role: "player", seat: "A" }, DEFAULT_RULE_SCRIPTS)).toMatchObject({
+    prompt: null,
+  });
+  expect(advanceMatch(done, zero, DEFAULT_RULE_SCRIPTS).status).toBe("idempotent_replay");
+  expect(advanceMatch(done, { ...zero, commandId: "fresh" }, DEFAULT_RULE_SCRIPTS).status).toBe(
+    "rejected",
+  );
   if (zero.payload.type === "decision")
     zero.payload.decision = { kind: "select_cards", cards: [String(prompt(paid).options[0])] };
-  expect(advanceMatch(done, zero).status).toBe("command_id_conflict");
+  expect(advanceMatch(done, zero, DEFAULT_RULE_SCRIPTS).status).toBe("command_id_conflict");
   verify(done);
 });
 it("M15 rejects orphan and duplicate staging", () => {
   const s = pay(use(ball(), 881));
   s.players.A.hand.push(s.staging[0]!.card);
   s.stack = [];
-  expect(checkInvariants(s).map((x) => x.code)).toEqual(expect.arrayContaining(["I02", "I06"]));
+  expect(checkInvariants(s, DEFAULT_RULE_SCRIPTS).map((x) => x.code)).toEqual(
+    expect.arrayContaining(["I02", "I06"]),
+  );
 });
 it("E07 rotates references for a singleton deck", () => {
   const s = pay(use(ball(true, false, 5, undefined, 1), 881)),
@@ -222,10 +231,10 @@ it("M13 restores a zero HP active before A6 and A7", () => {
   verify(targetPromotion(answer(done, { kind: "prize", slot: 0 })));
   const corrupted = clone(a5);
   corrupted.attackDamaged.push(corrupted.players.B.bench[0]!.id);
-  expect(checkInvariants(corrupted).some((x) => x.code === "I07")).toBe(true);
+  expect(checkInvariants(corrupted, DEFAULT_RULE_SCRIPTS).some((x) => x.code === "I07")).toBe(true);
   const bad = clone(a5);
   bad.window = "M";
-  expect(checkInvariants(bad).some((x) => x.code === "I04")).toBe(true);
+  expect(checkInvariants(bad, DEFAULT_RULE_SCRIPTS).some((x) => x.code === "I04")).toBe(true);
 });
 function targetPromotion(s: MatchState) {
   return answer(s, { kind: "promote", bench: 1 });
@@ -270,7 +279,7 @@ function next(s: MatchState) {
   return step(step(s, "A", { kind: "pass" }), "B", { kind: "pass" });
 }
 function playable(s: MatchState) {
-  return legalActions(s, "A").some((a) => a.kind === "trainer");
+  return legalActions(s, "A", DEFAULT_RULE_SCRIPTS).some((a) => a.kind === "trainer");
 }
 it("E25 Guzma spends supporter but skips dependent switch", () => {
   const first = trainers(9003);
@@ -348,7 +357,7 @@ it("E20 reveals then shuffles and replaces deck references", () => {
   const c = example();
   fixture(c, [
     { kind: "search_deck", filter: "pokemon", max: 1 },
-    { kind: "reveal_shuffle", count: 1 },
+    { kind: "shuffle_deck", reveal: 1 },
     { kind: "search_deck", max: 1 },
   ]);
   tape(
@@ -381,19 +390,20 @@ it("resumes nested L3 frames, ordered branches, random consumption and batches",
           kind: "optional",
           nodes: [
             {
-              kind: "choose_one",
+              kind: "choose",
               branches: [
                 [],
                 [
                   {
-                    kind: "choose_order",
+                    kind: "choose",
+                    orderAll: true,
                     branches: [
                       [{ kind: "random_branch", heads: [draw], tails: [] }],
                       [
                         {
                           kind: "conditional",
                           condition: "has_deck",
-                          then: [{ kind: "repeat", count: 2, nodes: [draw] }],
+                          then: [{ kind: "sequence", repeat: 2, nodes: [draw] }],
                         },
                       ],
                     ],
@@ -404,9 +414,9 @@ it("resumes nested L3 frames, ordered branches, random consumption and batches",
           ],
         },
         {
-          kind: "batch",
+          kind: "sequence",
           nodes: [
-            { kind: "for_each", side: "opponent", nodes: [{ kind: "place_counter", count: 1 }] },
+            { kind: "sequence", forEach: "opponent", nodes: [{ kind: "place_counter", count: 1 }] },
           ],
         },
       ],
@@ -438,7 +448,7 @@ it("E06 payment cannot satisfy dependent, and payment evidence is checked", () =
   expect(s.players.A.deck).toHaveLength(46);
   const bad = clone(s);
   bad.stack[0]!.costCommitted = false;
-  expect(checkInvariants(bad).some((x) => x.code === "I07")).toBe(true);
+  expect(checkInvariants(bad, DEFAULT_RULE_SCRIPTS).some((x) => x.code === "I07")).toBe(true);
   const done = answer(s, { kind: "choose_option", option: 0 });
   expect(done.players.A.lostZone).toHaveLength(1);
   verify(done);
@@ -448,7 +458,7 @@ it("research can discard with empty deck, and cannot start with neither resource
     const c = example();
     fixture(c, [
       { kind: "draw_cards", count: 45 - count },
-      { kind: "discard_hand" },
+      { kind: "move_hand", destination: "discard", count: "all" },
       { kind: "draw_cards", count: count },
     ]);
     c.decks.A[59] = 9001;
@@ -463,7 +473,7 @@ it("public pools and unfiltered deck searches enforce their own bounds", () => {
   c.decks.A[2] = 9100;
   fixture(c, [
     { kind: "draw_cards", count: 45 },
-    { kind: "discard_hand" },
+    { kind: "move_hand", destination: "discard", count: "all" },
     { kind: "select_cards", zone: "bench", min: 1, max: 1 },
     { kind: "select_cards", zone: "discard", min: 1, max: 1 },
     { kind: "search_deck", max: 3 },
@@ -499,9 +509,13 @@ it("resumes a passed check without a second coin and rejects expired payment", (
   const cost = use(ball(true, false, 5, true), 881);
   const paid = pay(cold(cost));
   expect(paid.random.cursor).toEqual(cost.random.cursor);
-  expect(advanceMatch(paid, command(cost, "A", { kind: "select_cards", cards: [] })).status).toBe(
-    "command_id_conflict",
-  );
+  expect(
+    advanceMatch(
+      paid,
+      command(cost, "A", { kind: "select_cards", cards: [] }),
+      DEFAULT_RULE_SCRIPTS,
+    ).status,
+  ).toBe("command_id_conflict");
   verify(search(paid));
 });
 it("reveals only the chosen match with multiple eligible cards", () => {
@@ -517,7 +531,7 @@ it("reveals only the chosen match with multiple eligible cards", () => {
   expect(prompt(paid).options).toHaveLength(2);
   const done = search(paid, true);
   for (const o of observers) {
-    const view = JSON.stringify(readMatch(done, o));
+    const view = JSON.stringify(readMatch(done, o, DEFAULT_RULE_SCRIPTS));
     expect(view).toContain("16275");
     expect(view).not.toContain("9102");
     expect(view).not.toContain("searchRef");
@@ -559,8 +573,8 @@ it.each([1, 2])("batches and recovers simultaneous prizes with %i remaining", (r
   const first = 6 - remaining;
   fixture(c, [
     {
-      kind: "repeat",
-      count: first,
+      kind: "sequence",
+      repeat: first,
       nodes: [
         { kind: "select_target", side: "opponent", zone: "bench" },
         { kind: "place_counter", count: 12 },
@@ -570,7 +584,7 @@ it.each([1, 2])("batches and recovers simultaneous prizes with %i remaining", (r
   const sweep = c.content.definitions[c.content.prints[9004]!.gameplayId]!;
   if (sweep.category !== "trainer") throw Error();
   sweep.effect = [
-    { kind: "for_each", side: "opponent", nodes: [{ kind: "place_counter", count: 12 }] },
+    { kind: "sequence", forEach: "opponent", nodes: [{ kind: "place_counter", count: 12 }] },
   ];
   c.decks.A[2] = 9004;
   c.decks.B.splice(0, 7, 209, 209, 209, 209, 9100, 9100, 9100);
@@ -605,11 +619,11 @@ it("rejects nested, late and attack costs at admission and sums mandatory paymen
     { kind: "optional", nodes: [cost] },
     { kind: "conditional", condition: "has_hand", then: [], otherwise: [cost] },
     { kind: "dependent", step: 0, nodes: [cost] },
-    { kind: "repeat", count: 1, nodes: [cost] },
-    { kind: "for_each", side: "self", nodes: [cost] },
-    { kind: "batch", nodes: [cost] },
-    { kind: "choose_one", branches: [[], [cost]] },
-    { kind: "choose_order", branches: [[cost]] },
+    { kind: "sequence", repeat: 1, nodes: [cost] },
+    { kind: "sequence", forEach: "self", nodes: [cost] },
+    { kind: "sequence", nodes: [cost] },
+    { kind: "choose", branches: [[], [cost]] },
+    { kind: "choose", orderAll: true, branches: [[cost]] },
     { kind: "random_branch", heads: [], tails: [cost] },
   ];
   for (const nodes of [...wrappers.map((x) => [x]), [drawOne, cost]]) {
@@ -622,7 +636,9 @@ it("rejects nested, late and attack costs at admission and sums mandatory paymen
   c.rules.trainerCheck = true;
   const s = opening(c),
     before = clone(s);
-  expect(advanceMatch(s, command(s, "A", trainerAction(s, 9002))).status).toBe("rejected");
+  expect(
+    advanceMatch(s, command(s, "A", trainerAction(s, 9002)), DEFAULT_RULE_SCRIPTS).status,
+  ).toBe("rejected");
   expect(s).toEqual(before);
   const d = c.content.definitions[c.content.prints[209]!.gameplayId]!;
   if (d.category !== "pokemon") throw Error();
@@ -650,7 +666,7 @@ it("clamps public selection and skips an empty pool", () => {
   expect(prompt(s)).toMatchObject({ zone: "bench", min: 1, max: 1 });
   const bad = clone(s);
   prompt(bad).min = 2;
-  expect(checkInvariants(bad).some((e) => e.code === "I08")).toBe(true);
+  expect(checkInvariants(bad, DEFAULT_RULE_SCRIPTS).some((e) => e.code === "I08")).toBe(true);
   verify(search(cold(s), true));
 });
 it.each([true, false])("checks lethal effects before M with pause %s", (paused) => {
@@ -698,7 +714,7 @@ it("propagates selected cards and permits a disposed source while paused", () =>
   const c = example();
   fixture(c, [
     { kind: "sequence", nodes: [{ kind: "select_cards", zone: "hand", min: 1, max: 1 }] },
-    { kind: "discard_source" },
+    { kind: "return_pokemon", target: "source", destination: "discard" },
     pause,
   ]);
   c.content.definitions[c.content.prints[9002]!.gameplayId]!.ruleTags = ["prism_star"];
@@ -725,16 +741,17 @@ it("keeps private branch length out of errors, opponent generation and option re
   for (const state of [start, extra]) {
     for (const guess of [0, 1, 2, 3, 99]) {
       const input = command(state, "B", { kind: "choose_option", option: 0 });
-      expect(advanceMatch(state, { ...input, expectedPromptGeneration: guess }).status).toBe(
-        "rejected",
-      );
+      expect(
+        advanceMatch(state, { ...input, expectedPromptGeneration: guess }, DEFAULT_RULE_SCRIPTS)
+          .status,
+      ).toBe("rejected");
     }
   }
   const a = answer(start, { kind: "choose_option", option: 0 }),
     b = answer(extra, { kind: "choose_option", option: 0 });
   expect(a.generation).not.toBe(b.generation);
-  expect(readMatch(a, { role: "player", seat: "B" })).toEqual(
-    readMatch(b, { role: "player", seat: "B" }),
+  expect(readMatch(a, { role: "player", seat: "B" }, DEFAULT_RULE_SCRIPTS)).toEqual(
+    readMatch(b, { role: "player", seat: "B" }, DEFAULT_RULE_SCRIPTS),
   );
   expect(prompt(a)).toMatchObject({ generation: 2, options: ["B-2-1"] });
   verify(target(cold(b)));
@@ -760,7 +777,7 @@ it.each([9101, 9103])("uses the source to check switch protections on %i", (id) 
 it("publishes attack slot and actual damage through recovery without entity ids", () => {
   for (const s of [a5, cold(a5)])
     for (const o of [...observers, { role: "player", seat: "A" }] as const) {
-      const view = readMatch(s, o);
+      const view = readMatch(s, o, DEFAULT_RULE_SCRIPTS);
       if (view.role === "verifier") throw Error("unexpected verifier view");
       expect(view).toMatchObject({
         events: expect.arrayContaining([
@@ -778,8 +795,9 @@ it("isolates rejected and replayed response graphs", () => {
   const rejected = advanceMatch(
     s,
     command(s, "B", { kind: "allocate_counters", allocations: [1, 1] }),
+    DEFAULT_RULE_SCRIPTS,
   );
-  const replay = advanceMatch(s, s.inputs.at(-1)!);
+  const replay = advanceMatch(s, s.inputs.at(-1)!, DEFAULT_RULE_SCRIPTS);
   expect(rejected.status).toBe("rejected");
   expect(replay.status).toBe("idempotent_replay");
   for (const response of [rejected, replay]) {

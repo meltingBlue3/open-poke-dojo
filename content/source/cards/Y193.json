@@ -26,7 +26,8 @@
         "requires": "none",
         "effect": [
           {
-            "kind": "move_basic_energy"
+            "kind": "behavior",
+            "id": "energy.transfer"
           }
         ]
       }

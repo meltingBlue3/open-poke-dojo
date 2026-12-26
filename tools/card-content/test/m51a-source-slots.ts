@@ -13,8 +13,8 @@ function checkScaling(attack: Attack, coefficient: number) {
   expect(coefficient).toBeGreaterThan(0);
   if (attack.preDamageCount) {
     expect(attack.preDamageCount.per).toBe(coefficient);
-  } else if (attack.coinDamageUntilTails) {
-    expect(attack.coinDamageUntilTails.per).toBe(coefficient);
+  } else if (typeof attack.coin === "object" && attack.coin.count === "until_tails") {
+    expect(attack.coin.per).toBe(coefficient);
   } else {
     expect(attack.damageExpr).toMatchObject({ kind: "mul", factor: coefficient });
   }
@@ -39,11 +39,11 @@ function checkSentinelDamage(text: string, attack: Attack) {
   if (multiplier) {
     expect(attack.damage).toBe(0);
     checkScaling(attack, Number(multiplier[1]));
-    expect(attack.damageTarget).toBe("any_opponent");
+    expect(attack.targets && "zone" in attack.targets && attack.targets.zone).toBe("any_opponent");
   } else if (spread) {
     // The "none" scalar is not a zero: the source text supplies actual attack damage.
     const amount = Number(spread[1]);
-    expect(attack).toMatchObject({ damage: amount, benchDamage: amount, benchDamageAll: true });
+    expect(attack).toMatchObject({ damage: amount, targets: { benchDamage: amount, all: true } });
   } else {
     expect(attack.damage).toBe(0);
   }

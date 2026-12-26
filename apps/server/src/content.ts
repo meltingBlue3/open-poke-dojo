@@ -41,7 +41,7 @@ export function packageProvider(bytes: Uint8Array): ContentProvider {
 }
 export async function verificationProvider(): Promise<ContentProvider> {
   const { standardPlayableContent, verificationFaces, PRESET_DECKS } =
-    await import("@open-poke-dojo/cards/verification");
+    await import("@open-poke-dojo/test-utils/verification");
   const formats = ["standard", "expanded"];
   const catalog: PublicCatalog = {
     catalogNamespace: "verification",

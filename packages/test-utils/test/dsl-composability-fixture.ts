@@ -1,3 +1,4 @@
+import { rulesPosition, DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect } from "vitest";
 import { cardAttribute, type CardCatalogEntry } from "@open-poke-dojo/cards";
 import { definition as cardDefinition } from "../../cards/src/package/definition.js";
@@ -184,11 +185,13 @@ export function fixture(node: EffectNode, scenario: Scenario): MatchConfig {
       ? [{ kind: "pay_discard_cost" as const, count: scenario.cost ?? 1 }]
       : []),
     {
-      kind: "discard_top",
-      side: "self",
-      count: 46 - scenario.tail.length + (scenario.discard ?? 0),
+      kind: "behavior",
+      id: "mill.deck",
+      params: { side: "self", count: 46 - scenario.tail.length + (scenario.discard ?? 0) },
     },
-    ...(scenario.clearHand ? [{ kind: "discard_hand" as const }] : []),
+    ...(scenario.clearHand
+      ? [{ kind: "move_hand" as const, destination: "discard" as const, count: "all" as const }]
+      : []),
   ];
   const core = cards(scenario.ability ? [] : [...prep, node]);
   if (scenario.ability) {
@@ -223,7 +226,7 @@ export function fixture(node: EffectNode, scenario: Scenario): MatchConfig {
       },
     ];
     rival.abilities = [
-      { id: "suppressing-aura" as AbilitySlotId, name: "Suppressing Aura", rule: "gas" },
+      { id: "suppressing-aura" as AbilitySlotId, name: "Suppressing Aura", script: "gas" },
     ];
     attached.subtype = "pokemon_tool";
     attached.hpBonus = 40;
@@ -277,7 +280,7 @@ export function fixture(node: EffectNode, scenario: Scenario): MatchConfig {
   return c;
 }
 export function start(c: MatchConfig, scenario: Scenario) {
-  let s = createMatch(c).state;
+  let s = createMatch(c, DEFAULT_RULE_SCRIPTS).state;
   const chooser = currentPrompt(s).seat;
   s = step(s, chooser, { kind: "order", choice: chooser === "A" ? "first" : "second" });
   for (const seat of ["A", "B"] as const) {
@@ -291,13 +294,16 @@ export function start(c: MatchConfig, scenario: Scenario) {
   }
   if (scenario.attach) s = attach(s, scenario.attach);
   if (scenario.suppressed) {
-    expect(queryEffectiveAbilities(s, s.players.A.active!)).toEqual([]);
-    expect(queryEffectiveAbilities(s, s.players.B.active!).map((a) => a.rule)).toContain("gas");
+    expect(queryEffectiveAbilities(rulesPosition(s), s.players.A.active!)).toEqual([]);
+    expect(
+      queryEffectiveAbilities(rulesPosition(s), s.players.B.active!).map((a) => a.script),
+    ).toContain("gas");
     s = tool(s, 10);
-    expect(queryEffectiveMaxHP(s, s.players.A.active!)).toBe(140);
+    expect(queryEffectiveMaxHP(rulesPosition(s), s.players.A.active!)).toBe(140);
   }
   if (scenario.stadium) s = stadium(s, scenario.stadium);
-  if (scenario.suppressed) expect(queryEffectiveMaxHP(s, s.players.A.active!)).toBe(100);
+  if (scenario.suppressed)
+    expect(queryEffectiveMaxHP(rulesPosition(s), s.players.A.active!)).toBe(100);
   return s;
 }
 export { checkState, drive } from "./dsl-composability-traversal.js";

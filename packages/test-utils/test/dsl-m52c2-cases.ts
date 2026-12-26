@@ -2,10 +2,10 @@ import { expect, test } from "vitest";
 import { effectNode } from "@open-poke-dojo/cards";
 import { definition } from "../../cards/src/package/definition.js";
 import { auditContentBundle } from "@open-poke-dojo/rule-audit";
-import { DEFAULT_RULES_BEHAVIORS } from "@open-poke-dojo/rules";
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import {
   advanceMatch,
-  createBehaviorSet,
+  createScriptSet,
   createMatch,
   legalActions,
   type Action,
@@ -85,7 +85,9 @@ function probe(node: EffectNode, edge: boolean) {
     host,
     mon("probe-bench"),
     { ...identity("energy-psychic"), category: "energy", basic: true, provides: [5] },
-    trainer("probe-trainer", [{ kind: "discard_top", side: "self", count: 1 }]),
+    trainer("probe-trainer", [
+      { kind: "behavior", id: "mill.deck", params: { side: "self", count: 1 } },
+    ]),
     trainer("opponent-trainer", []),
   ].map((d) => definition.parse(d));
   const deck = (head: number[]) => [...head, ...Array<number>(60 - head.length).fill(3)];
@@ -120,7 +122,7 @@ function probe(node: EffectNode, edge: boolean) {
     errors: [],
     blockedPairs: [],
   });
-  expect(createMatch(seeded(c), DEFAULT_RULES_BEHAVIORS).status).toBe("candidate");
+  expect(createMatch(seeded(c), DEFAULT_RULE_SCRIPTS).status).toBe("candidate");
   let s = opening(c, [1], edge ? [] : [1]);
   if (!edge) s = attach(s, 3);
   s = use(s, 4);
@@ -132,12 +134,12 @@ test.each(cases)("M5.2c2 DSL $node P1-P4 and denied declarations", (entry) => {
     const s = probe(entry.node, edge);
     const restored = checkState(s);
     const input = command(s, "A", entry.action);
-    const legal = legalActions(s, "A", DEFAULT_RULES_BEHAVIORS).some(
+    const legal = legalActions(s, "A", DEFAULT_RULE_SCRIPTS).some(
       (a) => JSON.stringify(a) === JSON.stringify(entry.action),
     );
     expect(legal).toBe(entry.available(edge));
-    const result = advanceMatch(s, input, DEFAULT_RULES_BEHAVIORS);
-    expect(advanceMatch(restored, input, DEFAULT_RULES_BEHAVIORS)).toEqual(result);
+    const result = advanceMatch(s, input, DEFAULT_RULE_SCRIPTS);
+    expect(advanceMatch(restored, input, DEFAULT_RULE_SCRIPTS)).toEqual(result);
     if (legal) {
       expect(result.status).toBe("candidate");
       expect(drive(result.state)).toBeGreaterThan(0);
@@ -160,6 +162,6 @@ test.each([
 test("M5.2c2 L5 missing behavior rejects even Schema-valid nested composition", () => {
   const node = { kind: "behavior", id: "rules.discard-top-up-to", params: { max: 6 } } as const;
   const s = probe(node, false);
-  expect(() => createMatch(s.config, createBehaviorSet())).toThrow(/unregistered card behavior/);
-  expect(createMatch(s.config, DEFAULT_RULES_BEHAVIORS).status).toBe("candidate");
+  expect(() => createMatch(s.config, createScriptSet())).toThrow(/unregistered card behavior/);
+  expect(createMatch(s.config, DEFAULT_RULE_SCRIPTS).status).toBe("candidate");
 });

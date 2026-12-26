@@ -1,6 +1,6 @@
 import { lookup } from "@open-poke-dojo/engine";
-import { presentationCatalog, standardPlayableContent } from "../catalog.js";
-import { cardFace } from "../package/content.js";
+import { presentationCatalog, standardPlayableContent } from "./catalog.js";
+import { cardFace } from "@open-poke-dojo/cards";
 // Local verification prints only. These asset aliases never enter decks or match state.
 // A representative illustration does not imply rule admission for that print.
 const localArt: Readonly<Record<number, number | null>> = {

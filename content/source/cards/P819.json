@@ -35,7 +35,8 @@
               "trigger": "manual",
               "effect": [
                 {
-                  "kind": "return_hand",
+                  "kind": "move_hand",
+                  "count": "all",
                   "destination": "bottom"
                 },
                 {

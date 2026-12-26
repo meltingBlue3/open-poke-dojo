@@ -1,3 +1,4 @@
+import { rulesPosition, DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, it } from "vitest";
 import {
   advanceMatch,
@@ -52,9 +53,10 @@ it("E01 no duplicate or source payment", () => {
     [card, card],
     [card, ref(s, 881)],
   ])
-    expect(advanceMatch(s, command(s, "A", { kind: "select_cards", cards })).status).toBe(
-      "rejected",
-    );
+    expect(
+      advanceMatch(s, command(s, "A", { kind: "select_cards", cards }), DEFAULT_RULE_SCRIPTS)
+        .status,
+    ).toBe("rejected");
 });
 it("E02 filtered private search accepts zero regardless of matches", () => {
   for (const id of [1, 209]) {
@@ -95,9 +97,10 @@ it("E04 mandatory effect clamps to one", () => {
 it("E05 unrestricted search must take one", () => {
   const s = fixture([{ kind: "search_deck", max: 1 }]);
   expect(currentPrompt(s).exact).toBe(1);
-  expect(advanceMatch(s, command(s, "A", { kind: "select_cards", cards: [] })).status).toBe(
-    "rejected",
-  );
+  expect(
+    advanceMatch(s, command(s, "A", { kind: "select_cards", cards: [] }), DEFAULT_RULE_SCRIPTS)
+      .status,
+  ).toBe("rejected");
 });
 it("E06 dependent effect requires actual execution", () => {
   for (const count of [0, 1, 2]) {
@@ -150,7 +153,10 @@ it("E10 only field Recycle returns", () => {
         [],
         [],
         [],
-        [{ kind: "discard_hand" }, { kind: "detach", target: 0, index: 0 }],
+        [
+          { kind: "move_hand", destination: "discard", count: "all" },
+          { kind: "behavior", id: "verify.detach", params: { target: 0, index: 0 } },
+        ],
       ),
       2542,
     ),
@@ -160,10 +166,20 @@ it("E10 only field Recycle returns", () => {
 });
 it("E11 transfers both units together", () => {
   const s = use(
-    attach(start([209, 9181, 209, 30016], [209], [2], [], [], [{ kind: "transfer_energy" }]), 9181),
+    attach(
+      start(
+        [209, 9181, 209, 30016],
+        [209],
+        [2],
+        [],
+        [],
+        [{ kind: "behavior", id: "verify.transfer_energy" }],
+      ),
+      9181,
+    ),
   );
-  expect(energyUnits(s, active(s))).toEqual([]);
-  expect(energyUnits(s, s.players.A.bench[0]!)).toHaveLength(2);
+  expect(energyUnits(rulesPosition(s), active(s))).toEqual([]);
+  expect(energyUnits(rulesPosition(s), s.players.A.bench[0]!)).toHaveLength(2);
 });
 it("E12 rainbow cannot pay twice", () => {
   expect(matchEnergy([1, 2], [[1, 2]])).toBeNull();
@@ -171,16 +187,16 @@ it("E12 rainbow cannot pay twice", () => {
 });
 it("E13 reversal responds to changing prizes", () => {
   const s = evolve(cycle(attach(start([30006, 30007, 12786]), 12786)), 30007);
-  expect(energyUnits(s, active(s))).toHaveLength(1);
+  expect(energyUnits(rulesPosition(s), active(s))).toHaveLength(1);
   s.players.B.prizes[0]!.card = null;
-  expect(energyUnits(s, active(s))).toHaveLength(3);
+  expect(energyUnits(rulesPosition(s), active(s))).toHaveLength(3);
 });
 function quota(shared: boolean) {
   const c = config(
     [9100, 9100, 30016],
     [209],
     [],
-    [{ kind: "for_each", side: "self", nodes: [{ kind: "place_counter", count: 1 }] }],
+    [{ kind: "sequence", forEach: "self", nodes: [{ kind: "place_counter", count: 1 }] }],
   );
   const d = lookup(c.content, 9100),
     v = lookup(c.content, 10234);
@@ -235,11 +251,11 @@ it("E17 retreat deltas are order independent", () => {
       value,
       duration: "while_in_play",
     });
-  expect(queryEffectiveRetreat(s, active(s))).toBe(0);
+  expect(queryEffectiveRetreat(rulesPosition(s), active(s))).toBe(0);
   s.modifiers.reverse();
-  expect(queryEffectiveRetreat(s, active(s))).toBe(0);
+  expect(queryEffectiveRetreat(rulesPosition(s), active(s))).toBe(0);
   s.modifiers.pop();
-  expect(queryEffectiveRetreat(s, active(s))).toBe(3);
+  expect(queryEffectiveRetreat(rulesPosition(s), active(s))).toBe(3);
 });
 it("E18 VSTAR attack consumes shared power", () => {
   const s = attack(evolve(cycle(attach(start([30009, 10234]), 1)), 10234), "v-attack");
@@ -262,12 +278,12 @@ it("E19 recovery never repeats flip", () => {
 it("E20 hidden draw stays out of spectator projection", () => {
   const s = fixture(
     [
-      { kind: "reveal_shuffle", count: 1 },
+      { kind: "shuffle_deck", reveal: 1 },
       { kind: "draw_cards", count: 1 },
     ],
     [permutation().slice(0, 46)],
   );
-  expect(readMatch(s, { role: "spectator" })).toMatchObject({
+  expect(readMatch(s, { role: "spectator" }, DEFAULT_RULE_SCRIPTS)).toMatchObject({
     players: { A: { hand: null } },
     events: expect.arrayContaining([expect.objectContaining({ type: "cardsRevealed" })]),
   });
@@ -275,22 +291,27 @@ it("E20 hidden draw stays out of spectator projection", () => {
 it("E21 either seat may seal first", () => {
   for (const seat of ["A", "B"] as const) {
     const s = challenge(9),
-      before = readMatch(s, { role: "spectator" });
+      before = readMatch(s, { role: "spectator" }, DEFAULT_RULE_SCRIPTS);
     const next = step(s, seat, { kind: "placement", active: handRefs(s, seat)[0]!, bench: [] });
-    expect(readMatch(next, { role: "spectator" })).toEqual(before);
+    expect(readMatch(next, { role: "spectator" }, DEFAULT_RULE_SCRIPTS)).toEqual(before);
   }
 });
 it("E22 initialization slot identity", () => {
   const s = start([16257]);
   const d = lookup(s.config.content, 212);
   if (d.category !== "pokemon") throw Error();
-  expect(d.abilities[0]?.name).toBe(queryEffectiveAbilities(s, active(s))[0]?.name);
+  expect(d.abilities[0]?.name).toBe(queryEffectiveAbilities(rulesPosition(s), active(s))[0]?.name);
   expect(d.abilities[0]?.id).toBe("F0615");
 });
 it("E23 pop actual layers", () => {
   const s = use(
     pass(
-      evolve(cycle(start([30006, 30007], [209, 30016], [], [], [], [{ kind: "devolve" }])), 30007),
+      evolve(
+        cycle(
+          start([30006, 30007], [209, 30016], [], [], [], [{ kind: "behavior", id: "devolve" }]),
+        ),
+        30007,
+      ),
     ),
   );
   expect(active(s).formGeneration).toBe(3);
@@ -315,7 +336,7 @@ it("E26 Rope targets active", () => {
   expect(top(active(choose(choose(s)), "B"))).toBe("B:1");
 });
 it("E27 departure does not give a KO prize", () => {
-  const s = fixture([{ kind: "return_opponent" }]);
+  const s = fixture([{ kind: "behavior", id: "verify.return_opponent" }]);
   expect(s.result?.winner).toBe("A");
   expect(s.events.some((e) => e.type === "knockout")).toBe(false);
 });
@@ -363,11 +384,12 @@ it("E31 sturdy saves full HP", () => {
       expect(hit.players.A.gxUsed).toBe(true);
       expect(active(hit).attachments).toHaveLength(3);
       expect(!!hit.progress.locks.survival).toBe(ids[2] === 30001);
-      if (ids[2] === 30001) expect(remainingHP(hit, active(attack(hit, "lethal")))).toBe(10);
+      if (ids[2] === 30001)
+        expect(remainingHP(rulesPosition(hit), active(attack(hit, "lethal")))).toBe(10);
     }
   }
   const s = attack(cycle(start([31030], [31022])), "lethal");
-  expect(remainingHP(s, active(s, "B"))).toBe(10);
+  expect(remainingHP(rulesPosition(s), active(s, "B"))).toBe(10);
   expect(s.events.find((e) => e.type === "damage")?.trace.D6).toBe(230);
 });
 it("E32 failed trainer check pays nothing", () => {
@@ -389,8 +411,11 @@ it("E34 rejects duplicate in batch", () => {
   const s = start([31007, 9181]);
   const card = ref(s, 9181);
   expect(
-    advanceMatch(s, command(s, "A", { kind: "attach_batch", cards: [card, card], target: 0 }))
-      .status,
+    advanceMatch(
+      s,
+      command(s, "A", { kind: "attach_batch", cards: [card, card], target: 0 }),
+      DEFAULT_RULE_SCRIPTS,
+    ).status,
   ).toBe("rejected");
   expect(active(s).attachments).toEqual([]);
 });
@@ -403,7 +428,11 @@ it("E36 keeper cannot decline with ordinary basic", () => {
   const s = challenge(9);
   expect(currentPrompt(s).canDecline).toBe(false);
   expect(
-    advanceMatch(s, command(s, "A", { kind: "placement", active: "", bench: [] })).status,
+    advanceMatch(
+      s,
+      command(s, "A", { kind: "placement", active: "", bench: [] }),
+      DEFAULT_RULE_SCRIPTS,
+    ).status,
   ).toBe("rejected");
 });
 it("E37 burn cure blocked by stadium", () => {
@@ -466,7 +495,7 @@ it("E41 rewrite requires deck", () => {
   const s = use(
     cycle(start([209, 31031, 30016], [31013], [], [], [], [{ kind: "draw_cards", count: 45 }])),
   );
-  expect(legalActions(s, "A").some((x) => x.kind === "trainer")).toBe(false);
+  expect(legalActions(s, "A", DEFAULT_RULE_SCRIPTS).some((x) => x.kind === "trainer")).toBe(false);
 });
 it("E42 poison can be retained by decision", () => {
   const s = challenge(15);
@@ -498,32 +527,43 @@ it("E44 temple suppresses boomerang", () => {
 });
 it("E45 private H selection", () => {
   const s = challenge(18);
-  expect(readMatch(s, { role: "player", seat: "B" })).toMatchObject({ prompt: null });
+  expect(readMatch(s, { role: "player", seat: "B" }, DEFAULT_RULE_SCRIPTS)).toMatchObject({
+    prompt: null,
+  });
   expect(currentPrompt(pick(s, 2)).reason).toBe("dream");
 });
 it("E46 predicted lethal target excluded without mutation", () => {
   const s = use(
     evolve(
-      cycle(start([31029, 12713, 5, 30016], [209], [], [], [], [{ kind: "discard_hand" }])),
+      cycle(
+        start(
+          [31029, 12713, 5, 30016],
+          [209],
+          [],
+          [],
+          [],
+          [{ kind: "move_hand", destination: "discard", count: "all" }],
+        ),
+      ),
       12713,
     ),
   );
   for (const damage of [29, 28]) {
     active(s).damageCounters = damage;
     const copy = clone(s);
-    expect(actions(s).some((x) => x.kind === "embrace")).toBe(damage === 28);
+    expect(actions(s).some((x) => x.kind === "card_action")).toBe(damage === 28);
     expect(s).toEqual(copy);
   }
 });
 it("E47 strict admission independent of registration", () => {
   const same = start([31034], [31034]);
-  expect(queryEffectiveAbilities(same, active(same))).toHaveLength(1);
+  expect(queryEffectiveAbilities(rulesPosition(same), active(same))).toHaveLength(1);
   const prior = start([31039], [31034]);
-  expect(queryEffectiveAbilities(prior, active(prior, "B"))).toEqual([]);
-  expect(queryEffectiveAbilities(prior, active(prior))).toHaveLength(1);
+  expect(queryEffectiveAbilities(rulesPosition(prior), active(prior, "B"))).toEqual([]);
+  expect(queryEffectiveAbilities(rulesPosition(prior), active(prior))).toHaveLength(1);
   const c = config([31020, 31021], [16275]);
   c.rules.strictCombinationAdmission = true;
-  expect(createMatch(c).status).toBe("unresolved_ruling");
+  expect(createMatch(c, DEFAULT_RULE_SCRIPTS).status).toBe("unresolved_ruling");
   c.content.definitions = Object.fromEntries(Object.entries(c.content.definitions).reverse());
-  expect(createMatch(c).status).toBe("unresolved_ruling");
+  expect(createMatch(c, DEFAULT_RULE_SCRIPTS).status).toBe("unresolved_ruling");
 });

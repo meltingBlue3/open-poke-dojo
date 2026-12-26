@@ -34,10 +34,9 @@ test("accepts actual discard counting, exact source attachment and source counte
       name: "bench",
       cost: [],
       damage: 120,
-      benchDamage: 40,
-      targetCount: 2,
+      targets: { benchDamage: 40, count: 2 },
     }),
-  ).toMatchObject({ benchDamage: 40, targetCount: 2 });
+  ).toMatchObject({ targets: { benchDamage: 40, count: 2 } });
 });
 
 test.each([{ target: "opponent" }, { count: 2 }, { count: "unknown" }, { attribute: 12 }])(
@@ -52,7 +51,7 @@ test.each([
   { preDamageCount: { step: -1, per: 60 } },
   { preDamageCount: { step: 0, per: 15 } },
   { preDamageCount: { step: 0, per: 0 } },
-  { preDamageEffect: [{ kind: "heal_all" }] },
+  { preDamageEffect: [{ kind: "heal", target: "active", amount: "all" }] },
   { damageExpr: { kind: "const", value: 10 } },
   { discardTopDamage: { count: 2, perEnergy: 10 } },
 ])("rejects invalid count consumers %o", (patch) => {

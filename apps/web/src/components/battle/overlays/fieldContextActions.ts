@@ -1,7 +1,11 @@
-import type { Action } from "@open-poke-dojo/engine";
 import type { ProjectedEntityShape } from "../../../utils/battleHud";
 import type { CardPresentation } from "@open-poke-dojo/ui";
-import { isEmbraceCard } from "../presentation";
+import {
+  borrowedAttackSource,
+  actionSource,
+  type CardAction,
+  type Action,
+} from "@open-poke-dojo/engine";
 import type { BattleBoardOverlaysProps } from "./overlayTypes";
 
 export function getFieldContextActions(
@@ -9,8 +13,8 @@ export function getFieldContextActions(
     envelope,
     legalActions,
     catalog,
-    embraceActions,
-  }: Pick<BattleBoardOverlaysProps, "envelope" | "legalActions" | "catalog" | "embraceActions">,
+    scriptActions,
+  }: Pick<BattleBoardOverlaysProps, "envelope" | "legalActions" | "catalog" | "scriptActions">,
   slot: number,
   entity: ProjectedEntityShape,
   card: CardPresentation,
@@ -30,10 +34,10 @@ export function getFieldContextActions(
   const fallbackAttacks = slotAttacks
     .filter((a) => !knownAttackIds.has(a.attack))
     .map((a) => {
-      const borrowed = /^perfection:(\d+):(.+)$/.exec(a.attack);
+      const borrowed = borrowedAttackSource(a.attack);
       if (borrowed) {
-        const print = Number(borrowed[1]);
-        const found = catalog[print]?.attacksSummary.find((s) => s.id === borrowed[2]);
+        const print = borrowed.print;
+        const found = catalog[print]?.attacksSummary.find((s) => s.id === borrowed.slot);
         if (found)
           return { ...found, id: a.attack, name: catalog[print]!.name + " · " + found.name };
       }
@@ -52,7 +56,20 @@ export function getFieldContextActions(
   const slotAbilities = legalActions.filter(
     (a): a is Extract<Action, { kind: "ability" }> => a.kind === "ability" && a.target === slot,
   );
-  const showEmbrace = isEmbraceCard(catalog, entity.print) && embraceActions.length > 0;
+  const buttons = new Map<string, CardAction[]>();
+  for (const action of scriptActions) {
+    const source = actionSource(action.sourceRef);
+    if (
+      !source ||
+      source.index !== slot ||
+      (source.zone !== "board" && source.zone !== "attachment")
+    )
+      continue;
+    const key = action.sourceRef + "/" + action.scriptId;
+    const list = buttons.get(key) ?? [];
+    list.push(action);
+    buttons.set(key, list);
+  }
   const slotDiscardSelf = legalActions.find((a) => a.kind === "discard_self" && a.target === slot);
   const assembleActions = isSelfActive
     ? legalActions.filter((a): a is Extract<Action, { kind: "assemble" }> => a.kind === "assemble")
@@ -69,7 +86,7 @@ export function getFieldContextActions(
     slotAttacks,
     allAttackSlots,
     slotAbilities,
-    showEmbrace,
+    buttons,
     slotDiscardSelf,
     assembleActions,
     abilityName,

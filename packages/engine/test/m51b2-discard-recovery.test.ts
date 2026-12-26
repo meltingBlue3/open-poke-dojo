@@ -1,10 +1,8 @@
 import { flowOps } from "../src/effects/operations.js";
 import { expect, test } from "vitest";
-import {
-  discardRecoveryActions,
-  discardRecoveryChoices,
-  isPendingMainSource,
-} from "../src/choices/discard-recovery.js";
+import { DEFAULT_RULE_SCRIPTS } from "../../rules/src/behaviors/index.js";
+import { collectScriptMainActions } from "../src/behaviors/actions.js";
+import { isPendingMainSource } from "../src/choices/main-source.js";
 import { initial, instanceId, fixtureTx } from "./mutation-fixture.js";
 import type { MatchConfig } from "../src/state/model.js";
 import type { CardDefinitionId, GameplayCardId } from "../src/domain/identity.js";
@@ -31,7 +29,7 @@ const cfg: MatchConfig = {
         name: "Same Name",
         requires: "none",
         effect: [],
-        discardRecovery: { discardCost: 2, excludeSameName: true },
+        script: "discard.recover",
       },
       [sameName]: {
         gameplayId: sameName,
@@ -58,23 +56,21 @@ const cfg: MatchConfig = {
 const card = (i: number) => instanceId("A", i);
 
 test("different print/gameplay identity with the same printed name is forbidden; affordability and zone are required", () => {
-  const s = initial(cfg),
+  const s = { ...initial(cfg), behaviors: DEFAULT_RULE_SCRIPTS },
     tx = fixtureTx(s),
     p = s.players.A;
   p.discard = [card(0)];
   p.hand = [card(1), card(2), card(3)];
   p.deck = [];
-  expect(discardRecoveryChoices(s, "A", card(0))).toEqual({
-    count: 2,
-    options: ["A-0-1", "A-0-2"],
-  });
-  expect(discardRecoveryActions(s, "A")).toEqual([{ kind: "recover_discard", index: 0 }]);
-  expect(discardRecoveryActions(s, "B")).toEqual([]);
-  flowOps.pushFrame(tx, [{ kind: "discard_recovery" }], [card(0)], "M");
+  expect(collectScriptMainActions(s, "A")).toEqual([
+    { kind: "card_action", scriptId: "discard.recover", sourceRef: "discard-A-0-0" },
+  ]);
+  expect(collectScriptMainActions(s, "B")).toEqual([]);
+  flowOps.pushFrame(tx, [{ kind: "behavior", id: "discard.recover" }], [card(0)], "M");
   expect(isPendingMainSource(s, s.stack.at(-1)!, card(0))).toBe(true);
   p.hand.pop();
-  expect(discardRecoveryActions(s, "A")).toEqual([]);
+  expect(collectScriptMainActions(s, "A")).toEqual([]);
   expect(isPendingMainSource(s, s.stack.at(-1)!, card(0))).toBe(false);
   p.discard = [];
-  expect(discardRecoveryChoices(s, "A", card(0))).toBeNull();
+  expect(collectScriptMainActions(s, "A")).toEqual([]);
 });

@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import {
   advanceMatch,
   createMatch,
@@ -22,7 +23,7 @@ export function input(
     : { ...base, payload, expectedCommitVersion: s.commitVersion };
 }
 export function submit(s: MatchState, i: AdvanceInput) {
-  const result = advanceMatch(s, i);
+  const result = advanceMatch(s, i, DEFAULT_RULE_SCRIPTS);
   if (result.status !== "candidate") throw Error("commit " + s.commitVersion + " " + result.status);
   return result.state;
 }
@@ -33,7 +34,7 @@ export function answer(s: MatchState, seat: SeatId, decision: Decision) {
   return submit(s, input(s, seat, { type: "decision", decision }));
 }
 export function open(cfg: MatchConfig, bench: Partial<Record<SeatId, number[]>> = {}) {
-  let s = createMatch(cfg).state;
+  let s = createMatch(cfg, DEFAULT_RULE_SCRIPTS).state;
   s = answer(s, "A", { kind: "order", choice: "first" });
   for (const seat of ["A", "B"] as const) {
     const refs = handRefs(s, seat);

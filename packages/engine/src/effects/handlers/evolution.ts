@@ -13,14 +13,9 @@ import {
 import { cardPrompt, selectedCards } from "./shared.js";
 import { targetPrompt } from "../../choices/target.js";
 
-function validEvolution(
-  s: Position,
-  f: ResolutionFrame,
-  n: NodeOf<"evolve_bench" | "evolve_from_deck">,
-) {
+function validEvolution(s: Position, f: ResolutionFrame, n: NodeOf<"evolve_from_deck">) {
   const plan = f.stepState;
-  if ((plan?.kind !== "evolve_bench" && plan?.kind !== "evolve_from_deck") || plan.kind !== n.kind)
-    return false;
+  if (plan?.kind !== n.kind) return false;
   const { targets, choices } = plan,
     p = s.players[f.controller];
   const cards = choices.filter((id) => id !== null);
@@ -31,11 +26,11 @@ function validEvolution(
     choices.length < targets.length &&
     new Set(cards).size === cards.length &&
     targets.every((target, i) => {
-      const host = (n.kind === "evolve_bench" ? p.bench : board(p)).find((e) => e.id === target);
+      const host = (n.target === "bench" ? p.bench : board(p)).find((e) => e.id === target);
       const card = choices[i];
       return (
         !!host &&
-        (n.kind !== "evolve_from_deck" ||
+        (n.target === "bench" ||
           (evolutionFromDeckEligible(s, f.controller, host, n) &&
             (n.target !== "source" || top(host) === f.sourceCards[0]))) &&
         (i >= choices.length ||
@@ -46,7 +41,7 @@ function validEvolution(
   );
 }
 
-type Evolution = NodeOf<"evolve_bench" | "evolve_from_deck">;
+type Evolution = NodeOf<"evolve_from_deck">;
 function matchesEvolution(
   s: Position,
   host: ReturnType<typeof board>[number],
@@ -55,12 +50,12 @@ function matchesEvolution(
 ) {
   return (
     evolvesFrom(s, host, card) &&
-    (n.kind === "evolve_bench" || !n.trait || definition(s, card).ruleTags?.includes(n.trait))
+    (n.target === "bench" || !n.trait || definition(s, card).ruleTags?.includes(n.trait))
   );
 }
 function evolutionPlan({ s, frame: f, seat }: EffectPromptContext, n: Evolution) {
   if (f.stepState?.kind === n.kind) return f.stepState;
-  if (n.kind !== "evolve_from_deck" || n.target !== "source") return;
+  if (n.target !== "source") return;
   const source = board(s.players[seat]).find((e) => top(e) === f.sourceCards[0]);
   if (source && evolutionFromDeckEligible(s, seat, source, n))
     return { targets: [source.id], choices: [] as (CardInstanceId | null)[] };
@@ -92,7 +87,7 @@ function promptBoard(
 function promptEvolution(ctx: EffectPromptContext, n: Evolution) {
   const { s, seat, generation, base } = ctx,
     p = s.players[seat],
-    bench = n.kind === "evolve_bench";
+    bench = n.target === "bench";
   const plan = evolutionPlan(ctx, n);
   if (!p.deck.length || (bench && !p.bench.length)) return null;
   if (!bench && !plan) return n.target === "source" ? null : promptBoard(ctx, n);
@@ -140,7 +135,7 @@ function executeEvolution(
     return;
   }
   if (!prompt || d?.kind !== "select_cards") {
-    flowOps.complete(tx, result(0, n.kind === "evolve_bench" ? { selectedCards: [] } : {}));
+    flowOps.complete(tx, result(0, n.target === "bench" ? { selectedCards: [] } : {}));
     return;
   }
   if (prompt.zone === "field") {
@@ -150,21 +145,20 @@ function executeEvolution(
     );
     return;
   }
-  if (n.kind === "evolve_from_deck" && n.target === "source" && !f.stepState)
+  if (n.target === "source" && !f.stepState)
     boardOps.planEvolution(
       tx,
       board(s.players[seat]).findIndex((e) => top(e) === f.sourceCards[0]),
     );
-  const evolved = boardOps.selectEvolution(tx, selectedCards(s, seat, prompt, d), n.kind);
+  const evolved = boardOps.selectEvolution(
+    tx,
+    selectedCards(s, seat, prompt, d),
+    n.target === "bench",
+  );
   if (evolved) flowOps.complete(tx, result(evolved.selectedCards.length, evolved));
 }
 
 export const evolutionHandlers = Object.freeze([
-  defineHandler("evolve_bench", {
-    prompt: promptEvolution,
-    execute: executeEvolution,
-    validateStepState: validEvolution,
-  }),
   defineHandler("evolve_from_deck", {
     prompt: promptEvolution,
     execute: executeEvolution,

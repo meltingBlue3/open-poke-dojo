@@ -12,6 +12,7 @@ export {
   effectiveTools,
   suppressed,
   canAttachEnergy,
+  handAttachmentCost,
   protectsFromAbility,
   attachmentUnits,
   queryEffectiveEnergyUnits,

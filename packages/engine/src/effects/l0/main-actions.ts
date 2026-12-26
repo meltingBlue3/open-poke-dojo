@@ -1,3 +1,8 @@
+import { collectActiveScripts } from "../../behaviors/active.js";
+import { readView } from "../../behaviors/view.js";
+import { manualEffect } from "../../behaviors/registry.js";
+import type { AbilitySlotDefinition } from "../../domain/content.js";
+import type { InPlayEntityRecord } from "../../state/model.js";
 import type { CardInstanceId } from "../../domain/identity.js";
 import { definition, board, top, handRefs } from "../../state/queries.js";
 import { rewritten } from "../../modifiers/rules.js";
@@ -75,7 +80,10 @@ export function dynamic(tx: EngineTx, a: DynamicAction) {
         )
       )
         s.overflowFirst = s.stadium.owner;
-      const alsoDiscardIncoming = outgoing.stadiumRule === "discard_replacing_stadium";
+      const alsoDiscardIncoming = collectActiveScripts(s, "wouldEnterStadium").some(
+        ({ script, source }) =>
+          script.wouldEnterStadium!(readView({ ...source, incoming: card })) === "discard",
+      );
       moveCards(tx, {
         seat: s.stadium.owner,
         from: "stadium",
@@ -105,18 +113,32 @@ function useAbility(tx: EngineTx, a: Extract<DynamicAction, { kind: "ability" }>
     ability = queryEffectiveAbilities(s, e).find(
       (x) => x.id === a.slot && x.attachment === a.attachment,
     )!,
-    grant = a.attachment === undefined ? undefined : e.attachments[a.attachment],
-    source = grant?.card ?? top(e);
-  if (ability.powerKind) power(tx, ability.powerKind, a.slot, source, grant?.id);
-  if (ability.quota !== "unlimited") {
-    p.entityAbilityUsed.push(e.id + "/" + a.slot);
-    p.namedAbilityUsed.push(typeof ability.quota === "object" ? ability.quota.group : a.slot);
-  }
+    source = a.attachment === undefined ? top(e) : e.attachments[a.attachment]!.card;
+  recordAbilityUse(tx, e, ability, source, a.attachment);
   if (ability.activation?.trigger === "manual") {
     if (ability.activation.endTurn) s.progress.endTurn = "ability";
     pushFrame(tx, ability.activation.effect, [source], "M");
-  } else if (ability.mechanic === "heal") e.damageCounters = 0;
-  else pushFrame(tx, [{ kind: "search_deck", max: 1 }, { kind: "shuffle_deck" }], [source], "M");
+  } else {
+    const nodes = manualEffect(s, s.current, e, ability, source);
+    if (!nodes?.length) throw Error("unavailable scripted ability");
+    pushFrame(tx, nodes, [source], "M");
+  }
+}
+
+export function recordAbilityUse(
+  tx: EngineTx,
+  host: InPlayEntityRecord,
+  ability: AbilitySlotDefinition,
+  source: CardInstanceId,
+  attachment?: number,
+) {
+  const p = tx.s.players[tx.s.current];
+  const grant = attachment === undefined ? undefined : host.attachments[attachment];
+  if (ability.powerKind) power(tx, ability.powerKind, ability.id, source, grant?.id);
+  if (ability.quota && ability.quota !== "unlimited") {
+    p.entityAbilityUsed.push(host.id + "/" + ability.id);
+    p.namedAbilityUsed.push(typeof ability.quota === "object" ? ability.quota.group : ability.id);
+  }
 }
 
 export function trainer(tx: EngineTx, refs: string[], checked = false) {

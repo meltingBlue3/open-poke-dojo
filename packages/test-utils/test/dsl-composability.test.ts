@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { setImmediate, setTimeout } from "node:timers/promises";
 import { afterEach, expect, test } from "vitest";
 import { effectNode } from "@open-poke-dojo/cards";
@@ -101,22 +102,22 @@ const combos: EffectNode[] = [
   },
   { kind: "recover_discard", max: 2, filters: ["pokemon"], destination: "deck" },
   {
-    kind: "choose_one",
+    kind: "choose",
     onlyAvailable: true,
     branches: [
-      [{ kind: "sequence", nodes: [{ kind: "discard_hand_cards", count: 2 }] }],
-      [{ kind: "batch", nodes: [{ kind: "switch_active", side: "self", target: "active" }] }],
+      [{ kind: "sequence", nodes: [{ kind: "move_hand", destination: "discard", count: 2 }] }],
+      [{ kind: "sequence", nodes: [{ kind: "switch_active", side: "self", target: "active" }] }],
     ],
   },
   {
-    kind: "choose_one",
+    kind: "choose",
     onlyAvailable: true,
     branches: [
       [
         {
-          kind: "choose_one",
+          kind: "choose",
           onlyAvailable: true,
-          branches: [[{ kind: "discard_hand_cards", count: 1 }]],
+          branches: [[{ kind: "move_hand", destination: "discard", count: 1 }]],
         },
       ],
       [{ kind: "recover_discard", max: 1, filters: ["pokemon"], destination: "hand" }],
@@ -154,16 +155,21 @@ test.each(
       // Yield between deterministic cases so the Vitest worker can acknowledge RPC updates.
       await setImmediate();
       const c = fixture(node, scenario);
-      expect(createMatch(c).status).toBe("candidate");
+      expect(createMatch(c, DEFAULT_RULE_SCRIPTS).status).toBe("candidate");
       const s = start(c, scenario);
       const action = trainerAction(s, 7);
-      if (!legalActions(s, "A").some((a) => JSON.stringify(a) === JSON.stringify(action))) continue;
+      if (
+        !legalActions(s, "A", DEFAULT_RULE_SCRIPTS).some(
+          (a) => JSON.stringify(a) === JSON.stringify(action),
+        )
+      )
+        continue;
       const input = command(s, "A", action);
       const restored = checkState(s);
-      const result = advanceMatch(s, input);
+      const result = advanceMatch(s, input, DEFAULT_RULE_SCRIPTS);
       expect(result.status, scenario.name).toBe("candidate");
       if (result.status !== "candidate") throw Error(scenario.name);
-      expect(advanceMatch(restored, input)).toEqual(result);
+      expect(advanceMatch(restored, input, DEFAULT_RULE_SCRIPTS)).toEqual(result);
       if (
         node.kind === "attach_deck_energy" &&
         node.sameHost &&
@@ -224,7 +230,7 @@ test.each([
     max: 1,
     destination: "hand",
   },
-  { kind: "choose_one", onlyAvailable: true, branches: [[{ kind: "draw_cards", count: 1 }]] },
+  { kind: "choose", onlyAvailable: true, branches: [[{ kind: "draw_cards", count: 1 }]] },
   { kind: "bench_from_discard", max: 2, onPlaced: [{ kind: "draw_cards", count: 1 }] },
 ])("Schema rejects contradictory composition $kind", (node) => {
   expect(effectNode.safeParse(node).success).toBe(false);
@@ -251,9 +257,11 @@ test("insufficient declaration cost: one available card cannot pay two", () => {
   const state = start(fixture(node, scenario), scenario);
   expect(state.players.A.hand).toHaveLength(2);
   const action = trainerAction(state, 7);
-  expect(legalActions(state, "A")).not.toContainEqual(action);
+  expect(legalActions(state, "A", DEFAULT_RULE_SCRIPTS)).not.toContainEqual(action);
   checkState(state);
-  expect(advanceMatch(state, command(state, "A", action)).status).toBe("rejected");
+  expect(advanceMatch(state, command(state, "A", action), DEFAULT_RULE_SCRIPTS).status).toBe(
+    "rejected",
+  );
 });
 
 // The same Astra composition must also be safe through the manual Ability entry point.
@@ -269,13 +277,13 @@ test("Astra mixed special energy via manual Ability: P1-P4", () => {
   expect(effectNode.safeParse(node).success).toBe(true);
   const state = start(fixture(node, scenario), scenario);
   const action = { kind: "ability" as const, target: 0, slot: "dsl-matrix-ability" };
-  expect(legalActions(state, "A")).toContainEqual(action);
+  expect(legalActions(state, "A", DEFAULT_RULE_SCRIPTS)).toContainEqual(action);
   const input = command(state, "A", action);
   const restored = checkState(state);
-  const result = advanceMatch(state, input);
+  const result = advanceMatch(state, input, DEFAULT_RULE_SCRIPTS);
   expect(result.status).toBe("candidate");
   if (result.status !== "candidate") throw Error("Ability declaration failed");
-  expect(advanceMatch(restored, input)).toEqual(result);
+  expect(advanceMatch(restored, input, DEFAULT_RULE_SCRIPTS)).toEqual(result);
   const prompt = currentPrompt(result.state);
   const mixed = [3, 4].map((print) => prompt.candidates!.find((c) => c.print === print)!.searchRef);
   expect(mixed.every((ref) => prompt.options.includes(ref))).toBe(true);

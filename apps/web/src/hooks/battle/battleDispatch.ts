@@ -8,7 +8,7 @@ export function makeBattleDispatch(
 ) {
   const fireAction = (action: Action) => {
     setMobileSheetOpen(false);
-    if (action.kind !== "embrace") {
+    if (action.kind !== "card_action" || !action.targets?.length) {
       setMode({ kind: "idle" });
     }
     if (action.kind === "attack") {

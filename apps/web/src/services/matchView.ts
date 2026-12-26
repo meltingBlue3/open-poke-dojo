@@ -3,7 +3,7 @@ import {
   describeProjectedEventSegments,
   type ProjectedLogSegment,
 } from "../utils/events";
-import type { SeatId } from "@open-poke-dojo/engine";
+import { borrowedAttackSource, type SeatId } from "@open-poke-dojo/engine";
 import type { Format } from "@open-poke-dojo/cards/client";
 import type { Difficulty } from "@open-poke-dojo/simulator";
 import type {
@@ -45,9 +45,9 @@ export interface MatchSnapshot {
 }
 
 function resolveAttackName(id: string, cards: PublicCardFaces): string {
-  const borrowed = /^perfection:(\d+):(.+)$/.exec(id);
+  const borrowed = borrowedAttackSource(id);
   if (borrowed) {
-    const name = cards[Number(borrowed[1])]?.attacksSummary.find((a) => a.id === borrowed[2])?.name;
+    const name = cards[borrowed.print]?.attacksSummary.find((a) => a.id === borrowed.slot)?.name;
     if (name) return name;
   }
   for (const card of Object.values(cards)) {

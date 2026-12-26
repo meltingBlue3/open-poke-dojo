@@ -15,7 +15,7 @@ import {
   parseBrowseIndex,
   readBrowseIndexBytes,
 } from "../apps/server/dist/catalog/browse.js";
-import { materialize } from "../packages/rules/dist/index.js";
+import { DEFAULT_RULE_SCRIPTS, materialize } from "../packages/rules/dist/index.js";
 import { expandDeck } from "../packages/cards/dist/index.js";
 
 const usage = "card-browse-bench --package PACKAGE.json (--index PRIVATE_INDEX.json | --synthetic)";
@@ -116,7 +116,12 @@ function worker(pkgPath, indexPath) {
   const preset = provider.presets.find((x) => x.format === format);
   assert(preset, "First format must have a preset for the frozen-match check");
   const roster = expandDeck(preset.cards);
-  const material = materialize(profile.content, profile.rules, { A: roster, B: roster });
+  const material = materialize(
+    profile.content,
+    profile.rules,
+    { A: roster, B: roster },
+    DEFAULT_RULE_SCRIPTS,
+  );
   assert(material);
   const frozen = encoded(material);
   const aggregate = {

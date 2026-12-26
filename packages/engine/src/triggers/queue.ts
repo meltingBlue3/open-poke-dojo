@@ -1,7 +1,8 @@
 import type { Position, InPlayEntityRecord } from "../state/model.js";
 import type { CardInstanceId, FormId, InPlayEntityId } from "../domain/identity.js";
-import { definition } from "../state/queries.js";
-import { queryEffectiveAbilities, suppressed } from "../modifiers/index.js";
+import { collectActiveScripts } from "../behaviors/active.js";
+import { readView } from "../behaviors/view.js";
+import type { Reaction } from "../behaviors/hooks.js";
 export interface Trigger {
   type: "attached" | "evolved";
   originZone: "hand" | "deck" | "discard" | "attachment" | "prizes";
@@ -10,19 +11,25 @@ export interface Trigger {
   formId: FormId;
   card: CardInstanceId;
 }
-export function reaction(s: Position, e: InPlayEntityRecord, t: Trigger) {
-  if (t.originZone !== "hand" || t.formId !== e.layers.at(-1)?.id) return;
-  if (
-    t.type === "attached" &&
-    t.targetSlot === "bench" &&
-    !suppressed(s, e) &&
-    definition(s, t.card).energyProfile?.text === "jet"
-  )
-    return "switch";
-  if (
-    t.type === "evolved" &&
-    s.window === "M" &&
-    queryEffectiveAbilities(s, e).some((a) => a.mechanic === "devolve")
-  )
-    return "devolve";
+export function reactions(
+  s: Position,
+  host: InPlayEntityRecord,
+  trigger: Trigger,
+  retainedPoison: boolean,
+): Reaction[] {
+  if (trigger.formId !== host.layers.at(-1)?.id) return [];
+  const result: Reaction[] = [];
+  const attached = trigger.type === "attached";
+  if (attached && trigger.originZone !== "hand") return [];
+  for (const { source, script } of collectActiveScripts(
+    s,
+    attached ? "didAttachFromHand" : "didEvolve",
+  )) {
+    if (source.host !== host || (attached && source.card !== trigger.card)) continue;
+    const effect = attached
+      ? script.didAttachFromHand!(readView({ ...source, trigger }))
+      : script.didEvolve!(readView({ ...source, trigger, retainedPoison }));
+    if (effect) result.push(effect);
+  }
+  return result;
 }

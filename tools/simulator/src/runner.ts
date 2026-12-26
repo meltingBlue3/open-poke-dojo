@@ -9,7 +9,7 @@ import {
   type MatchConfig,
   type MatchState,
 } from "@open-poke-dojo/engine";
-import { DEFAULT_RULES_BEHAVIORS, standardRuleset } from "@open-poke-dojo/rules";
+import { DEFAULT_RULE_SCRIPTS, standardRuleset } from "@open-poke-dojo/rules";
 import { chooseObserverInput, policyFacts, type Difficulty } from "./ai.js";
 export interface SimulationOptions extends Partial<MatchConfig> {
   decks: MatchConfig["decks"];
@@ -49,18 +49,18 @@ export function runSimulatedMatch({
   if (rules.format && rules.format !== format) throw Error("format mismatch");
   const opening = createMatch(
     { decks, matchId, rules: { ...rules, format }, content, random },
-    DEFAULT_RULES_BEHAVIORS,
+    DEFAULT_RULE_SCRIPTS,
   );
   if (opening.status !== "candidate") throw Error(opening.status);
   let state = opening.state;
-  const invariantViolations = checkAuditInvariants(state, DEFAULT_RULES_BEHAVIORS);
+  const invariantViolations = checkAuditInvariants(state, DEFAULT_RULE_SCRIPTS);
   while (state.next.type !== "ended" && state.inputs.length < maxCommits) {
     const input = nextInput(state, difficulty, streams, facts);
-    const result = advanceMatch(state, input, DEFAULT_RULES_BEHAVIORS);
+    const result = advanceMatch(state, input, DEFAULT_RULE_SCRIPTS);
     if (result.status !== "candidate")
       throw Error(JSON.stringify({ seed, input, status: result.status }));
     state = result.state;
-    invariantViolations.push(...checkAuditInvariants(state, DEFAULT_RULES_BEHAVIORS));
+    invariantViolations.push(...checkAuditInvariants(state, DEFAULT_RULE_SCRIPTS));
     if (Object.keys(state.instances).length !== 120) throw Error("card conservation");
   }
   return {
@@ -96,7 +96,7 @@ function nextInput(
       next.type === "action"
         ? next.seat
         : next.group.prompts.find((p) => !next.group.sealed[p.seat])!.seat;
-    const view = readMatch(state, { role: "player", seat: actorSeat }, DEFAULT_RULES_BEHAVIORS);
+    const view = readMatch(state, { role: "player", seat: actorSeat }, DEFAULT_RULE_SCRIPTS);
     if (!("actions" in view)) throw Error("invalid role");
     const payload = chooseObserverInput(view, actorSeat, difficulty, streams[actorSeat], facts);
     if (payload.type === "auto_continue") throw Error("invalid action");

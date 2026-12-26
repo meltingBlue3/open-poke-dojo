@@ -58,7 +58,9 @@
                 "kind": "optional",
                 "nodes": [
                   {
-                    "kind": "discard_all_self_energy"
+                    "kind": "discard_attached_energy",
+                    "target": "active",
+                    "count": "all"
                   },
                   {
                     "kind": "dependent",

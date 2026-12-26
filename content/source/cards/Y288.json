@@ -19,9 +19,11 @@
         "requires": "none",
         "effect": [
           {
-            "kind": "return_hand_card",
-            "count": 1,
-            "filter": "pokemon"
+            "kind": "behavior",
+            "id": "hand.return-pokemon",
+            "params": {
+              "count": 1
+            }
           },
           {
             "kind": "search_deck",

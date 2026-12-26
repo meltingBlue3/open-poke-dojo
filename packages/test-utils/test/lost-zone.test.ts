@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, it } from "vitest";
 import {
   advanceMatch,
@@ -36,6 +37,7 @@ it("keeps five cards private, takes exactly three and sends only the unchosen tw
         kind: "select_cards",
         cards: prompt.options.slice(0, 2).map(String),
       }),
+      DEFAULT_RULE_SCRIPTS,
     ).status,
   ).toBe("rejected");
   const done = cold(select(pending, 0, 2, 4));
@@ -46,8 +48,8 @@ it("keeps five cards private, takes exactly three and sends only the unchosen tw
     { role: "public_replay" },
     { role: "spectator" },
   ] as const) {
-    expect(readMatch(pending, observer)).toMatchObject({ prompt: null });
-    expect(readMatch(done, observer)).toMatchObject({
+    expect(readMatch(pending, observer, DEFAULT_RULE_SCRIPTS)).toMatchObject({ prompt: null });
+    expect(readMatch(done, observer, DEFAULT_RULE_SCRIPTS)).toMatchObject({
       players: { A: { lostZone: [2, 4], discard: [30016] } },
     });
   }
@@ -86,7 +88,7 @@ it("gates a continuous cost waiver, Item and attack independently by their contr
     if (mon.category !== "pokemon" || item.category !== "trainer") throw Error("fixtures");
     mon.attacks = [
       { id: "free", name: "一", cost: [3, 3, 11], damage: 10 },
-      { id: "gate", name: "二", cost: [], damage: 0, minLostZone: 10 },
+      { id: "gate", name: "二", cost: [], damage: 0, requirements: { minLostZone: 10 } },
     ];
     mon.abilities = [
       {
@@ -114,7 +116,7 @@ it("requires a live Tool or Stadium before paying, commits the hand cost and sen
     [209, 31032],
     [],
     [
-      { kind: "pay_lost_zone_cost", count: 1 },
+      { kind: "pay_discard_cost", destination: "lost_zone", count: 1 },
       { kind: "remove_field_card", targets: ["pokemon_tool", "stadium"], destination: "lost_zone" },
     ],
   );

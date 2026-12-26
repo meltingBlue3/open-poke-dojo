@@ -1,3 +1,5 @@
+import { rulesPosition } from "@open-poke-dojo/rules";
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { expandDeck } from "@open-poke-dojo/cards";
@@ -53,7 +55,10 @@ const start = starter(batch.profiles.standard!, 19584);
 const rainbow = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 function invalid(s: S, decision: Decision) {
   const i = input(s, s.current, { type: "decision", decision });
-  expect(advanceMatch(s, i)).toMatchObject({ status: "rejected", events: [] });
+  expect(advanceMatch(s, i, DEFAULT_RULE_SCRIPTS)).toMatchObject({
+    status: "rejected",
+    events: [],
+  });
 }
 
 test("the Standard mirror freezes just 27 of 34 identities and keeps shared art and ACE SPEC limits distinct", () => {
@@ -95,7 +100,12 @@ test("the Standard mirror freezes just 27 of 34 identities and keeps shared art 
   const A = expandDeck(preset.cards);
   expect(A).toHaveLength(60);
   const { rules } = batch.profiles.standard!;
-  const pair = materialize(batch.profiles.standard!.content, rules, { A, B: A });
+  const pair = materialize(
+    batch.profiles.standard!.content,
+    rules,
+    { A, B: A },
+    DEFAULT_RULE_SCRIPTS,
+  );
   expect(pair?.rosters).toEqual({ A, B: A });
   expect(Object.keys(pair!.content.definitions)).toHaveLength(27);
   expect(Object.keys(pair!.content.prints)).toHaveLength(27);
@@ -160,8 +170,12 @@ test("Recon Directive keeps both options private, bottoms only the remainder and
   const done = resume(select(mid, 16126));
   const other = select(alternative, 21850);
   for (const o of outside) {
-    expect(readMatch(mid, o)).toEqual(readMatch(alternative, o));
-    expect(readMatch(done, o)).toEqual(readMatch(other, o));
+    expect(readMatch(mid, o, DEFAULT_RULE_SCRIPTS)).toEqual(
+      readMatch(alternative, o, DEFAULT_RULE_SCRIPTS),
+    );
+    expect(readMatch(done, o, DEFAULT_RULE_SCRIPTS)).toEqual(
+      readMatch(other, o, DEFAULT_RULE_SCRIPTS),
+    );
   }
   const { deck: prior } = before.players.A;
   expect(done.players.A.hand.at(-1)).toBe(prior[1]);
@@ -177,9 +191,9 @@ test("Neo Upper Energy changes on Candy evolution. Phantom Dive waits until all 
     start([17534, 17606, 629, 20668], { B: [17712, 17534, 17606, 629, 19584], benchB: [1, 4] }),
     20668,
   );
-  expect(energyUnits(before, active(before))).toEqual([[11]]);
+  expect(energyUnits(rulesPosition(before), active(before))).toEqual([[11]]);
   const dragon = resume(evolve(cycle(before), 17606, 0, 629));
-  expect(energyUnits(dragon, active(dragon))).toEqual([rainbow, rainbow]);
+  expect(energyUnits(rulesPosition(dragon), active(dragon))).toEqual([rainbow, rainbow]);
   const both = pass(evolve(pass(dragon), 17606, 1, 629));
   const mid = resume(attack(both, "E0631"));
   expect(mid.window).toBe("A5");
@@ -314,7 +328,7 @@ test("Dusclops and Dusknoir retain Energy through evolution, Shadow Bind overrid
   expect(moves(final)).toEqual([]);
   const trapped = resume(attack(attach(final, 16129), "E0234"));
   expect(active(trapped, "B").damageCounters).toBe(15);
-  expect(queryEffectiveRetreat(trapped, active(trapped, "B"))).toBe(0);
+  expect(queryEffectiveRetreat(rulesPosition(trapped), active(trapped, "B"))).toBe(0);
   expect(actions(trapped).some((a) => a.kind === "retreat")).toBe(false);
   expect(actions(cycle(trapped))).toContainEqual({ kind: "retreat", bench: 0, discard: [] });
 });
@@ -328,13 +342,13 @@ test.each([19661, 20705, 21482])(
     });
     const powered = attach(opening, 21958);
     expect(hosts(powered, "F0004")).toEqual([]);
-    expect(energyUnits(powered, active(powered))).toEqual([rainbow]);
+    expect(energyUnits(rulesPosition(powered), active(powered))).toEqual([rainbow]);
     const theirTurn = pass(pass(attach(pass(powered), 16129)));
     const hurt = attack(attach(theirTurn, 16126), "D1792");
     expect(active(hurt).damageCounters).toBe(4);
     for (const special of [21958, 20668]) {
       const disabled = resume(attach(hurt, special));
-      expect(energyUnits(disabled, active(disabled))).toEqual([[11], [11]]);
+      expect(energyUnits(rulesPosition(disabled), active(disabled))).toEqual([[11], [11]]);
       expect(hosts(disabled, "F0004")).toEqual([]);
       expect(moves(disabled)).toEqual([]);
     }
@@ -356,8 +370,8 @@ test.each([19661, 20705, 21482])(
     expect(active(hit, "B").conditions.exclusive?.kind).toBe("confusion");
     const evolved = resume(evolve(hit, 17535));
     for (const o of outside) {
-      const before = readMatch(hit, o);
-      const after = readMatch(evolved, o);
+      const before = readMatch(hit, o, DEFAULT_RULE_SCRIPTS);
+      const after = readMatch(evolved, o, DEFAULT_RULE_SCRIPTS);
       if (!("players" in before) || !("players" in after)) throw Error("unexpected verifier");
       expect(before.players.B.active).toMatchObject({
         statuses: ["confusion"],
@@ -373,12 +387,12 @@ test.each([19661, 20705, 21482])(
 
 test("Latias ex makes only friendly Basics retreat for free, loses its aura on leaving and resets its own attack lock on switching", () => {
   const aura = cycle(start([17534, 18793, 17535, 20727], { benchA: [1] }));
-  expect(queryEffectiveRetreat(aura, active(aura))).toBe(0);
-  expect(queryEffectiveRetreat(aura, active(aura, "B"))).toBe(3);
+  expect(queryEffectiveRetreat(rulesPosition(aura), active(aura))).toBe(0);
+  expect(queryEffectiveRetreat(rulesPosition(aura), active(aura, "B"))).toBe(3);
   const evolved = evolve(aura, 17535);
-  expect(queryEffectiveRetreat(evolved, active(evolved))).toBe(1);
+  expect(queryEffectiveRetreat(rulesPosition(evolved), active(evolved))).toBe(1);
   const gone = resume(target(play(aura, 20727), 1));
-  expect(queryEffectiveRetreat(gone, active(gone))).toBe(1);
+  expect(queryEffectiveRetreat(rulesPosition(gone), active(gone))).toBe(1);
   const first = attach(start([18793, 17534, 16129, 16129, 16126], { benchA: [1] }), 16129);
   const two = attach(cycle(first), 16129);
   expect(moves(two)).toEqual([]);
@@ -505,7 +519,7 @@ test("Budew pays zero after the opening restriction. Only Items, including Candy
     type: "action",
     action: { kind: "trainer", cards: [hand(locked, "B", 16424)] },
   });
-  expect(advanceMatch(locked, forged).status).toBe("rejected");
+  expect(advanceMatch(locked, forged, DEFAULT_RULE_SCRIPTS).status).toBe("rejected");
   const next = resume(cycle(locked));
   expect(can(next, 16424)).toBe(true);
   expect(actions(next).some((a) => a.kind === "evolve" && a.candy)).toBe(true);
@@ -518,15 +532,19 @@ test("Jamming Tower suppresses both players' Tool HP, damage and attacks without
   const before = pass(equip(pass(equip(opening))));
   const after = resume(tower(before));
   for (const seat of ["A", "B"] as const) {
-    expect(queryEffectiveMaxHP(before, active(before, seat))).toBe(110);
-    expect(queryEffectiveMaxHP(after, active(after, seat))).toBe(70);
-    expect(attacks(before, active(before, seat)).some((a) => a.grant)).toBe(true);
-    expect(attacks(after, active(after, seat)).some((a) => a.grant)).toBe(false);
+    expect(queryEffectiveMaxHP(rulesPosition(before), active(before, seat))).toBe(110);
+    expect(queryEffectiveMaxHP(rulesPosition(after), active(after, seat))).toBe(70);
+    expect(attacks(rulesPosition(before), active(before, seat)).some((a) => a.grant)).toBe(true);
+    expect(attacks(rulesPosition(after), active(after, seat)).some((a) => a.grant)).toBe(false);
     expect(active(after, seat).attachments).toEqual(active(before, seat).attachments);
   }
   expect(actions(after).some((a) => a.kind === "tool")).toBe(false);
-  expect(queryAttackDamageModifiers(before, active(before), active(before, "B")).attacker).toBe(20);
-  expect(queryAttackDamageModifiers(after, active(after), active(after, "B")).attacker).toBe(0);
+  expect(
+    queryAttackDamageModifiers(rulesPosition(before), active(before), active(before, "B")).attacker,
+  ).toBe(20);
+  expect(
+    queryAttackDamageModifiers(rulesPosition(after), active(after), active(after, "B")).attacker,
+  ).toBe(0);
 });
 
 test("Tower removes Tool HP immediately, before further actions, and awards the opponent a prize", () => {

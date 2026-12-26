@@ -1,3 +1,5 @@
+import { rulesPosition } from "@open-poke-dojo/rules";
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import { expandDeck } from "@open-poke-dojo/cards";
 import {
@@ -77,6 +79,7 @@ test("both Standard rosters admit exactly the reviewed 58 prints and 46 gameplay
     batch.profiles.standard!.content,
     batch.profiles.standard!.rules,
     decks,
+    DEFAULT_RULE_SCRIPTS,
   )!;
   expect(new Set([...decks.A, ...decks.B])).toEqual(
     new Set(Object.keys(batch.profiles.standard!.content.prints).map(Number)),
@@ -108,7 +111,7 @@ test("Ralts and Kirlia attack on curve. Psychic counts Neo Upper's two units; Fa
   expect(moves(kirlia)).toEqual(["D0483"]);
   expect(lastDamage(resume(attack(kirlia, "D0483")))?.D6).toBe(30);
   const dragon = attach(pass(evolve(pass(kirlia), 17606, 0, 629)), 21850);
-  expect(energyUnits(dragon, active(dragon, "B"))).toHaveLength(2);
+  expect(energyUnits(rulesPosition(dragon), active(dragon, "B"))).toHaveLength(2);
   expect(lastDamage(attack(dragon, "E0515"))).toMatchObject({ D1: 100, D3: null, D6: 100 });
   const fairy = act(dragon, { kind: "play", card: hand(dragon, "A", 20189) });
   expect(lastDamage(resume(attack(fairy, "E0515")))).toMatchObject({ D1: 100, D3: 200, D6: 200 });
@@ -137,11 +140,11 @@ test("Full Moon Rondo adds both benches, including zero, without rewriting a non
   }
 });
 
-const embraces = (s: S) => actions(s).filter((a) => a.kind === "embrace");
+const embraces = (s: S) => actions(s).filter((a) => a.kind === "card_action");
 function embrace(s: S, target: number) {
-  const move = embraces(s).find((a) => a.target === target)!;
+  const move = embraces(s).find((a) => a.targets?.[0] === target)!;
   const pending = resume(act(s, move));
-  expect(pending.progress.task).toMatchObject({ kind: "embrace", count: 2 });
+  expect(pending.progress.task).toMatchObject({ kind: "effect_counters", count: 2 });
   expect(pending.next.type).toBe("auto_continue");
   return resume(auto(pending));
 }
@@ -157,7 +160,7 @@ test("Psychic Embrace repeatedly attaches only basic Psychic to Psychic hosts. M
   expect(prompt(paid).zone).toBe("deck");
   for (const who of outside) {
     for (const state of [cost, paid]) {
-      const v = readMatch(state, who);
+      const v = readMatch(state, who, DEFAULT_RULE_SCRIPTS);
       expect("prompt" in v && v.prompt).toBeFalsy();
       expect(JSON.stringify(v)).not.toContain("deck-A-");
     }
@@ -166,7 +169,7 @@ test("Psychic Embrace repeatedly attaches only basic Psychic to Psychic hosts. M
   expect(embraces(next)).toHaveLength(0);
   const evolved = evolve(pass(attach(pass(next), 21850)), 12713, 0, 12920);
   const twice = embrace(embrace(evolved, 0), 0);
-  expect(energyUnits(twice, active(twice))).toHaveLength(3);
+  expect(energyUnits(rulesPosition(twice), active(twice))).toHaveLength(3);
   expect(active(twice).damageCounters).toBe(4);
   expect(embraces(twice)).toHaveLength(0);
   const confused = attack(attach(pass(twice), 21851), "E0013");
@@ -200,12 +203,12 @@ test("Embrace excludes non-Psychic targets and lethal placements; a live Basic H
   const b = attach(pass(s), 16129);
   const evolved = evolve(pass(b), 12713, 1, 12920);
   const paid = select(select(play(evolved, 11190), 16129, 16129));
-  expect(embraces(paid).some((a) => a.target === 2)).toBe(false);
-  expect(queryEffectiveMaxHP(paid, active(paid))).toBe(70);
+  expect(embraces(paid).some((a) => a.targets?.[0] === 2)).toBe(false);
+  expect(queryEffectiveMaxHP(rulesPosition(paid), active(paid))).toBe(70);
   const hurt = attack(attach(pass(paid), 16126), "D1792");
   const once = embrace(hurt, 0);
   expect(active(once).damageCounters).toBe(6);
-  expect(embraces(once).some((a) => a.target === 0)).toBe(false);
+  expect(embraces(once).some((a) => a.targets?.[0] === 0)).toBe(false);
   const safe = embrace(tool(once, 21090), 0);
   expect(active(safe).damageCounters).toBe(8);
   expect(prints(safe, safe.players.A.discard)).not.toContain(16129);

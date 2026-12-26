@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { buildBattleViewEnvelope } from "@open-poke-dojo/protocol";
@@ -76,7 +77,7 @@ const noViewerPrompt = (s: MatchState) => {
     { role: "public_replay" },
     { role: "player", seat: "B" },
   ] as const)
-    expect(readMatch(s, observer)).toMatchObject({ prompt: null });
+    expect(readMatch(s, observer, DEFAULT_RULE_SCRIPTS)).toMatchObject({ prompt: null });
 };
 
 it("Intrepid Sword privately inspects only the top three, selects any Metal subset for the source itself and ends the turn", () => {
@@ -91,7 +92,11 @@ it("Intrepid Sword privately inspects only the top three, selects any Metal subs
     noViewerPrompt(mid);
     const bad = p.candidates![1]!.searchRef;
     expect(
-      advanceMatch(mid, command(mid, "A", { kind: "select_cards", cards: [bad] })).status,
+      advanceMatch(
+        mid,
+        command(mid, "A", { kind: "select_cards", cards: [bad] }),
+        DEFAULT_RULE_SCRIPTS,
+      ).status,
     ).toBe("rejected");
     const done = cold(choose(mid, p.options.slice(0, n).map(String)));
     expect(done.current).toBe("B");
@@ -151,7 +156,9 @@ it("Altered Creation survives ADP leaving, affects later attackers before weakne
     );
     const attacker = mon(c, 31020);
     attacker.attribute = 8;
-    attacker.attacks = [{ id: "area", name: "测试", cost: [], damage: 30, benchDamage: 30 }];
+    attacker.attacks = [
+      { id: "area", name: "测试", cost: [], damage: 30, targets: { benchDamage: 30 } },
+    ];
     const defender = mon(c, 9100);
     defender.hp = 140;
     defender.weakness = { attribute: 8, factor: 2 };
@@ -188,7 +195,7 @@ it("Altered Creation survives ADP leaving, affects later attackers before weakne
 it("extra Water cannot be replaced by a second Metal; direct knockout and damage counters do not create extra prizes", () => {
   const probes: [number, Pick<AttackSlotDefinition, "damage" | "a5Effect">][] = [
     [8, { damage: 200 }],
-    [3, { damage: 0, a5Effect: [{ kind: "knock_out_opponent" }] }],
+    [3, { damage: 0, a5Effect: [{ kind: "behavior", id: "knockout.defender" }] }],
     [3, { damage: 10, a5Effect: [{ kind: "allocate_damage_counters", total: 8, zone: "board" }] }],
   ];
   for (const [extra, move] of probes) {
@@ -236,8 +243,11 @@ it("Captivating Wink is optional, privately shows the whole hand, and places cho
   expect(cold(choose(mid, [])).players.B.bench).toHaveLength(3);
   const supporter = p.candidates!.find((c) => c.print === 31015)!;
   expect(
-    advanceMatch(mid, command(mid, "A", { kind: "select_cards", cards: [supporter.searchRef] }))
-      .status,
+    advanceMatch(
+      mid,
+      command(mid, "A", { kind: "select_cards", cards: [supporter.searchRef] }),
+      DEFAULT_RULE_SCRIPTS,
+    ).status,
   ).toBe("rejected");
   const done = cold(select(mid, 209));
   expect(done.next.type).toBe("action");
@@ -282,7 +292,7 @@ it("Big Eater privately inspects all cards but discards only Supporters; ordinar
   expect(prints(done, done.players.B.hand)).toContain(31004);
   expect(done.players.A.gxUsed).toBe(true);
   for (const role of ["spectator", "public_replay"] as const) {
-    const view = readMatch(done, { role });
+    const view = readMatch(done, { role }, DEFAULT_RULE_SCRIPTS);
     expect(view).toMatchObject({ players: { B: { hand: null } } });
     expect(JSON.stringify(view)).not.toContain("cardsInspected");
   }
@@ -333,10 +343,15 @@ it("Wink's private hand inspection may return no matches and cannot overflow the
     advanceMatch(
       matching,
       command(matching, "A", { kind: "select_cards", cards: first.options.map(String) }),
+      DEFAULT_RULE_SCRIPTS,
     ).status,
   ).toBe("rejected");
   expect(
-    advanceMatch(matching, command(matching, "B", { kind: "select_cards", cards: [] })).status,
+    advanceMatch(
+      matching,
+      command(matching, "B", { kind: "select_cards", cards: [] }),
+      DEFAULT_RULE_SCRIPTS,
+    ).status,
   ).toBe("rejected");
   expect(choose(none, []).next.type).toBe("action");
   for (const role of ["spectator", "public_replay"] as const) {

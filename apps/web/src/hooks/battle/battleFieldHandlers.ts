@@ -1,4 +1,4 @@
-import { slotHasContextActions } from "../../components/battle/logic/actions";
+import { slotHasContextActions, matchingActions } from "../../components/battle/logic/actions";
 import type { BattleUiState } from "./useBattleUiState";
 import type { UseBattleInteractionParams } from "./interactionTypes";
 import type { BattleLegality, FieldDerivations, HandDerivations } from "./interactionDerivations";
@@ -6,12 +6,12 @@ import type { BattleDispatch } from "./battleDispatch";
 import type { PromptHandlers } from "./battlePromptHandlers";
 
 export function makeFieldHandlers(
-  { isSpectator, catalog, useSheetInspector }: UseBattleInteractionParams,
+  { isSpectator, useSheetInspector }: UseBattleInteractionParams,
   { mode, selected, setMode, setSelected, setSidebarTab, setMobileSheetOpen }: BattleUiState,
   {
     controlsLocked,
     activeBoardPrompt,
-    embraceActions,
+    scriptActions,
     candyEvolveActions,
     legalActions,
   }: BattleLegality,
@@ -55,9 +55,9 @@ export function makeFieldHandlers(
       return;
     }
 
-    if (mode.kind === "embrace") {
+    if (mode.kind === "card_action") {
       if (controlsLocked) return;
-      const act = embraceActions.find((a) => a.target === slot);
+      const act = matchingActions(scriptActions, mode).find((a) => a.targets?.[0] === slot);
       if (act) fireAction(act);
       return;
     }
@@ -82,7 +82,7 @@ export function makeFieldHandlers(
     }
 
     setSelected({ kind: "field", owner: "self", slot, printId });
-    if (slotHasContextActions(slot, isSpectator, selfPlayer, legalActions, catalog)) {
+    if (slotHasContextActions(slot, isSpectator, selfPlayer, legalActions)) {
       setMode((prev) =>
         prev.kind === "context" && prev.slot === slot
           ? { kind: "idle" }

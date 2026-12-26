@@ -31,7 +31,7 @@
           {
             "id": "F0008",
             "name": "冻结帷幕",
-            "rule": "checkup_counters_on_abilities"
+            "script": "checkup_counters_on_abilities"
           }
         ],
         "attacks": [

@@ -1,3 +1,4 @@
+import { rulesPosition } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import { queryEffectiveBenchLimit } from "@open-poke-dojo/engine";
 import { active, attach, attack, evolve, pass, prompt, prints, actions } from "./batch-fixture.js";
@@ -31,12 +32,12 @@ function prepareA(
   rivalTurn: (s: ReturnType<typeof start>, i: number) => ReturnType<typeof start> = (s) => s,
 ) {
   let s = stadium(start(expanding(hollow), rival), hollow);
-  expect(queryEffectiveBenchLimit(s, "A")).toBe(5);
+  expect(queryEffectiveBenchLimit(rulesPosition(s), "A")).toBe(5);
   for (let i = 1; i <= 4; i++) {
     s = pass(rivalTurn(pass(s), i));
     if (i === 1) {
       s = evolve(s, tera, 0, candy);
-      expect(queryEffectiveBenchLimit(s, "A")).toBe(8);
+      expect(queryEffectiveBenchLimit(rulesPosition(s), "A")).toBe(8);
     } else {
       s = place(s, extras[i - 2]!);
       expect(s.players.A.bench).toHaveLength(i + 4);
@@ -52,7 +53,7 @@ const ordinary = {
 
 test("M4.1 only the board with Tera can bench Pokémon 6 through 8; the ninth is illegal", () => {
   let s = prepareA(ordinary, (state) => {
-    expect(queryEffectiveBenchLimit(state, "B")).toBe(5);
+    expect(queryEffectiveBenchLimit(rulesPosition(state), "B")).toBe(5);
     expect(actions(state).some((a) => a.kind === "play")).toBe(false);
     return state;
   });
@@ -84,7 +85,7 @@ test("M4.1 losing the only Tera through knockout triggers overflow during the ch
   s = pass(pass(s)); // B cooldown turn, then A
   s = attack(pass(s), "E0357");
   expect(prompt(s, "A")).toMatchObject({ kind: "overflow", exact: 3 });
-  expect(queryEffectiveBenchLimit(s, "A")).toBe(5);
+  expect(queryEffectiveBenchLimit(rulesPosition(s), "A")).toBe(5);
   s = answer(s, "A", { kind: "overflow", indices: [0, 5, 7] });
   expect(s.players.A.bench).toHaveLength(5);
   expect(s.stadium).not.toBeNull();

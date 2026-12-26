@@ -5,8 +5,8 @@ import {
   validCosts,
   unresolvedCombination,
   createMatch,
-  findBehaviorResolutionErrors,
-  type CardBehaviorSet,
+  findScriptResolutionErrors,
+  type CardScriptSet,
   type CardDefinition,
   type EffectNode,
   type MatchRuleset,
@@ -18,7 +18,7 @@ import {
   type PresetDeck,
   type CardCatalogEntry,
 } from "@open-poke-dojo/cards";
-import { DEFAULT_RULES_BEHAVIORS, validateDeckForFormat } from "@open-poke-dojo/rules";
+import { DEFAULT_RULE_SCRIPTS, validateDeckForFormat } from "@open-poke-dojo/rules";
 type PokemonDefinition = Extract<CardDefinition, { category: "pokemon" }>;
 const pokemonForm = (d: CardDefinition) => (d.category === "pokemon" ? d : d.asPokemon);
 const validUnits = (units: number[]) =>
@@ -73,7 +73,7 @@ function admitsDiscardPlacement(nodes: EffectNode[], target: CardDefinition): bo
       return !!node.allowEvolution && node.side !== "opponent" && discardBenchMatch(target, node);
     if (node.kind === "conditional")
       return admitsDiscardPlacement([...node.then, ...(node.otherwise ?? [])], target);
-    if (node.kind === "choose_one" || node.kind === "choose_order")
+    if (node.kind === "choose")
       return node.branches.some((branch) => admitsDiscardPlacement(branch, target));
     if (node.kind === "random_branch")
       return admitsDiscardPlacement([...node.heads, ...node.tails], target);
@@ -260,7 +260,7 @@ function auditPairs(
   decks: PresetDeck[],
   rules: MatchRuleset,
   errors: string[],
-  behaviors: CardBehaviorSet,
+  behaviors: CardScriptSet,
 ) {
   const blockedPairs: string[] = [];
   const valid = decks.filter((d) => {
@@ -309,9 +309,9 @@ export function auditContentBundle(
   catalog: Record<number, CardCatalogEntry>,
   decks: PresetDeck[],
   rules: MatchRuleset,
-  behaviors: CardBehaviorSet = DEFAULT_RULES_BEHAVIORS,
+  behaviors: CardScriptSet = DEFAULT_RULE_SCRIPTS,
 ) {
-  const errors = findBehaviorResolutionErrors(content, undefined, behaviors);
+  const errors = findScriptResolutionErrors(content, undefined, behaviors);
   auditDefinitions(content, errors);
   auditCatalog(content, catalog, errors);
   const blockedPairs = auditPairs(content, decks, rules, errors, behaviors);

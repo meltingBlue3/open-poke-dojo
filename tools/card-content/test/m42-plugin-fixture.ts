@@ -4,8 +4,8 @@ import {
   handRefs,
   legalActions,
   type AbilitySlotDefinition,
-  type CardBehavior,
-  type CardBehaviorSet,
+  type CardScript,
+  type CardScriptSet,
   type CardDefinition,
   type CardDefinitionId,
   type Decision,
@@ -43,7 +43,7 @@ const pokemon = {
 const ability = (id: string): AbilitySlotDefinition => ({
   id: id as AbilitySlotDefinition["id"],
   name: id,
-  behavior: id,
+  script: id,
 });
 
 export function fixture(effect: EffectNode[], rewriteIds: string[] = []) {
@@ -122,20 +122,20 @@ function topPrint(s: Readonly<Position>, seat: SeatId) {
 }
 
 // No closure counters or mutable cache: every decision depends only on the persisted JSON frame.
-export const interactive: CardBehavior = {
+export const interactive: CardScript = {
   id: interactiveId,
-  effectPrompt({ frame, base }) {
+  effectPrompt({ frame, prompt }) {
     if (!frame.stepState) return null;
-    return { ...base, kind: "choose_option", options: [0, 1] };
+    return prompt.choose({ values: [0, 1] });
   },
-  effectExecute({ s, m, frame, seat, answer, result }) {
+  effectExecute({ s, ops, frame, seat, answer, result }) {
     if (!frame.stepState) {
-      m.setStepState({ print: topPrint(s, seat) });
+      ops.flow.setStepState({ print: topPrint(s, seat) });
       return;
     }
-    if (answer?.kind !== "choose_option") throw Error("missing choice");
-    m.draw(seat, "effect", answer.option);
-    m.complete(result(answer.option));
+    if (answer?.kind !== "option") throw Error("missing choice");
+    ops.zones.draw(seat, answer.option);
+    ops.flow.complete(result(answer.option));
   },
   effectValidateStepState: (s, frame, data) =>
     Object.keys(data).length === 1 && data.print === topPrint(s, frame.controller),
@@ -151,7 +151,7 @@ export function rewriter(
   id: string,
   priority: number,
   transform: (count: number) => number,
-): CardBehavior {
+): CardScript {
   return {
     id,
     priority,
@@ -169,13 +169,13 @@ export function decisionInput(s: MatchState, seat: SeatId, decision: Decision) {
   return input(s, seat, { type: "decision", decision });
 }
 
-export function answer(s: MatchState, seat: SeatId, decision: Decision, set: CardBehaviorSet) {
+export function answer(s: MatchState, seat: SeatId, decision: Decision, set: CardScriptSet) {
   const result = advanceMatch(s, decisionInput(s, seat, decision), set);
   if (result.status !== "candidate") throw Error(result.status);
   return result.state;
 }
 
-export function open(config: MatchConfig, set: CardBehaviorSet) {
+export function open(config: MatchConfig, set: CardScriptSet) {
   const opening = createMatch(config, set);
   if (opening.status !== "candidate") throw Error(opening.status);
   let s = answer(opening.state, "A", { kind: "order", choice: "first" }, set);
@@ -185,7 +185,7 @@ export function open(config: MatchConfig, set: CardBehaviorSet) {
   return s;
 }
 
-export function play(s: MatchState, set: CardBehaviorSet) {
+export function play(s: MatchState, set: CardScriptSet) {
   const card = handRefs(s, "A")[
     s.players.A.hand.findIndex((id) => s.instances[id]!.printId === itemPrint)
   ]!;

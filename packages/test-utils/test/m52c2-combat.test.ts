@@ -22,7 +22,7 @@ function discardReady(empty: boolean) {
     formal(
       [5217, 5218, 1, 1, 1, 30016],
       [31030],
-      [{ kind: "discard_top", side: "self", count: 60 }],
+      [{ kind: "behavior", id: "mill.deck", params: { side: "self", count: 60 } }],
     ),
   );
   let s = player(c, 5218, [1, 1, 1]);
@@ -111,7 +111,7 @@ test("P660 caps available choices at the last two deck cards", () => {
     formal(
       [5217, 5218, 1, 1, 1, 30016],
       [31030],
-      [{ kind: "discard_top", side: "self", count: 42 }],
+      [{ kind: "behavior", id: "mill.deck", params: { side: "self", count: 42 } }],
     ),
   );
   const ready = clearDeck(player(c, 5218, [1, 1, 1]));

@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { fileURLToPath } from "node:url";
 import { expect } from "vitest";
 import { buildPackage, readPackage } from "@open-poke-dojo/cards";
@@ -61,7 +62,12 @@ export function start(
 ) {
   const content = options.extraFixtures ? structuredClone(profile.content) : profile.content;
   options.extraFixtures?.(content);
-  const m = materialize(content, profile.rules, { A: roster(A), B: roster(B) });
+  const m = materialize(
+    content,
+    profile.rules,
+    { A: roster(A), B: roster(B) },
+    DEFAULT_RULE_SCRIPTS,
+  );
   if (!m) throw Error("M4.1 fixture was not admitted");
   expect(m.rules.strictCombinationAdmission).toBe(true);
   return open(
@@ -85,14 +91,14 @@ export function stadium(s: MatchState, print: number) {
   return act(s, { kind: "stadium", card: hand(s, s.current, print) });
 }
 export function view(s: MatchState, seat: SeatId) {
-  const v = readMatch(s, { role: "player", seat });
+  const v = readMatch(s, { role: "player", seat }, DEFAULT_RULE_SCRIPTS);
   if (!("prompt" in v)) throw Error("Expected player projection");
   return v;
 }
 export function verify(s: MatchState) {
-  expect(checkInvariants(s)).toEqual([]);
+  expect(checkInvariants(s, DEFAULT_RULE_SCRIPTS)).toEqual([]);
   const expected = JSON.parse(JSON.stringify(s)) as MatchState;
-  const result = replayMatch(s.config, s.inputs, expected);
+  const result = replayMatch(s.config, s.inputs, expected, DEFAULT_RULE_SCRIPTS);
   expect(result.status).toBe("verified");
   if (result.status !== "verified") throw Error(result.status);
   expect(canonical(result.state)).toBe(canonical(s));

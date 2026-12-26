@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, it } from "vitest";
 import { buildBattleViewEnvelope } from "@open-poke-dojo/protocol";
 import {
@@ -75,11 +76,14 @@ it("looks only at the top cards, cannot select deeper and puts the remainder bel
     { role: "spectator" },
     { role: "public_replay" },
   ] as const)
-    expect(readMatch(mid, seat)).toEqual(readMatch(invoke(prepare(5)), seat));
-  for (const cards of [[], [String(p.options[0]).replace(/-0$/, "-2")]])
-    expect(advanceMatch(mid, command(mid, "A", { kind: "select_cards", cards })).status).toBe(
-      "rejected",
+    expect(readMatch(mid, seat, DEFAULT_RULE_SCRIPTS)).toEqual(
+      readMatch(invoke(prepare(5)), seat, DEFAULT_RULE_SCRIPTS),
     );
+  for (const cards of [[], [String(p.options[0]).replace(/-0$/, "-2")]])
+    expect(
+      advanceMatch(mid, command(mid, "A", { kind: "select_cards", cards }), DEFAULT_RULE_SCRIPTS)
+        .status,
+    ).toBe("rejected");
   const done = cold(answer(mid, { kind: "select_cards", cards: [String(p.options[1])] }));
   const { deck } = before.players.A;
   expect(done.players.A.hand.at(-1)).toBe(deck[1]);
@@ -103,7 +107,7 @@ it("one top card still comes to hand and an empty deck disallows further looks",
 const blast: EffectNode[] = [
   { kind: "select_target", side: "opponent", zone: "board" },
   { kind: "place_counter", count: 6 },
-  { kind: "knock_out_source" },
+  { kind: "behavior", id: "knockout.source" },
 ];
 const take = (s: S) => answer(s, { kind: "prize", slots: [0] });
 const promote = (s: S) => answer(s, { kind: "promote", bench: 0 });
@@ -190,7 +194,11 @@ it("requires a live energy of the right type and moves a positive, bounded amoun
   expect(active(amount).damageCounters).toBe(4);
   for (const option of [0, 4])
     expect(
-      advanceMatch(amount, command(amount, "A", { kind: "choose_option", option })).status,
+      advanceMatch(
+        amount,
+        command(amount, "A", { kind: "choose_option", option }),
+        DEFAULT_RULE_SCRIPTS,
+      ).status,
     ).toBe("rejected");
   const lethal = cold(answer(amount, { kind: "choose_option", option: 2 }));
   expect(wire(lethal, "B").recentEvents.find((e) => e.type === "damageCountersMoved")).toEqual({
@@ -219,7 +227,7 @@ function expiringHP(delayed: boolean, withBench = true) {
       name: "Temporary HP",
       cost: [],
       damage: 0,
-      selfDamage: 100,
+      recoil: { user: 100 },
       preDamageEffect: [
         {
           kind: "modifier",
@@ -232,7 +240,7 @@ function expiringHP(delayed: boolean, withBench = true) {
           },
         },
       ],
-      ...(delayed ? { a5Effect: [{ kind: "delayed_knockout" as const }] } : {}),
+      ...(delayed ? { a5Effect: [{ kind: "behavior" as const, id: "knockout.at-end" }] } : {}),
     },
   ];
   ability(c, 9100, [{ kind: "draw_cards", count: 3 }], { afterOpponentKnockout: true });
@@ -267,11 +275,17 @@ it.each([false, true])(
     expect(lostOnLastOpponentTurn(next, "B")).toBe(false);
     const bad = structuredClone(next);
     bad.previousTurn!.knockouts = [];
-    expect(checkAuditInvariants(bad)).toContainEqual({ code: "I05", detail: "previous turn" });
+    expect(checkAuditInvariants(bad, DEFAULT_RULE_SCRIPTS)).toContainEqual({
+      code: "I05",
+      detail: "previous turn",
+    });
     // An event and summary that agree with each other can still disagree with the clock.
     const forged = bad.events.find((e) => e.type === "knockout")!;
     forged.origin = "checkup";
-    expect(checkAuditInvariants(bad)).toContainEqual({ code: "I05", detail: "knockout phase" });
+    expect(checkAuditInvariants(bad, DEFAULT_RULE_SCRIPTS)).toContainEqual({
+      code: "I05",
+      detail: "knockout phase",
+    });
   },
 );
 
@@ -339,8 +353,11 @@ it("only hand-to-bench entry offers a bounded optional allocation, never placeme
     [-1, 1, 1],
   ]) {
     expect(
-      advanceMatch(pending, command(pending, "A", { kind: "allocate_counters", allocations }))
-        .status,
+      advanceMatch(
+        pending,
+        command(pending, "A", { kind: "allocate_counters", allocations }),
+        DEFAULT_RULE_SCRIPTS,
+      ).status,
     ).toBe("rejected");
   }
   for (const allocations of [
@@ -381,7 +398,11 @@ it("requires a payable hand cost and a nonempty deck for a manual draw, without 
   const pay = cold(invoke(start));
   expect(currentPrompt(pay).options).toEqual([ref(start, 5)]);
   expect(
-    advanceMatch(pay, command(pay, "A", { kind: "select_cards", cards: [ref(pay, 881)] })).status,
+    advanceMatch(
+      pay,
+      command(pay, "A", { kind: "select_cards", cards: [ref(pay, 881)] }),
+      DEFAULT_RULE_SCRIPTS,
+    ).status,
   ).toBe("rejected");
   const done = cold(answer(pay, { kind: "select_cards", cards: [ref(pay, 5)] }));
   expect(canUse(done)).toEqual([]);
@@ -405,8 +426,11 @@ it("assigns distinct basic Energy types one by one without consuming the turn at
   const refs = currentPrompt(pending).options.map(String);
   expect(refs).toHaveLength(45);
   expect(
-    advanceMatch(pending, command(pending, "A", { kind: "select_cards", cards: refs.slice(0, 2) }))
-      .status,
+    advanceMatch(
+      pending,
+      command(pending, "A", { kind: "select_cards", cards: refs.slice(0, 2) }),
+      DEFAULT_RULE_SCRIPTS,
+    ).status,
   ).toBe("rejected");
   const first = cold(answer(pending, { kind: "select_cards", cards: [refs[0]!, refs[2]!] }));
   const second = cold(target(first, 1));
@@ -414,7 +438,7 @@ it("assigns distinct basic Energy types one by one without consuming the turn at
     [first, 5],
     [second, 3],
   ] as const) {
-    expect(readMatch(state, { role: "player", seat: "A" })).toMatchObject({
+    expect(readMatch(state, { role: "player", seat: "A" }, DEFAULT_RULE_SCRIPTS)).toMatchObject({
       promptMeta: { energyPrint },
     });
     for (const o of [
@@ -422,7 +446,10 @@ it("assigns distinct basic Energy types one by one without consuming the turn at
       { role: "spectator" },
       { role: "public_replay" },
     ] as const)
-      expect(readMatch(state, o)).toMatchObject({ prompt: null, promptMeta: null });
+      expect(readMatch(state, o, DEFAULT_RULE_SCRIPTS)).toMatchObject({
+        prompt: null,
+        promptMeta: null,
+      });
   }
   const done = cold(target(second, 0));
   expect(done.players.A.bench[0]!.attachments[0]?.card).toBe(pending.players.A.deck[0]);
@@ -446,7 +473,7 @@ it("reveals only the top two to the controller, attaching any basic Energies and
   expect(done.players.A.hand.at(-1)).toBe(pending.players.A.deck[1]);
   expect(done.players.A.deck).toEqual(pending.players.A.deck.slice(2));
   expect(done.players.A.deckEpoch).toBe(1);
-  expect(readMatch(done, { role: "player", seat: "B" })).toMatchObject({
+  expect(readMatch(done, { role: "player", seat: "B" }, DEFAULT_RULE_SCRIPTS)).toMatchObject({
     players: { A: { hand: null } },
   });
 });
@@ -476,7 +503,9 @@ it("ends the turn after a typed Energy search and shuffle, including a declined 
 
 it("shuffles an entire benched host into the deck, with every Form and Attachment", () => {
   const c = config([209, 31029, 12713, 5, 30021], [209], [Array.from({ length: 49 }, (_, i) => i)]);
-  ability(c, 12713, [{ kind: "shuffle_source" }], { position: "bench" });
+  ability(c, 12713, [{ kind: "return_pokemon", target: "source", destination: "deck" }], {
+    position: "bench",
+  });
   const ready = evolve(cycle(attach(opening(c, [1]), 5, 1)), 12713, 1);
   const before = act(ready, { kind: "tool", card: ref(ready, 30021), target: 1 });
   const host = before.players.A.bench[0]!;
@@ -495,7 +524,13 @@ it("shuffles an attacking host away at A5 and promotes only at the checkpoint", 
   const d = lookup(c.content, 209);
   if (d.category !== "pokemon") throw Error("host");
   d.attacks = [
-    { id: "return", name: "回转", cost: [5], damage: 20, a5Effect: [{ kind: "shuffle_source" }] },
+    {
+      id: "return",
+      name: "回转",
+      cost: [5],
+      damage: 20,
+      a5Effect: [{ kind: "return_pokemon", target: "source", destination: "deck" }],
+    },
   ];
   const ready = cycle(attach(opening(c, [1]), 5));
   const mid = cold(attack(ready, "return"));

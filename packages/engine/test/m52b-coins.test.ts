@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "../../rules/src/behaviors/index.js";
 import { expect, test } from "vitest";
 import {
   advanceMatch,
@@ -49,10 +50,10 @@ const attacker: CardDefinition = {
   ...basic,
   attacks: [
     move("normal"),
-    move("fixed", { damage: 10, coinDamage: { count: 3, per: 20 } }),
+    move("fixed", { damage: 10, coin: { count: 3, per: 20 } }),
     move("dynamic", {
       damage: 10,
-      coinDamage: { count: { kind: "attached_energy_units", scope: "self" }, per: 20 },
+      coin: { count: { kind: "attached_energy_units", scope: "self" }, per: 20 },
     }),
     move("guard", {
       damage: 0,
@@ -71,14 +72,14 @@ const attacker: CardDefinition = {
     }),
     move("lethal", { damage: 100 }),
     move("zero", { damage: 0 }),
-    move("bench", { damageTarget: "opponent_bench" }),
+    move("bench", { targets: { zone: "opponent_bench" } }),
     move("counters", { damage: 0, a5Effect: [{ kind: "place_counter", count: 3 }] }),
     move("after-switch", {
       a5Effect: [{ kind: "switch_active", side: "opponent", target: "active" }],
     }),
     move("before-switch", { preDamageSwitch: "opponent" }),
-    move("coin", { damage: 0, coinDamageUntilTails: { per: 20 } }),
-    move("coin-plus", { damage: 30, coinDamageUntilTails: { per: 30 } }),
+    move("coin", { damage: 0, coin: { count: "until_tails" as const, per: 20 } }),
+    move("coin-plus", { damage: 30, coin: { count: "until_tails" as const, per: 30 } }),
   ],
 };
 const defs: CardDefinition[] = [
@@ -86,7 +87,7 @@ const defs: CardDefinition[] = [
   {
     ...id("recipient"),
     ...basic,
-    attacks: [alternate, move("normal"), move("piercing", { ignoreDefenderEffects: true })],
+    attacks: [alternate, move("normal"), move("piercing", { ignore: { defenderEffects: true } })],
     staticModifiers: [{ kind: "tool_limit", scope: "self", limit: 2 }],
   },
   { ...id("backup"), ...basic, attacks: [alternate] },
@@ -96,7 +97,9 @@ const defs: CardDefinition[] = [
     subtype: "pokemon_tool",
     requires: "none",
     effect: [],
-    onActiveAttackDamage: [{ kind: "discard_hand_cards", side: "opponent", count: 1 }],
+    onActiveAttackDamage: [
+      { kind: "move_hand", destination: "discard", side: "opponent", count: 1 },
+    ],
   },
   {
     ...id("silence"),
@@ -111,7 +114,7 @@ const defs: CardDefinition[] = [
     ...id("reroller"),
     ...basic,
     attacks: [],
-    abilities: [{ id: "reroll" as AbilitySlotId, name: "reroll", rule: "reroll" }],
+    abilities: [{ id: "reroll" as AbilitySlotId, name: "reroll", script: "reroll" }],
   },
   {
     ...id("exchange"),
@@ -145,7 +148,7 @@ function open(tape: boolean[] = [], reroll = false) {
     decks: { A: deck([1, reroll ? 7 : 3, 9, 8]), B: deck([2, 3, 4, 5, 4]) },
     random: { version: "scripted-tape-v1", tape: [true, permutation, permutation, ...tape] },
   };
-  let s = createMatch(cfg).state;
+  let s = createMatch(cfg, DEFAULT_RULE_SCRIPTS).state;
   s = answer(s, "A", { kind: "order", choice: "first" });
   for (const seat of ["A", "B"] as const) {
     const refs = handRefs(s, seat);
@@ -154,22 +157,30 @@ function open(tape: boolean[] = [], reroll = false) {
   return s;
 }
 function act(s: MatchState, action: Action) {
-  const next = advanceMatch(s, {
-    actorSeat: s.current,
-    commandId: "v" + s.commitVersion,
-    expectedCommitVersion: s.commitVersion,
-    payload: { type: "action", action },
-  });
+  const next = advanceMatch(
+    s,
+    {
+      actorSeat: s.current,
+      commandId: "v" + s.commitVersion,
+      expectedCommitVersion: s.commitVersion,
+      payload: { type: "action", action },
+    },
+    DEFAULT_RULE_SCRIPTS,
+  );
   if (next.status !== "candidate") throw Error("action " + next.status);
   return next.state;
 }
 function answer(s: MatchState, seat: SeatId, decision: Decision) {
-  const next = advanceMatch(s, {
-    actorSeat: seat,
-    commandId: "v" + s.commitVersion,
-    expectedPromptGeneration: s.observerPromptSeq[seat],
-    payload: { type: "decision", decision },
-  });
+  const next = advanceMatch(
+    s,
+    {
+      actorSeat: seat,
+      commandId: "v" + s.commitVersion,
+      expectedPromptGeneration: s.observerPromptSeq[seat],
+      payload: { type: "decision", decision },
+    },
+    DEFAULT_RULE_SCRIPTS,
+  );
   if (next.status !== "candidate") throw Error("decision " + next.status);
   return next.state;
 }
@@ -180,10 +191,10 @@ function ready({ target = 0, suppressed = false, tape = [] as boolean[], reroll 
   return act(s, { kind: "pass" });
 }
 function recover(s: MatchState) {
-  expect(checkInvariants(s)).toEqual([]);
-  const r = restoreMatch(JSON.parse(JSON.stringify(s)), s.config);
+  expect(checkInvariants(s, DEFAULT_RULE_SCRIPTS)).toEqual([]);
+  const r = restoreMatch(JSON.parse(JSON.stringify(s)), s.config, DEFAULT_RULE_SCRIPTS);
   if (r.status !== "restored") throw Error(r.status);
-  expect(replayMatch(s.config, s.inputs, s).status).toBe("verified");
+  expect(replayMatch(s.config, s.inputs, s, DEFAULT_RULE_SCRIPTS).status).toBe("verified");
   return r.state;
 }
 

@@ -33,6 +33,20 @@ export type CardSupportStatus =
 
 export type EnergyAttributeCode = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 
+export const Energy = Object.freeze({
+  Grass: 1,
+  Fire: 2,
+  Water: 3,
+  Lightning: 4,
+  Psychic: 5,
+  Fighting: 6,
+  Darkness: 7,
+  Metal: 8,
+  Fairy: 9,
+  Dragon: 10,
+  Colorless: 11,
+} as const satisfies Record<string, EnergyAttributeCode>);
+
 export type EnergyAttributeName =
   "草" | "火" | "水" | "雷" | "超" | "斗" | "恶" | "钢" | "妖" | "龙" | "无色";
 

@@ -2,7 +2,8 @@ import { useMemo } from "react";
 import type { Action } from "@open-poke-dojo/engine";
 import { asLiveEntity, type BattlePlayerView } from "../../components/battle/logic/models";
 import {
-  countDiscardBasicPsychic,
+  countScriptChoices,
+  matchingActions,
   getAbilityReadySlots,
   getCandyEvolveActions,
   getPlayableHandRefs,
@@ -37,9 +38,11 @@ export function useBattleLegality({
   const activeBoardPrompt =
     rawPrompt && rawPrompt.seat === seat && isBoardDirectPrompt(rawPrompt) ? rawPrompt : null;
 
-  const embraceActions = useMemo(
+  const scriptActions = useMemo(
     () =>
-      legalActions.filter((a): a is Extract<Action, { kind: "embrace" }> => a.kind === "embrace"),
+      legalActions.filter(
+        (a): a is Extract<Action, { kind: "card_action" }> => a.kind === "card_action",
+      ),
     [legalActions],
   );
   const retreatActions = useMemo(
@@ -55,7 +58,7 @@ export function useBattleLegality({
       legalActions,
       rawPrompt,
       activeBoardPrompt,
-      embraceActions,
+      scriptActions,
       retreatActions,
       candyEvolveActions,
       playableHandRefs,
@@ -122,26 +125,23 @@ export function useHandDerivations(
 export type HandDerivations = ReturnType<typeof useHandDerivations>;
 
 export function getFieldDerivations(
-  { env, seat, catalog, isSpectator, isPaused, commandPending }: UseBattleInteractionParams,
+  { env, seat, isSpectator, isPaused, commandPending }: UseBattleInteractionParams,
   { mode }: BattleUiState,
-  { legalActions, embraceActions, retreatActions, candyEvolveActions }: BattleLegality,
+  { legalActions, scriptActions, retreatActions, candyEvolveActions }: BattleLegality,
 ) {
   const selfPlayer: BattlePlayerView | null = env ? env.view.players[seat] : null;
   const selfActiveEntity = selfPlayer ? asLiveEntity(selfPlayer.active) : null;
 
-  const abilityReadySlots = selfPlayer
-    ? getAbilityReadySlots(legalActions, selfPlayer, catalog)
-    : new Set<number>();
-  const discardPsychicCount = selfPlayer ? countDiscardBasicPsychic(selfPlayer, catalog) : 0;
-  const visualEmbraceActions =
+  const abilityReadySlots = selfPlayer ? getAbilityReadySlots(legalActions) : new Set<number>();
+  const visualScriptActions =
     !isSpectator && !isPaused
       ? (env?.legalActions ?? []).filter(
-          (a): a is Extract<Action, { kind: "embrace" }> => a.kind === "embrace",
+          (a): a is Extract<Action, { kind: "card_action" }> => a.kind === "card_action",
         )
       : [];
-  const embraceTargetSlots = new Set(
-    (commandPending ? visualEmbraceActions : embraceActions).map((a) => a.target),
-  );
+  const available = matchingActions(commandPending ? visualScriptActions : scriptActions, mode);
+  const scriptChoiceCount = countScriptChoices(available);
+  const scriptTargetSlots = new Set(available.flatMap((a) => a.targets?.slice(0, 1) ?? []));
 
   const retreatAnalysis = analyzeRetreatState(
     retreatActions,
@@ -166,8 +166,8 @@ export function getFieldDerivations(
     selfPlayer,
     selfActiveEntity,
     abilityReadySlots,
-    discardPsychicCount,
-    embraceTargetSlots,
+    scriptChoiceCount,
+    scriptTargetSlots,
     retreatAnalysis,
     candyBasicTargets,
     candyStage2HandRefs,
