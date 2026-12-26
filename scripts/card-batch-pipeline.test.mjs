@@ -94,16 +94,19 @@ const effect = (text, damage = "20") => ({
     { abilityName: "试招", abilityText: text, abilityDamage: damage, abilityCost: "11" },
   ],
 });
-test("exact matches append without touching revision bytes; conflicting namesakes, HP, moves and costs cannot attach", async () => {
+test("exact matches append without touching revision bytes; conflicting namesakes, HP, moves, costs and mirror variants cannot attach", async () => {
   const old = record(91001, "P163", "咕咕"),
-    exact = record(91002, "P163", "咕咕");
+    exact = record(91002, "P163", "咕咕", { collectionNumber: "004/100" }),
+    mirror = record(91007, "P163", "咕咕");
   seed([
     old,
     exact,
-    record(91003, "P163", "咕咕", { hp: 70 }),
-    record(91004, "P163", "咕咕", effect("none")),
-    record(91005, "P206", "土龙弟弟"),
+    mirror,
+    record(91003, "P163", "咕咕", { hp: 70, collectionNumber: "005/100" }),
+    record(91004, "P163", "咕咕", { ...effect("none"), collectionNumber: "006/100" }),
+    record(91005, "P206", "土龙弟弟", { collectionNumber: "010/100" }),
     record(91006, "P206", "土龙弟弟", {
+      collectionNumber: "011/100",
       abilityItemList: [
         { abilityName: "撞击", abilityText: "none", abilityCost: "11,11", abilityDamage: "20" },
       ],
@@ -116,7 +119,10 @@ test("exact matches append without touching revision bytes; conflicting namesake
   expect(() => run("reprints", "--out-report", file)).toThrow(/source content/);
   const dry = run("reprints", "--dry-run");
   expect(dry.new_prints).toBe(1);
-  expect(dry.skipped_mismatch.map((x) => x.printId)).toEqual([91003, 91004, 91006]);
+  expect(dry.skipped_mismatch.map((x) => x.printId)).toEqual([91003, 91004, 91006, 91007]);
+  expect(dry.skipped_mismatch.find((x) => x.printId === 91007)?.reason).toBe(
+    "duplicate_set_collector_variant",
+  );
   expect(dry.projection7_sha256).toBe(projection([exact]));
   expect(readFileSync(file, "utf8")).toBe(before);
   expect(run("reprints", "--exclude-gids", "P163").new_prints).toBe(0);
@@ -239,15 +245,16 @@ test("trainer and energy reprints normalize only verified boilerplate, retain ru
       "3",
     );
   seed([
-    trainer(91501),
+    trainer(91501, { collectionNumber: "001/100" }),
     trainer(91502, {
+      collectionNumber: "002/100",
       ruleText: "从自己的牌库上方\n抽取2张卡牌。|在自己的回合只可以使用1张支援者卡。",
     }),
-    trainer(91503, { ruleText: "从自己的牌库上方抽取3张卡牌。" }),
-    trainer(91504, { trainerType: "1", trainerTypeText: "物品" }),
-    energy(91505),
-    energy(91506),
-    energy(91507, { ruleText: "每次提供3个能量。" }),
+    trainer(91503, { collectionNumber: "003/100", ruleText: "从自己的牌库上方抽取3张卡牌。" }),
+    trainer(91504, { collectionNumber: "004/100", trainerType: "1", trainerTypeText: "物品" }),
+    energy(91505, { collectionNumber: "005/100" }),
+    energy(91506, { collectionNumber: "006/100" }),
+    energy(91507, { collectionNumber: "007/100", ruleText: "每次提供3个能量。" }),
   ]);
   await shard(91501, "T4", "护符", { category: "trainer", subtype: "supporter" });
   await shard(91505, "N4", "能量", { category: "energy", basic: false });

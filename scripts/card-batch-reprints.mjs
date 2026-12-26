@@ -102,6 +102,7 @@ export async function reprints(v) {
   const all = rows(v).map(parseRow),
     byId = new Map(all.map((r) => [r.id, r]));
   const known = new Set(),
+    knownSetNumbers = new Set(),
     targets = new Map(),
     planned = new Map(),
     skipped_mismatch = [],
@@ -110,6 +111,7 @@ export async function reprints(v) {
     const rawGids = new Set();
     for (const p of sh.prints) {
       known.add(p.printId);
+      if (p.setCode && p.collectorNumber) knownSetNumbers.add(`${p.setCode}\0${p.collectorNumber}`);
       const gid = byId.get(p.printId)?.gid;
       if (gid) rawGids.add(gid);
     }
@@ -141,6 +143,16 @@ export async function reprints(v) {
       });
       continue;
     }
+    const setKey = `${r.set}\0${r.number}`;
+    if (knownSetNumbers.has(setKey)) {
+      skipped_mismatch.push({
+        printId: r.id,
+        yorenCode: r.gid,
+        reason: "duplicate_set_collector_variant",
+      });
+      continue;
+    }
+    knownSetNumbers.add(setKey);
     const sh = ok[0].sh,
       def = sh.revisions[0].definition;
     if (!planned.has(sh)) planned.set(sh, []);
