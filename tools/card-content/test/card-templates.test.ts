@@ -329,14 +329,14 @@ test("template-built content round-trips and all authored primitives execute in 
   s = decide(set, s, "A", { kind: "order", choice: "first" });
   for (const seat of ["A", "B"] as const)
     s = decide(set, s, seat, { kind: "placement", active: handRefs(s, seat)[0]!, bench: [] });
-  expect(queryEffectiveMaxHP(rulesPosition(s), s.players.A.active!)).toBe(120);
-  expect(queryEffectiveMaxHP(rulesPosition(s), s.players.B.active!)).toBe(100);
+  expect(queryEffectiveMaxHP(rulesPosition(s, set), s.players.A.active!)).toBe(120);
+  expect(queryEffectiveMaxHP(rulesPosition(s, set), s.players.B.active!)).toBe(100);
   s = act(set, s, { kind: "stadium", card: hand(s, 3) });
-  expect(queryEffectiveMaxHP(rulesPosition(s), s.players.A.active!)).toBe(150);
-  expect(queryEffectiveMaxHP(rulesPosition(s), s.players.B.active!)).toBe(130);
-  expect(queryEffectiveRetreat(rulesPosition(s), s.players.A.active!)).toBe(2);
+  expect(queryEffectiveMaxHP(rulesPosition(s, set), s.players.A.active!)).toBe(150);
+  expect(queryEffectiveMaxHP(rulesPosition(s, set), s.players.B.active!)).toBe(130);
+  expect(queryEffectiveRetreat(rulesPosition(s, set), s.players.A.active!)).toBe(2);
   s = act(set, s, { kind: "tool", card: hand(s, 4), target: 0 });
-  expect(queryEffectiveRetreat(rulesPosition(s), s.players.A.active!)).toBe(1);
+  expect(queryEffectiveRetreat(rulesPosition(s, set), s.players.A.active!)).toBe(1);
   s = act(set, s, { kind: "attach", card: hand(s, 6), target: 0 });
   const before = s.players.A.hand.length;
   s = act(set, s, { kind: "ability", target: 0, slot: "draw" });

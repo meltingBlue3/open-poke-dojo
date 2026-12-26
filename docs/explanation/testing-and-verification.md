@@ -1,7 +1,7 @@
 ---
 owner: qa-engine
 status: design-baseline
-last_reviewed: 2026-12-26
+last_reviewed: 2026-12-27
 ---
 
 # 测试与验证体系说明
@@ -132,6 +132,15 @@ last_reviewed: 2026-12-26
 - [区位移动回归](../../packages/engine/test/zone-movement.test.ts)验证重复、跨席位或离开来源的牌在整批写入前被拒绝，覆盖混合弃牌替代、手牌与牌库引用轮换、奖赏卡暂存、交换位置和私有查看。
 - 复用上一节的两组种子与 45 种有序配对，逐步比较候选结果（含回执摘要）及四个视角的累积视图。90 局的 12,704 个检查点与 50,816 份视图均和 M6.2 一致，完整审计和重演均通过。另用临时 PostgreSQL 重测同一批热状态，列存储和展开字节的最大值与上一节相同。独立复核 M6.1 的 536 个检查点也全部一致。差分结论限于这些样本，新增的受保护目标和非法移动用例单独验证。
 - 本地跨版本恢复复用[50 回合对局](../../tests/hot-snapshot.pg.ts)。协调器使用 M6.2 引擎和对应规则向临时 PostgreSQL 写入开局及 265 次提交。每次从库中重新读取快照和日志，交给独立进程中的 M6.3 [恢复校验器](../../apps/server/src/rooms/recovery.ts)。106 个决定、159 个行动和 1 个终局检查点的状态、四方视图及回执均与 M6.2 恢复结果一致。
+- 独立提交 `2ab68b1` 修复回合末延迟击昏与临时 HP 加成到期的结算时序，确保二者在进入宝可梦检查 `C` 前完成取奖、补位、胜负判定及 `previousTurn` 摘要登记，并由历史审计按窗口序列独立复算核对。
+
+## M6.4 CardScript SDK、核心 DSL 收敛与 M6.5 棘轮门禁
+
+2026-12-27 完成核心 DSL 瘦身、统一三相 `CardScript` SDK、三卡零核心改动试金验证与代码健康棘轮收官：
+
+- **M6.4a（`4b4144c`）**　核心 `EffectNode` 由 94 种收敛至 **34 种**，`AttackSlotDefinition` 顶层字段由 41 个收敛至 **20 个**；5 个历史内置行为及回力镖能量、极光能量、捕获能量、馈赠能量、循环能量、幸存锻炼器、微寐森林、毒囊、化学变化气体等单卡逻辑全部迁入 `packages/rules/src/behaviors/`；Stage 3 验证夹具迁至 `@open-poke-dojo/test-utils/verification`，生产包保留起手试抽模块 [`opening-hand.ts`](../../packages/cards/src/opening-hand.ts)；棋盘交互统一接入通用 `{ kind: "card_action" }` 与 [`CardActionControls.tsx`](../../apps/web/src/components/battle/CardActionControls.tsx)，并通过 `pnpm --filter @open-poke-dojo/web inspect:ui -- battle` 完成桌面（`1280×800`）与移动（`390×844`）共 10 张交互态截图读图自查（消除备战区伤害数字标签遮挡）。
+- **M6.4b（`eecfa4c`）**　基于 `4b4144c` 基线独立编制铁臂膀ex（15638）、诸岛巡礼之证（3455）、光辉胡地（10331）及 `era-m6-litmus-practice` 练习档（见 [`litmus.ts`](../../packages/rules/src/behaviors/litmus.ts) 与 [`m64-litmus.test.ts`](../../packages/rules/test/m64-litmus.test.ts)），`git diff 4b4144c..eecfa4c -- packages/engine packages/cards packages/protocol apps/web` 实测为 **0 行**。
+- **M6.5**　[`check-code-health.mjs`](../../scripts/check-code-health.mjs) 将全仓 `.d.ts` 体积上限由 `80 KB` 锁紧至 **`60 KB`**（当前最大 `57.9 KB`），同时冻结引擎 ESLint 历史复杂度豁免 `= 0`、运行时循环依赖 `0 SCC`、`effectKinds <= 34`、`attackFields <= 20`；新增 [`check-card-isolation.mjs`](../../scripts/check-card-isolation.mjs)（`pnpm card:isolation-check`）将纯卡牌提交严格收口在 `content/source/`、`packages/rules/` 与 `docs/`（拦截核心包与 `tools/card-content/test/` 越界膨胀），并新增[表驱动场景运行器](../../packages/rules/test/table-scenarios.ts)对多卡组合逐步执行冷恢复、重演与四视角可见性核验。
 
 ## 1. 验证哲学：四维断言与四类预期
 
