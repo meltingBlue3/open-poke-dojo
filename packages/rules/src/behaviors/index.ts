@@ -1,3 +1,4 @@
+import { waveTwoScripts } from "./sv-std-w2-staples.js";
 import { gholdengoScripts } from "./sv-gholdengo.js";
 import { stdTrainerScripts } from "./sv-std-trainers.js";
 import { brock } from "./sv-brock.js";
@@ -39,6 +40,7 @@ export const historicalScripts = Object.freeze([
 const RULE_SCRIPTS: readonly CardScript[] = [
   ...historicalScripts,
   ...gholdengoScripts,
+  ...waveTwoScripts,
   ...stdTrainerScripts,
   discardRecovery,
   ...passiveScripts,

@@ -1,0 +1,25 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y646",
+      "printId": 12774,
+      "setCode": "CSV2C",
+      "collectorNumber": "116/128",
+      "text": "身上放有这张卡牌的宝可梦，在战斗场上受到对手宝可梦的招式的伤害时，给使用了招式的宝可梦身上放置2个伤害指示物。|在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y646",
+        "definitionId": "Y646.v1",
+        "name": "凸凸头盔",
+        "category": "trainer",
+        "subtype": "pokemon_tool",
+        "requires": "none",
+        "effect": [],
+        "script": "w2.retaliate"
+      }
+    }
+  ]
+}

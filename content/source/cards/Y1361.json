@@ -1,0 +1,37 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1361",
+      "printId": 15570,
+      "setCode": "CSVE2C2",
+      "collectorNumber": "172/207",
+      "text": "在使用这张卡牌的回合结束前，自己所有的宝可梦，无法使用招式。（也包括新出场的宝可梦。）\n\n选择自己牌库中最多2张基本能量，附着于自己的1只宝可梦身上。并重洗牌库。|在自己的回合只可以使用1张支援者卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1361",
+        "definitionId": "Y1361.v1",
+        "name": "也慈",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "modifier",
+            "side": "self",
+            "modifier": {
+              "kind": "cannot_attack",
+              "scope": "seat",
+              "duration": "until_end_of_own_turn",
+              "value": 1
+            }
+          },
+          { "kind": "attach_deck_energy", "max": 2, "sameHost": true },
+          { "kind": "shuffle_deck" }
+        ]
+      }
+    }
+  ]
+}
