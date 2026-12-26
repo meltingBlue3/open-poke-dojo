@@ -1,0 +1,29 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y195",
+      "printId": 12351,
+      "setCode": "CSVH1C",
+      "collectorNumber": "038/059",
+      "text": "回复自己1只宝可梦「30」HP。\n\n在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y195",
+        "definitionId": "T0309.1",
+        "name": "伤药",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "behavior",
+            "id": "rules.potion-one-damaged"
+          }
+        ]
+      }
+    }
+  ]
+}

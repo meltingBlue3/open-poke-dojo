@@ -290,6 +290,56 @@
       "playablePrints": "12652,12655,12657,20636..20653,20655..20669",
       "bindingsCount": 36,
       "bindingsSha256": "d1c3f9195aa8e98e1af48ed875b06044b53d5f6af48676ad8d3924fafc9f9480"
+    },
+    {
+      "id": "era-csvm2cc-practice",
+      "rules": {
+        "firstTurn": {
+          "attack": false,
+          "supporter": false
+        },
+        "toolsAreItems": false,
+        "unresolvedCombinations": []
+      },
+      "membership": {
+        "kind": "reviewed-practice",
+        "policyId": "dojo-csvm2cc-practice",
+        "revision": "m7.3-r1",
+        "asOf": "2026-12-27",
+        "rosters": [
+          "csvm2cc-gholdengo"
+        ],
+        "exceptionsCount": 0,
+        "exceptionsSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "playableCount": 36,
+      "playablePrints": "12651,12653,12655,12657..12658,20701..20731",
+      "bindingsCount": 36,
+      "bindingsSha256": "56f934cfa75c88621d910c3efadf51936a620343a73572f5055c2aabfb2e400f"
+    },
+    {
+      "id": "era-std-ghi-staples-practice",
+      "rules": {
+        "firstTurn": {
+          "attack": false,
+          "supporter": false
+        },
+        "toolsAreItems": false,
+        "unresolvedCombinations": []
+      },
+      "membership": {
+        "kind": "reviewed-practice",
+        "policyId": "dojo-std-ghi-staples-practice",
+        "revision": "m7.3-r1",
+        "asOf": "2026-12-27",
+        "rosters": [],
+        "exceptionsCount": 31,
+        "exceptionsSha256": "f2644d3cf1d836e64f4d848dbf5e8d46a8e802fa6121cc49579ef36b3319c99f"
+      },
+      "playableCount": 31,
+      "playablePrints": "11308,11311,12348,12351,12393,12403,12419,12651..12658,12783,13146,14356,14771,15703,15706,16363,17568,18751,18770,20163,20701,20704,20707..20709",
+      "bindingsCount": 31,
+      "bindingsSha256": "1d5e2c2bf08211229316f768735a2c0d1c40bd653e546ecaf655b1f34a87ec49"
     }
   ],
   "rosters": [
@@ -387,10 +437,15 @@
       "id": "csvm2bc-dragapult",
       "format": "era-csvm2bc-practice",
       "cards": "20636x1 20637x1 20638x1 20639x1 20640x4 20641x4 20642x3 20643x1 20644x1 20645x1 20646x1 20647x2 20648x4 20649x2 20650x3 20651x2 20652x1 20653x1 20655x1 20656x1 20657x1 20658x1 20659x1 20660x1 20661x2 20663x1 20664x4 20665x1 20667x1 20669x1 12652x3 12655x6 12657x1"
+    },
+    {
+      "id": "csvm2cc-gholdengo",
+      "format": "era-csvm2cc-practice",
+      "cards": "20701x1 20702x1 20703x1 20704x4 20705x1 20706x1 20707x3 20708x2 20709x2 20710x2 20711x1 20712x4 20713x2 20714x2 20715x2 20716x3 20717x1 20718x1 20719x1 20720x1 20721x1 20722x1 20723x1 20724x2 20725x1 20726x1 20727x1 20728x1 20729x1 20730x1 20731x1 12658x8 12651x1 12653x1 12655x1 12657x1"
     }
   ],
-  "lockedPrintsCount": 495,
-  "printSha256": "36c0c879c6f25ba3433ad441696a70e9a2814690e31911ecec70911da3f7f615",
-  "lockedRevisionsCount": 311,
-  "revisionSha256": "43933c1a101c8fec065e64541a7f3c0596fe3f69d30eb92f73dbbf62648c1866"
+  "lockedPrintsCount": 537,
+  "printSha256": "fae28b3d4573663533a0469643dd17bbefa4d0324b6f057ca5c4f8a97998d9ca",
+  "lockedRevisionsCount": 338,
+  "revisionSha256": "1e3ebcd5618970c9ab76b37e885ccb6fa966c60ce05225e029bbfd52c46e0a17"
 }

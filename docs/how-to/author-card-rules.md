@@ -174,3 +174,5 @@ CSVE1C2 的 51 张主商品印刷现全部正式准入；8 张关联的基本能
 ## M7.2 多龙巴鲁托 ex
 
 见 [CSVM2bC 全印刷核验与学习装置 RFC](../reference/csvm2bc-m72.md)。
+
+[CSVM2cC 与标准训练家 Wave 1 准入账本](../reference/csvm2cc-and-std-w1-m73.md)

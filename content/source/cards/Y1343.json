@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1343",
+      "printId": 14771,
+      "setCode": "CSV5C",
+      "collectorNumber": "114/129",
+      "text": "抛掷1次硬币如果为正面，则选择自己弃牌区中的1张基本能量，附着于备战宝可梦身上。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1343",
+        "definitionId": "T0343",
+        "name": "能量贴纸",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "bench",
+        "effect": [
+          {
+            "kind": "behavior",
+            "id": "rules.require-discard-basic-energy"
+          },
+          {
+            "kind": "random_branch",
+            "heads": [
+              {
+                "kind": "attach_effect_energy",
+                "zone": "discard",
+                "target": "bench",
+                "max": 1,
+                "min": 1
+              }
+            ],
+            "tails": []
+          }
+        ]
+      }
+    }
+  ]
+}

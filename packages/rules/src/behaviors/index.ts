@@ -1,3 +1,5 @@
+import { gholdengoScripts } from "./sv-gholdengo.js";
+import { stdTrainerScripts } from "./sv-std-trainers.js";
 import { brock } from "./sv-brock.js";
 import { dragapultStaples } from "./sv-dragapult-staples.js";
 import { crispin } from "./sv-crispin.js";
@@ -36,6 +38,8 @@ export const historicalScripts = Object.freeze([
 ]);
 const RULE_SCRIPTS: readonly CardScript[] = [
   ...historicalScripts,
+  ...gholdengoScripts,
+  ...stdTrainerScripts,
   discardRecovery,
   ...passiveScripts,
   ...tacticalScripts,

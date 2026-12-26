@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y521",
+      "printId": 12403,
+      "setCode": "CSVH1C",
+      "collectorNumber": "050/059",
+      "text": "身上放有这张卡牌的宝可梦所使用的招式，给对手的战斗宝可梦造成的伤害「+10」。\n\n在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y521",
+        "definitionId": "T0508",
+        "name": "活力头带",
+        "category": "trainer",
+        "subtype": "pokemon_tool",
+        "requires": "none",
+        "effect": [],
+        "staticModifiers": [
+          {
+            "kind": "damage_out",
+            "scope": "self",
+            "amount": 10,
+            "opponentActiveOnly": true
+          }
+        ]
+      }
+    }
+  ]
+}

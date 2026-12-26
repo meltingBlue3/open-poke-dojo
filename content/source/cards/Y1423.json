@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1423",
+      "printId": 16363,
+      "setCode": "CSV7C",
+      "collectorNumber": "197/204",
+      "text": "查看对手的手牌，选择其中最多2张物品，放于弃牌区。|在自己的回合只可以使用1张支援者卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1423",
+        "definitionId": "T0040",
+        "name": "枇琶",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "inspect_hand",
+            "destination": "discard",
+            "predicate": {
+              "kind": "subtype",
+              "value": "item"
+            },
+            "max": 2
+          }
+        ]
+      }
+    }
+  ]
+}

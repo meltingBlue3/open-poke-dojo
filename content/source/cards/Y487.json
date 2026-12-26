@@ -34,6 +34,13 @@
       "setCode": "CSVM2bC",
       "collectorNumber": "030/034",
       "text": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y487",
+      "printId": 20729,
+      "setCode": "CSVM2cC",
+      "collectorNumber": "029/032",
+      "text": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。|在自己的回合只可以使用1张支援者卡。"
     }
   ],
   "revisions": [

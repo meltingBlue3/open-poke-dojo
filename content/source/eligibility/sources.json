@@ -57,5 +57,13 @@
   "wishlab-csvm2bc": {
     "uri": "urn:opd:wishlab-sqlite:csvm2bc",
     "revision": "f8cff6f329003f6b2ebd296a5d47006c13c9a65993a6e666632e256474e263ba"
+  },
+  "wishlab-csvm2cc": {
+    "uri": "urn:opd:wishlab-sqlite:csvm2cc",
+    "revision": "1763d8df44b56ff2904fa9ad87ff48c4d50cf5ce8f85bfac3a8ead3059ef3272"
+  },
+  "wishlab-std-trainers-w1": {
+    "uri": "urn:opd:wishlab-sqlite:std-trainers-w1",
+    "revision": "fc3268ae9881b9861d42e1792c610f8e54aa6acafc5fd90f88d823de1b1725ed"
   }
 }

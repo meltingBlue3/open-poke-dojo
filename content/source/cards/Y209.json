@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y209",
+      "printId": 11308,
+      "setCode": "CBB1C",
+      "collectorNumber": "17 01/04",
+      "text": "抛掷1次硬币如果为正面，则选择自己牌库中的1张宝可梦，在给对手看过之后，加入手牌。并重洗牌库。\n\n\n在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y209",
+        "definitionId": "T0310.1",
+        "name": "精灵球",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "random_branch",
+            "heads": [
+              {
+                "kind": "search_deck",
+                "filter": "pokemon",
+                "max": 1,
+                "reveal": true
+              },
+              {
+                "kind": "shuffle_deck"
+              }
+            ],
+            "tails": []
+          }
+        ]
+      }
+    }
+  ]
+}

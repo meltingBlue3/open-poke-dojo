@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y287",
+      "printId": 20719,
+      "setCode": "CSVM2cC",
+      "collectorNumber": "019/032",
+      "text": "查看自己牌库上方7张卡牌，选择其中1张支援者，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y287",
+        "definitionId": "T0305.2",
+        "name": "宝可装置3.0",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "look_top",
+            "count": 7,
+            "pickCount": 1,
+            "filter": "supporter",
+            "remainderDestination": "deck_shuffle"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "era-csvm2cc-practice",
+  "name": "大师预组 赛富豪ex · 练习",
+  "shortName": "赛富豪ex",
+  "unresolvedCombinations": [],
+  "membership": {
+    "kind": "reviewed-practice",
+    "policyId": "dojo-csvm2cc-practice",
+    "revision": "m7.3-r1",
+    "asOf": "2026-12-27",
+    "rosters": ["csvm2cc-gholdengo"],
+    "exceptions": [],
+    "evidence": {
+      "source": "wishlab-csvm2cc",
+      "locator": "Read-only seven-column reviewed SQLite projection; practice only."
+    },
+    "exceptionGroups": [],
+    "note": "独立练习资格，不改既有赛制或官方赛事资格。"
+  },
+  "eraId": "CSVM2cC"
+}

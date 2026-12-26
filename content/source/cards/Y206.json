@@ -1,0 +1,36 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y206",
+      "printId": 12393,
+      "setCode": "CSVH1C",
+      "collectorNumber": "047/059",
+      "text": "抛掷1次硬币如果为正面，则选择对手的1只备战宝可梦，将其与战斗宝可梦互换。\n\n在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y206",
+        "definitionId": "T0300.1",
+        "name": "宝可梦捕捉器",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "opponent_bench",
+        "effect": [
+          {
+            "kind": "random_branch",
+            "heads": [
+              {
+                "kind": "switch_active",
+                "side": "opponent",
+                "target": "bench"
+              }
+            ],
+            "tails": []
+          }
+        ]
+      }
+    }
+  ]
+}

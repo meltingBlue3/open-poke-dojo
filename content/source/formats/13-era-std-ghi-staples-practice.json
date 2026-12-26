@@ -1,0 +1,83 @@
+{
+  "id": "era-std-ghi-staples-practice",
+  "name": "标准 G/H/I 高频训练家 · 练习",
+  "shortName": "标准训练家",
+  "unresolvedCombinations": [],
+  "membership": {
+    "kind": "reviewed-practice",
+    "policyId": "dojo-std-ghi-staples-practice",
+    "revision": "m7.3-r1",
+    "asOf": "2026-12-27",
+    "rosters": [],
+    "exceptions": [],
+    "evidence": {
+      "source": "wishlab-std-trainers-w1",
+      "locator": "Read-only seven-column reviewed SQLite projection; practice only."
+    },
+    "exceptionGroups": [
+      {
+        "source": "wishlab-std-trainers-w1",
+        "setCode": "CBB1C",
+        "printRanges": ["11308,11311"]
+      },
+      {
+        "source": "wishlab-std-trainers-w1",
+        "setCode": "CSV10C",
+        "printRanges": ["20163"]
+      },
+      {
+        "source": "wishlab-std-trainers-w1",
+        "setCode": "CSV2C",
+        "printRanges": ["12783"]
+      },
+      {
+        "source": "wishlab-std-trainers-w1",
+        "setCode": "CSV4C",
+        "printRanges": ["14356"]
+      },
+      {
+        "source": "wishlab-std-trainers-w1",
+        "setCode": "CSV5C",
+        "printRanges": ["14771"]
+      },
+      {
+        "source": "wishlab-std-trainers-w1",
+        "setCode": "CSV6C",
+        "printRanges": ["15703,15706"]
+      },
+      {
+        "source": "wishlab-std-trainers-w1",
+        "setCode": "CSV7C",
+        "printRanges": ["16363"]
+      },
+      {
+        "source": "wishlab-std-trainers-w1",
+        "setCode": "CSV8C",
+        "printRanges": ["17568"]
+      },
+      {
+        "source": "wishlab-std-trainers-w1",
+        "setCode": "CSV9C",
+        "printRanges": ["18751,18770"]
+      },
+      {
+        "source": "wishlab-std-trainers-w1",
+        "setCode": "CSVH1C",
+        "printRanges": [
+          "12348,12351,12393,12403,12419,12651,12652,12653,12654,12655,12656,12657,12658"
+        ]
+      },
+      {
+        "source": "wishlab-std-trainers-w1",
+        "setCode": "CSVM2cC",
+        "printRanges": ["20701,20704,20707,20708,20709"]
+      },
+      {
+        "source": "wishlab-std-trainers-w1",
+        "setCode": "PROMOSV02",
+        "printRanges": ["13146"]
+      }
+    ],
+    "note": "独立练习资格，不改既有赛制或官方赛事资格。"
+  }
+}

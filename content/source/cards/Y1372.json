@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1372",
+      "printId": 15703,
+      "setCode": "CSV6C",
+      "collectorNumber": "116/128",
+      "text": "这张卡牌，只有将自己的1张手牌放于弃牌区后才可使用。\n\n选择自己牌库中最多2张「未来」宝可梦，在给对手看过之后，加入手牌。并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1372",
+        "definitionId": "T0345",
+        "name": "高科技雷达",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "pay_discard_cost",
+            "count": 1
+          },
+          {
+            "kind": "search_deck",
+            "filter": "pokemon",
+            "max": 2,
+            "reveal": true,
+            "predicate": {
+              "kind": "hasTrait",
+              "value": "future"
+            }
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ],
+        "ruleTags": ["future"]
+      }
+    }
+  ]
+}

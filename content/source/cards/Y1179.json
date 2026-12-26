@@ -1,0 +1,29 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1179",
+      "printId": 11311,
+      "setCode": "CBB1C",
+      "collectorNumber": "17 04/04",
+      "text": "从自己牌库上方抽取3张卡牌。\n\n\n在自己的回合只可以使用1张支援者卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1179",
+        "definitionId": "T0003",
+        "name": "妮莫",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "draw_cards",
+            "count": 3
+          }
+        ]
+      }
+    }
+  ]
+}

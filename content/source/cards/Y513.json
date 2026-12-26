@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y513",
+      "printId": 12348,
+      "setCode": "CSVH1C",
+      "collectorNumber": "035/059",
+      "text": "选择自己牌库中的1张基本能量，在给对手看过之后，加入手牌。并重洗牌库。\n\n在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y513",
+        "definitionId": "T0320",
+        "name": "能量输送",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "search_deck",
+            "filter": "basic_energy",
+            "max": 1,
+            "reveal": true
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
+      }
+    }
+  ]
+}
