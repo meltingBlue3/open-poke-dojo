@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "../../rules/src/behaviors/index.js";
 import { attachmentOps, boardOps, combatOps, flowOps } from "../src/effects/operations.js";
 import { expect, test } from "vitest";
 import {
@@ -80,7 +81,7 @@ function fixture() {
     decks: { A: [1, 1, 2, 3, 3, 4, 3, 7], B: [2, 1, 1, 5, 6, 3, 3] },
     random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
   };
-  const s = initial(config),
+  const s = { ...initial(config), behaviors: DEFAULT_RULE_SCRIPTS },
     tx = fixtureTx(s);
   const take = (seat: SeatId) => s.players[seat].deck.shift()!;
   for (const seat of ["A", "B"] as const) {
@@ -174,7 +175,7 @@ test("a board_matches condition branches identically in value expressions and ef
     kind: "conditional",
     condition,
     then: [{ kind: "shuffle_deck" }],
-    otherwise: [{ kind: "heal_all" }],
+    otherwise: [{ kind: "heal", target: "active", amount: "all" }],
   } satisfies EffectNode;
   flowOps.pushFrame(tx, [node], [], "M");
   let chosen: EffectNode[] = [];
@@ -247,7 +248,7 @@ test("immune_conditions prevents only the specified kinds and respects effective
   combatOps.condition(tx, "A", { kind: "poison" });
   expect(own.active!.conditions.poison).not.toBeNull();
   pokemon(s, rival.active!).abilities = [
-    { id: "gas" as AbilitySlotId, name: "Suppression", rule: "gas" },
+    { id: "gas" as AbilitySlotId, name: "Suppression", script: "gas" },
   ];
   expect(queryStaticConditionImmunity(s, own.active!, "paralysis")).toBe(false);
   combatOps.condition(tx, "A", { kind: "paralysis" });

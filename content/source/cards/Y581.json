@@ -61,7 +61,9 @@
             "name": "撕裂",
             "cost": [5],
             "damage": 60,
-            "ignoreDefenderEffects": true
+            "ignore": {
+              "defenderEffects": true
+            }
           },
           {
             "id": "E2183",

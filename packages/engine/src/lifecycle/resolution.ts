@@ -1,15 +1,9 @@
-import {
-  type EngineTx,
-  attachmentOps,
-  combatOps,
-  flowOps,
-  zonesOps,
-} from "../effects/operations.js";
+import { damageQuery, extraPrizes } from "../damage/scripts.js";
+import { type EngineTx, attachmentOps, combatOps, flowOps } from "../effects/operations.js";
 import {
   executingAttack,
   damageTargets,
   protectedTarget,
-  field as attackField,
   hasExtraEnergy,
 } from "../modifiers/rules.js";
 import {
@@ -51,24 +45,14 @@ function finishPreDamage(tx: EngineTx, f: ResolutionFrame) {
   const declaration = s.progress.strike;
   if (!declaration) throw Error("missing pre-damage declaration");
   const resource = executingAttack(s, declaration.attack)?.body;
-  if (resource?.prizeOrEnergyDamage) {
-    const selected = f.locals[0];
-    return hit(
-      tx,
-      declaration.attack,
-      resource.damage + (selected?.actualCount ?? 0) * resource.prizeOrEnergyDamage.per,
-      [],
-      resource.prizeOrEnergyDamage.kind === "lost_board_energy"
-        ? selected?.selectedCards
-        : undefined,
-    );
-  }
   const count = resource?.preDamageCount;
   if (resource && count)
     return hit(
       tx,
       declaration.attack,
       resource.damage + (f.locals[count.step]?.actualCount ?? 0) * count.per,
+      [],
+      count.removeAfter ? f.locals[count.step]?.selectedCards : undefined,
     );
   return hit(tx, declaration.attack);
 }
@@ -85,13 +69,8 @@ export function hit(
     e = s.players[s.current].active!,
     { declared, body: move } = executingAttack(s, id)!;
   if (s.window !== "A4") flowOps.setWindow(tx, "A4");
-  // A discard feeding D1 happens once, before any target prompt. Resume with the frozen result.
-  if (base === undefined && move.discardTopDamage)
-    base =
-      zonesOps.discardTopEnergyCount(tx, move.discardTopDamage.count) *
-      move.discardTopDamage.perEnergy;
   const { count, slots, damage: benchDamage } = damageTargets(s, { declared, body: move });
-  chosen = move.benchDamageAll ? slots : chosen;
+  chosen = move.targets && "all" in move.targets && move.targets.all ? slots : chosen;
   if (chosen.length < count)
     return flowOps.request(tx, {
       kind: "damage_target",
@@ -100,67 +79,62 @@ export function hit(
       ...(chosen.length ? { chosen } : {}),
     });
   const applyDamage = () => {
-    const batch: { seat: SeatId; trace: DamageCalculationTrace; receiver: InPlayEntityRecord }[] =
-      [];
+    const batch: {
+      seat: SeatId;
+      prizes: number;
+      trace: DamageCalculationTrace;
+      receiver: InPlayEntityRecord;
+    }[] = [];
     const plan = (seat: SeatId, slot: number, damage: number) => {
       const receiver = board(s.players[seat])[slot]!;
       const bench = receiver !== s.players[seat].active;
       const user = pokemon(s, e),
         defender = pokemon(s, receiver);
       const weakness = queryEffectiveWeakness(s, receiver);
-      const pierces = move.ignoreDefenderEffects && !bench && seat === target;
+      const pierces = move.ignore?.defenderEffects && !bench && seat === target;
       const blocks = () =>
         !pierces &&
         (protectedTarget(s, receiver) ||
           modifierValues(s, seat, "prevent_attack_damage", receiver).length > 0 ||
           (bench && defender.ruleTags?.includes("tera")) ||
-          (bench && seat === target && attackField(s, seat, "protect_bench_damage")) ||
           (receiver.protections?.preventAttackDamage ?? defender.protections?.preventAttackDamage));
       const blocked = blocks();
+      const ctx = { user: e, defender: receiver, move };
+      const prizes = seat === target ? extraPrizes(s, ctx) : 0;
       batch.push({
         seat,
-        trace: calculateDamage({
-          base: damage,
-          ...queryAttackDamageModifiers(s, e, receiver),
-          ...(pierces ? { defender: 0 } : {}),
-          ...(bench ? { bench: true } : {}),
-          ...(blocked ? { prevented: true } : {}),
-          ...(seat === target && !move.ignoreWeakness && weakness?.attribute === user.attribute
-            ? { weakness: weakness.factor }
-            : {}),
-          ...(seat === target &&
-          !move.ignoreResistance &&
-          defender.resistance?.attribute === user.attribute
-            ? { resistance: defender.resistance.amount }
-            : {}),
-        }),
+        trace: calculateDamage(
+          {
+            base: damage,
+            ...queryAttackDamageModifiers(s, e, receiver),
+            ...(pierces ? { defender: 0 } : {}),
+            ...(bench ? { bench: true } : {}),
+            ...(blocked ? { prevented: true } : {}),
+            ...(seat === target && !move.ignore?.weakness && weakness?.attribute === user.attribute
+              ? { weakness: weakness.factor }
+              : {}),
+            ...(seat === target &&
+            !move.ignore?.resistance &&
+            defender.resistance?.attribute === user.attribute
+              ? { resistance: defender.resistance.amount }
+              : {}),
+          },
+          damageQuery(s, ctx, !!pierces),
+        ),
         receiver,
+        prizes,
       });
     };
     const damage = base ?? attackBaseDamage(s, e, move, declared);
-    if (move.damageTarget) for (const slot of chosen) plan(target, slot, damage);
+    if (move.targets && "zone" in move.targets)
+      for (const slot of chosen) plan(target, slot, damage);
     else plan(target, 0, damage);
     if (benchDamage) for (const slot of chosen) plan(target, slot, benchDamage);
-    if (move.selfBenchDamage)
-      for (const i of s.players[s.current].bench.keys())
-        plan(s.current, i + 1, move.selfBenchDamage);
-    if (move.selfDamage) plan(s.current, 0, move.selfDamage);
-    const prizeBonus = (receiver: InPlayEntityRecord) =>
-      move.extraPrizeOnKnockout ??
-      (move.extraPrizeOnTraitKnockout?.traits.some((t) =>
-        pokemon(s, receiver).ruleTags?.includes(t),
-      )
-        ? move.extraPrizeOnTraitKnockout.count
-        : move.extraPrizeOnBasicKnockout);
-    for (const { seat, trace, receiver } of batch)
-      combatOps.damage(
-        tx,
-        seat,
-        trace,
-        receiver,
-        prizeBonus(receiver),
-        !move.extraPrizeOnKnockout && !move.extraPrizeOnTraitKnockout,
-      );
+    if (move.recoil?.bench)
+      for (const i of s.players[s.current].bench.keys()) plan(s.current, i + 1, move.recoil?.bench);
+    if (move.recoil?.user) plan(s.current, 0, move.recoil?.user);
+    for (const { seat, trace, receiver, prizes } of batch)
+      combatOps.damage(tx, seat, trace, receiver, prizes);
   };
   applyDamage();
   flowOps.setWindow(tx, "A5");

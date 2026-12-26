@@ -38,14 +38,22 @@
             "name": "再续獠牙",
             "cost": [11, 11, 11],
             "damage": 40,
-            "extraPrizeOnBasicKnockout": 1
+            "prizeBonus": {
+              "count": 1,
+              "where": {
+                "kind": "basic",
+                "value": true
+              }
+            }
           },
           {
             "id": "E1214",
             "name": "疯狂冲撞",
             "cost": [11, 11, 11, 11],
             "damage": 200,
-            "selfDamage": 30
+            "recoil": {
+              "user": 30
+            }
           }
         ]
       }

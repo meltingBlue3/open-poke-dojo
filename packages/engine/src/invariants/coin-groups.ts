@@ -44,7 +44,9 @@ function validFlip(
 ) {
   if (
     flip.adopted !==
-    (flip.forced ? false : (group.forcedOutcome ?? flip.raw ?? group.designation ?? true))
+    (flip.forced
+      ? false
+      : (flip.replacement ?? group.forcedOutcome ?? flip.raw ?? group.designation ?? true))
   )
     return false;
   if (group.designation !== undefined && !j && !k) return flip.raw === null && flip.cursor === null;

@@ -64,7 +64,9 @@
             "damage": 120,
             "a5Effect": [
               {
-                "kind": "shuffle_source"
+                "kind": "return_pokemon",
+                "target": "source",
+                "destination": "deck"
               }
             ]
           }

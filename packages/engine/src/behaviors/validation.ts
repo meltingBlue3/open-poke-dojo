@@ -3,51 +3,55 @@ import type {
   CardDefinition,
   MatchContentBundle,
 } from "../domain/content.js";
-import { ABILITY_RULES } from "../domain/constants.js";
-import type { CardBehaviorSet } from "./types.js";
-import { BUILTIN_BEHAVIOR_SET } from "./registry.js";
+import { readView } from "./view.js";
+import type { ScriptParams, CardScriptSet } from "./types.js";
+import { EMPTY_SCRIPT_SET } from "./registry.js";
 
-export interface BehaviorRequirement {
+export interface ScriptRequirement {
   id: string;
   requiresEffectExecute: boolean;
 }
 
-const knownRules: readonly string[] = ABILITY_RULES;
-
 /** Traverse the whole effect subtree (including all current and future nested effect lists).
  * Other effect data, such as predicates and expressions, contains no behavior nodes. */
-function visitEffects(value: unknown, requireEffect: (id: string) => void) {
+function visitEffects(value: unknown, requireEffect: (id: string, params?: ScriptParams) => void) {
   if (!value || typeof value !== "object") return;
   if ("kind" in value && value.kind === "behavior" && "id" in value && typeof value.id === "string")
-    requireEffect(value.id);
+    requireEffect(value.id, "params" in value ? (value.params as ScriptParams) : undefined);
   for (const child of Object.values(value)) visitEffects(child, requireEffect);
 }
 
-export function collectDefinitionBehaviors(def: CardDefinition): {
-  requirements: BehaviorRequirement[];
+export function collectDefinitionScripts(
+  def: CardDefinition,
+  scripts?: CardScriptSet,
+): {
+  requirements: ScriptRequirement[];
   errors: string[];
 } {
   const requirements = new Map<string, boolean>();
   const errors: string[] = [];
   const add = (id: string, execute = false) =>
     requirements.set(id, execute || requirements.get(id) === true);
-  const effects = (nodes: unknown) => visitEffects(nodes, (id) => add(id, true));
+  const effects = (nodes: unknown) =>
+    visitEffects(nodes, (id, params) => {
+      add(id, true);
+      const check = scripts?.get(id)?.validateParams;
+      if (check && !check(readView(params)))
+        errors.push("invalid script parameters: " + id + " (definition " + def.definitionId + ")");
+    });
 
   function ability(slot: AbilitySlotDefinition) {
-    if (slot.behavior !== undefined) add(slot.behavior);
-    if (slot.rule !== undefined) {
-      if (!knownRules.includes(slot.rule))
-        errors.push(
-          `unknown ability rule: ${slot.rule} (definition ${def.definitionId}, slot ${slot.id})`,
-        );
-      else if (BUILTIN_BEHAVIOR_SET.has(slot.rule)) add(slot.rule);
-    }
+    if (slot.script !== undefined) add(slot.script);
+    if ("rule" in slot || "mechanic" in slot || "behavior" in slot)
+      errors.push("unknown ability rule: " + String("rule" in slot ? slot.rule : slot.id));
     effects(slot.activation?.effect);
   }
 
   function scan(card: CardDefinition) {
+    if (card.script !== undefined) add(card.script);
     if (card.grant) ability(card.grant);
     effects(card.onActiveAttackDamage);
+    effects(card.energyProfile?.onHandAttach?.effect);
     if (card.category === "pokemon") card.abilities.forEach(ability);
     if (card.category === "trainer") effects(card.effect);
     const attacks = [
@@ -55,6 +59,7 @@ export function collectDefinitionBehaviors(def: CardDefinition): {
       ...(card.grantedAttacks ?? []),
     ];
     for (const attack of attacks) {
+      if (attack.script) add(attack.script);
       effects(attack.preDamageEffect);
       effects(attack.a5Effect);
       effects(attack.extraEnergyEffect?.effect);
@@ -72,10 +77,10 @@ export function collectDefinitionBehaviors(def: CardDefinition): {
   };
 }
 
-export function findBehaviorResolutionErrors(
+export function findScriptResolutionErrors(
   content: MatchContentBundle,
   printIds?: readonly number[],
-  behaviors: CardBehaviorSet = BUILTIN_BEHAVIOR_SET,
+  behaviors: CardScriptSet = EMPTY_SCRIPT_SET,
 ): string[] {
   const ids = printIds
     ? [...new Set(printIds.map((id) => content.prints[id]?.gameplayId))].filter(
@@ -87,7 +92,7 @@ export function findBehaviorResolutionErrors(
     const def = content.definitions[id];
     // Missing print/definition identities are handled by the independent deck/catalog checks.
     if (!def) continue;
-    const { requirements, errors: invalidRules } = collectDefinitionBehaviors(def);
+    const { requirements, errors: invalidRules } = collectDefinitionScripts(def, behaviors);
     errors.push(...invalidRules);
     for (const requirement of requirements) {
       const b = behaviors.get(requirement.id);

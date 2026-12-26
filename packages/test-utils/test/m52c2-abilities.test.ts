@@ -26,7 +26,7 @@ function radarReady(remaining: number, alternate = false) {
   const c = formal(
     [5186, 5187, 5188],
     [31030, 30016],
-    [{ kind: "discard_top", side: "self", count: 45 - remaining }],
+    [{ kind: "behavior", id: "mill.deck", params: { side: "self", count: 45 - remaining } }],
   );
   c.decks.B.splice(57, 3, ...(alternate ? [4, 3, 2] : [2, 3, 4]));
   let s = opening(seeded(c));
@@ -91,7 +91,7 @@ function prizeReady(empty: boolean, alternate = false) {
   const c = formal(
     [5193, 5194],
     [31030, 30016],
-    [{ kind: "discard_top", side: "self", count: 60 }],
+    [{ kind: "behavior", id: "mill.deck", params: { side: "self", count: 60 } }],
   );
   c.decks.B[7] = alternate ? 2 : 3;
   c.decks.B[14] = alternate ? 4 : 5;
@@ -143,9 +143,9 @@ test.each([1, 6])("P866 cannot select any of %i face-up rival Prizes", (n) => {
     [5193, 5194],
     [31030, 30016],
     Array.from({ length: n }, () => ({
-      kind: "select_attack_resource" as const,
-      mode: "reveal_prize" as const,
-      attribute: 1,
+      kind: "behavior" as const,
+      id: "resource.reveal_prize",
+      params: { attribute: 1 },
     })),
   );
   let s = checked(use(pass(opening(seeded(c)))));

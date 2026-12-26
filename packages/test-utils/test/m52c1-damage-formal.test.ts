@@ -55,7 +55,7 @@ test("formal Y583 max HP decreases immediately when Metal Energy is detached", (
   const cfg = formal([5214, 8], [31030, 30016]);
   const item = lookup(cfg.content, 30016);
   if (item.category !== "trainer") throw Error("fixture");
-  item.effect = [{ kind: "discard_opponent_energy", count: 1 }];
+  item.effect = [{ kind: "discard_attached_energy", target: "opponent_active", count: 1 }];
   let s = opening(cfg);
   s = checkState(attach(s, 8));
   expect(queryEffectiveMaxHP(s, active(s, "A"))).toBe(220);

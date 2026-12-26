@@ -40,7 +40,7 @@
           {
             "id": "F0058",
             "name": "精神拥抱",
-            "rule": "embrace"
+            "script": "embrace"
           }
         ],
         "attacks": [
@@ -51,7 +51,8 @@
             "damage": 190,
             "a5Effect": [
               {
-                "kind": "clear_conditions"
+                "kind": "behavior",
+                "id": "cure.conditions"
               }
             ]
           }

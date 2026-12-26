@@ -39,7 +39,7 @@
           {
             "id": "F0480",
             "name": "海之咒术",
-            "rule": "block_items_and_tools"
+            "script": "block_items_and_tools"
           }
         ],
         "attacks": [

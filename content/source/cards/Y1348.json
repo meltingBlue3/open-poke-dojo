@@ -18,7 +18,6 @@
         "subtype": "pokemon_tool",
         "requires": "none",
         "effect": [],
-        "discardAtTurnEnd": true,
         "grantedAttacks": [
           {
             "id": "T0519",
@@ -27,11 +26,13 @@
             "damage": 0,
             "a5Effect": [
               {
-                "kind": "devolve"
+                "kind": "behavior",
+                "id": "devolve"
               }
             ]
           }
-        ]
+        ],
+        "script": "tool.expire"
       }
     }
   ]

@@ -9,21 +9,7 @@ import { type EngineTx, effectSeat, emit, roll } from "./core.js";
 import { placeOnBench } from "./position.js";
 
 export { moveCards, shuffleDeck };
-
-export function discardTop(tx: EngineTx, seat: SeatId, count: number) {
-  const cards = tx.s.players[seat].deck.slice(0, count);
-  moveCards(tx, { seat, from: "deck", to: "discard", cards });
-  return cards.length;
-}
-
-export function discardTopEnergyCount(tx: EngineTx, count: number) {
-  const s = tx.s,
-    p = s.players[s.current],
-    cards = p.deck.slice(0, count);
-  moveCards(tx, { seat: s.current, from: "deck", to: "discard", cards });
-  return cards.filter((id) => p.discard.includes(id) && definition(s, id).category === "energy")
-    .length;
-}
+export { holdPrizes } from "./movement.js";
 
 export function draw(
   tx: EngineTx,
@@ -197,17 +183,6 @@ export function returnHand(tx: EngineTx, seat: SeatId, destination: "bottom" | "
   return cards.length;
 }
 
-export function returnCardsToDeck(tx: EngineTx, cards: CardInstanceId[]) {
-  const seat = effectSeat(tx);
-  moveCards(tx, { seat, from: "hand", to: "deck", cards, reveal: "public" });
-  if (cards.length) emit(tx, { type: "handCardsReturned", seat, cards });
-}
-
-export function putHandCardBottom(tx: EngineTx, seat: SeatId, card: CardInstanceId) {
-  moveCards(tx, { seat, from: "hand", to: "deck", cards: [card], position: "bottom" });
-  emit(tx, { type: "handCardBottom", seat });
-}
-
 export function swapPrizeWithDeckTop(tx: EngineTx, seat: SeatId, slot: number) {
   const p = tx.s.players[seat],
     prize = p.prizes[slot];
@@ -230,27 +205,23 @@ export function swapHandDeckTop(tx: EngineTx, card: CardInstanceId) {
   emit(tx, { type: "handDeckTopSwapped", seat: effectSeat(tx) });
 }
 
-export function resolveInspectedHand(tx: EngineTx, cards: CardInstanceId[], bench: boolean) {
-  const s = tx.s,
-    seat = other(effectSeat(tx)),
-    p = s.players[seat];
-  inspectRivalHand(tx);
-  const moving = bench
-    ? cards
-    : p.hand.filter((id) => {
-        const d = definition(s, id);
-        return d.category === "trainer" && d.subtype === "supporter";
-      });
-  if (!moving.length) return 0;
-  if (bench) {
-    takeForPlay(tx, seat, "hand", moving);
-    emit(tx, { type: "handCardsBenched", seat, cards: moving });
-    // Effect placement is not a play by the hand's owner and must not trigger their on-play abilities.
-    for (const id of moving) placeOnBench(tx, seat, id);
-  } else moveCards(tx, { seat, from: "hand", to: "discard", cards: moving });
-  return moving.length;
+export function benchFromZone(
+  tx: EngineTx,
+  seat: SeatId,
+  from: "hand" | "deck" | "discard",
+  cards: CardInstanceId[],
+) {
+  if (!cards.length) return;
+  const player = tx.s.players[seat];
+  if (
+    cards.length + player.bench.length > queryEffectiveBenchLimit(tx.s, seat) ||
+    cards.some((id) => !canBenchBasic(definition(tx.s, id)))
+  )
+    throw Error("invalid Bench placement");
+  takeForPlay(tx, seat, from, cards);
+  if (from === "hand") emit(tx, { type: "handCardsBenched", seat, cards });
+  for (const id of cards) placeOnBench(tx, seat, id);
 }
-
 export function inspectRivalHand(tx: EngineTx, seat = effectSeat(tx)) {
   const s = tx.s;
   emit(tx, {
@@ -273,37 +244,25 @@ export function selectBlindHandCard(tx: EngineTx, index: number, count: number) 
   inspectOpponentCards(tx, indices);
 }
 
-export function inspectOpponentCards(tx: EngineTx, indices: number[], single = false) {
+function inspectOpponentCards(tx: EngineTx, indices: number[]) {
   const s = tx.s,
     hand = s.players[other(effectSeat(tx))].hand;
   // A face-down position must not identify a known card just put into the hand.
   const positions = roll(tx, "blind-hand-choice", hand.length);
   const cards = indices.map((i) => hand[positions[i]!]!);
-  s.stack.at(-1)!.stepState = single
-    ? { kind: "shuffle_opponent_hand_card", inspected: cards[0]! }
-    : { kind: "shuffle_opponent_hand_cards", inspectedCards: cards };
+  s.stack.at(-1)!.stepState = { kind: "shuffle_opponent_hand_cards", inspectedCards: cards };
 }
-
-export function shuffleInspectedCards(tx: EngineTx, single = false) {
+export function shuffleInspectedCards(tx: EngineTx) {
   const s = tx.s,
     seat = other(effectSeat(tx)),
     p = s.players[seat],
     f = s.stack.at(-1)!;
   const plan = f.stepState;
-  const cards = single
-    ? plan?.kind === "shuffle_opponent_hand_card"
-      ? [plan.inspected]
-      : undefined
-    : plan?.kind === "shuffle_opponent_hand_cards"
-      ? plan.inspectedCards
-      : undefined;
-  if (!cards) throw Error(single ? "missing inspected card" : "missing inspected cards");
+  if (plan?.kind !== "shuffle_opponent_hand_cards" || !plan.inspectedCards)
+    throw Error("missing inspected cards");
+  const cards = plan.inspectedCards;
   if (cards.some((id) => !p.hand.includes(id))) throw Error("inspected card left hand");
   moveCards(tx, { seat, from: "hand", to: "deck", cards, position: "shuffle" });
   delete f.stepState;
   return cards.length;
-}
-
-export function inspectOpponent(tx: EngineTx, index: number) {
-  inspectOpponentCards(tx, [index], true);
 }

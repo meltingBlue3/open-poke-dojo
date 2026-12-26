@@ -1,10 +1,7 @@
+import { simulateTestHand, runTestHandStats } from "../src/verification/index.js";
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { test, expect } from "vitest";
-import {
-  expandDeck,
-  simulateTestHand,
-  runTestHandStats,
-  drawNextTestCard,
-} from "@open-poke-dojo/cards";
+import { expandDeck, drawNextTestCard } from "@open-poke-dojo/cards";
 import {
   stage3Content,
   standardPlayableContent as content,
@@ -12,7 +9,7 @@ import {
   PRESET_DECKS,
   exportDeckCode,
   parseDeckCode,
-} from "@open-poke-dojo/cards/verification";
+} from "@open-poke-dojo/test-utils/verification";
 import { standardRuleset, validateDeckForFormat } from "@open-poke-dojo/rules";
 import { replayMatch } from "@open-poke-dojo/engine";
 import { runSimulatedMatch } from "@open-poke-dojo/simulator";
@@ -58,7 +55,9 @@ for (const [i, d] of PRESET_DECKS.entries()) {
         for (const e of state.events) seen.add(e.type);
         for (const x of state.inputs)
           if (x.payload.type === "action") seen.add(x.payload.action.kind);
-        expect(replayMatch(state.config, state.inputs, state).status).toBe("verified");
+        expect(replayMatch(state.config, state.inputs, state, DEFAULT_RULE_SCRIPTS).status).toBe(
+          "verified",
+        );
       });
 }
 test("gameplay coverage", () => {

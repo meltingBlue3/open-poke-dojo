@@ -11,10 +11,12 @@ const card = {
   effect: [],
 };
 
-test("the discard recovery definition is generic and bounded", () => {
-  const valid = { ...card, discardRecovery: { discardCost: 2, excludeSameName: true } };
+test("only a registered script reference may define a discard action", () => {
+  const valid = { ...card, script: "discard.recover" };
   expect(definition.safeParse(valid).success).toBe(true);
-  expect(definition.safeParse({ ...card, discardRecovery: { discardCost: 1 } }).success).toBe(true);
+  expect(definition.safeParse({ ...card, discardRecovery: { discardCost: 1 } }).success).toBe(
+    false,
+  );
   for (const discardCost of [0, -1, 1.5, 61, "2"]) {
     expect(definition.safeParse({ ...card, discardRecovery: { discardCost } }).success).toBe(false);
   }

@@ -19,8 +19,11 @@
         "requires": "none",
         "effect": [
           {
-            "kind": "exchange_prize",
-            "filter": "basic_pokemon"
+            "kind": "behavior",
+            "id": "prize.exchange",
+            "params": {
+              "consumeSource": true
+            }
           }
         ]
       }

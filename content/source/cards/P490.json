@@ -31,7 +31,7 @@
           {
             "id": "F0144",
             "name": "浪花水帘",
-            "rule": "protect_bench_damage"
+            "script": "protect_bench_damage"
           }
         ],
         "attacks": [

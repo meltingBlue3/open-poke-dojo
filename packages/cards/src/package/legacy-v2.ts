@@ -1,3 +1,5 @@
+import { normalizeAttackFields } from "./legacy-attacks.js";
+import { normalizeLegacyEffects } from "./legacy-effects.js";
 import type {
   CardPredicate,
   EnergyAttributeCode,
@@ -59,6 +61,7 @@ const legacyAbility = z.object({
   waiveAttackCost: z.strictObject({ minLostZone: count.max(60) }).optional(),
 });
 const legacyDefinition = z.object({
+  festivalGrounds: flag,
   retreatReduction: count.optional(),
   damageToActiveV: count.optional(),
   damageToActiveTraits: z
@@ -248,6 +251,15 @@ function normalizeAbility(raw: unknown): unknown {
   collectAbilityCombatModifiers(a, added);
   collectAbilityCostModifiers(a, added);
   prependModifiers(a, added);
+  const key = a.rule ?? a.mechanic ?? a.behavior;
+  if (key !== undefined) {
+    if ([a.rule, a.mechanic, a.behavior, a.script].some((id) => id !== undefined && id !== key))
+      throw Error("conflicting legacy ability");
+    a.script = key;
+    delete a.rule;
+    delete a.mechanic;
+    delete a.behavior;
+  }
   return a;
 }
 
@@ -261,7 +273,32 @@ function normalizeAttack(raw: unknown): unknown {
     }
     delete move.damageBonus;
   }
-  return move;
+  return normalizeAttackFields(move);
+}
+
+function normalizePassiveScript(d: JsonRecord) {
+  if (d.energyProfile && typeof d.energyProfile === "object") {
+    const { text, ...profile } = d.energyProfile as JsonRecord;
+    if (text !== undefined) {
+      const id = z
+        .enum(["jet", "recycle", "reversal", "turbo", "capture", "aurora", "gift"])
+        .parse(text);
+      if (id !== "turbo") d.script = "energy." + id;
+      d.energyProfile = profile;
+    }
+  }
+  if (d.stadiumRule === "knockouts_to_lost" || d.stadiumRule === "discard_replacing_stadium") {
+    d.script = d.stadiumRule === "knockouts_to_lost" ? "stadium.lost" : "stadium.replace";
+    delete d.stadiumRule;
+  }
+  if (d.discardAtTurnEnd === true) {
+    d.script = "tool.expire";
+    delete d.discardAtTurnEnd;
+  }
+  if (d.festivalGrounds === true) {
+    d.script = "stadium.festival";
+    delete d.festivalGrounds;
+  }
 }
 
 function normalizeDefinition(raw: unknown): unknown {
@@ -313,6 +350,7 @@ function normalizeDefinition(raw: unknown): unknown {
     });
     delete d.stadiumRule;
   }
+  normalizePassiveScript(d);
   prependModifiers(d, added);
   if (Array.isArray(d.attacks)) d.attacks = d.attacks.map(normalizeAttack);
   if (Array.isArray(d.grantedAttacks)) d.grantedAttacks = d.grantedAttacks.map(normalizeAttack);
@@ -329,7 +367,9 @@ export function normalizePackageV2ToV3(raw: JsonRecord): JsonRecord {
         entry && typeof entry === "object" && !Array.isArray(entry)
           ? {
               ...(entry as JsonRecord),
-              definition: normalizeDefinition((entry as JsonRecord).definition),
+              definition: normalizeDefinition(
+                normalizeLegacyEffects((entry as JsonRecord).definition),
+              ),
             }
           : entry,
       )

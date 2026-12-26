@@ -18,7 +18,7 @@
         "subtype": "stadium",
         "requires": "none",
         "effect": [],
-        "stadiumRule": "discard_replacing_stadium"
+        "script": "stadium.replace"
       }
     }
   ]

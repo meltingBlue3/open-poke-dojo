@@ -13,7 +13,7 @@ import {
   type MatchResult,
 } from "@open-poke-dojo/engine";
 import type { MatchRow, TerminalInput, matchRepository } from "@open-poke-dojo/database";
-import { DEFAULT_RULES_BEHAVIORS } from "@open-poke-dojo/rules";
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { digest } from "../content.js";
 import { acting } from "./timers.js";
 import { sessionFrom, acceptDelta, acceptTerminal, commandEvidence } from "./engine-session.js";
@@ -213,7 +213,7 @@ export function verify(
       ? (last as TerminalInput)
       : null;
   // Replay the durable log once, independently of state_snapshot and the active provider.
-  const opening = openMatch(config, DEFAULT_RULES_BEHAVIORS);
+  const opening = openMatch(config, DEFAULT_RULE_SCRIPTS);
   check(opening.status === "candidate");
   check(canonical(row.versionManifest) === canonical(opening.context.manifest));
   const session = sessionFrom(opening),

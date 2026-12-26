@@ -50,11 +50,11 @@ const energy = {
 } satisfies CardDefinition;
 const special = { ...energy, ...identity("special"), basic: false } satisfies CardDefinition;
 const choice = {
-  kind: "choose_one",
+  kind: "choose",
   onlyAvailable: true,
   branches: [
     [
-      { kind: "discard_hand_cards", min: 1, max: 3 },
+      { kind: "move_hand", destination: "discard", min: 1, max: 3 },
       { kind: "draw_cards", count: { untilHand: 5 } },
     ],
     [
@@ -82,7 +82,8 @@ const predicate = {
   ],
 } satisfies CardPredicate;
 const inspection = {
-  kind: "inspect_discard_opponent_hand",
+  kind: "inspect_hand",
+  destination: "discard",
   predicate,
   max: 2,
 } satisfies EffectNode;
@@ -224,18 +225,18 @@ test("G20 counts only remaining hand, can discard when deck empty, and excludes 
 });
 test("G20 retains fixed-count discard's all-remaining rule and clips ranged max", () => {
   const { s, tx } = fixture();
-  const fixed = { kind: "discard_hand_cards", count: 5 } satisfies EffectNode;
+  const fixed = { kind: "move_hand", destination: "discard", count: 5 } satisfies EffectNode;
   flowOps.pushFrame(tx, [fixed], [], "M");
   expect(effectPrompt(s)).toMatchObject({ min: 3, max: 3, exact: 3 });
   s.stack.pop();
-  const ranged = { kind: "discard_hand_cards", min: 1, max: 5 } satisfies EffectNode;
+  const ranged = { kind: "move_hand", destination: "discard", min: 1, max: 5 } satisfies EffectNode;
   flowOps.pushFrame(tx, [ranged], [], "M");
   const p = effectPrompt(s)!;
   expect(p).toMatchObject({ min: 1, max: 3 });
   expect(p.exact).toBeUndefined();
   expect(validEffectChoice(p, { kind: "select_cards", cards: [] })).toBe(false);
   const selected = s.players.A.hand[0]!;
-  const execute = getEffectHandler("discard_hand_cards").execute;
+  const execute = getEffectHandler("move_hand").execute;
   execute(
     {
       tx,
@@ -267,7 +268,7 @@ test("G20 retains fixed-count discard's all-remaining rule and clips ranged max"
 test("G20 unsupported availability entry fails closed even for direct engine configs", () => {
   const { s, tx } = fixture();
   const unknown = {
-    kind: "choose_one",
+    kind: "choose",
     onlyAvailable: true,
     branches: [[{ kind: "attach_deck_energy", max: 1 }]],
   } satisfies EffectNode;

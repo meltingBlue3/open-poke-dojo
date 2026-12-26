@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, it } from "vitest";
 import { buildBattleViewEnvelope } from "@open-poke-dojo/protocol";
 import {
@@ -36,7 +37,7 @@ function snipe(effect?: EffectNode[], tera = true) {
       name: "选择",
       damage: 100,
       cost: [],
-      damageTarget: "any_opponent",
+      targets: { zone: "any_opponent" },
       ...(effect ? { a5Effect: effect } : {}),
     },
   ];
@@ -61,9 +62,13 @@ it("selects a public recipient before D1, applies D3 and D4 only to the Active a
   ).toEqual(currentPrompt(p));
   expect(currentPrompt(p).options).toHaveLength(3);
   expect(p.events.some((e) => e.type === "damage")).toBe(false);
-  expect(advanceMatch(p, command(p, "A", { kind: "select_target", target: "B-0-0" })).status).toBe(
-    "rejected",
-  );
+  expect(
+    advanceMatch(
+      p,
+      command(p, "A", { kind: "select_target", target: "B-0-0" }),
+      DEFAULT_RULE_SCRIPTS,
+    ).status,
+  ).toBe("rejected");
   const front = cold(hit(p, 0));
   expect(active(front, "B").damageCounters).toBe(17);
   const bench = cold(hit(p, 1));
@@ -80,7 +85,7 @@ it("selects a public recipient before D1, applies D3 and D4 only to the Active a
     { role: "spectator" },
     { role: "public_replay" },
   ] as const) {
-    const v = readMatch(bench, observer);
+    const v = readMatch(bench, observer, DEFAULT_RULE_SCRIPTS);
     if (!("events" in v)) throw Error("unexpected verifier");
     const env = buildBattleViewEnvelope(bench, observer, "online_matchmaking", () => "unused");
     expect(env.recentEvents).toEqual(v.events);
@@ -105,7 +110,11 @@ it("Tera on the Bench prevents damage at D6 but can still receive A5 counters", 
   expect(a5.attackDamaged).toEqual([]);
   expect(a5.events.some((e) => e.type === "effectBlocked" && e.count === 10)).toBe(true);
   expect(
-    advanceMatch(a5, command(a5, "A", { kind: "allocate_counters", allocations: [2, 1] })).status,
+    advanceMatch(
+      a5,
+      command(a5, "A", { kind: "allocate_counters", allocations: [2, 1] }),
+      DEFAULT_RULE_SCRIPTS,
+    ).status,
   ).toBe("rejected");
   const k = cold(answer(a5, { kind: "allocate_counters", allocations: [0, 6] }));
   expect(k.events.find((e) => e.type === "attackDamageRecipients")).toMatchObject({ targets: [] });
@@ -119,7 +128,7 @@ it("benches only matching Basic forms in the discard, limited by open places and
       [31030, 9100, 9100, 9100, 209, 209, 209],
       [9100],
       [],
-      [{ kind: "discard_hand" }],
+      [{ kind: "move_hand", destination: "discard", count: "all" }],
     );
     c.decks.A[13] = 30016;
     const user = lookup(c.content, 31030);
@@ -153,6 +162,7 @@ it("benches only matching Basic forms in the discard, limited by open places and
     advanceMatch(
       mid,
       command(mid, "A", { kind: "select_cards", cards: [p.candidates![0]!.searchRef] }),
+      DEFAULT_RULE_SCRIPTS,
     ).status,
   ).toBe("rejected");
   const done = cold(
@@ -176,7 +186,7 @@ function spread(move: Partial<AttackSlotDefinition>, bench = 2, guard = false) {
   rival.resistance = null;
   rival.hp = 300;
   const abilities = [
-    { id: "guard" as AbilitySlotId, name: "保护", rule: "protect_bench_damage" as const },
+    { id: "guard" as AbilitySlotId, name: "保护", script: "protect_bench_damage" as const },
   ];
   if (guard) rival.abilities = abilities;
   ally.abilities = abilities;
@@ -193,7 +203,7 @@ function spread(move: Partial<AttackSlotDefinition>, bench = 2, guard = false) {
   );
 }
 it("chooses distinct recipients before dealing simultaneous attack damage, with Bench protection only against the opponent", () => {
-  const move = { damageTarget: "any_opponent" as const, targetCount: 2 };
+  const move = { targets: { zone: "any_opponent" as const, count: 2 } };
   const mid = cold(hit(spread(move), 0));
   expect(mid.window).toBe("A4");
   expect(mid.events.some((e) => e.type === "damage")).toBe(false);
@@ -205,6 +215,7 @@ it("chooses distinct recipients before dealing simultaneous attack damage, with 
         kind: "select_target",
         target: "A-" + currentPrompt(mid).generation + "-0",
       }),
+      DEFAULT_RULE_SCRIPTS,
     ).status,
   ).toBe("rejected");
   const done = cold(hit(mid, 1));
@@ -213,15 +224,17 @@ it("chooses distinct recipients before dealing simultaneous attack damage, with 
   const protectedSide = cold(hit(hit(spread(move, 2, true), 0), 0));
   expect(active(protectedSide, "B").damageCounters).toBe(18);
   expect(protectedSide.players.B.bench[0]!.damageCounters).toBe(0);
-  const self = cold(spread({ selfBenchDamage: 20 }, 1, true));
+  const self = cold(spread({ recoil: { bench: 20 } }, 1, true));
   expect(self.players.A.bench.map((e) => e.damageCounters)).toEqual([2, 2]);
 });
 it("discards the top five only once to count Energy cards, then hits up to two opposing Benched Pokémon", () => {
   const move = {
     damage: 0,
-    damageTarget: "opponent_bench" as const,
-    targetCount: 2,
-    discardTopDamage: { count: 5, perEnergy: 50 },
+    targets: { zone: "opponent_bench" as const, count: 2 },
+    preDamageEffect: [
+      { kind: "behavior" as const, id: "resource.discard_top", params: { count: 5 } },
+    ],
+    preDamageCount: { step: 0, per: 50 },
   };
   const mid = cold(spread(move, 3));
   expect(mid.players.A.discard.map((id) => mid.instances[id]!.printId)).toEqual([
@@ -248,7 +261,7 @@ it("drops two Energy units at A5, allowing one double unit card or two singles b
       name: "弃能",
       damage: 20,
       cost: [3, 3, 11],
-      a5Effect: [{ kind: "discard_energy_units", count: 2 }],
+      a5Effect: [{ kind: "discard_attached_energy", target: "active", count: 2 }],
     },
   ];
   const ready = attach(cycle(attach(cycle(attach(opening(c), 30001)), 3)), 3);
@@ -265,9 +278,10 @@ it("drops two Energy units at A5, allowing one double unit card or two singles b
   });
   const [double, x, y] = p.options.map(String);
   for (const cards of [[x!], [double!, x!], [x!, x!]])
-    expect(advanceMatch(mid, command(mid, "A", { kind: "select_cards", cards })).status).toBe(
-      "rejected",
-    );
+    expect(
+      advanceMatch(mid, command(mid, "A", { kind: "select_cards", cards }), DEFAULT_RULE_SCRIPTS)
+        .status,
+    ).toBe("rejected");
   expect(active(cold(answer(mid, { kind: "select_cards", cards: [double!] }))).attachments).toEqual(
     active(ready).attachments.slice(1),
   );
@@ -322,7 +336,7 @@ it("moves at most two counters from each friendly host onto one target, removing
         name: "转放",
         damage: 0,
         cost: [],
-        a5Effect: [{ kind: "move_counters_from_each", max: 2 }],
+        a5Effect: [{ kind: "move_counters", from: "each", max: 2 }],
       },
     ];
     rival.protections = { preventAttackEffects: prevent };
@@ -358,7 +372,13 @@ it("locks just one opposing attack until that player's turn ends, clearing earli
     throw Error("forms");
   item.effect = [{ kind: "switch_active", side: "self", target: "active" }];
   user.attacks = [
-    { id: "seal", name: "封锁", damage: 10, cost: [], a5Effect: [{ kind: "lock_attack" }] },
+    {
+      id: "seal",
+      name: "封锁",
+      damage: 10,
+      cost: [],
+      a5Effect: [{ kind: "behavior", id: "lock.attack" }],
+    },
   ];
   basic.attacks = evo.attacks = [
     { id: "left", name: "左", damage: 10, cost: [] },

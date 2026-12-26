@@ -1,3 +1,5 @@
+import { rulesPosition } from "@open-poke-dojo/rules";
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import {
   advanceMatch,
@@ -47,6 +49,7 @@ function rejectTarget(s: MatchState, slot: number) {
         type: "decision",
         decision: { kind: "select_target", target: ref },
       }),
+      DEFAULT_RULE_SCRIPTS,
     ).status,
   ).toBe("rejected");
 }
@@ -109,7 +112,7 @@ test("Power Tablets stack only for own Fusion Strike attackers and the opposing 
   });
   s = play(play(s, tablet), tablet);
   const delta = (source = active(s), victim = active(s, "B")) =>
-    queryAttackDamageModifiers(s, source, victim).attacker;
+    queryAttackDamageModifiers(rulesPosition(s), source, victim).attacker;
   expect(delta()).toBe(60);
   expect(delta(s.players.A.bench[0]!, active(s, "B"))).toBe(0);
   expect(delta(active(s), s.players.B.bench[0]!)).toBe(0);
@@ -126,7 +129,7 @@ test("Fusion Energy is one flexible unit and is attachable only to a Fusion Stri
   );
   expect(hosts).toEqual([0, 1]);
   const attached = resume(attach(s, fusion));
-  const units = energyUnits(attached, active(attached));
+  const units = energyUnits(rulesPosition(attached), active(attached));
   expect(units).toEqual([[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]]);
   expect(matchEnergy([5], units)).not.toBeNull();
   expect(matchEnergy([5, 11], units)).toBeNull();
@@ -161,8 +164,13 @@ test("Elesa searches privately and distributes no more than two Fusion Energies 
   reject(a, p.options.map(String));
   reject(a, [candidate(a, psychic)]);
   for (const observer of outside) {
-    expect(readMatch(a, observer)).toEqual(readMatch(b, observer));
-    expect(readMatch(a, observer)).toMatchObject({ prompt: null, promptMeta: null });
+    expect(readMatch(a, observer, DEFAULT_RULE_SCRIPTS)).toEqual(
+      readMatch(b, observer, DEFAULT_RULE_SCRIPTS),
+    );
+    expect(readMatch(a, observer, DEFAULT_RULE_SCRIPTS)).toMatchObject({
+      prompt: null,
+      promptMeta: null,
+    });
   }
   let s = resume(select(a, fusion, fusion));
   rejectTarget(s, 2);

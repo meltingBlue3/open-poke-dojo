@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect } from "vitest";
 import type { LoadedPackage } from "@open-poke-dojo/cards";
 import {
@@ -40,10 +41,15 @@ export function starter(
       tape?: (boolean | number[])[];
     } = {},
   ) {
-    const frozen = materialize(content, rules, {
-      A: deck(A, tail, filler),
-      B: deck(B, [], filler),
-    });
+    const frozen = materialize(
+      content,
+      rules,
+      {
+        A: deck(A, tail, filler),
+        B: deck(B, [], filler),
+      },
+      DEFAULT_RULE_SCRIPTS,
+    );
     if (!frozen) throw Error("Illegal fixture deck");
     return open(
       {
@@ -62,10 +68,10 @@ export function starter(
 }
 
 export function resume(s: S) {
-  expect(checkInvariants(s)).toEqual([]);
-  const restored = restoreMatch(JSON.parse(JSON.stringify(s)), s.config);
+  expect(checkInvariants(s, DEFAULT_RULE_SCRIPTS)).toEqual([]);
+  const restored = restoreMatch(JSON.parse(JSON.stringify(s)), s.config, DEFAULT_RULE_SCRIPTS);
   if (restored.status !== "restored") throw Error(restored.status);
-  expect(replayMatch(s.config, s.inputs, s).status).toBe("verified");
+  expect(replayMatch(s.config, s.inputs, s, DEFAULT_RULE_SCRIPTS).status).toBe("verified");
   return restored.state;
 }
 
@@ -74,7 +80,7 @@ export const cycle = (s: S) => pass(pass(s));
 export const attach = (s: S, id: number, target = 0) =>
   act(s, { kind: "attach", card: hand(s, s.current, id), target });
 export const can = (s: S, id: number) =>
-  legalActions(s, s.current).some(
+  legalActions(s, s.current, DEFAULT_RULE_SCRIPTS).some(
     (a) => a.kind === "trainer" && a.cards.includes(hand(s, s.current, id)),
   );
 export const play = (s: S, id: number) =>
@@ -82,7 +88,7 @@ export const play = (s: S, id: number) =>
 export const prints = (s: S, cards: string[]) => cards.map((c) => s.instances[c]!.printId);
 
 export function prompt(s: S, seat: SeatId = s.current) {
-  const v = readMatch(s, { role: "player", seat });
+  const v = readMatch(s, { role: "player", seat }, DEFAULT_RULE_SCRIPTS);
   if (!("prompt" in v) || !v.prompt) throw Error("no choice for " + seat);
   return v.prompt;
 }
@@ -107,7 +113,10 @@ export function reject(s: S, cards: string[]) {
     type: "decision",
     decision: { kind: "select_cards", cards },
   });
-  expect(advanceMatch(s, invalid)).toMatchObject({ status: "rejected", events: [] });
+  expect(advanceMatch(s, invalid, DEFAULT_RULE_SCRIPTS)).toMatchObject({
+    status: "rejected",
+    events: [],
+  });
 }
 export function target(s: S, index: number) {
   return answer(s, s.current, { kind: "select_target", target: String(prompt(s).options[index]) });
@@ -119,7 +128,7 @@ export const outside = [
 ] as const;
 
 export const active = (s: S, seat: SeatId = "A") => s.players[seat].active!;
-export const actions = (s: S) => legalActions(s, s.current);
+export const actions = (s: S) => legalActions(s, s.current, DEFAULT_RULE_SCRIPTS);
 export const attack = (s: S, attack: string) => act(s, { kind: "attack", attack });
 export const moves = (s: S) =>
   actions(s)

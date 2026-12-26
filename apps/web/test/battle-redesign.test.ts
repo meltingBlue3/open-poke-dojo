@@ -46,16 +46,16 @@ import {
   buildEntityZoomCollection,
   canPeekBoard,
   canSatisfyEnergyCost,
-  countDiscardBasicPsychic,
+  countScriptChoices,
   describeBoardPromptTitle,
-  findEmbraceSourceSlots,
+  actionSourceSlots,
   getAbilityReadySlots,
   getAttackDisabledReason,
   getPlayableHandRefs,
   getTurnQuotaItems,
   getValidFieldTargetsForHand,
   isBoardDirectPrompt,
-  shouldExitEmbraceMode,
+  shouldExitCardActionMode,
   slotHasContextActions,
 } from "../src/components/battle/battleTypes";
 import { extractIncrementalBattleFx } from "../src/hooks/useBattleEventFx";
@@ -235,16 +235,17 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
       ],
       discard: [21850, 16129, 21851, 21958], // 2 basic psychic + 1 dark + 1 luminous
     };
-    const embraceLegal: Action[] = [
-      { kind: "embrace", index: 0, target: 0 },
-      { kind: "embrace", index: 1, target: 0 },
-      { kind: "embrace", index: 0, target: 1 },
-      { kind: "embrace", index: 1, target: 1 },
+    const embraceLegal: Extract<Action, { kind: "card_action" }>[] = [
+      { kind: "card_action", sourceRef: "board-A-4-1", scriptId: "ability-test", targets: [0, 0] },
+      { kind: "card_action", sourceRef: "board-A-4-1", scriptId: "ability-test", targets: [0, 1] },
+      { kind: "card_action", sourceRef: "board-A-4-1", scriptId: "ability-test", targets: [1, 0] },
+      { kind: "card_action", sourceRef: "board-A-4-1", scriptId: "ability-test", targets: [1, 1] },
     ];
 
-    expect(findEmbraceSourceSlots(mockSelfPlayer, pool.catalog)).toEqual([1]);
-    expect(countDiscardBasicPsychic(mockSelfPlayer, pool.catalog)).toBe(2);
-    const ready = getAbilityReadySlots(embraceLegal, mockSelfPlayer, pool.catalog);
+    expect(slotHasContextActions(1, false, mockSelfPlayer, embraceLegal)).toBe(true);
+    expect(actionSourceSlots(embraceLegal)).toEqual([1]);
+    expect(countScriptChoices(embraceLegal)).toBe(2);
+    const ready = getAbilityReadySlots(embraceLegal);
     expect(ready.has(1)).toBe(true); // 沙奈朵ex glows!
     expect(ready.has(0)).toBe(false); // 飘飘球 does NOT get ability trigger!
   });
@@ -675,16 +676,16 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
   });
 
   test("D1-1: embrace mode survives commandPending true -> false roundtrip and exits only when idle with 0 actions or prompt", () => {
-    const embraceMode = { kind: "embrace" as const, sourceSlot: 1 };
+    const embraceMode = { kind: "card_action" as const, scriptId: "ability-test", sourceSlot: 1 };
     // During commandPending=true, legalActions temporarily drops to [] -> must NOT exit embrace mode
-    expect(shouldExitEmbraceMode(embraceMode, true, 0, false)).toBe(false);
-    expect(shouldExitEmbraceMode(embraceMode, true, 0, true)).toBe(false);
+    expect(shouldExitCardActionMode(embraceMode, true, 0, false)).toBe(false);
+    expect(shouldExitCardActionMode(embraceMode, true, 0, true)).toBe(false);
     // After commandPending returns false with remaining embrace actions -> stay in embrace mode
-    expect(shouldExitEmbraceMode(embraceMode, false, 2, false)).toBe(false);
+    expect(shouldExitCardActionMode(embraceMode, false, 2, false)).toBe(false);
     // Once commandPending is false and no embrace actions remain (or a prompt opened) -> exit cleanly
-    expect(shouldExitEmbraceMode(embraceMode, false, 0, false)).toBe(true);
-    expect(shouldExitEmbraceMode(embraceMode, false, 2, true)).toBe(true);
-    expect(shouldExitEmbraceMode({ kind: "idle" }, false, 0, false)).toBe(false);
+    expect(shouldExitCardActionMode(embraceMode, false, 0, false)).toBe(true);
+    expect(shouldExitCardActionMode(embraceMode, false, 2, true)).toBe(true);
+    expect(shouldExitCardActionMode({ kind: "idle" }, false, 0, false)).toBe(false);
   });
 
   test("D1-2 & D1-3: opponent Active (slot 0) allocation maps via owner:slot and Mobile renders tap-card pill + independent minus button", () => {
@@ -899,16 +900,12 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
       ...env.view.players.A,
       bench: [env.view.players.A.active!],
     };
-    expect(slotHasContextActions(0, false, selfPlayerWithBench, [], pool.catalog)).toBe(true);
-    expect(slotHasContextActions(1, false, selfPlayerWithBench, [], pool.catalog)).toBe(false);
+    expect(slotHasContextActions(0, false, selfPlayerWithBench, [])).toBe(true);
+    expect(slotHasContextActions(1, false, selfPlayerWithBench, [])).toBe(false);
     expect(
-      slotHasContextActions(
-        1,
-        false,
-        selfPlayerWithBench,
-        [{ kind: "ability", target: 1, slot: "F0001" }],
-        pool.catalog,
-      ),
+      slotHasContextActions(1, false, selfPlayerWithBench, [
+        { kind: "ability", target: 1, slot: "F0001" },
+      ]),
     ).toBe(true);
   });
 
@@ -978,8 +975,8 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
         activePrompt: null,
         retreatAnalysis: analyzeRetreatState([], mismatchedEntity, []),
         retreatActions: [],
-        embraceActions: [],
-        discardPsychicCount: 0,
+        scriptActions: [],
+        scriptChoiceCount: 0,
         validHandTargetCount: 0,
         allocations: [],
         evolveBenchSelected: [],
@@ -1137,8 +1134,8 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
         activePrompt: null,
         retreatAnalysis: analyzeRetreatState([], activeBase, []),
         retreatActions: [],
-        embraceActions: [],
-        discardPsychicCount: 0,
+        scriptActions: [],
+        scriptChoiceCount: 0,
         validHandTargetCount: 0,
         allocations: [],
         evolveBenchSelected: [],
@@ -2128,8 +2125,8 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
         activePrompt: null,
         retreatAnalysis,
         retreatActions,
-        embraceActions: [],
-        discardPsychicCount: 0,
+        scriptActions: [],
+        scriptChoiceCount: 0,
         validHandTargetCount: 0,
         allocations: [],
         evolveBenchSelected: [],

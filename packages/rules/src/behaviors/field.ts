@@ -1,127 +1,88 @@
 import {
   attachmentUnits,
   board,
+  Energy,
   other,
-  queryEffectiveEnergyUnits,
-  type BehaviorState,
-  type CardBehavior,
+  type ScriptState,
+  type CardScript,
   type InPlayEntityRecord,
   type ResolutionFrame,
-  type SeatId,
+  type AttachmentRecord,
 } from "@open-poke-dojo/engine";
 
-function providesPsychic(s: BehaviorState, host: InPlayEntityRecord) {
-  return queryEffectiveEnergyUnits(s, host).some((unit) => unit.includes(5));
+function psychic(s: ScriptState, host: InPlayEntityRecord) {
+  return (attachment: AttachmentRecord) =>
+    attachmentUnits(s, host, attachment).some((unit) => unit.includes(Energy.Psychic));
 }
-
-function psychicAttachments(s: BehaviorState, host: InPlayEntityRecord) {
-  return host.attachments.flatMap((a, index) =>
-    attachmentUnits(s, host, a).some((unit) => unit.includes(5)) ? [{ index, card: a.card }] : [],
-  );
+function hasPsychic(s: ScriptState, host: InPlayEntityRecord) {
+  return host.attachments.some(psychic(s, host));
 }
-
 function storedHost(
-  s: BehaviorState,
+  s: ScriptState,
   frame: Readonly<ResolutionFrame>,
   data: Record<string, unknown>,
 ) {
   return board(s.players[frame.controller]).find((host) => host.id === data.hostId);
 }
-
-function hostAt(s: BehaviorState, seat: SeatId, ref: string) {
-  return board(s.players[seat])[Number(ref.split("-").at(-1))]!;
-}
-
-export const healDiscardPsychicEnergy: CardBehavior = {
+export const healDiscardPsychicEnergy: CardScript = {
   id: "rules.heal-discard-psychic-energy",
   canExecuteEffect(s, seat) {
-    return board(s.players[seat]).some((host) => providesPsychic(s, host));
+    return board(s.players[seat]).some((host) => hasPsychic(s, host));
   },
-  effectPrompt({ s, seat, actor, generation, base, frame }) {
+  effectPrompt({ s, seat, prompt, frame }) {
     const state = frame.stepState;
-    if (state?.kind === "behavior") {
-      const host = storedHost(s, frame, state.data);
-      if (!host) throw Error("missing persisted psychic-energy host");
-      const slot = board(s.players[seat]).findIndex((e) => e.id === host.id);
-      const candidates = psychicAttachments(s, host).map(({ card, index }) => ({
-        searchRef: ["attached", seat, generation, slot, index].join("-"),
-        print: s.instances[card]!.printId,
-        owner: seat,
-        host: slot,
-      }));
-      return {
-        ...base,
-        kind: "select_cards",
-        zone: "attachment",
-        filterDesc: "discard_attached_energy",
-        reason: "discard_attached_energy",
-        min: 1,
-        exact: 1,
-        options: candidates.map((card) => card.searchRef),
-        candidates,
-      };
-    }
-    const options = board(s.players[seat]).flatMap((host, slot) =>
-      providesPsychic(s, host) ? [[actor, generation, slot].join("-")] : [],
-    );
-    return options.length
-      ? { ...base, kind: "select_target", targetSeat: seat, reason: "heal_discard_energy", options }
-      : null;
-  },
-  effectExecute({ s, seat, m, answer, frame, result, prompt }) {
-    if (!prompt) {
-      m.complete(result(0));
-      return;
-    }
-    if (answer?.kind === "select_target") {
-      const host = hostAt(s, seat, answer.target);
-      m.healEntity(seat, host.id, 80);
-      const attachments = psychicAttachments(s, host);
-      if (attachments.length === 1) {
-        m.detachAttachment(seat, host.id, attachments[0]!.index);
-        m.complete(result(1, { selectedTargets: [host.id] }));
-      } else m.setStepState({ hostId: host.id });
-      return;
-    }
-    const state = frame.stepState;
-    if (answer?.kind !== "select_cards" || state?.kind !== "behavior")
-      throw Error("psychic attachment selection required");
+    if (state?.kind !== "behavior")
+      return prompt.selectEntities({
+        seat,
+        reason: "heal_discard_energy",
+        filter: (host) => hasPsychic(s, host),
+      });
     const host = storedHost(s, frame, state.data);
     if (!host) throw Error("missing persisted psychic-energy host");
-    const choice = Number(answer.cards[0]!.split("-").at(-1));
-    m.detachAttachment(seat, host.id, choice);
-    m.complete(result(1, { selectedTargets: [host.id] }));
+    return prompt.selectAttachments({
+      seat,
+      host: host.id,
+      reason: "discard_attached_energy",
+      filter: psychic(s, host),
+    });
+  },
+  effectExecute({ s, seat, ops: { board: field, flow }, answer, result }) {
+    if (!answer) return flow.complete(result(0));
+    if (answer.kind === "entity") {
+      const host = board(s.players[seat]).find((e) => e.id === answer.entity)!;
+      const target = { seat, id: host.id };
+      field.heal(target, 80);
+      const attachments = host.attachments.filter(psychic(s, host));
+      if (attachments.length > 1) return flow.setStepState({ hostId: host.id });
+      field.detach(target, attachments[0]!.card);
+      return flow.complete(result(1, { selectedTargets: [host.id] }));
+    }
+    if (answer.kind !== "attachments") throw Error("psychic attachment selection required");
+    field.detach({ seat, id: answer.host }, answer.cards[0]!);
+    flow.complete(result(1, { selectedTargets: [answer.host] }));
   },
   effectValidateStepState(s, frame, data) {
-    if (Object.keys(data).length !== 1 || typeof data.hostId !== "string") return false;
     const host = storedHost(s, frame, data);
-    return !!host && psychicAttachments(s, host).length >= 2;
+    return (
+      Object.keys(data).length === 1 &&
+      !!host &&
+      host.attachments.filter(psychic(s, host)).length >= 2
+    );
   },
 };
 
-export const shuffleSelfAndOpponentBench: CardBehavior = {
+export const shuffleSelfAndOpponentBench: CardScript = {
   id: "rules.shuffle-self-and-opponent-bench",
-  effectPrompt({ s, seat, actor, generation, base }) {
-    const rival = other(seat);
-    const player = s.players[rival];
-    const options = player.bench.map((_, slot) =>
-      [actor, generation, slot + Number(!!player.active)].join("-"),
-    );
-    return options.length && s.players[seat].active
-      ? { ...base, kind: "select_target", targetSeat: rival, reason: "shuffle_pokemon", options }
+  effectPrompt({ s, seat, prompt }) {
+    return s.players[seat].active
+      ? prompt.selectEntities({ seat: other(seat), zone: "bench", reason: "shuffle_pokemon" })
       : null;
   },
-  effectExecute({ s, seat, m, answer, result, prompt }) {
+  effectExecute({ s, seat, ops, answer, result }) {
     const active = s.players[seat].active;
-    if (!prompt || !active) {
-      m.complete(result(0));
-      return;
-    }
-    if (answer?.kind !== "select_target") throw Error("opponent bench selection required");
-    const rival = other(seat);
-    const bench = hostAt(s, rival, answer.target);
-    m.removeEntity(seat, active.id, "deck");
-    const { blocked } = m.removeEntity(rival, bench.id, "deck");
-    m.complete(result(blocked ? 1 : 2, { blocked }));
+    if (!active || answer?.kind !== "entity") return ops.flow.complete(result(0));
+    ops.board.leavePlay({ seat, id: active.id }, "deck");
+    const { blocked } = ops.board.leavePlay({ seat: other(seat), id: answer.entity }, "deck");
+    ops.flow.complete(result(blocked ? 1 : 2, { blocked }));
   },
 };

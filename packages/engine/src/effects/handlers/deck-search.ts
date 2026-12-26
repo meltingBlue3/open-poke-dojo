@@ -1,5 +1,5 @@
-import { flowOps, zonesOps } from "../operations.js";
-import { queryEffectiveBenchLimit } from "../../modifiers/index.js";
+import { flowOps, zonesOps, attachmentOps } from "../operations.js";
+
 import { isHandCost, other, type SeatId } from "../../domain/content.js";
 import type { CardInstanceId } from "../../domain/identity.js";
 import { definition, top } from "../../state/queries.js";
@@ -50,18 +50,20 @@ function revive(
 }
 function payCost(
   { tx, s, frame: f, seat }: EffectExecContext,
-  n: NodeOf<"pay_discard_cost" | "pay_lost_zone_cost">,
+  n: NodeOf<"pay_discard_cost">,
   cards: CardInstanceId[],
 ) {
   const p = s.players[seat];
-  zonesOps.discard(tx, cards, true, n.kind === "pay_lost_zone_cost");
+  zonesOps.discard(tx, cards, true, n.destination === "lost_zone");
   if (
-    f.returnTarget === "M" &&
-    !isHandCost(f.nodes[f.stepIndex + 1]) &&
-    p.hand.includes(f.sourceCards[0]!) &&
-    definition(s, f.sourceCards[0]!).category === "trainer"
+    f.returnTarget !== "M" ||
+    isHandCost(f.nodes[f.stepIndex + 1]) ||
+    !p.hand.includes(f.sourceCards[0]!)
   )
-    flowOps.stageTrainer(tx);
+    return;
+  const kind = definition(s, f.sourceCards[0]!).category;
+  if (kind === "trainer") flowOps.stageTrainer(tx);
+  if (kind === "energy" && f.iterationTarget) attachmentOps.finishHandEnergy(tx);
 }
 function executeSelection(ctx: EffectExecContext, n: SelectionNode) {
   const { tx, s, seat, prompt, answer: d, result } = ctx;
@@ -123,14 +125,6 @@ function executeLook(ctx: EffectExecContext, n: NodeOf<"look_top">) {
 }
 
 export const deckSearchHandlers = Object.freeze([
-  defineHandler("capture_search", {
-    execute({ tx, s, seat, result, child }) {
-      const p = s.players[seat];
-      if (p.bench.length < queryEffectiveBenchLimit(s, seat) && p.deck.length)
-        child([{ kind: "search_deck", max: 1, filter: "bench_basic" }, { kind: "shuffle_deck" }]);
-      else flowOps.complete(tx, result(0));
-    },
-  }),
   defineHandler("look_top", {
     prompt: (ctx, n) => (n.reorder ? reorderPrompt(ctx, n) : selectionPrompt(ctx, n)),
     execute: executeLook,
@@ -140,5 +134,4 @@ export const deckSearchHandlers = Object.freeze([
   defineHandler("recover_discard", { prompt: selectionPrompt, execute: executeSelection }),
   defineHandler("select_cards", { prompt: selectionPrompt, execute: executeSelection }),
   defineHandler("pay_discard_cost", { prompt: selectionPrompt, execute: executeSelection }),
-  defineHandler("pay_lost_zone_cost", { prompt: selectionPrompt, execute: executeSelection }),
 ] as const);

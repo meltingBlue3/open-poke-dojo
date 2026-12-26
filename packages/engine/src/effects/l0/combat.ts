@@ -1,13 +1,16 @@
+import { responseNodes } from "../../damage/responses.js";
+import type { DamageResponse } from "../../resolution/progress.js";
+import { collectActiveScripts } from "../../behaviors/active.js";
+import { readView } from "../../behaviors/view.js";
 import { canAffectTarget } from "../../modifiers/protection.js";
 import { checkTarget, recordBlocked } from "./protection.js";
-import { other, type SeatId, isBasic } from "../../domain/content.js";
+import { other, type SeatId } from "../../domain/content.js";
 import type { CardInstanceId } from "../../domain/identity.js";
 import type { Position, InPlayEntityRecord } from "../../state/model.js";
 import { definition, board, top, pokemon, remainingHP } from "../../state/queries.js";
 import { Unresolved } from "../../modifiers/rules.js";
 import {
   ownerOf,
-  suppressed,
   effectiveTools,
   queryEffectiveMaxHP,
   values as modifierValues,
@@ -22,12 +25,7 @@ import { bind } from "./attachments.js";
 import { takeForPlay } from "./movement.js";
 import { draw } from "./zones.js";
 
-function recordAttackPrizeBonus(
-  s: Position,
-  e: InPlayEntityRecord,
-  bonusPrize: number,
-  basicOnly: boolean,
-) {
+function recordAttackPrizeBonus(s: Position, e: InPlayEntityRecord, bonusPrize: number) {
   const extra = modifierValues(
     s,
     s.current,
@@ -36,7 +34,7 @@ function recordAttackPrizeBonus(
     undefined,
     e,
   ).reduce((sum, n) => sum + n, 0);
-  const count = extra + (!basicOnly || isBasic(pokemon(s, e)) ? bonusPrize : 0);
+  const count = extra + bonusPrize;
   if (count) (s.progress.attackPrizeBonus ??= []).push({ target: e.id, count });
 }
 
@@ -65,7 +63,6 @@ export function damage(
   trace: DamageCalculationTrace,
   e: InPlayEntityRecord,
   bonusPrize = 0,
-  basicOnly = true,
 ) {
   const opponent = seat !== tx.s.current;
   const full = e.damageCounters === 0,
@@ -73,7 +70,7 @@ export function damage(
   const hit = opponent && trace.D6 > 0;
   if (hit) {
     const progress = tx.s.progress;
-    if (lethal) recordAttackPrizeBonus(tx.s, e, bonusPrize, basicOnly);
+    if (lethal) recordAttackPrizeBonus(tx.s, e, bonusPrize);
     if (progress.hit) (progress.earlierHits ??= []).push(progress.hit);
     progress.hit = { target: e.id, full, lethal, damage: trace.D6 };
   }
@@ -98,7 +95,7 @@ export function damage(
     lethal,
     maxHP: queryEffectiveMaxHP(tx.s, e),
     trace,
-    ...(responses.length ? { responseTools: responses } : {}),
+    ...(responses.length ? { responses } : {}),
     ...witness,
     remaining: remainingHP(tx.s, e),
   });
@@ -106,12 +103,24 @@ export function damage(
 
 function reserveDamageResponses(tx: EngineTx, seat: SeatId, damage: number, e: InPlayEntityRecord) {
   const s = tx.s;
-  if (seat === s.current || damage <= 0 || e !== s.players[seat].active) return [];
-  const responses = queryDamageResponseCards(s, e);
-  if (responses.length)
-    (s.progress.damageResponses ??= []).push(
-      ...responses.filter((card) => !s.progress.damageResponses?.includes(card)),
-    );
+  if (seat === s.current || damage <= 0) return [];
+  const responses: DamageResponse[] =
+    e === s.players[seat].active ? queryDamageResponseCards(s, e).map((card) => ({ card })) : [];
+  for (const { script, source } of collectActiveScripts(s, "didTakeAttackDamage")) {
+    if (
+      source.seat !== seat ||
+      !script.didTakeAttackDamage!(readView({ ...source, target: e, damage }))
+    )
+      continue;
+    if (!script.effectExecute)
+      throw new Unresolved("missing damage response executor", [script.id]);
+    responses.push({ card: source.card, script: script.id });
+  }
+  for (const response of responses) {
+    const queue = (s.progress.damageResponses ??= []);
+    if (!queue.some((x) => x.card === response.card && x.script === response.script))
+      queue.push(response);
+  }
   return responses;
 }
 
@@ -122,13 +131,13 @@ export function orderDamageResponses(tx: EngineTx, order: number[]) {
 
 export function nextDamageResponse(tx: EngineTx) {
   const s = tx.s;
-  const card = s.progress.damageResponses?.shift();
+  const response = s.progress.damageResponses?.shift();
   if (!s.progress.damageResponses?.length) delete s.progress.damageResponses;
-  if (!card) return false;
-  const d = definition(s, card);
+  if (!response) return false;
+  const { card } = response;
   pushFrame(
     tx,
-    d.onActiveAttackDamage!,
+    responseNodes(s, response)!,
     [card],
     "A7",
     damageResponseTarget(s, card),
@@ -177,17 +186,36 @@ export function moveCounters(tx: EngineTx, count: number) {
   if (plan?.kind !== "move_counters") throw Error("missing counter transfer");
   const from = board(s.players[f.controller]).find((e) => e.id === plan.from)!;
   const to = board(s.players[seat]).find((e) => e.id === plan.to)!;
+  const { blocked } = transferCounters(tx, from, to, count);
+  delete f.stepState;
+  return { selectedTargets: [from.id, to.id], blocked };
+}
+
+export function transferCounters(
+  tx: EngineTx,
+  from: InPlayEntityRecord,
+  to: InPlayEntityRecord,
+  count: number,
+) {
+  if (from === to || count <= 0 || count > from.damageCounters)
+    throw Error("invalid counter transfer");
+  if (checkTarget(tx, from, {}, count)) return { blocked: true };
   from.damageCounters -= count;
   const blocked = !canAffectTarget(tx, to);
   if (blocked) {
-    emit(tx, { type: "damageCountersRemoved", seat: f.controller, source: from.id, count });
+    emit(tx, { type: "damageCountersRemoved", seat: ownerOf(tx.s, from), source: from.id, count });
     recordBlocked(tx, to, count);
   } else {
     to.damageCounters += count;
-    emit(tx, { type: "damageCountersMoved", seat, source: from.id, target: to.id, count });
+    emit(tx, {
+      type: "damageCountersMoved",
+      seat: ownerOf(tx.s, to),
+      source: from.id,
+      target: to.id,
+      count,
+    });
   }
-  delete f.stepState;
-  return { selectedTargets: [from.id, to.id], blocked };
+  return { blocked };
 }
 
 export function moveCountersFromEach(tx: EngineTx, target: InPlayEntityRecord, max: number) {
@@ -277,32 +305,13 @@ export function condition(tx: EngineTx, seat: SeatId, spec: ConditionSpec) {
   );
 }
 
-export function clearPoison(tx: EngineTx) {
-  tx.s.players[effectSeat(tx)].active!.conditions.poison = null;
-}
-
-export function markOpponentKnockout(tx: EngineTx) {
-  const s = tx.s,
-    seat = other(effectSeat(tx)),
-    e = s.players[seat].active!;
+export function markKnockout(tx: EngineTx, e: InPlayEntityRecord) {
   if (checkTarget(tx, e)) return false;
   e.pendingKnockout = true;
   return true;
 }
-
-export function markSourceKnockout(tx: EngineTx, card: CardInstanceId) {
-  const e = board(tx.s.players[effectSeat(tx)]).find(
-    (host) => top(host) === card || host.attachments.some((a) => a.card === card),
-  );
-  if (!e) throw new Unresolved("knockout source left play");
-  e.pendingKnockout = true;
-}
-
-export function knockout(tx: EngineTx, seat: SeatId, index?: number) {
-  const s = tx.s,
-    p = s.players[seat],
-    e = index === undefined ? p.active! : p.bench[index]!;
-  const prizes = modifierValues(s, seat, "zero_prize", e).length
+function prizeValue(s: Position, seat: SeatId, e: InPlayEntityRecord) {
+  return modifierValues(s, seat, "zero_prize", e).length
     ? 0
     : Math.max(
         0,
@@ -313,23 +322,39 @@ export function knockout(tx: EngineTx, seat: SeatId, index?: number) {
             .filter((bonus) => bonus.target === e.id)
             .reduce((sum, bonus) => sum + bonus.count, 0),
       );
-  // Resolve the draw before discard replacements and before Prize selection.
-  // Only a lethal hit in the current attack qualifies, never counters,
-  // conditions, a lost HP bonus or a direct knockout effect.
-  const byAttackDamage =
+}
+
+// A lost HP bonus, a direct knockout or counters after damage do not qualify.
+function wasLethalAttack(s: Position, e: InPlayEntityRecord) {
+  const strike = s.progress.strike;
+  return (
     s.checkpointOrigin === "attack" &&
-    s.progress.strike?.turn === s.turn &&
-    s.progress.strike.lethal.includes(e.id) &&
-    remainingHP(s, e) <= 0;
-  if (
-    byAttackDamage &&
-    seat !== s.current &&
-    !suppressed(s, e) &&
-    e.attachments.some(
-      (a) => a.role === "special_energy" && definition(s, a.card).energyProfile?.text === "gift",
-    )
-  ) {
-    draw(tx, seat, "effect", Math.min(p.deck.length, Math.max(0, 7 - p.hand.length)));
+    strike?.turn === s.turn &&
+    strike.lethal.includes(e.id) &&
+    remainingHP(s, e) <= 0
+  );
+}
+
+export function knockout(tx: EngineTx, seat: SeatId, index?: number) {
+  const s = tx.s,
+    p = s.players[seat],
+    e = index === undefined ? p.active! : p.bench[index]!;
+  let prizes = prizeValue(s, seat, e);
+  const byAttackDamage = wasLethalAttack(s, e);
+  const context = { victim: seat, target: e, byAttackDamage };
+  let delta = 0;
+  for (const { source, script } of collectActiveScripts(s, "wouldKnockOut")) {
+    delta += script.wouldKnockOut!(readView({ ...source, ...context }))?.prizeDelta ?? 0;
+  }
+  if (!Number.isSafeInteger(delta) || delta > 60 || delta < -60)
+    throw new Unresolved("invalid prize count");
+  if (prizes) prizes = Math.max(0, prizes + delta);
+  for (const { source, script } of collectActiveScripts(s, "didKnockOut")) {
+    const reward = script.didKnockOut!(readView({ ...source, ...context }));
+    if (!reward) continue;
+    const count = Math.min(s.players[source.seat].deck.length, reward.draw);
+    if (!Number.isSafeInteger(count) || count < 0) throw new Unresolved("invalid knockout draw");
+    if (count) draw(tx, source.seat, "effect", count);
   }
   leavePlay(tx, seat, e, "knockout");
   const knockoutId = s.eventCursor;

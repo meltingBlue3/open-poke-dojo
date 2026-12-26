@@ -1,14 +1,17 @@
-import type { CardInstanceId, EnergyAttributeCode, AttachmentId } from "../../domain/identity.js";
+import { handAttachmentCost } from "../../modifiers/active.js";
+import { getCardScript } from "../../behaviors/registry.js";
+import { readView } from "../../behaviors/view.js";
+import { collectActiveScripts } from "../../behaviors/active.js";
+import type { CardInstanceId, AttachmentId } from "../../domain/identity.js";
 import { clone, type InPlayEntityRecord } from "../../state/model.js";
 import type { EffectNode } from "../../resolution/frame.js";
 import { definition, board, pokemon, handRefs } from "../../state/queries.js";
 import type { Trigger } from "../../triggers/queue.js";
-import { live, suppressed, canAttachEnergy, effectiveTools } from "../../modifiers/index.js";
-import { movableBasicEnergy } from "../../choices/filters.js";
+import { live, suppressed } from "../../modifiers/index.js";
 import { type EngineTx, effectSeat, emit, pushFrame } from "./core.js";
 import { moveCards, takeForPlay } from "./movement.js";
 import { checkTarget } from "./protection.js";
-import { trigger } from "./reactions.js";
+import { drain, trigger } from "./reactions.js";
 
 function hpBonusFilter(d: ReturnType<typeof definition>) {
   const basic = d.hpBonusBasicOnly,
@@ -108,33 +111,32 @@ export function detach(
     moveCards(tx, { seat, from, to: "deck", position: "top", cards: [a.card] });
     emit(tx, { type: "attachmentDeckTop", seat, card: a.card });
   } else {
+    const script = definition(s, a.card).script;
     const qualifies =
-      ["A3", "A4", "A5"].includes(s.window) &&
-      s.progress.strike?.user === e.id &&
-      definition(s, a.card).boomerang &&
-      !suppressed(s, e);
+      script &&
+      !suppressed(s, e) &&
+      getCardScript(script, s.behaviors).didDetach?.(
+        readView({ s, card: a.card, host: e, seat, zone: "attachment" as const }),
+      );
     moveCards(tx, { seat, from, to: lost ? "lost_zone" : "discard", cards: [a.card] });
     if (qualifies && s.players[s.current].discard.includes(a.card)) {
       s.progress.delayed.push({ card: a.card, host: e.id, old: a.id, event });
-      emit(tx, { type: "boomerang", card: a.card, event });
+      emit(tx, { type: "reattachmentScheduled", card: a.card, event });
     }
   }
   tx.s.modifiers = tx.s.modifiers.filter((m) => live(tx.s, m));
 }
 
-// Reserve the hand sources until the discard cost is paid. A capture search
-// follows attachment, and only happens for cards actually played from hand.
+// Reserve hand cards until any additional attachment cost is paid.
 export function handEnergyFrame(tx: EngineTx, cards: CardInstanceId[], host: InPlayEntityRecord) {
   const s = tx.s;
-  const profiles = cards.map((card) => definition(s, card).energyProfile);
-  const cost = profiles.filter((p) => p?.text === "aurora").length;
-  const captures = suppressed(s, host) ? 0 : profiles.filter((p) => p?.text === "capture").length;
-  if (!cost && !captures && !profiles.some((p) => p?.onHandAttach)) return false;
+  const defs = cards.map((card) => definition(s, card));
+  const cost = defs.reduce((sum, d) => sum + handAttachmentCost(s, host, d), 0);
+  if (!cost && !defs.some((d) => d.energyProfile?.onHandAttach)) return false;
   const nodes: EffectNode[] = [];
   if (cost) nodes.push({ kind: "pay_discard_cost", count: cost });
-  nodes.push({ kind: "attach_hand_energy" });
-  for (let i = 0; i < captures; i++) nodes.push({ kind: "capture_search" });
   pushFrame(tx, nodes, cards, "M", host.id);
+  if (!cost) finishHandEnergy(tx);
   return true;
 }
 
@@ -157,7 +159,9 @@ export function finishHandEnergy(tx: EngineTx) {
       members: cards,
     });
   }
-  for (const card of cards) bind(tx, card, host, "hand");
+  // Replacement costs reserve every member of the batch. Reactions see the final attachments.
+  for (const card of cards) bind(tx, card, host, "hand", "batch");
+  drain(tx);
   if (cards.length === 1) emit(tx, { type: "attach", seat: effectSeat(tx), card: cards[0]! });
   if (!suppressed(s, host)) {
     const effects = cards.flatMap((card) => {
@@ -166,7 +170,7 @@ export function finishHandEnergy(tx: EngineTx) {
         ? spec.effect
         : [];
     });
-    f.nodes.splice(f.stepIndex + 1, 0, ...clone(effects));
+    f.nodes.splice(f.costCommitted ? f.stepIndex + 1 : 0, 0, ...clone(effects));
   }
   return cards.length;
 }
@@ -201,11 +205,19 @@ export function attachEffectEnergy(
   tx: EngineTx,
   card: CardInstanceId,
   index: number,
-  zone: "deck" | "hand" | "discard",
+  zone: "deck" | "hand" | "discard" | { prize: number },
 ) {
   const s = tx.s,
-    p = s.players[effectSeat(tx)],
+    seat = effectSeat(tx),
+    p = s.players[seat],
     host = board(p)[index]!;
+  if (typeof zone === "object") {
+    if (p.prizes[zone.prize]?.card !== card || !host) throw Error("invalid prize attachment");
+    emit(tx, { type: "prizeDiscarded", seat, slot: zone.prize, card });
+    takeForPlay(tx, seat, zone, [card]);
+    bind(tx, card, host, "prizes");
+    return;
+  }
   const pos = p[zone].indexOf(card);
   if (pos < 0 || !host)
     throw Error(zone === "deck" ? "selected energy left deck" : "selected Energy left source zone");
@@ -231,59 +243,31 @@ export function removeBoardEnergy(tx: EngineTx, cards: CardInstanceId[], lost: b
     }
 }
 
-export function selectMovingEnergy(tx: EngineTx, card: CardInstanceId) {
-  tx.s.stack.at(-1)!.stepState = { kind: "move_basic_energy", movingEnergy: card };
-}
-
-export function moveBasicEnergy(tx: EngineTx, target: number, attribute?: EnergyAttributeCode) {
+export function transfer(
+  tx: EngineTx,
+  from: InPlayEntityRecord,
+  to: InPlayEntityRecord,
+  card: CardInstanceId,
+) {
   const s = tx.s,
-    f = s.stack.at(-1)!,
-    hosts = board(s.players[f.controller]);
-  const card = f.stepState?.kind === "move_basic_energy" ? f.stepState.movingEnergy : undefined;
-  const choice = movableBasicEnergy(s, f.controller, attribute).find((a) => a.card === card);
-  if (!choice || !hosts[target] || choice.host === target) throw Error("invalid basic energy move");
-  const from = hosts[choice.host]!,
-    to = hosts[target]!;
-  takeForPlay(tx, f.controller, { attachments: from }, [choice.card]);
-  s.modifiers = s.modifiers.filter((x) => x.sourceCardId !== choice.card);
-  bind(tx, choice.card, to, "attachment");
-  delete f.stepState;
-  return { selectedCards: [choice.card], selectedTargets: [from.id, to.id] };
-}
-
-export function transfer(tx: EngineTx) {
-  const s = tx.s,
-    p = s.players[effectSeat(tx)],
-    e = p.active!,
-    b = p.bench[0],
-    i = e.attachments.findIndex((a) => a.role.endsWith("energy"));
-  if (!b || i < 0) return;
-  const a = e.attachments[i]!;
-  takeForPlay(tx, effectSeat(tx), { attachments: e }, [a.card]);
-  s.modifiers = s.modifiers.filter((x) => x.sourceCardId !== a.card);
-  bind(tx, a.card, b, "attachment");
+    seat = effectSeat(tx);
+  if (
+    from === to ||
+    !board(s.players[seat]).includes(to) ||
+    !from.attachments.some((a) => a.card === card && a.role.endsWith("energy"))
+  )
+    throw Error("invalid energy transfer");
+  if (checkTarget(tx, from) || checkTarget(tx, to)) return false;
+  takeForPlay(tx, seat, { attachments: from }, [card]);
+  s.modifiers = s.modifiers.filter((x) => x.sourceCardId !== card);
+  bind(tx, card, to, "attachment");
+  return true;
 }
 
 export function discardExpiringTools(tx: EngineTx) {
-  const s = tx.s;
-  for (const host of board(s.players[s.current]))
-    for (const tool of effectiveTools(s, host))
-      if (definition(s, tool.card).discardAtTurnEnd)
-        detach(tx, host, host.attachments.indexOf(tool));
-}
-
-export function attachmentEffect(
-  tx: EngineTx,
-  n: Extract<EffectNode, { kind: "attach_discard" | "detach" }>,
-) {
-  const s = tx.s,
-    p = s.players[effectSeat(tx)],
-    e = board(p)[n.target];
-  if (!e) return 0;
-  if (n.kind === "detach") return detachForEffect(tx, e, n.index);
-  const card = p.discard[n.index];
-  if (!card || !canAttachEnergy(s, e, definition(s, card), "discard") || checkTarget(tx, e))
-    return 0;
-  attachEffectEnergy(tx, card, n.target, "discard");
-  return 1;
+  for (const { source, script } of collectActiveScripts(tx.s, "onTurnEnd")) {
+    if (script.onTurnEnd!(readView(source)) !== "discard" || !source.host) continue;
+    const index = source.host.attachments.findIndex((a) => a.card === source.card);
+    if (index >= 0) detach(tx, source.host, index);
+  }
 }

@@ -10,7 +10,7 @@ import {
   CARD_CATALOG,
   standardPlayableContent as content,
   PRESET_DECKS,
-} from "@open-poke-dojo/cards/verification";
+} from "@open-poke-dojo/test-utils/verification";
 import { standardRuleset } from "@open-poke-dojo/rules";
 import { auditContentBundle } from "@open-poke-dojo/rule-audit";
 import { runSimulatedMatch } from "@open-poke-dojo/simulator";

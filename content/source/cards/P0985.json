@@ -44,7 +44,6 @@
             "name": "凶暴吼叫",
             "cost": [5, 11],
             "damage": 0,
-            "damageTarget": "any_opponent",
             "damageExpr": {
               "kind": "mul",
               "factor": 20,
@@ -52,6 +51,9 @@
                 "kind": "damage_counters",
                 "scope": "self"
               }
+            },
+            "targets": {
+              "zone": "any_opponent"
             }
           }
         ]

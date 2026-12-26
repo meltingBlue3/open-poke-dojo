@@ -1,3 +1,5 @@
+import { rulesPosition } from "@open-poke-dojo/rules";
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import {
   checkInvariants,
@@ -97,10 +99,12 @@ test("Evolution Roar demands two hand cards, reveals the named evolution and con
       if (low.stack.length) low = select(low);
     }
     expect(low.players.A.hand).toHaveLength(handCount);
-    expect(checkInvariants(low)).toEqual([]);
-    expect(legalActions(low, "A").some((a) => a.kind === "ability" && a.slot === "F0565")).toBe(
-      false,
-    );
+    expect(checkInvariants(low, DEFAULT_RULE_SCRIPTS)).toEqual([]);
+    expect(
+      legalActions(low, "A", DEFAULT_RULE_SCRIPTS).some(
+        (a) => a.kind === "ability" && a.slot === "F0565",
+      ),
+    ).toBe(false);
     resume(low);
   }
 });
@@ -121,7 +125,7 @@ test("Scratch and Metal Claw use printed costs; Steely Spirit adds twenty to all
 });
 
 function abilities(s: MatchState, seat: "A" | "B") {
-  return queryEffectiveAbilities(s, active(s, seat)).map((a) => a.id);
+  return queryEffectiveAbilities(rulesPosition(s), active(s, seat)).map((a) => a.id);
 }
 
 test("Poison gas suppresses opponents only while Active, not the same gas, and poison places four counters", () => {
@@ -133,18 +137,22 @@ test("Poison gas suppresses opponents only while Active, not the same gas, and p
   });
   s = evolve(cycle(attach(s, darkness)), gas);
   expect(abilities(s, "A")).toContain("F0364");
-  expect(queryEffectiveAbilities(s, s.players.A.bench[0]!).map((a) => a.id)).toContain("F0565");
-  expect(queryEffectiveAbilities(s, s.players.B.bench[0]!)).toEqual([]);
+  expect(
+    queryEffectiveAbilities(rulesPosition(s), s.players.A.bench[0]!).map((a) => a.id),
+  ).toContain("F0565");
+  expect(queryEffectiveAbilities(rulesPosition(s), s.players.B.bench[0]!)).toEqual([]);
   s = pass(attach(s, darkness));
   s = evolve(s, gas);
   expect(abilities(s, "B")).toContain("F0364");
-  expect(queryEffectiveAbilities(s, s.players.A.bench[0]!)).toEqual([]);
+  expect(queryEffectiveAbilities(rulesPosition(s), s.players.A.bench[0]!)).toEqual([]);
   s = attach(pass(s), darkness);
   s = attack(s, "E0527");
   expect(active(s, "B").conditions.poison?.counters).toBe(4);
   expect(active(s, "B").damageCounters).toBe(4);
   s = act(pass(s), { kind: "retreat", bench: 0, discard: [0, 1, 2] });
-  expect(queryEffectiveAbilities(s, s.players.B.bench[0]!).map((a) => a.id)).toContain("F0565");
+  expect(
+    queryEffectiveAbilities(rulesPosition(s), s.players.B.bench[0]!).map((a) => a.id),
+  ).toContain("F0565");
   resume(s);
 });
 

@@ -18,7 +18,7 @@
         "subtype": "stadium",
         "requires": "none",
         "effect": [],
-        "stadiumRule": "knockouts_to_lost"
+        "script": "stadium.lost"
       }
     }
   ]

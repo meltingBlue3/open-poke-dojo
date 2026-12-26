@@ -41,9 +41,21 @@
             "name": "贪婪粉碎",
             "cost": [7, 7, 7, 7, 11],
             "damage": 210,
-            "extraPrizeOnTraitKnockout": {
-              "traits": ["GX", "EX"],
-              "count": 1
+            "prizeBonus": {
+              "count": 1,
+              "where": {
+                "kind": "any",
+                "predicates": [
+                  {
+                    "kind": "hasTrait",
+                    "value": "GX"
+                  },
+                  {
+                    "kind": "hasTrait",
+                    "value": "EX"
+                  }
+                ]
+              }
             }
           },
           {
@@ -56,9 +68,12 @@
               "cost": [11, 11, 11, 11, 11],
               "effect": [
                 {
-                  "kind": "discard_top",
-                  "side": "opponent",
-                  "count": 15
+                  "kind": "behavior",
+                  "id": "mill.deck",
+                  "params": {
+                    "side": "opponent",
+                    "count": 15
+                  }
                 }
               ]
             }

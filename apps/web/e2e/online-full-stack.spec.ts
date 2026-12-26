@@ -1,4 +1,4 @@
-import { PRESET_DECKS } from "@open-poke-dojo/cards/verification";
+import { PRESET_DECKS } from "@open-poke-dojo/test-utils/verification";
 import { expect, test, type Browser, type Page, type TestInfo } from "@playwright/test";
 
 const PROHIBITED_RANK_RE = /排位赛|天梯|段位|ELO|排名|积分/i;

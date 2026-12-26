@@ -44,7 +44,14 @@ export {
   setBehaviorStepState,
 } from "./core.js";
 
-export { power, dynamic, trainer, stageTrainer, dispose } from "./main-actions.js";
+export {
+  power,
+  dynamic,
+  trainer,
+  stageTrainer,
+  dispose,
+  recordAbilityUse,
+} from "./main-actions.js";
 
 export { survive, checkup } from "./checkup.js";
 
@@ -255,7 +262,11 @@ export function borrow(tx: EngineTx, t: Extract<Task, { kind: "borrow" }>, index
   const d = definition(s, card),
     text = t.from === "rival_hand" ? rewritten(s, other(effectSeat(tx)), d) : d;
   if (text.category !== "trainer") throw Error("invalid loan");
-  if (text.effect.some((n) => n.kind === "borrow")) throw new Unresolved("nested supporter");
+  if (
+    s.progress.borrowed ||
+    text.effect.some((n) => n.kind === "behavior" && s.behaviors?.get(n.id)?.borrowable === false)
+  )
+    throw new Unresolved("nested supporter");
   s.progress.borrowed = { card, from: t.from, parent: f.frameId };
   pushFrame(tx, text.effect, f.sourceCards, "parent");
 }

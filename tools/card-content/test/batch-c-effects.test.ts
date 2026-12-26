@@ -1,3 +1,5 @@
+import { rulesPosition } from "@open-poke-dojo/rules";
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import { queryEffectiveMaxHP, readMatch, type MatchState as S } from "@open-poke-dojo/engine";
 import { act, hand, permutation } from "./match.js";
@@ -62,7 +64,9 @@ test.each([12875, 19658])(
     const ready = attach(cycle(attach(pass(armed), 16129)), 16129);
     const hit = resume(target(attack(ready, "E0316"), 1));
     expect(hit.players.B.bench[0]!.damageCounters).toBe(10);
-    expect(queryEffectiveMaxHP(hit, hit.players.B.bench[0]!)).toBe(id === 12875 ? 120 : 140);
+    expect(queryEffectiveMaxHP(rulesPosition(hit), hit.players.B.bench[0]!)).toBe(
+      id === 12875 ? 120 : 140,
+    );
     const prize = resume(stadium(pass(hit), 19934));
     expect(prize.players.B.bench).toHaveLength(0);
     expect(prompt(prize).kind).toBe("prize");
@@ -74,7 +78,7 @@ test.each([12875, 19658])(
 
 test("Charm resumes after Tower leaves, then loses its bonus on evolution while staying attached", () => {
   const s = tool(start([13951, 12791, 21090, 12935], { B: [19584, 19934] }), 21090);
-  const max = (s: S) => queryEffectiveMaxHP(s, active(s));
+  const max = (s: S) => queryEffectiveMaxHP(rulesPosition(s), active(s));
   expect(max(s)).toBe(120);
   const muted = pass(stadium(pass(s), 19934));
   expect(max(muted)).toBe(70);
@@ -137,7 +141,7 @@ test("TM Evolution evolves two just-played Benched Pokémon on the second player
   expect(prompt(second)).toMatchObject({ zone: "deck", targetBench: 1 });
   expect(second.players.B.bench.map((e) => e.layers.length)).toEqual([1, 1]);
   for (const observer of [{ role: "player", seat: "A" }, ...outside.slice(1)] as const) {
-    const v = readMatch(second, observer);
+    const v = readMatch(second, observer, DEFAULT_RULE_SCRIPTS);
     expect("prompt" in v && v.prompt).toBeFalsy();
     expect(JSON.stringify(v)).not.toContain("deck-B-");
   }

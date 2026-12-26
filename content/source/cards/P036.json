@@ -47,7 +47,8 @@
                   "kind": "optional",
                   "nodes": [
                     {
-                      "kind": "discard_opponent_energy",
+                      "kind": "discard_attached_energy",
+                      "target": "opponent_active",
                       "count": 1,
                       "destination": "deck_top"
                     }

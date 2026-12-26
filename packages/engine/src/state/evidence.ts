@@ -1,6 +1,7 @@
+import { readView } from "../behaviors/view.js";
 import type { CardInstanceId } from "../domain/identity.js";
 import type { RuleEvent } from "../events/facts.js";
-import { isBasic, other, type SeatId } from "../domain/content.js";
+import { other, type SeatId } from "../domain/content.js";
 import { definition } from "./board.js";
 import type { ResolutionFrame } from "../resolution/frame.js";
 import {
@@ -214,6 +215,17 @@ function applyPrizeEvents(
     assigned[slot] = incoming;
   }
 }
+function publicSelectionAllowed(s: MatchState, source: CardInstanceId, card: CardInstanceId) {
+  if (!s.instances[source] || !s.instances[card]) return false;
+  const printed = definition(s, source);
+  const node = printed.category === "trainer" && printed.effect.at(-1);
+  return (
+    node &&
+    node.kind === "behavior" &&
+    node.params?.consumeSource === true &&
+    !!s.behaviors?.get(node.id)?.acceptsCard?.(readView(definition(s, card)))
+  );
+}
 function applyPrizeShuffle(
   s: MatchState,
   check: InvariantCheck,
@@ -241,7 +253,7 @@ function applyPrizeShuffle(
     const verified =
       available.includes(slot) &&
       assigned[slot] === card &&
-      isBasic(definition(s, card)) &&
+      publicSelectionAllowed(s, source, card) &&
       reveal?.type === "cardsRevealed" &&
       reveal.seat === a &&
       reveal.cards.length === 1 &&

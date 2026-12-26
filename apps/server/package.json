@@ -24,7 +24,8 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
-    "socket.io-client": "^4.8.1"
+    "socket.io-client": "^4.8.1",
+    "@open-poke-dojo/test-utils": "workspace:*"
   },
   "scripts": {
     "dev": "tsx src/main.ts --verification",

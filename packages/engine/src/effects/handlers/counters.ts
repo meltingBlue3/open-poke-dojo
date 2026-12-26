@@ -9,6 +9,10 @@ export const counterHandlers = Object.freeze([
   defineHandler("move_counters", {
     prompt({ s, seat, frame: f, generation, base }, n) {
       const p = s.players[seat];
+      if (n.from === "each")
+        return board(p).some((host) => host.damageCounters)
+          ? targetPrompt(s, seat, generation, other(seat), "counter_target_all")
+          : null;
       const plan = f.stepState;
       if (plan?.kind !== "move_counters") {
         const prompt = targetPrompt(s, seat, generation, seat, "counter_source", true);
@@ -23,14 +27,19 @@ export const counterHandlers = Object.freeze([
         options: indices(Math.min(n.max, e.damageCounters)).map((i) => i + 1),
       };
     },
-    execute({ tx, answer: d, result }) {
-      if (d?.kind === "select_target") {
+    execute({ tx, s, seat, answer: d, result }, n) {
+      if (d?.kind === "select_target" && n.from === "each") {
+        const target = board(s.players[other(seat)])[Number(d.target.split("-").at(-1))]!;
+        const { count, blocked } = combatOps.moveCountersFromEach(tx, target, n.max);
+        flowOps.complete(tx, result(count, { selectedTargets: [target.id], blocked }));
+      } else if (d?.kind === "select_target") {
         combatOps.selectTransferTarget(tx, Number(d.target.split("-").at(-1)));
       } else if (d?.kind === "choose_option") {
         flowOps.complete(tx, result(d.option, combatOps.moveCounters(tx, d.option)));
       } else flowOps.complete(tx, result(0));
     },
-    validateStepState(s, frame) {
+    validateStepState(s, frame, n) {
+      if (n.from === "each") return false;
       const plan = frame.stepState;
       return (
         plan?.kind === "move_counters" &&
@@ -56,21 +65,6 @@ export const counterHandlers = Object.freeze([
         if (toSlot >= 0) meta.transferTo = toSlot;
       }
       return meta;
-    },
-  }),
-  defineHandler("move_counters_from_each", {
-    prompt({ s, seat, generation }) {
-      const p = s.players[seat];
-      return board(p).some((e) => e.damageCounters)
-        ? targetPrompt(s, seat, generation, other(seat), "counter_target_all")
-        : null;
-    },
-    execute({ tx, s, seat, answer: d, result }, n) {
-      if (d?.kind === "select_target") {
-        const target = board(s.players[other(seat)])[Number(d.target.split("-").at(-1))]!;
-        const { count, blocked } = combatOps.moveCountersFromEach(tx, target, n.max);
-        flowOps.complete(tx, result(count, { selectedTargets: [target.id], blocked }));
-      } else flowOps.complete(tx, result(0));
     },
   }),
 ] as const);

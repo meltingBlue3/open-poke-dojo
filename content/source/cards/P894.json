@@ -40,8 +40,6 @@
             "name": "兆级电光",
             "cost": [4, 4, 11],
             "damage": 120,
-            "benchDamage": 40,
-            "targetCount": 2,
             "preDamageEffect": [
               {
                 "kind": "discard_attached_energy",
@@ -49,7 +47,11 @@
                 "target": "source",
                 "count": "all"
               }
-            ]
+            ],
+            "targets": {
+              "benchDamage": 40,
+              "count": 2
+            }
           }
         ]
       }

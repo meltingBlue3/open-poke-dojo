@@ -56,7 +56,9 @@
             "name": "精神冲击",
             "cost": [5, 11, 11],
             "damage": 70,
-            "ignoreDefenderEffects": true
+            "ignore": {
+              "defenderEffects": true
+            }
           }
         ]
       }

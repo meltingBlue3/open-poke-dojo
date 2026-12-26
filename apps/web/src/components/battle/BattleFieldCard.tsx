@@ -181,7 +181,7 @@ export function BattleFieldCard({
         </span>
       )}
 
-      {/* Contextual mode tag (Rare Candy / Embrace / Evolve Bench / Transfer Source) */}
+      {/* Contextual mode tag (Rare Candy / Evolve Bench / Transfer Source) */}
       {tag && (
         <span
           className={`field-mode-tag tone-${tag.tone}`}

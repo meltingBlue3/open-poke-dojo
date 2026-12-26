@@ -1,8 +1,10 @@
 import { EnergyIcon, UiIcon } from "@open-poke-dojo/ui";
 import type { ProjectedEntityShape } from "../../../utils/battleHud";
 import { describeActionKind, getAttackDisabledReason } from "../logic/actions";
-import { getEmbraceAbilityName } from "../presentation";
-import { EmbraceButton } from "../EmbraceControls";
+import { actionSource } from "@open-poke-dojo/engine";
+import { countScriptChoices } from "../logic/actions";
+import { actionName } from "../presentation";
+import { CardActionButton } from "../CardActionControls";
 import type { BattleBoardOverlaysProps } from "./overlayTypes";
 import type { FieldContextActions } from "./fieldContextActions";
 
@@ -84,28 +86,36 @@ export function renderAbilityGroup(
   {
     isSpectator,
     catalog,
-    discardPsychicCount,
     onSetMode,
     onFireAction,
-  }: Pick<
-    BattleBoardOverlaysProps,
-    "isSpectator" | "catalog" | "discardPsychicCount" | "onSetMode" | "onFireAction"
-  >,
-  { slotAbilities, showEmbrace, abilityName }: FieldContextActions,
+  }: Pick<BattleBoardOverlaysProps, "isSpectator" | "catalog" | "onSetMode" | "onFireAction">,
+  { slotAbilities, buttons, abilityName }: FieldContextActions,
   entity: ProjectedEntityShape,
   slot: number,
 ) {
   return (
     !isSpectator &&
-    (slotAbilities.length > 0 || showEmbrace) && (
+    (slotAbilities.length > 0 || buttons.size > 0) && (
       <div className="field-popover-group">
-        {showEmbrace && (
-          <EmbraceButton
-            name={getEmbraceAbilityName(catalog, entity.print)}
-            discardPsychicCount={discardPsychicCount}
-            onSelect={() => onSetMode({ kind: "embrace", sourceSlot: slot })}
-          />
-        )}
+        {[...buttons].map(([key, actions]) => {
+          const first = actions[0]!;
+          const { attachment } = actionSource(first.sourceRef)!;
+          const print = attachment === undefined ? entity.print : entity.attachments[attachment];
+          const mode = {
+            kind: "card_action" as const,
+            sourceSlot: slot,
+            scriptId: first.scriptId,
+            ...(attachment === undefined ? {} : { attachment }),
+          };
+          return (
+            <CardActionButton
+              key={key}
+              name={actionName(catalog, print, first.scriptId)}
+              scriptChoiceCount={first.targets ? countScriptChoices(actions) : 0}
+              onSelect={() => (first.targets ? onSetMode(mode) : onFireAction(first))}
+            />
+          );
+        })}
         {slotAbilities.map((ab, idx) => (
           <button
             key={`ab-${ab.slot}-${idx}`}

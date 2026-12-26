@@ -1,3 +1,4 @@
+import { rulesPosition } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import {
   attackBaseDamage,
@@ -22,8 +23,12 @@ test.each([
     { opening: [basic, ...(evolution ? [evolution, 12383] : [])] },
   );
   if (evolution) s = evolve(pass(cycle(s)), evolution, 0, evolution === 17606 ? 12383 : undefined);
-  expect(queryAttackDamageModifiers(s, active(s, "B"), active(s, "A")).defender).toBe(delta);
-  expect(queryAttackDamageModifiers(s, active(s, "B"), s.players.A.bench[0]!).defender).toBe(delta);
+  expect(
+    queryAttackDamageModifiers(rulesPosition(s), active(s, "B"), active(s, "A")).defender,
+  ).toBe(delta);
+  expect(
+    queryAttackDamageModifiers(rulesPosition(s), active(s, "B"), s.players.A.bench[0]!).defender,
+  ).toBe(delta);
   verify(s);
 });
 
@@ -34,11 +39,16 @@ test("M4.1 duplicate effective aura slots do not stack and Ability suppression d
   const s = structuredClone(state);
   const source = s.players.A.bench[0]!;
   s.players.A.bench.push(structuredClone(source));
-  const query = () => queryAttackDamageModifiers(s, active(s, "B"), active(s, "A")).defender;
+  const query = () =>
+    queryAttackDamageModifiers(rulesPosition(s), active(s, "B"), active(s, "A")).defender;
   expect(query()).toBe(-20);
   const rival = pokemon(s, active(s, "B"));
-  rival.abilities.push({ id: "test-suppression" as AbilitySlotId, name: "封锁探针", rule: "gas" });
-  expect(queryEffectiveAbilities(s, source)).toEqual([]);
+  rival.abilities.push({
+    id: "test-suppression" as AbilitySlotId,
+    name: "封锁探针",
+    script: "gas",
+  });
+  expect(queryEffectiveAbilities(rulesPosition(s), source)).toEqual([]);
   expect(query()).toBe(0);
   expect(top(source)).toBe(top(state.players.A.bench[0]!));
 });

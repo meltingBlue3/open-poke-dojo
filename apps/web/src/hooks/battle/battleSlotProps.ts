@@ -88,7 +88,7 @@ type PromptSlotFlags = ReturnType<ReturnType<typeof makePromptSlotFlags>>;
 function makeModeSlotFlags(
   { activeBoardPrompt }: BattleLegality,
   { mode }: BattleUiState,
-  { retreatAnalysis, embraceTargetSlots, candyBasicTargets }: FieldDerivations,
+  { retreatAnalysis, scriptTargetSlots, candyBasicTargets }: FieldDerivations,
   { dragCandyTargets, validFieldTargets }: HandDerivations,
 ) {
   return (
@@ -103,7 +103,7 @@ function makeModeSlotFlags(
   ) => {
     const isRetreatBenchTarget =
       mode.kind === "retreat" && retreatAnalysis.legalBenchSlots.has(slot);
-    const isEmbraceTarget = mode.kind === "embrace" && embraceTargetSlots.has(slot);
+    const isScriptTarget = mode.kind === "card_action" && scriptTargetSlots.has(slot);
     const isCandyTarget =
       (mode.kind === "candy" && candyBasicTargets.has(slot)) || dragCandyTargets.has(slot);
     const handTargetActions =
@@ -117,10 +117,10 @@ function makeModeSlotFlags(
       isOverflowBenchTarget ||
       isAllocTarget ||
       isRetreatBenchTarget ||
-      isEmbraceTarget ||
+      isScriptTarget ||
       isCandyTarget ||
       isHandTarget;
-    return { validTarget, isEmbraceTarget, handTargetActions };
+    return { validTarget, isScriptTarget, handTargetActions };
   };
 }
 type ModeSlotFlags = ReturnType<ReturnType<typeof makeModeSlotFlags>>;
@@ -162,7 +162,6 @@ function getSlotTag(
   slot: number,
   { mode }: BattleUiState,
   { evolveOrderIdx, overflowOrderIdx }: PromptSlotFlags,
-  { isEmbraceTarget }: ModeSlotFlags,
   { isTransferSource, hasCandyAction }: SelectionFlags,
 ) {
   let tag: { label: string; tone: "mint" | "gold" | "blue" | "purple" | "coral" } | null = null;
@@ -174,8 +173,6 @@ function getSlotTag(
     tag = { label: "移出来源", tone: "blue" };
   } else if (mode.kind === "candy" && mode.targetSlot === slot) {
     tag = { label: "已选基础", tone: "blue" };
-  } else if (isEmbraceTarget) {
-    tag = { label: "+1 超能 · -20", tone: "purple" };
   } else if (hasCandyAction) {
     tag = { label: "神奇糖果", tone: "gold" };
   }
@@ -189,7 +186,7 @@ function isSelfSlotDimmed(
   mode: BattleUiState["mode"],
   promptMeta: PromptMeta,
   validTarget: boolean,
-  isEmbraceTarget: boolean,
+  isScriptTarget: boolean,
   isTransferSource: SelectionFlags["isTransferSource"],
 ) {
   const targetSeat = activeBoardPrompt?.targetSeat ?? promptMeta?.targetSeat;
@@ -201,7 +198,7 @@ function isSelfSlotDimmed(
         (activeBoardPrompt.kind === "select_target" && targetSeat === seat)) &&
       !validTarget &&
       !isTransferSource) ||
-    (mode.kind === "embrace" && !isEmbraceTarget && slot !== mode.sourceSlot),
+    (mode.kind === "card_action" && !isScriptTarget && slot !== mode.sourceSlot),
   );
 }
 
@@ -215,7 +212,7 @@ function makeSlotPresentation(
 ) {
   return (
     slot: number,
-    { validTarget, isEmbraceTarget }: ModeSlotFlags,
+    { validTarget, isScriptTarget }: ModeSlotFlags,
     { isTransferSource }: SelectionFlags,
   ) => {
     const showAbilityReady =
@@ -232,7 +229,7 @@ function makeSlotPresentation(
       mode,
       promptMeta,
       validTarget,
-      isEmbraceTarget,
+      isScriptTarget,
       isTransferSource,
     );
     return { showAbilityReady, dimmed };
@@ -263,7 +260,7 @@ export function makeSlotProps(
     const { validTarget } = m;
     const { isSelected } = s;
     const { allocation } = p;
-    const tag = getSlotTag(slot, state, p, m, s);
+    const tag = getSlotTag(slot, state, p, s);
     const { showAbilityReady, dimmed } = present(slot, m, s);
     return {
       validTarget,

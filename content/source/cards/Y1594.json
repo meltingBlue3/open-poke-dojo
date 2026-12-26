@@ -60,7 +60,9 @@
             "name": "暗影子弹",
             "cost": [7, 7],
             "damage": 180,
-            "benchDamage": 30
+            "targets": {
+              "benchDamage": 30
+            }
           }
         ],
         "evolvesFrom": "玛俐的诈唬魔",

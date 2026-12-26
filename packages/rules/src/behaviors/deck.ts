@@ -1,12 +1,13 @@
+import { integer, parameters } from "./parameters.js";
 import {
   definition,
-  type BehaviorParams,
-  type BehaviorState,
-  type CardBehavior,
+  type ScriptParams,
+  type ScriptState,
+  type CardScript,
   type SeatId,
 } from "@open-poke-dojo/engine";
 
-function discardPokemonNames(s: BehaviorState, seat: SeatId) {
+function discardPokemonNames(s: ScriptState, seat: SeatId) {
   return [
     ...new Set(
       s.players[seat].discard.flatMap((id) => {
@@ -17,18 +18,18 @@ function discardPokemonNames(s: BehaviorState, seat: SeatId) {
   ];
 }
 
-export const searchSameNameAsDiscardPokemon: CardBehavior = {
+export const searchSameNameAsDiscardPokemon: CardScript = {
   id: "rules.search-same-name-as-discard-pokemon",
   canExecuteEffect(s, seat) {
     return s.players[seat].deck.length > 0 && discardPokemonNames(s, seat).length > 0;
   },
-  effectExecute({ s, seat, m, child, result }) {
+  effectExecute({ s, seat, ops, result }) {
     const names = discardPokemonNames(s, seat);
     if (!names.length || !s.players[seat].deck.length) {
-      m.complete(result(0));
+      ops.flow.complete(result(0));
       return;
     }
-    child([
+    ops.flow.pushSubFrame([
       {
         kind: "search_deck",
         max: 1,
@@ -47,33 +48,41 @@ export const searchSameNameAsDiscardPokemon: CardBehavior = {
   },
 };
 
-function discardLimit(s: BehaviorState, seat: SeatId, params?: BehaviorParams) {
+function discardLimit(s: ScriptState, seat: SeatId, params?: ScriptParams) {
   const max = params?.max;
   if (typeof max !== "number" || !Number.isSafeInteger(max) || max < 0)
     throw Error("invalid maximum discard count");
   return Math.min(max, s.players[seat].deck.length);
 }
 
-export const discardTopUpTo: CardBehavior = {
+export const discardTopUpTo: CardScript = {
   id: "rules.discard-top-up-to",
-  effectPrompt({ s, seat, base }, params) {
+  validateParams: parameters({ max: integer(0, 60) }),
+  effectPrompt({ s, seat, prompt }, params) {
     const max = discardLimit(s, seat, params);
     return max
-      ? {
-          ...base,
-          kind: "choose_option",
+      ? prompt.choose({
           reason: "discard_top_count",
-          options: Array.from({ length: max + 1 }, (_, i) => i),
-        }
+          values: Array.from({ length: max + 1 }, (_, i) => i),
+        })
       : null;
   },
-  effectExecute({ s, seat, m, answer, result }, params) {
+  effectExecute({ s, seat, ops, answer, result }, params) {
     const max = discardLimit(s, seat, params);
     if (!max) {
-      m.complete(result(0));
+      ops.flow.complete(result(0));
       return;
     }
-    if (answer?.kind !== "choose_option") throw Error("discard count required");
-    m.complete(result(m.discardTop(seat, answer.option)));
+    if (answer?.kind !== "option") throw Error("discard count required");
+    ops.flow.complete(
+      result(
+        ops.zones.move({
+          seat,
+          from: "deck",
+          to: "discard",
+          cards: s.players[seat].deck.slice(0, answer.option),
+        }),
+      ),
+    );
   },
 };

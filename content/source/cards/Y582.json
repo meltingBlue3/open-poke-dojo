@@ -52,7 +52,7 @@
           {
             "id": "F0364",
             "name": "化学变化气体",
-            "rule": "gas"
+            "script": "gas"
           }
         ],
         "attacks": [

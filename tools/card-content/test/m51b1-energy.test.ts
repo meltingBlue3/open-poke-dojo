@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import {
   advanceMatch,
@@ -41,7 +42,7 @@ function verifyHidden(s: MatchState) {
   const refs = prompt(s).candidates?.map((x) => x.searchRef) ?? [];
   // The owner can see deck candidates; all other views hide this entire prompt.
   for (const observer of outside) {
-    const projected = readMatch(s, observer);
+    const projected = readMatch(s, observer, DEFAULT_RULE_SCRIPTS);
     expect(projected).toMatchObject({
       prompt: null,
       promptMeta: null,
@@ -88,8 +89,11 @@ test("a fully paid ordinary move is still barred on the first turn", () => {
   expect(moves(s)).toContain("E1019");
   expect(moves(s)).not.toContain("E1009");
   expect(
-    advanceMatch(s, input(s, "A", { type: "action", action: { kind: "attack", attack: "E1009" } }))
-      .status,
+    advanceMatch(
+      s,
+      input(s, "A", { type: "action", action: { kind: "attack", attack: "E1009" } }),
+      DEFAULT_RULE_SCRIPTS,
+    ).status,
   ).toBe("rejected");
   s = cycle(s);
   expect(moves(s)).toContain("E1009");

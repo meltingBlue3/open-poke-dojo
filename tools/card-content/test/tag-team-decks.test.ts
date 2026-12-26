@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { parseDeckList } from "@open-poke-dojo/cards/client";
@@ -113,7 +114,8 @@ test("declining Dedechange preserves the other copy's option; accepting consumes
   s = answer(first, "A", { kind: "choose_option", option: 0 });
   expect(s.players.A.namedAbilityUsed).not.toContain("Dedechange");
   const later = resume(place(s));
-  for (const who of outside) expect(readMatch(later, who)).toHaveProperty("prompt", null);
+  for (const who of outside)
+    expect(readMatch(later, who, DEFAULT_RULE_SCRIPTS)).toHaveProperty("prompt", null);
   const used = resume(answer(later, "A", { kind: "choose_option", option: 1 }));
   expect(used.players.A.hand).toHaveLength(6);
   expect(place(used).next.type).toBe("action");

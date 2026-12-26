@@ -1,5 +1,5 @@
-import { verificationContent } from "@open-poke-dojo/cards/verification";
-import { standardRuleset, DEFAULT_RULES_BEHAVIORS } from "@open-poke-dojo/rules";
+import { verificationContent } from "./verification/index.js";
+import { standardRuleset, DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import {
   advanceMatch,
   clone,
@@ -15,7 +15,7 @@ import {
   type SeatId,
 } from "@open-poke-dojo/engine";
 export function opening(config: MatchConfig, benchA: number[] = [], benchB: number[] = []) {
-  let s = step(createMatch(config, DEFAULT_RULES_BEHAVIORS).state, "A", {
+  let s = step(createMatch(config, DEFAULT_RULE_SCRIPTS).state, "A", {
     kind: "order",
     choice: "first",
   });
@@ -70,7 +70,7 @@ export function command(
   };
   switch (intent.kind) {
     case "attach_batch":
-    case "embrace":
+    case "card_action":
     case "tool":
     case "role":
     case "stadium":
@@ -79,7 +79,6 @@ export function command(
     case "assemble":
     case "use_stadium":
     case "discard_self":
-    case "recover_discard":
     case "trainer":
     case "play":
     case "attach":
@@ -97,7 +96,7 @@ export function command(
   }
 }
 export function step(s: MatchState, seat: SeatId, intent: Action | Decision) {
-  const r = advanceMatch(s, command(s, seat, intent), DEFAULT_RULES_BEHAVIORS);
+  const r = advanceMatch(s, command(s, seat, intent), DEFAULT_RULE_SCRIPTS);
   if (r.status !== "candidate") throw Error(r.status + " " + intent.kind);
   return r.state;
 }

@@ -244,7 +244,7 @@ it("uses the effective declared cost, not the copied body's cost, for surplus", 
   expect(attackBaseDamage(s, ctx.user, body, expensive)).toBe(30);
   const alternate: AttackSlotDefinition = {
     ...expensive,
-    altCostIfOpponentTrait: { trait: "future", cost: [11] },
+    alternateCost: { when: "opponent_trait" as const, trait: "future", cost: [11] },
   };
   expect(attackBaseDamage(s, ctx.user, body, alternate)).toBe(110);
 });

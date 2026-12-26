@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, it } from "vitest";
 import { advanceMatch, lookup, type MatchState as S } from "@open-poke-dojo/engine";
 import { buildBattleViewEnvelope } from "@open-poke-dojo/protocol";
@@ -62,14 +63,17 @@ function teaching() {
     [shuffle(44)],
   );
   const d = lookup(c.content, 31032);
-  d.discardAtTurnEnd = true;
+  d.script = "tool.expire";
   d.grantedAttacks = [
     {
       id: "grow",
       name: "成长",
       cost: [11],
       damage: 0,
-      a5Effect: [{ kind: "evolve_bench", max: 2 }, { kind: "shuffle_deck" }],
+      a5Effect: [
+        { kind: "evolve_from_deck", target: "bench", ignoreTiming: true, max: 2 },
+        { kind: "shuffle_deck" },
+      ],
     },
   ];
   lookup(c.content, 31003).stadiumRule = "suppress_tools";
@@ -85,8 +89,11 @@ it("effect evolution reserves distinct cards for two fresh bench targets and res
   expect(bench).toMatchObject({ zone: "bench", min: 1, max: 2 });
   const [one, two] = bench.options.map(String);
   expect(
-    advanceMatch(pending, command(pending, "B", { kind: "select_cards", cards: [one!, one!] }))
-      .status,
+    advanceMatch(
+      pending,
+      command(pending, "B", { kind: "select_cards", cards: [one!, one!] }),
+      DEFAULT_RULE_SCRIPTS,
+    ).status,
   ).toBe("rejected");
   const first = cold(choose(pending, one!, two!));
   const q = currentPrompt(first);
@@ -99,6 +106,7 @@ it("effect evolution reserves distinct cards for two fresh bench targets and res
     advanceMatch(
       second,
       command(second, "B", { kind: "select_cards", cards: [String(q.options[1])] }),
+      DEFAULT_RULE_SCRIPTS,
     ).status,
   ).toBe("rejected");
   for (const role of [

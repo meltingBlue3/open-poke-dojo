@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { scoreAction } from "./ai-score.js";
 import {
   allowed,
@@ -15,7 +16,13 @@ import type { MatchContentBundle, CardDefinition } from "@open-poke-dojo/engine"
 function tactic(card: CardDefinition) {
   if (card.category !== "trainer") return;
   const [first, second] = card.effect;
-  if (first?.kind === "discard_hand" && second?.kind === "draw_cards") return "refresh";
+  if (
+    first?.kind === "move_hand" &&
+    first.destination === "discard" &&
+    first.count === "all" &&
+    second?.kind === "draw_cards"
+  )
+    return "refresh";
   if (first?.kind === "switch_active" && first.side === "self") return "switch";
   if (
     first?.kind === "pay_discard_cost" &&
@@ -44,12 +51,24 @@ export function policyFacts(content: MatchContentBundle) {
       preferredAttack: preferred?.id,
       energyTransfers: mon?.abilities.flatMap((a) => {
         const step = a.activation?.effect[0];
-        return step?.kind === "move_basic_energy"
-          ? [{ slot: a.id, attribute: step.attribute }]
+        return step?.kind === "behavior" &&
+          DEFAULT_RULE_SCRIPTS.get(step.id)?.tactic === "transfer_energy"
+          ? [
+              {
+                slot: a.id,
+                attribute:
+                  typeof step.params?.attribute === "number" ? step.params.attribute : undefined,
+              },
+            ]
           : [];
       }),
       selfKnockouts: mon?.abilities
-        .filter((a) => a.activation?.effect.some((n) => n.kind === "knock_out_source"))
+        .filter((a) =>
+          a.activation?.effect.some(
+            (n) =>
+              n.kind === "behavior" && DEFAULT_RULE_SCRIPTS.get(n.id)?.tactic === "self_knockout",
+          ),
+        )
         .map((a) => a.id),
       attribute:
         mon?.attribute ?? (card.category === "energy" ? (card.provides?.[0] ?? 11) : undefined),

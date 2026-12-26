@@ -28,9 +28,12 @@
             "step": 0,
             "nodes": [
               {
-                "kind": "discard_bench_to",
-                "side": "opponent",
-                "remaining": 3
+                "kind": "behavior",
+                "id": "bench.reduce",
+                "params": {
+                  "side": "opponent",
+                  "remaining": 3
+                }
               }
             ]
           }

@@ -1,3 +1,4 @@
+import { rulesPosition } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import {
   queryEffectiveMaxHP,
@@ -123,10 +124,10 @@ test.each([
   if (count > 0) s = tool(s, armor);
   if (count > 1) s = tool(s, health);
   s = pass(s);
-  expect(queryEffectiveMaxHP(s, active(s, "B"))).toBe(count === 2 ? 130 : 100);
+  expect(queryEffectiveMaxHP(rulesPosition(s), active(s, "B"))).toBe(count === 2 ? 130 : 100);
   s = attack(s, "E0936");
   expect(active(s, "B").damageCounters).toBe(protectedField ? 0 : 1);
-  expect(queryEffectiveMaxHP(s, active(s, "B"))).toBe(protectedField ? 130 : 100);
+  expect(queryEffectiveMaxHP(rulesPosition(s), active(s, "B"))).toBe(protectedField ? 130 : 100);
   expect(prints(s, s.players.B.discard)).toEqual(
     protectedField ? [] : [armor, health].slice(0, count),
   );

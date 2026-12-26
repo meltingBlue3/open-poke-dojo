@@ -35,14 +35,18 @@
             "name": "撕裂",
             "cost": [11, 11],
             "damage": 50,
-            "ignoreDefenderEffects": true
+            "ignore": {
+              "defenderEffects": true
+            }
           },
           {
             "id": "E1889",
             "name": "巨龙强风",
             "cost": [3, 3, 4],
             "damage": 250,
-            "selfBenchDamage": 20
+            "recoil": {
+              "bench": 20
+            }
           }
         ]
       }

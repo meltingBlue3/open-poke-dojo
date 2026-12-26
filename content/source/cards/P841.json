@@ -66,7 +66,9 @@
                   "count": 2
                 },
                 {
-                  "kind": "shuffle_source"
+                  "kind": "return_pokemon",
+                  "target": "source",
+                  "destination": "deck"
                 }
               ]
             }
@@ -83,7 +85,8 @@
                 "kind": "random_branch",
                 "heads": [
                   {
-                    "kind": "discard_opponent_energy",
+                    "kind": "discard_attached_energy",
+                    "target": "opponent_active",
                     "count": 1
                   }
                 ],

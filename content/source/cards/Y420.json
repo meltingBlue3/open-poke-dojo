@@ -44,8 +44,11 @@
               "trigger": "manual",
               "effect": [
                 {
-                  "kind": "move_basic_energy",
-                  "attribute": 7
+                  "kind": "behavior",
+                  "id": "energy.transfer",
+                  "params": {
+                    "attribute": 7
+                  }
                 }
               ]
             }

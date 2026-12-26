@@ -1,10 +1,7 @@
-import {
-  type EngineTx,
-  attachmentOps,
-  combatOps,
-  flowOps,
-  zonesOps,
-} from "../effects/operations.js";
+import { getCardScript } from "../behaviors/registry.js";
+import { readView } from "../behaviors/view.js";
+import { withRuleOps } from "../behaviors/mutation.js";
+import { type EngineTx, combatOps, flowOps, zonesOps } from "../effects/operations.js";
 import { evaluateValueExpr, needsOpponentHandInspection } from "../domain/expr.js";
 import { executingAttack, copyableAttacks, Unresolved } from "../modifiers/rules.js";
 import { attacks } from "../modifiers/index.js";
@@ -17,7 +14,8 @@ import { resolve, finishAttack, hit } from "./resolution.js";
 function failsDeclaration(tx: EngineTx, e: InPlayEntityRecord, move: AttackSlotDefinition) {
   const s = tx.s,
     x = e.conditions.exclusive;
-  const failed = move.externalCheck && !flowOps.flip(tx, "external");
+  const check = move.script && getCardScript(move.script, s.behaviors).declarationCheck;
+  const failed = check && !flowOps.flip(tx, check);
   if (failed || (x?.kind === "confusion" && !flowOps.flip(tx, "confusion"))) {
     if (!failed && x?.kind === "confusion") {
       if (s.config.rules.granular) {
@@ -52,9 +50,9 @@ export function attack(tx: EngineTx, id: string) {
       move.grant?.id,
     );
   flowOps.setWindow(tx, "A3");
-  if (move.copyOpponentAttack || move.copyOwnBenchAttack)
+  if (move.copy)
     return flowOps.request(tx, {
-      kind: move.copyOwnBenchAttack ? "copy_bench_attack" : "copy_attack",
+      kind: move.copy.from === "bench" ? "copy_bench_attack" : "copy_attack",
       move: id,
     });
   return executeMove(tx, id, move);
@@ -64,7 +62,10 @@ export function copyAttack(tx: EngineTx, id: string, index: number) {
   const declared = executingAttack(tx.s, id)?.declared;
   if (!declared) throw Error("missing declared attack");
   const { source, body } = copyableAttacks(tx.s, declared)[index]!;
-  if (body.powerKind === "vstar" || body.externalCheck)
+  if (
+    body.powerKind === "vstar" ||
+    (body.script && getCardScript(body.script, tx.s.behaviors).declarationCheck)
+  )
     throw new Unresolved("copy_attack", [id, body.id]);
   if (body.powerKind) flowOps.power(tx, body.powerKind, body.id, source);
   flowOps.copyAttack(tx, source, body.id);
@@ -77,36 +78,38 @@ function executeMove(tx: EngineTx, id: string, move: AttackSlotDefinition) {
     target = other(s.current),
     e = s.players[s.current].active!;
   if (needsOpponentHandInspection(move)) zonesOps.inspectRivalHand(tx);
-  if (move.discardBefore && e.attachments.length) attachmentOps.detach(tx, e, 0);
-  if (move.requiresSupporter && s.progress.supporter !== move.requiresSupporter)
+  const hook = move.script && getCardScript(move.script, s.behaviors).didDeclareAttack;
+  if (
+    hook &&
+    withRuleOps(tx, (ops) =>
+      hook({ ...readView({ s, user: e, move }), seat: s.current, ops, declaredId: id }),
+    ) === "yield"
+  )
+    return;
+  if (move.requirements?.supporter && s.progress.supporter !== move.requirements?.supporter)
     return finishAttack(tx);
-  if (move.failOnTails || move.coinDamageUntilTails || move.coinDamage) {
-    const spec = move.coinDamage?.count ?? 1;
+  if (move.coin) {
+    const spec = move.coin === "fail_on_tails" ? 1 : move.coin.count;
     const count =
-      typeof spec === "number"
-        ? spec
-        : Math.max(
-            0,
-            evaluateValueExpr(
-              s,
-              { user: e, declared: executingAttack(s, id)!.declared, seat: s.current },
-              spec,
-            ),
-          );
+      spec === "until_tails"
+        ? 1
+        : typeof spec === "number"
+          ? spec
+          : Math.max(
+              0,
+              evaluateValueExpr(
+                s,
+                { user: e, declared: executingAttack(s, id)!.declared, seat: s.current },
+                spec,
+              ),
+            );
     if (count <= 0) return hit(tx, id, move.damage);
     flowOps.failure(tx, id);
-    flowOps.beginCoins(tx, { kind: "coins", count }, !!move.coinDamageUntilTails);
+    flowOps.beginCoins(tx, { kind: "coins", count }, spec === "until_tails");
     if (!flowOps.coins(tx)) return;
     return afterCoin(tx, id);
   }
-  if (move.rpsDamage)
-    return flowOps.request(tx, { kind: "rps", reward: "damage", move: id, round: 1 });
   flowOps.setWindow(tx, "A4");
-  if (move.prizeOrEnergyDamage) {
-    const { kind: mode, attribute } = move.prizeOrEnergyDamage;
-    flowOps.pushFrame(tx, [{ kind: "select_attack_resource", mode, attribute }], [top(e)], "A4");
-    return resolve(tx);
-  }
   if (move.preDamageEffect) {
     flowOps.pushFrame(tx, move.preDamageEffect, [top(e)], "A4");
     return resolve(tx);
@@ -126,8 +129,8 @@ export function afterCoin(tx: EngineTx, id: string) {
   const group = tx.s.progress.pendingCoin!;
   const flips = group.rounds[group.activeRoundIndex]!.flips;
   const move = executingAttack(tx.s, id)!.body;
-  const coinDamage = move.coinDamageUntilTails ?? move.coinDamage;
-  if (coinDamage)
+  const coinDamage = move.coin;
+  if (coinDamage && coinDamage !== "fail_on_tails")
     return hit(tx, id, move.damage + flips.filter((flip) => flip.adopted).length * coinDamage.per);
   if (!flips[0]!.adopted) return finishAttack(tx);
   return hit(tx, id);

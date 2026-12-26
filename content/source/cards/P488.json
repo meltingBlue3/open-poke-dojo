@@ -39,7 +39,8 @@
             "damage": 0,
             "a5Effect": [
               {
-                "kind": "move_counters_from_each",
+                "kind": "move_counters",
+                "from": "each",
                 "max": 2
               }
             ]

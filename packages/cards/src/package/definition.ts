@@ -26,7 +26,7 @@ const base = {
   staticModifiers,
   gameplayId: identifier,
   definitionId: identifier,
-  discardRecovery: z.strictObject({ discardCost: count.max(60), excludeSameName: flag }).optional(),
+  script: identifier.refine((id) => !id.startsWith("verify.")).optional(),
   name,
   ruleTags: tag.array().optional(),
   hasRuleBox: flag,
@@ -39,7 +39,6 @@ const base = {
       override: z
         .strictObject({ when: z.enum(["other_special_energy", "stage2"]), units })
         .optional(),
-      text: z.enum(["jet", "recycle", "reversal", "turbo", "capture", "aurora", "gift"]).optional(),
       hostTrait: tag.optional(),
       protectAbilities: flag,
       hpBonusAttribute: energy.optional(),
@@ -53,20 +52,14 @@ const base = {
         .optional(),
       onActiveAttackDamageAttribute: energy.optional(),
     })
-    .refine((profile) => !(profile.text === "capture" && profile.onHandAttach))
     .optional(),
   asAttachment: z.enum(["special_energy", "pokemon_tool"]).optional(),
   hostName: name.optional(),
   prizeDelta: z.number().int().safe().optional(),
-  festivalGrounds: flag,
   supporterKey: identifier.optional(),
   setup: z.enum(["second", "active", "ban", "optional"]).optional(),
   prizeEffect: z.enum(["bonus", "coin", "dream"]).optional(),
-  survivalTool: flag,
   onActiveAttackDamage: effects(1).optional(),
-  boomerang: flag,
-  forest: flag,
-  burnLock: flag,
   retreatWhileImmobilized: flag,
   hpBonus: z.number().int().safe().optional(),
   hpBonusBasicOnly: flag,
@@ -74,7 +67,6 @@ const base = {
   preserveOnEvolution: z.enum(CONDITION_KINDS).array().optional(),
   grant: ability.optional(),
   grantedAttacks: attack.array().optional(),
-  discardAtTurnEnd: flag,
   stadiumRule: z.enum(STADIUM_RULES).optional(),
   candy: flag,
 };
@@ -129,6 +121,7 @@ export const definition = z
       provides: energy.array().min(1).optional(),
     }),
   ])
+  .refine((card) => !card.script || !card.energyProfile?.onHandAttach)
   .refine(
     (card) =>
       !card.onActiveAttackDamage ||
@@ -139,6 +132,7 @@ export const definition = z
         card.energyProfile?.onActiveAttackDamageAttribute !== undefined),
     "Attack damage response requires a Pokemon Tool or matching special Energy",
   )
+
   .refine(
     (card) =>
       card.energyProfile?.onActiveAttackDamageAttribute === undefined ||

@@ -1,3 +1,4 @@
+import type { CardAction } from "../domain/card-action.js";
 import type { Trigger } from "../triggers/queue.js";
 import type { ActiveModifier } from "../modifiers/index.js";
 import type { Conditions } from "../conditions/index.js";
@@ -14,7 +15,7 @@ import type { RandomCursor, RandomSource, RandomConsumptionRecord } from "../ran
 import type { RuleEvent } from "../events/facts.js";
 import type { ResolutionFrame, Protections } from "../resolution/frame.js";
 import type { Usage } from "../usage/index.js";
-import type { CardBehaviorSet } from "../behaviors/types.js";
+import type { CardScriptSet } from "../behaviors/types.js";
 import type { CoinFlipGroup, Progress, SignReveal } from "../resolution/progress.js";
 
 export interface MatchConfig {
@@ -93,9 +94,8 @@ export type DynamicAction =
   | { kind: "discard_self"; target: number };
 export type Action =
   | { kind: "attach_batch"; cards: string[]; target: number }
-  | { kind: "embrace"; index: number; target: number }
+  | CardAction
   | DynamicAction
-  | { kind: "recover_discard"; index: number }
   | { kind: "trainer"; cards: string[] }
   | { kind: "pass" }
   | { kind: "attack"; attack: string }
@@ -260,11 +260,11 @@ interface Opening {
   readonly instances: Record<string, CardInstance>;
 }
 export interface EngineContext extends Opening {
-  readonly behaviors: CardBehaviorSet;
+  readonly behaviors: CardScriptSet;
 }
 /** Only this join is visible to rules and hooks. The ledger is owned by the caller. */
 export interface Position extends MatchHotState, Opening {
-  readonly behaviors?: CardBehaviorSet;
+  readonly behaviors?: CardScriptSet;
 }
 export interface StepJournal {
   events: RuleEvent[];

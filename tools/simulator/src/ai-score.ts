@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import type { Action, SeatId } from "@open-poke-dojo/engine";
 import type { ObserverView, policyFacts } from "./ai.js";
 
@@ -44,9 +45,10 @@ export function scoreAction(a: Action, view: ObserverView, role: SeatId, facts: 
       return 92;
     case "stadium":
       return 80;
+    case "card_action":
+      return scoreScriptAction(a, player, facts, print);
     case "attach":
-    case "attach_batch":
-    case "embrace": {
+    case "attach_batch": {
       const target = a.target === 0 ? player.active : player.bench[a.target - 1];
       return scoreAttachment(a, target, facts, print);
     }
@@ -57,6 +59,19 @@ export function scoreAction(a: Action, view: ObserverView, role: SeatId, facts: 
     default:
       return scoreTurnAction(a, player, canAttack, facts);
   }
+}
+
+function scoreScriptAction(
+  a: Extract<Action, { kind: "card_action" }>,
+  player: Player,
+  facts: Facts,
+  print: (ref: string) => number | undefined,
+) {
+  const tactic = DEFAULT_RULE_SCRIPTS.get(a.scriptId)?.tactic;
+  if (tactic === "recover_supporter") return player.supporterUsed ? -1 : 62;
+  const slot = a.targets?.[0];
+  if (tactic !== "attach_energy" || slot === undefined) return 85;
+  return scoreAttachment(a, slot === 0 ? player.active : player.bench[slot - 1], facts, print);
 }
 
 function scoreAbility(
@@ -91,7 +106,7 @@ function scoreAbility(
 }
 
 function scoreAttachment(
-  a: Extract<Action, { kind: "attach" | "attach_batch" | "embrace" }>,
+  a: Extract<Action, { kind: "attach" | "attach_batch" | "card_action" }>,
   target: Host,
   facts: Facts,
   print: (ref: string) => number | undefined,
@@ -104,17 +119,17 @@ function scoreAttachment(
       return sum + (facts(id)?.units ?? 1);
     }, 0) ?? 0;
   const needed = cost ? cost.length - units : 0;
-  if (a.kind === "embrace" && needed <= 0) return -1;
+  if (a.kind === "card_action" && needed <= 0) return -1;
   const color = a.kind === "attach" ? facts(print(a.card) ?? 0)?.attribute : undefined;
   return (
     (needed > 0 ? 70 : 40) +
-    (a.target === 0 ? 4 : 0) +
+    ((a.kind === "card_action" ? a.targets?.[0] : a.target) === 0 ? 4 : 0) +
     (cost && color && cost.includes(color) ? 2 : 0)
   );
 }
 
 function scoreTurnAction(
-  a: Extract<Action, { kind: "attack" | "retreat" | "pass" | "recover_discard" | "discard_self" }>,
+  a: Extract<Action, { kind: "attack" | "retreat" | "pass" | "discard_self" }>,
   player: Player,
   canAttack: boolean,
   facts: Facts,
@@ -128,8 +143,6 @@ function scoreTurnAction(
       return !canAttack && player.bench[a.bench]?.attachments?.length ? 20 : -1;
     case "pass":
       return 0;
-    case "recover_discard":
-      return player.supporterUsed ? -1 : 62;
     case "discard_self":
       return -1;
   }

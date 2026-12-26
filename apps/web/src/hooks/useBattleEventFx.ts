@@ -145,7 +145,7 @@ export function extractIncrementalBattleFx(params: {
     }
   });
 
-  // Also capture HP / damage-counter deltas (e.g. Embrace, Munkidori, Dragapult counters, checkup)
+  // Also capture HP / damage-counter deltas (e.g. script effects, checkup)
   if (sameSeat && prevDamageMap) {
     nextDamageMap.forEach((curr, slotKey) => {
       if (floats[slotKey]) return;

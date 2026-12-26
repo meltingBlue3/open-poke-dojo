@@ -1,7 +1,7 @@
 ﻿import { io, type Socket } from "socket.io-client";
 import { randomUUID } from "node:crypto";
 import { expect } from "vitest";
-import { PRESET_DECKS, standardPlayableContent } from "@open-poke-dojo/cards/verification";
+import { PRESET_DECKS, standardPlayableContent } from "@open-poke-dojo/test-utils/verification";
 import { chooseObserverInput, policyFacts } from "@open-poke-dojo/simulator";
 import {
   ClientCommandEnvelopeSchema,

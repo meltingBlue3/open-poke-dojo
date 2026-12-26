@@ -9,7 +9,7 @@ import {
 import type { EffectNode } from "../resolution/frame.js";
 import type { Position } from "../state/model.js";
 import { readView } from "../behaviors/view.js";
-import { getCardBehavior } from "../behaviors/registry.js";
+import { getCardScript } from "../behaviors/registry.js";
 import type { CardInstanceId } from "../domain/identity.js";
 import { matchesCardPredicate } from "../domain/predicate.js";
 import { queryEffectiveBenchLimit } from "../modifiers/index.js";
@@ -21,7 +21,6 @@ import {
   benchMatches,
   evolutionFromDeckEligible,
   canEffectAttachEnergy,
-  movableBasicEnergy,
   returnEligible,
   fieldCards,
 } from "../choices/filters.js";
@@ -49,13 +48,15 @@ export function meetsDeckRequirements(s: Position, actor: SeatId, nodes: readonl
   // A legal attachment from hand/discard can still resolve even without a follow-up draw.
   const independentAttachment = nodes[0]?.kind === "attach_effect_energy";
   function available(node: EffectNode): boolean {
-    if (node.kind === "sequence" || node.kind === "batch") return node.nodes.every(available);
+    if (node.kind === "sequence" && !node.forEach && !node.repeat)
+      return node.nodes.every(available);
     if (node.kind === "search_deck" && node.destination === "deck_top")
       return zones[actor].deck > 0;
     if (node.kind === "look_top" && node.side === "opponent") return zones[other(actor)].deck > 0;
     if (node.kind === "look_top" || node.kind === "attach_deck_energy")
       return independentAttachment || zones[actor].deck > 0;
-    if (node.kind !== "return_hand" && node.kind !== "draw_cards") return true;
+    if ((node.kind !== "move_hand" || node.count !== "all") && node.kind !== "draw_cards")
+      return true;
     const sides =
       node.side === "both"
         ? [actor, other(actor)]
@@ -67,7 +68,7 @@ export function meetsDeckRequirements(s: Position, actor: SeatId, nodes: readonl
           drawAvailable(s, seat, zones[seat], node.count),
       );
     for (const seat of sides) {
-      zones[seat].deck += zones[seat].hand;
+      if (node.destination !== "discard") zones[seat].deck += zones[seat].hand;
       zones[seat].hand = 0;
     }
     return true;
@@ -84,7 +85,7 @@ export function behaviorAvailable(
   if (n?.kind !== "behavior") return true;
   const view = readView({ s, params: n.params });
   return (
-    getCardBehavior(n.id, s.behaviors).canExecuteEffect?.(view.s, seat, source, view.params) ?? true
+    getCardScript(n.id, s.behaviors).canExecuteEffect?.(view.s, seat, source, view.params) ?? true
   );
 }
 export function canPay(
@@ -196,25 +197,16 @@ function trainerTargets(
   const p = s.players[seat],
     hosts = board(p);
   switch (n?.kind) {
-    case "return_hand_card":
-      return (
-        p.hand.filter((id) => id !== source && matchesFilter(definition(s, id), n.filter)).length >=
-        n.count
-      );
     case "evolve_from_deck":
       return p.deck.length > 0 && hosts.some((host) => evolutionFromDeckEligible(s, seat, host, n));
     case "attach_deck_energy":
       return deckEnergyAvailable(s, seat, n);
     case "attach_effect_energy":
       return canEffectAttachEnergy(s, seat, n, source);
-    case "move_basic_energy":
-      return movableBasicEnergy(s, seat, n.attribute).length > 0;
     case "switch_active":
       return trainerSwitch(s, seat, n);
     case "return_pokemon":
       return hosts.some((host) => returnEligible(s, host, n, source));
-    case "exchange_prize":
-      return remainingPrizes(p) > 0;
     case "remove_field_card":
       return fieldCards(s, n, seat).length > 0;
     default:

@@ -47,7 +47,9 @@
             "name": "稀里鹕吐",
             "cost": [3, 3, 11],
             "damage": 110,
-            "ignoreWeakness": true
+            "ignore": {
+              "weakness": true
+            }
           }
         ]
       }

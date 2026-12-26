@@ -1,17 +1,14 @@
 import type { EffectNode, ResolutionFrame } from "../../resolution/frame.js";
 import type { SeatId } from "../../domain/content.js";
 import type { Position, PlayerPrompt } from "../../state/model.js";
-import { discardRecoveryHandler } from "./discard-recovery.js";
 import { controlHandlers } from "./control.js";
 import { locksModifiersHandlers } from "./locks-modifiers.js";
-import { combatBoardHandlers } from "./combat-board.js";
 import { discardAttachedEnergy } from "./discard-attached-energy.js";
 import { boardTargetsHandlers } from "./board-targets.js";
 import { zonesHandHandlers } from "./zones-hand.js";
 import { deckSearchHandlers } from "./deck-search.js";
-import { discardPrizeAttachEnergy, prizesHandlers } from "./prizes.js";
-import { moveBasicEnergy, healBench } from "./board-energy.js";
-import { shuffleOpponentHandCard, shuffleOpponentHandCards } from "./hand-disruption.js";
+import { heal } from "./board-energy.js";
+import { shuffleOpponentHandCards } from "./hand-disruption.js";
 import { energyAttachHandlers } from "./energy-attach.js";
 import { evolutionHandlers } from "./evolution.js";
 import { counterHandlers } from "./counters.js";
@@ -21,23 +18,17 @@ import { behaviorHandler } from "./behavior.js";
 
 const registered = Object.freeze([
   behaviorHandler,
-  discardRecoveryHandler,
   ...energyAttachHandlers,
   ...evolutionHandlers,
   ...counterHandlers,
   ...controlHandlers,
   ...locksModifiersHandlers,
-  ...combatBoardHandlers,
   discardAttachedEnergy,
   ...boardTargetsHandlers,
   ...zonesHandHandlers,
   ...deckSearchHandlers,
-  ...prizesHandlers,
-  discardPrizeAttachEnergy,
-  moveBasicEnergy,
-  shuffleOpponentHandCard,
   shuffleOpponentHandCards,
-  healBench,
+  heal,
 ] as const);
 
 export type RegisteredEffectNode = NodeOf<(typeof registered)[number]["kind"]>;

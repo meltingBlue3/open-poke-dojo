@@ -8,13 +8,13 @@ export {
 } from "./logic/models";
 export {
   describeActionKind,
-  findEmbraceSourceSlots,
-  countDiscardBasicPsychic,
+  actionSourceSlots,
+  countScriptChoices,
   getPlayableHandRefs,
   getCandyEvolveActions,
   getValidFieldTargetsForHand,
   getAbilityReadySlots,
-  shouldExitEmbraceMode,
+  shouldExitCardActionMode,
   canSatisfyEnergyCost,
   getAttackDisabledReason,
   slotHasContextActions,
@@ -35,4 +35,4 @@ export {
 export { describePeekSummary, describeBoardPromptTitle } from "./logic/promptText";
 export { type TurnQuotaItem, getTurnQuotaItems } from "./logic/turnQuota";
 export { buildEntityZoomCollection } from "./logic/zoom";
-export { getEmbraceAbilityName, isEmbraceCard } from "./presentation";
+export { actionName } from "./presentation";

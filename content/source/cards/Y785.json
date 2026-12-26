@@ -58,7 +58,9 @@
             "name": "气场燃烧",
             "cost": [7, 7, 11],
             "damage": 190,
-            "selfDamage": 30
+            "recoil": {
+              "user": 30
+            }
           }
         ]
       }

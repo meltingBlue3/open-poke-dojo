@@ -78,12 +78,16 @@
             "name": "喷吐射击",
             "cost": [11, 11, 11],
             "damage": 160,
-            "damageTarget": "any_opponent",
             "a5Effect": [
               {
-                "kind": "discard_all_self_energy"
+                "kind": "discard_attached_energy",
+                "target": "active",
+                "count": "all"
               }
-            ]
+            ],
+            "targets": {
+              "zone": "any_opponent"
+            }
           }
         ],
         "ruleTags": ["V"],

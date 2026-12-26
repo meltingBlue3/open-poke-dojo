@@ -1,3 +1,4 @@
+import { rulesPosition } from "@open-poke-dojo/rules";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -10,8 +11,8 @@ import {
   handRefs,
   queryEffectiveMaxHP,
   queryEffectiveRetreat,
-  createBehaviorSet,
-  type CardBehaviorSet,
+  createScriptSet,
+  type CardScriptSet,
   type MatchState,
   type Action,
   type Decision,
@@ -205,7 +206,7 @@ function pool() {
     hp: 100,
     attribute: 1,
     retreat: 2,
-    attacks: [fixedDamageAttack({ ...simpleAttack, ignoreWeakness: true })],
+    attacks: [fixedDamageAttack({ ...simpleAttack, ignore: { weakness: true } })],
     abilities: [
       staticAuraAbility({
         id: "guard",
@@ -261,7 +262,7 @@ function profile() {
   };
   return readPackage(buildPackage(source, sha256), sha256).profiles.standard!;
 }
-function decide(set: CardBehaviorSet, s: MatchState, seat: SeatId, decision: Decision) {
+function decide(set: CardScriptSet, s: MatchState, seat: SeatId, decision: Decision) {
   const r = advanceMatch(
     s,
     {
@@ -275,7 +276,7 @@ function decide(set: CardBehaviorSet, s: MatchState, seat: SeatId, decision: Dec
   expect(r.status).toBe("candidate");
   return r.state;
 }
-function act(set: CardBehaviorSet, s: MatchState, action: Action) {
+function act(set: CardScriptSet, s: MatchState, action: Action) {
   const r = advanceMatch(
     s,
     {
@@ -298,18 +299,18 @@ test("template-built content round-trips and all authored primitives execute in 
   const f = profile();
   let abilityCalls = 0,
     effectCalls = 0;
-  const set = createBehaviorSet([
+  const set = createScriptSet([
     {
       id: plugin,
       extraAttacks() {
         abilityCalls++;
         return [];
       },
-      effectExecute({ m, seat, result }, params) {
+      effectExecute({ ops, seat, result }, params) {
         effectCalls++;
         expect(params).toEqual({ cards: 1 });
-        m.draw(seat, "effect", Number(params!.cards));
-        m.complete(result(1));
+        ops.zones.draw(seat, Number(params!.cards));
+        ops.flow.complete(result(1));
       },
     },
   ]);
@@ -328,14 +329,14 @@ test("template-built content round-trips and all authored primitives execute in 
   s = decide(set, s, "A", { kind: "order", choice: "first" });
   for (const seat of ["A", "B"] as const)
     s = decide(set, s, seat, { kind: "placement", active: handRefs(s, seat)[0]!, bench: [] });
-  expect(queryEffectiveMaxHP(s, s.players.A.active!)).toBe(120);
-  expect(queryEffectiveMaxHP(s, s.players.B.active!)).toBe(100);
+  expect(queryEffectiveMaxHP(rulesPosition(s), s.players.A.active!)).toBe(120);
+  expect(queryEffectiveMaxHP(rulesPosition(s), s.players.B.active!)).toBe(100);
   s = act(set, s, { kind: "stadium", card: hand(s, 3) });
-  expect(queryEffectiveMaxHP(s, s.players.A.active!)).toBe(150);
-  expect(queryEffectiveMaxHP(s, s.players.B.active!)).toBe(130);
-  expect(queryEffectiveRetreat(s, s.players.A.active!)).toBe(2);
+  expect(queryEffectiveMaxHP(rulesPosition(s), s.players.A.active!)).toBe(150);
+  expect(queryEffectiveMaxHP(rulesPosition(s), s.players.B.active!)).toBe(130);
+  expect(queryEffectiveRetreat(rulesPosition(s), s.players.A.active!)).toBe(2);
   s = act(set, s, { kind: "tool", card: hand(s, 4), target: 0 });
-  expect(queryEffectiveRetreat(s, s.players.A.active!)).toBe(1);
+  expect(queryEffectiveRetreat(rulesPosition(s), s.players.A.active!)).toBe(1);
   s = act(set, s, { kind: "attach", card: hand(s, 6), target: 0 });
   const before = s.players.A.hand.length;
   s = act(set, s, { kind: "ability", target: 0, slot: "draw" });
@@ -383,7 +384,7 @@ test("template slots, evolved Pokemon and special energy are validated before re
     ),
   ).toThrow();
   const work: EffectNode[] = [
-    { kind: "repeat", count: 1000, nodes: Array<EffectNode>(5).fill(behaviorEffect(plugin)) },
+    { kind: "sequence", repeat: 1000, nodes: Array<EffectNode>(5).fill(behaviorEffect(plugin)) },
   ];
   expect(() => fixedDamageAttack({ ...simpleAttack, a5Effect: work })).toThrow(/EFFECT_LIMIT/u);
   expect(() => defineTrainerCard({ ...ident("TooMuch"), subtype: "item", effect: work })).toThrow(

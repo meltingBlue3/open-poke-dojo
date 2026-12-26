@@ -60,7 +60,9 @@
                 }
               }
             },
-            "ignoreWeakness": true
+            "ignore": {
+              "weakness": true
+            }
           }
         ]
       }

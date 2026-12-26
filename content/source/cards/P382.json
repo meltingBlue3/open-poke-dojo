@@ -34,11 +34,22 @@
             "name": "水流风暴",
             "cost": [3, 3, 11],
             "damage": 0,
-            "damageTarget": "opponent_bench",
-            "targetCount": 2,
-            "discardTopDamage": {
-              "count": 5,
-              "perEnergy": 50
+            "preDamageEffect": [
+              {
+                "kind": "behavior",
+                "id": "resource.discard_top",
+                "params": {
+                  "count": 5
+                }
+              }
+            ],
+            "preDamageCount": {
+              "step": 0,
+              "per": 50
+            },
+            "targets": {
+              "count": 2,
+              "zone": "opponent_bench"
             }
           },
           {

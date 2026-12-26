@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, it } from "vitest";
 import {
   lookup,
@@ -50,7 +51,8 @@ const choose = (s: MatchState, ...cards: string[]) => answer(s, { kind: "select_
 it("reveals only the chosen Prize to both seats and spectators and cannot select it again", () => {
   const c = fixture({
     damage: 10,
-    prizeOrEnergyDamage: { kind: "reveal_prize", attribute: 2, per: 50 },
+    preDamageEffect: [{ kind: "behavior", id: "resource.reveal_prize", params: { attribute: 2 } }],
+    preDamageCount: { step: 0, per: 50 },
   });
   const first = cold(attack(cycle(opening(c)), "strike"));
   expect(currentPrompt(first).candidates).toBeUndefined();
@@ -66,9 +68,13 @@ it("reveals only the chosen Prize to both seats and spectators and cannot select
     ).toEqual([2, null, null, null, null, null]);
   const next = attack(pass(s), "strike");
   expect(currentPrompt(next).options).toEqual([1, 2, 3, 4, 5]);
-  expect(advanceMatch(next, command(next, "A", { kind: "choose_option", option: 0 })).status).toBe(
-    "rejected",
-  );
+  expect(
+    advanceMatch(
+      next,
+      command(next, "A", { kind: "choose_option", option: 0 }),
+      DEFAULT_RULE_SCRIPTS,
+    ).status,
+  ).toBe("rejected");
   let done = cold(answer(next, { kind: "choose_option", option: 1 }));
   expect(damage(done).D1).toBe(10);
   for (let i = 2; i < 6; i++)
@@ -78,7 +84,10 @@ it("reveals only the chosen Prize to both seats and spectators and cannot select
 });
 it("discards an arbitrary number of actual Fire cards in hand, including zero", () => {
   const c = fixture({
-    prizeOrEnergyDamage: { kind: "discard_hand_energy", attribute: 2, per: 50 },
+    preDamageEffect: [
+      { kind: "behavior", id: "resource.discard_hand_energy", params: { attribute: 2 } },
+    ],
+    preDamageCount: { step: 0, per: 50 },
   });
   const s = attack(cycle(opening(c)), "strike");
   expect(currentPrompt(s).candidates?.map((x) => x.print)).toEqual([2, 2, 2]);
@@ -88,7 +97,12 @@ it("discards an arbitrary number of actual Fire cards in hand, including zero", 
   expect(damage(done).D1).toBe(100);
 });
 it("counts physical Energy cards across hosts before moving selected cards to the Lost Zone", () => {
-  const c = fixture({ prizeOrEnergyDamage: { kind: "lost_board_energy", attribute: 2, per: 50 } });
+  const c = fixture({
+    preDamageEffect: [
+      { kind: "behavior", id: "resource.lost_board_energy", params: { attribute: 2 } },
+    ],
+    preDamageCount: { step: 0, per: 50, removeAfter: "lost_zone" },
+  });
   const fire = lookup(c.content, 2);
   fire.energyProfile = { units: [[2], [2]] };
   fire.damageOut = 20;
@@ -98,12 +112,12 @@ it("counts physical Energy cards across hosts before moving selected cards to th
   expect(done.players.A.lostZone).toHaveLength(2);
   expect(done.players.A.discard).toHaveLength(0);
   expect(damage(done)).toMatchObject({ D1: 100, D6: 120 });
-  expect(checkInvariants(done)).toEqual([]);
+  expect(checkInvariants(done, DEFAULT_RULE_SCRIPTS)).toEqual([]);
 });
 it("discards a non-energy prize without claiming it, or attaches the chosen Energy to the selected host", () => {
   for (const print of [2, 209]) {
     const c = fixture(
-      { powerKind: "gx", a5Effect: [{ kind: "discard_prize_attach_energy" }] },
+      { powerKind: "gx", a5Effect: [{ kind: "behavior", id: "prize.energy" }] },
       print,
     );
     const pending = cold(attack(cycle(opening(c, [1])), "strike"));
@@ -122,8 +136,8 @@ it("discards a non-energy prize without claiming it, or attaches the chosen Ener
 it("applies the target’s own damage reduction to a bench hit, then discards only the attacker’s Energy", () => {
   const c = fixture({
     damage: 160,
-    damageTarget: "any_opponent",
-    a5Effect: [{ kind: "discard_all_self_energy" }],
+    targets: { zone: "any_opponent" },
+    a5Effect: [{ kind: "discard_attached_energy", target: "active", count: "all" }],
   });
   const target = lookup(c.content, 209);
   if (target.category !== "pokemon") throw Error();
@@ -145,7 +159,7 @@ it("applies the target’s own damage reduction to a bench hit, then discards on
 it("reduces printed cost when an Ultra Beast is anywhere on the opposing board", () => {
   const c = fixture({
     cost: [3, 3, 11],
-    altCostIfOpponentTrait: { trait: "ultra_beast", cost: [11] },
+    alternateCost: { when: "opponent_trait" as const, trait: "ultra_beast", cost: [11] },
   });
   lookup(c.content, 209).ruleTags = ["ultra_beast"];
   for (const bench of [[], [1]]) {
@@ -181,9 +195,10 @@ it("an unrestricted up-to-two search requires at least one and does not reveal t
   const s = attack(cycle(opening(c)), "strike");
   const count = s.players.A.deck.length - 1;
   expect(currentPrompt(s)).toMatchObject({ min: 1, max: 2 });
-  expect(advanceMatch(s, command(s, "A", { kind: "select_cards", cards: [] })).status).toBe(
-    "rejected",
-  );
+  expect(
+    advanceMatch(s, command(s, "A", { kind: "select_cards", cards: [] }), DEFAULT_RULE_SCRIPTS)
+      .status,
+  ).toBe("rejected");
   // Check the valid selection through a new opening with a deterministic post-selection shuffle.
   if (c.random.version !== "scripted-tape-v1") throw Error();
   c.random.tape.push(Array.from({ length: count }, (_, i) => i));
@@ -192,12 +207,12 @@ it("an unrestricted up-to-two search requires at least one and does not reveal t
   expect(done.events.some((x) => x.type === "cardsRevealed")).toBe(false);
 });
 it("heals exactly two distinct chosen Benched Pokémon after damage has settled", () => {
-  const c = fixture({ a5Effect: [{ kind: "heal_bench", count: 2 }] });
+  const c = fixture({ a5Effect: [{ kind: "heal", target: "bench", amount: "all", count: 2 }] });
   c.decks.A[2] = 9100;
   c.decks.A[3] = 30003;
   const opp = lookup(c.content, 9100);
   if (opp.category !== "pokemon") throw Error();
-  opp.attacks = [move({ id: "spread", damage: 0, benchDamage: 20 })];
+  opp.attacks = [move({ id: "spread", damage: 0, targets: { benchDamage: 20 } })];
   let s = pass(opening(c, [1, 2, 3]));
   const mid = attack(s, "spread");
   s = answer(mid, { kind: "select_target", target: opts(mid)[0]! });
@@ -240,7 +255,7 @@ it("Stellar Wish reveals at most one Trainer, shuffles the remainder and puts th
 });
 it("counts a discarded Prize toward the opponent's revenge damage without treating it as a prize pick", () => {
   const c = fixture(
-    { powerKind: "gx", a5Effect: [{ kind: "discard_prize_attach_energy" }] },
+    { powerKind: "gx", a5Effect: [{ kind: "behavior", id: "prize.energy" }] },
     30016,
   );
   const d = lookup(c.content, 9100);
@@ -264,8 +279,7 @@ it("Energy Drive adds both active Pokémon's effective units while ignoring both
       factor: 20,
       expr: { kind: "attached_energy_units", scope: "both_active" },
     },
-    ignoreWeakness: true,
-    ignoreResistance: true,
+    ignore: { weakness: true, resistance: true },
   });
   const opponent = lookup(c.content, 9100),
     user = lookup(c.content, 30006);

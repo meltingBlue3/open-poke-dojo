@@ -8,18 +8,13 @@ import {
 } from "./types.js";
 import { indices, cardPrompt } from "./shared.js";
 
-type Blind = NodeOf<"shuffle_opponent_hand_card" | "shuffle_opponent_hand_cards">;
+type Blind = NodeOf<"shuffle_opponent_hand_cards">;
 function promptBlind({ s, frame, seat, generation, base }: EffectPromptContext, n: Blind) {
   const hand = s.players[other(seat)].hand,
     plan = frame.stepState;
   if (!hand.length) return null;
-  const single = n.kind === "shuffle_opponent_hand_card";
-  const selected =
-    plan?.kind === "shuffle_opponent_hand_card"
-      ? [plan.inspected]
-      : plan?.kind === "shuffle_opponent_hand_cards"
-        ? plan.inspectedCards
-        : undefined;
+  const single = n.count === 1;
+  const selected = plan?.kind === "shuffle_opponent_hand_cards" ? plan.inspectedCards : undefined;
   const blind = plan?.kind === "shuffle_opponent_hand_cards" ? plan.blindSelected : undefined;
   if (!selected)
     return {
@@ -44,26 +39,11 @@ function promptBlind({ s, frame, seat, generation, base }: EffectPromptContext, 
 function executeBlind({ tx, prompt, answer: d, result }: EffectExecContext, n: Blind) {
   if (!prompt) flowOps.complete(tx, result(0));
   else if (d?.kind === "choose_option") {
-    if (n.kind === "shuffle_opponent_hand_card") zonesOps.inspectOpponent(tx, d.option);
-    else zonesOps.selectBlindHandCard(tx, d.option, n.count);
+    zonesOps.selectBlindHandCard(tx, d.option, n.count);
   } else if (d?.kind === "select_cards")
-    flowOps.complete(
-      tx,
-      result(zonesOps.shuffleInspectedCards(tx, n.kind === "shuffle_opponent_hand_card")),
-    );
+    flowOps.complete(tx, result(zonesOps.shuffleInspectedCards(tx)));
   else throw Error("blind hand selection required");
 }
-export const shuffleOpponentHandCard = defineHandler("shuffle_opponent_hand_card", {
-  prompt: promptBlind,
-  execute: executeBlind,
-  validateStepState(s, frame) {
-    const state = frame.stepState;
-    return (
-      state?.kind === "shuffle_opponent_hand_card" &&
-      s.players[other(frame.controller)].hand.includes(state.inspected)
-    );
-  },
-});
 export const shuffleOpponentHandCards = defineHandler("shuffle_opponent_hand_cards", {
   prompt: promptBlind,
   execute: executeBlind,
@@ -77,6 +57,7 @@ export const shuffleOpponentHandCards = defineHandler("shuffle_opponent_hand_car
     if (blindSelected !== undefined)
       return (
         Array.isArray(blindSelected) &&
+        blindSelected.length > 0 &&
         blindSelected.length < count &&
         new Set(blindSelected).size === blindSelected.length &&
         Array.from(blindSelected).every((i) => Number.isInteger(i) && i >= 0 && i < hand.length)

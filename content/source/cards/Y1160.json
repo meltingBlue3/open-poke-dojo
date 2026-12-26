@@ -57,14 +57,17 @@
             "name": "月光手里剑",
             "cost": [3, 3, 11],
             "damage": 90,
-            "damageTarget": "any_opponent",
-            "targetCount": 2,
             "a5Effect": [
               {
-                "kind": "discard_energy_units",
+                "kind": "discard_attached_energy",
+                "target": "active",
                 "count": 2
               }
-            ]
+            ],
+            "targets": {
+              "count": 2,
+              "zone": "any_opponent"
+            }
           }
         ]
       }

@@ -1,4 +1,4 @@
-import { DEFAULT_RULES_BEHAVIORS } from "@open-poke-dojo/rules";
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect } from "vitest";
 import {
   advanceMatch,
@@ -19,7 +19,7 @@ import {
   type SeatId,
   type Decision,
 } from "@open-poke-dojo/engine";
-import { stage3Content } from "@open-poke-dojo/cards/verification";
+import { stage3Content } from "@open-poke-dojo/test-utils/verification";
 import {
   example,
   permutation,
@@ -70,7 +70,7 @@ export const evolve = (s: S, n: number, target = 0) =>
   act(s, { kind: "evolve", target, card: ref(s, n) });
 export const answer = (s: S, d: Decision) => step(s, currentPrompt(s).seat, d);
 export const pick = (s: S, index = 0) => answer(s, { kind: "resolve", index });
-export const actions = (s: S) => legalActions(s, s.current, DEFAULT_RULES_BEHAVIORS);
+export const actions = (s: S) => legalActions(s, s.current, DEFAULT_RULE_SCRIPTS);
 export const active = (s: S, a: SeatId = "A") => s.players[a].active!;
 export function auto(s: S) {
   const r = advanceMatch(
@@ -81,14 +81,14 @@ export function auto(s: S) {
       expectedCommitVersion: s.commitVersion,
       payload: { type: "auto_continue" },
     },
-    DEFAULT_RULES_BEHAVIORS,
+    DEFAULT_RULE_SCRIPTS,
   );
   expect(r.status).toBe("candidate");
   return r.state;
 }
 export function cold(s: S) {
-  expect(restoreMatch(clone(s), s.config, DEFAULT_RULES_BEHAVIORS).status).toBe("restored");
-  const r = replayMatch(s.config, s.inputs, s, DEFAULT_RULES_BEHAVIORS);
+  expect(restoreMatch(clone(s), s.config, DEFAULT_RULE_SCRIPTS).status).toBe("restored");
+  const r = replayMatch(s.config, s.inputs, s, DEFAULT_RULE_SCRIPTS);
   if (r.status !== "verified") throw Error(JSON.stringify(r));
   return r.state;
 }
@@ -125,7 +125,10 @@ export function challenge(n: number): S {
       return attack(cycle(start([31030], [9100, 209], [], [1])), "E0113");
     case 9: {
       const c = config([31009, 31010, 14772, 209], [31008, 209]);
-      return step(createMatch(c).state, "A", { kind: "order", choice: "first" });
+      return step(createMatch(c, DEFAULT_RULE_SCRIPTS).state, "A", {
+        kind: "order",
+        choice: "first",
+      });
     }
     case 10:
       return pass(use(start([9100, 30016], [31027], [], [], [true], [condition("burn", 2)])));
@@ -202,11 +205,20 @@ export function challenge(n: number): S {
         { kind: "prize", slots: [0, 1] },
       );
     case 19: {
-      let s = cycle(start([31029, 12713, 5, 30016], [209], [], [], [], [{ kind: "discard_hand" }]));
+      let s = cycle(
+        start(
+          [31029, 12713, 5, 30016],
+          [209],
+          [],
+          [],
+          [],
+          [{ kind: "move_hand", destination: "discard", count: "all" }],
+        ),
+      );
       s = use(evolve(s, 12713));
       return act(
         s,
-        actions(s).find((a) => a.kind === "embrace")!,
+        actions(s).find((a) => a.kind === "card_action")!,
       );
     }
     case 20:
@@ -260,7 +272,9 @@ export function finish(n: number, s: S, restore = false) {
     case 6: {
       const hand = s.players.B.hand;
       const count = s.players.A.hand.length;
-      expect(JSON.stringify(readMatch(s, { role: "spectator" }))).not.toContain("31036");
+      expect(
+        JSON.stringify(readMatch(s, { role: "spectator" }, DEFAULT_RULE_SCRIPTS)),
+      ).not.toContain("31036");
       s = auto(save(pick(s, 1)));
       expect(s.players.B.hand).toEqual(hand);
       expect(s.players.A.hand.length).toBe(count + 2);
@@ -305,9 +319,9 @@ export function finish(n: number, s: S, restore = false) {
       expect(active(s).damageCounters).toBe(0);
       break;
     case 13: {
-      const view = readMatch(s, { role: "player", seat: "B" });
+      const view = readMatch(s, { role: "player", seat: "B" }, DEFAULT_RULE_SCRIPTS);
       s = step(s, "A", { kind: "rps", sign: "rock" });
-      expect(readMatch(s, { role: "player", seat: "B" })).toEqual(view);
+      expect(readMatch(s, { role: "player", seat: "B" }, DEFAULT_RULE_SCRIPTS)).toEqual(view);
       s = step(save(s), "B", { kind: "rps", sign: "rock" });
       expect(s.progress.task).toMatchObject({ round: 2 });
       s = step(step(s, "B", { kind: "rps", sign: "scissors" }), "A", { kind: "rps", sign: "rock" });
@@ -364,6 +378,7 @@ export function finish(n: number, s: S, restore = false) {
       const r = advanceMatch(
         s,
         command(s, "A", { kind: "evolve", card: ref(s, 31021), target: 0 }),
+        DEFAULT_RULE_SCRIPTS,
       );
       expect(r.status).toBe("unresolved_ruling");
       expect(r.state).toEqual(s);
@@ -388,7 +403,11 @@ export function reset() {
       [],
       [],
       [],
-      [{ kind: "reset_prizes" }, { kind: "pause" }, { kind: "restore_prizes" }],
+      [
+        { kind: "behavior", id: "verify.reset_prizes" },
+        { kind: "behavior", id: "verify.pause" },
+        { kind: "behavior", id: "verify.restore_prizes" },
+      ],
     ),
   );
 }

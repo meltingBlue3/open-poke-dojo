@@ -2,19 +2,19 @@ export * from "./domain/constants.js";
 export { EFFECT_NODE_KINDS } from "./effects/handlers/registry.js";
 export * from "./behaviors/types.js";
 export {
-  BUILTIN_BEHAVIORS,
-  createBehaviorSet,
-  BUILTIN_BEHAVIOR_SET,
-  getCardBehavior,
-  listCardBehaviors,
-  activeBehaviorIds,
-  applyBehaviorCardRewrites,
-  collectBehaviorExtraAttacks,
-  resolveBehaviorBorrowedAttack,
-  collectBehaviorMainActions,
-  canBehaviorAttackAgain,
+  createScriptSet,
+  EMPTY_SCRIPT_SET,
+  getCardScript,
+  listCardScripts,
+  activeScriptIds,
+  applyCardRewrites,
+  collectExtraAttacks,
+  resolveBorrowedAttack,
+  canScriptAttackAgain,
 } from "./behaviors/registry.js";
-export { executeBehaviorMainAction } from "./behaviors/mutation.js";
+export { executeScriptMainAction } from "./behaviors/mutation.js";
+export { collectScriptMainActions } from "./behaviors/actions.js";
+export * from "./domain/card-action.js";
 export * from "./behaviors/validation.js";
 export * from "./domain/identity.js";
 export * from "./modifiers/index.js";

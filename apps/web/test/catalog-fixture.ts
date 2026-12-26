@@ -1,4 +1,4 @@
-import { verificationFaces } from "@open-poke-dojo/cards/verification";
+import { verificationFaces } from "@open-poke-dojo/test-utils/verification";
 import type { PublicCatalog, PublicFormatCatalog } from "@open-poke-dojo/protocol/client";
 import { installCatalog } from "../src/services/catalog";
 

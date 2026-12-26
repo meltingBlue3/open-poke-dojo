@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "../../rules/src/behaviors/index.js";
 import {
   attachmentOps,
   boardOps,
@@ -65,6 +66,7 @@ const b = (i: number) => instanceId("B", i);
 
 function fixture(...nodes: EffectNode[]) {
   const s = initial(config);
+  Object.assign(s, { behaviors: DEFAULT_RULE_SCRIPTS });
   const tx = fixtureTx(s);
   s.players.A.deck = [];
   s.players.B.hand = s.players.B.deck.splice(0, 3);
@@ -85,50 +87,49 @@ describe("effect handler registry", () => {
     for (const kind of EFFECT_NODE_KINDS)
       expect(Object.isFrozen(getEffectHandler(kind)), kind).toBe(true);
   });
-  it.each([
-    "discard_prize_attach_energy",
-    "move_basic_energy",
-    "shuffle_opponent_hand_card",
-    "shuffle_opponent_hand_cards",
-    "heal_bench",
-  ] as const)("looks up %s by kind", (kind) => {
-    const handler = getEffectHandler(kind);
-    expect(handler?.kind).toBe(kind);
-    expect(handler?.prompt).toBeTypeOf("function");
-    expect(handler?.execute).toBeTypeOf("function");
-    expect(handler?.validateStepState === undefined).toBe(kind === "heal_bench");
-  });
+  it.each(["behavior", "shuffle_opponent_hand_cards", "heal"] as const)(
+    "looks up %s by kind",
+    (kind) => {
+      const handler = getEffectHandler(kind);
+      expect(handler?.kind).toBe(kind);
+      expect(handler?.prompt).toBeTypeOf("function");
+      expect(handler?.execute).toBeTypeOf("function");
+      expect(handler?.validateStepState === undefined).toBe(kind === "heal");
+    },
+  );
 
   it("registers formerly legacy effects and extracts individual node kinds", () => {
     expect(getEffectHandler("attach_deck_energy").kind).toBe("attach_deck_energy");
-    expect(getEffectHandler("evolve_bench").kind).toBe("evolve_bench");
+    expect(getEffectHandler("evolve_from_deck").kind).toBe("evolve_from_deck");
     expect(getEffectHandler("move_counters").kind).toBe("move_counters");
-    expectTypeOf<NodeOf<"discard_prize_attach_energy">>().toEqualTypeOf<{
-      kind: "discard_prize_attach_energy";
-    }>();
-    expectTypeOf<NodeOf<"shuffle_opponent_hand_card">>().toEqualTypeOf<{
-      kind: "shuffle_opponent_hand_card";
+    expectTypeOf<NodeOf<"behavior">["id"]>().toBeString();
+    expectTypeOf<NodeOf<"shuffle_opponent_hand_cards">>().toEqualTypeOf<{
+      kind: "shuffle_opponent_hand_cards";
+      count: number;
     }>();
   });
 });
 
 describe("exclusive frame stepState", () => {
   it("accepts absent state and rejects a mismatched or missing step", () => {
-    const { s, frame } = fixture({ kind: "shuffle_opponent_hand_card" });
+    const { s, frame } = fixture({ kind: "shuffle_opponent_hand_cards", count: 1 });
     expect(validateStepState(s, frame)).toBe(true);
-    frame.stepState = { kind: "shuffle_opponent_hand_card", inspected: b(0) };
+    frame.stepState = { kind: "shuffle_opponent_hand_cards", inspectedCards: [b(0)] };
     expect(validateStepState(s, frame)).toBe(true);
-    frame.stepState = { kind: "move_basic_energy", movingEnergy: a(3) };
+    frame.stepState = { kind: "behavior", id: "energy.transfer", data: { card: a(3) } };
     expect(validateStepState(s, frame)).toBe(false);
-    frame.stepState = { kind: "shuffle_opponent_hand_card", inspected: b(0) };
+    frame.stepState = { kind: "shuffle_opponent_hand_cards", inspectedCards: [b(0)] };
     frame.stepIndex++;
     expect(validateStepState(s, frame)).toBe(false);
   });
 
   it("rejects private state for a registered handler without a validator or another registered handler without a validator", () => {
-    const { s, frame } = fixture({ kind: "heal_bench", count: 1 }, { kind: "shuffle_deck" });
+    const { s, frame } = fixture(
+      { kind: "heal", target: "bench", amount: "all", count: 1 },
+      { kind: "shuffle_deck" },
+    );
     // Deliberately malformed input crossing the runtime validation boundary.
-    frame.stepState = { kind: "heal_bench" } as unknown as StepState;
+    frame.stepState = { kind: "heal", target: "bench", amount: "all" } as unknown as StepState;
     expect(validateStepState(s, frame)).toBe(false);
     frame.stepIndex++;
     frame.stepState = { kind: "shuffle_deck" } as unknown as StepState;
@@ -136,31 +137,35 @@ describe("exclusive frame stepState", () => {
   });
 
   it("validates a face-up Energy Prize", () => {
-    const { s, frame } = fixture({ kind: "discard_prize_attach_energy" });
-    frame.stepState = { kind: "discard_prize_attach_energy", burstPrize: a(0) };
+    const { s, frame } = fixture({ kind: "behavior", id: "prize.energy" });
+    frame.stepState = { kind: "behavior", id: "prize.energy", data: { card: a(0) } };
     expect(validateStepState(s, frame)).toBe(true);
     delete s.players.A.prizes[0]!.faceUp;
     expect(validateStepState(s, frame)).toBe(false);
-    frame.stepState = { kind: "discard_prize_attach_energy", burstPrize: a(4) };
+    frame.stepState = { kind: "behavior", id: "prize.energy", data: { card: a(4) } };
     expect(validateStepState(s, frame)).toBe(false);
-    frame.stepState = { kind: "discard_prize_attach_energy", burstPrize: b(0) };
+    frame.stepState = { kind: "behavior", id: "prize.energy", data: { card: b(0) } };
     expect(validateStepState(s, frame)).toBe(false);
   });
 
   it("validates movable Basic Energy with its attribute and attachment", () => {
-    const { s, frame } = fixture({ kind: "move_basic_energy", attribute: 3 });
-    frame.stepState = { kind: "move_basic_energy", movingEnergy: a(3) };
+    const { s, frame } = fixture({
+      kind: "behavior",
+      id: "energy.transfer",
+      params: { attribute: 3 },
+    });
+    frame.stepState = { kind: "behavior", id: "energy.transfer", data: { card: a(3) } };
     expect(validateStepState(s, frame)).toBe(true);
-    frame.nodes[0] = { kind: "move_basic_energy", attribute: 2 };
+    frame.nodes[0] = { kind: "behavior", id: "energy.transfer", params: { attribute: 2 } };
     expect(validateStepState(s, frame)).toBe(false);
-    frame.nodes[0] = { kind: "move_basic_energy" };
-    frame.stepState = { kind: "move_basic_energy", movingEnergy: a(0) };
+    frame.nodes[0] = { kind: "behavior", id: "energy.transfer" };
+    frame.stepState = { kind: "behavior", id: "energy.transfer", data: { card: a(0) } };
     expect(validateStepState(s, frame)).toBe(false);
   });
 
   it("validates a single inspected card in the opponent hand", () => {
-    const { s, frame } = fixture({ kind: "shuffle_opponent_hand_card" });
-    frame.stepState = { kind: "shuffle_opponent_hand_card", inspected: b(1) };
+    const { s, frame } = fixture({ kind: "shuffle_opponent_hand_cards", count: 1 });
+    frame.stepState = { kind: "shuffle_opponent_hand_cards", inspectedCards: [b(1)] };
     expect(validateStepState(s, frame)).toBe(true);
     s.players.B.hand.splice(1, 1);
     expect(validateStepState(s, frame)).toBe(false);
@@ -199,9 +204,9 @@ describe("exclusive frame stepState", () => {
   });
 
   it("clears the temporary state on complete, even for the next step of the same kind", () => {
-    const node = { kind: "shuffle_opponent_hand_card" } as const;
+    const node = { kind: "shuffle_opponent_hand_cards", count: 1 } as const;
     const { s, tx, frame } = fixture(node, node);
-    zonesOps.inspectOpponent(tx, 0);
+    zonesOps.selectBlindHandCard(tx, 0, node.count);
     expect(frame.stepState?.kind).toBe(node.kind);
     expect(validateStepState(s, frame)).toBe(true);
     flowOps.complete(tx, { executed: true, visibleChange: true, actualCount: 1, blocked: false });
@@ -216,136 +221,78 @@ describe("exclusive frame stepState", () => {
     zonesOps.selectBlindHandCard(tx, 0, node.count);
     expect(frame.stepState).toEqual({ kind: node.kind, blindSelected: [0] });
     expect(validateStepState(s, frame)).toBe(true);
-    flowOps.expandStep(tx, [{ kind: "heal_bench", count: 1 }]);
+    flowOps.expandStep(tx, [{ kind: "heal", target: "bench", amount: "all", count: 1 }]);
     expect(frame.stepIndex).toBe(0);
-    expect(frame.nodes[0]).toEqual({ kind: "heal_bench", count: 1 });
+    expect(frame.nodes[0]).toEqual({ kind: "heal", target: "bench", amount: "all", count: 1 });
     expect(frame).not.toHaveProperty("stepState");
     expect(validateStepState(s, frame)).toBe(true);
   });
 });
 
 describe("effect handler dispatch", () => {
-  it("registers all 94 effect kinds", () => {
+  it("registers all 34 effect kinds", () => {
     const migrated = [
       "behavior",
       "attach_deck_energy",
       "attach_effect_energy",
-      "evolve_bench",
       "evolve_from_deck",
       "move_counters",
-      "move_counters_from_each",
 
       "additional_discard",
       "allocate_damage_counters",
-      "attach_discard",
-      "attach_hand_energy",
-      "batch",
       "bench_from_discard",
-      "bench_opponent_hand_basics",
-      "borrow",
-      "capture_search",
-      "choose_one",
-      "choose_order",
-      "clear_conditions",
-      "clear_poison",
+      "choose",
       "coins",
       "condition",
       "conditional",
-      "delayed_knockout",
       "dependent",
-      "designate",
-      "detach",
-      "devolve",
-      "discard_all_self_energy",
       "discard_attached_energy",
-      "discard_bench_to",
-      "discard_energy",
-      "discard_energy_units",
-      "discard_hand",
-      "discard_hand_cards",
-      "discard_opponent_energy",
-      "discard_prize_attach_energy",
-      "discard_recovery",
-      "discard_source",
-      "discard_top",
+      "move_hand",
       "draw_cards",
-      "end_requirement",
-      "exchange_prize",
-      "extra_turn",
-      "for_each",
-      "force_tails",
-      "gx_survival",
-      "hand_play_lock",
       "heal",
-      "heal_all",
-      "heal_bench",
-      "heal_team",
-      "inspect_discard_opponent_hand",
-      "inspect_discard_opponent_supporters",
-      "knock_out_opponent",
-      "knock_out_source",
-      "lock_attack",
+      "inspect_hand",
       "look_top",
       "modifier",
-      "move_basic_energy",
       "optional",
-      "pause",
       "pay_discard_cost",
-      "pay_lost_zone_cost",
       "place_counter",
-      "prize_swap",
       "random_branch",
       "recover_discard",
       "remove_field_card",
-      "repeat",
-      "reset_prizes",
-      "restore_prizes",
-      "return_bench",
-      "return_hand",
-      "return_hand_card",
-      "return_opponent",
       "return_pokemon",
-      "return_source_with_attachments",
-      "reveal_shuffle",
-      "rps",
       "search_deck",
-      "select_attack_resource",
       "select_cards",
       "select_target",
       "sequence",
       "shuffle_deck",
-      "shuffle_opponent_hand_card",
       "shuffle_opponent_hand_cards",
-      "shuffle_source",
-      "swap_hand_deck_top",
       "switch_active",
-      "trainer_hand_lock",
-      "trainer_lock",
-      "transfer_energy",
     ] as const;
     expectTypeOf<(typeof migrated)[number]>().toEqualTypeOf<EffectNode["kind"]>();
-    expect(new Set(migrated).size).toBe(94);
+    expect(new Set(migrated).size).toBe(34);
     for (const kind of migrated) expect(getEffectHandler(kind).kind).toBe(kind);
     expect(() => getEffectHandler("unknown" as EffectNode["kind"])).toThrow(
       "unregistered effect handler: unknown",
     );
   });
   it.each([
-    { kind: "pause" },
-    { kind: "rps", reward: "draw" },
+    { kind: "behavior", id: "verify.pause" },
+    { kind: "behavior", id: "verify.rps", params: { reward: "draw" } },
     { kind: "coins", count: 1 },
     { kind: "random_branch", heads: [], tails: [] },
-    { kind: "designate" },
-    { kind: "borrow", from: "rival_hand" },
-    { kind: "discard_energy" },
+    { kind: "behavior", id: "verify.designate" },
+    { kind: "behavior", id: "verify.borrow", params: { from: "rival_hand" } },
+    { kind: "behavior", id: "verify.discard_energy" },
   ] satisfies EffectNode[])("stops resolution on a suspended $kind", (node) => {
     const { tx, s, frame } = fixture(node, { kind: "shuffle_deck" });
     s.config.rules.granular = true;
-    if (node.kind === "discard_energy") s.players.A.active = s.players.A.bench.shift()!;
+    Object.assign(s, { behaviors: DEFAULT_RULE_SCRIPTS });
+    if (node.kind === "behavior" && node.id === "verify.discard_energy")
+      s.players.A.active = s.players.A.bench.shift()!;
     if (node.kind === "coins" || node.kind === "random_branch") {
       s.window = "A5";
       Object.assign(s.config.content.definitions[creature]!, {
-        abilities: [{ id: "retry" as AbilitySlotId, name: "Retry", rule: "reroll" }],
+        abilities: [{ id: "retry" as AbilitySlotId, name: "Retry", script: "reroll" }],
       });
     }
     // A missing yield must fail promptly, not hang the test runner.
@@ -360,17 +307,22 @@ describe("effect handler dispatch", () => {
     } finally {
       guard.mockRestore();
     }
-    expect(frame.stepIndex).toBe(node.kind === "pause" ? 1 : 0);
+    expect(frame.stepIndex).toBe(node.kind === "behavior" && node.id === "verify.pause" ? 1 : 0);
     if (node.kind === "coins" || node.kind === "random_branch")
       expect(s.progress.task).toEqual({ kind: "reroll" });
-    else if (node.kind === "pause") expect(s.next.type).toBe("auto_continue");
+    else if (node.kind === "behavior" && node.id === "verify.pause")
+      expect(s.next.type).toBe("auto_continue");
     else expect(s.next.type).toBe("decision");
   });
   it.each([
-    [{ kind: "discard_bench_to", side: "opponent", remaining: 0 }, "bench-B-8-0"],
+    [
+      { kind: "behavior", id: "bench.reduce", params: { side: "opponent", remaining: 0 } },
+      "bench-B-8-0",
+    ],
     [{ kind: "switch_active", side: "opponent", chooser: "opponent", target: "bench" }, "B-8-1"],
   ] as const)("uses the answering opponent's prompt sequence for %j", (node, ref) => {
     const { tx, s, frame } = fixture(node);
+    Object.assign(s, { behaviors: DEFAULT_RULE_SCRIPTS });
     boardOps.placeOnBench(tx, "B", b(1));
     s.players.B.active = s.players.B.bench.shift()!;
     boardOps.placeOnBench(tx, "B", b(3));
@@ -423,18 +375,27 @@ describe("private cross-step selection", () => {
     expect(frame).not.toHaveProperty("stepState");
   });
   it("validates bench evolution plans including intermediate skipped choices", () => {
-    const { tx, s, frame } = fixture({ kind: "evolve_bench", max: 2 });
+    const { tx, s, frame } = fixture({
+      kind: "evolve_from_deck",
+      target: "bench",
+      ignoreTiming: true,
+      max: 2,
+    });
     const targets = s.players.A.bench.map((e) => e.id);
-    expect(boardOps.selectEvolution(tx, [a(1), a(2)], "evolve_bench")).toBeUndefined();
-    expect(frame.stepState).toEqual({ kind: "evolve_bench", targets, choices: [] });
+    expect(boardOps.selectEvolution(tx, [a(1), a(2)], true)).toBeUndefined();
+    expect(frame.stepState).toEqual({ kind: "evolve_from_deck", targets, choices: [] });
     expect(validateStepState(s, frame)).toBe(true);
-    boardOps.selectEvolution(tx, [], "evolve_bench");
+    boardOps.selectEvolution(tx, [], true);
     expect(validateStepState(s, frame)).toBe(true);
-    frame.stepState = { kind: "evolve_bench", targets, choices: [a(0)] };
+    frame.stepState = { kind: "evolve_from_deck", targets, choices: [a(0)] };
     expect(validateStepState(s, frame)).toBe(false);
-    frame.stepState = { kind: "evolve_bench", targets: [targets[0]!, targets[0]!], choices: [] };
+    frame.stepState = {
+      kind: "evolve_from_deck",
+      targets: [targets[0]!, targets[0]!],
+      choices: [],
+    };
     expect(validateStepState(s, frame)).toBe(false);
-    frame.stepState = { kind: "evolve_bench", targets, choices: [null, null] };
+    frame.stepState = { kind: "evolve_from_deck", targets, choices: [null, null] };
     expect(validateStepState(s, frame)).toBe(false);
   });
   function deckEvolutionFixture() {
@@ -482,7 +443,7 @@ describe("private cross-step selection", () => {
     const host = p.active;
     const sequence = s.progress.activeSince.A;
     boardOps.planEvolution(tx, 0);
-    boardOps.selectEvolution(tx, [card], "evolve_from_deck");
+    boardOps.selectEvolution(tx, [card], false);
     expect(p.active).toBe(host);
     expect(host.layers.at(-1)!.card).toBe(card);
     expect(host.movedToActiveTurn).toBe(s.turn);
@@ -570,19 +531,19 @@ describe("handler-owned prompt metadata", () => {
 });
 it.each([
   [
-    { kind: "select_attack_resource", mode: "reveal_prize", attribute: 3 },
+    { kind: "behavior", id: "resource.reveal_prize", params: { attribute: 3 } },
     "choose_option",
     { kind: "prize", prizeAction: "reveal" },
     { prizeAction: "reveal" },
   ],
   [
-    { kind: "discard_prize_attach_energy" },
+    { kind: "behavior", id: "prize.energy" },
     "choose_option",
     { kind: "prize", prizeAction: "discard" },
     { prizeAction: "discard" },
   ],
   [
-    { kind: "discard_prize_attach_energy" },
+    { kind: "behavior", id: "prize.energy" },
     "select_target",
     { kind: "reason", reason: "attach_prize_energy" },
     { reason: "attach_prize_energy", targetSeat: "A" },

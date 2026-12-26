@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import { readMatch } from "@open-poke-dojo/engine";
 import {
@@ -97,8 +98,8 @@ test("M4.1 opponent projection hides Full Blitz candidates, private hands and de
   expect(prompt(a).candidates).not.toEqual(prompt(b).candidates);
   expect(view(a, "B")).toEqual(view(b, "B"));
   for (const role of ["spectator", "public_replay"] as const) {
-    const projected = readMatch(a, { role });
-    expect(projected).toEqual(readMatch(b, { role }));
+    const projected = readMatch(a, { role }, DEFAULT_RULE_SCRIPTS);
+    expect(projected).toEqual(readMatch(b, { role }, DEFAULT_RULE_SCRIPTS));
     expect(projected).toMatchObject({
       prompt: null,
       promptMeta: null,

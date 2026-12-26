@@ -17,7 +17,7 @@ test("G18 validates typed trainer subtypes and nested special Energy predicates"
       },
     ],
   };
-  const node = { kind: "inspect_discard_opponent_hand", predicate, max: 2 };
+  const node = { kind: "inspect_hand", destination: "discard", predicate, max: 2 };
   expect(effectNode.parse(node)).toEqual(node);
   expect(effectNode.safeParse({ ...node, max: 0 }).success).toBe(false);
   expect(effectNode.safeParse({ ...node, predicate: undefined }).success).toBe(false);
@@ -25,8 +25,8 @@ test("G18 validates typed trainer subtypes and nested special Energy predicates"
 });
 
 test("G20 validates mutually exclusive fixed/ranged discard shapes and filtered choices", () => {
-  const fixed = { kind: "discard_hand_cards", count: 2, side: "opponent" };
-  const range = { kind: "discard_hand_cards", min: 1, max: 3 };
+  const fixed = { kind: "move_hand", destination: "discard", count: 2, side: "opponent" };
+  const range = { kind: "move_hand", destination: "discard", min: 1, max: 3 };
   expect(effectNode.parse(fixed)).toEqual(fixed);
   expect(effectNode.parse(range)).toEqual(range);
   for (const shape of [
@@ -37,19 +37,21 @@ test("G20 validates mutually exclusive fixed/ranged discard shapes and filtered 
     { max: 3 },
     {},
   ])
-    expect(effectNode.safeParse({ kind: "discard_hand_cards", ...shape }).success).toBe(false);
+    expect(
+      effectNode.safeParse({ kind: "move_hand", destination: "discard", ...shape }).success,
+    ).toBe(false);
   const choice = {
-    kind: "choose_one",
+    kind: "choose",
     onlyAvailable: true,
     branches: [[range], [{ kind: "switch_active", side: "opponent", target: "bench" }]],
   };
   expect(effectNode.parse(choice)).toEqual(choice);
-  expect(effectNode.safeParse({ ...choice, kind: "choose_order" }).success).toBe(false);
+  expect(effectNode.safeParse({ ...choice, orderAll: true }).success).toBe(false);
 });
 
 test("Filtered choices reject unknown first operations rather than silently offer them", () => {
   const choice = {
-    kind: "choose_one",
+    kind: "choose",
     onlyAvailable: true,
     branches: [[{ kind: "attach_deck_energy", max: 1 }]],
   };
@@ -57,14 +59,14 @@ test("Filtered choices reject unknown first operations rather than silently offe
   expect(effectNode.safeParse({ ...choice, onlyAvailable: false }).success).toBe(true);
   expect(effectNode.safeParse({ ...choice, branches: [[]] }).success).toBe(false);
   const supported = {
-    kind: "choose_one",
+    kind: "choose",
     onlyAvailable: true,
     branches: [
       [
         {
-          kind: "batch",
+          kind: "sequence",
           nodes: [
-            { kind: "discard_hand_cards", min: 1, max: 3 },
+            { kind: "move_hand", destination: "discard", min: 1, max: 3 },
             { kind: "draw_cards", count: { untilHand: 5 } },
           ],
         },

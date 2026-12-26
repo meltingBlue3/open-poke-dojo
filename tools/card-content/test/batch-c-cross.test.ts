@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import { advanceMatch, readMatch, type MatchState as S } from "@open-poke-dojo/engine";
 import { answer, hand, input } from "./match.js";
@@ -47,7 +48,7 @@ test("Frillish locks Items only. Active Jellicent locks both Items and Tools unt
     type: "action",
     action: { kind: "tool", card: hand(locked, "B", 21090), target: 0 },
   });
-  expect(advanceMatch(locked, forged).status).toBe("rejected");
+  expect(advanceMatch(locked, forged, DEFAULT_RULE_SCRIPTS).status).toBe("rejected");
   const freed = resume(target(play(locked, 9432), 0));
   expect([can(freed, 16424), hasCandy(freed), hasTool(freed)]).toEqual([true, true, true]);
 });
@@ -83,7 +84,7 @@ test("Genome Hacking copies Phantom Dive without Fire or Psychic. The same decla
   expect(active(mid, "B").damageCounters).toBe(20);
   for (const state of [copy, mid]) {
     for (const observer of outside) {
-      const view = readMatch(state, observer);
+      const view = readMatch(state, observer, DEFAULT_RULE_SCRIPTS);
       expect("prompt" in view && view.prompt).toBeFalsy();
       expect(JSON.stringify(view)).not.toContain("copied");
     }
@@ -109,6 +110,7 @@ test("Genome Hacking binds Blood Moon's attack lock to Mew, copies a zero-cost I
     advanceMatch(
       mirror,
       input(mirror, "A", { type: "action", action: { kind: "attack", attack: "E0071" } }),
+      DEFAULT_RULE_SCRIPTS,
     ).status,
   ).toBe("rejected");
 });

@@ -1,4 +1,7 @@
+import { Unresolved } from "../domain/unresolved.js";
+export { Unresolved };
 import {
+  type RuleTag,
   other,
   type SeatId,
   type CardDefinition,
@@ -6,7 +9,7 @@ import {
   type AttackSlotDefinition,
 } from "../domain/content.js";
 import type { Position as S, InPlayEntityRecord as E } from "../state/model.js";
-import { board, definition, pokemon, top, remainingHP } from "../state/queries.js";
+import { board, definition, pokemon, top } from "../state/queries.js";
 import {
   queryEffectiveAbilities,
   attacks,
@@ -17,40 +20,38 @@ import {
   nativeSlots,
 } from "./index.js";
 import {
-  applyBehaviorCardRewrites,
-  resolveBehaviorBorrowedAttack,
-  canBehaviorAttackAgain,
-  collectBehaviorMainActions,
+  applyCardRewrites,
+  resolveBorrowedAttack,
+  canScriptAttackAgain,
 } from "../behaviors/registry.js";
 import { available } from "../usage/index.js";
 import { matchEnergy } from "../energy/matcher.js";
 import type { Task } from "../resolution/progress.js";
 export const has = (s: S, e: E | null, rule: string) =>
-  !!e && queryEffectiveAbilities(s, e).some((a) => a.rule === rule);
+  !!e && queryEffectiveAbilities(s, e).some((a) => a.script === rule);
 export const field = (s: S, a: SeatId, rule: string) =>
   board(s.players[a]).some((e) => has(s, e, rule));
 export function rewritten(s: S, seat: SeatId, d: CardDefinition) {
   const rival = s.players[other(seat)].active;
-  return rival ? applyBehaviorCardRewrites(s, seat, d, queryEffectiveAbilities(s, rival)) : d;
+  return rival ? applyCardRewrites(s, seat, d, queryEffectiveAbilities(s, rival)) : d;
 }
 // Only a current form's own slots can be borrowed. Nested borrowing is not supported.
 export function copyableAttacks(s: S, move: AttackSlotDefinition) {
   const p = s.players[s.current];
   const rival = s.players[other(s.current)].active;
-  const sources = move.copyOwnBenchAttack
-    ? p.bench.flatMap((e, index) =>
-        pokemon(s, e).ruleTags?.includes(move.copyOwnBenchAttack!) ? [{ e, index }] : [],
-      )
-    : move.copyOpponentAttack && rival
-      ? [{ e: rival, index: -1 }]
-      : [];
+  const copy = move.copy;
+  const sources =
+    copy?.from === "bench"
+      ? p.bench.flatMap((e, index) =>
+          pokemon(s, e).ruleTags?.includes(copy.trait) ? [{ e, index }] : [],
+        )
+      : copy?.from === "opponent" && rival
+        ? [{ e: rival, index: -1 }]
+        : [];
   return sources.flatMap(({ e, index }) =>
     pokemon(s, e)
       .attacks.filter(
-        (a) =>
-          !a.copyOpponentAttack &&
-          !a.copyOwnBenchAttack &&
-          (a.powerKind !== "gx" || (available(p, "gx") && !move.powerKind)),
+        (a) => !a.copy && (a.powerKind !== "gx" || (available(p, "gx") && !move.powerKind)),
       )
       .map((body) => ({ source: top(e), body, index, name: pokemon(s, e).name })),
   );
@@ -59,20 +60,26 @@ export function executingAttack(s: S, id: string) {
   const declared = attacks(s, s.players[s.current].active!).find((a) => a.id === id);
   const copied = s.progress.strike?.copied;
   if (!copied) return declared ? { declared, body: declared } : undefined;
-  const resolved = resolveBehaviorBorrowedAttack(s, id, copied);
+  const resolved = resolveBorrowedAttack(s, id, copied);
   if (resolved) return resolved;
-  if (!declared || (!declared.copyOpponentAttack && !declared.copyOwnBenchAttack)) return;
+  if (!declared || !declared.copy) return;
   const source = definition(s, copied.source);
   const form = source.asPokemon ?? (source.category === "pokemon" ? source : undefined);
-  const body = form?.attacks.find(
-    (a) => a.id === copied.slot && !a.copyOpponentAttack && !a.copyOwnBenchAttack,
-  );
+  const body = form?.attacks.find((a) => a.id === copied.slot && !a.copy);
   if (body) return { declared, body };
+}
+function requirementsMet(s: S, a: AttackSlotDefinition) {
+  const { requirements } = a;
+  return (
+    (s.turn > 1 || s.config.rules.firstTurn?.attack || requirements?.firstTurn) &&
+    s.players[s.current].lostZone.length >= (requirements?.minLostZone ?? 0) &&
+    (!requirements?.bench || s.players[other(s.current)].bench.length > 0)
+  );
 }
 export function moves(s: S, second = false) {
   const p = s.players[s.current],
-    e = p.active!,
-    x = e.conditions.exclusive,
+    e = p.active,
+    x = e?.conditions.exclusive,
     first = s.progress.strike;
   if (
     !e ||
@@ -81,35 +88,23 @@ export function moves(s: S, second = false) {
     x?.kind === "paralysis"
   )
     return [];
-  const again = canBehaviorAttackAgain(s, e, queryEffectiveAbilities(s, e));
-  if (
-    second &&
-    (!first || first.count !== 1 || first.user !== e.id || (!again && !has(s, e, "repeat")))
-  )
+  const abilities = queryEffectiveAbilities(s, e);
+  const again = canScriptAttackAgain(s, e, abilities);
+  const repeat = abilities.some((a) => a.script && s.behaviors?.get(a.script)?.repeatGrantedAttack);
+  if (second && (!first || first.count !== 1 || first.user !== e.id || (!again && !repeat)))
     return [];
   const units = queryEffectiveEnergyUnits(s, e);
   return attacks(s, e)
     .filter(
       (a) =>
-        (s.turn > 1 || s.config.rules.firstTurn?.attack || a.firstTurn) &&
-        p.lostZone.length >= (a.minLostZone ?? 0) &&
+        requirementsMet(s, a) &&
         !modifierValues(s, s.current, "cannot_attack", e, a.id).length &&
-        (!(a.copyOpponentAttack || a.copyOwnBenchAttack) || copyableAttacks(s, a).length) &&
-        (!second || has(s, e, "repeat") || (!a.grant && !first?.granted)) &&
-        (!a.requiresBench || s.players[other(s.current)].bench.length) &&
+        (!a.copy || copyableAttacks(s, a).length) &&
+        (!second || repeat || (!a.grant && !first?.granted)) &&
         available(p, a.powerKind) &&
         matchEnergy(queryEffectiveAttackCost(s, e, a), units),
     )
     .map((a) => a.id);
-}
-export function embrace(s: S, seat: SeatId) {
-  return collectBehaviorMainActions(
-    s,
-    seat,
-    { handPlayLocked: handPlayLocked(s), remainingHP: (e) => remainingHP(s, e) },
-    boardAbilities(s, seat),
-    "embrace",
-  ).filter((a) => a.kind === "embrace");
 }
 export const boardAbilities = (s: S, seat: SeatId) =>
   board(s.players[seat]).flatMap((e) => queryEffectiveAbilities(s, e));
@@ -121,13 +116,16 @@ function currentLock(s: S, key: keyof S["progress"]["locks"]) {
 }
 export const handPlayLocked = (s: S, trainerOnly = false) =>
   !!currentLock(s, trainerOnly ? "trainer_hand" : "hand");
-function matchingBenchSlots(s: S, traits: AttackSlotDefinition["benchDamageTraits"]) {
+function matchingBenchSlots(s: S, traits: RuleTag[] | undefined) {
   return s.players[other(s.current)].bench.flatMap((e, i) =>
     !traits || pokemon(s, e).ruleTags?.some((t) => traits.includes(t)) ? [i + 1] : [],
   );
 }
 export function benchRecipients(s: S, move: AttackSlotDefinition) {
-  return matchingBenchSlots(s, move.benchDamageTraits);
+  return matchingBenchSlots(
+    s,
+    move.targets && "traits" in move.targets ? move.targets.traits : undefined,
+  );
 }
 /** Conditional costs always extend the declared attack's effective cost, not the copied text. */
 export function hasExtraEnergy(
@@ -141,6 +139,14 @@ export function hasExtraEnergy(
     queryEffectiveEnergyUnits(s, e),
   );
 }
+function targetCount(
+  spec: NonNullable<AttackSlotDefinition["targets"]>,
+  available: number,
+  bonus?: number,
+) {
+  if ("all" in spec && spec.all) return 0;
+  return Math.min(bonus ?? ("count" in spec ? spec.count : undefined) ?? 1, available);
+}
 /** Single A4 target policy shared by execution, legal prompts and snapshot validation. */
 export function damageTargets(
   s: S,
@@ -148,18 +154,18 @@ export function damageTargets(
 ): { slots: number[]; count: number; damage?: number | undefined } {
   if (!attack) return { slots: [], count: 0 };
   const { declared, body } = attack;
-  const extra = body.extraEnergyBenchDamage;
+  const spec = body.targets;
+  if (!spec) return { slots: [], count: 0 };
+  const extra = "extraEnergy" in spec ? spec.extraEnergy : undefined;
   const bonus = extra && hasExtraEnergy(s, declared, extra.cost) ? extra : undefined;
-  const damage = bonus?.damage ?? body.benchDamage;
-  if (!damage && !body.damageTarget) return { slots: [], count: 0 };
-  const traits = bonus?.traits ?? body.benchDamageTraits;
+  const damage = bonus?.damage ?? ("benchDamage" in spec ? spec.benchDamage : undefined);
+  if (!damage && !("zone" in spec)) return { slots: [], count: 0 };
+  const traits = bonus?.traits ?? ("traits" in spec ? spec.traits : undefined);
   const slots = matchingBenchSlots(s, traits);
-  if (body.damageTarget === "any_opponent") slots.unshift(0);
+  if ("zone" in spec && spec.zone === "any_opponent") slots.unshift(0);
   return {
     slots,
-    count: body.benchDamageAll
-      ? 0
-      : Math.min(bonus?.targetCount ?? body.targetCount ?? 1, slots.length),
+    count: targetCount(spec, slots.length, bonus?.targetCount),
     damage,
   };
 }
@@ -188,14 +194,6 @@ export const trainerLocked = (s: S) => !!currentLock(s, "trainer");
 export function protectedTarget(s: S, e: E) {
   const lock = currentLock(s, "protection");
   return !!lock && lock.target === e.id;
-}
-export class Unresolved extends Error {
-  constructor(
-    readonly step: string,
-    readonly sources: string[] = [],
-  ) {
-    super(step);
-  }
 }
 export function ensureResolved(s: S) {
   if (!s.turn) return;
@@ -250,15 +248,23 @@ export function conflict(s: S, staticCheck = false) {
       .map((i) => definition(s, i.id));
     return defs.flatMap((d) => (d.category === "pokemon" ? d.abilities : []));
   };
-  return suppressionConflict(slots);
+  return suppressionConflict(slots, s.behaviors);
 }
 // The pre-deal admission check uses the same predicate, before any state or
 // private starting cards are generated.
-export function suppressionConflict(slots: (seat: SeatId) => AbilitySlotDefinition[]) {
+export function suppressionConflict(
+  slots: (seat: SeatId) => AbilitySlotDefinition[],
+  scripts: S["behaviors"],
+) {
   for (const seat of ["A", "B"] as const) {
-    const flutter = slots(seat).find((a) => a.mechanic === "suppress_active");
-    const rival = slots(other(seat)).find((a) => a.rule === "gas" || a.rule === "basic_lock");
-    if (flutter && rival) return [flutter.id, rival.id];
+    for (const source of slots(seat)) {
+      const conflicts = source.script && scripts?.get(source.script)?.conflictsWith;
+      if (!conflicts) continue;
+      const rival = slots(other(seat)).find(
+        (slot) => slot.script && conflicts.includes(slot.script),
+      );
+      if (rival) return [source.id, rival.id];
+    }
   }
   return null;
 }

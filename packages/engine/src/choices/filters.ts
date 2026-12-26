@@ -1,3 +1,4 @@
+import { isSourceHost } from "../state/queries.js";
 import {
   canBenchBasic,
   hasRuleBox,
@@ -9,7 +10,6 @@ import {
 import type { CardInstanceId, InPlayEntityId } from "../domain/identity.js";
 import type { Position } from "../state/model.js";
 import { board, definition, pokemon, top } from "../state/queries.js";
-import type { EnergyAttributeCode } from "../domain/identity.js";
 import { canAffectTarget } from "../modifiers/protection.js";
 import { handPlayLocked } from "../modifiers/rules.js";
 import { canAttachEnergy } from "../modifiers/index.js";
@@ -79,11 +79,7 @@ export function canEffectAttachEnergy(
       hosts.some((i) => canAttachEnergy(s, board(p)[i]!, definition(s, id), step.zone)),
   );
 }
-export function opponentEnergyIndices(
-  s: Position,
-  seat: SeatId,
-  step: Extract<EffectNode, { kind: "discard_opponent_energy" }>,
-) {
+export function opponentEnergyIndices(s: Position, seat: SeatId, step: { specialOnly?: boolean }) {
   const host = s.players[other(seat)].active;
   if (!host || !canAffectTarget({ s }, host, { controller: seat })) return [];
   return host.attachments.flatMap((a, i) =>
@@ -243,6 +239,7 @@ export function returnEligible(
   source?: CardInstanceId,
 ) {
   return (
+    (!n.target || (!!source && isSourceHost(entity, source))) &&
     (!n.excludeSourceName || !source || pokemon(s, entity).name !== definition(s, source).name) &&
     (!n.excludeVAndGX ||
       !pokemon(s, entity).ruleTags?.some(
@@ -260,21 +257,5 @@ export function benchMatches(
     (!n.benchTraits ||
       !!pokemon(s, entity).ruleTags?.some((tag) => n.benchTraits!.includes(tag))) &&
     (!n.benchPredicate || matchesCardPredicate(pokemon(s, entity), n.benchPredicate, entity))
-  );
-}
-/** Current attachment role and the underlying printed Basic Energy must both match. */
-export function movableBasicEnergy(s: Position, seat: SeatId, attribute?: EnergyAttributeCode) {
-  const hosts = board(s.players[seat]);
-  if (hosts.length < 2) return [];
-  return hosts.flatMap((host, hostIndex) =>
-    host.attachments.flatMap((a) => {
-      const d = definition(s, a.card);
-      return a.role === "basic_energy" &&
-        d.category === "energy" &&
-        d.basic &&
-        (attribute === undefined || d.provides?.includes(attribute))
-        ? [{ card: a.card, host: hostIndex }]
-        : [];
-    }),
   );
 }

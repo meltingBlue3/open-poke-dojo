@@ -1,5 +1,6 @@
 import { createPortal } from "react-dom";
 import type { Action } from "@open-poke-dojo/engine";
+import { actionSource } from "@open-poke-dojo/engine";
 import { CardFace, UiIcon, type CardPresentation } from "@open-poke-dojo/ui";
 import type { BattleCatalog } from "../../utils/battleHud";
 import type { ZoneInspectorState } from "./logic/models";
@@ -29,9 +30,11 @@ export function ZoneInspectorModal({
 }: ZoneInspectorProps) {
   const prints = zone.ownDiscard ? discard : zone.prints;
   const recoveries = new Map(
-    (zone.ownDiscard ? legalActions : []).flatMap((a) =>
-      a.kind === "recover_discard" ? [[a.index, a] as const] : [],
-    ),
+    (zone.ownDiscard ? legalActions : []).flatMap((a) => {
+      if (a.kind !== "card_action") return [];
+      const source = actionSource(a.sourceRef);
+      return source?.zone === "discard" ? [[source.index, a] as const] : [];
+    }),
   );
   return createPortal(
     <div

@@ -36,7 +36,8 @@
             "damage": 10,
             "a5Effect": [
               {
-                "kind": "lock_attack"
+                "kind": "behavior",
+                "id": "lock.attack"
               }
             ]
           }

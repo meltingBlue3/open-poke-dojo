@@ -19,7 +19,8 @@
         "requires": "none",
         "effect": [
           {
-            "kind": "pay_lost_zone_cost",
+            "kind": "pay_discard_cost",
+            "destination": "lost_zone",
             "count": 1
           },
           {

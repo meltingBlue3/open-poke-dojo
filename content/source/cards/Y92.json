@@ -19,7 +19,7 @@
         "requires": "none",
         "effect": [
           {
-            "kind": "choose_one",
+            "kind": "choose",
             "branches": [
               [
                 {

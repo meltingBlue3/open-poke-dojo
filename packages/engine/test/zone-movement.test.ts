@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "../../rules/src/behaviors/index.js";
 import { expect, test } from "vitest";
 import { zonesOps, flowOps } from "../src/effects/operations.js";
 import { fixtureTx, initial } from "./mutation-fixture.js";
@@ -51,6 +52,7 @@ test.each(["duplicate", "stale", "other seat"])(
 
 test("a mixed discard applies replacements per card and rotates the hand once", () => {
   const { s, tx, p, ids } = fixture();
+  Object.defineProperty(s, "behaviors", { value: DEFAULT_RULE_SCRIPTS });
   zonesOps.draw(tx, "A", "opening", 3);
   zonesOps.discard(tx, [ids[1]!, ids[2]!]);
   expect(p.hand).toEqual([ids[0]]);

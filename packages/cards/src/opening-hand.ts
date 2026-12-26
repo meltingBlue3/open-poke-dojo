@@ -1,27 +1,4 @@
-import {
-  splitMixSeed,
-  shuffle,
-  isBasic,
-  lookup,
-  type MatchContentBundle,
-} from "@open-poke-dojo/engine";
-export function simulateTestHand(
-  deckPrintIds: number[],
-  content: MatchContentBundle,
-  seed: number,
-  goingFirst = true,
-) {
-  return dealTestHand(deckPrintIds, seed, (id) => {
-    if (!content.prints[id]) throw Error("invalid deck");
-    const card = lookup(content, id);
-    if (!card) throw Error("invalid deck");
-    const { setup } = card;
-    return {
-      basic: isBasic(card) && !setup,
-      optional: setup === "active" || setup === "optional" || (!goingFirst && setup === "second"),
-    };
-  });
-}
+import { splitMixSeed, shuffle } from "@open-poke-dojo/engine";
 
 /** Practice-only draw. Public catalogs can supply setup eligibility without
  * downloading executable definitions or using a live match's randomness. */
@@ -49,20 +26,11 @@ export function dealTestHand(
     isMulligan: isMandatoryMulligan,
   };
 }
-export function drawNextTestCard(session: ReturnType<typeof simulateTestHand>) {
+export function drawNextTestCard(session: ReturnType<typeof dealTestHand>) {
   const [card, ...remainingDeck] = session.remainingDeck;
   return card === undefined
     ? session
     : { ...session, hand: [...session.hand, card], remainingDeck };
-}
-export function runTestHandStats(
-  deck: number[],
-  content: MatchContentBundle,
-  seed: number,
-  trials: number,
-  goingFirst = true,
-) {
-  return testHandStats(trials, (i) => simulateTestHand(deck, content, seed + i, goingFirst));
 }
 export function testHandStats(
   trials: number,

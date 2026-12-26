@@ -54,7 +54,7 @@ test("a Git package supports multiple prints and slots with no parallel rule met
   input.prints.push({ printId: 900, gameplayId: "eevee" });
   input.formats[0].playablePrintIds.push(900);
   mon.definition.attacks.push({ id: "another", name: "第二招", cost: [1, 1], damage: 50 });
-  mon.definition.abilities.push({ id: "one", name: "回复", mechanic: "heal" });
+  mon.definition.abilities.push({ id: "one", name: "回复", script: "heal" });
   const bytes = buildPackage(input, sha);
   const { sha256, ...body } = JSON.parse(Buffer.from(bytes).toString());
   expect(sha256).toBe(sha(canonicalBytes(body)));
@@ -133,7 +133,7 @@ test("active effects require a supported trigger, explicit usage and bounded wor
   const valid = { id: "look", name: "查看", quota: "entity", activation };
   for (const fields of [
     { quota: undefined },
-    { mechanic: "heal" },
+    { script: "heal" },
     { activation: { ...activation, trigger: "hand_to_bench", requiresEnergy: 7 } },
     {
       activation: {
@@ -144,7 +144,7 @@ test("active effects require a supported trigger, explicit usage and bounded wor
     {
       activation: {
         ...activation,
-        effect: [{ kind: "repeat", count: 1000, nodes: [look, look, look, look] }],
+        effect: [{ kind: "sequence", repeat: 1000, nodes: [look, look, look, look] }],
       },
     },
     { activation: { ...activation, effect: [{ kind: "move_counters", max: 0 }] } },
@@ -183,7 +183,7 @@ test("rejects ambiguous private limits, invalid discard filters, and impossible 
     { kind: "recover_discard", filters: [], destination: "hand", max: 1 },
     { kind: "recover_discard", filters: ["pokemon"], destination: "bench", max: 3 },
     { kind: "draw_cards", count: { whenRemaining: 7, then: 8, otherwise: 6 } },
-    { kind: "return_hand", destination: "top" },
+    { kind: "move_hand", count: "all", destination: "top" },
   ]) {
     const input = source();
     input.revisions[2].definition.effect = [node];
@@ -193,16 +193,22 @@ test("rejects ambiguous private limits, invalid discard filters, and impossible 
 
 test("expansion is bounded for trainer text, attacks and grants, including empty branches", () => {
   const nodes = [
-    { kind: "repeat", count: 100, nodes: [{ kind: "repeat", count: 100, nodes: [] }] },
-    { kind: "for_each", side: "self", nodes: [{ kind: "coins", count: 50 }] },
-    { kind: "repeat", count: 1000, nodes: [{ kind: "choose_one", branches: [[], [], []] }] },
+    { kind: "sequence", repeat: 100, nodes: [{ kind: "sequence", repeat: 100, nodes: [] }] },
+    { kind: "sequence", forEach: "self", nodes: [{ kind: "coins", count: 50 }] },
+    { kind: "sequence", repeat: 1000, nodes: [{ kind: "choose", branches: [[], [], []] }] },
     {
       kind: "optional",
       nodes: [
         {
-          kind: "repeat",
-          count: 1000,
-          nodes: [{ kind: "random_branch", heads: [], tails: [{ kind: "discard_hand" }] }],
+          kind: "sequence",
+          repeat: 1000,
+          nodes: [
+            {
+              kind: "random_branch",
+              heads: [],
+              tails: [{ kind: "move_hand", destination: "discard", count: "all" }],
+            },
+          ],
         },
       ],
     },
@@ -222,8 +228,8 @@ test("expansion is bounded for trainer text, attacks and grants, including empty
   }
   const ok = source();
   ok.revisions[2].definition.effect.push({
-    kind: "repeat",
-    count: 2,
+    kind: "sequence",
+    repeat: 2,
     nodes: [{ kind: "coins", count: 2 }],
   });
   expect(() => readPackage(buildPackage(ok, sha), sha)).not.toThrow();
@@ -233,7 +239,7 @@ test("a rehashed file cannot bypass rule checks and printing a grant needs no se
   const input = source();
   const tool = input.revisions[2].definition;
   tool.subtype = "pokemon_tool";
-  tool.grant = { id: "power", name: "回复", mechanic: "heal", powerKind: "vstar" };
+  tool.grant = { id: "power", name: "回复", script: "heal", powerKind: "vstar" };
   tool.grantedAttacks = [{ id: "bonus", name: "借用", cost: [1], damage: 30 }];
   const bytes = buildPackage(input, sha);
   const pkg = readPackage(bytes, sha);

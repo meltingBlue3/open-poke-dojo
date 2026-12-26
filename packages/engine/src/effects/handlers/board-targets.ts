@@ -2,30 +2,35 @@ import { boardOps, combatOps, flowOps } from "../operations.js";
 import { other } from "../../domain/content.js";
 import type { PlayerPrompt } from "../../state/model.js";
 import { returnEligible, benchMatches, fieldCards } from "../../choices/filters.js";
-import { board, definition, isSourceHost, pokemon, top } from "../../state/queries.js";
+import { board, definition, isSourceHost, pokemon } from "../../state/queries.js";
 import {
   defineHandler,
   type NodeOf,
   type EffectExecContext,
   type EffectPromptContext,
 } from "./types.js";
-import { cardPrompt, owner, completeHandler } from "./shared.js";
+import { cardPrompt, owner } from "./shared.js";
 
-function executeShuffleSource(
-  { tx, s, frame: f, seat, result }: EffectExecContext,
-  n: NodeOf<"shuffle_source" | "discard_source">,
+function executeSource(
+  { tx, s, frame, seat, result }: EffectExecContext,
+  n: NodeOf<"return_pokemon">,
 ) {
-  const p = s.players[seat];
-  const source = board(p).find((e) => top(e) === f.sourceCards[0]);
   if (
-    n.kind === "discard_source" &&
+    n.destination === "discard" &&
     !s.progress.borrowed &&
-    s.staging.some((x) => x.purpose === "in_use_trainer" && f.sourceCards.includes(x.card))
+    s.staging.some((x) => x.purpose === "in_use_trainer" && frame.sourceCards.includes(x.card))
   )
     return flowOps.complete(tx, result(flowOps.dispose(tx)));
-  if (source)
-    boardOps.leavePlay(tx, seat, source, n.kind === "shuffle_source" ? "deck" : "discard");
-  flowOps.complete(tx, result(Number(!!source)));
+  const source = board(s.players[seat]).find((host) => isSourceHost(host, frame.sourceCards[0]));
+  if (!source) return flowOps.complete(tx, result(0));
+  const { blocked } = boardOps.removeEntity(
+    tx,
+    seat,
+    source,
+    n.destination ?? "hand",
+    n.keepAttachments,
+  );
+  flowOps.complete(tx, result(Number(!blocked), { blocked, selectedTargets: [source.id] }));
 }
 function promptSelectTarget(
   { s, seat, actor, generation, base, frame }: EffectPromptContext,
@@ -84,37 +89,6 @@ function executeSelectTarget(
 }
 
 export const boardTargetsHandlers = Object.freeze([
-  defineHandler("devolve", {
-    execute({ tx, s, seat, result }, n) {
-      const targets = board(s.players[other(seat)]).filter((e) => e.layers.length > 1);
-      let applied = 0;
-      for (const e of targets) if (boardOps.devolve(tx, e, n.destination)) applied++;
-      flowOps.complete(tx, result(applied, { blocked: applied < targets.length }));
-    },
-  }),
-  defineHandler("discard_bench_to", {
-    promptActor(_s, frame, n) {
-      return owner(frame.controller, n.side);
-    },
-    prompt({ s, actor, generation, base }, n) {
-      const bench = s.players[actor].bench;
-      const count = bench.length - n.remaining;
-      if (count <= 0) return null;
-      const refs = bench.map((_, i) => ["bench", actor, generation, i].join("-"));
-      return cardPrompt(base, "bench", "discard_bench", refs, count);
-    },
-    execute({ tx, s, seat, prompt, answer: d, result }, n) {
-      if (!prompt) {
-        flowOps.complete(tx, result(0));
-        return;
-      }
-      if (d?.kind !== "select_cards") throw Error("bench selection required");
-      const target = owner(seat, n.side);
-      const hosts = d.cards.map((ref) => s.players[target].bench[prompt.options.indexOf(ref)]!);
-      for (const host of hosts) boardOps.leavePlay(tx, target, host);
-      flowOps.complete(tx, result(hosts.length, { selectedTargets: hosts.map((h) => h.id) }));
-    },
-  }),
   defineHandler("remove_field_card", {
     prompt({ s, seat, generation, base }, n) {
       if (n.all || (!n.targets.includes("pokemon_tool") && !n.max)) return null;
@@ -165,14 +139,10 @@ export const boardTargetsHandlers = Object.freeze([
       flowOps.complete(tx, result(removed, { blocked: removed < targets.length }));
     },
   }),
-  defineHandler("shuffle_source", { execute: executeShuffleSource }),
-  defineHandler("discard_source", { execute: executeShuffleSource }),
-  completeHandler("return_bench", ({ tx }) => boardOps.returnBench(tx)),
-  completeHandler("return_opponent", ({ tx }) => boardOps.returnOpponent(tx)),
-  completeHandler("return_source_with_attachments", ({ tx }) =>
-    boardOps.returnSourceWithAttachments(tx),
-  ),
-  defineHandler("return_pokemon", { prompt: promptSelectTarget, execute: executeSelectTarget }),
+  defineHandler("return_pokemon", {
+    prompt: (ctx, n) => (n.target ? null : promptSelectTarget(ctx, n)),
+    execute: (ctx, n) => (n.target ? executeSource(ctx, n) : executeSelectTarget(ctx, n)),
+  }),
   defineHandler("switch_active", {
     promptActor(_s, frame, n) {
       return owner(frame.controller, n.chooser ?? "self");
@@ -180,12 +150,6 @@ export const boardTargetsHandlers = Object.freeze([
     prompt: promptSelectTarget,
     execute: executeSelectTarget,
   }),
-  completeHandler("knock_out_source", ({ tx, frame }) =>
-    combatOps.markSourceKnockout(tx, frame.sourceCards[0]!),
-  ),
-  completeHandler("knock_out_opponent", ({ tx }) =>
-    combatOps.markOpponentKnockout(tx) ? 1 : { blocked: true },
-  ),
   defineHandler("allocate_damage_counters", {
     prompt({ s, seat, actor, generation, base }, n) {
       const opponent = s.players[other(seat)];

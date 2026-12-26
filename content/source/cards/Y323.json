@@ -58,7 +58,12 @@
             "powerKind": "gx",
             "damage": 200,
             "cost": [4, 4, 4],
-            "extraEnergyBenchDamage": { "cost": [4, 4, 4], "damage": 170 }
+            "targets": {
+              "extraEnergy": {
+                "cost": [4, 4, 4],
+                "damage": 170
+              }
+            }
           }
         ],
         "abilities": []

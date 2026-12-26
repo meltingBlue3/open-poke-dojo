@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, it } from "vitest";
 import {
   advanceMatch,
@@ -22,7 +23,7 @@ import { example, walkthrough } from "../src/index.js";
 
 const candidate = () => {
   const original = example(),
-    opening = openMatch(original);
+    opening = openMatch(original, DEFAULT_RULE_SCRIPTS);
   if (opening.status !== "candidate") throw Error(opening.status);
   return { opening, original };
 };
@@ -110,7 +111,7 @@ it("independently checks movement, active-form sequence, previous turn and pendi
   const corrupt = (change: (s: MatchState) => void, code: string, detail: string) => {
     const s = clone(final);
     change(s);
-    expect(checkAuditInvariants(s)).toContainEqual({ code, detail });
+    expect(checkAuditInvariants(s, DEFAULT_RULE_SCRIPTS)).toContainEqual({ code, detail });
   };
   corrupt(
     (s) => {
@@ -173,7 +174,7 @@ it("keeps nested offline snapshots independent when a caller edits a later test 
   const steps = walkthrough().at(-1)!;
   const before = clone(walkthrough()[1]!);
   const saved = canonical(before);
-  const next = advanceMatch(before, steps.inputs[before.commitVersion]!);
+  const next = advanceMatch(before, steps.inputs[before.commitVersion]!, DEFAULT_RULE_SCRIPTS);
   if (next.status !== "candidate") throw Error(next.status);
   next.state.config.decks.A.reverse();
   next.state.receipts[0]!.intent = "changed";

@@ -1,3 +1,5 @@
+import { rulesPosition } from "@open-poke-dojo/rules";
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import {
   advanceMatch,
@@ -30,7 +32,7 @@ const chuck = 13125,
   foe = 13100;
 
 function recovery(s: MatchState) {
-  return legalActions(s, s.current).filter((a) => a.kind === "recover_discard");
+  return legalActions(s, s.current, DEFAULT_RULE_SCRIPTS).filter((a) => a.kind === "card_action");
 }
 
 function opened() {
@@ -49,18 +51,26 @@ test("Chuck's recovery is an exact private cost, independently of Supporter usag
   const source = s.players.A.discard[0]!;
   expect(prints(s, [source])).toEqual([chuck]);
   expect(s.players.A.supporterUsed).toBe(true);
-  expect(recovery(s)).toEqual([{ kind: "recover_discard", index: 0 }]);
-  expect(legalActions(s, "B")).not.toContainEqual(recovery(s)[0]);
+  expect(recovery(s)).toEqual([
+    {
+      kind: "card_action",
+      scriptId: "discard.recover",
+      sourceRef: "discard-A-" + s.commitVersion + "-0",
+    },
+  ]);
+  expect(legalActions(s, "B", DEFAULT_RULE_SCRIPTS)).not.toContainEqual(recovery(s)[0]);
   expect(
     advanceMatch(
       s,
       input(s, "A", {
         type: "action",
         action: {
-          kind: "recover_discard",
-          index: 1,
+          kind: "card_action",
+          scriptId: "discard.recover",
+          sourceRef: "discard-A-" + s.commitVersion + "-1",
         },
       }),
+      DEFAULT_RULE_SCRIPTS,
     ).status,
   ).toBe("rejected");
   s = act(s, recovery(s)[0]!);
@@ -88,10 +98,11 @@ test("Chuck's recovery is an exact private cost, independently of Supporter usag
           cards: p.options.slice(0, 2).map(String),
         },
       }),
+      DEFAULT_RULE_SCRIPTS,
     ).status,
   ).toBe("rejected");
   for (const observer of outside) {
-    const view = readMatch(s, observer);
+    const view = readMatch(s, observer, DEFAULT_RULE_SCRIPTS);
     if ("prompt" in view) {
       expect(view.prompt).toBeNull();
       expect(view.players.A.hand).toBeNull();
@@ -106,7 +117,7 @@ test("Chuck's recovery is an exact private cost, independently of Supporter usag
   expect(s.players.A.supporterUsed).toBe(true);
   expect(can(s, chuck)).toBe(false);
   for (const observer of outside) {
-    const view = readMatch(s, observer);
+    const view = readMatch(s, observer, DEFAULT_RULE_SCRIPTS);
     if ("events" in view)
       expect(view.events).toContainEqual({
         type: "cardsRevealed",
@@ -127,8 +138,10 @@ test("recovering before Supporter play leaves the turn allowance and ordinary da
   expect(can(s, chuck)).toBe(true);
   s = play(s, chuck);
   expect(s.players.A.supporterUsed).toBe(true);
-  expect(queryAttackDamageModifiers(s, active(s), active(s, "B")).attacker).toBe(30);
-  expect(queryAttackDamageModifiers(s, active(s), s.players.B.bench[0]!).attacker).toBe(0);
+  expect(queryAttackDamageModifiers(rulesPosition(s), active(s), active(s, "B")).attacker).toBe(30);
+  expect(
+    queryAttackDamageModifiers(rulesPosition(s), active(s), s.players.B.bench[0]!).attacker,
+  ).toBe(0);
   s = attack(s, "D1110");
   expect(s.events.findLast((e) => e.type === "damage")?.trace.D2).toBe(80);
   expect(active(s, "B").damageCounters).toBe(8);
@@ -138,7 +151,7 @@ test("recovering before Supporter play leaves the turn allowance and ordinary da
 test("non-Fighting attackers never receive the ordinary Supporter damage modifier", () => {
   let s = start([13094, chuck, psychic], { B: [foe] });
   s = play(cycle(attach(s, psychic)), chuck);
-  expect(queryAttackDamageModifiers(s, active(s), active(s, "B")).attacker).toBe(0);
+  expect(queryAttackDamageModifiers(rulesPosition(s), active(s), active(s, "B")).attacker).toBe(0);
   s = attack(s, "D1158");
   expect(s.events.findLast((e) => e.type === "damage")?.trace.D2).toBe(10);
   resume(s);

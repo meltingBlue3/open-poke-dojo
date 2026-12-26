@@ -43,7 +43,8 @@
             "damage": 0,
             "a5Effect": [
               {
-                "kind": "discard_hand_cards",
+                "kind": "move_hand",
+                "destination": "discard",
                 "count": 1
               },
               {

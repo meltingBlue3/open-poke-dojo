@@ -1,8 +1,9 @@
 export { cardAttribute } from "./card-attribute.js";
 export * from "./schemas.js";
 export type * from "./catalog-types.js";
-export { expandDeck, validDraft, type DeckCardEntry, type PresetDeck } from "./decks.js";
-export * from "./test-hand.js";
+export { summaryBehavior } from "./ability-summary.js";
+export { checked, expandDeck, validDraft, type DeckCardEntry, type PresetDeck } from "./decks.js";
+export * from "./opening-hand.js";
 export * from "./package/codec.js";
 export * from "./package/content.js";
 export { normalizePackageV2ToV3 } from "./package/legacy-v2.js";

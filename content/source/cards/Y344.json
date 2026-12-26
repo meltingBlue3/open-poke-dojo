@@ -62,7 +62,8 @@
             "damage": 0,
             "a5Effect": [
               {
-                "kind": "hand_play_lock"
+                "kind": "behavior",
+                "id": "lock.hand"
               }
             ],
             "extraEnergyEffect": {

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import ts from "typescript";
 import { pathToFileURL } from "node:url";
 import { LEGACY_COMPLEXITY_LIMITS, LEGACY_HARDCODED_UI_FILES } from "./eslint-legacy-limits.mjs";
 
@@ -84,13 +85,29 @@ for (const { rel, lines, bytes } of globalCssLimits) {
 
 // 6. Engine Surface Ratchet. Runtime dependencies must form a DAG.
 // The exhaustive registry has a compile-time check against EffectNode["kind"].
+function attackFieldCount(modulePath) {
+  // Include inherited properties, whether the public type is an interface or a type alias.
+  const program = ts.createProgram([modulePath], {
+    target: ts.ScriptTarget.ESNext,
+    module: ts.ModuleKind.NodeNext,
+  });
+  const file = program.getSourceFile(modulePath);
+  const checker = program.getTypeChecker();
+  const module = file && checker.getSymbolAtLocation(file);
+  const slot =
+    module && checker.getExportsOfModule(module).find((s) => s.name === "AttackSlotDefinition");
+  const type = slot && checker.getDeclaredTypeOfSymbol(slot);
+  if (!type || !type.getProperties().length || type.getStringIndexType())
+    throw Error("Cannot count AttackSlotDefinition fields");
+  const variants = type.isUnion() ? type.types : [type];
+  return new Set(variants.flatMap((t) => t.getProperties().map((p) => p.name))).size;
+}
 const surfaceLimits = {
-  effectKinds: 94,
-  // M6.3 review: 93 -> 103 files, 13,814 -> 14,387 lines. The added modules
-  // separate resolution, behavior writes, target checks and card movement.
-  sourceFiles: 103,
-  // Turn-end review: +15 for HP expiry checks and independent history reconstruction.
-  sourceLines: 14402,
+  effectKinds: 34,
+  attackFields: 20,
+  // M6.4 review: CardScript SDK (hooks, ops, prompt, actions, active) + 34-node core DSL.
+  sourceFiles: 104,
+  sourceLines: 14589,
 };
 
 const engine = path.join(ROOT, "packages", "engine");
@@ -128,6 +145,7 @@ try {
   );
   surface = {
     effectKinds: EFFECT_NODE_KINDS.length,
+    attackFields: attackFieldCount(path.join(src, "domain/content.ts")),
     sourceFiles: sourceFiles.length,
     sourceLines,
   };

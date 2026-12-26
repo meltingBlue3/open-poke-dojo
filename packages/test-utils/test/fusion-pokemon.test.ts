@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -90,7 +91,7 @@ const copied: AttackSlotDefinition = {
   name: "交叉汇流",
   cost: [11, 11],
   damage: 0,
-  copyOwnBenchAttack: "fusion_strike",
+  copy: { from: "bench" as const, trait: "fusion_strike" },
 };
 function copyFixture() {
   const c = config(
@@ -104,7 +105,7 @@ function copyFixture() {
   user.retreat = 0;
   user.attacks = [
     copied,
-    { id: "pierce", name: "极巨奇迹", cost: [11], damage: 130, ignoreDefenderEffects: true },
+    { id: "pierce", name: "极巨奇迹", cost: [11], damage: 130, ignore: { defenderEffects: true } },
   ];
   form(c, 209).attacks = [lock];
   form(c, 31030, false).attacks = [{ id: "not-fusion", name: "非汇流", cost: [], damage: 100 }];
@@ -120,9 +121,10 @@ it("copies only a native Fusion Bench attack with declaration energy; persists i
     reason: "copy_bench_attack",
     options: ["0:blast"],
   });
-  expect(advanceMatch(prompt, command(prompt, "A", { kind: "resolve", index: 1 })).status).toBe(
-    "rejected",
-  );
+  expect(
+    advanceMatch(prompt, command(prompt, "A", { kind: "resolve", index: 1 }), DEFAULT_RULE_SCRIPTS)
+      .status,
+  ).toBe("rejected");
   for (const observer of [
     { role: "player", seat: "B" },
     { role: "spectator" },
@@ -164,7 +166,7 @@ it("named-energy damage counts attached physical cards on both of the user's pos
         factor: 40,
         expr: { kind: "attached_energy_cards", scope: "own_board", name: "双重无色能量" },
       },
-      damageTarget: "any_opponent",
+      targets: { zone: "any_opponent" },
     },
   ];
   const rival = form(c, 9100, false);
@@ -186,8 +188,8 @@ it("damage aura covers all own Fusion Pokémon once, not non-Fusion targets or o
   const c = config([30006], [9100, 209, 209, 31030]);
   const user = form(c, 30006, false);
   user.attacks = [
-    { id: "hit", name: "冲击", cost: [], damage: 130, damageTarget: "any_opponent" },
-    { id: "pierce", name: "极巨奇迹", cost: [], damage: 130, ignoreDefenderEffects: true },
+    { id: "hit", name: "冲击", cost: [], damage: 130, targets: { zone: "any_opponent" } },
+    { id: "pierce", name: "极巨奇迹", cost: [], damage: 130, ignore: { defenderEffects: true } },
   ];
   const rival = form(c, 9100);
   rival.hp = 500;
@@ -291,8 +293,11 @@ it("the authored Oricorio's copied attack places exactly five counters, ignoring
   const pending = cold(pick(attack(ready, "E0565")));
   expect(currentPrompt(pending)).toMatchObject({ kind: "allocate_counters", total: 5 });
   expect(
-    advanceMatch(pending, command(pending, "A", { kind: "allocate_counters", allocations: [6, 0] }))
-      .status,
+    advanceMatch(
+      pending,
+      command(pending, "A", { kind: "allocate_counters", allocations: [6, 0] }),
+      DEFAULT_RULE_SCRIPTS,
+    ).status,
   ).toBe("rejected");
   const done = cold(answer(pending, { kind: "allocate_counters", allocations: [2, 3] }));
   expect(active(done, "B").damageCounters).toBe(2);

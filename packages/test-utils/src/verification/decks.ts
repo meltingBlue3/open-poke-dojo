@@ -1,6 +1,6 @@
-import { CARD_CATALOG } from "../catalog.js";
-import type { Format } from "../catalog-types.js";
-import { checked, type DeckCardEntry, type PresetDeck } from "../decks.js";
+import { CARD_CATALOG } from "./catalog.js";
+import type { Format } from "@open-poke-dojo/cards";
+import { checked, type DeckCardEntry, type PresetDeck } from "@open-poke-dojo/cards";
 function preset(
   id: string,
   name: string,

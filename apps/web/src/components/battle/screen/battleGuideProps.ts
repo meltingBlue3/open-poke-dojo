@@ -29,7 +29,7 @@ export function getGuideBannerProps({
     selected: ui.selected,
     activePrompt: ui.activeBoardPrompt,
     retreatAnalysis: ui.retreatAnalysis,
-    discardPsychicCount: ui.discardPsychicCount,
+    scriptChoiceCount: ui.scriptChoiceCount,
     validHandTargetCount: ui.validFieldTargets.size,
     allocations: ui.allocations,
     evolveBenchSelected: ui.evolveBenchSelected,

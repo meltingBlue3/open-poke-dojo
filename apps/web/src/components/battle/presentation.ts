@@ -6,18 +6,9 @@ export function presentationReason(prompt: PlayerPrompt, envelope: BattleViewEnv
   return envelope.view.promptMeta?.reason ?? prompt.reason;
 }
 
-function embraceAbility(catalog: BattleCatalog, printId: number | undefined) {
-  return printId === undefined
-    ? undefined
-    : catalog[printId]?.abilitiesSummary.find(
-        (ability) => ability.behavior === "embrace" || ability.text === "embrace",
-      );
-}
-
-export function isEmbraceCard(catalog: BattleCatalog, printId: number): boolean {
-  return embraceAbility(catalog, printId) !== undefined;
-}
-
-export function getEmbraceAbilityName(catalog: BattleCatalog, printId: number | undefined): string {
-  return embraceAbility(catalog, printId)?.name ?? "弃牌区附能特性";
+export function actionName(catalog: BattleCatalog, print: number | undefined, scriptId: string) {
+  const card = print === undefined ? undefined : catalog[print];
+  return (
+    card?.abilitiesSummary.find((a) => a.behavior === scriptId)?.name ?? card?.name ?? "卡牌效果"
+  );
 }

@@ -1,7 +1,9 @@
+import { simulateTestHand, runTestHandStats } from "../src/verification/index.js";
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { test, expect, expectTypeOf } from "vitest";
 import {
   clone,
-  createBehaviorSet,
+  createScriptSet,
   lookup,
   validateDeck,
   advanceMatch,
@@ -13,7 +15,7 @@ import {
   type MatchState,
 } from "@open-poke-dojo/engine";
 import { standardRuleset, validateDeckForFormat } from "@open-poke-dojo/rules";
-import { expandDeck, simulateTestHand, runTestHandStats } from "@open-poke-dojo/cards";
+import { expandDeck } from "@open-poke-dojo/cards";
 import {
   standardPlayableContent as content,
   stage3Content,
@@ -21,7 +23,7 @@ import {
   PRESET_DECKS,
   parseDeckCode,
   exportDeckCode,
-} from "@open-poke-dojo/cards/verification";
+} from "@open-poke-dojo/test-utils/verification";
 import * as wire from "@open-poke-dojo/protocol";
 import {
   policyStreams,
@@ -70,7 +72,7 @@ test("declined concealed prize and ordinary prize yield identical opponent wire 
     const input = wire.toEngineAdvanceInput(cmd, "B", state.commitVersion);
     expectTypeOf(input).toEqualTypeOf<AdvanceInput>();
     expectTypeOf(env.view).toMatchTypeOf<ObserverView>();
-    const result = advanceMatch(state, input);
+    const result = advanceMatch(state, input, DEFAULT_RULE_SCRIPTS);
     expect(result.status).toBe("candidate");
     const ack = wire.BattleAckSchema.parse({
       commandId: cmd.commandId,
@@ -126,6 +128,7 @@ test("only an active action seat receives actions and exact optional keys surviv
     restoreMatch(
       { ...state, manifest: { ...state.manifest, engineVersion: "0.3.0-stage3" } },
       state.config,
+      DEFAULT_RULE_SCRIPTS,
     ).status,
   ).toBe("invalid");
 });
@@ -146,9 +149,13 @@ test("direct placement filters banned cards, caps multi-picks and rejects excess
   expect(p.options).not.toContain(banned.searchRef);
   expect(p.options).toHaveLength(2);
   for (const cards of [[banned.searchRef], p.options.map(String)])
-    expect(advanceMatch(state, command(state, "A", { kind: "select_cards", cards })).status).toBe(
-      "rejected",
-    );
+    expect(
+      advanceMatch(
+        state,
+        command(state, "A", { kind: "select_cards", cards }),
+        DEFAULT_RULE_SCRIPTS,
+      ).status,
+    ).toBe("rejected");
   expect(
     answer(state, { kind: "select_cards", cards: [String(p.options[0])] }).players.A.bench,
   ).toHaveLength(5);
@@ -161,7 +168,10 @@ test("format binds simulator and engine admission, verification prints are unava
   const { state } = runSimulatedMatch({ ...options, format: "expanded" });
   expect(state.config.rules.format).toBe("expanded");
   expect(() =>
-    createMatch({ ...state.config, rules: { ...standardRuleset, format: "standard" } }),
+    createMatch(
+      { ...state.config, rules: { ...standardRuleset, format: "standard" } },
+      DEFAULT_RULE_SCRIPTS,
+    ),
   ).toThrow();
   for (const id of [9100, 9101, 9102, 9103, 31030]) {
     expect(CARD_CATALOG[id]).toBeUndefined();
@@ -213,7 +223,7 @@ test("the tactical policy powers a stronger second attack and avoids losing its 
     { id: "heavy", name: "重", damage: 120, cost: [1, 1] },
   ];
   const decide = (s: MatchState) => {
-    const v = readMatch(s, { role: "player", seat: "A" });
+    const v = readMatch(s, { role: "player", seat: "A" }, DEFAULT_RULE_SCRIPTS);
     if (!("actions" in v)) throw Error("no view");
     return chooseObserverInput(v, "A", "tactical", () => 0, policyFacts(s.config.content));
   };
@@ -231,7 +241,7 @@ test("the tactical policy powers a stronger second attack and avoids losing its 
       id: "risk" as AbilitySlotId,
       name: "测试",
       quota: "entity",
-      activation: { trigger: "manual", effect: [{ kind: "knock_out_source" }] },
+      activation: { trigger: "manual", effect: [{ kind: "behavior", id: "knockout.source" }] },
     },
   ];
   expect(decide(opening(lone))).toMatchObject({ action: { kind: "attach" } });
@@ -255,10 +265,10 @@ test("opening choice varies, seat policy consumption is independent", () => {
   function decide(two: boolean) {
     const state = start(two ? [209, 209] : [209], [209]);
     const streams = policyStreams(10);
-    const a = readMatch(state, { role: "player", seat: "A" });
+    const a = readMatch(state, { role: "player", seat: "A" }, DEFAULT_RULE_SCRIPTS);
     if (!("actions" in a)) throw Error();
     chooseObserverInput(a, "A", "beginner", streams.A, policyFacts(state.config.content));
-    const b = readMatch(pass(state), { role: "player", seat: "B" });
+    const b = readMatch(pass(state), { role: "player", seat: "B" }, DEFAULT_RULE_SCRIPTS);
     if (!("actions" in b)) throw Error();
     return {
       view: b,
@@ -396,7 +406,7 @@ test.each(["ability", "nested", "executor", "rule"] as const)(
       mon.abilities.push({
         id: "custom" as AbilitySlotId,
         name: "Custom",
-        behavior: "missing-ability",
+        script: "missing-ability",
       });
     else if (mode === "rule")
       Reflect.set(mon.abilities, 0, { id: "rule", name: "Rule", rule: "unknown-rule" });
@@ -407,8 +417,8 @@ test.each(["ability", "nested", "executor", "rule"] as const)(
           condition: "has_deck",
           then: [
             {
-              kind: "repeat",
-              count: 1,
+              kind: "sequence",
+              repeat: 1,
               nodes: [
                 { kind: "behavior", id: mode === "nested" ? "missing-nested" : "no-executor" },
               ],
@@ -416,7 +426,7 @@ test.each(["ability", "nested", "executor", "rule"] as const)(
           ],
         },
       ];
-    const set = createBehaviorSet([{ id: "no-executor" }]);
+    const set = createScriptSet([{ id: "no-executor" }]);
     const result = auditContentBundle(c, CARD_CATALOG, [], standardRuleset, set);
     const message = {
       ability: "missing-ability",

@@ -5,18 +5,17 @@ import {
   flowOps,
   prizeOps,
 } from "../effects/operations.js";
-import { executeBehaviorMainAction } from "../behaviors/mutation.js";
+import { executeScriptMainAction } from "../behaviors/mutation.js";
 import { resume, afterEffect } from "../lifecycle/resume.js";
 import {
   conflict as findConflict,
   diagnostic as rulingDiagnostic,
   Unresolved,
-  boardAbilities,
   trainerLocked,
 } from "../modifiers/rules.js";
-import { BUILTIN_BEHAVIOR_SET, createBehaviorSet } from "../behaviors/registry.js";
-import { findBehaviorResolutionErrors } from "../behaviors/validation.js";
-import type { CardBehaviorSet } from "../behaviors/types.js";
+import { EMPTY_SCRIPT_SET, createScriptSet } from "../behaviors/registry.js";
+import { findScriptResolutionErrors } from "../behaviors/validation.js";
+import type { CardScriptSet } from "../behaviors/types.js";
 import { assertBehaviorFrameStates } from "../effects/handlers/behavior.js";
 import { attemptedTrainer, definition } from "../state/queries.js";
 import { resolve } from "../lifecycle/resolution.js";
@@ -67,25 +66,25 @@ export function reachableContent(source: MatchContentBundle, ids: readonly numbe
 }
 
 /** Production opening. The full-roster fixture adapter below shares the same rules. */
-export function openMatch(config: MatchConfig, behaviors = BUILTIN_BEHAVIOR_SET) {
+export function openMatch(config: MatchConfig, behaviors = EMPTY_SCRIPT_SET) {
   return start(config, behaviors, true);
 }
 
 export function start(
   config: MatchConfig,
-  behaviors: CardBehaviorSet = BUILTIN_BEHAVIOR_SET,
+  behaviors: CardScriptSet = EMPTY_SCRIPT_SET,
   production = false,
 ) {
   const ids = [...config.decks.A, ...config.decks.B];
   const { content, rules: format, decks } = config;
-  const errors = findBehaviorResolutionErrors(content, ids, behaviors);
+  const errors = findScriptResolutionErrors(content, ids, behaviors);
   if (!seats.every((a) => validateDeck(decks[a], content, format))) throw Error("invalid deck");
   const flagged = unresolvedGroup(content, ids);
   const missing = errors.join("; ") || (flagged ? "unresolved combination" : null);
   if (missing && !format.strictCombinationAdmission) throw Error(missing);
   if (production) {
     config = { ...config, content: reachableContent(config.content, ids) };
-    behaviors = createBehaviorSet([...behaviors.values()], { includeBuiltins: false });
+    behaviors = createScriptSet([...behaviors.values()]);
   }
   const { config: opening, instances, manifest, ...state } = initial(config);
   const context: EngineContext = { config: opening, instances, manifest, behaviors };
@@ -124,8 +123,8 @@ export function advance(
     return unresolved(hot, rulingDiagnostic(hot, error.step, error.sources, error.message));
   }
 }
-function runBehaviorAction(tx: EngineTx, seat: SeatId, a: Action) {
-  if (!executeBehaviorMainAction(tx, seat, a, boardAbilities(tx.s, seat), () => afterEffect(tx)))
+function runScriptAction(tx: EngineTx, seat: SeatId, a: Extract<Action, { kind: "card_action" }>) {
+  if (!executeScriptMainAction(tx, seat, a, () => afterEffect(tx)))
     throw Error("unhandled behavior action: " + a.kind);
 }
 function versionError(state: Position, input: AdvanceInput) {
@@ -170,8 +169,8 @@ function trainerLockApplies(state: Position, seat: SeatId, a: Action) {
 
 function dispatchAction(tx: EngineTx, seat: SeatId, a: Action) {
   switch (a.kind) {
-    case "embrace":
-      return runBehaviorAction(tx, seat, a);
+    case "card_action":
+      return runScriptAction(tx, seat, a);
     case "pass":
       return endTurn(tx);
     case "attack":
@@ -179,14 +178,6 @@ function dispatchAction(tx: EngineTx, seat: SeatId, a: Action) {
     case "trainer":
       if (flowOps.trainer(tx, a.cards)) resolve(tx);
       return;
-    case "recover_discard":
-      flowOps.pushFrame(
-        tx,
-        [{ kind: "discard_recovery" }],
-        [tx.s.players[seat].discard[a.index]!],
-        "M",
-      );
-      return resolve(tx);
     case "retreat":
       boardOps.retreat(tx, a.bench, a.discard);
       if (tx.s.next.type !== "action") return;

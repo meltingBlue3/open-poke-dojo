@@ -1,6 +1,6 @@
 import { expandDeck, type LoadedPackage, type PresetDeck } from "@open-poke-dojo/cards";
 import { replayMatch, splitMixSeed, type MatchConfig } from "@open-poke-dojo/engine";
-import { DEFAULT_RULES_BEHAVIORS, materialize } from "@open-poke-dojo/rules";
+import { DEFAULT_RULE_SCRIPTS, materialize } from "@open-poke-dojo/rules";
 import { runSimulatedMatch } from "@open-poke-dojo/simulator";
 
 export function playPair(pkg: LoadedPackage, seed: number, a?: string, b?: string) {
@@ -33,7 +33,7 @@ export function playPair(pkg: LoadedPackage, seed: number, a?: string, b?: strin
         A: expandDeck(A.cards),
         B: expandDeck(B.cards),
       },
-      DEFAULT_RULES_BEHAVIORS,
+      DEFAULT_RULE_SCRIPTS,
     );
     const matchId = A.id + "/" + B.id;
     if (!material) throw Error("PAIR_UNAVAILABLE: " + matchId);
@@ -52,7 +52,7 @@ export function playPair(pkg: LoadedPackage, seed: number, a?: string, b?: strin
     if (invariantViolations.length)
       throw Error(matchId + " invariant: " + JSON.stringify(invariantViolations[0]));
     if (!ended || !state.result) throw Error(matchId + " unfinished after " + commits + " commits");
-    const replay = replayMatch(config, state.inputs, state, DEFAULT_RULES_BEHAVIORS);
+    const replay = replayMatch(config, state.inputs, state, DEFAULT_RULE_SCRIPTS);
     if (replay.status !== "verified")
       throw Error(matchId + " replay " + replay.status + " at " + replay.at + ": " + replay.field);
     return {

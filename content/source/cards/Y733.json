@@ -74,7 +74,8 @@
             "damage": 170,
             "preDamageEffect": [
               {
-                "kind": "discard_opponent_energy",
+                "kind": "discard_attached_energy",
+                "target": "opponent_active",
                 "specialOnly": true
               }
             ]

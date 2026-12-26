@@ -1,3 +1,4 @@
+import { rulesPosition, DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { it, expect } from "vitest";
 import {
   clone,
@@ -22,7 +23,7 @@ import {
   type SeatId,
   type EffectNode,
 } from "@open-poke-dojo/engine";
-import { stage3Content as bundle } from "@open-poke-dojo/cards/verification";
+import { stage3Content as bundle } from "@open-poke-dojo/test-utils/verification";
 import { validateDeck } from "@open-poke-dojo/rules";
 import {
   example,
@@ -51,7 +52,7 @@ function start(
   if (effects.length && item.category === "trainer") item.effect = effects;
   return opening(c, ba, bb);
 }
-const actions = (s: S) => legalActions(s, s.current);
+const actions = (s: S) => legalActions(s, s.current, DEFAULT_RULE_SCRIPTS);
 const act = (s: S, a: Action) => step(s, s.current, a);
 const pass = (s: S) => act(s, { kind: "pass" });
 const cycle = (s: S) => pass(pass(s));
@@ -74,9 +75,9 @@ const evolve = (s: S, id: number, target = 0) =>
 const tool = (s: S, id: number, target = 0) => act(s, { kind: "tool", card: ref(s, id), target });
 const active = (s: S, a: SeatId = "A") => s.players[a].active!;
 function cold(s: S) {
-  const r = restoreMatch(clone(s), s.config);
+  const r = restoreMatch(clone(s), s.config, DEFAULT_RULE_SCRIPTS);
   expect(r.status).toBe("restored");
-  expect(replayMatch(s.config, s.inputs, s).status).toBe("verified");
+  expect(replayMatch(s.config, s.inputs, s, DEFAULT_RULE_SCRIPTS).status).toBe("verified");
   if (r.status !== "restored") throw Error("invalid");
   return r.state;
 }
@@ -84,26 +85,28 @@ it("uses eight unlimited basic energy types, distinct rainbow units and whole du
   for (let i = 1; i <= 8; i++)
     expect(validateDeck([209, ...Array<number>(59).fill(i)], bundle)).toBe(true);
   let s = attach(start([30020, 209, 30001], [209], [1]), 30001);
-  expect(energyUnits(s, active(s))).toEqual([[11], [11]]);
+  expect(energyUnits(rulesPosition(s), active(s))).toEqual([[11], [11]]);
   s = act(s, { kind: "retreat", bench: 0, discard: [0] });
   expect(s.players.A.discard).toHaveLength(1);
   s = attach(start([209, 30002]), 30002);
-  expect(matchEnergy([1, 2], energyUnits(s, active(s)))).toBeNull();
+  expect(matchEnergy([1, 2], energyUnits(rulesPosition(s), active(s)))).toBeNull();
 });
 it("recomputes turbo text and units under Sinnoh", () => {
   let s = attach(start([30003, 9181, 9632]), 9181);
-  expect(queryAttackDamageModifiers(s, active(s), active(s, "B")).attacker).toBe(-20);
+  expect(queryAttackDamageModifiers(rulesPosition(s), active(s), active(s, "B")).attacker).toBe(
+    -20,
+  );
   s = stadium(s, 9632);
-  expect(energyUnits(s, active(s))).toEqual([[11]]);
-  expect(queryAttackDamageModifiers(s, active(s), active(s, "B")).attacker).toBe(0);
+  expect(energyUnits(rulesPosition(s), active(s))).toEqual([[11]]);
+  expect(queryAttackDamageModifiers(rulesPosition(s), active(s), active(s, "B")).attacker).toBe(0);
 });
 it("tracks reversal against live prize counts and form", () => {
   const s = evolve(cycle(attach(start([30006, 30007, 12786]), 12786)), 30007);
-  expect(energyUnits(s, active(s))).toEqual([[11]]);
+  expect(energyUnits(rulesPosition(s), active(s))).toEqual([[11]]);
   s.players.B.prizes[0]!.card = null;
-  expect(matchEnergy([1, 2, 3], energyUnits(s, active(s)))).toHaveLength(3);
+  expect(matchEnergy([1, 2, 3], energyUnits(rulesPosition(s), active(s)))).toHaveLength(3);
   s.players.A.prizes[0]!.card = null;
-  expect(energyUnits(s, active(s))).toEqual([[11]]);
+  expect(energyUnits(rulesPosition(s), active(s))).toEqual([[11]]);
 });
 it.each([false, true])(
   "replaces recycle before discard unless temple suppresses it (%s)",
@@ -237,28 +240,28 @@ it("E22 E23 resolves hand evolution by slot and pops real layers only", () => {
   s = pass(evolve(s, 30007, 1));
   s = evolve(s, 212);
   expect(active(s).layers).toHaveLength(2);
-  expect(queryEffectiveAbilities(s, active(s))[0]?.id).toBe("F0615");
-  expect(queryEffectiveAbilities(s, active(s, "B"))[0]?.id).toBe("F0361");
+  expect(queryEffectiveAbilities(rulesPosition(s), active(s))[0]?.id).toBe("F0615");
+  expect(queryEffectiveAbilities(rulesPosition(s), active(s, "B"))[0]?.id).toBe("F0361");
   s = step(cold(s), "A", { kind: "choose_option", option: 1 });
   expect(s.players.B.bench[0]).toMatchObject({ formGeneration: 3, layers: [{ card: "B:1" }] });
   expect(s.players.B.hand).toContain("B:2");
 });
 it("suppresses rule boxes by source slot and Flutter Mane by active position", () => {
   const s = start([16275, 30022], [16257], [1]);
-  expect(queryEffectiveAbilities(s, active(s, "B"))).toEqual([]);
-  expect(queryEffectiveToolLimit(s, s.players.A.bench[0]!)).toBe(4);
+  expect(queryEffectiveAbilities(rulesPosition(s), active(s, "B"))).toEqual([]);
+  expect(queryEffectiveToolLimit(rulesPosition(s), s.players.A.bench[0]!)).toBe(4);
 });
 it("M06 preserves printed identities through changes of role", () => {
   let s = start([30020, 1688, 504, 13066, 30024]);
   s = act(s, { kind: "role", target: 0, card: ref(s, 1688) });
-  expect(energyUnits(s, active(s))).toEqual([[4], [4]]);
+  expect(energyUnits(rulesPosition(s), active(s))).toEqual([[4], [4]]);
   s = use(s, 30024);
-  expect(energyUnits(s, active(s))).toEqual([]);
+  expect(energyUnits(rulesPosition(s), active(s))).toEqual([]);
   expect(s.players.A.discard).toContain("A:1");
   s = act(s, { kind: "role", target: 0, card: ref(s, 504) });
   expect(active(s).attachments[0]?.role).toBe("pokemon_tool");
   s = play(s, 13066);
-  expect(remainingHP(s, s.players.A.bench[0]!)).toBe(60);
+  expect(remainingHP(rulesPosition(s), s.players.A.bench[0]!)).toBe(60);
   expect(act(s, { kind: "discard_self", target: 1 }).players.A.discard).toContain("A:3");
 });
 it("M09 consumes an extra personal turn and resumes ordinary order", () => {
@@ -278,14 +281,15 @@ function switchFirst(s: S) {
 it("M07 pauses on suppression and recalculates HP after three chosen tools leave", () => {
   let s = start([30022, 30021, 30021, 30021, 30021], [209, 16257, 9002], [], [1]);
   for (let n = 0; n < 4; n++) s = tool(s, 30021);
-  expect(queryEffectiveMaxHP(s, active(s))).toBe(320);
+  expect(queryEffectiveMaxHP(rulesPosition(s), active(s))).toBe(320);
   s = cold(switchFirst(pass(s)));
   expect(currentPrompt(s)).toMatchObject({ kind: "overflow", seat: "A", exact: 3 });
-  expect(advanceMatch(s, command(s, "A", { kind: "overflow", indices: [1, 1, 2] })).status).toBe(
-    "rejected",
-  );
+  expect(
+    advanceMatch(s, command(s, "A", { kind: "overflow", indices: [1, 1, 2] }), DEFAULT_RULE_SCRIPTS)
+      .status,
+  ).toBe("rejected");
   s = step(s, "A", { kind: "overflow", indices: [0, 1, 3] });
-  expect(queryEffectiveMaxHP(s, active(s))).toBe(170);
+  expect(queryEffectiveMaxHP(rulesPosition(s), active(s))).toBe(170);
   expect(active(s).attachments[0]?.card).toBe("A:3");
 });
 it("M08 shrinks the former stadium owner first with independent cold choices", () => {
@@ -298,7 +302,7 @@ it("M08 shrinks the former stadium owner first with independent cold choices", (
     bench,
   );
   s = stadium(s, 18777);
-  expect(queryEffectiveBenchLimit(s, "A")).toBe(8);
+  expect(queryEffectiveBenchLimit(rulesPosition(s), "A")).toBe(8);
   s = play(pass(play(s, 9100)), 9100);
   s = stadium(s, 11005);
   expect(s.pendingOverflows.map((x) => x.seat)).toEqual(["A", "B"]);
@@ -332,6 +336,7 @@ it("M05 rejects duplicate part numbers and settles four physical cards as one KO
     advanceMatch(
       duplicate,
       command(duplicate, "A", { kind: "assemble", group: "union", parts: [0, 1, 2, 3] }),
+      DEFAULT_RULE_SCRIPTS,
     ).status,
   ).toBe("rejected");
   let s = setup(parts);
@@ -468,7 +473,7 @@ it("returns recycle on checkup KO but never when lost from hand", () => {
       [],
       [true],
       [
-        { kind: "discard_hand" },
+        { kind: "move_hand", destination: "discard", count: "all" },
         { kind: "condition", side: "self", spec: { kind: "burn", counters: 6 } },
       ],
     ),
@@ -483,7 +488,9 @@ it("returns recycle on checkup KO but never when lost from hand", () => {
 });
 it("M04 removes the actual Candy layer and creates a fresh form", () => {
   const s = evolve(
-    cycle(start([30006, 30008, 212], [209, 30016], [], [], [], [{ kind: "devolve" }])),
+    cycle(
+      start([30006, 30008, 212], [209, 30016], [], [], [], [{ kind: "behavior", id: "devolve" }]),
+    ),
     212,
   );
   const done = use(pass(s), 30016);
@@ -521,7 +528,7 @@ it.each([false, true])("T06 external success %s determines whether confusion fli
   const user = lookup(c.content, 209),
     item = lookup(c.content, 30016);
   if (user.category !== "pokemon" || item.category !== "trainer") throw Error("fixture");
-  user.attacks[0]!.externalCheck = true;
+  user.attacks[0]!.script = "verify.declaration";
   item.effect = [{ kind: "condition", side: "self", spec: { kind: "confusion", counters: 6 } }];
   c.random = {
     version: "scripted-tape-v1",

@@ -43,12 +43,14 @@ test("discard inspector exposes only available recovery, and private payment sur
   expect(await battle.boundingBox()).toEqual(before);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const shot = (name: string) =>
-    fileURLToPath(
-      new URL(
-        "../../../test-results/ui-inspect/m51b2/" + info.project.name + "-" + name + ".png",
-        import.meta.url,
-      ),
-    );
+    process.env.OPD_BATTLE_CAPTURE
+      ? process.env.OPD_BATTLE_CAPTURE + "-" + info.project.name + "-" + name + ".png"
+      : fileURLToPath(
+          new URL(
+            "../../../test-results/ui-inspect/m51b2/" + info.project.name + "-" + name + ".png",
+            import.meta.url,
+          ),
+        );
   await page.screenshot({ path: shot("discard-recovery") });
   await submit(page, recover);
 

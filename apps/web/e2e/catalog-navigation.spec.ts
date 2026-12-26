@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { PRESET_DECKS } from "@open-poke-dojo/cards/verification";
+import { PRESET_DECKS } from "@open-poke-dojo/test-utils/verification";
 
 async function guest(page: Page) {
   await page.goto("/");

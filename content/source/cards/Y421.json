@@ -44,7 +44,8 @@
                   "kind": "optional",
                   "nodes": [
                     {
-                      "kind": "bench_opponent_hand_basics"
+                      "kind": "inspect_hand",
+                      "destination": "bench"
                     }
                   ]
                 }
@@ -75,7 +76,13 @@
             "powerKind": "gx",
             "a5Effect": [
               {
-                "kind": "inspect_discard_opponent_supporters"
+                "kind": "inspect_hand",
+                "destination": "discard",
+                "predicate": {
+                  "kind": "subtype",
+                  "value": "supporter"
+                },
+                "max": "all"
               }
             ]
           }

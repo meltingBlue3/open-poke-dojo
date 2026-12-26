@@ -6,7 +6,7 @@ import { benchMatches, fieldCards, recoverMatch } from "./filters.js";
 import { supportsAvailabilityEntry } from "../domain/choice.js";
 import { pokemon } from "../state/board.js";
 
-type Choice = Extract<EffectNode, { kind: "choose_one" }>;
+type Choice = Extract<EffectNode, { kind: "choose" }>;
 
 function canChooseSwitch(
   s: Position,
@@ -34,9 +34,9 @@ function entryAvailable(
   const p = s.players[side];
   const hand = p.hand.length - Number(source !== undefined && p.hand.includes(source));
   switch (first.kind) {
-    case "discard_hand_cards":
+    case "move_hand":
       return hand >= (first.min ?? 1);
-    case "inspect_discard_opponent_hand":
+    case "inspect_hand":
       return s.players[other(seat)].hand.length > 0;
     case "switch_active":
       return canChooseSwitch(s, p, first);
@@ -45,9 +45,8 @@ function entryAvailable(
     case "remove_field_card":
       return fieldCards(s, first, seat).length > 0;
     case "sequence":
-    case "batch":
       return entryAvailable(s, seat, first.nodes[0], source);
-    case "choose_one":
+    case "choose":
       return availableChoiceBranches(s, seat, first, source).length > 0;
     default:
       return false;
@@ -73,9 +72,9 @@ export function entryChoiceAllowed(
   first: EffectNode | undefined,
   source?: CardInstanceId,
 ) {
-  if (first?.kind === "inspect_discard_opponent_hand")
+  if (first?.kind === "inspect_hand" && first.destination === "discard" && first.max !== "all")
     return entryAvailable(s, seat, first, source);
-  if (first?.kind !== "choose_one") return true;
+  if (first?.kind !== "choose" || first.orderAll) return true;
   if (first.onlyAvailable) return availableChoiceBranches(s, seat, first, source).length > 0;
   return !first.branches.every((branch) => {
     const recover = branch[0];

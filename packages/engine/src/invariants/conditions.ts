@@ -80,7 +80,7 @@ function checkRandom(s: MatchState, check: InvariantCheck) {
           (x) =>
             x.start === flip.cursor &&
             x.purpose === flip.purpose &&
-            (flip.forced ? false : x.result) === t.passed,
+            (flip.forced ? false : (flip.replacement ?? x.result)) === t.passed,
         ));
     check("I17", matchesCoin, "checked outcome");
   }

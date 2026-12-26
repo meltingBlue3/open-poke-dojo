@@ -19,7 +19,8 @@
         "requires": "hand_or_deck",
         "effect": [
           {
-            "kind": "return_hand",
+            "kind": "move_hand",
+            "count": "all",
             "side": "both",
             "destination": "deck"
           },

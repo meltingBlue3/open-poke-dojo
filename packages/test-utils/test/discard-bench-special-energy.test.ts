@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, it } from "vitest";
 import {
   advanceMatch,
@@ -112,9 +113,13 @@ it("places stage-two non-rule Colorless Pokémon directly from discard, then att
   const candidates = prompt.candidates!.filter((x) => prompt.options.includes(x.searchRef));
   expect(candidates.map((x) => x.print)).toEqual([31030, 31030]);
   expect(prompt).toMatchObject({ min: 1, max: 2 });
-  expect(advanceMatch(wait, command(wait, "A", { kind: "select_cards", cards: [] })).status).toBe(
-    "rejected",
-  );
+  expect(
+    advanceMatch(
+      wait,
+      command(wait, "A", { kind: "select_cards", cards: [] }),
+      DEFAULT_RULE_SCRIPTS,
+    ).status,
+  ).toBe("rejected");
   s = cold(answer(wait, { kind: "select_cards", cards: candidates.map((x) => x.searchRef) }));
   expect(s.players.A.vstarUsed).toBe(true);
   expect(s.players.A.bench).toHaveLength(2);
@@ -127,7 +132,7 @@ it("places stage-two non-rule Colorless Pokémon directly from discard, then att
   const eligible = select.candidates!.filter((x) => select.options.includes(x.searchRef));
   expect(eligible.every((x) => [30001, 30002, 9181].includes(x.print))).toBe(true);
   expect(eligible.length).toBeGreaterThanOrEqual(2);
-  const rivalView = readMatch(accel, { role: "player", seat: "B" });
+  const rivalView = readMatch(accel, { role: "player", seat: "B" }, DEFAULT_RULE_SCRIPTS);
   expect("prompt" in rivalView && rivalView.prompt).toBeNull();
   const target = cold(
     answer(accel, { kind: "select_cards", cards: eligible.slice(0, 2).map((x) => x.searchRef) }),
@@ -156,7 +161,7 @@ it("exchanges one hidden hand card and the top card without revealing either or 
         id: slot,
         name: "test exchange",
         quota: "entity",
-        activation: { trigger: "manual", effect: [{ kind: "swap_hand_deck_top" }] },
+        activation: { trigger: "manual", effect: [{ kind: "behavior", id: "exchange.hand-top" }] },
       },
     ];
     const initial = opening(c);
@@ -182,7 +187,9 @@ it("exchanges one hidden hand card and the top card without revealing either or 
     { role: "spectator" },
     { role: "public_replay" },
   ] as const)
-    expect(readMatch(left, role)).toEqual(readMatch(right, role));
+    expect(readMatch(left, role, DEFAULT_RULE_SCRIPTS)).toEqual(
+      readMatch(right, role, DEFAULT_RULE_SCRIPTS),
+    );
 });
 
 it("direct knockout ignores damage protection but respects attack effect protection", () => {
@@ -198,7 +205,7 @@ it("direct knockout ignores damage protection but respects attack effect protect
         name: "effect KO",
         cost: [],
         damage: 0,
-        a5Effect: [{ kind: "knock_out_opponent" }],
+        a5Effect: [{ kind: "behavior", id: "knockout.defender" }],
       },
     ];
     defender.protections = { preventAttackDamage: true, preventAttackEffects: blocked };
@@ -220,8 +227,8 @@ it("a bonus prize is due only for a lethal basic Pokémon hit and self damage is
         name: "bonus",
         cost: [],
         damage: lethal ? 60 : 20,
-        extraPrizeOnBasicKnockout: 1,
-        selfDamage: 30,
+        prizeBonus: { count: 1, where: { kind: "basic", value: true } },
+        recoil: { user: 30 },
       },
     ];
     const s = cold(act(cycle(opening(c)), { kind: "attack", attack: "bonus" }));
@@ -276,7 +283,7 @@ it("attack discard is mandatory when hand cards exist and gates the dependent dr
       cost: [],
       damage: 0,
       a5Effect: [
-        { kind: "discard_hand_cards", count: 1 },
+        { kind: "move_hand", destination: "discard", count: 1 },
         { kind: "dependent", step: 0, nodes: [{ kind: "draw_cards", count: 3 }] },
       ],
     },
@@ -358,10 +365,10 @@ it("a bonus prize does not apply to evolved Pokémon or survivors", () => {
         name: "lethal bonus",
         cost: [],
         damage: 200,
-        extraPrizeOnBasicKnockout: 1,
+        prizeBonus: { count: 1, where: { kind: "basic", value: true } },
       },
     ];
-    if (survivor) foe.abilities = [{ id: slot, name: "survive", rule: "survive" }];
+    if (survivor) foe.abilities = [{ id: slot, name: "survive", script: "survive" }];
     let s = opening(c);
     if (survivor) s = cycle(s);
     else {

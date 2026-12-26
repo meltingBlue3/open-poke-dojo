@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import {
@@ -35,7 +36,7 @@ test("CP24 the compiled 209 + 1 finish in six turns, five attacks and two attach
   for (let turn = 1; turn <= 6; turn++) {
     if (turn <= 2) s = act(s, { kind: "attach", card: hand(s, s.current, 1), target: 0 });
     s = act(s, turn === 1 ? { kind: "pass" } : { kind: "attack", attack: "slot.bite" });
-    expect(checkInvariants(s)).toEqual([]);
+    expect(checkInvariants(s, DEFAULT_RULE_SCRIPTS)).toEqual([]);
   }
   expect(s.events.filter((e) => e.type === "damage").map((e) => [e.trace.D6, e.remaining])).toEqual(
     [
@@ -65,7 +66,7 @@ test("CP24 the compiled 209 + 1 finish in six turns, five attacks and two attach
     [44, 8, 6, 2, 0],
     [44, 9, 5, 0, 1],
   ]);
-  expect(replayMatch(cfg, s.inputs, s).status).toBe("verified");
+  expect(replayMatch(cfg, s.inputs, s, DEFAULT_RULE_SCRIPTS).status).toBe("verified");
 });
 
 const observers = [
@@ -74,7 +75,7 @@ const observers = [
   { role: "public_replay" },
 ] as const;
 function ownPrompt(s: MatchState) {
-  const view = readMatch(s, { role: "player", seat: "A" });
+  const view = readMatch(s, { role: "player", seat: "A" }, DEFAULT_RULE_SCRIPTS);
   if (!("prompt" in view) || view.prompt?.kind !== "select_cards")
     throw Error("expected private card selection");
   return view.prompt;
@@ -123,7 +124,7 @@ function pay(s: MatchState) {
 }
 function ledger(s: MatchState) {
   const p = s.players.A;
-  expect(checkInvariants(s)).toEqual([]);
+  expect(checkInvariants(s, DEFAULT_RULE_SCRIPTS)).toEqual([]);
   return [
     p.hand.length,
     p.deck.length,
@@ -152,11 +153,11 @@ test.each([false, true])(
       { ...paid, staging: [] },
       { ...paid, manifest: { ...paid.manifest, cardSetVersion: "different" } },
     ])
-      expect(restoreMatch(changed, cfg).status).toBe("invalid");
-    const restored = restoreMatch(JSON.parse(JSON.stringify(paid)), cfg);
+      expect(restoreMatch(changed, cfg, DEFAULT_RULE_SCRIPTS).status).toBe("invalid");
+    const restored = restoreMatch(JSON.parse(JSON.stringify(paid)), cfg, DEFAULT_RULE_SCRIPTS);
     if (restored.status !== "restored") throw Error("failed recovery");
     expect(ownPrompt(restored.state)).toEqual(ownPrompt(paid));
-    expect(advanceMatch(restored.state, declaration)).toMatchObject({
+    expect(advanceMatch(restored.state, declaration, DEFAULT_RULE_SCRIPTS)).toMatchObject({
       status: "idempotent_replay",
       events: [],
       state: paid,
@@ -166,24 +167,26 @@ test.each([false, true])(
       type: "decision",
       decision: { kind: "select_cards", cards: take ? [String(prompt.options[0])] : [] },
     });
-    expect(advanceMatch(paid, { ...choice, actorSeat: "B" }).status).toBe("rejected");
+    expect(advanceMatch(paid, { ...choice, actorSeat: "B" }, DEFAULT_RULE_SCRIPTS).status).toBe(
+      "rejected",
+    );
     const done = submit(restored.state, choice);
     expect(ledger(done)).toEqual(take ? [3, 19, 3, 0, 35] : [2, 20, 3, 0, 35]);
     expect(done.players.A.deckEpoch).toBe(paid.players.A.deckEpoch + 1);
     expect(done.events.filter((e) => e.type === "deckShuffled" && e.seat === "A")).toHaveLength(1);
     for (const o of observers) {
-      const view = readMatch(done, o);
+      const view = readMatch(done, o, DEFAULT_RULE_SCRIPTS);
       if (!("events" in view)) throw Error("Expected observer projection");
       const events = view.events.filter((e) => e.type === "cardsRevealed");
       expect(events).toEqual(take ? [{ type: "cardsRevealed", seat: "A", prints: [209] }] : []);
     }
-    expect(advanceMatch(done, choice)).toMatchObject({
+    expect(advanceMatch(done, choice, DEFAULT_RULE_SCRIPTS)).toMatchObject({
       status: "idempotent_replay",
       events: [],
       state: done,
     });
-    expect(replayMatch(cfg, done.inputs, done).status).toBe("verified");
-    expect(restoreMatch(done, cfg).status).toBe("restored");
+    expect(replayMatch(cfg, done.inputs, done, DEFAULT_RULE_SCRIPTS).status).toBe("verified");
+    expect(restoreMatch(done, cfg, DEFAULT_RULE_SCRIPTS).status).toBe("restored");
   },
 );
 
@@ -191,7 +194,11 @@ test("CP19 a second item with only one other card is rejected before any check o
   const { s } = ball({ short: true });
   expect(s.players.A.hand).toHaveLength(2);
   const before = structuredClone(s);
-  expect(advanceMatch(s, play(s))).toMatchObject({ status: "rejected", events: [], state: before });
+  expect(advanceMatch(s, play(s), DEFAULT_RULE_SCRIPTS)).toMatchObject({
+    status: "rejected",
+    events: [],
+    state: before,
+  });
 });
 test("CP22 zero-choice with or without a target is indistinguishable outside A", () => {
   const prepare = (hit: boolean) => {
@@ -206,8 +213,8 @@ test("CP22 zero-choice with or without a target is indistinguishable outside A",
     miss = prepare(false);
   for (const [index, state] of hit.entries())
     for (const observer of observers) {
-      const view = readMatch(state, observer);
-      expect(view).toEqual(readMatch(miss[index]!, observer));
+      const view = readMatch(state, observer, DEFAULT_RULE_SCRIPTS);
+      expect(view).toEqual(readMatch(miss[index]!, observer, DEFAULT_RULE_SCRIPTS));
       expect(view).toMatchObject({ prompt: null });
     }
 });

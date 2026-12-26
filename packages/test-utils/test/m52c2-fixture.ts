@@ -14,7 +14,7 @@ import {
   type Action,
   type Decision,
 } from "@open-poke-dojo/engine";
-import { DEFAULT_RULES_BEHAVIORS } from "@open-poke-dojo/rules";
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { definition } from "../../cards/src/package/definition.js";
 import { checkState } from "./dsl-composability-fixture.js";
 import { command, currentPrompt, opening, trainerAction } from "../src/index.js";
@@ -77,7 +77,7 @@ export function seeded(c: MatchConfig) {
   return c;
 }
 export function readFormal(s: MatchState, observer: Parameters<typeof readMatch>[1]) {
-  return readMatch(s, observer, DEFAULT_RULES_BEHAVIORS);
+  return readMatch(s, observer, DEFAULT_RULE_SCRIPTS);
 }
 export const checked = (s: MatchState) => checkState(s);
 export const select = (s: MatchState, ...cards: string[]) =>
@@ -98,15 +98,15 @@ export function legalTrainer(s: MatchState, print: number) {
 }
 export function rejected(s: MatchState, action: Action) {
   expect(actions(s)).not.toContainEqual(action);
-  expect(advanceMatch(s, command(s, s.current, action), DEFAULT_RULES_BEHAVIORS).status).toBe(
+  expect(advanceMatch(s, command(s, s.current, action), DEFAULT_RULE_SCRIPTS).status).toBe(
     "rejected",
   );
   checked(s);
 }
 export function decisionRejected(s: MatchState, d: Decision) {
-  expect(
-    advanceMatch(s, command(s, currentPrompt(s).seat, d), DEFAULT_RULES_BEHAVIORS).status,
-  ).toBe("rejected");
+  expect(advanceMatch(s, command(s, currentPrompt(s).seat, d), DEFAULT_RULE_SCRIPTS).status).toBe(
+    "rejected",
+  );
 }
 export function onlyActorInspected(s: MatchState) {
   const operator = readFormal(s, { role: "player", seat: "A" });

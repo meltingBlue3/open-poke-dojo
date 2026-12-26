@@ -49,7 +49,9 @@
                   "step": 0,
                   "nodes": [
                     {
-                      "kind": "discard_source"
+                      "kind": "return_pokemon",
+                      "target": "source",
+                      "destination": "discard"
                     }
                   ]
                 }

@@ -4,7 +4,7 @@ import { expandDeck } from "@open-poke-dojo/cards";
 import {
   PRESET_DECKS,
   standardPlayableContent as bundle,
-} from "@open-poke-dojo/cards/verification";
+} from "@open-poke-dojo/test-utils/verification";
 import { runSimulatedMatch } from "@open-poke-dojo/simulator";
 const decks = PRESET_DECKS.map((d) => expandDeck(d.cards));
 const seeds: number[] = [];

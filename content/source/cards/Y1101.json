@@ -44,7 +44,9 @@
               "position": "bench",
               "effect": [
                 {
-                  "kind": "shuffle_source"
+                  "kind": "return_pokemon",
+                  "target": "source",
+                  "destination": "deck"
                 }
               ]
             }

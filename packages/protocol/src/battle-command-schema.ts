@@ -1,4 +1,9 @@
-import type { Action, Decision, PlayerPrompt } from "@open-poke-dojo/engine";
+import {
+  actionSource,
+  type Action,
+  type Decision,
+  type PlayerPrompt,
+} from "@open-poke-dojo/engine";
 import { z } from "zod";
 import { Id } from "./ids.js";
 import { PrintId } from "./deck.js";
@@ -7,7 +12,11 @@ import { action, n, seat, sign, object, bool, definedFields } from "./battle-sch
 export const ActionSchema: z.ZodType<Action, z.ZodTypeDef, unknown> = z
   .union([
     action("attach_batch", { cards: Id.array().min(1), target: n }),
-    action("embrace", { index: n, target: n }),
+    action("card_action", {
+      scriptId: Id.max(160),
+      sourceRef: Id.max(80).refine((ref) => !!actionSource(ref)),
+      targets: n.max(59).array().min(1).max(60).optional(),
+    }),
     action("evolve", { card: Id, target: n, candy: Id.optional() }),
     action("tool", { card: Id, target: n }),
     action("role", { card: Id, target: n }),
@@ -16,7 +25,6 @@ export const ActionSchema: z.ZodType<Action, z.ZodTypeDef, unknown> = z
     action("ability", { target: n, slot: Id, attachment: n.optional() }),
     action("assemble", { group: Id, parts: n.array() }),
     action("discard_self", { target: n }),
-    action("recover_discard", { index: n }),
     action("trainer", { cards: Id.array().min(1) }),
     action("pass", {}),
     action("attack", { attack: Id }),
@@ -25,6 +33,10 @@ export const ActionSchema: z.ZodType<Action, z.ZodTypeDef, unknown> = z
     action("retreat", { bench: n, discard: n.array() }),
   ])
   .transform((a): Action => {
+    if (a.kind === "card_action") {
+      const { targets, ...base } = a;
+      return targets === undefined ? base : { ...base, targets };
+    }
     if (a.kind === "ability") {
       const { attachment, ...base } = a;
       return attachment === undefined ? base : { ...base, attachment };

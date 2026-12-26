@@ -1,7 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { openMatch, splitMixSeed } from "@open-poke-dojo/engine";
 import { expandDeck } from "@open-poke-dojo/cards";
-import { materialize, DEFAULT_RULES_BEHAVIORS } from "@open-poke-dojo/rules";
+import { materialize, DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import type * as P from "@open-poke-dojo/protocol";
 import type { Difficulty } from "@open-poke-dojo/simulator";
 import { digest, requireProfile } from "../content.js";
@@ -90,7 +90,7 @@ export async function startRoom(
         A: expandDeck(a.deck.cards),
         B: expandDeck(opponent.cards),
       },
-      DEFAULT_RULES_BEHAVIORS,
+      DEFAULT_RULE_SCRIPTS,
     ) ?? fail(409);
   const config = {
     matchId: id,
@@ -102,7 +102,7 @@ export async function startRoom(
       seed: splitMixSeed(op.seed ?? runtime.options.nextMatchSeed?.() ?? randomInt(2 ** 32)),
     },
   };
-  const opening = openMatch(config, DEFAULT_RULES_BEHAVIORS);
+  const opening = openMatch(config, DEFAULT_RULE_SCRIPTS);
   if (opening.status !== "candidate") fail(409);
   const { state } = opening,
     initial = runtime.options.timerConfig?.initialTimerSec ?? 900;

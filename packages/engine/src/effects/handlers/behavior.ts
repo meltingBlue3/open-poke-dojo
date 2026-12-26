@@ -1,12 +1,13 @@
-import { getCardBehavior } from "../../behaviors/registry.js";
+import { getCardScript } from "../../behaviors/registry.js";
 import { isSerializableJson } from "../../behaviors/types.js";
-import { withBehaviorMutation } from "../../behaviors/mutation.js";
+import { withRuleOps } from "../../behaviors/mutation.js";
 import { readView } from "../../behaviors/view.js";
+import { RefCodec, promptBuilder } from "../../behaviors/prompt.js";
 import { clone, type Position } from "../../state/model.js";
 import { defineHandler } from "./types.js";
 
 function plugin(s: Position, id: string) {
-  const b = getCardBehavior(id, s.behaviors);
+  const b = getCardScript(id, s.behaviors);
   if (!b.effectExecute) throw Error("missing effectExecute for card behavior: " + id);
   return b;
 }
@@ -18,40 +19,46 @@ export const behaviorHandler = defineHandler("behavior", {
     const v = readView({ s, frame, n });
     return effectPromptActor(v.s, v.frame, v.n.params);
   },
-  prompt(ctx, n) {
-    const v = readView({ ctx, n });
-    const prompt = plugin(ctx.s, n.id).effectPrompt?.(v.ctx, v.n.params);
+  prompt({ s, frame, seat, actor, base }, n) {
+    const v = readView({ s, frame, n });
+    const selection = plugin(s, n.id).effectPrompt?.(
+      { s: v.s, frame: v.frame, seat, actor, prompt: promptBuilder },
+      v.n.params,
+    );
+    const prompt = new RefCodec(v.s, base).encode(selection ?? null);
     if (!prompt) return null;
     if (!isSerializableJson(prompt)) throw Error("invalid behavior prompt");
     return clone(prompt);
   },
   execute({ tx, s, frame, seat, prompt, answer, result }, n) {
-    const v = readView({ s, frame, prompt, answer, n });
-    return withBehaviorMutation(tx, (mut) =>
-      plugin(s, n.id).effectExecute!(
-        {
-          m: mut,
-          s: v.s,
-          frame: v.frame,
-          seat,
-          prompt: v.prompt,
-          answer: v.answer,
-          result,
-          child(
-            nodes,
-            target = frame.iterationTarget,
-            remaining = frame.remainingIterationTargets,
-          ) {
-            mut.pushFrame(nodes, frame.sourceCards, "parent", target, remaining);
-          },
-        },
-        v.n.params,
-      ),
+    const v = readView({ s, frame, n });
+    const script = plugin(s, n.id);
+    const ctx = { s: v.s, frame: v.frame, seat };
+    const selection =
+      prompt &&
+      script.effectPrompt?.({ ...ctx, actor: prompt.seat, prompt: promptBuilder }, v.n.params);
+    const choice =
+      prompt && answer
+        ? new RefCodec(v.s, { seat: prompt.seat, generation: prompt.generation, max: 1 }).decode(
+            selection ?? null,
+            answer,
+          )
+        : undefined;
+    return withRuleOps(tx, (ops) =>
+      script.effectExecute!({ ...ctx, ops, answer: choice, result }, v.n.params),
     );
   },
   projectPromptMeta(s, frame, prompt, seat, n) {
-    const v = readView({ s, frame, prompt, n });
-    return plugin(s, n.id).effectProjectPromptMeta?.(v.s, v.frame, v.prompt, seat, v.n.params);
+    const v = readView({ s, frame, n });
+    const kind =
+      prompt.kind === "select_target"
+        ? "entity"
+        : prompt.kind === "choose_option"
+          ? "option"
+          : prompt.zone === "attachment"
+            ? "attachments"
+            : "cards";
+    return plugin(s, n.id).effectProjectPromptMeta?.(v.s, v.frame, kind, seat, v.n.params);
   },
   validateStepState(s, frame, n) {
     const plan = frame.stepState;

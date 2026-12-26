@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import { effectNode } from "@open-poke-dojo/cards";
 import { definition as cardDefinition } from "../../cards/src/package/definition.js";
@@ -127,7 +128,7 @@ function probe(
     errors: [],
     blockedPairs: [],
   });
-  expect(createMatch(cfg).status).toBe("candidate");
+  expect(createMatch(cfg, DEFAULT_RULE_SCRIPTS).status).toBe("candidate");
   let s = opening(cfg, variation.ownBench ? [1] : [], variation.foeBench ? [1] : []);
   if (variation.ownBench) s = attach(s, 5, 1);
   s = pass(s);
@@ -136,7 +137,11 @@ function probe(
 }
 function exercise(s: MatchState, action: Parameters<typeof act>[1]) {
   checkState(s);
-  if (!legalActions(s, s.current).some((a) => JSON.stringify(a) === JSON.stringify(action)))
+  if (
+    !legalActions(s, s.current, DEFAULT_RULE_SCRIPTS).some(
+      (a) => JSON.stringify(a) === JSON.stringify(action),
+    )
+  )
     return 0;
   return drive(act(s, action));
 }
@@ -145,7 +150,12 @@ const ability = { kind: "ability", target: 0, slot: "probe" } as const;
 test.each(["discard", "deck_top"] as const)(
   "M5.2c1 optional energy destination %s P1-P4",
   (destination) => {
-    const node = optional({ kind: "discard_opponent_energy", count: 1, destination });
+    const node = optional({
+      kind: "discard_attached_energy",
+      target: "opponent_active",
+      count: 1,
+      destination,
+    });
     expect(effectNode.safeParse(node).success).toBe(true);
     for (const foeEnergy of [false, true]) {
       const s = probe(node, { foeEnergy });
@@ -232,7 +242,7 @@ test.each([
   { kind: "evolve_from_deck", target: "source", max: 2 },
   { kind: "evolve_from_deck", max: 0 },
   { kind: "evolve_from_deck", max: 1.5 },
-  { kind: "discard_opponent_energy", destination: "hand" },
+  { kind: "discard_attached_energy", target: "opponent_active", destination: "hand" },
   {
     kind: "switch_active",
     side: "opponent",

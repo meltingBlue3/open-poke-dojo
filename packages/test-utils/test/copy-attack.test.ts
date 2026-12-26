@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, it } from "vitest";
 import { advanceMatch, lookup, type AttackSlotDefinition } from "@open-poke-dojo/engine";
 import { buildBattleViewEnvelope } from "@open-poke-dojo/protocol";
@@ -28,7 +29,7 @@ function setup(native: AttackSlotDefinition[]) {
   )
     throw Error("fixture");
   user.attacks = [
-    { id: "copy", name: "借用", copyOpponentAttack: true, damage: 0, cost: [11, 11] },
+    { id: "copy", name: "借用", copy: { from: "opponent" as const }, damage: 0, cost: [11, 11] },
   ];
   user.attribute = 5;
   defender.attacks = native;
@@ -43,7 +44,7 @@ const aim: AttackSlotDefinition = {
   name: "瞄准",
   cost: [1, 1, 1, 1],
   damage: 10,
-  damageTarget: "any_opponent",
+  targets: { zone: "any_opponent" },
   damageExpr: { kind: "mul", factor: 20, expr: { kind: "bench_count", scope: "both" } },
   a5Effect: [{ kind: "draw_cards", count: 1 }],
 };
@@ -52,7 +53,7 @@ const copy: AttackSlotDefinition = {
   name: "转借",
   cost: [],
   damage: 0,
-  copyOpponentAttack: true,
+  copy: { from: "opponent" as const },
 };
 
 it("resumes one attack through A3 selection and A4 targeting, paying only the declared cost", () => {
@@ -71,7 +72,9 @@ it("resumes one attack through A3 selection and A4 targeting, paying only the de
     expect(
       buildBattleViewEnvelope(a, observer, "online_matchmaking", () => "unused").prompt,
     ).toBeFalsy();
-  expect(advanceMatch(a, command(a, "A", { kind: "resolve", index: 1 })).status).toBe("rejected");
+  expect(
+    advanceMatch(a, command(a, "A", { kind: "resolve", index: 1 }), DEFAULT_RULE_SCRIPTS).status,
+  ).toBe("rejected");
   const q = cold(pick(a));
   expect(currentPrompt(q)).toMatchObject({ reason: "damage_target" });
   const hit = (i: number) =>
@@ -119,7 +122,8 @@ it("locks the selected source through a pre-damage switch even after it leaves t
 it("never starts a nested copy chain and never borrows a tool-granted move", () => {
   const s = setup([copy]);
   expect(actions(s)).not.toContainEqual({ kind: "attack", attack: "copy" });
-  expect(advanceMatch(s, command(s, "A", { kind: "attack", attack: "copy" })).status).toBe(
-    "rejected",
-  );
+  expect(
+    advanceMatch(s, command(s, "A", { kind: "attack", attack: "copy" }), DEFAULT_RULE_SCRIPTS)
+      .status,
+  ).toBe("rejected");
 });

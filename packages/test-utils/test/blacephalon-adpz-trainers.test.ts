@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import {
@@ -55,9 +56,10 @@ const privatePrints = (s: MatchState) =>
     .candidates!.filter((c) => opts(s).includes(c.searchRef))
     .map((c) => c.print);
 const rejected = (s: MatchState, cards: string[]) =>
-  expect(advanceMatch(s, command(s, s.current, { kind: "select_cards", cards })).status).toBe(
-    "rejected",
-  );
+  expect(
+    advanceMatch(s, command(s, s.current, { kind: "select_cards", cards }), DEFAULT_RULE_SCRIPTS)
+      .status,
+  ).toBe("rejected");
 const legal = (s: MatchState, id: number) =>
   actions(s).some((a) => a.kind === "trainer" && a.cards.includes(ref(s, id)));
 const target = (s: MatchState, i: number) =>
@@ -103,7 +105,7 @@ it("Flint pays two distinct other cards even when a search fails; Crystal must r
   expect(prints(s, s.players.A.discard)).toEqual([2, 2]);
   expect(privatePrints(s)).toEqual([2, 2, 2, 2]);
   expect(currentPrompt(s)).toMatchObject({ min: 0, max: 4 });
-  expect(readMatch(s, { role: "spectator" })).toMatchObject({ prompt: null });
+  expect(readMatch(s, { role: "spectator" }, DEFAULT_RULE_SCRIPTS)).toMatchObject({ prompt: null });
   s = cold(choose(s));
   s = cold(use(s, 3454));
   expect(privatePrints(s)).toEqual([2, 2]);
@@ -184,7 +186,7 @@ it("Acro Bike keeps one private top card and discards the other via Prism replac
   let s = cold(use(opening(c), 879));
   expect(currentPrompt(s)).toMatchObject({ exact: 1, filterDesc: "look_discard" });
   expect(privatePrints(s)).toEqual([2, 30018]);
-  expect(readMatch(s, { role: "spectator" })).toMatchObject({ prompt: null });
+  expect(readMatch(s, { role: "spectator" }, DEFAULT_RULE_SCRIPTS)).toMatchObject({ prompt: null });
   s = cold(choose(s, opts(s)[0]!));
   expect(handCards(s, 2)).toHaveLength(1);
   expect(prints(s, s.players.A.lostZone)).toEqual([30018]);

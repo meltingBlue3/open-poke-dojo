@@ -1,5 +1,6 @@
 {
   "extends": "./tsconfig.base.json",
+  "compilerOptions": { "paths": { "@open-poke-dojo/engine": ["./packages/engine/src/index.ts"] } },
   "include": [
     "vitest.config.ts",
     "vitest.postgres.config.ts",

@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import { legalActions, lookup, replayMatch, type MatchConfig } from "@open-poke-dojo/engine";
 import { materialize } from "@open-poke-dojo/rules";
@@ -85,7 +86,7 @@ test("one package resolves the same print to different effective text, damage, a
     });
     expect(p.catalog[4]).toBeUndefined();
     expect(lookup(p.content, 2).definitionId).toBe(id);
-    const m = materialize(p.content, p.rules, rosters())!;
+    const m = materialize(p.content, p.rules, rosters(), DEFAULT_RULE_SCRIPTS)!;
     expect(m.rules.format).toBe(format);
     expect(!!m.rules.toolsAreItems).toBe(format === old);
     expect(Object.keys(m.content.prints)).toEqual(["1", "2"]);
@@ -104,7 +105,7 @@ test("one package resolves the same print to different effective text, damage, a
     const state = act(act(open(config), { kind: "pass" }), { kind: "attack", attack: "test" });
     expect(state.players.A.active!.damageCounters).toBe(damage / 10);
     const saved = JSON.parse(JSON.stringify(config)) as MatchConfig;
-    expect(replayMatch(saved, state.inputs, state).status).toBe("verified");
+    expect(replayMatch(saved, state.inputs, state, DEFAULT_RULE_SCRIPTS).status).toBe("verified");
   }
   expect(loaded.profiles[old]!.catalog).toBe(loaded.profiles[old]!.catalog);
   expect(Object.isFrozen(loaded.profiles[old]!.catalog[2]!.attacksSummary)).toBe(true);
@@ -122,8 +123,8 @@ test("revision-specific isolation is checked before roster pruning", () => {
   const pkg = readPackage(buildPackage(x, sha256), sha256);
   const then = pkg.profiles[old]!,
     now = pkg.profiles[modern]!;
-  expect(materialize(then.content, then.rules, rosters())).toBeNull();
-  expect(materialize(now.content, now.rules, rosters())).not.toBeNull();
+  expect(materialize(then.content, then.rules, rosters(), DEFAULT_RULE_SCRIPTS)).toBeNull();
+  expect(materialize(now.content, now.rules, rosters(), DEFAULT_RULE_SCRIPTS)).not.toBeNull();
   x.formats[0]!.unresolvedCombinations = [["fixture-mon.2"]];
   expect(() => buildPackage(x, sha256)).toThrow(/INVALID_COMBINATION/);
 });
@@ -200,7 +201,7 @@ test.each([
     const pkg = readPackage(buildPackage(body, sha256), sha256),
       p = pkg.profiles[modern]!;
     const cards = [2, 5, ...Array<number>(58).fill(1)];
-    const m = materialize(p.content, p.rules, { A: cards, B: cards })!;
+    const m = materialize(p.content, p.rules, { A: cards, B: cards }, DEFAULT_RULE_SCRIPTS)!;
     const s = open({
       matchId: "synthetic-first-turn",
       content: m.content,
@@ -208,7 +209,8 @@ test.each([
       decks: m.rosters,
       random: { version: "scripted-tape-v1", tape: [true, permutation(), permutation()] },
     });
-    const actions = (state: typeof s) => legalActions(state, state.current).map((a) => a.kind);
+    const actions = (state: typeof s) =>
+      legalActions(state, state.current, DEFAULT_RULE_SCRIPTS).map((a) => a.kind);
     expect(actions(s).includes("attack")).toBe(attack);
     expect(actions(s).includes("trainer")).toBe(supporter);
     expect(actions(act(s, { kind: "pass" }))).toEqual(

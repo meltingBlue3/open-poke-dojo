@@ -43,8 +43,6 @@
             "name": "毒性高吼",
             "cost": [4],
             "damage": 20,
-            "benchDamage": 20,
-            "benchDamageAll": true,
             "a5Effect": [
               {
                 "kind": "condition",
@@ -53,7 +51,11 @@
                   "kind": "poison"
                 }
               }
-            ]
+            ],
+            "targets": {
+              "benchDamage": 20,
+              "all": true
+            }
           },
           {
             "id": "D0611",

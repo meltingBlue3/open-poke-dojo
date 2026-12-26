@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import { advanceMatch, handRefs, readMatch } from "@open-poke-dojo/engine";
 import {
@@ -56,14 +57,14 @@ test.each([false, true])(
         type: "decision",
         decision: { kind: "select_cards", cards: seat === "A" ? cards : [] },
       });
-      expect(advanceMatch(s, wrong).status).toBe("rejected");
+      expect(advanceMatch(s, wrong, DEFAULT_RULE_SCRIPTS).status).toBe("rejected");
     }
     for (const observer of [
       { role: "player", seat: "A" },
       { role: "spectator" },
       { role: "public_replay" },
     ] as const)
-      expect(readMatch(s, observer)).toMatchObject({
+      expect(readMatch(s, observer, DEFAULT_RULE_SCRIPTS)).toMatchObject({
         prompt: null,
         viewing: null,
         players: { B: { hand: null } },
@@ -99,7 +100,7 @@ test("changing the opponent's unrevealed hand does not identify it to other obse
     { role: "spectator" },
     { role: "public_replay" },
   ] as const)
-    expect(readMatch(x, o)).toEqual(readMatch(y, o));
+    expect(readMatch(x, o, DEFAULT_RULE_SCRIPTS)).toEqual(readMatch(y, o, DEFAULT_RULE_SCRIPTS));
 });
 
 test("Nest Stash remains executable after drawing the last card, then returns the hand before drawing one", () => {

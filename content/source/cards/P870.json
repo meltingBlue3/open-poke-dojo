@@ -65,7 +65,9 @@
                 "value": 50
               }
             },
-            "ignoreWeakness": true
+            "ignore": {
+              "weakness": true
+            }
           },
           {
             "id": "D1113",

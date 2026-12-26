@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import { legalActions, readMatch, type MatchState } from "@open-poke-dojo/engine";
 import {
@@ -58,7 +59,7 @@ test("Fennekin's search filters Supporters; candidates remain private and chosen
   const bad = p.candidates!.find((c) => c.print === psychic)!;
   reject(s, [bad.searchRef]);
   for (const observer of outside) {
-    const projection = readMatch(s, observer);
+    const projection = readMatch(s, observer, DEFAULT_RULE_SCRIPTS);
     expect(projection).toMatchObject({ prompt: null, promptMeta: null, viewing: null });
     expect(JSON.stringify(projection)).not.toContain(String(p.options[0]));
   }
@@ -148,7 +149,10 @@ test("Meowstic may decline an evolution trigger or privately select one/two Supp
     support,
   ]);
   for (const observer of outside)
-    expect(readMatch(searched, observer)).toMatchObject({ prompt: null, viewing: null });
+    expect(readMatch(searched, observer, DEFAULT_RULE_SCRIPTS)).toMatchObject({
+      prompt: null,
+      viewing: null,
+    });
   const resolved = select(resume(searched), support, support);
   expect(prints(resolved, resolved.players.A.hand).filter((x) => x === support)).toHaveLength(2);
   expect(hosts(resolved, "F0437")).toEqual([]);
@@ -235,11 +239,15 @@ test("Skwovet can return its hand before drawing from an initially empty deck", 
   const edge: MatchState = structuredClone(s);
   edge.players.A.discard.push(...edge.players.A.deck.splice(0));
   expect(edge.players.A.hand.length).toBeGreaterThan(0);
-  expect(legalActions(edge, "A").some((a) => a.kind === "ability" && a.slot === "F0073")).toBe(
-    true,
-  );
+  expect(
+    legalActions(edge, "A", DEFAULT_RULE_SCRIPTS).some(
+      (a) => a.kind === "ability" && a.slot === "F0073",
+    ),
+  ).toBe(true);
   edge.players.A.discard.push(...edge.players.A.hand.splice(0));
-  expect(legalActions(edge, "A").some((a) => a.kind === "ability" && a.slot === "F0073")).toBe(
-    false,
-  );
+  expect(
+    legalActions(edge, "A", DEFAULT_RULE_SCRIPTS).some(
+      (a) => a.kind === "ability" && a.slot === "F0073",
+    ),
+  ).toBe(false);
 });

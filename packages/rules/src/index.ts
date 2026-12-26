@@ -127,4 +127,4 @@ export function validateDeckForFormat(
   };
 }
 export { materialize, type MatchMaterial } from "./admission/pair.js";
-export { DEFAULT_RULES_BEHAVIORS, createRulesBehaviorSet } from "./behaviors/index.js";
+export { DEFAULT_RULE_SCRIPTS, createRulesScriptSet, rulesPosition } from "./behaviors/index.js";

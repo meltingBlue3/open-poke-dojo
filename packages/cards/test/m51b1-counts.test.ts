@@ -45,14 +45,13 @@ test("G05 explicit immunity lists must be valid and nonempty", () => {
 
 test("automatic bench damage cannot coexist with manual recipient count or another targeting mode", () => {
   const move = { id: "spread", name: "Spread", cost: [7], damage: 10 };
-  expect(attack.parse({ ...move, benchDamage: 10, benchDamageAll: true })).toMatchObject({
-    benchDamage: 10,
-    benchDamageAll: true,
+  expect(attack.parse({ ...move, targets: { benchDamage: 10, all: true } })).toMatchObject({
+    targets: { benchDamage: 10, all: true },
   });
   for (const extra of [
-    { benchDamageAll: true },
-    { benchDamage: 10, benchDamageAll: true, targetCount: 2 },
-    { damageTarget: "opponent_bench", benchDamageAll: true },
+    { targets: { all: true } },
+    { targets: { benchDamage: 10, all: true, count: 2 } },
+    { targets: { zone: "opponent_bench", all: true } },
   ])
     expect(attack.safeParse({ ...move, ...extra }).success).toBe(false);
 });

@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, test } from "vitest";
 import { readMatch, type MatchState, type SeatId } from "@open-poke-dojo/engine";
 import {
@@ -40,7 +41,7 @@ function assertPrivate(s: MatchState, owner: SeatId = "A") {
     { role: "spectator" },
     { role: "public_replay" },
   ] as const) {
-    const projection = readMatch(s, observer);
+    const projection = readMatch(s, observer, DEFAULT_RULE_SCRIPTS);
     expect(projection).toMatchObject({ prompt: null, promptMeta: null, viewing: null });
     for (const ref of prompt(s, owner).options)
       expect(JSON.stringify(projection)).not.toContain(String(ref));
@@ -69,7 +70,10 @@ test("Mixed Call makes one private inspection and one atomic, disjoint Pokemon +
     ["pokemon", "pokemon", "supporter", "supporter"],
   );
   expect(prompt(b).candidates).not.toEqual(p.candidates);
-  for (const observer of outside) expect(readMatch(a, observer)).toEqual(readMatch(b, observer));
+  for (const observer of outside)
+    expect(readMatch(a, observer, DEFAULT_RULE_SCRIPTS)).toEqual(
+      readMatch(b, observer, DEFAULT_RULE_SCRIPTS),
+    );
   assertPrivate(a);
   expect(revealed(a)).toEqual([]);
   reject(a, [refs(a, espurr)[0]!, refs(a, zapdos)[0]!]);
@@ -80,7 +84,7 @@ test("Mixed Call makes one private inspection and one atomic, disjoint Pokemon +
   expect(shuffles(done)).toBe(1);
   expect(prints(done, done.players.A.hand)).toEqual(expect.arrayContaining([espurr, supporter]));
   for (const observer of outside) {
-    const projection = readMatch(done, observer);
+    const projection = readMatch(done, observer, DEFAULT_RULE_SCRIPTS);
     if (!("events" in projection)) throw Error("expected public card reveal events");
     expect(projection.events.filter((e) => e.type === "cardsRevealed")).toEqual([
       { type: "cardsRevealed", seat: "A", prints: [espurr, supporter] },
@@ -140,7 +144,10 @@ test.each([fusion, lightning, 0])(
     ]);
     expect(refs(a, fusion)).toHaveLength(1); // a second copy sits just outside the viewed portion
     assertPrivate(a);
-    for (const observer of outside) expect(readMatch(a, observer)).toEqual(readMatch(b, observer));
+    for (const observer of outside)
+      expect(readMatch(a, observer, DEFAULT_RULE_SCRIPTS)).toEqual(
+        readMatch(b, observer, DEFAULT_RULE_SCRIPTS),
+      );
     reject(a, [refs(a, zapdos)[0]!]);
     reject(a, [refs(a, fusion)[0]!, refs(a, lightning)[0]!]);
     const before = a.players.A.deck;

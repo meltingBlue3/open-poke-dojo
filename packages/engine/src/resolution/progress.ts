@@ -1,8 +1,18 @@
 import type { SeatId } from "../domain/content.js";
 import type { CardInstanceId, InPlayEntityId, AttachmentId } from "../domain/identity.js";
 import type { Action, HandSign } from "../state/model.js";
+export interface DamageResponse {
+  card: CardInstanceId;
+  script?: string;
+}
 export interface CoinFlipRound {
-  flips: { forced?: boolean; raw: boolean | null; adopted: boolean; cursor: number | null }[];
+  flips: {
+    replacement?: boolean;
+    forced?: boolean;
+    raw: boolean | null;
+    adopted: boolean;
+    cursor: number | null;
+  }[];
   invalidated: boolean;
 }
 export interface CoinFlipGroup {
@@ -31,7 +41,7 @@ export type Task =
   | { kind: "borrow"; from: "own_hand" | "rival_hand" | "rival_discard"; cards: CardInstanceId[] }
   | { kind: "survive"; target: InPlayEntityId; seat: SeatId; tool: AttachmentId }
   | { kind: "check"; action: Action; card: CardInstanceId; passed?: boolean }
-  | { kind: "confusion" | "embrace"; count: number; target: InPlayEntityId }
+  | { kind: "confusion" | "effect_counters"; count: number; target: InPlayEntityId }
   | {
       kind: "checkup";
       step: number;
@@ -68,7 +78,7 @@ export interface Progress {
   };
   attackPrizeBonus?: { target: InPlayEntityId; count: number }[];
   /** Attachment responses reserved when their Active host receives positive attack damage. */
-  damageResponses?: CardInstanceId[];
+  damageResponses?: DamageResponse[];
   earlierHits?: DamageHit[];
   hit?: DamageHit;
   coinCount: number;

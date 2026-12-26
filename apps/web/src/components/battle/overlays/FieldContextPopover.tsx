@@ -29,13 +29,13 @@ export function renderFieldContextPopover(props: BattleBoardOverlaysProps, coord
   const card = catalog[entity.print];
   if (!card) return null;
   const actions = getFieldContextActions(props, slot, entity, card);
-  const { isSelfActive, slotAbilities, showEmbrace, slotDiscardSelf, assembleActions } = actions;
+  const { isSelfActive, slotAbilities, buttons, slotDiscardSelf, assembleActions } = actions;
   const retreatDisabledReason = getRetreatDisabledReason(props, entity);
   const position = fieldContextPosition(coords, slot, isMobile);
   const hasInteractiveActions =
     (!isSpectator && isSelfActive) ||
     slotAbilities.length > 0 ||
-    showEmbrace ||
+    buttons.size > 0 ||
     Boolean(slotDiscardSelf) ||
     assembleActions.length > 0;
   if (!hasInteractiveActions) return null;

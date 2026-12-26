@@ -19,16 +19,16 @@ import {
   projectStep,
   manifest as matchManifest,
 } from "../effects/mutate.js";
-import { BUILTIN_BEHAVIOR_SET } from "../behaviors/registry.js";
-import type { CardBehaviorSet } from "../behaviors/types.js";
+import { EMPTY_SCRIPT_SET } from "../behaviors/registry.js";
+import type { CardScriptSet } from "../behaviors/types.js";
 import type { ObserverRole } from "../domain/content.js";
 import { project } from "../visibility/projector.js";
 
-function contextOf(s: MatchState, behaviors = BUILTIN_BEHAVIOR_SET) {
+function contextOf(s: MatchState, behaviors = EMPTY_SCRIPT_SET) {
   const { config, instances, manifest } = s;
   return { config, instances, manifest, behaviors };
 }
-export function readMatch(s: MatchState, o: ObserverRole, behaviors?: CardBehaviorSet) {
+export function readMatch(s: MatchState, o: ObserverRole, behaviors?: CardScriptSet) {
   if (o.role === "verifier") return { role: o.role, state: clone(s) };
   const position = { ...hotState(s), ...contextOf(s, behaviors) };
   return project(position, o, s.events, s.progress.rps);
@@ -54,7 +54,7 @@ export function auditSnapshot(
   };
 }
 
-export function createMatch(config: MatchConfig, behaviors?: CardBehaviorSet) {
+export function createMatch(config: MatchConfig, behaviors?: CardScriptSet) {
   const r = start(config, behaviors);
   const log = r.status === "candidate" ? r : journal();
   const state = auditSnapshot(r.context, r.state, log);
@@ -71,7 +71,7 @@ export function appendJournal(log: StepJournal, d: TransitionDelta) {
   log.coins.push(...d.coins);
 }
 
-function advanceOffline(s: MatchState, input: AdvanceInput, behaviors = BUILTIN_BEHAVIOR_SET) {
+function advanceOffline(s: MatchState, input: AdvanceInput, behaviors = EMPTY_SCRIPT_SET) {
   const ctx = contextOf(s, behaviors);
   const hot = hotState(s);
   const receipts = new Map(s.receipts.map((r) => [commandKey(r.seat, r.commandId), r]));
@@ -122,7 +122,7 @@ export function replayMatch(
   config: MatchConfig,
   inputs: AdvanceInput[],
   expected?: MatchState,
-  behaviors?: CardBehaviorSet,
+  behaviors?: CardScriptSet,
 ) {
   let at = 0;
   const diverged = (field: string) => ({ status: "diverged" as const, at, field });
@@ -171,7 +171,7 @@ export function replayMatch(
 export function restoreMatch(
   snapshot: MatchState,
   trustedConfig: MatchConfig,
-  behaviors?: CardBehaviorSet,
+  behaviors?: CardScriptSet,
 ) {
   try {
     if (

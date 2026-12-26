@@ -55,7 +55,7 @@
             "name": "偷袭",
             "cost": [7, 11],
             "damage": 30,
-            "failOnTails": true
+            "coin": "fail_on_tails"
           }
         ]
       }

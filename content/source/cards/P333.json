@@ -37,7 +37,8 @@
             "name": "连续旋转",
             "cost": [11],
             "damage": 0,
-            "coinDamageUntilTails": {
+            "coin": {
+              "count": "until_tails",
               "per": 20
             }
           }

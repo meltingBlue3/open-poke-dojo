@@ -1,3 +1,4 @@
+import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import {
   readMatch,
   type MatchState,
@@ -189,8 +190,9 @@ export function buildBattleViewEnvelope(
   issueToken: (matchId: string, seat: SeatId, observerVersion: number) => string,
   format = state.config.rules.format ?? "standard",
   timers?: { A: number; B: number },
+  scripts = state.behaviors ?? DEFAULT_RULE_SCRIPTS,
 ): BattleViewEnvelope {
-  const projection = readMatch(state, observerRole);
+  const projection = readMatch(state, observerRole, scripts);
   if (
     !("actions" in projection) ||
     (state.config.rules.format && state.config.rules.format !== format)

@@ -43,14 +43,16 @@
             "name": "放逐矿脉",
             "cost": [5],
             "damage": 0,
-            "minLostZone": 10,
             "a5Effect": [
               {
                 "kind": "allocate_damage_counters",
                 "zone": "board",
                 "total": 12
               }
-            ]
+            ],
+            "requirements": {
+              "minLostZone": 10
+            }
           }
         ]
       }

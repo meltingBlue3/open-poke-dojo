@@ -62,7 +62,9 @@
                 "kind": "optional",
                 "nodes": [
                   {
-                    "kind": "shuffle_source"
+                    "kind": "return_pokemon",
+                    "target": "source",
+                    "destination": "deck"
                   }
                 ]
               }

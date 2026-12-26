@@ -40,7 +40,8 @@
             "name": "自然波",
             "cost": [3, 3, 11],
             "damage": 100,
-            "altCostIfOpponentTrait": {
+            "alternateCost": {
+              "when": "opponent_trait",
               "trait": "ultra_beast",
               "cost": [11]
             }

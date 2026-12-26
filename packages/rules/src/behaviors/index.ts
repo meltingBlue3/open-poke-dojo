@@ -1,11 +1,40 @@
-import { createBehaviorSet, type CardBehavior, type CardBehaviorSet } from "@open-poke-dojo/engine";
+import {
+  type Position,
+  createScriptSet,
+  type CardScript,
+  type CardScriptSet,
+} from "@open-poke-dojo/engine";
+import { discardRecovery } from "./recovery.js";
+import { passiveScripts } from "./passives.js";
+import { resourceScripts } from "./resources.js";
+import { energyScripts } from "./energy.js";
+import { tacticalScripts } from "./tactics.js";
+import { verificationScripts } from "./verification.js";
 import { discardTopUpTo, searchSameNameAsDiscardPokemon } from "./deck.js";
 import { healDiscardPsychicEnergy, shuffleSelfAndOpponentBench } from "./field.js";
 import { inspectHandBottomTrainer, inspectHandParalyzeOnEnergy } from "./hand.js";
-import { swapOpponentPrizeDeckTop } from "./prizes.js";
+import { exchangePrize, swapOpponentPrizeDeckTop } from "./prizes.js";
 
-// New card-specific L5 implementations belong here, not in the engine's historical builtins.
-const RULES_BEHAVIORS: readonly CardBehavior[] = [
+import { rewrite } from "./rewrite.js";
+import { perfection } from "./perfection.js";
+import { embraceBehavior } from "./embrace.js";
+import { festival } from "./festival.js";
+import { harmony } from "./harmony.js";
+
+export const historicalScripts = Object.freeze([
+  rewrite,
+  perfection,
+  embraceBehavior,
+  festival,
+  harmony,
+]);
+const RULE_SCRIPTS: readonly CardScript[] = [
+  ...historicalScripts,
+  discardRecovery,
+  ...passiveScripts,
+  ...tacticalScripts,
+  ...energyScripts,
+  ...resourceScripts,
   searchSameNameAsDiscardPokemon,
   discardTopUpTo,
   inspectHandParalyzeOnEnergy,
@@ -13,8 +42,18 @@ const RULES_BEHAVIORS: readonly CardBehavior[] = [
   shuffleSelfAndOpponentBench,
   inspectHandBottomTrainer,
   swapOpponentPrizeDeckTop,
-];
-export function createRulesBehaviorSet(extra: readonly CardBehavior[] = []): CardBehaviorSet {
-  return createBehaviorSet([...RULES_BEHAVIORS, ...extra]);
+  exchangePrize,
+].map((script) =>
+  script.effectExecute && !script.validateParams
+    ? { ...script, validateParams: (params) => !params || !Object.keys(params).length }
+    : script,
+);
+export function createRulesScriptSet(extra: readonly CardScript[] = []): CardScriptSet {
+  return createScriptSet([...RULE_SCRIPTS, ...verificationScripts, ...extra]);
 }
-export const DEFAULT_RULES_BEHAVIORS = createRulesBehaviorSet();
+export const DEFAULT_RULE_SCRIPTS = createRulesScriptSet();
+
+/** Bind the same rules to low-level queries on an offline snapshot without changing its JSON. */
+export function rulesPosition(position: Position, behaviors = DEFAULT_RULE_SCRIPTS): Position {
+  return { ...position, behaviors };
+}

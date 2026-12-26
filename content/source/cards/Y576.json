@@ -36,7 +36,6 @@
             "name": "嗡嗡锁链",
             "cost": [1],
             "damage": 0,
-            "damageTarget": "any_opponent",
             "damageExpr": {
               "kind": "mul",
               "factor": 30,
@@ -45,6 +44,9 @@
                 "scope": "self",
                 "attribute": 1
               }
+            },
+            "targets": {
+              "zone": "any_opponent"
             }
           },
           {

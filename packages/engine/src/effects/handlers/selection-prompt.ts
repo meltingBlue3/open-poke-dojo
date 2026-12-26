@@ -11,7 +11,6 @@ import { cardPrompt } from "./shared.js";
 
 export type SelectionNode = NodeOf<
   | "pay_discard_cost"
-  | "pay_lost_zone_cost"
   | "look_top"
   | "select_cards"
   | "recover_discard"
@@ -26,7 +25,7 @@ function selectionPool({ s, seat, generation }: EffectPromptContext, n: Selectio
       ? n.zone
       : n.kind === "look_top" || n.kind === "search_deck"
         ? "deck"
-        : n.kind === "pay_discard_cost" || n.kind === "pay_lost_zone_cost"
+        : n.kind === "pay_discard_cost"
           ? "hand"
           : "discard";
   const targetSeat = n.kind === "bench_from_discard" && n.side === "opponent" ? other(seat) : seat;
@@ -100,7 +99,7 @@ function eligible(
   groups: (string | undefined)[] | undefined,
   i: number,
 ) {
-  if (n.kind === "look_top" || n.kind === "pay_discard_cost" || n.kind === "pay_lost_zone_cost") {
+  if (n.kind === "look_top" || n.kind === "pay_discard_cost") {
     const card = definition(s, id);
     return (
       (n.kind === "look_top" || !f.sourceCards.includes(id)) &&
@@ -163,7 +162,6 @@ function selectionBounds(ctx: EffectPromptContext, n: SelectionNode, data: Selec
       return { min: n.filter || n.predicate || n.discardAndDraw ? 0 : max, max };
     }
     case "pay_discard_cost":
-    case "pay_lost_zone_cost":
       return { min: n.count, max: n.count };
     case "select_cards":
       return { min: Math.min(n.min, pool.length), max: Math.min(n.max, pool.length) };
@@ -199,9 +197,8 @@ function describeSelection(n: SelectionNode) {
       return n.destination === "deck_top"
         ? "search_deck_top"
         : (n.filter ?? (n.buckets ? "one_per_category" : "any"));
-    case "pay_lost_zone_cost":
-      return "lost_cost";
     case "pay_discard_cost":
+      if (n.destination) return "lost_cost";
       return !n.filter
         ? "any"
         : n.filter === "item"

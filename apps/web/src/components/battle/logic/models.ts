@@ -12,7 +12,7 @@ export type BoardInteractionMode =
   | { kind: "idle" }
   | { kind: "context"; slot: number }
   | { kind: "retreat"; selectedDiscard: number[] }
-  | { kind: "embrace"; sourceSlot: number }
+  | { kind: "card_action"; sourceSlot: number; scriptId: string; attachment?: number }
   | {
       kind: "candy";
       candyRef: string;

@@ -19,7 +19,8 @@
         "requires": "either_hand",
         "effect": [
           {
-            "kind": "return_hand",
+            "kind": "move_hand",
+            "count": "all",
             "side": "both",
             "destination": "bottom"
           },

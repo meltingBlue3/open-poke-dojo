@@ -1,3 +1,4 @@
+import { rulesPosition, DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { expect, it } from "vitest";
 import {
   advanceMatch,
@@ -33,7 +34,8 @@ const allUnits = () => [[...rainbow[0]]];
 it("Capture searches after hand attachment, completes privately, and shuffles once", () => {
   const c = config([209, 30001], [209], [permutation().slice(0, 45)]);
   c.decks.A[14] = 9100;
-  lookup(c.content, 30001).energyProfile = { units: [[11]], text: "capture" };
+  lookup(c.content, 30001).energyProfile = { units: [[11]] };
+  lookup(c.content, 30001).script = "energy.capture";
   const before = opening(c);
   const pending = cold(attach(before, 30001));
   const prompt = currentPrompt(pending);
@@ -43,7 +45,7 @@ it("Capture searches after hand attachment, completes privately, and shuffles on
   const done = cold(answer(pending, { kind: "select_cards", cards: [candidate.searchRef] }));
   expect(done.players.A.bench).toHaveLength(1);
   expect(done.players.A.deckEpoch).toBe(before.players.A.deckEpoch + 1);
-  expect(energyUnits(done, active(done))).toEqual([[11]]);
+  expect(energyUnits(rulesPosition(done), active(done))).toEqual([[11]]);
 });
 
 it("Capture does not search a full Bench or when attached from discard", () => {
@@ -51,28 +53,36 @@ it("Capture does not search a full Bench or when attached from discard", () => {
   // Five copies with the same name would be invalid; give the third through
   // sixth setup cards distinct Basic identities.
   c.decks.A.splice(2, 4, 9100, 30006, 30009, 31030);
-  lookup(c.content, 30001).energyProfile = { units: [[11]], text: "capture" };
+  lookup(c.content, 30001).energyProfile = { units: [[11]] };
+  lookup(c.content, 30001).script = "energy.capture";
   const before = opening(c, [1, 2, 3, 4, 5]);
   const attached = cold(attach(before, 30001));
   expect(attached.next.type).toBe("action");
   expect(attached.random).toEqual(before.random);
-  const d = config([209, 30001, 30016], [209], [], [{ kind: "discard_hand" }]);
-  lookup(d.content, 30001).energyProfile = { units: [[11]], text: "capture" };
+  const d = config(
+    [209, 30001, 30016],
+    [209],
+    [],
+    [{ kind: "move_hand", destination: "discard", count: "all" }],
+  );
+  lookup(d.content, 30001).energyProfile = { units: [[11]] };
+  lookup(d.content, 30001).script = "energy.capture";
   const trainer = lookup(d.content, 30016);
   if (trainer.category !== "trainer") throw Error("fixture");
   trainer.effect = [
     { kind: "pay_discard_cost", count: 1 },
-    { kind: "attach_discard", target: 0, index: 0 },
+    { kind: "behavior", id: "verify.attach_discard", params: { target: 0, index: 0 } },
   ];
   const s = use(opening(d));
   const result = cold(answer(s, { kind: "select_cards", cards: [ref(s, 30001)] }));
   expect(result.next.type).toBe("action");
-  expect(energyUnits(result, active(result))).toEqual([[11]]);
+  expect(energyUnits(rulesPosition(result), active(result))).toEqual([[11]]);
 });
 
 it("Aurora requires a different hand card before attachment and remains only one flexible unit", () => {
   const c = config([209, 30002]);
-  lookup(c.content, 30002).energyProfile = { units: allUnits(), text: "aurora" };
+  lookup(c.content, 30002).energyProfile = { units: allUnits() };
+  lookup(c.content, 30002).script = "energy.aurora";
   const before = opening(c);
   const pending = cold(attach(before, 30002));
   expect(pending.players.A.attached).toBe(false);
@@ -81,20 +91,30 @@ it("Aurora requires a different hand card before attachment and remains only one
   const source = ref(pending, 30002);
   expect(p.options).not.toContain(source);
   expect(
-    advanceMatch(pending, command(pending, "A", { kind: "select_cards", cards: [source] })).status,
+    advanceMatch(
+      pending,
+      command(pending, "A", { kind: "select_cards", cards: [source] }),
+      DEFAULT_RULE_SCRIPTS,
+    ).status,
   ).toBe("rejected");
   const paid = cold(answer(pending, { kind: "select_cards", cards: [String(p.options[0])] }));
   expect(paid.players.A.attached).toBe(true);
-  expect(energyUnits(paid, active(paid))).toEqual(allUnits());
-  expect(matchEnergy([5, 2], energyUnits(paid, active(paid)))).toBeNull();
-  expect(matchEnergy([5], energyUnits(paid, active(paid)))).not.toBeNull();
+  expect(energyUnits(rulesPosition(paid), active(paid))).toEqual(allUnits());
+  expect(matchEnergy([5, 2], energyUnits(rulesPosition(paid), active(paid)))).toBeNull();
+  expect(matchEnergy([5], energyUnits(rulesPosition(paid), active(paid)))).not.toBeNull();
   expect(paid.players.A.hand.length).toBe(before.players.A.hand.length - 2);
 });
 
 it("Aurora cannot be hand-attached as the only card, but an effect from discard needs no hand payment", () => {
-  const c = config([209, 30016], [209], [], [{ kind: "discard_hand" }]);
+  const c = config(
+    [209, 30016],
+    [209],
+    [],
+    [{ kind: "move_hand", destination: "discard", count: "all" }],
+  );
   c.decks.A[14] = 30002;
-  lookup(c.content, 30002).energyProfile = { units: allUnits(), text: "aurora" };
+  lookup(c.content, 30002).energyProfile = { units: allUnits() };
+  lookup(c.content, 30002).script = "energy.aurora";
   const s = cold(cycle(use(opening(c))));
   expect(s.players.A.hand.map((card) => s.instances[card]!.printId)).toEqual([30002]);
   expect(actions(s).filter((a) => a.kind === "attach")).toEqual([]);
@@ -104,25 +124,28 @@ it("Aurora cannot be hand-attached as the only card, but an effect from discard 
     [],
     [
       { kind: "pay_discard_cost", count: 1 },
-      { kind: "attach_discard", target: 0, index: 0 },
+      { kind: "behavior", id: "verify.attach_discard", params: { target: 0, index: 0 } },
     ],
   );
-  lookup(d.content, 30002).energyProfile = { units: allUnits(), text: "aurora" };
+  lookup(d.content, 30002).energyProfile = { units: allUnits() };
+  lookup(d.content, 30002).script = "energy.aurora";
   const pending = use(opening(d));
   const done = cold(answer(pending, { kind: "select_cards", cards: [ref(pending, 30002)] }));
-  expect(energyUnits(done, active(done))).toEqual(allUnits());
+  expect(energyUnits(rulesPosition(done), active(done))).toEqual(allUnits());
   expect(done.players.A.attached).toBe(false);
 });
 
 it("Attached-energy suppression does not waive Aurora's up-front cost, but blocks Capture's later search", () => {
   const c = config([209, 30001, 30002, 9632]);
-  lookup(c.content, 30001).energyProfile = { units: [[11]], text: "capture" };
-  lookup(c.content, 30002).energyProfile = { units: allUnits(), text: "aurora" };
+  lookup(c.content, 30001).energyProfile = { units: [[11]] };
+  lookup(c.content, 30001).script = "energy.capture";
+  lookup(c.content, 30002).energyProfile = { units: allUnits() };
+  lookup(c.content, 30002).script = "energy.aurora";
   const before = stadium(opening(c), 9632);
   const cost = attach(before, 30002);
   expect(currentPrompt(cost)).toMatchObject({ zone: "hand", min: 1 });
   const paid = cold(answer(cost, { kind: "select_cards", cards: [ref(cost, 1)] }));
-  expect(energyUnits(paid, active(paid))).toEqual([[11]]);
+  expect(energyUnits(rulesPosition(paid), active(paid))).toEqual([[11]]);
   const captured = cold(attach(cycle(paid), 30001));
   expect(captured.next.type).toBe("action");
   expect(captured.random).toEqual(before.random);
@@ -130,7 +153,8 @@ it("Attached-energy suppression does not waive Aurora's up-front cost, but block
 
 it("Two simultaneous Aurora hand attachments reserve both sources and require two other cards", () => {
   const c = config([31007, 30002, 30002]);
-  lookup(c.content, 30002).energyProfile = { units: allUnits(), text: "aurora" };
+  lookup(c.content, 30002).energyProfile = { units: allUnits() };
+  lookup(c.content, 30002).script = "energy.aurora";
   const before = opening(c);
   const refs = handRefs(before, "A");
   const cards = refs.filter(
@@ -145,7 +169,7 @@ it("Two simultaneous Aurora hand attachments reserve both sources and require tw
     answer(pending, { kind: "select_cards", cards: prompt.options.slice(0, 2).map(String) }),
   );
   expect(done.players.A.hand.length).toBe(before.players.A.hand.length - 4);
-  expect(energyUnits(done, active(done))).toEqual([...allUnits(), ...allUnits()]);
+  expect(energyUnits(rulesPosition(done), active(done))).toEqual([...allUnits(), ...allUnits()]);
 });
 
 it("Powerful Colorless is restricted to Colorless hosts and opposing Active; Double Turbo still reduces", () => {
@@ -157,20 +181,27 @@ it("Powerful Colorless is restricted to Colorless hosts and opposing Active; Dou
   powerful.energyProfile = { units: [[11]], damageOutAttribute: 11, damageOutActiveOnly: true };
   powerful.damageOut = 20;
   const before = attach(opening(c, [], [1]), 30001);
-  expect(queryAttackDamageModifiers(before, active(before), active(before, "B")).attacker).toBe(20);
   expect(
-    queryAttackDamageModifiers(before, active(before), before.players.B.bench[0]!).attacker,
+    queryAttackDamageModifiers(rulesPosition(before), active(before), active(before, "B")).attacker,
+  ).toBe(20);
+  expect(
+    queryAttackDamageModifiers(rulesPosition(before), active(before), before.players.B.bench[0]!)
+      .attacker,
   ).toBe(0);
   const both = attach(cycle(before), 9181);
-  expect(queryAttackDamageModifiers(both, active(both), active(both, "B")).attacker).toBe(0);
-  expect(queryAttackDamageModifiers(both, active(both), both.players.B.bench[0]!).attacker).toBe(
-    -20,
-  );
+  expect(
+    queryAttackDamageModifiers(rulesPosition(both), active(both), active(both, "B")).attacker,
+  ).toBe(0);
+  expect(
+    queryAttackDamageModifiers(rulesPosition(both), active(both), both.players.B.bench[0]!)
+      .attacker,
+  ).toBe(-20);
   const muted = cold(stadium(both, 9632));
-  expect(energyUnits(muted, active(muted))).toEqual([[11], [11]]);
-  expect(queryAttackDamageModifiers(muted, active(muted), muted.players.B.bench[0]!).attacker).toBe(
-    0,
-  );
+  expect(energyUnits(rulesPosition(muted), active(muted))).toEqual([[11], [11]]);
+  expect(
+    queryAttackDamageModifiers(rulesPosition(muted), active(muted), muted.players.B.bench[0]!)
+      .attacker,
+  ).toBe(0);
 });
 
 it("Heat Fire grants only Fire hosts extra HP and loses the bonus during suppression", () => {
@@ -182,17 +213,18 @@ it("Heat Fire grants only Fire hosts extra HP and loses the bonus during suppres
   heat.energyProfile = { units: [[2]], hpBonusAttribute: 2 };
   heat.hpBonus = 20;
   const attached = attach(opening(c), 30001);
-  expect(queryEffectiveMaxHP(attached, active(attached))).toBe(source.hp + 20);
-  expect(energyUnits(attached, active(attached))).toEqual([[2]]);
+  expect(queryEffectiveMaxHP(rulesPosition(attached), active(attached))).toBe(source.hp + 20);
+  expect(energyUnits(rulesPosition(attached), active(attached))).toEqual([[2]]);
   const muted = cold(stadium(attached, 9632));
-  expect(queryEffectiveMaxHP(muted, active(muted))).toBe(source.hp);
-  expect(energyUnits(muted, active(muted))).toEqual([[11]]);
+  expect(queryEffectiveMaxHP(rulesPosition(muted), active(muted))).toBe(source.hp);
+  expect(energyUnits(rulesPosition(muted), active(muted))).toEqual([[11]]);
 });
 
 it("Gift draws before Prizes only after lethal opposing attack damage", () => {
   const prepare = (damage: number) => {
     const c = config([209, 30001], [31030]);
-    lookup(c.content, 30001).energyProfile = { units: [[11]], text: "gift" };
+    lookup(c.content, 30001).energyProfile = { units: [[11]] };
+    lookup(c.content, 30001).script = "energy.gift";
     const b = lookup(c.content, 31030);
     if (b.category !== "pokemon") throw Error("fixture");
     b.attacks = [{ id: "test", name: "test", damage, cost: [] }];
@@ -216,7 +248,8 @@ it("Gift draws before Prizes only after lethal opposing attack damage", () => {
 it("Gift does not draw for direct knockout by attack effects or suppression", () => {
   const prepare = (suppression = false) => {
     const c = config([209, 30001], [31030, 9632]);
-    lookup(c.content, 30001).energyProfile = { units: [[11]], text: "gift" };
+    lookup(c.content, 30001).energyProfile = { units: [[11]] };
+    lookup(c.content, 30001).script = "energy.gift";
     const b = lookup(c.content, 31030);
     if (b.category !== "pokemon") throw Error("fixture");
     b.attacks = suppression
@@ -260,9 +293,9 @@ it("Fusion Energy permits only Fusion hosts and prevents effects of opposing Pok
     b = lookup(c.content, 31030);
   if (a.category !== "pokemon" || b.category !== "pokemon") throw Error("fixture");
   a.ruleTags = ["fusion_strike"];
-  a.abilities = [{ id: "own" as AbilitySlotId, name: "test", rule: "embrace" }];
+  a.abilities = [{ id: "own" as AbilitySlotId, name: "test", script: "embrace" }];
   b.abilities = [
-    { id: "gas" as AbilitySlotId, name: "test", rule: "gas" },
+    { id: "gas" as AbilitySlotId, name: "test", script: "gas" },
     {
       id: "counter" as AbilitySlotId,
       name: "test",
@@ -279,9 +312,9 @@ it("Fusion Energy permits only Fusion hosts and prevents effects of opposing Pok
   const s = opening(c, [1]);
   expect(actions(s)).toContainEqual({ kind: "attach", card: ref(s, 30002), target: 0 });
   expect(actions(s)).not.toContainEqual({ kind: "attach", card: ref(s, 30002), target: 1 });
-  expect(queryEffectiveAbilities(s, active(s))).toHaveLength(0);
+  expect(queryEffectiveAbilities(rulesPosition(s), active(s))).toHaveLength(0);
   const attached = pass(attach(s, 30002));
-  expect(queryEffectiveAbilities(attached, active(attached))).toHaveLength(1);
+  expect(queryEffectiveAbilities(rulesPosition(attached), active(attached))).toHaveLength(1);
   const choose = act(attached, { kind: "ability", target: 0, slot: "counter" });
   const done = cold(
     answer(choose, { kind: "select_target", target: String(currentPrompt(choose).options[0]) }),
@@ -305,7 +338,7 @@ it("Fusion Energy's pre-attachment qualification persists under suppression; exi
     target: 1,
   });
   const attached = attach(dormant, 30002);
-  expect(energyUnits(attached, active(attached))).toEqual([[11]]);
+  expect(energyUnits(rulesPosition(attached), active(attached))).toEqual([[11]]);
   const evolved = evolve(cycle(attached), 30007);
   expect(active(evolved).attachments).toHaveLength(1);
   const resumed = cold(stadium(pass(evolved), 11005));

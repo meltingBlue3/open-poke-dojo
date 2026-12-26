@@ -4,23 +4,19 @@ import {
   canonical,
   checkInvariants,
   createMatch,
-  createBehaviorSet,
-  BUILTIN_BEHAVIOR_SET,
-  findBehaviorResolutionErrors,
+  createScriptSet,
+  EMPTY_SCRIPT_SET,
+  findScriptResolutionErrors,
   isSerializableJson,
   readMatch,
   replayMatch,
   restoreMatch,
   stateDigest,
-  type CardBehaviorSet,
+  type CardScriptSet,
   type MatchState,
   type ObserverRole,
 } from "@open-poke-dojo/engine";
-import {
-  DEFAULT_RULES_BEHAVIORS,
-  createRulesBehaviorSet,
-  materialize,
-} from "@open-poke-dojo/rules";
+import { DEFAULT_RULE_SCRIPTS, createRulesScriptSet, materialize } from "@open-poke-dojo/rules";
 import { auditContentBundle } from "@open-poke-dojo/rule-audit";
 import {
   answer,
@@ -41,7 +37,7 @@ const hiddenObservers = [
   { role: "public_replay" },
 ] as const satisfies readonly ObserverRole[];
 
-function checkHidden(s: MatchState, set: CardBehaviorSet) {
+function checkHidden(s: MatchState, set: CardScriptSet) {
   for (const observer of hiddenObservers) {
     const view = readMatch(s, observer, set);
     if (!("players" in view)) throw Error("unexpected verifier view");
@@ -54,7 +50,7 @@ function checkHidden(s: MatchState, set: CardBehaviorSet) {
   }
 }
 
-function assertVerified(s: MatchState, set: CardBehaviorSet) {
+function assertVerified(s: MatchState, set: CardScriptSet) {
   expect(checkInvariants(s, set)).toEqual([]);
   expect(isSerializableJson(s)).toBe(true);
   const snap = JSON.parse(JSON.stringify(s)) as MatchState;
@@ -71,7 +67,7 @@ function assertVerified(s: MatchState, set: CardBehaviorSet) {
 
 function pausedChoice() {
   const { config } = fixture([{ kind: "behavior", id: interactiveId }]);
-  const set = createRulesBehaviorSet([interactive]);
+  const set = createRulesScriptSet([interactive]);
   const opening = open(config, set);
   const paused = play(opening, set);
   expect(paused.stack.at(-1)?.stepState).toEqual({
@@ -83,7 +79,7 @@ function pausedChoice() {
 }
 
 it.each([0, 1])("L5 private choice %i persists, projects, restores and verifies", (choice) => {
-  const original = [...DEFAULT_RULES_BEHAVIORS.keys()];
+  const original = [...DEFAULT_RULE_SCRIPTS.keys()];
   const { config, paused, set } = pausedChoice();
   expect(Object.isFrozen(set)).toBe(true);
   expect(Object.isFrozen(set.get(interactiveId))).toBe(true);
@@ -113,10 +109,12 @@ it.each([0, 1])("L5 private choice %i persists, projects, restores and verifies"
   );
   checkHidden(final, set);
   checkHidden(assertVerified(final, set), set);
-  expect([...DEFAULT_RULES_BEHAVIORS.keys()]).toEqual(original);
-  expect(DEFAULT_RULES_BEHAVIORS.has(interactiveId)).toBe(false);
-  expect(BUILTIN_BEHAVIOR_SET.has(interactiveId)).toBe(false);
-  expect(replayMatch(config, final.inputs, final).status).toBe("unresolved_ruling");
+  expect([...DEFAULT_RULE_SCRIPTS.keys()]).toEqual(original);
+  expect(DEFAULT_RULE_SCRIPTS.has(interactiveId)).toBe(false);
+  expect(EMPTY_SCRIPT_SET.has(interactiveId)).toBe(false);
+  expect(replayMatch(config, final.inputs, final, DEFAULT_RULE_SCRIPTS).status).toBe(
+    "unresolved_ruling",
+  );
 });
 
 it.each([
@@ -156,8 +154,8 @@ it("same priority uses lexical ID, lower priority runs first, and actual effects
   const last = rewriter("m42-z", 0, (n) => n + 3);
   const { config } = fixture([{ kind: "draw_cards", count: 1 }], [last.id, middle.id, first.id]);
   const sets = [
-    createRulesBehaviorSet([last, middle, first]),
-    createRulesBehaviorSet([first, middle, last]),
+    createRulesScriptSet([last, middle, first]),
+    createRulesScriptSet([first, middle, last]),
   ];
   for (const set of sets) {
     expect([...set.keys()].filter((key) => key.startsWith("m42-"))).toEqual([
@@ -175,20 +173,20 @@ it("same priority uses lexical ID, lower priority runs first, and actual effects
     return final;
   });
   expect(canonical(finals[0])).toBe(canonical(finals[1]));
-  expect([...DEFAULT_RULES_BEHAVIORS.keys()].some((id) => id.startsWith("m42-"))).toBe(false);
+  expect([...DEFAULT_RULE_SCRIPTS.keys()].some((id) => id.startsWith("m42-"))).toBe(false);
 });
 
 it("createMatch, materialize and full catalog/preset audit fail fast without the required external executor", () => {
   const { config, catalog, decks } = fixture([{ kind: "behavior", id: interactiveId }]);
   const { content, rules } = config;
-  const incomplete = createRulesBehaviorSet([{ id: interactiveId }]);
-  const complete = createRulesBehaviorSet([interactive]);
-  const audit = (set: CardBehaviorSet) => auditContentBundle(content, catalog, decks, rules, set);
+  const incomplete = createRulesScriptSet([{ id: interactiveId }]);
+  const complete = createRulesScriptSet([interactive]);
+  const audit = (set: CardScriptSet) => auditContentBundle(content, catalog, decks, rules, set);
   for (const [set, diagnostic] of [
-    [DEFAULT_RULES_BEHAVIORS, interactiveId],
+    [DEFAULT_RULE_SCRIPTS, interactiveId],
     [incomplete, "missing effectExecute"],
   ] as const) {
-    expect(findBehaviorResolutionErrors(content, undefined, set)).toEqual([
+    expect(findScriptResolutionErrors(content, undefined, set)).toEqual([
       expect.stringContaining(diagnostic),
     ]);
     const rejected = createMatch(config, set);
@@ -218,7 +216,7 @@ it("createMatch, materialize and full catalog/preset audit fail fast without the
     ).status,
   ).toBe("candidate");
   expect(audit(complete)).toEqual({ ok: true, errors: [], blockedPairs: [] });
-  expect(DEFAULT_RULES_BEHAVIORS.has(interactiveId)).toBe(false);
+  expect(DEFAULT_RULE_SCRIPTS.has(interactiveId)).toBe(false);
 });
 
 it("omitting a priority plugin referenced by an ability fails all three admission gates", () => {
@@ -228,11 +226,11 @@ it("omitting a priority plugin referenced by an ability fails all three admissio
     [{ kind: "draw_cards", count: 1 }],
     [last.id, first.id],
   );
-  const complete = createRulesBehaviorSet([last, first]);
-  const incomplete = createRulesBehaviorSet([first]);
-  const audit = (set: CardBehaviorSet) =>
+  const complete = createRulesScriptSet([last, first]);
+  const incomplete = createRulesScriptSet([first]);
+  const audit = (set: CardScriptSet) =>
     auditContentBundle(config.content, catalog, decks, config.rules, set);
-  const admitted = (set: CardBehaviorSet) =>
+  const admitted = (set: CardScriptSet) =>
     materialize(config.content, config.rules, config.decks, set);
   expect(createMatch(config, incomplete)).toMatchObject({
     status: "unresolved_ruling",
@@ -246,25 +244,25 @@ it("omitting a priority plugin referenced by an ability fails all three admissio
   expect(createMatch(config, complete).status).toBe("candidate");
   expect(admitted(complete)).not.toBeNull();
   expect(audit(complete)).toEqual({ ok: true, errors: [], blockedPairs: [] });
-  expect(DEFAULT_RULES_BEHAVIORS.has(last.id)).toBe(false);
+  expect(DEFAULT_RULE_SCRIPTS.has(last.id)).toBe(false);
 });
 
 it("admits a shipped L5 through the audited default but not through a missing or empty engine set", () => {
   const id = "rules.discard-top-up-to";
   const { config, catalog, decks } = fixture([{ kind: "behavior", id, params: { max: 6 } }]);
-  const empty = createBehaviorSet();
+  const empty = createScriptSet();
   expect(auditContentBundle(config.content, catalog, decks, config.rules).ok).toBe(true);
   expect(auditContentBundle(config.content, catalog, decks, config.rules, empty).ok).toBe(false);
-  const audit = (set?: CardBehaviorSet) =>
+  const audit = (set?: CardScriptSet) =>
     auditContentBundle(config.content, catalog, decks, config.rules, set);
   expect(audit(empty).ok).toBe(false);
-  expect(audit(DEFAULT_RULES_BEHAVIORS).ok).toBe(true);
+  expect(audit(DEFAULT_RULE_SCRIPTS).ok).toBe(true);
   for (const behaviors of [undefined, empty]) {
-    expect(findBehaviorResolutionErrors(config.content, undefined, behaviors)).toEqual([
+    expect(findScriptResolutionErrors(config.content, undefined, behaviors)).toEqual([
       expect.stringContaining(id),
     ]);
     expect(materialize(config.content, config.rules, config.decks, behaviors)).toBeNull();
     expect(createMatch(config, behaviors).status).toBe("unresolved_ruling");
   }
-  expect(createMatch(config, DEFAULT_RULES_BEHAVIORS).status).toBe("candidate");
+  expect(createMatch(config, DEFAULT_RULE_SCRIPTS).status).toBe("candidate");
 });

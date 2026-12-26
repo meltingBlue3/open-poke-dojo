@@ -24,8 +24,8 @@
         "grant": {
           "id": "T0548",
           "name": "星耀炼金术",
-          "mechanic": "search",
-          "powerKind": "vstar"
+          "powerKind": "vstar",
+          "script": "search"
         }
       }
     }

@@ -1,9 +1,10 @@
-import { withBehaviorMutation } from "../src/behaviors/mutation.js";
+import { DEFAULT_RULE_SCRIPTS } from "../../rules/src/behaviors/index.js";
+import { withRuleOps } from "../src/behaviors/mutation.js";
 import { attachmentOps, boardOps, combatOps, flowOps } from "../src/effects/operations.js";
 import { expect, it } from "vitest";
 import {
   clone,
-  embrace,
+  collectScriptMainActions,
   legalActions,
   pokemon,
   queryAttackDamageModifiers,
@@ -124,7 +125,7 @@ function fixture() {
     decks: { A: [1, 2, 5, 6, 7, 8, 7, 7, 7, 7, 7, 7], B: [3, 4, 5, 6, 7, 8, 7, 7, 7, 7, 7, 7] },
     random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
   };
-  const s = initial(config),
+  const s = { ...initial(config), behaviors: DEFAULT_RULE_SCRIPTS },
     tx = fixtureTx(s);
   for (const seat of ["A", "B"] as const) {
     const p = s.players[seat];
@@ -357,11 +358,13 @@ it("new query-time negative max_hp affects the same HP query and embrace's stric
   const { s, a, A, AB, take, setStadium } = fixture();
   A.basic = false;
   A.stage = "stage2";
-  A.abilities.push(slot("embrace", { rule: "embrace" }));
+  A.abilities.push(slot("embrace", { script: "embrace" }));
   s.players.A.discard.push(take("A", 7));
   a.damageCounters = 5;
   expect(remainingHP(s, a)).toBe(50);
-  expect(embrace(s, "A").some((x) => x.target === 0)).toBe(true);
+  expect(
+    collectScriptMainActions(s, "A").some((x) => x.kind === "card_action" && x.targets?.[0] === 0),
+  ).toBe(true);
   const maxHP: StaticModifierSpec = {
     kind: "max_hp",
     scope: "both_boards",
@@ -372,11 +375,15 @@ it("new query-time negative max_hp affects the same HP query and embrace's stric
   expect(queryStaticMaxHPDelta(s, a)).toBe(-30);
   expect(queryEffectiveMaxHP(s, a)).toBe(70);
   expect(remainingHP(s, a)).toBe(20);
-  expect(legalActions(s, "A").some((x) => x.kind === "embrace" && x.target === 0)).toBe(false);
+  expect(legalActions(s, "A").some((x) => x.kind === "card_action" && x.targets?.[0] === 0)).toBe(
+    false,
+  );
   setStadium({ staticModifiers: [] });
   AB.abilities.push(slot("gravity", { staticModifiers: [maxHP] }));
   expect(remainingHP(s, a)).toBe(20);
-  expect(embrace(s, "A").some((x) => x.target === 0)).toBe(false);
+  expect(
+    collectScriptMainActions(s, "A").some((x) => x.kind === "card_action" && x.targets?.[0] === 0),
+  ).toBe(false);
   expect(s.modifiers).toEqual([]);
 });
 it("authored predicates, non-stacking, suppression and multiple static modifiers compose without persisting modifiers", () => {
@@ -423,7 +430,7 @@ it("authored predicates, non-stacking, suppression and multiple static modifiers
   expect(queryStaticDamageOut(s, a, b)).toBe(50);
   setStadium({ stadiumRule: "suppress_energy" });
   expect(queryEffectiveMaxHP(s, a)).toBe(100);
-  B.abilities.push(slot("gas", { rule: "gas" }));
+  B.abilities.push(slot("gas", { script: "gas" }));
   expect(queryStaticDamageOut(s, a, b)).toBe(10);
   expect(s.modifiers).toEqual(modifiers);
 });
@@ -483,7 +490,7 @@ it("rejects active abilities mixed with behavior or static modifiers", () => {
     quota: "entity",
   });
   expect(validActivation(manual)).toBe(true);
-  expect(validActivation({ ...manual, behavior: "rewrite" })).toBe(false);
+  expect(validActivation({ ...manual, script: "rewrite" })).toBe(false);
   expect(
     validActivation({ ...manual, staticModifiers: [{ kind: "max_hp", scope: "self", delta: 30 }] }),
   ).toBe(false);
@@ -497,14 +504,14 @@ it("uses the actual reduced declaration for a copied A4 bench hit, filtering and
     name: "Copy",
     damage: 0,
     cost: [11, 11],
-    copyOpponentAttack: true,
+    copy: { from: "opponent" as const },
   };
   const body: AttackSlotDefinition = {
     id: "snare",
     name: "Snare",
     damage: 10,
     cost: [4, 4, 4],
-    extraEnergyBenchDamage: { cost: [5], damage: 30, targetCount: 2, traits: ["VSTAR"] },
+    targets: { extraEnergy: { cost: [5], damage: 30, targetCount: 2, traits: ["VSTAR"] } },
   };
   A.attacks = [declared];
   B.attacks = [body];
@@ -561,7 +568,7 @@ it("blocks attack effects and records the affected counter amount separately fro
   B.protections = { preventAttackEffects: true };
   expect(combatOps.placeCounters(tx, "B", b, 3)).toBe(0);
   expect(s.events.at(-1)).toEqual({ type: "effectBlocked", seat: "B", target: b.id, count: 3 });
-  expect(combatOps.markOpponentKnockout(tx)).toBe(false);
+  expect(combatOps.markKnockout(tx, b)).toBe(false);
   combatOps.condition(tx, "B", { kind: "poison" });
   expect(b.conditions.poison).toBeNull();
   expect(b.pendingKnockout).toBeUndefined();
@@ -611,7 +618,7 @@ it("leaves a protected opponent in play, without suppressing rule removals", () 
   B.protections = { preventAttackEffects: true };
   s.window = "A5";
   const hand = [...s.players.B.hand];
-  boardOps.returnOpponent(tx);
+  boardOps.removeEntity(tx, "B", b, "hand", true);
   expect(s.players.B.active).toBe(b);
   expect(s.players.B.hand).toEqual(hand);
   expect(s.events.at(-1)).toEqual({ type: "effectBlocked", seat: "B", target: b.id, count: 1 });
@@ -657,20 +664,20 @@ it("guards behavior writes and never hands a hook the transaction or raw board o
   b.damageCounters = 3;
   B.protections = { preventAttackEffects: true };
   s.window = "A5";
-  const retained = withBehaviorMutation(tx, (commands) => {
+  const retained = withRuleOps(tx, (commands) => {
     expect(Object.isFrozen(commands)).toBe(true);
     for (const key of ["s", "tx", "journal", "moveCards", "remove", "bind"]) {
       expect(commands).not.toHaveProperty(key);
     }
-    expect(commands.healEntity("B", b.id, 20)).toBe(0);
-    commands.detachAttachment("B", b.id, 0);
-    commands.countersOn("B", b.id, 2);
-    expect(commands.removeEntity("B", b.id, "deck")).toEqual({ blocked: true });
+    expect(commands.board.heal({ seat: "B", id: b.id }, 20)).toBe(0);
+    commands.board.detach({ seat: "B", id: b.id }, energy);
+    commands.board.dealEffectCounters({ seat: "B", id: b.id }, 2);
+    expect(commands.board.leavePlay({ seat: "B", id: b.id }, "deck")).toEqual({ blocked: true });
     return commands;
   });
   expect(b.damageCounters).toBe(3);
   expect(b.attachments[0]?.card).toBe(energy);
   expect(s.players.B.active).toBe(b);
   expect(s.events.filter((e) => e.type === "effectBlocked")).toHaveLength(4);
-  expect(() => retained.removeEntity("B", b.id, "deck")).toThrow(/expired/);
+  expect(() => retained.board.leavePlay({ seat: "B", id: b.id }, "deck")).toThrow(/expired/);
 });

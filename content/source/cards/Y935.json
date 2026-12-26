@@ -17,8 +17,7 @@
         "category": "energy",
         "basic": false,
         "energyProfile": {
-          "units": [[11], [11]],
-          "text": "turbo"
+          "units": [[11], [11]]
         },
         "damageOut": -20
       }
