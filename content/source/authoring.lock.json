@@ -214,6 +214,30 @@
       "playablePrints": "10..17,5184..5311,5313..5324",
       "bindingsCount": 63,
       "bindingsSha256": "70067ea34bc6899de1233088b4381e91b4ba6cca39de8702c7da99f93dd30cc5"
+    },
+    {
+      "id": "era-m6-litmus-practice",
+      "rules": {
+        "firstTurn": {
+          "attack": false,
+          "supporter": false
+        },
+        "toolsAreItems": false,
+        "unresolvedCombinations": []
+      },
+      "membership": {
+        "kind": "reviewed-practice",
+        "policyId": "dojo-m6-litmus-practice",
+        "revision": "m6.4-r1",
+        "asOf": "2026-12-27",
+        "rosters": [],
+        "exceptionsCount": 6,
+        "exceptionsSha256": "10638582c866c4328a610c6e4fc7344bb501413684eab5698aa77391dd6cc6e7"
+      },
+      "playableCount": 6,
+      "playablePrints": "2446,3455,10331,15638,16129,21849",
+      "bindingsCount": 6,
+      "bindingsSha256": "2241780678d95b7bf3dcc78056c22cfc8664ea16cf416f6bb2faecb0e7c5033f"
     }
   ],
   "rosters": [
@@ -303,8 +327,8 @@
       "cards": "5210x4 5211x3 5220x4 5221x3 5222x3 5203x3 5204x2 5227x4 5232x4 5233x3 5238x1 16x15 14x7 5231x2 5228x2"
     }
   ],
-  "lockedPrintsCount": 434,
-  "printSha256": "369cf3297abc505a1910ee4b5b504f014711b0f987e916e423ffecfebfcf94f4",
-  "lockedRevisionsCount": 290,
-  "revisionSha256": "dfd1e3f57688f8e16e2c01b5ba2eaddd340848c78ccc31479f224a33c405e0ba"
+  "lockedPrintsCount": 437,
+  "printSha256": "64894aeac863d9cf28d52e37ccfd025176463ea35c0a1063c12248c71210b955",
+  "lockedRevisionsCount": 293,
+  "revisionSha256": "9c26f7d639ebca61ebc3073ae53362350b3c534613064b2f940d2753723d2cdb"
 }
