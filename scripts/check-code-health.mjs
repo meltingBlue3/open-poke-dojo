@@ -8,7 +8,7 @@ import { runtimeCycles } from "./engine-dependencies.mjs";
 import { checkFrozenContentPackages } from "./check-frozen-content-packages.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const MAX_DTS_BYTES = 80 * 1024;
+const MAX_DTS_BYTES = 60 * 1024;
 const errors = [];
 
 function walkFiles(dir, suffix, out = []) {
@@ -56,6 +56,9 @@ if (fs.existsSync(webDir)) {
 for (const rel of Object.keys(LEGACY_COMPLEXITY_LIMITS)) {
   if (!fs.existsSync(path.join(ROOT, rel))) {
     errors.push(`Stale entry in scripts/eslint-legacy-limits.mjs (file removed): ${rel}`);
+  }
+  if (rel.startsWith("packages/engine/")) {
+    errors.push(`Engine complexity exemptions are frozen at zero: ${rel}`);
   }
 }
 if (LEGACY_HARDCODED_UI_FILES.length) {

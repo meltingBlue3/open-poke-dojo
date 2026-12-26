@@ -1,7 +1,7 @@
 ---
 owner: card-data
 status: active
-last_reviewed: 2026-12-26
+last_reviewed: 2026-12-27
 ---
 
 # 单卡编制与两套卡组验收
@@ -158,3 +158,11 @@ CSVE1C2 的 51 张主商品印刷现全部正式准入；8 张关联的基本能
 ### M5.2b：五组通用原语
 
 详见[CS1.5C 准入和收官账本](../reference/cs1-5c-m52a.md)。招式名谓词可用于公开区域计数及受限手牌费用；定量治疗用新正交 `heal` 节点并复用既有 L0 方法。固定或动态 `coinDamage` 复用抛币组（零次不建组），时效免伤仍可被无视防守方效果的招式穿透。撤退费用必须使用实时查询，上一对手回合昏厥以伤害和原因事实匹配，场上移位以实体记录匹配；`retreat_delta.activeOnly` 不改变备战费用。`preDamageEffect` 内按 `scope: "opponent_active", all: true` 移除全部道具，不创建空提示。
+
+## M6.4–M6.5：CardScript SDK、表驱动回归与零核心改动准入
+
+自 M6.4 起，跨时代非通用单卡机制统一通过 `packages/rules/src/behaviors/` 的强类型 [`CardScript`](../../packages/engine/src/behaviors/types.ts) 实现，单卡准入不再触碰 `packages/{engine,cards,protocol}` 或 `apps/web`：
+
+- **强类型选择与受限写入**：脚本内一律通过 `PromptBuilder`（`selectEntities`、`selectGroup`、`selectCards`、`selectAttachments`、`choose`）声明交互并获取解码后的领域实体或卡牌 ID，使用 `Energy` 枚举常量表达属性，严禁手拼字符串引用或能量魔法数字；状态变更通过同步作用域锁定的 `RuleOps`（`zones`、`board`、`modifiers`、`flow`）执行，自动复用引擎统一的目标保护与区位守恒校验。
+- **三相钩子与通用主动动作**：卡牌、特性与招式均可通过 `script` 挂载 `onQuery*`（伤害、最大 HP、费用、弱点、额外奖赏、压制与行动锁）、`would*`（移动去向、致命生还、击昏奖赏修正、硬币替换、竞技场顶替）和 `did*`（手牌附着、进化、入场、受击响应、脱离附着、击昏补牌）钩子；场上或弃牌区主动动作统一复用 `{ kind: "card_action" }`，前端无需新增专属控件。
+- **三卡零核心改动试金与门禁**：[M6.4 试金脚本](../../packages/rules/src/behaviors/litmus.ts)与 `era-m6-litmus-practice` 练习档在不改动核心四包一行的前提下准入铁臂膀ex（15638，`onQueryExtraPrizes`）、诸岛巡礼之证（3455，`onQueryMaxHp` + `wouldKnockOut`）与光辉胡地（10331，三步 `PromptBuilder` + `effectValidateStepState`）。纯卡牌提交可用 `pnpm card:isolation-check` 校验隔离边界（仅放行 `content/source/`、`packages/rules/` 与 `docs/`，`tools/card-content/test/` 冻结为编译器单测），并用[表驱动场景运行器](../../packages/rules/test/table-scenarios.ts)在每步自动执行冷恢复、从零重演、`I01–I32` 不变量与四视角可见性对账。

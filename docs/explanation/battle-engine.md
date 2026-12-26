@@ -1,7 +1,7 @@
 ---
 owner: engine
 status: design-baseline-v1.2
-last_reviewed: 2026-12-26
+last_reviewed: 2026-12-27
 ---
 
 # 对战规则引擎设计说明（v1.2）
@@ -172,18 +172,18 @@ L0 使用[六组领域服务](../../packages/engine/src/effects/operations.ts)�
 - `combatOps` 结算伤害、指示物和特殊状态，`prizeOps` 负责奖赏卡和胜负，`flowOps` 管理窗口、结算帧、决定和随机记录。[结算调度](../../packages/engine/src/lifecycle/resolution.ts)接收解释器交回的已完成根帧，[回合调度](../../packages/engine/src/lifecycle/turn.ts)接收检查点的处理结果。解释器和检查点不反向调用调度层。
 - 目标筛选与效果执行共用只读的 [`canAffectTarget`](../../packages/engine/src/modifiers/protection.ts)。执行时核对效果来源、换位的实际受影响对象和特殊状态免疫。筛选不产生事件。移出指示物后若放置被阻挡，保留移出结果并记录 `effectBlocked`。伤害按 D1–D6 计算，规则要求的离场和费用独立处理。
 
-新 L5 行为放在 `packages/rules/src/behaviors/`。引擎 `behaviors/builtin/` 只保留五个冻结的历史兼容行为。宿主用 `createRulesBehaviorSet` 创建不可变行为集，开局时显式传入，之后每步通过 `EngineContext` 取用。同一进程内的房间可以使用不同集合。按 `priority`（默认 0，越小越先）与 ID 字典序调度，顺序与构造集合时的输入次序无关。执行代码不写入快照，回放与恢复必须提供匹配的行为集。
+全部卡牌专项 L5 脚本（含 5 个历史兼容脚本）统一放在 `packages/rules/src/behaviors/`，`packages/engine` 不保留任何内置具体卡牌实现或模块级可变注册表。宿主用 `createRulesScriptSet` 创建不可变 [`CardScriptSet`](../../packages/engine/src/behaviors/types.ts)，开局时显式传入，之后每步通过 `EngineContext` 取用；同一进程内的房间可以使用不同集合。脚本按 `priority`（默认 0，越小越先）与 ID 字典序调度，顺序与构造集合时的输入次序无关。执行代码不写入快照，回放与恢复必须提供匹配的脚本集。
 
-特性的 `behavior`（兼容旧 `rule`）只保存字符串 ID，调度时从当前生效的特性中去重；`{ kind: "behavior", id, params? }` 可作为普通效果步骤。双边开局准入和全包内容审计均预先校验行为引用、效果执行钩子及已知 `rule` 词汇。钩子通过只读视图查询状态，只能用当前调用的 `BehaviorMutation` 写入。跨步进度必须由 `setStepState` 写入纯 JSON，并提供 `effectValidateStepState`；恢复时拒绝 ID 不匹配、非 JSON 或未通过校验的数据，不从闭包恢复。
+卡牌定义、特性槽与招式槽通过 `script` 字段只保存字符串标识，也可在效果序列中嵌入 `{ kind: "behavior", id, params? }`。[`CardScript`](../../packages/engine/src/behaviors/hooks.ts) 提供覆盖宝可梦特性、招式、道具、特殊能量与竞技场的三相钩子：只读查询（`onQuerySuppression`、`onQueryMaxHp`、`onQueryRetreatCost`、`onQueryAttackCost`、`onQueryWeakness`、`onQueryDamage`、`onQueryExtraPrizes`、`onQueryProvidedEnergy`、`onQueryActionLock`）、状态替代（`wouldMoveZone`、`wouldSurviveLethalHit`、`wouldKnockOut`、`wouldFlipCoin`、`wouldEnterStadium`）与事后触发（`didAttachFromHand`、`didEvolve`、`didEnterPlay`、`didTakeAttackDamage`、`didDetach`、`didKnockOut`），并支持通过通用 `{ kind: "card_action" }` 暴露场上或弃牌区主动动作。选择交互统一使用强类型 [`PromptBuilder`](../../packages/engine/src/behaviors/prompt.ts) 与引擎内建 `RefCodec` 编解码临时引用；写入仅限当次同步调用内有效的 [`RuleOps`](../../packages/engine/src/behaviors/ops.ts)（`zones`、`board`、`modifiers`、`flow`），调用返回后立即失效。跨步进度必须由 `ops.flow.setStepState` 写入纯 JSON 并实现 `effectValidateStepState`；双边开局准入和全包内容审计均预先校验脚本引用与参数合法性。
 
-持续规则的查询期派生统一通过 `StaticModifierSpec` 与 `CardPredicate` 表达，特性、有效道具、未封锁特殊能量与竞技场的静态规则在查询时收集，不写入结算快照。历史 V2 包由[加载边界](../reference/content-package-format.md)转换后按相同语义执行。
+持续规则的查询期派生统一通过 `StaticModifierSpec` 与 `CardPredicate` 表达，特性、有效道具、未封锁特殊能量与竞技场的静态规则在查询时收集，不写入结算快照。历史 V2 包由[加载边界](../reference/content-package-format.md)归一化为 V3 结构后按相同语义执行。
 
-**引擎准入 Rule-of-Three / L5 优先（硬性门禁）**：
+**引擎准入 Rule-of-Three / CardScript 优先（硬性门禁）**：
 
-- 新卡机制默认复用、组合已有声明式原语。
-- 若现有原语无法表达，且尚未在至少三张功能不同的卡中验证为跨时代高频通用模式，严禁为其扩展核心引擎的 `EffectNode`、`CardDefinition` 或 L0 领域服务的字段和操作。必须优先通过 `packages/rules/src/behaviors/` 外部 L5 插件落地。
+- 新卡机制默认复用、组合已有声明式原语（核心 DSL 已收敛至 34 种 `EffectNode`、`AttackSlotDefinition` 收敛至 20 个正交字段）。
+- 若现有原语无法表达，且尚未在至少三张功能不同的卡中验证为跨时代高频通用模式，严禁为其扩展核心引擎的 `EffectNode`、`AttackSlotDefinition`、`CardDefinition` 或 L0 领域服务。必须通过 `packages/rules/src/behaviors/` 的 `CardScript` 落地，并满足 `pnpm card:isolation-check`（`packages/{engine,cards,protocol}` 与 `apps/web` 零改动）。
 - 经过上述三张卡验证后，也只能通过独立原语 PR 将共性模式沉淀入引擎；同步扩大 DSL 组合属性测试矩阵，完整通过 P1（Schema 与内容审计/建局契约）、P2（每步存在合法决策且无死锁）、P3（不变量、快照恢复和回放一致）、P4（四视角投影安全）。
-- `pnpm health:check` 的 Engine Surface Ratchet 统计 `EffectNode` 注册种类和引擎源码文件数、总行数。上限的增长须显式评审。[运行时依赖检查](../../scripts/engine-dependencies.mjs)遍历引擎构建产物的静态导入与再导出，拒绝自环和跨模块循环。纯类型导入在构建后已擦除。
+- `pnpm health:check` 的 Engine Surface Ratchet 同时锁紧 `effectKinds <= 34`、`attackFields <= 20`、引擎 ESLint 历史复杂度豁免 `= 0`、全仓导出 `.d.ts <= 60 KB` 以及引擎源码文件数与总行数。上限的增长须显式评审。[运行时依赖检查](../../scripts/engine-dependencies.mjs)遍历引擎构建产物的静态导入与再导出，强制 `0 SCC, 0 cyclic edges`。
 
 ### 5.2 四次独立判断与卡文细微语义
 
