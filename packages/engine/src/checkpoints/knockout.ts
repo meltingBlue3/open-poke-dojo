@@ -1,20 +1,27 @@
 import { type EngineTx, boardOps, combatOps, flowOps, prizeOps } from "../effects/operations.js";
 import { other, seats } from "../domain/content.js";
-import type { InPlayEntityRecord } from "../state/model.js";
-import { remainingHP } from "../state/queries.js";
+import type { InPlayEntityRecord, Position } from "../state/model.js";
+import { board, remainingHP } from "../state/queries.js";
 import { victory } from "./victory.js";
+
+function knockedOut(s: Position, e: InPlayEntityRecord) {
+  return e.pendingKnockout || remainingHP(s, e) <= 0;
+}
+
+export function hasKnockouts(s: Position) {
+  return seats.some((seat) => board(s.players[seat]).some((e) => knockedOut(s, e)));
+}
 
 export function collectKnockouts(tx: EngineTx) {
   flowOps.setWindow(tx, "K");
   if (boardOps.capacity(tx)) return false;
   if (tx.s.checkpointOrigin === "attack" && flowOps.survive(tx)) return false;
-  const knockedOut = (e: InPlayEntityRecord) => e.pendingKnockout || remainingHP(tx.s, e) <= 0;
   for (const seat of seats) {
     const e = tx.s.players[seat].active;
-    if (e && knockedOut(e)) combatOps.knockout(tx, seat);
+    if (e && knockedOut(tx.s, e)) combatOps.knockout(tx, seat);
     const bench = tx.s.players[seat].bench;
     for (let i = bench.length - 1; i >= 0; i--)
-      if (knockedOut(bench[i]!)) combatOps.knockout(tx, seat, i);
+      if (knockedOut(tx.s, bench[i]!)) combatOps.knockout(tx, seat, i);
   }
   prizeOps.capPrizes(tx);
   return true;

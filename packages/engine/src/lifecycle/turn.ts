@@ -7,7 +7,7 @@ import {
   zonesOps,
 } from "../effects/operations.js";
 import { moves } from "../modifiers/rules.js";
-import { collectKnockouts, settleBoard } from "../checkpoints/knockout.js";
+import { collectKnockouts, hasKnockouts, settleBoard } from "../checkpoints/knockout.js";
 import { other, type SeatId } from "../domain/content.js";
 export function beginTurn(tx: EngineTx, a: SeatId) {
   flowOps.turn(tx, a);
@@ -21,9 +21,10 @@ export function endTurn(tx: EngineTx) {
   flowOps.endCause(tx);
   flowOps.setWindow(tx, "Z");
   attachmentOps.discardExpiringTools(tx);
-  const delayed = combatOps.endTurnKnockouts(tx);
+  combatOps.markDelayedKnockout(tx);
   flowOps.expire(tx);
-  if (delayed) return checkpoint(tx);
+  // Losing a temporary HP bonus can be lethal on either board, even without a delayed effect.
+  if (hasKnockouts(tx.s)) return checkpoint(tx);
   checkupAfterEndTurn(tx);
 }
 function checkupAfterEndTurn(tx: EngineTx) {

@@ -143,6 +143,7 @@ export function setWindow(tx: EngineTx, window: Window) {
       nextSeat: s.extraTurnQueue[0] ?? other(s.current),
     });
   } else {
+    if (window === "Z") s.checkpointOrigin = "end_turn";
     if (window === "A7") s.checkpointOrigin = "attack";
     emit(tx, { type: "window", window, turn: s.turn, seat: s.current });
   }

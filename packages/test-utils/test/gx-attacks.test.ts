@@ -187,6 +187,10 @@ it("delayed knockout happens before checkup at the end of the affected player's 
   s = cold(answer(s, { kind: "prize", slot: 0 }));
   s = cold(answer(s, { kind: "promote", bench: 0 }));
   expect(s.current).toBe("A");
+  const expected = [
+    { victimSeat: "B", topCard: top(marked.players.B.active!), byAttackDamage: false },
+  ];
+  expect(s.previousTurn).toEqual({ turn: marked.turn, seat: "B", knockouts: expected });
   const attached = attach(marked, 30001);
   const retreat = actions(attached).find((a) => a.kind === "retreat")!;
   s = cold(pass(act(attached, retreat)));

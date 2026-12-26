@@ -89,7 +89,8 @@ const surfaceLimits = {
   // M6.3 review: 93 -> 103 files, 13,814 -> 14,387 lines. The added modules
   // separate resolution, behavior writes, target checks and card movement.
   sourceFiles: 103,
-  sourceLines: 14387,
+  // Turn-end review: +15 for HP expiry checks and independent history reconstruction.
+  sourceLines: 14402,
 };
 
 const engine = path.join(ROOT, "packages", "engine");
