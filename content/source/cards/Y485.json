@@ -13,6 +13,13 @@
       "setCode": "CSV1C",
       "collectorNumber": "121/127",
       "text": "将自己的手牌全部放于弃牌区，从牌库上方抽取7张卡牌。"
+    },
+    {
+      "gameplayId": "Y485",
+      "printId": 20662,
+      "setCode": "CSVM2bC",
+      "collectorNumber": "027/034",
+      "text": "将自己的手牌全部放于弃牌区，从牌库上方抽取7张卡牌。|在自己的回合只可以使用1张支援者卡。"
     }
   ],
   "revisions": [

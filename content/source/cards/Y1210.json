@@ -1,0 +1,25 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1210",
+      "printId": 20656,
+      "setCode": "CSVM2bC",
+      "collectorNumber": "021/034",
+      "text": "如果自己的剩余奖赏卡张数，比对手的剩余奖赏卡张数多的话，则身上放有这张卡牌的宝可梦所使用的招式，给对手的战斗宝可梦造成的伤害「+30」。|在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1210",
+        "definitionId": "T0506",
+        "name": "不服输头带",
+        "category": "trainer",
+        "subtype": "pokemon_tool",
+        "requires": "none",
+        "effect": [],
+        "script": "rules.defiance-band"
+      }
+    }
+  ]
+}

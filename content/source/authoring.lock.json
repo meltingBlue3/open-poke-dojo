@@ -264,6 +264,32 @@
       "playablePrints": "12651,12654,12656,20670..20671,20673,20675..20677,20679..20680,20682..20700",
       "bindingsCount": 30,
       "bindingsSha256": "f7406d16c24a3345ecee8af4c3dde22bf788276b9b7bef1c3702955a82aa19ee"
+    },
+    {
+      "id": "era-csvm2bc-practice",
+      "rules": {
+        "firstTurn": {
+          "attack": false,
+          "supporter": false
+        },
+        "toolsAreItems": false,
+        "unresolvedCombinations": []
+      },
+      "membership": {
+        "kind": "reviewed-practice",
+        "policyId": "dojo-csvm2bc-practice",
+        "revision": "m7.2-r1",
+        "asOf": "2026-12-27",
+        "rosters": [
+          "csvm2bc-dragapult"
+        ],
+        "exceptionsCount": 3,
+        "exceptionsSha256": "b3b012c4bd0851c3d1658f2a7cd2b4a57cf2ac23415ac614d38c280c97a368e7"
+      },
+      "playableCount": 36,
+      "playablePrints": "12652,12655,12657,20636..20653,20655..20669",
+      "bindingsCount": 36,
+      "bindingsSha256": "d1c3f9195aa8e98e1af48ed875b06044b53d5f6af48676ad8d3924fafc9f9480"
     }
   ],
   "rosters": [
@@ -356,10 +382,15 @@
       "id": "csvm2ac-raging-bolt",
       "format": "era-csvm2ac-practice",
       "cards": "20677x3 20670x3 20676x1 20673x1 20675x1 20671x1 20679x2 20680x2 20695x4 20694x2 20690x1 20685x2 20682x1 20689x1 20686x4 20687x4 20688x4 20697x2 20698x2 20700x2 20692x2 20693x1 12651x6 12654x4 12656x4"
+    },
+    {
+      "id": "csvm2bc-dragapult",
+      "format": "era-csvm2bc-practice",
+      "cards": "20636x1 20637x1 20638x1 20639x1 20640x4 20641x4 20642x3 20643x1 20644x1 20645x1 20646x1 20647x2 20648x4 20649x2 20650x3 20651x2 20652x1 20653x1 20655x1 20656x1 20657x1 20658x1 20659x1 20660x1 20661x2 20663x1 20664x4 20665x1 20667x1 20669x1 12652x3 12655x6 12657x1"
     }
   ],
-  "lockedPrintsCount": 464,
-  "printSha256": "c8220d68ab4d021b3373ee7bffa4f6c429fa32045be3d737a4344e1d9a6e79cf",
-  "lockedRevisionsCount": 305,
-  "revisionSha256": "7a21af74a71d8fee3ea8456ac2f8d8e33ad0e9770c9b2dd86465007a245aff69"
+  "lockedPrintsCount": 495,
+  "printSha256": "36c0c879c6f25ba3433ad441696a70e9a2814690e31911ecec70911da3f7f615",
+  "lockedRevisionsCount": 311,
+  "revisionSha256": "43933c1a101c8fec065e64541a7f3c0596fe3f69d30eb92f73dbbf62648c1866"
 }

@@ -1,0 +1,25 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1411",
+      "printId": 20655,
+      "setCode": "CSVM2bC",
+      "collectorNumber": "020/034",
+      "text": "身上放有这张卡牌的宝可梦，【撤退】所需能量减少1个。如果那只宝可梦的剩余HP在「30」及以下的话，则【撤退】所需能量，全部消除。|在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1411",
+        "definitionId": "T0509",
+        "name": "紧急滑板",
+        "category": "trainer",
+        "subtype": "pokemon_tool",
+        "requires": "none",
+        "effect": [],
+        "script": "rules.rescue-board"
+      }
+    }
+  ]
+}

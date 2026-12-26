@@ -1,0 +1,55 @@
+import {
+  definition,
+  type CardInstanceId,
+  type ScriptState,
+  type CardScript,
+} from "@open-poke-dojo/engine";
+
+function basic(s: ScriptState, id: CardInstanceId) {
+  const card = definition(s, id);
+  return card.category === "pokemon" && card.basic;
+}
+function searchable(s: ScriptState, id: CardInstanceId) {
+  const card = definition(s, id);
+  return card.category === "pokemon" && (card.basic || card.stage !== "vunion");
+}
+export const brock: CardScript = {
+  id: "rules.brocks-scouting",
+  effectPrompt({ s, seat, frame, prompt }) {
+    const first = frame.stepState?.kind === "behavior" ? frame.stepState.data.first : undefined;
+    return prompt.selectCards({
+      seat,
+      zone: "deck",
+      min: 0,
+      max: 1,
+      reason: "search_deck",
+      revealAllToActor: true,
+      confirmEmpty: true,
+      filter: (id) => (first === undefined ? searchable(s, id) : id !== first && basic(s, id)),
+    });
+  },
+  effectExecute({ s, seat, frame, answer, ops, result }) {
+    const deck = s.players[seat].deck;
+    const state = frame.stepState;
+    const first =
+      state?.kind === "behavior" ? deck.find((id) => id === state.data.first) : undefined;
+    const pick = answer?.kind === "cards" ? answer.cards[0] : undefined;
+    if (!first && pick && basic(s, pick) && deck.some((id) => id !== pick && basic(s, id)))
+      return ops.flow.setStepState({ stage: "second_basic", first: pick });
+    const cards = [...(first ? [first] : []), ...(pick ? [pick] : [])];
+    const moved = ops.zones.move({ seat, from: "deck", to: "hand", cards, reveal: "public" });
+    ops.flow.shuffle(seat, "deck");
+    ops.flow.complete(result(moved));
+  },
+  effectValidateStepState(s, frame, data) {
+    const deck = s.players[frame.controller].deck;
+    const first = deck.find((id) => id === data.first);
+    return (
+      data.stage === "second_basic" &&
+      Object.keys(data).length === 2 &&
+      !!first &&
+      basic(s, first) &&
+      deck.some((id) => id !== first && basic(s, id))
+    );
+  },
+};

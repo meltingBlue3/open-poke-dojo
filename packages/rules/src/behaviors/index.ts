@@ -1,3 +1,5 @@
+import { brock } from "./sv-brock.js";
+import { dragapultStaples } from "./sv-dragapult-staples.js";
 import { crispin } from "./sv-crispin.js";
 import { sada } from "./sv-sada.js";
 import { discardBoard, discardOpponentTop, healAll } from "./sv-staples.js";
@@ -48,6 +50,8 @@ const RULE_SCRIPTS: readonly CardScript[] = [
   swapOpponentPrizeDeckTop,
   exchangePrize,
   ...litmusScripts,
+  brock,
+  ...dragapultStaples,
   crispin,
   sada,
   discardBoard,

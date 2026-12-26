@@ -170,3 +170,7 @@ CSVE1C2 的 51 张主商品印刷现全部正式准入；8 张关联的基本能
 ## M7.1 猛雷鼓 ex
 
 见 [CSVM2aC 全印刷核验与练习准入账本](../reference/csvm2ac-m71.md)。
+
+## M7.2 多龙巴鲁托 ex
+
+见 [CSVM2bC 全印刷核验与学习装置 RFC](../reference/csvm2bc-m72.md)。

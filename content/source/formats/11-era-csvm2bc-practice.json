@@ -1,0 +1,27 @@
+{
+  "id": "era-csvm2bc-practice",
+  "name": "大师预组 多龙巴鲁托ex · 练习",
+  "shortName": "多龙巴鲁托ex",
+  "eraId": "CSVM2bC",
+  "unresolvedCombinations": [],
+  "membership": {
+    "kind": "reviewed-practice",
+    "policyId": "dojo-csvm2bc-practice",
+    "revision": "m7.2-r1",
+    "asOf": "2026-12-27",
+    "rosters": ["csvm2bc-dragapult"],
+    "exceptions": [],
+    "evidence": {
+      "source": "wishlab-csvm2bc",
+      "locator": "CSVM2bC primary prints 20636–20669; 33 reviewed, Exp. Share deferred."
+    },
+    "note": "独立练习资格。关联已入库火、超、恶基本能量，不视为同商品印刷。",
+    "exceptionGroups": [
+      {
+        "source": "wishlab-csvm2bc",
+        "setCode": "CSVM2bC",
+        "printRanges": ["20662,20666,20668"]
+      }
+    ]
+  }
+}

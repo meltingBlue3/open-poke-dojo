@@ -8,6 +8,15 @@
       "slotText": {
         "E0737": "在下一个对手的回合，对手无法从手牌使出物品。"
       }
+    },
+    {
+      "gameplayId": "P0406",
+      "printId": 20636,
+      "setCode": "CSVM2bC",
+      "collectorNumber": "001/034",
+      "slotText": {
+        "E0737": "在下一个对手的回合，对手无法从手牌使出物品。"
+      }
     }
   ],
   "revisions": [

@@ -1,0 +1,36 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1213",
+      "printId": 20659,
+      "setCode": "CSVM2bC",
+      "collectorNumber": "024/034",
+      "text": "选择自己牌库中最多2张进化宝可梦，在给对手看过之后，加入手牌。并重洗牌库。|在自己的回合只可以使用1张支援者卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1213",
+        "definitionId": "T0060",
+        "name": "吉尼亚",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "search_deck",
+            "max": 2,
+            "filter": "evolution",
+            "upTo": true,
+            "allowZero": true,
+            "reveal": true
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
+      }
+    }
+  ]
+}

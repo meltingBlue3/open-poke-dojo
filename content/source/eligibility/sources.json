@@ -53,5 +53,9 @@
   "wishlab-csvm2ac": {
     "uri": "urn:opd:wishlab-sqlite:csvm2ac",
     "revision": "1943a83f87afc0ff5bb0d33ffde319f8437b426c1e87b2733c53754f84931344"
+  },
+  "wishlab-csvm2bc": {
+    "uri": "urn:opd:wishlab-sqlite:csvm2bc",
+    "revision": "f8cff6f329003f6b2ebd296a5d47006c13c9a65993a6e666632e256474e263ba"
   }
 }
