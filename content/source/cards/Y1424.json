@@ -1,0 +1,24 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1424",
+      "printId": 16364,
+      "setCode": "CSV7C",
+      "collectorNumber": "198/204",
+      "text": "将自己的1只剩余HP在「30」及以下的宝可梦的HP，全部回复。|在自己的回合只可以使用1张支援者卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1424",
+        "definitionId": "Y1424.v1",
+        "name": "白露的真心",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "none",
+        "effect": [{ "kind": "behavior", "id": "w2.bianca" }]
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1329",
+      "printId": 14368,
+      "setCode": "CSV4C",
+      "collectorNumber": "129/129",
+      "text": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【无】能量。\n\n当将这张卡牌从手牌附着于备战宝可梦身上时，将该宝可梦与战斗宝可梦互换。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1329",
+        "definitionId": "Y1329.v1",
+        "name": "喷射能量",
+        "category": "energy",
+        "basic": false,
+        "energyProfile": { "units": [[11]] },
+        "script": "energy.jet"
+      }
+    }
+  ]
+}

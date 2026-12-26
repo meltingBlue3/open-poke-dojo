@@ -1,0 +1,24 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1471",
+      "printId": 17559,
+      "setCode": "CSV8C",
+      "collectorNumber": "182/207",
+      "text": "查看自己牌库上方7张卡牌，选择其中的【草】宝可梦和「基本【草】能量」合计最多2张，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1471",
+        "definitionId": "Y1471.v1",
+        "name": "捕虫套装",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [{ "kind": "behavior", "id": "w2.bug" }]
+      }
+    }
+  ]
+}
