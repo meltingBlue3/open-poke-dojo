@@ -9,6 +9,66 @@
       "slotText": {
         "E0230": "如果因为这个招式的伤害，对手的宝可梦【昏厥】的话，则多拿取1张奖赏卡。"
       }
+    },
+    {
+      "gameplayId": "Y1366",
+      "printId": 15727,
+      "setCode": "CSV6C",
+      "collectorNumber": "140/128",
+      "slotText": {
+        "E0230": "如果因为这个招式的伤害，对手的宝可梦【昏厥】的话，则多拿取1张奖赏卡。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1366",
+      "printId": 15739,
+      "setCode": "CSV6C",
+      "collectorNumber": "152/128",
+      "slotText": {
+        "E0230": "如果因为这个招式的伤害，对手的宝可梦【昏厥】的话，则多拿取1张奖赏卡。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1366",
+      "printId": 16020,
+      "setCode": "CSVL2C",
+      "collectorNumber": "027/052",
+      "slotText": {
+        "E0230": "如果因为这个招式的伤害，对手的宝可梦【昏厥】的话，则多拿取1张奖赏卡。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1366",
+      "printId": 16119,
+      "setCode": "CSVL2C",
+      "collectorNumber": "126/052",
+      "slotText": {
+        "E0230": "如果因为这个招式的伤害，对手的宝可梦【昏厥】的话，则多拿取1张奖赏卡。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1366",
+      "printId": 19397,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "060/208",
+      "slotText": {
+        "E0230": "如果因为这个招式的伤害，对手的宝可梦【昏厥】的话，则多拿取1张奖赏卡。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1366",
+      "printId": 19568,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "231/208",
+      "slotText": {
+        "E0230": "如果因为这个招式的伤害，对手的宝可梦【昏厥】的话，则多拿取1张奖赏卡。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
     }
   ],
   "revisions": [

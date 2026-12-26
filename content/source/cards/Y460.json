@@ -19,6 +19,90 @@
       "setCode": "CS1DC",
       "collectorNumber": "LIG",
       "productAliases": ["CS3DC", "CSAC"]
+    },
+    {
+      "gameplayId": "Y460",
+      "printId": 12499,
+      "setCode": "CSVE1pC",
+      "collectorNumber": "012/024"
+    },
+    {
+      "gameplayId": "Y460",
+      "printId": 13158,
+      "setCode": "PROMOSV02",
+      "collectorNumber": "MET"
+    },
+    {
+      "gameplayId": "Y460",
+      "printId": 13902,
+      "setCode": "CBB2C",
+      "collectorNumber": "11 01/06"
+    },
+    {
+      "gameplayId": "Y460",
+      "printId": 13905,
+      "setCode": "CBB2C",
+      "collectorNumber": "11 04/06"
+    },
+    {
+      "gameplayId": "Y460",
+      "printId": 14056,
+      "setCode": "CSVL1C",
+      "collectorNumber": "129/049"
+    },
+    {
+      "gameplayId": "Y460",
+      "printId": 15297,
+      "setCode": "PROMOSVML02",
+      "collectorNumber": "MET"
+    },
+    {
+      "gameplayId": "Y460",
+      "printId": 15457,
+      "setCode": "PROMOSVML03",
+      "collectorNumber": "MET"
+    },
+    {
+      "gameplayId": "Y460",
+      "printId": 16128,
+      "setCode": "CSVL2C",
+      "collectorNumber": "135/052"
+    },
+    {
+      "gameplayId": "Y460",
+      "printId": 16148,
+      "setCode": "PROMOSVML04",
+      "collectorNumber": "MET"
+    },
+    {
+      "gameplayId": "Y460",
+      "printId": 16865,
+      "setCode": "CSVSC",
+      "collectorNumber": "LIG"
+    },
+    {
+      "gameplayId": "Y460",
+      "printId": 18012,
+      "setCode": "CSVH4pC",
+      "collectorNumber": "LIG"
+    },
+    {
+      "gameplayId": "Y460",
+      "printId": 18359,
+      "setCode": "CSVH4C",
+      "collectorNumber": "LIG"
+    },
+    {
+      "gameplayId": "Y460",
+      "printId": 21051,
+      "setCode": "CSVH5C",
+      "collectorNumber": "LIG"
+    },
+    {
+      "gameplayId": "Y460",
+      "printId": 22346,
+      "setCode": "CSVH6pC",
+      "collectorNumber": "LIG"
     }
   ],
   "revisions": [

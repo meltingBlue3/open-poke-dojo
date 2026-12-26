@@ -25,6 +25,54 @@
       "setCode": "CS1DC",
       "collectorNumber": "DAR",
       "productAliases": ["CS3DC", "CSAC"]
+    },
+    {
+      "gameplayId": "Y463",
+      "printId": 13735,
+      "setCode": "CSVH2C",
+      "collectorNumber": "DAR"
+    },
+    {
+      "gameplayId": "Y463",
+      "printId": 13904,
+      "setCode": "CBB2C",
+      "collectorNumber": "11 03/06"
+    },
+    {
+      "gameplayId": "Y463",
+      "printId": 13907,
+      "setCode": "CBB2C",
+      "collectorNumber": "11 06/06"
+    },
+    {
+      "gameplayId": "Y463",
+      "printId": 14059,
+      "setCode": "CSVL1C",
+      "collectorNumber": "132/049"
+    },
+    {
+      "gameplayId": "Y463",
+      "printId": 16131,
+      "setCode": "CSVL2C",
+      "collectorNumber": "138/052"
+    },
+    {
+      "gameplayId": "Y463",
+      "printId": 16868,
+      "setCode": "CSVSC",
+      "collectorNumber": "DAR"
+    },
+    {
+      "gameplayId": "Y463",
+      "printId": 18015,
+      "setCode": "CSVH4pC",
+      "collectorNumber": "DAR"
+    },
+    {
+      "gameplayId": "Y463",
+      "printId": 22347,
+      "setCode": "CSVH6pC",
+      "collectorNumber": "DAR"
     }
   ],
   "revisions": [

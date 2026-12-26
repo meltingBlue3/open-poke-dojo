@@ -27,6 +27,34 @@
       "setCode": "CSVM2cC",
       "collectorNumber": "014/032",
       "text": "选择自己牌库中，最多2张HP在「70」及以下的【基础】宝可梦，放于备战区。并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "Y1403",
+      "printId": 16915,
+      "setCode": "CSVM1bC",
+      "collectorNumber": "018/033",
+      "text": "选择自己牌库中，最多2张HP在「70」及以下的【基础】宝可梦，放于备战区。并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "Y1403",
+      "printId": 16943,
+      "setCode": "CSVM1aC",
+      "collectorNumber": "013/033",
+      "text": "选择自己牌库中，最多2张HP在「70」及以下的【基础】宝可梦，放于备战区。并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "Y1403",
+      "printId": 17302,
+      "setCode": "PROMOSVEVENT02",
+      "collectorNumber": "196/SV-P",
+      "text": "选择自己牌库中，最多2张HP在「70」及以下的【基础】宝可梦，放于备战区。并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "Y1403",
+      "printId": 19504,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "167/208",
+      "text": "选择自己牌库中，最多2张HP在「70」及以下的【基础】宝可梦，放于备战区。并重洗牌库。|在自己的回合可以使用任意张物品卡。"
     }
   ],
   "revisions": [

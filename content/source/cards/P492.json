@@ -8,6 +8,87 @@
       "slotText": {
         "F0022": "只要这只宝可梦在场上，自己所有备战宝可梦（除「拥有规则的宝可梦」外）不会受到对手招式的伤害。"
       }
+    },
+    {
+      "gameplayId": "P492",
+      "printId": 19958,
+      "setCode": "CSV10C",
+      "collectorNumber": "007/222",
+      "slotText": {
+        "F0022": "只要这只宝可梦在场上，自己所有备战宝可梦（除「拥有规则的宝可梦」外）不会受到对手招式的伤害。"
+      }
+    },
+    {
+      "gameplayId": "P492",
+      "printId": 20825,
+      "setCode": "PROMOGIFT04",
+      "collectorNumber": "343/SV-P",
+      "slotText": {
+        "F0022": "只要这只宝可梦在场上，自己所有备战宝可梦（除「拥有规则的宝可梦」外）不会受到对手招式的伤害。"
+      }
+    },
+    {
+      "gameplayId": "P492",
+      "printId": 23236,
+      "setCode": "CBB7C",
+      "collectorNumber": "17 01/07",
+      "slotText": {
+        "F0022": "只要这只宝可梦在场上，自己所有备战宝可梦（除「拥有规则的宝可梦」外）不会受到对手招式的伤害。"
+      }
+    },
+    {
+      "gameplayId": "P492",
+      "printId": 23237,
+      "setCode": "CBB7C",
+      "collectorNumber": "17 02/07",
+      "slotText": {
+        "F0022": "只要这只宝可梦在场上，自己所有备战宝可梦（除「拥有规则的宝可梦」外）不会受到对手招式的伤害。"
+      }
+    },
+    {
+      "gameplayId": "P492",
+      "printId": 23238,
+      "setCode": "CBB7C",
+      "collectorNumber": "17 03/07",
+      "slotText": {
+        "F0022": "只要这只宝可梦在场上，自己所有备战宝可梦（除「拥有规则的宝可梦」外）不会受到对手招式的伤害。"
+      }
+    },
+    {
+      "gameplayId": "P492",
+      "printId": 23239,
+      "setCode": "CBB7C",
+      "collectorNumber": "17 04/07",
+      "slotText": {
+        "F0022": "只要这只宝可梦在场上，自己所有备战宝可梦（除「拥有规则的宝可梦」外）不会受到对手招式的伤害。"
+      }
+    },
+    {
+      "gameplayId": "P492",
+      "printId": 23240,
+      "setCode": "CBB7C",
+      "collectorNumber": "17 05/07",
+      "slotText": {
+        "F0022": "只要这只宝可梦在场上，自己所有备战宝可梦（除「拥有规则的宝可梦」外）不会受到对手招式的伤害。"
+      }
+    },
+    {
+      "gameplayId": "P492",
+      "printId": 23241,
+      "setCode": "CBB7C",
+      "collectorNumber": "17 06/07",
+      "slotText": {
+        "F0022": "只要这只宝可梦在场上，自己所有备战宝可梦（除「拥有规则的宝可梦」外）不会受到对手招式的伤害。"
+      }
+    },
+    {
+      "gameplayId": "P492",
+      "printId": 23242,
+      "setCode": "CBB7C",
+      "collectorNumber": "17 07/07",
+      "slotText": {
+        "F0022": "只要这只宝可梦在场上，自己所有备战宝可梦（除「拥有规则的宝可梦」外）不会受到对手招式的伤害。"
+      }
     }
   ],
   "revisions": [

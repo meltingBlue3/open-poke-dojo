@@ -8,6 +8,15 @@
       "slotText": {
         "E0062": "从自己牌库上方抽取1张卡牌。"
       }
+    },
+    {
+      "gameplayId": "P0859",
+      "printId": 21884,
+      "setCode": "PROMOSVEVENT05",
+      "collectorNumber": "395/SV-P",
+      "slotText": {
+        "E0062": "从自己牌库上方抽取1张卡牌。"
+      }
     }
   ],
   "revisions": [

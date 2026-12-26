@@ -6,6 +6,34 @@
       "setCode": "PROMOENG",
       "collectorNumber": "364/SV-P",
       "text": "选择自己牌库中的进化宝可梦和能量各1张，在给对手看过之后加入手牌。并重洗牌库。"
+    },
+    {
+      "gameplayId": "Y1672",
+      "printId": 22454,
+      "setCode": "PROMOGIFT06",
+      "collectorNumber": "486/SV-P",
+      "text": "选择自己牌库中的进化宝可梦和能量各1张，在给对手看过之后加入手牌。并重洗牌库。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y1672",
+      "printId": 22874,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "085/086",
+      "text": "选择自己牌库中的进化宝可梦和能量各1张，在给对手看过之后加入手牌。并重洗牌库。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y1672",
+      "printId": 22955,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "166/086",
+      "text": "选择自己牌库中的进化宝可梦和能量各1张，在给对手看过之后加入手牌。并重洗牌库。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y1672",
+      "printId": 22962,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "173/086",
+      "text": "选择自己牌库中的进化宝可梦和能量各1张，在给对手看过之后加入手牌。并重洗牌库。|在自己的回合只可以使用1张支援者卡。"
     }
   ],
   "revisions": [

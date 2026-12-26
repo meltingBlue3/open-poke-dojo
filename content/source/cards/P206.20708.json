@@ -8,6 +8,24 @@
       "slotText": {
         "E0003": "选择自己牌库中的1张宝可梦，在给对手看过之后，加入手牌。并重洗牌库。"
       }
+    },
+    {
+      "gameplayId": "P206.20708",
+      "printId": 13261,
+      "setCode": "CSV3C",
+      "collectorNumber": "098/130",
+      "slotText": {
+        "E0003": "选择自己牌库中的1张宝可梦，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "P206.20708",
+      "printId": 15241,
+      "setCode": "CSVH3aC",
+      "collectorNumber": "002/023",
+      "slotText": {
+        "E0003": "选择自己牌库中的1张宝可梦，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
     }
   ],
   "revisions": [

@@ -8,6 +8,51 @@
       "slotText": {
         "F0073": "在自己的回合可以使用1次。将自己所有的手牌翻到反面重洗，放回牌库下方。然后，从牌库上方抽取1张卡牌。"
       }
+    },
+    {
+      "gameplayId": "P819",
+      "printId": 11926,
+      "setCode": "CSV1C",
+      "collectorNumber": "099/127",
+      "slotText": {
+        "F0073": "在自己的回合可以使用1次。将自己所有的手牌翻到反面重洗，放回牌库下方。然后，从牌库上方抽取1张卡牌。"
+      }
+    },
+    {
+      "gameplayId": "P819",
+      "printId": 14104,
+      "setCode": "CSVE2pC",
+      "collectorNumber": "007/024",
+      "slotText": {
+        "F0073": "在自己的回合可以使用1次。将自己所有的手牌翻到反面重洗，放回牌库下方。然后，从牌库上方抽取1张卡牌。"
+      }
+    },
+    {
+      "gameplayId": "P819",
+      "printId": 16108,
+      "setCode": "CSVL2C",
+      "collectorNumber": "115/052",
+      "slotText": {
+        "F0073": "在自己的回合可以使用1次。将自己所有的手牌翻到反面重洗，放回牌库下方。然后，从牌库上方抽取1张卡牌。"
+      }
+    },
+    {
+      "gameplayId": "P819",
+      "printId": 17061,
+      "setCode": "MISSION06",
+      "collectorNumber": "164/SV-P",
+      "slotText": {
+        "F0073": "在自己的回合可以使用1次。将自己所有的手牌翻到反面重洗，放回牌库下方。然后，从牌库上方抽取1张卡牌。"
+      }
+    },
+    {
+      "gameplayId": "P819",
+      "printId": 17064,
+      "setCode": "MISSION06",
+      "collectorNumber": "167/SV-P",
+      "slotText": {
+        "F0073": "在自己的回合可以使用1次。将自己所有的手牌翻到反面重洗，放回牌库下方。然后，从牌库上方抽取1张卡牌。"
+      }
     }
   ],
   "revisions": [

@@ -20,6 +20,34 @@
       "setCode": "CSVE1C2",
       "collectorNumber": "115/177",
       "text": "选择自己弃牌区中最多2张支援者，在给对手看过之后，放回牌库并重洗牌库。"
+    },
+    {
+      "gameplayId": "Y87",
+      "printId": 13750,
+      "setCode": "CSVH2aC",
+      "collectorNumber": "012/023",
+      "text": "选择自己弃牌区中最多2张支援者，在给对手看过之后，放回牌库并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "Y87",
+      "printId": 15559,
+      "setCode": "CSVE2C2",
+      "collectorNumber": "151/207",
+      "text": "选择自己弃牌区中最多2张支援者，在给对手看过之后，放回牌库并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "Y87",
+      "printId": 15750,
+      "setCode": "CSV6C",
+      "collectorNumber": "163/128",
+      "text": "选择自己弃牌区中最多2张支援者，在给对手看过之后，放回牌库并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "Y87",
+      "printId": 20831,
+      "setCode": "PROMOGIFT04",
+      "collectorNumber": "349/SV-P",
+      "text": "选择自己弃牌区中最多2张支援者，在给对手看过之后，放回牌库并重洗牌库。|在自己的回合可以使用任意张物品卡。"
     }
   ],
   "revisions": [

@@ -19,6 +19,12 @@
       "setCode": "CS1DC",
       "collectorNumber": "FIG",
       "productAliases": ["CS3DC", "CSAC"]
+    },
+    {
+      "gameplayId": "Y462",
+      "printId": 23337,
+      "setCode": "PROMOENG",
+      "collectorNumber": "FIG"
     }
   ],
   "revisions": [

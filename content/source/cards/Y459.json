@@ -25,6 +25,96 @@
       "setCode": "CS1DC",
       "collectorNumber": "WAT",
       "productAliases": ["CS3DC", "CSAC"]
+    },
+    {
+      "gameplayId": "Y459",
+      "printId": 11314,
+      "setCode": "CBB1C",
+      "collectorNumber": "18 03/06"
+    },
+    {
+      "gameplayId": "Y459",
+      "printId": 11317,
+      "setCode": "CBB1C",
+      "collectorNumber": "18 06/06"
+    },
+    {
+      "gameplayId": "Y459",
+      "printId": 13157,
+      "setCode": "PROMOSV02",
+      "collectorNumber": "PSY"
+    },
+    {
+      "gameplayId": "Y459",
+      "printId": 13731,
+      "setCode": "CSVH2C",
+      "collectorNumber": "WAT"
+    },
+    {
+      "gameplayId": "Y459",
+      "printId": 14055,
+      "setCode": "CSVL1C",
+      "collectorNumber": "128/049"
+    },
+    {
+      "gameplayId": "Y459",
+      "printId": 15233,
+      "setCode": "CSVH3C",
+      "collectorNumber": "WAT"
+    },
+    {
+      "gameplayId": "Y459",
+      "printId": 15296,
+      "setCode": "PROMOSVML02",
+      "collectorNumber": "PSY"
+    },
+    {
+      "gameplayId": "Y459",
+      "printId": 15456,
+      "setCode": "PROMOSVML03",
+      "collectorNumber": "PSY"
+    },
+    {
+      "gameplayId": "Y459",
+      "printId": 15479,
+      "setCode": "CSVE2pC2",
+      "collectorNumber": "024/024"
+    },
+    {
+      "gameplayId": "Y459",
+      "printId": 16127,
+      "setCode": "CSVL2C",
+      "collectorNumber": "134/052"
+    },
+    {
+      "gameplayId": "Y459",
+      "printId": 16147,
+      "setCode": "PROMOSVML04",
+      "collectorNumber": "PSY"
+    },
+    {
+      "gameplayId": "Y459",
+      "printId": 16864,
+      "setCode": "CSVSC",
+      "collectorNumber": "WAT"
+    },
+    {
+      "gameplayId": "Y459",
+      "printId": 18011,
+      "setCode": "CSVH4pC",
+      "collectorNumber": "WAT"
+    },
+    {
+      "gameplayId": "Y459",
+      "printId": 21044,
+      "setCode": "CSVH5C",
+      "collectorNumber": "WAT"
+    },
+    {
+      "gameplayId": "Y459",
+      "printId": 22345,
+      "setCode": "CSVH6pC",
+      "collectorNumber": "WAT"
     }
   ],
   "revisions": [

@@ -13,6 +13,12 @@
       "setCode": "CS1DC",
       "collectorNumber": "GRA",
       "productAliases": ["CS3DC", "CSAC"]
+    },
+    {
+      "gameplayId": "Y457",
+      "printId": 23330,
+      "setCode": "PROMOENG",
+      "collectorNumber": "GRA"
     }
   ],
   "revisions": [

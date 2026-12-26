@@ -19,6 +19,12 @@
       "setCode": "CS1DC",
       "collectorNumber": "MET",
       "productAliases": ["CS3DC", "CSAC"]
+    },
+    {
+      "gameplayId": "Y464",
+      "printId": 23338,
+      "setCode": "PROMOENG",
+      "collectorNumber": "MET"
     }
   ],
   "revisions": [

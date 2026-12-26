@@ -31,6 +31,96 @@
       "setCode": "CS1DC",
       "collectorNumber": "PSY",
       "productAliases": ["CS3DC", "CSAC"]
+    },
+    {
+      "gameplayId": "Y461",
+      "printId": 13141,
+      "setCode": "CSVE1pC2",
+      "collectorNumber": "024/024"
+    },
+    {
+      "gameplayId": "Y461",
+      "printId": 13159,
+      "setCode": "PROMOSV02",
+      "collectorNumber": "GRA"
+    },
+    {
+      "gameplayId": "Y461",
+      "printId": 13903,
+      "setCode": "CBB2C",
+      "collectorNumber": "11 02/06"
+    },
+    {
+      "gameplayId": "Y461",
+      "printId": 13906,
+      "setCode": "CBB2C",
+      "collectorNumber": "11 05/06"
+    },
+    {
+      "gameplayId": "Y461",
+      "printId": 14057,
+      "setCode": "CSVL1C",
+      "collectorNumber": "130/049"
+    },
+    {
+      "gameplayId": "Y461",
+      "printId": 15234,
+      "setCode": "CSVH3C",
+      "collectorNumber": "PSY"
+    },
+    {
+      "gameplayId": "Y461",
+      "printId": 15298,
+      "setCode": "PROMOSVML02",
+      "collectorNumber": "GRA"
+    },
+    {
+      "gameplayId": "Y461",
+      "printId": 15458,
+      "setCode": "PROMOSVML03",
+      "collectorNumber": "GRA"
+    },
+    {
+      "gameplayId": "Y461",
+      "printId": 16149,
+      "setCode": "PROMOSVML04",
+      "collectorNumber": "GRA"
+    },
+    {
+      "gameplayId": "Y461",
+      "printId": 16866,
+      "setCode": "CSVSC",
+      "collectorNumber": "PSY"
+    },
+    {
+      "gameplayId": "Y461",
+      "printId": 18013,
+      "setCode": "CSVH4pC",
+      "collectorNumber": "PSY"
+    },
+    {
+      "gameplayId": "Y461",
+      "printId": 18361,
+      "setCode": "CSVH4C",
+      "collectorNumber": "PSY"
+    },
+    {
+      "gameplayId": "Y461",
+      "printId": 21027,
+      "setCode": "CSVH5C",
+      "collectorNumber": "PSY"
+    },
+    {
+      "gameplayId": "Y461",
+      "printId": 22138,
+      "setCode": "CSVH6C",
+      "collectorNumber": "PSY"
+    },
+    {
+      "gameplayId": "Y461",
+      "printId": 22342,
+      "setCode": "CSVH6pC",
+      "collectorNumber": "PSY"
     }
   ],
   "revisions": [
