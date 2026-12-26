@@ -120,7 +120,7 @@ function executeLook(ctx: EffectExecContext, n: NodeOf<"look_top">) {
   m.complete(result(answer.order.length));
 }
 
-export const deckSearchHandlers = [
+export const deckSearchHandlers = Object.freeze([
   defineHandler("capture_search", {
     execute({ m, s, seat, result, child }) {
       const p = s.players[seat];
@@ -139,4 +139,4 @@ export const deckSearchHandlers = [
   defineHandler("select_cards", { prompt: selectionPrompt, execute: executeSelection }),
   defineHandler("pay_discard_cost", { prompt: selectionPrompt, execute: executeSelection }),
   defineHandler("pay_lost_zone_cost", { prompt: selectionPrompt, execute: executeSelection }),
-] as const;
+] as const);

@@ -9,7 +9,7 @@ import {
   queryStaticBenchLimits,
   queryStaticToolLimits,
 } from "./static.js";
-import type { MatchState as S, InPlayEntityRecord as E } from "../state/model.js";
+import type { Position as S, InPlayEntityRecord as E } from "../state/model.js";
 export const queryEffectiveMaxHP = (s: S, e: E) =>
   pokemon(s, e).hp + delta(s, e, "max_hp") + queryStaticMaxHPDelta(s, e);
 export const remainingHP = (s: S, e: E) => queryEffectiveMaxHP(s, e) - 10 * e.damageCounters;
@@ -19,19 +19,7 @@ export function queryEffectiveRetreat(s: S, e: E) {
 }
 /** Current Active's bench arrival follows the latest turn start, not evolution's activation. */
 export function movedToActiveThisTurn(s: S, e: E) {
-  const seat = ownerOf(s, e);
-  if (s.players[seat].active !== e || !s.turn) return false;
-  const start = s.events.findLastIndex((event) => event.type === "window" && event.window === "T0");
-  return (
-    start >= 0 &&
-    s.events
-      .slice(start + 1)
-      .some(
-        (event) =>
-          (event.type === "retreat" || event.type === "switched" || event.type === "promote") &&
-          event.seat === seat,
-      )
-  );
+  return s.players[ownerOf(s, e)].active === e && e.movedToActiveTurn === s.turn;
 }
 export function queryEffectiveAttackCost(s: S, e: E, move: AttackSlotDefinition) {
   const { waived, colorlessReduction } = queryStaticAttackCost(s, e, move);

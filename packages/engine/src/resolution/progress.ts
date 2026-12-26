@@ -46,11 +46,20 @@ interface DamageHit {
   lethal: boolean;
   damage: number;
 }
+export interface SignReveal {
+  round: number;
+  A: HandSign;
+  B: HandSign;
+  winner: SeatId | null;
+}
 export interface Progress {
   activeSince: Record<SeatId, number>;
   reset?: { seat: SeatId; cards: CardInstanceId[] };
   task: Task | null;
   strike?: {
+    attack: string;
+    lethal: InPlayEntityId[];
+    retaliationCounters: number;
     user: InPlayEntityId;
     turn: number;
     count: number;
@@ -62,8 +71,8 @@ export interface Progress {
   damageResponses?: CardInstanceId[];
   earlierHits?: DamageHit[];
   hit?: DamageHit;
-  coins: CoinFlipGroup[];
-  rps: { round: number; A: HandSign; B: HandSign; winner: SeatId | null }[];
+  coinCount: number;
+  pendingCoin?: CoinFlipGroup;
   locks: Partial<
     Record<
       "survival" | "trainer" | "protection" | "tails" | "hand" | "trainer_hand",

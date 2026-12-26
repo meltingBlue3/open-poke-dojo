@@ -146,7 +146,7 @@ function executeReturnHand(
   m.complete(result(count));
 }
 
-export const zonesHandHandlers = [
+export const zonesHandHandlers = Object.freeze([
   completeHandler("discard_top", ({ m, seat }, n) => m.discardTop(owner(seat, n.side), n.count)),
   defineHandler("bench_opponent_hand_basics", {
     prompt: promptInspectHand,
@@ -206,4 +206,4 @@ export const zonesHandHandlers = [
   }),
   defineHandler("return_hand", { execute: executeReturnHand }),
   defineHandler("draw_cards", { execute: executeReturnHand }),
-] as const;
+] as const);

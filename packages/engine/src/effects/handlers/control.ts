@@ -23,7 +23,7 @@ export function branch(m: Mutation) {
   const f = m.s.stack.at(-1)!,
     n = f.nodes[f.stepIndex];
   if (n?.kind !== "random_branch") throw Error("missing random branch");
-  const heads = m.s.progress.coins.at(-1)!.rounds.at(-1)!.flips[0]!.adopted;
+  const heads = m.s.progress.pendingCoin!.rounds.at(-1)!.flips[0]!.adopted;
   m.pushFrame(heads ? n.heads : n.tails, f.sourceCards, "parent", f.iterationTarget);
 }
 function executeSequence({ child }: EffectExecContext, n: NodeOf<"sequence" | "batch">) {
@@ -76,7 +76,7 @@ function executeOptional(
   child(n.kind === "optional" ? (d.option ? n.nodes : []) : n.branches[d.option]!);
 }
 
-export const controlHandlers = [
+export const controlHandlers = Object.freeze([
   defineHandler("sequence", { execute: executeSequence }),
   defineHandler("batch", { execute: executeSequence }),
   defineHandler("conditional", {
@@ -210,7 +210,6 @@ export const controlHandlers = [
   completeHandler("end_requirement", ({ m, s, seat }, n) =>
     m.requireEnd(!!s.progress.borrowed || !has(s, s.players[seat].active, n.match)),
   ),
-  completeHandler("dispose_in_use", ({ m }, n) => m.dispose(n.destination ?? "discard")),
   defineHandler("additional_discard", {
     prompt({ s, frame: f, seat, base }, n) {
       const p = s.players[seat];
@@ -227,4 +226,4 @@ export const controlHandlers = [
       );
     },
   }),
-] as const;
+] as const);

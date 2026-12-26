@@ -6,7 +6,7 @@ import {
   type GameplayCardId,
   type MatchConfig,
 } from "../src/index.js";
-import { initial, Mutation, instanceId } from "../src/effects/mutate.js";
+import { initial, Mutation, instanceId } from "./mutation-fixture.js";
 import { effectPrompt, validEffectChoice } from "../src/choices/effect.js";
 import { entryChoiceAllowed } from "../src/choices/branch-availability.js";
 import { legalActions } from "../src/legality/queries.js";

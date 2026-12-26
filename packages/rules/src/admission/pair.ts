@@ -1,6 +1,6 @@
 import {
   seats,
-  type GameplayCardId,
+  reachableContent,
   type MatchContentBundle,
   type MatchRuleset,
   validateDeck,
@@ -31,14 +31,7 @@ export function materialize(
     findBehaviorResolutionErrors(source, ids, behaviors).length
   )
     return null;
-  const content: MatchContentBundle = { version: source.version, prints: {}, definitions: {} };
-  const needed = new Set<GameplayCardId>();
-  for (const id of new Set(ids)) {
-    const print = source.prints[id]!;
-    content.prints[id] = print;
-    needed.add(print.gameplayId);
-  }
-  for (const id of [...needed].sort()) content.definitions[id] = source.definitions[id]!;
+  const content = reachableContent(source, ids);
   return structuredClone({
     content,
     rosters,

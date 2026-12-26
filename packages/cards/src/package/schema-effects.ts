@@ -253,10 +253,6 @@ const union = z.discriminatedUnion("kind", [
     optional: flag,
   }),
   z.strictObject({
-    kind: z.literal("dispose_in_use"),
-    destination: z.enum(["discard", "lost_zone"]).optional(),
-  }),
-  z.strictObject({
     kind: z.literal("select_cards"),
     zone: z.enum(["hand", "discard", "bench"]),
     min: natural,

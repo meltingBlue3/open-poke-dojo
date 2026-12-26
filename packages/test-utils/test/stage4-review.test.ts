@@ -2,7 +2,6 @@ import { test, expect, expectTypeOf } from "vitest";
 import {
   clone,
   createBehaviorSet,
-  withBehaviorSet,
   lookup,
   validateDeck,
   advanceMatch,
@@ -418,9 +417,7 @@ test.each(["ability", "nested", "executor", "rule"] as const)(
         },
       ];
     const set = createBehaviorSet([{ id: "no-executor" }]);
-    const result = withBehaviorSet(set, () =>
-      auditContentBundle(c, CARD_CATALOG, [], standardRuleset),
-    );
+    const result = auditContentBundle(c, CARD_CATALOG, [], standardRuleset, set);
     const message = {
       ability: "missing-ability",
       nested: "missing-nested",

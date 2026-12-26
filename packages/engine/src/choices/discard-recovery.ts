@@ -2,10 +2,10 @@ import type { SeatId } from "../domain/content.js";
 import { isHandCost } from "../domain/costs.js";
 import type { CardInstanceId } from "../domain/identity.js";
 import type { ResolutionFrame } from "../resolution/frame.js";
-import type { Action, MatchState } from "../state/model.js";
+import type { Action, Position } from "../state/model.js";
 import { definition, ref } from "../state/board.js";
 
-export function discardRecoveryChoices(s: MatchState, seat: SeatId, source: CardInstanceId) {
+export function discardRecoveryChoices(s: Position, seat: SeatId, source: CardInstanceId) {
   const p = s.players[seat];
   if (!p.discard.includes(source)) return null;
   const d = definition(s, source),
@@ -17,13 +17,13 @@ export function discardRecoveryChoices(s: MatchState, seat: SeatId, source: Card
   return options.length < spec.discardCost ? null : { options, count: spec.discardCost };
 }
 
-export function discardRecoveryActions(s: MatchState, seat: SeatId): Action[] {
+export function discardRecoveryActions(s: Position, seat: SeatId): Action[] {
   return s.players[seat].discard.flatMap((source, index) =>
     discardRecoveryChoices(s, seat, source) ? [{ kind: "recover_discard", index }] : [],
   );
 }
 
-export function isPendingMainSource(s: MatchState, f: ResolutionFrame, card: CardInstanceId) {
+export function isPendingMainSource(s: Position, f: ResolutionFrame, card: CardInstanceId) {
   if (isHandCost(f.nodes[f.stepIndex])) return s.players[f.controller].hand.includes(card);
   // Internal recovery frame: the source remains in the public discard until the
   // entire payment and return can be committed together.

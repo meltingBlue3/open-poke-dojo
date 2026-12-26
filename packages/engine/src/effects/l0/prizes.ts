@@ -1,7 +1,6 @@
 import { CombatMutation } from "./combat.js";
 import { prizeOpportunity, Unresolved, dreamCandidates } from "../../modifiers/rules.js";
 import { isBasic, type SeatId } from "../../domain/content.js";
-import { shuffle } from "../../random/index.js";
 import type { MatchResult } from "../../state/model.js";
 import { definition, board, remainingPrizes } from "../../state/queries.js";
 import type { VictoryFacts } from "../../checkpoints/victory.js";
@@ -20,7 +19,7 @@ export abstract class PrizeMutation extends CombatMutation {
         remaining[due.seat]--;
         return true;
       }
-      s.events.push({ type: "prizeCapped", ...due });
+      this.emit({ type: "prizeCapped", seat: due.seat, knockoutId: due.knockoutId });
       return false;
     });
   }
@@ -42,9 +41,8 @@ export abstract class PrizeMutation extends CombatMutation {
     }
     delete item.faceUp;
     item.card = null;
-    const { knockoutId } = s.pendingPrizes.shift()!;
-    if (s.events[knockoutId]?.type === "bonusPrize")
-      s.progress.bonusDepth = (s.progress.bonusDepth ?? 0) + 1;
+    const { knockoutId, isBonus } = s.pendingPrizes.shift()!;
+    if (isBonus) s.progress.bonusDepth = (s.progress.bonusDepth ?? 0) + 1;
     const place = s.progress.bonusDepth ? "unshift" : "push";
     s.staging[place]({
       owner: seat,
@@ -56,7 +54,7 @@ export abstract class PrizeMutation extends CombatMutation {
     });
     this.window("H");
 
-    s.events.push({ type: "prize", knockoutId, seat, slot, card });
+    this.emit({ type: "prize", knockoutId, seat, slot, card });
   }
 
   prizeWindow(index?: number, dream = false) {
@@ -95,9 +93,9 @@ export abstract class PrizeMutation extends CombatMutation {
         delete s.progress.concealed;
         this.placeOnBench(seat, item.card);
         if ((effect === "bonus" || this.flip("bonus-prize")) && p.prizes.some((x) => x.card)) {
-          const due = { seat, knockoutId: s.events.length };
-          s.events.push({ type: "bonusPrize", ...due });
-          s.pendingPrizes.unshift(due);
+          const due = { seat, knockoutId: s.eventCursor };
+          this.emit({ type: "bonusPrize", ...due });
+          s.pendingPrizes.unshift({ ...due, isBonus: true });
           this.capPrizes();
           this.ask("prize", [seat]);
           return true;
@@ -126,7 +124,7 @@ export abstract class PrizeMutation extends CombatMutation {
     const item = this.s.players[this.effectSeat].prizes[slot]!;
     if (!item.card || item.faceUp) throw Error("expected a face-down prize");
     item.faceUp = true;
-    this.s.events.push({ type: "prizeFaceUp", seat: this.effectSeat, slot, card: item.card });
+    this.emit({ type: "prizeFaceUp", seat: this.effectSeat, slot, card: item.card });
     this.reveal([item.card]);
     return item.card;
   }
@@ -136,7 +134,7 @@ export abstract class PrizeMutation extends CombatMutation {
       p = s.players[this.effectSeat],
       item = p.prizes[slot]!,
       card = item.card!;
-    if (!item.faceUp) s.events.push({ type: "prizeFaceUp", seat: this.effectSeat, slot, card });
+    if (!item.faceUp) this.emit({ type: "prizeFaceUp", seat: this.effectSeat, slot, card });
     item.faceUp = true;
     this.reveal([card]);
     const f = s.stack.at(-1)!;
@@ -155,7 +153,7 @@ export abstract class PrizeMutation extends CombatMutation {
     const card = f.stepState.burstPrize;
     delete f.stepState;
     const slot = p.prizes.find((x) => x.card === card)!;
-    s.events.push({ type: "prizeDiscarded", seat: this.effectSeat, slot: slot.slot, card });
+    this.emit({ type: "prizeDiscarded", seat: this.effectSeat, slot: slot.slot, card });
     slot.card = null;
     delete slot.faceUp;
     if (target === undefined) this.send([card]);
@@ -183,15 +181,14 @@ export abstract class PrizeMutation extends CombatMutation {
       p.hand.push(card);
     }
     const cards = slots.map((x) => x.card!);
-    const randomIndex = s.random.records.length;
-    s.random = shuffle(s.random, "shuffle-prizes-" + seat, slots.length);
-    const order = s.random.records[randomIndex]!.result as number[];
+    const randomIndex = s.random.requests;
+    const order = this.roll("shuffle-prizes-" + seat, slots.length);
     slots.forEach((x, i) => {
       delete x.faceUp;
       x.card = cards[order[i]!]!;
     });
     // Only the reveal above is public. The permutation and replacement slot are verifier evidence.
-    s.events.push({
+    this.emit({
       type: "prizesShuffled",
       seat,
       slots: slots.map((x) => x.slot),
@@ -215,7 +212,7 @@ export abstract class PrizeMutation extends CombatMutation {
     delete b.faceUp;
     if (faceA) b.faceUp = true;
     if (faceB) a.faceUp = true;
-    s.events.push({ type: "prizeSwap", seat, i, j });
+    this.emit({ type: "prizeSwap", seat, i, j });
   }
 
   resetPrizes(restore: boolean) {
@@ -240,13 +237,13 @@ export abstract class PrizeMutation extends CombatMutation {
 
   victory(facts: VictoryFacts) {
     this.window("V");
-    this.s.events.push({ type: "victory", facts });
+    this.emit({ type: "victory", facts });
   }
 
   end(result: MatchResult) {
     this.s.result = result;
     this.s.next = { type: "ended" };
     this.s.window = "ended";
-    this.s.events.push({ type: "result", result });
+    this.emit({ type: "result", result });
   }
 }

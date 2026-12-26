@@ -1,5 +1,5 @@
 /** Data-only vocabulary shared by engine types and content-package validation. */
-export const RULE_TAGS = [
+export const RULE_TAGS = Object.freeze([
   "ex",
   "V",
   "VSTAR",
@@ -18,8 +18,8 @@ export const RULE_TAGS = [
   "fusion_strike",
   "tera",
   "ultra_beast",
-] as const;
-export const ABILITY_RULES = [
+] as const);
+export const ABILITY_RULES = Object.freeze([
   "block_items_and_tools",
   "protect_bench_damage",
   "checkup_counters_on_abilities",
@@ -42,22 +42,22 @@ export const ABILITY_RULES = [
   "exempt",
   "other_exempt",
   "perfection",
-] as const;
-export const ABILITY_MECHANICS = [
+] as const);
+export const ABILITY_MECHANICS = Object.freeze([
   "stadium_lock",
   "devolve",
   "heal",
   "search",
   "suppress_box",
   "suppress_active",
-] as const;
-export const STADIUM_RULES = [
+] as const);
+export const STADIUM_RULES = Object.freeze([
   "suppress_energy",
   "suppress_tools",
   "knockouts_to_lost",
   "discard_replacing_stadium",
-] as const;
-export const TRAINER_REQUIREMENTS = [
+] as const);
+export const TRAINER_REQUIREMENTS = Object.freeze([
   "deck",
   "hand_or_deck",
   "deck_or_stadium",
@@ -66,6 +66,13 @@ export const TRAINER_REQUIREMENTS = [
   "opponent_bench",
   "either_bench",
   "none",
-] as const;
-export const POKEMON_STAGES = ["basic", "stage1", "stage2", "vstar", "vmax", "vunion"] as const;
-export const CARD_CATEGORIES = ["pokemon", "trainer", "energy"] as const;
+] as const);
+export const POKEMON_STAGES = Object.freeze([
+  "basic",
+  "stage1",
+  "stage2",
+  "vstar",
+  "vmax",
+  "vunion",
+] as const);
+export const CARD_CATEGORIES = Object.freeze(["pokemon", "trainer", "energy"] as const);

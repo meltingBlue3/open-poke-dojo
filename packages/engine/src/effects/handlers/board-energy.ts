@@ -1,11 +1,10 @@
 import { movableBasicEnergy } from "../../choices/filters.js";
 import { targetPrompt } from "../../choices/target.js";
 import { top } from "../../state/queries.js";
-import type { EffectHandler } from "./types.js";
+import { defineHandler } from "./types.js";
 import { cardPrompt } from "./shared.js";
 
-export const moveBasicEnergy: EffectHandler<"move_basic_energy"> = {
-  kind: "move_basic_energy",
+export const moveBasicEnergy = defineHandler("move_basic_energy", {
   prompt({ s, frame, seat, generation, base }, n) {
     const eligible = movableBasicEnergy(s, seat, n.attribute);
     if (!eligible.length) return null;
@@ -49,10 +48,9 @@ export const moveBasicEnergy: EffectHandler<"move_basic_energy"> = {
       )
     );
   },
-};
+});
 
-export const healBench: EffectHandler<"heal_bench"> = {
-  kind: "heal_bench",
+export const healBench = defineHandler("heal_bench", {
   prompt({ s, seat, generation, base }, n) {
     const bench = s.players[seat].bench;
     const count = Math.min(bench.length, n.count);
@@ -77,4 +75,4 @@ export const healBench: EffectHandler<"heal_bench"> = {
       m.healBench(d.cards.map((ref) => Number(ref.split("-").at(-1))));
     m.complete(result(d?.kind === "select_cards" ? d.cards.length : 0));
   },
-};
+});

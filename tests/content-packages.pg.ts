@@ -159,12 +159,12 @@ test("replacement state cannot authenticate itself, stale leases cannot pause an
     original = (await repo.getMatchRecord(id))!;
   const snap = {
     ...structuredClone(original.stateSnapshot),
-    manifest: { ...original.versionManifest, cardSetVersion: "substitute" },
+    historyDigest: "substitute",
   };
-  snap.config.content.version = "substitute";
+  const manifest = { ...original.versionManifest, cardSetVersion: "substitute" };
   await left.db
     .update(matches)
-    .set({ stateSnapshot: snap, versionManifest: snap.manifest })
+    .set({ stateSnapshot: snap, versionManifest: manifest })
     .where(eq(matches.id, id));
   await expect(one.coordinator.recoverMatch(id)).rejects.toThrow();
   expect(await repo.getHead(id)).toMatchObject({ status: "paused_unresolved" });
@@ -202,10 +202,11 @@ test("a new process with only the replacement package can resume a sealed choice
       "-e",
       `
  import {createDojoServer,packageProvider} from "./apps/server/dist/index.js";
- import {buildPackage} from "./packages/cards/dist/index.js";
+ import {buildPackage,normalizePackageV2ToV3} from "./packages/cards/dist/index.js";
  import {createHash} from "node:crypto";
  import {readFileSync} from "node:fs";
  const body=JSON.parse(readFileSync("content/packages/sample-1.json","utf8"));
+ Object.assign(body, normalizePackageV2ToV3(body));
  delete body.schemaVersion;
  delete body.sha256;
  body.version="replacement";

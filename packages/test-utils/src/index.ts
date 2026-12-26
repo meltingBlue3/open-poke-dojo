@@ -1,5 +1,5 @@
 import { verificationContent } from "@open-poke-dojo/cards/verification";
-import { standardRuleset } from "@open-poke-dojo/rules";
+import { standardRuleset, DEFAULT_RULES_BEHAVIORS } from "@open-poke-dojo/rules";
 import {
   advanceMatch,
   clone,
@@ -15,7 +15,10 @@ import {
   type SeatId,
 } from "@open-poke-dojo/engine";
 export function opening(config: MatchConfig, benchA: number[] = [], benchB: number[] = []) {
-  let s = step(createMatch(config).state, "A", { kind: "order", choice: "first" });
+  let s = step(createMatch(config, DEFAULT_RULES_BEHAVIORS).state, "A", {
+    kind: "order",
+    choice: "first",
+  });
   for (const seat of ["A", "B"] as const) {
     const hand = handRefs(s, seat);
     s = step(s, seat, {
@@ -94,7 +97,7 @@ export function command(
   }
 }
 export function step(s: MatchState, seat: SeatId, intent: Action | Decision) {
-  const r = advanceMatch(s, command(s, seat, intent));
+  const r = advanceMatch(s, command(s, seat, intent), DEFAULT_RULES_BEHAVIORS);
   if (r.status !== "candidate") throw Error(r.status + " " + intent.kind);
   return r.state;
 }

@@ -48,10 +48,17 @@ it("rejects external dependencies, cross-package escapes, I/O and implicit clock
     "Date.now();",
     "fetch('unused');",
     "Math.random();",
+    "let active = 1;",
+    "export var mutable = false;",
+    "const shared = new Map();",
+    "export const handlers = [];",
+    "const flags = { typed: true } as const;",
   ]) {
     expect(await errors(source), source).toEqual(
       expect.arrayContaining([expect.stringMatching(/^(?:dojo\/engine-local|no-restricted-)/)]),
     );
   }
   expect(await errors("export * from './identity.js';")).toEqual([]);
+  expect(await errors("export const list = Object.freeze([1]);")).toEqual([]);
+  expect(await errors("export function local() { let i=0;return ++i; }")).toEqual([]);
 });

@@ -14,7 +14,7 @@ import {
   type MatchConfig,
   type ValueExpr,
 } from "../src/index.js";
-import { initial, Mutation, instanceId } from "../src/effects/mutate.js";
+import { initial, Mutation, instanceId } from "./mutation-fixture.js";
 import { attack } from "../src/lifecycle/attack.js";
 
 function identity(name: string) {
@@ -283,7 +283,7 @@ it("runs typed damageExpr through the attack lifecycle, inspecting once before d
 });
 
 it("queries effective retreat for Active only and follows movement history", () => {
-  const { s, ctx, evalExpr } = fixture();
+  const { s, m, ctx, evalExpr } = fixture();
   const own = s.players.A,
     rival = s.players.B;
   s.config.content = {
@@ -310,40 +310,47 @@ it("queries effective retreat for Active only and follows movement history", () 
     then: { kind: "const", value: 1 },
   };
   expect(evalExpr(moved)).toBe(0);
-  s.events.push({ type: "switched", seat: "B" });
+  m.swap("B", 0, "bench", "trainer");
+  m.activate("A");
   expect(evalExpr(moved)).toBe(0);
-  s.events.push({ type: "switched", seat: "A" });
+  m.swap("A", 0, "bench", "trainer");
+  m.retreat(0, []);
+  const activated = s.progress.activeSince.A;
+  m.activate("A");
+  s.events.length = 0;
+  expect(s.progress.activeSince.A).toBeGreaterThan(activated);
+  expect(own.active!.movedToActiveTurn).toBe(2);
   expect(evalExpr(moved)).toBe(1);
   expect(evaluateValueExpr(s, { ...ctx, user: own.bench[0]! }, moved)).toBe(0);
 });
 
-it("filters knockout evidence by previous opponent turn, origin, cause and card predicate", () => {
-  const { s, evalExpr } = fixture();
-  s.turn = 3;
-  s.events.push({ type: "window", window: "T0", seat: "B", turn: 2 });
+it("filters knockout facts by the previous opposing turn, damage cause and top card", () => {
+  const { s, m, evalExpr } = fixture();
   const condition: ValueCondition = {
     kind: "lost_on_last_opponent_turn",
     byAttackDamage: true,
     predicate: { kind: "attribute", value: 3 },
   };
   const expr: ValueExpr = { kind: "if", cond: condition, then: { kind: "const", value: 90 } };
-  const knockout = {
-    type: "knockout",
-    seat: "A",
-    origin: "attack",
-    card: a(0),
-    knockoutId: s.events.length,
-    prizes: 1,
-  } as const;
   expect(evalExpr(expr)).toBe(0);
-  s.events.push(knockout);
+  m.turn("B");
+  s.checkpointOrigin = "effect";
+  m.knockout("A");
+  m.promote("A", 0);
+  s.checkpointOrigin = "checkup";
+  m.knockout("A");
+  m.turn("A");
+  const record = { victimSeat: "A", topCard: a(0), byAttackDamage: false } as const;
+  expect(s.previousTurn).toEqual({ turn: 1, seat: "B", knockouts: [record] });
+  expect(s.turnKnockouts).toEqual([]);
   expect(evalExpr(expr)).toBe(0);
-  s.events.push({ ...knockout, byAttackDamage: true, card: a(2) });
+  const losses = s.previousTurn!.knockouts;
+  losses.push({ ...record, byAttackDamage: true, topCard: a(2) });
   expect(evalExpr(expr)).toBe(0);
-  s.events.push({ ...knockout, byAttackDamage: true, origin: "checkup" });
-  expect(evalExpr(expr)).toBe(0);
-  s.events.push({ ...knockout, byAttackDamage: true });
+  losses.push({ ...record, byAttackDamage: true });
+  s.events.length = 0;
   expect(evalExpr(expr)).toBe(90);
-  s.turn++;
+  s.turnKnockouts.push(...losses);
+  m.turn("A");
   expect(evalExpr(expr)).toBe(0);
 });

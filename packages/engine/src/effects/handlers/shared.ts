@@ -1,5 +1,5 @@
 import { other, type SeatId } from "../../domain/content.js";
-import type { MatchState, PlayerPrompt, Decision } from "../../state/model.js";
+import type { Position, PlayerPrompt, Decision } from "../../state/model.js";
 import type { EffectNode, Side } from "../../resolution/frame.js";
 import { handRefs, top } from "../../state/queries.js";
 import { defineHandler, type EffectExecContext, type NodeOf } from "./types.js";
@@ -7,7 +7,7 @@ import { defineHandler, type EffectExecContext, type NodeOf } from "./types.js";
 export const owner = (seat: SeatId, side: Side) => (side === "self" ? seat : other(seat));
 export const indices = (length: number) => Array.from({ length }, (_, i) => i);
 export function selectedCards(
-  s: MatchState,
+  s: Position,
   seat: SeatId,
   prompt: PlayerPrompt,
   d: Decision | undefined,

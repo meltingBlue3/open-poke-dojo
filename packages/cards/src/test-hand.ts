@@ -32,12 +32,8 @@ export function dealTestHand(
 ) {
   if (deckPrintIds.length !== 60) throw Error("invalid deck");
   const setup = new Map([...new Set(deckPrintIds)].map((id) => [id, eligibility(id)]));
-  const random = shuffle(
-    { cursor: 0, records: [], source: { version: "xoshiro128ss-v1", seed: splitMixSeed(seed) } },
-    "test",
-    60,
-  );
-  const cards = (random.records[0]!.result as number[]).map((i) => deckPrintIds[i]!);
+  const random = shuffle({ version: "xoshiro128ss-v1", seed: splitMixSeed(seed) }, "test", 60);
+  const cards = (random.record.result as number[]).map((i) => deckPrintIds[i]!);
   const hand = cards.slice(0, 7),
     basicIndices = hand.flatMap((id, i) => (setup.get(id)!.basic ? [i] : []));
   const hasOptionalSetupKeep = hand.some((id) => setup.get(id)!.optional);

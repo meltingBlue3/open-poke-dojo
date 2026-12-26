@@ -1,7 +1,7 @@
 import { other, type SeatId } from "../domain/content.js";
 import type { CardInstanceId } from "../domain/identity.js";
 import type { EffectNode } from "../resolution/frame.js";
-import type { MatchState, PlayerState } from "../state/model.js";
+import type { Position, PlayerState } from "../state/model.js";
 import { benchMatches, fieldCards, recoverMatch } from "./filters.js";
 import { supportsAvailabilityEntry } from "../domain/choice.js";
 import { pokemon } from "../state/board.js";
@@ -9,7 +9,7 @@ import { pokemon } from "../state/board.js";
 type Choice = Extract<EffectNode, { kind: "choose_one" }>;
 
 function canChooseSwitch(
-  s: MatchState,
+  s: Position,
   p: PlayerState,
   n: Extract<EffectNode, { kind: "switch_active" }>,
 ) {
@@ -24,7 +24,7 @@ function canChooseSwitch(
 // branch takes effect, later steps may legitimately do nothing (e.g. a draw
 // after discarding to five or from an empty deck).
 function entryAvailable(
-  s: MatchState,
+  s: Position,
   seat: SeatId,
   first: EffectNode | undefined,
   source?: CardInstanceId,
@@ -55,7 +55,7 @@ function entryAvailable(
 }
 
 export function availableChoiceBranches(
-  s: MatchState,
+  s: Position,
   seat: SeatId,
   n: Choice,
   source?: CardInstanceId,
@@ -68,7 +68,7 @@ export function availableChoiceBranches(
 // Preserve legacy recover-discard choices (both offered if either is viable),
 // while opt-in choices filter every branch at declaration and resolution.
 export function entryChoiceAllowed(
-  s: MatchState,
+  s: Position,
   seat: SeatId,
   first: EffectNode | undefined,
   source?: CardInstanceId,

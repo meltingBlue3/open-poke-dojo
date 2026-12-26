@@ -37,7 +37,7 @@ export type EnergyAttributeName =
   "草" | "火" | "水" | "雷" | "超" | "斗" | "恶" | "钢" | "妖" | "龙" | "无色";
 
 export const ENERGY_ATTRIBUTE_BY_CODE: Readonly<Record<EnergyAttributeCode, EnergyAttributeName>> =
-  {
+  Object.freeze({
     1: "草",
     2: "火",
     3: "水",
@@ -49,7 +49,7 @@ export const ENERGY_ATTRIBUTE_BY_CODE: Readonly<Record<EnergyAttributeCode, Ener
     9: "妖",
     10: "龙",
     11: "无色",
-  };
+  });
 
 export interface MatchVersionManifest {
   readonly contentDigest: string;

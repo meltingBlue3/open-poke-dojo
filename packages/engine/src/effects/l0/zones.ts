@@ -1,7 +1,6 @@
 import { MutationCore } from "./core.js";
 import { canBenchBasic, other, type SeatId } from "../../domain/content.js";
 import type { CardInstanceId } from "../../domain/identity.js";
-import { shuffle } from "../../random/index.js";
 import type { InPlayEntityRecord } from "../../state/model.js";
 import type { EffectNode } from "../../resolution/frame.js";
 import { definition } from "../../state/queries.js";
@@ -15,7 +14,7 @@ export abstract class ZoneMutation extends MutationCore {
     const p = this.s.players[seat];
     for (const card of p.deck.splice(0, count)) {
       p.hand.push(card);
-      this.s.events.push({ type: "draw", seat, source, card });
+      this.emit({ type: "draw", seat, source, card });
     }
   }
 
@@ -23,7 +22,7 @@ export abstract class ZoneMutation extends MutationCore {
     const s = this.s,
       p = s.players[seat];
     if (mode !== "initial") {
-      s.events.push({
+      this.emit({
         type: "mulligan",
         seat,
         mutual: mode === "mutual",
@@ -32,8 +31,7 @@ export abstract class ZoneMutation extends MutationCore {
       if (mode === "single") s.players[other(seat)].mulliganBonusMax++;
     }
     const cards = [...p.hand, ...p.deck];
-    s.random = shuffle(s.random, "shuffle-" + seat, cards.length);
-    p.deck = (s.random.records.at(-1)!.result as number[]).map((i) => cards[i]!);
+    p.deck = this.roll("shuffle-" + seat, cards.length).map((i) => cards[i]!);
     p.hand = [];
     p.deckEpoch++;
     p.epoch++;
@@ -61,7 +59,7 @@ export abstract class ZoneMutation extends MutationCore {
       const dest = lost ? "lost_zone" : replaceDiscard(s, card, host);
       if (dest === "hand") {
         p.hand.push(card);
-        s.events.push({ type: "returned", seat, card });
+        this.emit({ type: "returned", seat, card });
       } else (dest === "discard" ? disc : zone).push(card);
     }
     for (const [target, type, moved] of [
@@ -70,7 +68,7 @@ export abstract class ZoneMutation extends MutationCore {
     ] as const) {
       if (!moved.length) continue;
       p[target].push(...moved);
-      s.events.push({
+      this.emit({
         type,
         seat,
         cards: moved,
@@ -80,7 +78,7 @@ export abstract class ZoneMutation extends MutationCore {
   }
 
   reveal(cards: CardInstanceId[]) {
-    if (cards.length) this.s.events.push({ type: "cardsRevealed", seat: this.effectSeat, cards });
+    if (cards.length) this.emit({ type: "cardsRevealed", seat: this.effectSeat, cards });
   }
 
   take(
@@ -155,7 +153,7 @@ export abstract class ZoneMutation extends MutationCore {
       throw Error("invalid deck top order");
     p.deck.splice(0, order.length, ...order.map((i) => cards[i]!));
     p.deckEpoch++;
-    this.s.events.push({ type: "deckTopReordered", seat });
+    this.emit({ type: "deckTopReordered", seat });
   }
 
   takeRemainingTop(count: number) {
@@ -184,8 +182,7 @@ export abstract class ZoneMutation extends MutationCore {
       return cards.length || Number(p.deck.length > 0);
     }
     if (!cards.length) return 0;
-    s.random = shuffle(s.random, "shuffle-hand-" + seat, cards.length);
-    const order = s.random.records.at(-1)!.result as number[];
+    const order = this.roll("shuffle-hand-" + seat, cards.length);
     p.deck.push(...order.map((i) => cards[i]!));
     p.epoch++;
     return cards.length;
@@ -198,18 +195,17 @@ export abstract class ZoneMutation extends MutationCore {
     p.deck.push(...cards);
     if (cards.length) {
       p.epoch++;
-      this.s.events.push({ type: "handCardsReturned", seat: this.effectSeat, cards });
+      this.emit({ type: "handCardsReturned", seat: this.effectSeat, cards });
     }
   }
 
   shuffleDeck(seat = this.effectSeat) {
     const s = this.s,
       p = s.players[seat];
-    s.random = shuffle(s.random, "shuffle-" + seat, p.deck.length);
-    p.deck = (s.random.records.at(-1)!.result as number[]).map((i) => p.deck[i]!);
+    p.deck = this.roll("shuffle-" + seat, p.deck.length).map((i) => p.deck[i]!);
     p.epoch++;
     p.deckEpoch++;
-    s.events.push({ type: "deckShuffled", seat });
+    this.emit({ type: "deckShuffled", seat });
   }
 
   putHandCardBottom(seat: SeatId, card: CardInstanceId) {
@@ -218,7 +214,7 @@ export abstract class ZoneMutation extends MutationCore {
     if (index < 0) throw Error("card not in hand");
     p.deck.push(...p.hand.splice(index, 1));
     p.epoch++;
-    this.s.events.push({ type: "handCardBottom", seat });
+    this.emit({ type: "handCardBottom", seat });
   }
 
   swapPrizeWithDeckTop(seat: SeatId, slot: number) {
@@ -229,7 +225,7 @@ export abstract class ZoneMutation extends MutationCore {
       incoming = p.deck[0]!;
     [prize.card, p.deck[0]] = [incoming, old];
     p.deckEpoch++;
-    this.s.events.push({ type: "prizeDeckTopSwapped", seat, slot, old, incoming });
+    this.emit({ type: "prizeDeckTopSwapped", seat, slot, old, incoming });
   }
 
   swapHandDeckTop(card: CardInstanceId) {
@@ -238,7 +234,7 @@ export abstract class ZoneMutation extends MutationCore {
     if (index < 0 || !p.deck.length) throw Error("invalid top exchange");
     [p.deck[0], p.hand[index]] = [card, p.deck[0]!];
     p.epoch++;
-    this.s.events.push({ type: "handDeckTopSwapped", seat: this.effectSeat });
+    this.emit({ type: "handDeckTopSwapped", seat: this.effectSeat });
   }
 
   resolveInspectedHand(cards: CardInstanceId[], bench: boolean) {
@@ -256,7 +252,7 @@ export abstract class ZoneMutation extends MutationCore {
     p.hand = p.hand.filter((id) => !moving.includes(id));
     p.epoch++;
     if (bench) {
-      s.events.push({ type: "handCardsBenched", seat, cards: moving });
+      this.emit({ type: "handCardsBenched", seat, cards: moving });
       // Effect placement is not a play by the hand's owner and must not trigger their on-play abilities.
       for (const id of moving) this.placeOnBench(seat, id);
     } else this.send(moving, undefined, true);
@@ -265,7 +261,7 @@ export abstract class ZoneMutation extends MutationCore {
 
   inspectRivalHand(seat = this.effectSeat) {
     const s = this.s;
-    s.events.push({
+    this.emit({
       type: "cardsInspected",
       seat,
       cards: [...s.players[other(seat)].hand],
@@ -289,8 +285,7 @@ export abstract class ZoneMutation extends MutationCore {
     const s = this.s,
       hand = s.players[other(this.effectSeat)].hand;
     // A face-down position must not identify a known card just put into the hand.
-    s.random = shuffle(s.random, "blind-hand-choice", hand.length);
-    const positions = s.random.records.at(-1)!.result as number[];
+    const positions = this.roll("blind-hand-choice", hand.length);
     const cards = indices.map((i) => hand[positions[i]!]!);
     s.stack.at(-1)!.stepState = single
       ? { kind: "shuffle_opponent_hand_card", inspected: cards[0]! }

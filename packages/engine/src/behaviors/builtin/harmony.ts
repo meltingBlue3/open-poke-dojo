@@ -2,7 +2,7 @@ import { board, definition, ref } from "../../state/board.js";
 import type { Action } from "../../state/model.js";
 import { canAttachEnergy } from "../../modifiers/active.js";
 import type { CardBehavior } from "../types.js";
-export const harmony: CardBehavior = {
+export const harmony = Object.freeze<CardBehavior>({
   id: "harmony",
   legalMainActions(s, seat, { handPlayLocked }) {
     const p = s.players[seat],
@@ -27,4 +27,4 @@ export const harmony: CardBehavior = {
       }
     return actions;
   },
-};
+});

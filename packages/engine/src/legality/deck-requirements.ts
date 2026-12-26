@@ -7,7 +7,7 @@ import {
   type SeatId,
 } from "../domain/content.js";
 import type { EffectNode } from "../resolution/frame.js";
-import type { MatchState } from "../state/model.js";
+import type { Position } from "../state/model.js";
 import { readView } from "../behaviors/view.js";
 import { getCardBehavior } from "../behaviors/registry.js";
 import type { CardInstanceId } from "../domain/identity.js";
@@ -16,14 +16,14 @@ import { queryEffectiveBenchLimit } from "../modifiers/index.js";
 import { entryChoiceAllowed } from "../choices/branch-availability.js";
 import { deckEnergyAvailable } from "../choices/deck-energy.js";
 import {
-  movableBasicEnergy,
-  benchMatches,
-  returnEligible,
-  additionalDiscardChoices,
-  evolutionFromDeckEligible,
-  fieldCards,
-  canEffectAttachEnergy,
   matchesFilter,
+  additionalDiscardChoices,
+  benchMatches,
+  evolutionFromDeckEligible,
+  canEffectAttachEnergy,
+  movableBasicEnergy,
+  returnEligible,
+  fieldCards,
 } from "../choices/filters.js";
 import { boardTraitCount, board, definition, pokemon, remainingPrizes } from "../state/queries.js";
 
@@ -31,7 +31,7 @@ type Trainer = Extract<CardDefinition, { category: "trainer" }>;
 type Sizes = { hand: number; deck: number };
 type Draw = Extract<EffectNode, { kind: "draw_cards" }>;
 
-function drawAvailable(s: MatchState, seat: SeatId, sizes: Sizes, count: Draw["count"]) {
+function drawAvailable(s: Position, seat: SeatId, sizes: Sizes, count: Draw["count"]) {
   if (typeof count === "object" && "untilHand" in count) return sizes.hand < count.untilHand;
   if (typeof count === "object" && "untilOwnTrait" in count)
     return sizes.hand < boardTraitCount(s, seat, count.untilOwnTrait);
@@ -40,7 +40,7 @@ function drawAvailable(s: MatchState, seat: SeatId, sizes: Sizes, count: Draw["c
 
 // Declaration checks use public zone sizes only. An unconditional return preceding
 // a draw changes which sizes that draw must test; an optional return promises nothing.
-export function meetsDeckRequirements(s: MatchState, actor: SeatId, nodes: readonly EffectNode[]) {
+export function meetsDeckRequirements(s: Position, actor: SeatId, nodes: readonly EffectNode[]) {
   const sizes = (seat: SeatId) => ({
     hand: s.players[seat].hand.length,
     deck: s.players[seat].deck.length,
@@ -76,17 +76,19 @@ export function meetsDeckRequirements(s: MatchState, actor: SeatId, nodes: reado
 }
 
 export function behaviorAvailable(
-  s: MatchState,
+  s: Position,
   seat: SeatId,
   n: EffectNode | undefined,
   source?: CardInstanceId,
 ) {
   if (n?.kind !== "behavior") return true;
   const view = readView({ s, params: n.params });
-  return getCardBehavior(n.id).canExecuteEffect?.(view.s, seat, source, view.params) ?? true;
+  return (
+    getCardBehavior(n.id, s.behaviors).canExecuteEffect?.(view.s, seat, source, view.params) ?? true
+  );
 }
 export function canPay(
-  s: MatchState,
+  s: Position,
   seat: SeatId,
   nodes: EffectNode[],
   remaining: number,
@@ -121,7 +123,7 @@ export function canPay(
   });
 }
 export function meetsRequirements(
-  s: MatchState,
+  s: Position,
   seat: SeatId,
   d: Trainer,
   remaining: number,
@@ -160,7 +162,7 @@ export function meetsRequirements(
   }[d.requires];
 }
 
-function trainerMetRequirements(s: MatchState, seat: SeatId, d: Trainer) {
+function trainerMetRequirements(s: Position, seat: SeatId, d: Trainer) {
   const p = s.players[seat],
     opponent = s.players[other(seat)];
   if (d.requiresMoreRemainingPrizes && remainingPrizes(p) <= remainingPrizes(opponent))
@@ -172,7 +174,7 @@ function trainerMetRequirements(s: MatchState, seat: SeatId, d: Trainer) {
   return true;
 }
 function trainerSwitch(
-  s: MatchState,
+  s: Position,
   seat: SeatId,
   n: Extract<EffectNode, { kind: "switch_active" }>,
 ) {
@@ -186,7 +188,7 @@ function trainerSwitch(
   );
 }
 function trainerTargets(
-  s: MatchState,
+  s: Position,
   seat: SeatId,
   n: EffectNode | undefined,
   source?: CardInstanceId,

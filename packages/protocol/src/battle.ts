@@ -1,6 +1,9 @@
 import {
   readMatch,
   type MatchState,
+  type ObserverView as ProjectedView,
+  type CachedObserverViews,
+  type MatchConfig,
   type AdvanceInput,
   type Action,
   type SeatId,
@@ -50,8 +53,6 @@ export {
   PromptSchema,
 } from "./battle-command-schema.js";
 export { ObserverRoleSchema, ObserverViewSchema } from "./battle-view-schema.js";
-
-type ProjectedView = Extract<ReturnType<typeof readMatch>, { actions: Action[] }>;
 
 export const MatchModeSchema = z.enum([
   "online_matchmaking",
@@ -195,8 +196,33 @@ export function buildBattleViewEnvelope(
     (state.config.rules.format && state.config.rules.format !== format)
   )
     throw Error("invalid projection");
-  const view = fromEngineObserverView(projection),
-    { matchId } = state.config;
+  return envelope(state.config.matchId, projection, observerRole, mode, issueToken, format, timers);
+}
+
+// Select a previously projected view only by the authenticated role. The same strict
+// envelope schema also validates hands, prompts and actions against that role.
+export function buildCachedBattleViewEnvelope(
+  cache: CachedObserverViews,
+  config: MatchConfig,
+  observerRole: BattleObserverRole,
+  mode: MatchMode,
+  issueToken: (matchId: string, seat: SeatId, observerVersion: number) => string,
+  format = config.rules.format ?? "standard",
+  timers?: { A: number; B: number },
+) {
+  if (config.rules.format && config.rules.format !== format) throw Error("invalid format");
+  const key = observerRole.role === "player" ? observerRole.seat : observerRole.role;
+  return envelope(config.matchId, cache[key], observerRole, mode, issueToken, format, timers);
+}
+function envelope(
+  matchId: string,
+  view: ProjectedView,
+  observerRole: BattleObserverRole,
+  mode: MatchMode,
+  issueToken: (matchId: string, seat: SeatId, observerVersion: number) => string,
+  format: BattleViewEnvelope["format"],
+  timers?: { A: number; B: number },
+): BattleViewEnvelope {
   return BattleViewEnvelopeSchema.parse({
     matchId,
     mode,

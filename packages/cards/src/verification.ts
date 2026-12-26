@@ -57,7 +57,7 @@ function trainer(
     category: "trainer",
     subtype,
     requires,
-    effect: [...effect, { kind: "dispose_in_use" }],
+    effect,
     ...(pairPlayCount ? { pairPlayCount } : {}),
   });
 }

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { initial, instanceId, Mutation } from "../src/effects/mutate.js";
+import { initial, instanceId, Mutation } from "./mutation-fixture.js";
 import { effectPrompt, validEffectChoice } from "../src/choices/effect.js";
 import { getEffectHandler } from "../src/effects/handlers/registry.js";
 import type { CardDefinition, MatchContentBundle } from "../src/domain/content.js";

@@ -10,7 +10,8 @@ import {
   handRefs,
   queryEffectiveMaxHP,
   queryEffectiveRetreat,
-  registerCardBehavior,
+  createBehaviorSet,
+  type CardBehaviorSet,
   type MatchState,
   type Action,
   type Decision,
@@ -260,23 +261,31 @@ function profile() {
   };
   return readPackage(buildPackage(source, sha256), sha256).profiles.standard!;
 }
-function decide(s: MatchState, seat: SeatId, decision: Decision) {
-  const r = advanceMatch(s, {
-    commandId: "d" + s.commitVersion,
-    actorSeat: seat,
-    expectedPromptGeneration: s.observerPromptSeq[seat],
-    payload: { type: "decision", decision },
-  });
+function decide(set: CardBehaviorSet, s: MatchState, seat: SeatId, decision: Decision) {
+  const r = advanceMatch(
+    s,
+    {
+      commandId: "d" + s.commitVersion,
+      actorSeat: seat,
+      expectedPromptGeneration: s.observerPromptSeq[seat],
+      payload: { type: "decision", decision },
+    },
+    set,
+  );
   expect(r.status).toBe("candidate");
   return r.state;
 }
-function act(s: MatchState, action: Action) {
-  const r = advanceMatch(s, {
-    commandId: "a" + s.commitVersion,
-    actorSeat: s.current,
-    expectedCommitVersion: s.commitVersion,
-    payload: { type: "action", action },
-  });
+function act(set: CardBehaviorSet, s: MatchState, action: Action) {
+  const r = advanceMatch(
+    s,
+    {
+      commandId: "a" + s.commitVersion,
+      actorSeat: s.current,
+      expectedCommitVersion: s.commitVersion,
+      payload: { type: "action", action },
+    },
+    set,
+  );
   expect(r.status, JSON.stringify(r)).toBe("candidate");
   return r.state;
 }
@@ -289,55 +298,56 @@ test("template-built content round-trips and all authored primitives execute in 
   const f = profile();
   let abilityCalls = 0,
     effectCalls = 0;
-  const unregister = registerCardBehavior({
-    id: plugin,
-    extraAttacks() {
-      abilityCalls++;
-      return [];
+  const set = createBehaviorSet([
+    {
+      id: plugin,
+      extraAttacks() {
+        abilityCalls++;
+        return [];
+      },
+      effectExecute({ m, seat, result }, params) {
+        effectCalls++;
+        expect(params).toEqual({ cards: 1 });
+        m.draw(seat, "effect", Number(params!.cards));
+        m.complete(result(1));
+      },
     },
-    effectExecute({ m, seat, result }, params) {
-      effectCalls++;
-      expect(params).toEqual({ cards: 1 });
-      m.draw(seat, "effect", Number(params!.cards));
-      m.complete(result(1));
-    },
-  });
-  try {
-    const deck = (head: number[]) => [...head, ...Array<number>(60 - head.length).fill(6)];
-    const order = Array.from({ length: 60 }, (_, i) => i);
-    let s = createMatch({
+  ]);
+  const deck = (head: number[]) => [...head, ...Array<number>(60 - head.length).fill(6)];
+  const order = Array.from({ length: 60 }, (_, i) => i);
+  let s = createMatch(
+    {
       matchId: "templates",
       rules: { ...f.rules, granular: false },
       content: f.content,
       decks: { A: deck([1, 3, 4, 5]), B: deck([2]) },
       random: { version: "scripted-tape-v1", tape: [true, order, order] },
-    }).state;
-    s = decide(s, "A", { kind: "order", choice: "first" });
-    for (const seat of ["A", "B"] as const)
-      s = decide(s, seat, { kind: "placement", active: handRefs(s, seat)[0]!, bench: [] });
-    expect(queryEffectiveMaxHP(s, s.players.A.active!)).toBe(120);
-    expect(queryEffectiveMaxHP(s, s.players.B.active!)).toBe(100);
-    s = act(s, { kind: "stadium", card: hand(s, 3) });
-    expect(queryEffectiveMaxHP(s, s.players.A.active!)).toBe(150);
-    expect(queryEffectiveMaxHP(s, s.players.B.active!)).toBe(130);
-    expect(queryEffectiveRetreat(s, s.players.A.active!)).toBe(2);
-    s = act(s, { kind: "tool", card: hand(s, 4), target: 0 });
-    expect(queryEffectiveRetreat(s, s.players.A.active!)).toBe(1);
-    s = act(s, { kind: "attach", card: hand(s, 6), target: 0 });
-    const before = s.players.A.hand.length;
-    s = act(s, { kind: "ability", target: 0, slot: "draw" });
-    expect(s.players.A.hand.length).toBe(before + 1);
-    const deckBefore = s.players.A.deck.length;
-    s = act(s, { kind: "trainer", cards: [hand(s, 5)] });
-    expect(s.players.A.deck.length).toBe(deckBefore - 1);
-    expect(effectCalls).toBe(1);
-    s = act(s, { kind: "attack", attack: "hit" });
-    expect(s.events.find((e) => e.type === "damage")).toMatchObject({ trace: { D1: 30, D6: 20 } });
-    expect(s.players.B.active!.damageCounters).toBe(2);
-    expect(abilityCalls).toBeGreaterThan(0);
-  } finally {
-    unregister();
-  }
+    },
+    set,
+  ).state;
+  s = decide(set, s, "A", { kind: "order", choice: "first" });
+  for (const seat of ["A", "B"] as const)
+    s = decide(set, s, seat, { kind: "placement", active: handRefs(s, seat)[0]!, bench: [] });
+  expect(queryEffectiveMaxHP(s, s.players.A.active!)).toBe(120);
+  expect(queryEffectiveMaxHP(s, s.players.B.active!)).toBe(100);
+  s = act(set, s, { kind: "stadium", card: hand(s, 3) });
+  expect(queryEffectiveMaxHP(s, s.players.A.active!)).toBe(150);
+  expect(queryEffectiveMaxHP(s, s.players.B.active!)).toBe(130);
+  expect(queryEffectiveRetreat(s, s.players.A.active!)).toBe(2);
+  s = act(set, s, { kind: "tool", card: hand(s, 4), target: 0 });
+  expect(queryEffectiveRetreat(s, s.players.A.active!)).toBe(1);
+  s = act(set, s, { kind: "attach", card: hand(s, 6), target: 0 });
+  const before = s.players.A.hand.length;
+  s = act(set, s, { kind: "ability", target: 0, slot: "draw" });
+  expect(s.players.A.hand.length).toBe(before + 1);
+  const deckBefore = s.players.A.deck.length;
+  s = act(set, s, { kind: "trainer", cards: [hand(s, 5)] });
+  expect(s.players.A.deck.length).toBe(deckBefore - 1);
+  expect(effectCalls).toBe(1);
+  s = act(set, s, { kind: "attack", attack: "hit" });
+  expect(s.events.find((e) => e.type === "damage")).toMatchObject({ trace: { D1: 30, D6: 20 } });
+  expect(s.players.B.active!.damageCounters).toBe(2);
+  expect(abilityCalls).toBeGreaterThan(0);
 });
 test("template slots, evolved Pokemon and special energy are validated before returning", () => {
   expect(definePokemonCard({ ...simpleMon, stage: "stage1", evolvesFrom: "Basic" })).toMatchObject({

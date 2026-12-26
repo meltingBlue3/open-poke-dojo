@@ -1,3 +1,4 @@
+import { DEFAULT_RULES_BEHAVIORS } from "@open-poke-dojo/rules";
 import { expect } from "vitest";
 import {
   advanceMatch,
@@ -69,21 +70,25 @@ export const evolve = (s: S, n: number, target = 0) =>
   act(s, { kind: "evolve", target, card: ref(s, n) });
 export const answer = (s: S, d: Decision) => step(s, currentPrompt(s).seat, d);
 export const pick = (s: S, index = 0) => answer(s, { kind: "resolve", index });
-export const actions = (s: S) => legalActions(s, s.current);
+export const actions = (s: S) => legalActions(s, s.current, DEFAULT_RULES_BEHAVIORS);
 export const active = (s: S, a: SeatId = "A") => s.players[a].active!;
 export function auto(s: S) {
-  const r = advanceMatch(s, {
-    commandId: "auto" + s.commitVersion,
-    actorSeat: "system",
-    expectedCommitVersion: s.commitVersion,
-    payload: { type: "auto_continue" },
-  });
+  const r = advanceMatch(
+    s,
+    {
+      commandId: "auto" + s.commitVersion,
+      actorSeat: "system",
+      expectedCommitVersion: s.commitVersion,
+      payload: { type: "auto_continue" },
+    },
+    DEFAULT_RULES_BEHAVIORS,
+  );
   expect(r.status).toBe("candidate");
   return r.state;
 }
 export function cold(s: S) {
-  expect(restoreMatch(clone(s), s.config).status).toBe("restored");
-  const r = replayMatch(s.config, s.inputs, s);
+  expect(restoreMatch(clone(s), s.config, DEFAULT_RULES_BEHAVIORS).status).toBe("restored");
+  const r = replayMatch(s.config, s.inputs, s, DEFAULT_RULES_BEHAVIORS);
   if (r.status !== "verified") throw Error(JSON.stringify(r));
   return r.state;
 }

@@ -20,14 +20,17 @@ test("one deterministic Git artifact, check digest and refuse accidental replace
     const bytes = readFileSync(join(cwd, "pkg.json"), "utf8");
     const built = readPackage(Buffer.from(bytes, "utf8"), sha256);
     const frozenSample = readPackage(readFileSync(sample), sha256);
-    expect(built.profiles.standard!.content).toEqual(frozenSample.profiles.standard!.content);
+    expect(built.profiles.standard!.content).toEqual({
+      ...frozenSample.profiles.standard!.content,
+      version: "sample-v3",
+    });
     expect(built.presets).toEqual(frozenSample.presets);
     const pkg = JSON.parse(bytes);
     expect(pkg.schemaVersion).toBe(3);
-    expect(JSON.parse(first.stdout)).toEqual({ version: "sample-1", sha256: pkg.sha256 });
+    expect(JSON.parse(first.stdout)).toEqual({ version: "sample-v3", sha256: pkg.sha256 });
     expect(await runContentCli(cwd, ...args)).toEqual(first);
     expect(await runContentCli(cwd, "check", "--input", "pkg.json")).toEqual(first);
-    writeFileSync(join(cwd, "pkg.json"), bytes.replace("sample-1", "sample-2"));
+    writeFileSync(join(cwd, "pkg.json"), bytes.replace("sample-v3", "sample-2"));
     const check = await runContentCli(cwd, "check", "--input", "pkg.json");
     expect(check.status).toBe(1);
     expect(check.stderr).toContain("PACKAGE_DIGEST_MISMATCH");
@@ -75,7 +78,10 @@ test("builds one file per gameplay card without a second card index", async () =
     expect(result.status, result.stderr).toBe(0);
     const built = readPackage(readFileSync(join(cwd, "pkg.json")), sha256);
     const frozenSample = readPackage(readFileSync(sample), sha256);
-    expect(built.profiles.standard!.content).toEqual(frozenSample.profiles.standard!.content);
+    expect(built.profiles.standard!.content).toEqual({
+      ...frozenSample.profiles.standard!.content,
+      version: "sample-v3",
+    });
     expect(built.presets).toEqual(frozenSample.presets);
     write("release.json", { version, prints });
     expect((await build()).stderr).toContain("prints");

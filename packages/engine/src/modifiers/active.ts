@@ -10,9 +10,9 @@ import type {
   InPlayEntityId,
   EnergyAttributeCode as Energy,
 } from "../domain/identity.js";
-import type { MatchState as S, InPlayEntityRecord as E, AttachmentRecord } from "../state/model.js";
+import type { Position as S, InPlayEntityRecord as E, AttachmentRecord } from "../state/model.js";
 import { board, pokemon, definition, top, remainingPrizes } from "../state/board.js";
-export const MODIFIER_KINDS = [
+export const MODIFIER_KINDS = Object.freeze([
   "damage_out",
   "damage_in",
   "prevent_attack_damage",
@@ -32,9 +32,15 @@ export const MODIFIER_KINDS = [
   "retaliate_counters",
   "extra_prize",
   "zero_prize",
-] as const;
-export const MODIFIER_SCOPES = ["entity", "seat", "global", "active", "bench"] as const;
-export const MODIFIER_DURATIONS = [
+] as const);
+export const MODIFIER_SCOPES = Object.freeze([
+  "entity",
+  "seat",
+  "global",
+  "active",
+  "bench",
+] as const);
+export const MODIFIER_DURATIONS = Object.freeze([
   "while_in_play",
   "while_active",
   "until_end_of_own_turn",
@@ -42,7 +48,7 @@ export const MODIFIER_DURATIONS = [
   "until_end_of_next_turn_of",
   "until_match_end",
   "until_attack_end",
-] as const;
+] as const);
 export interface ActiveModifier {
   id: string;
   sourceEntityId?: InPlayEntityId;

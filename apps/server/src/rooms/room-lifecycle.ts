@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { type MatchRow } from "@open-poke-dojo/database";
-import { canonical, readMatch, type SeatId } from "@open-poke-dojo/engine";
+import { canonical, type SeatId } from "@open-poke-dojo/engine";
 import * as P from "@open-poke-dojo/protocol";
-import { DEFAULT_RULES_BEHAVIORS } from "@open-poke-dojo/rules";
+import type { EngineSession } from "./engine-session.js";
 import { chooseObserverInput, policyFacts, policyStreams } from "@open-poke-dojo/simulator";
 import { fail } from "../sessions/failure.js";
 import { verify } from "./recovery.js";
@@ -26,19 +26,14 @@ export class RoomLifecycle extends RoomRuntime {
       const version = row.commitVersion;
       try {
         if (this.closed || this.rooms.get(row.id) !== r || row.status !== "active") return;
-        const view = readMatch(
-          row.stateSnapshot,
-          { role: "player", seat: "B" },
-          DEFAULT_RULES_BEHAVIORS,
-        );
-        if (!("actions" in view) || (!view.prompt && !view.actions.length))
-          throw Error("No AI input");
+        const view = r.views.B;
+        if (!view.prompt && !view.actions.length) throw Error("No AI input");
         const payload = chooseObserverInput(
           view,
           "B",
           row.aiDifficulty === "beginner" ? "beginner" : "tactical",
           policyStreams(view.observerVersion).B,
-          policyFacts(row.stateSnapshot.config.content),
+          policyFacts(r.context.config.content),
         );
         const reply = await this.submitCommand(row.id, "B", {
           matchId: row.id,
@@ -68,10 +63,12 @@ export class RoomLifecycle extends RoomRuntime {
   }
   async activate(
     row: MatchRow,
+    session: EngineSession,
     events: PublicEvent[],
     summary: P.MatchResultSummary | null = null,
   ) {
     const r: Room = {
+      ...session,
       published: new Map(),
       failures: 0,
       row,
@@ -89,7 +86,7 @@ export class RoomLifecycle extends RoomRuntime {
       row.stateSnapshot.next.group.prompts.length > 1
     ) {
       for (const seat of ["A", "B", null] as const)
-        r.published.set(seat ?? "spectator", canonical(this.envelope(r, seat)));
+        r.published.set(seat ?? "spectator", this.signature(r, this.envelope(r, seat)));
     }
     if (row.status === "active") {
       r.timer = setInterval(() => {
@@ -125,8 +122,11 @@ export class RoomLifecycle extends RoomRuntime {
     )
       fail(409);
     const row = data.match;
+    let session: EngineSession;
     try {
-      row.stateSnapshot = verify(row, data);
+      const restored = verify(row, data);
+      row.stateSnapshot = restored.state;
+      session = restored.session;
     } catch {
       if (writer)
         await this.repo.pauseMatchOnUnresolved({ ...this.guard(row), reason: "invalid_snapshot" });
@@ -140,17 +140,23 @@ export class RoomLifecycle extends RoomRuntime {
         latest.status !== row.status
       )
         fail(409);
-      return this.activate(row, data.presentationEvents, data.result?.summary ?? null);
+      return this.activate(row, session, data.presentationEvents, data.result?.summary ?? null);
     }
-    return this.readOnlyRoom(row, data.presentationEvents, data.result?.summary ?? null);
+    return this.readOnlyRoom(row, session, data.presentationEvents, data.result?.summary ?? null);
   }
-  private readOnlyRoom(row: MatchRow, events: PublicEvent[], summary: P.MatchResultSummary | null) {
+  private readOnlyRoom(
+    row: MatchRow,
+    session: EngineSession,
+    events: PublicEvent[],
+    summary: P.MatchResultSummary | null,
+  ) {
     const tokens = this.readTokens.get(row.id) ?? new Map<string, Token>();
     for (const [token, t] of tokens)
       if (t.commitVersion !== row.commitVersion) tokens.delete(token);
     if (row.status === "active") this.readTokens.set(row.id, tokens);
     else this.readTokens.delete(row.id);
     const r: Room = {
+      ...session,
       row,
       tokens,
       clock: new Clock(row.timers),

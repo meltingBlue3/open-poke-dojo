@@ -1,7 +1,7 @@
 ---
 owner: card-data
 status: active
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-26
 ---
 
 # 内容包 JSON 格式
@@ -35,4 +35,6 @@ last_reviewed: 2026-12-24
 
 ## 产物与顺序
 
-产物只接受 `schemaVersion: 2`；不提供旧读取器。编译器按印刷 ID、定义 ID、赛制内可玩印刷 ID 和绑定的构筑 ID 对无序清单排序。赛制、预组、卡表、槽和效果顺序仍保留。摘要为移除 `sha256` 后整个文档的 SHA-256，包含版本与赛制绑定；采用[规范 UTF-8 JSON](../../packages/cards/src/package/codec.ts)。勿手工格式化产物。
+编译器写出 `schemaVersion: 3`。读取器先核验原始规范字节与摘要，再将 V2 历史包的伤害、静态修正和训练家卡末尾的默认弃置[转换为 V3](../../packages/cards/src/package/legacy-v2.ts)，按现行结构校验并保留原摘要。新定义用 `damageExpr` 和 `staticModifiers`，训练家卡在根结算帧结束时自动离开结算暂存区。未知或不等价的旧指令会被拒绝。
+
+编译器按印刷 ID、定义 ID、赛制内可玩印刷 ID 和绑定的构筑 ID 对无序清单排序。赛制、预组、卡表、槽和效果顺序仍保留。摘要为移除 `sha256` 后整个文档的 SHA-256，包含版本与赛制绑定；采用[规范 UTF-8 JSON](../../packages/cards/src/package/codec.ts)。勿手工格式化产物。

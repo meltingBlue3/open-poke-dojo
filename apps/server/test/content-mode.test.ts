@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { buildPackage } from "@open-poke-dojo/cards";
+import { normalizePackageV2ToV3, buildPackage } from "@open-poke-dojo/cards";
 import { createDatabase, decks, eq, matches } from "@open-poke-dojo/database";
 import { createDojoServer } from "../src/app.js";
 import { packageProvider, verificationProvider } from "../src/content.js";
@@ -132,6 +132,7 @@ test("multi-format package exposes formatMeta, enforces era legality and isolate
   const raw = JSON.parse(
     readFileSync(new URL("../../../content/packages/sample-1.json", import.meta.url), "utf8"),
   );
+  Object.assign(raw, normalizePackageV2ToV3(raw));
   delete raw.schemaVersion;
   delete raw.sha256;
   const standard = raw.formats[0];

@@ -64,11 +64,7 @@ content.definitions[nest.gameplayId] = {
   category: "trainer",
   requires: "deck",
   subtype: "item",
-  effect: [
-    { kind: "search_deck", max: 1, filter: "bench_basic" },
-    { kind: "shuffle_deck" },
-    { kind: "dispose_in_use" },
-  ],
+  effect: [{ kind: "search_deck", max: 1, filter: "bench_basic" }, { kind: "shuffle_deck" }],
 };
 Object.assign(lookup(content, 31029), {
   basic: false,
@@ -137,6 +133,7 @@ const descriptions: Record<number, string> = {
   32007: "从牌库选择至多1张基础宝可梦放到备战区并洗牌。",
   9001: "弃掉手牌，抽7张。",
   9002: "交换自己的战斗宝可梦与备战宝可梦。",
+  9003: "将对手的1只备战宝可梦与战斗宝可梦互换。若进行了互换，将自己的战斗宝可梦与备战宝可梦互换。",
   31031: "将对手的1只备战宝可梦换到战斗场。",
   30008: "从基础直接进化至对应的2阶。",
   30021: "最大HP增加50。",

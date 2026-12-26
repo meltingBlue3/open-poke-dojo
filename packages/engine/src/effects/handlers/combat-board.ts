@@ -13,7 +13,7 @@ function executeAttachDiscard(
   m.complete(result(m.attachmentEffect(n)));
 }
 
-export const combatBoardHandlers = [
+export const combatBoardHandlers = Object.freeze([
   defineHandler("discard_all_self_energy", {
     execute({ m, s, seat, result }) {
       const p = s.players[seat];
@@ -207,4 +207,4 @@ export const combatBoardHandlers = [
     },
   }),
   completeHandler("heal_team", ({ m }) => m.healTeam()),
-] as const;
+] as const);

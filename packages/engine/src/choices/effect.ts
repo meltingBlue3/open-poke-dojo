@@ -2,12 +2,12 @@ import { other, type SeatId } from "../domain/content.js";
 import { board, basics } from "../state/queries.js";
 import { executingAttack, copyableAttacks, damageTargets, options } from "../modifiers/rules.js";
 import { targetPrompt } from "./target.js";
-import type { MatchState, PlayerPrompt, Decision } from "../state/model.js";
+import type { Position, PlayerPrompt, Decision } from "../state/model.js";
 import { fitsCardSelection } from "./selection.js";
 import { getEffectHandler } from "../effects/handlers/registry.js";
 export { targetPrompt } from "./target.js";
 export { owner } from "../effects/handlers/shared.js";
-export function effectPrompt(s: MatchState, issuing = false): PlayerPrompt | null {
+export function effectPrompt(s: Position, issuing = false): PlayerPrompt | null {
   const f = s.stack.at(-1)!,
     n = f.nodes[f.stepIndex]!,
     seat = f.controller;
@@ -57,7 +57,7 @@ export function validEffectChoice(p: PlayerPrompt, d: Decision) {
   }
 }
 
-export function promptFor(s: MatchState, seat: SeatId, kind: Decision["kind"]): PlayerPrompt {
+export function promptFor(s: Position, seat: SeatId, kind: Decision["kind"]): PlayerPrompt {
   const p = s.players[seat],
     base = { seat, kind, generation: s.observerPromptSeq[seat], max: 1 };
   switch (kind) {
@@ -147,7 +147,7 @@ export function allowed(p: PlayerPrompt, d: Decision) {
 }
 
 function resolutionPrompt(
-  s: MatchState,
+  s: Position,
   base: Pick<PlayerPrompt, "seat" | "kind" | "generation" | "max">,
 ): PlayerPrompt {
   const { seat, kind } = base;

@@ -5,7 +5,6 @@ import {
   validCosts,
   unresolvedCombination,
   createMatch,
-  currentBehaviorSet,
   findBehaviorResolutionErrors,
   type CardBehaviorSet,
   type CardDefinition,
@@ -310,7 +309,7 @@ export function auditContentBundle(
   catalog: Record<number, CardCatalogEntry>,
   decks: PresetDeck[],
   rules: MatchRuleset,
-  behaviors: CardBehaviorSet = currentBehaviorSet(DEFAULT_RULES_BEHAVIORS),
+  behaviors: CardBehaviorSet = DEFAULT_RULES_BEHAVIORS,
 ) {
   const errors = findBehaviorResolutionErrors(content, undefined, behaviors);
   auditDefinitions(content, errors);

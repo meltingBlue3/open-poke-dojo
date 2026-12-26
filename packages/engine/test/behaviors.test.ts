@@ -6,7 +6,6 @@ import {
   canonical,
   collectDefinitionBehaviors,
   createBehaviorSet,
-  currentBehaviorSet,
   findBehaviorResolutionErrors,
   attacks,
   canBehaviorAttackAgain,
@@ -25,10 +24,8 @@ import {
   perfectionAttacks,
   queryEffectiveAbilities,
   readMatch,
-  registerCardBehavior,
   replayMatch,
   restoreMatch,
-  withBehaviorSet,
   rewritten,
   type AbilitySlotDefinition,
   type Action,
@@ -183,7 +180,15 @@ function withBuiltinBoard() {
   s.stadium = { card: stadium, owner: "A", enteredAtCommit: s.commitVersion };
   const energy = p.hand.findIndex((card) => s.instances[card]!.printId === 4);
   p.discard.push(...p.hand.splice(energy, 1));
-  s.progress.strike = { turn: s.turn, user: p.active!.id, count: 1, granted: false };
+  s.progress.strike = {
+    turn: s.turn,
+    user: p.active!.id,
+    count: 1,
+    granted: false,
+    attack: "test",
+    lethal: [],
+    retaliationCounters: 0,
+  };
   return s;
 }
 
@@ -200,16 +205,9 @@ it("registers the five builtins and deduplicates legacy and declared IDs", () =>
       slot("c", { rule: "gas" }),
     ]),
   ).toEqual(["embrace", "festival", "perfection"]);
-  expect(() => registerCardBehavior({ id: "embrace" })).toThrow(/duplicate/);
-  const first = registerCardBehavior({ id: "ephemeral" });
-  first();
-  const second = registerCardBehavior({ id: "ephemeral" });
-  try {
-    first();
-    expect(getCardBehavior("ephemeral").id).toBe("ephemeral");
-  } finally {
-    second();
-  }
+  expect(() => createBehaviorSet([{ id: "embrace" }])).toThrow(/duplicate/);
+  const local = createBehaviorSet([{ id: "ephemeral" }]);
+  expect(getCardBehavior("ephemeral", local).id).toBe("ephemeral");
   expect(() => getCardBehavior("ephemeral")).toThrow(/unregistered/);
 });
 function checkBuiltins(s: MatchState, enabled: boolean) {
@@ -315,75 +313,61 @@ function playItem(s: MatchState, behaviors?: CardBehaviorSet) {
   return act(s, { kind: "trainer", cards: [handRefs(s, "A")[i]!] }, behaviors);
 }
 
-it("runs a new plugin through createMatch/advanceMatch, private prompts, JSON restoration and cleanup", () => {
-  const unregister = registerCardBehavior(example);
-  try {
-    const paused = playItem(opening()),
-      f = paused.stack.at(-1)!;
-    expect(f.stepState).toEqual({ kind: "behavior", id: example.id, data: { pending: 2 } });
-    const view = (seat: SeatId) => readMatch(paused, { role: "player", seat });
-    expect(view("B")).toMatchObject({
-      prompt: { kind: "choose_option", seat: "B" },
-      promptMeta: { energyPrint: 4 },
-    });
-    expect(view("A")).toMatchObject({ promptMeta: null });
-    const resume = (s: MatchState) => answer(s, "B", { kind: "choose_option", option: 1 });
-    const final = resume(paused);
-    expect(resume(clone(paused))).toEqual(final);
-    expect(final.next.type).toBe("action");
-    expect(final.stack).toHaveLength(0);
-    expect(final.players.A.hand.length).toBe(paused.players.A.hand.length + 1);
-    for (const data of [
-      { pending: 3 },
-      { pending: 2, extra: undefined },
-      { pending: NaN },
-      { pending: () => 1 },
-    ]) {
-      const dirty = clone(paused);
-      dirty.stack.at(-1)!.stepState = { kind: "behavior", id: example.id, data };
-      expect(validateStepState(dirty, dirty.stack.at(-1)!)).toBe(false);
-      expect(() => resume(dirty)).toThrow(/invalid behavior step state/);
-    }
-    const wrong = clone(paused);
-    wrong.stack.at(-1)!.stepState = { kind: "behavior", id: "different", data: { pending: 2 } };
-    expect(() => resume(wrong)).toThrow(/invalid behavior step state/);
-  } finally {
-    unregister();
+it("runs a new plugin through createMatch/advanceMatch, private prompts, JSON restoration and explicit injection", () => {
+  const set = createBehaviorSet([example]);
+  const paused = playItem(opening(example.id, set), set),
+    f = paused.stack.at(-1)!;
+  expect(f.stepState).toEqual({ kind: "behavior", id: example.id, data: { pending: 2 } });
+  const view = (seat: SeatId) => readMatch(paused, { role: "player", seat }, set);
+  expect(view("B")).toMatchObject({
+    prompt: { kind: "choose_option", seat: "B" },
+    promptMeta: { energyPrint: 4 },
+  });
+  expect(view("A")).toMatchObject({ promptMeta: null });
+  const resume = (s: MatchState) => answer(s, "B", { kind: "choose_option", option: 1 }, set);
+  const final = resume(paused);
+  expect(resume(clone(paused))).toEqual(final);
+  expect(final.next.type).toBe("action");
+  expect(final.stack).toHaveLength(0);
+  expect(final.players.A.hand.length).toBe(paused.players.A.hand.length + 1);
+  for (const data of [
+    { pending: 3 },
+    { pending: 2, extra: undefined },
+    { pending: NaN },
+    { pending: () => 1 },
+  ]) {
+    const dirty = clone(paused);
+    dirty.stack.at(-1)!.stepState = { kind: "behavior", id: example.id, data };
+    expect(validateStepState({ ...dirty, behaviors: set }, dirty.stack.at(-1)!)).toBe(false);
+    expect(() => resume(dirty)).toThrow(/invalid behavior step state/);
   }
+  const wrong = clone(paused);
+  wrong.stack.at(-1)!.stepState = { kind: "behavior", id: "different", data: { pending: 2 } };
+  expect(() => resume(wrong)).toThrow(/invalid behavior step state/);
   expect(() => getCardBehavior(example.id)).toThrow(/unregistered/);
 });
 it("rejects missing plugins, missing executors and state without a validator", () => {
   expect(() => createMatch(config("missing"))).toThrow(/unregistered card behavior/);
-  const stop = registerCardBehavior({ id: "incomplete" });
-  try {
-    expect(() => createMatch(config("incomplete"))).toThrow(/missing effectExecute/);
-  } finally {
-    stop();
-  }
+  const incomplete = createBehaviorSet([{ id: "incomplete" }]);
+  expect(() => createMatch(config("incomplete"), incomplete)).toThrow(/missing effectExecute/);
   const unchecked: CardBehavior = { ...example, id: "unchecked" };
   delete unchecked.effectValidateStepState;
-  const noValidator = registerCardBehavior(unchecked);
-  try {
-    expect(() => playItem(opening("unchecked"))).toThrow();
-  } finally {
-    noValidator();
-  }
+  const set = createBehaviorSet([unchecked]);
+  expect(() => playItem(opening("unchecked", set), set)).toThrow();
 });
 it("rejects non-JSON writes at the L0 boundary and expires mutation capabilities after execution", () => {
   let captured: BehaviorMutation | undefined;
-  const stop = registerCardBehavior({
-    id: "bad-write",
-    effectExecute({ m }) {
-      captured = m;
-      m.setStepState({ pending: NaN });
+  const set = createBehaviorSet([
+    {
+      id: "bad-write",
+      effectExecute({ m }) {
+        captured = m;
+        m.setStepState({ pending: NaN });
+      },
     },
-  });
-  try {
-    expect(() => playItem(opening("bad-write"))).toThrow(/invalid behavior step state/);
-    expect(() => captured!.draw("A", "effect", 1)).toThrow(/expired/);
-  } finally {
-    stop();
-  }
+  ]);
+  expect(() => playItem(opening("bad-write", set), set)).toThrow(/invalid behavior step state/);
+  expect(() => captured!.draw("A", "effect", 1)).toThrow(/expired/);
 });
 it("accepts only lossless plain JSON within its depth limit", () => {
   const shared = { value: 1 };
@@ -442,38 +426,25 @@ it("orders frozen snapshots independently of registration and keeps nested scope
     createBehaviorSet([{ id: "same" }, { id: "same" }], { includeBuiltins: false }),
   ).toThrow(/duplicate/);
   const isolated = createBehaviorSet([z], { includeBuiltins: false });
-  const before = currentBehaviorSet();
-  withBehaviorSet(reversed, () => {
-    expect(listCardBehaviors().map((b) => b.id)).toEqual([...forward.keys()]);
-    expect(() =>
-      withBehaviorSet(isolated, () => {
-        expect(listCardBehaviors().map((b) => b.id)).toEqual(["Z"]);
-        throw Error("nested");
-      }),
-    ).toThrow("nested");
-    expect(currentBehaviorSet()).toBe(reversed);
-  });
-  expect(currentBehaviorSet()).toBe(before);
-  const first = [registerCardBehavior(z), registerCardBehavior(early)];
-  const order = listCardBehaviors().map((b) => b.id);
-  first.forEach((stop) => stop());
-  const second = [registerCardBehavior(early), registerCardBehavior(z)];
-  try {
-    expect(listCardBehaviors().map((b) => b.id)).toEqual(order);
-  } finally {
-    second.forEach((stop) => stop());
-  }
+  expect(listCardBehaviors(reversed).map((b) => b.id)).toEqual([...forward.keys()]);
+  expect(listCardBehaviors(isolated).map((b) => b.id)).toEqual(["Z"]);
+  expect(listCardBehaviors()).toHaveLength(5);
 });
 
 it("explicit behavior sets follow synchronous match entry points without entering snapshots or defaults", () => {
   const set = createBehaviorSet([example]);
-  const global = currentBehaviorSet();
   const paused = playItem(opening(example.id, set), set);
-  expect(currentBehaviorSet()).toBe(global);
   expect(() => getCardBehavior(example.id)).toThrow(/unregistered/);
   expect(readMatch(paused, { role: "player", seat: "B" }, set)).toMatchObject({
     promptMeta: { energyPrint: 4 },
   });
+  const alternate = createBehaviorSet([
+    { ...example, effectProjectPromptMeta: () => ({ kind: "energy", energyPrint: 7 }) },
+  ]);
+  const role = { role: "player" as const, seat: "B" as const };
+  expect(readMatch(paused, role, alternate)).toMatchObject({ promptMeta: { energyPrint: 7 } });
+  expect(() => readMatch(paused, role)).toThrow(/unregistered/);
+  expect(readMatch(paused, role, set)).toMatchObject({ promptMeta: { energyPrint: 4 } });
   const final = answer(paused, "B", { kind: "choose_option", option: 1 }, set);
   const json = JSON.parse(JSON.stringify(final)) as MatchState;
   expect(isSerializableJson(final)).toBe(true);
@@ -483,7 +454,6 @@ it("explicit behavior sets follow synchronous match entry points without enterin
     state: final,
   });
   expect(restoreMatch(json, config(), set)).toEqual({ status: "restored", state: final });
-  expect(currentBehaviorSet()).toBe(global);
   expect(() => createMatch(config())).toThrow(/unregistered/);
 });
 

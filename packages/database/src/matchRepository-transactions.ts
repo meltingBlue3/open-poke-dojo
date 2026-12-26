@@ -122,7 +122,7 @@ export async function commitMatchTransition(
       })
       .where(scopedGuard(p));
     if (!updatedOne(updated)) return { outcome: "version_conflict" } as const;
-    if (toVersion !== fromVersion + 1 || stateSnapshot.config.matchId !== matchId)
+    if (toVersion !== fromVersion + 1 || stateSnapshot.matchId !== matchId)
       throw Error("Invalid transition");
     await tx.insert(matchCommands).values({
       matchId,
@@ -157,6 +157,11 @@ export async function commitTerminalOverride(
   },
 ) {
   return db.transaction(async (tx) => {
+    if (
+      p.stateSnapshot.matchId !== p.matchId ||
+      p.stateSnapshot.commitVersion !== p.expectedCommitVersion + 1
+    )
+      throw Error("Invalid terminal transition");
     const changed = await tx
       .update(matches)
       .set({

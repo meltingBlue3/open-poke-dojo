@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { buildPackage } from "@open-poke-dojo/cards";
+import { normalizePackageV2ToV3, buildPackage } from "@open-poke-dojo/cards";
 import { packageProvider } from "../src/content.js";
 export function sample(version = "sample-1", replace = false, block = false) {
   const data = JSON.parse(
     readFileSync(new URL("../../../content/packages/sample-1.json", import.meta.url), "utf8"),
   );
+  Object.assign(data, normalizePackageV2ToV3(data));
   delete data.schemaVersion;
   delete data.sha256;
   data.version = version;

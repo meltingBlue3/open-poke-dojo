@@ -1,16 +1,16 @@
 import { BoardMutation, newEntity } from "./board.js";
 import type { CardInstanceId, EnergyAttributeCode, AttachmentId } from "../../domain/identity.js";
-import { clone, type InPlayEntityRecord, type Action } from "../../state/model.js";
+import { clone, type InPlayEntityRecord, type DynamicAction } from "../../state/model.js";
 import type { EffectNode } from "../../resolution/frame.js";
 import { definition, board, handRefs, top, pokemon } from "../../state/queries.js";
 import { movableBasicEnergy } from "../../choices/filters.js";
 import type { Trigger } from "../../triggers/queue.js";
 import {
-  effectiveTools,
-  queryEffectiveAbilities,
-  canAttachEnergy,
-  live,
   suppressed,
+  live,
+  effectiveTools,
+  canAttachEnergy,
+  queryEffectiveAbilities,
 } from "../../modifiers/index.js";
 
 function hpBonusFilter(d: ReturnType<typeof definition>) {
@@ -32,12 +32,14 @@ export abstract class AttachmentMutation extends BoardMutation {
     p.epoch++;
     p.attached = true;
     this.bind(card, e, "hand");
-    s.events.push({ type: "attach", seat, card });
+    this.emit({ type: "attach", seat, card });
   }
 
   bind(card: CardInstanceId, e: InPlayEntityRecord, originZone: Trigger["originZone"]) {
     const s = this.s,
       d = definition(s, card);
+    // Reattachment cancels the original discard response, even if the card leaves again.
+    s.progress.delayed = s.progress.delayed.filter((item) => item.card !== card);
     const { damageOutAttribute: pokemonType, damageOutActiveOnly: opponentActiveOnly } =
       d.energyProfile ?? {};
     e.attachments.push({
@@ -90,12 +92,12 @@ export abstract class AttachmentMutation extends BoardMutation {
     const a = e.attachments[i];
     if (!a) return;
     const s = this.s,
-      event = s.events.length;
+      event = s.eventCursor;
     if (destination === "deck_top") {
       const seat = s.instances[a.card]!.owner;
       s.players[seat].deck.unshift(a.card);
       s.players[seat].deckEpoch++;
-      s.events.push({ type: "attachmentDeckTop", seat, card: a.card });
+      this.emit({ type: "attachmentDeckTop", seat, card: a.card });
     } else {
       const qualifies =
         ["A3", "A4", "A5"].includes(s.window) &&
@@ -105,7 +107,7 @@ export abstract class AttachmentMutation extends BoardMutation {
       this.send([a.card], e, false, lost);
       if (qualifies && s.players[s.current].discard.includes(a.card)) {
         s.progress.delayed.push({ card: a.card, host: e.id, old: a.id, event });
-        s.events.push({ type: "boomerang", card: a.card, event });
+        this.emit({ type: "boomerang", card: a.card, event });
       }
     }
     e.attachments.splice(i, 1);
@@ -140,8 +142,8 @@ export abstract class AttachmentMutation extends BoardMutation {
     p.epoch++;
     p.attached = true;
     if (cards.length > 1) {
-      s.events.push({ type: "attach", seat: this.effectSeat, card: cards[0]! });
-      s.events.push({
+      this.emit({ type: "attach", seat: this.effectSeat, card: cards[0]! });
+      this.emit({
         type: "attachBatch",
         seat: this.effectSeat,
         target: host.id,
@@ -149,8 +151,7 @@ export abstract class AttachmentMutation extends BoardMutation {
       });
     }
     for (const card of cards) this.bind(card, host, "hand");
-    if (cards.length === 1)
-      s.events.push({ type: "attach", seat: this.effectSeat, card: cards[0]! });
+    if (cards.length === 1) this.emit({ type: "attach", seat: this.effectSeat, card: cards[0]! });
     if (!suppressed(s, host)) {
       const effects = cards.flatMap((card) => {
         const spec = definition(s, card).energyProfile?.onHandAttach;
@@ -192,7 +193,7 @@ export abstract class AttachmentMutation extends BoardMutation {
     p[zone].splice(pos, 1);
     if (zone === "hand") {
       p.epoch++;
-      s.events.push({ type: "handPlayed", seat: this.effectSeat, card });
+      this.emit({ type: "handPlayed", seat: this.effectSeat, card });
     } else if (zone === "discard")
       s.progress.delayed = s.progress.delayed.filter((x) => x.card !== card);
     this.bind(card, host, zone);
@@ -279,7 +280,7 @@ export abstract class AttachmentMutation extends BoardMutation {
     const s = this.s,
       seat = s.current;
     s.players[seat][powerKind === "gx" ? "gxUsed" : "vstarUsed"] = true;
-    s.events.push({
+    this.emit({
       type: "power",
       seat,
       powerKind,
@@ -289,22 +290,7 @@ export abstract class AttachmentMutation extends BoardMutation {
     });
   }
 
-  dynamic(
-    a: Extract<
-      Action,
-      {
-        kind:
-          | "assemble"
-          | "evolve"
-          | "tool"
-          | "role"
-          | "ability"
-          | "stadium"
-          | "use_stadium"
-          | "discard_self";
-      }
-    >,
-  ) {
+  dynamic(a: DynamicAction) {
     const s = this.s,
       seat = s.current,
       p = s.players[seat];
@@ -331,7 +317,7 @@ export abstract class AttachmentMutation extends BoardMutation {
     const play = (id: CardInstanceId) => {
       p.hand.splice(p.hand.indexOf(id), 1);
       p.epoch++;
-      s.events.push({ type: "handPlayed", seat, card: id });
+      this.emit({ type: "handPlayed", seat, card: id });
     };
     if (a.kind === "evolve" && a.candy) {
       const item = p.hand[refs.indexOf(a.candy)]!;
@@ -371,7 +357,7 @@ export abstract class AttachmentMutation extends BoardMutation {
     this.evolve(e, card, "hand");
   }
 
-  private useAbility(a: Extract<Action, { kind: "ability" }>) {
+  private useAbility(a: Extract<DynamicAction, { kind: "ability" }>) {
     const s = this.s,
       p = s.players[s.current];
     const e = board(p)[a.target]!,

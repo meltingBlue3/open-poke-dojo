@@ -7,7 +7,7 @@ import {
   type AttackSlotDefinition,
 } from "../domain/content.js";
 import type { CardInstanceId } from "../domain/identity.js";
-import type { AttachmentRecord, MatchState as S, InPlayEntityRecord as E } from "../state/model.js";
+import type { AttachmentRecord, Position as S, InPlayEntityRecord as E } from "../state/model.js";
 import { collectBehaviorExtraAttacks } from "../behaviors/registry.js";
 import { pokemon, definition } from "../state/board.js";
 import { ownerOf, values, effectiveTools, toolsSuppressed, protectsFromAbility } from "./active.js";

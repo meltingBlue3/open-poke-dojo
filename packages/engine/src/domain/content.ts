@@ -3,8 +3,8 @@ import type {
   ABILITY_RULES,
   ABILITY_MECHANICS,
   STADIUM_RULES,
-  TRAINER_REQUIREMENTS,
   POKEMON_STAGES,
+  TRAINER_REQUIREMENTS,
 } from "./constants.js";
 import type { ConditionSpec } from "../conditions/index.js";
 import { costFree, validCosts } from "./costs.js";
@@ -13,17 +13,18 @@ import type { StaticModifierSpec } from "../modifiers/static.js";
 import type { ValueExpr } from "./expr.js";
 import type { EffectNode, Protections } from "../resolution/frame.js";
 import type {
-  CardDefinitionId,
-  GameplayCardId,
   CardPrintId,
+  GameplayCardId,
+  EnergyAttributeCode,
   AbilitySlotId,
-  EnergyAttributeCode as Energy,
+  CardDefinitionId,
 } from "./identity.js";
-export const seats = ["A", "B"] as const;
+export const seats = Object.freeze(["A", "B"] as const);
 export type SeatId = (typeof seats)[number];
 export const other = (s: SeatId): SeatId => (s === "A" ? "B" : "A");
-export type ObserverRole =
-  { role: "player"; seat: SeatId } | { role: "spectator" | "public_replay" | "verifier" };
+export type ProjectedRole =
+  { role: "player"; seat: SeatId } | { role: "spectator" | "public_replay" };
+export type ObserverRole = ProjectedRole | { role: "verifier" };
 export type ZoneName =
   | "hand"
   | "deck"
@@ -53,7 +54,7 @@ export interface AbilitySlotDefinition {
   activation?: {
     trigger: "manual" | "hand_to_bench" | "hand_evolution";
     position?: "active" | "bench";
-    requiresEnergy?: Energy;
+    requiresEnergy?: EnergyAttributeCode;
     afterOpponentKnockout?: boolean;
     endTurn?: boolean;
     effect: EffectNode[];
@@ -68,11 +69,11 @@ export interface AbilitySlotDefinition {
 export interface AttackSlotDefinition {
   prizeOrEnergyDamage?: {
     kind: "reveal_prize" | "discard_hand_energy" | "lost_board_energy";
-    attribute: Energy;
+    attribute: EnergyAttributeCode;
     per: number;
   };
-  altCostIfOpponentTrait?: { trait: RuleTag; cost: Energy[] };
-  alternateCost?: { when: "moved_to_active_this_turn"; cost: Energy[] };
+  altCostIfOpponentTrait?: { trait: RuleTag; cost: EnergyAttributeCode[] };
+  alternateCost?: { when: "moved_to_active_this_turn"; cost: EnergyAttributeCode[] };
   coinDamage?: { count: number | ValueExpr; per: number };
   /** Damage adds per adopted Heads before the first Tails (no fixed count). */
   coinDamageUntilTails?: { per: number };
@@ -85,7 +86,7 @@ export interface AttackSlotDefinition {
   /** Apply benchDamage to every matching opponent Benched entity without selecting targets. */
   benchDamageAll?: boolean;
   extraEnergyBenchDamage?: {
-    cost: Energy[];
+    cost: EnergyAttributeCode[];
     damage: number;
     targetCount?: number;
     traits?: RuleTag[];
@@ -116,10 +117,14 @@ export interface AttackSlotDefinition {
 
   externalCheck?: boolean;
   a5Effect?: EffectNode[];
-  extraEnergyEffect?: { cost: Energy[]; effect: EffectNode[]; replace?: boolean };
+  extraEnergyEffect?: {
+    cost: EnergyAttributeCode[];
+    effect: EffectNode[];
+    replace?: boolean;
+  };
   id: string;
   name: string;
-  cost: Energy[];
+  cost: EnergyAttributeCode[];
   damage: number;
 }
 export type CardDefinition = GameplayCard & {
@@ -133,16 +138,16 @@ export type CardDefinition = GameplayCard & {
   cannotRetreat?: boolean;
   prizes?: number;
   energyProfile?: {
-    units: Energy[][];
-    override?: { when: "other_special_energy" | "stage2"; units: Energy[][] };
+    units: EnergyAttributeCode[][];
+    override?: { when: "other_special_energy" | "stage2"; units: EnergyAttributeCode[][] };
     text?: "jet" | "recycle" | "reversal" | "turbo" | "capture" | "aurora" | "gift";
     hostTrait?: RuleTag;
     protectAbilities?: boolean;
-    hpBonusAttribute?: Energy;
-    damageOutAttribute?: Energy;
+    hpBonusAttribute?: EnergyAttributeCode;
+    damageOutAttribute?: EnergyAttributeCode;
     damageOutActiveOnly?: boolean;
-    onHandAttach?: { hostAttribute?: Energy; effect: EffectNode[] };
-    onActiveAttackDamageAttribute?: Energy;
+    onHandAttach?: { hostAttribute?: EnergyAttributeCode; effect: EffectNode[] };
+    onActiveAttackDamageAttribute?: EnergyAttributeCode;
   };
   asAttachment?: "special_energy" | "pokemon_tool";
   hostName?: string;
@@ -181,9 +186,9 @@ export type CardDefinition = GameplayCard & {
         vunionGroup?: string;
         vunionPart?: 1 | 2 | 3 | 4;
         hp: number;
-        attribute: Energy;
-        weakness: { attribute: Energy; factor: number } | null;
-        resistance: { attribute: Energy; amount: number } | null;
+        attribute: EnergyAttributeCode;
+        weakness: { attribute: EnergyAttributeCode; factor: number } | null;
+        resistance: { attribute: EnergyAttributeCode; amount: number } | null;
         retreat: number;
         attacks: AttackSlotDefinition[];
         abilities: AbilitySlotDefinition[];
@@ -200,7 +205,7 @@ export type CardDefinition = GameplayCard & {
         effect: EffectNode[];
         requires: (typeof TRAINER_REQUIREMENTS)[number];
       }
-    | { category: "energy"; basic: boolean; provides?: Energy[] }
+    | { category: "energy"; basic: boolean; provides?: EnergyAttributeCode[] }
   );
 export interface MatchRuleset {
   /** Rules for the opening player’s first turn, independent of card-specific exceptions. */
@@ -241,11 +246,11 @@ export function attackSlots(d: Extract<CardDefinition, { category: "pokemon" }>)
   if (ids.some((id) => !id) || new Set(ids).size !== ids.length) return null;
   return new Map(d.attacks.map((a) => [a.id, a]));
 }
-const incompatibleActivation = [
+const incompatibleActivation = Object.freeze([
   "knockoutCounters",
   "mechanic",
   "rule",
-] as const satisfies readonly (keyof AbilitySlotDefinition)[];
+] as const) satisfies readonly (keyof AbilitySlotDefinition)[];
 function hasPassiveAbility(a: AbilitySlotDefinition) {
   return (
     a.behavior !== undefined ||
@@ -278,7 +283,7 @@ export function validActivation(ability: AbilitySlotDefinition) {
     !spec.afterOpponentKnockout
   );
 }
-const ruleBoxTags: ReadonlySet<RuleTag> = new Set([
+const ruleBoxTags: readonly RuleTag[] = Object.freeze([
   "ex",
   "V",
   "VSTAR",
@@ -291,7 +296,7 @@ const ruleBoxTags: ReadonlySet<RuleTag> = new Set([
   "tera",
 ]);
 export const hasRuleBox = (d: CardDefinition) =>
-  !!(d.hasRuleBox || d.ruleTags?.some((t) => ruleBoxTags.has(t)));
+  !!(d.hasRuleBox || d.ruleTags?.some((t) => ruleBoxTags.includes(t)));
 export const isBasic = (d: CardDefinition) =>
   d.category === "pokemon" && d.basic && (!d.stage || d.stage === "basic");
 export const canBenchBasic = (d: CardDefinition) =>

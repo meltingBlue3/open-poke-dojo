@@ -257,7 +257,10 @@ it("returns every evolution layer, discards attachments, and promotes only at th
   expect(s.staging).toEqual([]);
   expect(currentPrompt(s)).toMatchObject({ kind: "promote", seat: "A" });
   const end = cold(answer(s, { kind: "promote", bench: 0 }));
-  expect(end.players.A.active).toEqual(evolved.players.A.bench[0]);
+  expect(end.players.A.active).toEqual({
+    ...evolved.players.A.bench[0],
+    movedToActiveTurn: s.turn,
+  });
   expect(end.window).toBe("M");
   expect(end.events.some((e) => e.type === "prize" || e.type === "knockout")).toBe(false);
 });

@@ -1,13 +1,14 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { buildPackage, readPackage, canonicalBytes } from "../src/index.js";
+import { normalizePackageV2ToV3, buildPackage, readPackage, canonicalBytes } from "../src/index.js";
 import { parseDeckList } from "../src/client.js";
 
 const source = () => {
   const data = JSON.parse(
     readFileSync(new URL("../../../content/packages/sample-1.json", import.meta.url), "utf8"),
   );
+  Object.assign(data, normalizePackageV2ToV3(data));
   delete data.schemaVersion;
   delete data.sha256;
   return data;

@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from "node:crypto";
-import { createMatch, splitMixSeed } from "@open-poke-dojo/engine";
+import { openMatch, splitMixSeed } from "@open-poke-dojo/engine";
 import { expandDeck } from "@open-poke-dojo/cards";
 import { materialize, DEFAULT_RULES_BEHAVIORS } from "@open-poke-dojo/rules";
 import type * as P from "@open-poke-dojo/protocol";
@@ -7,6 +7,7 @@ import type { Difficulty } from "@open-poke-dojo/simulator";
 import { digest, requireProfile } from "../content.js";
 import type { Identity } from "../sessions/auth.js";
 import { fail } from "../sessions/failure.js";
+import { sessionFrom } from "./engine-session.js";
 import { publicEvents } from "./summary.js";
 import { openingChecksum } from "./recovery.js";
 import type { RoomLifecycle } from "./room-lifecycle.js";
@@ -101,14 +102,14 @@ export async function startRoom(
       seed: splitMixSeed(op.seed ?? runtime.options.nextMatchSeed?.() ?? randomInt(2 ** 32)),
     },
   };
-  const opening = createMatch(config, DEFAULT_RULES_BEHAVIORS);
+  const opening = openMatch(config, DEFAULT_RULES_BEHAVIORS);
   if (opening.status !== "candidate") fail(409);
   const { state } = opening,
     initial = runtime.options.timerConfig?.initialTimerSec ?? 900;
-  const events = publicEvents(state, 0);
+  const events = publicEvents(opening);
   const metadata = roomMetadata(runtime, id, a, b, op, opponent);
   const frozen = {
-    config,
+    config: opening.context.config,
     faces: Object.fromEntries(
       Object.keys(material.content.prints).map((id) => [
         id,
@@ -134,7 +135,7 @@ export async function startRoom(
       status: "active",
       commitVersion: state.commitVersion,
       writerLease: randomUUID(),
-      versionManifest: state.manifest,
+      versionManifest: opening.context.manifest,
       stateSnapshot: state,
       timers: { A: initial, B: initial },
     },
@@ -142,6 +143,6 @@ export async function startRoom(
     presentationEvents: events,
   });
   if (row.id !== id) return row.id;
-  await runtime.activate(row, events);
+  await runtime.activate(row, sessionFrom(opening), events);
   return id;
 }

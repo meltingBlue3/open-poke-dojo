@@ -8,7 +8,7 @@ import {
 import type { EnergyAttributeCode as Energy } from "../domain/identity.js";
 import type { ConditionSpec } from "../conditions/index.js";
 import { matchesCardPredicate, type CardPredicate } from "../domain/predicate.js";
-import type { MatchState as S, InPlayEntityRecord as E } from "../state/model.js";
+import type { Position as S, InPlayEntityRecord as E } from "../state/model.js";
 import { board, definition, pokemon, remainingPrizes } from "../state/board.js";
 import {
   effectiveTools,
@@ -23,7 +23,7 @@ type HostTarget = { scope: "self" | "own_board" | "both_boards"; target?: CardPr
 type ScopedDelta = HostTarget & { delta: number; nonStacking?: boolean };
 type WeaknessProtection = { target?: CardPredicate; blockedByAbilityProtection?: boolean };
 
-/** Pure query-time declarations. Values never get materialized in MatchState.modifiers. */
+/** Pure query-time declarations. Values never get materialized in Position.modifiers. */
 export type StaticModifierSpec =
   | {
       kind: "damage_out";
@@ -78,15 +78,8 @@ type Spec<K extends Kind> = Extract<StaticModifierSpec, { kind: K }>;
 type Source = { seat: SeatId; host?: E; id: string; ability?: true };
 type Entry<K extends Kind> = { source: Source; spec: Spec<K> };
 
-function hasAbilityModifier(a: AbilitySlotDefinition, kind: Kind) {
-  return !!a.staticModifiers?.some((spec) => spec.kind === kind);
-}
-function abilitySources(s: S, host: E, kind: Kind) {
-  const printed = pokemon(s, host).abilities;
-  const grants = effectiveTools(s, host).flatMap((a) => definition(s, a.card).grant ?? []);
-  return [...printed, ...grants].some((a) => hasAbilityModifier(a, kind))
-    ? queryEffectiveAbilities(s, host)
-    : [];
+function hasAbilityModifier(a: AbilitySlotDefinition | undefined, kind: Kind) {
+  return !!a?.staticModifiers?.some((spec) => spec.kind === kind);
 }
 function collect<K extends Kind>(s: S, kind: K): Entry<K>[] {
   const entries: Entry<K>[] = [];
@@ -98,14 +91,20 @@ function collect<K extends Kind>(s: S, kind: K): Entry<K>[] {
     for (const host of board(s.players[seat])) {
       const d = pokemon(s, host);
       add({ seat, host, id: d.gameplayId }, d.staticModifiers);
-      for (const a of abilitySources(s, host, kind)) {
-        add({ seat, host, id: a.id, ability: true }, a.staticModifiers);
+      const tools = effectiveTools(s, host);
+      const hasSource =
+        d.abilities.some((a) => hasAbilityModifier(a, kind)) ||
+        tools.some((a) => hasAbilityModifier(definition(s, a.card).grant, kind));
+      if (hasSource) {
+        for (const a of queryEffectiveAbilities(s, host)) {
+          add({ seat, host, id: a.id, ability: true }, a.staticModifiers);
+        }
       }
-      for (const a of effectiveTools(s, host)) {
+      for (const a of tools) {
         const tool = definition(s, a.card);
         add({ seat, host, id: tool.gameplayId }, tool.staticModifiers);
       }
-      if (!suppressed(s, host))
+      if (host.attachments.some((a) => a.role === "special_energy") && !suppressed(s, host))
         for (const a of host.attachments) {
           if (a.role !== "special_energy") continue;
           const energy = definition(s, a.card);

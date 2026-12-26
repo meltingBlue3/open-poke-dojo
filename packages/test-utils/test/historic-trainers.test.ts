@@ -151,7 +151,12 @@ it("Red & Green charges the optional two cards BEFORE evolution, restricts timin
     options: [expect.any(String)],
   });
   s = cold(target(s));
+  const since = s.progress.activeSince.A;
+  const evolutions = s.stats.evolutions;
   s = cold(select(s, searchRef(s, 31021)));
+  expect(s.progress.activeSince.A).toBeGreaterThan(since);
+  expect(s.players.A.active!.movedToActiveTurn).not.toBe(s.turn);
+  expect(s.stats.evolutions).toBe(evolutions + 1);
   const p = currentPrompt(s);
   expect(p.filterDesc).toBe("attach_deck_energy");
   const energy = p.options.slice(0, 2).map(String);

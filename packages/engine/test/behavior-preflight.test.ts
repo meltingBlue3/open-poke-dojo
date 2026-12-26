@@ -5,7 +5,6 @@ import {
   createMatch,
   handRefs,
   legalActions,
-  withBehaviorSet,
   type CardBehaviorSet,
   type CardDefinition,
   type CardDefinitionId,
@@ -118,13 +117,9 @@ it("checks read-only plugin eligibility after Trainer cost before declaring its 
   const disabled = behaviors(false),
     enabled = behaviors(true);
   const s = opening(disabled);
-  const action = withBehaviorSet(enabled, () => legalActions(s, "A")).find(
-    (a) => a.kind === "trainer",
-  );
+  const action = legalActions(s, "A", enabled).find((a) => a.kind === "trainer");
   expect(action).toBeDefined();
-  expect(
-    withBehaviorSet(disabled, () => legalActions(s, "A")).some((a) => a.kind === "trainer"),
-  ).toBe(false);
+  expect(legalActions(s, "A", disabled).some((a) => a.kind === "trainer")).toBe(false);
   const input = {
     commandId: "trainer-preflight",
     actorSeat: "A" as const,

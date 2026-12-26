@@ -8,7 +8,14 @@ import {
   serial,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
-import type { AdvanceInput, MatchState, SeatId } from "@open-poke-dojo/engine";
+import type {
+  AdvanceInput,
+  MatchConfig,
+  MatchVersionManifest,
+  MatchHotState,
+  RuleEvent,
+  SeatId,
+} from "@open-poke-dojo/engine";
 import type {
   DeckRecord,
   PublicCardFaces,
@@ -89,7 +96,7 @@ export const matches = pgTable("matches", {
   contentDigest: text("content_digest").notNull(),
   openingSnapshot: jsonb("opening_snapshot")
     .$type<{
-      config: MatchState["config"];
+      config: MatchConfig;
       faces: PublicCardFaces;
       timerSeconds: number;
       intentDigest: string;
@@ -114,8 +121,8 @@ export const matches = pgTable("matches", {
   pauseReason: text("pause_reason"),
   commitVersion: integer("commit_version").notNull(),
   writerLease: text("writer_lease").notNull(),
-  versionManifest: jsonb("version_manifest").$type<MatchState["manifest"]>().notNull(),
-  stateSnapshot: jsonb("state_snapshot").$type<MatchState>().notNull(),
+  versionManifest: jsonb("version_manifest").$type<MatchVersionManifest>().notNull(),
+  stateSnapshot: jsonb("state_snapshot").$type<MatchHotState>().notNull(),
   timers: jsonb("timers")
     .$type<Record<SeatId, number> & { sealedDisplay?: Record<SeatId, number> }>()
     .notNull(),
@@ -149,7 +156,7 @@ export const matchRuleEvents = pgTable("match_rule_events", {
     .references(() => matches.id, { onDelete: "cascade" }),
   commitVersion: integer("commit_version").notNull(),
   eventIndex: integer("event_index").notNull(),
-  event: jsonb("event").$type<MatchState["events"][number]>().notNull(),
+  event: jsonb("event").$type<RuleEvent>().notNull(),
 });
 export const matchPresentationEvents = pgTable("match_presentation_events", {
   id: serial("id").primaryKey(),

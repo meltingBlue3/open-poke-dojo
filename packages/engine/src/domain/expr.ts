@@ -1,6 +1,6 @@
 import { other, type AttackSlotDefinition, type SeatId } from "./content.js";
 import type { EnergyAttributeCode as Energy } from "./identity.js";
-import type { MatchState, InPlayEntityRecord } from "../state/model.js";
+import type { Position, InPlayEntityRecord } from "../state/model.js";
 import { board, definition, pokemon, remainingPrizes } from "../state/board.js";
 import { queryEffectiveEnergyUnits } from "../modifiers/active.js";
 import {
@@ -56,7 +56,7 @@ export interface ValueContext {
   seat: SeatId;
 }
 
-function energyHosts(s: MatchState, { user, seat }: ValueContext, scope: UnitScope) {
+function energyHosts(s: Position, { user, seat }: ValueContext, scope: UnitScope) {
   switch (scope) {
     case "self":
       return [user];
@@ -71,7 +71,7 @@ function energyHosts(s: MatchState, { user, seat }: ValueContext, scope: UnitSco
   }
 }
 
-function countUnits(s: MatchState, ctx: ValueContext, scope: UnitScope, attribute?: Energy) {
+function countUnits(s: Position, ctx: ValueContext, scope: UnitScope, attribute?: Energy) {
   return energyHosts(s, ctx, scope).reduce((n, host) => {
     const units = queryEffectiveEnergyUnits(s, host);
     return (
@@ -82,7 +82,7 @@ function countUnits(s: MatchState, ctx: ValueContext, scope: UnitScope, attribut
 }
 
 function countEnergyCards(
-  s: MatchState,
+  s: Position,
   ctx: ValueContext,
   scope: "self" | "own_board",
   name?: string,
@@ -102,30 +102,20 @@ function countEnergyCards(
 
 // Confirmed knockouts are public history. Checkup belongs to neither turn.
 export function lostOnLastOpponentTurn(
-  s: MatchState,
+  s: Position,
   seat: SeatId,
   cond?: { byAttackDamage?: boolean; predicate?: CardPredicate },
 ): boolean {
-  const opponent = other(seat);
-  const start = s.events.findLastIndex(
-    (e) => e.type === "window" && e.window === "T0" && e.turn === s.turn - 1 && e.seat === opponent,
+  const prev = s.previousTurn;
+  if (!prev || prev.turn !== s.turn - 1 || prev.seat !== other(seat)) return false;
+  return prev.knockouts.some(
+    ({ victimSeat, topCard, byAttackDamage }) =>
+      victimSeat === seat &&
+      (cond?.byAttackDamage === undefined || byAttackDamage === cond.byAttackDamage) &&
+      (!cond?.predicate || matchesCardPredicate(definition(s, topCard), cond.predicate)),
   );
-  if (start < 0) return false;
-  for (let i = start + 1; i < s.events.length; i++) {
-    const e = s.events[i]!;
-    if (e.type === "window" && (e.window === "Z" || e.window === "T0")) break;
-    if (
-      e.type === "knockout" &&
-      e.seat === seat &&
-      e.origin !== "checkup" &&
-      (cond?.byAttackDamage === undefined || !!e.byAttackDamage === cond.byAttackDamage) &&
-      (!cond?.predicate || matchesCardPredicate(definition(s, e.card), cond.predicate))
-    )
-      return true;
-  }
-  return false;
 }
-function meets(s: MatchState, ctx: ValueContext, cond: ValueCondition): boolean {
+function meets(s: Position, ctx: ValueContext, cond: ValueCondition): boolean {
   switch (cond.kind) {
     case "opponent_active_matches": {
       const active = s.players[other(ctx.seat)].active;
@@ -145,7 +135,7 @@ function meets(s: MatchState, ctx: ValueContext, cond: ValueCondition): boolean 
 }
 
 function countZoneCards(
-  s: MatchState,
+  s: Position,
   ctx: ValueContext,
   expr: Extract<ValueExpr, { kind: "zone_cards" }>,
 ) {
@@ -157,7 +147,7 @@ function countZoneCards(
     : cards.length;
 }
 
-function countBoard(s: MatchState, seat: SeatId, expr: BoardQuery) {
+function countBoard(s: Position, seat: SeatId, expr: BoardQuery) {
   const p = s.players[expr.side === "self" ? seat : other(seat)];
   const hosts =
     expr.zone === "board" ? board(p) : expr.zone === "bench" ? p.bench : p.active ? [p.active] : [];
@@ -168,14 +158,14 @@ function countBoard(s: MatchState, seat: SeatId, expr: BoardQuery) {
 }
 
 export function matchesBoardCondition(
-  s: MatchState,
+  s: Position,
   seat: SeatId,
   cond: BoardMatchCondition,
 ): boolean {
   return countBoard(s, seat, cond) >= (cond.min ?? 1);
 }
 
-export function evaluateValueExpr(s: MatchState, ctx: ValueContext, expr: ValueExpr): number {
+export function evaluateValueExpr(s: Position, ctx: ValueContext, expr: ValueExpr): number {
   const own = s.players[ctx.seat],
     opponent = s.players[other(ctx.seat)];
   switch (expr.kind) {

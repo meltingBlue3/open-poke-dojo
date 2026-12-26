@@ -2,8 +2,7 @@ import {
   advanceMatch,
   createMatch,
   readMatch,
-  withBehaviorSet,
-  checkInvariants,
+  checkAuditInvariants,
   xoshiro128ss,
   splitMixSeed,
   type AdvanceInput,
@@ -32,11 +31,7 @@ export function policyStreams(seed: number, swap = false) {
   }
   return swap ? { A: policy(2), B: policy(1) } : { A: policy(1), B: policy(2) };
 }
-export function runSimulatedMatch(options: SimulationOptions) {
-  return withBehaviorSet(DEFAULT_RULES_BEHAVIORS, () => simulate(options));
-}
-
-function simulate({
+export function runSimulatedMatch({
   decks,
   seed,
   matchId = "simulation",
@@ -52,17 +47,20 @@ function simulate({
   const facts = policyFacts(content);
   const streams = policyStreams(seed, swapPolicies);
   if (rules.format && rules.format !== format) throw Error("format mismatch");
-  const opening = createMatch({ decks, matchId, rules: { ...rules, format }, content, random });
+  const opening = createMatch(
+    { decks, matchId, rules: { ...rules, format }, content, random },
+    DEFAULT_RULES_BEHAVIORS,
+  );
   if (opening.status !== "candidate") throw Error(opening.status);
   let state = opening.state;
-  const invariantViolations = checkInvariants(state);
+  const invariantViolations = checkAuditInvariants(state, DEFAULT_RULES_BEHAVIORS);
   while (state.next.type !== "ended" && state.inputs.length < maxCommits) {
     const input = nextInput(state, difficulty, streams, facts);
-    const result = advanceMatch(state, input);
+    const result = advanceMatch(state, input, DEFAULT_RULES_BEHAVIORS);
     if (result.status !== "candidate")
       throw Error(JSON.stringify({ seed, input, status: result.status }));
     state = result.state;
-    invariantViolations.push(...checkInvariants(state));
+    invariantViolations.push(...checkAuditInvariants(state, DEFAULT_RULES_BEHAVIORS));
     if (Object.keys(state.instances).length !== 120) throw Error("card conservation");
   }
   return {
@@ -98,7 +96,7 @@ function nextInput(
       next.type === "action"
         ? next.seat
         : next.group.prompts.find((p) => !next.group.sealed[p.seat])!.seat;
-    const view = readMatch(state, { role: "player", seat: actorSeat });
+    const view = readMatch(state, { role: "player", seat: actorSeat }, DEFAULT_RULES_BEHAVIORS);
     if (!("actions" in view)) throw Error("invalid role");
     const payload = chooseObserverInput(view, actorSeat, difficulty, streams[actorSeat], facts);
     if (payload.type === "auto_continue") throw Error("invalid action");

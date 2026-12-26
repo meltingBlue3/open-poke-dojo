@@ -1,18 +1,18 @@
 import { canAttachEnergy } from "../../modifiers/index.js";
 import type { SeatId } from "../../domain/content.js";
 import type { CardInstanceId } from "../../domain/identity.js";
-import type { InPlayEntityRecord, MatchState, PlayerPrompt } from "../../state/model.js";
+import type { InPlayEntityRecord, Position, PlayerPrompt } from "../../state/model.js";
 import type { ResolutionFrame } from "../../resolution/frame.js";
 import { matchesDeckEnergyHost } from "../../choices/deck-energy.js";
 import { energyAttribute, effectEnergyHosts, effectEnergyMatch } from "../../choices/filters.js";
 import { allocationLimit, energyAllocation, energyTargets } from "../../choices/selection.js";
 import { board, definition, handRefs, isSourceHost, top } from "../../state/queries.js";
 import {
-  defineHandler,
-  type EffectExecContext,
-  type EffectPromptContext,
   type NodeOf,
+  type EffectPromptContext,
+  type EffectExecContext,
   type EffectPromptMeta,
+  defineHandler,
 } from "./types.js";
 import { targetPrompt } from "../../choices/target.js";
 import { cardPrompt, selectedCards } from "./shared.js";
@@ -20,7 +20,7 @@ import { cardPrompt, selectedCards } from "./shared.js";
 type DeckEnergy = NodeOf<"attach_deck_energy">;
 type EnergyNode = NodeOf<"attach_deck_energy" | "attach_effect_energy">;
 
-function hostMatches(s: MatchState, f: ResolutionFrame, n: DeckEnergy, host: InPlayEntityRecord) {
+function hostMatches(s: Position, f: ResolutionFrame, n: DeckEnergy, host: InPlayEntityRecord) {
   return (
     (!f.iterationTarget || host.id === f.iterationTarget) &&
     (!n.toSource || isSourceHost(host, f.sourceCards[0])) &&
@@ -36,7 +36,7 @@ function allocationMode(n: EnergyNode) {
       : undefined;
 }
 function energyGraph(
-  s: MatchState,
+  s: Position,
   f: ResolutionFrame,
   n: EnergyNode,
   cards: CardInstanceId[],
@@ -57,7 +57,7 @@ function energyGraph(
     return match ? slots.filter((i) => canAttachEnergy(s, hosts[i]!, d, zone)) : [];
   });
 }
-function targetSlots(s: MatchState, f: ResolutionFrame, n: EnergyNode) {
+function targetSlots(s: Position, f: ResolutionFrame, n: EnergyNode) {
   const plan = f.stepState;
   if (plan?.kind !== "attach_deck_energy" && plan?.kind !== "attach_effect_energy") return [];
   const { cards, next } = plan;
@@ -106,7 +106,7 @@ function energyCandidates(
 }
 
 function iterationBounds(
-  s: MatchState,
+  s: Position,
   f: ResolutionFrame,
   n: NodeOf<"attach_effect_energy">,
   pool: CardInstanceId[],
@@ -260,7 +260,7 @@ function executeDeckEnergy(ctx: EffectExecContext, n: DeckEnergy) {
   } else throw Error("energy selection required");
 }
 function validDeckPlan(
-  s: MatchState,
+  s: Position,
   f: ResolutionFrame,
   n: DeckEnergy,
   cards: CardInstanceId[],
@@ -277,7 +277,7 @@ function validDeckPlan(
       new Set(cards.map((id) => energyAttribute(definition(s, id), n))).size === cards.length)
   );
 }
-export function validateEnergyPlan(s: MatchState, f: ResolutionFrame, n: EnergyNode) {
+export function validateEnergyPlan(s: Position, f: ResolutionFrame, n: EnergyNode) {
   const plan = f.stepState;
   if (
     (plan?.kind !== "attach_deck_energy" && plan?.kind !== "attach_effect_energy") ||
@@ -317,7 +317,7 @@ export function validateEnergyPlan(s: MatchState, f: ResolutionFrame, n: EnergyN
   );
 }
 export function energyPromptMeta(
-  s: MatchState,
+  s: Position,
   frame: ResolutionFrame,
   prompt: PlayerPrompt,
   seat: SeatId,

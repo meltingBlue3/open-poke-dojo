@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { initial, Mutation } from "../src/effects/mutate.js";
+import { initial, Mutation } from "./mutation-fixture.js";
 import { effectPrompt, validEffectChoice } from "../src/choices/effect.js";
 import { getEffectHandler, validateStepState } from "../src/effects/handlers/registry.js";
 import { deckEnergyAvailable } from "../src/choices/deck-energy.js";

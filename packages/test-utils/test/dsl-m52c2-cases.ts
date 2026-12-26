@@ -24,7 +24,7 @@ import {
   mon,
   trainer,
 } from "./dsl-composability-fixture.js";
-import { rules, seeded } from "./m52c2-fixture.js";
+import { seeded } from "./m52c2-fixture.js";
 
 const ability = { kind: "ability", target: 0, slot: "probe" } as const;
 const attack = { kind: "attack", attack: "probe-attack" } as const;
@@ -126,26 +126,24 @@ function probe(node: EffectNode, edge: boolean) {
   s = use(s, 4);
   return pass(pass(s));
 }
-test.each(cases)("M5.2c2 DSL $node P1-P4 and denied declarations", (entry) =>
-  rules(() => {
-    expect(effectNode.safeParse(entry.node).success).toBe(true);
-    for (const edge of [false, true]) {
-      const s = probe(entry.node, edge);
-      const restored = checkState(s);
-      const input = command(s, "A", entry.action);
-      const legal = legalActions(s, "A").some(
-        (a) => JSON.stringify(a) === JSON.stringify(entry.action),
-      );
-      expect(legal).toBe(entry.available(edge));
-      const result = advanceMatch(s, input);
-      expect(advanceMatch(restored, input)).toEqual(result);
-      if (legal) {
-        expect(result.status).toBe("candidate");
-        expect(drive(result.state)).toBeGreaterThan(0);
-      } else expect(result.status).toBe("rejected");
-    }
-  }),
-);
+test.each(cases)("M5.2c2 DSL $node P1-P4 and denied declarations", (entry) => {
+  expect(effectNode.safeParse(entry.node).success).toBe(true);
+  for (const edge of [false, true]) {
+    const s = probe(entry.node, edge);
+    const restored = checkState(s);
+    const input = command(s, "A", entry.action);
+    const legal = legalActions(s, "A", DEFAULT_RULES_BEHAVIORS).some(
+      (a) => JSON.stringify(a) === JSON.stringify(entry.action),
+    );
+    expect(legal).toBe(entry.available(edge));
+    const result = advanceMatch(s, input, DEFAULT_RULES_BEHAVIORS);
+    expect(advanceMatch(restored, input, DEFAULT_RULES_BEHAVIORS)).toEqual(result);
+    if (legal) {
+      expect(result.status).toBe("candidate");
+      expect(drive(result.state)).toBeGreaterThan(0);
+    } else expect(result.status).toBe("rejected");
+  }
+});
 test.each([
   { pickCount: 1 },
   { filter: "pokemon" },
@@ -159,10 +157,9 @@ test.each([
     effectNode.safeParse({ kind: "look_top", count: 3, reorder: true, ...patch }).success,
   ).toBe(false);
 });
-test("M5.2c2 L5 missing behavior rejects even Schema-valid nested composition", () =>
-  rules(() => {
-    const node = { kind: "behavior", id: "rules.discard-top-up-to", params: { max: 6 } } as const;
-    const s = probe(node, false);
-    expect(() => createMatch(s.config, createBehaviorSet())).toThrow(/unregistered card behavior/);
-    expect(createMatch(s.config, DEFAULT_RULES_BEHAVIORS).status).toBe("candidate");
-  }));
+test("M5.2c2 L5 missing behavior rejects even Schema-valid nested composition", () => {
+  const node = { kind: "behavior", id: "rules.discard-top-up-to", params: { max: 6 } } as const;
+  const s = probe(node, false);
+  expect(() => createMatch(s.config, createBehaviorSet())).toThrow(/unregistered card behavior/);
+  expect(createMatch(s.config, DEFAULT_RULES_BEHAVIORS).status).toBe("candidate");
+});

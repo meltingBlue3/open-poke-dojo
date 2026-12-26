@@ -1,19 +1,17 @@
-import { digest, intent, stateDigest } from "../../state/evidence.js";
-import { project } from "../../visibility/projector.js";
+import { digest } from "../../state/evidence.js";
 import { other, type SeatId } from "../../domain/content.js";
 import { ENGINE_VERSION, type CardInstanceId, type InPlayEntityId } from "../../domain/identity.js";
 import { isSerializableJson } from "../../behaviors/types.js";
-import { coin } from "../../random/index.js";
+import { consume, initialRandom } from "../../random/index.js";
 import {
-  canonical,
-  clone,
   type MatchConfig,
-  type MatchState,
-  type Window,
-  type AdvanceInput,
-  type Decision,
+  type Position,
   type PlayerState,
+  clone,
   type PlayerPrompt,
+  type StepJournal,
+  type Window,
+  type Decision,
 } from "../../state/model.js";
 import type { EffectNode, ResolutionFrame, StepResult } from "../../resolution/frame.js";
 import { definition, board, top } from "../../state/queries.js";
@@ -29,13 +27,13 @@ export function manifest(c: MatchConfig) {
     cardSetVersion: c.content.version,
     rulesetVersion: c.rules.version,
     rngVersion: c.random.version,
-    stateSchemaVersion: "4",
+    stateSchemaVersion: "5",
     protocolVersion: "1",
   };
 }
 export const instanceId = (seat: SeatId, i: number) => (seat + ":" + i) as CardInstanceId;
-export function initial(config: MatchConfig): MatchState {
-  const instances: MatchState["instances"] = {};
+export function initial(config: MatchConfig): Position {
+  const instances: Position["instances"] = {};
   function player(owner: SeatId): PlayerState {
     const deck = config.decks[owner].map((printId, i) => {
       const id = instanceId(owner, i);
@@ -56,7 +54,6 @@ export function initial(config: MatchConfig): MatchState {
       vunionAssembled: [],
       lostZone: [],
       deckEpoch: 0,
-
       mulliganBonusMax: 0,
       epoch: 0,
     };
@@ -65,17 +62,23 @@ export function initial(config: MatchConfig): MatchState {
     progress: {
       activeSince: { A: 0, B: 0 },
       task: null,
-      coins: [],
-      rps: [],
+      coinCount: 0,
       locks: {},
       delayed: [],
     },
+    matchId: config.matchId,
+    eventCursor: 0,
+    historyDigest: digest(config),
+    transitionSeq: 0,
+    turnKnockouts: [],
+    previousTurn: null,
+    stats: { knockouts: 0, evolutions: 0 },
     nextConditionSeq: 0,
     config: clone(config),
     manifest: manifest(config),
     instances,
     players: { A: player("A"), B: player("B") },
-    random: { source: clone(config.random), cursor: 0, records: [] },
+    random: initialRandom(),
     window: "S0",
     turn: 0,
     current: "A",
@@ -97,19 +100,11 @@ export function initial(config: MatchConfig): MatchState {
     choiceHolder: "A",
     checkpointOrigin: "attack",
     observerVersions: { A: 0, B: 0, spectator: 0, public_replay: 0 },
-    events: [],
     commitVersion: 0,
-    inputs: [],
-    receipts: [],
   };
 }
 
-function openPrompt(
-  s: MatchState,
-  actors: SeatId[],
-  opened: number,
-  prompts: () => PlayerPrompt[],
-) {
+function openPrompt(s: Position, actors: SeatId[], opened: number, prompts: () => PlayerPrompt[]) {
   for (const seat of actors) s.observerPromptSeq[seat]++;
   s.generation++;
   s.next = {
@@ -119,7 +114,15 @@ function openPrompt(
 }
 
 export abstract class MutationCore {
-  constructor(readonly s: MatchState) {}
+  constructor(
+    readonly s: Position,
+    readonly journal: StepJournal,
+  ) {}
+
+  protected emit(event: StepJournal["events"][number]) {
+    this.s.eventCursor++;
+    this.journal.events.push(event);
+  }
 
   /** Effects act for their frame's controller; the turn owner is never reassigned. */
   protected get effectSeat() {
@@ -131,7 +134,7 @@ export abstract class MutationCore {
     s.window = window;
     if (window === "C") {
       s.checkpointOrigin = "checkup";
-      s.events.push({
+      this.emit({
         type: "window",
         window,
         turn: s.turn,
@@ -141,7 +144,7 @@ export abstract class MutationCore {
       });
     } else {
       if (window === "A7") s.checkpointOrigin = "attack";
-      s.events.push({ type: "window", window, turn: s.turn, seat: s.current });
+      this.emit({ type: "window", window, turn: s.turn, seat: s.current });
     }
   }
 
@@ -232,24 +235,29 @@ export abstract class MutationCore {
     f.actor = f.controller;
   }
 
-  rawFlip(purpose: string) {
-    this.s.random = coin(this.s.random, purpose);
-    return this.s.random.records.at(-1)!.result === true;
+  protected roll(purpose: string): boolean;
+  protected roll(purpose: string, size: number): number[];
+  protected roll(purpose: string, size?: number) {
+    const s = this.s;
+    const { next, record } = consume(s.config.random, s.random, purpose, size);
+    Object.assign(s.random, next);
+    this.journal.randomRecords.push(record);
+    return record.result;
   }
 
   flip(purpose: string) {
     const s = this.s;
     const designated = s.window !== "C" ? s.progress.designated : undefined;
     if (designated !== undefined) delete s.progress.designated;
-    else s.random = coin(s.random, purpose);
-    const raw = designated ?? s.random.records.at(-1)!.result === true;
+    const cursor = designated === undefined ? s.random.cursor : null;
+    const raw = designated ?? this.roll(purpose);
     const forced = this.forced(),
       adopted = forced ? false : raw;
     if (purpose === "trainer-check" || purpose === "confusion")
-      s.events.push({
+      this.emit({
         type: "coinDecision",
         purpose,
-        cursor: designated === undefined ? s.random.records.at(-1)!.start : null,
+        cursor,
         forced,
         adopted,
       });
@@ -257,15 +265,15 @@ export abstract class MutationCore {
   }
 
   beginCoins(n: Extract<EffectNode, { kind: "coins" }>, untilTails = false) {
-    const groups = this.s.progress.coins;
-    groups.push({
+    const g = this.s.progress;
+    g.pendingCoin = {
       source:
         this.s.window.startsWith("A") && this.s.window !== "A6"
           ? "attack"
           : this.s.window === "C"
             ? "checkup"
             : "trainer",
-      groupId: "group-" + groups.length,
+      groupId: "group-" + g.coinCount++,
       count: n.count,
       ...(untilTails ? { untilTails: true } : {}),
       ...(n.offerAfter ? { offerAfter: n.offerAfter } : {}),
@@ -279,13 +287,14 @@ export abstract class MutationCore {
           }
         : {}),
       ...(n.forced === undefined ? {} : { forcedOutcome: n.forced }),
-    });
-    if (this.s.window !== "A6") delete this.s.progress.designated;
+    };
+    this.journal.coins.push(g.pendingCoin);
+    if (this.s.window !== "A6") delete g.designated;
   }
 
   coins(reroll = false) {
     const s = this.s,
-      g = s.progress.coins.at(-1)!;
+      g = s.progress.pendingCoin!;
     const eligible = g.source === "attack" && !s.progress.rerolled && field(s, s.current, "reroll");
     if (reroll) {
       s.progress.rerolled = true;
@@ -311,7 +320,7 @@ export abstract class MutationCore {
     const active = s.players[s.current].active;
     const source =
       s.stack.at(-1)?.sourceCards[0] ?? (g.source === "attack" && active ? top(active) : undefined);
-    s.events.push({
+    this.emit({
       type: "coinFlipped",
       seat: this.effectSeat,
       flips: round.flips.map((f) => f.adopted),
@@ -324,7 +333,7 @@ export abstract class MutationCore {
     const s = this.s;
     const designated = g.designation !== undefined && !g.activeRoundIndex && !round.flips.length;
     const cursor = designated ? null : s.random.cursor,
-      raw = designated ? null : this.rawFlip("group:" + g.groupId);
+      raw = designated ? null : this.roll("group:" + g.groupId);
     const forced = this.forced();
     round.flips.push({
       cursor,
@@ -345,28 +354,6 @@ export abstract class MutationCore {
       return false;
     delete s.progress.locks.tails;
     return true;
-  }
-
-  seal(input: AdvanceInput, before: MatchState) {
-    const s = this.s;
-    s.inputs.push(clone(input));
-    s.commitVersion++;
-    for (const key of ["A", "B", "spectator", "public_replay"] as const) {
-      const observer =
-        key === "A" || key === "B" ? { role: "player" as const, seat: key } : { role: key };
-      if (canonical(project(before, observer)) !== canonical(project(s, observer)))
-        s.observerVersions[key]++;
-    }
-    s.receipts.push({
-      stateDigest: stateDigest(s),
-      nextDigest: digest(s.next),
-      seat: input.actorSeat,
-      commandId: input.commandId,
-      intent: intent(input),
-      commitVersion: s.commitVersion,
-      eventEnd: s.events.length,
-      cursor: s.random.cursor,
-    });
   }
 
   pause(task: Task) {

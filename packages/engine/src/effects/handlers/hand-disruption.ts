@@ -1,5 +1,10 @@
 import { other } from "../../domain/content.js";
-import type { EffectHandler, EffectPromptContext, EffectExecContext, NodeOf } from "./types.js";
+import {
+  defineHandler,
+  type EffectPromptContext,
+  type EffectExecContext,
+  type NodeOf,
+} from "./types.js";
 import { indices, cardPrompt } from "./shared.js";
 
 type Blind = NodeOf<"shuffle_opponent_hand_card" | "shuffle_opponent_hand_cards">;
@@ -44,8 +49,7 @@ function executeBlind({ m, prompt, answer: d, result }: EffectExecContext, n: Bl
     m.complete(result(m.shuffleInspectedCards(n.kind === "shuffle_opponent_hand_card")));
   else throw Error("blind hand selection required");
 }
-export const shuffleOpponentHandCard: EffectHandler<"shuffle_opponent_hand_card"> = {
-  kind: "shuffle_opponent_hand_card",
+export const shuffleOpponentHandCard = defineHandler("shuffle_opponent_hand_card", {
   prompt: promptBlind,
   execute: executeBlind,
   validateStepState(s, frame) {
@@ -55,9 +59,8 @@ export const shuffleOpponentHandCard: EffectHandler<"shuffle_opponent_hand_card"
       s.players[other(frame.controller)].hand.includes(state.inspected)
     );
   },
-};
-export const shuffleOpponentHandCards: EffectHandler<"shuffle_opponent_hand_cards"> = {
-  kind: "shuffle_opponent_hand_cards",
+});
+export const shuffleOpponentHandCards = defineHandler("shuffle_opponent_hand_cards", {
   prompt: promptBlind,
   execute: executeBlind,
   validateStepState(s, frame, n) {
@@ -81,4 +84,4 @@ export const shuffleOpponentHandCards: EffectHandler<"shuffle_opponent_hand_card
       Array.from(inspectedCards).every((id) => hand.includes(id))
     );
   },
-};
+});

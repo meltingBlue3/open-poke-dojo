@@ -2,9 +2,16 @@ import { damageResponseTarget } from "../modifiers/active.js";
 import type { CardInstanceId } from "../domain/identity.js";
 import type { ResolutionFrame } from "../resolution/frame.js";
 import { other, seats, type SeatId } from "../domain/content.js";
-import { canonical, type MatchState } from "../state/model.js";
+import { canonical, type MatchState, type Position } from "../state/model.js";
 import { basics, board, definition } from "../state/queries.js";
-export function validFrameController(s: MatchState, frame: ResolutionFrame) {
+import { isPendingMainSource } from "../choices/discard-recovery.js";
+import { validateStepState } from "../effects/handlers/registry.js";
+import { actor } from "../modifiers/rules.js";
+import { promptFor, allowed } from "../legality/queries.js";
+import type { InvariantCheck } from "../state/evidence.js";
+import type { PlayerPrompt } from "../state/model.js";
+
+export function validFrameController(s: Position, frame: ResolutionFrame) {
   return frame.controller === (s.window === "A6" ? other(s.current) : s.current);
 }
 function validResponseSource(s: MatchState, card: CardInstanceId) {
@@ -27,6 +34,8 @@ function validResponseSource(s: MatchState, card: CardInstanceId) {
 }
 export function validDamageResponseQueue(s: MatchState) {
   const queue = s.progress.damageResponses;
+  if (s.window === "A6" && s.stack[0] && !validResponseSource(s, s.stack[0].sourceCards[0]!))
+    return false;
   return (
     !queue ||
     (["A5", "A6"].includes(s.window) &&
@@ -35,33 +44,28 @@ export function validDamageResponseQueue(s: MatchState) {
       queue.every((card) => validResponseSource(s, card)))
   );
 }
-export function validAttackFrameTarget(s: MatchState, frame: ResolutionFrame) {
+export function validAttackFrameTarget(s: Position, frame: ResolutionFrame) {
   if (s.window === "A4") return frame.returnTarget === "A4";
   if (s.window === "A5") return frame.returnTarget === "A6";
   return s.window === "A6" && validDamageResponseFrame(s, frame);
 }
-function validDamageResponseFrame(s: MatchState, frame: ResolutionFrame) {
+function validDamageResponseFrame(s: Position, frame: ResolutionFrame) {
   return (
     frame.returnTarget === "A7" &&
     frame.sourceCards.length === 1 &&
-    validResponseSource(s, frame.sourceCards[0]!) &&
+    s.instances[frame.sourceCards[0]!]?.owner === other(s.current) &&
     canonical(frame.nodes) ===
       canonical(definition(s, frame.sourceCards[0]!).onActiveAttackDamage) &&
     frame.iterationTarget === damageResponseTarget(s, frame.sourceCards[0]!)
   );
 }
-import { isPendingMainSource } from "../choices/discard-recovery.js";
-import { validateStepState } from "../effects/handlers/registry.js";
-import { actor } from "../modifiers/rules.js";
-import { promptFor, allowed } from "../legality/queries.js";
-import type { InvariantCheck } from "../state/evidence.js";
-import type { PlayerPrompt } from "../state/model.js";
 const natural = (n: number) => Number.isSafeInteger(n) && n >= 0;
 export function checkAttackEvidence(s: MatchState, check: InvariantCheck) {
   const { events } = s;
   const recipients: MatchState["attackDamaged"] = [];
   let attackingSeat: MatchState["current"] | undefined;
-  const earned: MatchState["pendingPrizes"] = [];
+  const earned: MatchState["pendingPrizes"] = [],
+    taken = { A: 0, B: 0 };
   events.forEach((e, index) => {
     if (e.type === "attack") attackingSeat = e.seat;
     if (e.type === "damage" && e.trace.D6 > 0 && e.seat !== attackingSeat)
@@ -71,29 +75,20 @@ export function checkAttackEvidence(s: MatchState, check: InvariantCheck) {
       recipients.length = 0;
     }
     if (e.type === "knockout") {
-      check(
-        "I07",
-        natural(e.prizes) && e.knockoutId === index && s.instances[e.card]?.owner === e.seat,
-        "confirmed knockout",
-      );
+      const confirmed =
+        natural(e.prizes) && e.knockoutId === index && s.instances[e.card]?.owner === e.seat;
+      check("I07", confirmed, "confirmed knockout");
       for (let n = 0; n < Math.min(60, e.prizes); n++)
-        earned.push({ seat: other(e.seat), knockoutId: index });
+        earned.push({ seat: other(e.seat), knockoutId: index, isBonus: false });
     }
-    if (e.type === "bonusPrize") earned.unshift({ seat: e.seat, knockoutId: index });
+    if (e.type === "bonusPrize") earned.unshift({ seat: e.seat, knockoutId: index, isBonus: true });
     if (e.type === "prizeCapped") {
       const i = earned.findIndex((x) => x.knockoutId === e.knockoutId && x.seat === e.seat);
-      const taken = events
-        .slice(0, index)
-        .filter(
-          (x) => (x.type === "prize" || x.type === "prizeDiscarded") && x.seat === e.seat,
-        ).length;
-      check(
-        "I07",
-        i >= 0 && earned.filter((x) => x.seat === e.seat).length > 6 - taken,
-        "excess prize",
-      );
+      const excess = i >= 0 && earned.filter((x) => x.seat === e.seat).length > 6 - taken[e.seat];
+      check("I07", excess, "excess prize");
       if (i >= 0) earned.splice(i, 1);
     }
+    if (e.type === "prize" || e.type === "prizeDiscarded") taken[e.seat]++;
     if (e.type === "prize") {
       const due = earned.shift();
       check("I07", due?.seat === e.seat && due.knockoutId === e.knockoutId, "prize entitlement");
@@ -102,7 +97,7 @@ export function checkAttackEvidence(s: MatchState, check: InvariantCheck) {
   check("I07", canonical(recipients) === canonical(s.attackDamaged), "pending A4 damage");
   check("I07", canonical(earned) === canonical(s.pendingPrizes), "pending prizes");
 }
-function validMainFrame(s: MatchState, f: ResolutionFrame) {
+function validMainFrame(s: Position, f: ResolutionFrame) {
   return (
     s.window === "M" &&
     f.returnTarget === "M" &&
@@ -120,14 +115,14 @@ function validMainFrame(s: MatchState, f: ResolutionFrame) {
     )
   );
 }
-function validFrameReturn(s: MatchState, f: ResolutionFrame, i: number) {
+function validFrameReturn(s: Position, f: ResolutionFrame, i: number) {
   return i
     ? f.returnTarget === "parent"
     : s.window.startsWith("A")
       ? validAttackFrameTarget(s, f)
       : validMainFrame(s, f);
 }
-function validDisposedSources(s: MatchState, f: ResolutionFrame, i: number) {
+function validDisposedSources(s: Position, f: ResolutionFrame, i: number) {
   return (
     new Set(f.disposedSources.map((x) => x.card)).size === f.disposedSources.length &&
     f.disposedSources.every(
@@ -143,7 +138,7 @@ function validDisposedSources(s: MatchState, f: ResolutionFrame, i: number) {
     )
   );
 }
-function validFrame(s: MatchState, f: ResolutionFrame, i: number) {
+function validFrame(s: Position, f: ResolutionFrame, i: number) {
   const task = s.progress.task,
     { next } = s;
   return (
@@ -162,7 +157,7 @@ function validFrame(s: MatchState, f: ResolutionFrame, i: number) {
     validFrameReturn(s, f, i)
   );
 }
-function validContinuation(s: MatchState) {
+function validContinuation(s: Position) {
   const { next } = s,
     task = s.progress.task;
   switch (next.type) {
@@ -183,10 +178,9 @@ function validContinuation(s: MatchState) {
       return s.window === "ended";
   }
 }
-export function checkContinuation(s: MatchState, check: InvariantCheck) {
+export function checkContinuation(s: Position, check: InvariantCheck) {
   const task = s.progress.task;
-  check(
-    "I06",
+  const canResume =
     s.staging.every(
       (x) =>
         (x.purpose === "prize_h_window" &&
@@ -202,10 +196,9 @@ export function checkContinuation(s: MatchState, check: InvariantCheck) {
               definition(s, x.card).category === "trainer",
           )),
     ) &&
-      s.stack.every((f, i) => validFrame(s, f, i)) &&
-      validContinuation(s),
-    "continuation",
-  );
+    s.stack.every((f, i) => validFrame(s, f, i)) &&
+    validContinuation(s);
+  check("I06", canResume, "continuation");
 }
 function partialDecision(s: MatchState, i: number) {
   const payload = s.inputs[i]?.payload;
@@ -215,28 +208,20 @@ function partialDecision(s: MatchState, i: number) {
     s.receipts[i]?.eventEnd === s.receipts[i - 1]?.eventEnd
   );
 }
-function expectedSeats(s: MatchState, owner: SeatId | undefined) {
+function expectedSeats(s: Position, owner: SeatId | undefined) {
   const task = s.progress.task;
-  return s.pendingOverflows.length
-    ? [s.pendingOverflows[0]!.seat]
-    : task
-      ? task.kind === "rps"
-        ? seats
-        : [actor(s, task)]
-      : s.stack.length
-        ? [s.stack.at(-1)!.actor]
-        : s.window === "S4"
-          ? seats.filter((a) => !s.players[a].active && basics(s, a).length)
-          : s.window === "S0"
-            ? [s.choiceHolder]
-            : s.window === "S5"
-              ? seats.filter((a) => s.players[a].mulliganBonusMax > 0)
-              : [s.pendingOverflows[0]?.seat ?? s.pendingPrizes[0]?.seat ?? owner];
+  if (s.pendingOverflows.length) return [s.pendingOverflows[0]!.seat];
+  if (task) return task.kind === "rps" ? seats : [actor(s, task)];
+  if (s.stack.length) return [s.stack.at(-1)!.actor];
+  if (s.window === "S4") return seats.filter((a) => !s.players[a].active && basics(s, a).length);
+  if (s.window === "S0") return [s.choiceHolder];
+  if (s.window === "S5") return seats.filter((a) => s.players[a].mulliganBonusMax > 0);
+  return [s.pendingPrizes[0]?.seat ?? owner];
 }
-function validSetupPrompt(s: MatchState, p: PlayerPrompt) {
+function validSetupPrompt(s: Position, p: PlayerPrompt) {
   switch (p.kind) {
     case "order":
-      return s.window === "S0" && p.seat === (s.random.records[0]?.result ? "A" : "B");
+      return s.window === "S0" && p.seat === s.choiceHolder;
     case "placement":
       return s.window === "S4" && !s.players[p.seat].active && p.options.length > 0;
     case "bonus":
@@ -246,7 +231,7 @@ function validSetupPrompt(s: MatchState, p: PlayerPrompt) {
       return undefined;
   }
 }
-function promptEligible(s: MatchState, p: PlayerPrompt, owner: SeatId | undefined) {
+function promptEligible(s: Position, p: PlayerPrompt, owner: SeatId | undefined) {
   const setup = validSetupPrompt(s, p);
   if (setup !== undefined) return setup;
   const task = s.progress.task;
@@ -267,7 +252,7 @@ function promptEligible(s: MatchState, p: PlayerPrompt, owner: SeatId | undefine
       return !s.pendingPrizes.length && p.seat === owner;
   }
 }
-export function checkPromptGroup(s: MatchState, check: InvariantCheck) {
+export function checkCurrentPrompt(s: Position, check: InvariantCheck) {
   const { next } = s;
   if (next.type !== "decision") return;
   const g = next.group;
@@ -275,42 +260,44 @@ export function checkPromptGroup(s: MatchState, check: InvariantCheck) {
   const owner = [nextSeat, other(nextSeat)].find(
     (a) => !s.players[a].active && s.players[a].bench.length,
   );
+  const eligible = g.prompts.every((p) => promptEligible(s, p, owner));
+  const authorized =
+    eligible &&
+    natural(g.opened) &&
+    g.opened <= s.commitVersion &&
+    canonical(expectedSeats(s, owner)) === canonical(g.prompts.map((p) => p.seat)) &&
+    s.commitVersion - g.opened === Object.keys(g.sealed).length &&
+    g.generation === s.generation &&
+    new Set(g.prompts.map((p) => p.seat)).size === g.prompts.length &&
+    g.prompts.some((p) => !g.sealed[p.seat]) &&
+    g.prompts.every(
+      (p) =>
+        (p.min === undefined || (p.min <= p.max && p.min <= p.options.length)) &&
+        p.generation === s.observerPromptSeq[p.seat] &&
+        (!g.sealed[p.seat] || allowed(p, g.sealed[p.seat]!)),
+    ) &&
+    Object.keys(g.sealed).every((a) => g.prompts.some((p) => p.seat === a));
+  check("I08", authorized, "prompt authority");
+}
+export function checkPromptGroup(s: MatchState, check: InvariantCheck) {
+  if (s.next.type !== "decision") return;
+  const g = s.next.group;
+  for (const p of g.prompts)
+    check("I08", canonical(p) === canonical(promptFor(s, p.seat, p.kind)), "prompt reconstruction");
   // A simultaneous placement group's first seal produces no rule facts.
   const partial = (i: number) => partialDecision(s, i);
   const generation =
     1 + s.inputs.filter((input, i) => input.payload.type === "decision" && !partial(i)).length;
   const opened = s.commitVersion - Number(partial(s.commitVersion - 1));
-  check(
-    "I08",
-    generation === s.generation &&
-      opened === g.opened &&
-      canonical(expectedSeats(s, owner)) === canonical(g.prompts.map((p) => p.seat)),
-    "reconstructed group",
-  );
+  check("I08", generation === s.generation && opened === g.opened, "reconstructed group");
   const answers = s.inputs.slice(g.opened);
-  const eligible = g.prompts.every((p) => promptEligible(s, p, owner));
-  check(
-    "I08",
-    eligible &&
-      natural(g.opened) &&
-      g.opened <= s.commitVersion &&
-      answers.length === Object.keys(g.sealed).length &&
-      answers.every(
-        ({ actorSeat, payload }) =>
-          payload.type === "decision" &&
-          (actorSeat === "A" || actorSeat === "B") &&
-          canonical(g.sealed[actorSeat]) === canonical(payload.decision),
-      ) &&
-      g.generation === s.generation &&
-      new Set(g.prompts.map((p) => p.seat)).size === g.prompts.length &&
-      g.prompts.some((p) => !g.sealed[p.seat]) &&
-      g.prompts.every(
-        (p) =>
-          (p.min === undefined || (p.min <= p.max && p.min <= p.options.length)) &&
-          canonical(p) === canonical(promptFor(s, p.seat, p.kind)) &&
-          (!g.sealed[p.seat] || allowed(p, g.sealed[p.seat]!)),
-      ) &&
-      Object.keys(g.sealed).every((a) => g.prompts.some((p) => p.seat === a)),
-    "prompt authority",
-  );
+  const sealed =
+    answers.length === Object.keys(g.sealed).length &&
+    answers.every(
+      ({ actorSeat, payload }) =>
+        payload.type === "decision" &&
+        (actorSeat === "A" || actorSeat === "B") &&
+        canonical(g.sealed[actorSeat]) === canonical(payload.decision),
+    );
+  check("I08", sealed, "sealed decisions");
 }

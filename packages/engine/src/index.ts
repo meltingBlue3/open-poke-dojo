@@ -26,5 +26,19 @@ export * from "./legality/queries.js";
 export { fitsCardSelection } from "./choices/selection.js";
 export { discardBenchMatch } from "./choices/filters.js";
 export * from "./invariants/checks.js";
-export * from "./core/engine.js";
+export { openMatch, reachableContent } from "./core/engine.js";
+export {
+  commandKey,
+  journal,
+  projectStep,
+  type TransitionCache,
+  type TransitionDelta,
+} from "./effects/mutate.js";
+export {
+  observerKeys,
+  roleFor,
+  type CachedObserverViews,
+  type ObserverKey,
+  type ObserverView,
+} from "./visibility/projector.js";
 export * from "./replay/verify.js";

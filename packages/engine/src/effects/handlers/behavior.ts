@@ -1,25 +1,25 @@
 import { getCardBehavior } from "../../behaviors/registry.js";
 import { isSerializableJson } from "../../behaviors/types.js";
 import { readView, withBehaviorMutation } from "../../behaviors/view.js";
-import { clone, type MatchState } from "../../state/model.js";
+import { clone, type Position } from "../../state/model.js";
 import { defineHandler } from "./types.js";
 
-function plugin(id: string) {
-  const b = getCardBehavior(id);
+function plugin(s: Position, id: string) {
+  const b = getCardBehavior(id, s.behaviors);
   if (!b.effectExecute) throw Error("missing effectExecute for card behavior: " + id);
   return b;
 }
 
 export const behaviorHandler = defineHandler("behavior", {
   promptActor(s, frame, n) {
-    const { effectPromptActor } = plugin(n.id);
+    const { effectPromptActor } = plugin(s, n.id);
     if (!effectPromptActor) return frame.controller;
     const v = readView({ s, frame, n });
     return effectPromptActor(v.s, v.frame, v.n.params);
   },
   prompt(ctx, n) {
     const v = readView({ ctx, n });
-    const prompt = plugin(n.id).effectPrompt?.(v.ctx, v.n.params);
+    const prompt = plugin(ctx.s, n.id).effectPrompt?.(v.ctx, v.n.params);
     if (!prompt) return null;
     if (!isSerializableJson(prompt)) throw Error("invalid behavior prompt");
     return clone(prompt);
@@ -27,7 +27,7 @@ export const behaviorHandler = defineHandler("behavior", {
   execute({ m, s, frame, seat, prompt, answer, result }, n) {
     const v = readView({ s, frame, prompt, answer, n });
     return withBehaviorMutation(m, (mut) =>
-      plugin(n.id).effectExecute!(
+      plugin(s, n.id).effectExecute!(
         {
           m: mut,
           s: v.s,
@@ -50,7 +50,7 @@ export const behaviorHandler = defineHandler("behavior", {
   },
   projectPromptMeta(s, frame, prompt, seat, n) {
     const v = readView({ s, frame, prompt, n });
-    return plugin(n.id).effectProjectPromptMeta?.(v.s, v.frame, v.prompt, seat, v.n.params);
+    return plugin(s, n.id).effectProjectPromptMeta?.(v.s, v.frame, v.prompt, seat, v.n.params);
   },
   validateStepState(s, frame, n) {
     const plan = frame.stepState;
@@ -64,12 +64,14 @@ export const behaviorHandler = defineHandler("behavior", {
     )
       return false;
     const v = readView({ s, frame, plan, n });
-    return plugin(n.id).effectValidateStepState?.(v.s, v.frame, v.plan.data, v.n.params) ?? false;
+    return (
+      plugin(s, n.id).effectValidateStepState?.(v.s, v.frame, v.plan.data, v.n.params) ?? false
+    );
   },
 });
 
 /** Reject corrupt persisted state before JSON cloning could normalize it or the next step could consume it. */
-export function assertBehaviorFrameStates(s: MatchState) {
+export function assertBehaviorFrameStates(s: Position) {
   for (const frame of s.stack) {
     const n = frame.nodes[frame.stepIndex];
     if (

@@ -1,4 +1,5 @@
-import { expect, test } from "vitest";
+import { setTimeout } from "node:timers/promises";
+import { afterEach, expect, test } from "vitest";
 import { expandDeck } from "@open-poke-dojo/cards";
 import { createMatch, findBehaviorResolutionErrors, splitMixSeed } from "@open-poke-dojo/engine";
 import { DEFAULT_RULES_BEHAVIORS, materialize, validateDeckForFormat } from "@open-poke-dojo/rules";
@@ -142,6 +143,9 @@ test("all four 60-card rosters pass membership and package audit", () => {
     blockedPairs: [],
   });
 });
+
+// Give the worker a complete event-loop turn for pending IPC between CPU-only simulations.
+afterEach(() => setTimeout(0));
 
 test.each(["cs1-5c-grass-metal", "cs1-5c-mad-party", "cs1-5c-gas-corviknight"])(
   "practice roster %s finishes in swapped seats with step invariants and replay verification",

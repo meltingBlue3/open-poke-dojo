@@ -5,9 +5,10 @@ import type { EffectNode, StepState } from "../src/resolution/frame.js";
 import { resolve } from "../src/effects/interpreter.js";
 import { project } from "../src/visibility/projector.js";
 import { effectPrompt } from "../src/choices/effect.js";
-import { initial, instanceId, Mutation } from "../src/effects/mutate.js";
+import { initial, instanceId, Mutation } from "./mutation-fixture.js";
 import {
   getEffectHandler,
+  EFFECT_NODE_KINDS,
   projectEffectPromptMeta,
   validateStepState,
 } from "../src/effects/handlers/registry.js";
@@ -72,6 +73,11 @@ function fixture(...nodes: EffectNode[]) {
 }
 
 describe("effect handler registry", () => {
+  it("keeps every shared effect handler and the public list immutable", () => {
+    expect(Object.isFrozen(EFFECT_NODE_KINDS)).toBe(true);
+    for (const kind of EFFECT_NODE_KINDS)
+      expect(Object.isFrozen(getEffectHandler(kind)), kind).toBe(true);
+  });
   it.each([
     "discard_prize_attach_energy",
     "move_basic_energy",
@@ -212,7 +218,7 @@ describe("exclusive frame stepState", () => {
 });
 
 describe("effect handler dispatch", () => {
-  it("registers all 95 effect kinds", () => {
+  it("registers all 94 effect kinds", () => {
     const migrated = [
       "behavior",
       "attach_deck_energy",
@@ -255,7 +261,6 @@ describe("effect handler dispatch", () => {
       "discard_recovery",
       "discard_source",
       "discard_top",
-      "dispose_in_use",
       "draw_cards",
       "end_requirement",
       "exchange_prize",
@@ -312,7 +317,7 @@ describe("effect handler dispatch", () => {
       "transfer_energy",
     ] as const;
     expectTypeOf<(typeof migrated)[number]>().toEqualTypeOf<EffectNode["kind"]>();
-    expect(new Set(migrated).size).toBe(95);
+    expect(new Set(migrated).size).toBe(94);
     for (const kind of migrated) expect(getEffectHandler(kind).kind).toBe(kind);
     expect(() => getEffectHandler("unknown" as EffectNode["kind"])).toThrow(
       "unregistered effect handler: unknown",
@@ -328,7 +333,7 @@ describe("effect handler dispatch", () => {
     { kind: "discard_energy" },
   ] satisfies EffectNode[])("stops resolution on a suspended $kind", (node) => {
     const { m, s, frame } = fixture(node, { kind: "shuffle_deck" });
-    s.config = { ...s.config, rules: { ...s.config.rules, granular: true } };
+    s.config.rules.granular = true;
     if (node.kind === "discard_energy") s.players.A.active = s.players.A.bench.shift()!;
     const coins = vi.spyOn(m, "coins").mockReturnValue(false);
     // A missing yield must fail promptly, not hang the test runner.
@@ -415,32 +420,27 @@ describe("private cross-step selection", () => {
     frame.stepState = { kind: "evolve_bench", targets, choices: [null, null] };
     expect(validateStepState(s, frame)).toBe(false);
   });
-  it("validates deck evolution plans and eligibility", () => {
+  function deckEvolutionFixture() {
     const { m, s, frame } = fixture({ kind: "evolve_from_deck", trait: "GX" });
     const evolved = "evolution" as GameplayCardId;
     const base = config.content.definitions[creature]!;
     if (base.category !== "pokemon") throw Error("invalid fixture");
-    s.config = {
-      ...config,
-      content: {
-        ...config.content,
-        definitions: {
-          ...config.content.definitions,
-          [evolved]: {
-            ...base,
-            gameplayId: evolved,
-            definitionId: "evolved" as CardDefinitionId,
-            name: "Evolution",
-            category: "pokemon",
-            basic: false,
-            evolvesFrom: "Creature",
-            ruleTags: ["GX"],
-          },
-        },
-      },
+    s.config.content.definitions[evolved] = {
+      ...base,
+      gameplayId: evolved,
+      definitionId: "evolved" as CardDefinitionId,
+      name: "Evolution",
+      category: "pokemon",
+      basic: false,
+      evolvesFrom: "Creature",
+      ruleTags: ["GX"],
     };
     s.turn = 2;
     s.players.A.personalTurns = 2;
+    return { m, s, frame, evolved };
+  }
+  it("validates deck evolution plans and eligibility", () => {
+    const { m, s, frame } = deckEvolutionFixture();
     m.planEvolution(0);
     expect(validateStepState(s, frame)).toBe(true);
     s.players.A.personalTurns = 1;
@@ -452,6 +452,25 @@ describe("private cross-step selection", () => {
       choices: [],
     };
     expect(validateStepState(s, frame)).toBe(false);
+  });
+  it("preserves a bench arrival across a real deck evolution of the same Active", () => {
+    const { m, s, evolved } = deckEvolutionFixture();
+    const p = s.players.A;
+    p.active = p.bench.shift()!;
+    s.config.content.prints[3] = { printId: 3, gameplayId: evolved };
+    const card = p.prizes.pop()!.card!;
+    s.instances[card]!.printId = 3;
+    p.deck.push(card);
+    m.swap("A", 0, "bench", "trainer");
+    const host = p.active;
+    const sequence = s.progress.activeSince.A;
+    m.planEvolution(0);
+    m.selectEvolution([card], "evolve_from_deck");
+    expect(p.active).toBe(host);
+    expect(host.layers.at(-1)!.card).toBe(card);
+    expect(host.movedToActiveTurn).toBe(s.turn);
+    expect(s.progress.activeSince.A).toBeGreaterThan(sequence);
+    expect(s.stats.evolutions).toBe(1);
   });
   it("validates a damaged counter source and opposing destination", () => {
     const { m, s, frame } = fixture({ kind: "move_counters", max: 2 });

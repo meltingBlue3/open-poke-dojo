@@ -3,7 +3,13 @@ import type { RuleEvent } from "../events/facts.js";
 import { isBasic, other, type SeatId } from "../domain/content.js";
 import { definition } from "./board.js";
 import type { ResolutionFrame } from "../resolution/frame.js";
-import { canonical, type MatchState, type AdvanceInput } from "./model.js";
+import {
+  canonical,
+  hotState,
+  type MatchHotState,
+  type MatchState,
+  type AdvanceInput,
+} from "./model.js";
 export function intent({ payload, expectedCommitVersion, expectedPromptGeneration }: AdvanceInput) {
   return canonical({ payload, expectedCommitVersion, expectedPromptGeneration });
 }
@@ -19,8 +25,8 @@ export function digest(value: unknown) {
   }
   return [a, b].map((n) => (n >>> 0).toString(16).padStart(8, "0")).join("");
 }
-export function stateDigest({ receipts: _receipts, ...state }: MatchState) {
-  return digest(state);
+export function stateDigest(state: MatchState | MatchHotState) {
+  return digest("inputs" in state ? hotState(state) : state);
 }
 export function paymentEvidence(
   s: MatchState,
@@ -135,37 +141,35 @@ export function checkTurnHistory(s: MatchState, check: InvariantCheck) {
   const turns = windows.filter((e) => e.window === "T0");
   // Every new T0 after the opening must follow a completed checkup checkpoint.
   const checkups = windows.filter((w) => w.window === "C");
+  const index = new Map(windows.map((event, i) => [event, i]));
   const checkedTurns = windows.every(
     (w, i) =>
       w.window !== "T0" ||
       w.turn === 1 ||
       (windows[i - 1]?.window === "V" &&
         windows[i - 1]?.turn === w.turn - 1 &&
-        windows.slice(0, i).findLast((x) => x.window === "C")?.turn === w.turn - 1),
+        checkups[w.turn - 2]?.turn === w.turn - 1),
   );
   const clock = windows.filter((e) => ["T0", "T1", "Z", "C"].includes(e.window));
-  check(
-    "I05",
+  const validClock =
     checkedTurns &&
-      turns.length === s.turn &&
-      clock.length === expectedClockLength(s, clock.at(-1)?.window) &&
-      clock.every(
-        (e, i) =>
-          e.window === ["T0", "T1", "Z", "C"][i % 4] &&
-          e.turn === Math.floor(i / 4) + 1 &&
-          (e.window === "C"
-            ? e.seat === null &&
-              e.previousSeat === turns[e.turn - 1]?.seat &&
-              e.nextSeat ===
-                (turns[e.turn]?.seat ?? s.extraTurnQueue[0] ?? other(e.previousSeat)) &&
-              (windows[windows.indexOf(e) + 1]?.window === "K" ||
-                (task?.kind === "checkup" && e.turn === s.turn))
-            : e.seat === turns[e.turn - 1]?.seat),
-      ) &&
-      turns.every((e, i) => e.seat === (i ? checkups[i - 1]?.nextSeat : s.first)) &&
-      (!s.turn || turns.at(-1)?.seat === s.current),
-    "turn chain",
-  );
+    turns.length === s.turn &&
+    clock.length === expectedClockLength(s, clock.at(-1)?.window) &&
+    clock.every(
+      (e, i) =>
+        e.window === ["T0", "T1", "Z", "C"][i % 4] &&
+        e.turn === Math.floor(i / 4) + 1 &&
+        (e.window === "C"
+          ? e.seat === null &&
+            e.previousSeat === turns[e.turn - 1]?.seat &&
+            e.nextSeat === (turns[e.turn]?.seat ?? s.extraTurnQueue[0] ?? other(e.previousSeat)) &&
+            (windows[index.get(e)! + 1]?.window === "K" ||
+              (task?.kind === "checkup" && e.turn === s.turn))
+          : e.seat === turns[e.turn - 1]?.seat),
+    ) &&
+    turns.every((e, i) => e.seat === (i ? checkups[i - 1]?.nextSeat : s.first)) &&
+    (!s.turn || turns.at(-1)?.seat === s.current);
+  check("I05", validClock, "turn chain");
   return turns;
 }
 type PrizeHistory = {
@@ -173,6 +177,7 @@ type PrizeHistory = {
   emptied: Set<number>;
   faceUp: Set<number>;
   shuffles: number[];
+  lastTrainer?: CardInstanceId[];
 };
 function applyPrizeEvents(
   s: MatchState,
@@ -183,11 +188,9 @@ function applyPrizeEvents(
 ) {
   const { assigned, emptied, faceUp } = history;
   if (event.type === "prizeFaceUp") {
-    check(
-      "I07",
-      assigned[event.slot] === event.card && !emptied.has(event.slot) && !faceUp.has(event.slot),
-      "newly exposed Prize",
-    );
+    const available =
+      assigned[event.slot] === event.card && !emptied.has(event.slot) && !faceUp.has(event.slot);
+    check("I07", available, "newly exposed Prize");
     faceUp.add(event.slot);
   }
   if (event.type === "prize" || event.type === "prizeDiscarded") {
@@ -206,11 +209,8 @@ function applyPrizeEvents(
   }
   if (event.type === "prizeDeckTopSwapped") {
     const { slot, incoming } = event;
-    check(
-      "I07",
-      blindPrizeExchangeValid(s, a, assigned, emptied, faceUp, event),
-      "blind Prize exchange evidence",
-    );
+    const validExchange = blindPrizeExchangeValid(s, a, assigned, emptied, faceUp, event);
+    check("I07", validExchange, "blind Prize exchange evidence");
     assigned[slot] = incoming;
   }
 }
@@ -228,32 +228,27 @@ function applyPrizeShuffle(
   const { slots, exchange, randomIndex } = event;
   const order = s.random.records[randomIndex]?.result;
   const available = assigned.flatMap((_, i) => (emptied.has(i) ? [] : [i]));
-  check(
-    "I07",
-    shuffles.shift() === randomIndex &&
-      Array.isArray(order) &&
-      order.length === available.length &&
-      canonical(slots) === canonical(available),
-    "Prize shuffle evidence",
-  );
+  const matchesSlots =
+    shuffles.pop() === randomIndex &&
+    Array.isArray(order) &&
+    order.length === available.length &&
+    canonical(slots) === canonical(available);
+  check("I07", matchesSlots, "Prize shuffle evidence");
   if (exchange) {
     const { slot, source, card } = exchange;
     const reveal = events[index - 1];
-    const played = events.slice(0, index).findLast((e) => e.type === "trainerUsed" && e.seat === a);
-    check(
-      "I07",
+    const played = history.lastTrainer;
+    const verified =
       available.includes(slot) &&
-        assigned[slot] === card &&
-        isBasic(definition(s, card)) &&
-        reveal?.type === "cardsRevealed" &&
-        reveal.seat === a &&
-        reveal.cards.length === 1 &&
-        reveal.cards[0] === card &&
-        played?.type === "trainerUsed" &&
-        played.cards.length === 1 &&
-        played.cards[0] === source,
-      "Prize exchange evidence",
-    );
+      assigned[slot] === card &&
+      isBasic(definition(s, card)) &&
+      reveal?.type === "cardsRevealed" &&
+      reveal.seat === a &&
+      reveal.cards.length === 1 &&
+      reveal.cards[0] === card &&
+      played?.length === 1 &&
+      played[0] === source;
+    check("I07", verified, "Prize exchange evidence");
     assigned[slot] = source;
   }
   const cards = available.map((i) => assigned[i]!);
@@ -293,32 +288,29 @@ export function checkPrizeHistory(s: MatchState, check: InvariantCheck, a: SeatI
   const shuffles = s.random.records.flatMap((r, i) =>
     r.purpose === "shuffle-prizes-" + a ? [i] : [],
   );
-  const history = { assigned, emptied, faceUp, shuffles };
+  const history: PrizeHistory = { assigned, emptied, faceUp, shuffles: shuffles.reverse() };
   for (const [index, event] of events.entries()) {
     if (!("seat" in event) || event.seat !== a) continue;
+    if (event.type === "trainerUsed") history.lastTrainer = event.cards;
     if (event.type === "prizesShuffled") applyPrizeShuffle(s, check, a, history, event, index);
     else applyPrizeEvents(s, check, a, history, event);
   }
   check("I07", !shuffles.length, "unaccounted Prize shuffle");
   const reset = checkPrizeReset(s, check, a, assigned);
-  check(
-    "I07",
+  const validPrizes =
     placed.length === Number(!!p.prizes.length) &&
-      assigned.length === p.prizes.length &&
-      new Set(assigned.filter((_, i) => !emptied.has(i))).size === assigned.length - emptied.size &&
-      new Set(placed[0]?.cards).size === assigned.length &&
-      assigned.every((id) => s.instances[id]?.owner === a) &&
-      taken.every((e) => assigned[e.slot] === e.card) &&
-      p.prizes.every((x, i) => x.card === null || assigned[i] === x.card),
-    "prize instances",
-  );
-  check(
-    "I07",
+    assigned.length === p.prizes.length &&
+    new Set(assigned.filter((_, i) => !emptied.has(i))).size === assigned.length - emptied.size &&
+    new Set(placed[0]?.cards).size === assigned.length &&
+    assigned.every((id) => s.instances[id]?.owner === a) &&
+    taken.every((e) => assigned[e.slot] === e.card) &&
+    p.prizes.every((x, i) => x.card === null || assigned[i] === x.card);
+  check("I07", validPrizes, "prize instances");
+  const historyMatches =
     p.prizes.length === (s.turn || p.active ? 6 : 0) &&
-      p.prizes.every(
-        (x, i) =>
-          x.slot === i && faceUp.has(i) === !!x.faceUp && emptied.has(i) === (!x.card && !reset),
-      ),
-    a + " prize history",
-  );
+    p.prizes.every(
+      (x, i) =>
+        x.slot === i && faceUp.has(i) === !!x.faceUp && emptied.has(i) === (!x.card && !reset),
+    );
+  check("I07", historyMatches, a + " prize history");
 }

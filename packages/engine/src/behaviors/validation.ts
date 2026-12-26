@@ -5,15 +5,14 @@ import type {
 } from "../domain/content.js";
 import { ABILITY_RULES } from "../domain/constants.js";
 import type { CardBehaviorSet } from "./types.js";
-import { BUILTIN_BEHAVIORS, currentBehaviorSet } from "./registry.js";
+import { BUILTIN_BEHAVIOR_SET } from "./registry.js";
 
 export interface BehaviorRequirement {
   id: string;
   requiresEffectExecute: boolean;
 }
 
-const legacyBehaviorIds = new Set(BUILTIN_BEHAVIORS.map((b) => b.id));
-const knownRules: ReadonlySet<string> = new Set(ABILITY_RULES);
+const knownRules: readonly string[] = ABILITY_RULES;
 
 /** Traverse the whole effect subtree (including all current and future nested effect lists).
  * Other effect data, such as predicates and expressions, contains no behavior nodes. */
@@ -37,11 +36,11 @@ export function collectDefinitionBehaviors(def: CardDefinition): {
   function ability(slot: AbilitySlotDefinition) {
     if (slot.behavior !== undefined) add(slot.behavior);
     if (slot.rule !== undefined) {
-      if (!knownRules.has(slot.rule))
+      if (!knownRules.includes(slot.rule))
         errors.push(
           `unknown ability rule: ${slot.rule} (definition ${def.definitionId}, slot ${slot.id})`,
         );
-      else if (legacyBehaviorIds.has(slot.rule)) add(slot.rule);
+      else if (BUILTIN_BEHAVIOR_SET.has(slot.rule)) add(slot.rule);
     }
     effects(slot.activation?.effect);
   }
@@ -76,7 +75,7 @@ export function collectDefinitionBehaviors(def: CardDefinition): {
 export function findBehaviorResolutionErrors(
   content: MatchContentBundle,
   printIds?: readonly number[],
-  behaviors: CardBehaviorSet = currentBehaviorSet(),
+  behaviors: CardBehaviorSet = BUILTIN_BEHAVIOR_SET,
 ): string[] {
   const ids = printIds
     ? [...new Set(printIds.map((id) => content.prints[id]?.gameplayId))].filter(

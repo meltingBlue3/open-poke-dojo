@@ -5,14 +5,13 @@ import {
   checkInvariants,
   createMatch,
   createBehaviorSet,
-  currentBehaviorSet,
+  BUILTIN_BEHAVIOR_SET,
   findBehaviorResolutionErrors,
   isSerializableJson,
   readMatch,
   replayMatch,
   restoreMatch,
   stateDigest,
-  withBehaviorSet,
   type CardBehaviorSet,
   type MatchState,
   type ObserverRole,
@@ -56,7 +55,7 @@ function checkHidden(s: MatchState, set: CardBehaviorSet) {
 }
 
 function assertVerified(s: MatchState, set: CardBehaviorSet) {
-  expect(withBehaviorSet(set, () => checkInvariants(s))).toEqual([]);
+  expect(checkInvariants(s, set)).toEqual([]);
   expect(isSerializableJson(s)).toBe(true);
   const snap = JSON.parse(JSON.stringify(s)) as MatchState;
   expect(canonical(snap)).toBe(canonical(s));
@@ -84,7 +83,6 @@ function pausedChoice() {
 }
 
 it.each([0, 1])("L5 private choice %i persists, projects, restores and verifies", (choice) => {
-  const previous = currentBehaviorSet();
   const original = [...DEFAULT_RULES_BEHAVIORS.keys()];
   const { config, paused, set } = pausedChoice();
   expect(Object.isFrozen(set)).toBe(true);
@@ -115,10 +113,9 @@ it.each([0, 1])("L5 private choice %i persists, projects, restores and verifies"
   );
   checkHidden(final, set);
   checkHidden(assertVerified(final, set), set);
-  expect(currentBehaviorSet()).toBe(previous);
   expect([...DEFAULT_RULES_BEHAVIORS.keys()]).toEqual(original);
   expect(DEFAULT_RULES_BEHAVIORS.has(interactiveId)).toBe(false);
-  expect(previous.has(interactiveId)).toBe(false);
+  expect(BUILTIN_BEHAVIOR_SET.has(interactiveId)).toBe(false);
   expect(replayMatch(config, final.inputs, final).status).toBe("unresolved_ruling");
 });
 
@@ -184,7 +181,6 @@ it("same priority uses lexical ID, lower priority runs first, and actual effects
 it("createMatch, materialize and full catalog/preset audit fail fast without the required external executor", () => {
   const { config, catalog, decks } = fixture([{ kind: "behavior", id: interactiveId }]);
   const { content, rules } = config;
-  const previous = currentBehaviorSet();
   const incomplete = createRulesBehaviorSet([{ id: interactiveId }]);
   const complete = createRulesBehaviorSet([interactive]);
   const audit = (set: CardBehaviorSet) => auditContentBundle(content, catalog, decks, rules, set);
@@ -211,7 +207,6 @@ it("createMatch, materialize and full catalog/preset audit fail fast without the
       ok: false,
       errors: expect.arrayContaining([expect.stringContaining(diagnostic)]),
     });
-    expect(currentBehaviorSet()).toBe(previous);
   }
   const admitted = materialize(content, rules, config.decks, complete);
   expect(admitted).not.toBeNull();
@@ -223,7 +218,6 @@ it("createMatch, materialize and full catalog/preset audit fail fast without the
     ).status,
   ).toBe("candidate");
   expect(audit(complete)).toEqual({ ok: true, errors: [], blockedPairs: [] });
-  expect(currentBehaviorSet()).toBe(previous);
   expect(DEFAULT_RULES_BEHAVIORS.has(interactiveId)).toBe(false);
 });
 
@@ -263,8 +257,8 @@ it("admits a shipped L5 through the audited default but not through a missing or
   expect(auditContentBundle(config.content, catalog, decks, config.rules, empty).ok).toBe(false);
   const audit = (set?: CardBehaviorSet) =>
     auditContentBundle(config.content, catalog, decks, config.rules, set);
-  expect(withBehaviorSet(empty, () => audit()).ok).toBe(false);
-  expect(withBehaviorSet(empty, () => audit(DEFAULT_RULES_BEHAVIORS)).ok).toBe(true);
+  expect(audit(empty).ok).toBe(false);
+  expect(audit(DEFAULT_RULES_BEHAVIORS).ok).toBe(true);
   for (const behaviors of [undefined, empty]) {
     expect(findBehaviorResolutionErrors(config.content, undefined, behaviors)).toEqual([
       expect.stringContaining(id),

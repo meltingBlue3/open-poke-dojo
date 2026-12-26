@@ -5,22 +5,22 @@ import {
   type AbilitySlotDefinition,
   type AttackSlotDefinition,
 } from "../domain/content.js";
-import type { MatchState as S, InPlayEntityRecord as E } from "../state/model.js";
+import type { Position as S, InPlayEntityRecord as E } from "../state/model.js";
 import { board, definition, pokemon, top, remainingHP } from "../state/queries.js";
 import {
   queryEffectiveAbilities,
   attacks,
-  nativeSlots,
   queryAttackRestrictions,
   queryEffectiveEnergyUnits,
+  values as modifierValues,
   queryEffectiveAttackCost,
-  values,
+  nativeSlots,
 } from "./index.js";
 import {
   applyBehaviorCardRewrites,
-  collectBehaviorMainActions,
   resolveBehaviorBorrowedAttack,
   canBehaviorAttackAgain,
+  collectBehaviorMainActions,
 } from "../behaviors/registry.js";
 import { available } from "../usage/index.js";
 import { matchEnergy } from "../energy/matcher.js";
@@ -93,7 +93,7 @@ export function moves(s: S, second = false) {
       (a) =>
         (s.turn > 1 || s.config.rules.firstTurn?.attack || a.firstTurn) &&
         p.lostZone.length >= (a.minLostZone ?? 0) &&
-        !values(s, s.current, "cannot_attack", e, a.id).length &&
+        !modifierValues(s, s.current, "cannot_attack", e, a.id).length &&
         (!(a.copyOpponentAttack || a.copyOwnBenchAttack) || copyableAttacks(s, a).length) &&
         (!second || has(s, e, "repeat") || (!a.grant && !first?.granted)) &&
         (!a.requiresBench || s.players[other(s.current)].bench.length) &&
@@ -262,13 +262,18 @@ export function suppressionConflict(slots: (seat: SeatId) => AbilitySlotDefiniti
   }
   return null;
 }
-export function diagnostic(s: S, staticCheck = false, proposal = s) {
-  const sources = conflict(proposal, staticCheck) ?? [];
+export function diagnostic(
+  s: Pick<S, "commitVersion">,
+  step: string,
+  sources: string[],
+  missingEvidence = "mutual suppression ruling",
+) {
+  const conflictingOrders = sources.length ? [sources, [...sources].reverse()] : [];
   return {
     sources,
-    step: staticCheck ? "admission" : "abilities",
-    conflictingOrders: sources.length ? [sources, [...sources].reverse()] : [],
-    missingEvidence: "mutual suppression ruling",
+    step,
+    conflictingOrders,
+    missingEvidence,
     lastTrustedCommitVersion: s.commitVersion,
   };
 }

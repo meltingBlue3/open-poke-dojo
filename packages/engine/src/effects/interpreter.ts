@@ -23,13 +23,7 @@ export function finishAttack(m: Mutation) {
     m.finishDamage();
     const s = m.s;
     const attacker = board(s.players[s.current]).find((e) => e.id === s.progress.strike?.user);
-    const start = s.events.findLastIndex((event) => event.type === "attack");
-    const counters = s.events
-      .slice(start + 1)
-      .reduce(
-        (sum, event) => sum + (event.type === "damage" ? (event.retaliationCounters ?? 0) : 0),
-        0,
-      );
+    const counters = s.progress.strike?.retaliationCounters;
     if (attacker && counters) m.countersOn(s.current, attacker, counters);
     if ((m.s.progress.damageResponses?.length ?? 0) > 1)
       return m.request({ kind: "damage_response_order" });
@@ -59,7 +53,7 @@ function completeChild(m: Mutation, f: ResolutionFrame) {
 }
 function finishPreDamage(m: Mutation, f: ResolutionFrame) {
   const s = m.s;
-  const declaration = s.events.findLast((event) => event.type === "attack");
+  const declaration = s.progress.strike;
   if (!declaration) throw Error("missing pre-damage declaration");
   const resource = executingAttack(s, declaration.attack)?.body;
   if (resource?.prizeOrEnergyDamage) {
@@ -84,7 +78,7 @@ function finishPreDamage(m: Mutation, f: ResolutionFrame) {
   return hit(m, declaration.attack);
 }
 function finishFrame(m: Mutation, f: ResolutionFrame): "continue" | void {
-  if (f.returnTarget === "M") m.dispose("discard");
+  if (f.returnTarget === "M") m.dispose();
   m.popFrame();
   switch (f.returnTarget) {
     case "parent":
