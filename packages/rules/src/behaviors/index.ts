@@ -1,3 +1,6 @@
+import { crispin } from "./sv-crispin.js";
+import { sada } from "./sv-sada.js";
+import { discardBoard, discardOpponentTop, healAll } from "./sv-staples.js";
 import {
   type Position,
   createScriptSet,
@@ -45,6 +48,11 @@ const RULE_SCRIPTS: readonly CardScript[] = [
   swapOpponentPrizeDeckTop,
   exchangePrize,
   ...litmusScripts,
+  crispin,
+  sada,
+  discardBoard,
+  discardOpponentTop,
+  healAll,
 ].map((script) =>
   script.effectExecute && !script.validateParams
     ? { ...script, validateParams: (params) => !params || !Object.keys(params).length }

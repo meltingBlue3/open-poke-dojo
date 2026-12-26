@@ -1,0 +1,27 @@
+{
+  "id": "era-csvm2ac-practice",
+  "name": "大师预组 猛雷鼓ex · 练习",
+  "shortName": "猛雷鼓ex",
+  "eraId": "CSVM2aC",
+  "unresolvedCombinations": [],
+  "membership": {
+    "kind": "reviewed-practice",
+    "policyId": "dojo-csvm2ac-practice",
+    "revision": "m7.1-r1",
+    "asOf": "2026-12-27",
+    "rosters": ["csvm2ac-raging-bolt"],
+    "exceptions": [],
+    "evidence": {
+      "source": "wishlab-csvm2ac",
+      "locator": "CSVM2aC primary prints 20670–20700; 27 reviewed, four deferred."
+    },
+    "note": "独立练习资格。基本草、雷、斗能量取已入库 CSVH1C 印刷，不视为同一商品。",
+    "exceptionGroups": [
+      {
+        "source": "wishlab-csvm2ac",
+        "setCode": "CSVM2aC",
+        "printRanges": ["20683..20684,20691,20696,20699"]
+      }
+    ]
+  }
+}

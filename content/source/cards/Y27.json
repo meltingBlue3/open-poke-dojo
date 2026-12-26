@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y27",
+      "printId": 20682,
+      "setCode": "CSVM2aC",
+      "collectorNumber": "013/031",
+      "text": "选择自己弃牌区中最多2张基本能量，在给对手看过之后，加入手牌。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y27",
+        "definitionId": "T0303.1",
+        "name": "能量回收",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "recover_discard",
+            "destination": "hand",
+            "filters": ["basic_energy"],
+            "max": 2
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1399",
+      "printId": 20677,
+      "setCode": "CSVM2aC",
+      "collectorNumber": "008/031",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E0376": "将自己的手牌全部放于弃牌区，从牌库上方抽取6张卡牌。",
+        "E0313": "将自己场上宝可梦身上附着的任意数量的基本能量放于弃牌区，造成其张数×70伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1399",
+        "definitionId": "Y1399.v1",
+        "name": "猛雷鼓ex",
+        "ruleTags": ["ex", "ancient"],
+        "category": "pokemon",
+        "prizes": 2,
+        "basic": true,
+        "stage": "basic",
+        "hp": 240,
+        "attribute": 10,
+        "retreat": 3,
+        "weakness": null,
+        "resistance": null,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0376",
+            "name": "飞溅咆哮",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "move_hand",
+                "side": "self",
+                "destination": "discard",
+                "count": "all"
+              },
+              {
+                "kind": "draw_cards",
+                "side": "self",
+                "count": 6
+              }
+            ]
+          },
+          {
+            "id": "E0313",
+            "name": "极雷轰",
+            "cost": [4, 6],
+            "damage": 0,
+            "preDamageEffect": [
+              {
+                "kind": "behavior",
+                "id": "rules.discard-own-board-basic-energy"
+              }
+            ],
+            "preDamageCount": {
+              "step": 0,
+              "per": 70
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

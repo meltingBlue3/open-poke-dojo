@@ -49,5 +49,9 @@
   "wishlab-m6-4": {
     "uri": "urn:opd:wishlab-sqlite:m6.4-litmus",
     "revision": "34c32e6594845c8994986f66243b9b80fe44aee934d13a0ee2615013d4b8ca74"
+  },
+  "wishlab-csvm2ac": {
+    "uri": "urn:opd:wishlab-sqlite:csvm2ac",
+    "revision": "1943a83f87afc0ff5bb0d33ffde319f8437b426c1e87b2733c53754f84931344"
   }
 }

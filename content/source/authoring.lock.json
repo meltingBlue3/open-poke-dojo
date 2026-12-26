@@ -238,6 +238,32 @@
       "playablePrints": "2446,3455,10331,15638,16129,21849",
       "bindingsCount": 6,
       "bindingsSha256": "2241780678d95b7bf3dcc78056c22cfc8664ea16cf416f6bb2faecb0e7c5033f"
+    },
+    {
+      "id": "era-csvm2ac-practice",
+      "rules": {
+        "firstTurn": {
+          "attack": false,
+          "supporter": false
+        },
+        "toolsAreItems": false,
+        "unresolvedCombinations": []
+      },
+      "membership": {
+        "kind": "reviewed-practice",
+        "policyId": "dojo-csvm2ac-practice",
+        "revision": "m7.1-r1",
+        "asOf": "2026-12-27",
+        "rosters": [
+          "csvm2ac-raging-bolt"
+        ],
+        "exceptionsCount": 5,
+        "exceptionsSha256": "9d657a9a3d7ff07cea64363766402a929e825f769fff198ef6cae459dbda8754"
+      },
+      "playableCount": 30,
+      "playablePrints": "12651,12654,12656,20670..20671,20673,20675..20677,20679..20680,20682..20700",
+      "bindingsCount": 30,
+      "bindingsSha256": "f7406d16c24a3345ecee8af4c3dde22bf788276b9b7bef1c3702955a82aa19ee"
     }
   ],
   "rosters": [
@@ -325,10 +351,15 @@
       "id": "cs1-5c-gas-corviknight",
       "format": "era-cs1.5c-practice",
       "cards": "5210x4 5211x3 5220x4 5221x3 5222x3 5203x3 5204x2 5227x4 5232x4 5233x3 5238x1 16x15 14x7 5231x2 5228x2"
+    },
+    {
+      "id": "csvm2ac-raging-bolt",
+      "format": "era-csvm2ac-practice",
+      "cards": "20677x3 20670x3 20676x1 20673x1 20675x1 20671x1 20679x2 20680x2 20695x4 20694x2 20690x1 20685x2 20682x1 20689x1 20686x4 20687x4 20688x4 20697x2 20698x2 20700x2 20692x2 20693x1 12651x6 12654x4 12656x4"
     }
   ],
-  "lockedPrintsCount": 437,
-  "printSha256": "64894aeac863d9cf28d52e37ccfd025176463ea35c0a1063c12248c71210b955",
-  "lockedRevisionsCount": 293,
-  "revisionSha256": "9c26f7d639ebca61ebc3073ae53362350b3c534613064b2f940d2753723d2cdb"
+  "lockedPrintsCount": 464,
+  "printSha256": "c8220d68ab4d021b3373ee7bffa4f6c429fa32045be3d737a4344e1d9a6e79cf",
+  "lockedRevisionsCount": 305,
+  "revisionSha256": "7a21af74a71d8fee3ea8456ac2f8d8e33ad0e9770c9b2dd86465007a245aff69"
 }

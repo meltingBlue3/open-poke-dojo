@@ -166,3 +166,7 @@ CSVE1C2 的 51 张主商品印刷现全部正式准入；8 张关联的基本能
 - **强类型选择与受限写入**：脚本内一律通过 `PromptBuilder`（`selectEntities`、`selectGroup`、`selectCards`、`selectAttachments`、`choose`）声明交互并获取解码后的领域实体或卡牌 ID，使用 `Energy` 枚举常量表达属性，严禁手拼字符串引用或能量魔法数字；状态变更通过同步作用域锁定的 `RuleOps`（`zones`、`board`、`modifiers`、`flow`）执行，自动复用引擎统一的目标保护与区位守恒校验。
 - **三相钩子与通用主动动作**：卡牌、特性与招式均可通过 `script` 挂载 `onQuery*`（伤害、最大 HP、费用、弱点、额外奖赏、压制与行动锁）、`would*`（移动去向、致命生还、击昏奖赏修正、硬币替换、竞技场顶替）和 `did*`（手牌附着、进化、入场、受击响应、脱离附着、击昏补牌）钩子；场上或弃牌区主动动作统一复用 `{ kind: "card_action" }`，前端无需新增专属控件。
 - **三卡零核心改动试金与门禁**：[M6.4 试金脚本](../../packages/rules/src/behaviors/litmus.ts)与 `era-m6-litmus-practice` 练习档在不改动核心四包一行的前提下准入铁臂膀ex（15638，`onQueryExtraPrizes`）、诸岛巡礼之证（3455，`onQueryMaxHp` + `wouldKnockOut`）与光辉胡地（10331，三步 `PromptBuilder` + `effectValidateStepState`）。纯卡牌提交可用 `pnpm card:isolation-check` 校验隔离边界（仅放行 `content/source/`、`packages/rules/` 与 `docs/`，`tools/card-content/test/` 冻结为编译器单测），并用[表驱动场景运行器](../../packages/rules/test/table-scenarios.ts)在每步自动执行冷恢复、从零重演、`I01–I32` 不变量与四视角可见性对账。
+
+## M7.1 猛雷鼓 ex
+
+见 [CSVM2aC 全印刷核验与练习准入账本](../reference/csvm2ac-m71.md)。
