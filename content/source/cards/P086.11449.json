@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P086.11449",
+      "printId": 11449,
+      "setCode": "151C",
+      "collectorNumber": "086/151"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P086.11449",
+        "definitionId": "P086.11449.v1",
+        "name": "小海狮",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 3,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1045", "name": "丝丝寒意", "cost": [3], "damage": 20 }]
+      }
+    }
+  ]
+}

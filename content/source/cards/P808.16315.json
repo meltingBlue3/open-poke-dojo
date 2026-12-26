@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P808.16315",
+      "printId": 16315,
+      "setCode": "CSV7C",
+      "collectorNumber": "149/204"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P808.16315",
+        "definitionId": "P808.16315.v1",
+        "name": "美录坦",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 8,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1685", "name": "头锤", "cost": [8, 8], "damage": 50 }]
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "prints": [
+    { "gameplayId": "P0570", "printId": 20095, "setCode": "CSV10C", "collectorNumber": "144/222" }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0570",
+        "definitionId": "P0570.v1",
+        "name": "N的索罗亚",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1939", "name": "抓", "cost": [7], "damage": 20 }]
+      }
+    }
+  ]
+}

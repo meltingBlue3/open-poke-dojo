@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0946.16194",
+      "printId": 16194,
+      "setCode": "CSV7C",
+      "collectorNumber": "028/204"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0946.16194",
+        "definitionId": "P0946.16194.v1",
+        "name": "纳噬草",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1640", "name": "针刺", "cost": [11, 11], "damage": 30 }]
+      }
+    }
+  ]
+}

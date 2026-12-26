@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P744.11283",
+      "printId": 11283,
+      "setCode": "CBB1C",
+      "collectorNumber": "12 01/05"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P744.11283",
+        "definitionId": "P744.11283.v1",
+        "name": "岩狗狗",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1298", "name": "落石", "cost": [6], "damage": 10 },
+          { "id": "D1299", "name": "咬住", "cost": [6, 11, 11], "damage": 40 }
+        ]
+      }
+    }
+  ]
+}

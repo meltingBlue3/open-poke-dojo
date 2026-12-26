@@ -1,0 +1,26 @@
+{
+  "prints": [
+    { "gameplayId": "P0969", "printId": 13241, "setCode": "CSV3C", "collectorNumber": "078/130" }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0969",
+        "definitionId": "P0969.v1",
+        "name": "晶光芽",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1206", "name": "落石", "cost": [6], "damage": 20 }]
+      }
+    }
+  ]
+}

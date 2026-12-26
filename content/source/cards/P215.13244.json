@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P215.13244",
+      "printId": 13244,
+      "setCode": "CSV3C",
+      "collectorNumber": "081/130"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P215.13244",
+        "definitionId": "P215.13244.v1",
+        "name": "狃拉",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1478", "name": "亮爪", "cost": [7], "damage": 20 }]
+      }
+    }
+  ]
+}

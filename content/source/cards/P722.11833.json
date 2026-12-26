@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P722.11833",
+      "printId": 11833,
+      "setCode": "CSV1C",
+      "collectorNumber": "006/127"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P722.11833",
+        "definitionId": "P722.11833.v1",
+        "name": "木木枭",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1368", "name": "锐利之羽", "cost": [1], "damage": 20 }]
+      }
+    }
+  ]
+}

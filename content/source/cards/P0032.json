@@ -1,0 +1,29 @@
+{
+  "prints": [
+    { "gameplayId": "P0032", "printId": 20076, "setCode": "CSV10C", "collectorNumber": "125/222" }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0032",
+        "definitionId": "P0032.v1",
+        "name": "火箭队的尼多朗",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1718", "name": "突刺", "cost": [7], "damage": 10 },
+          { "id": "D1936", "name": "头突", "cost": [7, 11], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

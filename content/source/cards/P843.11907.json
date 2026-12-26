@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P843.11907",
+      "printId": 11907,
+      "setCode": "CSV1C",
+      "collectorNumber": "080/127"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P843.11907",
+        "definitionId": "P843.11907.v1",
+        "name": "沙包蛇",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1074", "name": "掷泥", "cost": [6, 11], "damage": 30 }]
+      }
+    }
+  ]
+}

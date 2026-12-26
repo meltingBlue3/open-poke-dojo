@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P682.18565",
+      "printId": 18565,
+      "setCode": "PROMO21",
+      "collectorNumber": "245/SV-P"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P682.18565",
+        "definitionId": "P682.18565.v1",
+        "name": "粉香香",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0930", "name": "妖精之风", "cost": [5], "damage": 20 }]
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0912.11862",
+      "printId": 11862,
+      "setCode": "CSV1C",
+      "collectorNumber": "035/127"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0912.11862",
+        "definitionId": "P0912.11862.v1",
+        "name": "润水鸭",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0466", "name": "拍击", "cost": [11], "damage": 10 },
+          { "id": "D1380", "name": "重踢", "cost": [3, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

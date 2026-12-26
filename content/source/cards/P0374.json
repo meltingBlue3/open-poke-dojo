@@ -1,0 +1,26 @@
+{
+  "prints": [
+    { "gameplayId": "P0374", "printId": 20104, "setCode": "CSV10C", "collectorNumber": "153/222" }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0374",
+        "definitionId": "P0374.v1",
+        "name": "大吾的铁哑铃",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 8,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0841", "name": "冲撞", "cost": [8, 11], "damage": 30 }]
+      }
+    }
+  ]
+}

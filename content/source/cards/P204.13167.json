@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P204.13167",
+      "printId": 13167,
+      "setCode": "CSV3C",
+      "collectorNumber": "004/130"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P204.13167",
+        "definitionId": "P204.13167.v1",
+        "name": "榛果球",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 1,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1443", "name": "滚动", "cost": [1, 1], "damage": 30 }]
+      }
+    }
+  ]
+}

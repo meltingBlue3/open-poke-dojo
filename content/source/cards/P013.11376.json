@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P013.11376",
+      "printId": 11376,
+      "setCode": "151C",
+      "collectorNumber": "013/151"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P013.11376",
+        "definitionId": "P013.11376.v1",
+        "name": "独角虫",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0131", "name": "冲撞", "cost": [1], "damage": 10 },
+          { "id": "D0215", "name": "虫咬", "cost": [11, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

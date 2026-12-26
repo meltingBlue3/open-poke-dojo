@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P447.11901",
+      "printId": 11901,
+      "setCode": "CSV1C",
+      "collectorNumber": "074/127"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P447.11901",
+        "definitionId": "P447.11901.v1",
+        "name": "利欧路",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1391", "name": "刺拳", "cost": [11], "damage": 10 },
+          { "id": "D1392", "name": "踢倒", "cost": [6, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

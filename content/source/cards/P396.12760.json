@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P396.12760",
+      "printId": 12760,
+      "setCode": "CSV2C",
+      "collectorNumber": "102/128"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P396.12760",
+        "definitionId": "P396.12760.v1",
+        "name": "姆克儿",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0037", "name": "振翅", "cost": [11], "damage": 20 }]
+      }
+    }
+  ]
+}

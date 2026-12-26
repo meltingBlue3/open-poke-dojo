@@ -1,0 +1,26 @@
+{
+  "prints": [
+    { "gameplayId": "P0218", "printId": 19982, "setCode": "CSV10C", "collectorNumber": "031/222" }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0218",
+        "definitionId": "P0218.v1",
+        "name": "阿响的熔岩虫",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1911", "name": "吐火", "cost": [2], "damage": 20 }]
+      }
+    }
+  ]
+}

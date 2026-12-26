@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P048.11411",
+      "printId": 11411,
+      "setCode": "151C",
+      "collectorNumber": "048/151"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P048.11411",
+        "definitionId": "P048.11411.v1",
+        "name": "毛球",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 1,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0246", "name": "啃咬", "cost": [11], "damage": 10 },
+          { "id": "D1325", "name": "光束", "cost": [1, 11, 11], "damage": 40 }
+        ]
+      }
+    }
+  ]
+}

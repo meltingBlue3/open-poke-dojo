@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P848.11875",
+      "printId": 11875,
+      "setCode": "CSV1C",
+      "collectorNumber": "048/127"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P848.11875",
+        "definitionId": "P848.11875.v1",
+        "name": "电音婴",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 4,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0816", "name": "啃咬", "cost": [11, 11], "damage": 20 }]
+      }
+    }
+  ]
+}

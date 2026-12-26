@@ -1,0 +1,29 @@
+{
+  "prints": [
+    { "gameplayId": "P0942", "printId": 11293, "setCode": "CBB1C", "collectorNumber": "14 01/05" }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0942",
+        "definitionId": "P0942.v1",
+        "name": "偶叫獒",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 7,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0534", "name": "踢飞", "cost": [11, 11], "damage": 20 },
+          { "id": "D1301", "name": "锐利之牙", "cost": [7, 11, 11], "damage": 50 }
+        ]
+      }
+    }
+  ]
+}

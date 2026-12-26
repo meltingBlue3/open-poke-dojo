@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P868.17467",
+      "printId": 17467,
+      "setCode": "CSV8C",
+      "collectorNumber": "090/207"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P868.17467",
+        "definitionId": "P868.17467.v1",
+        "name": "小仙奶",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1768", "name": "喃喃自语", "cost": [5], "damage": 20 }]
+      }
+    }
+  ]
+}

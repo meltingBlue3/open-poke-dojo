@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P527.22822",
+      "printId": 22822,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "033/086"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P527.22822",
+        "definitionId": "P527.22822.v1",
+        "name": "滚滚蝙蝠",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D2070", "name": "爱心印章", "cost": [11], "damage": 10 }]
+      }
+    }
+  ]
+}

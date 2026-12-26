@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0971.14300",
+      "printId": 14300,
+      "setCode": "CSV4C",
+      "collectorNumber": "061/129"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0971.14300",
+        "definitionId": "P0971.14300.v1",
+        "name": "墓仔狗",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0897", "name": "啃咬", "cost": [5], "damage": 10 },
+          { "id": "D0265", "name": "幽魂射击", "cost": [5, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

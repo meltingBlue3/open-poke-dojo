@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P619.22838",
+      "printId": 22838,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "049/086"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P619.22838",
+        "definitionId": "P619.22838.v1",
+        "name": "功夫鼬",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0367", "name": "重踢", "cost": [6], "damage": 20 }]
+      }
+    }
+  ]
+}

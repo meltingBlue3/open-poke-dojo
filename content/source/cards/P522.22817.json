@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P522.22817",
+      "printId": 22817,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "028/086"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P522.22817",
+        "definitionId": "P522.22817.v1",
+        "name": "斑斑马",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0849", "name": "踢飞", "cost": [11], "damage": 10 },
+          { "id": "D2068", "name": "电气踢", "cost": [4, 11], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

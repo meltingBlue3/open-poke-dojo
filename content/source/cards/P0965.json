@@ -1,0 +1,26 @@
+{
+  "prints": [
+    { "gameplayId": "P0965", "printId": 11923, "setCode": "CSV1C", "collectorNumber": "096/127" }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0965",
+        "definitionId": "P0965.v1",
+        "name": "噗隆隆",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 8,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1403", "name": "头突", "cost": [8, 11, 11], "damage": 60 }]
+      }
+    }
+  ]
+}

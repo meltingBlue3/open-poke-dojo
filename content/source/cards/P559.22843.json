@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P559.22843",
+      "printId": 22843,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "054/086"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P559.22843",
+        "definitionId": "P559.22843.v1",
+        "name": "滑滑小子",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D2004", "name": "头锤", "cost": [7], "damage": 10 },
+          { "id": "D2079", "name": "攻入", "cost": [7, 7], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

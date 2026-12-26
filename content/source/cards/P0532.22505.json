@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0532.22505",
+      "printId": 22505,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "050/086"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0532.22505",
+        "definitionId": "P0532.22505.v1",
+        "name": "搬运小匠",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0735", "name": "踢倒", "cost": [6], "damage": 10 },
+          { "id": "D2056", "name": "怪力", "cost": [6, 11, 11], "damage": 50 }
+        ]
+      }
+    }
+  ]
+}

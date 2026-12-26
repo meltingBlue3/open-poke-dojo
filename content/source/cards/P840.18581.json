@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P840.18581",
+      "printId": 18581,
+      "setCode": "CSV9C",
+      "collectorNumber": "011/208"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P840.18581",
+        "definitionId": "P840.18581.v1",
+        "name": "啃果虫",
+        "category": "pokemon",
+        "hp": 40,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1829", "name": "汁液喷吐", "cost": [1], "damage": 20 }]
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "prints": [
+    { "gameplayId": "P0974", "printId": 12692, "setCode": "CSV2C", "collectorNumber": "034/128" }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0974",
+        "definitionId": "P0974.v1",
+        "name": "走鲸",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 3,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0185", "name": "撞击", "cost": [11, 11], "damage": 30 }]
+      }
+    }
+  ]
+}

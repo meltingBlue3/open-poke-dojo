@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P551.11903",
+      "printId": 11903,
+      "setCode": "CSV1C",
+      "collectorNumber": "076/127"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P551.11903",
+        "definitionId": "P551.11903.v1",
+        "name": "黑眼鳄",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1394", "name": "啃咬", "cost": [6], "damage": 10 },
+          { "id": "D1395", "name": "冲撞", "cost": [6, 6], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

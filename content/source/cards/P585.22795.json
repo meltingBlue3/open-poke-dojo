@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P585.22795",
+      "printId": 22795,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "006/086"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P585.22795",
+        "definitionId": "P585.22795.v1",
+        "name": "四季鹿",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1023", "name": "后踢", "cost": [11, 11], "damage": 30 }]
+      }
+    }
+  ]
+}
