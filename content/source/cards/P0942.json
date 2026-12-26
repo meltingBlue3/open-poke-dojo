@@ -1,6 +1,36 @@
 {
   "prints": [
-    { "gameplayId": "P0942", "printId": 11293, "setCode": "CBB1C", "collectorNumber": "14 01/05" }
+    { "gameplayId": "P0942", "printId": 11293, "setCode": "CBB1C", "collectorNumber": "14 01/05" },
+    {
+      "gameplayId": "P0942",
+      "printId": 11294,
+      "setCode": "CBB1C",
+      "collectorNumber": "14 02/05"
+    },
+    {
+      "gameplayId": "P0942",
+      "printId": 11295,
+      "setCode": "CBB1C",
+      "collectorNumber": "14 03/05"
+    },
+    {
+      "gameplayId": "P0942",
+      "printId": 11296,
+      "setCode": "CBB1C",
+      "collectorNumber": "14 04/05"
+    },
+    {
+      "gameplayId": "P0942",
+      "printId": 11297,
+      "setCode": "CBB1C",
+      "collectorNumber": "14 05/05"
+    },
+    {
+      "gameplayId": "P0942",
+      "printId": 13581,
+      "setCode": "CSVH2C",
+      "collectorNumber": "021/058"
+    }
   ],
   "revisions": [
     {

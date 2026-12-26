@@ -8,6 +8,33 @@
       "slotText": {
         "E0515": "追加造成对手战斗宝可梦身上附着的能量数量×20伤害。"
       }
+    },
+    {
+      "gameplayId": "P281",
+      "printId": 12712,
+      "setCode": "CSV2C",
+      "collectorNumber": "054/128",
+      "slotText": {
+        "E0515": "追加造成对手战斗宝可梦身上附着的能量数量×20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P281",
+      "printId": 13952,
+      "setCode": "CSVL1C",
+      "collectorNumber": "025/049",
+      "slotText": {
+        "E0515": "追加造成对手战斗宝可梦身上附着的能量数量×20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P281",
+      "printId": 13994,
+      "setCode": "CSVL1C",
+      "collectorNumber": "067/049",
+      "slotText": {
+        "E0515": "追加造成对手战斗宝可梦身上附着的能量数量×20伤害。"
+      }
     }
   ],
   "revisions": [

@@ -5,6 +5,36 @@
       "printId": 11283,
       "setCode": "CBB1C",
       "collectorNumber": "12 01/05"
+    },
+    {
+      "gameplayId": "P744.11283",
+      "printId": 11284,
+      "setCode": "CBB1C",
+      "collectorNumber": "12 02/05"
+    },
+    {
+      "gameplayId": "P744.11283",
+      "printId": 11285,
+      "setCode": "CBB1C",
+      "collectorNumber": "12 03/05"
+    },
+    {
+      "gameplayId": "P744.11283",
+      "printId": 11286,
+      "setCode": "CBB1C",
+      "collectorNumber": "12 04/05"
+    },
+    {
+      "gameplayId": "P744.11283",
+      "printId": 11287,
+      "setCode": "CBB1C",
+      "collectorNumber": "12 05/05"
+    },
+    {
+      "gameplayId": "P744.11283",
+      "printId": 12736,
+      "setCode": "CSV2C",
+      "collectorNumber": "078/128"
     }
   ],
   "revisions": [

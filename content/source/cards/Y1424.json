@@ -6,6 +6,27 @@
       "setCode": "CSV7C",
       "collectorNumber": "198/204",
       "text": "将自己的1只剩余HP在「30」及以下的宝可梦的HP，全部回复。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y1424",
+      "printId": 16401,
+      "setCode": "CSV7C",
+      "collectorNumber": "235/204",
+      "text": "将自己的1只剩余HP在「30」及以下的宝可梦的HP，全部回复。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y1424",
+      "printId": 16415,
+      "setCode": "CSV7C",
+      "collectorNumber": "249/204",
+      "text": "将自己的1只剩余HP在「30」及以下的宝可梦的HP，全部回复。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y1424",
+      "printId": 19535,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "198/208",
+      "text": "将自己的1只剩余HP在「30」及以下的宝可梦的HP，全部回复。|在自己的回合只可以使用1张支援者卡。"
     }
   ],
   "revisions": [

@@ -1,6 +1,12 @@
 {
   "prints": [
-    { "gameplayId": "P0032", "printId": 20076, "setCode": "CSV10C", "collectorNumber": "125/222" }
+    { "gameplayId": "P0032", "printId": 20076, "setCode": "CSV10C", "collectorNumber": "125/222" },
+    {
+      "gameplayId": "P0032",
+      "printId": 22383,
+      "setCode": "PROMOSVEVENT06",
+      "collectorNumber": "465/SV-P"
+    }
   ],
   "revisions": [
     {

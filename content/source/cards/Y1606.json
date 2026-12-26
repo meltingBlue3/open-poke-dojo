@@ -6,6 +6,20 @@
       "setCode": "CSV10C",
       "collectorNumber": "192/222",
       "text": "选择自己弃牌区中最多5张宝可梦，在给对手看过之后放回牌库并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "Y1606",
+      "printId": 22019,
+      "setCode": "CSVH6C",
+      "collectorNumber": "033/054",
+      "text": "选择自己弃牌区中最多5张宝可梦，在给对手看过之后放回牌库并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "Y1606",
+      "printId": 22392,
+      "setCode": "PROMOSVEVENT06",
+      "collectorNumber": "474/SV-P",
+      "text": "选择自己弃牌区中最多5张宝可梦，在给对手看过之后放回牌库并重洗牌库。|在自己的回合可以使用任意张物品卡。"
     }
   ],
   "revisions": [

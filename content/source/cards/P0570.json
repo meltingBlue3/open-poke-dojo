@@ -1,6 +1,54 @@
 {
   "prints": [
-    { "gameplayId": "P0570", "printId": 20095, "setCode": "CSV10C", "collectorNumber": "144/222" }
+    { "gameplayId": "P0570", "printId": 20095, "setCode": "CSV10C", "collectorNumber": "144/222" },
+    {
+      "gameplayId": "P0570",
+      "printId": 22359,
+      "setCode": "MISSION11",
+      "collectorNumber": "441/SV-P"
+    },
+    {
+      "gameplayId": "P0570",
+      "printId": 23250,
+      "setCode": "CBB7C",
+      "collectorNumber": "19 01/07"
+    },
+    {
+      "gameplayId": "P0570",
+      "printId": 23251,
+      "setCode": "CBB7C",
+      "collectorNumber": "19 02/07"
+    },
+    {
+      "gameplayId": "P0570",
+      "printId": 23252,
+      "setCode": "CBB7C",
+      "collectorNumber": "19 03/07"
+    },
+    {
+      "gameplayId": "P0570",
+      "printId": 23253,
+      "setCode": "CBB7C",
+      "collectorNumber": "19 04/07"
+    },
+    {
+      "gameplayId": "P0570",
+      "printId": 23254,
+      "setCode": "CBB7C",
+      "collectorNumber": "19 05/07"
+    },
+    {
+      "gameplayId": "P0570",
+      "printId": 23255,
+      "setCode": "CBB7C",
+      "collectorNumber": "19 06/07"
+    },
+    {
+      "gameplayId": "P0570",
+      "printId": 23256,
+      "setCode": "CBB7C",
+      "collectorNumber": "19 07/07"
+    }
   ],
   "revisions": [
     {

@@ -5,6 +5,18 @@
       "printId": 13971,
       "setCode": "CSVL1C",
       "collectorNumber": "044/049"
+    },
+    {
+      "gameplayId": "P714.13971",
+      "printId": 14009,
+      "setCode": "CSVL1C",
+      "collectorNumber": "082/049"
+    },
+    {
+      "gameplayId": "P714.13971",
+      "printId": 14333,
+      "setCode": "CSV4C",
+      "collectorNumber": "094/129"
     }
   ],
   "revisions": [

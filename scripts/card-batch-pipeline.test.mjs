@@ -289,3 +289,19 @@ test("optional sync format path exercises the real lock validator; unknown print
   ).toBe(true);
   expect(run("sync", ...request, "--apply").changed).toEqual([]);
 }, 60000);
+test("empty skills array normalizes identically to absent skills while non-empty skills stay distinct", async () => {
+  seed([
+    record(91601, "P906", "新叶喵", { collectionNumber: "001/100" }),
+    record(91602, "P906", "新叶喵", { collectionNumber: "002/100", skills: [] }),
+    record(91603, "P906", "新叶喵", {
+      collectionNumber: "003/100",
+      skills: [{ related: "vstar", type: "feature", name: "星耀测试", desc: "测试" }],
+    }),
+  ]);
+  await shard(91601, "P906", "新叶喵");
+  const r = run("reprints");
+  expect(r.sample).toEqual([91602]);
+  expect(r.skipped_mismatch.map((x) => [x.printId, x.reason])).toEqual([
+    [91603, "source_gameplay_signature"],
+  ]);
+});

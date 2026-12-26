@@ -1,6 +1,54 @@
 {
   "prints": [
-    { "gameplayId": "P0374", "printId": 20104, "setCode": "CSV10C", "collectorNumber": "153/222" }
+    { "gameplayId": "P0374", "printId": 20104, "setCode": "CSV10C", "collectorNumber": "153/222" },
+    {
+      "gameplayId": "P0374",
+      "printId": 21887,
+      "setCode": "PROMOSVEVENT05",
+      "collectorNumber": "398/SV-P"
+    },
+    {
+      "gameplayId": "P0374",
+      "printId": 23222,
+      "setCode": "CBB7C",
+      "collectorNumber": "15 01/07"
+    },
+    {
+      "gameplayId": "P0374",
+      "printId": 23223,
+      "setCode": "CBB7C",
+      "collectorNumber": "15 02/07"
+    },
+    {
+      "gameplayId": "P0374",
+      "printId": 23224,
+      "setCode": "CBB7C",
+      "collectorNumber": "15 03/07"
+    },
+    {
+      "gameplayId": "P0374",
+      "printId": 23225,
+      "setCode": "CBB7C",
+      "collectorNumber": "15 04/07"
+    },
+    {
+      "gameplayId": "P0374",
+      "printId": 23226,
+      "setCode": "CBB7C",
+      "collectorNumber": "15 05/07"
+    },
+    {
+      "gameplayId": "P0374",
+      "printId": 23227,
+      "setCode": "CBB7C",
+      "collectorNumber": "15 06/07"
+    },
+    {
+      "gameplayId": "P0374",
+      "printId": 23228,
+      "setCode": "CBB7C",
+      "collectorNumber": "15 07/07"
+    }
   ],
   "revisions": [
     {

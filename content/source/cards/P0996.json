@@ -1,6 +1,18 @@
 {
   "prints": [
-    { "gameplayId": "P0996", "printId": 13203, "setCode": "CSV3C", "collectorNumber": "040/130" }
+    { "gameplayId": "P0996", "printId": 13203, "setCode": "CSV3C", "collectorNumber": "040/130" },
+    {
+      "gameplayId": "P0996",
+      "printId": 13294,
+      "setCode": "CSV3C",
+      "collectorNumber": "131/130"
+    },
+    {
+      "gameplayId": "P0996",
+      "printId": 14160,
+      "setCode": "CSVE2C1",
+      "collectorNumber": "044/207"
+    }
   ],
   "revisions": [
     {

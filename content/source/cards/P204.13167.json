@@ -5,6 +5,24 @@
       "printId": 13167,
       "setCode": "CSV3C",
       "collectorNumber": "004/130"
+    },
+    {
+      "gameplayId": "P204.13167",
+      "printId": 15995,
+      "setCode": "CSVL2C",
+      "collectorNumber": "002/052"
+    },
+    {
+      "gameplayId": "P204.13167",
+      "printId": 16047,
+      "setCode": "CSVL2C",
+      "collectorNumber": "054/052"
+    },
+    {
+      "gameplayId": "P204.13167",
+      "printId": 17053,
+      "setCode": "MISSION06",
+      "collectorNumber": "156/SV-P"
     }
   ],
   "revisions": [

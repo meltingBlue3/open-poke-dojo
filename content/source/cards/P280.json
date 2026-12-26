@@ -17,6 +17,12 @@
       "printId": 13993,
       "setCode": "CSVL1C",
       "collectorNumber": "066/049"
+    },
+    {
+      "gameplayId": "P280",
+      "printId": 12790,
+      "setCode": "CSV2C",
+      "collectorNumber": "132/128"
     }
   ],
   "revisions": [

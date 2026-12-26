@@ -5,6 +5,12 @@
       "printId": 20004,
       "setCode": "CSV10C",
       "collectorNumber": "053/222"
+    },
+    {
+      "gameplayId": "P320.20004",
+      "printId": 22377,
+      "setCode": "PROMOSVEVENT06",
+      "collectorNumber": "459/SV-P"
     }
   ],
   "revisions": [

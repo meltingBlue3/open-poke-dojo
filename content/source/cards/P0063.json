@@ -1,6 +1,18 @@
 {
   "prints": [
-    { "gameplayId": "P0063", "printId": 11426, "setCode": "151C", "collectorNumber": "063/151" }
+    { "gameplayId": "P0063", "printId": 11426, "setCode": "151C", "collectorNumber": "063/151" },
+    {
+      "gameplayId": "P0063",
+      "printId": 11523,
+      "setCode": "151C",
+      "collectorNumber": "160/151"
+    },
+    {
+      "gameplayId": "P0063",
+      "printId": 14163,
+      "setCode": "CSVE2C1",
+      "collectorNumber": "059/207"
+    }
   ],
   "revisions": [
     {

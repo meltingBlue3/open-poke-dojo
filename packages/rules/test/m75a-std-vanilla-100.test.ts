@@ -67,10 +67,15 @@ test.each(cohort)(
 );
 
 test("all 100 primary prints match the independent SQLite field projection", () => {
-  const allPrints = cohort.flatMap((x) => x.prints.map((print) => ({ print, card: x.card })));
+  const primaryPrints = cohort.flatMap((x) =>
+    x.prints
+      .slice(0, x.card.gameplayId === "P0906" ? 2 : 1)
+      .map((print) => ({ print, card: x.card })),
+  );
   expect(new Set(ids).size).toBe(99);
-  expect(new Set(allPrints.map((x) => x.print.printId)).size).toBe(100);
-  const rows = allPrints
+  expect(new Set(primaryPrints.map((x) => x.print.printId)).size).toBe(100);
+  expect(cohort.flatMap((x) => x.prints).length).toBeGreaterThanOrEqual(100);
+  const rows = primaryPrints
     .sort((a, b) => a.print.printId - b.print.printId)
     .map(({ print: p, card: d }) => [
       p.printId,

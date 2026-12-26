@@ -99,7 +99,7 @@ export function signature(r) {
       clean(a.abilityText),
     ]),
     r.features.map((a) => [clean(a.featureName), clean(a.featureDesc)]),
-    d.skills ?? null,
+    Array.isArray(d.skills) && d.skills.length ? d.skills : null,
   ]);
 }
 export function eligible(r, options) {

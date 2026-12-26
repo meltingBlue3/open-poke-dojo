@@ -5,6 +5,12 @@
       "printId": 22456,
       "setCode": "CSV10.5C",
       "collectorNumber": "001/086"
+    },
+    {
+      "gameplayId": "P495.22456",
+      "printId": 22542,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "087/086"
     }
   ],
   "revisions": [
