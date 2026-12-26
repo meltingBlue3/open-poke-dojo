@@ -1,0 +1,148 @@
+import { isDeepStrictEqual as same } from "node:util";
+import { classifyAndSegmentTrainer } from "../tools/card-import/dist/trainer.js";
+import { csv, sha } from "./card-batch-io.mjs";
+export const clean = (x) =>
+  String(x ?? "")
+    .normalize("NFC")
+    .replace(/\s+/gu, "");
+const usage =
+  /(?:\|)?在自己的回合(?:可以使用任意张物品卡|只可以使用1张支援者卡|只可使用1张支援者卡)。?$/u;
+export const rule = (text) => clean(text).replace(usage, "");
+export function trainerEvidence(d, text = d.ruleText) {
+  const x = classifyAndSegmentTrainer(
+    text ?? null,
+    d.trainerType ?? null,
+    d.trainerTypeText ?? null,
+  );
+  const parts = [...x.segments];
+  // Strip only recognized *trailing* boilerplate; never drop a prism rule or a proprietary clause.
+  while (
+    parts.length &&
+    (parts.at(-1).role === "separator" || parts.at(-1).role.endsWith("_boilerplate"))
+  )
+    parts.pop();
+  return {
+    subtype: x.adoptedSubtype,
+    conflicts: x.conflicts,
+    body: clean(parts.map((s) => s.rawText).join("")),
+  };
+}
+const stageMap = { 基础: "basic", "1阶进化": "stage1", "2阶进化": "stage2" };
+const category = { 1: "pokemon", 2: "trainer", 3: "energy" };
+function defense(type, formula, resistance) {
+  if (type == null && formula == null) return null;
+  const match = (resistance ? /^-(\d+)$/ : /^[×x](\d+)$/u).exec(formula);
+  if (!match || !validEnergy(type)) return "TODO_MANUAL";
+  return { attribute: Number(type), [resistance ? "amount" : "factor"]: Number(match[1]) };
+}
+export const validEnergy = (n) => /^(?:[1-9]|1[01])$/u.test(String(n));
+export const cost = (s) =>
+  s === "0"
+    ? []
+    : typeof s === "string" && s.split(",").every(validEnergy)
+      ? s.split(",").map(Number)
+      : null;
+export function parseRow(r) {
+  const d = JSON.parse(r.detail_json) ?? {},
+    l = JSON.parse(r.list_json) ?? {};
+  const rec = {
+    id: r.id,
+    gid: r.yoren_code,
+    name: r.name,
+    category: category[r.card_type],
+    mark: d.regulationMarkText,
+    set: r.commodity_code,
+    number: d.collectionNumber,
+    raw: r,
+    d,
+    l,
+  };
+  if (rec.category === "trainer") rec.trainer = trainerEvidence(d);
+  rec.attacks = d.abilityItemList ?? [];
+  rec.features = d.cardFeatureItemList ?? [];
+  rec.facts = {
+    hp: d.hp,
+    attribute: Number(d.attribute),
+    retreat: d.retreatCost,
+    stage: stageMap[d.evolveText],
+    weakness: defense(d.weaknessType, d.weaknessFormula, false),
+    resistance: defense(d.resistanceType, d.resistanceFormula, true),
+  };
+  rec.valid = [d, l].every(
+    (v, i) =>
+      v.id === r.id &&
+      v[i === 0 ? "cardName" : "name"] === r.name &&
+      v.yorenCode === r.yoren_code &&
+      v.cardType === r.card_type &&
+      v.commodityCode === r.commodity_code,
+  );
+  return rec;
+}
+// Exclude illustration, set, collector number, regulation mark, etc., never effect text.
+export function signature(r) {
+  const { d } = r;
+  return sha([
+    r.gid,
+    r.name,
+    r.category,
+    r.category === "pokemon" ? r.facts : null,
+    ...["specialCard", "pokemonType", "trainerType", "energyType", "evolveText", "attribute"].map(
+      (k) => d[k] ?? null,
+    ),
+    r.category === "pokemon" ? d.featureFlag === "1" : null,
+    d.pokemonCategory === "太晶宝可梦",
+    r.trainer ?? clean(d.ruleText),
+    r.attacks.map((a) => [
+      clean(a.abilityName),
+      a.abilityCost,
+      a.abilityDamage,
+      clean(a.abilityText),
+    ]),
+    r.features.map((a) => [clean(a.featureName), clean(a.featureDesc)]),
+    d.skills ?? null,
+  ]);
+}
+export function eligible(r, options) {
+  return csv(options.regs ?? "G,H,I").includes(r.mark);
+}
+export function sameDefinition(rec, d) {
+  if (!rec.valid || !rec.number || d.category !== rec.category || d.name !== rec.name)
+    return "identity_or_category";
+  if (d.category === "trainer")
+    return rec.trainer.conflicts.length || rec.trainer.subtype !== d.subtype
+      ? "trainer_subtype"
+      : null;
+  if (d.category === "energy")
+    return ["1", "2"].includes(rec.d.energyType) && d.basic === (rec.d.energyType === "1")
+      ? null
+      : "energy_subtype";
+  const f = rec.facts;
+  if (d.basic !== (f.stage === "basic") || !f.stage) return "basic/stage";
+  for (const key of Object.keys(f)) if (!same(f[key], d[key] ?? null)) return key;
+  const abilities = rec.features.map((a) => a.featureName);
+  if (
+    !same(
+      abilities,
+      (d.abilities ?? []).map((a) => a.name),
+    )
+  )
+    return "abilities";
+  if (rec.attacks.length !== d.attacks.length) return "attacks.length";
+  for (const [i, a] of rec.attacks.entries()) {
+    const attack = d.attacks[i],
+      damage = String(a.abilityDamage);
+    if (a.abilityName !== attack.name || !same(cost(a.abilityCost), attack.cost))
+      return "attacks.name/cost";
+    const plain = damage === "none" ? 0 : /^(\d+)[+×-]?$/u.exec(damage)?.[1];
+    // A pure coin multiplication has no base damage in the engine.
+    const expected = damage.endsWith("×") && typeof attack.coin === "object" ? 0 : Number(plain);
+    if (plain == null || expected !== attack.damage) return "attacks.damage";
+  }
+  return null;
+}
+export function printFor(r, gid, slotText = {}) {
+  const p = { gameplayId: gid, printId: r.id, setCode: r.set, collectorNumber: r.number };
+  if (Object.keys(slotText).length) p.slotText = slotText;
+  if (r.d.ruleText) p.text = r.d.ruleText;
+  return p;
+}

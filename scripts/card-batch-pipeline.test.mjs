@@ -1,0 +1,284 @@
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { afterEach, beforeEach, expect, test } from "vitest";
+import { packageBodySchema } from "../packages/cards/dist/index.js";
+import { read, formatted, write, projection, shards } from "./card-batch-io.mjs";
+import { protectHistory, appendReviewed } from "./card-batch-sync.mjs";
+import { attackTemplate } from "./card-batch-templates.mjs";
+let root, source, db;
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), "dojo-batch-test-"));
+  source = join(root, "source");
+  db = join(root, "cards.sqlite3");
+  mkdirSync(join(source, "cards"), { recursive: true });
+});
+afterEach(() => rmSync(root, { recursive: true, force: true }));
+function run(tool, ...a) {
+  return JSON.parse(
+    execFileSync(
+      process.execPath,
+      [
+        "scripts/card-batch-" + tool + ".mjs",
+        "--source",
+        source,
+        ...(tool === "sync" ? [] : ["--db", db]),
+        ...a,
+      ],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+    ),
+  );
+}
+function record(id, gid, name, changes = {}, kind = "1") {
+  const shared = { id, yorenCode: gid, cardType: kind, commodityCode: "CSVM0" };
+  const base = { ...shared, cardName: name, regulationMarkText: "G", collectionNumber: "003/100" };
+  const poke = {
+    evolveText: "基础",
+    hp: 60,
+    attribute: "11",
+    retreatCost: 1,
+    featureFlag: "2",
+    abilityItemList: [
+      { abilityName: "撞击", abilityText: "none", abilityCost: "11", abilityDamage: "20" },
+    ],
+  };
+  return {
+    id,
+    name,
+    yoren_code: gid,
+    card_type: kind,
+    commodity_code: "CSVM0",
+    list_json: JSON.stringify({ ...shared, name }),
+    detail_json: JSON.stringify({ ...base, ...(kind === "1" ? poke : {}), ...changes }),
+  };
+}
+function seed(data) {
+  const sql = new DatabaseSync(db);
+  try {
+    sql.exec(
+      "CREATE TABLE cards(id INTEGER PRIMARY KEY,name TEXT,yoren_code TEXT,card_type TEXT,commodity_code TEXT,list_json TEXT,detail_json TEXT)",
+    );
+    const stmt = sql.prepare("INSERT INTO cards VALUES (?,?,?,?,?,?,?)");
+    for (const row of data) stmt.run(...Object.values(row));
+  } finally {
+    sql.close();
+  }
+}
+async function shard(id, gid, name, edits = {}) {
+  const d = {
+    gameplayId: gid,
+    definitionId: gid + ".v1",
+    name,
+    category: "pokemon",
+    basic: true,
+    stage: "basic",
+    hp: 60,
+    attribute: 11,
+    retreat: 1,
+    abilities: [],
+    attacks: [{ id: "D1", name: "撞击", cost: [11], damage: 20 }],
+    ...edits,
+  };
+  const data = {
+    prints: [{ gameplayId: gid, printId: id, setCode: "CSVM0", collectorNumber: "003/100" }],
+    revisions: [{ definition: d }],
+  };
+  const file = join(source, "cards", gid + ".json");
+  write(file, await formatted(file, data));
+  return file;
+}
+const effect = (text, damage = "20") => ({
+  abilityItemList: [
+    { abilityName: "试招", abilityText: text, abilityDamage: damage, abilityCost: "11" },
+  ],
+});
+test("exact matches append without touching revision bytes; conflicting namesakes, HP, moves and costs cannot attach", async () => {
+  const old = record(91001, "P163", "咕咕"),
+    exact = record(91002, "P163", "咕咕");
+  seed([
+    old,
+    exact,
+    record(91003, "P163", "咕咕", { hp: 70 }),
+    record(91004, "P163", "咕咕", effect("none")),
+    record(91005, "P206", "土龙弟弟"),
+    record(91006, "P206", "土龙弟弟", {
+      abilityItemList: [
+        { abilityName: "撞击", abilityText: "none", abilityCost: "11,11", abilityDamage: "20" },
+      ],
+    }),
+  ]);
+  const file = await shard(old.id, "P163", "咕咕");
+  await shard(91005, "P206", "土龙弟弟");
+  const before = readFileSync(file, "utf8");
+  expect(() => run("reprints", "--out-report", db)).toThrow(/SQLite/);
+  expect(() => run("reprints", "--out-report", file)).toThrow(/source content/);
+  const dry = run("reprints", "--dry-run");
+  expect(dry.new_prints).toBe(1);
+  expect(dry.skipped_mismatch.map((x) => x.printId)).toEqual([91003, 91004, 91006]);
+  expect(dry.projection7_sha256).toBe(projection([exact]));
+  expect(readFileSync(file, "utf8")).toBe(before);
+  expect(run("reprints", "--exclude-gids", "P163").new_prints).toBe(0);
+  expect(run("reprints", "--gids", "P163", "--apply").new_prints).toBe(1);
+  expect(read(file).prints[0]).toEqual(JSON.parse(before).prints[0]);
+  expect(read(file).prints.map((p) => p.printId)).toEqual([91001, 91002]);
+  expect(readFileSync(file, "utf8").split('"revisions":')[1]).toBe(before.split('"revisions":')[1]);
+  expect(run("reprints", "--apply").new_prints).toBe(0);
+});
+test("five distinct planning buckets, complete lists and nonoverlapping workers", () => {
+  seed([
+    record(91101, "P1", "一"),
+    record(91102, "P1", "一"),
+    record(91108, "P1alias", "一"),
+    record(91103, "P2", "二", effect("给这只宝可梦也造成10点伤害。")),
+    record(91104, "T1", "三", { ruleText: "从自己的牌库上方抽取2张卡牌。" }, "2"),
+    record(91105, "T2", "四", { ruleText: "依次处理复杂规则。" }, "2"),
+    record(91106, "T3", "五", { ruleText: "上个回合使用这个招式。" }, "2"),
+    record(91107, "P1", "一", { hp: 80 }),
+  ]);
+  const out = join(root, "plan.json");
+  const report = run("cluster", "--out", out, "--split-workers", "2");
+  expect(Object.values(report.counts)).toEqual([2, 1, 1, 1, 1]);
+  expect(read(out).groups.bucket_vanilla_pokemon[0].printIds).toEqual([91101, 91102, 91108]);
+  const [a, b] = ["a", "b"].map((x) => read(join(root, "worker-" + x + ".json")).items);
+  expect(a.length + b.length).toBe(6);
+  expect(a.every((x) => !b.some((y) => y.gameplayId === x.gameplayId))).toBe(true);
+  expect(
+    run(
+      "cluster",
+      "--out",
+      out,
+      "--split-workers",
+      "2",
+      "--bucket",
+      "bucket_vanilla_pokemon",
+      "--limit",
+      "1",
+    ).workerSizes,
+  ).toEqual([1, 0]);
+});
+test("scaffolds schema-valid vanilla and recoil, splits conflicting gameplay, isolates manual slots and refuses overwrite", () => {
+  seed([
+    record(91201, "P1", "一"),
+    record(91202, "P1", "一", effect("给这只宝可梦也造成10点伤害。")),
+    record(91203, "P3", "三", effect("一个复杂的效果。")),
+  ]);
+  const out = join(root, "draft"),
+    manifest = join(root, "manifest.json"),
+    tests = join(out, "cases.test.ts");
+  write(
+    manifest,
+    JSON.stringify({ items: [{ printId: 91201 }, { printId: 91202 }, { printId: 91203 }] }),
+  );
+  expect(run("scaffold", "--manifest", manifest, "--out", out).manual).toEqual([91203]);
+  expect(existsSync(out)).toBe(false);
+  run("scaffold", "--manifest", manifest, "--out", out, "--with-test", tests, "--write");
+  const schema = packageBodySchema.pick({ prints: true, revisions: true });
+  for (const g of ["P1", "P1.91202"])
+    expect(schema.safeParse(read(join(out, g + ".json"))).success).toBe(true);
+  expect(read(join(out, "P1.91202.json")).revisions[0].definition.attacks[0].recoil).toEqual({
+    user: 10,
+  });
+  expect(read(join(out, "P3.manual.json")).TODO_MANUAL).not.toHaveLength(0);
+  expect(readFileSync(tests, "utf8")).toContain("runCardScenario");
+  expect(() => run("scaffold", "--ids", "91201", "--out", out, "--write")).toThrow();
+});
+test.each([
+  ["抛掷2次硬币，造成正面次数×20点伤害。", "20×", "coin_count_per"],
+  ["使对手的战斗宝可梦陷入【混乱】状态。", "20", "condition"],
+  ["给对手的1只备战宝可梦，造成30点伤害。[备战宝可梦不计算弱点、抗性。]", "none", "bench_target"],
+])("only complete templates emit executable fields: %s", (txt, damage, tag) => {
+  expect(attackTemplate(effect(txt, damage).abilityItemList[0])?.tag).toBe(tag);
+  expect(attackTemplate(effect(txt + "然后执行未知效果。", damage).abilityItemList[0])).toBeNull();
+});
+test("sync stages the real lock command in a temporary source clone; dry-run, apply, replay", () => {
+  cpSync(resolve("content/source"), source, { recursive: true });
+  const file = join(source, "reviewed-definitions.json"),
+    old = read(file),
+    removed = old.at(-1);
+  write(file, JSON.stringify(old.slice(0, -1)) + "\n");
+  const bytes = readFileSync(file);
+  expect(run("sync", "--dry-run").addedDefinitions).toContain(removed);
+  expect(readFileSync(file)).toEqual(bytes);
+  expect(run("sync", "--apply").addedDefinitions).toContain(removed);
+  expect(read(file)).toEqual(old);
+  expect(run("sync", "--apply").changed).toEqual([]);
+}, 60000);
+test("reviewed IDs are additive, history cannot be silently replaced", () => {
+  const cards = [
+    { revisions: ["Z", "A", "Z"].map((definitionId) => ({ definition: { definitionId } })) },
+  ];
+  expect(appendReviewed(["retired"], cards)).toEqual(["retired", "A", "Z"]);
+  const prev = { formats: [{ id: "old", rules: {} }], rosters: [{ id: "deck", cards: "1x60" }] };
+  expect(() => protectHistory(prev, { ...prev, formats: [] }, null)).toThrow(
+    /Historical lock drift/,
+  );
+  expect(() => protectHistory(prev, { ...prev, rosters: [] }, null)).toThrow(/rosters/);
+});
+test("trainer and energy reprints normalize only verified boilerplate, retain rule and subtype differences", async () => {
+  const trainer = (id, over = {}) =>
+    record(
+      id,
+      "T4",
+      "护符",
+      {
+        trainerType: "2",
+        trainerTypeText: "支援者",
+        ruleText: "从自己的牌库上方抽取2张卡牌。",
+        ...over,
+      },
+      "2",
+    );
+  const energy = (id, over = {}) =>
+    record(
+      id,
+      "N4",
+      "能量",
+      { energyType: "2", energyTypeText: "特殊能量", ruleText: "每次提供2个能量。", ...over },
+      "3",
+    );
+  seed([
+    trainer(91501),
+    trainer(91502, {
+      ruleText: "从自己的牌库上方\n抽取2张卡牌。|在自己的回合只可以使用1张支援者卡。",
+    }),
+    trainer(91503, { ruleText: "从自己的牌库上方抽取3张卡牌。" }),
+    trainer(91504, { trainerType: "1", trainerTypeText: "物品" }),
+    energy(91505),
+    energy(91506),
+    energy(91507, { ruleText: "每次提供3个能量。" }),
+  ]);
+  await shard(91501, "T4", "护符", { category: "trainer", subtype: "supporter" });
+  await shard(91505, "N4", "能量", { category: "energy", basic: false });
+  const r = run("reprints");
+  expect(r.sample).toEqual([91502, 91506]);
+  expect(r.skipped_mismatch.map((x) => x.printId)).toEqual([91503, 91504, 91507]);
+});
+test("optional sync format path exercises the real lock validator; unknown print never touches source", () => {
+  cpSync(resolve("content/source"), source, { recursive: true });
+  const format = "11-era-csvm2bc-practice.json",
+    file = join(source, "formats", format),
+    bytes = readFileSync(file);
+  expect(run("sync", "--format", format, "--add-prints", "20662,20666", "--apply").changed).toEqual(
+    [],
+  );
+  expect(() => run("sync", "--format", format, "--add-prints", "999999", "--apply")).toThrow();
+  expect(readFileSync(file)).toEqual(bytes);
+  const dst = shards(source).find((s) => s.prints.some((p) => p.printId === 20662));
+  const { file: shardFile, ...content } = dst,
+    template = dst.prints.find((p) => p.printId === 20662);
+  for (const id of [91998, 91999]) content.prints.push({ ...template, printId: id });
+  write(shardFile, JSON.stringify(content));
+  const request = ["--format", format, "--add-prints", "91998..91999"];
+  expect(run("sync", ...request).addedPrints).toEqual([91998, 91999]);
+  expect(readFileSync(file)).toEqual(bytes);
+  const applied = run("sync", ...request, "--apply");
+  expect(applied.addedPrints).toEqual([91998, 91999]);
+  expect(
+    read(file).membership.exceptionGroups.some((g) =>
+      g.printRanges.some((x) => x.includes("91998..91999")),
+    ),
+  ).toBe(true);
+  expect(run("sync", ...request, "--apply").changed).toEqual([]);
+}, 60000);
