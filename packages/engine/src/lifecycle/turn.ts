@@ -1,24 +1,50 @@
-import { checkpoint } from "../checkpoints/knockout.js";
+import {
+  type EngineTx,
+  attachmentOps,
+  combatOps,
+  flowOps,
+  prizeOps,
+  zonesOps,
+} from "../effects/operations.js";
+import { moves } from "../modifiers/rules.js";
+import { collectKnockouts, settleBoard } from "../checkpoints/knockout.js";
 import { other, type SeatId } from "../domain/content.js";
-import type { Mutation } from "../effects/mutate.js";
-export function beginTurn(m: Mutation, a: SeatId) {
-  m.turn(a);
-  m.window("T1");
-  if (!m.s.players[a].deck.length) return m.end({ winner: other(a), reason: "deck_out" });
-  m.draw(a, "T1", 1);
-  m.main();
+export function beginTurn(tx: EngineTx, a: SeatId) {
+  flowOps.turn(tx, a);
+  flowOps.setWindow(tx, "T1");
+  if (!tx.s.players[a].deck.length)
+    return prizeOps.end(tx, { winner: other(a), reason: "deck_out" });
+  zonesOps.draw(tx, a, "T1", 1);
+  flowOps.main(tx);
 }
-export function endTurn(m: Mutation) {
-  m.endCause();
-  m.window("Z");
-  m.discardExpiringTools();
-  const delayed = m.endTurnKnockouts();
-  m.expire();
-  if (delayed) return checkpoint(m);
-  checkupAfterEndTurn(m);
+export function endTurn(tx: EngineTx) {
+  flowOps.endCause(tx);
+  flowOps.setWindow(tx, "Z");
+  attachmentOps.discardExpiringTools(tx);
+  const delayed = combatOps.endTurnKnockouts(tx);
+  flowOps.expire(tx);
+  if (delayed) return checkpoint(tx);
+  checkupAfterEndTurn(tx);
 }
-export function checkupAfterEndTurn(m: Mutation) {
-  m.window("C");
-  if (m.checkup()) return;
-  checkpoint(m);
+function checkupAfterEndTurn(tx: EngineTx) {
+  flowOps.setWindow(tx, "C");
+  if (flowOps.checkup(tx)) return;
+  checkpoint(tx);
+}
+
+export function checkpoint(tx: EngineTx) {
+  if (collectKnockouts(tx)) settle(tx);
+}
+
+export function settle(tx: EngineTx) {
+  if (settleBoard(tx) !== "continue") return;
+  const s = tx.s;
+  if (s.checkpointOrigin === "end_turn") return checkupAfterEndTurn(tx);
+  if (s.progress.endTurn) return endTurn(tx);
+  if (s.checkpointOrigin === "effect") return flowOps.main(tx);
+  if (s.checkpointOrigin === "attack") {
+    const second = moves(s, true);
+    if (second.length) return flowOps.request(tx, { kind: "second", moves: second });
+  }
+  return s.checkpointOrigin === "checkup" ? beginTurn(tx, flowOps.nextTurn(tx)) : endTurn(tx);
 }

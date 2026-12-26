@@ -1,3 +1,4 @@
+import { attachmentOps, flowOps, zonesOps } from "../operations.js";
 import { canAttachEnergy } from "../../modifiers/index.js";
 import type { SeatId } from "../../domain/content.js";
 import type { CardInstanceId } from "../../domain/identity.js";
@@ -208,54 +209,62 @@ export function promptEnergy(ctx: EffectPromptContext, n: EnergyNode): PlayerPro
 }
 
 function completeDeckEnergy(
-  { m, result }: EffectExecContext,
+  { tx, result }: EffectExecContext,
   n: DeckEnergy,
   selected: CardInstanceId[],
 ) {
   if (n.remainderDestination === "deck_shuffle") {
-    m.shuffleDeck();
-    m.complete(
+    zonesOps.shuffleDeck(tx);
+    flowOps.complete(
+      tx,
       result(selected.length, { selectedCards: selected, executed: true, visibleChange: true }),
     );
     return;
   }
-  const drawn = n.lookTop ? m.takeRemainingTop(n.lookTop - selected.length) : 0;
-  m.complete(result(selected.length + drawn, selected.length ? { selectedCards: selected } : {}));
+  const drawn = n.lookTop ? zonesOps.takeRemainingTop(tx, n.lookTop - selected.length) : 0;
+  flowOps.complete(
+    tx,
+    result(selected.length + drawn, selected.length ? { selectedCards: selected } : {}),
+  );
 }
 
 // The reveal happens before generating an attachment prompt; its card identity is public,
 // unlike a hidden search. If no legal host remains, return the revealed card to the hand.
 function revealTop(ctx: EffectExecContext, n: DeckEnergy) {
-  const { s, m, seat, frame: f, result } = ctx;
+  const { s, tx, seat, frame: f, result } = ctx;
   const p = s.players[seat];
   const card = p.deck[0];
   if (!card) {
-    m.complete(result(0));
+    flowOps.complete(tx, result(0));
     return;
   }
-  m.reveal([card]);
+  zonesOps.reveal(tx, [card]);
   if (energyGraph(s, f, n, [card])[0]!.length) {
-    m.prepareEnergy([card], "attach_deck_energy");
+    attachmentOps.prepareEnergy(tx, [card], "attach_deck_energy");
   } else {
-    m.complete(result(m.takeRemainingTop(1), { selectedCards: [card] }));
+    flowOps.complete(tx, result(zonesOps.takeRemainingTop(tx, 1), { selectedCards: [card] }));
   }
 }
 function executeDeckEnergy(ctx: EffectExecContext, n: DeckEnergy) {
-  const { m, s, seat, frame: f, prompt, answer: d } = ctx;
+  const { tx, s, seat, frame: f, prompt, answer: d } = ctx;
   if (!d && n.revealTop) return revealTop(ctx, n);
   if (d?.kind === "select_cards") {
     const p = s.players[seat];
     const ids = selectedCards(s, seat, prompt!, d);
     if (!ids.length) return completeDeckEnergy(ctx, n, []);
-    m.prepareEnergy(ids, "attach_deck_energy");
+    attachmentOps.prepareEnergy(tx, ids, "attach_deck_energy");
     if (n.toSource) {
       const host = board(p).findIndex((e) => isSourceHost(e, f.sourceCards[0]));
       if (host < 0) throw Error("invalid energy source");
-      m.attachNextEnergy(host, true);
+      attachmentOps.attachNextEnergy(tx, host, true);
       completeDeckEnergy(ctx, n, ids);
     }
   } else if (d?.kind === "select_target") {
-    const attached = m.attachNextEnergy(Number(d.target.split("-").at(-1)), n.sameHost);
+    const attached = attachmentOps.attachNextEnergy(
+      tx,
+      Number(d.target.split("-").at(-1)),
+      n.sameHost,
+    );
     if (attached) completeDeckEnergy(ctx, n, attached);
   } else throw Error("energy selection required");
 }

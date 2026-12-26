@@ -7,10 +7,11 @@ import {
   type SeatId,
 } from "../domain/content.js";
 import type { CardInstanceId, InPlayEntityId } from "../domain/identity.js";
-import type { Position, InPlayEntityRecord } from "../state/model.js";
+import type { Position } from "../state/model.js";
 import { board, definition, pokemon, top } from "../state/queries.js";
 import type { EnergyAttributeCode } from "../domain/identity.js";
-import { protectedTarget, handPlayLocked } from "../modifiers/rules.js";
+import { canAffectTarget } from "../modifiers/protection.js";
+import { handPlayLocked } from "../modifiers/rules.js";
 import { canAttachEnergy } from "../modifiers/index.js";
 import type { EffectNode } from "../resolution/frame.js";
 import { matchesCardPredicate } from "../domain/predicate.js";
@@ -84,17 +85,9 @@ export function opponentEnergyIndices(
   step: Extract<EffectNode, { kind: "discard_opponent_energy" }>,
 ) {
   const host = s.players[other(seat)].active;
-  if (!host || ((s.window === "A4" || s.window === "A5") && attackEffectProtected(s, host)))
-    return [];
+  if (!host || !canAffectTarget({ s }, host, { controller: seat })) return [];
   return host.attachments.flatMap((a, i) =>
     a.role === "special_energy" || (!step.specialOnly && a.role === "basic_energy") ? [i] : [],
-  );
-}
-
-function attackEffectProtected(s: Position, host: InPlayEntityRecord) {
-  return (
-    protectedTarget(s, host) ||
-    (host.protections?.preventAttackEffects ?? pokemon(s, host).protections?.preventAttackEffects)
   );
 }
 
@@ -109,7 +102,7 @@ export function fieldCards(
     if (
       !entity ||
       !step.targets.includes("pokemon_tool") ||
-      ((s.window === "A4" || s.window === "A5") && attackEffectProtected(s, entity))
+      !canAffectTarget({ s }, entity, { controller: seat })
     )
       return [];
     return entity.attachments.flatMap((a) =>

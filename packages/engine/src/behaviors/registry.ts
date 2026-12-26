@@ -1,5 +1,4 @@
 import type { AbilitySlotDefinition, CardDefinition, SeatId } from "../domain/content.js";
-import type { Mutation } from "../effects/mutate.js";
 import type { Position, Action, InPlayEntityRecord } from "../state/model.js";
 import { rewrite } from "./builtin/rewrite.js";
 import { perfection } from "./builtin/perfection.js";
@@ -8,7 +7,7 @@ import { festival } from "./builtin/festival.js";
 import { harmony } from "./builtin/harmony.js";
 import type { CardBehavior, CardBehaviorSet, BorrowedSlot } from "./types.js";
 import { board } from "../state/board.js";
-import { readView, withBehaviorMutation } from "./view.js";
+import { readView } from "./view.js";
 
 function compare(a: CardBehavior, b: CardBehavior) {
   return (a.priority ?? 0) - (b.priority ?? 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
@@ -72,7 +71,11 @@ export function activeBehaviorIds(
   }
   return [...behaviors.keys()].filter((id) => ids.has(id));
 }
-function enabled(s: Position, abilities: readonly AbilitySlotDefinition[], only?: string) {
+export function enabledBehaviors(
+  s: Position,
+  abilities: readonly AbilitySlotDefinition[],
+  only?: string,
+) {
   const ids = activeBehaviorIds(abilities, s.behaviors);
   return ids.filter((id) => !only || only === id).map((id) => getCardBehavior(id, s.behaviors));
 }
@@ -84,7 +87,7 @@ export function applyBehaviorCardRewrites(
   abilities: readonly AbilitySlotDefinition[],
 ) {
   let current = def;
-  for (const { rewriteCard } of enabled(s, abilities)) {
+  for (const { rewriteCard } of enabledBehaviors(s, abilities)) {
     if (!rewriteCard) continue;
     const v = readView({ s, current });
     const next = rewriteCard(v.s, seat, v.current);
@@ -99,7 +102,7 @@ export function collectBehaviorExtraAttacks(
   only?: string,
 ) {
   const v = readView({ s, e });
-  return enabled(s, abilities, only).flatMap((b) => b.extraAttacks?.(v.s, v.e) ?? []);
+  return enabledBehaviors(s, abilities, only).flatMap((b) => b.extraAttacks?.(v.s, v.e) ?? []);
 }
 /** Eligibility was checked at declaration. Resolve the frozen source even after suppression changes. */
 export function resolveBehaviorBorrowedAttack(s: Position, id: string, copied: BorrowedSlot) {
@@ -128,25 +131,9 @@ export function collectBehaviorMainActions(
       return ctx.remainingHP(host);
     },
   };
-  return enabled(s, abilities, only).flatMap((b) => b.legalMainActions?.(v, seat, context) ?? []);
-}
-export function executeBehaviorMainAction(
-  m: Mutation,
-  seat: SeatId,
-  action: Action,
-  abilities: readonly AbilitySlotDefinition[],
-  afterEffect: () => void,
-) {
-  const v = readView({ s: m.s, action });
-  return enabled(m.s, abilities).some((b) => {
-    if (!b.executeMainAction) return false;
-    return withBehaviorMutation(m, (mut, duringHook) =>
-      b.executeMainAction!(
-        { m: mut, s: v.s, seat, afterEffect: () => duringHook(afterEffect) },
-        v.action,
-      ),
-    );
-  });
+  return enabledBehaviors(s, abilities, only).flatMap(
+    (b) => b.legalMainActions?.(v, seat, context) ?? [],
+  );
 }
 export function canBehaviorAttackAgain(
   s: Position,
@@ -154,5 +141,5 @@ export function canBehaviorAttackAgain(
   abilities: readonly AbilitySlotDefinition[],
 ) {
   const v = readView({ s, e });
-  return enabled(s, abilities).some((b) => b.canAttackAgain?.(v.s, v.e));
+  return enabledBehaviors(s, abilities).some((b) => b.canAttackAgain?.(v.s, v.e));
 }

@@ -1,3 +1,4 @@
+import { boardOps, flowOps } from "../src/effects/operations.js";
 import { expect, test } from "vitest";
 import {
   type CardDefinition,
@@ -6,7 +7,7 @@ import {
   type GameplayCardId,
   type MatchConfig,
 } from "../src/index.js";
-import { initial, Mutation, instanceId } from "./mutation-fixture.js";
+import { initial, fixtureTx, instanceId } from "./mutation-fixture.js";
 import { effectPrompt, validEffectChoice } from "../src/choices/effect.js";
 import { entryChoiceAllowed } from "../src/choices/branch-availability.js";
 import { legalActions } from "../src/legality/queries.js";
@@ -138,10 +139,10 @@ const config: MatchConfig = {
 };
 function fixture() {
   const s = initial(config);
-  const m = new Mutation(s);
+  const tx = fixtureTx(s);
   for (const seat of ["A", "B"] as const) {
     const p = s.players[seat];
-    m.placeOnBench(seat, p.deck.shift()!);
+    boardOps.placeOnBench(tx, seat, p.deck.shift()!);
     p.active = p.bench.shift()!;
     p.hand = p.deck.splice(0);
     p.personalTurns = 2;
@@ -149,7 +150,7 @@ function fixture() {
   s.window = "M";
   s.turn = 3;
   s.next = { type: "action", seat: "A" };
-  return { s, m };
+  return { s, tx };
 }
 function hasTrainer(s: ReturnType<typeof fixture>["s"], print: number) {
   const p = s.players.A;
@@ -159,13 +160,13 @@ function hasTrainer(s: ReturnType<typeof fixture>["s"], print: number) {
   );
 }
 test("G18 filters printed subtype and special energy despite historical Tool-as-Item classification", () => {
-  const { s, m } = fixture();
+  const { s, tx } = fixture();
   expect(matchesCardPredicate(tool, predicate)).toBe(true);
   expect(matchesCardPredicate(trainer, predicate)).toBe(false);
   expect(matchesCardPredicate(energy, predicate)).toBe(false);
   expect(matchesCardPredicate(special, predicate)).toBe(true);
   expect(hasTrainer(s, 8)).toBe(true);
-  m.pushFrame([inspection], [], "M");
+  flowOps.pushFrame(tx, [inspection], [], "M");
   const p = effectPrompt(s)!;
   expect(p.candidates?.map((c) => c.print)).toEqual([2, 3, 4, 5, 6, 9, 10, 11, 12]);
   expect(p.options).toEqual(
@@ -179,11 +180,11 @@ test("G18 filters printed subtype and special energy despite historical Tool-as-
   s.stack.pop();
   s.players.B.deck = s.players.B.hand.splice(0);
   expect(hasTrainer(s, 8)).toBe(false);
-  m.pushFrame([inspection], [], "M");
+  flowOps.pushFrame(tx, [inspection], [], "M");
   expect(effectPrompt(s)).toBeNull();
 });
 test("G20 counts only remaining hand, can discard when deck empty, and excludes active V", () => {
-  const { s, m } = fixture();
+  const { s, tx } = fixture();
   const source = instanceId("A", 1);
   s.players.A.hand = [source];
   expect(hasTrainer(s, 7)).toBe(false);
@@ -192,7 +193,7 @@ test("G20 counts only remaining hand, can discard when deck empty, and excludes 
   expect(s.players.A.deck).toHaveLength(0);
   expect(hasTrainer(s, 7)).toBe(true);
   s.players.A.hand.shift();
-  m.pushFrame([choice], [source], "M");
+  flowOps.pushFrame(tx, [choice], [source], "M");
   expect(effectPrompt(s)?.options).toEqual([0]);
   expect(validEffectChoice(effectPrompt(s)!, { kind: "choose_option", option: 1 })).toBe(false);
   s.stack.pop();
@@ -202,7 +203,7 @@ test("G20 counts only remaining hand, can discard when deck empty, and excludes 
     rival.hand.findIndex((c) => s.instances[c]?.printId === 9),
     1,
   )[0]!;
-  m.placeOnBench("B", card);
+  boardOps.placeOnBench(tx, "B", card);
   rival.active = rival.bench.shift()!;
   expect(hasTrainer(s, 7)).toBe(false);
   for (const print of [10, 11, 12]) {
@@ -210,25 +211,25 @@ test("G20 counts only remaining hand, can discard when deck empty, and excludes 
       rival.hand.findIndex((c) => s.instances[c]?.printId === print),
       1,
     )[0]!;
-    m.placeOnBench("B", next);
+    boardOps.placeOnBench(tx, "B", next);
   }
   expect(hasTrainer(s, 7)).toBe(true);
   s.players.A.hand = [];
-  m.pushFrame([choice], [source], "M");
+  flowOps.pushFrame(tx, [choice], [source], "M");
   expect(effectPrompt(s)?.options).toEqual([1]);
   expect(validEffectChoice(effectPrompt(s)!, { kind: "choose_option", option: 0 })).toBe(false);
   s.stack.pop();
-  m.pushFrame([choice.branches[1]![0]!], [source], "M");
+  flowOps.pushFrame(tx, [choice.branches[1]![0]!], [source], "M");
   expect(effectPrompt(s)?.options).toHaveLength(3);
 });
 test("G20 retains fixed-count discard's all-remaining rule and clips ranged max", () => {
-  const { s, m } = fixture();
+  const { s, tx } = fixture();
   const fixed = { kind: "discard_hand_cards", count: 5 } satisfies EffectNode;
-  m.pushFrame([fixed], [], "M");
+  flowOps.pushFrame(tx, [fixed], [], "M");
   expect(effectPrompt(s)).toMatchObject({ min: 3, max: 3, exact: 3 });
   s.stack.pop();
   const ranged = { kind: "discard_hand_cards", min: 1, max: 5 } satisfies EffectNode;
-  m.pushFrame([ranged], [], "M");
+  flowOps.pushFrame(tx, [ranged], [], "M");
   const p = effectPrompt(s)!;
   expect(p).toMatchObject({ min: 1, max: 3 });
   expect(p.exact).toBeUndefined();
@@ -237,7 +238,7 @@ test("G20 retains fixed-count discard's all-remaining rule and clips ranged max"
   const execute = getEffectHandler("discard_hand_cards").execute;
   execute(
     {
-      m,
+      tx,
       s,
       frame: s.stack.at(-1)!,
       seat: "A",
@@ -264,13 +265,13 @@ test("G20 retains fixed-count discard's all-remaining rule and clips ranged max"
 });
 
 test("G20 unsupported availability entry fails closed even for direct engine configs", () => {
-  const { s, m } = fixture();
+  const { s, tx } = fixture();
   const unknown = {
     kind: "choose_one",
     onlyAvailable: true,
     branches: [[{ kind: "attach_deck_energy", max: 1 }]],
   } satisfies EffectNode;
   expect(entryChoiceAllowed(s, "A", unknown)).toBe(false);
-  m.pushFrame([unknown], [], "M");
+  flowOps.pushFrame(tx, [unknown], [], "M");
   expect(effectPrompt(s)).toBeNull();
 });

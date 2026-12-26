@@ -14,19 +14,17 @@ import {
   project,
   roleFor,
 } from "../visibility/projector.js";
-import { FlowMutation } from "./l0/flow.js";
+import type { EngineTx } from "./l0/core.js";
 export { instanceId, manifest, initial } from "./l0/core.js";
 
 export function journal(): StepJournal {
   return { events: [], randomRecords: [], coins: [], signs: [] };
 }
 
-// All rule mutations and their step-local evidence go through this entry point.
-export class Mutation extends FlowMutation {
-  constructor(s: Position, log = journal()) {
-    if (s.progress.pendingCoin) log.coins.push(s.progress.pendingCoin);
-    super(s, log);
-  }
+/** Bind the working position and step-local evidence once per transition. */
+export function createEngineTx(s: Position, log = journal()): EngineTx {
+  if (s.progress.pendingCoin) log.coins.push(s.progress.pendingCoin);
+  return { s, journal: log };
 }
 
 export interface TransitionDelta extends StepJournal {
@@ -63,12 +61,12 @@ export function projectStep(
   return result;
 }
 export function seal(
-  m: Mutation,
+  tx: EngineTx,
   fromTurn: number,
   input?: AdvanceInput,
   previous?: Readonly<CachedObserverViews>,
 ): TransitionDelta {
-  const { s, journal: log } = m;
+  const { s, journal: log } = tx;
   if (input) s.commitVersion++;
   const t = s.progress.task;
   if (t?.kind !== "reroll" && t?.kind !== "coins" && t?.kind !== "checkup")

@@ -14,11 +14,11 @@ import {
   type Decision,
 } from "../../state/model.js";
 import type { EffectNode, ResolutionFrame, StepResult } from "../../resolution/frame.js";
-import { definition, board, top } from "../../state/queries.js";
-import { promptFor } from "../../legality/queries.js";
+import { top } from "../../state/queries.js";
 import { turnUsage } from "../../usage/index.js";
 import { field, actor } from "../../modifiers/rules.js";
 import type { Task, CoinFlipGroup, CoinFlipRound } from "../../resolution/progress.js";
+import { taskPrompt } from "../../choices/task.js";
 
 export function manifest(c: MatchConfig) {
   return {
@@ -113,277 +113,267 @@ function openPrompt(s: Position, actors: SeatId[], opened: number, prompts: () =
   };
 }
 
-export abstract class MutationCore {
-  constructor(
-    readonly s: Position,
-    readonly journal: StepJournal,
-  ) {}
+/** A single speculative step. Never stored on a position or exposed to card hooks. */
+export interface EngineTx {
+  readonly s: Position;
+  readonly journal: StepJournal;
+}
 
-  protected emit(event: StepJournal["events"][number]) {
-    this.s.eventCursor++;
-    this.journal.events.push(event);
-  }
+export function emit(tx: EngineTx, event: StepJournal["events"][number]) {
+  tx.s.eventCursor++;
+  tx.journal.events.push(event);
+}
 
-  /** Effects act for their frame's controller; the turn owner is never reassigned. */
-  protected get effectSeat() {
-    return this.s.stack.at(-1)?.controller ?? this.s.current;
-  }
+/** Effects act for their frame's controller; the turn owner is never reassigned. */
+export function effectSeat(tx: EngineTx) {
+  return tx.s.stack.at(-1)?.controller ?? tx.s.current;
+}
 
-  window(window: Window) {
-    const s = this.s;
-    s.window = window;
-    if (window === "C") {
-      s.checkpointOrigin = "checkup";
-      this.emit({
-        type: "window",
-        window,
-        turn: s.turn,
-        seat: null,
-        previousSeat: s.current,
-        nextSeat: s.extraTurnQueue[0] ?? other(s.current),
-      });
-    } else {
-      if (window === "A7") s.checkpointOrigin = "attack";
-      this.emit({ type: "window", window, turn: s.turn, seat: s.current });
-    }
-  }
-
-  ask(kind: Decision["kind"], actors: SeatId[]) {
-    const s = this.s;
-    openPrompt(s, actors, kind === "order" ? 0 : s.commitVersion + 1, () =>
-      actors.map((a) => promptFor(s, a, kind)),
-    );
-  }
-
-  answer(seat: SeatId, d: Decision) {
-    const s = this.s;
-    if (s.next.type !== "decision") throw Error("missing prompt");
-    const g = s.next.group;
-    g.sealed[seat] = clone(d);
-    if (g.prompts.some((p) => !g.sealed[p.seat])) return null;
-    s.next = { type: "auto_continue" };
-    return g.sealed;
-  }
-
-  prompt(prompt: PlayerPrompt) {
-    const s = this.s;
-    s.stack.at(-1)!.actor = prompt.seat;
-    openPrompt(s, [prompt.seat], s.commitVersion + 1, () => [prompt]);
-  }
-
-  pushFrame(
-    nodes: EffectNode[],
-    sourceCards: CardInstanceId[],
-    returnTarget: ResolutionFrame["returnTarget"],
-    iterationTarget?: InPlayEntityId,
-    remainingIterationTargets?: InPlayEntityId[],
-    controllerOverride?: SeatId,
-  ) {
-    const s = this.s,
-      parent = s.stack.at(-1),
-      rootActionId = parent?.rootActionId ?? "root-" + (s.commitVersion + 1),
-      controller = controllerOverride ?? parent?.controller ?? s.current;
-    s.stack.push({
-      frameId: parent ? parent.frameId + "." + parent.stepIndex : rootActionId,
-      rootActionId,
-      parentFrameId: parent?.frameId ?? null,
-      sourceCards,
-      controller,
-      actor: controller,
-      window: s.window,
-      nodes: clone(nodes),
-      stepIndex: 0,
-      locals: [],
-      costCommitted: false,
-      disposedSources: [],
-      returnTarget,
-      ...(iterationTarget ? { iterationTarget } : {}),
-      ...(remainingIterationTargets ? { remainingIterationTargets } : {}),
+export function setWindow(tx: EngineTx, window: Window) {
+  const s = tx.s;
+  s.window = window;
+  if (window === "C") {
+    s.checkpointOrigin = "checkup";
+    emit(tx, {
+      type: "window",
+      window,
+      turn: s.turn,
+      seat: null,
+      previousSeat: s.current,
+      nextSeat: s.extraTurnQueue[0] ?? other(s.current),
     });
+  } else {
+    if (window === "A7") s.checkpointOrigin = "attack";
+    emit(tx, { type: "window", window, turn: s.turn, seat: s.current });
   }
+}
 
-  setBehaviorStepState(data: Record<string, unknown>) {
-    const f = this.s.stack.at(-1),
-      node = f?.nodes[f.stepIndex];
-    if (
-      !f ||
-      node?.kind !== "behavior" ||
-      !data ||
-      typeof data !== "object" ||
-      Array.isArray(data) ||
-      !isSerializableJson(data)
-    )
-      throw Error("invalid behavior step state");
-    f.stepState = { kind: "behavior", id: node.id, data: clone(data) };
-  }
+export function ask(tx: EngineTx, kind: Decision["kind"], actors: SeatId[]) {
+  const s = tx.s;
+  openPrompt(s, actors, kind === "order" ? 0 : s.commitVersion + 1, () =>
+    actors.map((a) => {
+      const prompt = taskPrompt(s, a, kind);
+      if (!prompt) throw Error("missing task prompt");
+      return prompt;
+    }),
+  );
+}
 
-  popFrame() {
-    return this.s.stack.pop()!;
-  }
+export function answer(tx: EngineTx, seat: SeatId, d: Decision) {
+  const s = tx.s;
+  if (s.next.type !== "decision") throw Error("missing prompt");
+  const g = s.next.group;
+  g.sealed[seat] = clone(d);
+  if (g.prompts.some((p) => !g.sealed[p.seat])) return null;
+  s.next = { type: "auto_continue" };
+  return g.sealed;
+}
 
-  expandStep(nodes: EffectNode[]) {
-    const f = this.s.stack.at(-1)!;
-    delete f.stepState;
-    f.nodes.splice(f.stepIndex, 1, ...clone(nodes));
-  }
+export function prompt(tx: EngineTx, prompt: PlayerPrompt) {
+  const s = tx.s;
+  s.stack.at(-1)!.actor = prompt.seat;
+  openPrompt(s, [prompt.seat], s.commitVersion + 1, () => [prompt]);
+}
 
-  complete(result: StepResult) {
-    const f = this.s.stack.at(-1)!;
-    delete f.stepState;
-    f.locals.push(result);
-    f.stepIndex++;
-    f.actor = f.controller;
-  }
+export function pushFrame(
+  tx: EngineTx,
+  nodes: EffectNode[],
+  sourceCards: CardInstanceId[],
+  returnTarget: ResolutionFrame["returnTarget"],
+  iterationTarget?: InPlayEntityId,
+  remainingIterationTargets?: InPlayEntityId[],
+  controllerOverride?: SeatId,
+) {
+  const s = tx.s,
+    parent = s.stack.at(-1),
+    rootActionId = parent?.rootActionId ?? "root-" + (s.commitVersion + 1),
+    controller = controllerOverride ?? parent?.controller ?? s.current;
+  s.stack.push({
+    frameId: parent ? parent.frameId + "." + parent.stepIndex : rootActionId,
+    rootActionId,
+    parentFrameId: parent?.frameId ?? null,
+    sourceCards,
+    controller,
+    actor: controller,
+    window: s.window,
+    nodes: clone(nodes),
+    stepIndex: 0,
+    locals: [],
+    costCommitted: false,
+    disposedSources: [],
+    returnTarget,
+    ...(iterationTarget ? { iterationTarget } : {}),
+    ...(remainingIterationTargets ? { remainingIterationTargets } : {}),
+  });
+}
 
-  protected roll(purpose: string): boolean;
-  protected roll(purpose: string, size: number): number[];
-  protected roll(purpose: string, size?: number) {
-    const s = this.s;
-    const { next, record } = consume(s.config.random, s.random, purpose, size);
-    Object.assign(s.random, next);
-    this.journal.randomRecords.push(record);
-    return record.result;
-  }
+export function setBehaviorStepState(tx: EngineTx, data: Record<string, unknown>) {
+  const f = tx.s.stack.at(-1),
+    node = f?.nodes[f.stepIndex];
+  if (
+    !f ||
+    node?.kind !== "behavior" ||
+    !data ||
+    typeof data !== "object" ||
+    Array.isArray(data) ||
+    !isSerializableJson(data)
+  )
+    throw Error("invalid behavior step state");
+  f.stepState = { kind: "behavior", id: node.id, data: clone(data) };
+}
 
-  flip(purpose: string) {
-    const s = this.s;
-    const designated = s.window !== "C" ? s.progress.designated : undefined;
-    if (designated !== undefined) delete s.progress.designated;
-    const cursor = designated === undefined ? s.random.cursor : null;
-    const raw = designated ?? this.roll(purpose);
-    const forced = this.forced(),
-      adopted = forced ? false : raw;
-    if (purpose === "trainer-check" || purpose === "confusion")
-      this.emit({
-        type: "coinDecision",
-        purpose,
-        cursor,
-        forced,
-        adopted,
-      });
-    return adopted;
-  }
+export function popFrame(tx: EngineTx) {
+  return tx.s.stack.pop()!;
+}
 
-  beginCoins(n: Extract<EffectNode, { kind: "coins" }>, untilTails = false) {
-    const g = this.s.progress;
-    g.pendingCoin = {
-      source:
-        this.s.window.startsWith("A") && this.s.window !== "A6"
-          ? "attack"
-          : this.s.window === "C"
-            ? "checkup"
-            : "trainer",
-      groupId: "group-" + g.coinCount++,
-      count: n.count,
-      ...(untilTails ? { untilTails: true } : {}),
-      ...(n.offerAfter ? { offerAfter: n.offerAfter } : {}),
-      rounds: [{ flips: [], invalidated: false }],
-      activeRoundIndex: 0,
-      ...(!["C", "A6"].includes(this.s.window) &&
-      (n.designated !== undefined || this.s.progress.designated !== undefined)
-        ? {
-            designation: n.designated ?? this.s.progress.designated!,
-            designatedFirstHeads: n.designated ?? this.s.progress.designated!,
-          }
-        : {}),
-      ...(n.forced === undefined ? {} : { forcedOutcome: n.forced }),
-    };
-    this.journal.coins.push(g.pendingCoin);
-    if (this.s.window !== "A6") delete g.designated;
-  }
+export function expandStep(tx: EngineTx, nodes: EffectNode[]) {
+  const f = tx.s.stack.at(-1)!;
+  delete f.stepState;
+  f.nodes.splice(f.stepIndex, 1, ...clone(nodes));
+}
 
-  coins(reroll = false) {
-    const s = this.s,
-      g = s.progress.pendingCoin!;
-    const eligible = g.source === "attack" && !s.progress.rerolled && field(s, s.current, "reroll");
-    if (reroll) {
-      s.progress.rerolled = true;
-      g.rounds[0]!.invalidated = true;
-      g.rerollUsed = true;
-      g.activeRoundIndex++;
-      g.rounds.push({ flips: [], invalidated: false });
-      if (s.config.rules.granular) {
-        this.pause({ kind: "coins" });
-        return false;
-      }
-    }
-    const round = g.rounds[g.activeRoundIndex]!;
-    while (g.untilTails ? round.flips.at(-1)?.adopted !== false : round.flips.length < g.count) {
-      this.appendGroupFlip(g, round);
-      if (!g.rerollPrompted && round.flips.length === g.offerAfter && eligible) break;
-    }
-    if (!g.rerollPrompted && eligible) {
-      g.rerollPrompted = true;
-      this.request({ kind: "reroll" });
-      return false;
-    }
-    const active = s.players[s.current].active;
-    const source =
-      s.stack.at(-1)?.sourceCards[0] ?? (g.source === "attack" && active ? top(active) : undefined);
-    this.emit({
-      type: "coinFlipped",
-      seat: this.effectSeat,
-      flips: round.flips.map((f) => f.adopted),
-      ...(source ? { source } : {}),
-    });
-    return true;
-  }
+export function complete(tx: EngineTx, result: StepResult) {
+  const f = tx.s.stack.at(-1)!;
+  delete f.stepState;
+  f.locals.push(result);
+  f.stepIndex++;
+  f.actor = f.controller;
+}
 
-  private appendGroupFlip(g: CoinFlipGroup, round: CoinFlipRound) {
-    const s = this.s;
-    const designated = g.designation !== undefined && !g.activeRoundIndex && !round.flips.length;
-    const cursor = designated ? null : s.random.cursor,
-      raw = designated ? null : this.roll("group:" + g.groupId);
-    const forced = this.forced();
-    round.flips.push({
+export function roll(tx: EngineTx, purpose: string): boolean;
+export function roll(tx: EngineTx, purpose: string, size: number): number[];
+export function roll(tx: EngineTx, purpose: string, size?: number) {
+  const s = tx.s;
+  const { next, record } = consume(s.config.random, s.random, purpose, size);
+  Object.assign(s.random, next);
+  tx.journal.randomRecords.push(record);
+  return record.result;
+}
+
+export function flip(tx: EngineTx, purpose: string) {
+  const s = tx.s;
+  const designated = s.window !== "C" ? s.progress.designated : undefined;
+  if (designated !== undefined) delete s.progress.designated;
+  const cursor = designated === undefined ? s.random.cursor : null;
+  const raw = designated ?? roll(tx, purpose);
+  const forced = forceTails(tx),
+    adopted = forced ? false : raw;
+  if (purpose === "trainer-check" || purpose === "confusion")
+    emit(tx, {
+      type: "coinDecision",
+      purpose,
       cursor,
-      raw,
-      adopted: forced ? false : (g.forcedOutcome ?? raw ?? g.designation!),
-      ...(forced ? { forced: true } : {}),
+      forced,
+      adopted,
     });
-  }
+  return adopted;
+}
 
-  forced() {
-    const s = this.s,
-      t = s.progress.locks.tails;
-    if (
-      s.window === "C" ||
-      t?.seat !== this.effectSeat ||
-      s.players[this.effectSeat].personalTurns !== t.turn
-    )
+export function beginCoins(
+  tx: EngineTx,
+  n: Extract<EffectNode, { kind: "coins" }>,
+  untilTails = false,
+) {
+  const g = tx.s.progress;
+  g.pendingCoin = {
+    source:
+      tx.s.window.startsWith("A") && tx.s.window !== "A6"
+        ? "attack"
+        : tx.s.window === "C"
+          ? "checkup"
+          : "trainer",
+    groupId: "group-" + g.coinCount++,
+    count: n.count,
+    ...(untilTails ? { untilTails: true } : {}),
+    ...(n.offerAfter ? { offerAfter: n.offerAfter } : {}),
+    rounds: [{ flips: [], invalidated: false }],
+    activeRoundIndex: 0,
+    ...(!["C", "A6"].includes(tx.s.window) &&
+    (n.designated !== undefined || tx.s.progress.designated !== undefined)
+      ? {
+          designation: n.designated ?? tx.s.progress.designated!,
+          designatedFirstHeads: n.designated ?? tx.s.progress.designated!,
+        }
+      : {}),
+    ...(n.forced === undefined ? {} : { forcedOutcome: n.forced }),
+  };
+  tx.journal.coins.push(g.pendingCoin);
+  if (tx.s.window !== "A6") delete g.designated;
+}
+
+export function coins(tx: EngineTx, reroll = false) {
+  const s = tx.s,
+    g = s.progress.pendingCoin!;
+  const eligible = g.source === "attack" && !s.progress.rerolled && field(s, s.current, "reroll");
+  if (reroll) {
+    s.progress.rerolled = true;
+    g.rounds[0]!.invalidated = true;
+    g.rerollUsed = true;
+    g.activeRoundIndex++;
+    g.rounds.push({ flips: [], invalidated: false });
+    if (s.config.rules.granular) {
+      pause(tx, { kind: "coins" });
       return false;
-    delete s.progress.locks.tails;
-    return true;
+    }
   }
+  const round = g.rounds[g.activeRoundIndex]!;
+  while (g.untilTails ? round.flips.at(-1)?.adopted !== false : round.flips.length < g.count) {
+    appendGroupFlip(tx, g, round);
+    if (!g.rerollPrompted && round.flips.length === g.offerAfter && eligible) break;
+  }
+  if (!g.rerollPrompted && eligible) {
+    g.rerollPrompted = true;
+    request(tx, { kind: "reroll" });
+    return false;
+  }
+  const active = s.players[s.current].active;
+  const source =
+    s.stack.at(-1)?.sourceCards[0] ?? (g.source === "attack" && active ? top(active) : undefined);
+  emit(tx, {
+    type: "coinFlipped",
+    seat: effectSeat(tx),
+    flips: round.flips.map((f) => f.adopted),
+    ...(source ? { source } : {}),
+  });
+  return true;
+}
 
-  pause(task: Task) {
-    this.s.progress.task = task;
-    this.s.next = { type: "auto_continue" };
-  }
+function appendGroupFlip(tx: EngineTx, g: CoinFlipGroup, round: CoinFlipRound) {
+  const s = tx.s;
+  const designated = g.designation !== undefined && !g.activeRoundIndex && !round.flips.length;
+  const cursor = designated ? null : s.random.cursor,
+    raw = designated ? null : roll(tx, "group:" + g.groupId);
+  const forced = forceTails(tx);
+  round.flips.push({
+    cursor,
+    raw,
+    adopted: forced ? false : (g.forcedOutcome ?? raw ?? g.designation!),
+    ...(forced ? { forced: true } : {}),
+  });
+}
 
-  request(task: Task) {
-    this.s.progress.task = task;
-    if (task.kind === "rps") this.ask("rps", ["A", "B"]);
-    else if (task.kind === "damage_target") this.ask("select_target", [this.s.current]);
-    else if (task.kind === "damage_response_order")
-      this.ask("choose_order", [other(this.s.current)]);
-    else this.ask("resolve", [actor(this.s, task)]);
-  }
+function forceTails(tx: EngineTx) {
+  const s = tx.s,
+    t = s.progress.locks.tails;
+  if (
+    s.window === "C" ||
+    t?.seat !== effectSeat(tx) ||
+    s.players[effectSeat(tx)].personalTurns !== t.turn
+  )
+    return false;
+  delete s.progress.locks.tails;
+  return true;
+}
 
-  protected isPokemonAbility() {
-    const s = this.s;
-    return (
-      s.window === "M" &&
-      !!s.stack
-        .at(-1)
-        ?.sourceCards.some(
-          (card) =>
-            definition(s, card).category === "pokemon" ||
-            board(s.players[s.current]).some((e) =>
-              e.attachments.some((a) => a.card === card && !!definition(s, card).grant),
-            ),
-        ) &&
-      !s.progress.borrowed
-    );
-  }
+export function pause(tx: EngineTx, task: Task) {
+  tx.s.progress.task = task;
+  tx.s.next = { type: "auto_continue" };
+}
+
+export function request(tx: EngineTx, task: Task) {
+  tx.s.progress.task = task;
+  if (task.kind === "rps") ask(tx, "rps", ["A", "B"]);
+  else if (task.kind === "damage_target") ask(tx, "select_target", [tx.s.current]);
+  else if (task.kind === "damage_response_order") ask(tx, "choose_order", [other(tx.s.current)]);
+  else ask(tx, "resolve", [actor(tx.s, task)]);
 }

@@ -1,3 +1,4 @@
+import { combatOps, flowOps } from "../operations.js";
 import { other } from "../../domain/content.js";
 import { board } from "../../state/queries.js";
 import { defineHandler, type EffectPromptMeta } from "./types.js";
@@ -22,12 +23,12 @@ export const counterHandlers = Object.freeze([
         options: indices(Math.min(n.max, e.damageCounters)).map((i) => i + 1),
       };
     },
-    execute({ m, answer: d, result }) {
+    execute({ tx, answer: d, result }) {
       if (d?.kind === "select_target") {
-        m.selectTransferTarget(Number(d.target.split("-").at(-1)));
+        combatOps.selectTransferTarget(tx, Number(d.target.split("-").at(-1)));
       } else if (d?.kind === "choose_option") {
-        m.complete(result(d.option, m.moveCounters(d.option)));
-      } else m.complete(result(0));
+        flowOps.complete(tx, result(d.option, combatOps.moveCounters(tx, d.option)));
+      } else flowOps.complete(tx, result(0));
     },
     validateStepState(s, frame) {
       const plan = frame.stepState;
@@ -64,12 +65,12 @@ export const counterHandlers = Object.freeze([
         ? targetPrompt(s, seat, generation, other(seat), "counter_target_all")
         : null;
     },
-    execute({ m, s, seat, answer: d, result }, n) {
+    execute({ tx, s, seat, answer: d, result }, n) {
       if (d?.kind === "select_target") {
         const target = board(s.players[other(seat)])[Number(d.target.split("-").at(-1))]!;
-        const { count, blocked } = m.moveCountersFromEach(target, n.max);
-        m.complete(result(count, { selectedTargets: [target.id], blocked }));
-      } else m.complete(result(0));
+        const { count, blocked } = combatOps.moveCountersFromEach(tx, target, n.max);
+        flowOps.complete(tx, result(count, { selectedTargets: [target.id], blocked }));
+      } else flowOps.complete(tx, result(0));
     },
   }),
 ] as const);

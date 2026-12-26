@@ -1,3 +1,11 @@
+import {
+  type EngineTx,
+  attachmentOps,
+  boardOps,
+  flowOps,
+  prizeOps,
+} from "../effects/operations.js";
+import { executeBehaviorMainAction } from "../behaviors/mutation.js";
 import { resume, afterEffect } from "../lifecycle/resume.js";
 import {
   conflict as findConflict,
@@ -6,16 +14,12 @@ import {
   boardAbilities,
   trainerLocked,
 } from "../modifiers/rules.js";
-import {
-  BUILTIN_BEHAVIOR_SET,
-  createBehaviorSet,
-  executeBehaviorMainAction,
-} from "../behaviors/registry.js";
+import { BUILTIN_BEHAVIOR_SET, createBehaviorSet } from "../behaviors/registry.js";
 import { findBehaviorResolutionErrors } from "../behaviors/validation.js";
 import type { CardBehaviorSet } from "../behaviors/types.js";
 import { assertBehaviorFrameStates } from "../effects/handlers/behavior.js";
 import { attemptedTrainer, definition } from "../state/queries.js";
-import { resolve } from "../effects/interpreter.js";
+import { resolve } from "../lifecycle/resolution.js";
 import { intent } from "../state/evidence.js";
 import {
   type MatchConfig,
@@ -35,12 +39,17 @@ import {
   unresolvedGroup,
   type SeatId,
 } from "../domain/content.js";
-import { Mutation, initial, seal, commandKey, type TransitionCache } from "../effects/mutate.js";
+import {
+  createEngineTx,
+  initial,
+  seal,
+  commandKey,
+  type TransitionCache,
+} from "../effects/mutate.js";
 import { allowed, isLegal } from "../legality/queries.js";
 import { setup, resumeOpening } from "../lifecycle/setup.js";
-import { endTurn } from "../lifecycle/turn.js";
+import { checkpoint, endTurn, settle } from "../lifecycle/turn.js";
 import { attack } from "../lifecycle/attack.js";
-import { checkpoint, settle } from "../checkpoints/knockout.js";
 import { checkHotInvariants } from "../invariants/checks.js";
 
 function freeze(value: unknown) {
@@ -88,9 +97,9 @@ export function start(
     const detail = rulingDiagnostic(state, "admission", sources, missing ?? undefined);
     return { context, ...unresolved(state, detail) };
   }
-  const m = new Mutation(s);
-  m.start();
-  return { context, ...checked(context, seal(m, 0)) };
+  const tx = createEngineTx(s);
+  flowOps.start(tx);
+  return { context, ...checked(context, seal(tx, 0)) };
 }
 function checked(ctx: EngineContext, delta: ReturnType<typeof seal>) {
   const violations = checkHotInvariants(ctx, delta.state, delta);
@@ -115,8 +124,8 @@ export function advance(
     return unresolved(hot, rulingDiagnostic(hot, error.step, error.sources, error.message));
   }
 }
-function runBehaviorAction(m: Mutation, seat: SeatId, a: Action) {
-  if (!executeBehaviorMainAction(m, seat, a, boardAbilities(m.s, seat), () => afterEffect(m)))
+function runBehaviorAction(tx: EngineTx, seat: SeatId, a: Action) {
+  if (!executeBehaviorMainAction(tx, seat, a, boardAbilities(tx.s, seat), () => afterEffect(tx)))
     throw Error("unhandled behavior action: " + a.kind);
 }
 function versionError(state: Position, input: AdvanceInput) {
@@ -159,82 +168,87 @@ function trainerLockApplies(state: Position, seat: SeatId, a: Action) {
   );
 }
 
-function dispatchAction(m: Mutation, seat: SeatId, a: Action) {
+function dispatchAction(tx: EngineTx, seat: SeatId, a: Action) {
   switch (a.kind) {
     case "embrace":
-      return runBehaviorAction(m, seat, a);
+      return runBehaviorAction(tx, seat, a);
     case "pass":
-      return endTurn(m);
+      return endTurn(tx);
     case "attack":
-      return attack(m, a.attack);
+      return attack(tx, a.attack);
     case "trainer":
-      if (m.trainer(a.cards)) resolve(m);
+      if (flowOps.trainer(tx, a.cards)) resolve(tx);
       return;
     case "recover_discard":
-      m.pushFrame([{ kind: "discard_recovery" }], [m.s.players[seat].discard[a.index]!], "M");
-      return resolve(m);
+      flowOps.pushFrame(
+        tx,
+        [{ kind: "discard_recovery" }],
+        [tx.s.players[seat].discard[a.index]!],
+        "M",
+      );
+      return resolve(tx);
     case "retreat":
-      m.retreat(a.bench, a.discard);
-      if (m.s.next.type !== "action") return;
+      boardOps.retreat(tx, a.bench, a.discard);
+      if (tx.s.next.type !== "action") return;
       break;
     case "attach_batch":
-      m.batch(a.cards, a.target);
+      flowOps.batch(tx, a.cards, a.target);
       break;
     case "play":
-      m.place(seat, [a.card]);
+      boardOps.place(tx, seat, [a.card]);
       break;
     case "attach":
-      m.attach(a.card, a.target);
+      attachmentOps.attach(tx, a.card, a.target);
       break;
     default:
-      m.dynamic(a);
+      flowOps.dynamic(tx, a);
   }
-  afterEffect(m);
+  afterEffect(tx);
 }
-function applyAction(m: Mutation, seat: SeatId, a: Action) {
-  const state = m.s;
+function applyAction(tx: EngineTx, seat: SeatId, a: Action) {
+  const state = tx.s;
   rejectPairedTrainer(state, seat, a);
   if (!isLegal(state, seat, a)) return false;
   if (trainerLockApplies(state, seat, a)) {
     if (state.config.rules.granular)
-      m.pause({ kind: "check", action: clone(a), card: attemptedTrainer(state, a)! });
+      flowOps.pause(tx, { kind: "check", action: clone(a), card: attemptedTrainer(state, a)! });
     else {
-      m.trainerAttempt(a);
-      afterEffect(m);
+      flowOps.trainerAttempt(tx, a);
+      afterEffect(tx);
     }
-  } else dispatchAction(m, seat, a);
+  } else dispatchAction(tx, seat, a);
   return true;
 }
 
-function applyDecision(m: Mutation, seat: SeatId, d: Decision) {
-  const state = m.s;
+function applyDecision(tx: EngineTx, seat: SeatId, d: Decision) {
+  const state = tx.s;
   const group = state.next.type === "decision" ? state.next.group : null;
   const p = group?.prompts.find((x) => x.seat === seat);
   if (!p || group!.sealed[seat] || !allowed(p, d)) return false;
-  const answers = m.answer(seat, d);
+  const answers = flowOps.answer(tx, seat, d);
   if (!answers) return true;
-  if (state.progress.task) resume(m, answers);
+  if (state.progress.task) resume(tx, answers);
   else if (d.kind === "overflow") {
-    m.shrink(d.indices);
-    if (m.s.progress.interrupted) {
-      if (!m.capacity()) {
-        m.restoreTask();
-        resume(m);
+    boardOps.shrink(tx, d.indices);
+    if (tx.s.progress.interrupted) {
+      if (!boardOps.capacity(tx)) {
+        flowOps.restoreTask(tx);
+        resume(tx);
       }
-    } else checkpoint(m);
-  } else if (state.stack.length) resolve(m, d);
+    } else checkpoint(tx);
+  } else if (state.stack.length) resolve(tx, d);
   else if (d.kind === "prize") {
-    for (const slot of "slots" in d ? d.slots : [d.slot]) m.prize(seat, slot);
-    if (!m.prizeWindow()) settle(m);
+    for (const slot of "slots" in d ? d.slots : [d.slot]) prizeOps.prize(tx, seat, slot);
+    if (!prizeOps.prizeWindow(tx)) settle(tx);
   } else if (d.kind === "promote") {
-    m.promote(seat, d.bench);
-    settle(m);
-  } else setup(m, seat, d, answers);
+    boardOps.promote(tx, seat, d.bench);
+    settle(tx);
+  } else setup(tx, seat, d, answers);
   return true;
 }
 
-function applyInput(m: Mutation, seat: SeatId | "system", payload: AdvanceInput["payload"]) {
-  const state = m.s;
+function applyInput(tx: EngineTx, seat: SeatId | "system", payload: AdvanceInput["payload"]) {
+  const state = tx.s;
   if (seat === "system") {
     if (
       payload.type !== "auto_continue" ||
@@ -242,12 +256,12 @@ function applyInput(m: Mutation, seat: SeatId | "system", payload: AdvanceInput[
       (!state.progress.task && state.window !== "S2")
     )
       return false;
-    if (state.progress.task) resume(m);
-    else resumeOpening(m);
+    if (state.progress.task) resume(tx);
+    else resumeOpening(tx);
     return true;
   }
-  if (payload.type === "action") return applyAction(m, seat, payload.action);
-  if (payload.type === "decision") return applyDecision(m, seat, payload.decision);
+  if (payload.type === "action") return applyAction(tx, seat, payload.action);
+  if (payload.type === "decision") return applyDecision(tx, seat, payload.decision);
   return false;
 }
 
@@ -274,9 +288,9 @@ function propose(
       : reject("command_id_conflict");
   const error = versionError(state, input);
   if (error) return reject(error);
-  const m = new Mutation({ ...clone(hot), ...ctx });
-  if (!applyInput(m, seat, payload)) return reject("rejected");
-  const conflict = m.s.turn && findConflict(m.s);
+  const tx = createEngineTx({ ...clone(hot), ...ctx });
+  if (!applyInput(tx, seat, payload)) return reject("rejected");
+  const conflict = tx.s.turn && findConflict(tx.s);
   if (conflict) return unresolved(hot, rulingDiagnostic(hot, "abilities", conflict));
-  return checked(ctx, seal(m, hot.turn, input, cache.views));
+  return checked(ctx, seal(tx, hot.turn, input, cache.views));
 }

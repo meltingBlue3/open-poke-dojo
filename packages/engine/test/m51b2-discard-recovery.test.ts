@@ -1,10 +1,11 @@
+import { flowOps } from "../src/effects/operations.js";
 import { expect, test } from "vitest";
 import {
   discardRecoveryActions,
   discardRecoveryChoices,
   isPendingMainSource,
 } from "../src/choices/discard-recovery.js";
-import { initial, instanceId, Mutation } from "./mutation-fixture.js";
+import { initial, instanceId, fixtureTx } from "./mutation-fixture.js";
 import type { MatchConfig } from "../src/state/model.js";
 import type { CardDefinitionId, GameplayCardId } from "../src/domain/identity.js";
 
@@ -58,7 +59,7 @@ const card = (i: number) => instanceId("A", i);
 
 test("different print/gameplay identity with the same printed name is forbidden; affordability and zone are required", () => {
   const s = initial(cfg),
-    m = new Mutation(s),
+    tx = fixtureTx(s),
     p = s.players.A;
   p.discard = [card(0)];
   p.hand = [card(1), card(2), card(3)];
@@ -69,7 +70,7 @@ test("different print/gameplay identity with the same printed name is forbidden;
   });
   expect(discardRecoveryActions(s, "A")).toEqual([{ kind: "recover_discard", index: 0 }]);
   expect(discardRecoveryActions(s, "B")).toEqual([]);
-  m.pushFrame([{ kind: "discard_recovery" }], [card(0)], "M");
+  flowOps.pushFrame(tx, [{ kind: "discard_recovery" }], [card(0)], "M");
   expect(isPendingMainSource(s, s.stack.at(-1)!, card(0))).toBe(true);
   p.hand.pop();
   expect(discardRecoveryActions(s, "A")).toEqual([]);

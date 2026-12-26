@@ -1,5 +1,6 @@
+import { attachmentOps, boardOps, flowOps } from "../src/effects/operations.js";
 import { expect, test } from "vitest";
-import { initial, instanceId, Mutation } from "./mutation-fixture.js";
+import { initial, instanceId, fixtureTx } from "./mutation-fixture.js";
 import { effectPrompt, validEffectChoice } from "../src/choices/effect.js";
 import { getEffectHandler } from "../src/effects/handlers/registry.js";
 import type { CardDefinition, MatchContentBundle } from "../src/domain/content.js";
@@ -59,16 +60,16 @@ function fixture(n: EffectNode) {
     random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
   };
   const s = initial(config),
-    m = new Mutation(s);
+    tx = fixtureTx(s);
   const a = (i: number) => instanceId("A", i);
   const [pok1, pok2, lightning, special, water, stadium] = s.players.A.deck.splice(0);
-  m.placeOnBench("A", pok1!);
-  m.placeOnBench("A", pok2!);
+  boardOps.placeOnBench(tx, "A", pok1!);
+  boardOps.placeOnBench(tx, "A", pok2!);
   const [first, source] = s.players.A.bench;
-  m.bind(lightning!, first!, "deck");
-  m.bind(special!, source!, "deck");
-  m.bind(water!, source!, "deck");
-  m.pushFrame([n], [a(1)], "A4");
+  attachmentOps.bind(tx, lightning!, first!, "deck");
+  attachmentOps.bind(tx, special!, source!, "deck");
+  attachmentOps.bind(tx, water!, source!, "deck");
+  flowOps.pushFrame(tx, [n], [a(1)], "A4");
   const frame = s.stack.at(-1)!;
   const result = (actualCount: number, extra?: Partial<StepResult>): StepResult => ({
     actualCount,
@@ -84,7 +85,7 @@ function fixture(n: EffectNode) {
     handler.execute(
       {
         s,
-        m,
+        tx,
         frame,
         seat: "A",
         prompt,
@@ -98,7 +99,7 @@ function fixture(n: EffectNode) {
     );
     return frame.locals[0]!;
   }
-  return { s, m, frame, first: first!, source: source!, a, run, stadium: stadium! };
+  return { s, tx, frame, first: first!, source: source!, a, run, stadium: stadium! };
 }
 
 test("G04 optional discard lists current effective providers; one two-unit attachment counts once", () => {

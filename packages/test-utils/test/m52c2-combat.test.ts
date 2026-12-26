@@ -95,6 +95,9 @@ test.each([false, true])(
       ]),
     );
     expect(s.players.B.deck.includes(top(rival))).toBe(!protectedBench);
+    expect(s.events.filter((e) => e.type === "effectBlocked")).toEqual(
+      protectedBench ? [{ type: "effectBlocked", seat: "B", target: rival.id, count: 1 }] : [],
+    );
     expect(s.players.B.bench.some((e) => e.id === rival.id)).toBe(protectedBench);
     if (s.next.type === "decision" && currentPrompt(s).kind === "promote") {
       s = checked(answer(s, { kind: "promote", bench: 0 }));

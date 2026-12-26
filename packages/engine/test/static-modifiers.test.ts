@@ -1,3 +1,5 @@
+import { withBehaviorMutation } from "../src/behaviors/mutation.js";
+import { attachmentOps, boardOps, combatOps, flowOps } from "../src/effects/operations.js";
 import { expect, it } from "vitest";
 import {
   clone,
@@ -33,7 +35,7 @@ import {
 } from "../src/index.js";
 import { damageTargets, executingAttack } from "../src/modifiers/rules.js";
 import { matchesEnergyHost } from "../src/domain/predicate.js";
-import { initial, Mutation } from "./mutation-fixture.js";
+import { initial, fixtureTx } from "./mutation-fixture.js";
 
 const identity = (name: string) => ({
   name,
@@ -123,12 +125,12 @@ function fixture() {
     random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
   };
   const s = initial(config),
-    m = new Mutation(s);
+    tx = fixtureTx(s);
   for (const seat of ["A", "B"] as const) {
     const p = s.players[seat];
-    m.placeOnBench(seat, p.deck.shift()!);
+    boardOps.placeOnBench(tx, seat, p.deck.shift()!);
     p.active = p.bench.shift()!;
-    m.placeOnBench(seat, p.deck.shift()!);
+    boardOps.placeOnBench(tx, seat, p.deck.shift()!);
   }
   s.window = "M";
   s.turn = 2;
@@ -151,17 +153,17 @@ function fixture() {
   };
   const bindTool = (fields: Partial<CardDefinition> = {}) => {
     Object.assign(s.config.content.definitions.Tool!, fields);
-    m.bind(take("A", 5), a, "deck");
+    attachmentOps.bind(tx, take("A", 5), a, "deck");
   };
   const bindEnergy = (fields: Partial<CardDefinition> = {}) => {
     Object.assign(s.config.content.definitions["Special energy"]!, fields);
-    m.bind(take("A", 8), a, "deck");
+    attachmentOps.bind(tx, take("A", 8), a, "deck");
   };
   const A = pokemon(s, a),
     AB = pokemon(s, ab),
     B = pokemon(s, b),
     BB = pokemon(s, bb);
-  return { s, m, a, b, ab, bb, A, AB, B, BB, take, setStadium, bindTool, bindEnergy };
+  return { s, tx, a, b, ab, bb, A, AB, B, BB, take, setStadium, bindTool, bindEnergy };
 }
 const v = (): CardPredicate => ({
   kind: "any",
@@ -489,7 +491,7 @@ it("rejects active abilities mixed with behavior or static modifiers", () => {
 });
 
 it("uses the actual reduced declaration for a copied A4 bench hit, filtering and capping recipients", () => {
-  const { s, m, A, B, a, b, take } = fixture();
+  const { s, tx, A, B, a, b, take } = fixture();
   const declared: AttackSlotDefinition = {
     id: "copy",
     name: "Copy",
@@ -513,14 +515,14 @@ it("uses the actual reduced declaration for a copied A4 bench hit, filtering and
       ],
     }),
   ];
-  m.attack(declared.id, a.layers.at(-1)!.card, false);
-  m.copyAttack(b.layers.at(-1)!.card, body.id);
+  combatOps.attack(tx, declared.id, a.layers.at(-1)!.card, false);
+  flowOps.copyAttack(tx, b.layers.at(-1)!.card, body.id);
   const exec = executingAttack(s, declared.id);
   expect(exec).toMatchObject({ declared: { id: "copy" }, body: { id: "snare" } });
   const targets = () => damageTargets(s, exec);
-  m.bind(take("A", 7), a, "deck");
+  attachmentOps.bind(tx, take("A", 7), a, "deck");
   expect(targets().count).toBe(0);
-  m.bind(take("A", 7), a, "deck");
+  attachmentOps.bind(tx, take("A", 7), a, "deck");
   expect(targets()).toEqual({ slots: [1], count: 1, damage: 30 });
   const bench = s.players.B.bench;
   bench.push(
@@ -551,4 +553,124 @@ it("admits a deck-attachment trainer only if one on-board form satisfies both ho
   expect(playable()).toBe(false);
   AB.ruleTags = ["ex", "V"];
   expect(playable()).toBe(true);
+});
+
+it("blocks attack effects and records the affected counter amount separately from damage", () => {
+  const { s, tx, b, B } = fixture();
+  s.window = "A5";
+  B.protections = { preventAttackEffects: true };
+  expect(combatOps.placeCounters(tx, "B", b, 3)).toBe(0);
+  expect(s.events.at(-1)).toEqual({ type: "effectBlocked", seat: "B", target: b.id, count: 3 });
+  expect(combatOps.markOpponentKnockout(tx)).toBe(false);
+  combatOps.condition(tx, "B", { kind: "poison" });
+  expect(b.conditions.poison).toBeNull();
+  expect(b.pendingKnockout).toBeUndefined();
+  B.protections = { preventAttackDamage: true };
+  expect(combatOps.placeCounters(tx, "B", b, 2)).toBe(2);
+  combatOps.condition(tx, "B", { kind: "poison" });
+  expect(b.conditions.poison?.counters).toBe(1);
+});
+
+it("keeps Ability protection scoped to the source seat, and rule counters bypass it", () => {
+  const { s, tx, b, a, take } = fixture();
+  attachmentOps.bind(tx, take("B", 8), b, "deck");
+  attachmentOps.bind(tx, take("A", 8), a, "deck");
+  flowOps.pushFrame(tx, [], [a.layers[0]!.card], "M");
+  expect(combatOps.placeCounters(tx, "B", b, 2)).toBe(0);
+  expect(combatOps.placeCounters(tx, "A", a, 1)).toBe(1);
+  expect(boardOps.swap(tx, "B", 0, "active", { source: "ability" })).toBe(false);
+  combatOps.countersOn(tx, "B", b, 3);
+  expect(b.damageCounters).toBe(3);
+  expect(s.events.at(-1)).toMatchObject({ type: "damageCountersPlaced", count: 3 });
+});
+
+it("checks the named switch target, Trainer source and condition immunity independently", () => {
+  const { s, tx, b, B, bb, take } = fixture();
+  B.protections = { preventTrainerEffects: true };
+  B.immuneConditions = true;
+  combatOps.condition(tx, "B", { kind: "burn" });
+  expect(b.conditions.burn).toBeNull();
+  expect(combatOps.placeCounters(tx, "B", b, 1)).toBe(1);
+  s.staging.push({
+    card: take("A", 5),
+    owner: "A",
+    purpose: "in_use_trainer",
+    frameId: "test",
+    disposal: "discard",
+  });
+  expect(combatOps.placeCounters(tx, "B", b, 1)).toBe(0);
+  expect(boardOps.swap(tx, "B", 0, "active", { source: "trainer" })).toBe(false);
+  bb.protections = { preventSwitch: true };
+  expect(boardOps.swap(tx, "B", 0, "bench", { source: "attack" })).toBe(false);
+  expect(boardOps.swap(tx, "B", 0, "active", { source: "attack" })).toBe(true);
+  expect(s.players.B.active).toBe(bb);
+});
+
+it("leaves a protected opponent in play, without suppressing rule removals", () => {
+  const { s, tx, b, B } = fixture();
+  B.protections = { preventAttackEffects: true };
+  s.window = "A5";
+  const hand = [...s.players.B.hand];
+  boardOps.returnOpponent(tx);
+  expect(s.players.B.active).toBe(b);
+  expect(s.players.B.hand).toEqual(hand);
+  expect(s.events.at(-1)).toEqual({ type: "effectBlocked", seat: "B", target: b.id, count: 1 });
+  boardOps.leavePlay(tx, "B", b);
+  expect(s.players.B.active).toBeNull();
+  expect(s.players.B.discard).toContain(b.layers[0]!.card);
+});
+
+it("attributes borrowed Supporter text to a Trainer, independently of the Ability host", () => {
+  const { s, tx, b, a, B, take } = fixture();
+  attachmentOps.bind(tx, take("B", 8), b, "deck");
+  flowOps.pushFrame(tx, [], [a.layers[0]!.card], "M");
+  s.progress.borrowed = { card: take("A", 5), from: "own_hand", parent: s.stack[0]!.frameId };
+  expect(combatOps.placeCounters(tx, "B", b, 2)).toBe(2);
+  B.protections = { preventTrainerEffects: true };
+  combatOps.condition(tx, "B", { kind: "burn" });
+  expect(b.conditions.burn).toBeNull();
+  expect(combatOps.placeCounters(tx, "B", b, 1)).toBe(0);
+  expect(b.damageCounters).toBe(2);
+});
+
+it("removes transferred counters before announcing the blocked placement", () => {
+  const { s, tx, a, b, B } = fixture();
+  s.window = "A5";
+  B.protections = { preventAttackEffects: true };
+  a.damageCounters = 3;
+  flowOps.pushFrame(tx, [], [a.layers[0]!.card], "A7");
+  combatOps.selectTransferTarget(tx, 0);
+  combatOps.selectTransferTarget(tx, 0);
+  expect(combatOps.moveCounters(tx, 2).blocked).toBe(true);
+  expect(a.damageCounters).toBe(1);
+  expect(b.damageCounters).toBe(0);
+  expect(s.events.slice(-2)).toEqual([
+    { type: "damageCountersRemoved", seat: "A", source: a.id, count: 2 },
+    { type: "effectBlocked", seat: "B", target: b.id, count: 2 },
+  ]);
+});
+
+it("guards behavior writes and never hands a hook the transaction or raw board operations", () => {
+  const { s, tx, b, B, take } = fixture();
+  const energy = take("B", 8);
+  attachmentOps.bind(tx, energy, b, "deck");
+  b.damageCounters = 3;
+  B.protections = { preventAttackEffects: true };
+  s.window = "A5";
+  const retained = withBehaviorMutation(tx, (commands) => {
+    expect(Object.isFrozen(commands)).toBe(true);
+    for (const key of ["s", "tx", "journal", "moveCards", "remove", "bind"]) {
+      expect(commands).not.toHaveProperty(key);
+    }
+    expect(commands.healEntity("B", b.id, 20)).toBe(0);
+    commands.detachAttachment("B", b.id, 0);
+    commands.countersOn("B", b.id, 2);
+    expect(commands.removeEntity("B", b.id, "deck")).toEqual({ blocked: true });
+    return commands;
+  });
+  expect(b.damageCounters).toBe(3);
+  expect(b.attachments[0]?.card).toBe(energy);
+  expect(s.players.B.active).toBe(b);
+  expect(s.events.filter((e) => e.type === "effectBlocked")).toHaveLength(4);
+  expect(() => retained.removeEntity("B", b.id, "deck")).toThrow(/expired/);
 });

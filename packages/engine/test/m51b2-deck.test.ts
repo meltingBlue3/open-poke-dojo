@@ -1,5 +1,6 @@
+import { boardOps, flowOps } from "../src/effects/operations.js";
 import { expect, test } from "vitest";
-import { initial, Mutation } from "./mutation-fixture.js";
+import { initial, fixtureTx } from "./mutation-fixture.js";
 import { effectPrompt, validEffectChoice } from "../src/choices/effect.js";
 import { getEffectHandler, validateStepState } from "../src/effects/handlers/registry.js";
 import { deckEnergyAvailable } from "../src/choices/deck-energy.js";
@@ -59,12 +60,12 @@ function fixture(n: EffectNode, prints: number[]) {
     random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
   };
   const s = initial(config),
-    m = new Mutation(s),
+    tx = fixtureTx(s),
     p = s.players.A;
-  m.placeOnBench("A", p.deck.shift()!);
+  boardOps.placeOnBench(tx, "A", p.deck.shift()!);
   p.active = p.bench.shift()!;
-  m.placeOnBench("A", p.deck.shift()!);
-  m.pushFrame([n], [], "M");
+  boardOps.placeOnBench(tx, "A", p.deck.shift()!);
+  flowOps.pushFrame(tx, [n], [], "M");
   const frame = s.stack.at(-1)!;
   const result = (actualCount: number, extra?: Partial<StepResult>): StepResult => ({
     actualCount,
@@ -77,7 +78,7 @@ function fixture(n: EffectNode, prints: number[]) {
     getEffectHandler(n.kind).execute(
       {
         s,
-        m,
+        tx,
         frame,
         seat: "A",
         prompt: effectPrompt(s),
@@ -89,7 +90,7 @@ function fixture(n: EffectNode, prints: number[]) {
       },
       n,
     );
-  return { s, m, p, frame, run };
+  return { s, tx, p, frame, run };
 }
 
 test("G10 zero-match search still shuffles with zero selected cards", () => {

@@ -2,8 +2,6 @@ import {
   attachmentUnits,
   board,
   other,
-  pokemon,
-  protectedTarget,
   queryEffectiveEnergyUnits,
   type BehaviorState,
   type CardBehavior,
@@ -122,13 +120,8 @@ export const shuffleSelfAndOpponentBench: CardBehavior = {
     if (answer?.kind !== "select_target") throw Error("opponent bench selection required");
     const rival = other(seat);
     const bench = hostAt(s, rival, answer.target);
-    const blocked =
-      protectedTarget(s, bench) ||
-      (bench.protections?.preventAttackEffects ??
-        pokemon(s, bench).protections?.preventAttackEffects ??
-        false);
     m.removeEntity(seat, active.id, "deck");
-    if (!blocked) m.removeEntity(rival, bench.id, "deck");
+    const { blocked } = m.removeEntity(rival, bench.id, "deck");
     m.complete(result(blocked ? 1 : 2, { blocked }));
   },
 };

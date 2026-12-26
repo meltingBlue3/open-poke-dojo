@@ -1,3 +1,4 @@
+import { attachmentOps, combatOps, flowOps, prizeOps, zonesOps } from "../operations.js";
 import { attachmentUnits } from "../../modifiers/index.js";
 import { other } from "../../domain/content.js";
 import { opponentEnergyIndices } from "../../choices/filters.js";
@@ -7,22 +8,22 @@ import { defineHandler, type NodeOf, type EffectExecContext } from "./types.js";
 import { cardPrompt, completeHandler } from "./shared.js";
 
 function executeAttachDiscard(
-  { m, result }: EffectExecContext,
+  { tx, result }: EffectExecContext,
   n: NodeOf<"attach_discard" | "detach">,
 ) {
-  m.complete(result(m.attachmentEffect(n)));
+  flowOps.complete(tx, result(attachmentOps.attachmentEffect(tx, n)));
 }
 
 export const combatBoardHandlers = Object.freeze([
   defineHandler("discard_all_self_energy", {
-    execute({ m, s, seat, result }) {
+    execute({ tx, s, seat, result }) {
       const p = s.players[seat];
       const host = p.active!;
       const cards = host.attachments
         .filter((a) => a.role === "special_energy" || a.role === "basic_energy")
         .map((a) => a.card);
-      m.removeBoardEnergy(cards, false);
-      m.complete(result(cards.length));
+      attachmentOps.removeBoardEnergy(tx, cards, false);
+      flowOps.complete(tx, result(cards.length));
     },
   }),
   defineHandler("select_attack_resource", {
@@ -68,12 +69,13 @@ export const combatBoardHandlers = Object.freeze([
         { candidates, allowZero: true },
       );
     },
-    execute({ m, s, seat, answer: d, result }, n) {
+    execute({ tx, s, seat, answer: d, result }, n) {
       const p = s.players[seat];
       if (n.mode === "reveal_prize") {
-        const id = d?.kind === "choose_option" ? m.flipPrize(d.option) : null;
+        const id = d?.kind === "choose_option" ? prizeOps.flipPrize(tx, d.option) : null;
         const card = id && definition(s, id);
-        m.complete(
+        flowOps.complete(
+          tx,
           result(
             card && card.category === "energy" && card.provides?.includes(n.attribute) ? 1 : 0,
           ),
@@ -88,18 +90,18 @@ export const combatBoardHandlers = Object.freeze([
                 return board(p)[host!]!.attachments[index!]!.card;
               })
             : [];
-        if (n.mode === "discard_hand_energy") m.discard(cards);
-        m.complete(result(cards.length, { selectedCards: cards }));
+        if (n.mode === "discard_hand_energy") zonesOps.discard(tx, cards);
+        flowOps.complete(tx, result(cards.length, { selectedCards: cards }));
       }
     },
   }),
   defineHandler("discard_energy", {
-    execute({ m, s, result }) {
+    execute({ tx, s, result }) {
       if (energyIndices(s).length) {
-        m.request({ kind: "discard_energy" });
+        flowOps.request(tx, { kind: "discard_energy" });
         return "yield";
       }
-      m.complete(result(0));
+      flowOps.complete(tx, result(0));
     },
   }),
   defineHandler("discard_energy_units", {
@@ -137,17 +139,17 @@ export const combatBoardHandlers = Object.freeze([
         { candidates, requiredUnits },
       );
     },
-    execute({ m, s, seat, prompt, answer: d, result }) {
+    execute({ tx, s, seat, prompt, answer: d, result }) {
       const p = s.players[seat];
       if (!prompt) {
-        m.complete(result(0));
+        flowOps.complete(tx, result(0));
         return;
       }
       if (d?.kind !== "select_cards") throw Error("energy discard required");
       const indices = d.cards.map((ref) => Number(ref.split("-").at(-1))).sort((a, b) => b - a);
       const cards = indices.map((i) => p.active!.attachments[i]!.card);
-      for (const i of indices) m.detach(p.active!, i);
-      m.complete(result(cards.length, { selectedCards: cards }));
+      for (const i of indices) attachmentOps.detach(tx, p.active!, i);
+      flowOps.complete(tx, result(cards.length, { selectedCards: cards }));
     },
   }),
   defineHandler("discard_opponent_energy", {
@@ -172,7 +174,7 @@ export const combatBoardHandlers = Object.freeze([
         { candidates },
       );
     },
-    execute({ m, s, seat, answer: d, result }, n) {
+    execute({ tx, s, seat, answer: d, result }, n) {
       const host = s.players[other(seat)].active!;
       const qualifying = opponentEnergyIndices(s, seat, n);
       const indices = (
@@ -182,29 +184,34 @@ export const combatBoardHandlers = Object.freeze([
             ? d.cards.map((ref) => Number(ref.split("-").at(-1)))
             : []
       ).sort((a, b) => b - a);
-      for (const index of indices) m.detach(host, index, false, n.destination);
-      m.complete(result(indices.length));
+      for (const index of indices) attachmentOps.detach(tx, host, index, false, n.destination);
+      flowOps.complete(tx, result(indices.length));
     },
   }),
-  completeHandler("attach_hand_energy", ({ m }) => m.finishHandEnergy()),
+  completeHandler("attach_hand_energy", ({ tx }) => attachmentOps.finishHandEnergy(tx)),
   defineHandler("attach_discard", { execute: executeAttachDiscard }),
   defineHandler("detach", { execute: executeAttachDiscard }),
-  completeHandler("transfer_energy", ({ m }) => m.transfer()),
+  completeHandler("transfer_energy", ({ tx }) => attachmentOps.transfer(tx)),
   defineHandler("heal", {
-    execute({ m, s, seat, frame, result }, n) {
+    execute({ tx, s, seat, frame, result }, n) {
       const source = board(s.players[seat]).find((e) => top(e) === frame.sourceCards[0]);
-      m.complete(
+      flowOps.complete(
+        tx,
         result(
-          n.target === "own_board" ? m.healTeam(n.amount) : source ? m.heal(n.amount, source) : 0,
+          n.target === "own_board"
+            ? combatOps.healTeam(tx, n.amount)
+            : source
+              ? combatOps.heal(tx, n.amount, source)
+              : 0,
         ),
       );
     },
   }),
   defineHandler("heal_all", {
-    execute({ m, result }) {
-      m.heal();
-      m.complete(result(1));
+    execute({ tx, result }) {
+      combatOps.heal(tx);
+      flowOps.complete(tx, result(1));
     },
   }),
-  completeHandler("heal_team", ({ m }) => m.healTeam()),
+  completeHandler("heal_team", ({ tx }) => combatOps.healTeam(tx)),
 ] as const);

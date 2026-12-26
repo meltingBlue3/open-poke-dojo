@@ -1,3 +1,4 @@
+import { flowOps } from "../operations.js";
 import { other, type SeatId } from "../../domain/content.js";
 import type { Position, PlayerPrompt, Decision } from "../../state/model.js";
 import type { EffectNode, Side } from "../../resolution/frame.js";
@@ -52,11 +53,15 @@ export function cardPrompt(
 // retains the historical fixed count of one; a numeric result supplies the count.
 export function completeHandler<K extends EffectNode["kind"]>(
   kind: K,
-  run: (ctx: EffectExecContext, node: NodeOf<NoInfer<K>>) => number | void,
+  run: (ctx: EffectExecContext, node: NodeOf<NoInfer<K>>) => number | void | { blocked: true },
 ) {
   return defineHandler(kind, {
     execute(ctx, node) {
-      ctx.m.complete(ctx.result(run(ctx, node) ?? 1));
+      const outcome = run(ctx, node) ?? 1;
+      flowOps.complete(
+        ctx.tx,
+        typeof outcome === "number" ? ctx.result(outcome) : ctx.result(0, outcome),
+      );
     },
   });
 }

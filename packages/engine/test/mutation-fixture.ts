@@ -1,4 +1,4 @@
-import { initial as seed, Mutation as EngineMutation } from "../src/effects/mutate.js";
+import { initial as seed, createEngineTx } from "../src/effects/mutate.js";
 import type { MatchConfig, MatchState } from "../src/state/model.js";
 export { instanceId } from "../src/effects/mutate.js";
 
@@ -14,13 +14,11 @@ export function initial(config: MatchConfig): MatchState {
     progress: { ...s.progress, coins: [], rps: [] },
   };
 }
-export class Mutation extends EngineMutation {
-  constructor(s: MatchState) {
-    super(s, {
-      events: s.events,
-      randomRecords: s.random.records,
-      coins: s.progress.coins,
-      signs: s.progress.rps,
-    });
-  }
+export function fixtureTx(s: MatchState) {
+  return createEngineTx(s, {
+    events: s.events,
+    randomRecords: s.random.records,
+    coins: s.progress.coins,
+    signs: s.progress.rps,
+  });
 }

@@ -1,7 +1,8 @@
+import { flowOps } from "../src/effects/operations.js";
 import { describe, expect, it } from "vitest";
-import { initial, instanceId, Mutation } from "./mutation-fixture.js";
+import { initial, instanceId, fixtureTx } from "./mutation-fixture.js";
 import { effectPrompt, validEffectChoice } from "../src/choices/effect.js";
-import { resolve } from "../src/effects/interpreter.js";
+import { resolve } from "../src/lifecycle/resolution.js";
 import { meetsDeckRequirements } from "../src/legality/deck-requirements.js";
 import type { EffectNode } from "../src/resolution/frame.js";
 import type { CardDefinitionId, GameplayCardId } from "../src/domain/identity.js";
@@ -31,7 +32,7 @@ const cfg: MatchConfig = {
 function setup() {
   const s = initial(cfg);
   for (const seat of ["A", "B"] as const) s.players[seat].hand = s.players[seat].deck.splice(0);
-  return { s, m: new Mutation(s) };
+  return { s, tx: fixtureTx(s) };
 }
 const back: EffectNode = { kind: "return_hand", destination: "bottom" };
 const draw: EffectNode = { kind: "draw_cards", count: 1 };
@@ -64,26 +65,26 @@ describe("self-chosen hand discard", () => {
   it.each(["self", "opponent"] as const)(
     "issues only the owner's refs and discards from %s",
     (side) => {
-      const { s, m } = setup();
+      const { s, tx } = setup();
       const actor = side === "self" ? "A" : "B";
-      m.pushFrame([{ kind: "discard_hand_cards", count: 2, side }], [], "M");
-      resolve(m);
+      flowOps.pushFrame(tx, [{ kind: "discard_hand_cards", count: 2, side }], [], "M");
+      resolve(tx);
       const p = effectPrompt(s)!;
       expect(p).toMatchObject({ seat: actor, min: 2, max: 2, exact: 2 });
       const cards = p.options.slice(-2).map(String);
       expect(validEffectChoice(p, { kind: "select_cards", cards: [cards[0]!, cards[0]!] })).toBe(
         false,
       );
-      resolve(m, { kind: "select_cards", cards });
+      resolve(tx, { kind: "select_cards", cards });
       expect(s.players[actor].discard).toEqual([instanceId(actor, 1), instanceId(actor, 2)]);
       expect(s.players[actor].hand).toEqual([instanceId(actor, 0)]);
       expect(s.players[actor === "A" ? "B" : "A"].hand).toHaveLength(3);
     },
   );
   it("does not ask a player with no cards for a selection", () => {
-    const { s, m } = setup();
+    const { s, tx } = setup();
     s.players.B.hand = [];
-    m.pushFrame([{ kind: "discard_hand_cards", count: 2, side: "opponent" }], [], "M");
+    flowOps.pushFrame(tx, [{ kind: "discard_hand_cards", count: 2, side: "opponent" }], [], "M");
     expect(effectPrompt(s)).toBeNull();
   });
 });

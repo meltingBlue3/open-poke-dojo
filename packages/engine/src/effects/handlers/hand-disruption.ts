@@ -1,3 +1,4 @@
+import { flowOps, zonesOps } from "../operations.js";
 import { other } from "../../domain/content.js";
 import {
   defineHandler,
@@ -40,13 +41,16 @@ function promptBlind({ s, frame, seat, generation, base }: EffectPromptContext, 
     ...(single ? {} : { uniqueEntities: true }),
   });
 }
-function executeBlind({ m, prompt, answer: d, result }: EffectExecContext, n: Blind) {
-  if (!prompt) m.complete(result(0));
+function executeBlind({ tx, prompt, answer: d, result }: EffectExecContext, n: Blind) {
+  if (!prompt) flowOps.complete(tx, result(0));
   else if (d?.kind === "choose_option") {
-    if (n.kind === "shuffle_opponent_hand_card") m.inspectOpponent(d.option);
-    else m.selectBlindHandCard(d.option, n.count);
+    if (n.kind === "shuffle_opponent_hand_card") zonesOps.inspectOpponent(tx, d.option);
+    else zonesOps.selectBlindHandCard(tx, d.option, n.count);
   } else if (d?.kind === "select_cards")
-    m.complete(result(m.shuffleInspectedCards(n.kind === "shuffle_opponent_hand_card")));
+    flowOps.complete(
+      tx,
+      result(zonesOps.shuffleInspectedCards(tx, n.kind === "shuffle_opponent_hand_card")),
+    );
   else throw Error("blind hand selection required");
 }
 export const shuffleOpponentHandCard = defineHandler("shuffle_opponent_hand_card", {
