@@ -1,0 +1,115 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1180",
+      "printId": 11366,
+      "setCode": "151C",
+      "collectorNumber": "003/151",
+      "slotText": {
+        "E0397": "令对手的战斗宝可梦陷入【中毒】和【混乱】状态。",
+        "F0132": "如果这只宝可梦在战斗场上的话，则在自己的回合可以使用1次。回复自己1只宝可梦「60」HP。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1180",
+      "printId": 11533,
+      "setCode": "151C",
+      "collectorNumber": "174/151",
+      "slotText": {
+        "E0397": "令对手的战斗宝可梦陷入【中毒】和【混乱】状态。",
+        "F0132": "如果这只宝可梦在战斗场上的话，则在自己的回合可以使用1次。回复自己1只宝可梦「60」HP。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1180",
+      "printId": 12488,
+      "setCode": "CSVE1pC",
+      "collectorNumber": "001/024",
+      "slotText": {
+        "E0397": "令对手的战斗宝可梦陷入【中毒】和【混乱】状态。",
+        "F0132": "如果这只宝可梦在战斗场上的话，则在自己的回合可以使用1次。回复自己1只宝可梦「60」HP。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1180",
+      "printId": 12502,
+      "setCode": "CSVE1C1",
+      "collectorNumber": "003/177",
+      "slotText": {
+        "E0397": "令对手的战斗宝可梦陷入【中毒】和【混乱】状态。",
+        "F0132": "如果这只宝可梦在战斗场上的话，则在自己的回合可以使用1次。回复自己1只宝可梦「60」HP。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1180",
+      "printId": 13928,
+      "setCode": "CSVL1C",
+      "collectorNumber": "001/049",
+      "slotText": {
+        "E0397": "令对手的战斗宝可梦陷入【中毒】和【混乱】状态。",
+        "F0132": "如果这只宝可梦在战斗场上的话，则在自己的回合可以使用1次。回复自己1只宝可梦「60」HP。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1180",
+      "printId": 14046,
+      "setCode": "CSVL1C",
+      "collectorNumber": "119/049",
+      "slotText": {
+        "E0397": "令对手的战斗宝可梦陷入【中毒】和【混乱】状态。",
+        "F0132": "如果这只宝可梦在战斗场上的话，则在自己的回合可以使用1次。回复自己1只宝可梦「60」HP。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1180",
+        "definitionId": "Y1180.v1",
+        "name": "妙蛙花ex",
+        "category": "pokemon",
+        "hp": 340,
+        "attribute": 1,
+        "retreat": 4,
+        "stage": "stage2",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [
+          {
+            "id": "F0132",
+            "name": "安抚之花",
+            "activation": {
+              "trigger": "manual",
+              "position": "active",
+              "effect": [{ "kind": "behavior", "id": "std.heal-one-damaged-60" }]
+            },
+            "quota": "entity"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0397",
+            "name": "剧毒鞭打",
+            "cost": [1, 1, 11],
+            "damage": 150,
+            "a5Effect": [
+              { "kind": "condition", "spec": { "kind": "poison" }, "side": "opponent" },
+              { "kind": "condition", "spec": { "kind": "confusion" }, "side": "opponent" }
+            ]
+          }
+        ],
+        "evolvesFrom": "妙蛙草",
+        "skipFrom": "妙蛙种子"
+      }
+    }
+  ]
+}

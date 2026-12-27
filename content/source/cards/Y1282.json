@@ -1,0 +1,109 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1282",
+      "printId": 13243,
+      "setCode": "CSV3C",
+      "collectorNumber": "080/130",
+      "slotText": {
+        "E0453": "给对手的1只备战宝可梦身上，放置2个伤害指示物。",
+        "F0127": "只要这只宝可梦在战斗场上，对手场上的身上放置有伤害指示物的宝可梦（除宝可梦【ex】外）的特性，全部消除。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1282",
+      "printId": 13309,
+      "setCode": "CSV3C",
+      "collectorNumber": "146/130",
+      "slotText": {
+        "E0453": "给对手的1只备战宝可梦身上，放置2个伤害指示物。",
+        "F0127": "只要这只宝可梦在战斗场上，对手场上的身上放置有伤害指示物的宝可梦（除宝可梦【ex】外）的特性，全部消除。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1282",
+      "printId": 13321,
+      "setCode": "CSV3C",
+      "collectorNumber": "158/130",
+      "slotText": {
+        "E0453": "给对手的1只备战宝可梦身上，放置2个伤害指示物。",
+        "F0127": "只要这只宝可梦在战斗场上，对手场上的身上放置有伤害指示物的宝可梦（除宝可梦【ex】外）的特性，全部消除。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1282",
+      "printId": 13326,
+      "setCode": "CSV3C",
+      "collectorNumber": "163/130",
+      "slotText": {
+        "E0453": "给对手的1只备战宝可梦身上，放置2个伤害指示物。",
+        "F0127": "只要这只宝可梦在战斗场上，对手场上的身上放置有伤害指示物的宝可梦（除宝可梦【ex】外）的特性，全部消除。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1282",
+      "printId": 13963,
+      "setCode": "CSVL1C",
+      "collectorNumber": "036/049",
+      "slotText": {
+        "E0453": "给对手的1只备战宝可梦身上，放置2个伤害指示物。",
+        "F0127": "只要这只宝可梦在战斗场上，对手场上的身上放置有伤害指示物的宝可梦（除宝可梦【ex】外）的特性，全部消除。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1282",
+      "printId": 14051,
+      "setCode": "CSVL1C",
+      "collectorNumber": "124/049",
+      "slotText": {
+        "E0453": "给对手的1只备战宝可梦身上，放置2个伤害指示物。",
+        "F0127": "只要这只宝可梦在战斗场上，对手场上的身上放置有伤害指示物的宝可梦（除宝可梦【ex】外）的特性，全部消除。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1282",
+        "definitionId": "Y1282.v1",
+        "name": "古鼎鹿ex",
+        "category": "pokemon",
+        "hp": 240,
+        "attribute": 6,
+        "retreat": 4,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [
+          { "id": "F0127", "script": "std.suppress-damaged-opponents-excluded", "name": "咒缚大地" }
+        ],
+        "attacks": [
+          {
+            "id": "E0453",
+            "damage": 150,
+            "a5Effect": [
+              {
+                "kind": "allocate_damage_counters",
+                "zone": "bench",
+                "total": 2,
+                "perTarget": 2,
+                "fixedPerTarget": true
+              }
+            ],
+            "name": "掬弄大地",
+            "cost": [6, 6, 6]
+          }
+        ]
+      }
+    }
+  ]
+}

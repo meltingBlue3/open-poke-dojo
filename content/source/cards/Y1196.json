@@ -1,0 +1,168 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1196",
+      "printId": 11877,
+      "setCode": "CSV1C",
+      "collectorNumber": "050/127",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "F0048": "在自己的回合可以使用1次。选择自己牌库中最多2张【雷】属性的【基础】宝可梦，放于备战区。并重洗牌库。",
+        "E0172": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      }
+    },
+    {
+      "gameplayId": "Y1196",
+      "printId": 11965,
+      "setCode": "CSV1C",
+      "collectorNumber": "138/127",
+      "slotText": {
+        "E0172": "在下一个自己的回合，这只宝可梦无法使用招式。",
+        "F0048": "在自己的回合可以使用1次。选择自己牌库中最多2张【雷】属性的【基础】宝可梦，放于备战区。并重洗牌库。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1196",
+      "printId": 11981,
+      "setCode": "CSV1C",
+      "collectorNumber": "154/127",
+      "slotText": {
+        "E0172": "在下一个自己的回合，这只宝可梦无法使用招式。",
+        "F0048": "在自己的回合可以使用1次。选择自己牌库中最多2张【雷】属性的【基础】宝可梦，放于备战区。并重洗牌库。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1196",
+      "printId": 11991,
+      "setCode": "CSV1C",
+      "collectorNumber": "164/127",
+      "slotText": {
+        "E0172": "在下一个自己的回合，这只宝可梦无法使用招式。",
+        "F0048": "在自己的回合可以使用1次。选择自己牌库中最多2张【雷】属性的【基础】宝可梦，放于备战区。并重洗牌库。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1196",
+      "printId": 13064,
+      "setCode": "MISSION01",
+      "collectorNumber": "011/SV-P",
+      "slotText": {
+        "E0172": "在下一个自己的回合，这只宝可梦无法使用招式。",
+        "F0048": "在自己的回合可以使用1次。选择自己牌库中最多2张【雷】属性的【基础】宝可梦，放于备战区。并重洗牌库。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1196",
+      "printId": 13133,
+      "setCode": "CSVE1pC2",
+      "collectorNumber": "016/024",
+      "slotText": {
+        "E0172": "在下一个自己的回合，这只宝可梦无法使用招式。",
+        "F0048": "在自己的回合可以使用1次。选择自己牌库中最多2张【雷】属性的【基础】宝可梦，放于备战区。并重洗牌库。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1196",
+      "printId": 16021,
+      "setCode": "CSVL2C",
+      "collectorNumber": "028/052",
+      "slotText": {
+        "E0172": "在下一个自己的回合，这只宝可梦无法使用招式。",
+        "F0048": "在自己的回合可以使用1次。选择自己牌库中最多2张【雷】属性的【基础】宝可梦，放于备战区。并重洗牌库。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1196",
+      "printId": 16124,
+      "setCode": "CSVL2C",
+      "collectorNumber": "131/052",
+      "slotText": {
+        "E0172": "在下一个自己的回合，这只宝可梦无法使用招式。",
+        "F0048": "在自己的回合可以使用1次。选择自己牌库中最多2张【雷】属性的【基础】宝可梦，放于备战区。并重洗牌库。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1196",
+      "printId": 16875,
+      "setCode": "CSVM1cC",
+      "collectorNumber": "006/028",
+      "slotText": {
+        "E0172": "在下一个自己的回合，这只宝可梦无法使用招式。",
+        "F0048": "在自己的回合可以使用1次。选择自己牌库中最多2张【雷】属性的【基础】宝可梦，放于备战区。并重洗牌库。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1196",
+        "definitionId": "Y1196.v1",
+        "name": "密勒顿ex",
+        "category": "pokemon",
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "basic": true,
+        "stage": "basic",
+        "hp": 220,
+        "attribute": 4,
+        "retreat": 1,
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "abilities": [
+          {
+            "id": "F0048",
+            "name": "串联装置",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "behavior",
+                  "id": "std.require-deck-and-bench-room"
+                },
+                {
+                  "kind": "search_deck",
+                  "filter": "bench_basic",
+                  "max": 2,
+                  "predicate": { "kind": "attribute", "value": 4 }
+                },
+                { "kind": "shuffle_deck" }
+              ]
+            },
+            "quota": "entity"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0172",
+            "name": "光子引爆",
+            "cost": [4, 4, 11],
+            "damage": 220,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

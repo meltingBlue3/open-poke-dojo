@@ -1,3 +1,11 @@
+import { boardSwitchGateScripts } from "./board-switch-gates.js";
+import { damageSuppressionScripts } from "./damage-suppression.js";
+import { handEnergyCostScripts } from "./hand-energy-cost.js";
+import { switchRoutingScripts } from "./energy-switch-routing.js";
+import { energyAttachPoolScripts } from "./energy-attach-pool.js";
+import { handResetScripts } from "./hand-reset.js";
+import { filteredSearchScripts } from "./deck-filtered-search.js";
+import { waterEnergySelectionScripts } from "./water-energy-selection.js";
 import { energyAttachDeckScripts } from "./energy-attach-deck.js";
 import { energyAttachDiscardScripts } from "./energy-attach-discard.js";
 import { energyRoutingScripts } from "./energy-routing.js";
@@ -46,6 +54,14 @@ export const historicalScripts = Object.freeze([
 ]);
 const RULE_SCRIPTS: readonly CardScript[] = [
   ...historicalScripts,
+  ...boardSwitchGateScripts,
+  ...damageSuppressionScripts,
+  ...handEnergyCostScripts,
+  ...switchRoutingScripts,
+  ...energyAttachPoolScripts,
+  ...handResetScripts,
+  ...filteredSearchScripts,
+  ...waterEnergySelectionScripts,
   ...energyAttachDeckScripts,
   ...energyAttachDiscardScripts,
   ...energyRoutingScripts,

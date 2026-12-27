@@ -115,6 +115,21 @@ last_reviewed: 2026-12-27
   - `bench.reduce`、`exchange.hand-top`、`hand.return-pokemon`、`knockout.at-end`、`knockout.defender`。
   - `knockout.source`、`lock.attack`、`lock.hand`、`lock.trainers`、`mill.deck`。
 
+## M7.11：竞技 ex 的新增脚本
+
+[准入与暂缓账本](std-ex-core-m711.md)逐张列出印刷、进化链、官方裁定与不可近似的反例。本批新增 11 个语义 ID，其余机制复用旧脚本或核心 DSL。
+
+| 机制模块                                                                                  | 脚本 ID 与边界                                                                                                                                                           |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [deck-filtered-search.ts](../../packages/rules/src/behaviors/deck-filtered-search.ts)     | `std.require-deck-and-bench-room` 只校验非空牌库与可用备战位，检索和重洗交给原 DSL；`std.search-basic-water` 私下选择最多两张基本水能量，公开实际入手牌后洗牌。          |
+| [energy-attach-pool.ts](../../packages/rules/src/behaviors/energy-attach-pool.ts)         | `std.attach-discard-two-one-bench` 将公开弃牌区选中的基本能量附给同一备战宿主；`std.attach-discard-fighting-basics` 只允许基本斗及斗属性基础宿主，逐张分配，可重复宿主。 |
+| [energy-switch-routing.ts](../../packages/rules/src/behaviors/energy-switch-routing.ts)   | `std.switch-source-transfer-energy` 只在来源成功换入战斗场后转能；不把普通换入视为手牌登场。                                                                             |
+| [hand-reset.ts](../../packages/rules/src/behaviors/hand-reset.ts)                         | `std.opening-discard-redraw` 判定自己本人首回合，弃掉全部手牌并尽力抽六张；具名限次由定义控制。                                                                          |
+| [damage-suppression.ts](../../packages/rules/src/behaviors/damage-suppression.ts)         | `std.suppress-damaged-opponents-excluded` 限来源在战斗场，并排除对手未受伤宝可梦和小写 ex。                                                                              |
+| [board-switch-gates.ts](../../packages/rules/src/behaviors/board-switch-gates.ts)         | `std.require-other-same-type-bench` 把换位前提放到特性宣告：必须有己方同属性、不同卡名的备战。                                                                           |
+| [hand-energy-cost.ts](../../packages/rules/src/behaviors/hand-energy-cost.ts)             | `std.discard-basic-grass-for-bench-counters` 先检查对手备战及基本草手牌，支付后由原 DSL 选择目标并放指示物。                                                             |
+| [water-energy-selection.ts](../../packages/rules/src/behaviors/water-energy-selection.ts) | `std.discard-up-to-two-basic-water` 把实际弃牌张数交给伤害计算；`std.recover-three-basic-water` 复用 `makeDiscardRecoveryScript` 从公开区回手。                          |
+
 ## 兼容性与验金脚本
 
 - [`embrace.ts`](../../packages/rules/src/behaviors/embrace.ts)：从弃牌区附着超能量的历史兼容动作。

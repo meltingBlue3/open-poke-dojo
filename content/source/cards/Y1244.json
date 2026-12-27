@@ -1,0 +1,144 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1244",
+      "printId": 12670,
+      "setCode": "CSV2C",
+      "collectorNumber": "012/128",
+      "slotText": {
+        "E0235": "如果对手的战斗宝可梦身上放置有伤害指示物的话，则追加造成120伤害。",
+        "F0079": "在自己的回合，如果将自己手牌中的1张「基本【草】能量」放于弃牌区的话，则可使用1次。给对手的1只备战宝可梦身上，放置3个伤害指示物。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1244",
+      "printId": 12795,
+      "setCode": "CSV2C",
+      "collectorNumber": "137/128",
+      "slotText": {
+        "E0235": "如果对手的战斗宝可梦身上放置有伤害指示物的话，则追加造成120伤害。",
+        "F0079": "在自己的回合，如果将自己手牌中的1张「基本【草】能量」放于弃牌区的话，则可使用1次。给对手的1只备战宝可梦身上，放置3个伤害指示物。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1244",
+      "printId": 12810,
+      "setCode": "CSV2C",
+      "collectorNumber": "152/128",
+      "slotText": {
+        "E0235": "如果对手的战斗宝可梦身上放置有伤害指示物的话，则追加造成120伤害。",
+        "F0079": "在自己的回合，如果将自己手牌中的1张「基本【草】能量」放于弃牌区的话，则可使用1次。给对手的1只备战宝可梦身上，放置3个伤害指示物。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1244",
+      "printId": 12818,
+      "setCode": "CSV2C",
+      "collectorNumber": "160/128",
+      "slotText": {
+        "E0235": "如果对手的战斗宝可梦身上放置有伤害指示物的话，则追加造成120伤害。",
+        "F0079": "在自己的回合，如果将自己手牌中的1张「基本【草】能量」放于弃牌区的话，则可使用1次。给对手的1只备战宝可梦身上，放置3个伤害指示物。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1244",
+      "printId": 13908,
+      "setCode": "MISSION02",
+      "collectorNumber": "038/SV-P",
+      "slotText": {
+        "E0235": "如果对手的战斗宝可梦身上放置有伤害指示物的话，则追加造成120伤害。",
+        "F0079": "在自己的回合，如果将自己手牌中的1张「基本【草】能量」放于弃牌区的话，则可使用1次。给对手的1只备战宝可梦身上，放置3个伤害指示物。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1244",
+      "printId": 13934,
+      "setCode": "CSVL1C",
+      "collectorNumber": "007/049",
+      "slotText": {
+        "E0235": "如果对手的战斗宝可梦身上放置有伤害指示物的话，则追加造成120伤害。",
+        "F0079": "在自己的回合，如果将自己手牌中的1张「基本【草】能量」放于弃牌区的话，则可使用1次。给对手的1只备战宝可梦身上，放置3个伤害指示物。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1244",
+      "printId": 14039,
+      "setCode": "CSVL1C",
+      "collectorNumber": "112/049",
+      "slotText": {
+        "E0235": "如果对手的战斗宝可梦身上放置有伤害指示物的话，则追加造成120伤害。",
+        "F0079": "在自己的回合，如果将自己手牌中的1张「基本【草】能量」放于弃牌区的话，则可使用1次。给对手的1只备战宝可梦身上，放置3个伤害指示物。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1244",
+      "printId": 15468,
+      "setCode": "CSVE2pC2",
+      "collectorNumber": "013/024",
+      "slotText": {
+        "E0235": "如果对手的战斗宝可梦身上放置有伤害指示物的话，则追加造成120伤害。",
+        "F0079": "在自己的回合，如果将自己手牌中的1张「基本【草】能量」放于弃牌区的话，则可使用1次。给对手的1只备战宝可梦身上，放置3个伤害指示物。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1244",
+        "definitionId": "Y1244.v1",
+        "name": "魔幻假面喵ex",
+        "category": "pokemon",
+        "hp": 310,
+        "attribute": 1,
+        "retreat": 2,
+        "stage": "stage2",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [
+          {
+            "id": "F0079",
+            "name": "花束魔法",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                { "kind": "behavior", "id": "std.discard-basic-grass-for-bench-counters" },
+                { "kind": "select_target", "side": "opponent", "zone": "bench" },
+                { "kind": "place_counter", "count": 3 }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0235",
+            "name": "抓挠锐爪",
+            "cost": [11, 11],
+            "damage": 100,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "opponent_active_matches",
+                "predicate": { "kind": "hasDamageCounters", "value": true }
+              },
+              "then": { "kind": "const", "value": 120 }
+            }
+          }
+        ],
+        "evolvesFrom": "蒂蕾喵",
+        "skipFrom": "新叶喵"
+      }
+    }
+  ]
+}
