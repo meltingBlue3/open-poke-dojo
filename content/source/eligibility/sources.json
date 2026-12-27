@@ -69,5 +69,9 @@
   "wishlab-std-axes": {
     "uri": "urn:opd:wishlab-sqlite:std-axes",
     "revision": "cdfbd05967f2df274a828b6c3d582319d8584f88bf7f2ca8ea8654c76de39dac"
+  },
+  "wishlab-std-reprints-m7151": {
+    "uri": "urn:opd:wishlab-sqlite:std-reprints-m7151",
+    "revision": "7b4431e082f5a4df1bd85be608f0911d71f909b590d9f33ac41d2ec08a2a0b9f"
   }
 }

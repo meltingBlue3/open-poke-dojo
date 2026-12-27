@@ -18,6 +18,36 @@
       "slotText": {
         "E0631": "将6个伤害指示物，以任意方式放置于对手的备战宝可梦身上。"
       }
+    },
+    {
+      "gameplayId": "Y1459",
+      "printId": 17536,
+      "setCode": "CSV8C",
+      "collectorNumber": "159/207",
+      "slotText": {
+        "E0631": "将6个伤害指示物，以任意方式放置于对手的备战宝可梦身上。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1459",
+      "printId": 19471,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "134/208",
+      "slotText": {
+        "E0631": "将6个伤害指示物，以任意方式放置于对手的备战宝可梦身上。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1459",
+      "printId": 19580,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "243/208",
+      "slotText": {
+        "E0631": "将6个伤害指示物，以任意方式放置于对手的备战宝可梦身上。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
     }
   ],
   "revisions": [

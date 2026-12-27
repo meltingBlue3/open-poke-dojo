@@ -8,6 +8,33 @@
       "slotText": {
         "E0473": "造成这只宝可梦身上放置的伤害指示物数量×30伤害。"
       }
+    },
+    {
+      "gameplayId": "P425",
+      "printId": 16024,
+      "setCode": "CSVL2C",
+      "collectorNumber": "031/052",
+      "slotText": {
+        "E0473": "造成这只宝可梦身上放置的伤害指示物数量×30伤害。"
+      }
+    },
+    {
+      "gameplayId": "P425",
+      "printId": 16067,
+      "setCode": "CSVL2C",
+      "collectorNumber": "074/052",
+      "slotText": {
+        "E0473": "造成这只宝可梦身上放置的伤害指示物数量×30伤害。"
+      }
+    },
+    {
+      "gameplayId": "P425",
+      "printId": 16905,
+      "setCode": "CSVM1bC",
+      "collectorNumber": "008/033",
+      "slotText": {
+        "E0473": "造成这只宝可梦身上放置的伤害指示物数量×30伤害。"
+      }
     }
   ],
   "revisions": [

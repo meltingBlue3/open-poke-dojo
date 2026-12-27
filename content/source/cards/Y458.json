@@ -121,6 +121,12 @@
       "printId": 22343,
       "setCode": "CSVH6pC",
       "collectorNumber": "FIR"
+    },
+    {
+      "gameplayId": "Y458",
+      "printId": 23333,
+      "setCode": "PROMOENG",
+      "collectorNumber": "FIR"
     }
   ],
   "revisions": [
