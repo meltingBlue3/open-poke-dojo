@@ -305,3 +305,90 @@ test("empty skills array normalizes identically to absent skills while non-empty
     [91603, "source_gameplay_signature"],
   ]);
 });
+test("a printed bench-only attack uses its text damage, with strict target and amount checks", async () => {
+  const text = "给对手的1只备战宝可梦，造成40伤害。[备战宝可梦不计算弱点、抗性。]";
+  const attack = {
+    id: "E1",
+    name: "试招",
+    cost: [11],
+    damage: 40,
+    targets: { zone: "opponent_bench" },
+  };
+  const file = await shard(92101, "P01", "一", { attacks: [attack] });
+  const changes = effect(text, "none");
+  seed([
+    record(92101, "P01", "一", changes),
+    record(92102, "P01", "一", { ...changes, collectionNumber: "019/100" }),
+  ]);
+  expect(run("reprints", "--dry-run").new_prints).toBe(1);
+  for (const invalid of [
+    { ...attack, damage: 30 },
+    { ...attack, targets: undefined },
+  ]) {
+    const data = read(file);
+    data.revisions[0].definition.attacks = [invalid];
+    write(file, await formatted(file, data));
+    expect(run("reprints", "--dry-run").new_prints).toBe(0);
+  }
+});
+test("a fossil reprint preserves the in-play ability and rejects missing or mismatched slots", async () => {
+  const feature = { featureName: "甲壳", featureDesc: "这只宝可梦所受到的招式的伤害「-30」。" };
+  const sourceCard = (id, number) =>
+    record(
+      id,
+      "T01",
+      "化石",
+      {
+        collectionNumber: number,
+        trainerType: "1",
+        trainerTypeText: "物品",
+        ruleText: "这张卡牌可以作为基础宝可梦。",
+        cardFeatureItemList: [feature],
+      },
+      "2",
+    );
+  seed([sourceCard(92201, "003/100"), sourceCard(92202, "004/100")]);
+  const file = await shard(92201, "T01", "化石", {
+    category: "trainer",
+    subtype: "item",
+    asPokemon: { abilities: [{ id: "F1", name: feature.featureName }] },
+  });
+  const data = read(file);
+  data.prints[0].slotText = { F1: feature.featureDesc };
+  write(file, await formatted(file, data));
+  expect(run("reprints", "--dry-run").new_prints).toBe(1);
+  for (const abilities of [[], [{ id: "F1", name: "不同特性" }]]) {
+    data.revisions[0].definition.asPokemon.abilities = abilities;
+    write(file, await formatted(file, data));
+    expect(run("reprints", "--dry-run").new_prints).toBe(0);
+  }
+  data.revisions[0].definition.asPokemon.abilities = [{ id: "F1", name: feature.featureName }];
+  data.prints[0].slotText.F1 = "不同文本";
+  write(file, await formatted(file, data));
+  expect(run("reprints", "--dry-run").new_prints).toBe(0);
+  data.prints[0].slotText.F1 = feature.featureDesc;
+  write(file, await formatted(file, data));
+  expect(run("reprints", "--apply").new_prints).toBe(1);
+  expect(read(file).prints[1].slotText).toEqual({ F1: feature.featureDesc });
+});
+test.each([
+  ["最多2张基本能量", "basic_energy", 2],
+  ["最多3张宝可梦", "pokemon", 3],
+  ["最多2张支援者", "supporter", 2],
+  ["1张能量", "energy", 1],
+])("only an explicit, revealed hand search can emit the %s template", (selection, filter, max) => {
+  const txt = "选择自己牌库中" + selection + "，在给对手看过之后，加入手牌。并重洗牌库。";
+  const get = (s, damage = "none") => attackTemplate(effect(s, damage).abilityItemList[0]);
+  expect(get(txt)).toEqual({
+    tag: "search",
+    fields: {
+      damage: 0,
+      a5Effect: [{ kind: "search_deck", filter, max, reveal: true }, { kind: "shuffle_deck" }],
+    },
+  });
+  expect(get(txt + "然后抽取1张卡牌。")).toBeNull();
+  expect(get(txt.replace("加入手牌", "放于备战区"))).toBeNull();
+  expect(get(txt.replace("在给对手看过之后，", ""))).toBeNull();
+  expect(get(txt.replace(selection, "1张基本火能量"))).toBeNull();
+  expect(get(txt, "20+")).toBeNull();
+});

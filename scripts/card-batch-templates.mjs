@@ -1,4 +1,10 @@
-import { clean, cost, rule } from "./card-batch-facts.mjs";
+import { benchDamage, clean, cost, rule } from "./card-batch-facts.mjs";
+const searches = {
+  基本能量: "basic_energy",
+  能量: "energy",
+  宝可梦: "pokemon",
+  支援者: "supporter",
+};
 const cond = { 睡眠: "sleep", 灼伤: "burn", 麻痹: "paralysis", 混乱: "confusion", 中毒: "poison" };
 // Only complete, anchored templates can emit executable effects. No substring synthesis.
 export function attackTemplate(a) {
@@ -25,14 +31,26 @@ export function attackTemplate(a) {
         a5Effect: [{ kind: "condition", side: "opponent", spec: { kind: cond[m[1]] } }],
       },
     };
-  m =
-    /^给对手的1只备战宝可梦[，,]造成(\d+)(?:点)?伤害。(?:\[备战宝可梦不计算弱点、抗性。\])?$/u.exec(
-      text,
-    );
-  if (m && raw === "none")
+  const bench = benchDamage(a);
+  if (bench !== null)
     return {
       tag: "bench_target",
-      fields: { damage: Number(m[1]), targets: { zone: "opponent_bench" } },
+      fields: { damage: bench, targets: { zone: "opponent_bench" } },
+    };
+  m =
+    /^选择自己牌库中(?:最多)?([1-9]\d?)张(基本能量|宝可梦|支援者|能量)，在给对手看过之后，加入手牌。并重洗牌库。$/u.exec(
+      text,
+    );
+  if (m && (flat || raw === "none") && Number(m[1]) <= 60)
+    return {
+      tag: "search",
+      fields: {
+        damage: d,
+        a5Effect: [
+          { kind: "search_deck", filter: searches[m[2]], max: Number(m[1]), reveal: true },
+          { kind: "shuffle_deck" },
+        ],
+      },
     };
   m = /^从自己(?:的)?牌库上方抽取(\d+)张卡牌。$/u.exec(text);
   if (m && (flat || raw === "none"))

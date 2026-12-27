@@ -83,7 +83,7 @@ function match(r, sh, byId) {
     ((!def.basic && !clean(r.d.ruleText)) || (old.text && clean(old.text) !== clean(r.d.ruleText)))
   )
     return "latest_energy_text";
-  if (r.category === "pokemon") {
+  if (r.category === "pokemon" || r.features.length) {
     const evidence = slotTexts(r, def);
     if (Object.entries(old.slotText ?? {}).some(([k, v]) => clean(v) !== clean(evidence[k])))
       return "latest_slot_text";
@@ -95,7 +95,7 @@ function slotTexts(r, def) {
     ...r.attacks.flatMap((a, i) =>
       a.abilityText && a.abilityText !== "none" ? [[def.attacks[i].id, a.abilityText]] : [],
     ),
-    ...r.features.map((f, i) => [def.abilities[i].id, f.featureDesc]),
+    ...r.features.map((f, i) => [(def.asPokemon ?? def).abilities[i].id, f.featureDesc]),
   ]);
 }
 export async function reprints(v) {

@@ -213,7 +213,8 @@ function auditSlotsAndCosts(
 }
 
 function auditDefinitions(content: MatchContentBundle, errors: string[]) {
-  const mons = Object.values(content.definitions).filter((d) => d.category === "pokemon");
+  // Evolution follows the current form, including an Item played as a Basic.
+  const mons = Object.values(content.definitions).flatMap((d) => pokemonForm(d) ?? []);
   const seen = new Set<string>();
   for (const [key, d] of Object.entries(content.definitions)) {
     if (invalidIdentity(content, key, d, seen)) errors.push("identity " + key);

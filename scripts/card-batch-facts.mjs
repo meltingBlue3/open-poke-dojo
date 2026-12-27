@@ -105,13 +105,33 @@ export function signature(r) {
 export function eligible(r, options) {
   return csv(options.regs ?? "G,H,I").includes(r.mark);
 }
+export function benchDamage(attack) {
+  if (attack.abilityDamage !== "none") return null;
+  const match =
+    /^给对手的1只备战宝可梦[，,]造成([1-9]\d*)(?:点)?伤害。(?:\[备战宝可梦不计算弱点、抗性。\])?$/u.exec(
+      clean(attack.abilityText),
+    );
+  return match ? Number(match[1]) : null;
+}
+
+function trainerMatch(rec, d) {
+  if (rec.trainer.conflicts.length || rec.trainer.subtype !== d.subtype) return "trainer_subtype";
+  const form = d.asPokemon;
+  if (
+    !same(
+      rec.features.map((a) => a.featureName),
+      (form?.abilities ?? []).map((a) => a.name),
+    )
+  )
+    return "abilities";
+  if (rec.attacks.length || form?.attacks?.length) return "unverified_trainer_attacks";
+  return null;
+}
+
 export function sameDefinition(rec, d) {
   if (!rec.valid || !rec.number || d.category !== rec.category || d.name !== rec.name)
     return "identity_or_category";
-  if (d.category === "trainer")
-    return rec.trainer.conflicts.length || rec.trainer.subtype !== d.subtype
-      ? "trainer_subtype"
-      : null;
+  if (d.category === "trainer") return trainerMatch(rec, d);
   if (d.category === "energy")
     return ["1", "2"].includes(rec.d.energyType) && d.basic === (rec.d.energyType === "1")
       ? null
@@ -133,6 +153,12 @@ export function sameDefinition(rec, d) {
       damage = String(a.abilityDamage);
     if (a.abilityName !== attack.name || !same(cost(a.abilityCost), attack.cost))
       return "attacks.name/cost";
+    const bench = benchDamage(a);
+    if (bench !== null) {
+      if (attack.targets?.zone !== "opponent_bench" || attack.damage !== bench)
+        return "attacks.bench_damage";
+      continue;
+    }
     const plain = damage === "none" ? 0 : /^(\d+)[+×-]?$/u.exec(damage)?.[1];
     // A pure coin multiplication has no base damage in the engine.
     const expected = damage.endsWith("×") && typeof attack.coin === "object" ? 0 : Number(plain);
