@@ -264,7 +264,7 @@ test("trainer and energy reprints normalize only verified boilerplate, retain ru
 });
 test("optional sync format path exercises the real lock validator; unknown print never touches source", () => {
   cpSync(resolve("content/source"), source, { recursive: true });
-  const format = "11-era-csvm2bc-practice.json",
+  const format = "01-standard.json",
     file = join(source, "formats", format),
     bytes = readFileSync(file);
   expect(run("sync", "--format", format, "--add-prints", "20662,20666", "--apply").changed).toEqual(

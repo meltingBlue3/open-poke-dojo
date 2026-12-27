@@ -4,7 +4,7 @@ import { releaseTest, startSoloMirror, submit } from "./release-fixture";
 
 const deck = {
   name: "Deck reorder integration",
-  format: "era-cs1.5c-practice",
+  format: "era-cs1.5c",
   cards: [
     { printId: 5186, count: 4 },
     { printId: 5187, count: 4 },

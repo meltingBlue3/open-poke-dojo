@@ -1,10 +1,10 @@
 {
-  "id": "era-cs1.5c-practice",
-  "name": "强化包 极巨攻防 · 练习",
-  "shortName": "极巨攻防",
+  "id": "era-cs1.5c",
+  "name": "极巨攻防 (CS1.5C)",
+  "shortName": "CS1.5C 极巨攻防",
   "eraId": "CS1.5C",
   "startsOn": "2023-06-28",
-  "legalMarks": ["D"],
+  "legalMarks": ["A", "B", "C", "D"],
   "toolsAreItems": true,
   "firstTurn": {
     "attack": false,

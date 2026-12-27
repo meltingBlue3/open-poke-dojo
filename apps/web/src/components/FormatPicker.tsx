@@ -9,7 +9,8 @@ function groups(manifest: PublicCatalog, search: string) {
   const rows = new Map<string, { name: string; order: number; entries: FormatInfo[] }>();
   const query = search.trim().toLowerCase().split(/\s+/u);
   for (const id of manifest.formats) {
-    const meta = manifest.formatMeta[id]!;
+    const meta = manifest.formatMeta[id];
+    if (!meta || meta.audience === "internal") continue;
     const year = meta.startsOn?.slice(0, 4);
     const historic = !!meta.eraId || id.startsWith("era-");
     const name =
@@ -20,7 +21,18 @@ function groups(manifest: PublicCatalog, search: string) {
           : historic
             ? "历史 · " + (year ? year + " 年" : "日期未标注")
             : "其他赛制";
-    const terms = [name, id, meta.name, meta.shortName, meta.eraId, meta.startsOn]
+    const marks = meta.legalMarks?.join("/");
+    const terms = [
+      name,
+      id,
+      meta.name,
+      meta.shortName,
+      meta.eraId,
+      meta.startsOn,
+      marks,
+      meta.legalMarks?.join(""),
+    ]
+      .filter(Boolean)
       .join(" ")
       .toLowerCase();
     if (!query.every((word) => terms.includes(word))) continue;
@@ -36,7 +48,16 @@ function groups(manifest: PublicCatalog, search: string) {
     group.entries.push(meta);
     rows.set(name, group);
   }
+  for (const group of rows.values()) {
+    if (group.order > 0) {
+      group.entries.sort((a, b) => (b.startsOn ?? "").localeCompare(a.startsOn ?? ""));
+    }
+  }
   return [...rows.values()].sort((a, b) => a.order - b.order);
+}
+
+function formatSubtitle(meta: FormatInfo) {
+  return [meta.eraId, meta.startsOn, meta.legalMarks?.join("/")].filter(Boolean).join(" · ");
 }
 
 // Expanding or searching lists manifest metadata only. Selecting commits the
@@ -130,7 +151,7 @@ export function FormatPicker({
             ref={input}
             type="search"
             aria-label="搜索赛制"
-            placeholder="名称、环境编号或日期"
+            placeholder="名称、环境编号、赛标或日期"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -154,9 +175,7 @@ export function FormatPicker({
                 >
                   <span>
                     <b>{meta.name}</b>
-                    {(meta.eraId || meta.startsOn) && (
-                      <small>{[meta.eraId, meta.startsOn].filter(Boolean).join(" · ")}</small>
-                    )}
+                    {formatSubtitle(meta) && <small>{formatSubtitle(meta)}</small>}
                   </span>
                   {value === meta.id && <UiIcon name="check" size={15} />}
                 </button>

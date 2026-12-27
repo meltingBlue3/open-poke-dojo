@@ -1,7 +1,7 @@
 {
-  "id": "era-tag-team-cde",
-  "name": "九彩汇聚 · TAG TEAM 历史练习（含复刻）",
-  "shortName": "九彩汇聚",
+  "id": "era-cs4ac-cs4bc",
+  "name": "九彩汇聚 (CS4aC+CS4bC)",
+  "shortName": "CS4aC 九彩汇聚",
   "eraId": "CS4aC+CS4bC",
   "startsOn": "2024-03-01",
   "legalMarks": ["C", "D", "E"],

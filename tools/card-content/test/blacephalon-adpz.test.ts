@@ -95,7 +95,7 @@ test("all eight late practice arts have direct witnesses, while adding a forbidd
   const mutated = structuredClone(data);
   mutated.eligibility.facts.find((f) => f.printId === 3427)!.facts.name = "反击捕捉器";
   expect(
-    deriveMembership(mutated).body.formats.find((f) => f.id === era)!.playablePrintIds,
+    deriveMembership(mutated).body.formats.find((f) => f.id === "era-cs2.5c")!.playablePrintIds,
   ).not.toContain(3427);
 });
 test("actual packages play to a terminal decision with stable replays in both seats", () => {

@@ -24,12 +24,12 @@ pnpm card-content play --input artifacts/packages/sample-v3.json
 
 多人编制使用[分卡目录](../../content/source)。先找到自己要改的内容：
 
-- `release.json` 保存版本。`formats/*.json` 一赛制一文件；`presets/*.json` 一预组一文件。两个目录分别按文件名排序；数字前缀用于稳定展示次序，卡表内顺序按原样保留。
+- `release.json` 保存版本。`formats/*.json` 一赛制一文件；`presets/*.json` 一预组一文件。两个目录分别按文件名排序；数字前缀用于稳定展示次序，卡表内顺序按原样保留。公开赛制（默认 `audience: "public"`）按 WishLab 商品时间线对齐 `eraId`、`startsOn` 与简中官方公告生效的 `legalMarks` / `toolsAreItems`；跨时代工程回归靶场可标注 `"audience": "internal"`，编译审计照常执行但不在公开目录与前端选择器暴露。
 - `cards/*.json` 保存印刷与规则修订；[已复核定义](../../content/source/reviewed-definitions.json)只登记可执行且已核验的 `definitionId`。不要把草稿或只有资料的印刷加入此表。只有一个修订且它已复核时，无需在每个赛制再写绑定；存在多个修订时，准入它的每个赛制必须用 `definitionOverrides` 精确选版。
 - `eligibility/policies.json` 和 `eligibility/facts/<product>.ndjson` 分别保存正式政策与印刷事实。每行一个 JSON 对象，文件名须与记录中的商品代码一致。兼容旧目录的单文件 `facts.json`，两种形式不能并存。共享证据保存在 `eligibility/sources.json`，由 `source` 引用。练习赛制可按 `exceptionGroups` 列出同一来源与系列的印刷范围（如 `"1,3..5"`），编译时对每个编号核对系列与收录编号后再展开。练习预组引用及有证据的额外印刷在各赛制的 `membership` 中维护。资格、规则就绪及[待核组合](check-format-eligibility.md#compile-memberships)分别判断。
 - 改完后执行 `pnpm card-content refresh-lock --input content/source`，审查 `authoring.lock.json` 的 Git 差异，再运行下列构建检查。锁文件的版本独立于运行包，当前用范围、计数与摘要固定成员、绑定及定义。无需手算摘要、复制报错中的哈希或创建引用自己的旧提交链接。单文件示例也用同一命令，锁在源文件旁的 `<文件名>.lock.json`。只有显式刷新命令会写锁；它先验证运行包和预组，不会替你证明来源可靠或规则正确。
 
-随仓[规则](../../content/source/cards)、[赛制](../../content/source/formats)与[预组](../../content/source/presets)生成多赛制统一包。当前标准 3 套、无畏太晶 CSV3C 2 套不变；另有[碧海暗影历史练习](#historic-df)的洛奇亚与汇流梦幻。不同历史环境保持独立。
+随仓[规则](../../content/source/cards)、[赛制](../../content/source/formats)与[预组](../../content/source/presets)生成多赛制统一包。当前标准（对齐 `CSV10.5C+CSV10.6C`，`G/H/I/J`）含 6 套预组及已复核标准扩卡池；另有无畏太晶 `CSV3C`、对战派对 共梦 下 `CSVE1C2`、[碧海暗影 `CS6aC+CS6bC`](#historic-df)、九彩汇聚 `CS4aC+CS4bC`、璀璨反击 `CS2.5C` 与极巨攻防 `CS1.5C` 六期对齐 WishLab 时间线的历史环境。不同历史环境保持独立。
 
 ```powershell
 $package = "artifacts/packages/" + (Get-Content content/source/release.json | ConvertFrom-Json).version + ".json"

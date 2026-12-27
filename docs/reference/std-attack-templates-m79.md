@@ -38,7 +38,7 @@ last_reviewed: 2026-12-27
 
 [逐卡测试](../../packages/rules/test/m79-cohort.test.ts)对照名称、费用、伤害栏、招式、特性与独立印刷投影。[效果场景](../../packages/rules/test/m79-effects.test.ts)和[进化与选择场景](../../packages/rules/test/m79-lines.test.ts)使用真实费用与公开对局接口。[转附回归](../../packages/rules/test/m79-transfer.test.ts)涵盖双端保护、所有权、单位数、恢复与篡改。
 
-`cn-multi-7.5-m7.9` 合计 1,306 个定义和 2,953 个印刷。[滚动练习赛制](../../content/source/formats/13-era-std-ghi-staples-practice.json)含 999 个绑定和 1,926 个可玩印刷。其余 12 个赛制、20 套预组、全部历史印刷和修订逐项保持一致。剩余 1,298 个玩法签名，其中非 ex 宝可梦 899 个、ex 247 个、训练家 147 个、特殊能量 5 个。
+`cn-multi-7.5-m7.9` 合计 1,306 个定义和 2,953 个印刷。[滚动练习赛制（后并入现行标准）](../../content/source/formats/01-standard.json)含 999 个绑定和 1,926 个可玩印刷。其余 12 个赛制、20 套预组、全部历史印刷和修订逐项保持一致。剩余 1,298 个玩法签名，其中非 ex 宝可梦 899 个、ex 247 个、训练家 147 个、特殊能量 5 个。
 
 ## 暂缓 RFC
 

@@ -29,12 +29,12 @@ function fixture() {
   const baseline = deriveMembership(x).lock.formats[0];
   x.eligibility.facts = facts.filter((f: { printId: number }) => [11938, 4340].includes(f.printId));
   x.eligibility.policies = source;
-  x.formats.push(read("content/source/formats/04-era-tag-team-cde.json"));
+  x.formats.push(read("content/source/formats/05-era-cs4ac-cs4bc.json"));
   x.presets.push({
     id: "witness-scope-fixture",
     name: "fixture",
     accentHex: "#123456",
-    format: "era-tag-team-cde",
+    format: "era-cs4ac-cs4bc",
     cards: [{ printId: 11938, count: 1 }],
   });
   return { x, baseline };
@@ -67,11 +67,11 @@ test("source-policy admits exact reviewed practice print and pins old witness wi
   expect(deriveMembership(notReviewed).body.formats[1]!.playablePrintIds).toEqual([]);
 });
 
-test("the three existing format source files still use reviewed-practice; only fourth file opts into source policy", () => {
-  for (const name of ["01-standard", "02-era-csv3c", "03-era-lugia-mew"])
+test("the prior public format source files still use reviewed-practice; CS4aC+CS4bC opts into source policy", () => {
+  for (const name of ["01-standard", "02-era-csv3c", "03-era-csve1c2", "04-era-cs6ac-cs6bc"])
     expect(read(`content/source/formats/${name}.json`).membership.kind).toBe("reviewed-practice");
-  expect(read("content/source/formats/04-era-tag-team-cde.json")).toMatchObject({
-    id: "era-tag-team-cde",
+  expect(read("content/source/formats/05-era-cs4ac-cs4bc.json")).toMatchObject({
+    id: "era-cs4ac-cs4bc",
     eraId: "CS4aC+CS4bC",
     legalMarks: ["C", "D", "E"],
     membership: { kind: "source-policy", mode: "practice", asOf: "2024-03-01" },

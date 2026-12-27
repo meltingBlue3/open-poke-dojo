@@ -126,7 +126,7 @@ GX 复活的同时附能采用 `bench_from_discard` 的 `exact: true`（实际�
 
 ## M5.1a：CSVE1C2 批次
 
-`cn-multi-7.5-m5.1a` 仅新增[共梦下练习档](../../content/source/formats/07-era-csve1c2-practice.json)，不改旧六个赛制。对本地 SQLite 按主商品码 CSVE1C2 只读取全 51 行，按 printId 排序并使用冻结工具的七列 UTF-8 投影；SHA-256 为 `51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad`。36 张宝可梦、14 张训练家和 1 张特殊能量共 80 个槽；10 个 `featureFlag="1"` 均核对原始特性段，20 个 `abilityText="none"` 均为无文本直伤槽，不当作规则文字。这里的来源快照不是已确认的整库导入收据。
+`cn-multi-7.5-m5.1a` 仅新增[共梦下练习档](../../content/source/formats/03-era-csve1c2.json)，不改旧六个赛制。对本地 SQLite 按主商品码 CSVE1C2 只读取全 51 行，按 printId 排序并使用冻结工具的七列 UTF-8 投影；SHA-256 为 `51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad`。36 张宝可梦、14 张训练家和 1 张特殊能量共 80 个槽；10 个 `featureFlag="1"` 均核对原始特性段，20 个 `abilityText="none"` 均为无文本直伤槽，不当作规则文字。这里的来源快照不是已确认的整库导入收据。
 
 按[逐卡分类账与原语清单](../reference/csve1c2-m51a.md)审查未准入卡。两种花舞鸟、多龙梅西亚和多龙奇均按实际印刷核对；同 yoren 但数值或规则不同的不得覆盖旧定义。共用基本能量另按商品关联核对 CSVH1C 印刷 12651–12658（独立八行七列摘要 `65bc50c6e55b742d1abd5a79635bee9f7cc02516d7fcac818b3727b0dd6ff62e`），不计入 51 行。需要复核原件时用 `OPD_M51A_SOURCE_SQLITE` 指向本地只读源，运行[来源测试](../../tools/card-content/test/m51a-source.test.ts)。
 

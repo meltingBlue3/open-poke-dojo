@@ -1,9 +1,9 @@
 {
-  "id": "era-blacephalon-adpz-abcd",
-  "name": "剑盾早期 · 砰头小丑与 ADPZ 历史练习（含复刻）",
-  "shortName": "剑盾早期",
-  "eraId": "CN-ABCD",
-  "startsOn": "2023-11-09",
+  "id": "era-cs2.5c",
+  "name": "璀璨反击 (CS2.5C)",
+  "shortName": "CS2.5C 璀璨反击",
+  "eraId": "CS2.5C",
+  "startsOn": "2023-09-29",
   "legalMarks": ["A", "B", "C", "D"],
   "toolsAreItems": true,
   "firstTurn": {

@@ -45,7 +45,7 @@ async function start(server: DojoServer) {
       B: await pick("fusion-mew-historic"),
       requestId: randomUUID(),
       catalogNamespace: "package",
-      format: "era-lugia-mew",
+      format: "era-cs6ac-cs6bc",
       contentVersion: server.provider.catalog.contentVersion,
     },
     "POST",

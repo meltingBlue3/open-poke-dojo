@@ -1,5 +1,6 @@
 import type { CardDefinition } from "@open-poke-dojo/engine";
 export type Format = string;
+export type FormatAudience = "public" | "internal";
 export interface FormatInfo {
   id: Format;
   name: string;
@@ -8,6 +9,7 @@ export interface FormatInfo {
   startsOn?: string;
   legalMarks?: string[];
   toolsAreItems?: boolean;
+  audience?: FormatAudience;
 }
 export interface CardCatalogEntry {
   printId: number;

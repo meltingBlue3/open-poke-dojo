@@ -43,4 +43,4 @@ last_reviewed: 2026-12-27
 
 [逐卡清单与表驱动测试](../../packages/rules/test/m78-cohort.test.ts)对照规则槽位和独立来源投影，印刷文本对照时将 12 个空卡文与未填写统一映射为 `null`，原始七列摘要使用原值。[公开对局测试](../../packages/rules/test/m78-scenarios.test.ts)覆盖真实进化、备战目标、检索公开与失败、特殊状态、投币、反冲、能量弃置及跨回合修正。
 
-`cn-multi-7.5-m7.8` 包含 908 个定义和 2,196 张印刷。[滚动练习赛制](../../content/source/formats/13-era-std-ghi-staples-practice.json)合计 601 个绑定、1,169 张可玩印刷。其余 12 个赛制、20 套预组以及全部历史定义和印刷逐项保持不变。
+`cn-multi-7.5-m7.8` 包含 908 个定义和 2,196 张印刷。[滚动练习赛制（后并入现行标准）](../../content/source/formats/01-standard.json)合计 601 个绑定、1,169 张可玩印刷。其余 12 个赛制、20 套预组以及全部历史定义和印刷逐项保持不变。

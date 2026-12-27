@@ -67,6 +67,7 @@ export function publicFormat(f: PackageBody["formats"][number]): FormatInfo {
     ...(f.startsOn !== undefined ? { startsOn: f.startsOn } : {}),
     ...(f.legalMarks !== undefined ? { legalMarks: f.legalMarks } : {}),
     ...(f.toolsAreItems ? { toolsAreItems: true } : {}),
+    ...(f.audience !== undefined ? { audience: f.audience } : {}),
   };
 }
 

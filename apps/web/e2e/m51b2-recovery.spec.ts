@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import { expect } from "@playwright/test";
 import { playCard, releaseTest, startSoloMirror, submit } from "./release-fixture";
 
-const format = "era-csve1c2-practice";
+const format = "era-csve1c2";
 const deck = {
   name: "Recovery integration",
   format,

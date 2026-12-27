@@ -33,4 +33,4 @@ last_reviewed: 2026-12-27
 
 按 [Wave 3 七列投影口径](std-staples-w3-m76b.md)计算 SHA-256，全部 56 张为 `f1b7d31f0f4d18b58d39cddfcf3bcccb1f31f9d9ab56510c533d903f9091152f`，其中 42 张重印为 `f38f04144a90f813dbb851ec8e20d685ad10af621bb0d8d5c774c867bebb28c7`。[准入测试](../../packages/rules/test/m77-staples.test.ts)独立核对印刷号、玩法身份、名称、系列、编号及卡文。[附件场景](../../packages/rules/test/m77-attachments.test.ts)覆盖抑制解除、同一张 ACE SPEC 回收后再次附着、昏厥来源和回合结束交互。
 
-`cn-multi-7.5-m7.7` 共 647 个定义、1,675 张印刷。[滚动练习赛制](../../content/source/formats/13-era-std-ghi-staples-practice.json)由 326 个绑定、592 张可玩印刷增至 340 个绑定、648 张可玩印刷。其余 12 个赛制与 20 套预组逐项保持不变。
+`cn-multi-7.5-m7.7` 共 647 个定义、1,675 张印刷。[滚动练习赛制（后并入现行标准）](../../content/source/formats/01-standard.json)由 326 个绑定、592 张可玩印刷增至 340 个绑定、648 张可玩印刷。其余 12 个赛制与 20 套预组逐项保持不变。

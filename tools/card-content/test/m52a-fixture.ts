@@ -6,7 +6,7 @@ import { starter } from "./batch-fixture.js";
 import { fileURLToPath } from "node:url";
 
 export const source = fileURLToPath(new URL("../../../content/source", import.meta.url));
-export const format = "era-cs1.5c-practice";
+export const format = "era-cs1.5c";
 export const derived = deriveMembership(authoringInput(source), false);
 export const release = readPackage(buildPackage(derived.body, sha256), sha256);
 export const profile = release.profiles[format]!;

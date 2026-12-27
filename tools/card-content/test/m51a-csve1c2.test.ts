@@ -58,20 +58,21 @@ test("all 51 primary-product prints are accounted for exactly once, apart from t
   });
 });
 
-test("the six previous policy and practice memberships, exact bindings and starter rosters stay intact", () => {
-  const previous = new Set([
-    "standard",
+test("the previous policy and practice memberships, exact bindings and starter rosters stay intact", () => {
+  const historicIds = [
     "era-csv3c",
-    "era-lugia-mew",
-    "era-tag-team-cde",
-    "era-blacephalon-adpz-abcd",
+    "era-cs6ac-cs6bc",
+    "era-cs4ac-cs4bc",
+    "era-cs2.5c",
     "era-m4-stress-practice",
-  ]);
-  const oldFormats = derived.body.formats.filter((f) => previous.has(f.id));
-  const oldRosters = derived.lock.rosters.filter((p) => previous.has(p.format));
-  expect(oldFormats).toHaveLength(6);
-  expect(oldRosters).toHaveLength(11);
-  expect(oldFormats.map((f) => f.playablePrintIds.length)).toEqual([78, 48, 47, 47, 51, 32]);
+  ];
+  const historicFormats = historicIds.map((id) => derived.body.formats.find((f) => f.id === id)!);
+  const historicRosters = derived.lock.rosters.filter((p) => historicIds.includes(p.format));
+  expect(historicFormats.map((f) => f.playablePrintIds.length)).toEqual([48, 47, 47, 51, 32]);
+  expect(historicRosters).toHaveLength(8);
+  const std = derived.body.formats.find((f) => f.id === "standard")!;
+  expect(std.playablePrintIds.length).toBeGreaterThanOrEqual(78);
+  expect(derived.lock.rosters.filter((p) => p.format === "standard")).toHaveLength(6);
 });
 
 test("all 51 reviewed primary prints admit strict opening while out-of-product prints stay absent", () => {

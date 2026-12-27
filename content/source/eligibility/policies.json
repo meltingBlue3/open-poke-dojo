@@ -790,5 +790,712 @@
         }
       }
     ]
+  },
+  {
+    "id": "cn-standard-official",
+    "revision": "cn-20261106-r1",
+    "region": "CN",
+    "language": "zh-CN",
+    "window": {
+      "from": "2026-11-06",
+      "until": "2027-01-01"
+    },
+    "evidence": {
+      "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+      "revision": "2026-11-16",
+      "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+    },
+    "allowCoverage": "partial",
+    "banCoverage": "closed",
+    "rules": [
+      {
+        "id": "marks-ghij",
+        "kind": "allow",
+        "where": {
+          "markIn": ["G", "H", "I", "J"]
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/23520.html",
+          "revision": "2026-08-24",
+          "locator": "2026-09-16 开始：只可使用赛制标记为 G、H、I、J 的卡牌，以及 8 种基本能量卡"
+        }
+      },
+      {
+        "id": "basic-grass",
+        "kind": "allow",
+        "where": {
+          "name": "基本草能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "basic-fire",
+        "kind": "allow",
+        "where": {
+          "name": "基本火能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "basic-water",
+        "kind": "allow",
+        "where": {
+          "name": "基本水能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "basic-lightning",
+        "kind": "allow",
+        "where": {
+          "name": "基本雷能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "basic-psychic",
+        "kind": "allow",
+        "where": {
+          "name": "基本超能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "basic-fighting",
+        "kind": "allow",
+        "where": {
+          "name": "基本斗能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "basic-dark",
+        "kind": "allow",
+        "where": {
+          "name": "基本恶能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "basic-metal",
+        "kind": "allow",
+        "where": {
+          "name": "基本钢能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-pokemon-catcher",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "宝可梦捕捉器"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-switch",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "宝可梦交替"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-pokegear-3-0",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "宝可装置3.0"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-pokemon-center-lady",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "宝可梦中心的姐姐"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-professors-research",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "博士的研究"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-judge",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "裁判"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-great-ball",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "超级球"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-nest-ball",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "巢穴球"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-tool-scrapper",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "道具拆除器"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-counter-catcher",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "反击捕捉器"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-counter-gain",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "反击增幅器"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-crushing-hammer",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "粉碎之锤"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-enhanced-hammer",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "改造之锤"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-ultra-ball",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "高级球"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-vitality-band",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "活力头带"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-choice-belt",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "讲究腰带"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-poke-ball",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "精灵球"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-bosss-orders",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "老大的指令"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-energy-retrieval",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "能量回收"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-energy-search",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "能量输送"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-energy-recycler",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "能量再利用"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-energy-switch",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "能量转移"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-pal-pad",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "朋友手册"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-potion",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "伤药"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-air-balloon",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "气球"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-rare-candy",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "神奇糖果"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-cook",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "西餐厨师"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      },
+      {
+        "id": "past-series-exp-share",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾"],
+          "name": "学习装置"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "标准赛制（自 2026-11-06 起）：赛制标记 G/H/I/J、8 种基本能量及过去系列可用卡牌名单"
+        }
+      }
+    ],
+    "practiceReprints": []
+  },
+  {
+    "id": "cn-expanded-official",
+    "revision": "cn-20261116-r1",
+    "region": "CN",
+    "language": "zh-CN",
+    "window": {
+      "from": "2026-11-16",
+      "until": "2027-01-01"
+    },
+    "evidence": {
+      "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+      "revision": "2026-11-16",
+      "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+    },
+    "allowCoverage": "partial",
+    "banCoverage": "closed",
+    "rules": [
+      {
+        "id": "known-series",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾", "朱&紫"]
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "marked-30thc",
+        "kind": "allow",
+        "where": {
+          "product": "30thC",
+          "hasMark": true
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "product-30thdc",
+        "kind": "allow",
+        "where": {
+          "product": "30thDC"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "anniversary-promo",
+        "kind": "allow",
+        "where": {
+          "product": "PROMO",
+          "numberForm": "30th-promo-three-digits"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "basic-grass",
+        "kind": "allow",
+        "where": {
+          "name": "基本草能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "basic-fire",
+        "kind": "allow",
+        "where": {
+          "name": "基本火能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "basic-water",
+        "kind": "allow",
+        "where": {
+          "name": "基本水能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "basic-lightning",
+        "kind": "allow",
+        "where": {
+          "name": "基本雷能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "basic-psychic",
+        "kind": "allow",
+        "where": {
+          "name": "基本超能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "basic-fighting",
+        "kind": "allow",
+        "where": {
+          "name": "基本斗能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "basic-dark",
+        "kind": "allow",
+        "where": {
+          "name": "基本恶能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "basic-metal",
+        "kind": "allow",
+        "where": {
+          "name": "基本钢能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "basic-fairy",
+        "kind": "allow",
+        "where": {
+          "name": "基本妖能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "ban-marshadow-let-loose",
+        "kind": "ban",
+        "where": {
+          "name": "玛夏多",
+          "ability": "破罐破摔"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "ban-acerola",
+        "kind": "ban",
+        "where": {
+          "name": "阿塞萝拉"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "ban-max-potion",
+        "kind": "ban",
+        "where": {
+          "name": "全满药"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      }
+    ],
+    "practiceReprints": []
   }
 ]

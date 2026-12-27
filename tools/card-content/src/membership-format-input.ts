@@ -1,4 +1,5 @@
 import { compileEligibility } from "@open-poke-dojo/format-policy";
+import { validateAlignedFormatEra } from "./eras.js";
 import {
   get,
   index,
@@ -98,6 +99,7 @@ function publishedPracticePool(
 
 export function prepareFormat(profile: Profile, input: MembershipInput, evaluators: Evaluators) {
   const { membership: m, definitionOverrides = [], ...format } = profile;
+  validateAlignedFormatEra(format);
   const { id } = format;
   const { presets, prints } = input;
   const overrides = validateOverrides(definitionOverrides, input);

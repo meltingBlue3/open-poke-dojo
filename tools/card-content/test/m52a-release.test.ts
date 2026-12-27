@@ -77,32 +77,28 @@ test("admission is restricted to all 140 verified CS1.5C faces of 55 identities 
   expect(derived.body.formats.find((f) => f.id === format)).toMatchObject({
     eraId: "CS1.5C",
     startsOn: "2023-06-28",
-    legalMarks: ["D"],
+    legalMarks: ["A", "B", "C", "D"],
     toolsAreItems: true,
   });
   expect(profile.content.unresolvedCombinations).toEqual([]);
 });
 
-test("all seven previous memberships, their ordered rosters, print counts and definition revisions stay intact", () => {
+test("all previous historical memberships, their ordered rosters, print counts and definition revisions stay intact", () => {
   const previous = new Set([
-    "standard",
     "era-csv3c",
-    "era-lugia-mew",
-    "era-tag-team-cde",
-    "era-blacephalon-adpz-abcd",
+    "era-csve1c2",
+    "era-cs6ac-cs6bc",
+    "era-cs4ac-cs4bc",
+    "era-cs2.5c",
     "era-m4-stress-practice",
-    "era-csve1c2-practice",
   ]);
   const oldFormats = derived.body.formats.filter((f) => previous.has(f.id));
   const oldRosters = derived.lock.rosters.filter((p) => previous.has(p.format));
-  expect(oldFormats).toHaveLength(7);
-  expect(oldRosters).toHaveLength(13);
-  const oldPrints = new Set(oldFormats.flatMap((f) => f.playablePrintIds));
-  const oldRevisions = new Set(
-    oldFormats.flatMap((f) => f.effectiveDefinitions.map((b) => b.definitionId)),
-  );
-  expect(oldPrints.size).toBe(291);
-  expect(oldRevisions.size).toBe(240);
+  expect(oldFormats).toHaveLength(6);
+  expect(oldRosters).toHaveLength(10);
+  const std = derived.body.formats.find((f) => f.id === "standard")!;
+  expect(std.playablePrintIds.length).toBeGreaterThanOrEqual(78);
+  expect(derived.lock.rosters.filter((p) => p.format === "standard")).toHaveLength(6);
   expect(derived.lock.schemaVersion).toBe(2);
   expect(derived.lock.lockedPrintsCount).toBeGreaterThanOrEqual(291);
   expect(derived.lock.lockedRevisionsCount).toBeGreaterThanOrEqual(240);

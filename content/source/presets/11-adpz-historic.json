@@ -2,7 +2,7 @@
   "id": "adpz-historic",
   "name": "ADPZ",
   "accentHex": "#526B88",
-  "format": "era-blacephalon-adpz-abcd",
+  "format": "era-cs2.5c",
   "cards": [
     {
       "printId": 4491,

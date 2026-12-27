@@ -48,7 +48,7 @@ pnpm card:batch-scaffold --db cards.sqlite3 --manifest artifacts/batch-plan/work
 
 ```sh
 pnpm card:batch-sync --dry-run
-pnpm card:batch-sync --format formats/11-era-csvm2bc-practice.json --add-prints 20662,20666 --apply
+pnpm card:batch-sync --format formats/01-standard.json --add-prints 20662,20666 --apply
 ```
 
 `--source` 可指定独立的测试内容树。新增定义按字典序追加，不删旧项。目标必须是显式选择的练习赛制；印刷参数接受逗号列表、闭区间（如 `10..12`）、文本文件或分工清单。同步在临时副本调用正式 `card-content refresh-lock`，通过后才回写。除明确扩充的滚动赛制外，旧赛制、预组锁记录必须保持一致；失败不落盘。最后检查 `git diff`，运行 `pnpm content:check`、`pnpm health:check` 和全量测试，不把 SQLite 或生成报告提交到 Git。

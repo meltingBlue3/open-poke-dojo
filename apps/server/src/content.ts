@@ -27,15 +27,19 @@ export function requireProfile(provider: ContentProvider, format: string): Resol
 }
 export function packageProvider(bytes: Uint8Array): ContentProvider {
   const pkg = readPackage(bytes, sha256);
+  const formats = pkg.formats.filter((id) => pkg.formatMeta[id]?.audience !== "internal");
+  const formatMeta = Object.fromEntries(formats.map((id) => [id, pkg.formatMeta[id]!]));
+  const profiles = Object.fromEntries(formats.map((id) => [id, pkg.profiles[id]!]));
+  const presets = pkg.presets.filter((p) => Object.hasOwn(profiles, p.format));
   return freeze({
     catalog: {
       catalogNamespace: "package",
       contentVersion: pkg.version,
-      formats: pkg.formats,
-      formatMeta: pkg.formatMeta,
+      formats,
+      formatMeta,
     },
-    profiles: pkg.profiles,
-    presets: pkg.presets,
+    profiles,
+    presets,
     digest: pkg.sha256,
   });
 }

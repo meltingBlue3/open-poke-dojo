@@ -148,6 +148,12 @@ test("multi-format package exposes formatMeta, enforces era legality and isolate
       startsOn: "2025-05-16",
       legalMarks: ["E", "F", "G"],
     },
+    {
+      ...structuredClone(standard),
+      id: "era-internal-litmus",
+      name: "内部验金",
+      audience: "internal",
+    },
   ];
   const era = raw.formats[1];
   const eevee = raw.revisions.find(
@@ -196,6 +202,8 @@ test("multi-format package exposes formatMeta, enforces era legality and isolate
     const pub = api(server);
     const catalog = await pub("catalog");
     expect(catalog.formats).toEqual(["standard", "era-csv3c"]);
+    expect(catalog.formatMeta["era-internal-litmus"]).toBeUndefined();
+    await pub("catalog/formats/era-internal-litmus/lookup?ids=209", undefined, "GET", 404);
     expect(catalog.formatMeta["era-csv3c"]).toMatchObject({
       name: "无畏太晶 (CSV3C)",
       eraId: "CSV3C",

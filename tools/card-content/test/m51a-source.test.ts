@@ -235,7 +235,7 @@ test.skipIf(!sourcePath)(
       false,
     );
     const release = readPackage(buildPackage(body, sha256), sha256);
-    const profile = release.profiles["era-csve1c2-practice"]!;
+    const profile = release.profiles["era-csve1c2"]!;
     const faces = body.prints.filter(
       (p) => p.setCode === "CSVE1C2" && profile.content.prints[p.printId],
     );

@@ -15,6 +15,7 @@ export const formatInfo = z.strictObject({
     .optional(),
   toolsAreItems: z.literal(true).optional(),
   legalMarks: z.array(z.string().trim().min(1).max(16)).min(1).max(20).optional(),
+  audience: z.enum(["public", "internal"]).optional(),
 });
 export const print = z.strictObject({
   printId,

@@ -101,7 +101,7 @@ function toolStart() {
   const from = Object.values(release.profiles).find((p) => p.content.prints[tool])!.content;
   const face = from.prints[tool]!;
   const content = structuredClone(profile.content);
-  content.prints[tool] = { ...face, formats: ["era-cs1.5c-practice"] };
+  content.prints[tool] = { ...face, formats: ["era-cs1.5c"] };
   content.definitions[face.gameplayId] = from.definitions[face.gameplayId]!;
   const open = starter({ ...profile, content }, basic, psychic);
   const s = open([basic, tool, scrapper], { B: [basic, tool] });

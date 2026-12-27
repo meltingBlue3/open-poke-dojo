@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, test } from "vitest";
-import { buildPackage, readPackage } from "@open-poke-dojo/cards";
+import { readPackage } from "@open-poke-dojo/cards";
 import { sha256 } from "../src/hash.js";
 import { deriveMembership } from "../src/membership.js";
 import { authoringSchema, revisionSchema, type Authoring } from "../src/membership-schema.js";
@@ -243,35 +243,52 @@ test("practice roster admits only reviewed identity, count and order; new preset
   Object.assign(mixed.formats[0]!, { playablePrintIds: [999] });
   expect(() => deriveMembership(mixed)).toThrow(/playablePrintIds/);
 });
-test("production compilation preserves the historical artifact byte for byte and previous practice memberships", async () => {
+test("production compilation aligns eras with WishLab timeline and preserves all historical cohorts", async () => {
   const dir = mkdtempSync(join(tmpdir(), "opd-practice-"));
   try {
     const input = join(root, "content/source");
     const r = await runContentCli(dir, "build", "--input", input, "--out", "pkg.json");
     expect(r.status, r.stderr).toBe(0);
     const frozen = readFileSync(join(root, "content/packages/cn-multi-7.3-d.json"));
-    const previous = JSON.parse(frozen.toString("utf8")) as PackageBody;
-    const current = JSON.parse(readFileSync(join(dir, "pkg.json"), "utf8")) as PackageBody;
-    // The source-only release may grow. Rebuild its historical projection from
-    // current records and verify semantic equivalence with the frozen v2 artifact.
-    const historical = {
-      version: previous.version,
-      prints: current.prints.filter((p) => previous.prints.some((q) => q.printId === p.printId)),
-      revisions: current.revisions.filter((r) =>
-        previous.revisions.some((q) => q.definition.definitionId === r.definition.definitionId),
-      ),
-      formats: current.formats.filter((f) => previous.formats.some((q) => q.id === f.id)),
-      presets: current.presets.filter((p) => previous.presets.some((q) => q.id === p.id)),
-    };
-    const rebuilt = readPackage(buildPackage(historical, sha256), sha256);
     const loadedFrozen = readPackage(frozen, sha256);
-    expect(rebuilt.formats).toEqual(loadedFrozen.formats);
-    expect(rebuilt.presets).toEqual(loadedFrozen.presets);
-    for (const format of loadedFrozen.formats) {
-      expect(rebuilt.profiles[format]!.content).toEqual(loadedFrozen.profiles[format]!.content);
-      expect(rebuilt.profiles[format]!.rules).toEqual(loadedFrozen.profiles[format]!.rules);
-      expect(rebuilt.profiles[format]!.catalog).toEqual(loadedFrozen.profiles[format]!.catalog);
+    const currentBytes = readFileSync(join(dir, "pkg.json"));
+    const current = JSON.parse(currentBytes.toString("utf8")) as PackageBody;
+    const loadedCurrent = readPackage(currentBytes, sha256);
+
+    const alignedHistoricMap: ReadonlyArray<readonly [string, string]> = [
+      ["era-csv3c", "era-csv3c"],
+      ["era-lugia-mew", "era-cs6ac-cs6bc"],
+      ["era-tag-team-cde", "era-cs4ac-cs4bc"],
+      ["era-blacephalon-adpz-abcd", "era-cs2.5c"],
+    ];
+    for (const [oldId, newId] of alignedHistoricMap) {
+      const oldProfile = loadedFrozen.profiles[oldId]!;
+      const newProfile = loadedCurrent.profiles[newId]!;
+      expect(Object.keys(newProfile.content.prints)).toEqual(
+        Object.keys(oldProfile.content.prints),
+      );
+      expect(newProfile.content.definitions).toEqual(oldProfile.content.definitions);
+      expect(newProfile.rules).toMatchObject({
+        firstTurn: oldProfile.rules.firstTurn,
+        ...(oldProfile.rules.toolsAreItems ? { toolsAreItems: true } : {}),
+      });
     }
+    for (const printId of Object.keys(loadedFrozen.profiles.standard!.content.prints).map(Number)) {
+      expect(loadedCurrent.profiles.standard!.content.prints[printId]).toBeDefined();
+    }
+    const publicFormats = loadedCurrent.formats.filter(
+      (id) => loadedCurrent.formatMeta[id]?.audience !== "internal",
+    );
+    expect(publicFormats).toEqual([
+      "standard",
+      "era-csv3c",
+      "era-csve1c2",
+      "era-cs6ac-cs6bc",
+      "era-cs4ac-cs4bc",
+      "era-cs2.5c",
+      "era-cs1.5c",
+    ]);
+
     const a = await runContentCli(dir, "membership", "--input", input);
     expect(a.status, a.stderr).toBe(0);
     const filtered = await runContentCli(
@@ -290,26 +307,42 @@ test("production compilation preserves the historical artifact byte for byte and
     expect(out.formats[0].counts.selected).toBe(48);
     expect(out.formats[0].decisions.map((d: { printId: number }) => d.printId)).toEqual([16129]);
     const rows = JSON.parse(a.stdout).formats;
-    const registrySize = JSON.parse(readFileSync(join(dir, "pkg.json"), "utf8")).prints.length;
     expect(rows).toHaveLength(current.formats.length);
-    expect(current.formats.slice(0, previous.formats.length).map((f) => f.id)).toEqual(
-      previous.formats.map((f) => f.id),
-    );
-    expect(rows.slice(0, 3).map((f: { counts: unknown }) => f.counts)).toEqual(
-      [78, 48, 47].map((playable) => ({
-        registered: registrySize,
-        eligible: 0,
-        illegal: 0,
-        unknown: registrySize,
-        selected: playable,
-      })),
-    );
     expect(rows[1].membership.exceptions.map((e: { printId: number }) => e.printId)).toEqual([
       16129,
     ]);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("aligned era validation rejects non-WishLab eraIds and out-of-window regulation marks on public formats", () => {
+  const badEra = sample();
+  Object.assign(badEra.formats[0]!, {
+    id: "era-csvm2ac-practice",
+    eraId: "CSVM2aC",
+    startsOn: "2026-08-21",
+  });
+  expect(() => deriveMembership(badEra)).toThrow(/UNALIGNED_FORMAT_ERA/);
+
+  const badMarks = sample();
+  Object.assign(badMarks.formats[0]!, {
+    id: "era-cs1.5c",
+    eraId: "CS1.5C",
+    startsOn: "2023-06-28",
+    legalMarks: ["D"],
+    toolsAreItems: true,
+  });
+  for (const p of badMarks.presets) p.format = "era-cs1.5c";
+  expect(() => deriveMembership(badMarks)).toThrow(/UNALIGNED_LEGAL_MARKS/);
+
+  const internalOk = sample();
+  Object.assign(internalOk.formats[0]!, {
+    id: "era-litmus",
+    audience: "internal",
+  });
+  for (const p of internalOk.presets) p.format = "era-litmus";
+  expect(deriveMembership(internalOk).body.formats[0]?.audience).toBe("internal");
 });
 
 test("multiple registered revisions require a reviewed override in each admitting format; the older face and rules survive", async () => {
