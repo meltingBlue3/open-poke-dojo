@@ -1,5 +1,6 @@
 import {
   board,
+  has,
   definition,
   lostOnLastOpponentTurn,
   other,
@@ -101,6 +102,11 @@ export const actionGateScripts: readonly CardScript[] = [
     "std.require-deck-or-hidden-prize",
     (s, seat) =>
       s.players[seat].deck.length > 0 || s.players[seat].prizes.some((p) => !!p.card && !p.faceUp),
+  ),
+  { id: "std.opening-supporter", allowFirstTurnSupporter: ({ zone }) => zone === "hand" },
+  prerequisite(
+    "std.require-active-festival",
+    (s, seat) => s.players[seat].deck.length > 0 && has(s, s.players[seat].active, "festival"),
   ),
   prerequisite("std.require-rival-hand", (s, seat) => s.players[other(seat)].hand.length > 0),
 ];

@@ -162,6 +162,17 @@ last_reviewed: 2026-12-27
 - [`hand-blind-discard.ts`](../../packages/rules/src/behaviors/hand-blind-discard.ts)：`std.blind-discard-hand` 仅向使用者提供对方手牌的盲选位置，不先展示卡面，由原引擎在弃牌前随机化对应关系并公开实际弃牌；空手牌无选择。
 - [`deck-top-selection.ts`](../../packages/rules/src/behaviors/deck-top-selection.ts)：`std.choose-discard-top` 私看自己牌库顶一张，随后选择保留或弃置；空牌库无提示，冷恢复验证先前已进入检视步骤，不能用丢弃选择绕过检视。
 
+## M7.14 旗舰与同机制回补
+
+[准入账本](std-flagship-backfill-m714.md)列出逐张证据和裁定。以下 15 个新 ID 经 [index.ts](../../packages/rules/src/behaviors/index.ts) 注册。
+
+- [action-gates.ts](../../packages/rules/src/behaviors/action-gates.ts) 的 `std.opening-supporter` 仅豁免首回合时点，`std.require-active-festival` 校验己方战斗宝可梦的有效祭典乐舞和非空牌库。
+- [attack-restriction.ts](../../packages/rules/src/behaviors/attack-restriction.ts) 的 `std.require-last-rival-prize`、`std.block-second-opening` 绑定招式并检查借招。可压制的 `std.require-four-rocket` 只约束宿主，按己方当前形态计数。
+- [combat-protection.ts](../../packages/rules/src/behaviors/combat-protection.ts) 的 `std.pierce-opposing-active` 限宿主攻击对手战斗目标，`std.block-basic-ex` 在 D6 检查对手攻击者的基础阶段及 ex 标签。
+- [board-entry-triggers.ts](../../packages/rules/src/behaviors/board-entry-triggers.ts) 的 `std.opposing-hand-energy-counters` 仅旁观对手手牌附能。`std.entry-opposing-counters` 与 `std.entry-gather-fire` 使用换入事实，分别固定向一只对手宝可梦放两枚指示物、将其他宿主的有效火能量转给换入实体。
+- [energy-return.ts](../../packages/rules/src/behaviors/energy-return.ts) 的 `std.return-one-energy`、`std.return-two-energy`、`std.return-rival-energy` 按有效单位选择，整卡回拥有者手牌。`std.return-all-energy-bonus` 选择全部回手时只计一次加成。
+- [energy-discard.ts](../../packages/rules/src/behaviors/energy-discard.ts) 的 `std.discard-bench-energy-count` 可拒绝，选择至多两张己方备战能量，返回实际弃牌张数。
+
 ## 兼容性与验金脚本
 
 - [`embrace.ts`](../../packages/rules/src/behaviors/embrace.ts)：从弃牌区附着超能量的历史兼容动作。

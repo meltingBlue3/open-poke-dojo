@@ -1,0 +1,74 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P224.14682",
+      "printId": 14682,
+      "setCode": "CSV5C",
+      "collectorNumber": "025/129",
+      "slotText": {
+        "E0486": "在下一个对手的回合，受到这个招式影响的宝可梦在使用招式时，对手将抛掷1次硬币。如果为反面则那个招式失败。",
+        "F0126": "在自己的回合，当将这张卡牌从手牌使出并进行进化时，可使用1次。从自己牌库上方抽取3张卡牌。"
+      }
+    },
+    {
+      "gameplayId": "P224.14682",
+      "printId": 16972,
+      "setCode": "PROMOSVEVENT01",
+      "collectorNumber": "134/SV-P",
+      "slotText": {
+        "E0486": "在下一个对手的回合，受到这个招式影响的宝可梦在使用招式时，对手将抛掷1次硬币。如果为反面则那个招式失败。",
+        "F0126": "在自己的回合，当将这张卡牌从手牌使出并进行进化时，可使用1次。从自己牌库上方抽取3张卡牌。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P224.14682",
+        "definitionId": "P224.14682.v1",
+        "name": "章鱼桶",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 3,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0126",
+            "name": "吸盘抽取",
+            "activation": {
+              "trigger": "hand_evolution",
+              "effect": [{ "kind": "optional", "nodes": [{ "kind": "draw_cards", "count": 3 }] }]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0486",
+            "name": "烟幕弹",
+            "cost": [3, 11],
+            "damage": 60,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "attack_coin_flip",
+                  "scope": "entity",
+                  "value": 1,
+                  "duration": "until_end_of_opponent_next_turn"
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "铁炮鱼"
+      }
+    }
+  ]
+}

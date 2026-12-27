@@ -1,0 +1,58 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P811.17398",
+      "printId": 17398,
+      "setCode": "CSV8C",
+      "collectorNumber": "021/207",
+      "slotText": {
+        "F0128": "如果自己的战斗宝可梦是拥有特性「祭典乐舞」的宝可梦的话，则在自己的回合可以使用1次。选择自己牌库中任意1张卡牌，加入手牌。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "P811.17398",
+      "printId": 19347,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "010/208",
+      "slotText": {
+        "F0128": "如果自己的战斗宝可梦是拥有特性「祭典乐舞」的宝可梦的话，则在自己的回合可以使用1次。选择自己牌库中任意1张卡牌，加入手牌。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P811.17398",
+        "definitionId": "P811.17398.v1",
+        "name": "啪咚猴",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 1,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0128",
+            "name": "咚咚大鼓",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                { "kind": "behavior", "id": "std.require-active-festival" },
+                { "kind": "search_deck", "max": 1 },
+                { "kind": "shuffle_deck" }
+              ]
+            }
+          }
+        ],
+        "attacks": [{ "id": "D1749", "name": "敲打", "cost": [1, 1], "damage": 50 }],
+        "evolvesFrom": "敲音猴"
+      }
+    }
+  ]
+}

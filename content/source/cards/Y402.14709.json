@@ -1,0 +1,51 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y402.14709",
+      "printId": 14709,
+      "setCode": "CSV5C",
+      "collectorNumber": "052/129",
+      "slotText": {
+        "E1529": "令对手的战斗宝可梦陷入【睡眠】状态。",
+        "E2765": "选择这只宝可梦身上附着的2个能量，放回手牌。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y402.14709",
+        "definitionId": "Y402.14709.v1",
+        "name": "椰蛋树",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1529",
+            "name": "催眠波动",
+            "cost": [5, 11],
+            "damage": 30,
+            "a5Effect": [{ "kind": "condition", "side": "opponent", "spec": { "kind": "sleep" } }]
+          },
+          {
+            "id": "E2765",
+            "name": "超能环",
+            "cost": [5, 5, 11],
+            "damage": 160,
+            "a5Effect": [{ "kind": "behavior", "id": "std.return-two-energy" }]
+          }
+        ],
+        "evolvesFrom": "蛋蛋"
+      }
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import { basic, order } from "./duel.js";
 import { G, L, dummy, hit, play, testGame } from "./m71-fixture.js";
 import { item, opening, paired, secret } from "./m710-fixture.js";
 
+// See m714-festival.test.ts for the released Jasmine filter.
 // Test-only counterexamples. None of these synthetic effects is a release definition.
 const redraw = (side: "self" | "opponent"): EffectNode => ({
   kind: "random_branch",

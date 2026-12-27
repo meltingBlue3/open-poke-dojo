@@ -165,29 +165,24 @@ test("every controlled print is admitted with its exact definition in the derive
   );
 });
 
-// Actual source-card identities, including both Charizard definitions. Quaxly/Quaxwell
-// are checked for completeness, but Quaquaval ex is deliberately not admitted.
+// M7.14 now closes the previously deferred Quaquaval ex chain.
 const chains = [
   [14732, "Y1181.14732", "火恐龙", "小火龙"],
   [11369, "Y1181", "火恐龙", "小火龙"],
   [12670, "Y1244", "蒂蕾喵", "新叶喵"],
   [12679, "Y1246", "炙烫鳄", "呆火鳄"],
-  [12691, null, "涌跃鸭", "润水鸭"],
+  [12691, "Y1248", "涌跃鸭", "润水鸭"],
   [11366, "Y1180", "妙蛙草", "妙蛙种子"],
   [11372, "Y1182", "卡咪龟", "杰尼龟"],
   [14685, "Y1334", "尖牙陆鲨", "圆陆鲨"],
   [20064, "Y1587", "竹兰的尖牙陆鲨", "竹兰的圆陆鲨"],
 ] as const;
 test.each(chains)(
-  "stage2 print %s: both named Standard predecessors must exist, deferred stays excluded",
+  "stage2 print %s: both named Standard predecessors must exist",
   (print, gid, stage1, base) => {
     const candidates = standardDefs.filter((d) => d.name === stage1 && d.stage === "stage1");
     expect(candidates.some((d) => d.evolvesFrom === base)).toBe(true);
     expect(standardDefs.some((d) => d.name === base && d.basic && d.stage === "basic")).toBe(true);
-    if (!gid) {
-      expect(standard.playablePrintIds).not.toContain(print);
-      return;
-    }
     expect(standard.playablePrintIds).toContain(print);
     const card = standardDefs.find((d) => d.gameplayId === gid)!;
     expect(card).toMatchObject({

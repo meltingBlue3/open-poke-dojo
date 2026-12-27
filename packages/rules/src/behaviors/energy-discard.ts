@@ -125,7 +125,38 @@ const giacomo: CardScript = {
   },
 };
 
+const discardBench: CardScript = {
+  id: "std.discard-bench-energy-count",
+  effectPrompt({ s, seat, frame, prompt }) {
+    if (!s.players[seat].bench.some((h) => h.attachments.some((a) => a.role.endsWith("energy"))))
+      return null;
+    if (!frame.stepState)
+      return prompt.choose({ reason: "discard_attached_energy", values: [0, 1] });
+    return prompt.selectAttachments({
+      seat,
+      min: 1,
+      max: 2,
+      reason: "discard_attached_energy",
+      filter: (a, h) => h !== s.players[seat].active && a.role.endsWith("energy"),
+    });
+  },
+  effectExecute({ s, seat, ops, result, answer }) {
+    if (answer?.kind === "option" && answer.option) return ops.flow.setStepState({ select: true });
+    let n = 0;
+    if (answer?.kind === "attachments")
+      for (const card of answer.cards) {
+        const h = s.players[seat].bench.find((h) => h.attachments.some((a) => a.card === card));
+        if (h) n += ops.board.detach({ seat, id: h.id }, card);
+      }
+    ops.flow.complete(result(n));
+  },
+  effectValidateStepState: (s, f, d) =>
+    Object.keys(d).length === 1 &&
+    d.select === true &&
+    s.players[f.controller].bench.some((h) => h.attachments.some((a) => a.role.endsWith("energy"))),
+};
 export const energyDiscardScripts: readonly CardScript[] = [
+  discardBench,
   discardBoard,
   rain,
   giacomo,

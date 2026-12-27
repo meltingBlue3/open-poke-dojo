@@ -61,6 +61,8 @@ last_reviewed: 2026-12-27
 
 ## 暂缓 RFC
 
+以下保留本批当时的缺口记录。祭典套件、铁毒蛾、附能回手、单币延迟判定与防基础伤已在 [M7.14 旗舰回补账本](std-flagship-backfill-m714.md)登记准入。
+
 运行 `pnpm exec vitest run scripts/card-batch-standard.test.mjs -t "deferred real print"` 可执行 16 条正式来源拒绝回归。以下“缺口”只说明本批无法精确使用，不代表所有未准入牌都必须升级引擎。
 
 | 真实印刷与最小验证                                           | 精确缺口、避免的误实现                                                                                                                                                                                                                                                                                                                                               |

@@ -1,5 +1,32 @@
-import { executingAttack, pokemon, type CardScript } from "@open-poke-dojo/engine";
+import {
+  board,
+  remainingPrizes,
+  other,
+  executingAttack,
+  pokemon,
+  type CardScript,
+} from "@open-poke-dojo/engine";
 
+export const declarationScripts: readonly CardScript[] = [
+  {
+    id: "std.require-last-rival-prize",
+    onQueryCanAttack: ({ s, seat }) =>
+      remainingPrizes(s.players[other(seat)]) !== 1 ? false : undefined,
+  },
+  {
+    id: "std.block-second-opening",
+    onQueryCanAttack: ({ s, seat }) =>
+      seat !== s.first && s.players[seat].personalTurns === 1 ? false : undefined,
+  },
+  {
+    id: "std.require-four-rocket",
+    onQueryCanAttack: ({ s, seat, host, user }) =>
+      host === user &&
+      board(s.players[seat]).filter((h) => pokemon(s, h).name.startsWith("火箭队的")).length < 4
+        ? false
+        : undefined,
+  },
+];
 export const lockExecutedSlotNextTurn: CardScript = {
   id: "std.lock-executed-slot-next-turn",
   effectExecute({ s, seat, ops, result }) {

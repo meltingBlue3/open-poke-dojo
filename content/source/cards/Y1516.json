@@ -1,0 +1,142 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1516",
+      "printId": 18745,
+      "setCode": "CSV9C",
+      "collectorNumber": "175/208",
+      "slotText": {
+        "E0275": "这个招式，在后攻玩家的最初回合无法使用。造成自己备战宝可梦数量×30伤害。",
+        "E0347": "在下一个对手的回合，这只宝可梦不会受到【基础】宝可梦（除【无】宝可梦外）的招式的伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1516",
+      "printId": 18802,
+      "setCode": "CSV9C",
+      "collectorNumber": "232/208",
+      "slotText": {
+        "E0275": "这个招式，在后攻玩家的最初回合无法使用。造成自己备战宝可梦数量×30伤害。",
+        "E0347": "在下一个对手的回合，这只宝可梦不会受到【基础】宝可梦（除【无】宝可梦外）的招式的伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1516",
+      "printId": 18821,
+      "setCode": "CSV9C",
+      "collectorNumber": "251/208",
+      "slotText": {
+        "E0275": "这个招式，在后攻玩家的最初回合无法使用。造成自己备战宝可梦数量×30伤害。",
+        "E0347": "在下一个对手的回合，这只宝可梦不会受到【基础】宝可梦（除【无】宝可梦外）的招式的伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1516",
+      "printId": 18832,
+      "setCode": "CSV9C",
+      "collectorNumber": "262/208",
+      "slotText": {
+        "E0275": "这个招式，在后攻玩家的最初回合无法使用。造成自己备战宝可梦数量×30伤害。",
+        "E0347": "在下一个对手的回合，这只宝可梦不会受到【基础】宝可梦（除【无】宝可梦外）的招式的伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1516",
+      "printId": 19493,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "156/208",
+      "slotText": {
+        "E0275": "这个招式，在后攻玩家的最初回合无法使用。造成自己备战宝可梦数量×30伤害。",
+        "E0347": "在下一个对手的回合，这只宝可梦不会受到【基础】宝可梦（除【无】宝可梦外）的招式的伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1516",
+      "printId": 19585,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "248/208",
+      "slotText": {
+        "E0275": "这个招式，在后攻玩家的最初回合无法使用。造成自己备战宝可梦数量×30伤害。",
+        "E0347": "在下一个对手的回合，这只宝可梦不会受到【基础】宝可梦（除【无】宝可梦外）的招式的伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1516",
+      "printId": 19596,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "259/208",
+      "slotText": {
+        "E0275": "这个招式，在后攻玩家的最初回合无法使用。造成自己备战宝可梦数量×30伤害。",
+        "E0347": "在下一个对手的回合，这只宝可梦不会受到【基础】宝可梦（除【无】宝可梦外）的招式的伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1516",
+        "definitionId": "Y1516.v1",
+        "name": "太乐巴戈斯ex",
+        "category": "pokemon",
+        "hp": 230,
+        "attribute": 11,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": ["ex", "tera"],
+        "prizes": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0275",
+            "name": "同盟打击",
+            "cost": [11, 11],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 30,
+              "expr": { "kind": "bench_count", "scope": "own" }
+            },
+            "script": "std.block-second-opening"
+          },
+          {
+            "id": "E0347",
+            "name": "皇冠蛋白石",
+            "cost": [1, 3, 4],
+            "damage": 180,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "prevent_attack_damage",
+                  "scope": "entity",
+                  "value": 1,
+                  "duration": "until_end_of_opponent_next_turn",
+                  "filter": {
+                    "attackerPredicate": {
+                      "kind": "all",
+                      "predicates": [
+                        { "kind": "basic", "value": true },
+                        { "kind": "not", "predicate": { "kind": "attribute", "value": 11 } }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

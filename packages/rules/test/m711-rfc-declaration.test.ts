@@ -4,6 +4,7 @@ import { basic } from "./duel.js";
 import { check, dummy, hit, host, pass, play, testGame } from "./m71-fixture.js";
 import { item } from "./m710-fixture.js";
 
+// Synthetic controls without live A1/entry hooks. See m714-combat and m714-entry for real prints.
 const twinBlade = basic("piercing multi-target probe", {
   attacks: [
     {

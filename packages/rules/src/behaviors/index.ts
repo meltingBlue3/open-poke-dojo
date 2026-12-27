@@ -1,4 +1,6 @@
-import { lockExecutedSlotNextTurn } from "./attack-restriction.js";
+import { boardEntryScripts } from "./board-entry-triggers.js";
+import { energyReturnScripts } from "./energy-return.js";
+import { declarationScripts, lockExecutedSlotNextTurn } from "./attack-restriction.js";
 import { twoHeadsBonusCount } from "./coin-damage.js";
 import { deckTopSelectionScripts } from "./deck-top-selection.js";
 import { benchProtectionScripts } from "./combat-bench-protection.js";
@@ -66,6 +68,9 @@ export const historicalScripts = Object.freeze([
 ]);
 const RULE_SCRIPTS: readonly CardScript[] = [
   ...historicalScripts,
+  ...boardEntryScripts,
+  ...energyReturnScripts,
+  ...declarationScripts,
   lockExecutedSlotNextTurn,
   twoHeadsBonusCount,
   ...deckTopSelectionScripts,

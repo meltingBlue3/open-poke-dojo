@@ -201,6 +201,7 @@ test("Burning Darkness counts an actual prize already taken rather than remainin
   expect(g.s.players.B.active!.damageCounters).toBe(21);
 });
 
+// The admitted direct return path is covered by m714-energy.test.ts.
 test("Screw Shoot RFC: discard then recover still schedules a false reattachment response", () => {
   expectTypeOf<Parameters<RuleOps["board"]["detach"]>[2]>().toEqualTypeOf<
     "discard" | "lost_zone" | "hand" | "deck_shuffle" | undefined

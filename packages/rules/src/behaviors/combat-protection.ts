@@ -45,6 +45,18 @@ function retaliationCondition(kind: "burn" | "poison"): CardScript {
 }
 
 export const passiveProtectionScripts: readonly CardScript[] = [
+  {
+    id: "std.pierce-opposing-active",
+    onQueryDamagePierce: ({ host, user, bench }) => host === user && !bench,
+  },
+  {
+    id: "std.block-basic-ex",
+    onQueryDamage({ s, seat, host, user, defender, step }) {
+      if (step !== "D6" || host !== defender || s.current === seat) return;
+      const attacker = pokemon(s, user);
+      if (attacker.basic && attacker.ruleTags?.includes("ex")) return { prevent: true };
+    },
+  },
   preventExV,
   retaliationCondition("burn"),
   retaliationCondition("poison"),

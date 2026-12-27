@@ -1,0 +1,82 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0929.11842",
+      "printId": 11842,
+      "setCode": "CSV1C",
+      "collectorNumber": "015/127",
+      "slotText": {
+        "E0480": "在下一个对手的回合，受到这个招式影响的宝可梦在使用招式时，对手将抛掷1次硬币。如果为反面则那个招式失败。"
+      }
+    },
+    {
+      "gameplayId": "P0929.11842",
+      "printId": 11956,
+      "setCode": "CSV1C",
+      "collectorNumber": "129/127",
+      "slotText": {
+        "E0480": "在下一个对手的回合，受到这个招式影响的宝可梦在使用招式时，对手将抛掷1次硬币。如果为反面则那个招式失败。"
+      }
+    },
+    {
+      "gameplayId": "P0929.11842",
+      "printId": 15998,
+      "setCode": "CSVL2C",
+      "collectorNumber": "005/052",
+      "slotText": {
+        "E0480": "在下一个对手的回合，受到这个招式影响的宝可梦在使用招式时，对手将抛掷1次硬币。如果为反面则那个招式失败。"
+      }
+    },
+    {
+      "gameplayId": "P0929.11842",
+      "printId": 16049,
+      "setCode": "CSVL2C",
+      "collectorNumber": "056/052",
+      "slotText": {
+        "E0480": "在下一个对手的回合，受到这个招式影响的宝可梦在使用招式时，对手将抛掷1次硬币。如果为反面则那个招式失败。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0929.11842",
+        "definitionId": "P0929.11842.v1",
+        "name": "奥利纽",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1371", "name": "巴掌", "cost": [11], "damage": 20 },
+          {
+            "id": "E0480",
+            "name": "泼油",
+            "cost": [1, 11],
+            "damage": 40,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "attack_coin_flip",
+                  "scope": "entity",
+                  "value": 1,
+                  "duration": "until_end_of_opponent_next_turn"
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "迷你芙"
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P769.17294",
+      "printId": 17294,
+      "setCode": "PROMOSVEVENT02",
+      "collectorNumber": "188/SV-P",
+      "slotText": {
+        "E2287": "在下一个对手的回合，受到这个招式影响的宝可梦在使用招式时，对手将抛掷1次硬币。如果为反面则那个招式失败。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P769.17294",
+        "definitionId": "P769.17294.v1",
+        "name": "沙丘娃",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 5,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2287",
+            "name": "泼沙",
+            "cost": [5],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "attack_coin_flip",
+                  "scope": "entity",
+                  "value": 1,
+                  "duration": "until_end_of_opponent_next_turn"
+                }
+              }
+            ]
+          },
+          { "id": "D1739", "name": "幽魂射击", "cost": [5, 11, 11], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

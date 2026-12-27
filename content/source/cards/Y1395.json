@@ -1,0 +1,120 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1395",
+      "printId": 16277,
+      "setCode": "CSV7C",
+      "collectorNumber": "111/204",
+      "slotText": {
+        "E0405": "给对手的2只宝可梦，各造成50伤害。这个招式的伤害，不计算弱点、抗性，以及受到伤害的宝可梦身上所附加的效果。",
+        "F0155": "只要这只宝可梦在场上，自己的「未来」宝可梦（除「铁头壳【ex】」外）所使用的招式，给对手战斗宝可梦造成的伤害「+20」。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1395",
+      "printId": 16388,
+      "setCode": "CSV7C",
+      "collectorNumber": "222/204",
+      "slotText": {
+        "E0405": "给对手的2只宝可梦，各造成50伤害。这个招式的伤害，不计算弱点、抗性，以及受到伤害的宝可梦身上所附加的效果。",
+        "F0155": "只要这只宝可梦在场上，自己的「未来」宝可梦（除「铁头壳【ex】」外）所使用的招式，给对手战斗宝可梦造成的伤害「+20」。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1395",
+      "printId": 16407,
+      "setCode": "CSV7C",
+      "collectorNumber": "241/204",
+      "slotText": {
+        "E0405": "给对手的2只宝可梦，各造成50伤害。这个招式的伤害，不计算弱点、抗性，以及受到伤害的宝可梦身上所附加的效果。",
+        "F0155": "只要这只宝可梦在场上，自己的「未来」宝可梦（除「铁头壳【ex】」外）所使用的招式，给对手战斗宝可梦造成的伤害「+20」。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1395",
+      "printId": 16420,
+      "setCode": "CSV7C",
+      "collectorNumber": "254/204",
+      "slotText": {
+        "E0405": "给对手的2只宝可梦，各造成50伤害。这个招式的伤害，不计算弱点、抗性，以及受到伤害的宝可梦身上所附加的效果。",
+        "F0155": "只要这只宝可梦在场上，自己的「未来」宝可梦（除「铁头壳【ex】」外）所使用的招式，给对手战斗宝可梦造成的伤害「+20」。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1395",
+      "printId": 19422,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "085/208",
+      "slotText": {
+        "E0405": "给对手的2只宝可梦，各造成50伤害。这个招式的伤害，不计算弱点、抗性，以及受到伤害的宝可梦身上所附加的效果。",
+        "F0155": "只要这只宝可梦在场上，自己的「未来」宝可梦（除「铁头壳【ex】」外）所使用的招式，给对手战斗宝可梦造成的伤害「+20」。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1395",
+      "printId": 19573,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "236/208",
+      "slotText": {
+        "E0405": "给对手的2只宝可梦，各造成50伤害。这个招式的伤害，不计算弱点、抗性，以及受到伤害的宝可梦身上所附加的效果。",
+        "F0155": "只要这只宝可梦在场上，自己的「未来」宝可梦（除「铁头壳【ex】」外）所使用的招式，给对手战斗宝可梦造成的伤害「+20」。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1395",
+        "definitionId": "Y1395.v1",
+        "name": "铁头壳ex",
+        "category": "pokemon",
+        "hp": 220,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": ["ex", "future"],
+        "prizes": 2,
+        "abilities": [
+          {
+            "id": "F0155",
+            "name": "蔚蓝指令",
+            "staticModifiers": [
+              {
+                "kind": "damage_out",
+                "amount": 20,
+                "scope": "own_board",
+                "attacker": {
+                  "kind": "all",
+                  "predicates": [
+                    { "kind": "hasTrait", "value": "future" },
+                    { "kind": "not", "predicate": { "kind": "name", "value": "铁头壳ex" } }
+                  ]
+                },
+                "opponentActiveOnly": true
+              }
+            ]
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0405",
+            "name": "双刃",
+            "cost": [5, 11, 11],
+            "damage": 50,
+            "targets": { "zone": "any_opponent", "count": 2 },
+            "ignore": { "weakness": true, "resistance": true, "defenderEffects": true }
+          }
+        ]
+      }
+    }
+  ]
+}

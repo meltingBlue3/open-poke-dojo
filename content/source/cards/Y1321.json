@@ -1,0 +1,45 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1321",
+      "printId": 14359,
+      "setCode": "CSV4C",
+      "collectorNumber": "120/129",
+      "text": "身上放有这张卡牌的宝可梦，可以使用这张卡牌上的招式。[需要满足使用招式所需能量。]\n放于宝可梦身上的这张卡牌，将在自己的回合结束时被放于弃牌区。|●●●   暗中奇袭|给身上放置有伤害指示物的1只对手的宝可梦，造成100伤害。[备战宝可梦不计算弱点、抗性。]|在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。"
+    },
+    {
+      "gameplayId": "Y1321",
+      "printId": 18180,
+      "setCode": "CSVH4aC",
+      "collectorNumber": "017/023",
+      "text": "身上放有这张卡牌的宝可梦，可以使用这张卡牌上的招式。[需要满足使用招式所需能量。]\n放于宝可梦身上的这张卡牌，将在自己的回合结束时被放于弃牌区。|●●● 暗中奇袭|给身上放置有伤害指示物的1只对手的宝可梦，造成100伤害。[备战宝可梦不计算弱点、抗性。]|在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1321",
+        "definitionId": "Y1321.v1",
+        "name": "招式学习器 暗中奇袭",
+        "category": "trainer",
+        "subtype": "pokemon_tool",
+        "requires": "none",
+        "effect": [],
+        "script": "tool.expire",
+        "grantedAttacks": [
+          {
+            "id": "Y1321.attack",
+            "name": "暗中奇袭",
+            "cost": [11, 11, 11],
+            "damage": 100,
+            "targets": {
+              "zone": "any_opponent",
+              "count": 1,
+              "predicate": { "kind": "hasDamageCounters", "value": true }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

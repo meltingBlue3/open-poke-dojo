@@ -1,0 +1,60 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P1011.18582",
+      "printId": 18582,
+      "setCode": "CSV9C",
+      "collectorNumber": "012/208",
+      "slotText": { "E1152": "在下一个对手的回合，这只宝可梦不会受到【基础】宝可梦的招式的伤害。" }
+    },
+    {
+      "gameplayId": "P1011.18582",
+      "printId": 19191,
+      "setCode": "CSVNC",
+      "collectorNumber": "001/040",
+      "slotText": { "E1152": "在下一个对手的回合，这只宝可梦不会受到【基础】宝可梦的招式的伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P1011.18582",
+        "definitionId": "P1011.18582.v1",
+        "name": "裹蜜虫",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 1,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1152",
+            "name": "涂层攻击",
+            "cost": [1],
+            "damage": 20,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "prevent_attack_damage",
+                  "scope": "entity",
+                  "value": 1,
+                  "duration": "until_end_of_opponent_next_turn",
+                  "filter": { "attackerPredicate": { "kind": "basic", "value": true } }
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "啃果虫"
+      }
+    }
+  ]
+}

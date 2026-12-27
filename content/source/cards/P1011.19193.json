@@ -1,0 +1,55 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P1011.19193",
+      "printId": 19193,
+      "setCode": "CSVNC",
+      "collectorNumber": "003/040",
+      "slotText": { "E0771": "选择这只宝可梦身上附着的1个能量，放回手牌。" }
+    },
+    {
+      "gameplayId": "P1011.19193",
+      "printId": 19964,
+      "setCode": "CSV10C",
+      "collectorNumber": "013/222",
+      "slotText": { "E0771": "选择这只宝可梦身上附着的1个能量，放回手牌。" }
+    },
+    {
+      "gameplayId": "P1011.19193",
+      "printId": 21859,
+      "setCode": "MISSION10",
+      "collectorNumber": "370/SV-P",
+      "slotText": { "E0771": "选择这只宝可梦身上附着的1个能量，放回手牌。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P1011.19193",
+        "definitionId": "P1011.19193.v1",
+        "name": "裹蜜虫",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 1,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0771",
+            "name": "能量环",
+            "cost": [1],
+            "damage": 50,
+            "a5Effect": [{ "kind": "behavior", "id": "std.return-one-energy" }]
+          }
+        ],
+        "evolvesFrom": "啃果虫"
+      }
+    }
+  ]
+}
