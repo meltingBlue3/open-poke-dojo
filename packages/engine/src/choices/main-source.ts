@@ -2,7 +2,8 @@ import { readView } from "../behaviors/view.js";
 import { isHandCost } from "../domain/costs.js";
 import type { CardInstanceId } from "../domain/identity.js";
 import type { ResolutionFrame } from "../resolution/frame.js";
-import type { Position } from "../state/model.js";
+import { canonical, type Position } from "../state/model.js";
+import { scriptId, scriptParams } from "../domain/content.js";
 import { definition } from "../state/board.js";
 
 /** Scripted discard actions keep the public source in place until payment commits. */
@@ -15,13 +16,18 @@ export function isPendingMainSource(s: Position, f: ResolutionFrame, card: CardI
   )
     return false;
   const node = f.nodes[0];
-  if (node?.kind !== "behavior" || node.id !== definition(s, card).script || node.params)
+  const ref = definition(s, card).script;
+  if (
+    node?.kind !== "behavior" ||
+    node.id !== scriptId(ref) ||
+    canonical(node.params) !== canonical(scriptParams(ref))
+  )
     return false;
   const script = s.behaviors?.get(node.id);
   return (
     !!script?.passiveZones?.includes("discard") &&
     !!script.legalMainActions &&
     !!script.effectExecute &&
-    !!script.canExecuteEffect?.(readView(s), f.controller, card)
+    !!script.canExecuteEffect?.(readView(s), f.controller, card, readView(node.params))
   );
 }

@@ -34,7 +34,14 @@ test("M4.1 ships all three exact SQLite prints in a separate, deterministic prac
     [pikarom, "皮卡丘&捷克罗姆GX", "CSM2aC", "054/150"],
   ] as const) {
     expect(profile.catalog[id]).toMatchObject({ name, setCode: product, collectorNumber: number });
-    expect(packageM41.profiles.standard!.content.prints[id]).toBeUndefined();
+    const standard = packageM41.profiles.standard!.content;
+    if (id === hollow) {
+      // M7.15.2 admits the H-mark primary print to Standard alongside the M4 practice profile.
+      expect(standard.prints[id]).toMatchObject({ printId: hollow, gameplayId: "Y1547" });
+      expect(standard.definitions.Y1547).toEqual(profile.content.definitions.Y1547);
+    } else {
+      expect(standard.prints[id]).toBeUndefined();
+    }
   }
   expect(findScriptResolutionErrors(profile.content, undefined, DEFAULT_RULE_SCRIPTS)).toEqual([]);
   expect(auditContentBundle(profile.content, profile.catalog, [], profile.rules)).toEqual({

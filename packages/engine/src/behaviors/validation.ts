@@ -1,7 +1,10 @@
-import type {
-  AbilitySlotDefinition,
-  CardDefinition,
-  MatchContentBundle,
+import {
+  scriptId,
+  scriptParams,
+  type ScriptRef,
+  type AbilitySlotDefinition,
+  type CardDefinition,
+  type MatchContentBundle,
 } from "../domain/content.js";
 import { readView } from "./view.js";
 import type { ScriptParams, CardScriptSet } from "./types.js";
@@ -14,11 +17,20 @@ export interface ScriptRequirement {
 
 /** Traverse the whole effect subtree (including all current and future nested effect lists).
  * Other effect data, such as predicates and expressions, contains no behavior nodes. */
-function visitEffects(value: unknown, requireEffect: (id: string, params?: ScriptParams) => void) {
+function visitEffects(value: unknown, visit: (ref: ScriptRef) => void) {
   if (!value || typeof value !== "object") return;
   if ("kind" in value && value.kind === "behavior" && "id" in value && typeof value.id === "string")
-    requireEffect(value.id, "params" in value ? (value.params as ScriptParams) : undefined);
-  for (const child of Object.values(value)) visitEffects(child, requireEffect);
+    return visit(value as { id: string; params?: ScriptParams });
+  for (const child of Object.values(value)) visitEffects(child, visit);
+}
+
+export function isSelfKnockoutAbility(slot: AbilitySlotDefinition, scripts = EMPTY_SCRIPT_SET) {
+  const selfKO = (ref: ScriptRef) => scripts.get(scriptId(ref))?.tactic === "self_knockout";
+  let found = !!slot.script && selfKO(slot.script);
+  visitEffects(slot.activation?.effect, (ref) => {
+    found ||= selfKO(ref);
+  });
+  return found;
 }
 
 export function collectDefinitionScripts(
@@ -30,15 +42,22 @@ export function collectDefinitionScripts(
 } {
   const requirements = new Map<string, boolean>();
   const errors: string[] = [];
-  const add = (id: string, execute = false) =>
+  function add(ref: ScriptRef, usage: "effect" | "card" | "slot" = "slot") {
+    const id = scriptId(ref),
+      params = scriptParams(ref);
+    const script = scripts?.get(id);
+    const execute =
+      usage === "effect" ||
+      !!(usage === "card" && (script?.onHostKnockout || script?.onHostTurnEnd));
     requirements.set(id, execute || requirements.get(id) === true);
-  const effects = (nodes: unknown) =>
-    visitEffects(nodes, (id, params) => {
-      add(id, true);
-      const check = scripts?.get(id)?.validateParams;
-      if (check && !check(readView(params)))
-        errors.push("invalid script parameters: " + id + " (definition " + def.definitionId + ")");
-    });
+    if (
+      (usage === "effect" || params !== undefined) &&
+      script?.validateParams &&
+      !script.validateParams(readView(params))
+    )
+      errors.push("invalid script parameters: " + id + " (definition " + def.definitionId + ")");
+  }
+  const effects = (nodes: unknown) => visitEffects(nodes, (ref) => add(ref, "effect"));
 
   function ability(slot: AbilitySlotDefinition) {
     if (slot.script !== undefined) add(slot.script);
@@ -48,10 +67,7 @@ export function collectDefinitionScripts(
   }
 
   function scan(card: CardDefinition) {
-    if (card.script !== undefined) {
-      const b = scripts?.get(card.script);
-      add(card.script, !!(b?.onHostKnockout || b?.onHostTurnEnd));
-    }
+    if (card.script !== undefined) add(card.script, "card");
     if (card.grant) ability(card.grant);
     effects(card.onActiveAttackDamage);
     effects(card.energyProfile?.onHandAttach?.effect);
@@ -62,7 +78,7 @@ export function collectDefinitionScripts(
       ...(card.grantedAttacks ?? []),
     ];
     for (const attack of attacks) {
-      if (attack.script) add(attack.script);
+      if (attack.script !== undefined) add(attack.script);
       effects(attack.preDamageEffect);
       effects(attack.a5Effect);
       effects(attack.extraEnergyEffect?.effect);

@@ -1,7 +1,7 @@
 ---
 owner: engine
 status: design-baseline-v1.2
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 ---
 
 # 对战规则引擎设计说明（v1.2）
@@ -106,7 +106,7 @@ flowchart LR
 ### 3.3 跨步骤保留的规则事实
 
 - `progress.strike` 记录本次招式、致命命中与反击指示物。`pendingPrizes` 记录每次领取的依据，`isBonus` 区分追加奖赏。规则只读取仍有作用的事实。
-- `transitionSeq` 给战斗场生效顺序编号。原地进化会刷新生效顺序，只有撤退、换位和补位才写入场上对象的 `movedToActiveTurn`。本回合移到战斗场后再进化，原移动记录继续有效。
+- 全局 `transitionSeq` 给战斗场生效顺序 `progress.activeSince` 编号。涉及备战压制时另存[形态生效序](#m716)。原地进化会刷新生效顺序，只有撤退、换位和补位才写入场上对象的 `movedToActiveTurn`。本回合移到战斗场后再进化，原移动记录继续有效。
 - 进入 T0 时，把刚结束回合的操作者、回合号及击昏记录移入 `previousTurn`。记录保留被击昏方、最上层卡与是否源于招式伤害。[回合结束 Z](../specs/battle-rules/06-battle-timing.md) 的延迟击昏和临时 HP 加成到期导致的击昏都归入该回合，均不算招式伤害击昏。先完成取奖、补位和胜负确认，未终局才进入宝可梦检查 C。C 期间的击昏不计入任一回合。审计按窗口序列独立核对击昏时点和回合摘要。额外回合仍核对上一回合操作者。
 - `stats` 在击昏与进化实际发生时计数，覆盖从牌库直接进化。随机请求记入当步增量。随机游标区分请求次数与消耗的原始字数，另保存四个 32 位生成器状态字，支持拒绝采样后继续取值。
 
@@ -128,7 +128,7 @@ flowchart TB
     A1 --> A2["A2 外部检定与混乱检查"]
     A2 --> A3["A3 明示伤害前效果"]
     A3 --> A4["A4 伤害计算（D1–D6，含先换位再定伤）"]
-    A4 --> A5["A5 除伤害外的其他效果"]
+    A4 --> A5["A5 招式效果与按条件追加的招式伤害"]
     A5 --> A6["A6 受到招式伤害时响应"]
     A6 --> A7["A7 昏厥确认 K → 奖赏 H → 补位 → 胜负 V"]
     A7 -->|"同回合续击有效（G01）"| A1
@@ -144,7 +144,7 @@ flowchart TB
 - **D1–D6 伤害流水线**：按官方指南依次处理基础伤害（D1，若为「强行拖出」类先互换再伤害招式则在此前取得实际换入者）→ 攻击方修正（D2）→ 弱点（D3）→ 抗性（D4）→ 防御方修正（D5）→ 伤害防止与最终落地（D6），每次均输出可追溯的计算明细。
 - **伤害 vs 伤害指示物**：造成招式伤害与放置/移动/移除伤害指示物走独立路径（如「飞来横祸」同招包含 90 伤害与 2 个备战指示物），避免指示物误触发弱点、抗性或防伤保护。
 - **批量伤害冻结**：同时作用于多目标的招式共用批次起点依据并统一落地，防止按遍历顺序提前击倒某一目标导致其持续效果消失而扭曲同批其他目标计算。
-- **HP 归零不立即离场**：A4 造成致命伤害后，仍须完整走完 A5 非伤害效果与 A6 受伤响应，进入 A7 的昏厥检查 `K` 才确认生还（如结实/幸存锻炼器留 10 HP）或离场发奖。
+- **HP 归零不立即离场**。A4 或 A5 的致命招式伤害先记录命中。走完剩余招式效果与 A6 受伤响应后，进入 A7 的昏厥检查 `K` 才确认生还（如结实/幸存锻炼器留 10 HP）或离场发奖。
 - **16 种普通胜负组合**：核对官方指南原始胜负表，区分“谁先补位”与“谁获胜”，完整实现 16 格组合（继续 1、A 胜 5、B 胜 5、平局 5），严禁按玩家遍历顺序误判。
 - **GX 招式与借用**：每个玩家全局独立记账；借用 GX 招式与使用原有 GX 招式共享一次额度。完美特性只枚举己方备战区及弃牌区历史 GX/EX 原生招式（不包含现代小写 ex、装备授予的招式），按实际使用者的属性、附着能量和合法性计算。附加能量条件联合匹配基本费用和追加费用，不允许同一有效能量单位重复支付。迟延昏厥在指定玩家回合结束结算，先于宝可梦检查，换下战斗场或进化清除其招式效果。
 - **招式失败语义区分**：外部检定（如烟幕）或混乱导致的失败**不视为使用过招式**；招式自身说明导致的失败**视为已使用**（影响 GX / VSTAR 共享额度）。
@@ -174,7 +174,7 @@ L0 使用[六组领域服务](../../packages/engine/src/effects/operations.ts)�
 
 全部卡牌专项 L5 脚本（含 5 个历史兼容脚本）统一放在 `packages/rules/src/behaviors/`，`packages/engine` 不保留任何内置具体卡牌实现或模块级可变注册表。宿主用 `createRulesScriptSet` 创建不可变 [`CardScriptSet`](../../packages/engine/src/behaviors/types.ts)，开局时显式传入，之后每步通过 `EngineContext` 取用；同一进程内的房间可以使用不同集合。脚本按 `priority`（默认 0，越小越先）与 ID 字典序调度，顺序与构造集合时的输入次序无关。执行代码不写入快照，回放与恢复必须提供匹配的脚本集。
 
-卡牌定义、特性槽与招式槽通过 `script` 字段只保存字符串标识，也可在效果序列中嵌入 `{ kind: "behavior", id, params? }`。[`CardScript`](../../packages/engine/src/behaviors/hooks.ts) 提供覆盖宝可梦特性、招式、道具、特殊能量与竞技场的三相钩子：只读查询（`onQuerySuppression`、`onQueryMaxHp`、`onQueryRetreatCost`、`onQueryAttackCost`、`onQueryWeakness`、`onQueryDamage`、`onQueryExtraPrizes`、`onQueryProvidedEnergy`、`onQueryActionLock`）、状态替代（`wouldMoveZone`、`wouldSurviveLethalHit`、`wouldKnockOut`、`wouldFlipCoin`、`wouldEnterStadium`）与事后触发（`didAttachFromHand`、`didEvolve`、`didEnterPlay`、`didTakeAttackDamage`、`didDetach`、`didKnockOut`），并支持通过通用 `{ kind: "card_action" }` 暴露场上或弃牌区主动动作。选择交互统一使用强类型 [`PromptBuilder`](../../packages/engine/src/behaviors/prompt.ts) 与引擎内建 `RefCodec` 编解码临时引用；写入仅限当次同步调用内有效的 [`RuleOps`](../../packages/engine/src/behaviors/ops.ts)（`zones`、`board`、`modifiers`、`flow`），调用返回后立即失效。跨步进度必须由 `ops.flow.setStepState` 写入纯 JSON 并实现 `effectValidateStepState`；双边开局准入和全包内容审计均预先校验脚本引用与参数合法性。
+卡牌定义、特性槽与招式槽通过 `script` 字段保存 [ScriptRef](#m716)。效果序列使用 `{ kind: "behavior", id, params? }`。[`CardScript`](../../packages/engine/src/behaviors/hooks.ts) 覆盖宝可梦特性、招式、道具、特殊能量与竞技场。三相钩子包括只读查询（`onQuerySuppression`、`onQueryMaxHp`、`onQueryRetreatCost`、`onQueryAttackCost`、`onQueryWeakness`、`onQueryDamage`、`onQueryExtraPrizes`、`onQueryProvidedEnergy`、`onQueryActionLock`）、状态替代（`wouldMoveZone`、`wouldSurviveLethalHit`、`wouldKnockOut`、`wouldFlipCoin`、`wouldEnterStadium`）与事后触发（`didAttachFromHand`、`didEvolve`、`didEnterPlay`、`didTakeAttackDamage`、`didDetach`、`didKnockOut`），并支持通过通用 `{ kind: "card_action" }` 暴露场上或弃牌区主动动作。选择交互统一使用强类型 [`PromptBuilder`](../../packages/engine/src/behaviors/prompt.ts) 与引擎内建 `RefCodec` 编解码临时引用。写入仅限当次同步调用内有效的 [`RuleOps`](../../packages/engine/src/behaviors/ops.ts)（`zones`、`board`、`modifiers`、`flow`），调用返回后立即失效。跨步进度必须由 `ops.flow.setStepState` 写入纯 JSON 并实现 `effectValidateStepState`。双边开局准入和全包内容审计均预先校验脚本引用与参数合法性。
 
 持续规则的查询期派生统一通过 `StaticModifierSpec` 与 `CardPredicate` 表达，特性、有效道具、未封锁特殊能量与竞技场的静态规则在查询时收集，不写入结算快照。历史 V2 包由[加载边界](../reference/content-package-format.md)归一化为 V3 结构后按相同语义执行。
 
@@ -211,7 +211,19 @@ M7.7 使用已有的修正、谓词和行为节点。下表列出共性规则及
 - **目标与状态**：`targets.predicate` 在生成候选时读取各目标的当前形态和实体，而非在结算后把非法目标的伤害改成零；没有匹配时不产生空选择。`hasEnergy` 判断当前附着用途是否是基本或特殊能量，不把道具当能量，也不按印刷类别排除充当能量的卡。与 `immune_conditions` 和 `cureExisting` 结合时，附能后及时治愈，失去最后一个能量后不再免疫。
 - **进入战斗场**：己方回合由备战换入、撤退换入或昏厥补位时记录 `didMoveToActive`；在当前效果完整结束后才开放反应。对手回合、宝可梦检查期间与初始布场不触发。可选反应与已使用的实体回合额度随快照恢复，不能靠重复进出战斗场重置额度。
 
-以上是引擎能力，不代表相应正式卡牌已准入。A5 依赖实际付费或昏厥成功才发生的招式伤害，不能用无条件反冲或放置指示物代替。
+<a id="m716"></a>
+
+#### 槽位参数、条件招式伤害与备战压制（M7.16）
+
+以下能力通过合成对局验证。本次保持既有 34 种效果节点、20 个招式槽字段与正式脚本 ID 集合不变，相关正式卡牌仍须单独准入。
+
+- **槽位参数**。卡牌定义、特性槽、招式槽共用 [`ScriptRef`](../../packages/engine/src/domain/content.ts)，支持字符串 ID 和 `{ id, params? }`。通过 `scriptId`、`scriptParams` 读取。编包按[内容包格式](../reference/content-package-format.md)限制参数。开局与审计[逐处校验](../../packages/engine/src/behaviors/validation.ts)带参引用，即使两处使用同一个 ID 也分别调用已注册的 `validateParams`。参数随开局冻结，钩子通过 `readView` 取得只读参数。A6 响应按来源卡、脚本 ID 和参数区分。公开动作只携带原有来源引用与目标，无法唯一判定参数绑定时保留上次提交并报告待裁定。
+- **条件伤害**。A4 在写入前规划整批受击者。A5 仅在存在当前招式 `progress.strike` 时允许调用 `RuleOps.board.dealAttackDamage(target, amount)`。脚本先检查直接昏厥或实际付款结果，再传入正整十数。原攻击者已离场或换到备战时返回 0。其余情况按当时局面复用 [D1–D6 计算](../../packages/engine/src/damage/scripts.ts)与 [`combatOps.damage`](../../packages/engine/src/effects/l0/combat.ts)，返回实际 D6。反冲适用自身减伤与防伤，跳过对手弱抗和追加奖赏。备战伤害跳过弱抗，按受击者检查太晶、备战防伤、临时防伤与显式穿透。实际命中沿用致命记录、对手受击者、A6 响应、反击指示物和奖赏依据。
+- **弃竞技场**。`RuleOps.board.discardStadium()` 在没有竞技场时返回 `false`。有竞技场时经 [L0 场上移除](../../packages/engine/src/effects/l0/board.ts)按所有者弃置并处理移动替代与修正器，返回 `true`。在 `preDamageEffect` 把结果写为 0 或 1，`preDamageCount` 即可按实际结果增加本次伤害。
+- **全场特性压制**。[压制查询](../../packages/engine/src/modifiers/abilities.ts)收集双方战斗位原生槽，备战位仅纳入脚本显式声明 `benchSuppression: true` 的原生槽。来源被竞技场、修正器或其他有效特性封锁时立即失效。双方都在战斗场时，互相压制仍由 `activeSince` 较早者优先。涉及备战时比较场上对象的 `transitionSeq`，较小者优先，同值按座位顺序。仅当开局牌表含此能力时启用 `progress.formSeq`，入场、进化和退化时递增并写入该对象，换位不刷新。普通旧局保持原有快照形状。
+- **令自身昏厥的特性**。在 `onQuerySuppression` 中用 `isSelfKnockoutAbility(slot, s.behaviors)` 检查槽位脚本和嵌套发动效果引用的 `tactic: "self_knockout"`。这涵盖 `knockout.source`，不包含昏厥后放置指示物或承受致命伤害后留场的特性。
+
+服务端冷启动的 `recoverAllActive` 先只读检查版本清单，跳过跨版本不兼容的活跃对局。单局恢复仍执行完整校验，详见[断线重连与服务重启](architecture.md#52-断线重连与服务重启)。合成矩阵与 PostgreSQL 验收范围见 [M7.16 验证记录](testing-and-verification.md#m716)。
 
 ### 5.2 四次独立判断与卡文细微语义
 

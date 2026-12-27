@@ -1,5 +1,5 @@
 import type { InvariantCheck } from "../state/evidence.js";
-import { other } from "../domain/content.js";
+import { other, scriptId } from "../domain/content.js";
 import { board, definition, remainingHP } from "../state/queries.js";
 import { canonical, type MatchState, type Position } from "../state/model.js";
 import { damageTargets, copyableAttacks, executingAttack, moves } from "../modifiers/rules.js";
@@ -82,7 +82,8 @@ function checkHits(s: Position, check: InvariantCheck) {
             y.attachments.some(
               (a) =>
                 a.id === t.tool &&
-                s.behaviors?.get(definition(s, a.card).script ?? "")?.wouldSurviveLethalHit,
+                s.behaviors?.get(scriptId(definition(s, a.card).script) ?? "")
+                  ?.wouldSurviveLethalHit,
             ),
         )));
   check("I16", validHits, "lethal hit or survival disposal");
@@ -131,7 +132,7 @@ function checkDiscard(s: MatchState, check: InvariantCheck) {
     (d) =>
       ["A3", "A4", "A5"].includes(s.window) &&
       p.discard.includes(d.card) &&
-      !!s.behaviors?.get(definition(s, d.card).script ?? "")?.didDetach &&
+      !!s.behaviors?.get(scriptId(definition(s, d.card).script) ?? "")?.didDetach &&
       g.strike?.user === d.host &&
       s.events[d.event]?.type === "cardsDiscarded",
   );

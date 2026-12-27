@@ -4,7 +4,8 @@ import {
   boardCondition,
   cardPredicate,
   refine,
-  identifier,
+  scriptIdentifier,
+  scriptParams,
   name,
   count,
   natural,
@@ -34,12 +35,6 @@ import {
 } from "./schema-hand-effects.js";
 export { checkEffectWork } from "./schema-effect-work.js";
 
-const params = z
-  .custom<Record<string, unknown>>(
-    (p) =>
-      p !== null && typeof p === "object" && !Array.isArray(p) && Reflect.ownKeys(p).length <= 16,
-  )
-  .pipe(z.record(identifier, z.union([z.string().max(160), z.number().finite(), z.boolean()])));
 const node: z.ZodType<EffectNode> = z.lazy(() => validated) as unknown as z.ZodType<EffectNode>;
 const union = z.discriminatedUnion("kind", [
   ...handEffectSchemas,
@@ -238,8 +233,8 @@ const union = z.discriminatedUnion("kind", [
 
   z.strictObject({
     kind: z.literal("behavior"),
-    id: identifier.refine((id) => !id.startsWith("verify.")),
-    params: params.optional(),
+    id: scriptIdentifier,
+    params: scriptParams.optional(),
   }),
 ]);
 type Raw = z.output<typeof union>;

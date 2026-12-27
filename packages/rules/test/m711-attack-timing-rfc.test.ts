@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { queryEffectiveAbilities } from "@open-poke-dojo/engine";
+import { scriptId, queryEffectiveAbilities } from "@open-poke-dojo/engine";
 import { basic, slot } from "./duel.js";
 import { check, dummy, hit, testGame } from "./m71-fixture.js";
 import { rulesPosition } from "../src/index.js";
@@ -29,7 +29,7 @@ it("16240: unconditional ignore.defenderEffects still pierces when the source Ab
       ),
       hit("strike"),
     ],
-    { B: [rival], scripts: [{ id: ability.script! }] },
+    { B: [rival], scripts: [{ id: scriptId(ability.script)! }] },
   );
   expect(g.s.players.B.active!.damageCounters).toBe(12);
 });

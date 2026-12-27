@@ -1,7 +1,7 @@
 ---
 owner: qa-engine
 status: design-baseline
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 ---
 
 # 测试与验证体系说明
@@ -130,7 +130,7 @@ last_reviewed: 2026-12-27
 | 4 局并发开局     | 64.9 / 72.3 | 0        | 950 / 165 / 790        | 145      | 全 0                   | 97、98、98、98  | 13 / 158.6 / 20.6                 |
 | 重启续局与结算后 | 65.5 / 66.0 | 0        | 917 / 197 / 823        | 145      | 第二秒 4 / 0，其余全 0 | 98、98、99、97  | 14 / 169.9 / 20.3                 |
 
-各阶段服务 OOM 和水位触发计数均为 0，未观察到持续换页。这次只测了 4 局并发。**公测前待补防呆**：让 [recoverAllActive](../../apps/server/src/rooms/coordinator.ts) 在跨大版本时先检查兼容性，遇到不支持的版本保留旧局原状态，避免将版本不兼容写成快照损坏。**剩余待验收边界**：跨公网桌面与移动真机手工双人联机，覆盖 Safari、移动端浏览器、手势拖拽、切后台及断网重连。
+各阶段服务 OOM 和水位触发计数均为 0，未观察到持续换页。这次只测了 4 局并发。跨版本启动保护已通过 [M7.16 本地验证](#m716)。公网桌面与移动真机的双人联机仍待手测，覆盖 Safari、移动端浏览器、手势拖拽、切后台及断网重连。
 
 ## Stage 7.3 多赛制统一包与 CSV3C 历史环境
 
@@ -177,6 +177,14 @@ last_reviewed: 2026-12-27
 M7.1–M7.9 从三套大师战略预组扩展到[标准招式与进化链](../reference/std-attack-templates-m79.md)。[M7.10 训练家与能量](../reference/std-trainers-energy-m710.md)、[M7.11 核心 ex](../reference/std-ex-core-m711.md) 和 [M7.12 非 ex 模板](../reference/std-non-ex-templates-m712.md) 留下跨卡缺口，由 M7.13 独立处理引擎原语。[M7.14 旗舰回补](../reference/std-flagship-backfill-m714.md) 与 [M7.15 标准预组](../reference/std-presets-m715.md) 继续将制卡限制在内容、规则与文档层。模拟器策略独立验收，不参与资格编译。
 
 [关键轴场景](../../packages/rules/test/standard-axes.test.ts) 覆盖首个个人回合、共享限额、竞技场双方所有权与无场失败、同名增伤叠加、手牌附能和转附。逐步检查冷恢复、四视图与重演。M7.15 以相同引擎种子和随套牌换边的策略随机流跑完 78 组、156 局，全部自然终局、120 张实体守恒、零不变量违规、重演全部一致。具体卡表、终局分类、复跑入口与样本边界见 [M7.15 账本](../reference/std-presets-m715.md)。
+
+<a id="m716"></a>
+
+## M7.16 定向原语与跨版本启动验证
+
+[引擎原语](battle-engine.md#m716)以合成夹具验证。[Schema](../../packages/cards/test/m716-script-ref-schema.test.ts) 与[槽位脚本](../../packages/rules/test/m716-script-ref.test.ts)覆盖同 ID 多处绑定、参数拒绝、冻结、行为动作及 A6 反应排序。[招式伤害](../../packages/rules/test/m716-attack-damage-ops.test.ts)覆盖直接昏厥成功才反冲、可选弃竞技场、付费后备战命中与防伤。[压制场景](../../packages/rules/test/m716-bench-suppression.test.ts)覆盖双方来源、失效与恢复、互相压制和形态变更。[组合矩阵](../../packages/test-utils/test/dsl-m716-cases.ts)遍历空备战、太晶、普通与混合目标的 13 条路径，检查准入、可回答性、不变量、冷恢复后推进、重演与四视角投影。
+
+[临时 PostgreSQL 测试](../../tests/hot-snapshot.pg.ts)将一局活跃记录的状态 Schema 版本改为 4，同库保留另一局 v5。重启后核对旧行的 `xmin`、状态、写入租约、提交号、暂停原因及两份快照的二进制值，验证 v5 接管后可继续布阵。另测显式单局恢复仍会暂停不支持的快照。此测试覆盖启动跳过策略，不验证 v4 数据迁移。
 
 ## 1. 验证哲学：四维断言与四类预期
 

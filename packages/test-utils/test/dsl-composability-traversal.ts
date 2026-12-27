@@ -48,25 +48,21 @@ function proposedAnswers(p: PlayerPrompt): Decision[] {
       throw Error("Unexpected prompt " + p.kind);
   }
 }
-export function checkState(s: MatchState) {
-  expect(checkInvariants(s, DEFAULT_RULE_SCRIPTS)).toEqual([]);
-  const restored = restoreMatch(
-    JSON.parse(JSON.stringify(s)) as MatchState,
-    s.config,
-    DEFAULT_RULE_SCRIPTS,
-  );
+export function checkState(s: MatchState, scripts = DEFAULT_RULE_SCRIPTS) {
+  expect(checkInvariants(s, scripts)).toEqual([]);
+  const restored = restoreMatch(JSON.parse(JSON.stringify(s)) as MatchState, s.config, scripts);
   expect(restored.status).toBe("restored");
   if (restored.status !== "restored") throw Error("Invalid snapshot");
   // restoreMatch already verifies the entire prefix by replay; independently verify each terminal path.
   if (s.next.type === "action" || s.next.type === "ended")
-    expect(replayMatch(s.config, s.inputs, s, DEFAULT_RULE_SCRIPTS).status).toBe("verified");
+    expect(replayMatch(s.config, s.inputs, s, scripts).status).toBe("verified");
   for (const observer of [
     { role: "player", seat: "A" },
     { role: "player", seat: "B" },
     { role: "spectator" },
     { role: "public_replay" },
   ] as const) {
-    const v = readMatch(s, observer, DEFAULT_RULE_SCRIPTS);
+    const v = readMatch(s, observer, scripts);
     if (v.role === "verifier") throw Error("unexpected verifier");
     for (const seat of ["A", "B"] as const) {
       if (observer.role !== "player" || observer.seat !== seat)
@@ -86,9 +82,9 @@ export function checkState(s: MatchState) {
   }
   return restored.state;
 }
-export function drive(s: MatchState, depth = 0): number {
+export function drive(s: MatchState, scripts = DEFAULT_RULE_SCRIPTS, depth = 0): number {
   expect(depth).toBeLessThan(20);
-  const restored = checkState(s);
+  const restored = checkState(s, scripts);
   if (s.next.type === "action" || s.next.type === "ended") return 1;
   const input: AdvanceInput[] =
     s.next.type === "auto_continue"
@@ -103,7 +99,7 @@ export function drive(s: MatchState, depth = 0): number {
       : proposedAnswers(currentPrompt(s)).map((d) => command(s, currentPrompt(s).seat, d));
   let accepted = 0;
   for (const cmd of input) {
-    const result = advanceMatch(s, cmd, DEFAULT_RULE_SCRIPTS);
+    const result = advanceMatch(s, cmd, scripts);
     if (cmd.payload.type === "decision" && cmd.payload.decision.kind === "select_cards") {
       expect(result.status === "candidate").toBe(
         fitsCardSelection(currentPrompt(s), cmd.payload.decision.cards),
@@ -113,9 +109,9 @@ export function drive(s: MatchState, depth = 0): number {
       expect(result.status).toBe("rejected");
       continue;
     }
-    const replayed = advanceMatch(restored, cmd, DEFAULT_RULE_SCRIPTS);
+    const replayed = advanceMatch(restored, cmd, scripts);
     expect(replayed).toEqual(result);
-    accepted += drive(result.state, depth + 1);
+    accepted += drive(result.state, scripts, depth + 1);
   }
   expect(accepted).toBeGreaterThan(0);
   return accepted;

@@ -13,6 +13,10 @@ export function countersOn(tx: EngineTx, seat: SeatId, e: InPlayEntityRecord, co
   emit(tx, { type: "damageCountersPlaced", seat, target: e.id, count });
 }
 
+export function formOrder(s: Position) {
+  return s.progress.formSeq === undefined ? {} : { transitionSeq: ++s.progress.formSeq };
+}
+
 export function newEntity(
   s: Position,
   card: CardInstanceId,
@@ -30,6 +34,7 @@ export function newEntity(
     movedToActiveTurn: null,
     lastEvolvedTurn: null,
     formGeneration: 1,
+    ...formOrder(s),
   };
 }
 

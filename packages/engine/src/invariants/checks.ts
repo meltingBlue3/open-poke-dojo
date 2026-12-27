@@ -155,6 +155,16 @@ function checkHost(
   all: Set<string>,
 ) {
   const ids = [e.id, ...e.layers.map((l) => l.id), ...e.attachments.map((x) => x.id)];
+  const { formSeq } = s.progress;
+  check(
+    "I32",
+    formSeq === undefined
+      ? e.transitionSeq === undefined
+      : Number.isSafeInteger(e.transitionSeq) &&
+          e.transitionSeq! > 0 &&
+          e.transitionSeq! <= formSeq,
+    "form precedence",
+  );
   const validHost =
     e.formGeneration >= e.layers.length &&
     e.layers.length >= 1 &&

@@ -7,18 +7,31 @@ import {
   journal,
   checkAuditInvariants,
   type MatchHotState,
+  ENGINE_VERSION,
+  type MatchVersionManifest,
   other,
   type MatchState,
   type AdvanceInput,
   type MatchResult,
 } from "@open-poke-dojo/engine";
 import type { MatchRow, TerminalInput, matchRepository } from "@open-poke-dojo/database";
-import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
+import { DEFAULT_RULE_SCRIPTS, standardRuleset } from "@open-poke-dojo/rules";
 import { digest } from "../content.js";
 import { acting } from "./timers.js";
 import { sessionFrom, acceptDelta, acceptTerminal, commandEvidence } from "./engine-session.js";
 import { publicEvents, result } from "./summary.js";
 type Evidence = Awaited<ReturnType<ReturnType<typeof matchRepository>["getMatchReplay"]>>;
+
+// Startup eligibility only. verify still checks the full manifest against the sealed opening.
+export function isCompatibleVersionManifest(manifest: MatchVersionManifest): boolean {
+  return (
+    manifest?.stateSchemaVersion === "5" &&
+    manifest.engineVersion === ENGINE_VERSION &&
+    manifest.rulesetVersion === standardRuleset.version &&
+    manifest.protocolVersion === "1"
+  );
+}
+
 export function intent(input: AdvanceInput | TerminalInput) {
   return canonical(
     "expectedPromptGeneration" in input

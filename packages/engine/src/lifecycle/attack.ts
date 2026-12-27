@@ -6,7 +6,7 @@ import { evaluateValueExpr, needsOpponentHandInspection } from "../domain/expr.j
 import { executingAttack, copyableAttacks, Unresolved } from "../modifiers/rules.js";
 import { attacks, values } from "../modifiers/index.js";
 import { checkpoint } from "./turn.js";
-import { other, type AttackSlotDefinition } from "../domain/content.js";
+import { other, scriptParams, type AttackSlotDefinition } from "../domain/content.js";
 import type { InPlayEntityRecord } from "../state/model.js";
 import { top } from "../state/queries.js";
 import { resolve, finishAttack, hit } from "./resolution.js";
@@ -99,7 +99,12 @@ function executeMove(tx: EngineTx, id: string, move: AttackSlotDefinition): void
   if (
     hook &&
     withRuleOps(tx, (ops) =>
-      hook({ ...readView({ s, user: e, move }), seat: s.current, ops, declaredId: id }),
+      hook({
+        ...readView({ s, user: e, move, params: scriptParams(move.script) }),
+        seat: s.current,
+        ops,
+        declaredId: id,
+      }),
     ) === "yield"
   )
     return;

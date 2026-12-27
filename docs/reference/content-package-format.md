@@ -1,7 +1,7 @@
 ---
 owner: card-data
 status: active
-last_reviewed: 2026-12-26
+last_reviewed: 2026-12-28
 ---
 
 # 内容包 JSON 格式
@@ -16,7 +16,9 @@ last_reviewed: 2026-12-26
 | `formats[]`   | 每项含唯一 `id`（`standard`、`expanded` 或 `era-*`）、名称，以及下面列出的明确选择；格式顺序是展示顺序。                           |
 | `presets[]`   | 每套有 `id`、名称、配色、指定赛制与有序 `cards: [{printId, count}]`。允许没有预组。                                                |
 
-卡定义及特性可用 `staticModifiers`（1 至 16 项）；攻击的 `damageExpr` 表示加在印刷伤害上的增量。表达式与卡牌谓词最多嵌套 8 层。特性的 `behavior` 及效果节点的 `{kind: "behavior", id, params?}` 引用插件标识：静态编包不要求插件已注册，执行前需由宿主注册。参数最多 16 个键，仅接受字符串、布尔值和有限数值；发行包沿用规范 JSON 的安全整数限制。详见[可执行定义的校验入口](../../packages/cards/src/package/definition.ts)。
+卡牌定义及特性可用 `staticModifiers`（1 至 16 项）。招式的 `damageExpr` 表示加在印刷伤害上的增量。表达式与卡牌谓词最多嵌套 8 层。
+
+卡牌定义、特性槽与招式槽的 `script` 使用 [`ScriptRef`](../explanation/battle-engine.md#m716)，可写字符串 ID 或严格对象 `{ id, params? }`。效果序列中的 `{ kind: "behavior", id, params? }` 采用相同的 [ID 和参数约束](../../packages/cards/src/package/schema-primitives.ts)。正式内容禁用 `verify.*`。参数最多 16 个键，值限 160 字以内的字符串、布尔值和有限数值。发行包沿用规范 JSON 的安全整数限制。静态编包检查结构，执行前由宿主检查脚本注册与参数语义。公开卡面中的特性摘要 `behavior` 仅保留 ID。
 
 ## 每个赛制选择什么
 

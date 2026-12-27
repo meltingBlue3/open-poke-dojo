@@ -4,18 +4,26 @@ export function readView<T>(root: T): T {
   const denied = () => {
     throw Error("read-only behavior view");
   };
-  function wrap<V>(value: V): V {
+  function wrap<V>(value: V, key?: PropertyKey): V {
     if (value === null || typeof value !== "object") return value;
     const found = seen.get(value);
     if (found) return found as V;
-    const target = Object.isFrozen(value)
-      ? ((Array.isArray(value) ? [...value] : { ...value }) as V & object)
-      : value;
+    // Parameters enter as a hook field or a direct argument. Scalar copies can be frozen
+    // without violating Proxy invariants for nested, lazily wrapped object references.
+    const scalarRecord =
+      (key === "params" || key === undefined) &&
+      !Array.isArray(value) &&
+      Object.values(value).every((v) => typeof v !== "object" && typeof v !== "function");
+    const target = scalarRecord
+      ? Object.freeze({ ...value })
+      : Object.isFrozen(value)
+        ? ((Array.isArray(value) ? [...value] : { ...value }) as V & object)
+        : value;
     const proxy = new Proxy(target, {
-      get: (obj, key, receiver) => wrap(Reflect.get(obj, key, receiver)),
+      get: (obj, key, receiver) => wrap(Reflect.get(obj, key, receiver), key),
       getOwnPropertyDescriptor(obj, key) {
         const d = Reflect.getOwnPropertyDescriptor(obj, key);
-        return d?.configurable && "value" in d ? { ...d, value: wrap(d.value) } : d;
+        return d?.configurable && "value" in d ? { ...d, value: wrap(d.value, key) } : d;
       },
       set: denied,
       deleteProperty: denied,

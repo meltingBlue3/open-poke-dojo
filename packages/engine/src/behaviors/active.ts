@@ -1,5 +1,11 @@
 import type { CardInstanceId } from "../domain/identity.js";
-import type { AttackSlotDefinition, SeatId } from "../domain/content.js";
+import {
+  scriptId,
+  scriptParams,
+  type ScriptRef,
+  type AttackSlotDefinition,
+  type SeatId,
+} from "../domain/content.js";
 import type { Position, InPlayEntityRecord as Host } from "../state/model.js";
 import { board, definition, top } from "../state/board.js";
 import { queryEffectiveAbilities } from "../modifiers/abilities.js";
@@ -16,12 +22,12 @@ export interface BoundScript {
 function append(
   out: BoundScript[],
   hook: keyof CardHooks,
-  id: string | undefined,
+  ref: ScriptRef | undefined,
   source: ScriptSource,
 ) {
-  if (!id) return;
-  const script = getCardScript(id, source.s.behaviors);
-  if (script[hook]) out.push({ source, script });
+  if (!ref) return;
+  const script = getCardScript(ref, source.s.behaviors);
+  if (script[hook]) out.push({ source: { ...source, params: scriptParams(ref) }, script });
 }
 function collectHost(
   out: BoundScript[],
@@ -53,9 +59,10 @@ function collectPassive(out: BoundScript[], s: Position, seat: SeatId, hook: key
   for (const zone of ["discard", "hand", "prizes"] as const) {
     if (!s.behaviors?.passiveHooks[zone].includes(hook)) continue;
     const scan = (card: CardInstanceId) => {
-      const id = definition(s, card).script;
+      const ref = definition(s, card).script,
+        id = scriptId(ref);
       if (id && s.behaviors?.get(id)?.passiveZones?.includes(zone))
-        append(out, hook, id, { s, seat, zone, card });
+        append(out, hook, ref, { s, seat, zone, card });
     };
     if (zone === "prizes") {
       for (const slot of player.prizes) if (slot.card) scan(slot.card);

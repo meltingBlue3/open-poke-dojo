@@ -1,4 +1,12 @@
-import type { DojoDatabase, MatchRepository, MatchRow } from "@open-poke-dojo/database";
+import {
+  and,
+  eq,
+  matches,
+  sql,
+  type DojoDatabase,
+  type MatchRepository,
+  type MatchRow,
+} from "@open-poke-dojo/database";
 import type { SeatId } from "@open-poke-dojo/engine";
 import type * as P from "@open-poke-dojo/protocol";
 import { digest, type ContentProvider } from "../content.js";
@@ -7,6 +15,7 @@ import { acting } from "./timers.js";
 import { meta, seatFor } from "./summary.js";
 import { visibleFaces } from "./faces.js";
 import { RoomLifecycle } from "./room-lifecycle.js";
+import { isCompatibleVersionManifest } from "./recovery.js";
 import { startRoom } from "./start-room.js";
 import type { Delivery, Options } from "./runtime-types.js";
 export type { Delivery, Options } from "./runtime-types.js";
@@ -62,7 +71,28 @@ export function coordinator(
     repo: runtime.repo,
     submitCommand: runtime.submitCommand.bind(runtime),
     async recoverAllActive() {
-      for (const row of await runtime.repo.listAllActiveMatches()) {
+      // The scoped repository list returns IDs only. Preflight the batch without loading snapshots.
+      const ids = (await runtime.repo.listAllActiveMatches()).map(({ id }) => id);
+      if (!ids.length) return;
+      const rows = await database.db
+        .select({ id: matches.id, versionManifest: matches.versionManifest })
+        .from(matches)
+        .where(
+          and(eq(matches.status, "active"), sql`${matches.id} = any(${sql.param(ids)}::text[])`),
+        );
+      for (const row of rows) {
+        if (!isCompatibleVersionManifest(row.versionManifest)) {
+          const version = row.versionManifest?.stateSchemaVersion;
+          console.warn(
+            JSON.stringify({
+              level: 40,
+              msg: "skip_incompatible_match_recovery",
+              stateSchemaVersion:
+                typeof version === "string" && /^\d{1,8}$/u.test(version) ? version : "unknown",
+            }),
+          );
+          continue;
+        }
         try {
           await runtime.enqueue(row.id, async () => {
             const existing = runtime.rooms.get(row.id);

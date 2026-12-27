@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import {
+  scriptId,
   queryEffectiveAbilities,
   findScriptResolutionErrors,
   checkInvariants,
@@ -95,7 +96,7 @@ const fixtureTool = (script: string): CardDefinition => ({
 const weak = basic("weak", { hp: 10 });
 const blind = fixtureTool("probe.blind");
 const response: CardScript = {
-  id: blind.script!,
+  id: scriptId(blind.script)!,
   onHostKnockout: () => true,
   effectPrompt({ prompt, s }) {
     return prompt.choose({ values: order(s.players[s.current].hand.length), reason: "blind_hand" });
@@ -150,7 +151,7 @@ it("an ordered pair of K responses resumes each step once before prize settlemen
     ],
     {
       bench: { A: [1] },
-      scripts: [response, { ...response, id: other.script! }],
+      scripts: [response, { ...response, id: scriptId(other.script)! }],
       tape: [order(7), order(6)],
     },
   );
@@ -165,7 +166,7 @@ it("interactive Z resumes expiry and checkup exactly once", () => {
     {
       scripts: [
         {
-          id: t.script!,
+          id: scriptId(t.script)!,
           onHostTurnEnd: () => true,
           effectPrompt: ({ prompt }) => prompt.choose({ values: [0, 1], reason: "draw_optional" }),
           effectExecute: ({ seat, frame, ops, answer, result, s }) => {
@@ -277,7 +278,7 @@ it("a stadium receives opposing hand attachments and identifies the actual bench
     bench: { B: [1] },
     scripts: [
       {
-        id: t.script!,
+        id: scriptId(t.script)!,
         didAttachFromHand: ({ seat, target, trigger }) => {
           expect(seat).toEqual("A");
           expect(target.id).toEqual(trigger.entityId);
@@ -306,7 +307,7 @@ it("only the affected host is protected from opposing attack effects, including 
     B: [foe],
     scripts: [
       {
-        id: t.script!,
+        id: scriptId(t.script)!,
         onQueryAttackEffectProtection: ({ host, target }) => host === target,
       },
     ],
@@ -339,7 +340,7 @@ it("stadium suppression covers granted slots and removes active suppressors as s
     {
       B: [b, source("Y1491")],
       scripts: [
-        { id: t.script!, onQuerySuppression: ({ targetSeat }) => targetSeat === "A" },
+        { id: scriptId(t.script)!, onQuerySuppression: ({ targetSeat }) => targetSeat === "A" },
         { id: "probe.suppress", onQuerySuppression: () => true },
         { id: "probe.passive" },
       ],

@@ -1,5 +1,10 @@
 import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
-import type { EffectNode, CardDefinition, MatchContentBundle } from "@open-poke-dojo/engine";
+import {
+  scriptId,
+  type EffectNode,
+  type CardDefinition,
+  type MatchContentBundle,
+} from "@open-poke-dojo/engine";
 function energyType(card: CardDefinition) {
   return card.category === "energy" ? (card.provides?.[0] ?? 11) : undefined;
 }
@@ -13,7 +18,7 @@ function tactic(card: CardDefinition) {
       n.count === "all" &&
       card.effect.some((x) => x.kind === "draw_cards")
     )
-      return card.script === "std.opening-supporter" ? "openingRefresh" : "refresh";
+      return scriptId(card.script) === "std.opening-supporter" ? "openingRefresh" : "refresh";
     if (n.kind === "switch_active") return n.side === "self" ? "switch" : "gust";
     if (n.kind === "recover_discard")
       return n.filters?.length === 1 && n.filters.includes("basic_energy")
@@ -48,7 +53,7 @@ export function policyFacts(content: MatchContentBundle) {
     return {
       name: card.name,
       energy: card.category === "energy",
-      needsStadium: moves.some((m) => m.script === "std.fail-without-stadium"),
+      needsStadium: moves.some((m) => scriptId(m.script) === "std.fail-without-stadium"),
       disrupt: moves.some((m) =>
         m.a5Effect?.some(
           (n) =>
@@ -72,8 +77,8 @@ export function policyFacts(content: MatchContentBundle) {
       ),
 
       skipFrom: mon?.skipFrom,
-      entry: mon?.abilities.some(
-        (a) => a.script === "std.entry-opposing-counters" || a.script === "std.entry-gather-fire",
+      entry: mon?.abilities.some((a) =>
+        ["std.entry-opposing-counters", "std.entry-gather-fire"].includes(scriptId(a.script) ?? ""),
       ),
       abilities: mon?.abilities.map((a) => {
         const effects = a.activation?.effect ?? [];

@@ -1,27 +1,28 @@
 import type { DamageResponse } from "../resolution/progress.js";
 import { collectActiveScripts } from "../behaviors/active.js";
 import { readView } from "../behaviors/view.js";
-import { other } from "../domain/content.js";
+import { other, scriptId, scriptParams } from "../domain/content.js";
 import { remainingHP } from "../modifiers/stats.js";
-import type { Position, InPlayEntityRecord } from "../state/model.js";
+import { canonical, type Position, type InPlayEntityRecord } from "../state/model.js";
 import type { EffectNode, ResolutionFrame } from "../resolution/frame.js";
 import { definition } from "../state/board.js";
 
 export function responseNodes(
   s: Position,
-  { card, script }: DamageResponse,
+  { card, script, params }: DamageResponse,
 ): EffectNode[] | undefined {
   const def = definition(s, card);
-  if (script === undefined) return def.onActiveAttackDamage;
+  if (script === undefined) return params === undefined ? def.onActiveAttackDamage : undefined;
   const entry = s.behaviors?.get(script);
   if (!entry?.didTakeAttackDamage || !entry.effectExecute) return;
   const abilities = def.category === "pokemon" ? def.abilities : def.asPokemon?.abilities;
+  const refs = [def.script, def.grant?.script, ...(abilities ?? []).map((a) => a.script)];
   if (
-    def.script === script ||
-    def.grant?.script === script ||
-    abilities?.some((a) => a.script === script)
+    refs.some(
+      (ref) => scriptId(ref) === script && canonical(scriptParams(ref)) === canonical(params),
+    )
   )
-    return [{ kind: "behavior", id: script }];
+    return [{ kind: "behavior", id: script, ...(params && { params }) }];
 }
 
 /** A scripted response is a single script step. A declarative list may itself call a script. */
@@ -29,8 +30,8 @@ export function frameResponse(s: Position, frame: ResolutionFrame): DamageRespon
   const card = frame.sourceCards[0];
   if (!card || !s.instances[card]) return;
   const [node] = frame.nodes;
-  if (node?.kind === "behavior" && frame.nodes.length === 1 && node.params === undefined) {
-    const response = { card, script: node.id };
+  if (node?.kind === "behavior" && frame.nodes.length === 1) {
+    const response = { card, script: node.id, ...(node.params && { params: node.params }) };
     if (responseNodes(s, response)) return response;
   }
   return { card };
@@ -62,7 +63,7 @@ export function attachmentResponses(s: Position) {
     {
       kind: "sequence",
       iterationTarget: source.host!.id,
-      nodes: [{ kind: "behavior", id: script.id }],
+      nodes: [{ kind: "behavior", id: script.id, ...(source.params && { params: source.params }) }],
     },
   ]);
   const nodes: EffectNode[] =

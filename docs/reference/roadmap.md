@@ -1,7 +1,7 @@
 ---
 owner: architecture
 status: design-baseline
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 ---
 
 # 开发路线图与里程碑
@@ -50,11 +50,11 @@ Stage 0–6 已按路线图在本地完成实现与全量复验。[验证记录]
 | [7.3 隔离托管部署实测](../explanation/testing-and-verification.md#stage-73-隔离托管部署实测)                       | 实机已复验 | M6 前 v4 测试局备份后清库，M7.15 在线。4 局重启恢复和 PG 空闲断连通过，公网双端真机待验                                                                                 |
 | [M6 架构稳态与脚本边界](../explanation/testing-and-verification.md#m64-cardscript-sdk核心-dsl-收敛与-m65-棘轮门禁) | 本地已复验 | V2/V3 包加载归一化、`MatchHotState`（`< 15 KB`）与冻结开局恢复、无环 L0 领域服务、34 节点核心 DSL + 三相 `CardScript` SDK 及三卡零核心改动门禁均已落地验证              |
 | [M7.1–M7.15 标准扩充与主流预组](std-presets-m715.md)                                                               | 本地已复验 | 标准 1429 个定义、2993 张印刷、13 套预组。跨套换边、实体守恒与确定性重演通过                                                                                            |
-| M7.16 缺口驱动定向原语                                                                                             | 规划       | 评估槽位 `scriptParams` 的准入、冻结与回放兼容性                                                                                                                        |
+| [M7.16 缺口驱动定向原语](../explanation/battle-engine.md#m716)                                                     | 本地已复验 | `ScriptRef`、A5 条件招式伤害、弃竞技场、备战特性压制与跨版本启动保护。正式卡牌另行准入                                                                                  |
 
 M6.5 的 293 个定义、437 张印刷扩展到 [M7.15](std-presets-m715.md) 的 1652 个定义、3847 张印刷。M7.1–M7.3 逐套引入大师战略卡组和首批通用卡，M7.4–M7.9 扩大白板、常用卡与进化招式模板覆盖，M7.10–M7.12 集中核对训练家、能量、ex 与非 ex 的机制缺口。M7.13 将其中五项跨卡需求收敛为[引擎原语](../explanation/battle-engine.md)，M7.14 在核心外[回补 35 个定义与 124 张印刷](std-flagship-backfill-m714.md)。M7.15 补齐七条标准构筑轴并升级模拟器，验收范围见[验证记录](../explanation/testing-and-verification.md)。
 
-**Stage 7.3 隔离托管部署实测**剩余跨公网桌面与移动真机手测。公测前需让 `recoverAllActive` 跨大版本时保留旧局原状态，见[实测记录](../explanation/testing-and-verification.md#m6-跨代重置与新版验收)。**M7.16 缺口驱动定向原语**优先评估槽位 `scriptParams`，以跨卡需求、参数校验和恢复重演证据决定是否扩展。
+[Stage 7.3 隔离托管部署实测](../explanation/testing-and-verification.md#m6-跨代重置与新版验收)剩余跨公网桌面与移动真机手测。跨版本启动保护的本地验收范围见 [M7.16 验证记录](../explanation/testing-and-verification.md#m716)。
 
 <a id="format-expansion"></a>
 

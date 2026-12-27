@@ -39,10 +39,13 @@ export interface ScriptMainContext extends ScriptSource {
 /** Hooks are synchronous; persist progress only via ops.flow.setStepState(), never in closures. */
 export interface CardScript extends CardHooks {
   readonly id: string;
+  /** Opt a native ability into suppression while its host is on the Bench. */
+  readonly benchSuppression?: boolean;
   /** Lower priorities execute first; ties use the ID's standard lexical order. */
   readonly priority?: number;
   readonly declarationCheck?: string;
   didDeclareAttack?(ctx: {
+    readonly params?: ScriptParams | undefined;
     s: ScriptState;
     seat: SeatId;
     user: InPlayEntityRecord;
@@ -57,15 +60,20 @@ export interface CardScript extends CardHooks {
   /** The same printed-card restriction is checked when reconstructing a public exchange. */
   readonly acceptsCard?: (definition: CardDefinition) => boolean;
   readonly validateParams?: (params?: ScriptParams) => boolean;
-  rewriteCard?(s: ScriptState, seat: SeatId, def: CardDefinition): CardDefinition;
-  extraAttacks?(s: ScriptState, entity: InPlayEntityRecord): ExtraAttack[];
+  rewriteCard?(
+    s: ScriptState,
+    seat: SeatId,
+    def: CardDefinition,
+    params?: ScriptParams,
+  ): CardDefinition;
+  extraAttacks?(s: ScriptState, entity: InPlayEntityRecord, params?: ScriptParams): ExtraAttack[];
   resolveBorrowedAttack?(
     s: ScriptState,
     attackId: string,
     copied: BorrowedSlot,
   ): { declared: AttackSlotDefinition; body: AttackSlotDefinition } | undefined;
   executeMainAction?(ctx: ScriptMainContext, action: CardAction): boolean;
-  canAttackAgain?(s: ScriptState, entity: InPlayEntityRecord): boolean;
+  canAttackAgain?(s: ScriptState, entity: InPlayEntityRecord, params?: ScriptParams): boolean;
   canExecuteEffect?(
     s: ScriptState,
     seat: SeatId,

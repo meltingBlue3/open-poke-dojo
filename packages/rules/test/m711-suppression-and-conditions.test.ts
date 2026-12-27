@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import {
+  scriptId,
   Energy,
   queryEffectiveAbilities,
   type Action,
@@ -128,7 +129,7 @@ const affected = marked("Damaged non-ex"),
   pristine = marked("Pristine non-ex"),
   ex = marked("Damaged ex", ["ex"]);
 const swap = item("Switch self", { kind: "switch_active", side: "self", target: "bench" });
-const scripts = [{ id: probe.script! }];
+const scripts = [{ id: scriptId(probe.script)! }];
 
 it("Cursed Land suppresses only damaged opposing non-ex, and instantly restores after leaving Active", () => {
   const abilities = (expected: number[]) =>

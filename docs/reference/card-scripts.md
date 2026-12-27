@@ -1,14 +1,14 @@
 ---
 owner: card-data
 status: active
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 ---
 
 # CardScript 能力索引
 
 ## 写新卡前先查机制
 
-优先使用现有声明式节点。确需 L5 时，先查下面的脚本 ID 和 [`combinators.ts`](../../packages/rules/src/behaviors/combinators.ts) 的工厂：能直接复用就引用原 ID，只有参数不同就使用工厂生成脚本。需要新逻辑时，放入职责相符的机制模块；过大再按选择来源、目标区域或触发时点细分。
+优先使用现有声明式节点。确需 L5 时，先查下方脚本 ID 和 [`combinators.ts`](../../packages/rules/src/behaviors/combinators.ts) 的工厂。脚本支持参数时，用 [`ScriptRef`](../explanation/battle-engine.md#m716) 在各槽位传入差异，复用已注册 ID。工厂仍可组合不同的执行逻辑。新增逻辑放入职责相符的机制模块，过大再按选择来源、目标区域或触发时点细分。
 
 自 M7.10 起，不再新增按波次（`w*`）、里程碑（`m7*`）或单一卡组命名的 behavior 文件。文件名表示机制，`CardScript.id` 是内容源持久引用；移动脚本不改 `w2.*`、`w3.*` 等已有 ID。各域只向下依赖引擎、工厂或筛选工具，不反向导入聚合入口。新增脚本由 [`index.ts`](../../packages/rules/src/behaviors/index.ts) 注册到 `DEFAULT_RULE_SCRIPTS`。
 

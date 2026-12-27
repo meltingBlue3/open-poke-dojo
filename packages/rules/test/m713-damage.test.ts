@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { Energy, type CardScript, type EffectNode } from "@open-poke-dojo/engine";
+import { scriptId, Energy, type CardScript, type EffectNode } from "@open-poke-dojo/engine";
 import { basic, slot } from "./duel.js";
 import { cardIndex, hit, host, pass, play, testGame } from "./m71-fixture.js";
 import { evolve, item } from "./m710-fixture.js";
@@ -10,7 +10,7 @@ const piercing: CardScript = {
 };
 const suppression: CardScript = {
   id: "test.m713.suppression",
-  onQuerySuppression: ({ slot }) => slot.script === piercing.id,
+  onQuerySuppression: ({ slot }) => scriptId(slot.script) === piercing.id,
 };
 const guard: CardScript = {
   id: "test.m713.guard",

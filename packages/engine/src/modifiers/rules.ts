@@ -2,6 +2,7 @@ import { Unresolved } from "../domain/unresolved.js";
 export { Unresolved };
 import {
   type RuleTag,
+  scriptId,
   other,
   type SeatId,
   type CardDefinition,
@@ -32,7 +33,7 @@ import type { CardInstanceId } from "../domain/identity.js";
 import { matchEnergy } from "../energy/matcher.js";
 import type { Task } from "../resolution/progress.js";
 export const has = (s: S, e: E | null, rule: string) =>
-  !!e && queryEffectiveAbilities(s, e).some((a) => a.script === rule);
+  !!e && queryEffectiveAbilities(s, e).some((a) => scriptId(a.script) === rule);
 export const field = (s: S, a: SeatId, rule: string) =>
   board(s.players[a]).some((e) => has(s, e, rule));
 export function rewritten(s: S, seat: SeatId, d: CardDefinition) {
@@ -104,7 +105,9 @@ export function moves(s: S, second = false) {
     return [];
   const abilities = queryEffectiveAbilities(s, e);
   const again = canScriptAttackAgain(s, e, abilities);
-  const repeat = abilities.some((a) => a.script && s.behaviors?.get(a.script)?.repeatGrantedAttack);
+  const repeat = abilities.some(
+    (a) => a.script && s.behaviors?.get(scriptId(a.script))?.repeatGrantedAttack,
+  );
   if (second && (!first || first.count !== 1 || first.user !== e.id || (!again && !repeat)))
     return [];
   const units = queryEffectiveEnergyUnits(s, e);
@@ -287,10 +290,10 @@ export function suppressionConflict(
 ) {
   for (const seat of ["A", "B"] as const) {
     for (const source of slots(seat)) {
-      const conflicts = source.script && scripts?.get(source.script)?.conflictsWith;
+      const conflicts = source.script && scripts?.get(scriptId(source.script))?.conflictsWith;
       if (!conflicts) continue;
       const rival = slots(other(seat)).find(
-        (slot) => slot.script && conflicts.includes(slot.script),
+        (slot) => slot.script && conflicts.includes(scriptId(slot.script)),
       );
       if (rival) return [source.id, rival.id];
     }

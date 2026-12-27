@@ -7,7 +7,7 @@ import { definition, board, top, attemptedTrainer, handRefs } from "../../state/
 import { turnUsage } from "../../usage/index.js";
 import { type Task, outcome } from "../../resolution/progress.js";
 import { ensureResolved, Unresolved, rewritten } from "../../modifiers/rules.js";
-import { anchorModifier } from "../../modifiers/index.js";
+import { anchorModifier, hasBenchSuppression } from "../../modifiers/index.js";
 import type { EngineTx } from "./core.js";
 import * as core from "./core.js";
 import { interrupt, place } from "./board.js";
@@ -26,6 +26,7 @@ export { survive, checkup } from "./checkup.js";
 export { drain, drainMoved } from "./reactions.js";
 
 export function start(tx: EngineTx) {
+  if (hasBenchSuppression(tx.s)) tx.s.progress.formSeq = 0;
   core.setWindow(tx, "S0");
   tx.s.choiceHolder = core.roll(tx, "order") ? "A" : "B";
   core.emit(tx, { type: "choice", choiceHolder: tx.s.choiceHolder });

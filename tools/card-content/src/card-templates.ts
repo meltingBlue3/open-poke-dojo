@@ -7,6 +7,7 @@ import type {
   StaticModifierSpec,
   ValueExpr,
   ScriptParams,
+  ScriptRef,
 } from "@open-poke-dojo/engine";
 import { compact } from "./card-expr-builders.js";
 import { sha256 } from "./hash.js";
@@ -35,7 +36,7 @@ type AbilitySpec = Omit<AbilitySlotDefinition, "id"> & { id: string };
 export type StaticAuraAbilitySpec = AbilitySpec & { staticModifiers: StaticModifierSpec[] };
 export type ActivatedAbilitySpec = AbilitySpec &
   Required<Pick<AbilitySlotDefinition, "activation" | "quota">>;
-export type BehaviorAbilitySpec = AbilitySpec & { behavior: string };
+export type BehaviorAbilitySpec = AbilitySpec & { behavior: ScriptRef };
 
 // Use the canonical definition schema from the public body schema. The compiler is
 // the public boundary for context-sensitive validation (including checkEffectWork,

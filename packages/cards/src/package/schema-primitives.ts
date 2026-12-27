@@ -17,6 +17,8 @@ import {
   type ValueExpr,
   type ValueCondition,
   type StaticModifierSpec,
+  type ScriptParams,
+  type ScriptRef,
 } from "@open-poke-dojo/engine";
 import { boundedTree } from "./schema-budget.js";
 
@@ -62,6 +64,19 @@ export function refine<S extends z.ZodTypeAny>(
 export const identifier = refine(z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u), [
   (s) => !(s in Object.prototype),
 ]);
+export const scriptIdentifier: z.ZodType<string> = identifier.refine(
+  (id) => !id.startsWith("verify."),
+);
+export const scriptParams: z.ZodType<ScriptParams, z.ZodTypeDef, unknown> = z
+  .custom<Record<string, unknown>>(
+    (p) =>
+      p !== null && typeof p === "object" && !Array.isArray(p) && Reflect.ownKeys(p).length <= 16,
+  )
+  .pipe(z.record(identifier, z.union([z.string().max(160), z.number().finite(), z.boolean()])));
+export const scriptRef: z.ZodType<ScriptRef> = z.union([
+  scriptIdentifier,
+  z.strictObject({ id: scriptIdentifier, params: scriptParams.optional() }),
+]) as z.ZodType<ScriptRef>;
 export const name = z.string().min(1).max(160);
 export const count = z.number().int().min(1).max(1000);
 export const natural = z.number().int().min(0).max(10000);

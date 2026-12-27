@@ -1,7 +1,7 @@
 ---
 owner: architecture
 status: design-baseline
-last_reviewed: 2026-12-26
+last_reviewed: 2026-12-28
 ---
 
 # 系统架构说明
@@ -219,7 +219,11 @@ sequenceDiagram
 
 ### 5.2 断线重连与服务重启
 
-热房间重连时，协调器鉴权后从已提交缓存返回最新个人视图与待答题。冷加载则运行[恢复核验](../../apps/server/src/rooms/recovery.ts)。
+热房间重连时，协调器鉴权后从已提交缓存返回最新个人视图与待答题。
+
+冷启动时，[协调器](../../apps/server/src/rooms/coordinator.ts)的 `recoverAllActive` 先按仓储限定的活跃对局 ID 批量读取版本清单。[`isCompatibleVersionManifest`](../../apps/server/src/rooms/recovery.ts) 核对状态 Schema、引擎、规则集和协议版本。任一不匹配就跳过该局，只记录一条含状态 Schema 版本的脱敏警告。该局不入队、不申领写入权，数据库记录保留给兼容版本继续恢复。其他对局照常处理。
+
+通过预检的对局与显式调用 `recoverMatch(id)` 的单局均沿用[完整恢复核验](../../apps/server/src/rooms/recovery.ts)。显式恢复不经过启动预检，取得写入权后遇到不支持的快照仍暂停并记录 `invalid_snapshot`。
 
 1. 核对独立开局材料、版本清单与计时范围，按原配置和相同的规则实现重新开局。
 2. 逐条推进已受理的输入，重建四个视角、随机记录和命令索引。核对回执、规则事件的提交位置与顺序、公开表现事件和完整审计不变量。

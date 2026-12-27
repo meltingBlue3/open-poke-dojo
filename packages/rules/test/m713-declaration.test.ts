@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  scriptId,
   advanceMatch,
   canonical,
   restoreMatch,
@@ -16,7 +17,7 @@ const lock: CardScript = {
 };
 const suppress: CardScript = {
   id: "test.m713.suppress-attack-lock",
-  onQuerySuppression: ({ slot }) => slot.script === lock.id,
+  onQuerySuppression: ({ slot }) => scriptId(slot.script) === lock.id,
 };
 const firstPersonalTurn: CardScript = {
   id: "test.m713.first-personal-turn",

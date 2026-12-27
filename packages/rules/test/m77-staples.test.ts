@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import {
+  scriptId,
   Energy,
   readMatch,
   findScriptResolutionErrors,
@@ -266,7 +267,11 @@ it("Watchtower suppresses both boards including granted slots, and only while it
       field(snow),
       counts(2, 1),
     ],
-    { B: [purple, white, snow], bench: { A: [2], B: [1] }, scripts: [{ id: ability.script! }] },
+    {
+      B: [purple, white, snow],
+      bench: { A: [2], B: [1] },
+      scripts: [{ id: scriptId(ability.script)! }],
+    },
   );
 });
 

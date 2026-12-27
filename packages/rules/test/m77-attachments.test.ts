@@ -1,5 +1,10 @@
 import { expect, it } from "vitest";
-import { readMatch, queryEffectiveMaxHP, type CardDefinition } from "@open-poke-dojo/engine";
+import {
+  scriptId,
+  readMatch,
+  queryEffectiveMaxHP,
+  type CardDefinition,
+} from "@open-poke-dojo/engine";
 import { rulesPosition } from "../src/index.js";
 import { basic, identity, observers, order } from "./duel.js";
 import {
@@ -149,7 +154,7 @@ it("Legacy Energy pays once per player across two different hosts", () => {
     { bench: { A: [1, 2] } },
   );
   expect(g.s.events.filter((e) => e.type === "knockout").map((e) => e.prizes)).toEqual([0, 1]);
-  expect(g.s.players.A.knockoutEffectsUsed).toEqual([legacy.script]);
+  expect(g.s.players.A.knockoutEffectsUsed).toEqual([scriptId(legacy.script)]);
 });
 it.each([true, false])(
   "Legacy Energy reduces a multi-prize award by exactly one when effective, suppressed=%s",
