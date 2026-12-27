@@ -1,0 +1,52 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P076.21119",
+      "printId": 21119,
+      "setCode": "CSVH5eC",
+      "collectorNumber": "022/049",
+      "slotText": {
+        "E2474": "抛掷硬币直到出现反面，造成正面次数×70伤害。",
+        "E2497": "给这只宝可梦也造成40伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P076.21119",
+        "definitionId": "P076.21119.v1",
+        "name": "阿罗拉 隆隆岩",
+        "category": "pokemon",
+        "hp": 180,
+        "attribute": 4,
+        "retreat": 4,
+        "stage": "stage2",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2474",
+            "name": "电磁投石",
+            "cost": [4],
+            "damage": 0,
+            "coin": { "count": "until_tails", "per": 70 }
+          },
+          {
+            "id": "E2497",
+            "name": "百万吨坠落",
+            "cost": [4, 11],
+            "damage": 160,
+            "recoil": { "user": 40 }
+          }
+        ],
+        "evolvesFrom": "阿罗拉 隆隆石",
+        "skipFrom": "阿罗拉 小拳石"
+      }
+    }
+  ]
+}

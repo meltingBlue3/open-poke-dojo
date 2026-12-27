@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P674.21131",
+      "printId": 21131,
+      "setCode": "CSVH5eC",
+      "collectorNumber": "034/049",
+      "slotText": { "E2515": "抛掷1次硬币，如果为反面，则这个招式失败。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P674.21131",
+        "definitionId": "P674.21131.v1",
+        "name": "顽皮熊猫",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0300", "name": "推打", "cost": [11], "damage": 10 },
+          {
+            "id": "E2515",
+            "name": "真气突刺",
+            "cost": [11, 11, 11],
+            "damage": 50,
+            "coin": "fail_on_tails"
+          }
+        ]
+      }
+    }
+  ]
+}

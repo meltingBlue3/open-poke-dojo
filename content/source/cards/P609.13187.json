@@ -1,0 +1,110 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P609.13187",
+      "printId": 13187,
+      "setCode": "CSV3C",
+      "collectorNumber": "024/130",
+      "slotText": { "E0157": "追加造成对手战斗宝可梦身上附着的能量数量×50伤害。" }
+    },
+    {
+      "gameplayId": "P609.13187",
+      "printId": 15379,
+      "setCode": "CBB3C",
+      "collectorNumber": "11 01/07",
+      "slotText": {
+        "E0157": "追加造成对手战斗宝可梦身上附着的能量数量×50伤害。"
+      }
+    },
+    {
+      "gameplayId": "P609.13187",
+      "printId": 15380,
+      "setCode": "CBB3C",
+      "collectorNumber": "11 02/07",
+      "slotText": {
+        "E0157": "追加造成对手战斗宝可梦身上附着的能量数量×50伤害。"
+      }
+    },
+    {
+      "gameplayId": "P609.13187",
+      "printId": 15381,
+      "setCode": "CBB3C",
+      "collectorNumber": "11 03/07",
+      "slotText": {
+        "E0157": "追加造成对手战斗宝可梦身上附着的能量数量×50伤害。"
+      }
+    },
+    {
+      "gameplayId": "P609.13187",
+      "printId": 15382,
+      "setCode": "CBB3C",
+      "collectorNumber": "11 04/07",
+      "slotText": {
+        "E0157": "追加造成对手战斗宝可梦身上附着的能量数量×50伤害。"
+      }
+    },
+    {
+      "gameplayId": "P609.13187",
+      "printId": 15383,
+      "setCode": "CBB3C",
+      "collectorNumber": "11 05/07",
+      "slotText": {
+        "E0157": "追加造成对手战斗宝可梦身上附着的能量数量×50伤害。"
+      }
+    },
+    {
+      "gameplayId": "P609.13187",
+      "printId": 15384,
+      "setCode": "CBB3C",
+      "collectorNumber": "11 06/07",
+      "slotText": {
+        "E0157": "追加造成对手战斗宝可梦身上附着的能量数量×50伤害。"
+      }
+    },
+    {
+      "gameplayId": "P609.13187",
+      "printId": 15385,
+      "setCode": "CBB3C",
+      "collectorNumber": "11 07/07",
+      "slotText": {
+        "E0157": "追加造成对手战斗宝可梦身上附着的能量数量×50伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P609.13187",
+        "definitionId": "P609.13187.v1",
+        "name": "水晶灯火灵",
+        "category": "pokemon",
+        "hp": 150,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "stage2",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0157",
+            "name": "连锁燃烧",
+            "cost": [2],
+            "damage": 10,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 50,
+              "expr": { "kind": "attached_energy_units", "scope": "opponent_active" }
+            }
+          },
+          { "id": "D1452", "name": "高温爆破", "cost": [2, 11, 11], "damage": 150 }
+        ],
+        "evolvesFrom": "灯火幽灵",
+        "skipFrom": "烛光灵"
+      }
+    }
+  ]
+}

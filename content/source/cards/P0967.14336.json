@@ -1,0 +1,66 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0967.14336",
+      "printId": 14336,
+      "setCode": "CSV4C",
+      "collectorNumber": "097/129",
+      "slotText": {
+        "E0828": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害和效果影响。"
+      }
+    },
+    {
+      "gameplayId": "P0967.14336",
+      "printId": 16040,
+      "setCode": "CSVL2C",
+      "collectorNumber": "047/052",
+      "slotText": {
+        "E0828": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害和效果影响。"
+      }
+    },
+    {
+      "gameplayId": "P0967.14336",
+      "printId": 16079,
+      "setCode": "CSVL2C",
+      "collectorNumber": "086/052",
+      "slotText": {
+        "E0828": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害和效果影响。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0967.14336",
+        "definitionId": "P0967.14336.v1",
+        "name": "摩托蜥",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 10,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": null,
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0828",
+            "name": "高速驾驶",
+            "cost": [1, 7, 11],
+            "damage": 100,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [{ "kind": "behavior", "id": "std.protect-next-attack-turn" }],
+                "tails": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

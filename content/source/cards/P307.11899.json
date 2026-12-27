@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P307.11899",
+      "printId": 11899,
+      "setCode": "CSV1C",
+      "collectorNumber": "072/127",
+      "slotText": { "E1505": "这个招式的伤害不计算抗性。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P307.11899",
+        "definitionId": "P307.11899.v1",
+        "name": "玛沙那",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1505",
+            "name": "佯攻",
+            "cost": [6],
+            "damage": 10,
+            "ignore": { "resistance": true }
+          }
+        ]
+      }
+    }
+  ]
+}

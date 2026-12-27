@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0019",
+      "printId": 11382,
+      "setCode": "151C",
+      "collectorNumber": "019/151",
+      "slotText": { "E1495": "追加造成对手战斗宝可梦身上放置的伤害指示物数量×10伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0019",
+        "definitionId": "P0019.v1",
+        "name": "小拉达",
+        "category": "pokemon",
+        "hp": 40,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1495",
+            "name": "伤口啃咬",
+            "cost": [11, 11],
+            "damage": 20,
+            "script": "std.defender-counters-10"
+          }
+        ]
+      }
+    }
+  ]
+}

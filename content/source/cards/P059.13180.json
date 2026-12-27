@@ -1,0 +1,52 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P059.13180",
+      "printId": 13180,
+      "setCode": "CSV3C",
+      "collectorNumber": "017/130",
+      "slotText": {
+        "E1712": "抛掷1次硬币如果为正面，则选择对手战斗宝可梦身上附着的1个能量，放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P059.13180",
+        "definitionId": "P059.13180.v1",
+        "name": "风速狗",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 2,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1712",
+            "name": "咬碎",
+            "cost": [2, 11],
+            "damage": 30,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  { "kind": "discard_attached_energy", "target": "opponent_active", "count": 1 }
+                ],
+                "tails": []
+              }
+            ]
+          },
+          { "id": "D1450", "name": "火焰鬃毛", "cost": [2, 2, 11], "damage": 120 }
+        ],
+        "evolvesFrom": "卡蒂狗"
+      }
+    }
+  ]
+}

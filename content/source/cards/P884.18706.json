@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P884.18706",
+      "printId": 18706,
+      "setCode": "CSV9C",
+      "collectorNumber": "136/208",
+      "slotText": { "E2869": "选择这只宝可梦身上附着的2个能量，放于弃牌区。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P884.18706",
+        "definitionId": "P884.18706.v1",
+        "name": "铝钢龙",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 8,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1867", "name": "正面对决", "cost": [8, 8], "damage": 50 },
+          {
+            "id": "E2869",
+            "name": "铝钢光束",
+            "cost": [8, 8, 8],
+            "damage": 130,
+            "a5Effect": [{ "kind": "discard_attached_energy", "target": "active", "count": 2 }]
+          }
+        ]
+      }
+    }
+  ]
+}

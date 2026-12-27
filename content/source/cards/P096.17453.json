@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P096.17453",
+      "printId": 17453,
+      "setCode": "CSV8C",
+      "collectorNumber": "076/207",
+      "slotText": { "E1463": "查看对手的手牌。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P096.17453",
+        "definitionId": "P096.17453.v1",
+        "name": "催眠貘",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1463",
+            "name": "不祥视线",
+            "cost": [5],
+            "damage": 10,
+            "a5Effect": [{ "kind": "behavior", "id": "std.inspect-opposing-hand" }]
+          }
+        ]
+      }
+    }
+  ]
+}

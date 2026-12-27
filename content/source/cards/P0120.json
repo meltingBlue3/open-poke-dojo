@@ -1,0 +1,57 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0120",
+      "printId": 19997,
+      "setCode": "CSV10C",
+      "collectorNumber": "046/222",
+      "slotText": { "E0320": "抛掷1次硬币，如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。" }
+    },
+    {
+      "gameplayId": "P0120",
+      "printId": 21976,
+      "setCode": "CSVH6C",
+      "collectorNumber": "010/054",
+      "slotText": {
+        "E0320": "抛掷1次硬币，如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0120",
+        "definitionId": "P0120.v1",
+        "name": "小霞的海星星",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0320",
+            "name": "泡沫光线",
+            "cost": [3],
+            "damage": 20,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  { "kind": "condition", "side": "opponent", "spec": { "kind": "paralysis" } }
+                ],
+                "tails": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0533.22506",
+      "printId": 22506,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "051/086",
+      "slotText": { "E1304": "将对手牌库上方1张卡牌放于弃牌区。" }
+    },
+    {
+      "gameplayId": "P0533.22506",
+      "printId": 22587,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "132/086",
+      "slotText": {
+        "E1304": "将对手牌库上方1张卡牌放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0533.22506",
+        "definitionId": "P0533.22506.v1",
+        "name": "铁骨土人",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 6,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0736", "name": "踢倒", "cost": [6], "damage": 30 },
+          {
+            "id": "E1304",
+            "name": "臂锤",
+            "cost": [6, 11, 11],
+            "damage": 60,
+            "a5Effect": [
+              { "kind": "behavior", "id": "rules.discard-opponent-top", "params": { "count": 1 } }
+            ]
+          }
+        ],
+        "evolvesFrom": "搬运小匠"
+      }
+    }
+  ]
+}

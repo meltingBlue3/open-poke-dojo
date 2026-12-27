@@ -1,0 +1,60 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P090.11453",
+      "printId": 11453,
+      "setCode": "151C",
+      "collectorNumber": "090/151",
+      "slotText": { "E1335": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-30」。" }
+    },
+    {
+      "gameplayId": "P090.11453",
+      "printId": 19949,
+      "setCode": "PROMO21",
+      "collectorNumber": "366/SV-P",
+      "slotText": {
+        "E1335": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-30」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P090.11453",
+        "definitionId": "P090.11453.v1",
+        "name": "大舌贝",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 3,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1335",
+            "name": "贝壳压制",
+            "cost": [3, 3],
+            "damage": 30,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "damage_in",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": -30
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

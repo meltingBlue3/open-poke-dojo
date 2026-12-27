@@ -1,0 +1,50 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P847.22187",
+      "printId": 22187,
+      "setCode": "CSVH6eC",
+      "collectorNumber": "017/049",
+      "slotText": {
+        "E2326": "抛掷1次硬币，如果为正面，则在下一个对手的回合，这只宝可梦不会受到招式的伤害和效果影响。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P847.22187",
+        "definitionId": "P847.22187.v1",
+        "name": "戽斗尖梭",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D2032", "name": "锐利之鳍", "cost": [3], "damage": 40 },
+          {
+            "id": "E2326",
+            "name": "潜水",
+            "cost": [3, 3],
+            "damage": 60,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [{ "kind": "behavior", "id": "std.protect-next-attack-turn" }],
+                "tails": []
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "刺梭鱼"
+      }
+    }
+  ]
+}

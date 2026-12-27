@@ -1,0 +1,58 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0999.12304",
+      "printId": 12304,
+      "setCode": "CSVH1C",
+      "collectorNumber": "024/059",
+      "slotText": {
+        "E2785": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害和效果影响。"
+      }
+    },
+    {
+      "gameplayId": "P0999.12304",
+      "printId": 13065,
+      "setCode": "MISSION01",
+      "collectorNumber": "012/SV-P",
+      "slotText": {
+        "E2785": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害和效果影响。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0999.12304",
+        "definitionId": "P0999.12304.v1",
+        "name": "索财灵",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2785",
+            "name": "躲入箱中",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [{ "kind": "behavior", "id": "std.protect-next-attack-turn" }],
+                "tails": []
+              }
+            ]
+          },
+          { "id": "D0088", "name": "冲撞", "cost": [11], "damage": 10 }
+        ]
+      }
+    }
+  ]
+}

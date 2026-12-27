@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1526",
+      "printId": 18755,
+      "setCode": "CSV9C",
+      "collectorNumber": "185/208",
+      "slotText": { "T0352": "这只宝可梦，不会受到对手宝可梦所使用招式的效果影响。" },
+      "text": "这张卡牌，可以作为HP为60的【无】属性的【基础】宝可梦，放于场上。这张卡牌，不会陷入特殊状态，也无法撤退。\n如果在自己的回合的话，则可将处于场上的这张卡牌放于弃牌区。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "Y1526",
+      "printId": 22535,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "080/086",
+      "slotText": {
+        "T0352": "这只宝可梦，不会受到对手宝可梦所使用招式的效果影响。"
+      },
+      "text": "这张卡牌，可以作为HP为60的【无】属性的【基础】宝可梦，放于场上。这张卡牌，不会陷入特殊状态，也无法撤退。\n如果在自己的回合的话，则可将处于场上的这张卡牌放于弃牌区。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1526",
+        "definitionId": "Y1526.v1",
+        "name": "古老的背盖化石",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [],
+        "asPokemon": {
+          "gameplayId": "Y1526",
+          "definitionId": "Y1526.v1",
+          "name": "古老的背盖化石",
+          "category": "pokemon",
+          "basic": true,
+          "stage": "basic",
+          "hp": 60,
+          "attribute": 11,
+          "retreat": 0,
+          "cannotRetreat": true,
+          "immuneConditions": true,
+          "weakness": null,
+          "resistance": null,
+          "attacks": [],
+          "prizes": 1,
+          "abilities": [{ "id": "T0352", "name": "背盖守护", "script": "std.cover-protection" }]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P128.11491",
+      "printId": 11491,
+      "setCode": "151C",
+      "collectorNumber": "128/151",
+      "slotText": {
+        "E0815": "选择自己牌库中的1张【基础】宝可梦，放于备战区。并重洗牌库。",
+        "E0649": "追加造成这只宝可梦身上放置的伤害指示物数量×10伤害。"
+      }
+    },
+    {
+      "gameplayId": "P128.11491",
+      "printId": 12311,
+      "setCode": "CSVH1C",
+      "collectorNumber": "031/059",
+      "slotText": {
+        "E0815": "选择自己牌库中的1张【基础】宝可梦，放于备战区。并重洗牌库。",
+        "E0649": "追加造成这只宝可梦身上放置的伤害指示物数量×10伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P128.11491",
+        "definitionId": "P128.11491.v1",
+        "name": "肯泰罗",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 11,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0815",
+            "name": "集群",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "search_deck", "filter": "bench_basic", "max": 1 },
+              { "kind": "shuffle_deck" }
+            ]
+          },
+          {
+            "id": "E0649",
+            "name": "愤怒",
+            "cost": [11, 11],
+            "damage": 30,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 10,
+              "expr": { "kind": "damage_counters", "scope": "self" }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0949.16777",
+      "printId": 16777,
+      "setCode": "CSVSC",
+      "collectorNumber": "006/066",
+      "slotText": { "E5254": "回复这只宝可梦「30」HP。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0949.16777",
+        "definitionId": "P0949.16777.v1",
+        "name": "陆地水母",
+        "category": "pokemon",
+        "hp": 140,
+        "attribute": 1,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E5254",
+            "name": "超级吸取",
+            "cost": [1, 11],
+            "damage": 30,
+            "a5Effect": [{ "kind": "heal", "target": "source", "amount": 30 }]
+          },
+          { "id": "D1701", "name": "粉碎鞭打", "cost": [1, 11, 11], "damage": 90 }
+        ],
+        "evolvesFrom": "原野水母"
+      }
+    }
+  ]
+}

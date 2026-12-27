@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P587.22487",
+      "printId": 22487,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "032/086",
+      "slotText": { "E0001": "选择自己牌库中最多2张【基础】宝可梦，放于备战区。并重洗牌库。" }
+    },
+    {
+      "gameplayId": "P587.22487",
+      "printId": 22571,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "116/086",
+      "slotText": {
+        "E0001": "选择自己牌库中最多2张【基础】宝可梦，放于备战区。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P587.22487",
+        "definitionId": "P587.22487.v1",
+        "name": "电飞鼠",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 4,
+        "retreat": 0,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0001",
+            "name": "呼朋引伴",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "search_deck", "filter": "bench_basic", "max": 2 },
+              { "kind": "shuffle_deck" }
+            ]
+          },
+          { "id": "D0475", "name": "劈啪作响", "cost": [4], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

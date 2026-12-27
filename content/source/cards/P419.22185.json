@@ -1,0 +1,64 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P419.22185",
+      "printId": 22185,
+      "setCode": "CSVH6eC",
+      "collectorNumber": "015/049",
+      "slotText": {
+        "E2329": "选择对手战斗宝可梦身上附着的1个能量，放于弃牌区。",
+        "E2252": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P419.22185",
+        "definitionId": "P419.22185.v1",
+        "name": "浮潜鼬",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2329",
+            "name": "潮旋",
+            "cost": [11, 11],
+            "damage": 30,
+            "a5Effect": [
+              { "kind": "discard_attached_energy", "target": "opponent_active", "count": 1 }
+            ]
+          },
+          {
+            "id": "E2252",
+            "name": "水流斩",
+            "cost": [3, 11, 11],
+            "damage": 140,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "泳圈鼬"
+      }
+    }
+  ]
+}

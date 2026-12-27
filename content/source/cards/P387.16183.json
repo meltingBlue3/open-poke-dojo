@@ -1,0 +1,47 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P387.16183",
+      "printId": 16183,
+      "setCode": "CSV7C",
+      "collectorNumber": "017/204",
+      "slotText": { "F0071": "这只宝可梦所受到的招式的伤害「-20」。" }
+    },
+    {
+      "gameplayId": "P387.16183",
+      "printId": 17278,
+      "setCode": "PROMOSVEVENT02",
+      "collectorNumber": "172/SV-P",
+      "slotText": {
+        "F0071": "这只宝可梦所受到的招式的伤害「-20」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P387.16183",
+        "definitionId": "P387.16183.v1",
+        "name": "草苗龟",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 1,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0071",
+            "name": "坚硬甲壳",
+            "staticModifiers": [{ "kind": "damage_in", "scope": "self", "delta": -20 }]
+          }
+        ],
+        "attacks": [{ "id": "D1634", "name": "树叶", "cost": [1, 11, 11], "damage": 30 }]
+      }
+    }
+  ]
+}

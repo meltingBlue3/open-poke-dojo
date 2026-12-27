@@ -1,0 +1,66 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P187.13164",
+      "printId": 13164,
+      "setCode": "CSV3C",
+      "collectorNumber": "001/130",
+      "slotText": {
+        "E0262": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害和效果影响。"
+      }
+    },
+    {
+      "gameplayId": "P187.13164",
+      "printId": 13929,
+      "setCode": "CSVL1C",
+      "collectorNumber": "002/049",
+      "slotText": {
+        "E0262": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害和效果影响。"
+      }
+    },
+    {
+      "gameplayId": "P187.13164",
+      "printId": 13977,
+      "setCode": "CSVL1C",
+      "collectorNumber": "050/049",
+      "slotText": {
+        "E0262": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害和效果影响。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P187.13164",
+        "definitionId": "P187.13164.v1",
+        "name": "毽子草",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0262",
+            "name": "跃起躲避",
+            "cost": [1],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [{ "kind": "behavior", "id": "std.protect-next-attack-turn" }],
+                "tails": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

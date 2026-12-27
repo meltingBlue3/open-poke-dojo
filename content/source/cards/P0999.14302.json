@@ -1,0 +1,58 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0999.14302",
+      "printId": 14302,
+      "setCode": "CSV4C",
+      "collectorNumber": "063/129",
+      "slotText": { "E0363": "抛掷硬币直到出现反面，造成正面次数×20伤害。" }
+    },
+    {
+      "gameplayId": "P0999.14302",
+      "printId": 14372,
+      "setCode": "CSV4C",
+      "collectorNumber": "133/129",
+      "slotText": {
+        "E0363": "抛掷硬币直到出现反面，造成正面次数×20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P0999.14302",
+      "printId": 19417,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "080/208",
+      "slotText": {
+        "E0363": "抛掷硬币直到出现反面，造成正面次数×20伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0999.14302",
+        "definitionId": "P0999.14302.v1",
+        "name": "索财灵",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0363",
+            "name": "连掷硬币",
+            "cost": [11],
+            "damage": 0,
+            "coin": { "count": "until_tails", "per": 20 }
+          }
+        ]
+      }
+    }
+  ]
+}

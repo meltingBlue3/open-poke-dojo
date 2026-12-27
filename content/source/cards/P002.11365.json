@@ -1,0 +1,60 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P002.11365",
+      "printId": 11365,
+      "setCode": "151C",
+      "collectorNumber": "002/151",
+      "slotText": { "E0619": "回复这只宝可梦「20」HP。" }
+    },
+    {
+      "gameplayId": "P002.11365",
+      "printId": 12501,
+      "setCode": "CSVE1C1",
+      "collectorNumber": "002/177",
+      "slotText": {
+        "E0619": "回复这只宝可梦「20」HP。"
+      }
+    },
+    {
+      "gameplayId": "P002.11365",
+      "printId": 14014,
+      "setCode": "CSVL1C",
+      "collectorNumber": "087/049",
+      "slotText": {
+        "E0619": "回复这只宝可梦「20」HP。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P002.11365",
+        "definitionId": "P002.11365.v1",
+        "name": "妙蛙草",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 1,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0619",
+            "name": "寄生种子",
+            "cost": [1, 11],
+            "damage": 30,
+            "a5Effect": [{ "kind": "heal", "target": "source", "amount": 20 }]
+          },
+          { "id": "D1304", "name": "藤鞭", "cost": [1, 1, 11], "damage": 80 }
+        ],
+        "evolvesFrom": "妙蛙种子"
+      }
+    }
+  ]
+}

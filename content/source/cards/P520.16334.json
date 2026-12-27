@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P520.16334",
+      "printId": 16334,
+      "setCode": "CSV7C",
+      "collectorNumber": "168/204",
+      "slotText": { "E1738": "在下一个自己的回合，这只宝可梦无法使用招式。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P520.16334",
+        "definitionId": "P520.16334.v1",
+        "name": "咕咕鸽",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 11,
+        "retreat": 0,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1693", "name": "高速飞行", "cost": [11], "damage": 20 },
+          {
+            "id": "E1738",
+            "name": "喷射之翼",
+            "cost": [11, 11],
+            "damage": 70,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "豆豆鸽"
+      }
+    }
+  ]
+}

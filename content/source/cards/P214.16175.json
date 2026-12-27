@@ -1,0 +1,49 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P214.16175",
+      "printId": 16175,
+      "setCode": "CSV7C",
+      "collectorNumber": "009/204",
+      "slotText": { "E2284": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P214.16175",
+        "definitionId": "P214.16175.v1",
+        "name": "赫拉克罗斯",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 1,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2284",
+            "name": "泰山压顶",
+            "cost": [1, 11, 11],
+            "damage": 60,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  { "kind": "condition", "side": "opponent", "spec": { "kind": "paralysis" } }
+                ],
+                "tails": []
+              }
+            ]
+          },
+          { "id": "D1630", "name": "地球上投", "cost": [1, 11, 11, 11], "damage": 130 }
+        ]
+      }
+    }
+  ]
+}

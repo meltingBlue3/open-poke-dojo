@@ -1,0 +1,87 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P1017",
+      "printId": 17404,
+      "setCode": "CSV8C",
+      "collectorNumber": "027/207",
+      "slotText": {
+        "E0284": "选择自己牌库中最多2张基本能量，在给对手看过之后，加入手牌。并重洗牌库。",
+        "E0380": "追加造成对手备战宝可梦数量×20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P1017",
+      "printId": 18193,
+      "setCode": "CSVH4C",
+      "collectorNumber": "004/059",
+      "slotText": {
+        "E0284": "选择自己牌库中最多2张基本能量，在给对手看过之后，加入手牌。并重洗牌库。",
+        "E0380": "追加造成对手备战宝可梦数量×20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P1017",
+      "printId": 19199,
+      "setCode": "CSVNC",
+      "collectorNumber": "009/040",
+      "slotText": {
+        "E0284": "选择自己牌库中最多2张基本能量，在给对手看过之后，加入手牌。并重洗牌库。",
+        "E0380": "追加造成对手备战宝可梦数量×20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P1017",
+      "printId": 19231,
+      "setCode": "CSVNC",
+      "collectorNumber": "041/040",
+      "slotText": {
+        "E0284": "选择自己牌库中最多2张基本能量，在给对手看过之后，加入手牌。并重洗牌库。",
+        "E0380": "追加造成对手备战宝可梦数量×20伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P1017",
+        "definitionId": "P1017.v1",
+        "name": "厄诡椪 碧草面具",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0284",
+            "name": "山中漫步",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "search_deck", "filter": "basic_energy", "max": 2, "reveal": true },
+              { "kind": "shuffle_deck" }
+            ]
+          },
+          {
+            "id": "E0380",
+            "name": "鬼返",
+            "cost": [1, 11],
+            "damage": 20,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 20,
+              "expr": { "kind": "bench_count", "scope": "opponent" }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

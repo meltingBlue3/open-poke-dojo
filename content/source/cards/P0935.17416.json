@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0935.17416",
+      "printId": 17416,
+      "setCode": "CSV8C",
+      "collectorNumber": "039/207",
+      "slotText": { "E0939": "选择这只宝可梦身上附着的1个能量，放于弃牌区。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0935.17416",
+        "definitionId": "P0935.17416.v1",
+        "name": "炭小侍",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1755", "name": "殴打", "cost": [2], "damage": 10 },
+          {
+            "id": "E0939",
+            "name": "喷射火焰",
+            "cost": [2, 2, 11],
+            "damage": 70,
+            "a5Effect": [{ "kind": "discard_attached_energy", "target": "active", "count": 1 }]
+          }
+        ]
+      }
+    }
+  ]
+}

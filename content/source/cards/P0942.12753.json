@@ -1,0 +1,50 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0942.12753",
+      "printId": 12753,
+      "setCode": "CSV2C",
+      "collectorNumber": "095/128",
+      "slotText": {
+        "E1711": "抛掷1次硬币如果为正面，则选择对手战斗宝可梦身上附着的1个能量，放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0942.12753",
+        "definitionId": "P0942.12753.v1",
+        "name": "偶叫獒",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 7,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1711",
+            "name": "咬碎",
+            "cost": [7, 7],
+            "damage": 30,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  { "kind": "discard_attached_energy", "target": "opponent_active", "count": 1 }
+                ],
+                "tails": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

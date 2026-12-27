@@ -1,0 +1,68 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P248.14069",
+      "printId": 14069,
+      "setCode": "PROMOSV04",
+      "collectorNumber": "027/SV-P",
+      "slotText": {
+        "E1343": "追加造成对手备战宝可梦数量×30伤害。",
+        "E1027": "将自己牌库上方4张卡牌放于弃牌区。"
+      }
+    },
+    {
+      "gameplayId": "P248.14069",
+      "printId": 14316,
+      "setCode": "CSV4C",
+      "collectorNumber": "077/129",
+      "slotText": {
+        "E1343": "追加造成对手备战宝可梦数量×30伤害。",
+        "E1027": "将自己牌库上方4张卡牌放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P248.14069",
+        "definitionId": "P248.14069.v1",
+        "name": "班基拉斯",
+        "category": "pokemon",
+        "hp": 180,
+        "attribute": 7,
+        "retreat": 3,
+        "stage": "stage2",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1343",
+            "name": "踢散",
+            "cost": [7],
+            "damage": 30,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 30,
+              "expr": { "kind": "bench_count", "scope": "opponent" }
+            }
+          },
+          {
+            "id": "E1027",
+            "name": "恐怖山岳",
+            "cost": [7, 7],
+            "damage": 230,
+            "a5Effect": [
+              { "kind": "behavior", "id": "resource.discard_top", "params": { "count": 4 } }
+            ]
+          }
+        ],
+        "evolvesFrom": "沙基拉斯",
+        "skipFrom": "幼基拉斯"
+      }
+    }
+  ]
+}

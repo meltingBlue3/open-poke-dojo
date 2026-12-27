@@ -1,0 +1,44 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0955.15647",
+      "printId": 15647,
+      "setCode": "CSV6C",
+      "collectorNumber": "060/128",
+      "slotText": { "E2597": "追加造成对手战斗宝可梦身上附着的能量数量×10伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0955.15647",
+        "definitionId": "P0955.15647.v1",
+        "name": "飘飘雏",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2597",
+            "name": "精神强念",
+            "cost": [5, 5],
+            "damage": 10,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 10,
+              "expr": { "kind": "attached_energy_units", "scope": "opponent_active" }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

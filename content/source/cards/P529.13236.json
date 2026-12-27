@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P529.13236",
+      "printId": 13236,
+      "setCode": "CSV3C",
+      "collectorNumber": "073/130",
+      "slotText": { "E2946": "抛掷1次硬币如果为正面，则追加造成10伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P529.13236",
+        "definitionId": "P529.13236.v1",
+        "name": "螺钉地鼠",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2946",
+            "name": "顶起",
+            "cost": [11],
+            "damage": 10,
+            "coin": { "count": 1, "per": 10 }
+          }
+        ]
+      }
+    }
+  ]
+}

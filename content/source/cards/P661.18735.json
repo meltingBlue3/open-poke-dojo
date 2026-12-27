@@ -1,0 +1,49 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P661.18735",
+      "printId": 18735,
+      "setCode": "CSV9C",
+      "collectorNumber": "165/208",
+      "slotText": {
+        "E0373": "将对手的战斗宝可梦与备战宝可梦互换。[放于战斗场的宝可梦由对手选择。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P661.18735",
+        "definitionId": "P661.18735.v1",
+        "name": "小箭雀",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0373",
+            "name": "顶回",
+            "cost": [11],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "switch_active",
+                "side": "opponent",
+                "target": "active",
+                "chooser": "opponent"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

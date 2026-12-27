@@ -1,0 +1,46 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0951",
+      "printId": 11846,
+      "setCode": "CSV1C",
+      "collectorNumber": "019/127",
+      "slotText": { "E1934": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【灼伤】状态。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0951",
+        "definitionId": "P0951.v1",
+        "name": "热辣娃",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1934",
+            "name": "微辣",
+            "cost": [11],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [{ "kind": "condition", "side": "opponent", "spec": { "kind": "burn" } }],
+                "tails": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

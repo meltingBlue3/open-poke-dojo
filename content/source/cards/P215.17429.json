@@ -1,0 +1,52 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P215.17429",
+      "printId": 17429,
+      "setCode": "CSV8C",
+      "collectorNumber": "052/207",
+      "slotText": { "E2611": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P215.17429",
+        "definitionId": "P215.17429.v1",
+        "name": "狃拉",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1759", "name": "居合劈", "cost": [3], "damage": 10 },
+          {
+            "id": "E2611",
+            "name": "紧逼",
+            "cost": [3, 3],
+            "damage": 30,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_retreat",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

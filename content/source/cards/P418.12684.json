@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P418.12684",
+      "printId": 12684,
+      "setCode": "CSV2C",
+      "collectorNumber": "026/128",
+      "slotText": { "E0495": "抛掷1次硬币如果为正面，则追加造成10伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P418.12684",
+        "definitionId": "P418.12684.v1",
+        "name": "泳圈鼬",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0495",
+            "name": "电光一闪",
+            "cost": [11],
+            "damage": 10,
+            "coin": { "count": 1, "per": 10 }
+          }
+        ]
+      }
+    }
+  ]
+}

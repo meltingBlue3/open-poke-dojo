@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P1008",
+      "printId": 14073,
+      "setCode": "PROMOSV04",
+      "collectorNumber": "031/SV-P",
+      "slotText": { "E5334": "给对手的1只备战宝可梦，也造成30伤害。[备战宝可梦不计算弱点、抗性。]" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P1008",
+        "definitionId": "P1008.v1",
+        "name": "密勒顿",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1496", "name": "锐利之牙", "cost": [11, 11], "damage": 30 },
+          {
+            "id": "E5334",
+            "name": "雷电镭射",
+            "cost": [4, 11, 11],
+            "damage": 90,
+            "targets": { "benchDamage": 30, "count": 1 }
+          }
+        ]
+      }
+    }
+  ]
+}

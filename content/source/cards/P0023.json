@@ -1,0 +1,49 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0023",
+      "printId": 20071,
+      "setCode": "CSV10C",
+      "collectorNumber": "120/222",
+      "slotText": { "E2008": "抛掷1次硬币，如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0023",
+        "definitionId": "P0023.v1",
+        "name": "火箭队的阿柏蛇",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2008",
+            "name": "扯后腿",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  { "kind": "condition", "side": "opponent", "spec": { "kind": "paralysis" } }
+                ],
+                "tails": []
+              }
+            ]
+          },
+          { "id": "D0289", "name": "啃咬", "cost": [7], "damage": 10 }
+        ]
+      }
+    }
+  ]
+}

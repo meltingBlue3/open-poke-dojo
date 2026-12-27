@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0906.17066",
+      "printId": 17066,
+      "setCode": "PROMOCBB01",
+      "collectorNumber": "118/SV-P",
+      "slotText": { "E0049": "回复这只宝可梦「10」HP。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0906.17066",
+        "definitionId": "P0906.17066.v1",
+        "name": "新叶喵",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0049",
+            "name": "微微吸取",
+            "cost": [1],
+            "damage": 10,
+            "a5Effect": [{ "kind": "heal", "target": "source", "amount": 10 }]
+          }
+        ]
+      }
+    }
+  ]
+}

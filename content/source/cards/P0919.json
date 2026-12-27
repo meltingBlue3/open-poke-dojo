@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0919",
+      "printId": 12671,
+      "setCode": "CSV2C",
+      "collectorNumber": "013/128",
+      "slotText": { "E2783": "抛掷1次硬币如果为反面，则这个招式失败。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0919",
+        "definitionId": "P0919.v1",
+        "name": "豆蟋蟀",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E2783", "name": "踹", "cost": [1], "damage": 30, "coin": "fail_on_tails" }
+        ]
+      }
+    }
+  ]
+}

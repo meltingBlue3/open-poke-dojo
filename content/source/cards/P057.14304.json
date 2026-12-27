@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P057.14304",
+      "printId": 14304,
+      "setCode": "CSV4C",
+      "collectorNumber": "065/129",
+      "slotText": { "E2492": "抛掷1次硬币如果为正面，则追加造成60伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P057.14304",
+        "definitionId": "P057.14304.v1",
+        "name": "火暴猴",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0736", "name": "踢倒", "cost": [6], "damage": 30 },
+          {
+            "id": "E2492",
+            "name": "痛打一顿",
+            "cost": [6, 11],
+            "damage": 60,
+            "coin": { "count": 1, "per": 60 }
+          }
+        ],
+        "evolvesFrom": "猴怪"
+      }
+    }
+  ]
+}

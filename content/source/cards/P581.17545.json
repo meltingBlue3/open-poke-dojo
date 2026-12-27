@@ -1,0 +1,58 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P581.17545",
+      "printId": 17545,
+      "setCode": "CSV8C",
+      "collectorNumber": "168/207",
+      "slotText": { "E2097": "如果对手的战斗宝可梦是「宝可梦【ex】・V」的话，则追加造成90伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P581.17545",
+        "definitionId": "P581.17545.v1",
+        "name": "舞天鹅",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2097",
+            "name": "斗志之翼",
+            "cost": [11],
+            "damage": 20,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "opponent_active_matches",
+                "predicate": {
+                  "kind": "any",
+                  "predicates": [
+                    { "kind": "hasTrait", "value": "ex" },
+                    { "kind": "hasTrait", "value": "V" },
+                    { "kind": "hasTrait", "value": "VSTAR" },
+                    { "kind": "hasTrait", "value": "VMAX" },
+                    { "kind": "hasTrait", "value": "V-UNION" }
+                  ]
+                }
+              },
+              "then": { "kind": "const", "value": 90 }
+            }
+          },
+          { "id": "D1797", "name": "起风", "cost": [11, 11], "damage": 70 }
+        ],
+        "evolvesFrom": "鸭宝宝"
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P596.14702",
+      "printId": 14702,
+      "setCode": "CSV5C",
+      "collectorNumber": "045/129",
+      "slotText": { "E2467": "给对手的1只备战宝可梦，也造成30伤害。[备战宝可梦不计算弱点、抗性。]" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P596.14702",
+        "definitionId": "P596.14702.v1",
+        "name": "电蜘蛛",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2467",
+            "name": "电气子弹",
+            "cost": [4],
+            "damage": 50,
+            "targets": { "benchDamage": 30, "count": 1 }
+          }
+        ],
+        "evolvesFrom": "电电虫"
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P586.22796",
+      "printId": 22796,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "007/086",
+      "slotText": {
+        "E1071": "将对手的战斗宝可梦与备战宝可梦互换。[放于战斗场的宝可梦由对手选择。]"
+      }
+    },
+    {
+      "gameplayId": "P586.22796",
+      "printId": 22881,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "092/086",
+      "slotText": {
+        "E1071": "将对手的战斗宝可梦与备战宝可梦互换。[放于战斗场的宝可梦由对手选择。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P586.22796",
+        "definitionId": "P586.22796.v1",
+        "name": "萌芽鹿",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 1,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1071",
+            "name": "撞飞",
+            "cost": [11, 11],
+            "damage": 50,
+            "a5Effect": [
+              {
+                "kind": "switch_active",
+                "side": "opponent",
+                "target": "active",
+                "chooser": "opponent"
+              }
+            ]
+          },
+          { "id": "D2061", "name": "日光束", "cost": [1, 11, 11], "damage": 100 }
+        ],
+        "evolvesFrom": "四季鹿"
+      }
+    }
+  ]
+}

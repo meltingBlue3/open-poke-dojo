@@ -1,0 +1,97 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0532",
+      "printId": 17487,
+      "setCode": "CSV8C",
+      "collectorNumber": "110/207",
+      "slotText": { "E0097": "抛掷1次硬币如果为反面，则这个招式失败。" }
+    },
+    {
+      "gameplayId": "P0532",
+      "printId": 18458,
+      "setCode": "CBB5C",
+      "collectorNumber": "14 01/07",
+      "slotText": {
+        "E0097": "抛掷1次硬币如果为反面，则这个招式失败。"
+      }
+    },
+    {
+      "gameplayId": "P0532",
+      "printId": 18459,
+      "setCode": "CBB5C",
+      "collectorNumber": "14 02/07",
+      "slotText": {
+        "E0097": "抛掷1次硬币如果为反面，则这个招式失败。"
+      }
+    },
+    {
+      "gameplayId": "P0532",
+      "printId": 18460,
+      "setCode": "CBB5C",
+      "collectorNumber": "14 03/07",
+      "slotText": {
+        "E0097": "抛掷1次硬币如果为反面，则这个招式失败。"
+      }
+    },
+    {
+      "gameplayId": "P0532",
+      "printId": 18461,
+      "setCode": "CBB5C",
+      "collectorNumber": "14 04/07",
+      "slotText": {
+        "E0097": "抛掷1次硬币如果为反面，则这个招式失败。"
+      }
+    },
+    {
+      "gameplayId": "P0532",
+      "printId": 18462,
+      "setCode": "CBB5C",
+      "collectorNumber": "14 05/07",
+      "slotText": {
+        "E0097": "抛掷1次硬币如果为反面，则这个招式失败。"
+      }
+    },
+    {
+      "gameplayId": "P0532",
+      "printId": 18463,
+      "setCode": "CBB5C",
+      "collectorNumber": "14 06/07",
+      "slotText": {
+        "E0097": "抛掷1次硬币如果为反面，则这个招式失败。"
+      }
+    },
+    {
+      "gameplayId": "P0532",
+      "printId": 18464,
+      "setCode": "CBB5C",
+      "collectorNumber": "14 07/07",
+      "slotText": {
+        "E0097": "抛掷1次硬币如果为反面，则这个招式失败。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0532",
+        "definitionId": "P0532.v1",
+        "name": "搬运小匠",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E0097", "name": "全力重拳", "cost": [6], "damage": 40, "coin": "fail_on_tails" }
+        ]
+      }
+    }
+  ]
+}

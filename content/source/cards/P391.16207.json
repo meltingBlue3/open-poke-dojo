@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P391.16207",
+      "printId": 16207,
+      "setCode": "CSV7C",
+      "collectorNumber": "041/204",
+      "slotText": { "E2981": "选择这只宝可梦身上附着的1个能量，放于弃牌区。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P391.16207",
+        "definitionId": "P391.16207.v1",
+        "name": "猛火猴",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 2,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1642", "name": "劈击", "cost": [2, 11], "damage": 40 },
+          {
+            "id": "E2981",
+            "name": "高温重击",
+            "cost": [2, 2, 11],
+            "damage": 80,
+            "a5Effect": [{ "kind": "discard_attached_energy", "target": "active", "count": 1 }]
+          }
+        ],
+        "evolvesFrom": "小火焰猴"
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P332.11831",
+      "printId": 11831,
+      "setCode": "CSV1C",
+      "collectorNumber": "004/127",
+      "slotText": {
+        "F0124": "当这只宝可梦，在战斗场上受到对手宝可梦的招式的伤害时，将3个伤害指示物放置于使用了招式的宝可梦身上。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P332.11831",
+        "definitionId": "P332.11831.v1",
+        "name": "梦歌仙人掌",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 1,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [{ "id": "F0124", "name": "反击针刺", "script": "std.retaliate-three" }],
+        "attacks": [{ "id": "D1367", "name": "尖刺射击", "cost": [11, 11, 11], "damage": 110 }],
+        "evolvesFrom": "刺球仙人掌"
+      }
+    }
+  ]
+}

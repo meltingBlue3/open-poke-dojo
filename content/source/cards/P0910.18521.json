@@ -1,0 +1,104 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0910.18521",
+      "printId": 18521,
+      "setCode": "CBB5C",
+      "collectorNumber": "23 01/07",
+      "slotText": { "E0164": "抛掷1次硬币如果为正面，则追加造成50伤害。" }
+    },
+    {
+      "gameplayId": "P0910.18521",
+      "printId": 18522,
+      "setCode": "CBB5C",
+      "collectorNumber": "23 02/07",
+      "slotText": {
+        "E0164": "抛掷1次硬币如果为正面，则追加造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "P0910.18521",
+      "printId": 18523,
+      "setCode": "CBB5C",
+      "collectorNumber": "23 03/07",
+      "slotText": {
+        "E0164": "抛掷1次硬币如果为正面，则追加造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "P0910.18521",
+      "printId": 18524,
+      "setCode": "CBB5C",
+      "collectorNumber": "23 04/07",
+      "slotText": {
+        "E0164": "抛掷1次硬币如果为正面，则追加造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "P0910.18521",
+      "printId": 18525,
+      "setCode": "CBB5C",
+      "collectorNumber": "23 05/07",
+      "slotText": {
+        "E0164": "抛掷1次硬币如果为正面，则追加造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "P0910.18521",
+      "printId": 18526,
+      "setCode": "CBB5C",
+      "collectorNumber": "23 06/07",
+      "slotText": {
+        "E0164": "抛掷1次硬币如果为正面，则追加造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "P0910.18521",
+      "printId": 18527,
+      "setCode": "CBB5C",
+      "collectorNumber": "23 07/07",
+      "slotText": {
+        "E0164": "抛掷1次硬币如果为正面，则追加造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "P0910.18521",
+      "printId": 18601,
+      "setCode": "CSV9C",
+      "collectorNumber": "031/208",
+      "slotText": {
+        "E0164": "抛掷1次硬币如果为正面，则追加造成50伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0910.18521",
+        "definitionId": "P0910.18521.v1",
+        "name": "炙烫鳄",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 2,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0164",
+            "name": "高温吐息",
+            "cost": [2, 11],
+            "damage": 30,
+            "coin": { "count": 1, "per": 50 }
+          }
+        ],
+        "evolvesFrom": "呆火鳄"
+      }
+    }
+  ]
+}

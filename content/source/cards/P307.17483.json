@@ -1,0 +1,113 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P307.17483",
+      "printId": 17483,
+      "setCode": "CSV8C",
+      "collectorNumber": "106/207",
+      "slotText": { "E0034": "回复这只宝可梦「20」HP。" }
+    },
+    {
+      "gameplayId": "P307.17483",
+      "printId": 19243,
+      "setCode": "PROMOSVEVENT03",
+      "collectorNumber": "266/SV-P",
+      "slotText": {
+        "E0034": "回复这只宝可梦「20」HP。"
+      }
+    },
+    {
+      "gameplayId": "P307.17483",
+      "printId": 21341,
+      "setCode": "CBB6C",
+      "collectorNumber": "07 01/07",
+      "slotText": {
+        "E0034": "回复这只宝可梦「20」HP。"
+      }
+    },
+    {
+      "gameplayId": "P307.17483",
+      "printId": 21342,
+      "setCode": "CBB6C",
+      "collectorNumber": "07 02/07",
+      "slotText": {
+        "E0034": "回复这只宝可梦「20」HP。"
+      }
+    },
+    {
+      "gameplayId": "P307.17483",
+      "printId": 21343,
+      "setCode": "CBB6C",
+      "collectorNumber": "07 03/07",
+      "slotText": {
+        "E0034": "回复这只宝可梦「20」HP。"
+      }
+    },
+    {
+      "gameplayId": "P307.17483",
+      "printId": 21344,
+      "setCode": "CBB6C",
+      "collectorNumber": "07 04/07",
+      "slotText": {
+        "E0034": "回复这只宝可梦「20」HP。"
+      }
+    },
+    {
+      "gameplayId": "P307.17483",
+      "printId": 21345,
+      "setCode": "CBB6C",
+      "collectorNumber": "07 05/07",
+      "slotText": {
+        "E0034": "回复这只宝可梦「20」HP。"
+      }
+    },
+    {
+      "gameplayId": "P307.17483",
+      "printId": 21346,
+      "setCode": "CBB6C",
+      "collectorNumber": "07 06/07",
+      "slotText": {
+        "E0034": "回复这只宝可梦「20」HP。"
+      }
+    },
+    {
+      "gameplayId": "P307.17483",
+      "printId": 21347,
+      "setCode": "CBB6C",
+      "collectorNumber": "07 07/07",
+      "slotText": {
+        "E0034": "回复这只宝可梦「20」HP。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P307.17483",
+        "definitionId": "P307.17483.v1",
+        "name": "玛沙那",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0034",
+            "name": "冥想",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [{ "kind": "heal", "target": "source", "amount": 20 }]
+          },
+          { "id": "D1771", "name": "劈击", "cost": [6, 11, 11], "damage": 50 }
+        ]
+      }
+    }
+  ]
+}

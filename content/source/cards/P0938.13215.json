@@ -1,0 +1,48 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0938.13215",
+      "printId": 13215,
+      "setCode": "CSV3C",
+      "collectorNumber": "052/130",
+      "slotText": { "E2475": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0938.13215",
+        "definitionId": "P0938.13215.v1",
+        "name": "光蚪仔",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2475",
+            "name": "电磁波",
+            "cost": [4],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  { "kind": "condition", "side": "opponent", "spec": { "kind": "paralysis" } }
+                ],
+                "tails": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

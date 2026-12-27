@@ -1,0 +1,52 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P615.22485",
+      "printId": 22485,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "030/086",
+      "slotText": {
+        "E1012": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。然后，给新出场的宝可梦造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P615.22485",
+      "printId": 22570,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "115/086",
+      "slotText": {
+        "E1012": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。然后，给新出场的宝可梦造成20伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P615.22485",
+        "definitionId": "P615.22485.v1",
+        "name": "几何雪花",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1012",
+            "name": "强行拖出",
+            "cost": [3],
+            "damage": 20,
+            "preDamageSwitch": "self"
+          },
+          { "id": "D2051", "name": "冰柱", "cost": [3], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

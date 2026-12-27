@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P871.14274",
+      "printId": 14274,
+      "setCode": "CSV4C",
+      "collectorNumber": "035/129",
+      "slotText": { "E1868": "选择对手战斗宝可梦身上附着的1个能量，放于弃牌区。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P871.14274",
+        "definitionId": "P871.14274.v1",
+        "name": "啪嚓海胆",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 4,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1868",
+            "name": "尖刺粉碎",
+            "cost": [4, 4, 4],
+            "damage": 70,
+            "a5Effect": [
+              { "kind": "discard_attached_energy", "target": "opponent_active", "count": 1 }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P463.16322",
+      "printId": 16322,
+      "setCode": "CSV7C",
+      "collectorNumber": "156/204",
+      "slotText": {
+        "E2285": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。",
+        "E2688": "抛掷4次硬币，造成正面次数×70伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P463.16322",
+        "definitionId": "P463.16322.v1",
+        "name": "大舌舔",
+        "category": "pokemon",
+        "hp": 150,
+        "attribute": 11,
+        "retreat": 4,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2285",
+            "name": "泰山压顶",
+            "cost": [11, 11],
+            "damage": 50,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  { "kind": "condition", "side": "opponent", "spec": { "kind": "paralysis" } }
+                ],
+                "tails": []
+              }
+            ]
+          },
+          {
+            "id": "E2688",
+            "name": "舌舔飓风",
+            "cost": [11, 11, 11, 11],
+            "damage": 0,
+            "coin": { "count": 4, "per": 70 }
+          }
+        ],
+        "evolvesFrom": "大舌头"
+      }
+    }
+  ]
+}

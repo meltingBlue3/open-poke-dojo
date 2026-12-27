@@ -1,0 +1,51 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0917.13176",
+      "printId": 13176,
+      "setCode": "CSV3C",
+      "collectorNumber": "013/130",
+      "slotText": { "E1098": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0917.13176",
+        "definitionId": "P0917.13176.v1",
+        "name": "团珠蛛",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1098",
+            "name": "束缚",
+            "cost": [1],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_retreat",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

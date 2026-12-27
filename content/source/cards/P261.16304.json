@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P261.16304",
+      "printId": 16304,
+      "setCode": "CSV7C",
+      "collectorNumber": "138/204",
+      "slotText": { "E1707": "抛掷1次硬币如果为正面，则追加造成20伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P261.16304",
+        "definitionId": "P261.16304.v1",
+        "name": "土狼犬",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1707",
+            "name": "咬尽",
+            "cost": [7, 11],
+            "damage": 30,
+            "coin": { "count": 1, "per": 20 }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P736.18577",
+      "printId": 18577,
+      "setCode": "CSV9C",
+      "collectorNumber": "007/208",
+      "slotText": { "E2438": "抛掷1次硬币如果为正面，则追加造成30伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P736.18577",
+        "definitionId": "P736.18577.v1",
+        "name": "强颚鸡母虫",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 1,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2438",
+            "name": "猛袭",
+            "cost": [11, 11],
+            "damage": 10,
+            "coin": { "count": 1, "per": 30 }
+          }
+        ]
+      }
+    }
+  ]
+}

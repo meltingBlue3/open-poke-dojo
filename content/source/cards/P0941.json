@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0941",
+      "printId": 12707,
+      "setCode": "CSV2C",
+      "collectorNumber": "049/128",
+      "slotText": { "E1737": "在下一个自己的回合，这只宝可梦无法使用招式。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0941",
+        "definitionId": "P0941.v1",
+        "name": "大电海燕",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 4,
+        "retreat": 0,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0349", "name": "啄", "cost": [11], "damage": 20 },
+          {
+            "id": "E1737",
+            "name": "喷射之翼",
+            "cost": [11, 11, 11],
+            "damage": 150,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "电海燕"
+      }
+    }
+  ]
+}

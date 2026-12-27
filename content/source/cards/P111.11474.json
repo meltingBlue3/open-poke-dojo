@@ -1,0 +1,50 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P111.11474",
+      "printId": 11474,
+      "setCode": "151C",
+      "collectorNumber": "111/151",
+      "slotText": {
+        "E2081": "将对手的战斗宝可梦与备战宝可梦互换。[放于战斗场的宝可梦由对手选择。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P111.11474",
+        "definitionId": "P111.11474.v1",
+        "name": "独角犀牛",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 6,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2081",
+            "name": "撞飞",
+            "cost": [6, 11],
+            "damage": 20,
+            "a5Effect": [
+              {
+                "kind": "switch_active",
+                "side": "opponent",
+                "target": "active",
+                "chooser": "opponent"
+              }
+            ]
+          },
+          { "id": "D1351", "name": "岩石粉碎", "cost": [6, 6, 11], "damage": 70 }
+        ]
+      }
+    }
+  ]
+}

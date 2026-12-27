@@ -1,0 +1,58 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P548.22461",
+      "printId": 22461,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "006/086",
+      "slotText": {
+        "E0794": "抛掷1次硬币，如果为正面，则在下一个对手的回合，这只宝可梦不会受到招式的伤害和效果影响。"
+      }
+    },
+    {
+      "gameplayId": "P548.22461",
+      "printId": 22546,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "091/086",
+      "slotText": {
+        "E0794": "抛掷1次硬币，如果为正面，则在下一个对手的回合，这只宝可梦不会受到招式的伤害和效果影响。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P548.22461",
+        "definitionId": "P548.22461.v1",
+        "name": "百合根娃娃",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0794",
+            "name": "躲藏",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [{ "kind": "behavior", "id": "std.protect-next-attack-turn" }],
+                "tails": []
+              }
+            ]
+          },
+          { "id": "D0789", "name": "树叶", "cost": [1], "damage": 10 }
+        ]
+      }
+    }
+  ]
+}

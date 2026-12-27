@@ -1,0 +1,62 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P148.11511",
+      "printId": 11511,
+      "setCode": "151C",
+      "collectorNumber": "148/151",
+      "slotText": { "E1131": "在下一个自己的回合，这只宝可梦无法使用招式。" }
+    },
+    {
+      "gameplayId": "P148.11511",
+      "printId": 14035,
+      "setCode": "CSVL1C",
+      "collectorNumber": "108/049",
+      "slotText": {
+        "E1131": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P148.11511",
+        "definitionId": "P148.11511.v1",
+        "name": "哈克龙",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 10,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": null,
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1365", "name": "敲打", "cost": [3], "damage": 20 },
+          {
+            "id": "E1131",
+            "name": "水流斩",
+            "cost": [3, 4],
+            "damage": 90,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "迷你龙"
+      }
+    }
+  ]
+}

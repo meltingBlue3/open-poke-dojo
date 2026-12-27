@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0971.14714",
+      "printId": 14714,
+      "setCode": "CSV5C",
+      "collectorNumber": "057/129",
+      "slotText": { "E1842": "抛掷1次硬币如果为正面，则追加造成30伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0971.14714",
+        "definitionId": "P0971.14714.v1",
+        "name": "墓仔狗",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 5,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1842",
+            "name": "嬉闹",
+            "cost": [11, 11, 11],
+            "damage": 30,
+            "coin": { "count": 1, "per": 30 }
+          }
+        ]
+      }
+    }
+  ]
+}

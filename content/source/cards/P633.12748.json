@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P633.12748",
+      "printId": 12748,
+      "setCode": "CSV2C",
+      "collectorNumber": "090/128",
+      "slotText": { "E2437": "抛掷1次硬币如果为正面，则追加造成20伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P633.12748",
+        "definitionId": "P633.12748.v1",
+        "name": "单首龙",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2437",
+            "name": "猛袭",
+            "cost": [7, 11],
+            "damage": 20,
+            "coin": { "count": 1, "per": 20 }
+          }
+        ]
+      }
+    }
+  ]
+}

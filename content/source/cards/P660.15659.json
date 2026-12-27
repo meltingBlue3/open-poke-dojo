@@ -1,0 +1,44 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P660.15659",
+      "printId": 15659,
+      "setCode": "CSV6C",
+      "collectorNumber": "072/128",
+      "slotText": { "E2093": "将对手牌库上方1张卡牌放于弃牌区。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P660.15659",
+        "definitionId": "P660.15659.v1",
+        "name": "掘地兔",
+        "category": "pokemon",
+        "hp": 140,
+        "attribute": 6,
+        "retreat": 4,
+        "stage": "stage1",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1613", "name": "掷泥", "cost": [11, 11], "damage": 50 },
+          {
+            "id": "E2093",
+            "name": "敲打重锤",
+            "cost": [6, 6, 11],
+            "damage": 120,
+            "a5Effect": [
+              { "kind": "behavior", "id": "rules.discard-opponent-top", "params": { "count": 1 } }
+            ]
+          }
+        ],
+        "evolvesFrom": "掘掘兔"
+      }
+    }
+  ]
+}

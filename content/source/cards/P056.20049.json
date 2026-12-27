@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P056.20049",
+      "printId": 20049,
+      "setCode": "CSV10C",
+      "collectorNumber": "098/222",
+      "slotText": { "E2781": "抛掷1次硬币，如果为反面，则这个招式失败。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P056.20049",
+        "definitionId": "P056.20049.v1",
+        "name": "猴怪",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E2781", "name": "踹", "cost": [6], "damage": 30, "coin": "fail_on_tails" }
+        ]
+      }
+    }
+  ]
+}

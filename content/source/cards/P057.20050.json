@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P057.20050",
+      "printId": 20050,
+      "setCode": "CSV10C",
+      "collectorNumber": "099/222",
+      "slotText": {
+        "E1925": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。然后，给新出场的宝可梦造成30伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P057.20050",
+        "definitionId": "P057.20050.v1",
+        "name": "火暴猴",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1925",
+            "name": "强行拖出",
+            "cost": [6],
+            "damage": 30,
+            "preDamageSwitch": "self"
+          }
+        ],
+        "evolvesFrom": "猴怪"
+      }
+    }
+  ]
+}

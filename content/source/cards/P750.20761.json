@@ -1,0 +1,39 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P750.20761",
+      "printId": 20761,
+      "setCode": "PROMOSVEVENT04",
+      "collectorNumber": "329/SV-P",
+      "slotText": { "F0473": "这只宝可梦所受到的招式的伤害「-30」。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P750.20761",
+        "definitionId": "P750.20761.v1",
+        "name": "重泥挽马",
+        "category": "pokemon",
+        "hp": 150,
+        "attribute": 6,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0473",
+            "name": "泥巴膜",
+            "staticModifiers": [{ "kind": "damage_in", "scope": "self", "delta": -30 }]
+          }
+        ],
+        "attacks": [{ "id": "D1956", "name": "重磅冲击", "cost": [6, 6, 11], "damage": 130 }],
+        "evolvesFrom": "泥驴仔"
+      }
+    }
+  ]
+}

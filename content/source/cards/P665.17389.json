@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P665.17389",
+      "printId": 17389,
+      "setCode": "CSV8C",
+      "collectorNumber": "012/207",
+      "slotText": { "E2752": "将这只宝可梦与备战宝可梦互换。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P665.17389",
+        "definitionId": "P665.17389.v1",
+        "name": "粉蝶蛹",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 1,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2752",
+            "name": "走来走去",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [{ "kind": "switch_active", "side": "self", "target": "active" }]
+          },
+          { "id": "D0042", "name": "撞击", "cost": [1], "damage": 30 }
+        ],
+        "evolvesFrom": "粉蝶虫"
+      }
+    }
+  ]
+}

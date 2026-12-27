@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0974.17442",
+      "printId": 17442,
+      "setCode": "CSV8C",
+      "collectorNumber": "065/207",
+      "slotText": { "E1683": "回复这只宝可梦「20」HP。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0974.17442",
+        "definitionId": "P0974.17442.v1",
+        "name": "走鲸",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 3,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1683",
+            "name": "吸取鳍",
+            "cost": [3, 11],
+            "damage": 20,
+            "a5Effect": [{ "kind": "heal", "target": "source", "amount": 20 }]
+          }
+        ]
+      }
+    }
+  ]
+}

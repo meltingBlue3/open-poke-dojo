@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P740.13238",
+      "printId": 13238,
+      "setCode": "CSV3C",
+      "collectorNumber": "075/130",
+      "slotText": { "E2039": "在下一个自己的回合，这只宝可梦无法使用招式。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P740.13238",
+        "definitionId": "P740.13238.v1",
+        "name": "好胜毛蟹",
+        "category": "pokemon",
+        "hp": 160,
+        "attribute": 6,
+        "retreat": 4,
+        "stage": "stage1",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1477", "name": "正面对决", "cost": [6, 11], "damage": 50 },
+          {
+            "id": "E2039",
+            "name": "拳斗冲击",
+            "cost": [6, 6, 11],
+            "damage": 170,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "好胜蟹"
+      }
+    }
+  ]
+}

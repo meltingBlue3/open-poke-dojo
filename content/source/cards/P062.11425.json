@@ -1,0 +1,60 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P062.11425",
+      "printId": 11425,
+      "setCode": "151C",
+      "collectorNumber": "062/151",
+      "slotText": {
+        "E2277": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。",
+        "E2745": "抛掷1次硬币如果为正面，则追加造成150伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P062.11425",
+        "definitionId": "P062.11425.v1",
+        "name": "蚊香泳士",
+        "category": "pokemon",
+        "hp": 160,
+        "attribute": 3,
+        "retreat": 2,
+        "stage": "stage2",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2277",
+            "name": "泡沫光线",
+            "cost": [3],
+            "damage": 50,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  { "kind": "condition", "side": "opponent", "spec": { "kind": "paralysis" } }
+                ],
+                "tails": []
+              }
+            ]
+          },
+          {
+            "id": "E2745",
+            "name": "豪爽拳",
+            "cost": [3, 11, 11],
+            "damage": 100,
+            "coin": { "count": 1, "per": 150 }
+          }
+        ],
+        "evolvesFrom": "蚊香君",
+        "skipFrom": "蚊香蝌蚪"
+      }
+    }
+  ]
+}

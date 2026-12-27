@@ -1,0 +1,49 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P562.22825",
+      "printId": 22825,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "036/086",
+      "slotText": { "E1231": "抛掷1次硬币，如果为正面，则追加造成20伤害。" }
+    },
+    {
+      "gameplayId": "P562.22825",
+      "printId": 22908,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "119/086",
+      "slotText": {
+        "E1231": "抛掷1次硬币，如果为正面，则追加造成20伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P562.22825",
+        "definitionId": "P562.22825.v1",
+        "name": "哭哭面具",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1231",
+            "name": "祈求",
+            "cost": [5, 11],
+            "damage": 20,
+            "coin": { "count": 1, "per": 20 }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0992",
+      "printId": 16255,
+      "setCode": "CSV7C",
+      "collectorNumber": "089/204",
+      "slotText": {
+        "E0577": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。",
+        "E0784": "如果对手的战斗宝可梦是「宝可梦【ex】・V」的话，则追加造成80伤害。"
+      }
+    },
+    {
+      "gameplayId": "P0992",
+      "printId": 18197,
+      "setCode": "CSVH4C",
+      "collectorNumber": "006/059",
+      "slotText": {
+        "E0577": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。",
+        "E0784": "如果对手的战斗宝可梦是「宝可梦【ex】・V」的话，则追加造成80伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0992",
+        "definitionId": "P0992.v1",
+        "name": "铁臂膀",
+        "category": "pokemon",
+        "hp": 140,
+        "attribute": 4,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": ["future"],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0577",
+            "name": "冲击波",
+            "cost": [4, 11],
+            "damage": 30,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  { "kind": "condition", "side": "opponent", "spec": { "kind": "paralysis" } }
+                ],
+                "tails": []
+              }
+            ]
+          },
+          {
+            "id": "E0784",
+            "name": "超合金之手",
+            "cost": [4, 4, 11],
+            "damage": 80,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "opponent_active_matches",
+                "predicate": {
+                  "kind": "any",
+                  "predicates": [
+                    { "kind": "hasTrait", "value": "ex" },
+                    { "kind": "hasTrait", "value": "V" },
+                    { "kind": "hasTrait", "value": "VSTAR" },
+                    { "kind": "hasTrait", "value": "VMAX" },
+                    { "kind": "hasTrait", "value": "V-UNION" }
+                  ]
+                }
+              },
+              "then": { "kind": "const", "value": 80 }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

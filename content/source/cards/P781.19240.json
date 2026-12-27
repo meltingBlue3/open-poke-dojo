@@ -1,0 +1,52 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P781.19240",
+      "printId": 19240,
+      "setCode": "PROMOSVEVENT03",
+      "collectorNumber": "263/SV-P",
+      "slotText": { "E2175": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P781.19240",
+        "definitionId": "P781.19240.v1",
+        "name": "破破舵轮",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 5,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2175",
+            "name": "束缚",
+            "cost": [5, 11, 11],
+            "damage": 60,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_retreat",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          { "id": "D1877", "name": "巨锚粉碎", "cost": [5, 5, 11, 11], "damage": 130 }
+        ]
+      }
+    }
+  ]
+}

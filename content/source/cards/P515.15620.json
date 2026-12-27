@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P515.15620",
+      "printId": 15620,
+      "setCode": "CSV6C",
+      "collectorNumber": "033/128",
+      "slotText": {
+        "E0005": "选择自己牌库中的1张【基础】宝可梦，放于备战区。并重洗牌库。",
+        "E2240": "令对手的战斗宝可梦陷入【睡眠】状态。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P515.15620",
+        "definitionId": "P515.15620.v1",
+        "name": "冷水猴",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0005",
+            "name": "呼朋引伴",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "search_deck", "filter": "bench_basic", "max": 1 },
+              { "kind": "shuffle_deck" }
+            ]
+          },
+          {
+            "id": "E2240",
+            "name": "水之波动",
+            "cost": [3, 11, 11],
+            "damage": 30,
+            "a5Effect": [{ "kind": "condition", "side": "opponent", "spec": { "kind": "sleep" } }]
+          }
+        ]
+      }
+    }
+  ]
+}

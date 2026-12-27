@@ -1,0 +1,107 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P628.18479",
+      "printId": 18479,
+      "setCode": "CBB5C",
+      "collectorNumber": "17 01/07",
+      "slotText": {
+        "E0113": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。然后，给新出场的宝可梦造成40伤害。"
+      }
+    },
+    {
+      "gameplayId": "P628.18479",
+      "printId": 18480,
+      "setCode": "CBB5C",
+      "collectorNumber": "17 02/07",
+      "slotText": {
+        "E0113": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。然后，给新出场的宝可梦造成40伤害。"
+      }
+    },
+    {
+      "gameplayId": "P628.18479",
+      "printId": 18481,
+      "setCode": "CBB5C",
+      "collectorNumber": "17 03/07",
+      "slotText": {
+        "E0113": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。然后，给新出场的宝可梦造成40伤害。"
+      }
+    },
+    {
+      "gameplayId": "P628.18479",
+      "printId": 18482,
+      "setCode": "CBB5C",
+      "collectorNumber": "17 04/07",
+      "slotText": {
+        "E0113": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。然后，给新出场的宝可梦造成40伤害。"
+      }
+    },
+    {
+      "gameplayId": "P628.18479",
+      "printId": 18483,
+      "setCode": "CBB5C",
+      "collectorNumber": "17 05/07",
+      "slotText": {
+        "E0113": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。然后，给新出场的宝可梦造成40伤害。"
+      }
+    },
+    {
+      "gameplayId": "P628.18479",
+      "printId": 18484,
+      "setCode": "CBB5C",
+      "collectorNumber": "17 06/07",
+      "slotText": {
+        "E0113": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。然后，给新出场的宝可梦造成40伤害。"
+      }
+    },
+    {
+      "gameplayId": "P628.18479",
+      "printId": 18485,
+      "setCode": "CBB5C",
+      "collectorNumber": "17 07/07",
+      "slotText": {
+        "E0113": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。然后，给新出场的宝可梦造成40伤害。"
+      }
+    },
+    {
+      "gameplayId": "P628.18479",
+      "printId": 18734,
+      "setCode": "CSV9C",
+      "collectorNumber": "164/208",
+      "slotText": {
+        "E0113": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。然后，给新出场的宝可梦造成40伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P628.18479",
+        "definitionId": "P628.18479.v1",
+        "name": "勇士雄鹰",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0113",
+            "name": "强行拖出",
+            "cost": [11, 11],
+            "damage": 40,
+            "preDamageSwitch": "self"
+          },
+          { "id": "D0619", "name": "爆破疾风", "cost": [11, 11, 11], "damage": 120 }
+        ],
+        "evolvesFrom": "毛头小鹰"
+      }
+    }
+  ]
+}

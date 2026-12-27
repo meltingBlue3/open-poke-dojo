@@ -1,0 +1,50 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P233.15689",
+      "printId": 15689,
+      "setCode": "CSV6C",
+      "collectorNumber": "102/128",
+      "slotText": { "E0584": "选择这只宝可梦身上附着的1个能量，放于弃牌区。" }
+    },
+    {
+      "gameplayId": "P233.15689",
+      "printId": 20888,
+      "setCode": "CSVH5C",
+      "collectorNumber": "027/058",
+      "slotText": {
+        "E0584": "选择这只宝可梦身上附着的1个能量，放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P233.15689",
+        "definitionId": "P233.15689.v1",
+        "name": "多边兽2型",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0584",
+            "name": "力量球",
+            "cost": [11],
+            "damage": 50,
+            "a5Effect": [{ "kind": "discard_attached_energy", "target": "active", "count": 1 }]
+          }
+        ],
+        "evolvesFrom": "多边兽"
+      }
+    }
+  ]
+}

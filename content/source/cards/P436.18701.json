@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P436.18701",
+      "printId": 18701,
+      "setCode": "CSV9C",
+      "collectorNumber": "131/208",
+      "slotText": { "E2508": "抛掷1次硬币如果为正面，则追加造成20伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P436.18701",
+        "definitionId": "P436.18701.v1",
+        "name": "铜镜怪",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 8,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2508",
+            "name": "盾牌攻击",
+            "cost": [8, 11],
+            "damage": 20,
+            "coin": { "count": 1, "per": 20 }
+          }
+        ]
+      }
+    }
+  ]
+}

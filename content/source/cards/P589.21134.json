@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P589.21134",
+      "printId": 21134,
+      "setCode": "CSVH5eC",
+      "collectorNumber": "037/049",
+      "slotText": { "E2860": "在下一个自己的回合，这只宝可梦无法使用招式。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P589.21134",
+        "definitionId": "P589.21134.v1",
+        "name": "骑士蜗牛",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 8,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1973", "name": "突刺", "cost": [11], "damage": 20 },
+          {
+            "id": "E2860",
+            "name": "钢铁爆破",
+            "cost": [8, 11],
+            "damage": 120,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "盖盖虫"
+      }
+    }
+  ]
+}

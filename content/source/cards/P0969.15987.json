@@ -1,0 +1,60 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0969.15987",
+      "printId": 15987,
+      "setCode": "MISSION05",
+      "collectorNumber": "106/SV-P",
+      "slotText": {
+        "E0368": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0969.15987",
+        "definitionId": "P0969.15987.v1",
+        "name": "晶光芽",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0368",
+            "name": "铁壁",
+            "cost": [6],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  {
+                    "kind": "modifier",
+                    "side": "self",
+                    "modifier": {
+                      "kind": "prevent_attack_damage",
+                      "scope": "entity",
+                      "duration": "until_end_of_opponent_next_turn",
+                      "value": 1
+                    }
+                  }
+                ],
+                "tails": []
+              }
+            ]
+          },
+          { "id": "D1626", "name": "垂吊", "cost": [6], "damage": 10 }
+        ]
+      }
+    }
+  ]
+}

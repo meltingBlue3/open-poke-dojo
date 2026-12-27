@@ -1,0 +1,68 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P521.22530",
+      "printId": 22530,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "075/086",
+      "slotText": {
+        "E0921": "从自己牌库上方抽取4张卡牌。",
+        "E1417": "抛掷1次硬币，如果为正面，则在下一个对手的回合，这只宝可梦不会受到招式的伤害和效果影响。"
+      }
+    },
+    {
+      "gameplayId": "P521.22530",
+      "printId": 22610,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "155/086",
+      "slotText": {
+        "E0921": "从自己牌库上方抽取4张卡牌。",
+        "E1417": "抛掷1次硬币，如果为正面，则在下一个对手的回合，这只宝可梦不会受到招式的伤害和效果影响。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P521.22530",
+        "definitionId": "P521.22530.v1",
+        "name": "高傲雉鸡",
+        "category": "pokemon",
+        "hp": 150,
+        "attribute": 11,
+        "retreat": 0,
+        "stage": "stage2",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0921",
+            "name": "叼",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [{ "kind": "draw_cards", "side": "self", "count": 4 }]
+          },
+          {
+            "id": "E1417",
+            "name": "高速飞翔",
+            "cost": [11, 11],
+            "damage": 120,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [{ "kind": "behavior", "id": "std.protect-next-attack-turn" }],
+                "tails": []
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "咕咕鸽",
+        "skipFrom": "豆豆鸽"
+      }
+    }
+  ]
+}

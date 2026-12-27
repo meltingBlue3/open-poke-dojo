@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P693.11860",
+      "printId": 11860,
+      "setCode": "CSV1C",
+      "collectorNumber": "033/127",
+      "slotText": { "E2248": "在下一个自己的回合，这只宝可梦无法使用招式。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P693.11860",
+        "definitionId": "P693.11860.v1",
+        "name": "钢炮臂虾",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 3,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1378", "name": "水枪", "cost": [3, 11], "damage": 50 },
+          {
+            "id": "E2248",
+            "name": "水流加农炮",
+            "cost": [3, 3, 11],
+            "damage": 160,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "铁臂枪虾"
+      }
+    }
+  ]
+}

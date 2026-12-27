@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P631.14146",
+      "printId": 14146,
+      "setCode": "CSVE2C1",
+      "collectorNumber": "021/207",
+      "slotText": { "E1296": "追加造成对手战斗宝可梦身上附着的能量数量×30伤害。" }
+    },
+    {
+      "gameplayId": "P631.14146",
+      "printId": 14675,
+      "setCode": "CSV5C",
+      "collectorNumber": "018/129",
+      "slotText": {
+        "E1296": "追加造成对手战斗宝可梦身上附着的能量数量×30伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P631.14146",
+        "definitionId": "P631.14146.v1",
+        "name": "熔蚁兽",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 2,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1296",
+            "name": "能量燃烧",
+            "cost": [2, 2],
+            "damage": 30,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 30,
+              "expr": { "kind": "attached_energy_units", "scope": "opponent_active" }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
