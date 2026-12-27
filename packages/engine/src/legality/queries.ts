@@ -33,6 +33,7 @@ import { abilityAvailable } from "../usage/index.js";
 import { lostOnLastOpponentTurn } from "../domain/expr.js";
 import {
   costFree,
+  scriptParams,
   other,
   canBenchBasic,
   type CardDefinition,
@@ -233,7 +234,8 @@ function stadiumAction({ s, seat, actions, p, active }: Query, d: Trainer, card:
 function firstTurnSupporter(s: Position, seat: SeatId, card: CardInstanceId, d: Trainer) {
   if (s.turn !== 1 || s.config.rules.firstTurn?.supporter) return true;
   const hook = d.script && getCardScript(d.script, s.behaviors).allowFirstTurnSupporter;
-  return !!(hook && hook(readView({ s, seat, card, zone: "hand" as const })));
+  const params = scriptParams(d.script);
+  return !!(hook && hook(readView({ s, seat, card, params, zone: "hand" as const })));
 }
 function trainerActions({ s, seat, actions, p }: Query, d: Trainer, i: number) {
   const id = p.hand[i]!,

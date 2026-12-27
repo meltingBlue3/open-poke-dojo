@@ -182,6 +182,25 @@ const ident = (name: string) => ({
 const simpleMon = { ...ident("Host"), hp: 120, attribute: 1 as const, retreat: 2 };
 const simpleAttack = { id: "hit", name: "Hit", cost: [1 as const], damage: 20 };
 const plugin = "template-custom";
+
+test("templates preserve each ScriptRef and reject values outside release JSON", () => {
+  const ref = (n: number) => ({ id: plugin, params: { n } });
+  const ability = (n: number) =>
+    behaviorAbility({ id: "plugin", name: "Plugin", behavior: ref(n) });
+  const host = definePokemonCard({
+    ...simpleMon,
+    script: ref(1),
+    abilities: [ability(2)],
+    attacks: [{ ...simpleAttack, script: ref(3) }],
+  });
+  expect(plain(host)).toMatchObject({
+    script: ref(1),
+    abilities: [{ script: ref(2) }],
+    attacks: [{ script: ref(3) }],
+  });
+  expect(() => ability(0.5)).toThrow();
+});
+
 function pool() {
   const host = definePokemonCard({
     ...simpleMon,

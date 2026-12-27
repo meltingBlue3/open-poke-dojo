@@ -1,23 +1,12 @@
-import { damagePierces, damageQuery, extraPrizes } from "../damage/scripts.js";
+import { planAttackDamage } from "../damage/scripts.js";
 import { type EngineTx, attachmentOps, combatOps, flowOps } from "../effects/operations.js";
-import {
-  executingAttack,
-  damageTargets,
-  protectedTarget,
-  hasExtraEnergy,
-} from "../modifiers/rules.js";
-import {
-  queryEffectiveWeakness,
-  values as modifierValues,
-  attackBaseDamage,
-  queryAttackDamageModifiers,
-} from "../modifiers/index.js";
+import { executingAttack, damageTargets, hasExtraEnergy } from "../modifiers/rules.js";
+import { attackBaseDamage } from "../modifiers/index.js";
 import { checkpoint, finishEndTurn, finishKnockouts } from "./turn.js";
 import { other, type SeatId } from "../domain/content.js";
 import type { CardInstanceId } from "../domain/identity.js";
-import type { Decision, InPlayEntityRecord } from "../state/model.js";
-import { board, pokemon, top } from "../state/queries.js";
-import { calculateDamage, type DamageCalculationTrace } from "../damage/pipeline.js";
+import type { Decision } from "../state/model.js";
+import { board, top } from "../state/queries.js";
 import { runFrames } from "../effects/interpreter.js";
 import type { ResolutionFrame } from "../resolution/frame.js";
 
@@ -79,52 +68,10 @@ export function hit(
       ...(chosen.length ? { chosen } : {}),
     });
   const applyDamage = () => {
-    const batch: {
-      seat: SeatId;
-      prizes: number;
-      trace: DamageCalculationTrace;
-      receiver: InPlayEntityRecord;
-    }[] = [];
+    const batch: ReturnType<typeof planAttackDamage>[] = [];
     const plan = (seat: SeatId, slot: number, damage: number) => {
-      const receiver = board(s.players[seat])[slot]!;
-      const bench = receiver !== s.players[seat].active;
-      const user = pokemon(s, e),
-        defender = pokemon(s, receiver);
-      const weakness = queryEffectiveWeakness(s, receiver);
-      const ctx = { user: e, defender: receiver, move };
-      const pierces = seat === target && damagePierces(s, ctx, bench);
-      const blocks = () =>
-        !pierces &&
-        (protectedTarget(s, receiver) ||
-          modifierValues(s, seat, "prevent_attack_damage", receiver, undefined, undefined, e)
-            .length > 0 ||
-          (bench && defender.ruleTags?.includes("tera")) ||
-          (receiver.protections?.preventAttackDamage ?? defender.protections?.preventAttackDamage));
-      const blocked = blocks();
-      const prizes = seat === target ? extraPrizes(s, ctx) : 0;
-      batch.push({
-        seat,
-        trace: calculateDamage(
-          {
-            base: damage,
-            ...queryAttackDamageModifiers(s, e, receiver),
-            ...(pierces ? { defender: 0 } : {}),
-            ...(bench ? { bench: true } : {}),
-            ...(blocked ? { prevented: true } : {}),
-            ...(seat === target && !move.ignore?.weakness && weakness?.attribute === user.attribute
-              ? { weakness: weakness.factor }
-              : {}),
-            ...(seat === target &&
-            !move.ignore?.resistance &&
-            defender.resistance?.attribute === user.attribute
-              ? { resistance: defender.resistance.amount }
-              : {}),
-          },
-          damageQuery(s, ctx, !!pierces),
-        ),
-        receiver,
-        prizes,
-      });
+      const defender = board(s.players[seat])[slot]!;
+      batch.push(planAttackDamage(s, seat, { user: e, defender, move }, damage));
     };
     const damage = base ?? attackBaseDamage(s, e, move, declared);
     if (move.targets && "zone" in move.targets)

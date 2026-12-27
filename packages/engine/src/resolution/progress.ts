@@ -1,9 +1,11 @@
 import type { SeatId } from "../domain/content.js";
+import type { ScriptParams } from "../behaviors/types.js";
 import type { CardInstanceId, InPlayEntityId, AttachmentId } from "../domain/identity.js";
 import type { Action, HandSign } from "../state/model.js";
 export interface DamageResponse {
   card: CardInstanceId;
   script?: string;
+  params?: ScriptParams;
 }
 export interface CoinFlipRound {
   flips: {
@@ -64,6 +66,8 @@ export interface SignReveal {
 }
 export interface Progress {
   activeSince: Record<SeatId, number>;
+  /** Present only when the opening includes a Bench suppression source. */
+  formSeq?: number;
   reset?: { seat: SeatId; cards: CardInstanceId[] };
   task: Task | null;
   strike?: {

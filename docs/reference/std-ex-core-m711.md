@@ -1,7 +1,7 @@
 ---
 owner: card-data
 status: active
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 ---
 
 # M7.11 标准 G/H/I 头部竞技 ex 核心包准入账本
@@ -97,7 +97,7 @@ last_reviewed: 2026-12-27
 
 ## 暂缓 RFC
 
-以下保留本批当时的缺口记录。波荡水ex、铁头壳ex、太乐巴戈斯ex、火箭队的超梦ex、铁武者ex、狂欢浪舞鸭ex已在 [M7.14 旗舰回补账本](std-flagship-backfill-m714.md)登记准入。
+以下保留本批当时的缺口记录。波荡水ex、铁头壳ex、太乐巴戈斯ex、火箭队的超梦ex、铁武者ex、狂欢浪舞鸭ex已在 [M7.14 旗舰回补账本](std-flagship-backfill-m714.md)登记准入。[M7.16](../explanation/battle-engine.md#m716) 已在合成对局中验证条件反冲、弃竞技场增伤与付费后追加备战伤害。
 
 任何未能落地完整语义的卡都不写入本次可玩定义、印刷或标准赛制清单；不把实际招式伤害模拟成指示物、不把附着卡跨区移动模拟成触发不相干事件的两段移动、不以巨大招式费用模拟宣告禁令。
 

@@ -10,7 +10,7 @@ import type { Task } from "../../resolution/progress.js";
 import type { InPlayEntityRecord } from "../../state/model.js";
 import * as modifiers from "../../modifiers/index.js";
 import { meetsDeckRequirements } from "../../legality/deck-requirements.js";
-import { newEntity, activate, clear } from "./position.js";
+import { newEntity, activate, clear, formOrder } from "./position.js";
 import { type EngineTx, effectSeat, emit, pushFrame, ask } from "./core.js";
 import { entityCards, moveCards, takeForPlay } from "./movement.js";
 import { detach } from "./attachments.js";
@@ -90,6 +90,7 @@ export function evolve(
   if (retainedPoison) e.conditions.poison = before.poison;
   if (e === p.active) activate(tx, seat);
   e.formGeneration++;
+  Object.assign(e, formOrder(s));
   e.lastEvolvedTurn = e.evolutionEligibleTurn = s.turn;
   e.layers.push({
     id: ("form:" + card + ":" + s.commitVersion) as FormId,
@@ -136,6 +137,7 @@ export function devolve(
   moveCards(tx, { seat, from: { form: e }, to, cards: layer.cards });
   e.evolutionEligibleTurn = s.turn;
   e.formGeneration++;
+  Object.assign(e, formOrder(s));
   e.layers.at(-1)!.id = ("form:" +
     top(e) +
     ":" +

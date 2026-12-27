@@ -9,6 +9,8 @@ import { canAttachEnergy, handAttachmentCost } from "../modifiers/active.js";
 import type { EntityTarget, RuleOps, ZoneMove } from "./ops.js";
 import { sourceForAction } from "./actions.js";
 import { readView } from "./view.js";
+import { planAttackDamage } from "../damage/scripts.js";
+import { executingAttack } from "../modifiers/rules.js";
 
 const { attachmentOps, boardOps, prizeOps, combatOps, flowOps, zonesOps } = operations;
 function amount(count: number) {
@@ -94,6 +96,29 @@ function boardCommands(use: Current): RuleOps["board"] {
       return boardOps.swap(tx, bench.seat, index, affected);
     },
     knockOut: (target) => combatOps.markKnockout(use(), host(target)),
+    dealAttackDamage(target, amount) {
+      const tx = use(),
+        { s } = tx,
+        { strike } = s.progress;
+      if (s.window !== "A5" || !strike) throw Error("attack damage requires A5");
+      if (!Number.isSafeInteger(amount) || amount <= 0 || amount % 10)
+        throw Error("invalid attack damage");
+      const user = s.players[s.current].active;
+      if (user?.id !== strike.user) return 0;
+      const move = executingAttack(s, strike.attack)?.body;
+      if (!move) throw Error("missing executing attack");
+      const ctx = { user, defender: host(target), move };
+      const { seat, trace, receiver, prizes } = planAttackDamage(s, target.seat, ctx, amount);
+      combatOps.damage(tx, seat, trace, receiver, prizes);
+      return trace.D6;
+    },
+    discardStadium() {
+      const tx = use(),
+        stadium = tx.s.stadium;
+      if (!stadium) return false;
+      boardOps.removeFieldCard(tx, stadium, "discard");
+      return true;
+    },
     devolve: (target, dest) => boardOps.devolve(use(), host(target), dest),
     heal(target, count) {
       if (count !== undefined && amount(count) % 10 !== 0) throw Error("invalid healing");
@@ -194,7 +219,7 @@ export function executeScriptMainAction(
   const entry = sourceForAction(tx.s, seat, action);
   if (!entry) return false;
   const { script, source } = entry;
-  const { host, ability, card } = source;
+  const { host, ability, card, params } = source;
   if (host && ability) flowOps.recordAbilityUse(tx, host, ability, card, ability.attachment);
   if (script.executeMainAction) {
     const v = readView({ source, action });
@@ -206,7 +231,12 @@ export function executeScriptMainAction(
     );
   }
   if (!script.effectExecute || action.targets?.length) return false;
-  flowOps.pushFrame(tx, [{ kind: "behavior", id: script.id }], [source.card], "M");
+  flowOps.pushFrame(
+    tx,
+    [{ kind: "behavior", id: script.id, ...(params && { params }) }],
+    [card],
+    "M",
+  );
   afterEffect();
   return true;
 }

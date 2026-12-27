@@ -3,8 +3,8 @@ import { actionSourceRef, type CardAction } from "../domain/card-action.js";
 import { abilityAvailable } from "../usage/index.js";
 import { board, remainingHP, handRefs } from "../state/queries.js";
 import { canonical, type Action, type Position } from "../state/model.js";
-import { handPlayLocked } from "../modifiers/rules.js";
-import { collectActiveScripts } from "./active.js";
+import { handPlayLocked, Unresolved } from "../modifiers/rules.js";
+import { collectActiveScripts, type BoundScript } from "./active.js";
 import type { ScriptSource } from "./hooks.js";
 import { readView } from "./view.js";
 
@@ -37,34 +37,44 @@ function* mainSources(s: Position, seat: SeatId) {
   }
 }
 export function sourceForAction(s: Position, seat: SeatId, action: CardAction) {
-  for (const entry of mainSources(s, seat)) {
-    if (entry.sourceRef === action.sourceRef && entry.script.id === action.scriptId) return entry;
-  }
+  const candidates = [...mainSources(s, seat)].filter(
+    (entry) => entry.sourceRef === action.sourceRef && entry.script.id === action.scriptId,
+  );
+  if (candidates.length < 2 || candidates.every((x) => !x.source.params)) return candidates[0];
+  // Public positions identify a host, not a binding. Never expose parameters on the wire.
+  const selected = candidates.filter((entry) =>
+    offers(entry).some((a) => canonical(a) === canonical(action)),
+  );
+  if (selected.length > 1) throw new Unresolved("ambiguous card action binding", [action.scriptId]);
+  return selected[0];
+}
+function offers({ source, script, sourceRef }: BoundScript & { sourceRef: string }) {
+  const { s, seat } = source;
+  return script.legalMainActions!({
+    ...readView(source),
+    handPlayLocked: handPlayLocked(s),
+    remainingHP(entity) {
+      const host = board(s.players[seat]).find((e) => e.id === entity.id);
+      if (!host) throw Error("missing script HP target");
+      return remainingHP(s, host);
+    },
+    action(targets) {
+      return {
+        kind: "card_action",
+        scriptId: script.id,
+        sourceRef,
+        ...(targets?.length ? { targets: [...targets] } : {}),
+      };
+    },
+  });
 }
 
 export function collectScriptMainActions(s: Position, seat: SeatId): Action[] {
   const actions = new Map<string, Action>();
   let batchHand: string[] | undefined;
-  for (const { sourceRef, script, source } of mainSources(s, seat)) {
-    const context = readView(source);
-    const choices = script.legalMainActions!({
-      ...context,
-      handPlayLocked: handPlayLocked(s),
-      remainingHP(entity) {
-        const host = board(s.players[seat]).find((e) => e.id === entity.id);
-        if (!host) throw Error("missing script HP target");
-        return remainingHP(s, host);
-      },
-      action(targets) {
-        return {
-          kind: "card_action",
-          scriptId: script.id,
-          sourceRef,
-          ...(targets?.length ? { targets: [...targets] } : {}),
-        };
-      },
-    });
-    for (const action of choices) {
+  for (const entry of mainSources(s, seat)) {
+    const { sourceRef, script } = entry;
+    for (const action of offers(entry)) {
       if (action.kind === "card_action") {
         if (action.sourceRef !== sourceRef || action.scriptId !== script.id)
           throw Error("invalid card action source");

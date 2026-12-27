@@ -6,7 +6,7 @@ import { canAffectTarget } from "../../modifiers/protection.js";
 import { checkTarget, recordBlocked } from "./protection.js";
 import { other, type SeatId } from "../../domain/content.js";
 import type { CardInstanceId } from "../../domain/identity.js";
-import type { Position, InPlayEntityRecord } from "../../state/model.js";
+import { canonical, type Position, type InPlayEntityRecord } from "../../state/model.js";
 import { definition, board, top, pokemon, remainingHP } from "../../state/queries.js";
 import { Unresolved } from "../../modifiers/rules.js";
 import * as modifiers from "../../modifiers/index.js";
@@ -111,12 +111,12 @@ function reserveDamageResponses(tx: EngineTx, seat: SeatId, damage: number, e: I
       continue;
     if (!script.effectExecute)
       throw new Unresolved("missing damage response executor", [script.id]);
-    responses.push({ card: source.card, script: script.id });
+    const { card, params } = source;
+    responses.push({ card, script: script.id, ...(params && { params }) });
   }
   for (const response of responses) {
     const queue = (s.progress.damageResponses ??= []);
-    if (!queue.some((x) => x.card === response.card && x.script === response.script))
-      queue.push(response);
+    if (!queue.some((x) => canonical(x) === canonical(response))) queue.push(response);
   }
   return responses;
 }

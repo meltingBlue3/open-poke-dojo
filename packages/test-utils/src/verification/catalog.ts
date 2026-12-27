@@ -2,6 +2,7 @@ import { summaryBehavior } from "@open-poke-dojo/cards";
 import { cardAttribute } from "@open-poke-dojo/cards";
 import {
   clone,
+  scriptId,
   lookup,
   type MatchContentBundle,
   type CardDefinition,
@@ -191,7 +192,7 @@ for (const p of Object.values(content.prints)) {
       id: a.id,
       name: a.name,
       ...summaryBehavior(a),
-      text: descriptions[id] ?? a.script ?? a.name,
+      text: descriptions[id] ?? scriptId(a.script) ?? a.name,
     })),
   };
   presentationCatalog[id] = face;

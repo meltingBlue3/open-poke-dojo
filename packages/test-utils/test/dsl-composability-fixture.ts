@@ -9,6 +9,7 @@ import {
   shuffle,
   splitMixSeed,
   queryEffectiveAbilities,
+  scriptId,
   queryEffectiveMaxHP,
   type AbilitySlotId,
   type MatchConfig,
@@ -296,7 +297,7 @@ export function start(c: MatchConfig, scenario: Scenario) {
   if (scenario.suppressed) {
     expect(queryEffectiveAbilities(rulesPosition(s), s.players.A.active!)).toEqual([]);
     expect(
-      queryEffectiveAbilities(rulesPosition(s), s.players.B.active!).map((a) => a.script),
+      queryEffectiveAbilities(rulesPosition(s), s.players.B.active!).map((a) => scriptId(a.script)),
     ).toContain("gas");
     s = tool(s, 10);
     expect(queryEffectiveMaxHP(rulesPosition(s), s.players.A.active!)).toBe(140);

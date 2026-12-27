@@ -1,7 +1,7 @@
 ---
 owner: card-data
 status: active
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 ---
 
 # 单卡编制与两套卡组验收
@@ -34,7 +34,7 @@ pnpm --silent card-recipes --store "$STORE" --confirmed-batch "$BATCH" --manifes
 3. 对照[规则编制实例](../specs/battle-rules/12-definition-examples.md)检查宣告条件、目标、费用、效果顺序和返回窗口。优先复用引擎已有的通用能力。若缺少能力，先为最小局面补失败测试，再在纯引擎中实现通用语义。卡号分支留在测试里。
 4. 遇到会改变结算的待核交互，在对应 `formats/*.json` 的 `unresolvedCombinations` 写入最小的 `definitionId` 组合，附对应回归。仅该组合在双方并集中出现时拦截。整张卡未确定时可用单个 ID 隔离。裁定落实后用正反例替换拦截。
 
-在 TypeScript 制卡脚本中可复用 `@open-poke-dojo/card-content` 的 [声明式原语构建器](../../tools/card-content/src/card-expr-builders.ts)（`pred`、`expr`、`staticMod`）与[卡牌和槽位模板](../../tools/card-content/src/card-templates.ts)（如 `scalingDamageAttack`、`staticAuraAbility`、`definePokemonCard`）。模板调用正式内容 Schema 与编包校验，输出纯 JSON 声明并拒绝超限效果；行为模板只保存插件标识，新行为在 `packages/rules` 实现，运行前由宿主通过冻结的行为集显式注入（详见[引擎 L5 护栏](../explanation/battle-engine.md#51-五层效果抽象l0l5)）。模板只减少样板，不替代卡文核对、规则证据或组合回归。
+在 TypeScript 制卡脚本中可复用 `@open-poke-dojo/card-content` 的 [声明式原语构建器](../../tools/card-content/src/card-expr-builders.ts)（`pred`、`expr`、`staticMod`）与[卡牌和槽位模板](../../tools/card-content/src/card-templates.ts)（如 `scalingDamageAttack`、`staticAuraAbility`、`definePokemonCard`）。模板调用正式内容 Schema 与编包校验，输出纯 JSON 声明并拒绝超限效果。`behaviorAbility` 的 `behavior` 参数接受 [ScriptRef](../explanation/battle-engine.md#m716)，输出特性槽的 `script` 字段。新行为在 `packages/rules` 实现，运行前由宿主通过冻结的行为集显式注入（详见[引擎 L5 护栏](../explanation/battle-engine.md#51-五层效果抽象l0l5)）。模板只减少样板，不替代卡文核对、规则证据或组合回归。
 
 ## 训练家卡的选择与结算
 

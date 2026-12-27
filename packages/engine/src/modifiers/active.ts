@@ -226,8 +226,8 @@ export function canAttachEnergy(
 export function handAttachmentCost(s: S, host: E, def: content.CardDefinition) {
   const hook = def.script && getCardScript(def.script, s.behaviors).onQueryHandCost;
   if (!hook) return 0;
-  const view = readView({ s, host, def });
-  const cost = hook(view.s, view.host, view.def);
+  const view = readView({ s, host, def, params: content.scriptParams(def.script) });
+  const cost = hook(view.s, view.host, view.def, view.params);
   if (!Number.isSafeInteger(cost) || cost < 0) throw Error("invalid hand attachment cost");
   return cost;
 }
@@ -256,7 +256,14 @@ export function attachmentUnits(s: S, e: E, a: AttachmentRecord): Id.EnergyAttri
     return override.units.map((u) => [...u]);
   if (d.script) {
     const units = getCardScript(d.script, s.behaviors).onQueryProvidedEnergy?.(
-      readView({ s, host: e, card: a.card, seat, zone: "attachment" as const }),
+      readView({
+        s,
+        host: e,
+        card: a.card,
+        seat,
+        zone: "attachment" as const,
+        params: content.scriptParams(d.script),
+      }),
     );
     if (units) return units.map((x) => [...x]);
   }

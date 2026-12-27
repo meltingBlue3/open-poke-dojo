@@ -40,7 +40,7 @@ function validResponseSource(s: MatchState, response: DamageResponse | undefined
           event.seat !== s.current &&
           (script !== undefined || event.bench === undefined) &&
           event.trace.D6 > 0 &&
-          event.responses?.some((x) => x.card === card && x.script === script),
+          event.responses?.some((x) => canonical(x) === canonical(response)),
       )
   );
 }

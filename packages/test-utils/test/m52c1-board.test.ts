@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import {
   lookup,
   queryEffectiveAbilities,
+  scriptId,
   top,
   type CardDefinition,
   type MatchState,
@@ -114,7 +115,9 @@ it("P109 Awakening directly evolves freshly entered source and activates Y582 ga
   });
   s = cold(select(s, search(s, 5211)));
   expect(prints(s, [top(active(s, "B"))])).toEqual([5211]);
-  expect(queryEffectiveAbilities(s, active(s, "B")).some((a) => a.script === "gas")).toBe(true);
+  expect(queryEffectiveAbilities(s, active(s, "B")).some((a) => scriptId(a.script) === "gas")).toBe(
+    true,
+  );
 });
 
 it.each([true, false])("Y593 can select Active + Bench; missing second evolution=%s", (missing) => {

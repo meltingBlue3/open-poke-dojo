@@ -1,5 +1,6 @@
 import type { CardInstanceId } from "../domain/identity.js";
 import type { AbilitySlotDefinition, CardDefinition, SeatId } from "../domain/content.js";
+import { scriptId, scriptParams, type ScriptRef } from "../domain/content.js";
 import type { Position, InPlayEntityRecord } from "../state/model.js";
 import type { CardHooks, PassiveZone } from "./hooks.js";
 import type { CardScript, CardScriptSet, BorrowedSlot } from "./types.js";
@@ -73,7 +74,8 @@ export function createScriptSet(plugins: readonly CardScript[] = []): CardScript
 
 export const EMPTY_SCRIPT_SET = createScriptSet();
 
-export function getCardScript(id: string, behaviors = EMPTY_SCRIPT_SET): CardScript {
+export function getCardScript(ref: ScriptRef, behaviors = EMPTY_SCRIPT_SET): CardScript {
+  const id = scriptId(ref);
   const entry = behaviors.get(id);
   if (!entry) throw Error("unregistered card behavior: " + id);
   return entry;
@@ -92,13 +94,22 @@ export function activeScriptIds(
   }
   return [...behaviors.keys()].filter((id) => ids.has(id));
 }
-export function enabledScripts(
-  s: Position,
-  abilities: readonly AbilitySlotDefinition[],
-  only?: string,
-) {
+function enabledScripts(s: Position, abilities: readonly AbilitySlotDefinition[], only?: string) {
   const ids = activeScriptIds(abilities, s.behaviors);
-  return ids.filter((id) => !only || only === id).map((id) => getCardScript(id, s.behaviors));
+  return ids
+    .filter((id) => !only || only === id)
+    .flatMap((id) => {
+      const script = getCardScript(id, s.behaviors);
+      const refs = abilities.filter((a) => scriptId(a.script) === id);
+      // Preserve the original one-call-per-ID semantics for unparameterized abilities.
+      let bare = false;
+      return refs.flatMap((a) => {
+        const params = scriptParams(a.script);
+        if (!params && bare) return [];
+        if (!params) bare = true;
+        return [{ script, params: readView(params) }];
+      });
+    });
 }
 
 export function applyCardRewrites(
@@ -108,10 +119,13 @@ export function applyCardRewrites(
   abilities: readonly AbilitySlotDefinition[],
 ) {
   let current = def;
-  for (const { rewriteCard } of enabledScripts(s, abilities)) {
+  for (const {
+    script: { rewriteCard },
+    params,
+  } of enabledScripts(s, abilities)) {
     if (!rewriteCard) continue;
     const v = readView({ s, current });
-    const next = rewriteCard(v.s, seat, v.current);
+    const next = rewriteCard(v.s, seat, v.current, params);
     if (next !== v.current) current = next;
   }
   return current;
@@ -123,7 +137,9 @@ export function collectExtraAttacks(
   only?: string,
 ) {
   const v = readView({ s, e });
-  return enabledScripts(s, abilities, only).flatMap((b) => b.extraAttacks?.(v.s, v.e) ?? []);
+  return enabledScripts(s, abilities, only).flatMap(
+    ({ script, params }) => script.extraAttacks?.(v.s, v.e, params) ?? [],
+  );
 }
 /** Eligibility was checked at declaration. Resolve the frozen source even after suppression changes. */
 export function resolveBorrowedAttack(s: Position, id: string, copied: BorrowedSlot) {
@@ -139,7 +155,9 @@ export function canScriptAttackAgain(
   abilities: readonly AbilitySlotDefinition[],
 ) {
   const v = readView({ s, e });
-  return enabledScripts(s, abilities).some((b) => b.canAttackAgain?.(v.s, v.e));
+  return enabledScripts(s, abilities).some(({ script, params }) =>
+    script.canAttackAgain?.(v.s, v.e, params),
+  );
 }
 
 export function manualEffect(
@@ -149,8 +167,10 @@ export function manualEffect(
   ability: AbilitySlotDefinition,
   card: CardInstanceId,
 ) {
-  const script = ability.script && getCardScript(ability.script, s.behaviors);
-  return script
-    ? script.manualEffect?.(readView({ s, seat, host, ability, card, zone: "board" as const }))
-    : undefined;
+  if (!ability.script) return;
+  const script = getCardScript(ability.script, s.behaviors);
+  const params = scriptParams(ability.script);
+  return script.manualEffect?.(
+    readView({ s, seat, host, ability, card, params, zone: "board" as const }),
+  );
 }

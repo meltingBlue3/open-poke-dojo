@@ -2,6 +2,7 @@ import { z } from "zod";
 import { type AbilitySlotDefinition, type AttackSlotDefinition } from "@open-poke-dojo/engine";
 import {
   identifier,
+  scriptRef,
   refine,
   name,
   count,
@@ -21,7 +22,7 @@ export const ability = refine(
     id: identifier,
     name,
     powerKind,
-    script: identifier.refine((id) => !id.startsWith("verify.")).optional(),
+    script: scriptRef.optional(),
     staticModifiers,
     knockoutCounters: count.optional(),
     activation: z
@@ -90,7 +91,7 @@ export const attack: z.ZodType<AttackSlotDefinition> = refine(
     cost: energy.array(),
     damage: natural,
     powerKind,
-    script: identifier.refine((id) => !id.startsWith("verify.")).optional(),
+    script: scriptRef.optional(),
     alternateCost: alternateCost.optional(),
     requirements: z
       .strictObject({

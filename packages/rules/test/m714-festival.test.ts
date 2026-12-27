@@ -1,3 +1,4 @@
+import { scriptId } from "@open-poke-dojo/engine";
 import { expect, test } from "vitest";
 import { basic, order, slot } from "./duel.js";
 import {
@@ -105,7 +106,10 @@ test("suppressed Festival Lead cannot enable the drum or a second strike", () =>
       B: [suppress],
       bench: { A: [1] },
       scripts: [
-        { id: "test.mute-lead", onQuerySuppression: ({ slot }) => slot.script === "festival" },
+        {
+          id: "test.mute-lead",
+          onQuerySuppression: ({ slot }) => scriptId(slot.script) === "festival",
+        },
       ],
       tape: [false],
     },

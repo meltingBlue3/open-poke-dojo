@@ -5,9 +5,11 @@ import type { CardInstanceId, EnergyAttributeCode } from "../domain/identity.js"
 import type { Action, Position, InPlayEntityRecord as Host } from "../state/model.js";
 import type { EffectNode } from "../resolution/frame.js";
 import type { Trigger } from "../triggers/queue.js";
+import type { ScriptParams } from "./types.js";
 
 export type PassiveZone = "prizes" | "discard" | "hand";
 export interface ScriptSource {
+  readonly params?: ScriptParams | undefined;
   s: Readonly<Position>;
   seat: SeatId;
   card: CardInstanceId;
@@ -70,12 +72,13 @@ export interface CardHooks {
     s: Readonly<Position>,
     host: Host,
     def: Content.CardDefinition,
+    params?: ScriptParams,
   ) => number;
   readonly onQueryActionLock?: Query<LockQuery, boolean>;
   readonly onQueryAttackEffectProtection?: TargetQuery<boolean>;
   readonly preservesPoison?: TargetQuery<boolean>;
   readonly wouldMoveZone?: (
-    ctx: Pick<ScriptSource, "s" | "card" | "host"> & { knockout: boolean },
+    ctx: Pick<ScriptSource, "s" | "card" | "host" | "params"> & { knockout: boolean },
   ) => "discard" | "lost_zone" | "hand" | undefined;
   readonly wouldSurviveLethalHit?: (ctx: ScriptSource & { target: Host; full: boolean }) => boolean;
   readonly wouldKnockOut?: KnockoutQuery<{ prizeDelta: number; oncePerMatch?: true }>;

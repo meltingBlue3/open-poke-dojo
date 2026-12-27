@@ -1,5 +1,5 @@
 import { digest } from "../../state/evidence.js";
-import { other, type SeatId } from "../../domain/content.js";
+import { other, scriptId, type SeatId } from "../../domain/content.js";
 import { ENGINE_VERSION, type CardInstanceId, type InPlayEntityId } from "../../domain/identity.js";
 import { isSerializableJson } from "../../behaviors/types.js";
 import { consume, initialRandom } from "../../random/index.js";
@@ -323,7 +323,9 @@ export function coins(tx: EngineTx, reroll = false) {
   const eligible =
     g.source === "attack" &&
     !s.progress.rerolled &&
-    boardAbilities(s, s.current).some((a) => a.script && s.behaviors?.get(a.script)?.mayReroll);
+    boardAbilities(s, s.current).some(
+      (a) => a.script && s.behaviors?.get(scriptId(a.script))?.mayReroll,
+    );
   if (reroll) {
     s.progress.rerolled = true;
     g.rounds[0]!.invalidated = true;

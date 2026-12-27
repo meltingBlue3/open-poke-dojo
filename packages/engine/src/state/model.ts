@@ -50,6 +50,8 @@ export interface InPlayEntityRecord {
   damageCounters: number;
   pendingKnockout?: true;
   formGeneration: number;
+  /** Entry or latest form change, independent of Active position changes. */
+  transitionSeq?: number;
   enteredPlayTurn: number;
   movedToActiveTurn: number | null;
   lastEvolvedTurn: number | null;

@@ -5,6 +5,55 @@ import type { AttackContext, DamageWindow } from "../behaviors/hooks.js";
 import { readView } from "../behaviors/view.js";
 import { Unresolved } from "../domain/unresolved.js";
 import type { Position } from "../state/model.js";
+import type { SeatId } from "../domain/content.js";
+import { queryEffectiveWeakness, values, queryAttackDamageModifiers } from "../modifiers/index.js";
+import { protectedTarget } from "../modifiers/rules.js";
+import { calculateDamage } from "./pipeline.js";
+
+function prevented(
+  s: Position,
+  seat: SeatId,
+  { user, defender: receiver }: AttackContext,
+  bench: boolean,
+) {
+  const defender = pokemon(s, receiver);
+  return (
+    protectedTarget(s, receiver) ||
+    values(s, seat, "prevent_attack_damage", receiver, undefined, undefined, user).length > 0 ||
+    (bench && defender.ruleTags?.includes("tera")) ||
+    (receiver.protections?.preventAttackDamage ?? defender.protections?.preventAttackDamage)
+  );
+}
+
+/** A4 plans every recipient before writing the batch. A5 uses the board at actual payment. */
+export function planAttackDamage(s: Position, seat: SeatId, ctx: AttackContext, base: number) {
+  const { user, defender: receiver, move } = ctx;
+  const bench = receiver !== s.players[seat].active;
+  const opponent = seat !== s.current;
+  const attribute = pokemon(s, user).attribute;
+  const defender = pokemon(s, receiver);
+  const weakness = queryEffectiveWeakness(s, receiver);
+  const pierces = opponent && damagePierces(s, ctx, bench);
+  const blocked = !pierces && prevented(s, seat, ctx, bench);
+  const prizes = opponent ? extraPrizes(s, ctx) : 0;
+  const trace = calculateDamage(
+    {
+      base,
+      ...queryAttackDamageModifiers(s, user, receiver),
+      ...(pierces ? { defender: 0 } : {}),
+      ...(bench ? { bench: true } : {}),
+      ...(blocked ? { prevented: true } : {}),
+      ...(opponent && !move.ignore?.weakness && weakness?.attribute === attribute
+        ? { weakness: weakness.factor }
+        : {}),
+      ...(opponent && !move.ignore?.resistance && defender.resistance?.attribute === attribute
+        ? { resistance: defender.resistance.amount }
+        : {}),
+    },
+    damageQuery(s, ctx, pierces),
+  );
+  return { seat, trace, receiver, prizes };
+}
 
 /** Resolve penetration for this damage recipient using only currently effective scripts. */
 export function damagePierces(s: Position, ctx: AttackContext, bench: boolean) {

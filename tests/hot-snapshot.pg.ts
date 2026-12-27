@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { createDojoServer, type DojoServer } from "../apps/server/src/app.js";
 import { packageProvider } from "../apps/server/src/content.js";
+import { isCompatibleVersionManifest } from "../apps/server/src/rooms/recovery.js";
 import { sample } from "../apps/server/test/sample.js";
 import { owner, play } from "../apps/server/test/mirror.js";
 import { api, seedDeck } from "../apps/server/test/helpers.js";
@@ -139,6 +140,69 @@ test("pauses on an unsupported snapshot version without rewriting the sealed ope
     expect(after.ruleEvents).toEqual(before.ruleEvents);
     expect(after.presentationEvents).toEqual(before.presentationEvents);
   } finally {
+    await server?.close();
+    await cluster.close();
+  }
+});
+
+test("startup leaves a v4 row untouched and takes over a live v5 match in the same database", async () => {
+  const cluster = await temporaryPostgres();
+  let server: DojoServer | undefined;
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  try {
+    const db = await cluster.connect("mixed-versions");
+    const options = { db, provider: sample(), nextMatchSeed: () => 425 };
+    server = await createDojoServer(options);
+    const startMirror = async (s: DojoServer) => {
+      const { token, client, input } = await owner(s);
+      const { matchId: id } = await client("matches/mirror", input, "POST", 201);
+      const live = play(s, token, id);
+      await live.act("A", { kind: "order", choice: "first" });
+      await live.place("A");
+      return { token, row: (await s.coordinator.repo.getMatchRecord(id))! };
+    };
+    const { row: old } = await startMirror(server);
+    const { row: current, token } = await startMirror(server);
+    await server.close();
+    server = undefined;
+    expect(current.versionManifest.stateSchemaVersion).toBe("5");
+    expect(isCompatibleVersionManifest(current.versionManifest)).toBe(true);
+    for (const key of ["stateSchemaVersion", "engineVersion", "rulesetVersion", "protocolVersion"])
+      expect(
+        isCompatibleVersionManifest({ ...current.versionManifest, [key]: "incompatible" }),
+      ).toBe(false);
+    await db.db
+      .update(matches)
+      .set({ versionManifest: { ...old.versionManifest, stateSchemaVersion: "4" } })
+      .where(eq(matches.id, old.id));
+    // xmin also detects a transient lease write even if every column is restored.
+    const legacyRow = async () =>
+      (
+        await db.db.execute(sql`
+      select xmin::text, status, writer_lease, commit_version, pause_reason,
+        jsonb_send(state_snapshot) as state, jsonb_send(opening_snapshot) as opening
+      from matches where id=${old.id}`)
+      ).rows[0];
+    const before = await legacyRow();
+    expect(before).toMatchObject({ status: "active", pause_reason: null });
+    server = await createDojoServer(options);
+    expect(await legacyRow()).toEqual(before);
+    expect(warn.mock.calls).toHaveLength(1);
+    expect(warn.mock.calls[0]).toHaveLength(1);
+    expect(JSON.parse(warn.mock.calls[0]![0])).toEqual({
+      level: 40,
+      msg: "skip_incompatible_match_recovery",
+      stateSchemaVersion: "4",
+    });
+    const head = await server.coordinator.repo.getHead(current.id);
+    expect(head).toMatchObject({ status: "active", commitVersion: current.commitVersion });
+    expect(head!.writerLease).not.toBe(current.writerLease);
+    await play(server, token, current.id).place("B");
+    expect((await server.coordinator.repo.getHead(current.id))!.commitVersion).toBeGreaterThan(
+      current.commitVersion,
+    );
+  } finally {
+    warn.mockRestore();
     await server?.close();
     await cluster.close();
   }

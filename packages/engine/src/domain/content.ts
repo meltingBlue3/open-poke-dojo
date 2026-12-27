@@ -1,4 +1,5 @@
 import type { CardPredicate } from "./predicate.js";
+import type { ScriptParams } from "../behaviors/types.js";
 import type {
   RULE_TAGS,
   STADIUM_RULES,
@@ -38,9 +39,18 @@ export interface GameplayCard {
   gameplayId: Id.GameplayCardId;
 }
 export type RuleTag = (typeof RULE_TAGS)[number];
+export type ScriptRef = string | { id: string; params?: ScriptParams };
+export function scriptId(ref: ScriptRef): string;
+export function scriptId(ref?: ScriptRef): string | undefined;
+export function scriptId(ref?: ScriptRef): string | undefined {
+  return typeof ref === "string" ? ref : ref?.id;
+}
+export function scriptParams(ref?: ScriptRef): ScriptParams | undefined {
+  return typeof ref === "object" ? ref?.params : undefined;
+}
 export interface AbilitySlotDefinition {
   /** Serializable reference to a registered L5 behavior. */
-  script?: string;
+  script?: ScriptRef;
   staticModifiers?: StaticModifierSpec[];
   knockoutCounters?: number;
   activation?: {
@@ -74,7 +84,7 @@ export interface AttackSlotDefinition {
   name: string;
   cost: Id.EnergyAttributeCode[];
   damage: number;
-  script?: string;
+  script?: ScriptRef;
   powerKind?: "vstar" | "gx";
   alternateCost?: { cost: Id.EnergyAttributeCode[] } & (
     { when: "moved_to_active_this_turn" } | { when: "opponent_trait"; trait: RuleTag }
@@ -96,7 +106,7 @@ export interface AttackSlotDefinition {
   extraEnergyEffect?: { cost: Id.EnergyAttributeCode[]; effect: EffectNode[]; replace?: boolean };
 }
 export type CardDefinition = GameplayCard & {
-  script?: string;
+  script?: ScriptRef;
   staticModifiers?: StaticModifierSpec[];
   definitionId: Id.CardDefinitionId;
   name: string;

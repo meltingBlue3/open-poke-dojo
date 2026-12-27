@@ -1,6 +1,7 @@
 import { handAttachmentCost, ownerOf } from "../../modifiers/active.js";
 import { getCardScript } from "../../behaviors/registry.js";
 import { readView } from "../../behaviors/view.js";
+import { scriptParams } from "../../domain/content.js";
 import { collectActiveScripts } from "../../behaviors/active.js";
 import type { CardInstanceId, AttachmentId } from "../../domain/identity.js";
 import { clone, type InPlayEntityRecord } from "../../state/model.js";
@@ -123,12 +124,13 @@ export function detach(
     moveCards(tx, { seat, from, to: "deck", position: "top", cards: [a.card] });
     emit(tx, { type: "attachmentDeckTop", seat, card: a.card });
   } else {
-    const script = definition(s, a.card).script;
+    const script = definition(s, a.card).script,
+      params = scriptParams(script);
     const qualifies =
       script &&
       !suppressed(s, e) &&
       getCardScript(script, s.behaviors).didDetach?.(
-        readView({ s, card: a.card, host: e, seat, zone: "attachment" as const }),
+        readView({ s, card: a.card, host: e, seat, params, zone: "attachment" as const }),
       );
     moveCards(tx, { seat, from, to: lost ? "lost_zone" : "discard", cards: [a.card] });
     if (qualifies && s.players[s.current].discard.includes(a.card)) {

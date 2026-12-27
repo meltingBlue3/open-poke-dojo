@@ -110,7 +110,7 @@ const surfaceLimits = {
   attackFields: 20,
   // M6.4 review: CardScript SDK (hooks, ops, prompt, actions, active) + 34-node core DSL.
   sourceFiles: 104,
-  sourceLines: 14966,
+  sourceLines: 15158,
 };
 
 const engine = path.join(ROOT, "packages", "engine");

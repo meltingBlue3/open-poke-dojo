@@ -51,6 +51,9 @@ export interface RuleOps {
     evolveFromDeck(target: EntityTarget, card: CardInstanceId): boolean;
     switchActive(bench: EntityTarget, affected: "active" | "bench"): boolean;
     knockOut(target: EntityTarget): boolean;
+    /** Only during A5. Returns the actual D6 damage, including zero for prevention. */
+    dealAttackDamage(target: EntityTarget, amount: number): number;
+    discardStadium(): boolean;
     devolve(target: EntityTarget, destination?: "hand" | "discard" | "deck"): boolean;
     heal(target: EntityTarget, amount?: number): number;
     detach(

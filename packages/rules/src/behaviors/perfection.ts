@@ -1,5 +1,5 @@
 import { borrowedAttackRef, ownerOf } from "@open-poke-dojo/engine";
-import { definition, top } from "@open-poke-dojo/engine";
+import { definition, scriptId, top } from "@open-poke-dojo/engine";
 import type { CardScript, ExtraAttack } from "@open-poke-dojo/engine";
 export const perfection = Object.freeze<CardScript>({
   id: "perfection",
@@ -14,7 +14,7 @@ export const perfection = Object.freeze<CardScript>({
       for (const body of def.attacks) {
         if (
           body.copy ||
-          (body.script && s.behaviors?.get(body.script)?.declarationCheck) ||
+          (body.script && s.behaviors?.get(scriptId(body.script))?.declarationCheck) ||
           body.powerKind === "vstar"
         )
           continue;
