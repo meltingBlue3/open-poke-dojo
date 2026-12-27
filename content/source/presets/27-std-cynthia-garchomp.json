@@ -1,0 +1,88 @@
+{
+  "id": "std-cynthia-garchomp",
+  "name": "竹兰的烈咬陆鲨ex",
+  "accentHex": "#7355A2",
+  "format": "standard",
+  "cards": [
+    {
+      "printId": 20062,
+      "count": 4
+    },
+    {
+      "printId": 20063,
+      "count": 3
+    },
+    {
+      "printId": 20064,
+      "count": 3
+    },
+    {
+      "printId": 19955,
+      "count": 3
+    },
+    {
+      "printId": 19956,
+      "count": 3
+    },
+    {
+      "printId": 20006,
+      "count": 2
+    },
+    {
+      "printId": 20007,
+      "count": 2
+    },
+    {
+      "printId": 20151,
+      "count": 3
+    },
+    {
+      "printId": 18773,
+      "count": 2
+    },
+    {
+      "printId": 629,
+      "count": 3
+    },
+    {
+      "printId": 16424,
+      "count": 4
+    },
+    {
+      "printId": 964,
+      "count": 4
+    },
+    {
+      "printId": 20715,
+      "count": 2
+    },
+    {
+      "printId": 13312,
+      "count": 4
+    },
+    {
+      "printId": 12103,
+      "count": 3
+    },
+    {
+      "printId": 9432,
+      "count": 2
+    },
+    {
+      "printId": 20690,
+      "count": 1
+    },
+    {
+      "printId": 17797,
+      "count": 1
+    },
+    {
+      "printId": 20691,
+      "count": 1
+    },
+    {
+      "printId": 12656,
+      "count": 10
+    }
+  ]
+}

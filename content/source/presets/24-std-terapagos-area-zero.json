@@ -1,0 +1,88 @@
+{
+  "id": "std-terapagos-area-zero",
+  "name": "太乐巴戈斯ex · 零之大空洞",
+  "accentHex": "#288F93",
+  "format": "standard",
+  "cards": [
+    {
+      "printId": 18745,
+      "count": 4
+    },
+    {
+      "printId": 18731,
+      "count": 3
+    },
+    {
+      "printId": 20679,
+      "count": 4
+    },
+    {
+      "printId": 20680,
+      "count": 4
+    },
+    {
+      "printId": 12763,
+      "count": 2
+    },
+    {
+      "printId": 18793,
+      "count": 1
+    },
+    {
+      "printId": 20700,
+      "count": 4
+    },
+    {
+      "printId": 18748,
+      "count": 3
+    },
+    {
+      "printId": 14368,
+      "count": 4
+    },
+    {
+      "printId": 16424,
+      "count": 4
+    },
+    {
+      "printId": 20715,
+      "count": 4
+    },
+    {
+      "printId": 964,
+      "count": 3
+    },
+    {
+      "printId": 20662,
+      "count": 4
+    },
+    {
+      "printId": 13312,
+      "count": 3
+    },
+    {
+      "printId": 9432,
+      "count": 2
+    },
+    {
+      "printId": 20690,
+      "count": 1
+    },
+    {
+      "printId": 20691,
+      "count": 1
+    },
+    {
+      "printId": 12651,
+      "count": 3
+    },
+    {
+      "printId": 12653,
+      "count": 3
+    },
+    {
+      "printId": 12654,
+      "count": 3
+    }
+  ]
+}

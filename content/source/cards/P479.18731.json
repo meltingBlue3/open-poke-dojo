@@ -1,0 +1,111 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P479.18731",
+      "printId": 18731,
+      "setCode": "CSV9C",
+      "collectorNumber": "161/208",
+      "slotText": {
+        "F0084": "只有在最初的自己的回合可以使用1次。选择自己牌库中，最多3张HP在「100」及以下的【无】宝可梦，在给对手看过之后，加入手牌。并重洗牌库。在这个回合，如果已经使用了其他的「风扇呼唤」的话，则无法使用这个特性。",
+        "E0257": "如果场上没有竞技场的话，则这个招式失败。"
+      }
+    },
+    {
+      "gameplayId": "P479.18731",
+      "printId": 19331,
+      "setCode": "PROMOGIFT03",
+      "collectorNumber": "292/SV-P",
+      "slotText": {
+        "F0084": "只有在最初的自己的回合可以使用1次。选择自己牌库中，最多3张HP在「100」及以下的【无】宝可梦，在给对手看过之后，加入手牌。并重洗牌库。在这个回合，如果已经使用了其他的「风扇呼唤」的话，则无法使用这个特性。",
+        "E0257": "如果场上没有竞技场的话，则这个招式失败。"
+      }
+    },
+    {
+      "gameplayId": "P479.18731",
+      "printId": 19485,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "148/208",
+      "slotText": {
+        "F0084": "只有在最初的自己的回合可以使用1次。选择自己牌库中，最多3张HP在「100」及以下的【无】宝可梦，在给对手看过之后，加入手牌。并重洗牌库。在这个回合，如果已经使用了其他的「风扇呼唤」的话，则无法使用这个特性。",
+        "E0257": "如果场上没有竞技场的话，则这个招式失败。"
+      }
+    },
+    {
+      "gameplayId": "P479.18731",
+      "printId": 20681,
+      "setCode": "CSVM2aC",
+      "collectorNumber": "012/031",
+      "slotText": {
+        "F0084": "只有在最初的自己的回合可以使用1次。选择自己牌库中，最多3张HP在「100」及以下的【无】宝可梦，在给对手看过之后，加入手牌。并重洗牌库。在这个回合，如果已经使用了其他的「风扇呼唤」的话，则无法使用这个特性。",
+        "E0257": "如果场上没有竞技场的话，则这个招式失败。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P479.18731",
+        "definitionId": "P479.18731.v1",
+        "name": "旋转洛托姆",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 11,
+        "retreat": 1,
+        "basic": true,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0084",
+            "name": "风扇呼唤",
+            "quota": {
+              "group": "F0084"
+            },
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "behavior",
+                  "id": "std.require-opening-turn"
+                },
+                {
+                  "kind": "search_deck",
+                  "filter": "pokemon",
+                  "maxHp": 100,
+                  "predicate": {
+                    "kind": "attribute",
+                    "value": 11
+                  },
+                  "max": 3,
+                  "upTo": true,
+                  "reveal": true
+                },
+                {
+                  "kind": "shuffle_deck"
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0257",
+            "name": "突击登陆",
+            "damage": 70,
+            "cost": [11],
+            "script": "std.fail-without-stadium"
+          }
+        ]
+      }
+    }
+  ]
+}

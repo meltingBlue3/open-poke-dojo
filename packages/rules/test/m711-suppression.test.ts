@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { Energy, queryEffectiveAbilities, type Action, type SeatId } from "@open-poke-dojo/engine";
+import { queryEffectiveAbilities, type Action, type SeatId } from "@open-poke-dojo/engine";
 import { rulesPosition } from "../src/index.js";
 import type { ScenarioGame } from "./table-scenarios.js";
 import { basic, slot } from "./duel.js";
@@ -12,15 +12,7 @@ const ironLeaves = source("Y1383");
 const watchtower = source("Y1632");
 const gravityMountain = source("Y1427");
 
-// 16257/Y1392 is NOT formally admitted. The existing generic script faithfully
-// models its Initialization text, tested here in isolation rather than pretending
-// its unrelated attack or source print has been reviewed.
-const initializationFixture = basic("Initialization fixture (source 16257)", {
-  ruleTags: ["ex", "future"],
-  attribute: Energy.Lightning,
-  hp: 230,
-  abilities: [slot("suppress_box")],
-});
+const ironThorns = source("Y1392");
 const ordinary = basic("ordinary fixture", {
   abilities: [slot("exempt")],
 });
@@ -36,7 +28,7 @@ const dance: Action = { kind: "ability", slot: "F0040", target: 0 };
 const tandem: Action = { kind: "ability", slot: "F0048", target: 1 };
 const redraw: Action = { kind: "ability", slot: "F0110", target: 0 };
 
-test("Initialization fixture: bilateral rule-box suppression, Future/non-rule exceptions and immediate recovery on Bench", () => {
+test("Initialization: bilateral rule-box suppression, Future/non-rule exceptions and immediate recovery on Bench", () => {
   const g = testGame(
     [O, miraidon, ironLeaves, ordinary, G],
     [
@@ -64,7 +56,7 @@ test("Initialization fixture: bilateral rule-box suppression, Future/non-rule ex
       { act: dance },
       pick(),
     ],
-    { B: [initializationFixture, dummy, O, swap], bench: { A: [1, 2, 3], B: [1, 2] } },
+    { B: [ironThorns, dummy, O, swap], bench: { A: [1, 2, 3], B: [1, 2] } },
   );
   expect(g.s.players.A.active!.attachments).toHaveLength(1);
 });

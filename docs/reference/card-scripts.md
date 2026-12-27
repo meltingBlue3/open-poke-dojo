@@ -193,3 +193,9 @@ last_reviewed: 2026-12-27
   - `verify.force_tails`、`verify.gx_survival`、`verify.pause`、`verify.prize_swap`、`verify.reset_prizes`。
   - `verify.restore_prizes`、`verify.return_bench`、`verify.return_opponent`、`verify.rps`、`verify.trainer_lock`。
   - `verify.transfer_energy`。
+
+## M7.15 标准构筑轴
+
+- [energy-attach-hand.ts](../../packages/rules/src/behaviors/energy-attach-hand.ts) 的 `std.attach-hand-water` 标为 `attach_energy`。先选择手牌中的基本水能量，再选择己方可附着宿主。恢复时重验所选卡，附着不占通常次数。
+- [action-gates.ts](../../packages/rules/src/behaviors/action-gates.ts) 的 `std.require-opening-turn` 检查己方个人回合数。具名限额、HP 上限、属性、公开与洗牌由定义负责。
+- [attack-restriction.ts](../../packages/rules/src/behaviors/attack-restriction.ts) 的 `std.fail-without-stadium` 只用于无附加效果的纯伤害招式。没有竞技场时在 D1 归零，保留宣言和回合消耗。适用边界见 [M7.15 账本](std-presets-m715.md)。

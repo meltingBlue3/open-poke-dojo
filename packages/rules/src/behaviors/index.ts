@@ -55,6 +55,7 @@ import { litmusScripts } from "./litmus.js";
 
 import { rewrite } from "./rewrite.js";
 import { perfection } from "./perfection.js";
+import { attachWaterFromHand } from "./energy-attach-hand.js";
 import { embraceBehavior } from "./embrace.js";
 import { festival } from "./festival.js";
 import { harmony } from "./harmony.js";
@@ -91,6 +92,7 @@ const RULE_SCRIPTS: readonly CardScript[] = [
   ...handResetScripts,
   ...filteredSearchScripts,
   ...waterEnergySelectionScripts,
+  attachWaterFromHand,
   ...energyAttachDeckScripts,
   ...energyAttachDiscardScripts,
   ...energyRoutingScripts,

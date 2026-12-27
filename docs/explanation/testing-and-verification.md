@@ -142,6 +142,12 @@ last_reviewed: 2026-12-27
 - **M6.4b（`88fb5aa`）**　基于 `0a7957a` 基线独立编制铁臂膀ex（15638）、诸岛巡礼之证（3455）、光辉胡地（10331）及 `era-m6-litmus-practice` 练习档（见 [`litmus.ts`](../../packages/rules/src/behaviors/litmus.ts) 与 [`m64-litmus.test.ts`](../../packages/rules/test/m64-litmus.test.ts)），`git diff 0a7957a..88fb5aa -- packages/engine packages/cards packages/protocol apps/web` 实测为 **0 行**。
 - **M6.5**　[`check-code-health.mjs`](../../scripts/check-code-health.mjs) 将全仓 `.d.ts` 体积上限由 `80 KB` 锁紧至 **`60 KB`**（当前最大 `57.9 KB`），同时冻结引擎 ESLint 历史复杂度豁免 `= 0`、运行时循环依赖 `0 SCC`、`effectKinds <= 34`、`attackFields <= 20`；新增 [`check-card-isolation.mjs`](../../scripts/check-card-isolation.mjs)（`pnpm card:isolation-check`）将纯卡牌提交严格收口在 `content/source/`、`packages/rules/` 与 `docs/`（拦截核心包与 `tools/card-content/test/` 越界膨胀），并新增[表驱动场景运行器](../../packages/rules/test/table-scenarios.ts)对多卡组合逐步执行冷恢复、重演与四视角可见性核验。
 
+## M7.1–M7.15 标准池扩充、零核心隔离与主流预组验证
+
+M7.1–M7.9 从三套大师战略预组扩展到[标准招式与进化链](../reference/std-attack-templates-m79.md)。[M7.10 训练家与能量](../reference/std-trainers-energy-m710.md)、[M7.11 核心 ex](../reference/std-ex-core-m711.md) 和 [M7.12 非 ex 模板](../reference/std-non-ex-templates-m712.md) 留下跨卡缺口，由 M7.13 独立处理引擎原语。[M7.14 旗舰回补](../reference/std-flagship-backfill-m714.md) 与 [M7.15 标准预组](../reference/std-presets-m715.md) 继续将制卡限制在内容、规则与文档层。模拟器策略独立验收，不参与资格编译。
+
+[关键轴场景](../../packages/rules/test/standard-axes.test.ts) 覆盖首个个人回合、共享限额、竞技场双方所有权与无场失败、同名增伤叠加、手牌附能和转附。逐步检查冷恢复、四视图与重演。M7.15 以相同引擎种子和随套牌换边的策略随机流跑完 78 组、156 局，全部自然终局、120 张实体守恒、零不变量违规、重演全部一致。具体卡表、终局分类、复跑入口与样本边界见 [M7.15 账本](../reference/std-presets-m715.md)。
+
 ## 1. 验证哲学：四维断言与四类预期
 
 在卡牌对战系统中，仅断言“最终谁赢了”或“回合结束时手牌张数对不对”远远不够——即使结局相同，只要中途多扣一次费、多耗一枚硬币、向对手泄露了牌库中是否存在目标，或提前开放了自由行动，规则实现就已失败。

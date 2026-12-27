@@ -1,0 +1,76 @@
+{
+  "id": "std-festival-lead",
+  "name": "祭典乐舞 · 祭典会场",
+  "accentHex": "#58963E",
+  "format": "standard",
+  "cards": [
+    {
+      "printId": 17400,
+      "count": 4
+    },
+    {
+      "printId": 17401,
+      "count": 4
+    },
+    {
+      "printId": 17397,
+      "count": 4
+    },
+    {
+      "printId": 17398,
+      "count": 4
+    },
+    {
+      "printId": 17427,
+      "count": 2
+    },
+    {
+      "printId": 17462,
+      "count": 2
+    },
+    {
+      "printId": 17578,
+      "count": 4
+    },
+    {
+      "printId": 17559,
+      "count": 4
+    },
+    {
+      "printId": 12403,
+      "count": 3
+    },
+    {
+      "printId": 17376,
+      "count": 4
+    },
+    {
+      "printId": 16424,
+      "count": 4
+    },
+    {
+      "printId": 964,
+      "count": 3
+    },
+    {
+      "printId": 13312,
+      "count": 3
+    },
+    {
+      "printId": 20690,
+      "count": 1
+    },
+    {
+      "printId": 20691,
+      "count": 2
+    },
+    {
+      "printId": 17797,
+      "count": 2
+    },
+    {
+      "printId": 12651,
+      "count": 10
+    }
+  ]
+}

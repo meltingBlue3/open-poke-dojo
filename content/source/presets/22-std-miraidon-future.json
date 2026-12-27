@@ -1,0 +1,80 @@
+{
+  "id": "std-miraidon-future",
+  "name": "密勒顿ex · 未来雷电",
+  "accentHex": "#E5A324",
+  "format": "standard",
+  "cards": [
+    {
+      "printId": 11877,
+      "count": 4
+    },
+    {
+      "printId": 15638,
+      "count": 3
+    },
+    {
+      "printId": 16257,
+      "count": 2
+    },
+    {
+      "printId": 16277,
+      "count": 2
+    },
+    {
+      "printId": 15653,
+      "count": 2
+    },
+    {
+      "printId": 18793,
+      "count": 1
+    },
+    {
+      "printId": 11934,
+      "count": 4
+    },
+    {
+      "printId": 15706,
+      "count": 3
+    },
+    {
+      "printId": 20715,
+      "count": 4
+    },
+    {
+      "printId": 964,
+      "count": 3
+    },
+    {
+      "printId": 20691,
+      "count": 4
+    },
+    {
+      "printId": 20690,
+      "count": 1
+    },
+    {
+      "printId": 20662,
+      "count": 4
+    },
+    {
+      "printId": 13312,
+      "count": 3
+    },
+    {
+      "printId": 9432,
+      "count": 2
+    },
+    {
+      "printId": 17797,
+      "count": 1
+    },
+    {
+      "printId": 12654,
+      "count": 15
+    },
+    {
+      "printId": 12655,
+      "count": 2
+    }
+  ]
+}

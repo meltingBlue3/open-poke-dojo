@@ -65,5 +65,9 @@
   "wishlab-std-trainers-w1": {
     "uri": "urn:opd:wishlab-sqlite:std-trainers-w1",
     "revision": "fc3268ae9881b9861d42e1792c610f8e54aa6acafc5fd90f88d823de1b1725ed"
+  },
+  "wishlab-std-axes": {
+    "uri": "urn:opd:wishlab-sqlite:std-axes",
+    "revision": "cdfbd05967f2df274a828b6c3d582319d8584f88bf7f2ca8ea8654c76de39dac"
   }
 }

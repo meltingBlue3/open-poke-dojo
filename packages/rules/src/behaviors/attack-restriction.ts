@@ -9,6 +9,13 @@ import {
 
 export const declarationScripts: readonly CardScript[] = [
   {
+    // A failed damage-only attack still consumes the attack. D1 zero skips D2–D6,
+    // including bonuses, and emits neither damage nor a prevention response.
+    id: "std.fail-without-stadium",
+    onQueryDamage: ({ s, step, amount }) =>
+      step === "D1" && !s.stadium ? { delta: -amount } : undefined,
+  },
+  {
     id: "std.require-last-rival-prize",
     onQueryCanAttack: ({ s, seat }) =>
       remainingPrizes(s.players[other(seat)]) !== 1 ? false : undefined,

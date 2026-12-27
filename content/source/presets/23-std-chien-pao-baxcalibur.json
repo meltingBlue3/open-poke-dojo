@@ -1,0 +1,84 @@
+{
+  "id": "std-chien-pao-baxcalibur",
+  "name": "古剑豹ex · 戟脊龙",
+  "accentHex": "#3186BD",
+  "format": "standard",
+  "cards": [
+    {
+      "printId": 13206,
+      "count": 4
+    },
+    {
+      "printId": 13203,
+      "count": 4
+    },
+    {
+      "printId": 13204,
+      "count": 2
+    },
+    {
+      "printId": 13205,
+      "count": 3
+    },
+    {
+      "printId": 16240,
+      "count": 2
+    },
+    {
+      "printId": 15629,
+      "count": 1
+    },
+    {
+      "printId": 12763,
+      "count": 1
+    },
+    {
+      "printId": 20685,
+      "count": 4
+    },
+    {
+      "printId": 629,
+      "count": 4
+    },
+    {
+      "printId": 20713,
+      "count": 3
+    },
+    {
+      "printId": 16424,
+      "count": 3
+    },
+    {
+      "printId": 20715,
+      "count": 3
+    },
+    {
+      "printId": 964,
+      "count": 3
+    },
+    {
+      "printId": 12103,
+      "count": 3
+    },
+    {
+      "printId": 13312,
+      "count": 3
+    },
+    {
+      "printId": 20690,
+      "count": 1
+    },
+    {
+      "printId": 20691,
+      "count": 2
+    },
+    {
+      "printId": 17797,
+      "count": 1
+    },
+    {
+      "printId": 12653,
+      "count": 13
+    }
+  ]
+}

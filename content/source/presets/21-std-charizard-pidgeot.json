@@ -1,0 +1,96 @@
+{
+  "id": "std-charizard-pidgeot",
+  "name": "喷火龙ex · 大比鸟ex",
+  "accentHex": "#D55432",
+  "format": "standard",
+  "cards": [
+    {
+      "printId": 14672,
+      "count": 2
+    },
+    {
+      "printId": 14732,
+      "count": 3
+    },
+    {
+      "printId": 11379,
+      "count": 2
+    },
+    {
+      "printId": 11380,
+      "count": 1
+    },
+    {
+      "printId": 14340,
+      "count": 2
+    },
+    {
+      "printId": 17712,
+      "count": 2
+    },
+    {
+      "printId": 17459,
+      "count": 1
+    },
+    {
+      "printId": 17460,
+      "count": 2
+    },
+    {
+      "printId": 12763,
+      "count": 1
+    },
+    {
+      "printId": 629,
+      "count": 4
+    },
+    {
+      "printId": 16424,
+      "count": 4
+    },
+    {
+      "printId": 964,
+      "count": 4
+    },
+    {
+      "printId": 20715,
+      "count": 2
+    },
+    {
+      "printId": 13312,
+      "count": 4
+    },
+    {
+      "printId": 12103,
+      "count": 4
+    },
+    {
+      "printId": 9432,
+      "count": 2
+    },
+    {
+      "printId": 20690,
+      "count": 1
+    },
+    {
+      "printId": 17797,
+      "count": 2
+    },
+    {
+      "printId": 20713,
+      "count": 2
+    },
+    {
+      "printId": 20691,
+      "count": 2
+    },
+    {
+      "printId": 12652,
+      "count": 9
+    },
+    {
+      "printId": 14671,
+      "count": 4
+    }
+  ]
+}
