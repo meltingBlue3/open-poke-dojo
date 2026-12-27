@@ -1,0 +1,47 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P415.14662",
+      "printId": 14662,
+      "setCode": "CSV5C",
+      "collectorNumber": "005/129",
+      "slotText": { "E1579": "回复自己1只备战宝可梦「20」HP。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P415.14662",
+        "definitionId": "P415.14662.v1",
+        "name": "三蜜蜂",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1579",
+            "name": "分赠",
+            "cost": [1],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "behavior",
+                "id": "std.heal-selected-pokemon",
+                "params": { "amount": 20, "benchOnly": true }
+              }
+            ]
+          },
+          { "id": "D1546", "name": "冲撞", "cost": [1, 1], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

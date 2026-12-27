@@ -1,0 +1,48 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P437.19458",
+      "printId": 19458,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "121/208",
+      "slotText": {
+        "F0398": "只要这只宝可梦在场上，自己所有的宝可梦，受到对手宝可梦的招式的伤害「-10」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P437.19458",
+        "definitionId": "P437.19458.v1",
+        "name": "青铜钟",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 8,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0398",
+            "name": "守护之钟",
+            "staticModifiers": [
+              {
+                "kind": "damage_in",
+                "scope": "own_board",
+                "delta": -10,
+                "opponentAttackOnly": true
+              }
+            ]
+          }
+        ],
+        "attacks": [{ "id": "D1892", "name": "重磅冲击", "cost": [8, 11], "damage": 50 }],
+        "evolvesFrom": "铜镜怪"
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P607.22470",
+      "printId": 22470,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "015/086",
+      "slotText": {
+        "E1176": "查看自己牌库上方1张卡牌后，放回原处。若希望，可以将那张卡牌放于弃牌区。"
+      }
+    },
+    {
+      "gameplayId": "P607.22470",
+      "printId": 22555,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "100/086",
+      "slotText": {
+        "E1176": "查看自己牌库上方1张卡牌后，放回原处。若希望，可以将那张卡牌放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P607.22470",
+        "definitionId": "P607.22470.v1",
+        "name": "烛光灵",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 2,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1176",
+            "name": "点亮燃烧",
+            "cost": [2],
+            "damage": 0,
+            "a5Effect": [{ "kind": "behavior", "id": "std.choose-discard-top" }]
+          }
+        ]
+      }
+    }
+  ]
+}

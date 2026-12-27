@@ -1,0 +1,52 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P786.17466",
+      "printId": 17466,
+      "setCode": "CSV8C",
+      "collectorNumber": "089/207",
+      "slotText": {
+        "E2820": "令对手的战斗宝可梦陷入【混乱】状态。",
+        "E2602": "如果对手的战斗宝可梦处于【混乱】状态的话，则追加造成90伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P786.17466",
+        "definitionId": "P786.17466.v1",
+        "name": "卡璞・蝶蝶",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2820",
+            "name": "迷惑",
+            "cost": [11, 11],
+            "damage": 20,
+            "a5Effect": [
+              { "kind": "condition", "side": "opponent", "spec": { "kind": "confusion" } }
+            ]
+          },
+          {
+            "id": "E2602",
+            "name": "精神粉碎",
+            "cost": [5, 11, 11],
+            "damage": 90,
+            "script": "std.defender-confusion-90"
+          }
+        ]
+      }
+    }
+  ]
+}

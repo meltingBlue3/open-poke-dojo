@@ -1,0 +1,49 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P766.19248",
+      "printId": 19248,
+      "setCode": "PROMOSVEVENT03",
+      "collectorNumber": "271/SV-P",
+      "slotText": { "E2062": "造成自己场上【基础】宝可梦数量×20伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P766.19248",
+        "definitionId": "P766.19248.v1",
+        "name": "投掷猴",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2062",
+            "name": "携手投掷",
+            "cost": [6, 11],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 20,
+              "expr": {
+                "kind": "board_count",
+                "side": "self",
+                "zone": "board",
+                "predicate": { "kind": "basic", "value": true }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

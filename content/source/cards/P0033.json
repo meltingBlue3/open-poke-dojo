@@ -1,0 +1,58 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0033",
+      "printId": 20077,
+      "setCode": "CSV10C",
+      "collectorNumber": "126/222",
+      "slotText": { "E0427": "如果对手的战斗宝可梦身上放置有伤害指示物的话，则追加造成60伤害。" }
+    },
+    {
+      "gameplayId": "P0033",
+      "printId": 22384,
+      "setCode": "PROMOSVEVENT06",
+      "collectorNumber": "466/SV-P",
+      "slotText": {
+        "E0427": "如果对手的战斗宝可梦身上放置有伤害指示物的话，则追加造成60伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0033",
+        "definitionId": "P0033.v1",
+        "name": "火箭队的尼多力诺",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 7,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1936", "name": "头突", "cost": [7, 11], "damage": 30 },
+          {
+            "id": "E0427",
+            "name": "尖角深挖",
+            "cost": [7, 7, 11],
+            "damage": 60,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "opponent_active_matches",
+                "predicate": { "kind": "hasDamageCounters", "value": true }
+              },
+              "then": { "kind": "const", "value": 60 }
+            }
+          }
+        ],
+        "evolvesFrom": "火箭队的尼多朗"
+      }
+    }
+  ]
+}

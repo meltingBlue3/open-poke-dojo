@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P127.11490",
+      "printId": 11490,
+      "setCode": "151C",
+      "collectorNumber": "127/151",
+      "slotText": {
+        "E2720": "如果自己的剩余奖赏卡张数，比对手的剩余奖赏卡张数多的话，则追加造成90伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P127.11490",
+        "definitionId": "P127.11490.v1",
+        "name": "凯罗斯",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 1,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1358", "name": "夹住", "cost": [1, 11], "damage": 30 },
+          {
+            "id": "E2720",
+            "name": "蛮干抛掷",
+            "cost": [1, 1, 11],
+            "damage": 90,
+            "script": "std.prize-behind-90"
+          }
+        ]
+      }
+    }
+  ]
+}

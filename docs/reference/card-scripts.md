@@ -130,6 +130,38 @@ last_reviewed: 2026-12-27
 | [hand-energy-cost.ts](../../packages/rules/src/behaviors/hand-energy-cost.ts)             | `std.discard-basic-grass-for-bench-counters` 先检查对手备战及基本草手牌，支付后由原 DSL 选择目标并放指示物。                                                             |
 | [water-energy-selection.ts](../../packages/rules/src/behaviors/water-energy-selection.ts) | `std.discard-up-to-two-basic-water` 把实际弃牌张数交给伤害计算；`std.recover-three-basic-water` 复用 `makeDiscardRecoveryScript` 从公开区回手。                          |
 
+## M7.12：标准非 ex 高频机制新增脚本
+
+[准入与暂缓账本](std-non-ex-templates-m712.md)记录整句匹配、印刷与进化链。下列 12 个机制域新增 34 个语义 ID；没有改变既有脚本 ID。短脚本也使用与其他规则相同的声明式编制、时点、目标保护、快照校验和真实对局回归约束。
+
+### 战斗查询、反应和受伤依据
+
+- [`combat-count-bonuses.ts`](../../packages/rules/src/behaviors/combat-count-bonuses.ts)：以下 21 个 ID 只在执行招式的 D1 阶段计算，不修改其他卡牌或后续招式。
+  - `std.defender-counters-20`：每个防守方伤害指示物增加 20 伤害，复用 `makeDefenderCounterBonus`。
+  - `std.own-tools-per-30`：己方场上每一张实际附着的宝可梦道具增加 30 伤害。
+  - `std.prize-behind-80`、`std.prize-behind-90`、`std.prize-behind-100`：仅在自己剩余奖赏卡严格多于对手时增加对应伤害。
+  - `std.source-tool-40`、`std.source-tool-60`、`std.source-tool-80`：攻击来源有宝可梦道具；`std.defender-tool-80`：防守目标有宝可梦道具。
+  - `std.source-special-energy-90`、`std.source-special-energy-100`、`std.source-special-energy-140`：攻击来源实际附着特殊能量卡，不按有效供能单位重复计数。
+  - `std.defender-poison-60`、`std.defender-poison-90`、`std.defender-poison-100`、`std.defender-poison-120`：防守目标中毒。
+  - `std.defender-burn-40`：防守目标灼伤；`std.defender-confusion-90`：防守目标混乱。
+  - `std.defender-condition-70`、`std.defender-condition-120`：防守目标至少有一种特殊状态；`std.source-condition-160`：攻击来源至少有一种特殊状态。
+- [`combat-protection.ts`](../../packages/rules/src/behaviors/combat-protection.ts)：
+  - `std.block-ex-v-damage` 在 D6 防止对手宝可梦 ex、V、VMAX、VSTAR、V-UNION 对本宿主的实际招式伤害，不防止招式效果或指示物放置；伤害穿透及特性压制仍然适用。
+  - `std.retaliate-burn`、`std.retaliate-poison` 在宿主位于战斗场且受对手正数实际招式伤害时于 A4 预约反应，在 A6 只向仍处于战斗场的原攻击者施加对应状态，尊重特性保护。不改施于替换上场者、备战者或已离场者，来源受致命伤害也不取消已预约反应。
+- [`combat-bench-protection.ts`](../../packages/rules/src/behaviors/combat-bench-protection.ts)：`std.protect-self-on-bench` 只在宿主自己处于备战区时于 D6 防止对手的招式伤害，不保护其他备战或阻止伤害指示物放置。
+- [`coin-damage.ts`](../../packages/rules/src/behaviors/coin-damage.ts)：`std.two-heads-bonus-count` 在 A4 检查紧邻的两枚硬币组，按最终采用结果返回一次或零次加伤计数，须与 `preDamageCount` 组合；不把一正一反解释成半额加伤。
+- [`attack-restriction.ts`](../../packages/rules/src/behaviors/attack-restriction.ts)：`std.lock-executed-slot-next-turn` 在招式效果中把当前使用者实际拥有且执行的招式槽绑定到本实体，下一个自己的回合结束前禁止该槽；转入备战、进化按原招式效果清除规则解除。复制别人的槽不锁原宣告槽或其他同名槽。
+- [`board-damage-healing.ts`](../../packages/rules/src/behaviors/board-damage-healing.ts)：`std.heal-actual-active-damage` 在 A5 读取本次击中对手当前战斗宝可梦的 D6 实际伤害，核验该次攻击使用者仍为己方战斗对象，回复对应 HP；无正数实际伤害则不回复。
+
+### 受控场区操作与隐藏信息
+
+- [`board-targeted-healing.ts`](../../packages/rules/src/behaviors/board-targeted-healing.ts)：`std.heal-selected-pokemon` 参数 `amount`（10～990 的整十数）及必填 `benchOnly` 布尔值，选择己方一只实际受伤的全场或备战宝可梦，按实际移除的指示物结算。
+- [`board-counters.ts`](../../packages/rules/src/behaviors/board-counters.ts)：`std.place-opposing-active-counters` 参数 `count`（1～60 个指示物），只向对手当前战斗宝可梦放置，受效果保护约束，不经过 D1～D6 伤害。
+- [`energy-source-routing.ts`](../../packages/rules/src/behaviors/energy-source-routing.ts)：`std.transfer-source-energy` 参数 `count`（1 或 `"all"`）、可选 `spread: true`、可选 `basicOnly: true`。从己方战斗宝可梦选择整张附着能量，目标限定己方备战；默认转至同一目标，`spread` 允许重新分配每张能量。选择及冷恢复均验证持久分配，冻结目标后转移，实际张数守恒。
+- [`energy-typed-discard.ts`](../../packages/rules/src/behaviors/energy-typed-discard.ts)：`std.discard-source-typed-energy` 参数 `amount`（1～60 个有效供能单位）、`attribute`（能量属性代码）。从己方战斗宝可梦按指定属性弃置整张能量卡，联合验证有效供能组合，拒绝多余卡；不足指定数时尽可能处理，不按卡张数假定供能单位数。
+- [`hand-blind-discard.ts`](../../packages/rules/src/behaviors/hand-blind-discard.ts)：`std.blind-discard-hand` 仅向使用者提供对方手牌的盲选位置，不先展示卡面，由原引擎在弃牌前随机化对应关系并公开实际弃牌；空手牌无选择。
+- [`deck-top-selection.ts`](../../packages/rules/src/behaviors/deck-top-selection.ts)：`std.choose-discard-top` 私看自己牌库顶一张，随后选择保留或弃置；空牌库无提示，冷恢复验证先前已进入检视步骤，不能用丢弃选择绕过检视。
+
 ## 兼容性与验金脚本
 
 - [`embrace.ts`](../../packages/rules/src/behaviors/embrace.ts)：从弃牌区附着超能量的历史兼容动作。

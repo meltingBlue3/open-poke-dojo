@@ -1,0 +1,62 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P424.15074",
+      "printId": 15074,
+      "setCode": "CSVH3C",
+      "collectorNumber": "023/064",
+      "slotText": { "E0121": "从自己牌库上方抽取2张卡牌。", "E0809": "造成自己手牌张数×20伤害。" }
+    },
+    {
+      "gameplayId": "P424.15074",
+      "printId": 15692,
+      "setCode": "CSV6C",
+      "collectorNumber": "105/128",
+      "slotText": {
+        "E0121": "从自己牌库上方抽取2张卡牌。",
+        "E0809": "造成自己手牌张数×20伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P424.15074",
+        "definitionId": "P424.15074.v1",
+        "name": "双尾怪手",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0121",
+            "name": "招来",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [{ "kind": "draw_cards", "side": "self", "count": 2 }]
+          },
+          {
+            "id": "E0809",
+            "name": "长手抛掷",
+            "cost": [11, 11, 11],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 20,
+              "expr": { "kind": "zone_cards", "side": "self", "zone": "hand" }
+            }
+          }
+        ],
+        "evolvesFrom": "长尾怪手"
+      }
+    }
+  ]
+}

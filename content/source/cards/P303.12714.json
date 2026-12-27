@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P303.12714",
+      "printId": 12714,
+      "setCode": "CSV2C",
+      "collectorNumber": "056/128",
+      "slotText": { "E0646": "造成这只宝可梦身上附着的【超】能量数量×30伤害。" }
+    },
+    {
+      "gameplayId": "P303.12714",
+      "printId": 20845,
+      "setCode": "CSVH5C",
+      "collectorNumber": "017/058",
+      "slotText": {
+        "E0646": "造成这只宝可梦身上附着的【超】能量数量×30伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P303.12714",
+        "definitionId": "P303.12714.v1",
+        "name": "大嘴娃",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0646",
+            "name": "恶作剧咀嚼",
+            "cost": [5],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 30,
+              "expr": { "kind": "attached_energy_units", "scope": "self", "attribute": 5 }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

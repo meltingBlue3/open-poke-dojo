@@ -1,0 +1,60 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P005.14672",
+      "printId": 14672,
+      "setCode": "CSV5C",
+      "collectorNumber": "015/129",
+      "slotText": { "F0161": "这只宝可梦，不受到对手宝可梦所使用招式的效果影响。" }
+    },
+    {
+      "gameplayId": "P005.14672",
+      "printId": 16007,
+      "setCode": "CSVL2C",
+      "collectorNumber": "014/052",
+      "slotText": {
+        "F0161": "这只宝可梦，不受到对手宝可梦所使用招式的效果影响。"
+      }
+    },
+    {
+      "gameplayId": "P005.14672",
+      "printId": 16055,
+      "setCode": "CSVL2C",
+      "collectorNumber": "062/052",
+      "slotText": {
+        "F0161": "这只宝可梦，不受到对手宝可梦所使用招式的效果影响。"
+      }
+    },
+    {
+      "gameplayId": "P005.14672",
+      "printId": 16932,
+      "setCode": "CSVM1aC",
+      "collectorNumber": "002/033",
+      "slotText": {
+        "F0161": "这只宝可梦，不受到对手宝可梦所使用招式的效果影响。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P005.14672",
+        "definitionId": "P005.14672.v1",
+        "name": "火恐龙",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [{ "id": "F0161", "name": "闪焰之幕", "script": "std.cover-protection" }],
+        "attacks": [{ "id": "D1550", "name": "烈焰", "cost": [2, 2], "damage": 50 }],
+        "evolvesFrom": "小火龙"
+      }
+    }
+  ]
+}

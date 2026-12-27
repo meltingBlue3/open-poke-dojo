@@ -1,0 +1,51 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P575.22828",
+      "printId": 22828,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "039/086",
+      "slotText": { "E0988": "查看对手牌库上方5张卡牌后，以任意顺序重新排列，放回牌库上方。" }
+    },
+    {
+      "gameplayId": "P575.22828",
+      "printId": 22911,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "122/086",
+      "slotText": {
+        "E0988": "查看对手牌库上方5张卡牌后，以任意顺序重新排列，放回牌库上方。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P575.22828",
+        "definitionId": "P575.22828.v1",
+        "name": "哥德小童",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0988",
+            "name": "幸运之眼",
+            "cost": [5],
+            "damage": 0,
+            "a5Effect": [{ "kind": "look_top", "count": 5, "side": "opponent", "reorder": true }]
+          },
+          { "id": "D2072", "name": "精神射击", "cost": [5, 11], "damage": 40 }
+        ],
+        "evolvesFrom": "哥德宝宝"
+      }
+    }
+  ]
+}

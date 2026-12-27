@@ -1,0 +1,57 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0941.13218",
+      "printId": 13218,
+      "setCode": "CSV3C",
+      "collectorNumber": "055/130",
+      "slotText": {
+        "E2507": "给对手的1只宝可梦，造成50伤害。[备战宝可梦不计算弱点、抗性。]",
+        "E2934": "选择这只宝可梦身上附着的1个【雷】能量，放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0941.13218",
+        "definitionId": "P0941.13218.v1",
+        "name": "大电海燕",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2507",
+            "name": "直击飞行",
+            "cost": [11, 11],
+            "damage": 50,
+            "targets": { "zone": "any_opponent" }
+          },
+          {
+            "id": "E2934",
+            "name": "雷电爆破",
+            "cost": [4, 11, 11],
+            "damage": 140,
+            "a5Effect": [
+              {
+                "kind": "behavior",
+                "id": "std.discard-source-typed-energy",
+                "params": { "amount": 1, "attribute": 4 }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "电海燕"
+      }
+    }
+  ]
+}

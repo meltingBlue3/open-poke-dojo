@@ -1,0 +1,45 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P214.11829",
+      "printId": 11829,
+      "setCode": "CSV1C",
+      "collectorNumber": "002/127",
+      "slotText": { "E1957": "追加造成对手战斗宝可梦【撤退】所需能量数量×30伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P214.11829",
+        "definitionId": "P214.11829.v1",
+        "name": "赫拉克罗斯",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 1,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1957",
+            "name": "怪力投掷",
+            "cost": [1, 11],
+            "damage": 10,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 30,
+              "expr": { "kind": "effective_retreat", "scope": "opponent_active" }
+            }
+          },
+          { "id": "D1366", "name": "角撞", "cost": [1, 1, 11], "damage": 90 }
+        ]
+      }
+    }
+  ]
+}

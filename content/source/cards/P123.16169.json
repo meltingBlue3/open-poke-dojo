@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P123.16169",
+      "printId": 16169,
+      "setCode": "CSV7C",
+      "collectorNumber": "003/204",
+      "slotText": { "E2102": "在下一个自己的回合，这只宝可梦无法使用「斩落」。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P123.16169",
+        "definitionId": "P123.16169.v1",
+        "name": "飞天螳螂",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0550", "name": "切开", "cost": [11], "damage": 10 },
+          {
+            "id": "E2102",
+            "name": "斩落",
+            "cost": [11, 11],
+            "damage": 60,
+            "a5Effect": [{ "kind": "behavior", "id": "std.lock-executed-slot-next-turn" }]
+          }
+        ]
+      }
+    }
+  ]
+}

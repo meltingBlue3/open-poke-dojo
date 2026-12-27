@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0974.13201",
+      "printId": 13201,
+      "setCode": "CSV3C",
+      "collectorNumber": "038/130",
+      "slotText": {
+        "E2518": "令这只宝可梦陷入【睡眠】状态。回复这只宝可梦「60」HP。",
+        "E2689": "给这只宝可梦也造成10伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0974.13201",
+        "definitionId": "P0974.13201.v1",
+        "name": "走鲸",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 3,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2518",
+            "name": "睡觉",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "condition", "side": "self", "spec": { "kind": "sleep" } },
+              { "kind": "heal", "target": "source", "amount": 60 }
+            ]
+          },
+          {
+            "id": "E2689",
+            "name": "舍身冲撞",
+            "cost": [3, 11],
+            "damage": 50,
+            "recoil": { "user": 10 }
+          }
+        ]
+      }
+    }
+  ]
+}

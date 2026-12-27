@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P046.21101",
+      "printId": 21101,
+      "setCode": "CSVH5eC",
+      "collectorNumber": "004/049",
+      "slotText": { "E2268": "回复这只宝可梦与给对手战斗宝可梦造成的伤害相同数值的HP。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P046.21101",
+        "definitionId": "P046.21101.v1",
+        "name": "派拉斯",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2268",
+            "name": "汲取",
+            "cost": [1],
+            "damage": 10,
+            "a5Effect": [{ "kind": "behavior", "id": "std.heal-actual-active-damage" }]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P545.22514",
+      "printId": 22514,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "059/086",
+      "slotText": {
+        "F0275": "当这只宝可梦在战斗场上受到对手宝可梦的招式的伤害时，令使用了招式的宝可梦陷入【中毒】状态。",
+        "E1118": "如果对手的战斗宝可梦处于【中毒】状态的话，则追加造成90伤害。"
+      }
+    },
+    {
+      "gameplayId": "P545.22514",
+      "printId": 22595,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "140/086",
+      "slotText": {
+        "E1118": "如果对手的战斗宝可梦处于【中毒】状态的话，则追加造成90伤害。",
+        "F0275": "当这只宝可梦在战斗场上受到对手宝可梦的招式的伤害时，令使用了招式的宝可梦陷入【中毒】状态。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P545.22514",
+        "definitionId": "P545.22514.v1",
+        "name": "蜈蚣王",
+        "category": "pokemon",
+        "hp": 160,
+        "attribute": 7,
+        "retreat": 3,
+        "stage": "stage2",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [{ "id": "F0275", "name": "毒刺", "script": "std.retaliate-poison" }],
+        "attacks": [
+          {
+            "id": "E1118",
+            "name": "毒液冲击",
+            "cost": [7, 11],
+            "damage": 90,
+            "script": "std.defender-poison-90"
+          }
+        ],
+        "evolvesFrom": "车轮球",
+        "skipFrom": "百足蜈蚣"
+      }
+    }
+  ]
+}

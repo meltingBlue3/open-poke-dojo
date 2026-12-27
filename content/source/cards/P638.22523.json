@@ -1,0 +1,67 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P638.22523",
+      "printId": 22523,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "068/086",
+      "slotText": {
+        "E1235": "选择对手战斗宝可梦身上附着的1个特殊能量，放于弃牌区。",
+        "E1379": "如果这只宝可梦身上放有「宝可梦道具」的话，则追加造成40伤害。"
+      }
+    },
+    {
+      "gameplayId": "P638.22523",
+      "printId": 22604,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "149/086",
+      "slotText": {
+        "E1235": "选择对手战斗宝可梦身上附着的1个特殊能量，放于弃牌区。",
+        "E1379": "如果这只宝可梦身上放有「宝可梦道具」的话，则追加造成40伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P638.22523",
+        "definitionId": "P638.22523.v1",
+        "name": "勾帕路翁",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 8,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1235",
+            "name": "神圣利刃",
+            "cost": [8],
+            "damage": 20,
+            "a5Effect": [
+              {
+                "kind": "discard_attached_energy",
+                "target": "opponent_active",
+                "count": 1,
+                "specialOnly": true
+              }
+            ]
+          },
+          {
+            "id": "E1379",
+            "name": "金属武装",
+            "cost": [8, 8, 11],
+            "damage": 80,
+            "script": "std.source-tool-40"
+          }
+        ]
+      }
+    }
+  ]
+}

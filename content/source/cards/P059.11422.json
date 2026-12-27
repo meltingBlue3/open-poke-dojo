@@ -1,0 +1,66 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P059.11422",
+      "printId": 11422,
+      "setCode": "151C",
+      "collectorNumber": "059/151",
+      "slotText": {
+        "E2361": "选择自己弃牌区中最多2张「基本【火】能量」，附着于这只宝可梦身上。",
+        "E2727": "选择这只宝可梦身上附着的2个【火】能量，放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P059.11422",
+        "definitionId": "P059.11422.v1",
+        "name": "风速狗",
+        "category": "pokemon",
+        "hp": 150,
+        "attribute": 2,
+        "retreat": 4,
+        "stage": "stage1",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2361",
+            "name": "灼热沸腾",
+            "cost": [2],
+            "damage": 30,
+            "a5Effect": [
+              {
+                "kind": "attach_effect_energy",
+                "zone": "discard",
+                "max": 2,
+                "min": 1,
+                "target": "source",
+                "attribute": 2
+              }
+            ]
+          },
+          {
+            "id": "E2727",
+            "name": "裂爆獠牙",
+            "cost": [2, 2, 11, 11],
+            "damage": 240,
+            "a5Effect": [
+              {
+                "kind": "behavior",
+                "id": "std.discard-source-typed-energy",
+                "params": { "amount": 2, "attribute": 2 }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "卡蒂狗"
+      }
+    }
+  ]
+}

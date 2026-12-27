@@ -1,0 +1,44 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P229.19444",
+      "printId": 19444,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "107/208",
+      "slotText": {
+        "E3019": "选择自己牌库中最多2张基本能量，以任意方式附着于自己的宝可梦身上。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P229.19444",
+        "definitionId": "P229.19444.v1",
+        "name": "黑鲁加",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E3019",
+            "name": "鼓励",
+            "cost": [7],
+            "damage": 0,
+            "a5Effect": [{ "kind": "attach_deck_energy", "max": 2 }, { "kind": "shuffle_deck" }]
+          },
+          { "id": "D0708", "name": "漆黑之牙", "cost": [7, 11, 11], "damage": 100 }
+        ],
+        "evolvesFrom": "戴鲁比"
+      }
+    }
+  ]
+}

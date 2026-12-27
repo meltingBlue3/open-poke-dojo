@@ -1,0 +1,47 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P861.16981",
+      "printId": 16981,
+      "setCode": "PROMOSVEVENT01",
+      "collectorNumber": "143/SV-P",
+      "slotText": { "E1933": "造成对手战斗宝可梦【撤退】所需能量数量×50伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P861.16981",
+        "definitionId": "P861.16981.v1",
+        "name": "长毛巨魔",
+        "category": "pokemon",
+        "hp": 170,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "stage2",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1933",
+            "name": "影绳结",
+            "cost": [5],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 50,
+              "expr": { "kind": "effective_retreat", "scope": "opponent_active" }
+            }
+          },
+          { "id": "D1732", "name": "百万吨重拳", "cost": [5, 11], "damage": 120 }
+        ],
+        "evolvesFrom": "诈唬魔",
+        "skipFrom": "捣蛋小妖"
+      }
+    }
+  ]
+}

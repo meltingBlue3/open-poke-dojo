@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P621.21894",
+      "printId": 21894,
+      "setCode": "PROMOSVEVENT05",
+      "collectorNumber": "405/SV-P",
+      "slotText": {
+        "E3026": "选择自己弃牌区中的1张「基本【火】能量」，附着于自己的【龙】宝可梦身上。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P621.21894",
+        "definitionId": "P621.21894.v1",
+        "name": "赤面龙",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 10,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": null,
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E3026",
+            "name": "龙之猛暴",
+            "cost": [11],
+            "damage": 20,
+            "a5Effect": [
+              {
+                "kind": "attach_effect_energy",
+                "zone": "discard",
+                "max": 1,
+                "min": 1,
+                "target": "board",
+                "attribute": 2,
+                "hostAttribute": 10
+              }
+            ]
+          },
+          { "id": "D2023", "name": "利爪挥砍", "cost": [2, 3, 11], "damage": 120 }
+        ]
+      }
+    }
+  ]
+}

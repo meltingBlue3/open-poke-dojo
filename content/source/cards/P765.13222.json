@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P765.13222",
+      "printId": 13222,
+      "setCode": "CSV3C",
+      "collectorNumber": "059/130",
+      "slotText": {
+        "E2744": "选择对手战斗宝可梦所拥有的1个招式。在下一个对手的回合，受到这个招式影响的宝可梦，将无法使用被选择的招式。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P765.13222",
+        "definitionId": "P765.13222.v1",
+        "name": "智挥猩",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2744",
+            "name": "谋士的部署",
+            "cost": [5, 11],
+            "damage": 30,
+            "a5Effect": [{ "kind": "behavior", "id": "lock.attack" }]
+          },
+          { "id": "D1129", "name": "超念力", "cost": [5, 11, 11], "damage": 80 }
+        ]
+      }
+    }
+  ]
+}

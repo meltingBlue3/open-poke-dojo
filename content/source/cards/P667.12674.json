@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P667.12674",
+      "printId": 12674,
+      "setCode": "CSV2C",
+      "collectorNumber": "016/128",
+      "slotText": { "E2369": "将场上的竞技场放于弃牌区。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P667.12674",
+        "definitionId": "P667.12674.v1",
+        "name": "小狮狮",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 2,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2369",
+            "name": "烧光",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "remove_field_card", "targets": ["stadium"], "destination": "discard" }
+            ]
+          },
+          { "id": "D0225", "name": "火种", "cost": [2], "damage": 10 }
+        ]
+      }
+    }
+  ]
+}

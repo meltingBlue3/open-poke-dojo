@@ -1,0 +1,69 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y891.11391",
+      "printId": 11391,
+      "setCode": "151C",
+      "collectorNumber": "028/151",
+      "slotText": {
+        "E0420": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。",
+        "E1866": "如果对手的战斗宝可梦身上放置有伤害指示物的话，则追加造成100伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y891.11391",
+        "definitionId": "Y891.11391.v1",
+        "name": "穿山王",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0420",
+            "name": "大地轰鸣",
+            "cost": [6],
+            "damage": 30,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_retreat",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "E1866",
+            "name": "尖刺深挖",
+            "cost": [6, 11, 11],
+            "damage": 80,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "opponent_active_matches",
+                "predicate": { "kind": "hasDamageCounters", "value": true }
+              },
+              "then": { "kind": "const", "value": 100 }
+            }
+          }
+        ],
+        "evolvesFrom": "穿山鼠"
+      }
+    }
+  ]
+}

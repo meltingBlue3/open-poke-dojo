@@ -1,0 +1,59 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P645.18674",
+      "printId": 18674,
+      "setCode": "CSV9C",
+      "collectorNumber": "104/208",
+      "slotText": {
+        "E2513": "选择自己弃牌区中的1张能量，附着于这只宝可梦身上。",
+        "E2414": "这个招式的伤害不计算抗性。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P645.18674",
+        "definitionId": "P645.18674.v1",
+        "name": "土地云",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2513",
+            "name": "真气之拳",
+            "cost": [6],
+            "damage": 30,
+            "a5Effect": [
+              {
+                "kind": "attach_effect_energy",
+                "zone": "discard",
+                "max": 1,
+                "min": 1,
+                "target": "source",
+                "anyEnergy": true
+              }
+            ]
+          },
+          {
+            "id": "E2414",
+            "name": "狂乱挥打",
+            "cost": [6, 11, 11, 11],
+            "damage": 130,
+            "ignore": { "resistance": true }
+          }
+        ]
+      }
+    }
+  ]
+}

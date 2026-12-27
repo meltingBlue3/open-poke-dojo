@@ -1,0 +1,46 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P770.13224",
+      "printId": 13224,
+      "setCode": "CSV3C",
+      "collectorNumber": "061/130",
+      "slotText": { "E1803": "如果场上有自己的竞技场的话，则追加造成80伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P770.13224",
+        "definitionId": "P770.13224.v1",
+        "name": "噬沙堡爷",
+        "category": "pokemon",
+        "hp": 150,
+        "attribute": 5,
+        "retreat": 4,
+        "stage": "stage1",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0578", "name": "幽魂射击", "cost": [5, 11], "damage": 40 },
+          {
+            "id": "E1803",
+            "name": "大地力量",
+            "cost": [5, 11, 11],
+            "damage": 80,
+            "damageExpr": {
+              "kind": "if",
+              "cond": { "kind": "own_stadium" },
+              "then": { "kind": "const", "value": 80 }
+            }
+          }
+        ],
+        "evolvesFrom": "沙丘娃"
+      }
+    }
+  ]
+}

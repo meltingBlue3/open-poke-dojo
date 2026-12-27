@@ -1,0 +1,49 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P025.13052",
+      "printId": 13052,
+      "setCode": "PROMO21",
+      "collectorNumber": "001/SV-P",
+      "slotText": { "E2332": "抛掷硬币直到出现反面，追加造成正面次数×30伤害。" }
+    },
+    {
+      "gameplayId": "P025.13052",
+      "printId": 14642,
+      "setCode": "PROMO21",
+      "collectorNumber": "002/SV-P",
+      "slotText": {
+        "E2332": "抛掷硬币直到出现反面，追加造成正面次数×30伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P025.13052",
+        "definitionId": "P025.13052.v1",
+        "name": "皮卡丘",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2332",
+            "name": "激斗电光",
+            "cost": [4, 4, 11],
+            "damage": 30,
+            "coin": { "count": "until_tails", "per": 30 }
+          }
+        ]
+      }
+    }
+  ]
+}

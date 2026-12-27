@@ -1,0 +1,48 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0819",
+      "printId": 20133,
+      "setCode": "CSV10C",
+      "collectorNumber": "182/222",
+      "slotText": { "E1729": "在造成伤害前，将放于对手战斗宝可梦身上的「宝可梦道具」放于弃牌区。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0819",
+        "definitionId": "P0819.v1",
+        "name": "派帕的贪心栗鼠",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1729",
+            "name": "啃掉",
+            "cost": [11],
+            "damage": 10,
+            "preDamageEffect": [
+              {
+                "kind": "remove_field_card",
+                "scope": "opponent_active",
+                "all": true,
+                "targets": ["pokemon_tool"],
+                "destination": "discard"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

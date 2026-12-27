@@ -1,0 +1,50 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P227.12755",
+      "printId": 12755,
+      "setCode": "CSV2C",
+      "collectorNumber": "097/128",
+      "slotText": { "E0805": "在下一个自己的回合，这只宝可梦无法使用「钢铁之刃」。" }
+    },
+    {
+      "gameplayId": "P227.12755",
+      "printId": 13583,
+      "setCode": "CSVH2C",
+      "collectorNumber": "023/058",
+      "slotText": {
+        "E0805": "在下一个自己的回合，这只宝可梦无法使用「钢铁之刃」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P227.12755",
+        "definitionId": "P227.12755.v1",
+        "name": "盔甲鸟",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 8,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0349", "name": "啄", "cost": [11], "damage": 20 },
+          {
+            "id": "E0805",
+            "name": "钢铁之刃",
+            "cost": [8, 8, 11],
+            "damage": 120,
+            "a5Effect": [{ "kind": "behavior", "id": "std.lock-executed-slot-next-turn" }]
+          }
+        ]
+      }
+    }
+  ]
+}

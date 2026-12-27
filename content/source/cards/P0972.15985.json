@@ -1,0 +1,44 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0972.15985",
+      "printId": 15985,
+      "setCode": "MISSION05",
+      "collectorNumber": "104/SV-P",
+      "slotText": { "E4600": "选择自己弃牌区中最多2张物品，在给对手看过之后，加入手牌。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0972.15985",
+        "definitionId": "P0972.15985.v1",
+        "name": "墓扬犬",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 5,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E4600",
+            "name": "刨出",
+            "cost": [11, 11],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "recover_discard", "destination": "hand", "max": 2, "filters": ["item"] }
+            ]
+          },
+          { "id": "D1625", "name": "幽魂射击", "cost": [5, 11, 11], "damage": 100 }
+        ],
+        "evolvesFrom": "墓仔狗"
+      }
+    }
+  ]
+}

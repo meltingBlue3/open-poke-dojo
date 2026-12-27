@@ -1,0 +1,52 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0959.12728",
+      "printId": 12728,
+      "setCode": "CSV2C",
+      "collectorNumber": "070/128",
+      "slotText": {
+        "E2029": "在不看对手手牌正面的前提下，选择其中1张放于弃牌区。",
+        "E2485": "给这只宝可梦也造成60伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0959.12728",
+        "definitionId": "P0959.12728.v1",
+        "name": "巨锻匠",
+        "category": "pokemon",
+        "hp": 140,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "stage2",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2029",
+            "name": "拍落",
+            "cost": [5],
+            "damage": 40,
+            "a5Effect": [{ "kind": "behavior", "id": "std.blind-discard-hand" }]
+          },
+          {
+            "id": "E2485",
+            "name": "疯狂压制",
+            "cost": [5, 11, 11],
+            "damage": 220,
+            "recoil": { "user": 60 }
+          }
+        ],
+        "evolvesFrom": "巧锻匠",
+        "skipFrom": "小锻匠"
+      }
+    }
+  ]
+}

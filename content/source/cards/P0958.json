@@ -1,0 +1,71 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0958",
+      "printId": 11893,
+      "setCode": "CSV1C",
+      "collectorNumber": "066/127",
+      "slotText": {
+        "E0616": "抛掷1次硬币如果为正面，则追加造成30伤害。",
+        "E0748": "这个招式的伤害，不计算对手战斗宝可梦身上所附加的效果。"
+      }
+    },
+    {
+      "gameplayId": "P0958",
+      "printId": 11961,
+      "setCode": "CSV1C",
+      "collectorNumber": "134/127",
+      "slotText": {
+        "E0616": "抛掷1次硬币如果为正面，则追加造成30伤害。",
+        "E0748": "这个招式的伤害，不计算对手战斗宝可梦身上所附加的效果。"
+      }
+    },
+    {
+      "gameplayId": "P0958",
+      "printId": 12483,
+      "setCode": "CSVH1pC",
+      "collectorNumber": "002/006",
+      "slotText": {
+        "E0616": "抛掷1次硬币如果为正面，则追加造成30伤害。",
+        "E0748": "这个招式的伤害，不计算对手战斗宝可梦身上所附加的效果。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0958",
+        "definitionId": "P0958.v1",
+        "name": "巧锻匠",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0616",
+            "name": "嬉闹",
+            "cost": [11, 11],
+            "damage": 30,
+            "coin": { "count": 1, "per": 30 }
+          },
+          {
+            "id": "E0748",
+            "name": "粉碎压制",
+            "cost": [5, 11, 11],
+            "damage": 60,
+            "ignore": { "defenderEffects": true }
+          }
+        ],
+        "evolvesFrom": "小锻匠"
+      }
+    }
+  ]
+}

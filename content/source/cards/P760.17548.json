@@ -1,0 +1,108 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P760.17548",
+      "printId": 17548,
+      "setCode": "CSV8C",
+      "collectorNumber": "171/207",
+      "slotText": { "E0100": "选择自己牌库中的1张基本能量，附着于这只宝可梦身上。并重洗牌库。" }
+    },
+    {
+      "gameplayId": "P760.17548",
+      "printId": 21404,
+      "setCode": "CBB6C",
+      "collectorNumber": "16 01/07",
+      "slotText": {
+        "E0100": "选择自己牌库中的1张基本能量，附着于这只宝可梦身上。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "P760.17548",
+      "printId": 21405,
+      "setCode": "CBB6C",
+      "collectorNumber": "16 02/07",
+      "slotText": {
+        "E0100": "选择自己牌库中的1张基本能量，附着于这只宝可梦身上。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "P760.17548",
+      "printId": 21406,
+      "setCode": "CBB6C",
+      "collectorNumber": "16 03/07",
+      "slotText": {
+        "E0100": "选择自己牌库中的1张基本能量，附着于这只宝可梦身上。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "P760.17548",
+      "printId": 21407,
+      "setCode": "CBB6C",
+      "collectorNumber": "16 04/07",
+      "slotText": {
+        "E0100": "选择自己牌库中的1张基本能量，附着于这只宝可梦身上。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "P760.17548",
+      "printId": 21408,
+      "setCode": "CBB6C",
+      "collectorNumber": "16 05/07",
+      "slotText": {
+        "E0100": "选择自己牌库中的1张基本能量，附着于这只宝可梦身上。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "P760.17548",
+      "printId": 21409,
+      "setCode": "CBB6C",
+      "collectorNumber": "16 06/07",
+      "slotText": {
+        "E0100": "选择自己牌库中的1张基本能量，附着于这只宝可梦身上。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "P760.17548",
+      "printId": 21410,
+      "setCode": "CBB6C",
+      "collectorNumber": "16 07/07",
+      "slotText": {
+        "E0100": "选择自己牌库中的1张基本能量，附着于这只宝可梦身上。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P760.17548",
+        "definitionId": "P760.17548.v1",
+        "name": "穿着熊",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 11,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0100",
+            "name": "力量充能",
+            "cost": [11],
+            "damage": 30,
+            "a5Effect": [
+              { "kind": "attach_deck_energy", "max": 1, "toSource": true },
+              { "kind": "shuffle_deck" }
+            ]
+          },
+          { "id": "D1798", "name": "头突", "cost": [11, 11, 11], "damage": 130 }
+        ],
+        "evolvesFrom": "童偶熊"
+      }
+    }
+  ]
+}

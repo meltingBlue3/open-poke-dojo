@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P315.16181",
+      "printId": 16181,
+      "setCode": "CSV7C",
+      "collectorNumber": "015/204",
+      "slotText": {
+        "F0142": "当这只宝可梦，在战斗场上受到对手宝可梦的招式的伤害时，会令使用了招式的宝可梦陷入【中毒】状态。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P315.16181",
+        "definitionId": "P315.16181.v1",
+        "name": "毒蔷薇",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [{ "id": "F0142", "name": "毒刺", "script": "std.retaliate-poison" }],
+        "attacks": [{ "id": "D1633", "name": "绿叶舞步", "cost": [11], "damage": 10 }]
+      }
+    }
+  ]
+}

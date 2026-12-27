@@ -1,0 +1,33 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P014.11377",
+      "printId": 11377,
+      "setCode": "151C",
+      "collectorNumber": "014/151",
+      "slotText": { "F0548": "这只宝可梦，不受到对手宝可梦所使用招式的效果影响。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P014.11377",
+        "definitionId": "P014.11377.v1",
+        "name": "铁壳蛹",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 1,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [{ "id": "F0548", "name": "虫蛹防守", "script": "std.cover-protection" }],
+        "attacks": [{ "id": "D1309", "name": "刺痛", "cost": [11, 11], "damage": 20 }],
+        "evolvesFrom": "独角虫"
+      }
+    }
+  ]
+}

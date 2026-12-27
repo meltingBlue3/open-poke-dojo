@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P218.17406",
+      "printId": 17406,
+      "setCode": "CSV8C",
+      "collectorNumber": "029/207",
+      "slotText": { "E2363": "如果对手的战斗宝可梦处于【灼伤】状态的话，则追加造成40伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P218.17406",
+        "definitionId": "P218.17406.v1",
+        "name": "熔岩虫",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2363",
+            "name": "炙烤",
+            "cost": [2],
+            "damage": 10,
+            "script": "std.defender-burn-40"
+          }
+        ]
+      }
+    }
+  ]
+}

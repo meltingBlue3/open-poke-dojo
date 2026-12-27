@@ -1,0 +1,60 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P479.20011",
+      "printId": 20011,
+      "setCode": "CSV10C",
+      "collectorNumber": "060/222",
+      "slotText": {
+        "E0455": "回复自己所有宝可梦的HP各「10」。",
+        "E0007": "造成自己所有宝可梦身上放有的「宝可梦道具」数量×30伤害。"
+      }
+    },
+    {
+      "gameplayId": "P479.20011",
+      "printId": 20757,
+      "setCode": "PROMOSVEVENT04",
+      "collectorNumber": "325/SV-P",
+      "slotText": {
+        "E0455": "回复自己所有宝可梦的HP各「10」。",
+        "E0007": "造成自己所有宝可梦身上放有的「宝可梦道具」数量×30伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P479.20011",
+        "definitionId": "P479.20011.v1",
+        "name": "清洗洛托姆",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 3,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0455",
+            "name": "搓洗",
+            "cost": [3],
+            "damage": 20,
+            "a5Effect": [{ "kind": "heal", "target": "own_board", "amount": 10 }]
+          },
+          {
+            "id": "E0007",
+            "name": "配件秀",
+            "cost": [11, 11],
+            "damage": 0,
+            "script": "std.own-tools-per-30"
+          }
+        ]
+      }
+    }
+  ]
+}

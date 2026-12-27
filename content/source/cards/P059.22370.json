@@ -1,0 +1,49 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P059.22370",
+      "printId": 22370,
+      "setCode": "PROMOSVEVENT06",
+      "collectorNumber": "452/SV-P",
+      "slotText": { "E1978": "如果对手的战斗宝可梦为【恶】宝可梦的话，则追加造成100伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P059.22370",
+        "definitionId": "P059.22370.v1",
+        "name": "风速狗",
+        "category": "pokemon",
+        "hp": 140,
+        "attribute": 2,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0752", "name": "火焰", "cost": [11, 11], "damage": 50 },
+          {
+            "id": "E1978",
+            "name": "惩戒獠牙",
+            "cost": [2, 11, 11],
+            "damage": 100,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "opponent_active_matches",
+                "predicate": { "kind": "attribute", "value": 7 }
+              },
+              "then": { "kind": "const", "value": 100 }
+            }
+          }
+        ],
+        "evolvesFrom": "卡蒂狗"
+      }
+    }
+  ]
+}

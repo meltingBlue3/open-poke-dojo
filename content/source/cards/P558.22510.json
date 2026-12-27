@@ -1,0 +1,54 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P558.22510",
+      "printId": 22510,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "055/086",
+      "slotText": {
+        "F0311": "当这只宝可梦的HP为全满的状态下，这只宝可梦受到招式的伤害而【昏厥】时，这只宝可梦不会【昏厥】，而是以剩余HP为「10」的状态留在场上。",
+        "E0979": "抛掷1次硬币，如果为正面，则追加造成60伤害。"
+      }
+    },
+    {
+      "gameplayId": "P558.22510",
+      "printId": 22591,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "136/086",
+      "slotText": {
+        "E0979": "抛掷1次硬币，如果为正面，则追加造成60伤害。",
+        "F0311": "当这只宝可梦的HP为全满的状态下，这只宝可梦受到招式的伤害而【昏厥】时，这只宝可梦不会【昏厥】，而是以剩余HP为「10」的状态留在场上。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P558.22510",
+        "definitionId": "P558.22510.v1",
+        "name": "岩殿居蟹",
+        "category": "pokemon",
+        "hp": 150,
+        "attribute": 6,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [{ "id": "F0311", "name": "结实", "script": "survive" }],
+        "attacks": [
+          {
+            "id": "E0979",
+            "name": "尖石攻击",
+            "cost": [6, 11, 11],
+            "damage": 80,
+            "coin": { "count": 1, "per": 60 }
+          }
+        ],
+        "evolvesFrom": "石居蟹"
+      }
+    }
+  ]
+}

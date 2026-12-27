@@ -1,0 +1,52 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P067.11430",
+      "printId": 11430,
+      "setCode": "151C",
+      "collectorNumber": "067/151",
+      "slotText": { "E1065": "将对手牌库上方的1张卡牌放于弃牌区。" }
+    },
+    {
+      "gameplayId": "P067.11430",
+      "printId": 16134,
+      "setCode": "151PROMOf",
+      "collectorNumber": "072/SV-P",
+      "slotText": {
+        "E1065": "将对手牌库上方的1张卡牌放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P067.11430",
+        "definitionId": "P067.11430.v1",
+        "name": "豪力",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1065",
+            "name": "推山",
+            "cost": [6, 6],
+            "damage": 50,
+            "a5Effect": [
+              { "kind": "behavior", "id": "rules.discard-opponent-top", "params": { "count": 1 } }
+            ]
+          }
+        ],
+        "evolvesFrom": "腕力"
+      }
+    }
+  ]
+}

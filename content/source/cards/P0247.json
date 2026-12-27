@@ -1,0 +1,46 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0247",
+      "printId": 20059,
+      "setCode": "CSV10C",
+      "collectorNumber": "108/222",
+      "slotText": {
+        "E2405": "选择自己牌库中1张从这只宝可梦进化而来的卡牌，放于这只宝可梦身上进行进化。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0247",
+        "definitionId": "P0247.v1",
+        "name": "火箭队的沙基拉斯",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2405",
+            "name": "爆裂觉醒",
+            "cost": [11],
+            "damage": 30,
+            "a5Effect": [
+              { "kind": "evolve_from_deck", "target": "source", "ignoreTiming": true },
+              { "kind": "shuffle_deck" }
+            ]
+          }
+        ],
+        "evolvesFrom": "火箭队的幼基拉斯"
+      }
+    }
+  ]
+}

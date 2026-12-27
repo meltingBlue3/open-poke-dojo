@@ -1,0 +1,58 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P535.22477",
+      "printId": 22477,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "022/086",
+      "slotText": { "E1348": "造成自己场上的拥有招式「轮唱」的宝可梦数量×20伤害。" }
+    },
+    {
+      "gameplayId": "P535.22477",
+      "printId": 22562,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "107/086",
+      "slotText": {
+        "E1348": "造成自己场上的拥有招式「轮唱」的宝可梦数量×20伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P535.22477",
+        "definitionId": "P535.22477.v1",
+        "name": "圆蝌蚪",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1348",
+            "name": "轮唱",
+            "cost": [11, 11],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 20,
+              "expr": {
+                "kind": "board_count",
+                "side": "self",
+                "zone": "board",
+                "predicate": { "kind": "hasAttackName", "value": "轮唱" }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

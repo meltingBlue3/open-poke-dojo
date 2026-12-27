@@ -1,0 +1,60 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P479.11873",
+      "printId": 11873,
+      "setCode": "CSV1C",
+      "collectorNumber": "046/127",
+      "slotText": {
+        "E1859": "选择自己弃牌区中的1张物品，在给对手看过之后，加入手牌。",
+        "E0496": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P479.11873",
+        "definitionId": "P479.11873.v1",
+        "name": "洛托姆",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1859",
+            "name": "寻找弃品",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "recover_discard", "destination": "hand", "max": 1, "filters": ["item"] }
+            ]
+          },
+          {
+            "id": "E0496",
+            "name": "电击",
+            "cost": [4],
+            "damage": 20,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  { "kind": "condition", "side": "opponent", "spec": { "kind": "paralysis" } }
+                ],
+                "tails": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

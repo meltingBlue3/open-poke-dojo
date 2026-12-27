@@ -1,0 +1,48 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P297.12733",
+      "printId": 12733,
+      "setCode": "CSV2C",
+      "collectorNumber": "075/128",
+      "slotText": {
+        "F0497": "只要这只宝可梦在场上，自己所有的宝可梦，受到对手宝可梦的招式的伤害「-10」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P297.12733",
+        "definitionId": "P297.12733.v1",
+        "name": "铁掌力士",
+        "category": "pokemon",
+        "hp": 140,
+        "attribute": 6,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0497",
+            "name": "猛推演练",
+            "staticModifiers": [
+              {
+                "kind": "damage_in",
+                "scope": "own_board",
+                "delta": -10,
+                "opponentAttackOnly": true
+              }
+            ]
+          }
+        ],
+        "attacks": [{ "id": "D1426", "name": "火箭掌掴", "cost": [6, 11, 11], "damage": 120 }],
+        "evolvesFrom": "幕下力士"
+      }
+    }
+  ]
+}

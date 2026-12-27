@@ -1,0 +1,72 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P776.18596",
+      "printId": 18596,
+      "setCode": "CSV9C",
+      "collectorNumber": "026/208",
+      "slotText": {
+        "E1167": "令对手的战斗宝可梦陷入【灼伤】状态。在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。",
+        "E1197": "给这只宝可梦也造成60伤害。"
+      }
+    },
+    {
+      "gameplayId": "P776.18596",
+      "printId": 18779,
+      "setCode": "CSV9C",
+      "collectorNumber": "209/208",
+      "slotText": {
+        "E1167": "令对手的战斗宝可梦陷入【灼伤】状态。在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。",
+        "E1197": "给这只宝可梦也造成60伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P776.18596",
+        "definitionId": "P776.18596.v1",
+        "name": "爆焰龟兽",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 2,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1167",
+            "name": "火焰圆阵",
+            "cost": [2, 11, 11],
+            "damage": 50,
+            "a5Effect": [
+              { "kind": "condition", "side": "opponent", "spec": { "kind": "burn" } },
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_retreat",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "E1197",
+            "name": "猛火猛撞",
+            "cost": [2, 2, 11, 11],
+            "damage": 180,
+            "recoil": { "user": 60 }
+          }
+        ]
+      }
+    }
+  ]
+}

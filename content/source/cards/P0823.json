@@ -1,0 +1,63 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0823",
+      "printId": 20111,
+      "setCode": "CSV10C",
+      "collectorNumber": "160/222",
+      "slotText": {
+        "E1585": "给对手的1只备战宝可梦也造成50伤害。[备战宝可梦不计算弱点、抗性。]",
+        "E2853": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-60」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0823",
+        "definitionId": "P0823.v1",
+        "name": "赫普的钢铠鸦",
+        "category": "pokemon",
+        "hp": 170,
+        "attribute": 8,
+        "retreat": 2,
+        "stage": "stage2",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1585",
+            "name": "刺穿",
+            "cost": [11],
+            "damage": 50,
+            "targets": { "benchDamage": 50, "count": 1 }
+          },
+          {
+            "id": "E2853",
+            "name": "钢翼",
+            "cost": [8, 8, 11],
+            "damage": 150,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "damage_in",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": -60
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "赫普的蓝鸦",
+        "skipFrom": "赫普的稚山雀"
+      }
+    }
+  ]
+}

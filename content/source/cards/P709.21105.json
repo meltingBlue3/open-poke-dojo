@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P709.21105",
+      "printId": 21105,
+      "setCode": "CSVH5eC",
+      "collectorNumber": "008/049",
+      "slotText": { "E2623": "回复这只宝可梦与给对手战斗宝可梦造成的伤害相同数值的HP。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P709.21105",
+        "definitionId": "P709.21105.v1",
+        "name": "朽木妖",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 1,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2623",
+            "name": "终极吸取",
+            "cost": [1, 11],
+            "damage": 50,
+            "a5Effect": [{ "kind": "behavior", "id": "std.heal-actual-active-damage" }]
+          },
+          { "id": "D1958", "name": "森林抛掷", "cost": [1, 1, 11], "damage": 130 }
+        ],
+        "evolvesFrom": "小木灵"
+      }
+    }
+  ]
+}

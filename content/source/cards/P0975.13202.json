@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0975.13202",
+      "printId": 13202,
+      "setCode": "CSV3C",
+      "collectorNumber": "039/130",
+      "slotText": { "E2413": "如果这只宝可梦身上附着了特殊能量的话，则追加造成140伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0975.13202",
+        "definitionId": "P0975.13202.v1",
+        "name": "浩大鲸",
+        "category": "pokemon",
+        "hp": 180,
+        "attribute": 3,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1458", "name": "冰柱导弹", "cost": [3, 11], "damage": 50 },
+          {
+            "id": "E2413",
+            "name": "特殊角击",
+            "cost": [3, 3, 11],
+            "damage": 80,
+            "script": "std.source-special-energy-140"
+          }
+        ],
+        "evolvesFrom": "走鲸"
+      }
+    }
+  ]
+}

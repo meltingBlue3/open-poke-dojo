@@ -1,0 +1,63 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P321.18569",
+      "printId": 18569,
+      "setCode": "151PROMOf2",
+      "collectorNumber": "241/SV-P",
+      "slotText": { "E0319": "追加造成这只宝可梦身上附着的【水】能量数量×50伤害。" }
+    },
+    {
+      "gameplayId": "P321.18569",
+      "printId": 20005,
+      "setCode": "CSV10C",
+      "collectorNumber": "054/222",
+      "slotText": {
+        "E0319": "追加造成这只宝可梦身上附着的【水】能量数量×50伤害。"
+      }
+    },
+    {
+      "gameplayId": "P321.18569",
+      "printId": 22378,
+      "setCode": "PROMOSVEVENT06",
+      "collectorNumber": "460/SV-P",
+      "slotText": {
+        "E0319": "追加造成这只宝可梦身上附着的【水】能量数量×50伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P321.18569",
+        "definitionId": "P321.18569.v1",
+        "name": "吼鲸王",
+        "category": "pokemon",
+        "hp": 240,
+        "attribute": 3,
+        "retreat": 4,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0319",
+            "name": "水炮",
+            "cost": [11, 11, 11, 11],
+            "damage": 10,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 50,
+              "expr": { "kind": "attached_energy_units", "scope": "self", "attribute": 3 }
+            }
+          }
+        ],
+        "evolvesFrom": "吼吼鲸"
+      }
+    }
+  ]
+}

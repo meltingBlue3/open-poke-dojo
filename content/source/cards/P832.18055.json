@@ -1,0 +1,57 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P832.18055",
+      "printId": 18055,
+      "setCode": "CSVH4eC",
+      "collectorNumber": "039/049",
+      "slotText": {
+        "F0140": "这只宝可梦所受到的招式的伤害「-30」。",
+        "E1574": "若希望，可将场上的竞技场放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P832.18055",
+        "definitionId": "P832.18055.v1",
+        "name": "毛毛角羊",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 11,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0140",
+            "name": "柔软羊毛",
+            "staticModifiers": [{ "kind": "damage_in", "scope": "self", "delta": -30 }]
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E1574",
+            "name": "击溃",
+            "cost": [11, 11],
+            "damage": 70,
+            "a5Effect": [
+              {
+                "kind": "optional",
+                "nodes": [
+                  { "kind": "remove_field_card", "targets": ["stadium"], "destination": "discard" }
+                ]
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "毛辫羊"
+      }
+    }
+  ]
+}

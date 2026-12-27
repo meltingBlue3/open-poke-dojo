@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0957.15649",
+      "printId": 15649,
+      "setCode": "CSV6C",
+      "collectorNumber": "062/128",
+      "slotText": {
+        "E1858": "查看自己牌库上方1张卡牌。将那张卡牌加入手牌。或者，将那张卡牌放于弃牌区，从自己牌库上方抽取1张卡牌。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0957.15649",
+        "definitionId": "P0957.15649.v1",
+        "name": "小锻匠",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1858",
+            "name": "寻山",
+            "cost": [5],
+            "damage": 0,
+            "a5Effect": [{ "kind": "look_top", "count": 1, "discardAndDraw": true }]
+          },
+          { "id": "D1158", "name": "喃喃自语", "cost": [5], "damage": 10 }
+        ]
+      }
+    }
+  ]
+}
