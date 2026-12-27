@@ -96,4 +96,53 @@ const store: CardScript = {
     ]),
 };
 
-export const deckSearchScripts: readonly CardScript[] = [brock, lucky, matchReturned, store];
+const receiver: CardScript = {
+  id: "std.rocket-transceiver",
+  effectPrompt: ({ seat, prompt, s }) =>
+    prompt.selectCards({
+      seat,
+      zone: "deck",
+      reason: "supporter",
+      min: 0,
+      max: 1,
+      revealAllToActor: true,
+      confirmEmpty: true,
+      filter(id) {
+        const card = definition(s, id);
+        return (
+          card.category === "trainer" &&
+          card.subtype === "supporter" &&
+          card.name.includes("火箭队")
+        );
+      },
+    }),
+  effectExecute({ seat, answer, ops, result }) {
+    const cards = answer?.kind === "cards" ? answer.cards : [];
+    ops.flow.complete(
+      result(ops.zones.move({ seat, from: "deck", to: "hand", cards, reveal: "public" })),
+    );
+  },
+};
+
+// Resolve against the immediately preceding two-coin group, including replacements.
+const drone: CardScript = {
+  id: "std.delivery-drone",
+  effectExecute({ s, frame, ops, result }) {
+    const previous = frame.nodes[frame.stepIndex - 1];
+    const flips = s.progress.pendingCoin?.rounds.at(-1)?.flips;
+    if (previous?.kind !== "coins" || previous.count !== 2 || flips?.length !== 2)
+      throw Error("expected two delivery flips");
+    if (flips.every((flip) => flip.adopted))
+      ops.flow.pushSubFrame([{ kind: "search_deck", max: 1 }, { kind: "shuffle_deck" }]);
+    else ops.flow.complete(result(0));
+  },
+};
+
+export const deckSearchScripts: readonly CardScript[] = [
+  brock,
+  lucky,
+  matchReturned,
+  store,
+  receiver,
+  drone,
+];

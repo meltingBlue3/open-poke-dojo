@@ -1,0 +1,35 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1324",
+      "printId": 14362,
+      "setCode": "CSV4C",
+      "collectorNumber": "123/129",
+      "text": "从自己牌库上方抽取2张卡牌。查看所有反面朝上的自己的奖赏卡，再放回原处。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y1324",
+      "printId": 14389,
+      "setCode": "CSV4C",
+      "collectorNumber": "150/129",
+      "text": "从自己牌库上方抽取2张卡牌。查看所有反面朝上的自己的奖赏卡，再放回原处。|在自己的回合只可以使用1张支援者卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1324",
+        "definitionId": "Y1324.v1",
+        "name": "奈奈美的协助",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "none",
+        "effect": [
+          { "kind": "behavior", "id": "std.require-deck-or-hidden-prize" },
+          { "kind": "draw_cards", "count": 2 },
+          { "kind": "behavior", "id": "std.inspect-hidden-prizes" }
+        ]
+      }
+    }
+  ]
+}

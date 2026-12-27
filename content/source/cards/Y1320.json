@@ -1,0 +1,44 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1320",
+      "printId": 14358,
+      "setCode": "CSV4C",
+      "collectorNumber": "119/129",
+      "text": "身上放有这张卡牌的宝可梦，可以使用这张卡牌上的招式。[需要满足使用招式所需能量。]\n放于宝可梦身上的这张卡牌，将在自己的回合结束时被放于弃牌区。|● 能量涡轮|选择自己牌库中最多2张基本能量，以任意方式附着于备战宝可梦身上。并重洗牌库。|在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。"
+    },
+    {
+      "gameplayId": "Y1320",
+      "printId": 18179,
+      "setCode": "CSVH4aC",
+      "collectorNumber": "016/023",
+      "text": "身上放有这张卡牌的宝可梦，可以使用这张卡牌上的招式。[需要满足使用招式所需能量。]\n放于宝可梦身上的这张卡牌，将在自己的回合结束时被放于弃牌区。|● 能量涡轮|选择自己牌库中最多2张基本能量，以任意方式附着于备战宝可梦身上。并重洗牌库。|在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1320",
+        "definitionId": "Y1320.v1",
+        "name": "招式学习器 能量涡轮",
+        "category": "trainer",
+        "subtype": "pokemon_tool",
+        "requires": "none",
+        "effect": [],
+        "script": "tool.expire",
+        "grantedAttacks": [
+          {
+            "id": "Y1320.turbo",
+            "name": "能量涡轮",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "attach_deck_energy", "max": 2, "hostZone": "bench" },
+              { "kind": "shuffle_deck" }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

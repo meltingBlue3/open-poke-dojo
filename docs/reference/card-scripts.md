@@ -12,6 +12,8 @@ last_reviewed: 2026-12-27
 
 自 M7.10 起，不再新增按波次（`w*`）、里程碑（`m7*`）或单一卡组命名的 behavior 文件。文件名表示机制，`CardScript.id` 是内容源持久引用；移动脚本不改 `w2.*`、`w3.*` 等已有 ID。各域只向下依赖引擎、工厂或筛选工具，不反向导入聚合入口。新增脚本由 [`index.ts`](../../packages/rules/src/behaviors/index.ts) 注册到 `DEFAULT_RULE_SCRIPTS`。
 
+特殊能量、道具、竞技场和训练家的组合示例与裁定边界见 [M7.10 准入账本](std-trainers-energy-m710.md)。
+
 ## 可参数化工厂
 
 | 工厂                                  | 参数                                       | 用途                                                                                                             |
@@ -30,15 +32,22 @@ last_reviewed: 2026-12-27
 
 - [`deck-search.ts`](../../packages/rules/src/behaviors/deck-search.ts)：按卡种和前一步结果决定检索范围，私下选择后展示或洗牌。
   - `rules.brocks-scouting`、`w2.match-returned`、`w2.student`、`w3.store`。
+  - `std.rocket-transceiver` 按支援者名称包含的文字筛选。手牌接收前公开选中的牌。
+  - `std.delivery-drone` 检查紧邻的两枚硬币的最终结果，两枚都为正面才执行私下检索与洗牌。
 - [`deck-top.ts`](../../packages/rules/src/behaviors/deck-top.ts)：选择、排序、弃置牌库顶，或把检索到的牌私下置顶。
   - `rules.ciphermaniacs-codebreaking`、`rules.discard-opponent-top`、`w2.bug`、`w2.look-pokemon-trainer`、`w3.deck-reorder`。
   - `w4.rika`。
+  - `std.hassel` 复用 `makeLookTopPickScript`，配合 `w3.letter` 检查上一个对手回合的昏厥。
+  - `std.inspect-top` 与 `std.shuffle-top-to-bottom` 接受 `count`。前者只供确认，后者仅打乱看到的牌并沉底。
 - [`hand-draw.ts`](../../packages/rules/src/behaviors/hand-draw.ts)：按场面或奖赏张数抽牌、手牌补满、双方重洗手牌再抽。
   - `rules.coin-bonus`、`rules.lacey-prize-draw`、`rules.unfair-stamp`、`w2.bench-draw`、`w2.mc-bonus`。
   - `w3.grusha`、`w3.iris`、`w3.parasol`、`w3.surfer`。
+  - `std.rocket-arianna`、`std.own-stadium-bonus`、`std.rival-supporter-draw` 分别按己方全场名称、竞技场归属和对手手牌中的支援者数计算。
+  - `std.brassius` 记录实际洗回的手牌数再多抽一张。`std.redraw-bottomed-hand` 读取上一段 `move_hand` 的实际沉底数，由对手补抽。
 - [`hand-control.ts`](../../packages/rules/src/behaviors/hand-control.ts)：查看对方手牌、将手牌移至牌库或引导对方基础宝可梦上场。
   - `std.inspect-opposing-hand`、`w2.bottom-one`、`w2.return-pokemon`、`w3.erika`、`w3.grabber`。
   - `w4.night-academy`。
+  - `std.discard-opponent-to-three` 由对手选择要弃的牌。`std.ortega` 先由使用者检视并沉底一张，再由对手选择是否抽牌。
 - [`deck.ts`](../../packages/rules/src/behaviors/deck.ts)：既有的同名检索和可放弃的牌库顶弃牌。
   - `rules.discard-top-up-to`、`rules.search-same-name-as-discard-pokemon`。
 - [`hand.ts`](../../packages/rules/src/behaviors/hand.ts)：既有的检视手牌后施加状态或沉底训练家。
@@ -60,6 +69,9 @@ last_reviewed: 2026-12-27
   - `energy.transfer`、`prize.energy`。
 - [`board-healing.ts`](../../packages/rules/src/behaviors/board-healing.ts)：单体或多体治疗、治疗的费用与目标限制。
   - `rules.heal-all-boards`、`rules.potion-one-damaged`、`w2.bianca`、`w2.moonlit`、`w3.saguaro`。
+  - `std.clemonts-quick-wit` 治疗己方所有受伤的雷宝可梦。`std.heal-one-damaged-60` 记录实际回复的宿主，后接 `std.discard-energy-after-healing` 时只允许从该宿主弃能。
+- [`board-evolution.ts`](../../packages/rules/src/behaviors/board-evolution.ts) 处理效果进化。
+  - `std.salvatore` 从牌库选择没有印刷特性的进化卡，再选择匹配的宿主。普通手牌进化的时点限制不适用。
 - [`board-recovery.ts`](../../packages/rules/src/behaviors/board-recovery.ts)：从弃牌区回收或将场上的宝可梦连同附着回手。
   - `w2.ash`、`w2.tulip`、`w3.mimosa`、`w3.nemona`、`w3.penny`。
   - `w3.recover-supporters`。
@@ -72,13 +84,19 @@ last_reviewed: 2026-12-27
 
 - [`action-gates.ts`](../../packages/rules/src/behaviors/action-gates.ts)：只检查发动前提；接下来的声明式节点负责执行。
   - `rules.require-discard-basic-energy`、`rules.require-opposing-active-energy`、`w2.require-rival-energy`、`w2.roark`、`w3.letter`。
+  - `std.require-rocket-knockout` 检查上一对手回合己方火箭队的宝可梦昏厥记录，并在排除使用中的支援者后确认至少一方能洗回或抽牌。
+  - `std.require-rocket-pair`、`std.require-poisoned-opponent` 分别检查己方战斗与备战组合、对手战斗宝可梦的中毒状态。
+  - `std.require-last-card`、`std.require-two-other-cards`、`std.require-rival-hand` 检查使用前的手牌数量。
+  - `std.require-second-opening-turn`、`std.require-supporter-and-damage`、`std.require-deck-or-rival-bench`、`std.require-deck-or-hidden-prize` 检查后攻首回合、支援者使用与受伤记录、抽牌或后续效果是否可执行。
 - [`combat-passives.ts`](../../packages/rules/src/behaviors/combat-passives.ts)：战斗查询、防护与伤害修正，也包括受伤反击和奖赏修正。
   - `rules.defiance-band`、`rules.luxurious-cape`、`rules.pokemon-league-headquarters`、`rules.rescue-board`、`rules.shaymin-flower-curtain`。
   - `std.cover-protection`、`std.defender-counters-10`、`std.defender-counters-30`、`std.defender-counters-40`、`std.defender-counters-50`。
   - `std.primordial-root`、`std.protect-next-attack-turn`、`std.retaliate-three`、`std.rocket-energy-bonus`、`w2.mochi`。
   - `w2.retaliate`、`w3.briar-gate`、`w4.legacy-energy`、`w4.mist-energy`、`w4.rocket-watchtower`。
+  - `std.counter-gain` 在费用增加后只抵扣一个无属性需求。`std.gravity-gemstone` 仅在宿主处于战斗场时增加双方战斗宝可梦的撤退费用。
 - [`combat-triggers.ts`](../../packages/rules/src/behaviors/combat-triggers.ts)：手贴能量、宿主昏厥或回合末触发的后续效果。
   - `w4.calamitous-snowy-mountain`、`w4.cursed-duster`、`w4.leftovers`、`w4.powerglass`、`w4.vengeful-punch`。
+  - `std.end-turn-after-supporter` 让支援者完成结算后进入正常的回合结束流程。
 - [`passives.ts`](../../packages/rules/src/behaviors/passives.ts)：既有的道具、竞技场、状态和特性被动。
   - `basic_lock`、`block_items_and_tools`、`burn_lock`、`checkup_counters_on_abilities`、`cure.conditions`。
   - `cure.poison`、`devolve`、`double_sleep`、`energy.aurora`、`energy.boomerang`。
@@ -90,6 +108,7 @@ last_reviewed: 2026-12-27
   - `suppress_active`、`suppress_box`、`survive`、`tool.expire`、`tool.survive`。
 - [`prizes.ts`](../../packages/rules/src/behaviors/prizes.ts)：奖赏交换与牌库顶交换。
   - `prize.exchange`、`rules.swap-opponent-prize-deck-top`。
+  - `std.inspect-hidden-prizes` 只检视己方反面奖赏卡。`std.redeemable-ticket` 先私下选择放置顺序，再重洗现有奖赏卡、沉底并补齐原有槽位。
 - [`resources.ts`](../../packages/rules/src/behaviors/resources.ts)：支付手牌、牌库顶和场上能量等资源及展开奖赏。
   - `resource.discard_hand_energy`、`resource.discard_top`、`resource.lost_board_energy`、`resource.reveal_prize`。
 - [`tactics.ts`](../../packages/rules/src/behaviors/tactics.ts)：行动封锁、昏厥、缩减备战及区域移动。

@@ -5,6 +5,13 @@ const activeAtTurnEnd: NonNullable<CardScript["onHostTurnEnd"]> = ({ s, seat, ho
 
 export const combatTriggerScripts: readonly CardScript[] = [
   {
+    id: "std.end-turn-after-supporter",
+    effectExecute({ ops, result }) {
+      ops.flow.requireEnd(true);
+      ops.flow.complete(result(1));
+    },
+  },
+  {
     id: "w4.calamitous-snowy-mountain",
     didAttachFromHand({ s, target, trigger }) {
       const form = pokemon(s, target);

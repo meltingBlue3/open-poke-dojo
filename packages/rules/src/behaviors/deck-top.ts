@@ -20,6 +20,13 @@ const group = (min: number, max: number, filter: (d: CardDefinition) => boolean)
 
 const topPicks = [
   makeLookTopPickScript({
+    id: "std.hassel",
+    count: 8,
+    groups: [group(1, 3, () => true)],
+    remainder: "deck_shuffle",
+    reveal: false,
+  }),
+  makeLookTopPickScript({
     id: "w2.bug",
     count: 7,
     groups: [group(0, 2, colored(Energy.Grass))],
@@ -176,6 +183,43 @@ const discardOpponentTop: CardScript = {
 
 export const deckTopScripts: readonly CardScript[] = [
   ...topPicks,
+  {
+    id: "std.inspect-top",
+    validateParams: parameters({ count: integer(1, 60) }),
+    effectPrompt({ s, seat, prompt }, params) {
+      const top = s.players[seat].deck.slice(0, Number(params?.count));
+      return prompt.selectCards({
+        seat,
+        zone: "deck",
+        reason: "inspect_top",
+        min: 0,
+        max: 0,
+        confirmEmpty: true,
+        filter: (card) => top.includes(card),
+      });
+    },
+    effectExecute({ s, seat, ops, result }, params) {
+      const count = Math.min(s.players[seat].deck.length, Number(params?.count));
+      ops.zones.inspect(seat, "deck", count);
+      ops.flow.complete(result(count, { visibleChange: false }));
+    },
+  },
+  {
+    id: "std.shuffle-top-to-bottom",
+    validateParams: parameters({ count: integer(1, 60) }),
+    effectExecute({ s, seat, ops, result }, params) {
+      const cards = s.players[seat].deck.slice(0, Number(params?.count));
+      const count = ops.zones.move({
+        seat,
+        from: "deck",
+        to: "deck",
+        cards,
+        position: "shuffle_bottom",
+        reveal: "none",
+      });
+      ops.flow.complete(result(count));
+    },
+  },
   {
     id: "w4.rika",
     canExecuteEffect: (s, seat) => s.players[seat].deck.length > 0,

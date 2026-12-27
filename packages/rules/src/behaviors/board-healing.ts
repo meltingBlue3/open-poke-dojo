@@ -1,6 +1,7 @@
 import { integer, parameters } from "./parameters.js";
 import {
   board,
+  pokemon,
   other,
   type CardScript,
   type ScriptState,
@@ -82,14 +83,54 @@ const saguaro: CardScript = {
     damaged(s, f.controller).length >= 2,
 };
 
-const hurt: CardScript = {
-  id: "rules.potion-one-damaged",
-  canExecuteEffect: (s, seat) => board(s.players[seat]).some((h) => h.damageCounters > 0),
-  effectPrompt: ({ seat, prompt }) =>
-    prompt.selectEntities({ seat, reason: "heal", filter: (h) => h.damageCounters > 0 }),
-  effectExecute({ seat, answer, ops, result }) {
-    if (answer?.kind !== "entity") throw Error("choose a damaged Pokémon");
-    ops.flow.complete(result(ops.board.heal({ seat, id: answer.entity }, 30)));
+function healOne(id: string, amount: number, rememberTarget = false): CardScript {
+  return {
+    id,
+    canExecuteEffect: (s, seat) => damaged(s, seat).length > 0,
+    effectPrompt: ({ seat, prompt }) =>
+      prompt.selectEntities({ seat, reason: "heal", filter: (h) => h.damageCounters > 0 }),
+    effectExecute({ seat, answer, ops, result }) {
+      if (answer?.kind !== "entity") throw Error("choose a damaged Pokémon");
+      const count = ops.board.heal({ seat, id: answer.entity }, amount);
+      ops.flow.complete(
+        result(count, rememberTarget && count ? { selectedTargets: [answer.entity] } : {}),
+      );
+    },
+  };
+}
+
+const discardAfterHealing: CardScript = {
+  id: "std.discard-energy-after-healing",
+  effectPrompt({ seat, frame, prompt }) {
+    const host = frame.locals[frame.stepIndex - 1]?.selectedTargets?.[0];
+    return host
+      ? prompt.selectAttachments({
+          seat,
+          host,
+          reason: "discard_energy",
+          filter: (a) => a.role === "basic_energy" || a.role === "special_energy",
+        })
+      : null;
+  },
+  effectExecute({ seat, ops, answer, result }) {
+    const count =
+      answer?.kind === "attachments"
+        ? ops.board.detach({ seat, id: answer.host }, answer.cards[0]!)
+        : 0;
+    ops.flow.complete(result(count));
+  },
+};
+
+const clemont: CardScript = {
+  id: "std.clemonts-quick-wit",
+  canExecuteEffect: (s, seat) =>
+    damaged(s, seat).some((h) => pokemon(s, h).attribute === Energy.Lightning),
+  effectExecute({ s, ops, seat, result }) {
+    let count = 0;
+    for (const host of damaged(s, seat))
+      if (pokemon(s, host).attribute === Energy.Lightning)
+        count += ops.board.heal({ seat, id: host.id }, 60);
+    ops.flow.complete(result(count));
   },
 };
 
@@ -108,4 +149,13 @@ const healAll: CardScript = {
   },
 };
 
-export const boardHealingScripts: readonly CardScript[] = [moon, bianca, saguaro, hurt, healAll];
+export const boardHealingScripts: readonly CardScript[] = [
+  moon,
+  bianca,
+  saguaro,
+  healAll,
+  clemont,
+  discardAfterHealing,
+  healOne("rules.potion-one-damaged", 30),
+  healOne("std.heal-one-damaged-60", 60, true),
+];

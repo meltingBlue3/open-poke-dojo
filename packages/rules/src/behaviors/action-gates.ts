@@ -1,4 +1,11 @@
-import { board, definition, other, type CardScript } from "@open-poke-dojo/engine";
+import {
+  board,
+  definition,
+  lostOnLastOpponentTurn,
+  other,
+  pokemon,
+  type CardScript,
+} from "@open-poke-dojo/engine";
 import { basicType, hasEnergy } from "./energy-filters.js";
 
 // These checks use public information only; the following declarative step resolves normally.
@@ -30,33 +37,70 @@ const sticker = prerequisite("rules.require-discard-basic-energy", (s, seat) =>
   }),
 );
 
-type Check = NonNullable<CardScript["canExecuteEffect"]>;
-
-const guard = (id: string, canExecuteEffect: Check): CardScript => ({
-  id,
-  canExecuteEffect,
-  effectExecute: ({ ops, result }) => ops.flow.complete(result(0)),
-});
-
-const letter: Check = (s, seat) =>
-  !!s.previousTurn &&
-  s.previousTurn.turn === s.turn - 1 &&
-  s.previousTurn.seat !== seat &&
-  s.previousTurn.knockouts.some((k) => k.victimSeat === seat);
-
 export const actionGateScripts: readonly CardScript[] = [
   rivalEnergy,
   sticker,
-  guard("w2.require-rival-energy", (s, seat) => board(s.players[other(seat)]).some(hasEnergy)),
-  guard(
+  prerequisite("w2.require-rival-energy", (s, seat) =>
+    board(s.players[other(seat)]).some(hasEnergy),
+  ),
+  prerequisite(
     "w2.roark",
     (s, seat) =>
       !!s.players[seat].deck.length ||
       s.players[seat].discard.some((c) => basicType(s, c) !== undefined),
   ),
-  {
-    id: "w3.letter",
-    canExecuteEffect: letter,
-    effectExecute: ({ ops, result }) => ops.flow.complete(result(0)),
-  },
+  prerequisite("w3.letter", (s, seat) => lostOnLastOpponentTurn(s, seat)),
+  prerequisite("std.require-rocket-knockout", (s, seat, source) => {
+    const own = s.players[seat];
+    const rival = s.players[other(seat)];
+    const canRedraw =
+      own.deck.length > 0 ||
+      own.hand.some((card) => card !== source) ||
+      rival.deck.length > 0 ||
+      rival.hand.length > 0;
+    return (
+      canRedraw &&
+      lostOnLastOpponentTurn(s, seat, { predicate: { kind: "namePrefix", value: "火箭队的" } })
+    );
+  }),
+  prerequisite("std.require-rocket-pair", (s, seat) => {
+    const { active, bench } = s.players[seat];
+    return (
+      !!active &&
+      pokemon(s, active).name.startsWith("火箭队的") &&
+      bench.some((host) => pokemon(s, host).name.startsWith("火箭队的"))
+    );
+  }),
+  prerequisite(
+    "std.require-poisoned-opponent",
+    (s, seat) => !!s.players[other(seat)].active?.conditions.poison,
+  ),
+  prerequisite(
+    "std.require-last-card",
+    (s, seat, source) => s.players[seat].hand.length === 1 && s.players[seat].hand[0] === source,
+  ),
+  prerequisite(
+    "std.require-two-other-cards",
+    (s, seat, source) => s.players[seat].hand.filter((card) => card !== source).length >= 2,
+  ),
+  prerequisite(
+    "std.require-second-opening-turn",
+    (s, seat) => seat !== s.first && s.players[seat].personalTurns === 1,
+  ),
+  prerequisite(
+    "std.require-supporter-and-damage",
+    (s, seat) =>
+      s.players[seat].supporterUsed &&
+      board(s.players[seat]).some((host) => host.damageCounters > 0),
+  ),
+  prerequisite(
+    "std.require-deck-or-rival-bench",
+    (s, seat) => s.players[seat].deck.length > 0 || s.players[other(seat)].bench.length > 0,
+  ),
+  prerequisite(
+    "std.require-deck-or-hidden-prize",
+    (s, seat) =>
+      s.players[seat].deck.length > 0 || s.players[seat].prizes.some((p) => !!p.card && !p.faceUp),
+  ),
+  prerequisite("std.require-rival-hand", (s, seat) => s.players[other(seat)].hand.length > 0),
 ];

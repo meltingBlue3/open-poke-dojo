@@ -1,0 +1,38 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1607",
+      "printId": 20144,
+      "setCode": "CSV10C",
+      "collectorNumber": "193/222",
+      "text": "数过自己的奖赏卡张数后，将奖赏卡全部反面朝上重洗，放回牌库下方。然后，从牌库上方抽取与被放回牌库的奖赏卡张数相同数量的卡牌，作为奖赏卡放置。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "Y1607",
+      "printId": 21084,
+      "setCode": "CSVH5aC",
+      "collectorNumber": "010/023",
+      "text": "数过自己的奖赏卡张数后，将奖赏卡全部反面朝上重洗，放回牌库下方。然后，从牌库上方抽取与被放回牌库的奖赏卡张数相同数量的卡牌，作为奖赏卡放置。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "Y1607",
+      "printId": 22157,
+      "setCode": "CSVH6aC",
+      "collectorNumber": "010/023",
+      "text": "数过自己的奖赏卡张数后，将奖赏卡全部反面朝上重洗，放回牌库下方。然后，从牌库上方抽取与被放回牌库的奖赏卡张数相同数量的卡牌，作为奖赏卡放置。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1607",
+        "definitionId": "Y1607.v1",
+        "name": "调换票",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [{ "kind": "behavior", "id": "std.redeemable-ticket" }]
+      }
+    }
+  ]
+}

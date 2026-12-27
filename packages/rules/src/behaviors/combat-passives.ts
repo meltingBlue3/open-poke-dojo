@@ -45,6 +45,29 @@ export const combatPassiveScripts: readonly CardScript[] = [
   curtain,
   cape,
   {
+    id: "std.counter-gain",
+    // Apply after attack-cost increases, including an added Colorless on a typed attack.
+    priority: 10,
+    onQueryAttackCost({ s, seat, host, user, cost }) {
+      if (
+        host !== user ||
+        remainingPrizes(s.players[seat]) <= remainingPrizes(s.players[other(seat)])
+      )
+        return;
+      const index = cost.indexOf(Energy.Colorless);
+      if (index >= 0) return cost.filter((_, i) => i !== index);
+    },
+  },
+  {
+    id: "std.gravity-gemstone",
+    onQueryRetreatCost({ s, seat, host, target }) {
+      return host === s.players[seat].active &&
+        (target === host || target === s.players[other(seat)].active)
+        ? 1
+        : 0;
+    },
+  },
+  {
     id: "rules.rescue-board",
     onQueryRetreatCost({ s, host, target }) {
       if (!host || host !== target) return 0;

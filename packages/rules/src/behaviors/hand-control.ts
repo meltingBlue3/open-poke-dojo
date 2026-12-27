@@ -120,6 +120,57 @@ export const handControlScripts: readonly CardScript[] = [
   grabber,
   erika,
   {
+    id: "std.discard-opponent-to-three",
+    canExecuteEffect: (s, seat) => s.players[other(seat)].hand.length > 3,
+    effectExecute({ s, seat, ops, result }) {
+      const count = s.players[other(seat)].hand.length - 3;
+      if (count <= 0) return ops.flow.complete(result(0));
+      ops.flow.pushSubFrame([
+        { kind: "move_hand", side: "opponent", destination: "discard", count },
+      ]);
+    },
+  },
+  {
+    id: "std.ortega",
+    canExecuteEffect: (s, seat) => s.players[other(seat)].hand.length > 0,
+    effectPromptActor: (_, frame) => (frame.stepState ? other(frame.controller) : frame.controller),
+    effectPrompt({ seat, frame, prompt }) {
+      if (frame.stepState) return prompt.choose({ values: [0, 1], reason: "optional_draw" });
+      return prompt.selectCards({
+        seat: other(seat),
+        zone: "hand",
+        reason: "inspect_hand_bottom",
+        max: 1,
+        revealAllToActor: true,
+      });
+    },
+    effectExecute({ seat, frame, ops, answer, result }) {
+      const rival = other(seat);
+      if (frame.stepState) {
+        if (answer?.kind !== "option") throw Error("missing draw choice");
+        ops.flow.complete(result(1 + ops.zones.draw(rival, answer.option)));
+        return;
+      }
+      if (answer?.kind !== "cards") return ops.flow.complete(result(0));
+      ops.zones.inspect(rival, "hand");
+      ops.zones.move({
+        seat: rival,
+        from: "hand",
+        to: "deck",
+        position: "bottom",
+        cards: answer.cards,
+      });
+      ops.flow.setStepState({ bottomed: true });
+    },
+    effectValidateStepState(s, frame, data) {
+      return (
+        Object.keys(data).length === 1 &&
+        data.bottomed === true &&
+        s.players[other(frame.controller)].deck.length > 0
+      );
+    },
+  },
+  {
     id: "std.inspect-opposing-hand",
     effectPrompt: ({ seat, prompt }) =>
       prompt.selectCards({

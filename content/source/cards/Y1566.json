@@ -1,0 +1,62 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1566",
+      "printId": 19519,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "182/208",
+      "text": "将自己的手牌全部放于弃牌区，选择自己牌库中的「宝可梦」「支援者」「基本能量」各1张，在给对手看过之后，加入手牌。并重洗牌库。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y1566",
+      "printId": 19546,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "209/208",
+      "text": "将自己的手牌全部放于弃牌区，选择自己牌库中的「宝可梦」「支援者」「基本能量」各1张，在给对手看过之后，加入手牌。并重洗牌库。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y1566",
+      "printId": 22165,
+      "setCode": "CSVH6aC",
+      "collectorNumber": "018/023",
+      "text": "将自己的手牌全部放于弃牌区，选择自己牌库中的「宝可梦」「支援者」「基本能量」各1张，在给对手看过之后，加入手牌。并重洗牌库。|在自己的回合只可以使用1张支援者卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1566",
+        "definitionId": "Y1566.v1",
+        "name": "青木的本领",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "hand_or_deck",
+        "effect": [
+          { "kind": "move_hand", "count": "all", "destination": "discard" },
+          {
+            "kind": "conditional",
+            "condition": "has_deck",
+            "then": [
+              {
+                "kind": "search_deck",
+                "buckets": ["pokemon", "supporter", "energy"],
+                "predicate": {
+                  "kind": "not",
+                  "predicate": {
+                    "kind": "all",
+                    "predicates": [
+                      { "kind": "category", "value": "energy" },
+                      { "kind": "basic", "value": false }
+                    ]
+                  }
+                },
+                "reveal": true
+              },
+              { "kind": "shuffle_deck" }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

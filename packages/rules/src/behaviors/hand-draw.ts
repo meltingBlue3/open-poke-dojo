@@ -1,6 +1,8 @@
 import {
   board,
+  definition,
   other,
+  pokemon,
   type CardScript,
   type EffectNode,
   type ScriptState,
@@ -78,6 +80,43 @@ const lacey: CardScript = {
 export const handDrawScripts: readonly CardScript[] = [
   bonus,
   lacey,
+  handRefill(
+    "std.rocket-arianna",
+    (s, seat) =>
+      board(s.players[seat]).every((host) => pokemon(s, host).name.startsWith("火箭队的")) ? 8 : 5,
+    0,
+  ),
+  drawn(
+    "std.own-stadium-bonus",
+    () => true,
+    (s, seat) => (s.stadium?.owner === seat ? 2 : 0),
+  ),
+  drawn(
+    "std.rival-supporter-draw",
+    () => true,
+    (s, seat) =>
+      2 *
+      s.players[other(seat)].hand.filter((id) => {
+        const card = definition(s, id);
+        return card.category === "trainer" && card.subtype === "supporter";
+      }).length,
+  ),
+  {
+    id: "std.brassius",
+    effectExecute({ s, seat, ops, result }) {
+      // The source is already staged. Even an empty hand shuffles a nonempty deck.
+      const cards = [...s.players[seat].hand];
+      ops.zones.move({ seat, from: "hand", cards, to: "deck", position: "shuffle" });
+      ops.flow.complete(result(ops.zones.draw(seat, cards.length + 1)));
+    },
+  },
+  {
+    id: "std.redraw-bottomed-hand",
+    effectExecute({ seat, frame, ops, result }) {
+      const returned = frame.locals[frame.stepIndex - 1]!.actualCount;
+      ops.flow.complete(result(ops.zones.draw(other(seat), returned)));
+    },
+  },
   drawn(
     "w2.mc-bonus",
     () => true,

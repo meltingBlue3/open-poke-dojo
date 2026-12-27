@@ -9,6 +9,7 @@ import { handDrawScripts } from "./hand-draw.js";
 import { handControlScripts } from "./hand-control.js";
 import { boardRecoveryScripts } from "./board-recovery.js";
 import { boardHealingScripts } from "./board-healing.js";
+import { salvatore } from "./board-evolution.js";
 import { actionGateScripts } from "./action-gates.js";
 import { combatPassiveScripts } from "./combat-passives.js";
 import { combatTriggerScripts } from "./combat-triggers.js";
@@ -27,7 +28,7 @@ import { verificationScripts } from "./verification.js";
 import { discardTopUpTo, searchSameNameAsDiscardPokemon } from "./deck.js";
 import { healDiscardPsychicEnergy, shuffleSelfAndOpponentBench } from "./field.js";
 import { inspectHandBottomTrainer, inspectHandParalyzeOnEnergy } from "./hand.js";
-import { exchangePrize, swapOpponentPrizeDeckTop } from "./prizes.js";
+import { exchangePrize, inspectPrizes, refillPrizes, swapOpponentPrizeDeckTop } from "./prizes.js";
 import { litmusScripts } from "./litmus.js";
 
 import { rewrite } from "./rewrite.js";
@@ -56,6 +57,7 @@ const RULE_SCRIPTS: readonly CardScript[] = [
   ...handControlScripts,
   ...boardRecoveryScripts,
   ...boardHealingScripts,
+  salvatore,
   ...actionGateScripts,
   ...combatPassiveScripts,
   ...combatTriggerScripts,
@@ -72,6 +74,8 @@ const RULE_SCRIPTS: readonly CardScript[] = [
   inspectHandBottomTrainer,
   swapOpponentPrizeDeckTop,
   exchangePrize,
+  inspectPrizes,
+  refillPrizes,
   ...litmusScripts,
 ].map((script) =>
   script.effectExecute && !script.validateParams
