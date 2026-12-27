@@ -1,3 +1,4 @@
+import { reviewedDetail } from "./card-batch-reviewed.mjs";
 import { isDeepStrictEqual as same } from "node:util";
 import { classifyAndSegmentTrainer } from "../tools/card-import/dist/trainer.js";
 import { csv, sha } from "./card-batch-io.mjs";
@@ -43,7 +44,7 @@ export const cost = (s) =>
       ? s.split(",").map(Number)
       : null;
 export function parseRow(r) {
-  const d = JSON.parse(r.detail_json) ?? {},
+  const { detail: d, review, conflict } = reviewedDetail(r, JSON.parse(r.detail_json) ?? {}),
     l = JSON.parse(r.list_json) ?? {};
   const rec = {
     id: r.id,
@@ -54,6 +55,7 @@ export function parseRow(r) {
     set: r.commodity_code,
     number: d.collectionNumber,
     raw: r,
+    ...(review ? { review, reviewedRaw: { ...r, detail_json: JSON.stringify(d) } } : {}),
     d,
     l,
   };
@@ -68,14 +70,16 @@ export function parseRow(r) {
     weakness: defense(d.weaknessType, d.weaknessFormula, false),
     resistance: defense(d.resistanceType, d.resistanceFormula, true),
   };
-  rec.valid = [d, l].every(
-    (v, i) =>
-      v.id === r.id &&
-      v[i === 0 ? "cardName" : "name"] === r.name &&
-      v.yorenCode === r.yoren_code &&
-      v.cardType === r.card_type &&
-      v.commodityCode === r.commodity_code,
-  );
+  rec.valid =
+    !conflict &&
+    [d, l].every(
+      (v, i) =>
+        v.id === r.id &&
+        v[i === 0 ? "cardName" : "name"] === r.name &&
+        v.yorenCode === r.yoren_code &&
+        v.cardType === r.card_type &&
+        v.commodityCode === r.commodity_code,
+    );
   return rec;
 }
 // Exclude illustration, set, collector number, regulation mark, etc., never effect text.
@@ -105,13 +109,37 @@ export function signature(r) {
 export function eligible(r, options) {
   return csv(options.regs ?? "G,H,I").includes(r.mark);
 }
-export function benchDamage(attack) {
+export function targetedDamage(attack) {
   if (attack.abilityDamage !== "none") return null;
-  const match =
-    /^给对手的1只备战宝可梦[，,]造成([1-9]\d*)(?:点)?伤害。(?:\[备战宝可梦不计算弱点、抗性。\])?$/u.exec(
-      clean(attack.abilityText),
+  const text = clean(attack.abilityText);
+  const direct =
+    /^给对手的1只(备战)?宝可梦[，,]造成([1-9]\d*)点?伤害。(?:\[备战宝可梦不计算弱点、抗性。\])?$/u.exec(
+      text,
     );
-  return match ? Number(match[1]) : null;
+  if (direct) {
+    const zone = direct[1] ? "opponent_bench" : "any_opponent";
+    return {
+      tag: direct[1] ? "bench_target" : "board_target",
+      fields: { damage: Number(direct[2]), targets: { zone } },
+    };
+  }
+  const gust =
+    /^选择对手的1只备战宝可梦，将其与战斗宝可梦互换。然后，给新出场的宝可梦造成([1-9]\d*)伤害。$/u.exec(
+      text,
+    );
+  return gust
+    ? { tag: "switch_then_hit", fields: { damage: Number(gust[1]), preDamageSwitch: "self" } }
+    : null;
+}
+function matchesTarget(rule, attack) {
+  if (attack.damage !== rule.damage) return false;
+  if (rule.targets)
+    return (
+      attack.targets?.zone === rule.targets.zone &&
+      (attack.targets.count ?? 1) === 1 &&
+      !attack.preDamageSwitch
+    );
+  return attack.preDamageSwitch === rule.preDamageSwitch && !attack.targets;
 }
 
 function trainerMatch(rec, d) {
@@ -153,10 +181,9 @@ export function sameDefinition(rec, d) {
       damage = String(a.abilityDamage);
     if (a.abilityName !== attack.name || !same(cost(a.abilityCost), attack.cost))
       return "attacks.name/cost";
-    const bench = benchDamage(a);
-    if (bench !== null) {
-      if (attack.targets?.zone !== "opponent_bench" || attack.damage !== bench)
-        return "attacks.bench_damage";
+    const target = targetedDamage(a);
+    if (target) {
+      if (!matchesTarget(target.fields, attack)) return "attacks.target_damage";
       continue;
     }
     const plain = damage === "none" ? 0 : /^(\d+)[+×-]?$/u.exec(damage)?.[1];

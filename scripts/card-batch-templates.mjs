@@ -1,4 +1,5 @@
-import { benchDamage, clean, cost, rule } from "./card-batch-facts.mjs";
+import { standardAttackTemplate } from "./card-batch-standard.mjs";
+import { targetedDamage, clean, cost, rule } from "./card-batch-facts.mjs";
 const searches = {
   基本能量: "basic_energy",
   能量: "energy",
@@ -31,12 +32,8 @@ export function attackTemplate(a) {
         a5Effect: [{ kind: "condition", side: "opponent", spec: { kind: cond[m[1]] } }],
       },
     };
-  const bench = benchDamage(a);
-  if (bench !== null)
-    return {
-      tag: "bench_target",
-      fields: { damage: bench, targets: { zone: "opponent_bench" } },
-    };
+  const target = targetedDamage(a);
+  if (target) return target;
   m =
     /^选择自己牌库中(?:最多)?([1-9]\d?)张(基本能量|宝可梦|支援者|能量)，在给对手看过之后，加入手牌。并重洗牌库。$/u.exec(
       text,
@@ -58,6 +55,24 @@ export function attackTemplate(a) {
       tag: "draw",
       fields: { damage: d, a5Effect: [{ kind: "draw_cards", side: "self", count: Number(m[1]) }] },
     };
+  return standardAttackTemplate(text, raw);
+}
+export function abilityTemplate(a) {
+  const t = clean(a.featureDesc);
+  if (!a.featureName || a.featureName === "none") return null;
+  const reduction = /^这只宝可梦所受到的招式的伤害「-([1-9]\d*0)」。$/u.exec(t);
+  if (reduction)
+    return {
+      tag: "damage_reduction",
+      fields: {
+        staticModifiers: [{ kind: "damage_in", scope: "self", delta: -Number(reduction[1]) }],
+      },
+    };
+  if (
+    t ===
+    "当这只宝可梦，在战斗场上受到对手宝可梦的招式的伤害时，将3个伤害指示物放置于使用了招式的宝可梦身上。"
+  )
+    return { tag: "retaliate_three", fields: { script: "std.retaliate-three" } };
   return null;
 }
 const gaps = [
@@ -105,19 +120,15 @@ export function classify(r) {
   if (
     r.valid &&
     r.category === "pokemon" &&
-    r.d.featureFlag !== "1" &&
-    !r.features.length &&
+    (r.d.featureFlag === "1") === !!r.features.length &&
+    r.features.every(abilityTemplate) &&
     !r.d.skills?.length &&
     !r.d.ruleText &&
     r.attacks.length
   ) {
-    const ts = r.attacks.map(attackTemplate);
+    const ts = [...r.attacks.map(attackTemplate), ...r.features.map(abilityTemplate)];
     if (ts.every(Boolean))
       return [buckets[ts.every((x) => x.tag === "fixed_damage") ? 0 : 1], ts.map((x) => x.tag)];
-    const search =
-      /^选择自己牌库中(?:最多)?\d+张[^。]{0,24}，在给对手看过之后，加入手牌。并重洗牌库。$/u;
-    if (ts.every((x, i) => x || search.test(clean(r.attacks[i].abilityText))))
-      return [buckets[1], ts.map((x) => x?.tag ?? "search")];
   }
   if (r.valid && r.category === "trainer") {
     const hit = trainerTemplates.find(([, re]) => re.test(r.trainer?.body ?? rule(r.d.ruleText)));

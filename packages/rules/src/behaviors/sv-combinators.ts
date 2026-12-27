@@ -282,3 +282,26 @@ export function makeDiscardRecoveryScript(
     },
   };
 }
+
+/** A printed addition counts counters on the current defender at D1, before modifiers. */
+export function makeDefenderCounterBonus(per: number): CardScript {
+  if (!Number.isSafeInteger(per) || per <= 0 || per % 10) throw Error("invalid damage per counter");
+  return {
+    id: "std.defender-counters-" + per,
+    onQueryDamage({ zone, step, defender }) {
+      if (zone === "attack" && step === "D1") return { delta: per * defender.damageCounters };
+    },
+  };
+}
+
+export const standardAttackScripts: readonly CardScript[] = [
+  ...[10, 30, 40, 50].map(makeDefenderCounterBonus),
+  makeRetaliationCountersScript({ id: "std.retaliate-three", counters: 3, activeOnly: true }),
+  {
+    id: "std.protect-next-attack-turn",
+    effectExecute({ ops, result }) {
+      ops.modifiers.lock("protection");
+      ops.flow.complete(result(1));
+    },
+  },
+];

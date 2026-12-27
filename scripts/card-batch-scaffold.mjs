@@ -12,7 +12,7 @@ import {
   write,
 } from "./card-batch-io.mjs";
 import { parseRow, signature, printFor, cost } from "./card-batch-facts.mjs";
-import { attackTemplate } from "./card-batch-templates.mjs";
+import { abilityTemplate, attackTemplate } from "./card-batch-templates.mjs";
 import { freezeRawRecord } from "../tools/card-import/dist/snapshot-record.js";
 import { cleanSinglePrint } from "../tools/card-import/dist/cleaning.js";
 import { packageBodySchema } from "../packages/cards/dist/index.js";
@@ -62,12 +62,17 @@ function lookupSlots() {
   return new Map(
     data.printIndex.map(([id, , , ids]) => [
       id,
-      ids.filter((x) => /^[DE]\d/u.test(x)).map((x) => slots.get(x)),
+      {
+        attacks: ids.filter((x) => /^[DE]\d/u.test(x)).map((x) => slots.get(x)),
+        abilities: ids.filter((x) => /^F\d/u.test(x)).map((x) => slots.get(x)),
+      },
     ]),
   );
 }
+// Coverage merges ASCII and full-width commas. Keep the individual print verbatim.
+const slotTextKey = (text) => text?.replaceAll("，", ",");
 function candidate(r, gid, defs, catalog) {
-  const sh = cleanSinglePrint(freezeRawRecord(r.raw)),
+  const sh = cleanSinglePrint(freezeRawRecord(r.reviewedRaw ?? r.raw)),
     todo = [],
     slotText = {};
   const why = sh.findings.filter((f) => f.severity === "blocking_print").map((f) => f.code);
@@ -85,8 +90,7 @@ function candidate(r, gid, defs, catalog) {
   if (
     r.category !== "pokemon" ||
     r.d.ruleText ||
-    r.d.featureFlag === "1" ||
-    r.features.length ||
+    (r.d.featureFlag === "1") !== !!r.features.length ||
     !r.attacks.length
   )
     todo.push("manual card-level rule");
@@ -106,16 +110,35 @@ function candidate(r, gid, defs, catalog) {
     def.evolvesFrom = evolve(r, defs);
     if (!def.evolvesFrom) todo.push("unverified evolvesFrom");
   }
-  const slots = catalog.get(r.id) ?? [];
+  if (def.stage === "stage2" && def.evolvesFrom) {
+    const bases = new Set(
+      defs
+        .filter((d) => d.stage === "stage1" && d.name === def.evolvesFrom && d.evolvesFrom)
+        .map((d) => d.evolvesFrom),
+    );
+    if (bases.size === 1) def.skipFrom = [...bases][0];
+    else todo.push("unverified skipFrom");
+  }
+  const slots = catalog.get(r.id);
+  for (const [i, a] of r.features.entries()) {
+    const t = abilityTemplate(a),
+      pinned = slots?.abilities[i];
+    if (!t || !pinned || pinned.n !== a.featureName || pinned.t !== a.featureDesc) {
+      todo.push("ability[" + i + "]: " + a.featureName);
+      continue;
+    }
+    def.abilities.push({ id: pinned.id, name: a.featureName, ...t.fields });
+    slotText[pinned.id] = a.featureDesc;
+  }
   for (const [i, a] of r.attacks.entries()) {
     const t = attackTemplate(a),
-      pinned = slots[i],
+      pinned = slots?.attacks[i],
       aligned =
         pinned &&
         pinned.n === a.abilityName &&
         pinned.cost === a.abilityCost &&
         pinned.dmg === a.abilityDamage &&
-        (pinned.t ?? pinned.sentinel) === a.abilityText,
+        slotTextKey(pinned.t ?? pinned.sentinel) === slotTextKey(a.abilityText),
       id = aligned ? pinned.id : "atk." + r.id + "." + i;
     if (!t) todo.push("attack[" + i + "]: " + a.abilityName);
     def.attacks.push({
@@ -208,7 +231,14 @@ export async function scaffold(v) {
       v.out ?? "artifacts/batch-drafts",
       gid + (data.TODO_MANUAL ? ".manual.json" : ".json"),
     );
-    result.push({ printId: id, gid, name: r.name, path, data });
+    result.push({
+      printId: id,
+      gid,
+      name: r.name,
+      path,
+      ...(r.review ? { review: r.review } : {}),
+      data,
+    });
     writes.push([path, await formatted(path, data)]);
   }
   if (v["with-test"]) writes.push([resolve(v["with-test"]), skeleton(v["with-test"], result)]);

@@ -1,3 +1,4 @@
+import { standardAttackScripts } from "./sv-combinators.js";
 import { waveFourScripts } from "./sv-std-w4-staples.js";
 import { waveThreePassiveScripts } from "./sv-w3-passives.js";
 import { waveThreeScripts } from "./sv-std-w3-staples.js";
@@ -49,6 +50,7 @@ const RULE_SCRIPTS: readonly CardScript[] = [
   ...waveThreePassiveScripts,
   ...waveThreeAdvancedScripts,
   ...waveFourScripts,
+  ...standardAttackScripts,
   ...stdTrainerScripts,
   discardRecovery,
   ...passiveScripts,
