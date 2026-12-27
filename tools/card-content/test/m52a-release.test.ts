@@ -98,7 +98,24 @@ test("all previous historical memberships, their ordered rosters, print counts a
   expect(oldRosters).toHaveLength(10);
   const std = derived.body.formats.find((f) => f.id === "standard")!;
   expect(std.playablePrintIds.length).toBeGreaterThanOrEqual(78);
-  expect(derived.lock.rosters.filter((p) => p.format === "standard")).toHaveLength(6);
+  const standardIds = derived.lock.rosters.filter((p) => p.format === "standard").map((p) => p.id);
+  expect(standardIds.slice(0, 6)).toEqual([
+    "dragapult-ex",
+    "gardevoir-ex",
+    "marnie-grimmsnarl-ex",
+    "csvm2ac-raging-bolt",
+    "csvm2bc-dragapult",
+    "csvm2cc-gholdengo",
+  ]);
+  expect(standardIds.slice(6)).toEqual([
+    "std-charizard-pidgeot",
+    "std-miraidon-future",
+    "std-chien-pao-baxcalibur",
+    "std-terapagos-area-zero",
+    "std-festival-lead",
+    "std-team-rocket-mewtwo",
+    "std-cynthia-garchomp",
+  ]);
   expect(derived.lock.schemaVersion).toBe(2);
   expect(derived.lock.lockedPrintsCount).toBeGreaterThanOrEqual(291);
   expect(derived.lock.lockedRevisionsCount).toBeGreaterThanOrEqual(240);

@@ -72,7 +72,11 @@ test("the previous policy and practice memberships, exact bindings and starter r
   expect(historicRosters).toHaveLength(8);
   const std = derived.body.formats.find((f) => f.id === "standard")!;
   expect(std.playablePrintIds.length).toBeGreaterThanOrEqual(78);
-  expect(derived.lock.rosters.filter((p) => p.format === "standard")).toHaveLength(6);
+  const standard = derived.lock.rosters.filter((p) => p.format === "standard");
+  expect(standard).toHaveLength(13);
+  expect(standard.map((p) => p.id)).toEqual(
+    release.presets.filter((p) => p.format === "standard").map((p) => p.id),
+  );
 });
 
 test("all 51 reviewed primary prints admit strict opening while out-of-product prints stay absent", () => {

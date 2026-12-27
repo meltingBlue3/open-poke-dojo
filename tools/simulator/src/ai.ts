@@ -1,4 +1,5 @@
-import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
+import type { policyFacts } from "./ai-facts.js";
+export { policyFacts } from "./ai-facts.js";
 import { scoreAction } from "./ai-score.js";
 import {
   allowed,
@@ -10,73 +11,6 @@ import {
   type SeatId,
   type readMatch,
 } from "@open-poke-dojo/engine";
-import type { MatchContentBundle, CardDefinition } from "@open-poke-dojo/engine";
-
-// Only look up public traits for a print visible in this seat's current projection.
-function tactic(card: CardDefinition) {
-  if (card.category !== "trainer") return;
-  const [first, second] = card.effect;
-  if (
-    first?.kind === "move_hand" &&
-    first.destination === "discard" &&
-    first.count === "all" &&
-    second?.kind === "draw_cards"
-  )
-    return "refresh";
-  if (first?.kind === "switch_active" && first.side === "self") return "switch";
-  if (
-    first?.kind === "pay_discard_cost" &&
-    second?.kind === "search_deck" &&
-    second.filter === "pokemon"
-  )
-    return "search";
-}
-export function policyFacts(content: MatchContentBundle) {
-  return (id: number) => {
-    const print = content.prints[id];
-    if (!print) return;
-    const card = content.definitions[print.gameplayId];
-    if (!card) return;
-    const mon = card.category === "pokemon" ? card : card.asPokemon;
-    const moves = mon?.attacks ?? card.grantedAttacks ?? [];
-    const preferred = moves.reduce<(typeof moves)[number] | undefined>(
-      (best, move) => (!best || move.damage > best.damage ? move : best),
-      undefined,
-    );
-    return {
-      name: card.name,
-      basic: mon?.basic,
-      evolvesFrom: mon?.evolvesFrom,
-      attackCost: preferred?.cost,
-      preferredAttack: preferred?.id,
-      energyTransfers: mon?.abilities.flatMap((a) => {
-        const step = a.activation?.effect[0];
-        return step?.kind === "behavior" &&
-          DEFAULT_RULE_SCRIPTS.get(step.id)?.tactic === "transfer_energy"
-          ? [
-              {
-                slot: a.id,
-                attribute:
-                  typeof step.params?.attribute === "number" ? step.params.attribute : undefined,
-              },
-            ]
-          : [];
-      }),
-      selfKnockouts: mon?.abilities
-        .filter((a) =>
-          a.activation?.effect.some(
-            (n) =>
-              n.kind === "behavior" && DEFAULT_RULE_SCRIPTS.get(n.id)?.tactic === "self_knockout",
-          ),
-        )
-        .map((a) => a.id),
-      attribute:
-        mon?.attribute ?? (card.category === "energy" ? (card.provides?.[0] ?? 11) : undefined),
-      units: card.energyProfile?.units.length,
-      trainer: tactic(card),
-    };
-  };
-}
 export type ObserverView = Extract<ReturnType<typeof readMatch>, { actions: Action[] }>;
 export type Difficulty = "beginner" | "tactical";
 type Random = () => number;
@@ -107,7 +41,10 @@ function answer(p: PlayerPrompt, random: Random, tactical: boolean): Decision {
       return {
         kind,
         index: tactical
-          ? Math.max(0, p.options.indexOf("decline"))
+          ? Math.max(
+              0,
+              p.options.findIndex((x) => x !== "decline"),
+            )
           : Math.floor(random() * options.length),
       };
     case "overflow":
@@ -161,6 +98,11 @@ export function chooseObserverInput(
   if (view.role !== "player" || !player.hand) throw Error("player projection required");
   if (view.prompt) {
     const prompt = view.prompt;
+    if (prompt.seat !== role) throw Error("wrong prompt owner");
+    if (tactical) {
+      const response = sourceDecision(view, prompt, role, rng, facts);
+      if (response) return response;
+    }
     return choosePrompt(prompt, player, role, tactical, rng, facts);
   }
   if (!view.actions.length) throw Error("no action");
@@ -190,8 +132,10 @@ function choosePrompt(
       const id = candidate?.print;
       const card = id && facts(id);
       if (!card) return 0;
-      if (card.evolvesFrom && inPlay.includes(card.evolvesFrom)) return 3;
-      return card.basic ? 2 : 1;
+      if (prompt.filterDesc === "discard_cost") return card.energy ? 2 : card.basic ? 0 : 1;
+      if (card.energy && !player.hand?.some((c) => facts(c.print)?.energy) && !player.attached)
+        return 5;
+      return searchPriority(card, inPlay, player, facts);
     };
     const ranked = {
       ...prompt,
@@ -236,8 +180,7 @@ function effectAnswer(
       return {
         kind,
         option:
-          p.reason === "discard_top_count" ||
-          (tactical && (p.reason === "counter_count" || p.reason === "optional_energy"))
+          p.reason === "discard_top_count" || (tactical && beneficialOptions.has(p.reason ?? ""))
             ? nums.at(-1)!
             : nums[0]!,
       };
@@ -248,4 +191,86 @@ function effectAnswer(
     default:
       throw Error("invalid effect prompt");
   }
+}
+
+const beneficialOptions = new Set([
+  "counter_count",
+  "optional_energy",
+  "optional_search",
+  "optional_named_ability",
+  "move_optional",
+  "discard_attached_energy",
+  "attach_optional",
+  "optional_second_ancient",
+]);
+
+function sourceDecision(
+  view: ObserverView,
+  prompt: PlayerPrompt,
+  role: SeatId,
+  rng: Random,
+  facts: ReturnType<typeof policyFacts>,
+): AdvanceInput["payload"] | undefined {
+  const player = view.players[role];
+  const source = view.promptMeta?.sourcePrint;
+  const rival = view.players[role === "A" ? "B" : "A"];
+
+  const card = source ? facts(source) : undefined;
+  if (card) {
+    if (
+      prompt.kind === "choose_option" &&
+      !prompt.reason &&
+      usefulOptional(card, player, rival) &&
+      prompt.options.includes(1)
+    )
+      return { type: "decision", decision: { kind: "choose_option", option: 1 } };
+    const bonus = card.discardBonus;
+    const hp = rival.active?.hp;
+    if (prompt.reason === "discard_attached_energy" && bonus?.preDamageCount && hp) {
+      const needed = Math.ceil((hp - bonus.damage) / bonus.preDamageCount.per);
+      if (prompt.kind === "choose_option" && needed <= 0 && prompt.options.includes(0))
+        return { type: "decision", decision: { kind: "choose_option", option: 0 } };
+      if (prompt.kind === "select_cards" && needed === 1 && prompt.min === 1)
+        return choosePrompt({ ...prompt, max: 1 }, player, role, true, rng, facts);
+    }
+  }
+}
+
+type Facts = ReturnType<typeof policyFacts>;
+type Player = ObserverView["players"][SeatId];
+function usefulOptional(card: NonNullable<ReturnType<Facts>>, player: Player, rival: Player) {
+  if (card.entry) return true;
+  const triggers = card.triggers ?? [];
+  if (triggers.includes("allocate_damage_counters")) return true;
+  if (triggers.includes("draw_cards")) return player.handCount < 5 && player.deck > 7;
+  if (triggers.includes("recover_discard")) return player.discard.length > 0;
+  if (card.disrupt || triggers.includes("discard_attached_energy"))
+    return (
+      (!card.disrupt || rival.bench.length > 0) &&
+      rival.active?.roles?.some((r) => r.endsWith("energy"))
+    );
+  return false;
+}
+function searchPriority(
+  card: NonNullable<ReturnType<Facts>>,
+  inPlay: (string | undefined)[],
+  player: ObserverView["players"][SeatId],
+  facts: Facts,
+) {
+  if (card.evolvesFrom && inPlay.includes(card.evolvesFrom)) return 4;
+  if (
+    card.skipFrom &&
+    inPlay.includes(card.skipFrom) &&
+    player.hand?.some((c) => facts(c.print)?.trainer === "evolution")
+  )
+    return 4;
+  if (
+    card.trainer === "evolution" &&
+    player.hand?.some((c) => inPlay.includes(facts(c.print)?.skipFrom ?? ""))
+  )
+    return 4;
+  if (card.basic && player.bench.length >= 4) return 0;
+  if (card.basic && card.attackCost?.some((x) => x !== 11) && card.attackCost.length <= 3)
+    return 2.5;
+  return card.basic ? 2 : 1;
 }

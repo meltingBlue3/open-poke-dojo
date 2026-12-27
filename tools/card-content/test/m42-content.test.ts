@@ -22,7 +22,7 @@ function mon(gameplay: string): Extract<CardDefinition, { category: "pokemon" }>
 }
 
 test.each(prints)(
-  "M4.2: exact print %i belongs only to the stress practice profile",
+  "M4.2: exact print %i retains its reviewed profile memberships",
   (id, gameplay, name, setCode, collectorNumber, hp, retreat, weak, resist) => {
     expect(profile.catalog[id]).toMatchObject({ name, setCode, collectorNumber });
     expect(mon(gameplay)).toMatchObject({
@@ -33,8 +33,11 @@ test.each(prints)(
       weakness: { attribute: weak, factor: 2 },
       resistance: resist ? { attribute: 6, amount: resist } : null,
     });
-    for (const [key, other] of Object.entries(release.profiles))
-      if (key !== format) expect(other.content.prints[id]).toBeUndefined();
+    const memberships = Object.entries(release.profiles)
+      .filter(([, other]) => other.content.prints[id])
+      .map(([key]) => key)
+      .sort();
+    expect(memberships).toEqual(id === 14340 ? [format, "standard"] : [format]);
   },
 );
 

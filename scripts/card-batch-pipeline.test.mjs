@@ -1,5 +1,6 @@
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { execFileSync } from "node:child_process";
+import { promisify } from "node:util";
+import { execFile, execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -16,17 +17,21 @@ beforeEach(() => {
   mkdirSync(join(source, "cards"), { recursive: true });
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
+// Real lock refreshes can block Vitest's worker RPC across successive commands.
+const execute = promisify(execFile);
+async function runSyncCommand(...args) {
+  const { stdout } = await execute(
+    process.execPath,
+    ["scripts/card-batch-sync.mjs", "--source", source, ...args],
+    { encoding: "utf8", windowsHide: true },
+  );
+  return JSON.parse(stdout);
+}
 function run(tool, ...a) {
   return JSON.parse(
     execFileSync(
       process.execPath,
-      [
-        "scripts/card-batch-" + tool + ".mjs",
-        "--source",
-        source,
-        ...(tool === "sync" ? [] : ["--db", db]),
-        ...a,
-      ],
+      ["scripts/card-batch-" + tool + ".mjs", "--source", source, "--db", db, ...a],
       { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
     ),
   );
@@ -198,18 +203,18 @@ test.each([
   expect(attackTemplate(effect(txt, damage).abilityItemList[0])?.tag).toBe(tag);
   expect(attackTemplate(effect(txt + "然后执行未知效果。", damage).abilityItemList[0])).toBeNull();
 });
-test("sync stages the real lock command in a temporary source clone; dry-run, apply, replay", () => {
+test("sync stages the real lock command in a temporary source clone; dry-run, apply, replay", async () => {
   cpSync(resolve("content/source"), source, { recursive: true });
   const file = join(source, "reviewed-definitions.json"),
     old = read(file),
     removed = old.at(-1);
   write(file, JSON.stringify(old.slice(0, -1)) + "\n");
   const bytes = readFileSync(file);
-  expect(run("sync", "--dry-run").addedDefinitions).toContain(removed);
+  expect((await runSyncCommand("--dry-run")).addedDefinitions).toContain(removed);
   expect(readFileSync(file)).toEqual(bytes);
-  expect(run("sync", "--apply").addedDefinitions).toContain(removed);
+  expect((await runSyncCommand("--apply")).addedDefinitions).toContain(removed);
   expect(read(file)).toEqual(old);
-  expect(run("sync", "--apply").changed).toEqual([]);
+  expect((await runSyncCommand("--apply")).changed).toEqual([]);
 }, 60000);
 test("reviewed IDs are additive, history cannot be silently replaced", () => {
   const cards = [
@@ -262,15 +267,17 @@ test("trainer and energy reprints normalize only verified boilerplate, retain ru
   expect(r.sample).toEqual([91502, 91506]);
   expect(r.skipped_mismatch.map((x) => x.printId)).toEqual([91503, 91504, 91507]);
 });
-test("optional sync format path exercises the real lock validator; unknown print never touches source", () => {
+test("optional sync format path exercises the real lock validator; unknown print never touches source", async () => {
   cpSync(resolve("content/source"), source, { recursive: true });
   const format = "01-standard.json",
     file = join(source, "formats", format),
     bytes = readFileSync(file);
-  expect(run("sync", "--format", format, "--add-prints", "20662,20666", "--apply").changed).toEqual(
-    [],
-  );
-  expect(() => run("sync", "--format", format, "--add-prints", "999999", "--apply")).toThrow();
+  expect(
+    (await runSyncCommand("--format", format, "--add-prints", "20662,20666", "--apply")).changed,
+  ).toEqual([]);
+  await expect(
+    runSyncCommand("--format", format, "--add-prints", "999999", "--apply"),
+  ).rejects.toThrow();
   expect(readFileSync(file)).toEqual(bytes);
   const dst = shards(source).find((s) => s.prints.some((p) => p.printId === 20662));
   const { file: shardFile, ...content } = dst,
@@ -278,16 +285,16 @@ test("optional sync format path exercises the real lock validator; unknown print
   for (const id of [91998, 91999]) content.prints.push({ ...template, printId: id });
   write(shardFile, JSON.stringify(content));
   const request = ["--format", format, "--add-prints", "91998..91999"];
-  expect(run("sync", ...request).addedPrints).toEqual([91998, 91999]);
+  expect((await runSyncCommand(...request)).addedPrints).toEqual([91998, 91999]);
   expect(readFileSync(file)).toEqual(bytes);
-  const applied = run("sync", ...request, "--apply");
+  const applied = await runSyncCommand(...request, "--apply");
   expect(applied.addedPrints).toEqual([91998, 91999]);
   expect(
     read(file).membership.exceptionGroups.some((g) =>
       g.printRanges.some((x) => x.includes("91998..91999")),
     ),
   ).toBe(true);
-  expect(run("sync", ...request, "--apply").changed).toEqual([]);
+  expect((await runSyncCommand(...request, "--apply")).changed).toEqual([]);
 }, 60000);
 test("empty skills array normalizes identically to absent skills while non-empty skills stay distinct", async () => {
   seed([

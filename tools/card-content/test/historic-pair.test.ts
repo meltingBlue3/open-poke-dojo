@@ -186,7 +186,7 @@ test("both submitted rosters finish after swapping seats with deterministic repl
   );
   expect(result.status, result.stderr).toBe(0);
   expect(JSON.parse(result.stdout).games).toEqual([
-    expect.objectContaining({ A: lugia, B: mew, reason: "deck_out", replay: "verified" }),
-    expect.objectContaining({ A: mew, B: lugia, reason: "deck_out", replay: "verified" }),
+    expect.objectContaining({ A: lugia, B: mew, reason: "ordinary", replay: "verified" }),
+    expect.objectContaining({ A: mew, B: lugia, reason: "ordinary", replay: "verified" }),
   ]);
 }, 120000);

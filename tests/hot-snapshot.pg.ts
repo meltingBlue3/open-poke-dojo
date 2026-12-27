@@ -54,7 +54,7 @@ async function start(server: DojoServer) {
   return (await server.coordinator.repo.getMatchRecord(matchId))!;
 }
 
-test("stores bounded snapshots for every real commit over fifty turns and cold-verifies the ending", async () => {
+test("stores bounded snapshots for every real commit through a full match and cold-verifies the ending", async () => {
   const cluster = await temporaryPostgres();
   let server: DojoServer | undefined;
   try {
@@ -83,13 +83,13 @@ test("stores bounded snapshots for every real commit over fifty turns and cold-v
       expect(reply.status).toBe("accepted");
     }
     const { match, commands, result } = await coordinator.repo.getMatchReplay(id);
-    expect(match!.stateSnapshot.turn).toBe(50);
-    expect(result).toMatchObject({ reason: "deck_out", winner: "B" });
+    expect(match!.stateSnapshot.turn).toBe(13);
+    expect(result).toMatchObject({ reason: "ordinary", winner: "B" });
     const {
       rows: [sizes],
     } = await db.db.execute(sql`select count(*)::int as commits,
       max(bytes) as stored, max(expanded) as expanded,max(turn) as turns from snapshot_sizes`);
-    expect(sizes).toMatchObject({ commits: commands.length + 1, turns: 50 });
+    expect(sizes).toMatchObject({ commits: commands.length + 1, turns: 13 });
     expect(sizes!.stored).toBeLessThan(15000);
     expect(sizes!.expanded).toBeLessThan(15000);
     console.info("PG snapshots", sizes);
