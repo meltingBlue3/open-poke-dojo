@@ -1,3 +1,4 @@
+import { opposingEnergyScripts } from "./sv-energy-transfer.js";
 import { standardAttackScripts } from "./sv-combinators.js";
 import { waveFourScripts } from "./sv-std-w4-staples.js";
 import { waveThreePassiveScripts } from "./sv-w3-passives.js";
@@ -51,6 +52,7 @@ const RULE_SCRIPTS: readonly CardScript[] = [
   ...waveThreeAdvancedScripts,
   ...waveFourScripts,
   ...standardAttackScripts,
+  ...opposingEnergyScripts,
   ...stdTrainerScripts,
   discardRecovery,
   ...passiveScripts,

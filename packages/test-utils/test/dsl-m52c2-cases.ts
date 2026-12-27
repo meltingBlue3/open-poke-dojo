@@ -28,9 +28,20 @@ import { seeded } from "./m52c2-fixture.js";
 
 const ability = { kind: "ability", target: 0, slot: "probe" } as const;
 const attack = { kind: "attack", attack: "probe-attack" } as const;
-type Case = { node: EffectNode; action: Action; available: (edge: boolean) => boolean };
+type Case = {
+  rivalEnergy?: boolean;
+  node: EffectNode;
+  action: Action;
+  available: (edge: boolean) => boolean;
+};
 const behavior = (id: string): EffectNode => ({ kind: "behavior", id });
 const cases: Case[] = [
+  ...["active", "board"].map((zone) => ({
+    node: behavior("std.transfer-opponent-" + zone),
+    action: attack,
+    available: () => true,
+    rivalEnergy: true,
+  })),
   ...(["self", "opponent"] as const).flatMap((side) =>
     [1, 3].map((count) => ({
       node: { kind: "look_top" as const, side, count, reorder: true as const },
@@ -67,7 +78,7 @@ const cases: Case[] = [
   { node: behavior("rules.swap-opponent-prize-deck-top"), action: ability, available: () => true },
 ];
 type Pokemon = Extract<CardDefinition, { category: "pokemon" }>;
-function probe(node: EffectNode, edge: boolean) {
+function probe(node: EffectNode, edge: boolean, rivalEnergy = false) {
   const host = {
     ...mon("probe-host"),
     hp: 250,
@@ -126,12 +137,14 @@ function probe(node: EffectNode, edge: boolean) {
   let s = opening(c, [1], edge ? [] : [1]);
   if (!edge) s = attach(s, 3);
   s = use(s, 4);
-  return pass(pass(s));
+  s = pass(s);
+  if (rivalEnergy && !edge) s = attach(s, 3);
+  return pass(s);
 }
 test.each(cases)("M5.2c2 DSL $node P1-P4 and denied declarations", (entry) => {
   expect(effectNode.safeParse(entry.node).success).toBe(true);
   for (const edge of [false, true]) {
-    const s = probe(entry.node, edge);
+    const s = probe(entry.node, edge, entry.rivalEnergy);
     const restored = checkState(s);
     const input = command(s, "A", entry.action);
     const legal = legalActions(s, "A", DEFAULT_RULE_SCRIPTS).some(

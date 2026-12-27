@@ -1,4 +1,4 @@
-import { handAttachmentCost } from "../../modifiers/active.js";
+import { handAttachmentCost, ownerOf } from "../../modifiers/active.js";
 import { getCardScript } from "../../behaviors/registry.js";
 import { readView } from "../../behaviors/view.js";
 import { collectActiveScripts } from "../../behaviors/active.js";
@@ -250,7 +250,7 @@ export function transfer(
   card: CardInstanceId,
 ) {
   const s = tx.s,
-    seat = effectSeat(tx);
+    seat = ownerOf(s, from);
   if (
     from === to ||
     !board(s.players[seat]).includes(to) ||

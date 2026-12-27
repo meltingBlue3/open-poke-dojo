@@ -17,7 +17,7 @@ export function trigger(
   retainedPoison = false,
 ) {
   const s = tx.s,
-    p = s.players[effectSeat(tx)];
+    p = s.players[s.instances[card]!.owner];
   const fact: Trigger = {
     type,
     originZone,

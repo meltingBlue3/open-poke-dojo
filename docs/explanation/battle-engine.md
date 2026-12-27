@@ -168,7 +168,7 @@ flowchart TB
 
 L0 使用[六组领域服务](../../packages/engine/src/effects/operations.ts)。每次推进建立一个 [`EngineTx`](../../packages/engine/src/effects/mutate.ts)，只持有本步工作局面和本步证据。各服务接收同一个事务上下文，按需调用普通函数。结算帧、任务与待答题目仍保存在局面中，快照不含服务或闭包。
 
-- `zonesOps` 通过 [`moveCards`](../../packages/engine/src/effects/l0/movement.ts) 校验整批牌的所有者、来源和去向，处理次序、公开范围、隐藏引用轮换与弃牌替代。进入场上时，`boardOps` 和 `attachmentOps` 共用同一取牌校验，再建立形态或附着和相应触发。击昏时，宝可梦的形态层与附着物按各自的当前用途确定去向。
+- `zonesOps` 通过 [`moveCards`](../../packages/engine/src/effects/l0/movement.ts) 校验整批牌的所有者、来源和去向，处理次序、公开范围、隐藏引用轮换与弃牌替代。转附能量时，以来源宿主的所有者确定场地，另一端必须是同一方的不同宿主。招式使用方仍负责选择，按其身份检查两端保护。转附整个实体，重新建立附着关系并记录实际目标位置，随后复核留附条件。转附不产生从手牌附着的事实。进入场上时，`boardOps` 和 `attachmentOps` 共用同一取牌校验，再建立形态或附着和相应触发。击昏时，宝可梦的形态层与附着物按各自的当前用途确定去向。
 - `combatOps` 结算伤害、指示物和特殊状态，`prizeOps` 负责奖赏卡和胜负，`flowOps` 管理窗口、结算帧、决定和随机记录。[结算调度](../../packages/engine/src/lifecycle/resolution.ts)接收解释器交回的已完成根帧，[回合调度](../../packages/engine/src/lifecycle/turn.ts)接收检查点的处理结果。解释器和检查点不反向调用调度层。
 - 目标筛选与效果执行共用只读的 [`canAffectTarget`](../../packages/engine/src/modifiers/protection.ts)。执行时核对效果来源、换位的实际受影响对象和特殊状态免疫。筛选不产生事件。移出指示物后若放置被阻挡，保留移出结果并记录 `effectBlocked`。伤害按 D1–D6 计算，规则要求的离场和费用独立处理。
 
