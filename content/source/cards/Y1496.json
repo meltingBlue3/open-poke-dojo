@@ -1,0 +1,102 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1496",
+      "printId": 18060,
+      "setCode": "CSVH4eC",
+      "collectorNumber": "044/049",
+      "text": "在这个回合，自己宝可梦所使用的招式，给对手战斗场上的「宝可梦【ex】」造成的伤害「+40」。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y1496",
+      "printId": 18061,
+      "setCode": "CSVH4eC",
+      "collectorNumber": "045/049",
+      "text": "在这个回合，自己宝可梦所使用的招式，给对手战斗场上的「宝可梦【ex】」造成的伤害「+40」。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y1496",
+      "printId": 18062,
+      "setCode": "CSVH4eC",
+      "collectorNumber": "046/049",
+      "text": "在这个回合，自己宝可梦所使用的招式，给对手战斗场上的「宝可梦【ex】」造成的伤害「+40」。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y1496",
+      "printId": 19525,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "188/208",
+      "text": "在这个回合，自己宝可梦所使用的招式，给对手战斗场上的「宝可梦【ex】」造成的伤害「+40」。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y1496",
+      "printId": 21141,
+      "setCode": "CSVH5eC",
+      "collectorNumber": "044/049",
+      "text": "在这个回合，自己宝可梦所使用的招式，给对手战斗场上的「宝可梦【ex】」造成的伤害「+40」。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y1496",
+      "printId": 21142,
+      "setCode": "CSVH5eC",
+      "collectorNumber": "045/049",
+      "text": "在这个回合，自己宝可梦所使用的招式，给对手战斗场上的「宝可梦【ex】」造成的伤害「+40」。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y1496",
+      "printId": 21143,
+      "setCode": "CSVH5eC",
+      "collectorNumber": "046/049",
+      "text": "在这个回合，自己宝可梦所使用的招式，给对手战斗场上的「宝可梦【ex】」造成的伤害「+40」。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y1496",
+      "printId": 22214,
+      "setCode": "CSVH6eC",
+      "collectorNumber": "044/049",
+      "text": "在这个回合，自己宝可梦所使用的招式，给对手战斗场上的「宝可梦【ex】」造成的伤害「+40」。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y1496",
+      "printId": 22215,
+      "setCode": "CSVH6eC",
+      "collectorNumber": "045/049",
+      "text": "在这个回合，自己宝可梦所使用的招式，给对手战斗场上的「宝可梦【ex】」造成的伤害「+40」。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y1496",
+      "printId": 22216,
+      "setCode": "CSVH6eC",
+      "collectorNumber": "046/049",
+      "text": "在这个回合，自己宝可梦所使用的招式，给对手战斗场上的「宝可梦【ex】」造成的伤害「+40」。|在自己的回合只可以使用1张支援者卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1496",
+        "definitionId": "Y1496.v1",
+        "name": "空手道王的修炼",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "modifier",
+            "side": "self",
+            "modifier": {
+              "kind": "damage_out",
+              "scope": "seat",
+              "duration": "until_end_of_own_turn",
+              "value": 40,
+              "filter": {
+                "opponentActiveOnly": true,
+                "defender": { "kind": "hasTrait", "value": "ex" }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

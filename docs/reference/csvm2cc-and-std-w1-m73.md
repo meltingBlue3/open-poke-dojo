@@ -6,6 +6,8 @@ last_reviewed: 2026-12-27
 
 # CSVM2cC 与标准训练家 Wave 1：准入账本
 
+本批暂缓的 4 张卡已在 [M7.7](std-deferred-m77.md) 准入。以下记录保留本批复核时的结论。
+
 主商品以 SQLite 主字段 `commodity_code=CSVM2cC` 选行；训练家按给定来源身份在 G/H/I 中取最小印刷号。以下是独立练习资格，不改变既有标准赛制。全程只读（`mode=ro&immutable=1`、`PRAGMA query_only=ON`），运行时不依赖 SQLite。七列投影按数字印刷号升序，覆盖申请的全部卡片（含暂缓）。
 
 ## 主商品：31/32

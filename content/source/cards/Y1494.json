@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1494",
+      "printId": 17584,
+      "setCode": "CSV8C",
+      "collectorNumber": "207/207",
+      "text": "只要这张卡牌，被附着于宝可梦身上，就被视作1个所有属性的能量。\n \n身上附着了这张卡牌的宝可梦，受到对手宝可梦的招式的伤害而【昏厥】时，对手拿取的奖赏卡将减少1张。对战中，自己的「遗赠能量」的这个效果，只会生效1次。"
+    },
+    {
+      "gameplayId": "Y1494",
+      "printId": 19545,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "208/208",
+      "text": "只要这张卡牌，被附着于宝可梦身上，就被视作1个所有属性的能量。\n \n身上附着了这张卡牌的宝可梦，受到对手宝可梦的招式的伤害而【昏厥】时，对手拿取的奖赏卡将减少1张。对战中，自己的「遗赠能量」的这个效果，只会生效1次。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1494",
+        "definitionId": "Y1494.v1",
+        "name": "遗赠能量",
+        "category": "energy",
+        "basic": false,
+        "ruleTags": ["ace_spec"],
+        "energyProfile": { "units": [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]] },
+        "script": "w4.legacy-energy"
+      }
+    }
+  ]
+}

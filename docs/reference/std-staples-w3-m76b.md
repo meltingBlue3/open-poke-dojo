@@ -6,6 +6,8 @@ last_reviewed: 2026-12-27
 
 # 标准高热度训练家与特殊能量：Wave 3 准入账本
 
+本批暂缓的 9 张卡已在 [M7.7](std-deferred-m77.md) 准入。以下记录保留本批复核时的结论。
+
 M7.6b 核对了 32 张 G/H/I 主印刷，新增 23 个训练家规则定义，暂缓 9 张（3 张特殊能量、6 张训练家）。下表记录主印刷的逐卡结论。
 
 ## 来源与校验
@@ -99,4 +101,4 @@ M7.6b 核对了 32 张 G/H/I 主印刷，新增 23 个训练家规则定义，�
 
 ### 夜间学院：私密手牌置顶的事件证据
 
-公开 API 探针使用 `ops.zones.move({ from: "hand", to: "deck", position: "top", reveal: "none", ... })`，真实决策后 `checkInvariants` 返回 I11（reference epoch）。`behaviors/mutation.ts` 的 `recordMove` 为手牌到底部记录事件、为公开回库记录身份，却没有私密手牌置顶事件，而 `movement.ts` 已旋转手牌引用。不能拿公示卡牌或虚假沉底日志绕过。需增加私密置顶的正确事件、epoch 证据与投影规则。专项测试保留这个不准入的最小复现。
+公开 API 探针使用 `ops.zones.move({ from: "hand", to: "deck", position: "top", reveal: "none", ... })`，真实决策后 `checkInvariants` 返回 I11（reference epoch）。`behaviors/mutation.ts` 的 `recordMove` 为手牌到底部记录事件、为公开回库记录身份，却没有私密手牌置顶事件，而 `movement.ts` 已旋转手牌引用。不能拿公示卡牌或虚假沉底日志绕过。需增加私密置顶的正确事件、epoch 证据与投影规则。M7.7 将该探针改为校验私密置顶与 I11 通过的回归测试。

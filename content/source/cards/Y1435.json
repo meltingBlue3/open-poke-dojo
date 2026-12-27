@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1435",
+      "printId": 17306,
+      "setCode": "PROMOSVEVENT02",
+      "collectorNumber": "200/SV-P",
+      "text": "双方玩家，每次在自己的回合有1次机会，可选择自己的1张手牌，放回牌库上方。|在自己的回合，可以将1张竞技场卡放于战斗场旁。如果有别的竞技场卡被放于场上的话，则将此卡放于弃牌区。无法将同名的竞技场卡放于场上。"
+    },
+    {
+      "gameplayId": "Y1435",
+      "printId": 17582,
+      "setCode": "CSV8C",
+      "collectorNumber": "205/207",
+      "text": "双方玩家，每次在自己的回合有1次机会，可选择自己的1张手牌，放回牌库上方。|在自己的回合，可以将1张竞技场卡放于战斗场旁。如果有别的竞技场卡被放于场上的话，则将此卡放于弃牌区。无法将同名的竞技场卡放于场上。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1435",
+        "definitionId": "Y1435.v1",
+        "name": "夜间学院",
+        "category": "trainer",
+        "subtype": "stadium",
+        "requires": "none",
+        "effect": [{ "kind": "behavior", "id": "w4.night-academy" }]
+      }
+    }
+  ]
+}
