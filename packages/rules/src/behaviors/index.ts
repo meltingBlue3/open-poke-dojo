@@ -1,18 +1,17 @@
-import { standardSupportScripts } from "./sv-standard-support.js";
-import { opposingEnergyScripts } from "./sv-energy-transfer.js";
-import { standardAttackScripts } from "./sv-combinators.js";
-import { waveFourScripts } from "./sv-std-w4-staples.js";
-import { waveThreePassiveScripts } from "./sv-w3-passives.js";
-import { waveThreeScripts } from "./sv-std-w3-staples.js";
-import { waveThreeAdvancedScripts } from "./sv-w3-advanced.js";
-import { waveTwoScripts } from "./sv-std-w2-staples.js";
-import { gholdengoScripts } from "./sv-gholdengo.js";
-import { stdTrainerScripts } from "./sv-std-trainers.js";
-import { brock } from "./sv-brock.js";
-import { dragapultStaples } from "./sv-dragapult-staples.js";
-import { crispin } from "./sv-crispin.js";
-import { sada } from "./sv-sada.js";
-import { discardBoard, discardOpponentTop, healAll } from "./sv-staples.js";
+import { energyAttachDeckScripts } from "./energy-attach-deck.js";
+import { energyAttachDiscardScripts } from "./energy-attach-discard.js";
+import { energyRoutingScripts } from "./energy-routing.js";
+import { energyDiscardScripts } from "./energy-discard.js";
+import { energySpecialScripts } from "./energy-special.js";
+import { deckSearchScripts } from "./deck-search.js";
+import { deckTopScripts } from "./deck-top.js";
+import { handDrawScripts } from "./hand-draw.js";
+import { handControlScripts } from "./hand-control.js";
+import { boardRecoveryScripts } from "./board-recovery.js";
+import { boardHealingScripts } from "./board-healing.js";
+import { actionGateScripts } from "./action-gates.js";
+import { combatPassiveScripts } from "./combat-passives.js";
+import { combatTriggerScripts } from "./combat-triggers.js";
 import {
   type Position,
   createScriptSet,
@@ -46,16 +45,20 @@ export const historicalScripts = Object.freeze([
 ]);
 const RULE_SCRIPTS: readonly CardScript[] = [
   ...historicalScripts,
-  ...gholdengoScripts,
-  ...waveTwoScripts,
-  ...waveThreeScripts,
-  ...waveThreePassiveScripts,
-  ...waveThreeAdvancedScripts,
-  ...waveFourScripts,
-  ...standardAttackScripts,
-  ...opposingEnergyScripts,
-  ...standardSupportScripts,
-  ...stdTrainerScripts,
+  ...energyAttachDeckScripts,
+  ...energyAttachDiscardScripts,
+  ...energyRoutingScripts,
+  ...energyDiscardScripts,
+  ...energySpecialScripts,
+  ...deckSearchScripts,
+  ...deckTopScripts,
+  ...handDrawScripts,
+  ...handControlScripts,
+  ...boardRecoveryScripts,
+  ...boardHealingScripts,
+  ...actionGateScripts,
+  ...combatPassiveScripts,
+  ...combatTriggerScripts,
   discardRecovery,
   ...passiveScripts,
   ...tacticalScripts,
@@ -70,13 +73,6 @@ const RULE_SCRIPTS: readonly CardScript[] = [
   swapOpponentPrizeDeckTop,
   exchangePrize,
   ...litmusScripts,
-  brock,
-  ...dragapultStaples,
-  crispin,
-  sada,
-  discardBoard,
-  discardOpponentTop,
-  healAll,
 ].map((script) =>
   script.effectExecute && !script.validateParams
     ? { ...script, validateParams: (params) => !params || !Object.keys(params).length }

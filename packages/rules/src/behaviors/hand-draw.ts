@@ -1,0 +1,132 @@
+import {
+  board,
+  other,
+  type CardScript,
+  type EffectNode,
+  type ScriptState,
+  type SeatId,
+  remainingPrizes,
+  lostOnLastOpponentTurn,
+} from "@open-poke-dojo/engine";
+
+const bonus: CardScript = {
+  id: "rules.coin-bonus",
+  manualEffect({ s, seat, host }) {
+    const p = s.players[seat];
+    if (p.deck.length) return [{ kind: "draw_cards", count: host === p.active ? 2 : 1 }];
+  },
+};
+
+function drawn(
+  id: string,
+  when: NonNullable<CardScript["canExecuteEffect"]>,
+  count: (s: ScriptState, seat: SeatId) => number,
+): CardScript {
+  return {
+    id,
+    canExecuteEffect: when,
+    effectExecute: ({ s, seat, ops, result }) =>
+      ops.flow.complete(result(ops.zones.draw(seat, count(s, seat)))),
+  };
+}
+
+type Context = Parameters<NonNullable<CardScript["effectExecute"]>>[0];
+
+type Count = (s: Context["s"], seat: Context["seat"]) => number;
+
+function handRefill(id: string, target: Count, payment: number): CardScript {
+  return {
+    id,
+    canExecuteEffect: (s, seat, source) => {
+      const p = s.players[seat];
+      const after = p.hand.filter((card) => card !== source).length - payment;
+      return p.deck.length > 0 && after < target(s, seat);
+    },
+    effectExecute({ s, seat, ops, result }) {
+      const n = Math.max(0, target(s, seat) - s.players[seat].hand.length);
+      ops.flow.complete(result(ops.zones.draw(seat, n)));
+    },
+  };
+}
+
+const surfer: CardScript = {
+  id: "w3.surfer",
+  canExecuteEffect: (s, seat, source) => {
+    const p = s.players[seat];
+    return (
+      p.bench.length > 0 || (p.deck.length > 0 && p.hand.filter((c) => c !== source).length < 5)
+    );
+  },
+  effectExecute({ s, seat, ops }) {
+    const nodes: EffectNode[] = [];
+    if (s.players[seat].bench.length)
+      nodes.push({ kind: "switch_active", side: "self", target: "active" });
+    nodes.push({ kind: "draw_cards", count: { untilHand: 5 } });
+    ops.flow.pushSubFrame(nodes);
+  },
+};
+
+const lacey: CardScript = {
+  id: "rules.lacey-prize-draw",
+  effectExecute({ s, seat, ops, result }) {
+    ops.flow.complete(
+      result(ops.zones.draw(seat, remainingPrizes(s.players[other(seat)]) <= 3 ? 8 : 4)),
+    );
+  },
+};
+
+export const handDrawScripts: readonly CardScript[] = [
+  bonus,
+  lacey,
+  drawn(
+    "w2.mc-bonus",
+    () => true,
+    (s, seat) => (remainingPrizes(s.players[other(seat)]) <= 3 ? 2 : 0),
+  ),
+  drawn(
+    "w2.bench-draw",
+    (s, seat) => s.players[other(seat)].bench.length > 0,
+    (s, seat) => s.players[other(seat)].bench.length,
+  ),
+  surfer,
+  handRefill("w3.iris", () => 6, 1),
+  handRefill(
+    "w3.grusha",
+    (s, seat) =>
+      board(s.players[seat]).some((h) =>
+        h.attachments.some((a) => a.role === "basic_energy" || a.role === "special_energy"),
+      )
+        ? 5
+        : 7,
+    0,
+  ),
+  {
+    id: "w3.parasol",
+    effectExecute: ({ s, seat, ops, result }) =>
+      ops.flow.complete(
+        result(
+          ops.zones.draw(seat, s.first !== seat && s.players[seat].personalTurns === 1 ? 8 : 4),
+        ),
+      ),
+  },
+  {
+    id: "rules.unfair-stamp",
+    canExecuteEffect: (s, seat) => lostOnLastOpponentTurn(s, seat),
+    effectExecute({ s, seat, ops, result }) {
+      const rival = other(seat);
+      for (const player of [seat, rival]) {
+        ops.zones.move({
+          seat: player,
+          from: "hand",
+          to: "deck",
+          cards: [...s.players[player].hand],
+          position: "bottom",
+          reveal: "none",
+        });
+        ops.flow.shuffle(player, "deck");
+      }
+      const n = ops.zones.draw(seat, 5) + ops.zones.draw(rival, 2);
+      ops.flow.complete(result(n));
+    },
+  },
+];

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { Energy } from "@open-poke-dojo/engine";
-import { makeDefenderCounterBonus } from "../src/behaviors/sv-combinators.js";
+import { makeDefenderCounterBonus } from "../src/behaviors/combinators.js";
 import { basic, slot } from "./duel.js";
 import { check, hit, host, pass, testGame } from "./m71-fixture.js";
 

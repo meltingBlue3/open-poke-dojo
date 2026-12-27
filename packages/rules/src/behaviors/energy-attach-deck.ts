@@ -1,18 +1,22 @@
 import {
-  canAttachEnergy,
   definition,
   type CardScript,
   type RuleContext,
-  type SeatId,
   type ScriptState,
+  type SeatId,
+  Energy,
+  canAttachEnergy,
 } from "@open-poke-dojo/engine";
-import { basicType } from "./sv-energy-choice.js";
+import { makeDistinctDeckAttachScript } from "./combinators.js";
+import { basicType } from "./energy-filters.js";
+
 function plan(s: ScriptState, seat: SeatId, data?: Record<string, unknown>) {
   const deck = s.players[seat].deck;
   const first = deck.find((id) => id === data?.first && basicType(s, id) !== undefined);
   const second = deck.find((id) => id === data?.second && basicType(s, id) !== undefined);
   return { first, second };
 }
+
 function finish(
   ctx: RuleContext,
   hand?: NonNullable<ReturnType<typeof plan>["first"]>,
@@ -25,7 +29,8 @@ function finish(
   ops.flow.shuffle(seat, "deck");
   ops.flow.complete(result(moved + attached));
 }
-export const crispin: CardScript = {
+
+const crispin: CardScript = {
   id: "rules.crispin-distinct-basic-energy",
   effectPrompt({ s, seat, prompt, frame }) {
     const data = frame.stepState?.kind === "behavior" ? frame.stepState.data : undefined;
@@ -111,3 +116,13 @@ export const crispin: CardScript = {
     );
   },
 };
+
+export const energyAttachDeckScripts: readonly CardScript[] = [
+  crispin,
+  makeDistinctDeckAttachScript({
+    id: "w2.janine",
+    attribute: Energy.Darkness,
+    cap: 2,
+    activeCondition: { kind: "poison" },
+  }),
+];

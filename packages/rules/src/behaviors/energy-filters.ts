@@ -1,20 +1,23 @@
 import {
   board,
-  canAttachEnergy,
-  definition,
   pokemon,
+  definition,
   type CardInstanceId,
   type ScriptState,
   type SeatId,
   type InPlayEntityRecord,
+  canAttachEnergy,
 } from "@open-poke-dojo/engine";
+
 export function basicType(s: ScriptState, card: CardInstanceId) {
   const d = definition(s, card);
   return d.category === "energy" && d.basic ? d.provides?.[0] : undefined;
 }
+
 export function ancient(s: ScriptState, host: InPlayEntityRecord) {
   return pokemon(s, host).ruleTags?.includes("ancient") === true;
 }
+
 export function eligibleAncients(
   s: ScriptState,
   seat: SeatId,
@@ -29,3 +32,6 @@ export function eligibleAncients(
       cards.some((c) => canAttachEnergy(s, h, definition(s, c), "discard")),
   );
 }
+
+export const hasEnergy = (h: InPlayEntityRecord) =>
+  h.attachments.some((a) => a.role.endsWith("energy"));

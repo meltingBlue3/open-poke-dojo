@@ -1,9 +1,9 @@
-import { board, definition, Energy, pokemon, type CardScript } from "@open-poke-dojo/engine";
+import { board, pokemon, definition, type CardScript, Energy } from "@open-poke-dojo/engine";
 
 const activeAtTurnEnd: NonNullable<CardScript["onHostTurnEnd"]> = ({ s, seat, host }) =>
   host === s.players[seat].active;
 
-export const waveFourScripts: readonly CardScript[] = [
+export const combatTriggerScripts: readonly CardScript[] = [
   {
     id: "w4.calamitous-snowy-mountain",
     didAttachFromHand({ s, target, trigger }) {
@@ -12,63 +12,6 @@ export const waveFourScripts: readonly CardScript[] = [
       if (target.attachments.some((a) => a.card === trigger.card && a.role.endsWith("energy")))
         return { kind: "host_counters", count: 2, source: "trainer" };
     },
-  },
-  {
-    id: "w4.rika",
-    canExecuteEffect: (s, seat) => s.players[seat].deck.length > 0,
-    effectPrompt({ s, seat, prompt }) {
-      const top = s.players[seat].deck.slice(0, 4);
-      return prompt.selectCards({
-        seat,
-        zone: "deck",
-        max: 2,
-        filter: (card) => top.includes(card),
-        reason: "look_top",
-      });
-    },
-    effectExecute({ s, seat, answer, ops, result }) {
-      const cards = answer?.kind === "cards" ? answer.cards : [];
-      const rest = s.players[seat].deck.slice(0, 4).filter((card) => !cards.includes(card));
-      const count = ops.zones.move({ seat, from: "deck", to: "hand", cards, reveal: "none" });
-      if (rest.length)
-        ops.zones.move({
-          seat,
-          from: "deck",
-          to: "deck",
-          position: "shuffle_bottom",
-          cards: rest,
-          reveal: "none",
-        });
-      ops.flow.complete(result(count));
-    },
-  },
-  {
-    id: "w4.night-academy",
-    canExecuteEffect: (s, seat) => s.players[seat].hand.length > 0,
-    effectPrompt: ({ seat, prompt }) =>
-      prompt.selectCards({ seat, zone: "hand", max: 1, reason: "top" }),
-    effectExecute({ seat, answer, ops, result }) {
-      const count = ops.zones.move({
-        seat,
-        from: "hand",
-        to: "deck",
-        position: "top",
-        cards: answer?.kind === "cards" ? answer.cards : [],
-        reveal: "none",
-      });
-      ops.flow.complete(result(count));
-    },
-  },
-  {
-    id: "w4.mist-energy",
-    onQueryAttackEffectProtection: ({ host, target }) => host === target,
-  },
-  {
-    id: "w4.legacy-energy",
-    wouldKnockOut: ({ s, host, target, seat, victim, byAttackDamage }) =>
-      host === target && byAttackDamage && seat === victim && seat !== s.current
-        ? { prizeDelta: -1, oncePerMatch: true }
-        : undefined,
   },
   {
     id: "w4.vengeful-punch",
@@ -124,9 +67,5 @@ export const waveFourScripts: readonly CardScript[] = [
         : 0;
       ops.flow.complete(result(count));
     },
-  },
-  {
-    id: "w4.rocket-watchtower",
-    onQuerySuppression: ({ s, target }) => pokemon(s, target).attribute === Energy.Colorless,
   },
 ];

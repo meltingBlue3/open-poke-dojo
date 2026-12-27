@@ -37,6 +37,7 @@ export function makeRetaliationCountersScript(o: {
     },
   };
 }
+
 export function makeHandAttachEffectScript(o: {
   id: string;
   effect: (host: InPlayEntityId) => EffectNode[];
@@ -49,7 +50,9 @@ export function makeHandAttachEffectScript(o: {
         : undefined,
   };
 }
+
 type PickGroup = { min: number; max: number; filter: (d: CardDefinition) => boolean };
+
 type Look = {
   id: string;
   count: number;
@@ -57,6 +60,7 @@ type Look = {
   remainder: "deck_shuffle" | "discard";
   reveal: boolean;
 };
+
 function dataFor(s: ScriptState, seat: SeatId, o: Look) {
   const top = s.players[seat].deck.slice(0, o.count);
   return {
@@ -64,10 +68,12 @@ function dataFor(s: ScriptState, seat: SeatId, o: Look) {
     eligible: (index: number) => top.filter((c) => o.groups[index]!.filter(definition(s, c))),
   };
 }
+
 function chosen(data: Record<string, unknown> | undefined, top: CardInstanceId[]) {
   const kept = data?.kept;
   return Array.isArray(kept) ? top.filter((c) => kept.includes(c)) : [];
 }
+
 function validPick(raw: unknown, pool: CardInstanceId[], group: PickGroup) {
   return (
     Array.isArray(raw) &&
@@ -77,6 +83,7 @@ function validPick(raw: unknown, pool: CardInstanceId[], group: PickGroup) {
     raw.length <= group.max
   );
 }
+
 function finishTop(ctx: RuleContext, o: Look, selected: CardInstanceId[], top: CardInstanceId[]) {
   const { seat, ops, result } = ctx;
   ops.zones.move({
@@ -97,6 +104,7 @@ function finishTop(ctx: RuleContext, o: Look, selected: CardInstanceId[], top: C
     });
   ops.flow.complete(result(selected.length));
 }
+
 /** Show exactly the top N before filtering; keep choices private until all disjoint groups are picked. */
 export function makeLookTopPickScript(o: Look): CardScript {
   if (o.groups.length < 1 || o.groups.length > 2)
@@ -154,6 +162,7 @@ export function makeLookTopPickScript(o: Look): CardScript {
     },
   };
 }
+
 export function makeDiscardEnergyFromOpponentScript(o: {
   id: string;
   specialOnly: boolean;
@@ -177,6 +186,7 @@ export function makeDiscardEnergyFromOpponentScript(o: {
     },
   };
 }
+
 export function makeDistinctDeckAttachScript(o: {
   id: string;
   attribute: EnergyAttributeCode;
@@ -252,6 +262,7 @@ export function makeDistinctDeckAttachScript(o: {
     },
   };
 }
+
 export function makeDiscardRecoveryScript(
   id: string,
   filter: (d: CardDefinition) => boolean,
@@ -293,15 +304,3 @@ export function makeDefenderCounterBonus(per: number): CardScript {
     },
   };
 }
-
-export const standardAttackScripts: readonly CardScript[] = [
-  ...[10, 30, 40, 50].map(makeDefenderCounterBonus),
-  makeRetaliationCountersScript({ id: "std.retaliate-three", counters: 3, activeOnly: true }),
-  {
-    id: "std.protect-next-attack-turn",
-    effectExecute({ ops, result }) {
-      ops.modifiers.lock("protection");
-      ops.flow.complete(result(1));
-    },
-  },
-];

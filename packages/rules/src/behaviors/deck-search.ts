@@ -1,19 +1,21 @@
 import {
   definition,
   type CardInstanceId,
-  type ScriptState,
   type CardScript,
+  type ScriptState,
 } from "@open-poke-dojo/engine";
 
 function basic(s: ScriptState, id: CardInstanceId) {
   const card = definition(s, id);
   return card.category === "pokemon" && card.basic;
 }
+
 function searchable(s: ScriptState, id: CardInstanceId) {
   const card = definition(s, id);
   return card.category === "pokemon" && (card.basic || card.stage !== "vunion");
 }
-export const brock: CardScript = {
+
+const brock: CardScript = {
   id: "rules.brocks-scouting",
   effectPrompt({ s, seat, frame, prompt }) {
     const first = frame.stepState?.kind === "behavior" ? frame.stepState.data.first : undefined;
@@ -53,3 +55,45 @@ export const brock: CardScript = {
     );
   },
 };
+
+const lucky: CardScript = {
+  id: "w2.student",
+  effectExecute({ s, seat, ops, frame }) {
+    const source = frame.sourceCards[0]!;
+    const count = s.players[seat].discard.filter(
+      (c) => c !== source && definition(s, c).name === definition(s, source).name,
+    ).length;
+    ops.flow.pushSubFrame([
+      { kind: "search_deck", max: 1 + count, filter: "no_rule_pokemon", reveal: true },
+      { kind: "shuffle_deck" },
+    ]);
+  },
+};
+
+const matchReturned: CardScript = {
+  id: "w2.match-returned",
+  effectExecute({ ops, frame, result }) {
+    const n = frame.locals[0]?.actualCount ?? 0;
+    if (n)
+      ops.flow.pushSubFrame([{ kind: "search_deck", max: n, filter: "pokemon", reveal: true }]);
+    else ops.flow.complete(result(0));
+  },
+};
+
+const store: CardScript = {
+  id: "w3.store",
+  canExecuteEffect: (s, seat) => s.players[seat].deck.length > 0,
+  effectExecute: ({ ops }) =>
+    ops.flow.pushSubFrame([
+      {
+        kind: "search_deck",
+        max: 1,
+        predicate: { kind: "subtype", value: "pokemon_tool" },
+        allowZero: true,
+        reveal: true,
+      },
+      { kind: "shuffle_deck" },
+    ]),
+};
+
+export const deckSearchScripts: readonly CardScript[] = [brock, lucky, matchReturned, store];

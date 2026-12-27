@@ -27,6 +27,8 @@ pnpm --silent card-recipes --store "$STORE" --confirmed-batch "$BATCH" --manifes
 
 ## 每张卡只写一份规则
 
+编写新卡前，先查[CardScript 能力索引与可复用工厂](../reference/card-scripts.md)，按机制定位已有实现。
+
 1. 按[构建指南](build-card-content.md)用 `inspect-source` 从已确认批次核对印刷、勘误、原槽和清洗后的成员。资料缺失就回到[清洗管线](../explanation/card-data-pipeline.md)修复。按简体中文官方规则核对当期赛制和卡文，跨区依据注明适用范围。
 2. 在 `cards/<gameplayId>.json` 写一个 `{ prints, revisions }`；每条修订包含 `definition`。同机制印刷可共用 Gameplay Card ID，在赛制中显式绑定有效的 Card Definition。展示文字放在印刷记录，招式、特性、构筑限制、赋予效果与角色转换写在 [CardDefinition](../../packages/cards/src/package/definition.ts)。目录、构筑提示和开局校验直接读取这些事实。
 3. 对照[规则编制实例](../specs/battle-rules/12-definition-examples.md)检查宣告条件、目标、费用、效果顺序和返回窗口。优先复用引擎已有的通用能力。若缺少能力，先为最小局面补失败测试，再在纯引擎中实现通用语义。卡号分支留在测试里。

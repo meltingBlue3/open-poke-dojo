@@ -6,7 +6,7 @@ last_reviewed: 2026-12-27
 
 # M7.7 标准 G/H/I 前三批暂缓卡准入账本
 
-[Wave 1](csvm2cc-and-std-w1-m73.md)、[Wave 2](std-staples-w2-m75b.md) 和 [Wave 3](std-staples-w3-m76b.md) 分别暂缓的 4、1、9 张卡现已全部准入。原账本保留当时的最小复现。[引擎原语](../explanation/battle-engine.md)单独交付，本批使用 4 个声明式定义和 10 个[规则脚本](../../packages/rules/src/behaviors/sv-std-w4-staples.ts)。
+[Wave 1](csvm2cc-and-std-w1-m73.md)、[Wave 2](std-staples-w2-m75b.md) 和 [Wave 3](std-staples-w3-m76b.md) 分别暂缓的 4、1、9 张卡现已全部准入。原账本保留当时的最小复现。[引擎原语](../explanation/battle-engine.md)单独交付，本批使用 4 个声明式定义和 10 个[规则脚本](card-scripts.md)。
 
 ## 逐卡复核
 

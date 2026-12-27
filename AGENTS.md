@@ -50,6 +50,7 @@ Repository guidance for coding agents working on **Open Poké Dojo**.
 | State machines, resolution stack, A1–A7/D1–D6, modifiers, or engine interfaces                                                   | `docs/explanation/battle-engine.md`            |
 | Card cleaning, WishLab SQLite traps, or immutable content packages                                                               | `docs/explanation/card-data-pipeline.md`       |
 | Authoring or reviewing a specific card rule definition                                                                           | `docs/how-to/author-card-rules.md`             |
+| Reusing CardScript factories, locating registered IDs, or adding a rules behavior module                                         | `docs/reference/card-scripts.md`               |
 | Writing tests, invariants (`I01–I32`), recovery diffs, or hidden-info pairs                                                      | `docs/explanation/testing-and-verification.md` |
 | Product scope, screens, gestures, drawers, or battle HUD                                                                         | `docs/explanation/product-and-ui-design.md`    |
 | Exact CSS tokens, `z-index` layers, shared component table, overlay guardrails, or visual self-check                             | `docs/reference/ui-design-system.md`           |
