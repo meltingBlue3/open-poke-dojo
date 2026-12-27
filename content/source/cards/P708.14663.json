@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P708.14663",
+      "printId": 14663,
+      "setCode": "CSV5C",
+      "collectorNumber": "006/129"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P708.14663",
+        "definitionId": "P708.14663.v1",
+        "name": "小木灵",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1547", "name": "木枝突刺", "cost": [11, 11], "damage": 20 }]
+      }
+    }
+  ]
+}

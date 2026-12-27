@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0928.19971",
+      "printId": 19971,
+      "setCode": "CSV10C",
+      "collectorNumber": "020/222"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0928.19971",
+        "definitionId": "P0928.19971.v1",
+        "name": "迷你芙",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0088", "name": "冲撞", "cost": [11], "damage": 10 }]
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P418.14259",
+      "printId": 14259,
+      "setCode": "CSV4C",
+      "collectorNumber": "020/129"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P418.14259",
+        "definitionId": "P418.14259.v1",
+        "name": "泳圈鼬",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0152", "name": "泼水", "cost": [3], "damage": 10 },
+          { "id": "D1508", "name": "鳍之利刃", "cost": [11, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

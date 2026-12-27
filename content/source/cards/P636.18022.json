@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P636.18022",
+      "printId": 18022,
+      "setCode": "CSVH4eC",
+      "collectorNumber": "006/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P636.18022",
+        "definitionId": "P636.18022.v1",
+        "name": "燃烧虫",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1805", "name": "磷火", "cost": [11], "damage": 10 }]
+      }
+    }
+  ]
+}

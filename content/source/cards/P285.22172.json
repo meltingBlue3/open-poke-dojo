@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P285.22172",
+      "printId": 22172,
+      "setCode": "CSVH6eC",
+      "collectorNumber": "002/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P285.22172",
+        "definitionId": "P285.22172.v1",
+        "name": "蘑蘑菇",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1573", "name": "滚动冲撞", "cost": [11, 11], "damage": 30 }]
+      }
+    }
+  ]
+}

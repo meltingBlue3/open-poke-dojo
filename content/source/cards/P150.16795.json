@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P150.16795",
+      "printId": 16795,
+      "setCode": "CSVSC",
+      "collectorNumber": "024/066"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P150.16795",
+        "definitionId": "P150.16795.v1",
+        "name": "超梦",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1709", "name": "超念力", "cost": [5, 5, 11], "damage": 100 }]
+      }
+    }
+  ]
+}

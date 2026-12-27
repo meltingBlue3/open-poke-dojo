@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P102.19338",
+      "printId": 19338,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "001/208"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P102.19338",
+        "definitionId": "P102.19338.v1",
+        "name": "蛋蛋",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0606", "name": "冲撞", "cost": [1, 11], "damage": 30 }]
+      }
+    }
+  ]
+}

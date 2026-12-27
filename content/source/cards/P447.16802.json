@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P447.16802",
+      "printId": 16802,
+      "setCode": "CSVSC",
+      "collectorNumber": "031/066"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P447.16802",
+        "definitionId": "P447.16802.v1",
+        "name": "利欧路",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1714", "name": "重拳", "cost": [6, 11], "damage": 30 }]
+      }
+    }
+  ]
+}

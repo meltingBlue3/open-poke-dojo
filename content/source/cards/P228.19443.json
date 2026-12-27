@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P228.19443",
+      "printId": 19443,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "106/208"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P228.19443",
+        "definitionId": "P228.19443.v1",
+        "name": "戴鲁比",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1890", "name": "顽皮踢", "cost": [7], "damage": 20 }]
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P559.14742",
+      "printId": 14742,
+      "setCode": "CSV5C",
+      "collectorNumber": "085/129"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P559.14742",
+        "definitionId": "P559.14742.v1",
+        "name": "滑滑小子",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1577", "name": "踢倒", "cost": [11], "damage": 10 },
+          { "id": "D1578", "name": "头撞", "cost": [7, 7, 11], "damage": 50 }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "prints": [
+    { "gameplayId": "P0315", "printId": 19955, "setCode": "CSV10C", "collectorNumber": "004/222" }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0315",
+        "definitionId": "P0315.v1",
+        "name": "竹兰的毒蔷薇",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1905", "name": "针刺", "cost": [11], "damage": 20 }]
+      }
+    }
+  ]
+}

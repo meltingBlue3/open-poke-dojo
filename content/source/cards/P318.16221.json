@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P318.16221",
+      "printId": 16221,
+      "setCode": "CSV7C",
+      "collectorNumber": "055/204"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P318.16221",
+        "definitionId": "P318.16221.v1",
+        "name": "利牙鱼",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0311", "name": "飞溅", "cost": [11, 11], "damage": 30 }]
+      }
+    }
+  ]
+}

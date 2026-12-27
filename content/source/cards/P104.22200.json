@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P104.22200",
+      "printId": 22200,
+      "setCode": "CSVH6eC",
+      "collectorNumber": "030/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P104.22200",
+        "definitionId": "P104.22200.v1",
+        "name": "卡拉卡拉",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0235", "name": "踩", "cost": [11], "damage": 10 },
+          { "id": "D0937", "name": "殴打", "cost": [11, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

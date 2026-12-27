@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P353.21123",
+      "printId": 21123,
+      "setCode": "CSVH5eC",
+      "collectorNumber": "026/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P353.21123",
+        "definitionId": "P353.21123.v1",
+        "name": "怨影娃娃",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0987", "name": "幽魂射击", "cost": [5], "damage": 20 }]
+      }
+    }
+  ]
+}

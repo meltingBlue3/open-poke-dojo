@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0194.15988",
+      "printId": 15988,
+      "setCode": "MISSION05",
+      "collectorNumber": "107/SV-P"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0194.15988",
+        "definitionId": "P0194.15988.v1",
+        "name": "帕底亚 乌波",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 7,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1627", "name": "活蹦乱跳", "cost": [7, 11], "damage": 30 }]
+      }
+    }
+  ]
+}

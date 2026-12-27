@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P058.22369",
+      "printId": 22369,
+      "setCode": "PROMOSVEVENT06",
+      "collectorNumber": "451/SV-P"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P058.22369",
+        "definitionId": "P058.22369.v1",
+        "name": "卡蒂狗",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0225", "name": "火种", "cost": [2], "damage": 10 },
+          { "id": "D0669", "name": "亮爪", "cost": [11, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

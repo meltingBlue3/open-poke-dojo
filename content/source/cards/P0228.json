@@ -1,0 +1,26 @@
+{
+  "prints": [
+    { "gameplayId": "P0228", "printId": 19984, "setCode": "CSV10C", "collectorNumber": "033/222" }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0228",
+        "definitionId": "P0228.v1",
+        "name": "火箭队的戴鲁比",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 2,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1911", "name": "吐火", "cost": [2], "damage": 20 }]
+      }
+    }
+  ]
+}

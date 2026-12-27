@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P744.14308",
+      "printId": 14308,
+      "setCode": "CSV4C",
+      "collectorNumber": "069/129"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P744.14308",
+        "definitionId": "P744.14308.v1",
+        "name": "岩狗狗",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1525", "name": "咬住", "cost": [6], "damage": 20 }]
+      }
+    }
+  ]
+}

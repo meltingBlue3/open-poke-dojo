@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0909.15610",
+      "printId": 15610,
+      "setCode": "CSV6C",
+      "collectorNumber": "023/128"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0909.15610",
+        "definitionId": "P0909.15610.v1",
+        "name": "呆火鳄",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0225", "name": "火种", "cost": [2], "damage": 10 },
+          { "id": "D1597", "name": "冲撞", "cost": [2, 2], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

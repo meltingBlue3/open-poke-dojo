@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P307.16800",
+      "printId": 16800,
+      "setCode": "CSVSC",
+      "collectorNumber": "029/066"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P307.16800",
+        "definitionId": "P307.16800.v1",
+        "name": "玛沙那",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0808", "name": "敲打", "cost": [6], "damage": 10 }]
+      }
+    }
+  ]
+}

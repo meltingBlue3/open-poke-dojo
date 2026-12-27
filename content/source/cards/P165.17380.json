@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P165.17380",
+      "printId": 17380,
+      "setCode": "CSV8C",
+      "collectorNumber": "003/207"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P165.17380",
+        "definitionId": "P165.17380.v1",
+        "name": "芭瓢虫",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1743", "name": "鲁莽头击", "cost": [11, 11], "damage": 30 }]
+      }
+    }
+  ]
+}

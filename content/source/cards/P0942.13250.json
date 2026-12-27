@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0942.13250",
+      "printId": 13250,
+      "setCode": "CSV3C",
+      "collectorNumber": "087/130"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0942.13250",
+        "definitionId": "P0942.13250.v1",
+        "name": "偶叫獒",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 7,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0180", "name": "后踢", "cost": [7], "damage": 10 },
+          { "id": "D0181", "name": "暗之牙", "cost": [7, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

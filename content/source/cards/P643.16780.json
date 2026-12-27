@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P643.16780",
+      "printId": 16780,
+      "setCode": "CSVSC",
+      "collectorNumber": "009/066"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P643.16780",
+        "definitionId": "P643.16780.v1",
+        "name": "莱希拉姆",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1703", "name": "高温爆破", "cost": [2, 11, 11], "damage": 90 }]
+      }
+    }
+  ]
+}

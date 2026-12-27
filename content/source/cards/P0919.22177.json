@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0919.22177",
+      "printId": 22177,
+      "setCode": "CSVH6eC",
+      "collectorNumber": "007/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0919.22177",
+        "definitionId": "P0919.22177.v1",
+        "name": "豆蟋蟀",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0961", "name": "后踢", "cost": [11], "damage": 20 }]
+      }
+    }
+  ]
+}

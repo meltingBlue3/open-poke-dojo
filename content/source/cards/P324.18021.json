@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P324.18021",
+      "printId": 18021,
+      "setCode": "CSVH4eC",
+      "collectorNumber": "005/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P324.18021",
+        "definitionId": "P324.18021.v1",
+        "name": "煤炭龟",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 2,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1239", "name": "火种", "cost": [2], "damage": 20 },
+          { "id": "D1804", "name": "高温爆破", "cost": [2, 2, 11], "damage": 110 }
+        ]
+      }
+    }
+  ]
+}

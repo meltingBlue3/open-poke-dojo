@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P436.19457",
+      "printId": 19457,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "120/208"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P436.19457",
+        "definitionId": "P436.19457.v1",
+        "name": "铜镜怪",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 8,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1891", "name": "头突", "cost": [8, 11], "damage": 20 }]
+      }
+    }
+  ]
+}

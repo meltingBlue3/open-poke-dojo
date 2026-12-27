@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P215.19442",
+      "printId": 19442,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "105/208"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P215.19442",
+        "definitionId": "P215.19442.v1",
+        "name": "狃拉",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 7,
+        "retreat": 0,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1680", "name": "利爪劈开", "cost": [7], "damage": 20 }]
+      }
+    }
+  ]
+}

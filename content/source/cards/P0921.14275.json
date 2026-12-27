@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0921.14275",
+      "printId": 14275,
+      "setCode": "CSV4C",
+      "collectorNumber": "036/129"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0921.14275",
+        "definitionId": "P0921.14275.v1",
+        "name": "布拨",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0475", "name": "劈啪作响", "cost": [4], "damage": 20 }]
+      }
+    }
+  ]
+}

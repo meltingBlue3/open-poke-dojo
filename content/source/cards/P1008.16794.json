@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P1008.16794",
+      "printId": 16794,
+      "setCode": "CSVSC",
+      "collectorNumber": "023/066"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P1008.16794",
+        "definitionId": "P1008.16794.v1",
+        "name": "密勒顿",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1707", "name": "电之爪", "cost": [4], "damage": 30 },
+          { "id": "D1708", "name": "音速伏特", "cost": [4, 4], "damage": 60 }
+        ]
+      }
+    }
+  ]
+}

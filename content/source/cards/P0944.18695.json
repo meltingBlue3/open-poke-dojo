@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0944.18695",
+      "printId": 18695,
+      "setCode": "CSV9C",
+      "collectorNumber": "125/208"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0944.18695",
+        "definitionId": "P0944.18695.v1",
+        "name": "滋汁鼹",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1863", "name": "汁液喷吐", "cost": [7], "damage": 20 }]
+      }
+    }
+  ]
+}

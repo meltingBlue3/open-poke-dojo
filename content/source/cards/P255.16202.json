@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P255.16202",
+      "printId": 16202,
+      "setCode": "CSV7C",
+      "collectorNumber": "036/204"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P255.16202",
+        "definitionId": "P255.16202.v1",
+        "name": "火稚鸡",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 2,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1124", "name": "抓", "cost": [2, 11], "damage": 30 }]
+      }
+    }
+  ]
+}

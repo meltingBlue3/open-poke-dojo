@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P610.17528",
+      "printId": 17528,
+      "setCode": "CSV8C",
+      "collectorNumber": "151/207"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P610.17528",
+        "definitionId": "P610.17528.v1",
+        "name": "牙牙",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 10,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": null,
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0487", "name": "抓", "cost": [6], "damage": 10 },
+          { "id": "D1788", "name": "锐利之牙", "cost": [6, 8], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P753.22175",
+      "printId": 22175,
+      "setCode": "CSVH6eC",
+      "collectorNumber": "005/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P753.22175",
+        "definitionId": "P753.22175.v1",
+        "name": "伪螳草",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D2025", "name": "切开", "cost": [1], "damage": 20 }]
+      }
+    }
+  ]
+}

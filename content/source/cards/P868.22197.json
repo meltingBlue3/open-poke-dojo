@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P868.22197",
+      "printId": 22197,
+      "setCode": "CSVH6eC",
+      "collectorNumber": "027/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P868.22197",
+        "definitionId": "P868.22197.v1",
+        "name": "小仙奶",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0314", "name": "撞击", "cost": [11], "damage": 20 }]
+      }
+    }
+  ]
+}

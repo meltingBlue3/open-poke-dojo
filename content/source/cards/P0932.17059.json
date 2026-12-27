@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0932.17059",
+      "printId": 17059,
+      "setCode": "MISSION06",
+      "collectorNumber": "162/SV-P"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0932.17059",
+        "definitionId": "P0932.17059.v1",
+        "name": "盐石宝",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1736", "name": "头锤", "cost": [6], "damage": 20 }]
+      }
+    }
+  ]
+}
