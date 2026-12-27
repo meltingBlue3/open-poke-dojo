@@ -1,0 +1,35 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P075.21118",
+      "printId": 21118,
+      "setCode": "CSVH5eC",
+      "collectorNumber": "021/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P075.21118",
+        "definitionId": "P075.21118.v1",
+        "name": "阿罗拉 隆隆石",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 4,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1966", "name": "滚动冲撞", "cost": [11], "damage": 30 },
+          { "id": "D1967", "name": "霹雳电拳", "cost": [4, 11], "damage": 50 }
+        ],
+        "evolvesFrom": "阿罗拉 小拳石"
+      }
+    }
+  ]
+}

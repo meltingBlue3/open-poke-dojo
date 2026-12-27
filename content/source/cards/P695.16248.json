@@ -1,0 +1,98 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P695.16248",
+      "printId": 16248,
+      "setCode": "CSV7C",
+      "collectorNumber": "082/204",
+      "slotText": { "E0140": "给这只宝可梦也造成20伤害。" }
+    },
+    {
+      "gameplayId": "P695.16248",
+      "printId": 17197,
+      "setCode": "CBB4C",
+      "collectorNumber": "19 01/07",
+      "slotText": {
+        "E0140": "给这只宝可梦也造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P695.16248",
+      "printId": 17198,
+      "setCode": "CBB4C",
+      "collectorNumber": "19 02/07",
+      "slotText": {
+        "E0140": "给这只宝可梦也造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P695.16248",
+      "printId": 17199,
+      "setCode": "CBB4C",
+      "collectorNumber": "19 03/07",
+      "slotText": {
+        "E0140": "给这只宝可梦也造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P695.16248",
+      "printId": 17200,
+      "setCode": "CBB4C",
+      "collectorNumber": "19 04/07",
+      "slotText": {
+        "E0140": "给这只宝可梦也造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P695.16248",
+      "printId": 17201,
+      "setCode": "CBB4C",
+      "collectorNumber": "19 05/07",
+      "slotText": {
+        "E0140": "给这只宝可梦也造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P695.16248",
+      "printId": 17202,
+      "setCode": "CBB4C",
+      "collectorNumber": "19 06/07",
+      "slotText": {
+        "E0140": "给这只宝可梦也造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P695.16248",
+      "printId": 17203,
+      "setCode": "CBB4C",
+      "collectorNumber": "19 07/07",
+      "slotText": {
+        "E0140": "给这只宝可梦也造成20伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P695.16248",
+        "definitionId": "P695.16248.v1",
+        "name": "光电伞蜥",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E0140", "name": "疯狂伏特", "cost": [4], "damage": 70, "recoil": { "user": 20 } }
+        ],
+        "evolvesFrom": "伞电蜥"
+      }
+    }
+  ]
+}

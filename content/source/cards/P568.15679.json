@@ -1,0 +1,59 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P568.15679",
+      "printId": 15679,
+      "setCode": "CSV6C",
+      "collectorNumber": "092/128",
+      "slotText": { "E0317": "令对手的战斗宝可梦陷入【中毒】状态。" }
+    },
+    {
+      "gameplayId": "P568.15679",
+      "printId": 19445,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "108/208",
+      "slotText": {
+        "E0317": "令对手的战斗宝可梦陷入【中毒】状态。"
+      }
+    },
+    {
+      "gameplayId": "P568.15679",
+      "printId": 21866,
+      "setCode": "MISSION10",
+      "collectorNumber": "377/SV-P",
+      "slotText": {
+        "E0317": "令对手的战斗宝可梦陷入【中毒】状态。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P568.15679",
+        "definitionId": "P568.15679.v1",
+        "name": "破破袋",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 7,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0720", "name": "瓦斯包围", "cost": [7], "damage": 10 },
+          {
+            "id": "E0317",
+            "name": "毒液一击",
+            "cost": [7, 11, 11],
+            "damage": 30,
+            "a5Effect": [{ "kind": "condition", "side": "opponent", "spec": { "kind": "poison" } }]
+          }
+        ]
+      }
+    }
+  ]
+}

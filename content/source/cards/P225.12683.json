@@ -1,0 +1,59 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P225.12683",
+      "printId": 12683,
+      "setCode": "CSV2C",
+      "collectorNumber": "025/128",
+      "slotText": { "E0011": "从自己牌库上方抽取2张卡牌。" }
+    },
+    {
+      "gameplayId": "P225.12683",
+      "printId": 13565,
+      "setCode": "CSVH2C",
+      "collectorNumber": "005/058",
+      "slotText": {
+        "E0011": "从自己牌库上方抽取2张卡牌。"
+      }
+    },
+    {
+      "gameplayId": "P225.12683",
+      "printId": 20876,
+      "setCode": "CSVH5C",
+      "collectorNumber": "011/058",
+      "slotText": {
+        "E0011": "从自己牌库上方抽取2张卡牌。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P225.12683",
+        "definitionId": "P225.12683.v1",
+        "name": "信使鸟",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0011",
+            "name": "双重抽取",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [{ "kind": "draw_cards", "side": "self", "count": 2 }]
+          },
+          { "id": "D1411", "name": "冰之翼", "cost": [3, 11], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

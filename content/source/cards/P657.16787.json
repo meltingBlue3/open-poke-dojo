@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P657.16787",
+      "printId": 16787,
+      "setCode": "CSVSC",
+      "collectorNumber": "016/066"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P657.16787",
+        "definitionId": "P657.16787.v1",
+        "name": "呱头蛙",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0155", "name": "飞溅", "cost": [3, 11], "damage": 40 }],
+        "evolvesFrom": "呱呱泡蛙"
+      }
+    }
+  ]
+}

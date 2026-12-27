@@ -1,0 +1,52 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P679.14756",
+      "printId": 14756,
+      "setCode": "CSV5C",
+      "collectorNumber": "099/129",
+      "slotText": { "E0201": "给这只宝可梦也造成10伤害。" }
+    },
+    {
+      "gameplayId": "P679.14756",
+      "printId": 19460,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "123/208",
+      "slotText": {
+        "E0201": "给这只宝可梦也造成10伤害。"
+      }
+    },
+    {
+      "gameplayId": "P679.14756",
+      "printId": 21890,
+      "setCode": "PROMOSVEVENT05",
+      "collectorNumber": "401/SV-P",
+      "slotText": {
+        "E0201": "给这只宝可梦也造成10伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P679.14756",
+        "definitionId": "P679.14756.v1",
+        "name": "独剑鞘",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 8,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E0201", "name": "突击", "cost": [8], "damage": 30, "recoil": { "user": 10 } }
+        ]
+      }
+    }
+  ]
+}

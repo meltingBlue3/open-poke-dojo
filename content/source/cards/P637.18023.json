@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P637.18023",
+      "printId": 18023,
+      "setCode": "CSVH4eC",
+      "collectorNumber": "007/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P637.18023",
+        "definitionId": "P637.18023.v1",
+        "name": "火神蛾",
+        "category": "pokemon",
+        "hp": 140,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1806", "name": "火之鳞粉", "cost": [2, 11], "damage": 80 }],
+        "evolvesFrom": "燃烧虫"
+      }
+    }
+  ]
+}

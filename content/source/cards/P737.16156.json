@@ -1,0 +1,80 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P737.16156",
+      "printId": 16156,
+      "setCode": "PROMO21",
+      "collectorNumber": "169/SV-P"
+    },
+    {
+      "gameplayId": "P737.16156",
+      "printId": 16249,
+      "setCode": "CSV7C",
+      "collectorNumber": "083/204"
+    },
+    {
+      "gameplayId": "P737.16156",
+      "printId": 17211,
+      "setCode": "CBB4C",
+      "collectorNumber": "21 01/07"
+    },
+    {
+      "gameplayId": "P737.16156",
+      "printId": 17212,
+      "setCode": "CBB4C",
+      "collectorNumber": "21 02/07"
+    },
+    {
+      "gameplayId": "P737.16156",
+      "printId": 17213,
+      "setCode": "CBB4C",
+      "collectorNumber": "21 03/07"
+    },
+    {
+      "gameplayId": "P737.16156",
+      "printId": 17214,
+      "setCode": "CBB4C",
+      "collectorNumber": "21 04/07"
+    },
+    {
+      "gameplayId": "P737.16156",
+      "printId": 17215,
+      "setCode": "CBB4C",
+      "collectorNumber": "21 05/07"
+    },
+    {
+      "gameplayId": "P737.16156",
+      "printId": 17216,
+      "setCode": "CBB4C",
+      "collectorNumber": "21 06/07"
+    },
+    {
+      "gameplayId": "P737.16156",
+      "printId": 17217,
+      "setCode": "CBB4C",
+      "collectorNumber": "21 07/07"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P737.16156",
+        "definitionId": "P737.16156.v1",
+        "name": "虫电宝",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 4,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1628", "name": "劈啪作响", "cost": [4, 4], "damage": 60 }],
+        "evolvesFrom": "强颚鸡母虫"
+      }
+    }
+  ]
+}

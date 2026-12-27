@@ -1,0 +1,35 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P758.12752",
+      "printId": 12752,
+      "setCode": "CSV2C",
+      "collectorNumber": "094/128"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P758.12752",
+        "definitionId": "P758.12752.v1",
+        "name": "焰后蜥",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1434", "name": "瓦斯包围", "cost": [7], "damage": 40 },
+          { "id": "D1435", "name": "重掴", "cost": [7, 11], "damage": 70 }
+        ],
+        "evolvesFrom": "夜盗火蜥"
+      }
+    }
+  ]
+}

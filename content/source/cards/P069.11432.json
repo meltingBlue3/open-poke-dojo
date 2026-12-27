@@ -1,0 +1,52 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P069.11432",
+      "printId": 11432,
+      "setCode": "151C",
+      "collectorNumber": "069/151",
+      "slotText": { "E2173": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P069.11432",
+        "definitionId": "P069.11432.v1",
+        "name": "喇叭芽",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1333", "name": "居合劈", "cost": [1], "damage": 10 },
+          {
+            "id": "E2173",
+            "name": "束缚",
+            "cost": [1, 11],
+            "damage": 20,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_retreat",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

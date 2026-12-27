@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P256.16203",
+      "printId": 16203,
+      "setCode": "CSV7C",
+      "collectorNumber": "037/204"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P256.16203",
+        "definitionId": "P256.16203.v1",
+        "name": "力壮鸡",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1641", "name": "劈开", "cost": [2, 11], "damage": 50 }],
+        "evolvesFrom": "火稚鸡"
+      }
+    }
+  ]
+}

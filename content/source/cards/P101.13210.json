@@ -1,0 +1,35 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P101.13210",
+      "printId": 13210,
+      "setCode": "CSV3C",
+      "collectorNumber": "047/130"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P101.13210",
+        "definitionId": "P101.13210.v1",
+        "name": "顽皮雷弹",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1464", "name": "光亮弹", "cost": [4], "damage": 60 },
+          { "id": "D1465", "name": "滚动冲撞", "cost": [11, 11, 11], "damage": 90 }
+        ],
+        "evolvesFrom": "霹雳电球"
+      }
+    }
+  ]
+}

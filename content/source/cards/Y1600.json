@@ -1,0 +1,58 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1600",
+      "printId": 20118,
+      "setCode": "CSV10C",
+      "collectorNumber": "167/222",
+      "slotText": { "E0223": "令对手的战斗宝可梦陷入【中毒】状态。" }
+    },
+    {
+      "gameplayId": "Y1600",
+      "printId": 22011,
+      "setCode": "CSVH6C",
+      "collectorNumber": "028/054",
+      "slotText": {
+        "E0223": "令对手的战斗宝可梦陷入【中毒】状态。"
+      }
+    },
+    {
+      "gameplayId": "Y1600",
+      "printId": 22390,
+      "setCode": "PROMOSVEVENT06",
+      "collectorNumber": "472/SV-P",
+      "slotText": {
+        "E0223": "令对手的战斗宝可梦陷入【中毒】状态。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1600",
+        "definitionId": "Y1600.v1",
+        "name": "火箭队的小拉达",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0223",
+            "name": "危险门牙",
+            "cost": [11],
+            "damage": 10,
+            "a5Effect": [{ "kind": "condition", "side": "opponent", "spec": { "kind": "poison" } }]
+          }
+        ]
+      }
+    }
+  ]
+}

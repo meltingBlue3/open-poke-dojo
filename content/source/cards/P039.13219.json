@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P039.13219",
+      "printId": 13219,
+      "setCode": "CSV3C",
+      "collectorNumber": "056/130",
+      "slotText": { "E1725": "令对手的战斗宝可梦陷入【睡眠】状态。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P039.13219",
+        "definitionId": "P039.13219.v1",
+        "name": "胖丁",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1725",
+            "name": "唱歌",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [{ "kind": "condition", "side": "opponent", "spec": { "kind": "sleep" } }]
+          },
+          { "id": "D1469", "name": "巴掌", "cost": [5, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

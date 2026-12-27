@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P647.16229",
+      "printId": 16229,
+      "setCode": "CSV7C",
+      "collectorNumber": "063/204",
+      "slotText": { "E1945": "从自己牌库上方抽取2张卡牌。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P647.16229",
+        "definitionId": "P647.16229.v1",
+        "name": "凯路迪欧",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1945",
+            "name": "快速抽取",
+            "cost": [3],
+            "damage": 20,
+            "a5Effect": [{ "kind": "draw_cards", "side": "self", "count": 2 }]
+          },
+          { "id": "D1647", "name": "水流锋刃", "cost": [3, 3, 11], "damage": 110 }
+        ]
+      }
+    }
+  ]
+}

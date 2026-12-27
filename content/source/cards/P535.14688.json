@@ -1,0 +1,50 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P535.14688",
+      "printId": 14688,
+      "setCode": "CSV5C",
+      "collectorNumber": "031/129",
+      "slotText": {
+        "E2723": "抛掷1次硬币如果为正面，则选择对手战斗宝可梦身上附着的1个能量，放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P535.14688",
+        "definitionId": "P535.14688.v1",
+        "name": "圆蝌蚪",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2723",
+            "name": "螺旋之尾",
+            "cost": [3],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  { "kind": "discard_attached_energy", "target": "opponent_active", "count": 1 }
+                ],
+                "tails": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

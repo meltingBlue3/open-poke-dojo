@@ -1,0 +1,35 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P507.14346",
+      "printId": 14346,
+      "setCode": "CSV4C",
+      "collectorNumber": "107/129"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P507.14346",
+        "definitionId": "P507.14346.v1",
+        "name": "哈约克",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 11,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1538", "name": "后踢", "cost": [11], "damage": 30 },
+          { "id": "D1218", "name": "头突", "cost": [11, 11], "damage": 50 }
+        ],
+        "evolvesFrom": "小约克"
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0967.14769",
+      "printId": 14769,
+      "setCode": "CSV5C",
+      "collectorNumber": "112/129",
+      "slotText": { "E2558": "给这只宝可梦也造成10伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0967.14769",
+        "definitionId": "P0967.14769.v1",
+        "name": "摩托蜥",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2558",
+            "name": "突击",
+            "cost": [11, 11],
+            "damage": 70,
+            "recoil": { "user": 10 }
+          }
+        ]
+      }
+    }
+  ]
+}

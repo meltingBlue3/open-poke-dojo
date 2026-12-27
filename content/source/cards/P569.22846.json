@@ -1,0 +1,51 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P569.22846",
+      "printId": 22846,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "057/086",
+      "slotText": { "E0952": "令对手的战斗宝可梦陷入【中毒】状态。" }
+    },
+    {
+      "gameplayId": "P569.22846",
+      "printId": 22928,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "139/086",
+      "slotText": {
+        "E0952": "令对手的战斗宝可梦陷入【中毒】状态。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P569.22846",
+        "definitionId": "P569.22846.v1",
+        "name": "灰尘山",
+        "category": "pokemon",
+        "hp": 140,
+        "attribute": 7,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1434", "name": "瓦斯包围", "cost": [7], "damage": 40 },
+          {
+            "id": "E0952",
+            "name": "垃圾射击",
+            "cost": [7, 7, 11],
+            "damage": 120,
+            "a5Effect": [{ "kind": "condition", "side": "opponent", "spec": { "kind": "poison" } }]
+          }
+        ],
+        "evolvesFrom": "破破袋"
+      }
+    }
+  ]
+}

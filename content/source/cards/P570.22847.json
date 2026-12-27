@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P570.22847",
+      "printId": 22847,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "058/086",
+      "slotText": { "E1196": "给这只宝可梦也造成10伤害。" }
+    },
+    {
+      "gameplayId": "P570.22847",
+      "printId": 22929,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "140/086",
+      "slotText": {
+        "E1196": "给这只宝可梦也造成10伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P570.22847",
+        "definitionId": "P570.22847.v1",
+        "name": "索罗亚",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E1196", "name": "猛撞", "cost": [7], "damage": 30, "recoil": { "user": 10 } }
+        ]
+      }
+    }
+  ]
+}

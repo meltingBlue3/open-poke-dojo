@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P625.16807",
+      "printId": 16807,
+      "setCode": "CSVSC",
+      "collectorNumber": "036/066"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P625.16807",
+        "definitionId": "P625.16807.v1",
+        "name": "劈斩司令",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1719", "name": "居合劈", "cost": [7], "damage": 30 }],
+        "evolvesFrom": "驹刀小兵"
+      }
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P316.18683",
+      "printId": 18683,
+      "setCode": "CSV9C",
+      "collectorNumber": "113/208",
+      "slotText": { "E0126": "令对手的战斗宝可梦陷入【中毒】状态。" }
+    },
+    {
+      "gameplayId": "P316.18683",
+      "printId": 21348,
+      "setCode": "CBB6C",
+      "collectorNumber": "08 01/07",
+      "slotText": {
+        "E0126": "令对手的战斗宝可梦陷入【中毒】状态。"
+      }
+    },
+    {
+      "gameplayId": "P316.18683",
+      "printId": 21349,
+      "setCode": "CBB6C",
+      "collectorNumber": "08 02/07",
+      "slotText": {
+        "E0126": "令对手的战斗宝可梦陷入【中毒】状态。"
+      }
+    },
+    {
+      "gameplayId": "P316.18683",
+      "printId": 21350,
+      "setCode": "CBB6C",
+      "collectorNumber": "08 03/07",
+      "slotText": {
+        "E0126": "令对手的战斗宝可梦陷入【中毒】状态。"
+      }
+    },
+    {
+      "gameplayId": "P316.18683",
+      "printId": 21351,
+      "setCode": "CBB6C",
+      "collectorNumber": "08 04/07",
+      "slotText": {
+        "E0126": "令对手的战斗宝可梦陷入【中毒】状态。"
+      }
+    },
+    {
+      "gameplayId": "P316.18683",
+      "printId": 21352,
+      "setCode": "CBB6C",
+      "collectorNumber": "08 05/07",
+      "slotText": {
+        "E0126": "令对手的战斗宝可梦陷入【中毒】状态。"
+      }
+    },
+    {
+      "gameplayId": "P316.18683",
+      "printId": 21353,
+      "setCode": "CBB6C",
+      "collectorNumber": "08 06/07",
+      "slotText": {
+        "E0126": "令对手的战斗宝可梦陷入【中毒】状态。"
+      }
+    },
+    {
+      "gameplayId": "P316.18683",
+      "printId": 21354,
+      "setCode": "CBB6C",
+      "collectorNumber": "08 07/07",
+      "slotText": {
+        "E0126": "令对手的战斗宝可梦陷入【中毒】状态。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P316.18683",
+        "definitionId": "P316.18683.v1",
+        "name": "溶食兽",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 7,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1855", "name": "口水", "cost": [7], "damage": 10 },
+          {
+            "id": "E0126",
+            "name": "毒液气息",
+            "cost": [7, 7, 11],
+            "damage": 30,
+            "a5Effect": [{ "kind": "condition", "side": "opponent", "spec": { "kind": "poison" } }]
+          }
+        ]
+      }
+    }
+  ]
+}

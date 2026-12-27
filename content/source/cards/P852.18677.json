@@ -1,0 +1,97 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P852.18677",
+      "printId": 18677,
+      "setCode": "CSV9C",
+      "collectorNumber": "107/208",
+      "slotText": { "E0110": "给这只宝可梦也造成10伤害。" }
+    },
+    {
+      "gameplayId": "P852.18677",
+      "printId": 21446,
+      "setCode": "CBB6C",
+      "collectorNumber": "22 01/07",
+      "slotText": {
+        "E0110": "给这只宝可梦也造成10伤害。"
+      }
+    },
+    {
+      "gameplayId": "P852.18677",
+      "printId": 21447,
+      "setCode": "CBB6C",
+      "collectorNumber": "22 02/07",
+      "slotText": {
+        "E0110": "给这只宝可梦也造成10伤害。"
+      }
+    },
+    {
+      "gameplayId": "P852.18677",
+      "printId": 21448,
+      "setCode": "CBB6C",
+      "collectorNumber": "22 03/07",
+      "slotText": {
+        "E0110": "给这只宝可梦也造成10伤害。"
+      }
+    },
+    {
+      "gameplayId": "P852.18677",
+      "printId": 21449,
+      "setCode": "CBB6C",
+      "collectorNumber": "22 04/07",
+      "slotText": {
+        "E0110": "给这只宝可梦也造成10伤害。"
+      }
+    },
+    {
+      "gameplayId": "P852.18677",
+      "printId": 21450,
+      "setCode": "CBB6C",
+      "collectorNumber": "22 05/07",
+      "slotText": {
+        "E0110": "给这只宝可梦也造成10伤害。"
+      }
+    },
+    {
+      "gameplayId": "P852.18677",
+      "printId": 21451,
+      "setCode": "CBB6C",
+      "collectorNumber": "22 06/07",
+      "slotText": {
+        "E0110": "给这只宝可梦也造成10伤害。"
+      }
+    },
+    {
+      "gameplayId": "P852.18677",
+      "printId": 21452,
+      "setCode": "CBB6C",
+      "collectorNumber": "22 07/07",
+      "slotText": {
+        "E0110": "给这只宝可梦也造成10伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P852.18677",
+        "definitionId": "P852.18677.v1",
+        "name": "拳拳蛸",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E0110", "name": "小小莽撞", "cost": [6], "damage": 30, "recoil": { "user": 10 } }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0973.14770",
+      "printId": 14770,
+      "setCode": "CSV5C",
+      "collectorNumber": "113/129",
+      "slotText": { "E0268": "给这只宝可梦也造成20伤害。" }
+    },
+    {
+      "gameplayId": "P0973.14770",
+      "printId": 15086,
+      "setCode": "CSVH3C",
+      "collectorNumber": "035/064",
+      "slotText": {
+        "E0268": "给这只宝可梦也造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P0973.14770",
+      "printId": 20837,
+      "setCode": "CSVH5C",
+      "collectorNumber": "033/058",
+      "slotText": {
+        "E0268": "给这只宝可梦也造成20伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0973.14770",
+        "definitionId": "P0973.14770.v1",
+        "name": "缠红鹤",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1059", "name": "振翅", "cost": [11], "damage": 30 },
+          {
+            "id": "E0268",
+            "name": "俯冲",
+            "cost": [11, 11, 11],
+            "damage": 110,
+            "recoil": { "user": 20 }
+          }
+        ]
+      }
+    }
+  ]
+}

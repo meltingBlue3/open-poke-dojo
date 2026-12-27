@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P662.13190",
+      "printId": 13190,
+      "setCode": "CSV3C",
+      "collectorNumber": "027/130",
+      "slotText": { "E0825": "给这只宝可梦也造成10伤害。" }
+    },
+    {
+      "gameplayId": "P662.13190",
+      "printId": 14064,
+      "setCode": "PROMOSV04",
+      "collectorNumber": "022/SV-P",
+      "slotText": {
+        "E0825": "给这只宝可梦也造成10伤害。"
+      }
+    },
+    {
+      "gameplayId": "P662.13190",
+      "printId": 16153,
+      "setCode": "PROMO21",
+      "collectorNumber": "116/SV-P",
+      "slotText": {
+        "E0825": "给这只宝可梦也造成10伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P662.13190",
+        "definitionId": "P662.13190.v1",
+        "name": "火箭雀",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 2,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E0825", "name": "高温俯冲", "cost": [2], "damage": 50, "recoil": { "user": 10 } }
+        ],
+        "evolvesFrom": "小箭雀"
+      }
+    }
+  ]
+}

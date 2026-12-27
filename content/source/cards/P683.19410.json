@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P683.19410",
+      "printId": 19410,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "073/208",
+      "slotText": { "E2695": "令对手的战斗宝可梦陷入【混乱】状态。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P683.19410",
+        "definitionId": "P683.19410.v1",
+        "name": "芳香精",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2695",
+            "name": "芬芳压制",
+            "cost": [5, 11],
+            "damage": 60,
+            "a5Effect": [
+              { "kind": "condition", "side": "opponent", "spec": { "kind": "confusion" } }
+            ]
+          }
+        ],
+        "evolvesFrom": "粉香香"
+      }
+    }
+  ]
+}

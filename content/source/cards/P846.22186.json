@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P846.22186",
+      "printId": 22186,
+      "setCode": "CSVH6eC",
+      "collectorNumber": "016/049",
+      "slotText": { "E1248": "给这只宝可梦也造成10伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P846.22186",
+        "definitionId": "P846.22186.v1",
+        "name": "刺梭鱼",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E1248", "name": "突击", "cost": [3], "damage": 30, "recoil": { "user": 10 } }
+        ]
+      }
+    }
+  ]
+}

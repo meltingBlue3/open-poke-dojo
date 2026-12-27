@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P286.12282",
+      "printId": 12282,
+      "setCode": "CSVH1C",
+      "collectorNumber": "002/059"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P286.12282",
+        "definitionId": "P286.12282.v1",
+        "name": "斗笠菇",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1404", "name": "音速直击", "cost": [1], "damage": 60 }],
+        "evolvesFrom": "蘑蘑菇"
+      }
+    }
+  ]
+}

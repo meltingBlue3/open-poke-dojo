@@ -1,0 +1,35 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0907.11837",
+      "printId": 11837,
+      "setCode": "CSV1C",
+      "collectorNumber": "010/127"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0907.11837",
+        "definitionId": "P0907.11837.v1",
+        "name": "蒂蕾喵",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0726", "name": "劈开", "cost": [11], "damage": 20 },
+          { "id": "D1369", "name": "绿叶舞步", "cost": [1, 11], "damage": 60 }
+        ],
+        "evolvesFrom": "新叶喵"
+      }
+    }
+  ]
+}

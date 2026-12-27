@@ -1,0 +1,105 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P305.17516",
+      "printId": 17516,
+      "setCode": "CSV8C",
+      "collectorNumber": "139/207",
+      "slotText": { "E0160": "给这只宝可梦也造成20伤害。" }
+    },
+    {
+      "gameplayId": "P305.17516",
+      "printId": 21334,
+      "setCode": "CBB6C",
+      "collectorNumber": "06 01/07",
+      "slotText": {
+        "E0160": "给这只宝可梦也造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P305.17516",
+      "printId": 21335,
+      "setCode": "CBB6C",
+      "collectorNumber": "06 02/07",
+      "slotText": {
+        "E0160": "给这只宝可梦也造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P305.17516",
+      "printId": 21336,
+      "setCode": "CBB6C",
+      "collectorNumber": "06 03/07",
+      "slotText": {
+        "E0160": "给这只宝可梦也造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P305.17516",
+      "printId": 21337,
+      "setCode": "CBB6C",
+      "collectorNumber": "06 04/07",
+      "slotText": {
+        "E0160": "给这只宝可梦也造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P305.17516",
+      "printId": 21338,
+      "setCode": "CBB6C",
+      "collectorNumber": "06 05/07",
+      "slotText": {
+        "E0160": "给这只宝可梦也造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P305.17516",
+      "printId": 21339,
+      "setCode": "CBB6C",
+      "collectorNumber": "06 06/07",
+      "slotText": {
+        "E0160": "给这只宝可梦也造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P305.17516",
+      "printId": 21340,
+      "setCode": "CBB6C",
+      "collectorNumber": "06 07/07",
+      "slotText": {
+        "E0160": "给这只宝可梦也造成20伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P305.17516",
+        "definitionId": "P305.17516.v1",
+        "name": "可多拉",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 8,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0160",
+            "name": "钢铁冲撞",
+            "cost": [8],
+            "damage": 40,
+            "recoil": { "user": 20 }
+          },
+          { "id": "D1783", "name": "金属爪", "cost": [8, 11, 11], "damage": 60 }
+        ],
+        "evolvesFrom": "可可多拉"
+      }
+    }
+  ]
+}

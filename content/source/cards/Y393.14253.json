@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y393.14253",
+      "printId": 14253,
+      "setCode": "CSV4C",
+      "collectorNumber": "014/129",
+      "slotText": { "E1827": "令对手的战斗宝可梦陷入【混乱】状态。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y393.14253",
+        "definitionId": "Y393.14253.v1",
+        "name": "六尾",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 2,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1505", "name": "烈焰", "cost": [2], "damage": 10 },
+          {
+            "id": "E1827",
+            "name": "奇异之光",
+            "cost": [2, 2],
+            "damage": 20,
+            "a5Effect": [
+              { "kind": "condition", "side": "opponent", "spec": { "kind": "confusion" } }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

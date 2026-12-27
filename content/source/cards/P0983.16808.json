@@ -1,0 +1,36 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0983.16808",
+      "printId": 16808,
+      "setCode": "CSVSC",
+      "collectorNumber": "037/066"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0983.16808",
+        "definitionId": "P0983.16808.v1",
+        "name": "仆刀将军",
+        "category": "pokemon",
+        "hp": 170,
+        "attribute": 7,
+        "retreat": 2,
+        "stage": "stage2",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1720", "name": "肘击", "cost": [7], "damage": 40 },
+          { "id": "D1721", "name": "薄片利刃", "cost": [7, 11], "damage": 100 }
+        ],
+        "evolvesFrom": "劈斩司令",
+        "skipFrom": "驹刀小兵"
+      }
+    }
+  ]
+}

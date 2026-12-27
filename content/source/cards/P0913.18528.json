@@ -1,0 +1,74 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0913.18528",
+      "printId": 18528,
+      "setCode": "CBB5C",
+      "collectorNumber": "24 01/07"
+    },
+    {
+      "gameplayId": "P0913.18528",
+      "printId": 18529,
+      "setCode": "CBB5C",
+      "collectorNumber": "24 02/07"
+    },
+    {
+      "gameplayId": "P0913.18528",
+      "printId": 18530,
+      "setCode": "CBB5C",
+      "collectorNumber": "24 03/07"
+    },
+    {
+      "gameplayId": "P0913.18528",
+      "printId": 18531,
+      "setCode": "CBB5C",
+      "collectorNumber": "24 04/07"
+    },
+    {
+      "gameplayId": "P0913.18528",
+      "printId": 18532,
+      "setCode": "CBB5C",
+      "collectorNumber": "24 05/07"
+    },
+    {
+      "gameplayId": "P0913.18528",
+      "printId": 18533,
+      "setCode": "CBB5C",
+      "collectorNumber": "24 06/07"
+    },
+    {
+      "gameplayId": "P0913.18528",
+      "printId": 18534,
+      "setCode": "CBB5C",
+      "collectorNumber": "24 07/07"
+    },
+    {
+      "gameplayId": "P0913.18528",
+      "printId": 18619,
+      "setCode": "CSV9C",
+      "collectorNumber": "049/208"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0913.18528",
+        "definitionId": "P0913.18528.v1",
+        "name": "涌跃鸭",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1827", "name": "水流利刃", "cost": [3], "damage": 40 }],
+        "evolvesFrom": "润水鸭"
+      }
+    }
+  ]
+}

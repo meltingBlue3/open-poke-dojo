@@ -1,0 +1,62 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P016.11379",
+      "printId": 11379,
+      "setCode": "151C",
+      "collectorNumber": "016/151",
+      "slotText": { "E0001": "选择自己牌库中最多2张【基础】宝可梦，放于备战区。并重洗牌库。" }
+    },
+    {
+      "gameplayId": "P016.11379",
+      "printId": 11516,
+      "setCode": "151C",
+      "collectorNumber": "153/151",
+      "slotText": {
+        "E0001": "选择自己牌库中最多2张【基础】宝可梦，放于备战区。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "P016.11379",
+      "printId": 16938,
+      "setCode": "CSVM1aC",
+      "collectorNumber": "008/033",
+      "slotText": {
+        "E0001": "选择自己牌库中最多2张【基础】宝可梦，放于备战区。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P016.11379",
+        "definitionId": "P016.11379.v1",
+        "name": "波波",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0001",
+            "name": "呼朋引伴",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "search_deck", "filter": "bench_basic", "max": 2 },
+              { "kind": "shuffle_deck" }
+            ]
+          },
+          { "id": "D0056", "name": "撞击", "cost": [11, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

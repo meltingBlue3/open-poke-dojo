@@ -1,0 +1,35 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P761.13173",
+      "printId": 13173,
+      "setCode": "CSV3C",
+      "collectorNumber": "010/130",
+      "slotText": { "E2557": "给这只宝可梦也造成10伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P761.13173",
+        "definitionId": "P761.13173.v1",
+        "name": "甜竹竹",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1323", "name": "踩", "cost": [1], "damage": 10 },
+          { "id": "E2557", "name": "突击", "cost": [1, 1], "damage": 30, "recoil": { "user": 10 } }
+        ]
+      }
+    }
+  ]
+}

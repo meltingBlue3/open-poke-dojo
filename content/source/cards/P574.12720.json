@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P574.12720",
+      "printId": 12720,
+      "setCode": "CSV2C",
+      "collectorNumber": "062/128",
+      "slotText": { "E1458": "令对手的战斗宝可梦陷入【混乱】状态。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P574.12720",
+        "definitionId": "P574.12720.v1",
+        "name": "哥德宝宝",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0466", "name": "拍击", "cost": [11], "damage": 10 },
+          {
+            "id": "E1458",
+            "name": "不祥念波",
+            "cost": [5, 11],
+            "damage": 20,
+            "a5Effect": [
+              { "kind": "condition", "side": "opponent", "spec": { "kind": "confusion" } }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

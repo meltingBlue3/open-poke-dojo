@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0909.18600",
+      "printId": 18600,
+      "setCode": "CSV9C",
+      "collectorNumber": "030/208",
+      "slotText": { "E2982": "令对手的战斗宝可梦陷入【灼伤】状态。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0909.18600",
+        "definitionId": "P0909.18600.v1",
+        "name": "呆火鳄",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2982",
+            "name": "高热灼烧",
+            "cost": [2, 11],
+            "damage": 20,
+            "a5Effect": [{ "kind": "condition", "side": "opponent", "spec": { "kind": "burn" } }]
+          }
+        ]
+      }
+    }
+  ]
+}

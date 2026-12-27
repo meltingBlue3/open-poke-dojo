@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P714.20131",
+      "printId": 20131,
+      "setCode": "CSV10C",
+      "collectorNumber": "180/222",
+      "slotText": { "E1943": "从自己牌库上方抽取1张卡牌。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P714.20131",
+        "definitionId": "P714.20131.v1",
+        "name": "嗡蝠",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1943",
+            "name": "快速抽取",
+            "cost": [11],
+            "damage": 10,
+            "a5Effect": [{ "kind": "draw_cards", "side": "self", "count": 1 }]
+          }
+        ]
+      }
+    }
+  ]
+}

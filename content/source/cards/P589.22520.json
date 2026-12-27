@@ -1,0 +1,44 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P589.22520",
+      "printId": 22520,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "065/086",
+      "slotText": { "E1215": "给这只宝可梦也造成30伤害。" }
+    },
+    {
+      "gameplayId": "P589.22520",
+      "printId": 22601,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "146/086",
+      "slotText": {
+        "E1215": "给这只宝可梦也造成30伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P589.22520",
+        "definitionId": "P589.22520.v1",
+        "name": "骑士蜗牛",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 8,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E1215", "name": "疯狂枪矛", "cost": [8], "damage": 90, "recoil": { "user": 30 } }
+        ],
+        "evolvesFrom": "盖盖虫"
+      }
+    }
+  ]
+}

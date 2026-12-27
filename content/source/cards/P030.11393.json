@@ -1,0 +1,47 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P030.11393",
+      "printId": 11393,
+      "setCode": "151C",
+      "collectorNumber": "030/151",
+      "slotText": {
+        "E1694": "选择自己牌库中最多3张宝可梦，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P030.11393",
+        "definitionId": "P030.11393.v1",
+        "name": "尼多娜",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 7,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1694",
+            "name": "呼唤家人",
+            "cost": [7],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "search_deck", "filter": "pokemon", "max": 3, "reveal": true },
+              { "kind": "shuffle_deck" }
+            ]
+          },
+          { "id": "D1316", "name": "锐利之牙", "cost": [7, 11], "damage": 50 }
+        ],
+        "evolvesFrom": "尼多兰"
+      }
+    }
+  ]
+}

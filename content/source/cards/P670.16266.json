@@ -1,0 +1,56 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P670.16266",
+      "printId": 16266,
+      "setCode": "CSV7C",
+      "collectorNumber": "100/204",
+      "slotText": {
+        "E0425": "选择自己牌库中最多3张基本能量，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "P670.16266",
+      "printId": 17292,
+      "setCode": "PROMOSVEVENT02",
+      "collectorNumber": "186/SV-P",
+      "slotText": {
+        "E0425": "选择自己牌库中最多3张基本能量，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P670.16266",
+        "definitionId": "P670.16266.v1",
+        "name": "花叶蒂",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0425",
+            "name": "小使者",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "search_deck", "filter": "basic_energy", "max": 3, "reveal": true },
+              { "kind": "shuffle_deck" }
+            ]
+          },
+          { "id": "D1657", "name": "回转攻击", "cost": [5, 11], "damage": 40 }
+        ],
+        "evolvesFrom": "花蓓蓓"
+      }
+    }
+  ]
+}

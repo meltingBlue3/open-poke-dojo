@@ -1,0 +1,59 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P083.11446",
+      "printId": 11446,
+      "setCode": "151C",
+      "collectorNumber": "083/151",
+      "slotText": { "E0523": "从自己牌库上方抽取2张卡牌。" }
+    },
+    {
+      "gameplayId": "P083.11446",
+      "printId": 13592,
+      "setCode": "CSVH2C",
+      "collectorNumber": "032/058",
+      "slotText": {
+        "E0523": "从自己牌库上方抽取2张卡牌。"
+      }
+    },
+    {
+      "gameplayId": "P083.11446",
+      "printId": 15540,
+      "setCode": "CSVE2C2",
+      "collectorNumber": "119/207",
+      "slotText": {
+        "E0523": "从自己牌库上方抽取2张卡牌。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P083.11446",
+        "definitionId": "P083.11446.v1",
+        "name": "大葱鸭",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0523",
+            "name": "背来",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [{ "kind": "draw_cards", "side": "self", "count": 2 }]
+          },
+          { "id": "D1341", "name": "甩葱殴打", "cost": [11], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

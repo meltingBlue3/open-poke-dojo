@@ -1,0 +1,49 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P588.21103",
+      "printId": 21103,
+      "setCode": "CSVH5eC",
+      "collectorNumber": "006/049",
+      "slotText": {
+        "E0458": "将对手的战斗宝可梦与备战宝可梦互换。[放于战斗场的宝可梦由对手选择。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P588.21103",
+        "definitionId": "P588.21103.v1",
+        "name": "盖盖虫",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0458",
+            "name": "撞飞",
+            "cost": [11],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "switch_active",
+                "side": "opponent",
+                "target": "active",
+                "chooser": "opponent"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

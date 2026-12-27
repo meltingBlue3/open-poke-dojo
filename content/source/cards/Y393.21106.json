@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y393.21106",
+      "printId": 21106,
+      "setCode": "CSVH5eC",
+      "collectorNumber": "009/049",
+      "slotText": { "E2430": "给这只宝可梦也造成10伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y393.21106",
+        "definitionId": "Y393.21106.v1",
+        "name": "六尾",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 2,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E2430", "name": "猛撞", "cost": [2], "damage": 30, "recoil": { "user": 10 } }
+        ]
+      }
+    }
+  ]
+}

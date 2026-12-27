@@ -1,0 +1,54 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0821",
+      "printId": 20135,
+      "setCode": "CSV10C",
+      "collectorNumber": "184/222",
+      "slotText": {
+        "E1660": "在下一个对手的回合，受到这个招式影响的宝可梦所使用的招式的伤害「-20」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0821",
+        "definitionId": "P0821.v1",
+        "name": "赫普的稚山雀",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1660",
+            "name": "可怕视线",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "damage_out",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": -20
+                }
+              }
+            ]
+          },
+          { "id": "D0124", "name": "啄", "cost": [11, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

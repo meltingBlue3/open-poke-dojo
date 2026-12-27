@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P115.14341",
+      "printId": 14341,
+      "setCode": "CSV4C",
+      "collectorNumber": "102/129",
+      "slotText": { "E1567": "从自己牌库上方抽取2张卡牌。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P115.14341",
+        "definitionId": "P115.14341.v1",
+        "name": "袋兽",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 11,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1536", "name": "头锤", "cost": [11], "damage": 30 },
+          {
+            "id": "E1567",
+            "name": "决胜抽取",
+            "cost": [11, 11],
+            "damage": 60,
+            "a5Effect": [{ "kind": "draw_cards", "side": "self", "count": 2 }]
+          }
+        ]
+      }
+    }
+  ]
+}

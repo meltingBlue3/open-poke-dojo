@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P288.18727",
+      "printId": 18727,
+      "setCode": "CSV9C",
+      "collectorNumber": "157/208"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P288.18727",
+        "definitionId": "P288.18727.v1",
+        "name": "过动猿",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 11,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1872", "name": "利爪挥砍", "cost": [11, 11], "damage": 50 }],
+        "evolvesFrom": "懒人獭"
+      }
+    }
+  ]
+}

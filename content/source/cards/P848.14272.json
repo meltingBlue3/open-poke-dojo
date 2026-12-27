@@ -1,0 +1,61 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P848.14272",
+      "printId": 14272,
+      "setCode": "CSV4C",
+      "collectorNumber": "033/129",
+      "slotText": { "E0426": "给这只宝可梦也造成10伤害。" }
+    },
+    {
+      "gameplayId": "P848.14272",
+      "printId": 15271,
+      "setCode": "MISSION04",
+      "collectorNumber": "075/SV-P",
+      "slotText": {
+        "E0426": "给这只宝可梦也造成10伤害。"
+      }
+    },
+    {
+      "gameplayId": "P848.14272",
+      "printId": 16018,
+      "setCode": "CSVL2C",
+      "collectorNumber": "025/052",
+      "slotText": {
+        "E0426": "给这只宝可梦也造成10伤害。"
+      }
+    },
+    {
+      "gameplayId": "P848.14272",
+      "printId": 16064,
+      "setCode": "CSVL2C",
+      "collectorNumber": "071/052",
+      "slotText": {
+        "E0426": "给这只宝可梦也造成10伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P848.14272",
+        "definitionId": "P848.14272.v1",
+        "name": "电音婴",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E0426", "name": "小小莽撞", "cost": [4], "damage": 30, "recoil": { "user": 10 } }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P547.14295",
+      "printId": 14295,
+      "setCode": "CSV4C",
+      "collectorNumber": "056/129"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P547.14295",
+        "definitionId": "P547.14295.v1",
+        "name": "风妖精",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 5,
+        "retreat": 0,
+        "stage": "stage1",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1522", "name": "妖精之风", "cost": [5], "damage": 50 }],
+        "evolvesFrom": "木棉球"
+      }
+    }
+  ]
+}

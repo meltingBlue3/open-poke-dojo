@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P247.14307",
+      "printId": 14307,
+      "setCode": "CSV4C",
+      "collectorNumber": "068/129"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P247.14307",
+        "definitionId": "P247.14307.v1",
+        "name": "沙基拉斯",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1524", "name": "鲁莽头击", "cost": [11, 11], "damage": 50 }],
+        "evolvesFrom": "幼基拉斯"
+      }
+    }
+  ]
+}

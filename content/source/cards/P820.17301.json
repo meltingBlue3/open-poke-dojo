@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P820.17301",
+      "printId": 17301,
+      "setCode": "PROMOSVEVENT02",
+      "collectorNumber": "195/SV-P",
+      "slotText": { "E2746": "从自己牌库上方抽取2张卡牌。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P820.17301",
+        "definitionId": "P820.17301.v1",
+        "name": "藏饱栗鼠",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 11,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2746",
+            "name": "贪婪之尾",
+            "cost": [11, 11],
+            "damage": 60,
+            "a5Effect": [{ "kind": "draw_cards", "side": "self", "count": 2 }]
+          }
+        ],
+        "evolvesFrom": "贪心栗鼠"
+      }
+    }
+  ]
+}

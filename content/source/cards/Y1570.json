@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1570",
+      "printId": 19969,
+      "setCode": "CSV10C",
+      "collectorNumber": "018/222",
+      "slotText": { "E0725": "给这只宝可梦也造成10伤害。" }
+    },
+    {
+      "gameplayId": "Y1570",
+      "printId": 21985,
+      "setCode": "CSVH6C",
+      "collectorNumber": "002/054",
+      "slotText": {
+        "E0725": "给这只宝可梦也造成10伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1570",
+        "definitionId": "Y1570.v1",
+        "name": "火箭队的团珠蛛",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E0725", "name": "猛撞", "cost": [1], "damage": 30, "recoil": { "user": 10 } }
+        ]
+      }
+    }
+  ]
+}

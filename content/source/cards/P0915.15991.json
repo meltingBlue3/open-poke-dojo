@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0915.15991",
+      "printId": 15991,
+      "setCode": "MISSION05",
+      "collectorNumber": "110/SV-P",
+      "slotText": { "E5368": "令对手的战斗宝可梦陷入【混乱】状态。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0915.15991",
+        "definitionId": "P0915.15991.v1",
+        "name": "爱吃豚",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 11,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E5368",
+            "name": "魅惑之声",
+            "cost": [11, 11],
+            "damage": 20,
+            "a5Effect": [
+              { "kind": "condition", "side": "opponent", "spec": { "kind": "confusion" } }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

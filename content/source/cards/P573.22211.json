@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P573.22211",
+      "printId": 22211,
+      "setCode": "CSVH6eC",
+      "collectorNumber": "041/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P573.22211",
+        "definitionId": "P573.22211.v1",
+        "name": "奇诺栗鼠",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D2040", "name": "尾巴敲打", "cost": [11], "damage": 50 }],
+        "evolvesFrom": "泡沫栗鼠"
+      }
+    }
+  ]
+}

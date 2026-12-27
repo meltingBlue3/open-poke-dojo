@@ -1,0 +1,68 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P374.16312",
+      "printId": 16312,
+      "setCode": "CSV7C",
+      "collectorNumber": "146/204",
+      "slotText": { "E0209": "给这只宝可梦也造成10伤害。" }
+    },
+    {
+      "gameplayId": "P374.16312",
+      "printId": 18217,
+      "setCode": "CSVH4C",
+      "collectorNumber": "016/059",
+      "slotText": {
+        "E0209": "给这只宝可梦也造成10伤害。"
+      }
+    },
+    {
+      "gameplayId": "P374.16312",
+      "printId": 19454,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "117/208",
+      "slotText": {
+        "E0209": "给这只宝可梦也造成10伤害。"
+      }
+    },
+    {
+      "gameplayId": "P374.16312",
+      "printId": 21297,
+      "setCode": "PROMO21",
+      "collectorNumber": "423/SV-P",
+      "slotText": {
+        "E0209": "给这只宝可梦也造成10伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P374.16312",
+        "definitionId": "P374.16312.v1",
+        "name": "铁哑铃",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 8,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1683", "name": "亮爪", "cost": [8], "damage": 10 },
+          {
+            "id": "E0209",
+            "name": "钢铁撞击",
+            "cost": [8, 11, 11],
+            "damage": 50,
+            "recoil": { "user": 10 }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P590.17384",
+      "printId": 17384,
+      "setCode": "CSV8C",
+      "collectorNumber": "007/207",
+      "slotText": { "E1846": "令对手的战斗宝可梦陷入【睡眠】状态。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P590.17384",
+        "definitionId": "P590.17384.v1",
+        "name": "哎呀球菇",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1846",
+            "name": "孢子弹",
+            "cost": [1],
+            "damage": 10,
+            "a5Effect": [{ "kind": "condition", "side": "opponent", "spec": { "kind": "sleep" } }]
+          }
+        ]
+      }
+    }
+  ]
+}

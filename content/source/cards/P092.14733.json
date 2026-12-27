@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P092.14733",
+      "printId": 14733,
+      "setCode": "CSV5C",
+      "collectorNumber": "076/129",
+      "slotText": { "E0408": "从自己牌库上方抽取1张卡牌。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P092.14733",
+        "definitionId": "P092.14733.v1",
+        "name": "鬼斯",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0408",
+            "name": "吸引",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [{ "kind": "draw_cards", "side": "self", "count": 1 }]
+          },
+          { "id": "D1575", "name": "磷火", "cost": [7, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

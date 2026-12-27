@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P333.18047",
+      "printId": 18047,
+      "setCode": "CSVH4eC",
+      "collectorNumber": "031/049",
+      "slotText": { "E2991": "令对手的战斗宝可梦陷入【混乱】状态。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P333.18047",
+        "definitionId": "P333.18047.v1",
+        "name": "青绵鸟",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2991",
+            "name": "魅惑之声",
+            "cost": [11],
+            "damage": 10,
+            "a5Effect": [
+              { "kind": "condition", "side": "opponent", "spec": { "kind": "confusion" } }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

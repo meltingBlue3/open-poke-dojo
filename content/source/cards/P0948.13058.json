@@ -1,0 +1,67 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0948.13058",
+      "printId": 13058,
+      "setCode": "MISSION01",
+      "collectorNumber": "005/SV-P",
+      "slotText": { "E0846": "抛掷3次硬币，造成正面次数×10伤害。" }
+    },
+    {
+      "gameplayId": "P0948.13058",
+      "printId": 16000,
+      "setCode": "CSVL2C",
+      "collectorNumber": "007/052",
+      "slotText": {
+        "E0846": "抛掷3次硬币，造成正面次数×10伤害。"
+      }
+    },
+    {
+      "gameplayId": "P0948.13058",
+      "printId": 16051,
+      "setCode": "CSVL2C",
+      "collectorNumber": "058/052",
+      "slotText": {
+        "E0846": "抛掷3次硬币，造成正面次数×10伤害。"
+      }
+    },
+    {
+      "gameplayId": "P0948.13058",
+      "printId": 16086,
+      "setCode": "CSVL2C",
+      "collectorNumber": "093/052",
+      "slotText": {
+        "E0846": "抛掷3次硬币，造成正面次数×10伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0948.13058",
+        "definitionId": "P0948.13058.v1",
+        "name": "原野水母",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0846",
+            "name": "乱踢",
+            "cost": [1],
+            "damage": 0,
+            "coin": { "count": 3, "per": 10 }
+          }
+        ]
+      }
+    }
+  ]
+}

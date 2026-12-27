@@ -1,0 +1,49 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P622.22500",
+      "printId": 22500,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "045/086",
+      "slotText": { "E0865": "抛掷1次硬币，如果为反面，则这个招式失败。" }
+    },
+    {
+      "gameplayId": "P622.22500",
+      "printId": 22583,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "128/086",
+      "slotText": {
+        "E0865": "抛掷1次硬币，如果为反面，则这个招式失败。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P622.22500",
+        "definitionId": "P622.22500.v1",
+        "name": "泥偶小人",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 5,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0865",
+            "name": "全力重拳",
+            "cost": [11, 11],
+            "damage": 60,
+            "coin": "fail_on_tails"
+          }
+        ]
+      }
+    }
+  ]
+}

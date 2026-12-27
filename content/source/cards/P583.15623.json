@@ -1,0 +1,38 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P583.15623",
+      "printId": 15623,
+      "setCode": "CSV6C",
+      "collectorNumber": "036/128"
+    },
+    {
+      "gameplayId": "P583.15623",
+      "printId": 16092,
+      "setCode": "CSVL2C",
+      "collectorNumber": "099/052"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P583.15623",
+        "definitionId": "P583.15623.v1",
+        "name": "多多冰",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 3,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1602", "name": "冰霜粉碎", "cost": [3, 3], "damage": 60 }],
+        "evolvesFrom": "迷你冰"
+      }
+    }
+  ]
+}

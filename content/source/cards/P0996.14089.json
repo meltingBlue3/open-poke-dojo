@@ -1,0 +1,50 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0996.14089",
+      "printId": 14089,
+      "setCode": "MISSION03",
+      "collectorNumber": "055/SV-P",
+      "slotText": { "E3586": "从自己牌库上方抽取1张卡牌。" }
+    },
+    {
+      "gameplayId": "P0996.14089",
+      "printId": 15263,
+      "setCode": "CSVH3pC",
+      "collectorNumber": "001/006",
+      "slotText": {
+        "E3586": "从自己牌库上方抽取1张卡牌。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0996.14089",
+        "definitionId": "P0996.14089.v1",
+        "name": "凉脊龙",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 3,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E3586",
+            "name": "招来",
+            "cost": [3],
+            "damage": 0,
+            "a5Effect": [{ "kind": "draw_cards", "side": "self", "count": 1 }]
+          },
+          { "id": "D1499", "name": "敲打", "cost": [3, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

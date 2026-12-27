@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0962.16809",
+      "printId": 16809,
+      "setCode": "CSVSC",
+      "collectorNumber": "038/066",
+      "slotText": { "E5138": "给这只宝可梦也造成20伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0962.16809",
+        "definitionId": "P0962.16809.v1",
+        "name": "下石鸟",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E5138", "name": "突击", "cost": [7, 11], "damage": 70, "recoil": { "user": 20 } }
+        ]
+      }
+    }
+  ]
+}

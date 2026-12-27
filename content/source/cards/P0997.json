@@ -1,0 +1,54 @@
+{
+  "prints": [
+    { "gameplayId": "P0997", "printId": 13204, "setCode": "CSV3C", "collectorNumber": "041/130" },
+    {
+      "gameplayId": "P0997",
+      "printId": 13295,
+      "setCode": "CSV3C",
+      "collectorNumber": "132/130"
+    },
+    {
+      "gameplayId": "P0997",
+      "printId": 14090,
+      "setCode": "MISSION03",
+      "collectorNumber": "056/SV-P"
+    },
+    {
+      "gameplayId": "P0997",
+      "printId": 14161,
+      "setCode": "CSVE2C1",
+      "collectorNumber": "045/207"
+    },
+    {
+      "gameplayId": "P0997",
+      "printId": 15264,
+      "setCode": "CSVH3pC",
+      "collectorNumber": "002/006"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0997",
+        "definitionId": "P0997.v1",
+        "name": "冻脊龙",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 3,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1460", "name": "锐利之鳍", "cost": [3, 11], "damage": 40 },
+          { "id": "D1461", "name": "冰霜粉碎", "cost": [3, 3, 11], "damage": 80 }
+        ],
+        "evolvesFrom": "凉脊龙"
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P043.14658",
+      "printId": 14658,
+      "setCode": "CSV5C",
+      "collectorNumber": "001/129",
+      "slotText": { "E1936": "从自己牌库上方抽取1张卡牌。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P043.14658",
+        "definitionId": "P043.14658.v1",
+        "name": "走路草",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1936",
+            "name": "心情愉悦",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [{ "kind": "draw_cards", "side": "self", "count": 1 }]
+          },
+          { "id": "D1323", "name": "踩", "cost": [1], "damage": 10 }
+        ]
+      }
+    }
+  ]
+}

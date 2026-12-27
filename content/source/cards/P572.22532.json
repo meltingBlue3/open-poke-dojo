@@ -1,0 +1,49 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P572.22532",
+      "printId": 22532,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "077/086",
+      "slotText": { "E1045": "抛掷2次硬币，造成正面次数×20伤害。" }
+    },
+    {
+      "gameplayId": "P572.22532",
+      "printId": 22612,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "157/086",
+      "slotText": {
+        "E1045": "抛掷2次硬币，造成正面次数×20伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P572.22532",
+        "definitionId": "P572.22532.v1",
+        "name": "泡沫栗鼠",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1045",
+            "name": "扫尾拍打",
+            "cost": [11],
+            "damage": 0,
+            "coin": { "count": 2, "per": 20 }
+          }
+        ]
+      }
+    }
+  ]
+}

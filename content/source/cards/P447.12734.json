@@ -1,0 +1,80 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P447.12734",
+      "printId": 12734,
+      "setCode": "CSV2C",
+      "collectorNumber": "076/128",
+      "slotText": { "E0202": "给这只宝可梦也造成20伤害。" }
+    },
+    {
+      "gameplayId": "P447.12734",
+      "printId": 13572,
+      "setCode": "CSVH2C",
+      "collectorNumber": "012/058",
+      "slotText": {
+        "E0202": "给这只宝可梦也造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P447.12734",
+      "printId": 13960,
+      "setCode": "CSVL1C",
+      "collectorNumber": "033/049",
+      "slotText": {
+        "E0202": "给这只宝可梦也造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P447.12734",
+      "printId": 14001,
+      "setCode": "CSVL1C",
+      "collectorNumber": "074/049",
+      "slotText": {
+        "E0202": "给这只宝可梦也造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P447.12734",
+      "printId": 14031,
+      "setCode": "CSVL1C",
+      "collectorNumber": "104/049",
+      "slotText": {
+        "E0202": "给这只宝可梦也造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "P447.12734",
+      "printId": 15519,
+      "setCode": "CSVE2C2",
+      "collectorNumber": "078/207",
+      "slotText": {
+        "E0202": "给这只宝可梦也造成20伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P447.12734",
+        "definitionId": "P447.12734.v1",
+        "name": "利欧路",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1427", "name": "重拳", "cost": [6], "damage": 10 },
+          { "id": "E0202", "name": "突击", "cost": [6, 11], "damage": 50, "recoil": { "user": 20 } }
+        ]
+      }
+    }
+  ]
+}

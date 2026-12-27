@@ -1,0 +1,44 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P736.16192",
+      "printId": 16192,
+      "setCode": "CSV7C",
+      "collectorNumber": "026/204",
+      "slotText": { "E2630": "选择自己牌库中最多2张「强颚鸡母虫」，放于备战区。并重洗牌库。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P736.16192",
+        "definitionId": "P736.16192.v1",
+        "name": "强颚鸡母虫",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2630",
+            "name": "结群",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "search_deck", "filter": "bench_named", "name": "强颚鸡母虫", "max": 2 },
+              { "kind": "shuffle_deck" }
+            ]
+          },
+          { "id": "D1639", "name": "夹住", "cost": [11, 11], "damage": 10 }
+        ]
+      }
+    }
+  ]
+}

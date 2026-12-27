@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0920.16775",
+      "printId": 16775,
+      "setCode": "CSVSC",
+      "collectorNumber": "004/066"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0920.16775",
+        "definitionId": "P0920.16775.v1",
+        "name": "烈腿蝗",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1699", "name": "回转踢", "cost": [11], "damage": 50 }],
+        "evolvesFrom": "豆蟋蟀"
+      }
+    }
+  ]
+}
