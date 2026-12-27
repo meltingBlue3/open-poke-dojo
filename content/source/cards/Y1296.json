@@ -1,0 +1,29 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1296",
+      "printId": 13288,
+      "setCode": "CSV3C",
+      "collectorNumber": "125/130",
+      "text": "选择对手所有宝可梦身上附着的特殊能量各1个，放于弃牌区。|在自己的回合只可以使用1张支援者卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1296",
+        "definitionId": "Y1296.v1",
+        "name": "皮拿",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "behavior",
+            "id": "w3.giacomo"
+          }
+        ]
+      }
+    }
+  ]
+}

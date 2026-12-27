@@ -1,3 +1,6 @@
+import { waveThreePassiveScripts } from "./sv-w3-passives.js";
+import { waveThreeScripts } from "./sv-std-w3-staples.js";
+import { waveThreeAdvancedScripts } from "./sv-w3-advanced.js";
 import { waveTwoScripts } from "./sv-std-w2-staples.js";
 import { gholdengoScripts } from "./sv-gholdengo.js";
 import { stdTrainerScripts } from "./sv-std-trainers.js";
@@ -41,6 +44,9 @@ const RULE_SCRIPTS: readonly CardScript[] = [
   ...historicalScripts,
   ...gholdengoScripts,
   ...waveTwoScripts,
+  ...waveThreeScripts,
+  ...waveThreePassiveScripts,
+  ...waveThreeAdvancedScripts,
   ...stdTrainerScripts,
   discardRecovery,
   ...passiveScripts,

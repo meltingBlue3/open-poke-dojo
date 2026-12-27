@@ -1,0 +1,39 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1404",
+      "printId": 16344,
+      "setCode": "CSV7C",
+      "collectorNumber": "178/204",
+      "text": "选择自己牌库中最多3张【1阶进化】宝可梦，在给对手看过之后，加入手牌。并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1404",
+        "definitionId": "Y1404.v1",
+        "name": "高级香氛",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "search_deck",
+            "max": 3,
+            "allowZero": true,
+            "reveal": true,
+            "predicate": {
+              "kind": "stage",
+              "value": "stage1"
+            }
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ],
+        "ruleTags": ["ace_spec"]
+      }
+    }
+  ]
+}
