@@ -851,6 +851,451 @@
         "setCode": "PROMOSVEVENT01",
         "source": "wishlab-std-reprints-m7151",
         "printRanges": ["16989"]
+      },
+      {
+        "setCode": "151C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["11514,11544,11547..11548"]
+      },
+      {
+        "setCode": "151C3",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["14639"]
+      },
+      {
+        "setCode": "30thC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["21732,21734"]
+      },
+      {
+        "setCode": "30thDC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["21834,21836,21843..21844,21847,21849"]
+      },
+      {
+        "setCode": "CBB1C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["11313..11314,11316..11317"]
+      },
+      {
+        "setCode": "CBB2C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["13902..13907"]
+      },
+      {
+        "setCode": "CBB3C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["15436,15438,15441,15444"]
+      },
+      {
+        "setCode": "CBB4C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["17148..17154"]
+      },
+      {
+        "setCode": "CBB5C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["18556..18562"]
+      },
+      {
+        "setCode": "CBB6C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["21481,21483..21487"]
+      },
+      {
+        "setCode": "CBB7C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["23236..23242"]
+      },
+      {
+        "setCode": "CS1DC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["10..17,4331,4345"]
+      },
+      {
+        "setCode": "CSAC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["4159,4161,4163"]
+      },
+      {
+        "setCode": "CSM1aC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["223"]
+      },
+      {
+        "setCode": "CSMAC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["3575..3576,3578..3581"]
+      },
+      {
+        "setCode": "CSV10.5C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["22539"]
+      },
+      {
+        "setCode": "CSV10.6C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["22874,22913,22951,22955,22959,22962"]
+      },
+      {
+        "setCode": "CSV10C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["19958,20033,20158,20175,20206,20211,20218,20227"]
+      },
+      {
+        "setCode": "CSV1C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["11906,11944..11945,11947..11948,11974,11977,11987..11988"]
+      },
+      {
+        "setCode": "CSV2C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["12711..12712,12768,12771..12772,12785,12790,12798,12809,12813,12821"]
+      },
+      {
+        "setCode": "CSV3C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["13261,13278,13280,13323,13327"]
+      },
+      {
+        "setCode": "CSV4C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["14354,14364,14391,14400,14402..14403"]
+      },
+      {
+        "setCode": "CSV5C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["14820..14821"]
+      },
+      {
+        "setCode": "CSV6C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["15652,15669,15702,15708,15715,15720,15733,15743,15749"]
+      },
+      {
+        "setCode": "CSV7C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": [
+          "16328,16346,16351,16357,16359,16369,16394,16396,16400,16411..16412,16414,16423,16425"
+        ]
+      },
+      {
+        "setCode": "CSV8C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": [
+          "17538,17549..17550,17580,17587..17589,17608..17609,17628,17635,17637,17639,17641"
+        ]
+      },
+      {
+        "setCode": "CSV9.5C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": [
+          "19380..19381,19390,19406..19408,19469..19470,19472,19479,19481,19491,19496,19498..19499,19501..19502,19504..19505,19508,19510,19512,19515,19518,19520..19522,19524,19526,19529,19540,19555,19586,19590"
+        ]
+      },
+      {
+        "setCode": "CSV9C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": [
+          "18648,18666,18724..18725,18766,18777,18784,18803,18807,18817,18824,18833,18836"
+        ]
+      },
+      {
+        "setCode": "CSVE1C1",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["12542,12570..12571,12581,12587..12588,12618,12625,12628,12630,12640"]
+      },
+      {
+        "setCode": "CSVE1C2",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["13117"]
+      },
+      {
+        "setCode": "CSVE1pC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["12495,12498..12499"]
+      },
+      {
+        "setCode": "CSVE1pC2",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["13134,13137,13141"]
+      },
+      {
+        "setCode": "CSVE2C1",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": [
+          "14125,14193,14197,14202,14213..14214,14222,14226,14228,14230..14231,14234,14239"
+        ]
+      },
+      {
+        "setCode": "CSVE2C2",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["15553,15563,15568,15574"]
+      },
+      {
+        "setCode": "CSVE2pC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["14102,14107..14109"]
+      },
+      {
+        "setCode": "CSVE2pC2",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["15476,15478..15479"]
+      },
+      {
+        "setCode": "CSVH1C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["12347,12367,12429,12437,12447"]
+      },
+      {
+        "setCode": "CSVH1aC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["12481"]
+      },
+      {
+        "setCode": "CSVH2C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["13600,13606,13614,13619,13624,13632,13636,13640,13644,13731,13735"]
+      },
+      {
+        "setCode": "CSVH2aC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["13754,13758..13759,13761"]
+      },
+      {
+        "setCode": "CSVH3C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": [
+          "15088..15089,15091,15095,15104,15109,15113..15114,15122,15126,15130,15134,15232..15234"
+        ]
+      },
+      {
+        "setCode": "CSVH3aC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["15241,15247,15251,15254,15260..15261"]
+      },
+      {
+        "setCode": "CSVH4C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": [
+          "18247,18259,18261,18263,18279,18289,18303,18305,18307,18319,18321,18331,18337,18339,18345,18357,18359,18361"
+        ]
+      },
+      {
+        "setCode": "CSVH4aC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["18170..18171,18174..18177,18184..18185"]
+      },
+      {
+        "setCode": "CSVH4pC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["18010..18013,18015"]
+      },
+      {
+        "setCode": "CSVH5C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["20904,20928..20929,20938,21027,21042,21044,21051"]
+      },
+      {
+        "setCode": "CSVH5aC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["21083,21086..21087,21095..21096"]
+      },
+      {
+        "setCode": "CSVH5eC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["21144..21146"]
+      },
+      {
+        "setCode": "CSVH6C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": [
+          "21980,22013..22014,22020,22023,22031,22042..22043,22050,22058,22138..22139,22146"
+        ]
+      },
+      {
+        "setCode": "CSVH6aC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["22158,22162,22166,22169"]
+      },
+      {
+        "setCode": "CSVH6eC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["22217..22219"]
+      },
+      {
+        "setCode": "CSVH6pC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["22342..22343,22345..22347"]
+      },
+      {
+        "setCode": "CSVL1C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["13952..13953,13962,13993..13994,14003,14042,14049,14054..14057,14059"]
+      },
+      {
+        "setCode": "CSVL2C",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["16022,16094,16097,16120,16127..16128,16131"]
+      },
+      {
+        "setCode": "CSVM1aC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["16943..16944,16946,16951,16954..16956,16958..16959,16962"]
+      },
+      {
+        "setCode": "CSVM1bC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": [
+          "16901,16904,16912,16914..16916,16918,16920..16921,16923..16924,16926..16927,16930"
+        ]
+      },
+      {
+        "setCode": "CSVM1cC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["16878,16881,16883,16886..16887,16890,16892..16895"]
+      },
+      {
+        "setCode": "CSVNC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["19201,19209,19221,19233"]
+      },
+      {
+        "setCode": "CSVSC",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": [
+          "16820..16821,16828,16833,16836,16845,16849,16851,16853,16855,16861,16863..16866,16868"
+        ]
+      },
+      {
+        "setCode": "MISSION04",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["15275"]
+      },
+      {
+        "setCode": "MISSION07",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["17367"]
+      },
+      {
+        "setCode": "MISSION10",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["21869"]
+      },
+      {
+        "setCode": "MISSION11",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["22363"]
+      },
+      {
+        "setCode": "MISSION8",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["19326"]
+      },
+      {
+        "setCode": "PROMO21",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["14076,14643,21498"]
+      },
+      {
+        "setCode": "PROMOENG",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["23320..23321,23325..23326,23330,23337..23338"]
+      },
+      {
+        "setCode": "PROMOGIFT01",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["17049,17051..17052"]
+      },
+      {
+        "setCode": "PROMOGIFT02",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["17369,17373,17377"]
+      },
+      {
+        "setCode": "PROMOGIFT03",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["19328,19330,19334..19335"]
+      },
+      {
+        "setCode": "PROMOGIFT04",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["20825,20828..20830,20833"]
+      },
+      {
+        "setCode": "PROMOGIFT05",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["21951,21953,21955..21956"]
+      },
+      {
+        "setCode": "PROMOGIFT06",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["22453..22454"]
+      },
+      {
+        "setCode": "PROMOSV02",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["13156..13159"]
+      },
+      {
+        "setCode": "PROMOSV03",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["13921"]
+      },
+      {
+        "setCode": "PROMOSVEVENT01",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["16990,16993"]
+      },
+      {
+        "setCode": "PROMOSVEVENT02",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["17302..17303,17305"]
+      },
+      {
+        "setCode": "PROMOSVEVENT03",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["19261,19264"]
+      },
+      {
+        "setCode": "PROMOSVEVENT04",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["20771,20774"]
+      },
+      {
+        "setCode": "PROMOSVEVENT05",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["21884..21886,21895..21897"]
+      },
+      {
+        "setCode": "PROMOSVEVENT06",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["22395"]
+      },
+      {
+        "setCode": "PROMOSVML02",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["15285,15295..15298"]
+      },
+      {
+        "setCode": "PROMOSVML03",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["15445,15455..15458"]
+      },
+      {
+        "setCode": "PROMOSVML04",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["16136,16146..16149"]
+      },
+      {
+        "setCode": "PROMO_26HL",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["21279"]
+      },
+      {
+        "setCode": "promosvPaldea",
+        "source": "wishlab-std-print-parity-m7152",
+        "printRanges": ["17271..17273"]
       }
     ],
     "note": "对齐简中现行标准环境（CSV10.5C+CSV10.6C，G/H/I/J），仅限已复核预组与准入练习印刷；不代表实体赛事资格。"

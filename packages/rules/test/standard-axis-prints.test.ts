@@ -41,8 +41,8 @@ test.each(batch)("$gid has unique standard faces with reviewed slots", ({ gid, m
     expect([face[1], face[3], face[6]]).toEqual([d.name, slots, mark]);
   }
 });
-test("historical Electric Generator retains its original qualification", () => {
-  expect(standard.playablePrintIds).not.toContain(13117);
+test("historical Electric Generator stays playable in both Standard and its original era", () => {
+  expect(standard.playablePrintIds).toContain(13117);
   expect(body.formats.find((f) => f.id === "era-csve1c2")!.playablePrintIds).toContain(13117);
 });
 const path = process.env.OPD_BATCH_SQLITE;

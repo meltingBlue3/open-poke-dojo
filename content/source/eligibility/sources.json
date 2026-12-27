@@ -73,5 +73,9 @@
   "wishlab-std-reprints-m7151": {
     "uri": "urn:opd:wishlab-sqlite:std-reprints-m7151",
     "revision": "7b4431e082f5a4df1bd85be608f0911d71f909b590d9f33ac41d2ec08a2a0b9f"
+  },
+  "wishlab-std-print-parity-m7152": {
+    "uri": "urn:opd:wishlab-sqlite:std-print-parity-m7152",
+    "revision": "5d8f431b811806e7deb3873bee522ba22bd2b7a0e4790a73dbb55a75fffca13a"
   }
 }
