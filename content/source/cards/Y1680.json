@@ -6,6 +6,27 @@
       "setCode": "CSV10.5C",
       "collectorNumber": "083/086",
       "text": "选择自己备战宝可梦身上附着的最多2个能量，转附于战斗宝可梦身上。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y1680",
+      "printId": 22620,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "165/086",
+      "text": "选择自己备战宝可梦身上附着的最多2个能量，转附于战斗宝可梦身上。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y1680",
+      "printId": 22628,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "173/086",
+      "text": "选择自己备战宝可梦身上附着的最多2个能量，转附于战斗宝可梦身上。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y1680",
+      "printId": 23328,
+      "setCode": "PROMOENG",
+      "collectorNumber": "363/SV-P",
+      "text": "选择自己备战宝可梦身上附着的最多2个能量，转附于战斗宝可梦身上。|在自己的回合只可以使用1张支援者卡。"
     }
   ],
   "revisions": [

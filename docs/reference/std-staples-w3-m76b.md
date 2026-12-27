@@ -6,7 +6,7 @@ last_reviewed: 2026-12-27
 
 # 标准高热度训练家与特殊能量：Wave 3 准入账本
 
-按 M7.6b 清单核对 32 张 G/H/I 印刷：新增 23 张训练家卡定义，暂缓 9 张（3 张特殊能量、6 张训练家）。此处的准入指卡定义和规则具备可验证实现，不直接改动共享赛制、资格或锁；合流后由总控统一执行。
+M7.6b 核对了 32 张 G/H/I 主印刷，新增 23 个训练家规则定义，暂缓 9 张（3 张特殊能量、6 张训练家）。下表记录主印刷的逐卡结论。
 
 ## 来源与校验
 
@@ -16,7 +16,15 @@ last_reviewed: 2026-12-27
 - 新增 23 张：`8e2aacea3631a202eb8349b535ed5510e08557c0407a762d9afd6ca6f071848a`
 - 测试独立首印投影（ID、GID、名称、商品、编号、逐字卡文）：`74a9ca74a1e36eee26df002f7966c7ea802dc334df90b496e5b64a776666c2b8`
 
-逐卡只写主印刷，重印不在本工作树追加。新增 ACE SPEC 仅高级香氛、奇迹耳机、寻宝装置；暂缓的遗赠能量源字段也为 ACE SPEC（`specialCard=9`、`rarityText=ACE`）。
+新增 ACE SPEC 仅高级香氛、奇迹耳机、寻宝装置。暂缓的遗赠能量源字段也为 ACE SPEC（`specialCard=9`、`rarityText=ACE`）。
+
+<a id="wave-3-finalize"></a>
+
+## Wave 3 合流核验
+
+`cn-multi-7.5-m7.6` 合并了 [M7.6a 的 142 个基础白板定义](std-vanilla-w3-m76a.md)和本批 23 个训练家定义。按[批量重印流程](../how-to/batch-card-pipeline.md)为其中 23 个定义追加 49 张唯一匹配的印刷（宝可梦 3 张、训练家 46 张），再次预演可追加 0 张。按上文七列口径，49 张重印的 SHA-256 为 `ff18cc86ef3b85f0ce0df46813c7e94c7e274a3e514f095230fa8d94e2df2816`。
+
+[标准 G/H/I 滚动练习赛制](../../content/source/formats/13-era-std-ghi-staples-practice.json)新增 165 张主印刷和 49 张重印，合计 214 张（G 84、H 100、I 30）。可玩印刷从 378 张增至 592 张，规则绑定从 161 个增至 326 个。[编制锁](../../content/source/authoring.lock.json)中其余 12 个赛制及 20 套预组记录逐项不变。
 
 ## 逐卡核验
 
