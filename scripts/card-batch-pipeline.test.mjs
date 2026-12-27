@@ -399,3 +399,29 @@ test.each([
   expect(get(txt.replace(selection, "1张基本火能量"))).toBeNull();
   expect(get(txt, "20+")).toBeNull();
 });
+test("reprints match any reviewed print in a single-revision shard when the newest print lacks a source field", async () => {
+  const rule = "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。";
+  seed([
+    record(92301, "Y999", "试龙ex", { collectionNumber: "001/100", ruleText: rule }),
+    record(92309, "Y999", "试龙ex", { collectionNumber: "009/100" }),
+    record(92302, "Y999", "试龙ex", { collectionNumber: "002/100", ruleText: rule }),
+    record(92303, "Y999", "试龙ex", { collectionNumber: "003/100", ruleText: rule, hp: 70 }),
+  ]);
+  const file = await shard(92301, "Y999", "试龙ex");
+  const data = read(file);
+  data.prints[0].text = rule;
+  data.prints.push({
+    gameplayId: "Y999",
+    printId: 92309,
+    setCode: "CSVM0",
+    collectorNumber: "009/100",
+  });
+  write(file, await formatted(file, data));
+  const before = readFileSync(file, "utf8");
+  const applied = run("reprints", "--apply");
+  expect(applied.new_prints).toBe(1);
+  expect(applied.sample).toEqual([92302]);
+  expect(applied.skipped_mismatch.map((x) => x.printId)).toEqual([92303]);
+  expect(read(file).prints.map((p) => p.printId)).toEqual([92301, 92309, 92302]);
+  expect(readFileSync(file, "utf8").split('"revisions":')[1]).toBe(before.split('"revisions":')[1]);
+});

@@ -65,12 +65,7 @@ async function appendBytes(file, append) {
     throw Error("Refusing non-print changes: " + file);
   return bytes;
 }
-function match(r, sh, byId) {
-  const def = sh.revisions[0].definition;
-  const err = sameDefinition(r, def);
-  if (err) return err;
-  if (sh.revisions.length !== 1) return "ambiguous_revision";
-  const old = sh.prints.reduce((a, b) => (a.printId > b.printId ? a : b));
+function matchPrint(r, def, old, byId) {
   const ref = byId.get(old.printId);
   if (!ref?.valid || signature(r) !== signature(ref)) return "source_gameplay_signature";
   if (
@@ -89,6 +84,22 @@ function match(r, sh, byId) {
       return "latest_slot_text";
   }
   return null;
+}
+function match(r, sh, byId) {
+  const def = sh.revisions[0].definition;
+  const err = sameDefinition(r, def);
+  if (err) return err;
+  if (sh.revisions.length !== 1) return "ambiguous_revision";
+  // Check all already-reviewed prints in this single-revision shard (newest first) so a newer
+  // print with an incomplete source field or minor wording refresh does not block exact reprints.
+  const refs = [...sh.prints].sort((a, b) => b.printId - a.printId);
+  let primaryError = null;
+  for (const old of refs) {
+    const reason = matchPrint(r, def, old, byId);
+    if (!reason) return null;
+    if (!primaryError) primaryError = reason;
+  }
+  return primaryError ?? "source_gameplay_signature";
 }
 function slotTexts(r, def) {
   return Object.fromEntries([
