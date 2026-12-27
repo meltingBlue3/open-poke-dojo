@@ -9,6 +9,13 @@ export function supportsAvailabilityEntry(node: EffectNode | undefined): boolean
       return node.count !== "all";
     case "inspect_hand":
       return node.destination === "discard" && node.max !== "all";
+    case "modifier":
+      return (
+        node.side === "self" &&
+        node.modifier.scope === "seat" &&
+        node.modifier.kind === "damage_out" &&
+        node.modifier.duration === "until_end_of_own_turn"
+      );
     case "switch_active":
     case "remove_field_card":
       return true;

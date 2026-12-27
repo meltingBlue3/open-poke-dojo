@@ -19,7 +19,10 @@ type Source =
 
 type Destination =
   | { to: "hand"; position?: number }
-  | { to: "deck"; position?: "top" | "bottom" | "shuffle" | "shuffle_then_top" | number }
+  | {
+      to: "deck";
+      position?: "top" | "bottom" | "shuffle" | "shuffle_bottom" | "shuffle_then_top" | number;
+    }
   | { to: "discard" | "lost_zone" }
   | { to: "prizes" }
   | { to: "prize"; slot: number }
@@ -142,6 +145,14 @@ function shuffle(tx: EngineTx, seat: SeatId) {
 function insertDeck(tx: EngineTx, move: CardMove & { to: "deck" }) {
   const { seat, cards, position, from } = move;
   const p = tx.s.players[seat];
+  if (position === "shuffle_bottom") {
+    if (from !== "deck" || (move.reveal && move.reveal !== "none"))
+      throw Error("invalid private shuffle");
+    if (cards.length < 2) return void p.deck.push(...cards);
+    for (const i of roll(tx, "shuffle-subset-" + seat, cards.length)) p.deck.push(cards[i]!);
+    p.deckEpoch++;
+    return emit(tx, { type: "deckSubsetShuffled", seat });
+  }
   if (position === "shuffle_then_top") shuffleDeck(tx, seat);
   if (position === "top" || position === "shuffle_then_top" || move.cause === "opening")
     p.deck.unshift(...cards);

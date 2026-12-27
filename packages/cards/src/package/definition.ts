@@ -8,6 +8,7 @@ import {
   type CardDefinition,
 } from "@open-poke-dojo/engine";
 import {
+  cardPredicate,
   identifier,
   name,
   count,
@@ -40,6 +41,7 @@ const base = {
         .strictObject({ when: z.enum(["other_special_energy", "stage2"]), units })
         .optional(),
       hostTrait: tag.optional(),
+      hostPredicate: cardPredicate.optional(),
       protectAbilities: flag,
       hpBonusAttribute: energy.optional(),
       damageOutAttribute: energy.optional(),
@@ -122,6 +124,10 @@ export const definition = z
     }),
   ])
   .refine((card) => !card.script || !card.energyProfile?.onHandAttach)
+  .refine(
+    (card) => !card.energyProfile?.hostPredicate || (card.category === "energy" && !card.basic),
+    "Host predicates require a special Energy",
+  )
   .refine(
     (card) =>
       !card.onActiveAttackDamage ||

@@ -8,13 +8,7 @@ import { definition, board, top, handRefs, evolvesFrom } from "../../state/queri
 import { ensureResolved } from "../../modifiers/rules.js";
 import type { Task } from "../../resolution/progress.js";
 import type { InPlayEntityRecord } from "../../state/model.js";
-import {
-  queryEffectiveAbilities,
-  live,
-  suppressed,
-  canAttachEnergy,
-  overflows,
-} from "../../modifiers/index.js";
+import * as modifiers from "../../modifiers/index.js";
 import { meetsDeckRequirements } from "../../legality/deck-requirements.js";
 import { newEntity, activate, clear } from "./position.js";
 import { type EngineTx, effectSeat, emit, pushFrame, ask } from "./core.js";
@@ -53,7 +47,7 @@ export function place(tx: EngineTx, seat: SeatId, bench: string[], active?: stri
   // Setup and moves from the deck, prizes or discard are not hand plays in M.
   if (s.window === "M" && !active) {
     for (const host of placed) {
-      const effects = queryEffectiveAbilities(s, host).flatMap((a): EffectNode[] => {
+      const effects = modifiers.queryEffectiveAbilities(s, host).flatMap((a): EffectNode[] => {
         if (a.activation?.trigger !== "hand_to_bench") return [];
         if (typeof a.quota !== "object") return a.activation.effect;
         const option = a.activation.effect[0];
@@ -107,18 +101,20 @@ export function evolve(
   s.stats.evolutions++;
   trigger(tx, e, card, "evolved", from, "immediate", retainedPoison);
   if (from === "hand") {
-    const effects = queryEffectiveAbilities(s, e).flatMap((a) =>
-      a.activation?.trigger === "hand_evolution" &&
-      meetsDeckRequirements(s, seat, a.activation.effect) &&
-      (p.deck.length ||
-        !a.activation.effect.some(
-          (n) =>
-            n.kind === "optional" &&
-            n.nodes.some((x) => x.kind === "search_deck" || x.kind === "attach_deck_energy"),
-        ))
-        ? a.activation.effect
-        : [],
-    );
+    const effects = modifiers
+      .queryEffectiveAbilities(s, e)
+      .flatMap((a) =>
+        a.activation?.trigger === "hand_evolution" &&
+        meetsDeckRequirements(s, seat, a.activation.effect) &&
+        (p.deck.length ||
+          !a.activation.effect.some(
+            (n) =>
+              n.kind === "optional" &&
+              n.nodes.some((x) => x.kind === "search_deck" || x.kind === "attach_deck_energy"),
+          ))
+          ? a.activation.effect
+          : [],
+      );
     if (effects.length) pushFrame(tx, effects, [card], "M");
   }
 }
@@ -205,13 +201,8 @@ export function retreat(tx: EngineTx, bench: number, indices: number[]) {
     p = s.players[seat],
     active = p.active!;
   const discard = indices.map((i) => active.attachments[i]!.card);
-  moveCards(tx, {
-    seat,
-    from: { attachments: active },
-    to: "discard",
-    cards: discard,
-    cause: "cost",
-  });
+  const from = { attachments: active };
+  moveCards(tx, { seat, from, to: "discard", cards: discard, cause: "cost" });
   clear(tx, active);
   p.retreated = true;
   p.active = p.bench[bench]!;
@@ -278,7 +269,7 @@ export function removeFieldCard(
     if (index < 0) throw Error("tool left play");
     detach(tx, entity, index, destination === "lost_zone");
   }
-  s.modifiers = s.modifiers.filter((m) => live(s, m));
+  s.modifiers = s.modifiers.filter((m) => modifiers.live(s, m));
 }
 
 export function capacity(tx: EngineTx) {
@@ -289,18 +280,20 @@ export function capacity(tx: EngineTx) {
     for (const e of board(p)) {
       for (let i = e.attachments.length - 1; i >= 0; i--) {
         const a = e.attachments[i]!;
-        if (
-          a.role === "special_energy" &&
-          !suppressed(s, e) &&
-          definition(s, a.card).energyProfile?.hostTrait &&
-          !canAttachEnergy(s, e, definition(s, a.card))
-        )
-          detach(tx, e, i);
+        if (a.role !== "special_energy" || modifiers.suppressed(s, e)) continue;
+        const def = definition(s, a.card);
+        if (def.category === "energy" && !modifiers.canAttachEnergy(s, e, def)) detach(tx, e, i);
+      }
+      const c = e.conditions;
+      for (const key of ["poison", "burn", "exclusive"] as const) {
+        const kind = key === "exclusive" ? c.exclusive?.kind : key;
+        if (c[key] && kind && modifiers.queryStaticConditionImmunity(s, e, kind, true))
+          c[key] = null;
       }
     }
   ensureResolved(s);
-  s.modifiers = s.modifiers.filter((m) => live(s, m));
-  s.pendingOverflows = overflows(s);
+  s.modifiers = s.modifiers.filter((m) => modifiers.live(s, m));
+  s.pendingOverflows = modifiers.overflows(s);
   const t = s.pendingOverflows[0];
   if (!t) {
     s.overflowFirst = null;

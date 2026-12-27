@@ -8,6 +8,11 @@ import { checkTarget } from "./protection.js";
 import { healthy } from "../../conditions/index.js";
 import { type EngineTx, emit } from "./core.js";
 
+export function countersOn(tx: EngineTx, seat: SeatId, e: InPlayEntityRecord, count: number) {
+  e.damageCounters += count;
+  emit(tx, { type: "damageCountersPlaced", seat, target: e.id, count });
+}
+
 export function newEntity(
   s: Position,
   card: CardInstanceId,

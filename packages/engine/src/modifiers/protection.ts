@@ -1,3 +1,5 @@
+import { collectActiveScripts } from "../behaviors/active.js";
+import { readView } from "../behaviors/view.js";
 import type { SeatId } from "../domain/content.js";
 import type { ConditionSpec } from "../conditions/index.js";
 import type { InPlayEntityRecord, Position } from "../state/model.js";
@@ -59,9 +61,10 @@ export function canAffectTarget(
   const controller = cause.controller ?? s.stack.at(-1)?.controller ?? s.current;
   switch (cause.source ?? effectSource(s, controller)) {
     case "attack":
-      return (
-        ownerOf(s, target) === controller ||
-        !(protectedTarget(s, target) || protection.preventAttackEffects)
+      if (ownerOf(s, target) === controller) return true;
+      if (protectedTarget(s, target) || protection.preventAttackEffects) return false;
+      return !collectActiveScripts(s, "onQueryAttackEffectProtection").some(({ source, script }) =>
+        script.onQueryAttackEffectProtection!(readView({ ...source, target })),
       );
     case "ability":
       return !protectsFromAbility(s, target, controller);

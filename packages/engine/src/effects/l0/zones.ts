@@ -241,16 +241,23 @@ export function selectBlindHandCard(tx: EngineTx, index: number, count: number) 
     return;
   }
   delete f.stepState;
-  inspectOpponentCards(tx, indices);
+  f.stepState = {
+    kind: "shuffle_opponent_hand_cards",
+    inspectedCards: blindHandCards(tx, indices),
+  };
 }
-
-function inspectOpponentCards(tx: EngineTx, indices: number[]) {
+export function discardBlindHandCard(tx: EngineTx, index: number) {
+  discard(tx, blindHandCards(tx, [index]), false, false, other(effectSeat(tx)));
+  return 1;
+}
+function blindHandCards(tx: EngineTx, indices: number[]) {
   const s = tx.s,
     hand = s.players[other(effectSeat(tx))].hand;
   // A face-down position must not identify a known card just put into the hand.
+  if (indices.some((i) => !Number.isSafeInteger(i) || i < 0 || i >= hand.length))
+    throw Error("invalid hand index");
   const positions = roll(tx, "blind-hand-choice", hand.length);
-  const cards = indices.map((i) => hand[positions[i]!]!);
-  s.stack.at(-1)!.stepState = { kind: "shuffle_opponent_hand_cards", inspectedCards: cards };
+  return indices.map((i) => hand[positions[i]!]!);
 }
 export function shuffleInspectedCards(tx: EngineTx) {
   const s = tx.s,

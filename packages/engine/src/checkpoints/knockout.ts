@@ -12,10 +12,12 @@ export function hasKnockouts(s: Position) {
   return seats.some((seat) => board(s.players[seat]).some((e) => knockedOut(s, e)));
 }
 
-export function collectKnockouts(tx: EngineTx) {
+export function prepareKnockouts(tx: EngineTx) {
   flowOps.setWindow(tx, "K");
   if (boardOps.capacity(tx)) return false;
-  if (tx.s.checkpointOrigin === "attack" && flowOps.survive(tx)) return false;
+  return tx.s.checkpointOrigin !== "attack" || !flowOps.survive(tx);
+}
+export function collectKnockouts(tx: EngineTx) {
   for (const seat of seats) {
     const e = tx.s.players[seat].active;
     if (e && knockedOut(tx.s, e)) combatOps.knockout(tx, seat);
@@ -24,7 +26,6 @@ export function collectKnockouts(tx: EngineTx) {
       if (knockedOut(tx.s, bench[i]!)) combatOps.knockout(tx, seat, i);
   }
   prizeOps.capPrizes(tx);
-  return true;
 }
 
 export function settleBoard(tx: EngineTx): "continue" | void {

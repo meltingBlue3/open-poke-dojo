@@ -75,9 +75,10 @@ function matchesLeaf(
 export function matchesEnergyHost(
   def: CardDefinition,
   rule: { hostTrait?: RuleTag; hostPredicate?: CardPredicate },
+  host?: { damageCounters: number },
 ) {
   return (
     (!rule.hostTrait || !!def.ruleTags?.includes(rule.hostTrait)) &&
-    (!rule.hostPredicate || matchesCardPredicate(def, rule.hostPredicate))
+    (!rule.hostPredicate || matchesCardPredicate(def, rule.hostPredicate, host))
   );
 }

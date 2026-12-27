@@ -168,7 +168,7 @@ it("Town Store offers a private search to either player, limited per player turn
     { tape: [order(46), order(46)] },
   );
 });
-it("RFC Night Academy: a private hand-to-top move fails reference-epoch invariant I11", () => {
+it("a private hand-to-top move rotates the hand ref and leaves only internal I11 evidence", () => {
   const id = "w3-probe.night";
   const t: CardDefinition = {
     ...identity("Night probe"),
@@ -177,8 +177,18 @@ it("RFC Night Academy: a private hand-to-top move fails reference-epoch invarian
     requires: "none",
     effect: [{ kind: "behavior", id }],
   };
-  expect(() =>
-    testGame([dummy, t, G], [playStadium(t), useStadium, handSelect(G)], {
+  let epoch = 0;
+  const g = testGame(
+    [dummy, t, G],
+    [
+      playStadium(t),
+      useStadium,
+      check((s) => {
+        epoch = s.players.A.epoch;
+      }),
+      handSelect(G),
+    ],
+    {
       scripts: [
         {
           id,
@@ -199,8 +209,15 @@ it("RFC Night Academy: a private hand-to-top move fails reference-epoch invarian
             ),
         },
       ],
-    }),
-  ).toThrow(/I11/);
+    },
+  );
+  expect(g.s.players.A.epoch).toBe(epoch + 1);
+  expect(g.s.players.A.deck[0]).toBe("A:2");
+  expect(g.s.events).toContainEqual({ type: "handCardTop", seat: "A" });
+  for (const role of observers) {
+    const view = readMatch(g.s, role, g.scripts);
+    expect(JSON.stringify(view)).not.toMatch(/handCardTop|A:2|handCardBottom/);
+  }
 });
 it("Surfer switches even if already holding five; fills otherwise without a bench", () => {
   const t = source("Y1485"),

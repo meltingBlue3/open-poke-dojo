@@ -25,6 +25,26 @@ import "./dsl-m52c2-cases.js";
 // Also yield between the imported synchronous matrices so Vitest can acknowledge worker updates.
 afterEach(() => setTimeout(0));
 
+const boost: Extract<EffectNode, { kind: "modifier" }> = {
+  kind: "modifier",
+  side: "self",
+  modifier: {
+    kind: "damage_out",
+    scope: "seat",
+    duration: "until_end_of_own_turn",
+    value: 40,
+    filter: {
+      opponentActiveOnly: true,
+      defender: {
+        kind: "any",
+        predicates: [
+          { kind: "hasTrait", value: "ex" },
+          { kind: "hasTrait", value: "V" },
+        ],
+      },
+    },
+  },
+};
 const combos: EffectNode[] = [
   { kind: "attach_deck_energy", max: 2, anyEnergy: true, sameHost: true },
   {
@@ -135,7 +155,24 @@ const combos: EffectNode[] = [
     ],
   },
   { kind: "attach_deck_energy", max: 3, anyEnergy: true, sameHost: true },
+  boost,
+  {
+    kind: "choose",
+    onlyAvailable: true,
+    branches: [[{ kind: "switch_active", side: "self", target: "active" }], [boost]],
+  },
 ];
+test("defender predicates require an outgoing damage modifier", () => {
+  expect(
+    effectNode.safeParse({ ...boost, modifier: { ...boost.modifier, kind: "damage_in" } }).success,
+  ).toBe(false);
+  expect(
+    effectNode.safeParse({
+      ...boost,
+      modifier: { ...boost.modifier, filter: { defender: { kind: "hasTrait", value: "unknown" } } },
+    }).success,
+  ).toBe(false);
+});
 test.each(
   combos.map((node, i) => ({
     node,

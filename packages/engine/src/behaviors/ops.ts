@@ -13,14 +13,14 @@ export type ZoneMove = {
   cards: readonly CardInstanceId[];
   reveal?: "owner" | "actor" | "public" | "none";
 } & (
-  | { from: "hand"; to: "deck"; position: "top" | "bottom" | "shuffle" | number }
-  | { from: "hand"; to: "discard" | "lost_zone"; cost?: boolean }
-  | { from: "deck" | "discard" | "lost_zone"; to: "hand" | "discard" | "lost_zone" }
   | {
-      from: "deck" | "discard" | "lost_zone";
+      from: "hand" | "deck" | "discard" | "lost_zone";
       to: "deck";
       position: "top" | "bottom" | "shuffle" | number;
     }
+  | { from: "hand"; to: "discard" | "lost_zone"; cost?: boolean }
+  | { from: "deck"; to: "deck"; position: "shuffle_bottom"; reveal?: "none" }
+  | { from: "deck" | "discard" | "lost_zone"; to: "hand" | "discard" | "lost_zone" }
   | { from: "deck" | "hand" | "discard"; to: "prize"; slot: number }
   | { from: { prize: number }; to: "hand" | "discard" | "lost_zone" }
 );
@@ -29,6 +29,7 @@ export type ModifierEffect = Omit<Extract<EffectNode, { kind: "modifier" }>, "ki
 /** Only validated effect operations. No transaction, journal, raw entity or mutable frame. */
 export interface RuleOps {
   readonly zones: {
+    discardBlindHandCard(index: number): number;
     revealPrize(slot: number): CardInstanceId;
     holdPrizes(restore: boolean): void;
     move(spec: ZoneMove): number;

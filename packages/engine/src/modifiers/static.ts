@@ -1,22 +1,10 @@
-import {
-  other,
-  seats,
-  type SeatId,
-  type AttackSlotDefinition,
-  type AbilitySlotDefinition,
-} from "../domain/content.js";
+import * as content from "../domain/content.js";
 import type { EnergyAttributeCode as Energy } from "../domain/identity.js";
 import type { ConditionSpec } from "../conditions/index.js";
 import { matchesCardPredicate, type CardPredicate } from "../domain/predicate.js";
 import type { Position as S, InPlayEntityRecord as E } from "../state/model.js";
 import { board, definition, pokemon, remainingPrizes } from "../state/board.js";
-import {
-  effectiveTools,
-  ownerOf,
-  protectsFromAbility,
-  suppressed,
-  queryEffectiveEnergyUnits,
-} from "./active.js";
+import * as active from "./active.js";
 import { queryEffectiveAbilities } from "./abilities.js";
 
 type HostTarget = { scope: "self" | "own_board" | "both_boards"; target?: CardPredicate };
@@ -71,14 +59,18 @@ export type StaticModifierSpec =
       requiresOwnBoardMatch?: CardPredicate;
     }
   | { kind: "tool_limit"; limit: number; scope: "self" | "own_board"; target?: CardPredicate }
-  | (HostTarget & { kind: "immune_conditions"; conditions: ConditionSpec["kind"][] });
+  | (HostTarget & {
+      kind: "immune_conditions";
+      conditions: ConditionSpec["kind"][];
+      cureExisting?: true;
+    });
 
 type Kind = StaticModifierSpec["kind"];
 type Spec<K extends Kind> = Extract<StaticModifierSpec, { kind: K }>;
-type Source = { seat: SeatId; host?: E; id: string; ability?: true };
+type Source = { seat: content.SeatId; host?: E; id: string; ability?: true };
 type Entry<K extends Kind> = { source: Source; spec: Spec<K> };
 
-function hasAbilityModifier(a: AbilitySlotDefinition | undefined, kind: Kind) {
+function hasAbilityModifier(a: content.AbilitySlotDefinition | undefined, kind: Kind) {
   return !!a?.staticModifiers?.some((spec) => spec.kind === kind);
 }
 function collect<K extends Kind>(s: S, kind: K): Entry<K>[] {
@@ -87,11 +79,11 @@ function collect<K extends Kind>(s: S, kind: K): Entry<K>[] {
     for (const spec of specs ?? [])
       if (spec.kind === kind) entries.push({ source, spec: spec as Spec<K> });
   };
-  for (const seat of seats) {
+  for (const seat of content.seats) {
     for (const host of board(s.players[seat])) {
       const d = pokemon(s, host);
       add({ seat, host, id: d.gameplayId }, d.staticModifiers);
-      const tools = effectiveTools(s, host);
+      const tools = active.effectiveTools(s, host);
       const hasSource =
         d.abilities.some((a) => hasAbilityModifier(a, kind)) ||
         tools.some((a) => hasAbilityModifier(definition(s, a.card).grant, kind));
@@ -104,7 +96,7 @@ function collect<K extends Kind>(s: S, kind: K): Entry<K>[] {
         const tool = definition(s, a.card);
         add({ seat, host, id: tool.gameplayId }, tool.staticModifiers);
       }
-      if (host.attachments.some((a) => a.role === "special_energy") && !suppressed(s, host))
+      if (host.attachments.some((a) => a.role === "special_energy") && !active.suppressed(s, host))
         for (const a of host.attachments) {
           if (a.role !== "special_energy") continue;
           const energy = definition(s, a.card);
@@ -119,7 +111,12 @@ function collect<K extends Kind>(s: S, kind: K): Entry<K>[] {
   return entries;
 }
 
-function inScope(scope: StaticModifierSpec["scope"], source: Source, seat: SeatId, target?: E) {
+function inScope(
+  scope: StaticModifierSpec["scope"],
+  source: Source,
+  seat: content.SeatId,
+  target?: E,
+) {
   switch (scope) {
     case "self":
       return !!target && source.host?.id === target.id;
@@ -135,7 +132,7 @@ function matches(s: S, e: E, pred?: CardPredicate) {
   return pred === undefined || matchesCardPredicate(pokemon(s, e), pred, e);
 }
 function applicable<K extends Kind>(s: S, e: E, kind: K) {
-  const seat = ownerOf(s, e);
+  const seat = active.ownerOf(s, e);
   return collect(s, kind).filter(
     ({ source, spec }) =>
       inScope(spec.scope, source, seat, e) &&
@@ -158,9 +155,9 @@ function total<T extends Spec<NumericKind>>(
   }, 0);
 }
 export function queryStaticDamageOut(s: S, user: E, target: E): number {
-  const seat = ownerOf(s, user),
-    rival = s.players[other(seat)].active;
-  if (ownerOf(s, target) === seat) return 0;
+  const seat = active.ownerOf(s, user),
+    rival = s.players[content.other(seat)].active;
+  if (active.ownerOf(s, target) === seat) return 0;
   return total(
     applicable(s, user, "damage_out").filter(
       ({ spec }) =>
@@ -172,7 +169,7 @@ export function queryStaticDamageOut(s: S, user: E, target: E): number {
   );
 }
 export function queryStaticDamageIn(s: S, user: E, target: E): number {
-  const opponent = ownerOf(s, user) !== ownerOf(s, target);
+  const opponent = active.ownerOf(s, user) !== active.ownerOf(s, target);
   const entries = applicable(s, target, "damage_in").filter(
     ({ spec }) =>
       (!spec.opponentAttackOnly || opponent) &&
@@ -188,8 +185,9 @@ export function queryStaticMaxHPDelta(s: S, target: E): number {
       spec.delta *
       (spec.perAttachedEnergy === undefined
         ? 1
-        : queryEffectiveEnergyUnits(s, target).filter((u) => u.includes(spec.perAttachedEnergy!))
-            .length),
+        : active
+            .queryEffectiveEnergyUnits(s, target)
+            .filter((u) => u.includes(spec.perAttachedEnergy!)).length),
   );
 }
 export function queryStaticRetreat(s: S, target: E): { free: boolean; delta: number } {
@@ -198,8 +196,8 @@ export function queryStaticRetreat(s: S, target: E): { free: boolean; delta: num
     delta: total(applicable(s, target, "retreat_delta"), (spec) => spec.delta),
   };
 }
-function colorless(s: S, seat: SeatId, spec: Spec<"reduce_colorless_cost">) {
-  const p = s.players[other(seat)];
+function colorless(s: S, seat: content.SeatId, spec: Spec<"reduce_colorless_cost">) {
+  const p = s.players[content.other(seat)];
   if (spec.by === "const") return spec.amount ?? 0;
   const count =
     spec.by === "opponent_taken_prizes"
@@ -210,9 +208,9 @@ function colorless(s: S, seat: SeatId, spec: Spec<"reduce_colorless_cost">) {
 export function queryStaticAttackCost(
   s: S,
   user: E,
-  move: AttackSlotDefinition,
+  move: content.AttackSlotDefinition,
 ): { waived: boolean; colorlessReduction: number } {
-  const seat = ownerOf(s, user);
+  const seat = active.ownerOf(s, user);
   const moveMatches = (spec: { attackId?: string }) =>
     spec.attackId === undefined || spec.attackId === move.id;
   const waived = applicable(s, user, "waive_attack_cost").some(
@@ -236,15 +234,15 @@ export function queryStaticWeakness(
   const allowed = ({ source, spec }: Entry<"remove_weakness"> | Entry<"override_weakness">) =>
     !source.ability ||
     !spec.blockedByAbilityProtection ||
-    !protectsFromAbility(s, target, source.seat);
+    !active.protectsFromAbility(s, target, source.seat);
   if (applicable(s, target, "remove_weakness").some(allowed)) return { matched: true, value: null };
   const overrides = applicable(s, target, "override_weakness").filter(allowed);
-  const chosen = overrides.find((x) => x.source.seat !== ownerOf(s, target)) ?? overrides[0];
+  const chosen = overrides.find((x) => x.source.seat !== active.ownerOf(s, target)) ?? overrides[0];
   return chosen
     ? { matched: true, value: { attribute: chosen.spec.attribute, factor: chosen.spec.factor } }
     : { matched: false };
 }
-export function queryStaticBenchLimits(s: S, seat: SeatId): number[] {
+export function queryStaticBenchLimits(s: S, seat: content.SeatId): number[] {
   return collect(s, "bench_limit")
     .filter(
       ({ source, spec }) =>
@@ -258,9 +256,10 @@ export function queryStaticConditionImmunity(
   s: S,
   target: E,
   kind: ConditionSpec["kind"],
+  existing = false,
 ): boolean {
-  return applicable(s, target, "immune_conditions").some(({ spec }) =>
-    spec.conditions.includes(kind),
+  return applicable(s, target, "immune_conditions").some(
+    ({ spec }) => (!existing || spec.cureExisting) && spec.conditions.includes(kind),
   );
 }
 export function queryStaticToolLimits(s: S, target: E): number[] {

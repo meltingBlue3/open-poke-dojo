@@ -40,7 +40,8 @@ export type RuleEvent =
   | Seated<"prizeFaceUp" | "prizeDiscarded", { slot: number; card: CardInstanceId }>
   | Seated<"prizeSwap", { i: number; j: number }>
   | Seated<"prizeDeckTopSwapped", { slot: number; old: CardInstanceId; incoming: CardInstanceId }>
-  | Seated<"handCardBottom" | "deckTopReordered">
+  | Seated<"handCardTop" | "handCardInserted" | "handCardBottom">
+  | Seated<"deckTopReordered" | "deckSubsetShuffled">
   | Seated<
       "prizesShuffled",
       {
@@ -66,14 +67,9 @@ export type RuleEvent =
   | Seated<"prizeCapped", { knockoutId: number }>
   | Seated<
       "trainerUsed" | "cardsDiscarded" | "cardsRevealed" | "cardsLost",
-      {
-        fromHand?: boolean;
-
-        cards: CardInstanceId[];
-      }
+      CardList & { fromHand?: boolean }
     >
-  | Seated<"handCardsBenched", CardList>
-  | Seated<"handCardsReturned", CardList>
+  | Seated<"handCardsBenched" | "handCardsReturned", CardList>
   | Seated<"deckShuffled" | "switched" | "handDeckTopSwapped">
   | Seated<"effectBlocked" | "damageCountersPlaced", CounterTarget>
   | Seated<"damageCountersMoved", CounterTarget & { source: InPlayEntityId }>
@@ -100,6 +96,7 @@ export type RuleEvent =
         card: CardInstanceId;
         knockoutId: number;
         byAttackDamage?: true;
+        usedEffects?: string[];
       }
     >
   | { type: "order"; first: SeatId }

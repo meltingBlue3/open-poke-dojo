@@ -1,60 +1,49 @@
-import {
-  type EngineTx,
-  attachmentOps,
-  boardOps,
-  prizeOps,
-  combatOps,
-  flowOps,
-  zonesOps,
-} from "../effects/operations.js";
+import * as operations from "../effects/operations.js";
 import { clone } from "../state/model.js";
-import { board } from "../state/board.js";
+import { board, definition } from "../state/board.js";
 import type { CardAction } from "../domain/card-action.js";
 import type { SeatId } from "../domain/content.js";
-import { effectSeat, emit } from "../effects/l0/core.js";
+import { type EngineTx, effectSeat, emit } from "../effects/l0/core.js";
 import { checkTarget } from "../effects/l0/protection.js";
-import { definition } from "../state/board.js";
 import { canAttachEnergy, handAttachmentCost } from "../modifiers/active.js";
 import type { EntityTarget, RuleOps, ZoneMove } from "./ops.js";
 import { sourceForAction } from "./actions.js";
 import { readView } from "./view.js";
 
+const { attachmentOps, boardOps, prizeOps, combatOps, flowOps, zonesOps } = operations;
 function amount(count: number) {
   if (!Number.isSafeInteger(count) || count < 0) throw Error("invalid operation count");
   return count;
 }
 function move(tx: EngineTx, spec: ZoneMove) {
   const { from, seat, to, cards, reveal } = spec;
-  const position = "position" in spec ? spec.position : undefined;
-  if (typeof from === "object" && !("prize" in from)) throw Error("invalid zone");
-  const move = { from, seat, cards: [...cards], ...(reveal ? { reveal } : {}) };
+  if (
+    (typeof from === "object" && !("prize" in from)) ||
+    !["deck", "prize", "hand", "discard", "lost_zone"].includes(to)
+  )
+    throw Error("invalid zone");
   if (typeof from === "object" && to === "discard")
     emit(tx, { type: "prizeDiscarded", seat, slot: from.prize, card: cards[0]! });
-  if (to === "deck")
-    zonesOps.moveCards(tx, { ...move, to, ...(position !== undefined ? { position } : {}) });
+  const move = { from, seat, cards: [...cards], ...(reveal ? { reveal } : {}) };
+  if (to === "deck") zonesOps.moveCards(tx, { ...move, to, position: spec.position });
   else if (to === "prize") zonesOps.moveCards(tx, { ...move, to, slot: spec.slot });
-  else if (to === "hand" || to === "discard" || to === "lost_zone")
-    zonesOps.moveCards(tx, {
-      ...move,
-      to,
-      ...("cost" in spec && spec.cost ? { cause: "cost" as const } : {}),
-    });
-  else throw Error("invalid zone");
-  recordMove(tx, spec);
-  return cards.length;
-}
-function recordMove(tx: EngineTx, spec: ZoneMove) {
-  const { from, seat, to, cards, reveal } = spec;
-  const position = "position" in spec ? spec.position : undefined;
-  if (from === "hand" && to === "deck" && cards.length && reveal === "public")
-    emit(tx, { type: "handCardsReturned", seat, cards: [...cards] });
-  else if (from === "hand" && cards.length && to === "deck" && position === "bottom")
-    emit(tx, { type: "handCardBottom", seat });
+  else if ("cost" in spec && spec.cost) zonesOps.moveCards(tx, { ...move, to, cause: "cost" });
+  else zonesOps.moveCards(tx, { ...move, to });
+  if (to !== "deck") return cards.length;
+  const { position } = spec;
+  if (from === "hand" && cards.length && position !== "shuffle") {
+    if (reveal === "public") emit(tx, { type: "handCardsReturned", seat, cards: [...cards] });
+    else if (position === "bottom") emit(tx, { type: "handCardBottom", seat });
+    else if (position === "top") emit(tx, { type: "handCardTop", seat });
+    else emit(tx, { type: "handCardInserted", seat });
+  }
   if (from === "deck" && position === "top") emit(tx, { type: "deckTopReordered", seat });
+  return cards.length;
 }
 type Current = () => EngineTx;
 function zoneCommands(use: Current): RuleOps["zones"] {
   return {
+    discardBlindHandCard: (index) => zonesOps.discardBlindHandCard(use(), index),
     revealPrize: (slot) => prizeOps.flipPrize(use(), slot, true),
     holdPrizes: (restore) => zonesOps.holdPrizes(use(), restore),
     move: (spec) => move(use(), spec),
@@ -111,26 +100,18 @@ function boardCommands(use: Current): RuleOps["board"] {
       return combatOps.heal(use(), count, host(target));
     },
     detach(target, card, dest) {
-      const e = host(target);
-      return attachmentOps.detachForEffect(
-        use(),
-        e,
-        e.attachments.findIndex((a) => a.card === card),
-        dest === "lost_zone",
-      );
+      const e = host(target),
+        index = e.attachments.findIndex((a) => a.card === card);
+      return attachmentOps.detachForEffect(use(), e, index, dest === "lost_zone");
     },
     attach(target, card, from) {
       const tx = use(),
-        e = host(target);
+        e = host(target),
+        d = definition(tx.s, card);
       if (
         target.seat !== effectSeat(tx) ||
-        (from === "hand" && handAttachmentCost(tx.s, e, definition(tx.s, card)) > 0) ||
-        !canAttachEnergy(
-          tx.s,
-          e,
-          definition(tx.s, card),
-          typeof from === "object" ? "discard" : from,
-        ) ||
+        (from === "hand" && handAttachmentCost(tx.s, e, d) > 0) ||
+        !canAttachEnergy(tx.s, e, d, typeof from === "object" ? "discard" : from) ||
         checkTarget(tx, e)
       )
         return 0;
@@ -184,14 +165,8 @@ export function withRuleOps<T>(
     pushSubFrame(nodes, target, remaining) {
       const frame = use().s.stack.at(-1)!;
       const rest = remaining ?? frame.remainingIterationTargets;
-      flowOps.pushFrame(
-        tx,
-        nodes,
-        [...frame.sourceCards],
-        "parent",
-        target ?? frame.iterationTarget,
-        rest && [...rest],
-      );
+      const host = target ?? frame.iterationTarget;
+      flowOps.pushFrame(tx, nodes, [...frame.sourceCards], "parent", host, rest && [...rest]);
     },
   };
   const ops = Object.freeze({
@@ -219,14 +194,8 @@ export function executeScriptMainAction(
   const entry = sourceForAction(tx.s, seat, action);
   if (!entry) return false;
   const { script, source } = entry;
-  if (source.host && source.ability)
-    flowOps.recordAbilityUse(
-      tx,
-      source.host,
-      source.ability,
-      source.card,
-      source.ability.attachment,
-    );
+  const { host, ability, card } = source;
+  if (host && ability) flowOps.recordAbilityUse(tx, host, ability, card, ability.attachment);
   if (script.executeMainAction) {
     const v = readView({ source, action });
     return withRuleOps(tx, (ops, duringHook) =>

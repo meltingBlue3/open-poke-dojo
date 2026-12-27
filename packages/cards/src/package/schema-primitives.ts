@@ -34,26 +34,6 @@ export const flag = z.boolean().optional();
 export const side = z.enum(EFFECT_SIDES);
 export const drawSide = z.enum(DRAW_SIDES).optional();
 export const tag = z.enum(RULE_TAGS);
-export const modifier = z.strictObject({
-  kind: z.enum(MODIFIER_KINDS).exclude(["delayed_knockout"]),
-  scope: z.enum(MODIFIER_SCOPES),
-  duration: z.enum(MODIFIER_DURATIONS),
-  value: z.number().int().safe(),
-  nextTurnOf: z.enum(seats).optional(),
-  filter: z
-    .strictObject({
-      basic: flag,
-      ruleBox: flag,
-      requireTrait: tag.optional(),
-      opponentActiveOnly: flag,
-      excludeTrait: tag.optional(),
-      excludeSlotId: identifier.optional(),
-      attackSlotId: identifier.optional(),
-      pokemonType: energy.optional(),
-      sourceSlotId: identifier.optional(),
-    })
-    .optional(),
-});
 export const condition = z.strictObject({
   kind: z.enum(CONDITION_KINDS),
   counters: count.optional(),
@@ -87,6 +67,27 @@ const predicates = z.discriminatedUnion("kind", [
 ]);
 export const cardPredicate: z.ZodType<CardPredicate> = boundedTree(predicateNode, 8, 1024);
 
+export const modifier = z.strictObject({
+  kind: z.enum(MODIFIER_KINDS).exclude(["delayed_knockout"]),
+  scope: z.enum(MODIFIER_SCOPES),
+  duration: z.enum(MODIFIER_DURATIONS),
+  value: z.number().int().safe(),
+  nextTurnOf: z.enum(seats).optional(),
+  filter: z
+    .strictObject({
+      basic: flag,
+      ruleBox: flag,
+      requireTrait: tag.optional(),
+      opponentActiveOnly: flag,
+      defender: cardPredicate.optional(),
+      excludeTrait: tag.optional(),
+      excludeSlotId: identifier.optional(),
+      attackSlotId: identifier.optional(),
+      pokemonType: energy.optional(),
+      sourceSlotId: identifier.optional(),
+    })
+    .optional(),
+});
 const boardConditionNode = z.strictObject({
   kind: z.literal("board_matches"),
   side,
@@ -228,6 +229,7 @@ const modifiers = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("tool_limit"), scope: own, limit: natural.max(60), target }),
   z.strictObject({
     kind: z.literal("immune_conditions"),
+    cureExisting: z.literal(true).optional(),
     scope: either,
     conditions: z
       .enum(CONDITION_KINDS)

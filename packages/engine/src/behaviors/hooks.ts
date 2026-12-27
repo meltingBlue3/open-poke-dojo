@@ -1,11 +1,6 @@
 import type { CardAction } from "../domain/card-action.js";
-import type {
-  RuleTag,
-  AbilitySlotDefinition,
-  AttackSlotDefinition,
-  CardDefinition,
-  SeatId,
-} from "../domain/content.js";
+import type * as Content from "../domain/content.js";
+import type { SeatId } from "../domain/content.js";
 import type { CardInstanceId, EnergyAttributeCode } from "../domain/identity.js";
 import type { Action, Position, InPlayEntityRecord as Host } from "../state/model.js";
 import type { EffectNode } from "../resolution/frame.js";
@@ -18,9 +13,9 @@ export interface ScriptSource {
   card: CardInstanceId;
   zone: "board" | "attachment" | "stadium" | "attack" | PassiveZone;
   host?: Host;
-  ability?: AbilitySlotDefinition & { attachment?: number };
+  ability?: Content.AbilitySlotDefinition & { attachment?: number };
 }
-export type AttackContext = { user: Host; defender: Host; move: AttackSlotDefinition };
+export type AttackContext = { user: Host; defender: Host; move: Content.AttackSlotDefinition };
 export type DamageWindow = "D1" | "D2" | "D3" | "D4" | "D5" | "D6";
 export type DamageAdjustment = { delta?: number; prevent?: boolean };
 export type CheckupChange = {
@@ -30,74 +25,66 @@ export type CheckupChange = {
   opponentCounters?: number;
   counters?: number;
 };
-export type Reaction = { kind: "switch_host" } | { kind: "effects"; nodes: EffectNode[] };
+export type Reaction =
+  | { kind: "host_counters"; count: number; source: "trainer" | "ability" }
+  | { kind: "switch_host" }
+  | { kind: "effects"; nodes: EffectNode[] };
 export interface MainActionQuery extends ScriptSource {
   handPlayLocked: boolean;
   remainingHP: (entity: Host) => number;
   action: (targets?: readonly number[]) => CardAction;
 }
+type Query<Context, Result> = (ctx: ScriptSource & Context) => Result;
+type TargetQuery<T> = Query<{ target: Host }, T>;
+type TriggerHook<T> = Query<T & { trigger: Trigger }, Reaction | undefined>;
+type CostQuery = Pick<AttackContext, "user" | "move"> & { cost: readonly EnergyAttributeCode[] };
+type SuppressionTarget = { target: Host; targetSeat: SeatId; slot: Content.AbilitySlotDefinition };
+type LockQuery = { actor: SeatId; action: "item" | "tool" | "stadium" | "supporter" | "basic" };
+type KnockoutQuery<T> = (
+  ctx: ScriptSource & { target: Host; byAttackDamage: boolean; victim: SeatId },
+) => T | undefined;
 export interface CardHooks {
   readonly legalMainActions?: (
     ctx: MainActionQuery,
   ) => readonly Extract<Action, { kind: "card_action" | "attach_batch" }>[];
-  readonly forTag?: RuleTag;
+  readonly forTag?: Content.RuleTag;
   readonly passiveZones?: readonly PassiveZone[];
   readonly conflictsWith?: readonly string[];
-  readonly onQuerySuppression?: (
-    ctx: ScriptSource & { target: Host; targetSeat: SeatId; slot: AbilitySlotDefinition },
-  ) => boolean;
-  readonly onQueryMaxHp?: (ctx: ScriptSource & { target: Host }) => number;
-  readonly onQueryRetreatCost?: (ctx: ScriptSource & { target: Host }) => number;
-  readonly onQueryAttackCost?: (
-    ctx: ScriptSource & {
-      user: Host;
-      move: AttackSlotDefinition;
-      cost: readonly EnergyAttributeCode[];
-    },
-  ) => EnergyAttributeCode[] | undefined;
-  readonly onQueryWeakness?: (
-    ctx: ScriptSource & { target: Host },
-  ) => { attribute: EnergyAttributeCode; factor: number } | null | undefined;
-  readonly onQueryDamage?: (
-    ctx: ScriptSource & AttackContext & { step: DamageWindow; amount: number },
-  ) => DamageAdjustment | undefined;
-  readonly onQueryExtraPrizes?: (ctx: ScriptSource & AttackContext) => number;
+  readonly onQuerySuppression?: Query<SuppressionTarget, boolean>;
+  readonly onQueryMaxHp?: TargetQuery<number>;
+  readonly onQueryRetreatCost?: TargetQuery<number>;
+  readonly onQueryAttackCost?: Query<CostQuery, EnergyAttributeCode[] | undefined>;
+  readonly onQueryWeakness?: TargetQuery<
+    { attribute: EnergyAttributeCode; factor: number } | null | undefined
+  >;
+  readonly onQueryDamage?: Query<
+    AttackContext & { step: DamageWindow; amount: number },
+    DamageAdjustment | undefined
+  >;
+  readonly onQueryExtraPrizes?: Query<AttackContext, number>;
   readonly onQueryProvidedEnergy?: (ctx: ScriptSource) => EnergyAttributeCode[][] | undefined;
-  readonly onQueryHandCost?: (s: Readonly<Position>, host: Host, def: CardDefinition) => number;
-  readonly onQueryActionLock?: (
-    ctx: ScriptSource & {
-      actor: SeatId;
-      action: "item" | "tool" | "stadium" | "supporter" | "basic";
-    },
-  ) => boolean;
-  readonly preservesPoison?: (ctx: ScriptSource & { target: Host }) => boolean;
-  readonly wouldMoveZone?: (ctx: {
-    s: Readonly<Position>;
-    card: CardInstanceId;
-    host?: Host;
-    knockout: boolean;
-  }) => "discard" | "lost_zone" | "hand" | undefined;
+  readonly onQueryHandCost?: (
+    s: Readonly<Position>,
+    host: Host,
+    def: Content.CardDefinition,
+  ) => number;
+  readonly onQueryActionLock?: Query<LockQuery, boolean>;
+  readonly onQueryAttackEffectProtection?: TargetQuery<boolean>;
+  readonly preservesPoison?: TargetQuery<boolean>;
+  readonly wouldMoveZone?: (
+    ctx: Pick<ScriptSource, "s" | "card" | "host"> & { knockout: boolean },
+  ) => "discard" | "lost_zone" | "hand" | undefined;
   readonly wouldSurviveLethalHit?: (ctx: ScriptSource & { target: Host; full: boolean }) => boolean;
-  readonly wouldKnockOut?: (
-    ctx: ScriptSource & { target: Host; byAttackDamage: boolean; victim: SeatId },
-  ) => { prizeDelta: number } | undefined;
-  readonly wouldFlipCoin?: (
-    ctx: ScriptSource & { purpose: string; value: boolean },
-  ) => boolean | undefined;
-  readonly wouldEnterStadium?: (
-    ctx: ScriptSource & { incoming: CardInstanceId },
-  ) => "discard" | undefined;
-  readonly didAttachFromHand?: (ctx: ScriptSource & { trigger: Trigger }) => Reaction | undefined;
-  readonly didEvolve?: (
-    ctx: ScriptSource & { trigger: Trigger; retainedPoison: boolean },
-  ) => Reaction | undefined;
+  readonly wouldKnockOut?: KnockoutQuery<{ prizeDelta: number; oncePerMatch?: true }>;
+  readonly wouldFlipCoin?: Query<{ purpose: string; value: boolean }, boolean | undefined>;
+  readonly wouldEnterStadium?: Query<{ incoming: CardInstanceId }, "discard" | undefined>;
+  readonly didAttachFromHand?: TriggerHook<{ target: Host }>;
+  readonly didEvolve?: TriggerHook<{ retainedPoison: boolean }>;
   readonly didEnterPlay?: (ctx: ScriptSource) => EffectNode[] | undefined;
   /** Reserve this source's effectExecute at A4. A6 runs it even when the source has since left play. */
   readonly didTakeAttackDamage?: (ctx: ScriptSource & { target: Host; damage: number }) => boolean;
   readonly didDetach?: (ctx: ScriptSource) => "reattach_after_attack" | undefined;
-  readonly didKnockOut?: (
-    ctx: ScriptSource & { target: Host; byAttackDamage: boolean; victim: SeatId },
-  ) => { draw: number } | undefined;
+  readonly didKnockOut?: KnockoutQuery<{ draw: number }>;
   readonly onCheckupStep?: (
     ctx: ScriptSource & {
       target: Host;
@@ -106,6 +93,8 @@ export interface CardHooks {
       hasAbility: boolean;
     },
   ) => CheckupChange | undefined;
+  readonly onHostKnockout?: (ctx: ScriptSource) => boolean;
+  readonly onHostTurnEnd?: (ctx: ScriptSource) => boolean;
   readonly onTurnEnd?: (ctx: ScriptSource) => "discard" | undefined;
   readonly mayReroll?: boolean;
   readonly repeatGrantedAttack?: boolean;

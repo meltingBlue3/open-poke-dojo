@@ -48,7 +48,10 @@ export function collectDefinitionScripts(
   }
 
   function scan(card: CardDefinition) {
-    if (card.script !== undefined) add(card.script);
+    if (card.script !== undefined) {
+      const b = scripts?.get(card.script);
+      add(card.script, !!(b?.onHostKnockout || b?.onHostTurnEnd));
+    }
     if (card.grant) ability(card.grant);
     effects(card.onActiveAttackDamage);
     effects(card.energyProfile?.onHandAttach?.effect);

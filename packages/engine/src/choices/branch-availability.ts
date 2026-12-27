@@ -38,6 +38,8 @@ function entryAvailable(
       return hand >= (first.min ?? 1);
     case "inspect_hand":
       return s.players[other(seat)].hand.length > 0;
+    case "modifier":
+      return true;
     case "switch_active":
       return canChooseSwitch(s, p, first);
     case "recover_discard":

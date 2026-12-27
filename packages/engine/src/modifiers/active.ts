@@ -1,17 +1,8 @@
+import * as predicate from "../domain/predicate.js";
 import { readView } from "../behaviors/view.js";
 import { getCardScript } from "../behaviors/registry.js";
-import {
-  hasRuleBox,
-  other,
-  type RuleTag,
-  type CardDefinition,
-  type SeatId,
-} from "../domain/content.js";
-import type {
-  CardInstanceId,
-  InPlayEntityId,
-  EnergyAttributeCode as Energy,
-} from "../domain/identity.js";
+import * as content from "../domain/content.js";
+import type * as Id from "../domain/identity.js";
 import type { Position as S, InPlayEntityRecord as E, AttachmentRecord } from "../state/model.js";
 import { board, pokemon, definition, top } from "../state/board.js";
 export const MODIFIER_KINDS = Object.freeze([
@@ -53,44 +44,40 @@ export const MODIFIER_DURATIONS = Object.freeze([
 ] as const);
 export interface ActiveModifier {
   id: string;
-  sourceEntityId?: InPlayEntityId;
-  sourceCardId: CardInstanceId;
-  owner: SeatId;
-  target?: InPlayEntityId;
-  seat?: SeatId;
+  sourceEntityId?: Id.InPlayEntityId;
+  sourceCardId: Id.CardInstanceId;
+  owner: content.SeatId;
+  target?: Id.InPlayEntityId;
+  seat?: content.SeatId;
   scope: (typeof MODIFIER_SCOPES)[number];
   kind: (typeof MODIFIER_KINDS)[number];
   value: number;
   filter?: {
     basic?: boolean;
     ruleBox?: boolean;
-    requireTrait?: RuleTag;
-    excludeTrait?: RuleTag;
+    requireTrait?: content.RuleTag;
+    excludeTrait?: content.RuleTag;
     excludeSlotId?: string;
     attackSlotId?: string;
-    pokemonType?: Energy;
+    pokemonType?: Id.EnergyAttributeCode;
     opponentActiveOnly?: boolean;
+    defender?: predicate.CardPredicate;
     sourceSlotId?: string;
   };
   duration: (typeof MODIFIER_DURATIONS)[number];
-  nextTurnOf?: SeatId;
-  expires?: { seat: SeatId; turn: number };
+  nextTurnOf?: content.SeatId;
+  expires?: { seat: content.SeatId; turn: number };
   attackApplied?: boolean;
   specialText?: boolean;
 }
 // Bind semantic deadlines once at creation. Extra turns advance only their seat.
 export function anchorModifier(s: S, m: ActiveModifier): ActiveModifier {
   const { duration, owner } = m;
-  if (
-    duration === "while_in_play" ||
-    duration === "while_active" ||
-    duration === "until_match_end" ||
-    duration === "until_attack_end"
-  )
+  if (["while_active", "while_in_play", "until_match_end", "until_attack_end"].includes(duration))
     return { ...m };
   const seat =
     duration === "until_end_of_opponent_next_turn"
-      ? other(owner)
+      ? content.other(owner)
       : duration === "until_end_of_next_turn_of"
         ? (m.nextTurnOf ?? owner)
         : owner;
@@ -114,7 +101,7 @@ export function live(s: S, m: ActiveModifier) {
     )
   );
 }
-function appliesToScope(s: S, m: ActiveModifier, seat: SeatId, e?: E) {
+function appliesToScope(s: S, m: ActiveModifier, seat: content.SeatId, e?: E) {
   switch (m.scope) {
     case "seat":
       return (m.seat ?? m.owner) === seat;
@@ -133,18 +120,30 @@ function matchesHost(s: S, e: E, f: Filter) {
   const d = pokemon(s, e);
   return (
     (f.basic === undefined || d.basic === f.basic) &&
-    (f.ruleBox === undefined || hasRuleBox(d) === f.ruleBox) &&
+    (f.ruleBox === undefined || content.hasRuleBox(d) === f.ruleBox) &&
     (!f.requireTrait || !!d.ruleTags?.includes(f.requireTrait)) &&
     (!f.excludeTrait || !d.ruleTags?.includes(f.excludeTrait)) &&
     (!f.pokemonType || d.attribute === f.pokemonType)
   );
 }
-function matchesFilter(s: S, m: ActiveModifier, seat: SeatId, e?: E, slot?: string, recipient?: E) {
+function matchesFilter(
+  s: S,
+  m: ActiveModifier,
+  seat: content.SeatId,
+  e?: E,
+  slot?: string,
+  recipient?: E,
+) {
   const f = m.filter;
   if (!f) return true;
   if (f.excludeSlotId && slot === f.excludeSlotId) return false;
   if (f.attackSlotId && f.attackSlotId !== slot) return false;
-  if (f.opponentActiveOnly && recipient !== s.players[other(seat)].active) return false;
+  if (f.opponentActiveOnly && recipient !== s.players[content.other(seat)].active) return false;
+  if (
+    f.defender &&
+    (!recipient || !predicate.matchesCardPredicate(pokemon(s, recipient), f.defender, recipient))
+  )
+    return false;
   if (
     f.sourceSlotId &&
     !board(s.players[m.owner]).some(
@@ -157,7 +156,7 @@ function matchesFilter(s: S, m: ActiveModifier, seat: SeatId, e?: E, slot?: stri
 }
 export function values(
   s: S,
-  seat: SeatId,
+  seat: content.SeatId,
   kind: ActiveModifier["kind"],
   e?: E,
   slot?: string,
@@ -188,27 +187,22 @@ export const suppressed = (s: S, e: E) =>
 export function canAttachEnergy(
   s: S,
   e: E,
-  d: CardDefinition,
+  d: content.CardDefinition,
   originZone: "hand" | "deck" | "discard" | "attachment" = "deck",
 ) {
   if (d.category !== "energy") return false;
-  if (
-    originZone === "hand" &&
-    !d.basic &&
-    values(s, ownerOf(s, e), "cannot_attach_special_energy", e).length
-  )
-    return false;
   // Suppression begins only after a special Energy is in play. It cannot
   // waive a hand attachment cost or let a non-matching host receive a new
   // restricted Energy. Movement of an already attached card is different.
   if (d.basic || originZone === "attachment") return true;
+  const seat = ownerOf(s, e);
+  if (originZone === "hand" && values(s, seat, "cannot_attach_special_energy", e).length)
+    return false;
   const profile = d.energyProfile;
-  if (profile?.hostTrait && !pokemon(s, e).ruleTags?.includes(profile.hostTrait)) return false;
-  return (
-    originZone !== "hand" || s.players[ownerOf(s, e)].hand.length > handAttachmentCost(s, e, d)
-  );
+  if (profile && !predicate.matchesEnergyHost(pokemon(s, e), profile, e)) return false;
+  return originZone !== "hand" || s.players[seat].hand.length > handAttachmentCost(s, e, d);
 }
-export function handAttachmentCost(s: S, host: E, def: CardDefinition) {
+export function handAttachmentCost(s: S, host: E, def: content.CardDefinition) {
   const hook = def.script && getCardScript(def.script, s.behaviors).onQueryHandCost;
   if (!hook) return 0;
   const view = readView({ s, host, def });
@@ -216,7 +210,7 @@ export function handAttachmentCost(s: S, host: E, def: CardDefinition) {
   if (!Number.isSafeInteger(cost) || cost < 0) throw Error("invalid hand attachment cost");
   return cost;
 }
-export function protectsFromAbility(s: S, e: E, source: SeatId) {
+export function protectsFromAbility(s: S, e: E, source: content.SeatId) {
   return (
     source !== ownerOf(s, e) &&
     !suppressed(s, e) &&
@@ -225,7 +219,7 @@ export function protectsFromAbility(s: S, e: E, source: SeatId) {
     )
   );
 }
-export function attachmentUnits(s: S, e: E, a: AttachmentRecord): Energy[][] {
+export function attachmentUnits(s: S, e: E, a: AttachmentRecord): Id.EnergyAttributeCode[][] {
   if (a.role !== "basic_energy" && a.role !== "special_energy") return [];
   if (a.role === "special_energy" && suppressed(s, e)) return [[11]];
   const d = definition(s, a.card),
@@ -269,7 +263,7 @@ export function queryDamageResponseCards(s: S, e: E) {
     .map((a) => a.card);
 }
 
-export function damageResponseTarget(s: S, card: CardInstanceId) {
+export function damageResponseTarget(s: S, card: Id.CardInstanceId) {
   return definition(s, card).energyProfile?.onActiveAttackDamageAttribute !== undefined
     ? s.progress.strike?.user
     : undefined;

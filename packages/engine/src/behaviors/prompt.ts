@@ -15,13 +15,7 @@ type Entities = {
   zone?: "active" | "bench" | "board";
   filter?: (entity: InPlayEntityRecord) => boolean;
 };
-type EntityGroup = {
-  seat: SeatId;
-  zone: "bench" | "board";
-  reason: string;
-  count: number;
-  filter?: (host: InPlayEntityRecord) => boolean;
-};
+type EntityGroup = Entities & { zone: "bench" | "board"; count: number };
 type CardChoice = {
   seat: SeatId;
   zone: "hand" | "discard" | "deck" | "prizes";
@@ -87,53 +81,41 @@ export class RefCodec {
     private readonly s: Position,
     private readonly base: Base,
   ) {}
-  private entityList({ seat, zone, filter, reason }: Entities): PlayerPrompt | null {
-    const p = this.s.players[seat];
-    board(p).forEach((host, i) => {
+  private entityList({
+    seat,
+    zone,
+    filter,
+    reason,
+    ...spec
+  }: Entities | EntityGroup): PlayerPrompt | null {
+    const p = this.s.players[seat],
+      group = "count" in spec;
+    const list = group && zone === "bench" ? p.bench : board(p);
+    const { seat: actor, generation } = this.base;
+    list.forEach((host, i) => {
       if ((zone === "active" && host !== p.active) || (zone === "bench" && host === p.active))
         return;
-      if (!filter || filter(host))
-        this.entities.set([this.base.seat, this.base.generation, i].join("-"), host.id);
+      const refKey = group ? [zone, actor, generation, i] : [actor, generation, i];
+      if (!filter || filter(host)) this.entities.set(refKey.join("-"), host.id);
     });
-    return this.entities.size
-      ? {
-          ...this.base,
-          kind: "select_target",
-          targetSeat: seat,
-          reason,
-          options: [...this.entities.keys()],
-        }
-      : null;
-  }
-  private groupList({ seat, zone, count, filter, reason }: EntityGroup): PlayerPrompt | null {
-    const p = this.s.players[seat];
-    const list = zone === "bench" ? p.bench : board(p);
-    list.forEach((host, i) => {
-      if (!filter || filter(host))
-        this.entities.set([zone, this.base.seat, this.base.generation, i].join("-"), host.id);
-    });
+    const options = [...this.entities.keys()],
+      base = { ...this.base, options, targetSeat: seat };
+    if (!group) return options.length ? { ...base, kind: "select_target", reason } : null;
+    const { count } = spec;
     if (count <= 0 || count > this.entities.size) return null;
     return {
-      ...this.base,
+      ...base,
       kind: "select_cards",
       zone: zone === "bench" ? "bench" : "field",
       filterDesc: reason,
-      options: [...this.entities.keys()],
-      targetSeat: seat,
       min: count,
       max: count,
       exact: count,
       uniqueEntities: true,
     };
   }
-  private attachmentList({
-    seat,
-    host,
-    filter,
-    reason,
-    min = 1,
-    max = 1,
-  }: Attachments): PlayerPrompt | null {
+  private attachmentList(spec: Attachments): PlayerPrompt | null {
+    const { seat, host, filter, reason, min = 1, max = 1 } = spec;
     const list = board(this.s.players[seat]);
     const candidates: Candidate[] = [];
     list.forEach((entity, slot) => {
@@ -212,7 +194,6 @@ export class RefCodec {
     if (!selection) return null;
     switch (selection.kind) {
       case "entities":
-        return this.groupList(selection.spec);
       case "entity":
         return this.entityList(selection.spec);
       case "cards":
@@ -223,16 +204,14 @@ export class RefCodec {
         const { values, reason, targetSeat, attackNames } = selection.spec;
         if (!values.every(Number.isSafeInteger) || new Set(values).size !== values.length)
           throw Error("invalid option list");
-        return values.length
-          ? {
-              ...this.base,
-              kind: "choose_option",
-              options: [...values],
-              ...(reason ? { reason } : {}),
-              ...(targetSeat ? { targetSeat } : {}),
-              ...(attackNames ? { attackNames: [...attackNames] } : {}),
-            }
-          : null;
+        if (!values.length) return null;
+        const base = { ...this.base, kind: "choose_option" as const, options: [...values] };
+        return {
+          ...base,
+          ...(reason ? { reason } : {}),
+          ...(targetSeat ? { targetSeat } : {}),
+          ...(attackNames ? { attackNames: [...attackNames] } : {}),
+        };
       }
     }
   }

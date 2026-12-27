@@ -11,13 +11,7 @@ export { costFree, isHandCost, mandatoryCost, validCosts } from "./costs.js";
 import type { StaticModifierSpec } from "../modifiers/static.js";
 import type { ValueExpr } from "./expr.js";
 import type { EffectNode, Protections } from "../resolution/frame.js";
-import type {
-  CardPrintId,
-  GameplayCardId,
-  EnergyAttributeCode,
-  AbilitySlotId,
-  CardDefinitionId,
-} from "./identity.js";
+import type * as Id from "./identity.js";
 export const seats = Object.freeze(["A", "B"] as const);
 export type SeatId = (typeof seats)[number];
 export const other = (s: SeatId): SeatId => (s === "A" ? "B" : "A");
@@ -37,11 +31,11 @@ export type ZoneName =
 export type FormatId = string;
 export interface CardPrint {
   formats?: FormatId[];
-  printId: CardPrintId;
-  gameplayId: GameplayCardId;
+  printId: Id.CardPrintId;
+  gameplayId: Id.GameplayCardId;
 }
 export interface GameplayCard {
-  gameplayId: GameplayCardId;
+  gameplayId: Id.GameplayCardId;
 }
 export type RuleTag = (typeof RULE_TAGS)[number];
 export interface AbilitySlotDefinition {
@@ -52,7 +46,7 @@ export interface AbilitySlotDefinition {
   activation?: {
     trigger: "manual" | "hand_to_bench" | "hand_evolution";
     position?: "active" | "bench";
-    requiresEnergy?: EnergyAttributeCode;
+    requiresEnergy?: Id.EnergyAttributeCode;
     afterOpponentKnockout?: boolean;
     endTurn?: boolean;
     effect: EffectNode[];
@@ -60,7 +54,7 @@ export interface AbilitySlotDefinition {
   quota?: "entity" | "unlimited" | { group: string };
   powerKind?: "vstar" | "gx";
 
-  id: AbilitySlotId;
+  id: Id.AbilitySlotId;
   name: string;
 }
 export type AttackTargets =
@@ -68,7 +62,7 @@ export type AttackTargets =
   | { benchDamage: number; all?: boolean; count?: number; traits?: RuleTag[] }
   | {
       extraEnergy: {
-        cost: EnergyAttributeCode[];
+        cost: Id.EnergyAttributeCode[];
         damage: number;
         targetCount?: number;
         traits?: RuleTag[];
@@ -77,11 +71,11 @@ export type AttackTargets =
 export interface AttackSlotDefinition {
   id: string;
   name: string;
-  cost: EnergyAttributeCode[];
+  cost: Id.EnergyAttributeCode[];
   damage: number;
   script?: string;
   powerKind?: "vstar" | "gx";
-  alternateCost?: { cost: EnergyAttributeCode[] } & (
+  alternateCost?: { cost: Id.EnergyAttributeCode[] } & (
     { when: "moved_to_active_this_turn" } | { when: "opponent_trait"; trait: RuleTag }
   );
   requirements?: { minLostZone?: number; supporter?: string; bench?: boolean; firstTurn?: boolean };
@@ -98,12 +92,12 @@ export interface AttackSlotDefinition {
   /** Use the resolved count once. A delayed removal keeps the selected cards attached through D6. */
   preDamageCount?: { step: number; per: number; removeAfter?: "lost_zone" };
   a5Effect?: EffectNode[];
-  extraEnergyEffect?: { cost: EnergyAttributeCode[]; effect: EffectNode[]; replace?: boolean };
+  extraEnergyEffect?: { cost: Id.EnergyAttributeCode[]; effect: EffectNode[]; replace?: boolean };
 }
 export type CardDefinition = GameplayCard & {
   script?: string;
   staticModifiers?: StaticModifierSpec[];
-  definitionId: CardDefinitionId;
+  definitionId: Id.CardDefinitionId;
   name: string;
   ruleTags?: RuleTag[];
   hasRuleBox?: boolean;
@@ -111,15 +105,16 @@ export type CardDefinition = GameplayCard & {
   cannotRetreat?: boolean;
   prizes?: number;
   energyProfile?: {
-    units: EnergyAttributeCode[][];
-    override?: { when: "other_special_energy" | "stage2"; units: EnergyAttributeCode[][] };
+    units: Id.EnergyAttributeCode[][];
+    override?: { when: "other_special_energy" | "stage2"; units: Id.EnergyAttributeCode[][] };
     hostTrait?: RuleTag;
+    hostPredicate?: CardPredicate;
     protectAbilities?: boolean;
-    hpBonusAttribute?: EnergyAttributeCode;
-    damageOutAttribute?: EnergyAttributeCode;
+    hpBonusAttribute?: Id.EnergyAttributeCode;
+    damageOutAttribute?: Id.EnergyAttributeCode;
     damageOutActiveOnly?: boolean;
-    onHandAttach?: { hostAttribute?: EnergyAttributeCode; effect: EffectNode[] };
-    onActiveAttackDamageAttribute?: EnergyAttributeCode;
+    onHandAttach?: { hostAttribute?: Id.EnergyAttributeCode; effect: EffectNode[] };
+    onActiveAttackDamageAttribute?: Id.EnergyAttributeCode;
   };
   asAttachment?: "special_energy" | "pokemon_tool";
   hostName?: string;
@@ -152,9 +147,9 @@ export type CardDefinition = GameplayCard & {
         vunionGroup?: string;
         vunionPart?: 1 | 2 | 3 | 4;
         hp: number;
-        attribute: EnergyAttributeCode;
-        weakness: { attribute: EnergyAttributeCode; factor: number } | null;
-        resistance: { attribute: EnergyAttributeCode; amount: number } | null;
+        attribute: Id.EnergyAttributeCode;
+        weakness: { attribute: Id.EnergyAttributeCode; factor: number } | null;
+        resistance: { attribute: Id.EnergyAttributeCode; amount: number } | null;
         retreat: number;
         attacks: AttackSlotDefinition[];
         abilities: AbilitySlotDefinition[];
@@ -171,7 +166,7 @@ export type CardDefinition = GameplayCard & {
         effect: EffectNode[];
         requires: (typeof TRAINER_REQUIREMENTS)[number];
       }
-    | { category: "energy"; basic: boolean; provides?: EnergyAttributeCode[] }
+    | { category: "energy"; basic: boolean; provides?: Id.EnergyAttributeCode[] }
   );
 export interface MatchRuleset {
   /** Rules for the opening player’s first turn, independent of card-specific exceptions. */
@@ -189,7 +184,7 @@ export interface MatchRuleset {
 }
 export interface MatchContentBundle {
   /** Content review blocks only rosters containing all listed definitions. */
-  unresolvedCombinations?: CardDefinitionId[][];
+  unresolvedCombinations?: Id.CardDefinitionId[][];
   version: string;
   prints: Record<number, CardPrint>;
   definitions: Record<string, CardDefinition>;
@@ -268,6 +263,7 @@ export const canBenchBasic = (d: CardDefinition) =>
 function validEnergyEffects(d: CardDefinition) {
   const profile = d.energyProfile;
   const spec = profile?.onHandAttach;
+  if (profile?.hostPredicate && (d.category !== "energy" || d.basic)) return false;
   if (d.category === "energy" && !d.provides?.length && !profile?.units.length) return false;
   if (spec && (d.script || !spec.effect.length || !spec.effect.every(costFree))) return false;
   return validDamageResponse(d);

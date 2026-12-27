@@ -1,4 +1,4 @@
-import { responseNodes } from "../../damage/responses.js";
+import { responseNodes, wasLethalAttack } from "../../damage/responses.js";
 import type { DamageResponse } from "../../resolution/progress.js";
 import { collectActiveScripts } from "../../behaviors/active.js";
 import { readView } from "../../behaviors/view.js";
@@ -9,13 +9,13 @@ import type { CardInstanceId } from "../../domain/identity.js";
 import type { Position, InPlayEntityRecord } from "../../state/model.js";
 import { definition, board, top, pokemon, remainingHP } from "../../state/queries.js";
 import { Unresolved } from "../../modifiers/rules.js";
+import * as modifiers from "../../modifiers/index.js";
 import {
-  ownerOf,
-  effectiveTools,
-  queryEffectiveMaxHP,
-  values as modifierValues,
-} from "../../modifiers/index.js";
-import { queryDamageResponseCards, damageResponseTarget } from "../../modifiers/active.js";
+  queryDamageResponseCards,
+  damageResponseTarget,
+  delta,
+  sum,
+} from "../../modifiers/active.js";
 import { retaliationWitness } from "../../events/facts.js";
 import type { DamageCalculationTrace } from "../../damage/pipeline.js";
 import { applyCondition, type ConditionSpec } from "../../conditions/index.js";
@@ -23,17 +23,14 @@ import { type EngineTx, setWindow, effectSeat, emit, pushFrame } from "./core.js
 import { leavePlay } from "./board.js";
 import { bind } from "./attachments.js";
 import { takeForPlay } from "./movement.js";
+import { countersOn } from "./position.js";
+export { countersOn };
 import { draw } from "./zones.js";
 
 function recordAttackPrizeBonus(s: Position, e: InPlayEntityRecord, bonusPrize: number) {
-  const extra = modifierValues(
-    s,
-    s.current,
-    "attack_damage_prize",
-    s.players[s.current].active!,
-    undefined,
-    e,
-  ).reduce((sum, n) => sum + n, 0);
+  const extra = modifiers
+    .values(s, s.current, "attack_damage_prize", s.players[s.current].active!, undefined, e)
+    .reduce((sum, n) => sum + n, 0);
   const count = extra + bonusPrize;
   if (count) (s.progress.attackPrizeBonus ??= []).push({ target: e.id, count });
 }
@@ -93,7 +90,7 @@ export function damage(
     target: e.id,
     full,
     lethal,
-    maxHP: queryEffectiveMaxHP(tx.s, e),
+    maxHP: modifiers.queryEffectiveMaxHP(tx.s, e),
     trace,
     ...(responses.length ? { responses } : {}),
     ...witness,
@@ -166,11 +163,6 @@ export function counters(tx: EngineTx, seat: SeatId, count: number) {
   countersOn(tx, seat, tx.s.players[seat].active!, count);
 }
 
-export function countersOn(tx: EngineTx, seat: SeatId, e: InPlayEntityRecord, count: number) {
-  e.damageCounters += count;
-  emit(tx, { type: "damageCountersPlaced", seat, target: e.id, count });
-}
-
 export function placeCounters(tx: EngineTx, seat: SeatId, e: InPlayEntityRecord, count: number) {
   if (!count) return 0;
   if (checkTarget(tx, e, {}, count)) return 0;
@@ -203,13 +195,18 @@ export function transferCounters(
   from.damageCounters -= count;
   const blocked = !canAffectTarget(tx, to);
   if (blocked) {
-    emit(tx, { type: "damageCountersRemoved", seat: ownerOf(tx.s, from), source: from.id, count });
+    emit(tx, {
+      type: "damageCountersRemoved",
+      seat: modifiers.ownerOf(tx.s, from),
+      source: from.id,
+      count,
+    });
     recordBlocked(tx, to, count);
   } else {
     to.damageCounters += count;
     emit(tx, {
       type: "damageCountersMoved",
-      seat: ownerOf(tx.s, to),
+      seat: modifiers.ownerOf(tx.s, to),
       source: from.id,
       target: to.id,
       count,
@@ -265,7 +262,7 @@ export function heal(tx: EngineTx, amount?: number, source?: InPlayEntityRecord)
   if (amount !== undefined)
     emit(tx, {
       type: "damageCountersRemoved",
-      seat: ownerOf(tx.s, e),
+      seat: modifiers.ownerOf(tx.s, e),
       source: e.id,
       count,
     });
@@ -311,44 +308,43 @@ export function markKnockout(tx: EngineTx, e: InPlayEntityRecord) {
   return true;
 }
 function prizeValue(s: Position, seat: SeatId, e: InPlayEntityRecord) {
-  return modifierValues(s, seat, "zero_prize", e).length
-    ? 0
-    : Math.max(
-        0,
-        (pokemon(s, e).prizes ?? 1) +
-          effectiveTools(s, e).reduce((n, a) => n + (definition(s, a.card).prizeDelta ?? 0), 0) +
-          modifierValues(s, seat, "extra_prize", e).reduce((a, b) => a + b, 0) +
-          (s.progress.attackPrizeBonus ?? [])
-            .filter((bonus) => bonus.target === e.id)
-            .reduce((sum, bonus) => sum + bonus.count, 0),
-      );
+  if (modifiers.values(s, seat, "zero_prize", e).length) return 0;
+  const tools = modifiers.effectiveTools(s, e).map((a) => definition(s, a.card).prizeDelta ?? 0);
+  const attack = s.progress.attackPrizeBonus ?? [];
+  const bonus = sum(attack.filter((b) => b.target === e.id).map((b) => b.count));
+  return Math.max(0, (pokemon(s, e).prizes ?? 1) + sum(tools) + delta(s, e, "extra_prize") + bonus);
 }
-
-// A lost HP bonus, a direct knockout or counters after damage do not qualify.
-function wasLethalAttack(s: Position, e: InPlayEntityRecord) {
-  const strike = s.progress.strike;
-  return (
-    s.checkpointOrigin === "attack" &&
-    strike?.turn === s.turn &&
-    strike.lethal.includes(e.id) &&
-    remainingHP(s, e) <= 0
-  );
+function adjustedPrizes(
+  s: Position,
+  context: { victim: SeatId; target: InPlayEntityRecord; byAttackDamage: boolean },
+) {
+  const { victim: seat, target } = context,
+    p = s.players[seat],
+    base = prizeValue(s, seat, target);
+  const usedEffects: string[] = [];
+  let delta = 0;
+  for (const { source, script } of collectActiveScripts(s, "wouldKnockOut")) {
+    const effect = script.wouldKnockOut!(readView({ ...source, ...context }));
+    if (!effect) continue;
+    if (effect.oncePerMatch) {
+      if (source.seat !== seat) throw new Unresolved("invalid victim quota");
+      if (!base || p.knockoutEffectsUsed?.includes(script.id)) continue;
+      (p.knockoutEffectsUsed ??= []).push(script.id);
+      usedEffects.push(script.id);
+    }
+    delta += effect.prizeDelta;
+  }
+  if (!Number.isSafeInteger(delta) || Math.abs(delta) > 60)
+    throw new Unresolved("invalid prize count");
+  return { prizes: base ? Math.max(0, base + delta) : 0, usedEffects };
 }
-
 export function knockout(tx: EngineTx, seat: SeatId, index?: number) {
   const s = tx.s,
     p = s.players[seat],
     e = index === undefined ? p.active! : p.bench[index]!;
-  let prizes = prizeValue(s, seat, e);
   const byAttackDamage = wasLethalAttack(s, e);
   const context = { victim: seat, target: e, byAttackDamage };
-  let delta = 0;
-  for (const { source, script } of collectActiveScripts(s, "wouldKnockOut")) {
-    delta += script.wouldKnockOut!(readView({ ...source, ...context }))?.prizeDelta ?? 0;
-  }
-  if (!Number.isSafeInteger(delta) || delta > 60 || delta < -60)
-    throw new Unresolved("invalid prize count");
-  if (prizes) prizes = Math.max(0, prizes + delta);
+  const { prizes, usedEffects } = adjustedPrizes(s, context);
   for (const { source, script } of collectActiveScripts(s, "didKnockOut")) {
     const reward = script.didKnockOut!(readView({ ...source, ...context }));
     if (!reward) continue;
@@ -366,6 +362,7 @@ export function knockout(tx: EngineTx, seat: SeatId, index?: number) {
     prizes,
     origin: s.checkpointOrigin,
     ...(byAttackDamage ? { byAttackDamage: true } : {}),
+    ...(usedEffects.length ? { usedEffects } : {}),
   });
   s.stats.knockouts++;
   if (s.checkpointOrigin !== "checkup")

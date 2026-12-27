@@ -8,18 +8,8 @@ import { turnUsage } from "../../usage/index.js";
 import { type Task, outcome } from "../../resolution/progress.js";
 import { ensureResolved, Unresolved, rewritten } from "../../modifiers/rules.js";
 import { anchorModifier } from "../../modifiers/index.js";
-import {
-  type EngineTx,
-  pause,
-  complete,
-  setWindow,
-  flip,
-  effectSeat,
-  emit,
-  pushFrame,
-  ask,
-  roll,
-} from "./core.js";
+import type { EngineTx } from "./core.js";
+import * as core from "./core.js";
 import { interrupt, place } from "./board.js";
 import { dynamic, trainer } from "./main-actions.js";
 import { discard } from "./zones.js";
@@ -27,41 +17,18 @@ import { moveCards, takeForPlay } from "./movement.js";
 import { handEnergyFrame, bind } from "./attachments.js";
 import { drain } from "./reactions.js";
 
-export {
-  setWindow,
-  ask,
-  answer,
-  prompt,
-  pushFrame,
-  popFrame,
-  expandStep,
-  complete,
-  flip,
-  beginCoins,
-  coins,
-  pause,
-  request,
-  setBehaviorStepState,
-} from "./core.js";
-
-export {
-  power,
-  dynamic,
-  trainer,
-  stageTrainer,
-  dispose,
-  recordAbilityUse,
-} from "./main-actions.js";
-
+export { setWindow, ask, answer, prompt, pause, request } from "./core.js";
+export { pushFrame, popFrame, expandStep, complete, setBehaviorStepState } from "./core.js";
+export { flip, beginCoins, coins } from "./core.js";
+export * from "./main-actions.js";
 export { survive, checkup } from "./checkup.js";
-
 export { drain } from "./reactions.js";
 
 export function start(tx: EngineTx) {
-  setWindow(tx, "S0");
-  tx.s.choiceHolder = roll(tx, "order") ? "A" : "B";
-  emit(tx, { type: "choice", choiceHolder: tx.s.choiceHolder });
-  ask(tx, "order", [tx.s.choiceHolder]);
+  core.setWindow(tx, "S0");
+  tx.s.choiceHolder = core.roll(tx, "order") ? "A" : "B";
+  core.emit(tx, { type: "choice", choiceHolder: tx.s.choiceHolder });
+  core.ask(tx, "order", [tx.s.choiceHolder]);
 }
 
 export function pauseOpening(tx: EngineTx) {
@@ -72,7 +39,7 @@ export function order(tx: EngineTx, first: SeatId) {
   tx.s.progress.activeSince[other(first)] = ++tx.s.transitionSeq;
   tx.s.first = first;
   tx.s.current = first;
-  emit(tx, { type: "order", first });
+  core.emit(tx, { type: "order", first });
 }
 
 export function turn(tx: EngineTx, seat: SeatId) {
@@ -90,12 +57,12 @@ export function turn(tx: EngineTx, seat: SeatId) {
   delete p.stadiumUsed;
   delete s.progress.designated;
   ensureResolved(s);
-  setWindow(tx, "T0");
+  core.setWindow(tx, "T0");
 }
 
 export function main(tx: EngineTx) {
   if (tx.s.pendingOverflows.length) throw Error("unresolved overflow");
-  setWindow(tx, "M");
+  core.setWindow(tx, "M");
   tx.s.next = { type: "action", seat: tx.s.current };
 }
 
@@ -103,21 +70,16 @@ export function trainerAttempt(tx: EngineTx, action: Action, passed?: boolean) {
   const s = tx.s,
     seat = s.current;
   if (passed === undefined) {
-    passed = flip(tx, "trainer-check");
+    passed = core.flip(tx, "trainer-check");
     if (s.config.rules.granular) {
-      pause(tx, { kind: "check", action, card: attemptedTrainer(s, action)!, passed });
+      core.pause(tx, { kind: "check", action, card: attemptedTrainer(s, action)!, passed });
       return;
     }
   }
-  emit(tx, { type: "trainerCheck", seat, passed });
+  core.emit(tx, { type: "trainerCheck", seat, passed });
   if (!passed) {
-    moveCards(tx, {
-      seat,
-      cards: [attemptedTrainer(s, action)!],
-      from: "hand",
-      to: "discard",
-      cause: "play",
-    });
+    const cards = [attemptedTrainer(s, action)!];
+    moveCards(tx, { seat, cards, from: "hand", to: "discard", cause: "play" });
     main(tx);
     return;
   }
@@ -133,7 +95,7 @@ export function effectCheckpoint(tx: EngineTx) {
 
 export function modify(tx: EngineTx, n: Extract<EffectNode, { kind: "modifier" }>) {
   const s = tx.s,
-    owner = effectSeat(tx),
+    owner = core.effectSeat(tx),
     seat = n.side === "self" ? owner : other(owner),
     frame = s.stack.at(-1)!;
   if (n.modifier.scope === "entity" && seat !== owner) {
@@ -165,7 +127,7 @@ export function expire(tx: EngineTx) {
 }
 
 export function queueExtra(tx: EngineTx) {
-  tx.s.extraTurnQueue.push(effectSeat(tx));
+  tx.s.extraTurnQueue.push(core.effectSeat(tx));
 }
 
 export function nextTurn(tx: EngineTx) {
@@ -174,7 +136,7 @@ export function nextTurn(tx: EngineTx) {
 
 export function copyAttack(tx: EngineTx, source: CardInstanceId, slot: string) {
   tx.s.progress.strike!.copied = { source, slot };
-  emit(tx, { type: "attackCopied", seat: tx.s.current, attack: slot, card: source });
+  core.emit(tx, { type: "attackCopied", seat: tx.s.current, attack: slot, card: source });
 }
 
 export function closeChain(tx: EngineTx) {
@@ -190,12 +152,12 @@ export function batch(tx: EngineTx, cards: string[], target: number) {
   if (handEnergyFrame(tx, ids, host)) return;
   takeForPlay(tx, s.current, "hand", ids);
   p.attached = true;
-  emit(tx, { type: "attach", seat: s.current, card: ids[0]! });
-  emit(tx, { type: "attachBatch", seat: s.current, target: host.id, members: ids });
+  core.emit(tx, { type: "attach", seat: s.current, card: ids[0]! });
+  core.emit(tx, { type: "attachBatch", seat: s.current, target: host.id, members: ids });
   for (const id of ids) bind(tx, id, host, "hand", "batch");
   drain(tx, 1);
   if (s.triggers.length && interrupt(tx, { kind: "batch" })) return;
-  if (s.triggers.length && s.config.rules.granular) pause(tx, { kind: "batch" });
+  if (s.triggers.length && s.config.rules.granular) core.pause(tx, { kind: "batch" });
   else drain(tx);
 }
 
@@ -204,13 +166,13 @@ export function lock(
   kind: "trainer" | "protection" | "survival" | "tails" | "hand" | "trainer_hand",
 ) {
   const s = tx.s,
-    seat = other(effectSeat(tx));
+    seat = other(core.effectSeat(tx));
   s.progress.locks[kind] = {
     seat,
     turn: s.players[seat].personalTurns + 1,
     ...(kind === "trainer" || kind === "tails" || kind === "hand" || kind === "trainer_hand"
       ? {}
-      : { target: s.players[effectSeat(tx)].active!.id }),
+      : { target: s.players[core.effectSeat(tx)].active!.id }),
   };
 }
 
@@ -249,18 +211,18 @@ export function borrow(tx: EngineTx, t: Extract<Task, { kind: "borrow" }>, index
     card = t.cards[index - 1],
     f = s.stack.at(-1)!;
   if (!card) {
-    complete(tx, { actualCount: 0, executed: false, visibleChange: false, blocked: false });
+    core.complete(tx, { actualCount: 0, executed: false, visibleChange: false, blocked: false });
     return;
   }
   if (t.from === "own_hand") {
     discard(tx, [card]);
-    if (!s.players[effectSeat(tx)].discard.includes(card)) {
-      complete(tx, { actualCount: 0, executed: false, visibleChange: true, blocked: true });
+    if (!s.players[core.effectSeat(tx)].discard.includes(card)) {
+      core.complete(tx, { actualCount: 0, executed: false, visibleChange: true, blocked: true });
       return;
     }
   }
   const d = definition(s, card),
-    text = t.from === "rival_hand" ? rewritten(s, other(effectSeat(tx)), d) : d;
+    text = t.from === "rival_hand" ? rewritten(s, other(core.effectSeat(tx)), d) : d;
   if (text.category !== "trainer") throw Error("invalid loan");
   if (
     s.progress.borrowed ||
@@ -268,7 +230,7 @@ export function borrow(tx: EngineTx, t: Extract<Task, { kind: "borrow" }>, index
   )
     throw new Unresolved("nested supporter");
   s.progress.borrowed = { card, from: t.from, parent: f.frameId };
-  pushFrame(tx, text.effect, f.sourceCards, "parent");
+  core.pushFrame(tx, text.effect, f.sourceCards, "parent");
 }
 
 export function takeTask(tx: EngineTx) {
@@ -280,10 +242,10 @@ export function takeTask(tx: EngineTx) {
 export function revealSigns(tx: EngineTx, round: number, A: HandSign, B: HandSign) {
   const winner = outcome(A, B);
   tx.journal.signs.push({ round, A, B, winner });
-  emit(tx, { type: "rpsReveal", round, winner });
+  core.emit(tx, { type: "rpsReveal", round, winner });
   return winner;
 }
 
 export function acceptNamedTrigger(tx: EngineTx, group: string) {
-  tx.s.players[effectSeat(tx)].namedAbilityUsed.push(group);
+  tx.s.players[core.effectSeat(tx)].namedAbilityUsed.push(group);
 }

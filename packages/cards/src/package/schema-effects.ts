@@ -273,6 +273,7 @@ function validEffectEnergy(n: Of<"attach_effect_energy">) {
   );
 }
 function validModifier(n: Of<"modifier">) {
+  if (n.modifier.filter?.defender && n.modifier.kind !== "damage_out") return false;
   if (n.modifier.duration === "until_match_end" || n.modifier.kind === "attack_damage_prize")
     return (
       n.side === "self" &&

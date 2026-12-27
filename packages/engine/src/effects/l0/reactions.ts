@@ -4,7 +4,8 @@ import { clone, type InPlayEntityRecord } from "../../state/model.js";
 import { reactions, type Trigger } from "../../triggers/queue.js";
 import { type EngineTx, effectSeat, emit, pushFrame } from "./core.js";
 import { canAffectTarget } from "../../modifiers/protection.js";
-import { swap } from "./position.js";
+import { checkTarget } from "./protection.js";
+import { swap, countersOn } from "./position.js";
 
 export function trigger(
   tx: EngineTx,
@@ -38,6 +39,13 @@ export function drain(tx: EngineTx, limit = Infinity, retainedPoison = false) {
       host = board(p).find((x) => x.id === t.entityId);
     if (!host) continue;
     for (const effect of reactions(s, host, t, retainedPoison)) {
+      if (effect.kind === "host_counters") {
+        const n = effect.count;
+        if (!Number.isSafeInteger(n) || n < 1) throw Error("invalid counter count");
+        if (!checkTarget(tx, host, { source: effect.source }, n))
+          countersOn(tx, effectSeat(tx), host, n);
+        continue;
+      }
       if (effect.kind === "switch_host") {
         if (
           p.bench.includes(host) &&

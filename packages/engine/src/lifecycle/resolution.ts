@@ -12,7 +12,7 @@ import {
   attackBaseDamage,
   queryAttackDamageModifiers,
 } from "../modifiers/index.js";
-import { checkpoint, endTurn } from "./turn.js";
+import { checkpoint, finishEndTurn, finishKnockouts } from "./turn.js";
 import { other, type SeatId } from "../domain/content.js";
 import type { CardInstanceId } from "../domain/identity.js";
 import type { Decision, InPlayEntityRecord } from "../state/model.js";
@@ -31,9 +31,9 @@ export function resolve(tx: EngineTx, answer?: Decision): void {
     case "A7":
       return finishAttack(tx);
     case "checkpoint":
-      return checkpoint(tx);
+      return finishKnockouts(tx);
     case "Z":
-      return endTurn(tx);
+      return finishEndTurn(tx);
     case "M":
       flowOps.effectCheckpoint(tx);
       return checkpoint(tx);

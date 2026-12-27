@@ -1,4 +1,4 @@
-import { frameResponse, responseNodes } from "../damage/responses.js";
+import { attachmentResponses, frameResponse, responseNodes } from "../damage/responses.js";
 import type { DamageResponse } from "../resolution/progress.js";
 import { damageResponseTarget } from "../modifiers/active.js";
 
@@ -14,7 +14,9 @@ import type { InvariantCheck } from "../state/evidence.js";
 import type { PlayerPrompt } from "../state/model.js";
 
 export function validFrameController(s: Position, frame: ResolutionFrame) {
-  return frame.controller === (s.window === "A6" ? other(s.current) : s.current);
+  return (
+    frame.controller === (s.window === "A6" || s.window === "K" ? other(s.current) : s.current)
+  );
 }
 function validResponseSource(s: MatchState, response: DamageResponse | undefined) {
   if (!response) return false;
@@ -121,11 +123,31 @@ function validMainFrame(s: Position, f: ResolutionFrame) {
   );
 }
 function validFrameReturn(s: Position, f: ResolutionFrame, i: number) {
+  if (s.window === "K" || s.window === "Z") {
+    if (i) return f.returnTarget === "parent" && validResponseChild(s, f, i);
+    const plan = attachmentResponses(s);
+    return (
+      !!plan &&
+      f.returnTarget === plan.to &&
+      !f.iterationTarget &&
+      canonical(f.sourceCards) === canonical(plan.cards) &&
+      canonical(f.nodes) === canonical(plan.nodes)
+    );
+  }
   return i
     ? f.returnTarget === "parent"
     : s.window.startsWith("A")
       ? validAttackFrameTarget(s, f)
       : validMainFrame(s, f);
+}
+function validResponseChild(s: Position, f: ResolutionFrame, i: number) {
+  const parent = s.stack[i - 1]!,
+    n = parent.nodes[parent.stepIndex];
+  if (n?.kind === "sequence")
+    return f.iterationTarget === n.iterationTarget && canonical(f.nodes) === canonical(n.nodes);
+  if (n?.kind !== "choose" || !n.orderAll || f.iterationTarget) return false;
+  const ordered = n.branches.map((nodes) => ({ kind: "sequence", nodes }));
+  return canonical(ordered.map(canonical).sort()) === canonical(f.nodes.map(canonical).sort());
 }
 function validDisposedSources(s: Position, f: ResolutionFrame, i: number) {
   return (

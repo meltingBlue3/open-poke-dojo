@@ -64,6 +64,8 @@ function handEventCount(s: MatchState, seat: SeatId) {
       e.seat === seat &&
       (e.type === "handPlayed" ||
         e.type === "handDeckTopSwapped" ||
+        e.type === "handCardInserted" ||
+        e.type === "handCardTop" ||
         e.type === "handCardBottom" ||
         e.type === "handCardsReturned" ||
         e.type === "handCardsBenched" ||
@@ -90,6 +92,7 @@ export function referenceEpochValid(s: MatchState, seat: SeatId) {
     (e) =>
       (e.type === "attachmentDeckTop" ||
         e.type === "prizeDeckTopSwapped" ||
+        e.type === "deckSubsetShuffled" ||
         e.type === "deckTopReordered") &&
       e.seat === seat,
   ).length;

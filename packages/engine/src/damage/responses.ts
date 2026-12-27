@@ -1,5 +1,9 @@
 import type { DamageResponse } from "../resolution/progress.js";
-import type { Position } from "../state/model.js";
+import { collectActiveScripts } from "../behaviors/active.js";
+import { readView } from "../behaviors/view.js";
+import { other } from "../domain/content.js";
+import { remainingHP } from "../modifiers/stats.js";
+import type { Position, InPlayEntityRecord } from "../state/model.js";
 import type { EffectNode, ResolutionFrame } from "../resolution/frame.js";
 import { definition } from "../state/board.js";
 
@@ -30,4 +34,43 @@ export function frameResponse(s: Position, frame: ResolutionFrame): DamageRespon
     if (responseNodes(s, response)) return response;
   }
   return { card };
+}
+
+// A lost HP bonus, a direct knockout or counters after damage do not qualify.
+export function wasLethalAttack(s: Position, e: InPlayEntityRecord) {
+  const strike = s.progress.strike;
+  return (
+    s.checkpointOrigin === "attack" &&
+    strike?.turn === s.turn &&
+    strike.lethal.includes(e.id) &&
+    remainingHP(s, e) <= 0
+  );
+}
+
+/** Resolve after survival and before removal (K), or before turn expiry (Z). */
+export function attachmentResponses(s: Position) {
+  const ko = s.window === "K",
+    controller = ko ? other(s.current) : s.current;
+  if (ko && s.checkpointOrigin !== "attack") return;
+  const hook = ko ? "onHostKnockout" : "onHostTurnEnd";
+  const entries = collectActiveScripts(s, hook).filter(({ source, script }) => {
+    if (source.zone !== "attachment" || source.seat !== controller || !source.host) return false;
+    return (!ko || wasLethalAttack(s, source.host)) && script[hook]!(readView(source));
+  });
+  if (!entries.length) return;
+  const branches = entries.map(({ source, script }): EffectNode[] => [
+    {
+      kind: "sequence",
+      iterationTarget: source.host!.id,
+      nodes: [{ kind: "behavior", id: script.id }],
+    },
+  ]);
+  const nodes: EffectNode[] =
+    branches.length === 1 ? branches[0]! : [{ kind: "choose", orderAll: true, branches }];
+  return {
+    controller,
+    nodes,
+    cards: entries.map((x) => x.source.card),
+    to: ko ? ("checkpoint" as const) : ("Z" as const),
+  };
 }

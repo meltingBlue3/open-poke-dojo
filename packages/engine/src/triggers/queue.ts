@@ -25,9 +25,14 @@ export function reactions(
     s,
     attached ? "didAttachFromHand" : "didEvolve",
   )) {
-    if (source.host !== host || (attached && source.card !== trigger.card)) continue;
+    if (
+      attached
+        ? source.zone !== "stadium" && (source.host !== host || source.card !== trigger.card)
+        : source.host !== host
+    )
+      continue;
     const effect = attached
-      ? script.didAttachFromHand!(readView({ ...source, trigger }))
+      ? script.didAttachFromHand!(readView({ ...source, trigger, target: host }))
       : script.didEvolve!(readView({ ...source, trigger, retainedPoison }));
     if (effect) result.push(effect);
   }

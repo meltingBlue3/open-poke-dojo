@@ -10,6 +10,7 @@ export interface Usage {
   vstarUsed: boolean;
   gxUsed: boolean;
   vunionAssembled: string[];
+  knockoutEffectsUsed?: string[];
 }
 export const turnUsage = () => ({
   stadiumPlayed: false,

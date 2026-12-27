@@ -1,22 +1,6 @@
 import { matchesFilter } from "../choices/filters.js";
-import type {
-  FormLayer,
-  AttachmentRecord,
-  MatchState,
-  InPlayEntityRecord,
-  StepJournal,
-  EngineContext,
-  MatchHotState,
-} from "../state/model.js";
-import {
-  paymentEvidence,
-  referenceEpochValid,
-  digest,
-  intent,
-  stateDigest,
-  checkTurnHistory,
-  checkPrizeHistory,
-} from "../state/evidence.js";
+import type * as Model from "../state/model.js";
+import * as evidence from "../state/evidence.js";
 import type { InvariantCheck } from "../state/evidence.js";
 import { overflows } from "../modifiers/index.js";
 import { isHandCost, seats, other, validateDeck, type SeatId } from "../domain/content.js";
@@ -30,13 +14,8 @@ import { checkHistory } from "./history.js";
 import { checkStrike, checkAttackHistory } from "./attack.js";
 import { checkConditions } from "./conditions.js";
 import { checkObligations, checkFrameTasks } from "./obligations.js";
-import {
-  checkContinuation,
-  checkCurrentPrompt,
-  checkAttackEvidence,
-  checkPromptGroup,
-} from "./damage-response.js";
-function validLayer(s: Position, l: FormLayer) {
+import * as responses from "./damage-response.js";
+function validLayer(s: Position, l: Model.FormLayer) {
   if (l.cards[0] !== l.card) return false;
   const d = definition(s, l.card);
   if (d.category !== "pokemon" || d.stage !== "vunion") return l.cards.length === 1;
@@ -52,7 +31,7 @@ function validLayer(s: Position, l: FormLayer) {
     })
   );
 }
-function validAttachment(s: Position, x: AttachmentRecord) {
+function validAttachment(s: Position, x: Model.AttachmentRecord) {
   const d = definition(s, x.card);
   return (
     x.role ===
@@ -71,7 +50,7 @@ export interface Violation {
   detail: string;
 }
 const natural = (n: number) => Number.isSafeInteger(n) && n >= 0;
-function checkOpening(s: MatchState, check: InvariantCheck) {
+function checkOpening(s: Model.MatchState, check: InvariantCheck) {
   const { config: c, events } = s;
   const validOpening =
     c.matchId &&
@@ -104,7 +83,7 @@ function checkPending(s: Position, check: InvariantCheck) {
       s.attackDamaged.every((id) => board(s.players[other(s.current)]).some((e) => e.id === id)));
   check("I06", pendingResponse, "attack response");
 }
-function checkPayments(s: MatchState, check: InvariantCheck) {
+function checkPayments(s: Model.MatchState, check: InvariantCheck) {
   for (const frame of s.stack) {
     const payments = frame.locals.flatMap((x) => x.paidCards ?? []);
     const paidOnce =
@@ -123,12 +102,12 @@ function checkPayments(s: MatchState, check: InvariantCheck) {
               matchesFilter(definition(s, card), cost.filter, s.config.rules.toolsAreItems)) &&
             !frame.sourceCards.includes(card),
         ) &&
-        paymentEvidence(s, frame, paid, cost.destination === "lost_zone");
+        evidence.paymentEvidence(s, frame, paid, cost.destination === "lost_zone");
       check("I07", validPayment, "payment evidence");
     }
   }
 }
-function checkObserverGenerations(s: MatchState, check: InvariantCheck) {
+function checkObserverGenerations(s: Model.MatchState, check: InvariantCheck) {
   const { next } = s;
   for (const a of seats) {
     const issued =
@@ -141,7 +120,7 @@ function checkObserverGenerations(s: MatchState, check: InvariantCheck) {
     check("I08", s.observerPromptSeq[a] === issued, "seat prompt generation");
   }
 }
-function checkRoster(s: MatchState, check: InvariantCheck, a: SeatId) {
+function checkRoster(s: Model.MatchState, check: InvariantCheck, a: SeatId) {
   const c = s.config,
     deck = c.decks[a];
   const validRoster =
@@ -156,7 +135,7 @@ function checkHost(
   s: Position,
   check: InvariantCheck,
   a: SeatId,
-  e: InPlayEntityRecord,
+  e: Model.InPlayEntityRecord,
   all: Set<string>,
 ) {
   const ids = [e.id, ...e.layers.map((l) => l.id), ...e.attachments.map((x) => x.id)];
@@ -173,7 +152,7 @@ function checkHost(
     e.attachments.every((x) => x.host === e.id && validAttachment(s, x));
   check("I03", validHost, a + " host or form");
 }
-function checkCounters(s: Position, check: InvariantCheck, a: SeatId, e: InPlayEntityRecord) {
+function checkCounters(s: Position, check: InvariantCheck, a: SeatId, e: Model.InPlayEntityRecord) {
   const { next } = s,
     task = s.progress.task;
   const validCounters =
@@ -208,7 +187,7 @@ function checkPlayerBoard(s: Position, check: InvariantCheck, a: SeatId, all: Se
     cards.every((id) => s.instances[id]?.owner === a);
   check("I02", conserved, a + " conservation");
 }
-function checkPlayerUsage(s: MatchState, check: InvariantCheck, a: SeatId) {
+function checkPlayerUsage(s: Model.MatchState, check: InvariantCheck, a: SeatId) {
   const { events } = s,
     p = s.players[a];
   const since = events.slice(
@@ -223,6 +202,15 @@ function checkPlayerUsage(s: MatchState, check: InvariantCheck, a: SeatId) {
     const used = events.filter((e) => e.type === "power" && e.seat === a && e.powerKind === kind);
     check("I09", used.length === Number(kind === "vstar" ? p.vstarUsed : p.gxUsed), "power usage");
   }
+  const used = events.flatMap((e) =>
+    e.type === "knockout" && e.seat === a ? (e.usedEffects ?? []) : [],
+  );
+  check(
+    "I09",
+    new Set(used).size === used.length &&
+      canonical(used) === canonical(p.knockoutEffectsUsed ?? []),
+    "knockout usage",
+  );
   check("I07", supporters.length === Number(p.supporterUsed), "supporter usage");
   for (const kind of ["attach", "retreat"] as const)
     check(
@@ -231,9 +219,9 @@ function checkPlayerUsage(s: MatchState, check: InvariantCheck, a: SeatId) {
         Number(kind === "attach" ? p.attached : p.retreated),
       a + " turn usage " + kind,
     );
-  check("I11", referenceEpochValid(s, a), a + " reference epoch");
+  check("I11", evidence.referenceEpochValid(s, a), a + " reference epoch");
 }
-function checkLedger(s: MatchState, check: InvariantCheck) {
+function checkLedger(s: Model.MatchState, check: InvariantCheck) {
   const { config: c, events, next, inputs, receipts } = s;
   const task = s.progress.task;
   let rng = initialRandom();
@@ -247,18 +235,20 @@ function checkLedger(s: MatchState, check: InvariantCheck) {
   check("I07", canonical(rng) === canonical(rngState), "random ledger");
   let start = 2,
     cursor = 1,
-    chain = digest([digest(c), events.slice(0, 2), undefined]);
+    chain = evidence.digest([evidence.digest(c), events.slice(0, 2), undefined]);
   const complete = inputs.length === s.commitVersion && receipts.length === s.commitVersion;
   check("I10", complete && s.eventCursor === events.length, "commit boundary");
   for (const [i, r] of receipts.entries()) {
     const input = inputs[i]!;
     const matches =
-      r.seat === input.actorSeat && r.commandId === input.commandId && r.intent === intent(input);
+      r.seat === input.actorSeat &&
+      r.commandId === input.commandId &&
+      r.intent === evidence.intent(input);
     check("I10", matches && r.commitVersion === i + 1, "command receipt");
     const ordered =
       natural(r.eventEnd) && r.eventEnd >= start && natural(r.cursor) && r.cursor >= cursor;
     check("I10", ordered, "receipt boundary");
-    chain = digest([chain, events.slice(start, r.eventEnd), input]);
+    chain = evidence.digest([chain, events.slice(start, r.eventEnd), input]);
     start = r.eventEnd;
     cursor = r.cursor;
   }
@@ -268,22 +258,22 @@ function checkLedger(s: MatchState, check: InvariantCheck) {
   if (lastReceipt)
     check(
       "I10",
-      lastReceipt.stateDigest === stateDigest(s) &&
-        lastReceipt.nextDigest === digest(s.next) &&
+      lastReceipt.stateDigest === evidence.stateDigest(s) &&
+        lastReceipt.nextDigest === evidence.digest(s.next) &&
         (!s.stack.length ||
           !!task ||
           (next.type === "decision" && next.group.opened === lastReceipt.commitVersion)),
       "commit evidence",
     );
 }
-function checkVisibility(s: MatchState, check: InvariantCheck) {
+function checkVisibility(s: Model.MatchState, check: InvariantCheck) {
   const ids = Object.keys(s.instances);
   for (const key of observerKeys) {
     const view = canonical(project(s, roleFor(key), s.events, s.progress.rps));
     check("I11", !ids.some((id) => view.includes('"' + id + '"')), "internal reference");
   }
 }
-function checkResult(s: Position, check: InvariantCheck, events: StepJournal["events"]) {
+function checkResult(s: Position, check: InvariantCheck, events: Model.StepJournal["events"]) {
   const { next } = s;
   const results = events.filter((e) => e.type === "result");
   const last = events.at(-2);
@@ -311,7 +301,7 @@ function collect(run: (check: InvariantCheck) => void) {
   }
   return errors;
 }
-function hotChecks(s: Position, check: InvariantCheck, events: StepJournal["events"]) {
+function hotChecks(s: Position, check: InvariantCheck, events: Model.StepJournal["events"]) {
   const all = new Set<string>();
   check("I01", s.matchId === s.config.matchId, "match identity");
   const { next } = s;
@@ -327,18 +317,21 @@ function hotChecks(s: Position, check: InvariantCheck, events: StepJournal["even
   checkObligations(s, check);
   checkFrameTasks(s, check);
   checkStrike(s, check);
-  checkContinuation(s, check);
-  checkCurrentPrompt(s, check);
+  responses.checkContinuation(s, check);
+  responses.checkCurrentPrompt(s, check);
   checkResult(s, check, events);
 }
 export function checkHotInvariants(
-  ctx: EngineContext,
-  state: MatchHotState,
-  delta: Pick<StepJournal, "events">,
+  ctx: Model.EngineContext,
+  state: Model.MatchHotState,
+  delta: Pick<Model.StepJournal, "events">,
 ) {
   return collect((check) => hotChecks({ ...state, ...ctx }, check, delta.events));
 }
-export function checkAuditInvariants(snapshot: MatchState, behaviors?: EngineContext["behaviors"]) {
+export function checkAuditInvariants(
+  snapshot: Model.MatchState,
+  behaviors?: Model.EngineContext["behaviors"],
+) {
   const s = behaviors ? { ...snapshot, behaviors } : snapshot;
   return collect((check) => {
     hotChecks(s, check, s.events);
@@ -347,17 +340,17 @@ export function checkAuditInvariants(snapshot: MatchState, behaviors?: EngineCon
     checkConditions(s, check);
     checkAttackHistory(s, check);
     checkPayments(s, check);
-    checkAttackEvidence(s, check);
+    responses.checkAttackEvidence(s, check);
     checkObserverGenerations(s, check);
-    const turns = checkTurnHistory(s, check);
+    const turns = evidence.checkTurnHistory(s, check);
     for (const a of seats) {
       checkRoster(s, check, a);
       const personal = turns.filter((e) => e.seat === a).length;
       check("I05", personal === s.players[a].personalTurns, a + " personal turns");
-      checkPrizeHistory(s, check, a);
+      evidence.checkPrizeHistory(s, check, a);
       checkPlayerUsage(s, check, a);
     }
-    checkPromptGroup(s, check);
+    responses.checkPromptGroup(s, check);
     checkLedger(s, check);
     checkVisibility(s, check);
   });
