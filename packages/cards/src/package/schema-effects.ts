@@ -3,6 +3,7 @@ import { isHandCost, validCosts, type EffectNode } from "@open-poke-dojo/engine"
 import {
   boardCondition,
   cardPredicate,
+  refine,
   identifier,
   name,
   count,
@@ -380,16 +381,18 @@ function valid(n: Raw) {
       return validBoardEffect(n) && validChoiceEffect(n);
   }
 }
-const validated = union
-  .refine(
+const validated = refine(
+  union,
+  [
     (n) => n.kind !== "pay_discard_cost" || !(n.filter && n.predicate),
     "Cost filter and predicate are mutually exclusive",
-  )
-  .refine(
+  ],
+  [
     (n) => n.kind !== "evolve_from_deck" || n.target !== "source" || (n.max ?? 1) === 1,
     "Source evolution may select only one host",
-  )
-  .refine(valid, "Invalid search limits");
+  ],
+  [valid, "Invalid search limits"],
+);
 export const effectNode = boundedTree(node, 32, 65536);
 export const effects = (min = 0): z.ZodType<EffectNode[]> =>
   z

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { type AbilitySlotDefinition, type AttackSlotDefinition } from "@open-poke-dojo/engine";
 import {
   identifier,
+  refine,
   name,
   count,
   natural,
@@ -15,8 +16,8 @@ import {
 } from "./schema-primitives.js";
 import { effects } from "./schema-effects.js";
 const powerKind = z.enum(["vstar", "gx"]).optional();
-export const ability = z
-  .strictObject({
+export const ability = refine(
+  z.strictObject({
     id: identifier,
     name,
     powerKind,
@@ -36,19 +37,20 @@ export const ability = z
     quota: z
       .union([z.enum(["entity", "unlimited"]), z.strictObject({ group: identifier })])
       .optional(),
-  })
-  .refine(
+  }),
+  [
     (x) => !x.activation || (!x.script && !x.staticModifiers),
     "INVALID_RULE: conflicting activation",
-  )
-  .refine(
+  ],
+  [
     (x) =>
       x.script !== undefined ||
       x.staticModifiers !== undefined ||
       x.knockoutCounters !== undefined ||
       x.activation !== undefined,
     "missing ability behavior",
-  ) as unknown as z.ZodType<AbilitySlotDefinition>;
+  ],
+) as unknown as z.ZodType<AbilitySlotDefinition>;
 const damage = count.multipleOf(10);
 const recipients = count.max(9).optional();
 const traits = tag.array().min(1).optional();
@@ -81,8 +83,8 @@ const alternateCost = z.discriminatedUnion("when", [
   z.strictObject({ when: z.literal("moved_to_active_this_turn"), cost: energy.array() }),
   z.strictObject({ when: z.literal("opponent_trait"), trait: tag, cost: energy.array().min(1) }),
 ]);
-export const attack: z.ZodType<AttackSlotDefinition> = z
-  .strictObject({
+export const attack: z.ZodType<AttackSlotDefinition> = refine(
+  z.strictObject({
     id: identifier,
     name,
     cost: energy.array(),
@@ -127,21 +129,26 @@ export const attack: z.ZodType<AttackSlotDefinition> = z
     extraEnergyEffect: z
       .strictObject({ cost: energy.array().min(1), effect: effects(1), replace: flag })
       .optional(),
-  })
-  .refine(
+  }),
+  [
     (move) => [move.preDamageEffect, move.preDamageSwitch, move.coin].filter(Boolean).length <= 1,
     "Choose one pre-damage continuation",
-  )
-  .refine(
+  ],
+  [
     (move) => !(typeof move.coin === "object" && move.damageExpr),
     "Conflicting coin damage formula",
-  )
-  .refine((move) => {
-    if (!move.preDamageCount) return true;
-    const step = move.preDamageEffect?.[move.preDamageCount.step];
-    if (move.damageExpr || (move.preDamageCount.removeAfter && step?.kind !== "behavior"))
-      return false;
-    return (
-      step?.kind === "behavior" || (step?.kind === "discard_attached_energy" && "attribute" in step)
-    );
-  }, "Pre-damage count must refer to an Energy discard or registered behavior step") as z.ZodType<AttackSlotDefinition>;
+  ],
+  [
+    (move) => {
+      if (!move.preDamageCount) return true;
+      const step = move.preDamageEffect?.[move.preDamageCount.step];
+      if (move.damageExpr || (move.preDamageCount.removeAfter && step?.kind !== "behavior"))
+        return false;
+      return (
+        step?.kind === "behavior" ||
+        (step?.kind === "discard_attached_energy" && "attribute" in step)
+      );
+    },
+    "Pre-damage count must refer to an Energy discard or registered behavior step",
+  ],
+) as z.ZodType<AttackSlotDefinition>;

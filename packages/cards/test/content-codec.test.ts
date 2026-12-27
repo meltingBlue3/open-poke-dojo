@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { expect, test } from "vitest";
-import { canonicalBytes, readContentJson } from "../src/index.js";
+import { canonicalBytes, contentLimits, readContentJson } from "../src/index.js";
 
 const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 const text = (v: unknown) => new TextDecoder().decode(canonicalBytes(v));
@@ -18,6 +18,81 @@ test("the digest is stable for object order, sensitive to arrays and sorts keys 
 });
 
 const bytes = (v: string) => new TextEncoder().encode(v);
+
+test("canonical input uses UTF-16 key order and exactly the JSON.stringify spelling of strings", () => {
+  const literal = '{"":0,"10":-9007199254740991,"2":9007199254740991,"𠀀":"中文","\uffff":true}';
+  expect(readContentJson(bytes(literal))).toEqual(JSON.parse(literal));
+  const characters = String.fromCharCode(...Array.from({ length: 128 }, (_, i) => i)) + "𠀀";
+  expect(readContentJson(bytes(JSON.stringify(characters)))).toBe(characters);
+  for (const raw of [
+    literal.replace("\uffff", "\\uffff"),
+    '{"2":1,"10":2}',
+    '{"\ue000":0,"𠀀":1}',
+    '{"x":[{"b":1,"a":2}]}',
+    '{"\\u0061":1}',
+    '"\\u000A"',
+    '"\\u000B"',
+    '"\\ud840\\udc00"',
+    '"\\/"',
+    ' {"a":1}',
+    '{"a" :1}',
+    '{"a": 1}',
+    "[1,\t2]",
+    "[]\n",
+  ]) {
+    expect(() => readContentJson(bytes(raw)), raw).toThrow("INVALID_CONTENT: non-canonical bytes");
+    expect(readContentJson(bytes(raw), "authoring")).toEqual(JSON.parse(raw));
+  }
+});
+
+test("records have null prototypes and inherited property names are ordinary data keys", () => {
+  const raw = '{"__proto__":{"own":1},"constructor":{},"hasOwnProperty":0,"toString":false}';
+  for (const mode of ["canonical", "authoring"] as const) {
+    const record = readContentJson(bytes(raw), mode) as Record<string, unknown>;
+    expect(Object.getPrototypeOf(record)).toBeNull();
+    expect(Object.getPrototypeOf(record.__proto__)).toBeNull();
+    expect(Object.getPrototypeOf(record.constructor)).toBeNull();
+    expect(Object.getOwnPropertyDescriptor(record, "__proto__")).toEqual({
+      value: { own: 1 },
+      enumerable: true,
+      configurable: true,
+      writable: true,
+    });
+    expect(text(record)).toBe(raw);
+    expect(() => readContentJson(bytes('{"__proto__":0,"__proto__":1}'), mode)).toThrow(
+      "duplicate key",
+    );
+  }
+});
+
+test("lexical errors and resource limits still take precedence over canonical ordering", () => {
+  for (const mode of ["canonical", "authoring"] as const) {
+    expect(() => readContentJson(bytes('{"b":0,"a":1,"\\u0062":2}'), mode)).toThrow(
+      "duplicate key",
+    );
+    expect(() => readContentJson(bytes("true false"), mode)).toThrow("unexpected trailing input");
+    for (const raw of [
+      "-0",
+      "-9007199254740992",
+      "9007199254740992",
+      "01",
+      "-01",
+      "1.0",
+      "1E0",
+      '"\n"',
+      '"\\x00"',
+      '"\\udfff"',
+    ])
+      expect(() => readContentJson(bytes(raw), mode), raw).toThrow();
+  }
+  const { depth, nodes } = contentLimits;
+  const nested = "[".repeat(depth) + "0" + "]".repeat(depth);
+  expect(() => readContentJson(bytes(nested))).not.toThrow();
+  expect(() => readContentJson(bytes("[" + nested + "]"))).toThrow("RESOURCE_LIMIT");
+  const values = "[" + "0,".repeat(nodes - 2) + "0]";
+  expect(readContentJson(bytes(values))).toHaveLength(nodes - 1);
+  expect(() => readContentJson(bytes("[0," + values.slice(1)))).toThrow("RESOURCE_LIMIT");
+});
 
 test("the JSON reader catches duplicate decoded keys and lossy lexemes before a schema can drop them", () => {
   for (const raw of ['{"a":1,"a":2}', '[{"a":1,"\\u0061":1}]', '{"x": {"z":0,"z":0}}']) {

@@ -1,7 +1,7 @@
 ---
 owner: maintainers
 status: active
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-28
 ---
 
 # 在隔离的 Linux 测试机上安装与回退
@@ -22,7 +22,7 @@ last_reviewed: 2026-12-25
 
 ```bash
 umask 022
-archive='opd-<完整提交 SHA>-cn-multi-7.3-d-linux-x64.tar.gz'
+archive='opd-<完整提交 SHA>-cn-multi-7.6-m7.15-linux-x64.tar.gz'
 digest='<该运行摘要中的 64 位 SHA-256>'
 root=/srv/opd-test
 rid=$(python3 install.py stage "$archive" "$digest" "$root") || exit 1
@@ -43,10 +43,23 @@ cat "$root/current/release.json"
 
 GitHub 工作流在临时目录解包，启动仅在随机回环端口监听、使用一次性密码的独立 PostgreSQL，再经临时 HTTPS Caddy 检查 SPA/JS、图片路径隔离、API、Socket.IO 轮询与 WSS，建立双边试牌，重启 Node 后检查同一会话、对局视角和幂等开局。它不启动真正的 systemd 单元，不代表目标系统证书、权限、防火墙、真机浏览器或并发容量已验收。
 
-示例 Node 堆上限 192 MiB，服务软/硬限制 320/384 MiB；V8 堆不包含所有原生分配。测试机有约 1.7 GiB 内存时，也要为系统、PG 与 Caddy 留余量。用 `systemctl show opd-test.service -p MemoryCurrent -p MemoryPeak -p NRestarts` 配合 `free -h` 和 PG 进程观察。健康检查成功不代表并发负载可承受；如出现重启、OOM 或频繁换页，先减少并发，核实余量后再调整。
+### aliyun-test 单实例水位
+
+- 按 1.7 GiB RAM、2.0 GiB Swap 规划。[启动脚本](../../deploy/linux/start.sh)把 V8 老生代限制在 256 MiB。新生代、原生分配和文件缓冲也消耗内存。[服务单元](../../deploy/linux/opd-test.service)设置 `MemoryHigh=384M` 作为回收和限速水位，`MemoryMax=512M` 作为硬上限。即使应用用满 512 MiB，物理内存预算仍给系统、PostgreSQL 18 和 Caddy 留约 1.2 GiB。Swap 只作应急缓冲。
+- 本地用 `cn-multi-7.6-m7.15` 额外挂载 21,696 行合成图鉴，并行发起 8 次查询，分别演练 12 和 32 个双边试牌房间的开局与重启恢复。Node 进程峰值 RSS 约 295 MiB，出现在依赖导入阶段（Windows x64、Node 24.18、临时 PostgreSQL 17）。进程 RSS、[独立图鉴基准](browse-card-index.md)与 systemd 单元的内存统计口径不同。目标机请在冷启动、打开图鉴、并发开局和恢复旧局时分别采样。
+- [外部连接池](../../packages/database/src/client.ts)每实例最多 10 条连接，空闲 30 秒后回收，建连超时 10 秒，开启 TCP keepalive。连接串中的 `sslmode` 等参数交给驱动处理。看到 `database_pool_error` 时按日志中的安全错误码排查，再用已登录的测试账号读取牌组列表（`GET /api/decks`），确认下一次数据库查询能恢复。不要粘贴连接串或直接重放结果未知的写事务。
+
+```bash
+systemctl show opd-test.service -p MemoryHigh -p MemoryMax -p MemoryCurrent -p MemoryPeak -p NRestarts
+free -h
+vmstat 1 5
+```
+
+结合 PostgreSQL 占用与换页情况判断余量。若持续接近限速水位、频繁换页或出现 OOM 重启，先减少并发并检查日志，再复测。健康检查和本地演练都无法证明目标机的并发上限。
 
 ## 升级与回退
 
-1. 在切换前保存 `readlink /srv/opd-test/current` 的旧目标；先将新的 tarball **stage** 到新目录，检查新清单、迁移与内容兼容。备份专用数据库并在隔离空库验证可恢复。不同提交/内容有不同目录；同一标识拒绝覆盖。
-2. 计划短暂停机，先停止测试单元，再 `activate` 新标识并启动。切换是原子替换符号链接；Web 与后台非无中断更新，避免切换窗口中新客户端连接旧进程。重复首次验收。
-3. 旧程序与现有数据库迁移历史、冻结对局/引擎版本都兼容时，停止单元，`python3 install.py activate <旧标识> /srv/opd-test` 后重新启动。脚本不会反向执行 SQL。若不兼容，保留现状，先把备份恢复到另一个隔离库并验证，再决定是否切换；不要自动清库或覆盖当前库。保留旧产物、原始版本信息与管理员管理的卡图。
+1. 在切换前保存 `readlink /srv/opd-test/current` 的旧目标。先将新的 tarball **stage** 到新目录，检查新清单、迁移与内容兼容。不同提交/内容有不同目录，同一标识拒绝覆盖。
+2. **升级前备份 `opd_test` 数据库**。安排停写，停止测试单元，确认连接指向专用测试库。用 PostgreSQL 18 的 [pg_dump](https://www.postgresql.org/docs/18/app-pgdump.html) 将自定义格式备份写入受限的发布目录外路径，例如 `pg_dump -Fc -d opd_test -f "$backup"`（`backup` 指向新文件）。在另一隔离空库用 `pg_restore --exit-on-error -d "$restore_db" "$backup"` 验证可恢复后再继续。备份或恢复失败时保留旧版本，勿启动新版本的自动迁移。
+3. 核对已安装单元与新包模板。切换符号链接不会更新 `/etc/systemd/system/opd-test.service`，如需同步内存限制，保留本机用户和路径配置，验证后执行 `systemctl daemon-reload`。再 `activate` 新标识并启动，重复首次验收，确认实际生效的水位和重启次数。
+4. 旧程序与现有数据库迁移历史、冻结对局/引擎版本都兼容时，停止单元，`python3 install.py activate <旧标识> /srv/opd-test` 后重新启动。脚本不会反向执行 SQL。若不兼容，保留现状，先把备份恢复到另一个隔离库并验证，再决定是否切换，不要自动清库或覆盖当前库。保留旧产物、原始版本信息与管理员管理的卡图。

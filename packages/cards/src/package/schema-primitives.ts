@@ -19,17 +19,55 @@ import {
   type StaticModifierSpec,
 } from "@open-poke-dojo/engine";
 import { boundedTree } from "./schema-budget.js";
+
+type Check<T> = readonly [accept: (value: T) => boolean, message?: string];
+
+// Zod 3 builds a context and a bound callback for every .refine() in a chain.
+// Group synchronous predicates and only build paths for actual failures.
+// Zod still parses every field, and a dirty row still runs every predicate.
+export function refine<S extends z.ZodTypeAny, U extends z.output<S>>(
+  base: S,
+  rule: [(value: z.output<S>) => value is U],
+): z.ZodEffects<S, U>;
+export function refine<S extends z.ZodTypeAny>(
+  base: S,
+  ...rules: Check<z.output<S>>[]
+): z.ZodEffects<S>;
+export function refine<S extends z.ZodTypeAny>(
+  base: S,
+  ...rules: Check<z.output<S>>[]
+): z.ZodEffects<S> {
+  const schema = base.superRefine((value, ctx) => {
+    for (const [accept, message] of rules)
+      if (!accept(value)) ctx.addIssue({ code: "custom", message });
+  });
+  class Refined extends z.ZodEffects<S> {
+    override _parse(input: z.ParseInput) {
+      if (input.parent.common.async) return super._parse(input);
+      const result = base._parseSync(input);
+      if (result.status === "aborted") return result;
+      let valid = true;
+      for (const [accept, message] of rules) {
+        if (accept(result.value)) continue;
+        z.addIssueToContext(this._getOrReturnCtx(input), { code: "custom", message });
+        valid = false;
+      }
+      return valid ? result : z.DIRTY(result.value);
+    }
+  }
+  return new Refined(schema._def);
+}
+
 // JSON has no nominal IDs. Validate each field before crossing into the engine.
-export const identifier = z
-  .string()
-  .regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u)
-  .refine((s) => !(s in Object.prototype));
+export const identifier = refine(z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u), [
+  (s) => !(s in Object.prototype),
+]);
 export const name = z.string().min(1).max(160);
 export const count = z.number().int().min(1).max(1000);
 export const natural = z.number().int().min(0).max(10000);
-export const energy = count.refine((n): n is EnergyAttributeCode =>
-  Object.hasOwn(ENERGY_ATTRIBUTE_BY_CODE, n),
-);
+export const energy = refine(count, [
+  (n): n is EnergyAttributeCode => Object.hasOwn(ENERGY_ATTRIBUTE_BY_CODE, n),
+]);
 export const flag = z.boolean().optional();
 export const side = z.enum(EFFECT_SIDES);
 export const drawSide = z.enum(DRAW_SIDES).optional();

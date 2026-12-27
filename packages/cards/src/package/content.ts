@@ -14,7 +14,7 @@ import {
 } from "@open-poke-dojo/engine";
 import type { CardCatalogEntry, Format, FormatInfo } from "../catalog-types.js";
 import { expandDeck } from "../decks.js";
-import { canonicalBytes, readContentJson, type Sha256 } from "./codec.js";
+import { canonicalBytes, readPackageJson, type Sha256 } from "./codec.js";
 import { checkEffectWork } from "./definition.js";
 import { normalizePackageV2ToV3 } from "./legacy-v2.js";
 
@@ -31,12 +31,10 @@ const document = source.extend({
   schemaVersion: z.literal(3),
   sha256: z.string().regex(/^[0-9a-f]{64}$/u),
 });
-const rawEnvelope = z
-  .object({
-    schemaVersion: z.union([z.literal(2), z.literal(3)]),
-    sha256: z.string().regex(/^[0-9a-f]{64}$/u),
-  })
-  .passthrough();
+const rawEnvelope = z.object({
+  schemaVersion: z.union([z.literal(2), z.literal(3)]),
+  sha256: document.shape.sha256,
+});
 
 export function defaultFormatInfo(id: Format): FormatInfo {
   if (id === "standard") return { id, name: "标准赛制", shortName: "标准" };
@@ -102,7 +100,11 @@ function switchHint(d: Extract<CardDefinition, { category: "trainer" }>) {
 }
 export function freeze<T>(value: T): T {
   if (value && typeof value === "object" && !Object.isFrozen(value)) {
-    for (const v of Object.values(value)) freeze(v);
+    if (Array.isArray(value)) {
+      for (let i = 0; i < value.length; i++) freeze(value[i]);
+    } else {
+      for (const key in value) if (Object.hasOwn(value, key)) freeze(value[key]);
+    }
     Object.freeze(value);
   }
   return value;
@@ -331,14 +333,13 @@ export function buildPackage(input: unknown, sha: Sha256) {
   return canonicalBytes({ ...body, sha256: sha(canonicalBytes(body)) });
 }
 export function readPackage(bytes: Uint8Array, sha: Sha256) {
-  const parsed = rawEnvelope.parse(readContentJson(bytes));
-  const { sha256, ...rawBody } = parsed;
-  if (sha(canonicalBytes(rawBody)) !== sha256) throw Error("PACKAGE_DIGEST_MISMATCH");
+  const { value, bodyBytes } = readPackageJson(bytes);
+  const { schemaVersion, sha256 } = rawEnvelope.parse(value);
+  if (sha(bodyBytes()) !== sha256) throw Error("PACKAGE_DIGEST_MISMATCH");
+  // Keep all original fields for strict validation, including unknown keys.
   const normalized =
-    rawBody.schemaVersion === 2
-      ? normalizePackageV2ToV3(rawBody as Record<string, unknown>)
-      : rawBody;
-  const { sha256: _ignored, ...body } = document.parse({ ...normalized, sha256 });
+    schemaVersion === 2 ? normalizePackageV2ToV3(value as Record<string, unknown>) : value;
+  const body = document.parse(normalized);
   return Object.freeze({ ...compile(body), sha256 });
 }
 export type LoadedPackage = ReturnType<typeof readPackage>;

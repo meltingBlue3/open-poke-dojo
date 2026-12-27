@@ -10,4 +10,4 @@ node_bin=${OPD_NODE:-/usr/bin/node}
 [[ -x $node_bin && $("$node_bin" -p 'process.versions.node.split(".")[0]') == 24 ]] || {
   echo "Set OPD_NODE to an absolute Node 24 executable path" >&2; exit 1;
 }
-exec "$node_bin" --max-old-space-size=192 runtime/apps/server/dist/main.js
+exec "$node_bin" --max-old-space-size=256 runtime/apps/server/dist/main.js

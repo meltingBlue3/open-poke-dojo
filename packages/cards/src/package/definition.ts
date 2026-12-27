@@ -9,6 +9,7 @@ import {
 } from "@open-poke-dojo/engine";
 import {
   cardPredicate,
+  refine,
   identifier,
   name,
   count,
@@ -99,8 +100,8 @@ const pokemon = z.strictObject({
   attacks: attack.array(),
   abilities: ability.array(),
 });
-export const definition = z
-  .discriminatedUnion("category", [
+export const definition = refine(
+  z.discriminatedUnion("category", [
     pokemon,
     z.strictObject({
       ...base,
@@ -122,13 +123,13 @@ export const definition = z
       basic: z.boolean(),
       provides: energy.array().min(1).optional(),
     }),
-  ])
-  .refine((card) => !card.script || !card.energyProfile?.onHandAttach)
-  .refine(
+  ]),
+  [(card) => !card.script || !card.energyProfile?.onHandAttach],
+  [
     (card) => !card.energyProfile?.hostPredicate || (card.category === "energy" && !card.basic),
     "Host predicates require a special Energy",
-  )
-  .refine(
+  ],
+  [
     (card) =>
       !card.onActiveAttackDamage ||
       (card.category === "trainer" && card.subtype === "pokemon_tool") ||
@@ -137,11 +138,11 @@ export const definition = z
         !card.basic &&
         card.energyProfile?.onActiveAttackDamageAttribute !== undefined),
     "Attack damage response requires a Pokemon Tool or matching special Energy",
-  )
-
-  .refine(
+  ],
+  [
     (card) =>
       card.energyProfile?.onActiveAttackDamageAttribute === undefined ||
       (card.category === "energy" && !card.basic && !!card.onActiveAttackDamage?.length),
     "Energy damage response requires special Energy and effects",
-  ) as unknown as z.ZodType<CardDefinition>;
+  ],
+) as unknown as z.ZodType<CardDefinition>;

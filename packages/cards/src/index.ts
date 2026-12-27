@@ -4,7 +4,7 @@ export type * from "./catalog-types.js";
 export { summaryBehavior } from "./ability-summary.js";
 export { checked, expandDeck, validDraft, type DeckCardEntry, type PresetDeck } from "./decks.js";
 export * from "./opening-hand.js";
-export * from "./package/codec.js";
+export { canonicalBytes, contentLimits, readContentJson, type Sha256 } from "./package/codec.js";
 export * from "./package/content.js";
 export { normalizePackageV2ToV3 } from "./package/legacy-v2.js";
 export type { PackageBody, ResolvedProfile } from "./package/profile.js";

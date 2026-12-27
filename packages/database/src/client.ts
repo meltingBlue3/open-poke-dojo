@@ -8,11 +8,28 @@ export interface DatabaseOptions {
   connectionString?: string;
   dataDir?: string;
 }
+
+// pg evicts a failed idle client. Log only SQLSTATE or known socket codes,
+// never the error, client, or connection details.
+const safeCode =
+  /^(?:[A-Z0-9]{5}|ECONNRESET|ECONNREFUSED|ECONNABORTED|ETIMEDOUT|EHOSTUNREACH|ENETUNREACH|ENOTFOUND|EAI_AGAIN)$/u;
+function poolError(error: NodeJS.ErrnoException) {
+  const value = error.code;
+  const code = typeof value === "string" && safeCode.test(value) ? value : undefined;
+  console.error(JSON.stringify({ level: 50, msg: "database_pool_error", code }));
+}
+
 export async function createDatabase(options: DatabaseOptions = {}) {
   const pool = options.connectionString
-    ? new Pool({ connectionString: options.connectionString })
+    ? new Pool({
+        connectionString: options.connectionString,
+        max: 10,
+        idleTimeoutMillis: 30_000,
+        connectionTimeoutMillis: 10_000,
+        keepAlive: true,
+      })
     : null;
-  pool?.on("error", () => console.error(JSON.stringify({ level: 50, msg: "database_pool_error" })));
+  pool?.on("error", poolError);
   const local = pool ? null : new PGlite(options.dataDir);
   const db = pool ? postgres(pool, { schema }) : embedded(local!, { schema });
   return {
