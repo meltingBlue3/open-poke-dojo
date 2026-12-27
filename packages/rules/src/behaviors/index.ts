@@ -1,3 +1,15 @@
+import { lockExecutedSlotNextTurn } from "./attack-restriction.js";
+import { twoHeadsBonusCount } from "./coin-damage.js";
+import { deckTopSelectionScripts } from "./deck-top-selection.js";
+import { benchProtectionScripts } from "./combat-bench-protection.js";
+import { boardCounterScripts } from "./board-counters.js";
+import { damageHealingScripts } from "./board-damage-healing.js";
+import { boardTargetedHealingScripts } from "./board-targeted-healing.js";
+import { energyTypedDiscardScripts } from "./energy-typed-discard.js";
+import { combatCountBonusScripts } from "./combat-count-bonuses.js";
+import { passiveProtectionScripts } from "./combat-protection.js";
+import { sourceEnergyRoutingScripts } from "./energy-source-routing.js";
+import { blindHandScripts } from "./hand-blind-discard.js";
 import { boardSwitchGateScripts } from "./board-switch-gates.js";
 import { damageSuppressionScripts } from "./damage-suppression.js";
 import { handEnergyCostScripts } from "./hand-energy-cost.js";
@@ -54,6 +66,18 @@ export const historicalScripts = Object.freeze([
 ]);
 const RULE_SCRIPTS: readonly CardScript[] = [
   ...historicalScripts,
+  lockExecutedSlotNextTurn,
+  twoHeadsBonusCount,
+  ...deckTopSelectionScripts,
+  ...benchProtectionScripts,
+  ...boardCounterScripts,
+  ...damageHealingScripts,
+  ...boardTargetedHealingScripts,
+  ...energyTypedDiscardScripts,
+  ...combatCountBonusScripts,
+  ...passiveProtectionScripts,
+  ...sourceEnergyRoutingScripts,
+  ...blindHandScripts,
   ...boardSwitchGateScripts,
   ...damageSuppressionScripts,
   ...handEnergyCostScripts,

@@ -3,6 +3,9 @@ import { projection } from "./card-batch-io.mjs";
 // Printed footer and embedded ability review (M7.9). A changed seven-column source record reopens review.
 // Never infer a value from a missing field on an unlisted print.
 const reviewed = Object.freeze({
+  22870: "d83027013094e40af6f2d0c661b836835ce7be6b5d083759759215e5f77491ab", // 古老的羽毛化石
+  23038: "a26156cb098242f29530feb435b56c6f3108c0df7ff10420d76ad3aab428c721", // 古老的羽毛化石
+  23118: "94c2d83a6cf8425486eb6655fdd6d7bc5fcbdcb1c2b55bc8842d0290ddb4dbce", // 古老的羽毛化石
   18754: "1278088450ad0773dd2e94b394aa9bba5c1c3d27e91be220e9763d31f9baa82c", // 古老的根状化石
   18755: "a8e0021006764ef9d63da2e9656a4d40f73950af33c982597bf841f851c7ae78", // 古老的背盖化石
   18995: "aea7f33a43e3a9eadd390e6978089197e97e78b34ca70549a99fd728414ab66f", // 古老的根状化石
@@ -34,7 +37,8 @@ const reviewed = Object.freeze({
 // is verified even on variants that lack the [特性] marker in the raw source.
 function splitPrintedAbility(detail) {
   const [body, featureDesc, ...tail] = detail.ruleText.split("|");
-  const featureName = detail.yorenCode === "Y1525" ? "原始之根" : "背盖守护";
+  const featureName = { Y1525: "原始之根", Y1526: "背盖守护", Y1686: "羽毛守护" }[detail.yorenCode];
+  if (!featureName) return { detail, conflict: true };
   const usage = tail.pop();
   if (
     tail.length &&

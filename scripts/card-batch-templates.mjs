@@ -1,3 +1,4 @@
+import { matchPassiveTemplate } from "./card-batch-passive-templates.mjs";
 import { standardAttackTemplate } from "./card-batch-standard.mjs";
 import { targetedDamage, clean, cost, rule } from "./card-batch-facts.mjs";
 const searches = {
@@ -56,7 +57,7 @@ export function attackTemplate(a) {
       tag: "draw",
       fields: { damage: d, a5Effect: [{ kind: "draw_cards", side: "self", count: Number(m[1]) }] },
     };
-  return standardAttackTemplate(text, raw);
+  return standardAttackTemplate(text, raw, a.abilityName);
 }
 export function abilityTemplate(a) {
   const t = clean(a.featureDesc);
@@ -74,7 +75,7 @@ export function abilityTemplate(a) {
     "当这只宝可梦，在战斗场上受到对手宝可梦的招式的伤害时，将3个伤害指示物放置于使用了招式的宝可梦身上。"
   )
     return { tag: "retaliate_three", fields: { script: "std.retaliate-three" } };
-  return null;
+  return matchPassiveTemplate(t);
 }
 const gaps = [
   ["ko_energy_transfer", /昏厥.{0,160}(?:能量.{0,45}附着|附着.{0,45}能量)/u],

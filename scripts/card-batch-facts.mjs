@@ -1,3 +1,4 @@
+import { standardAttackTemplate } from "./card-batch-standard.mjs";
 import { reviewedDetail } from "./card-batch-reviewed.mjs";
 import { isDeepStrictEqual as same } from "node:util";
 import { classifyAndSegmentTrainer } from "../tools/card-import/dist/trainer.js";
@@ -184,6 +185,14 @@ export function sameDefinition(rec, d) {
     const target = targetedDamage(a);
     if (target) {
       if (!matchesTarget(target.fields, attack)) return "attacks.target_damage";
+      continue;
+    }
+    // Pure multipliers have no printed base. A zero base alone does not prove a reprint:
+    // require the exact full-clause template, factor, predicate and execution hooks.
+    if (damage.endsWith("×") && attack.damage === 0 && typeof attack.coin !== "object") {
+      const expected = standardAttackTemplate(clean(a.abilityText), damage);
+      const { id: _id, name: _name, cost: _cost, ...actual } = attack;
+      if (!expected || !same(expected.fields, actual)) return "attacks.multiplier";
       continue;
     }
     const plain = damage === "none" ? 0 : /^(\d+)[+×-]?$/u.exec(damage)?.[1];

@@ -1,3 +1,9 @@
+import { parentAttackTemplate } from "./card-batch-parent-templates.mjs";
+import { turnAttackTemplate } from "./card-batch-turn-templates.mjs";
+import { matchDamageHealingTemplate } from "./card-batch-passive-templates.mjs";
+import { boardAttackTemplate } from "./card-batch-board-templates.mjs";
+import { matchDamageTemplate } from "./card-batch-damage-templates.mjs";
+import { zoneAttackTemplate } from "./card-batch-zone-templates.mjs";
 // A candidate is safe to scaffold only if one template accounts for the entire clause.
 const positive = (s) => Number.isSafeInteger(Number(s)) && Number(s) > 0;
 const gain = (s) => positive(s) && Number(s) % 10 === 0;
@@ -182,7 +188,7 @@ function conditional(t, d) {
     },
   });
 }
-export function standardAttackTemplate(t, raw) {
+function legacyAttackTemplate(t, raw) {
   if (typeof raw !== "string" || (raw !== "none" && !/^[1-9]\d*[+×]?$/u.test(raw))) return null;
   const d = parseInt(raw, 10) || 0;
   if (!Number.isSafeInteger(d)) return null;
@@ -196,4 +202,15 @@ export function standardAttackTemplate(t, raw) {
   if (m && d > 0 && gain(m[2]))
     return hit("bench_extra", d, { targets: { benchDamage: Number(m[2]), count: Number(m[1]) } });
   return afterTemplate(t, d) ?? deckTemplate(t, d) ?? support(t, d);
+}
+export function standardAttackTemplate(t, raw, name) {
+  return (
+    legacyAttackTemplate(t, raw) ??
+    zoneAttackTemplate(t, raw) ??
+    matchDamageTemplate(t, raw) ??
+    boardAttackTemplate(t, raw) ??
+    matchDamageHealingTemplate(t, raw) ??
+    turnAttackTemplate(t, raw) ??
+    parentAttackTemplate(t, raw, name)
+  );
 }

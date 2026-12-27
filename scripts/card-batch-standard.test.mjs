@@ -1,3 +1,10 @@
+import "./card-batch-deferred.cases.mjs";
+import "./card-batch-parent.cases.mjs";
+import "./card-batch-board.cases.mjs";
+import "./card-batch-damage-templates.cases.mjs";
+import "./card-batch-passive.cases.mjs";
+import "./card-batch-zone.cases.mjs";
+import "./card-batch-turn.cases.mjs";
 import { expect, test } from "vitest";
 import { packageBodySchema } from "../packages/cards/dist/index.js";
 import { findScriptResolutionErrors } from "../packages/engine/dist/index.js";
@@ -267,7 +274,7 @@ test.each([
 });
 test("unsupported factors, switch timing and target changes cannot silently pass", () => {
   expect(
-    attackTemplate(atk("追加造成对手战斗宝可梦身上放置的伤害指示物数量×20伤害。", "30+")),
+    attackTemplate(atk("追加造成对手战斗宝可梦身上放置的伤害指示物数量×60伤害。", "30+")),
   ).toBeNull();
   expect(attackTemplate(atk(heads + "追加造成20伤害。", "10"))).toBeNull();
   for (const [tag, raw, text] of cases.filter((x) =>
@@ -312,15 +319,15 @@ if (process.env.OPD_M52A_SOURCE_SQLITE) {
     const data = rows({ db: process.env.OPD_M52A_SOURCE_SQLITE });
     const before = projection(data);
     const reviewed = data.map(parseRow).filter((r) => r.review);
-    expect(reviewed).toHaveLength(26);
+    expect(reviewed).toHaveLength(29);
     const embedded = reviewed.filter((r) => r.review === "embedded-ability");
-    expect(embedded).toHaveLength(9);
-    expect(new Set(embedded.map(signature)).size).toBe(2);
+    expect(embedded).toHaveLength(12);
+    expect(new Set(embedded.map(signature)).size).toBe(3);
     for (const r of embedded) {
       expect(r.d.ruleText.split("|")).toHaveLength(2);
       expect(r.features).toEqual([
         {
-          featureName: r.gid === "Y1525" ? "原始之根" : "背盖守护",
+          featureName: { Y1525: "原始之根", Y1526: "背盖守护", Y1686: "羽毛守护" }[r.gid],
           featureDesc: JSON.parse(r.raw.detail_json).ruleText.split("|")[1],
         },
       ]);
