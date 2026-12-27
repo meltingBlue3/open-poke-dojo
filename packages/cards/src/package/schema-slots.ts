@@ -53,11 +53,22 @@ const damage = count.multipleOf(10);
 const recipients = count.max(9).optional();
 const traits = tag.array().min(1).optional();
 const targets = z.union([
-  z.strictObject({ zone: z.enum(["any_opponent", "opponent_bench"]), count: recipients }),
+  z.strictObject({
+    zone: z.enum(["any_opponent", "opponent_bench"]),
+    count: recipients,
+    predicate: cardPredicate.optional(),
+  }),
   z
-    .strictObject({ benchDamage: damage, all: flag, count: recipients, traits })
+    .strictObject({
+      benchDamage: damage,
+      all: flag,
+      count: recipients,
+      traits,
+      predicate: cardPredicate.optional(),
+    })
     .refine((x) => !(x.all && x.count), "Choose all or a target count"),
   z.strictObject({
+    predicate: cardPredicate.optional(),
     extraEnergy: z.strictObject({
       cost: energy.array().min(1),
       damage,

@@ -102,7 +102,7 @@ function boardCommands(use: Current): RuleOps["board"] {
     detach(target, card, dest) {
       const e = host(target),
         index = e.attachments.findIndex((a) => a.card === card);
-      return attachmentOps.detachForEffect(use(), e, index, dest === "lost_zone");
+      return attachmentOps.detachForEffect(use(), e, index, dest);
     },
     attach(target, card, from) {
       const tx = use(),

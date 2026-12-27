@@ -16,13 +16,14 @@ import { discard } from "./zones.js";
 import { moveCards, takeForPlay } from "./movement.js";
 import { handEnergyFrame, bind } from "./attachments.js";
 import { drain } from "./reactions.js";
+import { isDeferred } from "../../triggers/queue.js";
 
 export { setWindow, ask, answer, prompt, pause, request } from "./core.js";
 export { pushFrame, popFrame, expandStep, complete, setBehaviorStepState } from "./core.js";
 export { flip, beginCoins, coins } from "./core.js";
 export * from "./main-actions.js";
 export { survive, checkup } from "./checkup.js";
-export { drain } from "./reactions.js";
+export { drain, drainMoved } from "./reactions.js";
 
 export function start(tx: EngineTx) {
   core.setWindow(tx, "S0");
@@ -94,6 +95,13 @@ export function effectCheckpoint(tx: EngineTx) {
 }
 
 export function modify(tx: EngineTx, n: Extract<EffectNode, { kind: "modifier" }>) {
+  if (
+    n.modifier.kind === "attack_coin_flip" &&
+    (n.modifier.scope !== "entity" ||
+      !n.modifier.duration.startsWith("until_end") ||
+      n.modifier.value !== 1)
+  )
+    throw Error("invalid attack declaration modifier");
   const s = tx.s,
     owner = core.effectSeat(tx),
     seat = n.side === "self" ? owner : other(owner),
@@ -114,7 +122,7 @@ export function modify(tx: EngineTx, n: Extract<EffectNode, { kind: "modifier" }
       sourceCardId,
       ...(source ? { sourceEntityId: source.id } : {}),
       ...(n.modifier.scope === "entity" ? { target: s.players[seat].active!.id } : {}),
-      attackApplied: s.window === "A5",
+      attackApplied: s.window === "A5" || n.modifier.kind === "attack_coin_flip",
     }),
   );
 }
@@ -156,8 +164,9 @@ export function batch(tx: EngineTx, cards: string[], target: number) {
   core.emit(tx, { type: "attachBatch", seat: s.current, target: host.id, members: ids });
   for (const id of ids) bind(tx, id, host, "hand", "batch");
   drain(tx, 1);
-  if (s.triggers.length && interrupt(tx, { kind: "batch" })) return;
-  if (s.triggers.length && s.config.rules.granular) core.pause(tx, { kind: "batch" });
+  if (s.triggers.some((t) => !isDeferred(t)) && interrupt(tx, { kind: "batch" })) return;
+  if (s.triggers.some((t) => !isDeferred(t)) && s.config.rules.granular)
+    core.pause(tx, { kind: "batch" });
   else drain(tx);
 }
 

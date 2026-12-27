@@ -19,14 +19,14 @@ const twinBlade = basic("piercing multi-target probe", {
 const tera = basic("tera target", { ruleTags: ["tera"], hp: 230 });
 const ward = basic("ward target", { protections: { preventAttackDamage: true } });
 
-test("16277: only active defender effects are bypassed, even with multi-target piercing", () => {
+test("16277: piercing bypasses defender effects for both active and selected bench targets", () => {
   const g = testGame([twinBlade], [hit("pierce"), host(0), host(0)], {
     B: [ward, tera],
     bench: { B: [1] },
   });
   // Official FAQ expects 50 damage both times, including a Tera on the Bench.
   expect(g.s.players.B.active!.damageCounters).toBe(5);
-  expect(g.s.players.B.bench[0]!.damageCounters).toBe(0);
+  expect(g.s.players.B.bench[0]!.damageCounters).toBe(5);
 });
 
 const cobalt: StaticModifierSpec = {
@@ -62,7 +62,7 @@ test("18745: default A1 legality does not distinguish the second player's first 
   expect(g.actions()).toContainEqual({ kind: "attack", attack: "hit" });
 });
 
-test("18745: dynamic damage prevention cannot scope protection by attacker stage and attribute", () => {
+test("18745 negative control: legacy host filters still refer to the defending host", () => {
   const shield = basic("conditional protection probe", {
     attacks: [
       {

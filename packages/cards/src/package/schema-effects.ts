@@ -272,8 +272,24 @@ function validEffectEnergy(n: Of<"attach_effect_energy">) {
     (!n.anyEnergy || (n.zone === "discard" && n.attribute === undefined))
   );
 }
+function validModifierFilters(n: Of<"modifier">) {
+  const { kind, filter } = n.modifier;
+  if (!filter) return true;
+  if (filter.defender && kind !== "damage_out") return false;
+  return (
+    (!filter.attackerPredicate && filter.opponentAttackOnly === undefined) ||
+    kind === "damage_in" ||
+    kind === "prevent_attack_damage"
+  );
+}
 function validModifier(n: Of<"modifier">) {
-  if (n.modifier.filter?.defender && n.modifier.kind !== "damage_out") return false;
+  if (!validModifierFilters(n)) return false;
+  if (n.modifier.kind === "attack_coin_flip")
+    return (
+      n.modifier.scope === "entity" &&
+      n.modifier.duration.startsWith("until_end") &&
+      n.modifier.value === 1
+    );
   if (n.modifier.duration === "until_match_end" || n.modifier.kind === "attack_damage_prize")
     return (
       n.side === "self" &&

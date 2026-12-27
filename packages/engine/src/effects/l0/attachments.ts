@@ -10,7 +10,7 @@ import type { Trigger } from "../../triggers/queue.js";
 import { live, suppressed } from "../../modifiers/index.js";
 import { type EngineTx, effectSeat, emit, pushFrame } from "./core.js";
 import { moveCards, takeForPlay } from "./movement.js";
-import { checkTarget } from "./protection.js";
+import { checkTarget, cureStaticConditions } from "./protection.js";
 import { drain, trigger } from "./reactions.js";
 
 function hpBonusFilter(d: ReturnType<typeof definition>) {
@@ -79,6 +79,7 @@ export function bind(
     ],
   ] as const)
     if (value) s.modifiers.push({ ...common, id: id + ":" + card, kind, value, ...extra });
+  cureStaticConditions(s, e);
   trigger(tx, e, card, "attached", originZone, timing);
 }
 
@@ -87,10 +88,16 @@ export function detachForEffect(
   tx: EngineTx,
   host: InPlayEntityRecord,
   index: number,
-  lost = false,
+  destination: "discard" | "lost_zone" | "hand" | "deck_shuffle" = "discard",
 ) {
   if (!host.attachments[index] || checkTarget(tx, host)) return 0;
-  detach(tx, host, index, lost);
+  detach(
+    tx,
+    host,
+    index,
+    destination === "lost_zone",
+    destination === "hand" || destination === "deck_shuffle" ? destination : "discard",
+  );
   return 1;
 }
 
@@ -99,7 +106,7 @@ export function detach(
   e: InPlayEntityRecord,
   i: number,
   lost = false,
-  destination: "discard" | "deck_top" = "discard",
+  destination: "discard" | "deck_top" | "hand" | "deck_shuffle" = "discard",
 ) {
   const a = e.attachments[i];
   if (!a) return;
@@ -107,7 +114,12 @@ export function detach(
     event = s.eventCursor;
   const seat = s.instances[a.card]!.owner;
   const from = { attachments: e };
-  if (destination === "deck_top") {
+  if (destination === "hand") {
+    moveCards(tx, { seat, from, to: "hand", cards: [a.card] });
+    emit(tx, { type: "returned", seat, card: a.card });
+  } else if (destination === "deck_shuffle") {
+    moveCards(tx, { seat, from, to: "deck", position: "shuffle", cards: [a.card] });
+  } else if (destination === "deck_top") {
     moveCards(tx, { seat, from, to: "deck", position: "top", cards: [a.card] });
     emit(tx, { type: "attachmentDeckTop", seat, card: a.card });
   } else {

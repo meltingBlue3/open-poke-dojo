@@ -1,5 +1,7 @@
 import { actionLocked } from "../behaviors/active.js";
-import { manualEffect } from "../behaviors/registry.js";
+import { getCardScript, manualEffect } from "../behaviors/registry.js";
+import { readView } from "../behaviors/view.js";
+import type { CardInstanceId } from "../domain/identity.js";
 import {
   canPay,
   meetsRequirements,
@@ -228,6 +230,11 @@ function stadiumAction({ s, seat, actions, p, active }: Query, d: Trainer, card:
   )
     actions.push({ kind: "stadium", card });
 }
+function firstTurnSupporter(s: Position, seat: SeatId, card: CardInstanceId, d: Trainer) {
+  if (s.turn !== 1 || s.config.rules.firstTurn?.supporter) return true;
+  const hook = d.script && getCardScript(d.script, s.behaviors).allowFirstTurnSupporter;
+  return !!(hook && hook(readView({ s, seat, card, zone: "hand" as const })));
+}
 function trainerActions({ s, seat, actions, p }: Query, d: Trainer, i: number) {
   const id = p.hand[i]!,
     card = ref(s, seat, i);
@@ -236,7 +243,7 @@ function trainerActions({ s, seat, actions, p }: Query, d: Trainer, i: number) {
     (d.subtype !== "supporter" ||
       actionLocked(s, seat, "supporter") ||
       p.supporterUsed ||
-      (s.turn === 1 && !s.config.rules.firstTurn?.supporter))
+      !firstTurnSupporter(s, seat, id, d))
   )
     return;
   const sources = d.pairPlayCount ?? 1,

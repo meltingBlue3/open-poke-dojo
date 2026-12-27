@@ -9,6 +9,7 @@ import {
   type AttackSlotDefinition,
 } from "../domain/content.js";
 import type { Position as S, InPlayEntityRecord as E } from "../state/model.js";
+import { matchesCardPredicate, type CardPredicate } from "../domain/predicate.js";
 import { board, definition, pokemon, top } from "../state/queries.js";
 import {
   queryEffectiveAbilities,
@@ -25,6 +26,9 @@ import {
   canScriptAttackAgain,
 } from "../behaviors/registry.js";
 import { available } from "../usage/index.js";
+import { collectActiveScripts } from "../behaviors/active.js";
+import { readView } from "../behaviors/view.js";
+import type { CardInstanceId } from "../domain/identity.js";
 import { matchEnergy } from "../energy/matcher.js";
 import type { Task } from "../resolution/progress.js";
 export const has = (s: S, e: E | null, rule: string) =>
@@ -51,7 +55,10 @@ export function copyableAttacks(s: S, move: AttackSlotDefinition) {
   return sources.flatMap(({ e, index }) =>
     pokemon(s, e)
       .attacks.filter(
-        (a) => !a.copy && (a.powerKind !== "gx" || (available(p, "gx") && !move.powerKind)),
+        (a) =>
+          !a.copy &&
+          (a.powerKind !== "gx" || (available(p, "gx") && !move.powerKind)) &&
+          canDeclareAttack(s, p.active!, a, top(e)),
       )
       .map((body) => ({ source: top(e), body, index, name: pokemon(s, e).name })),
   );
@@ -67,6 +74,13 @@ export function executingAttack(s: S, id: string) {
   const form = source.asPokemon ?? (source.category === "pokemon" ? source : undefined);
   const body = form?.attacks.find((a) => a.id === copied.slot && !a.copy);
   if (body) return { declared, body };
+}
+function canDeclareAttack(s: S, user: E, move: AttackSlotDefinition, attackCard?: CardInstanceId) {
+  return !collectActiveScripts(s, "onQueryCanAttack", move, attackCard).some(
+    ({ source, script }) =>
+      ["board", "attachment", "stadium", "attack"].includes(source.zone) &&
+      script.onQueryCanAttack!(readView({ ...source, user, move })) === false,
+  );
 }
 function requirementsMet(s: S, a: AttackSlotDefinition) {
   const { requirements } = a;
@@ -98,6 +112,7 @@ export function moves(s: S, second = false) {
     .filter(
       (a) =>
         requirementsMet(s, a) &&
+        canDeclareAttack(s, e, a, a.borrowed?.source ?? a.grant?.card) &&
         !modifierValues(s, s.current, "cannot_attack", e, a.id).length &&
         (!a.copy || copyableAttacks(s, a).length) &&
         (!second || repeat || (!a.grant && !first?.granted)) &&
@@ -116,15 +131,22 @@ function currentLock(s: S, key: keyof S["progress"]["locks"]) {
 }
 export const handPlayLocked = (s: S, trainerOnly = false) =>
   !!currentLock(s, trainerOnly ? "trainer_hand" : "hand");
-function matchingBenchSlots(s: S, traits: RuleTag[] | undefined) {
+function matchingBenchSlots(s: S, traits: RuleTag[] | undefined, predicate?: CardPredicate) {
   return s.players[other(s.current)].bench.flatMap((e, i) =>
-    !traits || pokemon(s, e).ruleTags?.some((t) => traits.includes(t)) ? [i + 1] : [],
+    (!traits || pokemon(s, e).ruleTags?.some((t) => traits.includes(t))) &&
+    matchesTarget(s, e, predicate)
+      ? [i + 1]
+      : [],
   );
+}
+function matchesTarget(s: S, e: E, predicate?: CardPredicate) {
+  return !predicate || matchesCardPredicate(pokemon(s, e), predicate, e);
 }
 export function benchRecipients(s: S, move: AttackSlotDefinition) {
   return matchingBenchSlots(
     s,
     move.targets && "traits" in move.targets ? move.targets.traits : undefined,
+    move.targets?.predicate,
   );
 }
 /** Conditional costs always extend the declared attack's effective cost, not the copied text. */
@@ -161,8 +183,15 @@ export function damageTargets(
   const damage = bonus?.damage ?? ("benchDamage" in spec ? spec.benchDamage : undefined);
   if (!damage && !("zone" in spec)) return { slots: [], count: 0 };
   const traits = bonus?.traits ?? ("traits" in spec ? spec.traits : undefined);
-  const slots = matchingBenchSlots(s, traits);
-  if ("zone" in spec && spec.zone === "any_opponent") slots.unshift(0);
+  const slots = matchingBenchSlots(s, traits, spec.predicate);
+  const active = s.players[other(s.current)].active;
+  if (
+    "zone" in spec &&
+    spec.zone === "any_opponent" &&
+    active &&
+    matchesTarget(s, active, spec.predicate)
+  )
+    slots.unshift(0);
   return {
     slots,
     count: targetCount(spec, slots.length, bonus?.targetCount),

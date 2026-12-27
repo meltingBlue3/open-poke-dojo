@@ -201,12 +201,12 @@ test("Burning Darkness counts an actual prize already taken rather than remainin
   expect(g.s.players.B.active!.damageCounters).toBe(21);
 });
 
-test("Screw Shoot RFC: an attached energy detachment cannot return to hand with available RuleOps", () => {
+test("Screw Shoot RFC: discard then recover still schedules a false reattachment response", () => {
   expectTypeOf<Parameters<RuleOps["board"]["detach"]>[2]>().toEqualTypeOf<
-    "discard" | "lost_zone" | undefined
+    "discard" | "lost_zone" | "hand" | "deck_shuffle" | undefined
   >();
   expectTypeOf<Extract<ZoneMove["from"], "attachment">>().toBeNever();
-  // The nearest supported operation (discard then recover) falsely schedules
+  // The former workaround (discard then recover) falsely schedules
   // Boomerang Energy's discard-trigger response. Returning it to hand must not.
   const probe = basic("detachment gap probe", {
     attacks: [

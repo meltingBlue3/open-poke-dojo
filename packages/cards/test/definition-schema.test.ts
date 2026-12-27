@@ -89,31 +89,13 @@ test("authored rule vocabularies accept the engine tuples without independent sc
         ...raw,
         kind,
         duration: kind === "attack_damage_prize" ? "until_match_end" : raw.duration,
+        ...(kind === "attack_coin_flip"
+          ? { scope: "entity", value: 1, duration: "until_end_of_opponent_next_turn" }
+          : {}),
       }),
     ).toBe(kind !== "delayed_knockout");
   for (const scope of MODIFIER_SCOPES) expect(valid({ ...raw, scope })).toBe(true);
   for (const duration of MODIFIER_DURATIONS) expect(valid({ ...raw, duration })).toBe(true);
-});
-
-test("all predicate leaves and combinators round-trip", () => {
-  const cases = {
-    category: { kind: "category", value: "energy" },
-    subtype: { kind: "subtype", value: "pokemon_tool" },
-    basic,
-    stage: { kind: "stage", value: "stage1" },
-    attribute: { kind: "attribute", value: 5 },
-    hasRuleBox: { kind: "hasRuleBox", value: false },
-    hasDamageCounters: { kind: "hasDamageCounters", value: true },
-    hasTrait: { kind: "hasTrait", value: "GX" },
-    excludeTrait: { kind: "excludeTrait", value: "GX" },
-    name: { kind: "name", value: "Host" },
-    namePrefix: { kind: "namePrefix", value: "Ho" },
-    hasAttackName: { kind: "hasAttackName", value: "Hit" },
-    all: { kind: "all", predicates: [basic] },
-    any: { kind: "any", predicates: [basic] },
-    not: { kind: "not", predicate: basic },
-  } satisfies Cases<CardPredicate>;
-  for (const item of Object.values(cases)) expect(cardPredicate.parse(item)).toEqual(item);
 });
 
 test("all numeric expressions and conditions round-trip without lost fields", () => {

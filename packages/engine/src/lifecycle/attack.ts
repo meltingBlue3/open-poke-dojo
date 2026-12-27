@@ -4,7 +4,7 @@ import { withRuleOps } from "../behaviors/mutation.js";
 import { type EngineTx, combatOps, flowOps, zonesOps } from "../effects/operations.js";
 import { evaluateValueExpr, needsOpponentHandInspection } from "../domain/expr.js";
 import { executingAttack, copyableAttacks, Unresolved } from "../modifiers/rules.js";
-import { attacks } from "../modifiers/index.js";
+import { attacks, values } from "../modifiers/index.js";
 import { checkpoint } from "./turn.js";
 import { other, type AttackSlotDefinition } from "../domain/content.js";
 import type { InPlayEntityRecord } from "../state/model.js";
@@ -31,6 +31,16 @@ function failsDeclaration(tx: EngineTx, e: InPlayEntityRecord, move: AttackSlotD
   }
   return false;
 }
+function failedDelay(tx: EngineTx) {
+  flowOps.closeChain(tx);
+  flowOps.setWindow(tx, "A7");
+  checkpoint(tx);
+}
+function beginDelayedCheck(tx: EngineTx, id: string) {
+  flowOps.failure(tx, id);
+  flowOps.beginCoins(tx, { kind: "coins", count: 1 });
+  if (flowOps.coins(tx)) afterCoin(tx, id);
+}
 export function attack(tx: EngineTx, id: string) {
   const s = tx.s;
   flowOps.setWindow(tx, "A1");
@@ -38,6 +48,13 @@ export function attack(tx: EngineTx, id: string) {
   const e = s.players[s.current].active!,
     move = attacks(s, e).find((a) => a.id === id);
   if (!move) throw Error("invalid attack slot");
+  if (values(s, s.current, "attack_coin_flip", e, id).length) return beginDelayedCheck(tx, id);
+  declareMove(tx, id);
+}
+function declareMove(tx: EngineTx, id: string): void {
+  const s = tx.s,
+    e = s.players[s.current].active!;
+  const move = attacks(s, e).find((a) => a.id === id)!;
   if (failsDeclaration(tx, e, move)) return;
   combatOps.attack(tx, id, move.grant?.card ?? top(e), !!move.grant);
   if (move.borrowed) flowOps.copyAttack(tx, move.borrowed.source, move.borrowed.slot);
@@ -73,7 +90,7 @@ export function copyAttack(tx: EngineTx, id: string, index: number) {
 }
 
 // A borrowed attack replaces the text, not the user or the A1 declaration.
-function executeMove(tx: EngineTx, id: string, move: AttackSlotDefinition) {
+function executeMove(tx: EngineTx, id: string, move: AttackSlotDefinition): void {
   const s = tx.s,
     target = other(s.current),
     e = s.players[s.current].active!;
@@ -124,10 +141,14 @@ function executeMove(tx: EngineTx, id: string, move: AttackSlotDefinition) {
   }
   hit(tx, id);
 }
-export function afterCoin(tx: EngineTx, id: string) {
+export function afterCoin(tx: EngineTx, id: string): void {
   flowOps.failure(tx);
   const group = tx.s.progress.pendingCoin!;
   const flips = group.rounds[group.activeRoundIndex]!.flips;
+  if (tx.s.window === "A2") {
+    if (!flips[0]!.adopted) return failedDelay(tx);
+    return declareMove(tx, id);
+  }
   const move = executingAttack(tx.s, id)!.body;
   const coinDamage = move.coin;
   if (coinDamage && coinDamage !== "fail_on_tails")

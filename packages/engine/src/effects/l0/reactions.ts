@@ -1,9 +1,10 @@
 import type { CardInstanceId } from "../../domain/identity.js";
 import { board } from "../../state/queries.js";
 import { clone, type InPlayEntityRecord } from "../../state/model.js";
-import { reactions, type Trigger } from "../../triggers/queue.js";
-import { type EngineTx, effectSeat, emit, pushFrame } from "./core.js";
+import { isDeferred, reactions, type Trigger } from "../../triggers/queue.js";
+import { type EngineTx, emit, pushFrame, setWindow } from "./core.js";
 import { canAffectTarget } from "../../modifiers/protection.js";
+import { collectActiveScripts } from "../../behaviors/active.js";
 import { checkTarget } from "./protection.js";
 import { swap, countersOn } from "./position.js";
 
@@ -32,27 +33,44 @@ export function trigger(
 }
 
 export function drain(tx: EngineTx, limit = Infinity, retainedPoison = false) {
-  const s = tx.s,
-    p = s.players[effectSeat(tx)];
-  while (s.triggers.length && limit-- > 0) {
-    const t = s.triggers.shift()!,
+  const s = tx.s;
+  while (limit-- > 0) {
+    const index = s.triggers.findIndex((t) => !isDeferred(t));
+    if (index < 0) break;
+    const t = s.triggers.splice(index, 1)[0]!,
+      seat = s.instances[t.card]!.owner,
+      p = s.players[seat],
       host = board(p).find((x) => x.id === t.entityId);
     if (!host) continue;
-    for (const effect of reactions(s, host, t, retainedPoison)) {
+    for (const { source, effect } of reactions(s, host, t, retainedPoison)) {
       if (effect.kind === "host_counters") {
         const n = effect.count;
         if (!Number.isSafeInteger(n) || n < 1) throw Error("invalid counter count");
-        if (!checkTarget(tx, host, { source: effect.source }, n))
-          countersOn(tx, effectSeat(tx), host, n);
+        if (!checkTarget(tx, host, { source: effect.source, controller: source.seat }, n))
+          countersOn(tx, seat, host, n);
         continue;
       }
       if (effect.kind === "switch_host") {
         if (
           p.bench.includes(host) &&
           p.active &&
-          canAffectTarget(tx, p.active, { source: "ability", switching: true })
+          canAffectTarget(tx, p.active, {
+            source: "ability",
+            switching: true,
+            controller: source.seat,
+          })
         )
-          swap(tx, effectSeat(tx), p.bench.indexOf(host), "bench", { source: "ability" });
+          swap(tx, seat, p.bench.indexOf(host), "bench", {
+            source: "ability",
+            controller: source.seat,
+          });
+        continue;
+      }
+      if (source.ability && t.type === "attached" && source.host !== host) {
+        s.triggers.push({
+          ...t,
+          deferred: { source: source.card, seat: source.seat, nodes: clone(effect.nodes) },
+        });
         continue;
       }
       const parent = s.stack.at(-1);
@@ -60,4 +78,66 @@ export function drain(tx: EngineTx, limit = Infinity, retainedPoison = false) {
       else pushFrame(tx, effect.nodes, [t.card], "M");
     }
   }
+}
+
+/** Consume one deferred reaction only after the enclosing action, prizes and promotion settle. */
+export function drainMoved(tx: EngineTx): "frame" | "mutation" | undefined {
+  const s = tx.s;
+  while (s.triggers.length) {
+    const t = s.triggers.shift()!;
+    const host = board(s.players[s.instances[t.card]!.owner]).find((x) => x.id === t.entityId);
+    if (!host) continue;
+    if (t.deferred) {
+      const pending = t.deferred;
+      if (
+        host.layers.at(-1)?.id !== t.formId ||
+        !collectActiveScripts(s, "didAttachFromHand").some(
+          ({ source }) =>
+            source.ability && source.card === pending.source && source.seat === pending.seat,
+        ) ||
+        !canAffectTarget(tx, host, { source: "ability", controller: pending.seat })
+      )
+        continue;
+      setWindow(tx, "K");
+      pushFrame(
+        tx,
+        t.deferred.nodes,
+        [t.deferred.source],
+        "checkpoint",
+        host.id,
+        undefined,
+        t.deferred.seat,
+      );
+      s.stack.at(-1)!.reaction = { entity: host.id, attachment: { card: t.card, form: t.formId } };
+      return "frame";
+    }
+    if (t.type !== "moved_active") throw Error("undrained attachment or evolution");
+    // The transition fact, not the final slot, establishes entry. The same form
+    // can react even when a later step has already returned it to the Bench.
+    if (s.checkpointOrigin === "checkup" || s.instances[t.card]!.owner !== s.current) continue;
+    for (const { source, effect } of reactions(s, host, t, false)) {
+      const usage = host.id + "/" + (source.ability?.id ?? source.card);
+      const used = s.players[source.seat].entityAbilityUsed;
+      if (used.includes(usage)) continue;
+      used.push(usage);
+      if (effect.kind === "host_counters") {
+        if (!Number.isSafeInteger(effect.count) || effect.count < 1)
+          throw Error("invalid counter count");
+        if (
+          !checkTarget(tx, host, { source: effect.source, controller: source.seat }, effect.count)
+        )
+          countersOn(tx, source.seat, host, effect.count);
+        s.triggers.unshift(t);
+        return "mutation";
+      }
+      if (effect.kind !== "effects") continue;
+      // Keep the fact until any other effective slots on this entity have had their turn.
+      s.triggers.unshift(t);
+      setWindow(tx, "K");
+      pushFrame(tx, effect.nodes, [source.card], "checkpoint", host.id, undefined, source.seat);
+      s.stack.at(-1)!.reaction = { entity: host.id, usage };
+      return "frame";
+    }
+  }
+  return undefined;
 }

@@ -157,6 +157,53 @@ const combos: EffectNode[] = [
   { kind: "attach_deck_energy", max: 3, anyEnergy: true, sameHost: true },
   boost,
   {
+    kind: "modifier",
+    side: "opponent",
+    modifier: {
+      kind: "attack_coin_flip",
+      scope: "entity",
+      duration: "until_end_of_opponent_next_turn",
+      value: 1,
+    },
+  },
+  {
+    kind: "modifier",
+    side: "self",
+    modifier: {
+      kind: "damage_in",
+      scope: "seat",
+      duration: "until_end_of_opponent_next_turn",
+      value: -30,
+      filter: { opponentAttackOnly: true },
+    },
+  },
+  {
+    kind: "modifier",
+    side: "self",
+    modifier: {
+      kind: "prevent_attack_damage",
+      scope: "entity",
+      duration: "until_end_of_opponent_next_turn",
+      value: 1,
+      filter: {
+        attackerPredicate: {
+          kind: "all",
+          predicates: [
+            { kind: "basic", value: true },
+            { kind: "hasEnergy", value: false },
+          ],
+        },
+      },
+    },
+  },
+  {
+    kind: "attach_deck_energy",
+    max: 2,
+    anyEnergy: true,
+    sameHost: true,
+    hostPredicate: { kind: "not", predicate: { kind: "hasEnergy", value: true } },
+  },
+  {
     kind: "choose",
     onlyAvailable: true,
     branches: [[{ kind: "switch_active", side: "self", target: "active" }], [boost]],
@@ -242,6 +289,19 @@ test.each(
 
 // Contradictory field combinations are explicitly rejected at the authoring boundary.
 test.each([
+  ...[{ attackerPredicate: { kind: "hasEnergy", value: true } }, { opponentAttackOnly: true }].map(
+    (filter) => ({
+      kind: "modifier",
+      side: "self",
+      modifier: {
+        kind: "max_hp",
+        scope: "seat",
+        duration: "until_end_of_own_turn",
+        value: 30,
+        filter,
+      },
+    }),
+  ),
   {
     kind: "attach_deck_energy",
     max: 2,

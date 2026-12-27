@@ -1,4 +1,4 @@
-import { damageQuery, extraPrizes } from "../damage/scripts.js";
+import { damagePierces, damageQuery, extraPrizes } from "../damage/scripts.js";
 import { type EngineTx, attachmentOps, combatOps, flowOps } from "../effects/operations.js";
 import {
   executingAttack,
@@ -91,15 +91,16 @@ export function hit(
       const user = pokemon(s, e),
         defender = pokemon(s, receiver);
       const weakness = queryEffectiveWeakness(s, receiver);
-      const pierces = move.ignore?.defenderEffects && !bench && seat === target;
+      const ctx = { user: e, defender: receiver, move };
+      const pierces = seat === target && damagePierces(s, ctx, bench);
       const blocks = () =>
         !pierces &&
         (protectedTarget(s, receiver) ||
-          modifierValues(s, seat, "prevent_attack_damage", receiver).length > 0 ||
+          modifierValues(s, seat, "prevent_attack_damage", receiver, undefined, undefined, e)
+            .length > 0 ||
           (bench && defender.ruleTags?.includes("tera")) ||
           (receiver.protections?.preventAttackDamage ?? defender.protections?.preventAttackDamage));
       const blocked = blocks();
-      const ctx = { user: e, defender: receiver, move };
       const prizes = seat === target ? extraPrizes(s, ctx) : 0;
       batch.push({
         seat,

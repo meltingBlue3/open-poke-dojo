@@ -51,9 +51,24 @@ export function finishKnockouts(tx: EngineTx) {
   settle(tx);
 }
 
+function readyForReactions(s: EngineTx["s"]) {
+  return (
+    !s.pendingPrizes.length &&
+    [s.players.A, s.players.B].every((p) => p.active && p.prizes.some((slot) => slot.card))
+  );
+}
+
 export function settle(tx: EngineTx) {
-  if (settleBoard(tx) !== "continue") return;
   const s = tx.s;
+  // Once prizes and promotions are settled, a deferred reaction can own the checkpoint.
+  if (readyForReactions(s)) {
+    const reaction = flowOps.drainMoved(tx);
+    if (reaction) {
+      if (reaction === "mutation" || runFrames(tx)) checkpoint(tx);
+      return;
+    }
+  }
+  if (settleBoard(tx) !== "continue") return;
   if (s.checkpointOrigin === "end_turn") return checkupAfterEndTurn(tx);
   if (s.progress.endTurn) return endTurn(tx);
   if (s.checkpointOrigin === "effect") return flowOps.main(tx);

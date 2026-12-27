@@ -57,7 +57,7 @@ export interface AbilitySlotDefinition {
   id: Id.AbilitySlotId;
   name: string;
 }
-export type AttackTargets =
+export type AttackTargets = { predicate?: CardPredicate } & (
   | { zone: "any_opponent" | "opponent_bench"; count?: number }
   | { benchDamage: number; all?: boolean; count?: number; traits?: RuleTag[] }
   | {
@@ -67,7 +67,8 @@ export type AttackTargets =
         targetCount?: number;
         traits?: RuleTag[];
       };
-    };
+    }
+);
 export interface AttackSlotDefinition {
   id: string;
   name: string;

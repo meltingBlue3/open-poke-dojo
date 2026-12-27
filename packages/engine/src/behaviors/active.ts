@@ -68,6 +68,7 @@ export function collectActiveScripts(
   s: Position,
   hook: keyof CardHooks,
   move?: AttackSlotDefinition,
+  attackCard?: CardInstanceId,
 ) {
   const out: BoundScript[] = [];
   if (!s.behaviors?.hooks.includes(hook)) return out;
@@ -88,7 +89,7 @@ export function collectActiveScripts(
   if (move?.script && user)
     append(out, hook, move.script, {
       s,
-      card: top(user),
+      card: attackCard ?? top(user),
       seat: s.current,
       zone: "attack",
       host: user,

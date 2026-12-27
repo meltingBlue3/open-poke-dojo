@@ -6,6 +6,16 @@ import { readView } from "../behaviors/view.js";
 import { Unresolved } from "../domain/unresolved.js";
 import type { Position } from "../state/model.js";
 
+/** Resolve penetration for this damage recipient using only currently effective scripts. */
+export function damagePierces(s: Position, ctx: AttackContext, bench: boolean) {
+  if (ctx.move.ignore?.defenderEffects) return true;
+  return collectActiveScripts(s, "onQueryDamagePierce", ctx.move).some(
+    ({ script, source }) =>
+      ["board", "attachment", "stadium", "attack"].includes(source.zone) &&
+      script.onQueryDamagePierce!(readView({ ...source, ...ctx, bench })) === true,
+  );
+}
+
 export function damageQuery(s: Position, ctx: AttackContext, pierces: boolean) {
   const hooks = collectActiveScripts(s, "onQueryDamage", ctx.move);
   if (!hooks.length) return;

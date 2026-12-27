@@ -38,7 +38,7 @@ export function swap(
   seat: SeatId,
   index: number,
   target: "active" | "bench",
-  options: { source?: EffectSource; healOutgoing?: number } = {},
+  options: { source?: EffectSource; controller?: SeatId; healOutgoing?: number } = {},
 ) {
   const { healOutgoing, ...cause } = options;
   const s = tx.s,
@@ -58,7 +58,30 @@ export function swap(
 }
 
 export function activate(tx: EngineTx, seat: SeatId, moved = false) {
-  if (moved) tx.s.players[seat].active!.movedToActiveTurn = tx.s.turn;
+  if (moved) {
+    const s = tx.s,
+      host = s.players[seat].active!;
+    host.movedToActiveTurn = s.turn;
+    if (
+      seat === s.current &&
+      s.turn &&
+      !(["K", "H"].includes(s.window) && s.checkpointOrigin === "checkup") &&
+      s.window !== "Z" &&
+      s.window !== "C" &&
+      s.behaviors?.hooks.includes("didMoveToActive")
+    ) {
+      const fact = {
+        type: "moved_active",
+        originZone: "bench",
+        targetSlot: "active",
+        entityId: host.id,
+        formId: host.layers.at(-1)!.id,
+        card: top(host),
+      } as const;
+      s.triggers.push(fact);
+      emit(tx, fact);
+    }
+  }
   tx.s.progress.activeSince[seat] = ++tx.s.transitionSeq;
   emit(tx, { type: "activation", seat });
 }
@@ -82,7 +105,12 @@ export function clear(tx: EngineTx, e: InPlayEntityRecord) {
     if (tx.s.progress.locks[key]?.target === e.id) delete tx.s.progress.locks[key];
   clearConditions(e);
   tx.s.modifiers = tx.s.modifiers.filter(
-    (m) => !(m.attackApplied && m.scope === "entity" && m.target === e.id),
+    (m) =>
+      !(
+        (m.attackApplied || m.kind === "attack_coin_flip") &&
+        m.scope === "entity" &&
+        (m.target ?? m.sourceEntityId) === e.id
+      ),
   );
 }
 

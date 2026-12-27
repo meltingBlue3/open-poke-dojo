@@ -3,7 +3,12 @@ import type { BoardMatchCondition } from "../domain/expr.js";
 import type { ActiveModifier } from "../modifiers/index.js";
 import type { ConditionSpec } from "../conditions/index.js";
 import type { SeatId, RuleTag } from "../domain/content.js";
-import type { CardInstanceId, InPlayEntityId, EnergyAttributeCode } from "../domain/identity.js";
+import type {
+  CardInstanceId,
+  FormId,
+  InPlayEntityId,
+  EnergyAttributeCode,
+} from "../domain/identity.js";
 import type { Window } from "../state/model.js";
 export interface Protections {
   preventAttackDamage?: boolean;
@@ -300,4 +305,10 @@ export interface ResolutionFrame {
   stepState?: StepState;
   iterationTarget?: InPlayEntityId;
   remainingIterationTargets?: InPlayEntityId[];
+  reaction?:
+    | { entity: InPlayEntityId; usage: string }
+    | {
+        entity: InPlayEntityId;
+        attachment: { card: CardInstanceId; form: FormId };
+      };
 }

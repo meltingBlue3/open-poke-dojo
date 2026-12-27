@@ -22,7 +22,7 @@ function effectSource(s: Position, controller: SeatId): EffectSource {
   if (s.progress.borrowed) return "trainer";
   const sources = s.stack.at(-1)?.sourceCards ?? [];
   if (
-    s.window === "M" &&
+    (s.window === "M" || !!s.stack[0]?.reaction) &&
     sources.some((card) => {
       const d = definition(s, card);
       return (

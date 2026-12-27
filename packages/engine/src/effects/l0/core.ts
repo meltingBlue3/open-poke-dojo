@@ -1,4 +1,3 @@
-import { boardAbilities } from "../../modifiers/rules.js";
 import { digest } from "../../state/evidence.js";
 import { other, type SeatId } from "../../domain/content.js";
 import { ENGINE_VERSION, type CardInstanceId, type InPlayEntityId } from "../../domain/identity.js";
@@ -19,7 +18,7 @@ import { top } from "../../state/queries.js";
 import { turnUsage } from "../../usage/index.js";
 import { collectActiveScripts } from "../../behaviors/active.js";
 import { readView } from "../../behaviors/view.js";
-import { Unresolved, actor } from "../../modifiers/rules.js";
+import { Unresolved, actor, boardAbilities } from "../../modifiers/rules.js";
 import type { Task, CoinFlipGroup, CoinFlipRound } from "../../resolution/progress.js";
 import { taskPrompt } from "../../choices/task.js";
 
@@ -366,7 +365,8 @@ function appendGroupFlip(tx: EngineTx, g: CoinFlipGroup, round: CoinFlipRound) {
     raw = designated ? null : roll(tx, "group:" + g.groupId);
   const forced = forceTails(tx);
   const value = g.forcedOutcome ?? raw ?? g.designation!;
-  const replacement = forced ? undefined : resolveFlip(s, "group:" + g.groupId, value);
+  const purpose = s.window === "A2" ? "attack_coin_flip" : "group:" + g.groupId;
+  const replacement = forced ? undefined : resolveFlip(s, purpose, value);
   round.flips.push({
     cursor,
     raw,
@@ -379,11 +379,8 @@ function appendGroupFlip(tx: EngineTx, g: CoinFlipGroup, round: CoinFlipRound) {
 function forceTails(tx: EngineTx) {
   const s = tx.s,
     t = s.progress.locks.tails;
-  if (
-    s.window === "C" ||
-    t?.seat !== effectSeat(tx) ||
-    s.players[effectSeat(tx)].personalTurns !== t.turn
-  )
+  const seat = effectSeat(tx);
+  if (s.window === "C" || t?.seat !== seat || s.players[seat].personalTurns !== t.turn)
     return false;
   delete s.progress.locks.tails;
   return true;

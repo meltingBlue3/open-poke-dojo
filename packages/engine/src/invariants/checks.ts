@@ -15,6 +15,7 @@ import { checkStrike, checkAttackHistory } from "./attack.js";
 import { checkConditions } from "./conditions.js";
 import { checkObligations, checkFrameTasks } from "./obligations.js";
 import * as responses from "./damage-response.js";
+import { isDeferred } from "../triggers/queue.js";
 function validLayer(s: Position, l: Model.FormLayer) {
   if (l.cards[0] !== l.card) return false;
   const d = definition(s, l.card);
@@ -73,8 +74,23 @@ function checkOpening(s: Model.MatchState, check: InvariantCheck) {
 function checkPending(s: Position, check: InvariantCheck) {
   const task = s.progress.task;
   const triggersReserved =
-    !s.triggers.length || task?.kind === "batch" || s.progress.interrupted?.kind === "batch";
+    !s.triggers.some((t) => !isDeferred(t)) ||
+    task?.kind === "batch" ||
+    s.progress.interrupted?.kind === "batch";
   check("I06", triggersReserved, "unprocessed triggers");
+  check(
+    "I06",
+    s.triggers
+      .filter((t) => t.type === "moved_active")
+      .every(
+        (t) =>
+          s.next.type !== "action" &&
+          s.instances[t.card]?.owner === s.current &&
+          t.originZone === "bench" &&
+          t.targetSlot === "active",
+      ),
+    "deferred movement triggers",
+  );
   check("I07", !s.stack.length || !s.pendingPrizes.length, "premature prize");
   const pendingResponse =
     !s.attackDamaged.length ||

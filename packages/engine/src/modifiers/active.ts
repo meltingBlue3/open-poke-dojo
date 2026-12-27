@@ -16,6 +16,7 @@ export const MODIFIER_KINDS = Object.freeze([
   "suppress_abilities",
   "suppress_special_energy",
   "cannot_attack",
+  "attack_coin_flip",
   "cannot_retreat",
   "cannot_play_stadium",
   "cannot_attach_special_energy",
@@ -62,6 +63,8 @@ export interface ActiveModifier {
     pokemonType?: Id.EnergyAttributeCode;
     opponentActiveOnly?: boolean;
     defender?: predicate.CardPredicate;
+    attackerPredicate?: predicate.CardPredicate;
+    opponentAttackOnly?: boolean;
     sourceSlotId?: string;
   };
   duration: (typeof MODIFIER_DURATIONS)[number];
@@ -154,6 +157,19 @@ function matchesFilter(
     return false;
   return !e || matchesHost(s, e, f);
 }
+/** Attack-context filters are never inferred from the protected host. */
+function matchesAttacker(s: S, seat: content.SeatId, f: Filter | undefined, attacker?: E) {
+  if (
+    f?.opponentAttackOnly &&
+    (!attacker || s.current === seat || ownerOf(s, attacker) !== s.current)
+  )
+    return false;
+  return (
+    !f?.attackerPredicate ||
+    (!!attacker &&
+      predicate.matchesCardPredicate(pokemon(s, attacker), f.attackerPredicate, attacker))
+  );
+}
 export function values(
   s: S,
   seat: content.SeatId,
@@ -161,6 +177,7 @@ export function values(
   e?: E,
   slot?: string,
   recipient?: E,
+  attacker?: E,
 ): number[] {
   return s.modifiers
     .filter((m) => {
@@ -173,7 +190,11 @@ export function values(
         return false;
       if (m.specialText && e && kind !== "suppress_special_energy" && suppressed(s, e))
         return false;
-      return appliesToScope(s, m, seat, e) && matchesFilter(s, m, seat, e, slot, recipient);
+      return (
+        appliesToScope(s, m, seat, e) &&
+        matchesFilter(s, m, seat, e, slot, recipient) &&
+        matchesAttacker(s, seat, m.filter, attacker)
+      );
     })
     .map((m) => m.value);
 }

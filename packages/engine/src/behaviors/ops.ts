@@ -56,7 +56,7 @@ export interface RuleOps {
     detach(
       target: EntityTarget,
       card: CardInstanceId,
-      destination?: "discard" | "lost_zone",
+      destination?: "discard" | "lost_zone" | "hand" | "deck_shuffle",
     ): number;
     attach(
       target: EntityTarget,

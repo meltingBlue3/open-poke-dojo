@@ -35,7 +35,7 @@ test.each(["A", "B"] as const)(
     expect(rollers).not.toEqual(["A", "B"]);
   },
 );
-test("18773: an expiring seat reduction incorrectly reduces the user's immediate recoil", () => {
+test("18773 negative control: an unfiltered seat reduction still reduces immediate recoil", () => {
   const temporary = item("temporary seat shield", {
     kind: "modifier",
     side: "self",

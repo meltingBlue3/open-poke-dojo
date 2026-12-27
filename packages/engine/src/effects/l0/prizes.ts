@@ -138,6 +138,7 @@ export function victory(tx: EngineTx, facts: VictoryFacts) {
 }
 
 export function end(tx: EngineTx, result: MatchResult) {
+  tx.s.triggers = [];
   tx.s.result = result;
   tx.s.next = { type: "ended" };
   tx.s.window = "ended";

@@ -11,11 +11,17 @@ import { validateStepState } from "../effects/handlers/registry.js";
 import { actor } from "../modifiers/rules.js";
 import { promptFor, allowed } from "../legality/queries.js";
 import type { InvariantCheck } from "../state/evidence.js";
+import { validMovementReaction, validReactionChild } from "./obligations.js";
 import type { PlayerPrompt } from "../state/model.js";
 
 export function validFrameController(s: Position, frame: ResolutionFrame) {
   return (
-    frame.controller === (s.window === "A6" || s.window === "K" ? other(s.current) : s.current)
+    frame.controller ===
+    (s.stack[0]?.reaction
+      ? s.stack[0].controller
+      : s.window === "A6" || s.window === "K"
+        ? other(s.current)
+        : s.current)
   );
 }
 function validResponseSource(s: MatchState, response: DamageResponse | undefined) {
@@ -124,7 +130,12 @@ function validMainFrame(s: Position, f: ResolutionFrame) {
 }
 function validFrameReturn(s: Position, f: ResolutionFrame, i: number) {
   if (s.window === "K" || s.window === "Z") {
-    if (i) return f.returnTarget === "parent" && validResponseChild(s, f, i);
+    if (i)
+      return (
+        f.returnTarget === "parent" &&
+        (s.stack[0]?.reaction ? validReactionChild(s, f, i) : validResponseChild(s, f, i))
+      );
+    if (f.reaction) return validMovementReaction(s, f);
     const plan = attachmentResponses(s);
     return (
       !!plan &&

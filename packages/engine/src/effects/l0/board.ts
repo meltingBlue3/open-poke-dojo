@@ -1,6 +1,6 @@
 import { collectActiveScripts } from "../../behaviors/active.js";
 import { readView } from "../../behaviors/view.js";
-import { checkTarget } from "./protection.js";
+import { checkTarget, cureStaticConditions } from "./protection.js";
 import { type SeatId } from "../../domain/content.js";
 import type { CardInstanceId, FormId } from "../../domain/identity.js";
 import type { EffectNode } from "../../resolution/frame.js";
@@ -284,12 +284,7 @@ export function capacity(tx: EngineTx) {
         const def = definition(s, a.card);
         if (def.category === "energy" && !modifiers.canAttachEnergy(s, e, def)) detach(tx, e, i);
       }
-      const c = e.conditions;
-      for (const key of ["poison", "burn", "exclusive"] as const) {
-        const kind = key === "exclusive" ? c.exclusive?.kind : key;
-        if (c[key] && kind && modifiers.queryStaticConditionImmunity(s, e, kind, true))
-          c[key] = null;
-      }
+      cureStaticConditions(s, e);
     }
   ensureResolved(s);
   s.modifiers = s.modifiers.filter((m) => modifiers.live(s, m));

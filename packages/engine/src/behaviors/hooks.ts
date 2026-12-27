@@ -54,9 +54,12 @@ export interface CardHooks {
   readonly onQueryMaxHp?: TargetQuery<number>;
   readonly onQueryRetreatCost?: TargetQuery<number>;
   readonly onQueryAttackCost?: Query<CostQuery, EnergyAttributeCode[] | undefined>;
+  readonly onQueryCanAttack?: Query<Pick<AttackContext, "user" | "move">, boolean | undefined>;
+  readonly allowFirstTurnSupporter?: Query<Record<never, never>, boolean>;
   readonly onQueryWeakness?: TargetQuery<
     { attribute: EnergyAttributeCode; factor: number } | null | undefined
   >;
+  readonly onQueryDamagePierce?: Query<AttackContext & { bench: boolean }, boolean | undefined>;
   readonly onQueryDamage?: Query<
     AttackContext & { step: DamageWindow; amount: number },
     DamageAdjustment | undefined
@@ -78,7 +81,8 @@ export interface CardHooks {
   readonly wouldKnockOut?: KnockoutQuery<{ prizeDelta: number; oncePerMatch?: true }>;
   readonly wouldFlipCoin?: Query<{ purpose: string; value: boolean }, boolean | undefined>;
   readonly wouldEnterStadium?: Query<{ incoming: CardInstanceId }, "discard" | undefined>;
-  readonly didAttachFromHand?: TriggerHook<{ target: Host }>;
+  readonly didAttachFromHand?: TriggerHook<{ target: Host; targetSeat: SeatId }>;
+  readonly didMoveToActive?: TriggerHook<{ target: Host; targetSeat: SeatId }>;
   readonly didEvolve?: TriggerHook<{ retainedPoison: boolean }>;
   readonly didEnterPlay?: (ctx: ScriptSource) => EffectNode[] | undefined;
   /** Reserve this source's effectExecute at A4. A6 runs it even when the source has since left play. */

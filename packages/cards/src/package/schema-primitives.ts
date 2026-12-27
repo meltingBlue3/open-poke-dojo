@@ -55,7 +55,7 @@ const predicates = z.discriminatedUnion("kind", [
     value: z.enum(["item", "supporter", "pokemon_tool", "stadium"]),
   }),
   z.strictObject({
-    kind: z.enum(["basic", "hasRuleBox", "hasDamageCounters"]),
+    kind: z.enum(["basic", "hasRuleBox", "hasDamageCounters", "hasEnergy"]),
     value: z.boolean(),
   }),
   z.strictObject({ kind: z.literal("stage"), value: z.enum(POKEMON_STAGES) }),
@@ -80,6 +80,8 @@ export const modifier = z.strictObject({
       requireTrait: tag.optional(),
       opponentActiveOnly: flag,
       defender: cardPredicate.optional(),
+      attackerPredicate: cardPredicate.optional(),
+      opponentAttackOnly: flag,
       excludeTrait: tag.optional(),
       excludeSlotId: identifier.optional(),
       attackSlotId: identifier.optional(),

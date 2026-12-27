@@ -1,13 +1,15 @@
 import { hasRuleBox, type CardDefinition, type RuleTag } from "./content.js";
-import type { EnergyAttributeCode as Energy } from "./identity.js";
+import type { CurrentRole, EnergyAttributeCode as Energy } from "./identity.js";
 
 type Pokemon = Extract<CardDefinition, { category: "pokemon" }>;
 
-/** Matches a definition, or the current form and optional damage state of an in-play entity. */
+type EntityState = { damageCounters: number; attachments?: readonly { role: CurrentRole }[] };
+
+/** Matches a definition, or the current form and optional damage/attachment state of an entity. */
 export type CardPredicate =
   | { kind: "category"; value: CardDefinition["category"] }
   | { kind: "subtype"; value: Extract<CardDefinition, { category: "trainer" }>["subtype"] }
-  | { kind: "basic" | "hasRuleBox" | "hasDamageCounters"; value: boolean }
+  | { kind: "basic" | "hasRuleBox" | "hasDamageCounters" | "hasEnergy"; value: boolean }
   | { kind: "stage"; value: NonNullable<Pokemon["stage"]> }
   | { kind: "attribute"; value: Energy }
   | { kind: "hasTrait" | "excludeTrait"; value: RuleTag }
@@ -23,7 +25,7 @@ function matchesStage(def: CardDefinition, value: NonNullable<Pokemon["stage"]>)
 export function matchesCardPredicate(
   def: CardDefinition,
   pred: CardPredicate,
-  entity?: { damageCounters: number },
+  entity?: EntityState,
 ): boolean {
   switch (pred.kind) {
     case "all":
@@ -39,10 +41,16 @@ export function matchesCardPredicate(
   }
 }
 
+function hasAttachmentEnergy(entity?: EntityState) {
+  return !!entity?.attachments?.some(
+    (a) => a.role === "basic_energy" || a.role === "special_energy",
+  );
+}
+
 function matchesLeaf(
   def: CardDefinition,
   pred: Exclude<CardPredicate, { kind: "all" | "any" | "not" | "hasAttackName" }>,
-  entity?: { damageCounters: number },
+  entity?: EntityState,
 ): boolean {
   switch (pred.kind) {
     case "category":
@@ -60,6 +68,8 @@ function matchesLeaf(
     case "hasDamageCounters":
       // Physical cards outside the field have no damage counters.
       return (entity?.damageCounters ?? 0) > 0 === pred.value;
+    case "hasEnergy":
+      return hasAttachmentEnergy(entity) === pred.value;
     case "hasTrait":
       return !!def.ruleTags?.includes(pred.value);
     case "excludeTrait":
@@ -75,7 +85,7 @@ function matchesLeaf(
 export function matchesEnergyHost(
   def: CardDefinition,
   rule: { hostTrait?: RuleTag; hostPredicate?: CardPredicate },
-  host?: { damageCounters: number },
+  host?: EntityState,
 ) {
   return (
     (!rule.hostTrait || !!def.ruleTags?.includes(rule.hostTrait)) &&

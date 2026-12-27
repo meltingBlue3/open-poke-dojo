@@ -1,7 +1,9 @@
 import type { InvariantCheck } from "../state/evidence.js";
 import { seats } from "../domain/content.js";
 import { board, attemptedTrainer, remainingHP } from "../state/queries.js";
-import type { Position } from "../state/model.js";
+import { canonical, type Position } from "../state/model.js";
+import type { ResolutionFrame } from "../resolution/frame.js";
+import { isDeferred } from "../triggers/queue.js";
 
 export function checkObligations(s: Position, check: InvariantCheck) {
   const g = s.progress,
@@ -78,10 +80,12 @@ export function checkFrameTasks(s: Position, check: InvariantCheck) {
   const waiting =
     t?.kind !== "batch" ||
     (p.attached &&
-      s.triggers.length === 1 &&
-      s.triggers.every((x) =>
-        board(p).some((y) => y.id === x.entityId && y.attachments.some((a) => a.card === x.card)),
-      ));
+      s.triggers.filter((t) => !isDeferred(t)).length === 1 &&
+      s.triggers
+        .filter((t) => !isDeferred(t))
+        .every((x) =>
+          board(p).some((y) => y.id === x.entityId && y.attachments.some((a) => a.card === x.card)),
+        ));
   check("I19", waiting, "partial attachment responses");
   if (t?.kind === "effect_counters")
     check(
@@ -138,4 +142,74 @@ function checkH(s: Position, check: InvariantCheck) {
           s.players[x.owner].prizes[x.slot]?.card === null,
       ));
   check("I30", awaitingPrize, "prize batch");
+}
+
+export function validMovementReaction(s: Position, f: ResolutionFrame) {
+  const r = f.reaction!;
+  return (
+    s.window === "K" &&
+    f.returnTarget === "checkpoint" &&
+    f.iterationTarget === r.entity &&
+    validReactionWitness(s, f, r) &&
+    f.sourceCards.length === 1 &&
+    s.instances[f.sourceCards[0]!]?.owner === f.controller
+  );
+}
+function validReactionWitness(
+  s: Position,
+  f: ResolutionFrame,
+  r: NonNullable<ResolutionFrame["reaction"]>,
+) {
+  if ("usage" in r)
+    return (
+      f.controller === s.current &&
+      r.usage.startsWith(r.entity + "/") &&
+      s.players[s.current].entityAbilityUsed.includes(r.usage) &&
+      s.triggers.some(
+        (t) =>
+          t.type === "moved_active" &&
+          t.entityId === r.entity &&
+          s.instances[t.card]?.owner === f.controller,
+      )
+    );
+  return !!s.instances[r.attachment.card] && !!r.attachment.form;
+}
+
+export function validReactionChild(s: Position, f: ResolutionFrame, i: number) {
+  const parent = s.stack[i - 1]!;
+  const n = parent.nodes[parent.stepIndex];
+  const same = (nodes: ResolutionFrame["nodes"]) => canonical(f.nodes) === canonical(nodes);
+  switch (n?.kind) {
+    case "sequence":
+      return validReactionSequence(parent, f, n);
+    case "optional":
+      return same(n.nodes) && f.iterationTarget === parent.iterationTarget;
+    case "choose":
+      return n.orderAll
+        ? canonical(n.branches.map((nodes) => canonical({ kind: "sequence", nodes })).sort()) ===
+            canonical(f.nodes.map(canonical).sort())
+        : n.branches.some(same);
+    case "conditional":
+      return same(n.then) || same(n.otherwise ?? []);
+    case "dependent":
+      return same(parent.locals[n.step]?.executed ? n.nodes : []);
+    case "random_branch":
+      return same(n.heads) || same(n.tails);
+    default:
+      return false;
+  }
+}
+
+function validReactionSequence(
+  parent: ResolutionFrame,
+  f: ResolutionFrame,
+  n: Extract<ResolutionFrame["nodes"][number], { kind: "sequence" }>,
+) {
+  return n.forEach || n.repeat
+    ? (!n.repeat || f.nodes.length === n.repeat) &&
+        f.nodes.every(
+          (node) => node.kind === "sequence" && canonical(node.nodes) === canonical(n.nodes),
+        )
+    : canonical(f.nodes) === canonical(n.nodes) &&
+        f.iterationTarget === (n.iterationTarget ?? parent.iterationTarget);
 }
