@@ -3,7 +3,7 @@ import { packageBodySchema } from "../packages/cards/dist/index.js";
 import { findScriptResolutionErrors } from "../packages/engine/dist/index.js";
 import { DEFAULT_RULE_SCRIPTS } from "../packages/rules/dist/index.js";
 import { abilityTemplate, attackTemplate, classify } from "./card-batch-templates.mjs";
-import { parseRow, sameDefinition } from "./card-batch-facts.mjs";
+import { parseRow, sameDefinition, signature } from "./card-batch-facts.mjs";
 import { rows, projection } from "./card-batch-io.mjs";
 const schema = packageBodySchema.pick({ revisions: true });
 const atk = (abilityText, abilityDamage = "20") => ({
@@ -42,6 +42,48 @@ const prevent = "在下一个对手的回合，这只宝可梦不受到招式的
 const next = "在下一个对手的回合，受到这个招式影响的宝可梦";
 const foe = "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。";
 const cases = [
+  [
+    "coin_transfer",
+    "10",
+    heads + "选择对手战斗宝可梦身上附着的1个能量，转附于对手的备战宝可梦身上。",
+    { a5Effect: [{ heads: [{ id: "std.transfer-opponent-active" }], tails: [] }] },
+  ],
+  [
+    "transfer_active",
+    "30",
+    "若希望，可选择对手战斗宝可梦身上附着的1个能量，转附于对手的备战宝可梦身上。",
+    { a5Effect: [{ kind: "optional", nodes: [{ id: "std.transfer-opponent-active" }] }] },
+  ],
+  [
+    "transfer_board",
+    "none",
+    "选择对手场上的宝可梦身上附着的1个能量，转附于对手的其他宝可梦身上。",
+    { a5Effect: [{ id: "std.transfer-opponent-board" }] },
+  ],
+  ["inspect_hand", "none", "查看对手的手牌。", { a5Effect: [{ id: "std.inspect-opposing-hand" }] }],
+  [
+    "rocket_energy",
+    "60+",
+    "如果这只宝可梦身上附着了「火箭队能量」的话，则追加造成60伤害。",
+    { script: "std.rocket-energy-bonus" },
+  ],
+  [
+    "bench_named_basics",
+    "none",
+    "选择自己牌库中最多2张【基础】宝可梦的「大吾的宝可梦」，放于备战区。并重洗牌库。",
+    {
+      a5Effect: [
+        { filter: "bench_basic", max: 2, predicate: { kind: "namePrefix", value: "大吾的" } },
+        { kind: "shuffle_deck" },
+      ],
+    },
+  ],
+  [
+    "search",
+    "none",
+    "选择自己牌库中的1张物品，在给对手看过之后加入手牌。并重洗牌库。",
+    { a5Effect: [{ filter: "item", reveal: true, max: 1 }, { kind: "shuffle_deck" }] },
+  ],
   ["coin_failure", "40", "抛掷1次硬币如果为反面，则这个招式失败。", { coin: "fail_on_tails" }],
   ["coin_bonus", "10+", heads + "追加造成20伤害。", { coin: { count: 1, per: 20 } }],
   [
@@ -109,9 +151,9 @@ const cases = [
     "switch_active",
     "50",
     "将对手的战斗宝可梦与备战宝可梦互换。[放于战斗场的宝可梦由对手选择。]",
-    { a5Effect: [{ side: "opponent", chooser: "opponent" }] },
+    { a5Effect: [{ side: "opponent", chooser: "opponent", target: "active" }] },
   ],
-  ["switch_active", "none", foe, { a5Effect: [{ side: "opponent", target: "active" }] }],
+  ["switch_active", "none", foe, { a5Effect: [{ side: "opponent", target: "bench" }] }],
   [
     "switch_then_hit",
     "none",
@@ -266,11 +308,23 @@ test("a reviewed ID alone never authorizes a correction", () => {
   expect(classify(parsed)[1]).toEqual(["incomplete_identity"]);
 });
 if (process.env.OPD_M52A_SOURCE_SQLITE) {
-  test("the frozen source binds all reviewed footers to unmodified raw bytes", () => {
+  test("the frozen source binds all reviewed fields to unmodified raw bytes", () => {
     const data = rows({ db: process.env.OPD_M52A_SOURCE_SQLITE });
     const before = projection(data);
     const reviewed = data.map(parseRow).filter((r) => r.review);
-    expect(reviewed).toHaveLength(17);
+    expect(reviewed).toHaveLength(26);
+    const embedded = reviewed.filter((r) => r.review === "embedded-ability");
+    expect(embedded).toHaveLength(9);
+    expect(new Set(embedded.map(signature)).size).toBe(2);
+    for (const r of embedded) {
+      expect(r.d.ruleText.split("|")).toHaveLength(2);
+      expect(r.features).toEqual([
+        {
+          featureName: r.gid === "Y1525" ? "原始之根" : "背盖守护",
+          featureDesc: JSON.parse(r.raw.detail_json).ruleText.split("|")[1],
+        },
+      ]);
+    }
     expect(
       reviewed.filter((r) => r.review === "retreat-1").map((r) => [r.id, r.facts.retreat]),
     ).toEqual([[13927, 1]]);

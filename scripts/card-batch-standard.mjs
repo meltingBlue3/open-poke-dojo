@@ -44,13 +44,15 @@ function coinTemplate(t, raw, damage) {
   return checked ? after(checked[0], damage, flip(checked[1])) : null;
 }
 function onHeads(t) {
+  if (t === "选择对手战斗宝可梦身上附着的1个能量，转附于对手的备战宝可梦身上")
+    return ["coin_transfer", behavior("std.transfer-opponent-active")];
   const status = /^令对手的战斗宝可梦陷入【(中毒|麻痹|灼伤|混乱|睡眠)】状态$/u.exec(t);
   if (status) return ["coin_status", condition(status[1])];
   if (t === "选择对手战斗宝可梦身上附着的1个能量，放于弃牌区")
     return ["coin_discard", detach("opponent_active", 1)];
-  if (t === "在下一个对手的回合，这只宝可梦不受到招式的伤害")
+  if (/^在下一个对手的回合，这只宝可梦不会?受到招式的伤害$/u.test(t))
     return ["coin_prevent_damage", next("prevent_attack_damage", "self")];
-  if (t === "在下一个对手的回合，这只宝可梦不受到招式的伤害和效果影响")
+  if (/^在下一个对手的回合，这只宝可梦不会?受到招式的伤害和效果影响$/u.test(t))
     return ["coin_protect", behavior("std.protect-next-attack-turn")];
   return null;
 }
@@ -75,12 +77,36 @@ const fixedEffects = new Map([
   ],
   [
     "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。",
-    () => ({ kind: "switch_active", side: "opponent", target: "active" }),
+    () => ({ kind: "switch_active", side: "opponent", target: "bench" }),
   ],
   ["选择对手战斗宝可梦身上附着的1个能量，放于弃牌区。", () => detach("opponent_active", 1)],
   ["将这只宝可梦身上附着的能量全部放于弃牌区。", () => detach("active", "all")],
   ["在下一个对手的回合，这只宝可梦不受到招式的伤害。", () => next("prevent_attack_damage", "self")],
 ]);
+function support(t, d) {
+  if (t === "查看对手的手牌。")
+    return after("inspect_hand", d, behavior("std.inspect-opposing-hand"));
+  if (t === "选择对手场上的宝可梦身上附着的1个能量，转附于对手的其他宝可梦身上。")
+    return after("transfer_board", d, behavior("std.transfer-opponent-board"));
+  if (/^若希望，可以?选择对手战斗宝可梦身上附着的1个能量，转附于对手的备战宝可梦身上。$/u.test(t))
+    return after("transfer_active", d, {
+      kind: "optional",
+      nodes: [behavior("std.transfer-opponent-active")],
+    });
+  if (t === "选择自己牌库中最多2张【基础】宝可梦的「大吾的宝可梦」，放于备战区。并重洗牌库。")
+    return after(
+      "bench_named_basics",
+      d,
+      {
+        kind: "search_deck",
+        filter: "bench_basic",
+        max: 2,
+        predicate: { kind: "namePrefix", value: "大吾的" },
+      },
+      { kind: "shuffle_deck" },
+    );
+  return null;
+}
 function afterTemplate(t, d) {
   const build = fixedEffects.get(t);
   if (build) {
@@ -141,6 +167,8 @@ function addedDamage(t, d) {
   return hit("add_count", d, { damageExpr: { kind: "mul", factor, expr } });
 }
 function conditional(t, d) {
+  if (t === "如果这只宝可梦身上附着了「火箭队能量」的话，则追加造成60伤害。")
+    return hit("rocket_energy", d, { script: "std.rocket-energy-bonus" });
   const m = /^如果对手的战斗宝可梦是「宝可梦【ex】(・V)?」的话，则追加造成(\d+)伤害。$/u.exec(t);
   if (!m || !gain(m[2])) return null;
   const predicate = m[1]
@@ -167,5 +195,5 @@ export function standardAttackTemplate(t, raw) {
     /^给对手的([1-8])只备战宝可梦，也造成(\d+)伤害。\[备战宝可梦不计算弱点、抗性。\]$/u.exec(t);
   if (m && d > 0 && gain(m[2]))
     return hit("bench_extra", d, { targets: { benchDamage: Number(m[2]), count: Number(m[1]) } });
-  return afterTemplate(t, d) ?? deckTemplate(t, d);
+  return afterTemplate(t, d) ?? deckTemplate(t, d) ?? support(t, d);
 }

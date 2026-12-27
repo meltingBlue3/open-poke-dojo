@@ -5,6 +5,7 @@ const searches = {
   能量: "energy",
   宝可梦: "pokemon",
   支援者: "supporter",
+  物品: "item",
 };
 const cond = { 睡眠: "sleep", 灼伤: "burn", 麻痹: "paralysis", 混乱: "confusion", 中毒: "poison" };
 // Only complete, anchored templates can emit executable effects. No substring synthesis.
@@ -35,7 +36,7 @@ export function attackTemplate(a) {
   const target = targetedDamage(a);
   if (target) return target;
   m =
-    /^选择自己牌库中(?:最多)?([1-9]\d?)张(基本能量|宝可梦|支援者|能量)，在给对手看过之后，加入手牌。并重洗牌库。$/u.exec(
+    /^选择自己牌库中(?:最多|的)?([1-9]\d?)张(基本能量|宝可梦|支援者|能量|物品)，在给对手看过之后，?加入手牌。并重洗牌库。$/u.exec(
       text,
     );
   if (m && (flat || raw === "none") && Number(m[1]) <= 60)
