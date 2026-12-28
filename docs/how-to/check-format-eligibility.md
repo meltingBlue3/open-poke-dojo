@@ -29,6 +29,8 @@ pnpm --silent --filter @open-poke-dojo/format-policy evaluate examples/cn-expand
 
 ## 从已确认批次生成一组练习事实
 
+同商品同号的编制复核可显式使用 `--review-equivalent-groups`；preview 与 emit 须使用相同选项。只有确认输入逐行等价的组才有共同版本；正式编译仍以全登记表逐字节复核（包括版本），详见[四时代审计](../reference/format-eligibility-expansion.md)。
+
 已有印刷注册表时，可以一次读取全部登记印刷，不必逐张编写事实或摘要。准备[已确认批次和冻结数据库](verify-card-import.md)，以及本地复核范围文件。例如以下为虚构范围：只选定固定发售批次 `TEST`，不解释任何系列码。
 
 ```json
@@ -68,7 +70,7 @@ pnpm card-content membership --input content/source --format era-csv3c --prints 
 pnpm card-content build --input content/source --out content/packages/cn-multi-7.3-b.json
 ```
 
-- **正式政策**：在 `eligibility/policies.json` 中放入已复核政策，`eligibility/facts/<product>.ndjson` 登记 `{printId, gameplayId, facts}` 的证据映射。赛制的 `membership.kind: source-policy` 选定 `policyId`、`revision`、`asOf`（当地自然日）、`mode`。映射的印刷编号、玩法标识、商品及完整收录编号必须一致；商品或编号证据不全，或两张登记印刷无法据此区分时，该张保留未知，亦不能当作复刻见证。复刻两端若属于不同玩法身份则拒绝政策映射。不取相邻资料，不按同名补全。
+- **正式政策**：在 `eligibility/policies.json` 中放入已复核政策，`eligibility/facts/<product>.ndjson` 登记 `{printId, gameplayId, facts}` 的证据映射。赛制的 `membership.kind: source-policy` 选定 `policyId`、`revision`、`asOf`（当地自然日）、`mode`。映射的印刷编号、玩法标识、商品及完整收录编号必须一致；商品或编号证据不全，或同商品同号的全组未通过逐张证据等价审核时，全组保留未知，亦不能当作复刻见证。复刻两端若属于不同玩法身份则拒绝政策映射。不取相邻资料，不按同名补全。
 - **定义复核**：[就绪清单](../../content/source/reviewed-definitions.json)记录通过规则核验的 `definitionId`，登记一项可跨赛制复用。仅登记印刷或定义不等于就绪。构筑身份只有一个修订且它已复核时，自动绑定；存在多个修订时，每个准入赛制须用 `definitionOverrides: [{"gameplayId":"…","definitionId":"…"}]` 显式选择已复核且归属正确的版本。多修订仍须各自给出完整 `face`，不选“最新”。源政策判定合法但未就绪的卡不会入包。无可玩印刷、坏预组、无效规则或失效的隔离组合会阻止构建。
 - **有限练习**：`reviewed-practice` 仅批准指定练习卡表中的实际印刷，或附有证据、精确绑定印刷身份的额外选项。卡表必须同赛制；生成锁记录预组 ID、赛制、印刷身份、有序张数，新增或改动预组不会自动增加权限。随仓七套预组覆盖标准 78 个与碧海暗影 47 个印刷；CSV3C 的预组覆盖 47 个，另保留既有练习印刷 16129（基本超能量 CSVL2C 136/052）。三个赛制都不把练习证据当成线下资格。`asOf` 是练习复核日期，并非卡面的历史发售日。
 - **看报告**：可省略 `--format`、`--prints` 查看全部；过滤只缩小逐印刷明细，不改变完整包的计算、校验或计数。`physicalEligibility` 是实体判定；`admission` 是所选模式的资格；`binding` 是行为版本复核；`selectedForBuild` 是二者交集。未审、未知或禁用的印刷不因另一张同玩法卡已实现而放行。`membership` 也运行版本包及审计检查：只有 `packageStatus: verified` 的报告才带产物摘要；`blocked` 仍保留诊断，不能据此发布。真正构建用 `build`，任何阻塞均非零退出。两种命令不联网、不覆写证据；修订或数值摘要不是数字签名，新增条款仍需要人工核查原始依据。

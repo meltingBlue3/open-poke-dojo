@@ -98,5 +98,10 @@
     "uri": "urn:opd:practice-review:four-historical-eras",
     "revision": "1",
     "locator": "Registered roster prints, retained CSV3C 16129 and dated one-hop witnesses only; exact single-release product rows in confirmed batch, not physical release evidence."
+  },
+  "review-four-era-twins-r2": {
+    "uri": "urn:opd:practice-review:four-historical-eras",
+    "revision": "2",
+    "locator": "39 reviewed same-number groups (all 78 registered prints) plus the three CS5DC period witnesses. Exact catalog rows; no physical release or treatment inference."
   }
 }

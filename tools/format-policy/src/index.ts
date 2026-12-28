@@ -10,3 +10,4 @@ export {
   type PrintFacts,
 } from "./model.js";
 export { factsFromConfirmedSource } from "./source.js";
+export { equivalentPrintFacts } from "./equivalent-facts.js";

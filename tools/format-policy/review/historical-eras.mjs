@@ -30,7 +30,7 @@ function counts(cards, decisions) {
   return result;
 }
 
-function simulate(input, formatId) {
+function simulate(input, formatId, oldIds) {
   const format = input.formats.find((f) => f.id === formatId);
   const revision = "cn-" + format.startsOn.replaceAll("-", "") + "-practice-r1";
   const membership = {
@@ -43,15 +43,25 @@ function simulate(input, formatId) {
   const decks = input.presets.filter((d) => d.format === formatId);
   const ids = new Set(decks.flatMap((d) => d.cards.map((c) => c.printId)));
   if (formatId === "era-csv3c") ids.add(16129);
-  const report = deriveMembership(
+  const compiled = deriveMembership(
     { ...input, formats: [{ ...format, membership }] },
     { format: formatId, printIds: ids },
-  ).report.formats[0];
+  );
+  const report = compiled.report.formats[0];
+  const nextIds = compiled.body.formats[0].playablePrintIds;
+  const before = new Set(oldIds),
+    after = new Set(nextIds);
   const decisions = new Map(report.decisions.map((d) => [d.printId, d]));
   return {
     formatId,
     membership,
     selectedPool: report.counts.selected,
+    poolDiff: {
+      before: oldIds.length,
+      after: nextIds.length,
+      added: nextIds.filter((id) => !before.has(id)),
+      removed: oldIds.filter((id) => !after.has(id)),
+    },
     decks: decks.map((d) => ({ id: d.id, ...counts(d.cards, decisions) })),
     unique: counts(
       [...ids].map((printId) => ({ printId, count: 1 })),
@@ -65,7 +75,15 @@ const args = process.argv.slice(2);
 if (args.length > 1 || (args.length && args[0] !== "--require-ready"))
   throw Error("usage: node historical-eras.mjs [--require-ready]");
 const input = authoringInput(resolve(import.meta.dirname, "../../../content/source"));
-const results = keys.map((id) => simulate(input, id));
-const ready = results.every((r) => r.unique.blocked === 0 && r.decks.every((d) => d.total === 60));
+const baseline = deriveMembership(input, false).body.formats;
+const results = keys.map((id) =>
+  simulate(input, id, baseline.find((f) => f.id === id).playablePrintIds),
+);
+const decks = results.flatMap((r) => r.decks);
+const ready =
+  decks.length === 10 &&
+  decks.every((d) => d.total === 60 && d.direct + d.witness === 60 && d.blocked === 0) &&
+  results.every((r) => r.unique.blocked === 0) &&
+  results.find((r) => r.formatId === "era-csv3c").retained?.selectedForBuild === true;
 process.stdout.write(JSON.stringify({ ready, results }, null, 2) + "\n");
 if (!ready && args.includes("--require-ready")) process.exitCode = 1;

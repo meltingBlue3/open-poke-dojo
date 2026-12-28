@@ -2404,6 +2404,69 @@
           "revision": "1",
           "locator": "21845 30thDC 039/040 → 9432 CS5DC 157/153: Y487/T0005，目录同期单跳见证，非实体发售证明。"
         }
+      },
+      {
+        "id": "catalog-substitute-21732-9403",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21732]",
+          "revision": "1fdda27f7d96a0dfd8620897680f0d95ffaee9a96e6baaa5006c0ebaf354e506"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",9403]",
+          "revision": "ab3978de8362ce9c807e66e07bab2767807ea09fe02e81cc6c14aecdaf1e898d"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2026-09-16",
+          "witnessSaleOn": "2024-06-18",
+          "definitionId": "T0297.1"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:four-historical-eras",
+          "revision": "2",
+          "locator": "21732 30thC 101/103 → 9403 CS5DC 128/153（F）：Y151/T0297.1，目录同期单跳见证，非实体发售证明。"
+        }
+      },
+      {
+        "id": "catalog-substitute-11943-9410",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",11943]",
+          "revision": "598594f8bb2d829887c87f62b0745b400abe5240427b731d4735c61ac1e123d4"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",9410]",
+          "revision": "bf78f466edb3e6e1a5798248ac98c07511a8f6f330224300aa38bd762631b6e3"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2025-01-17",
+          "witnessSaleOn": "2024-06-18",
+          "definitionId": "T0510"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:four-historical-eras",
+          "revision": "2",
+          "locator": "11943 CSV1C 116/127 → 9410 CS5DC 135/153（F）：Y933/T0510，目录同期单跳见证，非实体发售证明。"
+        }
+      },
+      {
+        "id": "catalog-substitute-21843-9416",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21843]",
+          "revision": "a346fdd6286e3ef98e6c3e7689867f00d5dfc6735708ab45879cffc23cc3d9f9"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",9416]",
+          "revision": "fc39bf39b8dbc311ee4b228db1ed1ccedf2b122bca5498d4470519662fd6ff62"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2026-09-16",
+          "witnessSaleOn": "2024-06-18",
+          "definitionId": "T0002.2"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:four-historical-eras",
+          "revision": "2",
+          "locator": "21843 30thDC 037/040 → 9416 CS5DC 141/153（E）：Y219/T0002.2，目录同期单跳见证，非实体发售证明。"
+        }
       }
     ]
   },

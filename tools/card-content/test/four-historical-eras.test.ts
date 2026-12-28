@@ -19,25 +19,31 @@ interface Totals {
 }
 interface Preview {
   ready: boolean;
-  results: { formatId: string; decks: Totals[]; unique: Totals; retained?: unknown }[];
+  results: {
+    formatId: string;
+    decks: Totals[];
+    unique: Totals;
+    poolDiff: { before: number; after: number; added: number[]; removed: number[] };
+    retained?: unknown;
+  }[];
 }
-test("full registry, all ten real decks; a green regression test is NOT permission to mount a blocked era", () => {
+test("full registry, all ten real decks; all presets ready without granting permission to mount", () => {
   const proc = spawnSync(process.execPath, [script, "--require-ready"], { encoding: "utf8" });
   expect(proc.stderr).toBe("");
-  expect(proc.status).toBe(1);
+  expect(proc.status).toBe(0);
   const out = JSON.parse(proc.stdout) as Preview;
-  expect(out.ready).toBe(false);
+  expect(out.ready).toBe(true);
   const expected = new Map<string, [number, number, number]>([
-    ["cs1-5c-lightning", [27, 0, 33]],
-    ["cs1-5c-grass-metal", [28, 0, 32]],
-    ["cs1-5c-mad-party", [16, 0, 44]],
-    ["cs1-5c-gas-corviknight", [22, 0, 38]],
-    ["lugia-vstar-historic", [43, 6, 11]],
-    ["fusion-mew-historic", [46, 7, 7]],
+    ["cs1-5c-lightning", [60, 0, 0]],
+    ["cs1-5c-grass-metal", [60, 0, 0]],
+    ["cs1-5c-mad-party", [60, 0, 0]],
+    ["cs1-5c-gas-corviknight", [60, 0, 0]],
+    ["lugia-vstar-historic", [49, 11, 0]],
+    ["fusion-mew-historic", [46, 14, 0]],
     ["csve1c2-fusion", [60, 0, 0]],
     ["csve1c2-lightning", [60, 0, 0]],
-    ["gardevoir-csv3c", [44, 15, 1]],
-    ["lost-zone-box-csv3c", [45, 13, 2]],
+    ["gardevoir-csv3c", [45, 15, 0]],
+    ["lost-zone-box-csv3c", [47, 13, 0]],
   ]);
   const decks = out.results.flatMap((r) => r.decks);
   expect(decks.map((d) => d.id).sort()).toEqual([...expected.keys()].sort());
@@ -55,14 +61,23 @@ test("full registry, all ten real decks; a green regression test is NOT permissi
     admission: { reason: "reviewed_catalog_practice_reprint" },
   });
   const lugia = out.results.find((r) => r.formatId === "era-cs6ac-cs6bc")!;
+  expect(lugia.unique.blockers).toEqual([]);
   expect(
-    lugia.unique.blockers
-      .filter((b) => b.reason === "before_practice_product_sale")
-      .map((b) => b.printId)
-      .sort((a, b) => a - b),
-  ).toEqual([11943, 21732, 21843]);
-  expect(out.results.find((r) => r.formatId === "era-csv3c")!.unique.blockers).toMatchObject([
-    { printId: 12785, reason: "ambiguous_print_identity" },
+    out.results.every((r) => r.poolDiff.removed.every((id) => !r.poolDiff.added.includes(id))),
+  ).toBe(true);
+  expect(
+    out.results.map((r) => [
+      r.formatId,
+      r.poolDiff.before,
+      r.poolDiff.after,
+      r.poolDiff.added.length,
+      r.poolDiff.removed.length,
+    ]),
+  ).toEqual([
+    ["era-cs1.5c", 148, 153, 64, 59],
+    ["era-cs6ac-cs6bc", 47, 178, 131, 0],
+    ["era-csve1c2", 59, 139, 88, 8],
+    ["era-csv3c", 48, 147, 99, 0],
   ]);
 });
 

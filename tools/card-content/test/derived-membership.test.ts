@@ -190,6 +190,99 @@ test("unresolved crosswalk cannot select an incomplete or ambiguous print, even 
     selectedForBuild: false,
   });
 });
+function reviewedTwins() {
+  const x = official();
+  const original = x.eligibility.facts[0]!;
+  const print = x.prints.find((p) => p.printId === original.printId)!;
+  original.facts.evidence.push({
+    uri: "urn:opd:confirmed-source:test",
+    revision: "1",
+    locator: "print:" + print.printId,
+  });
+  const twin = structuredClone(original);
+  twin.printId = 99999;
+  twin.facts.key = "fixture:twin";
+  twin.facts.evidence.at(-1)!.locator = "print:99999";
+  x.eligibility.facts.push(twin);
+  x.prints.push({ ...print, printId: twin.printId });
+  return x;
+}
+const twinDecisions = (x: Authoring) =>
+  deriveMembership(x).report.formats[0]!.decisions.filter((d) =>
+    [13286, 99999].includes(d.printId),
+  );
+test("equivalent reviewed facts admit both registered prints, without transferring an exact-key rule or combining keys", () => {
+  const x = reviewedTwins();
+  expect(twinDecisions(x).map((d) => [d.printId, d.selectedForBuild])).toEqual([
+    [13286, true],
+    [99999, true],
+  ]);
+  x.eligibility.policies[0]!.rules.push({
+    kind: "ban",
+    id: "one-key-only",
+    where: { key: "fixture:twin" },
+    evidence,
+  });
+  expect(twinDecisions(x).map((d) => [d.printId, d.selectedForBuild])).toEqual([
+    [13286, true],
+    [99999, false],
+  ]);
+});
+test.each([
+  "gameplay",
+  "mark",
+  "abilities",
+  "attacks",
+  "release",
+  "revision",
+  "non-row evidence",
+  "foreign locator",
+  "missing partner",
+  "unreviewed third",
+])("duplicate group remains wholly unknown for %s", (kind) => {
+  const x = reviewedTwins();
+  const twin = x.eligibility.facts.at(-1)!;
+  switch (kind) {
+    case "gameplay":
+      twin.gameplayId = "other-gameplay";
+      x.prints.at(-1)!.gameplayId = twin.gameplayId;
+      break;
+    case "mark":
+      twin.facts.mark = "F";
+      break;
+    case "abilities":
+      twin.facts.abilities = { observed: ["other"], complete: false };
+      break;
+    case "attacks":
+      twin.facts.attacks = { observed: ["other"], complete: false };
+      break;
+    case "release":
+      twin.facts.release!.date = "2025-06-28";
+      break;
+    case "revision":
+      twin.facts.revision += "-new";
+      break;
+    case "non-row evidence":
+      twin.facts.evidence[0]!.locator += " changed";
+      break;
+    case "foreign locator":
+      twin.facts.evidence.at(-1)!.locator = "print:7";
+      break;
+    case "missing partner":
+      x.eligibility.facts.pop();
+      break;
+    case "unreviewed third":
+      x.prints.push({ ...x.prints.at(-1)!, printId: 100000 });
+      break;
+  }
+  const decisions = twinDecisions(x);
+  expect(decisions).toHaveLength(2);
+  for (const d of decisions)
+    expect(d).toMatchObject({
+      physicalEligibility: { verdict: "unknown", reason: "ambiguous_print_identity" },
+      selectedForBuild: false,
+    });
+});
 test("a policy reprint witness cannot attest the behavior of an unrelated gameplay identity", () => {
   const x = official();
   const orig = x.eligibility.facts[0]!;
