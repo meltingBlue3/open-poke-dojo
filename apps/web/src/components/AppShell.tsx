@@ -1,12 +1,14 @@
+import { useCallback, useEffect, type ReactNode } from "react";
+import { CardZoomModal, TrainerAvatar, UiIcon, type UiIconName } from "@open-poke-dojo/ui";
 import { ensurePrintFaces } from "../services/catalog";
+import { useDojoStore, type AppRoute } from "../services/dojoStore";
+import { useIsMobile } from "../hooks/useViewport";
+import { checkDeckForPlay, deckPrintIds, formatLabel } from "../utils/deckHelpers";
 import { addGalleryCardToDeck, resolveTargetDeck } from "./galleryAddCard";
 import { Emblem } from "./Brand";
 import { EffectiveCardRules } from "./EffectiveCardRules";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { CardZoomModal, TrainerAvatar, UiIcon, type UiIconName } from "@open-poke-dojo/ui";
-import { useDojoStore, type AppRoute } from "../services/dojoStore";
-import { useIsMobile } from "../hooks/useViewport";
-import { checkDeckForPlay, deckPrintIds, formatLabel, modeLabel } from "../utils/deckHelpers";
+import { NotificationsButton } from "./shell/NotificationsPopover";
+import { ShellOverlays } from "./shell/ShellOverlays";
 
 interface NavItem {
   id: AppRoute;
@@ -42,18 +44,18 @@ export function AppShell({ children }: { children: ReactNode }) {
   const setZoomCard = useDojoStore((s) => s.setZoomCard);
   const zoomCollection = useDojoStore((s) => s.zoomCollection);
   const setZoomCollection = useDojoStore((s) => s.setZoomCollection);
-  const handleCloseZoom = useCallback(() => {
-    setZoomCard(null);
-    setZoomCollection(null);
-  }, [setZoomCard, setZoomCollection]);
   const toastMessage = useDojoStore((s) => s.toastMessage);
   const clearToast = useDojoStore((s) => s.clearToast);
   const showToast = useDojoStore((s) => s.showToast);
   const editingDeckId = useDojoStore((s) => s.editingDeckId);
   const decks = useDojoStore((s) => s.decks);
+  const requests = useDojoStore((s) => s.friendRequests).filter((r) => r.status === "pending");
+  const respondFriendRequest = useDojoStore((s) => s.respondFriendRequest);
 
-  const currentDeck = resolveTargetDeck(decks, editingDeckId, account.defaultDeckId);
-  const [pillExpanded, setPillExpanded] = useState(false);
+  const handleCloseZoom = useCallback(() => {
+    setZoomCard(null);
+    setZoomCollection(null);
+  }, [setZoomCard, setZoomCollection]);
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -61,13 +63,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer);
   }, [toastMessage, clearToast]);
 
+  const currentDeck = resolveTargetDeck(decks, editingDeckId, account.defaultDeckId);
   const hideShellChrome =
     route === "login" ||
     route === "onboard" ||
     route === "prematch" ||
     route === "battle" ||
     route === "result";
-
   const showFloatingMatchPill = !hideShellChrome && activeMatch !== null && !activeMatch.ended;
 
   const handleAcceptInvite = async () => {
@@ -106,6 +108,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {NAV_ITEMS.map((item) => (
         <button
           key={item.id}
+          type="button"
           className={`${isMobile ? "m-tbtn" : "rail-btn"} ${item.matches.includes(route) ? "on" : ""}`}
           data-testid={`nav-${item.id}`}
           onClick={() => setRoute(item.id)}
@@ -116,31 +119,19 @@ export function AppShell({ children }: { children: ReactNode }) {
       ))}
     </nav>
   );
-  const [notifications, setNotifications] = useState(false);
-  const requests = useDojoStore((s) => s.friendRequests).filter((r) => r.status === "pending");
-  const respond = useDojoStore((s) => s.respondFriendRequest);
-  useEffect(() => {
-    if (!notifications) return;
-    const dismiss = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setNotifications(false);
-    };
-    window.addEventListener("keydown", dismiss);
-    return () => window.removeEventListener("keydown", dismiss);
-  }, [notifications]);
+
   const actions = (
     <>
+      <NotificationsButton
+        isMobile={isMobile}
+        incomingInvite={incomingInvite}
+        requests={requests}
+        onDismissInvite={dismissInvite}
+        onAcceptInvite={() => void handleAcceptInvite()}
+        onRespondRequest={respondFriendRequest}
+      />
       <button
-        className="ico-btn"
-        title="通知"
-        aria-label="通知"
-        onClick={() => setNotifications(true)}
-      >
-        <svg viewBox="0 0 24 24">
-          <path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0" />
-        </svg>
-        {(incomingInvite || requests.length > 0) && <i className="rdot" />}
-      </button>
-      <button
+        type="button"
         className="ico-btn"
         title="系统设置"
         aria-label="系统设置"
@@ -150,74 +141,23 @@ export function AppShell({ children }: { children: ReactNode }) {
       </button>
     </>
   );
+
   const user = (
-    <button className="user-chip" onClick={() => setRoute("profile")}>
+    <button type="button" className="user-chip" onClick={() => setRoute("profile")}>
       <TrainerAvatar attribute={account.avatar} size={30} />
       {account.nickname}
     </button>
   );
+
   const title =
     route === "gallery"
       ? "卡牌图鉴"
       : route === "builder"
         ? "卡组构筑"
         : NAV_ITEMS.find((t) => t.id === route)?.label;
+
   return (
     <div className={isMobile ? "dojo screen" : "dojo"} data-route={route}>
-      {notifications && (
-        <div className="notice-shade" onClick={() => setNotifications(false)}>
-          <section
-            className="card-box"
-            role="dialog"
-            aria-label="通知"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="box-hd">
-              <h3>通知</h3>
-              <button
-                className="ico-btn"
-                aria-label="关闭通知"
-                onClick={() => setNotifications(false)}
-              >
-                <UiIcon name="close" />
-              </button>
-            </div>
-            {!incomingInvite && !requests.length && <p>暂无新通知</p>}
-            {incomingInvite && (
-              <div className="fr-row">
-                <b className="fr-name">{incomingInvite.fromNickname} 邀请切磋</b>
-                <button className="btn btn-ghost btn-sm" onClick={dismissInvite}>
-                  拒绝
-                </button>
-                <button
-                  className="btn btn-y btn-sm"
-                  onClick={() => {
-                    setNotifications(false);
-                    handleAcceptInvite();
-                  }}
-                >
-                  接受
-                </button>
-              </div>
-            )}
-            {requests.map((r) => (
-              <div className="fr-row" key={r.id}>
-                <TrainerAvatar attribute={r.avatar} size={32} />
-                <div className="fr-name">
-                  <b>{r.fromNickname}</b>
-                  <span>好友申请</span>
-                </div>
-                <button className="btn btn-ghost btn-sm" onClick={() => respond(r.id, false)}>
-                  忽略
-                </button>
-                <button className="btn btn-y btn-sm" onClick={() => respond(r.id, true)}>
-                  通过
-                </button>
-              </div>
-            ))}
-          </section>
-        </div>
-      )}
       {hideShellChrome ? (
         children
       ) : isMobile ? (
@@ -237,6 +177,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="w-shell">
           <aside className="w-rail">
             <button
+              type="button"
               className="logo rail-logo"
               aria-label="Open Poké Dojo 主页"
               onClick={() => setRoute("home")}
@@ -259,297 +200,26 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       )}
-      {/* Global Collapsible Active Match Floating Pill */}
-      {showFloatingMatchPill && activeMatch && (
-        <div
-          data-testid="active-match-pill"
-          style={{
-            position: "fixed",
-            right: 16,
-            bottom: isMobile ? "calc(76px + env(safe-area-inset-bottom, 0px))" : 20,
-            zIndex: 45,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "flex-end",
-            gap: 8,
-          }}
-        >
-          {pillExpanded && (
-            <div
-              style={{
-                width: 246,
-                backgroundColor: "var(--navy)",
-                color: "#ffffff",
-                borderRadius: 16,
-                padding: 14,
-                boxShadow: "0 16px 36px rgba(27,42,74,0.34)",
-                border: "1px solid rgba(255,255,255,0.14)",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  fontSize: 12,
-                  opacity: 0.85,
-                }}
-              >
-                <span>{modeLabel(activeMatch.mode)}</span>
-                <span>回合 {Math.max(1, activeMatch.envelope.view.turn)}</span>
-              </div>
-              <div style={{ fontSize: 14, fontWeight: 700, marginTop: 4 }}>
-                {activeMatch.seatAName} vs {activeMatch.seatBName}
-              </div>
-              <div style={{ fontSize: 12, color: "rgba(255,255,255,0.72)", marginTop: 2 }}>
-                {activeMatch.deckAName}
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setPillExpanded(false);
-                  setRoute(activeMatch.envelope.view.turn > 0 ? "battle" : "prematch");
-                }}
-                style={{
-                  marginTop: 10,
-                  width: "100%",
-                  border: "none",
-                  borderRadius: 10,
-                  padding: "8px 12px",
-                  backgroundColor: "var(--yellow)",
-                  color: "var(--navy)",
-                  fontWeight: 800,
-                  fontSize: 13,
-                  cursor: "pointer",
-                }}
-              >
-                返回对局
-              </button>
-            </div>
-          )}
 
-          <button
-            type="button"
-            onClick={() => setPillExpanded((v) => !v)}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              border: "1px solid rgba(255,255,255,0.18)",
-              backgroundColor: "var(--navy)",
-              color: "#ffffff",
-              borderRadius: 999,
-              padding: "9px 14px",
-              fontSize: 13,
-              fontWeight: 700,
-              cursor: "pointer",
-              boxShadow: "0 10px 24px rgba(27,42,74,0.3)",
-            }}
-          >
-            <span
-              className="opd-active-turn-ring"
-              style={{
-                width: 8,
-                height: 8,
-                borderRadius: "9999px",
-                backgroundColor: "var(--mint)",
-              }}
-            />
-            <span>对局中</span>
-            <UiIcon name={pillExpanded ? "chevron-down" : "chevron-up"} size={15} />
-          </button>
-        </div>
-      )}
+      <ShellOverlays
+        isMobile={isMobile}
+        route={route}
+        hasDecks={decks.length > 0}
+        showFloatingMatchPill={showFloatingMatchPill}
+        activeMatch={activeMatch}
+        pendingMatchRequest={pendingMatchRequest}
+        incomingInvite={incomingInvite}
+        toastMessage={toastMessage}
+        onReturnToMatch={() => {
+          if (!activeMatch) return;
+          setRoute(activeMatch.envelope.view.turn > 0 ? "battle" : "prematch");
+        }}
+        onAcceptInvite={() => void handleAcceptInvite()}
+        onDismissInvite={dismissInvite}
+        onConfirmReplaceMatch={confirmReplaceMatch}
+        onCancelReplaceMatch={cancelReplaceMatch}
+      />
 
-      {/* Global Incoming Duel Invite Overlay */}
-      {incomingInvite && (
-        <div
-          data-testid="duel-invite-banner"
-          style={{
-            position: "fixed",
-            top: 14,
-            left: "50%",
-            transform: "translateX(-50%)",
-            width: "min(92vw, 440px)",
-            backgroundColor: "var(--navy)",
-            color: "#ffffff",
-            borderRadius: 16,
-            padding: 14,
-            zIndex: 80,
-            boxShadow: "0 20px 44px rgba(15,25,45,0.38)",
-            border: "1px solid rgba(255,255,255,0.16)",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <TrainerAvatar attribute={incomingInvite.avatar} size={42} activeTurn />
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 14, fontWeight: 700 }}>
-                {incomingInvite.fromNickname} 发起好友切磋
-              </div>
-              <div style={{ fontSize: 12, color: "rgba(255,255,255,0.75)", marginTop: 2 }}>
-                {formatLabel(incomingInvite.format)} · {incomingInvite.deckName} · 房号{" "}
-                {incomingInvite.roomCode}
-              </div>
-            </div>
-          </div>
-          <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-            <button
-              type="button"
-              onClick={handleAcceptInvite}
-              style={{
-                flex: 1,
-                border: "none",
-                borderRadius: 10,
-                padding: "8px 12px",
-                backgroundColor: "var(--yellow)",
-                color: "var(--navy)",
-                fontWeight: 800,
-                fontSize: 13,
-                cursor: "pointer",
-              }}
-            >
-              接受切磋
-            </button>
-            <button
-              type="button"
-              onClick={dismissInvite}
-              style={{
-                border: "1px solid rgba(255,255,255,0.24)",
-                borderRadius: 10,
-                padding: "8px 14px",
-                backgroundColor: "transparent",
-                color: "#ffffff",
-                fontWeight: 600,
-                fontSize: 13,
-                cursor: "pointer",
-              }}
-            >
-              拒绝
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Global Toast */}
-      {toastMessage && (
-        <div
-          role="status"
-          style={{
-            position: "fixed",
-            top: incomingInvite ? 128 : 16,
-            left: "50%",
-            transform: "translateX(-50%)",
-            backgroundColor: "var(--navy)",
-            color: "#ffffff",
-            padding: "9px 16px",
-            borderRadius: 999,
-            fontSize: 13,
-            fontWeight: 600,
-            zIndex: 90,
-            boxShadow: "0 10px 26px rgba(27,42,74,0.26)",
-            whiteSpace: "nowrap",
-          }}
-        >
-          {toastMessage}
-        </div>
-      )}
-
-      {/* Active Match Replacement Guard Modal */}
-      {pendingMatchRequest && activeMatch && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          data-testid="replace-match-guard-modal"
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 95,
-            backgroundColor: "rgba(15, 25, 45, 0.68)",
-            backdropFilter: "blur(6px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: 16,
-          }}
-        >
-          <div
-            style={{
-              width: "min(92vw, 420px)",
-              backgroundColor: "var(--surface)",
-              borderRadius: 20,
-              padding: 22,
-              boxShadow: "0 20px 50px rgba(15, 25, 45, 0.35)",
-            }}
-          >
-            <h3 style={{ margin: 0, fontSize: 17, fontWeight: 900, color: "var(--navy)" }}>
-              当前已有进行中的对局
-            </h3>
-            <p
-              style={{ margin: "8px 0 18px", fontSize: 13, color: "var(--ink2)", lineHeight: 1.55 }}
-            >
-              你正在进行「{modeLabel(activeMatch.mode)} · {activeMatch.deckAName} vs{" "}
-              {activeMatch.deckBName}」（第 {Math.max(1, activeMatch.envelope.view.turn)}{" "}
-              回合）。开启新对局将放弃当前进度。
-            </p>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              <button
-                type="button"
-                data-testid="guard-return-match-btn"
-                onClick={() => {
-                  cancelReplaceMatch();
-                  setRoute(activeMatch.envelope.view.turn > 0 ? "battle" : "prematch");
-                }}
-                style={{
-                  border: "none",
-                  borderRadius: 12,
-                  padding: "10px 16px",
-                  backgroundColor: "var(--yellow)",
-                  color: "var(--navy)",
-                  fontWeight: 900,
-                  fontSize: 13.5,
-                  cursor: "pointer",
-                }}
-              >
-                返回当前对局
-              </button>
-              <button
-                type="button"
-                data-testid="guard-confirm-replace-btn"
-                onClick={confirmReplaceMatch}
-                style={{
-                  border: "1px solid var(--coral)",
-                  borderRadius: 12,
-                  padding: "10px 16px",
-                  backgroundColor: "#fff1f2",
-                  color: "var(--coral-d)",
-                  fontWeight: 800,
-                  fontSize: 13.5,
-                  cursor: "pointer",
-                }}
-              >
-                放弃旧局并开启新对局
-              </button>
-              <button
-                type="button"
-                onClick={cancelReplaceMatch}
-                style={{
-                  border: "none",
-                  background: "none",
-                  color: "var(--ink2)",
-                  fontSize: 12.5,
-                  fontWeight: 700,
-                  padding: "4px 0",
-                  cursor: "pointer",
-                }}
-              >
-                取消
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Global 3D Card Zoom Modal */}
       <CardZoomModal card={zoomCard} collection={zoomCollection} onClose={handleCloseZoom}>
         <EffectiveCardRules
           cards={
@@ -562,6 +232,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         />
         {route === "gallery" && zoomCard && currentDeck && (
           <button
+            type="button"
             className="btn btn-y"
             data-testid="gallery-add"
             onClick={() => void addGalleryCardToDeck(zoomCard, currentDeck)}

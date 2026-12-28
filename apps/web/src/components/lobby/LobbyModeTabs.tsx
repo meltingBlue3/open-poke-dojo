@@ -27,6 +27,7 @@ export function LobbyModeTabs({ model }: { model: LobbyModel }) {
         {MODE_TABS.map((tab, i) => (
           <button
             key={tab.id}
+            type="button"
             title={tab.desc}
             data-testid={`mode-tab-${tab.id}`}
             className={mode === tab.id ? "mtab on" : "mtab"}
@@ -50,9 +51,7 @@ export function LobbyModeTabs({ model }: { model: LobbyModel }) {
           onChange={setFormat}
           disabled={Boolean(activeRoom && mode === "friend_room") || matchmakingActive}
         />
-        <small style={{ color: "var(--ink2)", fontSize: 11 }}>
-          {MODE_TABS.find((m) => m.id === mode)?.desc}
-        </small>
+        <small className="lobby-format-desc">{MODE_TABS.find((m) => m.id === mode)?.desc}</small>
       </div>
     </>
   );

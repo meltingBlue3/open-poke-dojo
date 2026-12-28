@@ -3,7 +3,7 @@ import type { LobbyModel } from "./useLobbyState";
 import { LobbyDeckCard } from "./LobbyDeckCard";
 
 export function LobbyDeckSelector({ model }: { model: LobbyModel }) {
-  const { mode, decks, createDeck, setRoute, setImportOpen, format } = model;
+  const { mode, decks, startNewDeckDraft, setImportOpen, format } = model;
   return (
     <>
       {decks.length === 0 ? (
@@ -21,10 +21,7 @@ export function LobbyDeckSelector({ model }: { model: LobbyModel }) {
               label: "新建卡组",
               icon: "plus",
               testId: "lobby-empty-create-btn",
-              onClick: () => {
-                createDeck("新建测试卡组", format, []);
-                setRoute("builder");
-              },
+              onClick: () => startNewDeckDraft(format),
             },
             {
               label: "导入代码",

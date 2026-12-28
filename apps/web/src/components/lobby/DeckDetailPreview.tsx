@@ -23,35 +23,27 @@ export function DeckDetailPreview({ model }: { model: DeckDetailModel }) {
       ) : (
         <CardBackSvg backId={account.cosmetics.cardBackId} width={isMobile ? 58 : 74} />
       )}
-      <div>
+      <div style={{ minWidth: 0, flex: 1 }}>
         <b>{inspectedDeck.name}</b>
         <div
           data-testid="deck-validation-banner"
-          style={{
-            padding: "4px 8px",
-            borderRadius: 12,
-            backgroundColor: inspectedLegality.legal ? "#e6f8f1" : "#fff1f2",
-            border: `1px solid ${inspectedLegality.legal ? "#a7f3d0" : "#fecdd3"}`,
-            color: inspectedLegality.legal ? "var(--mint-d)" : "var(--coral-d)",
-            fontSize: 12.5,
-            fontWeight: 700,
-          }}
+          className={`lobby-validation-banner ${inspectedLegality.legal ? "is-legal" : "is-illegal"}`}
         >
           {inspectedLegality.legal ? (
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <div className="lobby-validation-row">
               <UiIcon name="check" size={15} />
               已通过 {formatLabel(format)} 60 张合法性校验
             </div>
           ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <div className="lobby-validation-reasons">
+              <div className="lobby-validation-row">
                 <UiIcon name="lock" size={15} />
                 {inspectedBreakdown.total < 60
                   ? `未满 60 张草稿（${inspectedBreakdown.total}/60）`
                   : "当前赛制锁定出战"}
               </div>
               {inspectedLegality.reasons.map((r) => (
-                <div key={r} style={{ fontSize: 11.5, fontWeight: 600 }}>
+                <div key={r} className="lobby-validation-reason">
                   • {r}
                 </div>
               ))}

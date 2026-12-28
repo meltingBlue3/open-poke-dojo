@@ -248,10 +248,15 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     await expect(page.getByTestId("history-empty-state")).toBeVisible();
     await assertNoHorizontalOverflow(page);
 
-    // Play Lobby 0-deck empty state (all 4 tabs stay visible; Friend Room spectate stays enabled)
+    // Play Lobby 0-deck empty state (all 4 tabs stay visible; Friend Room spectate stays enabled; 新建卡组 opens unsaved draft)
     await page.getByTestId("nav-play").click();
     await expect(page.getByTestId("mode-tab-online_matchmaking")).toBeVisible();
     await expect(page.getByTestId("mode-tab-friend_room")).toBeVisible();
+    await expect(page.getByTestId("lobby-empty-state")).toBeVisible();
+    await page.getByTestId("lobby-empty-create-btn").click();
+    await expect(page.getByTestId("builder-draft-empty-state")).toBeVisible();
+    await expect(page.getByTestId("builder-sync-status")).toContainText("未保存草稿");
+    await page.getByTestId("nav-play").click();
     await expect(page.getByTestId("lobby-empty-state")).toBeVisible();
     await page.getByTestId("mode-tab-friend_room").click();
     if (isMobile) {
@@ -387,8 +392,9 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     await loginAsGuest(page);
     const deckIds = await seedVerificationDecks(page);
 
-    // AI Practice button is removed from the Practice Stats card on Home
-    await expect(page.getByTestId("home-mode-ai_practice")).toHaveCount(0);
+    // All 4 core mode shortcuts are visible on Home, and online matchmaking omits internal formats
+    await expect(page.getByTestId("home-mode-ai_practice")).toBeVisible();
+    await expect(page.getByTestId("home-mode-online_matchmaking")).not.toContainText(/验金|试金/);
 
     // On widescreen desktop, main content container stays capped at 1280px and horizontally centered
     if (!isMobile) {
@@ -412,9 +418,10 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
       await page.setViewportSize({ width: 1280, height: 800 });
     }
 
-    // Verify all 3 Home mode shortcuts land on the exact matching lobby mode
+    // Verify all 4 Home mode shortcuts land on the exact matching lobby mode
     const modeChecks = [
       { id: "solo_mirror", label: "双边试牌", expectedDesc: "单人操控 A / B 双方深度测牌" },
+      { id: "ai_practice", label: "AI 练习", expectedDesc: "与 AI 陪练测试卡组展开" },
       { id: "friend_room", label: "好友房", expectedDesc: "6 位房号约战与好友观战" },
       { id: "online_matchmaking", label: "在线匹配", expectedDesc: "公开实时切磋，纯粹自由练习" },
     ] as const;
@@ -425,12 +432,25 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
       await expect(page.getByText(check.expectedDesc)).toBeVisible();
     }
 
-    // Verify AI Practice remains available from the Play Lobby mode tabs
+    // Verify AI Practice uses AnchoredPopover custom deck picker (zero native <select>) and Mobile persistent quick bar
     await page.getByTestId("mode-tab-ai_practice").click();
     await expect(page.getByText("与 AI 陪练测试卡组展开")).toBeVisible();
     if (isMobile) {
-      await page.getByTestId(`lobby-deck-${deckIds["deck-charizard-ex"]}`).click();
-      await assertMobileFormFontSizes(page, "play-lobby-ai-practice");
+      await expect(page.getByTestId("lobby-mobile-quick-bar")).toBeVisible();
+      await expect(page.getByTestId("lobby-mobile-quick-launch-btn")).toBeEnabled();
+      await page.getByTestId("lobby-mobile-config-btn").click();
+      const drawerBackdrop = page.getByTestId("lobby-mobile-drawer-backdrop");
+      await expect(drawerBackdrop).toBeVisible();
+      expect(await drawerBackdrop.evaluate((el) => el.parentElement === document.body)).toBe(true);
+    }
+    await expect(page.locator("select")).toHaveCount(0);
+    await page.getByTestId("ai-deck-picker-trigger").click();
+    const aiPanel = page.getByTestId("ai-deck-picker-panel");
+    await expect(aiPanel).toBeVisible();
+    expect(await aiPanel.evaluate((el) => el.parentElement === document.body)).toBe(true);
+    await page.getByTestId(`ai-deck-option-${deckIds["deck-gardevoir-ex"]}`).click();
+    await expect(aiPanel).toHaveCount(0);
+    if (isMobile) {
       await page.getByTestId("lobby-mobile-drawer-backdrop").click({ position: { x: 10, y: 10 } });
     }
     await page.getByTestId("mode-tab-online_matchmaking").click();
@@ -880,9 +900,16 @@ test("Client shortcuts, gallery actions and solo side selection", async ({ page 
   const mobile = info.project.name.includes("mobile");
   await loginAsGuest(page);
   const deckIds = await seedVerificationDecks(page, ["deck-charizard-ex", "deck-gardevoir-ex"]);
-  await page.getByRole("button", { name: "通知", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "通知" })).toBeVisible();
+  const noticeBtn = page.getByRole("button", { name: "通知", exact: true });
+  await expect(noticeBtn).toHaveAttribute("aria-expanded", "false");
+  await noticeBtn.click();
+  await expect(noticeBtn).toHaveAttribute("aria-expanded", "true");
+  const noticeDialog = page.getByRole("dialog", { name: "通知" });
+  await expect(noticeDialog).toBeVisible();
+  expect(await noticeDialog.evaluate((el) => el.parentElement === document.body)).toBe(true);
   await page.keyboard.press("Escape");
+  await expect(noticeDialog).toHaveCount(0);
+  await expect(noticeBtn).toHaveAttribute("aria-expanded", "false");
   await expect(page.getByTestId("duel-invite-banner")).toHaveCount(0);
   await page.getByRole("button", { name: "系统设置" }).click();
   await expect(page.getByRole("button", { name: "快速" })).toBeVisible();

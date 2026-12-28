@@ -3,39 +3,21 @@ import type { LobbyModel } from "./useLobbyState";
 import { FriendRoomControls } from "./FriendRoomControls";
 
 export function EmptyDeckDetail({ model }: { model: LobbyModel }) {
-  const { mode, createDeck, setRoute, format, setImportOpen } = model;
+  const { mode, startNewDeckDraft, format, setImportOpen } = model;
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>
-      <div
-        style={{
-          padding: "16px 16px 12px",
-          borderBottom: "1px solid var(--line)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 8,
-        }}
-      >
-        <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 11.5, fontWeight: 700, color: "var(--ink2)" }}>
+    <div className="lobby-detail-shell">
+      <div className="lobby-detail-header">
+        <div className="lobby-detail-header-copy">
+          <div className="lobby-detail-caption">
             {mode === "friend_room" ? "好友房与公开观战" : "当前选定卡组"}
           </div>
-          <div style={{ fontSize: 16, fontWeight: 900 }}>暂无可用卡组</div>
+          <div className="lobby-detail-name">暂无可用卡组</div>
         </div>
       </div>
-      <div
-        style={{
-          flex: 1,
-          overflowY: "auto",
-          padding: 16,
-          display: "flex",
-          flexDirection: "column",
-          gap: 14,
-        }}
-      >
+      <div className="lobby-detail-scroll">
         {mode === "friend_room" ? (
           <>
-            {<FriendRoomControls model={model} />}
+            <FriendRoomControls model={model} />
             <EmptyState
               compact
               icon="eye"
@@ -53,10 +35,7 @@ export function EmptyDeckDetail({ model }: { model: LobbyModel }) {
               {
                 label: "新建卡组",
                 icon: "plus",
-                onClick: () => {
-                  createDeck("新建测试卡组", format, []);
-                  setRoute("builder");
-                },
+                onClick: () => startNewDeckDraft(format),
               },
               {
                 label: "导入代码",

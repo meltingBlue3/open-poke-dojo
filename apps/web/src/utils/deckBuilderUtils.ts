@@ -47,11 +47,13 @@ const SUBTYPE_ORDER: Record<string, number> = {
   stadium: 3,
 };
 
+export function isPublicFormat(id: Format, manifest = catalog): boolean {
+  return manifest?.formatMeta?.[id]?.audience !== "internal";
+}
+
 export function publicFormats(manifest = catalog): Format[] {
   if (!manifest?.formats?.length) return [];
-  const visible = manifest.formats.filter(
-    (id) => manifest.formatMeta?.[id]?.audience !== "internal",
-  );
+  const visible = manifest.formats.filter((id) => isPublicFormat(id, manifest));
   return visible.length > 0 ? visible : [...manifest.formats];
 }
 

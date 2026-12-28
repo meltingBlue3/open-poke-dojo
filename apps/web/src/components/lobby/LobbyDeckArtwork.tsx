@@ -1,40 +1,42 @@
-import { CardBackSvg, CardFace, resolveCardArtUrl } from "@open-poke-dojo/ui";
-import { DeckFanCover } from "../DeckFanCover";
-import type { getDeckBreakdown } from "../../utils/deckHelpers";
+import { CardBackSvg } from "@open-poke-dojo/ui";
+import type { CardCatalogEntry } from "@open-poke-dojo/cards/client";
+import { ShowcaseFan } from "../ShowcaseFan";
+
+export interface LobbyDeckArtworkProps {
+  ready: boolean;
+  pending: boolean;
+  isError: boolean;
+  coverCards: CardCatalogEntry[];
+  backId: string;
+}
 
 export function LobbyDeckArtwork({
-  showFaces,
-  info,
+  ready,
+  pending,
+  isError,
+  coverCards,
   backId,
-}: {
-  showFaces: boolean;
-  info: ReturnType<typeof getDeckBreakdown>;
-  backId: string;
-}) {
+}: LobbyDeckArtworkProps) {
+  if (!ready && pending) {
+    return (
+      <div className="dk-top dk-top-skeleton" aria-busy="true">
+        <span className="dk-skeleton-copy">加载卡面…</span>
+      </div>
+    );
+  }
+  if (isError) {
+    return (
+      <div className="dk-top dk-top-error">
+        <span>卡面暂不可用</span>
+      </div>
+    );
+  }
+  if (coverCards.length > 0) {
+    return <ShowcaseFan cards={coverCards} variant="dk" />;
+  }
   return (
-    <>
-      {" "}
-      {!showFaces || info.coverCards.length === 0 ? (
-        <div
-          style={{
-            height: "100%",
-            display: "grid",
-            placeItems: "center",
-            opacity: 0.72,
-          }}
-        >
-          <CardBackSvg backId={backId} width={60} />
-        </div>
-      ) : resolveCardArtUrl(info.coverCards[0]!.printId) ? (
-        <CardFace
-          card={info.coverCards[0]!}
-          width="100%"
-          density="medium"
-          style={{ height: "100%", aspectRatio: "auto" }}
-        />
-      ) : (
-        <DeckFanCover cards={info.coverCards} cardWidth={62} height={102} />
-      )}
-    </>
+    <div className="dk-top colorless dk-top-empty">
+      <CardBackSvg backId={backId} width={58} />
+    </div>
   );
 }

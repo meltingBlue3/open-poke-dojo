@@ -10,23 +10,12 @@ import { SoloMirrorControls } from "./SoloMirrorControls";
 export function ReadyDeckDetail({ model }: { model: DeckDetailModel }) {
   const { mode, deckA, deckB } = model;
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>
-      {/* Panel Header */}
+    <div className="lobby-detail-shell">
       <DeckDetailHeader model={model} />
 
-      {/* Scrollable Deck Detail & Mode Controls */}
-      <div
-        style={{
-          flex: 1,
-          overflowY: "auto",
-          padding: 16,
-          display: "flex",
-          flexDirection: "column",
-          gap: 14,
-        }}
-      >
+      <div className="lobby-detail-scroll">
         <DeckDetailPreview model={model} />
-        {/* Mode-specific Controls */}
+
         {mode === "solo_mirror" && deckA && deckB && (
           <SoloMirrorControls model={{ ...model, deckA, deckB }} />
         )}
@@ -35,11 +24,9 @@ export function ReadyDeckDetail({ model }: { model: DeckDetailModel }) {
 
         {mode === "friend_room" && <FriendRoomControls model={model} />}
 
-        {/* Ratio Bar & Grouped Card Thumbnails */}
         <DeckCardBreakdown model={model} />
       </div>
 
-      {/* Pinned Launch Bar */}
       <LobbyLaunchSection model={model} />
     </div>
   );

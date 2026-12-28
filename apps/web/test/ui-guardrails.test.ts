@@ -18,14 +18,11 @@ const EMOJI_RE =
 // unlisted files (all new/refactored UI files) have an implicit limit of 0.
 const MAGIC_Z_INDEX_BASELINE: Record<string, number> = {
   "apps/web/src/client.css": 3,
-  "apps/web/src/components/AppShell.tsx": 4,
   "apps/web/src/components/ImportDeckModal.tsx": 1,
   "apps/web/src/components/battle/BattleAuxModals.tsx": 2,
   "apps/web/src/components/battle/BattleBoardZones.tsx": 1,
   "apps/web/src/screens/DeckBuilderScreen.tsx": 1,
   "apps/web/src/screens/FriendsScreen.tsx": 1,
-  "apps/web/src/screens/HomeScreen.tsx": 1,
-  "apps/web/src/screens/PlayLobbyScreen.tsx": 2,
   "apps/web/src/screens/ProfileScreen.tsx": 1,
   "apps/web/src/screens/battle.css": 45,
   "packages/ui/src/CardFace.tsx": 4,

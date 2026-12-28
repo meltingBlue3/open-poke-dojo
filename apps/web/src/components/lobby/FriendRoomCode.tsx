@@ -8,39 +8,16 @@ export function FriendRoomCode({
 }) {
   const { activeRoom, showToast } = model;
   return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        backgroundColor: "var(--surface)",
-        padding: "8px 12px",
-        borderRadius: 10,
-        border: "1px solid var(--line)",
-      }}
-    >
-      <span
-        data-testid="friend-room-code"
-        style={{ fontSize: 20, fontWeight: 900, letterSpacing: "0.08em" }}
-      >
+    <div className="lobby-room-code-box">
+      <span data-testid="friend-room-code" className="lobby-room-code-val">
         {activeRoom.roomCode}
       </span>
       <button
         type="button"
+        className="lobby-room-copy-btn"
         onClick={() => {
           navigator.clipboard?.writeText(activeRoom.roomCode).catch(() => undefined);
           showToast(`已复制房号 ${activeRoom.roomCode}`);
-        }}
-        style={{
-          border: "none",
-          background: "none",
-          color: "var(--blue)",
-          fontWeight: 700,
-          fontSize: 12,
-          cursor: "pointer",
-          display: "inline-flex",
-          alignItems: "center",
-          gap: 4,
         }}
       >
         <UiIcon name="copy" size={14} /> 复制

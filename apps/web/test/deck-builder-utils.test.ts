@@ -16,7 +16,9 @@ import {
   checkCanAddCard,
   formatDeckListText,
   groupAndSortDeckEntries,
+  isPublicFormat,
   MAX_DECK_NAME_LENGTH,
+  publicFormats,
   sanitizeDeckName,
   trimExcessDeckCards,
 } from "../src/utils/deckBuilderUtils";
@@ -247,5 +249,23 @@ describe("Deck builder rules, sorting, text export, and draft sync", () => {
     } finally {
       vi.restoreAllMocks();
     }
+  });
+
+  it("filters out internal formats via isPublicFormat and publicFormats", () => {
+    const manifest: Parameters<typeof publicFormats>[0] = {
+      catalogNamespace: "verification",
+      contentVersion: "1",
+      formats: ["standard", "expanded", "era-sv", "internal-qa"],
+      formatMeta: {
+        standard: { id: "standard", name: "标准赛制" },
+        expanded: { id: "expanded", name: "开放赛制" },
+        "era-sv": { id: "era-sv", name: "朱紫环境", eraId: "SV" },
+        "internal-qa": { id: "internal-qa", name: "跨时代验金", audience: "internal" },
+      },
+      formatRevisions: {},
+    };
+    expect(isPublicFormat("standard", manifest)).toBe(true);
+    expect(isPublicFormat("internal-qa", manifest)).toBe(false);
+    expect(publicFormats(manifest)).toEqual(["standard", "expanded", "era-sv"]);
   });
 });
