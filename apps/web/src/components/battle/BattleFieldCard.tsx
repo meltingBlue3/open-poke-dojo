@@ -1,24 +1,23 @@
 import type { MouseEvent } from "react";
-import { CardFace, EnergyIcon, UiIcon, type CardPresentation } from "@open-poke-dojo/ui";
+import { CardFace, type CardPresentation } from "@open-poke-dojo/ui";
 import {
   buildHudFromProjectedEntity,
   type BattleCatalog,
   type ProjectedEntityShape,
 } from "../../utils/battleHud";
+import {
+  BattleFieldAllocationOverlay,
+  type AllocationSlotControl,
+} from "./BattleFieldAllocationOverlay";
+import {
+  BattleFieldStatusBadges,
+  type DamageFloatBadge,
+  type FieldModeTag,
+} from "./BattleFieldStatusBadges";
+import { BattleFieldToolPeek } from "./BattleFieldToolPeek";
 
-export interface AllocationSlotControl {
-  count: number;
-  canInc: boolean;
-  canDec: boolean;
-  onInc: () => void;
-  onDec: () => void;
-}
-
-export interface DamageFloatBadge {
-  key: string;
-  text: string;
-  heal?: boolean;
-}
+export type { AllocationSlotControl } from "./BattleFieldAllocationOverlay";
+export type { DamageFloatBadge } from "./BattleFieldStatusBadges";
 
 export interface BattleFieldCardProps {
   owner: "self" | "opp";
@@ -36,7 +35,7 @@ export interface BattleFieldCardProps {
   aiming?: boolean;
   lungeClass?: string;
   dimmed?: boolean;
-  tag?: { label: string; tone: "mint" | "gold" | "blue" | "purple" | "coral" } | null;
+  tag?: FieldModeTag | null;
   allocation?: AllocationSlotControl | null;
   damageFloat?: DamageFloatBadge | null;
   onClick: () => void;
@@ -47,42 +46,79 @@ export interface BattleFieldCardProps {
   onHoverChange?: ((hovering: boolean) => void) | undefined;
 }
 
-export function BattleFieldCard({
-  owner,
-  slot,
-  entity,
-  card,
-  catalog,
-  width,
-  isMobile,
-  isTouchInput = isMobile,
-  toolsSuppressed,
-  validTarget = false,
-  selected = false,
-  abilityReady = false,
-  aiming = false,
-  lungeClass = "",
-  dimmed = false,
-  tag = null,
-  allocation = null,
-  damageFloat = null,
-  onClick,
-  onZoomCard,
-  onInspectEntity,
-  onHoverChange,
-}: BattleFieldCardProps) {
+function normalizeFieldCardProps(props: BattleFieldCardProps) {
+  return {
+    isTouchInput: props.isTouchInput ?? props.isMobile,
+    validTarget: props.validTarget ?? false,
+    selected: props.selected ?? false,
+    abilityReady: props.abilityReady ?? false,
+    aiming: props.aiming ?? false,
+    lungeClass: props.lungeClass ?? "",
+    dimmed: props.dimmed ?? false,
+    tag: props.tag ?? null,
+    allocation: props.allocation ?? null,
+    damageFloat: props.damageFloat ?? null,
+  };
+}
+
+function computeAllocationPreview(entityHp: number, allocation: AllocationSlotControl | null) {
+  if (!allocation) {
+    return { allocDamage: 0, previewRemainingHp: entityHp, willKnockOut: false };
+  }
+  const allocDamage = allocation.count * 10;
+  const previewRemainingHp = Math.max(0, entityHp - allocDamage);
+  return {
+    allocDamage,
+    previewRemainingHp,
+    willKnockOut: allocation.count > 0 && previewRemainingHp <= 0,
+  };
+}
+
+function buildSlotClassName(
+  compactBench: boolean,
+  lungeClass: string,
+  damageFloat: DamageFloatBadge | null,
+): string {
+  const hitShakeClass = damageFloat && !damageFloat.heal ? "opd-hit-shake" : "";
+  return `field-card-slot ${compactBench ? "compact-bench" : ""} ${lungeClass} ${hitShakeClass}`.trim();
+}
+
+export function BattleFieldCard(props: BattleFieldCardProps) {
+  const {
+    owner,
+    slot,
+    entity,
+    card,
+    catalog,
+    width,
+    isMobile,
+    toolsSuppressed,
+    onClick,
+    onZoomCard,
+    onInspectEntity,
+    onHoverChange,
+  } = props;
+  const {
+    isTouchInput,
+    validTarget,
+    selected,
+    abilityReady,
+    aiming,
+    lungeClass,
+    dimmed,
+    tag,
+    allocation,
+    damageFloat,
+  } = normalizeFieldCardProps(props);
+
   const compactBench = isMobile && slot > 0;
   const hud = buildHudFromProjectedEntity(catalog, entity, compactBench, toolsSuppressed);
   const toolPrints = hud.toolPrints ?? [];
   const primaryToolCard = toolPrints.length > 0 ? catalog[toolPrints[0]!] : undefined;
-  const hasContinuousFlags =
-    Boolean(entity.cannotAttack) ||
-    Boolean(entity.cannotRetreat) ||
-    Boolean(entity.weaknessOverride);
-
-  const allocDamage = allocation ? allocation.count * 10 : 0;
-  const previewRemainingHp = allocation ? Math.max(0, entity.hp - allocDamage) : entity.hp;
-  const willKnockOut = Boolean(allocation && allocation.count > 0 && previewRemainingHp <= 0);
+  const { allocDamage, previewRemainingHp, willKnockOut } = computeAllocationPreview(
+    entity.hp,
+    allocation,
+  );
 
   const handleCardClick = () => {
     if (allocation) {
@@ -93,18 +129,16 @@ export function BattleFieldCard({
   };
 
   const handleContextMenu = (event: MouseEvent<HTMLDivElement>) => {
-    if (allocation && allocation.canDec) {
+    if (allocation?.canDec) {
       event.preventDefault();
       event.stopPropagation();
       allocation.onDec();
     }
   };
 
-  const hitShakeClass = damageFloat && !damageFloat.heal ? "opd-hit-shake" : "";
-
   return (
     <div
-      className={`field-card-slot ${compactBench ? "compact-bench" : ""} ${lungeClass} ${hitShakeClass}`.trim()}
+      className={buildSlotClassName(compactBench, lungeClass, damageFloat)}
       data-field-slot={owner === "self" ? slot : undefined}
       data-board-owner={owner}
       data-board-slot={slot}
@@ -114,36 +148,16 @@ export function BattleFieldCard({
       onMouseLeave={onHoverChange ? () => onHoverChange(false) : undefined}
       onContextMenu={handleContextMenu}
     >
-      {/* Attached Pokemon Tool corner peek (.tool-peek) */}
       {primaryToolCard && !allocation && (
-        <button
-          type="button"
-          className={`tool-peek ${toolsSuppressed ? "suppressed" : ""}`.trim()}
-          data-testid={`tool-peek-${owner}-${slot}`}
-          data-card-print-id={primaryToolCard.printId}
-          title={toolsSuppressed ? `${primaryToolCard.name}（道具效果失效）` : primaryToolCard.name}
-          aria-label={`查看附着道具 · ${primaryToolCard.name}`}
-          onClick={(e) => {
-            e.stopPropagation();
-            if (onInspectEntity) {
-              onInspectEntity(owner, slot, primaryToolCard.printId, true);
-            } else {
-              onZoomCard?.(primaryToolCard);
-            }
-          }}
-        >
-          <CardFace card={primaryToolCard} width="100%" density="micro" dimmed={toolsSuppressed} />
-          {toolsSuppressed && (
-            <span className="tool-peek-lock" data-testid={`tool-peek-lock-${owner}-${slot}`}>
-              <UiIcon name="lock" size={10} />
-            </span>
-          )}
-          {toolPrints.length > 1 && (
-            <span className="tool-peek-qty" data-testid={`tool-peek-qty-${owner}-${slot}`}>
-              ×{toolPrints.length}
-            </span>
-          )}
-        </button>
+        <BattleFieldToolPeek
+          owner={owner}
+          slot={slot}
+          toolCard={primaryToolCard}
+          toolCount={toolPrints.length}
+          toolsSuppressed={toolsSuppressed}
+          onZoomCard={onZoomCard}
+          onInspectEntity={onInspectEntity}
+        />
       )}
 
       <CardFace
@@ -158,150 +172,29 @@ export function BattleFieldCard({
         onClick={handleCardClick}
       />
 
-      {/* In-place damage / heal floating number */}
-      {damageFloat && (
-        <span
-          key={damageFloat.key}
-          className={damageFloat.heal ? "field-dmg-float heal" : "field-dmg-float"}
-          data-testid={`damage-float-${owner}-${slot}`}
-        >
-          {damageFloat.text}
-        </span>
-      )}
+      <BattleFieldStatusBadges
+        owner={owner}
+        slot={slot}
+        entity={entity}
+        isMobile={isMobile}
+        compactBench={compactBench}
+        hasAllocation={Boolean(allocation)}
+        validTarget={validTarget}
+        abilityReady={abilityReady}
+        tag={tag}
+        damageFloat={damageFloat}
+      />
 
-      {/* Active-ability ready badge (pure SVG, zero emoji) */}
-      {abilityReady && !validTarget && !allocation && !tag && (
-        <span
-          className="field-ability-pill"
-          data-testid={`ability-ready-badge-${slot}`}
-          title="此宝可梦有可发动的主动特性"
-        >
-          <UiIcon name="sparkles" size={isMobile ? 9 : 10} />
-          <span>特性</span>
-        </span>
+      {allocation && (
+        <BattleFieldAllocationOverlay
+          slot={slot}
+          isTouchInput={isTouchInput}
+          allocation={allocation}
+          allocDamage={allocDamage}
+          previewRemainingHp={previewRemainingHp}
+          willKnockOut={willKnockOut}
+        />
       )}
-
-      {/* Contextual mode tag (Rare Candy / Evolve Bench / Transfer Source) */}
-      {tag && (
-        <span
-          className={`field-mode-tag tone-${tag.tone}`}
-          data-testid={`field-tag-${owner}-${slot}`}
-        >
-          {tag.label}
-        </span>
-      )}
-
-      {/* Continuous effect SVG badges (禁攻 / 禁撤 / 弱点改写) */}
-      {hasContinuousFlags && !allocation && (
-        <div className="field-status-rail" data-testid={`field-continuous-${owner}-${slot}`}>
-          {entity.cannotAttack && (
-            <span
-              className="field-status-chip tone-coral"
-              data-testid="status-cannot-attack"
-              title="受招式效果限制，下回合无法使用招式"
-            >
-              <UiIcon name="ban" size={10} />
-              {!compactBench && <span>禁攻</span>}
-            </span>
-          )}
-          {entity.cannotRetreat && (
-            <span
-              className="field-status-chip tone-amber"
-              data-testid="status-cannot-retreat"
-              title="受效果限制，无法撤退"
-            >
-              <UiIcon name="anchor" size={10} />
-              {!compactBench && <span>禁撤</span>}
-            </span>
-          )}
-          {entity.weaknessOverride && (
-            <span
-              className="field-status-chip tone-psychic"
-              data-testid="status-weakness-override"
-              title={`弱点已改写为 ×${entity.weaknessOverride.factor}`}
-            >
-              <EnergyIcon code={entity.weaknessOverride.attribute} size={11} />
-              <span>弱×{entity.weaknessOverride.factor}</span>
-            </span>
-          )}
-        </div>
-      )}
-
-      {/* In-place damage counter allocation overlay (Dragapult ex / Hawlucha / Flutter Mane) */}
-      {allocation &&
-        (isTouchInput ? (
-          <div className="alloc-card-overlay mobile" data-testid={`alloc-slot-${slot}`}>
-            <span
-              className={`alloc-mobile-pill ${allocation.count > 0 ? "has" : ""} ${willKnockOut ? "ko" : ""}`.trim()}
-              data-testid={`alloc-mobile-pill-${slot}`}
-            >
-              {allocation.count > 0 ? (
-                willKnockOut ? (
-                  <span data-testid={`alloc-ko-badge-${slot}`}>昏厥</span>
-                ) : (
-                  <span data-testid={`alloc-count-${slot}`}>+{allocDamage}</span>
-                )
-              ) : (
-                <span data-testid={`alloc-count-${slot}`}>0</span>
-              )}
-            </span>
-            {allocation.count > 0 && (
-              <button
-                type="button"
-                className="alloc-mobile-dec"
-                aria-label="减少伤害指示物"
-                data-testid={`alloc-dec-${slot}`}
-                disabled={!allocation.canDec}
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (allocation.canDec) allocation.onDec();
-                }}
-              >
-                <UiIcon name="minus" size={12} strokeWidth={2.6} />
-              </button>
-            )}
-          </div>
-        ) : (
-          <div
-            className="alloc-card-overlay"
-            data-testid={`alloc-slot-${slot}`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {allocation.count > 0 && (
-              <div className={willKnockOut ? "alloc-preview-badge ko" : "alloc-preview-badge"}>
-                {willKnockOut ? (
-                  <span data-testid={`alloc-ko-badge-${slot}`}>即将昏厥</span>
-                ) : (
-                  <span>
-                    -{allocDamage} · 剩{previewRemainingHp}
-                  </span>
-                )}
-              </div>
-            )}
-            <div className="alloc-stepper">
-              <button
-                type="button"
-                aria-label="减少伤害指示物"
-                data-testid={`alloc-dec-${slot}`}
-                disabled={!allocation.canDec}
-                onClick={allocation.onDec}
-              >
-                <UiIcon name="minus" size={12} />
-              </button>
-              <strong data-testid={`alloc-count-${slot}`}>{allocation.count}</strong>
-              <button
-                type="button"
-                aria-label="增加伤害指示物"
-                data-testid={`alloc-inc-${slot}`}
-                disabled={!allocation.canInc}
-                onClick={allocation.onInc}
-              >
-                <UiIcon name="plus" size={12} />
-              </button>
-            </div>
-          </div>
-        ))}
     </div>
   );
 }

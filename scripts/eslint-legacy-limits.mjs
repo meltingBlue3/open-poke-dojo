@@ -44,15 +44,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     complexity: 32,
     maxLines: 538,
   },
-  "apps/web/src/components/battle/BattleFieldCard.tsx": {
-    maxFn: 247,
-    complexity: 62,
-  },
-  "apps/web/src/components/battle/BattleInspectorPanel.tsx": {
-    maxFn: 361,
-    complexity: 53,
-    maxLines: 464,
-  },
   "apps/web/src/components/battle/prompts/CardSearchPromptModal.tsx": {
     maxFn: 247,
     complexity: 25,
