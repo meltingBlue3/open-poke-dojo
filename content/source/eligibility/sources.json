@@ -81,5 +81,9 @@
   "wishlab-std-backfill-m717": {
     "uri": "urn:opd:wishlab-sqlite:std-backfill-m717",
     "revision": "80b6fba64681cefd7485c6fb02ac0f34937dd7d73cf79e5fe5c7060606e46113"
+  },
+  "wishlab-std-ex-m718b": {
+    "uri": "urn:opd:wishlab-sqlite:std-ex-m718b",
+    "revision": "69ffa3f6a8c834995c6f9a3ae7a83eaca004162e40b3fc9da1587ad885b35621"
   }
 }

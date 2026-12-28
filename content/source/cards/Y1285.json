@@ -1,0 +1,98 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1285",
+      "slotText": {
+        "E1378": "选择自己牌库中最多2张「基本【钢】能量」，附着于这只宝可梦身上。并重洗牌库。",
+        "E0867": "追加造成这只宝可梦身上附着的【钢】能量数量×30伤害。"
+      },
+      "printId": 13256,
+      "setCode": "CSV3C",
+      "collectorNumber": "093/130",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1285",
+      "slotText": {
+        "E1378": "选择自己牌库中最多2张「基本【钢】能量」，附着于这只宝可梦身上。并重洗牌库。",
+        "E0867": "追加造成这只宝可梦身上附着的【钢】能量数量×30伤害。"
+      },
+      "printId": 14103,
+      "setCode": "CSVE2pC",
+      "collectorNumber": "006/024",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1285",
+      "slotText": {
+        "E1378": "选择自己牌库中最多2张「基本【钢】能量」，附着于这只宝可梦身上。并重洗牌库。",
+        "E0867": "追加造成这只宝可梦身上附着的【钢】能量数量×30伤害。"
+      },
+      "printId": 18225,
+      "setCode": "CSVH4C",
+      "collectorNumber": "020/059",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1285",
+        "definitionId": "Y1285.v1",
+        "name": "美录梅塔ex",
+        "category": "pokemon",
+        "hp": 300,
+        "attribute": 8,
+        "retreat": 4,
+        "stage": "stage1",
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 1,
+          "amount": 30
+        },
+        "basic": false,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1378",
+            "name": "金属吸收",
+            "cost": [8],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "attach_deck_energy",
+                "max": 2,
+                "attribute": 8,
+                "toSource": true
+              },
+              {
+                "kind": "shuffle_deck"
+              }
+            ]
+          },
+          {
+            "id": "E0867",
+            "name": "全金属拳斗",
+            "cost": [11, 11, 11, 11],
+            "damage": 90,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 30,
+              "expr": {
+                "kind": "attached_energy_units",
+                "scope": "self",
+                "attribute": 8
+              }
+            }
+          }
+        ],
+        "evolvesFrom": "美录坦"
+      }
+    }
+  ]
+}

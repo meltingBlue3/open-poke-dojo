@@ -1,0 +1,91 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1454",
+      "slotText": {
+        "E1031": "在下一个自己的回合，这只宝可梦无法使用「恶劣头击」。",
+        "F0272": "当这只宝可梦，受到对手宝可梦的招式的伤害而【昏厥】时，如果自己场上有「桃歹郎【ex】」的话，则对手拿取的奖赏卡将减少1张。"
+      },
+      "printId": 17511,
+      "setCode": "CSV8C",
+      "collectorNumber": "134/207",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1454",
+      "slotText": {
+        "E1031": "在下一个自己的回合，这只宝可梦无法使用「恶劣头击」。",
+        "F0272": "当这只宝可梦，受到对手宝可梦的招式的伤害而【昏厥】时，如果自己场上有「桃歹郎【ex】」的话，则对手拿取的奖赏卡将减少1张。"
+      },
+      "printId": 17602,
+      "setCode": "CSV8C",
+      "collectorNumber": "225/207",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1454",
+      "slotText": {
+        "E1031": "在下一个自己的回合，这只宝可梦无法使用「恶劣头击」。",
+        "F0272": "当这只宝可梦，受到对手宝可梦的招式的伤害而【昏厥】时，如果自己场上有「桃歹郎【ex】」的话，则对手拿取的奖赏卡将减少1张。"
+      },
+      "printId": 17625,
+      "setCode": "CSV8C",
+      "collectorNumber": "248/207",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1454",
+      "slotText": {
+        "E1031": "在下一个自己的回合，这只宝可梦无法使用「恶劣头击」。",
+        "F0272": "当这只宝可梦，受到对手宝可梦的招式的伤害而【昏厥】时，如果自己场上有「桃歹郎【ex】」的话，则对手拿取的奖赏卡将减少1张。"
+      },
+      "printId": 19216,
+      "setCode": "CSVNC",
+      "collectorNumber": "026/040",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1454",
+        "definitionId": "Y1454.v1",
+        "name": "愿增猿ex",
+        "category": "pokemon",
+        "hp": 210,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [
+          {
+            "id": "F0272",
+            "name": "松口气",
+            "script": "std.loyal-prize-reduction"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E1031",
+            "name": "恶劣头击",
+            "cost": [7, 7, 11],
+            "damage": 190,
+            "a5Effect": [
+              {
+                "kind": "behavior",
+                "id": "std.lock-executed-slot-next-turn"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

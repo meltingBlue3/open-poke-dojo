@@ -1,0 +1,112 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1574",
+      "slotText": {
+        "E0811": "回复自己所有宝可梦的HP各「50」。",
+        "F0218": "在自己的回合可以使用1次。选择自己手牌中最多2张「基本【火】能量」，附着于备战区中的1只「阿响的宝可梦」身上。"
+      },
+      "printId": 19986,
+      "setCode": "CSV10C",
+      "collectorNumber": "035/222",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1574",
+      "slotText": {
+        "E0811": "回复自己所有宝可梦的HP各「50」。",
+        "F0218": "在自己的回合可以使用1次。选择自己手牌中最多2张「基本【火】能量」，附着于备战区中的1只「阿响的宝可梦」身上。"
+      },
+      "printId": 20183,
+      "setCode": "CSV10C",
+      "collectorNumber": "232/222",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1574",
+      "slotText": {
+        "E0811": "回复自己所有宝可梦的HP各「50」。",
+        "F0218": "在自己的回合可以使用1次。选择自己手牌中最多2张「基本【火】能量」，附着于备战区中的1只「阿响的宝可梦」身上。"
+      },
+      "printId": 20215,
+      "setCode": "CSV10C",
+      "collectorNumber": "264/222",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1574",
+      "slotText": {
+        "E0811": "回复自己所有宝可梦的HP各「50」。",
+        "F0218": "在自己的回合可以使用1次。选择自己手牌中最多2张「基本【火】能量」，附着于备战区中的1只「阿响的宝可梦」身上。"
+      },
+      "printId": 20231,
+      "setCode": "CSV10C",
+      "collectorNumber": "280/222",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1574",
+      "slotText": {
+        "E0811": "回复自己所有宝可梦的HP各「50」。",
+        "F0218": "在自己的回合可以使用1次。选择自己手牌中最多2张「基本【火】能量」，附着于备战区中的1只「阿响的宝可梦」身上。"
+      },
+      "printId": 21870,
+      "setCode": "PROMOSVEVENT05",
+      "collectorNumber": "381/SV-P",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1574",
+        "definitionId": "Y1574.v1",
+        "name": "阿响的凤王ex",
+        "category": "pokemon",
+        "hp": 230,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 3,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [
+          {
+            "id": "F0218",
+            "name": "金色火焰",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "behavior",
+                  "id": "std.ethan-hand-fire"
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0811",
+            "name": "闪耀之羽",
+            "cost": [2, 2, 2, 2],
+            "damage": 160,
+            "a5Effect": [
+              {
+                "kind": "heal",
+                "target": "own_board",
+                "amount": 50
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
