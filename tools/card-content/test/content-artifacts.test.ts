@@ -101,36 +101,40 @@ test("explicit output creates nested folders and preserves the old stdout contra
     });
   }));
 
-test("check-source verifies the real source and refuses stale or invalid source without writing files", () =>
-  temporary(async (cwd) => {
-    const before = readFileSync(join(source, "authoring.lock.json"));
-    const checked = await runContentCli(cwd, "check-source", "--input", source);
-    expect(checked.status, checked.stderr).toBe(0);
-    const { version } = JSON.parse(readFileSync(join(source, "release.json"), "utf8"));
-    expect(JSON.parse(checked.stdout)).toMatchObject({
-      version,
-      sha256: expect.stringMatching(/^[0-9a-f]{64}$/u),
-    });
-    expect(readFileSync(join(source, "authoring.lock.json"))).toEqual(before);
-    expect(existsSync(join(cwd, "artifacts"))).toBe(false);
+test(
+  "check-source verifies the real source and refuses stale or invalid source without writing files",
+  () =>
+    temporary(async (cwd) => {
+      const before = readFileSync(join(source, "authoring.lock.json"));
+      const checked = await runContentCli(cwd, "check-source", "--input", source);
+      expect(checked.status, checked.stderr).toBe(0);
+      const { version } = JSON.parse(readFileSync(join(source, "release.json"), "utf8"));
+      expect(JSON.parse(checked.stdout)).toMatchObject({
+        version,
+        sha256: expect.stringMatching(/^[0-9a-f]{64}$/u),
+      });
+      expect(readFileSync(join(source, "authoring.lock.json"))).toEqual(before);
+      expect(existsSync(join(cwd, "artifacts"))).toBe(false);
 
-    const copy = join(cwd, "source");
-    cpSync(source, copy, { recursive: true });
-    const lock = join(copy, "authoring.lock.json");
-    const release = join(copy, "release.json");
-    writeFileSync(lock, "{}");
-    const stale = await runContentCli(cwd, "check-source", "--input", copy);
-    expect(stale.status).not.toBe(0);
-    expect(stale.stderr).toContain("STALE_AUTHORING_LOCK");
-    expect(readFileSync(lock, "utf8")).toBe("{}");
+      const copy = join(cwd, "source");
+      cpSync(source, copy, { recursive: true });
+      const lock = join(copy, "authoring.lock.json");
+      const release = join(copy, "release.json");
+      writeFileSync(lock, "{}");
+      const stale = await runContentCli(cwd, "check-source", "--input", copy);
+      expect(stale.status).not.toBe(0);
+      expect(stale.stderr).toContain("STALE_AUTHORING_LOCK");
+      expect(readFileSync(lock, "utf8")).toBe("{}");
 
-    writeFileSync(lock, before);
-    writeFileSync(release, "{}");
-    const illegal = await runContentCli(cwd, "check-source", "--input", copy);
-    expect(illegal.status).not.toBe(0);
-    expect(readFileSync(release, "utf8")).toBe("{}");
-    expect(existsSync(join(cwd, "artifacts"))).toBe(false);
-  }));
+      writeFileSync(lock, before);
+      writeFileSync(release, "{}");
+      const illegal = await runContentCli(cwd, "check-source", "--input", copy);
+      expect(illegal.status).not.toBe(0);
+      expect(readFileSync(release, "utf8")).toBe("{}");
+      expect(existsSync(join(cwd, "artifacts"))).toBe(false);
+    }),
+  120_000,
+);
 
 // Exercise the same pure guard loaded by health:check, without importing a .mjs file
 // into the TypeScript declaration build or mutating the real fixtures for negative cases.

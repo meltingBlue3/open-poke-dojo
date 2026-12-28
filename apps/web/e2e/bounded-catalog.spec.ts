@@ -8,7 +8,7 @@ test("large catalog pages, searches, and admits only playable print IDs to a dra
 }) => {
   test.setTimeout(90_000);
   const urls: URL[] = [],
-    pages: Promise<{ bytes: number; count: number; limit: number }>[] = [];
+    pages: Promise<{ bytes: number; count: number; limit: number } | null>[] = [];
   page.on("request", (request) => {
     const url = new URL(request.url());
     if (url.pathname.startsWith("/api/catalog/formats/")) urls.push(url);
@@ -17,11 +17,25 @@ test("large catalog pages, searches, and admits only playable print IDs to a dra
     const url = new URL(response.url());
     if (!url.pathname.endsWith("/prints") || !response.ok()) return;
     pages.push(
-      response.body().then((bytes) => ({
-        bytes: bytes.length,
-        count: JSON.parse(bytes.toString()).rows.length,
-        limit: Number(url.searchParams.get("limit")),
-      })),
+      response
+        .body()
+        .then((bytes) => ({
+          bytes: bytes.length,
+          count: JSON.parse(bytes.toString()).rows.length,
+          limit: Number(url.searchParams.get("limit")),
+        }))
+        .catch((err: unknown) => {
+          // A superseded fetch aborted by AbortController after 200 headers arrive loses its
+          // Chromium response buffer before CDP can read it; ignore only that expected race.
+          const msg = err instanceof Error ? err.message : String(err);
+          if (
+            msg.includes("Network.getResponseBody") ||
+            msg.includes("Response body is not available")
+          ) {
+            return null;
+          }
+          throw err;
+        }),
     );
   });
   await page.goto("/");
@@ -94,6 +108,7 @@ test("large catalog pages, searches, and admits only playable print IDs to a dra
   await page.getByTestId("deck-subnav-decks").click();
   await page.getByTestId(`edit-deck-${createdDeck.id}`).click();
   if (isMobile) await page.getByTestId("builder-mobile-goto-catalog-btn").click();
+  await expect(page.locator('[data-testid^="catalog-add-"]').first()).toBeVisible();
   const picks = page.getByRole("searchbox", { name: "搜索此赛制可用卡牌" });
   await picks.fill("500003");
   await expect(page.getByText("没有匹配的可玩卡牌。")).toBeVisible();
@@ -119,7 +134,7 @@ test("large catalog pages, searches, and admits only playable print IDs to a dra
     true,
   );
   expect(urls.some((u) => u.searchParams.has("cursor"))).toBe(true);
-  const responses = await Promise.all(pages);
+  const responses = (await Promise.all(pages)).filter((body) => body !== null);
   expect(responses.length).toBeGreaterThan(5);
   for (const body of responses) {
     expect(body.count).toBeLessThanOrEqual(body.limit);
