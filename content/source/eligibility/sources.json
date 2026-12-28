@@ -93,5 +93,10 @@
   "wishlab-std-trainers-m719a": {
     "uri": "urn:opd:wishlab-sqlite:std-trainers-m719a",
     "revision": "df13f643007b349b725d1ae0354c32ac82ac9936b960b3b6aa80b306dbbdcb17"
+  },
+  "review-four-era-r1": {
+    "uri": "urn:opd:practice-review:four-historical-eras",
+    "revision": "1",
+    "locator": "Registered roster prints, retained CSV3C 16129 and dated one-hop witnesses only; exact single-release product rows in confirmed batch, not physical release evidence."
   }
 }

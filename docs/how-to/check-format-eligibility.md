@@ -75,3 +75,5 @@ pnpm card-content build --input content/source --out content/packages/cn-multi-7
 - **复核变更**：修改资格依据、卡文或预组后，按[构建指南](build-card-content.md)显式刷新生成锁，审查 Git 中卡池成员、规则绑定、卡表次序以及对应定义和印刷摘要的差异。正式赛制只锁自己的政策与最终准入所用事实（含复刻见证），无关事实不会让所有赛制失效；新增/移除可玩印刷一定会改变成员清单。构建遇到缺锁或旧锁会报 `STALE_AUTHORING_LOCK`。这些摘要是变更提示，不是签名；正式资格仍以带版次和定位的真实来源为依据。现有三套练习范围的迁移对照是[原冻结包](https://github.com/meltingBlue3/open-poke-dojo/blob/e37e4f4f7b55f80b3de862795747f3044a3f1845/content/packages/cn-multi-7.3-b.json)，以后改预组不需要引用历史提交。
 
 [端到端用例](../../tools/card-content/test/derived-membership.test.ts)将[已复核的奇树 CSV3C 123/130](../../tools/card-content/test/fixtures/csv3c-eligibility-fact.json)与 2026-11-16 简中开放赛制的局部政策送入真实构建命令。[官方商品说明](https://www.pokemon.cn/tcg/product/15544.html)确认「无畏太晶」属于朱&紫系列且已在售；印刷与商品对应来自固定仓内版本。此例的同玩法印刷 149/130 没有单独事实记录，保持未知；从就绪清单移除奇树的定义，123/130 仍判定实体合法但不能进入运行包。该验例不发布新赛制，不代表已核查开放赛制全部卡牌。
+
+历史日的真实预组通过率、未准入印刷和批次复现命令见[赛制资格扩充账本](../reference/format-eligibility-expansion.md)。
