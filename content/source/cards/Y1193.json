@@ -1,0 +1,83 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1193",
+      "printId": 11840,
+      "setCode": "CSV1C",
+      "collectorNumber": "013/127",
+      "slotText": {
+        "E2042": "追加造成对手战斗宝可梦【撤退】所需能量数量×30伤害。",
+        "F0577": "只要这只宝可梦在场上，对手战斗宝可梦【撤退】所需能量，就会增加1个。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1193",
+      "printId": 11963,
+      "setCode": "CSV1C",
+      "collectorNumber": "136/127",
+      "slotText": {
+        "E2042": "追加造成对手战斗宝可梦【撤退】所需能量数量×30伤害。",
+        "F0577": "只要这只宝可梦在场上，对手战斗宝可梦【撤退】所需能量，就会增加1个。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1193",
+      "printId": 11980,
+      "setCode": "CSV1C",
+      "collectorNumber": "153/127",
+      "slotText": {
+        "E2042": "追加造成对手战斗宝可梦【撤退】所需能量数量×30伤害。",
+        "F0577": "只要这只宝可梦在场上，对手战斗宝可梦【撤退】所需能量，就会增加1个。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1193",
+        "definitionId": "Y1193.v1",
+        "name": "操陷蛛ex",
+        "category": "pokemon",
+        "hp": 260,
+        "attribute": 1,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [
+          {
+            "id": "F0577",
+            "name": "陷阱领地",
+            "script": "std.raise-rival-active-retreat"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E2042",
+            "name": "挂丝悬吊",
+            "cost": [1, 11],
+            "damage": 90,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 30,
+              "expr": {
+                "kind": "effective_retreat",
+                "scope": "opponent_active"
+              }
+            }
+          }
+        ],
+        "evolvesFrom": "团珠蛛"
+      }
+    }
+  ]
+}

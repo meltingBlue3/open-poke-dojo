@@ -1,0 +1,92 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1676",
+      "printId": 22492,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "037/086",
+      "slotText": {
+        "E1205": "追加造成对手已经获得的奖赏卡张数×50伤害。给这只宝可梦也造成30伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1676",
+      "printId": 22616,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "161/086",
+      "slotText": {
+        "E1205": "追加造成对手已经获得的奖赏卡张数×50伤害。给这只宝可梦也造成30伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1676",
+      "printId": 22624,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "169/086",
+      "slotText": {
+        "E1205": "追加造成对手已经获得的奖赏卡张数×50伤害。给这只宝可梦也造成30伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1676",
+      "printId": 22629,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "174/086",
+      "slotText": {
+        "E1205": "追加造成对手已经获得的奖赏卡张数×50伤害。给这只宝可梦也造成30伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1676",
+        "definitionId": "Y1676.v1",
+        "name": "捷克罗姆ex",
+        "category": "pokemon",
+        "hp": 230,
+        "attribute": 4,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "D0500",
+            "name": "劈开",
+            "cost": [11, 11],
+            "damage": 50
+          },
+          {
+            "id": "E1205",
+            "name": "电压爆破",
+            "cost": [4, 4, 11],
+            "damage": 130,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 50,
+              "expr": {
+                "kind": "taken_prizes",
+                "scope": "opponent"
+              }
+            },
+            "recoil": {
+              "user": 30
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
