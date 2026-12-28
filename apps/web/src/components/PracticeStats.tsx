@@ -1,4 +1,3 @@
-import { UiIcon } from "@open-poke-dojo/ui";
 import type { MatchHistoryRecord, UserDeck } from "../services/dojoStore";
 
 interface DeckPracticeSummary {
@@ -61,7 +60,7 @@ export function PracticeStats({
 
   return (
     <>
-      <div className="stat3">
+      <div className={deckSummaries.length === 0 ? "stat3 is-flush" : "stat3"}>
         <div>
           <b>{totalMatches}</b>
           <span>近期对局</span>
@@ -76,45 +75,27 @@ export function PracticeStats({
         </div>
       </div>
 
-      {totalMatches === 0 ? (
-        <div className="stats-zero-guide" data-testid="practice-zero-guide">
-          <span className="stats-zero-icon" aria-hidden="true">
-            <UiIcon name="sparkles" size={16} />
-          </span>
-          <div className="stats-zero-copy">
-            <b>{decks.length > 0 ? "卡组已就绪，开始第一局练牌" : "准备好开启道馆练牌了吗？"}</b>
-            <span>
-              {decks.length > 0
-                ? "完成首场实战或双边试牌后，这里将汇总各主力卡组的场次与胜率。"
-                : "新建或导入卡组后即可开练，纯粹自由切磋，随时复盘关键回合。"}
-            </span>
-          </div>
-        </div>
-      ) : (
-        deckSummaries.length > 0 && (
-          <div className="stats-deck-bars" data-testid="practice-deck-bars">
-            {deckSummaries.map(({ deck, games, rate }) => (
-              <div key={deck.id} className="stats-deck-row">
-                <div className="stats-deck-meta">
-                  <span className="stats-deck-name" title={deck.name}>
-                    {deck.name}
-                  </span>
-                  <span className="stats-deck-val">
-                    {games > 0 ? `${games} 场 · ${rate}%` : "未出场"}
-                  </span>
-                </div>
-                <div className="dbar-track">
-                  <i
-                    style={{
-                      width: `${games > 0 ? Math.max(rate, 4) : 0}%`,
-                      background: deck.accentHex,
-                    }}
-                  />
-                </div>
+      {deckSummaries.length > 0 && (
+        <div className="stats-deck-bars" data-testid="practice-deck-bars">
+          {deckSummaries.map(({ deck, games, rate }) => (
+            <div key={deck.id} className="stats-deck-row">
+              <div className="stats-deck-meta">
+                <span className="stats-deck-name" title={deck.name}>
+                  {deck.name}
+                </span>
+                <span className="stats-deck-val">{games > 0 ? `${games} 场 · ${rate}%` : "—"}</span>
               </div>
-            ))}
-          </div>
-        )
+              <div className="dbar-track">
+                <i
+                  style={{
+                    width: `${games > 0 ? Math.max(rate, 4) : 0}%`,
+                    background: deck.accentHex,
+                  }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
       )}
     </>
   );

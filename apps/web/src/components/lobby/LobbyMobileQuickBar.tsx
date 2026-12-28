@@ -33,7 +33,7 @@ function quickSummarySubtitle(model: LobbyModel): { text: string; tone: "ok" | "
   }
   if (mode === "solo_mirror") {
     return {
-      text: isSingleDeckMirror ? "双边镜像内战" : `对手 B：${deckB?.name ?? "未选"}`,
+      text: isSingleDeckMirror ? "镜像内战" : `B · ${deckB?.name ?? "未选"}`,
       tone: canLaunch ? "ok" : "warn",
     };
   }
@@ -44,7 +44,7 @@ function quickSummarySubtitle(model: LobbyModel): { text: string; tone: "ok" | "
       tone: canLaunch ? "ok" : "warn",
     };
   }
-  return { text: "60/60 已通过校验", tone: "ok" };
+  return { text: "60/60", tone: "ok" };
 }
 
 export function LobbyMobileQuickBar({ model }: { model: LobbyModel }) {

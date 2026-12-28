@@ -24,7 +24,6 @@ export function DeckDetailPreview({ model }: { model: DeckDetailModel }) {
         <CardBackSvg backId={account.cosmetics.cardBackId} width={isMobile ? 58 : 74} />
       )}
       <div style={{ minWidth: 0, flex: 1 }}>
-        <b>{inspectedDeck.name}</b>
         <div
           data-testid="deck-validation-banner"
           className={`lobby-validation-banner ${inspectedLegality.legal ? "is-legal" : "is-illegal"}`}
@@ -32,7 +31,7 @@ export function DeckDetailPreview({ model }: { model: DeckDetailModel }) {
           {inspectedLegality.legal ? (
             <div className="lobby-validation-row">
               <UiIcon name="check" size={15} />
-              已通过 {formatLabel(format)} 60 张合法性校验
+              {formatLabel(format)} · 60/60
             </div>
           ) : (
             <div className="lobby-validation-reasons">

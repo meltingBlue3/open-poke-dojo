@@ -194,6 +194,12 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
       await expect(page.getByTestId("login-hero-orbs").locator("svg")).toHaveCount(11);
     }
 
+    // GitHub & Google entries remain visible without silently logging in as guest
+    await expect(page.getByTestId("oauth-github-btn")).toBeVisible();
+    await expect(page.getByTestId("oauth-google-btn")).toBeVisible();
+    await page.getByTestId("oauth-github-btn").click();
+    await expect(page.getByTestId("guest-entry-btn")).toBeVisible();
+
     // Guest login enters single-step avatar + nickname onboarding (all 11 attributes selectable, no deck preset step)
     await page.getByTestId("guest-entry-btn").click();
     await expect(page.locator(".m-status, .m-home")).toHaveCount(0);

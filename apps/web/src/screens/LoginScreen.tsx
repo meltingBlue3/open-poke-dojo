@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from "react";
-import { EnergyIcon, UiIcon, type UiIconName } from "@open-poke-dojo/ui";
+import { EnergyIcon, UiIcon } from "@open-poke-dojo/ui";
 import { imageUrl } from "../cardImages";
 import { Emblem } from "../components/Brand";
 import { useDojoStore } from "../services/dojoStore";
@@ -12,12 +12,6 @@ const SHOWCASE_CARDS = [
   [23353, "皮卡丘ex"],
   [16904, "沙奈朵ex"],
 ] as const;
-
-const DOJO_PILLARS: ReadonlyArray<{ icon: UiIconName; label: string }> = [
-  { icon: "cards", label: "全卡免费构筑" },
-  { icon: "shield", label: "自由纯粹练牌" },
-  { icon: "swap", label: "双边试牌" },
-];
 
 function LoginCardPreview({
   cardId,
@@ -74,7 +68,6 @@ function LoginCardPreview({
           <img src={imageUrl(cardId)!} alt={cardName} draggable={false} />
         </div>
       </div>
-      <span className="login-card-zoom-caption">{cardName}</span>
       <button
         ref={closeBtnRef}
         type="button"
@@ -168,6 +161,7 @@ function LoginAuthFields({
   onChangeEmail,
   onChangePassword,
   onGuestEntry,
+  onOAuthEntry,
 }: {
   tab: "login" | "register";
   forgotMode: boolean;
@@ -180,29 +174,11 @@ function LoginAuthFields({
   onChangeEmail: (val: string) => void;
   onChangePassword: (val: string) => void;
   onGuestEntry: () => void;
+  onOAuthEntry: (provider: "GitHub" | "Google") => void;
 }) {
   const submitLabel = forgotMode ? "发送重置链接" : tab === "register" ? "创建账号" : "进入道馆";
   return (
     <>
-      <div className="login-intro">
-        <h1>{forgotMode ? "重置登录密码" : "欢迎来到训练家道馆"}</h1>
-        <p>
-          {forgotMode
-            ? "输入注册邮箱，我们将发送密码重置链接。"
-            : "开源非营利 PTCG 练牌道馆，随时组牌、试抽与实战切磋。"}
-        </p>
-        {!forgotMode && (
-          <div className="login-pillars" data-testid="login-dojo-pillars">
-            {DOJO_PILLARS.map((pillar) => (
-              <span key={pillar.label} className="login-pillar-chip">
-                <UiIcon name={pillar.icon} size={13} />
-                {pillar.label}
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
-
       {forgotMode ? (
         <button
           className="link-btn login-back-link"
@@ -277,7 +253,7 @@ function LoginAuthFields({
 
       {!forgotMode && (
         <>
-          <div className="auth-div">或免注册立即体验</div>
+          <div className="auth-div">或</div>
           <button
             type="button"
             className="login-guest-btn"
@@ -285,15 +261,32 @@ function LoginAuthFields({
             disabled={submitting}
             onClick={onGuestEntry}
           >
-            <span className="login-guest-icon" aria-hidden="true">
-              <UiIcon name="guest" size={18} />
-            </span>
-            <span className="login-guest-copy">
-              <b>游客免注册直接进馆</b>
-              <span>无需邮箱，1 步设置属性头像与昵称即可练牌</span>
-            </span>
-            <UiIcon name="chevron-right" size={16} className="login-guest-arrow" />
+            <UiIcon name="guest" size={17} />
+            <span>游客免注册进馆</span>
           </button>
+
+          <div className="login-oauth-pair">
+            <button
+              type="button"
+              className="oauth-btn"
+              data-testid="oauth-github-btn"
+              disabled={submitting}
+              onClick={() => onOAuthEntry("GitHub")}
+            >
+              <UiIcon name="github" size={16} />
+              GitHub
+            </button>
+            <button
+              type="button"
+              className="oauth-btn"
+              data-testid="oauth-google-btn"
+              disabled={submitting}
+              onClick={() => onOAuthEntry("Google")}
+            >
+              <UiIcon name="google" size={16} />
+              Google
+            </button>
+          </div>
         </>
       )}
     </>
@@ -372,6 +365,7 @@ export function LoginScreen() {
       onChangeEmail={setEmail}
       onChangePassword={setPassword}
       onGuestEntry={() => void handleGuest()}
+      onOAuthEntry={(provider) => showToast(`${provider} 账号登录即将开放`)}
     />
   );
 

@@ -14,10 +14,9 @@ export interface AiDeckPickerProps {
 function deckStatus(deck: UserDeck, format: Format): { label: string; legal: boolean } {
   const total = deck.cards.reduce((sum, item) => sum + item.count, 0);
   const leg = checkDeckForPlay(deck, format);
-  if (leg.legal) return { label: "当前赛制合法", legal: true };
-  if (deck.format !== format)
-    return { label: `${formatShortLabel(deck.format)}卡组`, legal: false };
-  if (total < 60) return { label: "未满 60 张", legal: false };
+  if (leg.legal) return { label: "合法", legal: true };
+  if (deck.format !== format) return { label: formatShortLabel(deck.format), legal: false };
+  if (total < 60) return { label: "草稿", legal: false };
   return { label: "需调整", legal: false };
 }
 
@@ -73,7 +72,8 @@ export function AiDeckPicker({ decks, format, selectedDeckId, onSelect }: AiDeck
           <b>{selectedDeck ? selectedDeck.name : "暂无可选卡组"}</b>
           {selectedDeck && selectedStatus && (
             <span>
-              {selectedTotal}/60 · {formatShortLabel(selectedDeck.format)} · {selectedStatus.label}
+              {selectedTotal}/60 · {formatShortLabel(selectedDeck.format)}
+              {!selectedStatus.legal ? ` · ${selectedStatus.label}` : ""}
             </span>
           )}
         </span>
