@@ -47,6 +47,7 @@ export function renderFieldContextPopover(props: BattleBoardOverlaysProps, coord
       style={position}
       onClick={(e) => e.stopPropagation()}
     >
+      <div className="field-popover-handle" aria-hidden="true" />
       <div className="field-popover-hd">
         <div>
           <strong>{card.name}</strong>

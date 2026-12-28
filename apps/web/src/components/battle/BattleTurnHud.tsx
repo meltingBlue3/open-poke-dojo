@@ -1,9 +1,25 @@
 import { useEffect, useState } from "react";
 import type { SeatId } from "@open-poke-dojo/engine";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
-import { TrainerAvatar, UiIcon, type AvatarAttribute } from "@open-poke-dojo/ui";
+import { TrainerAvatar, UiIcon, type AvatarAttribute, type UiIconName } from "@open-poke-dojo/ui";
 import { formatClock, type BattleTimerDisplay } from "../../hooks/useBattleTimers";
 import { getTurnQuotaItems, type BattlePlayerView } from "./battleTypes";
+
+const QUOTA_BASE_ICON: Record<"attach" | "supporter" | "retreat", UiIconName> = {
+  attach: "bolt",
+  supporter: "user",
+  retreat: "swap",
+};
+
+function renderQuotaIcon(
+  id: "attach" | "supporter" | "retreat",
+  status: "available" | "used" | "blocked" | "inactive",
+  size: number,
+) {
+  if (status === "used") return <UiIcon name="check" size={size} strokeWidth={2.6} />;
+  if (status === "blocked") return <UiIcon name="lock" size={size} strokeWidth={2.4} />;
+  return <UiIcon name={QUOTA_BASE_ICON[id]} size={size} strokeWidth={2.2} />;
+}
 
 export function resolvePlayerAvatarAttribute({
   side,
@@ -137,21 +153,21 @@ export function TurnQuotaStrip({
               setActiveTipId((prev) => (prev === item.id ? null : item.id));
             }}
           >
-            {item.status === "used" && <UiIcon name="check" size={9} strokeWidth={2.6} />}
-            {item.status === "blocked" && <UiIcon name="lock" size={9} strokeWidth={2.4} />}
-            <span>{item.label}</span>
+            {renderQuotaIcon(item.id, item.status, 10)}
+            <span className="quota-label">{item.label}</span>
           </button>
         ) : (
           <span
             key={item.id}
             title={item.title}
+            data-tooltip={item.title}
             data-testid={`quota-${item.id}`}
             data-quota-status={item.status}
             className={`quota-pill ${item.status}`}
           >
-            {item.status === "used" && <UiIcon name="check" size={10} strokeWidth={2.6} />}
-            {item.status === "blocked" && <UiIcon name="lock" size={10} strokeWidth={2.4} />}
-            <span>{item.label}</span>
+            {renderQuotaIcon(item.id, item.status, 11)}
+            <span className="quota-label">{item.label}</span>
+            {item.status === "available" && <i className="quota-state-dot" aria-hidden="true" />}
           </span>
         ),
       )}
@@ -228,7 +244,7 @@ export function PlayerStatusList({
         return (
           <div key={side} className="seat-info">
             <TrainerAvatar
-              size={isMobile ? 30 : 34}
+              size={isMobile ? 30 : 28}
               attribute={resolvePlayerAvatarAttribute({
                 side,
                 rowSeat,

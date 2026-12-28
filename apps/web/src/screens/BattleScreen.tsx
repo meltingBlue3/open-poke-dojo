@@ -10,6 +10,9 @@ import { BattleDesktopRail } from "../components/battle/screen/BattleDesktopRail
 import { BattleScreenModals } from "../components/battle/screen/BattleScreenModals";
 import { renderCoinToast } from "../components/battle/screen/BattleCoinToast";
 import "./battle.css";
+import "../components/battle/battleBoardPolish.css";
+import "../components/battle/battleInspector.css";
+import "../components/battle/battlePrompts.css";
 
 export function BattleScreen() {
   const session = useBattleScreenSession();

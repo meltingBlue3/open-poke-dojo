@@ -63,6 +63,8 @@ export function BattlePiles({
       <button
         type="button"
         className="lost-zone"
+        data-count={player.lostZone.length}
+        data-empty={player.lostZone.length === 0 ? "true" : "false"}
         aria-label={name + " 放逐区"}
         onClick={() => onOpenZoneModal({ title: name + " 放逐区", prints: player.lostZone })}
       >

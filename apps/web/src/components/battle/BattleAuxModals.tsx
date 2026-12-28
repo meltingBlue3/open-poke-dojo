@@ -58,7 +58,7 @@ export function BattleAuxModals({
   isTouchInput = isMobile,
   sheetEnabled = isMobile,
   isSpectator,
-  sidebarWidth = 0,
+  sidebarWidth: _sidebarWidth = 0,
   catalog,
   selfPlayer,
   logs,
@@ -237,139 +237,64 @@ export function BattleAuxModals({
 
       {/* Bounded Scrollable Half-Board Strict Cost Discard Tray (pair-play trainers) */}
       {costTrayCardRef && requiredCostDiscards > 0 && (
-        <div
-          data-testid="ultra-ball-discard-tray"
-          style={{
-            position: "fixed",
-            left: 0,
-            right: isMobile ? 0 : sidebarWidth,
-            bottom: 0,
-            maxHeight: "min(48vh, 340px)",
-            zIndex: 80,
-            backgroundColor: "rgba(27, 42, 74, 0.94)",
-            backdropFilter: "blur(10px)",
-            color: "#ffffff",
-            borderRadius: "20px 20px 0 0",
-            display: "flex",
-            flexDirection: "column",
-            overflow: "hidden",
-          }}
-        >
-          <div
-            style={{
-              padding: isMobile ? "10px 12px" : "12px 20px",
-              borderBottom: "1px solid rgba(255,255,255,0.14)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 8,
-              flexShrink: 0,
-            }}
-          >
-            <span style={{ fontSize: 13, fontWeight: 800 }}>
-              选择 {requiredCostDiscards} 张手牌作为代价（{costTrayDiscards.length}/
-              {requiredCostDiscards}）
-            </span>
-            <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
+        <div data-testid="ultra-ball-discard-tray" className="cost-discard-tray">
+          <div className={`prompt-hand-tray-hd ${isMobile ? "mobile" : ""}`.trim()}>
+            <div className="prompt-hand-tray-title">
+              <div className="prompt-hand-tray-heading">
+                <span className="prompt-hand-tray-name">
+                  选择 {requiredCostDiscards} 张手牌作为代价
+                </span>
+                <span
+                  className={`prompt-hand-tray-count ${matchingCostAction ? "is-ready" : ""}`.trim()}
+                >
+                  已选 {costTrayDiscards.length} / {requiredCostDiscards}
+                </span>
+              </div>
+            </div>
+            <div className="prompt-hd-actions">
               <button
                 type="button"
+                className="prompt-hand-tray-ghost-btn"
                 onClick={onCancelCostTray}
-                style={{
-                  border: "1px solid rgba(255,255,255,0.28)",
-                  borderRadius: 9,
-                  padding: "6px 12px",
-                  backgroundColor: "transparent",
-                  color: "#ffffff",
-                  fontSize: 12.5,
-                  fontWeight: 700,
-                  cursor: "pointer",
-                }}
               >
                 取消
               </button>
               <button
                 type="button"
+                className="prompt-primary-btn compact"
                 disabled={!matchingCostAction}
                 onClick={() => matchingCostAction && onConfirmCostTray(matchingCostAction)}
-                style={{
-                  border: "none",
-                  borderRadius: 9,
-                  padding: "6px 14px",
-                  backgroundColor: matchingCostAction ? "var(--yellow)" : "rgba(255,255,255,0.2)",
-                  color: matchingCostAction ? "var(--navy)" : "rgba(255,255,255,0.5)",
-                  fontSize: 12.5,
-                  fontWeight: 900,
-                  cursor: matchingCostAction ? "pointer" : "not-allowed",
-                }}
               >
                 确认并发动
               </button>
             </div>
           </div>
-          <div
-            style={{
-              flex: 1,
-              minHeight: 0,
-              overflowX: isMobile ? "hidden" : "auto",
-              overflowY: isMobile ? "auto" : "hidden",
-              padding: isMobile ? "10px 12px 14px" : "12px 20px 16px",
-            }}
-          >
-            <div
-              style={
-                isMobile
-                  ? { display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }
-                  : {
-                      display: "flex",
-                      flexWrap: "nowrap",
-                      gap: 10,
-                      width: "max-content",
-                      margin: "0 auto",
-                    }
-              }
-            >
-              {(selfPlayer.hand ?? [])
-                .filter((c) => c.ref !== costTrayCardRef)
-                .map((item) => {
-                  const card = catalog[item.print];
-                  if (!card) return null;
-                  const picked = costTrayDiscards.includes(item.ref);
-                  return (
-                    <div
-                      key={item.ref}
-                      style={{
-                        position: "relative",
-                        width: isMobile ? "100%" : 100,
-                        flexShrink: 0,
-                      }}
-                    >
-                      <CardFace
-                        card={card}
-                        width="100%"
-                        density="compact"
-                        selected={picked}
-                        onClick={() => onToggleCostDiscard(item.ref)}
-                      />
-                      {picked && (
-                        <span
-                          style={{
-                            position: "absolute",
-                            top: 4,
-                            right: 4,
-                            backgroundColor: "var(--coral)",
-                            color: "#ffffff",
-                            fontSize: 10,
-                            fontWeight: 800,
-                            padding: "1px 6px",
-                            borderRadius: 999,
-                          }}
-                        >
-                          已选
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
+          <div className="prompt-hand-tray-scroll-wrap">
+            <div className={`prompt-hand-tray-scroll ${isMobile ? "mobile" : ""}`.trim()}>
+              <div className={`prompt-hand-tray-list ${isMobile ? "mobile" : ""}`.trim()}>
+                {(selfPlayer.hand ?? [])
+                  .filter((c) => c.ref !== costTrayCardRef)
+                  .map((item) => {
+                    const card = catalog[item.print];
+                    if (!card) return null;
+                    const picked = costTrayDiscards.includes(item.ref);
+                    return (
+                      <div
+                        key={item.ref}
+                        className={`prompt-hand-tray-item ${isMobile ? "mobile" : ""} ${picked ? "is-picked" : ""}`.trim()}
+                      >
+                        <CardFace
+                          card={card}
+                          width="100%"
+                          density="compact"
+                          selected={picked}
+                          onClick={() => onToggleCostDiscard(item.ref)}
+                        />
+                        {picked && <span className="prompt-picked-badge coral">已选</span>}
+                      </div>
+                    );
+                  })}
+              </div>
             </div>
           </div>
         </div>

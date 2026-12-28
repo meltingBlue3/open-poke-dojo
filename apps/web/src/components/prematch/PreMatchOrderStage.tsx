@@ -8,27 +8,17 @@ export function PreMatchOrderStage({
 }) {
   const { isMobile, account, dispatchBattleDecision, coinSpinning, seat, selfName } = model;
   return (
-    <div
-      data-testid="prematch-order-panel"
-      style={{
-        width: "min(92vw, 360px)",
-        backgroundColor: "rgba(255,255,255,0.95)",
-        color: "var(--navy)",
-        borderRadius: isMobile ? 22 : 28,
-        padding: isMobile ? 20 : 28,
-        textAlign: "center",
-        boxShadow: "0 20px 50px rgba(27,42,74,0.22)",
-      }}
-    >
-      <h2 style={{ fontSize: 21, fontWeight: 900, marginBottom: 18 }}>{selfName} 赢得先选权</h2>
-      <div style={{ display: "flex", justifyContent: "center", marginBottom: 22 }}>
+    <div data-testid="prematch-order-panel" className="pm-card pm-order-panel">
+      <div className="pm-kicker">先手权判定完成</div>
+      <h2 className="pm-order-title">{selfName} 赢得先选权</h2>
+      <div className="pm-coin-halo large">
         <CoinSvg
           coinId={account.cosmetics.coinId}
-          size={isMobile ? 104 : 120}
+          size={isMobile ? 96 : 112}
           spinning={coinSpinning}
         />
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+      <div className="pm-order-actions">
         <button
           type="button"
           data-testid="choose-first-btn"

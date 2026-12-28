@@ -18,16 +18,7 @@ export function PlacementHand({
     handleToggleHandCard,
   } = model;
   return (
-    <div
-      data-testid="prematch-hand"
-      style={{
-        display: "grid",
-        gridTemplateColumns: isMobile ? "repeat(4,minmax(0,1fr))" : "repeat(7,minmax(0,1fr))",
-        justifyContent: "center",
-        flexWrap: "wrap",
-        gap: isMobile ? 6 : 10,
-      }}
-    >
+    <div data-testid="prematch-hand" className="pm-hand-grid">
       {(selfPlayer.hand ?? []).map((cardItem) => {
         const entry = catalog[cardItem.print];
         if (!entry) return null;
@@ -37,11 +28,7 @@ export function PlacementHand({
         return (
           <div
             key={cardItem.ref}
-            style={{
-              position: "relative",
-              transform: isActivePick || isBenchPick ? "translateY(-8px)" : "none",
-              transition: "transform 0.18s ease",
-            }}
+            className={`pm-hand-item ${isActivePick || isBenchPick ? "is-picked" : ""}`.trim()}
           >
             <CardFace
               card={entry}
@@ -52,44 +39,8 @@ export function PlacementHand({
               dimmed={!isLegal}
               onClick={() => (isLegal ? handleToggleHandCard(cardItem.ref) : setZoomCard(entry))}
             />
-            {isActivePick && (
-              <span
-                style={{
-                  position: "absolute",
-                  top: -8,
-                  left: "50%",
-                  transform: "translateX(-50%)",
-                  backgroundColor: "var(--mint-d)",
-                  color: "#ffffff",
-                  fontSize: 10,
-                  fontWeight: 800,
-                  padding: "2px 7px",
-                  borderRadius: 999,
-                  whiteSpace: "nowrap",
-                }}
-              >
-                战斗场
-              </span>
-            )}
-            {isBenchPick && (
-              <span
-                style={{
-                  position: "absolute",
-                  top: -8,
-                  left: "50%",
-                  transform: "translateX(-50%)",
-                  backgroundColor: "var(--blue)",
-                  color: "#ffffff",
-                  fontSize: 10,
-                  fontWeight: 800,
-                  padding: "2px 7px",
-                  borderRadius: 999,
-                  whiteSpace: "nowrap",
-                }}
-              >
-                备战区
-              </span>
-            )}
+            {isActivePick && <span className="pm-hand-badge active">战斗场</span>}
+            {isBenchPick && <span className="pm-hand-badge bench">备战区</span>}
           </div>
         );
       })}
