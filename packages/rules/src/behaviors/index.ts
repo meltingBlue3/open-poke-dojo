@@ -1,4 +1,6 @@
 import { m718bScripts } from "./m718b-ex.js";
+import { m719aGeneral } from "./m719a-trainers.js";
+import { m719aField } from "./m719a-trainers-field.js";
 import { m718aTrainerScripts } from "./m718a-trainers.js";
 import { boardEntryScripts } from "./board-entry-triggers.js";
 import { combatAttackOpsScripts } from "./combat-attack-ops.js";
@@ -74,6 +76,8 @@ const RULE_SCRIPTS: readonly CardScript[] = [
   ...historicalScripts,
   ...m718bScripts,
   ...m718aTrainerScripts,
+  ...m719aGeneral,
+  ...m719aField,
   ...boardEntryScripts,
   ...combatAttackOpsScripts,
   ...energyReturnScripts,

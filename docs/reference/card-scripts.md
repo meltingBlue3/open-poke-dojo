@@ -224,3 +224,7 @@ last_reviewed: 2026-12-28
 - 具名训练家手牌附能（单目标或同一备战多张），及先固定不同备战宿主、再私下分配牌库火能量的附能。
 
 其他招式直接组合现有 DSL 与既有脚本，不扩大引擎封闭标签或 EffectNode。
+
+## M7.19a 标准训练家二期
+
+[主题训练家脚本](../../packages/rules/src/behaviors/m719a-trainers-field.ts)按当前宿主筛选附能、加伤、减费与伤害反应。[通用训练家脚本](../../packages/rules/src/behaviors/m719a-trainers.ts)处理限量私看、回复与清除状态、抽后门槛、双正面附能和太晶团队回复。每张卡的适用条件和未准入机制见[二期账本](std-trainers-m719a.md)。
