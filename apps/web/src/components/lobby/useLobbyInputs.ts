@@ -17,7 +17,7 @@ export function useLobbyInputs() {
   const authToken = useDojoStore((s) => s.authToken);
   const activeRoom = useDojoStore((s) => s.activeRoom);
   const matchmakingActive = useDojoStore((s) => s.matchmakingActive);
-  const createDeck = useDojoStore((s) => s.createDeck);
+  const startNewDeckDraft = useDojoStore((s) => s.startNewDeckDraft);
   const setEditingDeckId = useDojoStore((s) => s.setEditingDeckId);
   const setRoute = useDojoStore((s) => s.setRoute);
   const startMatch = useDojoStore((s) => s.startMatch);
@@ -83,7 +83,7 @@ export function useLobbyInputs() {
     setMode,
     activeRoom,
     matchmakingActive,
-    createDeck,
+    startNewDeckDraft,
     setEditingDeckId,
     setRoute,
     startMatch,

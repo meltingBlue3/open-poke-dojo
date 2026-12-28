@@ -16,41 +16,20 @@ export function LobbyLaunchSection({ model }: { model: DeckDetailModel }) {
   } = model;
   const canContinueDraft = !inspectedLegality.legal && inspectedBreakdown.total < 60;
   return (
-    <div
-      style={{
-        padding: 14,
-        borderTop: "1px solid var(--line)",
-        backgroundColor: "var(--surface)",
-      }}
-    >
+    <div className="lobby-launch-bar">
       {matchError && (
-        <div style={{ fontSize: 12, color: "var(--coral-d)", fontWeight: 700, marginBottom: 8 }}>
+        <div className="lobby-error-copy" style={{ marginBottom: 8 }}>
           {matchError}
         </div>
       )}
       {canContinueDraft ? (
         <button
           type="button"
-          className="btn btn-y"
+          className="btn btn-y lobby-launch-btn"
           data-testid="lobby-continue-builder-btn"
           onClick={() => {
             setEditingDeckId(inspectedDeck.id);
             setRoute("builder");
-          }}
-          style={{
-            width: "100%",
-            border: "none",
-            borderRadius: 13,
-            padding: "12px 16px",
-            backgroundColor: "var(--yellow)",
-            color: "var(--navy)",
-            fontSize: 14.5,
-            fontWeight: 900,
-            cursor: "pointer",
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 8,
           }}
         >
           <UiIcon name="cards" size={16} />
@@ -59,25 +38,10 @@ export function LobbyLaunchSection({ model }: { model: DeckDetailModel }) {
       ) : (
         <button
           type="button"
-          className="btn btn-y"
+          className="btn btn-y lobby-launch-btn"
           data-testid="launch-match-btn"
           disabled={!canLaunch}
           onClick={handleLaunch}
-          style={{
-            width: "100%",
-            border: "none",
-            borderRadius: 13,
-            padding: "12px 16px",
-            backgroundColor: canLaunch ? "var(--yellow)" : "var(--line)",
-            color: canLaunch ? "var(--navy)" : "var(--ink3)",
-            fontSize: 14.5,
-            fontWeight: 900,
-            cursor: canLaunch ? "pointer" : "not-allowed",
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 8,
-          }}
         >
           <UiIcon name={canLaunch ? "play" : "lock"} size={16} />
           {!isOnlineAuthed
