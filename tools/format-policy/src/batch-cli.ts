@@ -7,7 +7,7 @@ import { z } from "zod";
 import { buildBatchFacts, catalogCoverage, registryPrint } from "./batch-facts.js";
 
 const usage =
-  "batch-facts coverage|preview|emit --store DIR --confirmed-batch ID --manifest-sha256 SHA --db FROZEN.sqlite3 [preview/emit: --registry cards/ (--scope cohort.json | --scope-json JSON)] [emit: --review-sha256 SHA]";
+  "batch-facts coverage|preview|emit --store DIR --confirmed-batch ID --manifest-sha256 SHA --db FROZEN.sqlite3 [preview/emit: --registry cards/ (--scope cohort.json | --scope-json JSON)] [--review-equivalent-groups] [emit: --review-sha256 SHA]";
 const read = (path: string) => readContentJson(readFileSync(path), "authoring");
 function registry(path: string) {
   const shard = z.object({ prints: registryPrint.array() });
@@ -30,6 +30,7 @@ function parseOptions(args: string[]) {
       registry: { type: "string" },
       scope: { type: "string" },
       "scope-json": { type: "string" },
+      "review-equivalent-groups": { type: "boolean" },
       "review-sha256": { type: "string" },
     },
   });
@@ -78,6 +79,7 @@ function main([command, ...args]: string[]) {
     "review-sha256": pin,
   } = values;
   if (command === "coverage") {
+    if (values["review-equivalent-groups"]) throw Error(usage);
     requireCoverageOptions(path, scope, values["scope-json"], pin);
     return console.log(
       JSON.stringify(catalogCoverage(readConfirmedSource(store, batch, manifest), db)),
@@ -92,6 +94,7 @@ function main([command, ...args]: string[]) {
     scope !== undefined
       ? read(scope)
       : readContentJson(Buffer.from(values["scope-json"]!), "authoring"),
+    values["review-equivalent-groups"] ?? false,
   );
   if (command === "emit" && pin !== review.reviewSha256) throw Error("STALE_BATCH_REVIEW");
   console.log(JSON.stringify(command === "preview" ? review : { ...review, facts }));

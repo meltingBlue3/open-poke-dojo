@@ -3,6 +3,7 @@ import { packageBodySchema } from "@open-poke-dojo/cards";
 import { z } from "zod";
 import { citation, day, printSchema, type PrintFacts } from "./model.js";
 import { fingerprint, readProductSnapshot, type ProductRow } from "./product-snapshot.js";
+import { equivalentPrintFacts, qualificationPayload } from "./equivalent-facts.js";
 import { factsFromRead } from "./source.js";
 
 const text = z
@@ -156,11 +157,45 @@ function addPracticeProduct(
   }
 }
 
+// An explicit review may mint a joint revision from the original manifest-level
+// facts, before individual row pins are generated. Never strip a stored revision.
+function revisionPins(
+  rows: { printId: number; gameplayId: string; facts: PrintFacts }[],
+  provenance: { receipt: string; timeline: string; scope: string },
+  reviewGroups: boolean,
+) {
+  const groups = Map.groupBy(rows, ({ facts: f }) => JSON.stringify([f.product, f.number]));
+  const equivalentGroups: number[][] = [];
+  for (const group of groups.values()) {
+    const rowPins = group.map(({ printId, facts }) =>
+      fingerprint({ source: facts.revision, ...provenance, printId }),
+    );
+    if (reviewGroups && group.length > 1 && equivalentPrintFacts(group)) {
+      const members = group.map((r) => r.printId);
+      const revision = fingerprint({
+        kind: "equivalent-print-facts-v1",
+        gameplayId: group[0]!.gameplayId,
+        members,
+        rowPins,
+        payload: qualificationPayload(group[0]!.facts, members[0]!),
+      });
+      for (const r of group) r.facts.revision = revision;
+      equivalentGroups.push(members);
+    } else {
+      group.forEach((r, i) => {
+        r.facts.revision = rowPins[i]!;
+      });
+    }
+  }
+  return equivalentGroups;
+}
+
 export function buildBatchFacts(
   source: ConfirmedSource,
   db: string,
   registry: unknown,
   scopeInput: unknown,
+  reviewGroups = false,
 ) {
   checkSourceScope(source);
   const scope = scopeSchema.parse(scopeInput);
@@ -204,16 +239,13 @@ export function buildBatchFacts(
     if (registered.setCode !== f.product || registered.collectorNumber !== f.number)
       throw Error("REGISTRY_SOURCE_MISMATCH: " + printId);
     addPracticeProduct(f, f.product, r, byCode, cohort, labels, scope, timeline.sha256, issue);
-    // Witness revisions also change on a product correction or cohort review.
-    f.revision = fingerprint({
-      source: f.revision,
-      receipt: source.receiptSha256,
-      timeline: timeline.sha256,
-      scope: scopeSha256,
-      printId,
-    });
     facts.push({ printId, gameplayId, facts: printSchema.parse(f) });
   }
+  const equivalentGroups = revisionPins(
+    facts,
+    { receipt: source.receiptSha256, timeline: timeline.sha256, scope: scopeSha256 },
+    reviewGroups,
+  );
   const factsSha256 = fingerprint(facts.map((r) => [r.printId, fingerprint(r)]));
   const receipt = {
     version: 1,
@@ -230,6 +262,7 @@ export function buildBatchFacts(
     correctionSha256: fingerprint(corrections),
     diagnosticsSha256: fingerprint(diagnostics),
     factsSha256,
+    ...(reviewGroups ? { equivalentGroups } : {}),
     registered: selected.length,
     generated: facts.length,
     practiceProductJoined: facts.filter((r) => r.facts.practiceProduct).length,

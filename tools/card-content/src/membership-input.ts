@@ -1,5 +1,9 @@
 import { canonicalBytes } from "@open-poke-dojo/cards";
-import { type compileEligibility, type PrintFacts } from "@open-poke-dojo/format-policy";
+import {
+  equivalentPrintFacts,
+  type compileEligibility,
+  type PrintFacts,
+} from "@open-poke-dojo/format-policy";
 import { authoringSchema, type Authoring } from "./membership-schema.js";
 import { sha256 } from "./hash.js";
 
@@ -25,15 +29,23 @@ export function get<T, K>(map: Map<K, T>, key: K, kind: string) {
 export type Practice = Extract<Profile["membership"], { kind: "reviewed-practice" }>;
 export type Trace = false | { format?: string; printIds?: ReadonlySet<number> };
 type FactIndex = Map<number, Authoring["eligibility"]["facts"][number]>;
+function ambiguousPrints(ordered: Print[], factsById: FactIndex) {
+  const unresolved = new Map<number, string>();
+  const groups = Map.groupBy(ordered, (p) => JSON.stringify([p.setCode, p.collectorNumber]));
+  for (const group of groups.values()) {
+    if (group.length < 2 || !group[0]!.setCode || !group[0]!.collectorNumber) continue;
+    const rows = group.flatMap((p) => {
+      const r = factsById.get(p.printId);
+      return r && r.gameplayId === p.gameplayId && r.facts.product && r.facts.number ? [r] : [];
+    });
+    if (rows.length !== group.length || !equivalentPrintFacts(rows))
+      for (const p of group) unresolved.set(p.printId, "ambiguous_print_identity");
+  }
+  return unresolved;
+}
 function reviewFacts(ordered: Print[], prints: Map<number, Print>, factsById: FactIndex) {
   const facts: PrintFacts[] = [];
-  const unresolved = new Map<number, string>();
-  const identity = (p: Print) => JSON.stringify([p.setCode, p.collectorNumber]);
-  const numberCounts = new Map<string, number>();
-  for (const p of ordered) {
-    const k = identity(p);
-    numberCounts.set(k, (numberCounts.get(k) ?? 0) + 1);
-  }
+  const unresolved = ambiguousPrints(ordered, factsById);
   for (const { printId, gameplayId, facts: f } of factsById.values()) {
     const p = get(prints, printId, "FACT_PRINT");
     if (
@@ -44,10 +56,9 @@ function reviewFacts(ordered: Print[], prints: Map<number, Print>, factsById: Fa
       throw Error("FACT_PRINT_IDENTITY_MISMATCH: " + printId);
     // A conflicting crosswalk is invalid; incomplete or ambiguous evidence
     // remains unknown for this print (also exclude it as a reprint witness).
+    if (unresolved.has(printId)) continue;
     if (!p.setCode || !f.product || !p.collectorNumber || !f.number)
       unresolved.set(printId, "incomplete_print_identity");
-    else if (numberCounts.get(identity(p)) !== 1)
-      unresolved.set(printId, "ambiguous_print_identity");
     else facts.push(f);
   }
   return { facts, unresolved };
