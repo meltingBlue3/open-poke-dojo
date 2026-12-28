@@ -284,3 +284,20 @@ last_reviewed: 2026-12-29
 | [整组返库](../../packages/rules/src/behaviors/bench-deck-return.ts)        | `std.keep-three-rival-bench`、`std.return-attacker-before-search` | 攻击方选定对手留下的三只，其余逐一归还后单洗；或只执行攻击者整组回库，将最终洗牌留给后续 DSL。 |
 
 两张场地直接用静态 D5，不另注册脚本。另复用 `std.transfer-source-energy` 与 `std.return-one-energy`；全部实卡与暂缓反例见[归档账本](../archive/milestones/std-primitives-m720b.md)。
+
+## M7.20c
+
+优先使用现有能力：五只 ex 复用公开区与私密牌库操作、实体移动能量、执行槽限用、伤害表达式及引擎原有真实备战伤害；并非每一张新卡都需 L5。
+
+| 模块                           | CardScript.id                                                               | 何时复用                                                     |
+| ------------------------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `attachment-distribution`      | `std.attach-one-each-future`                                                | 按不同未来宿主分配公开弃牌区基本能量                         |
+| `attachment-switch-actions`    | `std.switch-transfer-source-energy` / `std.transfer-switched-source-energy` | 两步连续节点：从真实换位结果绑定旧、新实体，再选附着能量转移 |
+| `board-clear-attachments`      | `std.clear-rival-tools-special-stadium`                                     | 清理对方所有道具与特殊能量，并处理竞技场离场                 |
+| `deck-selection-actions`       | `std.search-distinct-basic-energies` / `std.search-discard-any`             | 私密检索，分别按基本能量属性去重或将任选牌送弃牌区           |
+| `trainer-counts`               | `std.draw-own-ancient-count` / `std.burn-confuse-opponent-active`           | 自己场面计数与有实际效果的双特殊状态                         |
+| `energy-attach-after-knockout` | `std.attach-discard-type-after-knockout`                                    | 上个对手回合昏厥，在公开弃牌区按 `attribute` 筛选基本能量    |
+| `energy-return-opponent`       | `std.return-opponent-energy`                                                | 按 `scope` 与 `secondOpening` 限制从对方场上归还实体能量     |
+| `stadium-retreat`              | `std.retreat-free-by-name-prefix`                                           | 在双边竞技场中按 `prefix` 将实际撤退费用归零                 |
+
+准入印刷、进化前身与未准入边界见[标准竞技卡账本](../archive/milestones/std-meta-m720c.md)。

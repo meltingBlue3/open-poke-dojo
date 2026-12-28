@@ -334,3 +334,9 @@ flowchart TB
 ## PR-3A 全赛制正式挂载与扩容实测
 
 [赛制资格扩充账本](../reference/format-eligibility-expansion.md)记录四历史时代经 Step 3 官方保留事实批切换 `source-policy`（`era-cs1.5c` 212、`era-cs6ac-cs6bc` 237、`era-csve1c2` 149、`era-csv3c` 157，相对原练习池零移出）及内部 `expanded`（31 印刷）的挂载结果与 `pnpm card-browse-bench` 三档基准实测（21,696 规模冷启动至首页 243.3 ms、全筛选查询 p95 ≤ 0.96 ms，结论无需提前引入 Redis 或分片）。回归验证由[跨赛制同卡差异回放](../../tools/card-content/test/cross-format-replay.test.ts)、[四时代与开放赛制编译校验](../../tools/card-content/test/four-historical-eras.test.ts)及 [PostgreSQL 挂载换包冷恢复](../../tests/content-packages.pg.ts)覆盖。
+
+## M7.20c
+
+[ACE 道具及检索](../../packages/rules/test/m720c-aces.test.ts)、[特殊物品交互](../../packages/rules/test/m720c-items.test.ts)、[训练家与竞技场](../../packages/rules/test/m720c-support.test.ts)、[进化与真实攻击](../../packages/rules/test/m720c-pokemon.test.ts)使用对局入口推进待决提示，比较冷恢复和确定性重演；通过配对的不同私有内容验证非操作者、观众与公开回放不泄露身份。两组暂缓反例不能作为正式可玩定义。
+
+[印刷证据与历史锁](../../packages/rules/test/m720c-evidence.test.ts)从只读 SQLite 独立计算七列 SHA-256，核对进化前身、同号异玩法排除与旧池不变。参见[逐卡准入账本](../archive/milestones/std-meta-m720c.md)。

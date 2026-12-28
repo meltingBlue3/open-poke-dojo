@@ -1,0 +1,127 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1505",
+      "printId": 18634,
+      "setCode": "CSV9C",
+      "collectorNumber": "064/208",
+      "slotText": {
+        "E1563": "如果对手的战斗宝可梦是「宝可梦【ex】・V」的话，则追加造成110伤害。",
+        "E2927": "将这只宝可梦身上附着的能量，全部放于弃牌区。在下一个对手的回合，对手无法从手牌使出物品。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1505",
+      "printId": 18792,
+      "setCode": "CSV9C",
+      "collectorNumber": "222/208",
+      "slotText": {
+        "E1563": "如果对手的战斗宝可梦是「宝可梦【ex】・V」的话，则追加造成110伤害。",
+        "E2927": "将这只宝可梦身上附着的能量，全部放于弃牌区。在下一个对手的回合，对手无法从手牌使出物品。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1505",
+      "printId": 18816,
+      "setCode": "CSV9C",
+      "collectorNumber": "246/208",
+      "slotText": {
+        "E1563": "如果对手的战斗宝可梦是「宝可梦【ex】・V」的话，则追加造成110伤害。",
+        "E2927": "将这只宝可梦身上附着的能量，全部放于弃牌区。在下一个对手的回合，对手无法从手牌使出物品。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1505",
+        "definitionId": "Y1505.v1",
+        "name": "电蜘蛛ex",
+        "category": "pokemon",
+        "hp": 260,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": false,
+        "prizes": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1563",
+            "name": "冲天丝线",
+            "cost": [4, 11],
+            "damage": 110,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "opponent_active_matches",
+                "predicate": {
+                  "kind": "any",
+                  "predicates": [
+                    {
+                      "kind": "hasTrait",
+                      "value": "ex"
+                    },
+                    {
+                      "kind": "hasTrait",
+                      "value": "V"
+                    },
+                    {
+                      "kind": "hasTrait",
+                      "value": "VMAX"
+                    },
+                    {
+                      "kind": "hasTrait",
+                      "value": "VSTAR"
+                    },
+                    {
+                      "kind": "hasTrait",
+                      "value": "V-UNION"
+                    }
+                  ]
+                }
+              },
+              "then": {
+                "kind": "const",
+                "value": 110
+              }
+            }
+          },
+          {
+            "id": "E2927",
+            "name": "雷击石",
+            "cost": [1, 4, 6],
+            "damage": 180,
+            "a5Effect": [
+              {
+                "kind": "discard_attached_energy",
+                "target": "active",
+                "count": "all"
+              },
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_play_item",
+                  "scope": "seat",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "电电虫",
+        "ruleTags": ["ex", "tera"]
+      }
+    }
+  ]
+}

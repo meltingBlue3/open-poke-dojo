@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1413",
+      "printId": 16353,
+      "setCode": "CSV7C",
+      "collectorNumber": "187/204",
+      "text": "身上放有这张卡牌的宝可梦的最大HP「+100」。|在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1413",
+        "definitionId": "Y1413.v1",
+        "name": "英雄斗篷",
+        "category": "trainer",
+        "subtype": "pokemon_tool",
+        "requires": "none",
+        "effect": [],
+        "ruleTags": ["ace_spec"],
+        "staticModifiers": [
+          {
+            "kind": "max_hp",
+            "scope": "self",
+            "delta": 100
+          }
+        ]
+      }
+    }
+  ]
+}

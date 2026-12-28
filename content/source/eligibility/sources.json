@@ -120,5 +120,9 @@
   "wishlab-std-primitives-m720b": {
     "uri": "urn:opd:wishlab-sqlite:std-primitives-m720b",
     "revision": "753f33092c00513b51b36e878c36d21965967660a9414f2e53f6db4255312d17"
+  },
+  "wishlab-std-meta-m720c": {
+    "uri": "urn:opd:wishlab-sqlite:std-meta-m720c",
+    "revision": "9d22a263bcb1f799ffc90d714b2e2ca8c79e786420c60c761c3da9fc10b358fd"
   }
 }

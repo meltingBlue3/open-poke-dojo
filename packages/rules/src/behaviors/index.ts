@@ -1,3 +1,14 @@
+import { distributeFutureEnergy } from "./attachment-distribution.js";
+import { deckSelectionActionScripts } from "./deck-selection-actions.js";
+import {
+  switchTransferSourceEnergy,
+  transferSwitchedSourceEnergy,
+} from "./attachment-switch-actions.js";
+import { clearRivalToolsSpecialStadium } from "./board-clear-attachments.js";
+import { trainerCountsScripts } from "./trainer-counts.js";
+import { opponentEnergyReturnScripts } from "./energy-return-opponent.js";
+import { knockoutAttachScripts } from "./energy-attach-after-knockout.js";
+import { stadiumRetreatScripts } from "./stadium-retreat.js";
 import { typedReduction } from "./combat-damage-reduction.js";
 import { poisonScripts } from "./checkup-poison.js";
 import { groupedReturns } from "./bench-deck-return.js";
@@ -78,6 +89,15 @@ export const historicalScripts = Object.freeze([
 ]);
 const RULE_SCRIPTS: readonly CardScript[] = [
   ...historicalScripts,
+  distributeFutureEnergy,
+  ...deckSelectionActionScripts,
+  switchTransferSourceEnergy,
+  transferSwitchedSourceEnergy,
+  clearRivalToolsSpecialStadium,
+  ...trainerCountsScripts,
+  ...opponentEnergyReturnScripts,
+  ...knockoutAttachScripts,
+  ...stadiumRetreatScripts,
   typedReduction,
   ...poisonScripts,
   ...groupedReturns,
