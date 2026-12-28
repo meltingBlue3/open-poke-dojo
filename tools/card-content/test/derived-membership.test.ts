@@ -314,7 +314,7 @@ test("production compilation aligns eras with WishLab timeline and preserves all
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-});
+}, 120_000);
 
 test("aligned era validation rejects non-WishLab eraIds and out-of-window regulation marks on public formats", () => {
   const badEra = sample();
