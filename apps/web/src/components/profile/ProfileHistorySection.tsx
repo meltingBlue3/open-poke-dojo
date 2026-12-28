@@ -1,45 +1,84 @@
-import { EmptyState } from "../EmptyState";
+import { CardFace, UiIcon } from "@open-poke-dojo/ui";
+import type { MatchMode } from "@open-poke-dojo/protocol";
+import type { MatchHistoryRecord } from "../../services/dojoStore";
 import { modeLabel } from "../../utils/deckHelpers";
+import { EmptyState } from "../EmptyState";
 import type { ProfileModel } from "./useProfileState";
+
+const HISTORY_FILTERS: readonly { id: "all" | MatchMode; label: string }[] = [
+  { id: "all", label: "全部" },
+  { id: "online_matchmaking", label: "在线匹配" },
+  { id: "friend_room", label: "好友房" },
+  { id: "solo_mirror", label: "双边试牌" },
+  { id: "ai_practice", label: "AI 练习" },
+];
+
+function resolveHistoryOutcome(item: MatchHistoryRecord): {
+  badge: string;
+  tone: string;
+  subtitle: string;
+} {
+  if (item.mode === "solo_mirror") {
+    if (item.winnerSeat === "draw" || item.result === "draw") {
+      return {
+        badge: "平局",
+        tone: "is-draw",
+        subtitle: `平局 · ${item.dateLabel}`,
+      };
+    }
+    const bWon = item.winnerSeat === "B" || (!item.winnerSeat && item.result === "loss");
+    return {
+      badge: bWon ? "B 胜" : "A 胜",
+      tone: bWon ? "is-seat-b" : "is-seat-a",
+      subtitle: `${bWon ? item.opponentDeckName : item.myDeckName} 胜出 · ${item.dateLabel}`,
+    };
+  }
+  if (item.result === "win") {
+    return {
+      badge: "胜",
+      tone: "is-win",
+      subtitle: `对手 ${item.opponentName} · ${item.dateLabel}`,
+    };
+  }
+  if (item.result === "loss") {
+    return {
+      badge: "负",
+      tone: "is-loss",
+      subtitle: `对手 ${item.opponentName} · ${item.dateLabel}`,
+    };
+  }
+  return {
+    badge: "平",
+    tone: "is-draw",
+    subtitle: `对手 ${item.opponentName} · ${item.dateLabel}`,
+  };
+}
 
 export function ProfileHistorySection({ model }: { model: ProfileModel }) {
   const { history, historyFilter, setHistoryFilter, openReplayModal, filteredHistory } = model;
+
   return (
-    <section style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        {(
-          [
-            { id: "all", label: "全部" },
-            { id: "online_matchmaking", label: "在线匹配" },
-            { id: "friend_room", label: "好友房" },
-            { id: "solo_mirror", label: "双边试牌" },
-            { id: "ai_practice", label: "AI 练习" },
-          ] as const
-        ).map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            onClick={() => setHistoryFilter(f.id)}
-            style={{
-              border: "1px solid var(--line)",
-              borderRadius: 999,
-              padding: "6px 14px",
-              backgroundColor: historyFilter === f.id ? "var(--navy)" : "var(--surface)",
-              color: historyFilter === f.id ? "#ffffff" : "var(--ink2)",
-              fontSize: 12.5,
-              fontWeight: 700,
-              cursor: "pointer",
-            }}
-          >
-            {f.label}
-          </button>
-        ))}
+    <section className="prof-history-section">
+      <div className="prof-history-filters" role="group" aria-label="按模式筛选战绩">
+        {HISTORY_FILTERS.map((f) => {
+          const count =
+            f.id === "all" ? history.length : history.filter((item) => item.mode === f.id).length;
+          return (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={historyFilter === f.id}
+              className={historyFilter === f.id ? "prof-filter-pill is-active" : "prof-filter-pill"}
+              onClick={() => setHistoryFilter(f.id)}
+            >
+              <span>{f.label}</span>
+              {count > 0 && <small>{count}</small>}
+            </button>
+          );
+        })}
       </div>
 
-      <div
-        data-testid="match-history-list"
-        style={{ display: "flex", flexDirection: "column", gap: 10 }}
-      >
+      <div data-testid="match-history-list" className="prof-history-list">
         {filteredHistory.length === 0 ? (
           <EmptyState
             compact
@@ -54,62 +93,49 @@ export function ProfileHistorySection({ model }: { model: ProfileModel }) {
           />
         ) : (
           filteredHistory.map((item) => {
-            const isSoloMirror = item.mode === "solo_mirror";
-            const soloOutcomeLabel =
-              item.winnerSeat === "draw" || item.result === "draw"
-                ? "平局"
-                : item.winnerSeat === "B" || (!item.winnerSeat && item.result === "loss")
-                  ? `${item.opponentDeckName} 胜出`
-                  : `${item.myDeckName} 胜出`;
-            const scoreColor = isSoloMirror
-              ? "var(--navy)"
-              : item.result === "win"
-                ? "var(--mint-d)"
-                : item.result === "loss"
-                  ? "var(--coral-d)"
-                  : "var(--ink2)";
+            const outcome = resolveHistoryOutcome(item);
+            const keyFaces = item.keyCardPrintIds
+              .map((pid) => item.faces?.[pid])
+              .filter((face): face is NonNullable<typeof face> => Boolean(face))
+              .slice(0, 3);
+
             return (
               <button
                 key={item.id}
                 type="button"
+                className={`prof-history-card ${outcome.tone}`}
                 data-testid={`history-item-${item.id}`}
                 onClick={() => void openReplayModal(item)}
-                style={{
-                  textAlign: "left",
-                  border: "1px solid var(--line)",
-                  borderRadius: 16,
-                  padding: 14,
-                  backgroundColor: "var(--surface)",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 12,
-                }}
               >
-                <div>
-                  <div style={{ fontSize: 14.5, fontWeight: 800, color: "var(--navy)" }}>
-                    {item.myDeckName} vs {item.opponentDeckName}
+                <span className={`prof-outcome-tag ${outcome.tone}`}>{outcome.badge}</span>
+
+                <div className="prof-history-main">
+                  <div className="prof-history-title">
+                    {item.myDeckName} <span className="prof-vs-sep">vs</span>{" "}
+                    {item.opponentDeckName}
                   </div>
-                  <div style={{ fontSize: 12, color: "var(--ink2)", marginTop: 4 }}>
-                    {isSoloMirror
-                      ? `${modeLabel(item.mode)} · ${soloOutcomeLabel} · ${item.dateLabel}`
-                      : `${modeLabel(item.mode)} · 对手 ${item.opponentName} · ${item.dateLabel}`}
+                  <div className="prof-history-meta">
+                    <span className="pill pill-blue">{modeLabel(item.mode)}</span>
+                    <span>{outcome.subtitle}</span>
                   </div>
                 </div>
-                <div style={{ textAlign: "right", flexShrink: 0 }}>
-                  <div
-                    style={{
-                      fontSize: 15,
-                      fontWeight: 900,
-                      color: scoreColor,
-                    }}
-                  >
+
+                {keyFaces.length > 0 && (
+                  <div className="prof-history-thumbs" aria-hidden="true">
+                    {keyFaces.map((face) => (
+                      <CardFace key={face.printId} card={face} width={30} density="micro" />
+                    ))}
+                  </div>
+                )}
+
+                <div className="prof-history-score-col">
+                  <div className={`prof-history-score ${outcome.tone}`}>
                     {item.prizeScore.A} : {item.prizeScore.B}
                   </div>
-                  <div style={{ fontSize: 11.5, color: "var(--blue)", fontWeight: 700 }}>
-                    查看 T1–Tn 复盘
-                  </div>
+                  <span className="prof-history-cta">
+                    查看复盘
+                    <UiIcon name="chevron-right" size={12} />
+                  </span>
                 </div>
               </button>
             );

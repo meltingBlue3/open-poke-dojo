@@ -11,28 +11,42 @@ export function ProfileIdentityEditor({ model }: { model: ProfileModel }) {
     nickDraft,
     setNickDraft,
   } = model;
+
   return (
-    <section className="card-box">
+    <section className="card-box prof-editor-card">
       <div className="box-hd">
         <h3>头像与训练家昵称</h3>
-        <span style={{ fontSize: 12, color: "var(--ink3)", fontWeight: 700 }}>11 种官方属性</span>
+        <span className="prof-editor-hint">11 种官方属性</span>
       </div>
-      <div className="avatar-picker">
-        {AVATAR_OPTIONS.map((opt) => (
-          <button
-            key={opt.id}
-            aria-label={opt.name}
-            data-testid={`profile-avatar-opt-${opt.id}`}
-            className={`av-opt av-${opt.id === "dark" ? "darkness" : opt.id} ${account.avatar === opt.id ? "on" : ""}`}
-            onClick={() => updateProfile({ avatar: opt.id })}
-          >
-            <TrainerGlyph attribute={opt.id} />
-          </button>
-        ))}
+
+      <div className="prof-avatar-grid">
+        {AVATAR_OPTIONS.map((opt) => {
+          const active = account.avatar === opt.id;
+          return (
+            <button
+              key={opt.id}
+              type="button"
+              title={opt.name}
+              aria-label={opt.name}
+              aria-pressed={active}
+              data-testid={`profile-avatar-opt-${opt.id}`}
+              className={`av-opt av-${opt.id === "dark" ? "darkness" : opt.id} ${active ? "on is-picked" : ""}`}
+              onClick={() => updateProfile({ avatar: opt.id })}
+            >
+              <TrainerGlyph attribute={opt.id} />
+              {active && (
+                <span className="prof-avatar-check" aria-hidden="true">
+                  <UiIcon name="check" size={10} />
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
+
       {editingNick ? (
         <form
-          className="nickname-edit"
+          className="nickname-edit prof-nick-form"
           onSubmit={(e) => {
             e.preventDefault();
             updateProfile({ nickname: nickDraft.trim() || account.nickname });
@@ -41,41 +55,47 @@ export function ProfileIdentityEditor({ model }: { model: ProfileModel }) {
           }}
         >
           <input
+            type="text"
             aria-label="训练家昵称"
             data-testid="profile-nickname-input"
+            className="field-control prof-nick-input"
             maxLength={24}
             value={nickDraft}
             onChange={(e) => setNickDraft(e.target.value)}
+            autoFocus
           />
-          <button
-            type="submit"
-            className="btn btn-y btn-sm"
-            data-testid="profile-nickname-save-btn"
-          >
-            保存
-          </button>
+          <div className="prof-nick-actions">
+            <button
+              type="submit"
+              className="btn btn-y btn-sm"
+              data-testid="profile-nickname-save-btn"
+            >
+              保存
+            </button>
+            <button
+              type="button"
+              className="btn btn-line btn-sm"
+              onClick={() => {
+                setNickDraft(account.nickname);
+                setEditingNick(false);
+              }}
+            >
+              取消
+            </button>
+          </div>
         </form>
       ) : (
         <button
           type="button"
-          className="nickname-edit"
+          className="nickname-edit prof-nick-trigger"
           data-testid="profile-nickname-edit-btn"
           onClick={() => {
             setNickDraft(account.nickname);
             setEditingNick(true);
           }}
         >
-          <span>{account.nickname}</span>
-          <span
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 5,
-              fontSize: 12,
-              color: "var(--blue)",
-              fontWeight: 700,
-            }}
-          >
+          <span className="prof-nick-value">{account.nickname}</span>
+          <span className="prof-nick-cta">
             修改昵称
             <UiIcon name="settings" size={14} />
           </span>

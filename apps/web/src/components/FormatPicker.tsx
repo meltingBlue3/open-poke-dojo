@@ -153,7 +153,12 @@ function FormatOptionList({
 }
 
 export type FormatPickerPrefix =
-  "format-toggle" | "filter-format" | "builder-format" | "import-format" | "decks-format";
+  | "format-toggle"
+  | "filter-format"
+  | "gallery-format"
+  | "builder-format"
+  | "import-format"
+  | "decks-format";
 
 export interface FormatPickerProps {
   value: string;
