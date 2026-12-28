@@ -169,6 +169,11 @@ node tools/format-policy/review/historical-eras.mjs --require-ready
 
 **挂载结论：** 600/600 只证明十套预组可运行；极巨攻防仍会移出 59 张原成员，共梦会移出 8 张。此 PR 不挂载；下一单须先决定是否保留这些原例外，不能以净增长或预组全绿代替审查。
 
+## Standard 印刷一致性与登记边界
+
+Card Print 登记与赛制成员是两层资格；W2-02 仅登记三张旧时代目录见证，不增加现行 Standard 卡池。
+[标准印刷一致性测试](../../packages/rules/test/standard-print-parity.test.ts)继续核对**完整**登记表与标准绑定身份，唯一经审的缺席是前述 9403、9410、9416 三张。逐印刷核对商品与编号、确认来源、F/F/E 标、单跳政策见证及未挂载状态；对同身份正常复刻缺失的反例仍要求报告遗漏。这不是对所有旧赛标或见证的通行豁免。未来扩大或挂载卡池时须另行审核。
+
 ## 七类回归如何定位
 
 - [开放与历史政策边界](../../tools/format-policy/test/expanded-and-era-boundaries.test.ts)：发行日前/当日、on/by、目录日期，促销与商品，准确编号和同名异印刷，天空之柱修正、禁卡漏特性和部分清单诊断。
