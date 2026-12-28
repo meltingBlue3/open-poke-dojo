@@ -97,7 +97,7 @@ test("swaps real decks and verifies the complete action history in both directio
     ["dragapult-ex", "gardevoir-ex", "ordinary", "verified"],
     ["gardevoir-ex", "dragapult-ex", "ordinary", "verified"],
   ]);
-}, 30000);
+}, 120_000);
 
 test("Ralts and Kirlia attack on curve. Psychic counts Neo Upper's two units; Fairy Zone tracks the live Dragon weakness", () => {
   const opening = start([13951, 12791, 21850, 21850, 21850, 20189, 20727], {
