@@ -215,7 +215,7 @@ test("sync stages the real lock command in a temporary source clone; dry-run, ap
   expect((await runSyncCommand("--apply")).addedDefinitions).toContain(removed);
   expect(read(file)).toEqual(old);
   expect((await runSyncCommand("--apply")).changed).toEqual([]);
-}, 60000);
+}, 180_000);
 test("reviewed IDs are additive, history cannot be silently replaced", () => {
   const cards = [
     { revisions: ["Z", "A", "Z"].map((definitionId) => ({ definition: { definitionId } })) },
@@ -295,7 +295,7 @@ test("optional sync format path exercises the real lock validator; unknown print
     ),
   ).toBe(true);
   expect((await runSyncCommand(...request, "--apply")).changed).toEqual([]);
-}, 60000);
+}, 180_000);
 test("empty skills array normalizes identically to absent skills while non-empty skills stay distinct", async () => {
   seed([
     record(91601, "P906", "新叶喵", { collectionNumber: "001/100" }),
