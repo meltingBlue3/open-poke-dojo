@@ -1,0 +1,59 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P055.11418",
+      "printId": 11418,
+      "setCode": "151C",
+      "collectorNumber": "055/151",
+      "slotText": {
+        "E2262": "选择自己弃牌区中最多4张宝可梦，在给对手看过之后，加入手牌。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P055.11418",
+        "definitionId": "P055.11418.v1",
+        "name": "哥达鸭",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "stage1",
+        "evolvesFrom": "可达鸭",
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2262",
+            "name": "水难救助",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "recover_discard",
+                "destination": "hand",
+                "max": 4,
+                "filters": ["pokemon"]
+              }
+            ]
+          },
+          {
+            "id": "D1331",
+            "name": "超级飞溅",
+            "cost": [3, 3, 11],
+            "damage": 120
+          }
+        ]
+      }
+    }
+  ]
+}

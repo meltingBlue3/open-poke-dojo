@@ -2,6 +2,7 @@ import { parameters } from "./parameters.js";
 import {
   board,
   hasRuleBox,
+  isSelfKnockoutAbility,
   other,
   pokemon,
   remainingPrizes,
@@ -43,6 +44,11 @@ const suppression: CardScript[] = [
       const d = pokemon(s, target);
       return hasRuleBox(d) && !d.ruleTags?.includes("future");
     },
+  },
+  {
+    id: "std.suppress-self-knockout",
+    benchSuppression: true,
+    onQuerySuppression: ({ s, slot }) => isSelfKnockoutAbility(slot, s.behaviors),
   },
   {
     id: "block_items_and_tools",

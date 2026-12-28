@@ -1,0 +1,140 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P082.18381",
+      "printId": 18381,
+      "setCode": "CBB5C",
+      "collectorNumber": "03 01/07",
+      "slotText": {
+        "F0018": "在自己的回合可以使用1次，如果使用了，则令这只宝可梦【昏厥】。选择自己弃牌区中最多3张基本能量，以任意方式附着于自己的【雷】宝可梦身上。"
+      }
+    },
+    {
+      "gameplayId": "P082.18381",
+      "printId": 18382,
+      "setCode": "CBB5C",
+      "collectorNumber": "03 02/07",
+      "slotText": {
+        "F0018": "在自己的回合可以使用1次，如果使用了，则令这只宝可梦【昏厥】。选择自己弃牌区中最多3张基本能量，以任意方式附着于自己的【雷】宝可梦身上。"
+      }
+    },
+    {
+      "gameplayId": "P082.18381",
+      "printId": 18383,
+      "setCode": "CBB5C",
+      "collectorNumber": "03 03/07",
+      "slotText": {
+        "F0018": "在自己的回合可以使用1次，如果使用了，则令这只宝可梦【昏厥】。选择自己弃牌区中最多3张基本能量，以任意方式附着于自己的【雷】宝可梦身上。"
+      }
+    },
+    {
+      "gameplayId": "P082.18381",
+      "printId": 18384,
+      "setCode": "CBB5C",
+      "collectorNumber": "03 04/07",
+      "slotText": {
+        "F0018": "在自己的回合可以使用1次，如果使用了，则令这只宝可梦【昏厥】。选择自己弃牌区中最多3张基本能量，以任意方式附着于自己的【雷】宝可梦身上。"
+      }
+    },
+    {
+      "gameplayId": "P082.18381",
+      "printId": 18385,
+      "setCode": "CBB5C",
+      "collectorNumber": "03 05/07",
+      "slotText": {
+        "F0018": "在自己的回合可以使用1次，如果使用了，则令这只宝可梦【昏厥】。选择自己弃牌区中最多3张基本能量，以任意方式附着于自己的【雷】宝可梦身上。"
+      }
+    },
+    {
+      "gameplayId": "P082.18381",
+      "printId": 18386,
+      "setCode": "CBB5C",
+      "collectorNumber": "03 06/07",
+      "slotText": {
+        "F0018": "在自己的回合可以使用1次，如果使用了，则令这只宝可梦【昏厥】。选择自己弃牌区中最多3张基本能量，以任意方式附着于自己的【雷】宝可梦身上。"
+      }
+    },
+    {
+      "gameplayId": "P082.18381",
+      "printId": 18387,
+      "setCode": "CBB5C",
+      "collectorNumber": "03 07/07",
+      "slotText": {
+        "F0018": "在自己的回合可以使用1次，如果使用了，则令这只宝可梦【昏厥】。选择自己弃牌区中最多3张基本能量，以任意方式附着于自己的【雷】宝可梦身上。"
+      }
+    },
+    {
+      "gameplayId": "P082.18381",
+      "printId": 18626,
+      "setCode": "CSV9C",
+      "collectorNumber": "056/208",
+      "slotText": {
+        "F0018": "在自己的回合可以使用1次，如果使用了，则令这只宝可梦【昏厥】。选择自己弃牌区中最多3张基本能量，以任意方式附着于自己的【雷】宝可梦身上。"
+      }
+    },
+    {
+      "gameplayId": "P082.18381",
+      "printId": 21877,
+      "setCode": "PROMOSVEVENT05",
+      "collectorNumber": "388/SV-P",
+      "slotText": {
+        "F0018": "在自己的回合可以使用1次，如果使用了，则令这只宝可梦【昏厥】。选择自己弃牌区中最多3张基本能量，以任意方式附着于自己的【雷】宝可梦身上。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P082.18381",
+        "definitionId": "P082.18381.v1",
+        "name": "三合一磁怪",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "stage1",
+        "evolvesFrom": "小磁怪",
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0018",
+            "name": "过量放电",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "attach_effect_energy",
+                  "zone": "discard",
+                  "min": 1,
+                  "max": 3,
+                  "target": "board",
+                  "hostAttribute": 4
+                },
+                {
+                  "kind": "behavior",
+                  "id": "knockout.source"
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D1822",
+            "name": "雷电球",
+            "cost": [4, 11],
+            "damage": 40
+          }
+        ]
+      }
+    }
+  ]
+}

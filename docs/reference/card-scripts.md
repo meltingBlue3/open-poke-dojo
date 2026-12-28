@@ -199,3 +199,14 @@ last_reviewed: 2026-12-28
 - [energy-attach-hand.ts](../../packages/rules/src/behaviors/energy-attach-hand.ts) 的 `std.attach-hand-water` 标为 `attach_energy`。先选择手牌中的基本水能量，再选择己方可附着宿主。恢复时重验所选卡，附着不占通常次数。
 - [action-gates.ts](../../packages/rules/src/behaviors/action-gates.ts) 的 `std.require-opening-turn` 检查己方个人回合数。具名限额、HP 上限、属性、公开与洗牌由定义负责。
 - [attack-restriction.ts](../../packages/rules/src/behaviors/attack-restriction.ts) 的 `std.fail-without-stadium` 只用于无附加效果的纯伤害招式。没有竞技场时在 D1 归零，保留宣言和回合消耗。适用边界见 [M7.15 账本](std-presets-m715.md)。
+
+## M7.17 零核心定点回补
+
+[准入账本](std-backfill-m717.md)记录本批 9 张新定义与 12 张存量标准资格补齐。本批利用 M7.16 定向原语新增 5 个可复用脚本 ID（注册总数 277）：
+
+- [combat-attack-ops.ts](../../packages/rules/src/behaviors/combat-attack-ops.ts)：
+  - `std.knockout-defender-recoil`：参数 `amount`（10～1000 的整十数）。先尝试直接昏厥对手战斗宝可梦，仅在直接昏厥成功落地后对自身结算真实招式反冲伤害。
+  - `std.optional-discard-stadium`：场上存在竞技场时提供 `optional_stadium_discard` 选择；弃置成功返回 `1`，配合 `preDamageCount` 结算增伤。
+  - `std.attack-bench-damage`：参数 `side`（`"self" | "opponent"`）与 `amount`（10～1000 的整十数）。在 A5 选择指定一方 1 只备战宝可梦并结算真实招式伤害（尊重太晶与备战防伤）。
+- [energy-return.ts](../../packages/rules/src/behaviors/energy-return.ts) 的 `std.optional-shuffle-source-energy`：参数 `amount`（1～60 个能量单位）。先提供可选确认，再按最小覆盖集逐卡选择己方战斗宝可梦的附着能量并原子洗回牌库。
+- [passives.ts](../../packages/rules/src/behaviors/passives.ts) 的 `std.suppress-self-knockout`：声明 `benchSuppression: true`，借助 `isSelfKnockoutAbility` 在场上（含备战区）消除双方全部令自身昏厥的特性。

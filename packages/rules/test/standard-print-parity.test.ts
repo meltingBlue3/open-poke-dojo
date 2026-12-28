@@ -31,6 +31,24 @@ test("high-frequency prints previously missed by max-print or format sync are pl
     13117, // 电气发生器 CSVE1C2 108/177
     21498, // 皮卡丘 PROMO21 001/M-P (J)
     21834, // 伤药 30thDC 028/040 (J)
+    15683, // 轰鸣月ex CSV6C 096/128
+    17444, // 厄诡椪 水井面具ex CSV8C 067/207
+    19207, // 厄诡椪 水井面具ex CSVNC 017/040
+    19994, // 可达鸭（湿气）CSV10C 043/222
+    22447, // 可达鸭（湿气）PROMOGIFT06 479/SV-P
+    19995, // 哥达鸭（湿气）CSV10C 044/222
+    23138, // 小霞的可达鸭（湿气）CBB7C 03 01/07
+    18381, // 三合一磁怪（过量放电）CBB5C 03 01/07
+    21877, // 三合一磁怪（过量放电）PROMOSVEVENT05 388/SV-P
+    13168, // 佛烈托斯ex CSV3C 005/130
+    15656, // 沙基拉斯 CSV6C 069/128
+    11418, // 哥达鸭 151C 055/151
+    12786, // 逆转能量 CSV2C 128/128
+    11938, // 朋友手册 CSV1C 111/127
+    20142, // 能量再利用 CSV10C 191/222
+    20898, // 超级球 CSVH5C 038/058
+    22451, // 道具拆除器 PROMOGIFT06 483/SV-P
+    16950, // 讲究腰带 CSVM1aC 020/033
   ]) {
     expect(playable.has(id), `Expected print ${id} in Standard`).toBe(true);
   }

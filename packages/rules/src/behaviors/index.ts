@@ -1,4 +1,5 @@
 import { boardEntryScripts } from "./board-entry-triggers.js";
+import { combatAttackOpsScripts } from "./combat-attack-ops.js";
 import { energyReturnScripts } from "./energy-return.js";
 import { declarationScripts, lockExecutedSlotNextTurn } from "./attack-restriction.js";
 import { twoHeadsBonusCount } from "./coin-damage.js";
@@ -70,6 +71,7 @@ export const historicalScripts = Object.freeze([
 const RULE_SCRIPTS: readonly CardScript[] = [
   ...historicalScripts,
   ...boardEntryScripts,
+  ...combatAttackOpsScripts,
   ...energyReturnScripts,
   ...declarationScripts,
   lockExecutedSlotNextTurn,

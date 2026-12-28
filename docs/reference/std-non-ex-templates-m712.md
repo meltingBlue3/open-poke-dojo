@@ -61,7 +61,7 @@ last_reviewed: 2026-12-28
 
 ## 暂缓 RFC
 
-以下保留本批当时的缺口记录。祭典套件、铁毒蛾、附能回手、单币延迟判定与防基础伤已在 [M7.14 旗舰回补账本](std-flagship-backfill-m714.md)登记准入。[M7.16](../explanation/battle-engine.md#m716) 已在合成对局中验证「湿气」所需的备战压制和自爆语义识别。
+以下保留本批当时的缺口记录。祭典套件、铁毒蛾、附能回手、单币延迟判定与防基础伤已在 [M7.14 旗舰回补账本](std-flagship-backfill-m714.md)登记准入；湿气家族（19994/19995/23138）、沙基拉斯（15656）与哥达鸭（11418）借助 [M7.16](../explanation/battle-engine.md#m716) 原语已于 [M7.17 定点回补账本](std-backfill-m717.md)正式准入。
 
 运行 `pnpm exec vitest run scripts/card-batch-standard.test.mjs -t "deferred real print"` 可执行 16 条正式来源拒绝回归。以下“缺口”只说明本批无法精确使用，不代表所有未准入牌都必须升级引擎。
 

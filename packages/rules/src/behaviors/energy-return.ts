@@ -1,4 +1,14 @@
-import { attachmentUnits, other, type CardScript } from "@open-poke-dojo/engine";
+import {
+  attachmentUnits,
+  other,
+  type CardInstanceId,
+  type CardScript,
+  type ResolutionFrame,
+  type ScriptParams,
+  type ScriptState,
+  type SeatId,
+} from "@open-poke-dojo/engine";
+import { integer, parameters } from "./parameters.js";
 
 // Two units require either a single multi-unit card or two one-unit cards.
 // Freeze the first choice until the whole payment is known.
@@ -72,9 +82,97 @@ const returnAll: CardScript = {
   },
 };
 
+function activeEnergyPool(s: ScriptState, seat: SeatId) {
+  const host = s.players[seat].active;
+  if (!host) return [];
+  return host.attachments.flatMap((a) => {
+    const units = attachmentUnits(s, host, a).length;
+    return units ? [{ card: a.card, units }] : [];
+  });
+}
+type EnergyPool = ReturnType<typeof activeEnergyPool>;
+const sumUnits = (pool: EnergyPool) => pool.reduce((n, item) => n + item.units, 0);
+function chosenCards(frame: Readonly<ResolutionFrame>): CardInstanceId[] {
+  const data = frame.stepState?.kind === "behavior" ? frame.stepState.data : undefined;
+  return Array.isArray(data?.cards) ? (data.cards as CardInstanceId[]) : [];
+}
+function reachableExact(pool: EnergyPool, cards: CardInstanceId[], required: number) {
+  const picked = pool.filter((a) => cards.includes(a.card));
+  const used = sumUnits(picked);
+  const rest = pool.filter((a) => !cards.includes(a.card));
+  for (const m of new Set(pool.map((a) => a.units))) {
+    if (picked.some((a) => a.units < m) || used >= required + m) continue;
+    let sums = new Set([used]);
+    for (const a of rest.filter((a) => a.units >= m)) {
+      const next = [...sums].map((n) => n + a.units).filter((n) => n < required + m);
+      sums = new Set([...sums, ...next]);
+    }
+    if ([...sums].some((n) => n >= required)) return true;
+  }
+  return false;
+}
+const optionalShuffleSourceEnergy: CardScript = {
+  id: "std.optional-shuffle-source-energy",
+  validateParams: parameters({ amount: integer(1, 60) }),
+  effectPrompt({ s, seat, frame, prompt }, p?: ScriptParams) {
+    const host = s.players[seat].active;
+    const required = Number(p?.amount);
+    const pool = activeEnergyPool(s, seat);
+    if (!host || sumUnits(pool) < required) return null;
+    if (frame.stepState?.kind !== "behavior")
+      return prompt.choose({ values: [0, 1], reason: "move_optional" });
+    const cards = chosenCards(frame);
+    const used = sumUnits(pool.filter((a) => cards.includes(a.card)));
+    if (used >= required) return null;
+    return prompt.selectAttachments({
+      seat,
+      host: host.id,
+      reason: "shuffle_energy",
+      filter: (a) =>
+        pool.some((x) => x.card === a.card) &&
+        !cards.includes(a.card) &&
+        reachableExact(pool, [...cards, a.card], required),
+    });
+  },
+  effectExecute({ s, seat, frame, ops, answer, result }, p?: ScriptParams) {
+    const host = s.players[seat].active;
+    const required = Number(p?.amount);
+    if (!host) return ops.flow.complete(result(0));
+    if (frame.stepState?.kind !== "behavior") {
+      if (answer?.kind === "option" && answer.option === 1)
+        return ops.flow.setStepState({ cards: [] });
+      return ops.flow.complete(result(0));
+    }
+    const pool = activeEnergyPool(s, seat);
+    const cards = [...chosenCards(frame), ...(answer?.kind === "attachments" ? answer.cards : [])];
+    const used = sumUnits(pool.filter((a) => cards.includes(a.card)));
+    if (used < required) return ops.flow.setStepState({ cards });
+    let count = 0;
+    for (const card of cards)
+      count += ops.board.detach({ seat, id: host.id }, card, "deck_shuffle");
+    ops.flow.complete(result(count));
+  },
+  effectValidateStepState(s, frame, data, p?: ScriptParams) {
+    const cards = data.cards;
+    const required = Number(p?.amount);
+    const pool = activeEnergyPool(s, frame.controller);
+    if (
+      Object.keys(data).length !== 1 ||
+      !Array.isArray(cards) ||
+      new Set(cards).size !== cards.length ||
+      sumUnits(pool) < required
+    )
+      return false;
+    if (!cards.every((c) => pool.some((a) => a.card === c))) return false;
+    const used = sumUnits(pool.filter((a) => cards.includes(a.card)));
+    return used < required && reachableExact(pool, cards as CardInstanceId[], required);
+  },
+};
+
 export const energyReturnScripts: readonly CardScript[] = [
   returnEnergy("std.return-one-energy", 1),
   returnEnergy("std.return-two-energy", 2),
   returnEnergy("std.return-rival-energy", 1, true),
   returnAll,
+  optionalShuffleSourceEnergy,
 ];
