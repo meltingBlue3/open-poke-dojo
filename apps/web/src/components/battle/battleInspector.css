@@ -1,0 +1,217 @@
+/* ============================================================================
+ * UI-03: Desktop Right Sidebar & Inspector Panel Layout Refactor
+ * Prevents attachment / evolution layer clipping at 1280x800 while keeping
+ * BattleLogSection + clickable log-card chips always visible and expandable.
+ * ============================================================================ */
+
+.battle-right-sidebar {
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  box-shadow: -4px 0 20px rgba(15, 25, 45, 0.05);
+}
+
+/* Top toolbar polish */
+.battle-right-sidebar .battle-tools {
+  padding: 6px 9px;
+  gap: 5px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.battle-right-sidebar .battle-tools button,
+.battle-right-sidebar .match-controls button {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface2);
+  color: var(--navy);
+  font-size: 11.5px;
+  font-weight: 800;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.battle-right-sidebar .battle-tools button:hover,
+.battle-right-sidebar .match-controls button:hover {
+  background: #eef4ff;
+  border-color: rgba(47, 128, 237, 0.4);
+  color: var(--blue);
+}
+
+.battle-right-sidebar .battle-tool-icon-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+
+.battle-right-sidebar .battle-tool-icon-btn.concede:hover {
+  background: #fff1f2;
+  border-color: var(--coral);
+  color: var(--coral-d);
+}
+
+.battle-right-sidebar .battle-timer-pill {
+  height: 28px;
+  padding: 0 6px;
+  background: var(--surface2);
+  border: 1px solid var(--line);
+}
+
+/* Compact Solo Mirror & Player Status header stack for generous inspector budget */
+.battle-right-sidebar .solo-mirror-bar {
+  padding: 5px 10px;
+  background: #f2f6fd;
+  border-bottom: 1px solid var(--line);
+}
+
+.battle-right-sidebar .solo-seat-tab {
+  padding: 3.5px 7px;
+  font-size: 11px;
+  border-radius: 7px;
+}
+
+.battle-right-sidebar .table-players {
+  padding: 6px 10px;
+  gap: 5px;
+  background: var(--surface);
+}
+
+.battle-right-sidebar .seat-info {
+  gap: 7px;
+  font-size: 12.5px;
+}
+
+.battle-right-sidebar .seat-info small {
+  font-size: 10.5px;
+  line-height: 1.25;
+}
+
+/* Inspector scroll container: remove sticky bottom gradient mask that obscured thumbnails */
+.battle-right-sidebar .table-inspect {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 10px 12px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(99, 112, 140, 0.28) transparent;
+}
+
+.battle-right-sidebar .table-inspect::after {
+  display: none;
+}
+
+.battle-right-sidebar .inspector-stack {
+  gap: 7px;
+}
+
+.battle-right-sidebar .inspector-stat-bar {
+  padding: 5px 9px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.battle-right-sidebar .inspector-attachments {
+  gap: 7px;
+  padding-top: 7px;
+}
+
+.battle-right-sidebar .inspector-att-group {
+  gap: 4px;
+}
+
+.battle-right-sidebar .inspector-att-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--ink2);
+}
+
+.battle-right-sidebar .inspector-thumb-row,
+.battle-right-sidebar .inspector-evo-chain {
+  gap: 5px;
+}
+
+.battle-right-sidebar .inspector-thumb-card {
+  padding: 3px;
+  border-radius: 8px;
+  gap: 2px;
+  transition:
+    border-color 0.14s ease,
+    transform 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.battle-right-sidebar .inspector-thumb-card:hover {
+  transform: translateY(-1px);
+  background: #eef4ff;
+}
+
+.battle-right-sidebar .inspector-thumb-card span {
+  font-size: 9.5px;
+  line-height: 1.2;
+}
+
+/* Compact docked battle log with one-click expand toggle */
+.battle-right-sidebar .table-log {
+  height: 134px;
+  min-height: 134px;
+  flex: 0 0 134px;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+  background: #fafcff;
+  padding: 0 12px 8px;
+  font-size: 11.5px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(99, 112, 140, 0.28) transparent;
+  transition:
+    flex-basis 0.18s ease,
+    height 0.18s ease,
+    min-height 0.18s ease;
+}
+
+.battle-right-sidebar .table-log.expanded {
+  height: 272px;
+  min-height: 272px;
+  flex-basis: 272px;
+}
+
+.battle-right-sidebar .table-log .battle-log-filter {
+  position: sticky;
+  top: 0;
+  background: #fafcff;
+  padding: 7px 0 6px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+  gap: 4px;
+}
+
+.battle-right-sidebar .table-log p {
+  padding: 3px 0;
+  line-height: 1.4;
+}
+
+.battle-log-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0 !important;
+  border-radius: 6px !important;
+  border: 1px solid var(--line) !important;
+  background: var(--surface) !important;
+  color: var(--ink2) !important;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.battle-log-expand-btn:hover {
+  border-color: var(--blue) !important;
+  color: var(--blue) !important;
+  background: #eef4ff !important;
+}

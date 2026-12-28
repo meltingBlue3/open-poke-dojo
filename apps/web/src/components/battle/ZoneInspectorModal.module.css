@@ -1,23 +1,241 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: rgba(15, 25, 45, 0.66);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.dialog {
+  width: min(94vw, 660px);
+  max-height: 82dvh;
+  background: var(--surface);
+  color: var(--navy);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 16px 18px 18px;
+  box-shadow: 0 22px 52px rgba(10, 18, 36, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.dialogCompact1 {
+  width: min(92vw, 356px);
+}
+
+.dialogCompact2 {
+  width: min(92vw, 410px);
+}
+
+.dialogCompact3 {
+  width: min(94vw, 500px);
+}
+
+.dialogCompact4 {
+  width: min(94vw, 580px);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.headerMain {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.3;
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}
+
+.totalBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5px 8px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.summaryRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.catBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface2);
+  border: 1px solid var(--line);
+  color: var(--ink2);
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.catDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.catDotPokemon {
+  background: var(--cat-pokemon);
+}
+
+.catDotTrainer {
+  background: var(--cat-trainer);
+}
+
+.catDotEnergy {
+  background: var(--cat-energy);
+}
+
+.closeBtn {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface2);
+  color: var(--ink2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.closeBtn:hover {
+  background: #eef4ff;
+  border-color: var(--blue);
+  color: var(--navy);
+}
+
+.well {
+  background: var(--surface2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px 12px;
+  text-align: center;
+  color: var(--ink2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.emptyIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.grid {
+  display: grid;
+  gap: 10px;
+  justify-content: center;
+}
+
+.cols1 {
+  grid-template-columns: minmax(126px, 168px);
+}
+
+.cols2 {
+  grid-template-columns: repeat(2, minmax(0, 152px));
+}
+
+.cols3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cols4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.cols5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .card {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   min-width: 0;
-  gap: 4px;
+  gap: 6px;
 }
 
 .recover {
-  border: 1px solid var(--ink2);
-  border-radius: 8px;
-  padding: 6px 2px;
-  color: var(--ink);
-  background: var(--surface);
+  border: 1px solid var(--yellow-d);
+  border-radius: 9px;
+  padding: 6px 8px;
+  color: var(--navy);
+  background: var(--yellow);
   cursor: pointer;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 900;
+  box-shadow: 0 2px 6px rgba(217, 162, 26, 0.24);
+  transition:
+    filter 0.14s ease,
+    transform 0.14s ease;
 }
 
 .recover:hover,
 .recover:focus-visible {
-  background: var(--surface2);
+  filter: brightness(1.04);
+  transform: translateY(-1px);
 }

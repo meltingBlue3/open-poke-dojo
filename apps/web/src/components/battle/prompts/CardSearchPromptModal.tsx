@@ -5,6 +5,7 @@ import { CardFace, UiIcon, type CardPresentation } from "@open-poke-dojo/ui";
 import type { BattleCatalog } from "../../../utils/battleHud";
 import type { BattlePlayerView } from "../battleTypes";
 import { selectionLabels } from "./promptShared";
+import { HandDiscardTray } from "./HandDiscardTray";
 
 export interface CardSearchCandidate {
   searchRef: string;
@@ -44,61 +45,6 @@ function selectionHint(p: PlayerPrompt, selected: string[]) {
         `${bucket === "pokemon" ? "宝可梦" : bucket === "basic_energy" ? "基本能量" : "训练家"}最多 ${n} 张`,
     ).join("，");
   return "确认后将自动结算";
-}
-
-function handTrayLabels(filterDesc: string | undefined) {
-  switch (filterDesc) {
-    case "lost_cost":
-      return {
-        title: "放逐手牌",
-        confirm: "确认放逐",
-        hint: "所选手牌将放入放逐区",
-      };
-    case "item_cost":
-      return {
-        title: "弃置物品（费用）",
-        confirm: "确认弃置",
-        hint: "所选物品将放入弃牌堆",
-      };
-    case "fire_energy_cost":
-      return { title: "弃置火能量", confirm: "确认弃置", hint: "从手牌中选择 1 张火能量" };
-    case "energy_cost":
-      return {
-        title: "弃置能量",
-        confirm: "确认弃置",
-        hint: "所选能量将放入弃牌堆",
-      };
-    case "discard_cost":
-      return {
-        title: "弃置手牌（费用）",
-        confirm: "确认弃置",
-        hint: "所选手牌将作为费用放入弃牌堆",
-      };
-    case "discard_hand_cards":
-      return {
-        title: "弃置手牌",
-        confirm: "确认弃置",
-        hint: "所选手牌将放入弃牌堆",
-      };
-    case "return_pokemon_cost":
-      return {
-        title: "选择要放回牌库的宝可梦",
-        confirm: "放回牌库",
-        hint: "展示所选宝可梦，然后放回牌库",
-      };
-    case "swap_hand_deck_top":
-      return {
-        title: "与牌库顶互换",
-        confirm: "确认互换",
-        hint: "将所选手牌放回牌库顶，并抽原牌库顶 1 张",
-      };
-    default:
-      return {
-        title: "请选择手牌",
-        confirm: "确认选择",
-        hint: "",
-      };
-  }
 }
 
 export interface CardSearchPromptModalProps {
@@ -143,81 +89,22 @@ export function CardSearchPromptModal({
   const validCount = fitsCardSelection(prompt, selectedStrings);
 
   if (prompt.zone === "hand" && !prompt.candidates) {
-    const hand = selfPlayer.hand ?? [];
-    const legalSet = new Set(prompt.options.map(String));
-    const tray = handTrayLabels(prompt.filterDesc);
-    const fullTitle = sourceName ? `${sourceName} · ${tray.title}` : tray.title;
     return (
-      <div
-        ref={dialogRef}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="false"
-        aria-label={fullTitle}
-        data-testid="hand-discard-tray"
-        className="prompt-hand-tray"
-      >
-        <div className={`prompt-hand-tray-hd ${isMobile ? "mobile" : ""}`.trim()}>
-          <div className="prompt-hand-tray-title">
-            <span>
-              {fullTitle}（已选 {selectedStrings.length} / {maxAllowed}）
-            </span>
-            {tray.hint && <span className="prompt-hand-tray-hint">{tray.hint}</span>}
-          </div>
-          <div className="prompt-hd-actions">
-            {peekButton}
-            <button
-              type="button"
-              data-testid="hand-tray-confirm-btn"
-              disabled={!validCount}
-              onClick={() => onSubmitDecision({ kind: "select_cards", cards: selectedStrings })}
-              className="prompt-primary-btn compact"
-            >
-              {tray.confirm}
-            </button>
-          </div>
-        </div>
-        <div className={`prompt-hand-tray-scroll ${isMobile ? "mobile" : ""}`.trim()}>
-          <div className={`prompt-hand-tray-list ${isMobile ? "mobile" : ""}`.trim()}>
-            {hand.map((item) => {
-              const card = catalog[item.print];
-              if (!card) return null;
-              const legal = legalSet.has(item.ref);
-              const picked = selectedStrings.includes(item.ref);
-              return (
-                <div
-                  key={item.ref}
-                  className={`prompt-hand-tray-item ${isMobile ? "mobile" : ""}`.trim()}
-                >
-                  <CardFace
-                    card={card}
-                    width="100%"
-                    density="compact"
-                    selected={picked}
-                    dimmed={!legal}
-                    onClick={legal ? () => onToggleRef(item.ref) : () => onZoomCard?.(card)}
-                  />
-                  {legal && (
-                    <button
-                      type="button"
-                      className="pzoom"
-                      aria-label={`放大查看 ${card.name}`}
-                      data-testid={`search-zoom-${item.ref}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onZoomCard?.(card);
-                      }}
-                    >
-                      <UiIcon name="search" size={12} strokeWidth={2.4} />
-                    </button>
-                  )}
-                  {picked && <span className="prompt-picked-badge">已选</span>}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
+      <HandDiscardTray
+        prompt={prompt}
+        sourceName={sourceName}
+        selfPlayer={selfPlayer}
+        catalog={catalog}
+        isMobile={isMobile}
+        dialogRef={dialogRef}
+        selectedStrings={selectedStrings}
+        maxAllowed={maxAllowed}
+        validCount={validCount}
+        peekButton={peekButton}
+        onToggleRef={onToggleRef}
+        onZoomCard={onZoomCard}
+        onSubmitDecision={onSubmitDecision}
+      />
     );
   }
 

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { UiIcon, type CardPresentation } from "@open-poke-dojo/ui";
 import type { BattleLogEntry } from "../../../services/matchView";
 import type { BattleCatalog } from "../../../utils/battleHud";
@@ -35,6 +35,7 @@ export function BattleRightSidebar({
   onCollapseSidebar?: (() => void) | undefined;
   onZoomCard: (card: CardPresentation) => void;
 }) {
+  const [logExpanded, setLogExpanded] = useState(false);
   return (
     <aside
       data-testid="battle-right-sidebar"
@@ -72,11 +73,13 @@ export function BattleRightSidebar({
       {playersEl}
       {quotaStrip}
       <section className="table-inspect">{inspectorEl}</section>
-      <section className="table-log">
+      <section className={`table-log ${logExpanded ? "expanded" : ""}`.trim()}>
         <BattleLogSection
           logs={logs}
           filter={logFilter}
           catalog={catalog}
+          expanded={logExpanded}
+          onToggleExpand={() => setLogExpanded((prev) => !prev)}
           onChangeFilter={onChangeLogFilter}
           onZoomCard={onZoomCard}
         />

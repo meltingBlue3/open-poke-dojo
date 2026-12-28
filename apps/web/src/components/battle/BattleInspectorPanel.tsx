@@ -1,7 +1,6 @@
 import type { Action, SeatId } from "@open-poke-dojo/engine";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { CardFace, EnergyIcon, UiIcon, type CardPresentation } from "@open-poke-dojo/ui";
-import type { BattleLogEntry } from "../../services/matchView";
 import {
   buildHudFromProjectedEntity,
   type BattleCatalog,
@@ -14,6 +13,133 @@ import {
   type BattlePlayerView,
   type SelectedSubject,
 } from "./battleTypes";
+
+export { BattleLogSection } from "./BattleLogSection";
+
+function EntityAttachmentsList({
+  entity,
+  catalog,
+  toolsSuppressed,
+  onZoomCard,
+}: {
+  entity: ProjectedEntityShape;
+  catalog: BattleCatalog;
+  toolsSuppressed: boolean;
+  onZoomCard: (card: CardPresentation) => void;
+}) {
+  const tools: { idx: number; printId: number; card: CardPresentation }[] = [];
+  const energies: { idx: number; printId: number; card: CardPresentation; units: number }[] = [];
+
+  entity.attachments.forEach((printId, idx) => {
+    const card = catalog[printId];
+    if (!card) return;
+    const role = entity.roles[idx];
+    if (role === "pokemon_tool") {
+      tools.push({ idx, printId, card });
+    } else {
+      const units = entity.attachmentEnergyUnits?.[idx] ?? 1;
+      energies.push({ idx, printId, card, units });
+    }
+  });
+
+  const forms = entity.forms
+    .flatMap((layer, layerIdx) =>
+      layer.map((printId, cardIdx) => ({
+        key: `${layerIdx}-${cardIdx}-${printId}`,
+        printId,
+        card: catalog[printId],
+        isTop: layerIdx === entity.forms.length - 1,
+      })),
+    )
+    .filter((x): x is typeof x & { card: CardPresentation } => Boolean(x.card));
+
+  if (tools.length === 0 && energies.length === 0 && entity.forms.length <= 1) return null;
+
+  return (
+    <div className="inspector-attachments" data-testid="inspector-attachments">
+      {tools.length > 0 && (
+        <div className="inspector-att-group">
+          <div className="inspector-att-label">
+            <span>宝可梦道具 ({tools.length})</span>
+            {toolsSuppressed && <em className="att-suppressed-tag">已被竞技场失效</em>}
+          </div>
+          <div className="inspector-thumb-row">
+            {tools.map(({ idx, card }) => (
+              <button
+                key={`tool-${idx}`}
+                type="button"
+                className="inspector-thumb-card"
+                data-testid={`inspector-tool-${card.printId}`}
+                onClick={() => onZoomCard(card)}
+              >
+                <CardFace card={card} width={48} density="micro" dimmed={toolsSuppressed} />
+                <span>{card.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {energies.length > 0 && (
+        <div className="inspector-att-group">
+          <div className="inspector-att-label">
+            <span>
+              已附着能量（{energies.length} 张 · 共提供 {entity.energyUnits.length} 能量）
+            </span>
+          </div>
+          <div className="inspector-thumb-row">
+            {energies.map(({ idx, card, units }) => (
+              <button
+                key={`energy-${idx}`}
+                type="button"
+                className="inspector-thumb-card"
+                data-testid={`inspector-energy-${card.printId}`}
+                title={`${card.name}（1 张 · 提供 ${units} 能量）`}
+                onClick={() => onZoomCard(card)}
+              >
+                <div className="inspector-thumb-wrap">
+                  <CardFace card={card} width={48} density="micro" />
+                  <span
+                    className="inspector-unit-pill"
+                    data-testid={`inspector-energy-units-${card.printId}`}
+                  >
+                    {units}能
+                  </span>
+                </div>
+                <span>{card.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {entity.forms.length > 1 && (
+        <div className="inspector-att-group">
+          <div className="inspector-att-label">
+            <UiIcon name="layers" size={12} />
+            <span>进化层（{entity.forms.length} 层）</span>
+          </div>
+          <div className="inspector-evo-chain">
+            {forms.map((item, i) => (
+              <div key={item.key} className="inspector-evo-step">
+                {i > 0 && <UiIcon name="chevron-right" size={12} color="var(--ink3)" />}
+                <button
+                  type="button"
+                  className={`inspector-thumb-card compact ${item.isTop ? "top" : ""}`}
+                  data-testid={`inspector-form-${item.printId}`}
+                  onClick={() => onZoomCard(item.card)}
+                >
+                  <CardFace card={item.card} width={42} density="micro" />
+                  <span>{item.card.name}</span>
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export interface BattleInspectorPanelProps {
   isMobile: boolean;
@@ -56,122 +182,6 @@ export function BattleInspectorPanel({
 }: BattleInspectorPanelProps) {
   const toolsSuppressed = Boolean(view.stadium?.toolsSuppressed);
 
-  const renderEntityAttachments = (entity: ProjectedEntityShape) => {
-    const tools: { idx: number; printId: number; card: CardPresentation }[] = [];
-    const energies: { idx: number; printId: number; card: CardPresentation; units: number }[] = [];
-
-    entity.attachments.forEach((printId, idx) => {
-      const card = catalog[printId];
-      if (!card) return;
-      const role = entity.roles[idx];
-      if (role === "pokemon_tool") {
-        tools.push({ idx, printId, card });
-      } else {
-        const units = entity.attachmentEnergyUnits?.[idx] ?? 1;
-        energies.push({ idx, printId, card, units });
-      }
-    });
-
-    const forms = entity.forms
-      .flatMap((layer, layerIdx) =>
-        layer.map((printId, cardIdx) => ({
-          key: `${layerIdx}-${cardIdx}-${printId}`,
-          printId,
-          card: catalog[printId],
-          isTop: layerIdx === entity.forms.length - 1,
-        })),
-      )
-      .filter((x): x is typeof x & { card: CardPresentation } => Boolean(x.card));
-
-    const hasAnything = tools.length > 0 || energies.length > 0 || entity.forms.length > 1;
-    if (!hasAnything) return null;
-
-    return (
-      <div className="inspector-attachments" data-testid="inspector-attachments">
-        {tools.length > 0 && (
-          <div className="inspector-att-group">
-            <div className="inspector-att-label">
-              <span>宝可梦道具 ({tools.length})</span>
-              {toolsSuppressed && <em className="att-suppressed-tag">已被竞技场失效</em>}
-            </div>
-            <div className="inspector-thumb-row">
-              {tools.map(({ idx, card }) => (
-                <button
-                  key={`tool-${idx}`}
-                  type="button"
-                  className="inspector-thumb-card"
-                  data-testid={`inspector-tool-${card.printId}`}
-                  onClick={() => onZoomCard(card)}
-                >
-                  <CardFace card={card} width={48} density="micro" dimmed={toolsSuppressed} />
-                  <span>{card.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {energies.length > 0 && (
-          <div className="inspector-att-group">
-            <div className="inspector-att-label">
-              <span>
-                已附着能量（{energies.length} 张 · 共提供 {entity.energyUnits.length} 能量）
-              </span>
-            </div>
-            <div className="inspector-thumb-row">
-              {energies.map(({ idx, card, units }) => (
-                <button
-                  key={`energy-${idx}`}
-                  type="button"
-                  className="inspector-thumb-card"
-                  data-testid={`inspector-energy-${card.printId}`}
-                  title={`${card.name}（1 张 · 提供 ${units} 能量）`}
-                  onClick={() => onZoomCard(card)}
-                >
-                  <div className="inspector-thumb-wrap">
-                    <CardFace card={card} width={48} density="micro" />
-                    <span
-                      className="inspector-unit-pill"
-                      data-testid={`inspector-energy-units-${card.printId}`}
-                    >
-                      {units}能
-                    </span>
-                  </div>
-                  <span>{card.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {entity.forms.length > 1 && (
-          <div className="inspector-att-group">
-            <div className="inspector-att-label">
-              <UiIcon name="layers" size={12} />
-              <span>进化层（{entity.forms.length} 层）</span>
-            </div>
-            <div className="inspector-evo-chain">
-              {forms.map((item, i) => (
-                <div key={item.key} className="inspector-evo-step">
-                  {i > 0 && <UiIcon name="chevron-right" size={12} color="var(--ink3)" />}
-                  <button
-                    type="button"
-                    className={`inspector-thumb-card compact ${item.isTop ? "top" : ""}`}
-                    data-testid={`inspector-form-${item.printId}`}
-                    onClick={() => onZoomCard(item.card)}
-                  >
-                    <CardFace card={item.card} width={42} density="micro" />
-                    <span>{item.card.name}</span>
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  };
-
   const renderFieldInspector = (
     card: CardPresentation,
     entity: ProjectedEntityShape | null,
@@ -183,16 +193,15 @@ export function BattleInspectorPanel({
       : null;
     const ownerLabel = owner === "self" ? "我方" : "对手";
     const slotLabel = slot === 0 ? "战斗场" : `备战 ${slot}`;
+    const hasDetails = Boolean(
+      entity && (entity.attachments.length > 0 || entity.forms.length > 1),
+    );
+    const heroWidth = isMobile ? 148 : hasDetails ? 172 : 196;
 
     return (
       <div className="inspector-stack" data-testid="field-inspector">
         <div className="inspector-card-wrap">
-          <CardFace
-            card={card}
-            width={isMobile ? 148 : 196}
-            density="full"
-            onClick={() => onZoomCard(card)}
-          />
+          <CardFace card={card} width={heroWidth} density="full" onClick={() => onZoomCard(card)} />
         </div>
 
         {hud && entity && (
@@ -232,7 +241,14 @@ export function BattleInspectorPanel({
           </div>
         )}
 
-        {entity && renderEntityAttachments(entity)}
+        {entity && (
+          <EntityAttachmentsList
+            entity={entity}
+            catalog={catalog}
+            toolsSuppressed={toolsSuppressed}
+            onZoomCard={onZoomCard}
+          />
+        )}
       </div>
     );
   };
@@ -419,74 +435,5 @@ export function BattleInspectorPanel({
         </div>
       )}
     </div>
-  );
-}
-
-export function BattleLogSection({
-  logs,
-  filter,
-  catalog,
-  onChangeFilter,
-  onZoomCard,
-}: {
-  logs: readonly BattleLogEntry[];
-  filter: string;
-  catalog?: BattleCatalog;
-  onChangeFilter: (next: string) => void;
-  onZoomCard?: (card: CardPresentation) => void;
-}) {
-  return (
-    <>
-      <div className="battle-log-filter">
-        <b>日志</b>
-        {["全部", "招式", "用牌"].map((item) => (
-          <button
-            key={item}
-            type="button"
-            aria-pressed={filter === item}
-            onClick={() => onChangeFilter(item)}
-          >
-            {item}
-          </button>
-        ))}
-      </div>
-      {[...logs]
-        .reverse()
-        .filter(
-          (log) =>
-            filter === "全部" ||
-            (filter === "招式"
-              ? /宣告攻击|借用 |点伤害|伤害指示物/
-              : /使用 |弃置 |展示 |放逐至|收回|交替场上|投掷硬币|互换/
-            ).test(log.text),
-        )
-        .map((log) => (
-          <p key={log.id}>
-            <b>第 {log.turn} 回合</b>{" "}
-            {log.segments && log.segments.length > 0
-              ? log.segments.map((seg, idx) => {
-                  if (seg.kind === "text") {
-                    return <span key={`${log.id}-s-${idx}`}>{seg.text}</span>;
-                  }
-                  const card = catalog?.[seg.printId];
-                  if (!card || !onZoomCard) {
-                    return <span key={`${log.id}-s-${idx}`}>{seg.name}</span>;
-                  }
-                  return (
-                    <button
-                      key={`${log.id}-s-${idx}`}
-                      type="button"
-                      className="log-card"
-                      data-testid={`log-card-chip-${seg.printId}`}
-                      onClick={() => onZoomCard(card)}
-                    >
-                      {seg.name}
-                    </button>
-                  );
-                })
-              : log.text}
-          </p>
-        ))}
-    </>
   );
 }
