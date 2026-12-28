@@ -210,3 +210,13 @@ last_reviewed: 2026-12-28
   - `std.attack-bench-damage`：参数 `side`（`"self" | "opponent"`）与 `amount`（10～1000 的整十数）。在 A5 选择指定一方 1 只备战宝可梦并结算真实招式伤害（尊重太晶与备战防伤）。
 - [energy-return.ts](../../packages/rules/src/behaviors/energy-return.ts) 的 `std.optional-shuffle-source-energy`：参数 `amount`（1～60 个能量单位）。先提供可选确认，再按最小覆盖集逐卡选择己方战斗宝可梦的附着能量并原子洗回牌库。
 - [passives.ts](../../packages/rules/src/behaviors/passives.ts) 的 `std.suppress-self-knockout`：声明 `benchSuppression: true`，借助 `isSelfKnockoutAbility` 在场上（含备战区）消除双方全部令自身昏厥的特性。
+
+## M7.18b
+
+[二期 ex 准入账本](std-ex-m718b.md)列出实卡与前身。本批 [L5 脚本](../../packages/rules/src/behaviors/m718b-ex.ts)涵盖：
+
+- 双向压制后查询有效特性的防伤、太晶攻击者的伤害与效果防护，以及受对手招式伤害昏厥时按具名同伴减奖；
+- 按有效雷供能免撤退、攻击者中毒时增伤、对手至多四奖赏时启用弃牌区斗能自附；
+- 具名训练家手牌附能（单目标或同一备战多张），及先固定不同备战宿主、再私下分配牌库火能量的附能。
+
+其他招式直接组合现有 DSL 与既有脚本，不扩大引擎封闭标签或 EffectNode。

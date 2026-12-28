@@ -1,0 +1,125 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1369",
+      "slotText": {
+        "E0606": "在下一个自己的回合，这只宝可梦无法使用招式。",
+        "F0203": "如果对手的剩余奖赏卡张数在4张及以下的话，则在自己的回合可以使用1次。选择自己弃牌区中的1张「基本【斗】能量」，附着于这只宝可梦身上。"
+      },
+      "printId": 15670,
+      "setCode": "CSV6C",
+      "collectorNumber": "083/128",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1369",
+      "slotText": {
+        "E0606": "在下一个自己的回合，这只宝可梦无法使用招式。",
+        "F0203": "如果对手的剩余奖赏卡张数在4张及以下的话，则在自己的回合可以使用1次。选择自己弃牌区中的1张「基本【斗】能量」，附着于这只宝可梦身上。"
+      },
+      "printId": 15730,
+      "setCode": "CSV6C",
+      "collectorNumber": "143/128",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1369",
+      "slotText": {
+        "E0606": "在下一个自己的回合，这只宝可梦无法使用招式。",
+        "F0203": "如果对手的剩余奖赏卡张数在4张及以下的话，则在自己的回合可以使用1次。选择自己弃牌区中的1张「基本【斗】能量」，附着于这只宝可梦身上。"
+      },
+      "printId": 15741,
+      "setCode": "CSV6C",
+      "collectorNumber": "154/128",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1369",
+      "slotText": {
+        "E0606": "在下一个自己的回合，这只宝可梦无法使用招式。",
+        "F0203": "如果对手的剩余奖赏卡张数在4张及以下的话，则在自己的回合可以使用1次。选择自己弃牌区中的1张「基本【斗】能量」，附着于这只宝可梦身上。"
+      },
+      "printId": 19436,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "099/208",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1369",
+      "slotText": {
+        "E0606": "在下一个自己的回合，这只宝可梦无法使用招式。",
+        "F0203": "如果对手的剩余奖赏卡张数在4张及以下的话，则在自己的回合可以使用1次。选择自己弃牌区中的1张「基本【斗】能量」，附着于这只宝可梦身上。"
+      },
+      "printId": 19574,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "237/208",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1369",
+        "definitionId": "Y1369.v1",
+        "name": "沙铁皮ex",
+        "category": "pokemon",
+        "hp": 220,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 1,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": ["ex", "ancient"],
+        "prizes": 2,
+        "abilities": [
+          {
+            "id": "F0203",
+            "name": "磁力吸收",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "behavior",
+                  "id": "std.magnetic-absorption"
+                },
+                {
+                  "kind": "attach_effect_energy",
+                  "zone": "discard",
+                  "attribute": 6,
+                  "target": "source",
+                  "min": 1,
+                  "max": 1
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0606",
+            "name": "大地尖钉",
+            "cost": [6, 6, 11],
+            "damage": 200,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
