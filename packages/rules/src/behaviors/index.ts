@@ -1,3 +1,4 @@
+import { m719bScripts } from "./m719b-ex.js";
 import { m718bScripts } from "./m718b-ex.js";
 import { m718aTrainerScripts } from "./m718a-trainers.js";
 import { boardEntryScripts } from "./board-entry-triggers.js";
@@ -72,6 +73,7 @@ export const historicalScripts = Object.freeze([
 ]);
 const RULE_SCRIPTS: readonly CardScript[] = [
   ...historicalScripts,
+  ...m719bScripts,
   ...m718bScripts,
   ...m718aTrainerScripts,
   ...boardEntryScripts,

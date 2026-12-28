@@ -300,3 +300,7 @@ flowchart TB
 - [触发边界](../../packages/rules/test/m718-ko-energy-boundaries.test.ts)区分招式伤害与直接昏厥、指示物、反冲、中毒和灼伤；覆盖先行生还、多目标、特性压制、响应来源各自的效果防护与按属性回手时的基本／特殊能量区别。道具压制另在继承对局中有正反对照。
 - [DSL 合成矩阵](../../packages/test-utils/test/dsl-m718-cases.ts)把 A5 序列、K2 可选继承、取奖与补位串起来。无能量 / 有能量分别穷举 6 / 12 条到下一行动点或对局结束的合法分支；参数未通过校验或缺执行器时拒绝准入。每个合法等待点分叉比较在线运行与恢复后继续，并在四视角检查手牌、牌库和题面边界。
 - [离场实测](../../packages/rules/test/m718-leave-play-audit.test.ts)区分整组回手、单组洗回、单独卸能和两组顺序洗回；后者产生两次洗牌，不可替代“多组一起只洗一次”。[分桶回归](../../scripts/card-batch-pipeline.test.mjs)区分真正的同槽昏厥继承与跨招式、特性或 ex 规则盒拼接误报。证据及统计口径见[缺口账本](../reference/std-gap-audit-m718.md)，不据此自动启用任何卡。
+
+## M7.19b
+
+[ex 三期账本](../reference/std-ex-m719b.md)列出全部印刷、前身、同号异玩法与暂缓反例。[附能与攻击场景](../../packages/rules/test/m719b-ex-basic.test.ts)和[目标、场地与昏厥场景](../../packages/rules/test/m719b-ex.test.ts)用正式分片及真实行动，逐步走 I01–I32、冷恢复、整局重放和四观察者投影。覆盖具名攻击锁、备战太晶、对手奖赏计数、实物道具弃置、双侧私有重排、实名进化前身、0／12 自放指示物与同时昏厥、动态 HP 与特性压制、受保护目标，以及成败联动。执行[标准印刷一致性](../../packages/rules/test/standard-print-parity.test.ts)；另按原始七列、全批摘要和历史作者锁核对所有新增印刷。

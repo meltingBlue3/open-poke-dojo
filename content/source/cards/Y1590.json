@@ -1,0 +1,93 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1590",
+      "printId": 20078,
+      "setCode": "CSV10C",
+      "collectorNumber": "127/222",
+      "slotText": {
+        "E1032": "令对手的战斗宝可梦陷入【中毒】状态。因这个【中毒】而放置的伤害指示物数量变为8个。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1590",
+      "printId": 20194,
+      "setCode": "CSV10C",
+      "collectorNumber": "243/222",
+      "slotText": {
+        "E1032": "令对手的战斗宝可梦陷入【中毒】状态。因这个【中毒】而放置的伤害指示物数量变为8个。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1590",
+      "printId": 20221,
+      "setCode": "CSV10C",
+      "collectorNumber": "270/222",
+      "slotText": {
+        "E1032": "令对手的战斗宝可梦陷入【中毒】状态。因这个【中毒】而放置的伤害指示物数量变为8个。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1590",
+      "printId": 22385,
+      "setCode": "PROMOSVEVENT06",
+      "collectorNumber": "467/SV-P",
+      "slotText": {
+        "E1032": "令对手的战斗宝可梦陷入【中毒】状态。因这个【中毒】而放置的伤害指示物数量变为8个。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1590",
+        "definitionId": "Y1590.v1",
+        "name": "火箭队的尼多王ex",
+        "category": "pokemon",
+        "hp": 330,
+        "attribute": 7,
+        "retreat": 3,
+        "stage": "stage2",
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1032",
+            "name": "恶劣角击",
+            "cost": [7, 7, 11],
+            "damage": 100,
+            "a5Effect": [
+              {
+                "kind": "condition",
+                "side": "opponent",
+                "spec": {
+                  "kind": "poison",
+                  "counters": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "D1937",
+            "name": "王者冲击",
+            "cost": [7, 7, 7, 11],
+            "damage": 240
+          }
+        ],
+        "evolvesFrom": "火箭队的尼多力诺",
+        "skipFrom": "火箭队的尼多朗"
+      }
+    }
+  ]
+}
