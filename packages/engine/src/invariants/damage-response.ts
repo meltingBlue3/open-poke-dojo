@@ -15,14 +15,10 @@ import { validMovementReaction, validReactionChild } from "./obligations.js";
 import type { PlayerPrompt } from "../state/model.js";
 
 export function validFrameController(s: Position, frame: ResolutionFrame) {
-  return (
-    frame.controller ===
-    (s.stack[0]?.reaction
-      ? s.stack[0].controller
-      : s.window === "A6" || s.window === "K"
-        ? other(s.current)
-        : s.current)
-  );
+  const root = s.stack[0];
+  if (root?.reaction) return frame.controller === root.controller;
+  const reply = s.window === "A6" || s.window === "K";
+  return frame.controller === (reply ? other(s.current) : s.current);
 }
 function validResponseSource(s: MatchState, response: DamageResponse | undefined) {
   if (!response) return false;
@@ -136,11 +132,11 @@ function validFrameReturn(s: Position, f: ResolutionFrame, i: number) {
         (s.stack[0]?.reaction ? validReactionChild(s, f, i) : validResponseChild(s, f, i))
       );
     if (f.reaction) return validMovementReaction(s, f);
+    if (f.iterationTarget || f.remainingIterationTargets) return false;
     const plan = attachmentResponses(s);
     return (
       !!plan &&
       f.returnTarget === plan.to &&
-      !f.iterationTarget &&
       canonical(f.sourceCards) === canonical(plan.cards) &&
       canonical(f.nodes) === canonical(plan.nodes)
     );
@@ -155,8 +151,13 @@ function validResponseChild(s: Position, f: ResolutionFrame, i: number) {
   const parent = s.stack[i - 1]!,
     n = parent.nodes[parent.stepIndex];
   if (n?.kind === "sequence")
-    return f.iterationTarget === n.iterationTarget && canonical(f.nodes) === canonical(n.nodes);
-  if (n?.kind !== "choose" || !n.orderAll || f.iterationTarget) return false;
+    return (
+      f.iterationTarget === n.iterationTarget &&
+      canonical(f.remainingIterationTargets) === canonical(n.remainingIterationTargets) &&
+      canonical(f.nodes) === canonical(n.nodes)
+    );
+  if (n?.kind !== "choose" || !n.orderAll || f.iterationTarget || f.remainingIterationTargets)
+    return false;
   const ordered = n.branches.map((nodes) => ({ kind: "sequence", nodes }));
   return canonical(ordered.map(canonical).sort()) === canonical(f.nodes.map(canonical).sort());
 }

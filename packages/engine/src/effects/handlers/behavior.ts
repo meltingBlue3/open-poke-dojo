@@ -2,14 +2,25 @@ import { getCardScript } from "../../behaviors/registry.js";
 import { isSerializableJson } from "../../behaviors/types.js";
 import { withRuleOps } from "../../behaviors/mutation.js";
 import { readView } from "../../behaviors/view.js";
-import { RefCodec, promptBuilder } from "../../behaviors/prompt.js";
+import { RefCodec, promptBuilder, type RuleChoice } from "../../behaviors/prompt.js";
 import { clone, type Position } from "../../state/model.js";
+import type { ResolutionFrame } from "../../resolution/frame.js";
+import { knockoutEnergySource } from "../../damage/responses.js";
 import { defineHandler } from "./types.js";
 
 function plugin(s: Position, id: string) {
   const b = getCardScript(id, s.behaviors);
   if (!b.effectExecute) throw Error("missing effectExecute for card behavior: " + id);
   return b;
+}
+
+function context(s: Position, frame: ResolutionFrame) {
+  const pair = knockoutEnergySource(s, frame, true);
+  if (pair === null) return null;
+  const base = { s, frame, seat: frame.controller };
+  return pair
+    ? { ...base, knockoutEnergy: { host: pair.source.host!, target: pair.target } }
+    : base;
 }
 
 export const behaviorHandler = defineHandler("behavior", {
@@ -19,10 +30,12 @@ export const behaviorHandler = defineHandler("behavior", {
     const v = readView({ s, frame, n });
     return effectPromptActor(v.s, v.frame, v.n.params);
   },
-  prompt({ s, frame, seat, actor, base }, n) {
+  prompt({ s, frame, actor, base }, n) {
     const v = readView({ s, frame, n });
+    const ctx = context(v.s, v.frame);
+    if (!ctx) return null;
     const selection = plugin(s, n.id).effectPrompt?.(
-      { s: v.s, frame: v.frame, seat, actor, prompt: promptBuilder },
+      { ...ctx, actor, prompt: promptBuilder },
       v.n.params,
     );
     const prompt = new RefCodec(v.s, base).encode(selection ?? null);
@@ -30,35 +43,34 @@ export const behaviorHandler = defineHandler("behavior", {
     if (!isSerializableJson(prompt)) throw Error("invalid behavior prompt");
     return clone(prompt);
   },
-  execute({ tx, s, frame, seat, prompt, answer, result }, n) {
+  execute({ tx, s, frame, prompt, answer, result }, n) {
     const v = readView({ s, frame, n });
     const script = plugin(s, n.id);
-    const ctx = { s: v.s, frame: v.frame, seat };
-    const selection =
-      prompt &&
-      script.effectPrompt?.({ ...ctx, actor: prompt.seat, prompt: promptBuilder }, v.n.params);
-    const choice =
-      prompt && answer
-        ? new RefCodec(v.s, { seat: prompt.seat, generation: prompt.generation, max: 1 }).decode(
-            selection ?? null,
-            answer,
-          )
-        : undefined;
+    const ctx = context(v.s, v.frame);
+    if (!ctx) return withRuleOps(tx, (ops) => ops.flow.complete(result(0)));
+    let choice: RuleChoice | undefined;
+    if (prompt && answer) {
+      const input = { ...ctx, actor: prompt.seat, prompt: promptBuilder };
+      const selection = script.effectPrompt?.(input, v.n.params) ?? null;
+      const { seat, generation } = prompt;
+      choice = new RefCodec(v.s, { seat, generation, max: 1 }).decode(selection, answer);
+    }
     return withRuleOps(tx, (ops) =>
       script.effectExecute!({ ...ctx, ops, answer: choice, result }, v.n.params),
     );
   },
   projectPromptMeta(s, frame, prompt, seat, n) {
     const v = readView({ s, frame, n });
-    const kind =
-      prompt.kind === "select_target"
+    const { kind, zone } = prompt;
+    const selection =
+      kind === "select_target"
         ? "entity"
-        : prompt.kind === "choose_option"
+        : kind === "choose_option"
           ? "option"
-          : prompt.zone === "attachment"
+          : zone === "attachment"
             ? "attachments"
             : "cards";
-    return plugin(s, n.id).effectProjectPromptMeta?.(v.s, v.frame, kind, seat, v.n.params);
+    return plugin(s, n.id).effectProjectPromptMeta?.(v.s, v.frame, selection, seat, v.n.params);
   },
   validateStepState(s, frame, n) {
     const plan = frame.stepState;
@@ -82,10 +94,7 @@ export const behaviorHandler = defineHandler("behavior", {
 export function assertBehaviorFrameStates(s: Position) {
   for (const frame of s.stack) {
     const n = frame.nodes[frame.stepIndex];
-    if (
-      frame.stepState === undefined ||
-      (n?.kind !== "behavior" && frame.stepState?.kind !== "behavior")
-    )
+    if (!frame.stepState || (n?.kind !== "behavior" && frame.stepState.kind !== "behavior"))
       continue;
     if (n?.kind !== "behavior" || !behaviorHandler.validateStepState!(s, frame, n))
       throw Error("invalid behavior step state");

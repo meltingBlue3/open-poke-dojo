@@ -40,6 +40,8 @@ function proposedAnswers(p: PlayerPrompt): Decision[] {
       return orderings(p.options.map(Number)).map((order) => ({ kind: "choose_order", order }));
     case "promote":
       return p.options.map((bench) => ({ kind: "promote", bench: Number(bench) }));
+    case "prize":
+      return p.options.map((slot) => ({ kind: "prize", slot: Number(slot) }));
     case "choose_option":
       return p.options.map((option) => ({ kind: "choose_option", option: Number(option) }));
     case "resolve":

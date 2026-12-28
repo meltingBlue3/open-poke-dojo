@@ -6,7 +6,7 @@ import type { CardHooks, PassiveZone } from "./hooks.js";
 import type { CardScript, CardScriptSet, BorrowedSlot } from "./types.js";
 import { readView } from "./view.js";
 
-function compare(a: CardScript, b: CardScript) {
+export function compareScripts(a: CardScript, b: CardScript) {
   return (a.priority ?? 0) - (b.priority ?? 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
 
@@ -22,7 +22,7 @@ export function createScriptSet(plugins: readonly CardScript[] = []): CardScript
     ids.add(id);
   }
   const map = new Map(
-    entries.sort(compare).map((behavior) => [
+    entries.sort(compareScripts).map((behavior) => [
       behavior.id,
       Object.freeze({
         ...behavior,

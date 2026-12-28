@@ -107,15 +107,18 @@ export const buckets = [
   "likely_engine_gap",
 ].map((x) => "bucket_" + x);
 export function classify(r) {
-  const txt = [
-    rule(r.d.ruleText),
+  // Pokémon rule boxes describe prizes, not the trigger of an adjacent attack or ability.
+  const slots = [
     ...r.attacks.map((x) => clean(x.abilityText)),
     ...r.features.map((x) => clean(x.featureDesc)),
-  ].join("|");
+  ];
+  if (r.category === "trainer" || (r.category === "energy" && r.d.energyType === "2"))
+    slots.push(...(r.trainer?.body ?? rule(r.d.ruleText)).split("|"));
   const flags = gaps
     .filter(
       ([id, re]) =>
-        (id !== "stadium_hand_attachment" || r.d.trainerTypeText === "竞技场") && re.test(txt),
+        (id !== "stadium_hand_attachment" || r.d.trainerTypeText === "竞技场") &&
+        slots.some((text) => re.test(text)),
     )
     .map((x) => x[0]);
   if (flags.length) return [buckets[4], flags];

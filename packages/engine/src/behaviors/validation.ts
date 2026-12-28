@@ -1,11 +1,5 @@
-import {
-  scriptId,
-  scriptParams,
-  type ScriptRef,
-  type AbilitySlotDefinition,
-  type CardDefinition,
-  type MatchContentBundle,
-} from "../domain/content.js";
+import { scriptId, scriptParams, type ScriptRef } from "../domain/content.js";
+import type * as Content from "../domain/content.js";
 import { readView } from "./view.js";
 import type { ScriptParams, CardScriptSet } from "./types.js";
 import { EMPTY_SCRIPT_SET } from "./registry.js";
@@ -24,7 +18,10 @@ function visitEffects(value: unknown, visit: (ref: ScriptRef) => void) {
   for (const child of Object.values(value)) visitEffects(child, visit);
 }
 
-export function isSelfKnockoutAbility(slot: AbilitySlotDefinition, scripts = EMPTY_SCRIPT_SET) {
+export function isSelfKnockoutAbility(
+  slot: Content.AbilitySlotDefinition,
+  scripts = EMPTY_SCRIPT_SET,
+) {
   const selfKO = (ref: ScriptRef) => scripts.get(scriptId(ref))?.tactic === "self_knockout";
   let found = !!slot.script && selfKO(slot.script);
   visitEffects(slot.activation?.effect, (ref) => {
@@ -33,13 +30,7 @@ export function isSelfKnockoutAbility(slot: AbilitySlotDefinition, scripts = EMP
   return found;
 }
 
-export function collectDefinitionScripts(
-  def: CardDefinition,
-  scripts?: CardScriptSet,
-): {
-  requirements: ScriptRequirement[];
-  errors: string[];
-} {
+export function collectDefinitionScripts(def: Content.CardDefinition, scripts?: CardScriptSet) {
   const requirements = new Map<string, boolean>();
   const errors: string[] = [];
   function add(ref: ScriptRef, usage: "effect" | "card" | "slot" = "slot") {
@@ -48,6 +39,7 @@ export function collectDefinitionScripts(
     const script = scripts?.get(id);
     const execute =
       usage === "effect" ||
+      !!script?.onKnockoutEnergy ||
       !!(usage === "card" && (script?.onHostKnockout || script?.onHostTurnEnd));
     requirements.set(id, execute || requirements.get(id) === true);
     if (
@@ -59,25 +51,22 @@ export function collectDefinitionScripts(
   }
   const effects = (nodes: unknown) => visitEffects(nodes, (ref) => add(ref, "effect"));
 
-  function ability(slot: AbilitySlotDefinition) {
+  function ability(slot: Content.AbilitySlotDefinition) {
     if (slot.script !== undefined) add(slot.script);
     if ("rule" in slot || "mechanic" in slot || "behavior" in slot)
       errors.push("unknown ability rule: " + String("rule" in slot ? slot.rule : slot.id));
     effects(slot.activation?.effect);
   }
 
-  function scan(card: CardDefinition) {
+  function scan(card: Content.CardDefinition) {
     if (card.script !== undefined) add(card.script, "card");
     if (card.grant) ability(card.grant);
     effects(card.onActiveAttackDamage);
     effects(card.energyProfile?.onHandAttach?.effect);
     if (card.category === "pokemon") card.abilities.forEach(ability);
     if (card.category === "trainer") effects(card.effect);
-    const attacks = [
-      ...(card.category === "pokemon" ? card.attacks : []),
-      ...(card.grantedAttacks ?? []),
-    ];
-    for (const attack of attacks) {
+    const moves = card.category === "pokemon" ? card.attacks : [];
+    for (const attack of [...moves, ...(card.grantedAttacks ?? [])]) {
       if (attack.script !== undefined) add(attack.script);
       effects(attack.preDamageEffect);
       effects(attack.a5Effect);
@@ -88,16 +77,15 @@ export function collectDefinitionScripts(
 
   scan(def);
   return {
-    requirements: [...requirements.keys()].sort().map((id) => ({
-      id,
-      requiresEffectExecute: requirements.get(id)!,
-    })),
+    requirements: [...requirements.keys()]
+      .sort()
+      .map((id): ScriptRequirement => ({ id, requiresEffectExecute: requirements.get(id)! })),
     errors,
   };
 }
 
 export function findScriptResolutionErrors(
-  content: MatchContentBundle,
+  content: Content.MatchContentBundle,
   printIds?: readonly number[],
   behaviors: CardScriptSet = EMPTY_SCRIPT_SET,
 ): string[] {
@@ -113,16 +101,12 @@ export function findScriptResolutionErrors(
     if (!def) continue;
     const { requirements, errors: invalidRules } = collectDefinitionScripts(def, behaviors);
     errors.push(...invalidRules);
-    for (const requirement of requirements) {
-      const b = behaviors.get(requirement.id);
-      if (!b)
-        errors.push(
-          `unregistered card behavior: ${requirement.id} (definition ${def.definitionId})`,
-        );
-      else if (requirement.requiresEffectExecute && typeof b.effectExecute !== "function")
-        errors.push(
-          `missing effectExecute for card behavior: ${requirement.id} (definition ${def.definitionId})`,
-        );
+    for (const { id, requiresEffectExecute } of requirements) {
+      const script = behaviors.get(id);
+      const label = id + " (definition " + def.definitionId + ")";
+      if (!script) errors.push("unregistered card behavior: " + label);
+      else if (requiresEffectExecute && typeof script.effectExecute !== "function")
+        errors.push("missing effectExecute for card behavior: " + label);
     }
   }
   return errors;

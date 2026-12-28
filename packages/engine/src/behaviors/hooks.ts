@@ -101,6 +101,8 @@ export interface CardHooks {
     },
   ) => CheckupChange | undefined;
   readonly onHostKnockout?: (ctx: ScriptSource) => boolean;
+  /** K2, after survival. The source host and the ally hit by the opponent may differ. */
+  readonly onKnockoutEnergy?: TargetQuery<boolean>;
   readonly onHostTurnEnd?: (ctx: ScriptSource) => boolean;
   readonly onTurnEnd?: (ctx: ScriptSource) => "discard" | undefined;
   readonly mayReroll?: boolean;
