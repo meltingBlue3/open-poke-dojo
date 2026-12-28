@@ -211,6 +211,10 @@ last_reviewed: 2026-12-28
 - [energy-return.ts](../../packages/rules/src/behaviors/energy-return.ts) 的 `std.optional-shuffle-source-energy`：参数 `amount`（1～60 个能量单位）。先提供可选确认，再按最小覆盖集逐卡选择己方战斗宝可梦的附着能量并原子洗回牌库。
 - [passives.ts](../../packages/rules/src/behaviors/passives.ts) 的 `std.suppress-self-knockout`：声明 `benchSuppression: true`，借助 `isSelfKnockoutAbility` 在场上（含备战区）消除双方全部令自身昏厥的特性。
 
+## M7.18a 标准训练家
+
+[训练家注册模块](../../packages/rules/src/behaviors/m718a-trainers.ts)组合公开持牌数门槛、指定范围回复及道具/竞技场查询。[牌库与物品](../../packages/rules/src/behaviors/m718a-trainers-items.ts)实现底部私看、对方顶部公开、动态同名检索；[附着处理](../../packages/rules/src/behaviors/m718a-trainers-field.ts)按当前用途卸除或整张转附。适用范围、复用定义与未准入的边界见[训练家账本](std-trainers-m718a.md)。
+
 ## M7.18b
 
 [二期 ex 准入账本](std-ex-m718b.md)列出实卡与前身。本批 [L5 脚本](../../packages/rules/src/behaviors/m718b-ex.ts)涵盖：

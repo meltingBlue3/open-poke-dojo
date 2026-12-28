@@ -1,0 +1,29 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1405",
+      "printId": 16345,
+      "setCode": "CSV7C",
+      "collectorNumber": "179/204",
+      "text": "双方玩家，各将自己的手牌放于弃牌区，直到手牌变为5张为止。（由对手开始放于弃牌区。手牌在5张及以下的玩家无需将手牌放于弃牌区。）|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1405",
+        "definitionId": "Y1405.v1",
+        "name": "手持修剪器",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "behavior",
+            "id": "std.trim-both-hands-to-five"
+          }
+        ]
+      }
+    }
+  ]
+}

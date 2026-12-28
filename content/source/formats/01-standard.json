@@ -1611,6 +1611,81 @@
         "setCode": "PROMOSVEVENT05",
         "source": "wishlab-std-ex-m718b",
         "printRanges": ["21870,21879"]
+      },
+      {
+        "setCode": "CSV10.5C",
+        "source": "wishlab-std-trainers-m718a",
+        "printRanges": ["22536,22540,22621"]
+      },
+      {
+        "setCode": "CSV10.6C",
+        "source": "wishlab-std-trainers-m718a",
+        "printRanges": ["22872,22954"]
+      },
+      {
+        "setCode": "CSV10C",
+        "source": "wishlab-std-trainers-m718a",
+        "printRanges": ["20149,20156,20168,20204,20237"]
+      },
+      {
+        "setCode": "CSV3C",
+        "source": "wishlab-std-trainers-m718a",
+        "printRanges": ["13281,13282,13291"]
+      },
+      {
+        "setCode": "CSV4C",
+        "source": "wishlab-std-trainers-m718a",
+        "printRanges": ["14357,14367"]
+      },
+      {
+        "setCode": "CSV6C",
+        "source": "wishlab-std-trainers-m718a",
+        "printRanges": ["15714"]
+      },
+      {
+        "setCode": "CSV7C",
+        "source": "wishlab-std-trainers-m718a",
+        "printRanges": ["16340,16345,16348"]
+      },
+      {
+        "setCode": "CSV8C",
+        "source": "wishlab-std-trainers-m718a",
+        "printRanges": ["17552,17554,17567"]
+      },
+      {
+        "setCode": "CSV9C",
+        "source": "wishlab-std-trainers-m718a",
+        "printRanges": ["18759"]
+      },
+      {
+        "setCode": "CSVH5C",
+        "source": "wishlab-std-trainers-m718a",
+        "printRanges": ["20922"]
+      },
+      {
+        "setCode": "CSVH6aC",
+        "source": "wishlab-std-trainers-m718a",
+        "printRanges": ["22155,22159"]
+      },
+      {
+        "setCode": "CSVSC",
+        "source": "wishlab-std-trainers-m718a",
+        "printRanges": ["16841"]
+      },
+      {
+        "setCode": "PROMOGIFT06",
+        "source": "wishlab-std-trainers-m718a",
+        "printRanges": ["22452"]
+      },
+      {
+        "setCode": "PROMOSVEVENT01",
+        "source": "wishlab-std-trainers-m718a",
+        "printRanges": ["16991"]
+      },
+      {
+        "setCode": "PROMOSVEVENT02",
+        "source": "wishlab-std-trainers-m718a",
+        "printRanges": ["17304"]
       }
     ],
     "note": "对齐简中现行标准环境（CSV10.5C+CSV10.6C，G/H/I/J），仅限已复核预组与准入练习印刷；不代表实体赛事资格。"
