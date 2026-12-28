@@ -37,7 +37,7 @@ test.each(prints)(
       .filter(([, other]) => other.content.prints[id])
       .map(([key]) => key)
       .sort();
-    expect(memberships).toEqual(id === 14340 ? [format, "standard"] : [format]);
+    expect(memberships).toEqual(id >= 14338 ? [format, "standard"] : [format]);
   },
 );
 
