@@ -1686,6 +1686,51 @@
         "setCode": "PROMOSVEVENT02",
         "source": "wishlab-std-trainers-m718a",
         "printRanges": ["17304"]
+      },
+      {
+        "setCode": "CSV10.5C",
+        "source": "wishlab-std-trainers-m719a",
+        "printRanges": ["22534"]
+      },
+      {
+        "setCode": "CSV10.6C",
+        "source": "wishlab-std-trainers-m719a",
+        "printRanges": ["22868,22871"]
+      },
+      {
+        "setCode": "CSV10C",
+        "source": "wishlab-std-trainers-m719a",
+        "printRanges": ["20141,20145,20146,20152,20153,20169"]
+      },
+      {
+        "setCode": "CSV9C",
+        "source": "wishlab-std-trainers-m719a",
+        "printRanges": ["18765,18776"]
+      },
+      {
+        "setCode": "PROMO22",
+        "source": "wishlab-std-trainers-m719a",
+        "printRanges": ["10888"]
+      },
+      {
+        "setCode": "PROMOSV06",
+        "source": "wishlab-std-trainers-m719a",
+        "printRanges": ["14644"]
+      },
+      {
+        "setCode": "PROMOSVEVENT03",
+        "source": "wishlab-std-trainers-m719a",
+        "printRanges": ["19263"]
+      },
+      {
+        "setCode": "PROMOSVEVENT04",
+        "source": "wishlab-std-trainers-m719a",
+        "printRanges": ["20770,20773"]
+      },
+      {
+        "setCode": "PROMOSVEVENT06",
+        "source": "wishlab-std-trainers-m719a",
+        "printRanges": ["22393"]
       }
     ],
     "note": "对齐简中现行标准环境（CSV10.5C+CSV10.6C，G/H/I/J），仅限已复核预组与准入练习印刷；不代表实体赛事资格。"

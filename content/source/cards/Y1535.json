@@ -1,0 +1,44 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1535",
+      "printId": 18765,
+      "setCode": "CSV9C",
+      "collectorNumber": "195/208",
+      "text": "身上放有这张卡牌的宝可梦，可以使用这张卡牌上的招式。[需要满足使用招式所需能量。]\n放于宝可梦身上的这张卡牌，将在自己的回合结束时被放于弃牌区。|【草】【水】【超 】萤石|将这只宝可梦身上附着的所有能量放于弃牌区，将自己所有「太晶」宝可梦的HP，全部回复。|在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1535",
+        "definitionId": "Y1535.v1",
+        "name": "招式学习器 萤石",
+        "category": "trainer",
+        "subtype": "pokemon_tool",
+        "requires": "none",
+        "effect": [],
+        "script": "tool.expire",
+        "grantedAttacks": [
+          {
+            "id": "Y1535.fluorite",
+            "name": "萤石",
+            "cost": [1, 3, 5],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "discard_attached_energy",
+                "target": "active",
+                "count": "all"
+              },
+              {
+                "kind": "behavior",
+                "id": "std.heal-tera-team"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

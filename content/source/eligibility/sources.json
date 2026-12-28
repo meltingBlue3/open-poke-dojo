@@ -89,5 +89,9 @@
   "wishlab-std-trainers-m718a": {
     "uri": "urn:opd:wishlab-sqlite:std-trainers-m718a",
     "revision": "f743674a4efeef569c4735876b004c6637354324cc804d337e3c79f1d2c11aca"
+  },
+  "wishlab-std-trainers-m719a": {
+    "uri": "urn:opd:wishlab-sqlite:std-trainers-m719a",
+    "revision": "df13f643007b349b725d1ae0354c32ac82ac9936b960b3b6aa80b306dbbdcb17"
   }
 }

@@ -55,6 +55,13 @@
       "setCode": "CSVSC",
       "collectorNumber": "049/066",
       "text": "选择自己弃牌区中最多2张基本能量，在给对手看过之后，加入手牌。"
+    },
+    {
+      "gameplayId": "Y27",
+      "printId": 22868,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "079/086",
+      "text": "选择自己弃牌区中最多2张基本能量，在给对手看过之后加入手牌。|在自己的回合可以使用任意张物品卡。"
     }
   ],
   "revisions": [
