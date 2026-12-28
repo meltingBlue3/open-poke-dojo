@@ -19,8 +19,9 @@ export interface ScriptSource {
 }
 export type AttackContext = { user: Host; defender: Host; move: Content.AttackSlotDefinition };
 export type DamageWindow = "D1" | "D2" | "D3" | "D4" | "D5" | "D6";
-export type DamageAdjustment = { delta?: number; prevent?: boolean };
+export type DamageAdjustment = { delta?: number; prevent?: boolean; consumeAttachment?: true };
 export type CheckupChange = {
+  poisonCountersDelta?: number;
   blockBurnCure?: boolean;
   sleepCoins?: number;
   healOnSleep?: boolean;
@@ -96,7 +97,7 @@ export interface CardHooks {
     ctx: ScriptSource & {
       target: Host;
       targetSeat: SeatId;
-      step: "sleep" | "burn" | "followup" | "counters";
+      step: "poison" | "sleep" | "burn" | "followup" | "counters";
       hasAbility: boolean;
     },
   ) => CheckupChange | undefined;

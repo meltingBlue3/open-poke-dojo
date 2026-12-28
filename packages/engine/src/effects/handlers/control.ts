@@ -93,8 +93,7 @@ function executeOptional(
     return;
   }
   if (d?.kind !== "choose_option") throw Error("option required");
-  if (n.kind === "optional" && d.option && n.usageGroup)
-    flowOps.acceptNamedTrigger(tx, n.usageGroup);
+  if (n.kind === "optional" && d.option) flowOps.acceptTrigger(tx, n.usageGroup);
   child(n.kind === "optional" ? (d.option ? n.nodes : []) : n.branches[d.option]!);
 }
 

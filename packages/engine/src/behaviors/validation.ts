@@ -33,17 +33,18 @@ export function isSelfKnockoutAbility(
 export function collectDefinitionScripts(def: Content.CardDefinition, scripts?: CardScriptSet) {
   const requirements = new Map<string, boolean>();
   const errors: string[] = [];
-  function add(ref: ScriptRef, usage: "effect" | "card" | "slot" = "slot") {
+  function add(ref: ScriptRef, usage: "effect" | "card" | "ability" | "slot" = "slot") {
     const id = scriptId(ref),
       params = scriptParams(ref);
     const script = scripts?.get(id);
     const execute =
       usage === "effect" ||
       !!script?.onKnockoutEnergy ||
-      !!(usage === "card" && (script?.onHostKnockout || script?.onHostTurnEnd));
+      !!(usage === "card" && script?.onHostKnockout) ||
+      !!((usage === "card" || usage === "ability") && script?.onHostTurnEnd);
     requirements.set(id, execute || requirements.get(id) === true);
     if (
-      (usage === "effect" || params !== undefined) &&
+      (execute || params !== undefined) &&
       script?.validateParams &&
       !script.validateParams(readView(params))
     )
@@ -52,7 +53,7 @@ export function collectDefinitionScripts(def: Content.CardDefinition, scripts?: 
   const effects = (nodes: unknown) => visitEffects(nodes, (ref) => add(ref, "effect"));
 
   function ability(slot: Content.AbilitySlotDefinition) {
-    if (slot.script !== undefined) add(slot.script);
+    if (slot.script !== undefined) add(slot.script, "ability");
     if ("rule" in slot || "mechanic" in slot || "behavior" in slot)
       errors.push("unknown ability rule: " + String("rule" in slot ? slot.rule : slot.id));
     effects(slot.activation?.effect);

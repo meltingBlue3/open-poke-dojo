@@ -49,6 +49,12 @@ export function runFrames(tx: EngineTx, answer?: Decision): ResolutionFrame | un
       continue;
     }
     if (!answer && boardOps.interrupt(tx, { kind: "effect" })) return;
+    // Structural nodes may lead to an optional entry gate without starting the ability.
+    if (
+      s.stack[0]?.reaction &&
+      !["sequence", "conditional", "dependent", "optional"].includes(n.kind)
+    )
+      flowOps.acceptTrigger(tx);
     const d = answer;
     answer = undefined;
     const prompt = effectPrompt(s, !d);

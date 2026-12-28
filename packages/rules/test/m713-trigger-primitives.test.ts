@@ -177,7 +177,7 @@ const mover: CardScript = {
 };
 const moving = basic("moving", { hp: 500, retreat: 0, abilities: [slot(mover.id, "entity")] });
 test.each([0, 1])(
-  "own-turn swap waits for the entire trainer and opens once per entity (option=%s)",
+  "own-turn swap waits for trainer disposal and spends the quota only on acceptance (option=%s)",
   (option) => {
     const switchDraw = item(
       "switch and draw",
@@ -186,7 +186,7 @@ test.each([0, 1])(
     );
     const switchItem = item("repeat switch", [swap]);
     const g = duel({
-      A: [dummy, moving, switchDraw, switchItem, switchItem],
+      A: [dummy, moving, switchDraw, switchItem, switchItem, switchItem],
       B: [dummy],
       bench: { A: [1] },
       scripts: [mover],
@@ -208,11 +208,22 @@ test.each([0, 1])(
       expect(readMatch(g.s, observer, g.scripts)).toMatchObject({ prompt: null });
     coldChoice(g, { kind: "choose_option", option });
     expect(g.s.players.A.deck.length).toBe(deck - 1 - (option ? 2 : 0));
-    // Enter again via retreat or switch; the same entity already consumed its response window.
+    const usage = g.s.players.A.active!.id + "/" + mover.id;
+    expect(g.s.players.A.entityAbilityUsed).toEqual(option ? [usage] : []);
     g.act({ kind: "retreat", bench: 0, discard: [] });
     expect(g.s.next.type).toBe("action");
     play(g, switchItem);
     target(g);
+    if (!option) {
+      expect(g.prompt("A").kind).toBe("choose_option");
+      coldChoice(g, { kind: "choose_option", option: 1 });
+      for (let i = 0; i < 2; i++) {
+        play(g, switchItem);
+        target(g);
+      }
+    }
+    expect(g.s.players.A.entityAbilityUsed).toEqual([usage]);
+    expect(g.s.players.A.deck.length).toBe(deck - 3);
     expect(g.s.next.type).toBe("action");
     expect(g.s.players.A.active!.layers.at(-1)!.card).toBeDefined();
     g.audit();

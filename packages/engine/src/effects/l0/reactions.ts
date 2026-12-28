@@ -115,29 +115,31 @@ export function drainMoved(tx: EngineTx): "frame" | "mutation" | undefined {
     // The transition fact, not the final slot, establishes entry. The same form
     // can react even when a later step has already returned it to the Bench.
     if (s.checkpointOrigin === "checkup" || s.instances[t.card]!.owner !== s.current) continue;
-    for (const { source, effect } of reactions(s, host, t, false)) {
-      const usage = host.id + "/" + (source.ability?.id ?? source.card);
-      const used = s.players[source.seat].entityAbilityUsed;
-      if (used.includes(usage)) continue;
-      used.push(usage);
-      if (effect.kind === "host_counters") {
-        if (!Number.isSafeInteger(effect.count) || effect.count < 1)
-          throw Error("invalid counter count");
-        if (
-          !checkTarget(tx, host, { source: effect.source, controller: source.seat }, effect.count)
-        )
-          countersOn(tx, source.seat, host, effect.count);
-        s.triggers.unshift(t);
-        return "mutation";
-      }
-      if (effect.kind !== "effects") continue;
-      // Keep the fact until any other effective slots on this entity have had their turn.
-      s.triggers.unshift(t);
-      setWindow(tx, "K");
-      pushFrame(tx, effect.nodes, [source.card], "checkpoint", host.id, undefined, source.seat);
-      s.stack.at(-1)!.reaction = { entity: host.id, usage };
-      return "frame";
-    }
+    const next = entryReaction(tx, host, t);
+    if (next) return next;
   }
-  return undefined;
+}
+
+function entryReaction(tx: EngineTx, host: InPlayEntityRecord, t: Trigger) {
+  const s = tx.s;
+  for (const { source, effect } of reactions(s, host, t, false)) {
+    const usage = host.id + "/" + (source.ability?.id ?? source.card);
+    const used = s.players[source.seat].entityAbilityUsed;
+    if (used.includes(usage) || t.offered?.includes(usage) || effect.kind === "switch_host")
+      continue;
+    // The original fact also belongs to the event journal. Only the queue gets a cursor.
+    s.triggers.unshift({ ...t, offered: [...(t.offered ?? []), usage] });
+    if (effect.kind === "host_counters") {
+      used.push(usage);
+      if (!Number.isSafeInteger(effect.count) || effect.count < 1)
+        throw Error("invalid counter count");
+      if (!checkTarget(tx, host, { source: effect.source, controller: source.seat }, effect.count))
+        countersOn(tx, source.seat, host, effect.count);
+      return "mutation" as const;
+    }
+    setWindow(tx, "K");
+    pushFrame(tx, effect.nodes, [source.card], "checkpoint", host.id, undefined, source.seat);
+    s.stack.at(-1)!.reaction = { entity: host.id, usage };
+    return "frame" as const;
+  }
 }

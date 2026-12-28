@@ -185,7 +185,14 @@ async function runHealthCheck() {
     attackFields: 20,
     // M6.4 review: CardScript SDK (hooks, ops, prompt, actions, active) + 34-node core DSL.
     sourceFiles: 104,
-    sourceLines: 15158,
+    // M7.20 measured 15154 + 159 = 15313. Use the 4 spare lines, raising 15158 by 155.
+    // +18 separate the entry cursor from committed entity usage and validate both on restore.
+    // +32 trace applied D5 reductions and detach after the A4/A5 damage batch, including zero.
+    //  +2 skip stadium defenses on piercing hits regardless of the stadium owner's seat.
+    // +16 sum live C1 poison adjustments with safe integer checks before placing counters.
+    // +87 order Z responses by seat, preserve source identity and validate resumed branches.
+    //  +4 return intact groups to the deck bottom before a single explicit shuffle.
+    sourceLines: 15313,
   };
 
   const engine = path.join(ROOT, "packages", "engine");

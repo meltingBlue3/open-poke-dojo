@@ -22,7 +22,7 @@ export function resolve(tx: EngineTx, answer?: Decision): void {
     case "checkpoint":
       return finishKnockouts(tx);
     case "Z":
-      return finishEndTurn(tx);
+      return finishEndTurn(tx, f.controller);
     case "M":
       flowOps.effectCheckpoint(tx);
       return checkpoint(tx);
@@ -81,8 +81,7 @@ export function hit(
     if (move.recoil?.bench)
       for (const i of s.players[s.current].bench.keys()) plan(s.current, i + 1, move.recoil?.bench);
     if (move.recoil?.user) plan(s.current, 0, move.recoil?.user);
-    for (const { seat, trace, receiver, prizes } of batch)
-      combatOps.damage(tx, seat, trace, receiver, prizes);
+    combatOps.damage(tx, batch);
   };
   applyDamage();
   flowOps.setWindow(tx, "A5");

@@ -58,7 +58,7 @@ test("an entry fact survives a second switch in one action when the same form is
   expect(g.s.players.A.deck.length).toBe(deck - 1);
   expect(g.prompt("A").kind).toBe("choose_option");
   expect(g.s.stack[0]!.iterationTarget).toBe(moved);
-  expect(g.s.players.A.entityAbilityUsed).toEqual([moved + "/" + movement.id]);
+  expect(g.s.players.A.entityAbilityUsed).toEqual([]);
   g.audit();
   const pending = g.s;
   const restored = restoreMatch(JSON.parse(JSON.stringify(pending)), g.config, g.scripts);
@@ -78,6 +78,7 @@ test("an entry fact survives a second switch in one action when the same form is
   expect(cold.status).toBe("candidate");
   if (cold.status !== "candidate") throw Error("cold resolution failed");
   g.decide("A", decision);
+  expect(g.s.players.A.entityAbilityUsed).toEqual([moved + "/" + movement.id]);
   expect(g.s.players.A.deck.length).toBe(deck - 2);
   expect(g.s.next.type).toBe("action");
   expect(canonical(cold.state)).toBe(canonical(g.s));

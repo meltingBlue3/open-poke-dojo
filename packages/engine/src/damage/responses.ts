@@ -6,23 +6,29 @@ import { remainingHP } from "../modifiers/stats.js";
 import { canonical, type Position, type InPlayEntityRecord } from "../state/model.js";
 import type { EffectNode, ResolutionFrame } from "../resolution/frame.js";
 import { board, definition } from "../state/board.js";
+import type { CardInstanceId } from "../domain/identity.js";
+
+function boundToCard(s: Position, card: CardInstanceId, node: EffectNode, grant: boolean) {
+  if (node.kind !== "behavior") return false;
+  const def = definition(s, card);
+  const abilities = def.category === "pokemon" ? def.abilities : def.asPokemon?.abilities;
+  const refs = [def.script, ...(abilities ?? []).map((a) => a.script)];
+  if (grant) refs.push(def.grant?.script);
+  return refs.some(
+    (ref) => scriptId(ref) === node.id && canonical(scriptParams(ref)) === canonical(node.params),
+  );
+}
 
 export function responseNodes(
   s: Position,
   { card, script, params }: DamageResponse,
 ): EffectNode[] | undefined {
-  const def = definition(s, card);
-  if (script === undefined) return params === undefined ? def.onActiveAttackDamage : undefined;
+  if (script === undefined)
+    return params === undefined ? definition(s, card).onActiveAttackDamage : undefined;
   const entry = s.behaviors?.get(script);
   if (!entry?.didTakeAttackDamage || !entry.effectExecute) return;
-  const abilities = def.category === "pokemon" ? def.abilities : def.asPokemon?.abilities;
-  const refs = [def.script, def.grant?.script, ...(abilities ?? []).map((a) => a.script)];
-  if (
-    refs.some(
-      (ref) => scriptId(ref) === script && canonical(scriptParams(ref)) === canonical(params),
-    )
-  )
-    return [{ kind: "behavior", id: script, ...(params && { params }) }];
+  const node: EffectNode = { kind: "behavior", id: script, ...(params && { params }) };
+  if (boundToCard(s, card, node, true)) return [node];
 }
 
 /** A scripted response is a single script step. A declarative list may itself call a script. */
@@ -77,11 +83,11 @@ function eligible({ source, script, target }: EnergyPair) {
     script.onKnockoutEnergy!(readView({ ...source, target }))
   );
 }
-// After a transfer, validate the reserved pairs against their sources, not the smaller pool.
-function reserved(s: Position, pair: EnergyPair) {
+// Once execution starts, a payment, draw or transfer can change the original eligibility.
+function reserved(s: Position, pair: Response) {
   const root = s.stack[0],
     first = root?.nodes[0];
-  if (!root || !s.stack.some((f) => f.stepIndex || f.stepState)) return eligible(pair);
+  if (!root || !s.stack.some((f) => f.stepIndex || f.stepState)) return;
   const branches = first?.kind === "choose" ? first.branches : [root.nodes];
   const key = canonical(branch(pair));
   return branches.some((b, i) => root.sourceCards[i] === pair.source.card && canonical(b) === key);
@@ -99,17 +105,82 @@ export function knockoutEnergySource(s: Position, f: ResolutionFrame, check = fa
   );
   return pair && (!check || f.stepState || eligible(pair)) ? pair : null;
 }
+function turnEndSources(s: Position, seat: SeatId) {
+  return collectActiveScripts(s, "onHostTurnEnd").filter(
+    ({ source }) =>
+      source.seat === seat &&
+      !!source.host &&
+      (source.zone === "attachment"
+        ? seat === s.current
+        : source.zone === "board" && !!source.ability && source.ability.attachment === undefined),
+  );
+}
+
+/** A mixed, ordered Z frame inherits all source cards. Identify the executing branch. */
+export function turnEndSource(s: Position, f: ResolutionFrame) {
+  if (s.window !== "Z" || !f.iterationTarget) return;
+  const n = f.nodes[f.stepIndex];
+  if (n?.kind !== "behavior") return;
+  return turnEndSources(s, f.controller).find(
+    ({ source, script }) =>
+      source.host!.id === f.iterationTarget &&
+      script.id === n.id &&
+      canonical(source.params) === canonical(n.params) &&
+      f.sourceCards.includes(source.card),
+  )?.source;
+}
+
+/** A resolved Z branch can move its own source. Check its binding, not its new zone. */
+export function validTurnEndOrder(s: Position, f: ResolutionFrame) {
+  const order = s.stack[1],
+    choice = f.nodes[0];
+  if (!order?.stepIndex || choice?.kind !== "choose" || !choice.orderAll) return;
+  const done = order.nodes.slice(0, order.stepIndex).map(canonical);
+  const live = turnEndSources(s, f.controller);
+  return (
+    f.returnTarget === "Z" &&
+    f.nodes.length === 1 &&
+    choice.branches.length === f.sourceCards.length &&
+    choice.branches.every((nodes, i) => {
+      const card = f.sourceCards[i]!;
+      if (s.instances[card]?.owner !== f.controller) return false;
+      if (live.some((e) => e.source.card === card && canonical(branch(e)) === canonical(nodes)))
+        return true;
+      const first = nodes[0];
+      if (nodes.length !== 1 || first?.kind !== "sequence" || first.nodes.length !== 1)
+        return false;
+      const step = first.nodes[0]!;
+      return (
+        done.includes(canonical({ kind: "sequence", nodes })) &&
+        step.kind === "behavior" &&
+        !!s.behaviors?.get(step.id)?.onHostTurnEnd &&
+        boundToCard(s, card, step, false)
+      );
+    })
+  );
+}
+
 /** Resolve after survival and before removal (K), or before turn expiry (Z). */
-export function attachmentResponses(s: Position) {
+export function hostResponses(s: Position, seat = s.current) {
   const ko = s.window === "K",
-    controller = ko ? other(s.current) : s.current;
+    controller = ko ? other(s.current) : seat;
   if (ko && s.checkpointOrigin !== "attack") return;
-  const hook = ko ? "onHostKnockout" : "onHostTurnEnd";
-  const entries: Response[] = collectActiveScripts(s, hook).filter(({ source, script }) => {
-    if (source.zone !== "attachment" || source.seat !== controller || !source.host) return false;
-    return (!ko || wasLethalAttack(s, source.host)) && script[hook]!(readView(source));
-  });
-  if (ko) entries.push(...energyPairs(s, controller).filter((pair) => reserved(s, pair)));
+  const entries: Response[] = ko
+    ? collectActiveScripts(s, "onHostKnockout").filter(
+        ({ source, script }) =>
+          source.seat === controller &&
+          source.zone === "attachment" &&
+          !!source.host &&
+          wasLethalAttack(s, source.host) &&
+          script.onHostKnockout!(readView(source)),
+      )
+    : turnEndSources(s, controller).filter(
+        (entry) => reserved(s, entry) ?? entry.script.onHostTurnEnd!(readView(entry.source)),
+      );
+  if (ko)
+    entries.push(
+      ...energyPairs(s, controller).filter((pair) => reserved(s, pair) ?? eligible(pair)),
+    );
   if (!entries.length) return;
   const branches = entries.map(branch);
   const nodes: EffectNode[] =

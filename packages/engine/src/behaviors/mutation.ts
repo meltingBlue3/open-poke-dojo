@@ -108,9 +108,9 @@ function boardCommands(use: Current): RuleOps["board"] {
       const move = executingAttack(s, strike.attack)?.body;
       if (!move) throw Error("missing executing attack");
       const ctx = { user, defender: host(target), move };
-      const { seat, trace, receiver, prizes } = planAttackDamage(s, target.seat, ctx, amount);
-      combatOps.damage(tx, seat, trace, receiver, prizes);
-      return trace.D6;
+      const plan = planAttackDamage(s, target.seat, ctx, amount);
+      combatOps.damage(tx, [plan]);
+      return plan.trace.D6;
     },
     discardStadium() {
       const tx = use(),

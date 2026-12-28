@@ -17,11 +17,11 @@ import {
   sum,
 } from "../../modifiers/active.js";
 import { retaliationWitness } from "../../events/facts.js";
-import type { DamageCalculationTrace } from "../../damage/pipeline.js";
 import { applyCondition, type ConditionSpec } from "../../conditions/index.js";
 import { type EngineTx, setWindow, effectSeat, emit, pushFrame } from "./core.js";
 import { leavePlay } from "./board.js";
-import { bind } from "./attachments.js";
+import { bind, detach } from "./attachments.js";
+import type { planAttackDamage } from "../../damage/scripts.js";
 import { takeForPlay } from "./movement.js";
 import { countersOn } from "./position.js";
 export { countersOn };
@@ -54,20 +54,25 @@ export function attack(tx: EngineTx, attack: string, card: CardInstanceId, grant
   });
 }
 
-export function damage(
-  tx: EngineTx,
-  seat: SeatId,
-  trace: DamageCalculationTrace,
-  e: InPlayEntityRecord,
-  bonusPrize = 0,
-) {
+type DamagePlan = ReturnType<typeof planAttackDamage>;
+export function damage(tx: EngineTx, batch: readonly DamagePlan[]) {
+  for (const plan of batch) applyDamage(tx, plan);
+  // Preserve every recipient's HP and response sources until the whole batch has landed.
+  for (const { receiver, trace } of batch)
+    for (const card of trace.input.consumedAttachments ?? []) {
+      const index = receiver.attachments.findIndex((a) => a.card === card);
+      detach(tx, receiver, index);
+    }
+}
+
+function applyDamage(tx: EngineTx, { seat, trace, receiver: e, prizes }: DamagePlan) {
   const opponent = seat !== tx.s.current;
   const full = e.damageCounters === 0,
     lethal = trace.D6 > 0 && trace.D6 >= remainingHP(tx.s, e);
   const hit = opponent && trace.D6 > 0;
   if (hit) {
     const progress = tx.s.progress;
-    if (lethal) recordAttackPrizeBonus(tx.s, e, bonusPrize);
+    if (lethal) recordAttackPrizeBonus(tx.s, e, prizes);
     if (progress.hit) (progress.earlierHits ??= []).push(progress.hit);
     progress.hit = { target: e.id, full, lethal, damage: trace.D6 };
   }

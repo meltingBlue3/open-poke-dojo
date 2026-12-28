@@ -223,7 +223,7 @@ export function removeEntity(
   tx: EngineTx,
   seat: SeatId,
   e: InPlayEntityRecord,
-  destination: "discard" | "hand" | "deck" | "lost_zone",
+  destination: "discard" | "hand" | "deck" | "deck_bottom" | "lost_zone",
   keepAttachments = false,
 ) {
   const denied = checkTarget(tx, e);
@@ -237,18 +237,21 @@ export function leavePlay(
   tx: EngineTx,
   seat: SeatId,
   e: InPlayEntityRecord,
-  destination: "discard" | "hand" | "deck" | "lost_zone" | "knockout" = "discard",
+  destination: "discard" | "hand" | "deck" | "deck_bottom" | "lost_zone" | "knockout" = "discard",
   keepAttachments = false,
 ) {
   // Replacements use the current role. Lost City only applies to form layers.
-  if (destination !== "deck" && !(destination === "hand" && keepAttachments)) {
+  const toDeck = destination === "deck" || destination === "deck_bottom";
+  if (!toDeck && !(destination === "hand" && keepAttachments)) {
     const attachments = e.attachments.map((a) => a.card);
     moveCards(tx, { seat, from: { attachments: e }, to: "discard", cards: attachments });
   }
   const cards = entityCards(e);
   const from = { entity: e };
-  if (destination === "deck") moveCards(tx, { seat, from, cards, to: "deck", position: "shuffle" });
-  else if (destination === "knockout")
+  if (toDeck) {
+    const position = destination === "deck" ? "shuffle" : "bottom";
+    moveCards(tx, { seat, from, cards, to: "deck", position });
+  } else if (destination === "knockout")
     moveCards(tx, { seat, from, cards, to: "discard", cause: "knockout" });
   else moveCards(tx, { seat, from, cards, to: destination });
   if (destination === "hand") for (const card of cards) emit(tx, { type: "returned", seat, card });

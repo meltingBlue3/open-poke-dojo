@@ -221,7 +221,7 @@ const modifiers = z.discriminatedUnion("kind", [
   }),
   z.strictObject({
     kind: z.literal("damage_in"),
-    scope: own,
+    scope: either,
     delta: integer,
     attacker: target,
     defender: target,

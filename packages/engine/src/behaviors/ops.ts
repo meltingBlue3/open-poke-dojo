@@ -66,9 +66,10 @@ export interface RuleOps {
       card: CardInstanceId,
       from: "discard" | "deck" | "hand" | { prize: number },
     ): number;
+    /** deck shuffles immediately. deck_bottom keeps the group intact until an explicit shuffle. */
     leavePlay(
       target: EntityTarget,
-      destination: "hand" | "deck" | "discard" | "lost_zone",
+      destination: "hand" | "deck" | "deck_bottom" | "discard" | "lost_zone",
       keepAttachments?: boolean,
     ): { blocked: boolean };
     dealEffectCounters(target: EntityTarget, count: number): number;

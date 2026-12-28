@@ -6,6 +6,7 @@ import { readView } from "../behaviors/view.js";
 import { Unresolved } from "../domain/unresolved.js";
 import type { Position } from "../state/model.js";
 import type { SeatId } from "../domain/content.js";
+import type { CardInstanceId } from "../domain/identity.js";
 import { queryEffectiveWeakness, values, queryAttackDamageModifiers } from "../modifiers/index.js";
 import { protectedTarget } from "../modifiers/rules.js";
 import { calculateDamage } from "./pipeline.js";
@@ -68,18 +69,35 @@ export function damagePierces(s: Position, ctx: AttackContext, bench: boolean) {
 export function damageQuery(s: Position, ctx: AttackContext, pierces: boolean) {
   const hooks = collectActiveScripts(s, "onQueryDamage", ctx.move);
   if (!hooks.length) return;
+  const defense = pierces
+    ? hooks.filter(({ source }) => source.seat === s.current && source.zone !== "stadium")
+    : hooks;
   return (step: DamageWindow, amount: number) => {
     let delta = 0;
     let prevent = false;
-    for (const { script, source } of hooks) {
-      if (pierces && source.seat !== s.current && (step === "D5" || step === "D6")) continue;
-      const change = script.onQueryDamage!(
-        readView({ ...source, ...ctx, step, amount: Math.max(0, amount + delta) }),
-      );
-      delta += change?.delta ?? 0;
+    const consumedAttachments: CardInstanceId[] = [];
+    for (const { script, source } of step === "D5" || step === "D6" ? defense : hooks) {
+      const current = Math.max(0, amount + delta);
+      const change = script.onQueryDamage!(readView({ ...source, ...ctx, step, amount: current }));
+      const adjustment = change?.delta ?? 0;
       if (change?.prevent) prevent = true;
+      if (change?.consumeAttachment !== undefined) {
+        if (
+          change.consumeAttachment !== true ||
+          step !== "D5" ||
+          source.zone !== "attachment" ||
+          source.host !== ctx.defender ||
+          !Number.isSafeInteger(adjustment) ||
+          adjustment % 10 ||
+          adjustment >= 0
+        )
+          throw new Unresolved("invalid damage consumption", [script.id]);
+        if (!current || pierces) continue;
+        consumedAttachments.push(source.card);
+      }
+      delta += adjustment;
     }
-    return { delta, prevent };
+    return { delta, prevent, consumedAttachments };
   };
 }
 
