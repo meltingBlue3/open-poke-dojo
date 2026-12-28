@@ -67,9 +67,20 @@ test("source-policy admits exact reviewed practice print and pins old witness wi
   expect(deriveMembership(notReviewed).body.formats[1]!.playablePrintIds).toEqual([]);
 });
 
-test("the prior public format source files still use reviewed-practice; CS4aC+CS4bC opts into source policy", () => {
-  for (const name of ["01-standard", "02-era-csv3c", "03-era-csve1c2", "04-era-cs6ac-cs6bc"])
-    expect(read(`content/source/formats/${name}.json`).membership.kind).toBe("reviewed-practice");
+test("standard keeps reviewed-practice while historical era formats opt into source policy", () => {
+  expect(read("content/source/formats/01-standard.json").membership.kind).toBe("reviewed-practice");
+  for (const name of [
+    "02-era-csv3c",
+    "03-era-csve1c2",
+    "04-era-cs6ac-cs6bc",
+    "05-era-cs4ac-cs4bc",
+    "06-era-cs2.5c",
+    "07-era-cs1.5c",
+  ])
+    expect(read(`content/source/formats/${name}.json`).membership).toMatchObject({
+      kind: "source-policy",
+      mode: "practice",
+    });
   expect(read("content/source/formats/05-era-cs4ac-cs4bc.json")).toMatchObject({
     id: "era-cs4ac-cs4bc",
     eraId: "CS4aC+CS4bC",

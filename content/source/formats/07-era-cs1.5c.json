@@ -12,33 +12,10 @@
   },
   "unresolvedCombinations": [],
   "membership": {
-    "kind": "reviewed-practice",
-    "policyId": "dojo-cs1-5c-practice",
-    "revision": "m5.2c2-r1",
+    "kind": "source-policy",
+    "policyId": "dojo-source-era-cs1.5c",
+    "revision": "cn-20230628-practice-r1",
     "asOf": "2023-06-28",
-    "rosters": [
-      "cs1-5c-lightning",
-      "cs1-5c-grass-metal",
-      "cs1-5c-mad-party",
-      "cs1-5c-gas-corviknight"
-    ],
-    "exceptions": [],
-    "evidence": {
-      "source": "wishlab-cs1-5c",
-      "locator": "141 exact primary-product print rows / 55 gameplay cards; read-only subset, not tournament approval"
-    },
-    "note": "仅限核验准入的 CS1.5C 印刷及同期 CS1DC 基本能量（非同商品关联），不代表实体赛事资格。",
-    "exceptionGroups": [
-      {
-        "source": "wishlab-cs1dc",
-        "setCode": "CS1DC",
-        "printRanges": ["11,15"]
-      },
-      {
-        "source": "wishlab-cs1-5c",
-        "setCode": "CS1.5C",
-        "printRanges": ["5184..5185,5190..5192,5195..5197,5224,5229,5235,5239..5311,5313..5324"]
-      }
-    ]
+    "mode": "practice"
   }
 }

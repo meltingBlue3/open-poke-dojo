@@ -1,8 +1,13 @@
 import { readFileSync } from "node:fs";
 import { execFile } from "node:child_process";
+import { resolve } from "node:path";
 import { promisify } from "node:util";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, expect, onTestFinished, test, vi } from "vitest";
+import { buildPackage } from "../packages/cards/src/index.js";
+import { authoringInput } from "../tools/card-content/src/authoring.js";
+import { sha256 } from "../tools/card-content/src/hash.js";
+import { deriveMembership } from "../tools/card-content/src/membership.js";
 import { temporaryPostgres } from "../packages/database/test/cluster.js";
 import {
   createDatabase,
@@ -595,4 +600,86 @@ test("A–D historical practice restores Jirachi's private top-five choice from 
   const replay = await cold(first.path + "/replay");
   expect(replay.result.winner).toBe("B");
   expect(JSON.stringify(replay)).not.toMatch(/searchRef|openingSnapshot|randomCursor/);
+});
+
+test("mounted source-policy era-cs6ac-cs6bc recovers cleanly from PostgreSQL across a live package switch", async () => {
+  const derived = deriveMembership(
+    authoringInput(resolve(import.meta.dirname, "../content/source")),
+    false,
+  );
+  const provider = packageProvider(buildPackage(derived.body, sha256));
+  expect(Object.keys(provider.profiles["era-cs6ac-cs6bc"]!.content.prints)).toHaveLength(237);
+  expect(Object.keys(provider.profiles["era-cs1.5c"]!.content.prints)).toHaveLength(212);
+  expect(Object.keys(provider.profiles["era-csve1c2"]!.content.prints)).toHaveLength(149);
+  expect(Object.keys(provider.profiles["era-csv3c"]!.content.prints)).toHaveLength(157);
+  expect(provider.profiles.expanded).toBeUndefined();
+  expect(derived.body.formats.find((f) => f.id === "expanded")?.playablePrintIds).toHaveLength(31);
+
+  const one = await createDojoServer({
+    db: left,
+    provider,
+    nextMatchSeed: () => 42,
+    timerConfig: { tickIntervalMs: 60000 },
+  });
+  let closed = false;
+  onTestFinished(async () => {
+    if (!closed) await one.close();
+  });
+
+  const { token } = await api(one)("auth/guest", {}, "POST", 201);
+  const client = api(one, token);
+  async function pick(id: string) {
+    const saved = await seedDeck(
+      client,
+      provider.presets.find((p) => p.id === id)!,
+    );
+    return { deckId: saved.id, revision: saved.revision };
+  }
+
+  const { matchId: id } = await client(
+    "matches/mirror",
+    {
+      A: await pick("lugia-vstar-historic"),
+      B: await pick("fusion-mew-historic"),
+      format: "era-cs6ac-cs6bc",
+      catalogNamespace: "package",
+      contentVersion: provider.catalog.contentVersion,
+      requestId: randomUUID(),
+    },
+    "POST",
+    201,
+  );
+  const first = play(one, token, id);
+  const chooser = (await first.view("A")).prompt?.kind === "order" ? "A" : "B";
+  await first.act(chooser, { kind: "order", choice: chooser === "A" ? "first" : "second" });
+  await first.place("A");
+  await first.place("B");
+  for (const seat of ["A", "B"] as const) {
+    if ((await first.view(seat)).prompt?.kind === "bonus")
+      await first.act(seat, { kind: "bonus", count: 0 });
+  }
+  const passCmd = await first.act("A", { kind: "pass" });
+  const beforeA = await first.view("A");
+  const beforeB = await first.view("B");
+
+  // Shut down original host and replace with a cold host running a completely different package.
+  await one.close();
+  closed = true;
+  const two = await host(right, { provider: sample("pr3a-swap", true) });
+  expect(two.provider.catalog.contentVersion).not.toBe(provider.catalog.contentVersion);
+  const resumed = play(two, token, id);
+  expect(await resumed.view("A")).toEqual(beforeA);
+  const resumedB = await resumed.view("B");
+  expect(resumedB.format).toBe("era-cs6ac-cs6bc");
+  expect(resumedB.view).toEqual(beforeB.view);
+  expect(resumedB.legalActions).toEqual(beforeB.legalActions);
+  expect(resumedB.prompt).toEqual(beforeB.prompt);
+
+  const coldApi = api(two, token);
+  expect((await coldApi(first.path + "/commands?as=A", passCmd)).status).toBe("idempotent_replay");
+  await resumed.act("B", { kind: "pass" });
+  await coldApi(first.path + "/concede?as=B", {});
+  const replay = await coldApi(first.path + "/replay");
+  expect(replay.result.winner).toBe("A");
+  expect(JSON.stringify(replay)).not.toMatch(/openingSnapshot|stateSnapshot|randomCursor/);
 });

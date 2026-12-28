@@ -27,7 +27,7 @@ interface Preview {
     retained?: unknown;
   }[];
 }
-test("full registry, all ten real decks; all presets ready without granting permission to mount", () => {
+test("full registry mounts all four historical eras and internal expanded format with all ten presets ready", () => {
   const proc = spawnSync(process.execPath, [script, "--require-ready"], { encoding: "utf8" });
   expect(proc.stderr).toBe("");
   expect(proc.status).toBe(0);
@@ -74,11 +74,30 @@ test("full registry, all ten real decks; all presets ready without granting perm
       r.poolDiff.removed.length,
     ]),
   ).toEqual([
-    ["era-cs1.5c", 148, 153, 64, 59],
-    ["era-cs6ac-cs6bc", 47, 178, 131, 0],
-    ["era-csve1c2", 59, 139, 88, 8],
-    ["era-csv3c", 48, 147, 99, 0],
+    ["era-cs1.5c", 212, 212, 0, 0],
+    ["era-cs6ac-cs6bc", 237, 237, 0, 0],
+    ["era-csve1c2", 149, 149, 0, 0],
+    ["era-csv3c", 157, 157, 0, 0],
   ]);
+
+  const input = authoringSchema.parse(authoringInput(resolve(root, "content/source")));
+  for (const id of ["era-cs1.5c", "era-cs6ac-cs6bc", "era-csve1c2", "era-csv3c"] as const) {
+    expect(input.formats.find((f) => f.id === id)?.membership.kind).toBe("source-policy");
+  }
+  const expanded = input.formats.find((f) => f.id === "expanded");
+  expect(expanded).toMatchObject({
+    id: "expanded",
+    audience: "internal",
+    membership: {
+      kind: "source-policy",
+      policyId: "cn-expanded-official",
+      revision: "cn-20261116-r2",
+      asOf: "2026-11-16",
+      mode: "practice",
+    },
+  });
+  const compiled = deriveMembership(input, false).body.formats;
+  expect(compiled.find((f) => f.id === "expanded")?.playablePrintIds).toHaveLength(31);
 });
 
 test("cross-gameplay substitution fails before evaluation even with approved facts at both ends", () => {

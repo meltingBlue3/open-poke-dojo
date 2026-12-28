@@ -65,14 +65,20 @@ const added = [
 const basic = Array.from({ length: 8 }, (_, i) => i + 10);
 const presets = release.presets.filter((p) => p.format === format);
 
-test("admission is restricted to all 140 verified CS1.5C faces of 55 identities and eight same-era basic energies", () => {
+test("all 140 verified CS1.5C faces of 55 identities and eight same-era basic energies remain admitted under mounted source-policy", () => {
   const prints = Object.keys(profile.content.prints)
     .map(Number)
     .sort((a, b) => a - b);
   expect(admittedPrints).toHaveLength(140);
-  expect(prints).toEqual([...basic, ...admittedPrints]);
-  expect(Object.keys(profile.content.definitions).sort()).toEqual(
-    [...reused, ...added, ...Array.from({ length: 8 }, (_, i) => "Y" + (457 + i))].sort(),
+  expect(prints).toHaveLength(212);
+  expect(prints).toEqual(expect.arrayContaining([...basic, ...admittedPrints]));
+  expect(prints).not.toContain(5312);
+  expect(Object.keys(profile.content.definitions)).toEqual(
+    expect.arrayContaining([
+      ...reused,
+      ...added,
+      ...Array.from({ length: 8 }, (_, i) => "Y" + (457 + i)),
+    ]),
   );
   expect(derived.body.formats.find((f) => f.id === format)).toMatchObject({
     eraId: "CS1.5C",

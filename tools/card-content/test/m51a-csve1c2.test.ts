@@ -38,18 +38,18 @@ test("all 51 primary-product prints are accounted for exactly once, apart from t
   expect(added).toHaveLength(14);
   expect(newlyAdmitted).toHaveLength(17);
   expect(graduated).toHaveLength(11);
-  expect(
-    Object.keys(profile.content.prints)
-      .map(Number)
-      .sort((a, b) => a - b),
-  ).toEqual(
-    [
+  const prints = Object.keys(profile.content.prints)
+    .map(Number)
+    .sort((a, b) => a - b);
+  expect(prints).toHaveLength(149);
+  expect(prints).toEqual(
+    expect.arrayContaining([
       ...Array.from({ length: 8 }, (_, i) => 12651 + i),
       ...reused,
       ...added,
       ...newlyAdmitted,
       ...graduated,
-    ].sort((a, b) => a - b),
+    ]),
   );
   expect(derived.body.formats.find((f) => f.id === format)).toMatchObject({
     eraId: "CSVE1C2",
@@ -68,7 +68,7 @@ test("the previous policy and practice memberships, exact bindings and starter r
   ];
   const historicFormats = historicIds.map((id) => derived.body.formats.find((f) => f.id === id)!);
   const historicRosters = derived.lock.rosters.filter((p) => historicIds.includes(p.format));
-  expect(historicFormats.map((f) => f.playablePrintIds.length)).toEqual([48, 47, 47, 51, 32]);
+  expect(historicFormats.map((f) => f.playablePrintIds.length)).toEqual([157, 237, 47, 51, 32]);
   expect(historicRosters).toHaveLength(8);
   const std = derived.body.formats.find((f) => f.id === "standard")!;
   expect(std.playablePrintIds.length).toBeGreaterThanOrEqual(78);

@@ -1,0 +1,14 @@
+{
+  "id": "expanded",
+  "name": "开放赛制",
+  "shortName": "开放",
+  "audience": "internal",
+  "unresolvedCombinations": [],
+  "membership": {
+    "kind": "source-policy",
+    "policyId": "cn-expanded-official",
+    "revision": "cn-20261116-r2",
+    "asOf": "2026-11-16",
+    "mode": "practice"
+  }
+}

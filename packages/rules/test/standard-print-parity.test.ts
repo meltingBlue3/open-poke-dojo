@@ -69,7 +69,7 @@ test("a missing ordinary Standard reprint is still detected even if it shares th
 });
 
 test.each(historicalOnly)(
-  "CS5DC $printId is an exact unmounted period witness, not a grant of Standard membership",
+  "CS5DC $printId is a mounted historical practice witness, never a grant of Standard membership",
   (record) => {
     const { printId, subjectId, gameplayId, number, mark, definitionId } = record;
     const registered = body.prints.find((p) => p.printId === printId);
@@ -121,29 +121,27 @@ test.each(historicalOnly)(
         },
       }),
     );
-    expect(body.formats.filter((f) => f.playablePrintIds.includes(printId))).toEqual([]);
+    expect(standard.playablePrintIds).not.toContain(printId);
     expect(standard.playablePrintIds).toContain(subjectId);
+    expect(
+      body.formats
+        .filter((f) => f.playablePrintIds.includes(printId))
+        .map((f) => f.id)
+        .sort(),
+    ).toEqual(["era-cs6ac-cs6bc", "era-csv3c", "era-csve1c2"]);
     const format = input.formats.find((f) => f.id === "era-cs6ac-cs6bc")!;
-    expect(format.membership.kind).toBe("reviewed-practice");
-    const preview = deriveMembership(
-      {
-        ...input,
-        formats: [
-          {
-            ...format,
-            membership: {
-              kind: "source-policy",
-              policyId: policy.id,
-              revision: policy.revision,
-              mode: "practice",
-              asOf: "2024-09-20",
-            },
-          },
-        ],
-      },
+    expect(format.membership).toMatchObject({
+      kind: "source-policy",
+      policyId: policy.id,
+      revision: policy.revision,
+      mode: "practice",
+      asOf: "2024-09-20",
+    });
+    const compiled = deriveMembership(
+      { ...input, formats: [format] },
       { printIds: new Set([printId, subjectId]) },
     );
-    expect(preview.report.formats[0]!.decisions).toEqual(
+    expect(compiled.report.formats[0]!.decisions).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           printId,

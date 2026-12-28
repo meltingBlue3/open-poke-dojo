@@ -330,3 +330,7 @@ flowchart TB
 [树果与双方场地](../../packages/rules/test/m720b-damage.test.ts)、[中毒检查](../../packages/rules/test/m720b-checkup.test.ts)、[换入额度及能量单位](../../packages/rules/test/m720b-entry.test.ts)、[回合末顺序](../../packages/rules/test/m720b-turn-end.test.ts)、[整组返库与私密检索](../../packages/rules/test/m720b-return.test.ts) 从公开对局入口执行真实卡槽。各等待点核对 I01–I32、JSON 冷恢复、重演与四观察者投影。隐私反例还比较只改变私有选择的两局；不能用“恢复前后都一样”证明不泄漏。
 
 [来源与反例](../../packages/rules/test/m720b-evidence.test.ts)独立读取冻结 SQLite 七列，验证实卡、进化链在正式 Standard 中，并证明实体槽锁不能替代按席位的上一自己回合具名招式记录。按[本批账本](../archive/milestones/std-primitives-m720b.md)复核同号镜面及准入边界。
+
+## PR-3A 全赛制正式挂载与扩容实测
+
+[赛制资格扩充账本](../reference/format-eligibility-expansion.md)记录四历史时代经 Step 3 官方保留事实批切换 `source-policy`（`era-cs1.5c` 212、`era-cs6ac-cs6bc` 237、`era-csve1c2` 149、`era-csv3c` 157，相对原练习池零移出）及内部 `expanded`（31 印刷）的挂载结果与 `pnpm card-browse-bench` 三档基准实测（21,696 规模冷启动至首页 243.3 ms、全筛选查询 p95 ≤ 0.96 ms，结论无需提前引入 Redis 或分片）。回归验证由[跨赛制同卡差异回放](../../tools/card-content/test/cross-format-replay.test.ts)、[四时代与开放赛制编译校验](../../tools/card-content/test/four-historical-eras.test.ts)及 [PostgreSQL 挂载换包冷恢复](../../tests/content-packages.pg.ts)覆盖。

@@ -50,21 +50,19 @@
         "unresolvedCombinations": []
       },
       "membership": {
-        "kind": "reviewed-practice",
-        "policyId": "dojo-practice-era-csv3c",
-        "revision": "cn-multi-7.3-b-rosters.1",
-        "asOf": "2026-12-23",
-        "rosters": [
-          "gardevoir-csv3c",
-          "lost-zone-box-csv3c"
-        ],
-        "exceptionsCount": 1,
-        "exceptionsSha256": "630ba94c789351d08d26c55c0d78b766926695f6d814f7f55491f918c360a220"
+        "policyId": "dojo-source-era-csv3c",
+        "revision": "cn-20250516-practice-r1",
+        "asOf": "2025-05-16",
+        "kind": "source-policy",
+        "mode": "practice"
       },
-      "playableCount": 48,
-      "playablePrints": "6311,6316,6576..6577,6623,7303,7307,7318,7466,7469,8287,8301,9391,9553,9556,9827,10212,10217,10329,10355,10415,10425..10426,10428,10710,10954,10963..10964,10966..10967,11000,11005,11936,11938,11948,12367,12383,12713,12785..12786,13286,16129,20142,21732,21845,21849..21850,22146",
-      "bindingsCount": 47,
-      "bindingsSha256": "ae3a94c01bf0dab1f01fb73d7a9cb74640061ea8afa9141885de1404a65348fd"
+      "policySha256": "84429eac7192eb91c5770f7300a92bf872f1a1c4d81aaa5b481ce7e70af03156",
+      "contributingFactsCount": 157,
+      "contributingFactsSha256": "866cb5551d966db564587776936e52453c0b3a6347919cb26209e8272a90e935",
+      "playableCount": 157,
+      "playablePrints": "10..17,3575..3576,3578..3581,6311,6316,6576..6577,6616,6623,6853..6854,6859,7303,7307,7318,7425,7450,7466,7469..7470,7660,7672,7701,7921,7932..7933,7969,8002,8008,8016,8253,8272,8287,8297,8301,9181,9391,9403,9410,9413,9416,9432,9553,9556,9827,10159,10212,10217,10329,10355,10415,10425..10426,10428,10433,10687..10688,10698,10710,10716,10954,10963..10964,10966..10967,11000,11005,11936,11938..11939,11943,11948,12367,12383,12499,12651..12658,12713,12785..12786,12935,13079..13129,13286,16129,20142,21732,21845,21849..21850,22146",
+      "bindingsCount": 124,
+      "bindingsSha256": "88bfd1c2d0b71a3ff020bbe673a5cf8f84fb39288ca34f106e76d9768ca2b749"
     },
     {
       "id": "era-csve1c2",
@@ -77,21 +75,19 @@
         "unresolvedCombinations": []
       },
       "membership": {
-        "kind": "reviewed-practice",
-        "policyId": "dojo-csve1c2-practice",
-        "revision": "m5.1b2-r1",
+        "policyId": "dojo-source-era-csve1c2",
+        "revision": "cn-20250418-practice-r1",
         "asOf": "2025-04-18",
-        "rosters": [
-          "csve1c2-fusion",
-          "csve1c2-lightning"
-        ],
-        "exceptionsCount": 8,
-        "exceptionsSha256": "bd5231def5a405c239d16d13a82e42b33d6654f6054e28b7184c54a1ee45d37a"
+        "kind": "source-policy",
+        "mode": "practice"
       },
-      "playableCount": 59,
-      "playablePrints": "12651..12658,13079..13129",
-      "bindingsCount": 59,
-      "bindingsSha256": "25a1d97290226cae829a8f68890809a37da81c96dcb30a79663bfadf135f75c8"
+      "policySha256": "fa24a03cd6034fc2eeca46b5baa4265fe1b5801d1e6ece2dd73c8efcaee2f519",
+      "contributingFactsCount": 149,
+      "contributingFactsSha256": "321100a991d494c6388761f8ff6e117cdaf970fb3f8b87a2273512918bb01c80",
+      "playableCount": 149,
+      "playablePrints": "10..17,3575..3576,3578..3581,6311,6316,6576..6577,6616,6623,6853..6854,6859,7303,7307,7318,7425,7450,7466,7469..7470,7660,7672,7701,7921,7932..7933,7969,8002,8008,8016,8253,8272,8287,8297,8301,9181,9391,9403,9410,9413,9416,9432,9553,9556,9827,10159,10212,10217,10329,10355,10415,10425..10426,10428,10433,10687..10688,10698,10710,10716,10954,10963..10964,10966..10967,11000,11005,11936,11938..11939,11943,11948,12367,12383,12499,12651..12658,12713,12785..12786,12935,13079..13129",
+      "bindingsCount": 123,
+      "bindingsSha256": "9d5dc13ccea5bddd802b928ad61ef1bf49c8d88c0d8c70394a7d5d4e159ade48"
     },
     {
       "id": "era-cs6ac-cs6bc",
@@ -104,21 +100,19 @@
         "unresolvedCombinations": []
       },
       "membership": {
-        "kind": "reviewed-practice",
-        "policyId": "dojo-practice-era-lugia-mew",
-        "revision": "cn-multi-7.3-b-rosters.1",
-        "asOf": "2026-12-23",
-        "rosters": [
-          "lugia-vstar-historic",
-          "fusion-mew-historic"
-        ],
-        "exceptionsCount": 0,
-        "exceptionsSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        "policyId": "dojo-source-era-cs6ac-cs6bc",
+        "revision": "cn-20240920-practice-r1",
+        "asOf": "2024-09-20",
+        "kind": "source-policy",
+        "mode": "practice"
       },
-      "playableCount": 47,
-      "playablePrints": "4152..4153,4156,4164,4166,5219,5235,5238,5545,6068,6311,6616,7470,7660,7701,7921,7932..7933,7969,8002,8008,8016,8253,8272,8297,8301,9181,9391,9413,9553,9556,10159,10212,10426,10433,10687..10688,10698,10716,11938,11943,11948,12655,21732,21734,21843,21845",
-      "bindingsCount": 47,
-      "bindingsSha256": "98eec48212dc17ad0e0f3d44b50b7d1fc6cfb725e3dca93910e82cb6ad364bc6"
+      "policySha256": "d4c75491968f8b598128240a99015b55659d3cee6dab69be865d759c75afc303",
+      "contributingFactsCount": 237,
+      "contributingFactsSha256": "39268d377d21dd8e83d94ebda5e20fab7b33ed6ae37d22288d34862135ce2478",
+      "playableCount": 237,
+      "playablePrints": "10..17,3575..3576,3578..3581,4152..4153,4156,4159,4161,4163..4164,4166,4331,4340,4345,4348,4447,4491,4508,5184..5311,5313..5324,5545,5745,6068,6311,6316,6576..6577,6616,6623,6853..6854,6859,7303,7307,7318,7425,7450,7466,7469..7470,7660,7672,7701,7921,7932..7933,7969,8002,8008,8016,8253,8272,8287,8297,8301,9181,9391,9403,9410,9413,9416,9432,9553,9556,9827,10159,10212,10217,10329,10355,10415,10425..10426,10428,10433,10687..10688,10698,10710,10716,11938,11943,11948,12655,21732,21734,21843,21845",
+      "bindingsCount": 137,
+      "bindingsSha256": "7042dc7944205777610cc4e563e4ea801bd3d0618f715789ad366ce7e5ea21fd"
     },
     {
       "id": "era-cs4ac-cs4bc",
@@ -183,23 +177,19 @@
         "unresolvedCombinations": []
       },
       "membership": {
-        "kind": "reviewed-practice",
-        "policyId": "dojo-cs1-5c-practice",
-        "revision": "m5.2c2-r1",
+        "policyId": "dojo-source-era-cs1.5c",
+        "revision": "cn-20230628-practice-r1",
         "asOf": "2023-06-28",
-        "rosters": [
-          "cs1-5c-lightning",
-          "cs1-5c-grass-metal",
-          "cs1-5c-mad-party",
-          "cs1-5c-gas-corviknight"
-        ],
-        "exceptionsCount": 98,
-        "exceptionsSha256": "b268a701aa9ecbff9223b8adedd9cdbf45b8cd79f4647b9e3144f840945a8e74"
+        "kind": "source-policy",
+        "mode": "practice"
       },
-      "playableCount": 148,
-      "playablePrints": "10..17,5184..5311,5313..5324",
-      "bindingsCount": 63,
-      "bindingsSha256": "70067ea34bc6899de1233088b4381e91b4ba6cca39de8702c7da99f93dd30cc5"
+      "policySha256": "51648b20c70599620c77bd10a41df08d83cc07aa6890debca4671f45a54ed3d7",
+      "contributingFactsCount": 212,
+      "contributingFactsSha256": "491d33862805c7c98ee4c28f0042be0e2437a5e47cb1c2797b9649ed43d16c64",
+      "playableCount": 212,
+      "playablePrints": "10..17,154,177,223..224,226,229,248,550,557,576,879,884,1446,1458,1662,1687,1700,1748,1850,1891,1907,1914,1917,1926,2753..2754,2851,3092..3093,3117,3176,3194,3388,3415,3422,3427,3435..3436,3438,3442,3451,3454,3463,3575..3576,3578..3581,4152..4153,4156,4159,4161,4163..4164,4166,4331,4340,4345,4348,4447,4491,4508,5184..5311,5313..5324",
+      "bindingsCount": 121,
+      "bindingsSha256": "c9ccfeb9b00592b6b5ec4d9f6c06bc34ea5acc6275bf43e82fee907a199e2250"
     },
     {
       "id": "era-m4-stress-practice",
@@ -248,6 +238,31 @@
       "playablePrints": "2446,3455,10331,15638,16129,21849",
       "bindingsCount": 6,
       "bindingsSha256": "2241780678d95b7bf3dcc78056c22cfc8664ea16cf416f6bb2faecb0e7c5033f"
+    },
+    {
+      "id": "expanded",
+      "rules": {
+        "firstTurn": {
+          "attack": false,
+          "supporter": false
+        },
+        "toolsAreItems": false,
+        "unresolvedCombinations": []
+      },
+      "membership": {
+        "policyId": "cn-expanded-official",
+        "revision": "cn-20261116-r2",
+        "asOf": "2026-11-16",
+        "kind": "source-policy",
+        "mode": "practice"
+      },
+      "policySha256": "8cc74fb2a0efe1fd254aea48b2c960d885efe642474f1b7025c0032af7c2c9f4",
+      "contributingFactsCount": 31,
+      "contributingFactsSha256": "9fed548fc2fe638424b4205e2f9587dddbcd8fc8edb4a8438a8dbddd818590be",
+      "playableCount": 31,
+      "playablePrints": "10..17,3575..3576,3578..3581,12499,12651..12658,16129,21732,21734,21843,21845,21849..21850,22146",
+      "bindingsCount": 12,
+      "bindingsSha256": "374f6506f66dc12b72f9f4c9cc93c109f57777c502cc1886db13d5fba7b0c5e7"
     }
   ],
   "rosters": [
@@ -387,8 +402,8 @@
       "cards": "20062x4 20063x3 20064x3 19955x3 19956x3 20006x2 20007x2 20151x3 18773x2 629x3 16424x4 964x4 20715x2 13312x4 12103x3 9432x2 20690x1 17797x1 20691x1 12656x10"
     }
   ],
-  "lockedPrintsCount": 4259,
-  "printSha256": "f06f80a3f30de0091823149b488c64db91343631d37442abe48fad920b591d93",
+  "lockedPrintsCount": 4262,
+  "printSha256": "dfad0438f15cf20e93877c444c91a46577242cf6d56b915483f49deee3ad7e33",
   "lockedRevisionsCount": 1768,
   "revisionSha256": "2d69968ce85628ff122ea4d80e9797e2e02122a23be75a724ded8a8728dd5a74"
 }

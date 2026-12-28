@@ -1,12 +1,12 @@
 ---
 owner: card-data
 status: active
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-29
 ---
 
 # 赛制资格扩充账本：四个历史日与开放赛制
 
-这是未挂载的编制预演。正式赛制、预组和可玩成员均不变。四时代十套预组练习准入 600/600；实体资格仍全为未知。全量卡池并非只增不减，见下方逐商品差异。
+PR-3A 已按 `1A + 2A` 口径正式挂载：四个历史时代（`era-csv3c`、`era-csve1c2`、`era-cs6ac-cs6bc`、`era-cs1.5c`）已由手写 `reviewed-practice` 切换为政策驱动 `source-policy`（`mode: "practice"`），并补齐 Step 3 官方保留商品事实使四时代实现零移出；开放赛制（`expanded`）以内部赛制（`audience: "internal"`，[92-expanded-practice.json](../../content/source/formats/92-expanded-practice.json)）正式挂入内容包；`standard` 练习池（3,959 印刷）与全部历史预组回归基线保持不变。四时代十套预组练习准入 600/600；实体资格仍全为未知。
 
 ## 政策与官方依据
 
@@ -27,6 +27,8 @@ last_reviewed: 2026-12-28
 Step 1 对 166 张印刷签发逐行事实。Step 2 只重新审核其中的 39 张，同时为 39 张同号伙伴和 3 张同期见证增补事实：本次正式 preview / emit 均为 81/81，覆盖 CS1.5C、CSV2C、CS5DC。127 条其余 Step 1 事实保留原版本。81 条只有练习商品上架日；均未建立系列或完整特性清单，无校正应用，不补写实体 release。
 
 [批次收据](../../tools/format-policy/review/historical-batch.json)记录两次确认来源、范围、逐组成员和摘要；分片哈希是本次验收时整个对应分片的 UTF-8/LF 快照，不是对未来新增无关行的禁止。Step 2 review SHA-256：`26782e25ec205e1cbb80fad3f7d6b4fdc3fd50906234692f0b8995c963dc8426`。按[离线批次流程](../how-to/check-format-eligibility.md)用只读冻结 SQLite、72-c-confirmed 以及对应 registry/scope 重跑：Step 1 不加选项；Step 2 的 preview、emit 都加 `--review-equivalent-groups`，核对 review 摘要后才 emit。可用下列命令在无原库时验证已存结果（verify 对两代登记表和全部现行事实都做摘要核对）：
+
+Step 3（PR-3A 零移出保留批）针对原历史练习池中 67 张已实测但尚未签发商品事实的非预组印刷（`CS1.5C` 57 张含 6 组重号等价对、`CS1DC` 2 张基本能量 `11`/`15`、`CSVE1C2` 8 张），按同一确认批次 `batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1` 与冻结 SQLite 经 `--review-equivalent-groups` 正式 preview / emit 67/67（review SHA-256：`3b1b37cf59ae2eb9fb1ec860e78e18aedb07ac82f64dba11ad84edb024ea0530`，`factsSha256`：`8f7277459f0d5924f65e4b718e5fca1a5db6b8139f46f91f5669c16319787c4c`），以 `review-four-era-retention-r3` 登记于 `sources.json` 并追加合入 `CS1.5C.ndjson`、`CS1DC.ndjson`、`CSVE1C2.ndjson`。Step 1 与 Step 2 既有行和摘要保持逐字节不变，`verify step1` 与 `verify step2` 全部通过。
 
 ```sh
 node tools/format-policy/review/historical-batch-input.mjs verify step1
@@ -167,15 +169,52 @@ node tools/format-policy/review/historical-eras.mjs --require-ready
 - 新增 CSVH1C（8）：12651–12658。
 - 移出：无。
 
-**挂载结论：** 600/600 只证明十套预组可运行；极巨攻防仍会移出 59 张原成员，共梦会移出 8 张。此 PR 不挂载；下一单须先决定是否保留这些原例外，不能以净增长或预组全绿代替审查。
+**挂载结论（PR-3A 已落地）：** 为确保原 M5.1a/M5.2a 实卡回归零移出，PR-3A 通过前述 Step 3 官方批次为原审计中移出的 67 张非预组印刷补齐商品事实，再按 `1A + 2A` 正式将四时代切换至 `source-policy`，并新增 `audience: "internal"` 的 `expanded`（`cn-expanded-official` / `cn-20261116-r2`）。最终正式挂载结果与原 `reviewed-practice` 相比**零移出**：
+
+| 赛制            | 挂载前（`reviewed-practice`） | 挂载后（`source-policy`） | 新增 | 移出 |
+| --------------- | ----------------------------: | ------------------------: | ---: | ---: |
+| era-cs1.5c      |                           148 |                       212 |  +64 |    0 |
+| era-cs6ac-cs6bc |                            47 |                       237 | +190 |    0 |
+| era-csve1c2     |                            59 |                       149 |  +90 |    0 |
+| era-csv3c       |                            48 |                       157 | +109 |    0 |
+| expanded (内部) |                             — |                        31 |  +31 |    0 |
+
+10 套历史预组继续 600/600 零阻塞；`standard` 维持 3,959 张不变；`expanded` 当前已签发事实覆盖下界为 31 张（含新增 2 张 `CS1DC` 基本能量），后续随离线事实批自动扩容，不伪造未审核事实。
+
+## 挂载后的扩容基准实测（PR-3A）
+
+对正式挂载后的编译包 `artifacts/packages/cn-multi-7.6-m7.19ab.json`（原始 2,014,583 B / gzip 246,627 B；`packageProvider` 冷加载耗时 119.3 ms）执行隔离进程基准 `pnpm card-browse-bench --package artifacts/packages/cn-multi-7.6-m7.19ab.json --synthetic`（Node v24.18.0，Windows x64，AMD Ryzen 9 8945HX，每档 3 次预热 + 30 次采样）：
+
+| 规模档位（索引印刷数）  | 整包加载 | 索引校验 | 清单生成 | 首页查询 | 启动到首页 | 首页 RSS / 峰值 RSS | 中文检索 p50 / p95 | 可玩筛选 p50 / p95 | 60 卡精确查询 p50 / p95 |
+| ----------------------- | -------: | -------: | -------: | -------: | ---------: | ------------------: | -----------------: | -----------------: | ----------------------: |
+| 500（可见并集 4,256）   | 123.3 ms |   2.8 ms |   4.3 ms |   3.5 ms |   133.9 ms |   112.0 / 146.9 MiB |     0.16 / 0.34 ms |     0.12 / 0.19 ms |          0.11 / 0.15 ms |
+| 2,000（可见并集 4,256） | 118.9 ms |   7.4 ms |   6.2 ms |   3.6 ms |   136.1 ms |   117.1 / 151.6 MiB |     0.21 / 0.28 ms |     0.13 / 0.21 ms |          0.10 / 0.17 ms |
+| 21,696（全量模拟规模）  | 122.7 ms |  95.8 ms |   8.2 ms |  16.7 ms |   243.3 ms |   218.8 / 263.8 MiB |     0.66 / 0.96 ms |     0.37 / 0.47 ms |          0.11 / 0.20 ms |
+
+各赛制单赛制目录体积（`pkg.profiles[id].catalog` 序列化实测）：
+
+| 赛制              | 公开/内部 | 可玩印刷数 | 生效定义数 | 目录原始体积 | 目录 gzip 体积 |
+| ----------------- | --------- | ---------: | ---------: | -----------: | -------------: |
+| `standard`        | public    |      3,959 |      1,557 |  1,971.5 KiB |      224.0 KiB |
+| `era-cs6ac-cs6bc` | public    |        237 |        137 |    117.2 KiB |       15.2 KiB |
+| `era-cs1.5c`      | public    |        212 |        121 |    109.8 KiB |       13.9 KiB |
+| `era-csv3c`       | public    |        157 |        124 |     74.0 KiB |       12.6 KiB |
+| `era-csve1c2`     | public    |        149 |        123 |     71.6 KiB |       12.3 KiB |
+| `era-cs2.5c`      | public    |         51 |         43 |     26.7 KiB |        5.2 KiB |
+| `era-cs4ac-cs4bc` | public    |         47 |         39 |     24.1 KiB |        4.8 KiB |
+| `expanded`        | internal  |         31 |         12 |      8.9 KiB |        1.2 KiB |
+
+**存储与索引结论：** 在 21,696 全量印刷规模下，冷启动到首页仅 243.3 ms、全部 9 类筛选与搜索查询 p95 均 ≤ 0.96 ms（亚毫秒级）、单页响应上限 10.6 KB（清单 2.17 KB）、冻结镜像对局摘要跨三档严格一致。当前单机内存目录远未触及性能瓶颈，**无需提前引入 Redis 或分片架构**。
 
 ## Standard 印刷一致性与登记边界
 
-Card Print 登记与赛制成员是两层资格；W2-02 仅登记三张旧时代目录见证，不增加现行 Standard 卡池。
-[标准印刷一致性测试](../../packages/rules/test/standard-print-parity.test.ts)继续核对**完整**登记表与标准绑定身份，唯一经审的缺席是前述 9403、9410、9416 三张。逐印刷核对商品与编号、确认来源、F/F/E 标、单跳政策见证及未挂载状态；对同身份正常复刻缺失的反例仍要求报告遗漏。这不是对所有旧赛标或见证的通行豁免。未来扩大或挂载卡池时须另行审核。
+Card Print 登记与赛制成员是两层资格；W2-02 登记的三张旧时代目录见证（9403、9410、9416）随 PR-3A 正式进入历史时代练习池（`era-cs6ac-cs6bc`、`era-csv3c`、`era-csve1c2`），但不授予 Standard 赛制资格。
+[标准印刷一致性测试](../../packages/rules/test/standard-print-parity.test.ts)继续核对**完整**登记表与标准绑定身份，唯一经审的标准缺席仍是前述 9403、9410、9416 三张，并核对它们仅在已挂载历史时代练习池中生效、绝不进入 `standard`。对同身份正常复刻缺失的反例仍要求报告遗漏。
 
-## 七类回归如何定位
+## 回归如何定位
 
 - [开放与历史政策边界](../../tools/format-policy/test/expanded-and-era-boundaries.test.ts)：发行日前/当日、on/by、目录日期，促销与商品，准确编号和同名异印刷，天空之柱修正、禁卡漏特性和部分清单诊断。
-- [十套真实预组](../../tools/card-content/test/four-historical-eras.test.ts)、[单跳与版本固定](../../tools/format-policy/test/tag-team-cde.test.ts)：分开报告实体与练习；拒绝跨玩法、过时或链式见证。
+- [十套真实预组与开放赛制挂载](../../tools/card-content/test/four-historical-eras.test.ts)、[单跳与版本固定](../../tools/format-policy/test/tag-team-cde.test.ts)：验证四时代已切至 `source-policy`（212/237/149/157，零移出）、`expanded` 内部挂载（31 张）与 10 套预组 600/600 零阻塞；拒绝跨玩法、过时或链式见证。
+- [跨赛制同卡差异与确定性重演](../../tools/card-content/test/cross-format-replay.test.ts)：验证同印刷道具 `11943` 在 `standard`（`toolsAreItems: false`）与已挂载 `era-cs6ac-cs6bc`（`toolsAreItems: true`）下的物品锁差异，以及同包内同一 `printId` 通过 `definitionOverrides` 绑定不同修订的确定性重演。
+- [PostgreSQL 换包冷恢复](../../tests/content-packages.pg.ts)：基于正式挂载包在 `era-cs6ac-cs6bc` 开局后切换不相关替换包进程，验证冷恢复视图一致、幂等回执与重放完整。
 - [真实编译与登记](../../tools/card-content/test/derived-membership.test.ts)、[离线批次边界](../../tools/format-policy/test/batch-facts.test.ts)：实体合法但定义未就绪时不入包；区分商品缺失、重复、日期无效、印刷身份不唯一。

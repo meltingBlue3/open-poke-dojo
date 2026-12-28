@@ -348,19 +348,28 @@ test("production compilation aligns eras with WishLab timeline and preserves all
     const current = JSON.parse(currentBytes.toString("utf8")) as PackageBody;
     const loadedCurrent = readPackage(currentBytes, sha256);
 
-    const alignedHistoricMap: ReadonlyArray<readonly [string, string]> = [
-      ["era-csv3c", "era-csv3c"],
-      ["era-lugia-mew", "era-cs6ac-cs6bc"],
-      ["era-tag-team-cde", "era-cs4ac-cs4bc"],
-      ["era-blacephalon-adpz-abcd", "era-cs2.5c"],
+    const alignedHistoricMap: ReadonlyArray<readonly [string, string, boolean]> = [
+      ["era-csv3c", "era-csv3c", false],
+      ["era-lugia-mew", "era-cs6ac-cs6bc", false],
+      ["era-tag-team-cde", "era-cs4ac-cs4bc", true],
+      ["era-blacephalon-adpz-abcd", "era-cs2.5c", true],
     ];
-    for (const [oldId, newId] of alignedHistoricMap) {
+    for (const [oldId, newId, exactPool] of alignedHistoricMap) {
       const oldProfile = loadedFrozen.profiles[oldId]!;
       const newProfile = loadedCurrent.profiles[newId]!;
-      expect(Object.keys(newProfile.content.prints)).toEqual(
-        Object.keys(oldProfile.content.prints),
-      );
-      expect(newProfile.content.definitions).toEqual(oldProfile.content.definitions);
+      if (exactPool) {
+        expect(Object.keys(newProfile.content.prints)).toEqual(
+          Object.keys(oldProfile.content.prints),
+        );
+        expect(newProfile.content.definitions).toEqual(oldProfile.content.definitions);
+      } else {
+        for (const [printId, oldPrint] of Object.entries(oldProfile.content.prints)) {
+          expect(newProfile.content.prints[Number(printId)]).toBeDefined();
+          expect(newProfile.content.definitions[oldPrint.gameplayId]).toEqual(
+            oldProfile.content.definitions[oldPrint.gameplayId],
+          );
+        }
+      }
       expect(newProfile.rules).toMatchObject({
         firstTurn: oldProfile.rules.firstTurn,
         ...(oldProfile.rules.toolsAreItems ? { toolsAreItems: true } : {}),
@@ -381,6 +390,8 @@ test("production compilation aligns eras with WishLab timeline and preserves all
       "era-cs2.5c",
       "era-cs1.5c",
     ]);
+    expect(loadedCurrent.formatMeta.expanded?.audience).toBe("internal");
+    expect(Object.keys(loadedCurrent.profiles.expanded!.content.prints)).toHaveLength(31);
 
     const a = await runContentCli(dir, "membership", "--input", input);
     expect(a.status, a.stderr).toBe(0);
@@ -397,13 +408,21 @@ test("production compilation aligns eras with WishLab timeline and preserves all
     const out = JSON.parse(filtered.stdout);
     expect(out.packageSha256).toBe(JSON.parse(a.stdout).packageSha256);
     expect(out.formats).toHaveLength(1);
-    expect(out.formats[0].counts.selected).toBe(48);
-    expect(out.formats[0].decisions.map((d: { printId: number }) => d.printId)).toEqual([16129]);
+    expect(out.formats[0].counts.selected).toBe(157);
+    expect(out.formats[0].decisions).toEqual([
+      expect.objectContaining({
+        printId: 16129,
+        selectedForBuild: true,
+        admission: expect.objectContaining({ reason: "reviewed_catalog_practice_reprint" }),
+      }),
+    ]);
     const rows = JSON.parse(a.stdout).formats;
     expect(rows).toHaveLength(current.formats.length);
-    expect(rows[1].membership.exceptions.map((e: { printId: number }) => e.printId)).toEqual([
-      16129,
-    ]);
+    expect(rows[1].membership).toMatchObject({
+      kind: "source-policy",
+      policyId: "dojo-source-era-csv3c",
+      revision: "cn-20250516-practice-r1",
+    });
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -41,8 +41,15 @@ test("CSVE1C2 exact print identities keep the different Oricorio and Dreepy line
   ] as const) {
     expect(profile.content.prints[id]?.gameplayId).toBe(key);
     expect(profile.content.definitions[key]).toMatchObject({ attribute, hp });
-    for (const [name, old] of Object.entries(release.profiles))
-      if (name !== format) expect(old.content.prints[id]).toBeUndefined();
+    for (const [name, old] of Object.entries(release.profiles)) {
+      if (name === format || name === "era-csv3c") {
+        // era-csv3c (2025-05-16, E/F/G) mounts CSVE1C2 (2025-04-18) via source-policy with identical exact print bindings.
+        expect(old.content.prints[id]?.gameplayId).toBe(key);
+        expect(old.content.definitions[key]).toMatchObject({ attribute, hp });
+      } else {
+        expect(old.content.prints[id]).toBeUndefined();
+      }
+    }
   }
   expect(profile.content.definitions.P741?.ruleTags).toContain("fusion_strike");
   expect(profile.content.definitions["P741.13096"]?.ruleTags).toContain("fusion_strike");
