@@ -8,5 +8,6 @@
     "tools/*/test/**/*.ts",
     "apps/server/test/**/*.ts",
     "tests/**/*.ts"
-  ]
+  ],
+  "exclude": ["packages/ui/test/**/*.ts"]
 }

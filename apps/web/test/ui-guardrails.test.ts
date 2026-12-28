@@ -23,7 +23,6 @@ const MAGIC_Z_INDEX_BASELINE: Record<string, number> = {
   "apps/web/src/components/battle/BattleBoardZones.tsx": 1,
   "apps/web/src/screens/DeckBuilderScreen.tsx": 1,
   "apps/web/src/screens/battle.css": 45,
-  "packages/ui/src/CardFace.tsx": 4,
 };
 
 function walkFiles(

@@ -103,11 +103,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
     maxFn: 234,
     maxLines: 415,
   },
-  "packages/ui/src/CardFace.tsx": {
-    maxFn: 771,
-    complexity: 130,
-    maxLines: 1058,
-  },
   "packages/ui/src/CardZoomModal.tsx": {
     maxFn: 250,
     complexity: 31,
