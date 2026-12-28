@@ -6,7 +6,8 @@ import type {
   PublicCatalogPage,
 } from "@open-poke-dojo/protocol";
 import { FormatSchema } from "@open-poke-dojo/protocol";
-import type { CardCatalogEntry } from "@open-poke-dojo/cards";
+import type { CardCatalogEntry, ResolvedProfile } from "@open-poke-dojo/cards";
+import { POKEMON_STAGES, RULE_TAGS } from "@open-poke-dojo/engine";
 import { z } from "zod";
 import { requireProfile, type ContentProvider } from "../content.js";
 import { fail } from "../sessions/failure.js";
@@ -28,6 +29,11 @@ const searchQuery = z.strictObject({
     .max(32)
     .regex(/^(?:[1-9]|1[01])(?:,(?:[1-9]|1[01])){0,10}$/u)
     .optional(),
+  subtype: z.enum(["item", "supporter", "pokemon_tool", "stadium"]).optional(),
+  stage: z.enum(POKEMON_STAGES).optional(),
+  ruleTag: z.enum(RULE_TAGS).optional(),
+  energyKind: z.enum(["basic", "special"]).optional(),
+  dedupe: z.enum(["name"]).optional(),
   availability: z.enum(["all", "playable", "catalog_only"]).default("playable"),
   limit: z
     .string()
@@ -38,6 +44,62 @@ const searchQuery = z.strictObject({
   cursor: z.string().max(96).optional(),
   browseRevision: pinned,
 });
+type SearchQuery = z.infer<typeof searchQuery>;
+
+function matchesPlayableFacets(profile: ResolvedProfile, printId: number, query: SearchQuery) {
+  if (!query.subtype && !query.stage && !query.ruleTag && !query.energyKind) return true;
+  const member = profile.content.prints[printId];
+  const def = member ? profile.content.definitions[member.gameplayId] : undefined;
+  if (!def) return false;
+  if (query.subtype && (def.category !== "trainer" || def.subtype !== query.subtype)) return false;
+  if (query.stage) {
+    const mon = def.category === "pokemon" ? def : def.asPokemon;
+    if (!mon || (mon.stage ?? "basic") !== query.stage) return false;
+  }
+  if (query.ruleTag && !def.ruleTags?.includes(query.ruleTag)) return false;
+  if (query.energyKind) {
+    if (def.category !== "energy") return false;
+    if (query.energyKind === "basic" ? !def.basic : !!def.basic) return false;
+  }
+  return true;
+}
+
+function collectBrowsePage(
+  entries: readonly Indexed[],
+  profile: ResolvedProfile,
+  query: SearchQuery,
+  attrs: readonly number[],
+  terms: readonly string[],
+  skip: number,
+) {
+  const result: PublicCatalogBrowseRow[] = [];
+  const seenNames = query.dedupe === "name" ? new Set<string>() : null;
+  let total = 0;
+  for (const { row, index: words } of entries) {
+    const playable = Object.hasOwn(profile.content.prints, row.printId);
+    if (
+      (query.availability === "playable" && !playable) ||
+      (query.availability === "catalog_only" && playable) ||
+      (query.category !== "all" && row.category !== query.category) ||
+      (attrs.length && (row.attribute === null || !attrs.includes(row.attribute))) ||
+      !terms.every((t) => words.includes(t)) ||
+      !matchesPlayableFacets(profile, row.printId, query)
+    )
+      continue;
+    if (seenNames) {
+      const foldedName = fold(row.name);
+      if (seenNames.has(foldedName)) continue;
+      seenNames.add(foldedName);
+    }
+    if (total++ >= skip && result.length < query.limit)
+      result.push({
+        ...row,
+        availability: playable ? "playable" : "catalog_only",
+        eligibility: "unknown",
+      });
+  }
+  return { result, total };
+}
 const lookupQuery = z.strictObject({
   ids: z
     .string()
@@ -151,6 +213,11 @@ export function createBrowseCatalog(provider: ContentProvider, input?: CatalogIn
       terms,
       query.category,
       attrs,
+      query.subtype ?? null,
+      query.stage ?? null,
+      query.ruleTag ?? null,
+      query.energyKind ?? null,
+      query.dedupe ?? null,
       query.availability,
       query.limit,
     ]);
@@ -162,25 +229,7 @@ export function createBrowseCatalog(provider: ContentProvider, input?: CatalogIn
       skip = Number(match[2]);
       if (skip % query.limit !== 0) fail();
     }
-    const result: PublicCatalogBrowseRow[] = [];
-    let total = 0;
-    for (const { row, index: words } of index()) {
-      const playable = Object.hasOwn(profile.content.prints, row.printId);
-      if (
-        (query.availability === "playable" && !playable) ||
-        (query.availability === "catalog_only" && playable) ||
-        (query.category !== "all" && row.category !== query.category) ||
-        (attrs.length && (row.attribute === null || !attrs.includes(row.attribute))) ||
-        !terms.every((t) => words.includes(t))
-      )
-        continue;
-      if (total++ >= skip && result.length < query.limit)
-        result.push({
-          ...row,
-          availability: playable ? "playable" : "catalog_only",
-          eligibility: "unknown",
-        });
-    }
+    const { result, total } = collectBrowsePage(index(), profile, query, attrs, terms, skip);
     if (skip && skip >= total) fail();
     return {
       ...forFormat(format),

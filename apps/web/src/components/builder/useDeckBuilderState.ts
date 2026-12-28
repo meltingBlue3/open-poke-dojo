@@ -1,60 +1,140 @@
 import type { PublicCatalogBrowseRow } from "@open-poke-dojo/protocol/client";
-import { useCatalogBrowse, useBrowseSearch } from "../../services/catalogBrowse";
-import { useCallback, useMemo, useState } from "react";
-import { expandDeck, testHandStats, type Format } from "@open-poke-dojo/cards/client";
 import {
-  cardsForFormat,
-  catalog as activeCatalog,
-  sampleHand,
-  ensurePrintFaces,
-} from "../../services/catalog";
-import { useDojoStore } from "../../services/dojoStore";
+  useCatalogBrowse,
+  useBrowseSearch,
+  type EnergyKindFilter,
+  type PokemonStageFilter,
+  type TrainerSubtypeFilter,
+} from "../../services/catalogBrowse";
+import { useCallback, useMemo, useState } from "react";
+import type { testHandStats, Format } from "@open-poke-dojo/cards/client";
+import { cardsForFormat, type sampleHand } from "../../services/catalog";
+import { useDojoStore, type UserDeck } from "../../services/dojoStore";
 import { usePrintFaces, useDecksQuery } from "../../services/queries";
 import { useIsMobile } from "../../hooks/useViewport";
 import { checkDeckLegality, getDeckBreakdown } from "../../utils/deckHelpers";
+import { defaultPublicFormat, type DeckSortMode } from "../../utils/deckBuilderUtils";
+import { prepareBuilder } from "./builderActions";
+
+export { prepareBuilder };
 
 type TestHandSession = ReturnType<typeof sampleHand>;
+export const UNSAVED_DRAFT_ID = "__unsaved_draft__";
+
+function resolveBuilderDeck(
+  decks: readonly UserDeck[],
+  editingDeckId: string,
+  unsavedDeckDraft: { name: string; format: Format } | null,
+): { deck: UserDeck | null; isUnsavedDraft: boolean } {
+  if (unsavedDeckDraft && !editingDeckId) {
+    return {
+      isUnsavedDraft: true,
+      deck: {
+        id: UNSAVED_DRAFT_ID,
+        revision: 0,
+        name: unsavedDeckDraft.name,
+        format: unsavedDeckDraft.format,
+        accentHex: "#2F80ED",
+        cards: [],
+        updatedAt: "未保存草稿",
+      },
+    };
+  }
+  return {
+    isUnsavedDraft: false,
+    deck: decks.find((d) => d.id === editingDeckId) ?? decks[0] ?? null,
+  };
+}
+
+function useBuilderStoreBindings() {
+  return {
+    account: useDojoStore((s) => s.account),
+    editingDeckId: useDojoStore((s) => s.editingDeckId),
+    unsavedDeckDraft: useDojoStore((s) => s.unsavedDeckDraft),
+    deckSyncStatus: useDojoStore((s) => s.deckSyncStatus),
+    deckSyncError: useDojoStore((s) => s.deckSyncError),
+    setRoute: useDojoStore((s) => s.setRoute),
+    setEditingDeckId: useDojoStore((s) => s.setEditingDeckId),
+    startNewDeckDraft: useDojoStore((s) => s.startNewDeckDraft),
+    updateNewDeckDraft: useDojoStore((s) => s.updateNewDeckDraft),
+    clearNewDeckDraft: useDojoStore((s) => s.clearNewDeckDraft),
+    createDeck: useDojoStore((s) => s.createDeck),
+    updateDeck: useDojoStore((s) => s.updateDeck),
+    duplicateDeck: useDojoStore((s) => s.duplicateDeck),
+    deleteDeck: useDojoStore((s) => s.deleteDeck),
+    refreshDecks: useDojoStore((s) => s.refreshDecks),
+    updateProfile: useDojoStore((s) => s.updateProfile),
+    openLobbyWithMode: useDojoStore((s) => s.openLobbyWithMode),
+    showToast: useDojoStore((s) => s.showToast),
+    setZoomCard: useDojoStore((s) => s.setZoomCard),
+  };
+}
+
+function useBuilderFilterState() {
+  const [search, setSearch] = useState("");
+  const [catFilter, setCatFilter] = useState<"all" | "pokemon" | "trainer" | "energy">("all");
+  const [attributes, setAttributes] = useState<number[]>([]);
+  const [subtype, setSubtype] = useState<TrainerSubtypeFilter | undefined>(undefined);
+  const [stage, setStage] = useState<PokemonStageFilter | undefined>(undefined);
+  const [ruleTag, setRuleTag] = useState<string | undefined>(undefined);
+  const [energyKind, setEnergyKind] = useState<EnergyKindFilter | undefined>(undefined);
+  const [dedupeNames, setDedupeNames] = useState(false);
+  return {
+    search,
+    setSearch,
+    catFilter,
+    setCatFilter,
+    attributes,
+    setAttributes,
+    subtype,
+    setSubtype,
+    stage,
+    setStage,
+    ruleTag,
+    setRuleTag,
+    energyKind,
+    setEnergyKind,
+    dedupeNames,
+    setDedupeNames,
+  };
+}
 
 export function useDeckBuilderState() {
   const isMobile = useIsMobile();
-  const account = useDojoStore((s) => s.account);
-  const editingDeckId = useDojoStore((s) => s.editingDeckId);
-  const updateDeck = useDojoStore((s) => s.updateDeck);
-  const showToast = useDojoStore((s) => s.showToast);
-  const setZoomCard = useDojoStore((s) => s.setZoomCard);
-
+  const store = useBuilderStoreBindings();
+  const filters = useBuilderFilterState();
   const { data: decks } = useDecksQuery();
-  const createDeck = useDojoStore((s) => s.createDeck);
-  const [importOpen, setImportOpen] = useState(false);
-
-  const deck = decks.find((d) => d.id === editingDeckId) ?? decks[0] ?? null;
-  const format = deck?.format ?? activeCatalog.formats[0]!;
-  const ids = deck?.cards.map((entry) => entry.printId) ?? [];
-  const deckFaces = usePrintFaces(format, ids, Boolean(deck));
+  const { deck, isUnsavedDraft } = resolveBuilderDeck(
+    decks,
+    store.editingDeckId,
+    store.unsavedDeckDraft,
+  );
+  const format = deck?.format ?? defaultPublicFormat();
+  const ids = useMemo(() => deck?.cards.map((entry) => entry.printId) ?? [], [deck]);
+  const deckFaces = usePrintFaces(format, ids, Boolean(deck && ids.length > 0));
   const facesReady = ids.length === 0 || Boolean(deckFaces.data && !deckFaces.isError);
+
+  const [importOpen, setImportOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [selection, setSelection] = useState<{
     row: PublicCatalogBrowseRow;
     format: Format;
   } | null>(null);
   const dismissSelection = useCallback(() => setSelection(null), []);
   const [switchingFormat, setSwitchingFormat] = useState(false);
-  const scopedCards = cardsForFormat(format);
-  const legality = deck ? checkDeckLegality(deck.cards, deck.format) : null;
-  const breakdown = deck ? getDeckBreakdown(deck.cards, deck.format) : null;
-
   const [mobileTab, setMobileTab] = useState<"deck" | "catalog">("deck");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [search, setSearch] = useState("");
-  const [attribute, setAttribute] = useState<number | null>(null);
-  const [catFilter, setCatFilter] = useState<"all" | "pokemon" | "trainer" | "energy">("all");
-
-  // Test Hand Simulator Modal state
+  const [sortMode, setSortMode] = useState<DeckSortMode>("structure");
   const [testHandOpen, setTestHandOpen] = useState(false);
   const [testSeed, setTestSeed] = useState(202612);
   const [testSession, setTestSession] = useState<TestHandSession | null>(null);
   const [revealPrizes, setRevealPrizes] = useState(false);
   const [statsSummary, setStatsSummary] = useState<ReturnType<typeof testHandStats> | null>(null);
 
+  const scopedCards = cardsForFormat(format);
+  const legality = deck ? checkDeckLegality(deck.cards, deck.format) : null;
+  const breakdown = deck ? getDeckBreakdown(deck.cards, deck.format) : null;
   const countMap = useMemo(() => {
     const m = new Map<number, number>();
     if (!deck) return m;
@@ -62,29 +142,36 @@ export function useDeckBuilderState() {
     return m;
   }, [deck]);
 
-  const { q, settled } = useBrowseSearch(search);
+  const { q, settled } = useBrowseSearch(filters.search);
   const browse = useCatalogBrowse(
     {
       format,
       q,
-      category: catFilter,
-      attributes: attribute === null ? [] : [attribute],
+      category: filters.catFilter,
+      attributes: filters.catFilter === "pokemon" ? filters.attributes : [],
+      subtype: filters.catFilter === "trainer" ? filters.subtype : undefined,
+      stage: filters.catFilter === "pokemon" ? filters.stage : undefined,
+      ruleTag: filters.ruleTag,
+      energyKind: filters.catFilter === "energy" ? filters.energyKind : undefined,
+      dedupe: filters.dedupeNames ? "name" : undefined,
       availability: "playable",
     },
     settled && Boolean(deck) && (!isMobile || mobileTab === "catalog"),
   );
+
   return {
     ids,
     isMobile,
-    account,
-    editingDeckId,
-    updateDeck,
-    showToast,
-    setZoomCard,
+    ...store,
+    ...filters,
     decks,
-    createDeck,
+    isUnsavedDraft,
     importOpen,
     setImportOpen,
+    exportOpen,
+    setExportOpen,
+    deleteConfirmOpen,
+    setDeleteConfirmOpen,
     deck,
     format,
     deckFaces,
@@ -101,12 +188,8 @@ export function useDeckBuilderState() {
     setMobileTab,
     viewMode,
     setViewMode,
-    search,
-    setSearch,
-    attribute,
-    setAttribute,
-    catFilter,
-    setCatFilter,
+    sortMode,
+    setSortMode,
     testHandOpen,
     setTestHandOpen,
     testSeed,
@@ -123,76 +206,7 @@ export function useDeckBuilderState() {
 }
 
 export type BuilderDraftModel = ReturnType<typeof useDeckBuilderState>;
-
-export function prepareBuilder(
-  draft: BuilderDraftModel & {
-    deck: NonNullable<BuilderDraftModel["deck"]>;
-    legality: NonNullable<BuilderDraftModel["legality"]>;
-    breakdown: NonNullable<BuilderDraftModel["breakdown"]>;
-  },
-) {
-  const {
-    updateDeck,
-    showToast,
-    deck,
-    format,
-    facesReady,
-    legality,
-    setTestHandOpen,
-    testSeed,
-    setTestSeed,
-    setTestSession,
-    setRevealPrizes,
-    setStatsSummary,
-  } = draft;
-  const adjustCard = async (printId: number, delta: number) => {
-    try {
-      if (delta > 0 && !(await ensurePrintFaces(format, [printId]))[printId]) {
-        showToast("这张印刷在当前赛制不可用。");
-        return;
-      }
-      const state = useDojoStore.getState();
-      const latest = state.decks.find((d) => d.id === deck.id);
-      if (
-        !latest ||
-        latest.format !== format ||
-        state.route !== "builder" ||
-        (state.editingDeckId && state.editingDeckId !== deck.id)
-      )
-        return;
-      const current = latest.cards.find((c) => c.printId === printId)?.count ?? 0;
-      if (
-        (delta > 0 && latest.cards.reduce((n, c) => n + c.count, 0) >= 60) ||
-        (delta < 0 && !current)
-      )
-        return;
-      const next = Math.max(0, current + delta);
-      const nextCards = latest.cards
-        .filter((c) => c.printId !== printId)
-        .concat(next ? [{ printId, count: next }] : []);
-      updateDeck(latest.id, { cards: nextCards });
-    } catch {
-      showToast("卡牌资料加载失败，请重试。");
-    }
-  };
-
-  const openTestHand = (nextSeed?: number) => {
-    if (!facesReady || !legality.legal) return;
-    const seedToUse = nextSeed ?? testSeed + 17;
-    const expanded = expandDeck(deck.cards);
-    const session = sampleHand(expanded, seedToUse, deck.format);
-    const stats = testHandStats(100, (i) => sampleHand(expanded, seedToUse + i, deck.format));
-    setTestSeed(seedToUse);
-    setTestSession(session);
-    setStatsSummary(stats);
-    setRevealPrizes(false);
-    setTestHandOpen(true);
-  };
-  return { ...draft, adjustCard, openTestHand };
-}
-
 export type BuilderModel = ReturnType<typeof prepareBuilder>;
-
 export type TestHandModel = BuilderModel & {
   testSession: NonNullable<BuilderModel["testSession"]>;
 };

@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import layers from "../screenLayers.module.css";
 import { UiIcon } from "@open-poke-dojo/ui";
+import { useDojoStore } from "../../services/dojoStore";
 import type { BuilderModel } from "./useDeckBuilderState";
 import { TestHandStats } from "./TestHandStats";
 import { TestHandCards } from "./TestHandCards";
@@ -11,10 +13,23 @@ export function TestHandModal({
   model: BuilderModel & { testSession: NonNullable<BuilderModel["testSession"]> };
 }) {
   const { isMobile, deck, setTestHandOpen, testSession } = model;
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      const state = useDojoStore.getState();
+      if (state.zoomCard || state.zoomCollection) return;
+      setTestHandOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [setTestHandOpen]);
+
   return (
     <div
       role="dialog"
       aria-modal="true"
+      aria-label="起手 7 张试抽模拟器"
       data-testid="test-hand-modal"
       onClick={() => setTestHandOpen(false)}
       style={{
@@ -59,20 +74,16 @@ export function TestHandModal({
           </div>
           <button
             type="button"
+            className="ico-btn"
+            aria-label="关闭起手试抽"
             onClick={() => setTestHandOpen(false)}
-            style={{ border: "none", background: "none", cursor: "pointer" }}
           >
-            <UiIcon name="close" size={20} />
+            <UiIcon name="close" size={18} />
           </button>
         </div>
 
-        {/* Stats Bar */}
         <TestHandStats model={model} />
-
-        {/* Hand Cards */}
         <TestHandCards model={model} />
-
-        {/* 6 Prize Cards with Reveal Toggle */}
         <TestHandPrizes model={model} />
       </div>
     </div>

@@ -16,6 +16,8 @@ export function TestHandCards({
     setTestSession,
     openTestHand,
   } = model;
+  const deckEmpty = testSession.remainingDeck.length === 0;
+
   return (
     <div>
       <div
@@ -23,6 +25,8 @@ export function TestHandCards({
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
+          gap: 8,
+          flexWrap: "wrap",
           marginBottom: 8,
         }}
       >
@@ -32,35 +36,19 @@ export function TestHandCards({
         <div style={{ display: "flex", gap: 8 }}>
           <button
             type="button"
+            className="btn btn-line btn-sm"
             data-testid="test-hand-draw-one-btn"
+            disabled={deckEmpty}
+            title={deckEmpty ? "牌库已抽空" : "从牌库顶再抽 1 张"}
             onClick={() => setTestSession((prev) => (prev ? drawNextTestCard(prev) : prev))}
-            style={{
-              border: "1px solid var(--line)",
-              borderRadius: 9,
-              padding: "6px 12px",
-              backgroundColor: "var(--surface)",
-              color: "var(--navy)",
-              fontSize: 12.5,
-              fontWeight: 800,
-              cursor: "pointer",
-            }}
           >
-            + 抽 1 张
+            {deckEmpty ? "牌库已空" : "+ 抽 1 张"}
           </button>
           <button
             type="button"
+            className="btn btn-y btn-sm"
             data-testid="test-hand-redealt-btn"
             onClick={() => openTestHand(testSeed + 31)}
-            style={{
-              border: "none",
-              borderRadius: 9,
-              padding: "6px 12px",
-              backgroundColor: "var(--yellow)",
-              color: "var(--navy)",
-              fontSize: 12.5,
-              fontWeight: 900,
-              cursor: "pointer",
-            }}
           >
             重新发牌
           </button>

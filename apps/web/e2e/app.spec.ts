@@ -216,13 +216,12 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     await assertZeroRankWording(page);
     await assertNoHorizontalOverflow(page);
 
-    // Decks empty state & Builder empty state (retains subnav, no preset restore)
+    // Decks empty state (2-tab subnav: 我的卡组 / 卡牌图鉴; Builder is an independent workbench)
     await page.getByTestId("nav-decks").click();
     await expect(page.getByTestId("decks-empty-state")).toBeVisible();
-    await assertNoHorizontalOverflow(page);
-    await page.getByTestId("deck-subnav-builder").click();
-    await expect(page.getByTestId("deck-subnav-builder")).toBeVisible();
-    await expect(page.getByTestId("builder-empty-state")).toBeVisible();
+    await expect(page.getByTestId("deck-subnav-decks")).toBeVisible();
+    await expect(page.getByTestId("deck-subnav-gallery")).toBeVisible();
+    await expect(page.getByTestId("deck-subnav-builder")).toHaveCount(0);
     await assertNoHorizontalOverflow(page);
 
     // Friends empty state (list + requests)
@@ -265,21 +264,33 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     await expect(page.getByTestId("spectate-room-btn")).toBeEnabled();
     await assertNoHorizontalOverflow(page);
 
-    // From Home empty stage, create a 0/60 blank draft -> verify builder draft empty state, Home draft guards & lobby draft CTA
+    // From Home empty stage, clicking "新建卡组" opens a deferred unsaved draft workbench without persisting an empty deck
     await page.getByTestId("nav-home").click();
-    const createDraftResp = page.waitForResponse(
-      (r) =>
-        r.request().method() === "POST" && new URL(r.url()).pathname.endsWith("/decks") && r.ok(),
-    );
     await page.getByTestId("home-create-deck-btn").click();
-    await createDraftResp;
     await expect(page.getByTestId("builder-draft-empty-state")).toBeVisible();
+    await expect(page.getByTestId("builder-sync-status")).toContainText("未保存草稿");
     if (isMobile) {
       await assertMobileFormFontSizes(page, "deck-builder-header");
       await expect(page.getByTestId("builder-mobile-goto-catalog-btn")).toBeVisible();
       await page.getByTestId("builder-mobile-goto-catalog-btn").click();
       await assertMobileFormFontSizes(page, "deck-builder-catalog");
     }
+
+    // Leaving without adding a card or editing the name does not leave an empty ghost deck
+    await page.getByTestId("builder-back-btn").click();
+    await expect(page.getByTestId("decks-empty-state")).toBeVisible();
+
+    // Starting a new draft and committing a custom name persists the draft deck
+    await page.getByTestId("decks-empty-create-btn").click();
+    const createDraftResp = page.waitForResponse(
+      (r) =>
+        r.request().method() === "POST" && new URL(r.url()).pathname.endsWith("/decks") && r.ok(),
+    );
+    const nameInput = page.getByTestId("builder-deck-name-input");
+    await nameInput.fill("自定义草稿卡组");
+    await nameInput.press("Enter");
+    await createDraftResp;
+    await expect(page.getByTestId("builder-sync-status")).toContainText("已同步");
 
     // Returning to Home with only a 0/60 draft must show "继续构筑" (no "开始对战" / "切换" / "开始第一局练牌")
     await page.getByTestId("nav-home").click();
@@ -327,7 +338,7 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     await page.getByTestId("mode-tab-solo_mirror").click();
     await page
       .getByTestId("lobby-deck-grid")
-      .getByRole("button", { name: /新建卡组/ })
+      .getByRole("button", { name: /自定义草稿卡组/ })
       .click();
     await expect(page.getByTestId("lobby-continue-builder-btn")).toBeVisible();
     if (isMobile) {
@@ -342,18 +353,22 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
       await page.getByRole("button", { name: "关闭卡组详情" }).click();
     }
 
-    // Delete both decks down to 0 -> verify clean return to empty state
+    // Export modal & confirmed delete down to 0 -> verify clean return to empty state
     await page.getByTestId("nav-decks").click();
     if (isMobile) {
-      await page.locator('button[title="导出代码"]').first().click();
+      await page.locator("[data-testid^='deck-more-']").first().click();
+      await page.locator("[data-testid^='export-deck-']").first().click();
       await assertMobileFormFontSizes(page, "decks-export-modal");
       await page.getByRole("button", { name: "关闭导出" }).click();
     }
     for (let i = 0; i < 2; i += 1) {
+      await page.locator("[data-testid^='deck-more-']").first().click();
+      await page.locator("[data-testid^='delete-deck-']").first().click();
+      await expect(page.getByTestId("confirm-delete-deck-modal")).toBeVisible();
       const deleteResp = page.waitForResponse(
         (r) => r.request().method() === "DELETE" && r.url().includes("/api/decks/") && r.ok(),
       );
-      await page.locator("[data-testid^='delete-deck-']").first().click();
+      await page.getByTestId("confirm-delete-deck-btn").click();
       await deleteResp;
     }
     await expect(page.getByTestId("decks-empty-state")).toBeVisible();
@@ -458,9 +473,20 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     await expect(testHandBtn).toBeEnabled();
 
     // 4 consecutive quantity edits on printId 2 (基本火能量): -1, -1, +1, +1
+    // Card order in its section must stay stable (no teleporting on +/-)
+    const energySlots = page
+      .getByTestId("builder-section-energy")
+      .locator("[data-testid^='deck-card-slot-']");
+    const orderBefore = await energySlots.evaluateAll((els) =>
+      els.map((el) => el.getAttribute("data-testid")),
+    );
     await page.getByTestId("deck-dec-2").click();
     await expect(status).toContainText("59");
     await expect(testHandBtn).toBeDisabled();
+    const orderAfter = await energySlots.evaluateAll((els) =>
+      els.map((el) => el.getAttribute("data-testid")),
+    );
+    expect(orderAfter).toEqual(orderBefore);
 
     await page.getByTestId("deck-dec-2").click();
     await expect(status).toContainText("58");
@@ -471,6 +497,7 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     await page.getByTestId("deck-inc-2").click();
     await expect(status).toContainText("60/60");
     await expect(testHandBtn).toBeEnabled();
+    await expect(page.getByTestId("deck-inc-2")).toBeDisabled();
 
     // Launch Test Hand simulator
     await testHandBtn.click();
@@ -494,6 +521,8 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     await expect(page.getByTestId("test-hand-prizes").locator("[data-card-print-id]")).toHaveCount(
       6,
     );
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("test-hand-modal")).toHaveCount(0);
     await assertNoHorizontalOverflow(page);
   });
 
@@ -1044,8 +1073,9 @@ gardevoirTest("8. Gardevoir ex: Embrace and counters", async ({ page, dealURL },
     ["振翼发测试B", flutterCode],
   ] as const) {
     await page.getByTestId("import-deck-open-btn").click();
-    await page.getByPlaceholder("卡组名称").fill(name);
-    await page.getByPlaceholder("粘贴 OPD2-... 卡组代码").fill(code);
+    const importDialog = page.getByTestId("import-deck-modal");
+    await importDialog.getByPlaceholder("卡组名称").fill(name);
+    await importDialog.getByPlaceholder("粘贴 OPD2-... 卡组代码").fill(code);
     const saveDeckResp = page.waitForResponse(
       (r) =>
         new URL(r.url()).pathname.endsWith("/decks") && r.request().method() === "POST" && r.ok(),
@@ -1053,7 +1083,7 @@ gardevoirTest("8. Gardevoir ex: Embrace and counters", async ({ page, dealURL },
     await page.getByRole("button", { name: "确认导入" }).click();
     await saveDeckResp;
     await expect(page.getByTestId("builder-legality-status")).toContainText("60/60");
-    await page.getByTestId("deck-subnav-decks").click();
+    await page.getByTestId("builder-back-btn").click();
     await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
   }
 
@@ -1867,15 +1897,16 @@ test("format-scoped catalog switches the effective face and prevents saving an i
   // The deck's own format governs construction and no incompatible format change is saved.
   await page.getByTestId("nav-decks").click();
   await page.getByTestId(`edit-deck-${ids["deck-porygon-reversal"]}`).click();
-  const select = page.getByRole("combobox");
-  await expect(select).toHaveValue("expanded");
-  await select.selectOption("standard");
-  await expect(select).toHaveValue("expanded");
+  const builderFormat = page.getByTestId("builder-format-picker");
+  await expect(builderFormat).toContainText("开放");
+  await builderFormat.click();
+  await page.getByTestId("builder-format-standard").click();
+  await expect(builderFormat).toContainText("开放");
   await expect(
     page.getByText("这套卡组包含目标赛制不可用卡牌，请先移除再切换赛制。"),
   ).toBeVisible();
   if (testInfo.project.name.includes("mobile")) {
-    await page.getByRole("button", { name: "添加卡牌", exact: true }).click();
+    await page.getByRole("tab", { name: "添加卡牌", exact: true }).click();
   }
   await assertNoHorizontalOverflow(page);
 });

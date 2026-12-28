@@ -1,148 +1,133 @@
-import { useState, useEffect } from "react";
-import { encodeDeckShare } from "@open-poke-dojo/protocol/client";
-import { catalog, catalogScope } from "../services/catalog";
-import { CardBackSvg, UiIcon } from "@open-poke-dojo/ui";
-import { useDojoStore } from "../services/dojoStore";
+import "../components/builder/deckWorkbench.css";
+import { useMemo, useState } from "react";
+import { UiIcon } from "@open-poke-dojo/ui";
+import { useDojoStore, type UserDeck } from "../services/dojoStore";
 import { useDecksQuery } from "../services/queries";
-
-import { checkDeckLegality, formatLabel, getDeckBreakdown } from "../utils/deckHelpers";
-import { ShowcaseFan } from "../components/ShowcaseFan";
+import { checkDeckLegality } from "../utils/deckHelpers";
 import { EmptyState } from "../components/EmptyState";
+import { FormatPicker } from "../components/FormatPicker";
 import { ImportDeckModal } from "../components/ImportDeckModal";
+import { DeckCenterSubNav } from "../components/decks/DeckCenterSubNav";
+import { DeckCardTile } from "../components/decks/DeckCardTile";
+import { ExportDeckModal, type ExportDeckTarget } from "../components/decks/ExportDeckModal";
+import { ConfirmDeleteDeckModal } from "../components/decks/ConfirmDeleteDeckModal";
 
-export function DeckCenterSubNav({ active }: { active: "decks" | "builder" | "gallery" }) {
-  const setRoute = useDojoStore((s) => s.setRoute);
+export { DeckCenterSubNav } from "../components/decks/DeckCenterSubNav";
+
+type DeckListSort = "recent" | "name" | "legal" | "count";
+
+function DeckEmptyIllustration() {
   return (
-    <div
-      style={{
-        display: "inline-flex",
-        gap: 6,
-        backgroundColor: "var(--surface)",
-        padding: 4,
-        borderRadius: 12,
-        border: "1px solid var(--line)",
-      }}
-    >
-      {(
-        [
-          { id: "decks", label: "我的卡组" },
-          { id: "builder", label: "实时构筑器" },
-          { id: "gallery", label: "卡牌图鉴" },
-        ] as const
-      ).map((tab) => (
-        <button
-          key={tab.id}
-          type="button"
-          data-testid={`deck-subnav-${tab.id}`}
-          onClick={() => setRoute(tab.id)}
-          style={{
-            border: "none",
-            borderRadius: 9,
-            padding: "7px 14px",
-            backgroundColor: active === tab.id ? "var(--navy)" : "transparent",
-            color: active === tab.id ? "#ffffff" : "var(--ink2)",
-            fontSize: 13,
-            fontWeight: 800,
-            cursor: "pointer",
-          }}
-        >
-          {tab.label}
-        </button>
-      ))}
-    </div>
+    <svg width="64" height="54" viewBox="0 0 64 54" fill="none">
+      <rect
+        x="8"
+        y="11"
+        width="28"
+        height="38"
+        rx="5"
+        transform="rotate(-10 8 11)"
+        stroke="#94a8c6"
+        strokeWidth="1.8"
+        strokeDasharray="4 3"
+        fill="#f2f6fc"
+      />
+      <rect
+        x="28"
+        y="6"
+        width="28"
+        height="38"
+        rx="5"
+        transform="rotate(10 28 6)"
+        stroke="#94a8c6"
+        strokeWidth="1.8"
+        strokeDasharray="4 3"
+        fill="#f2f6fc"
+      />
+      <rect
+        x="18"
+        y="6"
+        width="28"
+        height="38"
+        rx="5"
+        stroke="#1b2a4a"
+        strokeWidth="2"
+        fill="#ffffff"
+      />
+      <path d="M32 19v12M26 25h12" stroke="#2f80ed" strokeWidth="2.2" strokeLinecap="round" />
+    </svg>
   );
 }
 
+function sortDecks(decks: readonly UserDeck[], sortBy: DeckListSort, defaultDeckId: string) {
+  const list = [...decks];
+  if (sortBy === "recent") return list;
+  if (sortBy === "name") {
+    return list.sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
+  }
+  if (sortBy === "count") {
+    const count = (d: UserDeck) => d.cards.reduce((s, c) => s + c.count, 0);
+    return list.sort((a, b) => count(b) - count(a) || a.name.localeCompare(b.name, "zh-CN"));
+  }
+  return list.sort((a, b) => {
+    const aActive = a.id === defaultDeckId ? 1 : 0;
+    const bActive = b.id === defaultDeckId ? 1 : 0;
+    if (aActive !== bActive) return bActive - aActive;
+    const aLegal = checkDeckLegality(a.cards, a.format).legal ? 1 : 0;
+    const bLegal = checkDeckLegality(b.cards, b.format).legal ? 1 : 0;
+    return bLegal - aLegal || a.name.localeCompare(b.name, "zh-CN");
+  });
+}
+
 export function DecksScreen() {
-  const account = useDojoStore((s) => s.account);
-  const setRoute = useDojoStore((s) => s.setRoute);
-  const setEditingDeckId = useDojoStore((s) => s.setEditingDeckId);
-  const createDeck = useDojoStore((s) => s.createDeck);
-  const duplicateDeck = useDojoStore((s) => s.duplicateDeck);
+  const defaultDeckId = useDojoStore((s) => s.account.defaultDeckId);
+  const startNewDeckDraft = useDojoStore((s) => s.startNewDeckDraft);
   const deleteDeck = useDojoStore((s) => s.deleteDeck);
-  const updateProfile = useDojoStore((s) => s.updateProfile);
-  const setZoomCard = useDojoStore((s) => s.setZoomCard);
   const showToast = useDojoStore((s) => s.showToast);
 
   const { data: decks } = useDecksQuery();
-  const [exporting, setExporting] = useState<{ name: string; code: string } | null>(null);
+  const [exportTarget, setExportTarget] = useState<ExportDeckTarget | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<UserDeck | null>(null);
   const [importOpen, setImportOpen] = useState(false);
 
-  useEffect(() => {
-    const dismiss = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setExporting(null);
-      }
-    };
-    window.addEventListener("keydown", dismiss);
-    return () => window.removeEventListener("keydown", dismiss);
-  }, []);
+  const [search, setSearch] = useState("");
+  const [formatFilter, setFormatFilter] = useState("");
+  const [sortBy, setSortBy] = useState<DeckListSort>("recent");
+
+  const visibleDecks = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const filtered = decks.filter((deck) => {
+      if (formatFilter && deck.format !== formatFilter) return false;
+      if (q && !deck.name.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    return sortDecks(filtered, sortBy, defaultDeckId);
+  }, [decks, search, formatFilter, sortBy, defaultDeckId]);
+
+  const hasFilters = Boolean(search.trim() || formatFilter);
+
+  const handleCreateNew = () => {
+    startNewDeckDraft(formatFilter || undefined);
+  };
 
   return (
-    <div
-      style={{
-        padding: 0,
-        width: "100%",
-        margin: "0 auto",
-      }}
-    >
-      <header
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: 12,
-          marginBottom: 20,
-        }}
-      >
-        <div>
-          <div style={{ marginTop: 0 }}>
-            <DeckCenterSubNav active="decks" />
-          </div>
-        </div>
-        <div style={{ display: "flex", gap: 8 }}>
+    <div className="decks-page">
+      <header className="decks-header">
+        <DeckCenterSubNav active="decks" />
+        <div className="decks-header-actions">
           <button
             type="button"
+            className="btn btn-line btn-sm"
             data-testid="import-deck-open-btn"
             onClick={() => setImportOpen(true)}
-            style={{
-              border: "1.5px solid var(--line)",
-              borderRadius: 11,
-              padding: "9px 14px",
-              backgroundColor: "var(--surface)",
-              color: "var(--navy)",
-              fontSize: 13,
-              fontWeight: 700,
-              cursor: "pointer",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-            }}
           >
             <UiIcon name="import" size={15} />
             导入代码
           </button>
           <button
             type="button"
+            className="btn btn-y btn-sm"
             data-testid="create-deck-btn"
-            onClick={() => {
-              createDeck("新建测试卡组", catalog.formats[0]!, []);
-              setRoute("builder");
-            }}
-            style={{
-              border: "none",
-              borderRadius: 11,
-              padding: "9px 16px",
-              backgroundColor: "var(--yellow)",
-              color: "var(--navy)",
-              fontSize: 13,
-              fontWeight: 900,
-              cursor: "pointer",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-            }}
+            onClick={handleCreateNew}
           >
             <UiIcon name="plus" size={15} />
             新建卡组
@@ -150,53 +135,55 @@ export function DecksScreen() {
         </div>
       </header>
 
+      {decks.length > 0 && (
+        <div className="decks-toolbar" data-testid="decks-toolbar">
+          <div className="decks-search-wrap">
+            <UiIcon name="search" size={15} className="decks-search-icon" />
+            <input
+              type="search"
+              className="field-control field-control-compact decks-search-input"
+              aria-label="搜索我的卡组"
+              placeholder="搜索我的卡组…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <FormatPicker
+            prefix="decks-format"
+            value={formatFilter}
+            onChange={setFormatFilter}
+            allowAll
+            compact
+            showCaption={false}
+            ariaLabel="按赛制筛选卡组"
+          />
+          <div className="decks-sort-pills" role="group" aria-label="排序方式">
+            {(
+              [
+                { id: "recent", label: "默认" },
+                { id: "legal", label: "合法优先" },
+                { id: "count", label: "张数" },
+                { id: "name", label: "名称" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                aria-pressed={sortBy === opt.id}
+                className={sortBy === opt.id ? "deck-chip-btn is-active" : "deck-chip-btn"}
+                onClick={() => setSortBy(opt.id)}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {decks.length === 0 ? (
         <EmptyState
           testId="decks-empty-state"
-          illustration={
-            <svg width="64" height="54" viewBox="0 0 64 54" fill="none">
-              <rect
-                x="8"
-                y="11"
-                width="28"
-                height="38"
-                rx="5"
-                transform="rotate(-10 8 11)"
-                stroke="#94a8c6"
-                strokeWidth="1.8"
-                strokeDasharray="4 3"
-                fill="#f2f6fc"
-              />
-              <rect
-                x="28"
-                y="6"
-                width="28"
-                height="38"
-                rx="5"
-                transform="rotate(10 28 6)"
-                stroke="#94a8c6"
-                strokeWidth="1.8"
-                strokeDasharray="4 3"
-                fill="#f2f6fc"
-              />
-              <rect
-                x="18"
-                y="6"
-                width="28"
-                height="38"
-                rx="5"
-                stroke="#1b2a4a"
-                strokeWidth="2"
-                fill="#ffffff"
-              />
-              <path
-                d="M32 19v12M26 25h12"
-                stroke="#2f80ed"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-            </svg>
-          }
+          illustration={<DeckEmptyIllustration />}
           title="还没有保存的卡组"
           description="从零构筑你的第一套 60 张卡组，或粘贴卡表或 OPD2 代码一键导入。"
           actions={[
@@ -204,10 +191,7 @@ export function DecksScreen() {
               label: "新建卡组",
               icon: "plus",
               testId: "decks-empty-create-btn",
-              onClick: () => {
-                createDeck("新建测试卡组", catalog.formats[0]!, []);
-                setRoute("builder");
-              },
+              onClick: handleCreateNew,
             },
             {
               label: "导入代码",
@@ -218,159 +202,55 @@ export function DecksScreen() {
             },
           ]}
         />
+      ) : visibleDecks.length === 0 ? (
+        <EmptyState
+          compact
+          testId="decks-filter-empty-state"
+          icon="search"
+          title="没有符合条件的卡组"
+          description="尝试修改搜索关键词或切换赛制筛选。"
+          actions={
+            hasFilters
+              ? [
+                  {
+                    label: "清除筛选",
+                    variant: "secondary",
+                    onClick: () => {
+                      setSearch("");
+                      setFormatFilter("");
+                    },
+                  },
+                ]
+              : undefined
+          }
+        />
       ) : (
         <div className="decks-grid">
-          {decks.map((deck) => {
-            const info = getDeckBreakdown(deck.cards, deck.format);
-            const leg = checkDeckLegality(deck.cards, deck.format);
-            const isActive = deck.id === account.defaultDeckId;
-            return (
-              <article className={`dk-tile ${isActive ? "is-act" : ""}`} key={deck.id}>
-                {info.coverCards.length > 0 ? (
-                  <ShowcaseFan cards={info.coverCards} variant="dk" onZoom={setZoomCard} />
-                ) : (
-                  <div
-                    className="dk-top water"
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      opacity: 0.72,
-                    }}
-                  >
-                    <CardBackSvg backId={account.cosmetics.cardBackId} width={64} />
-                  </div>
-                )}
-                {isActive && <span className="pill pill-ok">出战中</span>}
-                <span className={leg.legal ? "pill pill-dark" : "pill pill-err"}>
-                  {info.total}/60
-                </span>
-                <div className="dk-head">
-                  <b>{deck.name}</b>
-                  <span className="pill">{formatLabel(deck.format)}</span>
-                </div>
-                <div className="dk-ratio">
-                  <i className="p" style={{ flex: info.pokemon }} />
-                  <i className="t" style={{ flex: info.trainer }} />
-                  <i className="e" style={{ flex: info.energy }} />
-                </div>
-                <div className="dk-nums">
-                  <span>宝可梦 {info.pokemon}</span>
-                  <span>训练家 {info.trainer}</span>
-                  <span>能量 {info.energy}</span>
-                </div>
-                <div className="deck-actions">
-                  <button
-                    className="btn btn-navy btn-sm"
-                    data-testid={`edit-deck-${deck.id}`}
-                    onClick={() => {
-                      setEditingDeckId(deck.id);
-                      setRoute("builder");
-                    }}
-                  >
-                    编辑 / 试抽
-                  </button>
-                  <button
-                    className="btn btn-ghost btn-sm"
-                    disabled={isActive}
-                    onClick={() => {
-                      updateProfile({ defaultDeckId: deck.id });
-                      showToast(`已将「${deck.name}」设为主力卡组`);
-                    }}
-                  >
-                    {isActive ? "已出战" : "设为出战"}
-                  </button>
-                  <button
-                    className="btn btn-line btn-sm"
-                    title="复制"
-                    onClick={() => {
-                      duplicateDeck(deck.id);
-                      showToast("已复制卡组副本");
-                    }}
-                  >
-                    <UiIcon name="duplicate" size={14} />
-                  </button>
-                  <button
-                    className="btn btn-line btn-sm"
-                    title="导出代码"
-                    onClick={async () => {
-                      try {
-                        setExporting({
-                          name: deck.name,
-                          code: encodeDeckShare({
-                            ...catalogScope(),
-                            format: deck.format,
-                            cards: deck.cards,
-                          }),
-                        });
-                      } catch {
-                        showToast("当前卡组内容无法导出代码");
-                      }
-                    }}
-                  >
-                    <UiIcon name="export" size={14} />
-                  </button>
-                  <button
-                    className="btn btn-line btn-sm"
-                    title="删除"
-                    aria-label="删除"
-                    data-testid={`delete-deck-${deck.id}`}
-                    onClick={() => deleteDeck(deck.id)}
-                  >
-                    <UiIcon name="trash" size={14} />
-                  </button>
-                </div>
-              </article>
-            );
-          })}
+          {visibleDecks.map((deck) => (
+            <DeckCardTile
+              key={deck.id}
+              deck={deck}
+              isActive={deck.id === defaultDeckId}
+              onExport={setExportTarget}
+              onRequestDelete={setDeleteTarget}
+            />
+          ))}
         </div>
       )}
 
-      {exporting && (
-        <div className="notice-shade" onClick={() => setExporting(null)}>
-          <section
-            className="card-box"
-            role="dialog"
-            aria-label="导出代码"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="box-hd">
-              <h3>{exporting.name}</h3>
-              <button className="ico-btn" aria-label="关闭导出" onClick={() => setExporting(null)}>
-                <UiIcon name="close" />
-              </button>
-            </div>
-            <textarea
-              readOnly
-              className="field-control field-control-compact field-control-muted"
-              aria-label="卡组代码"
-              style={{
-                width: "100%",
-                padding: 12,
-                borderRadius: 12,
-                marginBottom: 10,
-              }}
-              rows={5}
-              value={exporting.code}
-              onFocus={(e) => e.currentTarget.select()}
-            />
-            <button
-              className="btn btn-y btn-full"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(exporting.code);
-                  setExporting(null);
-                  showToast("已复制卡组代码");
-                } catch {
-                  showToast("请选中卡组代码手动复制");
-                }
-              }}
-            >
-              复制代码
-            </button>
-          </section>
-        </div>
-      )}
+      <ExportDeckModal deck={exportTarget} onClose={() => setExportTarget(null)} />
+      <ConfirmDeleteDeckModal
+        deck={deleteTarget}
+        isActive={deleteTarget?.id === defaultDeckId}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => {
+          if (!deleteTarget) return;
+          const deletedName = deleteTarget.name;
+          deleteDeck(deleteTarget.id);
+          setDeleteTarget(null);
+          showToast(`已删除「${deletedName}」`);
+        }}
+      />
       <ImportDeckModal open={importOpen} onClose={() => setImportOpen(false)} />
     </div>
   );

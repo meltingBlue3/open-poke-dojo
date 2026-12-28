@@ -1,4 +1,5 @@
 import { ensurePrintFaces } from "../services/catalog";
+import { addGalleryCardToDeck, resolveTargetDeck } from "./galleryAddCard";
 import { Emblem } from "./Brand";
 import { EffectiveCardRules } from "./EffectiveCardRules";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
@@ -48,10 +49,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const toastMessage = useDojoStore((s) => s.toastMessage);
   const clearToast = useDojoStore((s) => s.clearToast);
   const showToast = useDojoStore((s) => s.showToast);
-  const updateDeck = useDojoStore((s) => s.updateDeck);
+  const editingDeckId = useDojoStore((s) => s.editingDeckId);
   const decks = useDojoStore((s) => s.decks);
 
-  const currentDeck = decks.find((d) => d.id === account.defaultDeckId) ?? decks[0];
+  const currentDeck = resolveTargetDeck(decks, editingDeckId, account.defaultDeckId);
   const [pillExpanded, setPillExpanded] = useState(false);
 
   useEffect(() => {
@@ -250,7 +251,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <h1>{title}</h1>
               <div className="w-bar-r">{user}</div>
             </header>
-            <main key={route} className="w-body">
+            <main key={route} className={route === "builder" ? "w-body builder-body" : "w-body"}>
               <div className="w-content" data-testid="app-main-content">
                 {children}
               </div>
@@ -563,50 +564,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button
             className="btn btn-y"
             data-testid="gallery-add"
-            onClick={async () => {
-              let faces: Awaited<ReturnType<typeof ensurePrintFaces>>;
-              try {
-                faces = await ensurePrintFaces(currentDeck.format, [zoomCard.printId]);
-              } catch {
-                showToast("无法加载当前卡组赛制，请重试。");
-                return;
-              }
-              const state = useDojoStore.getState();
-              const latest =
-                state.decks.find((deck) => deck.id === state.account.defaultDeckId) ??
-                state.decks[0];
-              if (
-                state.route !== "gallery" ||
-                state.zoomCard !== zoomCard ||
-                latest?.id !== currentDeck.id ||
-                latest.format !== currentDeck.format
-              )
-                return;
-              const deckFace = faces[zoomCard.printId];
-              if (!deckFace) {
-                showToast("此卡牌不适用于当前卡组的赛制，请切换赛制或卡组。");
-                return;
-              }
-              const count = latest.cards.find((c) => c.printId === deckFace.printId)?.count ?? 0;
-              setZoomCard(null);
-              if (latest.cards.reduce((sum, c) => sum + c.count, 0) >= 60) {
-                showToast("卡组已满，请先在构筑器移除一张卡");
-                return;
-              }
-              if (count >= 4 && !(deckFace.category === "energy" && deckFace.basic)) {
-                showToast("该卡已达同名卡上限");
-                return;
-              }
-              const cards = count
-                ? latest.cards.map((c) =>
-                    c.printId === zoomCard.printId ? { ...c, count: count + 1 } : c,
-                  )
-                : [...latest.cards, { printId: zoomCard.printId, count: 1 }];
-              updateDeck(currentDeck.id, { cards });
-              showToast(`已将「${deckFace.name}」加入「${currentDeck.name}」`);
-            }}
+            onClick={() => void addGalleryCardToDeck(zoomCard, currentDeck)}
           >
-            ＋ 加入当前卡组（{currentDeck.name}）
+            ＋ 加入卡组（{currentDeck.name}）
           </button>
         )}
       </CardZoomModal>

@@ -30,9 +30,18 @@ test("large catalog pages, searches, and admits only playable print IDs to a dra
   await page.getByTestId("onboard-finish-btn").click();
   await expect(page.getByTestId("dojo-practice-stats")).toBeVisible();
   expect(urls).toEqual([]);
-  // Select a real empty draft first so that "cannot add" is not just "no deck selected".
+  // Materialize a real empty draft first so that "cannot add" is not just "no deck selected".
   await page.getByTestId("home-create-deck-btn").click();
   await expect(page.getByTestId("builder-draft-empty-state")).toBeVisible();
+  const draftCreated = page.waitForResponse(
+    (r) =>
+      r.request().method() === "POST" && new URL(r.url()).pathname.endsWith("/decks") && r.ok(),
+  );
+  const nameField = page.getByTestId("builder-deck-name-input");
+  await nameField.fill("分页试牌草稿");
+  await nameField.press("Enter");
+  const createdDeck = (await (await draftCreated).json()) as { id: string };
+  await page.getByTestId("builder-back-btn").click();
   await page.getByTestId("deck-subnav-gallery").click();
 
   const grid = page.getByTestId("gallery-card-grid"),
@@ -82,9 +91,10 @@ test("large catalog pages, searches, and admits only playable print IDs to a dra
     ),
   ).toEqual([]);
 
-  await page.getByTestId("deck-subnav-builder").click();
+  await page.getByTestId("deck-subnav-decks").click();
+  await page.getByTestId(`edit-deck-${createdDeck.id}`).click();
   if (isMobile) await page.getByTestId("builder-mobile-goto-catalog-btn").click();
-  const picks = page.getByRole("textbox", { name: "搜索此赛制可用卡牌" });
+  const picks = page.getByRole("searchbox", { name: "搜索此赛制可用卡牌" });
   await picks.fill("500003");
   await expect(page.getByText("没有匹配的可玩卡牌。")).toBeVisible();
   await expect(page.getByTestId("catalog-add-500003")).toHaveCount(0);
@@ -98,7 +108,7 @@ test("large catalog pages, searches, and admits only playable print IDs to a dra
   );
   await add.click();
   await saved;
-  if (isMobile) await page.getByRole("button", { name: "当前卡组 (1/60)" }).click();
+  if (isMobile) await page.getByRole("tab", { name: "当前卡组 (1/60)" }).click();
   await expect(page.getByTestId("builder-draft-empty-state")).toHaveCount(0);
   await expect
     .poll(() =>

@@ -1,5 +1,6 @@
 import { CardFace } from "@open-poke-dojo/ui";
 import { formatLabel } from "../../utils/deckHelpers";
+import { DeckCompositionBar } from "../DeckCompositionBar";
 import type { DeckDetailModel } from "./useLobbyState";
 
 export function DeckCardBreakdown({ model }: { model: DeckDetailModel }) {
@@ -8,50 +9,12 @@ export function DeckCardBreakdown({ model }: { model: DeckDetailModel }) {
     <>
       {inspectedDeck.format === format ? (
         <>
-          <div>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                fontSize: 12,
-                fontWeight: 700,
-                color: "var(--ink2)",
-                marginBottom: 6,
-              }}
-            >
-              <span>宝可梦 {inspectedBreakdown.pokemon}</span>
-              <span>训练家 {inspectedBreakdown.trainer}</span>
-              <span>能量 {inspectedBreakdown.energy}</span>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                height: 7,
-                borderRadius: 999,
-                overflow: "hidden",
-                backgroundColor: "var(--line)",
-              }}
-            >
-              <div
-                style={{
-                  width: `${(inspectedBreakdown.pokemon / 60) * 100}%`,
-                  backgroundColor: "#e04f33",
-                }}
-              />
-              <div
-                style={{
-                  width: `${(inspectedBreakdown.trainer / 60) * 100}%`,
-                  backgroundColor: "#2f80ed",
-                }}
-              />
-              <div
-                style={{
-                  width: `${(inspectedBreakdown.energy / 60) * 100}%`,
-                  backgroundColor: "#2ecc9a",
-                }}
-              />
-            </div>
-          </div>
+          <DeckCompositionBar
+            pokemon={inspectedBreakdown.pokemon}
+            trainer={inspectedBreakdown.trainer}
+            energy={inspectedBreakdown.energy}
+            total={inspectedBreakdown.total}
+          />
 
           {(
             [

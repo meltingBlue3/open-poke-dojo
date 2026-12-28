@@ -6,17 +6,7 @@ import { BuilderCatalogResults } from "./BuilderCatalogResults";
 export function BuilderCatalogColumn({ model }: { model: BuilderModel }) {
   const { browse } = model;
   return (
-    <section
-      style={{
-        backgroundColor: "var(--surface)",
-        borderRadius: 18,
-        border: "1px solid var(--line)",
-        padding: 14,
-        display: "flex",
-        flexDirection: "column",
-        gap: 12,
-      }}
-    >
+    <section className="builder-panel builder-catalog-panel" aria-label="可玩卡库">
       <BuilderCatalogFilters model={model} />
       <BuilderCatalogResults model={model} />
       <CatalogPager

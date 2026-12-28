@@ -26,17 +26,19 @@ async function importList(page: Page, id: string, name: string) {
   await page.getByTestId("import-deck-open-btn").click();
   const dialog = page.getByTestId("import-deck-modal");
   await dialog.getByPlaceholder("卡组名称").fill(name);
-  const select = dialog.getByRole("combobox");
-  await expect(select.locator("option")).toHaveText([
-    "标准赛制",
-    "无畏太晶 (CSV3C)",
-    "碧海暗影 · 历史练习（含复刻）",
-  ]);
+  const picker = dialog.getByTestId("import-format-picker");
+  await picker.click();
+  for (const fmt of ["standard", "era-csv3c", "era-lugia-mew"]) {
+    await expect(page.getByTestId(`import-format-${fmt}`)).toBeVisible();
+  }
+  await page.keyboard.press("Escape");
   await dialog.getByLabel("卡组代码或卡表").fill(list);
   const confirm = dialog.getByRole("button", { name: "确认导入" });
-  await select.selectOption("standard");
+  await picker.click();
+  await page.getByTestId("import-format-standard").click();
   await expect(confirm).toBeDisabled();
-  await select.selectOption("era-csv3c");
+  await picker.click();
+  await page.getByTestId("import-format-era-csv3c").click();
   await expect(dialog).toContainText("60 张");
   const saved = page.waitForResponse(
     (r) =>
@@ -45,7 +47,7 @@ async function importList(page: Page, id: string, name: string) {
   await confirm.click();
   const { id: deckId } = await (await saved).json();
   await expect(page.getByTestId("builder-legality-status")).toContainText("60/60");
-  await page.getByTestId("deck-subnav-decks").click();
+  await page.getByTestId("builder-back-btn").click();
   return page.getByTestId("lobby-deck-" + deckId);
 }
 
