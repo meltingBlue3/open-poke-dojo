@@ -1,5 +1,7 @@
-import layers from "../screenLayers.module.css";
+import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { CardFace, UiIcon } from "@open-poke-dojo/ui";
+import { modeLabel } from "../../utils/deckHelpers";
 import type { ProfileModel } from "./useProfileState";
 
 export function MatchReplayModal({
@@ -8,111 +10,102 @@ export function MatchReplayModal({
   model: ProfileModel & { timelineRecord: NonNullable<ProfileModel["timelineRecord"]> };
 }) {
   const { setZoomCard, timelineRecord, setTimelineRecord, replayLoading } = model;
-  return (
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setTimelineRecord(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [setTimelineRecord]);
+
+  if (typeof document === "undefined") return null;
+
+  const keyCards = timelineRecord.keyCardPrintIds
+    .map((pid) => timelineRecord.faces?.[pid])
+    .filter((card): card is NonNullable<typeof card> => Boolean(card));
+
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
+      aria-label="关键回合复盘时间线"
+      className="prof-modal-shade"
       onClick={() => setTimelineRecord(null)}
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: layers.screenDialog,
-        backgroundColor: "rgba(15,25,45,0.64)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 16,
-      }}
     >
       <div
         data-testid="replay-timeline-modal"
+        className="prof-modal-card"
         onClick={(e) => e.stopPropagation()}
-        style={{
-          width: "min(94vw, 560px)",
-          maxHeight: "84vh",
-          backgroundColor: "var(--surface)",
-          borderRadius: 22,
-          padding: 20,
-          overflowY: "auto",
-        }}
       >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: 14,
-          }}
-        >
-          <div>
-            <h3 style={{ margin: 0, fontSize: 17, fontWeight: 900 }}>关键回合复盘时间线</h3>
-            <div style={{ fontSize: 12, color: "var(--ink2)", marginTop: 2 }}>
-              {timelineRecord.myDeckName} vs {timelineRecord.opponentDeckName}
+        <div className="prof-modal-head">
+          <div className="prof-modal-title-wrap">
+            <div className="prof-modal-title-row">
+              <h3>关键回合复盘时间线</h3>
+              <span className="pill pill-blue">{modeLabel(timelineRecord.mode)}</span>
+            </div>
+            <div className="prof-modal-sub">
+              <span>
+                {timelineRecord.myDeckName} vs {timelineRecord.opponentDeckName}
+              </span>
+              <span className="prof-modal-score">
+                奖赏 {timelineRecord.prizeScore.A} : {timelineRecord.prizeScore.B}
+              </span>
             </div>
           </div>
           <button
             type="button"
+            className="prof-modal-close"
+            aria-label="关闭复盘时间线"
             onClick={() => setTimelineRecord(null)}
-            style={{ border: "none", background: "none", cursor: "pointer" }}
           >
             <UiIcon name="close" size={18} />
           </button>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 16 }}>
+        <div className="prof-replay-body">
           {replayLoading ? (
-            <div style={{ fontSize: 13, color: "var(--ink2)", padding: "8px 0" }}>
-              正在加载服务端公开复盘时间线...
+            <div className="prof-replay-status" role="status">
+              正在加载服务端公开复盘时间线…
             </div>
           ) : timelineRecord.turnHighlights.length === 0 ? (
-            <div
-              style={{
-                padding: "12px 14px",
-                borderRadius: 12,
-                backgroundColor: "var(--surface2)",
-                fontSize: 13,
-                color: "var(--ink2)",
-              }}
-            >
+            <div className="prof-replay-empty">
               本局未产生公开招式/训练家操作记录（奖赏比分 {timelineRecord.prizeScore.A} :{" "}
               {timelineRecord.prizeScore.B}）。
             </div>
           ) : (
-            timelineRecord.turnHighlights.map((step, idx) => (
-              <div
-                key={idx}
-                style={{
-                  padding: "10px 12px",
-                  borderRadius: 12,
-                  backgroundColor: "var(--surface2)",
-                  borderLeft: "3px solid var(--blue)",
-                }}
-              >
-                <div style={{ fontSize: 12, fontWeight: 800, color: "var(--blue)" }}>
-                  T{step.turn} · {step.actor}
-                </div>
-                <div style={{ fontSize: 13, marginTop: 3 }}>{step.summary}</div>
-              </div>
-            ))
+            <ol className="prof-replay-steps">
+              {timelineRecord.turnHighlights.map((step, idx) => (
+                <li key={idx} className="prof-replay-step">
+                  <div className="prof-replay-step-head">
+                    <span className="prof-replay-turn">T{step.turn}</span>
+                    <span className="prof-replay-actor">{step.actor}</span>
+                  </div>
+                  <div className="prof-replay-summary">{step.summary}</div>
+                </li>
+              ))}
+            </ol>
           )}
         </div>
 
-        <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
-          {timelineRecord.keyCardPrintIds.map((pid) => {
-            const c = timelineRecord.faces?.[pid];
-            if (!c) return null;
-            return (
-              <CardFace
-                key={pid}
-                card={c}
-                width={92}
-                density="compact"
-                onClick={() => setZoomCard(c)}
-              />
-            );
-          })}
-        </div>
+        {keyCards.length > 0 && (
+          <div className="prof-replay-cards">
+            <span className="prof-replay-cards-label">关键卡牌</span>
+            <div className="prof-replay-cards-row">
+              {keyCards.map((c) => (
+                <CardFace
+                  key={c.printId}
+                  card={c}
+                  width={88}
+                  density="compact"
+                  onClick={() => setZoomCard(c)}
+                />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

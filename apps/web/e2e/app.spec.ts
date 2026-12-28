@@ -851,9 +851,44 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
 
     await expect(page.getByTestId("result-screen")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId("result-prize-score")).toContainText("奖赏比分");
-    await expect(
-      page.getByTestId("result-key-cards").locator("[data-card-print-id]").first(),
-    ).toBeVisible();
+    const firstKeyCard = page
+      .getByTestId("result-key-cards")
+      .locator("[data-card-print-id]")
+      .first();
+    await expect(firstKeyCard).toBeVisible();
+    const keyCardBox = await firstKeyCard.boundingBox();
+    expect(keyCardBox).not.toBeNull();
+    expect(keyCardBox!.width).toBeGreaterThanOrEqual(isMobile ? 78 : 96);
+    if (process.env.OPD_RESULT_CAPTURE) {
+      await page.screenshot({
+        path: `${process.env.OPD_RESULT_CAPTURE}-default-${testInfo.project.name}.png`,
+        animations: "disabled",
+      });
+    }
+
+    // Result timeline opens out of document flow (portaled to document.body) with zero layout shift
+    const resultCard = page.locator(".res-card");
+    const cardBoxBefore = await resultCard.boundingBox();
+    expect(cardBoxBefore).not.toBeNull();
+    await page.getByTestId("result-timeline-btn").click();
+    const timelineDialog = page.getByTestId("result-timeline-panel");
+    await expect(timelineDialog).toBeVisible();
+    if (process.env.OPD_RESULT_CAPTURE) {
+      await page.screenshot({
+        path: `${process.env.OPD_RESULT_CAPTURE}-timeline-${testInfo.project.name}.png`,
+        animations: "disabled",
+      });
+    }
+    expect(
+      await timelineDialog.evaluate((el) => el.parentElement?.parentElement === document.body),
+    ).toBe(true);
+    const cardBoxAfter = await resultCard.boundingBox();
+    expect(cardBoxAfter).not.toBeNull();
+    expect(Math.abs(cardBoxAfter!.y - cardBoxBefore!.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(cardBoxAfter!.height - cardBoxBefore!.height)).toBeLessThanOrEqual(1);
+    await page.keyboard.press("Escape");
+    await expect(timelineDialog).toHaveCount(0);
+
     await assertZeroRankWording(page);
     await assertNoHorizontalOverflow(page);
     expect(consoleErrors).toEqual([]);

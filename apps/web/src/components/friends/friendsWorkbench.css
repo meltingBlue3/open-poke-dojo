@@ -1,0 +1,525 @@
+/* Friends Center Workbench, Trainer ID Copy Card & Portaled Share Deck Modal */
+
+.friends-page {
+  width: 100%;
+  margin: 0 auto;
+}
+
+.friends-main-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.friends-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface2);
+  border: 1px solid var(--line);
+}
+
+.friends-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  border-radius: 9px;
+  padding: 7px 14px;
+  background: transparent;
+  color: var(--ink2);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.friends-tab-btn:hover:not(.is-active) {
+  color: var(--navy);
+}
+
+.friends-tab-btn.is-active {
+  background: var(--navy);
+  color: #ffffff;
+}
+
+.friends-tab-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Friend Groups & Rows */
+.friends-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.friends-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.friends-group-hd {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink2);
+}
+
+.friends-group-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.friends-group-dot.is-online {
+  background: var(--mint);
+  box-shadow: 0 0 0 3px rgba(46, 204, 154, 0.22);
+}
+
+.friends-group-dot.is-offline {
+  background: #b8c2d6;
+}
+
+.friends-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.friends-row,
+.friends-request-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--surface2);
+  border: 1px solid var(--line);
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.friends-row:hover,
+.friends-request-row:hover {
+  background: #eef4fd;
+  border-color: #cedbf0;
+}
+
+.friends-row.is-offline {
+  opacity: 0.86;
+}
+
+.friends-row-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.friends-row-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.friends-row-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.friends-row-title b {
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--navy);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friends-row-id {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink3);
+  font-variant-numeric: tabular-nums;
+}
+
+.friends-status-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.friends-status-pill.is-online {
+  background: #e3f8ef;
+  color: var(--mint-d);
+}
+
+.friends-status-pill.is-busy {
+  background: #e7f1fe;
+  color: var(--blue);
+}
+
+.friends-status-pill.is-offline {
+  background: #e9eef7;
+  color: var(--ink2);
+}
+
+.friends-row-deck {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friends-row-actions,
+.friends-request-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: none;
+}
+
+/* Right / Bottom Trainer Card & Quick Add Panel */
+.friends-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.friends-self-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #1b2a4a 0%, #273e6b 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(20, 35, 68, 0.16);
+}
+
+.friends-self-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.friends-self-name {
+  font-size: 14.5px;
+  font-weight: 900;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friends-id-pill {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease;
+}
+
+.friends-id-pill:hover {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.friends-id-pill.is-copied {
+  background: rgba(46, 204, 154, 0.28);
+  border-color: rgba(110, 231, 183, 0.65);
+}
+
+.friends-add-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.friends-add-label {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--navy);
+}
+
+.friends-add-form {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.friends-id-input {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 12px;
+  border-width: 1.5px;
+  background: var(--surface2);
+}
+
+.friends-id-input:focus {
+  background: var(--surface);
+}
+
+.friends-add-submit {
+  flex: none;
+  padding: 0 16px;
+  border-radius: 12px;
+}
+
+.friends-divider {
+  height: 1px;
+  background: var(--line);
+}
+
+.friends-room-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 12px 13px;
+  border-radius: 14px;
+  border: 1.5px solid #dce5f4;
+  background: var(--surface2);
+  color: var(--navy);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease,
+    transform 0.14s ease;
+}
+
+.friends-room-shortcut:hover {
+  border-color: #b7ccf0;
+  background: #edf4ff;
+  transform: translateY(-1px);
+}
+
+.friends-room-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--navy);
+  color: var(--yellow);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.friends-room-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.friends-room-copy b {
+  font-size: 13.5px;
+  font-weight: 900;
+}
+
+.friends-room-copy small {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+
+/* Portaled Share Deck Modal */
+.friends-modal-shade {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: rgba(15, 25, 45, 0.56);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.friends-modal-card {
+  width: min(92vw, 450px);
+  max-height: 82dvh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-radius: 22px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 56px rgba(15, 25, 45, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.friends-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.friends-modal-head h3 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 900;
+  color: var(--navy);
+}
+
+.friends-modal-sub {
+  margin: 3px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+
+.friends-modal-close {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink2);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+}
+
+.friends-modal-close:hover {
+  background: var(--surface2);
+  color: var(--navy);
+}
+
+.friends-share-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.friends-share-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--surface2);
+  color: var(--navy);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.friends-share-item:hover {
+  border-color: var(--blue);
+  background: #edf4ff;
+}
+
+.friends-share-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.friends-share-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.friends-share-copy b {
+  font-size: 13.5px;
+  font-weight: 850;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friends-share-copy small {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink2);
+}
+
+/* Mobile Responsive Adjustments */
+.screen .friends-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+}
+
+.screen .friends-tab-btn {
+  justify-content: center;
+  padding: 8px 10px;
+}
+
+.screen .friends-row,
+.screen .friends-request-row {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 12px;
+}
+
+.screen .friends-row-actions,
+.screen .friends-request-actions {
+  width: 100%;
+}
+
+.screen .friends-row-actions .btn,
+.screen .friends-request-actions .btn {
+  flex: 1 1 0;
+}
+
+.screen .friends-add-form {
+  flex-direction: column;
+}
+
+.screen .friends-add-submit {
+  width: 100%;
+  min-height: 42px;
+}

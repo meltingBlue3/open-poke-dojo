@@ -9,22 +9,12 @@ export function ProfileCosmeticsSection({ model }: { model: ProfileModel }) {
   return (
     <section
       data-testid="cosmetics-workshop"
-      style={{
-        display: "grid",
-        gridTemplateColumns: isMobile ? "1fr" : "340px 1fr",
-        gap: 18,
-        alignItems: "start",
-      }}
+      className={isMobile ? "prof-cos-layout is-mobile" : "prof-cos-layout"}
     >
-      {/* Live Mini-Board Preview */}
       <CosmeticsPreview model={model} />
-
-      {/* 4x3 Cosmetics Selectors */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <div className="prof-cos-pickers">
         <CardBackPicker model={model} />
-
         <PlaymatPicker model={model} />
-
         <CoinPicker model={model} />
       </div>
     </section>

@@ -1,76 +1,96 @@
-import { CardBackSvg, CardFace, CoinSvg } from "@open-poke-dojo/ui";
+import type { CSSProperties } from "react";
+import {
+  CARD_BACK_OPTIONS,
+  COIN_OPTIONS,
+  CardBackSvg,
+  CardFace,
+  CoinSvg,
+  UiIcon,
+} from "@open-poke-dojo/ui";
 import type { ProfileModel } from "./useProfileState";
 
 export function CosmeticsPreview({ model }: { model: ProfileModel }) {
   const { isMobile, account, previewA, previewB, playmat } = model;
+  const cardBackMeta = CARD_BACK_OPTIONS.find((item) => item.id === account.cosmetics.cardBackId);
+  const coinMeta = COIN_OPTIONS.find((item) => item.id === account.cosmetics.coinId);
+  const isDarkMat = playmat.id === "polar-starlight";
+
   return (
-    <div
+    <aside
       data-testid="cosmetics-mini-preview"
       data-preview-playmat={account.cosmetics.playmatId}
       data-preview-cardback={account.cosmetics.cardBackId}
       data-preview-coin={account.cosmetics.coinId}
-      style={{
-        backgroundColor: "var(--surface)",
-        borderRadius: 20,
-        padding: 16,
-        border: "1px solid var(--line)",
-        position: isMobile ? "static" : "sticky",
-        top: 20,
-      }}
+      className={isMobile ? "prof-cos-preview is-mobile" : "prof-cos-preview"}
     >
-      <div style={{ fontSize: 13.5, fontWeight: 900, marginBottom: 10 }}>实时迷你棋盘预览</div>
+      <div className="prof-cos-preview-hd">
+        <span className="prof-cos-preview-title">
+          <UiIcon name="palette" size={15} />
+          实时迷你棋盘预览
+        </span>
+        <span className="pill pill-ok">全免费解锁</span>
+      </div>
+
       <div
-        style={{
-          borderRadius: 16,
-          overflow: "hidden",
-          border: "1px solid var(--line)",
-          display: "flex",
-          flexDirection: "column",
-        }}
+        className={isDarkMat ? "prof-mini-board is-dark" : "prof-mini-board"}
+        style={
+          {
+            "--mat-opp": playmat.opponentGradient,
+            "--mat-self": playmat.playerGradient,
+            "--mat-divider": playmat.dividerColor,
+            "--mat-text": playmat.textColor,
+          } as CSSProperties
+        }
       >
-        <div
-          style={{
-            background: playmat.opponentGradient,
-            padding: 14,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <CardBackSvg backId={account.cosmetics.cardBackId} width={44} />
-          {previewA ? (
-            <CardFace card={previewA} width={56} density="micro" />
-          ) : (
-            <CardBackSvg backId={account.cosmetics.cardBackId} width={56} />
-          )}
-          <CoinSvg coinId={account.cosmetics.coinId} size={42} />
+        <div className="prof-mini-half is-opp">
+          <CardBackSvg backId={account.cosmetics.cardBackId} width={isMobile ? 38 : 44} />
+          <div className="prof-mini-active">
+            {previewA ? (
+              <CardFace card={previewA} width={isMobile ? 50 : 58} density="micro" />
+            ) : (
+              <CardBackSvg backId={account.cosmetics.cardBackId} width={isMobile ? 50 : 58} />
+            )}
+          </div>
+          <div className="prof-mini-coin">
+            <CoinSvg coinId={account.cosmetics.coinId} size={isMobile ? 38 : 44} />
+          </div>
         </div>
-        <div style={{ height: 2, backgroundColor: playmat.dividerColor }} />
-        <div
-          style={{
-            background: playmat.playerGradient,
-            padding: 14,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 16px)", gap: 2 }}>
+
+        <div className="prof-mini-seam" aria-hidden="true" />
+
+        <div className="prof-mini-half is-self">
+          <div className="prof-mini-prizes" aria-hidden="true">
             {Array.from({ length: 6 }).map((_, i) => (
-              <CardBackSvg key={i} backId={account.cosmetics.cardBackId} width={16} />
+              <CardBackSvg key={i} backId={account.cosmetics.cardBackId} width={15} />
             ))}
           </div>
-          {previewB ? (
-            <CardFace card={previewB} width={62} density="micro" />
-          ) : (
-            <CardBackSvg backId={account.cosmetics.cardBackId} width={62} />
-          )}
-          <CardBackSvg backId={account.cosmetics.cardBackId} width={44} />
+          <div className="prof-mini-active">
+            {previewB ? (
+              <CardFace card={previewB} width={isMobile ? 54 : 64} density="micro" />
+            ) : (
+              <CardBackSvg backId={account.cosmetics.cardBackId} width={isMobile ? 54 : 64} />
+            )}
+          </div>
+          <CardBackSvg backId={account.cosmetics.cardBackId} width={isMobile ? 38 : 44} />
         </div>
       </div>
-      <div style={{ marginTop: 10, fontSize: 12, color: "var(--ink2)", fontWeight: 600 }}>
-        全部装扮免费解锁，选择后立即同步至赛前准备与实战棋盘。
+
+      <div className="prof-cos-equipped">
+        <div className="prof-cos-equipped-chip">
+          <small>卡背</small>
+          <b>{cardBackMeta?.name}</b>
+        </div>
+        <div className="prof-cos-equipped-chip">
+          <small>桌布</small>
+          <b>{playmat.name}</b>
+        </div>
+        <div className="prof-cos-equipped-chip">
+          <small>硬币</small>
+          <b>{coinMeta?.name}</b>
+        </div>
       </div>
-    </div>
+
+      <p className="prof-cos-note">选择后立即同步至赛前准备与实战棋盘。</p>
+    </aside>
   );
 }

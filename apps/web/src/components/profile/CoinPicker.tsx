@@ -1,53 +1,42 @@
-import { COIN_OPTIONS, CoinSvg } from "@open-poke-dojo/ui";
+import type { CSSProperties } from "react";
+import { COIN_OPTIONS, CoinSvg, UiIcon } from "@open-poke-dojo/ui";
 import type { ProfileModel } from "./useProfileState";
 
 export function CoinPicker({ model }: { model: ProfileModel }) {
   const { isMobile, account, updateCosmetics } = model;
   return (
-    <div
-      style={{
-        backgroundColor: "var(--surface)",
-        borderRadius: 18,
-        padding: 16,
-        border: "1px solid var(--line)",
-      }}
-    >
-      <div style={{ fontSize: 14, fontWeight: 900, marginBottom: 12 }}>硬币（4 款 3D 矢量）</div>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: isMobile ? "repeat(2, 1fr)" : "repeat(4, 1fr)",
-          gap: 10,
-        }}
-      >
+    <section className="card-box prof-cos-card">
+      <div className="prof-cos-card-hd">
+        <h3>硬币</h3>
+        <span>4 款 3D 矢量硬币</span>
+      </div>
+      <div className={isMobile ? "prof-cos-grid is-mobile" : "prof-cos-grid"}>
         {COIN_OPTIONS.map((opt) => {
           const active = account.cosmetics.coinId === opt.id;
           return (
             <button
               key={opt.id}
               type="button"
+              aria-pressed={active}
               data-testid={`cosmetic-coin-${opt.id}`}
+              className={active ? "prof-cos-opt is-active" : "prof-cos-opt"}
+              style={{ "--cos-accent": opt.accentHex } as CSSProperties}
               onClick={() => updateCosmetics({ coinId: opt.id })}
-              style={{
-                border: active ? `2.5px solid ${opt.accentHex}` : "1px solid var(--line)",
-                borderRadius: 14,
-                padding: 10,
-                backgroundColor: active ? "var(--surface2)" : "var(--surface)",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: 8,
-                cursor: "pointer",
-              }}
             >
-              <CoinSvg coinId={opt.id} size={52} />
-              <span style={{ fontSize: 12.5, fontWeight: 800, color: "var(--navy)" }}>
-                {opt.name}
-              </span>
+              {active && (
+                <span className="prof-cos-check" aria-hidden="true">
+                  <UiIcon name="check" size={11} />
+                </span>
+              )}
+              <div className="prof-cos-art">
+                <CoinSvg coinId={opt.id} size={54} />
+              </div>
+              <b className="prof-cos-name">{opt.name}</b>
+              <small className="prof-cos-sub">{opt.subtitle}</small>
             </button>
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }

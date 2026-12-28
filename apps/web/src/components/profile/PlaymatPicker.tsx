@@ -1,64 +1,51 @@
-import { PLAYMAT_OPTIONS } from "@open-poke-dojo/ui";
+import type { CSSProperties } from "react";
+import { PLAYMAT_OPTIONS, UiIcon } from "@open-poke-dojo/ui";
 import type { ProfileModel } from "./useProfileState";
 
 export function PlaymatPicker({ model }: { model: ProfileModel }) {
   const { isMobile, account, updateCosmetics } = model;
   return (
-    <div
-      style={{
-        backgroundColor: "var(--surface)",
-        borderRadius: 18,
-        padding: 16,
-        border: "1px solid var(--line)",
-      }}
-    >
-      <div style={{ fontSize: 14, fontWeight: 900, marginBottom: 12 }}>对战桌布（4 款主题）</div>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: isMobile ? "repeat(2, 1fr)" : "repeat(4, 1fr)",
-          gap: 10,
-        }}
-      >
+    <section className="card-box prof-cos-card">
+      <div className="prof-cos-card-hd">
+        <h3>对战桌布</h3>
+        <span>4 款场地主题</span>
+      </div>
+      <div className={isMobile ? "prof-cos-grid is-mobile" : "prof-cos-grid"}>
         {PLAYMAT_OPTIONS.map((opt) => {
           const active = account.cosmetics.playmatId === opt.id;
           return (
             <button
               key={opt.id}
               type="button"
+              aria-pressed={active}
               data-testid={`cosmetic-playmat-${opt.id}`}
+              className={active ? "prof-cos-opt is-active is-mat" : "prof-cos-opt is-mat"}
+              style={
+                {
+                  "--cos-accent": opt.accentHex,
+                  "--mat-opp": opt.opponentGradient,
+                  "--mat-self": opt.playerGradient,
+                  "--mat-divider": opt.dividerColor,
+                } as CSSProperties
+              }
               onClick={() => updateCosmetics({ playmatId: opt.id })}
-              style={{
-                border: active ? `2.5px solid ${opt.accentHex}` : "1px solid var(--line)",
-                borderRadius: 14,
-                padding: 10,
-                backgroundColor: active ? "var(--surface2)" : "var(--surface)",
-                display: "flex",
-                flexDirection: "column",
-                gap: 8,
-                cursor: "pointer",
-                textAlign: "left",
-              }}
             >
-              <div
-                style={{
-                  height: 48,
-                  borderRadius: 10,
-                  overflow: "hidden",
-                  display: "flex",
-                  flexDirection: "column",
-                }}
-              >
-                <div style={{ flex: 1, background: opt.opponentGradient }} />
-                <div style={{ flex: 1, background: opt.playerGradient }} />
+              {active && (
+                <span className="prof-cos-check" aria-hidden="true">
+                  <UiIcon name="check" size={11} />
+                </span>
+              )}
+              <div className="prof-cos-mat-swatch" aria-hidden="true">
+                <div className="prof-cos-mat-opp" />
+                <div className="prof-cos-mat-seam" />
+                <div className="prof-cos-mat-self" />
               </div>
-              <span style={{ fontSize: 12.5, fontWeight: 800, color: "var(--navy)" }}>
-                {opt.name}
-              </span>
+              <b className="prof-cos-name">{opt.name}</b>
+              <small className="prof-cos-sub">{opt.subtitle}</small>
             </button>
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }

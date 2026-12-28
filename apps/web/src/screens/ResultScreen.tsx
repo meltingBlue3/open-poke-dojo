@@ -1,7 +1,13 @@
 import { useState } from "react";
-import { CardFace } from "@open-poke-dojo/ui";
-import { formatReplayTimelineHighlights, useDojoStore } from "../services/dojoStore";
+import { CardFace, UiIcon } from "@open-poke-dojo/ui";
+import { EmptyState } from "../components/EmptyState";
+import {
+  ResultTimelineModal,
+  type ResultReplayStep,
+} from "../components/result/ResultTimelineModal";
+import "../components/result/resultScreen.css";
 import { useIsMobile } from "../hooks/useViewport";
+import { formatReplayTimelineHighlights, useDojoStore } from "../services/dojoStore";
 
 export function resolveResultPresentation(params: {
   lastResult: NonNullable<ReturnType<typeof useDojoStore.getState>["lastResult"]>;
@@ -61,6 +67,68 @@ export function resolveResultPresentation(params: {
   };
 }
 
+function ResultStatsGrid({
+  stats,
+}: {
+  stats: NonNullable<ReturnType<typeof useDojoStore.getState>["lastResult"]>["stats"];
+}) {
+  const statItems = [
+    { label: "累计伤害", value: stats.totalDamage, tone: "is-damage" },
+    { label: "击倒次数", value: stats.knockouts, tone: "is-ko" },
+    { label: "支援者次数", value: stats.supportersPlayed, tone: "is-supporter" },
+    { label: "进化次数", value: stats.evolutions, tone: "is-evo" },
+  ] as const;
+
+  return (
+    <div className="res-stats res-stats-v2">
+      {statItems.map((stat) => (
+        <div key={stat.label} className={`res-stat-cell ${stat.tone}`}>
+          <b>{stat.value}</b>
+          <span>{stat.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ResultKeyCardsStage({
+  keyCards,
+  isMobile,
+  onZoom,
+}: {
+  keyCards: NonNullable<ReturnType<typeof useDojoStore.getState>["lastResultFaces"][number]>[];
+  isMobile: boolean;
+  onZoom: ReturnType<typeof useDojoStore.getState>["setZoomCard"];
+}) {
+  if (keyCards.length === 0) return null;
+  return (
+    <div className="res-mvp-stage">
+      <div className="res-mvp-stage-hd">
+        <b>
+          <UiIcon name="cards" size={15} />
+          关键卡牌
+        </b>
+        <small>点击卡面高清预览</small>
+      </div>
+      <div
+        className={keyCards.length === 3 ? "res-mvp-cards-stage is-fan-3" : "res-mvp-cards-stage"}
+        data-testid="result-key-cards"
+      >
+        {keyCards.map((card) => (
+          <div key={card.printId} className="res-mvp-slot">
+            <CardFace
+              card={card}
+              width={isMobile ? 82 : 104}
+              density="compact"
+              onClick={() => onZoom(card)}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function ResultScreen() {
   const isMobile = useIsMobile();
   const match = useDojoStore((s) => s.activeMatch);
@@ -75,17 +143,18 @@ export function ResultScreen() {
   const setZoomCard = useDojoStore((s) => s.setZoomCard);
 
   const [timelineOpen, setTimelineOpen] = useState(false);
-  const [remoteReplaySteps, setRemoteReplaySteps] = useState<
-    { turn: number; actor: string; summary: string }[] | null
-  >(null);
+  const [replayLoading, setReplayLoading] = useState(false);
+  const [remoteReplaySteps, setRemoteReplaySteps] = useState<ResultReplayStep[] | null>(null);
 
   if (!lastResult) {
     return (
-      <div style={{ padding: 32, textAlign: "center" }}>
-        <p>暂无最近对局结算。</p>
-        <button type="button" onClick={() => setRoute("home")}>
-          返回主页
-        </button>
+      <div className="res-empty-wrap">
+        <EmptyState
+          icon="swords"
+          title="暂无最近对局结算"
+          description="完成一局练牌或切磋后，结算统计与关键实卡将展示在这里。"
+          actions={[{ label: "返回主页", icon: "home", onClick: () => setRoute("home") }]}
+        />
       </div>
     );
   }
@@ -106,10 +175,16 @@ export function ResultScreen() {
     activeMatch: match,
   });
 
-  const toggleTimeline = async () => {
-    const next = !timelineOpen;
-    setTimelineOpen(next);
-    if (next && remoteReplaySteps === null) {
+  const keyCards = lastResult.keyCardPrintIds
+    .map((pid) => lastResultFaces[pid])
+    .filter((card): card is NonNullable<typeof card> => Boolean(card))
+    .slice(0, 3);
+
+  const openTimeline = async () => {
+    setTimelineOpen(true);
+    if (remoteReplaySteps !== null) return;
+    setReplayLoading(true);
+    try {
       const replay = await fetchMatchReplay(lastResult.matchId);
       if (replay) {
         setRemoteReplaySteps(
@@ -126,98 +201,45 @@ export function ResultScreen() {
           ),
         );
       }
+    } finally {
+      setReplayLoading(false);
     }
   };
+
   return (
-    <section className={`res-wrap ${outcome}`} data-testid="result-screen">
-      <div className="res-card">
-        <header className="res-hd">
-          <h1 className={`res-title ${outcome}`} data-testid="result-title">
-            {title}
-          </h1>
+    <section className={`res-wrap res-screen-v2 ${outcome}`} data-testid="result-screen">
+      <div className="res-card res-card-v2">
+        <header className="res-hd res-hd-v2">
+          <div className="res-hd-title-group">
+            <span className={`res-outcome-badge ${outcome}`} aria-hidden="true">
+              <UiIcon name={outcome === "win" ? "sparkles" : "swords"} size={18} />
+            </span>
+            <h1 className={`res-title ${outcome}`} data-testid="result-title">
+              {title}
+            </h1>
+          </div>
           <span className="pill pill-blue">{modePill}</span>
         </header>
-        <div className="res-vs">
+
+        <div className="res-vs res-vs-v2">
           <div className="res-side">
-            <b>{seatNames[0]}</b>
+            <b title={seatNames[0]}>{seatNames[0]}</b>
           </div>
-          <div className="res-score" data-testid="result-prize-score">
+          <div className="res-score res-score-v2" data-testid="result-prize-score">
             <small>{isSpectatorResult ? "席位 A · 席位 B" : "奖赏比分"}</small>
             {scoreDisplay}
           </div>
           <div className="res-side r">
-            <b>{seatNames[1]}</b>
+            <b title={seatNames[1]}>{seatNames[1]}</b>
           </div>
         </div>
-        <div className="res-stats">
-          {[
-            { label: "累计伤害", value: lastResult.stats.totalDamage },
-            { label: "击倒次数", value: lastResult.stats.knockouts },
-            { label: "支援者次数", value: lastResult.stats.supportersPlayed },
-            { label: "进化次数", value: lastResult.stats.evolutions },
-          ].map((stat) => (
-            <div key={stat.label}>
-              <b>{stat.value}</b>
-              <span>{stat.label}</span>
-            </div>
-          ))}
-        </div>
-        {lastResult.keyCardPrintIds.length > 0 && (
-          <div className="res-mvp">
-            <b>关键卡牌</b>
-            <div className="res-mvp-cards" data-testid="result-key-cards">
-              {lastResult.keyCardPrintIds.map((pid) => {
-                const card = lastResultFaces[pid];
-                return card ? (
-                  <CardFace
-                    key={pid}
-                    card={card}
-                    width={isMobile ? 50 : 54}
-                    density="micro"
-                    onClick={() => setZoomCard(card)}
-                  />
-                ) : null;
-              })}
-            </div>
-          </div>
-        )}
-        {/* Turn Timeline Preview */}
-        {timelineOpen && (
-          <div
-            data-testid="result-timeline-panel"
-            style={{
-              backgroundColor: "var(--surface2)",
-              borderRadius: 16,
-              padding: 14,
-              maxHeight: 220,
-              overflowY: "auto",
-              display: "flex",
-              flexDirection: "column",
-              gap: 6,
-            }}
-          >
-            {remoteReplaySteps && remoteReplaySteps.length > 0 ? (
-              remoteReplaySteps.map((step, idx) => (
-                <div key={`rr-${idx}`} style={{ fontSize: 12.5, color: "var(--navy)" }}>
-                  <strong style={{ color: "var(--blue)", marginRight: 6 }}>T{step.turn}</strong>
-                  {step.summary}
-                </div>
-              ))
-            ) : lastMatchLogs.length > 0 ? (
-              lastMatchLogs.map((log) => (
-                <div key={log.id} style={{ fontSize: 12.5, color: "var(--navy)" }}>
-                  <strong style={{ color: "var(--blue)", marginRight: 6 }}>T{log.turn}</strong>
-                  {log.text}
-                </div>
-              ))
-            ) : (
-              <div style={{ fontSize: 12.5, color: "var(--ink2)" }}>暂无公开复盘事件。</div>
-            )}
-          </div>
-        )}
 
-        <div className="res-acts">
+        <ResultStatsGrid stats={lastResult.stats} />
+        <ResultKeyCardsStage keyCards={keyCards} isMobile={isMobile} onZoom={setZoomCard} />
+
+        <div className="res-acts res-acts-v2">
           <button
+            type="button"
             className="btn btn-ghost"
             onClick={() => {
               clearActiveMatch();
@@ -227,23 +249,39 @@ export function ResultScreen() {
             返回主页
           </button>
           <button
+            type="button"
             className="btn btn-line"
             data-testid="result-timeline-btn"
-            onClick={toggleTimeline}
+            aria-expanded={timelineOpen}
+            onClick={() => void openTimeline()}
           >
-            {timelineOpen ? "收起时间线" : "对局复盘"}
+            <UiIcon name="history" size={15} />
+            对局复盘
           </button>
           <button
+            type="button"
             className="btn btn-y"
             onClick={() => {
               clearActiveMatch();
               setRoute("play");
             }}
           >
+            <UiIcon name="swords" size={15} />
             再来一局
           </button>
         </div>
       </div>
+
+      <ResultTimelineModal
+        open={timelineOpen}
+        loading={replayLoading}
+        modePill={modePill}
+        seatNames={seatNames}
+        scoreDisplay={scoreDisplay}
+        remoteSteps={remoteReplaySteps}
+        fallbackLogs={lastMatchLogs}
+        onClose={() => setTimelineOpen(false)}
+      />
     </section>
   );
 }

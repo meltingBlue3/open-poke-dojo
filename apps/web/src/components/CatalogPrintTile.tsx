@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import type { PublicCatalogBrowseRow, PublicCatalogPage } from "@open-poke-dojo/protocol/client";
 import { getAttributeMeta } from "@open-poke-dojo/ui";
 import { imageUrl } from "../cardImages";
@@ -19,25 +19,19 @@ export function CatalogPrintArt({
 }) {
   const url = row.artPrintId === null ? null : imageUrl(row.artPrintId ?? row.printId, !large);
   const [failed, setFailed] = useState<string | null>(null);
+  const fallbackBg = row.attribute ? getAttributeMeta(row.attribute).lightHex : "var(--surface2)";
   return url && failed !== url ? (
     <img
       src={url}
       alt=""
+      className="print-art-img"
       loading={large ? "eager" : "lazy"}
       decoding="async"
       onError={() => setFailed(url)}
       draggable={false}
-      style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}
     />
   ) : (
-    <span
-      className="print-fallback"
-      style={{
-        backgroundColor: row.attribute
-          ? getAttributeMeta(row.attribute).lightHex
-          : "var(--surface2)",
-      }}
-    >
+    <span className="print-fallback" style={{ "--print-fallback-bg": fallbackBg } as CSSProperties}>
       <small>{printCategoryLabel[row.category]}</small>
       <b>{row.name}</b>
       <small>
@@ -46,6 +40,7 @@ export function CatalogPrintArt({
     </span>
   );
 }
+
 /** A catalog record isn't a playable definition. Never manufacture a CardFace to render search results. */
 export function CatalogPrintTile({
   row,
@@ -56,10 +51,12 @@ export function CatalogPrintTile({
   onOpen: () => void;
   showAvailability?: boolean;
 }) {
+  const isCatalogOnly = row.availability !== "playable";
+  const printCode = [row.setCode, row.collectorNumber].filter(Boolean).join(" ");
   return (
     <button
       type="button"
-      className="print-tile"
+      className={isCatalogOnly ? "print-tile is-catalog-only" : "print-tile"}
       data-card-print-id={row.printId}
       data-card-name={row.name}
       data-availability={row.availability}
@@ -68,15 +65,18 @@ export function CatalogPrintTile({
     >
       <span className="print-tile-art">
         <CatalogPrintArt row={row} />
+        {showAvailability && isCatalogOnly && <span className="print-tile-badge">仅图鉴</span>}
       </span>
-      <span className="print-tile-name" title={row.name}>
-        {row.name}
+      <span className="print-tile-meta">
+        <span className="print-tile-name" title={row.name}>
+          {row.name}
+        </span>
+        {printCode && (
+          <span className="print-tile-code" title={printCode}>
+            {printCode}
+          </span>
+        )}
       </span>
-      {showAvailability && (
-        <small className="print-tile-status">
-          {row.availability === "playable" ? "此赛制可玩" : "仅图鉴"}
-        </small>
-      )}
     </button>
   );
 }
@@ -105,7 +105,9 @@ export function CatalogPager({
       >
         上一页
       </button>
-      <span aria-live="polite">第 {index} 页</span>
+      <span className="print-pagination-index" aria-live="polite">
+        第 {index} 页
+      </span>
       <button
         type="button"
         className="btn btn-line btn-sm"
