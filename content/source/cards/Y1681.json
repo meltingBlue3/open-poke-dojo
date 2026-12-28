@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1681",
+      "printId": 22540,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "085/086",
+      "text": "回复自己所有宝可梦的HP各「40」。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y1681",
+      "printId": 22621,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "166/086",
+      "text": "回复自己所有宝可梦的HP各「40」。|在自己的回合只可以使用1张支援者卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1681",
+        "definitionId": "Y1681.v1",
+        "name": "真菰",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "behavior",
+            "id": "std.require-own-damage"
+          },
+          {
+            "kind": "heal",
+            "target": "own_board",
+            "amount": 40
+          }
+        ]
+      }
+    }
+  ]
+}

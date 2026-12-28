@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1290",
+      "printId": 13282,
+      "setCode": "CSV3C",
+      "collectorNumber": "119/130",
+      "text": "身上放有这张卡牌的【2阶进化】宝可梦【撤退】所需能量，全部消除。|在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1290",
+        "definitionId": "Y1290.v1",
+        "name": "大气球",
+        "category": "trainer",
+        "subtype": "pokemon_tool",
+        "requires": "none",
+        "effect": [],
+        "staticModifiers": [
+          {
+            "kind": "retreat_free",
+            "scope": "self",
+            "target": {
+              "kind": "stage",
+              "value": "stage2"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
