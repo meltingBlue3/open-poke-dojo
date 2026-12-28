@@ -1,7 +1,7 @@
 ---
 owner: engine
 status: design-baseline-v1.2
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-29
 ---
 
 # 对战规则引擎设计说明（v1.2）
@@ -199,7 +199,7 @@ M7.7 使用已有的修正、谓词和行为节点。下表列出共性规则及
 
 竞技场和场上生效的特性可旁观 `didAttachFromHand`。接收者与附着者可以不同；目标始终取本次从手牌实际附着的宿主。转附、从弃牌区或牌库附着不产生这个事实。`onQuerySuppression` 先筛除被竞技场消除的特性来源，并检查道具授予的特性。`onQueryAttackEffectProtection` 只在对方的招式效果尝试影响目标时查询，不改变伤害计算或撤销已生效的效果。
 
-[附件响应](../../packages/engine/src/damage/responses.ts)区分 A6 伤害响应、K2 实际昏厥和 Z 回合结束。`onHostKnockout` 需要对方招式伤害的致死记录，且宿主在生还结算后仍要昏厥。`onHostTurnEnd` 只查询回合玩家的有效附件。两者使用宿主绑定的结算帧，同一持有者有多个交互响应时自行选序。恢复待决选择后从该帧继续，随后才离场或清理本回合修正。`wouldKnockOut` 返回的 `oncePerMatch` 按受害玩家和脚本标识记账，I09 将玩家额度与昏厥事实逐项比对。
+[宿主响应](../../packages/engine/src/damage/responses.ts)区分 A6 伤害响应、K2 实际昏厥和 [Z 回合结束](#m720)。`onHostKnockout` 需要对方招式伤害的致死记录，且宿主在生还结算后仍要昏厥。K2 与 Z 使用宿主绑定的结算帧，同一持有者有多个交互响应时自行选序。恢复待决选择后从该帧继续，随后才离场或清理本回合修正。`wouldKnockOut` 返回的 `oncePerMatch` 按受害玩家和脚本标识记账，I09 将玩家额度与昏厥事实逐项比对。
 
 [组合矩阵](../../packages/test-utils/test/dsl-composability.test.ts)验证声明式分支，[原语场景](../../packages/rules/test/m77-primitives.test.ts)覆盖拒绝路径、选序、引用轮换、四视角与冷恢复。
 
@@ -236,6 +236,19 @@ K2 先判定生还，再为仍将因**对手本次招式伤害**而昏厥、且�
 - **多个响应**：同一控制者有多个响应时先选择顺序，再按当前剩余附件逐项处理；前一响应已取走的能量不能重复选择。来源与受击实体随结算帧保留，已选卡和中间步骤由脚本校验，暂停后无需重新选择已提交的步骤。道具与特性分别适用自身的效果防护。
 
 本节是通用原语，不是正式卡牌准入记录。待准入卡与独立缺口见[标准剩余机制账本](../reference/std-gap-audit-m718.md)，证据见 [M7.18 验证记录](testing-and-verification.md#m718)。
+
+<a id="m720"></a>
+
+#### 换入、减伤、回合结束与宝可梦检查（M7.20）
+
+- **换入额度**。[换入队列](../../packages/engine/src/effects/l0/reactions.ts)在每条 `moved_active` 事实上单独记录已询问的槽位 `offered`，保留同一实体的其他槽位。拒绝 `optional` 后本次不再重问，下次换入仍可发动。接受或开始执行必选效果时，根帧的 `reaction.committed` 与 `entityAbilityUsed` 同步记账，后续子步骤不重复扣减。I06 核对队首事实、实体、槽位与额度。
+- **D5 附着消费**。宿主受击时，只读 `onQueryDamage` 可同时返回负整十数 `delta` 与 `consumeAttachment: true`。[伤害规划](../../packages/engine/src/damage/scripts.ts)按来源顺序检查剩余伤害，只有确实减去正伤害的附着卡才进入 `trace.input.consumedAttachments`。穿透、压制、前段已归零或整次防伤（包括 D6）均不消费。100 减 60 剩 40，40 减 60 归零，两者都消费一次。[伤害结算](../../packages/engine/src/effects/l0/combat.ts)先写完整批次的伤害与受击响应，再经 `detach` 处理弃置、移动替代和事件。A5 的 `dealAttackDamage` 复用此路径，读取当时仍在场的附着卡。
+- **双方场地**。静态 `damage_in.scope` 接受 `both_boards`，仍按实际攻击者和受击者过滤。`opponentAttackOnly` 排除己方反冲。穿透跳过静态防守修正以及 D5、D6 的防守方和竞技场脚本，竞技场由哪一方打出都得到相同结果。
+- **Z 回合结束**。[回合流程](../../packages/engine/src/lifecycle/turn.ts)先弃置到期道具，再依次处理回合玩家与对手的响应。有效原生特性用 `onHostTurnEnd` 查询 `s.current`、`seat` 与 `host`，可区分双方回合和战斗场、备战区。有效附件仍限回合玩家。两类绑定都须提供 `effectExecute`。同席多项用 `choose.orderAll` 选序，题目归该席，效果防护与提示来源按正在执行的分支判断。已开始的响应按帧和 `stepState` 续行。两席结算完才处理延迟昏厥、修正到期和昏厥检查，随后进入 C。
+- **C1 中毒**。[宝可梦检查](../../packages/engine/src/effects/l0/checkup.ts)仅对已中毒的战斗宝可梦调用 `onCheckupStep({ step: "poison", … })`。将有效来源的 `poisonCountersDelta` 加到本次中毒的基础值，合计最低为 0，正数一次放置。增量、累加值和放置结果须是安全整数。中毒实例保持原值，下次重新查询。C1 按特殊状态放置，跳过伤害计算与 C5 的特性效果防护，检查结束后再处理昏厥。
+- **同库整组归还**。`ops.board.leavePlay(target, "deck_bottom")` 逐对象检查效果防护，将构成层和附着卡一起移至牌库底。脚本可归还多组或继续检索，最后对该牌库调用一次 `ops.flow.shuffle(seat)`，产生一次 `deckShuffled` 并轮换隐藏区引用。`"deck"` 保持每组立即洗牌的语义。
+
+上述接口沿用现有的效果节点与招式槽字段。合成对局及持久化恢复的覆盖范围见 [M7.20 验证记录](testing-and-verification.md#m720)。
 
 ### 5.2 四次独立判断与卡文细微语义
 

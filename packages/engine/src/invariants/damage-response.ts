@@ -1,4 +1,9 @@
-import { attachmentResponses, frameResponse, responseNodes } from "../damage/responses.js";
+import {
+  hostResponses,
+  frameResponse,
+  responseNodes,
+  validTurnEndOrder,
+} from "../damage/responses.js";
 import type { DamageResponse } from "../resolution/progress.js";
 import { damageResponseTarget } from "../modifiers/active.js";
 
@@ -16,7 +21,7 @@ import type { PlayerPrompt } from "../state/model.js";
 
 export function validFrameController(s: Position, frame: ResolutionFrame) {
   const root = s.stack[0];
-  if (root?.reaction) return frame.controller === root.controller;
+  if (root && (root.reaction || s.window === "Z")) return frame.controller === root.controller;
   const reply = s.window === "A6" || s.window === "K";
   return frame.controller === (reply ? other(s.current) : s.current);
 }
@@ -133,7 +138,9 @@ function validFrameReturn(s: Position, f: ResolutionFrame, i: number) {
       );
     if (f.reaction) return validMovementReaction(s, f);
     if (f.iterationTarget || f.remainingIterationTargets) return false;
-    const plan = attachmentResponses(s);
+    const ordered = s.window === "Z" ? validTurnEndOrder(s, f) : undefined;
+    if (ordered !== undefined) return ordered;
+    const plan = hostResponses(s, f.controller);
     return (
       !!plan &&
       f.returnTarget === plan.to &&

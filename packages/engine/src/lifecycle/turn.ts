@@ -1,6 +1,6 @@
 import type { EngineTx } from "../effects/operations.js";
 import { attachmentOps, combatOps, flowOps, prizeOps, zonesOps } from "../effects/operations.js";
-import { attachmentResponses } from "../damage/responses.js";
+import { hostResponses } from "../damage/responses.js";
 import { runFrames } from "../effects/interpreter.js";
 import { moves } from "../modifiers/rules.js";
 import {
@@ -18,8 +18,8 @@ export function beginTurn(tx: EngineTx, a: SeatId) {
   zonesOps.draw(tx, a, "T1", 1);
   flowOps.main(tx);
 }
-function awaitingResponses(tx: EngineTx) {
-  const plan = attachmentResponses(tx.s);
+function awaitingResponses(tx: EngineTx, seat?: SeatId) {
+  const plan = hostResponses(tx.s, seat);
   if (!plan) return false;
   flowOps.pushFrame(tx, plan.nodes, plan.cards, plan.to, undefined, undefined, plan.controller);
   return !runFrames(tx);
@@ -28,9 +28,10 @@ export function endTurn(tx: EngineTx) {
   flowOps.endCause(tx);
   flowOps.setWindow(tx, "Z");
   attachmentOps.discardExpiringTools(tx);
-  if (!awaitingResponses(tx)) finishEndTurn(tx);
+  if (!awaitingResponses(tx)) finishEndTurn(tx, tx.s.current);
 }
-export function finishEndTurn(tx: EngineTx) {
+export function finishEndTurn(tx: EngineTx, completed: SeatId) {
+  if (completed === tx.s.current && awaitingResponses(tx, other(completed))) return;
   combatOps.markDelayedKnockout(tx);
   flowOps.expire(tx);
   // Losing a temporary HP bonus can be lethal on either board, even without a delayed effect.

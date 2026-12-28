@@ -12,6 +12,8 @@ export function checkObligations(s: Position, check: InvariantCheck) {
     f = s.stack.at(-1);
   checkConditionValues(s, check);
   checkDeadline(s, check);
+  if (s.window === "Z")
+    check("I06", s.checkpointOrigin === "end_turn" && !!g.ending, "turn end timing");
   if (open) {
     const queued = [s.stack, s.pendingPrizes, s.staging, s.pendingOverflows, s.triggers].some(
       (x) => x.length,
@@ -160,18 +162,20 @@ function validReactionWitness(
   f: ResolutionFrame,
   r: NonNullable<ResolutionFrame["reaction"]>,
 ) {
-  if ("usage" in r)
+  if ("usage" in r) {
+    const t = s.triggers[0];
     return (
       f.controller === s.current &&
-      r.usage.startsWith(r.entity + "/") &&
-      s.players[s.current].entityAbilityUsed.includes(r.usage) &&
-      s.triggers.some(
-        (t) =>
-          t.type === "moved_active" &&
-          t.entityId === r.entity &&
-          s.instances[t.card]?.owner === f.controller,
-      )
+      s.players[s.current].entityAbilityUsed.includes(r.usage) === (r.committed ?? false) &&
+      t?.type === "moved_active" &&
+      t.entityId === r.entity &&
+      Array.isArray(t.offered) &&
+      t.offered.every((id) => typeof id === "string" && id.startsWith(r.entity + "/")) &&
+      t.offered.at(-1) === r.usage &&
+      new Set(t.offered).size === t.offered.length &&
+      s.instances[t.card]?.owner === f.controller
     );
+  }
   return !!s.instances[r.attachment.card] && !!r.attachment.form;
 }
 

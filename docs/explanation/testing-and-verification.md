@@ -1,7 +1,7 @@
 ---
 owner: qa-engine
 status: design-baseline
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-29
 ---
 
 # 测试与验证体系说明
@@ -300,6 +300,18 @@ flowchart TB
 - [触发边界](../../packages/rules/test/m718-ko-energy-boundaries.test.ts)区分招式伤害与直接昏厥、指示物、反冲、中毒和灼伤；覆盖先行生还、多目标、特性压制、响应来源各自的效果防护与按属性回手时的基本／特殊能量区别。道具压制另在继承对局中有正反对照。
 - [DSL 合成矩阵](../../packages/test-utils/test/dsl-m718-cases.ts)把 A5 序列、K2 可选继承、取奖与补位串起来。无能量 / 有能量分别穷举 6 / 12 条到下一行动点或对局结束的合法分支；参数未通过校验或缺执行器时拒绝准入。每个合法等待点分叉比较在线运行与恢复后继续，并在四视角检查手牌、牌库和题面边界。
 - [离场实测](../../packages/rules/test/m718-leave-play-audit.test.ts)区分整组回手、单组洗回、单独卸能和两组顺序洗回；后者产生两次洗牌，不可替代“多组一起只洗一次”。[分桶回归](../../scripts/card-batch-pipeline.test.mjs)区分真正的同槽昏厥继承与跨招式、特性或 ex 规则盒拼接误报。证据及统计口径见[缺口账本](../reference/std-gap-audit-m718.md)，不据此自动启用任何卡。
+
+<a id="m720"></a>
+
+## M7.20 引擎原语
+
+[六项原语](battle-engine.md#m720)使用[合成对局](../../packages/test-utils/test/m720-fixture.ts)验证。脚本仅在测试中注入，覆盖范围不含正式卡牌准入。
+
+- **P1**。[结构校验](../../packages/cards/test/m720-stadium.test.ts)接受 `damage_in` 的双侧范围，拒绝越界数值、非法范围和 `damage_out` 的双侧范围。[组合矩阵](../../packages/test-utils/test/dsl-m720-cases.ts)在内容审计、对局材料生成和开局分别拒绝未注册行为、缺失或非法参数和缺少执行器的 Z 绑定。
+- **P2**。[换入](../../packages/rules/test/m720-moved-active.test.ts)覆盖拒绝后再问、同一行动内多次换入、必选槽位与嵌套可选题。[回合末](../../packages/rules/test/m720-turn-end.test.ts)覆盖双方选序、原生特性与道具混排、压制、离场、多步私有选牌和两席结算后的昏厥。越界、重复、错席作答均被拒绝。篡改换入记录、回合额度、响应控制者、检查点来源或脚本中间状态，以及删去回合结束原因，都会触发 I06，冷恢复失败。
+- **P3**。[受击与消费](../../packages/rules/test/m720-attachment-damage.test.ts)覆盖余伤、归零、防伤、穿透、压制、弃置替代、多目标与 A5 再次受击。[双方场地](../../packages/rules/test/m720-stadium.test.ts)交换持有者与攻击方向，核对静态和动态修正、反冲与穿透。[宝可梦检查](../../packages/rules/test/m720-checkup.test.ts)核对高基础中毒、多来源叠加、失效、安全整数、C1／C2／C5 次序及 `checkup` 昏厥归属。
+- **P3、P4**。组合矩阵遍历换入 2 条分支，分别接入 A4、A5 和 Z。每种换入选择遍历 12 条回合末路径，另在中毒致死后穷举 6 种取奖并补位。每个等待点检查 I01–I32 和 JSON 冷恢复，逐步比较继续执行的结果，终点从开局重演。A、B、观众及公开回放分别检查手牌、牌库、题面与内部 ID。[整组归还](../../packages/rules/test/m720-deck-return.test.ts)另验受保护对象、构成层和附着、单次洗牌与引用轮换。两局分别检索刚归还的宿主和道具，只有检索者的投影不同。
+- **PostgreSQL**。[持久化用例](../../tests/m720-recovery.pg.ts)使用临时集群的两个连接，逐次提交 16 条输入。每次从日志和冻结开局重建会话，核对快照、投影与回执，再从数据库读回的 JSONB 继续。在换入、回合玩家选序、可选及后续步骤、对手可选、取奖和补位共 7 个等待点重复提交，核对幂等回执。
 
 ## M7.19a 标准训练家二期
 

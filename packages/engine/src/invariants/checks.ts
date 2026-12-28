@@ -186,6 +186,7 @@ function checkCounters(s: Position, check: InvariantCheck, a: SeatId, e: Model.I
     (!e.layers.length ||
       (remainingHP(s, e) > 0 && !e.pendingKnockout) ||
       task?.kind === "checkup" ||
+      (s.window === "Z" && s.checkpointOrigin === "end_turn" && s.stack[0]?.returnTarget === "Z") ||
       (s.window === "M" && next.type === "decision" && s.stack[0]?.returnTarget === "M") ||
       ["A4", "A5", "A6", "A7", "K"].includes(s.window));
   check("I04", validCounters, a + " counters or conditions");

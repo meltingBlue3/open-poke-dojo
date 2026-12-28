@@ -25,7 +25,7 @@ export type StaticModifierSpec =
   | {
       kind: "damage_in";
       delta: number;
-      scope: "self" | "own_board";
+      scope: HostTarget["scope"];
       defender?: CardPredicate;
       attacker?: CardPredicate;
       opponentAttackOnly?: boolean;

@@ -12,6 +12,8 @@ export interface Trigger {
   entityId: InPlayEntityId;
   formId: FormId;
   card: CardInstanceId;
+  /** Slots already offered for this entry only, independent of the turn quota. */
+  offered?: string[];
   deferred?: { source: CardInstanceId; seat: SeatId; nodes: EffectNode[] };
 }
 type BoundReaction = { source: ScriptSource; effect: Reaction };

@@ -306,7 +306,7 @@ export interface ResolutionFrame {
   iterationTarget?: InPlayEntityId;
   remainingIterationTargets?: InPlayEntityId[];
   reaction?:
-    | { entity: InPlayEntityId; usage: string }
+    | { entity: InPlayEntityId; usage: string; committed?: true }
     | {
         entity: InPlayEntityId;
         attachment: { card: CardInstanceId; form: FormId };

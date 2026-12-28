@@ -149,7 +149,7 @@ function checkupSeat(tx: EngineTx, t: CheckupTask, step: number) {
     e = s.players[seat].active!,
     c = e.conditions,
     x = c.exclusive;
-  if (step === 1 && c.poison) counters(tx, seat, c.poison.counters);
+  if (step === 1 && c.poison) checkupPoison(tx, seat, e, c.poison.counters);
   if (step === 2 && checkupBurn(tx, t, seat, e)) return true;
   if (
     step === 3 &&
@@ -160,6 +160,17 @@ function checkupSeat(tx: EngineTx, t: CheckupTask, step: number) {
     return true;
   if (step === 4 && seat === s.current && x?.kind === "paralysis") c.exclusive = null;
   return false;
+}
+
+function checkupPoison(tx: EngineTx, seat: SeatId, e: InPlayEntityRecord, base: number) {
+  let total = base;
+  for (const { poisonCountersDelta: delta = 0 } of adjustments(tx.s, e, "poison")) {
+    if (!Number.isSafeInteger(delta) || !Number.isSafeInteger(total + delta))
+      throw new Unresolved("invalid poison adjustment");
+    total += delta;
+  }
+  if (!Number.isSafeInteger(e.damageCounters + total)) throw new Unresolved("poison overflow");
+  if (total > 0) counters(tx, seat, total);
 }
 
 function checkupBurn(tx: EngineTx, t: CheckupTask, seat: SeatId, e: InPlayEntityRecord) {
@@ -236,7 +247,11 @@ function checkupFlip(tx: EngineTx, purpose: "burn" | "sleep", count: number, ind
   return raw;
 }
 
-function adjustments(s: Position, target: InPlayEntityRecord, step: "sleep" | "burn" | "followup") {
+function adjustments(
+  s: Position,
+  target: InPlayEntityRecord,
+  step: "poison" | "sleep" | "burn" | "followup",
+) {
   const targetSeat = s.instances[target.layers.at(-1)!.card]!.owner;
   const hasAbility = queryEffectiveAbilities(s, target).length > 0;
   return collectActiveScripts(s, "onCheckupStep").flatMap(

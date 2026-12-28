@@ -1,4 +1,5 @@
 import { actionLocked } from "../behaviors/active.js";
+import { turnEndSource } from "../damage/responses.js";
 import { other, type ProjectedRole, type SeatId } from "../domain/content.js";
 import {
   type Position,
@@ -195,7 +196,8 @@ function promptMetadata(
     prompt.kind === "allocate_counters" ||
     prompt.kind === "choose_option" ||
     prompt.kind === "choose_order";
-  if (isEffectPrompt && frame?.sourceCards[0]) meta.sourcePrint = print(frame.sourceCards[0]);
+  if (isEffectPrompt && frame?.sourceCards[0])
+    meta.sourcePrint = print(turnEndSource(s, frame)?.card ?? frame.sourceCards[0]);
   if (prompt.kind === "select_target" && step && frame) applyTargetMeta(meta, prompt, frame, step);
   if (frame && seat) applyEffectMeta(meta, projectEffectPromptMeta(s, frame, prompt, seat));
   return Object.keys(meta).length ? meta : null;

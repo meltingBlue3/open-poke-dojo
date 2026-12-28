@@ -256,6 +256,13 @@ export function revealSigns(tx: EngineTx, round: number, A: HandSign, B: HandSig
   return winner;
 }
 
-export function acceptNamedTrigger(tx: EngineTx, group: string) {
-  tx.s.players[core.effectSeat(tx)].namedAbilityUsed.push(group);
+export function acceptTrigger(tx: EngineTx, group?: string) {
+  const frame = tx.s.stack[0]!;
+  const p = tx.s.players[frame.controller];
+  if (group) p.namedAbilityUsed.push(group);
+  const r = frame.reaction;
+  if (r && "usage" in r && !r.committed) {
+    r.committed = true;
+    p.entityAbilityUsed.push(r.usage);
+  }
 }

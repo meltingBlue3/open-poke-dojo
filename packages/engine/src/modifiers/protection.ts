@@ -1,4 +1,4 @@
-import { knockoutEnergySource } from "../damage/responses.js";
+import { knockoutEnergySource, turnEndSource } from "../damage/responses.js";
 import { collectActiveScripts } from "../behaviors/active.js";
 import { readView } from "../behaviors/view.js";
 import type { SeatId } from "../domain/content.js";
@@ -22,6 +22,8 @@ function effectSource(s: Position, controller: SeatId): EffectSource {
   if (s.window === "A4" || s.window === "A5") return "attack";
   if (s.progress.borrowed) return "trainer";
   const frame = s.stack.at(-1);
+  const end = frame && turnEndSource(s, frame);
+  if (end) return end.ability ? "ability" : "trainer";
   const response = frame && knockoutEnergySource(s, frame);
   if (response) return response.source.ability ? "ability" : "trainer";
   const sources = frame?.sourceCards ?? [];
