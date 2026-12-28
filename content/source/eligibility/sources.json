@@ -103,5 +103,9 @@
     "uri": "urn:opd:practice-review:four-historical-eras",
     "revision": "2",
     "locator": "39 reviewed same-number groups (all 78 registered prints) plus the three CS5DC period witnesses. Exact catalog rows; no physical release or treatment inference."
+  },
+  "wishlab-std-ex-m719b": {
+    "uri": "urn:opd:wishlab-sqlite:std-ex-m719b",
+    "revision": "d059d22059d45bea00558ccc20ae940b099ee971f05b8f0b2c7a3c19014e37de"
   }
 }

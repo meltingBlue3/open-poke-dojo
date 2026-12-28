@@ -1,0 +1,108 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1197",
+      "printId": 11881,
+      "setCode": "CSV1C",
+      "collectorNumber": "054/127",
+      "slotText": {
+        "E2128": "在下一个对手的回合，对手无法从手牌使出物品。",
+        "E2359": "查看对手的手牌，造成其中训练家张数×60伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1197",
+      "printId": 11966,
+      "setCode": "CSV1C",
+      "collectorNumber": "139/127",
+      "slotText": {
+        "E2128": "在下一个对手的回合，对手无法从手牌使出物品。",
+        "E2359": "查看对手的手牌，造成其中训练家张数×60伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1197",
+      "printId": 15357,
+      "setCode": "CBB3C",
+      "collectorNumber": "07 07/07",
+      "slotText": {
+        "E2128": "在下一个对手的回合，对手无法从手牌使出物品。",
+        "E2359": "查看对手的手牌，造成其中训练家张数×60伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1197",
+        "definitionId": "Y1197.v1",
+        "name": "诅咒娃娃ex",
+        "category": "pokemon",
+        "hp": 250,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "basic": false,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2128",
+            "name": "暗夜难明",
+            "cost": [5],
+            "damage": 30,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_play_item",
+                  "scope": "seat",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "E2359",
+            "name": "灵骚",
+            "cost": [5, 11],
+            "damage": 0,
+            "preDamageEffect": [
+              {
+                "kind": "behavior",
+                "id": "std.inspect-opposing-hand"
+              }
+            ],
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 60,
+              "expr": {
+                "kind": "hand_cards",
+                "scope": "opponent",
+                "predicate": {
+                  "kind": "category",
+                  "value": "trainer"
+                }
+              }
+            }
+          }
+        ],
+        "evolvesFrom": "怨影娃娃"
+      }
+    }
+  ]
+}

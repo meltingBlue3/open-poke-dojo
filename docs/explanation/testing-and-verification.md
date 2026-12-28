@@ -304,3 +304,7 @@ flowchart TB
 ## M7.19a 标准训练家二期
 
 [二期实卡场景](../../packages/rules/test/m719a-trainers.test.ts)逐步用四种观察者核对冷恢复和重演的投影及 I01–I32；检查场地加成消失的昏厥、具名宿主与道具压制、手牌阈值、两枚硬币的四种排列以及洛拍棒的双局私密性。设置只读 `OPD_BATCH_SQLITE` 同时复核准入 25 印的原始七列摘要。具体资格及五张整卡隔离理由见[准入账本](../reference/std-trainers-m719a.md)。
+
+## M7.19b
+
+[ex 三期账本](../reference/std-ex-m719b.md)列出全部印刷、前身、同号异玩法与暂缓反例。[附能与攻击场景](../../packages/rules/test/m719b-ex-basic.test.ts)和[目标、场地与昏厥场景](../../packages/rules/test/m719b-ex.test.ts)用正式分片及真实行动，逐步走 I01–I32、冷恢复、整局重放和四观察者投影。覆盖具名攻击锁、备战太晶、对手奖赏计数、实物道具弃置、双侧私有重排、实名进化前身、0／12 自放指示物与同时昏厥、动态 HP 与特性压制、受保护目标，以及成败联动。执行[标准印刷一致性](../../packages/rules/test/standard-print-parity.test.ts)；另按原始七列、全批摘要和历史作者锁核对所有新增印刷。

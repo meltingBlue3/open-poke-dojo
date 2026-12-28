@@ -1,0 +1,87 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1185",
+      "printId": 11403,
+      "setCode": "151C",
+      "collectorNumber": "040/151",
+      "slotText": {
+        "E1093": "在这个回合，如果从手牌使出了支援者的话，则追加造成90伤害。",
+        "F0340": "如果这只宝可梦身上附着了特殊能量的话，则这只宝可梦的最大HP「+100」。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1185",
+      "printId": 11538,
+      "setCode": "151C",
+      "collectorNumber": "179/151",
+      "slotText": {
+        "E1093": "在这个回合，如果从手牌使出了支援者的话，则追加造成90伤害。",
+        "F0340": "如果这只宝可梦身上附着了特殊能量的话，则这只宝可梦的最大HP「+100」。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1185",
+      "printId": 11545,
+      "setCode": "151C",
+      "collectorNumber": "186/151",
+      "slotText": {
+        "E1093": "在这个回合，如果从手牌使出了支援者的话，则追加造成90伤害。",
+        "F0340": "如果这只宝可梦身上附着了特殊能量的话，则这只宝可梦的最大HP「+100」。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1185",
+      "printId": 15539,
+      "setCode": "CSVE2C2",
+      "collectorNumber": "117/207",
+      "slotText": {
+        "E1093": "在这个回合，如果从手牌使出了支援者的话，则追加造成90伤害。",
+        "F0340": "如果这只宝可梦身上附着了特殊能量的话，则这只宝可梦的最大HP「+100」。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1185",
+        "definitionId": "Y1185.v1",
+        "name": "胖可丁ex",
+        "category": "pokemon",
+        "hp": 250,
+        "attribute": 11,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [
+          {
+            "id": "F0340",
+            "name": "鼓胀之躯",
+            "script": "std.special-attached-max-hp"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E1093",
+            "name": "朋友冲撞",
+            "cost": [11, 11, 11],
+            "damage": 90,
+            "script": "std.played-supporter-bonus"
+          }
+        ],
+        "evolvesFrom": "胖丁"
+      }
+    }
+  ]
+}

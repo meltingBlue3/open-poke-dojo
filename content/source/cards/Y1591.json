@@ -1,0 +1,117 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1591",
+      "printId": 20081,
+      "setCode": "CSV10C",
+      "collectorNumber": "130/222",
+      "slotText": {
+        "E0967": "若希望，可以将这只宝可梦放回手牌。（除宝可梦以外的卡牌全部放于弃牌区。）",
+        "F0222": "在自己的回合，当将这张卡牌从手牌使出并进行进化时，可以使用1次。给对手的2只宝可梦身上各放置2个伤害指示物。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1591",
+      "printId": 20195,
+      "setCode": "CSV10C",
+      "collectorNumber": "244/222",
+      "slotText": {
+        "E0967": "若希望，可以将这只宝可梦放回手牌。（除宝可梦以外的卡牌全部放于弃牌区。）",
+        "F0222": "在自己的回合，当将这张卡牌从手牌使出并进行进化时，可以使用1次。给对手的2只宝可梦身上各放置2个伤害指示物。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1591",
+      "printId": 20222,
+      "setCode": "CSV10C",
+      "collectorNumber": "271/222",
+      "slotText": {
+        "E0967": "若希望，可以将这只宝可梦放回手牌。（除宝可梦以外的卡牌全部放于弃牌区。）",
+        "F0222": "在自己的回合，当将这张卡牌从手牌使出并进行进化时，可以使用1次。给对手的2只宝可梦身上各放置2个伤害指示物。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1591",
+      "printId": 20235,
+      "setCode": "CSV10C",
+      "collectorNumber": "284/222",
+      "slotText": {
+        "E0967": "若希望，可以将这只宝可梦放回手牌。（除宝可梦以外的卡牌全部放于弃牌区。）",
+        "F0222": "在自己的回合，当将这张卡牌从手牌使出并进行进化时，可以使用1次。给对手的2只宝可梦身上各放置2个伤害指示物。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1591",
+        "definitionId": "Y1591.v1",
+        "name": "火箭队的叉字蝠ex",
+        "category": "pokemon",
+        "hp": 310,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "stage2",
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "basic": false,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [
+          {
+            "id": "F0222",
+            "name": "乱咬",
+            "activation": {
+              "trigger": "hand_evolution",
+              "effect": [
+                {
+                  "kind": "optional",
+                  "nodes": [
+                    {
+                      "kind": "allocate_damage_counters",
+                      "zone": "board",
+                      "total": 4,
+                      "perTarget": 2,
+                      "fixedPerTarget": true
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0967",
+            "name": "奇袭回转",
+            "cost": [7, 7],
+            "damage": 120,
+            "a5Effect": [
+              {
+                "kind": "optional",
+                "nodes": [
+                  {
+                    "kind": "return_pokemon",
+                    "target": "source"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "火箭队的大嘴蝠",
+        "skipFrom": "火箭队的超音蝠"
+      }
+    }
+  ]
+}
