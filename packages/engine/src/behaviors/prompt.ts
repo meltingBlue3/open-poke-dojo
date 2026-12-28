@@ -1,25 +1,18 @@
 import type { SeatId } from "../domain/content.js";
 import type { CardInstanceId, InPlayEntityId } from "../domain/identity.js";
-import type {
-  Position,
-  PlayerPrompt,
-  Decision,
-  AttachmentRecord,
-  InPlayEntityRecord,
-} from "../state/model.js";
+import type { Position, PlayerPrompt, Decision } from "../state/model.js";
+import type { AttachmentRecord, InPlayEntityRecord } from "../state/model.js";
+import { fitsCardSelection } from "../choices/selection.js";
 import { board, ref } from "../state/board.js";
 
-type Entities = {
-  seat: SeatId;
-  reason: string;
+type Request = { seat: SeatId; reason: string };
+type Entities = Request & {
   zone?: "active" | "bench" | "board";
   filter?: (entity: InPlayEntityRecord) => boolean;
 };
 type EntityGroup = Entities & { zone: "bench" | "board"; count: number };
-type CardChoice = {
-  seat: SeatId;
+type CardChoice = Request & {
   zone: "hand" | "discard" | "deck" | "prizes";
-  reason: string;
   min?: number;
   max: number;
   filter?: (card: CardInstanceId) => boolean;
@@ -27,9 +20,7 @@ type CardChoice = {
   showCandidates?: boolean;
   confirmEmpty?: boolean;
 };
-type Attachments = {
-  seat: SeatId;
-  reason: string;
+type Attachments = Request & {
   host?: InPlayEntityId;
   min?: number;
   max?: number;
@@ -81,13 +72,8 @@ export class RefCodec {
     private readonly s: Position,
     private readonly base: Base,
   ) {}
-  private entityList({
-    seat,
-    zone,
-    filter,
-    reason,
-    ...spec
-  }: Entities | EntityGroup): PlayerPrompt | null {
+  private entityList(spec: Entities | EntityGroup): PlayerPrompt | null {
+    const { seat, zone, filter, reason } = spec;
     const p = this.s.players[seat],
       group = "count" in spec;
     const list = group && zone === "bench" ? p.bench : board(p);
@@ -123,12 +109,8 @@ export class RefCodec {
       entity.attachments.forEach((a, index) => {
         if (filter && !filter(a, entity)) return;
         const searchRef = ["attached", this.base.seat, this.base.generation, slot, index].join("-");
-        candidates.push({
-          searchRef,
-          print: this.s.instances[a.card]!.printId,
-          owner: seat,
-          host: slot,
-        });
+        const print = this.s.instances[a.card]!.printId;
+        candidates.push({ searchRef, print, owner: seat, host: slot });
         this.cards.set(searchRef, a.card);
         this.entities.set(searchRef, entity.id);
       });
@@ -161,11 +143,10 @@ export class RefCodec {
     pool.forEach((card, index) => {
       const eligible = !filter || filter(card);
       if (!eligible && !revealAllToActor) return;
+      const prefix = zone === "hand" ? "inspect" : zone;
       const token = ownHand
         ? ref(this.s, seat, index)
-        : [zone === "hand" ? "inspect" : zone, this.base.seat, this.base.generation, index].join(
-            "-",
-          );
+        : [prefix, this.base.seat, this.base.generation, index].join("-");
       if (!ownHand || spec.showCandidates)
         candidates.push({ searchRef: token, print: this.s.instances[card]!.printId });
       if (eligible) this.cards.set(token, card);
@@ -223,18 +204,13 @@ export class RefCodec {
     if (d.kind === "select_target")
       return { kind: "entity", entity: pick(this.entities, d.target) };
     if (d.kind === "select_cards") {
-      if (
-        new Set(d.cards).size !== d.cards.length ||
-        d.cards.length < (prompt.min ?? 0) ||
-        d.cards.length > (prompt.max ?? 1)
-      )
-        throw Error("invalid script selection size");
+      if (!fitsCardSelection(prompt, d.cards)) throw Error("invalid script selection size");
       if (selection.kind === "entities")
         return { kind: "entities", entities: d.cards.map((key) => pick(this.entities, key)) };
       const cards = d.cards.map((key) => pick(this.cards, key));
-      return selection.kind === "attachments"
-        ? { kind: "attachments", host: pick(this.entities, d.cards[0]!), cards }
-        : { kind: "cards", cards };
+      if (selection.kind !== "attachments") return { kind: "cards", cards };
+      const host = cards.length ? pick(this.entities, d.cards[0]!) : selection.spec.host;
+      return host ? { kind: "attachments", host, cards } : { kind: "cards", cards };
     }
     throw Error("invalid script answer");
   }

@@ -12,22 +12,23 @@ import type { ResolutionFrame, StepResult } from "../resolution/frame.js";
 import type { Position, InPlayEntityRecord } from "../state/model.js";
 
 export type ScriptParams = Record<string, string | number | boolean>;
+type ScriptFrame = Readonly<ResolutionFrame>;
 export type ScriptState = Readonly<Position>;
 export type BorrowedSlot = { source: CardInstanceId; slot: string };
 export type ExtraAttack = AttackSlotDefinition & { grant: null; borrowed: BorrowedSlot };
 
-export interface RuleContext {
+interface EffectContext {
   s: ScriptState;
-  frame: Readonly<ResolutionFrame>;
+  frame: ScriptFrame;
   seat: SeatId;
+  readonly knockoutEnergy?: { host: InPlayEntityRecord; target: InPlayEntityRecord };
+}
+export interface RuleContext extends EffectContext {
   ops: RuleOps;
   answer: RuleChoice | undefined;
   result(actualCount: number, extra?: Partial<StepResult>): StepResult;
 }
-export interface ScriptPromptContext {
-  s: ScriptState;
-  frame: Readonly<ResolutionFrame>;
-  seat: SeatId;
+export interface ScriptPromptContext extends EffectContext {
   actor: SeatId;
   prompt: PromptBuilder;
 }
@@ -80,16 +81,12 @@ export interface CardScript extends CardHooks {
     source: CardInstanceId | undefined,
     params?: ScriptParams,
   ): boolean;
-  effectPromptActor?(
-    s: ScriptState,
-    frame: Readonly<ResolutionFrame>,
-    params?: ScriptParams,
-  ): SeatId;
+  effectPromptActor?(s: ScriptState, frame: ScriptFrame, params?: ScriptParams): SeatId;
   effectPrompt?(ctx: ScriptPromptContext, params?: ScriptParams): ScriptSelection | null;
   effectExecute?(ctx: RuleContext, params?: ScriptParams): "yield" | void;
   effectProjectPromptMeta?(
     s: ScriptState,
-    frame: Readonly<ResolutionFrame>,
+    frame: ScriptFrame,
     kind: ScriptSelection["kind"],
     seat: SeatId,
     params?: ScriptParams,
@@ -97,7 +94,7 @@ export interface CardScript extends CardHooks {
   /** Required for a persisted behavior stepState. Without a validator it is rejected. */
   effectValidateStepState?(
     s: ScriptState,
-    frame: Readonly<ResolutionFrame>,
+    frame: ScriptFrame,
     data: Record<string, unknown>,
     params?: ScriptParams,
   ): boolean;

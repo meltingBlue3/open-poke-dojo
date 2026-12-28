@@ -8,7 +8,8 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 import { packageBodySchema } from "../packages/cards/dist/index.js";
 import { read, formatted, write, projection, shards } from "./card-batch-io.mjs";
 import { protectHistory, appendReviewed } from "./card-batch-sync.mjs";
-import { attackTemplate } from "./card-batch-templates.mjs";
+import { attackTemplate, classify } from "./card-batch-templates.mjs";
+import { parseRow } from "./card-batch-facts.mjs";
 let root, source, db;
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "dojo-batch-test-"));
@@ -27,15 +28,12 @@ async function runSyncCommand(...args) {
   );
   return JSON.parse(stdout);
 }
-function run(tool, ...a) {
-  return JSON.parse(
-    execFileSync(
-      process.execPath,
-      ["scripts/card-batch-" + tool + ".mjs", "--source", source, "--db", db, ...a],
-      { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
-    ),
-  );
+function run(tool, ...args) {
+  const cli = ["scripts/card-batch-" + tool + ".mjs", "--source", source, "--db", db];
+  const options = { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] };
+  return JSON.parse(execFileSync(process.execPath, [...cli, ...args], options));
 }
+const tackle = { abilityName: "撞击", abilityText: "none", abilityCost: "11", abilityDamage: "20" };
 function record(id, gid, name, changes = {}, kind = "1") {
   const shared = { id, yorenCode: gid, cardType: kind, commodityCode: "CSVM0" };
   const base = { ...shared, cardName: name, regulationMarkText: "G", collectionNumber: "003/100" };
@@ -45,9 +43,7 @@ function record(id, gid, name, changes = {}, kind = "1") {
     attribute: "11",
     retreatCost: 1,
     featureFlag: "2",
-    abilityItemList: [
-      { abilityName: "撞击", abilityText: "none", abilityCost: "11", abilityDamage: "20" },
-    ],
+    abilityItemList: [tackle],
   };
   return {
     id,
@@ -71,6 +67,12 @@ function seed(data) {
     sql.close();
   }
 }
+const print = (gameplayId, printId, collectorNumber) => ({
+  gameplayId,
+  printId,
+  setCode: "CSVM0",
+  collectorNumber,
+});
 async function shard(id, gid, name, edits = {}) {
   const d = {
     gameplayId: gid,
@@ -86,10 +88,7 @@ async function shard(id, gid, name, edits = {}) {
     attacks: [{ id: "D1", name: "撞击", cost: [11], damage: 20 }],
     ...edits,
   };
-  const data = {
-    prints: [{ gameplayId: gid, printId: id, setCode: "CSVM0", collectorNumber: "003/100" }],
-    revisions: [{ definition: d }],
-  };
+  const data = { prints: [print(gid, id, "003/100")], revisions: [{ definition: d }] };
   const file = join(source, "cards", gid + ".json");
   write(file, await formatted(file, data));
   return file;
@@ -112,9 +111,7 @@ test("exact matches append without touching revision bytes; conflicting namesake
     record(91005, "P206", "土龙弟弟", { collectionNumber: "010/100" }),
     record(91006, "P206", "土龙弟弟", {
       collectionNumber: "011/100",
-      abilityItemList: [
-        { abilityName: "撞击", abilityText: "none", abilityCost: "11,11", abilityDamage: "20" },
-      ],
+      abilityItemList: [{ ...tackle, abilityCost: "11,11" }],
     }),
   ]);
   const file = await shard(old.id, "P163", "咕咕");
@@ -137,6 +134,27 @@ test("exact matches append without touching revision bytes; conflicting namesake
   expect(readFileSync(file, "utf8").split('"revisions":')[1]).toBe(before.split('"revisions":')[1]);
   expect(run("reprints", "--apply").new_prints).toBe(0);
 });
+test("knockout energy must occur in one effect slot, never across the ex rule, attacks or abilities", () => {
+  const gap = "ko_energy_transfer";
+  const flags = (row) => classify(parseRow(row))[1];
+  const charge = "选择1张基本能量，附着于这只宝可梦身上。";
+  const ko = "受到对手宝可梦的招式的伤害而【昏厥】时，";
+  const ability = (featureDesc) => ({ cardFeatureItemList: [{ featureDesc }] });
+  const ruleText = "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。";
+  for (const slot of [effect(charge), ability(charge)])
+    expect(flags(record(1, "P1", "试龙ex", { ruleText, ...slot }))).not.toContain(gap);
+  expect(flags(record(2, "P2", "跨槽", { ...effect(ko), ...ability(charge) }))).not.toContain(gap);
+  const split = [effect(ko), effect(charge)].flatMap((x) => x.abilityItemList);
+  expect(flags(record(13257, "P823", "钢铠鸦", { abilityItemList: split }))).not.toContain(gap);
+  const body = ko + "选择其身上附着的1张基本能量，转附于备战宝可梦身上。";
+  const tools = { 11942: "学习装置", 16354: "沉重接力棒" };
+  for (const [id, name] of Object.entries(tools))
+    expect(flags(record(Number(id), "T", name, { ruleText: body }, "2"))).toContain(gap);
+  const energy = { energyType: "2", ruleText: body };
+  expect(flags(record(3, "N", "特殊能量", energy, "3"))).toContain(gap);
+  const rescue = ability(ko + "将其身上附着的「基本【水】能量」全部放回手牌。");
+  expect(flags(record(20009, "P367", "猎斑鱼", rescue))).toContain(gap);
+});
 test("five distinct planning buckets, complete lists and nonoverlapping workers", () => {
   seed([
     record(91101, "P1", "一"),
@@ -155,19 +173,10 @@ test("five distinct planning buckets, complete lists and nonoverlapping workers"
   const [a, b] = ["a", "b"].map((x) => read(join(root, "worker-" + x + ".json")).items);
   expect(a.length + b.length).toBe(6);
   expect(a.every((x) => !b.some((y) => y.gameplayId === x.gameplayId))).toBe(true);
-  expect(
-    run(
-      "cluster",
-      "--out",
-      out,
-      "--split-workers",
-      "2",
-      "--bucket",
-      "bucket_vanilla_pokemon",
-      "--limit",
-      "1",
-    ).workerSizes,
-  ).toEqual([1, 0]);
+  const vanilla = ["--bucket", "bucket_vanilla_pokemon", "--limit", "1"];
+  expect(run("cluster", "--out", out, "--split-workers", "2", ...vanilla).workerSizes).toEqual([
+    1, 0,
+  ]);
 });
 test("scaffolds schema-valid vanilla and recoil, splits conflicting gameplay, isolates manual slots and refuses overwrite", () => {
   seed([
@@ -178,10 +187,8 @@ test("scaffolds schema-valid vanilla and recoil, splits conflicting gameplay, is
   const out = join(root, "draft"),
     manifest = join(root, "manifest.json"),
     tests = join(out, "cases.test.ts");
-  write(
-    manifest,
-    JSON.stringify({ items: [{ printId: 91201 }, { printId: 91202 }, { printId: 91203 }] }),
-  );
+  const items = [91201, 91202, 91203].map((printId) => ({ printId }));
+  write(manifest, JSON.stringify({ items }));
   expect(run("scaffold", "--manifest", manifest, "--out", out).manual).toEqual([91203]);
   expect(existsSync(out)).toBe(false);
   run("scaffold", "--manifest", manifest, "--out", out, "--with-test", tests, "--write");
@@ -228,27 +235,11 @@ test("reviewed IDs are additive, history cannot be silently replaced", () => {
   expect(() => protectHistory(prev, { ...prev, rosters: [] }, null)).toThrow(/rosters/);
 });
 test("trainer and energy reprints normalize only verified boilerplate, retain rule and subtype differences", async () => {
-  const trainer = (id, over = {}) =>
-    record(
-      id,
-      "T4",
-      "护符",
-      {
-        trainerType: "2",
-        trainerTypeText: "支援者",
-        ruleText: "从自己的牌库上方抽取2张卡牌。",
-        ...over,
-      },
-      "2",
-    );
-  const energy = (id, over = {}) =>
-    record(
-      id,
-      "N4",
-      "能量",
-      { energyType: "2", energyTypeText: "特殊能量", ruleText: "每次提供2个能量。", ...over },
-      "3",
-    );
+  const ruleText = "从自己的牌库上方抽取2张卡牌。";
+  const supporter = { trainerType: "2", trainerTypeText: "支援者", ruleText };
+  const special = { energyType: "2", energyTypeText: "特殊能量", ruleText: "每次提供2个能量。" };
+  const trainer = (id, over) => record(id, "T4", "护符", { ...supporter, ...over }, "2");
+  const energy = (id, over) => record(id, "N4", "能量", { ...special, ...over }, "3");
   seed([
     trainer(91501, { collectionNumber: "001/100" }),
     trainer(91502, {
@@ -272,19 +263,16 @@ test("optional sync format path exercises the real lock validator; unknown print
   const format = "01-standard.json",
     file = join(source, "formats", format),
     bytes = readFileSync(file);
-  expect(
-    (await runSyncCommand("--format", format, "--add-prints", "20662,20666", "--apply")).changed,
-  ).toEqual([]);
-  await expect(
-    runSyncCommand("--format", format, "--add-prints", "999999", "--apply"),
-  ).rejects.toThrow();
+  const add = ["--format", format, "--add-prints"];
+  expect((await runSyncCommand(...add, "20662,20666", "--apply")).changed).toEqual([]);
+  await expect(runSyncCommand(...add, "999999", "--apply")).rejects.toThrow();
   expect(readFileSync(file)).toEqual(bytes);
   const dst = shards(source).find((s) => s.prints.some((p) => p.printId === 20662));
   const { file: shardFile, ...content } = dst,
     template = dst.prints.find((p) => p.printId === 20662);
   for (const id of [91998, 91999]) content.prints.push({ ...template, printId: id });
   write(shardFile, JSON.stringify(content));
-  const request = ["--format", format, "--add-prints", "91998..91999"];
+  const request = [...add, "91998..91999"];
   expect((await runSyncCommand(...request)).addedPrints).toEqual([91998, 91999]);
   expect(readFileSync(file)).toEqual(bytes);
   const applied = await runSyncCommand(...request, "--apply");
@@ -314,13 +302,8 @@ test("empty skills array normalizes identically to absent skills while non-empty
 });
 test("a printed bench-only attack uses its text damage, with strict target and amount checks", async () => {
   const text = "给对手的1只备战宝可梦，造成40伤害。[备战宝可梦不计算弱点、抗性。]";
-  const attack = {
-    id: "E1",
-    name: "试招",
-    cost: [11],
-    damage: 40,
-    targets: { zone: "opponent_bench" },
-  };
+  const targets = { zone: "opponent_bench" };
+  const attack = { id: "E1", name: "试招", cost: [11], damage: 40, targets };
   const file = await shard(92101, "P01", "一", { attacks: [attack] });
   const changes = effect(text, "none");
   seed([
@@ -328,10 +311,11 @@ test("a printed bench-only attack uses its text damage, with strict target and a
     record(92102, "P01", "一", { ...changes, collectionNumber: "019/100" }),
   ]);
   expect(run("reprints", "--dry-run").new_prints).toBe(1);
-  for (const invalid of [
+  const invalidMoves = [
     { ...attack, damage: 30 },
     { ...attack, targets: undefined },
-  ]) {
+  ];
+  for (const invalid of invalidMoves) {
     const data = read(file);
     data.revisions[0].definition.attacks = [invalid];
     write(file, await formatted(file, data));
@@ -340,20 +324,14 @@ test("a printed bench-only attack uses its text damage, with strict target and a
 });
 test("a fossil reprint preserves the in-play ability and rejects missing or mismatched slots", async () => {
   const feature = { featureName: "甲壳", featureDesc: "这只宝可梦所受到的招式的伤害「-30」。" };
-  const sourceCard = (id, number) =>
-    record(
-      id,
-      "T01",
-      "化石",
-      {
-        collectionNumber: number,
-        trainerType: "1",
-        trainerTypeText: "物品",
-        ruleText: "这张卡牌可以作为基础宝可梦。",
-        cardFeatureItemList: [feature],
-      },
-      "2",
-    );
+  const fossil = {
+    trainerType: "1",
+    trainerTypeText: "物品",
+    ruleText: "这张卡牌可以作为基础宝可梦。",
+    cardFeatureItemList: [feature],
+  };
+  const sourceCard = (id, collectionNumber) =>
+    record(id, "T01", "化石", { ...fossil, collectionNumber }, "2");
   seed([sourceCard(92201, "003/100"), sourceCard(92202, "004/100")]);
   const file = await shard(92201, "T01", "化石", {
     category: "trainer",
@@ -410,12 +388,7 @@ test("reprints match any reviewed print in a single-revision shard when the newe
   const file = await shard(92301, "Y999", "试龙ex");
   const data = read(file);
   data.prints[0].text = rule;
-  data.prints.push({
-    gameplayId: "Y999",
-    printId: 92309,
-    setCode: "CSVM0",
-    collectorNumber: "009/100",
-  });
+  data.prints.push(print("Y999", 92309, "009/100"));
   write(file, await formatted(file, data));
   const before = readFileSync(file, "utf8");
   const applied = run("reprints", "--apply");
