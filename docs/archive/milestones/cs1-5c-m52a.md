@@ -6,7 +6,7 @@ last_reviewed: 2026-12-25
 
 # CS1.5C：印刷核查与 M5.2a–M5.2c-2 满编收官账本
 
-强化包「极巨攻防」（商品代码 CS1.5C，销售日 2023-06-28）本批仅新增独立练习赛制，并不宣称实体赛事资格。以主商品码过滤本地 WishLab SQLite，原库只读；依[离线核查](../how-to/verify-card-import.md)使用冻结工具与清洗管线，属于 validation-only 子集证据，不是已确认的整库导入收据。
+强化包「极巨攻防」（商品代码 CS1.5C，销售日 2023-06-28）本批仅新增独立练习赛制，并不宣称实体赛事资格。以主商品码过滤本地 WishLab SQLite，原库只读；依[离线核查](../../how-to/verify-card-import.md)使用冻结工具与清洗管线，属于 validation-only 子集证据，不是已确认的整库导入收据。
 
 ## 来源核查
 
@@ -79,15 +79,15 @@ M5.2a 基线已有 5 个复用定义、新增 17 个；M5.2b 再新增 16 个，
 
 ### 复印刷冲突隔离
 
-Y587 回收网的 5312 与历史已审印刷 5226 同商品、同收藏编号 043/055、同规则。根据 `membership-input.ts` 的 `reviewFacts`，如果两者同时登记，既有历史交叉引用会变为模糊印刷身份（`ambiguous_print_identity`），导致 `blacephalon-historic` 原有 5226 资格丢失。[既有负例测试](../../tools/card-content/test/derived-membership.test.ts)固定该拒绝机制。本批只发布 5226 和新异画 5277（094/055），5312 核验入账但暂不发布，不削弱交叉引用校验或赛制政策。
+Y587 回收网的 5312 与历史已审印刷 5226 同商品、同收藏编号 043/055、同规则。根据 `membership-input.ts` 的 `reviewFacts`，如果两者同时登记，既有历史交叉引用会变为模糊印刷身份（`ambiguous_print_identity`），导致 `blacephalon-historic` 原有 5226 资格丢失。[既有负例测试](../../../tools/card-content/test/derived-membership.test.ts)固定该拒绝机制。本批只发布 5226 和新异画 5277（094/055），5312 核验入账但暂不发布，不削弱交叉引用校验或赛制政策。
 
 ### 练习预组
 
-- [极巨攻防 · 锹农炮虫雷电（cs1-5c-lightning）](../../content/source/presets/14-cs1-5c-lightning.json)
-- [极巨攻防 · 草钢联动（cs1-5c-grass-metal）](../../content/source/presets/15-cs1-5c-grass-metal.json)
+- [极巨攻防 · 锹农炮虫雷电（cs1-5c-lightning）](../../../content/source/presets/14-cs1-5c-lightning.json)
+- [极巨攻防 · 草钢联动（cs1-5c-grass-metal）](../../../content/source/presets/15-cs1-5c-grass-metal.json)
 
-- [极巨攻防 · 疯狂派对与多龙巴鲁托（cs1-5c-mad-party）](../../content/source/presets/16-cs1-5c-mad-party.json)（M5.2b）
-- [极巨攻防 · 双弹瓦斯与钢铠鸦（cs1-5c-gas-corviknight）](../../content/source/presets/17-cs1-5c-gas-corviknight.json)（M5.2c-1）
+- [极巨攻防 · 疯狂派对与多龙巴鲁托（cs1-5c-mad-party）](../../../content/source/presets/16-cs1-5c-mad-party.json)（M5.2b）
+- [极巨攻防 · 双弹瓦斯与钢铠鸦（cs1-5c-gas-corviknight）](../../../content/source/presets/17-cs1-5c-gas-corviknight.json)（M5.2c-1）
 
 每套均为本项目编制的 60 张练习卡表，使用已准入功能卡及同期基本能量，不是实体赛事卡表。破破舵轮VMAX、苹裹龙、多龙巴鲁托VMAX、伽勒尔 双弹瓦斯在正式规则审计中因真实前级尚未准入而失败，四者在 M5.2a 全部延期；其中苹裹龙、破破舵轮VMAX、多龙巴鲁托VMAX 已随真实前级在 M5.2b 准入，伽勒尔 双弹瓦斯已随真实前级 P109 在 M5.2c-1 准入。不在正式发布定义中使用 `offRosterEvolution` 绕过审计，不在预组加入假前级或未准入卡使其可进化。预组仅使用完整的已准入进化线并交换座位验收。
 
@@ -138,7 +138,7 @@ Y587 回收网的 5312 与历史已审印刷 5226 同商品、同收藏编号 04
 
 M5.2a 的四张卡牌曾保留合成前级测试证据，合成测试卡不进入正式内容或预组。M5.2b 迁移其中三张测试夹具至真实正式包；Y582 在 M5.2b 保持隔离，M5.2c-1 随 P109 正式转正并删除测试夹具。正式审计必须存在真实兼容的进化来源；`offRosterEvolution` 只用于有明确真实放置来源的 1/2 阶特例，不能套用于没有 V 前级的 VMAX，也不能作为常规缺失前级的豁免。M5.2c-1 继续保持正式规则审计不变，按真实前级核对完整进化线。M5.2a 未发布的这 4 个功能身份共 10 个印刷，本批没有新增 `offRosterEvolution` 发布定义。
 
-M5.2a 使用既有原语，不修改引擎或协议；尚未准入者不进入练习赛制。参见[规则编写指导](../how-to/author-card-rules.md)和[引擎分层与 Rule-of-Three](../explanation/battle-engine.md)。
+M5.2a 使用既有原语，不修改引擎或协议；尚未准入者不进入练习赛制。参见[规则编写指导](../../how-to/author-card-rules.md)和[引擎分层与 Rule-of-Three](../../explanation/battle-engine.md)。
 
 ## M5.2b：38/55 准入与五组正交原语
 

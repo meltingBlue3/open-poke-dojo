@@ -11,6 +11,7 @@
     "*.md",
     ".github/**/*.md",
     "docs/adr/**/*.md",
+    "docs/archive/**/*.md",
     "docs/explanation/**/*.md",
     "docs/how-to/**/*.md",
     "docs/reference/**/*.md",

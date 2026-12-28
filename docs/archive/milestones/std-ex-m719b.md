@@ -54,10 +54,10 @@ last_reviewed: 2026-12-28
 |  18660 | Y1507／仙子伊布ex | 伊布 14095   | 现有 previousTurn 仅确认昏厥历史，未保存玩家上个自己回合任何宝可梦使用过的具名招式；仅实体锁不能正确跨宝可梦/复制招式/换入判断。禁止用近似锁。              | 2e7f2aa5975afd87b5cb36482c0b9edbc62c289a656c863661c2fb63304c6679 |
 |  19954 | Y1569／远古巨蜓ex | 蜻蜻蜓 19953 | 换入触发的 entityAbilityUsed 在弹出 optional 选择前写入；拒绝不回收，导致同回合再次换入不能使用一次应仍可用的特性。现有 L5 无法改写核心额度状态，整卡暂缓。 | b997c028a482b57ed92a5ebe6d17a265ee4804ddc4dae5e5cca5c63e5d5a065b |
 
-「天使石」另含同时洗回两只备战及其附着卡，只能重洗一次；两次离场各洗一次也不等价。参见[前置引擎审计](std-gap-audit-m718.md)。远古巨蜓的额度反例来自[换入结算](../../packages/engine/src/effects/l0/reactions.ts)：将“本次机会已处理”和“该实体确实选择发动”记作同一件事，不能仅用一个 optional 解决。既有卡不在本批所有权内。
+「天使石」另含同时洗回两只备战及其附着卡，只能重洗一次；两次离场各洗一次也不等价。参见[前置引擎审计](../../reference/std-gap-audit-m718.md)。远古巨蜓的额度反例来自[换入结算](../../../packages/engine/src/effects/l0/reactions.ts)：将“本次机会已处理”和“该实体确实选择发动”记作同一件事，不能仅用一个 optional 解决。既有卡不在本批所有权内。
 
 ## 裁定与真实对局验证
 
 - 弃世猴以选择实际放置的 0 至 12 个指示物计伤，再进入昏厥检查，不按剩余 HP 截断。日版[官方问答](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E3%82%B3%E3%83%8E%E3%83%A8%E3%82%B6%E3%83%ABex&regulation_faq_main_item1=all)包括剩余 10 HP 仍可放 12 个的情形；回归验证双杀时 D6 先于双方昏厥。
 - 来悲粗茶遇招式效果防护，指示物未放置时不能返库；零草不洗。参照日版[本卡官方问答](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E3%83%A4%E3%83%90%E3%82%BD%E3%83%81%E3%83%A3&regulation_faq_main_item1=all)。一家鼠在 A4 预约响应，但 A5 压制会使其无法反击，见日版[官方同卡问答](https://www.pokemon-card.com/rules/faq/search.php?freeword=%E3%82%A4%E3%83%83%E3%82%AB%E3%83%8D%E3%82%BA%E3%83%9Fex&regulation_faq_main_item1=all)。以上为跨区交叉核验，简中实卡与规则优先。
-- 实现入口见[脚本目录](card-scripts.md#m719b)，回归与公开信息边界见[验收说明](../explanation/testing-and-verification.md#m719b)。
+- 实现入口见[脚本目录](../../reference/card-scripts.md#m719b)，回归与公开信息边界见[验收说明](../../explanation/testing-and-verification.md#m719b)。

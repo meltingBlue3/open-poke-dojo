@@ -10,7 +10,7 @@ last_reviewed: 2026-12-28
 
 ## 准入证据
 
-冻结库使用 `mode=ro&immutable=1` 与 `PRAGMA query_only=ON`。逐行比对两份来源 JSON 中的编号、名称、玩法身份、种类和商品码；再核对类别、卡文、规标与收藏号。域限 G/H/I，同商品同收藏号只保留一张；既有印刷优先。每行摘要均按升序印刷号，对原始 `id, name, yoren_code, card_type, commodity_code, list_json, detail_json` 七列投影计算，不对原文 JSON 重排或清洗。沿用[批处理口径](../../scripts/card-batch-io.mjs)。
+冻结库使用 `mode=ro&immutable=1` 与 `PRAGMA query_only=ON`。逐行比对两份来源 JSON 中的编号、名称、玩法身份、种类和商品码；再核对类别、卡文、规标与收藏号。域限 G/H/I，同商品同收藏号只保留一张；既有印刷优先。每行摘要均按升序印刷号，对原始 `id, name, yoren_code, card_type, commodity_code, list_json, detail_json` 七列投影计算，不对原文 JSON 重排或清洗。沿用[批处理口径](../../../scripts/card-batch-io.mjs)。
 
 | 主印刷 | 玩法身份 | 卡名             | 全部唯一 G/H/I 印刷                                           | 七列 SHA-256                                                       |
 | -----: | -------- | ---------------- | ------------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -44,7 +44,7 @@ last_reviewed: 2026-12-28
 - 洛拍棒只私看牌库顶四张，公开实际入手的支援者，零选也重洗。宝可梦中心的姐姐可用于仅有特殊状态的宝可梦，解除全部状态且只回复所选目标。毅万与馥好以第一次抽牌后的实际手牌数判断第二次抽牌。
 - 能量硬币核对两次最终采用的硬币；仅双正面进入私有牌库检索并重洗，其他结果既不查看也不洗牌。萤石按卡文要求草、水、超，弃掉宿主全部当前用途为能量的附着卡，仅完全回复己方太晶宝可梦，道具仍遵循回合末弃置及压制规则。
 
-[真实对局回归](../../packages/rules/test/m719a-trainers.test.ts)每步使用冷恢复、从开局重演、I01–I32 和四观察者投影比较；洛拍棒另用两组隐藏牌序证明其他三个观察者不可区分。[标准印刷全量一致性](../../packages/rules/test/standard-print-parity.test.ts)核对同一玩法下不存在遗漏资格的已注册印刷。
+[真实对局回归](../../../packages/rules/test/m719a-trainers.test.ts)每步使用冷恢复、从开局重演、I01–I32 和四观察者投影比较；洛拍棒另用两组隐藏牌序证明其他三个观察者不可区分。[标准印刷全量一致性](../../../packages/rules/test/standard-print-parity.test.ts)核对同一玩法下不存在遗漏资格的已注册印刷。
 
 ## 整卡暂缓
 
@@ -58,4 +58,4 @@ last_reviewed: 2026-12-28
 | 20147 / Y1610 | 火箭队的妨碍机器人 | 需盲选对手手牌、私看两面，允许不换，换时要令奖赏正面朝上且持续至对战结束。现有 `exchange` 没有对手手牌与其奖赏的该类交换，`revealPrize` 也不是任意席的私下察看；不能以公开整个区近似。         | `be7e8cc921b1ee2f75074804d81689ed9f7c5ba5d4a58eede284a1e8ab14efc8` |
 | 14775 / Y1346 | 巡逻帽             | 现有 `wouldMoveZone` 不能由这件宿主道具统一取消对手多类来源的牌库弃置。宿主特性或招式防护不能代替保护玩家牌库，亦不能误拦己方效果或未列来源。                                                  | `916d768212df06256bf2d2518184ecae184b7bd3562d762ad37e28eba18f707b` |
 
-相关依据：[静态修正范围](../../packages/engine/src/modifiers/static.ts)、[费用查询](../../packages/engine/src/modifiers/stats.ts)、[穿透与伤害查询](../../packages/engine/src/damage/scripts.ts)、[支援者打出事实](../../packages/engine/src/effects/l0/main-actions.ts)、[脚本区操作](../../packages/engine/src/behaviors/mutation.ts)、[弃置替代来源](../../packages/engine/src/triggers/replacement.ts)。
+相关依据：[静态修正范围](../../../packages/engine/src/modifiers/static.ts)、[费用查询](../../../packages/engine/src/modifiers/stats.ts)、[穿透与伤害查询](../../../packages/engine/src/damage/scripts.ts)、[支援者打出事实](../../../packages/engine/src/effects/l0/main-actions.ts)、[脚本区操作](../../../packages/engine/src/behaviors/mutation.ts)、[弃置替代来源](../../../packages/engine/src/triggers/replacement.ts)。

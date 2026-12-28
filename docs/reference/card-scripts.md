@@ -12,7 +12,7 @@ last_reviewed: 2026-12-28
 
 自 M7.10 起，不再新增按波次（`w*`、`wave*`）、里程碑（`m*`）或单一卡组命名的 behavior 文件（由 `pnpm health:check` 自动拦截）。文件名表示机制，`CardScript.id` 是内容源持久引用；移动脚本不改 `w2.*`、`w3.*` 等已有 ID。各域只向下依赖引擎、工厂或筛选工具，不反向导入聚合入口。新增脚本由 [`index.ts`](../../packages/rules/src/behaviors/index.ts) 注册到 `DEFAULT_RULE_SCRIPTS`。
 
-特殊能量、道具、竞技场和训练家的组合示例与裁定边界见 [M7.10 准入账本](std-trainers-energy-m710.md)。
+特殊能量、道具、竞技场和训练家的组合示例与裁定边界见 [M7.10 准入账本](../archive/milestones/std-trainers-energy-m710.md)。
 
 ## 可参数化工厂
 
@@ -123,7 +123,7 @@ last_reviewed: 2026-12-28
 
 ## M7.11：竞技 ex 的新增脚本
 
-[准入与暂缓账本](std-ex-core-m711.md)逐张列出印刷、进化链、官方裁定与不可近似的反例。本批新增 11 个语义 ID，其余机制复用旧脚本或核心 DSL。
+[准入与暂缓账本](../archive/milestones/std-ex-core-m711.md)逐张列出印刷、进化链、官方裁定与不可近似的反例。本批新增 11 个语义 ID，其余机制复用旧脚本或核心 DSL。
 
 | 机制模块                                                                                  | 脚本 ID 与边界                                                                                                                                                           |
 | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -138,7 +138,7 @@ last_reviewed: 2026-12-28
 
 ## M7.12：标准非 ex 高频机制新增脚本
 
-[准入与暂缓账本](std-non-ex-templates-m712.md)记录整句匹配、印刷与进化链。下列 12 个机制域新增 34 个语义 ID；没有改变既有脚本 ID。短脚本也使用与其他规则相同的声明式编制、时点、目标保护、快照校验和真实对局回归约束。
+[准入与暂缓账本](../archive/milestones/std-non-ex-templates-m712.md)记录整句匹配、印刷与进化链。下列 12 个机制域新增 34 个语义 ID；没有改变既有脚本 ID。短脚本也使用与其他规则相同的声明式编制、时点、目标保护、快照校验和真实对局回归约束。
 
 ### 战斗查询、反应和受伤依据
 
@@ -170,7 +170,7 @@ last_reviewed: 2026-12-28
 
 ## M7.14 旗舰与同机制回补
 
-[准入账本](std-flagship-backfill-m714.md)列出逐张证据和裁定。以下 15 个新 ID 经 [index.ts](../../packages/rules/src/behaviors/index.ts) 注册。
+[准入账本](../archive/milestones/std-flagship-backfill-m714.md)列出逐张证据和裁定。以下 15 个新 ID 经 [index.ts](../../packages/rules/src/behaviors/index.ts) 注册。
 
 - [action-gates.ts](../../packages/rules/src/behaviors/action-gates.ts) 的 `std.opening-supporter` 仅豁免首回合时点，`std.require-active-festival` 校验己方战斗宝可梦的有效祭典乐舞和非空牌库。
 - [attack-restriction.ts](../../packages/rules/src/behaviors/attack-restriction.ts) 的 `std.require-last-rival-prize`、`std.block-second-opening` 绑定招式并检查借招。可压制的 `std.require-four-rocket` 只约束宿主，按己方当前形态计数。
@@ -204,11 +204,11 @@ last_reviewed: 2026-12-28
 
 - [energy-attach-hand.ts](../../packages/rules/src/behaviors/energy-attach-hand.ts) 的 `std.attach-hand-water` 标为 `attach_energy`。先选择手牌中的基本水能量，再选择己方可附着宿主。恢复时重验所选卡，附着不占通常次数。
 - [action-gates.ts](../../packages/rules/src/behaviors/action-gates.ts) 的 `std.require-opening-turn` 检查己方个人回合数。具名限额、HP 上限、属性、公开与洗牌由定义负责。
-- [attack-restriction.ts](../../packages/rules/src/behaviors/attack-restriction.ts) 的 `std.fail-without-stadium` 只用于无附加效果的纯伤害招式。没有竞技场时在 D1 归零，保留宣言和回合消耗。适用边界见 [M7.15 账本](std-presets-m715.md)。
+- [attack-restriction.ts](../../packages/rules/src/behaviors/attack-restriction.ts) 的 `std.fail-without-stadium` 只用于无附加效果的纯伤害招式。没有竞技场时在 D1 归零，保留宣言和回合消耗。适用边界见 [M7.15 账本](../archive/milestones/std-presets-m715.md)。
 
 ## M7.17 零核心定点回补
 
-[准入账本](std-backfill-m717.md)记录本批 9 张新定义与 12 张存量标准资格补齐。本批利用 M7.16 定向原语新增 5 个可复用脚本 ID（注册总数 277）：
+[准入账本](../archive/milestones/std-backfill-m717.md)记录本批 9 张新定义与 12 张存量标准资格补齐。本批利用 M7.16 定向原语新增 5 个可复用脚本 ID（注册总数 277）：
 
 - [combat-attack-ops.ts](../../packages/rules/src/behaviors/combat-attack-ops.ts)：
   - `std.knockout-defender-recoil`：参数 `amount`（10～1000 的整十数）。先尝试直接昏厥对手战斗宝可梦，仅在直接昏厥成功落地后对自身结算真实招式反冲伤害。
@@ -223,7 +223,7 @@ last_reviewed: 2026-12-28
 
 ### M7.18a 标准训练家
 
-适用范围、复用定义与未准入的边界见[训练家账本](std-trainers-m718a.md)。
+适用范围、复用定义与未准入的边界见[训练家账本](../archive/milestones/std-trainers-m718a.md)。
 
 - [`action-gates.ts`](../../packages/rules/src/behaviors/action-gates.ts)：`std.require-own-damage`、`std.require-active-damage`、`std.require-damaged-dragon-active`、`std.require-either-redraw`。
 - [`hand-control.ts`](../../packages/rules/src/behaviors/hand-control.ts)：`std.trim-both-hands-to-five`。
@@ -235,7 +235,7 @@ last_reviewed: 2026-12-28
 
 ### M7.18b
 
-[二期 ex 准入账本](std-ex-m718b.md)列出实卡与前身。
+[二期 ex 准入账本](../archive/milestones/std-ex-m718b.md)列出实卡与前身。
 
 - [`energy-attach-hand.ts`](../../packages/rules/src/behaviors/energy-attach-hand.ts)：`std.iono-hand-lightning`、`std.ethan-hand-fire`；[`energy-attach-deck.ts`](../../packages/rules/src/behaviors/energy-attach-deck.ts)：`std.fire-to-chosen-bench`。
 - [`action-gates.ts`](../../packages/rules/src/behaviors/action-gates.ts)：`std.magnetic-absorption`。
@@ -245,7 +245,7 @@ last_reviewed: 2026-12-28
 
 ### M7.19a 标准训练家二期
 
-每张卡的适用条件和未准入机制见[二期账本](std-trainers-m719a.md)。
+每张卡的适用条件和未准入机制见[二期账本](../archive/milestones/std-trainers-m719a.md)。
 
 - [`board-healing.ts`](../../packages/rules/src/behaviors/board-healing.ts)：`std.heal-and-clear-conditions`、`std.heal-tera-team`、`std.arven-sandwich`。
 - [`hand-draw.ts`](../../packages/rules/src/behaviors/hand-draw.ts)：`std.draw-two-if-ten`；[`deck-top.ts`](../../packages/rules/src/behaviors/deck-top.ts)：`std.top-four-supporters`。
@@ -254,7 +254,7 @@ last_reviewed: 2026-12-28
 
 ### M7.19b
 
-[标准 ex 三期](std-ex-m719b.md)列出实卡、前身与暂缓边界。
+[标准 ex 三期](../archive/milestones/std-ex-m719b.md)列出实卡、前身与暂缓边界。
 
 - [`combat-attack-ops.ts`](../../packages/rules/src/behaviors/combat-attack-ops.ts)：`std.optional-discard-named-tool-reduction`、`std.knockout-opponent-active-basic`、`std.knockout-opponent-bench-basic`、`std.stadium-poison`。
 - [`board-counters.ts`](../../packages/rules/src/behaviors/board-counters.ts)：`std.discard-grass-counter-shuffle`、`std.choose-self-counters`。

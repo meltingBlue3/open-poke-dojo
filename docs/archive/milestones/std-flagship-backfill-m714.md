@@ -6,7 +6,7 @@ last_reviewed: 2026-12-27
 
 # M7.14 标准旗舰与同机制回补账本
 
-基于 main 6049076。19 张旗舰全部准入，解锁簇 17 张中准入 16 张，海刺龙暂缓。35 个新定义对应 35 张主印刷、89 张唯一重印。其余八个赛制、20 份预组锁及已有卡片分片保持不变。全仓 1648 个定义、3826 张印刷，标准 1422 个定义、2954 张印刷。[脚本索引](card-scripts.md)列出新增 15 个 ID。
+基于 main 6049076。19 张旗舰全部准入，解锁簇 17 张中准入 16 张，海刺龙暂缓。35 个新定义对应 35 张主印刷、89 张唯一重印。其余八个赛制、20 份预组锁及已有卡片分片保持不变。全仓 1648 个定义、3826 张印刷，标准 1422 个定义、2954 张印刷。[脚本索引](../../reference/card-scripts.md)列出新增 15 个 ID。
 
 ## 准入统计
 
@@ -88,7 +88,7 @@ last_reviewed: 2026-12-27
 
 ## 来源证据
 
-[逐卡证据测试](../../packages/rules/test/m714-cohort.test.ts)检查标准绑定、卡名、赛标、槽位、进化与脚本解析。设置 OPD_BATCH_SQLITE 后另以 mode=ro&immutable=1 和 PRAGMA query_only=ON 离线实核。按 id 升序取 id、name、yoren_code、card_type、commodity_code、list_json、detail_json，末两列保留原字符串，对行数组的 JSON 求 SHA-256。
+[逐卡证据测试](../../../packages/rules/test/m714-cohort.test.ts)检查标准绑定、卡名、赛标、槽位、进化与脚本解析。设置 OPD_BATCH_SQLITE 后另以 mode=ro&immutable=1 和 PRAGMA query_only=ON 离线实核。按 id 升序取 id、name、yoren_code、card_type、commodity_code、list_json、detail_json，末两列保留原字符串，对行数组的 JSON 求 SHA-256。
 
 | 对象                      | SHA-256                                                          |
 | ------------------------- | ---------------------------------------------------------------- |
@@ -99,16 +99,16 @@ last_reviewed: 2026-12-27
 
 ## 裁定与回归
 
-- [训练家与祭典](../../packages/rules/test/m714-festival.test.ts)验证首回合豁免只属于当前卡，照常计入支援者额度。祭典会场绑定 stadium.festival，按当前附着用途立即治愈。咚咚大鼓要求战斗宝可梦拥有有效祭典乐舞，续击等首次昏厥及补位结束。阿蜜的目光以整方修正和 opponentAttackOnly 排除自身反冲，按对手个人回合到期。
-- [战斗与道具](../../packages/rules/test/m714-combat.test.ts)区分 A1 宣告与 A4 目标。借招检查被借槽位，临危一击用实际剩余奖赏。双刃同时忽略弱抗和防守方效果。绀碧波涛与力量抑制者均随压制失效。擦除球按实际弃掉的物理卡数计伤。
-- [登场与旁观](../../packages/rules/test/m714-entry.test.ts)覆盖多只耿鬼、特性保护和非手牌来源。换入按实体限次，等外层动作和奖赏结算后处理，检查阶段和对手回合排除。铁毒蛾即使已退回备战仍将火能量转给原实体。
-- [附能回手](../../packages/rules/test/m714-energy.test.ts)按有效供能单位选最小充分组合，整张卡直接回拥有者手牌，不经过弃牌替换或回力镖响应。振奋桑巴双方依次自行选替补。
-- [延迟投币与防伤](../../packages/rules/test/m714-defense.test.ts)在下次宣告才抛币，进化和退场清除。皇冠蛋白石检查攻击者属性和阶段，尾甲需基础与 ex 同时成立。
+- [训练家与祭典](../../../packages/rules/test/m714-festival.test.ts)验证首回合豁免只属于当前卡，照常计入支援者额度。祭典会场绑定 stadium.festival，按当前附着用途立即治愈。咚咚大鼓要求战斗宝可梦拥有有效祭典乐舞，续击等首次昏厥及补位结束。阿蜜的目光以整方修正和 opponentAttackOnly 排除自身反冲，按对手个人回合到期。
+- [战斗与道具](../../../packages/rules/test/m714-combat.test.ts)区分 A1 宣告与 A4 目标。借招检查被借槽位，临危一击用实际剩余奖赏。双刃同时忽略弱抗和防守方效果。绀碧波涛与力量抑制者均随压制失效。擦除球按实际弃掉的物理卡数计伤。
+- [登场与旁观](../../../packages/rules/test/m714-entry.test.ts)覆盖多只耿鬼、特性保护和非手牌来源。换入按实体限次，等外层动作和奖赏结算后处理，检查阶段和对手回合排除。铁毒蛾即使已退回备战仍将火能量转给原实体。
+- [附能回手](../../../packages/rules/test/m714-energy.test.ts)按有效供能单位选最小充分组合，整张卡直接回拥有者手牌，不经过弃牌替换或回力镖响应。振奋桑巴双方依次自行选替补。
+- [延迟投币与防伤](../../../packages/rules/test/m714-defense.test.ts)在下次宣告才抛币，进化和退场清除。皇冠蛋白石检查攻击者属性和阶段，尾甲需基础与 ex 同时成立。
 
 ## 剩余签名与暂缓 RFC
 
 按仓库 card-batch-cluster 口径，G/H/I 剩余 951 个签名。非 ex 宝可梦 632、ex 宝可梦 220、训练家 96、基本能量 3、特殊能量 0。白板 0、简单 DSL 4、训练家 DSL 0、脚本候选 847、疑似引擎缺口 100。镜像缺标签仍可能产生独立原始签名。
 
-海刺龙 11480（G，P117）有标准前身墨海马 P116.11479。[修正入口](../../packages/engine/src/effects/l0/flow.ts)拒绝 attack_coin_flip 的 value 不等于 1，[A2](../../packages/engine/src/lifecycle/attack.ts)固定抛一次，无法实现两次中任一反面失败。
+海刺龙 11480（G，P117）有标准前身墨海马 P116.11479。[修正入口](../../../packages/engine/src/effects/l0/flow.ts)拒绝 attack_coin_flip 的 value 不等于 1，[A2](../../../packages/engine/src/lifecycle/attack.ts)固定抛一次，无法实现两次中任一反面失败。
 
 继续隔离轰鸣月ex 15683、水井面具厄诡椪ex 17444、鬼之假面 17551、泰姆 19262、纳莉 19531、管理员 17571、悟松 16358、湿气 23138、适应进化 12665、沙基拉斯 15656（多张盲弃或单体备战反冲）。狡猾天狗 16178 的驱逐龙卷风与猎斑鱼 20009 的昏厥水能回手亦未准入。

@@ -130,7 +130,7 @@ GX 复活的同时附能采用 `bench_from_discard` 的 `exact: true`（实际�
 
 `cn-multi-7.5-m5.1a` 仅新增[共梦下练习档](../../content/source/formats/03-era-csve1c2.json)，不改旧六个赛制。对本地 SQLite 按主商品码 CSVE1C2 只读取全 51 行，按 printId 排序并使用冻结工具的七列 UTF-8 投影；SHA-256 为 `51bc8371aaace3cc1210aa9016fdca1890a5e9d6dcec3e7e43fee4bbdf5581ad`。36 张宝可梦、14 张训练家和 1 张特殊能量共 80 个槽；10 个 `featureFlag="1"` 均核对原始特性段，20 个 `abilityText="none"` 均为无文本直伤槽，不当作规则文字。这里的来源快照不是已确认的整库导入收据。
 
-按[逐卡分类账与原语清单](../reference/csve1c2-m51a.md)审查未准入卡。两种花舞鸟、多龙梅西亚和多龙奇均按实际印刷核对；同 yoren 但数值或规则不同的不得覆盖旧定义。共用基本能量另按商品关联核对 CSVH1C 印刷 12651–12658（独立八行七列摘要 `65bc50c6e55b742d1abd5a79635bee9f7cc02516d7fcac818b3727b0dd6ff62e`），不计入 51 行。需要复核原件时用 `OPD_M51A_SOURCE_SQLITE` 指向本地只读源，运行[来源测试](../../tools/card-content/test/m51a-source.test.ts)。
+按[逐卡分类账与原语清单](../archive/milestones/csve1c2-m51a.md)审查未准入卡。两种花舞鸟、多龙梅西亚和多龙奇均按实际印刷核对；同 yoren 但数值或规则不同的不得覆盖旧定义。共用基本能量另按商品关联核对 CSVH1C 印刷 12651–12658（独立八行七列摘要 `65bc50c6e55b742d1abd5a79635bee9f7cc02516d7fcac818b3727b0dd6ff62e`），不计入 51 行。需要复核原件时用 `OPD_M51A_SOURCE_SQLITE` 指向本地只读源，运行[来源测试](../../tools/card-content/test/m51a-source.test.ts)。
 
 两套新预组是本项目编制的练习卡表，不是官方原封卡组。执行 `pnpm card-content play --input artifacts/packages/cn-multi-7.5-m5.1a.json --a csve1c2-fusion --b csve1c2-lightning` 会交换座位，各自完赛并验证回放。
 
@@ -145,7 +145,7 @@ GX 复活的同时附能采用 `bench_from_discard` 的 `exact: true`（实际�
 
 ### M5.1b-2：完整准入与检视、触发、费用编制
 
-CSVE1C2 的 51 张主商品印刷现全部正式准入；8 张关联的基本能量不计入 51，历史六档不扩池。逐印刷身份与 G01–G20 见[批次核查表](../reference/csve1c2-m51a.md)。不要由同名印刷推算费用或弱抗。
+CSVE1C2 的 51 张主商品印刷现全部正式准入；8 张关联的基本能量不计入 51，历史六档不扩池。逐印刷身份与 G01–G20 见[批次核查表](../archive/milestones/csve1c2-m51a.md)。不要由同名印刷推算费用或弱抗。
 
 - 区分“看牌”“公开”“入手”：检索后置顶用 `search_deck.destination: "deck_top"` 与 `reveal`，先洗余牌再放回所选牌；健行鞋用 `look_top.discardAndDraw` 先私看再选，不提前宣告分支。花月只公开实际弃置的卡，其余对方手牌不向旁观者公开。
 - 对顶部批量附能用 `lookTop`、`hostZone`、`hostPredicate` 与 `remainderDestination: "deck_shuffle"`，不把未选牌加入手牌。坚毅铁镐使用公开顶牌路由，任意牌均须展示，仅基本斗能量须附至备战。日文[同卡官方问答](https://www.pokemon-card.com/rules/faq/search.php?freeword=ガッツのつるはし)明确空牌库或无备战均不能使用；这条跨地区裁定只限制宣告，不能把合法附能改为可选。
@@ -155,11 +155,11 @@ CSVE1C2 的 51 张主商品印刷现全部正式准入；8 张关联的基本能
 
 ## M5.2a：CS1.5C 极巨攻防
 
-本批冻结引擎及协议，仅通过既有声明式原语准入。详见[141 个印刷的离线核查、55 个功能身份逐卡账及待办分类](../reference/cs1-5c-m52a.md)。22 个功能身份、59 个实体印刷正式准入；回收网 5312 因与既有印刷交叉引用冲突而仅核验，不影响既有历史赛制。尚有规则语义缺口的卡与 4 个缺真实前级的进化身份不纳入练习赛制，不绕过正式审计；同期基础能量作为明确的练习例外处理，不虚构商品关联。
+本批冻结引擎及协议，仅通过既有声明式原语准入。详见[141 个印刷的离线核查、55 个功能身份逐卡账及待办分类](../archive/milestones/cs1-5c-m52a.md)。22 个功能身份、59 个实体印刷正式准入；回收网 5312 因与既有印刷交叉引用冲突而仅核验，不影响既有历史赛制。尚有规则语义缺口的卡与 4 个缺真实前级的进化身份不纳入练习赛制，不绕过正式审计；同期基础能量作为明确的练习例外处理，不虚构商品关联。
 
 ### M5.2b：五组通用原语
 
-详见[CS1.5C 准入和收官账本](../reference/cs1-5c-m52a.md)。招式名谓词可用于公开区域计数及受限手牌费用；定量治疗用新正交 `heal` 节点并复用既有 L0 方法。固定或动态 `coinDamage` 复用抛币组（零次不建组），时效免伤仍可被无视防守方效果的招式穿透。撤退费用必须使用实时查询，上一对手回合昏厥以伤害和原因事实匹配，场上移位以实体记录匹配；`retreat_delta.activeOnly` 不改变备战费用。`preDamageEffect` 内按 `scope: "opponent_active", all: true` 移除全部道具，不创建空提示。
+详见[CS1.5C 准入和收官账本](../archive/milestones/cs1-5c-m52a.md)。招式名谓词可用于公开区域计数及受限手牌费用；定量治疗用新正交 `heal` 节点并复用既有 L0 方法。固定或动态 `coinDamage` 复用抛币组（零次不建组），时效免伤仍可被无视防守方效果的招式穿透。撤退费用必须使用实时查询，上一对手回合昏厥以伤害和原因事实匹配，场上移位以实体记录匹配；`retreat_delta.activeOnly` 不改变备战费用。`preDamageEffect` 内按 `scope: "opponent_active", all: true` 移除全部道具，不创建空提示。
 
 ## M6.4–M6.5：CardScript SDK、表驱动回归与零核心改动准入
 
@@ -171,10 +171,10 @@ CSVE1C2 的 51 张主商品印刷现全部正式准入；8 张关联的基本能
 
 ## M7.1 猛雷鼓 ex
 
-见 [CSVM2aC 全印刷核验与练习准入账本](../reference/csvm2ac-m71.md)。
+见 [CSVM2aC 全印刷核验与练习准入账本](../archive/milestones/csvm2ac-m71.md)。
 
 ## M7.2 多龙巴鲁托 ex
 
-见 [CSVM2bC 全印刷核验与学习装置 RFC](../reference/csvm2bc-m72.md)。
+见 [CSVM2bC 全印刷核验与学习装置 RFC](../archive/milestones/csvm2bc-m72.md)。
 
-[CSVM2cC 与标准训练家 Wave 1 准入账本](../reference/csvm2cc-and-std-w1-m73.md)
+[CSVM2cC 与标准训练家 Wave 1 准入账本](../archive/milestones/csvm2cc-and-std-w1-m73.md)

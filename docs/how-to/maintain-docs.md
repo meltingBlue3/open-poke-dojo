@@ -1,7 +1,7 @@
 ---
 owner: maintainers
 status: active
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-28
 ---
 
 # 项目文档维护指南
@@ -16,13 +16,14 @@ last_reviewed: 2026-12-16
 
 动笔前先回答两个问题：**读者此刻是在学习还是在干活？需要动手步骤还是原理/事实参考？**
 
-| 读者意图                       | 目标目录            | 写作要点                                | 常见禁忌                     |
-| :----------------------------- | :------------------ | :-------------------------------------- | :--------------------------- |
-| 动手完成一个具体任务           | `docs/how-to/`      | 直奔明确任务步骤与验证标准              | 不要大段铺垫背景理论         |
-| 查阅确切参数、结构或路线图     | `docs/reference/`   | 客观、表格化、尽量由代码或 Schema 生成  | 不要混入零碎排障流程         |
-| 理解“为什么这样设计”与核心机制 | `docs/explanation/` | 阐明上下文、边界、取舍与 Mermaid 架构图 | 不要混入操作手册命令         |
-| 从零手把手跑通端到端入门路径   | `docs/tutorials/`   | **代码初始化并可运行后再创建**          | 严禁在无运行环境时虚构假步骤 |
-| 记录单一关键架构权衡           | `docs/adr/`         | 编号 `NNNN-slug.md`，简短说明决策与取舍 | 不要把常规实现细节写成 ADR   |
+| 读者意图                       | 目标目录                   | 写作要点                                 | 常见禁忌                                 |
+| :----------------------------- | :------------------------- | :--------------------------------------- | :--------------------------------------- |
+| 动手完成一个具体任务           | `docs/how-to/`             | 直奔明确任务步骤与验证标准               | 不要大段铺垫背景理论                     |
+| 查阅现行真相源、参数或路线图   | `docs/reference/`          | 客观、表格化、仅保留当前有效真相源       | 不要把已完成的一次性波次账本留在活跃目录 |
+| 留存已完成波次／里程碑验收账本 | `docs/archive/milestones/` | 保留历史印刷、SHA-256 摘要与暂缓证据原件 | 不要删改历史证据，也不要把活跃规范迁入   |
+| 理解“为什么这样设计”与核心机制 | `docs/explanation/`        | 阐明上下文、边界、取舍与 Mermaid 架构图  | 不要混入操作手册命令                     |
+| 从零手把手跑通端到端入门路径   | `docs/tutorials/`          | **代码初始化并可运行后再创建**           | 严禁在无运行环境时虚构假步骤             |
+| 记录单一关键架构权衡           | `docs/adr/`                | 编号 `NNNN-slug.md`，简短说明决策与取舍  | 不要把常规实现细节写成 ADR               |
 
 ---
 
@@ -31,8 +32,9 @@ last_reviewed: 2026-12-16
 1. **Layer 1（常驻入口）**：`README.md`（人类门面）、`AGENTS.md`（AI 代理红线与路由指针）、`CONTEXT.md`（领域术语表）。
    - `AGENTS.md` 保持精简（控制在 **150 行以内**），只写代码里无法直接推断的红线、边界与路由指针；禁止堆砌泛泛的编码常识或手抄目录树。
    - `CONTEXT.md` 只记录本项目特有的领域术语（定义“它是什么”+ `_Avoid_` 禁用同义词），不含框架或数据库实现细节。
-2. **Layer 2（按需专题）**：`docs/explanation/`、`docs/reference/`、`docs/how-to/`。每项事实仅维护一处真相源，跨文档一律使用相对链接引用（**Link, don't paste**）。
-3. **Layer 3（细粒度证据）**：`docs/adr/`、未来迁入的 `docs/specs/`、以及代码化后的 Zod/OpenAPI/Drizzle Schema。
+2. **Layer 2（按需专题）**：`docs/explanation/`、`docs/reference/`、`docs/how-to/`。每项事实仅维护一处真相源，跨文档一律使用相对链接引用（**Link, don't paste**）。其中 `docs/reference/` 仅保留**当前有效真相源**（路线图、脚本能力索引、UI 设计系统、内容包格式、技术栈、赛制扩充策略与当前活跃缺口总账）。
+3. **Layer 3（细粒度证据与历史归档）**：`docs/adr/`、`docs/specs/battle-rules/`、`docs/archive/milestones/`，以及代码化后的 Zod/OpenAPI/Drizzle Schema。
+   - **波次与里程碑归档口径**：单次卡池准入、回补或波次验收完成后的账本（`*-m*.md`、`*-w*.md`）统一迁入 `docs/archive/milestones/`，不删减任何历史印刷、摘要与验证证据；迁入时同步修正双向相对链接。仅当前仍在推进收口的活跃缺口总账（如 `std-gap-audit-m718.md`，须在 [`scripts/check-docs.mjs`](../../scripts/check-docs.mjs) 显式登记）可暂留 `docs/reference/`，收口完成后一并归档并移除登记。
 
 ---
 
@@ -57,11 +59,11 @@ ADR 一旦生效即为不可变历史记录；后续推翻某项决策时，**�
 
 ---
 
-## 5. CI 文档质检门禁规划
+## 5. CI 文档质检门禁
 
-在 Stage 0 初始化 GitHub Actions 工作流时，同步接入以下最小自动化门禁（`.github/workflows/docs-ci.yml`）：
+通过 `pnpm docs:check`（[`scripts/check-docs.mjs`](../../scripts/check-docs.mjs) + `markdownlint-cli2`）执行以下自动化门禁：
 
-1. **`markdownlint`**：检查标题层级、表格格式与代码块语法一致性。
-2. **`lychee`**：扫描站内相对路径与外部官方规则参考 URL，拦截 `404` 死链。
-3. **Zero-Emoji 检查**（前端与 UI 文档范围）：校验前端源码与 UI 资产不含禁止字符。
-4. **周期新鲜度巡检**（成长期按需启用）：按 Frontmatter `last_reviewed` 定期提醒复核高变动文档。
+1. **`markdownlint-cli2`**：检查 `*.md`、`.github/`、`docs/{adr,archive,explanation,how-to,reference}/` 的标题层级、表格格式与代码块语法一致性。
+2. **站内相对链接与锚点校验**：扫描全部受跟踪 Markdown（忽略 `node_modules`、`.git`、`dist`、`artifacts` 与 `.scratch`）的相对路径与标题锚点，阻断死链；同时核验 `docs/specs/battle-rules/` 的 16/16 基线 SHA-256。
+3. **现行参考与历史归档分离门禁**：拦截滞留在 `docs/reference/` 下且未显式豁免的已完成波次／里程碑账本（`*-m*.md`、`*-w*.md`），要求归档至 `docs/archive/milestones/`。
+4. **Zero-Emoji 与术语边界检查**：校验非冻结文档与全部 TypeScript 源码不含 Emoji，且 `CONTEXT.md` 不含实现层框架术语、`AGENTS.md` 不超过 150 行。

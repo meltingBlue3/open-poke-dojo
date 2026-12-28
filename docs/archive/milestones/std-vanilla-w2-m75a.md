@@ -12,7 +12,7 @@ last_reviewed: 2026-12-27
 
 - 读取本地 `cards.sqlite3` 时使用 `mode=ro&immutable=1`、`PRAGMA query_only=ON`。按代表印刷 ID 升序，对字段 `id, name, yoren_code, card_type, commodity_code, list_json, detail_json` 的数组用 UTF-8 编码的紧凑 JSON 计算 SHA-256：`8c5ce407d76631aead798609b4c326968a5fa54646219cee2f364e4c606d1e93`。
 - 逐张对照原库的印刷号、系列、收藏编号、名称、HP、属性、弱抗、撤退、基础阶段及各招式名、费用、伤害；100/100 通过内容包分片 schema。全部特性标志为 2，规则文本为空，所有招式效果文本均为 `none`，无漏标规则标签；无需人工占位。
-- 撤退 1、2、3 的张数依次为 68、23、9。清单没有撤退 0 的牌；测试使用已收录的捷拉奥拉（P807）作为免费撤退对照，不计入这 100 张。参见[表驱动测试](../../packages/rules/test/m75a-std-vanilla-100.test.ts)。
+- 撤退 1、2、3 的张数依次为 68、23、9。清单没有撤退 0 的牌；测试使用已收录的捷拉奥拉（P807）作为免费撤退对照，不计入这 100 张。参见[表驱动测试](../../../packages/rules/test/m75a-std-vanilla-100.test.ts)。
 - 表内属性与费用使用源库编码；方括号为费用，末尾为固定伤害。弱点与抗性均按防守方属性规则列示。
 
 ## 逐卡核验

@@ -6,7 +6,7 @@ last_reviewed: 2026-12-28
 
 # M7.17 零核心定点回补与标准资格补齐账本
 
-基于 `main @ 6b93350` 兑现 [M7.16 定向原语](../explanation/battle-engine.md#m716)并补齐仓内已有定义但尚未挂入标准赛制的 G/H/I 卡。`cn-multi-7.6-m7.17` 包内 SHA-256 为 `3dd4dbdebade397217d136daa16bbc8e67be6fcc161b2bcd481c1c48df3eb24e`。全仓 9 个赛制、1,661 个定义、3,971 张印刷、27 套预组；标准练习池 1,450 个定义、3,671 张可玩印刷、13 套预组。其余 8 个赛制与全部 27 套预组锁保持不变。本批新增 5 个可复用[规则脚本](card-scripts.md#m717-零核心定点回补)，注册总数 277，核心包与引擎棘轮 0 改动。
+基于 `main @ 6b93350` 兑现 [M7.16 定向原语](../../explanation/battle-engine.md#m716)并补齐仓内已有定义但尚未挂入标准赛制的 G/H/I 卡。`cn-multi-7.6-m7.17` 包内 SHA-256 为 `3dd4dbdebade397217d136daa16bbc8e67be6fcc161b2bcd481c1c48df3eb24e`。全仓 9 个赛制、1,661 个定义、3,971 张印刷、27 套预组；标准练习池 1,450 个定义、3,671 张可玩印刷、13 套预组。其余 8 个赛制与全部 27 套预组锁保持不变。本批新增 5 个可复用[规则脚本](../../reference/card-scripts.md#m717-零核心定点回补)，注册总数 277，核心包与引擎棘轮 0 改动。
 
 ## 一、M7.16 原语解锁新卡（9 定义 / 40 唯一印刷）
 
@@ -29,7 +29,7 @@ last_reviewed: 2026-12-28
 
 ## 二、存量已有定义补齐标准资格（12 定义 / 49 印刷）
 
-以下 12 个仓内已有定义分片已含合法 G/H/I 印刷，本批统一补齐重印并同步进 `formats/01-standard.json`，全部通过[标准印刷一致性测试](../../packages/rules/test/standard-print-parity.test.ts)：
+以下 12 个仓内已有定义分片已含合法 G/H/I 印刷，本批统一补齐重印并同步进 `formats/01-standard.json`，全部通过[标准印刷一致性测试](../../../packages/rules/test/standard-print-parity.test.ts)：
 
 - **实用训练家与特殊能量（6 张）**：`Y1266` 逆转能量（3 印）、`Y87` 朋友手册（7 印）、`Y146` 能量再利用（2 印）、`Y197` 超级球（8 印，补入 `20898` CSVH5C G 标）、`Y590` 道具拆除器（5 印，补入 `22451` PROMOGIFT06、`22869` CSV10.6C 两张 I 标）、`Y933` 讲究腰带（3 印，补入 `12598` CSVE1C1、`16950` CSVM1aC 两张 G 标）。
 - **存量标准宝可梦（6 张）**：`P016` 波波（2 印）、`P017` 比比鸟（2 印）、`P023` 阿柏蛇（2 印）、`Y1183` 阿柏怪ex（3 印）、`P417` 帕奇利兹（6 印）、`P819` 贪心栗鼠（6 印）。
@@ -37,4 +37,4 @@ last_reviewed: 2026-12-28
 ## 三、卡图与回归验收
 
 - 本地卡图库核验全部 45 张新增印刷的高清与缩略 WebP 资源均为 0 缺失。
-- 回归场景见 [M7.17 真卡回归测试](../../packages/rules/test/m717-backfill.test.ts) 与 [M7.17 验证记录](../explanation/testing-and-verification.md#m717)。
+- 回归场景见 [M7.17 真卡回归测试](../../../packages/rules/test/m717-backfill.test.ts) 与 [M7.17 验证记录](../../explanation/testing-and-verification.md#m717)。

@@ -174,9 +174,9 @@ last_reviewed: 2026-12-28
 
 ## M7.1–M7.15 标准池扩充、零核心隔离与主流预组验证
 
-M7.1–M7.9 从三套大师战略预组扩展到[标准招式与进化链](../reference/std-attack-templates-m79.md)。[M7.10 训练家与能量](../reference/std-trainers-energy-m710.md)、[M7.11 核心 ex](../reference/std-ex-core-m711.md) 和 [M7.12 非 ex 模板](../reference/std-non-ex-templates-m712.md) 留下跨卡缺口，由 M7.13 独立处理引擎原语。[M7.14 旗舰回补](../reference/std-flagship-backfill-m714.md) 与 [M7.15 标准预组](../reference/std-presets-m715.md) 继续将制卡限制在内容、规则与文档层。模拟器策略独立验收，不参与资格编译。
+M7.1–M7.9 从三套大师战略预组扩展到[标准招式与进化链](../archive/milestones/std-attack-templates-m79.md)。[M7.10 训练家与能量](../archive/milestones/std-trainers-energy-m710.md)、[M7.11 核心 ex](../archive/milestones/std-ex-core-m711.md) 和 [M7.12 非 ex 模板](../archive/milestones/std-non-ex-templates-m712.md) 留下跨卡缺口，由 M7.13 独立处理引擎原语。[M7.14 旗舰回补](../archive/milestones/std-flagship-backfill-m714.md) 与 [M7.15 标准预组](../archive/milestones/std-presets-m715.md) 继续将制卡限制在内容、规则与文档层。模拟器策略独立验收，不参与资格编译。
 
-[关键轴场景](../../packages/rules/test/standard-axes.test.ts) 覆盖首个个人回合、共享限额、竞技场双方所有权与无场失败、同名增伤叠加、手牌附能和转附。逐步检查冷恢复、四视图与重演。M7.15 以相同引擎种子和随套牌换边的策略随机流跑完 78 组、156 局，全部自然终局、120 张实体守恒、零不变量违规、重演全部一致。具体卡表、终局分类、复跑入口与样本边界见 [M7.15 账本](../reference/std-presets-m715.md)。
+[关键轴场景](../../packages/rules/test/standard-axes.test.ts) 覆盖首个个人回合、共享限额、竞技场双方所有权与无场失败、同名增伤叠加、手牌附能和转附。逐步检查冷恢复、四视图与重演。M7.15 以相同引擎种子和随套牌换边的策略随机流跑完 78 组、156 局，全部自然终局、120 张实体守恒、零不变量违规、重演全部一致。具体卡表、终局分类、复跑入口与样本边界见 [M7.15 账本](../archive/milestones/std-presets-m715.md)。
 
 <a id="m716"></a>
 
@@ -190,7 +190,7 @@ M7.1–M7.9 从三套大师战略预组扩展到[标准招式与进化链](../re
 
 ## M7.17 零核心定点回补与标准资格补齐
 
-基于 `main @ 6b93350` 在零核心改动边界内落地 [M7.17 账本](../reference/std-backfill-m717.md)，产出 `cn-multi-7.6-m7.17`（包 SHA-256 `3dd4dbdebade397217d136daa16bbc8e67be6fcc161b2bcd481c1c48df3eb24e`）：全仓 1,661 定义、3,971 印刷、27 套预组，标准赛制 1,450 定义、3,671 可玩印刷、13 套预组。
+基于 `main @ 6b93350` 在零核心改动边界内落地 [M7.17 账本](../archive/milestones/std-backfill-m717.md)，产出 `cn-multi-7.6-m7.17`（包 SHA-256 `3dd4dbdebade397217d136daa16bbc8e67be6fcc161b2bcd481c1c48df3eb24e`）：全仓 1,661 定义、3,971 印刷、27 套预组，标准赛制 1,450 定义、3,671 可玩印刷、13 套预组。
 
 - **真卡场景与冷恢复回归**：[M7.17 场景套件](../../packages/rules/test/m717-backfill.test.ts)逐卡核验轰鸣月 ex（发狂深挖受效果保护时不反冲、招式防伤可免反冲、灾厄风暴四种弃场分支）、厄诡椪 水井面具 ex（啜泣撤退锁、激流水泵 3 基本能与 2+1 能量单位最小覆盖集洗回、太晶与普通备战命中）、湿气家族三张正式卡在备战区同时压制标准全部 4 张自爆特性及受压制后恢复、三合一磁怪「过量放电」与佛烈托斯 ex「爆裂能量」的前置校验与自爆流程、沙基拉斯己方备战 20 真实伤害与太晶防护、哥达鸭水难救助与水炮。每一步均通过 JSON 冷恢复、从头确定性重演、I01–I32 不变量与四视角一致性校验。
 - **印刷对齐与隔离门禁**：[标准印刷一致性测试](../../packages/rules/test/standard-print-parity.test.ts)强断言全部标准绑定卡 100% 同印刷可玩；变更严格通过 `pnpm card:isolation-check`，引擎棘轮与核心包保持 0 改动。
@@ -286,11 +286,11 @@ flowchart TB
 
 ### M7.18a 标准训练家
 
-[真实场景回归](../../packages/rules/test/m718a-trainers.test.ts)逐步复核冷恢复、从开局重演、I01–I32 与四观察者投影；黑暗球与暗码迷另用隐藏区双局比对，检查对手和公共回放不可区分。另运行[标准印刷一致性](../../packages/rules/test/standard-print-parity.test.ts)。印刷与暂缓卡见[准入账本](../reference/std-trainers-m718a.md)。
+[真实场景回归](../../packages/rules/test/m718a-trainers.test.ts)逐步复核冷恢复、从开局重演、I01–I32 与四观察者投影；黑暗球与暗码迷另用隐藏区双局比对，检查对手和公共回放不可区分。另运行[标准印刷一致性](../../packages/rules/test/standard-print-parity.test.ts)。印刷与暂缓卡见[准入账本](../archive/milestones/std-trainers-m718a.md)。
 
 ## M7.18b
 
-[标准 ex 二期](../reference/std-ex-m718b.md)的[实卡场景](../../packages/rules/test/m718b-ex.test.ts)逐步走公开指令；每步冷恢复、从开局重演，并检查 I01–I32 与四种观察者投影。正反对照覆盖双向特性压制、满血留 10 与指示物区分、多单位弃能、附能成败与中毒、备战真实伤害与太晶防伤、同伴减奖、回合锁和换位解除，以及具名前身与手牌附能。标准印刷资格另由[标准一致性测试](../../packages/rules/test/standard-print-parity.test.ts)全量验证。
+[标准 ex 二期](../archive/milestones/std-ex-m718b.md)的[实卡场景](../../packages/rules/test/m718b-ex.test.ts)逐步走公开指令；每步冷恢复、从开局重演，并检查 I01–I32 与四种观察者投影。正反对照覆盖双向特性压制、满血留 10 与指示物区分、多单位弃能、附能成败与中毒、备战真实伤害与太晶防伤、同伴减奖、回合锁和换位解除，以及具名前身与手牌附能。标准印刷资格另由[标准一致性测试](../../packages/rules/test/standard-print-parity.test.ts)全量验证。
 
 <a id="m718"></a>
 
@@ -303,8 +303,8 @@ flowchart TB
 
 ## M7.19a 标准训练家二期
 
-[二期实卡场景](../../packages/rules/test/m719a-trainers.test.ts)逐步用四种观察者核对冷恢复和重演的投影及 I01–I32；检查场地加成消失的昏厥、具名宿主与道具压制、手牌阈值、两枚硬币的四种排列以及洛拍棒的双局私密性。设置只读 `OPD_BATCH_SQLITE` 同时复核准入 25 印的原始七列摘要。具体资格及五张整卡隔离理由见[准入账本](../reference/std-trainers-m719a.md)。
+[二期实卡场景](../../packages/rules/test/m719a-trainers.test.ts)逐步用四种观察者核对冷恢复和重演的投影及 I01–I32；检查场地加成消失的昏厥、具名宿主与道具压制、手牌阈值、两枚硬币的四种排列以及洛拍棒的双局私密性。设置只读 `OPD_BATCH_SQLITE` 同时复核准入 25 印的原始七列摘要。具体资格及五张整卡隔离理由见[准入账本](../archive/milestones/std-trainers-m719a.md)。
 
 ## M7.19b
 
-[ex 三期账本](../reference/std-ex-m719b.md)列出全部印刷、前身、同号异玩法与暂缓反例。[附能与攻击场景](../../packages/rules/test/m719b-ex-basic.test.ts)和[目标、场地与昏厥场景](../../packages/rules/test/m719b-ex.test.ts)用正式分片及真实行动，逐步走 I01–I32、冷恢复、整局重放和四观察者投影。覆盖具名攻击锁、备战太晶、对手奖赏计数、实物道具弃置、双侧私有重排、实名进化前身、0／12 自放指示物与同时昏厥、动态 HP 与特性压制、受保护目标，以及成败联动。执行[标准印刷一致性](../../packages/rules/test/standard-print-parity.test.ts)；另按原始七列、全批摘要和历史作者锁核对所有新增印刷。
+[ex 三期账本](../archive/milestones/std-ex-m719b.md)列出全部印刷、前身、同号异玩法与暂缓反例。[附能与攻击场景](../../packages/rules/test/m719b-ex-basic.test.ts)和[目标、场地与昏厥场景](../../packages/rules/test/m719b-ex.test.ts)用正式分片及真实行动，逐步走 I01–I32、冷恢复、整局重放和四观察者投影。覆盖具名攻击锁、备战太晶、对手奖赏计数、实物道具弃置、双侧私有重排、实名进化前身、0／12 自放指示物与同时昏厥、动态 HP 与特性压制、受保护目标，以及成败联动。执行[标准印刷一致性](../../packages/rules/test/standard-print-parity.test.ts)；另按原始七列、全批摘要和历史作者锁核对所有新增印刷。

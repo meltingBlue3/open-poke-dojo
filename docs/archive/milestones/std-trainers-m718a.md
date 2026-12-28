@@ -10,7 +10,7 @@ last_reviewed: 2026-12-28
 
 ## 来源与印刷
 
-使用冻结 SQLite 的 `mode=ro&immutable=1`、`PRAGMA query_only=ON`。核对 `id, name, yoren_code, card_type, commodity_code, list_json, detail_json` 原始七列，按 G/H/I 过滤，在同玩法内按商品码与收藏编号去同编号镜像。散列算法与[批处理工具](../../scripts/card-batch-io.mjs)一致。22155 名称栏开头的不可见字符 U+200C 已人工比对，不改变卡名、物品类别与完整卡文；散列使用未改的原始值。Y287 的新旧印刷仅有逗号差异；Y1417 与 Y287 的旧定义不动。
+使用冻结 SQLite 的 `mode=ro&immutable=1`、`PRAGMA query_only=ON`。核对 `id, name, yoren_code, card_type, commodity_code, list_json, detail_json` 原始七列，按 G/H/I 过滤，在同玩法内按商品码与收藏编号去同编号镜像。散列算法与[批处理工具](../../../scripts/card-batch-io.mjs)一致。22155 名称栏开头的不可见字符 U+200C 已人工比对，不改变卡名、物品类别与完整卡文；散列使用未改的原始值。Y287 的新旧印刷仅有逗号差异；Y1417 与 Y287 的旧定义不动。
 
 | 主印刷 | 玩法身份 | 卡名             | 全部唯一 G/H/I 印刷                             | 七列 SHA-256（该行全部唯一印刷）                                   |
 | -----: | -------- | ---------------- | ----------------------------------------------- | ------------------------------------------------------------------ |
@@ -44,7 +44,7 @@ last_reviewed: 2026-12-28
 - 黑暗球仅私看底部七张，合法零选不泄露候选；宝可装置复用原先的顶部受限选择；暗码迷沿用已有脚本，两次私选按顶到底排回，单张牌库选一。配乐之笛先公开固定五张（不足则取现有张数），使用者可选零至对方备战剩余空位张，牌库直接上场不走手牌登场钩子。[日方配乐之笛 Q&A（跨区旁证）](https://www.pokemon-card.com/rules/faq/search.php?freeword=おはやし笛&regulation_faq_main_item1=all)还明确满备战不能使用、物品化石不能入选。
 - 火箭队的惊吓炸弹通过效果指示物而非招式伤害记账。修剪器按打出后的实际手牌数计算，先由对方弃。手持循环扇是**必须转附**而非可选，只有无合法来源或目的地才不处理；特殊能量按整张实体转移。[日方卡文](https://www.pokemon-card.com/card-search/details.php/card/45786/regu/all)。
 - 订购箱即使零选也重洗并结束回合；可怕的哥哥只选同一宿主的当前用途，各有则弃一；酿光市从公开弃牌区选 1..2 张基本雷。自行车道不允许牌库空时只弃基本能量，见[日方官方 Q&A（跨区旁证）](https://www.pokemon-card.com/rules/faq/search.php?freeword=サイクリングロード&regulation_faq_main_item1=all)。
-- [简中进阶规则](https://image.pokemon.com.cn/wp-content/uploads/2025/12/20251204153741105.pdf)优先；私有条件检索与公开区选择下限、不能执行效果的宣告限制分开核对。完整路径使用[真实场景回归](../../packages/rules/test/m718a-trainers.test.ts)。
+- [简中进阶规则](https://image.pokemon.com.cn/wp-content/uploads/2025/12/20251204153741105.pdf)优先；私有条件检索与公开区选择下限、不能执行效果的宣告限制分开核对。完整路径使用[真实场景回归](../../../packages/rules/test/m718a-trainers.test.ts)。
 
 ## 暂缓隔离
 
@@ -57,4 +57,4 @@ last_reviewed: 2026-12-28
 | 16366 / Y1426 | 危险密林     | 宝可梦检查第 1 步直接读取中毒实例数。现有 counters 钩子在第 5 步按特性来源结算，时点、原因及防护均不等价。                                                                                                                 |
 | 16368 / Y1428 | 全金属实验室 | 静态 damage_in 只支持自己/己方；场地动态 D5 减伤是否被穿透按场地拥有者与攻击方关系筛选，无法对两侧给出一致的防守方语义。反例：同一穿透攻击更换场地的放置席位，正确伤害必须不变。当前公共钩子不传入该受击者的已裁定穿透值。 |
 
-见[减伤查询](../../packages/engine/src/damage/scripts.ts)、[伤害响应预约](../../packages/engine/src/effects/l0/combat.ts)与[检查流程](../../packages/engine/src/effects/l0/checkup.ts)。暂缓卡不进入分片或赛制资格。
+见[减伤查询](../../../packages/engine/src/damage/scripts.ts)、[伤害响应预约](../../../packages/engine/src/effects/l0/combat.ts)与[检查流程](../../../packages/engine/src/effects/l0/checkup.ts)。暂缓卡不进入分片或赛制资格。

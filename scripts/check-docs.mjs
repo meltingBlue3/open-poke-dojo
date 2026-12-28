@@ -5,6 +5,13 @@ import zlib from "node:zlib";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const SPECS_DIR = path.join(ROOT, "docs", "specs", "battle-rules");
+const REFERENCE_DIR = path.join(ROOT, "docs", "reference");
+const ARCHIVE_MILESTONES_DIR = path.join(ROOT, "docs", "archive", "milestones");
+
+// Completed wave/milestone ledgers belong under docs/archive/milestones/.
+// Keep only active SSoTs in docs/reference/; explicitly allowlist any still-active gap audit ledger.
+const MILESTONE_LEDGER_RE = /(?:^|-)m\d+[a-z0-9]*\.md$|(?:^|[-_])w\d+[a-z0-9]*\.md$/iu;
+const ACTIVE_MILESTONE_REFERENCE_ALLOWLIST = new Set(["std-gap-audit-m718.md"]);
 
 const EMOJI_RE = /[\u{1F300}-\u{1F9FF}\u{1FA00}-\u{1FAFF}\u2600-\u26FF\u2700-\u27BF]/u;
 const IMPL_TERMS = [
@@ -28,7 +35,8 @@ function walkFiles(dir, predicate, results = []) {
       entry.name === "node_modules" ||
       entry.name === ".git" ||
       entry.name === "dist" ||
-      entry.name === "artifacts"
+      entry.name === "artifacts" ||
+      entry.name === ".scratch"
     ) {
       continue;
     }
@@ -158,6 +166,33 @@ for (const f of mdFiles) {
   }
 }
 
+// Verify docs/reference/ vs docs/archive/milestones/ separation.
+let archivedMilestones = 0;
+if (!fs.existsSync(ARCHIVE_MILESTONES_DIR)) {
+  errors.push("Missing archive directory: docs/archive/milestones/");
+} else {
+  archivedMilestones = fs
+    .readdirSync(ARCHIVE_MILESTONES_DIR)
+    .filter((name) => name.endsWith(".md")).length;
+}
+const referenceFiles = fs.existsSync(REFERENCE_DIR)
+  ? fs.readdirSync(REFERENCE_DIR).filter((name) => name.endsWith(".md"))
+  : [];
+for (const name of referenceFiles) {
+  if (MILESTONE_LEDGER_RE.test(name) && !ACTIVE_MILESTONE_REFERENCE_ALLOWLIST.has(name)) {
+    errors.push(
+      `docs/reference/${name}: completed milestone/wave ledger must live in docs/archive/milestones/ (see docs/how-to/maintain-docs.md).`,
+    );
+  }
+}
+for (const allowed of ACTIVE_MILESTONE_REFERENCE_ALLOWLIST) {
+  if (!referenceFiles.includes(allowed)) {
+    errors.push(
+      `Stale ACTIVE_MILESTONE_REFERENCE_ALLOWLIST entry in scripts/check-docs.mjs: ${allowed}`,
+    );
+  }
+}
+
 // Verify 16/16 SHA-256 baseline source hashes in 09-rule-coverage.json
 const covPath = path.join(SPECS_DIR, "data", "09-rule-coverage.json");
 const cov = JSON.parse(fs.readFileSync(covPath, "utf8"));
@@ -191,7 +226,7 @@ for (const f of tsFiles) {
 }
 
 console.log(
-  `docs:check scanned ${mdFiles.length} Markdown files (${totalLinks} internal links, ${checkedAnchors} anchors), ${tsFiles.length} TS files, verified ${verifiedHashes}/${Object.keys(cov.meta.sources).length} baseline SHA-256 hashes.`,
+  `docs:check scanned ${mdFiles.length} Markdown files (${totalLinks} internal links, ${checkedAnchors} anchors, ${referenceFiles.length} active reference docs, ${archivedMilestones} archived milestone ledgers), ${tsFiles.length} TS files, verified ${verifiedHashes}/${Object.keys(cov.meta.sources).length} baseline SHA-256 hashes.`,
 );
 
 if (errors.length > 0) {

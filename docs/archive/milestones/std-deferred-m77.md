@@ -6,7 +6,7 @@ last_reviewed: 2026-12-27
 
 # M7.7 标准 G/H/I 前三批暂缓卡准入账本
 
-[Wave 1](csvm2cc-and-std-w1-m73.md)、[Wave 2](std-staples-w2-m75b.md) 和 [Wave 3](std-staples-w3-m76b.md) 分别暂缓的 4、1、9 张卡现已全部准入。原账本保留当时的最小复现。[引擎原语](../explanation/battle-engine.md)单独交付，本批使用 4 个声明式定义和 10 个[规则脚本](card-scripts.md)。
+[Wave 1](csvm2cc-and-std-w1-m73.md)、[Wave 2](std-staples-w2-m75b.md) 和 [Wave 3](std-staples-w3-m76b.md) 分别暂缓的 4、1、9 张卡现已全部准入。原账本保留当时的最小复现。[引擎原语](../../explanation/battle-engine.md)单独交付，本批使用 4 个声明式定义和 10 个[规则脚本](../../reference/card-scripts.md)。
 
 ## 逐卡复核
 
@@ -29,8 +29,8 @@ last_reviewed: 2026-12-27
 
 ## 印刷与练习资格
 
-按[批量重印流程](../how-to/batch-card-pipeline.md)只读核对 115 条 G/H/I 记录。同系列、同卡号的 59 条变体均与保留印刷的玩法身份和规则签名一致。14 张主印刷和 42 张唯一精确重印合计 56 张，G、H、I 分别为 24、28、4 张。再次预演没有可追加的重印。
+按[批量重印流程](../../how-to/batch-card-pipeline.md)只读核对 115 条 G/H/I 记录。同系列、同卡号的 59 条变体均与保留印刷的玩法身份和规则签名一致。14 张主印刷和 42 张唯一精确重印合计 56 张，G、H、I 分别为 24、28、4 张。再次预演没有可追加的重印。
 
-按 [Wave 3 七列投影口径](std-staples-w3-m76b.md)计算 SHA-256，全部 56 张为 `f1b7d31f0f4d18b58d39cddfcf3bcccb1f31f9d9ab56510c533d903f9091152f`，其中 42 张重印为 `f38f04144a90f813dbb851ec8e20d685ad10af621bb0d8d5c774c867bebb28c7`。[准入测试](../../packages/rules/test/m77-staples.test.ts)独立核对印刷号、玩法身份、名称、系列、编号及卡文。[附件场景](../../packages/rules/test/m77-attachments.test.ts)覆盖抑制解除、同一张 ACE SPEC 回收后再次附着、昏厥来源和回合结束交互。
+按 [Wave 3 七列投影口径](std-staples-w3-m76b.md)计算 SHA-256，全部 56 张为 `f1b7d31f0f4d18b58d39cddfcf3bcccb1f31f9d9ab56510c533d903f9091152f`，其中 42 张重印为 `f38f04144a90f813dbb851ec8e20d685ad10af621bb0d8d5c774c867bebb28c7`。[准入测试](../../../packages/rules/test/m77-staples.test.ts)独立核对印刷号、玩法身份、名称、系列、编号及卡文。[附件场景](../../../packages/rules/test/m77-attachments.test.ts)覆盖抑制解除、同一张 ACE SPEC 回收后再次附着、昏厥来源和回合结束交互。
 
-`cn-multi-7.5-m7.7` 共 647 个定义、1,675 张印刷。[滚动练习赛制（后并入现行标准）](../../content/source/formats/01-standard.json)由 326 个绑定、592 张可玩印刷增至 340 个绑定、648 张可玩印刷。其余 12 个赛制与 20 套预组逐项保持不变。
+`cn-multi-7.5-m7.7` 共 647 个定义、1,675 张印刷。[滚动练习赛制（后并入现行标准）](../../../content/source/formats/01-standard.json)由 326 个绑定、592 张可玩印刷增至 340 个绑定、648 张可玩印刷。其余 12 个赛制与 20 套预组逐项保持不变。
