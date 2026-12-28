@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { EnergyIcon, UiIcon } from "@open-poke-dojo/ui";
+import { EnergyIcon } from "@open-poke-dojo/ui";
 import type { UserDeck } from "../../services/dojoStore";
 import { catalog } from "../../services/catalog";
 import { usePrintFaces } from "../../services/queries";
@@ -36,19 +36,10 @@ function LobbyDeckSelectionBadge({
   selectedA: boolean;
   selectedB: boolean;
 }) {
-  if (soloMirror) {
-    if (!selectedA && !selectedB) return null;
-    const seatClass = selectedA && selectedB ? "is-ab" : selectedB ? "is-b" : "is-a";
-    const seatLabel = selectedA && selectedB ? "A/B" : selectedA ? "A" : "B";
-    return <span className={`lobby-seat-badge ${seatClass}`}>{seatLabel}</span>;
-  }
-  if (!selectedA) return null;
-  return (
-    <span className="lobby-selected-pill">
-      <UiIcon name="check" size={11} />
-      已选
-    </span>
-  );
+  if (!soloMirror || (!selectedA && !selectedB)) return null;
+  const seatClass = selectedA && selectedB ? "is-ab" : selectedB ? "is-b" : "is-a";
+  const seatLabel = selectedA && selectedB ? "A/B" : selectedA ? "A" : "B";
+  return <span className={`lobby-seat-badge ${seatClass}`}>{seatLabel}</span>;
 }
 
 function LobbyDeckCompFooter({

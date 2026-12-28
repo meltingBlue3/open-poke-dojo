@@ -96,8 +96,8 @@ export function HomeScreen() {
   }> = [
     { id: "online_matchmaking", icon: "wifi", sub: summarizeOnlineFormats(), tone: "m" },
     { id: "solo_mirror", icon: "swap", sub: "左手打右手", tone: "s" },
-    { id: "ai_practice", icon: "bot", sub: "AI 陪练测展开", tone: "a" },
-    { id: "friend_room", icon: "users", sub: "6 位房号约战", tone: "r" },
+    { id: "ai_practice", icon: "bot", sub: "AI 陪练", tone: "a" },
+    { id: "friend_room", icon: "users", sub: "房号约战", tone: "r" },
   ];
 
   const modes = (

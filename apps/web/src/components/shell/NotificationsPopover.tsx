@@ -32,7 +32,6 @@ function NotificationsBody({
           <UiIcon name="check" size={18} />
         </span>
         <strong>暂无新通知</strong>
-        <p>好友切磋邀请与好友申请会显示在这里。</p>
       </div>
     );
   }
@@ -74,9 +73,7 @@ function NotificationsBody({
                 <b>{r.fromNickname}</b>
                 <span className="pill pill-blue">好友申请</span>
               </div>
-              <span className="shell-notice-item-sub">
-                {r.note ? r.note : `训练家 ${r.fromTrainerId} 请求添加好友`}
-              </span>
+              {r.note && <span className="shell-notice-item-sub">{r.note}</span>}
             </div>
           </div>
           <div className="shell-notice-item-actions">

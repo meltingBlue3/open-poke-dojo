@@ -6,11 +6,11 @@ export function DeckDetailHeader({ model }: { model: DeckDetailModel }) {
   return (
     <div className="lobby-detail-header">
       <div className="lobby-detail-header-copy">
-        <div className="lobby-detail-caption">
-          {mode === "solo_mirror"
-            ? `当前预览：${soloPreviewSlot === "A" ? "我方 A" : "对手 B"}`
-            : "当前选定卡组"}
-        </div>
+        {mode === "solo_mirror" && (
+          <div className="lobby-detail-caption">
+            {soloPreviewSlot === "A" ? "我方 A" : "对手 B"}
+          </div>
+        )}
         <div className="lobby-detail-name">{inspectedDeck.name}</div>
       </div>
       {isMobile && (
