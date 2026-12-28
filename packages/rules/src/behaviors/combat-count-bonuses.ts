@@ -1,4 +1,11 @@
-import { board, other, remainingPrizes, type CardScript } from "@open-poke-dojo/engine";
+import {
+  board,
+  Energy,
+  other,
+  queryEffectiveEnergyUnits,
+  remainingPrizes,
+  type CardScript,
+} from "@open-poke-dojo/engine";
 import { makeDefenderCounterBonus } from "./combinators.js";
 type Query = NonNullable<CardScript["onQueryDamage"]>;
 type Context = Parameters<Query>[0];
@@ -48,4 +55,29 @@ export const combatCountBonusScripts: readonly CardScript[] = [
   ),
   ...bonus("defender-condition", [70, 120], ({ defender }) => hasCondition(defender)),
   ...bonus("source-condition", [160], ({ user }) => hasCondition(user)),
+  {
+    id: "std.poisoned-attacker-130",
+    onQueryDamage: ({ zone, step, user }) =>
+      zone === "attack" && step === "D1" && user.conditions.poison ? { delta: 130 } : undefined,
+  },
+  {
+    id: "std.played-supporter-bonus",
+    onQueryDamage: ({ zone, step, s }) =>
+      zone === "attack" && step === "D1" && s.players[s.current].supporterUsed
+        ? { delta: 90 }
+        : undefined,
+  },
+  {
+    id: "std.grass-energized-bench",
+    onQueryDamage: ({ zone, step, s, seat }) =>
+      zone === "attack" && step === "D1"
+        ? {
+            delta:
+              40 *
+              s.players[seat].bench.filter((h) =>
+                queryEffectiveEnergyUnits(s, h).some((u) => u.includes(Energy.Grass)),
+              ).length,
+          }
+        : undefined,
+  },
 ];

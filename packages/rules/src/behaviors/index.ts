@@ -1,8 +1,3 @@
-import { m719bScripts } from "./m719b-ex.js";
-import { m718bScripts } from "./m718b-ex.js";
-import { m719aGeneral } from "./m719a-trainers.js";
-import { m719aField } from "./m719a-trainers-field.js";
-import { m718aTrainerScripts } from "./m718a-trainers.js";
 import { boardEntryScripts } from "./board-entry-triggers.js";
 import { combatAttackOpsScripts } from "./combat-attack-ops.js";
 import { energyReturnScripts } from "./energy-return.js";
@@ -61,7 +56,7 @@ import { litmusScripts } from "./litmus.js";
 
 import { rewrite } from "./rewrite.js";
 import { perfection } from "./perfection.js";
-import { attachWaterFromHand } from "./energy-attach-hand.js";
+import { energyAttachHandScripts } from "./energy-attach-hand.js";
 import { embraceBehavior } from "./embrace.js";
 import { festival } from "./festival.js";
 import { harmony } from "./harmony.js";
@@ -75,11 +70,6 @@ export const historicalScripts = Object.freeze([
 ]);
 const RULE_SCRIPTS: readonly CardScript[] = [
   ...historicalScripts,
-  ...m719bScripts,
-  ...m718bScripts,
-  ...m718aTrainerScripts,
-  ...m719aGeneral,
-  ...m719aField,
   ...boardEntryScripts,
   ...combatAttackOpsScripts,
   ...energyReturnScripts,
@@ -104,7 +94,7 @@ const RULE_SCRIPTS: readonly CardScript[] = [
   ...handResetScripts,
   ...filteredSearchScripts,
   ...waterEnergySelectionScripts,
-  attachWaterFromHand,
+  ...energyAttachHandScripts,
   ...energyAttachDeckScripts,
   ...energyAttachDiscardScripts,
   ...energyRoutingScripts,

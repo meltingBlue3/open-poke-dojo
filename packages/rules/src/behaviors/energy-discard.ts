@@ -155,11 +155,69 @@ const discardBench: CardScript = {
     d.select === true &&
     s.players[f.controller].bench.some((h) => h.attachments.some((a) => a.role.endsWith("energy"))),
 };
+const brother: CardScript = {
+  id: "std.detach-one-each",
+  canExecuteEffect: (s, seat) =>
+    board(s.players[other(seat)]).some((h) =>
+      h.attachments.some((a) => a.role === "pokemon_tool" || a.role === "special_energy"),
+    ),
+  effectPrompt({ s, seat, frame, prompt }) {
+    const rival = other(seat),
+      d = frame.stepState?.kind === "behavior" ? frame.stepState.data : undefined;
+    if (!d)
+      return prompt.selectEntities({
+        seat: rival,
+        reason: "detach_equipment",
+        filter: (h) =>
+          h.attachments.some((a) => a.role === "pokemon_tool" || a.role === "special_energy"),
+      });
+    const h = board(s.players[rival]).find((e) => e.id === d.host);
+    if (!h) return null;
+    const role =
+      !d.tool && h.attachments.some((a) => a.role === "pokemon_tool")
+        ? "pokemon_tool"
+        : "special_energy";
+    return prompt.selectAttachments({
+      seat: rival,
+      host: h.id,
+      reason: "detach_equipment",
+      filter: (a) => a.role === role,
+    });
+  },
+  effectExecute({ s, seat, frame, answer, ops, result }) {
+    const rival = other(seat),
+      d = frame.stepState?.kind === "behavior" ? frame.stepState.data : undefined;
+    if (answer?.kind === "entity") return ops.flow.setStepState({ host: answer.entity });
+    const h = board(s.players[rival]).find((e) => e.id === d?.host);
+    if (!h || answer?.kind !== "attachments") throw Error("missing equipment");
+    const id = answer.cards[0]!,
+      isTool = h.attachments.some((a) => a.card === id && a.role === "pokemon_tool");
+    if (isTool && h.attachments.some((a) => a.role === "special_energy"))
+      return ops.flow.setStepState({ host: h.id, tool: id });
+    const tool = h.attachments.find((a) => a.card === d?.tool);
+    const host = { seat: rival, id: h.id };
+    const n = (tool ? ops.board.detach(host, tool.card) : 0) + ops.board.detach(host, id);
+    ops.flow.complete(result(n));
+  },
+  effectValidateStepState(s, f, d) {
+    const h = board(s.players[other(f.controller)]).find((e) => e.id === d.host);
+    if (!h) return false;
+    if (Object.keys(d).length === 1)
+      return h.attachments.some((a) => a.role === "pokemon_tool" || a.role === "special_energy");
+    return (
+      Object.keys(d).length === 2 &&
+      h.attachments.some((a) => a.card === d.tool && a.role === "pokemon_tool") &&
+      h.attachments.some((a) => a.role === "special_energy")
+    );
+  },
+};
+
 export const energyDiscardScripts: readonly CardScript[] = [
   discardBench,
   discardBoard,
   rain,
   giacomo,
+  brother,
   makeDiscardEnergyFromOpponentScript({ id: "w2.hammer", specialOnly: false }),
   makeDiscardEnergyFromOpponentScript({ id: "w2.enhanced", specialOnly: true }),
 ];

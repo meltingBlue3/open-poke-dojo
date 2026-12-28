@@ -1,7 +1,10 @@
 import {
+  board,
+  definition,
   other,
   pokemon,
   protectsFromAbility,
+  queryEffectiveAbilities,
   type CardScript,
   type RuleTag,
 } from "@open-poke-dojo/engine";
@@ -60,4 +63,40 @@ export const passiveProtectionScripts: readonly CardScript[] = [
   preventExV,
   retaliationCondition("burn"),
   retaliationCondition("poison"),
+  {
+    id: "std.block-effective-ability-damage",
+    onQueryDamage: ({ s, seat, host, user, defender, step }) =>
+      host === defender &&
+      seat !== s.current &&
+      step === "D6" &&
+      queryEffectiveAbilities(s, user).length
+        ? { prevent: true }
+        : undefined,
+  },
+  {
+    id: "std.crystal-scales",
+    onQueryDamage: ({ s, seat, host, defender, user, step }) =>
+      host === defender &&
+      s.current !== seat &&
+      step === "D6" &&
+      pokemon(s, user).ruleTags?.includes("tera")
+        ? { prevent: true }
+        : undefined,
+    onQueryAttackEffectProtection: ({ s, seat, host, target }) => {
+      if (host !== target || seat === s.current) return false;
+      const strike = s.progress.strike;
+      const user = strike
+        ? board(s.players[s.current]).find((h) => h.id === strike.user)
+        : s.players[s.current].active;
+      if (user) return !!pokemon(s, user).ruleTags?.includes("tera");
+      const origin = s.stack[0]?.sourceCards[0];
+      return !!origin && !!definition(s, origin).ruleTags?.includes("tera");
+    },
+  },
+  {
+    id: "std.energized-team-effect-guard",
+    onQueryAttackEffectProtection: ({ s, seat, target }) =>
+      board(s.players[seat]).includes(target) &&
+      target.attachments.some((a) => a.role === "basic_energy" || a.role === "special_energy"),
+  },
 ];

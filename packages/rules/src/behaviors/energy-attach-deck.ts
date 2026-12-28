@@ -117,6 +117,94 @@ const crispin: CardScript = {
   },
 };
 
+function fireBenchTargets(): CardScript {
+  const hosts = (s: ScriptState, seat: SeatId) => s.players[seat].bench;
+  const cap = (s: ScriptState, seat: SeatId) => Math.min(3, hosts(s, seat).length);
+  const targets = (s: ScriptState, seat: SeatId, d: Record<string, unknown>) =>
+    Array.isArray(d.targets) &&
+    d.targets.length > 0 &&
+    d.targets.length <= cap(s, seat) &&
+    new Set(d.targets).size === d.targets.length &&
+    d.targets.every((id) => hosts(s, seat).some((h) => h.id === id));
+  return {
+    id: "std.fire-to-chosen-bench",
+    effectPrompt({ s, seat, frame, prompt }) {
+      const d = frame.stepState?.kind === "behavior" && frame.stepState.data;
+      if (!d)
+        return cap(s, seat)
+          ? prompt.choose({
+              values: Array.from({ length: cap(s, seat) + 1 }, (_, i) => i),
+              reason: "bench_count",
+            })
+          : null;
+      if (typeof d.count === "number")
+        return prompt.selectGroup({ seat, zone: "bench", count: d.count, reason: "attach" });
+      const h = hosts(s, seat).find((h) => Array.isArray(d.targets) && h.id === d.targets[0])!;
+      return prompt.selectCards({
+        seat,
+        zone: "deck",
+        reason: "basic_energy",
+        min: 0,
+        max: 1,
+        revealAllToActor: true,
+        confirmEmpty: true,
+        filter: (c) =>
+          basicType(s, c) === Energy.Fire && canAttachEnergy(s, h, definition(s, c), "deck"),
+      });
+    },
+    effectExecute({ s, seat, frame, answer, ops, result }) {
+      if (answer?.kind === "option" && answer.option > 0)
+        return ops.flow.setStepState({ count: answer.option });
+      if (answer?.kind === "entities")
+        return ops.flow.setStepState({ targets: answer.entities, attached: 0 });
+      const d = frame.stepState?.kind === "behavior" && frame.stepState.data;
+      if (d && Array.isArray(d.targets)) {
+        const first = d.targets[0];
+        const id = hosts(s, seat).find((h) => h.id === first)!.id,
+          c = answer?.kind === "cards" && answer.cards[0];
+        const attached = Number(d.attached) + (c ? ops.board.attach({ seat, id }, c, "deck") : 0);
+        if (d.targets.length > 1)
+          return ops.flow.setStepState({ targets: d.targets.slice(1), attached });
+        ops.flow.shuffle(seat);
+        return ops.flow.complete(result(attached));
+      }
+      ops.flow.shuffle(seat);
+      ops.flow.complete(result(0));
+    },
+    effectValidateStepState(s, f, d) {
+      if ("count" in d)
+        return (
+          Object.keys(d).length === 1 &&
+          typeof d.count === "number" &&
+          Number.isInteger(d.count) &&
+          d.count >= 1 &&
+          d.count <= cap(s, f.controller)
+        );
+      return (
+        Object.keys(d).length === 2 &&
+        Array.isArray(d.targets) &&
+        Number.isInteger(d.attached) &&
+        Number(d.attached) >= 0 &&
+        Number(d.attached) + d.targets.length <= 3 &&
+        targets(s, f.controller, d)
+      );
+    },
+  };
+}
+
+const doubleHeadsAttachEnergy: CardScript = {
+  id: "std.double-heads-attach-energy",
+  effectExecute({ s, frame, ops, result }) {
+    const previous = frame.nodes[frame.stepIndex - 1];
+    const flips = s.progress.pendingCoin?.rounds.at(-1)?.flips;
+    if (previous?.kind !== "coins" || previous.count !== 2 || flips?.length !== 2)
+      throw Error("expected two energy coin flips");
+    if (flips.every((flip) => flip.adopted))
+      ops.flow.pushSubFrame([{ kind: "attach_deck_energy", max: 1 }, { kind: "shuffle_deck" }]);
+    else ops.flow.complete(result(0));
+  },
+};
+
 export const energyAttachDeckScripts: readonly CardScript[] = [
   crispin,
   makeDistinctDeckAttachScript({
@@ -125,4 +213,6 @@ export const energyAttachDeckScripts: readonly CardScript[] = [
     cap: 2,
     activeCondition: { kind: "poison" },
   }),
+  fireBenchTargets(),
+  doubleHeadsAttachEnergy,
 ];

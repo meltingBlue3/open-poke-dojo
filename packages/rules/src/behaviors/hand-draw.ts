@@ -149,6 +149,13 @@ export const handDrawScripts: readonly CardScript[] = [
       ),
   },
   {
+    id: "std.draw-two-if-ten",
+    effectExecute({ s, seat, ops, result }) {
+      const n = s.players[seat].hand.length >= 10 ? ops.zones.draw(seat, 2) : 0;
+      ops.flow.complete(result(n));
+    },
+  },
+  {
     id: "rules.unfair-stamp",
     canExecuteEffect: (s, seat) => lostOnLastOpponentTurn(s, seat),
     effectExecute({ s, seat, ops, result }) {

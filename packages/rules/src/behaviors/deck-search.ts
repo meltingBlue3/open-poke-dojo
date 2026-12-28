@@ -1,8 +1,12 @@
 import {
+  board,
   definition,
+  other,
+  pokemon,
   type CardInstanceId,
   type CardScript,
   type ScriptState,
+  type SeatId,
 } from "@open-poke-dojo/engine";
 
 function basic(s: ScriptState, id: CardInstanceId) {
@@ -138,6 +142,49 @@ const drone: CardScript = {
   },
 };
 
+type Eligible = (s: ScriptState, seat: SeatId, card: CardInstanceId) => boolean;
+function search(id: string, cap: number, eligible: Eligible, needsOpponent = false): CardScript {
+  return {
+    id,
+    canExecuteEffect: (s, seat) =>
+      s.players[seat].deck.length > 0 &&
+      (!needsOpponent || board(s.players[other(seat)]).length > 0),
+    effectPrompt: ({ s, seat, prompt }) =>
+      prompt.selectCards({
+        seat,
+        zone: "deck",
+        min: 0,
+        max: cap,
+        revealAllToActor: true,
+        confirmEmpty: true,
+        reason: "search_deck",
+        filter: (c) => eligible(s, seat, c),
+      }),
+    effectExecute({ seat, answer, ops, result }) {
+      const cards = answer?.kind === "cards" ? answer.cards : [];
+      const moved = ops.zones.move({ seat, from: "deck", to: "hand", cards, reveal: "public" });
+      ops.flow.shuffle(seat);
+      ops.flow.complete(result(moved));
+    },
+  };
+}
+const machine = search("std.search-technical-machines", 3, (s, _, c) => {
+  const d = definition(s, c);
+  return d.category === "trainer" && d.subtype === "pokemon_tool" && d.name.includes("招式学习器");
+});
+const buddy = search(
+  "std.search-opposing-name",
+  1,
+  (s, seat, c) => {
+    const d = definition(s, c);
+    return (
+      d.category === "pokemon" &&
+      board(s.players[other(seat)]).some((h) => pokemon(s, h).name === d.name)
+    );
+  },
+  true,
+);
+
 export const deckSearchScripts: readonly CardScript[] = [
   brock,
   lucky,
@@ -145,4 +192,6 @@ export const deckSearchScripts: readonly CardScript[] = [
   store,
   receiver,
   drone,
+  machine,
+  buddy,
 ];

@@ -10,6 +10,7 @@ import {
 } from "@open-poke-dojo/engine";
 import { makeDiscardRecoveryScript } from "./combinators.js";
 import { pkm, colored } from "./card-filters.js";
+import { basicType } from "./energy-filters.js";
 
 const discardedPokemon = (s: ScriptState, seat: SeatId) =>
   s.players[seat].discard.filter((c) => definition(s, c).category === "pokemon");
@@ -63,6 +64,25 @@ const penny: CardScript = {
   },
 };
 
+const recoverBasicGrass: CardScript = {
+  id: "std.recover-basic-grass",
+  effectPrompt: ({ s, seat, prompt }) =>
+    prompt.selectCards({
+      seat,
+      zone: "discard",
+      reason: "recover_energy",
+      min: 1,
+      max: 1,
+      filter: (c) => basicType(s, c) === Energy.Grass,
+    }),
+  effectExecute({ seat, answer, ops, result }) {
+    const cards = answer?.kind === "cards" ? answer.cards : [];
+    ops.flow.complete(
+      result(ops.zones.move({ seat, from: "discard", to: "hand", cards, reveal: "public" })),
+    );
+  },
+};
+
 export const boardRecoveryScripts: readonly CardScript[] = [
   makeDiscardRecoveryScript("w2.ash", pkm, 5, "deck"),
   makeDiscardRecoveryScript("w2.tulip", colored(Energy.Psychic), 4, "hand"),
@@ -78,6 +98,13 @@ export const boardRecoveryScripts: readonly CardScript[] = [
     2,
     "hand",
   ),
+  makeDiscardRecoveryScript(
+    "std.recover-basic-lightning",
+    (d) => d.category === "energy" && d.basic && !!d.provides?.includes(Energy.Lightning),
+    2,
+    "hand",
+  ),
+  recoverBasicGrass,
   mimosa,
   penny,
 ];

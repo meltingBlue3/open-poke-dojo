@@ -1,4 +1,4 @@
-import { integer, parameters } from "./parameters.js";
+import { integer, multipleOfTen, parameters } from "./parameters.js";
 import {
   board,
   pokemon,
@@ -149,6 +149,53 @@ const healAll: CardScript = {
   },
 };
 
+const damagedOrCondition = (h: InPlayEntityRecord) =>
+  h.damageCounters > 0 || !!(h.conditions.poison || h.conditions.burn || h.conditions.exclusive);
+
+const healActive: CardScript = {
+  id: "std.heal-current-active",
+  validateParams: parameters({ amount: multipleOfTen(10, 990) }),
+  effectExecute({ s, seat, ops, result }, p) {
+    const h = s.players[seat].active;
+    ops.flow.complete(result(h ? ops.board.heal({ seat, id: h.id }, Number(p?.amount)) : 0));
+  },
+};
+
+const center: CardScript = {
+  id: "std.heal-and-clear-conditions",
+  canExecuteEffect: (s, seat) => board(s.players[seat]).some(damagedOrCondition),
+  effectPrompt: ({ seat, prompt }) =>
+    prompt.selectEntities({ seat, reason: "heal", filter: damagedOrCondition }),
+  effectExecute({ seat, ops, answer, result }) {
+    if (answer?.kind !== "entity") return ops.flow.complete(result(0));
+    const target = { seat, id: answer.entity };
+    const healed = ops.board.heal(target, 60);
+    ops.board.clearConditions(target);
+    ops.flow.complete(result(healed));
+  },
+};
+
+const fluorite: CardScript = {
+  id: "std.heal-tera-team",
+  effectExecute({ s, seat, ops, result }) {
+    let healed = 0;
+    for (const target of board(s.players[seat]))
+      if (pokemon(s, target).ruleTags?.includes("tera"))
+        healed += ops.board.heal({ seat, id: target.id }, target.damageCounters * 10);
+    ops.flow.complete(result(healed));
+  },
+};
+
+const sandwich: CardScript = {
+  id: "std.arven-sandwich",
+  canExecuteEffect: (s, seat) => !!s.players[seat].active?.damageCounters,
+  effectExecute({ s, seat, ops, result }) {
+    const host = s.players[seat].active;
+    const amount = host && pokemon(s, host).name.startsWith("派帕的") ? 100 : 30;
+    ops.flow.complete(result(host ? ops.board.heal({ seat, id: host.id }, amount) : 0));
+  },
+};
+
 export const boardHealingScripts: readonly CardScript[] = [
   moon,
   bianca,
@@ -158,4 +205,8 @@ export const boardHealingScripts: readonly CardScript[] = [
   discardAfterHealing,
   healOne("rules.potion-one-damaged", 30),
   healOne("std.heal-one-damaged-60", 60, true),
+  healActive,
+  center,
+  fluorite,
+  sandwich,
 ];

@@ -3,6 +3,8 @@ import {
   pokemon,
   definition,
   other,
+  protectsFromAbility,
+  queryEffectiveEnergyUnits,
   type CardScript,
   hasRuleBox,
   remainingPrizes,
@@ -171,5 +173,93 @@ export const combatPassiveScripts: readonly CardScript[] = [
   {
     id: "w4.rocket-watchtower",
     onQuerySuppression: ({ s, target }) => pokemon(s, target).attribute === Energy.Colorless,
+  },
+  {
+    id: "std.defiance-vest",
+    onQueryDamage({ s, seat, step, host, defender, user }) {
+      if (
+        step === "D5" &&
+        host === defender &&
+        board(s.players[other(seat)]).includes(user) &&
+        remainingPrizes(s.players[seat]) > remainingPrizes(s.players[other(seat)])
+      )
+        return { delta: -40 };
+    },
+  },
+  {
+    id: "std.stage-one-active-damage",
+    onQueryDamage({ s, step, user, defender }) {
+      if (
+        step === "D2" &&
+        pokemon(s, user).stage === "stage1" &&
+        defender === s.players[other(s.current)].active
+      )
+        return { delta: 10 };
+    },
+  },
+  {
+    id: "std.free-retreat-with-lightning",
+    // A free cost stays zero after positive deltas; this sentinel is consumed by
+    // the query's max(0, ...) and is never put into serializable state.
+    onQueryRetreatCost: ({ s, host, target }) =>
+      host === target &&
+      queryEffectiveEnergyUnits(s, target).some((u) => u.includes(Energy.Lightning))
+        ? Number.NEGATIVE_INFINITY
+        : 0,
+  },
+  {
+    id: "std.loyal-prize-reduction",
+    wouldKnockOut: ({ s, host, target, victim, byAttackDamage }) =>
+      host === target &&
+      byAttackDamage &&
+      victim !== s.current &&
+      board(s.players[victim]).some((h) => pokemon(s, h).name === "桃歹郎ex")
+        ? { prizeDelta: -1 }
+        : undefined,
+  },
+  {
+    id: "std.hop-headband",
+    // Reduce the final Colorless requirement, including added costs.
+    priority: 10,
+    onQueryAttackCost({ s, host, user, cost }) {
+      if (!host || host !== user || !pokemon(s, host).name.startsWith("赫普的")) return;
+      const i = cost.indexOf(Energy.Colorless);
+      if (i >= 0) return cost.filter((_, index) => i !== index);
+    },
+  },
+  {
+    id: "std.hop-active-damage",
+    onQueryDamage({ s, step, user, defender }) {
+      if (
+        step === "D2" &&
+        pokemon(s, user).name.startsWith("赫普的") &&
+        defender === s.players[other(s.current)].active
+      )
+        return { delta: 30 };
+    },
+  },
+  {
+    id: "std.lillie-pearl",
+    wouldKnockOut({ s, seat, host, target, victim, byAttackDamage }) {
+      if (
+        host &&
+        host === target &&
+        seat === victim &&
+        seat !== s.current &&
+        byAttackDamage &&
+        pokemon(s, host).name.startsWith("莉莉艾的")
+      )
+        return { prizeDelta: -1 };
+    },
+  },
+  {
+    id: "std.special-attached-max-hp",
+    onQueryMaxHp: ({ host, target }) =>
+      host === target && target.attachments.some((a) => a.role === "special_energy") ? 100 : 0,
+  },
+  {
+    id: "std.raise-rival-active-retreat",
+    onQueryRetreatCost: ({ s, seat, target }) =>
+      target === s.players[other(seat)].active && !protectsFromAbility(s, target, seat) ? 1 : 0,
   },
 ];

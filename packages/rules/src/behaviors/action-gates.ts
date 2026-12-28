@@ -1,10 +1,14 @@
 import {
   board,
-  has,
+  canAttachEnergy,
   definition,
+  Energy,
+  has,
+  isSourceHost,
   lostOnLastOpponentTurn,
   other,
   pokemon,
+  remainingPrizes,
   type CardScript,
 } from "@open-poke-dojo/engine";
 import { basicType, hasEnergy } from "./energy-filters.js";
@@ -110,4 +114,28 @@ export const actionGateScripts: readonly CardScript[] = [
     (s, seat) => s.players[seat].deck.length > 0 && has(s, s.players[seat].active, "festival"),
   ),
   prerequisite("std.require-rival-hand", (s, seat) => s.players[other(seat)].hand.length > 0),
+  prerequisite("std.require-own-damage", (s, seat) =>
+    board(s.players[seat]).some((e) => e.damageCounters > 0),
+  ),
+  prerequisite("std.require-active-damage", (s, seat) => !!s.players[seat].active?.damageCounters),
+  prerequisite("std.require-damaged-dragon-active", (s, seat) => {
+    const e = s.players[seat].active;
+    return !!e?.damageCounters && pokemon(s, e).attribute === Energy.Dragon;
+  }),
+  prerequisite("std.require-either-redraw", (s, seat, source) => {
+    const p = s.players[seat];
+    const q = s.players[other(seat)];
+    return !!(p.deck.length || q.deck.length || q.hand.length || p.hand.some((c) => c !== source));
+  }),
+  prerequisite("std.magnetic-absorption", (s, seat, source) => {
+    const h = board(s.players[seat]).find((e) => isSourceHost(e, source));
+    return (
+      !!h &&
+      remainingPrizes(s.players[other(seat)]) <= 4 &&
+      s.players[seat].discard.some(
+        (c) =>
+          basicType(s, c) === Energy.Fighting && canAttachEnergy(s, h, definition(s, c), "discard"),
+      )
+    );
+  }),
 ];

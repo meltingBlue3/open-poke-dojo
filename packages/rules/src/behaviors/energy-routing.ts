@@ -160,9 +160,59 @@ const nPlan: CardScript = {
   },
 };
 
+const fan: CardScript = {
+  id: "std.fan-transfer",
+  didTakeAttackDamage: ({ s, seat, host, target, damage }) =>
+    damage > 0 && host === target && target === s.players[seat].active,
+  effectPrompt({ s, seat, frame, prompt }) {
+    const rival = other(seat),
+      p = s.players[rival],
+      attacker = board(p).find((e) => e.id === s.progress.strike?.user);
+    if (!attacker || !p.bench.length) return null;
+    if (frame.stepState)
+      return prompt.selectEntities({ seat: rival, zone: "bench", reason: "transfer_energy" });
+    return prompt.selectAttachments({
+      seat: rival,
+      host: attacker.id,
+      filter: (a) => a.role.endsWith("energy"),
+      reason: "transfer_energy",
+    });
+  },
+  effectExecute({ s, seat, frame, answer, ops, result }) {
+    if (answer?.kind === "attachments") return ops.flow.setStepState({ card: answer.cards[0] });
+    const rival = other(seat),
+      attacker = board(s.players[rival]).find((e) => e.id === s.progress.strike?.user);
+    const state = frame.stepState,
+      id = state?.kind === "behavior" ? state.data.card : null;
+    const energyCard = attacker?.attachments.find(
+      (a) => a.card === id && a.role.endsWith("energy"),
+    );
+    const moved =
+      answer?.kind === "entity" &&
+      attacker &&
+      energyCard &&
+      ops.board.transfer(
+        { seat: rival, id: attacker.id },
+        { seat: rival, id: answer.entity },
+        energyCard.card,
+      );
+    ops.flow.complete(result(moved ? 1 : 0));
+  },
+  effectValidateStepState(s, f, d) {
+    const p = s.players[other(f.controller)],
+      attacker = board(p).find((e) => e.id === s.progress.strike?.user);
+    return (
+      Object.keys(d).length === 1 &&
+      p.bench.length > 0 &&
+      !!attacker?.attachments.some((a) => a.card === d.card && a.role.endsWith("energy"))
+    );
+  },
+};
+
 export const energyRoutingScripts: readonly CardScript[] = [
   opposingTransfer("std.transfer-opponent-active", true),
   opposingTransfer("std.transfer-opponent-board", false),
   poppy,
   nPlan,
+  fan,
 ];

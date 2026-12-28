@@ -1,4 +1,15 @@
-import { board, pokemon, definition, type CardScript, Energy } from "@open-poke-dojo/engine";
+import {
+  board,
+  definition,
+  Energy,
+  isSourceHost,
+  other,
+  pokemon,
+  queryEffectiveAbilities,
+  type CardScript,
+} from "@open-poke-dojo/engine";
+
+const family = new Set(["一对鼠", "一家鼠", "一家鼠ex"]);
 
 const activeAtTurnEnd: NonNullable<CardScript["onHostTurnEnd"]> = ({ s, seat, host }) =>
   host === s.players[seat].active;
@@ -73,6 +84,49 @@ export const combatTriggerScripts: readonly CardScript[] = [
         ? ops.board.attach({ seat, id: frame.iterationTarget! }, card, "discard")
         : 0;
       ops.flow.complete(result(count));
+    },
+  },
+  {
+    id: "std.rocket-hypnosis",
+    didTakeAttackDamage({ s, seat, host, target, damage }) {
+      return (
+        damage > 0 &&
+        !!host &&
+        host === target &&
+        target === s.players[seat].active &&
+        pokemon(s, host).name.startsWith("火箭队的")
+      );
+    },
+    effectExecute({ s, seat, ops, result }) {
+      const rival = other(seat);
+      const attacker = s.players[rival].active;
+      if (!attacker || attacker.id !== s.progress.strike?.user) return ops.flow.complete(result(0));
+      ops.board.applyCondition(rival, { kind: "sleep" });
+      ops.flow.complete(result(1));
+    },
+  },
+  {
+    id: "std.family-damage-response",
+    didTakeAttackDamage: ({ s, seat, host, target, damage }) =>
+      damage > 0 && host === target && target === s.players[seat].active,
+    effectExecute({ s, seat, frame, ops, result }) {
+      const source = frame.sourceCards[0];
+      const home = board(s.players[seat]);
+      const host = home.find((h) => isSourceHost(h, source));
+      const attacker = board(s.players[other(seat)]).find((h) => h.id === s.progress.strike?.user);
+      // The reserved response can lose its Ability to an A5 effect (e.g. Shadow Stitching).
+      const live =
+        host &&
+        queryEffectiveAbilities(s, host).some((a) => a.script === "std.family-damage-response");
+      const n =
+        live && attacker ? home.filter((h) => family.has(pokemon(s, h).name)).length * 3 : 0;
+      ops.flow.complete(
+        result(
+          n && attacker
+            ? ops.board.dealEffectCounters({ seat: other(seat), id: attacker.id }, n)
+            : 0,
+        ),
+      );
     },
   },
 ];

@@ -3,6 +3,7 @@ import {
   other,
   type CardInstanceId,
   type CardScript,
+  type EffectNode,
   type ScriptState,
   canBenchBasic,
   queryEffectiveBenchLimit,
@@ -188,6 +189,21 @@ export const handControlScripts: readonly CardScript[] = [
         count = s.players[rival].hand.length;
       if (count) ops.zones.inspect(rival, "hand");
       ops.flow.complete(result(count));
+    },
+  },
+  {
+    id: "std.trim-both-hands-to-five",
+    canExecuteEffect: (s, seat, source) =>
+      s.players[other(seat)].hand.length > 5 ||
+      s.players[seat].hand.filter((c) => c !== source).length > 5,
+    effectExecute({ s, seat, ops, result }) {
+      const nodes: EffectNode[] = [];
+      for (const side of ["opponent", "self"] as const) {
+        const count = s.players[side === "self" ? seat : other(seat)].hand.length - 5;
+        if (count > 0) nodes.push({ kind: "move_hand", side, destination: "discard", count });
+      }
+      if (nodes.length) ops.flow.pushSubFrame(nodes);
+      else ops.flow.complete(result(0));
     },
   },
   {

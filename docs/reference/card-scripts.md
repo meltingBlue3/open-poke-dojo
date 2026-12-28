@@ -10,7 +10,7 @@ last_reviewed: 2026-12-28
 
 优先使用现有声明式节点。确需 L5 时，先查下方脚本 ID 和 [`combinators.ts`](../../packages/rules/src/behaviors/combinators.ts) 的工厂。脚本支持参数时，用 [`ScriptRef`](../explanation/battle-engine.md#m716) 在各槽位传入差异，复用已注册 ID。工厂仍可组合不同的执行逻辑。新增逻辑放入职责相符的机制模块，过大再按选择来源、目标区域或触发时点细分。
 
-自 M7.10 起，不再新增按波次（`w*`）、里程碑（`m7*`）或单一卡组命名的 behavior 文件。文件名表示机制，`CardScript.id` 是内容源持久引用；移动脚本不改 `w2.*`、`w3.*` 等已有 ID。各域只向下依赖引擎、工厂或筛选工具，不反向导入聚合入口。新增脚本由 [`index.ts`](../../packages/rules/src/behaviors/index.ts) 注册到 `DEFAULT_RULE_SCRIPTS`。
+自 M7.10 起，不再新增按波次（`w*`、`wave*`）、里程碑（`m*`）或单一卡组命名的 behavior 文件（由 `pnpm health:check` 自动拦截）。文件名表示机制，`CardScript.id` 是内容源持久引用；移动脚本不改 `w2.*`、`w3.*` 等已有 ID。各域只向下依赖引擎、工厂或筛选工具，不反向导入聚合入口。新增脚本由 [`index.ts`](../../packages/rules/src/behaviors/index.ts) 注册到 `DEFAULT_RULE_SCRIPTS`。
 
 特殊能量、道具、竞技场和训练家的组合示例与裁定边界见 [M7.10 准入账本](std-trainers-energy-m710.md)。
 
@@ -34,20 +34,21 @@ last_reviewed: 2026-12-28
   - `rules.brocks-scouting`、`w2.match-returned`、`w2.student`、`w3.store`。
   - `std.rocket-transceiver` 按支援者名称包含的文字筛选。手牌接收前公开选中的牌。
   - `std.delivery-drone` 检查紧邻的两枚硬币的最终结果，两枚都为正面才执行私下检索与洗牌。
+  - `std.search-technical-machines`、`std.search-opposing-name` 分别私下检索招式学习器道具与对手场上同名宝可梦，公开入手后洗牌。
 - [`deck-top.ts`](../../packages/rules/src/behaviors/deck-top.ts)：选择、排序、弃置牌库顶，或把检索到的牌私下置顶。
   - `rules.ciphermaniacs-codebreaking`、`rules.discard-opponent-top`、`w2.bug`、`w2.look-pokemon-trainer`、`w3.deck-reorder`。
   - `w4.rika`。
-  - `std.hassel` 复用 `makeLookTopPickScript`，配合 `w3.letter` 检查上一个对手回合的昏厥。
+  - `std.hassel`、`std.top-four-supporters` 复用 `makeLookTopPickScript`；前者配合 `w3.letter` 检查上一个对手回合的昏厥，后者私看顶部四张选任意支援者公开入手并洗回余牌。
   - `std.inspect-top` 与 `std.shuffle-top-to-bottom` 接受 `count`。前者只供确认，后者仅打乱看到的牌并沉底。
 - [`hand-draw.ts`](../../packages/rules/src/behaviors/hand-draw.ts)：按场面或奖赏张数抽牌、手牌补满、双方重洗手牌再抽。
   - `rules.coin-bonus`、`rules.lacey-prize-draw`、`rules.unfair-stamp`、`w2.bench-draw`、`w2.mc-bonus`。
   - `w3.grusha`、`w3.iris`、`w3.parasol`、`w3.surfer`。
-  - `std.rocket-arianna`、`std.own-stadium-bonus`、`std.rival-supporter-draw` 分别按己方全场名称、竞技场归属和对手手牌中的支援者数计算。
+  - `std.rocket-arianna`、`std.own-stadium-bonus`、`std.rival-supporter-draw`、`std.draw-two-if-ten` 分别按己方全场名称、竞技场归属、对手手牌中的支援者数和自身手牌门槛抽牌。
   - `std.brassius` 记录实际洗回的手牌数再多抽一张。`std.redraw-bottomed-hand` 读取上一段 `move_hand` 的实际沉底数，由对手补抽。
 - [`hand-control.ts`](../../packages/rules/src/behaviors/hand-control.ts)：查看对方手牌、将手牌移至牌库或引导对方基础宝可梦上场。
   - `std.inspect-opposing-hand`、`w2.bottom-one`、`w2.return-pokemon`、`w3.erika`、`w3.grabber`。
   - `w4.night-academy`。
-  - `std.discard-opponent-to-three` 由对手选择要弃的牌。`std.ortega` 先由使用者检视并沉底一张，再由对手选择是否抽牌。
+  - `std.discard-opponent-to-three` 由对手选择要弃的牌；`std.trim-both-hands-to-five` 依次让对手和自己把超过 5 张的手牌弃至 5 张。`std.ortega` 先由使用者检视并沉底一张，再由对手选择是否抽牌。
 - [`deck.ts`](../../packages/rules/src/behaviors/deck.ts)：既有的同名检索和可放弃的牌库顶弃牌。
   - `rules.discard-top-up-to`、`rules.search-same-name-as-discard-pokemon`。
 - [`hand.ts`](../../packages/rules/src/behaviors/hand.ts)：既有的检视手牌后施加状态或沉底训练家。
@@ -57,12 +58,15 @@ last_reviewed: 2026-12-28
 
 - [`energy-attach-deck.ts`](../../packages/rules/src/behaviors/energy-attach-deck.ts)：从牌库检索并附着，处理不同属性或不同宿主。
   - `rules.crispin-distinct-basic-energy`、`w2.janine`。
+  - `std.fire-to-chosen-bench` 先固定不同备战宿主，再私下分配牌库基本火能量后洗牌；`std.double-heads-attach-energy` 在紧邻两枚硬币均正面时检索附能并洗牌。
 - [`energy-attach-discard.ts`](../../packages/rules/src/behaviors/energy-attach-discard.ts)：从弃牌区选择基本能量，记录分步选择的宿主。
-  - `rules.sada-ancient-attach-draw`、`w2.trumpet`。
+  - `rules.sada-ancient-attach-draw`、`w2.trumpet`、`std.n-pp-up`。
+- [`energy-attach-hand.ts`](../../packages/rules/src/behaviors/energy-attach-hand.ts)：从手牌按属性或具名宿主附着基本能量。
+  - `std.attach-hand-water`、`std.iono-hand-lightning`、`std.ethan-hand-fire`、`std.attach-hand-grass-heal`（附着后仅回复实际宿主 30 HP）。
 - [`energy-routing.ts`](../../packages/rules/src/behaviors/energy-routing.ts)：在己方或对方的不同宿主间转移能量。
-  - `std.transfer-opponent-active`、`std.transfer-opponent-board`、`w2.poppy`、`w3.n-plan`。
-- [`energy-discard.ts`](../../packages/rules/src/behaviors/energy-discard.ts)：从手牌或一至多个宿主弃能。
-  - `rules.discard-own-board-basic-energy`、`rules.make-it-rain`、`w2.enhanced`、`w2.hammer`、`w3.giacomo`。
+  - `std.transfer-opponent-active`、`std.transfer-opponent-board`、`std.fan-transfer`（战斗场受招式正伤害时将攻击者 1 张能量整张转附至其备战）、`w2.poppy`、`w3.n-plan`。
+- [`energy-discard.ts`](../../packages/rules/src/behaviors/energy-discard.ts)：从手牌或一至多个宿主弃能／卸除附着。
+  - `rules.discard-own-board-basic-energy`、`rules.make-it-rain`、`std.discard-bench-energy-count`、`std.detach-one-each`（从对手指定宿主按当前用途各卸除至多 1 张道具与特殊能量）、`w2.enhanced`、`w2.hammer`、`w3.giacomo`。
 - [`energy-special.ts`](../../packages/rules/src/behaviors/energy-special.ts)：特殊能量的有效供能、手贴触发及其结算。
   - `w2.enrich`、`w2.heal-attached`、`w2.ignition`、`w2.medical`、`w2.prism`。
 - [`energy.ts`](../../packages/rules/src/behaviors/energy.ts)：既有的转移与从奖赏区附着能量。
@@ -70,11 +74,11 @@ last_reviewed: 2026-12-28
 - [`board-healing.ts`](../../packages/rules/src/behaviors/board-healing.ts)：单体或多体治疗、治疗的费用与目标限制。
   - `rules.heal-all-boards`、`rules.potion-one-damaged`、`w2.bianca`、`w2.moonlit`、`w3.saguaro`。
   - `std.clemonts-quick-wit` 治疗己方所有受伤的雷宝可梦。`std.heal-one-damaged-60` 记录实际回复的宿主，后接 `std.discard-energy-after-healing` 时只允许从该宿主弃能。
+  - `std.heal-current-active`（接受整十数 `amount` 参数）、`std.heal-and-clear-conditions`（回复 60 并清除全部特殊状态）、`std.heal-tera-team`（回复己方全部太晶宝可梦）、`std.arven-sandwich`（按己方战斗场名称前缀回复 100 或 30）。
 - [`board-evolution.ts`](../../packages/rules/src/behaviors/board-evolution.ts) 处理效果进化。
   - `std.salvatore` 从牌库选择没有印刷特性的进化卡，再选择匹配的宿主。普通手牌进化的时点限制不适用。
 - [`board-recovery.ts`](../../packages/rules/src/behaviors/board-recovery.ts)：从弃牌区回收或将场上的宝可梦连同附着回手。
-  - `w2.ash`、`w2.tulip`、`w3.mimosa`、`w3.nemona`、`w3.penny`。
-  - `w3.recover-supporters`。
+  - `w2.ash`、`w2.tulip`、`w3.mimosa`、`w3.nemona`、`w3.penny`、`w3.recover-supporters`、`std.recover-basic-lightning`、`std.recover-basic-grass`。
 - [`field.ts`](../../packages/rules/src/behaviors/field.ts)：既有的弃能治疗与打乱双方备战区。
   - `rules.heal-discard-psychic-energy`、`rules.shuffle-self-and-opponent-bench`。
 - [`recovery.ts`](../../packages/rules/src/behaviors/recovery.ts)：弃牌区动作与费用。
@@ -88,15 +92,17 @@ last_reviewed: 2026-12-28
   - `std.require-rocket-pair`、`std.require-poisoned-opponent` 分别检查己方战斗与备战组合、对手战斗宝可梦的中毒状态。
   - `std.require-last-card`、`std.require-two-other-cards`、`std.require-rival-hand` 检查使用前的手牌数量。
   - `std.require-second-opening-turn`、`std.require-supporter-and-damage`、`std.require-deck-or-rival-bench`、`std.require-deck-or-hidden-prize` 检查后攻首回合、支援者使用与受伤记录、抽牌或后续效果是否可执行。
+  - `std.require-own-damage`、`std.require-active-damage`、`std.require-damaged-dragon-active`、`std.require-either-redraw`、`std.magnetic-absorption` 检查己方全场／战斗场／龙属性受伤、双方重洗可行性及弃牌区斗能自附前提。
 - [`combat-passives.ts`](../../packages/rules/src/behaviors/combat-passives.ts)：战斗查询、防护与伤害修正，也包括受伤反击和奖赏修正。
   - `rules.defiance-band`、`rules.luxurious-cape`、`rules.pokemon-league-headquarters`、`rules.rescue-board`、`rules.shaymin-flower-curtain`。
   - `std.cover-protection`、`std.defender-counters-10`、`std.defender-counters-30`、`std.defender-counters-40`、`std.defender-counters-50`。
   - `std.primordial-root`、`std.protect-next-attack-turn`、`std.retaliate-three`、`std.rocket-energy-bonus`、`w2.mochi`。
   - `w2.retaliate`、`w3.briar-gate`、`w4.legacy-energy`、`w4.mist-energy`、`w4.rocket-watchtower`。
-  - `std.counter-gain` 在费用增加后只抵扣一个无属性需求。`std.gravity-gemstone` 仅在宿主处于战斗场时增加双方战斗宝可梦的撤退费用。
-- [`combat-triggers.ts`](../../packages/rules/src/behaviors/combat-triggers.ts)：手贴能量、宿主昏厥或回合末触发的后续效果。
+  - `std.counter-gain`、`std.hop-headband` 在费用增加后只抵扣一个无属性需求；`std.gravity-gemstone`、`std.raise-rival-active-retreat` 与 `std.free-retreat-with-lightning` 处理撤退费用修正；`std.defiance-vest`、`std.stage-one-active-damage`、`std.hop-active-damage` 处理 D2/D5 伤害修正；`std.special-attached-max-hp` 处理有效特殊能量最大 HP 加成；`std.loyal-prize-reduction` 与 `std.lillie-pearl` 处理受对手招式伤害昏厥时的减奖。
+- [`combat-triggers.ts`](../../packages/rules/src/behaviors/combat-triggers.ts)：手贴能量、受击反制、宿主昏厥或回合末触发的后续效果。
   - `w4.calamitous-snowy-mountain`、`w4.cursed-duster`、`w4.leftovers`、`w4.powerglass`、`w4.vengeful-punch`。
   - `std.end-turn-after-supporter` 让支援者完成结算后进入正常的回合结束流程。
+  - `std.rocket-hypnosis`（己方战斗场具名宿主受招式正伤害时令攻击者睡眠）、`std.family-damage-response`（己方战斗场受招式正伤害时按活跃宿主与家族成员数放指示物）。
 - [`passives.ts`](../../packages/rules/src/behaviors/passives.ts)：既有的道具、竞技场、状态和特性被动。
   - `basic_lock`、`block_items_and_tools`、`burn_lock`、`checkup_counters_on_abilities`、`cure.conditions`。
   - `cure.poison`、`devolve`、`double_sleep`、`energy.aurora`、`energy.boomerang`。
@@ -211,24 +217,47 @@ last_reviewed: 2026-12-28
 - [energy-return.ts](../../packages/rules/src/behaviors/energy-return.ts) 的 `std.optional-shuffle-source-energy`：参数 `amount`（1～60 个能量单位）。先提供可选确认，再按最小覆盖集逐卡选择己方战斗宝可梦的附着能量并原子洗回牌库。
 - [passives.ts](../../packages/rules/src/behaviors/passives.ts) 的 `std.suppress-self-knockout`：声明 `benchSuppression: true`，借助 `isSelfKnockoutAbility` 在场上（含备战区）消除双方全部令自身昏厥的特性。
 
-## M7.18a 标准训练家
+## M7.18–M7.19 准入脚本（已归并至领域模块）
 
-[训练家注册模块](../../packages/rules/src/behaviors/m718a-trainers.ts)组合公开持牌数门槛、指定范围回复及道具/竞技场查询。[牌库与物品](../../packages/rules/src/behaviors/m718a-trainers-items.ts)实现底部私看、对方顶部公开、动态同名检索；[附着处理](../../packages/rules/src/behaviors/m718a-trainers-field.ts)按当前用途卸除或整张转附。适用范围、复用定义与未准入的边界见[训练家账本](std-trainers-m718a.md)。
+原 `m718*` / `m719*` 里程碑行为文件已按能力领域拆并至既有模块，不改变任何 `CardScript.id`；各波次印刷清单、进化前身与暂缓边界仍以对应准入账本为准。
 
-## M7.18b
+### M7.18a 标准训练家
 
-[二期 ex 准入账本](std-ex-m718b.md)列出实卡与前身。本批 [L5 脚本](../../packages/rules/src/behaviors/m718b-ex.ts)涵盖：
+适用范围、复用定义与未准入的边界见[训练家账本](std-trainers-m718a.md)。
 
-- 双向压制后查询有效特性的防伤、太晶攻击者的伤害与效果防护，以及受对手招式伤害昏厥时按具名同伴减奖；
-- 按有效雷供能免撤退、攻击者中毒时增伤、对手至多四奖赏时启用弃牌区斗能自附；
-- 具名训练家手牌附能（单目标或同一备战多张），及先固定不同备战宿主、再私下分配牌库火能量的附能。
+- [`action-gates.ts`](../../packages/rules/src/behaviors/action-gates.ts)：`std.require-own-damage`、`std.require-active-damage`、`std.require-damaged-dragon-active`、`std.require-either-redraw`。
+- [`hand-control.ts`](../../packages/rules/src/behaviors/hand-control.ts)：`std.trim-both-hands-to-five`。
+- [`combat-passives.ts`](../../packages/rules/src/behaviors/combat-passives.ts)：`std.defiance-vest`、`std.stage-one-active-damage`。
+- [`board-healing.ts`](../../packages/rules/src/behaviors/board-healing.ts)：`std.heal-current-active`；[`board-recovery.ts`](../../packages/rules/src/behaviors/board-recovery.ts)：`std.recover-basic-lightning`。
+- [`deck-search.ts`](../../packages/rules/src/behaviors/deck-search.ts)：`std.search-technical-machines`、`std.search-opposing-name`；[`deck-top-selection.ts`](../../packages/rules/src/behaviors/deck-top-selection.ts)：`std.bottom-seven-pokemon`、`std.reveal-opposing-bench`。
+- [`board-counters.ts`](../../packages/rules/src/behaviors/board-counters.ts)：`std.two-counters-opponent`、`std.two-counters-own-active`。
+- [`energy-routing.ts`](../../packages/rules/src/behaviors/energy-routing.ts)：`std.fan-transfer`；[`energy-discard.ts`](../../packages/rules/src/behaviors/energy-discard.ts)：`std.detach-one-each`。
 
-其他招式直接组合现有 DSL 与既有脚本，不扩大引擎封闭标签或 EffectNode。
+### M7.18b
 
-## M7.19a 标准训练家二期
+[二期 ex 准入账本](std-ex-m718b.md)列出实卡与前身。
 
-[主题训练家脚本](../../packages/rules/src/behaviors/m719a-trainers-field.ts)按当前宿主筛选附能、加伤、减费与伤害反应。[通用训练家脚本](../../packages/rules/src/behaviors/m719a-trainers.ts)处理限量私看、回复与清除状态、抽后门槛、双正面附能和太晶团队回复。每张卡的适用条件和未准入机制见[二期账本](std-trainers-m719a.md)。
+- [`energy-attach-hand.ts`](../../packages/rules/src/behaviors/energy-attach-hand.ts)：`std.iono-hand-lightning`、`std.ethan-hand-fire`；[`energy-attach-deck.ts`](../../packages/rules/src/behaviors/energy-attach-deck.ts)：`std.fire-to-chosen-bench`。
+- [`action-gates.ts`](../../packages/rules/src/behaviors/action-gates.ts)：`std.magnetic-absorption`。
+- [`combat-protection.ts`](../../packages/rules/src/behaviors/combat-protection.ts)：`std.block-effective-ability-damage`、`std.crystal-scales`。
+- [`combat-count-bonuses.ts`](../../packages/rules/src/behaviors/combat-count-bonuses.ts)：`std.poisoned-attacker-130`。
+- [`combat-passives.ts`](../../packages/rules/src/behaviors/combat-passives.ts)：`std.free-retreat-with-lightning`、`std.loyal-prize-reduction`。
 
-## M7.19b
+### M7.19a 标准训练家二期
 
-[标准 ex 三期](std-ex-m719b.md)使用[本批 L5 模块](../../packages/rules/src/behaviors/m719b-ex.ts)。按当前道具身份弃掉特定具名道具，成功后才获得下一回合减伤；按有效特殊能量和玩家支援者使用状态计算 HP / 招式增伤；按活跃宿主计算团结反击、草能备战计数、对手战斗撤退与附能队友防效果。可选自放指示物返回实际数量，由既有 A4 计数接续；弃牌区基本草优先核实实际放置，再处理后续洗牌。特性附能后只回复实际宿主；分支昏厥使用战斗／备战基本阶段和中央效果保护。其余卡复用 DSL 和既有脚本。
+每张卡的适用条件和未准入机制见[二期账本](std-trainers-m719a.md)。
+
+- [`board-healing.ts`](../../packages/rules/src/behaviors/board-healing.ts)：`std.heal-and-clear-conditions`、`std.heal-tera-team`、`std.arven-sandwich`。
+- [`hand-draw.ts`](../../packages/rules/src/behaviors/hand-draw.ts)：`std.draw-two-if-ten`；[`deck-top.ts`](../../packages/rules/src/behaviors/deck-top.ts)：`std.top-four-supporters`。
+- [`energy-attach-deck.ts`](../../packages/rules/src/behaviors/energy-attach-deck.ts)：`std.double-heads-attach-energy`；[`energy-attach-discard.ts`](../../packages/rules/src/behaviors/energy-attach-discard.ts)：`std.n-pp-up`。
+- [`combat-passives.ts`](../../packages/rules/src/behaviors/combat-passives.ts)：`std.hop-headband`、`std.hop-active-damage`、`std.lillie-pearl`；[`combat-triggers.ts`](../../packages/rules/src/behaviors/combat-triggers.ts)：`std.rocket-hypnosis`。
+
+### M7.19b
+
+[标准 ex 三期](std-ex-m719b.md)列出实卡、前身与暂缓边界。
+
+- [`combat-attack-ops.ts`](../../packages/rules/src/behaviors/combat-attack-ops.ts)：`std.optional-discard-named-tool-reduction`、`std.knockout-opponent-active-basic`、`std.knockout-opponent-bench-basic`、`std.stadium-poison`。
+- [`board-counters.ts`](../../packages/rules/src/behaviors/board-counters.ts)：`std.discard-grass-counter-shuffle`、`std.choose-self-counters`。
+- [`energy-attach-hand.ts`](../../packages/rules/src/behaviors/energy-attach-hand.ts)：`std.attach-hand-grass-heal`；[`board-recovery.ts`](../../packages/rules/src/behaviors/board-recovery.ts)：`std.recover-basic-grass`。
+- [`combat-triggers.ts`](../../packages/rules/src/behaviors/combat-triggers.ts)：`std.family-damage-response`；[`combat-protection.ts`](../../packages/rules/src/behaviors/combat-protection.ts)：`std.energized-team-effect-guard`。
+- [`combat-passives.ts`](../../packages/rules/src/behaviors/combat-passives.ts)：`std.special-attached-max-hp`、`std.raise-rival-active-retreat`；[`combat-count-bonuses.ts`](../../packages/rules/src/behaviors/combat-count-bonuses.ts)：`std.played-supporter-bonus`、`std.grass-energized-bench`。

@@ -40,6 +40,13 @@ const topPicks = [
     remainder: "deck_shuffle",
     reveal: true,
   }),
+  makeLookTopPickScript({
+    id: "std.top-four-supporters",
+    count: 4,
+    groups: [group(0, 4, (d) => d.category === "trainer" && d.subtype === "supporter")],
+    remainder: "deck_shuffle",
+    reveal: true,
+  }),
 ];
 
 const topFive = (s: ScriptState, seat: SeatId) => s.players[seat].deck.slice(0, 5);
