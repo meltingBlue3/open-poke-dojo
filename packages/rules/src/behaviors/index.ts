@@ -1,3 +1,5 @@
+import { knockoutEnergyScripts } from "./knockout-energy.js";
+import { boardReturnScripts } from "./board-return.js";
 import { boardEntryScripts } from "./board-entry-triggers.js";
 import { combatAttackOpsScripts } from "./combat-attack-ops.js";
 import { energyReturnScripts } from "./energy-return.js";
@@ -73,6 +75,8 @@ const RULE_SCRIPTS: readonly CardScript[] = [
   ...boardEntryScripts,
   ...combatAttackOpsScripts,
   ...energyReturnScripts,
+  ...knockoutEnergyScripts,
+  ...boardReturnScripts,
   ...declarationScripts,
   lockExecutedSlotNextTurn,
   twoHeadsBonusCount,

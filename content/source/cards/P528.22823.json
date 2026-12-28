@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P528.22823",
+      "printId": 22823,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "034/086",
+      "slotText": {
+        "E0987": "选择自己的1只备战宝可梦，将那只宝可梦以及放于其身上的全部的卡牌放回手牌。"
+      }
+    },
+    {
+      "gameplayId": "P528.22823",
+      "printId": 22906,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "117/086",
+      "slotText": {
+        "E0987": "选择自己的1只备战宝可梦，将那只宝可梦以及放于其身上的全部的卡牌放回手牌。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P528.22823",
+        "definitionId": "P528.22823.v1",
+        "name": "心蝙蝠",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0987",
+            "name": "幸福回转",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [{ "kind": "behavior", "id": "std.return-own-bench-group" }]
+          },
+          { "id": "D0429", "name": "起风", "cost": [11, 11], "damage": 50 }
+        ],
+        "evolvesFrom": "滚滚蝙蝠"
+      }
+    }
+  ]
+}

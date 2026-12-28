@@ -308,3 +308,7 @@ flowchart TB
 ## M7.19b
 
 [ex 三期账本](../archive/milestones/std-ex-m719b.md)列出全部印刷、前身、同号异玩法与暂缓反例。[附能与攻击场景](../../packages/rules/test/m719b-ex-basic.test.ts)和[目标、场地与昏厥场景](../../packages/rules/test/m719b-ex.test.ts)用正式分片及真实行动，逐步走 I01–I32、冷恢复、整局重放和四观察者投影。覆盖具名攻击锁、备战太晶、对手奖赏计数、实物道具弃置、双侧私有重排、实名进化前身、0／12 自放指示物与同时昏厥、动态 HP 与特性压制、受保护目标，以及成败联动。执行[标准印刷一致性](../../packages/rules/test/standard-print-parity.test.ts)；另按原始七列、全批摘要和历史作者锁核对所有新增印刷。
+
+## M7.20a
+
+[K2 场景](../../packages/rules/test/m720a-inheritance.test.ts)从真实行动推进至对手招式致命的 K 窗口，验证共同/可重复宿主、有效撤退费用、工具/特性/能量压制、无目标、备战昏厥和非伤害昏厥。[场区移动](../../packages/rules/test/m720a-board.test.ts)验证整组移动、附着卡归属、单次洗牌、无伪取奖和跨选择冷恢复。[其余槽位及原始七列](../../packages/rules/test/m720a-slots.test.ts)用正式前身和印刷槽进行公开操作，依既有场景工具逐步核对 I01–I32、JSON 冷恢复、开局重演和四观察者投影。设置只读 `OPD_BATCH_SQLITE` 可复核 86 个原始记录；正式准入 47 个唯一印刷，详见[独立账本](../archive/milestones/std-zero-core-m720a.md)。

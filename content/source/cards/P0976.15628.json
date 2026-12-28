@@ -1,0 +1,57 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0976.15628",
+      "printId": 15628,
+      "setCode": "CSV6C",
+      "collectorNumber": "041/128",
+      "slotText": {
+        "E0245": "追加造成这只宝可梦身上附着的【水】能量数量×20伤害。",
+        "F0232": "当这只宝可梦，在战斗场上受到对手宝可梦的招式的伤害而【昏厥】时，选择这只宝可梦身上附着的最多2张【水】能量，转附于自己的1只备战宝可梦身上。"
+      }
+    },
+    {
+      "gameplayId": "P0976.15628",
+      "printId": 15717,
+      "setCode": "CSV6C",
+      "collectorNumber": "130/128",
+      "slotText": {
+        "E0245": "追加造成这只宝可梦身上附着的【水】能量数量×20伤害。",
+        "F0232": "当这只宝可梦，在战斗场上受到对手宝可梦的招式的伤害而【昏厥】时，选择这只宝可梦身上附着的最多2张【水】能量，转附于自己的1只备战宝可梦身上。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0976.15628",
+        "definitionId": "P0976.15628.v1",
+        "name": "轻身鳕",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 3,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [{ "id": "F0232", "name": "切身感受", "script": "std.ko-share-water" }],
+        "attacks": [
+          {
+            "id": "E0245",
+            "name": "水炮",
+            "cost": [11, 11, 11],
+            "damage": 60,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 20,
+              "expr": { "kind": "attached_energy_units", "scope": "self", "attribute": 3 }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

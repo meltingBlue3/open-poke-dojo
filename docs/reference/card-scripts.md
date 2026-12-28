@@ -261,3 +261,13 @@ last_reviewed: 2026-12-28
 - [`energy-attach-hand.ts`](../../packages/rules/src/behaviors/energy-attach-hand.ts)：`std.attach-hand-grass-heal`；[`board-recovery.ts`](../../packages/rules/src/behaviors/board-recovery.ts)：`std.recover-basic-grass`。
 - [`combat-triggers.ts`](../../packages/rules/src/behaviors/combat-triggers.ts)：`std.family-damage-response`；[`combat-protection.ts`](../../packages/rules/src/behaviors/combat-protection.ts)：`std.energized-team-effect-guard`。
 - [`combat-passives.ts`](../../packages/rules/src/behaviors/combat-passives.ts)：`std.special-attached-max-hp`、`std.raise-rival-active-retreat`；[`combat-count-bonuses.ts`](../../packages/rules/src/behaviors/combat-count-bonuses.ts)：`std.played-supporter-bonus`、`std.grass-energized-bench`。
+
+## M7.20a
+
+| 脚本                                                                                                                          | 输入与边界                                                                                                                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `std.ko-inherit-basic`、`std.ko-inherit-lightning`                                                                            | [昏厥能量继承](../../packages/rules/src/behaviors/knockout-energy.ts)；前者仅己方战斗对象的一张基本能量到道具宿主，后者从任一己方昏厥目标选一张有效供雷卡到特性宿主。 |
+| `std.ko-split-basic`、`std.ko-share-water`                                                                                    | 前者仅有效撤退费用等于 4 的战斗宿主，可逐张指定（可重复）备战目的地；后者至多两张有效供水卡共用一个备战目的地。                                                       |
+| `std.ko-return-basic-water`                                                                                                   | K2 可选全部命名的基本水，直接回手，不可拆选或经弃牌。                                                                                                                 |
+| `std.shuffle-own-bench-group`、`std.shuffle-rival-bench-group`、`std.return-own-bench-group`、`std.return-rival-active-group` | [单组离场](../../packages/rules/src/behaviors/board-return.ts)；包含全部层与附着物，只对选定对象，不能复用来模拟同库多组一洗。                                        |
+| `std.return-two-rival-energy`                                                                                                 | [能量直接归还](../../packages/rules/src/behaviors/energy-return.ts)；攻击方指定对方战斗对象上的能量单位；一张多单位卡不可拆分，或连续选择两张单单位卡。               |

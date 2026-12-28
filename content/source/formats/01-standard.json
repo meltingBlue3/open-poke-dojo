@@ -26,7 +26,28 @@
       "std-team-rocket-mewtwo",
       "std-cynthia-garchomp"
     ],
-    "exceptions": [],
+    "exceptions": [
+      {
+        "printId": 20654,
+        "gameplayId": "Y37.11942",
+        "setCode": "CSVM2bC",
+        "collectorNumber": "019/034",
+        "evidence": {
+          "source": "wishlab-std-zero-core-m720a",
+          "locator": "CSVM2bC print 20654 / 019/034"
+        }
+      },
+      {
+        "printId": 21273,
+        "gameplayId": "P700.17464",
+        "setCode": "CSV9.5C_Coin",
+        "collectorNumber": "075/208",
+        "evidence": {
+          "source": "wishlab-std-zero-core-m720a",
+          "locator": "CSV9.5C_Coin print 21273 / 075/208"
+        }
+      }
+    ],
     "evidence": {
       "source": "wishlab-std-trainers-w1",
       "locator": "Read-only seven-column reviewed SQLite projection; practice only."
@@ -1871,6 +1892,131 @@
         "setCode": "PROMOSVEVENT06",
         "source": "wishlab-std-ex-m719b",
         "printRanges": ["22385,22387"]
+      },
+      {
+        "setCode": "151C",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["11389,11518"]
+      },
+      {
+        "setCode": "CBB5C",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["18437,18438,18439,18440,18441,18442,18443"]
+      },
+      {
+        "setCode": "CSV10.6C",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["22823,22906"]
+      },
+      {
+        "setCode": "CSV10C",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["20009"]
+      },
+      {
+        "setCode": "CSV1C",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["11868,11942"]
+      },
+      {
+        "setCode": "CSV2C",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["12685"]
+      },
+      {
+        "setCode": "CSV3C",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["13262,13301"]
+      },
+      {
+        "setCode": "CSV6C",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["15628,15717"]
+      },
+      {
+        "setCode": "CSV7C",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["16354"]
+      },
+      {
+        "setCode": "CSV8C",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["17450,17461,17464,17558"]
+      },
+      {
+        "setCode": "CSV9.5C",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["19369,19399,19412,19506"]
+      },
+      {
+        "setCode": "CSVE1C1",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["12596"]
+      },
+      {
+        "setCode": "CSVE2C2",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["15567"]
+      },
+      {
+        "setCode": "CSVH1C",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["12401"]
+      },
+      {
+        "setCode": "CSVH1aC",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["12472"]
+      },
+      {
+        "setCode": "CSVH2C",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["13571,13623"]
+      },
+      {
+        "setCode": "CSVH2aC",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["13751"]
+      },
+      {
+        "setCode": "CSVH5C",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["20921"]
+      },
+      {
+        "setCode": "CSVH5eC",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["21111"]
+      },
+      {
+        "setCode": "CSVH6C",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["22037"]
+      },
+      {
+        "setCode": "CSVL2C",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["16017,16063"]
+      },
+      {
+        "setCode": "CSVM1cC",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["16885,16888"]
+      },
+      {
+        "setCode": "MISSION07",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["17363"]
+      },
+      {
+        "setCode": "MISSION11",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["22356"]
+      },
+      {
+        "setCode": "PROMOSVEVENT05",
+        "source": "wishlab-std-zero-core-m720a",
+        "printRanges": ["21881"]
       }
     ]
   }

@@ -1,0 +1,56 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P224.21111",
+      "printId": 21111,
+      "setCode": "CSVH5eC",
+      "collectorNumber": "014/049",
+      "slotText": {
+        "E2253": "若希望，可以选择对手战斗宝可梦身上附着的1个能量，放回对手的手牌。",
+        "E2575": "抛掷硬币直到出现反面，造成正面次数×90伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P224.21111",
+        "definitionId": "P224.21111.v1",
+        "name": "章鱼桶",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 3,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2253",
+            "name": "水流清洗",
+            "cost": [3],
+            "damage": 20,
+            "a5Effect": [
+              {
+                "kind": "optional",
+                "nodes": [{ "kind": "behavior", "id": "std.return-rival-energy" }]
+              }
+            ]
+          },
+          {
+            "id": "E2575",
+            "name": "章鱼殴打",
+            "cost": [3, 11, 11],
+            "damage": 0,
+            "coin": { "count": "until_tails", "per": 90 }
+          }
+        ],
+        "evolvesFrom": "铁炮鱼"
+      }
+    }
+  ]
+}
