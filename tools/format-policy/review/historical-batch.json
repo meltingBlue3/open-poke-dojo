@@ -1,0 +1,499 @@
+{
+  "reviewSha256": "4ca302dcfcf9e1c1f05c9d66520a14e1c2180ee7c06f144f087cfb2f21ddffda",
+  "receipt": {
+    "version": 1,
+    "use": "practice_product_facts",
+    "confirmedBatchId": "batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+    "manifestSha256": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+    "receiptSha256": "ba1aa4de505ccb117552fea672a5051808e4ac7121b13471ee9d539ebfeca029",
+    "cardRowsSha256": "ee423321b07620891d9b6336c661d1e2974b6d8a44a24a2f5c6cff1d8552d4df",
+    "productRows": 223,
+    "timelineSha256": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+    "reviewedProducts": [
+      {
+        "code": "30thC",
+        "rows": [
+          {
+            "code": "30thC",
+            "salesDate": "2026-09-16",
+            "series": "99"
+          }
+        ]
+      },
+      {
+        "code": "30thDC",
+        "rows": [
+          {
+            "code": "30thDC",
+            "salesDate": "2026-09-16",
+            "series": "99"
+          }
+        ]
+      },
+      {
+        "code": "CS1.5C",
+        "rows": [
+          {
+            "code": "CS1.5C",
+            "salesDate": "2023-06-28",
+            "series": "2"
+          }
+        ]
+      },
+      {
+        "code": "CS1DC",
+        "rows": [
+          {
+            "code": "CS1DC",
+            "salesDate": "2023-05-19",
+            "series": "2"
+          }
+        ]
+      },
+      {
+        "code": "CS2.5C",
+        "rows": [
+          {
+            "code": "CS2.5C",
+            "salesDate": "2023-09-29",
+            "series": "2"
+          }
+        ]
+      },
+      {
+        "code": "CS2aC",
+        "rows": [
+          {
+            "code": "CS2aC",
+            "salesDate": "2023-08-18",
+            "series": "2"
+          }
+        ]
+      },
+      {
+        "code": "CS3.5C",
+        "rows": [
+          {
+            "code": "CS3.5C",
+            "salesDate": "2024-01-05",
+            "series": "2"
+          }
+        ]
+      },
+      {
+        "code": "CS3DC",
+        "rows": [
+          {
+            "code": "CS3DC",
+            "salesDate": "2023-11-17",
+            "series": "2"
+          }
+        ]
+      },
+      {
+        "code": "CS3bC",
+        "rows": [
+          {
+            "code": "CS3bC",
+            "salesDate": "2023-11-17",
+            "series": "2"
+          }
+        ]
+      },
+      {
+        "code": "CS4.5C",
+        "rows": [
+          {
+            "code": "CS4.5C",
+            "salesDate": "2024-04-26",
+            "series": "2"
+          }
+        ]
+      },
+      {
+        "code": "CS4aC",
+        "rows": [
+          {
+            "code": "CS4aC",
+            "salesDate": "2024-03-01",
+            "series": "2"
+          }
+        ]
+      },
+      {
+        "code": "CS4bC",
+        "rows": [
+          {
+            "code": "CS4bC",
+            "salesDate": "2024-03-01",
+            "series": "2"
+          }
+        ]
+      },
+      {
+        "code": "CS5.5C",
+        "rows": [
+          {
+            "code": "CS5.5C",
+            "salesDate": "2024-08-02",
+            "series": "2"
+          }
+        ]
+      },
+      {
+        "code": "CS5DC",
+        "rows": [
+          {
+            "code": "CS5DC",
+            "salesDate": "2024-06-18",
+            "series": "2"
+          }
+        ]
+      },
+      {
+        "code": "CS5aC",
+        "rows": [
+          {
+            "code": "CS5aC",
+            "salesDate": "2024-06-18",
+            "series": "2"
+          }
+        ]
+      },
+      {
+        "code": "CS5bC",
+        "rows": [
+          {
+            "code": "CS5bC",
+            "salesDate": "2024-06-18",
+            "series": "2"
+          }
+        ]
+      },
+      {
+        "code": "CS6.5C",
+        "rows": [
+          {
+            "code": "CS6.5C",
+            "salesDate": "2024-11-15",
+            "series": "2"
+          }
+        ]
+      },
+      {
+        "code": "CS6aC",
+        "rows": [
+          {
+            "code": "CS6aC",
+            "salesDate": "2024-09-20",
+            "series": "2"
+          }
+        ]
+      },
+      {
+        "code": "CS6bC",
+        "rows": [
+          {
+            "code": "CS6bC",
+            "salesDate": "2024-09-20",
+            "series": "2"
+          }
+        ]
+      },
+      {
+        "code": "CSAC",
+        "rows": [
+          {
+            "code": "CSAC",
+            "salesDate": "2023-05-19",
+            "series": "2"
+          }
+        ]
+      },
+      {
+        "code": "CSDC",
+        "rows": [
+          {
+            "code": "CSDC",
+            "salesDate": "2023-12-08",
+            "series": "2"
+          }
+        ]
+      },
+      {
+        "code": "CSNC",
+        "rows": [
+          {
+            "code": "CSNC",
+            "salesDate": "2024-06-18",
+            "series": "2"
+          }
+        ]
+      },
+      {
+        "code": "CSV10C",
+        "rows": [
+          {
+            "code": "CSV10C",
+            "salesDate": "2026-07-16",
+            "series": "3"
+          }
+        ]
+      },
+      {
+        "code": "CSV1C",
+        "rows": [
+          {
+            "code": "CSV1C",
+            "salesDate": "2025-01-17",
+            "series": "3"
+          }
+        ]
+      },
+      {
+        "code": "CSV2C",
+        "rows": [
+          {
+            "code": "CSV2C",
+            "salesDate": "2025-03-21",
+            "series": "3"
+          }
+        ]
+      },
+      {
+        "code": "CSV3C",
+        "rows": [
+          {
+            "code": "CSV3C",
+            "salesDate": "2025-05-16",
+            "series": "3"
+          }
+        ]
+      },
+      {
+        "code": "CSVE1C2",
+        "rows": [
+          {
+            "code": "CSVE1C2",
+            "salesDate": "2025-04-18",
+            "series": "3"
+          }
+        ]
+      },
+      {
+        "code": "CSVE1pC",
+        "rows": [
+          {
+            "code": "CSVE1pC",
+            "salesDate": "2025-02-28",
+            "series": "3"
+          }
+        ]
+      },
+      {
+        "code": "CSVH1C",
+        "rows": [
+          {
+            "code": "CSVH1C",
+            "salesDate": "2025-01-17",
+            "series": "3"
+          }
+        ]
+      },
+      {
+        "code": "CSVH6C",
+        "rows": [
+          {
+            "code": "CSVH6C",
+            "salesDate": "2026-10-16",
+            "series": "3"
+          }
+        ]
+      },
+      {
+        "code": "CSVL2C",
+        "rows": [
+          {
+            "code": "CSVL2C",
+            "salesDate": "2025-11-07",
+            "series": "3"
+          }
+        ]
+      }
+    ],
+    "reviewedScope": {
+      "products": [
+        "30thC",
+        "30thDC",
+        "CS1.5C",
+        "CS1DC",
+        "CS2.5C",
+        "CS2aC",
+        "CS3.5C",
+        "CS3DC",
+        "CS3bC",
+        "CS4.5C",
+        "CS4aC",
+        "CS4bC",
+        "CS5.5C",
+        "CS5DC",
+        "CS5aC",
+        "CS5bC",
+        "CS6.5C",
+        "CS6aC",
+        "CS6bC",
+        "CSAC",
+        "CSDC",
+        "CSNC",
+        "CSV10C",
+        "CSV1C",
+        "CSV2C",
+        "CSV3C",
+        "CSVE1C2",
+        "CSVE1pC",
+        "CSVH1C",
+        "CSVH6C",
+        "CSVL2C"
+      ],
+      "series": [],
+      "evidence": {
+        "uri": "urn:opd:practice-review:four-historical-eras",
+        "revision": "1",
+        "locator": "Registered roster prints, retained CSV3C 16129 and dated one-hop witnesses only; exact single-release product rows in confirmed batch, not physical release evidence."
+      }
+    },
+    "registrySha256": "962f97cf1b7054462cbe72b92e741bf556bd538d87aa16bcbec508919d655140",
+    "correctionSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "diagnosticsSha256": "4b5cc9fd8ea290d6fe8112561831830a1ba364348f55fd5dc850b163bd309779",
+    "factsSha256": "5cd67193058e43470bf90f8805da89fe43b336c849504c06cf67b738343647d5",
+    "registered": 166,
+    "generated": 166,
+    "practiceProductJoined": 166
+  },
+  "shards": {
+    "30thC": {
+      "newPrints": 1,
+      "shardSha256": "bd2d7438bbe0b03a0ddf01e0e9f931bbfa24f553e3fbf99779b72b2cdaa9edc0"
+    },
+    "30thDC": {
+      "newPrints": 3,
+      "shardSha256": "17eeec77ec36192bf1854c6f761cc62df77a1dde77049cbc9ecdf75e68a2fcaf"
+    },
+    "CS1.5C": {
+      "newPrints": 43,
+      "shardSha256": "1ff4fea89719005105fb04c3ee7a17e7700e4ddba2fd06c8010146a181def4f1"
+    },
+    "CS1DC": {
+      "newPrints": 6,
+      "shardSha256": "0635d642e88c2a4f86fbc813a81a21eac804a51e0aa60f4f6a3f3d971edc0096"
+    },
+    "CS2.5C": {
+      "newPrints": 1,
+      "shardSha256": "2606ee101262dd7c69a6c124f983d1e1a56ce384536a2bd9971f319d875ff70e"
+    },
+    "CS2aC": {
+      "newPrints": 1,
+      "shardSha256": "3fef3078e0609590b09393693be084faad3b7db5431b34aadf8c9ee370f8e83f"
+    },
+    "CS3.5C": {
+      "newPrints": 3,
+      "shardSha256": "aa211bcf5bfca0f0f232dcf47e66f628e0672f8973c70864b978ee78730f5616"
+    },
+    "CS3DC": {
+      "newPrints": 1,
+      "shardSha256": "81c42ecb786d654d286cefdc76eab0e2955df9c1731006a46a1c9768706e0d8b"
+    },
+    "CS3bC": {
+      "newPrints": 4,
+      "shardSha256": "50bce15210a5f7013f8786a9b4d386def85e10e8317e54e705f4a73fae5b8aff"
+    },
+    "CS4.5C": {
+      "newPrints": 5,
+      "shardSha256": "e596be7bbfda4f2d5f5b818782fb0c05692511b90c2bb1c50a4fbf18fcd0c9fa"
+    },
+    "CS4aC": {
+      "newPrints": 2,
+      "shardSha256": "f1e9504b21d541892d4c96019e600cb869e77f4502f6e20cf9d66f25274c4883"
+    },
+    "CS4bC": {
+      "newPrints": 7,
+      "shardSha256": "3bbe0269f5f7b526bd6370e78fc812d1de802152a36f8c7f274d35df42716dd3"
+    },
+    "CS5.5C": {
+      "newPrints": 3,
+      "shardSha256": "eb6a2a08b6fc9e28040d7c5dde5d18ec901ef7a8a6ffe8e982fe043a38ab5f57"
+    },
+    "CS5DC": {
+      "newPrints": 3,
+      "shardSha256": "89a09e2d63915301af68915bcd823ea9be22c92fbdbef1afc5f63b5220fc7e5c"
+    },
+    "CS5aC": {
+      "newPrints": 1,
+      "shardSha256": "e904849962fa6741995f586f5b48caaf541a85fb66f266730ef603bfd3e73e2a"
+    },
+    "CS5bC": {
+      "newPrints": 2,
+      "shardSha256": "548777325997e99714eb76c24d1a05a51d1129a1b8064b884796a7db04262bb4"
+    },
+    "CS6.5C": {
+      "newPrints": 7,
+      "shardSha256": "ef20e8d5335b3142c81a88524b0435e6ece606ffe45391252911cce44411715e"
+    },
+    "CS6aC": {
+      "newPrints": 5,
+      "shardSha256": "8508c2b1ad9a0f7090a5a8901bafe6501cc9b7bc854c43d107c9af7f5e837e42"
+    },
+    "CS6bC": {
+      "newPrints": 7,
+      "shardSha256": "b47e6d0d6e6b23a44818737c956dbab8b063a5eef47e5c79c0662b2399df048b"
+    },
+    "CSAC": {
+      "newPrints": 1,
+      "shardSha256": "6d939d4563cd77a583b412516209a4212ce105dfe79d385038f30a26074e5eb7"
+    },
+    "CSDC": {
+      "newPrints": 2,
+      "shardSha256": "8657d62baefdd7c89543895e66cb1894746b8f0673292c0319aadf67e3694f1f"
+    },
+    "CSNC": {
+      "newPrints": 1,
+      "shardSha256": "18d81721023467ce4ebb7d1366faab34b23989fbf378e16ee4a73a9d038acc05"
+    },
+    "CSV10C": {
+      "newPrints": 1,
+      "shardSha256": "a78af526104055d77f732338fca2d525960dc0675ac3147a918447674d8436dc"
+    },
+    "CSV1C": {
+      "newPrints": 3,
+      "shardSha256": "06c563c16dfc554b8a5db3cbf6d361a148603d9d0f9210f5bdc07a2eeb832b9a"
+    },
+    "CSV2C": {
+      "newPrints": 3,
+      "shardSha256": "7f400c0fe91b02e5204a223fb6f869d42358fe31a9193d8d20da60d027647cdb"
+    },
+    "CSV3C": {
+      "newPrints": 1,
+      "shardSha256": "2b5d8eae35426b9e5ef09fdf7ff76a809a836bbf61c0cc40d6879d414d42e60b"
+    },
+    "CSVE1C2": {
+      "newPrints": 43,
+      "shardSha256": "1e445f9ffe25ee9b36a1cd63d7a9175b317873dd9507b43f89d9f8e2e89955d6"
+    },
+    "CSVE1pC": {
+      "newPrints": 1,
+      "shardSha256": "c2eeab250048ddc4da2af666653ca2541fe14f0df7b44e03126bf5f76997379a"
+    },
+    "CSVH1C": {
+      "newPrints": 3,
+      "shardSha256": "8831767559a31b316f1583944fb738f1af7826d0e92a242f4f58fc1c4a1f9046"
+    },
+    "CSVH6C": {
+      "newPrints": 1,
+      "shardSha256": "da4f1ac83db4b782963fbb2b679207394c0600266a29f0c5d2a97084d4e01370"
+    },
+    "CSVL2C": {
+      "newPrints": 1,
+      "shardSha256": "4595001f0ad890dfefb8d15d76568f3b143b36f22a5c23a6b2ff4e239f94534a"
+    }
+  }
+}

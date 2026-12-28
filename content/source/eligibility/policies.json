@@ -1497,5 +1497,1214 @@
       }
     ],
     "practiceReprints": []
+  },
+  {
+    "id": "cn-expanded-official",
+    "revision": "cn-20261116-r2",
+    "region": "CN",
+    "language": "zh-CN",
+    "window": {
+      "from": "2026-11-16",
+      "until": "2026-11-17"
+    },
+    "evidence": {
+      "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+      "revision": "2026-11-16",
+      "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+    },
+    "allowCoverage": "partial",
+    "banCoverage": "closed",
+    "rules": [
+      {
+        "id": "known-series",
+        "kind": "allow",
+        "where": {
+          "seriesIn": ["太阳&月亮", "剑&盾", "朱&紫"]
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "marked-30thc",
+        "kind": "allow",
+        "where": {
+          "product": "30thC",
+          "hasMark": true
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "product-30thdc",
+        "kind": "allow",
+        "where": {
+          "product": "30thDC"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "anniversary-promo",
+        "kind": "allow",
+        "where": {
+          "product": "PROMO",
+          "numberForm": "30th-promo-three-digits"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "basic-grass",
+        "kind": "allow",
+        "where": {
+          "name": "基本草能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "basic-fire",
+        "kind": "allow",
+        "where": {
+          "name": "基本火能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "basic-water",
+        "kind": "allow",
+        "where": {
+          "name": "基本水能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "basic-lightning",
+        "kind": "allow",
+        "where": {
+          "name": "基本雷能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "basic-psychic",
+        "kind": "allow",
+        "where": {
+          "name": "基本超能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "basic-fighting",
+        "kind": "allow",
+        "where": {
+          "name": "基本斗能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "basic-dark",
+        "kind": "allow",
+        "where": {
+          "name": "基本恶能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "basic-metal",
+        "kind": "allow",
+        "where": {
+          "name": "基本钢能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "basic-fairy",
+        "kind": "allow",
+        "where": {
+          "name": "基本妖能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "ban-marshadow-let-loose",
+        "kind": "ban",
+        "where": {
+          "name": "玛夏多",
+          "ability": "破罐破摔"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "ban-acerola",
+        "kind": "ban",
+        "where": {
+          "name": "阿塞萝拉"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "ban-max-potion",
+        "kind": "ban",
+        "where": {
+          "name": "全满药"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg-rules-regulation",
+          "revision": "2026-11-16",
+          "locator": "开放赛制：太阳&月亮/剑&盾/朱&紫系列、30周年指定商品条款、基本能量及 3 张禁用卡"
+        }
+      },
+      {
+        "id": "ultra-ball-confirmed-sm-print",
+        "kind": "allow",
+        "where": {
+          "name": "高级球",
+          "product": "CSM1DC",
+          "number": "249/324"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17160.html",
+          "revision": "2024-04-19",
+          "locator": "5月17日条款明确将 CSM1D 249/324 的高级球归入太阳&月亮；目录商品码 CSM1DC。开放资格依据本政策所引 2026-11-16 系列条款，不把标准调整当开放禁限表。"
+        }
+      }
+    ],
+    "practiceReprints": []
+  },
+  {
+    "id": "dojo-source-era-csv3c",
+    "revision": "cn-20250516-practice-r1",
+    "region": "CN",
+    "language": "zh-CN",
+    "window": {
+      "from": "2025-05-16",
+      "until": "2025-05-17"
+    },
+    "evidence": {
+      "uri": "https://www.pokemon.cn/tcg/other/17144.html",
+      "revision": "2024-12-22",
+      "locator": "1月17日起标准赛制：E/F/G 与八种基本能量；该时间窗不含之后的轮换。"
+    },
+    "allowCoverage": "partial",
+    "banCoverage": "closed",
+    "rules": [
+      {
+        "id": "era-marks",
+        "kind": "allow",
+        "where": {
+          "markIn": ["E", "F", "G"]
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17144.html",
+          "revision": "2024-12-22",
+          "locator": "1月17日起标准赛制：E/F/G 与八种基本能量；该时间窗不含之后的轮换。"
+        }
+      },
+      {
+        "id": "basic-grass",
+        "kind": "allow",
+        "where": {
+          "name": "基本草能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17144.html",
+          "revision": "2024-12-22",
+          "locator": "1月17日起标准赛制：E/F/G 与八种基本能量；该时间窗不含之后的轮换。"
+        }
+      },
+      {
+        "id": "basic-fire",
+        "kind": "allow",
+        "where": {
+          "name": "基本火能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17144.html",
+          "revision": "2024-12-22",
+          "locator": "1月17日起标准赛制：E/F/G 与八种基本能量；该时间窗不含之后的轮换。"
+        }
+      },
+      {
+        "id": "basic-water",
+        "kind": "allow",
+        "where": {
+          "name": "基本水能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17144.html",
+          "revision": "2024-12-22",
+          "locator": "1月17日起标准赛制：E/F/G 与八种基本能量；该时间窗不含之后的轮换。"
+        }
+      },
+      {
+        "id": "basic-lightning",
+        "kind": "allow",
+        "where": {
+          "name": "基本雷能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17144.html",
+          "revision": "2024-12-22",
+          "locator": "1月17日起标准赛制：E/F/G 与八种基本能量；该时间窗不含之后的轮换。"
+        }
+      },
+      {
+        "id": "basic-psychic",
+        "kind": "allow",
+        "where": {
+          "name": "基本超能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17144.html",
+          "revision": "2024-12-22",
+          "locator": "1月17日起标准赛制：E/F/G 与八种基本能量；该时间窗不含之后的轮换。"
+        }
+      },
+      {
+        "id": "basic-fighting",
+        "kind": "allow",
+        "where": {
+          "name": "基本斗能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17144.html",
+          "revision": "2024-12-22",
+          "locator": "1月17日起标准赛制：E/F/G 与八种基本能量；该时间窗不含之后的轮换。"
+        }
+      },
+      {
+        "id": "basic-dark",
+        "kind": "allow",
+        "where": {
+          "name": "基本恶能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17144.html",
+          "revision": "2024-12-22",
+          "locator": "1月17日起标准赛制：E/F/G 与八种基本能量；该时间窗不含之后的轮换。"
+        }
+      },
+      {
+        "id": "basic-metal",
+        "kind": "allow",
+        "where": {
+          "name": "基本钢能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17144.html",
+          "revision": "2024-12-22",
+          "locator": "1月17日起标准赛制：E/F/G 与八种基本能量；该时间窗不含之后的轮换。"
+        }
+      },
+      {
+        "id": "sky-pillar-mark-correction",
+        "kind": "ban",
+        "where": {
+          "product": "CSM2DC",
+          "number": "339/342",
+          "name": "天空之柱"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "天空之柱 CSM2D 339/342 视为 B；该印刷在本日适用标记范围外。"
+        }
+      }
+    ],
+    "practiceReprints": [
+      {
+        "id": "catalog-substitute-16129-3578",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",16129]",
+          "revision": "78bcfa7aa7bf22878d5692e42af89fd411a0596c18f322abba9ef00123641b11"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3578]",
+          "revision": "7f106bf0f9ad8769ff3b87f93a46392f1f9bee68504139a5e7abc2721222f33d"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2025-11-07",
+          "witnessSaleOn": "2023-03-17",
+          "definitionId": "B05"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:four-historical-eras",
+          "revision": "1",
+          "locator": "16129 CSVL2C 136/052 → 3578 CSMAC PSY: Y461/B05，目录同期单跳见证，非实体发售证明。"
+        }
+      },
+      {
+        "id": "catalog-substitute-20142-13116",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",20142]",
+          "revision": "02190a448a7900a7de02a4771525b55254b033788d263cb6b183347e7467d8a6"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",13116]",
+          "revision": "bd3a3961e013daf7a5e21dde3f382385c5ec0df0a66cf87c6b9c91eebe23b78c"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2026-07-16",
+          "witnessSaleOn": "2025-04-18",
+          "definitionId": "T0307.3"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:four-historical-eras",
+          "revision": "1",
+          "locator": "20142 CSV10C 191/222 → 13116 CSVE1C2 107/177: Y146/T0307.3，目录同期单跳见证，非实体发售证明。"
+        }
+      },
+      {
+        "id": "catalog-substitute-21732-11939",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21732]",
+          "revision": "1fdda27f7d96a0dfd8620897680f0d95ffaee9a96e6baaa5006c0ebaf354e506"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",11939]",
+          "revision": "ddcab2b4f3fa587d516e196c77d9632b8866da82d0864acd19242935463cdef3"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2026-09-16",
+          "witnessSaleOn": "2025-01-17",
+          "definitionId": "T0297.1"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:four-historical-eras",
+          "revision": "1",
+          "locator": "21732 30thC 101/103 → 11939 CSV1C 112/127: Y151/T0297.1，目录同期单跳见证，非实体发售证明。"
+        }
+      },
+      {
+        "id": "catalog-substitute-21845-9432",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21845]",
+          "revision": "83d3bb0d1495a8de608d2a88c68d1b89eab603b799a6730fcaf073792c3174f7"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",9432]",
+          "revision": "96a39e06bda256b34a09f9590ddafb1c2a9f7dc59e800c5e25bbac1744020ee2"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2026-09-16",
+          "witnessSaleOn": "2024-06-18",
+          "definitionId": "T0005"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:four-historical-eras",
+          "revision": "1",
+          "locator": "21845 30thDC 039/040 → 9432 CS5DC 157/153: Y487/T0005，目录同期单跳见证，非实体发售证明。"
+        }
+      },
+      {
+        "id": "catalog-substitute-21849-12499",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21849]",
+          "revision": "005c29e685640bafe358941af627a624f9026f573a636979b4fc9e6637e70ef3"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",12499]",
+          "revision": "e54b3a1ada2facf7bec9630a66fa82c167e2d86d26b81efc4a48a30fa2d8e19e"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2026-09-16",
+          "witnessSaleOn": "2025-02-28",
+          "definitionId": "B04"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:four-historical-eras",
+          "revision": "1",
+          "locator": "21849 30thDC LIG → 12499 CSVE1pC 012/024: Y460/B04，目录同期单跳见证，非实体发售证明。"
+        }
+      },
+      {
+        "id": "catalog-substitute-21850-3578",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21850]",
+          "revision": "f5d74f0b143475cf6834d4ff2226feaf74caf2837f4d1fe81aee10d35d2032b8"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3578]",
+          "revision": "7f106bf0f9ad8769ff3b87f93a46392f1f9bee68504139a5e7abc2721222f33d"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2026-09-16",
+          "witnessSaleOn": "2023-03-17",
+          "definitionId": "B05"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:four-historical-eras",
+          "revision": "1",
+          "locator": "21850 30thDC PSY → 3578 CSMAC PSY: Y461/B05，目录同期单跳见证，非实体发售证明。"
+        }
+      },
+      {
+        "id": "catalog-substitute-22146-3576",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",22146]",
+          "revision": "64b0f6f8a784976aefb94de6cc4ca4dd4d4bf90cad7f0bde66ba1c9dcc35d9c1"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3576]",
+          "revision": "f82f4caa5e5272ae79fd9e0551d514affa61bddefe8cba7464db936142bc56fb"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2026-10-16",
+          "witnessSaleOn": "2023-03-17",
+          "definitionId": "B03"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:four-historical-eras",
+          "revision": "1",
+          "locator": "22146 CSVH6C WAT → 3576 CSMAC WAT: Y459/B03，目录同期单跳见证，非实体发售证明。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "dojo-source-era-csve1c2",
+    "revision": "cn-20250418-practice-r1",
+    "region": "CN",
+    "language": "zh-CN",
+    "window": {
+      "from": "2025-04-18",
+      "until": "2025-04-19"
+    },
+    "evidence": {
+      "uri": "https://www.pokemon.cn/tcg/other/17144.html",
+      "revision": "2024-12-22",
+      "locator": "1月17日起标准赛制：E/F/G 与八种基本能量；该时间窗不含之后的轮换。"
+    },
+    "allowCoverage": "partial",
+    "banCoverage": "closed",
+    "rules": [
+      {
+        "id": "era-marks",
+        "kind": "allow",
+        "where": {
+          "markIn": ["E", "F", "G"]
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17144.html",
+          "revision": "2024-12-22",
+          "locator": "1月17日起标准赛制：E/F/G 与八种基本能量；该时间窗不含之后的轮换。"
+        }
+      },
+      {
+        "id": "basic-grass",
+        "kind": "allow",
+        "where": {
+          "name": "基本草能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17144.html",
+          "revision": "2024-12-22",
+          "locator": "1月17日起标准赛制：E/F/G 与八种基本能量；该时间窗不含之后的轮换。"
+        }
+      },
+      {
+        "id": "basic-fire",
+        "kind": "allow",
+        "where": {
+          "name": "基本火能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17144.html",
+          "revision": "2024-12-22",
+          "locator": "1月17日起标准赛制：E/F/G 与八种基本能量；该时间窗不含之后的轮换。"
+        }
+      },
+      {
+        "id": "basic-water",
+        "kind": "allow",
+        "where": {
+          "name": "基本水能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17144.html",
+          "revision": "2024-12-22",
+          "locator": "1月17日起标准赛制：E/F/G 与八种基本能量；该时间窗不含之后的轮换。"
+        }
+      },
+      {
+        "id": "basic-lightning",
+        "kind": "allow",
+        "where": {
+          "name": "基本雷能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17144.html",
+          "revision": "2024-12-22",
+          "locator": "1月17日起标准赛制：E/F/G 与八种基本能量；该时间窗不含之后的轮换。"
+        }
+      },
+      {
+        "id": "basic-psychic",
+        "kind": "allow",
+        "where": {
+          "name": "基本超能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17144.html",
+          "revision": "2024-12-22",
+          "locator": "1月17日起标准赛制：E/F/G 与八种基本能量；该时间窗不含之后的轮换。"
+        }
+      },
+      {
+        "id": "basic-fighting",
+        "kind": "allow",
+        "where": {
+          "name": "基本斗能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17144.html",
+          "revision": "2024-12-22",
+          "locator": "1月17日起标准赛制：E/F/G 与八种基本能量；该时间窗不含之后的轮换。"
+        }
+      },
+      {
+        "id": "basic-dark",
+        "kind": "allow",
+        "where": {
+          "name": "基本恶能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17144.html",
+          "revision": "2024-12-22",
+          "locator": "1月17日起标准赛制：E/F/G 与八种基本能量；该时间窗不含之后的轮换。"
+        }
+      },
+      {
+        "id": "basic-metal",
+        "kind": "allow",
+        "where": {
+          "name": "基本钢能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17144.html",
+          "revision": "2024-12-22",
+          "locator": "1月17日起标准赛制：E/F/G 与八种基本能量；该时间窗不含之后的轮换。"
+        }
+      },
+      {
+        "id": "sky-pillar-mark-correction",
+        "kind": "ban",
+        "where": {
+          "product": "CSM2DC",
+          "number": "339/342",
+          "name": "天空之柱"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "天空之柱 CSM2D 339/342 视为 B；该印刷在本日适用标记范围外。"
+        }
+      }
+    ],
+    "practiceReprints": []
+  },
+  {
+    "id": "dojo-source-era-cs6ac-cs6bc",
+    "revision": "cn-20240920-practice-r1",
+    "region": "CN",
+    "language": "zh-CN",
+    "window": {
+      "from": "2024-09-20",
+      "until": "2024-09-21"
+    },
+    "evidence": {
+      "uri": "https://www.pokemon.cn/tcg/other/17158.html",
+      "revision": "2024-05-19",
+      "locator": "6月18日起标准赛制：D/E/F 与八种基本能量，C 和妖基本能量轮出。"
+    },
+    "allowCoverage": "partial",
+    "banCoverage": "closed",
+    "rules": [
+      {
+        "id": "era-marks",
+        "kind": "allow",
+        "where": {
+          "markIn": ["D", "E", "F"]
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17158.html",
+          "revision": "2024-05-19",
+          "locator": "6月18日起标准赛制：D/E/F 与八种基本能量，C 和妖基本能量轮出。"
+        }
+      },
+      {
+        "id": "basic-grass",
+        "kind": "allow",
+        "where": {
+          "name": "基本草能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17158.html",
+          "revision": "2024-05-19",
+          "locator": "6月18日起标准赛制：D/E/F 与八种基本能量，C 和妖基本能量轮出。"
+        }
+      },
+      {
+        "id": "basic-fire",
+        "kind": "allow",
+        "where": {
+          "name": "基本火能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17158.html",
+          "revision": "2024-05-19",
+          "locator": "6月18日起标准赛制：D/E/F 与八种基本能量，C 和妖基本能量轮出。"
+        }
+      },
+      {
+        "id": "basic-water",
+        "kind": "allow",
+        "where": {
+          "name": "基本水能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17158.html",
+          "revision": "2024-05-19",
+          "locator": "6月18日起标准赛制：D/E/F 与八种基本能量，C 和妖基本能量轮出。"
+        }
+      },
+      {
+        "id": "basic-lightning",
+        "kind": "allow",
+        "where": {
+          "name": "基本雷能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17158.html",
+          "revision": "2024-05-19",
+          "locator": "6月18日起标准赛制：D/E/F 与八种基本能量，C 和妖基本能量轮出。"
+        }
+      },
+      {
+        "id": "basic-psychic",
+        "kind": "allow",
+        "where": {
+          "name": "基本超能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17158.html",
+          "revision": "2024-05-19",
+          "locator": "6月18日起标准赛制：D/E/F 与八种基本能量，C 和妖基本能量轮出。"
+        }
+      },
+      {
+        "id": "basic-fighting",
+        "kind": "allow",
+        "where": {
+          "name": "基本斗能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17158.html",
+          "revision": "2024-05-19",
+          "locator": "6月18日起标准赛制：D/E/F 与八种基本能量，C 和妖基本能量轮出。"
+        }
+      },
+      {
+        "id": "basic-dark",
+        "kind": "allow",
+        "where": {
+          "name": "基本恶能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17158.html",
+          "revision": "2024-05-19",
+          "locator": "6月18日起标准赛制：D/E/F 与八种基本能量，C 和妖基本能量轮出。"
+        }
+      },
+      {
+        "id": "basic-metal",
+        "kind": "allow",
+        "where": {
+          "name": "基本钢能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17158.html",
+          "revision": "2024-05-19",
+          "locator": "6月18日起标准赛制：D/E/F 与八种基本能量，C 和妖基本能量轮出。"
+        }
+      },
+      {
+        "id": "sky-pillar-mark-correction",
+        "kind": "ban",
+        "where": {
+          "product": "CSM2DC",
+          "number": "339/342",
+          "name": "天空之柱"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17169.html",
+          "revision": "2023-11-06",
+          "locator": "天空之柱 CSM2D 339/342 视为 B；该印刷在本日适用标记范围外。"
+        }
+      }
+    ],
+    "practiceReprints": [
+      {
+        "id": "catalog-substitute-11938-4340",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",11938]",
+          "revision": "eb635db5ed90074e5b3af9cb7706704cfaca342768041669315a3561a084cf96"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4340]",
+          "revision": "a82e5c731a04bed7c24dfdfbfd6430617659f87a66bae7927f30c39bb110b57f"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2025-01-17",
+          "witnessSaleOn": "2023-05-19",
+          "definitionId": "T0308.1"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:four-historical-eras",
+          "revision": "1",
+          "locator": "11938 CSV1C 111/127 → 4340 CS1DC 174/207: Y87/T0308.1，目录同期单跳见证，非实体发售证明。"
+        }
+      },
+      {
+        "id": "catalog-substitute-11948-4161",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",11948]",
+          "revision": "58a098be6656b23e187749fa14d4152fc528a6687488e032cc92a4e3c3db7ad6"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4161]",
+          "revision": "121968226c6fc69f300454fab5edac25e88fb77afb2af1f53a68228aa6e48a82"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2025-01-17",
+          "witnessSaleOn": "2023-05-19",
+          "definitionId": "T0001"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:four-historical-eras",
+          "revision": "1",
+          "locator": "11948 CSV1C 121/127 → 4161 CSAC 019/024: Y485/T0001，目录同期单跳见证，非实体发售证明。"
+        }
+      },
+      {
+        "id": "catalog-substitute-12655-3578",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",12655]",
+          "revision": "e4841e66e6d26c2b7f9ffc372c47c795286397f3e01bed65e7bdea2773c235f9"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3578]",
+          "revision": "7f106bf0f9ad8769ff3b87f93a46392f1f9bee68504139a5e7abc2721222f33d"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2025-01-17",
+          "witnessSaleOn": "2023-03-17",
+          "definitionId": "B05"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:four-historical-eras",
+          "revision": "1",
+          "locator": "12655 CSVH1C PSY → 3578 CSMAC PSY: Y461/B05，目录同期单跳见证，非实体发售证明。"
+        }
+      },
+      {
+        "id": "catalog-substitute-21734-4345",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21734]",
+          "revision": "0114df8654559a6ab5ff03b40577dfda51bd82065c4b3d2d236f1b5f879e514c"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4345]",
+          "revision": "bf04cb6946e7faba096953e1982f9d816cb323a928c988a6add0e1988a2ef91d"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2026-09-16",
+          "witnessSaleOn": "2023-05-19",
+          "definitionId": "T0298"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:four-historical-eras",
+          "revision": "1",
+          "locator": "21734 30thC 103/103 → 4345 CS1DC 179/207: Y118/T0298，目录同期单跳见证，非实体发售证明。"
+        }
+      },
+      {
+        "id": "catalog-substitute-21845-9432",
+        "print": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21845]",
+          "revision": "83d3bb0d1495a8de608d2a88c68d1b89eab603b799a6730fcaf073792c3174f7"
+        },
+        "witness": {
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",9432]",
+          "revision": "96a39e06bda256b34a09f9590ddafb1c2a9f7dc59e800c5e25bbac1744020ee2"
+        },
+        "catalogWitness": {
+          "subjectSaleOn": "2026-09-16",
+          "witnessSaleOn": "2024-06-18",
+          "definitionId": "T0005"
+        },
+        "evidence": {
+          "uri": "urn:opd:practice-review:four-historical-eras",
+          "revision": "1",
+          "locator": "21845 30thDC 039/040 → 9432 CS5DC 157/153: Y487/T0005，目录同期单跳见证，非实体发售证明。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "dojo-source-era-cs1.5c",
+    "revision": "cn-20230628-practice-r1",
+    "region": "CN",
+    "language": "zh-CN",
+    "window": {
+      "from": "2023-06-28",
+      "until": "2023-06-29"
+    },
+    "evidence": {
+      "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+      "revision": "2023-05-08",
+      "locator": "5月19日起标准赛制：A/B/C/D、九种基本能量与十二项禁止。"
+    },
+    "allowCoverage": "partial",
+    "banCoverage": "closed",
+    "rules": [
+      {
+        "id": "era-marks",
+        "kind": "allow",
+        "where": {
+          "markIn": ["A", "B", "C", "D"]
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "5月19日起标准赛制：A/B/C/D、九种基本能量与十二项禁止。"
+        }
+      },
+      {
+        "id": "basic-grass",
+        "kind": "allow",
+        "where": {
+          "name": "基本草能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "5月19日起标准赛制：A/B/C/D、九种基本能量与十二项禁止。"
+        }
+      },
+      {
+        "id": "basic-fire",
+        "kind": "allow",
+        "where": {
+          "name": "基本火能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "5月19日起标准赛制：A/B/C/D、九种基本能量与十二项禁止。"
+        }
+      },
+      {
+        "id": "basic-water",
+        "kind": "allow",
+        "where": {
+          "name": "基本水能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "5月19日起标准赛制：A/B/C/D、九种基本能量与十二项禁止。"
+        }
+      },
+      {
+        "id": "basic-lightning",
+        "kind": "allow",
+        "where": {
+          "name": "基本雷能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "5月19日起标准赛制：A/B/C/D、九种基本能量与十二项禁止。"
+        }
+      },
+      {
+        "id": "basic-psychic",
+        "kind": "allow",
+        "where": {
+          "name": "基本超能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "5月19日起标准赛制：A/B/C/D、九种基本能量与十二项禁止。"
+        }
+      },
+      {
+        "id": "basic-fighting",
+        "kind": "allow",
+        "where": {
+          "name": "基本斗能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "5月19日起标准赛制：A/B/C/D、九种基本能量与十二项禁止。"
+        }
+      },
+      {
+        "id": "basic-dark",
+        "kind": "allow",
+        "where": {
+          "name": "基本恶能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "5月19日起标准赛制：A/B/C/D、九种基本能量与十二项禁止。"
+        }
+      },
+      {
+        "id": "basic-metal",
+        "kind": "allow",
+        "where": {
+          "name": "基本钢能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "5月19日起标准赛制：A/B/C/D、九种基本能量与十二项禁止。"
+        }
+      },
+      {
+        "id": "basic-fairy",
+        "kind": "allow",
+        "where": {
+          "name": "基本妖能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "5月19日起标准赛制：A/B/C/D、九种基本能量与十二项禁止。"
+        }
+      },
+      {
+        "id": "banned-raichu",
+        "kind": "ban",
+        "where": {
+          "name": "雷丘",
+          "ability": "进化冲击"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "banned-oricorio",
+        "kind": "ban",
+        "where": {
+          "name": "花舞鸟",
+          "attack": "奇异之舞"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "banned-marshadow",
+        "kind": "ban",
+        "where": {
+          "name": "玛夏多",
+          "ability": "破罐破摔"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "banned-sudowoodo",
+        "kind": "ban",
+        "where": {
+          "name": "树才怪",
+          "ability": "拦路"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "banned-acerola",
+        "kind": "ban",
+        "where": {
+          "name": "阿塞萝拉"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "banned-guzma",
+        "kind": "ban",
+        "where": {
+          "name": "古兹马"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "banned-plumeria",
+        "kind": "ban",
+        "where": {
+          "name": "布尔美丽"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "banned-max-potion",
+        "kind": "ban",
+        "where": {
+          "name": "全满药"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "banned-ultra-ball",
+        "kind": "ban",
+        "where": {
+          "name": "高级球"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "banned-enhanced-hammer",
+        "kind": "ban",
+        "where": {
+          "name": "改造之锤"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "banned-counter-catcher",
+        "kind": "ban",
+        "where": {
+          "name": "反击捕捉器"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "banned-double-colorless",
+        "kind": "ban",
+        "where": {
+          "name": "双重无色能量"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/product/16260.html",
+          "revision": "2023-05-08",
+          "locator": "五月十九日起标准赛制禁用的十二类卡牌；按卡名与特性或招式分别判定。"
+        }
+      },
+      {
+        "id": "unreleased-cs4dac",
+        "kind": "ban",
+        "where": {
+          "product": "CS4DaC"
+        },
+        "evidence": {
+          "uri": "https://www.pokemon.cn/tcg/other/17160.html",
+          "revision": "2024-04-19",
+          "locator": "标准赛制 2024-05-16 之前；CS4DaC 2024-05-17 前未正式发售"
+        }
+      }
+    ],
+    "practiceReprints": []
   }
 ]

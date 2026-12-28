@@ -96,7 +96,10 @@ export function banAssessment(
       "unknown",
       unknownBans.length ? "possible_ban" : "ban_list_partial",
       unknownBans.map((m) => m.rule),
-      unknownBans.flatMap((m) => m.missing),
+      [
+        ...unknownBans.flatMap((m) => m.missing),
+        ...(policy.banCoverage === "partial" ? ["banCoverage"] : []),
+      ],
     );
   return undefined;
 }
@@ -122,7 +125,7 @@ export function physical(policy: Policy, p: PrintFacts, on: string): Finding {
       );
     return policy.allowCoverage === "closed"
       ? finding("illegal", "outside_closed_pool")
-      : finding("unknown", "allow_list_partial");
+      : finding("unknown", "allow_list_partial", [], ["allowCoverage"]);
   }
   if (!p.release || on < p.release.date)
     return finding(
