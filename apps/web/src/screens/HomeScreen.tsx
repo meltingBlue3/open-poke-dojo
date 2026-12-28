@@ -24,7 +24,7 @@ export function HomeScreen() {
   const setRoute = useDojoStore((s) => s.setRoute);
   const openLobbyWithMode = useDojoStore((s) => s.openLobbyWithMode);
   const updateProfile = useDojoStore((s) => s.updateProfile);
-  const createDeck = useDojoStore((s) => s.createDeck);
+  const startNewDeckDraft = useDojoStore((s) => s.startNewDeckDraft);
   const setZoomCard = useDojoStore((s) => s.setZoomCard);
   const setEditingDeckId = useDojoStore((s) => s.setEditingDeckId);
   const challengeFriend = useDojoStore((s) => s.challengeFriend);
@@ -151,10 +151,7 @@ export function HomeScreen() {
               type="button"
               className="btn btn-y"
               data-testid="home-create-deck-btn"
-              onClick={() => {
-                createDeck("新建卡组", catalog.formats[0]!, []);
-                setRoute("builder");
-              }}
+              onClick={() => startNewDeckDraft()}
             >
               <UiIcon name="plus" size={15} />
               新建卡组

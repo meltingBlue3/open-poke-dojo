@@ -11,8 +11,8 @@ import { useDojoStore } from "../services/dojoStore";
 import { useBrowseSearch, useCatalogBrowse } from "../services/catalogBrowse";
 import type { PublicCatalogBrowseRow } from "@open-poke-dojo/protocol/client";
 import { useIsMobile } from "../hooks/useViewport";
-import { DeckCenterSubNav } from "./DecksScreen";
-import { catalog as activeCatalog } from "../services/catalog";
+import { DeckCenterSubNav } from "../components/decks/DeckCenterSubNav";
+import { defaultPublicFormat, POKEMON_ATTR_CODES } from "../utils/deckBuilderUtils";
 import { formatLabel } from "../utils/deckHelpers";
 
 interface GalleryFilterState {
@@ -21,20 +21,18 @@ interface GalleryFilterState {
   attributes: number[];
 }
 
-const DEFAULT_FILTER: GalleryFilterState = {
-  format: activeCatalog.formats[0]!,
+const defaultGalleryFilter = (): GalleryFilterState => ({
+  format: defaultPublicFormat(),
   category: "all",
   attributes: [],
-};
-
-const POKEMON_ATTR_CODES = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11] as const;
+});
 
 export function GalleryScreen() {
   const isMobile = useIsMobile();
   const dragSensitivity = useDojoStore((s) => s.account.settings.dragSensitivity);
-
+  const defaultFilter = defaultGalleryFilter();
   const [search, setSearch] = useState("");
-  const [applied, setApplied] = useState<GalleryFilterState>(DEFAULT_FILTER);
+  const [applied, setApplied] = useState<GalleryFilterState>(defaultFilter);
   const [availability, setAvailability] = useState<"all" | "playable" | "catalog_only">("all");
   const [selection, setSelection] = useState<{
     row: PublicCatalogBrowseRow;
@@ -43,7 +41,7 @@ export function GalleryScreen() {
   const dismissSelection = useCallback(() => setSelection(null), []);
   const { q, settled } = useBrowseSearch(search);
   const appliedQuery = useCatalogBrowse({ ...applied, q, availability }, settled);
-  const [draft, setDraft] = useState<GalleryFilterState>(DEFAULT_FILTER);
+  const [draft, setDraft] = useState<GalleryFilterState>(defaultFilter);
   const [filterOpen, setFilterOpen] = useState(false);
   const filterBtnRef = useRef<HTMLButtonElement>(null);
   const filterPopoverId = useId();
@@ -100,7 +98,7 @@ export function GalleryScreen() {
   const draftPreviewCount = sameDraft ? appliedQuery.page?.total : draftQuery.page?.total;
   const preview = sameDraft ? appliedQuery : draftQuery;
   const activeConditionCount =
-    (applied.format !== DEFAULT_FILTER.format ? 1 : 0) +
+    (applied.format !== defaultFilter.format ? 1 : 0) +
     (applied.category !== "all" ? 1 : 0) +
     applied.attributes.length;
 
@@ -210,7 +208,7 @@ export function GalleryScreen() {
         <button
           type="button"
           data-testid="filter-reset-btn"
-          onClick={() => setDraft(DEFAULT_FILTER)}
+          onClick={() => setDraft(defaultFilter)}
           style={{
             border: "1px solid var(--line)",
             borderRadius: 11,
@@ -251,28 +249,9 @@ export function GalleryScreen() {
   );
 
   return (
-    <div
-      style={{
-        padding: 0,
-        width: "100%",
-        margin: "0 auto",
-      }}
-    >
-      <header
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: 12,
-          marginBottom: 16,
-        }}
-      >
-        <div>
-          <div style={{ marginTop: 0 }}>
-            <DeckCenterSubNav active="gallery" />
-          </div>
-        </div>
+    <div className="decks-page">
+      <header className="decks-header">
+        <DeckCenterSubNav active="gallery" />
       </header>
 
       {/* Search + Unified Filter Trigger */}
@@ -401,10 +380,10 @@ export function GalleryScreen() {
             marginBottom: 14,
           }}
         >
-          {applied.format !== DEFAULT_FILTER.format && (
+          {applied.format !== defaultFilter.format && (
             <button
               type="button"
-              onClick={() => setApplied((prev) => ({ ...prev, format: DEFAULT_FILTER.format }))}
+              onClick={() => setApplied((prev) => ({ ...prev, format: defaultFilter.format }))}
               style={{
                 border: "1px solid var(--line)",
                 borderRadius: 999,
@@ -478,7 +457,7 @@ export function GalleryScreen() {
           <button
             type="button"
             data-testid="filter-clear-all-btn"
-            onClick={() => setApplied(DEFAULT_FILTER)}
+            onClick={() => setApplied(defaultFilter)}
             style={{
               border: "none",
               background: "none",

@@ -4,7 +4,7 @@ import type { ResolvedProfile } from "@open-poke-dojo/cards";
 import { encodeDeckShare, type CatalogPrintSummary } from "@open-poke-dojo/protocol";
 import { createDojoServer } from "../src/app.js";
 import { createBrowseCatalog, parseBrowseIndex } from "../src/catalog/browse.js";
-import { packageProvider } from "../src/content.js";
+import { packageProvider, verificationProvider } from "../src/content.js";
 import { api } from "./helpers.js";
 import { sample } from "./sample.js";
 
@@ -269,4 +269,58 @@ test("bad or stale wire requests fail closed even with wildcard validators", asy
   } finally {
     await server.close();
   }
+});
+
+test("optional playable facets filter by trainer subtype, pokemon stage, ruleTag, energyKind, and dedupe", async () => {
+  const provider = await verificationProvider();
+  const browse = createBrowseCatalog(provider);
+  const profile = provider.profiles.standard!;
+
+  const supporters = browse.page("standard", {
+    availability: "playable",
+    category: "trainer",
+    subtype: "supporter",
+  });
+  expect(supporters.total).toBeGreaterThan(0);
+  expect(
+    supporters.rows.every((r) => {
+      const def = profile.content.definitions[profile.content.prints[r.printId]!.gameplayId]!;
+      return def.category === "trainer" && def.subtype === "supporter";
+    }),
+  ).toBe(true);
+
+  const basics = browse.page("standard", {
+    availability: "playable",
+    category: "pokemon",
+    stage: "basic",
+  });
+  expect(basics.total).toBeGreaterThan(0);
+  expect(
+    basics.rows.every((r) => {
+      const def = profile.content.definitions[profile.content.prints[r.printId]!.gameplayId]!;
+      const mon = def.category === "pokemon" ? def : def.asPokemon;
+      return Boolean(mon) && (mon!.stage ?? "basic") === "basic";
+    }),
+  ).toBe(true);
+
+  const basicEnergies = browse.page("standard", {
+    availability: "playable",
+    category: "energy",
+    energyKind: "basic",
+  });
+  expect(basicEnergies.total).toBeGreaterThan(0);
+  expect(
+    basicEnergies.rows.every((r) => {
+      const def = profile.content.definitions[profile.content.prints[r.printId]!.gameplayId]!;
+      return def.category === "energy" && Boolean(def.basic);
+    }),
+  ).toBe(true);
+
+  const deduped = browse.page("standard", {
+    availability: "playable",
+    dedupe: "name",
+    limit: "64",
+  });
+  const names = deduped.rows.map((r) => r.name.normalize("NFKC").trim().toLowerCase());
+  expect(new Set(names).size).toBe(names.length);
 });

@@ -28,21 +28,9 @@ export function TestHandPrizes({
         <span style={{ fontSize: 13, fontWeight: 800 }}>6 张奖赏卡位</span>
         <button
           type="button"
+          className={revealPrizes ? "btn btn-navy btn-sm" : "btn btn-ghost btn-sm"}
           data-testid="test-hand-prize-toggle-btn"
           onClick={() => setRevealPrizes((v) => !v)}
-          style={{
-            border: "1px solid var(--line)",
-            borderRadius: 9,
-            padding: "6px 12px",
-            backgroundColor: revealPrizes ? "var(--navy)" : "var(--surface2)",
-            color: revealPrizes ? "#ffffff" : "var(--navy)",
-            fontSize: 12,
-            fontWeight: 800,
-            cursor: "pointer",
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 5,
-          }}
         >
           <UiIcon name={revealPrizes ? "eye-off" : "eye"} size={14} />
           {revealPrizes ? "隐藏奖赏卡" : "透视 6 张奖赏卡"}

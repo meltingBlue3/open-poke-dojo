@@ -16,6 +16,7 @@ export class StoreRuntime {
   deckSyncQueue: Promise<unknown> = Promise.resolve();
   remoteHandlersRegistered = false;
   deckGeneration = 0;
+  pendingDeckSyncs = 0;
   reading = 0;
   starting = false;
   constructor(
@@ -34,6 +35,7 @@ export class StoreRuntime {
     this.expectedMatchIds.clear();
     this.lastObserverVersion.clear();
     this.pendingChallengeTarget = null;
+    this.pendingDeckSyncs = 0;
   }
   acceptObserverVersion(
     envelope: Pick<BattleViewEnvelope, "matchId" | "observerRole" | "observerVersion">,
@@ -93,20 +95,33 @@ export class StoreRuntime {
     const gen = this.sessionGeneration;
     const token = this.get().authToken;
     const generation = this.deckGeneration;
+    this.pendingDeckSyncs += 1;
+    this.set({ deckSyncStatus: "saving", deckSyncError: null });
     this.deckSyncQueue = this.deckSyncQueue
       .then(async () => {
         if (!this.isSessionCurrent(gen, token) || generation !== this.deckGeneration) return;
         await fn();
+        if (!this.isSessionCurrent(gen, token) || generation !== this.deckGeneration) return;
+        this.pendingDeckSyncs = Math.max(0, this.pendingDeckSyncs - 1);
+        if (this.pendingDeckSyncs === 0) {
+          this.set({ deckSyncStatus: "saved", deckSyncError: null });
+        }
       })
       .catch(async (error) => {
         if (!this.isSessionCurrent(gen, token)) return;
         // A stale patch must not be replayed against the winning revision.
         this.deckGeneration++;
+        this.pendingDeckSyncs = 0;
+        const message =
+          error instanceof ApiError && error.status === 409
+            ? "卡组已在其他页面修改，正在重新加载。"
+            : error instanceof ApiError && error.status === 400
+              ? "卡组内容未通过校验，已恢复最新已保存版本。"
+              : "卡组保存失败，请检查网络。";
         this.set({
-          toastMessage:
-            error instanceof ApiError && error.status === 409
-              ? "卡组已在其他页面修改，正在重新加载。"
-              : "卡组保存失败，请检查网络。",
+          toastMessage: message,
+          deckSyncStatus: "error",
+          deckSyncError: message,
         });
         await this.get().refreshDecks();
       });

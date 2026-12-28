@@ -39,6 +39,13 @@ export type AppRoute =
 
 export type ResultViewerRole = "A" | "B" | "spectator";
 
+export type DeckSyncStatus = "idle" | "saving" | "saved" | "error";
+
+export interface UnsavedDeckDraft {
+  name: string;
+  format: Format;
+}
+
 export interface UserDeck {
   revision: number;
   id: string;
@@ -210,6 +217,9 @@ export interface DojoStoreState {
   decks: UserDeck[];
   deckRevision: number;
   editingDeckId: string;
+  unsavedDeckDraft: UnsavedDeckDraft | null;
+  deckSyncStatus: DeckSyncStatus;
+  deckSyncError: string | null;
   friends: FriendItem[];
   friendRequests: FriendRequestItem[];
   incomingInvite: IncomingDuelInvite | null;
@@ -271,6 +281,9 @@ export interface DojoStoreState {
 
   // Decks
   setEditingDeckId: (deckId: string) => void;
+  startNewDeckDraft: (format?: Format) => void;
+  updateNewDeckDraft: (patch: Partial<UnsavedDeckDraft>) => void;
+  clearNewDeckDraft: () => void;
   createDeck: (name: string, format: Format, cards?: DeckCardEntry[]) => UserDeck;
   updateDeck: (
     deckId: string,

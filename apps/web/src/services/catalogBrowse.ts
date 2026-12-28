@@ -8,12 +8,21 @@ import type {
 import { getApiBaseUrl } from "./apiClient";
 import { catalog, CatalogChanged } from "./catalog";
 
+export type TrainerSubtypeFilter = "item" | "supporter" | "pokemon_tool" | "stadium";
+export type PokemonStageFilter = "basic" | "stage1" | "stage2" | "vstar" | "vmax" | "vunion";
+export type EnergyKindFilter = "basic" | "special";
+
 export interface BrowseFilter {
   format: string;
   q: string;
   category: "all" | PublicCatalogBrowseRow["category"];
   attributes: readonly number[];
   availability: "all" | PublicCatalogBrowseRow["availability"];
+  subtype?: TrainerSubtypeFilter | undefined;
+  stage?: PokemonStageFilter | undefined;
+  ruleTag?: string | undefined;
+  energyKind?: EnergyKindFilter | undefined;
+  dedupe?: "name" | undefined;
 }
 export const PAGE_SIZE = 48;
 const PREVIEW_SIZE = 1;
@@ -27,6 +36,11 @@ export function browseParams(filter: BrowseFilter, limit: number) {
   if (filter.q.trim()) params.set("q", filter.q.trim());
   const attributes = [...new Set(filter.attributes)].sort((a, b) => a - b);
   if (attributes.length) params.set("attributes", attributes.join(","));
+  if (filter.subtype) params.set("subtype", filter.subtype);
+  if (filter.stage) params.set("stage", filter.stage);
+  if (filter.ruleTag) params.set("ruleTag", filter.ruleTag);
+  if (filter.energyKind) params.set("energyKind", filter.energyKind);
+  if (filter.dedupe) params.set("dedupe", filter.dedupe);
   return params;
 }
 

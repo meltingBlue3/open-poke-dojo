@@ -17,6 +17,11 @@
   --mint: #2ecc9a;
   --mint-d: #139e71;
 
+  /* Deck Category Composition Tokens (unified site-wide) */
+  --cat-pokemon: #2f80ed;
+  --cat-trainer: #f5b800;
+  --cat-energy: #ff5a5f;
+
   /* PTCG Attribute Tokens */
   --grass: #4b9b42;
   --fire: #e04f33;

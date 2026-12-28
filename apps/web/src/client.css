@@ -2439,10 +2439,12 @@
 .deck-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
 }
 .deck-actions .btn:nth-child(-n + 2) {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
 }
 .deck-actions .btn {
   padding: 6px 8px;
@@ -2450,25 +2452,12 @@
 .dk-tile {
   position: relative;
 }
-.dk-tile > .pill {
-  position: absolute;
-  top: 22px;
-  right: 22px;
-  z-index: 4;
-}
-.dk-tile > .pill-ok {
-  right: auto;
-  left: 22px;
-}
 .screen .deck-actions {
-  gap: 4px;
+  gap: 6px;
 }
 .screen .deck-actions .btn {
-  font-size: 11px;
-  padding: 6px;
-}
-.screen .dk-tile > .pill {
-  top: 18px;
+  font-size: 12px;
+  padding: 7px 8px;
 }
 @media (min-width: 768px) and (max-width: 1080px) {
   .decks-grid {

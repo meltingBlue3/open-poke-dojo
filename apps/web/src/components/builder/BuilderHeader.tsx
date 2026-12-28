@@ -1,92 +1,260 @@
+import { useEffect, useRef, useState } from "react";
 import type { Format } from "@open-poke-dojo/cards/client";
-import { catalog as activeCatalog, ensurePrintFaces } from "../../services/catalog";
-import { useDojoStore } from "../../services/dojoStore";
-import { formatLabel } from "../../utils/deckHelpers";
-import { DeckCenterSubNav } from "../../screens/DecksScreen";
+import { UiIcon } from "@open-poke-dojo/ui";
+import { MAX_DECK_NAME_LENGTH } from "../../utils/deckBuilderUtils";
+import { FormatPicker } from "../FormatPicker";
+import { BuilderDeckSwitcher } from "./BuilderDeckSwitcher";
+import { BuilderMoreMenu } from "./BuilderMoreMenu";
 import type { BuilderModel } from "./useDeckBuilderState";
+
+function BuilderSyncBadge({ model }: { model: BuilderModel }) {
+  const { isUnsavedDraft, deckSyncStatus, deckSyncError, refreshDecks } = model;
+  if (isUnsavedDraft) {
+    return (
+      <span className="pill builder-sync-pill is-draft" data-testid="builder-sync-status">
+        未保存草稿
+      </span>
+    );
+  }
+  if (deckSyncStatus === "saving") {
+    return (
+      <span
+        className="pill pill-blue builder-sync-pill"
+        role="status"
+        data-testid="builder-sync-status"
+      >
+        保存中…
+      </span>
+    );
+  }
+  if (deckSyncStatus === "error") {
+    return (
+      <button
+        type="button"
+        className="pill pill-err builder-sync-pill builder-sync-retry"
+        data-testid="builder-sync-status"
+        title={deckSyncError ?? "点击重新同步"}
+        onClick={() => void refreshDecks()}
+      >
+        <UiIcon name="alert-circle" size={12} />
+        同步失败 · 重试
+      </button>
+    );
+  }
+  return (
+    <span className="pill pill-ok builder-sync-pill" data-testid="builder-sync-status">
+      <UiIcon name="check" size={12} />
+      已同步
+    </span>
+  );
+}
+
+function BuilderNameField({ model }: { model: BuilderModel }) {
+  const { deck, commitDeckName } = model;
+  const [draftName, setDraftName] = useState(deck.name);
+  const [nameError, setNameError] = useState(false);
+  const composingRef = useRef(false);
+  const timerRef = useRef<number | null>(null);
+  const commitRef = useRef(commitDeckName);
+  commitRef.current = commitDeckName;
+
+  useEffect(() => {
+    setDraftName(deck.name);
+    setNameError(false);
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, [deck.id, deck.name]);
+
+  useEffect(
+    () => () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    },
+    [],
+  );
+
+  const scheduleSave = (value: string) => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    const trimmed = value.trim();
+    if (!trimmed) {
+      setNameError(true);
+      return;
+    }
+    setNameError(false);
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
+      commitRef.current(value);
+    }, 550);
+  };
+
+  const commitNow = (value: string) => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    if (!commitRef.current(value)) {
+      setDraftName(deck.name);
+      setNameError(false);
+    } else {
+      setNameError(false);
+    }
+  };
+
+  return (
+    <div className="builder-name-field">
+      <input
+        type="text"
+        className={`field-control field-control-strong builder-name-input${nameError ? " is-invalid" : ""}`}
+        data-testid="builder-deck-name-input"
+        aria-label="卡组名称"
+        aria-invalid={nameError}
+        placeholder="输入卡组名称"
+        maxLength={MAX_DECK_NAME_LENGTH}
+        value={draftName}
+        onCompositionStart={() => {
+          composingRef.current = true;
+        }}
+        onCompositionEnd={(e) => {
+          composingRef.current = false;
+          const next = e.currentTarget.value;
+          setDraftName(next);
+          scheduleSave(next);
+        }}
+        onChange={(e) => {
+          const next = e.target.value;
+          setDraftName(next);
+          if (!composingRef.current) scheduleSave(next);
+        }}
+        onBlur={(e) => commitNow(e.currentTarget.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !composingRef.current) {
+            commitNow(e.currentTarget.value);
+            e.currentTarget.blur();
+          } else if (e.key === "Escape") {
+            setDraftName(deck.name);
+            setNameError(false);
+            e.currentTarget.blur();
+          }
+        }}
+      />
+      {nameError && (
+        <span className="builder-name-hint" role="alert">
+          名称不能为空（最多 64 字）
+        </span>
+      )}
+    </div>
+  );
+}
 
 export function BuilderHeader({ model }: { model: BuilderModel }) {
   const {
-    ids,
-    isMobile,
-    updateDeck,
-    showToast,
+    account,
     deck,
+    isUnsavedDraft,
+    legality,
     switchingFormat,
-    setSwitchingFormat,
-    setTestHandOpen,
-    setTestSession,
+    switchFormat,
+    setRoute,
+    clearNewDeckDraft,
+    updateProfile,
+    openLobbyWithMode,
+    showToast,
+    setExportOpen,
   } = model;
+
+  const isActive = !isUnsavedDraft && deck.id === account.defaultDeckId;
+
+  const handleBack = () => {
+    if (isUnsavedDraft) clearNewDeckDraft();
+    setRoute("decks");
+  };
+
+  const handleGoBattle = () => {
+    if (isUnsavedDraft || !legality.legal) return;
+    if (!isActive) updateProfile({ defaultDeckId: deck.id });
+    openLobbyWithMode("online_matchmaking");
+  };
+
   return (
-    <header
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        flexWrap: "wrap",
-        gap: 10,
-        marginBottom: 16,
-      }}
-    >
-      <div>
-        <div style={{ marginTop: 0 }}>
-          <DeckCenterSubNav active="builder" />
-        </div>
+    <header className="builder-header" data-testid="builder-header">
+      <div className="builder-header-left">
+        <button
+          type="button"
+          className="btn btn-line btn-sm builder-back-btn"
+          data-testid="builder-back-btn"
+          aria-label="返回我的卡组"
+          onClick={handleBack}
+        >
+          <UiIcon name="arrow-left" size={15} />
+          <span>我的卡组</span>
+        </button>
+        <BuilderDeckSwitcher model={model} />
+        <BuilderNameField model={model} />
       </div>
-      <input
-        type="text"
-        className="field-control field-control-strong"
-        value={deck.name}
-        onChange={(e) => updateDeck(deck.id, { name: e.target.value })}
-        style={{
-          width: isMobile ? "100%" : 220,
-          flex: "1 1 140px",
-          padding: "7px 10px",
-        }}
-      />
-      <select
-        className="field-control field-control-compact"
-        value={deck.format}
-        disabled={switchingFormat}
-        onChange={async (e) => {
-          const next = e.target.value as Format;
-          setSwitchingFormat(true);
-          try {
-            const nextCards = await ensurePrintFaces(next, ids);
-            // Edits may have completed while the requested profile was loading.
-            const latest = useDojoStore.getState().decks.find((item) => item.id === deck.id);
-            if (!latest || latest.format !== deck.format) return;
-            if (latest.cards.some((entry) => !ids.includes(entry.printId))) {
-              showToast("卡组已变更，请重新选择赛制。");
-              return;
-            }
-            if (latest.cards.some((entry) => !nextCards[entry.printId])) {
-              showToast("这套卡组包含目标赛制不可用卡牌，请先移除再切换赛制。");
-              return;
-            }
-            setTestHandOpen(false);
-            setTestSession(null);
-            updateDeck(latest.id, { format: next });
-          } catch {
-            showToast("目标赛制目录加载失败，请重试。");
-          } finally {
-            setSwitchingFormat(false);
-          }
-        }}
-        style={{ fontWeight: 700 }}
-      >
-        {!activeCatalog.formats.includes(deck.format) && (
-          <option disabled value={deck.format}>
-            {formatLabel(deck.format)}（已不可用）
-          </option>
+
+      <div className="builder-header-right">
+        <div className="builder-format-wrap">
+          <FormatPicker
+            prefix="builder-format"
+            value={deck.format}
+            disabled={switchingFormat}
+            compact
+            showCaption={false}
+            ariaLabel="卡组赛制"
+            onChange={(next) => void switchFormat(next as Format)}
+          />
+          {switchingFormat && (
+            <span className="builder-format-loading" role="status">
+              切换中…
+            </span>
+          )}
+        </div>
+
+        <BuilderSyncBadge model={model} />
+
+        {!isUnsavedDraft && (
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm builder-active-btn"
+            data-testid="builder-set-active-btn"
+            disabled={isActive}
+            onClick={() => {
+              updateProfile({ defaultDeckId: deck.id });
+              showToast(`已将「${deck.name}」设为主力卡组`);
+            }}
+          >
+            {isActive ? "已出战" : "设为出战"}
+          </button>
         )}
-        {activeCatalog.formats.map((format) => (
-          <option key={format} value={format}>
-            {formatLabel(format)}
-          </option>
-        ))}
-      </select>
-      {switchingFormat && <span role="status">正在加载目标赛制…</span>}
+
+        {!isUnsavedDraft && legality.legal && (
+          <button
+            type="button"
+            className="btn btn-y btn-sm builder-battle-btn"
+            data-testid="builder-goto-play-btn"
+            onClick={handleGoBattle}
+          >
+            <UiIcon name="swords" size={14} />
+            去对战
+          </button>
+        )}
+
+        {!isUnsavedDraft && deck.cards.length > 0 && (
+          <button
+            type="button"
+            className="btn btn-line btn-sm builder-export-btn"
+            data-testid="builder-export-btn"
+            title="导出代码或文本卡表"
+            onClick={() => setExportOpen(true)}
+          >
+            <UiIcon name="export" size={14} />
+            <span>导出</span>
+          </button>
+        )}
+
+        <BuilderMoreMenu model={model} />
+      </div>
     </header>
   );
 }

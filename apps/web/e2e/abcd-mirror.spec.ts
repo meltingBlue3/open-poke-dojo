@@ -29,15 +29,19 @@ async function importList(page: Page, id: string, name: string, presetFile: stri
   await page.getByTestId("import-deck-open-btn").click();
   const dialog = page.getByTestId("import-deck-modal");
   await dialog.getByPlaceholder("卡组名称").fill(name);
-  const select = dialog.getByRole("combobox");
-  await expect(select.locator(`option[value="${era}"]`)).toHaveCount(1);
+  const picker = dialog.getByTestId("import-format-picker");
+  await picker.click();
+  await expect(page.getByTestId(`import-format-${era}`)).toBeVisible();
+  await page.keyboard.press("Escape");
   await dialog.getByLabel("卡组代码或卡表").fill(list);
   const confirm = dialog.getByRole("button", { name: "确认导入" });
   for (const format of ["standard", "era-csv3c", "era-lugia-mew", "era-tag-team-cde"]) {
-    await select.selectOption(format);
+    await picker.click();
+    await page.getByTestId(`import-format-${format}`).click();
     await expect(confirm).toBeDisabled();
   }
-  await select.selectOption(era);
+  await picker.click();
+  await page.getByTestId(`import-format-${era}`).click();
   await expect(dialog).toContainText("60 张");
   const saved = page.waitForResponse(
     (r) =>
@@ -52,7 +56,7 @@ async function importList(page: Page, id: string, name: string, presetFile: stri
     60,
   );
   await expect(page.getByTestId("builder-legality-status")).toContainText("60/60");
-  await page.getByTestId("deck-subnav-decks").click();
+  await page.getByTestId("builder-back-btn").click();
   return page.getByTestId("lobby-deck-" + result.id);
 }
 

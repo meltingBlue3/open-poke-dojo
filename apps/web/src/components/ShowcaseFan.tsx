@@ -2,11 +2,28 @@ import type { CardCatalogEntry } from "@open-poke-dojo/cards";
 import { getAttributeMeta, resolveCardArtUrl } from "@open-poke-dojo/ui";
 import { DeckFanCover } from "./DeckFanCover";
 import { useState } from "react";
+
+const SUPPORTED_THEMES = new Set([
+  "grass",
+  "fire",
+  "water",
+  "lightning",
+  "psychic",
+  "fighting",
+  "darkness",
+  "metal",
+  "fairy",
+  "dragon",
+  "colorless",
+]);
+
 export function deckTheme(cards: CardCatalogEntry[]) {
   const key = getAttributeMeta(cards[0]?.attribute).key;
-  return ["fire", "lightning", "psychic", "darkness", "dragon"].includes(key) ? key : "water";
+  return SUPPORTED_THEMES.has(key) ? key : "water";
 }
+
 const slots = { ds: ["c1", "c2", "c3"], st: ["sub1", "main", "sub2"], dk: ["p1", "p2", "p3"] };
+
 export function ShowcaseFan({
   cards,
   variant,
@@ -19,10 +36,13 @@ export function ShowcaseFan({
   const [failed, setFailed] = useState("");
   const ordered = [cards[1]!, cards[0]!, cards[2]!];
   const urls = ordered.map((c) => resolveCardArtUrl(c.printId, undefined, variant !== "ds"));
-  if (urls.some((url) => !url || url === failed))
-    return <DeckFanCover cards={cards} {...(onZoom ? { onCardClick: onZoom } : {})} />;
+  const theme = deckTheme(cards);
+  if (urls.some((url) => !url || url === failed)) {
+    const cover = <DeckFanCover cards={cards} {...(onZoom ? { onCardClick: onZoom } : {})} />;
+    return variant === "dk" ? <div className={`dk-top ${theme}`}>{cover}</div> : cover;
+  }
   return (
-    <div className={variant === "dk" ? `dk-top ${deckTheme(cards)}` : variant + "-fan"}>
+    <div className={variant === "dk" ? `dk-top ${theme}` : variant + "-fan"}>
       {ordered.map((c, i) => (
         <img
           key={i}

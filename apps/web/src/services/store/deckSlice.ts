@@ -1,5 +1,10 @@
 import { type DeckCardEntry, type Format } from "@open-poke-dojo/cards/client";
 import { apiClient } from "../apiClient";
+import {
+  buildDuplicateDeckName,
+  defaultPublicFormat,
+  sanitizeDeckName,
+} from "../../utils/deckBuilderUtils";
 import { type UserDeck, type DojoStoreState, type StoreContext } from "./types";
 import { normalizeServerDeckId, mapServerDeck, computeDeckAccent } from "./profileMappers";
 
@@ -11,22 +16,20 @@ function createRefreshDecks({ set, get, runtime }: StoreContext): DojoStoreState
     try {
       const remoteDecks = await apiClient.listDecks();
       if (!runtime.isSessionCurrent(gen, authToken)) return;
-      {
-        const mapped = remoteDecks.map(mapServerDeck);
-        set((state) => ({
-          decks: mapped,
-          deckRevision: state.deckRevision + 1,
-          editingDeckId: mapped.some((d) => d.id === state.editingDeckId)
-            ? state.editingDeckId
+      const mapped = remoteDecks.map(mapServerDeck);
+      set((state) => ({
+        decks: mapped,
+        deckRevision: state.deckRevision + 1,
+        editingDeckId: mapped.some((d) => d.id === state.editingDeckId)
+          ? state.editingDeckId
+          : (mapped[0]?.id ?? ""),
+        account: {
+          ...state.account,
+          defaultDeckId: mapped.some((d) => d.id === state.account.defaultDeckId)
+            ? state.account.defaultDeckId
             : (mapped[0]?.id ?? ""),
-          account: {
-            ...state.account,
-            defaultDeckId: mapped.some((d) => d.id === state.account.defaultDeckId)
-              ? state.account.defaultDeckId
-              : (mapped[0]?.id ?? ""),
-          },
-        }));
-      }
+        },
+      }));
     } catch {
       // ignore transient sync failure
     }
@@ -34,7 +37,43 @@ function createRefreshDecks({ set, get, runtime }: StoreContext): DojoStoreState
 }
 
 function createSetEditingDeckId({ set }: StoreContext): DojoStoreState["setEditingDeckId"] {
-  return (editingDeckId) => set({ editingDeckId });
+  return (editingDeckId) =>
+    set((state) => ({
+      editingDeckId,
+      unsavedDeckDraft: editingDeckId ? null : state.unsavedDeckDraft,
+    }));
+}
+
+function createStartNewDeckDraft({ set }: StoreContext): DojoStoreState["startNewDeckDraft"] {
+  return (format) =>
+    set({
+      unsavedDeckDraft: {
+        name: "新建卡组",
+        format: format ?? defaultPublicFormat(),
+      },
+      editingDeckId: "",
+      deckSyncStatus: "idle",
+      deckSyncError: null,
+      route: "builder",
+      profileEntry: null,
+    });
+}
+
+function createUpdateNewDeckDraft({ set }: StoreContext): DojoStoreState["updateNewDeckDraft"] {
+  return (patch) =>
+    set((state) => {
+      if (!state.unsavedDeckDraft) return state;
+      return {
+        unsavedDeckDraft: {
+          ...state.unsavedDeckDraft,
+          ...patch,
+        },
+      };
+    });
+}
+
+function createClearNewDeckDraft({ set }: StoreContext): DojoStoreState["clearNewDeckDraft"] {
+  return () => set({ unsavedDeckDraft: null });
 }
 
 function createCreateDeck({ set, get, runtime }: StoreContext): DojoStoreState["createDeck"] {
@@ -43,7 +82,7 @@ function createCreateDeck({ set, get, runtime }: StoreContext): DojoStoreState["
     const deck: UserDeck = {
       id: tempId,
       revision: 1,
-      name: name.trim() || "新建卡组",
+      name: sanitizeDeckName(name, "新建卡组"),
       format,
       accentHex: cards.length ? computeDeckAccent(cards, format) : "#2F80ED",
       cards: cards.map((c) => ({ ...c })),
@@ -53,6 +92,7 @@ function createCreateDeck({ set, get, runtime }: StoreContext): DojoStoreState["
       decks: [deck, ...state.decks],
       deckRevision: state.deckRevision + 1,
       editingDeckId: deck.id,
+      unsavedDeckDraft: null,
       account: {
         ...state.account,
         defaultDeckId: state.account.defaultDeckId || deck.id,
@@ -102,23 +142,37 @@ function createUpdateDeck({ set, get, runtime }: StoreContext): DojoStoreState["
   return (deckId, patch) => {
     const previous = get().decks.find((d) => d.id === deckId);
     if (!previous) return;
+
+    const cleanPatch: Partial<Pick<UserDeck, "name" | "format" | "cards" | "accentHex">> = {
+      ...patch,
+    };
+    if (cleanPatch.name !== undefined) {
+      const normalized = cleanPatch.name.trim().slice(0, 64).trim();
+      if (!normalized) return;
+      cleanPatch.name = normalized;
+    }
+
+    const nameChanged = cleanPatch.name !== undefined && cleanPatch.name !== previous.name;
+    const formatChanged = cleanPatch.format !== undefined && cleanPatch.format !== previous.format;
+    const cardsChanged = cleanPatch.cards !== undefined;
+    const persisted = nameChanged || formatChanged || cardsChanged;
+    if (!persisted && cleanPatch.accentHex === undefined) return;
+
     const expectedRevision = previous.revision;
-    const persisted =
-      patch.name !== undefined || patch.format !== undefined || patch.cards !== undefined;
     set((state) => ({
       deckRevision: state.deckRevision + 1,
       decks: state.decks.map((d) => {
         if (d.id !== deckId) return d;
-        const nextCards = patch.cards ? patch.cards.map((c) => ({ ...c })) : d.cards;
+        const nextCards = cleanPatch.cards ? cleanPatch.cards.map((c) => ({ ...c })) : d.cards;
         return {
           ...d,
-          ...patch,
+          ...cleanPatch,
           revision: persisted ? expectedRevision + 1 : expectedRevision,
           cards: nextCards,
           accentHex:
-            patch.accentHex ??
-            (patch.cards || patch.format
-              ? computeDeckAccent(nextCards, patch.format ?? d.format)
+            cleanPatch.accentHex ??
+            (cleanPatch.cards || cleanPatch.format
+              ? computeDeckAccent(nextCards, cleanPatch.format ?? d.format)
               : d.accentHex),
           updatedAt: "刚刚",
         };
@@ -126,13 +180,13 @@ function createUpdateDeck({ set, get, runtime }: StoreContext): DojoStoreState["
     }));
 
     const { serverOnline, authToken } = get();
-    if (serverOnline && authToken) {
+    if (serverOnline && authToken && persisted) {
       runtime.enqueueDeckSync(async () => {
         const targetId = runtime.resolveRemoteDeckId(deckId);
         const payload: Partial<{ name: string; format: Format; cards: DeckCardEntry[] }> = {};
-        if (patch.name !== undefined) payload.name = patch.name;
-        if (patch.format !== undefined) payload.format = patch.format;
-        if (patch.cards !== undefined) payload.cards = patch.cards;
+        if (nameChanged && cleanPatch.name !== undefined) payload.name = cleanPatch.name;
+        if (formatChanged && cleanPatch.format !== undefined) payload.format = cleanPatch.format;
+        if (cardsChanged && cleanPatch.cards !== undefined) payload.cards = cleanPatch.cards;
         if (Object.keys(payload).length > 0) {
           await apiClient.updateDeck(targetId, { ...payload, expectedRevision });
         }
@@ -145,32 +199,40 @@ function createDuplicateDeck({ get }: StoreContext): DojoStoreState["duplicateDe
   return (deckId) => {
     const src = get().decks.find((d) => d.id === deckId);
     if (!src) return null;
-    return get().createDeck(`${src.name} (副本)`, src.format, src.cards);
+    return get().createDeck(buildDuplicateDeckName(src.name), src.format, src.cards);
   };
 }
 
 function createDeleteDeck({ set, get, runtime }: StoreContext): DojoStoreState["deleteDeck"] {
   return (deckId) => {
-    set((state) => {
-      if (!state.decks.some((d) => d.id === deckId)) return state;
-      const next = state.decks.filter((d) => d.id !== deckId);
-      const fallbackId = next[0]?.id ?? "";
-      return {
-        decks: next,
-        deckRevision: state.deckRevision + 1,
-        editingDeckId: state.editingDeckId === deckId ? fallbackId : state.editingDeckId,
-        account: {
-          ...state.account,
-          defaultDeckId:
-            state.account.defaultDeckId === deckId ? fallbackId : state.account.defaultDeckId,
-        },
-      };
-    });
+    const before = get();
+    if (!before.decks.some((d) => d.id === deckId)) return;
+    const next = before.decks.filter((d) => d.id !== deckId);
+    const fallbackId = next[0]?.id ?? "";
+    const wasDefault = before.account.defaultDeckId === deckId;
+
+    set((state) => ({
+      decks: state.decks.filter((d) => d.id !== deckId),
+      deckRevision: state.deckRevision + 1,
+      editingDeckId: state.editingDeckId === deckId ? fallbackId : state.editingDeckId,
+      account: {
+        ...state.account,
+        defaultDeckId: wasDefault ? fallbackId : state.account.defaultDeckId,
+      },
+    }));
 
     const { serverOnline, authToken } = get();
     if (serverOnline && authToken) {
       runtime.enqueueDeckSync(async () => {
         await apiClient.deleteDeck(runtime.resolveRemoteDeckId(deckId));
+        if (wasDefault) {
+          const currentDefault = get().account.defaultDeckId;
+          runtime.enqueueProfileSync(() =>
+            apiClient.patchProfile({
+              defaultDeckId: currentDefault ? runtime.resolveRemoteDeckId(currentDefault) : null,
+            }),
+          );
+        }
       });
     }
   };
@@ -180,6 +242,9 @@ export function createDeckSlice(ctx: StoreContext) {
   return {
     refreshDecks: createRefreshDecks(ctx),
     setEditingDeckId: createSetEditingDeckId(ctx),
+    startNewDeckDraft: createStartNewDeckDraft(ctx),
+    updateNewDeckDraft: createUpdateNewDeckDraft(ctx),
+    clearNewDeckDraft: createClearNewDeckDraft(ctx),
     createDeck: createCreateDeck(ctx),
     updateDeck: createUpdateDeck(ctx),
     duplicateDeck: createDuplicateDeck(ctx),

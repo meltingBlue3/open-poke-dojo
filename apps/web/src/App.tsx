@@ -1,3 +1,4 @@
+import "./components/builder/deckWorkbench.css";
 import { CatalogRecovery } from "./components/CatalogRecovery";
 import { useEffect } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -37,12 +38,7 @@ function RouteView() {
   const activeDeck =
     decks.find((deck) => deck.id === (route === "builder" ? editingDeckId : defaultDeckId)) ??
     decks[0];
-  const required =
-    loggedIn && route === "decks"
-      ? decks
-      : loggedIn && (route === "home" || route === "builder") && activeDeck
-        ? [activeDeck]
-        : [];
+  const required = loggedIn && route === "home" && activeDeck ? [activeDeck] : [];
   const profiles = useDeckProfiles(required);
 
   if (!loggedIn && route !== "login") {

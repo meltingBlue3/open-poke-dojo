@@ -44,7 +44,12 @@ function createOpenProfile({ set }: StoreContext): DojoStoreState["openProfile"]
 }
 
 function createSetRoute({ set }: StoreContext): DojoStoreState["setRoute"] {
-  return (route) => set({ route, profileEntry: null });
+  return (route) =>
+    set((state) => ({
+      route,
+      profileEntry: null,
+      unsavedDeckDraft: route === "builder" ? state.unsavedDeckDraft : null,
+    }));
 }
 
 function createSetLobbyMode({ set }: StoreContext): DojoStoreState["setLobbyMode"] {

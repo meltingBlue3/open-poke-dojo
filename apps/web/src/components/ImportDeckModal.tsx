@@ -5,7 +5,12 @@ import { UiIcon } from "@open-poke-dojo/ui";
 import { catalog, CatalogChanged, catalogScope, ensurePrintFaces } from "../services/catalog";
 import { apiClient, ApiError } from "../services/apiClient";
 import { useDojoStore } from "../services/dojoStore";
-import { formatLabel } from "../utils/deckHelpers";
+import {
+  defaultPublicFormat,
+  MAX_DECK_NAME_LENGTH,
+  sanitizeDeckName,
+} from "../utils/deckBuilderUtils";
+import { FormatPicker } from "./FormatPicker";
 
 type ImportResolution = Awaited<ReturnType<typeof apiClient.importDeck>>;
 type Preview =
@@ -48,16 +53,17 @@ function importIssue(cause: unknown, isText: boolean): { issue: string; retryabl
 export interface ImportDeckModalProps {
   open: boolean;
   onClose: () => void;
+  initialFormat?: Format | undefined;
 }
 
-export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
+export function ImportDeckModal({ open, onClose, initialFormat }: ImportDeckModalProps) {
   const authToken = useDojoStore((s) => s.authToken);
   const createDeck = useDojoStore((s) => s.createDeck);
   const setRoute = useDojoStore((s) => s.setRoute);
   const showToast = useDojoStore((s) => s.showToast);
 
   const [name, setName] = useState("导入卡组");
-  const [format, setFormat] = useState<Format>(catalog.formats[0]!);
+  const [format, setFormat] = useState<Format>(() => initialFormat ?? defaultPublicFormat());
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -66,6 +72,13 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
   const submitController = useRef<AbortController | null>(null);
   const trimmedCode = code.trim();
   const textList = isDeckList(trimmedCode);
+
+  useEffect(() => {
+    if (open && initialFormat && catalog.formats.includes(initialFormat)) {
+      setFormat(initialFormat);
+    }
+  }, [open, initialFormat]);
+
   // Resolve only the pasted list. Results stay in this dialog, not in a
   // shared query cache. A late answer for a different input cannot be used.
   useEffect(() => {
@@ -142,7 +155,7 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
         setError("卡池版本已更新，请刷新页面后重新导入");
         return;
       }
-      createDeck(name.trim() || "导入卡组", format, result.cards);
+      createDeck(sanitizeDeckName(name, "导入卡组"), format, result.cards);
       setCode("");
       setName("导入卡组");
       onCloseRef.current();
@@ -164,76 +177,50 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
       aria-modal="true"
       aria-label="导入卡组"
       data-testid="import-deck-modal"
+      className="notice-shade deck-modal-shade"
       onClick={onClose}
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 80,
-        backgroundColor: "rgba(15,25,45,0.6)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 16,
-      }}
     >
       <div
+        className="card-box deck-modal-card"
         onClick={(e) => e.stopPropagation()}
-        style={{
-          width: "min(92vw, 460px)",
-          maxHeight: "90dvh",
-          overflowY: "auto",
-          backgroundColor: "var(--surface)",
-          borderRadius: 20,
-          padding: 20,
-          display: "flex",
-          flexDirection: "column",
-          gap: 12,
-        }}
+        style={{ width: "min(92vw, 460px)", maxHeight: "90dvh", overflowY: "auto" }}
       >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 8,
-          }}
-        >
-          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 900 }}>导入卡组</h3>
-          <button
-            type="button"
-            aria-label="关闭导入弹窗"
-            onClick={onClose}
-            style={{ border: "none", background: "none", cursor: "pointer", color: "var(--ink2)" }}
-          >
+        <div className="box-hd">
+          <h3 style={{ margin: 0 }}>导入卡组</h3>
+          <button type="button" className="ico-btn" aria-label="关闭导入弹窗" onClick={onClose}>
             <UiIcon name="close" size={18} />
           </button>
         </div>
         <input
           type="text"
           className="field-control"
+          aria-label="卡组名称"
+          maxLength={MAX_DECK_NAME_LENGTH}
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="卡组名称"
         />
-        <select
-          className="field-control"
+        <FormatPicker
+          prefix="import-format"
           value={format}
-          onChange={(e) => setFormat(e.target.value as Format)}
-        >
-          {catalog.formats.map((fmt) => (
-            <option key={fmt} value={fmt}>
-              {formatLabel(fmt)}
-            </option>
-          ))}
-        </select>
-        <div style={{ fontSize: 13 }} aria-live="polite">
-          {issue ||
-            hint ||
-            (textList
-              ? "正在核对卡表…"
-              : "支持 OPD2 代码或 tcg.mik.moe 卡表（数量 卡名 系列 编号）")}
+          onChange={(next) => setFormat(next as Format)}
+          ariaLabel="导入目标赛制"
+          zIndex="calc(var(--z-modal) + 1)"
+        />
+        <div className="import-status-row" aria-live="polite">
+          <span>
+            {issue ||
+              hint ||
+              (textList
+                ? "正在核对卡表…"
+                : "支持 OPD2 代码或 tcg.mik.moe 卡表（数量 卡名 系列 编号）")}
+          </span>
           {current && "issue" in current && current.retryable && (
-            <button type="button" onClick={() => setRetry((n) => n + 1)}>
+            <button
+              type="button"
+              className="btn btn-line btn-xs"
+              onClick={() => setRetry((n) => n + 1)}
+            >
               重试
             </button>
           )}
@@ -252,33 +239,16 @@ export function ImportDeckModal({ open, onClose }: ImportDeckModalProps) {
         {error && (
           <div style={{ color: "var(--coral-d)", fontSize: 12, fontWeight: 700 }}>{error}</div>
         )}
-        <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
-          <button
-            type="button"
-            onClick={onClose}
-            style={{
-              border: "1px solid var(--line)",
-              borderRadius: 10,
-              padding: "8px 14px",
-              backgroundColor: "var(--surface)",
-              cursor: "pointer",
-            }}
-          >
+        <div className="deck-modal-actions">
+          <button type="button" className="btn btn-line btn-sm" onClick={onClose}>
             取消
           </button>
           <button
             type="button"
+            className="btn btn-y btn-sm"
             disabled={!canSubmit}
             onClick={() => void handleImport()}
-            style={{
-              border: "none",
-              borderRadius: 10,
-              padding: "8px 16px",
-              backgroundColor: canSubmit ? "var(--yellow)" : "var(--line)",
-              color: canSubmit ? "var(--navy)" : "var(--ink3)",
-              fontWeight: 900,
-              cursor: submitting ? "wait" : canSubmit ? "pointer" : "not-allowed",
-            }}
+            style={submitting ? { cursor: "wait" } : undefined}
           >
             确认导入
           </button>
