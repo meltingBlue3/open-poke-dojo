@@ -1,0 +1,25 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1426",
+      "printId": 16366,
+      "setCode": "CSV7C",
+      "collectorNumber": "200/204",
+      "text": "双方所有处于【中毒】状态的宝可梦（除【恶】宝可梦外），因【中毒】而放置的伤害指示物数量各增加2个。|在自己的回合，可以将1张竞技场卡放于战斗场旁。如果有别的竞技场卡被放于场上的话，则将此卡放于弃牌区。无法将同名的竞技场卡放于场上。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1426",
+        "definitionId": "Y1426.v1",
+        "name": "危险密林",
+        "category": "trainer",
+        "subtype": "stadium",
+        "requires": "none",
+        "effect": [],
+        "script": "std.forested-poison"
+      }
+    }
+  ]
+}

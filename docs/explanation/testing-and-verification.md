@@ -324,3 +324,9 @@ flowchart TB
 ## M7.20a
 
 [K2 场景](../../packages/rules/test/m720a-inheritance.test.ts)从真实行动推进至对手招式致命的 K 窗口，验证共同/可重复宿主、有效撤退费用、工具/特性/能量压制、无目标、备战昏厥和非伤害昏厥。[场区移动](../../packages/rules/test/m720a-board.test.ts)验证整组移动、附着卡归属、单次洗牌、无伪取奖和跨选择冷恢复。[其余槽位及原始七列](../../packages/rules/test/m720a-slots.test.ts)用正式前身和印刷槽进行公开操作，依既有场景工具逐步核对 I01–I32、JSON 冷恢复、开局重演和四观察者投影。设置只读 `OPD_BATCH_SQLITE` 可复核 86 个原始记录；正式准入 47 个唯一印刷，详见[独立账本](../archive/milestones/std-zero-core-m720a.md)。
+
+## M7.20b
+
+[树果与双方场地](../../packages/rules/test/m720b-damage.test.ts)、[中毒检查](../../packages/rules/test/m720b-checkup.test.ts)、[换入额度及能量单位](../../packages/rules/test/m720b-entry.test.ts)、[回合末顺序](../../packages/rules/test/m720b-turn-end.test.ts)、[整组返库与私密检索](../../packages/rules/test/m720b-return.test.ts) 从公开对局入口执行真实卡槽。各等待点核对 I01–I32、JSON 冷恢复、重演与四观察者投影。隐私反例还比较只改变私有选择的两局；不能用“恢复前后都一样”证明不泄漏。
+
+[来源与反例](../../packages/rules/test/m720b-evidence.test.ts)独立读取冻结 SQLite 七列，验证实卡、进化链在正式 Standard 中，并证明实体槽锁不能替代按席位的上一自己回合具名招式记录。按[本批账本](../archive/milestones/std-primitives-m720b.md)复核同号镜面及准入边界。

@@ -111,5 +111,9 @@
   "wishlab-std-zero-core-m720a": {
     "uri": "urn:opd:wishlab-sqlite:std-zero-core-m720a",
     "revision": "ac12cea9f2432f71f7cc0935643c7e964b58bf86ae93eb2cac67ad6cd11707ab"
+  },
+  "wishlab-std-primitives-m720b": {
+    "uri": "urn:opd:wishlab-sqlite:std-primitives-m720b",
+    "revision": "753f33092c00513b51b36e878c36d21965967660a9414f2e53f6db4255312d17"
   }
 }

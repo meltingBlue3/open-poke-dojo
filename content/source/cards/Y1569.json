@@ -1,0 +1,91 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1569",
+      "printId": 19954,
+      "setCode": "CSV10C",
+      "collectorNumber": "003/222",
+      "slotText": {
+        "E0938": "选择这只宝可梦身上附着的3个能量，转附于1只备战宝可梦身上。",
+        "F0243": "在自己的回合，当这只宝可梦从备战区被放入战斗场时，可以使用1次。选择自己牌库中最多3张「基本【草】能量」，附着于这只宝可梦身上。并重洗牌库。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1569",
+      "printId": 20180,
+      "setCode": "CSV10C",
+      "collectorNumber": "229/222",
+      "slotText": {
+        "E0938": "选择这只宝可梦身上附着的3个能量，转附于1只备战宝可梦身上。",
+        "F0243": "在自己的回合，当这只宝可梦从备战区被放入战斗场时，可以使用1次。选择自己牌库中最多3张「基本【草】能量」，附着于这只宝可梦身上。并重洗牌库。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1569",
+      "printId": 20213,
+      "setCode": "CSV10C",
+      "collectorNumber": "262/222",
+      "slotText": {
+        "E0938": "选择这只宝可梦身上附着的3个能量，转附于1只备战宝可梦身上。",
+        "F0243": "在自己的回合，当这只宝可梦从备战区被放入战斗场时，可以使用1次。选择自己牌库中最多3张「基本【草】能量」，附着于这只宝可梦身上。并重洗牌库。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1569",
+      "printId": 20747,
+      "setCode": "PROMOSVEVENT04",
+      "collectorNumber": "315/SV-P",
+      "slotText": {
+        "E0938": "选择这只宝可梦身上附着的3个能量，转附于1只备战宝可梦身上。",
+        "F0243": "在自己的回合，当这只宝可梦从备战区被放入战斗场时，可以使用1次。选择自己牌库中最多3张「基本【草】能量」，附着于这只宝可梦身上。并重洗牌库。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1569",
+        "definitionId": "Y1569.v1",
+        "name": "远古巨蜓ex",
+        "category": "pokemon",
+        "hp": 280,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [
+          {
+            "id": "F0243",
+            "name": "嗡鸣突进",
+            "script": "std.entry-attach-grass",
+            "quota": "entity"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0938",
+            "name": "喷射旋风",
+            "cost": [1, 1, 1, 11],
+            "damage": 210,
+            "a5Effect": [
+              {
+                "kind": "behavior",
+                "id": "std.route-source-energy-units",
+                "params": { "amount": 3 }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "蜻蜻蜓"
+      }
+    }
+  ]
+}

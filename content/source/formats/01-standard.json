@@ -2017,6 +2017,61 @@
         "setCode": "PROMOSVEVENT05",
         "source": "wishlab-std-zero-core-m720a",
         "printRanges": ["21881"]
+      },
+      {
+        "setCode": "CSV10C",
+        "source": "wishlab-std-primitives-m720b",
+        "printRanges": ["19954,20165,20180,20213"]
+      },
+      {
+        "setCode": "CSV4C",
+        "source": "wishlab-std-primitives-m720b",
+        "printRanges": ["14286"]
+      },
+      {
+        "setCode": "CSV6C",
+        "source": "wishlab-std-primitives-m720b",
+        "printRanges": ["15668"]
+      },
+      {
+        "setCode": "CSV7C",
+        "source": "wishlab-std-primitives-m720b",
+        "printRanges": ["16178,16350,16366,16368,16371"]
+      },
+      {
+        "setCode": "CSV8C",
+        "source": "wishlab-std-primitives-m720b",
+        "printRanges": ["17561,17562"]
+      },
+      {
+        "setCode": "CSV9.5C",
+        "source": "wishlab-std-primitives-m720b",
+        "printRanges": ["19513"]
+      },
+      {
+        "setCode": "CSV9C",
+        "source": "wishlab-std-primitives-m720b",
+        "printRanges": ["18580,18697,18763,18764"]
+      },
+      {
+        "setCode": "CSVL2C",
+        "source": "wishlab-std-primitives-m720b",
+        "printRanges": ["16036,16114"]
+      },
+      {
+        "setCode": "CSVNC",
+        "source": "wishlab-std-primitives-m720b",
+        "printRanges": ["19218,19232"]
+      },
+      {
+        "setCode": "PROMOSVEVENT01",
+        "source": "wishlab-std-primitives-m720b",
+        "printRanges": ["16984"]
+      },
+      {
+        "setCode": "PROMOSVEVENT04",
+        "source": "wishlab-std-primitives-m720b",
+        "printRanges": ["20747"]
       }
     ]
   }

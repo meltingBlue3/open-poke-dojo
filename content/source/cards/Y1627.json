@@ -1,0 +1,33 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1627",
+      "printId": 20165,
+      "setCode": "CSV10C",
+      "collectorNumber": "214/222",
+      "text": "双方所有「大吾的宝可梦」所受到的对手宝可梦的招式的伤害「-30」。|在自己的回合，可以将1张竞技场卡放于战斗场旁。如果有别的竞技场卡被放于场上的话，则将此卡放于弃牌区。无法将同名的竞技场卡放于场上。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1627",
+        "definitionId": "Y1627.v1",
+        "name": "石之洞窟",
+        "category": "trainer",
+        "subtype": "stadium",
+        "requires": "none",
+        "effect": [],
+        "staticModifiers": [
+          {
+            "kind": "damage_in",
+            "delta": -30,
+            "scope": "both_boards",
+            "opponentAttackOnly": true,
+            "defender": { "kind": "namePrefix", "value": "大吾的" }
+          }
+        ]
+      }
+    }
+  ]
+}

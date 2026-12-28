@@ -1,3 +1,9 @@
+import { typedReduction } from "./combat-damage-reduction.js";
+import { poisonScripts } from "./checkup-poison.js";
+import { groupedReturns } from "./bench-deck-return.js";
+import { endZoneScripts } from "./turn-end-zones.js";
+import { onEntryGrass } from "./energy-attach-on-entry.js";
+import { unitRouting } from "./energy-unit-routing.js";
 import { knockoutEnergyScripts } from "./knockout-energy.js";
 import { boardReturnScripts } from "./board-return.js";
 import { boardEntryScripts } from "./board-entry-triggers.js";
@@ -72,6 +78,12 @@ export const historicalScripts = Object.freeze([
 ]);
 const RULE_SCRIPTS: readonly CardScript[] = [
   ...historicalScripts,
+  typedReduction,
+  ...poisonScripts,
+  ...groupedReturns,
+  ...endZoneScripts,
+  onEntryGrass,
+  unitRouting,
   ...boardEntryScripts,
   ...combatAttackOpsScripts,
   ...energyReturnScripts,
