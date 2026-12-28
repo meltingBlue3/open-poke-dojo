@@ -107,5 +107,9 @@
   "wishlab-std-ex-m719b": {
     "uri": "urn:opd:wishlab-sqlite:std-ex-m719b",
     "revision": "d059d22059d45bea00558ccc20ae940b099ee971f05b8f0b2c7a3c19014e37de"
+  },
+  "wishlab-std-zero-core-m720a": {
+    "uri": "urn:opd:wishlab-sqlite:std-zero-core-m720a",
+    "revision": "ac12cea9f2432f71f7cc0935643c7e964b58bf86ae93eb2cac67ad6cd11707ab"
   }
 }

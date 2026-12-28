@@ -61,7 +61,7 @@ function returnEnergy(id: string, amount: 1 | 2, rival = false): CardScript {
       ops.flow.complete(result(n + ops.board.detach(target, card, "hand")));
     },
     effectValidateStepState(s, f, d) {
-      const h = s.players[f.controller].active;
+      const h = s.players[rival ? other(f.controller) : f.controller].active;
       if (!h || amount !== 2 || Object.keys(d).length !== 1) return false;
       const singles = h.attachments.filter((a) => attachmentUnits(s, h, a).length === 1);
       return singles.length >= 2 && singles.some((a) => a.card === d.first);
@@ -173,6 +173,7 @@ export const energyReturnScripts: readonly CardScript[] = [
   returnEnergy("std.return-one-energy", 1),
   returnEnergy("std.return-two-energy", 2),
   returnEnergy("std.return-rival-energy", 1, true),
+  returnEnergy("std.return-two-rival-energy", 2, true),
   returnAll,
   optionalShuffleSourceEnergy,
 ];
