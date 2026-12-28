@@ -2,22 +2,166 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { authoringInput } from "../../../tools/card-content/src/authoring.js";
 import { deriveMembership } from "../../../tools/card-content/src/membership.js";
+import { authoringSchema } from "../../../tools/card-content/src/membership-schema.js";
 
 const root = new URL("../../../", import.meta.url);
-const { body } = deriveMembership(
-  authoringInput(fileURLToPath(new URL("content/source", root))),
-  false,
-);
+const input = authoringSchema.parse(authoringInput(fileURLToPath(new URL("content/source", root))));
+const { body } = deriveMembership(input, false);
 const standard = body.formats.find((f) => f.id === "standard")!;
 
-test("every print registered for a Standard-bound gameplay card is playable in Standard", () => {
-  const playable = new Set(standard.playablePrintIds);
+// W2-02 registers three specifically reviewed historical catalogue witnesses
+// without expanding any published pool. A standard-bound gameplay identity
+// alone does not authorize this historical registration in Standard.
+// No general exemption for old marks, products, or witness links.
+const historicalOnly = [
+  {
+    printId: 9403,
+    subjectId: 21732,
+    gameplayId: "Y151",
+    number: "128/153",
+    mark: "F",
+    definitionId: "T0297.1",
+  },
+  {
+    printId: 9410,
+    subjectId: 11943,
+    gameplayId: "Y933",
+    number: "135/153",
+    mark: "F",
+    definitionId: "T0510",
+  },
+  {
+    printId: 9416,
+    subjectId: 21843,
+    gameplayId: "Y219",
+    number: "141/153",
+    mark: "E",
+    definitionId: "T0002.2",
+  },
+] as const;
+
+function missingStandardPrints(playableIds: readonly number[]) {
+  const playable = new Set(playableIds);
   const bound = new Set(standard.effectiveDefinitions.map((b) => b.gameplayId));
-  const missing = body.prints
+  return body.prints
     .filter((p) => bound.has(p.gameplayId) && !playable.has(p.printId))
-    .map((p) => `${p.gameplayId}:${p.printId}(${p.setCode ?? "?"} ${p.collectorNumber ?? "?"})`);
-  expect(missing).toEqual([]);
+    .map((p) => `${p.gameplayId}:${p.printId}(${p.setCode ?? "?"} ${p.collectorNumber ?? "?"})`)
+    .sort();
+}
+const reviewedMissing = historicalOnly
+  .map((p) => `${p.gameplayId}:${p.printId}(CS5DC ${p.number})`)
+  .sort();
+
+test("every Standard-bound print is playable apart from the three specifically reviewed historical-only registrations", () => {
+  expect(missingStandardPrints(standard.playablePrintIds)).toEqual(reviewedMissing);
 });
+
+test("a missing ordinary Standard reprint is still detected even if it shares the historical witness's gameplay identity", () => {
+  // Simulate a regression without modifying the production registry or authoring lock.
+  const playable = standard.playablePrintIds.filter((id) => id !== 11943);
+  const ordinary = body.prints.find((p) => p.printId === 11943)!;
+  expect(missingStandardPrints(playable)).toEqual(
+    [
+      ...reviewedMissing,
+      `${ordinary.gameplayId}:${ordinary.printId}(${ordinary.setCode} ${ordinary.collectorNumber})`,
+    ].sort(),
+  );
+});
+
+test.each(historicalOnly)(
+  "CS5DC $printId is an exact unmounted period witness, not a grant of Standard membership",
+  (record) => {
+    const { printId, subjectId, gameplayId, number, mark, definitionId } = record;
+    const registered = body.prints.find((p) => p.printId === printId);
+    expect(registered).toMatchObject({
+      printId,
+      gameplayId,
+      setCode: "CS5DC",
+      collectorNumber: number,
+    });
+    expect(
+      body.prints.filter((p) => p.setCode === "CS5DC" && p.collectorNumber === number),
+    ).toEqual([registered]);
+    const witness = input.eligibility.facts.find((f) => f.printId === printId)!;
+    const subject = input.eligibility.facts.find((f) => f.printId === subjectId)!;
+    expect(witness).toMatchObject({
+      gameplayId,
+      facts: {
+        product: "CS5DC",
+        number,
+        mark,
+        practiceProduct: {
+          saleOn: "2024-06-18",
+          evidence: expect.arrayContaining([
+            expect.objectContaining({
+              uri: "urn:opd:practice-review:four-historical-eras",
+              revision: "2",
+            }),
+          ]),
+        },
+        evidence: expect.arrayContaining([
+          expect.objectContaining({
+            uri: "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+            locator: "print:" + printId,
+          }),
+        ]),
+      },
+    });
+    expect(subject.gameplayId).toBe(gameplayId);
+    expect(witness.facts.release).toBeUndefined();
+    const policy = input.eligibility.policies.find((p) => p.id === "dojo-source-era-cs6ac-cs6bc")!;
+    expect(policy.practiceReprints).toContainEqual(
+      expect.objectContaining({
+        print: { key: subject.facts.key, revision: subject.facts.revision },
+        witness: { key: witness.facts.key, revision: witness.facts.revision },
+        catalogWitness: {
+          subjectSaleOn: subject.facts.practiceProduct!.saleOn,
+          witnessSaleOn: "2024-06-18",
+          definitionId,
+        },
+      }),
+    );
+    expect(body.formats.filter((f) => f.playablePrintIds.includes(printId))).toEqual([]);
+    expect(standard.playablePrintIds).toContain(subjectId);
+    const format = input.formats.find((f) => f.id === "era-cs6ac-cs6bc")!;
+    expect(format.membership.kind).toBe("reviewed-practice");
+    const preview = deriveMembership(
+      {
+        ...input,
+        formats: [
+          {
+            ...format,
+            membership: {
+              kind: "source-policy",
+              policyId: policy.id,
+              revision: policy.revision,
+              mode: "practice",
+              asOf: "2024-09-20",
+            },
+          },
+        ],
+      },
+      { printIds: new Set([printId, subjectId]) },
+    );
+    expect(preview.report.formats[0]!.decisions).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          printId,
+          physicalEligibility: expect.objectContaining({
+            verdict: "unknown",
+            reason: "release_unconfirmed",
+          }),
+          selectedForBuild: true,
+        }),
+        expect.objectContaining({
+          printId: subjectId,
+          selectedForBuild: true,
+          admission: expect.objectContaining({ reason: "reviewed_catalog_practice_reprint" }),
+        }),
+      ]),
+    );
+  },
+);
 
 test("high-frequency prints previously missed by max-print or format sync are playable in Standard", () => {
   const playable = new Set(standard.playablePrintIds);
