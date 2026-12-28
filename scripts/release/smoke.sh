@@ -27,7 +27,8 @@ test ! -e "$root/current"
 python3 "$installer" activate "$rid" "$root"
 release=$root/current
 test "$(realpath "$release")" == "$root/releases/$rid"
-export OPD_WEB="$release/web" OPD_ART="$tmp/art" OPD_BIND_IP=127.0.0.1 OPD_SITE=127.0.0.1
+export OPD_WEB="$release/web" OPD_PREVIOUS_WEB="$root/shared/previous-web"
+export OPD_ART="$tmp/art" OPD_BIND_IP=127.0.0.1 OPD_SITE=127.0.0.1
 # Obtain three distinct unused high ports; fail if another listener races the bind.
 read -r PORT OPD_HTTPS_PORT pg_port < <(python3 -c 'import socket; ss=[socket.socket() for _ in range(3)]; [s.bind(("127.0.0.1",0)) for s in ss]; print(*(s.getsockname()[1] for s in ss))')
 export PORT OPD_HTTPS_PORT HOST=127.0.0.1 NODE_ENV=production OPD_NODE="$(command -v node)"
@@ -73,6 +74,7 @@ start
 node "$repo/scripts/release/client-smoke.mjs" before "$CORS_ORIGIN" "$release/content/package.json" "$tmp/state.json"
 grep -E 'Vm(Peak|HWM|RSS):' /proc/"$app_pid"/status
 kill -TERM "$app_pid"; wait "$app_pid"; app_pid=''
+bash "$repo/scripts/release/check-web-switch.sh" "$installer" "$root" "$rid"
 # Adding an external 21,696-row browse artifact must not change a previously frozen match.
 export OPD_BROWSE_INDEX="$tmp/synthetic-browse.json"
 node --input-type=module - "$repo/scripts/release/synthetic-browse.mjs" "$OPD_BROWSE_INDEX" <<'JS'

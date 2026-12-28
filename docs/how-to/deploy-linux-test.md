@@ -34,14 +34,14 @@ cat "$root/current/release.json"
 - 可选：按[全量图鉴操作指南](browse-card-index.md)生成只读投影，在 Web 根以外独立安装版本文件，以 `OPD_BROWSE_INDEX` 指定。保留文件摘要及旧版本；未配置时只展示规则包印刷。不要将私有源库或投影文件放进发布 tarball。
 - 由管理员检查并单独安装包内的 `deploy/opd-test.service` 为新的测试单元，不覆盖已有单元。调整用户及路径后，用 `systemd-analyze verify /etc/systemd/system/opd-test.service`、`systemctl daemon-reload`、`systemctl start opd-test.service`。通过 `systemctl status opd-test.service` 和 `journalctl -u opd-test.service -n 50` 确认正常；是否随机器开机启动由管理员决定。
 - `deploy/Caddyfile` 是独立站点块。默认仅绑定回环；按需填入专用监听 IP、访问名称或 IP、证书及密钥路径、静态资源根和后端回环地址。Caddy 的变量与应用环境文件分开配置，也可在新站点块中直接替换占位值。现有 Caddy 实例请在其已约定的站点目录引入一个新块，先验证**完整配置**再由管理员决定是否 reload。不要覆盖原文件，也不要启动会争用 80/443 或管理端口的第二个实例。
-- Caddy 仅读取 `current/web` 和 `shared/card-art`，不要把 `current` 或 `runtime` 暴露为站点根。API、Socket.IO（含 WebSocket 升级）、静态 Web 和卡图均走同一 HTTPS 源。证书私钥在发布目录之外且仅允许 Caddy 读取。配置 CORS 白名单不等于身份验证；对外测试前确认应用构建已落实该白名单，并由管理员安排测试访问范围。
+- Caddy 只需读取 `current/web`、`shared/previous-web/assets` 和 `shared/card-art`。不要把 `current` 或 `runtime` 暴露为站点根。API、Socket.IO（含 WebSocket 升级）、静态 Web 和卡图均走同一 HTTPS 源。证书私钥在发布目录之外且仅允许 Caddy 读取。配置 CORS 白名单不等于身份验证；对外测试前确认应用构建已落实该白名单，并由管理员安排测试访问范围。
 - 卡图不在 Git 包内。需要真实卡面时，仅放入有权使用的资产：`shared/card-art/{thumbs,webp}/<数字印刷编号>.webp`。该目录只放可公开的文件，不使用指向私有路径的软链接。用 `node current/deploy/check-art.mjs current/content/package.json shared/card-art` 在发布根核对当前卡包的两种尺寸及 WebP 文件头。没有卡图时仍可启动，图片路径返回 404，页面显示占位。
 
 ## 验收与资源观察
 
 从测试客户端打开真实 HTTPS 地址，确认训练家入口和卡图；刷新深链接，并检查浏览器没有跨域或混合内容请求。打开 `/api/health` 应得到 `{"ok":true,"driver":"pg"}`。这个成功响应本身不能证明每次请求检查了数据库；另用一次游客开局、重启新测试单元后重进同一局确认真实持久化。不要在共享库执行写入型烟测。
 
-GitHub 工作流在临时目录解包，启动仅在随机回环端口监听、使用一次性密码的独立 PostgreSQL，再经临时 HTTPS Caddy 检查 SPA/JS、图片路径隔离、API、Socket.IO 轮询与 WSS，建立双边试牌，重启 Node 后检查同一会话、对局视角和幂等开局。它不启动真正的 systemd 单元，不代表目标系统证书、权限、防火墙、真机浏览器或并发容量已验收。
+GitHub 工作流在临时目录解包，启动仅在随机回环端口监听、使用一次性密码的独立 PostgreSQL，再经临时 HTTPS Caddy 检查 SPA/JS、图片路径隔离、API、Socket.IO 轮询与 WSS，建立双边试牌，重启 Node 后检查同一会话、对局视角和幂等开局。停机期间还会[切换前端版本再回退](../../scripts/release/check-web-switch.sh)，检查旧脚本和样式、首页与深链接的缓存验证、缺失资源的 404。它不启动真正的 systemd 单元，不代表目标系统证书、权限、防火墙、真机浏览器或并发容量已验收。
 
 ### aliyun-test 单实例水位
 
@@ -59,7 +59,11 @@ vmstat 1 5
 
 ## 升级与回退
 
+升级和回退都使用新版发布包附带的 `install.py`。每次切换前，`activate` 会把当前版本的 `web/assets/` 增量复制到 `shared/previous-web/assets/`，成功后才切换 `current`。旧标签页可能延迟加载脚本，因此缓存跨版本累积，清理旧发布目录时请保留它。定期检查磁盘占用。
+
+首次升级旧站点时，将新包 `deploy/Caddyfile` 中的 `/assets/*` 和 SPA 两个处理块同步到现有站点，保留本机监听、证书和后端设置。自定义路径时让 `OPD_WEB` 指向 `current/web`，`OPD_PREVIOUS_WEB` 指向同一安装根下的 `shared/previous-web`。验证完整配置并重载 Caddy 后再切换。首页与深链接每次获取最新 HTML，避免同大小、同时间戳的构建误命中旧缓存。静态资源先查当前版本，缺失时再查历史目录。
+
 1. 在切换前保存 `readlink /srv/opd-test/current` 的旧目标。先将新的 tarball **stage** 到新目录，检查新清单、迁移与内容兼容。不同提交/内容有不同目录，同一标识拒绝覆盖。
 2. **升级前备份 `opd_test` 数据库**。安排停写，停止测试单元，确认连接指向专用测试库。用 PostgreSQL 18 的 [pg_dump](https://www.postgresql.org/docs/18/app-pgdump.html) 将自定义格式备份写入受限的发布目录外路径，例如 `pg_dump -Fc -d opd_test -f "$backup"`（`backup` 指向新文件）。在另一隔离空库用 `pg_restore --exit-on-error -d "$restore_db" "$backup"` 验证可恢复后再继续。备份或恢复失败时保留旧版本，勿启动新版本的自动迁移。
-3. 核对已安装单元与新包模板。切换符号链接不会更新 `/etc/systemd/system/opd-test.service`，如需同步内存限制，保留本机用户和路径配置，验证后执行 `systemctl daemon-reload`。再 `activate` 新标识并启动，重复首次验收，确认实际生效的水位和重启次数。
+3. 核对已安装单元与新包模板。切换符号链接不会更新 `/etc/systemd/system/opd-test.service`，如需同步内存限制，保留本机用户和路径配置，验证后执行 `systemctl daemon-reload`。先记录旧首页的 JS 和 CSS 地址。运行 `python3 install.py activate "$rid" "$root"` 成功后启动服务，重复首次验收，确认实际生效的水位和重启次数。用原浏览器普通刷新首页和深链接，确认加载新版，旧版与新版 JS、CSS 均返回 200，缺失的 `/assets/missing.js` 仍返回 404。
 4. 旧程序与现有数据库迁移历史、冻结对局/引擎版本都兼容时，停止单元，`python3 install.py activate <旧标识> /srv/opd-test` 后重新启动。脚本不会反向执行 SQL。若不兼容，保留现状，先把备份恢复到另一个隔离库并验证，再决定是否切换，不要自动清库或覆盖当前库。保留旧产物、原始版本信息与管理员管理的卡图。

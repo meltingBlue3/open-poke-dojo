@@ -21,10 +21,21 @@ https://{$OPD_SITE:example.test}:{$OPD_HTTPS_PORT:9443} {
 	}
 
 	handle /assets/* {
-		root * {$OPD_WEB:/srv/opd-test/current/web}
+		# Set the current root before the file matcher runs.
+		route {
+			root * {$OPD_WEB:/srv/opd-test/current/web}
+			@missing {
+				not file {path}
+			}
+			root @missing {$OPD_PREVIOUS_WEB:/srv/opd-test/shared/previous-web}
+		}
 		file_server
 	}
 	handle {
+		# Reproducible archives can give different HTML the same mtime and size.
+		header Cache-Control "no-cache, must-revalidate"
+		request_header -If-None-Match
+		request_header -If-Modified-Since
 		root * {$OPD_WEB:/srv/opd-test/current/web}
 		try_files {path} /index.html
 		file_server
