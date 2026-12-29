@@ -246,6 +246,7 @@ function PromptCommands({
       ) : prompt.kind === "choose_order" ? (
         <OrderPrompt
           prompt={prompt}
+          sources={envelope.view.promptMeta?.orderSources}
           options={orderedOptions}
           catalog={catalog}
           onMove={onMoveOrderItem}

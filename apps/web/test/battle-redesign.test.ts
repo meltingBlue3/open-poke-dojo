@@ -17,6 +17,7 @@ import { CardFace, CardZoomModal } from "@open-poke-dojo/ui";
 import { command, example, opening } from "../../../packages/test-utils/src/index.js";
 import { BattlePromptModals } from "../src/components/BattlePromptModals";
 import { getBoardTargets } from "../src/hooks/battle/interactionDerivations";
+import { genericOptionLabel, promptSubtitle } from "../src/components/battle/prompts/promptShared";
 import {
   classifyTouchHandGesture,
   isDragDropReady,
@@ -127,6 +128,23 @@ function buildState(deckA: number[], deckB: number[]): MatchState {
 function envFor(state: MatchState, seat: "A" | "B" = "A") {
   return buildBattleViewEnvelope(state, { role: "player", seat }, "solo_mirror", () => "tok");
 }
+
+test.each([
+  ["optional_draw", "抽牌"],
+  ["return_attachment", "收回能量"],
+] as const)("the two choices for %s describe outcomes by value", (reason, label) => {
+  const p: PlayerPrompt = {
+    kind: "choose_option",
+    reason,
+    seat: "A",
+    generation: 1,
+    max: 1,
+    options: [0, 1],
+  };
+  expect(promptSubtitle(p, reason, 0)).toContain(label);
+  expect(genericOptionLabel(p, 1, 0, reason, undefined)).toBe(label);
+  expect(genericOptionLabel(p, 0, 1, reason, undefined)).toBe("不" + label);
+});
 
 test.each(["A", "B"] as const)(
   "bench selection for %s distinguishes owners of the same slot",

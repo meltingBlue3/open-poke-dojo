@@ -1,30 +1,10 @@
 import { actionLocked } from "../behaviors/active.js";
-import { turnEndSource } from "../damage/responses.js";
+import { turnEndOrder, turnEndSource } from "../damage/responses.js";
 import { other, type ProjectedRole, type SeatId } from "../domain/content.js";
-import {
-  type Position,
-  type InPlayEntityRecord,
-  type PlayerPrompt,
-  type StepJournal,
-  clone,
-} from "../state/model.js";
-import {
-  pokemon,
-  top as topCard,
-  remainingHP,
-  effectiveMaxHP,
-  retreatCost,
-  energyUnits,
-  ref,
-} from "../state/queries.js";
-import {
-  queryAttackRestrictions,
-  queryEffectiveWeakness,
-  attachmentUnits,
-  values as modifierValues,
-  toolsSuppressed,
-} from "../modifiers/index.js";
-
+import type { Position, InPlayEntityRecord, PlayerPrompt, StepJournal } from "../state/model.js";
+import { clone } from "../state/model.js";
+import * as query from "../state/queries.js";
+import * as modifiers from "../modifiers/index.js";
 import { projectEffectPromptMeta } from "../effects/handlers/registry.js";
 import { legalActions } from "../legality/queries.js";
 import type { EffectPromptMeta } from "../effects/handlers/types.js";
@@ -33,6 +13,7 @@ import type { ResolutionFrame, EffectNode } from "../resolution/frame.js";
 // Wire-level presentation fields. The internal effect discriminant is never projected.
 type PromptMeta = {
   sourcePrint?: number;
+  orderSources?: { print: number; slot: number; abilityIndex: number | null }[];
   targetSeat?: SeatId;
   prizeAction?: "reveal" | "discard" | "swap_deck_top";
   reason?: string;
@@ -41,21 +22,13 @@ type PromptMeta = {
   transferTo?: number;
 };
 
-function applyEffectMeta(meta: PromptMeta, effectMeta?: EffectPromptMeta) {
-  switch (effectMeta?.kind) {
-    case "prize":
-      meta.prizeAction = effectMeta.prizeAction;
-      break;
-    case "reason":
-      meta.reason = effectMeta.reason;
-      break;
-    case "energy":
-      meta.energyPrint = effectMeta.energyPrint;
-      break;
-    case "transfer":
-      if (effectMeta.transferFrom !== undefined) meta.transferFrom = effectMeta.transferFrom;
-      if (effectMeta.transferTo !== undefined) meta.transferTo = effectMeta.transferTo;
-      break;
+function applyEffectMeta(meta: PromptMeta, effect?: EffectPromptMeta) {
+  if (effect?.kind === "prize") meta.prizeAction = effect.prizeAction;
+  if (effect?.kind === "reason") meta.reason = effect.reason;
+  if (effect?.kind === "energy") meta.energyPrint = effect.energyPrint;
+  if (effect?.kind === "transfer") {
+    if (effect.transferFrom !== undefined) meta.transferFrom = effect.transferFrom;
+    if (effect.transferTo !== undefined) meta.transferTo = effect.transferTo;
   }
 }
 
@@ -66,9 +39,9 @@ function projectEntity(s: Position, e: InPlayEntityRecord, print: Print) {
   if (e.conditions.poison) statuses.push("poison");
   if (e.conditions.burn) statuses.push("burn");
   if (e.conditions.exclusive) statuses.push(e.conditions.exclusive.kind);
-  const mon = pokemon(s, e);
-  const lock = queryAttackRestrictions(s, e);
-  const effWeakness = queryEffectiveWeakness(s, e);
+  const mon = query.pokemon(s, e);
+  const lock = modifiers.queryAttackRestrictions(s, e);
+  const effWeakness = modifiers.queryEffectiveWeakness(s, e);
   const weaknessOverride =
     effWeakness &&
     (effWeakness.attribute !== mon.weakness?.attribute ||
@@ -76,12 +49,12 @@ function projectEntity(s: Position, e: InPlayEntityRecord, print: Print) {
       ? effWeakness
       : null;
   return {
-    print: print(topCard(e)),
-    hp: Math.max(0, remainingHP(s, e)),
-    maxHp: Math.max(0, effectiveMaxHP(s, e)),
-    retreatCost: retreatCost(s, e),
-    energyUnits: energyUnits(s, e),
-    attachmentEnergyUnits: e.attachments.map((a) => attachmentUnits(s, e, a).length),
+    print: print(query.top(e)),
+    hp: Math.max(0, query.remainingHP(s, e)),
+    maxHp: Math.max(0, query.effectiveMaxHP(s, e)),
+    retreatCost: query.retreatCost(s, e),
+    energyUnits: query.energyUnits(s, e),
+    attachmentEnergyUnits: e.attachments.map((a) => modifiers.attachmentUnits(s, e, a).length),
     statuses: [...statuses],
     conditions: {
       poison: e.conditions.poison?.counters ?? null,
@@ -108,11 +81,12 @@ function projectPlayer(
   const toolLocked = s.turn > 0 && actionLocked(s, a, "tool");
   const itemLocked =
     toolLocked ||
-    (s.turn > 0 && modifierValues(s, a, "cannot_play_item", p.active ?? undefined).length > 0);
+    (s.turn > 0 && modifiers.values(s, a, "cannot_play_item", p.active ?? undefined).length > 0);
   return {
     deck: p.deck.length,
     handCount: hidden?.seat === a ? hidden.handCount : p.hand.length,
-    hand: seat === a ? p.hand.map((id, i) => ({ ref: ref(s, a, i), print: print(id) })) : null,
+    hand:
+      seat === a ? p.hand.map((id, i) => ({ ref: query.ref(s, a, i), print: print(id) })) : null,
     active: p.active ? projectEntity(s, p.active, print) : null,
     bench: p.bench.map((e) => projectEntity(s, e, print)),
     prizes: p.prizes.map((x) => !!x.card || (hidden?.seat === a && hidden.slots.includes(x.slot))),
@@ -146,15 +120,13 @@ function visiblePrompt(s: Position, seat: SeatId | null) {
       ? (group.prompts.find((p) => p.seat === seat) ?? null)
       : null;
   // Destination labels are presentation only. Preserve the persisted prompt for old replays.
+  const frame = s.stack.at(-1);
+  const step = frame?.nodes[frame.stepIndex];
   if (prompt?.zone === "discard") {
-    const frame = s.stack.at(-1);
-    const step = frame?.nodes[frame.stepIndex];
     if (step?.kind === "recover_discard")
       prompt = { ...prompt, filterDesc: "recover_" + step.destination };
     else if (step?.kind === "bench_from_discard") prompt = { ...prompt, filterDesc: step.kind };
   } else if (prompt?.zone === "hand" && prompt.filterDesc === "any") {
-    const frame = s.stack.at(-1);
-    const step = frame?.nodes[frame.stepIndex];
     if (step?.kind === "pay_discard_cost" && !step.destination)
       prompt = { ...prompt, filterDesc: "discard_cost" };
   }
@@ -186,9 +158,9 @@ function promptMetadata(
   print: Print,
 ): PromptMeta | null {
   // Presentation-only context; never change the persisted prompt.
-  if (!prompt) return null;
   const frame = s.stack.at(-1);
-  const step = frame?.nodes[frame.stepIndex];
+  if (!prompt || !frame || !seat) return null;
+  const step = frame.nodes[frame.stepIndex];
   const meta: PromptMeta = {};
   const isEffectPrompt =
     prompt.kind === "select_cards" ||
@@ -196,34 +168,36 @@ function promptMetadata(
     prompt.kind === "allocate_counters" ||
     prompt.kind === "choose_option" ||
     prompt.kind === "choose_order";
-  if (isEffectPrompt && frame?.sourceCards[0])
+  const order = prompt.kind === "choose_order" && turnEndOrder(s, frame);
+  if (order) {
+    const hosts = query.board(s.players[frame.controller]);
+    return {
+      orderSources: order.map(({ card, host, ability }) => ({
+        print: print(card),
+        slot: hosts.indexOf(host!),
+        abilityIndex: ability ? query.pokemon(s, host!).abilities.indexOf(ability) : null,
+      })),
+    };
+  }
+  if (isEffectPrompt && frame.sourceCards[0])
     meta.sourcePrint = print(turnEndSource(s, frame)?.card ?? frame.sourceCards[0]);
-  if (prompt.kind === "select_target" && step && frame) applyTargetMeta(meta, prompt, frame, step);
-  if (frame && seat) applyEffectMeta(meta, projectEffectPromptMeta(s, frame, prompt, seat));
+  if (prompt.kind === "select_target" && step) applyTargetMeta(meta, prompt, frame, step);
+  applyEffectMeta(meta, projectEffectPromptMeta(s, frame, prompt, seat));
   return Object.keys(meta).length ? meta : null;
 }
 
 type MatchEvent = StepJournal["events"][number];
 function projectCombatEvent(e: MatchEvent, print: Print) {
+  const face = (id?: string) => (id ? { print: print(id) } : {});
   switch (e.type) {
     case "returned":
       return { type: e.type, seat: e.seat, print: print(e.card) };
     case "attack":
-      return {
-        type: e.type,
-        seat: e.seat,
-        attack: e.attack,
-        ...(e.card ? { print: print(e.card) } : {}),
-      };
+      return { type: e.type, seat: e.seat, attack: e.attack, ...face(e.card) };
     case "attackCopied":
       return { type: e.type, seat: e.seat, attack: e.attack, print: print(e.card) };
     case "coinFlipped":
-      return {
-        type: e.type,
-        seat: e.seat,
-        flips: e.flips,
-        ...(e.source ? { print: print(e.source) } : {}),
-      };
+      return { type: e.type, seat: e.seat, flips: e.flips, ...face(e.source) };
     case "damage":
       if (e.bench !== undefined)
         return {
@@ -311,7 +285,7 @@ export function project(
       ? {
           print: print(s.stadium.card),
           owner: s.stadium.owner,
-          toolsSuppressed: toolsSuppressed(s),
+          toolsSuppressed: modifiers.toolsSuppressed(s),
         }
       : null,
     role: o.role,

@@ -78,3 +78,44 @@ releaseTest(21971)(
     await expect(page.locator('[data-field-slot="1"] [data-card-print-id="11220"]')).toBeVisible();
   },
 );
+
+releaseTest(14)(
+  "turn-end order labels follow their effects after moving",
+  async ({ page, releaseUrl, isMobile }, info) => {
+    info.setTimeout(120_000);
+    await startSoloMirror(
+      page,
+      releaseUrl,
+      isMobile,
+      {
+        name: "End order",
+        format: "standard",
+        cards: [
+          { printId: 15668, count: 4 },
+          { printId: 17565, count: 4 },
+          { printId: 10, count: 52 },
+        ],
+      },
+      "Order",
+    );
+    await applyToActive(page, 17565);
+    const battle = page.getByTestId("battle-screen");
+    const before = await battle.boundingBox();
+    await submit(page, page.getByTestId("pass-turn-btn"));
+    const modal = page.getByTestId("generic-prompt-modal");
+    const rows = modal.locator(".prompt-order-row");
+    await expect(rows.first()).toContainText("雄伟牙ex");
+    await expect(rows.first()).toContainText("摇晃击溃");
+    await rows.first().getByRole("button", { name: "下移" }).click();
+    await expect(rows.first()).toContainText("力之沙漏");
+    await expect(rows.last()).toContainText("摇晃击溃");
+    await expect(modal).not.toContainText("效果分支");
+    expect(await battle.boundingBox()).toEqual(before);
+    expect(
+      await modal.locator(".generic-dialog").evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    ).toBe(true);
+    await inspect(page, info, "order");
+    await submit(page, modal.getByRole("button", { name: "确认结算顺序" }));
+    await expect(battle).toHaveAttribute("data-battle-current", "B");
+  },
+);

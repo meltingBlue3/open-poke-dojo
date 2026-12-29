@@ -329,7 +329,7 @@ flowchart TB
 
 [启动恢复](../../tests/hot-snapshot.pg.ts)验证同库混有旧引擎或旧状态版本时，兼容局仍可接管，旧局的行版本与写入权不变。
 
-[双端实战](../../apps/web/e2e/m720-prompts.spec.ts)通过正式内容提供器演练狡猾天狗在己方无备战时选择对手三只、取消重选与提交。运行 `pnpm --filter @open-poke-dojo/web inspect:ui -- battle` 可在两种视口截取该交互状态。
+[双端实战](../../apps/web/e2e/m720-prompts.spec.ts)通过正式内容提供器演练狡猾天狗在己方无备战时选择对手三只、取消重选与提交，以及雄伟牙ex和力之沙漏的回合末排序。运行 `pnpm --filter @open-poke-dojo/web inspect:ui -- battle` 可在两种视口截取这两个交互状态。
 
 [树果与双方场地](../../packages/rules/test/m720b-damage.test.ts)、[中毒检查](../../packages/rules/test/m720b-checkup.test.ts)、[换入额度及能量单位](../../packages/rules/test/m720b-entry.test.ts)、[回合末顺序](../../packages/rules/test/m720b-turn-end.test.ts)、[整组返库与私密检索](../../packages/rules/test/m720b-return.test.ts) 从公开对局入口执行真实卡槽。各等待点核对 I01–I32、JSON 冷恢复、重演与四观察者投影。隐私反例还比较只改变私有选择的两局；不能用“恢复前后都一样”证明不泄漏。
 

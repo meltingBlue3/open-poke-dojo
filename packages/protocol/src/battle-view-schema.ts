@@ -132,6 +132,9 @@ export const ObserverViewSchema: z.ZodType<ObserverView, z.ZodTypeDef, unknown> 
   prompt: PromptSchema.nullable(),
   promptMeta: object({
     sourcePrint: PrintId.optional(),
+    orderSources: object({ print: PrintId, slot: n, abilityIndex: n.nullable() })
+      .array()
+      .optional(),
     prizeAction: z.enum(["reveal", "discard", "swap_deck_top"]).optional(),
     energyPrint: PrintId.optional(),
     targetSeat: seat.optional(),

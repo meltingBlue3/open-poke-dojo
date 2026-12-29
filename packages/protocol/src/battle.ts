@@ -93,6 +93,31 @@ function validPrivateView(v: ObserverView, self: SeatId | null, prompt: Observer
 }
 
 function validPromptMeta(v: ObserverView, self: SeatId | null, prompt: ObserverView["prompt"]) {
+  const sources = v.promptMeta?.orderSources;
+  if (sources) {
+    if (
+      !self ||
+      v.window !== "Z" ||
+      prompt?.kind !== "choose_order" ||
+      prompt.candidates ||
+      sources.length !== prompt.options.length
+    )
+      return false;
+    const player = v.players[self];
+    const hosts = [player.active, ...player.bench];
+    if (
+      !sources.every(({ slot, print, abilityIndex }, i) => {
+        const host = hosts[slot];
+        return (
+          prompt.options[i] === i &&
+          host &&
+          "print" in host &&
+          (abilityIndex === null ? host.attachments.includes(print) : host.print === print)
+        );
+      })
+    )
+      return false;
+  }
   return (
     (v.promptMeta === null || Boolean(prompt)) &&
     (v.promptMeta?.energyPrint === undefined ||

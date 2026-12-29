@@ -130,6 +130,18 @@ export function turnEndSource(s: Position, f: ResolutionFrame) {
   )?.source;
 }
 
+function matchBranch(entries: Response[], card: CardInstanceId, nodes: EffectNode[]) {
+  return entries.find((e) => e.source.card === card && canonical(branch(e)) === canonical(nodes));
+}
+
+/** Match the frozen option order without running eligibility hooks again. */
+export function turnEndOrder(s: Position, frame: ResolutionFrame) {
+  const step = frame.nodes[frame.stepIndex];
+  if (s.window !== "Z" || frame !== s.stack[0] || step?.kind !== "choose" || !step.orderAll) return;
+  const live = turnEndSources(s, frame.controller);
+  return step.branches.map((nodes, i) => matchBranch(live, frame.sourceCards[i]!, nodes)!.source);
+}
+
 /** A resolved Z branch can move its own source. Check its binding, not its new zone. */
 export function validTurnEndOrder(s: Position, f: ResolutionFrame) {
   const order = s.stack[1],
@@ -144,8 +156,7 @@ export function validTurnEndOrder(s: Position, f: ResolutionFrame) {
     choice.branches.every((nodes, i) => {
       const card = f.sourceCards[i]!;
       if (s.instances[card]?.owner !== f.controller) return false;
-      if (live.some((e) => e.source.card === card && canonical(branch(e)) === canonical(nodes)))
-        return true;
+      if (matchBranch(live, card, nodes)) return true;
       const first = nodes[0];
       if (nodes.length !== 1 || first?.kind !== "sequence" || first.nodes.length !== 1)
         return false;

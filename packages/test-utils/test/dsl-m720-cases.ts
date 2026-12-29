@@ -11,6 +11,7 @@ import {
   type SeatId,
 } from "@open-poke-dojo/engine";
 import { command } from "../src/index.js";
+import { buildBattleViewEnvelope, BattleViewEnvelopeSchema } from "@open-poke-dojo/protocol";
 import { createRulesScriptSet, materialize } from "@open-poke-dojo/rules";
 import { auditContentBundle } from "@open-poke-dojo/rule-audit";
 import { catalogFor, drive } from "./dsl-composability-fixture.js";
@@ -61,6 +62,34 @@ test("M7.20 P1: audit and opening reject missing, misconfigured or non-executabl
   ]);
   expect(materialize(missing.content, rules, config.decks, scripts)).toBeNull();
   expect(openMatch(missing, scripts).status).toBe("unresolved_ruling");
+});
+
+test("M7.20 ordered sources identify public slots and reject invalid metadata", () => {
+  const state = atTurnEnd(atEntry(), 0);
+  const env = buildBattleViewEnvelope(
+    state,
+    { role: "player", seat: "A" },
+    "solo_mirror",
+    () => "token",
+    undefined,
+    undefined,
+    scripts,
+  );
+  const sources = env.view.promptMeta!.orderSources!;
+  expect(sources).toEqual([
+    { print: 1, slot: 1, abilityIndex: 0 },
+    { print: 2, slot: 0, abilityIndex: 1 },
+  ]);
+  for (const orderSources of [
+    sources.slice(1),
+    [{ ...sources[0], abilityIndex: null }, sources[1]],
+    [{ ...sources[0], abilityIndex: -1 }, sources[1]],
+    [{ ...sources[0], slot: 0 }, sources[1]],
+    [{ ...sources[0], card: "A:0" }, sources[1]],
+  ]) {
+    const view = { ...env.view, promptMeta: { orderSources } };
+    expect(BattleViewEnvelopeSchema.safeParse({ ...env, view }).success).toBe(false);
+  }
 });
 
 test("M7.20 P2: the active prompt enforces bounds, owner and continuation integrity", () => {

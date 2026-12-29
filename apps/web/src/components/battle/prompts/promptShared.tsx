@@ -11,6 +11,8 @@ export const REASON_LABELS: Record<string, string> = {
   optional_inspect_bench: "是否查看对手手牌，并将其中的基础宝可梦放入对手备战区？",
   recover_hand_or_deck: "选择如何回收弃牌区的宝可梦",
   optional_energy: "是否从牌库选择能量并附着？",
+  optional_draw: "是否抽牌？",
+  return_attachment: "是否收回能量到手牌？",
   additional_discard_cost: "是否弃置额外手牌，发动追加效果？",
   evolve_from_deck_target: "选择己方要进化的宝可梦",
   energy_move_target: "选择接收转移能量的己方宝可梦",
@@ -171,6 +173,13 @@ function stadiumDiscardLabel(idx: number, name: string | undefined) {
   return name ? `${verb}「${name}」` : verb + "竞技场";
 }
 
+const choiceLabels = new Map<string, readonly [string, string]>([
+  ["optional_draw", ["不抽牌", "抽牌"]],
+  ["return_attachment", ["不收回能量", "收回能量"]],
+  ["additional_discard_cost", ["不支付额外费用", "支付额外费用"]],
+  ["optional_shuffle_source", ["留在场上", "洗回牌库"]],
+]);
+
 export function genericOptionLabel(
   prompt: PlayerPrompt,
   opt: string | number,
@@ -179,13 +188,13 @@ export function genericOptionLabel(
   stadiumName: string | undefined,
 ) {
   if (prompt.attackNames?.[idx]) return prompt.attackNames[idx];
+  const label = choiceLabels.get(reason ?? "")?.[Number(opt)];
+  if (label) return label;
   switch (reason) {
     case "recover_hand_or_deck":
       return Number(opt) === 0 ? "将 1 张宝可梦加入手牌" : "将 3 张宝可梦洗回牌库（不足时全部）";
     case "blind_hand":
       return "手牌 " + (Number(opt) + 1);
-    case "additional_discard_cost":
-      return Number(opt) === 1 ? "支付额外费用" : "不支付额外费用";
     case "optional_named_ability":
     case "optional_inspect_bench":
     case "optional_energy":
@@ -193,8 +202,6 @@ export function genericOptionLabel(
       return idx ? "发动特性" : "不发动";
     case "optional_stadium_discard":
       return stadiumDiscardLabel(idx, stadiumName);
-    case "optional_shuffle_source":
-      return idx ? "洗回牌库" : "留在场上";
     case "counter_count":
       return `移动 ${opt} 个`;
     case "discard_top_count":

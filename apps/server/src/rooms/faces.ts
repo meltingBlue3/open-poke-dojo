@@ -5,6 +5,13 @@ import type {
   PublicCardFaces,
 } from "@open-poke-dojo/protocol";
 
+function addPromptFaces(ids: Set<number>, { promptMeta, prompt }: BattleViewEnvelope["view"]) {
+  if (promptMeta?.sourcePrint) ids.add(promptMeta.sourcePrint);
+  if (promptMeta?.energyPrint) ids.add(promptMeta.energyPrint);
+  for (const source of promptMeta?.orderSources ?? []) ids.add(source.print);
+  for (const c of prompt?.candidates ?? []) ids.add(c.print);
+}
+
 // Only enrich IDs which survived observer projection. Even the keys of the
 // opening's print table disclose private cards and must never be sent.
 export function visibleFaces(
@@ -34,9 +41,7 @@ export function visibleFaces(
       }
     }
     add(projected.viewing ?? []);
-    if (projected.promptMeta?.sourcePrint) ids.add(projected.promptMeta.sourcePrint);
-    if (projected.promptMeta?.energyPrint) ids.add(projected.promptMeta.energyPrint);
-    for (const c of projected.prompt?.candidates ?? []) ids.add(c.print);
+    addPromptFaces(ids, projected);
     for (const m of projected.mulligans) add(m.prints);
     for (const c of projected.staging) ids.add(c.print);
   } else add(projected.keyCardPrintIds);

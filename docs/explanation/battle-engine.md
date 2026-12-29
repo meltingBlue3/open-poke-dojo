@@ -248,6 +248,8 @@ K2 先判定生还，再为仍将因**对手本次招式伤害**而昏厥、且�
 - **C1 中毒**。[宝可梦检查](../../packages/engine/src/effects/l0/checkup.ts)仅对已中毒的战斗宝可梦调用 `onCheckupStep({ step: "poison", … })`。将有效来源的 `poisonCountersDelta` 加到本次中毒的基础值，合计最低为 0，正数一次放置。增量、累加值和放置结果须是安全整数。中毒实例保持原值，下次重新查询。C1 按特殊状态放置，跳过伤害计算与 C5 的特性效果防护，检查结束后再处理昏厥。
 - **同库整组归还**。`ops.board.leavePlay(target, "deck_bottom")` 逐对象检查效果防护，将构成层和附着卡一起移至牌库底。脚本可归还多组或继续检索，最后对该牌库调用一次 `ops.flow.shuffle(seat)`，产生一次 `deckShuffled` 并轮换隐藏区引用。`"deck"` 保持每组立即洗牌的语义。
 
+Z 窗口选序时，[投影器](../../packages/engine/src/visibility/projector.ts)仅向答题席提供 `promptMeta.orderSources`。每个选项按原始索引关联公开印刷、宿主位置和卡面特性序号（附着卡为 `null`）。客户端从该局的公开卡面读取名称，调整显示顺序时保持索引不变。牌库顶重排仍使用私有候选列表。
+
 上述接口沿用现有的效果节点与招式槽字段。合成对局及持久化恢复的覆盖范围见 [M7.20 验证记录](testing-and-verification.md#m720)。
 
 ### 5.2 四次独立判断与卡文细微语义

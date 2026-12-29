@@ -95,6 +95,7 @@ export interface ProjectedPlayer {
 export interface PromptMeta {
   prizeAction?: "reveal" | "discard" | "swap_deck_top";
   sourcePrint?: number;
+  orderSources?: { print: number; slot: number; abilityIndex: number | null }[];
   energyPrint?: number;
   targetSeat?: SeatId;
   reason?: string;

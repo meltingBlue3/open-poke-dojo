@@ -10,6 +10,7 @@ import {
   hit,
   host,
   opt,
+  pick,
   pass,
   prompt,
   source,
@@ -50,6 +51,38 @@ test("Great Tusk mills the precise top five mandatory cards on own turn and not 
   );
   expect(g.s.players.A.discard).toHaveLength(5);
 });
+test.each([false, true])(
+  "only the controller sees which Z source resolves first (tool first=%s)",
+  (toolFirst) => {
+    const glass = source("Y1477");
+    const g = testGame(
+      [tusk, glass, ...Array(24).fill(G)],
+      [
+        equip(glass),
+        pass,
+        check((s, game) => {
+          const view = readMatch(s, observers[0]!, game.scripts);
+          if (view.role !== "player") throw Error("Expected controller view");
+          expect(view.prompt?.options).toEqual([0, 1]);
+          expect(view.promptMeta?.orderSources).toEqual([
+            { print: s.instances["A:0"]!.printId, slot: 0, abilityIndex: 0 },
+            { print: s.instances["A:1"]!.printId, slot: 0, abilityIndex: null },
+          ]);
+          for (const observer of observers.slice(1))
+            expect(readMatch(s, observer, game.scripts)).toMatchObject({
+              prompt: null,
+              promptMeta: null,
+            });
+        }),
+        prompt(() => ({ kind: "choose_order", order: toolFirst ? [1, 0] : [0, 1] })),
+        ...(toolFirst ? [] : [pick()]),
+      ],
+    );
+    expect(g.s.players.A.discard).toHaveLength(toolFirst ? 5 : 4);
+    expect(g.s.players.A.active!.attachments).toHaveLength(toolFirst ? 1 : 2);
+    expect(g.s.current).toBe("B");
+  },
+);
 test("Great Tusk does not mill from Bench or while Ability is suppressed", () => {
   const bench = testGame([dummy, tusk], [pass, pass], { bench: { A: [1] } });
   expect(bench.s.players.A.discard).toHaveLength(0);
