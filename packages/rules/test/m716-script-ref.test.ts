@@ -12,6 +12,7 @@ import {
 import { expect, test } from "vitest";
 import { createRulesScriptSet, materialize } from "../src/index.js";
 import { basic, duel, observers, scenario, slot } from "./duel.js";
+import { source } from "./m71-fixture.js";
 
 const id = "test.bind";
 const bind = (params: ScriptParams) => ({ id, params });
@@ -77,6 +78,32 @@ test("audit and opening validate every binding before deduplicating its register
       .status,
   ).toBe("unresolved_ruling");
 });
+
+test.each(["Y1410", "Y1628"])(
+  "passive %s must supply required parameters even in shorthand",
+  (key) => {
+    const scripts = createRulesScriptSet();
+    const card = source(key);
+    const id = scriptId(card.script)!;
+    expect(collectDefinitionScripts(card, scripts).errors).toEqual([]);
+    for (const ref of [id, { id }]) {
+      const config = scenario({
+        A: [basic("host"), { ...card, script: ref }],
+        B: [basic("other")],
+      });
+      expect(findScriptResolutionErrors(config.content, undefined, scripts)).toEqual([
+        expect.stringContaining("invalid script parameters: " + id),
+      ]);
+      expect(materialize(config.content, config.rules, config.decks, scripts)).toBeNull();
+      expect(
+        openMatch(
+          { ...config, rules: { ...config.rules, strictCombinationAdmission: true } },
+          scripts,
+        ).status,
+      ).toBe("unresolved_ruling");
+    }
+  },
+);
 
 test("the same ID has independent card, ability and attack parameters through a cold decision", () => {
   const card = equipped(

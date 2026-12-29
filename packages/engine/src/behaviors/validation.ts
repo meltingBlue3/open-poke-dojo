@@ -43,11 +43,7 @@ export function collectDefinitionScripts(def: Content.CardDefinition, scripts?: 
       !!(usage === "card" && script?.onHostKnockout) ||
       !!((usage === "card" || usage === "ability") && script?.onHostTurnEnd);
     requirements.set(id, execute || requirements.get(id) === true);
-    if (
-      (execute || params !== undefined) &&
-      script?.validateParams &&
-      !script.validateParams(readView(params))
-    )
+    if (script?.validateParams && !script.validateParams(readView(params)))
       errors.push("invalid script parameters: " + id + " (definition " + def.definitionId + ")");
   }
   const effects = (nodes: unknown) => visitEffects(nodes, (ref) => add(ref, "effect"));

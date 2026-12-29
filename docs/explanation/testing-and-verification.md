@@ -327,7 +327,7 @@ flowchart TB
 
 ## M7.20b
 
-[启动恢复](../../tests/hot-snapshot.pg.ts)验证同库混有旧引擎或旧状态版本时，兼容局仍可接管，旧局的行版本与写入权不变。
+[启动恢复](../../tests/hot-snapshot.pg.ts)验证同库混有旧引擎或旧状态版本时，兼容局仍可接管，旧局的行版本与写入权不变。[脚本绑定](../../packages/rules/test/m716-script-ref.test.ts)覆盖被动脚本漏传参数的两种写法。
 
 [双端实战](../../apps/web/e2e/m720-prompts.spec.ts)通过正式内容提供器演练狡猾天狗在己方无备战时选择对手三只、取消重选与提交，以及雄伟牙ex和力之沙漏的回合末排序。运行 `pnpm --filter @open-poke-dojo/web inspect:ui -- battle` 可在两种视口截取这两个交互状态。
 
