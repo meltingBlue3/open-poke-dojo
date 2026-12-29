@@ -5,7 +5,7 @@ import {
   type ReactNode,
 } from "react";
 import type { Action } from "@open-poke-dojo/engine";
-import { CardFace, UiIcon, type CardPresentation } from "@open-poke-dojo/ui";
+import { bindHorizontalWheel, CardFace, UiIcon, type CardPresentation } from "@open-poke-dojo/ui";
 import type { BattleLogEntry } from "../../services/matchView";
 import type { BattleCatalog } from "../../utils/battleHud";
 import { BattleLogSection } from "./BattleInspectorPanel";
@@ -270,7 +270,10 @@ export function BattleAuxModals({
             </div>
           </div>
           <div className="prompt-hand-tray-scroll-wrap">
-            <div className={`prompt-hand-tray-scroll ${isMobile ? "mobile" : ""}`.trim()}>
+            <div
+              ref={bindHorizontalWheel}
+              className={`prompt-hand-tray-scroll ${isMobile ? "mobile" : ""}`.trim()}
+            >
               <div className={`prompt-hand-tray-list ${isMobile ? "mobile" : ""}`.trim()}>
                 {(selfPlayer.hand ?? [])
                   .filter((c) => c.ref !== costTrayCardRef)

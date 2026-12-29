@@ -50,6 +50,7 @@ const entity = z.union([
     hp: n,
     maxHp: n,
     retreatCost: n.default(0),
+    usedAbilityNames: z.string().min(1).array().optional(),
     energyUnits: energy.array().min(1).array(),
     attachmentEnergyUnits: n.array().default([]),
     statuses: z.enum(["sleep", "paralysis", "confusion", "poison", "burn"]).array(),
@@ -67,7 +68,9 @@ const entity = z.union([
       .array(),
     forms: PrintId.array().array(),
     attachments: PrintId.array(),
-  }),
+  }).transform(({ usedAbilityNames, ...entity }) =>
+    usedAbilityNames === undefined ? entity : { ...entity, usedAbilityNames },
+  ),
 ]);
 const player = object({
   deck: n,

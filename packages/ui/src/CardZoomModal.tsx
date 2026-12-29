@@ -1,3 +1,4 @@
+import { bindHorizontalWheel } from "./horizontalWheel.js";
 import {
   useCallback,
   useEffect,
@@ -294,6 +295,7 @@ export function CardZoomModal({
 
       {hasMultiple && (
         <div
+          ref={bindHorizontalWheel}
           className="opd-zoom-strip"
           data-testid="zoom-collection-strip"
           onClick={(event) => event.stopPropagation()}

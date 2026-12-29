@@ -55,6 +55,7 @@ export type ProjectedEntity =
       hp: number;
       maxHp: number;
       retreatCost: number;
+      usedAbilityNames?: string[];
       energyUnits: EnergyAttributeCode[][];
       attachmentEnergyUnits: number[];
       statuses: ("sleep" | "paralysis" | "confusion" | "poison" | "burn")[];

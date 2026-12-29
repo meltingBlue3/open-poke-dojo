@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { resolveCardArtUrl } from "./cardArt.js";
 import { CardFallbackSurface } from "./CardFallbackBody.js";
-import { CardHudOverlay } from "./CardHudOverlay.js";
+import { CardHudOverlay, DamageAndStatusBadges } from "./CardHudOverlay.js";
 import { getAttributeMeta } from "./EnergyIcon.js";
 import {
   getTrainerMeta,
@@ -91,9 +91,8 @@ function buildOuterStyle(params: {
   evoDepth: number;
   frameBg: string;
   borderColor: string;
-  showRealArtImg: boolean;
+  borderWidth: number;
   selected: boolean;
-  validTarget: boolean;
   hasHud: boolean;
   dimmed: boolean;
   hasClick: boolean;
@@ -106,9 +105,8 @@ function buildOuterStyle(params: {
     evoDepth,
     frameBg,
     borderColor,
-    showRealArtImg,
+    borderWidth,
     selected,
-    validTarget,
     hasHud,
     dimmed,
     hasClick,
@@ -116,9 +114,7 @@ function buildOuterStyle(params: {
     style,
   } = params;
 
-  const borderWidth = selected || validTarget ? 2.5 : 2;
-  const border =
-    showRealArtImg && !selected && !validTarget ? "none" : `${borderWidth}px solid ${borderColor}`;
+  const border = borderWidth ? `${borderWidth}px solid ${borderColor}` : "none";
 
   return {
     width,
@@ -187,7 +183,9 @@ export function CardFace(props: CardFaceProps) {
     }
   };
 
-  return (
+  const borderWidth = selected || validTarget ? 2.5 : showRealArtImg ? 0 : 2;
+  const hpLayer = hud && <CardHudOverlay hud={hud} showRealArtImg={showRealArtImg} />;
+  const face = (
     <div
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
@@ -208,9 +206,8 @@ export function CardFace(props: CardFaceProps) {
         evoDepth,
         frameBg,
         borderColor,
-        showRealArtImg,
+        borderWidth,
         selected,
-        validTarget,
         hasHud: Boolean(hud),
         dimmed,
         hasClick: Boolean(onClick),
@@ -258,7 +255,18 @@ export function CardFace(props: CardFaceProps) {
         )}
       </div>
 
-      {hud && <CardHudOverlay hud={hud} showRealArtImg={showRealArtImg} />}
+      {hud && <DamageAndStatusBadges hud={hud} />}
+      {!props.separateHpLayer && hpLayer}
     </div>
+  );
+  if (!props.separateHpLayer || !hpLayer) return face;
+  // A tilted or evolved card creates a stacking context below the attached tool.
+  return (
+    <>
+      {face}
+      <div className="opd-hp-layer" style={{ inset: borderWidth, opacity: dimmed ? 0.52 : 1 }}>
+        {hpLayer}
+      </div>
+    </>
   );
 }

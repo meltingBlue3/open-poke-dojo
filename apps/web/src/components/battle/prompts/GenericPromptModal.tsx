@@ -1,7 +1,7 @@
 import type { ReactNode, RefObject } from "react";
 import type { Decision, PlayerPrompt, SeatId } from "@open-poke-dojo/engine";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
-import { CardFace, type CardPresentation } from "@open-poke-dojo/ui";
+import { bindHorizontalWheel, CardFace, type CardPresentation } from "@open-poke-dojo/ui";
 import type { BattleCatalog } from "../../../utils/battleHud";
 import { PromoteFallback, TargetFallback, AllocateFallback } from "./GenericPromptFallbacks";
 import { OrderPrompt } from "./OrderPrompt";
@@ -133,7 +133,7 @@ function PromptPreview({ envelope, catalog, onZoomCard }: GenericPromptModalProp
           <div className="prompt-section-label blue">
             当前公开检视的手牌 ({viewingCards.length})
           </div>
-          <div className="prompt-viewing-row">
+          <div ref={bindHorizontalWheel} className="prompt-viewing-row">
             {viewingCards.map((pid, idx) => {
               const c = catalog[pid];
               if (!c) return null;

@@ -10,7 +10,6 @@ import type { CardInPlayHud } from "./cardFaceTypes.js";
 const HUD_Z_INDEX = "var(--z-board-hud)";
 
 interface HudMetrics {
-  damage: number;
   hpRatio: number;
   hpBarColor: string;
   visibleEnergies: VisibleEnergyResult;
@@ -19,7 +18,6 @@ interface HudMetrics {
 }
 
 function computeHudMetrics(hud: CardInPlayHud): HudMetrics {
-  const damage = Math.max(0, hud.maxHp - hud.remainingHp);
   const hpRatio = hud.maxHp > 0 ? Math.max(0, Math.min(1, hud.remainingHp / hud.maxHp)) : 1;
   const hpBarColor =
     hpRatio > 0.5 ? "var(--mint)" : hpRatio > 0.25 ? "var(--yellow)" : "var(--coral)";
@@ -34,7 +32,6 @@ function computeHudMetrics(hud: CardInPlayHud): HudMetrics {
   const hasAttachments = hud.energyCodes.length > 0 || hasFallbackToolBadge;
 
   return {
-    damage,
     hpRatio,
     hpBarColor,
     visibleEnergies,
@@ -49,7 +46,8 @@ function resolveCurrentHpStyle(hud: CardInPlayHud, hpBarColor: string): CSSPrope
   return undefined;
 }
 
-function DamageAndStatusBadges({ hud, damage }: { hud: CardInPlayHud; damage: number }) {
+export function DamageAndStatusBadges({ hud }: { hud: CardInPlayHud }) {
+  const damage = Math.max(0, hud.maxHp - hud.remainingHp);
   const compact = Boolean(hud.compactHpOnly);
   return (
     <>
@@ -101,9 +99,9 @@ function DamageAndStatusBadges({ hud, damage }: { hud: CardInPlayHud; damage: nu
 }
 
 function RealArtHud({ hud, metrics }: { hud: CardInPlayHud; metrics: HudMetrics }) {
-  const { damage, hpRatio, hpBarColor, visibleEnergies, hasFallbackToolBadge, hasAttachments } =
-    metrics;
-  const showCurrentHp = damage > 0 || Boolean(hud.hpBonus) || Boolean(hud.compactHpOnly);
+  const { hpRatio, hpBarColor, visibleEnergies, hasFallbackToolBadge, hasAttachments } = metrics;
+  const showCurrentHp =
+    hud.remainingHp < hud.maxHp || Boolean(hud.hpBonus) || Boolean(hud.compactHpOnly);
   const hudClassName =
     `opd-field-hud ${hud.compactHpOnly ? "is-compact" : ""} ${hasAttachments ? "has-attachments" : ""}`.trim();
   const suppressedStyle: CSSProperties | undefined = hud.toolsSuppressed
@@ -326,16 +324,7 @@ export interface CardHudOverlayProps {
 export function CardHudOverlay({ hud, showRealArtImg }: CardHudOverlayProps) {
   const metrics = computeHudMetrics(hud);
 
-  return (
-    <>
-      <DamageAndStatusBadges hud={hud} damage={metrics.damage} />
-      {showRealArtImg ? (
-        <RealArtHud hud={hud} metrics={metrics} />
-      ) : hud.compactHpOnly ? (
-        <CompactFallbackHud hud={hud} metrics={metrics} />
-      ) : (
-        <FullFallbackHud hud={hud} metrics={metrics} />
-      )}
-    </>
-  );
+  if (showRealArtImg) return <RealArtHud hud={hud} metrics={metrics} />;
+  if (hud.compactHpOnly) return <CompactFallbackHud hud={hud} metrics={metrics} />;
+  return <FullFallbackHud hud={hud} metrics={metrics} />;
 }

@@ -66,8 +66,8 @@ export function renderFieldContextPopover(props: BattleBoardOverlaysProps, coord
       </div>
 
       <div className="field-popover-body">
-        {renderAttackGroup(props, actions, entity)}
         {renderAbilityGroup(props, actions, entity, slot)}
+        {renderAttackGroup(props, actions, entity)}
         {renderRetreatAction(props, actions, retreatDisabledReason)}
         {/* Discard self (Fossil/Doll) */}
         {slotDiscardSelf && !isSpectator && (

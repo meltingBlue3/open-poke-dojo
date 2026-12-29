@@ -9,3 +9,4 @@ export * from "./StatusBadgeSvg.js";
 export * from "./CardFace.js";
 export * from "./CardZoomModal.js";
 export * from "./AnchoredPopover.js";
+export * from "./horizontalWheel.js";

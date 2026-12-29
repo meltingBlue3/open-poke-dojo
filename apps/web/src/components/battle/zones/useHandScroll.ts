@@ -1,3 +1,4 @@
+import { bindHorizontalWheel } from "@open-poke-dojo/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export function useHandScroll(handCount: number, handW: number, handStep: number) {
@@ -17,12 +18,15 @@ export function useHandScroll(handCount: number, handW: number, handStep: number
     syncScrollEdges();
     const el = scrollRef.current;
     if (!el) return;
+    // Include the arrow buttons so scrolling continues when one appears under the pointer.
+    const unbindWheel = bindHorizontalWheel(el, el.parentElement ?? el);
     el.addEventListener("scroll", syncScrollEdges, { passive: true });
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncScrollEdges) : null;
     ro?.observe(el);
     if (el.firstElementChild) ro?.observe(el.firstElementChild);
     window.addEventListener("resize", syncScrollEdges);
     return () => {
+      unbindWheel?.();
       el.removeEventListener("scroll", syncScrollEdges);
       ro?.disconnect();
       window.removeEventListener("resize", syncScrollEdges);

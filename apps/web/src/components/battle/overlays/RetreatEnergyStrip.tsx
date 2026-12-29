@@ -1,4 +1,4 @@
-import { CardFace } from "@open-poke-dojo/ui";
+import { bindHorizontalWheel, CardFace } from "@open-poke-dojo/ui";
 import type { BattleBoardOverlaysProps } from "./overlayTypes";
 export function renderRetreatEnergyStrip({
   mode,
@@ -28,7 +28,7 @@ export function renderRetreatEnergyStrip({
         </span>
         {ready && <span className="retreat-step2-hint">点击高亮备战卡换位</span>}
       </div>
-      <div className="retreat-energy-cards">
+      <div ref={bindHorizontalWheel} className="retreat-energy-cards">
         {retreatAnalysis.energyOptions.map((opt) => {
           const card = catalog[opt.printId];
           if (!card) return null;

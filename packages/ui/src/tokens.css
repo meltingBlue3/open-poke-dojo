@@ -260,6 +260,12 @@
   outline-offset: 2px;
 }
 
+.opd-hp-layer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-board-hud);
+  pointer-events: none;
+}
 .opd-field-hud {
   position: absolute;
   bottom: 4px;
@@ -706,10 +712,12 @@
 }
 
 /* Special Conditions visual tilt & confusion aura */
-.opd-card-face.cond-sleep {
+.opd-card-face.cond-sleep,
+.opd-card-face.cond-sleep + .opd-hp-layer {
   transform: rotate(-4deg);
 }
-.opd-card-face.cond-paralysis {
+.opd-card-face.cond-paralysis,
+.opd-card-face.cond-paralysis + .opd-hp-layer {
   transform: rotate(4deg);
 }
 .opd-card-face.cond-confusion {

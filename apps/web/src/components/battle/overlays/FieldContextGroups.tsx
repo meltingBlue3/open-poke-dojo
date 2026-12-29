@@ -95,7 +95,7 @@ export function renderAbilityGroup(
 ) {
   return (
     !isSpectator &&
-    (slotAbilities.length > 0 || buttons.size > 0) && (
+    (slotAbilities.length > 0 || buttons.size > 0 || Boolean(entity.usedAbilityNames?.length)) && (
       <div className="field-popover-group">
         {[...buttons].map(([key, actions]) => {
           const first = actions[0]!;
@@ -127,6 +127,15 @@ export function renderAbilityGroup(
             <div className="popover-act-row">
               <UiIcon name="sparkles" size={13} />
               <span className="popover-act-name">特性 · {abilityName(ab)}</span>
+            </div>
+          </button>
+        ))}
+        {entity.usedAbilityNames?.map((name, index) => (
+          <button key={index} type="button" className="popover-act-btn ability" disabled>
+            <div className="popover-act-row">
+              <UiIcon name="check" size={13} />
+              <span className="popover-act-name">特性 · {name}</span>
+              <span>本回合已用</span>
             </div>
           </button>
         ))}

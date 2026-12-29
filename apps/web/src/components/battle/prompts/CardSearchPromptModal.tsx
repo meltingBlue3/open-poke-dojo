@@ -1,7 +1,7 @@
 import type { ReactNode, RefObject } from "react";
 import type { Decision, PlayerPrompt } from "@open-poke-dojo/engine";
 import { fitsCardSelection } from "@open-poke-dojo/engine";
-import { CardFace, UiIcon, type CardPresentation } from "@open-poke-dojo/ui";
+import { bindHorizontalWheel, CardFace, UiIcon, type CardPresentation } from "@open-poke-dojo/ui";
 import type { BattleCatalog } from "../../../utils/battleHud";
 import type { BattlePlayerView } from "../battleTypes";
 import { selectionLabels } from "./promptShared";
@@ -108,6 +108,48 @@ export function CardSearchPromptModal({
     );
   }
 
+  function renderCard(cand: CardSearchCandidate, picked: boolean) {
+    const card = cand.print !== null ? catalog[cand.print] : undefined;
+
+    if (!card) {
+      return (
+        <button
+          key={cand.searchRef}
+          type="button"
+          onClick={() => onToggleRef(cand.searchRef)}
+          className={`prompt-fallback-btn ${picked ? "picked" : ""}`.trim()}
+        >
+          {cand.fallbackLabel}
+        </button>
+      );
+    }
+    return (
+      <div key={cand.searchRef} className="search-card-tile">
+        <CardFace
+          card={card}
+          width="100%"
+          density="compact"
+          playable={!picked}
+          selected={picked}
+          onClick={() => onToggleRef(cand.searchRef)}
+        />
+        {cand.caption && <div className="prompt-card-caption">{cand.caption}</div>}
+        <button
+          type="button"
+          className="pzoom"
+          aria-label={`放大查看 ${card.name}`}
+          data-testid={`search-zoom-${cand.searchRef}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onZoomCard?.(card);
+          }}
+        >
+          <UiIcon name="search" size={12} strokeWidth={2.4} />
+        </button>
+      </div>
+    );
+  }
+
   const { title, confirm } = selectionLabels(prompt);
   const legalRefs = new Set(prompt.options.map(String));
   for (const c of prompt.candidates ?? []) {
@@ -119,7 +161,9 @@ export function CardSearchPromptModal({
       legalRefs.delete(c.searchRef);
     }
   }
+  const pickedList = candidates.filter((c) => selectedStrings.includes(c.searchRef));
   const visible = candidates.filter((c) => {
+    if (selectedStrings.includes(c.searchRef)) return false;
     const card = c.print === null ? undefined : catalog[c.print];
     return (
       (category === "all" || card?.category === category) &&
@@ -182,57 +226,30 @@ export function CardSearchPromptModal({
               ))}
             </div>
           )}
+          {pickedList.length > 0 && (
+            <div className="search-picked">
+              <div className="prompt-section-label blue">已选卡牌</div>
+              <div
+                ref={bindHorizontalWheel}
+                className={`prompt-card-grid ${isMobile ? "mobile" : ""}`.trim()}
+              >
+                <div className="search-picked-row">
+                  {pickedList.map((cand) => renderCard(cand, true))}
+                </div>
+              </div>
+            </div>
+          )}
           <div>
             <div className="prompt-section-label mint">
               符合条件的可选卡牌 ({selectableList.length})
             </div>
             <div className={`prompt-card-grid ${isMobile ? "mobile" : ""}`.trim()}>
-              {selectableList.map((cand) => {
-                const card = cand.print !== null ? catalog[cand.print] : undefined;
-                const picked = selectedStrings.includes(cand.searchRef);
-                if (!card) {
-                  return (
-                    <button
-                      key={cand.searchRef}
-                      type="button"
-                      onClick={() => onToggleRef(cand.searchRef)}
-                      className={`prompt-fallback-btn ${picked ? "picked" : ""}`.trim()}
-                    >
-                      {cand.fallbackLabel}
-                    </button>
-                  );
-                }
-                return (
-                  <div key={cand.searchRef} className="search-card-tile">
-                    <CardFace
-                      card={card}
-                      width="100%"
-                      density="compact"
-                      playable={!picked}
-                      selected={picked}
-                      onClick={() => onToggleRef(cand.searchRef)}
-                    />
-                    {cand.caption && <div className="prompt-card-caption">{cand.caption}</div>}
-                    <button
-                      type="button"
-                      className="pzoom"
-                      aria-label={`放大查看 ${card.name}`}
-                      data-testid={`search-zoom-${cand.searchRef}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onZoomCard?.(card);
-                      }}
-                    >
-                      <UiIcon name="search" size={12} strokeWidth={2.4} />
-                    </button>
-                  </div>
-                );
-              })}
+              {selectableList.map((cand) => renderCard(cand, false))}
             </div>
           </div>
           {readonlyList.length > 0 && (
             <div className="prompt-readonly-section">
-              <div className="prompt-section-label muted">其他卡牌（只读 · 点击放大）</div>
+              <div className="prompt-section-label muted">其他卡牌</div>
               <div className={`prompt-card-grid ${isMobile ? "mobile" : ""}`.trim()}>
                 {readonlyList.map((cand) => {
                   const card = cand.print !== null ? catalog[cand.print] : undefined;

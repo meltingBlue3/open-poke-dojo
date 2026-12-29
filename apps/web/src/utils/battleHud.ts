@@ -20,6 +20,7 @@ export interface ProjectedEntityShape {
   hp: number;
   maxHp?: number;
   retreatCost?: number;
+  usedAbilityNames?: string[];
   energyUnits: number[][];
   attachmentEnergyUnits?: number[];
   statuses: SpecialStatusKind[];

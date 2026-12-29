@@ -1262,6 +1262,14 @@
   pointer-events: none;
   box-shadow: 0 3px 10px rgba(37, 99, 235, 0.45);
 }
+.field-ability-pill.used {
+  background: #475569;
+  box-shadow: 0 2px 5px rgba(15, 25, 45, 0.25);
+}
+.field-ability-pill.used.alongside {
+  top: 35%;
+  left: 0;
+}
 .mobile-match .table-bench .field-ability-pill {
   font-size: 8.5px;
   padding: 1px 5px;
@@ -2356,7 +2364,7 @@
   transform: translateY(-12px) scale(1.05);
 }
 
-/* D2-1: Attached Pokemon Tool corner peek (.tool-peek) */
+/* D2-1: Attached Pokémon Tool thumbnail (.tool-peek) */
 .field-card-slot > .opd-card-face {
   position: relative;
   z-index: 2;
@@ -2366,14 +2374,14 @@
 }
 .tool-peek {
   position: absolute;
-  bottom: 10%;
-  right: -20px;
-  width: 44px;
-  z-index: 1;
+  bottom: 12%;
+  right: -12%;
+  width: 47%;
+  z-index: 3;
   transform: rotate(7deg);
   transform-origin: bottom left;
-  border: 1.5px solid #ffffff;
-  border-radius: 6px;
+  border: 1px solid #ffffff;
+  border-radius: 9% / 6.5%;
   padding: 0;
   background: var(--surface);
   cursor: zoom-in;
@@ -2384,21 +2392,14 @@
     box-shadow 0.16s ease;
 }
 .tool-peek:hover {
-  z-index: 8;
   transform: rotate(4deg) translate(6px, -4px);
   box-shadow: 0 8px 16px rgba(15, 25, 45, 0.42);
 }
 .table-bench .tool-peek {
-  width: 32px;
-  right: -12px;
-}
-.mobile-match .tool-peek {
-  width: 38px;
-  right: -11px;
+  right: -9%;
 }
 .mobile-match .field-card-slot.compact-bench .tool-peek {
-  width: 24px;
-  right: -5px;
+  right: -3%;
 }
 .tool-peek.suppressed {
   filter: grayscale(0.9) opacity(0.8);
@@ -3093,6 +3094,23 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--navy);
+}
+.search-picked {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--line);
+}
+.search-picked .prompt-card-grid {
+  margin-inline: -4px;
+  padding: 5px 4px 10px;
+  overflow-x: auto;
+}
+.search-picked-row {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+}
+.search-picked-row > * {
+  flex: 0 0 100%;
 }
 .prompt-search-body {
   padding: 14px 18px 18px;
@@ -3926,8 +3944,7 @@
   gap: 4px;
 }
 .mobile-match .table-bench[data-dense-bench="true"] .field-card-slot.compact-bench .tool-peek {
-  width: 18px;
-  right: -4px;
+  right: -1%;
 }
 .mobile-match .table-bench[data-dense-bench="true"] .field-ability-pill {
   padding: 0;

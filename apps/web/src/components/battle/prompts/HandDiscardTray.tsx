@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { Decision, PlayerPrompt } from "@open-poke-dojo/engine";
-import { CardFace, UiIcon, type CardPresentation } from "@open-poke-dojo/ui";
+import { bindHorizontalWheel, CardFace, UiIcon, type CardPresentation } from "@open-poke-dojo/ui";
 import type { BattleCatalog } from "../../../utils/battleHud";
 import type { BattlePlayerView } from "../battleTypes";
 
@@ -156,10 +156,15 @@ export function HandDiscardTray({
   useEffect(() => {
     syncScrollFade();
     const el = scrollRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
+    if (!el) return;
+    const unbindWheel = bindHorizontalWheel(el);
+    if (typeof ResizeObserver === "undefined") return unbindWheel;
     const ro = new ResizeObserver(syncScrollFade);
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      unbindWheel?.();
+      ro.disconnect();
+    };
   }, [syncScrollFade, hand.length, isMobile]);
 
   return (

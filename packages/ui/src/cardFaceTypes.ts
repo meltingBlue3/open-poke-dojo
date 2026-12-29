@@ -36,6 +36,7 @@ export interface CardFaceProps {
   abilityReady?: boolean;
   dimmed?: boolean;
   hud?: CardInPlayHud | undefined;
+  separateHpLayer?: boolean;
   artBaseUrl?: string | undefined;
   onClick?: (() => void) | undefined;
   className?: string;

@@ -33,6 +33,20 @@ function applyEffectMeta(meta: PromptMeta, effect?: EffectPromptMeta) {
 }
 
 type Print = (id: string) => number;
+function usedAbilityNames(s: Position, e: InPlayEntityRecord) {
+  const used = s.players[s.current].entityAbilityUsed;
+  if (!used.length) return [];
+  const abilities = [...query.pokemon(s, e).abilities];
+  for (const attachment of e.attachments) {
+    if (attachment.role !== "pokemon_tool") continue;
+    const grant = query.definition(s, attachment.card).grant;
+    if (grant) abilities.push(grant);
+  }
+  return abilities
+    .filter((a) => a.quota && a.quota !== "unlimited" && used.includes(e.id + "/" + a.id))
+    .map((a) => a.name);
+}
+
 function projectEntity(s: Position, e: InPlayEntityRecord, print: Print) {
   if (!s.turn) return { faceDown: true as const };
   const statuses: ("sleep" | "paralysis" | "confusion" | "poison" | "burn")[] = [];
@@ -40,6 +54,7 @@ function projectEntity(s: Position, e: InPlayEntityRecord, print: Print) {
   if (e.conditions.burn) statuses.push("burn");
   if (e.conditions.exclusive) statuses.push(e.conditions.exclusive.kind);
   const mon = query.pokemon(s, e);
+  const used = usedAbilityNames(s, e);
   const lock = modifiers.queryAttackRestrictions(s, e);
   const effWeakness = modifiers.queryEffectiveWeakness(s, e);
   const weaknessOverride =
@@ -50,6 +65,7 @@ function projectEntity(s: Position, e: InPlayEntityRecord, print: Print) {
       : null;
   return {
     print: print(query.top(e)),
+    ...(used.length ? { usedAbilityNames: used } : {}),
     hp: Math.max(0, query.remainingHP(s, e)),
     maxHp: Math.max(0, query.effectiveMaxHP(s, e)),
     retreatCost: query.retreatCost(s, e),

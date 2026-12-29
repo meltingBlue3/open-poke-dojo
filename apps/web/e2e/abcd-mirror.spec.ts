@@ -143,6 +143,8 @@ test("A–D practice imports Blacephalon and ADPZ, resumes Stellar Wish and reve
   await target(0);
   await expect(page.getByTestId("tool-peek-self-0")).toHaveAttribute("data-card-print-id", "229");
   await fieldCard(0, "基拉祈").click();
+  const actionRows = page.getByTestId("field-action-popover").locator(".popover-act-btn");
+  await expect(actionRows.first()).toContainText("许愿星");
   await submit(page, page.getByTestId("ability-btn-F0825"));
   await expect(search).toHaveAttribute("data-filter", "look_trainer");
   await expect(searchCard("先机球")).toBeVisible();
@@ -154,6 +156,7 @@ test("A–D practice imports Blacephalon and ADPZ, resumes Stellar Wish and reve
   await expect(search).toBeHidden();
   await expect(handCard("先机球")).toHaveCount(1);
   await expect(fieldCard(0, "基拉祈")).toHaveClass(/cond-sleep/);
+  await expect(page.getByTestId("ability-used-badge-self-0")).toBeVisible();
 
   // Pay Quick Ball with only one card, then search a TAG TEAM Pokémon from
   // the actual deck. Bench it and attach Metal before retreating while asleep.
@@ -171,12 +174,16 @@ test("A–D practice imports Blacephalon and ADPZ, resumes Stellar Wish and reve
   await selectHand("基本钢能量");
   await target(1);
   await fieldCard(0, "基拉祈").click();
+  await expect(actionRows.first()).toContainText("本回合已用");
+  await expect(actionRows.first()).toBeDisabled();
   await expect(page.getByTestId("retreat-btn")).toBeEnabled();
   await expect(page.getByTestId("retreat-btn")).toContainText("免费");
   await page.getByTestId("retreat-btn").click();
   await target(1);
   await expect(fieldCard(0, god)).toBeVisible();
   await expect(fieldCard(1, "基拉祈")).not.toHaveClass(/cond-sleep/);
+  await expect(page.getByTestId("ability-used-badge-self-1")).toBeVisible();
+  await expect(page.getByTestId("ability-used-badge-self-0")).toHaveCount(0);
   await fieldCard(0, god).click();
   await submit(page, page.getByTestId("attack-btn-E0783"));
   await expectTurn(3, "A");
@@ -185,6 +192,7 @@ test("A–D practice imports Blacephalon and ADPZ, resumes Stellar Wish and reve
   await expect(field(0).getByTestId("damage-counter")).toHaveCount(0);
   await pass();
   await expectTurn(4, "B");
+  await expect(page.getByTestId("ability-used-badge-self-1")).toHaveCount(0);
   await expect(fieldCard(0, god)).toBeVisible();
   await fieldCard(0, god).click();
   await expect(page.getByTestId("attack-btn-E0783")).not.toBeEnabled();

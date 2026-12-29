@@ -169,6 +169,7 @@ export function BattleFieldCard(props: BattleFieldCardProps) {
         abilityReady={abilityReady && !validTarget && !selected}
         dimmed={dimmed}
         hud={hud}
+        separateHpLayer={Boolean(primaryToolCard) && !allocation}
         onClick={handleCardClick}
       />
 

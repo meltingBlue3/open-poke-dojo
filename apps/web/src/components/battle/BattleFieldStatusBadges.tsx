@@ -84,6 +84,9 @@ export function BattleFieldStatusBadges({
   tag,
   damageFloat,
 }: BattleFieldStatusBadgesProps) {
+  const showAbility = !hasAllocation && !tag;
+  const showReady = showAbility && abilityReady && !validTarget;
+  const used = entity.usedAbilityNames ?? [];
   const hasContinuousFlags =
     Boolean(entity.cannotAttack) ||
     Boolean(entity.cannotRetreat) ||
@@ -101,7 +104,7 @@ export function BattleFieldStatusBadges({
         </span>
       )}
 
-      {abilityReady && !validTarget && !hasAllocation && !tag && (
+      {showReady && (
         <span
           className="field-ability-pill"
           data-testid={`ability-ready-badge-${slot}`}
@@ -109,6 +112,17 @@ export function BattleFieldStatusBadges({
         >
           <UiIcon name="sparkles" size={isMobile ? 9 : 10} />
           <span>特性</span>
+        </span>
+      )}
+
+      {showAbility && used.length > 0 && (
+        <span
+          className={`field-ability-pill used${showReady ? " alongside" : ""}`}
+          data-testid={`ability-used-badge-${owner}-${slot}`}
+          title={`本回合已用：${used.join("、")}`}
+        >
+          <UiIcon name="check" size={isMobile ? 9 : 10} />
+          <span>已用</span>
         </span>
       )}
 
