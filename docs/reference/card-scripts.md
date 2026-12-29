@@ -327,3 +327,9 @@ last_reviewed: 2026-12-29
 | `std.mimic-gem`、`std.gutsy-swing`                               | 对手战斗宝可梦为太晶时开放复制，或使用者处于特殊状态时免除本槽费用                                                      |
 | `std.rocket-veil`、`std.spherical-shield`、`std.block-ex-damage` | 分别保护基础火箭队免受招式效果、备战免受伤害与效果、自身免受 ex 招式伤害                                                |
 | `std.love-resonance`、`std.melting-ground`                       | D1 查询双方场上属性交集或任一方的竞技场，弃置竞技场由 A5 执行                                                           |
+
+## M7.21 Batch 4
+
+[费用与限制](../../packages/rules/src/behaviors/attack-cost-and-locks.ts)以 `std.anti-plasma` 改写费用、`std.crystal` 减任意属性、`std.dazzling-gaze` 增无色。弃牌区自身限制用 `std.discard-seal`，`std.neutral-center` 复用并单独检查竞技场窗口。`std.mycelium` 同时核对行动者、拥有者、去向和原因。
+
+[进化与借招](../../packages/rules/src/behaviors/evolution-and-borrowing.ts)区分时点与进化线放宽。`std.great-tree` 暂存目标和第一阶段，一次提交并洗牌。`std.deep-memory` 只读进化前层，`std.memory-spiral` 仅授权宿主使用备战招式。[招式与返库](../../packages/rules/src/behaviors/attacks-and-returns.ts)的 `std.angelite` 以己方上回合执行的招式名判断，选中各组共同判定保护后只洗一次。参见[实卡登记](../archive/milestones/std-meta-m721c.md)。

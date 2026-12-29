@@ -203,6 +203,7 @@ export const boardHealingScripts: readonly CardScript[] = [
   healAll,
   clemont,
   discardAfterHealing,
+  healOne("std.heal-one-damaged-150", 150),
   healOne("rules.potion-one-damaged", 30),
   healOne("std.heal-one-damaged-60", 60, true),
   healActive,

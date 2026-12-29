@@ -1,0 +1,84 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P133.18723",
+      "printId": 18723,
+      "setCode": "CSV9C",
+      "collectorNumber": "153/208",
+      "slotText": {
+        "E0256": "给这只宝可梦也造成10伤害。",
+        "F0077": "只要这只宝可梦，在战斗场上，则即使是最初的自己的回合，以及刚被放出的回合也可进行进化。"
+      }
+    },
+    {
+      "gameplayId": "P133.18723",
+      "printId": 19476,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "139/208",
+      "slotText": {
+        "E0256": "给这只宝可梦也造成10伤害。",
+        "F0077": "只要这只宝可梦，在战斗场上，则即使是最初的自己的回合，以及刚被放出的回合也可进行进化。"
+      }
+    },
+    {
+      "gameplayId": "P133.18723",
+      "printId": 21275,
+      "setCode": "CSV9.5C_Coin",
+      "collectorNumber": "139/208",
+      "slotText": {
+        "E0256": "给这只宝可梦也造成10伤害。",
+        "F0077": "只要这只宝可梦，在战斗场上，则即使是最初的自己的回合，以及刚被放出的回合也可进行进化。"
+      }
+    },
+    {
+      "gameplayId": "P133.18723",
+      "printId": 21298,
+      "setCode": "151PROMOf3",
+      "collectorNumber": "299/SV-P",
+      "slotText": {
+        "E0256": "给这只宝可梦也造成10伤害。",
+        "F0077": "只要这只宝可梦，在战斗场上，则即使是最初的自己的回合，以及刚被放出的回合也可进行进化。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P133.18723",
+        "definitionId": "P133.18723.v1",
+        "name": "伊布",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0077",
+            "name": "突进进化",
+            "script": "std.boost-evolution"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0256",
+            "name": "突击",
+            "cost": [11, 11],
+            "damage": 30,
+            "recoil": {
+              "user": 10
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

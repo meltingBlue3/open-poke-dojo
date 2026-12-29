@@ -1,3 +1,6 @@
+import { attacksAndReturns } from "./attacks-and-returns.js";
+import { locks } from "./attack-cost-and-locks.js";
+import { evolution } from "./evolution-and-borrowing.js";
 import { standardAxisScripts } from "./std-m721a-axis.js";
 import { standardM721bScripts } from "./std-m721b-meta.js";
 import { distributeFutureEnergy } from "./attachment-distribution.js";
@@ -91,6 +94,9 @@ export const historicalScripts = Object.freeze([
 ]);
 const RULE_SCRIPTS: readonly CardScript[] = [
   ...standardM721bScripts,
+  ...attacksAndReturns,
+  ...locks,
+  ...evolution,
   ...historicalScripts,
   distributeFutureEnergy,
   ...deckSelectionActionScripts,

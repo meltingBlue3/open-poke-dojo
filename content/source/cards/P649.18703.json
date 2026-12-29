@@ -1,0 +1,62 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P649.18703",
+      "printId": 18703,
+      "setCode": "CSV9C",
+      "collectorNumber": "133/208",
+      "slotText": {
+        "F0220": "如果这只宝可梦身上放有「宝可梦道具」的话，则对手无法从手牌使出「【ACE SPEC】」卡牌。"
+      }
+    },
+    {
+      "gameplayId": "P649.18703",
+      "printId": 21954,
+      "setCode": "PROMOGIFT05",
+      "collectorNumber": "415/SV-P",
+      "slotText": {
+        "F0220": "如果这只宝可梦身上放有「宝可梦道具」的话，则对手无法从手牌使出「【ACE SPEC】」卡牌。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P649.18703",
+        "definitionId": "P649.18703.v1",
+        "name": "盖诺赛克特",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 8,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 1,
+          "amount": 30
+        },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0220",
+            "name": "ACE消除器",
+            "script": "std.ace-canceler"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D1865",
+            "name": "磁力爆破",
+            "cost": [8, 11, 11],
+            "damage": 100
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -12,7 +12,7 @@ import {
 } from "@open-poke-dojo/engine";
 import { basicType } from "./energy-filters.js";
 
-function hosts(s: ScriptState, seat: SeatId, sameBench: boolean) {
+function hosts(s: ScriptState, seat: SeatId, sameBench: boolean | "lightning") {
   return sameBench
     ? s.players[seat].bench
     : board(s.players[seat]).filter((h) => {
@@ -20,20 +20,32 @@ function hosts(s: ScriptState, seat: SeatId, sameBench: boolean) {
         return d.basic && d.attribute === Energy.Fighting;
       });
 }
-function eligible(s: ScriptState, h: InPlayEntityRecord, card: CardInstanceId, sameBench: boolean) {
+function eligible(
+  s: ScriptState,
+  h: InPlayEntityRecord,
+  card: CardInstanceId,
+  sameBench: boolean | "lightning",
+) {
   const type = basicType(s, card);
   return (
     type !== undefined &&
-    (sameBench || type === Energy.Fighting) &&
+    (sameBench === "lightning"
+      ? type === Energy.Lightning
+      : sameBench || type === Energy.Fighting) &&
     canAttachEnergy(s, h, definition(s, card), "discard")
   );
 }
-function pool(s: ScriptState, seat: SeatId, sameBench: boolean) {
+function pool(s: ScriptState, seat: SeatId, sameBench: boolean | "lightning") {
   return s.players[seat].discard.filter((c) =>
     hosts(s, seat, sameBench).some((h) => eligible(s, h, c, sameBench)),
   );
 }
-function pending(s: ScriptState, seat: SeatId, data: Record<string, unknown>, sameBench: boolean) {
+function pending(
+  s: ScriptState,
+  seat: SeatId,
+  data: Record<string, unknown>,
+  sameBench: boolean | "lightning",
+) {
   const ids = data.cards;
   if (
     Object.keys(data).length !== 1 ||
@@ -45,14 +57,22 @@ function pending(s: ScriptState, seat: SeatId, data: Record<string, unknown>, sa
     return undefined;
   const cards = pool(s, seat, sameBench).filter((c) => ids.includes(c));
   if (cards.length !== ids.length) return undefined;
-  if (sameBench && !hosts(s, seat, true).some((h) => cards.every((c) => eligible(s, h, c, true))))
+  if (
+    sameBench &&
+    !hosts(s, seat, true).some((h) => cards.every((c) => eligible(s, h, c, sameBench)))
+  )
     return undefined;
   return cards;
 }
 
-function attachPool(sameBench: boolean): CardScript {
+function attachPool(sameBench: boolean | "lightning"): CardScript {
   return {
-    id: sameBench ? "std.attach-discard-two-one-bench" : "std.attach-discard-fighting-basics",
+    id:
+      sameBench === "lightning"
+        ? "std.magnetic-charge"
+        : sameBench
+          ? "std.attach-discard-two-one-bench"
+          : "std.attach-discard-fighting-basics",
     canExecuteEffect: (s, seat) => pool(s, seat, sameBench).length > 0,
     effectPrompt({ s, seat, frame, prompt }) {
       const d = frame.stepState?.kind === "behavior" ? frame.stepState.data : undefined;
@@ -65,7 +85,7 @@ function attachPool(sameBench: boolean): CardScript {
           filter: (h) =>
             hosts(s, seat, sameBench).some((x) => x.id === h.id) &&
             (sameBench
-              ? cards.every((c) => eligible(s, h, c, true))
+              ? cards.every((c) => eligible(s, h, c, sameBench))
               : eligible(s, h, cards[0]!, false)),
         });
       }
@@ -100,4 +120,8 @@ function attachPool(sameBench: boolean): CardScript {
   };
 }
 
-export const energyAttachPoolScripts: readonly CardScript[] = [attachPool(true), attachPool(false)];
+export const energyAttachPoolScripts: readonly CardScript[] = [
+  attachPool(true),
+  attachPool(false),
+  attachPool("lightning"),
+];

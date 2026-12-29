@@ -1,0 +1,136 @@
+{
+  "id": "std-gholdengo-genesect",
+  "name": "赛富豪ex · 盖诺赛克特",
+  "accentHex": "#B88627",
+  "format": "standard",
+  "cards": [
+    {
+      "printId": 10,
+      "count": 1
+    },
+    {
+      "printId": 11,
+      "count": 1
+    },
+    {
+      "printId": 12,
+      "count": 1
+    },
+    {
+      "printId": 13,
+      "count": 2
+    },
+    {
+      "printId": 14,
+      "count": 1
+    },
+    {
+      "printId": 15,
+      "count": 1
+    },
+    {
+      "printId": 16,
+      "count": 1
+    },
+    {
+      "printId": 17,
+      "count": 3
+    },
+    {
+      "printId": 223,
+      "count": 3
+    },
+    {
+      "printId": 15701,
+      "count": 1
+    },
+    {
+      "printId": 964,
+      "count": 1
+    },
+    {
+      "printId": 4159,
+      "count": 3
+    },
+    {
+      "printId": 4163,
+      "count": 4
+    },
+    {
+      "printId": 11936,
+      "count": 1
+    },
+    {
+      "printId": 11977,
+      "count": 4
+    },
+    {
+      "printId": 13278,
+      "count": 4
+    },
+    {
+      "printId": 13280,
+      "count": 1
+    },
+    {
+      "printId": 14302,
+      "count": 1
+    },
+    {
+      "printId": 20707,
+      "count": 4
+    },
+    {
+      "printId": 15702,
+      "count": 1
+    },
+    {
+      "printId": 15712,
+      "count": 1
+    },
+    {
+      "printId": 16343,
+      "count": 4
+    },
+    {
+      "printId": 16357,
+      "count": 3
+    },
+    {
+      "printId": 17471,
+      "count": 1
+    },
+    {
+      "printId": 17512,
+      "count": 1
+    },
+    {
+      "printId": 17797,
+      "count": 1
+    },
+    {
+      "printId": 18666,
+      "count": 3
+    },
+    {
+      "printId": 18703,
+      "count": 1
+    },
+    {
+      "printId": 18746,
+      "count": 1
+    },
+    {
+      "printId": 20168,
+      "count": 2
+    },
+    {
+      "printId": 21711,
+      "count": 1
+    },
+    {
+      "printId": 22524,
+      "count": 2
+    }
+  ]
+}

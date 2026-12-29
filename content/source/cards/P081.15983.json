@@ -1,0 +1,56 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P081.15983",
+      "printId": 15983,
+      "setCode": "MISSION05",
+      "collectorNumber": "102/SV-P",
+      "slotText": {
+        "E5122": "选择自己弃牌区中最多2张「基本【4】能量」，附着于1只备战宝可梦身上。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P081.15983",
+        "definitionId": "P081.15983.v1",
+        "name": "小磁怪",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E5122",
+            "name": "磁力充能",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "behavior",
+                "id": "std.magnetic-charge"
+              }
+            ]
+          },
+          {
+            "id": "D1623",
+            "name": "高速球",
+            "cost": [4, 11],
+            "damage": 20
+          }
+        ]
+      }
+    }
+  ]
+}

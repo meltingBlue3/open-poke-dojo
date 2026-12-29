@@ -1,0 +1,104 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1511",
+      "printId": 18708,
+      "setCode": "CSV9C",
+      "collectorNumber": "138/208",
+      "slotText": {
+        "E2847": "在下一个对手的回合，这只宝可梦的弱点，全部消除。",
+        "F0373": "在自己的回合，当将这张卡牌从手牌使出并进行进化时，可使用1次。选择自己弃牌区中最多2张「基本【钢】能量」，以任意方式附着于自己的【钢】宝可梦身上。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1511",
+      "printId": 18797,
+      "setCode": "CSV9C",
+      "collectorNumber": "227/208",
+      "slotText": {
+        "E2847": "在下一个对手的回合，这只宝可梦的弱点，全部消除。",
+        "F0373": "在自己的回合，当将这张卡牌从手牌使出并进行进化时，可使用1次。选择自己弃牌区中最多2张「基本【钢】能量」，以任意方式附着于自己的【钢】宝可梦身上。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1511",
+      "printId": 18819,
+      "setCode": "CSV9C",
+      "collectorNumber": "249/208",
+      "slotText": {
+        "E2847": "在下一个对手的回合，这只宝可梦的弱点，全部消除。",
+        "F0373": "在自己的回合，当将这张卡牌从手牌使出并进行进化时，可使用1次。选择自己弃牌区中最多2张「基本【钢】能量」，以任意方式附着于自己的【钢】宝可梦身上。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1511",
+        "definitionId": "Y1511.v1",
+        "name": "铝钢桥龙ex",
+        "category": "pokemon",
+        "hp": 300,
+        "attribute": 8,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 1,
+          "amount": 30
+        },
+        "basic": false,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [
+          {
+            "id": "F0373",
+            "name": "合金建设",
+            "quota": "entity",
+            "activation": {
+              "trigger": "hand_evolution",
+              "effect": [
+                {
+                  "kind": "attach_effect_energy",
+                  "zone": "discard",
+                  "max": 2,
+                  "attribute": 8,
+                  "target": "board",
+                  "hostAttribute": 8,
+                  "optional": true
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E2847",
+            "name": "金属防卫",
+            "cost": [8, 8, 8],
+            "damage": 220,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "remove_weakness",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "铝钢龙"
+      }
+    }
+  ]
+}

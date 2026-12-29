@@ -1,0 +1,136 @@
+{
+  "id": "std-ethan-typhlosion",
+  "name": "阿响的火暴兽",
+  "accentHex": "#B84331",
+  "format": "standard",
+  "cards": [
+    {
+      "printId": 11,
+      "count": 5
+    },
+    {
+      "printId": 4340,
+      "count": 1
+    },
+    {
+      "printId": 629,
+      "count": 1
+    },
+    {
+      "printId": 15701,
+      "count": 1
+    },
+    {
+      "printId": 964,
+      "count": 3
+    },
+    {
+      "printId": 4159,
+      "count": 1
+    },
+    {
+      "printId": 4163,
+      "count": 2
+    },
+    {
+      "printId": 11936,
+      "count": 1
+    },
+    {
+      "printId": 11977,
+      "count": 4
+    },
+    {
+      "printId": 12785,
+      "count": 1
+    },
+    {
+      "printId": 13261,
+      "count": 2
+    },
+    {
+      "printId": 13286,
+      "count": 1
+    },
+    {
+      "printId": 14776,
+      "count": 2
+    },
+    {
+      "printId": 15629,
+      "count": 1
+    },
+    {
+      "printId": 15702,
+      "count": 1
+    },
+    {
+      "printId": 16328,
+      "count": 2
+    },
+    {
+      "printId": 16343,
+      "count": 3
+    },
+    {
+      "printId": 16359,
+      "count": 1
+    },
+    {
+      "printId": 16367,
+      "count": 1
+    },
+    {
+      "printId": 17553,
+      "count": 1
+    },
+    {
+      "printId": 17797,
+      "count": 2
+    },
+    {
+      "printId": 17575,
+      "count": 1
+    },
+    {
+      "printId": 18593,
+      "count": 1
+    },
+    {
+      "printId": 19600,
+      "count": 1
+    },
+    {
+      "printId": 19958,
+      "count": 1
+    },
+    {
+      "printId": 19979,
+      "count": 4
+    },
+    {
+      "printId": 19980,
+      "count": 4
+    },
+    {
+      "printId": 19981,
+      "count": 3
+    },
+    {
+      "printId": 19994,
+      "count": 1
+    },
+    {
+      "printId": 20144,
+      "count": 1
+    },
+    {
+      "printId": 20159,
+      "count": 4
+    },
+    {
+      "printId": 22871,
+      "count": 2
+    }
+  ]
+}

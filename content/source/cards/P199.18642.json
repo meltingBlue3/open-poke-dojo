@@ -1,0 +1,55 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P199.18642",
+      "printId": 18642,
+      "setCode": "CSV9C",
+      "collectorNumber": "072/208",
+      "slotText": {
+        "E2356": "将自己牌库上方1张卡牌放于弃牌区，如果那张卡牌是宝可梦（除「拥有规则的宝可梦」外）的话，则选择那只宝可梦所拥有的1个招式，作为这个招式使用。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P199.18642",
+        "definitionId": "P199.18642.v1",
+        "name": "呆呆王",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 5,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2356",
+            "name": "灵感挑战",
+            "cost": [5, 11],
+            "damage": 0,
+            "script": "std.inspiration"
+          },
+          {
+            "id": "D1843",
+            "name": "超念力",
+            "cost": [5, 5, 11],
+            "damage": 120
+          }
+        ],
+        "evolvesFrom": "呆呆兽"
+      }
+    }
+  ]
+}

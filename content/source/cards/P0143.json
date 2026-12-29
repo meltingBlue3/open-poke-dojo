@@ -1,0 +1,66 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0143",
+      "printId": 20126,
+      "setCode": "CSV10C",
+      "collectorNumber": "175/222",
+      "slotText": {
+        "E1920": "给这只宝可梦也造成80伤害。",
+        "F0426": "只要这只宝可梦在场上，自己「赫普的宝可梦」所使用的招式给对手战斗宝可梦造成的伤害「+30」。无论拥有这个特性的宝可梦有多少只，这个效果都不会重复。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0143",
+        "definitionId": "P0143.v1",
+        "name": "赫普的卡比兽",
+        "category": "pokemon",
+        "hp": 150,
+        "attribute": 11,
+        "retreat": 4,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0426",
+            "name": "慷慨",
+            "staticModifiers": [
+              {
+                "kind": "damage_out",
+                "amount": 30,
+                "scope": "own_board",
+                "attacker": {
+                  "kind": "namePrefix",
+                  "value": "赫普的"
+                },
+                "opponentActiveOnly": true,
+                "nonStacking": true
+              }
+            ]
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E1920",
+            "name": "强劲压制",
+            "cost": [11, 11, 11],
+            "damage": 140,
+            "recoil": {
+              "user": 80
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

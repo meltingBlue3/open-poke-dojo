@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P810.19939",
+      "printId": 19939,
+      "setCode": "30th-P-02",
+      "collectorNumber": "022/30th-P"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P810.19939",
+        "definitionId": "P810.19939.v1",
+        "name": "敲音猴",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "D1899",
+            "name": "木枝突刺",
+            "cost": [1, 1],
+            "damage": 40
+          }
+        ]
+      }
+    }
+  ]
+}

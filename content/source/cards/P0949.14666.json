@@ -1,0 +1,69 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0949.14666",
+      "printId": 14666,
+      "setCode": "CSV5C",
+      "collectorNumber": "009/129",
+      "slotText": {
+        "E1320": "回复这只宝可梦「30」HP。",
+        "F0339": "只要这只宝可梦在场上，对手弃牌区中的卡牌，就无法因为对手的特性或训练家的效果，被加入对手的手牌。"
+      }
+    },
+    {
+      "gameplayId": "P0949.14666",
+      "printId": 14788,
+      "setCode": "CSV5C",
+      "collectorNumber": "131/129",
+      "slotText": {
+        "E1320": "回复这只宝可梦「30」HP。",
+        "F0339": "只要这只宝可梦在场上，对手弃牌区中的卡牌，就无法因为对手的特性或训练家的效果，被加入对手的手牌。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0949.14666",
+        "definitionId": "P0949.14666.v1",
+        "name": "陆地水母",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 1,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0339",
+            "name": "黏菌聚落",
+            "script": "std.mycelium"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E1320",
+            "name": "蘑菇吸取",
+            "cost": [1, 11, 11],
+            "damage": 80,
+            "a5Effect": [
+              {
+                "kind": "heal",
+                "target": "source",
+                "amount": 30
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "原野水母"
+      }
+    }
+  ]
+}

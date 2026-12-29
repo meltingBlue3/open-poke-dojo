@@ -1,0 +1,33 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1492",
+      "printId": 17581,
+      "setCode": "CSV8C",
+      "collectorNumber": "204/207",
+      "text": "双方所有的宝可梦（除「拥有规则的宝可梦」外），不受到对手「宝可梦【ex】・V」的招式的伤害。\n\n这张卡牌，只要在弃牌区，就无法加入手牌，也无法放回牌库。|在自己的回合，可以将1张竞技场卡放于战斗场旁。如果有别的竞技场卡被放于场上的话，则将此卡放于弃牌区。无法将同名的竞技场卡放于场上。"
+    },
+    {
+      "gameplayId": "Y1492",
+      "printId": 19542,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "205/208",
+      "text": "双方所有的宝可梦（除「拥有规则的宝可梦」外），不受到对手「宝可梦【ex】・V」的招式的伤害。\n\n这张卡牌，只要在弃牌区，就无法加入手牌，也无法放回牌库。|在自己的回合，可以将1张竞技场卡放于战斗场旁。如果有别的竞技场卡被放于场上的话，则将此卡放于弃牌区。无法将同名的竞技场卡放于场上。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1492",
+        "definitionId": "Y1492.v1",
+        "name": "中立中心",
+        "category": "trainer",
+        "ruleTags": ["ace_spec"],
+        "subtype": "stadium",
+        "requires": "none",
+        "effect": [],
+        "script": "std.neutral-center"
+      }
+    }
+  ]
+}

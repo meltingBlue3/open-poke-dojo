@@ -1,0 +1,120 @@
+{
+  "id": "std-raging-bolt-toolbox",
+  "name": "猛雷鼓ex · 宝石箱",
+  "accentHex": "#D17C33",
+  "format": "standard",
+  "cards": [
+    {
+      "printId": 10,
+      "count": 5
+    },
+    {
+      "printId": 13,
+      "count": 3
+    },
+    {
+      "printId": 15,
+      "count": 3
+    },
+    {
+      "printId": 12347,
+      "count": 1
+    },
+    {
+      "printId": 223,
+      "count": 4
+    },
+    {
+      "printId": 964,
+      "count": 4
+    },
+    {
+      "printId": 4331,
+      "count": 1
+    },
+    {
+      "printId": 12407,
+      "count": 1
+    },
+    {
+      "printId": 4163,
+      "count": 2
+    },
+    {
+      "printId": 11495,
+      "count": 1
+    },
+    {
+      "printId": 15702,
+      "count": 3
+    },
+    {
+      "printId": 15708,
+      "count": 4
+    },
+    {
+      "printId": 15712,
+      "count": 1
+    },
+    {
+      "printId": 20677,
+      "count": 3
+    },
+    {
+      "printId": 16346,
+      "count": 1
+    },
+    {
+      "printId": 17405,
+      "count": 3
+    },
+    {
+      "printId": 17512,
+      "count": 1
+    },
+    {
+      "printId": 17538,
+      "count": 1
+    },
+    {
+      "printId": 17797,
+      "count": 2
+    },
+    {
+      "printId": 17580,
+      "count": 1
+    },
+    {
+      "printId": 18648,
+      "count": 1
+    },
+    {
+      "printId": 18682,
+      "count": 1
+    },
+    {
+      "printId": 18724,
+      "count": 3
+    },
+    {
+      "printId": 18725,
+      "count": 3
+    },
+    {
+      "printId": 18731,
+      "count": 2
+    },
+    {
+      "printId": 18766,
+      "count": 1
+    },
+    {
+      "printId": 18777,
+      "count": 2
+    },
+    {
+      "printId": 21733,
+      "count": 2
+    }
+  ]
+}

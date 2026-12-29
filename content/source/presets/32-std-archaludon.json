@@ -1,0 +1,128 @@
+{
+  "id": "std-archaludon",
+  "name": "铝钢桥龙ex",
+  "accentHex": "#54728D",
+  "format": "standard",
+  "cards": [
+    {
+      "printId": 16,
+      "count": 2
+    },
+    {
+      "printId": 17,
+      "count": 6
+    },
+    {
+      "printId": 223,
+      "count": 4
+    },
+    {
+      "printId": 4340,
+      "count": 1
+    },
+    {
+      "printId": 964,
+      "count": 4
+    },
+    {
+      "printId": 12588,
+      "count": 2
+    },
+    {
+      "printId": 4161,
+      "count": 1
+    },
+    {
+      "printId": 4163,
+      "count": 2
+    },
+    {
+      "printId": 11514,
+      "count": 1
+    },
+    {
+      "printId": 12763,
+      "count": 1
+    },
+    {
+      "printId": 13286,
+      "count": 1
+    },
+    {
+      "printId": 15682,
+      "count": 2
+    },
+    {
+      "printId": 15702,
+      "count": 2
+    },
+    {
+      "printId": 15705,
+      "count": 3
+    },
+    {
+      "printId": 15712,
+      "count": 1
+    },
+    {
+      "printId": 16366,
+      "count": 3
+    },
+    {
+      "printId": 17376,
+      "count": 3
+    },
+    {
+      "printId": 17471,
+      "count": 1
+    },
+    {
+      "printId": 17549,
+      "count": 1
+    },
+    {
+      "printId": 17553,
+      "count": 1
+    },
+    {
+      "printId": 17797,
+      "count": 3
+    },
+    {
+      "printId": 17564,
+      "count": 2
+    },
+    {
+      "printId": 17575,
+      "count": 1
+    },
+    {
+      "printId": 18648,
+      "count": 1
+    },
+    {
+      "printId": 18697,
+      "count": 2
+    },
+    {
+      "printId": 18708,
+      "count": 2
+    },
+    {
+      "printId": 19600,
+      "count": 1
+    },
+    {
+      "printId": 19463,
+      "count": 3
+    },
+    {
+      "printId": 20706,
+      "count": 1
+    },
+    {
+      "printId": 21846,
+      "count": 2
+    }
+  ]
+}

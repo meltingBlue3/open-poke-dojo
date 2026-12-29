@@ -1,0 +1,48 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0845",
+      "printId": 20139,
+      "setCode": "CSV10C",
+      "collectorNumber": "188/222",
+      "slotText": {
+        "E2920": "如果对手的剩余奖赏卡张数不为4张、3张的话，则这个招式失败。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0845",
+        "definitionId": "P0845.v1",
+        "name": "赫普的古月鸟",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2920",
+            "name": "随性喷吐",
+            "cost": [11],
+            "damage": 120,
+            "script": "std.fickle-spitting"
+          }
+        ]
+      }
+    }
+  ]
+}

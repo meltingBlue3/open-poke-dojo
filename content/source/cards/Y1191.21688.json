@@ -1,0 +1,89 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1191.21688",
+      "printId": 21688,
+      "setCode": "30thC",
+      "collectorNumber": "057/103",
+      "slotText": {
+        "E2521": "若希望，可以将这只宝可梦与备战宝可梦互换。",
+        "F0554": "这只宝可梦可以使用自己备战宝可梦所拥有的全部招式。[需要满足使用招式所需能量。]"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1191.21688",
+      "printId": 21762,
+      "setCode": "30thC",
+      "collectorNumber": "135/103",
+      "slotText": {
+        "E2521": "若希望，可以将这只宝可梦与备战宝可梦互换。",
+        "F0554": "这只宝可梦可以使用自己备战宝可梦所拥有的全部招式。[需要满足使用招式所需能量。]"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1191.21688",
+      "printId": 21961,
+      "setCode": "30thC",
+      "collectorNumber": "129/103",
+      "slotText": {
+        "E2521": "若希望，可以将这只宝可梦与备战宝可梦互换。",
+        "F0554": "这只宝可梦可以使用自己备战宝可梦所拥有的全部招式。[需要满足使用招式所需能量。]"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1191.21688",
+        "definitionId": "Y1191.21688.v1",
+        "name": "梦幻ex",
+        "category": "pokemon",
+        "hp": 160,
+        "attribute": 5,
+        "retreat": 0,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "basic": true,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [
+          {
+            "id": "F0554",
+            "name": "记忆螺旋",
+            "script": "std.memory-spiral"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E2521",
+            "name": "‌瞬移破坏",
+            "cost": [5],
+            "damage": 30,
+            "a5Effect": [
+              {
+                "kind": "optional",
+                "nodes": [
+                  {
+                    "kind": "switch_active",
+                    "side": "self",
+                    "target": "active"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
