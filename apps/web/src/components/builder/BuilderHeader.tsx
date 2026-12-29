@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
+import styles from "./BuilderSave.module.css";
 import type { Format } from "@open-poke-dojo/cards/client";
 import { UiIcon } from "@open-poke-dojo/ui";
 import { MAX_DECK_NAME_LENGTH } from "../../utils/deckBuilderUtils";
@@ -6,142 +7,31 @@ import { FormatPicker } from "../FormatPicker";
 import { CatalogRecovery } from "../CatalogRecovery";
 import type { BuilderModel } from "./useDeckBuilderState";
 
-function BuilderSyncBadge({ model }: { model: BuilderModel }) {
-  const { isUnsavedDraft, deckSyncStatus, deckSyncError, refreshDecks } = model;
-  if (isUnsavedDraft) {
-    return (
-      <span className="pill builder-sync-pill is-draft" data-testid="builder-sync-status">
-        未保存草稿
-      </span>
-    );
-  }
-  if (deckSyncStatus === "saving") {
-    return (
-      <span
-        className="pill pill-blue builder-sync-pill"
-        role="status"
-        data-testid="builder-sync-status"
-      >
-        保存中…
-      </span>
-    );
-  }
-  if (deckSyncStatus === "error") {
-    return (
-      <button
-        type="button"
-        className="pill pill-err builder-sync-pill builder-sync-retry"
-        data-testid="builder-sync-status"
-        title={deckSyncError ?? "点击重新同步"}
-        onClick={() => void refreshDecks()}
-      >
-        <UiIcon name="alert-circle" size={12} />
-        同步失败 · 重试
-      </button>
-    );
-  }
-  return (
-    <span className="pill pill-ok builder-sync-pill" data-testid="builder-sync-status">
-      <UiIcon name="check" size={12} />
-      已同步
-    </span>
-  );
-}
-
 function BuilderNameField({ model }: { model: BuilderModel }) {
-  const { deck, commitDeckName } = model;
-  const [draftName, setDraftName] = useState(deck.name);
-  const [nameError, setNameError] = useState(false);
-  const composingRef = useRef(false);
-  const timerRef = useRef<number | null>(null);
-  const commitRef = useRef(commitDeckName);
-  commitRef.current = commitDeckName;
-
-  useEffect(() => {
-    setDraftName(deck.name);
-    setNameError(false);
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-  }, [deck.id, deck.name]);
-
-  useEffect(
-    () => () => {
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    },
-    [],
-  );
-
-  const scheduleSave = (value: string) => {
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    const trimmed = value.trim();
-    if (!trimmed) {
-      setNameError(true);
-      return;
-    }
-    setNameError(false);
-    timerRef.current = window.setTimeout(() => {
-      timerRef.current = null;
-      commitRef.current(value);
-    }, 550);
-  };
-
-  const commitNow = (value: string) => {
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-    if (!commitRef.current(value)) {
-      setDraftName(deck.name);
-      setNameError(false);
-    } else {
-      setNameError(false);
-    }
-  };
-
+  const { deck, patch } = model;
+  const previous = useRef(deck.name);
   return (
     <div className="builder-name-field">
       <input
         type="text"
-        className={`field-control field-control-strong builder-name-input${nameError ? " is-invalid" : ""}`}
+        className="field-control field-control-strong builder-name-input"
         data-testid="builder-deck-name-input"
         aria-label="卡组名称"
-        aria-invalid={nameError}
+        aria-invalid={!deck.name.trim()}
         placeholder="输入卡组名称"
         maxLength={MAX_DECK_NAME_LENGTH}
-        value={draftName}
-        onCompositionStart={() => {
-          composingRef.current = true;
+        value={deck.name}
+        disabled={model.saving}
+        onFocus={() => {
+          previous.current = deck.name;
         }}
-        onCompositionEnd={(e) => {
-          composingRef.current = false;
-          const next = e.currentTarget.value;
-          setDraftName(next);
-          scheduleSave(next);
-        }}
-        onChange={(e) => {
-          const next = e.target.value;
-          setDraftName(next);
-          if (!composingRef.current) scheduleSave(next);
-        }}
-        onBlur={(e) => commitNow(e.currentTarget.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && !composingRef.current) {
-            commitNow(e.currentTarget.value);
-            e.currentTarget.blur();
-          } else if (e.key === "Escape") {
-            setDraftName(deck.name);
-            setNameError(false);
-            e.currentTarget.blur();
-          }
+        onChange={(event) => patch({ name: event.target.value })}
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing) return;
+          if (event.key === "Escape") patch({ name: previous.current });
+          if (event.key === "Enter" || event.key === "Escape") event.currentTarget.blur();
         }}
       />
-      {nameError && (
-        <span className="builder-name-hint" role="alert">
-          名称不能为空（最多 64 字）
-        </span>
-      )}
     </div>
   );
 }
@@ -161,14 +51,16 @@ function BuilderLegality({ model }: { model: BuilderModel }) {
 }
 
 export function BuilderHeader({ model }: { model: BuilderModel }) {
-  const { deck, isUnsavedDraft, switchingFormat, switchFormat, setRoute, clearNewDeckDraft } =
-    model;
-
-  const handleBack = () => {
-    if (isUnsavedDraft) clearNewDeckDraft();
-    setRoute("decks");
-  };
-
+  const { deck, switchingFormat, switchFormat, setRoute, returnRoute } = model;
+  const back = returnRoute === "play" ? "对战大厅" : returnRoute === "home" ? "主页" : "我的卡组";
+  const excess = model.breakdown.total - 60;
+  const message =
+    model.saveError ||
+    (!deck.name.trim()
+      ? "请输入卡组名称"
+      : excess > 0
+        ? "超出 " + excess + " 张，移除后即可保存"
+        : "");
   return (
     <header className="builder-header" data-testid="builder-header">
       <div className="builder-header-left">
@@ -176,14 +68,22 @@ export function BuilderHeader({ model }: { model: BuilderModel }) {
           type="button"
           className="btn btn-line btn-sm builder-back-btn"
           data-testid="builder-back-btn"
-          aria-label="返回我的卡组"
-          onClick={handleBack}
+          aria-label={"返回" + back}
+          onClick={() => setRoute(returnRoute ?? "decks")}
         >
           <UiIcon name="arrow-left" size={15} />
-          <span>我的卡组</span>
+          <span>{back}</span>
         </button>
         <BuilderNameField model={model} />
-        <BuilderSyncBadge model={model} />
+        <button
+          type="button"
+          className={model.dirty ? "btn btn-navy btn-sm" : "btn btn-line btn-sm"}
+          data-testid="builder-save-btn"
+          disabled={!model.canSave}
+          onClick={() => void model.save()}
+        >
+          {model.saving ? "保存中…" : "保存卡组"}
+        </button>
       </div>
 
       <div className="builder-header-right">
@@ -191,7 +91,7 @@ export function BuilderHeader({ model }: { model: BuilderModel }) {
           <FormatPicker
             prefix="builder-format"
             value={deck.format}
-            disabled={switchingFormat}
+            disabled={switchingFormat || model.saving}
             compact
             showCaption={false}
             ariaLabel="卡组赛制"
@@ -209,13 +109,18 @@ export function BuilderHeader({ model }: { model: BuilderModel }) {
           type="button"
           className="btn btn-y btn-sm builder-test-hand"
           data-testid="open-test-hand-btn"
-          disabled={!model.facesReady || !model.legality.legal}
+          disabled={model.busy || !model.facesReady || !model.legality.legal}
           onClick={() => model.openTestHand()}
         >
           <UiIcon name="shuffle" size={14} />
           起手试抽
         </button>
       </div>
+      {message && (
+        <p className={styles.error} role="alert">
+          {message}
+        </p>
+      )}
     </header>
   );
 }

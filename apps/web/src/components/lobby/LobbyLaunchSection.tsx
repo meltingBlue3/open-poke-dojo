@@ -1,11 +1,12 @@
+import { LobbyEditButton } from "./LobbyEditButton";
+import styles from "./LobbyEditButton.module.css";
 import { UiIcon } from "@open-poke-dojo/ui";
 import type { DeckDetailModel } from "./useLobbyState";
 
 export function LobbyLaunchSection({ model }: { model: DeckDetailModel }) {
   const {
     mode,
-    setEditingDeckId,
-    setRoute,
+    editLobbyDeck,
     matchError,
     isOnlineAuthed,
     inspectedDeck,
@@ -22,41 +23,41 @@ export function LobbyLaunchSection({ model }: { model: DeckDetailModel }) {
           {matchError}
         </div>
       )}
-      {canContinueDraft ? (
-        <button
-          type="button"
-          className="btn btn-y lobby-launch-btn"
-          data-testid="lobby-continue-builder-btn"
-          onClick={() => {
-            setEditingDeckId(inspectedDeck.id);
-            setRoute("builder");
-          }}
-        >
-          <UiIcon name="cards" size={16} />
-          继续构筑这套卡组
-        </button>
-      ) : (
-        <button
-          type="button"
-          className="btn btn-y lobby-launch-btn"
-          data-testid="launch-match-btn"
-          disabled={!canLaunch}
-          onClick={handleLaunch}
-        >
-          <UiIcon name={canLaunch ? "play" : "lock"} size={16} />
-          {!isOnlineAuthed
-            ? "请先连接对战服务器"
-            : !canLaunch
-              ? "当前赛制卡组不可出战"
-              : mode === "online_matchmaking"
-                ? "开始在线匹配"
-                : mode === "solo_mirror"
-                  ? "开始双边试牌"
-                  : mode === "ai_practice"
-                    ? "开始 AI 练习"
-                    : "创建好友房并准备"}
-        </button>
-      )}
+      <div className={styles.actions}>
+        {canContinueDraft ? (
+          <button
+            type="button"
+            className="btn btn-y lobby-launch-btn"
+            data-testid="lobby-continue-builder-btn"
+            onClick={() => editLobbyDeck(inspectedDeck.id)}
+          >
+            <UiIcon name="cards" size={16} />
+            继续构筑这套卡组
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="btn btn-y lobby-launch-btn"
+            data-testid="launch-match-btn"
+            disabled={!canLaunch}
+            onClick={handleLaunch}
+          >
+            <UiIcon name={canLaunch ? "play" : "lock"} size={16} />
+            {!isOnlineAuthed
+              ? "请先连接对战服务器"
+              : !canLaunch
+                ? "当前赛制卡组不可出战"
+                : mode === "online_matchmaking"
+                  ? "开始在线匹配"
+                  : mode === "solo_mirror"
+                    ? "开始双边试牌"
+                    : mode === "ai_practice"
+                      ? "开始 AI 练习"
+                      : "创建好友房并准备"}
+          </button>
+        )}
+        {!canContinueDraft && <LobbyEditButton deck={inspectedDeck} onEdit={editLobbyDeck} />}
+      </div>
     </div>
   );
 }

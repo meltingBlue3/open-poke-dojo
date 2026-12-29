@@ -22,7 +22,9 @@ export function BuilderDeckColumn({ model }: { model: BuilderModel }) {
     <section className="builder-panel builder-deck-panel" aria-label="当前卡组">
       <div className="builder-deck-toolbar">
         <div className="builder-deck-count">
-          <b>{breakdown.total}</b>
+          <b style={breakdown.total > 60 ? { color: "var(--coral-d)" } : undefined}>
+            {breakdown.total}
+          </b>
           <span>/ 60 张</span>
         </div>
 

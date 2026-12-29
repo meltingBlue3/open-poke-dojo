@@ -1,4 +1,4 @@
-import type { UserDeck } from "../../services/dojoStore";
+import { useDojoStore, type UserDeck } from "../../services/dojoStore";
 import { useLobbyInputs } from "./useLobbyInputs";
 import { resolveLobbyDecks } from "./resolveLobbyDecks";
 
@@ -58,7 +58,19 @@ export function useLobbyState() {
       setMobileDrawerOpen(true);
     }
   };
-  return { ...selections, handleLaunch, handleSelectDeckCard };
+  const editLobbyDeck = (editedId: string) => {
+    useDojoStore.getState().editDeckFrom(editedId, {
+      route: "play",
+      editedId,
+      deckAId: selections.deckAId,
+      deckBId: selections.deckBId,
+      slot: soloPreviewSlot,
+      aiDifficulty,
+      allowSpectators,
+      joinCode: selections.joinCode,
+    });
+  };
+  return { ...selections, handleLaunch, handleSelectDeckCard, editLobbyDeck };
 }
 
 export type LobbyModel = ReturnType<typeof useLobbyState>;

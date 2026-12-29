@@ -14,6 +14,7 @@ import { usePrintFaces, useDecksQuery } from "../../services/queries";
 import { useIsMobile } from "../../hooks/useViewport";
 import { checkDeckLegality, getDeckBreakdown } from "../../utils/deckHelpers";
 import { defaultPublicFormat } from "../../utils/deckBuilderUtils";
+import { useBuilderDraft } from "./useBuilderDraft";
 import { prepareBuilder } from "./builderActions";
 
 export { prepareBuilder };
@@ -25,24 +26,18 @@ function resolveBuilderDeck(
   decks: readonly UserDeck[],
   editingDeckId: string,
   unsavedDeckDraft: { name: string; format: Format } | null,
-): { deck: UserDeck | null; isUnsavedDraft: boolean } {
-  if (unsavedDeckDraft && !editingDeckId) {
-    return {
-      isUnsavedDraft: true,
-      deck: {
-        id: UNSAVED_DRAFT_ID,
-        revision: 0,
-        name: unsavedDeckDraft.name,
-        format: unsavedDeckDraft.format,
-        accentHex: "#2F80ED",
-        cards: [],
-        updatedAt: "未保存草稿",
-      },
-    };
+): UserDeck | null {
+  if (!unsavedDeckDraft || editingDeckId) {
+    return decks.find((deck) => deck.id === editingDeckId) ?? decks[0] ?? null;
   }
   return {
-    isUnsavedDraft: false,
-    deck: decks.find((d) => d.id === editingDeckId) ?? decks[0] ?? null,
+    id: UNSAVED_DRAFT_ID,
+    revision: 0,
+    name: unsavedDeckDraft.name,
+    format: unsavedDeckDraft.format,
+    accentHex: "#2F80ED",
+    cards: [],
+    updatedAt: "未保存草稿",
   };
 }
 
@@ -51,15 +46,8 @@ function useBuilderStoreBindings() {
     account: useDojoStore((s) => s.account),
     editingDeckId: useDojoStore((s) => s.editingDeckId),
     unsavedDeckDraft: useDojoStore((s) => s.unsavedDeckDraft),
-    deckSyncStatus: useDojoStore((s) => s.deckSyncStatus),
-    deckSyncError: useDojoStore((s) => s.deckSyncError),
     setRoute: useDojoStore((s) => s.setRoute),
     startNewDeckDraft: useDojoStore((s) => s.startNewDeckDraft),
-    updateNewDeckDraft: useDojoStore((s) => s.updateNewDeckDraft),
-    clearNewDeckDraft: useDojoStore((s) => s.clearNewDeckDraft),
-    createDeck: useDojoStore((s) => s.createDeck),
-    updateDeck: useDojoStore((s) => s.updateDeck),
-    refreshDecks: useDojoStore((s) => s.refreshDecks),
     showToast: useDojoStore((s) => s.showToast),
     setZoomCard: useDojoStore((s) => s.setZoomCard),
   };
@@ -93,11 +81,9 @@ export function useDeckBuilderState() {
   const store = useBuilderStoreBindings();
   const filters = useBuilderFilterState();
   const { data: decks } = useDecksQuery();
-  const { deck, isUnsavedDraft } = resolveBuilderDeck(
-    decks,
-    store.editingDeckId,
-    store.unsavedDeckDraft,
-  );
+  const initial = resolveBuilderDeck(decks, store.editingDeckId, store.unsavedDeckDraft);
+  const editor = useBuilderDraft(initial);
+  const { deck } = editor;
   const format = deck?.format ?? defaultPublicFormat();
   const ids = useMemo(() => deck?.cards.map((entry) => entry.printId) ?? [], [deck]);
   const deckFaces = usePrintFaces(format, ids, Boolean(deck && ids.length > 0));
@@ -149,10 +135,9 @@ export function useDeckBuilderState() {
     ...store,
     ...filters,
     decks,
-    isUnsavedDraft,
+    ...editor,
     importOpen,
     setImportOpen,
-    deck,
     format,
     deckFaces,
     facesReady,
@@ -178,6 +163,7 @@ export function useDeckBuilderState() {
     setRevealPrizes,
     statsSummary,
     setStatsSummary,
+    canSave: editor.canSave && facesReady,
     countMap,
     browse,
   } as const;

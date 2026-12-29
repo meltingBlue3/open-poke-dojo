@@ -50,5 +50,7 @@ export function initialState() {
     battleAimLine: true,
     battleSidebarCollapsed: false,
     profileEntry: null,
+    builderOrigin: null,
+    guardBuilderExit: null,
   };
 }

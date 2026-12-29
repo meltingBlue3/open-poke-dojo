@@ -261,7 +261,7 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     await expect(page.getByTestId("lobby-empty-state")).toBeVisible();
     await page.getByTestId("lobby-empty-create-btn").click();
     await expect(page.getByTestId("builder-draft-empty-state")).toBeVisible();
-    await expect(page.getByTestId("builder-sync-status")).toContainText("未保存草稿");
+    await expect(page.getByTestId("builder-save-btn")).toBeDisabled();
     await page.getByTestId("nav-play").click();
     await expect(page.getByTestId("lobby-empty-state")).toBeVisible();
     await page.getByTestId("mode-tab-friend_room").click();
@@ -279,7 +279,7 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     await page.getByTestId("nav-home").click();
     await page.getByTestId("home-create-deck-btn").click();
     await expect(page.getByTestId("builder-draft-empty-state")).toBeVisible();
-    await expect(page.getByTestId("builder-sync-status")).toContainText("未保存草稿");
+    await expect(page.getByTestId("builder-save-btn")).toBeDisabled();
     if (isMobile) {
       await assertMobileFormFontSizes(page, "deck-builder-header");
       await expect(page.getByTestId("builder-mobile-goto-catalog-btn")).toBeVisible();
@@ -300,8 +300,9 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     const nameInput = page.getByTestId("builder-deck-name-input");
     await nameInput.fill("自定义草稿卡组");
     await nameInput.press("Enter");
+    await page.getByTestId("builder-save-btn").click();
     await createDraftResp;
-    await expect(page.getByTestId("builder-sync-status")).toContainText("已同步");
+    await expect(page.getByTestId("builder-save-btn")).toBeDisabled();
 
     // Returning to Home with only a 0/60 draft must show "继续构筑" (no "开始对战" / "切换" / "开始第一局练牌")
     await page.getByTestId("nav-home").click();
@@ -523,7 +524,16 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     await page.getByTestId("deck-inc-2").click();
     await expect(status).toContainText("60/60");
     await expect(testHandBtn).toBeEnabled();
-    await expect(page.getByTestId("deck-inc-2")).toBeDisabled();
+    await page.getByTestId("deck-inc-2").click();
+    await expect(status).toContainText("61/60");
+    await expect(page.getByTestId("builder-save-btn")).toBeDisabled();
+    await expect(testHandBtn).toBeDisabled();
+    await page.getByTestId("builder-back-btn").click();
+    await expect(page.getByRole("button", { name: "保存并离开" })).toBeDisabled();
+    await page.getByRole("button", { name: "取消", exact: true }).click();
+    await page.getByTestId("deck-dec-2").click();
+    await expect(status).toContainText("60/60");
+    await expect(page.getByTestId("builder-save-btn")).toBeDisabled();
 
     // Launch Test Hand simulator
     await testHandBtn.click();
@@ -1983,5 +1993,97 @@ test("format-scoped catalog switches the effective face and prevents saving an i
   if (testInfo.project.name.includes("mobile")) {
     await page.getByRole("tab", { name: "添加卡牌", exact: true }).click();
   }
+  await assertNoHorizontalOverflow(page);
+});
+
+test("Manual builder save, discard and return to the selected lobby deck", async ({
+  page,
+  isMobile,
+}) => {
+  await loginAsGuest(page);
+  const ids = await seedVerificationDecks(page, ["deck-charizard-ex", "deck-gardevoir-ex"]);
+  const writes: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "PATCH" && request.url().includes("/api/decks/"))
+      writes.push(request.url());
+  });
+  await page.getByTestId("nav-play").click();
+  const id = ids["deck-charizard-ex"];
+  const card = page.getByTestId("lobby-deck-" + id);
+  await card.click();
+  await page.getByTestId("lobby-edit-btn").click();
+  const name = page.getByTestId("builder-deck-name-input");
+  const save = page.getByTestId("builder-save-btn");
+  await name.fill("临时修改");
+  await page.getByTestId("deck-dec-2").click();
+  await page.getByTestId("nav-home").click();
+  await page.getByRole("button", { name: "取消", exact: true }).click();
+  await expect(name).toHaveValue("临时修改");
+  await page.getByTestId("builder-back-btn").click();
+  await page.getByRole("button", { name: "放弃修改" }).click();
+  await expect(card).not.toContainText("临时修改");
+  expect(writes).toHaveLength(0);
+  const edit = page.getByTestId(isMobile ? "lobby-mobile-edit-btn" : "lobby-edit-btn");
+  await edit.click();
+  await expect(page.getByTestId("builder-legality-status")).toContainText("60/60");
+  await name.fill("大厅手动保存");
+  await save.click();
+  await expect(card).toContainText("大厅手动保存");
+  await expect(edit).toHaveAccessibleName(/大厅手动保存/);
+  expect(writes).toHaveLength(1);
+  await edit.click();
+  await page.getByTestId("deck-dec-2").click();
+  await page.getByTestId("builder-back-btn").click();
+  await page.getByRole("button", { name: "保存并离开" }).click();
+  await expect(card).toContainText("59/60");
+  expect(writes).toHaveLength(2);
+  await assertNoHorizontalOverflow(page);
+});
+
+test("Builder returns to home and preserves lobby modes and sides", async ({ page, isMobile }) => {
+  await loginAsGuest(page);
+  await seedVerificationDecks(page, ["deck-charizard-ex", "deck-gardevoir-ex"]);
+  const homeEdit = page.getByRole("button", { name: "编辑卡组", exact: true });
+  const name = page.getByTestId("builder-deck-name-input");
+  const back = page.getByTestId("builder-back-btn");
+  await homeEdit.click();
+  await expect(back).toHaveAccessibleName("返回主页");
+  await back.click();
+  await homeEdit.click();
+  await name.fill("主页修改");
+  await page.getByTestId("builder-save-btn").click();
+  await expect(homeEdit).toBeVisible();
+  await page.getByTestId("nav-play").click();
+  const config = page.getByTestId("lobby-mobile-config-btn");
+  const edit = page.getByTestId("lobby-edit-btn");
+  await page.getByTestId("mode-tab-solo_mirror").click();
+  if (isMobile) await config.click();
+  const sideB = page.getByTestId("solo-focus-B");
+  await sideB.click();
+  const bName = await sideB.locator(".lobby-slot-deck").innerText();
+  await edit.click();
+  await expect(name).toHaveValue(bName);
+  await name.fill("试牌对手");
+  await page.getByTestId("builder-save-btn").click();
+  if (isMobile) await config.click();
+  await expect(sideB).toHaveAttribute("aria-pressed", "true");
+  await expect(sideB).toContainText("试牌对手");
+  await expect(page.getByTestId("solo-focus-A")).not.toContainText("试牌对手");
+  if (isMobile) await page.keyboard.press("Escape");
+  await page.getByTestId("mode-tab-ai_practice").click();
+  if (isMobile) await config.click();
+  const beginner = page.getByTestId("ai-diff-beginner");
+  await beginner.click();
+  await edit.click();
+  await back.click();
+  if (isMobile) await config.click();
+  await expect(beginner).toHaveClass(/is-active/);
+  if (isMobile) await page.keyboard.press("Escape");
+  await page.getByTestId("mode-tab-friend_room").click();
+  await page.getByTestId(isMobile ? "lobby-mobile-edit-btn" : "lobby-edit-btn").click();
+  await back.click();
+  await expect(
+    page.getByTestId(isMobile ? "lobby-mobile-quick-launch-btn" : "launch-match-btn"),
+  ).toContainText(/创建/);
   await assertNoHorizontalOverflow(page);
 });

@@ -218,6 +218,8 @@ function createLogout({ set, runtime }: StoreContext): DojoStoreState["logout"] 
     const freshDecks = cloneInitialDecks();
     set({
       route: "login",
+      builderOrigin: null,
+      guardBuilderExit: null,
       authToken: null,
       onlineMatchId: null,
       activeRoom: null,

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { isDeckList } from "@open-poke-dojo/cards/client";
-import type { Format } from "@open-poke-dojo/cards/client";
+import type { DeckCardEntry, Format } from "@open-poke-dojo/cards/client";
 import { UiIcon } from "@open-poke-dojo/ui";
 import { catalog, CatalogChanged, catalogScope, ensurePrintFaces } from "../services/catalog";
 import { apiClient, ApiError } from "../services/apiClient";
@@ -53,10 +53,11 @@ function importIssue(cause: unknown, isText: boolean): { issue: string; retryabl
 export interface ImportDeckModalProps {
   open: boolean;
   onClose: () => void;
+  onImport?: (data: { name: string; format: Format; cards: DeckCardEntry[] }) => void;
   initialFormat?: Format | undefined;
 }
 
-export function ImportDeckModal({ open, onClose, initialFormat }: ImportDeckModalProps) {
+export function ImportDeckModal({ open, onClose, initialFormat, onImport }: ImportDeckModalProps) {
   const authToken = useDojoStore((s) => s.authToken);
   const createDeck = useDojoStore((s) => s.createDeck);
   const setRoute = useDojoStore((s) => s.setRoute);
@@ -155,12 +156,14 @@ export function ImportDeckModal({ open, onClose, initialFormat }: ImportDeckModa
         setError("卡池版本已更新，请刷新页面后重新导入");
         return;
       }
-      createDeck(sanitizeDeckName(name, "导入卡组"), format, result.cards);
+      const deckName = sanitizeDeckName(name, "导入卡组");
+      if (onImport) onImport({ name: deckName, format, cards: result.cards });
+      else createDeck(deckName, format, result.cards);
       setCode("");
       setName("导入卡组");
       onCloseRef.current();
       showToast("卡组导入成功");
-      setRoute("builder");
+      if (!onImport) setRoute("builder");
     } catch (cause) {
       if (!request.signal.aborted) setError(importIssue(cause, textList).issue);
     } finally {

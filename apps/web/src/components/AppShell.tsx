@@ -93,8 +93,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       return;
     }
     if (serverOnline && authToken && /^\d{3}-\d{3}$/.test(incomingInvite.roomCode)) {
-      openLobbyWithMode("friend_room");
-      void joinFriendRoom(incomingInvite.roomCode, defaultDeck.id, incomingInvite.format);
+      const join = () => {
+        openLobbyWithMode("friend_room");
+        void joinFriendRoom(incomingInvite.roomCode, defaultDeck.id, incomingInvite.format);
+      };
+      const guard = useDojoStore.getState().guardBuilderExit;
+      if (guard) guard(join);
+      else join();
       return;
     }
     showToast("无法加入好友房，请检查网络连接和房号");

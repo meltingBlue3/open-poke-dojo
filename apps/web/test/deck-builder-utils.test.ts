@@ -129,14 +129,14 @@ describe("Deck builder rules, sorting, text export, and draft sync", () => {
       limitKind: "prism_star",
     });
 
-    // Basic Energy is unlimited up to 60 total
+    // Total size is enforced at save time, not during editing
     expect(checkCanAddCard([{ printId: 501, count: 12 }], basicE, faces)).toEqual({
       allowed: true,
     });
     expect(checkCanAddCard([{ printId: 501, count: 60 }], basicE, faces)).toMatchObject({
-      allowed: false,
-      limitKind: "deck_full",
+      allowed: true,
     });
+    expect(applyCardQuantityChange([{ printId: 501, count: 60 }], 501, 61)[0]?.count).toBe(61);
   });
 
   it("updates card quantities in-place and keeps default structure order stable on +/- edits", () => {

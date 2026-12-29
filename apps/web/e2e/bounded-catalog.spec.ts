@@ -54,6 +54,7 @@ test("large catalog pages, searches, and admits only playable print IDs to a dra
   const nameField = page.getByTestId("builder-deck-name-input");
   await nameField.fill("分页试牌草稿");
   await nameField.press("Enter");
+  await page.getByTestId("builder-save-btn").click();
   const createdDeck = (await (await draftCreated).json()) as { id: string };
   await page.getByTestId("builder-back-btn").click();
   await page.getByTestId("deck-subnav-gallery").click();
@@ -120,6 +121,7 @@ test("large catalog pages, searches, and admits only playable print IDs to a dra
       r.request().method() === "PATCH" && new URL(r.url()).pathname.includes("/decks/") && r.ok(),
   );
   await add.click();
+  await page.getByTestId("builder-save-btn").click();
   await saved;
   if (isMobile) await page.getByRole("tab", { name: "当前卡组 (1/60)" }).click();
   await expect(page.getByTestId("builder-draft-empty-state")).toHaveCount(0);

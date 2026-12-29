@@ -10,7 +10,7 @@ export type DeckSortMode = "structure" | "hp" | "count" | "name";
 export interface AddCardCheck {
   allowed: boolean;
   reason?: string;
-  limitKind?: "deck_full" | "copy_limit" | "radiant" | "ace_spec" | "prism_star";
+  limitKind?: "copy_limit" | "radiant" | "ace_spec" | "prism_star";
 }
 
 export interface GroupedDeckEntry {
@@ -84,7 +84,7 @@ export function isUnlimitedBasicEnergy(
 
 /**
  * Checks whether adding `delta` copies (default 1) of `candidate` complies with
- * PTCG deck construction limits (60 total, 4 same-name, 1 Radiant, 1 ACE SPEC, 1 Prism Star per name).
+ * Editing limits (4 same-name, 1 Radiant, 1 ACE SPEC, 1 Prism Star per name).
  */
 export function checkCanAddCard(
   cards: readonly DeckCardEntry[],
@@ -93,10 +93,6 @@ export function checkCanAddCard(
   delta = 1,
 ): AddCardCheck {
   if (delta <= 0) return { allowed: true };
-  const total = cards.reduce((sum, entry) => sum + entry.count, 0);
-  if (total + delta > 60) {
-    return { allowed: false, limitKind: "deck_full", reason: "卡组已满 60 张" };
-  }
   if (isUnlimitedBasicEnergy(candidate)) {
     return { allowed: true };
   }
@@ -148,11 +144,6 @@ export function checkCatalogRowAddable(
   const loadedFace = faces[row.printId];
   if (loadedFace) return checkCanAddCard(cards, loadedFace, faces, 1);
 
-  const total = cards.reduce((sum, entry) => sum + entry.count, 0);
-  if (total >= 60) {
-    return { allowed: false, limitKind: "deck_full", reason: "卡组已满 60 张" };
-  }
-
   let sameNameCount = 0;
   let seenBasicEnergy = false;
   let seenPrism = false;
@@ -189,7 +180,7 @@ export function applyCardQuantityChange(
   printId: number,
   nextCount: number,
 ): DeckCardEntry[] {
-  const clamped = Math.max(0, Math.min(60, Math.floor(nextCount)));
+  const clamped = Math.max(0, Math.floor(nextCount));
   const exists = cards.some((entry) => entry.printId === printId);
   if (clamped === 0) {
     return cards.filter((entry) => entry.printId !== printId);

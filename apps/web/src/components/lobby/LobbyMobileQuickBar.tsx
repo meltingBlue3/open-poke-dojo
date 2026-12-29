@@ -1,3 +1,4 @@
+import { LobbyEditButton } from "./LobbyEditButton";
 import { UiIcon } from "@open-poke-dojo/ui";
 import type { LobbyModel } from "./useLobbyState";
 
@@ -32,8 +33,10 @@ function quickSummarySubtitle(model: LobbyModel): { text: string; tone: "ok" | "
     };
   }
   if (mode === "solo_mirror") {
+    const other =
+      model.soloPreviewSlot === "B" ? `A · ${deckA.name}` : `B · ${deckB?.name ?? "未选"}`;
     return {
-      text: isSingleDeckMirror ? "镜像内战" : `B · ${deckB?.name ?? "未选"}`,
+      text: isSingleDeckMirror ? "镜像内战" : other,
       tone: canLaunch ? "ok" : "warn",
     };
   }
@@ -56,8 +59,7 @@ export function LobbyMobileQuickBar({ model }: { model: LobbyModel }) {
     canLaunch,
     handleLaunch,
     setMobileDrawerOpen,
-    setEditingDeckId,
-    setRoute,
+    editLobbyDeck,
   } = model;
 
   if (!deckA) return null;
@@ -74,7 +76,11 @@ export function LobbyMobileQuickBar({ model }: { model: LobbyModel }) {
     <div className="lobby-mobile-quickbar" data-testid="lobby-mobile-quick-bar">
       <div className="lobby-mobile-quick-summary">
         <div className="lobby-mobile-quick-title">
-          <b>{deckA.name}</b>
+          <b>
+            {model.mode === "solo_mirror" && model.soloPreviewSlot === "B"
+              ? `B · ${inspectedDeck?.name ?? "未选"}`
+              : deckA.name}
+          </b>
         </div>
         <span
           className={`lobby-mobile-quick-sub ${sub.tone === "ok" ? "is-ok" : sub.tone === "warn" ? "is-warn" : ""}`}
@@ -99,10 +105,7 @@ export function LobbyMobileQuickBar({ model }: { model: LobbyModel }) {
             type="button"
             className="btn btn-y btn-sm"
             data-testid="lobby-mobile-quick-launch-btn"
-            onClick={() => {
-              setEditingDeckId(inspectedDeck.id);
-              setRoute("builder");
-            }}
+            onClick={() => editLobbyDeck(inspectedDeck.id)}
           >
             <UiIcon name="cards" size={14} />
             继续构筑
@@ -118,6 +121,9 @@ export function LobbyMobileQuickBar({ model }: { model: LobbyModel }) {
             <UiIcon name={canLaunch ? "play" : "lock"} size={14} />
             {quickLaunchLabel(model)}
           </button>
+        )}
+        {!canContinueDraft && inspectedDeck && (
+          <LobbyEditButton deck={inspectedDeck} onEdit={editLobbyDeck} compact />
         )}
       </div>
     </div>

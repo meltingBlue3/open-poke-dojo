@@ -18,7 +18,8 @@ export function useLobbyInputs() {
   const activeRoom = useDojoStore((s) => s.activeRoom);
   const matchmakingActive = useDojoStore((s) => s.matchmakingActive);
   const startNewDeckDraft = useDojoStore((s) => s.startNewDeckDraft);
-  const setEditingDeckId = useDojoStore((s) => s.setEditingDeckId);
+  const origin = useDojoStore((s) => s.builderOrigin);
+  const resume = origin?.route === "play" ? origin : null;
   const setRoute = useDojoStore((s) => s.setRoute);
   const startMatch = useDojoStore((s) => s.startMatch);
   const joinMatchmaking = useDojoStore((s) => s.joinMatchmaking);
@@ -34,10 +35,16 @@ export function useLobbyInputs() {
   const { data: decks } = useDecksQuery();
 
   const defaultDeck = decks.find((d) => d.id === account.defaultDeckId);
-  const [selectedFormat, setFormat] = useState<Format>(() =>
-    defaultDeck && catalog.formats.includes(defaultDeck.format)
-      ? defaultDeck.format
-      : catalog.formats[0]!,
+  const edited = decks.find((d) => d.id === resume?.editedId);
+  useEffect(() => {
+    if (resume) useDojoStore.setState({ builderOrigin: null });
+  }, [resume]);
+  const [selectedFormat, setFormat] = useState<Format>(
+    () =>
+      edited?.format ??
+      (defaultDeck && catalog.formats.includes(defaultDeck.format)
+        ? defaultDeck.format
+        : catalog.formats[0]!),
   );
   const format = mode === "friend_room" && activeRoom ? activeRoom.format : selectedFormat;
   const matchingFormat = decks.filter((d) => d.format === format);
@@ -49,12 +56,14 @@ export function useLobbyInputs() {
     matchingFormat.length > 0,
   );
   const profileReady = Boolean(profile.data);
-  const [selectedA, setDeckAId] = useState<string>();
-  const [selectedB, setDeckBId] = useState<string>();
-  const [soloPreviewSlot, setSoloPreviewSlot] = useState<"A" | "B">("A");
-  const [aiDifficulty, setAiDifficulty] = useState<Difficulty>("tactical");
-  const [joinCode, setJoinCode] = useState<string>("");
-  const [allowSpectators, setAllowSpectators] = useState<boolean>(account.settings.allowSpectate);
+  const [selectedA, setDeckAId] = useState<string | undefined>(resume?.deckAId);
+  const [selectedB, setDeckBId] = useState(resume?.deckBId);
+  const [soloPreviewSlot, setSoloPreviewSlot] = useState<"A" | "B">(resume?.slot ?? "A");
+  const [aiDifficulty, setAiDifficulty] = useState<Difficulty>(resume?.aiDifficulty ?? "tactical");
+  const [joinCode, setJoinCode] = useState<string>(resume?.joinCode ?? "");
+  const [allowSpectators, setAllowSpectators] = useState<boolean>(
+    resume?.allowSpectators ?? account.settings.allowSpectate,
+  );
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [matchingSec, setMatchingSec] = useState(0);
@@ -84,7 +93,6 @@ export function useLobbyInputs() {
     activeRoom,
     matchmakingActive,
     startNewDeckDraft,
-    setEditingDeckId,
     setRoute,
     startMatch,
     joinMatchmaking,

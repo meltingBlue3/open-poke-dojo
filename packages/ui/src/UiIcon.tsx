@@ -11,6 +11,7 @@ export type UiIconName =
   | "filter"
   | "close"
   | "check"
+  | "edit"
   | "plus"
   | "minus"
   | "copy"

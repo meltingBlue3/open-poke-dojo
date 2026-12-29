@@ -41,7 +41,7 @@ export function HomeScreen() {
   const updateProfile = useDojoStore((s) => s.updateProfile);
   const startNewDeckDraft = useDojoStore((s) => s.startNewDeckDraft);
   const setZoomCard = useDojoStore((s) => s.setZoomCard);
-  const setEditingDeckId = useDojoStore((s) => s.setEditingDeckId);
+  const editDeckFrom = useDojoStore((s) => s.editDeckFrom);
   const challengeFriend = useDojoStore((s) => s.challengeFriend);
 
   const { data: decks } = useDecksQuery();
@@ -78,8 +78,7 @@ export function HomeScreen() {
       cardBackId={account.cosmetics.cardBackId}
       onStartBattle={() => openLobbyWithMode("online_matchmaking")}
       onEditDeck={(deckId) => {
-        setEditingDeckId(deckId);
-        setRoute("builder");
+        editDeckFrom(deckId, { route: "home" });
       }}
       onCreateDeck={() => startNewDeckDraft()}
       onOpenImport={() => setImportOpen(true)}
@@ -207,8 +206,7 @@ export function HomeScreen() {
                       variant: "ghost",
                       testId: "home-recent-continue-deck-btn",
                       onClick: () => {
-                        setEditingDeckId(activeDeck.id);
-                        setRoute("builder");
+                        editDeckFrom(activeDeck.id, { route: "home" });
                       },
                     }
                   : {

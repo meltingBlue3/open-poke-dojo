@@ -1,5 +1,5 @@
 import { type DeckCardEntry, type Format } from "@open-poke-dojo/cards/client";
-import { apiClient } from "../apiClient";
+import { ApiError, apiClient } from "../apiClient";
 import {
   buildDuplicateDeckName,
   defaultPublicFormat,
@@ -238,8 +238,63 @@ function createDeleteDeck({ set, get, runtime }: StoreContext): DojoStoreState["
   };
 }
 
+function createSaveBuilderDeck({
+  get,
+  set,
+  runtime,
+}: StoreContext): DojoStoreState["saveBuilderDeck"] {
+  return async ({ id, revision, name, format, cards }) => {
+    const { authToken, serverOnline } = get();
+    if (!authToken || !serverOnline) throw Error("请连接服务器后再保存。");
+    const gen = runtime.sessionGeneration;
+    const checkSession = () => {
+      if (!runtime.isSessionCurrent(gen, authToken)) throw Error("登录状态已变更。");
+    };
+    await runtime.deckSyncQueue;
+    checkSession();
+    const body = { name: name.trim(), format, cards };
+    const target = runtime.resolveRemoteDeckId(id);
+    const record = await (
+      revision === 0
+        ? apiClient.createDeck(body)
+        : apiClient.updateDeck(target, { ...body, expectedRevision: revision })
+    ).catch(async (error) => {
+      checkSession();
+      if (error instanceof ApiError && error.status === 409) {
+        await get().refreshDecks();
+        throw Error("卡组已在其他页面修改，请返回后重新编辑。");
+      }
+      throw Error("保存失败，修改已保留，请重试。");
+    });
+    checkSession();
+    const saved = mapServerDeck(record);
+    const promote = !get().account.defaultDeckId;
+    set((state) => ({
+      decks:
+        revision === 0
+          ? [saved, ...state.decks]
+          : state.decks.map((deck) => (deck.id === target ? saved : deck)),
+      deckRevision: state.deckRevision + 1,
+      editingDeckId: saved.id,
+      unsavedDeckDraft: null,
+      account: promote ? { ...state.account, defaultDeckId: saved.id } : state.account,
+    }));
+    if (promote)
+      runtime.enqueueProfileSync(() => apiClient.patchProfile({ defaultDeckId: saved.id }));
+    return saved;
+  };
+}
+
 export function createDeckSlice(ctx: StoreContext) {
   return {
+    saveBuilderDeck: createSaveBuilderDeck(ctx),
+    editDeckFrom: (id: string, builderOrigin: NonNullable<DojoStoreState["builderOrigin"]>) =>
+      ctx.set({
+        builderOrigin,
+        editingDeckId: id,
+        unsavedDeckDraft: null,
+        route: "builder",
+      }),
     refreshDecks: createRefreshDecks(ctx),
     setEditingDeckId: createSetEditingDeckId(ctx),
     startNewDeckDraft: createStartNewDeckDraft(ctx),

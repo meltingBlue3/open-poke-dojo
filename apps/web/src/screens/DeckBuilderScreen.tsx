@@ -9,6 +9,7 @@ import {
   type BuilderModel,
 } from "../components/builder/useDeckBuilderState";
 import { BuilderEmptyState } from "../components/builder/BuilderEmptyState";
+import { BuilderLeaveDialog } from "../components/builder/BuilderLeaveDialog";
 import { BuilderHeader } from "../components/builder/BuilderHeader";
 import { BuilderCatalogColumn } from "../components/builder/BuilderCatalogColumn";
 import { BuilderDeckColumn } from "../components/builder/BuilderDeckColumn";
@@ -50,6 +51,7 @@ export function DeckBuilderScreen() {
   return (
     <div className="builder-workbench" data-testid="builder-workbench">
       <BuilderHeader model={model} />
+      {model.destination && <BuilderLeaveDialog model={model} />}
 
       {isMobile ? (
         <div className="builder-mobile-body">
@@ -100,6 +102,7 @@ export function DeckBuilderScreen() {
       <ImportDeckModal
         open={importOpen}
         initialFormat={format}
+        onImport={model.patch}
         onClose={() => setImportOpen(false)}
       />
     </div>

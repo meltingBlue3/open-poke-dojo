@@ -38,18 +38,32 @@ function createSetBattleSidebarCollapsed({
   return (battleSidebarCollapsed) => set({ battleSidebarCollapsed });
 }
 
-function createOpenProfile({ set }: StoreContext): DojoStoreState["openProfile"] {
-  return (section, match) =>
-    set({ route: "profile", profileEntry: { section, ...(match ? { match } : {}) } });
+function navigate({ get, set }: StoreContext, destination: Partial<DojoStoreState>) {
+  const { route, guardBuilderExit, builderOrigin } = get();
+  const leave = () =>
+    set({
+      profileEntry: null,
+      unsavedDeckDraft: null,
+      builderOrigin:
+        route === "builder" && destination.route === "play" && builderOrigin?.route === "play"
+          ? builderOrigin
+          : null,
+      ...destination,
+    });
+  if (route === "builder" && guardBuilderExit) guardBuilderExit(leave);
+  else leave();
 }
 
-function createSetRoute({ set }: StoreContext): DojoStoreState["setRoute"] {
-  return (route) =>
-    set((state) => ({
-      route,
-      profileEntry: null,
-      unsavedDeckDraft: route === "builder" ? state.unsavedDeckDraft : null,
-    }));
+function createOpenProfile(ctx: StoreContext): DojoStoreState["openProfile"] {
+  return (section, match) =>
+    navigate(ctx, { route: "profile", profileEntry: { section, ...(match ? { match } : {}) } });
+}
+
+function createSetRoute(ctx: StoreContext): DojoStoreState["setRoute"] {
+  return (route) => {
+    if (route === "builder") ctx.set({ route, profileEntry: null, builderOrigin: null });
+    else navigate(ctx, { route });
+  };
 }
 
 function createSetLobbyMode({ set }: StoreContext): DojoStoreState["setLobbyMode"] {

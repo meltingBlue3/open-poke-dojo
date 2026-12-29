@@ -280,6 +280,22 @@ export interface DojoStoreState {
   updateSettings: (patch: Partial<TrainerSettings>) => void;
 
   // Decks
+  builderOrigin:
+    | null
+    | { route: "home" }
+    | {
+        route: "play";
+        editedId: string;
+        deckAId: string | undefined;
+        deckBId: string | undefined;
+        slot: "A" | "B";
+        aiDifficulty: Difficulty;
+        allowSpectators: boolean;
+        joinCode: string;
+      };
+  guardBuilderExit: ((leave: () => void) => void) | null;
+  editDeckFrom: (deckId: string, origin: NonNullable<DojoStoreState["builderOrigin"]>) => void;
+  saveBuilderDeck: (deck: UserDeck) => Promise<UserDeck>;
   setEditingDeckId: (deckId: string) => void;
   startNewDeckDraft: (format?: Format) => void;
   updateNewDeckDraft: (patch: Partial<UnsavedDeckDraft>) => void;

@@ -54,6 +54,12 @@ export const UI_ICON_PATHS: Record<UiIconName, (c: StrokeCommon) => ReactNode> =
   filter: (c) => <path {...c} d="M4 5.5H20L14 12.4V18.2L10 19.8V12.4L4 5.5Z" />,
   close: (c) => <path {...c} d="M6 6L18 18M18 6L6 18" />,
   check: (c) => <path {...c} d="M5 12.5L9.8 17.2L19 7.5" />,
+  edit: (c) => (
+    <path
+      {...c}
+      d="M14.5 5.5l4 4M4 20l4.7-.9L20 7.8a2 2 0 0 0 0-2.8l-1-1a2 2 0 0 0-2.8 0L4.9 15.3 4 20Z"
+    />
+  ),
   plus: (c) => <path {...c} d="M12 5V19M5 12H19" />,
   minus: (c) => <path {...c} d="M5 12H19" />,
   copy: (c) => (
