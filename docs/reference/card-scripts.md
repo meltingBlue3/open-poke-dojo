@@ -301,3 +301,15 @@ last_reviewed: 2026-12-29
 | `stadium-retreat`              | `std.retreat-free-by-name-prefix`                                           | 在双边竞技场中按 `prefix` 将实际撤退费用归零                 |
 
 准入印刷、进化前身与未准入边界见[标准竞技卡账本](../archive/milestones/std-meta-m720c.md)。
+
+## M7.21a
+
+[标准核心轴](../../packages/rules/src/behaviors/std-m721a-axis.ts)按窗口复用，印刷见[准入表](../archive/milestones/std-meta-m721a.md)。
+
+| 窗口     | CardScript.id                                                | 条件                                                       |
+| -------- | ------------------------------------------------------------ | ---------------------------------------------------------- |
+| 手动特性 | `std.require-nonempty-deck`、`std.discard-energy-refill-six` | 检索前只查牌库非空；弃能后不足六张才允许支付               |
+| D1       | `std.rival-ability-count-50`、`std.cynthia-bench-counters`   | 对手全场按拥有有效特性的实体计数；己方只计竹兰的备战宝可梦 |
+| D1       | `std.evolved-from-gimmighoul-90`                             | 本回合进化且前一层为索财灵                                 |
+| D2       | `std.active-ability-bonus-50`                                | 特性宿主攻击对手有有效特性的战斗宝可梦                     |
+| A5       | `std.paralyze-after-attack-knockout`                         | 与伤害表达式共用上个对手回合因招式伤害昏厥的判定           |

@@ -1,0 +1,111 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1663.22524",
+      "printId": 22524,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "069/086",
+      "slotText": {
+        "E2905": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-30」。",
+        "F0569": "在自己的回合可以使用1次。选择自己牌库中最多2张【钢】属性的进化宝可梦，在给对手看过之后加入手牌。并重洗牌库。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1663.22524",
+      "printId": 22619,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "164/086",
+      "slotText": {
+        "E2905": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-30」。",
+        "F0569": "在自己的回合可以使用1次。选择自己牌库中最多2张【钢】属性的进化宝可梦，在给对手看过之后加入手牌。并重洗牌库。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1663.22524",
+      "printId": 22627,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "172/086",
+      "slotText": {
+        "E2905": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-30」。",
+        "F0569": "在自己的回合可以使用1次。选择自己牌库中最多2张【钢】属性的进化宝可梦，在给对手看过之后加入手牌。并重洗牌库。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1663.22524",
+        "definitionId": "Y1663.22524.v1",
+        "name": "盖诺赛克特ex",
+        "category": "pokemon",
+        "hp": 220,
+        "attribute": 8,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 1,
+          "amount": 30
+        },
+        "basic": true,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [
+          {
+            "id": "F0569",
+            "name": "金属信号",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "behavior",
+                  "id": "std.require-nonempty-deck"
+                },
+                {
+                  "kind": "search_deck",
+                  "filter": "evolution",
+                  "max": 2,
+                  "reveal": true,
+                  "predicate": {
+                    "kind": "attribute",
+                    "value": 8
+                  }
+                },
+                {
+                  "kind": "shuffle_deck"
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E2905",
+            "name": "防卫充能",
+            "cost": [8, 8, 11],
+            "damage": 150,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "damage_in",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": -30
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

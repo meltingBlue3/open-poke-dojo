@@ -1,0 +1,138 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0987",
+      "printId": 16275,
+      "setCode": "CSV7C",
+      "collectorNumber": "109/204",
+      "slotText": {
+        "E0030": "将2个伤害指示物，以任意方式放置于对手的备战宝可梦身上。",
+        "F0010": "只要这只宝可梦在战斗场上，对手战斗宝可梦的特性（除「暗夜振翼」外），全部消除。"
+      }
+    },
+    {
+      "gameplayId": "P0987",
+      "printId": 17260,
+      "setCode": "CBB4C",
+      "collectorNumber": "28 01/07",
+      "slotText": {
+        "E0030": "将2个伤害指示物，以任意方式放置于对手的备战宝可梦身上。",
+        "F0010": "只要这只宝可梦在战斗场上，对手战斗宝可梦的特性（除「暗夜振翼」外），全部消除。"
+      }
+    },
+    {
+      "gameplayId": "P0987",
+      "printId": 17261,
+      "setCode": "CBB4C",
+      "collectorNumber": "28 02/07",
+      "slotText": {
+        "E0030": "将2个伤害指示物，以任意方式放置于对手的备战宝可梦身上。",
+        "F0010": "只要这只宝可梦在战斗场上，对手战斗宝可梦的特性（除「暗夜振翼」外），全部消除。"
+      }
+    },
+    {
+      "gameplayId": "P0987",
+      "printId": 17262,
+      "setCode": "CBB4C",
+      "collectorNumber": "28 03/07",
+      "slotText": {
+        "E0030": "将2个伤害指示物，以任意方式放置于对手的备战宝可梦身上。",
+        "F0010": "只要这只宝可梦在战斗场上，对手战斗宝可梦的特性（除「暗夜振翼」外），全部消除。"
+      }
+    },
+    {
+      "gameplayId": "P0987",
+      "printId": 17263,
+      "setCode": "CBB4C",
+      "collectorNumber": "28 04/07",
+      "slotText": {
+        "E0030": "将2个伤害指示物，以任意方式放置于对手的备战宝可梦身上。",
+        "F0010": "只要这只宝可梦在战斗场上，对手战斗宝可梦的特性（除「暗夜振翼」外），全部消除。"
+      }
+    },
+    {
+      "gameplayId": "P0987",
+      "printId": 17264,
+      "setCode": "CBB4C",
+      "collectorNumber": "28 05/07",
+      "slotText": {
+        "E0030": "将2个伤害指示物，以任意方式放置于对手的备战宝可梦身上。",
+        "F0010": "只要这只宝可梦在战斗场上，对手战斗宝可梦的特性（除「暗夜振翼」外），全部消除。"
+      }
+    },
+    {
+      "gameplayId": "P0987",
+      "printId": 17265,
+      "setCode": "CBB4C",
+      "collectorNumber": "28 06/07",
+      "slotText": {
+        "E0030": "将2个伤害指示物，以任意方式放置于对手的备战宝可梦身上。",
+        "F0010": "只要这只宝可梦在战斗场上，对手战斗宝可梦的特性（除「暗夜振翼」外），全部消除。"
+      }
+    },
+    {
+      "gameplayId": "P0987",
+      "printId": 17266,
+      "setCode": "CBB4C",
+      "collectorNumber": "28 07/07",
+      "slotText": {
+        "E0030": "将2个伤害指示物，以任意方式放置于对手的备战宝可梦身上。",
+        "F0010": "只要这只宝可梦在战斗场上，对手战斗宝可梦的特性（除「暗夜振翼」外），全部消除。"
+      }
+    },
+    {
+      "gameplayId": "P0987",
+      "printId": 19416,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "079/208",
+      "slotText": {
+        "E0030": "将2个伤害指示物，以任意方式放置于对手的备战宝可梦身上。",
+        "F0010": "只要这只宝可梦在战斗场上，对手战斗宝可梦的特性（除「暗夜振翼」外），全部消除。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0987",
+        "definitionId": "P0987.v1",
+        "name": "振翼发",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 8,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": ["ancient"],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0010",
+            "name": "暗夜振翼",
+            "script": "suppress_active"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0030",
+            "name": "飞来横祸",
+            "cost": [11, 11, 11],
+            "damage": 90,
+            "a5Effect": [
+              {
+                "kind": "allocate_damage_counters",
+                "zone": "bench",
+                "total": 2
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

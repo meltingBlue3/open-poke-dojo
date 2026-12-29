@@ -2144,6 +2144,96 @@
         "setCode": "PROMO21",
         "source": "wishlab-std-reprints-m721-b0",
         "printRanges": ["19337"]
+      },
+      {
+        "setCode": "CSV1C",
+        "source": "wishlab-std-meta-m721a",
+        "printRanges": ["11887,11924"]
+      },
+      {
+        "setCode": "CSVL1C",
+        "source": "wishlab-std-meta-m721a",
+        "printRanges": ["13955,13996"]
+      },
+      {
+        "setCode": "PROMOSV04",
+        "source": "wishlab-std-meta-m721a",
+        "printRanges": ["14068,14071"]
+      },
+      {
+        "setCode": "CSVE2C1",
+        "source": "wishlab-std-meta-m721a",
+        "printRanges": ["14166"]
+      },
+      {
+        "setCode": "CSV4C",
+        "source": "wishlab-std-meta-m721a",
+        "printRanges": ["14271,14283..14284,14320,14378,14393"]
+      },
+      {
+        "setCode": "CSVL2C",
+        "source": "wishlab-std-meta-m721a",
+        "printRanges": ["16023,16038,16066,16078"]
+      },
+      {
+        "setCode": "CSV7C",
+        "source": "wishlab-std-meta-m721a",
+        "printRanges": ["16204,16275"]
+      },
+      {
+        "setCode": "PROMOGIFT01",
+        "source": "wishlab-std-meta-m721a",
+        "printRanges": ["17044"]
+      },
+      {
+        "setCode": "CBB4C",
+        "source": "wishlab-std-meta-m721a",
+        "printRanges": ["17260..17266"]
+      },
+      {
+        "setCode": "CSV8C",
+        "source": "wishlab-std-meta-m721a",
+        "printRanges": ["17387"]
+      },
+      {
+        "setCode": "CBB5C",
+        "source": "wishlab-std-meta-m721a",
+        "printRanges": ["18465..18471"]
+      },
+      {
+        "setCode": "CSV9C",
+        "source": "wishlab-std-meta-m721a",
+        "printRanges": ["18633,18712"]
+      },
+      {
+        "setCode": "CSV9.5C",
+        "source": "wishlab-std-meta-m721a",
+        "printRanges": ["19416,19466,19478"]
+      },
+      {
+        "setCode": "CSV10C",
+        "source": "wishlab-std-meta-m721a",
+        "printRanges": ["20028,20089"]
+      },
+      {
+        "setCode": "30thC",
+        "source": "wishlab-std-meta-m721a",
+        "printRanges": ["21686,21691,21698,21711,21748,21761,21960"]
+      },
+      {
+        "setCode": "MISSION10",
+        "source": "wishlab-std-meta-m721a",
+        "printRanges": ["21862"]
+      },
+      {
+        "setCode": "CSVH6C",
+        "source": "wishlab-std-meta-m721a",
+        "printRanges": ["22010"]
+      },
+      {
+        "setCode": "CSV10.5C",
+        "source": "wishlab-std-meta-m721a",
+        "printRanges": ["22524,22619,22627"]
       }
     ]
   }

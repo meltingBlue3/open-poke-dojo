@@ -1,3 +1,4 @@
+import { standardAxisScripts } from "./std-m721a-axis.js";
 import { distributeFutureEnergy } from "./attachment-distribution.js";
 import { deckSelectionActionScripts } from "./deck-selection-actions.js";
 import {
@@ -119,6 +120,7 @@ const RULE_SCRIPTS: readonly CardScript[] = [
   ...boardTargetedHealingScripts,
   ...energyTypedDiscardScripts,
   ...combatCountBonusScripts,
+  ...standardAxisScripts,
   ...passiveProtectionScripts,
   ...sourceEnergyRoutingScripts,
   ...blindHandScripts,

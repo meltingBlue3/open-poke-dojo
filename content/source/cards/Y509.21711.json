@@ -1,0 +1,80 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y509.21711",
+      "printId": 21711,
+      "setCode": "30thC",
+      "collectorNumber": "080/103",
+      "slotText": {
+        "E4174": "从自己牌库上方抽取1张卡牌。",
+        "E3397": "造成自己手牌张数×10伤害。"
+      }
+    },
+    {
+      "gameplayId": "Y509.21711",
+      "printId": 21748,
+      "setCode": "30thC",
+      "collectorNumber": "117/103",
+      "slotText": {
+        "E4174": "从自己牌库上方抽取1张卡牌。",
+        "E3397": "造成自己手牌张数×10伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y509.21711",
+        "definitionId": "Y509.21711.v1",
+        "name": "伽勒尔 喵喵",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 8,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 1,
+          "amount": 30
+        },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E4174",
+            "name": "聚宝功",
+            "cost": [11],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "draw_cards",
+                "side": "self",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "E3397",
+            "name": "宝物突进",
+            "cost": [8],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 10,
+              "expr": {
+                "kind": "zone_cards",
+                "side": "self",
+                "zone": "hand"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
