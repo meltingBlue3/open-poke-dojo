@@ -101,6 +101,11 @@ test("explicit output creates nested folders and preserves the old stdout contra
     });
   }));
 
+test("the expanded release cannot overwrite the M7.19ab package", () => {
+  const release = JSON.parse(readFileSync(join(source, "release.json"), "utf8"));
+  expect(release.version).not.toBe("cn-multi-7.6-m7.19ab");
+});
+
 test(
   "check-source verifies the real source and refuses stale or invalid source without writing files",
   () =>
