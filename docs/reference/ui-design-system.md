@@ -13,6 +13,8 @@ last_reviewed: 2026-12-28
 | 维度               | 规范值                                                                                                                                                                                                                          |
 | :----------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **品牌名称**       | `Open Poké Dojo`                                                                                                                                                                                                                |
+| **浏览器图标**     | `apps/web/public/favicon.svg`：与页面品牌标志一致的红色渐变圆角底、底部阴影与精灵球 SVG，由 `apps/web/index.html` 引用                                                                                                          |
+| **移动端桌面图标** | `apple-touch-icon.png`（iOS，180px）与 `manifest.webmanifest`（Android，192px / 512px PNG）；沿用红底精灵球图形，支持系统 maskable 裁切                                                                                         |
 | **标语**           | `Train. Battle. Improve.` / `By Trainers, for Trainers.`                                                                                                                                                                        |
 | **参考视口**       | Web 桌面端 `1280 × 800` · 移动端 `390 × 844`                                                                                                                                                                                    |
 | **字体栈**         | `"PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif`                                                                                                                                                       |
@@ -20,6 +22,8 @@ last_reviewed: 2026-12-28
 | **标准卡牌宽高比** | `--ratio: 1.3967`（高 / 宽，严格匹配真实 PTCG 实体卡比例）                                                                                                                                                                      |
 | **图标约束**       | **全站零 Emoji**：所有导航、操作、状态灯、信号/电池、属性与训练家头像必须使用纯 SVG 矢量或几何图形                                                                                                                              |
 | **视觉原则**       | 极简卡面主导，拒绝重复卡面说明的文字副栏与冗余空槽标签                                                                                                                                                                          |
+
+桌面 PNG 从 favicon 品牌图形导出：红色渐变铺满不透明画布，精灵球置于 maskable 安全区内，外轮廓由系统裁切。已添加的旧快捷方式若未更新图标，需移除后重新添加。配置依据见 [Apple 桌面图标说明](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/ConfiguringWebApplications/ConfiguringWebApplications.html)与 [Manifest 图标及安全区说明](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Define_app_icons)。
 
 ---
 
