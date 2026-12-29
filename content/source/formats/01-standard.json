@@ -2124,6 +2124,26 @@
         "setCode": "PROMOSVEVENT04",
         "source": "wishlab-std-meta-m720c",
         "printRanges": ["20769"]
+      },
+      {
+        "setCode": "CSVM1cC",
+        "source": "wishlab-std-reprints-m721-b0",
+        "printRanges": ["16870"]
+      },
+      {
+        "setCode": "CSVM1bC",
+        "source": "wishlab-std-reprints-m721-b0",
+        "printRanges": ["16908"]
+      },
+      {
+        "setCode": "CSVM1aC",
+        "source": "wishlab-std-reprints-m721-b0",
+        "printRanges": ["16936"]
+      },
+      {
+        "setCode": "PROMO21",
+        "source": "wishlab-std-reprints-m721-b0",
+        "printRanges": ["19337"]
       }
     ]
   }

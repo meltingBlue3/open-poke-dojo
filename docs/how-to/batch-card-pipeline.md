@@ -1,17 +1,17 @@
 ---
 owner: card-data
 status: active
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-29
 ---
 
 # 用两个工作树并行扩卡
 
-以下命令从工作树根目录运行。先使用 Node 24、安装锁定的依赖并运行 `pnpm build`；脚手架和同步器复用构建完成的导入器、包 schema 和制卡 CLI。三个读取 SQLite 的命令使用 `--db <文件>` 或环境变量 `OPD_BATCH_SQLITE`；源数据库应为已完成写入、已检查点的不可变快照。连接只读（`mode=ro&immutable=1`、`query_only`），对局运行时不需要 SQLite。
+以下命令从工作树根目录运行。先使用 Node 24、安装锁定的依赖并运行 `pnpm build`；脚手架和同步器复用构建完成的导入器、包 schema 和制卡 CLI。重印、分桶与候选生成命令使用 `--db <文件>` 或环境变量 `OPD_BATCH_SQLITE`；源数据库应为已完成写入、已检查点的不可变快照。连接只读（`mode=ro&immutable=1`、`query_only`），对局运行时不需要 SQLite。
 
 ## 找出可复用印刷
 
 ```sh
-pnpm card:batch-reprints --db cards.sqlite3 --regs G,H,I --out-report artifacts/reprints.json
+pnpm card:batch-reprints --db cards.sqlite3 --regs 'G,H,I,J' --out-report artifacts/reprints.json
 pnpm card:batch-reprints --db cards.sqlite3 --gids P163,P206 --apply
 ```
 
@@ -19,12 +19,26 @@ pnpm card:batch-reprints --db cards.sqlite3 --gids P163,P206 --apply
 
 备战目标招式的伤害有时只出现在卡文中。只有完整句式、数值和备战目标均匹配时才能重印。化石等可作为宝可梦登场的物品按印刷类别核对物品文本，按场上形态核对特性名称和槽位文本。进化审计会同时检查普通宝可梦和这些场上形态的名称与阶段。
 
-少数印刷需以卡面复核缺失的底栏或嵌入正文的特性。`scripts/card-batch-reviewed.mjs` 只对匹配印刷号和七列 SHA-256 的 29 条记录应用复核结果。13927 的撤退费用为 1，18964–18970、19141–19147、19220、22858 的弱点栏为空。古老的根状化石、古老的背盖化石与古老的羽毛化石的 12 条记录将特性写入物品正文。按卡面拆出独立特性槽，删除同一特性的重复文本，保留物品规则与使用限制。校正只影响内存中的清洗、玩法分组和草稿，报告仍散列原始七列。来源变化时停止该印刷的自动准入，重新核对卡面。
+少数印刷需以卡面复核缺失的底栏或嵌入正文的特性。`scripts/card-batch-reviewed.mjs` 只对匹配印刷号和七列 SHA-256 的 33 条记录应用复核结果。13927 的撤退费用为 1，18964–18970、19141–19147、19220、22858 的弱点栏为空。古老的根状化石、古老的背盖化石与古老的羽毛化石的 12 条记录将特性写入物品正文。按卡面拆出独立特性槽，删除同一特性的重复文本，保留物品规则与使用限制。另按卡面补齐 16870 的未来、16908 的古代、16936 的太晶标记和 19337 的 ex 规则。校正只影响内存中的清洗、玩法分组和草稿，报告仍散列原始七列。来源变化时停止该印刷的自动准入，重新核对卡面。
+
+默认标记为 G/H/I。扫描当前标准必须显式传入 `--regs 'G,H,I,J'`，按详情中的 `regulationMarkText` 纳入 30thC 等商品的 J 标印刷。
+
+冻结取证测试复用 [assertFrozenSourceEvidence](../../packages/rules/test/helpers/frozen-source-evidence.ts)。每组传入 `unique` 和七列摘要 `sha`；有镜面时同时传入 `mirrors` 和两组并集摘要 `allSha`。示例见 [B0](../../packages/rules/test/m721-b0-evidence.test.ts) 和 [M7.20b](../../packages/rules/test/m720b-evidence.test.ts)。默认读 `artifacts/source/cards-frozen.sqlite3`，可用 `OPD_BATCH_SQLITE` 指定独立冻结副本。
+
+## 只读分析赛事卡表
+
+先运行 `pnpm content:check` 确认标准赛制与锁一致，再运行以下命令。省略参数时读取本机相邻项目的赛事库、标准赛制的 eraId 和前 20 项。缺库时提示后退出。
+
+```sh
+node scripts/card-batch-meta-priority.mjs --analytics analytics.sqlite3 --era CSV10.5C+CSV10.6C --top 10
+```
+
+以完整标准参赛记录为分母，同一卡表多次参赛按次数计。上游每个玩法编号至少有一张印刷在标准锁中，整副卡表才算覆盖。缺少玩法映射的记录计入 `unmapped`，不计为可玩。该指标只估算卡池覆盖，不验证组牌限制或对局行为。缺卡榜按涉及记录数排序；贪心曲线每步选立即解锁记录最多的玩法，并列时优先涉及记录多、编号小的玩法。
 
 ## 分桶与领单
 
 ```sh
-pnpm card:batch-cluster --db cards.sqlite3 --bucket bucket_vanilla_pokemon --limit 40 --split-workers 2
+pnpm card:batch-cluster --db cards.sqlite3 --regs 'G,H,I,J' --bucket bucket_vanilla_pokemon --limit 40 --split-workers 2
 ```
 
 默认把五桶完整清单写入 `artifacts/batch-plan/std-ghi-clusters.json`。桶名为 `bucket_vanilla_pokemon`、`bucket_simple_dsl_pokemon`、`bucket_dsl_trainers`、`bucket_script_cards`、`bucket_likely_engine_gap`。同一玩法多个重印归为一项，排序优先看印刷数，其次看预组商品覆盖数，再以代表印刷号打破平局。预组覆盖只是优先级线索，不是比赛使用率。正则标签只用于排队，不代表裁定或正式准入。清单同目录的 `worker-a.json` 和 `worker-b.json` 不会交叉分配同一原始编号。
@@ -48,8 +62,10 @@ pnpm card:batch-scaffold --db cards.sqlite3 --manifest artifacts/batch-plan/work
 
 ```sh
 pnpm card:batch-sync --dry-run
-pnpm card:batch-sync --format formats/01-standard.json --add-prints 20662,20666 --apply
+pnpm card:batch-sync --format formats/01-standard.json --add-prints 16870,16908,16936,19337 --source-key wishlab-std-reprints-m721-b0 --apply
 ```
+
+同一商品有多个来源时，用 `--source-key` 按商品码和来源定位，缺组就新建。首次登记须同时给出 `--source-uri` 与 `--source-revision`（本批用原始七列摘要），后续可省略，冲突时停止。省略来源键时沿用单组规则，多组会报错。
 
 `--source` 可指定独立的测试内容树。新增定义按字典序追加，不删旧项。目标必须是显式选择的练习赛制；印刷参数接受逗号列表、闭区间（如 `10..12`）、文本文件或分工清单。同步在临时副本调用正式 `card-content refresh-lock`，通过后才回写。除明确扩充的滚动赛制外，旧赛制、预组锁记录必须保持一致；失败不落盘。最后检查 `git diff`，运行 `pnpm content:check`、`pnpm health:check` 和全量测试，不把 SQLite 或生成报告提交到 Git。
 
@@ -57,4 +73,4 @@ pnpm card:batch-sync --format formats/01-standard.json --add-prints 20662,20666 
 
 先用原始印刷核对整句与伤害栏，再编写模板；新增定式、相反语义和附加句都要进入 [标准模板测试](../../scripts/card-batch-standard.test.mjs)。空白能量费用不等于明示零费用。自己下回合禁用具名招式还须确认引号内名称就是本槽招式名；纯 `N×` 的计数以基础伤害零表示，重印不仅要匹配数值，还要核验整个计数表达式或精确脚本。进化卡另对照卡头，并递归确认前身在目标标准赛制可玩。见 [M7.12 账本](../archive/milestones/std-non-ex-templates-m712.md)。
 
-补印的 `--gids` 按原始图鉴编号过滤，不是按新增修订过滤。同一编号可以拥有多份玩法；先预演，必要时将完整内容源复制到忽略目录，仅对副本运行 `--apply`。核对追加前缀、原始七列及全集合后，只将本批新文件的追加结果带回正式工作区，不能顺带改历史卡。PowerShell 应将标记引用为 `--regs 'G,H,I'`，避免逗号被拆成空格。
+补印的 `--gids` 按原始图鉴编号过滤，不是按新增修订过滤。同一编号可以拥有多份玩法；先预演，必要时将完整内容源复制到忽略目录，仅对副本运行 `--apply`。核对追加前缀、原始七列及全集合后，只将本批新文件的追加结果带回正式工作区，不能顺带改历史卡。PowerShell 应将标记引用为 `--regs 'G,H,I,J'`，避免逗号被拆成空格。
