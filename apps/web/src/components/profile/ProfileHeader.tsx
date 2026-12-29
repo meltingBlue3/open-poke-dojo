@@ -9,7 +9,7 @@ const PROFILE_TABS: readonly { id: ProfileSubTab; label: string; icon: UiIconNam
 ];
 
 export function ProfileHeader({ model }: { model: ProfileModel }) {
-  const { logout, subTab, setSubTab } = model;
+  const { subTab, setSubTab } = model;
   return (
     <header className="prof-header">
       <div className="prof-tabs" role="group" aria-label="个人中心栏目">
@@ -27,18 +27,6 @@ export function ProfileHeader({ model }: { model: ProfileModel }) {
           </button>
         ))}
       </div>
-
-      {subTab === "card" && (
-        <button
-          type="button"
-          className="prof-logout-btn"
-          data-testid="profile-logout-btn"
-          onClick={logout}
-        >
-          <UiIcon name="log-out" size={14} />
-          <span>退出登录</span>
-        </button>
-      )}
     </header>
   );
 }

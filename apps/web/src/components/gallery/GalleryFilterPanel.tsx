@@ -164,7 +164,12 @@ export function GalleryActiveChips({
   return (
     <div className="gallery-active-chips" data-testid="gallery-active-chips">
       {applied.format !== defaultFormat && (
-        <button type="button" className="gallery-chip" onClick={onClearFormat}>
+        <button
+          type="button"
+          className="gallery-chip"
+          data-testid="gallery-format-label"
+          onClick={onClearFormat}
+        >
           <span>{formatLabel(applied.format)}</span>
           <UiIcon name="close" size={12} />
         </button>

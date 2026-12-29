@@ -13,9 +13,9 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px 14px;
+  padding: 10px 12px;
   margin-bottom: 12px;
-  border-radius: 18px;
+  border-radius: 16px;
   background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: 0 4px 16px rgba(20, 35, 68, 0.05);
@@ -113,72 +113,6 @@
   font-size: 11px;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
-}
-
-.gallery-controls-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-}
-
-.print-availability {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 3px;
-  border-radius: 11px;
-  background: var(--surface2);
-  border: 1px solid var(--line);
-}
-
-.gallery-scope-btn {
-  border: none;
-  border-radius: 8px;
-  padding: 5px 11px;
-  background: transparent;
-  color: var(--ink2);
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-  white-space: nowrap;
-  transition:
-    background-color 0.14s ease,
-    color 0.14s ease,
-    box-shadow 0.14s ease;
-}
-
-.gallery-scope-btn:hover:not([aria-pressed="true"]) {
-  color: var(--navy);
-}
-
-.gallery-scope-btn[aria-pressed="true"] {
-  background: var(--navy);
-  color: #ffffff;
-  box-shadow: 0 2px 6px rgba(20, 35, 68, 0.18);
-}
-
-.gallery-format-quick {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.gallery-format-quick .fmt-picker-compact {
-  min-width: 216px;
-  max-width: min(100%, 17.5rem);
-}
-
-.gallery-format-quick .fmt-trigger {
-  background: var(--surface2);
-  border-color: var(--line);
-}
-
-.gallery-format-quick .fmt-trigger:hover {
-  background: #edf3fc;
-  border-color: #c5d3ea;
 }
 
 /* Active Filter Chips */
@@ -565,6 +499,8 @@
 
 /* Catalog-only Print Detail Dialog */
 .print-detail {
+  inset: 0;
+  margin: auto;
   border: 1px solid var(--line);
   padding: 0;
   border-radius: 18px;
@@ -615,33 +551,9 @@
 
 /* Mobile Responsive Adjustments */
 .screen .gallery-toolbar {
-  padding: 10px;
+  padding: 8px 10px;
   border-radius: 16px;
   gap: 8px;
-}
-
-.screen .gallery-controls-row {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-}
-
-.screen .print-availability {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  width: 100%;
-}
-
-.screen .gallery-scope-btn {
-  text-align: center;
-  padding: 6px 6px;
-}
-
-.screen .gallery-format-quick,
-.screen .gallery-format-quick .fmt-picker-compact {
-  width: 100%;
-  min-width: 0;
-  max-width: none;
 }
 
 .screen .print-tile-name {

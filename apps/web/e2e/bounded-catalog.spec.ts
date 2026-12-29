@@ -96,8 +96,6 @@ test("large catalog pages, searches, and admits only playable print IDs to a dra
   await expect(detail).toContainText("图鉴收录不代表赛事资格");
   await expect(page.getByTestId("gallery-add")).toHaveCount(0);
   await detail.getByRole("button", { name: "关闭" }).click();
-  await page.getByTestId("gallery-scope-playable").click();
-  await expect(total).toHaveText("0");
   expect(
     urls.filter(
       (u) =>

@@ -1,6 +1,9 @@
+import { useRef } from "react";
+import { createPortal } from "react-dom";
 import { UiIcon } from "@open-poke-dojo/ui";
 import type { ProfileModel } from "./useProfileState";
 import { AnimationSpeedSetting } from "./AnimationSpeedSetting";
+import styles from "./ProfileSettingsSection.module.css";
 
 function SettingToggleRow({
   label,
@@ -160,6 +163,59 @@ export function ProfileSettingsSection({ model }: { model: ProfileModel }) {
           </div>
         </div>
       </div>
+
+      <ProfileLogout model={model} />
     </section>
+  );
+}
+
+function ProfileLogout({ model }: { model: ProfileModel }) {
+  const { account } = model;
+  const logoutDialog = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <button
+        type="button"
+        className={styles.logout}
+        data-testid="profile-logout-btn"
+        onClick={() => logoutDialog.current?.showModal()}
+      >
+        <UiIcon name="log-out" size={16} />
+        退出登录
+      </button>
+      {createPortal(
+        <dialog
+          ref={logoutDialog}
+          className={styles.dialog}
+          aria-labelledby="logout-title"
+          aria-describedby="logout-description"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) event.currentTarget.close();
+          }}
+        >
+          <div>
+            <h3 id="logout-title">确认退出登录？</h3>
+            <p id="logout-description">
+              {account.guest
+                ? "你正在使用游客账号。退出后可能无法再访问这个账号的卡组和战绩。"
+                : `将退出当前账号「${account.nickname}」并返回登录页。`}
+            </p>
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className="btn btn-line"
+                onClick={() => logoutDialog.current?.close()}
+              >
+                取消
+              </button>
+              <button type="button" className="btn btn-pri" onClick={model.logout}>
+                确认退出
+              </button>
+            </div>
+          </div>
+        </dialog>,
+        document.body,
+      )}
+    </>
   );
 }

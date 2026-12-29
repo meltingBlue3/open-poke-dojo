@@ -34,6 +34,7 @@ const searchQuery = z.strictObject({
   ruleTag: z.enum(RULE_TAGS).optional(),
   energyKind: z.enum(["basic", "special"]).optional(),
   dedupe: z.enum(["name"]).optional(),
+  sort: z.literal("printIdDesc").optional(),
   availability: z.enum(["all", "playable", "catalog_only"]).default("playable"),
   limit: z
     .string()
@@ -182,6 +183,12 @@ export function createBrowseCatalog(provider: ContentProvider, input?: CatalogIn
       });
     }
   let rows: Indexed[] | undefined;
+  let descending: Indexed[] | undefined;
+  function orderedRows(sort: SearchQuery["sort"]) {
+    if (!sort) return index();
+    descending ??= [...index()].sort((a, b) => b.row.printId - a.row.printId);
+    return descending;
+  }
   function index() {
     if (rows) return rows;
     rows = Array.from(byId.values(), indexed).sort(
@@ -218,6 +225,7 @@ export function createBrowseCatalog(provider: ContentProvider, input?: CatalogIn
       query.ruleTag ?? null,
       query.energyKind ?? null,
       query.dedupe ?? null,
+      query.sort ?? null,
       query.availability,
       query.limit,
     ]);
@@ -229,7 +237,8 @@ export function createBrowseCatalog(provider: ContentProvider, input?: CatalogIn
       skip = Number(match[2]);
       if (skip % query.limit !== 0) fail();
     }
-    const { result, total } = collectBrowsePage(index(), profile, query, attrs, terms, skip);
+    const entries = orderedRows(query.sort);
+    const { result, total } = collectBrowsePage(entries, profile, query, attrs, terms, skip);
     if (skip && skip >= total) fail();
     return {
       ...forFormat(format),

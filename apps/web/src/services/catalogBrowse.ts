@@ -23,6 +23,7 @@ export interface BrowseFilter {
   ruleTag?: string | undefined;
   energyKind?: EnergyKindFilter | undefined;
   dedupe?: "name" | undefined;
+  sort?: "printIdDesc";
 }
 export const PAGE_SIZE = 48;
 const PREVIEW_SIZE = 1;
@@ -41,6 +42,7 @@ export function browseParams(filter: BrowseFilter, limit: number) {
   if (filter.ruleTag) params.set("ruleTag", filter.ruleTag);
   if (filter.energyKind) params.set("energyKind", filter.energyKind);
   if (filter.dedupe) params.set("dedupe", filter.dedupe);
+  if (filter.sort) params.set("sort", filter.sort);
   return params;
 }
 

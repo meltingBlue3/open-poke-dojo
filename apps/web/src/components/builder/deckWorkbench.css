@@ -203,13 +203,6 @@
   background-color: var(--surface2);
 }
 
-.decks-sort-pills {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
 /* Deck Card Tile */
 .dk-cover-wrap {
   position: relative;
@@ -581,45 +574,6 @@
   cursor: pointer;
 }
 
-.builder-switcher-menu {
-  width: min(290px, calc(100vw - 24px));
-}
-
-.builder-switcher-list {
-  max-height: 240px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.builder-switcher-menu .dk-menu-item {
-  justify-content: space-between;
-}
-
-.builder-switcher-menu .builder-switcher-new {
-  justify-content: flex-start;
-}
-
-.builder-switcher-item-main {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-}
-
-.builder-switcher-item-main b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.builder-switcher-menu small {
-  color: var(--ink2);
-  font-size: 11px;
-  flex: none;
-}
-
 /* Workbench Equal-Height Columns */
 .builder-columns {
   flex: 1;
@@ -746,40 +700,17 @@
   padding: 12px 4px;
 }
 
-.builder-catalog-item {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+.builder-catalog-item,
+.builder-deck-card {
   min-width: 0;
 }
 
-.builder-catalog-art {
-  position: relative;
+.builder-catalog-art .print-tile-meta {
+  display: none;
 }
 
-.builder-count-badge {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  background: var(--blue);
-  color: #ffffff;
-  font-size: 10.5px;
-  font-weight: 800;
-  padding: 1px 6px;
-  border-radius: 999px;
-  box-shadow: 0 2px 6px rgba(27, 42, 74, 0.28);
-}
-
-.builder-stepper {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.builder-step-btn {
-  flex: 1;
-  min-width: 0;
-  padding-block: 4px;
+.builder-catalog-art .print-tile:hover .print-tile-art {
+  transform: none;
 }
 
 /* Deck Column */
@@ -818,7 +749,6 @@
   gap: 6px;
 }
 
-.builder-sort-group,
 .builder-view-toggle {
   display: flex;
   align-items: center;
@@ -832,42 +762,14 @@
   flex: none;
 }
 
-.builder-legality-bar {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 9px 12px;
-  border-radius: 12px;
-}
-
-.builder-legality-bar.is-legal {
-  background: #e6f8f1;
-  color: var(--mint-d);
-}
-
-.builder-legality-bar.is-invalid {
-  background: #fff1f2;
-  color: var(--coral-d);
-}
-
-.builder-legality-copy {
-  flex: 1 1 180px;
-  min-width: 0;
-  font-size: 12.5px;
-  font-weight: 800;
-}
-
-.builder-legality-ok {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
 .builder-reason-list {
   margin: 0;
-  padding-left: 16px;
+  padding: 9px 12px 9px 28px;
+  border-radius: 12px;
+  background: #fff1f2;
+  color: var(--coral-d);
+  font-size: 12.5px;
+  font-weight: 800;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -982,21 +884,22 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.builder-deck-card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  border-radius: 10px;
+.builder-catalog-art,
+.builder-deck-card-face {
+  position: relative;
+  isolation: isolate;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 11px;
+}
+
+.builder-deck-card-face,
+.builder-catalog-art:has(.builder-card-stepper:not(.is-empty)) {
+  border-color: var(--mint);
 }
 
 .builder-deck-card.has-violation .builder-deck-card-face {
-  border-radius: 9px;
-  box-shadow: 0 0 0 2.5px var(--coral);
-}
-
-.builder-deck-card-face {
-  position: relative;
+  border-color: var(--coral);
 }
 
 .builder-violation-badge {
@@ -1013,40 +916,73 @@
   box-shadow: 0 2px 6px rgba(198, 61, 66, 0.35);
 }
 
+.builder-card-zoom,
 .builder-card-stepper {
+  position: absolute;
+  right: 5px;
+  z-index: var(--z-board-hud);
   display: flex;
   align-items: center;
+  background: rgb(18 30 54 / 91%);
+  color: white;
+  box-shadow: 0 1px 4px rgb(10 20 40 / 18%);
+}
+
+.builder-card-zoom {
+  top: 5px;
+  width: 22px;
+  height: 22px;
+  justify-content: center;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.builder-card-stepper {
+  bottom: 5px;
+  left: 5px;
   justify-content: space-between;
-  background: var(--surface2);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 2px 4px;
-  font-size: 11.5px;
+  padding: 2px;
+  border-radius: 9px;
+  font-size: 13px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
-.builder-card-stepper button {
-  border: none;
-  background: transparent;
-  color: var(--navy);
-  cursor: pointer;
-  font-weight: 900;
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.builder-card-stepper.is-empty {
+  left: auto;
 }
 
-.builder-card-stepper button:hover:not(:disabled) {
-  background: #dfe8f7;
+.builder-card-stepper button {
+  display: grid;
+  place-items: center;
+  width: min(32px, 36%);
+  height: 26px;
+  border: 0;
+  border-radius: 7px;
+  background: rgb(255 255 255 / 16%);
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.builder-card-stepper.is-empty button {
+  width: 28px;
+}
+
+.builder-card-stepper button:hover:enabled,
+.builder-card-stepper button:focus-visible {
+  background: rgb(255 255 255 / 32%);
 }
 
 .builder-card-stepper button:disabled {
-  opacity: 0.35;
+  opacity: 0.38;
   cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .builder-card-stepper button {
+    height: 30px;
+  }
 }
 
 /* Deck List View */
@@ -1176,12 +1112,12 @@
   gap: 6px;
 }
 
-.builder-mobile-context-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  flex-wrap: wrap;
+.screen .builder-header-right {
+  width: 100%;
+}
+
+.screen .builder-test-hand {
+  margin-left: auto;
 }
 
 .builder-mobile-tabs {
@@ -1216,25 +1152,32 @@
   display: none;
 }
 
-.screen .builder-export-btn {
-  display: none;
-}
-
 .screen .builder-name-field {
   flex: 1 1 140px;
   min-width: 0;
 }
 
 .screen .decks-toolbar {
-  padding: 10px;
+  padding: 8px 10px;
   gap: 8px;
+  flex-wrap: nowrap;
 }
 
 .screen .decks-search-wrap {
-  flex: 1 1 100%;
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .screen .fmt-picker-compact {
   max-width: 100%;
   flex: 1 1 140px;
+}
+
+.screen .decks-toolbar .fmt-picker-compact {
+  flex: 0 1 auto;
+  max-width: 44%;
+}
+
+.screen .decks-toolbar .fmt-trigger {
+  min-height: 38px;
 }

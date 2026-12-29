@@ -3,8 +3,7 @@ import type { Format } from "@open-poke-dojo/cards/client";
 import { UiIcon } from "@open-poke-dojo/ui";
 import { MAX_DECK_NAME_LENGTH } from "../../utils/deckBuilderUtils";
 import { FormatPicker } from "../FormatPicker";
-import { BuilderDeckSwitcher } from "./BuilderDeckSwitcher";
-import { BuilderMoreMenu } from "./BuilderMoreMenu";
+import { CatalogRecovery } from "../CatalogRecovery";
 import type { BuilderModel } from "./useDeckBuilderState";
 
 function BuilderSyncBadge({ model }: { model: BuilderModel }) {
@@ -147,33 +146,27 @@ function BuilderNameField({ model }: { model: BuilderModel }) {
   );
 }
 
-export function BuilderHeader({ model }: { model: BuilderModel }) {
-  const {
-    account,
-    deck,
-    isUnsavedDraft,
-    legality,
-    switchingFormat,
-    switchFormat,
-    setRoute,
-    clearNewDeckDraft,
-    updateProfile,
-    openLobbyWithMode,
-    showToast,
-    setExportOpen,
-  } = model;
+function BuilderLegality({ model }: { model: BuilderModel }) {
+  const { facesReady, deckFaces, legality, breakdown } = model;
+  if (!facesReady && deckFaces.isError)
+    return <CatalogRecovery error={deckFaces.error} retry={() => void deckFaces.refetch()} />;
 
-  const isActive = !isUnsavedDraft && deck.id === account.defaultDeckId;
+  const tone = !facesReady ? "pill-blue" : legality.legal ? "pill-ok" : "pill-err";
+  return (
+    <span className={`pill ${tone}`} data-testid="builder-legality-status" role="status">
+      {facesReady && <UiIcon name={legality.legal ? "check" : "alert-circle"} size={12} />}
+      {!facesReady ? "核对中" : legality.legal ? "合法" : "需调整"} · {breakdown.total}/60 张
+    </span>
+  );
+}
+
+export function BuilderHeader({ model }: { model: BuilderModel }) {
+  const { deck, isUnsavedDraft, switchingFormat, switchFormat, setRoute, clearNewDeckDraft } =
+    model;
 
   const handleBack = () => {
     if (isUnsavedDraft) clearNewDeckDraft();
     setRoute("decks");
-  };
-
-  const handleGoBattle = () => {
-    if (isUnsavedDraft || !legality.legal) return;
-    if (!isActive) updateProfile({ defaultDeckId: deck.id });
-    openLobbyWithMode("online_matchmaking");
   };
 
   return (
@@ -189,8 +182,8 @@ export function BuilderHeader({ model }: { model: BuilderModel }) {
           <UiIcon name="arrow-left" size={15} />
           <span>我的卡组</span>
         </button>
-        <BuilderDeckSwitcher model={model} />
         <BuilderNameField model={model} />
+        <BuilderSyncBadge model={model} />
       </div>
 
       <div className="builder-header-right">
@@ -211,49 +204,17 @@ export function BuilderHeader({ model }: { model: BuilderModel }) {
           )}
         </div>
 
-        <BuilderSyncBadge model={model} />
-
-        {!isUnsavedDraft && (
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm builder-active-btn"
-            data-testid="builder-set-active-btn"
-            disabled={isActive}
-            onClick={() => {
-              updateProfile({ defaultDeckId: deck.id });
-              showToast(`已将「${deck.name}」设为主力卡组`);
-            }}
-          >
-            {isActive ? "已出战" : "设为出战"}
-          </button>
-        )}
-
-        {!isUnsavedDraft && legality.legal && (
-          <button
-            type="button"
-            className="btn btn-y btn-sm builder-battle-btn"
-            data-testid="builder-goto-play-btn"
-            onClick={handleGoBattle}
-          >
-            <UiIcon name="swords" size={14} />
-            去对战
-          </button>
-        )}
-
-        {!isUnsavedDraft && deck.cards.length > 0 && (
-          <button
-            type="button"
-            className="btn btn-line btn-sm builder-export-btn"
-            data-testid="builder-export-btn"
-            title="导出代码或文本卡表"
-            onClick={() => setExportOpen(true)}
-          >
-            <UiIcon name="export" size={14} />
-            <span>导出</span>
-          </button>
-        )}
-
-        <BuilderMoreMenu model={model} />
+        <BuilderLegality model={model} />
+        <button
+          type="button"
+          className="btn btn-y btn-sm builder-test-hand"
+          data-testid="open-test-hand-btn"
+          disabled={!model.facesReady || !model.legality.legal}
+          onClick={() => model.openTestHand()}
+        >
+          <UiIcon name="shuffle" size={14} />
+          起手试抽
+        </button>
       </div>
     </header>
   );

@@ -1,7 +1,7 @@
 import type { DeckDetailModel } from "./useLobbyState";
 import { FriendRoomControls } from "./FriendRoomControls";
 import { DeckDetailHeader } from "./DeckDetailHeader";
-import { DeckDetailPreview } from "./DeckDetailPreview";
+import { DeckValidationNotice } from "./DeckValidationNotice";
 import { AiPracticeControls } from "./AiPracticeControls";
 import { DeckCardBreakdown } from "./DeckCardBreakdown";
 import { LobbyLaunchSection } from "./LobbyLaunchSection";
@@ -14,7 +14,7 @@ export function ReadyDeckDetail({ model }: { model: DeckDetailModel }) {
       <DeckDetailHeader model={model} />
 
       <div className="lobby-detail-scroll">
-        <DeckDetailPreview model={model} />
+        <DeckValidationNotice model={model} />
 
         {mode === "solo_mirror" && deckA && deckB && (
           <SoloMirrorControls model={{ ...model, deckA, deckB }} />

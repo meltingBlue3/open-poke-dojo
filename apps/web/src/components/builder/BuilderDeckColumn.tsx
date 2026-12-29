@@ -1,17 +1,9 @@
 import { UiIcon } from "@open-poke-dojo/ui";
 import { EmptyState } from "../EmptyState";
-import type { DeckSortMode } from "../../utils/deckBuilderUtils";
 import type { BuilderModel } from "./useDeckBuilderState";
 import { BuilderDeckGrid } from "./BuilderDeckGrid";
 import { BuilderDeckList } from "./BuilderDeckList";
 import { BuilderValidation } from "./BuilderValidation";
-
-const SORT_OPTIONS: readonly { id: DeckSortMode; label: string }[] = [
-  { id: "structure", label: "默认结构" },
-  { id: "hp", label: "按 HP" },
-  { id: "count", label: "按数量" },
-  { id: "name", label: "按名称" },
-];
 
 export function BuilderDeckColumn({ model }: { model: BuilderModel }) {
   const {
@@ -24,8 +16,6 @@ export function BuilderDeckColumn({ model }: { model: BuilderModel }) {
     jumpToCatalogPreset,
     viewMode,
     setViewMode,
-    sortMode,
-    setSortMode,
   } = model;
 
   return (
@@ -37,20 +27,6 @@ export function BuilderDeckColumn({ model }: { model: BuilderModel }) {
         </div>
 
         <div className="builder-deck-tools">
-          <div className="builder-sort-group" role="group" aria-label="卡组排序">
-            {SORT_OPTIONS.map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                aria-pressed={sortMode === opt.id}
-                data-testid={`builder-sort-${opt.id}`}
-                className={sortMode === opt.id ? "deck-chip-btn is-active" : "deck-chip-btn"}
-                onClick={() => setSortMode(opt.id)}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
           <div className="builder-view-toggle" role="group" aria-label="视图切换">
             <button
               type="button"

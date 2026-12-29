@@ -1,11 +1,8 @@
 import "../components/catalogBrowse.css";
 import "../components/builder/deckWorkbench.css";
-import { UiIcon } from "@open-poke-dojo/ui";
 import { CatalogSelection } from "../components/CatalogSelection";
 import { DeckCompositionBar } from "../components/DeckCompositionBar";
 import { ImportDeckModal } from "../components/ImportDeckModal";
-import { ExportDeckModal } from "../components/decks/ExportDeckModal";
-import { ConfirmDeleteDeckModal } from "../components/decks/ConfirmDeleteDeckModal";
 import {
   useDeckBuilderState,
   prepareBuilder,
@@ -18,40 +15,15 @@ import { BuilderDeckColumn } from "../components/builder/BuilderDeckColumn";
 import { TestHandModal } from "../components/builder/TestHandModal";
 
 function MobileBuilderContext({ model }: { model: BuilderModel }) {
-  const { breakdown, legality, facesReady, openTestHand } = model;
+  const { breakdown } = model;
   return (
     <div className="builder-mobile-context" data-testid="builder-mobile-context">
-      <div className="builder-mobile-context-top">
-        <span className={legality.legal ? "pill pill-ok" : "pill pill-err"}>
-          {breakdown.total}/60 · {legality.legal ? "合法" : "需调整"}
-        </span>
-        <DeckCompositionBar
-          pokemon={breakdown.pokemon}
-          trainer={breakdown.trainer}
-          energy={breakdown.energy}
-          total={breakdown.total}
-          compact
-          showBar={false}
-        />
-        {legality.legal && (
-          <button
-            type="button"
-            className="btn btn-y btn-xs"
-            disabled={!facesReady}
-            onClick={() => openTestHand()}
-          >
-            <UiIcon name="shuffle" size={12} />
-            试抽
-          </button>
-        )}
-      </div>
       <DeckCompositionBar
         pokemon={breakdown.pokemon}
         trainer={breakdown.trainer}
         energy={breakdown.energy}
         total={breakdown.total}
         compact
-        showLegend={false}
       />
     </div>
   );
@@ -63,9 +35,7 @@ export function DeckBuilderScreen() {
   if (!deck || !legality || !breakdown) return <BuilderEmptyState model={draft} />;
   const model = prepareBuilder({ ...draft, deck, legality, breakdown });
   const {
-    account,
     isMobile,
-    isUnsavedDraft,
     format,
     selection,
     dismissSelection,
@@ -73,13 +43,6 @@ export function DeckBuilderScreen() {
     setMobileTab,
     importOpen,
     setImportOpen,
-    exportOpen,
-    setExportOpen,
-    deleteConfirmOpen,
-    setDeleteConfirmOpen,
-    deleteDeck,
-    setRoute,
-    showToast,
     testHandOpen,
     testSession,
   } = model;
@@ -138,22 +101,6 @@ export function DeckBuilderScreen() {
         open={importOpen}
         initialFormat={format}
         onClose={() => setImportOpen(false)}
-      />
-      <ExportDeckModal
-        deck={exportOpen ? { name: deck.name, format: deck.format, cards: deck.cards } : null}
-        onClose={() => setExportOpen(false)}
-      />
-      <ConfirmDeleteDeckModal
-        deck={!isUnsavedDraft && deleteConfirmOpen ? { id: deck.id, name: deck.name } : null}
-        isActive={deck.id === account.defaultDeckId}
-        onClose={() => setDeleteConfirmOpen(false)}
-        onConfirm={() => {
-          const name = deck.name;
-          deleteDeck(deck.id);
-          setDeleteConfirmOpen(false);
-          showToast(`已删除「${name}」`);
-          setRoute("decks");
-        }}
       />
     </div>
   );

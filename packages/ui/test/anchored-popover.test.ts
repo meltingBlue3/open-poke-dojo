@@ -93,6 +93,34 @@ describe("computePopoverPosition", () => {
     );
     expect(unmeasured.placement).toBe("top");
   });
+
+  it("respects minWidth for narrow triggers while clamping to viewport width", () => {
+    const desktop = computePopoverPosition(
+      { top: 100, bottom: 136, left: 1080, right: 1180, width: 100, height: 36 },
+      { width: 100, height: 220 },
+      { width: 1280, height: 800 },
+      { align: "end", matchAnchorWidth: true, minWidth: 320, viewportPadding: 8 },
+    );
+    expect(desktop.width).toBe(320);
+    expect(desktop.left).toBe(860);
+
+    const wideTrigger = computePopoverPosition(
+      { top: 100, bottom: 144, left: 40, right: 440, width: 400, height: 44 },
+      { width: 400, height: 220 },
+      { width: 1280, height: 800 },
+      { align: "start", matchAnchorWidth: true, minWidth: 320, viewportPadding: 8 },
+    );
+    expect(wideTrigger.width).toBe(400);
+
+    const narrowMobile = computePopoverPosition(
+      { top: 100, bottom: 138, left: 200, right: 308, width: 108, height: 38 },
+      { width: 108, height: 220 },
+      { width: 320, height: 640 },
+      { align: "end", matchAnchorWidth: true, minWidth: 320, viewportPadding: 8 },
+    );
+    expect(narrowMobile.width).toBe(304);
+    expect(narrowMobile.left).toBe(8);
+  });
 });
 
 describe("AnchoredPopover portal contract", () => {

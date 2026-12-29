@@ -13,7 +13,7 @@ import { useDojoStore, type UserDeck } from "../../services/dojoStore";
 import { usePrintFaces, useDecksQuery } from "../../services/queries";
 import { useIsMobile } from "../../hooks/useViewport";
 import { checkDeckLegality, getDeckBreakdown } from "../../utils/deckHelpers";
-import { defaultPublicFormat, type DeckSortMode } from "../../utils/deckBuilderUtils";
+import { defaultPublicFormat } from "../../utils/deckBuilderUtils";
 import { prepareBuilder } from "./builderActions";
 
 export { prepareBuilder };
@@ -54,17 +54,12 @@ function useBuilderStoreBindings() {
     deckSyncStatus: useDojoStore((s) => s.deckSyncStatus),
     deckSyncError: useDojoStore((s) => s.deckSyncError),
     setRoute: useDojoStore((s) => s.setRoute),
-    setEditingDeckId: useDojoStore((s) => s.setEditingDeckId),
     startNewDeckDraft: useDojoStore((s) => s.startNewDeckDraft),
     updateNewDeckDraft: useDojoStore((s) => s.updateNewDeckDraft),
     clearNewDeckDraft: useDojoStore((s) => s.clearNewDeckDraft),
     createDeck: useDojoStore((s) => s.createDeck),
     updateDeck: useDojoStore((s) => s.updateDeck),
-    duplicateDeck: useDojoStore((s) => s.duplicateDeck),
-    deleteDeck: useDojoStore((s) => s.deleteDeck),
     refreshDecks: useDojoStore((s) => s.refreshDecks),
-    updateProfile: useDojoStore((s) => s.updateProfile),
-    openLobbyWithMode: useDojoStore((s) => s.openLobbyWithMode),
     showToast: useDojoStore((s) => s.showToast),
     setZoomCard: useDojoStore((s) => s.setZoomCard),
   };
@@ -76,9 +71,7 @@ function useBuilderFilterState() {
   const [attributes, setAttributes] = useState<number[]>([]);
   const [subtype, setSubtype] = useState<TrainerSubtypeFilter | undefined>(undefined);
   const [stage, setStage] = useState<PokemonStageFilter | undefined>(undefined);
-  const [ruleTag, setRuleTag] = useState<string | undefined>(undefined);
   const [energyKind, setEnergyKind] = useState<EnergyKindFilter | undefined>(undefined);
-  const [dedupeNames, setDedupeNames] = useState(false);
   return {
     search,
     setSearch,
@@ -90,12 +83,8 @@ function useBuilderFilterState() {
     setSubtype,
     stage,
     setStage,
-    ruleTag,
-    setRuleTag,
     energyKind,
     setEnergyKind,
-    dedupeNames,
-    setDedupeNames,
   };
 }
 
@@ -115,8 +104,6 @@ export function useDeckBuilderState() {
   const facesReady = ids.length === 0 || Boolean(deckFaces.data && !deckFaces.isError);
 
   const [importOpen, setImportOpen] = useState(false);
-  const [exportOpen, setExportOpen] = useState(false);
-  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [selection, setSelection] = useState<{
     row: PublicCatalogBrowseRow;
     format: Format;
@@ -125,7 +112,6 @@ export function useDeckBuilderState() {
   const [switchingFormat, setSwitchingFormat] = useState(false);
   const [mobileTab, setMobileTab] = useState<"deck" | "catalog">("deck");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [sortMode, setSortMode] = useState<DeckSortMode>("structure");
   const [testHandOpen, setTestHandOpen] = useState(false);
   const [testSeed, setTestSeed] = useState(202612);
   const [testSession, setTestSession] = useState<TestHandSession | null>(null);
@@ -151,9 +137,7 @@ export function useDeckBuilderState() {
       attributes: filters.catFilter === "pokemon" ? filters.attributes : [],
       subtype: filters.catFilter === "trainer" ? filters.subtype : undefined,
       stage: filters.catFilter === "pokemon" ? filters.stage : undefined,
-      ruleTag: filters.ruleTag,
       energyKind: filters.catFilter === "energy" ? filters.energyKind : undefined,
-      dedupe: filters.dedupeNames ? "name" : undefined,
       availability: "playable",
     },
     settled && Boolean(deck) && (!isMobile || mobileTab === "catalog"),
@@ -168,10 +152,6 @@ export function useDeckBuilderState() {
     isUnsavedDraft,
     importOpen,
     setImportOpen,
-    exportOpen,
-    setExportOpen,
-    deleteConfirmOpen,
-    setDeleteConfirmOpen,
     deck,
     format,
     deckFaces,
@@ -188,8 +168,6 @@ export function useDeckBuilderState() {
     setMobileTab,
     viewMode,
     setViewMode,
-    sortMode,
-    setSortMode,
     testHandOpen,
     setTestHandOpen,
     testSeed,

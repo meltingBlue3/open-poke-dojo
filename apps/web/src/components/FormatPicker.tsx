@@ -5,6 +5,7 @@ import { AnchoredPopover, UiIcon } from "@open-poke-dojo/ui";
 import { catalog } from "../services/catalog";
 import { formatLabel } from "../utils/deckHelpers";
 import "./format-picker.css";
+import styles from "./FormatPicker.module.css";
 
 function classifyFormat(id: string, meta: FormatInfo) {
   const year = meta.startsOn?.slice(0, 4);
@@ -153,12 +154,7 @@ function FormatOptionList({
 }
 
 export type FormatPickerPrefix =
-  | "format-toggle"
-  | "filter-format"
-  | "gallery-format"
-  | "builder-format"
-  | "import-format"
-  | "decks-format";
+  "format-toggle" | "filter-format" | "builder-format" | "import-format" | "decks-format";
 
 export interface FormatPickerProps {
   value: string;
@@ -169,6 +165,7 @@ export interface FormatPickerProps {
   allLabel?: string | undefined;
   compact?: boolean | undefined;
   showCaption?: boolean | undefined;
+  align?: "start" | "end" | undefined;
   zIndex?: string | undefined;
   ariaLabel?: string | undefined;
 }
@@ -184,6 +181,7 @@ export function FormatPicker({
   allLabel = "全部赛制",
   compact = false,
   showCaption = true,
+  align,
   zIndex = "var(--z-dropdown)",
   ariaLabel = "选择赛制",
 }: FormatPickerProps) {
@@ -243,11 +241,13 @@ export function FormatPicker({
         ariaLabel={ariaLabel}
         data-testid={prefix + "-panel"}
         className="fmt-panel"
+        align={align ?? (compact ? "end" : "start")}
         offset={4}
         matchAnchorWidth
+        minWidth={320}
         zIndex={zIndex}
       >
-        <label className="fmt-search">
+        <label className={styles.search}>
           <UiIcon name="search" size={15} />
           <input
             ref={input}

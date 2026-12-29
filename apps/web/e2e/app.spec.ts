@@ -894,22 +894,28 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test("7. Profile 11 attributes, card-only logout button, cosmetics workshop preview and persistence across reload", async ({
+  test("7. Profile 11 attributes, settings-only logout, cosmetics workshop preview and persistence across reload", async ({
     page,
   }) => {
     await loginAsGuest(page);
     await page.getByTestId("nav-profile").click();
 
-    // Card tab shows all 11 attribute avatar buttons and the Logout button
+    // Card tab shows all 11 attribute avatar buttons.
     await expect(page.locator("[data-testid^='profile-avatar-opt-']")).toHaveCount(11);
-    await expect(page.getByTestId("profile-logout-btn")).toBeVisible();
+    await expect(page.getByTestId("profile-logout-btn")).toHaveCount(0);
     await page.getByTestId("profile-avatar-opt-fairy").click();
 
-    // Logout button is hidden on history, cosmetics, and settings sub-tabs
+    // Logout is available only in settings.
     await page.getByTestId("profile-tab-history").click();
     await expect(page.getByTestId("profile-logout-btn")).toHaveCount(0);
     await page.getByTestId("profile-tab-settings").click();
-    await expect(page.getByTestId("profile-logout-btn")).toHaveCount(0);
+    await expect(page.getByTestId("profile-logout-btn")).toBeVisible();
+    await page.getByTestId("profile-logout-btn").click();
+    const logoutDialog = page.getByRole("dialog", { name: "确认退出登录？" });
+    await expect(logoutDialog.getByRole("button", { name: "取消" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(logoutDialog).toBeHidden();
+    await expect(page.getByTestId("profile-logout-btn")).toBeFocused();
     await page.getByTestId("profile-tab-cosmetics").click();
     await expect(page.getByTestId("profile-logout-btn")).toHaveCount(0);
 
@@ -964,7 +970,8 @@ test("Client shortcuts, gallery actions and solo side selection", async ({ page 
     .locator('[data-availability="playable"]')
     .first()
     .click();
-  await expect(page.getByTestId("gallery-add")).toBeVisible();
+  await expect(page.getByText("生效规则", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /加入卡组/ })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await page.getByTestId("nav-home").click();
   await page.getByTestId("home-mode-solo_mirror").click();

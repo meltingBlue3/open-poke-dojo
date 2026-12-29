@@ -30,13 +30,6 @@ const ENERGY_KIND_OPTIONS: readonly { id: EnergyKindFilter | undefined; label: s
   { id: "special", label: "特殊能量" },
 ];
 
-const RULE_TAG_OPTIONS: readonly { id: string; label: string }[] = [
-  { id: "ex", label: "ex" },
-  { id: "ace_spec", label: "ACE SPEC" },
-  { id: "radiant", label: "光辉" },
-  { id: "prism_star", label: "棱镜◇" },
-];
-
 function ContextualCategoryFacets({ model }: { model: BuilderModel }) {
   const {
     catFilter,
@@ -153,22 +146,12 @@ export function BuilderCatalogFilters({ model }: { model: BuilderModel }) {
     setSubtype,
     stage,
     setStage,
-    ruleTag,
-    setRuleTag,
     energyKind,
     setEnergyKind,
-    dedupeNames,
-    setDedupeNames,
   } = model;
 
   const hasFacet = Boolean(
-    catFilter !== "all" ||
-    attributes.length ||
-    subtype ||
-    stage ||
-    ruleTag ||
-    energyKind ||
-    dedupeNames,
+    catFilter !== "all" || attributes.length || subtype || stage || energyKind,
   );
 
   const selectCategory = (next: "all" | "pokemon" | "trainer" | "energy") => {
@@ -186,9 +169,7 @@ export function BuilderCatalogFilters({ model }: { model: BuilderModel }) {
     setAttributes([]);
     setSubtype(undefined);
     setStage(undefined);
-    setRuleTag(undefined);
     setEnergyKind(undefined);
-    setDedupeNames(false);
   };
 
   return (
@@ -228,40 +209,16 @@ export function BuilderCatalogFilters({ model }: { model: BuilderModel }) {
 
       <ContextualCategoryFacets model={model} />
 
-      <div className="builder-chip-row builder-tag-row">
-        {RULE_TAG_OPTIONS.map((tag) => (
-          <button
-            key={tag.id}
-            type="button"
-            aria-pressed={ruleTag === tag.id}
-            data-testid={`builder-tag-${tag.id}`}
-            className={ruleTag === tag.id ? "deck-chip-btn is-active" : "deck-chip-btn"}
-            onClick={() => setRuleTag(ruleTag === tag.id ? undefined : tag.id)}
-          >
-            {tag.label}
-          </button>
-        ))}
+      {hasFacet && (
         <button
           type="button"
-          aria-pressed={dedupeNames}
-          data-testid="builder-dedupe-toggle"
-          className={dedupeNames ? "deck-chip-btn is-active" : "deck-chip-btn"}
-          title="相同卡名只显示代表版本，方便快速检卡"
-          onClick={() => setDedupeNames((v) => !v)}
+          className="builder-reset-link"
+          data-testid="builder-reset-filters-btn"
+          onClick={resetFacets}
         >
-          折叠重印
+          重置
         </button>
-        {hasFacet && (
-          <button
-            type="button"
-            className="builder-reset-link"
-            data-testid="builder-reset-filters-btn"
-            onClick={resetFacets}
-          >
-            重置
-          </button>
-        )}
-      </div>
+      )}
     </div>
   );
 }

@@ -1,17 +1,11 @@
-import { CatalogRecovery } from "../CatalogRecovery";
-import { UiIcon } from "@open-poke-dojo/ui";
-import { formatLabel } from "../../utils/deckHelpers";
 import { DeckCompositionBar } from "../DeckCompositionBar";
 import type { BuilderModel } from "./useDeckBuilderState";
 
 export function BuilderValidation({ model }: { model: BuilderModel }) {
   const {
-    deck,
-    deckFaces,
     facesReady,
     legality,
     breakdown,
-    openTestHand,
     removeUnavailableCards,
     trimOverflowCards,
     jumpToCatalogPreset,
@@ -28,38 +22,13 @@ export function BuilderValidation({ model }: { model: BuilderModel }) {
 
   return (
     <div className="builder-validation-wrap">
-      <div className={`builder-legality-bar ${legality.legal ? "is-legal" : "is-invalid"}`}>
-        <div className="builder-legality-copy" data-testid="builder-legality-status">
-          {!facesReady ? (
-            deckFaces.isError ? (
-              <CatalogRecovery error={deckFaces.error} retry={() => void deckFaces.refetch()} />
-            ) : (
-              <span>正在核对卡组…</span>
-            )
-          ) : legality.legal ? (
-            <span className="builder-legality-ok">
-              <UiIcon name="check" size={14} />
-              {formatLabel(deck.format)} 合法 · {breakdown.total}/60 张
-            </span>
-          ) : (
-            <ul className="builder-reason-list" data-testid="builder-legality-reasons">
-              {legality.reasons.map((reason) => (
-                <li key={reason}>{reason}</li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <button
-          type="button"
-          className="btn btn-y btn-sm"
-          data-testid="open-test-hand-btn"
-          disabled={!facesReady || !legality.legal}
-          onClick={() => openTestHand()}
-        >
-          <UiIcon name="shuffle" size={14} />
-          起手试抽
-        </button>
-      </div>
+      {facesReady && !legality.legal && (
+        <ul className="builder-reason-list" data-testid="builder-legality-reasons">
+          {legality.reasons.map((reason) => (
+            <li key={reason}>{reason}</li>
+          ))}
+        </ul>
+      )}
 
       {facesReady &&
         !legality.legal &&

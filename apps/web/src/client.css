@@ -1858,18 +1858,6 @@
   object-fit: cover;
   object-position: 50% 18%;
 }
-.deck-preview {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--surface2);
-  border-radius: 14px;
-  padding: 12px;
-}
-.deck-preview b {
-  display: block;
-  margin-bottom: 8px;
-}
 @media (min-width: 768px) and (max-width: 1050px) {
   .w-play-right {
     width: 340px;

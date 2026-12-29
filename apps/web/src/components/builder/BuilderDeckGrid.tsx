@@ -1,3 +1,4 @@
+import { BuilderCardControls } from "./BuilderCardControls";
 import { CardFace } from "@open-poke-dojo/ui";
 import { checkCanAddCard } from "../../utils/deckBuilderUtils";
 import { BuilderUnavailableBox } from "./BuilderUnavailableBox";
@@ -56,27 +57,14 @@ export function BuilderDeckGrid({ model }: { model: BuilderModel }) {
                           {cardIssues[0]}
                         </span>
                       )}
-                    </div>
-                    <div className="builder-card-stepper">
-                      <button
-                        type="button"
-                        aria-label={`减少 ${card.name}`}
-                        data-testid={`deck-dec-${printId}`}
-                        onClick={() => void adjustCard(printId, -1)}
-                      >
-                        -
-                      </button>
-                      <span data-testid={`deck-count-${printId}`}>×{count}</span>
-                      <button
-                        type="button"
-                        aria-label={`增加 ${card.name}`}
-                        title={addCheck.allowed ? "增加 1 张" : addCheck.reason}
-                        disabled={!addCheck.allowed}
-                        data-testid={`deck-inc-${printId}`}
-                        onClick={() => void adjustCard(printId, 1)}
-                      >
-                        +
-                      </button>
+                      <BuilderCardControls
+                        source="deck"
+                        printId={printId}
+                        name={card.name}
+                        count={count}
+                        addCheck={addCheck}
+                        adjustCard={adjustCard}
+                      />
                     </div>
                   </div>
                 );

@@ -45,6 +45,7 @@ export interface PopoverPositionOptions {
   offset?: number | undefined;
   viewportPadding?: number | undefined;
   matchAnchorWidth?: boolean | undefined;
+  minWidth?: number | undefined;
 }
 
 export interface ComputedPopoverPosition {
@@ -54,6 +55,18 @@ export interface ComputedPopoverPosition {
   maxWidth: number;
   maxHeight: number;
   placement: "bottom" | "top";
+}
+
+function resolvePlacement(
+  preferredSide: "bottom" | "top",
+  popoverHeight: number,
+  spaceBelow: number,
+  spaceAbove: number,
+): "bottom" | "top" {
+  const threshold = popoverHeight > 0 ? popoverHeight : 120;
+  if (preferredSide === "bottom" && threshold > spaceBelow && spaceAbove > spaceBelow) return "top";
+  if (preferredSide === "top" && threshold > spaceAbove && spaceBelow > spaceAbove) return "bottom";
+  return preferredSide;
 }
 
 /**
@@ -72,47 +85,38 @@ export function computePopoverPosition(
   const offset = options.offset ?? 6;
   const padding = options.viewportPadding ?? 8;
   const matchAnchorWidth = options.matchAnchorWidth ?? true;
+  const minWidth = Math.max(0, options.minWidth ?? 0);
 
-  const safeLeft = Math.max(0, viewport.safeLeft ?? 0);
-  const safeRight = Math.max(0, viewport.safeRight ?? 0);
-  const safeTop = Math.max(0, viewport.safeTop ?? 0);
-  const safeBottom = Math.max(0, viewport.safeBottom ?? 0);
-
-  const minLeft = padding + safeLeft;
-  const maxRight = Math.max(minLeft, viewport.width - padding - safeRight);
-  const minTop = padding + safeTop;
-  const maxBottom = Math.max(minTop, viewport.height - padding - safeBottom);
+  const minLeft = padding + Math.max(0, viewport.safeLeft ?? 0);
+  const maxRight = Math.max(
+    minLeft,
+    viewport.width - padding - Math.max(0, viewport.safeRight ?? 0),
+  );
+  const minTop = padding + Math.max(0, viewport.safeTop ?? 0);
+  const maxBottom = Math.max(
+    minTop,
+    viewport.height - padding - Math.max(0, viewport.safeBottom ?? 0),
+  );
 
   const availableWidth = Math.max(0, maxRight - minLeft);
   const availableHeight = Math.max(0, maxBottom - minTop);
-
-  const targetWidth = matchAnchorWidth
-    ? Math.min(Math.max(0, anchor.width), availableWidth)
-    : Math.min(popover.width > 0 ? popover.width : availableWidth, availableWidth);
+  const baseWidth = matchAnchorWidth
+    ? Math.max(0, anchor.width)
+    : popover.width > 0
+      ? popover.width
+      : availableWidth;
+  const targetWidth = Math.min(Math.max(baseWidth, minWidth), availableWidth);
 
   const rawLeft = align === "end" ? anchor.right - targetWidth : anchor.left;
   const left = Math.max(minLeft, Math.min(rawLeft, maxRight - targetWidth));
 
   const spaceBelow = Math.max(0, maxBottom - (anchor.bottom + offset));
   const spaceAbove = Math.max(0, anchor.top - offset - minTop);
-
-  let placement: "bottom" | "top" = preferredSide;
-  if (popover.height > 0) {
-    if (preferredSide === "bottom" && popover.height > spaceBelow && spaceAbove > spaceBelow) {
-      placement = "top";
-    } else if (preferredSide === "top" && popover.height > spaceAbove && spaceBelow > spaceAbove) {
-      placement = "bottom";
-    }
-  } else if (preferredSide === "bottom" && spaceBelow < 120 && spaceAbove > spaceBelow) {
-    placement = "top";
-  } else if (preferredSide === "top" && spaceAbove < 120 && spaceBelow > spaceAbove) {
-    placement = "bottom";
-  }
+  const placement = resolvePlacement(preferredSide, popover.height, spaceBelow, spaceAbove);
 
   const sideSpace = placement === "bottom" ? spaceBelow : spaceAbove;
   const maxHeight = Math.min(availableHeight, Math.max(sideSpace, Math.min(80, availableHeight)));
   const effectiveHeight = Math.min(popover.height, maxHeight);
-
   const rawTop =
     placement === "bottom" ? anchor.bottom + offset : anchor.top - offset - effectiveHeight;
   const top = Math.max(minTop, Math.min(rawTop, maxBottom - effectiveHeight));
@@ -127,6 +131,18 @@ export function computePopoverPosition(
   };
 }
 
+function samePosition(a: ComputedPopoverPosition | null, b: ComputedPopoverPosition): boolean {
+  return (
+    a !== null &&
+    a.top === b.top &&
+    a.left === b.left &&
+    a.width === b.width &&
+    a.maxWidth === b.maxWidth &&
+    a.maxHeight === b.maxHeight &&
+    a.placement === b.placement
+  );
+}
+
 interface PopoverTreeContextValue {
   registerChildContains: (
     id: string,
@@ -137,12 +153,7 @@ interface PopoverTreeContextValue {
 const PopoverTreeContext = createContext<PopoverTreeContextValue | null>(null);
 const openPopoverStack: string[] = [];
 
-function readSafeAreaInsets(): {
-  safeTop: number;
-  safeRight: number;
-  safeBottom: number;
-  safeLeft: number;
-} {
+function readSafeAreaInsets() {
   if (typeof document === "undefined" || !document.body) {
     return { safeTop: 0, safeRight: 0, safeBottom: 0, safeLeft: 0 };
   }
@@ -153,11 +164,12 @@ function readSafeAreaInsets(): {
     "env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);";
   document.body.appendChild(probe);
   const style = window.getComputedStyle(probe);
+  const px = (v: string) => Number.parseFloat(v) || 0;
   const insets = {
-    safeTop: Number.parseFloat(style.paddingTop) || 0,
-    safeRight: Number.parseFloat(style.paddingRight) || 0,
-    safeBottom: Number.parseFloat(style.paddingBottom) || 0,
-    safeLeft: Number.parseFloat(style.paddingLeft) || 0,
+    safeTop: px(style.paddingTop),
+    safeRight: px(style.paddingRight),
+    safeBottom: px(style.paddingBottom),
+    safeLeft: px(style.paddingLeft),
   };
   probe.remove();
   return insets;
@@ -165,11 +177,9 @@ function readSafeAreaInsets(): {
 
 function readViewport(): PopoverViewport {
   const vv = window.visualViewport;
-  const width = vv ? Math.min(window.innerWidth, vv.width) : window.innerWidth;
-  const height = vv ? Math.min(window.innerHeight, vv.offsetTop + vv.height) : window.innerHeight;
   return {
-    width,
-    height,
+    width: vv ? Math.min(window.innerWidth, vv.width) : window.innerWidth,
+    height: vv ? Math.min(window.innerHeight, vv.offsetTop + vv.height) : window.innerHeight,
     ...readSafeAreaInsets(),
   };
 }
@@ -196,6 +206,7 @@ export interface AnchoredPopoverProps {
   offset?: number | undefined;
   viewportPadding?: number | undefined;
   matchAnchorWidth?: boolean | undefined;
+  minWidth?: number | undefined;
   zIndex?: string | number | undefined;
   backdrop?: boolean | undefined;
   restoreFocusOnEscape?: boolean | undefined;
@@ -219,6 +230,7 @@ export function AnchoredPopover({
   offset = 6,
   viewportPadding = 8,
   matchAnchorWidth = true,
+  minWidth,
   zIndex = "var(--z-dropdown)",
   backdrop = false,
   restoreFocusOnEscape = true,
@@ -301,36 +313,14 @@ export function AnchoredPopover({
     const anchor = anchorRef.current;
     const panel = panelRef.current;
     if (!anchor || !panel) return;
-    const anchorRect = anchor.getBoundingClientRect();
-    const panelRect = panel.getBoundingClientRect();
     const next = computePopoverPosition(
-      {
-        top: anchorRect.top,
-        bottom: anchorRect.bottom,
-        left: anchorRect.left,
-        right: anchorRect.right,
-        width: anchorRect.width,
-        height: anchorRect.height,
-      },
-      { width: panelRect.width, height: panelRect.height },
+      anchor.getBoundingClientRect(),
+      panel.getBoundingClientRect(),
       readViewport(),
-      { align, preferredSide, offset, viewportPadding, matchAnchorWidth },
+      { align, preferredSide, offset, viewportPadding, matchAnchorWidth, minWidth },
     );
     applyPositionToDom(panel, next);
-    setPosition((prev) => {
-      if (
-        prev &&
-        prev.top === next.top &&
-        prev.left === next.left &&
-        prev.width === next.width &&
-        prev.maxWidth === next.maxWidth &&
-        prev.maxHeight === next.maxHeight &&
-        prev.placement === next.placement
-      ) {
-        return prev;
-      }
-      return next;
-    });
+    setPosition((prev) => (samePosition(prev, next) ? prev : next));
   }, [
     anchorRef,
     align,
@@ -338,6 +328,7 @@ export function AnchoredPopover({
     offset,
     viewportPadding,
     matchAnchorWidth,
+    minWidth,
     applyPositionToDom,
   ]);
 

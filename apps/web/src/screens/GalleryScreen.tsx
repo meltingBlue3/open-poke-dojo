@@ -5,7 +5,6 @@ import { AnchoredPopover, UiIcon } from "@open-poke-dojo/ui";
 import { CatalogPager, CatalogPrintTile } from "../components/CatalogPrintTile";
 import { CatalogRecovery } from "../components/CatalogRecovery";
 import { CatalogSelection } from "../components/CatalogSelection";
-import { FormatPicker } from "../components/FormatPicker";
 import { DeckCenterSubNav } from "../components/decks/DeckCenterSubNav";
 import {
   GalleryActiveChips,
@@ -19,12 +18,6 @@ import { useBrowseSearch, useCatalogBrowse } from "../services/catalogBrowse";
 import { useDojoStore } from "../services/dojoStore";
 import { defaultPublicFormat } from "../utils/deckBuilderUtils";
 
-const AVAILABILITY_SCOPES = [
-  { id: "all", label: "全图鉴" },
-  { id: "playable", label: "此赛制可玩" },
-  { id: "catalog_only", label: "仅图鉴" },
-] as const;
-
 export function GalleryScreen() {
   const isMobile = useIsMobile();
   const dragSensitivity = useDojoStore((s) => s.account.settings.dragSensitivity);
@@ -36,7 +29,6 @@ export function GalleryScreen() {
   const [search, setSearch] = useState("");
   const [applied, setApplied] = useState<GalleryFilterState>(defaultFilter);
   const [draft, setDraft] = useState<GalleryFilterState>(defaultFilter);
-  const [availability, setAvailability] = useState<"all" | "playable" | "catalog_only">("all");
   const [filterOpen, setFilterOpen] = useState(false);
   const [selection, setSelection] = useState<{
     row: PublicCatalogBrowseRow;
@@ -48,14 +40,15 @@ export function GalleryScreen() {
   const dismissSelection = useCallback(() => setSelection(null), []);
   const { q, settled } = useBrowseSearch(search);
 
-  const appliedQuery = useCatalogBrowse({ ...applied, q, availability }, settled);
+  const galleryQuery = { q, availability: "all", sort: "printIdDesc" } as const;
+  const appliedQuery = useCatalogBrowse({ ...applied, ...galleryQuery }, settled);
   const sameDraft =
     draft.format === applied.format &&
     draft.category === applied.category &&
     draft.attributes.length === applied.attributes.length &&
     draft.attributes.every((code) => applied.attributes.includes(code));
   const draftQuery = useCatalogBrowse(
-    { ...draft, q, availability },
+    { ...draft, ...galleryQuery },
     filterOpen && !sameDraft && settled,
     true,
   );
@@ -189,36 +182,6 @@ export function GalleryScreen() {
           >
             {filterBody}
           </AnchoredPopover>
-        </div>
-
-        <div className="gallery-controls-row">
-          <div className="print-availability" role="group" aria-label="图鉴展示范围">
-            {AVAILABILITY_SCOPES.map((scope) => (
-              <button
-                key={scope.id}
-                type="button"
-                className="gallery-scope-btn"
-                aria-pressed={availability === scope.id}
-                data-testid={"gallery-scope-" + scope.id}
-                onClick={() => {
-                  dismissSelection();
-                  setAvailability(scope.id);
-                }}
-              >
-                {scope.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="gallery-format-quick" data-testid="gallery-format-label">
-            <FormatPicker
-              prefix="gallery-format"
-              value={applied.format}
-              onChange={handleQuickFormatChange}
-              compact
-              ariaLabel="快捷切换图鉴赛制"
-            />
-          </div>
         </div>
       </section>
 

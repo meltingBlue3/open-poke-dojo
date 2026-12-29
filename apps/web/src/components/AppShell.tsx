@@ -4,7 +4,6 @@ import { ensurePrintFaces } from "../services/catalog";
 import { useDojoStore, type AppRoute } from "../services/dojoStore";
 import { useIsMobile } from "../hooks/useViewport";
 import { checkDeckForPlay, deckPrintIds, formatLabel } from "../utils/deckHelpers";
-import { addGalleryCardToDeck, resolveTargetDeck } from "./galleryAddCard";
 import { Emblem } from "./Brand";
 import { EffectiveCardRules } from "./EffectiveCardRules";
 import { NotificationsButton } from "./shell/NotificationsPopover";
@@ -47,7 +46,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const toastMessage = useDojoStore((s) => s.toastMessage);
   const clearToast = useDojoStore((s) => s.clearToast);
   const showToast = useDojoStore((s) => s.showToast);
-  const editingDeckId = useDojoStore((s) => s.editingDeckId);
   const decks = useDojoStore((s) => s.decks);
   const requests = useDojoStore((s) => s.friendRequests).filter((r) => r.status === "pending");
   const respondFriendRequest = useDojoStore((s) => s.respondFriendRequest);
@@ -63,7 +61,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer);
   }, [toastMessage, clearToast]);
 
-  const currentDeck = resolveTargetDeck(decks, editingDeckId, account.defaultDeckId);
   const hideShellChrome =
     route === "login" ||
     route === "onboard" ||
@@ -230,16 +227,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                 : []
           }
         />
-        {route === "gallery" && zoomCard && currentDeck && (
-          <button
-            type="button"
-            className="btn btn-y"
-            data-testid="gallery-add"
-            onClick={() => void addGalleryCardToDeck(zoomCard, currentDeck)}
-          >
-            ＋ 加入卡组（{currentDeck.name}）
-          </button>
-        )}
       </CardZoomModal>
     </div>
   );

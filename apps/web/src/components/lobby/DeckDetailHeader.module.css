@@ -1,0 +1,16 @@
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+}
+
+.status {
+  flex: none;
+  padding: 3px 8px;
+  font-size: 11px;
+}

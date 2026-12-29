@@ -3,7 +3,6 @@ import { useMemo, useState } from "react";
 import { UiIcon } from "@open-poke-dojo/ui";
 import { useDojoStore, type UserDeck } from "../services/dojoStore";
 import { useDecksQuery } from "../services/queries";
-import { checkDeckLegality } from "../utils/deckHelpers";
 import { EmptyState } from "../components/EmptyState";
 import { FormatPicker } from "../components/FormatPicker";
 import { ImportDeckModal } from "../components/ImportDeckModal";
@@ -13,8 +12,6 @@ import { ExportDeckModal, type ExportDeckTarget } from "../components/decks/Expo
 import { ConfirmDeleteDeckModal } from "../components/decks/ConfirmDeleteDeckModal";
 
 export { DeckCenterSubNav } from "../components/decks/DeckCenterSubNav";
-
-type DeckListSort = "recent" | "name" | "legal" | "count";
 
 function DeckEmptyIllustration() {
   return (
@@ -58,26 +55,6 @@ function DeckEmptyIllustration() {
   );
 }
 
-function sortDecks(decks: readonly UserDeck[], sortBy: DeckListSort, defaultDeckId: string) {
-  const list = [...decks];
-  if (sortBy === "recent") return list;
-  if (sortBy === "name") {
-    return list.sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
-  }
-  if (sortBy === "count") {
-    const count = (d: UserDeck) => d.cards.reduce((s, c) => s + c.count, 0);
-    return list.sort((a, b) => count(b) - count(a) || a.name.localeCompare(b.name, "zh-CN"));
-  }
-  return list.sort((a, b) => {
-    const aActive = a.id === defaultDeckId ? 1 : 0;
-    const bActive = b.id === defaultDeckId ? 1 : 0;
-    if (aActive !== bActive) return bActive - aActive;
-    const aLegal = checkDeckLegality(a.cards, a.format).legal ? 1 : 0;
-    const bLegal = checkDeckLegality(b.cards, b.format).legal ? 1 : 0;
-    return bLegal - aLegal || a.name.localeCompare(b.name, "zh-CN");
-  });
-}
-
 export function DecksScreen() {
   const defaultDeckId = useDojoStore((s) => s.account.defaultDeckId);
   const startNewDeckDraft = useDojoStore((s) => s.startNewDeckDraft);
@@ -91,17 +68,15 @@ export function DecksScreen() {
 
   const [search, setSearch] = useState("");
   const [formatFilter, setFormatFilter] = useState("");
-  const [sortBy, setSortBy] = useState<DeckListSort>("recent");
 
   const visibleDecks = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const filtered = decks.filter((deck) => {
+    return decks.filter((deck) => {
       if (formatFilter && deck.format !== formatFilter) return false;
       if (q && !deck.name.toLowerCase().includes(q)) return false;
       return true;
     });
-    return sortDecks(filtered, sortBy, defaultDeckId);
-  }, [decks, search, formatFilter, sortBy, defaultDeckId]);
+  }, [decks, search, formatFilter]);
 
   const hasFilters = Boolean(search.trim() || formatFilter);
 
@@ -157,26 +132,6 @@ export function DecksScreen() {
             showCaption={false}
             ariaLabel="按赛制筛选卡组"
           />
-          <div className="decks-sort-pills" role="group" aria-label="排序方式">
-            {(
-              [
-                { id: "recent", label: "默认" },
-                { id: "legal", label: "合法优先" },
-                { id: "count", label: "张数" },
-                { id: "name", label: "名称" },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                aria-pressed={sortBy === opt.id}
-                className={sortBy === opt.id ? "deck-chip-btn is-active" : "deck-chip-btn"}
-                onClick={() => setSortBy(opt.id)}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
         </div>
       )}
 

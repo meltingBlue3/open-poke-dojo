@@ -325,6 +325,7 @@
 }
 
 .lobby-detail-header-copy {
+  flex: 1;
   min-width: 0;
 }
 
@@ -373,12 +374,6 @@
   border-radius: 12px;
   font-size: 12px;
   font-weight: 700;
-}
-
-.lobby-validation-banner.is-legal {
-  background: #e6f8f1;
-  border: 1px solid #a7f3d0;
-  color: var(--mint-d);
 }
 
 .lobby-validation-banner.is-illegal {

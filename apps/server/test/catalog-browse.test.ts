@@ -89,6 +89,13 @@ test("immutable pagination is deterministic across index insertion order and bou
   expect([first.rows.length, second.rows.length, last.rows.length]).toEqual([64, 64, 2]);
   expect(last.nextCursor).toBeNull();
   expect(first.total).toBe(130);
+  const desc = { ...q, sort: "printIdDesc" };
+  const newest = browse.page("standard", desc);
+  const older = browse.page("standard", { ...desc, cursor: newest.nextCursor });
+  expect([newest.rows[0]?.printId, newest.rows.at(-1)?.printId, older.rows[0]?.printId]).toEqual([
+    8129, 8066, 8065,
+  ]);
+  expect(() => paged(newest.nextCursor!)).toThrow();
   expect([...first.rows, ...second.rows, ...last.rows].map((r) => r.printId)).toEqual(
     rows.slice(0, 130).map((r) => r.printId),
   );

@@ -1,3 +1,4 @@
+import { BuilderCardControls } from "./BuilderCardControls";
 import { CatalogPrintTile } from "../CatalogPrintTile";
 import { CatalogRecovery } from "../CatalogRecovery";
 import { checkCatalogRowAddable } from "../../utils/deckBuilderUtils";
@@ -41,29 +42,14 @@ export function BuilderCatalogResults({ model }: { model: BuilderModel }) {
                 showAvailability={false}
                 onOpen={() => setSelection({ row: card, format })}
               />
-              {count > 0 && <span className="builder-count-badge">×{count}</span>}
-            </div>
-            <div className="builder-stepper">
-              <button
-                type="button"
-                className="btn btn-line btn-xs builder-step-btn"
-                aria-label={`减少 ${card.name}`}
-                disabled={count === 0}
-                onClick={() => void adjustCard(card.printId, -1)}
-              >
-                -
-              </button>
-              <button
-                type="button"
-                className="btn btn-navy btn-xs builder-step-btn"
-                aria-label={`添加 ${card.name}`}
-                title={addCheck.allowed ? "点击 +1（桌面右键已选卡可 -1）" : addCheck.reason}
-                data-testid={"catalog-add-" + card.printId}
-                disabled={!addCheck.allowed}
-                onClick={() => void adjustCard(card.printId, 1)}
-              >
-                +
-              </button>
+              <BuilderCardControls
+                source="catalog"
+                printId={card.printId}
+                name={card.name}
+                count={count}
+                addCheck={addCheck}
+                adjustCard={adjustCard}
+              />
             </div>
           </div>
         );

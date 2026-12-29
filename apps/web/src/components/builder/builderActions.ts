@@ -140,7 +140,6 @@ export function prepareBuilder(draft: ReadyBuilderDraft) {
     format,
     facesReady,
     legality,
-    sortMode,
     setTestHandOpen,
     testSeed,
     setTestSeed,
@@ -152,12 +151,11 @@ export function prepareBuilder(draft: ReadyBuilderDraft) {
     setAttributes,
     setSubtype,
     setStage,
-    setRuleTag,
     setEnergyKind,
     setMobileTab,
   } = draft;
 
-  const grouped = groupAndSortDeckEntries(deck.cards, format, sortMode);
+  const grouped = groupAndSortDeckEntries(deck.cards, format);
   const violations = getDeckCardViolations(deck.cards, format, legality);
   const adjustCard = createAdjustCard(draft);
   const switchFormat = createSwitchFormat(draft);
@@ -205,7 +203,6 @@ export function prepareBuilder(draft: ReadyBuilderDraft) {
     setSearch("");
     setAttributes([]);
     setSubtype(undefined);
-    setRuleTag(undefined);
     setCatFilter(preset === "basic_pokemon" ? "pokemon" : "energy");
     setStage(preset === "basic_pokemon" ? "basic" : undefined);
     setEnergyKind(preset === "basic_energy" ? "basic" : undefined);
