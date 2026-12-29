@@ -175,9 +175,25 @@ export function getFieldDerivations(
 }
 export type FieldDerivations = ReturnType<typeof getFieldDerivations>;
 
+function benchSelectionRefs(
+  prompt: BattleLegality["activeBoardPrompt"],
+  env: UseBattleInteractionParams["env"],
+) {
+  const refs = new Map<string, string>();
+  if (prompt?.kind !== "select_cards" || prompt.zone !== "bench") return refs;
+  const target = prompt.targetSeat ?? env?.view.promptMeta?.targetSeat ?? prompt.seat;
+  const owner = target === prompt.seat ? "self" : "opp";
+  for (const opt of prompt.options) {
+    const ref = String(opt);
+    const index = benchIndexFromSearchRef(ref);
+    if (index !== null) refs.set(`${owner}:${index + 1}`, ref);
+  }
+  return refs;
+}
+
 export function getBoardTargets(
-  { env, seat, catalog }: UseBattleInteractionParams,
-  { activeBoardPrompt }: BattleLegality,
+  { env, seat, catalog }: Pick<UseBattleInteractionParams, "env" | "seat" | "catalog">,
+  { activeBoardPrompt }: Pick<BattleLegality, "activeBoardPrompt">,
 ) {
   const selectTargetMap = new Map<string, string>();
   if (env && activeBoardPrompt?.kind === "select_target") {
@@ -197,15 +213,6 @@ export function getBoardTargets(
     }
   }
 
-  const evolveBenchSlotToRef = new Map<number, string>();
-  if (activeBoardPrompt?.kind === "select_cards" && activeBoardPrompt.zone === "bench") {
-    for (const opt of activeBoardPrompt.options) {
-      const refStr = String(opt);
-      const benchIdx = benchIndexFromSearchRef(refStr);
-      if (benchIdx !== null) evolveBenchSlotToRef.set(benchIdx + 1, refStr);
-    }
-  }
-
   const overflowBenchSlots = new Set<number>();
   if (activeBoardPrompt?.kind === "overflow" && activeBoardPrompt.overflow?.kind === "bench") {
     for (const opt of activeBoardPrompt.options) {
@@ -219,7 +226,7 @@ export function getBoardTargets(
   return {
     selectTargetMap,
     promoteBenchSlots,
-    evolveBenchSlotToRef,
+    benchRefs: benchSelectionRefs(activeBoardPrompt, env),
     overflowBenchSlots,
     allocateSlotToOptionIdx,
   };

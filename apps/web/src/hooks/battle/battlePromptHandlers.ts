@@ -5,7 +5,7 @@ import type { BattleDispatch } from "./battleDispatch";
 
 export function makePromptHandlers(
   { activeBoardPrompt }: BattleLegality,
-  { promoteBenchSlots, selectTargetMap, evolveBenchSlotToRef, overflowBenchSlots }: BoardTargets,
+  { promoteBenchSlots, selectTargetMap, benchRefs, overflowBenchSlots }: BoardTargets,
   { setSelected }: BattleUiState,
   {
     setTransferSourceSlot,
@@ -15,6 +15,22 @@ export function makePromptHandlers(
   }: PromptState,
   { submitDecision }: BattleDispatch,
 ) {
+  const toggleBench = (owner: "self" | "opp", slot: number) => {
+    if (activeBoardPrompt?.kind !== "select_cards" || activeBoardPrompt.zone !== "bench")
+      return false;
+    const ref = benchRefs.get(`${owner}:${slot}`);
+    if (ref) {
+      const limit = activeBoardPrompt.exact ?? activeBoardPrompt.max;
+      setEvolveBenchSelected((prev) =>
+        prev.includes(ref)
+          ? prev.filter((x) => x !== ref)
+          : prev.length < limit
+            ? [...prev, ref]
+            : prev,
+      );
+    }
+    return true;
+  };
   const handleSelfPromptClick = (slot: number, printId: number) => {
     if (!activeBoardPrompt) return;
     if (activeBoardPrompt.kind === "promote" && promoteBenchSlots.has(slot)) {
@@ -31,20 +47,7 @@ export function makePromptHandlers(
       }
       return;
     }
-    if (activeBoardPrompt.kind === "select_cards" && activeBoardPrompt.zone === "bench") {
-      const searchRef = evolveBenchSlotToRef.get(slot);
-      if (searchRef) {
-        const maxAllowed = activeBoardPrompt.exact ?? activeBoardPrompt.max;
-        setEvolveBenchSelected((prev) =>
-          prev.includes(searchRef)
-            ? prev.filter((x) => x !== searchRef)
-            : prev.length < maxAllowed
-              ? [...prev, searchRef]
-              : prev,
-        );
-      }
-      return;
-    }
+    if (toggleBench("self", slot)) return;
     if (activeBoardPrompt.kind === "allocate_counters") {
       return;
     }
@@ -68,6 +71,7 @@ export function makePromptHandlers(
     setSelected({ kind: "field", owner: "self", slot, printId });
   };
   const handleOppPromptClick = (slot: number) => {
+    if (toggleBench("opp", slot)) return true;
     if (activeBoardPrompt?.kind === "select_target") {
       const targetRef = selectTargetMap.get(`opp:${slot}`);
       if (targetRef) {

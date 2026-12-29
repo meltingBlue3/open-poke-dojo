@@ -124,8 +124,12 @@ function describeTargetTitle(
   }
 }
 
-function describeBenchTitle(prompt: PlayerPrompt, prefix: string) {
+function describeBenchTitle(prompt: PlayerPrompt, prefix: string, envelope: BattleViewEnvelope) {
   const max = prompt.exact ?? prompt.max;
+  const target = prompt.targetSeat ?? envelope.view.promptMeta?.targetSeat ?? prompt.seat;
+  const side = target === prompt.seat ? "己方" : "对手";
+  if (prompt.filterDesc === "keep_bench") return `${prefix}保留${side} ${max} 只备战`;
+  if (target !== prompt.seat) return `${prefix}选择对手 ${max} 只备战`;
   if (prompt.filterDesc === "heal_bench") return `${prefix}选择 ${max} 只备战宝可梦，回复全部HP`;
   if (prompt.filterDesc === "discard_bench") return `${prefix}选择己方 ${max} 只备战宝可梦弃置`;
   return `${prefix || "招式学习器 进化："}点击己方最多 ${max} 只备战宝可梦作为进化目标`;
@@ -143,7 +147,7 @@ export function describeBoardPromptTitle(
     return "战斗宝可梦已离场 · 点击己方高亮备战宝可梦推上战斗场";
   }
   if (prompt.kind === "select_cards" && prompt.zone === "bench")
-    return describeBenchTitle(prompt, prefix);
+    return describeBenchTitle(prompt, prefix, envelope);
   if (prompt.kind === "overflow" && prompt.overflow?.kind === "bench") {
     const exact = prompt.exact ?? prompt.max ?? 1;
     return `${prefix || "备战区超出上限："}点击己方 ${exact} 只高亮备战宝可梦将其弃置`;

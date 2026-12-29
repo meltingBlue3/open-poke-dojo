@@ -395,8 +395,9 @@ async function inspectBattle(opts, prefix) {
     "test",
     "app.spec.ts",
     "m51b2-recovery.spec.ts",
+    "m720-prompts.spec.ts",
     "--grep",
-    "Gardevoir ex: Embrace and counters|discard inspector exposes",
+    "Gardevoir ex: Embrace and counters|discard inspector exposes|opponent bench selection",
     ...opts.viewports.map((key) => "--project=" + VIEWPORTS[key].label),
   ];
   const result = await new Promise((resolve, reject) => {

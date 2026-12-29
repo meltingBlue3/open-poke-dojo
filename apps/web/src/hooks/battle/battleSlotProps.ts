@@ -53,7 +53,7 @@ type GetAllocationControl = ReturnType<typeof makeAllocationControl>;
 
 function makePromptSlotFlags(
   { activeBoardPrompt }: BattleLegality,
-  { promoteBenchSlots, selectTargetMap, evolveBenchSlotToRef, overflowBenchSlots }: BoardTargets,
+  { promoteBenchSlots, selectTargetMap, benchRefs, overflowBenchSlots }: BoardTargets,
   { state: { evolveBenchSelected, overflowBenchSelected } }: PromptState,
   getAllocationControl: GetAllocationControl,
 ) {
@@ -61,7 +61,7 @@ function makePromptSlotFlags(
     const isPromoteTarget = activeBoardPrompt?.kind === "promote" && promoteBenchSlots.has(slot);
     const isSelectTarget =
       activeBoardPrompt?.kind === "select_target" && selectTargetMap.has(`self:${slot}`);
-    const evolveRef = evolveBenchSlotToRef.get(slot);
+    const evolveRef = benchRefs.get(`self:${slot}`);
     const evolveOrderIdx = evolveRef ? evolveBenchSelected.indexOf(evolveRef) : -1;
     const isEvolveBenchTarget = Boolean(evolveRef);
     const isOverflowBenchTarget =
@@ -285,12 +285,20 @@ export function makeSlotProps(
       activeBoardPrompt?.reason === "counter_count" &&
       (promptMeta?.transferTo ?? transferTargetSlot) === slot;
 
-    const validTarget = isSelectTarget || isAllocTarget;
+    const benchRef = targets.benchRefs.get(`opp:${slot}`);
+    const index = benchRef ? prompts.state.evolveBenchSelected.indexOf(benchRef) : -1;
+    const validTarget = isSelectTarget || isAllocTarget || !!benchRef;
     const isSelected =
+      index >= 0 ||
       Boolean(isTransferTarget) ||
       (selected?.kind === "field" && selected.owner === "opp" && selected.slot === slot);
 
-    const tag = isTransferTarget ? ({ label: "接收目标", tone: "coral" } as const) : null;
+    const tag =
+      index >= 0
+        ? ({ label: `已选 #${index + 1}`, tone: "blue" } as const)
+        : isTransferTarget
+          ? ({ label: "接收目标", tone: "coral" } as const)
+          : null;
 
     return { validTarget, selected: isSelected, tag, allocation };
   };

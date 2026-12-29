@@ -16,6 +16,7 @@ import { buildBattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { CardFace, CardZoomModal } from "@open-poke-dojo/ui";
 import { command, example, opening } from "../../../packages/test-utils/src/index.js";
 import { BattlePromptModals } from "../src/components/BattlePromptModals";
+import { getBoardTargets } from "../src/hooks/battle/interactionDerivations";
 import {
   classifyTouchHandGesture,
   isDragDropReady,
@@ -126,6 +127,33 @@ function buildState(deckA: number[], deckB: number[]): MatchState {
 function envFor(state: MatchState, seat: "A" | "B" = "A") {
   return buildBattleViewEnvelope(state, { role: "player", seat }, "solo_mirror", () => "tok");
 }
+
+test.each(["A", "B"] as const)(
+  "bench selection for %s distinguishes owners of the same slot",
+  (seat) => {
+    const env = envFor(buildState([12875], [17534]), seat);
+    const ref = "bench-" + seat + "-8-0";
+    const prompt: PlayerPrompt = {
+      kind: "select_cards",
+      seat,
+      generation: 8,
+      zone: "bench",
+      options: [ref],
+      max: 1,
+      exact: 1,
+    };
+    const rival: PlayerPrompt = {
+      ...prompt,
+      targetSeat: seat === "A" ? "B" : "A",
+      filterDesc: "keep_bench",
+    };
+    const targets = (activeBoardPrompt: PlayerPrompt) =>
+      getBoardTargets({ env, seat, catalog: pool.catalog }, { activeBoardPrompt }).benchRefs;
+    expect([...targets(rival)]).toEqual([["opp:1", ref]]);
+    expect([...targets(prompt)]).toEqual([["self:1", ref]]);
+    expect(describeBoardPromptTitle(rival, env, pool.catalog)).toContain("对手");
+  },
+);
 
 function stepAction(state: MatchState, seat: "A" | "B", action: Action): MatchState {
   const res = advanceMatch(state, command(state, seat, action));
