@@ -1,3 +1,4 @@
+import type { EffectSource } from "../modifiers/protection.js";
 import type { CardAction } from "../domain/card-action.js";
 import type * as Content from "../domain/content.js";
 import type { SeatId } from "../domain/content.js";
@@ -7,6 +8,8 @@ import type { EffectNode } from "../resolution/frame.js";
 import type { Trigger } from "../triggers/queue.js";
 import type { ScriptParams } from "./types.js";
 
+export type DiscardDestination =
+  "deck" | "hand" | "lost_zone" | "discard" | "play" | "prize" | "prizes" | "staging";
 export type PassiveZone = "prizes" | "discard" | "hand";
 export interface ScriptSource {
   readonly params?: ScriptParams | undefined;
@@ -56,7 +59,15 @@ export interface CardHooks {
   readonly onQuerySuppression?: Query<SuppressionTarget, boolean>;
   readonly onQueryMaxHp?: TargetQuery<number>;
   readonly onQueryRetreatCost?: TargetQuery<number>;
-  readonly onQueryAttackCost?: Query<CostQuery, EnergyAttributeCode[] | undefined>;
+  readonly onQueryAttackCost?: Query<
+    CostQuery,
+    EnergyAttributeCode[] | { reduceAny: number } | undefined
+  >;
+  readonly borrowAttacks?: Query<
+    { user: Host; candidate: Content.CardDefinition; from: "bench" | "previous" },
+    boolean
+  >;
+  readonly copyDiscardedTop?: (candidate: Content.CardDefinition) => boolean;
   readonly onQueryCanAttack?: Query<Pick<AttackContext, "user" | "move">, boolean | undefined>;
   readonly allowFirstTurnSupporter?: Query<Record<never, never>, boolean>;
   readonly onQueryWeakness?: TargetQuery<
@@ -75,6 +86,18 @@ export interface CardHooks {
     def: Content.CardDefinition,
     params?: ScriptParams,
   ) => number;
+  readonly onQueryHandPlay?: Query<
+    { actor: SeatId; candidate: Content.CardDefinition },
+    boolean | undefined
+  >;
+  readonly onQueryEvolution?: Query<
+    { target: Host; candidate: Content.CardDefinition; from: "hand" | "deck" },
+    { allowTiming?: boolean; allowLine?: boolean } | undefined
+  >;
+  readonly canLeaveDiscard?: Query<
+    { actor: SeatId; candidate: CardInstanceId; to: DiscardDestination; cause: EffectSource },
+    boolean | undefined
+  >;
   readonly onQueryActionLock?: Query<LockQuery, boolean>;
   readonly onQueryAttackEffectProtection?: TargetQuery<boolean>;
   readonly preservesPoison?: TargetQuery<boolean>;
@@ -82,7 +105,11 @@ export interface CardHooks {
     ctx: Pick<ScriptSource, "s" | "card" | "host" | "params"> & { knockout: boolean },
   ) => "discard" | "lost_zone" | "hand" | undefined;
   readonly wouldSurviveLethalHit?: (ctx: ScriptSource & { target: Host; full: boolean }) => boolean;
-  readonly wouldKnockOut?: KnockoutQuery<{ prizeDelta: number; oncePerMatch?: true }>;
+  readonly wouldKnockOut?: KnockoutQuery<{
+    prizeDelta: number;
+    oncePerMatch?: true;
+    coinKey?: string;
+  }>;
   readonly wouldFlipCoin?: Query<{ purpose: string; value: boolean }, boolean | undefined>;
   readonly wouldEnterStadium?: Query<{ incoming: CardInstanceId }, "discard" | undefined>;
   readonly didAttachFromHand?: TriggerHook<{ target: Host; targetSeat: SeatId }>;

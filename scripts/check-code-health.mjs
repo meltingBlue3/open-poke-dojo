@@ -192,7 +192,11 @@ async function runHealthCheck() {
     // +16 sum live C1 poison adjustments with safe integer checks before placing counters.
     // +87 order Z responses by seat, preserve source identity and validate resumed branches.
     //  +4 return intact groups to the deck bottom before a single explicit shuffle.
-    sourceLines: 15313,
+    // M7.21 approved measured delta: 15313 + 505. No new files, effect kinds or attack fields.
+    // +124 script bindings, queries, RuleOps, prompt filtering and validation.
+    // +167 L0 transactions and handlers, including execution evidence and scoped prize coins.
+    // +214 cost matching, borrowing, legality, modifiers, history, projection and invariants.
+    sourceLines: 15818,
   };
 
   const engine = path.join(ROOT, "packages", "engine");

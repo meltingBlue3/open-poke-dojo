@@ -2,6 +2,7 @@ import { scriptId, scriptParams, type ScriptRef } from "../domain/content.js";
 import type * as Content from "../domain/content.js";
 import { readView } from "./view.js";
 import type { ScriptParams, CardScriptSet } from "./types.js";
+import { type ActiveModifier, validTimedModifier } from "../modifiers/active.js";
 import { EMPTY_SCRIPT_SET } from "./registry.js";
 
 export interface ScriptRequirement {
@@ -11,11 +12,19 @@ export interface ScriptRequirement {
 
 /** Traverse the whole effect subtree (including all current and future nested effect lists).
  * Other effect data, such as predicates and expressions, contains no behavior nodes. */
-function visitEffects(value: unknown, visit: (ref: ScriptRef) => void) {
+function visitEffects(value: unknown, visit: (ref: ScriptRef) => void, errors?: string[]) {
   if (!value || typeof value !== "object") return;
   if ("kind" in value && value.kind === "behavior" && "id" in value && typeof value.id === "string")
     return visit(value as { id: string; params?: ScriptParams });
-  for (const child of Object.values(value)) visitEffects(child, visit);
+  if (
+    "kind" in value &&
+    value.kind === "modifier" &&
+    (!("modifier" in value) ||
+      !value.modifier ||
+      !validTimedModifier(value.modifier as ActiveModifier))
+  )
+    errors?.push("invalid timed modifier");
+  for (const child of Object.values(value)) visitEffects(child, visit, errors);
 }
 
 export function isSelfKnockoutAbility(
@@ -46,15 +55,34 @@ export function collectDefinitionScripts(def: Content.CardDefinition, scripts?: 
     if (script?.validateParams && !script.validateParams(readView(params)))
       errors.push("invalid script parameters: " + id + " (definition " + def.definitionId + ")");
   }
-  const effects = (nodes: unknown) => visitEffects(nodes, (ref) => add(ref, "effect"));
+  const effects = (nodes: unknown) => visitEffects(nodes, (ref) => add(ref, "effect"), errors);
 
   function ability(slot: Content.AbilitySlotDefinition) {
-    if (slot.script !== undefined) add(slot.script, "ability");
+    if (slot.script !== undefined) {
+      add(slot.script, "ability");
+      const id = scriptId(slot.script);
+      if (id.includes(":") && scripts?.get(id)?.borrowAttacks)
+        errors.push("invalid borrowed attack namespace: " + id);
+    }
     if ("rule" in slot || "mechanic" in slot || "behavior" in slot)
       errors.push("unknown ability rule: " + String("rule" in slot ? slot.rule : slot.id));
     effects(slot.activation?.effect);
   }
 
+  function scanAttack(attack: Content.AttackSlotDefinition) {
+    if (attack.script !== undefined) add(attack.script);
+    if (
+      (attack.copy ||
+        attack.a5Effect?.length ||
+        attack.preDamageEffect?.length ||
+        attack.damage !== 0) &&
+      scripts?.get(scriptId(attack.script) ?? "")?.copyDiscardedTop
+    )
+      errors.push("ambiguous attack copy: " + attack.id);
+    effects(attack.preDamageEffect);
+    effects(attack.a5Effect);
+    effects(attack.extraEnergyEffect?.effect);
+  }
   function scan(card: Content.CardDefinition) {
     if (card.script !== undefined) add(card.script, "card");
     if (card.grant) ability(card.grant);
@@ -64,10 +92,7 @@ export function collectDefinitionScripts(def: Content.CardDefinition, scripts?: 
     if (card.category === "trainer") effects(card.effect);
     const moves = card.category === "pokemon" ? card.attacks : [];
     for (const attack of [...moves, ...(card.grantedAttacks ?? [])]) {
-      if (attack.script !== undefined) add(attack.script);
-      effects(attack.preDamageEffect);
-      effects(attack.a5Effect);
-      effects(attack.extraEnergyEffect?.effect);
+      scanAttack(attack);
     }
     if (card.asPokemon) scan(card.asPokemon);
   }

@@ -1,9 +1,11 @@
+import type { ExtraAttack } from "../behaviors/types.js";
 import { readView } from "../behaviors/view.js";
 import { getCardScript, collectExtraAttacks } from "../behaviors/registry.js";
 import * as content from "../domain/content.js";
 import type { CardInstanceId } from "../domain/identity.js";
 import type { AttachmentRecord, Position as S, InPlayEntityRecord as E } from "../state/model.js";
-import { pokemon, definition, top } from "../state/board.js";
+import { borrowedAttackRef } from "../domain/card-action.js";
+import { board, pokemon, definition, top } from "../state/board.js";
 import { ownerOf, values, effectiveTools, toolsSuppressed, protectsFromAbility } from "./active.js";
 function stadiumSuppresses(s: S, target: E, slot: content.AbilitySlotDefinition) {
   if (!s.stadium) return false;
@@ -82,6 +84,50 @@ export function queryEffectiveAbilities(s: S, e: E) {
     });
   return result;
 }
+export function topCopy(s: S, move: content.AttackSlotDefinition) {
+  return s.behaviors?.get(content.scriptId(move.script) ?? "")?.copyDiscardedTop;
+}
+function borrowed(s: S, user: E) {
+  const seat = ownerOf(s, user),
+    p = s.players[seat],
+    result = new Map<string, ExtraAttack>();
+  if (!s.behaviors?.hooks.includes("borrowAttacks")) return [];
+  const sources = [
+    ...p.bench.filter((e) => e !== user).map(top),
+    ...user.layers.slice(0, -1).map((l) => l.card),
+  ];
+  for (const host of board(p))
+    for (const ability of queryEffectiveAbilities(s, host)) {
+      const script = s.behaviors.get(content.scriptId(ability.script) ?? "");
+      if (!script?.borrowAttacks) continue;
+      for (const source of sources) {
+        const candidate = definition(s, source),
+          from = user.layers.some((l) => l.card === source)
+            ? ("previous" as const)
+            : ("bench" as const);
+        const ctx = {
+          s,
+          seat,
+          card: host.attachments[ability.attachment ?? -1]?.card ?? top(host),
+          zone: "board" as const,
+          host,
+          ability,
+          user,
+          candidate,
+          from,
+          params: content.scriptParams(ability.script),
+        };
+        if (candidate.category !== "pokemon" || !script.borrowAttacks(readView(ctx))) continue;
+        for (const a of candidate.attacks) {
+          if (a.copy || topCopy(s, a)) continue;
+          const id = borrowedAttackRef(script.id, s.instances[source]!.printId, a.id);
+          if (!result.has(id))
+            result.set(id, { ...a, id, grant: null, borrowed: { source, slot: a.id } });
+        }
+      }
+    }
+  return [...result.values()];
+}
 export const attacks = (
   s: S,
   e: E,
@@ -93,5 +139,8 @@ export const attacks = (
   ...effectiveTools(s, e).flatMap((a) =>
     (definition(s, a.card).grantedAttacks ?? []).map((move) => ({ ...move, grant: a })),
   ),
-  ...collectExtraAttacks(s, e, queryEffectiveAbilities(s, e)),
+  ...collectExtraAttacks(s, e, queryEffectiveAbilities(s, e)).filter(
+    (a) => !a.copy && !topCopy(s, a),
+  ),
+  ...borrowed(s, e),
 ];

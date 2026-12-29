@@ -1,9 +1,17 @@
+import { validTimedModifier } from "../../modifiers/active.js";
 import { checkTarget } from "./protection.js";
-import { other, type SeatId } from "../../domain/content.js";
+import { other, type SeatId, type AttackSlotDefinition } from "../../domain/content.js";
 import type { CardInstanceId } from "../../domain/identity.js";
 import { clone, type Action, type HandSign } from "../../state/model.js";
 import type { EffectNode } from "../../resolution/frame.js";
-import { definition, board, top, attemptedTrainer, handRefs } from "../../state/queries.js";
+import {
+  pokemon,
+  definition,
+  board,
+  top,
+  attemptedTrainer,
+  handRefs,
+} from "../../state/queries.js";
 import { turnUsage } from "../../usage/index.js";
 import { type Task, outcome } from "../../resolution/progress.js";
 import { ensureResolved, Unresolved, rewritten } from "../../modifiers/rules.js";
@@ -52,6 +60,9 @@ export function turn(tx: EngineTx, seat: SeatId) {
   s.current = seat;
   s.turn++;
   p.personalTurns++;
+  if (p.turnAttacks) p.previousAttacks = p.turnAttacks;
+  else delete p.previousAttacks;
+  delete p.turnAttacks;
   delete s.progress.supporter;
   delete s.progress.rerolled;
   delete s.progress.strike;
@@ -96,13 +107,7 @@ export function effectCheckpoint(tx: EngineTx) {
 }
 
 export function modify(tx: EngineTx, n: Extract<EffectNode, { kind: "modifier" }>) {
-  if (
-    n.modifier.kind === "attack_coin_flip" &&
-    (n.modifier.scope !== "entity" ||
-      !n.modifier.duration.startsWith("until_end") ||
-      n.modifier.value !== 1)
-  )
-    throw Error("invalid attack declaration modifier");
+  if (!validTimedModifier(n.modifier)) throw Error("invalid timed modifier");
   const s = tx.s,
     owner = core.effectSeat(tx),
     seat = n.side === "self" ? owner : other(owner),
@@ -143,6 +148,32 @@ export function nextTurn(tx: EngineTx) {
   return tx.s.extraTurnQueue.shift() ?? other(tx.s.current);
 }
 
+export function discardTop(tx: EngineTx) {
+  const { s } = tx,
+    seat = s.current,
+    card = s.players[seat].deck[0];
+  if (!card) return;
+  moveCards(tx, { seat, from: "deck", to: "discard", cards: [card] });
+  if (s.players[seat].discard.includes(card)) s.progress.strike!.discardedTop = card;
+}
+export function recordExecution(tx: EngineTx, body: AttackSlotDefinition) {
+  const { s } = tx,
+    seat = s.current,
+    p = s.players[seat],
+    e = p.active!,
+    d = pokemon(s, e);
+  const move = {
+    user: e.id,
+    slot: body.id,
+    name: body.name,
+    attacker: d.name,
+    attribute: d.attribute,
+    basic: d.basic,
+    ruleTags: [...(d.ruleTags ?? [])],
+  };
+  (p.turnAttacks ??= []).push(move);
+  core.emit(tx, { type: "executed", seat, move });
+}
 export function copyAttack(tx: EngineTx, source: CardInstanceId, slot: string) {
   tx.s.progress.strike!.copied = { source, slot };
   core.emit(tx, { type: "attackCopied", seat: tx.s.current, attack: slot, card: source });

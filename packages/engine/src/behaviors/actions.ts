@@ -4,7 +4,7 @@ import { abilityAvailable } from "../usage/index.js";
 import { board, remainingHP, handRefs } from "../state/queries.js";
 import { canonical, type Action, type Position } from "../state/model.js";
 import { handPlayLocked, Unresolved } from "../modifiers/rules.js";
-import { collectActiveScripts, type BoundScript } from "./active.js";
+import { collectActiveScripts, handAllowed, type BoundScript } from "./active.js";
 import type { ScriptSource } from "./hooks.js";
 import { readView } from "./view.js";
 
@@ -104,6 +104,12 @@ export function collectScriptMainActions(s: Position, seat: SeatId): Action[] {
         action.cards.some((card) => !refs.includes(card))
       )
         throw Error("invalid batch action");
+      if (
+        action.cards.some(
+          (card) => !handAllowed(s, seat, s.players[seat].hand[refs.indexOf(card)]!),
+        )
+      )
+        continue;
       const batch: Action = {
         kind: "attach_batch",
         cards: [...action.cards],

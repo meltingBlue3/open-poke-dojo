@@ -1,3 +1,4 @@
+import { canLeaveDiscard } from "../../modifiers/protection.js";
 import type { CardDefinition } from "../../domain/content.js";
 import { matchesCardPredicate } from "../../domain/predicate.js";
 import { queryEffectiveBenchLimit } from "../../modifiers/index.js";
@@ -108,7 +109,7 @@ function eligible(
     );
   }
   if (n.kind === "bench_from_discard") {
-    return discardBenchMatch(definition(s, id), n);
+    return canLeaveDiscard(s, id, "play") && discardBenchMatch(definition(s, id), n);
   }
   if (n.kind === "recover_discard")
     return recoverMatch(

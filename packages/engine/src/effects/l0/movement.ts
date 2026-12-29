@@ -1,3 +1,5 @@
+import type { DiscardDestination } from "../../behaviors/hooks.js";
+import { canLeaveDiscard } from "../../modifiers/protection.js";
 import { Unresolved } from "../../domain/unresolved.js";
 import type { SeatId } from "../../domain/content.js";
 import type { CardInstanceId } from "../../domain/identity.js";
@@ -83,11 +85,14 @@ function withdraw(
   from: Source,
   cards: readonly CardInstanceId[],
   shuffle = false,
+  to: DiscardDestination = "play",
 ) {
   const { s } = tx;
   const p = s.players[seat];
   if (new Set(cards).size !== cards.length || cards.some((id) => s.instances[id]?.owner !== seat))
     throw Error("duplicate or foreign card");
+  if (from === "discard" && cards.some((card) => !canLeaveDiscard(s, card, to, tx.directSource)))
+    throw new Unresolved("blocked discard move");
   if (typeof from !== "string") {
     if ("prize" in from) {
       const slot = p.prizes[from.prize];
@@ -234,7 +239,7 @@ export function moveCards(tx: EngineTx, move: CardMove) {
   const p = tx.s.players[seat];
   validateDestination(tx, move);
   const shuffle = move.to === "deck" && move.position === "shuffle";
-  if (cards.length) withdraw(tx, seat, from, cards, shuffle);
+  if (cards.length) withdraw(tx, seat, from, cards, shuffle, to);
   if (move.cause === "cost") for (const frame of tx.s.stack) frame.costCommitted = true;
   revealMove(tx, move);
   switch (to) {

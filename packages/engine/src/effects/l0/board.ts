@@ -1,7 +1,7 @@
-import { collectActiveScripts } from "../../behaviors/active.js";
+import { collectActiveScripts, evolutionPermission } from "../../behaviors/active.js";
 import { readView } from "../../behaviors/view.js";
 import { checkTarget, cureStaticConditions } from "./protection.js";
-import { type SeatId } from "../../domain/content.js";
+import { canBenchBasic, type SeatId } from "../../domain/content.js";
 import type { CardInstanceId, FormId } from "../../domain/identity.js";
 import type { EffectNode } from "../../resolution/frame.js";
 import { definition, board, top, handRefs, evolvesFrom } from "../../state/queries.js";
@@ -10,9 +10,9 @@ import type { Task } from "../../resolution/progress.js";
 import type { InPlayEntityRecord } from "../../state/model.js";
 import * as modifiers from "../../modifiers/index.js";
 import { meetsDeckRequirements } from "../../legality/deck-requirements.js";
-import { newEntity, activate, clear, formOrder } from "./position.js";
+import { newEntity, activate, clear, formOrder, exchangeTop } from "./position.js";
 import { type EngineTx, effectSeat, emit, pushFrame, ask } from "./core.js";
-import { entityCards, moveCards, takeForPlay } from "./movement.js";
+import { entityCards, moveCards, takeForPlay, shuffleDeck } from "./movement.js";
 import { detach } from "./attachments.js";
 import { trigger } from "./reactions.js";
 
@@ -61,6 +61,73 @@ export function place(tx: EngineTx, seat: SeatId, bench: string[], active?: stri
   }
 }
 
+export function evolveChain(tx: EngineTx, e: InPlayEntityRecord, cards: readonly CardInstanceId[]) {
+  const { s } = tx,
+    seat = effectSeat(tx),
+    p = s.players[seat];
+  if (!board(p).includes(e) || cards.length > 2 || checkTarget(tx, e)) return false;
+  let previous = definition(s, top(e));
+  if (previous.category !== "pokemon" || !previous.basic) return false;
+  for (const [i, card] of cards.entries()) {
+    if (!p.deck.includes(card)) return false;
+    const next = definition(s, card),
+      permission = i ? undefined : evolutionPermission(s, e, next, "deck");
+    if (
+      next.category !== "pokemon" ||
+      next.stage !== (i ? "stage2" : "stage1") ||
+      (permission ? !permission.line || !permission.timing : next.evolvesFrom !== previous.name)
+    )
+      return false;
+    previous = next;
+  }
+  takeForPlay(tx, seat, "deck", cards);
+  for (const card of cards) evolve(tx, e, card, "deck");
+  shuffleDeck(tx, seat);
+  return true;
+}
+export function replaceInPlace(
+  tx: EngineTx,
+  e: InPlayEntityRecord,
+  card: CardInstanceId,
+  from: "deck" | "hand" | "discard",
+  mode: "fresh" | "retain" | "exchange_top",
+) {
+  const { s } = tx,
+    seat = effectSeat(tx),
+    p = s.players[seat],
+    index = p.bench.indexOf(e);
+  if (!board(p).includes(e) || !p[from].includes(card) || checkTarget(tx, e)) return false;
+  if (mode === "exchange_top") return from === "deck" && exchangeTop(tx, seat, e, card);
+  if (!canBenchBasic(definition(s, card))) return false;
+  takeForPlay(tx, seat, from, [card]);
+  const next = newEntity(s, card);
+  if (mode === "retain") {
+    next.damageCounters = e.damageCounters;
+    next.attachments = e.attachments.map((a) => ({ ...a, host: next.id }));
+    for (const m of s.modifiers) {
+      if (m.sourceEntityId !== e.id || !next.attachments.some((a) => a.card === m.sourceCardId))
+        continue;
+      if (m.duration !== "while_in_play" && m.duration !== "while_active") continue;
+      m.sourceEntityId = next.id;
+      if (m.target === e.id) m.target = next.id;
+    }
+    takeForPlay(
+      tx,
+      seat,
+      { attachments: e },
+      next.attachments.map((a) => a.card),
+    );
+  }
+  leavePlay(tx, seat, e);
+  if (index < 0) {
+    p.active = next;
+    activate(tx, seat);
+  } else p.bench.splice(index, 0, next);
+  emit(tx, { type: "play", seat, card });
+  ensureResolved(s);
+  if (from === "deck") shuffleDeck(tx, seat);
+  return true;
+}
 export function evolveFromDeck(tx: EngineTx, e: InPlayEntityRecord, card: CardInstanceId) {
   const seat = effectSeat(tx);
   if (!board(tx.s.players[seat]).includes(e) || !evolvesFrom(tx.s, e, card) || checkTarget(tx, e))

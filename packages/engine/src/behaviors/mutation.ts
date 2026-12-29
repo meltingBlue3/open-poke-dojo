@@ -88,6 +88,9 @@ function boardCommands(use: Current): RuleOps["board"] {
       return cards.length;
     },
     evolveFromDeck: (target, card) => boardOps.evolveFromDeck(use(), host(target), card),
+    evolveChain: (target, cards) => boardOps.evolveChain(use(), host(target), cards),
+    replaceInPlace: (target, card, from, mode) =>
+      boardOps.replaceInPlace(use(), host(target), card, from, mode),
     switchActive(bench, affected) {
       const tx = use(),
         p = tx.s.players[bench.seat],
@@ -230,11 +233,13 @@ export function executeScriptMainAction(
   if (host && ability) flowOps.recordAbilityUse(tx, host, ability, card, ability.attachment);
   if (script.executeMainAction) {
     const v = readView({ source, action });
-    return withRuleOps(tx, (ops, duringHook) =>
-      script.executeMainAction!(
-        { ...v.source, ops, afterEffect: () => duringHook(afterEffect) },
-        v.action,
-      ),
+    return withRuleOps(
+      { ...tx, directSource: ability ? "ability" : "trainer" },
+      (ops, duringHook) =>
+        script.executeMainAction!(
+          { ...v.source, ops, afterEffect: () => duringHook(afterEffect) },
+          v.action,
+        ),
     );
   }
   if (!script.effectExecute || action.targets?.length) return false;

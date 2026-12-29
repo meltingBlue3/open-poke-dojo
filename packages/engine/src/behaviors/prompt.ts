@@ -1,3 +1,4 @@
+import { canLeaveDiscard } from "../modifiers/protection.js";
 import type { SeatId } from "../domain/content.js";
 import type { CardInstanceId, InPlayEntityId } from "../domain/identity.js";
 import type { Position, PlayerPrompt, Decision } from "../state/model.js";
@@ -17,6 +18,7 @@ type CardChoice = Request & {
   max: number;
   filter?: (card: CardInstanceId) => boolean;
   revealAllToActor?: boolean;
+  destination?: "deck" | "hand" | "prize" | "lost_zone" | "play";
   showCandidates?: boolean;
   confirmEmpty?: boolean;
 };
@@ -141,7 +143,11 @@ export class RefCodec {
       throw Error("private script selection requires inspection");
     const candidates: Candidate[] = [];
     pool.forEach((card, index) => {
-      const eligible = !filter || filter(card);
+      const eligible =
+        (!filter || filter(card)) &&
+        (zone !== "discard" ||
+          !spec.destination ||
+          canLeaveDiscard(this.s, card, spec.destination));
       if (!eligible && !revealAllToActor) return;
       const prefix = zone === "hand" ? "inspect" : zone;
       const token = ownHand

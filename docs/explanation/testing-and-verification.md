@@ -352,3 +352,12 @@ flowchart TB
 ## M7.21 Batch 2
 
 [准入表](../archive/milestones/std-meta-m721b.md)由[冻结库证据](../../packages/rules/test/m721b-evidence.test.ts)和[标准印刷一致性](../../packages/rules/test/standard-print-parity.test.ts)交叉检查。[规则对局](../../packages/rules/test/m721b-meta.test.ts)逐步验证冷恢复、重演及四视图投影，并配对不同私有手牌检查天然鸟的附能选择。标准预组 `std-team-rocket-mewtwo` 与 `std-festival-lead` 使用种子 42、7212 交换座位，四局重演均为 `verified`。
+
+## M7.21 引擎原语
+
+[合成夹具](../../packages/test-utils/test/m721-fixture.ts)只在测试中注入脚本。[组合矩阵](../../packages/test-utils/test/dsl-m721-cases.ts)覆盖[七组原语](battle-engine.md#m721)，不构成正式卡牌或未决组合的准入证据。
+
+- **P1**。合成定义经过结构解析和内容审计。验证两种限期修正的范围、数值和期限，另用非法修正检查脚本扫描。
+- **P2**。覆盖任意属性减费的三种可支付组合与不可支付组合、四类手牌门禁、时机与前身分离、单层和双层牌库进化、付费借招及弃顶复制。无适用招式时不发空题。[待决选择](../../packages/test-utils/test/dsl-m721-decisions.ts)分别验证检索放弃、只进化一层、连续两层、错席作答与弃牌区伪造引用。投币正反面均遍历取奖和补位，检查同键不重复投币及压制下不消耗随机数。
+- **P3**。开局完成后逐步执行 [I01–I32、JSON 冷恢复和终点重演](../../packages/test-utils/test/dsl-composability-traversal.ts)。检查撤离与进化清除、额外回合、具名限制、新实体替换、同阶顶层交换与前身不匹配时的回滚检查、整批非法回收中止。[历史回执](../../packages/test-utils/test/legacy-content.test.ts)保留旧指纹，[临时 PostgreSQL 集群](../../tests/hot-snapshot.pg.ts)验证启动时跳过旧引擎版本。
+- **P4**。对 A、B、观众及公开回放核查隐藏手牌、牌库、非答题人题面与实例标识。交换两张私有牌库顶卡时，宣告前四视角分别保持相同。复制题面和消除弱点标记经协议封装验证。

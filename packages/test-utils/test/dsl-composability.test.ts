@@ -24,6 +24,8 @@ import "./dsl-m52c2-cases.js";
 import "./dsl-m716-cases.js";
 import "./dsl-m718-cases.js";
 import "./dsl-m720-cases.js";
+import "./dsl-m721-cases.js";
+import "./dsl-m721-decisions.js";
 
 // Also yield between the imported synchronous matrices so Vitest can acknowledge worker updates.
 afterEach(() => setTimeout(0));

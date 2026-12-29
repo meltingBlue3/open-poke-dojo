@@ -64,6 +64,7 @@ function projectEntity(s: Position, e: InPlayEntityRecord, print: Print) {
     cannotAttack: lock.cannotAttack,
     cannotRetreat: Boolean(mon.cannotRetreat || lock.cannotRetreat),
     weaknessOverride,
+    weaknessRemoved: Boolean(mon.weakness && !effWeakness),
     roles: e.attachments.map((a) => a.role),
     forms: e.layers.map((l) => l.cards.map(print)),
     attachments: e.attachments.map((x) => print(x.card)),

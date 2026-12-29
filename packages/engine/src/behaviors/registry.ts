@@ -1,3 +1,5 @@
+import { borrowedAttackRef, borrowedAttackSource } from "../domain/card-action.js";
+import { definition } from "../state/board.js";
 import type { CardInstanceId } from "../domain/identity.js";
 import type { AbilitySlotDefinition, CardDefinition, SeatId } from "../domain/content.js";
 import { scriptId, scriptParams, type ScriptRef } from "../domain/content.js";
@@ -143,6 +145,19 @@ export function collectExtraAttacks(
 }
 /** Eligibility was checked at declaration. Resolve the frozen source even after suppression changes. */
 export function resolveBorrowedAttack(s: Position, id: string, copied: BorrowedSlot) {
+  const ref = borrowedAttackSource(id);
+  if (ref && s.behaviors?.get(ref.scriptId)?.borrowAttacks) {
+    const d = definition(s, copied.source);
+    if (
+      d.category !== "pokemon" ||
+      borrowedAttackRef(ref.scriptId, s.instances[copied.source]!.printId, copied.slot) !== id
+    )
+      return;
+    const body = d.attacks.find((a) => a.id === copied.slot && !a.copy);
+    if (body && !s.behaviors.get(scriptId(body.script) ?? "")?.copyDiscardedTop)
+      return { declared: { ...body, id }, body };
+    return;
+  }
   const v = readView({ s, copied });
   for (const b of (s.behaviors ?? EMPTY_SCRIPT_SET).values()) {
     const move = b.resolveBorrowedAttack?.(v.s, id, v.copied);

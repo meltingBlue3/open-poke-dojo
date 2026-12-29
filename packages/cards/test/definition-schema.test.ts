@@ -89,7 +89,7 @@ test("authored rule vocabularies accept the engine tuples without independent sc
         ...raw,
         kind,
         duration: kind === "attack_damage_prize" ? "until_match_end" : raw.duration,
-        ...(kind === "attack_coin_flip"
+        ...(["attack_coin_flip", "attack_cost_delta", "remove_weakness"].includes(kind)
           ? { scope: "entity", value: 1, duration: "until_end_of_opponent_next_turn" }
           : {}),
       }),

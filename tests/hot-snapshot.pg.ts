@@ -147,6 +147,8 @@ test("pauses on an unsupported snapshot version without rewriting the sealed ope
 
 test.each([
   { stateSchemaVersion: "4" },
+  // M7.21 records executing bodies and personal turn history.
+  { stateSchemaVersion: "5", engineVersion: "0.5.0" },
   // da8cc3f stored entityAbilityUsed before the optional entry decision. Even a
   // later snapshot has old receipt digests, so skip before claiming a lease.
   { stateSchemaVersion: "5", engineVersion: "0.4.0-stage4" },

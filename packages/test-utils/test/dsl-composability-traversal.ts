@@ -41,6 +41,10 @@ function proposedAnswers(p: PlayerPrompt): Decision[] {
     case "promote":
       return p.options.map((bench) => ({ kind: "promote", bench: Number(bench) }));
     case "prize":
+      if (p.max > 1)
+        return subsets(p.options.map(String), p.max)
+          .filter((a) => a.length === p.max)
+          .map((a) => ({ kind: "prize", slots: a.map(Number) }));
       return p.options.map((slot) => ({ kind: "prize", slot: Number(slot) }));
     case "choose_option":
       return p.options.map((option) => ({ kind: "choose_option", option: Number(option) }));

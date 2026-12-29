@@ -1,3 +1,4 @@
+import { topCopy } from "../modifiers/abilities.js";
 import type { InvariantCheck } from "../state/evidence.js";
 import { other, scriptId } from "../domain/content.js";
 import { board, definition, remainingHP } from "../state/queries.js";
@@ -35,7 +36,9 @@ function checkCopy(s: Position, check: InvariantCheck) {
       !g.strike.copied &&
       g.strike.attack === t.move &&
       move &&
-      move.copy?.from === (t.kind === "copy_attack" ? "opponent" : "bench") &&
+      (t.kind === "copy_attack"
+        ? move.copy?.from === "opponent" || !!topCopy(s, move)
+        : move.copy?.from === "bench") &&
       copyableAttacks(s, move).length > 0;
     check("I06", allowedCopy, "native attack selection before damage");
   }

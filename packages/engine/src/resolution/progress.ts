@@ -78,6 +78,7 @@ export interface Progress {
     turn: number;
     count: number;
     granted: boolean;
+    discardedTop?: CardInstanceId;
     copied?: { source: CardInstanceId; slot: string };
   };
   attackPrizeBonus?: { target: InPlayEntityId; count: number }[];

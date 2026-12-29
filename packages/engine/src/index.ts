@@ -1,4 +1,6 @@
+export { canLeaveDiscard } from "./modifiers/protection.js";
 export * from "./domain/constants.js";
+export { evolutionPermission, handAllowed } from "./behaviors/active.js";
 export { EFFECT_NODE_KINDS } from "./effects/handlers/registry.js";
 export * from "./behaviors/types.js";
 export {

@@ -1,4 +1,5 @@
 import type { InvariantCheck } from "../state/evidence.js";
+import { validTimedModifier } from "../modifiers/active.js";
 import { seats } from "../domain/content.js";
 import { board, attemptedTrainer, remainingHP } from "../state/queries.js";
 import { canonical, type Position } from "../state/model.js";
@@ -70,7 +71,7 @@ function checkDeadline(s: Position, check: InvariantCheck) {
         Number.isSafeInteger(m.expires.turn) &&
         m.expires.turn >= s.players[m.expires.seat].personalTurns),
   );
-  check("I09", deadlines, "semantic deadline");
+  check("I09", deadlines && s.modifiers.every(validTimedModifier), "semantic deadline");
 }
 export function checkFrameTasks(s: Position, check: InvariantCheck) {
   const g = s.progress,

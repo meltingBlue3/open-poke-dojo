@@ -1,8 +1,8 @@
 import type { CardInstanceId } from "../domain/identity.js";
 import { other, scriptId, scriptParams } from "../domain/content.js";
-import type { ScriptRef, AttackSlotDefinition, SeatId } from "../domain/content.js";
+import type { CardDefinition, ScriptRef, AttackSlotDefinition, SeatId } from "../domain/content.js";
 import type { Position, InPlayEntityRecord as Host } from "../state/model.js";
-import { board, definition, top } from "../state/board.js";
+import { board, definition, pokemon, top } from "../state/board.js";
 import { queryEffectiveAbilities } from "../modifiers/abilities.js";
 import { suppressed, toolsSuppressed } from "../modifiers/active.js";
 import type { CardScript } from "./types.js";
@@ -79,10 +79,41 @@ export function collectActiveScripts(
   const seat = s.current,
     host = s.players[seat].active;
   if (move?.script && host) {
-    const card = attackCard ?? top(host);
+    const copied = s.progress.strike?.copied;
+    const card = attackCard ?? (copied?.slot === move.id ? copied.source : top(host));
     append(out, hook, move.script, { s, card, seat, zone: "attack", host });
   }
   return out.sort((a, b) => compareScripts(a.script, b.script));
+}
+export function handAllowed(s: Position, actor: SeatId, id: CardInstanceId) {
+  return !collectActiveScripts(s, "onQueryHandPlay").some(
+    ({ script, source }) =>
+      script.onQueryHandPlay!(readView({ ...source, actor, candidate: definition(s, id) })) ===
+      false,
+  );
+}
+export function evolutionPermission(
+  s: Position,
+  target: Host,
+  candidate: CardDefinition,
+  from: "hand" | "deck",
+) {
+  const grants = collectActiveScripts(s, "onQueryEvolution").map(({ script, source }) =>
+    script.onQueryEvolution!(readView({ ...source, target, candidate, from })),
+  );
+  const seat = s.instances[top(target)]!.owner;
+  const timing =
+    target.lastEvolvedTurn !== s.turn &&
+    (grants.some((g) => g?.allowTiming) ||
+      (s.players[seat].personalTurns > 1 &&
+        target.evolutionEligibleTurn < s.turn &&
+        target.enteredPlayTurn < s.turn));
+  const line =
+    candidate.category === "pokemon" &&
+    !candidate.basic &&
+    !!candidate.evolvesFrom &&
+    (candidate.evolvesFrom === pokemon(s, target).name || grants.some((g) => g?.allowLine));
+  return { timing, line };
 }
 export function actionLocked(
   s: Position,

@@ -60,6 +60,7 @@ const entity = z.union([
     }),
     cannotAttack: bool.default(false),
     cannotRetreat: bool.default(false),
+    weaknessRemoved: bool.default(false),
     weaknessOverride: object({ attribute: energy, factor: n }).nullable().default(null),
     roles: z
       .enum(["pokemon", "trainer", "basic_energy", "special_energy", "pokemon_tool", "stadium"])

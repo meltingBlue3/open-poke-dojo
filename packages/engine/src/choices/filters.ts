@@ -10,7 +10,7 @@ import {
 import type { CardInstanceId, InPlayEntityId } from "../domain/identity.js";
 import type { Position } from "../state/model.js";
 import { board, definition, pokemon, top } from "../state/queries.js";
-import { canAffectTarget } from "../modifiers/protection.js";
+import { canLeaveDiscard, canAffectTarget } from "../modifiers/protection.js";
 import { handPlayLocked } from "../modifiers/rules.js";
 import { canAttachEnergy } from "../modifiers/index.js";
 import type { EffectNode } from "../resolution/frame.js";
@@ -75,6 +75,7 @@ export function canEffectAttachEnergy(
   const hosts = effectEnergyHosts(s, seat, step, source);
   return p[step.zone].some(
     (id) =>
+      (step.zone !== "discard" || canLeaveDiscard(s, id, "play", "ability")) &&
       effectEnergyMatch(definition(s, id), step) &&
       hosts.some((i) => canAttachEnergy(s, board(p)[i]!, definition(s, id), step.zone)),
   );
@@ -170,6 +171,16 @@ export function recoverMatch(
   paid: CardInstanceId[] = [],
 ) {
   return (
+    canLeaveDiscard(
+      s,
+      card,
+      n.destination === "hand" ? "hand" : "deck",
+      s.stack.length
+        ? undefined
+        : source && definition(s, source).category === "pokemon"
+          ? "ability"
+          : "trainer",
+    ) &&
     matchesAny(definition(s, card), n.filters ?? n.buckets.map((b) => b.filter)) &&
     (!n.excludeSourceName || !source || definition(s, card).name !== definition(s, source).name) &&
     (!n.excludePaidCards || !paid.includes(card))

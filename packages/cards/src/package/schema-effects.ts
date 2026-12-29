@@ -1,3 +1,4 @@
+import { validTimedModifier } from "@open-poke-dojo/engine";
 import { z } from "zod";
 import { isHandCost, validCosts, type EffectNode } from "@open-poke-dojo/engine";
 import {
@@ -279,13 +280,7 @@ function validModifierFilters(n: Of<"modifier">) {
   );
 }
 function validModifier(n: Of<"modifier">) {
-  if (!validModifierFilters(n)) return false;
-  if (n.modifier.kind === "attack_coin_flip")
-    return (
-      n.modifier.scope === "entity" &&
-      n.modifier.duration.startsWith("until_end") &&
-      n.modifier.value === 1
-    );
+  if (!validModifierFilters(n) || !validTimedModifier(n.modifier)) return false;
   if (n.modifier.duration === "until_match_end" || n.modifier.kind === "attack_damage_prize")
     return (
       n.side === "self" &&

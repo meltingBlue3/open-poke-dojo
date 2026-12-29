@@ -4,6 +4,7 @@ export {
   MODIFIER_SCOPES,
   MODIFIER_DURATIONS,
   anchorModifier,
+  validTimedModifier,
   ownerOf,
   toolsSuppressed,
   live,

@@ -18,7 +18,7 @@ import {
 } from "../../modifiers/active.js";
 import { retaliationWitness } from "../../events/facts.js";
 import { applyCondition, type ConditionSpec } from "../../conditions/index.js";
-import { type EngineTx, setWindow, effectSeat, emit, pushFrame } from "./core.js";
+import { type EngineTx, flip, setWindow, effectSeat, emit, pushFrame } from "./core.js";
 import { leavePlay } from "./board.js";
 import { bind, detach } from "./attachments.js";
 import type { planAttackDamage } from "../../damage/scripts.js";
@@ -320,10 +320,12 @@ function prizeValue(s: Position, seat: SeatId, e: InPlayEntityRecord) {
   return Math.max(0, (pokemon(s, e).prizes ?? 1) + sum(tools) + delta(s, e, "extra_prize") + bonus);
 }
 function adjustedPrizes(
-  s: Position,
+  tx: EngineTx,
   context: { victim: SeatId; target: InPlayEntityRecord; byAttackDamage: boolean },
 ) {
-  const { victim: seat, target } = context,
+  const { s } = tx,
+    coins = new Set<string>(),
+    { victim: seat, target } = context,
     p = s.players[seat],
     base = prizeValue(s, seat, target);
   const usedEffects: string[] = [];
@@ -331,6 +333,21 @@ function adjustedPrizes(
   for (const { source, script } of collectActiveScripts(s, "wouldKnockOut")) {
     const effect = script.wouldKnockOut!(readView({ ...source, ...context }));
     if (!effect) continue;
+    if (effect.coinKey !== undefined) {
+      const key = effect.coinKey;
+      if (
+        !key.trim() ||
+        effect.oncePerMatch ||
+        !Number.isSafeInteger(effect.prizeDelta) ||
+        effect.prizeDelta <= 0
+      )
+        throw new Unresolved("invalid prize response");
+      if (!base || coins.has(key)) continue;
+      coins.add(key);
+      const heads = flip(tx, "knockout:" + key, source.seat);
+      emit(tx, { type: "coinFlipped", seat: source.seat, flips: [heads] });
+      if (!heads) continue;
+    }
     if (effect.oncePerMatch) {
       if (source.seat !== seat) throw new Unresolved("invalid victim quota");
       if (!base || p.knockoutEffectsUsed?.includes(script.id)) continue;
@@ -349,7 +366,7 @@ export function knockout(tx: EngineTx, seat: SeatId, index?: number) {
     e = index === undefined ? p.active! : p.bench[index]!;
   const byAttackDamage = wasLethalAttack(s, e);
   const context = { victim: seat, target: e, byAttackDamage };
-  const { prizes, usedEffects } = adjustedPrizes(s, context);
+  const { prizes, usedEffects } = adjustedPrizes(tx, context);
   for (const { source, script } of collectActiveScripts(s, "didKnockOut")) {
     const reward = script.didKnockOut!(readView({ ...source, ...context }));
     if (!reward) continue;

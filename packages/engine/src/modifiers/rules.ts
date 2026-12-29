@@ -1,3 +1,4 @@
+import { topCopy } from "./abilities.js";
 import { Unresolved } from "../domain/unresolved.js";
 export { Unresolved };
 import {
@@ -40,11 +41,27 @@ export function rewritten(s: S, seat: SeatId, d: CardDefinition) {
   const rival = s.players[other(seat)].active;
   return rival ? applyCardRewrites(s, seat, d, queryEffectiveAbilities(s, rival)) : d;
 }
-// Only a current form's own slots can be borrowed. Nested borrowing is not supported.
+// Only native slots from a public source are eligible. Copying cannot recurse.
 export function copyableAttacks(s: S, move: AttackSlotDefinition) {
   const p = s.players[s.current];
   const rival = s.players[other(s.current)].active;
   const copy = move.copy;
+  const predicate = topCopy(s, move),
+    card = s.progress.strike?.discardedTop;
+  if (predicate && card && p.discard.includes(card)) {
+    const d = definition(s, card);
+    if (d.category !== "pokemon" || !predicate(readView(d))) return [];
+    return d.attacks
+      .filter(
+        (a) =>
+          !a.copy &&
+          !topCopy(s, a) &&
+          !a.powerKind &&
+          !s.behaviors?.get(scriptId(a.script) ?? "")?.declarationCheck &&
+          canDeclareAttack(s, p.active!, a, card),
+      )
+      .map((body) => ({ source: card, body, index: -1, name: d.name }));
+  }
   const sources =
     copy?.from === "bench"
       ? p.bench.flatMap((e, index) =>
@@ -58,6 +75,7 @@ export function copyableAttacks(s: S, move: AttackSlotDefinition) {
       .attacks.filter(
         (a) =>
           !a.copy &&
+          !topCopy(s, a) &&
           (a.powerKind !== "gx" || (available(p, "gx") && !move.powerKind)) &&
           canDeclareAttack(s, p.active!, a, top(e)),
       )
@@ -70,13 +88,14 @@ export function executingAttack(s: S, id: string) {
   if (!copied) return declared ? { declared, body: declared } : undefined;
   const resolved = resolveBorrowedAttack(s, id, copied);
   if (resolved) return resolved;
-  if (!declared || !declared.copy) return;
   const source = definition(s, copied.source);
   const form = source.asPokemon ?? (source.category === "pokemon" ? source : undefined);
   const body = form?.attacks.find((a) => a.id === copied.slot && !a.copy);
-  if (body) return { declared, body };
+  if (!body || topCopy(s, body)) return;
+  if (declared && (declared.copy || topCopy(s, declared))) return { declared, body };
 }
 function canDeclareAttack(s: S, user: E, move: AttackSlotDefinition, attackCard?: CardInstanceId) {
+  if (modifierValues(s, s.current, "cannot_attack", user, move.id).length) return false;
   return !collectActiveScripts(s, "onQueryCanAttack", move, attackCard).some(
     ({ source, script }) =>
       ["board", "attachment", "stadium", "attack"].includes(source.zone) &&
@@ -115,8 +134,13 @@ export function moves(s: S, second = false) {
     .filter(
       (a) =>
         requirementsMet(s, a) &&
-        canDeclareAttack(s, e, a, a.borrowed?.source ?? a.grant?.card) &&
-        !modifierValues(s, s.current, "cannot_attack", e, a.id).length &&
+        canDeclareAttack(
+          s,
+          e,
+          a.borrowed ? { ...a, id: a.borrowed.slot } : a,
+          a.borrowed?.source ?? a.grant?.card,
+        ) &&
+        (!a.borrowed || !modifierValues(s, s.current, "cannot_attack", e, a.id).length) &&
         (!a.copy || copyableAttacks(s, a).length) &&
         (!second || repeat || (!a.grant && !first?.granted)) &&
         available(p, a.powerKind) &&
@@ -160,7 +184,7 @@ export function hasExtraEnergy(
 ) {
   const e = s.players[s.current].active!;
   return !!matchEnergy(
-    [...queryEffectiveAttackCost(s, e, declared), ...cost],
+    [...queryEffectiveAttackCost(s, e, declared, cost), ...cost],
     queryEffectiveEnergyUnits(s, e),
   );
 }

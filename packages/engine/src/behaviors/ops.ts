@@ -49,6 +49,15 @@ export interface RuleOps {
     ): number;
     /** Evolution by an effect uses the printed line. Ordinary hand plays use the evolve action. */
     evolveFromDeck(target: EntityTarget, card: CardInstanceId): boolean;
+    /** Validate the complete sequence before consuming any card. Empty selection still shuffles. */
+    evolveChain(target: EntityTarget, cards: readonly CardInstanceId[]): boolean;
+    /** Fresh and retain create a new Basic. exchange_top swaps compatible evolution layers with the deck. */
+    replaceInPlace(
+      target: EntityTarget,
+      card: CardInstanceId,
+      from: "deck" | "hand" | "discard",
+      mode: "fresh" | "retain" | "exchange_top",
+    ): boolean;
     switchActive(bench: EntityTarget, affected: "active" | "bench"): boolean;
     knockOut(target: EntityTarget): boolean;
     /** Only during A5. Returns the actual D6 damage, including zero for prevention. */

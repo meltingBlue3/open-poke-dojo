@@ -165,7 +165,12 @@ test("a2d6b27 can resume its paid search and accept the original private answer"
     status: "invalid",
     errors: [{ code: "I01", detail: "opening mismatch" }],
   });
-  expect(fingerprint(snapshot)).toBe(
+  const m720 = { ...snapshot, manifest: { ...snapshot.manifest, engineVersion: "0.5.0" } };
+  expect(restoreMatch(m720, config, DEFAULT_RULE_SCRIPTS)).toMatchObject({
+    status: "invalid",
+    errors: [{ code: "I01", detail: "opening mismatch" }],
+  });
+  expect(fingerprint(m720)).toBe(
     "e14cfcc8788783a67a998389ce73f50c34d3803ebd3ae77b2d9ebbde99eb07b5",
   );
   // Historic facts and private choice are independent of the source instruction encoding.

@@ -119,6 +119,7 @@ function openPrompt(s: Position, actors: SeatId[], opened: number, prompts: () =
 export interface EngineTx {
   readonly s: Position;
   readonly journal: StepJournal;
+  readonly directSource?: "ability" | "trainer";
 }
 
 export function emit(tx: EngineTx, event: StepJournal["events"][number]) {
@@ -264,13 +265,13 @@ function resolveFlip(s: Position, purpose: string, value: boolean) {
   return replacement;
 }
 
-export function flip(tx: EngineTx, purpose: string) {
+export function flip(tx: EngineTx, purpose: string, seat = effectSeat(tx)) {
   const s = tx.s;
-  const designated = s.window !== "C" ? s.progress.designated : undefined;
+  const designated = seat === s.current && s.window !== "C" ? s.progress.designated : undefined;
   if (designated !== undefined) delete s.progress.designated;
   const cursor = designated === undefined ? s.random.cursor : null;
   const raw = designated ?? roll(tx, purpose);
-  const forced = forceTails(tx),
+  const forced = forceTails(tx, seat),
     replacement = forced ? undefined : resolveFlip(s, purpose, raw),
     adopted = forced ? false : (replacement ?? raw);
   if (purpose === "trainer-check" || purpose === "confusion")
@@ -378,10 +379,9 @@ function appendGroupFlip(tx: EngineTx, g: CoinFlipGroup, round: CoinFlipRound) {
   });
 }
 
-function forceTails(tx: EngineTx) {
+function forceTails(tx: EngineTx, seat = effectSeat(tx)) {
   const s = tx.s,
     t = s.progress.locks.tails;
-  const seat = effectSeat(tx);
   if (s.window === "C" || t?.seat !== seat || s.players[seat].personalTurns !== t.turn)
     return false;
   delete s.progress.locks.tails;

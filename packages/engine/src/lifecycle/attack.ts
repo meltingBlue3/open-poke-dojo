@@ -4,7 +4,7 @@ import { withRuleOps } from "../behaviors/mutation.js";
 import { type EngineTx, combatOps, flowOps, zonesOps } from "../effects/operations.js";
 import { evaluateValueExpr, needsOpponentHandInspection } from "../domain/expr.js";
 import { executingAttack, copyableAttacks, Unresolved } from "../modifiers/rules.js";
-import { attacks, values } from "../modifiers/index.js";
+import { attacks, values, topCopy } from "../modifiers/index.js";
 import { checkpoint } from "./turn.js";
 import { other, scriptParams, type AttackSlotDefinition } from "../domain/content.js";
 import type { InPlayEntityRecord } from "../state/model.js";
@@ -67,12 +67,20 @@ function declareMove(tx: EngineTx, id: string): void {
       move.grant?.id,
     );
   flowOps.setWindow(tx, "A3");
+  if (topCopy(s, move)) {
+    flowOps.discardTop(tx);
+    if (!copyableAttacks(s, move).length) {
+      flowOps.recordExecution(tx, move);
+      return finishAttack(tx);
+    }
+    return flowOps.request(tx, { kind: "copy_attack", move: id });
+  }
   if (move.copy)
     return flowOps.request(tx, {
       kind: move.copy.from === "bench" ? "copy_bench_attack" : "copy_attack",
       move: id,
     });
-  return executeMove(tx, id, move);
+  return executeMove(tx, id, move.borrowed ? executingAttack(s, id)!.body : move);
 }
 
 export function copyAttack(tx: EngineTx, id: string, index: number) {
@@ -94,6 +102,7 @@ function executeMove(tx: EngineTx, id: string, move: AttackSlotDefinition): void
   const s = tx.s,
     target = other(s.current),
     e = s.players[s.current].active!;
+  flowOps.recordExecution(tx, move);
   if (needsOpponentHandInspection(move)) zonesOps.inspectRivalHand(tx);
   const hook = move.script && getCardScript(move.script, s.behaviors).didDeclareAttack;
   if (

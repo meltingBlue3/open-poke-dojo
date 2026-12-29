@@ -1,3 +1,5 @@
+import type { DiscardDestination } from "../behaviors/hooks.js";
+import type { CardInstanceId } from "../domain/identity.js";
 import { knockoutEnergySource, turnEndSource } from "../damage/responses.js";
 import { collectActiveScripts } from "../behaviors/active.js";
 import { readView } from "../behaviors/view.js";
@@ -17,6 +19,20 @@ export interface TargetCause {
   condition?: ConditionSpec["kind"];
 }
 
+export function canLeaveDiscard(
+  s: Position,
+  candidate: CardInstanceId,
+  to: DiscardDestination,
+  cause?: EffectSource,
+) {
+  const actor = s.stack.at(-1)?.controller ?? s.current;
+  return !collectActiveScripts(s, "canLeaveDiscard").some(
+    ({ source, script }) =>
+      script.canLeaveDiscard!(
+        readView({ ...source, actor, candidate, to, cause: cause ?? effectSource(s, actor) }),
+      ) === false,
+  );
+}
 /** Borrowing preserves the source card in the frame. Classify the text being resolved. */
 function effectSource(s: Position, controller: SeatId): EffectSource {
   if (s.window === "A4" || s.window === "A5") return "attack";

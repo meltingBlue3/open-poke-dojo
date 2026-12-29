@@ -65,6 +65,7 @@ export type ProjectedEntity =
       };
       cannotAttack: boolean;
       cannotRetreat: boolean;
+      weaknessRemoved: boolean;
       weaknessOverride: { attribute: EnergyAttributeCode; factor: number } | null;
       roles: CurrentRole[];
       forms: number[][];

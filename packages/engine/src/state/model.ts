@@ -2,9 +2,10 @@ import type { CardAction } from "../domain/card-action.js";
 import type { Trigger } from "../triggers/queue.js";
 import type { ActiveModifier } from "../modifiers/index.js";
 import type { Conditions } from "../conditions/index.js";
-import type { SeatId, MatchRuleset, MatchContentBundle } from "../domain/content.js";
+import type { SeatId, RuleTag, MatchRuleset, MatchContentBundle } from "../domain/content.js";
 import type {
   CardInstanceId,
+  EnergyAttributeCode,
   FormId,
   CurrentRole,
   AttachmentId,
@@ -71,7 +72,18 @@ export interface ResolutionStagingRecord {
   frameId: string | null;
   disposal: "discard" | "hand" | "lost_zone" | "play";
 }
+export interface AttackExecution {
+  user: InPlayEntityId;
+  slot: string;
+  name: string;
+  attacker: string;
+  attribute: EnergyAttributeCode;
+  basic: boolean;
+  ruleTags: RuleTag[];
+}
 export interface PlayerState extends Usage {
+  turnAttacks?: AttackExecution[];
+  previousAttacks?: AttackExecution[];
   deck: CardInstanceId[];
   hand: CardInstanceId[];
   discard: CardInstanceId[];

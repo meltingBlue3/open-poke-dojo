@@ -19,6 +19,13 @@ export function taskPrompt(
     case "resolve": {
       const task = s.progress.task!;
       const choices = { ...base, reason: task.kind, options: options(s, task) };
+      if (task.kind === "copy_attack" && s.progress.strike?.discardedTop) {
+        const move = executingAttack(s, task.move)!.declared;
+        return {
+          ...choices,
+          attackNames: copyableAttacks(s, move).map((a) => a.body.name.slice(0, 160)),
+        };
+      }
       if (task.kind !== "copy_bench_attack") return choices;
       const move = executingAttack(s, task.move)?.declared;
       return {

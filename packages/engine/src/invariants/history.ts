@@ -41,17 +41,24 @@ export function checkHistory(s: MatchState, check: InvariantCheck) {
   }
 }
 function checkTurns(s: MatchState, check: InvariantCheck) {
+  type History = NonNullable<MatchState["players"]["A"]["turnAttacks"]>;
+  const records = () => ({ turnAttacks: [] as History, previousAttacks: [] as History });
+  const history = { A: records(), B: records() };
   let previous: MatchState["previousTurn"] = null,
     current: MatchState["previousTurn"] = null;
   let phase: "end_turn" | "checkup" | undefined;
   for (const e of s.events) {
     if (e.type === "window" && e.window === "T0") {
+      const h = history[e.seat];
+      h.previousAttacks = h.turnAttacks;
+      h.turnAttacks = [];
       phase = undefined;
       previous = current;
       current = { turn: e.turn, seat: e.seat, knockouts: [] };
     }
     if (e.type === "window" && e.window === "Z") phase = "end_turn";
     if (e.type === "window" && e.window === "C") phase = "checkup";
+    if (e.type === "executed") history[e.seat].turnAttacks.push(e.move);
     if (e.type !== "knockout") continue;
     const timing = e.origin === "attack" || e.origin === "effect" ? undefined : e.origin;
     check("I05", timing === phase, "knockout phase");
@@ -62,6 +69,14 @@ function checkTurns(s: MatchState, check: InvariantCheck) {
         topCard: e.card,
         byAttackDamage: !!e.byAttackDamage,
       });
+  }
+  for (const seat of seats) {
+    const { turnAttacks = [], previousAttacks = [] } = s.players[seat];
+    check(
+      "I13",
+      canonical(history[seat]) === canonical({ turnAttacks, previousAttacks }),
+      "executed attacks",
+    );
   }
   check("I05", canonical(previous) === canonical(s.previousTurn), "previous turn");
   const losses = canonical(current?.knockouts ?? []);
@@ -75,6 +90,8 @@ function checkActivation(s: MatchState, check: InvariantCheck) {
   for (const e of s.events) {
     if (e.type === "window" && e.window === "T0") turn = e.turn;
     if (e.type === "activation") active[e.seat] = ++seq;
+    if (e.type === "play" && s.players[e.seat].active?.layers[0]?.card === e.card)
+      moved[e.seat] = null;
     if (e.type === "retreat" || e.type === "switched" || e.type === "promote") moved[e.seat] = turn;
   }
   const valid = s.transitionSeq === seq && canonical(active) === canonical(s.progress.activeSince);

@@ -269,7 +269,7 @@ test("Blissey's declined draw does not reveal either hand", () => {
 // any attack and after the intended deadline. The supported timed modifiers cannot
 // store an override at all (including for a copied attack).
 test("Archaludon RFC: static weakness suppression starts before attack and outlasts next opponent turn", () => {
-  expect(MODIFIER_KINDS).not.toContain("remove_weakness");
+  expect(MODIFIER_KINDS).toContain("remove_weakness");
   expect(MODIFIER_KINDS).not.toContain("override_weakness");
   const weakness = { attribute: Energy.Fire, factor: 2 };
   const normal = basic("normal weakness", { weakness, hp: 700 });

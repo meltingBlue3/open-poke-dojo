@@ -1,3 +1,4 @@
+import { canLeaveDiscard } from "../../modifiers/protection.js";
 import { attachmentOps, flowOps, zonesOps } from "../operations.js";
 import { canAttachEnergy } from "../../modifiers/index.js";
 import type { SeatId } from "../../domain/content.js";
@@ -50,6 +51,7 @@ function energyGraph(
       : effectEnergyHosts(s, f.controller, n, f.sourceCards[0], iteration);
   const zone = n.kind === "attach_deck_energy" ? "deck" : n.zone;
   return cards.map((card) => {
+    if (zone === "discard" && !canLeaveDiscard(s, card, "play")) return [];
     const d = definition(s, card);
     const match =
       n.kind === "attach_deck_energy"

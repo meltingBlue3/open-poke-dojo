@@ -1,7 +1,8 @@
 import type { SeatId } from "../../domain/content.js";
 import type { CardInstanceId, InPlayEntityId, FormId } from "../../domain/identity.js";
 import type { Position, InPlayEntityRecord } from "../../state/model.js";
-import { top } from "../../state/queries.js";
+import { moveCards, shuffleDeck, takeForPlay } from "./movement.js";
+import { top, definition, pokemon } from "../../state/queries.js";
 import { ensureResolved } from "../../modifiers/rules.js";
 import type { EffectSource } from "../../modifiers/protection.js";
 import { checkTarget } from "./protection.js";
@@ -36,6 +37,48 @@ export function newEntity(
     formGeneration: 1,
     ...formOrder(s),
   };
+}
+
+/** Change only the current form. No hand-play, evolution, or bench-arrival trigger. */
+export function exchangeTop(
+  tx: EngineTx,
+  seat: SeatId,
+  host: InPlayEntityRecord,
+  card: CardInstanceId,
+) {
+  const { s } = tx,
+    layer = host.layers.at(-1)!,
+    current = pokemon(s, host),
+    next = definition(s, card);
+  if (
+    host.layers.length < 2 ||
+    layer.cards.length !== 1 ||
+    next.category !== "pokemon" ||
+    next.basic ||
+    next.vunionPart ||
+    !next.evolvesFrom ||
+    next.evolvesFrom !== current.evolvesFrom ||
+    next.stage !== current.stage ||
+    next.setup === "ban"
+  )
+    return false;
+  takeForPlay(tx, seat, "deck", [card]);
+  moveCards(tx, { seat, from: { form: host }, to: "deck", position: "bottom", cards: layer.cards });
+  clear(tx, host);
+  host.formGeneration++;
+  Object.assign(host, formOrder(s));
+  host.evolutionEligibleTurn = s.turn;
+  host.layers.push({
+    id: ("form:" + card + ":" + s.commitVersion + ":" + host.formGeneration) as FormId,
+    card,
+    cards: [card],
+    role: "pokemon",
+  });
+  if (s.players[seat].active === host) activate(tx, seat);
+  emit(tx, { type: "play", seat, card });
+  ensureResolved(s);
+  shuffleDeck(tx, seat);
+  return true;
 }
 
 export function swap(
@@ -112,7 +155,8 @@ export function clear(tx: EngineTx, e: InPlayEntityRecord) {
   tx.s.modifiers = tx.s.modifiers.filter(
     (m) =>
       !(
-        (m.attackApplied || m.kind === "attack_coin_flip") &&
+        (m.attackApplied ||
+          ["attack_coin_flip", "attack_cost_delta", "remove_weakness"].includes(m.kind)) &&
         m.scope === "entity" &&
         (m.target ?? m.sourceEntityId) === e.id
       ),

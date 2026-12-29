@@ -17,6 +17,8 @@ export const MODIFIER_KINDS = Object.freeze([
   "suppress_special_energy",
   "cannot_attack",
   "attack_coin_flip",
+  "attack_cost_delta",
+  "remove_weakness",
   "cannot_retreat",
   "cannot_play_stadium",
   "cannot_attach_special_energy",
@@ -27,6 +29,22 @@ export const MODIFIER_KINDS = Object.freeze([
   "extra_prize",
   "zero_prize",
 ] as const);
+export function validTimedModifier({
+  kind,
+  value,
+  scope,
+  duration,
+}: Pick<ActiveModifier, "kind" | "value" | "scope" | "duration">) {
+  if (!["attack_coin_flip", "attack_cost_delta", "remove_weakness"].includes(kind)) return true;
+  return (
+    scope === "entity" &&
+    MODIFIER_DURATIONS.includes(duration) &&
+    duration.startsWith("until_end") &&
+    (kind === "attack_cost_delta"
+      ? Number.isSafeInteger(value) && value !== 0 && Math.abs(value) <= 60
+      : value === 1)
+  );
+}
 export const MODIFIER_SCOPES = Object.freeze([
   "entity",
   "seat",

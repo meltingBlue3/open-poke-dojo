@@ -1,3 +1,4 @@
+import type { AttackExecution } from "../state/model.js";
 import type { DamageResponse } from "../resolution/progress.js";
 import { delta } from "../modifiers/active.js";
 import type { Trigger } from "../triggers/queue.js";
@@ -12,6 +13,7 @@ type CardList = { cards: CardInstanceId[] };
 type CounterTarget = { target: InPlayEntityId; count: number };
 export type RuleEvent =
   | Seated<"activation">
+  | Seated<"executed", { move: AttackExecution }>
   | { type: "reattachmentScheduled"; card: CardInstanceId; event: number }
   | {
       type: "coinDecision";

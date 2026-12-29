@@ -1,4 +1,5 @@
-import { actionLocked } from "../behaviors/active.js";
+import { canLeaveDiscard } from "../modifiers/protection.js";
+import { actionLocked, handAllowed, evolutionPermission } from "../behaviors/active.js";
 import { getCardScript, manualEffect } from "../behaviors/registry.js";
 import { readView } from "../behaviors/view.js";
 import type { CardInstanceId } from "../domain/identity.js";
@@ -149,6 +150,8 @@ function manualTargetAvailable(
 ) {
   const p = s.players[seat];
   switch (first?.kind) {
+    case "recover_discard":
+      return p.discard.some((id) => recoverMatch(s, id, first, topCard(e)));
     case "attach_effect_energy":
       return canEffectAttachEnergy(s, seat, first, topCard(e));
     case "remove_field_card":
@@ -156,7 +159,11 @@ function manualTargetAvailable(
     case "bench_from_discard":
       return (
         p.bench.length < queryEffectiveBenchLimit(s, seat) &&
-        p.discard.some((id) => discardBenchMatch(definition(s, id), first))
+        p.discard.some(
+          (id) =>
+            canLeaveDiscard(s, id, "play", "ability") &&
+            discardBenchMatch(definition(s, id), first),
+        )
       );
     default: {
       const n =
@@ -176,8 +183,9 @@ function handActions(ctx: Query) {
   const toolBlocked = actionLocked(s, seat, "tool");
   const itemBlocked =
     actionLocked(s, seat, "item") || modifierValues(s, seat, "cannot_play_item", active).length > 0;
+  if (handPlayLocked(s)) return;
   p.hand.forEach((id, i) => {
-    if (handPlayLocked(s)) return;
+    if (!handAllowed(s, seat, id)) return;
     const card = ref(s, seat, i);
     const d = rewritten(s, seat, definition(s, id));
     if (d.category === "trainer" && handPlayLocked(s, true)) return;
@@ -261,6 +269,7 @@ function trainerActions({ s, seat, actions, p }: Query, d: Trainer, i: number) {
       if (
         j > i &&
         definition(s, x).gameplayId === d.gameplayId &&
+        handAllowed(s, seat, x) &&
         canPay(s, seat, d.effect, remaining, id, x)
       )
         actions.push({ kind: "trainer", cards: [card, ref(s, seat, j)] });
@@ -275,7 +284,10 @@ function trainerHandTargets(s: Position, seat: SeatId, d: Trainer) {
     const target = first.side === "opponent" ? other(seat) : seat;
     if (
       s.players[target].bench.length >= queryEffectiveBenchLimit(s, target) ||
-      !s.players[target].discard.some((id) => discardBenchMatch(definition(s, id), first))
+      !s.players[target].discard.some(
+        (id) =>
+          canLeaveDiscard(s, id, "play", "trainer") && discardBenchMatch(definition(s, id), first),
+      )
     )
       return false;
   }
@@ -287,28 +299,23 @@ function evolveActions(
   card: string,
   itemBlocked: boolean,
 ) {
-  if (p.personalTurns > 1)
-    hosts.forEach((e, target) => {
-      if (
-        e.evolutionEligibleTurn >= s.turn ||
-        e.enteredPlayTurn === s.turn ||
-        e.lastEvolvedTurn === s.turn
-      )
-        return;
-      const name = pokemon(s, e).name;
-      if (d.evolvesFrom === name) actions.push({ kind: "evolve", card, target });
-      if (
-        !handPlayLocked(s, true) &&
-        !itemBlocked &&
-        d.stage === "stage2" &&
-        d.skipFrom === name &&
-        pokemon(s, e).basic
-      )
-        p.hand.forEach((x, j) => {
-          if (definition(s, x).candy)
-            actions.push({ kind: "evolve", card, target, candy: ref(s, seat, j) });
-        });
-    });
+  hosts.forEach((e, target) => {
+    const { timing, line } = evolutionPermission(s, e, d, "hand");
+    if (!timing) return;
+    const name = pokemon(s, e).name;
+    if (line) actions.push({ kind: "evolve", card, target });
+    if (
+      !handPlayLocked(s, true) &&
+      !itemBlocked &&
+      d.stage === "stage2" &&
+      d.skipFrom === name &&
+      pokemon(s, e).basic
+    )
+      p.hand.forEach((x, j) => {
+        if (definition(s, x).candy && handAllowed(s, seat, x))
+          actions.push({ kind: "evolve", card, target, candy: ref(s, seat, j) });
+      });
+  });
 }
 function attackAndRetreat({ s, seat, actions, p, active }: Query) {
   actions.push(...collectScriptMainActions(s, seat));
