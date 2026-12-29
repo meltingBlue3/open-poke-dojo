@@ -3,7 +3,16 @@ import { isDeepStrictEqual as same } from "node:util";
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
-import { cli, options, shards, sourcePath, read, write, formatted } from "./card-batch-io.mjs";
+import {
+  cli,
+  options,
+  shards,
+  sourcePath,
+  read,
+  write,
+  formatted,
+  formatText,
+} from "./card-batch-io.mjs";
 
 export function appendReviewed(old, cards) {
   const known = new Set(old),
@@ -16,7 +25,7 @@ export function appendReviewed(old, cards) {
     }
   return [...old, ...[...missing].sort()];
 }
-function expand(value) {
+export function expand(value) {
   const ids = new Set();
   for (const token of String(value)
     .split(/[,\s]+/u)
@@ -58,7 +67,7 @@ function idsOrFile(value) {
   if (!Array.isArray(items)) throw Error("Invalid print manifest");
   return expand(items.map((x) => x?.printId ?? x).join(","));
 }
-function addPrints(fmt, requested, cards, locked) {
+function addPrints(fmt, requested, cards, locked, sourceKey) {
   if (fmt.membership?.kind !== "reviewed-practice") throw Error("Target must be reviewed-practice");
   const seen = expand(locked?.playablePrints ?? "");
   const prints = new Map(cards.flatMap((s) => s.prints.map((p) => [p.printId, p])));
@@ -70,11 +79,15 @@ function addPrints(fmt, requested, cards, locked) {
     const print = prints.get(id);
     if (!print) throw Error("Unregistered print: " + id);
     if (seen.has(id)) continue;
-    let g = groups.find((x) => x.setCode === print.setCode);
-    if (groups.filter((x) => x.setCode === print.setCode).length > 1)
+    const matches = groups.filter(
+      (x) => x.setCode === print.setCode && (!sourceKey || x.source === sourceKey),
+    );
+    let [g] = matches;
+    if (!sourceKey && matches.length > 1)
       throw Error("Ambiguous exception group: " + print.setCode);
     if (!g) {
-      const source = mem.evidence?.source ?? (sources.size === 1 ? [...sources][0] : undefined);
+      const source =
+        sourceKey ?? mem.evidence?.source ?? (sources.size === 1 ? [...sources][0] : undefined);
       if (!source) throw Error("Missing reviewed evidence source: " + id);
       g = { setCode: print.setCode, source, printRanges: [] };
       groups.push(g);
@@ -114,6 +127,32 @@ function formatFile(v, src) {
   if (!file.endsWith(".json") || !existsSync(expected)) throw Error("Unknown format: " + file);
   return join("formats", file);
 }
+async function registerSource(stage, v) {
+  const key = v["source-key"],
+    uri = v["source-uri"],
+    revision = v["source-revision"];
+  if ([key, uri, revision].every((x) => x === undefined)) return [];
+  if (!key?.trim() || !v.format) throw Error("Evidence requires --source-key and --format");
+  const file = join("eligibility", "sources.json"),
+    path = join(stage, file);
+  const sources = existsSync(path) ? read(path) : {};
+  if (Object.hasOwn(sources, key)) {
+    const old = sources[key];
+    if (
+      (uri !== undefined && uri !== old.uri) ||
+      (revision !== undefined && revision !== old.revision)
+    )
+      throw Error("Conflicting evidence source: " + key);
+    return [];
+  }
+  if (!uri?.trim() || !revision?.trim())
+    throw Error("New source requires --source-uri and --source-revision");
+  write(
+    path,
+    await formatText(file, JSON.stringify({ ...sources, [key]: { uri, revision } }, null, 2)),
+  );
+  return [file];
+}
 function refresh(stage) {
   const cliPath = resolve("tools/card-content/dist/cli.js");
   execFileSync(process.execPath, [cliPath, "refresh-lock", "--input", stage], {
@@ -134,6 +173,7 @@ export async function sync(v) {
     stage = join(root, "source");
   try {
     cpSync(src, stage, { recursive: true, errorOnExist: true, force: false });
+    const registered = await registerSource(stage, v);
     if (next.length !== old.length) write(join(stage, review), await formatted(review, next));
     let target,
       added = [];
@@ -145,17 +185,20 @@ export async function sync(v) {
         idsOrFile(v["add-prints"]),
         cards,
         before.formats.find((f) => f.id === target),
+        v["source-key"],
       );
       if (added.length) {
         refresh(stage);
         protectHistory(before, read(join(stage, lock)), null);
-        write(join(stage, format), await formatted(format, fmt));
+        write(join(stage, format), await formatText(format, JSON.stringify(fmt, null, 2)));
       }
     }
     refresh(stage);
     protectHistory(before, read(join(stage, lock)), target, added);
-    const changed = [review, ...(format ? [format] : []), lock].filter(
-      (f) => !readFileSync(join(src, f)).equals(readFileSync(join(stage, f))),
+    const changed = [review, ...registered, ...(format ? [format] : []), lock].filter(
+      (f) =>
+        !existsSync(join(src, f)) ||
+        !readFileSync(join(src, f)).equals(readFileSync(join(stage, f))),
     );
     if (v.apply)
       for (const file of changed) write(join(src, file), readFileSync(join(stage, file)));
@@ -172,4 +215,11 @@ export async function sync(v) {
     rmSync(root, { recursive: true, force: true });
   }
 }
-cli(import.meta.url, () => sync(options(["source", "format", "add-prints"], ["apply", "dry-run"])));
+cli(import.meta.url, () =>
+  sync(
+    options(
+      ["source", "format", "add-prints", "source-key", "source-uri", "source-revision"],
+      ["apply", "dry-run"],
+    ),
+  ),
+);

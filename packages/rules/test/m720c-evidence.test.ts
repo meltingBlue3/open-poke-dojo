@@ -1,3 +1,7 @@
+import {
+  assertFrozenSourceEvidence,
+  frozenSource as sqlite,
+} from "./helpers/frozen-source-evidence.js";
 import { createHash } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
@@ -201,44 +205,22 @@ test("historical formats and roster locks retain byte-equivalent serialized base
   );
 });
 
-const sqlite = process.env.OPD_BATCH_SQLITE;
-test.skipIf(!sqlite)(
-  "frozen original seven-column candidate and mirror projection per identity",
-  async () => {
-    const { DatabaseSync } = await import("node:sqlite");
-    const url = pathToFileURL(sqlite!);
-    url.search = "?mode=ro&immutable=1";
-    const db = new DatabaseSync(url.href, { readOnly: true });
-    try {
-      db.exec("PRAGMA query_only=ON");
-      const q = db.prepare(
-        "SELECT id,name,yoren_code,card_type,commodity_code,list_json,detail_json FROM cards WHERE id=?",
-      );
-      const rows = (ids: number[]) =>
-        [...ids].sort((a, b) => a - b).map((id) => Object.values(q.get(id)!));
-      for (const candidate of candidates) {
-        expect(sha(rows(candidate.unique)), String(candidate.representative)).toBe(candidate.sha);
-        expect(
-          sha(rows([...candidate.unique, ...candidate.mirrors])),
-          String(candidate.representative),
-        ).toBe(candidate.allSha);
-      }
-      expect(sha(rows(admitted.flatMap((c) => c.unique)))).toBe(
-        "9d22a263bcb1f799ffc90d714b2e2ca8c79e786420c60c761c3da9fc10b358fd",
-      );
-      expect(sha(rows(admitted.flatMap((c) => [...c.unique, ...c.mirrors])))).toBe(
-        "29efaafe72fa83b2106c79d1217cb6910e2d3a704ad478dd5cad7c501eab7317",
-      );
-      expect(sha(rows(candidates.flatMap((c) => c.unique)))).toBe(
-        "87624b4109ea9e22b69aaeb8fc51f58416bab7b67e41a5393955bbf845ceff5f",
-      );
-      expect(sha(rows(candidates.flatMap((c) => [...c.unique, ...c.mirrors])))).toBe(
-        "9dcc8942ffd24719c954859385bc1cb426a19b49bb374c8ff0e8bb311bf894e0",
-      );
-    } finally {
-      db.close();
-    }
-  },
+test.skipIf(!sqlite)("frozen seven-column projection including catalog mirrors", () =>
+  assertFrozenSourceEvidence([
+    ...candidates,
+    {
+      unique: admitted.flatMap((c) => c.unique),
+      mirrors: admitted.flatMap((c) => c.mirrors),
+      sha: "9d22a263bcb1f799ffc90d714b2e2ca8c79e786420c60c761c3da9fc10b358fd",
+      allSha: "29efaafe72fa83b2106c79d1217cb6910e2d3a704ad478dd5cad7c501eab7317",
+    },
+    {
+      unique: candidates.flatMap((c) => c.unique),
+      mirrors: candidates.flatMap((c) => c.mirrors),
+      sha: "87624b4109ea9e22b69aaeb8fc51f58416bab7b67e41a5393955bbf845ceff5f",
+      allSha: "9dcc8942ffd24719c954859385bc1cb426a19b49bb374c8ff0e8bb311bf894e0",
+    },
+  ]),
 );
 
 type SourceFace = {

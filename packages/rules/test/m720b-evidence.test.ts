@@ -1,5 +1,8 @@
-import { createHash } from "node:crypto";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import {
+  assertFrozenSourceEvidence,
+  frozenSource as sqlite,
+} from "./helpers/frozen-source-evidence.js";
+import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { authoringInput } from "../../../tools/card-content/src/authoring.js";
 import { deriveMembership } from "../../../tools/card-content/src/membership.js";
@@ -26,33 +29,15 @@ test("all selected primary and alternate prints and natural evolution chains are
   for (const id of [...admitted, ...predecessors]) expect(enabled.has(id), String(id)).toBe(true);
 });
 
-const sqlite = process.env.OPD_BATCH_SQLITE;
-test.skipIf(!sqlite)(
-  "independent original seven-column projection of registered prints and catalog mirrors",
-  async () => {
-    const { DatabaseSync } = await import("node:sqlite");
-    const url = pathToFileURL(sqlite!);
-    url.search = "?mode=ro&immutable=1";
-    const db = new DatabaseSync(url.href, { readOnly: true });
-    try {
-      db.exec("PRAGMA query_only=ON");
-      const q = db.prepare(
-        "SELECT id,name,yoren_code,card_type,commodity_code,list_json,detail_json FROM cards WHERE id=?",
-      );
-      for (const [ids, hash] of [
-        [admitted, "753f33092c00513b51b36e878c36d21965967660a9414f2e53f6db4255312d17"],
-        [
-          [...admitted, ...mirrors],
-          "1fed1c5e95dfac2d6b18718eb21a7d99c7c2428cab3d1e6e428fba92f3ed4030",
-        ],
-      ] as const) {
-        const rows = [...ids].sort((a, b) => a - b).map((id) => Object.values(q.get(id)!));
-        expect(createHash("sha256").update(JSON.stringify(rows)).digest("hex")).toBe(hash);
-      }
-    } finally {
-      db.close();
-    }
-  },
+test.skipIf(!sqlite)("frozen seven-column projection including catalog mirrors", () =>
+  assertFrozenSourceEvidence([
+    {
+      unique: admitted,
+      mirrors,
+      sha: "753f33092c00513b51b36e878c36d21965967660a9414f2e53f6db4255312d17",
+      allSha: "1fed1c5e95dfac2d6b18718eb21a7d99c7c2428cab3d1e6e428fba92f3ed4030",
+    },
+  ]),
 );
 
 // Counterexample to approximating Sylveon's player-scoped printed-name history with an entity lock.

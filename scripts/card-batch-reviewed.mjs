@@ -3,6 +3,10 @@ import { projection } from "./card-batch-io.mjs";
 // Printed footer and embedded ability review (M7.9). A changed seven-column source record reopens review.
 // Never infer a value from a missing field on an unlisted print.
 const reviewed = Object.freeze({
+  16870: "0903901a72077ce48f764f3033b66dbecdb000fa847f63bcf92e5e497a4a7697", // 铁包袱
+  16908: "2300d09708b45c507904707566d71ce5459f6eb5f6ebe8caa5f49fe693eb39ee", // 吼叫尾
+  16936: "4b4f44fdd0de2e2ed69a2bcb22e61e35e7348e444ed12ffd01ef0709776d1285", // 喷火龙ex
+  19337: "b367dddf4cfb522595900db8b14d3561fee2455988bf0ca00c45f77687b72d2b", // 喷火龙ex
   22870: "d83027013094e40af6f2d0c661b836835ce7be6b5d083759759215e5f77491ab", // 古老的羽毛化石
   23038: "a26156cb098242f29530feb435b56c6f3108c0df7ff10420d76ad3aab428c721", // 古老的羽毛化石
   23118: "94c2d83a6cf8425486eb6655fdd6d7bc5fcbdcb1c2b55bc8842d0290ddb4dbce", // 古老的羽毛化石
@@ -59,6 +63,14 @@ export function reviewedDetail(raw, detail) {
   const digest = reviewed[raw.id];
   if (!digest) return { detail };
   if (projection([raw]) !== digest) return { detail, conflict: true };
+  // M7.21 B0: printed badges and ex footer verified against the individual faces.
+  const badge = { 16870: "8", 16908: "7", 16936: "6" }[raw.id];
+  if (badge) return { detail: { ...detail, specialCard: badge }, review: "printed-badge" };
+  if (raw.id === 19337)
+    return {
+      detail: { ...detail, ruleText: "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。" },
+      review: "ex-footer",
+    };
   if (raw.card_type === "2") return splitPrintedAbility(detail);
   if (raw.id === 13927 && detail.retreatCost === undefined)
     return { detail: { ...detail, retreatCost: 1 }, review: "retreat-1" };
