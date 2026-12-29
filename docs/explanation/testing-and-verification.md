@@ -365,3 +365,7 @@ flowchart TB
 ## M7.21 Batch 4
 
 [实卡场景](../../packages/rules/test/m721c.test.ts)逐步检查冷恢复、从零重演、不变量和四视角投影，覆盖百变怪零选与替换、伟大巨树零至两阶、两种伊布进化权限、天使石同库一洗与跨回合封锁、灵感挑战的规则框排除、合金建设选零至两张与金属防卫等。[冻结库测试](../../packages/rules/test/m721c-evidence.test.ts)分开核对准入和含镜面的七列摘要。[真实预组](../archive/milestones/std-meta-m721c.md)按表中顺序首尾相接，以种子 42 交换座位验证重演。
+
+## M7.21.1
+
+[合成对局](../../packages/test-utils/test/fusion-pokemon.test.ts)覆盖备战名称前缀、非递归复制、费用属性不足和特性压制。[实卡与冻结库证据](../../packages/rules/test/m721d.test.ts)逐步核对冷恢复、重演、不变量和四视角，验证「交易」弃一抽二且同回合不能再用，以及「暗夜王牌」支付两恶复制 N的莱希拉姆的「纯真火焰」造成 170 伤害。[30 号预组](../archive/milestones/std-meta-m721c.md#m7211-补记)与 28 号赛富豪ex · 盖诺赛克特用种子 42 换边，两局均在第 21 回合因牌库耗尽结束，分别提交 186、159 次，重演均为 `verified`。

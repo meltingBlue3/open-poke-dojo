@@ -1,0 +1,46 @@
+import { expect, test } from "vitest";
+import { assertFrozenSourceEvidence, frozenSource } from "./helpers/frozen-source-evidence.js";
+import { attach, check, dummy, hit, pick, prompt, source, testGame } from "./m71-fixture.js";
+import { evolve, opening } from "./m710-fixture.js";
+
+test.skipIf(!frozenSource)("Y1593 has five distinct I prints", () =>
+  assertFrozenSourceEvidence([
+    {
+      unique: [20096, 20196, 20223, 20236, 22360],
+      sha: "f15354bf8ed6ffa90a01fcde6c52ad25d96b7a81de67b3b8c977db2bc297da41",
+    },
+  ]),
+);
+
+test("Trade discards one to draw two once, Night Ace copies Reshiram with two Darkness", () => {
+  const dark = source("Y463");
+  const trade = { kind: "ability", target: 0, slot: "F0165" } as const;
+  let hand = 0;
+  const g = testGame(
+    [source("P0570"), dummy, source("P0643"), source("Y1593"), dark, dark, dark],
+    [
+      attach(dark),
+      ...opening,
+      evolve(source("Y1593")),
+      check((s, g) => {
+        hand = s.players.A.hand.length;
+        expect(g.actions()).not.toContainEqual({ kind: "attack", attack: "E0673" });
+      }),
+      { act: trade },
+      pick(),
+      check((s, g) => {
+        expect(s.players.A.hand).toHaveLength(hand + 1);
+        expect(s.players.A.discard).toHaveLength(1);
+        expect(g.actions()).not.toContainEqual(trade);
+      }),
+      attach(dark),
+      hit("E0673"),
+      prompt((p) => {
+        expect(p.options).toEqual(["1:E0891", "1:D1948"]);
+        return { kind: "resolve", index: 1 };
+      }),
+    ],
+    { bench: { A: [1, 2] } },
+  );
+  expect(g.s.players.B.active!.damageCounters).toBe(17);
+});

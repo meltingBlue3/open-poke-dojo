@@ -199,8 +199,11 @@ test("historical formats and roster locks retain byte-equivalent serialized base
   const historical = lock.formats.filter((f) => f.id !== "standard");
   expect(historical).toHaveLength(9);
   expect(sha(historical)).toBe("52e1ef112fd05d06f23e717ff34f918cbe4cf5312d1ea2ccd8b3871399cd2d39");
-  expect(lock.rosters).toHaveLength(32);
-  expect(sha(lock.rosters.slice(27))).toBe(
+  expect(lock.rosters).toHaveLength(33);
+  expect(sha(lock.rosters[29])).toBe(
+    "1f45bf47d627819aa8a8834f59b57c92ced9102d431c951b4b74e2c3ef46d74c",
+  );
+  expect(sha(lock.rosters.slice(27).filter((r) => r.id !== "std-n-zoroark-ex"))).toBe(
     "ea259d554414e52dbdb181753eac5f9cfe2ad2a411736e383622e23fab7778d0",
   );
   expect(sha(lock.rosters.slice(0, 27))).toBe(

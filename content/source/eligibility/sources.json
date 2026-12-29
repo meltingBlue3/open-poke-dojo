@@ -140,5 +140,9 @@
   "wishlab-std-meta-m721c": {
     "uri": "urn:opd:wishlab-sqlite:std-meta-m721c",
     "revision": "7e039ce84b303dce5ff323a7a568edc00e12ae339a2b64b253defc7b3e61a053"
+  },
+  "wishlab-std-meta-m721d": {
+    "uri": "urn:opd:wishlab-sqlite:std-meta-m721d",
+    "revision": "f15354bf8ed6ffa90a01fcde6c52ad25d96b7a81de67b3b8c977db2bc297da41"
   }
 }

@@ -1,0 +1,132 @@
+{
+  "id": "std-n-zoroark-ex",
+  "name": "N的索罗亚克ex",
+  "accentHex": "#644478",
+  "format": "standard",
+  "cards": [
+    {
+      "printId": 16,
+      "count": 6
+    },
+    {
+      "printId": 964,
+      "count": 1
+    },
+    {
+      "printId": 4163,
+      "count": 2
+    },
+    {
+      "printId": 4340,
+      "count": 1
+    },
+    {
+      "printId": 11944,
+      "count": 1
+    },
+    {
+      "printId": 12785,
+      "count": 1
+    },
+    {
+      "printId": 12786,
+      "count": 2
+    },
+    {
+      "printId": 13280,
+      "count": 1
+    },
+    {
+      "printId": 13286,
+      "count": 2
+    },
+    {
+      "printId": 15701,
+      "count": 2
+    },
+    {
+      "printId": 15712,
+      "count": 2
+    },
+    {
+      "printId": 16343,
+      "count": 4
+    },
+    {
+      "printId": 17471,
+      "count": 1
+    },
+    {
+      "printId": 17512,
+      "count": 1
+    },
+    {
+      "printId": 17549,
+      "count": 1
+    },
+    {
+      "printId": 17553,
+      "count": 1
+    },
+    {
+      "printId": 17565,
+      "count": 1
+    },
+    {
+      "printId": 17797,
+      "count": 2
+    },
+    {
+      "printId": 18060,
+      "count": 1
+    },
+    {
+      "printId": 18768,
+      "count": 2
+    },
+    {
+      "printId": 19600,
+      "count": 1
+    },
+    {
+      "printId": 19991,
+      "count": 2
+    },
+    {
+      "printId": 19992,
+      "count": 2
+    },
+    {
+      "printId": 20095,
+      "count": 4
+    },
+    {
+      "printId": 20096,
+      "count": 4
+    },
+    {
+      "printId": 20117,
+      "count": 2
+    },
+    {
+      "printId": 20141,
+      "count": 2
+    },
+    {
+      "printId": 20166,
+      "count": 2
+    },
+    {
+      "printId": 21733,
+      "count": 1
+    },
+    {
+      "printId": 21846,
+      "count": 4
+    },
+    {
+      "printId": 22454,
+      "count": 1
+    }
+  ]
+}
