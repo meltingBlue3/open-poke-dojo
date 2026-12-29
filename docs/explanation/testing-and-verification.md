@@ -327,6 +327,8 @@ flowchart TB
 
 ## M7.20b
 
+[启动恢复](../../tests/hot-snapshot.pg.ts)验证同库混有旧引擎或旧状态版本时，兼容局仍可接管，旧局的行版本与写入权不变。
+
 [树果与双方场地](../../packages/rules/test/m720b-damage.test.ts)、[中毒检查](../../packages/rules/test/m720b-checkup.test.ts)、[换入额度及能量单位](../../packages/rules/test/m720b-entry.test.ts)、[回合末顺序](../../packages/rules/test/m720b-turn-end.test.ts)、[整组返库与私密检索](../../packages/rules/test/m720b-return.test.ts) 从公开对局入口执行真实卡槽。各等待点核对 I01–I32、JSON 冷恢复、重演与四观察者投影。隐私反例还比较只改变私有选择的两局；不能用“恢复前后都一样”证明不泄漏。
 
 [来源与反例](../../packages/rules/test/m720b-evidence.test.ts)独立读取冻结 SQLite 七列，验证实卡、进化链在正式 Standard 中，并证明实体槽锁不能替代按席位的上一自己回合具名招式记录。按[本批账本](../archive/milestones/std-primitives-m720b.md)复核同号镜面及准入边界。

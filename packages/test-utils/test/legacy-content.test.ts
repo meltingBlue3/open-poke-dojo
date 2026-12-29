@@ -152,8 +152,21 @@ test("a2d6b27 can resume its paid search and accept the original private answer"
   if (previous.status !== "insufficient_evidence") throw Error(previous.status);
   const snapshot = JSON.parse(JSON.stringify(previous.state)) as MatchState;
   expect(snapshot.manifest.stateSchemaVersion).toBe("5");
-  expect(fingerprint(snapshot)).toBe(
+  // This search has identical history across the M7.20 boundary. Keep the
+  // original fingerprint, but only resume a replay produced by this engine.
+  const legacy = {
+    ...snapshot,
+    manifest: { ...snapshot.manifest, engineVersion: "0.4.0-stage4" },
+  };
+  expect(fingerprint(legacy)).toBe(
     "7cb5eabbfa9d9878288337b3d0d8c4b5e9959ab85df7e9def7cb61e62178d368",
+  );
+  expect(restoreMatch(legacy, config, DEFAULT_RULE_SCRIPTS)).toMatchObject({
+    status: "invalid",
+    errors: [{ code: "I01", detail: "opening mismatch" }],
+  });
+  expect(fingerprint(snapshot)).toBe(
+    "e14cfcc8788783a67a998389ce73f50c34d3803ebd3ae77b2d9ebbde99eb07b5",
   );
   // Historic facts and private choice are independent of the source instruction encoding.
   expect(

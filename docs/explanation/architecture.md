@@ -223,6 +223,8 @@ sequenceDiagram
 
 冷启动时，[协调器](../../apps/server/src/rooms/coordinator.ts)的 `recoverAllActive` 先按仓储限定的活跃对局 ID 批量读取版本清单。[`isCompatibleVersionManifest`](../../apps/server/src/rooms/recovery.ts) 核对状态 Schema、引擎、规则集和协议版本。任一不匹配就跳过该局，只记录一条含状态 Schema 版本的脱敏警告。该局不入队、不申领写入权，数据库记录保留给兼容版本继续恢复。其他对局照常处理。
 
+M7.20 改变了换入响应的记账与回放语义，故[引擎版本](../../packages/engine/src/domain/identity.ts)升至 `0.5.0`。即使同为 v5 快照，`0.4.0-stage4` 的对局也由兼容旧实现继续处理。部署时应先让旧实例完成存量对局或保留旧实例用于恢复。
+
 通过预检的对局与显式调用 `recoverMatch(id)` 的单局均沿用[完整恢复核验](../../apps/server/src/rooms/recovery.ts)。显式恢复不经过启动预检，取得写入权后遇到不支持的快照仍暂停并记录 `invalid_snapshot`。
 
 1. 核对独立开局材料、版本清单与计时范围，按原配置和相同的规则实现重新开局。
