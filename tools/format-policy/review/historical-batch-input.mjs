@@ -1,12 +1,11 @@
-// Reconstruct the current emission or the exact preceding Step 1 registry.
+// Reconstruct each historical review, including superseded Step 1 registry rows.
 // No database is needed for the active facts/registry integrity checks.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { authoringInput } from "../../card-content/dist/authoring.js";
 import { fingerprint } from "../dist/product-snapshot.js";
-const ledger = JSON.parse(
-  readFileSync(resolve(import.meta.dirname, "historical-batch.json"), "utf8"),
-);
+const read = (name) => JSON.parse(readFileSync(resolve(import.meta.dirname, name), "utf8"));
+const ledger = read("historical-batch.json");
 const x = authoringInput(resolve(import.meta.dirname, "../../../content/source"));
 function reviewed(batch, previous) {
   const r = batch.receipt;
@@ -53,10 +52,13 @@ function reviewed(batch, previous) {
 const [mode, vintage = "step2", ...extra] = process.argv.slice(2);
 if (
   !["scope", "registry", "verify"].includes(mode) ||
-  !["step1", "step2"].includes(vintage) ||
+  !["step1", "step2", "step3"].includes(vintage) ||
   extra.length
 )
-  throw Error("usage: historical-batch-input.mjs scope|registry|verify [step1|step2]");
-const current = reviewed(ledger, false),
-  prior = reviewed(ledger.previous, true);
-process.stdout.write(JSON.stringify((vintage === "step1" ? prior : current)[mode]) + "\n");
+  throw Error("usage: historical-batch-input.mjs scope|registry|verify [step1|step2|step3]");
+const batches = {
+  step1: reviewed(ledger.previous, true),
+  step2: reviewed(ledger, false),
+  step3: reviewed(read("historical-retention.json"), false),
+};
+process.stdout.write(JSON.stringify(batches[vintage][mode]) + "\n");

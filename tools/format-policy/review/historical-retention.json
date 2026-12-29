@@ -1,0 +1,69 @@
+{
+  "reviewSha256": "3b1b37cf59ae2eb9fb1ec860e78e18aedb07ac82f64dba11ad84edb024ea0530",
+  "receipt": {
+    "version": 1,
+    "use": "practice_product_facts",
+    "confirmedBatchId": "batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
+    "manifestSha256": "c37748b4a4a214e17138d89f329ce35c5fdaa81be2421900927592011fa21c3e",
+    "receiptSha256": "ba1aa4de505ccb117552fea672a5051808e4ac7121b13471ee9d539ebfeca029",
+    "cardRowsSha256": "ee423321b07620891d9b6336c661d1e2974b6d8a44a24a2f5c6cff1d8552d4df",
+    "productRows": 223,
+    "timelineSha256": "ab38e6f5142cc448fc8e62430d8c8462aa411eea3babba960406289c004c1dc2",
+    "reviewedProducts": [
+      {
+        "code": "CS1.5C",
+        "rows": [
+          {
+            "code": "CS1.5C",
+            "salesDate": "2023-06-28",
+            "series": "2"
+          }
+        ]
+      },
+      {
+        "code": "CS1DC",
+        "rows": [
+          {
+            "code": "CS1DC",
+            "salesDate": "2023-05-19",
+            "series": "2"
+          }
+        ]
+      },
+      {
+        "code": "CSVE1C2",
+        "rows": [
+          {
+            "code": "CSVE1C2",
+            "salesDate": "2025-04-18",
+            "series": "3"
+          }
+        ]
+      }
+    ],
+    "reviewedScope": {
+      "products": ["CS1.5C", "CS1DC", "CSVE1C2"],
+      "series": [],
+      "evidence": {
+        "uri": "urn:opd:practice-review:four-historical-eras",
+        "revision": "3",
+        "locator": "67 retained non-preset historical prints (57 CS1.5C including 6 equivalent pairs, 2 CS1DC basic energies, 8 CSVE1C2). Exact catalog rows; practice product facts only."
+      }
+    },
+    "registrySha256": "11808184d723e7d11a24fb34e8e8019d8151dd52ac445e0fd724a9392d7d6f91",
+    "correctionSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "diagnosticsSha256": "7c942d684db2e235ac5d57328809657c2222b78af84d01d486bd77182ba0dcdc",
+    "factsSha256": "8f7277459f0d5924f65e4b718e5fca1a5db6b8139f46f91f5669c16319787c4c",
+    "equivalentGroups": [
+      [5190, 5283],
+      [5191, 5284],
+      [5192, 5285],
+      [5195, 5288],
+      [5196, 5289],
+      [5229, 5315]
+    ],
+    "registered": 67,
+    "generated": 67,
+    "practiceProductJoined": 67
+  }
+}

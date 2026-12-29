@@ -26,15 +26,18 @@ PR-3A 已按 `1A + 2A` 口径正式挂载：四个历史时代（`era-csv3c`、`
 
 Step 1 对 166 张印刷签发逐行事实。Step 2 只重新审核其中的 39 张，同时为 39 张同号伙伴和 3 张同期见证增补事实：本次正式 preview / emit 均为 81/81，覆盖 CS1.5C、CSV2C、CS5DC。127 条其余 Step 1 事实保留原版本。81 条只有练习商品上架日；均未建立系列或完整特性清单，无校正应用，不补写实体 release。
 
-[批次收据](../../tools/format-policy/review/historical-batch.json)记录两次确认来源、范围、逐组成员和摘要；分片哈希是本次验收时整个对应分片的 UTF-8/LF 快照，不是对未来新增无关行的禁止。Step 2 review SHA-256：`26782e25ec205e1cbb80fad3f7d6b4fdc3fd50906234692f0b8995c963dc8426`。按[离线批次流程](../how-to/check-format-eligibility.md)用只读冻结 SQLite、72-c-confirmed 以及对应 registry/scope 重跑：Step 1 不加选项；Step 2 的 preview、emit 都加 `--review-equivalent-groups`，核对 review 摘要后才 emit。可用下列命令在无原库时验证已存结果（verify 对两代登记表和全部现行事实都做摘要核对）：
+[批次收据](../../tools/format-policy/review/historical-batch.json)记录两次确认来源、范围、逐组成员和摘要；分片哈希是本次验收时整个对应分片的 UTF-8/LF 快照，不是对未来新增无关行的禁止。Step 2 review SHA-256：`26782e25ec205e1cbb80fad3f7d6b4fdc3fd50906234692f0b8995c963dc8426`。按[离线批次流程](../how-to/check-format-eligibility.md)用只读冻结 SQLite、72-c-confirmed 以及对应 registry/scope 重跑：Step 1 不加选项；Step 2 和 Step 3 的 preview、emit 都加 `--review-equivalent-groups`，核对 review 摘要后才 emit。可用下列命令在无原库时验证已存结果（verify 每次核对三批登记表与现行事实，默认显示 Step 2）：
 
-Step 3（PR-3A 零移出保留批）针对原历史练习池中 67 张已实测但尚未签发商品事实的非预组印刷（`CS1.5C` 57 张含 6 组重号等价对、`CS1DC` 2 张基本能量 `11`/`15`、`CSVE1C2` 8 张），按同一确认批次 `batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1` 与冻结 SQLite 经 `--review-equivalent-groups` 正式 preview / emit 67/67（review SHA-256：`3b1b37cf59ae2eb9fb1ec860e78e18aedb07ac82f64dba11ad84edb024ea0530`，`factsSha256`：`8f7277459f0d5924f65e4b718e5fca1a5db6b8139f46f91f5669c16319787c4c`），以 `review-four-era-retention-r3` 登记于 `sources.json` 并追加合入 `CS1.5C.ndjson`、`CS1DC.ndjson`、`CSVE1C2.ndjson`。Step 1 与 Step 2 既有行和摘要保持逐字节不变，`verify step1` 与 `verify step2` 全部通过。
+[Step 3 独立收据](../../tools/format-policy/review/historical-retention.json)（PR-3A 零移出保留批）针对原历史练习池中 67 张已实测但尚未签发商品事实的非预组印刷（`CS1.5C` 57 张含 6 组重号等价对、`CS1DC` 2 张基本能量 `11`/`15`、`CSVE1C2` 8 张），按同一确认批次 `batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1` 与冻结 SQLite 经 `--review-equivalent-groups` 正式 preview / emit 67/67（review SHA-256：`3b1b37cf59ae2eb9fb1ec860e78e18aedb07ac82f64dba11ad84edb024ea0530`，`factsSha256`：`8f7277459f0d5924f65e4b718e5fca1a5db6b8139f46f91f5669c16319787c4c`），以 `review-four-era-retention-r3` 登记于 `sources.json` 并追加合入 `CS1.5C.ndjson`、`CS1DC.ndjson`、`CSVE1C2.ndjson`。Step 1 与 Step 2 既有行和摘要保持逐字节不变，`verify step1` 与 `verify step2` 全部通过。
 
 ```sh
 node tools/format-policy/review/historical-batch-input.mjs verify step1
 node tools/format-policy/review/historical-batch-input.mjs verify step2
+node tools/format-policy/review/historical-batch-input.mjs verify step3
 node tools/format-policy/review/historical-batch-input.mjs registry step2
 node tools/format-policy/review/historical-batch-input.mjs scope step2
+node tools/format-policy/review/historical-batch-input.mjs registry step3
+node tools/format-policy/review/historical-batch-input.mjs scope step3
 node tools/format-policy/review/historical-eras.mjs --require-ready
 ```
 
