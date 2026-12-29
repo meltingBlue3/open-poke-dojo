@@ -123,6 +123,7 @@ test("all previous historical memberships, their ordered rosters, print counts a
     "std-cynthia-garchomp",
     "std-gholdengo-genesect",
     "std-eevee-toolbox",
+    "std-n-zoroark-ex",
     "std-raging-bolt-toolbox",
     "std-archaludon",
     "std-ethan-typhlosion",

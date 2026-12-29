@@ -73,7 +73,7 @@ test("the previous policy and practice memberships, exact bindings and starter r
   const std = derived.body.formats.find((f) => f.id === "standard")!;
   expect(std.playablePrintIds.length).toBeGreaterThanOrEqual(78);
   const standard = derived.lock.rosters.filter((p) => p.format === "standard");
-  expect(standard).toHaveLength(18);
+  expect(standard).toHaveLength(19);
   expect(standard.map((p) => p.id)).toEqual(
     release.presets.filter((p) => p.format === "standard").map((p) => p.id),
   );
