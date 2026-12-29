@@ -14,7 +14,7 @@ import {
 import { basicType, hasEnergy } from "./energy-filters.js";
 
 // These checks use public information only; the following declarative step resolves normally.
-function prerequisite(
+export function prerequisite(
   id: string,
   canExecuteEffect: NonNullable<CardScript["canExecuteEffect"]>,
 ): CardScript {

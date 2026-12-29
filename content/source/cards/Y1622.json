@@ -38,7 +38,8 @@
         "category": "trainer",
         "subtype": "supporter",
         "requires": "deck",
-        "effect": [{ "kind": "behavior", "id": "std.rocket-arianna" }]
+        "effect": [{ "kind": "behavior", "id": "std.rocket-arianna" }],
+        "supporterKey": "rocket"
       }
     }
   ]

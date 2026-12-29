@@ -41,7 +41,8 @@
           },
           { "kind": "shuffle_deck" }
         ],
-        "script": "std.opening-supporter"
+        "script": "std.opening-supporter",
+        "supporterKey": "rocket"
       }
     }
   ]

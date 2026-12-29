@@ -39,16 +39,10 @@
         "subtype": "supporter",
         "requires": "deck",
         "effect": [
-          {
-            "kind": "search_deck",
-            "filter": "trainer",
-            "max": 1,
-            "reveal": true
-          },
-          {
-            "kind": "shuffle_deck"
-          }
-        ]
+          { "kind": "search_deck", "filter": "trainer", "max": 1, "reveal": true },
+          { "kind": "shuffle_deck" }
+        ],
+        "supporterKey": "rocket"
       }
     }
   ]

@@ -344,3 +344,7 @@ flowchart TB
 [ACE 道具及检索](../../packages/rules/test/m720c-aces.test.ts)、[特殊物品交互](../../packages/rules/test/m720c-items.test.ts)、[训练家与竞技场](../../packages/rules/test/m720c-support.test.ts)、[进化与真实攻击](../../packages/rules/test/m720c-pokemon.test.ts)使用对局入口推进待决提示，比较冷恢复和确定性重演；通过配对的不同私有内容验证非操作者、观众与公开回放不泄露身份。两组暂缓反例不能作为正式可玩定义。
 
 [印刷证据与历史锁](../../packages/rules/test/m720c-evidence.test.ts)从只读 SQLite 独立计算七列 SHA-256，核对进化前身、同号异玩法排除与旧池不变。参见[逐卡准入账本](../archive/milestones/std-meta-m720c.md)。
+
+## M7.21 Batch 2
+
+[准入表](../archive/milestones/std-meta-m721b.md)由[冻结库证据](../../packages/rules/test/m721b-evidence.test.ts)和[标准印刷一致性](../../packages/rules/test/standard-print-parity.test.ts)交叉检查。[规则对局](../../packages/rules/test/m721b-meta.test.ts)逐步验证冷恢复、重演及四视图投影，并配对不同私有手牌检查天然鸟的附能选择。标准预组 `std-team-rocket-mewtwo` 与 `std-festival-lead` 使用种子 42、7212 交换座位，四局重演均为 `verified`。

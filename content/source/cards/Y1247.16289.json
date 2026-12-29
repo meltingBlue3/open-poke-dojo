@@ -1,0 +1,91 @@
+{
+  "prints": [
+    {
+      "gameplayId": "Y1247.16289",
+      "printId": 16289,
+      "setCode": "CSV7C",
+      "collectorNumber": "123/204",
+      "slotText": {
+        "E1017": "若希望，可选择自己牌库中任意1张卡牌，加入手牌。并重洗牌库。",
+        "E0883": "将这只宝可梦身上附着的2个能量放于弃牌区，给对手的2只宝可梦，各造成120伤害。[备战宝可梦不计算弱点、抗性。]"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1247.16289",
+      "printId": 16389,
+      "setCode": "CSV7C",
+      "collectorNumber": "223/204",
+      "slotText": {
+        "E1017": "若希望，可选择自己牌库中任意1张卡牌，加入手牌。并重洗牌库。",
+        "E0883": "将这只宝可梦身上附着的2个能量放于弃牌区，给对手的2只宝可梦，各造成120伤害。[备战宝可梦不计算弱点、抗性。]"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1247.16289",
+      "printId": 16408,
+      "setCode": "CSV7C",
+      "collectorNumber": "242/204",
+      "slotText": {
+        "E1017": "若希望，可选择自己牌库中任意1张卡牌，加入手牌。并重洗牌库。",
+        "E0883": "将这只宝可梦身上附着的2个能量放于弃牌区，给对手的2只宝可梦，各造成120伤害。[备战宝可梦不计算弱点、抗性。]"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1247.16289",
+      "printId": 19321,
+      "setCode": "MISSION8",
+      "collectorNumber": "252/SV-P",
+      "slotText": {
+        "E1017": "若希望，可选择自己牌库中任意1张卡牌，加入手牌。并重洗牌库。",
+        "E0883": "将这只宝可梦身上附着的2个能量放于弃牌区，给对手的2只宝可梦，各造成120伤害。[备战宝可梦不计算弱点、抗性。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "Y1247.16289",
+        "definitionId": "Y1247.16289.v1",
+        "name": "甲贺忍蛙ex",
+        "category": "pokemon",
+        "hp": 310,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "stage2",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": ["ex", "tera"],
+        "prizes": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1017",
+            "name": "忍刃",
+            "cost": [3],
+            "damage": 170,
+            "a5Effect": [
+              {
+                "kind": "optional",
+                "nodes": [{ "kind": "search_deck", "max": 1 }, { "kind": "shuffle_deck" }]
+              }
+            ]
+          },
+          {
+            "id": "E0883",
+            "name": "分身连打",
+            "cost": [3, 11, 11],
+            "damage": 120,
+            "targets": { "zone": "any_opponent", "count": 2 },
+            "a5Effect": [{ "kind": "discard_attached_energy", "target": "active", "count": 2 }]
+          }
+        ],
+        "evolvesFrom": "呱头蛙",
+        "skipFrom": "呱呱泡蛙"
+      }
+    }
+  ]
+}

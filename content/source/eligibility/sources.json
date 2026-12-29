@@ -128,5 +128,9 @@
   "wishlab-std-reprints-m721-b0": {
     "uri": "urn:opd:wishlab-sqlite:std-reprints-m721-b0",
     "revision": "7858aa012d1a470057e4c8dce30fde2da353c5638c27e84b4ee225a0d2c56e08"
+  },
+  "wishlab-std-meta-m721b": {
+    "uri": "urn:opd:wishlab-sqlite:std-meta-m721b",
+    "revision": "11eae1f4f76143c6e0813d1f449b68552b4ffb697b529e00c66d7c78a93b1324"
   }
 }
