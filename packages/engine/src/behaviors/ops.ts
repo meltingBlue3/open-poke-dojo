@@ -66,6 +66,8 @@ export interface RuleOps {
       card: CardInstanceId,
       from: "discard" | "deck" | "hand" | { prize: number },
     ): number;
+    /** Resolve all protections on the same board. Caller shuffles after the batch. */
+    returnGroupsToDeckBottom(seat: SeatId, ids: readonly InPlayEntityId[]): number;
     /** deck shuffles immediately. deck_bottom keeps the group intact until an explicit shuffle. */
     leavePlay(
       target: EntityTarget,

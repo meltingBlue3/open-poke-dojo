@@ -143,6 +143,13 @@ function boardCommands(use: Current): RuleOps["board"] {
       attachmentOps.attachEffectEnergy(tx, card, board(tx.s.players[target.seat]).indexOf(e), from);
       return 1;
     },
+    returnGroupsToDeckBottom(seat, ids) {
+      const tx = use();
+      const hosts = [...new Set(ids)].map((id) => host({ seat, id }));
+      const returning = hosts.filter((e) => !checkTarget(tx, e));
+      for (const e of returning) boardOps.leavePlay(tx, seat, e, "deck_bottom");
+      return returning.length;
+    },
     leavePlay: (target, dest, keep) =>
       boardOps.removeEntity(use(), target.seat, host(target), dest, keep),
     dealEffectCounters: (target, n) =>

@@ -96,6 +96,51 @@ test.each([0, 3, 4, 5])("Shiftry checks each unselected host for protection; %i 
   expect(g.s.events.filter((e) => e.type === "effectBlocked")).toHaveLength(n > 3 ? 1 : 0);
 });
 
+test.each([true, false])(
+  "Shiftry checks the full group before removing the protection source (source first=%s)",
+  (first) => {
+    const toedscool = f.source("P0948.13058");
+    const toedscruel = f.source("Y1330");
+    const wiglett = f.source("P0960.13060");
+    const g = duel({
+      A: [seedot, nuzleaf, shiftry, f.G],
+      B: [
+        f.dummy,
+        f.source("P627.18733"),
+        f.source("P0063.17450"),
+        f.source("P0976.15628"),
+        toedscool,
+        wiglett,
+        ...Array<CardDefinition>(8).fill(f.G),
+        toedscruel,
+      ],
+      bench: { B: first ? [1, 2, 3, 4, 5] : [1, 2, 3, 5, 4] },
+      tape: [order(47)],
+    });
+    const hand = (card: CardDefinition) => g.hand(f.cardIndex(g, card));
+    g.act({ kind: "attach", card: hand(f.G), target: 0 });
+    g.act({ kind: "pass" });
+    g.act({ kind: "attach", card: hand(f.G), target: first ? 5 : 4 });
+    g.act({ kind: "pass" });
+    g.act({ kind: "evolve", card: hand(nuzleaf), target: 0 });
+    g.act({ kind: "pass" });
+    g.act({ kind: "evolve", card: hand(toedscruel), target: first ? 4 : 5 });
+    g.act({ kind: "pass" });
+    g.act({ kind: "evolve", card: hand(shiftry), target: 0 });
+    const protectedGroup = members(g, "B", first ? 4 : 3);
+    g.act({ kind: "attack", attack: "E1405" });
+    const p = g.prompt("A");
+    expect(p).toMatchObject({ seat: "A", targetSeat: "B", zone: "bench", exact: 3 });
+    g.audit();
+    g.decide("A", { kind: "select_cards", cards: p.options.slice(0, 3).map(String) });
+    expect(g.s.players.B.bench).toHaveLength(4);
+    expect(members(g, "B", 3)).toEqual(protectedGroup);
+    expect(g.s.events.filter((e) => e.type === "effectBlocked")).toHaveLength(1);
+    expect(g.s.events.filter((e) => e.type === "deckShuffled")).toHaveLength(1);
+    g.audit();
+  },
+);
+
 test("Shiftry Energy Loop resolves 140 damage, then returns one own Energy to hand", () => {
   const g = f.testGame(
     [seedot, nuzleaf, shiftry, f.G, f.G],

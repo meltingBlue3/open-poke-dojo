@@ -15,9 +15,7 @@ export const groupedReturns: readonly CardScript[] = [
       const targets = s.players[rival].bench
         .filter((h) => !answer.entities.includes(h.id))
         .map((h) => h.id);
-      let n = 0;
-      for (const id of targets)
-        if (!ops.board.leavePlay({ seat: rival, id }, "deck_bottom").blocked) n++;
+      const n = ops.board.returnGroupsToDeckBottom(rival, targets);
       if (n) ops.flow.shuffle(rival);
       ops.flow.complete(result(n));
     },
@@ -26,9 +24,7 @@ export const groupedReturns: readonly CardScript[] = [
     id: "std.return-attacker-before-search",
     effectExecute({ s, seat, ops, result }) {
       const host = s.players[seat].active;
-      const n = host
-        ? Number(!ops.board.leavePlay({ seat, id: host.id }, "deck_bottom").blocked)
-        : 0;
+      const n = host ? ops.board.returnGroupsToDeckBottom(seat, [host.id]) : 0;
       ops.flow.complete(result(n));
     },
   },

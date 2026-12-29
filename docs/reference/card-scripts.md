@@ -274,14 +274,14 @@ last_reviewed: 2026-12-29
 
 ## M7.20b
 
-| 模块                                                                       | 脚本                                                              | 复用边界                                                                                       |
-| -------------------------------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| [属性减伤](../../packages/rules/src/behaviors/combat-damage-reduction.ts)  | `std.consume-typed-damage-reduction`                              | 参数 `attribute` 指攻击者属性；仅 D5 对手攻击，提交消费与减伤同批。                            |
-| [检查时中毒](../../packages/rules/src/behaviors/checkup-poison.ts)         | `std.forested-poison`、`std.active-rival-poison`                  | C1 对非恶目标 +2，或仅己方战斗场宿主对对手 +5。                                                |
-| [进入战斗场](../../packages/rules/src/behaviors/energy-attach-on-entry.ts) | `std.entry-attach-grass`                                          | 己方回合；optional 内检索最多 3 张基本草贴源宿主并洗牌。                                       |
-| [单位能量转移](../../packages/rules/src/behaviors/energy-unit-routing.ts)  | `std.route-source-energy-units`                                   | 参数 `amount`；按有效单位选整卡，只能转到同一备战，不得冗余。                                  |
-| [回合末牌区操作](../../packages/rules/src/behaviors/turn-end-zones.ts)     | `std.active-end-mill-five`、`std.end-refill-eight`                | 己方战斗场必磨 5；己方场上可选补手到 8。                                                       |
-| [整组返库](../../packages/rules/src/behaviors/bench-deck-return.ts)        | `std.keep-three-rival-bench`、`std.return-attacker-before-search` | 攻击方选定对手留下的三只，其余逐一归还后单洗；或只执行攻击者整组回库，将最终洗牌留给后续 DSL。 |
+| 模块                                                                       | 脚本                                                              | 复用边界                                                                                                               |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| [属性减伤](../../packages/rules/src/behaviors/combat-damage-reduction.ts)  | `std.consume-typed-damage-reduction`                              | 参数 `attribute` 指攻击者属性；仅 D5 对手攻击，提交消费与减伤同批。                                                    |
+| [检查时中毒](../../packages/rules/src/behaviors/checkup-poison.ts)         | `std.forested-poison`、`std.active-rival-poison`                  | C1 对非恶目标 +2，或仅己方战斗场宿主对对手 +5。                                                                        |
+| [进入战斗场](../../packages/rules/src/behaviors/energy-attach-on-entry.ts) | `std.entry-attach-grass`                                          | 己方回合；optional 内检索最多 3 张基本草贴源宿主并洗牌。                                                               |
+| [单位能量转移](../../packages/rules/src/behaviors/energy-unit-routing.ts)  | `std.route-source-energy-units`                                   | 参数 `amount`；按有效单位选整卡，只能转到同一备战，不得冗余。                                                          |
+| [回合末牌区操作](../../packages/rules/src/behaviors/turn-end-zones.ts)     | `std.active-end-mill-five`、`std.end-refill-eight`                | 己方战斗场必磨 5；己方场上可选补手到 8。                                                                               |
+| [整组返库](../../packages/rules/src/behaviors/bench-deck-return.ts)        | `std.keep-three-rival-bench`、`std.return-attacker-before-search` | 攻击方选定对手留下的三只，其余按离场前的场面统一判定防护，归还后单洗；或只执行攻击者整组回库，将最终洗牌留给后续 DSL。 |
 
 两张场地直接用静态 D5，不另注册脚本。另复用 `std.transfer-source-energy` 与 `std.return-one-energy`；全部实卡与暂缓反例见[归档账本](../archive/milestones/std-primitives-m720b.md)。
 

@@ -59,12 +59,10 @@ const batch: CardScript = {
   id: "probe.batch",
   effectExecute({ s, seat, ops, result }) {
     const owner = other(seat);
-    const targets = s.players[owner].bench.slice(0, 2).map(({ id }) => ({ seat: owner, id }));
-    const returned = targets.filter(
-      (target) => !ops.board.leavePlay(target, "deck_bottom").blocked,
-    );
-    if (returned.length) ops.flow.shuffle(owner);
-    ops.flow.complete(result(returned.length));
+    const targets = s.players[owner].bench.slice(0, 2).map(({ id }) => id);
+    const returned = ops.board.returnGroupsToDeckBottom(owner, targets);
+    if (returned) ops.flow.shuffle(owner);
+    ops.flow.complete(result(returned));
   },
 };
 export const probes = [entry, forced, tool, field, batch];
