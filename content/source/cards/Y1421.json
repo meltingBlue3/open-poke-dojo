@@ -33,7 +33,8 @@
         "requires": "deck",
         "effect": [
           { "kind": "look_top", "count": 6, "pickCount": 2, "remainderDestination": "discard" }
-        ]
+        ],
+        "ruleTags": ["ancient"]
       }
     }
   ]

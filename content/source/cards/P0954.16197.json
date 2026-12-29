@@ -1,0 +1,58 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P0954.16197",
+      "printId": 16197,
+      "setCode": "CSV7C",
+      "collectorNumber": "031/204",
+      "slotText": {
+        "E0516": "追加造成对手战斗宝可梦身上附着的能量数量×30伤害。",
+        "F0148": "只要这只宝可梦在场上，自己所有的备战宝可梦，不受到对手宝可梦的招式的伤害和效果影响。"
+      }
+    },
+    {
+      "gameplayId": "P0954.16197",
+      "printId": 19353,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "016/208",
+      "slotText": {
+        "E0516": "追加造成对手战斗宝可梦身上附着的能量数量×30伤害。",
+        "F0148": "只要这只宝可梦在场上，自己所有的备战宝可梦，不受到对手宝可梦的招式的伤害和效果影响。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P0954.16197",
+        "definitionId": "P0954.16197.v1",
+        "name": "虫甲圣",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [{ "id": "F0148", "name": "球形护盾", "script": "std.spherical-shield" }],
+        "attacks": [
+          {
+            "id": "E0516",
+            "name": "精神强念",
+            "cost": [1],
+            "damage": 10,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 30,
+              "expr": { "kind": "attached_energy_units", "scope": "opponent_active" }
+            }
+          }
+        ],
+        "evolvesFrom": "虫滚泥"
+      }
+    }
+  ]
+}

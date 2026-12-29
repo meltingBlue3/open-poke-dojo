@@ -10,13 +10,6 @@ import {
 
 export const standardAxisScripts: readonly CardScript[] = [
   {
-    id: "std.require-nonempty-deck",
-    canExecuteEffect: (s, seat) => s.players[seat].deck.length > 0,
-    effectExecute({ ops, result }) {
-      ops.flow.complete(result(0));
-    },
-  },
-  {
     id: "std.discard-energy-refill-six",
     manualEffect({ s, seat }) {
       const { hand, deck } = s.players[seat];

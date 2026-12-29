@@ -313,3 +313,17 @@ last_reviewed: 2026-12-29
 | D1       | `std.evolved-from-gimmighoul-90`                             | 本回合进化且前一层为索财灵                                 |
 | D2       | `std.active-ability-bonus-50`                                | 特性宿主攻击对手有有效特性的战斗宝可梦                     |
 | A5       | `std.paralyze-after-attack-knockout`                         | 与伤害表达式共用上个对手回合因招式伤害昏厥的判定           |
+
+## M7.21 Batch 2
+
+[并行批次脚本](../../packages/rules/src/behaviors/std-m721b-meta.ts)与[准入表](../archive/milestones/std-meta-m721b.md)对应。两批共用 [`action-gates.ts`](../../packages/rules/src/behaviors/action-gates.ts) 中的 `std.require-nonempty-deck`。沿用 `std.rocket-energy-bonus` 与 `std.defender-counters-30`。
+
+| 脚本 ID                                                          | 适用边界                                                                                                                |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `std.require-nonempty-deck`                                      | 手动检索特性只检查公开的牌库余量，不预查私有目标                                                                        |
+| `std.fire-off`、`std.moss-agate`                                 | 按有效火能量从备战转附整卡至战斗场，或仅回复己方备战各 100 HP                                                           |
+| `std.toxic-powder`                                               | 使用者附有指定道具才可发动，双方战斗宝可梦分别判定中毒免疫                                                              |
+| `std.rocket-factory`                                             | 名字含「火箭队」的支援者须配置 `supporterKey: "rocket"`。从手牌使出时写入当回合记录，换回合清除，竞技场按使用者限次抽 2 |
+| `std.mimic-gem`、`std.gutsy-swing`                               | 对手战斗宝可梦为太晶时开放复制，或使用者处于特殊状态时免除本槽费用                                                      |
+| `std.rocket-veil`、`std.spherical-shield`、`std.block-ex-damage` | 分别保护基础火箭队免受招式效果、备战免受伤害与效果、自身免受 ex 招式伤害                                                |
+| `std.love-resonance`、`std.melting-ground`                       | D1 查询双方场上属性交集或任一方的竞技场，弃置竞技场由 A5 执行                                                           |

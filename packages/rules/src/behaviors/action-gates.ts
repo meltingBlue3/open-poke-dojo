@@ -43,6 +43,7 @@ const sticker = prerequisite("rules.require-discard-basic-energy", (s, seat) =>
 );
 
 export const actionGateScripts: readonly CardScript[] = [
+  prerequisite("std.require-nonempty-deck", (s, seat) => s.players[seat].deck.length > 0),
   prerequisite("std.require-opening-turn", (s, seat) => s.players[seat].personalTurns === 1),
   rivalEnergy,
   sticker,

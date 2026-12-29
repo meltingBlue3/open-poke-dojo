@@ -348,3 +348,7 @@ flowchart TB
 ## M7.21a
 
 [核心轴对局](../../packages/rules/test/m721a-axis.test.ts)覆盖逐卡正反例、私密检索、压制解除与进化组返库。场景运行器逐步比对冷恢复、重演和四视角投影。[冻结库证据](../../packages/rules/test/m721a-evidence.test.ts)与[印刷及暂缓登记](../archive/milestones/std-meta-m721a.md)分别记录七列摘要和镜面映射。
+
+## M7.21 Batch 2
+
+[准入表](../archive/milestones/std-meta-m721b.md)由[冻结库证据](../../packages/rules/test/m721b-evidence.test.ts)和[标准印刷一致性](../../packages/rules/test/standard-print-parity.test.ts)交叉检查。[规则对局](../../packages/rules/test/m721b-meta.test.ts)逐步验证冷恢复、重演及四视图投影，并配对不同私有手牌检查天然鸟的附能选择。标准预组 `std-team-rocket-mewtwo` 与 `std-festival-lead` 使用种子 42、7212 交换座位，四局重演均为 `verified`。

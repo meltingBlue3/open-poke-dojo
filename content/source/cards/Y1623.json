@@ -36,7 +36,8 @@
           { "kind": "move_hand", "count": "all", "destination": "deck", "side": "both" },
           { "kind": "draw_cards", "count": 5 },
           { "kind": "draw_cards", "count": 3, "side": "opponent" }
-        ]
+        ],
+        "supporterKey": "rocket"
       }
     }
   ]

@@ -51,7 +51,8 @@
             "step": 1,
             "nodes": [{ "kind": "switch_active", "side": "opponent", "target": "bench" }]
           }
-        ]
+        ],
+        "supporterKey": "rocket"
       }
     }
   ]

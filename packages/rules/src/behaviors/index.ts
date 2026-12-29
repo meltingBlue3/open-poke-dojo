@@ -1,4 +1,5 @@
 import { standardAxisScripts } from "./std-m721a-axis.js";
+import { standardM721bScripts } from "./std-m721b-meta.js";
 import { distributeFutureEnergy } from "./attachment-distribution.js";
 import { deckSelectionActionScripts } from "./deck-selection-actions.js";
 import {
@@ -89,6 +90,7 @@ export const historicalScripts = Object.freeze([
   harmony,
 ]);
 const RULE_SCRIPTS: readonly CardScript[] = [
+  ...standardM721bScripts,
   ...historicalScripts,
   distributeFutureEnergy,
   ...deckSelectionActionScripts,
