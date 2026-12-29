@@ -102,9 +102,18 @@ export const attack: z.ZodType<AttackSlotDefinition> = refine(
       })
       .optional(),
     copy: z
-      .discriminatedUnion("from", [
+      .union([
         z.strictObject({ from: z.literal("opponent") }),
-        z.strictObject({ from: z.literal("bench"), trait: tag }),
+        z
+          .strictObject({
+            from: z.literal("bench"),
+            trait: tag.optional(),
+            predicate: cardPredicate.optional(),
+          })
+          .refine(
+            ({ trait, predicate }) => trait !== undefined || predicate !== undefined,
+            "Bench copy requires a trait or predicate",
+          ),
       ])
       .optional(),
     targets: targets.optional(),

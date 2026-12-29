@@ -70,6 +70,9 @@ export function collectDefinitionScripts(def: Content.CardDefinition, scripts?: 
   }
 
   function scanAttack(attack: Content.AttackSlotDefinition) {
+    const copy = attack.copy;
+    if (copy?.from === "bench" && !copy.trait && !copy.predicate)
+      errors.push("missing bench copy filter: " + attack.id);
     if (attack.script !== undefined) add(attack.script);
     if (
       (attack.copy ||

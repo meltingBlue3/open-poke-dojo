@@ -196,7 +196,8 @@ async function runHealthCheck() {
     // +124 script bindings, queries, RuleOps, prompt filtering and validation.
     // +167 L0 transactions and handlers, including execution evidence and scoped prize coins.
     // +214 cost matching, borrowing, legality, modifiers, history, projection and invariants.
-    sourceLines: 15818,
+    // +9 M7.21.1 bench copy predicate, validation and matching.
+    sourceLines: 15827,
   };
 
   const engine = path.join(ROOT, "packages", "engine");

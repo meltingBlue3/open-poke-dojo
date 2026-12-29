@@ -93,6 +93,50 @@ const copied: AttackSlotDefinition = {
   damage: 0,
   copy: { from: "bench" as const, trait: "fusion_strike" },
 };
+it.each([false, true])(
+  "filters native bench moves by prefix under ability suppression=%s",
+  (suppressed) => {
+    const rival = suppressed ? 31034 : 9100;
+    const c = config([30006, 209, 31030, 7, 7, 30001], [rival]);
+    const user = form(c, 30006, false);
+    user.abilities = [
+      {
+        id: "draw" as AbilitySlotId,
+        name: "交易",
+        quota: "entity",
+        activation: { trigger: "manual", effect: [{ kind: "draw_cards", count: 1 }] },
+      },
+    ];
+    user.attacks = [
+      {
+        ...copied,
+        name: "暗夜王牌",
+        cost: [7, 7],
+        copy: { from: "bench", predicate: { kind: "namePrefix", value: "N的" } },
+      },
+    ];
+    const source = form(c, 209, false);
+    source.name = "N的样本";
+    source.attacks = [lock, copied];
+    const other = form(c, 31030, false);
+    other.name = "非N的样本";
+    other.attacks = [{ ...lock, id: "other", cost: [] }];
+    const defender = form(c, rival, false);
+    defender.hp = 500;
+    defender.weakness = defender.resistance = null;
+    const start = opening(c, [1, 2]);
+    const move = { kind: "attack", attack: "cross" };
+    const one = cycle(attach(start, 7));
+    expect(actions(one)).not.toContainEqual(move);
+    expect(actions(attach(one, 30001))).not.toContainEqual(move);
+    const ready = attach(one, 7);
+    expect(actions(ready).some((a) => a.kind === "ability")).toBe(!suppressed);
+    expect(actions(ready)).toContainEqual(move);
+    const prompt = cold(attack(ready, "cross"));
+    expect(currentPrompt(prompt).options).toEqual(["0:blast"]);
+    expect(active(cold(pick(prompt)), "B").damageCounters).toBe(21);
+  },
+);
 function copyFixture() {
   const c = config(
     [30006, 209, 31030, 30001, 30016],

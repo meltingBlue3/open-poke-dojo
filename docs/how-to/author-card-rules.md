@@ -56,7 +56,7 @@ pnpm --silent card-recipes --store "$STORE" --confirmed-batch "$BATCH" --manifes
 - `damageTarget: "any_opponent"` 在 A4 选定伤害对象。备战目标跳过弱点和抗性，太晶在 D6 防止伤害。A5 的 `allocate_damage_counters` 独立结算。见[目标与承伤回归](../../packages/test-utils/test/attack-recipients.test.ts)。
 - 动态基础伤害用 `damageBonus`（自身伤害指示物、对手有效能量单位、双方备战数量或超出宣告费用的额外能量单位），有效弱点覆写用 `weaknessOverride`。见[伤害与弱点回归](../../packages/test-utils/test/damage-formulas.test.ts)。
 - 借用对手战斗宝可梦原生招式用 `copyOpponentAttack`，在 A3 锁定来源招式、保留原宣告记录，且额外能量加伤仍按实际宣告招式的费用计算。见[借招回归](../../packages/test-utils/test/copy-attack.test.ts)。
-- 借用指定标签的己方备战宝可梦原生招式用 `copyOwnBenchAttack`，只公布备战序号及招式槽，执行者仍为原宣告招式的宝可梦。标签计数补牌用 `draw_cards.count.untilOwnTrait`；命名附着能量的伤害按实体卡数量而非能量单位计算（`own_attached_named`）；标签限定、不可叠加的持续减伤用 `damageReduction`。参见[日方扩展包介绍（跨区旁证）](https://www.pokemon-card.com/products/s/s8.html)与[汇流回归](../../packages/test-utils/test/fusion-pokemon.test.ts)。
+- 复制己方备战宝可梦原生招式用 `copy: { from: "bench", predicate: … }`。至少指定 `trait` 或 `predicate` 之一，同时指定时须全部满足。A3 仅复制招式正文，按宣告招式付费，不依赖特性，只公布备战序号及招式槽，执行者仍为原宣告招式的宝可梦。标签计数补牌用 `draw_cards.count.untilOwnTrait`；命名附着能量的伤害按实体卡数量而非能量单位计算（`own_attached_named`）；标签限定、不可叠加的持续减伤用 `damageReduction`。参见[日方扩展包介绍（跨区旁证）](https://www.pokemon-card.com/products/s/s8.html)与[汇流回归](../../packages/test-utils/test/fusion-pokemon.test.ts)。
 - 竞技场主动效果按每名玩家每回合独立额度在主阶段通过 `use_stadium` 发动；效果进化备战宝可梦用 `evolve_bench`（不受当回合刚上场限制，统一重洗一次牌库）；回合末弃置道具标记 `discardAtTurnEnd`，被压制时延后至解除压制后的回合末生效。见[竞技场与效果进化回归](../../packages/test-utils/test/stadium-evolution.test.ts)。
 
 手牌进化触发用 `hand_evolution`，从牌库进化不触发。`attach_deck_energy` 先私下选基本能量，再逐张选择符合名称前缀的己方宿主，不占手动附能额度。用 `benchDamage` 在 A4 追加一个备战伤害对象，分别计算防止与昏厥。检查时的特性读取双方当时有效的特性。见[玛俐卡组回归](../../tools/card-content/test/batch-d.test.ts)。

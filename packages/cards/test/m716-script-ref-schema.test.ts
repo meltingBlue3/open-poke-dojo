@@ -18,6 +18,15 @@ const card = {
 const slot = { id: "slot", name: "Slot" };
 const move = { ...slot, damage: 10, cost: [] };
 
+test("bench copies require at least one valid filter", () => {
+  const predicate = { kind: "namePrefix", value: "N的" };
+  const parse = (copy: unknown) => attack.safeParse({ ...move, damage: 0, copy }).success;
+  expect(parse({ from: "bench" })).toBe(false);
+  expect(parse({ from: "opponent", predicate })).toBe(false);
+  expect(parse({ from: "bench", predicate })).toBe(true);
+  expect(parse({ from: "bench", trait: "ex", predicate })).toBe(true);
+});
+
 test("cards, abilities and attacks share bounded scalar parameters with behavior steps", () => {
   const sixteen = Object.fromEntries(Array.from({ length: 16 }, (_, i) => ["k" + i, i]));
   for (const [schema, base] of [

@@ -65,7 +65,10 @@ export function copyableAttacks(s: S, move: AttackSlotDefinition) {
   const sources =
     copy?.from === "bench"
       ? p.bench.flatMap((e, index) =>
-          pokemon(s, e).ruleTags?.includes(copy.trait) ? [{ e, index }] : [],
+          (!copy.trait || pokemon(s, e).ruleTags?.includes(copy.trait)) &&
+          matchesTarget(s, e, copy.predicate)
+            ? [{ e, index }]
+            : [],
         )
       : copy?.from === "opponent" && rival
         ? [{ e: rival, index: -1 }]

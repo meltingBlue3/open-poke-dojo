@@ -90,7 +90,10 @@ export interface AttackSlotDefinition {
     { when: "moved_to_active_this_turn" } | { when: "opponent_trait"; trait: RuleTag }
   );
   requirements?: { minLostZone?: number; supporter?: string; bench?: boolean; firstTurn?: boolean };
-  copy?: { from: "opponent" } | { from: "bench"; trait: RuleTag };
+  copy?:
+    | { from: "opponent" }
+    | { from: "bench"; trait: RuleTag; predicate?: CardPredicate }
+    | { from: "bench"; trait?: RuleTag; predicate: CardPredicate };
   targets?: AttackTargets;
   recoil?: { user?: number; bench?: number };
   ignore?: { weakness?: boolean; resistance?: boolean; defenderEffects?: boolean };
