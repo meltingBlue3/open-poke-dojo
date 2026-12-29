@@ -121,6 +121,11 @@ test("all previous historical memberships, their ordered rosters, print counts a
     "std-festival-lead",
     "std-team-rocket-mewtwo",
     "std-cynthia-garchomp",
+    "std-gholdengo-genesect",
+    "std-eevee-toolbox",
+    "std-raging-bolt-toolbox",
+    "std-archaludon",
+    "std-ethan-typhlosion",
   ]);
   expect(derived.lock.schemaVersion).toBe(2);
   expect(derived.lock.lockedPrintsCount).toBeGreaterThanOrEqual(291);
