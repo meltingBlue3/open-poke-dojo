@@ -1,4 +1,5 @@
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createBatchSource } from "./card-batch-fixture.mjs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
@@ -6,12 +7,11 @@ import { read, shards } from "./card-batch-io.mjs";
 import { protectHistory, sync } from "./card-batch-sync.mjs";
 import { coverage } from "./card-batch-meta-priority.mjs";
 
-// Multiple full-catalog lock refreshes can exceed three minutes on shared CI runners.
 test("source-key scopes additions to a single batch and validates registry before publishing", async () => {
   const root = mkdtempSync(join(tmpdir(), "opd-key-"));
   try {
     const source = join(root, "source");
-    cpSync("content/source", source, { recursive: true });
+    await createBatchSource(source);
     const format = "formats/01-standard.json";
     const groups = () => read(join(source, format)).membership.exceptionGroups;
     const before = groups();
@@ -32,6 +32,10 @@ test("source-key scopes additions to a single batch and validates registry befor
     const registered = { ...keyed, "source-uri": "urn:test:batch", "source-revision": "v1" };
     expect((await sync(registered)).addedPrints).toEqual([92001]);
     expect(groups()).toEqual([...before, { setCode, source: key, printRanges: ["92001"] }]);
+    expect(read(join(source, "eligibility", "sources.json"))[key]).toEqual({
+      uri: registered["source-uri"],
+      revision: "v1",
+    });
     await expect(sync({ ...registered, "source-revision": "v2" })).rejects.toThrow(/Conflicting/);
     await expect(sync({ ...registered, "source-uri": "urn:test:other" })).rejects.toThrow(
       /Conflicting/,
@@ -39,10 +43,16 @@ test("source-key scopes additions to a single batch and validates registry befor
     expect((await sync(registered)).changed).toEqual([]);
     await sync({ ...keyed, "add-prints": "92002" });
     expect(groups()).toEqual([...before, { setCode, source: key, printRanges: ["92001..92002"] }]);
+    const lock = join(source, "authoring.lock.json");
+    const drifted = read(lock);
+    drifted.formats[0].playablePrints = "20662";
+    writeFileSync(lock, JSON.stringify(drifted));
+    await expect(sync(registered)).rejects.toThrow(/Historical lock drift/);
+    expect(read(lock)).toEqual(drifted);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
-}, 360_000);
+});
 
 test("target print permission never authorizes unrelated drift", () => {
   const target = { id: "standard", playablePrints: "1", rules: {}, membership: {} };

@@ -1,5 +1,5 @@
-import { execFileSync } from "node:child_process";
-import { isDeepStrictEqual as same } from "node:util";
+import { execFile } from "node:child_process";
+import { isDeepStrictEqual as same, promisify } from "node:util";
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
@@ -153,11 +153,13 @@ async function registerSource(stage, v) {
   );
   return [file];
 }
-function refresh(stage) {
+const execute = promisify(execFile);
+export async function refresh(stage) {
   const cliPath = resolve("tools/card-content/dist/cli.js");
-  execFileSync(process.execPath, [cliPath, "refresh-lock", "--input", stage], {
+  await execute(process.execPath, [cliPath, "refresh-lock", "--input", stage], {
     encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
+    windowsHide: true,
+    maxBuffer: 16 * 1024 * 1024,
   });
 }
 export async function sync(v) {
@@ -188,12 +190,12 @@ export async function sync(v) {
         v["source-key"],
       );
       if (added.length) {
-        refresh(stage);
+        await refresh(stage);
         protectHistory(before, read(join(stage, lock)), null);
         write(join(stage, format), await formatText(format, JSON.stringify(fmt, null, 2)));
       }
     }
-    refresh(stage);
+    await refresh(stage);
     protectHistory(before, read(join(stage, lock)), target, added);
     const changed = [review, ...registered, ...(format ? [format] : []), lock].filter(
       (f) =>

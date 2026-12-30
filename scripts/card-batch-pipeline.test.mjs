@@ -1,6 +1,8 @@
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createBatchSource } from "./card-batch-fixture.mjs";
+import { cp, rm } from "node:fs/promises";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { promisify } from "node:util";
-import { execFile, execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -17,21 +19,17 @@ beforeEach(() => {
   db = join(root, "cards.sqlite3");
   mkdirSync(join(source, "cards"), { recursive: true });
 });
-afterEach(() => rmSync(root, { recursive: true, force: true }));
-// Real lock refreshes can block Vitest's worker RPC across successive commands.
+afterEach(() => rm(root, { recursive: true, force: true }));
 const execute = promisify(execFile);
-async function runSyncCommand(...args) {
-  const { stdout } = await execute(
-    process.execPath,
-    ["scripts/card-batch-sync.mjs", "--source", source, ...args],
-    { encoding: "utf8", windowsHide: true },
-  );
+const runSyncCommand = (...args) => run("sync", ...args);
+async function run(tool, ...args) {
+  const cli = ["scripts/card-batch-" + tool + ".mjs", "--source", source];
+  if (tool !== "sync") cli.push("--db", db);
+  const { stdout } = await execute(process.execPath, [...cli, ...args], {
+    encoding: "utf8",
+    windowsHide: true,
+  });
   return JSON.parse(stdout);
-}
-function run(tool, ...args) {
-  const cli = ["scripts/card-batch-" + tool + ".mjs", "--source", source, "--db", db];
-  const options = { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] };
-  return JSON.parse(execFileSync(process.execPath, [...cli, ...args], options));
 }
 const tackle = { abilityName: "撞击", abilityText: "none", abilityCost: "11", abilityDamage: "20" };
 function record(id, gid, name, changes = {}, kind = "1") {
@@ -117,9 +115,9 @@ test("exact matches append without touching revision bytes; conflicting namesake
   const file = await shard(old.id, "P163", "咕咕");
   await shard(91005, "P206", "土龙弟弟");
   const before = readFileSync(file, "utf8");
-  expect(() => run("reprints", "--out-report", db)).toThrow(/SQLite/);
-  expect(() => run("reprints", "--out-report", file)).toThrow(/source content/);
-  const dry = run("reprints", "--dry-run");
+  await expect(run("reprints", "--out-report", db)).rejects.toThrow(/SQLite/);
+  await expect(run("reprints", "--out-report", file)).rejects.toThrow(/source content/);
+  const dry = await run("reprints", "--dry-run");
   expect(dry.new_prints).toBe(1);
   expect(dry.skipped_mismatch.map((x) => x.printId)).toEqual([91003, 91004, 91006, 91007]);
   expect(dry.skipped_mismatch.find((x) => x.printId === 91007)?.reason).toBe(
@@ -127,12 +125,12 @@ test("exact matches append without touching revision bytes; conflicting namesake
   );
   expect(dry.projection7_sha256).toBe(projection([exact]));
   expect(readFileSync(file, "utf8")).toBe(before);
-  expect(run("reprints", "--exclude-gids", "P163").new_prints).toBe(0);
-  expect(run("reprints", "--gids", "P163", "--apply").new_prints).toBe(1);
+  expect((await run("reprints", "--exclude-gids", "P163")).new_prints).toBe(0);
+  expect((await run("reprints", "--gids", "P163", "--apply")).new_prints).toBe(1);
   expect(read(file).prints[0]).toEqual(JSON.parse(before).prints[0]);
   expect(read(file).prints.map((p) => p.printId)).toEqual([91001, 91002]);
   expect(readFileSync(file, "utf8").split('"revisions":')[1]).toBe(before.split('"revisions":')[1]);
-  expect(run("reprints", "--apply").new_prints).toBe(0);
+  expect((await run("reprints", "--apply")).new_prints).toBe(0);
 });
 test("knockout energy must occur in one effect slot, never across the ex rule, attacks or abilities", () => {
   const gap = "ko_energy_transfer";
@@ -155,7 +153,7 @@ test("knockout energy must occur in one effect slot, never across the ex rule, a
   const rescue = ability(ko + "将其身上附着的「基本【水】能量」全部放回手牌。");
   expect(flags(record(20009, "P367", "猎斑鱼", rescue))).toContain(gap);
 });
-test("five distinct planning buckets, complete lists and nonoverlapping workers", () => {
+test("five distinct planning buckets, complete lists and nonoverlapping workers", async () => {
   seed([
     record(91101, "P1", "一"),
     record(91102, "P1", "一"),
@@ -167,18 +165,18 @@ test("five distinct planning buckets, complete lists and nonoverlapping workers"
     record(91107, "P1", "一", { hp: 80 }),
   ]);
   const out = join(root, "plan.json");
-  const report = run("cluster", "--out", out, "--split-workers", "2");
+  const report = await run("cluster", "--out", out, "--split-workers", "2");
   expect(Object.values(report.counts)).toEqual([2, 1, 1, 1, 1]);
   expect(read(out).groups.bucket_vanilla_pokemon[0].printIds).toEqual([91101, 91102, 91108]);
   const [a, b] = ["a", "b"].map((x) => read(join(root, "worker-" + x + ".json")).items);
   expect(a.length + b.length).toBe(6);
   expect(a.every((x) => !b.some((y) => y.gameplayId === x.gameplayId))).toBe(true);
   const vanilla = ["--bucket", "bucket_vanilla_pokemon", "--limit", "1"];
-  expect(run("cluster", "--out", out, "--split-workers", "2", ...vanilla).workerSizes).toEqual([
-    1, 0,
-  ]);
+  expect(
+    (await run("cluster", "--out", out, "--split-workers", "2", ...vanilla)).workerSizes,
+  ).toEqual([1, 0]);
 });
-test("scaffolds schema-valid vanilla and recoil, splits conflicting gameplay, isolates manual slots and refuses overwrite", () => {
+test("scaffolds schema-valid vanilla and recoil, splits conflicting gameplay, isolates manual slots and refuses overwrite", async () => {
   seed([
     record(91201, "P1", "一"),
     record(91202, "P1", "一", effect("给这只宝可梦也造成10点伤害。")),
@@ -189,9 +187,9 @@ test("scaffolds schema-valid vanilla and recoil, splits conflicting gameplay, is
     tests = join(out, "cases.test.ts");
   const items = [91201, 91202, 91203].map((printId) => ({ printId }));
   write(manifest, JSON.stringify({ items }));
-  expect(run("scaffold", "--manifest", manifest, "--out", out).manual).toEqual([91203]);
+  expect((await run("scaffold", "--manifest", manifest, "--out", out)).manual).toEqual([91203]);
   expect(existsSync(out)).toBe(false);
-  run("scaffold", "--manifest", manifest, "--out", out, "--with-test", tests, "--write");
+  await run("scaffold", "--manifest", manifest, "--out", out, "--with-test", tests, "--write");
   const schema = packageBodySchema.pick({ prints: true, revisions: true });
   for (const g of ["P1", "P1.91202"])
     expect(schema.safeParse(read(join(out, g + ".json"))).success).toBe(true);
@@ -200,7 +198,7 @@ test("scaffolds schema-valid vanilla and recoil, splits conflicting gameplay, is
   });
   expect(read(join(out, "P3.manual.json")).TODO_MANUAL).not.toHaveLength(0);
   expect(readFileSync(tests, "utf8")).toContain("runCardScenario");
-  expect(() => run("scaffold", "--ids", "91201", "--out", out, "--write")).toThrow();
+  await expect(run("scaffold", "--ids", "91201", "--out", out, "--write")).rejects.toThrow();
 });
 test.each([
   ["抛掷2次硬币，造成正面次数×20点伤害。", "20×", "coin_count_per"],
@@ -211,7 +209,7 @@ test.each([
   expect(attackTemplate(effect(txt + "然后执行未知效果。", damage).abilityItemList[0])).toBeNull();
 });
 test("sync stages the real lock command in a temporary source clone; dry-run, apply, replay", async () => {
-  cpSync(resolve("content/source"), source, { recursive: true });
+  await cp(resolve("content/source"), source, { recursive: true });
   const file = join(source, "reviewed-definitions.json"),
     old = read(file),
     removed = old.at(-1);
@@ -254,19 +252,20 @@ test("trainer and energy reprints normalize only verified boilerplate, retain ru
   ]);
   await shard(91501, "T4", "护符", { category: "trainer", subtype: "supporter" });
   await shard(91505, "N4", "能量", { category: "energy", basic: false });
-  const r = run("reprints");
+  const r = await run("reprints");
   expect(r.sample).toEqual([91502, 91506]);
   expect(r.skipped_mismatch.map((x) => x.printId)).toEqual([91503, 91504, 91507]);
 });
-// Multiple full-catalog lock refreshes can exceed three minutes on shared CI runners.
 test("optional sync format path exercises the real lock validator; unknown print never touches source", async () => {
-  cpSync(resolve("content/source"), source, { recursive: true });
+  await createBatchSource(source);
   const format = "01-standard.json",
     file = join(source, "formats", format),
     bytes = readFileSync(file);
   const add = ["--format", format, "--add-prints"];
   expect((await runSyncCommand(...add, "20662,20666", "--apply")).changed).toEqual([]);
-  await expect(runSyncCommand(...add, "999999", "--apply")).rejects.toThrow();
+  await expect(runSyncCommand(...add, "999999", "--apply")).rejects.toThrow(
+    /Unregistered print: 999999/,
+  );
   expect(readFileSync(file)).toEqual(bytes);
   const dst = shards(source).find((s) => s.prints.some((p) => p.printId === 20662));
   const { file: shardFile, ...content } = dst,
@@ -284,7 +283,7 @@ test("optional sync format path exercises the real lock validator; unknown print
     ),
   ).toBe(true);
   expect((await runSyncCommand(...request, "--apply")).changed).toEqual([]);
-}, 360_000);
+});
 test("empty skills array normalizes identically to absent skills while non-empty skills stay distinct", async () => {
   seed([
     record(91601, "P906", "新叶喵", { collectionNumber: "001/100" }),
@@ -295,7 +294,7 @@ test("empty skills array normalizes identically to absent skills while non-empty
     }),
   ]);
   await shard(91601, "P906", "新叶喵");
-  const r = run("reprints");
+  const r = await run("reprints");
   expect(r.sample).toEqual([91602]);
   expect(r.skipped_mismatch.map((x) => [x.printId, x.reason])).toEqual([
     [91603, "source_gameplay_signature"],
@@ -311,7 +310,7 @@ test("a printed bench-only attack uses its text damage, with strict target and a
     record(92101, "P01", "一", changes),
     record(92102, "P01", "一", { ...changes, collectionNumber: "019/100" }),
   ]);
-  expect(run("reprints", "--dry-run").new_prints).toBe(1);
+  expect((await run("reprints", "--dry-run")).new_prints).toBe(1);
   const invalidMoves = [
     { ...attack, damage: 30 },
     { ...attack, targets: undefined },
@@ -320,7 +319,7 @@ test("a printed bench-only attack uses its text damage, with strict target and a
     const data = read(file);
     data.revisions[0].definition.attacks = [invalid];
     write(file, await formatted(file, data));
-    expect(run("reprints", "--dry-run").new_prints).toBe(0);
+    expect((await run("reprints", "--dry-run")).new_prints).toBe(0);
   }
 });
 test("a fossil reprint preserves the in-play ability and rejects missing or mismatched slots", async () => {
@@ -342,19 +341,19 @@ test("a fossil reprint preserves the in-play ability and rejects missing or mism
   const data = read(file);
   data.prints[0].slotText = { F1: feature.featureDesc };
   write(file, await formatted(file, data));
-  expect(run("reprints", "--dry-run").new_prints).toBe(1);
+  expect((await run("reprints", "--dry-run")).new_prints).toBe(1);
   for (const abilities of [[], [{ id: "F1", name: "不同特性" }]]) {
     data.revisions[0].definition.asPokemon.abilities = abilities;
     write(file, await formatted(file, data));
-    expect(run("reprints", "--dry-run").new_prints).toBe(0);
+    expect((await run("reprints", "--dry-run")).new_prints).toBe(0);
   }
   data.revisions[0].definition.asPokemon.abilities = [{ id: "F1", name: feature.featureName }];
   data.prints[0].slotText.F1 = "不同文本";
   write(file, await formatted(file, data));
-  expect(run("reprints", "--dry-run").new_prints).toBe(0);
+  expect((await run("reprints", "--dry-run")).new_prints).toBe(0);
   data.prints[0].slotText.F1 = feature.featureDesc;
   write(file, await formatted(file, data));
-  expect(run("reprints", "--apply").new_prints).toBe(1);
+  expect((await run("reprints", "--apply")).new_prints).toBe(1);
   expect(read(file).prints[1].slotText).toEqual({ F1: feature.featureDesc });
 });
 test.each([
@@ -392,7 +391,7 @@ test("reprints match any reviewed print in a single-revision shard when the newe
   data.prints.push(print("Y999", 92309, "009/100"));
   write(file, await formatted(file, data));
   const before = readFileSync(file, "utf8");
-  const applied = run("reprints", "--apply");
+  const applied = await run("reprints", "--apply");
   expect(applied.new_prints).toBe(1);
   expect(applied.sample).toEqual([92302]);
   expect(applied.skipped_mismatch.map((x) => x.printId)).toEqual([92303]);
