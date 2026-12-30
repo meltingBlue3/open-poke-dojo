@@ -5,6 +5,7 @@ import {
   validCosts,
   unresolvedCombination,
   createMatch,
+  reachableContent,
   findScriptResolutionErrors,
   type CardScriptSet,
   type CardDefinition,
@@ -80,20 +81,35 @@ function admitsDiscardPlacement(nodes: EffectNode[], target: CardDefinition): bo
     return "nodes" in node && admitsDiscardPlacement(node.nodes, target);
   });
 }
-function printFormats(content: MatchContentBundle, d: CardDefinition) {
-  return new Set(
-    Object.values(content.prints)
-      .filter((p) => p.gameplayId === d.gameplayId)
-      .flatMap((p) => p.formats ?? []),
-  );
+function indexPrints(content: MatchContentBundle) {
+  const printGameplayIds = new Set<string>();
+  const formatsByGameplayId = new Map<string, Set<string>>();
+  for (const { gameplayId, formats } of Object.values(content.prints)) {
+    printGameplayIds.add(gameplayId);
+    let members = formatsByGameplayId.get(gameplayId);
+    if (!members) {
+      members = new Set<string>();
+      formatsByGameplayId.set(gameplayId, members);
+    }
+    for (const format of formats ?? []) members.add(format);
+  }
+  return { printGameplayIds, formatsByGameplayId };
 }
-function hasPlacementSource(content: MatchContentBundle, target: CardDefinition) {
-  const formats = printFormats(content, target);
+type EvolutionRoster = {
+  definitions: CardDefinition[];
+  mons: PokemonDefinition[];
+  formatsByGameplayId: Map<string, Set<string>>;
+};
+function hasPlacementSource(roster: EvolutionRoster, target: CardDefinition) {
+  const formats = roster.formatsByGameplayId.get(target.gameplayId);
   return (
-    formats.size > 0 &&
+    !!formats?.size &&
     [...formats].every((format) =>
-      Object.values(content.definitions).some((source) => {
-        if (source.gameplayId === target.gameplayId || !printFormats(content, source).has(format))
+      roster.definitions.some((source) => {
+        if (
+          source.gameplayId === target.gameplayId ||
+          !roster.formatsByGameplayId.get(source.gameplayId)?.has(format)
+        )
           return false;
         const nodes =
           source.category === "pokemon"
@@ -114,8 +130,7 @@ function hasPlacementSource(content: MatchContentBundle, target: CardDefinition)
 }
 
 function permitsOffRosterEvolution(
-  content: MatchContentBundle,
-  mons: PokemonDefinition[],
+  roster: EvolutionRoster,
   d: CardDefinition,
   mon: PokemonDefinition,
 ) {
@@ -125,17 +140,12 @@ function permitsOffRosterEvolution(
     (stage === "stage1" || stage === "stage2") &&
     !!mon.evolvesFrom?.trim() &&
     !mon.skipFrom &&
-    !mons.some((base) => base.name === mon.evolvesFrom) &&
-    hasPlacementSource(content, d)
+    !roster.mons.some((base) => base.name === mon.evolvesFrom) &&
+    hasPlacementSource(roster, d)
   );
 }
 
-function invalidEvolution(
-  content: MatchContentBundle,
-  mons: PokemonDefinition[],
-  d: CardDefinition,
-  mon: PokemonDefinition,
-) {
+function invalidEvolution(roster: EvolutionRoster, d: CardDefinition, mon: PokemonDefinition) {
   const stage = mon.stage ?? "basic";
   const required =
     stage === "stage2"
@@ -143,19 +153,19 @@ function invalidEvolution(
       : stage === "stage1" || stage === "vstar" || stage === "vmax"
         ? "basic"
         : undefined;
-  const bases = mons.filter(
+  const bases = roster.mons.filter(
     (b) =>
       b.name === mon.evolvesFrom &&
       (b.stage ?? "basic") === required &&
       (required !== "basic" || b.basic) &&
       (!(stage === "vstar" || stage === "vmax") || b.ruleTags?.includes("V")),
   );
-  const offRoster = permitsOffRosterEvolution(content, mons, d, mon);
+  const offRoster = permitsOffRosterEvolution(roster, d, mon);
   return (
     (mon.offRosterEvolution && !offRoster) ||
     (required && (!mon.evolvesFrom?.trim() || (!bases.length && !offRoster))) ||
     (!required && mon.evolvesFrom !== undefined) ||
-    cycle(mons, mon) ||
+    cycle(roster.mons, mon) ||
     (mon.skipFrom !== undefined &&
       (stage !== "stage2" ||
         !mon.skipFrom.trim() ||
@@ -164,7 +174,7 @@ function invalidEvolution(
 }
 
 function invalidIdentity(
-  content: MatchContentBundle,
+  printGameplayIds: ReadonlySet<string>,
   key: string,
   d: CardDefinition,
   seen: Set<string>,
@@ -175,7 +185,7 @@ function invalidIdentity(
     !d.definitionId ||
     seen.has(d.definitionId) ||
     !d.name ||
-    !Object.values(content.prints).some((p) => p.gameplayId === key)
+    !printGameplayIds.has(key)
   );
 }
 function invalidEnergy(d: CardDefinition) {
@@ -214,15 +224,21 @@ function auditSlotsAndCosts(
 
 function auditDefinitions(content: MatchContentBundle, errors: string[]) {
   // Evolution follows the current form, including an Item played as a Basic.
-  const mons = Object.values(content.definitions).flatMap((d) => pokemonForm(d) ?? []);
+  const { printGameplayIds, formatsByGameplayId } = indexPrints(content);
+  const definitions = Object.values(content.definitions);
+  const roster = {
+    definitions,
+    mons: definitions.flatMap((d) => pokemonForm(d) ?? []),
+    formatsByGameplayId,
+  };
   const seen = new Set<string>();
   for (const [key, d] of Object.entries(content.definitions)) {
-    if (invalidIdentity(content, key, d, seen)) errors.push("identity " + key);
+    if (invalidIdentity(printGameplayIds, key, d, seen)) errors.push("identity " + key);
     seen.add(d.definitionId);
     const mon = pokemonForm(d);
     if (mon) {
       if (!attackSlots(mon)) errors.push("slots " + key);
-      if (invalidEvolution(content, mons, d, mon)) errors.push("evolution " + key);
+      if (invalidEvolution(roster, d, mon)) errors.push("evolution " + key);
     }
     if (invalidEnergy(d)) errors.push("energy " + key);
     auditSlotsAndCosts(d, key, mon, errors);
@@ -264,10 +280,11 @@ function auditPairs(
   behaviors: CardScriptSet,
 ) {
   const blockedPairs: string[] = [];
-  const valid = decks.filter((d) => {
-    if (validateDeckForFormat(d.cards, content, rules, d.format).legal) return true;
+  const valid = decks.flatMap((d) => {
+    if (validateDeckForFormat(d.cards, content, rules, d.format).legal)
+      return [{ ...d, expanded: expandDeck(d.cards) }];
     errors.push("deck " + d.id);
-    return false;
+    return [];
   });
   for (const [i, a] of valid.entries())
     for (const b of valid.slice(i)) {
@@ -282,20 +299,23 @@ function auditPairs(
       if (!pairFormat) continue;
       const matchId = a.id + "/" + b.id;
       // A declared pending ruling blocks just that pairing at admission.
-      if (unresolvedCombination(content, [...expandDeck(a.cards), ...expandDeck(b.cards)])) {
+      const ids = [...a.expanded, ...b.expanded];
+      if (unresolvedCombination(content, ids)) {
         blockedPairs.push(matchId);
         continue;
       }
       const result = createMatch(
         {
           matchId,
-          content,
+          // The pending list was checked on the full bundle above. The engine still
+          // resolves scripts, validates both decks and checks conflicts before dealing.
+          content: reachableContent(content, ids),
           rules: {
             ...rules,
             format: pairFormat,
             strictCombinationAdmission: true,
           },
-          decks: { A: expandDeck(a.cards), B: expandDeck(b.cards) },
+          decks: { A: a.expanded, B: b.expanded },
           random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
         },
         behaviors,
