@@ -3,14 +3,14 @@ import type { CardDefinition, AttackSlotDefinition } from "@open-poke-dojo/engin
 type Pokemon = Extract<CardDefinition, { category: "pokemon" }>;
 
 export function registerTimedAttacks(
-  mon: (id: number, name: string, fields?: Partial<Pokemon>) => void,
+  mon: (id: string, name: string, fields?: Partial<Pokemon>) => void,
   free: (
     id: string,
     damage: number,
     fields?: Partial<AttackSlotDefinition>,
   ) => AttackSlotDefinition,
 ) {
-  mon(31030, "招式时序样本", {
+  mon("cn:31030", "招式时序样本", {
     hp: 230,
     attacks: [
       free("coin-pair", 0, { a5Effect: [{ kind: "coins", count: 2, designated: true }] }),

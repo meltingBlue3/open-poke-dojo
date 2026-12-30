@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000632",
-      "printId": 12755,
+      "printId": "cn:12755",
       "setCode": "CSV2C",
       "collectorNumber": "097/128",
       "slotText": { "E0805": "在下一个自己的回合，这只宝可梦无法使用「钢铁之刃」。" }
     },
     {
       "gameplayId": "GC-000632",
-      "printId": 13583,
+      "printId": "cn:13583",
       "setCode": "CSVH2C",
       "collectorNumber": "023/058",
       "slotText": {

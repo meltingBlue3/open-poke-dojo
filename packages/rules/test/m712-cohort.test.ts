@@ -1,3 +1,4 @@
+import { comparePrintId, toCnSourceRow } from "../../cards/src/print-id.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -20,7 +21,7 @@ const coverage = read("docs/specs/battle-rules/data/09-rule-coverage.json") as {
   noText: Slot[];
   variants: Slot[];
 };
-const index = new Map(coverage.printIndex.map((p) => [p[0], p]));
+const index = new Map(coverage.printIndex.map((p) => ["cn:" + p[0], p]));
 const slots = new Map(
   [...coverage.rows, ...coverage.noText, ...coverage.variants].map((s) => [s.id, s]),
 );
@@ -31,7 +32,7 @@ const cohort = cohortEvidence.map(({ gid: cohortKey, id, prints, parent, base })
   if (!def || (def.category !== "pokemon" && !def.asPokemon))
     throw Error("not a Pokémon or a fossil: " + gid);
   const selected = prints.map((print) => {
-    const p = file.prints.find((x) => x.printId === print);
+    const p = file.prints.find((x) => x.printId === "cn:" + print);
     if (!p) throw Error("missing print " + print);
     return p;
   });
@@ -153,11 +154,11 @@ test("the reviewed fossil predecessor keeps its separate trainer printing and pl
     prizes: 1,
   });
   expect(d.asPokemon?.abilities.map(({ id, name }) => [id, name])).toEqual([["T0405", "羽毛守护"]]);
-  expect(fossil.selected.map((p) => p.printId)).toEqual([22870]);
+  expect(fossil.selected.map((p) => p.printId)).toEqual(["cn:22870"]);
   expect(fossil.selected[0]?.slotText?.T0405).toBe(
     "只要这只宝可梦在备战区，就不会受到对手宝可梦的招式的伤害。",
   );
-  expect(playable.has(22870)).toBe(true);
+  expect(playable.has("cn:22870")).toBe(true);
   expect(binding.get(fossil.gid)).toBe(fossil.id);
 });
 
@@ -169,7 +170,7 @@ function projectedRow(p: Print, d: CardDefinition) {
   // No call to card-batch's template matcher or sameDefinition, and no SQLite
   // needed when this regression runs in CI.
   return [
-    face.printId,
+    toCnSourceRow(face.printId),
     evidenceOwner(face),
     face.name,
     face.setCode,
@@ -181,7 +182,7 @@ function projectedRow(p: Print, d: CardDefinition) {
     mon.weakness ? [mon.weakness.attribute, mon.weakness.factor] : null,
     mon.resistance ? [mon.resistance.attribute, mon.resistance.amount] : null,
     // Bronze omitted the future tag on 17366. M7.22b checks its live binding separately.
-    p.printId === 17366 ? [] : [...face.ruleTags].sort(),
+    p.printId === "cn:17366" ? [] : [...face.ruleTags].sort(),
     p.text ?? null,
     face.attacksSummary.map((a) => [a.name, a.cost, a.damage, a.text]),
     face.abilitiesSummary.map((a) => [a.name, a.text]),
@@ -190,7 +191,7 @@ function projectedRow(p: Print, d: CardDefinition) {
 test("all M7.12 independent projected print faces, numeric facts, texts and identities match the exact raw-source digest", () => {
   const selected = cohort
     .flatMap(({ def, selected }) => selected.map((p) => ({ p, def })))
-    .sort((a, b) => a.p.printId - b.p.printId);
+    .sort((a, b) => comparePrintId(a.p.printId, b.p.printId));
   expect(cohort.length).toBeGreaterThan(0);
   expect(selected).toHaveLength(printCount);
   expect(new Set(cohortEvidence.map(({ gid }) => gid)).size).toBe(cohort.length);

@@ -15,7 +15,7 @@ interface Totals {
   direct: number;
   witness: number;
   blocked: number;
-  blockers: { printId: number; reason: string }[];
+  blockers: { printId: string; reason: string }[];
 }
 interface Preview {
   ready: boolean;
@@ -54,7 +54,7 @@ test("full registry mounts all four historical eras and internal expanded format
     expect([d.direct, d.witness, d.blocked], d.id).toEqual(expected.get(d.id));
   }
   expect(out.results.find((r) => r.formatId === "era-csv3c")?.retained).toMatchObject({
-    printId: 16129,
+    printId: "cn:16129",
     selectedForBuild: true,
     physicalEligibility: { verdict: "unknown" },
     practiceWitness: { physicalVerdict: "unknown" },
@@ -112,7 +112,7 @@ test("cross-gameplay substitution fails before evaluation even with approved fac
     mode: "practice",
   };
   const link = p.practiceReprints[0]!;
-  const wrong = x.eligibility.facts.find((v) => v.printId === 9432)!;
+  const wrong = x.eligibility.facts.find((v) => v.printId === "cn:9432")!;
   link.witness = { key: wrong.facts.key, revision: wrong.facts.revision };
   expect(() => deriveMembership({ ...x, formats: [f] })).toThrow(/REPRINT_GAMEPLAY_MISMATCH/);
 });

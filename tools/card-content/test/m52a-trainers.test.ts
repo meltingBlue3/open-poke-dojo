@@ -18,16 +18,16 @@ import {
 import { act, hand, permutation } from "./match.js";
 import { profile, release, start } from "./m52a-fixture.js";
 
-const basic = 5186;
-const water = 12;
-const psychic = 14;
-const ball = 5227;
-const bucket = 5229;
-const scrapper = 5230;
-const kabu = 5232;
+const basic = "cn:5186";
+const water = "cn:12";
+const psychic = "cn:14";
+const ball = "cn:5227";
+const bucket = "cn:5229";
+const scrapper = "cn:5230";
+const kabu = "cn:5232";
 
-function topOpening(trainer: number, ...top: number[]) {
-  return [basic, trainer, ...Array<number>(12).fill(psychic), ...top];
+function topOpening(trainer: string, ...top: string[]) {
+  return [basic, trainer, ...Array<string>(12).fill(psychic), ...top];
 }
 
 test("Great Ball privately views only seven cards, reveals the chosen Pokemon and shuffles the rest", () => {
@@ -51,7 +51,7 @@ test("Great Ball privately views only seven cards, reveals the chosen Pokemon an
 });
 
 test("Great Ball can fail to find a Pokemon, then still shuffles", () => {
-  let s = start(topOpening(ball, ...Array<number>(7).fill(psychic), basic), {
+  let s = start(topOpening(ball, ...Array<string>(7).fill(psychic), basic), {
     tape: [permutation(46)],
   });
   s = play(s, ball);
@@ -74,7 +74,7 @@ test.each([0, 1, 2])("Capacious Bucket reveals exactly %i chosen basic Water Ene
     candidates.filter((c) => c.print === water).map((c) => c.searchRef),
   );
   reject(s, [candidates.find((c) => c.print === psychic)!.searchRef]);
-  s = resume(select(s, ...Array<number>(n).fill(water)));
+  s = resume(select(s, ...Array<string>(n).fill(water)));
   expect(prints(s, s.players.A.hand).filter((id) => id === water)).toHaveLength(n);
   expect(s.events.filter((e) => e.type === "deckShuffled")).toHaveLength(1);
 });
@@ -97,7 +97,7 @@ test.each([false, true])("Kabu shuffles hand and draws eight or four with bench=
 function toolStart() {
   // No tools are admitted in this batch. Bring one reviewed historical Tool into a
   // private cross-era test fixture without expanding production format membership.
-  const tool = 11943;
+  const tool = "cn:11943";
   const from = Object.values(release.profiles).find((p) => p.content.prints[tool])!.content;
   const face = from.prints[tool]!;
   const content = structuredClone(profile.content);
@@ -108,7 +108,7 @@ function toolStart() {
   return { s, tool };
 }
 
-function equip(s: MatchState, tool: number) {
+function equip(s: MatchState, tool: string) {
   return act(s, { kind: "tool", target: 0, card: hand(s, s.current, tool) });
 }
 
@@ -122,7 +122,7 @@ test.each([1, 2])("Tool Scrapper removes %i chosen Tools across both players' bo
   expect(prompt(s)).toMatchObject({ zone: "field", min: 1, max: 2 });
   expect(prompt(s).candidates?.map((c) => c.print)).toEqual([tool, tool]);
   reject(s, []);
-  s = resume(select(s, ...Array<number>(n).fill(tool)));
+  s = resume(select(s, ...Array<string>(n).fill(tool)));
   expect(active(s).attachments).toHaveLength(0);
   expect(active(s, "B").attachments).toHaveLength(2 - n);
   expect(prints(s, s.players.A.discard)).toContain(tool);

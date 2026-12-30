@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000935",
-      "printId": 22515,
+      "printId": "cn:22515",
       "setCode": "CSV10.5C",
       "collectorNumber": "060/086",
       "slotText": { "E1077": "对手选择对手自己的1张手牌，放于弃牌区。" }
     },
     {
       "gameplayId": "GC-000935",
-      "printId": 22596,
+      "printId": "cn:22596",
       "setCode": "CSV10.5C",
       "collectorNumber": "141/086",
       "slotText": {

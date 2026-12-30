@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001168",
-      "printId": 16211,
+      "printId": "cn:16211",
       "setCode": "CSV7C",
       "collectorNumber": "045/204",
       "slotText": { "E0035": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。" }
     },
     {
       "gameplayId": "GC-001168",
-      "printId": 17204,
+      "printId": "cn:17204",
       "setCode": "CBB4C",
       "collectorNumber": "20 01/07",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-001168",
-      "printId": 17205,
+      "printId": "cn:17205",
       "setCode": "CBB4C",
       "collectorNumber": "20 02/07",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-001168",
-      "printId": 17206,
+      "printId": "cn:17206",
       "setCode": "CBB4C",
       "collectorNumber": "20 03/07",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-001168",
-      "printId": 17207,
+      "printId": "cn:17207",
       "setCode": "CBB4C",
       "collectorNumber": "20 04/07",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-001168",
-      "printId": 17208,
+      "printId": "cn:17208",
       "setCode": "CBB4C",
       "collectorNumber": "20 05/07",
       "slotText": {
@@ -54,7 +54,7 @@
     },
     {
       "gameplayId": "GC-001168",
-      "printId": 17209,
+      "printId": "cn:17209",
       "setCode": "CBB4C",
       "collectorNumber": "20 06/07",
       "slotText": {
@@ -63,7 +63,7 @@
     },
     {
       "gameplayId": "GC-001168",
-      "printId": 17210,
+      "printId": "cn:17210",
       "setCode": "CBB4C",
       "collectorNumber": "20 07/07",
       "slotText": {
@@ -72,7 +72,7 @@
     },
     {
       "gameplayId": "GC-001168",
-      "printId": 17281,
+      "printId": "cn:17281",
       "setCode": "PROMOSVEVENT02",
       "collectorNumber": "175/SV-P",
       "slotText": {

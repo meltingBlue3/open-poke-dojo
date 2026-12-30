@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000973",
-      "printId": 12721,
+      "printId": "cn:12721",
       "setCode": "CSV2C",
       "collectorNumber": "063/128",
       "slotText": { "E1258": "令对手的战斗宝可梦陷入【混乱】状态。" }
     },
     {
       "gameplayId": "GC-000973",
-      "printId": 14028,
+      "printId": "cn:14028",
       "setCode": "CSVL1C",
       "collectorNumber": "101/049",
       "slotText": {

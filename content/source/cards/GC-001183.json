@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001183",
-      "printId": 16268,
+      "printId": "cn:16268",
       "setCode": "CSV7C",
       "collectorNumber": "102/204",
       "slotText": { "E0114": "回复这只宝可梦「10」HP。" }
     },
     {
       "gameplayId": "GC-001183",
-      "printId": 17218,
+      "printId": "cn:17218",
       "setCode": "CBB4C",
       "collectorNumber": "22 01/07",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-001183",
-      "printId": 17219,
+      "printId": "cn:17219",
       "setCode": "CBB4C",
       "collectorNumber": "22 02/07",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-001183",
-      "printId": 17220,
+      "printId": "cn:17220",
       "setCode": "CBB4C",
       "collectorNumber": "22 03/07",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-001183",
-      "printId": 17221,
+      "printId": "cn:17221",
       "setCode": "CBB4C",
       "collectorNumber": "22 04/07",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-001183",
-      "printId": 17222,
+      "printId": "cn:17222",
       "setCode": "CBB4C",
       "collectorNumber": "22 05/07",
       "slotText": {
@@ -54,7 +54,7 @@
     },
     {
       "gameplayId": "GC-001183",
-      "printId": 17223,
+      "printId": "cn:17223",
       "setCode": "CBB4C",
       "collectorNumber": "22 06/07",
       "slotText": {
@@ -63,7 +63,7 @@
     },
     {
       "gameplayId": "GC-001183",
-      "printId": 17224,
+      "printId": "cn:17224",
       "setCode": "CBB4C",
       "collectorNumber": "22 07/07",
       "slotText": {

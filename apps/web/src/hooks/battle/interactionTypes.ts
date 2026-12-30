@@ -20,7 +20,7 @@ export interface UseBattleInteractionParams {
   aim?: boolean | undefined;
   onChangeAim?: ((value: boolean) => void) | undefined;
   onInspectFieldEntity?:
-    | ((owner: "self" | "opp", slot: number, focusPrintId?: number, isToolPeek?: boolean) => void)
+    | ((owner: "self" | "opp", slot: number, focusPrintId?: string, isToolPeek?: boolean) => void)
     | undefined;
   dispatchBattleAction: (seat: SeatId, action: Action) => Promise<boolean>;
   dispatchBattleDecision: (seat: SeatId, decision: Decision) => Promise<boolean>;

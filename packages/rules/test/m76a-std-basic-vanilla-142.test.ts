@@ -1,3 +1,4 @@
+import { comparePrintId, toCnSourceRow } from "../../cards/src/print-id.js";
 import { createHash } from "node:crypto";
 import { expect, test } from "vitest";
 import { Energy, type CardDefinition, type EnergyAttributeCode } from "@open-poke-dojo/engine";
@@ -87,9 +88,9 @@ test("all 142 primary prints match the independent SQLite field projection", () 
     expect(cohort.filter((x) => x.card.retreat === retreat)).toHaveLength(count);
   }
   const rows = primaryPrints
-    .sort((a, b) => a.print.printId - b.print.printId)
+    .sort((a, b) => comparePrintId(a.print.printId, b.print.printId))
     .map(({ print: p, card: d }) => [
-      p.printId,
+      toCnSourceRow(p.printId),
       evidenceOwner(p),
       d.name,
       p.setCode,
@@ -103,7 +104,7 @@ test("all 142 primary prints match the independent SQLite field projection", () 
       d.attacks.map((a) => [
         a.name,
         a.cost,
-        p.printId === 11206 && a.id === "D0070" ? 20 : a.damage,
+        p.printId === "cn:11206" && a.id === "D0070" ? 20 : a.damage,
       ]),
     ]);
   expect(createHash("sha256").update(JSON.stringify(rows)).digest("hex")).toBe(

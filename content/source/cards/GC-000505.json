@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000505",
-      "printId": 11486,
+      "printId": "cn:11486",
       "setCode": "151C",
       "collectorNumber": "123/151",
       "slotText": { "E2796": "选择自己弃牌区中的1张「基本【草】能量」，附着于备战宝可梦身上。" }

@@ -19,8 +19,8 @@ test("frozen evidence sorts numeric IDs and checks mirrors independently", () =>
       db.close();
     }
     const spec = {
-      unique: [10, 2],
-      mirrors: [20],
+      unique: ["cn:10", "cn:2"],
+      mirrors: ["cn:20"],
       sha: "ccacac67e278d77d05dc55662ce8098d7b16b7ec9d6c9a5e3740f9ebd29b2f48",
       allSha: "199b8947f5976d1826fe08a2928af5a19715fe4f79dfb1c739fe7dd4a043be01",
     };

@@ -25,24 +25,24 @@ import {
 import { act, hand } from "./match.js";
 import { start } from "./m51a-fixture.js";
 
-const psychic = 12655,
-  lightning = 12654,
-  darkness = 12657,
-  fighting = 12656;
-const fennekin = 13081,
-  braixen = 13082,
-  delphox = 13083,
-  pachirisu = 13090;
-const dreepy = 13097,
-  drakloak = 13098,
-  dragapult = 13099,
-  machamp = 13100,
-  vmax = 13101;
-const absol = 13109,
-  morpeko = 13110,
-  fusion = 13093,
-  meow = 13094,
-  tablet = 13121;
+const psychic = "cn:12655",
+  lightning = "cn:12654",
+  darkness = "cn:12657",
+  fighting = "cn:12656";
+const fennekin = "cn:13081",
+  braixen = "cn:13082",
+  delphox = "cn:13083",
+  pachirisu = "cn:13090";
+const dreepy = "cn:13097",
+  drakloak = "cn:13098",
+  dragapult = "cn:13099",
+  machamp = "cn:13100",
+  vmax = "cn:13101";
+const absol = "cn:13109",
+  morpeko = "cn:13110",
+  fusion = "cn:13093",
+  meow = "cn:13094",
+  tablet = "cn:13121";
 function base(s: MatchState, slot: string) {
   const host = active(s),
     move = pokemon(s, host).attacks.find((a) => a.id === slot)!;
@@ -83,9 +83,9 @@ test("Delphox Energy Crush counts real opposing Active and Bench units, excludin
 });
 
 test("Pachirisu counts only allied Lightning Benched Pokemon and has paralysis-only immunity", () => {
-  let s = start([pachirisu, 13088, 13091, meow, lightning, psychic], {
+  let s = start([pachirisu, "cn:13088", "cn:13091", meow, lightning, psychic], {
     benchA: [1, 2, 3],
-    B: [machamp, 13090],
+    B: [machamp, "cn:13090"],
     benchB: [1],
   });
   const host = active(s);
@@ -183,7 +183,7 @@ function morpekoOpening() {
       dreepy,
       darkness,
       tablet,
-      ...Array<number>(6).fill(psychic),
+      ...Array<string>(6).fill(psychic),
       meow,
       tablet,
     ],

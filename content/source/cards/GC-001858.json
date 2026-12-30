@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001858",
-      "printId": 8002,
+      "printId": "cn:8002",
       "setCode": "CS4bC",
       "collectorNumber": "118/132",
       "text": "本回合己方「汇流」宝可梦对对方战斗宝可梦造成的招式伤害增加30。"
     },
     {
       "gameplayId": "GC-001858",
-      "printId": 13121,
+      "printId": "cn:13121",
       "setCode": "CSVE1C2",
       "collectorNumber": "119/177",
       "text": "在这个回合，自己的「汇流」宝可梦所使用的招式，给对手战斗宝可梦造成的伤害「+30」。"

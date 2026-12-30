@@ -46,7 +46,7 @@ export function open(cfg: MatchConfig, bench: Partial<Record<SeatId, number[]>> 
   }
   return s;
 }
-export function hand(s: MatchState, seat: SeatId, id: number) {
+export function hand(s: MatchState, seat: SeatId, id: string) {
   const index = s.players[seat].hand.findIndex((c) => s.instances[c]?.printId === id);
   return handRefs(s, seat)[index]!;
 }

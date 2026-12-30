@@ -49,14 +49,17 @@ function fixture(n: EffectNode) {
     version: "m51b1-probe",
     definitions,
     prints: Object.fromEntries(
-      ids.map((id, i) => [i + 1, { printId: i + 1, gameplayId: id as GameplayCardId }]),
+      ids.map((id, i) => [
+        "cn:" + (i + 1),
+        { printId: "cn:" + (i + 1), gameplayId: id as GameplayCardId },
+      ]),
     ),
   };
   const config: MatchConfig = {
     matchId: "m51b1-unit",
     rules: { version: "probe", deckSize: 60, benchSize: 5, prizeCount: 6, copyLimit: 4 },
     content,
-    decks: { A: [1, 1, 2, 3, 4, 5], B: [1] },
+    decks: { A: ["cn:1", "cn:1", "cn:2", "cn:3", "cn:4", "cn:5"], B: ["cn:1"] },
     random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
   };
   const s = initial(config),
@@ -117,7 +120,7 @@ test("G04 optional discard lists current effective providers; one two-unit attac
     max: 2,
     allowZero: true,
   });
-  expect(p.candidates?.map((c) => c.print)).toEqual([2, 3]);
+  expect(p.candidates?.map((c) => c.print)).toEqual(["cn:2", "cn:3"]);
   const cards = [String(p.options[1])];
   expect(validEffectChoice(p, { kind: "select_cards", cards: [cards[0]!, cards[0]!] })).toBe(false);
   expect(run({ kind: "select_cards", cards })).toMatchObject({
@@ -138,7 +141,7 @@ test("G04 suppression changes a formerly Lightning special attachment to Colorle
   });
   s.stadium = { card: stadium, owner: "A", enteredAtCommit: 0 };
   const p = effectPrompt(s)!;
-  expect(p.candidates?.map((c) => c.print)).toEqual([2]);
+  expect(p.candidates?.map((c) => c.print)).toEqual(["cn:2"]);
   expect(run({ kind: "select_cards", cards: [String(p.options[0])] }).actualCount).toBe(1);
   expect(source.attachments.map((x) => x.card)).toEqual([a(3), a(4)]);
 });

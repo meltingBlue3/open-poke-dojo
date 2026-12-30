@@ -1,3 +1,4 @@
+import { isCardPrintId } from "../packages/cards/dist/print-id.js";
 import { existsSync } from "node:fs";
 import { resolve, dirname, relative } from "node:path";
 import {
@@ -39,11 +40,8 @@ function ids(v) {
   const m = v.ids ? csv(v.ids) : read(v.manifest);
   const items = Array.isArray(m) ? m : m.items;
   if (!Array.isArray(items) || !items.length) throw Error("Empty or invalid manifest");
-  const result = items.map((x) => Number(x?.printId ?? x));
-  if (
-    result.some((x) => !Number.isSafeInteger(x) || x < 1) ||
-    new Set(result).size !== result.length
-  )
+  const result = items.map((x) => x?.printId ?? x);
+  if (result.some((x) => !isCardPrintId(x)) || new Set(result).size !== result.length)
     throw Error("Invalid or duplicate print IDs");
   return result;
 }
@@ -156,7 +154,7 @@ function draftAttacks(r, slots, def, slotText, todo) {
         pinned.cost === a.abilityCost &&
         pinned.dmg === a.abilityDamage &&
         slotTextKey(pinned.t ?? pinned.sentinel) === slotTextKey(a.abilityText),
-      id = aligned ? pinned.id : "atk." + r.id + "." + i;
+      id = aligned ? pinned.id : "atk." + r.id.replace(":", ".") + "." + i;
     if (!t) todo.push("attack[" + i + "]: " + a.abilityName);
     def.attacks.push({
       id,
@@ -209,7 +207,7 @@ function skeleton(path, entries) {
     JSON.stringify(imp) +
     ";\n\n";
   const type = ts
-    ? ": Array<{ printId: number; name: string; scenario: CardScenarioSpec | null }>"
+    ? ": Array<{ printId: string; name: string; scenario: CardScenarioSpec | null }>"
     : "";
   const rows = entries.map((x) => ({
     printId: x.printId,
@@ -249,7 +247,12 @@ function assignGameplay(sourceCards, byId) {
     if (r.provisional) return r.gid;
     const sig = identityKey(r);
     const base = occupied.get(r.gid) ?? [baseline.get(r.gid)];
-    const gid = r.legacyId ?? owners.get(sig) ?? (base.includes(sig) ? r.gid : r.gid + "." + r.id);
+    const gid =
+      r.legacyId ??
+      owners.get(sig) ??
+      (base.includes(sig)
+        ? r.gid
+        : r.gid + "." + (r.id.startsWith("cn:") ? r.id.slice(3) : r.id.replace(":", ".")));
     if (!/^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*$/u.test(gid) || gid.startsWith("PROV-"))
       throw Error("Unsafe gameplay identity: " + id);
     owners.set(sig, gid);
@@ -309,7 +312,7 @@ export async function scaffold(v) {
 cli(import.meta.url, () =>
   scaffold(
     options(
-      ["source", "db", "silver", "ids", "manifest", "out", "with-test"],
+      ["source", "db", "silver", "locale", "ids", "manifest", "out", "with-test"],
       ["dry-run", "write"],
     ),
   ),

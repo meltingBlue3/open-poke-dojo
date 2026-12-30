@@ -141,7 +141,10 @@ test("A–D practice imports Blacephalon and ADPZ, resumes Stellar Wish and reve
   await expect(fieldCard(0, "基拉祈")).toBeVisible();
   await selectHand("逃脱滑板");
   await target(0);
-  await expect(page.getByTestId("tool-peek-self-0")).toHaveAttribute("data-card-print-id", "229");
+  await expect(page.getByTestId("tool-peek-self-0")).toHaveAttribute(
+    "data-card-print-id",
+    "cn:229",
+  );
   await fieldCard(0, "基拉祈").click();
   const actionRows = page.getByTestId("field-action-popover").locator(".popover-act-btn");
   await expect(actionRows.first()).toContainText("许愿星");

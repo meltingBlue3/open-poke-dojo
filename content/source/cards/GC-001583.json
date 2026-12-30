@@ -2,21 +2,21 @@
   "prints": [
     {
       "gameplayId": "GC-001583",
-      "printId": 17570,
+      "printId": "cn:17570",
       "setCode": "CSV8C",
       "collectorNumber": "193/207",
       "text": "这张卡牌，只有在自己的手牌只剩这1张时才可使用。\n\n选择自己牌库中任意卡牌最多2张，加入手牌。并重洗牌库。|在自己的回合只可以使用1张支援者卡。"
     },
     {
       "gameplayId": "GC-001583",
-      "printId": 17611,
+      "printId": "cn:17611",
       "setCode": "CSV8C",
       "collectorNumber": "234/207",
       "text": "这张卡牌，只有在自己的手牌只剩这1张时才可使用。\n\n选择自己牌库中任意卡牌最多2张，加入手牌。并重洗牌库。|在自己的回合只可以使用1张支援者卡。"
     },
     {
       "gameplayId": "GC-001583",
-      "printId": 17629,
+      "printId": "cn:17629",
       "setCode": "CSV8C",
       "collectorNumber": "252/207",
       "text": "这张卡牌，只有在自己的手牌只剩这1张时才可使用。\n\n选择自己牌库中任意卡牌最多2张，加入手牌。并重洗牌库。|在自己的回合只可以使用1张支援者卡。"

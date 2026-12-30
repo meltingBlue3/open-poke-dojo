@@ -4,7 +4,7 @@ import { readConfirmedSource } from "@open-poke-dojo/card-import";
 import { inventoryPrint, selectPrintIds, summarizeSource } from "./inventory.js";
 
 const usage =
-  "card-inventory summary|prints --store STORE --confirmed-batch ID --manifest-sha256 DIGEST (prints requires --ids 1,2 or --all)";
+  "card-inventory summary|prints --store STORE --confirmed-batch ID --manifest-sha256 DIGEST (prints requires --ids cn:1,cn:2 or --all)";
 async function emit(row: unknown) {
   if (!process.stdout.write(JSON.stringify(row) + "\n")) await once(process.stdout, "drain");
 }
@@ -27,10 +27,7 @@ async function main([command, ...args]: string[]) {
   if (!store?.trim() || !batch || !digest) throw Error(usage);
   if (command === "summary" ? ids !== undefined || all : (ids !== undefined) === Boolean(all))
     throw Error(usage);
-  const requested =
-    ids === undefined
-      ? "all"
-      : ids.split(",").map((id) => (/^[1-9]\d*$/u.test(id) ? Number(id) : NaN));
+  const requested = ids === undefined ? "all" : ids.split(",");
   const source = readConfirmedSource(store, batch, digest);
   const selected = command === "summary" ? [] : selectPrintIds(source, requested);
   await emit(summarizeSource(source));

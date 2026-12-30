@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { normalizePackageV2ToV3, buildPackage } from "@open-poke-dojo/cards";
+import { normalizeHistoricalPackage, buildPackage } from "@open-poke-dojo/cards";
 import { createDatabase, decks, eq, matches } from "@open-poke-dojo/database";
 import { createDojoServer } from "../src/app.js";
 import { packageProvider, verificationProvider } from "../src/content.js";
@@ -132,7 +132,7 @@ test("multi-format package exposes formatMeta, enforces era legality and isolate
   const raw = JSON.parse(
     readFileSync(new URL("../../../content/packages/sample-1.json", import.meta.url), "utf8"),
   );
-  Object.assign(raw, normalizePackageV2ToV3(raw));
+  Object.assign(raw, normalizeHistoricalPackage(raw));
   delete raw.schemaVersion;
   delete raw.sha256;
   const standard = raw.formats[0];
@@ -169,8 +169,13 @@ test("multi-format package exposes formatMeta, enforces era legality and isolate
   era.effectiveDefinitions.find(
     (d: { gameplayId: string }) => d.gameplayId === "eevee",
   ).definitionId = older.definition.definitionId;
-  raw.prints.push({ printId: 901, gameplayId: "eevee", setCode: "OLD", collectorNumber: "091" });
-  era.playablePrintIds.push(901);
+  raw.prints.push({
+    printId: "cn:901",
+    gameplayId: "eevee",
+    setCode: "OLD",
+    collectorNumber: "091",
+  });
+  era.playablePrintIds.push("cn:901");
   raw.presets = [
     {
       id: "std-plain",
@@ -178,8 +183,8 @@ test("multi-format package exposes formatMeta, enforces era legality and isolate
       accentHex: "#529e53",
       format: "standard",
       cards: [
-        { printId: 209, count: 1 },
-        { printId: 1, count: 59 },
+        { printId: "cn:209", count: 1 },
+        { printId: "cn:1", count: 59 },
       ],
     },
     {
@@ -188,8 +193,8 @@ test("multi-format package exposes formatMeta, enforces era legality and isolate
       accentHex: "#7952a5",
       format: "era-csv3c",
       cards: [
-        { printId: 901, count: 1 },
-        { printId: 1, count: 59 },
+        { printId: "cn:901", count: 1 },
+        { printId: "cn:1", count: 59 },
       ],
     },
   ];
@@ -203,7 +208,7 @@ test("multi-format package exposes formatMeta, enforces era legality and isolate
     const catalog = await pub("catalog");
     expect(catalog.formats).toEqual(["standard", "era-csv3c"]);
     expect(catalog.formatMeta["era-internal-litmus"]).toBeUndefined();
-    await pub("catalog/formats/era-internal-litmus/lookup?ids=209", undefined, "GET", 404);
+    await pub("catalog/formats/era-internal-litmus/lookup?ids=cn:209", undefined, "GET", 404);
     expect(catalog.formatMeta["era-csv3c"]).toMatchObject({
       name: "无畏太晶 (CSV3C)",
       eraId: "CSV3C",
@@ -211,24 +216,24 @@ test("multi-format package exposes formatMeta, enforces era legality and isolate
 
     expect(catalog).not.toHaveProperty("cards");
     expect(catalog).not.toHaveProperty("profiles");
-    const current = await pub("catalog/formats/standard/lookup?ids=209,901"),
-      historical = await pub("catalog/formats/era-csv3c/lookup?ids=209,901");
-    expect(current.cards[209]).toMatchObject({
+    const current = await pub("catalog/formats/standard/lookup?ids=cn:209,cn:901"),
+      historical = await pub("catalog/formats/era-csv3c/lookup?ids=cn:209,cn:901");
+    expect(current.cards["cn:209"]).toMatchObject({
       hp: 60,
       attacksSummary: [{ damage: 20, text: "当前版本招式说明" }],
     });
-    expect(current.cards).not.toHaveProperty("901");
-    expect(historical.cards[209]).toMatchObject({
+    expect(current.cards).not.toHaveProperty("cn:901");
+    expect(historical.cards["cn:209"]).toMatchObject({
       hp: 50,
       attacksSummary: [{ damage: 10, text: "历史版本招式说明" }],
     });
-    expect(historical.cards[901]).toMatchObject({
-      gameplayId: historical.cards[209].gameplayId,
+    expect(historical.cards["cn:901"]).toMatchObject({
+      gameplayId: historical.cards["cn:209"].gameplayId,
       setCode: "OLD",
       collectorNumber: "091",
     });
     expect(JSON.stringify(historical)).not.toMatch(/definitionId|unresolvedCombinations|"effect"/);
-    await pub("catalog/formats/era-unknown/lookup?ids=209", undefined, "GET", 404);
+    await pub("catalog/formats/era-unknown/lookup?ids=cn:209", undefined, "GET", 404);
     const g1 = await pub("auth/guest", {}, "POST", 201);
     const g2 = await pub("auth/guest", {}, "POST", 201);
     const g3 = await pub("auth/guest", {}, "POST", 201);
@@ -242,7 +247,7 @@ test("multi-format package exposes formatMeta, enforces era legality and isolate
 
     expect(
       (await u2("decks/import", { code: "1 伊布 OLD 091", format: "era-csv3c" })).cards,
-    ).toEqual([{ printId: 901, count: 1 }]);
+    ).toEqual([{ printId: "cn:901", count: 1 }]);
     await u2("decks/import", { code: "1 伊布 OLD 091", format: "standard" }, "POST", 400);
     await u2(
       "decks",
@@ -258,7 +263,7 @@ test("multi-format package exposes formatMeta, enforces era legality and isolate
       200,
     );
     expect(check.legal).toBe(false);
-    expect(check.formatViolations).toEqual([901]);
+    expect(check.formatViolations).toEqual(["cn:901"]);
 
     // The same physical list is legal in both formats, but a saved deck is scoped
     // to the profile its owner selected. Switching the match format is not a
@@ -295,12 +300,12 @@ test("multi-format package exposes formatMeta, enforces era legality and isolate
     expect(mirror.envelope.format).toBe("era-csv3c");
     const row = (await server.coordinator.repo.getMatchRecord(mirror.matchId))!;
     expect(row.openingSnapshot.config.content.definitions.eevee?.definitionId).toBe("D0033.old");
-    expect(row.openingSnapshot.faces[209]).toEqual(historical.cards[209]);
-    expect(row.openingSnapshot.faces).not.toHaveProperty("901");
+    expect(row.openingSnapshot.faces["cn:209"]).toEqual(historical.cards["cn:209"]);
+    expect(row.openingSnapshot.faces).not.toHaveProperty("cn:901");
     const setup = play(server, g2.token, mirror.matchId);
     await setup.act(mirror.envelope.observerRole.seat, { kind: "order", choice: "first" });
     const ownView = await u2(setup.path + "/view?as=A");
-    expect(ownView.faces[209]).toEqual(historical.cards[209]);
+    expect(ownView.faces["cn:209"]).toEqual(historical.cards["cn:209"]);
     await u2("matches/" + mirror.matchId + "/concede?as=A", {});
 
     // Queue isolates standard and era-csv3c pools

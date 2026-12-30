@@ -8,11 +8,11 @@ import { format, packageM41 as release, profile } from "./m41-fixture.js";
 // Independent expectations transcribed from the five read-only WishLab source rows.
 // No SQLite path or external source is required by the normal CI suite.
 const prints = [
-  [14338, "GC-000041", "波波", "CSV4C", "099/129", 60, 1, 4, 30],
-  [14339, "GC-000043", "比比鸟", "CSV4C", "100/129", 90, 1, 4, 30],
-  [14340, "GC-001457", "大比鸟ex", "CSV4C", "101/129", 280, 0, 4, 30],
-  [9890, "GC-001874", "阿尔宙斯V", "CS5aC", "106/127", 220, 2, 6, 0],
-  [9891, "GC-001338", "阿尔宙斯VSTAR", "CS5aC", "107/127", 280, 2, 6, 0],
+  ["cn:14338", "GC-000041", "波波", "CSV4C", "099/129", 60, 1, 4, 30],
+  ["cn:14339", "GC-000043", "比比鸟", "CSV4C", "100/129", 90, 1, 4, 30],
+  ["cn:14340", "GC-001457", "大比鸟ex", "CSV4C", "101/129", 280, 0, 4, 30],
+  ["cn:9890", "GC-001874", "阿尔宙斯V", "CS5aC", "106/127", 220, 2, 6, 0],
+  ["cn:9891", "GC-001338", "阿尔宙斯VSTAR", "CS5aC", "107/127", 280, 2, 6, 0],
 ] as const;
 
 function mon(gameplay: string): Extract<CardDefinition, { category: "pokemon" }> {
@@ -22,7 +22,7 @@ function mon(gameplay: string): Extract<CardDefinition, { category: "pokemon" }>
 }
 
 test.each(prints)(
-  "M4.2: exact print %i retains its reviewed profile memberships",
+  "M4.2: exact print %s retains its reviewed profile memberships",
   (id, gameplay, name, setCode, collectorNumber, hp, retreat, weak, resist) => {
     expect(profile.catalog[id]).toMatchObject({ name, setCode, collectorNumber });
     expect(mon(gameplay)).toMatchObject({
@@ -37,7 +37,9 @@ test.each(prints)(
       .filter(([, other]) => other.content.prints[id])
       .map(([key]) => key)
       .sort();
-    expect(memberships).toEqual(id >= 14338 ? [format, "standard"] : [format]);
+    expect(memberships).toEqual(
+      ["cn:14338", "cn:14339", "cn:14340"].includes(id) ? [format, "standard"] : [format],
+    );
   },
 );
 

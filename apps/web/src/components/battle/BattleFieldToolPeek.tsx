@@ -8,7 +8,7 @@ export interface BattleFieldToolPeekProps {
   toolsSuppressed: boolean;
   onZoomCard?: ((card: CardPresentation) => void) | undefined;
   onInspectEntity?:
-    | ((owner: "self" | "opp", slot: number, focusPrintId?: number, isToolPeek?: boolean) => void)
+    | ((owner: "self" | "opp", slot: number, focusPrintId?: string, isToolPeek?: boolean) => void)
     | undefined;
 }
 

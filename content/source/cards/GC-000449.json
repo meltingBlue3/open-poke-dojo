@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000449",
-      "printId": 16309,
+      "printId": "cn:16309",
       "setCode": "CSV7C",
       "collectorNumber": "143/204",
       "slotText": { "E0446": "追加造成自己弃牌区中「古代」卡牌张数×10伤害。" }
     },
     {
       "gameplayId": "GC-000449",
-      "printId": 19451,
+      "printId": "cn:19451",
       "setCode": "CSV9.5C",
       "collectorNumber": "114/208",
       "slotText": { "E0446": "追加造成自己弃牌区中「古代」卡牌张数×10伤害。" }

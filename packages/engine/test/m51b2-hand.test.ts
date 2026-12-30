@@ -131,11 +131,14 @@ const config: MatchConfig = {
   content: {
     version: "test",
     prints: Object.fromEntries(
-      defs.map((d, i) => [i + 1, { printId: i + 1, gameplayId: d.gameplayId }]),
+      defs.map((d, i) => ["cn:" + (i + 1), { printId: "cn:" + (i + 1), gameplayId: d.gameplayId }]),
     ),
     definitions: Object.fromEntries(defs.map((d) => [d.gameplayId, d])),
   },
-  decks: { A: [1, 7, 8, 5], B: [1, 2, 3, 4, 5, 6, 9, 10, 11, 12] },
+  decks: {
+    A: ["cn:1", "cn:7", "cn:8", "cn:5"],
+    B: ["cn:1", "cn:2", "cn:3", "cn:4", "cn:5", "cn:6", "cn:9", "cn:10", "cn:11", "cn:12"],
+  },
   random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
 };
 function fixture() {
@@ -153,7 +156,7 @@ function fixture() {
   s.next = { type: "action", seat: "A" };
   return { s, tx };
 }
-function hasTrainer(s: ReturnType<typeof fixture>["s"], print: number) {
+function hasTrainer(s: ReturnType<typeof fixture>["s"], print: string) {
   const p = s.players.A;
   const i = p.hand.findIndex((c) => s.instances[c]!.printId === print);
   return legalActions(s, "A").some(
@@ -166,12 +169,22 @@ test("G18 filters printed subtype and special energy despite historical Tool-as-
   expect(matchesCardPredicate(trainer, predicate)).toBe(false);
   expect(matchesCardPredicate(energy, predicate)).toBe(false);
   expect(matchesCardPredicate(special, predicate)).toBe(true);
-  expect(hasTrainer(s, 8)).toBe(true);
+  expect(hasTrainer(s, "cn:8")).toBe(true);
   flowOps.pushFrame(tx, [inspection], [], "M");
   const p = effectPrompt(s)!;
-  expect(p.candidates?.map((c) => c.print)).toEqual([2, 3, 4, 5, 6, 9, 10, 11, 12]);
+  expect(p.candidates?.map((c) => c.print)).toEqual([
+    "cn:2",
+    "cn:3",
+    "cn:4",
+    "cn:5",
+    "cn:6",
+    "cn:9",
+    "cn:10",
+    "cn:11",
+    "cn:12",
+  ]);
   expect(p.options).toEqual(
-    p.candidates?.filter((c) => [3, 4, 6].includes(c.print)).map((c) => c.searchRef),
+    p.candidates?.filter((c) => ["cn:3", "cn:4", "cn:6"].includes(c.print)).map((c) => c.searchRef),
   );
   expect(validEffectChoice(p, { kind: "select_cards", cards: [] })).toBe(true);
   expect(validEffectChoice(p, { kind: "select_cards", cards: p.options.map(String) })).toBe(false);
@@ -180,7 +193,7 @@ test("G18 filters printed subtype and special energy despite historical Tool-as-
   );
   s.stack.pop();
   s.players.B.deck = s.players.B.hand.splice(0);
-  expect(hasTrainer(s, 8)).toBe(false);
+  expect(hasTrainer(s, "cn:8")).toBe(false);
   flowOps.pushFrame(tx, [inspection], [], "M");
   expect(effectPrompt(s)).toBeNull();
 });
@@ -188,11 +201,11 @@ test("G20 counts only remaining hand, can discard when deck empty, and excludes 
   const { s, tx } = fixture();
   const source = instanceId("A", 1);
   s.players.A.hand = [source];
-  expect(hasTrainer(s, 7)).toBe(false);
+  expect(hasTrainer(s, "cn:7")).toBe(false);
   expect(entryChoiceAllowed(s, "A", choice, source)).toBe(false);
   s.players.A.hand.push(instanceId("A", 3));
   expect(s.players.A.deck).toHaveLength(0);
-  expect(hasTrainer(s, 7)).toBe(true);
+  expect(hasTrainer(s, "cn:7")).toBe(true);
   s.players.A.hand.shift();
   flowOps.pushFrame(tx, [choice], [source], "M");
   expect(effectPrompt(s)?.options).toEqual([0]);
@@ -201,20 +214,20 @@ test("G20 counts only remaining hand, can discard when deck empty, and excludes 
   s.players.A.hand = [source];
   const rival = s.players[other("A")];
   const card = rival.hand.splice(
-    rival.hand.findIndex((c) => s.instances[c]?.printId === 9),
+    rival.hand.findIndex((c) => s.instances[c]?.printId === "cn:9"),
     1,
   )[0]!;
   boardOps.placeOnBench(tx, "B", card);
   rival.active = rival.bench.shift()!;
-  expect(hasTrainer(s, 7)).toBe(false);
-  for (const print of [10, 11, 12]) {
+  expect(hasTrainer(s, "cn:7")).toBe(false);
+  for (const print of ["cn:10", "cn:11", "cn:12"]) {
     const next = rival.hand.splice(
       rival.hand.findIndex((c) => s.instances[c]?.printId === print),
       1,
     )[0]!;
     boardOps.placeOnBench(tx, "B", next);
   }
-  expect(hasTrainer(s, 7)).toBe(true);
+  expect(hasTrainer(s, "cn:7")).toBe(true);
   s.players.A.hand = [];
   flowOps.pushFrame(tx, [choice], [source], "M");
   expect(effectPrompt(s)?.options).toEqual([1]);

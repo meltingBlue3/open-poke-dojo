@@ -27,10 +27,10 @@ export function BattleBenchRow({
   toolsSuppressed: boolean;
   getSlotProps: (slot: number) => Record<string, unknown>;
   damageFloats: Record<string, DamageFloatBadge>;
-  onClickSlot: (slot: number, printId: number) => void;
+  onClickSlot: (slot: number, printId: string) => void;
   onZoomCard: (card: CardPresentation) => void;
   onInspectEntity?:
-    | ((owner: "self" | "opp", slot: number, focusPrintId?: number, isToolPeek?: boolean) => void)
+    | ((owner: "self" | "opp", slot: number, focusPrintId?: string, isToolPeek?: boolean) => void)
     | undefined;
   onHoverSlot?: ((slot: number, hovering: boolean) => void) | undefined;
 }) {

@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000707",
-      "printId": 11899,
+      "printId": "cn:11899",
       "setCode": "CSV1C",
       "collectorNumber": "072/127",
       "slotText": { "E1505": "这个招式的伤害不计算抗性。" }

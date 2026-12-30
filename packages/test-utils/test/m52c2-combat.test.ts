@@ -20,12 +20,12 @@ import {
 function discardReady(empty: boolean) {
   const c = neutralDefender(
     formal(
-      [5217, 5218, 1, 1, 1, 30016],
-      [31030],
+      ["cn:5217", "cn:5218", "cn:1", "cn:1", "cn:1", "cn:30016"],
+      ["cn:31030"],
       [{ kind: "behavior", id: "mill.deck", params: { side: "self", count: 60 } }],
     ),
   );
-  let s = player(c, 5218, [1, 1, 1]);
+  let s = player(c, "cn:5218", ["cn:1", "cn:1", "cn:1"]);
   if (empty) s = clearDeck(s);
   return s;
 }
@@ -57,10 +57,12 @@ test("GC-001102 empty deck resolves for zero without an empty decision", () => {
 test.each([false, true])(
   "GC-000559 inspects hand, condition tracks energy=%s and inspection stays private",
   (energy) => {
-    const foe = energy ? [31030] : [31030, 209, 9100, 30016, 881, 31004, 31031];
-    const c = neutralDefender(formal([5198, 5199, 4, 1, 1], foe));
-    if (!energy) c.decks.B.splice(13, 3, 209, 881, 31004);
-    const ready = player(c, 5199, [4, 1, 1]);
+    const foe = energy
+      ? ["cn:31030"]
+      : ["cn:31030", "cn:209", "cn:9100", "cn:30016", "cn:881", "cn:31004", "cn:31031"];
+    const c = neutralDefender(formal(["cn:5198", "cn:5199", "cn:4", "cn:1", "cn:1"], foe));
+    if (!energy) c.decks.B.splice(13, 3, "cn:209", "cn:881", "cn:31004");
+    const ready = player(c, "cn:5199", ["cn:4", "cn:1", "cn:1"]);
     const done = checked(attack(ready, "E4438"));
     expect(active(done, "B").damageCounters).toBe(9);
     expect(active(done, "B").conditions.exclusive?.kind === "paralysis").toBe(energy);
@@ -68,11 +70,13 @@ test.each([false, true])(
   },
 );
 function shuffleReady(bench: boolean, protectedBench: boolean) {
-  const c = neutralDefender(formal([5215, 5216, 209, 1, 1, 1], [31030, 9100]));
-  const victim = lookup(c.content, 9100);
+  const c = neutralDefender(
+    formal(["cn:5215", "cn:5216", "cn:209", "cn:1", "cn:1", "cn:1"], ["cn:31030", "cn:9100"]),
+  );
+  const victim = lookup(c.content, "cn:9100");
   if (victim.category !== "pokemon") throw Error("fixture");
   if (protectedBench) victim.protections = { preventAttackEffects: true };
-  return player(c, 5216, [1, 1, 1], [2], bench ? [1] : []);
+  return player(c, "cn:5216", ["cn:1", "cn:1", "cn:1"], [2], bench ? [1] : []);
 }
 test("GC-000553 without rival Bench fails and does not shuffle itself", () => {
   const ready = shuffleReady(false, false);
@@ -105,19 +109,19 @@ test.each([false, true])(
     if (s.next.type === "decision" && currentPrompt(s).kind === "promote") {
       s = checked(answer(s, { kind: "promote", bench: 0 }));
     }
-    expect(printIds(s, [top(active(s))])).toEqual([209]);
+    expect(printIds(s, [top(active(s))])).toEqual(["cn:209"]);
   },
 );
 
 test("GC-001102 caps available choices at the last two deck cards", () => {
   const c = neutralDefender(
     formal(
-      [5217, 5218, 1, 1, 1, 30016],
-      [31030],
+      ["cn:5217", "cn:5218", "cn:1", "cn:1", "cn:1", "cn:30016"],
+      ["cn:31030"],
       [{ kind: "behavior", id: "mill.deck", params: { side: "self", count: 42 } }],
     ),
   );
-  const ready = clearDeck(player(c, 5218, [1, 1, 1]));
+  const ready = clearDeck(player(c, "cn:5218", ["cn:1", "cn:1", "cn:1"]));
   expect(ready.players.A.deck).toHaveLength(2);
   const prompt = checked(attack(ready, "E4079"));
   expect(currentPrompt(prompt).options).toEqual([0, 1, 2]);
@@ -125,15 +129,21 @@ test("GC-001102 caps available choices at the last two deck cards", () => {
   expect(active(choose(prompt, 2), "B").damageCounters).toBe(6);
 });
 test("GC-000559 energy variants change only the actor's inspection view", () => {
-  const resolve = (energy: number) =>
+  const resolve = (energy: string) =>
     checked(
       attack(
-        player(neutralDefender(formal([5198, 5199, 4, 1, 1], [31030, energy])), 5199, [4, 1, 1]),
+        player(
+          neutralDefender(
+            formal(["cn:5198", "cn:5199", "cn:4", "cn:1", "cn:1"], ["cn:31030", energy]),
+          ),
+          "cn:5199",
+          ["cn:4", "cn:1", "cn:1"],
+        ),
         "E4438",
       ),
     );
-  const a = resolve(2),
-    b = resolve(3);
+  const a = resolve("cn:2"),
+    b = resolve("cn:3");
   expect(readFormal(a, { role: "player", seat: "A" })).not.toEqual(
     readFormal(b, { role: "player", seat: "A" }),
   );

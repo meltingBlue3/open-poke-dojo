@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001317",
-      "printId": 16234,
+      "printId": "cn:16234",
       "setCode": "CSV7C",
       "collectorNumber": "068/204",
       "slotText": { "E1569": "在下一个对手的回合，受到这个招式影响的宝可梦，无法使用招式。" }

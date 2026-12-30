@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000805",
-      "printId": 15074,
+      "printId": "cn:15074",
       "setCode": "CSVH3C",
       "collectorNumber": "023/064",
       "slotText": { "E0121": "从自己牌库上方抽取2张卡牌。", "E0809": "造成自己手牌张数×20伤害。" }
     },
     {
       "gameplayId": "GC-000805",
-      "printId": 15692,
+      "printId": "cn:15692",
       "setCode": "CSV6C",
       "collectorNumber": "105/128",
       "slotText": {

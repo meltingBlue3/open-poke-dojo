@@ -17,7 +17,7 @@ const candidate = readPackage(
   readFileSync(new URL("../../../content/packages/sample-1.json", import.meta.url)),
   sha256,
 );
-const deck = () => [209, ...Array<number>(59).fill(1)];
+const deck = () => ["cn:209", ...Array<string>(59).fill("cn:1")];
 function config(A = deck(), extra: (number[] | boolean)[] = []): MatchConfig {
   const { content, rules } = candidate.profiles.standard!;
   return {
@@ -34,7 +34,7 @@ test("CP24 the compiled 209 + 1 finish in six turns, five attacks and two attach
   expect(s.manifest.cardSetVersion).toBe(candidate.version);
   expect(Object.keys(s.instances)).toHaveLength(120);
   for (let turn = 1; turn <= 6; turn++) {
-    if (turn <= 2) s = act(s, { kind: "attach", card: hand(s, s.current, 1), target: 0 });
+    if (turn <= 2) s = act(s, { kind: "attach", card: hand(s, s.current, "cn:1"), target: 0 });
     s = act(s, turn === 1 ? { kind: "pass" } : { kind: "attack", attack: "slot.bite" });
     expect(checkInvariants(s, DEFAULT_RULE_SCRIPTS)).toEqual([]);
   }
@@ -85,10 +85,10 @@ function ball(
 ) {
   const { hit = true, take = false, check, short = false } = inputOptions;
   const cards = deck();
-  cards[1] = 209;
-  cards[2] = 881;
-  cards[hit ? 59 : 7] = 209;
-  if (short) cards[3] = 881;
+  cards[1] = "cn:209";
+  cards[2] = "cn:881";
+  cards[hit ? 59 : 7] = "cn:209";
+  if (short) cards[3] = "cn:881";
   const cfg = config(cards, [
     ...(short ? [true, permutation(20)] : []),
     ...(check !== undefined ? [check] : []),
@@ -99,7 +99,7 @@ function ball(
   // three prints. Attach each turn instead of editing the deck or the state.
   let s = open(cfg, { A: [1] });
   for (let turn = 1; turn <= 27; turn++) {
-    s = act(s, { kind: "attach", card: hand(s, "A", 1), target: 0 });
+    s = act(s, { kind: "attach", card: hand(s, "A", "cn:1"), target: 0 });
     if (turn < 27) s = act(act(s, { kind: "pass" }), { kind: "pass" });
   }
   expect([s.players.A.hand.length, s.players.A.deck.length]).toEqual([5, 20]);
@@ -107,14 +107,17 @@ function ball(
     const cost = submit(s, play(s));
     const refs = ownPrompt(cost)
       .options.map(String)
-      .filter((ref) => ref !== hand(cost, "A", 881));
+      .filter((ref) => ref !== hand(cost, "A", "cn:881"));
     const paid = answer(cost, "A", { kind: "select_cards", cards: refs.slice(-2) });
     s = answer(paid, "A", { kind: "select_cards", cards: [] });
   }
   return { s, cfg };
 }
 function play(s: MatchState) {
-  return input(s, "A", { type: "action", action: { kind: "trainer", cards: [hand(s, "A", 881)] } });
+  return input(s, "A", {
+    type: "action",
+    action: { kind: "trainer", cards: [hand(s, "A", "cn:881")] },
+  });
 }
 function pay(s: MatchState) {
   return answer(s, "A", {
@@ -178,7 +181,9 @@ test.each([false, true])(
       const view = readMatch(done, o, DEFAULT_RULE_SCRIPTS);
       if (!("events" in view)) throw Error("Expected observer projection");
       const events = view.events.filter((e) => e.type === "cardsRevealed");
-      expect(events).toEqual(take ? [{ type: "cardsRevealed", seat: "A", prints: [209] }] : []);
+      expect(events).toEqual(
+        take ? [{ type: "cardsRevealed", seat: "A", prints: ["cn:209"] }] : [],
+      );
     }
     expect(advanceMatch(done, choice, DEFAULT_RULE_SCRIPTS)).toMatchObject({
       status: "idempotent_replay",

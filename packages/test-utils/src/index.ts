@@ -33,7 +33,7 @@ export function currentPrompt(s: MatchState) {
   if (s.next.type !== "decision") throw Error("no prompt");
   return s.next.group.prompts[0]!;
 }
-export function trainerAction(s: MatchState, print: number): Action {
+export function trainerAction(s: MatchState, print: string): Action {
   const d = lookup(s.config.content, print);
   const seat = s.current,
     p = s.players[seat],
@@ -47,9 +47,9 @@ export function trainerAction(s: MatchState, print: number): Action {
 }
 export const permutation = () => Array.from({ length: 60 }, (_, i) => i);
 export function example(first: SeatId = "A", bench = false): MatchConfig {
-  const deck = () => [209, ...Array<number>(59).fill(1)];
+  const deck = () => ["cn:209", ...Array<string>(59).fill("cn:1")];
   const decks = { A: deck(), B: deck() };
-  if (bench) decks[first][2] = 209;
+  if (bench) decks[first][2] = "cn:209";
   return clone({
     matchId: "example-8",
     rules: standardRuleset,

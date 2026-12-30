@@ -103,7 +103,7 @@ function config(id: string | null = "test-behavior"): MatchConfig {
     },
     { ...pokemon, ...identity("Opponent") },
   ];
-  const deck = (head: number[]) => [...head, ...Array<number>(60 - head.length).fill(4)];
+  const deck = (head: string[]) => [...head, ...Array<string>(60 - head.length).fill("cn:4")];
   const order = Array.from({ length: 60 }, (_, i) => i);
   return {
     matchId: "l5",
@@ -119,10 +119,13 @@ function config(id: string | null = "test-behavior"): MatchConfig {
       version: "l5",
       definitions: Object.fromEntries(defs.map((d) => [d.gameplayId, d])),
       prints: Object.fromEntries(
-        defs.map((d, i) => [i + 1, { printId: i + 1, gameplayId: d.gameplayId }]),
+        defs.map((d, i) => [
+          "cn:" + (i + 1),
+          { printId: "cn:" + (i + 1), gameplayId: d.gameplayId },
+        ]),
       ),
     },
-    decks: { A: deck([1, 2, 3, 5]), B: deck([6]) },
+    decks: { A: deck(["cn:1", "cn:2", "cn:3", "cn:5"]), B: deck(["cn:6"]) },
     random: { version: "scripted-tape-v1", tape: [true, order, order] },
   };
 }
@@ -182,11 +185,11 @@ function withBuiltinBoard() {
   const s = { ...opening(null), behaviors: DEFAULT_RULE_SCRIPTS },
     p = s.players.A;
   const stadium = p.hand.splice(
-    p.hand.findIndex((card) => s.instances[card]!.printId === 3),
+    p.hand.findIndex((card) => s.instances[card]!.printId === "cn:3"),
     1,
   )[0]!;
   s.stadium = { card: stadium, owner: "A", enteredAtCommit: s.commitVersion };
-  const energy = p.hand.findIndex((card) => s.instances[card]!.printId === 4);
+  const energy = p.hand.findIndex((card) => s.instances[card]!.printId === "cn:4");
   p.discard.push(...p.hand.splice(energy, 1));
   s.progress.strike = {
     turn: s.turn,
@@ -323,10 +326,10 @@ const example: CardScript = {
   effectValidateStepState: (_s, _f, data, params) =>
     Object.keys(data).length === 1 && data.pending === params?.points,
   effectProjectPromptMeta: (_s, f, _prompt, seat) =>
-    seat === other(f.controller) ? { kind: "energy", energyPrint: 4 } : undefined,
+    seat === other(f.controller) ? { kind: "energy", energyPrint: "cn:4" } : undefined,
 };
 function playItem(s: MatchState, behaviors: CardScriptSet = DEFAULT_RULE_SCRIPTS) {
-  const i = s.players.A.hand.findIndex((id) => s.instances[id]!.printId === 5);
+  const i = s.players.A.hand.findIndex((id) => s.instances[id]!.printId === "cn:5");
   return act(s, { kind: "trainer", cards: [handRefs(s, "A")[i]!] }, behaviors);
 }
 
@@ -338,7 +341,7 @@ it("runs a new plugin through createMatch/advanceMatch, private prompts, JSON re
   const view = (seat: SeatId) => readMatch(paused, { role: "player", seat }, set);
   expect(view("B")).toMatchObject({
     prompt: { kind: "choose_option", seat: "B" },
-    promptMeta: { energyPrint: 4 },
+    promptMeta: { energyPrint: "cn:4" },
   });
   expect(view("A")).toMatchObject({ promptMeta: null });
   const resume = (s: MatchState) => answer(s, "B", { kind: "choose_option", option: 1 }, set);
@@ -451,15 +454,15 @@ it("explicit behavior sets follow synchronous match entry points without enterin
   const paused = playItem(opening(example.id, set), set);
   expect(() => getCardScript(example.id)).toThrow(/unregistered/);
   expect(readMatch(paused, { role: "player", seat: "B" }, set)).toMatchObject({
-    promptMeta: { energyPrint: 4 },
+    promptMeta: { energyPrint: "cn:4" },
   });
   const alternate = createRulesScriptSet([
-    { ...example, effectProjectPromptMeta: () => ({ kind: "energy", energyPrint: 7 }) },
+    { ...example, effectProjectPromptMeta: () => ({ kind: "energy", energyPrint: "cn:7" }) },
   ]);
   const role = { role: "player" as const, seat: "B" as const };
-  expect(readMatch(paused, role, alternate)).toMatchObject({ promptMeta: { energyPrint: 7 } });
+  expect(readMatch(paused, role, alternate)).toMatchObject({ promptMeta: { energyPrint: "cn:7" } });
   expect(() => readMatch(paused, role)).toThrow(/unregistered/);
-  expect(readMatch(paused, role, set)).toMatchObject({ promptMeta: { energyPrint: 4 } });
+  expect(readMatch(paused, role, set)).toMatchObject({ promptMeta: { energyPrint: "cn:4" } });
   const final = answer(paused, "B", { kind: "choose_option", option: 1 }, set);
   const json = JSON.parse(JSON.stringify(final)) as MatchState;
   expect(isSerializableJson(final)).toBe(true);

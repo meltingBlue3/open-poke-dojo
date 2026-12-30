@@ -28,9 +28,9 @@ async function search(hit: boolean) {
         name: "search",
         format: "standard",
         cards: [
-          { printId: 881, count: 1 },
-          { printId: 209, count: hit ? 3 : 1 },
-          { printId: 1, count: hit ? 56 : 58 },
+          { printId: "cn:881", count: 1 },
+          { printId: "cn:209", count: hit ? 3 : 1 },
+          { printId: "cn:1", count: hit ? 56 : 58 },
         ],
       },
       "POST",
@@ -67,7 +67,7 @@ async function search(hit: boolean) {
         ),
       );
     const snapshots = [await outside()];
-    const ball = (await view("A")).view.players.A.hand!.find((c) => c.print === 881)!;
+    const ball = (await view("A")).view.players.A.hand!.find((c) => c.print === "cn:881")!;
     await act("A", { kind: "trainer", cards: [ball.ref] });
     snapshots.push(await outside());
     const cost = (await view("A")).prompt!;
@@ -88,7 +88,7 @@ async function search(hit: boolean) {
     expect((await cold.view("A")).prompt).toEqual(search);
     expect((await cold.view("A")).view.players.A.discard).toHaveLength(2);
     const restored = await api(server, watcher.token)(path + "/view");
-    expect(restored.faces[209]).toMatchObject({
+    expect(restored.faces["cn:209"]).toMatchObject({
       name: "伊布",
       hp: 60,
       attacksSummary: [{ text: "冻结的招式说明" }],

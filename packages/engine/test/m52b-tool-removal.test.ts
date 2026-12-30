@@ -98,7 +98,10 @@ function answer(s: MatchState, seat: SeatId, decision: Decision) {
   return next.state;
 }
 function open(protectedHost: boolean) {
-  const deck = (opening: number[]) => [...opening, ...Array<number>(60 - opening.length).fill(6)];
+  const deck = (opening: string[]) => [
+    ...opening,
+    ...Array<string>(60 - opening.length).fill("cn:6"),
+  ];
   const permutation = Array.from({ length: 60 }, (_, i) => i);
   const cfg: MatchConfig = {
     matchId: "m52b-tools",
@@ -114,10 +117,16 @@ function open(protectedHost: boolean) {
       version: "test",
       definitions: Object.fromEntries(defs.map((d) => [d.gameplayId, d])),
       prints: Object.fromEntries(
-        defs.map((d, i) => [i + 1, { printId: i + 1, gameplayId: d.gameplayId }]),
+        defs.map((d, i) => [
+          "cn:" + (i + 1),
+          { printId: "cn:" + (i + 1), gameplayId: d.gameplayId },
+        ]),
       ),
     },
-    decks: { A: deck([1, 2, 5]), B: deck([protectedHost ? 3 : 2, 2, 4, 5, 5]) },
+    decks: {
+      A: deck(["cn:1", "cn:2", "cn:5"]),
+      B: deck([protectedHost ? "cn:3" : "cn:2", "cn:2", "cn:4", "cn:5", "cn:5"]),
+    },
     random: { version: "scripted-tape-v1", tape: [true, permutation, permutation] },
   };
   let s = createMatch(cfg).state;

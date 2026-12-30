@@ -75,12 +75,12 @@ const cards = (nodes: EffectNode[]) => [
 ];
 export type Scenario = {
   name: string;
-  hand: number[];
+  hand: string[];
   bench: number[];
-  tail: number[];
+  tail: string[];
   discard?: number;
-  attach?: number;
-  stadium?: number;
+  attach?: string;
+  stadium?: string;
   clearHand?: boolean;
   paid?: boolean;
   cost?: number;
@@ -90,67 +90,93 @@ export type Scenario = {
 export const scenarios: Scenario[] = [
   {
     name: "empty hand, full bench",
-    hand: [1, 2, 6, 6, 6, 11, 7],
+    hand: ["cn:1", "cn:2", "cn:6", "cn:6", "cn:6", "cn:11", "cn:7"],
     bench: [1, 2, 3, 4, 5],
-    tail: [3],
+    tail: ["cn:3"],
     clearHand: true,
   },
   {
     name: "revival and scarce energy",
-    hand: [1, 2, 7, 3, 4, 5, 10],
+    hand: ["cn:1", "cn:2", "cn:7", "cn:3", "cn:4", "cn:5", "cn:10"],
     bench: [1],
-    tail: [1, 2, 5],
+    tail: ["cn:1", "cn:2", "cn:5"],
     discard: 3,
   },
   {
     name: "paid card excluded",
-    hand: [1, 2, 6, 6, 6, 11, 7],
+    hand: ["cn:1", "cn:2", "cn:6", "cn:6", "cn:6", "cn:11", "cn:7"],
     bench: [1, 2, 3, 4, 5],
-    tail: [6, 5],
+    tail: ["cn:6", "cn:5"],
     discard: 2,
     paid: true,
   },
-  { name: "heterogeneous", hand: [1, 2, 7, 3, 4, 5, 10], bench: [1], tail: [3, 4, 5] },
+  {
+    name: "heterogeneous",
+    hand: ["cn:1", "cn:2", "cn:7", "cn:3", "cn:4", "cn:5", "cn:10"],
+    bench: [1],
+    tail: ["cn:3", "cn:4", "cn:5"],
+  },
   {
     name: "duplicate restricted energy",
-    hand: [1, 2, 7, 3, 5, 5, 10],
+    hand: ["cn:1", "cn:2", "cn:7", "cn:3", "cn:5", "cn:5", "cn:10"],
     bench: [1],
-    tail: [3, 3, 4],
+    tail: ["cn:3", "cn:3", "cn:4"],
   },
-  { name: "common host", hand: [1, 11, 7, 3, 4, 5, 10], bench: [1], tail: [3, 4, 5] },
-  { name: "no matching host, empty bench", hand: [6, 7, 5, 3, 4, 10, 5], bench: [], tail: [3, 4] },
+  {
+    name: "common host",
+    hand: ["cn:1", "cn:11", "cn:7", "cn:3", "cn:4", "cn:5", "cn:10"],
+    bench: [1],
+    tail: ["cn:3", "cn:4", "cn:5"],
+  },
+  {
+    name: "no matching host, empty bench",
+    hand: ["cn:6", "cn:7", "cn:5", "cn:3", "cn:4", "cn:10", "cn:5"],
+    bench: [],
+    tail: ["cn:3", "cn:4"],
+  },
   {
     name: "full bench, single card",
-    hand: [1, 2, 6, 6, 6, 11, 7],
+    hand: ["cn:1", "cn:2", "cn:6", "cn:6", "cn:6", "cn:11", "cn:7"],
     bench: [1, 2, 3, 4, 5],
-    tail: [3],
+    tail: ["cn:3"],
   },
-  { name: "empty deck, empty bench", hand: [1, 7, 5, 5, 5, 5, 5], bench: [], tail: [] },
-  { name: "discard pool", hand: [1, 2, 7, 3, 4, 5, 10], bench: [1], tail: [3, 4, 6], discard: 2 },
+  {
+    name: "empty deck, empty bench",
+    hand: ["cn:1", "cn:7", "cn:5", "cn:5", "cn:5", "cn:5", "cn:5"],
+    bench: [],
+    tail: [],
+  },
+  {
+    name: "discard pool",
+    hand: ["cn:1", "cn:2", "cn:7", "cn:3", "cn:4", "cn:5", "cn:10"],
+    bench: [1],
+    tail: ["cn:3", "cn:4", "cn:6"],
+    discard: 2,
+  },
   {
     name: "special energy suppressed",
-    hand: [1, 2, 7, 3, 8, 5, 10],
+    hand: ["cn:1", "cn:2", "cn:7", "cn:3", "cn:8", "cn:5", "cn:10"],
     bench: [1],
-    tail: [3, 4, 6],
-    attach: 3,
-    stadium: 8,
+    tail: ["cn:3", "cn:4", "cn:6"],
+    attach: "cn:3",
+    stadium: "cn:8",
   },
   {
     name: "tool and ability suppression",
-    hand: [1, 2, 7, 5, 9, 5, 10],
+    hand: ["cn:1", "cn:2", "cn:7", "cn:5", "cn:9", "cn:5", "cn:10"],
     bench: [1],
-    tail: [3, 4, 6],
-    attach: 5,
-    stadium: 9,
+    tail: ["cn:3", "cn:4", "cn:6"],
+    attach: "cn:5",
+    stadium: "cn:9",
     suppressed: true,
   },
 ];
-export function catalogFor(defs: CardDefinition[]): Record<number, CardCatalogEntry> {
+export function catalogFor(defs: CardDefinition[]): Record<string, CardCatalogEntry> {
   return Object.fromEntries(
     defs.map((d, i) => [
-      i + 1,
+      "cn:" + (i + 1),
       {
-        printId: i + 1,
+        printId: "cn:" + (i + 1),
         gameplayId: d.gameplayId,
         name: d.name,
         category: d.category,
@@ -173,7 +199,7 @@ export function catalogFor(defs: CardDefinition[]): Record<number, CardCatalogEn
   );
 }
 // Invert the engine's deterministic opening shuffle, leaving all later randomness real.
-function orderedDeck(desired: number[], permutation: number[]) {
+function orderedDeck(desired: string[], permutation: number[]) {
   const result = desired.slice();
   permutation.forEach((source, i) => {
     result[source] = desired[i]!;
@@ -238,12 +264,15 @@ export function fixture(node: EffectNode, scenario: Scenario): MatchConfig {
   ].map((d) => cardDefinition.parse(d));
   const a = [
     ...scenario.hand,
-    ...Array<number>(6).fill(5),
-    5,
-    ...Array.from({ length: 46 - scenario.tail.length }, (_, i) => 12 + Math.floor(i / 4)),
+    ...Array<string>(6).fill("cn:5"),
+    "cn:5",
+    ...Array.from(
+      { length: 46 - scenario.tail.length },
+      (_, i) => "cn:" + (12 + Math.floor(i / 4)),
+    ),
     ...scenario.tail,
   ];
-  const b = [6, ...Array<number>(a.length - 1).fill(5)];
+  const b = ["cn:6", ...Array<string>(a.length - 1).fill("cn:5")];
   const random = { version: "xoshiro128ss-v1" as const, seed: splitMixSeed(23) };
   const start = coin(random, "opening");
   const left = shuffle(random, "A", a.length, start.next);
@@ -265,8 +294,8 @@ export function fixture(node: EffectNode, scenario: Scenario): MatchConfig {
       definitions: Object.fromEntries(defs.map((d) => [d.gameplayId, d])),
       prints: Object.fromEntries(
         defs.map((d, i) => [
-          i + 1,
-          { printId: i + 1, gameplayId: d.gameplayId, formats: ["probe"] },
+          "cn:" + (i + 1),
+          { printId: "cn:" + (i + 1), gameplayId: d.gameplayId, formats: ["probe"] },
         ]),
       ),
     },
@@ -299,7 +328,7 @@ export function start(c: MatchConfig, scenario: Scenario) {
     expect(
       queryEffectiveAbilities(rulesPosition(s), s.players.B.active!).map((a) => scriptId(a.script)),
     ).toContain("gas");
-    s = tool(s, 10);
+    s = tool(s, "cn:10");
     expect(queryEffectiveMaxHP(rulesPosition(s), s.players.A.active!)).toBe(140);
   }
   if (scenario.stadium) s = stadium(s, scenario.stadium);

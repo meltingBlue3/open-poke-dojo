@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000072",
-      "printId": 11394,
+      "printId": "cn:11394",
       "setCode": "151C",
       "collectorNumber": "031/151",
       "slotText": { "E1835": "在下一个对手的回合，这只宝可梦不会受到【基础】宝可梦的招式的伤害。" }

@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000295",
-      "printId": 12704,
+      "printId": "cn:12704",
       "setCode": "CSV2C",
       "collectorNumber": "046/128",
       "slotText": { "E2461": "给这只宝可梦也造成10伤害。" }

@@ -1,3 +1,4 @@
+import { comparePrintId } from "@open-poke-dojo/cards/print-id";
 import { setTimeout } from "node:timers/promises";
 import { afterEach, expect, test } from "vitest";
 import { expandDeck } from "@open-poke-dojo/cards";
@@ -8,7 +9,9 @@ import { playPair } from "../src/play.js";
 import { deck } from "./batch-fixture.js";
 import { derived, format, profile, release } from "./m52a-fixture.js";
 
-const admittedPrints = Array.from({ length: 141 }, (_, i) => 5184 + i).filter((id) => id !== 5312);
+const admittedPrints = Array.from({ length: 141 }, (_, i) => "cn:" + (5184 + i)).filter(
+  (id) => id !== "cn:5312",
+);
 const reused = ["GC-001205", "GC-001822", "GC-001825", "GC-001833", "GC-001836"];
 const added = [
   "GC-001260",
@@ -62,17 +65,15 @@ const added = [
   "GC-001826",
   "GC-001829",
 ];
-const basic = Array.from({ length: 8 }, (_, i) => i + 10);
+const basic = Array.from({ length: 8 }, (_, i) => "cn:" + (i + 10));
 const presets = release.presets.filter((p) => p.format === format);
 
 test("all 140 verified CS1.5C faces of 55 identities and eight same-era basic energies remain admitted under mounted source-policy", () => {
-  const prints = Object.keys(profile.content.prints)
-    .map(Number)
-    .sort((a, b) => a - b);
+  const prints = Object.keys(profile.content.prints).sort(comparePrintId);
   expect(admittedPrints).toHaveLength(140);
   expect(prints).toHaveLength(212);
   expect(prints).toEqual(expect.arrayContaining([...basic, ...admittedPrints]));
-  expect(prints).not.toContain(5312);
+  expect(prints).not.toContain("cn:5312");
   expect(Object.keys(profile.content.definitions)).toEqual(
     expect.arrayContaining([
       ...reused,
@@ -137,17 +138,17 @@ test("all previous historical memberships, their ordered rosters, print counts a
     "std-archaludon",
     "std-ethan-typhlosion",
   ]);
-  expect(derived.lock.schemaVersion).toBe(2);
+  expect(derived.lock.schemaVersion).toBe(3);
   expect(derived.lock.lockedPrintsCount).toBeGreaterThanOrEqual(291);
   expect(derived.lock.lockedRevisionsCount).toBeGreaterThanOrEqual(240);
 });
 
 test("all admitted print faces can enter strict opening; deferred prints are outside the practice pool", () => {
-  for (const id of Array.from({ length: 141 }, (_, i) => 5184 + i)) {
+  for (const id of Array.from({ length: 141 }, (_, i) => "cn:" + (5184 + i))) {
     const config = {
       content: profile.content,
       rules: { ...profile.rules, strictCombinationAdmission: true },
-      decks: { A: deck([5186, id], [], 14), B: deck([5186], [], 14) },
+      decks: { A: deck(["cn:5186", id], [], "cn:14"), B: deck(["cn:5186"], [], "cn:14") },
       matchId: "cs1-5c-admission",
       random: { version: "xoshiro128ss-v1" as const, seed: splitMixSeed(42) },
     };

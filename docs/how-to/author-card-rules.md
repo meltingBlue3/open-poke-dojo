@@ -14,7 +14,7 @@ last_reviewed: 2026-12-28
 
 ```sh
 pnpm build
-pnpm --silent card-recipes --store "$STORE" --confirmed-batch "$BATCH" --manifest-sha256 "$DIGEST" --ids 1,209
+pnpm --silent card-recipes --store "$STORE" --confirmed-batch "$BATCH" --manifest-sha256 "$DIGEST" --ids cn:1,cn:209
 ```
 
 命令只向标准输出写一份 JSON。每张牌独立返回 `candidate`（可供人工编制）或 `needs_review`（没有配方）。前者附归一化的属性、数值、费用和槽序，后者给出待核字段或槽号；命令用仓库固定摘要的 09 矩阵比对整张印刷的身份、有序成员列表与规则信号；即使确认批次批准了来源差异，剩余槽逐个匹配也不能填补消失的槽。可按批次、印刷、来源字段和矩阵成员回查 `inspect-source`。选牌或来源身份不明确时整条命令失败，没有部分输出。

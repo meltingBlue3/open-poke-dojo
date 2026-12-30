@@ -48,7 +48,7 @@ export function parseRow(r) {
   const { detail: d, review, conflict } = reviewedDetail(r, JSON.parse(r.detail_json) ?? {}),
     l = JSON.parse(r.list_json) ?? {};
   const rec = {
-    id: r.id,
+    id: "cn:" + r.id,
     gid: r.yoren_code,
     name: r.name,
     category: category[r.card_type],

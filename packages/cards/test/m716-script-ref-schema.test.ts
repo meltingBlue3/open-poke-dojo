@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { buildPackage, normalizePackageV2ToV3, readPackage } from "../src/index.js";
+import { buildPackage, normalizeHistoricalPackage, readPackage } from "../src/index.js";
 import { definition, effectNode } from "../src/package/definition.js";
 import { ability, attack } from "../src/package/schema-slots.js";
 
@@ -67,7 +67,7 @@ test("V3 keeps parameterized definitions frozen and only projects the ability ID
   const sample = JSON.parse(
     readFileSync(new URL("../../../content/packages/sample-1.json", import.meta.url), "utf8"),
   );
-  Object.assign(sample, normalizePackageV2ToV3(sample));
+  Object.assign(sample, normalizeHistoricalPackage(sample));
   delete sample.schemaVersion;
   delete sample.sha256;
   const mon = sample.revisions[1].definition;
@@ -79,6 +79,6 @@ test("V3 keeps parameterized definitions frozen and only projects the ability ID
   const loaded = profile.content.definitions.eevee!;
   expect(loaded).toEqual(mon);
   expect(Object.isFrozen(loaded.script)).toBe(true);
-  expect(profile.catalog[209]!.abilitiesSummary).toMatchObject([{ behavior: id }]);
+  expect(profile.catalog["cn:209"]!.abilitiesSummary).toMatchObject([{ behavior: id }]);
   expect(JSON.stringify(profile.catalog)).not.toContain(params.label);
 });

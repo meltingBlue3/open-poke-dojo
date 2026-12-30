@@ -32,12 +32,12 @@ export const source = z.strictObject({
 export type PackageBody = z.infer<typeof source>;
 export interface ResolvedProfile {
   content: MatchContentBundle;
-  catalog: Record<number, CardCatalogEntry>;
+  catalog: Record<string, CardCatalogEntry>;
   /** A single immutable effective face, without projecting the rest of the format. */
-  face?(printId: number): CardCatalogEntry | undefined;
+  face?(printId: string): CardCatalogEntry | undefined;
   /** Lightweight public fields, without attack, ability or trainer text projection. */
   summary?(
-    printId: number,
+    printId: string,
   ):
     | (Pick<
         CardCatalogEntry,

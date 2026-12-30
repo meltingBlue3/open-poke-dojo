@@ -19,17 +19,17 @@ function select(s: MatchState, ...indices: number[]) {
 
 it("keeps five cards private, takes exactly three and sends only the unchosen two to the Lost Zone", () => {
   const c = config(
-    [209, 30016],
-    [209],
+    ["cn:209", "cn:30016"],
+    ["cn:209"],
     [],
     [{ kind: "look_top", count: 5, pickCount: 3, remainderDestination: "lost_zone" }],
   );
-  c.decks.A.splice(14, 5, 1, 2, 3, 4, 5);
+  c.decks.A.splice(14, 5, "cn:1", "cn:2", "cn:3", "cn:4", "cn:5");
   const before = opening(c);
   const pending = cold(use(before));
   const prompt = currentPrompt(pending);
   expect(prompt).toMatchObject({ min: 3, max: 3, exact: 3 });
-  expect(prompt.candidates?.map((x) => x.print)).toEqual([1, 2, 3, 4, 5]);
+  expect(prompt.candidates?.map((x) => x.print)).toEqual(["cn:1", "cn:2", "cn:3", "cn:4", "cn:5"]);
   expect(
     advanceMatch(
       pending,
@@ -50,19 +50,19 @@ it("keeps five cards private, takes exactly three and sends only the unchosen tw
   ] as const) {
     expect(readMatch(pending, observer, DEFAULT_RULE_SCRIPTS)).toMatchObject({ prompt: null });
     expect(readMatch(done, observer, DEFAULT_RULE_SCRIPTS)).toMatchObject({
-      players: { A: { lostZone: [2, 4], discard: [30016] } },
+      players: { A: { lostZone: ["cn:2", "cn:4"], discard: ["cn:30016"] } },
     });
   }
 });
 
 it("shows only Items in the viewed portion as selectable, reveals the pick and shuffles exactly once", () => {
   const c = config(
-    [209, 30016],
-    [209],
+    ["cn:209", "cn:30016"],
+    ["cn:209"],
     [permutation().slice(0, 45)],
     [{ kind: "look_top", count: 6, filter: "item", remainderDestination: "deck_shuffle" }],
   );
-  c.decks.A.splice(14, 7, 1, 2, 3, 4, 209, 881, 881);
+  c.decks.A.splice(14, 7, "cn:1", "cn:2", "cn:3", "cn:4", "cn:209", "cn:881", "cn:881");
   const mid = use(opening(c));
   expect(currentPrompt(mid).options).toHaveLength(1);
   const done = cold(select(mid, 0));
@@ -78,13 +78,13 @@ it("shows only Items in the viewed portion as selectable, reveals the pick and s
 it("gates a continuous cost waiver, Item and attack independently by their controller's Lost Zone", () => {
   const prepare = (lost: number) => {
     const c = config(
-      [209, 30016, 881],
-      [209],
+      ["cn:209", "cn:30016", "cn:881"],
+      ["cn:209"],
       [],
       [{ kind: "look_top", count: lost + 1, remainderDestination: "lost_zone" }],
     );
-    const mon = lookup(c.content, 209),
-      item = lookup(c.content, 881);
+    const mon = lookup(c.content, "cn:209"),
+      item = lookup(c.content, "cn:881");
     if (mon.category !== "pokemon" || item.category !== "trainer") throw Error("fixtures");
     mon.attacks = [
       { id: "free", name: "一", cost: [3, 3, 11], damage: 10 },
@@ -112,8 +112,8 @@ it("gates a continuous cost waiver, Item and attack independently by their contr
 
 it("requires a live Tool or Stadium before paying, commits the hand cost and sends the target to its owner's Lost Zone", () => {
   const c = config(
-    [209, 30016, 11005, 5],
-    [209, 31032],
+    ["cn:209", "cn:30016", "cn:11005", "cn:5"],
+    ["cn:209", "cn:31032"],
     [],
     [
       { kind: "pay_discard_cost", destination: "lost_zone", count: 1 },
@@ -122,7 +122,7 @@ it("requires a live Tool or Stadium before paying, commits the hand cost and sen
   );
   const before = opening(c);
   expect(actions(before).some((a) => a.kind === "trainer")).toBe(false);
-  const ready = pass(tool(pass(stadium(before, 11005)), 31032));
+  const ready = pass(tool(pass(stadium(before, "cn:11005")), "cn:31032"));
   const pending = cold(use(ready));
   expect(pending.staging).toHaveLength(0);
   const paid = cold(select(pending, 0));
@@ -130,7 +130,7 @@ it("requires a live Tool or Stadium before paying, commits the hand cost and sen
   expect(paid.players.A.lostZone).toHaveLength(1);
   expect(paid.players.A.discard).toHaveLength(0);
   expect(paid.staging).toHaveLength(1);
-  expect(currentPrompt(paid).candidates?.map((c) => c.print)).toEqual([11005, 31032]);
+  expect(currentPrompt(paid).candidates?.map((c) => c.print)).toEqual(["cn:11005", "cn:31032"]);
   const noTool = cold(select(paid, 1));
   expect(noTool.players.B.active?.attachments).toHaveLength(0);
   expect(noTool.players.B.lostZone).toHaveLength(1);

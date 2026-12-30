@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001720",
-      "printId": 22870,
+      "printId": "cn:22870",
       "setCode": "CSV10.6C",
       "collectorNumber": "081/086",
       "slotText": { "T0405": "只要这只宝可梦在备战区，就不会受到对手宝可梦的招式的伤害。" },

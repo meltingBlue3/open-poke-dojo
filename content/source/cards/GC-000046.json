@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000046",
-      "printId": 20021,
+      "printId": "cn:20021",
       "setCode": "CSV10C",
       "collectorNumber": "070/222",
       "slotText": { "E0352": "选择自己牌库中的1张物品，在给对手看过之后加入手牌。并重洗牌库。" }

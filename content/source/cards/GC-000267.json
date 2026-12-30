@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000267",
-      "printId": 14245,
+      "printId": "cn:14245",
       "setCode": "CSV4C",
       "collectorNumber": "006/129",
       "slotText": { "E0178": "回复这只宝可梦「10」HP。" }

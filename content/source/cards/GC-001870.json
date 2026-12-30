@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001870",
-      "printId": 8297,
+      "printId": "cn:8297",
       "setCode": "CS4.5C",
       "collectorNumber": "048/063",
       "text": "另弃掉1张手牌中的物品，然后掷硬币。正面时可从牌库找1张卡加入手牌，并洗牌。"

@@ -11,7 +11,7 @@ export function BuilderCardControls({
   adjustCard,
 }: {
   source: "deck" | "catalog";
-  printId: number;
+  printId: string;
   name: string;
   count: number;
   addCheck: AddCardCheck;

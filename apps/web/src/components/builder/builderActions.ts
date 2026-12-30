@@ -16,7 +16,7 @@ export type ReadyBuilderDraft = BuilderDraftModel & {
 };
 
 function createAdjustCard(draft: ReadyBuilderDraft) {
-  return (printId: number, delta: number) =>
+  return (printId: string, delta: number) =>
     draft.runEdit(async () => {
       try {
         const faces =
@@ -91,7 +91,7 @@ export function prepareBuilder(draft: ReadyBuilderDraft) {
   const adjustCard = createAdjustCard(draft);
   const switchFormat = createSwitchFormat(draft);
 
-  const removeCard = (printId: number) => {
+  const removeCard = (printId: string) => {
     const latest = draft.latest();
     if (!latest || latest.format !== format) return;
     patch({ cards: latest.cards.filter((entry) => entry.printId !== printId) });

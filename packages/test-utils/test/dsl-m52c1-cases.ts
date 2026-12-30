@@ -93,10 +93,10 @@ function probe(
     trainer("suppression", [], "suppress_energy"),
     trainer("probe-item", [node]),
   ].map((d) => cardDefinition.parse(d));
-  const deck = (head: number[]) => [...head, ...Array<number>(60 - head.length).fill(5)];
-  const A = deck([1, 2, 5, 6, 8, 9, 5]);
-  A[17] = 3;
-  if (!variation.scarce) A[18] = 4;
+  const deck = (head: string[]) => [...head, ...Array<string>(60 - head.length).fill("cn:5")];
+  const A = deck(["cn:1", "cn:2", "cn:5", "cn:6", "cn:8", "cn:9", "cn:5"]);
+  A[17] = "cn:3";
+  if (!variation.scarce) A[18] = "cn:4";
   const cfg: MatchConfig = {
     matchId: "m52c1-dsl",
     rules: {
@@ -112,17 +112,17 @@ function probe(
       definitions: Object.fromEntries(defs.map((d) => [d.gameplayId, d])),
       prints: Object.fromEntries(
         defs.map((d, i) => [
-          i + 1,
-          { printId: i + 1, gameplayId: d.gameplayId, formats: ["probe"] },
+          "cn:" + (i + 1),
+          { printId: "cn:" + (i + 1), gameplayId: d.gameplayId, formats: ["probe"] },
         ]),
       ),
     },
-    decks: { A, B: deck([7, 2, 5, 6, 5, 5, 5]) },
+    decks: { A, B: deck(["cn:7", "cn:2", "cn:5", "cn:6", "cn:5", "cn:5", "cn:5"]) },
     random: { version: "scripted-tape-v1", tape: [true, permutation(), permutation()] },
   };
   const catalog = catalogFor(defs);
-  catalog[3]!.stage = "stage1";
-  catalog[4]!.stage = "stage1";
+  catalog["cn:3"]!.stage = "stage1";
+  catalog["cn:4"]!.stage = "stage1";
   expect(auditContentBundle(cfg.content, catalog, [], cfg.rules)).toEqual({
     ok: true,
     errors: [],
@@ -130,9 +130,9 @@ function probe(
   });
   expect(createMatch(cfg, DEFAULT_RULE_SCRIPTS).status).toBe("candidate");
   let s = opening(cfg, variation.ownBench ? [1] : [], variation.foeBench ? [1] : []);
-  if (variation.ownBench) s = attach(s, 5, 1);
+  if (variation.ownBench) s = attach(s, "cn:5", 1);
   s = pass(s);
-  if (variation.foeEnergy) s = attach(s, 6);
+  if (variation.foeEnergy) s = attach(s, "cn:6");
   return pass(s);
 }
 function exercise(s: MatchState, action: Parameters<typeof act>[1]) {
@@ -224,14 +224,14 @@ test("M5.2c1 energy on-hand damage/HP composition P1-P4", () => {
   const node: EffectNode = { kind: "draw_cards", count: 1 };
   for (const suppressed of [false, true]) {
     let s = probe(node, {});
-    if (suppressed) s = checkState(act(s, { kind: "stadium", card: ref(s, 8) }));
+    if (suppressed) s = checkState(act(s, { kind: "stadium", card: ref(s, "cn:8") }));
     // Resolve a genuine hand attachment with matching type, then a rival attack.
     const deck = s.players.A.deck.length;
-    s = checkState(attach(s, 6));
+    s = checkState(attach(s, "cn:6"));
     expect(s.players.A.deck.length).toBe(deck - (suppressed ? 0 : 2));
     s = checkState(pass(s));
     const hp = queryEffectiveMaxHP(s, s.players.B.active!);
-    s = checkState(attach(s, 5));
+    s = checkState(attach(s, "cn:5"));
     expect(queryEffectiveMaxHP(s, s.players.B.active!)).toBe(hp + 20);
     s = checkState(act(s, { kind: "attack", attack: "move" }));
     expect(s.players.B.active!.damageCounters).toBe(suppressed ? 0 : 2);

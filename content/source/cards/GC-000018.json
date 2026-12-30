@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000018",
-      "printId": 15981,
+      "printId": "cn:15981",
       "setCode": "MISSION05",
       "collectorNumber": "100/SV-P",
       "slotText": { "E5360": "给这只宝可梦也造成20伤害。" }

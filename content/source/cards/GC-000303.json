@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000303",
-      "printId": 13062,
+      "printId": "cn:13062",
       "setCode": "MISSION01",
       "collectorNumber": "009/SV-P",
       "slotText": { "E0105": "造成自己弃牌区中，拥有招式「团结之翼」的宝可梦的张数×20伤害。" }
     },
     {
       "gameplayId": "GC-000303",
-      "printId": 13069,
+      "printId": "cn:13069",
       "setCode": "MISSION01",
       "collectorNumber": "016/SV-P",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000303",
-      "printId": 15509,
+      "printId": "cn:15509",
       "setCode": "CSVE2C2",
       "collectorNumber": "055/207",
       "slotText": {

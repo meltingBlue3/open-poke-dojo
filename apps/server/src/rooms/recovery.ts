@@ -25,7 +25,7 @@ type Evidence = Awaited<ReturnType<ReturnType<typeof matchRepository>["getMatchR
 // Startup eligibility only. verify still checks the full manifest against the sealed opening.
 export function isCompatibleVersionManifest(manifest: MatchVersionManifest): boolean {
   return (
-    manifest?.stateSchemaVersion === "5" &&
+    manifest?.stateSchemaVersion === "6" &&
     manifest.engineVersion === ENGINE_VERSION &&
     manifest.rulesetVersion === standardRuleset.version &&
     manifest.protocolVersion === "1"

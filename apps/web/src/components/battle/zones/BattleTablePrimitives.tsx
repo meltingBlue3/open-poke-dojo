@@ -86,7 +86,7 @@ export function BattlePrizeTrack({
   backId,
 }: {
   prizes: readonly boolean[];
-  faceUpPrizes?: readonly (number | null)[] | undefined;
+  faceUpPrizes?: readonly (string | null)[] | undefined;
   catalog: BattleCatalog;
   prizeW: number;
   backId: string;

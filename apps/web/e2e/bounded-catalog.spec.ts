@@ -88,7 +88,7 @@ test("large catalog pages, searches, and admits only playable print IDs to a dra
   await expect(pager).toContainText("第 1 页");
   await search.fill("500003");
   await expect(total).toHaveText("1");
-  const only = grid.locator('[data-card-print-id="500003"]');
+  const only = grid.locator('[data-card-print-id="cn:500003"]');
   await expect(only).toHaveAttribute("data-availability", "catalog_only");
   await only.click();
   const detail = page.getByRole("dialog", { name: "测量印刷3" });

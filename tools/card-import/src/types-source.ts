@@ -1,4 +1,4 @@
-import type { CardPrintId } from "@open-poke-dojo/engine";
+export type FrozenSourceRowId = number;
 
 export type MissingnessKind =
   | "present"
@@ -96,7 +96,7 @@ export interface SnapshotDigests {
 }
 
 export interface FrozenRawRecord {
-  readonly printId: CardPrintId;
+  readonly printId: FrozenSourceRowId;
   readonly row: RawCardRow;
   readonly parsedList: Record<string, unknown> | null;
   readonly parsedDetail: Record<string, unknown> | null;
@@ -110,7 +110,7 @@ export interface FrozenSourceSnapshot {
   readonly sourceSnapshotId: string;
   readonly scope: SourceScopeDeclaration;
   readonly records: readonly FrozenRawRecord[];
-  readonly recordById: ReadonlyMap<CardPrintId, FrozenRawRecord>;
+  readonly recordById: ReadonlyMap<FrozenSourceRowId, FrozenRawRecord>;
   readonly digests: SnapshotDigests;
   readonly batchBlockingErrors: readonly string[];
   readonly deduplicatedDeliveries: readonly number[];

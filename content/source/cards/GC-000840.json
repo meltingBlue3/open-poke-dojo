@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000840",
-      "printId": 21114,
+      "printId": "cn:21114",
       "setCode": "CSVH5eC",
       "collectorNumber": "017/049",
       "slotText": { "E2020": "若希望，可从牌库上方抽取卡牌，直到自己的手牌变为6张为止。" }

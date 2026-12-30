@@ -1,3 +1,4 @@
+import { comparePrintId, toCnSourceRow } from "../../cards/src/print-id.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { packageBodySchema } from "../../cards/src/index.js";
@@ -386,9 +387,9 @@ it("all 23 W3 primary prints pass schema and match independent source identity/t
   };
   expect(findScriptResolutionErrors(bundle, undefined, DEFAULT_RULE_SCRIPTS)).toEqual([]);
   const proj = members
-    .sort((a, b) => a.print.printId - b.print.printId)
+    .sort((a, b) => comparePrintId(a.print.printId, b.print.printId))
     .map(({ def, print: p }) => [
-      p.printId,
+      toCnSourceRow(p.printId),
       p.gameplayId,
       def.name,
       p.setCode,

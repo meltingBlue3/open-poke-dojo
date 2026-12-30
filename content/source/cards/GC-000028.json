@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000028",
-      "printId": 11373,
+      "printId": "cn:11373",
       "setCode": "151C",
       "collectorNumber": "010/151",
       "slotText": { "E0935": "如果对手的战斗宝可梦为【草】宝可梦的话，则追加造成30伤害。" }
     },
     {
       "gameplayId": "GC-000028",
-      "printId": 14015,
+      "printId": "cn:14015",
       "setCode": "CSVL1C",
       "collectorNumber": "088/049",
       "slotText": {

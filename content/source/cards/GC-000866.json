@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000866",
-      "printId": 19486,
+      "printId": "cn:19486",
       "setCode": "CSV9.5C",
       "collectorNumber": "149/208",
       "slotText": { "E1201": "如果对手的战斗宝可梦是「太晶」宝可梦的话，则追加造成230伤害。" }
     },
     {
       "gameplayId": "GC-000866",
-      "printId": 21077,
+      "printId": "cn:21077",
       "setCode": "CSVH5aC",
       "collectorNumber": "003/023",
       "slotText": { "E1201": "如果对手的战斗宝可梦是「太晶」宝可梦的话，则追加造成230伤害。" }

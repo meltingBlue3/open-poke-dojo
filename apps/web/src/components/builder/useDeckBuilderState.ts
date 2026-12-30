@@ -108,7 +108,7 @@ export function useDeckBuilderState() {
   const legality = deck ? checkDeckLegality(deck.cards, deck.format) : null;
   const breakdown = deck ? getDeckBreakdown(deck.cards, deck.format) : null;
   const countMap = useMemo(() => {
-    const m = new Map<number, number>();
+    const m = new Map<string, number>();
     if (!deck) return m;
     for (const item of deck.cards) m.set(item.printId, item.count);
     return m;

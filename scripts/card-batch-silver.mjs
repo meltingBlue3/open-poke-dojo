@@ -1,3 +1,4 @@
+import { comparePrintId, isCardPrintId } from "../packages/cards/dist/print-id.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
@@ -104,17 +105,22 @@ export function readSilver(v) {
     const index = catalog(db, locale);
     // The representative/mirror partition is owned entirely by Silver.
     const seen = new Set();
-    const query = db.prepare("SELECT * FROM silver_prints WHERE locale=? ORDER BY source_print_id");
+    const query = db.prepare("SELECT * FROM silver_prints WHERE locale=? ORDER BY print_uid");
     for (const p of query.iterate(locale)) {
       if (regs && !regs.has(p.regulation_mark)) continue;
-      if (seen.has(p.source_print_id)) throw Error("Duplicate Silver print: " + p.source_print_id);
-      seen.add(p.source_print_id);
+      if (
+        !isCardPrintId(p.print_uid) ||
+        p.print_uid.slice(0, 2) !== { "zh-CN": "cn", en: "en", ja: "ja" }[locale]
+      )
+        throw Error("Invalid Silver print_uid: " + p.print_uid);
+      if (seen.has(p.print_uid)) throw Error("Duplicate Silver print: " + p.print_uid);
+      seen.add(p.print_uid);
       if (!/^[a-f0-9]{64}$/iu.test(p.source_row_sha256))
-        throw Error("Invalid Silver source_row_sha256: " + p.source_print_id);
+        throw Error("Invalid Silver source_row_sha256: " + p.print_uid);
       const card = index.identities.get(p.canonical_id);
       if (!card?.slots) throw Error("Missing Silver locale variant: " + p.canonical_id);
       card.prints.push({
-        id: p.source_print_id,
+        id: p.print_uid,
         gid: p.yoren_code,
         set: p.set_code,
         number: p.collector_number,
@@ -146,7 +152,7 @@ export function silverRecord(card, print) {
     legacyId: card.legacyId,
     ruleTags: card.ruleTags,
     gid: print.gid ?? card.legacyId,
-    valid: !!name && !!print.set && Number.isSafeInteger(print.id) && print.id > 0,
+    valid: !!name && !!print.set && isCardPrintId(print.id),
     trainer: category === "trainer" ? { subtype, conflicts: [], body } : undefined,
     d: {
       ruleText: body,
@@ -169,7 +175,7 @@ export function silverRecord(card, print) {
 export function silverRecords(index) {
   return [...index.identities.values()]
     .flatMap((card) => card.prints.map((p) => silverRecord(card, p)))
-    .sort((a, b) => a.id - b.id);
+    .sort((a, b) => comparePrintId(a.id, b.id));
 }
 
 export function silverSlotText(r, definition) {

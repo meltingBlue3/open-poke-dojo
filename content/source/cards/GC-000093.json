@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000093",
-      "printId": 15673,
+      "printId": "cn:15673",
       "setCode": "CSV6C",
       "collectorNumber": "086/128",
       "slotText": { "E2266": "回复这只宝可梦与给对手战斗宝可梦造成的伤害相同数值的HP。" }

@@ -19,55 +19,55 @@ test("same print in different formats has independent effective facts, HUD and t
   const scoped = structuredClone(formatFixtures);
   const standard = scoped.find((item) => item.format === "standard")!;
   const expanded = scoped.find((item) => item.format === "expanded")!;
-  expanded.cards[209]!.hp = 80;
-  expanded.cards[209]!.setup = "ban";
-  expanded.cards[209]!.name = "伊布（历史）";
-  delete standard.cards[9001]!.artPrintId;
+  expanded.cards["cn:209"]!.hp = 80;
+  expanded.cards["cn:209"]!.setup = "ban";
+  expanded.cards["cn:209"]!.name = "伊布（历史）";
+  delete standard.cards["cn:9001"]!.artPrintId;
   const entity = {
-    print: 209,
+    print: "cn:209",
     hp: 50,
     energyUnits: [[1]],
     statuses: [],
     roles: ["basic_energy"],
-    forms: [[209]],
-    attachments: [1],
+    forms: [["cn:209"]],
+    attachments: ["cn:1"],
   };
-  const deck = Array<number>(60).fill(209);
+  const deck = Array<string>(60).fill("cn:209");
   vi.stubEnv("VITE_CARD_ART_ROOT", "/test");
   try {
     installCatalog(manifest, scoped);
-    expect(cardsForFormat("standard")[209]?.hp).toBe(60);
-    expect(cardsForFormat("expanded")[209]?.hp).toBe(80);
+    expect(cardsForFormat("standard")["cn:209"]?.hp).toBe(60);
+    expect(cardsForFormat("expanded")["cn:209"]?.hp).toBe(80);
     expect(buildHudFromProjectedEntity(cardsForFormat("standard"), entity)).toMatchObject({
       maxHp: 60,
     });
     expect(buildHudFromProjectedEntity(cardsForFormat("expanded"), entity)).toMatchObject({
       maxHp: 80,
     });
-    expect(catalogImage(9001)).toBe("/test/webp/9001.webp");
+    expect(catalogImage("cn:9001")).toBe("/test/webp/cn/9001.webp");
     expect(sampleHand(deck, 2, "standard").hasOrdinaryBasic).toBe(true);
     expect(sampleHand(deck, 2, "expanded").hasOrdinaryBasic).toBe(false);
-    expect(() => sampleHand([777777, ...deck.slice(1)], 2, "expanded")).toThrow();
+    expect(() => sampleHand(["cn:777777", ...deck.slice(1)], 2, "expanded")).toThrow();
     const entries = [
-      { printId: 209, count: 1 },
-      { printId: 1, count: 59 },
+      { printId: "cn:209", count: 1 },
+      { printId: "cn:1", count: 59 },
     ];
     expect(checkDeckLegality(entries, "standard").legal).toBe(true);
     expect(checkDeckLegality(entries, "expanded").legal).toBe(false);
     expect(getDeckBreakdown(entries, "expanded").pokemonEntries[0]?.card.name).toBe("伊布（历史）");
     expect(getDeckBreakdown(entries, "standard").pokemonEntries[0]?.card.name).toBe(
-      standard.cards[209]!.name,
+      standard.cards["cn:209"]!.name,
     );
     const historical = structuredClone(expanded.cards);
     const latest = structuredClone(scoped);
-    latest[1]!.cards[209]!.name = "当前伊布";
+    latest[1]!.cards["cn:209"]!.name = "当前伊布";
     installCatalog(manifest, latest);
     // A detached historical match keeps its exact face even if no catalog profile is loaded.
     installCatalog(manifest);
-    expect(cardsForFormat("standard")[209]).toBeUndefined();
+    expect(cardsForFormat("standard")["cn:209"]).toBeUndefined();
     expect(
       formatProjectedEvent(
-        { type: "cardsRevealed", seat: "A", prints: [209] },
+        { type: "cardsRevealed", seat: "A", prints: ["cn:209"] },
         (s) => s,
         historical,
       ),
@@ -94,7 +94,7 @@ test("format labels and legality read formatMeta, and unavailable print facts ar
   const standard = structuredClone(formatFixtures[0]!);
   const era = structuredClone(formatFixtures[1]!);
   era.format = "era-csv3c";
-  delete era.cards[209];
+  delete era.cards["cn:209"];
   Object.values(era.cards).forEach((face) => (face.formats = ["era-csv3c"]));
   installCatalog(next, [standard, era]);
   try {
@@ -102,16 +102,16 @@ test("format labels and legality read formatMeta, and unavailable print facts ar
     expect(formatShortLabel("standard")).toBe("标准");
     expect(formatLabel("era-csv3c")).toBe("无畏太晶 (CSV3C)");
     expect(formatShortLabel("era-csv3c")).toBe("CSV3C 无畏太晶");
-    const leg = checkDeckLegality([{ printId: 209, count: 1 }], "era-csv3c");
+    const leg = checkDeckLegality([{ printId: "cn:209", count: 1 }], "era-csv3c");
     expect(leg.legal).toBe(false);
-    expect(leg.formatViolations).toContain(209);
+    expect(leg.formatViolations).toContain("cn:209");
     expect(leg.reasons.some((r) => r.includes("无畏太晶 (CSV3C)"))).toBe(true);
     // Loading a face for another practice format never changes the human-facing verdict.
     installCatalog(next, [era]);
-    const cold = checkDeckLegality([{ printId: 209, count: 1 }], "era-csv3c");
+    const cold = checkDeckLegality([{ printId: "cn:209", count: 1 }], "era-csv3c");
     expect(cold.reasons).toEqual(leg.reasons);
     expect(cold.legal).toBe(false);
-    expect(getDeckBreakdown([{ printId: 209, count: 1 }], "era-csv3c")).toMatchObject({
+    expect(getDeckBreakdown([{ printId: "cn:209", count: 1 }], "era-csv3c")).toMatchObject({
       total: 1,
       pokemonEntries: [],
       coverCards: [],
@@ -132,7 +132,7 @@ test("refuses mixing profiles from different versions or swapping response forma
 });
 
 test("inspection renders every effective supplied rule rather than using current catalog text or artwork", () => {
-  const live = cardsForFormat("standard")[209]!;
+  const live = cardsForFormat("standard")["cn:209"]!;
   const pinned = {
     ...live,
     hp: 80,
@@ -159,8 +159,8 @@ test("shared legal prints do not imply a deck saved in another format can join a
   const deck = {
     format: "standard",
     cards: [
-      { printId: 209, count: 1 },
-      { printId: 1, count: 59 },
+      { printId: "cn:209", count: 1 },
+      { printId: "cn:1", count: 59 },
     ],
   };
   expect(checkDeckLegality(deck.cards, "expanded").legal).toBe(true);

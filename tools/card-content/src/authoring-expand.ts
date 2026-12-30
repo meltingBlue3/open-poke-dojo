@@ -1,8 +1,9 @@
+import { parsePrintRanges } from "@open-poke-dojo/cards/print-id";
 import { z } from "zod";
 type SourceEntry = { uri: string; revision: string; locator?: string | undefined };
 type SourceMap = Record<string, SourceEntry>;
 type RawPrint = {
-  printId: number;
+  printId: string;
   gameplayId: string;
   setCode?: string;
   collectorNumber?: string;
@@ -32,36 +33,15 @@ function expandCitation(raw: unknown, sources: SourceMap): unknown {
   return { uri: entry.uri, revision: entry.revision, locator };
 }
 
-function parseRanges(ranges: string[], limit: number): number[] {
-  const ids: number[] = [];
-  for (const row of ranges) {
-    for (const value of row.split(",")) {
-      const part = value.trim();
-      const match = /^([1-9]\d*)(?:\.\.([1-9]\d*))?$/u.exec(part);
-      const start = Number(match?.[1]),
-        end = Number(match?.[2] ?? start);
-      if (
-        !Number.isSafeInteger(start) ||
-        !Number.isSafeInteger(end) ||
-        end < start ||
-        end - start + 1 > limit - ids.length
-      )
-        throw Error("INVALID_PRINT_RANGE: " + part);
-      for (let n = start; n <= end; n++) ids.push(n);
-    }
-  }
-  return ids;
-}
-
 function expandExceptionGroups(
   groups: ExceptionGroup[],
-  printsById: Map<number, RawPrint>,
+  printsById: Map<string, RawPrint>,
   sources: SourceMap,
 ) {
   const expanded: Record<string, unknown>[] = [];
   for (const group of groups) {
     const entry = sourceEntry(sources, group.source);
-    for (const printId of parseRanges(group.printRanges, printsById.size - expanded.length)) {
+    for (const printId of parsePrintRanges(group.printRanges, printsById.size - expanded.length)) {
       const p = printsById.get(printId);
       if (!p) throw Error("UNKNOWN_EXCEPTION_PRINT: " + printId);
       if (p.setCode !== group.setCode || !p.collectorNumber)
@@ -84,7 +64,7 @@ function expandExceptionGroups(
 
 function expandFormat(
   raw: unknown,
-  printsById: Map<number, RawPrint>,
+  printsById: Map<string, RawPrint>,
   sources: SourceMap,
 ): unknown {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return raw;
@@ -154,13 +134,13 @@ export function expandAuthoringBundle(
   },
   sources: SourceMap,
 ) {
-  const printsById = new Map<number, RawPrint>();
+  const printsById = new Map<string, RawPrint>();
   for (const p of bundle.prints) {
     if (
       p &&
       typeof p === "object" &&
       !Array.isArray(p) &&
-      typeof (p as RawPrint).printId === "number"
+      typeof (p as RawPrint).printId === "string"
     )
       printsById.set((p as RawPrint).printId, p as RawPrint);
   }

@@ -14,7 +14,7 @@ const cfg: MatchConfig = {
   rules: { version: "test", deckSize: 60, benchSize: 5, prizeCount: 6, copyLimit: 4 },
   content: {
     version: "test",
-    prints: { 1: { printId: 1, gameplayId: key } },
+    prints: { "cn:1": { printId: "cn:1", gameplayId: key } },
     definitions: {
       [key]: {
         name: "Energy",
@@ -26,7 +26,7 @@ const cfg: MatchConfig = {
       },
     },
   },
-  decks: { A: [1, 1, 1], B: [1, 1, 1] },
+  decks: { A: ["cn:1", "cn:1", "cn:1"], B: ["cn:1", "cn:1", "cn:1"] },
   random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
 };
 function setup() {

@@ -1,3 +1,4 @@
+import { comparePrintId } from "./print-id.js";
 import type { CardCatalogEntry, Format } from "./catalog-types.js";
 import type { DeckCardEntry } from "./decks.js";
 
@@ -38,7 +39,7 @@ const BASIC_ENERGY_FALLBACKS: Readonly<Record<string, { name: string; attribute:
   MET: { name: "基本钢能量", attribute: 8 },
 };
 
-export function parseDeckList(code: string, catalog: Record<number, ImportFace>, format: Format) {
+export function parseDeckList(code: string, catalog: Record<string, ImportFace>, format: Format) {
   return createDeckListParser(Object.values(catalog), format)(code);
 }
 
@@ -57,7 +58,7 @@ export function createDeckListParser(catalog: Iterable<ImportFace>, format: Form
 
 function resolveList(code: string, names: ReadonlyMap<string, ImportFace[]>) {
   if (code.length > 8192) throw new DeckListError("卡表过长");
-  const entries = new Map<number, DeckCardEntry>();
+  const entries = new Map<string, DeckCardEntry>();
   const substitutions = new Set<string>();
   let total = 0;
   for (const [index, raw] of code.split(/\r\n?|\n/u).entries()) {
@@ -78,7 +79,9 @@ function resolveList(code: string, names: ReadonlyMap<string, ImportFace[]>) {
     if (!matches.length) throw new DeckListError(prefix + "在当前卡池或赛制中找不到对应印刷");
     if (new Set(matches.map((card) => card.gameplayId)).size !== 1)
       throw new DeckListError(prefix + "对应多张不同卡牌，请核对编号");
-    const { printId } = matches.reduce((a, b) => (a.printId < b.printId ? a : b));
+    const { printId } = matches.reduce((a, b) =>
+      comparePrintId(a.printId, b.printId) < 0 ? a : b,
+    );
     entries.set(printId, { printId, count: (entries.get(printId)?.count ?? 0) + count });
   }
   if (!total) throw new DeckListError("请粘贴卡表正文，不能只填写卡组 ID");
@@ -111,7 +114,7 @@ function matchingPrints(
     );
     matches = preferred.length ? preferred : sameBasic;
     if (matches.length) {
-      const chosen = matches.reduce((a, b) => (a.printId < b.printId ? a : b));
+      const chosen = matches.reduce((a, b) => (comparePrintId(a.printId, b.printId) < 0 ? a : b));
       substitutions.add(
         `${name} CSVE1C ${number} 将使用 ${chosen.setCode} ${chosen.collectorNumber}`,
       );

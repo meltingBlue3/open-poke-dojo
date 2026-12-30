@@ -1,10 +1,13 @@
 import type { ConfirmedSource } from "@open-poke-dojo/card-import";
 import type { PrintFacts } from "./model.js";
 
+// The frozen, pre-Silver CN receipt addresses SQLite rows with safe positive integer keys.
+import { toCnSourceRow as sourceRowId } from "@open-poke-dojo/cards/print-id";
+export { sourceRowId };
 // This source cannot attest release, official reprint equivalence or exhaustive abilities.
 // Do not turn missing source marks into an observation of an unmarked physical card.
-export function factsFromConfirmedSource(source: ConfirmedSource, printId: number): PrintFacts {
-  return factsFromRead(source, source.readPrint(printId));
+export function factsFromConfirmedSource(source: ConfirmedSource, printId: string): PrintFacts {
+  return factsFromRead(source, source.readPrint(sourceRowId(printId)));
 }
 export function factsFromRead(
   source: ConfirmedSource,
@@ -14,7 +17,7 @@ export function factsFromRead(
   const { dataset, sourceSystem, region, language } = source.receipt.scope;
   const revision = source.receipt.manifestSha256;
   const pin = {
-    key: JSON.stringify([sourceSystem, dataset, region, language, printId]),
+    key: JSON.stringify([sourceSystem, dataset, region, language, "cn:" + printId]),
     revision,
     region,
     language,

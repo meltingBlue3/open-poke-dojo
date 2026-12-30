@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000837",
-      "printId": 17486,
+      "printId": "cn:17486",
       "setCode": "CSV8C",
       "collectorNumber": "109/207",
       "slotText": { "E1584": "如果对手的战斗宝可梦为进化宝可梦的话，则追加造成90伤害。" }

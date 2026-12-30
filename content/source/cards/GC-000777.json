@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000777",
-      "printId": 13221,
+      "printId": "cn:13221",
       "setCode": "CSV3C",
       "collectorNumber": "058/130",
       "slotText": { "E0321": "选择这只宝可梦身上附着的3个能量，放于弃牌区。" }
     },
     {
       "gameplayId": "GC-000777",
-      "printId": 15064,
+      "printId": "cn:15064",
       "setCode": "CSVH3C",
       "collectorNumber": "013/064",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000777",
-      "printId": 20881,
+      "printId": "cn:20881",
       "setCode": "CSVH5C",
       "collectorNumber": "018/058",
       "slotText": {

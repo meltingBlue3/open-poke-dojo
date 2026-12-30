@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000782",
-      "printId": 14712,
+      "printId": "cn:14712",
       "setCode": "CSV5C",
       "collectorNumber": "055/129",
       "slotText": { "E0602": "将这只宝可梦身上附着的所有能量，以任意方式转附于备战宝可梦身上。" }
     },
     {
       "gameplayId": "GC-000782",
-      "printId": 15065,
+      "printId": "cn:15065",
       "setCode": "CSVH3C",
       "collectorNumber": "014/064",
       "slotText": {

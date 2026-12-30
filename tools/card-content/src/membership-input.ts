@@ -1,3 +1,4 @@
+import { comparePrintId } from "@open-poke-dojo/cards/print-id";
 import { canonicalBytes } from "@open-poke-dojo/cards";
 import {
   equivalentPrintFacts,
@@ -27,10 +28,10 @@ export function get<T, K>(map: Map<K, T>, key: K, kind: string) {
   return value;
 }
 export type Practice = Extract<Profile["membership"], { kind: "reviewed-practice" }>;
-export type Trace = false | { format?: string; printIds?: ReadonlySet<number> };
-type FactIndex = Map<number, Authoring["eligibility"]["facts"][number]>;
+export type Trace = false | { format?: string; printIds?: ReadonlySet<string> };
+type FactIndex = Map<string, Authoring["eligibility"]["facts"][number]>;
 function ambiguousPrints(ordered: Print[], factsById: FactIndex) {
-  const unresolved = new Map<number, string>();
+  const unresolved = new Map<string, string>();
   const groups = Map.groupBy(ordered, (p) => JSON.stringify([p.setCode, p.collectorNumber]));
   for (const group of groups.values()) {
     if (group.length < 2 || !group[0]!.setCode || !group[0]!.collectorNumber) continue;
@@ -43,7 +44,7 @@ function ambiguousPrints(ordered: Print[], factsById: FactIndex) {
   }
   return unresolved;
 }
-function reviewFacts(ordered: Print[], prints: Map<number, Print>, factsById: FactIndex) {
+function reviewFacts(ordered: Print[], prints: Map<string, Print>, factsById: FactIndex) {
   const facts: PrintFacts[] = [];
   const unresolved = ambiguousPrints(ordered, factsById);
   for (const { printId, gameplayId, facts: f } of factsById.values()) {
@@ -67,7 +68,7 @@ function reviewFacts(ordered: Print[], prints: Map<number, Print>, factsById: Fa
 export function prepareMembership(input: unknown, trace: Trace) {
   const { eligibility, formats, reviewedDefinitions, ...rest } = authoringSchema.parse(input);
   const prints = index(rest.prints, (p) => p.printId, "PRINT");
-  const ordered = [...prints.values()].sort((a, b) => a.printId - b.printId);
+  const ordered = [...prints.values()].sort((a, b) => comparePrintId(a.printId, b.printId));
   const presets = index(rest.presets, (p) => p.id, "PRESET");
   const revisions = index(
     rest.revisions.map((r) => ({

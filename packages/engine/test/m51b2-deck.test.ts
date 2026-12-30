@@ -9,7 +9,7 @@ import type { CardDefinitionId, GameplayCardId } from "../src/domain/identity.js
 import type { EffectNode, StepResult } from "../src/resolution/frame.js";
 import type { Decision, MatchConfig } from "../src/state/model.js";
 
-function fixture(n: EffectNode, prints: number[]) {
+function fixture(n: EffectNode, prints: string[]) {
   const keys = ["pokemon", "fighting", "lightning", "trainer", "special"] as const;
   const model = (id: (typeof keys)[number]) => ({
     gameplayId: id as GameplayCardId,
@@ -49,14 +49,17 @@ function fixture(n: EffectNode, prints: number[]) {
     version: "probe",
     definitions,
     prints: Object.fromEntries(
-      keys.map((id, i) => [i + 1, { printId: i + 1, gameplayId: id as GameplayCardId }]),
+      keys.map((id, i) => [
+        "cn:" + (i + 1),
+        { printId: "cn:" + (i + 1), gameplayId: id as GameplayCardId },
+      ]),
     ),
   };
   const config: MatchConfig = {
     matchId: "probe",
     rules: { version: "test", deckSize: 60, benchSize: 5, prizeCount: 6, copyLimit: 4 },
     content,
-    decks: { A: [1, 1, ...prints], B: [1] },
+    decks: { A: ["cn:1", "cn:1", ...prints], B: ["cn:1"] },
     random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
   };
   const s = initial(config),
@@ -96,7 +99,7 @@ function fixture(n: EffectNode, prints: number[]) {
 test("G10 zero-match search still shuffles with zero selected cards", () => {
   const { s, p, run } = fixture(
     { kind: "search_deck", max: 1, filter: "supporter", destination: "deck_top" },
-    [2, 3],
+    ["cn:2", "cn:3"],
   );
   expect(effectPrompt(s)?.options).toEqual([]);
   run({ kind: "select_cards", cards: [] });
@@ -113,9 +116,9 @@ test("G14 top-five look shrinks to deck length, refuses empty-deck declaration a
     hostZone: "bench",
     remainderDestination: "deck_shuffle",
   } as const;
-  const { s, p, run } = fixture(node, [3]);
+  const { s, p, run } = fixture(node, ["cn:3"]);
   expect(deckEnergyAvailable(s, "A", node)).toBe(true);
-  expect(effectPrompt(s)).toMatchObject({ min: 0, max: 1, candidates: [{ print: 3 }] });
+  expect(effectPrompt(s)).toMatchObject({ min: 0, max: 1, candidates: [{ print: "cn:3" }] });
   run({ kind: "select_cards", cards: [] });
   expect(p.deck).toHaveLength(1);
   expect(s.events.filter((e) => e.type === "deckShuffled")).toHaveLength(1);
@@ -131,7 +134,7 @@ test("G15 revealed qualifying top card goes to hand if all permitted hosts fail 
     hostPredicate: { kind: "attribute", value: 6 },
     revealTop: true,
   } as const;
-  const { s, p, run } = fixture(n, [2, 3]);
+  const { s, p, run } = fixture(n, ["cn:2", "cn:3"]);
   expect(deckEnergyAvailable(s, "A", n)).toBe(true);
   const top = p.deck[0];
   expect(effectPrompt(s)).toBeNull();
@@ -150,7 +153,7 @@ test("G15 restore validator rejects replacement of revealed top card by another 
     hostZone: "bench",
     revealTop: true,
   } as const;
-  const { s, p, frame, run } = fixture(n, [2, 2, 5]);
+  const { s, p, frame, run } = fixture(n, ["cn:2", "cn:2", "cn:5"]);
   run();
   expect(validateStepState(s, frame)).toBe(true);
   expect(effectPrompt(s)?.options.map((x) => String(x).split("-").at(-1))).toEqual(["1"]);
@@ -158,9 +161,9 @@ test("G15 restore validator rejects replacement of revealed top card by another 
   expect(validateStepState(s, frame)).toBe(false);
 });
 test("G16 discarding the final deck card does not draw from an empty deck", () => {
-  const { s, p, run } = fixture({ kind: "look_top", count: 1, discardAndDraw: true }, [2]);
+  const { s, p, run } = fixture({ kind: "look_top", count: 1, discardAndDraw: true }, ["cn:2"]);
   const top = p.deck[0];
-  expect(effectPrompt(s)).toMatchObject({ min: 0, max: 1, candidates: [{ print: 2 }] });
+  expect(effectPrompt(s)).toMatchObject({ min: 0, max: 1, candidates: [{ print: "cn:2" }] });
   run({ kind: "select_cards", cards: [] });
   expect(p.discard).toEqual([top]);
   expect(p.deck).toHaveLength(0);
@@ -177,7 +180,7 @@ test("exact bucket recovery counts eligible cards, excluding the paid or source 
       excludePaidCards: true,
       destination: "hand",
     },
-    [4, 4],
+    ["cn:4", "cn:4"],
   );
   p.discard.push(...p.deck.splice(0));
   const paid = p.discard[0]!;

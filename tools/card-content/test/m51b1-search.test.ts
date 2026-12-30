@@ -19,17 +19,17 @@ import {
 import { act, hand, permutation } from "./match.js";
 import { profile, release, format, start } from "./m51a-fixture.js";
 
-const psychic = 12655;
-const lightning = 12654;
-const flower = 13096;
-const espurr = 13094;
-const zapdos = 13087;
-const fusion = 13129;
-const supporter = 13124;
-const lotto = 13115;
-const trio = 13127;
-const mountain = 13128;
-const refs = (s: MatchState, print: number) =>
+const psychic = "cn:12655";
+const lightning = "cn:12654";
+const flower = "cn:13096";
+const espurr = "cn:13094";
+const zapdos = "cn:13087";
+const fusion = "cn:13129";
+const supporter = "cn:13124";
+const lotto = "cn:13115";
+const trio = "cn:13127";
+const mountain = "cn:13128";
+const refs = (s: MatchState, print: string) =>
   prompt(s)
     .candidates!.filter((c) => c.print === print)
     .map((c) => c.searchRef);
@@ -53,7 +53,7 @@ const revealed = (s: MatchState) =>
 const shuffles = (s: MatchState, seat: SeatId = "A") =>
   s.events.filter((e) => e.type === "deckShuffled" && e.seat === seat).length;
 
-function call(variant: number, picked: number) {
+function call(variant: string, picked: number) {
   const s = start([flower, psychic], {
     tail: [espurr, zapdos, supporter, supporter, variant],
     tape: [permutation(45 - picked).reverse()],
@@ -103,12 +103,12 @@ test.each([0, 1])(
   },
 );
 
-function lottoSearch(variant: number, picked: number) {
+function lottoSearch(variant: string, picked: number) {
   const s = start(
     [
       espurr,
       lotto,
-      ...Array<number>(12).fill(psychic),
+      ...Array<string>(12).fill(psychic),
       zapdos,
       fusion,
       supporter,
@@ -123,11 +123,11 @@ function lottoSearch(variant: number, picked: number) {
   return play(s, lotto);
 }
 
-test.each([fusion, lightning, 0])(
-  "Energy Loto inspects just seven and permits any printed Energy (%i)",
+test.each([fusion, lightning, null])(
+  "Energy Loto inspects just seven and permits any printed Energy (%s)",
   (pick) => {
-    const a = lottoSearch(psychic, Number(pick !== 0));
-    const b = lottoSearch(lightning, Number(pick !== 0));
+    const a = lottoSearch(psychic, Number(pick !== null));
+    const b = lottoSearch(lightning, Number(pick !== null));
     expect(prompt(a).candidates?.map((c) => c.print)).toEqual([
       zapdos,
       fusion,
@@ -163,7 +163,7 @@ test.each([fusion, lightning, 0])(
 
 test("Chili, Cilan & Cress search only Fusion Strike Pokemon, not non-Fusion Pokemon or Fusion Energy", () => {
   const source = start([espurr, trio], {
-    tail: [flower, 13097, 13098, 13093, zapdos, fusion],
+    tail: [flower, "cn:13097", "cn:13098", "cn:13093", zapdos, fusion],
     tape: [permutation(42).reverse()],
   });
   const pending = play(cycle(source), trio);
@@ -171,16 +171,16 @@ test("Chili, Cilan & Cress search only Fusion Strike Pokemon, not non-Fusion Pok
   expect(p).toMatchObject({ min: 0, max: 3, zone: "deck" });
   expect(p.candidates?.filter((c) => p.options.includes(c.searchRef)).map((c) => c.print)).toEqual([
     flower,
-    13097,
-    13098,
-    13093,
+    "cn:13097",
+    "cn:13098",
+    "cn:13093",
   ]);
   assertPrivate(pending);
   reject(pending, [refs(pending, zapdos)[0]!]);
   reject(pending, [refs(pending, fusion)[0]!]);
   reject(pending, p.options.map(String));
-  const done = resume(select(resume(pending), flower, 13097, 13098));
-  expect(revealed(done)).toEqual([[flower, 13097, 13098]]);
+  const done = resume(select(resume(pending), flower, "cn:13097", "cn:13098"));
+  expect(revealed(done)).toEqual([[flower, "cn:13097", "cn:13098"]]);
   expect(shuffles(done)).toBe(1);
   expect(done.players.A.supporterUsed).toBe(true);
 });
@@ -189,7 +189,7 @@ function mountainStart(full = false) {
   const content = structuredClone(profile.content);
   // Independently verified historical Dragon basic and evolution are injected only
   // for this predicate-boundary test; production membership is unchanged.
-  for (const print of [17534, 17535]) {
+  for (const print of ["cn:17534", "cn:17535"]) {
     const historical = Object.values(release.profiles).find(
       (p) => p.content.prints[print],
     )!.content;
@@ -204,11 +204,11 @@ function mountainStart(full = false) {
     [
       espurr,
       mountain,
-      ...(full ? [13091, 13090, 13103, 13105, 13106] : []),
-      ...Array<number>(full ? 7 : 12).fill(psychic),
+      ...(full ? ["cn:13091", "cn:13090", "cn:13103", "cn:13105", "cn:13106"] : []),
+      ...Array<string>(full ? 7 : 12).fill(psychic),
       zapdos,
-      17534,
-      17535,
+      "cn:17534",
+      "cn:17535",
       flower,
       lightning,
     ],
@@ -241,18 +241,18 @@ test.each([false, true])(
     const legal = prompt(pending)
       .candidates?.filter((c) => prompt(pending).options.includes(c.searchRef))
       .map((c) => c.print);
-    expect(legal).toEqual([zapdos, 17534]);
+    expect(legal).toEqual([zapdos, "cn:17534"]);
     assertPrivate(pending);
-    reject(pending, [refs(pending, 17535)[0]!]);
+    reject(pending, [refs(pending, "cn:17535")[0]!]);
     reject(pending, [refs(pending, flower)[0]!]);
     reject(pending, [refs(pending, lightning)[0]!]);
-    const done = resume(select(resume(pending), 17534));
+    const done = resume(select(resume(pending), "cn:17534"));
     expect(
       prints(
         done,
         done.players.A.bench.map((e) => e.layers.at(-1)!.card),
       ),
-    ).toEqual([17534]);
+    ).toEqual(["cn:17534"]);
     expect(actions(done).some((a) => a.kind === "use_stadium")).toBe(false);
     expect(actions(pass(done)).some((a) => a.kind === "use_stadium")).toBe(true);
     expect(shuffles(done)).toBe(1);

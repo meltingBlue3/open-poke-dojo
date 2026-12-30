@@ -18,8 +18,8 @@ test.each([0, 1, 2])("M7.21 private search stops after %i layers and shuffles on
       { ...mon("end"), basic: false, stage: "stage2", evolvesFrom: "middle" },
       item("search"),
     ],
-    [3, 6],
-    { tail: [1, 4, 5], tape: [Array.from({ length: 45 - layers }, (_, i) => i)] },
+    ["cn:3", "cn:6"],
+    { tail: ["cn:1", "cn:4", "cn:5"], tape: [Array.from({ length: 45 - layers }, (_, i) => i)] },
   );
   g.pass();
   g.pass();
@@ -50,14 +50,14 @@ test.each([0, 1, 2])("M7.21 private search stops after %i layers and shuffles on
 test("M7.21 script recovery filters forbidden instances and rejects forged answers", () => {
   const g = game(
     [mon("host"), { ...mon("sealed"), script: "seal" }, item("mill"), item("rescue")],
-    [3, 5, 6],
-    { tail: [4, 2] },
+    ["cn:3", "cn:5", "cn:6"],
+    { tail: ["cn:4", "cn:2"] },
   );
   g.play("mill");
   const s = g.play("rescue");
   const p = currentPrompt(s);
   expect(p.options).toHaveLength(1);
-  expect(p.candidates?.map((c) => c.print)).toEqual([2]);
+  expect(p.candidates?.map((c) => c.print)).toEqual(["cn:2"]);
   expect(
     advanceMatch(
       s,
@@ -75,8 +75,8 @@ test("M7.21 active tax blocks declaration until suppressed, execution evidence s
       { ...mon("taxer"), abilities: [skill("tax")] },
       mute,
     ],
-    [3, 5],
-    { B: [4] },
+    ["cn:3", "cn:5"],
+    { B: ["cn:4"] },
   );
   const attack = { kind: "attack", attack: "free" } as const;
   expect(g.actions()).not.toContainEqual(attack);
@@ -124,8 +124,8 @@ test("M7.21 manual ability and Trainer recoveries reopen after suppression", () 
       trainer("get", [recover]),
       mute,
     ],
-    [3, 5, 6, 7],
-    { B: [4], tail: [2, 1] },
+    ["cn:3", "cn:5", "cn:6", "cn:7"],
+    { B: ["cn:4"], tail: ["cn:2", "cn:1"] },
   );
   g.play("mill");
   const trainerAction = { kind: "trainer", cards: [g.ref("get")] };
@@ -155,8 +155,12 @@ test.each([true, false])(
         item("exchange_top"),
         { ...mon("rival"), attacks: [hit("ping")] },
       ],
-      [3, 4, 6],
-      { B: [7], tail: [1, 5], tape: compatible ? [Array.from({ length: 45 }, (_, i) => i)] : [] },
+      ["cn:3", "cn:4", "cn:6"],
+      {
+        B: ["cn:7"],
+        tail: ["cn:1", "cn:5"],
+        tape: compatible ? [Array.from({ length: 45 }, (_, i) => i)] : [],
+      },
     );
     g.attach();
     g.run({ kind: "evolve", card: g.ref("middle"), target: 0 });

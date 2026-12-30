@@ -147,6 +147,7 @@ test("pauses on an unsupported snapshot version without rewriting the sealed ope
 
 test.each([
   { stateSchemaVersion: "4" },
+  { stateSchemaVersion: "5" }, // Pre-M3b numeric print snapshot, same engine version.
   // M7.21 records executing bodies and personal turn history.
   { stateSchemaVersion: "5", engineVersion: "0.5.0" },
   // da8cc3f stored entityAbilityUsed before the optional entry decision. Even a
@@ -174,7 +175,7 @@ test.each([
       const { row: current, token } = await startMirror(server);
       await server.close();
       server = undefined;
-      expect(current.versionManifest.stateSchemaVersion).toBe("5");
+      expect(current.versionManifest.stateSchemaVersion).toBe("6");
       expect(isCompatibleVersionManifest(current.versionManifest)).toBe(true);
       for (const key of [
         "stateSchemaVersion",

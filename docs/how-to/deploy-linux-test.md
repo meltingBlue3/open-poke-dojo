@@ -67,3 +67,9 @@ vmstat 1 5
 2. **升级前备份 `opd_test` 数据库**。安排停写，停止测试单元，确认连接指向专用测试库。用 PostgreSQL 18 的 [pg_dump](https://www.postgresql.org/docs/18/app-pgdump.html) 将自定义格式备份写入受限的发布目录外路径，例如 `pg_dump -Fc -d opd_test -f "$backup"`（`backup` 指向新文件）。在另一隔离空库用 `pg_restore --exit-on-error -d "$restore_db" "$backup"` 验证可恢复后再继续。备份或恢复失败时保留旧版本，勿启动新版本的自动迁移。
 3. 核对已安装单元与新包模板。切换符号链接不会更新 `/etc/systemd/system/opd-test.service`，如需同步内存限制，保留本机用户和路径配置，验证后执行 `systemctl daemon-reload`。先记录旧首页的 JS 和 CSS 地址。运行 `python3 install.py activate "$rid" "$root"` 成功后启动服务，重复首次验收，确认实际生效的水位和重启次数。用原浏览器普通刷新首页和深链接，确认加载新版，旧版与新版 JS、CSS 均返回 200，缺失的 `/assets/missing.js` 仍返回 404。
 4. 旧程序与现有数据库迁移历史、冻结对局/引擎版本都兼容时，停止单元，`python3 install.py activate <旧标识> /srv/opd-test` 后重新启动。脚本不会反向执行 SQL。若不兼容，保留现状，先把备份恢复到另一个隔离库并验证，再决定是否切换，不要自动清库或覆盖当前库。保留旧产物、原始版本信息与管理员管理的卡图。
+
+### M3b 切换（仅测试环境）
+
+新发布的 `card-art/{thumbs,webp}/{cn,en,ja}/<slug>.webp` 不含冒号。先在独立资产目录准备两个尺寸的 `cn/` 子目录并从旧平铺目录复制简中图片；外文图片只放自己的语种目录。用发布的 `check-art.mjs` 检查两个尺寸的文件头后再切换 Caddy 配置。只有本地 Vite 才会在简中子目录文件不存在时读旧路径，部署端没有回退。
+
+`aliyun-test` 如要清除旧测试卡组/对局，应先停服并备份数据库、验证恢复演练，再由管理员确认目标是专用测试库后，在隔离的新库初始化既有迁移、验证内容包和对局后切换；保留旧库作回退。不要对生产执行清库、不要改写历史对局 JSON 或冻结内容包。M3b 本身不执行部署或清库。

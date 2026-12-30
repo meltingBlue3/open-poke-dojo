@@ -13,6 +13,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./print-id": {
+      "types": "./dist/print-id.d.ts",
+      "import": "./dist/print-id.js"
     }
   },
   "dependencies": {

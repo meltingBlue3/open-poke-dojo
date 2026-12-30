@@ -23,10 +23,10 @@ const scope = {
   evidence: ref,
 };
 const registry = [
-  { printId: 1, gameplayId: "grass", setCode: "S", collectorNumber: "1/S" },
-  { printId: 209, gameplayId: "eevee", setCode: "S", collectorNumber: "209/S" },
-  { printId: 881, gameplayId: "ball", setCode: "S", collectorNumber: "881/S" },
-  { printId: 13927, gameplayId: "other", setCode: "S", collectorNumber: "13927/S" },
+  { printId: "cn:1", gameplayId: "grass", setCode: "S", collectorNumber: "1/S" },
+  { printId: "cn:209", gameplayId: "eevee", setCode: "S", collectorNumber: "209/S" },
+  { printId: "cn:881", gameplayId: "ball", setCode: "S", collectorNumber: "881/S" },
+  { printId: "cn:13927", gameplayId: "other", setCode: "S", collectorNumber: "13927/S" },
 ];
 const dir = mkdtempSync(join(tmpdir(), "opd-batch-facts-")),
   dbPath = join(dir, "source.sqlite3");
@@ -102,30 +102,30 @@ test("batch CLI emits exactly the reviewed snapshot; real source-policy compile 
   const { facts, receipt: r } = JSON.parse(emitted.stdout);
   // Same ordered row digest and crosswalk consumed by source-policy authoring.
   expect(r.factsSha256).toBe(
-    fingerprint(facts.map((r: { printId: number }) => [r.printId, fingerprint(r)])),
+    fingerprint(facts.map((r: { printId: string }) => [r.printId, fingerprint(r)])),
   );
   expect(
-    facts.map((r: { printId: number; gameplayId: string }) => [r.printId, r.gameplayId]),
+    facts.map((r: { printId: string; gameplayId: string }) => [r.printId, r.gameplayId]),
   ).toEqual(registry.map((r) => [r.printId, r.gameplayId]));
   const p = buildBatchFacts(src, dbPath, registry, scope).facts;
-  const find = (id: number) => p.find((r) => r.printId === id)!.facts;
+  const find = (id: string) => p.find((r) => r.printId === id)!.facts;
   const run = compileEligibility(
     official,
     p.map((r) => r.facts),
   );
-  expect(run(find(881).key, "2026-11-16", "practice")).toMatchObject({
+  expect(run(find("cn:881").key, "2026-11-16", "practice")).toMatchObject({
     physicalEligibility: { verdict: "unknown" },
     decision: { reason: "reviewed_product_practice", verdict: "legal" },
   });
-  expect(run(find(209).key, "2026-11-16", "practice").decision).toMatchObject({
+  expect(run(find("cn:209").key, "2026-11-16", "practice").decision).toMatchObject({
     reason: "banned",
     clauseIds: ["marshadow-let-loose"],
   });
-  expect(run(find(13927).key, "2026-11-16", "practice").decision.reason).toBe(
+  expect(run(find("cn:13927").key, "2026-11-16", "practice").decision.reason).toBe(
     "reviewed_product_practice",
   );
-  expect(run(find(13927).key, "2026-11-16", "tournament").decision.verdict).toBe("unknown");
-  const witness = find(881);
+  expect(run(find("cn:13927").key, "2026-11-16", "tournament").decision.verdict).toBe("unknown");
+  const witness = find("cn:881");
   const later = {
     ...witness,
     key: "other:print",
@@ -144,16 +144,16 @@ test("batch CLI emits exactly the reviewed snapshot; real source-policy compile 
   expect(withProxy(later.key, "2026-11-16", "practice").decision.reason).toBe(
     "witness_not_strictly_legal",
   );
-  expect(find(881).practiceProduct?.completeAbilities).toBe(false);
-  const incomplete = structuredClone(find(13927));
+  expect(find("cn:881").practiceProduct?.completeAbilities).toBe(false);
+  const incomplete = structuredClone(find("cn:13927"));
   incomplete.practiceProduct!.completeAbilities = false;
   expect(
     compileEligibility(official, [incomplete])(incomplete.key, "2026-11-16", "practice").decision
       .reason,
   ).toBe("possible_ban");
   expect(
-    compileEligibility({ ...official, banCoverage: "partial" }, [find(881)])(
-      find(881).key,
+    compileEligibility({ ...official, banCoverage: "partial" }, [find("cn:881")])(
+      find("cn:881").key,
       "2026-11-16",
       "practice",
     ).decision.reason,
@@ -185,7 +185,7 @@ test("unreviewed cohort, missing row, duplicate identical row, conflicting row a
     same();
     sql("UPDATE commodity_products SET sales_date='2026-11-17'");
     const corrected = build(),
-      row = corrected.facts.find((p) => p.printId === 881)!.facts;
+      row = corrected.facts.find((p) => p.printId === "cn:881")!.facts;
     expect(corrected.receipt.cardRowsSha256).toBe(original.receipt.cardRowsSha256);
     expect(corrected.reviewSha256).not.toBe(original.reviewSha256);
     expect(corrected.receipt.factsSha256).not.toBe(original.receipt.factsSha256);
@@ -220,8 +220,8 @@ test("bad registry join, changed seven-column card data and wrong batch pin fail
     src,
     dbPath,
     [
-      { printId: 1, gameplayId: "grass" },
-      { ...registry[0], printId: 99999 },
+      { printId: "cn:1", gameplayId: "grass" },
+      { ...registry[0], printId: "cn:99999" },
     ],
     scope,
   );
@@ -254,12 +254,12 @@ test("receipt enumerates actual confirmed correction applications without copyin
     const result = buildBatchFacts(
       source,
       dbFile,
-      [{ printId: 1716, gameplayId: "Y278", setCode: "CSM2DC", collectorNumber: "131/342" }],
+      [{ printId: "cn:1716", gameplayId: "Y278", setCode: "CSM2DC", collectorNumber: "131/342" }],
       scope,
     );
     expect(result.corrections).toEqual([
       {
-        printId: 1716,
+        printId: "cn:1716",
         decisionId: "dec-e0766-gx-extra-energy",
         revision: 1,
         outcome: "applied",

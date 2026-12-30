@@ -30,8 +30,8 @@ const config: MatchConfig = {
   content: {
     version: "test",
     prints: {
-      1: { printId: 1, gameplayId: energy },
-      2: { printId: 2, gameplayId: creature },
+      "cn:1": { printId: "cn:1", gameplayId: energy },
+      "cn:2": { printId: "cn:2", gameplayId: creature },
     },
     definitions: {
       [energy]: {
@@ -58,7 +58,7 @@ const config: MatchConfig = {
       },
     },
   },
-  decks: { A: [1, 2, 2, 1, 2], B: [1, 2, 1, 2] },
+  decks: { A: ["cn:1", "cn:2", "cn:2", "cn:1", "cn:2"], B: ["cn:1", "cn:2", "cn:1", "cn:2"] },
   random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
 };
 const a = (i: number) => instanceId("A", i);
@@ -435,9 +435,9 @@ describe("private cross-step selection", () => {
     const { tx, s, evolved } = deckEvolutionFixture();
     const p = s.players.A;
     p.active = p.bench.shift()!;
-    s.config.content.prints[3] = { printId: 3, gameplayId: evolved };
+    s.config.content.prints["cn:3"] = { printId: "cn:3", gameplayId: evolved };
     const card = p.prizes.pop()!.card!;
-    s.instances[card]!.printId = 3;
+    s.instances[card]!.printId = "cn:3";
     p.deck.push(card);
     boardOps.swap(tx, "A", 0, "bench", { source: "trainer" });
     const host = p.active;
@@ -479,7 +479,7 @@ describe("handler-owned prompt metadata", () => {
     expect(prompt.kind).toBe("select_target");
     expect(projectEffectPromptMeta(s, frame, prompt, "A")).toEqual({
       kind: "energy",
-      energyPrint: 1,
+      energyPrint: "cn:1",
     });
     expect(projectEffectPromptMeta(s, frame, prompt, "B")).toBeUndefined();
     expect(
@@ -492,11 +492,11 @@ describe("handler-owned prompt metadata", () => {
     attachmentOps.prepareEnergy(tx, [a(0)], node.kind);
     expect(projectEffectPromptMeta(s, frame, prompt, "A")).toEqual({
       kind: "energy",
-      energyPrint: 1,
+      energyPrint: "cn:1",
     });
     flowOps.prompt(tx, prompt);
     expect(project(s, { role: "player", seat: "A" })).toMatchObject({
-      promptMeta: { energyPrint: 1 },
+      promptMeta: { energyPrint: "cn:1" },
     });
     expect(project(s, { role: "player", seat: "B" })).toMatchObject({ promptMeta: null });
     expect(project(s, { role: "spectator" })).toMatchObject({ promptMeta: null });

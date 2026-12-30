@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000815",
-      "printId": 16260,
+      "printId": "cn:16260",
       "setCode": "CSV7C",
       "collectorNumber": "094/204",
       "slotText": { "E0369": "如果对手的战斗宝可梦是【超】宝可梦的话，则追加造成30伤害。" }
     },
     {
       "gameplayId": "GC-000815",
-      "printId": 16373,
+      "printId": "cn:16373",
       "setCode": "CSV7C",
       "collectorNumber": "207/204",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000815",
-      "printId": 17289,
+      "printId": "cn:17289",
       "setCode": "PROMOSVEVENT02",
       "collectorNumber": "183/SV-P",
       "slotText": {

@@ -1,3 +1,4 @@
+import { toCnSourceRow } from "../../cards/src/print-id.js";
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import type { ScenarioStep } from "./table-scenarios.js";
@@ -391,13 +392,36 @@ test.skipIf(!frozen)(
     try {
       db.exec("PRAGMA query_only=ON");
       const ids = [
-        10888, 12347, 12570, 14193, 14354, 14644, 15088, 16820, 18765, 18776, 19263, 20141, 20145,
-        20146, 20152, 20153, 20169, 20682, 20710, 20770, 20773, 22393, 22534, 22868, 22871,
+        "cn:10888",
+        "cn:12347",
+        "cn:12570",
+        "cn:14193",
+        "cn:14354",
+        "cn:14644",
+        "cn:15088",
+        "cn:16820",
+        "cn:18765",
+        "cn:18776",
+        "cn:19263",
+        "cn:20141",
+        "cn:20145",
+        "cn:20146",
+        "cn:20152",
+        "cn:20153",
+        "cn:20169",
+        "cn:20682",
+        "cn:20710",
+        "cn:20770",
+        "cn:20773",
+        "cn:22393",
+        "cn:22534",
+        "cn:22868",
+        "cn:22871",
       ];
       const row = db.prepare(
         "SELECT id,name,yoren_code,card_type,commodity_code,list_json,detail_json FROM cards WHERE id=?",
       );
-      const actual = ids.map((id) => Object.values(row.get(id)!));
+      const actual = ids.map((id) => Object.values(row.get(toCnSourceRow(id))!));
       expect(createHash("sha256").update(JSON.stringify(actual)).digest("hex")).toBe(
         "df13f643007b349b725d1ae0354c32ac82ac9936b960b3b6aa80b306dbbdcb17",
       );

@@ -9,14 +9,16 @@ const read = (path: string) => JSON.parse(readFileSync(resolve(root, path), "utf
 const real = () => {
   const [policy] = policySchema.array().parse(read("content/source/eligibility/policies.json"));
   const { eligibility } = authoringInput(resolve(root, "content/source")) as {
-    eligibility: { facts: { printId: number; facts: PrintFacts }[] };
+    eligibility: { facts: { printId: string; facts: PrintFacts }[] };
   };
   const rows = eligibility.facts;
   // Keep this test fixed to the original C/D/E publication cohort, even as
   // the shared source-fact catalogue grows for independent historical dates.
   const artifact = read("content/packages/cn-multi-7.3-c.json");
   const cohort = new Set(
-    artifact.formats.find((f: { id: string }) => f.id === "era-tag-team-cde").playablePrintIds,
+    artifact.formats
+      .find((f: { id: string }) => f.id === "era-tag-team-cde")
+      .playablePrintIds.map((id: number) => "cn:" + id),
   );
   const scoped = rows.filter((r) => cohort.has(r.printId));
   const prints = printSchema.array().parse(scoped.map((r) => r.facts));
@@ -33,7 +35,7 @@ test("real TAG TEAM practice facts: only exactly dated PROMO is physically verif
     [...byId]
       .filter(([, p]) => run(p.key, date, "tournament").decision.verdict === "legal")
       .map(([id]) => id),
-  ).toEqual([3388]);
+  ).toEqual(["cn:3388"]);
   expect(prints.every((p) => run(p.key, date, "practice").decision.verdict === "legal")).toBe(true);
   expect(policy.practiceReprints).toHaveLength(8);
   for (const l of policy.practiceReprints) {
@@ -48,7 +50,7 @@ test("real TAG TEAM practice facts: only exactly dated PROMO is physically verif
       "outside_reviewed_dates",
     );
   }
-  for (const id of [1748, 2753, 2754, 3092, 3093, 3422]) {
+  for (const id of ["cn:1748", "cn:2753", "cn:2754", "cn:3092", "cn:3093", "cn:3422"]) {
     const result = run(byId.get(id)!.key, date, "practice");
     expect(result.decision.reason).toBe("reviewed_product_practice");
     expect(result.physicalEligibility.verdict).toBe("unknown");
@@ -60,13 +62,13 @@ test("real TAG TEAM practice facts: only exactly dated PROMO is physically verif
         .some((s) => s.includes("末尾 12 是加号")),
     ).toBe(true);
   }
-  expect(byId.get(3388)!.release).toMatchObject({ kind: "by", date: "2023-03-26" });
+  expect(byId.get("cn:3388")!.release).toMatchObject({ kind: "by", date: "2023-03-26" });
 });
 
 test("explicit catalogue witness cannot grant eligibility for an unlinked, changed, banned or absent print or through a chained substitute", () => {
   const { policy, prints, byId } = real();
-  const subject = byId.get(11938)!;
-  const witness = byId.get(4340)!;
+  const subject = byId.get("cn:11938")!;
+  const witness = byId.get("cn:4340")!;
   const laterUnreviewed = { ...subject, key: "test:new-later-art", number: "112/127" };
   let run = compileEligibility(policy, [...prints, laterUnreviewed]);
   expect(run(laterUnreviewed.key, date, "practice")).toMatchObject({
@@ -86,25 +88,25 @@ test("explicit catalogue witness cannot grant eligibility for an unlinked, chang
     expect(result.physicalEligibility.verdict).not.toBe("legal");
   }
   check((x) => {
-    x.byId.get(4340)!.revision = "new-revision";
+    x.byId.get("cn:4340")!.revision = "new-revision";
   });
   check((x) => {
-    delete x.byId.get(4340)!.practiceProduct;
+    delete x.byId.get("cn:4340")!.practiceProduct;
   });
   check((x) => {
-    x.byId.get(4340)!.practiceProduct!.saleOn = "2024-03-02";
+    x.byId.get("cn:4340")!.practiceProduct!.saleOn = "2024-03-02";
   });
   check((x) => {
-    x.byId.get(11938)!.practiceProduct!.saleOn = "2025-02-01";
+    x.byId.get("cn:11938")!.practiceProduct!.saleOn = "2025-02-01";
   });
   check((x) => {
-    x.byId.get(4340)!.mark = "F";
+    x.byId.get("cn:4340")!.mark = "F";
   });
   check((x) => {
-    x.byId.get(4340)!.name = "incorrect name";
+    x.byId.get("cn:4340")!.name = "incorrect name";
   });
   check((x) => {
-    x.byId.get(4340)!.region = "TW";
+    x.byId.get("cn:4340")!.region = "TW";
   });
   check((x) => {
     x.policy.banCoverage = "partial";
@@ -124,7 +126,7 @@ test("explicit catalogue witness cannot grant eligibility for an unlinked, chang
   check((x) => {
     // A future member has a valid reviewed catalogue link itself, but cannot
     // substitute as a historical witness for another print.
-    const other = x.byId.get(11948)!;
+    const other = x.byId.get("cn:11948")!;
     const link = x.policy.practiceReprints.find((r) => r.print.key === subject.key)!;
     other.name = subject.name;
     link.witness = { key: other.key, revision: other.revision };
@@ -134,7 +136,7 @@ test("explicit catalogue witness cannot grant eligibility for an unlinked, chang
 
 test("known out-of-scope and corrected marks stay excluded, missing facts never become verified physical eligibility", () => {
   const { policy, byId } = real();
-  const old = byId.get(4340)!;
+  const old = byId.get("cn:4340")!;
   const wrongMark = { ...old, key: "test:f-mark", mark: "F", name: "非基本能量" };
   const unavailable = { ...old, key: "test:early-product", product: "CS4DaC" };
   const skyPillar = {

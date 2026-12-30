@@ -12,8 +12,8 @@ last_reviewed: 2026-12-26
 
 ```powershell
 pnpm card-content build --input tools/card-content/examples/starter.json
-pnpm card-content check --input artifacts/packages/sample-v3.json
-pnpm card-content play --input artifacts/packages/sample-v3.json
+pnpm card-content check --input artifacts/packages/sample-v4.json
+pnpm card-content play --input artifacts/packages/sample-v4.json
 ```
 
 样本只覆盖基础能量、伊布和高级球。构建默认将产物写到 Git 忽略的 `artifacts/packages/<version>.json`（可用 `--out` 显式指定），相同字节重复构建成功，已有路径内容不同时拒绝覆盖。修改规则或展示内容时使用新版本，提交源文件、锁文件及对应回归测试；评审时核对 [JSON 格式](../reference/content-package-format.md) 和卡文。现有九个历史兼容测试夹具冻结于 [content/packages](../../content/packages)，不可增删或改动；新版和全卡池产物不得提交到 Git。回退时可使用保留的历史产物或以前的源码提交重建对应版本。
@@ -95,7 +95,7 @@ pnpm card-content list-eras --source $cardsSqlite --era CSV3C
 按[导入指南](verify-card-import.md)准备独立冻结副本和本地确认回执。将回执中的批次、摘要与资料目录传给检查命令。
 
 ```powershell
-pnpm card-content inspect-source --store $store --confirmed-batch $batchId --manifest-sha256 $digest --prints "1,209,881"
+pnpm card-content inspect-source --store $store --confirmed-batch $batchId --manifest-sha256 $digest --prints "cn:1,cn:209,cn:881"
 ```
 
 核对 `yorenCode`、商品编号、收录编号、`availability`、校正和原槽成员。`slots[].cost` 是可确定的能量费用。缺失键仍保留在原槽，只有匹配已核准免能依据时才显示空数组。资料缺失先回到清洗层，原始资料只在本地使用。[单卡编制](author-card-rules.md)从可编制的印刷记录开始。

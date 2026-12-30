@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000212",
-      "printId": 15611,
+      "printId": "cn:15611",
       "setCode": "CSV6C",
       "collectorNumber": "024/128",
       "slotText": { "E2349": "选择这只宝可梦身上附着的1个能量，放回手牌。" }

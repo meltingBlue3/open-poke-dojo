@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001793",
-      "printId": 4153,
+      "printId": "cn:4153",
       "setCode": "CSAC",
       "collectorNumber": "011/024",
       "text": "从牌库找1张进化宝可梦，展示并加入手牌，然后洗牌。"

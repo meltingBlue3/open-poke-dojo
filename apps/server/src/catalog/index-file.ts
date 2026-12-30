@@ -1,3 +1,4 @@
+import { isCardPrintId } from "@open-poke-dojo/cards/print-id";
 import { createHash } from "node:crypto";
 import { closeSync, fstatSync, openSync, readSync } from "node:fs";
 import type { CatalogPrintSummary } from "@open-poke-dojo/protocol";
@@ -10,7 +11,7 @@ const text = z
   .max(256)
   .refine((v) => v.trim() === v && v.isWellFormed());
 const summary = z.strictObject({
-  printId: z.number().int().positive().safe(),
+  printId: z.string().refine(isCardPrintId),
   name: text,
   category: z.enum(["pokemon", "trainer", "energy", "unknown"]),
   attribute: z.number().int().min(1).max(11).nullable(),
@@ -30,7 +31,7 @@ export function parseBrowseIndex(bytes: Uint8Array): CatalogIndexInput {
   const obj = input as Record<string, unknown>;
   if (
     Object.keys(obj).length !== 3 ||
-    obj.schemaVersion !== 1 ||
+    obj.schemaVersion !== 2 ||
     typeof obj.sourceSnapshotId !== "string" ||
     !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/u.test(obj.sourceSnapshotId) ||
     !Array.isArray(obj.prints) ||
@@ -39,7 +40,7 @@ export function parseBrowseIndex(bytes: Uint8Array): CatalogIndexInput {
   )
     throw Error("INVALID_BROWSE_INDEX");
   const prints: CatalogPrintSummary[] = [];
-  const seen = new Set<number>();
+  const seen = new Set<string>();
   for (const value of obj.prints) {
     const row = summary.parse(value);
     if (seen.has(row.printId)) throw Error("DUPLICATE_BROWSE_PRINT");

@@ -385,3 +385,5 @@ flowchart TB
 ## M3a 玩法身份回归
 
 [迁移账本](../archive/milestones/canonical-gc-ids-m3a.md)区分 Silver 永久玩法 ID、Bronze 原始家族编号及印刷事实。正式分片名、定义、嵌套化石形态及现行资格事实必须一致；历史冻结包、原始卡文槽位和 Bronze 七列摘要不随 ID 改名。资格验证分三阶段重建收据，另以赛制可玩印刷集合和 33 套预组逐项对照。
+
+M3b 的[印刷标识回归](../archive/milestones/canonical-print-uids-m3b.md)覆盖源分片/预组/事实、旧包摘要验签、命名空间排序、有界区间展开和英文先行印刷卡图路由。

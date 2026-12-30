@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000634",
-      "printId": 18700,
+      "printId": "cn:18700",
       "setCode": "CSV9C",
       "collectorNumber": "130/208",
       "slotText": { "E2423": "将场上的竞技场放于弃牌区。" }

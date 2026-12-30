@@ -117,13 +117,15 @@ it("M01 paid search resumes with staged source", () => {
   expect(currentPrompt(s).zone).toBe("deck");
 });
 it("M02 pair shares a root", () => {
-  const s = cold(use(start([209, 551, 551], [209, 209], [], [1]), 551));
+  const s = cold(
+    use(start(["cn:209", "cn:551", "cn:551"], ["cn:209", "cn:209"], [], [1]), "cn:551"),
+  );
   expect(s.staging.map((x) => x.frameId)).toEqual([s.stack[0]?.frameId, s.stack[0]?.frameId]);
 });
 it("M03 returned physical card receives new entity identity", () => {
   let s = start(
-    [209, 209, 209, 30016],
-    [209],
+    ["cn:209", "cn:209", "cn:209", "cn:30016"],
+    ["cn:209"],
     [1],
     [],
     [],
@@ -142,7 +144,14 @@ it("M03 returned physical card receives new entity identity", () => {
 });
 it("M04 candy devolution recovers physical basic", () => {
   const s = cycle(
-    start([30006, 30008, 212], [209, 30016], [], [], [], [{ kind: "behavior", id: "devolve" }]),
+    start(
+      ["cn:30006", "cn:30008", "cn:212"],
+      ["cn:209", "cn:30016"],
+      [],
+      [],
+      [],
+      [{ kind: "behavior", id: "devolve" }],
+    ),
   );
   const done = cold(
     use(
@@ -158,7 +167,10 @@ it("M04 candy devolution recovers physical basic", () => {
   expect(active(done).layers).toHaveLength(1);
 });
 it("M05 assembly survives serialization", () => {
-  const s = use(cycle(start([209, 30011, 30012, 30013, 30014, 9001])), 9001);
+  const s = use(
+    cycle(start(["cn:209", "cn:30011", "cn:30012", "cn:30013", "cn:30014", "cn:9001"])),
+    "cn:9001",
+  );
   const done = cold(
     act(
       s,
@@ -168,10 +180,10 @@ it("M05 assembly survives serialization", () => {
   expect(done.players.A.bench[0]?.layers[0]?.cards).toHaveLength(4);
 });
 it("M06 detached role never supplies energy", () => {
-  const s = start([30020, 1688, 30024]);
-  const attached = cold(act(s, { kind: "role", target: 0, card: ref(s, 1688) }));
+  const s = start(["cn:30020", "cn:1688", "cn:30024"]);
+  const attached = cold(act(s, { kind: "role", target: 0, card: ref(s, "cn:1688") }));
   expect(energyUnits(attached, active(attached))).toEqual([[4], [4]]);
-  const done = cold(use(attached, 30024));
+  const done = cold(use(attached, "cn:30024"));
   expect(energyUnits(done, active(done))).toEqual([]);
 });
 it("M07 capacity shrink waits for three tools", () => {
@@ -180,24 +192,24 @@ it("M07 capacity shrink waits for three tools", () => {
   expect(active(answer(s, { kind: "overflow", indices: [0, 1, 2] })).attachments).toHaveLength(1);
 });
 it("M08 second owner alone resumes shrink", () => {
-  const line = [30019, 209, 209, 209, 209, 9100],
+  const line = ["cn:30019", "cn:209", "cn:209", "cn:209", "cn:209", "cn:9100"],
     bench = [1, 2, 3, 4, 5];
   let s = stadium(
     start(
-      [...line, 18777, 1, 1, 1, 1, 1, 1, 9100],
-      [...line, 9100, 1, 1, 1, 1, 1, 1, 9632],
+      [...line, "cn:18777", "cn:1", "cn:1", "cn:1", "cn:1", "cn:1", "cn:1", "cn:9100"],
+      [...line, "cn:9100", "cn:1", "cn:1", "cn:1", "cn:1", "cn:1", "cn:1", "cn:9632"],
       bench,
       bench,
     ),
-    18777,
+    "cn:18777",
   );
-  s = pass(act(s, { kind: "play", card: ref(s, 9100) }));
-  s = stadium(act(s, { kind: "play", card: ref(s, 9100) }), 9632);
+  s = pass(act(s, { kind: "play", card: ref(s, "cn:9100") }));
+  s = stadium(act(s, { kind: "play", card: ref(s, "cn:9100") }), "cn:9632");
   s = cold(step(s, "A", { kind: "overflow", indices: [1] }));
   expect(s.pendingOverflows).toEqual([expect.objectContaining({ seat: "B", excess: 1 })]);
 });
 it("M09 personal turns survive queued turn", () => {
-  const s = cold(pass(use(start([209, 30023]), 30023)));
+  const s = cold(pass(use(start(["cn:209", "cn:30023"]), "cn:30023")));
   expect(s.current).toBe("A");
   expect(s.players.A.personalTurns).toBe(2);
 });
@@ -205,8 +217,8 @@ it("M10 reveal does not take swapped prize", () => {
   const s = cold(
     use(
       start(
-        [209, 30016],
-        [209],
+        ["cn:209", "cn:30016"],
+        ["cn:209"],
         [],
         [],
         [],

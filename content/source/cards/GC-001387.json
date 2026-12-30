@@ -2,21 +2,21 @@
   "prints": [
     {
       "gameplayId": "GC-001387",
-      "printId": 11937,
+      "printId": "cn:11937",
       "setCode": "CSV1C",
       "collectorNumber": "110/127",
       "text": "查看对手的手牌，选择其中1张宝可梦，放回对手的牌库下方。|在自己的回合可以使用任意张物品卡。"
     },
     {
       "gameplayId": "GC-001387",
-      "printId": 13748,
+      "printId": "cn:13748",
       "setCode": "CSVH2aC",
       "collectorNumber": "010/023",
       "text": "查看对手的手牌，选择其中1张宝可梦，放回对手的牌库下方。|在自己的回合可以使用任意张物品卡。"
     },
     {
       "gameplayId": "GC-001387",
-      "printId": 14200,
+      "printId": "cn:14200",
       "setCode": "CSVE2C1",
       "collectorNumber": "147/207",
       "text": "查看对手的手牌，选择其中1张宝可梦，放回对手的牌库下方。|在自己的回合可以使用任意张物品卡。"

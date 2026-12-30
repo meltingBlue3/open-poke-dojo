@@ -1,4 +1,5 @@
-import { createReadStream } from "node:fs";
+import { open } from "node:fs/promises";
+import { isCardPrintId } from "@open-poke-dojo/cards/print-id";
 import { join } from "node:path";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
@@ -10,19 +11,40 @@ function localCardArt(directory: string): Plugin {
   return {
     name: "dojo-local-card-art",
     configureServer(server) {
-      server.middlewares.use("/card-art", (req, res, next) => {
-        const match = /^\/(thumbs|webp)\/([0-9]+\.webp)$/.exec(req.url ?? "");
-        if (!match || (req.method !== "GET" && req.method !== "HEAD")) return next();
-        const stream = createReadStream(join(directory, match[1]!, match[2]!));
-        stream.on("error", () => {
+      server.middlewares.use("/card-art", async (req, res, next) => {
+        const match =
+          /^\/(thumbs|webp)\/(cn|en|ja)\/([A-Za-z0-9][A-Za-z0-9._-]{0,63})\.webp$/u.exec(
+            req.url ?? "",
+          );
+        if (
+          !match ||
+          !isCardPrintId(match[2] + ":" + match[3]) ||
+          (req.method !== "GET" && req.method !== "HEAD")
+        ) {
           res.statusCode = 404;
           res.end();
-        });
-        stream.on("open", () => {
+          return;
+        }
+        const [, variant, locale, slug] = match;
+        const file = slug + ".webp";
+        try {
+          const handle = await open(join(directory, variant!, locale!, file)).catch(
+            (error: NodeJS.ErrnoException) => {
+              if (error.code !== "ENOENT" || locale !== "cn") throw error;
+              return open(join(directory, variant!, file));
+            },
+          );
           res.setHeader("Content-Type", "image/webp");
           res.setHeader("Cache-Control", "private, max-age=3600");
-          stream.pipe(res);
-        });
+          if (req.method === "HEAD") {
+            await handle.close();
+            res.end();
+          } else handle.createReadStream().on("error", next).pipe(res);
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== "ENOENT") return next(error);
+          res.statusCode = 404;
+          res.end();
+        }
       });
     },
   };

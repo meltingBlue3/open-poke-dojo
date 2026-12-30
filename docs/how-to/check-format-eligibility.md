@@ -66,7 +66,7 @@ node "$cli" emit "${args[@]}" --review-sha256 "$REVIEW"
 `pnpm card-content build` 将[编制输入](../../tools/card-content/src/membership-schema.ts)投影为版本包；作者不直接填写产物的 `playablePrintIds`。用同一份输入查看每张印刷被纳入或排除的原因：
 
 ```sh
-pnpm card-content membership --input content/source --format era-csv3c --prints 16129
+pnpm card-content membership --input content/source --format era-csv3c --prints cn:16129
 pnpm card-content build --input content/source --out content/packages/cn-multi-7.3-b.json
 ```
 

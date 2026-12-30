@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000144",
-      "printId": 11424,
+      "printId": "cn:11424",
       "setCode": "151C",
       "collectorNumber": "061/151",
       "slotText": { "E1322": "抛掷1次硬币如果为正面，则追加造成60伤害。" }
     },
     {
       "gameplayId": "GC-000144",
-      "printId": 14021,
+      "printId": "cn:14021",
       "setCode": "CSVL1C",
       "collectorNumber": "094/049",
       "slotText": {

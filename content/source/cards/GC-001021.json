@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001021",
-      "printId": 17411,
+      "printId": "cn:17411",
       "setCode": "CSV8C",
       "collectorNumber": "034/207",
       "slotText": { "E2370": "将这只宝可梦身上附着的能量，全部放于弃牌区。" }

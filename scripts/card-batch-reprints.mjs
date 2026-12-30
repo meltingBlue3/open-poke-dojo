@@ -1,3 +1,4 @@
+import { comparePrintId, isCardPrintId } from "../packages/cards/dist/print-id.js";
 import { readFileSync } from "node:fs";
 import { readSilver, silverRecord, silverSlotText } from "./card-batch-silver.mjs";
 import {
@@ -93,7 +94,7 @@ function match(r, sh, byId) {
   if (sh.revisions.length !== 1) return "ambiguous_revision";
   // Check all already-reviewed prints in this single-revision shard (newest first) so a newer
   // print with an incomplete source field or minor wording refresh does not block exact reprints.
-  const refs = [...sh.prints].sort((a, b) => b.printId - a.printId);
+  const refs = [...sh.prints].sort((a, b) => comparePrintId(b.printId, a.printId));
   let primaryError = null;
   for (const old of refs) {
     const reason = matchPrint(r, def, old, byId);
@@ -180,7 +181,7 @@ function bronzePlan(v) {
     report: {
       projection7_sha256: projection(accepted),
       skipped_count: skipped_mismatch.length,
-      sample: accepted.slice(0, 16).map((r) => r.id),
+      sample: accepted.slice(0, 16).map((r) => "cn:" + r.id),
       skipped_mismatch,
     },
   };
@@ -189,9 +190,9 @@ function bronzePlan(v) {
 function excludedPrints(value) {
   if (value === undefined) return new Set();
   const entries = value.split(",").map((id) => id.trim());
-  if (entries.some((id) => !/^[1-9]\d*$/u.test(id) || !Number.isSafeInteger(Number(id))))
+  if (entries.some((id) => !isCardPrintId(id)))
     throw Error("Invalid --exclude-prints: expected comma-separated print IDs");
-  return new Set(entries.map(Number));
+  return new Set(entries);
 }
 function silverSelection(v) {
   const include = v.gids && new Set(csv(v.gids));
@@ -296,7 +297,17 @@ export async function reprints(v) {
 cli(import.meta.url, () =>
   reprints(
     options(
-      ["db", "silver", "source", "regs", "gids", "exclude-gids", "exclude-prints", "out-report"],
+      [
+        "db",
+        "silver",
+        "locale",
+        "source",
+        "regs",
+        "gids",
+        "exclude-gids",
+        "exclude-prints",
+        "out-report",
+      ],
       ["dry-run", "apply"],
     ),
   ),

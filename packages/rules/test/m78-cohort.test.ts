@@ -1,3 +1,4 @@
+import { comparePrintId, toCnSourceRow } from "../../cards/src/print-id.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
@@ -70,7 +71,7 @@ const evidence = read("docs/specs/battle-rules/data/09-rule-coverage.json") as {
   printIndex: [number, string, string, string[]][];
 };
 const slots = new Map([...evidence.rows, ...evidence.noText].map((x) => [x.id, x]));
-const printed = new Map(evidence.printIndex.map(([id, , , s]) => [id, s]));
+const printed = new Map(evidence.printIndex.map(([id, , , s]) => ["cn:" + id, s]));
 const cohort = ids.map((cohortKey) => {
   const { gid, ...file } = cohortShard(cohortKey);
   return { gid, def: file.revisions[0]!.definition, prints: file.prints, primary: file.prints[0]! };
@@ -98,7 +99,7 @@ test.each(cohort)(
     const sourceIds = printed.get(primary.printId)!.filter((id) => /^[DE]/u.test(id));
     // The old matrix reports a 20-damage Seed Bomb. Only 13055 was corrected to 10.
     expect(def.attacks.map((a) => a.id)).toEqual(
-      sourceIds.map((id) => (primary.printId === 13055 && id === "D1439" ? "D0630" : id)),
+      sourceIds.map((id) => (primary.printId === "cn:13055" && id === "D1439" ? "D0630" : id)),
     );
     for (const a of def.attacks) {
       const slot = slots.get(a.id)!;
@@ -123,7 +124,7 @@ test("the 260 Pokémon match the independent seven-column extract and visually c
             {
               id: p.printId,
               row: [
-                p.printId,
+                toCnSourceRow(p.printId),
                 d.name,
                 p.setCode,
                 p.collectorNumber,
@@ -138,7 +139,7 @@ test("the 260 Pokémon match the independent seven-column extract and visually c
                 d.attacks.map((a) => [
                   a.name,
                   a.cost,
-                  slots.get(p.printId === 13055 && a.id === "D0630" ? "D1439" : a.id)!.dmg,
+                  slots.get(p.printId === "cn:13055" && a.id === "D0630" ? "D1439" : a.id)!.dmg,
                   p.slotText?.[a.id] ?? "none",
                 ]),
               ],
@@ -146,7 +147,7 @@ test("the 260 Pokémon match the independent seven-column extract and visually c
           ]
         : [],
     )
-    .sort((a, b) => a.id - b.id);
+    .sort((a, b) => comparePrintId(a.id, b.id));
   expect(data).toHaveLength(260);
   expect(digest(data.map((x) => x.row))).toBe(
     "7202ef38d3e49975512bd73353001ce8be6eb4e2264d62043487bb2f827f636f",
@@ -155,11 +156,11 @@ test("the 260 Pokémon match the independent seven-column extract and visually c
 test("each of the 521 prints agrees with the SQLite projection and every executable behavior resolves", () => {
   const prints = cohort
     .flatMap(({ def, prints }) => prints.map((p) => ({ p, def })))
-    .sort((a, b) => a.p.printId - b.p.printId);
+    .sort((a, b) => comparePrintId(a.p.printId, b.p.printId));
   const rows = prints.map(({ p, def }) => {
     const body = def.category === "pokemon" ? def : def.asPokemon!;
     return [
-      p.printId,
+      toCnSourceRow(p.printId),
       evidenceOwner(p),
       p.setCode,
       p.collectorNumber,

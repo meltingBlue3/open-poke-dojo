@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000407",
-      "printId": 17443,
+      "printId": "cn:17443",
       "setCode": "CSV8C",
       "collectorNumber": "066/207",
       "slotText": { "F0028": "这只宝可梦所受到的招式的伤害「-30」。" }
     },
     {
       "gameplayId": "GC-000407",
-      "printId": 18549,
+      "printId": "cn:18549",
       "setCode": "CBB5C",
       "collectorNumber": "27 01/07",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000407",
-      "printId": 18550,
+      "printId": "cn:18550",
       "setCode": "CBB5C",
       "collectorNumber": "27 02/07",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-000407",
-      "printId": 18551,
+      "printId": "cn:18551",
       "setCode": "CBB5C",
       "collectorNumber": "27 03/07",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-000407",
-      "printId": 18552,
+      "printId": "cn:18552",
       "setCode": "CBB5C",
       "collectorNumber": "27 04/07",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-000407",
-      "printId": 18553,
+      "printId": "cn:18553",
       "setCode": "CBB5C",
       "collectorNumber": "27 05/07",
       "slotText": {
@@ -54,7 +54,7 @@
     },
     {
       "gameplayId": "GC-000407",
-      "printId": 18554,
+      "printId": "cn:18554",
       "setCode": "CBB5C",
       "collectorNumber": "27 06/07",
       "slotText": {
@@ -63,7 +63,7 @@
     },
     {
       "gameplayId": "GC-000407",
-      "printId": 18555,
+      "printId": "cn:18555",
       "setCode": "CBB5C",
       "collectorNumber": "27 07/07",
       "slotText": {

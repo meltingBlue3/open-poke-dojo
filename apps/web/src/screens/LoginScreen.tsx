@@ -6,11 +6,11 @@ import { useDojoStore } from "../services/dojoStore";
 import { useIsMobile } from "../hooks/useViewport";
 
 const SHOWCASE_CARDS = [
-  [19577, "轰鸣月ex"],
-  [14640, "古剑豹ex"],
-  [16936, "喷火龙ex"],
-  [23353, "皮卡丘ex"],
-  [16904, "沙奈朵ex"],
+  ["cn:19577", "轰鸣月ex"],
+  ["cn:14640", "古剑豹ex"],
+  ["cn:16936", "喷火龙ex"],
+  ["cn:23353", "皮卡丘ex"],
+  ["cn:16904", "沙奈朵ex"],
 ] as const;
 
 function LoginCardPreview({
@@ -18,7 +18,7 @@ function LoginCardPreview({
   cardName,
   onClose,
 }: {
-  cardId: number;
+  cardId: string;
   cardName: string;
   onClose: () => void;
 }) {
@@ -88,9 +88,9 @@ function LoginHeroShowcase({
   onSelectPreview,
 }: {
   isMobile: boolean;
-  failed: Set<number>;
-  onImageError: (id: number) => void;
-  onSelectPreview: (id: number) => void;
+  failed: Set<string>;
+  onImageError: (id: string) => void;
+  onSelectPreview: (id: string) => void;
 }) {
   const visibleCards = isMobile ? SHOWCASE_CARDS.slice(1, 4) : SHOWCASE_CARDS;
   return (
@@ -306,8 +306,8 @@ export function LoginScreen() {
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [preview, setPreview] = useState<number | null>(null);
-  const [failed, setFailed] = useState<Set<number>>(new Set());
+  const [preview, setPreview] = useState<string | null>(null);
+  const [failed, setFailed] = useState<Set<string>>(new Set());
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();

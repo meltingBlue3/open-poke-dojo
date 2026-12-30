@@ -3,9 +3,9 @@ import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import type { ProjectedEntityShape } from "../../../utils/battleHud";
 
 export type SelectedSubject =
-  | { kind: "hand"; ref: string; printId: number }
-  | { kind: "field"; owner: "self" | "opp"; slot: number; printId: number }
-  | { kind: "stadium"; printId: number }
+  | { kind: "hand"; ref: string; printId: string }
+  | { kind: "field"; owner: "self" | "opp"; slot: number; printId: string }
+  | { kind: "stadium"; printId: string }
   | null;
 
 export type BoardInteractionMode =
@@ -26,7 +26,7 @@ export type BoardInteractionMode =
       actions: Action[];
     };
 
-export type ZoneInspectorState = { title: string; prints: number[]; ownDiscard?: true };
+export type ZoneInspectorState = { title: string; prints: string[]; ownDiscard?: true };
 
 export type BattlePlayerView = BattleViewEnvelope["view"]["players"]["A"];
 

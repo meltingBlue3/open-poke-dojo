@@ -67,7 +67,7 @@ export function BattleScreen() {
           e.target instanceof Element
             ? e.target.closest<HTMLElement>(".mat [data-card-print-id]")
             : null;
-        ui.setHoverPrint(face ? Number(face.dataset.cardPrintId) : null);
+        ui.setHoverPrint(face?.dataset.cardPrintId ?? null);
       }}
       onPointerLeave={() => ui.setHoverPrint(null)}
       onPointerDownCapture={(e) => {

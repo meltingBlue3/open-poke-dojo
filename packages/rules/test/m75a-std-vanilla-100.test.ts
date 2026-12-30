@@ -1,3 +1,4 @@
+import { comparePrintId, toCnSourceRow } from "../../cards/src/print-id.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
@@ -76,9 +77,9 @@ test("all 100 primary prints match the independent SQLite field projection", () 
   expect(new Set(primaryPrints.map((x) => x.print.printId)).size).toBe(100);
   expect(cohort.flatMap((x) => x.prints).length).toBeGreaterThanOrEqual(100);
   const rows = primaryPrints
-    .sort((a, b) => a.print.printId - b.print.printId)
+    .sort((a, b) => comparePrintId(a.print.printId, b.print.printId))
     .map(({ print: p, card: d }) => [
-      p.printId,
+      toCnSourceRow(p.printId),
       p.gameplayId,
       d.name,
       p.setCode,

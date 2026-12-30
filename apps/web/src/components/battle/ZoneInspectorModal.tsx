@@ -10,7 +10,7 @@ import styles from "./ZoneInspectorModal.module.css";
 interface ZoneInspectorProps {
   isMobile: boolean;
   zone: ZoneInspectorState;
-  discard: number[];
+  discard: string[];
   catalog: BattleCatalog;
   legalActions: readonly Action[];
   onClose: () => void;
@@ -18,7 +18,7 @@ interface ZoneInspectorProps {
   onZoomCard: (card: CardPresentation) => void;
 }
 
-function summarizeCategories(prints: readonly number[], catalog: BattleCatalog) {
+function summarizeCategories(prints: readonly string[], catalog: BattleCatalog) {
   let pokemon = 0;
   let trainer = 0;
   let energy = 0;

@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000820",
-      "printId": 16332,
+      "printId": "cn:16332",
       "setCode": "CSV7C",
       "collectorNumber": "166/204",
       "slotText": { "E0052": "选择自己牌库中最多3张【基础】宝可梦，放于备战区。并重洗牌库。" }
     },
     {
       "gameplayId": "GC-000820",
-      "printId": 17134,
+      "printId": "cn:17134",
       "setCode": "CBB4C",
       "collectorNumber": "10 01/07",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000820",
-      "printId": 17135,
+      "printId": "cn:17135",
       "setCode": "CBB4C",
       "collectorNumber": "10 02/07",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-000820",
-      "printId": 17136,
+      "printId": "cn:17136",
       "setCode": "CBB4C",
       "collectorNumber": "10 03/07",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-000820",
-      "printId": 17137,
+      "printId": "cn:17137",
       "setCode": "CBB4C",
       "collectorNumber": "10 04/07",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-000820",
-      "printId": 17138,
+      "printId": "cn:17138",
       "setCode": "CBB4C",
       "collectorNumber": "10 05/07",
       "slotText": {
@@ -54,7 +54,7 @@
     },
     {
       "gameplayId": "GC-000820",
-      "printId": 17139,
+      "printId": "cn:17139",
       "setCode": "CBB4C",
       "collectorNumber": "10 06/07",
       "slotText": {
@@ -63,7 +63,7 @@
     },
     {
       "gameplayId": "GC-000820",
-      "printId": 17140,
+      "printId": "cn:17140",
       "setCode": "CBB4C",
       "collectorNumber": "10 07/07",
       "slotText": {
@@ -72,7 +72,7 @@
     },
     {
       "gameplayId": "GC-000820",
-      "printId": 20892,
+      "printId": "cn:20892",
       "setCode": "CSVH5C",
       "collectorNumber": "031/058",
       "slotText": {

@@ -145,7 +145,11 @@ test("a cold observer waits for an atomic commit, keeps the writer lease and rep
     const seat = turn % 2 ? "A" : "B";
     if (turn <= 2) {
       const hand = (await view(seat)).view.players[seat].hand!;
-      await act(seat, { kind: "attach", card: hand.find((c) => c.print === 1)!.ref, target: 0 });
+      await act(seat, {
+        kind: "attach",
+        card: hand.find((c) => c.print === "cn:1")!.ref,
+        target: 0,
+      });
     }
     await act(seat, turn === 1 ? { kind: "pass" } : { kind: "attack", attack: "slot.bite" });
   }
@@ -207,11 +211,11 @@ test("a new process with only the replacement package can resume a sealed choice
       "-e",
       `
  import {createDojoServer,packageProvider} from "./apps/server/dist/index.js";
- import {buildPackage,normalizePackageV2ToV3} from "./packages/cards/dist/index.js";
+ import {buildPackage,normalizeHistoricalPackage} from "./packages/cards/dist/index.js";
  import {createHash} from "node:crypto";
  import {readFileSync} from "node:fs";
  const body=JSON.parse(readFileSync("content/packages/sample-1.json","utf8"));
- Object.assign(body, normalizePackageV2ToV3(body));
+ Object.assign(body, normalizeHistoricalPackage(body));
  delete body.schemaVersion;
  delete body.sha256;
  body.version="replacement";
@@ -296,7 +300,7 @@ test("the real Standard pairing recovers Ultra Ball payment and private search f
   await first.place("B");
   await first.act("A", { kind: "pass" });
   const hand = (await first.view("B")).view.players.B.hand!;
-  const ball = hand.find((c) => c.print === 13610)!;
+  const ball = hand.find((c) => c.print === "cn:13610")!;
   const original = await first.act("B", { kind: "trainer", cards: [ball.ref] });
   const payment = await first.view("B");
   expect(payment.prompt).toMatchObject({ kind: "select_cards", zone: "hand", exact: 2 });
@@ -369,15 +373,15 @@ test("CSV3C recovers private Prize inspection and its exchange on hosts without 
   const hand = (await first.view("A")).view.players.A.hand!;
   const open = await first.act("A", {
     kind: "trainer",
-    cards: [hand.find((c) => c.print === 10212)!.ref],
+    cards: [hand.find((c) => c.print === "cn:10212")!.ref],
   });
   const before = await first.view("A");
   expect(before.prompt).toMatchObject({ zone: "prizes", filterDesc: "exchange_prize" });
   expect(before.prompt!.candidates).toHaveLength(6);
-  const chosen = before.prompt!.candidates!.find((c) => c.print === 10954)!;
+  const chosen = before.prompt!.candidates!.find((c) => c.print === "cn:10954")!;
   const other = await client(first.path + "/view?as=B");
   expect(other.envelope.prompt).toBeNull();
-  expect(other.faces).not.toHaveProperty("10954");
+  expect(other.faces).not.toHaveProperty("cn:10954");
   expect(JSON.stringify(other)).not.toMatch(
     /candidates|searchRef|prizes-A-|prizesShuffled|openingSnapshot/,
   );
@@ -388,13 +392,13 @@ test("CSV3C recovers private Prize inspection and its exchange on hosts without 
   const coldApi = api(two, token);
   const opp = await coldApi(first.path + "/view?as=B");
   expect(opp.envelope).toEqual(other.envelope);
-  expect(opp.faces).not.toHaveProperty("10954");
-  expect((await coldApi(first.path + "/view?as=A")).faces).toHaveProperty("10954");
+  expect(opp.faces).not.toHaveProperty("cn:10954");
+  expect((await coldApi(first.path + "/view?as=A")).faces).toHaveProperty("cn:10954");
   const exchange = await second.act("A", { kind: "select_cards", cards: [chosen.searchRef] });
   const after = await second.view("A");
   expect(after.prompt).toBeNull();
   expect(after.view.players.A.prizes).toEqual(Array(6).fill(true));
-  expect(after.view.players.A.hand?.at(-1)?.print).toBe(10954);
+  expect(after.view.players.A.hand?.at(-1)?.print).toBe("cn:10954");
   expect(after.view.players.A.discard).not.toContain(10212);
   const three = await host(left),
     third = play(three, token, id);
@@ -453,7 +457,7 @@ test("TAG TEAM history resumes the exact private Tag Call choice on another Post
       await first.act(seat, { kind: "bonus", count: 0 });
   }
   const hand = (await first.view("A")).view.players.A.hand!;
-  const tagCall = hand.find((c) => c.print === 3176);
+  const tagCall = hand.find((c) => c.print === "cn:3176");
   expect(tagCall).toBeDefined();
   const issued = await first.act("A", { kind: "trainer", cards: [tagCall!.ref] });
   const before = await first.view("A"),
@@ -527,8 +531,8 @@ test("A–D historical practice restores Jirachi's private top-five choice from 
   const chooser = (await first.view("A")).prompt?.kind === "order" ? "A" : "B";
   await first.act(chooser, { kind: "order", choice: chooser === "A" ? "first" : "second" });
   for (const [seat, print] of [
-    ["A", 3415],
-    ["B", 177],
+    ["A", "cn:3415"],
+    ["B", "cn:177"],
   ] as const) {
     const view = await first.view(seat);
     const card = view.view.players[seat].hand!.find((c) => c.print === print);

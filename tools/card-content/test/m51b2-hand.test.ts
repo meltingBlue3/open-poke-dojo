@@ -31,18 +31,18 @@ import {
 import { answer, input } from "./match.js";
 import { start } from "./m51a-fixture.js";
 
-const sidney = 13123,
-  serena = 13126,
-  tool = 13122,
-  stadium = 13128,
-  specialEnergy = 13129,
-  psychic = 12655,
-  fighting = 12656,
-  machamp = 13100,
-  raichu = 13086,
-  meow = 13094,
-  supporter = 13124,
-  item = 13121;
+const sidney = "cn:13123",
+  serena = "cn:13126",
+  tool = "cn:13122",
+  stadium = "cn:13128",
+  specialEnergy = "cn:13129",
+  psychic = "cn:12655",
+  fighting = "cn:12656",
+  machamp = "cn:13100",
+  raichu = "cn:13086",
+  meow = "cn:13094",
+  supporter = "cn:13124",
+  item = "cn:13121";
 
 function inspect(variant = psychic) {
   return play(
@@ -55,7 +55,7 @@ function inspect(variant = psychic) {
   );
 }
 
-function candidateRefs(s: MatchState, ids: number[]) {
+function candidateRefs(s: MatchState, ids: string[]) {
   return ids.map((id) => prompt(s).candidates!.find((c) => c.print === id)!.searchRef);
 }
 
@@ -182,9 +182,9 @@ test("G20 preserves branch indices, filters the V target from mixed opposing ben
 });
 
 test("real Braixen and Delphox count Serena actually played/discarded; not hand or opposing discard", () => {
-  const fennekin = 13081,
-    braixen = 13082,
-    delphox = 13083;
+  const fennekin = "cn:13081",
+    braixen = "cn:13082",
+    delphox = "cn:13083";
   let s = start([fennekin, braixen, delphox, psychic, psychic, serena, serena], {
     B: [machamp, serena, psychic, meow],
     benchB: [3],

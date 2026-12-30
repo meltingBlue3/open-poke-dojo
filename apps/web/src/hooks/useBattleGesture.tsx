@@ -1,10 +1,11 @@
+import { hitBattleCard } from "./battle/battleCardHit";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useBattleSession } from "../services/battleSession";
 import { CardFace } from "@open-poke-dojo/ui";
 
 export type Drag = {
   ref: string;
-  print: number;
+  print: string;
   x: number;
   y: number;
   sx: number;
@@ -123,7 +124,7 @@ export function useBattleGesture(
   sensitivity: number,
   playable: Set<string>,
   onInspectFieldEntity?:
-    | ((owner: "self" | "opp", slot: number, focusPrintId?: number, isToolPeek?: boolean) => void)
+    | ((owner: "self" | "opp", slot: number, focusPrintId?: string, isToolPeek?: boolean) => void)
     | undefined,
   isPortraitBoard = isTouch,
 ) {
@@ -188,10 +189,9 @@ export function useBattleGesture(
   const start = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!event.isPrimary || event.button !== 0) return;
     stopMomentum();
-    const face = (event.target as Element).closest<HTMLElement>("[data-card-print-id]");
-    const print = Number(face?.dataset.cardPrintId);
-    const card = catalog[print];
-    if (!face || !card) return;
+    const hit = hitBattleCard(event.target as Element, catalog);
+    if (!hit) return;
+    const { face, print, card } = hit;
     const slot = face.closest<HTMLElement>("[data-hand-ref]");
     const ref = slot?.dataset.handRef;
     const board = face.closest(".mat");

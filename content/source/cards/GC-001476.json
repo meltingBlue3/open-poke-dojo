@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001476",
-      "printId": 14773,
+      "printId": "cn:14773",
       "setCode": "CSV5C",
       "collectorNumber": "116/129",
       "text": "这张卡牌，只有在自己的剩余奖赏卡张数，比对手的剩余奖赏卡张数多时才可使用。\n\n回复自己1只宝可梦「60」HP。|在自己的回合可以使用任意张物品卡。"
     },
     {
       "gameplayId": "GC-001476",
-      "printId": 15250,
+      "printId": "cn:15250",
       "setCode": "CSVH3aC",
       "collectorNumber": "011/023",
       "text": "这张卡牌，只有在自己的剩余奖赏卡张数，比对手的剩余奖赏卡张数多时才可使用。\n\n回复自己1只宝可梦「60」HP。|在自己的回合可以使用任意张物品卡。"

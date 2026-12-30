@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000090",
-      "printId": 15672,
+      "printId": "cn:15672",
       "setCode": "CSV6C",
       "collectorNumber": "085/128",
       "slotText": { "E2769": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【混乱】状态。" }

@@ -22,20 +22,20 @@ import {
 import { act, hand } from "./match.js";
 import { format, profile, start } from "./m52a-fixture.js";
 
-const psychic = 14;
-const chick = 5220;
-const corvisquire = 5221;
-const cramorant = 5223;
-const vmax = 5224;
-const applin = 5190;
-const dragapultV = 5208;
-const dragapultVmax = 5209;
-const armor = 99001;
-const health = 99002;
-const host = 99003;
-const protectedHost = 99004;
-const double = 99005;
-const waiver = 99006;
+const psychic = "cn:14";
+const chick = "cn:5220";
+const corvisquire = "cn:5221";
+const cramorant = "cn:5223";
+const vmax = "cn:5224";
+const applin = "cn:5190";
+const dragapultV = "cn:5208";
+const dragapultVmax = "cn:5209";
+const armor = "cn:99001";
+const health = "cn:99002";
+const host = "cn:99003";
+const protectedHost = "cn:99004";
+const double = "cn:99005";
+const waiver = "cn:99006";
 const id = (name: string) => ({
   name,
   gameplayId: name as GameplayCardId,
@@ -61,7 +61,7 @@ function withFixtures() {
     requires: "none" as const,
     effect: [],
   };
-  const defs: [number, CardDefinition][] = [
+  const defs: [string, CardDefinition][] = [
     [host, { ...id("Fixture host"), ...basic }],
     [
       protectedHost,
@@ -108,7 +108,7 @@ function withFixtures() {
   return starter(candidate, dragapultV, psychic);
 }
 const fixtureStart = withFixtures();
-const tool = (s: MatchState, printId: number) =>
+const tool = (s: MatchState, printId: string) =>
   act(s, { kind: "tool", card: hand(s, s.current, printId), target: 0 });
 
 test.each([

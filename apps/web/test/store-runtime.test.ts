@@ -264,10 +264,10 @@ test("facade actions still update local decks and every battle preference", () =
     const first = useDojoStore.getState().createDeck("First", "standard");
     useDojoStore
       .getState()
-      .updateDeck(first.id, { name: "Changed", cards: [{ printId: 1, count: 2 }] });
+      .updateDeck(first.id, { name: "Changed", cards: [{ printId: "cn:1", count: 2 }] });
     const second = useDojoStore.getState().duplicateDeck(first.id)!;
     expect(second.name).toBe("Changed (副本)");
-    expect(second.cards).toEqual([{ printId: 1, count: 2 }]);
+    expect(second.cards).toEqual([{ printId: "cn:1", count: 2 }]);
     useDojoStore.getState().deleteDeck(first.id);
     expect(useDojoStore.getState().account.defaultDeckId).toBe(second.id);
     useDojoStore.getState().setSoloAutoSwitch(false);

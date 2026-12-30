@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001251",
-      "printId": 14765,
+      "printId": "cn:14765",
       "setCode": "CSV5C",
       "collectorNumber": "108/129",
       "slotText": { "E1517": "将对手牌库上方1张卡牌放于弃牌区。" }

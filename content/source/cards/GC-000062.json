@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000062",
-      "printId": 13052,
+      "printId": "cn:13052",
       "setCode": "PROMO21",
       "collectorNumber": "001/SV-P",
       "slotText": { "E2332": "抛掷硬币直到出现反面，追加造成正面次数×30伤害。" }
     },
     {
       "gameplayId": "GC-000062",
-      "printId": 14642,
+      "printId": "cn:14642",
       "setCode": "PROMO21",
       "collectorNumber": "002/SV-P",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000062",
-      "printId": 21498,
+      "printId": "cn:21498",
       "setCode": "PROMO21",
       "collectorNumber": "001/M-P",
       "slotText": {

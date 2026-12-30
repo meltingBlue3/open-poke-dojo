@@ -20,10 +20,10 @@ function practiceMembers(
   format: string,
   basis: Practice,
   presets: Map<string, Preset>,
-  prints: Map<number, Print>,
+  prints: Map<string, Print>,
 ) {
-  const members = new Map<number, string[]>();
-  const admit = (id: number, reason: string) =>
+  const members = new Map<string, string[]>();
+  const admit = (id: string, reason: string) =>
     members.set(id, [...(members.get(id) ?? []), reason].sort());
   for (const roster of index(basis.rosters, (r) => r, "ROSTER_REVIEW").values()) {
     const p = get(presets, roster, "PRESET");
@@ -81,7 +81,7 @@ function publishedPracticePool(
   policy: Policy | undefined,
   { rest, factsByKey }: MembershipInput,
 ) {
-  let publishedPool: Set<number> | undefined;
+  let publishedPool: Set<string> | undefined;
   if (m.kind === "source-policy" && m.presetPracticePool) {
     if (m.mode !== "practice") throw Error("PRESET_POOL_REQUIRES_PRACTICE: " + id);
     publishedPool = new Set(

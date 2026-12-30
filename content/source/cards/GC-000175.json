@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000175",
-      "printId": 11445,
+      "printId": "cn:11445",
       "setCode": "151C",
       "collectorNumber": "082/151",
       "slotText": { "E2408": "选择自己弃牌区中最多2张物品，在给对手看过之后，加入手牌。" }

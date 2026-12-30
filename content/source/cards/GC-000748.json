@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000748",
-      "printId": 15617,
+      "printId": "cn:15617",
       "setCode": "CSV6C",
       "collectorNumber": "030/128",
       "slotText": { "E2026": "选择自己牌库中1张能量，在给对手看过之后，加入手牌。并重洗牌库。" }

@@ -5,8 +5,8 @@ const SAMPLE_PLAIN_DECK = {
   name: "基础验证",
   format: "standard",
   cards: [
-    { printId: 209, count: 1 },
-    { printId: 1, count: 59 },
+    { printId: "cn:209", count: 1 },
+    { printId: "cn:1", count: 59 },
   ],
 };
 async function enter(page: Page) {
@@ -59,7 +59,7 @@ test("packaged catalog supports ordered shares, rejects foreign codes and deals 
   await page.locator("[data-testid^='deck-more-']").first().click();
   await page.locator("[data-testid^='export-deck-']").first().click();
   const code = await page.getByLabel("卡组代码", { exact: true }).inputValue();
-  expect(code).toMatch(/^OPD2-/u);
+  expect(code).toMatch(/^OPD3-/u);
   await page.getByTestId("export-tab-text").click();
   const textExport = await page.getByLabel("文本卡表", { exact: true }).inputValue();
   expect(textExport).toContain("# 宝可梦");
@@ -69,7 +69,7 @@ test("packaged catalog supports ordered shares, rejects foreign codes and deals 
   await expect(page.getByTestId("import-format-standard")).toBeVisible();
   await expect(page.getByTestId("import-format-expanded")).toHaveCount(0);
   await page.keyboard.press("Escape");
-  const field = page.getByPlaceholder("粘贴 OPD2-... 卡组代码");
+  const field = page.getByPlaceholder("粘贴 OPD3-... 卡组代码");
   await field.fill("OPD1-209x1-1x59");
   await page.getByText("确认导入", { exact: true }).click();
   await expect(page.getByText(/卡组代码无效/)).toBeVisible();
@@ -181,7 +181,7 @@ test("package mirror retries a lost start, resumes on reload and ends after five
     await expect(board).toHaveAttribute("data-battle-turn", String(turn));
     await expect(page.getByTestId("pass-turn-btn")).toBeEnabled();
     if (turn <= 2) {
-      await page.getByTestId("player-hand").locator('[data-card-print-id="1"]').last().click();
+      await page.getByTestId("player-hand").locator('[data-card-print-id="cn:1"]').last().click();
       const [attachResp] = await Promise.all([
         page.waitForResponse((r) => r.url().includes("/commands?as=")),
         page.locator('[data-field-slot="0"] [data-card-print-id]').click(),

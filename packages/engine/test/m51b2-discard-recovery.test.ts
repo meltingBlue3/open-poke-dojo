@@ -16,9 +16,9 @@ const cfg: MatchConfig = {
   content: {
     version: "test",
     prints: {
-      1: { printId: 1, gameplayId: source },
-      2: { printId: 2, gameplayId: sameName },
-      3: { printId: 3, gameplayId: energy },
+      "cn:1": { printId: "cn:1", gameplayId: source },
+      "cn:2": { printId: "cn:2", gameplayId: sameName },
+      "cn:3": { printId: "cn:3", gameplayId: energy },
     },
     definitions: {
       [source]: {
@@ -50,7 +50,7 @@ const cfg: MatchConfig = {
       },
     },
   },
-  decks: { A: [1, 2, 3, 3], B: [1, 3, 3] },
+  decks: { A: ["cn:1", "cn:2", "cn:3", "cn:3"], B: ["cn:1", "cn:3", "cn:3"] },
   random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
 };
 const card = (i: number) => instanceId("A", i);

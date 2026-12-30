@@ -54,7 +54,7 @@ test("a different host resumes the shipped private bottom-Trainer choice from Po
     }
     await live.act("A", { kind: "pass" });
     const own = (await live.view("B")).view.players.B.hand!;
-    await live.act("B", { kind: "trainer", cards: [own.find((c) => c.print === 5231)!.ref] });
+    await live.act("B", { kind: "trainer", cards: [own.find((c) => c.print === "cn:5231")!.ref] });
     const cost = (await live.view("B")).prompt!;
     expect(cost).toMatchObject({ zone: "hand", exact: 2 });
     await live.act("B", { kind: "select_cards", cards: cost.options.slice(0, 2) });

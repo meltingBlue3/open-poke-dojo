@@ -1,3 +1,4 @@
+import { isCardPrintId, toCnSourceRow as frozenRowId } from "@open-poke-dojo/cards/print-id";
 import { readConfirmedSource } from "@open-poke-dojo/card-import";
 export interface SourcePin {
   kind: "confirmed";
@@ -9,16 +10,12 @@ export interface SourcePin {
 function open(pin: SourcePin) {
   return readConfirmedSource(pin.store, pin.confirmedBatchId, pin.expectedManifestSha256);
 }
-export function inspectSource(pin: SourcePin, ids: number[]) {
-  if (
-    !ids.length ||
-    new Set(ids).size !== ids.length ||
-    ids.some((id) => !Number.isSafeInteger(id) || id <= 0)
-  )
-    throw Error("Explicit unique positive print IDs required");
+export function inspectSource(pin: SourcePin, ids: string[]) {
+  if (!ids.length || new Set(ids).size !== ids.length || ids.some((id) => !isCardPrintId(id)))
+    throw Error("Explicit unique canonical print IDs required");
   const batch = open(pin);
   const prints = ids.map((printId) => {
-    const data = batch.readPrint(printId);
+    const data = batch.readPrint(frozenRowId(printId));
     const { archive, lineage } = data;
     const out = {
       printId,
@@ -54,3 +51,5 @@ export function inspectSource(pin: SourcePin, ids: number[]) {
     prints,
   };
 }
+
+export { frozenRowId };

@@ -48,8 +48,18 @@ import {
 } from "./scenarios.js";
 
 test("declined concealed prize and ordinary prize yield identical opponent wire messages", () => {
-  function path(id: number) {
-    const s = attack(cycle(start([31030, 1, 1, 1, 1, 1, 1, id], [209, 9100], [], [1])), "lethal");
+  function path(id: string) {
+    const s = attack(
+      cycle(
+        start(
+          ["cn:31030", "cn:1", "cn:1", "cn:1", "cn:1", "cn:1", "cn:1", id],
+          ["cn:209", "cn:9100"],
+          [],
+          [1],
+        ),
+      ),
+      "lethal",
+    );
     const project = (state: MatchState) =>
       wire.buildBattleViewEnvelope(
         state,
@@ -58,8 +68,8 @@ test("declined concealed prize and ordinary prize yield identical opponent wire 
         (match, seat, version) => [match, seat, version].join("-"),
       );
     const chosen = answer(s, { kind: "prize", slot: 0 });
-    if (id !== 1) expect(project(chosen)).toEqual(project(s));
-    const done = id === 1 ? chosen : pick(chosen);
+    if (id !== "cn:1") expect(project(chosen)).toEqual(project(s));
+    const done = id === "cn:1" ? chosen : pick(chosen);
     const state = answer(done, { kind: "promote", bench: 0 });
     const env = project(state);
     expect(env.actionToken).toBeTruthy();
@@ -87,14 +97,14 @@ test("declined concealed prize and ordinary prize yield identical opponent wire 
     ).toBe(false);
     return { env, ack, version: state.commitVersion };
   }
-  const ordinary = path(1),
-    special = path(31017);
+  const ordinary = path("cn:1"),
+    special = path("cn:31017");
   expect(special.version).toBe(ordinary.version + 1);
   expect(special.env).toEqual(ordinary.env);
   expect(special.ack).toEqual(ordinary.ack);
 });
 test("only an active action seat receives actions and exact optional keys survive conversion", () => {
-  const state = start([209]);
+  const state = start(["cn:209"]);
   const env = wire.buildBattleViewEnvelope(
     state,
     { role: "player", seat: "A" },
@@ -135,8 +145,19 @@ test("only an active action seat receives actions and exact optional keys surviv
 test("direct placement filters banned cards, caps multi-picks and rejects excess", () => {
   const state = use(
     start(
-      [209, 209, 209, 209, 9100, 30016, ...Array<number>(8).fill(1), 31010, 9101, 9102],
-      [9100],
+      [
+        "cn:209",
+        "cn:209",
+        "cn:209",
+        "cn:209",
+        "cn:9100",
+        "cn:30016",
+        ...Array<string>(8).fill("cn:1"),
+        "cn:31010",
+        "cn:9101",
+        "cn:9102",
+      ],
+      ["cn:9100"],
       [1, 2, 3, 4],
       [],
       [],
@@ -145,7 +166,7 @@ test("direct placement filters banned cards, caps multi-picks and rejects excess
   );
   const p = currentPrompt(state);
   expect(p.max).toBe(1);
-  const banned = p.candidates!.find((c) => c.print === 31010)!;
+  const banned = p.candidates!.find((c) => c.print === "cn:31010")!;
   expect(p.options).not.toContain(banned.searchRef);
   expect(p.options).toHaveLength(2);
   for (const cards of [[banned.searchRef], p.options.map(String)])
@@ -173,7 +194,7 @@ test("format binds simulator and engine admission, verification prints are unava
       DEFAULT_RULE_SCRIPTS,
     ),
   ).toThrow();
-  for (const id of [9100, 9101, 9102, 9103, 31030]) {
+  for (const id of ["cn:9100", "cn:9101", "cn:9102", "cn:9103", "cn:31030"]) {
     expect(CARD_CATALOG[id]).toBeUndefined();
     expect(stage3Content.prints[id]).toBeDefined();
     expect(validateDeck(deck([id]), content, { ...standardRuleset, format: "expanded" })).toBe(
@@ -183,11 +204,11 @@ test("format binds simulator and engine admission, verification prints are unava
 });
 test("Radiant limit spans names and prints", () => {
   const c = clone(content);
-  for (const id of [209, 32001]) lookup(c, id).ruleTags = ["radiant"];
-  for (const cards of [[209], [209, 209], [209, 32001]]) {
+  for (const id of ["cn:209", "cn:32001"]) lookup(c, id).ruleTags = ["radiant"];
+  for (const cards of [["cn:209"], ["cn:209", "cn:209"], ["cn:209", "cn:32001"]]) {
     const entries = [
       ...cards.map((printId) => ({ printId, count: 1 })),
-      { printId: 1, count: 60 - cards.length },
+      { printId: "cn:1", count: 60 - cards.length },
     ];
     const report = wire.ValidateDeckResponseSchema.parse(
       validateDeckForFormat(entries, c, standardRuleset, "standard"),
@@ -198,15 +219,15 @@ test("Radiant limit spans names and prints", () => {
   }
 });
 test("mixed test hand seeds and special setup permissions", () => {
-  const rate = runTestHandStats(deck([209]), content, 0, 2000).basicRate;
+  const rate = runTestHandStats(deck(["cn:209"]), content, 0, 2000).basicRate;
   expect(rate).toBeGreaterThanOrEqual(0.07);
   expect(rate).toBeLessThanOrEqual(0.17);
   for (const [id, first, keep] of [
-    [14772, true, true],
-    [31008, true, false],
-    [31008, false, true],
+    ["cn:14772", true, true],
+    ["cn:31008", true, false],
+    ["cn:31008", false, true],
   ] as const) {
-    expect(simulateTestHand(Array<number>(60).fill(id), stage3Content, 1, first)).toMatchObject({
+    expect(simulateTestHand(Array<string>(60).fill(id), stage3Content, 1, first)).toMatchObject({
       hasOrdinaryBasic: false,
       hasOptionalSetupKeep: keep,
       isMandatoryMulligan: !keep,
@@ -215,8 +236,8 @@ test("mixed test hand seeds and special setup permissions", () => {
   }
 });
 test("the tactical policy powers a stronger second attack and avoids losing its last host", () => {
-  const c = config([209, 1, 1, 9100]);
-  const mon = lookup(c.content, 209);
+  const c = config(["cn:209", "cn:1", "cn:1", "cn:9100"]);
+  const mon = lookup(c.content, "cn:209");
   if (mon.category !== "pokemon") throw Error("missing form");
   mon.attacks = [
     { id: "light", name: "轻", damage: 20, cost: [1] },
@@ -227,14 +248,14 @@ test("the tactical policy powers a stronger second attack and avoids losing its 
     if (!("actions" in v)) throw Error("no view");
     return chooseObserverInput(v, "A", "tactical", () => 0, policyFacts(s.config.content));
   };
-  const ready = cycle(attach(opening(c, [3]), 1));
+  const ready = cycle(attach(opening(c, [3]), "cn:1"));
   expect(decide(ready)).toMatchObject({ action: { kind: "attach", target: 0 } });
-  expect(decide(attach(ready, 1))).toEqual({
+  expect(decide(attach(ready, "cn:1"))).toEqual({
     type: "action",
     action: { kind: "attack", attack: "heavy" },
   });
-  const lone = config([209]);
-  const base = lookup(lone.content, 209);
+  const lone = config(["cn:209"]);
+  const base = lookup(lone.content, "cn:209");
   if (base.category !== "pokemon") throw Error("missing form");
   base.abilities = [
     {
@@ -263,7 +284,7 @@ test("opening choice varies, seat policy consumption is independent", () => {
   );
   expect(new Set(holders).size).toBe(2);
   function decide(two: boolean) {
-    const state = start(two ? [209, 209] : [209], [209]);
+    const state = start(two ? ["cn:209", "cn:209"] : ["cn:209"], ["cn:209"]);
     const streams = policyStreams(10);
     const a = readMatch(state, { role: "player", seat: "A" }, DEFAULT_RULE_SCRIPTS);
     if (!("actions" in a)) throw Error();
@@ -285,19 +306,19 @@ test("opening choice varies, seat policy consumption is independent", () => {
   expect(decide(true)).toEqual(decide(false));
 });
 test("draft bounds apply before expansion and across import and wire", () => {
-  for (const cards of [[], [{ printId: 1, count: 60 }]]) {
+  for (const cards of [[], [{ printId: "cn:1", count: 60 }]]) {
     expect(parseDeckCode(exportDeckCode(cards))).toEqual(cards);
     wire.ImportDeckResponseSchema.parse({ cards, format: "standard" });
   }
   for (const cards of [
-    Array.from({ length: 61 }, (_, i) => ({ printId: i + 1, count: 1 })),
+    Array.from({ length: 61 }, (_, i) => ({ printId: "cn:" + (i + 1), count: 1 })),
     [
-      { printId: 1, count: 60 },
-      { printId: 2, count: 1 },
+      { printId: "cn:1", count: 60 },
+      { printId: "cn:2", count: 1 },
     ],
     [
-      { printId: 1, count: 1 },
-      { printId: 1, count: 1 },
+      { printId: "cn:1", count: 1 },
+      { printId: "cn:1", count: 1 },
     ],
   ]) {
     expect(() => expandDeck(cards)).toThrow();
@@ -313,39 +334,42 @@ test("draft bounds apply before expansion and across import and wire", () => {
 test("audit rejects incorrect slot lists, energy costs, metadata and evolution graphs", () => {
   const c = clone(content),
     catalog = clone(CARD_CATALOG);
-  function mon(id: number) {
+  function mon(id: string) {
     const d = lookup(c, id);
     if (d.category !== "pokemon") throw Error();
     return d;
   }
   const audit = () => auditContentBundle(c, catalog, [], standardRuleset).errors;
-  for (const id of [11000, 13066, 12713]) {
+  for (const id of ["cn:11000", "cn:13066", "cn:12713"]) {
     const abilities = catalog[id]!.abilitiesSummary;
     const removed = abilities.pop()!;
     expect(audit()).toContain("catalog " + id);
     abilities.push(removed);
   }
-  catalog[209]!.attacksSummary.push(catalog[209]!.attacksSummary[0]!);
-  catalog[32001]!.attacksSummary[0]!.damage++;
-  catalog[32002]!.attacksSummary[0]!.cost = [];
-  catalog[32003]!.ruleTags = [];
-  catalog[30009]!.hp = 1;
-  for (const id of [209, 32001, 32002, 32003, 30009]) expect(audit()).toContain("catalog " + id);
-  Reflect.set(mon(209).attacks[0]!.cost, 0, 12);
-  Object.assign(lookup(c, 1), { provides: [] });
-  Object.assign(lookup(c, 9181), { energyProfile: { units: [[0]] } });
-  for (const id of [209, 1, 9181])
-    expect(audit()).toContain((id === 209 ? "energy cost " : "energy ") + lookup(c, id).gameplayId);
-  const mid = mon(32002),
-    top = mon(32003);
+  catalog["cn:209"]!.attacksSummary.push(catalog["cn:209"]!.attacksSummary[0]!);
+  catalog["cn:32001"]!.attacksSummary[0]!.damage++;
+  catalog["cn:32002"]!.attacksSummary[0]!.cost = [];
+  catalog["cn:32003"]!.ruleTags = [];
+  catalog["cn:30009"]!.hp = 1;
+  for (const id of ["cn:209", "cn:32001", "cn:32002", "cn:32003", "cn:30009"])
+    expect(audit()).toContain("catalog " + id);
+  Reflect.set(mon("cn:209").attacks[0]!.cost, 0, 12);
+  Object.assign(lookup(c, "cn:1"), { provides: [] });
+  Object.assign(lookup(c, "cn:9181"), { energyProfile: { units: [[0]] } });
+  for (const id of ["cn:209", "cn:1", "cn:9181"])
+    expect(audit()).toContain(
+      (id === "cn:209" ? "energy cost " : "energy ") + lookup(c, id).gameplayId,
+    );
+  const mid = mon("cn:32002"),
+    top = mon("cn:32003");
   delete mid.evolvesFrom;
   expect(audit()).toContain("evolution " + mid.gameplayId);
   mid.evolvesFrom = top.name;
   for (const d of [mid, top]) expect(audit()).toContain("evolution " + d.gameplayId);
-  mid.evolvesFrom = mon(32001).name;
-  top.skipFrom = mon(209).name;
+  mid.evolvesFrom = mon("cn:32001").name;
+  top.skipFrom = mon("cn:209").name;
   expect(audit()).toContain("evolution " + top.gameplayId);
-  top.evolvesFrom = mon(209).name;
+  top.evolvesFrom = mon("cn:209").name;
   delete top.skipFrom;
   expect(audit()).toContain("evolution " + top.gameplayId);
 });
@@ -353,9 +377,9 @@ test("audit rejects incorrect slot lists, energy costs, metadata and evolution g
 test("only explicit off-roster evolution with an admitted same-format placement source may omit a predecessor", () => {
   const c = clone(content),
     catalog = clone(CARD_CATALOG);
-  const target = lookup(c, 32003),
-    source = lookup(c, 209),
-    basic = lookup(c, 32001);
+  const target = lookup(c, "cn:32003"),
+    source = lookup(c, "cn:209"),
+    basic = lookup(c, "cn:32001");
   if (
     target.category !== "pokemon" ||
     source.category !== "pokemon" ||
@@ -400,7 +424,7 @@ test.each(["ability", "nested", "executor", "rule"] as const)(
   "audits unresolved %s even in definitions not used by any deck",
   (mode) => {
     const c = clone(content);
-    const mon = lookup(c, 209);
+    const mon = lookup(c, "cn:209");
     if (mon.category !== "pokemon") throw Error("fixture");
     if (mode === "ability")
       mon.abilities.push({

@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000203",
-      "printId": 11220,
+      "printId": "cn:11220",
       "setCode": "CBB1C",
       "collectorNumber": "03 01/09",
       "slotText": { "E0068": "抛掷1次硬币如果为正面，则回复这只宝可梦「30」HP。" }
     },
     {
       "gameplayId": "GC-000203",
-      "printId": 11221,
+      "printId": "cn:11221",
       "setCode": "CBB1C",
       "collectorNumber": "03 02/09",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000203",
-      "printId": 11222,
+      "printId": "cn:11222",
       "setCode": "CBB1C",
       "collectorNumber": "03 03/09",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-000203",
-      "printId": 11223,
+      "printId": "cn:11223",
       "setCode": "CBB1C",
       "collectorNumber": "03 04/09",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-000203",
-      "printId": 11224,
+      "printId": "cn:11224",
       "setCode": "CBB1C",
       "collectorNumber": "03 05/09",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-000203",
-      "printId": 11226,
+      "printId": "cn:11226",
       "setCode": "CBB1C",
       "collectorNumber": "03 07/09",
       "slotText": {
@@ -54,7 +54,7 @@
     },
     {
       "gameplayId": "GC-000203",
-      "printId": 11227,
+      "printId": "cn:11227",
       "setCode": "CBB1C",
       "collectorNumber": "03 08/09",
       "slotText": {
@@ -63,7 +63,7 @@
     },
     {
       "gameplayId": "GC-000203",
-      "printId": 11228,
+      "printId": "cn:11228",
       "setCode": "CBB1C",
       "collectorNumber": "03 09/09",
       "slotText": {
@@ -72,7 +72,7 @@
     },
     {
       "gameplayId": "GC-000203",
-      "printId": 12677,
+      "printId": "cn:12677",
       "setCode": "CSV2C",
       "collectorNumber": "019/128",
       "slotText": {

@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000327",
-      "printId": 15666,
+      "printId": "cn:15666",
       "setCode": "CSV6C",
       "collectorNumber": "079/128",
       "slotText": { "E1645": "抛掷2次硬币，造成正面次数×100伤害。" }

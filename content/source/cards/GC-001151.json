@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001151",
-      "printId": 18661,
+      "printId": "cn:18661",
       "setCode": "CSV9C",
       "collectorNumber": "091/208",
       "slotText": { "E0344": "选择自己弃牌区中的1张训练家，在给对手看过之后，加入手牌。" }

@@ -8,7 +8,7 @@ import { ActionSchema, PromptSchema } from "./battle-command-schema.js";
 export const event: z.ZodType<ProjectedEvent, z.ZodTypeDef, unknown> = z.union([
   object({ type: z.literal("returned"), seat, print: PrintId }),
   object({ type: z.literal("attack"), seat, attack: Id, print: PrintId.optional() }).transform(
-    (e): { type: "attack"; seat: SeatId; attack: string; print?: number } =>
+    (e): { type: "attack"; seat: SeatId; attack: string; print?: string } =>
       e.print === undefined
         ? { type: e.type, seat: e.seat, attack: e.attack }
         : { type: e.type, seat: e.seat, attack: e.attack, print: e.print },
@@ -19,7 +19,7 @@ export const event: z.ZodType<ProjectedEvent, z.ZodTypeDef, unknown> = z.union([
     seat,
     flips: bool.array().min(1),
     print: PrintId.optional(),
-  }).transform((e): { type: "coinFlipped"; seat: SeatId; flips: boolean[]; print?: number } =>
+  }).transform((e): { type: "coinFlipped"; seat: SeatId; flips: boolean[]; print?: string } =>
     e.print === undefined
       ? { type: e.type, seat: e.seat, flips: e.flips }
       : { type: e.type, seat: e.seat, flips: e.flips, print: e.print },

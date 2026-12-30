@@ -1,3 +1,4 @@
+import { comparePrintId } from "@open-poke-dojo/cards/print-id";
 import type { CardCatalogEntry, DeckCardEntry, Format } from "@open-poke-dojo/cards/client";
 import type { PublicCardFaces, PublicCatalogBrowseRow } from "@open-poke-dojo/protocol/client";
 import { cardsForFormat, catalog } from "../services/catalog";
@@ -14,7 +15,7 @@ export interface AddCardCheck {
 }
 
 export interface GroupedDeckEntry {
-  printId: number;
+  printId: string;
   count: number;
   card: CardCatalogEntry;
 }
@@ -177,7 +178,7 @@ export function checkCatalogRowAddable(
  */
 export function applyCardQuantityChange(
   cards: readonly DeckCardEntry[],
-  printId: number,
+  printId: string,
   nextCount: number,
 ): DeckCardEntry[] {
   const clamped = Math.max(0, Math.floor(nextCount));
@@ -195,17 +196,17 @@ export function getDeckCardViolations(
   cards: readonly DeckCardEntry[],
   format: Format,
   legality: {
-    missingCards: readonly number[];
-    formatViolations: readonly number[];
+    missingCards: readonly string[];
+    formatViolations: readonly string[];
     copyViolations: readonly string[];
-    radiantViolations: readonly number[];
-    aceSpecViolations: readonly number[];
+    radiantViolations: readonly string[];
+    aceSpecViolations: readonly string[];
     prismStarViolations: readonly string[];
   },
-): Map<number, string[]> {
+): Map<string, string[]> {
   const faces = cardsForFormat(format);
-  const map = new Map<number, string[]>();
-  const addTag = (printId: number, label: string) => {
+  const map = new Map<string, string[]>();
+  const addTag = (printId: string, label: string) => {
     const existing = map.get(printId) ?? [];
     if (!existing.includes(label)) existing.push(label);
     map.set(printId, existing);
@@ -274,7 +275,7 @@ export function trimExcessDeckCards(
 }
 
 function compareByName(a: GroupedDeckEntry, b: GroupedDeckEntry): number {
-  return a.card.name.localeCompare(b.card.name, "zh-CN") || a.printId - b.printId;
+  return a.card.name.localeCompare(b.card.name, "zh-CN") || comparePrintId(a.printId, b.printId);
 }
 
 function comparePokemonStructure(a: GroupedDeckEntry, b: GroupedDeckEntry): number {

@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001549",
-      "printId": 20670,
+      "printId": "cn:20670",
       "setCode": "CSVM2aC",
       "collectorNumber": "001/031",
       "slotText": {
@@ -12,7 +12,7 @@
     },
     {
       "gameplayId": "GC-001549",
-      "printId": 19201,
+      "printId": "cn:19201",
       "setCode": "CSVNC",
       "collectorNumber": "011/040",
       "slotText": {
@@ -22,7 +22,7 @@
     },
     {
       "gameplayId": "GC-001549",
-      "printId": 19233,
+      "printId": "cn:19233",
       "setCode": "CSVNC",
       "collectorNumber": "043/040",
       "slotText": {
@@ -32,7 +32,7 @@
     },
     {
       "gameplayId": "GC-001549",
-      "printId": 17405,
+      "printId": "cn:17405",
       "setCode": "CSV8C",
       "collectorNumber": "028/207",
       "slotText": {
@@ -43,7 +43,7 @@
     },
     {
       "gameplayId": "GC-001549",
-      "printId": 17591,
+      "printId": "cn:17591",
       "setCode": "CSV8C",
       "collectorNumber": "214/207",
       "slotText": {
@@ -54,7 +54,7 @@
     },
     {
       "gameplayId": "GC-001549",
-      "printId": 17619,
+      "printId": "cn:17619",
       "setCode": "CSV8C",
       "collectorNumber": "242/207",
       "slotText": {
@@ -65,7 +65,7 @@
     },
     {
       "gameplayId": "GC-001549",
-      "printId": 17633,
+      "printId": "cn:17633",
       "setCode": "CSV8C",
       "collectorNumber": "256/207",
       "slotText": {
@@ -76,7 +76,7 @@
     },
     {
       "gameplayId": "GC-001549",
-      "printId": 19358,
+      "printId": "cn:19358",
       "setCode": "CSV9.5C",
       "collectorNumber": "021/208",
       "slotText": {
@@ -87,7 +87,7 @@
     },
     {
       "gameplayId": "GC-001549",
-      "printId": 19559,
+      "printId": "cn:19559",
       "setCode": "CSV9.5C",
       "collectorNumber": "222/208",
       "slotText": {
@@ -98,7 +98,7 @@
     },
     {
       "gameplayId": "GC-001549",
-      "printId": 19593,
+      "printId": "cn:19593",
       "setCode": "CSV9.5C",
       "collectorNumber": "256/208",
       "slotText": {

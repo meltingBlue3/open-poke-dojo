@@ -1,14 +1,19 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { normalizePackageV2ToV3, buildPackage, readPackage, canonicalBytes } from "../src/index.js";
+import {
+  normalizeHistoricalPackage,
+  buildPackage,
+  readPackage,
+  canonicalBytes,
+} from "../src/index.js";
 import { parseDeckList } from "../src/client.js";
 
 const source = () => {
   const data = JSON.parse(
     readFileSync(new URL("../../../content/packages/sample-1.json", import.meta.url), "utf8"),
   );
-  Object.assign(data, normalizePackageV2ToV3(data));
+  Object.assign(data, normalizeHistoricalPackage(data));
   delete data.schemaVersion;
   delete data.sha256;
   return data;
@@ -18,7 +23,7 @@ test("special Energy print text is client-safe display data, separate from the e
   const input = source();
   const special = {
     print: {
-      printId: 12345,
+      printId: "cn:12345",
       gameplayId: "heat_test",
       text: "附着后提供1个火能量，火属性宿主的最大HP增加20点。",
     },
@@ -40,28 +45,28 @@ test("special Energy print text is client-safe display data, separate from the e
     definitionId: "heat_test.v1",
   });
   const loaded = readPackage(buildPackage(input, sha), sha);
-  expect(loaded.profiles.standard!.catalog[12345]).toMatchObject({
+  expect(loaded.profiles.standard!.catalog["cn:12345"]).toMatchObject({
     energyText: special.print.text,
     attribute: 2,
   });
-  expect(loaded.profiles.standard!.catalog[12345]).not.toHaveProperty("energyProfile");
-  expect(loaded.profiles.standard!.catalog[1]).not.toHaveProperty("energyText");
-  expect(loaded.profiles.standard!.catalog[881]).not.toHaveProperty("energyText");
+  expect(loaded.profiles.standard!.catalog["cn:12345"]).not.toHaveProperty("energyProfile");
+  expect(loaded.profiles.standard!.catalog["cn:1"]).not.toHaveProperty("energyText");
+  expect(loaded.profiles.standard!.catalog["cn:881"]).not.toHaveProperty("energyText");
 });
 test("a Git package supports multiple prints and slots with no parallel rule metadata", () => {
   const input = source();
   const mon = input.revisions[1];
-  input.prints.push({ printId: 900, gameplayId: "eevee" });
-  input.formats[0].playablePrintIds.push(900);
+  input.prints.push({ printId: "cn:900", gameplayId: "eevee" });
+  input.formats[0].playablePrintIds.push("cn:900");
   mon.definition.attacks.push({ id: "another", name: "第二招", cost: [1, 1], damage: 50 });
   mon.definition.abilities.push({ id: "one", name: "回复", script: "heal" });
   const bytes = buildPackage(input, sha);
   const { sha256, ...body } = JSON.parse(Buffer.from(bytes).toString());
   expect(sha256).toBe(sha(canonicalBytes(body)));
   const loaded = readPackage(bytes, sha);
-  expect(loaded.profiles.standard!.content.prints[900]!.gameplayId).toBe("eevee");
-  expect(loaded.profiles.standard!.catalog[900]!.attacksSummary).toHaveLength(2);
-  expect(loaded.profiles.standard!.catalog[209]!.abilitiesSummary[0]!.id).toBe("one");
+  expect(loaded.profiles.standard!.content.prints["cn:900"]!.gameplayId).toBe("eevee");
+  expect(loaded.profiles.standard!.catalog["cn:900"]!.attacksSummary).toHaveLength(2);
+  expect(loaded.profiles.standard!.catalog["cn:209"]!.abilitiesSummary[0]!.id).toBe("one");
   expect(Object.isFrozen(loaded.profiles.standard!.content.definitions.eevee)).toBe(true);
   input.prints.reverse();
   input.revisions.reverse();
@@ -243,10 +248,14 @@ test("a rehashed file cannot bypass rule checks and printing a grant needs no se
   tool.grantedAttacks = [{ id: "bonus", name: "借用", cost: [1], damage: 30 }];
   const bytes = buildPackage(input, sha);
   const pkg = readPackage(bytes, sha);
-  expect(pkg.profiles.standard!.catalog[881]!.abilitiesSummary.map((x) => x.id)).toEqual(["power"]);
-  expect(pkg.profiles.standard!.catalog[881]!.attacksSummary.map((x) => x.id)).toEqual(["bonus"]);
+  expect(pkg.profiles.standard!.catalog["cn:881"]!.abilitiesSummary.map((x) => x.id)).toEqual([
+    "power",
+  ]);
+  expect(pkg.profiles.standard!.catalog["cn:881"]!.attacksSummary.map((x) => x.id)).toEqual([
+    "bonus",
+  ]);
   tool.grantedAttacks[0].id = "power";
-  const body = { ...input, schemaVersion: 3 };
+  const body = { ...input, schemaVersion: 4 };
   const bad = canonicalBytes({ ...body, sha256: sha(canonicalBytes(body)) });
   expect(() => readPackage(bad, sha)).toThrow(/INVALID_RULE/);
   expect(() => buildPackage(input, sha)).toThrow(/INVALID_RULE/);
@@ -267,18 +276,18 @@ test("multi-format package resolves explicit print memberships and CSVE1C basic 
   };
   std.name = "当前标准";
   std.legalMarks = ["H", "I", "J"];
-  std.playablePrintIds = [1, 209];
+  std.playablePrintIds = ["cn:1", "cn:209"];
   std.effectiveDefinitions = std.effectiveDefinitions.filter(
     (r: { gameplayId: string }) => r.gameplayId !== "ball",
   );
   input.formats.push(historical);
   input.prints[0].setCode = "30thDC";
   input.prints[0].collectorNumber = "GRA";
-  input.prints.push({ printId: 901, gameplayId: "eevee" });
-  historical.playablePrintIds.push(901);
+  input.prints.push({ printId: "cn:901", gameplayId: "eevee" });
+  historical.playablePrintIds.push("cn:901");
   for (const [printId, setCode, collectorNumber, gameplayId, definitionId, name, attribute] of [
-    [3001, "CSVL2C", "PSY", "psychic", "B05", "基本超能量", 5],
-    [3002, "CS1DC", "WAT", "water", "B03", "基本水能量", 3],
+    ["cn:3001", "CSVL2C", "PSY", "psychic", "B05", "基本超能量", 5],
+    ["cn:3002", "CS1DC", "WAT", "water", "B03", "基本水能量", 3],
   ] as const) {
     input.prints.push({ printId, setCode, collectorNumber, gameplayId });
     input.revisions.push({
@@ -303,8 +312,8 @@ test("multi-format package resolves explicit print memberships and CSVE1C basic 
       accentHex: "#529e53",
       format: "standard",
       cards: [
-        { printId: 209, count: 1 },
-        { printId: 1, count: 59 },
+        { printId: "cn:209", count: 1 },
+        { printId: "cn:1", count: 59 },
       ],
     },
     {
@@ -313,9 +322,9 @@ test("multi-format package resolves explicit print memberships and CSVE1C basic 
       accentHex: "#7952a5",
       format: "era-csv3c",
       cards: [
-        { printId: 901, count: 1 },
-        { printId: 881, count: 2 },
-        { printId: 3001, count: 57 },
+        { printId: "cn:901", count: 1 },
+        { printId: "cn:881", count: 2 },
+        { printId: "cn:3001", count: 57 },
       ],
     },
   ];
@@ -330,10 +339,10 @@ test("multi-format package resolves explicit print memberships and CSVE1C basic 
     legalMarks: ["E", "F", "G"],
   });
   for (const f of pkg.formats) {
-    expect(pkg.profiles[f]!.content.prints[1]!.formats).toEqual([f]);
-    expect(pkg.profiles[f]!.content.prints[209]!.formats).toEqual([f]);
+    expect(pkg.profiles[f]!.content.prints["cn:1"]!.formats).toEqual([f]);
+    expect(pkg.profiles[f]!.content.prints["cn:209"]!.formats).toEqual([f]);
   }
-  for (const id of [901, 881]) {
+  for (const id of ["cn:901", "cn:881"]) {
     expect(pkg.profiles["era-csv3c"]!.content.prints[id]!.formats).toEqual(["era-csv3c"]);
     expect(pkg.profiles.standard!.content.prints[id]).toBeUndefined();
   }
@@ -344,9 +353,9 @@ test("multi-format package resolves explicit print memberships and CSVE1C basic 
     "era-csv3c",
   );
   expect(parsed.cards).toEqual([
-    { printId: 1, count: 2 },
-    { printId: 3001, count: 3 },
-    { printId: 3002, count: 1 },
+    { printId: "cn:1", count: 2 },
+    { printId: "cn:3001", count: 3 },
+    { printId: "cn:3002", count: 1 },
   ]);
   expect(parsed.substitutions).toHaveLength(3);
 
@@ -356,8 +365,8 @@ test("multi-format package resolves explicit print memberships and CSVE1C basic 
       delete x.formats;
     },
     (x: ReturnType<typeof source>) => x.formats.push(x.formats[0]),
-    (x: ReturnType<typeof source>) => x.formats[0].playablePrintIds.push(99999),
-    (x: ReturnType<typeof source>) => (x.presets[0].cards[0].printId = 901),
+    (x: ReturnType<typeof source>) => x.formats[0].playablePrintIds.push("cn:99999"),
+    (x: ReturnType<typeof source>) => (x.presets[0].cards[0].printId = "cn:901"),
     (x: ReturnType<typeof source>) => (x.formats[0].id = "all"),
   ]) {
     const broken = structuredClone(input);

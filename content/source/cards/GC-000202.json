@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000202",
-      "printId": 11838,
+      "printId": "cn:11838",
       "setCode": "CSV1C",
       "collectorNumber": "011/127",
       "slotText": { "E1991": "若希望，可选择对手战斗宝可梦身上附着的1个能量，放回对手的手牌。" }

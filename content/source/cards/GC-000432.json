@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000432",
-      "printId": 14089,
+      "printId": "cn:14089",
       "setCode": "MISSION03",
       "collectorNumber": "055/SV-P",
       "slotText": { "E3586": "从自己牌库上方抽取1张卡牌。" }
     },
     {
       "gameplayId": "GC-000432",
-      "printId": 15263,
+      "printId": "cn:15263",
       "setCode": "CSVH3pC",
       "collectorNumber": "001/006",
       "slotText": {

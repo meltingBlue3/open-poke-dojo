@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001283",
-      "printId": 18719,
+      "printId": "cn:18719",
       "setCode": "CSV9C",
       "collectorNumber": "149/208",
       "slotText": { "E0158": "造成对手战斗宝可梦身上放置的伤害指示物数量×20伤害。" }
     },
     {
       "gameplayId": "GC-001283",
-      "printId": 21432,
+      "printId": "cn:21432",
       "setCode": "CBB6C",
       "collectorNumber": "20 01/07",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-001283",
-      "printId": 21433,
+      "printId": "cn:21433",
       "setCode": "CBB6C",
       "collectorNumber": "20 02/07",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-001283",
-      "printId": 21434,
+      "printId": "cn:21434",
       "setCode": "CBB6C",
       "collectorNumber": "20 03/07",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-001283",
-      "printId": 21435,
+      "printId": "cn:21435",
       "setCode": "CBB6C",
       "collectorNumber": "20 04/07",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-001283",
-      "printId": 21436,
+      "printId": "cn:21436",
       "setCode": "CBB6C",
       "collectorNumber": "20 05/07",
       "slotText": {
@@ -54,7 +54,7 @@
     },
     {
       "gameplayId": "GC-001283",
-      "printId": 21437,
+      "printId": "cn:21437",
       "setCode": "CBB6C",
       "collectorNumber": "20 06/07",
       "slotText": {
@@ -63,7 +63,7 @@
     },
     {
       "gameplayId": "GC-001283",
-      "printId": 21438,
+      "printId": "cn:21438",
       "setCode": "CBB6C",
       "collectorNumber": "20 07/07",
       "slotText": {

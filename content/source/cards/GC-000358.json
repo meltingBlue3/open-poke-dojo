@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000358",
-      "printId": 15650,
+      "printId": "cn:15650",
       "setCode": "CSV6C",
       "collectorNumber": "063/128",
       "slotText": { "E1665": "如果这只宝可梦身上附着了【钢】能量的话，则追加造成40伤害。" }

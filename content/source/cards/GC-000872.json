@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000872",
-      "printId": 19487,
+      "printId": "cn:19487",
       "setCode": "CSV9.5C",
       "collectorNumber": "150/208",
       "slotText": { "E2664": "选择这只宝可梦身上附着的1个能量，转附于备战宝可梦身上。" }

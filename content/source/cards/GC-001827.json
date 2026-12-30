@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001827",
-      "printId": 5229,
+      "printId": "cn:5229",
       "setCode": "CS1.5C",
       "collectorNumber": "046/055",
       "text": "选择自己牌库中最多2张【水】能量，在给对手看过之后，加入手牌。并重洗牌库。"
     },
     {
       "gameplayId": "GC-001827",
-      "printId": 5315,
+      "printId": "cn:5315",
       "setCode": "CS1.5C",
       "collectorNumber": "046/055",
       "text": "选择自己牌库中最多2张【水】能量，在给对手看过之后，加入手牌。并重洗牌库。"

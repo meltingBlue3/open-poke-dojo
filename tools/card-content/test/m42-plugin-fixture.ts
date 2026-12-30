@@ -19,8 +19,8 @@ import {
 import { cardAttribute, type CardCatalogEntry, type PresetDeck } from "@open-poke-dojo/cards";
 import { input, permutation } from "./match.js";
 
-export const privatePrint = 700005;
-export const itemPrint = 3;
+export const privatePrint = "cn:700005";
+export const itemPrint = "cn:3";
 export const interactiveId = "m42-external-private-choice";
 const format = "m42-test-only";
 const identity = (name: string) => ({
@@ -54,8 +54,8 @@ export function fixture(effect: EffectNode[], rewriteIds: string[] = []) {
     { ...identity("M42 filler"), category: "energy", basic: true, provides: [5] },
     { ...identity("M42 hidden energy"), category: "energy", basic: true, provides: [4] },
   ];
-  const entries = defs.map((d, i) => [i === 4 ? privatePrint : i + 1, d] as const);
-  const deck = (head: number[]) => [...head, ...Array<number>(60 - head.length).fill(4)];
+  const entries = defs.map((d, i) => [i === 4 ? privatePrint : "cn:" + (i + 1), d] as const);
+  const deck = (head: string[]) => [...head, ...Array<string>(60 - head.length).fill("cn:4")];
   const config: MatchConfig = {
     matchId: "m42-external-plugins",
     rules: {
@@ -78,10 +78,13 @@ export function fixture(effect: EffectNode[], rewriteIds: string[] = []) {
         ]),
       ),
     },
-    decks: { A: deck([1, itemPrint, ...Array<number>(12).fill(4), privatePrint]), B: deck([2]) },
+    decks: {
+      A: deck(["cn:1", itemPrint, ...Array<string>(12).fill("cn:4"), privatePrint]),
+      B: deck(["cn:2"]),
+    },
     random: { version: "scripted-tape-v1", tape: [true, permutation(), permutation()] },
   };
-  const catalog: Record<number, CardCatalogEntry> = Object.fromEntries(
+  const catalog: Record<string, CardCatalogEntry> = Object.fromEntries(
     entries.map(([printId, d]) => [
       printId,
       {
@@ -142,7 +145,7 @@ export const interactive: CardScript = {
   effectProjectPromptMeta(_s, frame, _prompt, seat) {
     if (seat !== frame.controller || frame.stepState?.kind !== "behavior") return;
     const print = frame.stepState.data.print;
-    if (typeof print === "number") return { kind: "energy", energyPrint: print };
+    if (typeof print === "string") return { kind: "energy", energyPrint: print };
   },
 };
 

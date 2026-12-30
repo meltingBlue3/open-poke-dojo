@@ -300,14 +300,14 @@ function profile() {
   ];
   const source = {
     version: "schema-integration",
-    prints: cards.map((c, i) => ({ printId: i + 1, gameplayId: c.gameplayId })),
+    prints: cards.map((c, i) => ({ printId: "cn:" + (i + 1), gameplayId: c.gameplayId })),
     revisions: cards.map((definition) => ({ definition })),
     formats: [
       {
         id: "standard",
         name: "Standard",
         firstTurn: { attack: true, supporter: false },
-        playablePrintIds: [1, 2, 3],
+        playablePrintIds: ["cn:1", "cn:2", "cn:3"],
         effectiveDefinitions: cards.map(({ gameplayId, definitionId }) => ({
           gameplayId,
           definitionId,
@@ -336,7 +336,7 @@ function decide(set: CardScriptSet, s: MatchState, seat: SeatId, decision: Decis
 }
 test("build/read accepts unregistered IDs; the loaded cards execute the expression, modifier and behavior", () => {
   const f = profile(); // Static compilation must not consult the process-local behavior registry.
-  expect(f.catalog[1]!.attacksSummary[0]!.damage).toBe(30);
+  expect(f.catalog["cn:1"]!.attacksSummary[0]!.damage).toBe(30);
   const seen: unknown[] = [];
   let abilityQueries = 0;
   const set = createScriptSet([
@@ -354,13 +354,13 @@ test("build/read accepts unregistered IDs; the loaded cards execute the expressi
     },
   ]);
   const order = Array.from({ length: 60 }, (_, i) => i);
-  const deck = (head: number) => [head, ...Array<number>(59).fill(3)];
+  const deck = (head: string) => [head, ...Array<string>(59).fill("cn:3")];
   let s = createMatch(
     {
       matchId: "schema",
       content: f.content,
       rules: { ...f.rules, granular: false },
-      decks: { A: deck(1), B: deck(2) },
+      decks: { A: deck("cn:1"), B: deck("cn:2") },
       random: { version: "scripted-tape-v1", tape: [true, order, order] },
     },
     set,

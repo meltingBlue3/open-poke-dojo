@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000883",
-      "printId": 14347,
+      "printId": "cn:14347",
       "setCode": "CSV4C",
       "collectorNumber": "108/129",
       "slotText": { "E1705": "造成对手战斗宝可梦【撤退】所需能量数量×50伤害。" }

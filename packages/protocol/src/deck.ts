@@ -1,11 +1,14 @@
-import { validDraft } from "@open-poke-dojo/cards/client";
+import { isCardPrintId, validDraft } from "@open-poke-dojo/cards/client";
 import { z } from "zod";
 import { Id, TrainerIdSchema } from "./ids.js";
 export const FormatSchema = z
   .string()
   .regex(/^(?:standard|expanded|era-[a-z0-9][a-z0-9._-]{0,59})$/u);
-export const PrintId = z.number().int().positive().safe();
-export const DeckCardEntrySchema = z.strictObject({ printId: PrintId, count: PrintId.max(60) });
+export const PrintId = z.string().refine(isCardPrintId);
+export const DeckCardEntrySchema = z.strictObject({
+  printId: PrintId,
+  count: z.number().int().positive().max(60),
+});
 export const ValidateDeckRequestSchema = z.strictObject({
   format: FormatSchema,
   cards: DeckCardEntrySchema.array().max(60).refine(validDraft),

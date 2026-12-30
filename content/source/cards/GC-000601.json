@@ -2,25 +2,25 @@
   "prints": [
     {
       "gameplayId": "GC-000601",
-      "printId": 13167,
+      "printId": "cn:13167",
       "setCode": "CSV3C",
       "collectorNumber": "004/130"
     },
     {
       "gameplayId": "GC-000601",
-      "printId": 15995,
+      "printId": "cn:15995",
       "setCode": "CSVL2C",
       "collectorNumber": "002/052"
     },
     {
       "gameplayId": "GC-000601",
-      "printId": 16047,
+      "printId": "cn:16047",
       "setCode": "CSVL2C",
       "collectorNumber": "054/052"
     },
     {
       "gameplayId": "GC-000601",
-      "printId": 17053,
+      "printId": "cn:17053",
       "setCode": "MISSION06",
       "collectorNumber": "156/SV-P"
     }

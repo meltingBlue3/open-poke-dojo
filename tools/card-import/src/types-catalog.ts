@@ -1,4 +1,5 @@
-import type { CardPrintId, TrainerSubtype } from "@open-poke-dojo/engine";
+import type { FrozenSourceRowId } from "./types-source.js";
+import type { TrainerSubtype } from "@open-poke-dojo/engine";
 import type { RawSlotKind, ParsedDamage, RuleSignalId } from "./types-facts.js";
 
 export interface ReverseDependencyEdge {
@@ -15,10 +16,10 @@ export interface ReverseDependencyEdge {
     | "decision"
     | "attribute";
   readonly factKey: string;
-  readonly sourcePrintId: CardPrintId;
+  readonly sourcePrintId: FrozenSourceRowId;
   readonly readerKind: string;
   readonly readerRef: string;
-  readonly readerPrintId?: CardPrintId;
+  readonly readerPrintId?: FrozenSourceRowId;
   readonly readerSlotKey?: string;
   readonly condition?: string;
 }
@@ -39,8 +40,8 @@ export interface CatalogSummary {
   readonly totalRawNames: number;
   readonly totalLooseNames: number;
   readonly trainerSubtypeCounts: Record<TrainerSubtype, number>;
-  readonly trainerReclassifiedPrints: readonly CardPrintId[];
-  readonly trainerGluedPrefixPrints: readonly CardPrintId[];
+  readonly trainerReclassifiedPrints: readonly FrozenSourceRowId[];
+  readonly trainerGluedPrefixPrints: readonly FrozenSourceRowId[];
   readonly trainerLegacyBodyPairs: number;
   readonly trainerCleanBodyPairs: number;
   readonly basicEnergyCounts: {
@@ -68,9 +69,9 @@ export interface CatalogSummary {
     readonly multiSignalNames: number;
   };
   readonly baseFieldAnomalies: {
-    readonly partialWeaknessPrints: readonly CardPrintId[];
-    readonly missingRetreatPrints: readonly CardPrintId[];
-    readonly emptyResistanceFormulaPrints: readonly CardPrintId[];
+    readonly partialWeaknessPrints: readonly FrozenSourceRowId[];
+    readonly missingRetreatPrints: readonly FrozenSourceRowId[];
+    readonly emptyResistanceFormulaPrints: readonly FrozenSourceRowId[];
   };
 }
 

@@ -2,13 +2,13 @@
   "prints": [
     {
       "gameplayId": "GC-000893",
-      "printId": 22804,
+      "printId": "cn:22804",
       "setCode": "CSV10.6C",
       "collectorNumber": "015/086"
     },
     {
       "gameplayId": "GC-000893",
-      "printId": 22889,
+      "printId": "cn:22889",
       "setCode": "CSV10.6C",
       "collectorNumber": "100/086"
     }

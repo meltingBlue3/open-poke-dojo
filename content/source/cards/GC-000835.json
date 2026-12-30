@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000835",
-      "printId": 17485,
+      "printId": "cn:17485",
       "setCode": "CSV8C",
       "collectorNumber": "108/207",
       "slotText": { "E2718": "抛掷1次硬币如果为正面，则追加造成20伤害。" }

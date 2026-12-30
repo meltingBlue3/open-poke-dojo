@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001142",
-      "printId": 19258,
+      "printId": "cn:19258",
       "setCode": "PROMOSVEVENT03",
       "collectorNumber": "281/SV-P",
       "slotText": { "E2017": "选择自己牌库中最多4张能量，在给对手看过之后，加入手牌。并重洗牌库。" }

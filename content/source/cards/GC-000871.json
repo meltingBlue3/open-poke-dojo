@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000871",
-      "printId": 20701,
+      "printId": "cn:20701",
       "setCode": "CSVM2cC",
       "collectorNumber": "001/032",
       "slotText": {
@@ -11,7 +11,7 @@
     },
     {
       "gameplayId": "GC-000871",
-      "printId": 19958,
+      "printId": "cn:19958",
       "setCode": "CSV10C",
       "collectorNumber": "007/222",
       "slotText": {
@@ -20,7 +20,7 @@
     },
     {
       "gameplayId": "GC-000871",
-      "printId": 20825,
+      "printId": "cn:20825",
       "setCode": "PROMOGIFT04",
       "collectorNumber": "343/SV-P",
       "slotText": {
@@ -29,7 +29,7 @@
     },
     {
       "gameplayId": "GC-000871",
-      "printId": 23236,
+      "printId": "cn:23236",
       "setCode": "CBB7C",
       "collectorNumber": "17 01/07",
       "slotText": {
@@ -38,7 +38,7 @@
     },
     {
       "gameplayId": "GC-000871",
-      "printId": 23237,
+      "printId": "cn:23237",
       "setCode": "CBB7C",
       "collectorNumber": "17 02/07",
       "slotText": {
@@ -47,7 +47,7 @@
     },
     {
       "gameplayId": "GC-000871",
-      "printId": 23238,
+      "printId": "cn:23238",
       "setCode": "CBB7C",
       "collectorNumber": "17 03/07",
       "slotText": {
@@ -56,7 +56,7 @@
     },
     {
       "gameplayId": "GC-000871",
-      "printId": 23239,
+      "printId": "cn:23239",
       "setCode": "CBB7C",
       "collectorNumber": "17 04/07",
       "slotText": {
@@ -65,7 +65,7 @@
     },
     {
       "gameplayId": "GC-000871",
-      "printId": 23240,
+      "printId": "cn:23240",
       "setCode": "CBB7C",
       "collectorNumber": "17 05/07",
       "slotText": {
@@ -74,7 +74,7 @@
     },
     {
       "gameplayId": "GC-000871",
-      "printId": 23241,
+      "printId": "cn:23241",
       "setCode": "CBB7C",
       "collectorNumber": "17 06/07",
       "slotText": {
@@ -83,7 +83,7 @@
     },
     {
       "gameplayId": "GC-000871",
-      "printId": 23242,
+      "printId": "cn:23242",
       "setCode": "CBB7C",
       "collectorNumber": "17 07/07",
       "slotText": {

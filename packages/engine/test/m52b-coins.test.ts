@@ -125,7 +125,10 @@ const defs: CardDefinition[] = [
   },
   { ...id("double"), category: "energy", basic: false, energyProfile: { units: [[11], [11]] } },
 ];
-const deck = (opening: number[]) => [...opening, ...Array<number>(60 - opening.length).fill(6)];
+const deck = (opening: string[]) => [
+  ...opening,
+  ...Array<string>(60 - opening.length).fill("cn:6"),
+];
 const permutation = Array.from({ length: 60 }, (_, i) => i);
 function open(tape: boolean[] = [], reroll = false) {
   const cfg: MatchConfig = {
@@ -142,10 +145,16 @@ function open(tape: boolean[] = [], reroll = false) {
       version: "test",
       definitions: Object.fromEntries(defs.map((d) => [d.gameplayId, d])),
       prints: Object.fromEntries(
-        defs.map((d, i) => [i + 1, { printId: i + 1, gameplayId: d.gameplayId }]),
+        defs.map((d, i) => [
+          "cn:" + (i + 1),
+          { printId: "cn:" + (i + 1), gameplayId: d.gameplayId },
+        ]),
       ),
     },
-    decks: { A: deck([1, reroll ? 7 : 3, 9, 8]), B: deck([2, 3, 4, 5, 4]) },
+    decks: {
+      A: deck(["cn:1", reroll ? "cn:7" : "cn:3", "cn:9", "cn:8"]),
+      B: deck(["cn:2", "cn:3", "cn:4", "cn:5", "cn:4"]),
+    },
     random: { version: "scripted-tape-v1", tape: [true, permutation, permutation, ...tape] },
   };
   let s = createMatch(cfg, DEFAULT_RULE_SCRIPTS).state;

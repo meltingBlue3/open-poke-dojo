@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001238",
-      "printId": 18639,
+      "printId": "cn:18639",
       "setCode": "CSV9C",
       "collectorNumber": "069/208",
       "slotText": { "E0372": "追加造成对手备战宝可梦数量×20伤害。" }
     },
     {
       "gameplayId": "GC-001238",
-      "printId": 18780,
+      "printId": "cn:18780",
       "setCode": "CSV9C",
       "collectorNumber": "210/208",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-001238",
-      "printId": 19396,
+      "printId": "cn:19396",
       "setCode": "CSV9.5C",
       "collectorNumber": "059/208",
       "slotText": {

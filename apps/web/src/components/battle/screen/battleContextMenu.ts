@@ -1,3 +1,4 @@
+import { isCardPrintId } from "@open-poke-dojo/cards/print-id";
 import { useCallback, type MouseEvent } from "react";
 import type { SeatId } from "@open-poke-dojo/engine";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
@@ -12,7 +13,7 @@ export function useInspectFieldEntity(
   { catalog, setZoomCollection, setZoomCard }: BattleSession,
 ) {
   const handleInspectFieldEntity = useCallback(
-    (owner: "self" | "opp", slot: number, focusPrintId?: number, isToolPeek?: boolean) => {
+    (owner: "self" | "opp", slot: number, focusPrintId?: string, isToolPeek?: boolean) => {
       if (!env) return;
       const targetSeat: SeatId = owner === "self" ? seat : seat === "A" ? "B" : "A";
       const entity = getEntityAtSlot(env.view.players[targetSeat], slot);
@@ -65,12 +66,12 @@ export function createBattleContextMenu(
         e.preventDefault();
         ui.gesture.cancel();
         const cardEl = target.closest<HTMLElement>("[data-card-print-id]");
-        const clickedPrintId = cardEl ? Number(cardEl.dataset.cardPrintId) : undefined;
+        const clickedPrintId = cardEl ? cardEl.dataset.cardPrintId : undefined;
         const isToolPeek = Boolean(target.closest(".tool-peek"));
         handleInspectFieldEntity(
           owner,
           slot,
-          clickedPrintId !== undefined && Number.isFinite(clickedPrintId)
+          clickedPrintId !== undefined && isCardPrintId(clickedPrintId)
             ? clickedPrintId
             : undefined,
           isToolPeek,
@@ -82,7 +83,7 @@ export function createBattleContextMenu(
     if (!el) return;
     e.preventDefault();
     ui.gesture.cancel();
-    const card = catalog[Number(el.dataset.cardPrintId)];
+    const card = catalog[el.dataset.cardPrintId ?? ""];
     if (card) setZoomCard(card);
   };
 }

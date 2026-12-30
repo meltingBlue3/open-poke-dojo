@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001412",
-      "printId": 12743,
+      "printId": "cn:12743",
       "setCode": "CSV2C",
       "collectorNumber": "085/128",
       "slotText": {
@@ -13,7 +13,7 @@
     },
     {
       "gameplayId": "GC-001412",
-      "printId": 12800,
+      "printId": "cn:12800",
       "setCode": "CSV2C",
       "collectorNumber": "142/128",
       "slotText": {
@@ -24,7 +24,7 @@
     },
     {
       "gameplayId": "GC-001412",
-      "printId": 13966,
+      "printId": "cn:13966",
       "setCode": "CSVL1C",
       "collectorNumber": "039/049",
       "slotText": {
@@ -35,7 +35,7 @@
     },
     {
       "gameplayId": "GC-001412",
-      "printId": 14043,
+      "printId": "cn:14043",
       "setCode": "CSVL1C",
       "collectorNumber": "116/049",
       "slotText": {

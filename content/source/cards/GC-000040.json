@@ -2,63 +2,63 @@
   "prints": [
     {
       "gameplayId": "GC-000040",
-      "printId": 19981,
+      "printId": "cn:19981",
       "setCode": "CSV10C",
       "collectorNumber": "030/222",
       "slotText": { "E0051": "追加造成自己弃牌区中的「阿响的冒险」张数×60伤害。" }
     },
     {
       "gameplayId": "GC-000040",
-      "printId": 21989,
+      "printId": "cn:21989",
       "setCode": "CSVH6C",
       "collectorNumber": "006/054",
       "slotText": { "E0051": "追加造成自己弃牌区中的「阿响的冒险」张数×60伤害。" }
     },
     {
       "gameplayId": "GC-000040",
-      "printId": 23166,
+      "printId": "cn:23166",
       "setCode": "CBB7C",
       "collectorNumber": "07 01/07",
       "slotText": { "E0051": "追加造成自己弃牌区中的「阿响的冒险」张数×60伤害。" }
     },
     {
       "gameplayId": "GC-000040",
-      "printId": 23167,
+      "printId": "cn:23167",
       "setCode": "CBB7C",
       "collectorNumber": "07 02/07",
       "slotText": { "E0051": "追加造成自己弃牌区中的「阿响的冒险」张数×60伤害。" }
     },
     {
       "gameplayId": "GC-000040",
-      "printId": 23168,
+      "printId": "cn:23168",
       "setCode": "CBB7C",
       "collectorNumber": "07 03/07",
       "slotText": { "E0051": "追加造成自己弃牌区中的「阿响的冒险」张数×60伤害。" }
     },
     {
       "gameplayId": "GC-000040",
-      "printId": 23169,
+      "printId": "cn:23169",
       "setCode": "CBB7C",
       "collectorNumber": "07 04/07",
       "slotText": { "E0051": "追加造成自己弃牌区中的「阿响的冒险」张数×60伤害。" }
     },
     {
       "gameplayId": "GC-000040",
-      "printId": 23170,
+      "printId": "cn:23170",
       "setCode": "CBB7C",
       "collectorNumber": "07 05/07",
       "slotText": { "E0051": "追加造成自己弃牌区中的「阿响的冒险」张数×60伤害。" }
     },
     {
       "gameplayId": "GC-000040",
-      "printId": 23171,
+      "printId": "cn:23171",
       "setCode": "CBB7C",
       "collectorNumber": "07 06/07",
       "slotText": { "E0051": "追加造成自己弃牌区中的「阿响的冒险」张数×60伤害。" }
     },
     {
       "gameplayId": "GC-000040",
-      "printId": 23172,
+      "printId": "cn:23172",
       "setCode": "CBB7C",
       "collectorNumber": "07 07/07",
       "slotText": { "E0051": "追加造成自己弃牌区中的「阿响的冒险」张数×60伤害。" }

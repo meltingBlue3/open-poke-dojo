@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000052",
-      "printId": 17099,
+      "printId": "cn:17099",
       "setCode": "CBB4C",
       "collectorNumber": "05 01/07",
       "slotText": { "E0119": "抛掷1次硬币如果为正面，则追加造成20伤害。" }
     },
     {
       "gameplayId": "GC-000052",
-      "printId": 17100,
+      "printId": "cn:17100",
       "setCode": "CBB4C",
       "collectorNumber": "05 02/07",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000052",
-      "printId": 17101,
+      "printId": "cn:17101",
       "setCode": "CBB4C",
       "collectorNumber": "05 03/07",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-000052",
-      "printId": 17102,
+      "printId": "cn:17102",
       "setCode": "CBB4C",
       "collectorNumber": "05 04/07",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-000052",
-      "printId": 17103,
+      "printId": "cn:17103",
       "setCode": "CBB4C",
       "collectorNumber": "05 05/07",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-000052",
-      "printId": 17104,
+      "printId": "cn:17104",
       "setCode": "CBB4C",
       "collectorNumber": "05 06/07",
       "slotText": {
@@ -54,7 +54,7 @@
     },
     {
       "gameplayId": "GC-000052",
-      "printId": 17105,
+      "printId": "cn:17105",
       "setCode": "CBB4C",
       "collectorNumber": "05 07/07",
       "slotText": {
@@ -63,7 +63,7 @@
     },
     {
       "gameplayId": "GC-000052",
-      "printId": 22204,
+      "printId": "cn:22204",
       "setCode": "CSVH6eC",
       "collectorNumber": "034/049",
       "slotText": {

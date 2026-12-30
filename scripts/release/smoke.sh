@@ -38,12 +38,12 @@ unset OPD_BROWSE_INDEX PGLITE_DATA_DIR OPD_CONTENT_MODE PGOPTIONS
 export OPD_TLS_CERT="$tmp/cert.pem" OPD_TLS_KEY="$tmp/key.pem"
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=127.0.0.1' -addext 'subjectAltName=IP:127.0.0.1' -keyout "$OPD_TLS_KEY" -out "$OPD_TLS_CERT" 2>/dev/null
 export NODE_EXTRA_CA_CERTS="$OPD_TLS_CERT"
-mkdir -p "$OPD_ART"/{thumbs,webp}
+mkdir -p "$OPD_ART"/{thumbs,webp}/cn
 # Non-card 1x1 WebP exists only inside this disposable directory.
 for size in thumbs webp; do
-  printf '%s' 'UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA' | base64 -d > "$OPD_ART/$size/1.webp"
+  printf '%s' 'UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA' | base64 -d > "$OPD_ART/$size/cn/1.webp"
 done
-printf '{"prints":[{"printId":1}]}' > "$tmp/art-test.json"
+printf '{"prints":[{"printId":"cn:1"}]}' > "$tmp/art-test.json"
 node "$release/deploy/check-art.mjs" "$tmp/art-test.json" "$OPD_ART"
 if node "$release/deploy/check-art.mjs" "$release/content/package.json" "$OPD_ART" > /dev/null 2>&1; then echo 'Incomplete art passed check' >&2; exit 1; fi
 initdb --version

@@ -18,13 +18,13 @@ last_reviewed: 2026-12-23
   "manifestSha256": "替换为回执中的 manifestSha256",
   "cards": [
     {
-      "printId": 1,
+      "printId": "cn:1",
       "gameplayId": "demo.grass",
       "definitionId": "demo.grass.v1",
       "attacks": []
     },
     {
-      "printId": 209,
+      "printId": "cn:209",
       "gameplayId": "demo.eevee",
       "definitionId": "demo.eevee.v1",
       "attacks": [{ "sourceSlot": "209:D:1", "id": "demo.bite" }]
@@ -41,11 +41,11 @@ last_reviewed: 2026-12-23
 
 ```sh
 pnpm build
-pnpm --silent card-recipes --store "$STORE" --confirmed-batch "$BATCH" --manifest-sha256 "$DIGEST" --ids 1,209 --map "$SCRATCH/mapping.json" --draft-dir "$SCRATCH/run-01"
+pnpm --silent card-recipes --store "$STORE" --confirmed-batch "$BATCH" --manifest-sha256 "$DIGEST" --ids cn:1,cn:209 --map "$SCRATCH/mapping.json" --draft-dir "$SCRATCH/run-01"
 node --test "$SCRATCH/run-01/cases.test.mjs"
 ```
 
-- `print-<ID>.draft.json` 是通过现有 v2 模式检查的分卡草稿：`prints` 与 `revisions`。只投影类别、短名、参数与印刷索引，不复制卡图或整段源记录。
+- `print-<locale>-<slug>.draft.json` 是通过当前 V4 模式检查的分卡草稿：`prints` 与 `revisions`。只投影类别、短名、参数与印刷索引，不复制卡图或整段源记录。
 - `review.json` 最后生成，列出来源批次、材料和回执摘要、复核矩阵摘要、映射文件字节摘要、每张草稿的规范化 JSON SHA-256、字段路径、槽成员、采纳的校正和正反测试例。没有此文件视为输出未完成，换新目录重跑。
 - `cases.test.mjs` 执行隔离的费用匹配和无修正伤害测试，不依赖外网。基本能量例如：一张草能可付一草，不可付两草或一火；招式例如：付足能量时输出固定伤害，少一个不能使用。该脚手架会发现费用或伤害偏离，但不运行整场对战，不证明所有引擎交互正确。
 - 任一入选印刷需复核、身份歧义或与注册内容冲突时，先修映射或缩小选集。模板不会替你落库、覆写旧目录或修改复核记录。完成人工对照和[行为验收](author-card-rules.md)后，才按常规 PR 编制／评审分卡。

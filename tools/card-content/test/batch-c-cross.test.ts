@@ -26,56 +26,71 @@ const hasTool = (s: S) => actions(s).some((a) => a.kind === "tool");
 const hasCandy = (s: S) => actions(s).some((a) => a.kind === "evolve" && a.candy);
 test("Frillish locks Items only. Active Jellicent locks both Items and Tools until switched out by Boss", () => {
   const initial = attach(
-    start([22830, 22831, 21850, 21850, 21850, 21850, 13951], {
+    start(["cn:22830", "cn:22831", "cn:21850", "cn:21850", "cn:21850", "cn:21850", "cn:13951"], {
       benchA: [6],
-      B: [17534, 629, 17606, 16424, 21090, 19934, 9432],
+      B: ["cn:17534", "cn:629", "cn:17606", "cn:16424", "cn:21090", "cn:19934", "cn:9432"],
     }),
-    21850,
+    "cn:21850",
   );
   const ready = cycle(initial);
   const short = resume(attack(ready, "E0958"));
   expect(active(short, "B").damageCounters).toBe(2);
-  expect(can(short, 16424)).toBe(false);
+  expect(can(short, "cn:16424")).toBe(false);
   expect(hasCandy(short)).toBe(false);
   expect(hasTool(short)).toBe(true);
   expect(hasCandy(cycle(short))).toBe(true);
-  const evolved = evolve(ready, 22831);
+  const evolved = evolve(ready, "cn:22831");
   const locked = resume(pass(evolved));
-  expect([can(locked, 16424), hasCandy(locked), hasTool(locked)]).toEqual([false, false, false]);
-  expect(can(locked, 9432)).toBe(true);
+  expect([can(locked, "cn:16424"), hasCandy(locked), hasTool(locked)]).toEqual([
+    false,
+    false,
+    false,
+  ]);
+  expect(can(locked, "cn:9432")).toBe(true);
   expect(actions(locked).some((a) => a.kind === "stadium")).toBe(true);
   const forged = input(locked, "B", {
     type: "action",
-    action: { kind: "tool", card: hand(locked, "B", 21090), target: 0 },
+    action: { kind: "tool", card: hand(locked, "B", "cn:21090"), target: 0 },
   });
   expect(advanceMatch(locked, forged, DEFAULT_RULE_SCRIPTS).status).toBe("rejected");
-  const freed = resume(target(play(locked, 9432), 0));
-  expect([can(freed, 16424), hasCandy(freed), hasTool(freed)]).toEqual([true, true, true]);
+  const freed = resume(target(play(locked, "cn:9432"), 0));
+  expect([can(freed, "cn:16424"), hasCandy(freed), hasTool(freed)]).toEqual([true, true, true]);
 });
 
 test("Power Press compares the actual energy surplus to its two-unit attack requirement", () => {
-  let s = evolve(cycle(attach(start([22830, 22831, 21850, 21850, 21850, 21850]), 21850)), 22831);
+  let s = evolve(
+    cycle(
+      attach(
+        start(["cn:22830", "cn:22831", "cn:21850", "cn:21850", "cn:21850", "cn:21850"]),
+        "cn:21850",
+      ),
+    ),
+    "cn:22831",
+  );
   expect(moves(s)).toEqual([]);
   for (const expected of [80, 80, 160, 160]) {
-    s = attach(s, active(s).attachments.length === 4 ? 16129 : 21850);
+    s = attach(s, active(s).attachments.length === 4 ? "cn:16129" : "cn:21850");
     expect(lastDamage(resume(attack(s, "E1598")))?.D1).toBe(expected);
     s = cycle(s);
   }
 });
 
-function chargedMew(B: number[], benchB: number[] = []) {
-  const first = attach(start([20703, 21851, 21851, 21851], { B, benchB }), 21851);
-  const second = attach(cycle(first), 21851);
+function chargedMew(B: string[], benchB: number[] = []) {
+  const first = attach(
+    start(["cn:20703", "cn:21851", "cn:21851", "cn:21851"], { B, benchB }),
+    "cn:21851",
+  );
+  const second = attach(cycle(first), "cn:21851");
   expect(moves(second)).toEqual([]);
-  return attach(cycle(second), 21851);
+  return attach(cycle(second), "cn:21851");
 }
 test("Genome Hacking copies Phantom Dive without Fire or Psychic. The same declaration survives both prompts", () => {
-  const s = start([20703, 21851, 21851, 21851], {
-    B: [17534, 17606, 629, 19584, 20703],
+  const s = start(["cn:20703", "cn:21851", "cn:21851", "cn:21851"], {
+    B: ["cn:17534", "cn:17606", "cn:629", "cn:19584", "cn:20703"],
     benchB: [3, 4],
   });
-  const two = attach(cycle(attach(s, 21851)), 21851);
-  const three = attach(pass(evolve(pass(two), 17606, 0, 629)), 21851);
+  const two = attach(cycle(attach(s, "cn:21851")), "cn:21851");
+  const three = attach(pass(evolve(pass(two), "cn:17606", 0, "cn:629")), "cn:21851");
   const copy = resume(attack(three, "E0071"));
   expect(prompt(copy)).toMatchObject({ reason: "copy_attack", options: ["D1794", "E0631"] });
   expect(lastDamage(resume(choose(copy, 0)))?.D6).toBe(70);
@@ -95,16 +110,16 @@ test("Genome Hacking copies Phantom Dive without Fire or Psychic. The same decla
 });
 
 test("Genome Hacking binds Blood Moon's attack lock to Mew, copies a zero-cost Item lock, and rejects a cycle", () => {
-  const hit = resume(choose(attack(chargedMew([19584]), "E0071")));
+  const hit = resume(choose(attack(chargedMew(["cn:19584"]), "E0071")));
   expect(lastDamage(hit)?.D6).toBe(240);
   const locked = pass(hit);
   expect(moves(locked)).toEqual([]);
   expect(moves(cycle(locked))).toEqual(["E0071"]);
-  const spores = resume(choose(attack(chargedMew([19600, 16424, 21090]), "E0071")));
+  const spores = resume(choose(attack(chargedMew(["cn:19600", "cn:16424", "cn:21090"]), "E0071")));
   expect(active(spores, "B").damageCounters).toBe(1);
-  expect(can(spores, 16424)).toBe(false);
+  expect(can(spores, "cn:16424")).toBe(false);
   expect(hasTool(spores)).toBe(true);
-  const mirror = chargedMew([20703]);
+  const mirror = chargedMew(["cn:20703"]);
   expect(moves(mirror)).toEqual([]);
   expect(
     advanceMatch(
@@ -116,9 +131,11 @@ test("Genome Hacking binds Blood Moon's attack lock to Mew, copies a zero-cost I
 });
 
 test("each side can move back the same counters using its own live Munkidori and attachment", () => {
-  const s = start([19661, 21958, 16129], { B: [20705, 21851, 21850] });
-  const b = attach(pass(attach(s, 21958)), 21851);
-  const hit = attack(attach(pass(b), 16129), "E0013");
+  const s = start(["cn:19661", "cn:21958", "cn:16129"], {
+    B: ["cn:20705", "cn:21851", "cn:21850"],
+  });
+  const b = attach(pass(attach(s, "cn:21958")), "cn:21851");
+  const hit = attack(attach(pass(b), "cn:16129"), "E0013");
   expect(active(hit, "B").damageCounters).toBe(6);
   function moveThree(s: S) {
     const source = resume(invoke(s, "F0004"));
@@ -137,13 +154,15 @@ test("each side can move back the same counters using its own live Munkidori and
 
 test("borrowed Power Press checks the extra units beyond the declared Genome Hacking cost", () => {
   const first = attach(
-    start([20703, 21851, 21851, 21851, 21850, 21850], { B: [22830, 22831] }),
-    21851,
+    start(["cn:20703", "cn:21851", "cn:21851", "cn:21851", "cn:21850", "cn:21850"], {
+      B: ["cn:22830", "cn:22831"],
+    }),
+    "cn:21851",
   );
-  const second = attach(cycle(first), 21851);
-  const three = attach(pass(evolve(pass(second), 22831)), 21851);
-  const four = attach(cycle(three), 21850);
-  const five = attach(cycle(four), 21850);
+  const second = attach(cycle(first), "cn:21851");
+  const three = attach(pass(evolve(pass(second), "cn:22831")), "cn:21851");
+  const four = attach(cycle(three), "cn:21850");
+  const five = attach(cycle(four), "cn:21850");
   for (const [state, damage] of [
     [three, 80],
     [four, 80],

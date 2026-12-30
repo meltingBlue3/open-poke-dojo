@@ -11,7 +11,7 @@
     "rosters": [],
     "exceptions": [
       {
-        "printId": 2446,
+        "printId": "cn:2446",
         "gameplayId": "GC-001747",
         "setCode": "CSM2aC",
         "collectorNumber": "054/150",
@@ -21,7 +21,7 @@
         }
       },
       {
-        "printId": 3427,
+        "printId": "cn:3427",
         "gameplayId": "GC-001776",
         "setCode": "CSM2.5C",
         "collectorNumber": "021/061",
@@ -31,7 +31,7 @@
         }
       },
       {
-        "printId": 4491,
+        "printId": "cn:4491",
         "gameplayId": "GC-001809",
         "setCode": "CS1bC",
         "collectorNumber": "103/136",
@@ -41,7 +41,7 @@
         }
       },
       {
-        "printId": 6853,
+        "printId": "cn:6853",
         "gameplayId": "GC-001840",
         "setCode": "CS3aC",
         "collectorNumber": "054/125",
@@ -51,7 +51,7 @@
         }
       },
       {
-        "printId": 6854,
+        "printId": "cn:6854",
         "gameplayId": "GC-001845",
         "setCode": "CS3aC",
         "collectorNumber": "055/125",
@@ -61,7 +61,7 @@
         }
       },
       {
-        "printId": 6859,
+        "printId": "cn:6859",
         "gameplayId": "GC-001846",
         "setCode": "CS3aC",
         "collectorNumber": "060/125",
@@ -71,7 +71,7 @@
         }
       },
       {
-        "printId": 9830,
+        "printId": "cn:9830",
         "gameplayId": "GC-001337",
         "setCode": "CS5aC",
         "collectorNumber": "046/127",
@@ -81,7 +81,7 @@
         }
       },
       {
-        "printId": 9890,
+        "printId": "cn:9890",
         "gameplayId": "GC-001874",
         "setCode": "CS5aC",
         "collectorNumber": "106/127",
@@ -91,7 +91,7 @@
         }
       },
       {
-        "printId": 9891,
+        "printId": "cn:9891",
         "gameplayId": "GC-001338",
         "setCode": "CS5aC",
         "collectorNumber": "107/127",
@@ -101,7 +101,7 @@
         }
       },
       {
-        "printId": 10159,
+        "printId": "cn:10159",
         "gameplayId": "GC-001339",
         "setCode": "CS5.5C",
         "collectorNumber": "007/066",
@@ -111,7 +111,7 @@
         }
       },
       {
-        "printId": 10415,
+        "printId": "cn:10415",
         "gameplayId": "GC-001346",
         "setCode": "CS6bC",
         "collectorNumber": "112/131",
@@ -121,7 +121,7 @@
         }
       },
       {
-        "printId": 10687,
+        "printId": "cn:10687",
         "gameplayId": "GC-001352",
         "setCode": "CS6aC",
         "collectorNumber": "102/131",
@@ -131,7 +131,7 @@
         }
       },
       {
-        "printId": 10688,
+        "printId": "cn:10688",
         "gameplayId": "GC-001353",
         "setCode": "CS6aC",
         "collectorNumber": "103/131",
@@ -141,7 +141,7 @@
         }
       },
       {
-        "printId": 12383,
+        "printId": "cn:12383",
         "gameplayId": "GC-001865",
         "setCode": "CSVH1C",
         "collectorNumber": "045/059",
@@ -151,7 +151,7 @@
         }
       },
       {
-        "printId": 12656,
+        "printId": "cn:12656",
         "gameplayId": "GC-001789",
         "setCode": "CSVH1C",
         "collectorNumber": "FIG",
@@ -161,7 +161,7 @@
         }
       },
       {
-        "printId": 12658,
+        "printId": "cn:12658",
         "gameplayId": "GC-001791",
         "setCode": "CSVH1C",
         "collectorNumber": "MET",
@@ -171,7 +171,7 @@
         }
       },
       {
-        "printId": 12935,
+        "printId": "cn:12935",
         "gameplayId": "GC-001424",
         "setCode": "CSV2C",
         "collectorNumber": "127/128",
@@ -181,7 +181,7 @@
         }
       },
       {
-        "printId": 14338,
+        "printId": "cn:14338",
         "gameplayId": "GC-000041",
         "setCode": "CSV4C",
         "collectorNumber": "099/129",
@@ -191,7 +191,7 @@
         }
       },
       {
-        "printId": 14339,
+        "printId": "cn:14339",
         "gameplayId": "GC-000043",
         "setCode": "CSV4C",
         "collectorNumber": "100/129",
@@ -201,7 +201,7 @@
         }
       },
       {
-        "printId": 14340,
+        "printId": "cn:14340",
         "gameplayId": "GC-001457",
         "setCode": "CSV4C",
         "collectorNumber": "101/129",
@@ -211,7 +211,7 @@
         }
       },
       {
-        "printId": 16126,
+        "printId": "cn:16126",
         "gameplayId": "GC-001785",
         "setCode": "CSVL2C",
         "collectorNumber": "133/052",
@@ -221,7 +221,7 @@
         }
       },
       {
-        "printId": 16129,
+        "printId": "cn:16129",
         "gameplayId": "GC-001788",
         "setCode": "CSVL2C",
         "collectorNumber": "136/052",
@@ -231,7 +231,7 @@
         }
       },
       {
-        "printId": 16223,
+        "printId": "cn:16223",
         "gameplayId": "GC-000760",
         "setCode": "CSV7C",
         "collectorNumber": "057/204",
@@ -241,7 +241,7 @@
         }
       },
       {
-        "printId": 17471,
+        "printId": "cn:17471",
         "gameplayId": "GC-000467",
         "setCode": "CSV8C",
         "collectorNumber": "094/207",
@@ -251,7 +251,7 @@
         }
       },
       {
-        "printId": 17534,
+        "printId": "cn:17534",
         "gameplayId": "GC-001327",
         "setCode": "CSV8C",
         "collectorNumber": "157/207",
@@ -261,7 +261,7 @@
         }
       },
       {
-        "printId": 17535,
+        "printId": "cn:17535",
         "gameplayId": "GC-001329",
         "setCode": "CSV8C",
         "collectorNumber": "158/207",
@@ -271,7 +271,7 @@
         }
       },
       {
-        "printId": 17537,
+        "printId": "cn:17537",
         "gameplayId": "GC-000409",
         "setCode": "CSV8C",
         "collectorNumber": "160/207",
@@ -281,7 +281,7 @@
         }
       },
       {
-        "printId": 17606,
+        "printId": "cn:17606",
         "gameplayId": "GC-001560",
         "setCode": "CSV8C",
         "collectorNumber": "229/207",
@@ -291,7 +291,7 @@
         }
       },
       {
-        "printId": 18777,
+        "printId": "cn:18777",
         "gameplayId": "GC-001640",
         "setCode": "CSV9C",
         "collectorNumber": "207/208",
@@ -301,7 +301,7 @@
         }
       },
       {
-        "printId": 19959,
+        "printId": "cn:19959",
         "gameplayId": "GC-000943",
         "setCode": "CSV10C",
         "collectorNumber": "008/222",
@@ -311,7 +311,7 @@
         }
       },
       {
-        "printId": 21734,
+        "printId": "cn:21734",
         "gameplayId": "GC-001363",
         "setCode": "30thC",
         "collectorNumber": "103/103",
@@ -321,7 +321,7 @@
         }
       },
       {
-        "printId": 21849,
+        "printId": "cn:21849",
         "gameplayId": "GC-001787",
         "setCode": "30thDC",
         "collectorNumber": "LIG",

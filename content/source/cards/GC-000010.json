@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000010",
-      "printId": 20077,
+      "printId": "cn:20077",
       "setCode": "CSV10C",
       "collectorNumber": "126/222",
       "slotText": { "E0427": "如果对手的战斗宝可梦身上放置有伤害指示物的话，则追加造成60伤害。" }
     },
     {
       "gameplayId": "GC-000010",
-      "printId": 22384,
+      "printId": "cn:22384",
       "setCode": "PROMOSVEVENT06",
       "collectorNumber": "466/SV-P",
       "slotText": {

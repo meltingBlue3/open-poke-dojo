@@ -74,11 +74,17 @@ function fixture() {
     content: {
       version: "counts",
       prints: Object.fromEntries(
-        defs.map((d, i) => [i + 1, { printId: i + 1, gameplayId: d.gameplayId }]),
+        defs.map((d, i) => [
+          "cn:" + (i + 1),
+          { printId: "cn:" + (i + 1), gameplayId: d.gameplayId },
+        ]),
       ),
       definitions: Object.fromEntries(defs.map((d) => [d.gameplayId, structuredClone(d)])),
     },
-    decks: { A: [1, 1, 2, 3, 3, 4, 3, 7], B: [2, 1, 1, 5, 6, 3, 3] },
+    decks: {
+      A: ["cn:1", "cn:1", "cn:2", "cn:3", "cn:3", "cn:4", "cn:3", "cn:7"],
+      B: ["cn:2", "cn:1", "cn:1", "cn:5", "cn:6", "cn:3", "cn:3"],
+    },
     random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
   };
   const s = { ...initial(config), behaviors: DEFAULT_RULE_SCRIPTS },

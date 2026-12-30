@@ -41,7 +41,7 @@ export function makeFieldHandlers(
     }
     return true;
   };
-  const handleSelfFieldClick = (slot: number, printId: number) => {
+  const handleSelfFieldClick = (slot: number, printId: string) => {
     if (!selfPlayer) return;
     if (activeBoardPrompt) {
       handleSelfPromptClick(slot, printId);
@@ -96,7 +96,7 @@ export function makeFieldHandlers(
       }
     }
   };
-  const handleOppFieldClick = (slot: number, printId: number) => {
+  const handleOppFieldClick = (slot: number, printId: string) => {
     if (handleOppPromptClick(slot)) return;
     setMode({ kind: "idle" });
     setSelected({ kind: "field", owner: "opp", slot, printId });

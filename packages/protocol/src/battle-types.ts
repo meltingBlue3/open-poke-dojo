@@ -29,16 +29,16 @@ export type BattleObserverRole =
   { role: "player"; seat: SeatId } | { role: "spectator" | "public_replay" };
 
 export type ProjectedEvent =
-  | { type: "returned"; seat: SeatId; print: number }
-  | { type: "attack"; seat: SeatId; attack: string; print?: number }
-  | { type: "attackCopied"; seat: SeatId; attack: string; print: number }
-  | { type: "coinFlipped"; seat: SeatId; flips: boolean[]; print?: number }
+  | { type: "returned"; seat: SeatId; print: string }
+  | { type: "attack"; seat: SeatId; attack: string; print?: string }
+  | { type: "attackCopied"; seat: SeatId; attack: string; print: string }
+  | { type: "coinFlipped"; seat: SeatId; flips: boolean[]; print?: string }
   | { type: "damage"; seat: SeatId; target: "active"; D6: number }
   | { type: "damage"; seat: SeatId; target: "bench"; bench: number; D6: number }
   | {
       type: "cardsInspected" | "cardsRevealed" | "cardsDiscarded" | "cardsLost" | "trainerUsed";
       seat: SeatId;
-      prints: number[];
+      prints: string[];
     }
   | { type: "deckShuffled" | "switched" | "handDeckTopSwapped"; seat: SeatId }
   | { type: "trainerCheck"; seat: SeatId; passed: boolean }
@@ -51,7 +51,7 @@ export type ProjectedEvent =
 export type ProjectedEntity =
   | { faceDown: true }
   | {
-      print: number;
+      print: string;
       hp: number;
       maxHp: number;
       retreatCost: number;
@@ -69,20 +69,20 @@ export type ProjectedEntity =
       weaknessRemoved: boolean;
       weaknessOverride: { attribute: EnergyAttributeCode; factor: number } | null;
       roles: CurrentRole[];
-      forms: number[][];
-      attachments: number[];
+      forms: string[][];
+      attachments: string[];
     };
 
 export interface ProjectedPlayer {
   deck: number;
   handCount: number;
-  hand: { ref: string; print: number }[] | null;
+  hand: { ref: string; print: string }[] | null;
   active: ProjectedEntity | null;
   bench: ProjectedEntity[];
   prizes: boolean[];
-  faceUpPrizes: (number | null)[];
-  discard: number[];
-  lostZone: number[];
+  faceUpPrizes: (string | null)[];
+  discard: string[];
+  lostZone: string[];
   attached: boolean;
   retreated: boolean;
   supporterUsed: boolean;
@@ -96,9 +96,9 @@ export interface ProjectedPlayer {
 
 export interface PromptMeta {
   prizeAction?: "reveal" | "discard" | "swap_deck_top";
-  sourcePrint?: number;
-  orderSources?: { print: number; slot: number; abilityIndex: number | null }[];
-  energyPrint?: number;
+  sourcePrint?: string;
+  orderSources?: { print: string; slot: number; abilityIndex: number | null }[];
+  energyPrint?: string;
   targetSeat?: SeatId;
   reason?: string;
   transferFrom?: number;
@@ -107,7 +107,7 @@ export interface PromptMeta {
 
 export interface ObserverView {
   role: "player" | "spectator" | "public_replay";
-  stadium: { print: number; owner: SeatId; toolsSuppressed: boolean } | null;
+  stadium: { print: string; owner: SeatId; toolsSuppressed: boolean } | null;
   choiceHolder: SeatId;
   firstPlayer: SeatId | null;
   first: SeatId | null;
@@ -118,16 +118,16 @@ export interface ObserverView {
   players: { A: ProjectedPlayer; B: ProjectedPlayer };
   prompt: PlayerPrompt | null;
   promptMeta: PromptMeta | null;
-  viewing: number[] | null;
+  viewing: string[] | null;
   provisionalCoins: boolean[] | null;
   signs: { round: number; A: HandSign; B: HandSign; winner: SeatId | null }[];
   waiting: boolean;
-  staging: { seat: SeatId; print: number }[];
+  staging: { seat: SeatId; print: string }[];
   events: ProjectedEvent[];
   eventTurns: number[];
   actions: Action[];
   observerVersion: number;
-  mulligans: { type: "mulligan"; seat: SeatId; prints: number[]; mutual: boolean }[];
+  mulligans: { type: "mulligan"; seat: SeatId; prints: string[]; mutual: boolean }[];
 }
 
 export interface BattleViewEnvelope {
@@ -168,6 +168,6 @@ export interface MatchResultSummary {
   winner: SeatId | "draw";
   prizeScore: { A: number; B: number };
   stats: { totalDamage: number; knockouts: number; supportersPlayed: number; evolutions: number };
-  keyCardPrintIds: number[];
+  keyCardPrintIds: string[];
   timeline: ReplayTurnSummary[];
 }

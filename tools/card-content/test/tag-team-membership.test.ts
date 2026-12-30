@@ -13,21 +13,23 @@ function fixture() {
     authoringInput(resolve(root, "content/source")),
   ).eligibility;
   const y87 = read("content/source/cards/GC-001861.json");
-  const old = y87.prints.find((p: { printId: number }) => p.printId === 4340) ?? {
+  const old = y87.prints.find((p: { printId: string }) => p.printId === "cn:4340") ?? {
     gameplayId: "GC-001861",
-    printId: 4340,
+    printId: "cn:4340",
     setCode: "CS1DC",
     collectorNumber: "174/207",
   };
   const source = read("content/source/eligibility/policies.json");
   x.prints.push(
-    y87.prints.find((p: { printId: number }) => p.printId === 11938),
+    y87.prints.find((p: { printId: string }) => p.printId === "cn:11938"),
     old,
   );
   x.revisions.push(...y87.revisions);
   x.reviewedDefinitions.push("GC-001861.v1");
   const baseline = deriveMembership(x).lock.formats[0];
-  x.eligibility.facts = facts.filter((f: { printId: number }) => [11938, 4340].includes(f.printId));
+  x.eligibility.facts = facts.filter((f: { printId: string }) =>
+    ["cn:11938", "cn:4340"].includes(f.printId),
+  );
   x.eligibility.policies = source;
   x.formats.push(read("content/source/formats/05-era-cs4ac-cs4bc.json"));
   x.presets.push({
@@ -35,7 +37,7 @@ function fixture() {
     name: "fixture",
     accentHex: "#123456",
     format: "era-cs4ac-cs4bc",
-    cards: [{ printId: 11938, count: 1 }],
+    cards: [{ printId: "cn:11938", count: 1 }],
   });
   return { x, baseline };
 }
@@ -46,8 +48,8 @@ test("source-policy admits exact reviewed practice print and pins old witness wi
   const f = got.lock.formats[1]!;
   const bodyFormat = got.body.formats[1]!;
   expect(got.lock.formats[0]).toEqual(baseline);
-  expect(bodyFormat.playablePrintIds).toEqual([4340, 11938]);
-  expect(f.playablePrints).toBe("4340,11938");
+  expect(bodyFormat.playablePrintIds).toEqual(["cn:4340", "cn:11938"]);
+  expect(f.playablePrints).toBe("cn:4340,cn:11938");
   expect(bodyFormat.effectiveDefinitions).toEqual([
     { gameplayId: "GC-001861", definitionId: "GC-001861.v1" },
   ]);

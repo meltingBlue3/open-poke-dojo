@@ -192,7 +192,7 @@ export async function startSoloMirror(
   await completePreMatchToBattle(page, true);
 }
 
-export async function playCard(page: Page, print: number) {
+export async function playCard(page: Page, print: string) {
   const hand = page.getByTestId("player-hand");
   await hand
     .locator('.opd-playable-glow[data-card-print-id="' + print + '"]')

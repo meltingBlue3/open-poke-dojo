@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001554",
-      "printId": 13115,
+      "printId": "cn:13115",
       "setCode": "CSVE1C2",
       "collectorNumber": "103/177",
       "text": "查看自己牌库上方7张卡牌。选择其中1张能量，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。"

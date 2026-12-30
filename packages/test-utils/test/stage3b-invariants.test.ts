@@ -33,7 +33,7 @@ function corrupt(id: string, build: () => S, breakRule: (s: S) => void) {
     expect(restoreMatch(bad, s.config, DEFAULT_RULE_SCRIPTS).status).toBe("invalid");
   });
 }
-const main = () => start([209]);
+const main = () => start(["cn:209"]);
 corrupt("I01", main, (s) => (s.manifest = { ...s.manifest, engineVersion: "unknown" }));
 corrupt("I02", main, (s) => (s.players.A.deck[0] = s.players.A.hand[0]!));
 corrupt("I03", overflow, (s) => (s.pendingOverflows = []));
@@ -187,7 +187,7 @@ for (const [name, build, drop] of transients)
   });
 it("trusted state survives either load order", () => {
   const s = cold(challenge(20)),
-    input = command(s, "A", { kind: "evolve", target: 0, card: ref(s, 31021) });
+    input = command(s, "A", { kind: "evolve", target: 0, card: ref(s, "cn:31021") });
   for (const state of [s, clone(s)]) {
     state.config.content.definitions = Object.fromEntries(
       Object.entries(state.config.content.definitions).reverse(),

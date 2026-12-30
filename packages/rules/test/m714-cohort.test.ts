@@ -1,3 +1,4 @@
+import { comparePrintId, toCnSourceRow } from "../../cards/src/print-id.js";
 import { createHash } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";
@@ -54,7 +55,7 @@ GC-001513 奇麒麟ex H 麒麟奇 - 16307 16391
       mark,
       parent,
       base,
-      ids: ids.map(Number),
+      ids: ids.map((n) => "cn:" + n),
     };
   });
 const digests = [
@@ -66,7 +67,7 @@ const root = new URL("../../../", import.meta.url);
 const catalog = JSON.parse(
   readFileSync(new URL("docs/specs/battle-rules/data/09-rule-coverage.json", root), "utf8"),
 ) as { printIndex: [number, string, string, string[], string[], string[], string][] };
-const index = new Map(catalog.printIndex.map((p) => [p[0], p]));
+const index = new Map(catalog.printIndex.map((p) => ["cn:" + p[0], p]));
 const { body } = deriveMembership(
   authoringInput(fileURLToPath(new URL("content/source", root))),
   false,
@@ -88,13 +89,13 @@ test.each(batch)(
     const d = definitions.get(binding.get(gid)!)!;
     expect(d).toMatchObject({ gameplayId: gid, definitionId: gid + ".v1", name });
     // M7.22a verified this promo against the printed cost. Keep the M7.14 evidence set frozen.
-    const registered = gid === "GC-001513" ? [...ids, 22389] : [...ids];
+    const registered = gid === "GC-001513" ? [...ids, "cn:22389"] : [...ids];
     expect(
       body.prints
         .filter((p) => p.gameplayId === gid)
         .map((p) => p.printId)
-        .sort((a, b) => a - b),
-    ).toEqual(registered.sort((a, b) => a - b));
+        .sort(comparePrintId),
+    ).toEqual(registered.sort(comparePrintId));
     for (const id of ids) {
       const face = index.get(id)!;
       expect([face[1], face[6]]).toEqual([name, mark]);
@@ -160,8 +161,10 @@ test.skipIf(!dbPath)(
       const query = db.prepare(
         "SELECT id,name,yoren_code,card_type,commodity_code,list_json,detail_json FROM cards WHERE id=?",
       );
-      const project = (keys: number[]) =>
-        hash([...keys].sort((a, b) => a - b).map((id) => Object.values(query.get(id)!)));
+      const project = (keys: string[]) =>
+        hash(
+          [...keys].sort(comparePrintId).map((id) => Object.values(query.get(toCnSourceRow(id))!)),
+        );
       expect([
         project(batch.map((e) => e.ids[0]!)),
         project(batch.flatMap((e) => e.ids.slice(1))),

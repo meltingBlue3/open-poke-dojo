@@ -1,3 +1,4 @@
+import { isCardPrintId } from "@open-poke-dojo/cards/print-id";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type {
@@ -74,8 +75,7 @@ export function validateBrowsePage(
     page.rows.every(
       (row) =>
         row &&
-        Number.isSafeInteger(row.printId) &&
-        row.printId > 0 &&
+        isCardPrintId(row.printId) &&
         typeof row.name === "string" &&
         row.name.length > 0 &&
         ["unknown", "legal", "illegal"].includes(row.eligibility) &&

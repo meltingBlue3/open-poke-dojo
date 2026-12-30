@@ -12,7 +12,7 @@ export { costFree, isHandCost, mandatoryCost, validCosts } from "./costs.js";
 import type { StaticModifierSpec } from "../modifiers/static.js";
 import type { ValueExpr } from "./expr.js";
 import type { EffectNode, Protections } from "../resolution/frame.js";
-import type * as Id from "./identity.js";
+import * as Id from "./identity.js";
 export const seats = Object.freeze(["A", "B"] as const);
 export type SeatId = (typeof seats)[number];
 export const other = (s: SeatId): SeatId => (s === "A" ? "B" : "A");
@@ -200,20 +200,20 @@ export interface MatchContentBundle {
   /** Content review blocks only rosters containing all listed definitions. */
   unresolvedCombinations?: Id.CardDefinitionId[][];
   version: string;
-  prints: Record<number, CardPrint>;
+  prints: Record<string, CardPrint>;
   definitions: Record<string, CardDefinition>;
 }
-export function unresolvedCombination(c: MatchContentBundle, prints: number[]) {
+export function unresolvedCombination(c: MatchContentBundle, prints: string[]) {
   return !!unresolvedGroup(c, prints);
 }
-export function unresolvedGroup(c: MatchContentBundle, prints: number[]) {
+export function unresolvedGroup(c: MatchContentBundle, prints: string[]) {
   if (!c.unresolvedCombinations?.length) return undefined;
   const definitions = new Set(prints.map((id) => lookup(c, id).definitionId));
   return c.unresolvedCombinations.find(
     (group) => group.length > 0 && group.every((id) => definitions.has(id)),
   );
 }
-export function lookup(c: MatchContentBundle, id: number) {
+export function lookup(c: MatchContentBundle, id: Id.CardPrintId) {
   return c.definitions[c.prints[id]!.gameplayId]!;
 }
 export function attackSlots(d: Extract<CardDefinition, { category: "pokemon" }>) {
@@ -309,15 +309,11 @@ function validCardEffects(d: CardDefinition) {
     )
   );
 }
-export function validateDeck(deck: number[], c: MatchContentBundle, r: MatchRuleset) {
+export function validateDeck(deck: Id.CardPrintId[], c: MatchContentBundle, r: MatchRuleset) {
   if (deck.length !== r.deckSize) return false;
   const definitions = deck.flatMap((id) => {
     const p = c.prints[id];
-    if (
-      !Number.isSafeInteger(id) ||
-      p?.printId !== id ||
-      (r.format && !p.formats?.includes(r.format))
-    )
+    if (!Id.isCardPrintId(id) || p?.printId !== id || (r.format && !p.formats?.includes(r.format)))
       return [];
     const d = lookup(c, id);
     return d?.gameplayId === p.gameplayId && validCardEffects(d) ? [d] : [];

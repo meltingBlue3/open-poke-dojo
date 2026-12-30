@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001124",
-      "printId": 18052,
+      "printId": "cn:18052",
       "setCode": "CSVH4eC",
       "collectorNumber": "036/049",
       "slotText": { "E1301": "选择自己弃牌区中的1张基本能量，附着于备战宝可梦身上。" }
     },
     {
       "gameplayId": "GC-001124",
-      "printId": 22152,
+      "printId": "cn:22152",
       "setCode": "CSVH6aC",
       "collectorNumber": "005/023",
       "slotText": {

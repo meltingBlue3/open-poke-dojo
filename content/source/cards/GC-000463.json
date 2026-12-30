@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000463",
-      "printId": 18582,
+      "printId": "cn:18582",
       "setCode": "CSV9C",
       "collectorNumber": "012/208",
       "slotText": { "E1152": "在下一个对手的回合，这只宝可梦不会受到【基础】宝可梦的招式的伤害。" }
     },
     {
       "gameplayId": "GC-000463",
-      "printId": 19191,
+      "printId": "cn:19191",
       "setCode": "CSVNC",
       "collectorNumber": "001/040",
       "slotText": { "E1152": "在下一个对手的回合，这只宝可梦不会受到【基础】宝可梦的招式的伤害。" }

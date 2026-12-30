@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000022",
-      "printId": 11427,
+      "printId": "cn:11427",
       "setCode": "151C",
       "collectorNumber": "064/151",
       "slotText": { "E0740": "将这只宝可梦与备战宝可梦互换。" }
     },
     {
       "gameplayId": "GC-000022",
-      "printId": 11524,
+      "printId": "cn:11524",
       "setCode": "151C",
       "collectorNumber": "161/151",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000022",
-      "printId": 14164,
+      "printId": "cn:14164",
       "setCode": "CSVE2C1",
       "collectorNumber": "060/207",
       "slotText": {

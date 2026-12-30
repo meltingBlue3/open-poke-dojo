@@ -7,7 +7,7 @@ export interface PrizePromptModalProps {
   prompt: PlayerPrompt;
   prizeAction?: "reveal" | "discard" | "swap_deck_top" | undefined;
   prizes: readonly boolean[];
-  faceUpPrizes?: readonly (number | null)[] | undefined;
+  faceUpPrizes?: readonly (string | null)[] | undefined;
   catalog: BattleCatalog;
   cardBackId: string;
   animationSpeed: "standard" | "fast";

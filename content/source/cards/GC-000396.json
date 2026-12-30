@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000396",
-      "printId": 15985,
+      "printId": "cn:15985",
       "setCode": "MISSION05",
       "collectorNumber": "104/SV-P",
       "slotText": { "E4600": "选择自己弃牌区中最多2张物品，在给对手看过之后，加入手牌。" }

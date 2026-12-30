@@ -1,8 +1,9 @@
+import { formatPrintArtUrl, isCardPrintId } from "@open-poke-dojo/cards/print-id";
 declare global {
   var __OPD_CARD_ART_BASE_URL__: string | undefined;
 }
 
-type ArtResolver = (printId: number, thumbnail: boolean) => string | null;
+type ArtResolver = (printId: string, thumbnail: boolean) => string | null;
 let resolveAsset: ArtResolver | undefined;
 
 export function setCardArtResolver(resolver: ArtResolver): void {
@@ -21,16 +22,14 @@ export function setCardArtBaseUrl(baseUrl: string | undefined): void {
 }
 
 export function resolveCardArtUrl(
-  printId: number,
+  printId: string,
   explicitBaseUrl?: string,
   thumbnail = false,
 ): string | null {
+  if (!isCardPrintId(printId)) return null;
   if (explicitBaseUrl === undefined && resolveAsset) return resolveAsset(printId, thumbnail);
   const raw = explicitBaseUrl ?? configuredBaseUrl ?? globalThis.__OPD_CARD_ART_BASE_URL__;
   const base = raw?.trim().replace(/\/+$/, "");
   if (!base) return null;
-  if (base.includes("{printId}")) {
-    return base.replaceAll("{printId}", String(printId));
-  }
-  return `${base}/${printId}.webp`;
+  return formatPrintArtUrl(base, printId);
 }

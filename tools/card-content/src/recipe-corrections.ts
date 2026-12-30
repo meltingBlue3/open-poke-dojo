@@ -29,7 +29,7 @@ function validApplication(
 function validDecision(
   d: Decision | undefined,
   app: Application,
-  printId: number,
+  sourceRowId: Print["archive"]["printId"],
   effective: number,
 ): d is Decision {
   return (
@@ -37,7 +37,7 @@ function validDecision(
     d.status === "approved" &&
     d.actionType === "supplement_base_field" &&
     d.precondition.fieldPath === app.fieldPath &&
-    d.scope.printIds.includes(printId) &&
+    d.scope.printIds.includes(sourceRowId) &&
     Date.parse(d.scope.effectiveFrom) <= effective &&
     (d.scope.effectiveTo === null || effective < Date.parse(d.scope.effectiveTo)) &&
     !!d.evidence.trim() &&

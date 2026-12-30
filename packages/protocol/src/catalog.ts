@@ -6,7 +6,7 @@ import { Id } from "./ids.js";
 
 export * from "./browse.js";
 
-export type PublicCardFaces = Record<number, CardCatalogEntry>;
+export type PublicCardFaces = Record<string, CardCatalogEntry>;
 export interface PublicCatalog extends z.infer<typeof CatalogScopeSchema> {
   browseRevision?: string;
   formats: Format[];
@@ -36,13 +36,13 @@ export function encodeDeckShare(share: DeckShare) {
   const encoded = btoa(String.fromCharCode(...bytes))
     .replaceAll("+", "-")
     .replaceAll("/", "_");
-  return "OPD2-" + encoded.replace(/=+$/u, "");
+  return "OPD3-" + encoded.replace(/=+$/u, "");
 }
 
 // Import still requires matching the active catalog and checking the deck.
 export function decodeDeckShare(code: string): DeckShare {
   try {
-    if (typeof code !== "string" || code.length > 8192 || !/^OPD2-[\w-]+$/u.test(code))
+    if (typeof code !== "string" || code.length > 8192 || !/^OPD3-[\w-]+$/u.test(code))
       throw Error();
     const raw = atob(code.slice(5).replaceAll("-", "+").replaceAll("_", "/"));
     const share = shareSchema.parse(readContentJson(Uint8Array.from(raw, (s) => s.charCodeAt(0))));

@@ -12,17 +12,18 @@ import { active, attach, attack, cycle, evolve, pass } from "./batch-fixture.js"
 import { dreepy, gardevoir, psychic, start, verify } from "./m41-fixture.js";
 
 test.each([
-  [10415, null, -20], // V
-  [10687, 10688, -20], // VSTAR
-  [6853, 6854, -20], // VMAX
+  ["cn:10415", null, -20], // V
+  ["cn:10687", "cn:10688", -20], // VSTAR
+  ["cn:6853", "cn:6854", -20], // VMAX
   [dreepy, null, 0], // ordinary basic
-  [dreepy, 17606, 0], // evolved ex / Tera
-] as const)("M4.1 damage-in aura against print %i, evolution %i", (basic, evolution, delta) => {
+  [dreepy, "cn:17606", 0], // evolved ex / Tera
+] as const)("M4.1 damage-in aura against print %s, evolution %s", (basic, evolution, delta) => {
   let s = start(
     { opening: [dreepy, gardevoir], bench: [1] },
-    { opening: [basic, ...(evolution ? [evolution, 12383] : [])] },
+    { opening: [basic, ...(evolution ? [evolution, "cn:12383"] : [])] },
   );
-  if (evolution) s = evolve(pass(cycle(s)), evolution, 0, evolution === 17606 ? 12383 : undefined);
+  if (evolution)
+    s = evolve(pass(cycle(s)), evolution, 0, evolution === "cn:17606" ? "cn:12383" : undefined);
   expect(
     queryAttackDamageModifiers(rulesPosition(s), active(s, "B"), active(s, "A")).defender,
   ).toBe(delta);
@@ -33,7 +34,7 @@ test.each([
 });
 
 test("M4.1 duplicate effective aura slots do not stack and Ability suppression disables the aura", () => {
-  const state = start({ opening: [dreepy, gardevoir], bench: [1] }, { opening: [10415] });
+  const state = start({ opening: [dreepy, gardevoir], bench: [1] }, { opening: ["cn:10415"] });
   // Deck construction forbids duplicate Radiant cards. Only the pure static query is
   // exercised on a deliberately unreachable duplicate-host snapshot.
   const s = structuredClone(state);
@@ -56,7 +57,7 @@ test("M4.1 duplicate effective aura slots do not stack and Ability suppression d
 test.each([0, 1, 3])("M4.1 Psychic does 70+20×%i opposing Active energy units", (units) => {
   let s = start(
     { opening: [gardevoir, psychic, psychic, psychic] },
-    { opening: [10415, psychic, psychic, psychic] },
+    { opening: ["cn:10415", psychic, psychic, psychic] },
   );
   for (let i = 0; i < 3; i++) {
     s = attach(s, psychic);
@@ -80,7 +81,7 @@ test.each([0, 1, 3])("M4.1 Psychic does 70+20×%i opposing Active energy units",
 test("M4.1 an actual V attack receives the -20 aura on another allied Pokémon", () => {
   let s = start(
     { opening: [dreepy, gardevoir], bench: [1] },
-    { opening: [10415, psychic, psychic, psychic] },
+    { opening: ["cn:10415", psychic, psychic, psychic] },
   );
   for (let i = 0; i < 3; i++) {
     s = attach(pass(s), psychic);
@@ -92,14 +93,14 @@ test("M4.1 an actual V attack receives the -20 aura on another allied Pokémon",
 });
 
 test.each([
-  [10687, 10688, "E1401", 4, 220, 200],
-  [6853, 6854, "E0469", 3, 100, 80],
+  ["cn:10687", "cn:10688", "E1401", 4, 220, 200],
+  ["cn:6853", "cn:6854", "E0469", 3, 100, 80],
 ] as const)(
-  "M4.1 actual VSTAR/VMAX attack %i→%i applies aura at D5",
+  "M4.1 actual VSTAR/VMAX attack %s→%s applies aura at D5",
   (base, evolution, slot, cost, d1, d6) => {
     let s = start(
-      { opening: [10415, gardevoir], bench: [1] },
-      { opening: [base, evolution, ...Array<number>(cost).fill(psychic)] },
+      { opening: ["cn:10415", gardevoir], bench: [1] },
+      { opening: [base, evolution, ...Array<string>(cost).fill(psychic)] },
     );
     for (let i = 0; i < cost; i++) {
       s = attach(pass(s), psychic);

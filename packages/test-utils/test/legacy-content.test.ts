@@ -1,3 +1,5 @@
+import { hotState } from "../../engine/src/state/model.js";
+import { digest as engineDigest } from "../../engine/src/state/evidence.js";
 import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -20,12 +22,29 @@ import {
   splitMixSeed,
   type AdvanceInput,
   type MatchState,
+  type MatchConfig,
 } from "@open-poke-dojo/engine";
 import { standardRuleset } from "@open-poke-dojo/rules";
 
 import { policyFacts, runSimulatedMatch } from "@open-poke-dojo/simulator";
 
-const fingerprint = (value: unknown) => createHash("sha256").update(canonical(value)).digest("hex");
+// Reconstruct only the historical numeric presentation for the independent
+// golden. The live lookup, command and restoration paths always use native UIDs.
+function historical(value: unknown): unknown {
+  if (typeof value === "string" && /^cn:[1-9]\d*$/u.test(value)) return Number(value.slice(3));
+  if (Array.isArray(value)) return value.map(historical);
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [
+      /^cn:[1-9]\d*$/u.test(key) ? key.slice(3) : key,
+      historical(item),
+    ]),
+  );
+}
+const fingerprint = (value: unknown) =>
+  createHash("sha256")
+    .update(canonical(historical(value)))
+    .digest("hex");
 
 test("CP49 only the verification entry interprets OPD1 and the Stage 4 catalog", () => {
   for (const name of [
@@ -46,8 +65,8 @@ test("CP49 only the verification entry interprets OPD1 and the Stage 4 catalog",
     "宝可梦交替",
     "大护符",
   ]);
-  expect(lookup(content, 30021).hpBonus).toBe(50);
-  expect(CARD_CATALOG[4158]).toBeUndefined();
+  expect(lookup(content, "cn:30021").hpBonus).toBe(50);
+  expect(CARD_CATALOG["cn:4158"]).toBeUndefined();
   expect(() => parseDeckCode("OPD1-4158x1")).toThrow();
   // The M6.4 script and attack encoding changes the executable bundle and snapshot hash.
   // The independently recorded preset, public catalog and history remain pinned below.
@@ -137,6 +156,36 @@ const recorded: AdvanceInput[] = [
     expectedPromptGeneration: 3,
   },
 ];
+// Rebuild the V5 digest chain from the fixed recorded commands and the original
+// numeric presentation. No V6 state can legitimately reuse a V5 receipt.
+function legacyEvidence(config: MatchConfig, inputs: AdvanceInput[]) {
+  const start = replayMatch(config, [], undefined, DEFAULT_RULE_SCRIPTS);
+  if (start.status !== "insufficient_evidence") throw Error(start.status);
+  let state = start.state;
+  let historyDigest = engineDigest([
+    engineDigest(historical(config)),
+    historical(state.events),
+    undefined,
+  ]);
+  const receipts: MatchState["receipts"] = [];
+  for (const input of inputs) {
+    const previousEnd = state.events.length;
+    const next = advanceMatch(state, input, DEFAULT_RULE_SCRIPTS);
+    if (next.status !== "candidate") throw Error(next.status);
+    state = next.state;
+    historyDigest = engineDigest([
+      historyDigest,
+      historical(state.events.slice(previousEnd)),
+      input,
+    ]);
+    receipts.push({
+      ...state.receipts.at(-1)!,
+      stateDigest: engineDigest(historical({ ...hotState(state), historyDigest })),
+      nextDigest: engineDigest(historical(state.next)),
+    });
+  }
+  return { historyDigest, receipts };
+}
 test("a2d6b27 can resume its paid search and accept the original private answer", () => {
   const config = {
     matchId: "simulation",
@@ -151,12 +200,19 @@ test("a2d6b27 can resume its paid search and accept the original private answer"
   const previous = replayMatch(config, recorded.slice(0, -1), undefined, DEFAULT_RULE_SCRIPTS);
   if (previous.status !== "insufficient_evidence") throw Error(previous.status);
   const snapshot = JSON.parse(JSON.stringify(previous.state)) as MatchState;
-  expect(snapshot.manifest.stateSchemaVersion).toBe("5");
+  expect(snapshot.manifest.stateSchemaVersion).toBe("6");
   // This search has identical history across the M7.20 boundary. Keep the
   // original fingerprint, but only resume a replay produced by this engine.
+  const oldManifest = {
+    ...snapshot.manifest,
+    stateSchemaVersion: "5",
+    contentDigest: engineDigest(historical([config.rules, config.content])),
+  };
+  const oldEvidence = legacyEvidence(config, recorded.slice(0, -1));
   const legacy = {
     ...snapshot,
-    manifest: { ...snapshot.manifest, engineVersion: "0.4.0-stage4" },
+    ...oldEvidence,
+    manifest: { ...oldManifest, engineVersion: "0.4.0-stage4" },
   };
   expect(fingerprint(legacy)).toBe(
     "7cb5eabbfa9d9878288337b3d0d8c4b5e9959ab85df7e9def7cb61e62178d368",
@@ -165,7 +221,11 @@ test("a2d6b27 can resume its paid search and accept the original private answer"
     status: "invalid",
     errors: [{ code: "I01", detail: "opening mismatch" }],
   });
-  const m720 = { ...snapshot, manifest: { ...snapshot.manifest, engineVersion: "0.5.0" } };
+  const m720 = {
+    ...snapshot,
+    ...oldEvidence,
+    manifest: { ...oldManifest, engineVersion: "0.5.0" },
+  };
   expect(restoreMatch(m720, config, DEFAULT_RULE_SCRIPTS)).toMatchObject({
     status: "invalid",
     errors: [{ code: "I01", detail: "opening mismatch" }],
@@ -198,14 +258,14 @@ test("a2d6b27 can resume its paid search and accept the original private answer"
 
 test("bot reads public traits from the selected version even for reused numbers", () => {
   const changed = clone(content);
-  const a = lookup(changed, 9001),
-    b = lookup(changed, 9002);
+  const a = lookup(changed, "cn:9001"),
+    b = lookup(changed, "cn:9002");
   if (a.category !== "trainer" || b.category !== "trainer") throw Error();
   [a.effect, b.effect] = [b.effect, a.effect];
-  expect(policyFacts(content)(9001)?.trainer).toBe("refresh");
-  expect(policyFacts(changed)(9001)?.trainer).toBe("switch");
-  expect(policyFacts(changed)(9002)?.trainer).toBe("refresh");
-  expect(policyFacts(changed)(4158)).toBeUndefined();
+  expect(policyFacts(content)("cn:9001")?.trainer).toBe("refresh");
+  expect(policyFacts(changed)("cn:9001")?.trainer).toBe("switch");
+  expect(policyFacts(changed)("cn:9002")?.trainer).toBe("refresh");
+  expect(policyFacts(changed)("cn:4158")).toBeUndefined();
   const ids = cards.expandDeck(PRESET_DECKS[0]!.cards);
   // @ts-expect-error A simulator caller must explicitly select its content.
   expect(() => runSimulatedMatch({ decks: { A: ids, B: ids }, seed: 1, maxCommits: 0 })).toThrow(

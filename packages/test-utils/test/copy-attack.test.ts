@@ -18,10 +18,10 @@ import {
 } from "./scenarios.js";
 
 function setup(native: AttackSlotDefinition[]) {
-  const c = config([30006, 30001], [9100, 31004, 209]);
-  const user = lookup(c.content, 30006),
-    defender = lookup(c.content, 9100),
-    grant = lookup(c.content, 31004);
+  const c = config(["cn:30006", "cn:30001"], ["cn:9100", "cn:31004", "cn:209"]);
+  const user = lookup(c.content, "cn:30006"),
+    defender = lookup(c.content, "cn:9100"),
+    grant = lookup(c.content, "cn:31004");
   if (
     user.category !== "pokemon" ||
     defender.category !== "pokemon" ||
@@ -37,7 +37,7 @@ function setup(native: AttackSlotDefinition[]) {
   defender.resistance = null;
   defender.hp = 250;
   grant.grantedAttacks = [{ id: "grant", name: "授予", cost: [], damage: 50 }];
-  return pass(tool(pass(attach(opening(c, [], [2]), 30001)), 31004));
+  return pass(tool(pass(attach(opening(c, [], [2]), "cn:30001")), "cn:31004"));
 }
 const aim: AttackSlotDefinition = {
   id: "aim",
@@ -94,8 +94,8 @@ it("resumes one attack through A3 selection and A4 targeting, paying only the de
   );
   expect(replayView.recentEvents).toEqual(
     expect.arrayContaining([
-      { type: "attack", seat: "A", attack: "copy", print: 30006 },
-      { type: "attackCopied", seat: "A", attack: "aim", print: 9100 },
+      { type: "attack", seat: "A", attack: "copy", print: "cn:30006" },
+      { type: "attackCopied", seat: "A", attack: "aim", print: "cn:9100" },
     ]),
   );
   expect(replayView.view.eventTurns).toHaveLength(replayView.recentEvents.length);

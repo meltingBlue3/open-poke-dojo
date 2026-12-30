@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000053",
-      "printId": 20086,
+      "printId": "cn:20086",
       "setCode": "CSV10C",
       "collectorNumber": "135/222",
       "slotText": {
@@ -12,7 +12,7 @@
     },
     {
       "gameplayId": "GC-000053",
-      "printId": 22008,
+      "printId": "cn:22008",
       "setCode": "CSVH6C",
       "collectorNumber": "025/054",
       "slotText": {
@@ -22,7 +22,7 @@
     },
     {
       "gameplayId": "GC-000053",
-      "printId": 22388,
+      "printId": "cn:22388",
       "setCode": "PROMOSVEVENT06",
       "collectorNumber": "470/SV-P",
       "slotText": {
@@ -32,7 +32,7 @@
     },
     {
       "gameplayId": "GC-000053",
-      "printId": 23180,
+      "printId": "cn:23180",
       "setCode": "CBB7C",
       "collectorNumber": "09 01/07",
       "slotText": {
@@ -42,7 +42,7 @@
     },
     {
       "gameplayId": "GC-000053",
-      "printId": 23181,
+      "printId": "cn:23181",
       "setCode": "CBB7C",
       "collectorNumber": "09 02/07",
       "slotText": {
@@ -52,7 +52,7 @@
     },
     {
       "gameplayId": "GC-000053",
-      "printId": 23182,
+      "printId": "cn:23182",
       "setCode": "CBB7C",
       "collectorNumber": "09 03/07",
       "slotText": {
@@ -62,7 +62,7 @@
     },
     {
       "gameplayId": "GC-000053",
-      "printId": 23183,
+      "printId": "cn:23183",
       "setCode": "CBB7C",
       "collectorNumber": "09 04/07",
       "slotText": {
@@ -72,7 +72,7 @@
     },
     {
       "gameplayId": "GC-000053",
-      "printId": 23184,
+      "printId": "cn:23184",
       "setCode": "CBB7C",
       "collectorNumber": "09 05/07",
       "slotText": {
@@ -82,7 +82,7 @@
     },
     {
       "gameplayId": "GC-000053",
-      "printId": 23185,
+      "printId": "cn:23185",
       "setCode": "CBB7C",
       "collectorNumber": "09 06/07",
       "slotText": {
@@ -92,7 +92,7 @@
     },
     {
       "gameplayId": "GC-000053",
-      "printId": 23186,
+      "printId": "cn:23186",
       "setCode": "CBB7C",
       "collectorNumber": "09 07/07",
       "slotText": {

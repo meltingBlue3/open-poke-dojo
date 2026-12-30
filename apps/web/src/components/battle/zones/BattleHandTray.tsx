@@ -33,7 +33,7 @@ export function BattleHandTray({
   dragRef: string | null;
   playableHandRefs: ReadonlySet<string>;
   candyStage2HandRefs: ReadonlySet<string>;
-  onSelectHandCard: (ref: string, printId: number) => void;
+  onSelectHandCard: (ref: string, printId: string) => void;
 }) {
   const candyMode = mode.kind === "candy" ? mode : null;
   const inCandyStage2Step = candyMode !== null && candyMode.targetSlot !== null;

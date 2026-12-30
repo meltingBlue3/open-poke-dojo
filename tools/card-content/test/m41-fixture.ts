@@ -25,20 +25,20 @@ export const encoded = buildPackage(authored.body, sha256);
 export const packageM41 = readPackage(encoded, sha256);
 export const format = "era-m4-stress-practice";
 export const profile = packageM41.profiles[format]!;
-export const hollow = 18777;
-export const gardevoir = 9830;
-export const pikarom = 2446;
-export const lightning = 21849;
-export const psychic = 16129;
-export const tera = 17606;
-export const dreepy = 17534;
-export const candy = 12383;
+export const hollow = "cn:18777";
+export const gardevoir = "cn:9830";
+export const pikarom = "cn:2446";
+export const lightning = "cn:21849";
+export const psychic = "cn:16129";
+export const tera = "cn:17606";
+export const dreepy = "cn:17534";
+export const candy = "cn:12383";
 
-type SeatSetup = { opening: number[]; bench?: number[]; draws?: number[]; filler?: number };
+type SeatSetup = { opening: string[]; bench?: number[]; draws?: string[]; filler?: string };
 export function roster({ opening, draws = [], filler = psychic }: SeatSetup) {
   if (opening.length > 7) throw Error("opening must fit seven cards");
   return deck(
-    [...opening, ...Array<number>(13 - opening.length).fill(filler), ...draws],
+    [...opening, ...Array<string>(13 - opening.length).fill(filler), ...draws],
     [],
     filler,
   );
@@ -46,7 +46,7 @@ export function roster({ opening, draws = [], filler = psychic }: SeatSetup) {
 
 /** Add an independently verified historical print for cross-era regression scenarios.
  * Admission still runs on both complete rosters; production exclusions are never removed. */
-export function historical(content: MatchContentBundle, id: number) {
+export function historical(content: MatchContentBundle, id: string) {
   const from = Object.values(packageM41.profiles).find((p) => p.content.prints[id])!.content;
   const face = from.prints[id]!;
   content.prints[id] = { ...face, formats: [format] };
@@ -84,10 +84,10 @@ export function start(
     { A: A.bench ?? [], B: B.bench ?? [] },
   );
 }
-export function place(s: MatchState, print: number) {
+export function place(s: MatchState, print: string) {
   return act(s, { kind: "play", card: hand(s, s.current, print) });
 }
-export function stadium(s: MatchState, print: number) {
+export function stadium(s: MatchState, print: string) {
   return act(s, { kind: "stadium", card: hand(s, s.current, print) });
 }
 export function view(s: MatchState, seat: SeatId) {

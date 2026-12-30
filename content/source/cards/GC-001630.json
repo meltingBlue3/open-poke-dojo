@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001630",
-      "printId": 18768,
+      "printId": "cn:18768",
       "setCode": "CSV9C",
       "collectorNumber": "198/208",
       "text": "选择自己牌库中最多3张「宝可梦【ex】」，在给对手看过之后，加入手牌。并重洗牌库。|在自己的回合只可以使用1张支援者卡。"
     },
     {
       "gameplayId": "GC-001630",
-      "printId": 18805,
+      "printId": "cn:18805",
       "setCode": "CSV9C",
       "collectorNumber": "235/208",
       "text": "选择自己牌库中最多3张「宝可梦【ex】」，在给对手看过之后，加入手牌。并重洗牌库。|在自己的回合只可以使用1张支援者卡。"

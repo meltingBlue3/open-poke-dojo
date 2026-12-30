@@ -48,13 +48,13 @@ function validatedCard(input: unknown): CardDefinition {
   buildPackage(
     {
       version: "template-validation",
-      prints: [{ printId: 1, gameplayId }],
+      prints: [{ printId: "cn:1", gameplayId }],
       revisions: [{ definition: card }],
       formats: [
         {
           id: "standard",
           name: "Validation",
-          playablePrintIds: [1],
+          playablePrintIds: ["cn:1"],
           effectiveDefinitions: [{ gameplayId, definitionId }],
           unresolvedCombinations: [],
         },

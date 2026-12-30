@@ -1,3 +1,4 @@
+import { comparePrintId } from "@open-poke-dojo/cards/print-id";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { buildPackage, readPackage } from "@open-poke-dojo/cards";
@@ -16,11 +17,14 @@ const format = "era-m6-litmus-practice";
 const profile = release.profiles[format]!;
 
 test("M6.4b litmus cards compile, pass script & bundle audit, and admit strict cross-era rosters", () => {
-  expect(
-    Object.keys(profile.content.prints)
-      .map(Number)
-      .sort((a, b) => a - b),
-  ).toEqual([2446, 3455, 10331, 15638, 16129, 21849]);
+  expect(Object.keys(profile.content.prints).sort(comparePrintId)).toEqual([
+    "cn:2446",
+    "cn:3455",
+    "cn:10331",
+    "cn:15638",
+    "cn:16129",
+    "cn:21849",
+  ]);
   expect(findScriptResolutionErrors(profile.content, undefined, DEFAULT_RULE_SCRIPTS)).toEqual([]);
   expect(auditContentBundle(profile.content, profile.catalog, [], profile.rules)).toEqual({
     ok: true,
@@ -28,8 +32,8 @@ test("M6.4b litmus cards compile, pass script & bundle audit, and admit strict c
     blockedPairs: [],
   });
   const rosters = {
-    A: deck([15638, 10331, 3455], [], 21849),
-    B: deck([2446, 3455], [], 16129),
+    A: deck(["cn:15638", "cn:10331", "cn:3455"], [], "cn:21849"),
+    B: deck(["cn:2446", "cn:3455"], [], "cn:16129"),
   };
   const admitted = materialize(profile.content, profile.rules, rosters, DEFAULT_RULE_SCRIPTS);
   expect(admitted).not.toBeNull();

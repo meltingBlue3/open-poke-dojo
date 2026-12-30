@@ -28,11 +28,11 @@ export async function createBatchSource(source, gameplayId = "P163") {
     abilities: [],
     attacks: [{ id: "D1", name: "撞击", cost: [11], damage: 20 }],
   };
-  const prints = [20662, 20666, 20667].map((printId, i) => ({
+  const prints = ["cn:20662", "cn:20666", "cn:20667"].map((printId, i) => ({
     printId,
     gameplayId: definition.gameplayId,
     setCode: i === 0 ? "CSVM0" : "CSV1C",
-    collectorNumber: String(printId),
+    collectorNumber: printId.slice(3),
   }));
   save("cards/" + gameplayId + ".json", { prints, revisions: [{ definition }] });
   save("reviewed-definitions.json", [definition.definitionId]);

@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000167",
-      "printId": 18641,
+      "printId": "cn:18641",
       "setCode": "CSV9C",
       "collectorNumber": "071/208",
       "slotText": { "E1776": "选择自己弃牌区中的1张宝可梦，在给对手看过之后，加入手牌。" }

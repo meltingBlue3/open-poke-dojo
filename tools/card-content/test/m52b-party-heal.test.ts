@@ -17,7 +17,7 @@ import {
 } from "./batch-fixture.js";
 import { profile } from "./m52a-fixture.js";
 
-const wall = 990011;
+const wall = "cn:990011";
 const fixture = { ...profile, content: structuredClone(profile.content) };
 const neutral = {
   gameplayId: "fixture-party-wall",
@@ -48,25 +48,25 @@ fixture.content.prints[wall] = {
   printId: wall,
   formats: [fixture.rules.format!],
 };
-const psychic = 14;
+const psychic = "cn:14";
 const start = starter(fixture, wall, psychic);
 const tea = "F0319";
 
 test.each([
-  { attackingPrint: 5205, attackId: "E1217", discardPrint: 5217, turns: 3 },
-  { attackingPrint: 5217, attackId: "E0255", discardPrint: 5205, turns: 2 },
-  { attackingPrint: 5206, attackId: "E0255", discardPrint: 5205, turns: 2 },
+  { attackingPrint: "cn:5205", attackId: "E1217", discardPrint: "cn:5217", turns: 3 },
+  { attackingPrint: "cn:5217", attackId: "E0255", discardPrint: "cn:5205", turns: 2 },
+  { attackingPrint: "cn:5206", attackId: "E0255", discardPrint: "cn:5205", turns: 2 },
 ])(
   "Mad Party $attackId counts cards sharing the printed attack name in discard",
   ({ attackingPrint, attackId, discardPrint, turns }) => {
-    const teaActive = attackingPrint === 5206;
+    const teaActive = attackingPrint === "cn:5206";
     const opening = teaActive
-      ? [attackingPrint, 5207, discardPrint, 5195, psychic, psychic]
-      : [attackingPrint, 5206, 5207, discardPrint, 5195, psychic, psychic];
+      ? [attackingPrint, "cn:5207", discardPrint, "cn:5195", psychic, psychic]
+      : [attackingPrint, "cn:5206", "cn:5207", discardPrint, "cn:5195", psychic, psychic];
     let s = start(opening, { benchA: teaActive ? [] : [1] });
     s = cycle(attach(s, psychic));
     const target = teaActive ? 0 : 1;
-    s = evolve(s, 5207, target);
+    s = evolve(s, "cn:5207", target);
     expect(hosts(s, tea)).toEqual([target]);
     const before = s.players.A.hand.length;
     s = invoke(s, tea, target);
@@ -88,14 +88,14 @@ test.each([
 );
 
 test("Tea Break is unavailable with no Pokemon bearing the Mad Party attack in hand", () => {
-  let s = start([5206, 5207, 5195, psychic]);
-  s = evolve(cycle(s), 5207);
+  let s = start(["cn:5206", "cn:5207", "cn:5195", psychic]);
+  s = evolve(cycle(s), "cn:5207");
   expect(hosts(s, tea)).toEqual([]);
   resume(s);
 });
 
 test("Feebas heals itself by up to two counters without going negative", () => {
-  let s = start([5195, psychic], { B: [wall, psychic] });
+  let s = start(["cn:5195", psychic], { B: [wall, psychic] });
   s = pass(attach(s, psychic));
   s = attack(attach(s, psychic), "fixture.splash");
   expect(active(s).damageCounters).toBe(2);
@@ -114,12 +114,15 @@ test("Feebas heals itself by up to two counters without going negative", () => {
 });
 
 test("Milotic from the Bench heals active and every bench independently, including one-counter damage", () => {
-  let s = start([5195, 5195, 5196, 5206, psychic], { B: [wall, psychic], benchA: [1, 3] });
+  let s = start(["cn:5195", "cn:5195", "cn:5196", "cn:5206", psychic], {
+    B: [wall, psychic],
+    benchA: [1, 3],
+  });
   s = pass(s);
   s = attack(attach(s, psychic), "fixture.splash");
   expect(active(s).damageCounters).toBe(2);
   expect(s.players.A.bench.map((e) => e.damageCounters)).toEqual([1, 1]);
-  s = evolve(s, 5196, 1);
+  s = evolve(s, "cn:5196", 1);
   s = invoke(s, "F0353", 1);
   expect(active(s).damageCounters).toBe(0);
   expect(s.players.A.bench.map((e) => e.damageCounters)).toEqual([0, 0]);

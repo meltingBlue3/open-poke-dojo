@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000229",
-      "printId": 15991,
+      "printId": "cn:15991",
       "setCode": "MISSION05",
       "collectorNumber": "110/SV-P",
       "slotText": { "E5368": "令对手的战斗宝可梦陷入【混乱】状态。" }

@@ -134,7 +134,7 @@ export interface MatchHistoryRecord {
     supportersPlayed: number;
     evolutions: number;
   };
-  keyCardPrintIds: number[];
+  keyCardPrintIds: string[];
   turnHighlights: { turn: number; actor: string; summary: string }[];
 }
 

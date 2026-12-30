@@ -28,9 +28,12 @@ function trace(s: MatchState) {
   return event.trace;
 }
 function setup(damageExpr: ValueExpr, suppress = false) {
-  const c = config([30006, 30001, 30002, 209], [suppress ? 31034 : 9100, 30001, 209]);
-  const user = lookup(c.content, 30006),
-    source = lookup(c.content, 209),
+  const c = config(
+    ["cn:30006", "cn:30001", "cn:30002", "cn:209"],
+    [suppress ? "cn:31034" : "cn:9100", "cn:30001", "cn:209"],
+  );
+  const user = lookup(c.content, "cn:30006"),
+    source = lookup(c.content, "cn:209"),
     defender = lookup(c.content, c.decks.B[0]!);
   if (
     user.category !== "pokemon" ||
@@ -60,7 +63,7 @@ function setup(damageExpr: ValueExpr, suppress = false) {
   defender.attribute = 10;
   defender.weakness = { attribute: 2, factor: 2 };
   defender.resistance = null;
-  return pass(attach(pass(attach(opening(c, [3], [2]), 30001)), 30001));
+  return pass(attach(pass(attach(opening(c, [3], [2]), "cn:30001")), "cn:30001"));
 }
 
 it("uses effective energy units, then applies only an unsuppressed opposing weakness override", () => {
@@ -96,17 +99,17 @@ it("counts both benches and compares surplus against the required cost, not ener
     then: { kind: "const", value: 80 },
   });
   expect(trace(attack(s, "scale")).D1).toBe(20);
-  expect(trace(attack(attach(s, 30002), "scale")).D1).toBe(100);
+  expect(trace(attack(attach(s, "cn:30002"), "scale")).D1).toBe(100);
 });
 
 it("clears all special conditions at A5 without healing counters or ending other attack effects", () => {
   const c = config(
-    [30006, 30016],
-    [9100],
+    ["cn:30006", "cn:30016"],
+    ["cn:9100"],
     [true],
     [condition("poison"), condition("burn"), condition("confusion")],
   );
-  const user = lookup(c.content, 30006);
+  const user = lookup(c.content, "cn:30006");
   if (user.category !== "pokemon") throw Error("form");
   user.attacks = [
     {
@@ -130,7 +133,7 @@ it("clears all special conditions at A5 without healing counters or ending other
       ],
     },
   ];
-  const foe = lookup(c.content, 9100);
+  const foe = lookup(c.content, "cn:9100");
   if (foe.category !== "pokemon") throw Error("form");
   foe.attacks = [{ id: "hit", name: "撞击", damage: 20, cost: [] }];
   const s = use(attack(pass(opening(c)), "hit"));
@@ -142,12 +145,12 @@ it("clears all special conditions at A5 without healing counters or ending other
 });
 
 it("a basic-only tool stays attached but stops modifying maximum HP when the host evolves", () => {
-  const c = config([30006, 30007, 30021]);
-  lookup(c.content, 30021).hpBonusBasicOnly = true;
-  const before = tool(opening(c), 30021);
-  const after = cold(evolve(cycle(before), 30007));
-  const base = lookup(c.content, 30006),
-    evolved = lookup(c.content, 30007);
+  const c = config(["cn:30006", "cn:30007", "cn:30021"]);
+  lookup(c.content, "cn:30021").hpBonusBasicOnly = true;
+  const before = tool(opening(c), "cn:30021");
+  const after = cold(evolve(cycle(before), "cn:30007"));
+  const base = lookup(c.content, "cn:30006"),
+    evolved = lookup(c.content, "cn:30007");
   if (base.category !== "pokemon" || evolved.category !== "pokemon") throw Error("forms");
   expect(queryEffectiveMaxHP(before, active(before))).toBe(base.hp + 50);
   expect(queryEffectiveMaxHP(after, active(after))).toBe(evolved.hp);
@@ -155,13 +158,13 @@ it("a basic-only tool stays attached but stops modifying maximum HP when the hos
 });
 
 it("counts matching effective units and checks ownership of a Stadium at D1", () => {
-  const c = config([31030, 30002, 11005], [9100, 11005]);
-  const user = lookup(c.content, 31030),
-    rival = lookup(c.content, 9100);
+  const c = config(["cn:31030", "cn:30002", "cn:11005"], ["cn:9100", "cn:11005"]);
+  const user = lookup(c.content, "cn:31030"),
+    rival = lookup(c.content, "cn:9100");
   if (user.category !== "pokemon" || rival.category !== "pokemon") throw Error("forms");
   rival.hp = 300;
   rival.weakness = rival.resistance = null;
-  lookup(c.content, 30002).energyProfile = { units: [[3, 5], [5], [11]] };
+  lookup(c.content, "cn:30002").energyProfile = { units: [[3, 5], [5], [11]] };
   user.attacks = [
     {
       id: "units",
@@ -182,15 +185,15 @@ it("counts matching effective units and checks ownership of a Stadium at D1", ()
       damageExpr: { kind: "if", cond: { kind: "own_stadium" }, then: { kind: "const", value: 80 } },
     },
   ];
-  const ready = attach(opening(c), 30002);
+  const ready = attach(opening(c), "cn:30002");
   expect(trace(attack(cycle(ready), "units")).D1).toBe(120);
-  expect(trace(attack(cycle(stadium(ready, 11005)), "stadium")).D1).toBe(160);
-  expect(trace(attack(pass(stadium(pass(ready), 11005)), "stadium")).D1).toBe(80);
+  expect(trace(attack(cycle(stadium(ready, "cn:11005")), "stadium")).D1).toBe(160);
+  expect(trace(attack(pass(stadium(pass(ready), "cn:11005")), "stadium")).D1).toBe(80);
 });
 it("skips weakness separately from piercing defensive modifiers and damage prevention", () => {
   const c = config(
-    [31030],
-    [9100, 30016],
+    ["cn:31030"],
+    ["cn:9100", "cn:30016"],
     [],
     [
       {
@@ -205,8 +208,8 @@ it("skips weakness separately from piercing defensive modifiers and damage preve
       },
     ],
   );
-  const user = lookup(c.content, 31030),
-    rival = lookup(c.content, 9100);
+  const user = lookup(c.content, "cn:31030"),
+    rival = lookup(c.content, "cn:9100");
   if (user.category !== "pokemon" || rival.category !== "pokemon") throw Error("forms");
   rival.hp = 300;
   rival.weakness = { attribute: user.attribute, factor: 2 };

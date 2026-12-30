@@ -1,3 +1,4 @@
+import { comparePrintId } from "@open-poke-dojo/cards/print-id";
 import { DatabaseSync } from "node:sqlite";
 import { statSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -132,7 +133,7 @@ function checkPokemon(face: Face, def: Pokemon, raw: FrozenRawRecord) {
     if (slot.rawText && slot.rawText !== "none") text[a.id] = slot.rawText;
   }
   for (const [i, slot] of abilities.entries()) text[def.abilities[i]!.id] = slot.rawText!;
-  if (!preservedText.has(face.printId)) expect(face.slotText ?? {}).toEqual(text);
+  if (!preservedText.has(Number(face.printId.slice(3)))) expect(face.slotText ?? {}).toEqual(text);
   const rule = raw.parsedDetail?.["ruleText"];
   if (rule) {
     expect(face.text).toBe(rule);
@@ -152,11 +153,15 @@ test.skipIf(!sourcePath)(
     expect(faces).toHaveLength(140);
     // Independent print -> Bronze source family -> permanent Silver owner crosswalk.
     const owners = [...faces]
-      .sort((a, b) => a.printId - b.printId)
-      .map((p) => [p.printId, snapshot.recordById.get(p.printId)!.row.yoren_code, p.gameplayId]);
+      .sort((a, b) => comparePrintId(a.printId, b.printId))
+      .map((p) => [
+        Number(p.printId.slice(3)),
+        snapshot.recordById.get(Number(p.printId.slice(3)))!.row.yoren_code,
+        p.gameplayId,
+      ]);
     expect(digest(owners)).toBe("2bed043b6a16a847396c46ca213504245437ab93695450a7211cdb453fc7e56e");
     for (const face of faces) {
-      const raw = snapshot.recordById.get(face.printId)!;
+      const raw = snapshot.recordById.get(Number(face.printId.slice(3)))!;
       const { rawName, baseFacts, trainer, rawSlots } = cleanSinglePrint(raw);
       const def = profile.content.definitions[face.gameplayId]!;
       expect(face.collectorNumber).toBe(raw.parsedDetail?.["collectionNumber"]);
@@ -165,16 +170,17 @@ test.skipIf(!sourcePath)(
       if (def.category === "pokemon") checkPokemon(face, def, raw);
       if (def.category === "trainer") {
         expect(def.subtype).toBe(trainer?.adoptedSubtype);
-        if (!preservedText.has(face.printId)) expect(face.text).toBe(trainer?.proprietaryText);
+        if (!preservedText.has(Number(face.printId.slice(3))))
+          expect(face.text).toBe(trainer?.proprietaryText);
       }
-      if (def.category === "energy" && !preservedText.has(face.printId))
+      if (def.category === "energy" && !preservedText.has(Number(face.printId.slice(3))))
         expect(face.text).toBe(rawSlots[0]?.rawText);
     }
     // Same-collector physical row 5312 must stay outside the formal package, not
     // invalidate old 5226 via existing ambiguous crosswalk protection.
     expect(snapshot.recordById.get(5312)?.row.yoren_code).toBe("Y587");
     expect(snapshot.recordById.get(5312)?.parsedDetail?.["collectionNumber"]).toBe("043/055");
-    expect(derived.body.prints.find((p) => p.printId === 5312)).toBeUndefined();
+    expect(derived.body.prints.find((p) => p.printId === "cn:5312")).toBeUndefined();
   },
 );
 
@@ -192,7 +198,7 @@ test.skipIf(!sourcePath)(
       1, 2, 3, 4, 5, 6, 7, 8,
     ]);
     for (const raw of snapshot.records) {
-      const face = derived.body.prints.find((p) => p.printId === raw.printId)!;
+      const face = derived.body.prints.find((p) => p.printId === "cn:" + raw.printId)!;
       expect(face.setCode).toBe("CS1DC");
       expect(face.collectorNumber).toBe(raw.parsedDetail?.["collectionNumber"]);
       expect(face.productAliases).not.toContain("CS1.5C");

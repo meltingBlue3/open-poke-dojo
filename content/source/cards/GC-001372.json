@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001372",
-      "printId": 20703,
+      "printId": "cn:20703",
       "setCode": "CSVM2cC",
       "collectorNumber": "003/032",
       "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。",
@@ -13,7 +13,7 @@
     },
     {
       "gameplayId": "GC-001372",
-      "printId": 11514,
+      "printId": "cn:11514",
       "setCode": "151C",
       "collectorNumber": "151/151",
       "slotText": {
@@ -24,7 +24,7 @@
     },
     {
       "gameplayId": "GC-001372",
-      "printId": 11544,
+      "printId": "cn:11544",
       "setCode": "151C",
       "collectorNumber": "185/151",
       "slotText": {
@@ -35,7 +35,7 @@
     },
     {
       "gameplayId": "GC-001372",
-      "printId": 11547,
+      "printId": "cn:11547",
       "setCode": "151C",
       "collectorNumber": "188/151",
       "slotText": {
@@ -46,7 +46,7 @@
     },
     {
       "gameplayId": "GC-001372",
-      "printId": 11548,
+      "printId": "cn:11548",
       "setCode": "151C",
       "collectorNumber": "192/151",
       "slotText": {
@@ -57,7 +57,7 @@
     },
     {
       "gameplayId": "GC-001372",
-      "printId": 12542,
+      "printId": "cn:12542",
       "setCode": "CSVE1C1",
       "collectorNumber": "056/177",
       "slotText": {
@@ -68,7 +68,7 @@
     },
     {
       "gameplayId": "GC-001372",
-      "printId": 16022,
+      "printId": "cn:16022",
       "setCode": "CSVL2C",
       "collectorNumber": "029/052",
       "slotText": {
@@ -79,7 +79,7 @@
     },
     {
       "gameplayId": "GC-001372",
-      "printId": 16120,
+      "printId": "cn:16120",
       "setCode": "CSVL2C",
       "collectorNumber": "127/052",
       "slotText": {
@@ -90,7 +90,7 @@
     },
     {
       "gameplayId": "GC-001372",
-      "printId": 16901,
+      "printId": "cn:16901",
       "setCode": "CSVM1bC",
       "collectorNumber": "004/033",
       "slotText": {
@@ -101,7 +101,7 @@
     },
     {
       "gameplayId": "GC-001372",
-      "printId": 14076,
+      "printId": "cn:14076",
       "setCode": "PROMO21",
       "collectorNumber": "003/SV-P",
       "slotText": {
@@ -112,7 +112,7 @@
     },
     {
       "gameplayId": "GC-001372",
-      "printId": 14639,
+      "printId": "cn:14639",
       "setCode": "151C3",
       "collectorNumber": "191/151",
       "slotText": {

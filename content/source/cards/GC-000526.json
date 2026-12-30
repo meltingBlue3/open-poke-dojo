@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000526",
-      "printId": 16816,
+      "printId": "cn:16816",
       "setCode": "CSVSC",
       "collectorNumber": "045/066",
       "slotText": { "E0005": "选择自己牌库中的1张【基础】宝可梦，放于备战区。并重洗牌库。" }

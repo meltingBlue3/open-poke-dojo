@@ -117,7 +117,7 @@ open-poke-dojo/
 
 ### Web 卡图资源配置
 
-在 `apps/web/.env.local` 配置开发机的 `OPD_CARD_ART_DIR`，指向同时包含 `thumbs/` 和 `webp/` 的预处理目录。重启 Vite 后，开发服务器仅通过 `/card-art/{thumbs|webp}/{数字编号}.webp` 读取图片。目录路径不会写入客户端包，生产构建不复制图片。
+在 `apps/web/.env.local` 配置开发机的 `OPD_CARD_ART_DIR`，指向同时包含 `thumbs/` 和 `webp/` 的预处理目录。重启 Vite 后，开发服务器仅通过 `/card-art/{thumbs|webp}/{cn|en|ja}/{slug}.webp` 读取图片。目录路径不会写入客户端包，生产构建不复制图片。
 
 部署时在构建环境设置 `VITE_CARD_ART_ROOT` 为公开可读的 OSS 或 CDN 根地址（可含对象前缀），保留相同的两级目录。该变量优先于旧的单目录或 `{printId}` 模板配置 `VITE_CARD_ART_BASE_URL`。两个前端变量都不能包含密钥。未配置或加载失败时显示占位卡面。
 

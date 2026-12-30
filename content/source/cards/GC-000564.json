@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000564",
-      "printId": 14285,
+      "printId": "cn:14285",
       "setCode": "CSV4C",
       "collectorNumber": "046/129",
       "slotText": { "E1698": "双方玩家，各从牌库上方抽取3张卡牌。" }

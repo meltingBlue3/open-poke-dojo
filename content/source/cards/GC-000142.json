@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000142",
-      "printId": 20108,
+      "printId": "cn:20108",
       "setCode": "CSV10C",
       "collectorNumber": "157/222",
       "slotText": { "E2792": "令对手的战斗宝可梦陷入【混乱】状态。" }

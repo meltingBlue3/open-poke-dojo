@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001768",
-      "printId": 17540,
+      "printId": "cn:17540",
       "setCode": "CSV8C",
       "collectorNumber": "163/207",
       "slotText": { "E0063": "抛掷3次硬币，造成正面次数×50伤害。" }
     },
     {
       "gameplayId": "GC-001768",
-      "printId": 20741,
+      "printId": "cn:20741",
       "setCode": "MISSION9",
       "collectorNumber": "309/SV-P",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-001768",
-      "printId": 21306,
+      "printId": "cn:21306",
       "setCode": "CBB6C",
       "collectorNumber": "02 01/07",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-001768",
-      "printId": 21307,
+      "printId": "cn:21307",
       "setCode": "CBB6C",
       "collectorNumber": "02 02/07",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-001768",
-      "printId": 21308,
+      "printId": "cn:21308",
       "setCode": "CBB6C",
       "collectorNumber": "02 03/07",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-001768",
-      "printId": 21309,
+      "printId": "cn:21309",
       "setCode": "CBB6C",
       "collectorNumber": "02 04/07",
       "slotText": {
@@ -54,7 +54,7 @@
     },
     {
       "gameplayId": "GC-001768",
-      "printId": 21310,
+      "printId": "cn:21310",
       "setCode": "CBB6C",
       "collectorNumber": "02 05/07",
       "slotText": {
@@ -63,7 +63,7 @@
     },
     {
       "gameplayId": "GC-001768",
-      "printId": 21311,
+      "printId": "cn:21311",
       "setCode": "CBB6C",
       "collectorNumber": "02 06/07",
       "slotText": {
@@ -72,7 +72,7 @@
     },
     {
       "gameplayId": "GC-001768",
-      "printId": 21312,
+      "printId": "cn:21312",
       "setCode": "CBB6C",
       "collectorNumber": "02 07/07",
       "slotText": {

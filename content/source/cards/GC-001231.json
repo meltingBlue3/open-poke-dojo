@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001231",
-      "printId": 17359,
+      "printId": "cn:17359",
       "setCode": "MISSION07",
       "collectorNumber": "222/SV-P",
       "slotText": { "E0079": "给这只宝可梦也造成30伤害。" }
     },
     {
       "gameplayId": "GC-001231",
-      "printId": 17396,
+      "printId": "cn:17396",
       "setCode": "CSV8C",
       "collectorNumber": "019/207",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-001231",
-      "printId": 21418,
+      "printId": "cn:21418",
       "setCode": "CBB6C",
       "collectorNumber": "18 01/07",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-001231",
-      "printId": 21419,
+      "printId": "cn:21419",
       "setCode": "CBB6C",
       "collectorNumber": "18 02/07",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-001231",
-      "printId": 21420,
+      "printId": "cn:21420",
       "setCode": "CBB6C",
       "collectorNumber": "18 03/07",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-001231",
-      "printId": 21421,
+      "printId": "cn:21421",
       "setCode": "CBB6C",
       "collectorNumber": "18 04/07",
       "slotText": {
@@ -54,7 +54,7 @@
     },
     {
       "gameplayId": "GC-001231",
-      "printId": 21422,
+      "printId": "cn:21422",
       "setCode": "CBB6C",
       "collectorNumber": "18 05/07",
       "slotText": {
@@ -63,7 +63,7 @@
     },
     {
       "gameplayId": "GC-001231",
-      "printId": 21423,
+      "printId": "cn:21423",
       "setCode": "CBB6C",
       "collectorNumber": "18 06/07",
       "slotText": {
@@ -72,7 +72,7 @@
     },
     {
       "gameplayId": "GC-001231",
-      "printId": 21424,
+      "printId": "cn:21424",
       "setCode": "CBB6C",
       "collectorNumber": "18 07/07",
       "slotText": {

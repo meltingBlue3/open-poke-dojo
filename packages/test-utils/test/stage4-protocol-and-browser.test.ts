@@ -45,14 +45,15 @@ test("deck CRUD and results reject extra fields", () => {
   expect(wire.UpdateDeckRequestSchema.safeParse({ id, name }).success).toBe(false);
   wire.DeleteDeckRequestSchema.parse({ id });
   expect(
-    wire.CreateDeckRequestSchema.safeParse({ ...deck, cards: [{ printId: 1, count: 0 }] }).success,
+    wire.CreateDeckRequestSchema.safeParse({ ...deck, cards: [{ printId: "cn:1", count: 0 }] })
+      .success,
   ).toBe(false);
   const result = wire.MatchResultSummarySchema.parse({
     matchId: "game",
     winner: "A",
     stats: { totalDamage: 40, knockouts: 1, supportersPlayed: 0, evolutions: 1 },
     prizeScore: { A: 1, B: 0 },
-    keyCardPrintIds: [1, 2, 3],
+    keyCardPrintIds: ["cn:1", "cn:2", "cn:3"],
     timeline: [{ turn: 1, seat: "A", events: [] }],
   });
   for (const key of ["elo", "rank", "tier", "ladder"])
@@ -119,13 +120,15 @@ test("bundle audit includes missing evolution, duplicate slots, costs, deck size
     auditContentBundle(c, CARD_CATALOG, decks, standardRuleset);
   expect(audit().errors).toEqual([]);
   const c = clone(content),
-    mon = lookup(c, 212),
-    trainer = lookup(c, 9003);
+    mon = lookup(c, "cn:212"),
+    trainer = lookup(c, "cn:9003");
   if (mon.category !== "pokemon" || trainer.category !== "trainer") throw Error();
   mon.evolvesFrom = "missing";
   mon.attacks.push(mon.attacks[0]!);
   trainer.effect.push({ kind: "pay_discard_cost", count: 1 });
-  c.unresolvedCombinations = [[lookup(c, 32003).definitionId, lookup(c, 12713).definitionId]];
+  c.unresolvedCombinations = [
+    [lookup(c, "cn:32003").definitionId, lookup(c, "cn:12713").definitionId],
+  ];
   const { errors, blockedPairs } = audit(c, [...PRESET_DECKS, { ...PRESET_DECKS[0]!, cards: [] }]);
   expect(blockedPairs).toContain(PRESET_DECKS[0]!.id + "/" + PRESET_DECKS[1]!.id);
   for (const kind of ["slots", "evolution", "deck", "cost"])

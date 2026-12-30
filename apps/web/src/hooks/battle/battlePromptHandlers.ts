@@ -31,7 +31,7 @@ export function makePromptHandlers(
     }
     return true;
   };
-  const handleSelfPromptClick = (slot: number, printId: number) => {
+  const handleSelfPromptClick = (slot: number, printId: string) => {
     if (!activeBoardPrompt) return;
     if (activeBoardPrompt.kind === "promote" && promoteBenchSlots.has(slot)) {
       submitDecision({ kind: "promote", bench: slot - 1 });

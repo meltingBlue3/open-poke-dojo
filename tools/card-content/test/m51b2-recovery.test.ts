@@ -25,11 +25,11 @@ import {
 import { act, hand, input } from "./match.js";
 import { start } from "./m51a-fixture.js";
 
-const chuck = 13125,
-  riolu = 13103,
-  fighting = 12656,
-  psychic = 12655,
-  foe = 13100;
+const chuck = "cn:13125",
+  riolu = "cn:13103",
+  fighting = "cn:12656",
+  psychic = "cn:12655",
+  foe = "cn:13100";
 
 function recovery(s: MatchState) {
   return legalActions(s, s.current, DEFAULT_RULE_SCRIPTS).filter((a) => a.kind === "card_action");
@@ -149,7 +149,7 @@ test("recovering before Supporter play leaves the turn allowance and ordinary da
 });
 
 test("non-Fighting attackers never receive the ordinary Supporter damage modifier", () => {
-  let s = start([13094, chuck, psychic], { B: [foe] });
+  let s = start(["cn:13094", chuck, psychic], { B: [foe] });
   s = play(cycle(attach(s, psychic)), chuck);
   expect(queryAttackDamageModifiers(rulesPosition(s), active(s), active(s, "B")).attacker).toBe(0);
   s = attack(s, "D1158");

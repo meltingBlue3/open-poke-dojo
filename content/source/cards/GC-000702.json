@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000702",
-      "printId": 12714,
+      "printId": "cn:12714",
       "setCode": "CSV2C",
       "collectorNumber": "056/128",
       "slotText": { "E0646": "造成这只宝可梦身上附着的【超】能量数量×30伤害。" }
     },
     {
       "gameplayId": "GC-000702",
-      "printId": 20845,
+      "printId": "cn:20845",
       "setCode": "CSVH5C",
       "collectorNumber": "017/058",
       "slotText": {

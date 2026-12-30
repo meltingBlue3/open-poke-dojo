@@ -82,8 +82,8 @@ export const observers = [
 export function scenario({ A, B, granular, tape }: DuelOptions): MatchConfig {
   const defs = [...new Set([filler, ...A, ...B])];
   const deck = (head: CardDefinition[]) => [
-    ...head.map((d) => defs.indexOf(d) + 1),
-    ...Array<number>(60 - head.length).fill(1),
+    ...head.map((d) => "cn:" + (defs.indexOf(d) + 1)),
+    ...Array<string>(60 - head.length).fill("cn:1"),
   ];
   return {
     matchId: "script-test",
@@ -100,7 +100,10 @@ export function scenario({ A, B, granular, tape }: DuelOptions): MatchConfig {
       version: "script-test",
       definitions: Object.fromEntries(defs.map((d) => [d.gameplayId, d])),
       prints: Object.fromEntries(
-        defs.map((d, i) => [i + 1, { printId: i + 1, gameplayId: d.gameplayId }]),
+        defs.map((d, i) => [
+          "cn:" + (i + 1),
+          { printId: "cn:" + (i + 1), gameplayId: d.gameplayId },
+        ]),
       ),
     },
     decks: { A: deck(A), B: deck(B) },

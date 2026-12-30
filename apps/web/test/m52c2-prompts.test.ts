@@ -16,11 +16,11 @@ const pool = readPackage(
 vi.mock("../src/services/battleSession", () => ({
   useBattleSession: () => ({ catalog: pool.catalog }),
 }));
-const deck = (active: number) => [active, ...Array<number>(59).fill(21850)];
+const deck = (active: string) => [active, ...Array<string>(59).fill("cn:21850")];
 const state = opening({
   ...example(),
   content: pool.content,
-  decks: { A: deck(20703), B: deck(17534) },
+  decks: { A: deck("cn:20703"), B: deck("cn:17534") },
 });
 const envelope = buildBattleViewEnvelope(
   state,
@@ -60,7 +60,7 @@ function modal(
 test.each([false, true])(
   "private reorder prompt displays cards and discard count labels (mobile=%s)",
   (mobile) => {
-    const prints = [20703, 17534, 21850];
+    const prints = ["cn:20703", "cn:17534", "cn:21850"];
     const reorder = modal(
       {
         kind: "choose_order",

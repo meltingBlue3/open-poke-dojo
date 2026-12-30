@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000373",
-      "printId": 13916,
+      "printId": "cn:13916",
       "setCode": "MISSION02",
       "collectorNumber": "046/SV-P",
       "slotText": { "E3502": "选择自己弃牌区中最多2张基本能量，在给对手看过之后，加入手牌。" }
     },
     {
       "gameplayId": "GC-000373",
-      "printId": 13919,
+      "printId": "cn:13919",
       "setCode": "MISSION02",
       "collectorNumber": "049/SV-P",
       "slotText": {

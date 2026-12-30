@@ -23,21 +23,21 @@ import {
 import { act, answer, hand, permutation } from "./match.js";
 import { profile, release, format, start } from "./m51a-fixture.js";
 
-const psychic = 12655;
-const lightning = 12654;
-const fighting = 12656;
-const darkness = 12657;
-const meow = 13094;
-const support = 13124;
-const bird = 13087;
+const psychic = "cn:12655";
+const lightning = "cn:12654";
+const fighting = "cn:12656";
+const darkness = "cn:12657";
+const meow = "cn:13094";
+const support = "cn:13124";
+const bird = "cn:13087";
 
 // The source's same yoren code describes a species, not interchangeable rules.
 test("CSVE1C2 exact print identities keep the different Oricorio and Dreepy lines independent", () => {
   for (const [id, key, attribute, hp] of [
-    [13084, "GC-001178", 2, 90],
-    [13096, "GC-001179", 5, 90],
-    [13097, "GC-001328", 5, 60],
-    [13098, "GC-001330", 5, 90],
+    ["cn:13084", "GC-001178", 2, 90],
+    ["cn:13096", "GC-001179", 5, 90],
+    ["cn:13097", "GC-001328", 5, 60],
+    ["cn:13098", "GC-001330", 5, 90],
   ] as const) {
     expect(profile.content.prints[id]?.gameplayId).toBe(key);
     expect(profile.content.definitions[key]).toMatchObject({ attribute, hp });
@@ -56,7 +56,7 @@ test("CSVE1C2 exact print identities keep the different Oricorio and Dreepy line
 });
 
 test("Fennekin's search filters Supporters; candidates remain private and chosen card is revealed", () => {
-  let s = start([13081, psychic], { tail: [support], tape: [permutation(44).reverse()] });
+  let s = start(["cn:13081", psychic], { tail: [support], tape: [permutation(44).reverse()] });
   s = attack(cycle(attach(s, psychic)), "E0112");
   const p = prompt(s);
   expect(p).toMatchObject({ kind: "select_cards", zone: "deck", min: 0, max: 1 });
@@ -78,12 +78,12 @@ test("Fennekin's search filters Supporters; candidates remain private and chosen
 });
 
 test("Zapdos adds ten only to allied Basic Lightning attacks against Active, excluding itself", () => {
-  let s = start([13091, bird, lightning], { benchA: [1], B: [meow] });
+  let s = start(["cn:13091", bird, lightning], { benchA: [1], B: [meow] });
   s = attack(cycle(attach(s, lightning)), "E1042");
   expect(active(s, "B").damageCounters).toBe(4);
   resume(s);
 
-  s = start([bird, bird, lightning, lightning, lightning], { benchA: [1], B: [13108] });
+  s = start([bird, bird, lightning, lightning, lightning], { benchA: [1], B: ["cn:13108"] });
   s = attach(s, lightning);
   s = attach(cycle(s), lightning);
   s = attach(cycle(s), lightning);
@@ -94,10 +94,10 @@ test("Zapdos adds ten only to allied Basic Lightning attacks against Active, exc
 });
 
 test("Zeraora counts actual evolution, not only the name or printed HP", () => {
-  let s = start([13091, lightning], { B: [meow, 13095] });
+  let s = start(["cn:13091", lightning], { B: [meow, "cn:13095"] });
   s = attach(s, lightning);
   s = pass(cycle(s));
-  s = evolve(s, 13095);
+  s = evolve(s, "cn:13095");
   s = answer(s, "B", { kind: "choose_option", option: 0 });
   s = pass(s);
   s = attack(s, "E1042");
@@ -106,7 +106,7 @@ test("Zeraora counts actual evolution, not only the name or printed HP", () => {
 });
 
 test("Mareep's attack reduces damage only on the affected opposing entity's next turn", () => {
-  let s = start([13088, psychic], { B: [meow, psychic] });
+  let s = start(["cn:13088", psychic], { B: [meow, psychic] });
   s = cycle(attach(s, psychic));
   s = attack(s, "E0025");
   s = attach(s, psychic);
@@ -119,11 +119,13 @@ test("Mareep's attack reduces damage only on the affected opposing entity's next
 });
 
 test("Flaaffy attaches Lightning from discard to bench only, consumes once-per-turn quota", () => {
-  let s = start([13088, 13089, 13091, meow, lightning, lightning], { benchA: [2, 3] });
+  let s = start(["cn:13088", "cn:13089", "cn:13091", meow, lightning, lightning], {
+    benchA: [2, 3],
+  });
   s = attach(s, lightning);
   s = attach(cycle(s), lightning);
   s = act(s, { kind: "retreat", bench: 0, discard: [0, 1] });
-  s = evolve(s, 13089, 1);
+  s = evolve(s, "cn:13089", 1);
   expect(hosts(s, "F0027")).toEqual([1]);
   s = invoke(s, "F0027", 1);
   expect(prompt(s)).toMatchObject({ zone: "discard", min: 1, max: 1 });
@@ -143,8 +145,10 @@ test("Flaaffy attaches Lightning from discard to bench only, consumes once-per-t
 });
 
 test("Meowstic may decline an evolution trigger or privately select one/two Supporters", () => {
-  const before = cycle(start([meow, 13095], { tail: [support, support], tape: [permutation(43)] }));
-  const pending = evolve(before, 13095);
+  const before = cycle(
+    start([meow, "cn:13095"], { tail: [support, support], tape: [permutation(43)] }),
+  );
+  const pending = evolve(before, "cn:13095");
   expect(prompt(pending)).toMatchObject({ kind: "choose_option" });
   const declined = answer(pending, "A", { kind: "choose_option", option: 0 });
   expect(declined.players.A.deck.length).toBe(before.players.A.deck.length);
@@ -168,7 +172,10 @@ test("Meowstic may decline an evolution trigger or privately select one/two Supp
 });
 
 test("Psychic Oricorio fetches both card types from one private prompt", () => {
-  let s = start([13096, psychic], { tail: [meow, support], tape: [permutation(43).reverse()] });
+  let s = start(["cn:13096", psychic], {
+    tail: [meow, support],
+    tape: [permutation(43).reverse()],
+  });
   s = attack(cycle(attach(s, psychic)), "E3844");
   const p = prompt(s);
   expect(p.candidates?.filter((c) => p.options.includes(c.searchRef)).map((c) => c.print)).toEqual([
@@ -184,7 +191,7 @@ test("Psychic Oricorio fetches both card types from one private prompt", () => {
 });
 
 test("Dreepy forbids retreat and Drakloak switches itself after damaging the opponent", () => {
-  let s = start([13097, 13098, meow, psychic, psychic], {
+  let s = start(["cn:13097", "cn:13098", meow, psychic, psychic], {
     benchA: [2],
     B: [meow, meow, psychic],
     benchB: [1],
@@ -193,7 +200,7 @@ test("Dreepy forbids retreat and Drakloak switches itself after damaging the opp
   s = attach(s, psychic);
   expect(actions(s).filter((a) => a.kind === "retreat")).toEqual([]);
   s = pass(s);
-  s = attach(evolve(s, 13098), psychic);
+  s = attach(evolve(s, "cn:13098"), psychic);
   s = attack(s, "E1955");
   expect(active(s, "B").damageCounters).toBe(4);
   s = target(resume(s), 0);
@@ -202,8 +209,8 @@ test("Dreepy forbids retreat and Drakloak switches itself after damaging the opp
 });
 
 test.each([0, 1])("Galarian Zapdos enters from hand and optional attack cost %i", (option) => {
-  let s = start([meow, 13102, fighting, fighting, fighting, psychic], { B: [13108] });
-  s = act(s, { kind: "play", card: hand(s, "A", 13102) });
+  let s = start([meow, "cn:13102", fighting, fighting, fighting, psychic], { B: ["cn:13108"] });
+  s = act(s, { kind: "play", card: hand(s, "A", "cn:13102") });
   expect(prompt(s)).toMatchObject({ zone: "hand", min: 0, max: 2 });
   s = select(s, fighting, fighting);
   expect(
@@ -225,7 +232,7 @@ test.each([0, 1])("Galarian Zapdos enters from hand and optional attack cost %i"
 });
 
 test.each([true, false])("Ekans Acid Bomb coin %s controls opponent energy discard", (heads) => {
-  let s = start([13106, darkness, darkness], { B: [13108, psychic], tape: [heads] });
+  let s = start(["cn:13106", darkness, darkness], { B: ["cn:13108", psychic], tape: [heads] });
   s = attach(s, darkness);
   s = pass(s);
   s = attach(s, psychic);
@@ -241,7 +248,7 @@ test.each([true, false])("Ekans Acid Bomb coin %s controls opponent energy disca
 });
 
 test("Skwovet can return its hand before drawing from an initially empty deck", () => {
-  const s = start([13114, psychic]);
+  const s = start(["cn:13114", psychic]);
   expect(hosts(s, "F0073")).toEqual([0]);
   const edge: MatchState = structuredClone(s);
   edge.players.A.discard.push(...edge.players.A.deck.splice(0));

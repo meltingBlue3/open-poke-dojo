@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000161",
-      "printId": 20046,
+      "printId": "cn:20046",
       "setCode": "CSV10C",
       "collectorNumber": "095/222",
       "slotText": { "E0534": "选择对手战斗场上的「太晶」宝可梦所拥有的1个招式，作为这个招式使用。" }
     },
     {
       "gameplayId": "GC-000161",
-      "printId": 22381,
+      "printId": "cn:22381",
       "setCode": "PROMOSVEVENT06",
       "collectorNumber": "463/SV-P",
       "slotText": { "E0534": "选择对手战斗场上的「太晶」宝可梦所拥有的1个招式，作为这个招式使用。" }

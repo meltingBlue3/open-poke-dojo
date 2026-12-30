@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000527",
-      "printId": 18723,
+      "printId": "cn:18723",
       "setCode": "CSV9C",
       "collectorNumber": "153/208",
       "slotText": {
@@ -12,7 +12,7 @@
     },
     {
       "gameplayId": "GC-000527",
-      "printId": 19476,
+      "printId": "cn:19476",
       "setCode": "CSV9.5C",
       "collectorNumber": "139/208",
       "slotText": {
@@ -22,7 +22,7 @@
     },
     {
       "gameplayId": "GC-000527",
-      "printId": 21275,
+      "printId": "cn:21275",
       "setCode": "CSV9.5C_Coin",
       "collectorNumber": "139/208",
       "slotText": {
@@ -32,7 +32,7 @@
     },
     {
       "gameplayId": "GC-000527",
-      "printId": 21298,
+      "printId": "cn:21298",
       "setCode": "151PROMOf3",
       "collectorNumber": "299/SV-P",
       "slotText": {

@@ -329,10 +329,10 @@ if (process.env.OPD_M52A_SOURCE_SQLITE) {
         r.review === "printed-badge" ? r.d.specialCard : r.d.ruleText,
       ]),
     ).toEqual([
-      [16870, "printed-badge", "8"],
-      [16908, "printed-badge", "7"],
-      [16936, "printed-badge", "6"],
-      [19337, "ex-footer", "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"],
+      ["cn:16870", "printed-badge", "8"],
+      ["cn:16908", "printed-badge", "7"],
+      ["cn:16936", "printed-badge", "6"],
+      ["cn:19337", "ex-footer", "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"],
     ]);
     const embedded = reviewed.filter((r) => r.review === "embedded-ability");
     expect(embedded).toHaveLength(12);
@@ -348,7 +348,7 @@ if (process.env.OPD_M52A_SOURCE_SQLITE) {
     }
     expect(
       reviewed.filter((r) => r.review === "retreat-1").map((r) => [r.id, r.facts.retreat]),
-    ).toEqual([[13927, 1]]);
+    ).toEqual([["cn:13927", 1]]);
     expect(
       reviewed.filter((r) => r.review === "blank-weakness" && r.facts.weakness === null),
     ).toHaveLength(16);

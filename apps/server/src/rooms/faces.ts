@@ -5,7 +5,7 @@ import type {
   PublicCardFaces,
 } from "@open-poke-dojo/protocol";
 
-function addPromptFaces(ids: Set<number>, { promptMeta, prompt }: BattleViewEnvelope["view"]) {
+function addPromptFaces(ids: Set<string>, { promptMeta, prompt }: BattleViewEnvelope["view"]) {
   if (promptMeta?.sourcePrint) ids.add(promptMeta.sourcePrint);
   if (promptMeta?.energyPrint) ids.add(promptMeta.energyPrint);
   for (const source of promptMeta?.orderSources ?? []) ids.add(source.print);
@@ -18,8 +18,8 @@ export function visibleFaces(
   frozen: MatchRow["openingSnapshot"]["faces"],
   projected: BattleViewEnvelope["view"] | MatchResultSummary,
 ) {
-  const ids = new Set<number>();
-  const add = (values: number[]) => values.forEach((id) => ids.add(id));
+  const ids = new Set<string>();
+  const add = (values: string[]) => values.forEach((id) => ids.add(id));
   const events =
     "players" in projected ? projected.events : projected.timeline.flatMap((t) => t.events);
   for (const event of events) {

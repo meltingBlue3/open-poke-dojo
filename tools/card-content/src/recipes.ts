@@ -1,3 +1,4 @@
+import { frozenRowId } from "./source.js";
 import { fileURLToPath } from "node:url";
 import { readReviewedPrintIndex, type ConfirmedSource } from "@open-poke-dojo/card-import";
 import { selectPrintIds } from "./inventory.js";
@@ -27,7 +28,7 @@ function extract(source: ConfirmedSource, print: Evidence, index: ReferenceIndex
   return checked ? result(family.extract(checked)) : result();
 }
 export const maxRecipePrints = 128;
-export function recipeReport(source: ConfirmedSource, requested: readonly number[]) {
+export function recipeReport(source: ConfirmedSource, requested: readonly string[]) {
   const { receipt: r } = source;
   if (
     r.scope.sourceSystem !== "wishlab-sqlite" ||
@@ -57,6 +58,6 @@ export function recipeReport(source: ConfirmedSource, requested: readonly number
     reviewedMatrixSha256: index.digest,
     sourcePrintCount: source.printIds.length,
     selectedPrintCount: selected.length,
-    prints: selected.map((id) => extract(source, source.readPrint(id), index)),
+    prints: selected.map((id) => extract(source, source.readPrint(frozenRowId(id)), index)),
   };
 }

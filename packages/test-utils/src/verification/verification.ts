@@ -10,7 +10,10 @@ const eevee = "eevee-60" as GameplayCardId,
   grass = "basic-grass" as GameplayCardId;
 export const verificationContent: MatchContentBundle = {
   version: "verification-2",
-  prints: { 209: { printId: 209, gameplayId: eevee }, 1: { printId: 1, gameplayId: grass } },
+  prints: {
+    "cn:209": { printId: "cn:209", gameplayId: eevee },
+    "cn:1": { printId: "cn:1", gameplayId: grass },
+  },
   definitions: {
     [eevee]: {
       gameplayId: eevee,
@@ -39,12 +42,12 @@ export const verificationContent: MatchContentBundle = {
 function identity(id: string, name: string) {
   return { gameplayId: id as GameplayCardId, definitionId: id as CardDefinitionId, name };
 }
-function register(printId: number, d: CardDefinition) {
+function register(printId: string, d: CardDefinition) {
   verificationContent.prints[printId] = { printId, gameplayId: d.gameplayId };
   verificationContent.definitions[d.gameplayId] = d;
 }
 function trainer(
-  print: number,
+  print: string,
   id: string,
   name: string,
   subtype: "item" | "supporter",
@@ -63,25 +66,25 @@ function trainer(
 }
 const own: EffectNode = { kind: "switch_active", side: "self", target: "active" };
 const opponent: EffectNode = { kind: "switch_active", side: "opponent", target: "bench" };
-trainer(881, "T0297.2", "高级球", "item", "deck", [
+trainer("cn:881", "T0297.2", "高级球", "item", "deck", [
   { kind: "pay_discard_cost", count: 2 },
   { kind: "search_deck", max: 1, filter: "pokemon", reveal: true },
   { kind: "shuffle_deck" },
 ]);
-trainer(9001, "research", "博士的研究", "supporter", "hand_or_deck", [
+trainer("cn:9001", "research", "博士的研究", "supporter", "hand_or_deck", [
   { kind: "move_hand", destination: "discard", count: "all" },
   { kind: "draw_cards", count: 7 },
 ]);
-trainer(9002, "switch", "宝可梦交替", "item", "bench", [own]);
-trainer(9003, "guzma", "古兹马", "supporter", "opponent_bench", [
+trainer("cn:9002", "switch", "宝可梦交替", "item", "bench", [own]);
+trainer("cn:9003", "guzma", "古兹马", "supporter", "opponent_bench", [
   opponent,
   { kind: "dependent", step: 0, nodes: [own] },
 ]);
-trainer(9004, "rope", "离洞绳", "item", "either_bench", [
+trainer("cn:9004", "rope", "离洞绳", "item", "either_bench", [
   { ...opponent, target: "active", chooser: "opponent" },
   own,
 ]);
-trainer(551, "T0462", "特制捕捉器", "item", "opponent_bench", [opponent], 2);
+trainer("cn:551", "T0462", "特制捕捉器", "item", "opponent_bench", [opponent], 2);
 const basic = {
   category: "pokemon",
   basic: true,
@@ -96,7 +99,7 @@ const basic = {
   Extract<CardDefinition, { category: "pokemon" }>,
   "name" | "definitionId" | "gameplayId"
 >;
-register(16275, {
+register("cn:16275", {
   ...basic,
   ...identity("flutter-mane", "振翼发"),
   hp: 90,
@@ -112,10 +115,14 @@ register(16275, {
     },
   ],
 });
-function fixture(id: number, protections: Protections) {
-  register(id, { ...basic, ...identity("fixture-" + id, "验证对象" + id), protections });
+function fixture(id: string, protections: Protections) {
+  register(id, {
+    ...basic,
+    ...identity("fixture-" + id.slice(3), "验证对象" + id.slice(3)),
+    protections,
+  });
 }
-fixture(9100, {});
-fixture(9101, { preventAttackEffects: true });
-fixture(9102, { preventAttackDamage: true });
-fixture(9103, { preventTrainerEffects: true });
+fixture("cn:9100", {});
+fixture("cn:9101", { preventAttackEffects: true });
+fixture("cn:9102", { preventAttackDamage: true });
+fixture("cn:9103", { preventTrainerEffects: true });

@@ -63,7 +63,7 @@ it("keeps sealed submissions silent and recovers a lost response after a private
     expect(packets).toEqual([]);
     expect((await submit(b, command(original))).status).toBe("accepted");
     const start = await a.view(matchId);
-    const card = start.view.players.A.hand!.find((c) => c.print === 32007)!;
+    const card = start.view.players.A.hand!.find((c) => c.print === "cn:32007")!;
     await submit(a, {
       matchId,
       commandId: "search",

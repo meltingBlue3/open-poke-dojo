@@ -1,3 +1,4 @@
+import { comparePrintId, toCnSourceRow } from "../../cards/src/print-id.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -55,10 +56,10 @@ test("the six corrected print faces use the image-reviewed damage, rule tag, abi
   expect(definition("GC-000456").ruleTags).toEqual(["future"]);
   expect(definition("GC-001302")).toMatchObject({ retreat: 1 });
   expect(definition("GC-000379")).toMatchObject({ abilities: [{ id: "F0158", name: "轰鸣引擎" }] });
-  for (const id of [13917, 13920]) {
+  for (const id of ["cn:13917", "cn:13920"]) {
     const print = body.prints.find((p) => p.printId === id)!;
     expect(Object.keys(print.slotText!).sort()).toEqual(["E0232", "F0158"]);
-    expect(print.slotText).toEqual(body.prints.find((p) => p.printId === 11924)!.slotText);
+    expect(print.slotText).toEqual(body.prints.find((p) => p.printId === "cn:11924")!.slotText);
   }
 });
 
@@ -82,11 +83,11 @@ const added = new Set(additions.map((p) => p.printId));
 // The nine Silver representatives below share a product and number with five
 // registered prints whose exact historical eligibility evidence must stay intact.
 const deferred = [
-  { product: "CSVH1C", number: "GRA", previous: 12651, ids: [12451, 12455] },
-  { product: "CSVH1C", number: "LIG", previous: 12654, ids: [12452, 12456] },
-  { product: "CSVH1C", number: "PSY", previous: 12655, ids: [12453, 12457] },
-  { product: "CSVH1C", number: "MET", previous: 12658, ids: [12454, 12458] },
-  { product: "CSVH6C", number: "WAT", previous: 22146, ids: [22141] },
+  { product: "CSVH1C", number: "GRA", previous: "cn:12651", ids: ["cn:12451", "cn:12455"] },
+  { product: "CSVH1C", number: "LIG", previous: "cn:12654", ids: ["cn:12452", "cn:12456"] },
+  { product: "CSVH1C", number: "PSY", previous: "cn:12655", ids: ["cn:12453", "cn:12457"] },
+  { product: "CSVH1C", number: "MET", previous: "cn:12658", ids: ["cn:12454", "cn:12458"] },
+  { product: "CSVH6C", number: "WAT", previous: "cn:22146", ids: ["cn:22141"] },
 ];
 test.each(deferred)(
   "$product $number keeps its reviewed print $previous and defers the new variants",
@@ -100,13 +101,13 @@ test.each(deferred)(
   },
 );
 const digest = (rows: unknown) => createHash("sha256").update(JSON.stringify(rows)).digest("hex");
-const faceDigest = (ids: Set<number>) =>
+const faceDigest = (ids: Set<string>) =>
   digest(
     body.prints
       .filter((p) => ids.has(p.printId))
-      .sort((a, b) => a.printId - b.printId)
+      .sort((a, b) => comparePrintId(a.printId, b.printId))
       .map((p) => [
-        p.printId,
+        toCnSourceRow(p.printId),
         p.gameplayId,
         p.setCode,
         p.collectorNumber,
@@ -124,9 +125,11 @@ test("M7.22b adds exactly the reviewed Silver representatives and preserves the 
   expect(
     additions.every((p) => p.evidence.revision === upstream.revision && playable.has(p.printId)),
   ).toBe(true);
-  const previous = [...playable].filter((id) => !added.has(id)).sort((a, b) => a - b);
+  const previous = [...playable].filter((id) => !added.has(id)).sort(comparePrintId);
   expect(previous).toHaveLength(4288);
-  expect(digest(previous)).toBe("4e75bbb992af8ef579869647dccb03c9821385d82bbff378681c4468d61de52d");
+  expect(digest(previous.map(toCnSourceRow))).toBe(
+    "4e75bbb992af8ef579869647dccb03c9821385d82bbff378681c4468d61de52d",
+  );
   // From the ordered Silver rows, using the reviewed definition's slot IDs.
   expect(faceDigest(added)).toBe(
     "8231fa8ec0c1350a31a98b3e350719770a25f68f7bcb1144b484cdbbc248348f",
@@ -140,14 +143,21 @@ test("six more Professor's Research prints retain the raw prefix, while Eevee ex
   const lab = body.prints.filter((p) => p.gameplayId === "GC-001796");
   const newer = lab.filter((p) => added.has(p.printId));
   expect(lab).toHaveLength(31);
-  expect(newer.map((p) => p.printId)).toEqual([11949, 11975, 11976, 18063, 18064, 18065]);
+  expect(newer.map((p) => p.printId)).toEqual([
+    "cn:11949",
+    "cn:11975",
+    "cn:11976",
+    "cn:18063",
+    "cn:18064",
+    "cn:18065",
+  ]);
   expect(newer.every((p) => p.text?.startsWith("\u200c"))).toBe(true);
   expect(bindings.get("GC-001796")).toBe("GC-001796.v1");
-  expect(added.has(22341)).toBe(false);
-  expect(body.prints.filter((p) => p.printId === 22341).map((p) => p.gameplayId)).toEqual([
+  expect(added.has("cn:22341")).toBe(false);
+  expect(body.prints.filter((p) => p.printId === "cn:22341").map((p) => p.gameplayId)).toEqual([
     "GC-001648",
   ]);
-  expect(playable.has(22341)).toBe(true);
+  expect(playable.has("cn:22341")).toBe(true);
 });
 
 test.skipIf(!frozenSource)(

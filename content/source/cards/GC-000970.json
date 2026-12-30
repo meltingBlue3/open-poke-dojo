@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000970",
-      "printId": 22533,
+      "printId": "cn:22533",
       "setCode": "CSV10.5C",
       "collectorNumber": "078/086",
       "slotText": { "E1094": "追加造成自己备战宝可梦数量×20伤害。" }
     },
     {
       "gameplayId": "GC-000970",
-      "printId": 22613,
+      "printId": "cn:22613",
       "setCode": "CSV10.5C",
       "collectorNumber": "158/086",
       "slotText": {

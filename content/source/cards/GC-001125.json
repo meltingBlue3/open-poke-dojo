@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001125",
-      "printId": 19489,
+      "printId": "cn:19489",
       "setCode": "CSV9.5C",
       "collectorNumber": "152/208",
       "slotText": { "F0471": "这只宝可梦所受到的招式的伤害「-20」。" }

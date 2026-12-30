@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001723",
-      "printId": 22873,
+      "printId": "cn:22873",
       "setCode": "CSV10.6C",
       "collectorNumber": "084/086",
       "text": "从自己牌库上方抽取3张卡牌。|在自己的回合只可以使用1张支援者卡。"
     },
     {
       "gameplayId": "GC-001723",
-      "printId": 23327,
+      "printId": "cn:23327",
       "setCode": "PROMOENG",
       "collectorNumber": "362/SV-P",
       "text": "从自己牌库上方抽取3张卡牌。|在自己的回合只可以使用1张支援者卡。"

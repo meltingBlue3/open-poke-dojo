@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001718",
-      "printId": 22540,
+      "printId": "cn:22540",
       "setCode": "CSV10.5C",
       "collectorNumber": "085/086",
       "text": "回复自己所有宝可梦的HP各「40」。|在自己的回合只可以使用1张支援者卡。"
     },
     {
       "gameplayId": "GC-001718",
-      "printId": 22621,
+      "printId": "cn:22621",
       "setCode": "CSV10.5C",
       "collectorNumber": "166/086",
       "text": "回复自己所有宝可梦的HP各「40」。|在自己的回合只可以使用1张支援者卡。"

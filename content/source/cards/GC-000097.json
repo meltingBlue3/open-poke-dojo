@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000097",
-      "printId": 14659,
+      "printId": "cn:14659",
       "setCode": "CSV5C",
       "collectorNumber": "002/129",
       "slotText": { "E0998": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。" }
     },
     {
       "gameplayId": "GC-000097",
-      "printId": 14787,
+      "printId": "cn:14787",
       "setCode": "CSV5C",
       "collectorNumber": "130/129",
       "slotText": {

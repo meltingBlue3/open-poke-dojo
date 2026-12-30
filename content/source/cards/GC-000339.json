@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000339",
-      "printId": 18586,
+      "printId": "cn:18586",
       "setCode": "CSV9C",
       "collectorNumber": "016/208",
       "slotText": { "E0002": "从自己牌库上方抽取1张卡牌。" }

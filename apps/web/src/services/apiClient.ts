@@ -97,11 +97,11 @@ export interface AuthResponsePayload {
 export interface ValidateDeckResult {
   legal: boolean;
   totalCards: number;
-  missingCards: number[];
+  missingCards: string[];
   copyViolations: string[];
-  formatViolations: number[];
-  radiantViolations: number[];
-  aceSpecViolations: number[];
+  formatViolations: string[];
+  radiantViolations: string[];
+  aceSpecViolations: string[];
   prismStarViolations: string[];
   noOrdinaryBasic: boolean;
 }
@@ -224,7 +224,7 @@ async function request<T>(
 
 export const apiClient = {
   catalog: () => request<PublicCatalog>("/api/catalog", { auth: false }),
-  lookupPrints: (format: Format, ids: number[]) =>
+  lookupPrints: (format: Format, ids: string[]) =>
     request<PublicCatalogLookup>(
       `/api/catalog/formats/${encodeURIComponent(format)}/lookup?ids=${ids.join(",")}`,
       {

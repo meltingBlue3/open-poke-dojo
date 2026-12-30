@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001253",
-      "printId": 11927,
+      "printId": "cn:11927",
       "setCode": "CSV1C",
       "collectorNumber": "100/127",
       "slotText": { "E0638": "如果这只宝可梦身上放有「宝可梦道具」的话，则追加造成80伤害。" }
     },
     {
       "gameplayId": "GC-001253",
-      "printId": 17062,
+      "printId": "cn:17062",
       "setCode": "MISSION06",
       "collectorNumber": "165/SV-P",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-001253",
-      "printId": 17065,
+      "printId": "cn:17065",
       "setCode": "MISSION06",
       "collectorNumber": "168/SV-P",
       "slotText": {

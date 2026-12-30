@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001210",
-      "printId": 14692,
+      "printId": "cn:14692",
       "setCode": "CSV5C",
       "collectorNumber": "035/129",
       "slotText": { "E1620": "造成对手手牌张数×20伤害。" }

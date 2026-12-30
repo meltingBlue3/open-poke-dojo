@@ -57,7 +57,7 @@ it("resumes long redraws and loses on the very first T1 after drawing the last c
 });
 it("K5 asks the next player first, then makes the promotion public", () => {
   const c = example();
-  for (const seat of seats) c.decks[seat][2] = 209;
+  for (const seat of seats) c.decks[seat][2] = "cn:209";
   let s = step(createMatch(c, DEFAULT_RULE_SCRIPTS).state, "A", { kind: "order", choice: "first" });
   for (const seat of seats) s = step(s, seat, placement(s, seat, true));
   s = step(s, "A", { kind: "pass" });
@@ -79,7 +79,7 @@ it("K5 asks the next player first, then makes the promotion public", () => {
   });
   s = step(s, "A", { kind: "promote", bench: 0 });
   expect(readMatch(s, { role: "player", seat: "B" }, DEFAULT_RULE_SCRIPTS)).toMatchObject({
-    players: { A: { active: { print: 209 } } },
+    players: { A: { active: { print: "cn:209" } } },
     prompt: { kind: "promote" },
   });
   s = step(s, "B", { kind: "promote", bench: 0 });

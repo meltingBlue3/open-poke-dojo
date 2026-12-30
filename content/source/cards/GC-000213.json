@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000213",
-      "printId": 18521,
+      "printId": "cn:18521",
       "setCode": "CBB5C",
       "collectorNumber": "23 01/07",
       "slotText": { "E0164": "抛掷1次硬币如果为正面，则追加造成50伤害。" }
     },
     {
       "gameplayId": "GC-000213",
-      "printId": 18522,
+      "printId": "cn:18522",
       "setCode": "CBB5C",
       "collectorNumber": "23 02/07",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000213",
-      "printId": 18523,
+      "printId": "cn:18523",
       "setCode": "CBB5C",
       "collectorNumber": "23 03/07",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-000213",
-      "printId": 18524,
+      "printId": "cn:18524",
       "setCode": "CBB5C",
       "collectorNumber": "23 04/07",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-000213",
-      "printId": 18525,
+      "printId": "cn:18525",
       "setCode": "CBB5C",
       "collectorNumber": "23 05/07",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-000213",
-      "printId": 18526,
+      "printId": "cn:18526",
       "setCode": "CBB5C",
       "collectorNumber": "23 06/07",
       "slotText": {
@@ -54,7 +54,7 @@
     },
     {
       "gameplayId": "GC-000213",
-      "printId": 18527,
+      "printId": "cn:18527",
       "setCode": "CBB5C",
       "collectorNumber": "23 07/07",
       "slotText": {
@@ -63,7 +63,7 @@
     },
     {
       "gameplayId": "GC-000213",
-      "printId": 18601,
+      "printId": "cn:18601",
       "setCode": "CSV9C",
       "collectorNumber": "031/208",
       "slotText": {

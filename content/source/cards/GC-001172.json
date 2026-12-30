@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001172",
-      "printId": 16192,
+      "printId": "cn:16192",
       "setCode": "CSV7C",
       "collectorNumber": "026/204",
       "slotText": { "E2630": "选择自己牌库中最多2张「强颚鸡母虫」，放于备战区。并重洗牌库。" }

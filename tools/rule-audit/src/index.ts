@@ -231,14 +231,14 @@ function auditDefinitions(content: MatchContentBundle, errors: string[]) {
 
 function auditCatalog(
   content: MatchContentBundle,
-  catalog: Record<number, CardCatalogEntry>,
+  catalog: Record<string, CardCatalogEntry>,
   errors: string[],
 ) {
   for (const [key, p] of Object.entries(content.prints)) {
     const c = catalog[p.printId],
       d = content.definitions[p.gameplayId];
     if (
-      Number(key) !== p.printId ||
+      key !== p.printId ||
       !d ||
       !c ||
       c.printId !== p.printId ||
@@ -307,7 +307,7 @@ function auditPairs(
 
 export function auditContentBundle(
   content: MatchContentBundle,
-  catalog: Record<number, CardCatalogEntry>,
+  catalog: Record<string, CardCatalogEntry>,
   decks: PresetDeck[],
   rules: MatchRuleset,
   behaviors: CardScriptSet = DEFAULT_RULE_SCRIPTS,

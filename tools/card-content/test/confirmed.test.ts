@@ -23,7 +23,7 @@ test("CP03/05/06 offline intake binds one verified receipt, isolates a missing r
       "inspect-source",
       ...args,
       "--prints",
-      "1,209,881,13927",
+      "cn:1,cn:209,cn:881,cn:13927",
     );
     expect(inspect.status, inspect.stderr).toBe(0);
     const parsed = JSON.parse(inspect.stdout);
@@ -37,7 +37,7 @@ test("CP03/05/06 offline intake binds one verified receipt, isolates a missing r
       slots: [{ memberId: "D0033", cost: [11] }],
     });
     expect(parsed.prints[3]).toMatchObject({
-      printId: 13927,
+      printId: "cn:13927",
       availability: "review_or_reject_only",
     });
     expect(parsed.prints[3].missing).toContain("detail.retreatCost");
@@ -56,7 +56,7 @@ test("CP03/05/06 offline intake binds one verified receipt, isolates a missing r
       ...args.slice(0, -1),
       "0".repeat(64),
       "--prints",
-      "209",
+      "cn:209",
     );
     expect(forged.status).toBe(1);
   } finally {

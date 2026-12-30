@@ -10,13 +10,13 @@ export const standardRuleset: MatchRuleset = {
   prizeCount: 6,
   copyLimit: 4,
 };
-export const validateDeck = (deck: number[], content: MatchContentBundle) =>
+export const validateDeck = (deck: string[], content: MatchContentBundle) =>
   check(deck, content, standardRuleset);
 
 import { isBasic, lookup } from "@open-poke-dojo/engine";
 export function summarizeDeck(
-  entries: { printId: number; count: number }[],
-  facts: (printId: number) =>
+  entries: { printId: string; count: number }[],
+  facts: (printId: string) =>
     | {
         name: string;
         category: string;
@@ -29,17 +29,17 @@ export function summarizeDeck(
   rules: MatchRuleset,
   format: string,
 ) {
-  const missingCards: number[] = [],
-    formatViolations: number[] = [],
+  const missingCards: string[] = [],
+    formatViolations: string[] = [],
     copyViolations: string[] = [],
     prismStarViolations: string[] = [],
-    aceSpecViolations: number[] = [],
-    radiant: number[] = [];
+    aceSpecViolations: string[] = [],
+    radiant: string[] = [];
   let totalCards = 0,
     noOrdinaryBasic = true,
     valid = true;
   const counts = new Map<string, number>(),
-    aces: number[] = [];
+    aces: string[] = [];
   function countCopies(d: NonNullable<ReturnType<typeof facts>>, count: number) {
     if (d.category !== "energy" || !d.basic || d.ruleTags?.includes("prism_star")) {
       const n = (counts.get(d.name) ?? 0) + count;
@@ -48,7 +48,7 @@ export function summarizeDeck(
       if (n > 1 && d.ruleTags?.includes("prism_star")) prismStarViolations.push(d.name);
     }
   }
-  function recordFacts(id: number, count: number, d: NonNullable<ReturnType<typeof facts>>) {
+  function recordFacts(id: string, count: number, d: NonNullable<ReturnType<typeof facts>>) {
     if (!d.formats?.includes(format)) formatViolations.push(id);
     if (d.category === "pokemon" && d.basic && !d.setup) noOrdinaryBasic = false;
     if (d.ruleTags?.includes("radiant")) radiant.push(id, ...(count > 1 ? [id] : []));
@@ -91,7 +91,7 @@ export function summarizeDeck(
   };
 }
 export function validateDeckForFormat(
-  entries: { printId: number; count: number }[],
+  entries: { printId: string; count: number }[],
   content: MatchContentBundle,
   rules: MatchRuleset,
   format: string,
@@ -120,7 +120,7 @@ export function validateDeckForFormat(
     legal:
       result.legal &&
       check(
-        entries.flatMap(({ printId, count }) => Array<number>(count).fill(printId)),
+        entries.flatMap(({ printId, count }) => Array<string>(count).fill(printId)),
         content,
         { ...rules, format },
       ),

@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000121",
-      "printId": 20093,
+      "printId": "cn:20093",
       "setCode": "CSV10C",
       "collectorNumber": "142/222",
       "slotText": { "E1718": "选择对手战斗宝可梦身上附着的1个能量，放于弃牌区。" }

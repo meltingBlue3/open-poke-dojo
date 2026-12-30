@@ -77,8 +77,8 @@ test("M7.20 ordered sources identify public slots and reject invalid metadata", 
   );
   const sources = env.view.promptMeta!.orderSources!;
   expect(sources).toEqual([
-    { print: 1, slot: 1, abilityIndex: 0 },
-    { print: 2, slot: 0, abilityIndex: 1 },
+    { print: "cn:1", slot: 1, abilityIndex: 0 },
+    { print: "cn:2", slot: 0, abilityIndex: 1 },
   ]);
   for (const orderSources of [
     sources.slice(1),

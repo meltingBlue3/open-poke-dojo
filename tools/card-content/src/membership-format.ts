@@ -1,3 +1,4 @@
+import { compactPrintIds } from "@open-poke-dojo/cards/print-id";
 import {
   get,
   hash,
@@ -10,11 +11,11 @@ import {
 import { prepareFormat, type Evaluators } from "./membership-format-input.js";
 
 type FormatInput = ReturnType<typeof prepareFormat>;
-export type Locks = { lockedPrints: Map<number, string>; lockedRevisions: Map<string, string> };
+export type Locks = { lockedPrints: Map<string, string>; lockedRevisions: Map<string, string> };
 type FormatLocks = Locks & {
   contributingFacts: Map<string, string>;
   bindings: Map<string, string>;
-  playablePrintIds: number[];
+  playablePrintIds: string[];
 };
 
 const unknown = (reason: string) => ({ verdict: "unknown" as const, reason });
@@ -144,23 +145,7 @@ const initialCounts = (registered: number) => ({
   selected: 0,
 });
 
-export function compactPrintRanges(ids: readonly number[]): string {
-  if (!ids.length) return "";
-  const sorted = [...ids].sort((a, b) => a - b);
-  const parts: string[] = [];
-  let start = sorted[0]!,
-    prev = sorted[0]!;
-  for (let i = 1; i <= sorted.length; i++) {
-    const cur = sorted[i];
-    if (cur === prev + 1) {
-      prev = cur;
-      continue;
-    }
-    parts.push(start === prev ? String(start) : `${start}..${prev}`);
-    if (cur !== undefined) start = prev = cur;
-  }
-  return parts.join(",");
-}
+export const compactPrintRanges = compactPrintIds;
 
 export function deriveFormat(
   profile: Profile,
@@ -174,7 +159,7 @@ export function deriveFormat(
   const { ordered } = input;
   const bindings = new Map<string, string>();
   const contributingFacts = new Map<string, string>();
-  const playablePrintIds: number[] = [];
+  const playablePrintIds: string[] = [];
   const formatLocks = { ...locks, contributingFacts, bindings, playablePrintIds };
   const includeTrace = trace !== false && (trace.format === undefined || trace.format === id);
   const counts = initialCounts(ordered.length);

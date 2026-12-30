@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001061",
-      "printId": 14146,
+      "printId": "cn:14146",
       "setCode": "CSVE2C1",
       "collectorNumber": "021/207",
       "slotText": { "E1296": "追加造成对手战斗宝可梦身上附着的能量数量×30伤害。" }
     },
     {
       "gameplayId": "GC-001061",
-      "printId": 14675,
+      "printId": "cn:14675",
       "setCode": "CSV5C",
       "collectorNumber": "018/129",
       "slotText": {

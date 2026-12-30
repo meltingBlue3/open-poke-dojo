@@ -22,14 +22,14 @@ import {
 } from "./batch-fixture.js";
 import { start } from "./m51a-fixture.js";
 
-const grass = 12651,
-  psychic = 12655,
-  shelmet = 13079,
-  accelgor = 13080,
-  swablu = 13112,
-  drampa = 13113,
-  mask = 13122,
-  defender = 13100;
+const grass = "cn:12651",
+  psychic = "cn:12655",
+  shelmet = "cn:13079",
+  accelgor = "cn:13080",
+  swablu = "cn:13112",
+  drampa = "cn:13113",
+  mask = "cn:13122",
+  defender = "cn:13100";
 
 function cost(s: MatchState) {
   const host = active(s),

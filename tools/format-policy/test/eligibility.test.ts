@@ -320,7 +320,7 @@ describe("incomplete facts, time and practice contracts", () => {
     try {
       const { batchId, manifestSha256 } = confirm(dir),
         s = readConfirmedSource(dir, batchId, manifestSha256),
-        p = factsFromConfirmedSource(s, 209);
+        p = factsFromConfirmedSource(s, "cn:209");
       expect(p).toMatchObject({ name: "伊布", product: "S", mark: "B", revision: manifestSha256 });
       for (const k of ["release", "series", "abilities", "number"]) expect(p).not.toHaveProperty(k);
       const r = synthetic();

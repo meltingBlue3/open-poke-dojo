@@ -64,7 +64,7 @@ test.each([
       { ...energy("pair"), basic: false, provides: [x, y] },
       trainer("mute", [], "suppress_tools"),
     ],
-    [3, 4, 5, 6],
+    ["cn:3", "cn:4", "cn:5", "cn:6"],
   );
   g.run({ kind: "attach", card: g.ref("pair"), target: 0 });
   expect(attacks(g)).toEqual(["rewrite"]);
@@ -83,8 +83,8 @@ test.each(["item", "pokemon_tool", "stadium", "energy"])("M7.21 hand gate %s", (
       { ...candidate, ruleTags: ["ace_spec"] },
       trainer("off", [], "suppress_tools"),
     ],
-    [3, 4],
-    { B: [2, 5, 6] },
+    ["cn:3", "cn:4"],
+    { B: ["cn:2", "cn:5", "cn:6"] },
   );
   g.run({ kind: "tool", card: g.ref("gear"), target: 0 });
   g.pass();
@@ -106,7 +106,7 @@ test("M7.21 hand timing and alternate predecessor are independent", () => {
       { ...mon("alt"), abilities: [skill("alias")] },
       mute,
     ],
-    [3, 5, 4, 4, 6],
+    ["cn:3", "cn:5", "cn:4", "cn:4", "cn:6"],
     { bench: 1 },
   );
   const targets = () => g.actions().flatMap((a) => (a.kind === "evolve" ? [a.target] : []));
@@ -124,8 +124,8 @@ test.each(["chain", "single"])(
     const n = id === "chain" ? 2 : 1;
     const g = game(
       [base, stage, last, item(id), { ...mon("striker"), attacks: [hit("ping")] }],
-      [3, 6, 6],
-      { B: [7], tail: [1, 4, 5], tape: [permutation().slice(0, 45 - n)] },
+      ["cn:3", "cn:6", "cn:6"],
+      { B: ["cn:7"], tail: ["cn:1", "cn:4", "cn:5"], tape: [permutation().slice(0, 45 - n)] },
     );
     g.attach();
     const host = g.s.players.A.active!;
@@ -153,12 +153,12 @@ test("M7.21 public layer and named bench attacks require payment and effective g
       { ...mon("stranger"), attacks: [hit("unrelated")] },
       mute,
     ],
-    [3, 5, 6, 4, 7],
+    ["cn:3", "cn:5", "cn:6", "cn:4", "cn:7"],
     { bench: 2 },
   );
   g.run({ kind: "evolve", card: g.ref("middle"), target: 0 });
-  const old = borrowedAttackRef("share", 3, "old"),
-    paid = borrowedAttackRef("share", 5, "paid");
+  const old = borrowedAttackRef("share", "cn:3", "old"),
+    paid = borrowedAttackRef("share", "cn:5", "paid");
   expect(attacks(g)).toEqual([old]);
   g.attach();
   expect(attacks(g)).toEqual([paid, old]);
@@ -186,8 +186,8 @@ test("M7.21 discarded attack executes once, reduces weakness and locks the actua
       { ...mon("source"), attacks: [guard, copy] },
       { ...mon("rival"), attacks: [hit("ping")] },
     ],
-    [3],
-    { B: [5], tail: [4] },
+    ["cn:3"],
+    { B: ["cn:5"], tail: ["cn:4"] },
   );
   const s = g.attack("copy");
   expect(currentPrompt(s).options).toEqual(["guard"]);
@@ -232,8 +232,8 @@ test("M7.21 no recursive or rule-box copy, extra personal turn rotates history",
       { ...base, attacks: [copy, extra] },
       { ...mon("target"), ruleTags: ["ex"], attacks: [hit("forbidden")] },
     ],
-    [3],
-    { tail: [1, 4] },
+    ["cn:3"],
+    { tail: ["cn:1", "cn:4"] },
   );
   g.attack("extra");
   expect(g.s.players.A.previousAttacks?.[0]?.slot).toBe("extra");
@@ -244,10 +244,10 @@ test("M7.21 no recursive or rule-box copy, extra personal turn rotates history",
 test.each(["fresh", "retain"])("M7.21 replace %s", (id) => {
   const g = game(
     [base, item(id), { ...mon("striker"), attacks: [hit("ping")] }, { ...tool, hpBonus: 40 }],
-    [3, 4, 6],
+    ["cn:3", "cn:4", "cn:6"],
     {
-      B: [5],
-      tail: [1, 2],
+      B: ["cn:5"],
+      tail: ["cn:1", "cn:2"],
       tape: [permutation().slice(0, 44)],
     },
   );
@@ -274,8 +274,8 @@ test.each([true, false])("M7.21 one prize coin for two sources %s", (coin) => {
       { ...base, attacks: [hit("ko", 120)] },
       { ...mon("watch"), abilities: [skill("bonus")] },
     ],
-    [3, 4, 4],
-    { bench: 2, B: [2, 2], otherBench: 1, tape: [coin] },
+    ["cn:3", "cn:4", "cn:4"],
+    { bench: 2, B: ["cn:2", "cn:2"], otherBench: 1, tape: [coin] },
   );
   const s = g.attack("ko");
   expect(s.events.find((e) => e.type === "knockout")).toMatchObject({ prizes: coin ? 2 : 1 });
@@ -298,8 +298,8 @@ test("M7.21 discard eligibility and atomic movement agree, attack text can recov
       trainer("get", [recover]),
       item("blocked"),
     ],
-    [3, 6, 7, 8],
-    { B: [5], tail: [4, 2] },
+    ["cn:3", "cn:6", "cn:7", "cn:8"],
+    { B: ["cn:5"], tail: ["cn:4", "cn:2"] },
   );
   g.play("mill");
   const s = g.s,
@@ -338,8 +338,8 @@ test.each(["retreat", "evolve"])("M7.21 timed effects end on %s", (mode) => {
       { ...base, abilities: [skill("speed")] },
       stage,
     ],
-    [3],
-    { B: [4, 2, 5], otherBench: 1 },
+    ["cn:3"],
+    { B: ["cn:4", "cn:2", "cn:5"], otherBench: 1 },
   );
   g.attack("tag");
   expect(g.s.modifiers).toHaveLength(2);
@@ -354,8 +354,8 @@ test("M7.21 suppressed bonus never spends RNG", () => {
       { ...mon("watch"), abilities: [skill("bonus")] },
       mute,
     ],
-    [3, 4, 5],
-    { bench: 1, B: [2, 2], otherBench: 1 },
+    ["cn:3", "cn:4", "cn:5"],
+    { bench: 1, B: ["cn:2", "cn:2"], otherBench: 1 },
   );
   g.run({ kind: "stadium", card: g.ref("quiet") });
   const s = g.attack("ko");
@@ -363,18 +363,18 @@ test("M7.21 suppressed bonus never spends RNG", () => {
   expect(drive(s, scripts)).toBeGreaterThan(0);
 });
 test("M7.21 top identity is invisible before declaration and recursive copies terminate", () => {
-  function setup(card: number) {
+  function setup(card: string) {
     return game(
       [
         { ...base, attacks: [copy] },
         { ...mon("echo"), attacks: [copy] },
       ],
-      [3],
-      { tail: [card, card === 4 ? 1 : 4] },
+      ["cn:3"],
+      { tail: [card, card === "cn:4" ? "cn:1" : "cn:4"] },
     );
   }
-  const a = setup(4),
-    b = setup(1);
+  const a = setup("cn:4"),
+    b = setup("cn:1");
   for (const role of [
     { role: "player", seat: "A" },
     { role: "player", seat: "B" },

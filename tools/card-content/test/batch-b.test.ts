@@ -51,7 +51,7 @@ const bytes = readFileSync(
   new URL("../../../content/packages/cn-standard-7.2-b.json", import.meta.url),
 );
 const batch = readPackage(bytes, sha256);
-const start = starter(batch.profiles.standard!, 19584);
+const start = starter(batch.profiles.standard!, "cn:19584");
 const rainbow = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 function invalid(s: S, decision: Decision) {
   const i = input(s, s.current, { type: "decision", decision });
@@ -69,33 +69,33 @@ test("the Standard mirror freezes just 27 of 34 identities and keeps shared art 
   expect(batch.presets.map((p) => p.id)).toEqual(["dragapult-ex"]);
   const preset = batch.presets[0]!;
   expect(preset.cards.map((c) => [c.printId, c.count])).toEqual([
-    [17534, 4],
-    [17535, 4],
-    [17606, 3],
-    [18793, 1],
-    [17712, 2],
-    [17459, 2],
-    [17460, 1],
-    [19661, 1],
-    [19600, 2],
-    [19844, 1],
-    [17626, 1],
-    [19584, 1],
-    [21846, 4],
-    [13312, 4],
-    [9432, 3],
-    [23329, 1],
-    [16424, 4],
-    [21837, 3],
-    [16941, 3],
-    [964, 3],
-    [17797, 2],
-    [629, 1],
-    [19934, 2],
-    [16129, 2],
-    [16126, 1],
-    [21958, 3],
-    [20668, 1],
+    ["cn:17534", 4],
+    ["cn:17535", 4],
+    ["cn:17606", 3],
+    ["cn:18793", 1],
+    ["cn:17712", 2],
+    ["cn:17459", 2],
+    ["cn:17460", 1],
+    ["cn:19661", 1],
+    ["cn:19600", 2],
+    ["cn:19844", 1],
+    ["cn:17626", 1],
+    ["cn:19584", 1],
+    ["cn:21846", 4],
+    ["cn:13312", 4],
+    ["cn:9432", 3],
+    ["cn:23329", 1],
+    ["cn:16424", 4],
+    ["cn:21837", 3],
+    ["cn:16941", 3],
+    ["cn:964", 3],
+    ["cn:17797", 2],
+    ["cn:629", 1],
+    ["cn:19934", 2],
+    ["cn:16129", 2],
+    ["cn:16126", 1],
+    ["cn:21958", 3],
+    ["cn:20668", 1],
   ]);
   const A = expandDeck(preset.cards);
   expect(A).toHaveLength(60);
@@ -110,8 +110,8 @@ test("the Standard mirror freezes just 27 of 34 identities and keeps shared art 
   expect(Object.keys(pair!.content.definitions)).toHaveLength(27);
   expect(Object.keys(pair!.content.prints)).toHaveLength(27);
   for (const [first, ...reprints] of [
-    [19661, 20705, 21482],
-    [17626, 20639],
+    ["cn:19661", "cn:20705", "cn:21482"],
+    ["cn:17626", "cn:20639"],
   ] as const) {
     for (const id of reprints)
       expect(lookup(batch.profiles.standard!.content, id)).toBe(
@@ -120,15 +120,15 @@ test("the Standard mirror freezes just 27 of 34 identities and keeps shared art 
   }
   expect(
     validateDeck(
-      deck([19661, 20705, 21482, 20705, 19661]),
+      deck(["cn:19661", "cn:20705", "cn:21482", "cn:20705", "cn:19661"]),
       batch.profiles.standard!.content,
       rules,
     ),
   ).toBe(false);
-  for (const id of [17553, 20668])
-    expect(validateDeck(deck([17534, 20668, id]), batch.profiles.standard!.content, rules)).toBe(
-      false,
-    );
+  for (const id of ["cn:17553", "cn:20668"])
+    expect(
+      validateDeck(deck(["cn:17534", "cn:20668", id]), batch.profiles.standard!.content, rules),
+    ).toBe(false);
 });
 
 test("the packaged mirror finishes both ways with independent policies, no invariant violations and verified logs", () => {
@@ -139,36 +139,46 @@ test("the packaged mirror finishes both ways with independent policies, no invar
 }, 60000);
 
 test("Dreepy and Drakloak pay for both colors, evolve once per turn and keep their attached units", () => {
-  const one = cycle(attach(start([17534, 17535, 17606, 16129, 16126]), 16129));
+  const one = cycle(
+    attach(start(["cn:17534", "cn:17535", "cn:17606", "cn:16129", "cn:16126"]), "cn:16129"),
+  );
   expect(moves(one)).toEqual(["D1791"]);
   expect(active(resume(attack(one, "D1791")), "B").damageCounters).toBe(1);
-  const two = attach(one, 16126);
+  const two = attach(one, "cn:16126");
   expect(active(resume(attack(two, "D1792")), "B").damageCounters).toBe(4);
-  const middle = evolve(two, 17535);
+  const middle = evolve(two, "cn:17535");
   expect(actions(middle).some((a) => a.kind === "evolve")).toBe(false);
   expect(active(resume(attack(middle, "D1793")), "B").damageCounters).toBe(7);
-  const last = resume(evolve(cycle(middle), 17606));
+  const last = resume(evolve(cycle(middle), "cn:17606"));
   expect(hosts(last, "F0088")).toEqual([]);
   expect(moves(last)).toEqual(["D1794", "E0631"]);
   expect(active(attack(last, "D1794"), "B").damageCounters).toBe(7);
 });
 
 test("Recon Directive keeps both options private, bottoms only the remainder and uses one quota per host", () => {
-  function prepare(top: number) {
+  function prepare(top: string) {
     const opening = start(
-      [17534, 17534, 17535, 17535, ...Array<number>(11).fill(16129), top, 16126],
+      [
+        "cn:17534",
+        "cn:17534",
+        "cn:17535",
+        "cn:17535",
+        ...Array<string>(11).fill("cn:16129"),
+        top,
+        "cn:16126",
+      ],
       { benchA: [1] },
     );
-    return evolve(evolve(cycle(opening), 17535), 17535, 1);
+    return evolve(evolve(cycle(opening), "cn:17535"), "cn:17535", 1);
   }
-  const before = prepare(21851);
+  const before = prepare("cn:21851");
   const mid = resume(invoke(before, "F0088"));
-  const alternative = invoke(prepare(21850), "F0088");
-  expect(prompt(mid).candidates?.map((c) => c.print)).toEqual([21851, 16126]);
+  const alternative = invoke(prepare("cn:21850"), "F0088");
+  expect(prompt(mid).candidates?.map((c) => c.print)).toEqual(["cn:21851", "cn:16126"]);
   reject(mid, []);
   reject(mid, prompt(mid).options.map(String));
-  const done = resume(select(mid, 16126));
-  const other = select(alternative, 21850);
+  const done = resume(select(mid, "cn:16126"));
+  const other = select(alternative, "cn:21850");
   for (const o of outside) {
     expect(readMatch(mid, o, DEFAULT_RULE_SCRIPTS)).toEqual(
       readMatch(alternative, o, DEFAULT_RULE_SCRIPTS),
@@ -188,13 +198,16 @@ test("Recon Directive keeps both options private, bottoms only the remainder and
 
 test("Neo Upper Energy changes on Candy evolution. Phantom Dive waits until all six counters land, including on a Benched Tera", () => {
   const before = attach(
-    start([17534, 17606, 629, 20668], { B: [17712, 17534, 17606, 629, 19584], benchB: [1, 4] }),
-    20668,
+    start(["cn:17534", "cn:17606", "cn:629", "cn:20668"], {
+      B: ["cn:17712", "cn:17534", "cn:17606", "cn:629", "cn:19584"],
+      benchB: [1, 4],
+    }),
+    "cn:20668",
   );
   expect(energyUnits(rulesPosition(before), active(before))).toEqual([[11]]);
-  const dragon = resume(evolve(cycle(before), 17606, 0, 629));
+  const dragon = resume(evolve(cycle(before), "cn:17606", 0, "cn:629"));
   expect(energyUnits(rulesPosition(dragon), active(dragon))).toEqual([rainbow, rainbow]);
-  const both = pass(evolve(pass(dragon), 17606, 1, 629));
+  const both = pass(evolve(pass(dragon), "cn:17606", 1, "cn:629"));
   const mid = resume(attack(both, "E0631"));
   expect(mid.window).toBe("A5");
   expect(active(mid, "B").damageCounters).toBe(20);
@@ -213,18 +226,21 @@ test("Neo Upper Energy changes on Candy evolution. Phantom Dive waits until all 
   expect(done.current).toBe("B");
 });
 
-test.each([17626, 20639])(
-  "Fezandipiti ex %i selects its recipient before damage, including a protected Tera and a Weak Benched Pokémon",
+test.each(["cn:17626", "cn:20639"])(
+  "Fezandipiti ex %s selects its recipient before damage, including a protected Tera and a Weak Benched Pokémon",
   (id) => {
     const before = cycle(
       attach(
-        start([id, 16129, 16129, 16129], { B: [18793, 17534, 17606, 629, 17712], benchB: [1, 4] }),
-        16129,
+        start([id, "cn:16129", "cn:16129", "cn:16129"], {
+          B: ["cn:18793", "cn:17534", "cn:17606", "cn:629", "cn:17712"],
+          benchB: [1, 4],
+        }),
+        "cn:16129",
       ),
     );
-    const half = attach(before, 16129);
+    const half = attach(before, "cn:16129");
     expect(moves(half)).toEqual([]);
-    const ready = attach(pass(evolve(pass(half), 17606, 1, 629)), 16129);
+    const ready = attach(pass(evolve(pass(half), "cn:17606", 1, "cn:629")), "cn:16129");
     const aim = resume(attack(ready, "E0316"));
     expect(aim.window).toBe("A4");
     expect(prompt(aim)).toMatchObject({ reason: "damage_target", targetSeat: "B" });
@@ -246,22 +262,26 @@ test.each([17626, 20639])(
     expect(knockout.events.find((e) => e.type === "damage")).toMatchObject({
       trace: { D3: null, D4: null, D6: 100 },
     });
-    expect(prints(knockout, knockout.players.B.discard)).toContain(17712);
+    expect(prints(knockout, knockout.players.B.discard)).toContain("cn:17712");
     expect(resume(take(knockout, "A")).current).toBe("B");
   },
 );
 
 test.each([
-  [17459, "F0070", 5, 19600],
-  [17460, "F0069", 13, 19661],
+  ["cn:17459", "F0070", 5, "cn:19600"],
+  ["cn:17460", "F0069", 13, "cn:19661"],
 ] as const)(
-  "Cursed Blast %i resolves both knockouts before prizes and promotions, enabling only the opponent's Flip the Script",
+  "Cursed Blast %s resolves both knockouts before prizes and promotions, enabling only the opponent's Flip the Script",
   (id, slot, count, victim) => {
     const ready = cycle(
-      start([17712, id, 629, 17626], { benchA: [3], B: [victim, 17626, 20639], benchB: [1, 2] }),
+      start(["cn:17712", id, "cn:629", "cn:17626"], {
+        benchA: [3],
+        B: [victim, "cn:17626", "cn:20639"],
+        benchB: [1, 2],
+      }),
     );
     expect(hosts(ready, slot)).toEqual([]);
-    const evolved = evolve(ready, id, 0, id === 17460 ? 629 : undefined);
+    const evolved = evolve(ready, id, 0, id === "cn:17460" ? "cn:629" : undefined);
     const mid = resume(invoke(evolved, slot));
     expect(mid.events.some((e) => e.type === "knockout")).toBe(false);
     expect(prompt(mid).options).toHaveLength(3);
@@ -291,14 +311,17 @@ test.each([
 );
 
 test("Duskull's 渡魂 only returns its own name and permits a miss without a discard target", () => {
-  const opening = start([17712, 17712, 17712, 964, 16129, 16129, 17534], {
-    tape: [permutation(46)],
-  });
-  const charged = attach(opening, 16129);
+  const opening = start(
+    ["cn:17712", "cn:17712", "cn:17712", "cn:964", "cn:16129", "cn:16129", "cn:17534"],
+    {
+      tape: [permutation(46)],
+    },
+  );
+  const charged = attach(opening, "cn:16129");
   const miss = resume(attack(cycle(charged), "E0246"));
   expect(miss.current).toBe("B");
   expect(miss.players.A.bench).toEqual([]);
-  const paid = select(play(charged, 964), 17712, 17534);
+  const paid = select(play(charged, "cn:964"), "cn:17712", "cn:17534");
   const ready = cycle(select(paid));
   const mid = resume(attack(ready, "E0246"));
   expect(prompt(mid)).toMatchObject({
@@ -307,46 +330,49 @@ test("Duskull's 渡魂 only returns its own name and permits a miss without a di
     min: 1,
     max: 1,
   });
-  reject(mid, [prompt(mid).candidates!.find((c) => c.print === 17534)!.searchRef]);
-  const done = resume(select(mid, 17712));
+  reject(mid, [prompt(mid).candidates!.find((c) => c.print === "cn:17534")!.searchRef]);
+  const done = resume(select(mid, "cn:17712"));
   expect(done.players.A.bench).toHaveLength(1);
-  expect(prints(done, done.players.A.discard)).toEqual([17534, 964]);
+  expect(prints(done, done.players.A.discard)).toEqual(["cn:17534", "cn:964"]);
   expect(active(done, "B").damageCounters).toBe(0);
-  expect(active(resume(attack(attach(ready, 16129), "D1765")), "B").damageCounters).toBe(3);
+  expect(active(resume(attack(attach(ready, "cn:16129"), "D1765")), "B").damageCounters).toBe(3);
 });
 
 test("Dusclops and Dusknoir retain Energy through evolution, Shadow Bind overrides free retreat only for the next turn", () => {
   const one = attach(
-    start([17712, 17459, 17460, 16129, 16129, 16129], { B: [19584, 18793], benchB: [1] }),
-    16129,
+    start(["cn:17712", "cn:17459", "cn:17460", "cn:16129", "cn:16129", "cn:16129"], {
+      B: ["cn:19584", "cn:18793"],
+      benchB: [1],
+    }),
+    "cn:16129",
   );
-  const middle = evolve(cycle(one), 17459);
+  const middle = evolve(cycle(one), "cn:17459");
   expect(moves(middle)).toEqual([]);
-  const two = attach(middle, 16129);
+  const two = attach(middle, "cn:16129");
   expect(active(resume(attack(two, "D1766")), "B").damageCounters).toBe(5);
-  const final = evolve(cycle(two), 17460);
+  const final = evolve(cycle(two), "cn:17460");
   expect(moves(final)).toEqual([]);
-  const trapped = resume(attack(attach(final, 16129), "E0234"));
+  const trapped = resume(attack(attach(final, "cn:16129"), "E0234"));
   expect(active(trapped, "B").damageCounters).toBe(15);
   expect(queryEffectiveRetreat(rulesPosition(trapped), active(trapped, "B"))).toBe(0);
   expect(actions(trapped).some((a) => a.kind === "retreat")).toBe(false);
   expect(actions(cycle(trapped))).toContainEqual({ kind: "retreat", bench: 0, discard: [] });
 });
 
-test.each([19661, 20705, 21482])(
-  "Munkidori %i needs a live Darkness unit and moves exactly 1–3 counters before checking for a knockout",
+test.each(["cn:19661", "cn:20705", "cn:21482"])(
+  "Munkidori %s needs a live Darkness unit and moves exactly 1–3 counters before checking for a knockout",
   (id) => {
-    const opening = start([id, 21958, 21958, 20668, 16129], {
-      B: [17534, 16129, 16126, 19600, 17535],
+    const opening = start([id, "cn:21958", "cn:21958", "cn:20668", "cn:16129"], {
+      B: ["cn:17534", "cn:16129", "cn:16126", "cn:19600", "cn:17535"],
       benchB: [3],
     });
-    const powered = attach(opening, 21958);
+    const powered = attach(opening, "cn:21958");
     expect(hosts(powered, "F0004")).toEqual([]);
     expect(energyUnits(rulesPosition(powered), active(powered))).toEqual([rainbow]);
-    const theirTurn = pass(pass(attach(pass(powered), 16129)));
-    const hurt = attack(attach(theirTurn, 16126), "D1792");
+    const theirTurn = pass(pass(attach(pass(powered), "cn:16129")));
+    const hurt = attack(attach(theirTurn, "cn:16126"), "D1792");
     expect(active(hurt).damageCounters).toBe(4);
-    for (const special of [21958, 20668]) {
+    for (const special of ["cn:21958", "cn:20668"]) {
       const disabled = resume(attach(hurt, special));
       expect(energyUnits(rulesPosition(disabled), active(disabled))).toEqual([[11], [11]]);
       expect(hosts(disabled, "F0004")).toEqual([]);
@@ -362,13 +388,13 @@ test.each([19661, 20705, 21482])(
     const ko = resume(answer(amount, "A", { kind: "choose_option", option: 3 }));
     expect(active(ko).damageCounters).toBe(1);
     expect(ko.players.B.bench).toEqual([]);
-    expect(prints(ko, ko.players.B.discard)).toEqual([19600]);
+    expect(prints(ko, ko.players.B.discard)).toEqual(["cn:19600"]);
     const after = resume(take(ko, "A"));
     expect(hosts(after, "F0004")).toEqual([]);
-    const hit = resume(attack(attach(after, 16129), "E0013"));
+    const hit = resume(attack(attach(after, "cn:16129"), "E0013"));
     expect(active(hit, "B").damageCounters).toBe(6);
     expect(active(hit, "B").conditions.exclusive?.kind).toBe("confusion");
-    const evolved = resume(evolve(hit, 17535));
+    const evolved = resume(evolve(hit, "cn:17535"));
     for (const o of outside) {
       const before = readMatch(hit, o, DEFAULT_RULE_SCRIPTS);
       const after = readMatch(evolved, o, DEFAULT_RULE_SCRIPTS);
@@ -386,17 +412,20 @@ test.each([19661, 20705, 21482])(
 );
 
 test("Latias ex makes only friendly Basics retreat for free, loses its aura on leaving and resets its own attack lock on switching", () => {
-  const aura = cycle(start([17534, 18793, 17535, 20727], { benchA: [1] }));
+  const aura = cycle(start(["cn:17534", "cn:18793", "cn:17535", "cn:20727"], { benchA: [1] }));
   expect(queryEffectiveRetreat(rulesPosition(aura), active(aura))).toBe(0);
   expect(queryEffectiveRetreat(rulesPosition(aura), active(aura, "B"))).toBe(3);
-  const evolved = evolve(aura, 17535);
+  const evolved = evolve(aura, "cn:17535");
   expect(queryEffectiveRetreat(rulesPosition(evolved), active(evolved))).toBe(1);
-  const gone = resume(target(play(aura, 20727), 1));
+  const gone = resume(target(play(aura, "cn:20727"), 1));
   expect(queryEffectiveRetreat(rulesPosition(gone), active(gone))).toBe(1);
-  const first = attach(start([18793, 17534, 16129, 16129, 16126], { benchA: [1] }), 16129);
-  const two = attach(cycle(first), 16129);
+  const first = attach(
+    start(["cn:18793", "cn:17534", "cn:16129", "cn:16129", "cn:16126"], { benchA: [1] }),
+    "cn:16129",
+  );
+  const two = attach(cycle(first), "cn:16129");
   expect(moves(two)).toEqual([]);
-  const hit = resume(attack(attach(cycle(two), 16126), "E2116"));
+  const hit = resume(attack(attach(cycle(two), "cn:16126"), "E2116"));
   expect(active(hit, "B").damageCounters).toBe(20);
   const blocked = pass(hit);
   expect(moves(blocked)).toEqual([]);
@@ -407,13 +436,16 @@ test("Latias ex makes only friendly Basics retreat for free, loses its aura on l
 });
 
 test("Bloodmoon Ursaluna ex gains its discount only after a prize is taken and cannot repeat Blood Moon on its next turn", () => {
-  let s = start([19584, 17712, 17459, 16129, 16129, 16129, 16129], {
-    B: [19584, 18793],
-    benchA: [1],
-    benchB: [1],
-  });
-  for (let i = 0; i < 3; i++) s = cycle(attach(s, 16129));
-  const four = evolve(attach(s, 16129), 17459, 1);
+  let s = start(
+    ["cn:19584", "cn:17712", "cn:17459", "cn:16129", "cn:16129", "cn:16129", "cn:16129"],
+    {
+      B: ["cn:19584", "cn:18793"],
+      benchA: [1],
+      benchB: [1],
+    },
+  );
+  for (let i = 0; i < 3; i++) s = cycle(attach(s, "cn:16129"));
+  const four = evolve(attach(s, "cn:16129"), "cn:17459", 1);
   expect(moves(four)).toEqual([]);
   const due = resume(target(invoke(four, "F0070", 1), 1));
   expect(due.pendingPrizes.map((p) => p.seat)).toEqual(["B"]);
@@ -426,19 +458,19 @@ test("Bloodmoon Ursaluna ex gains its discount only after a prize is taken and c
 });
 
 test("Hawlucha can decline or tag up to two distinct opposing Benched Pokémon only when played from hand", () => {
-  const setup = start([17534, 19844, 19844, 16424], {
-    B: [19584, 17712, 18793],
+  const setup = start(["cn:17534", "cn:19844", "cn:19844", "cn:16424"], {
+    B: ["cn:19584", "cn:17712", "cn:18793"],
     benchA: [1],
     benchB: [1, 2],
-    tail: [19844],
+    tail: ["cn:19844"],
     tape: [permutation(45)],
   });
   expect(setup.next.type).toBe("action");
   expect(hosts(setup, "F0023")).toEqual([]);
-  const fromDeck = resume(select(play(setup, 16424), 19844));
+  const fromDeck = resume(select(play(setup, "cn:16424"), "cn:19844"));
   expect(fromDeck.next.type).toBe("action");
   expect(fromDeck.players.A.bench).toHaveLength(2);
-  const mid = resume(act(fromDeck, { kind: "play", card: hand(fromDeck, "A", 19844) }));
+  const mid = resume(act(fromDeck, { kind: "play", card: hand(fromDeck, "A", "cn:19844") }));
   expect(prompt(mid)).toMatchObject({ total: 2, allowZero: true, maxPerTarget: 1 });
   invalid(mid, { kind: "allocate_counters", allocations: [2, 0] });
   for (const allocations of [
@@ -450,33 +482,36 @@ test("Hawlucha can decline or tag up to two distinct opposing Benched Pokémon o
     expect(end.players.B.bench.map((e) => e.damageCounters)).toEqual(allocations);
     expect(active(end, "B").damageCounters).toBe(0);
   }
-  const first = attach(start([19844, 21958, 16129, 16129], { B: [17534] }), 21958);
-  const two = attach(cycle(first), 16129);
+  const first = attach(
+    start(["cn:19844", "cn:21958", "cn:16129", "cn:16129"], { B: ["cn:17534"] }),
+    "cn:21958",
+  );
+  const two = attach(cycle(first), "cn:16129");
   expect(moves(two)).toEqual([]);
   expect(
-    resume(attack(attach(cycle(two), 16129), "D1397")).pendingPrizes.map((p) => p.seat),
+    resume(attack(attach(cycle(two), "cn:16129"), "D1397")).pendingPrizes.map((p) => p.seat),
   ).toEqual(["A"]);
 });
 
 test("渡魂 can fill three open positions and leaves the other discards alone", () => {
   const before = attach(
-    start([17712, 17712, 17712, 17712, 964, 964, 17534], {
+    start(["cn:17712", "cn:17712", "cn:17712", "cn:17712", "cn:964", "cn:964", "cn:17534"], {
       tape: [permutation(46), permutation(46)],
     }),
-    16129,
+    "cn:16129",
   );
-  const twice = select(play(before, 964), 17712, 17712);
-  const rest = select(play(select(twice), 964), 17712, 17534);
+  const twice = select(play(before, "cn:964"), "cn:17712", "cn:17712");
+  const rest = select(play(select(twice), "cn:964"), "cn:17712", "cn:17534");
   const choice = resume(attack(cycle(select(rest)), "E0246"));
   expect(prompt(choice)).toMatchObject({ min: 1, max: 3, zone: "discard" });
   expect(prompt(choice).options).toHaveLength(3);
-  const done = resume(select(choice, 17712, 17712, 17712));
+  const done = resume(select(choice, "cn:17712", "cn:17712", "cn:17712"));
   expect(done.players.A.bench).toHaveLength(3);
-  expect(prints(done, done.players.A.discard)).toEqual([964, 17534, 964]);
+  expect(prints(done, done.players.A.discard)).toEqual(["cn:964", "cn:17534", "cn:964"]);
 });
 
 // Only the tests below need a Tool. It never enters the versioned package.
-const tool = 90001;
+const tool = "cn:90001";
 const withTool = starter(
   readPackage(
     buildPackage(
@@ -501,34 +536,36 @@ const withTool = starter(
     ),
     sha256,
   ).profiles.standard!,
-  19584,
+  "cn:19584",
 );
 
 test("Budew pays zero after the opening restriction. Only Items, including Candy, are barred for the following turn", () => {
-  const first = withTool([19600], { B: [17534, 629, 17606, 16424, 21846, 19934, tool] });
+  const first = withTool(["cn:19600"], {
+    B: ["cn:17534", "cn:629", "cn:17606", "cn:16424", "cn:21846", "cn:19934", tool],
+  });
   expect(moves(first)).toEqual([]);
   const ready = cycle(first);
   expect(active(ready).attachments).toEqual([]);
   const locked = resume(attack(ready, "E0737"));
   expect(active(locked, "B").damageCounters).toBe(1);
-  expect(can(locked, 16424)).toBe(false);
-  expect(can(locked, 21846)).toBe(true);
+  expect(can(locked, "cn:16424")).toBe(false);
+  expect(can(locked, "cn:21846")).toBe(true);
   expect(actions(locked).some((a) => a.kind === "evolve")).toBe(false);
   expect(actions(locked).map((a) => a.kind)).toEqual(expect.arrayContaining(["tool", "stadium"]));
   const forged = input(locked, "B", {
     type: "action",
-    action: { kind: "trainer", cards: [hand(locked, "B", 16424)] },
+    action: { kind: "trainer", cards: [hand(locked, "B", "cn:16424")] },
   });
   expect(advanceMatch(locked, forged, DEFAULT_RULE_SCRIPTS).status).toBe("rejected");
   const next = resume(cycle(locked));
-  expect(can(next, 16424)).toBe(true);
+  expect(can(next, "cn:16424")).toBe(true);
   expect(actions(next).some((a) => a.kind === "evolve" && a.candy)).toBe(true);
 });
 
 const equip = (s: S) => act(s, { kind: "tool", target: 0, card: hand(s, s.current, tool) });
-const tower = (s: S) => act(s, { kind: "stadium", card: hand(s, s.current, 19934) });
+const tower = (s: S) => act(s, { kind: "stadium", card: hand(s, s.current, "cn:19934") });
 test("Jamming Tower suppresses both players' Tool HP, damage and attacks without freeing an occupied slot", () => {
-  const opening = withTool([17534, tool, tool, 19934], { B: [17534, tool] });
+  const opening = withTool(["cn:17534", tool, tool, "cn:19934"], { B: ["cn:17534", tool] });
   const before = pass(equip(pass(equip(opening))));
   const after = resume(tower(before));
   for (const seat of ["A", "B"] as const) {
@@ -549,10 +586,13 @@ test("Jamming Tower suppresses both players' Tool HP, damage and attacks without
 
 test("Tower removes Tool HP immediately, before further actions, and awards the opponent a prize", () => {
   const first = attach(
-    withTool([17534, 17535, 16126, 16129], { B: [17534, tool, 19934, 19584], benchB: [3] }),
-    16126,
+    withTool(["cn:17534", "cn:17535", "cn:16126", "cn:16129"], {
+      B: ["cn:17534", tool, "cn:19934", "cn:19584"],
+      benchB: [3],
+    }),
+    "cn:16126",
   );
-  const ready = evolve(attach(pass(equip(pass(first))), 16129), 17535);
+  const ready = evolve(attach(pass(equip(pass(first))), "cn:16129"), "cn:17535");
   const hit = attack(ready, "D1793");
   expect(active(hit, "B").damageCounters).toBe(7);
   const ko = resume(tower(hit));
@@ -560,5 +600,5 @@ test("Tower removes Tool HP immediately, before further actions, and awards the 
   expect(ko.pendingPrizes.map((p) => p.seat)).toEqual(["A"]);
   const done = resume(promote(take(ko, "A"), "B"));
   expect(done.current).toBe("B");
-  expect(prints(done, done.players.B.discard)).toEqual(expect.arrayContaining([17534, tool]));
+  expect(prints(done, done.players.B.discard)).toEqual(expect.arrayContaining(["cn:17534", tool]));
 });

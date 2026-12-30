@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000854",
-      "printId": 16225,
+      "printId": "cn:16225",
       "setCode": "CSV7C",
       "collectorNumber": "059/204",
       "slotText": {
@@ -11,7 +11,7 @@
     },
     {
       "gameplayId": "GC-000854",
-      "printId": 17148,
+      "printId": "cn:17148",
       "setCode": "CBB4C",
       "collectorNumber": "12 01/07",
       "slotText": {
@@ -20,7 +20,7 @@
     },
     {
       "gameplayId": "GC-000854",
-      "printId": 17149,
+      "printId": "cn:17149",
       "setCode": "CBB4C",
       "collectorNumber": "12 02/07",
       "slotText": {
@@ -29,7 +29,7 @@
     },
     {
       "gameplayId": "GC-000854",
-      "printId": 17150,
+      "printId": "cn:17150",
       "setCode": "CBB4C",
       "collectorNumber": "12 03/07",
       "slotText": {
@@ -38,7 +38,7 @@
     },
     {
       "gameplayId": "GC-000854",
-      "printId": 17151,
+      "printId": "cn:17151",
       "setCode": "CBB4C",
       "collectorNumber": "12 04/07",
       "slotText": {
@@ -47,7 +47,7 @@
     },
     {
       "gameplayId": "GC-000854",
-      "printId": 17152,
+      "printId": "cn:17152",
       "setCode": "CBB4C",
       "collectorNumber": "12 05/07",
       "slotText": {
@@ -56,7 +56,7 @@
     },
     {
       "gameplayId": "GC-000854",
-      "printId": 17153,
+      "printId": "cn:17153",
       "setCode": "CBB4C",
       "collectorNumber": "12 06/07",
       "slotText": {
@@ -65,7 +65,7 @@
     },
     {
       "gameplayId": "GC-000854",
-      "printId": 17154,
+      "printId": "cn:17154",
       "setCode": "CBB4C",
       "collectorNumber": "12 07/07",
       "slotText": {
@@ -74,7 +74,7 @@
     },
     {
       "gameplayId": "GC-000854",
-      "printId": 19381,
+      "printId": "cn:19381",
       "setCode": "CSV9.5C",
       "collectorNumber": "044/208",
       "slotText": {
@@ -83,7 +83,7 @@
     },
     {
       "gameplayId": "GC-000854",
-      "printId": 21951,
+      "printId": "cn:21951",
       "setCode": "PROMOGIFT05",
       "collectorNumber": "412/SV-P",
       "slotText": {

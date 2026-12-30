@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001167",
-      "printId": 17392,
+      "printId": "cn:17392",
       "setCode": "CSV8C",
       "collectorNumber": "015/207",
       "slotText": { "E1753": "造成自己弃牌区中，拥有招式「团结之翼」的宝可梦的张数×20伤害。" }

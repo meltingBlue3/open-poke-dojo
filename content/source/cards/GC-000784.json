@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000784",
-      "printId": 16184,
+      "printId": "cn:16184",
       "setCode": "CSV7C",
       "collectorNumber": "018/204",
       "slotText": { "E0039": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-20」。" }
     },
     {
       "gameplayId": "GC-000784",
-      "printId": 17120,
+      "printId": "cn:17120",
       "setCode": "CBB4C",
       "collectorNumber": "08 01/07",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000784",
-      "printId": 17121,
+      "printId": "cn:17121",
       "setCode": "CBB4C",
       "collectorNumber": "08 02/07",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-000784",
-      "printId": 17122,
+      "printId": "cn:17122",
       "setCode": "CBB4C",
       "collectorNumber": "08 03/07",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-000784",
-      "printId": 17123,
+      "printId": "cn:17123",
       "setCode": "CBB4C",
       "collectorNumber": "08 04/07",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-000784",
-      "printId": 17124,
+      "printId": "cn:17124",
       "setCode": "CBB4C",
       "collectorNumber": "08 05/07",
       "slotText": {
@@ -54,7 +54,7 @@
     },
     {
       "gameplayId": "GC-000784",
-      "printId": 17125,
+      "printId": "cn:17125",
       "setCode": "CBB4C",
       "collectorNumber": "08 06/07",
       "slotText": {
@@ -63,7 +63,7 @@
     },
     {
       "gameplayId": "GC-000784",
-      "printId": 17126,
+      "printId": "cn:17126",
       "setCode": "CBB4C",
       "collectorNumber": "08 07/07",
       "slotText": {
@@ -72,7 +72,7 @@
     },
     {
       "gameplayId": "GC-000784",
-      "printId": 17279,
+      "printId": "cn:17279",
       "setCode": "PROMOSVEVENT02",
       "collectorNumber": "173/SV-P",
       "slotText": {
