@@ -10,6 +10,8 @@ last_reviewed: 2026-12-29
 
 ## 1. 当前基线状态
 
+[M7.22a 标准高频竞技卡](../archive/milestones/std-meta-m722a.md)新增 72 张印刷、22 个玩法身份。待评估手牌进化禁令、进化宝可梦直接登场和昏厥特性响应。
+
 M7.21 Batch 4 已在标准池接入费用、进化、借招和弃牌区限制等原语。见[实卡与上位预组登记](../archive/milestones/std-meta-m721c.md)，后续需补按名称复制备战招式及复制前抛币的结算窗口。
 
 Stage 0–6 已按路线图在本地完成实现与全量复验。[验证记录](../explanation/testing-and-verification.md)保留各阶段实测范围与当前验证边界（含外部 PostgreSQL 实机连接与远程 CI 等未测项）。

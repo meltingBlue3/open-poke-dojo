@@ -1,0 +1,152 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P113.17541",
+      "printId": 17541,
+      "setCode": "CSV8C",
+      "collectorNumber": "164/207",
+      "slotText": {
+        "E0075": "选择自己手牌中的1张基本能量，附着于自己的宝可梦身上。",
+        "E0082": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      }
+    },
+    {
+      "gameplayId": "P113.17541",
+      "printId": 18388,
+      "setCode": "CBB5C",
+      "collectorNumber": "04 01/07",
+      "slotText": {
+        "E0075": "选择自己手牌中的1张基本能量，附着于自己的宝可梦身上。",
+        "E0082": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      }
+    },
+    {
+      "gameplayId": "P113.17541",
+      "printId": 18389,
+      "setCode": "CBB5C",
+      "collectorNumber": "04 02/07",
+      "slotText": {
+        "E0075": "选择自己手牌中的1张基本能量，附着于自己的宝可梦身上。",
+        "E0082": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      }
+    },
+    {
+      "gameplayId": "P113.17541",
+      "printId": 18390,
+      "setCode": "CBB5C",
+      "collectorNumber": "04 03/07",
+      "slotText": {
+        "E0075": "选择自己手牌中的1张基本能量，附着于自己的宝可梦身上。",
+        "E0082": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      }
+    },
+    {
+      "gameplayId": "P113.17541",
+      "printId": 18391,
+      "setCode": "CBB5C",
+      "collectorNumber": "04 04/07",
+      "slotText": {
+        "E0075": "选择自己手牌中的1张基本能量，附着于自己的宝可梦身上。",
+        "E0082": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      }
+    },
+    {
+      "gameplayId": "P113.17541",
+      "printId": 18392,
+      "setCode": "CBB5C",
+      "collectorNumber": "04 05/07",
+      "slotText": {
+        "E0075": "选择自己手牌中的1张基本能量，附着于自己的宝可梦身上。",
+        "E0082": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      }
+    },
+    {
+      "gameplayId": "P113.17541",
+      "printId": 18393,
+      "setCode": "CBB5C",
+      "collectorNumber": "04 06/07",
+      "slotText": {
+        "E0075": "选择自己手牌中的1张基本能量，附着于自己的宝可梦身上。",
+        "E0082": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      }
+    },
+    {
+      "gameplayId": "P113.17541",
+      "printId": 18394,
+      "setCode": "CBB5C",
+      "collectorNumber": "04 07/07",
+      "slotText": {
+        "E0075": "选择自己手牌中的1张基本能量，附着于自己的宝可梦身上。",
+        "E0082": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      }
+    },
+    {
+      "gameplayId": "P113.17541",
+      "printId": 20742,
+      "setCode": "MISSION9",
+      "collectorNumber": "310/SV-P",
+      "slotText": {
+        "E0075": "选择自己手牌中的1张基本能量，附着于自己的宝可梦身上。",
+        "E0082": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P113.17541",
+        "definitionId": "P113.17541.v1",
+        "name": "吉利蛋",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 11,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0075",
+            "name": "幸运附着",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "attach_effect_energy",
+                "zone": "hand",
+                "target": "board",
+                "min": 1,
+                "max": 1
+              }
+            ]
+          },
+          {
+            "id": "E0082",
+            "name": "潜力",
+            "cost": [11, 11, 11],
+            "damage": 80,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

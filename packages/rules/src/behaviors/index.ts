@@ -23,6 +23,8 @@ import { unitRouting } from "./energy-unit-routing.js";
 import { knockoutEnergyScripts } from "./knockout-energy.js";
 import { boardReturnScripts } from "./board-return.js";
 import { boardEntryScripts } from "./board-entry-triggers.js";
+import { conditionalDamageScripts } from "./combat-conditional-damage.js";
+import { energyZoneScripts } from "./energy-zone-selection.js";
 import { combatAttackOpsScripts } from "./combat-attack-ops.js";
 import { energyReturnScripts } from "./energy-return.js";
 import { declarationScripts, lockExecutedSlotNextTurn } from "./attack-restriction.js";
@@ -114,6 +116,8 @@ const RULE_SCRIPTS: readonly CardScript[] = [
   onEntryGrass,
   unitRouting,
   ...boardEntryScripts,
+  ...conditionalDamageScripts,
+  ...energyZoneScripts,
   ...combatAttackOpsScripts,
   ...energyReturnScripts,
   ...knockoutEnergyScripts,

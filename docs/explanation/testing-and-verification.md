@@ -373,3 +373,7 @@ flowchart TB
 ## M7.21.1
 
 [合成对局](../../packages/test-utils/test/fusion-pokemon.test.ts)覆盖备战名称前缀、非递归复制、费用属性不足和特性压制。[实卡与冻结库证据](../../packages/rules/test/m721d.test.ts)逐步核对冷恢复、重演、不变量和四视角，验证「交易」弃一抽二且同回合不能再用，以及「暗夜王牌」支付两恶复制 N的莱希拉姆的「纯真火焰」造成 170 伤害。[30 号预组](../archive/milestones/std-meta-m721c.md#m7211-补记)与 28 号赛富豪ex · 盖诺赛克特用种子 42 换边，两局均在第 21 回合因牌库耗尽结束，分别提交 186、159 次，重演均为 `verified`。
+
+## M7.22a
+
+[标准高频卡场景](../../packages/rules/test/m722a-meta.test.ts)逐步检查 I01–I32、JSON 冷恢复、重演和四视角。成对交换手牌或牌库顺序，验证洛托姆的查看仅双方可见，结群和拼命挖的检索仅操作者可见。另测六次选择合并伤害、恶能量离场后的昏厥、支援者两段独立结算和三重冰霜不足三只的目标数。[取证回归](../../packages/rules/test/m722a-evidence.test.ts)核对七列摘要、标准进化线、镜面排除和历史锁。统计与例外见[账本](../archive/milestones/std-meta-m722a.md)。

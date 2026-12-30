@@ -1,0 +1,133 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P036.11399",
+      "printId": 11399,
+      "setCode": "151C",
+      "collectorNumber": "036/151",
+      "slotText": {
+        "E0086": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。",
+        "E0089": "如果因为这个招式的伤害，对手的宝可梦【昏厥】的话，则多拿取1张奖赏卡。"
+      }
+    },
+    {
+      "gameplayId": "P036.11399",
+      "printId": 12297,
+      "setCode": "CSVH1C",
+      "collectorNumber": "017/059",
+      "slotText": {
+        "E0086": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。",
+        "E0089": "如果因为这个招式的伤害，对手的宝可梦【昏厥】的话，则多拿取1张奖赏卡。"
+      }
+    },
+    {
+      "gameplayId": "P036.11399",
+      "printId": 15309,
+      "setCode": "CBB3C",
+      "collectorNumber": "01 01/07",
+      "slotText": {
+        "E0086": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。",
+        "E0089": "如果因为这个招式的伤害，对手的宝可梦【昏厥】的话，则多拿取1张奖赏卡。"
+      }
+    },
+    {
+      "gameplayId": "P036.11399",
+      "printId": 15310,
+      "setCode": "CBB3C",
+      "collectorNumber": "01 02/07",
+      "slotText": {
+        "E0086": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。",
+        "E0089": "如果因为这个招式的伤害，对手的宝可梦【昏厥】的话，则多拿取1张奖赏卡。"
+      }
+    },
+    {
+      "gameplayId": "P036.11399",
+      "printId": 15311,
+      "setCode": "CBB3C",
+      "collectorNumber": "01 03/07",
+      "slotText": {
+        "E0086": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。",
+        "E0089": "如果因为这个招式的伤害，对手的宝可梦【昏厥】的话，则多拿取1张奖赏卡。"
+      }
+    },
+    {
+      "gameplayId": "P036.11399",
+      "printId": 15312,
+      "setCode": "CBB3C",
+      "collectorNumber": "01 04/07",
+      "slotText": {
+        "E0086": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。",
+        "E0089": "如果因为这个招式的伤害，对手的宝可梦【昏厥】的话，则多拿取1张奖赏卡。"
+      }
+    },
+    {
+      "gameplayId": "P036.11399",
+      "printId": 15313,
+      "setCode": "CBB3C",
+      "collectorNumber": "01 05/07",
+      "slotText": {
+        "E0086": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。",
+        "E0089": "如果因为这个招式的伤害，对手的宝可梦【昏厥】的话，则多拿取1张奖赏卡。"
+      }
+    },
+    {
+      "gameplayId": "P036.11399",
+      "printId": 15314,
+      "setCode": "CBB3C",
+      "collectorNumber": "01 06/07",
+      "slotText": {
+        "E0086": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。",
+        "E0089": "如果因为这个招式的伤害，对手的宝可梦【昏厥】的话，则多拿取1张奖赏卡。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P036.11399",
+        "definitionId": "P036.11399.v1",
+        "name": "皮可西",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": {
+          "attribute": 8,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0086",
+            "name": "看我嘛",
+            "cost": [5],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "switch_active",
+                "side": "opponent",
+                "target": "bench",
+                "chooser": "self"
+              }
+            ]
+          },
+          {
+            "id": "E0089",
+            "name": "追加之月",
+            "cost": [5, 5, 5],
+            "damage": 50,
+            "prizeBonus": {
+              "count": 1
+            }
+          }
+        ],
+        "evolvesFrom": "皮皮"
+      }
+    }
+  ]
+}

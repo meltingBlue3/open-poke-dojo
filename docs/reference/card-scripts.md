@@ -333,3 +333,9 @@ last_reviewed: 2026-12-29
 [费用与限制](../../packages/rules/src/behaviors/attack-cost-and-locks.ts)以 `std.anti-plasma` 改写费用、`std.crystal` 减任意属性、`std.dazzling-gaze` 增无色。弃牌区自身限制用 `std.discard-seal`，`std.neutral-center` 复用并单独检查竞技场窗口。`std.mycelium` 同时核对行动者、拥有者、去向和原因。
 
 [进化与借招](../../packages/rules/src/behaviors/evolution-and-borrowing.ts)区分时点与进化线放宽。`std.great-tree` 暂存目标和第一阶段，一次提交并洗牌。`std.deep-memory` 只读进化前层，`std.memory-spiral` 仅授权宿主使用备战招式。[招式与返库](../../packages/rules/src/behaviors/attacks-and-returns.ts)的 `std.angelite` 以己方上回合执行的招式名判断，选中各组共同判定保护后只洗一次。参见[实卡登记](../archive/milestones/std-meta-m721c.md)。
+
+## M7.22a
+
+[条件伤害](../../packages/rules/src/behaviors/combat-conditional-damage.ts)的 `std.scatter-six-hits` 在可恢复步骤里暂存六次目标选择，按实体合并后走招式伤害，槽上关闭弱抗。`std.optional-recoil-boost` 将加伤和自伤绑定于同一次选择。`std.stadium-bench-blast` 在场上存在竞技场时先伤害备战再弃场。`std.low-deck-bench-blast` 在牌库不超过三张时选至多两只不同备战，有两只时必须选足。`std.darkness-power` 在最大 HP 与 D2 查询中都读取当前有效恶能量。
+
+[能量选择](../../packages/rules/src/behaviors/energy-zone-selection.ts)的 `std.dig-fighting-energy` 私下选择零至三张基本斗能量，弃置后洗牌。`std.energy-exchange-gate` 按任一段可执行开放支援者，随后由已有的 `std.return-rival-energy` 和 `std.attach-hand-to-active` 各自检查实际可用的能量。见[印刷与暂缓表](../archive/milestones/std-meta-m722a.md)。

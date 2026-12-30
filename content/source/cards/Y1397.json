@@ -21,6 +21,17 @@
         "F0404": "这只宝可梦，不会受到对手【基础】宝可梦的「宝可梦【ex】」的招式的伤害。"
       },
       "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "Y1397",
+      "printId": 22389,
+      "setCode": "PROMOSVEVENT06",
+      "collectorNumber": "471/SV-P",
+      "slotText": {
+        "E3529": "给对手的1只备战宝可梦，也造成30伤害。[备战宝可梦不计算弱点、抗性。]",
+        "F0404": "这只宝可梦，不会受到对手【基础】宝可梦的「宝可梦【ex】」的招式的伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
     }
   ],
   "revisions": [
@@ -34,19 +45,30 @@
         "attribute": 7,
         "retreat": 2,
         "stage": "stage1",
-        "weakness": { "attribute": 1, "factor": 2 },
+        "weakness": {
+          "attribute": 1,
+          "factor": 2
+        },
         "resistance": null,
         "basic": false,
         "ruleTags": ["ex", "tera"],
         "prizes": 2,
-        "abilities": [{ "id": "F0404", "name": "尾甲", "script": "std.block-basic-ex" }],
+        "abilities": [
+          {
+            "id": "F0404",
+            "name": "尾甲",
+            "script": "std.block-basic-ex"
+          }
+        ],
         "attacks": [
           {
             "id": "E3529",
             "name": "恶劣光束",
             "cost": [5, 11, 11],
             "damage": 160,
-            "targets": { "benchDamage": 30 }
+            "targets": {
+              "benchDamage": 30
+            }
           }
         ],
         "evolvesFrom": "麒麟奇"

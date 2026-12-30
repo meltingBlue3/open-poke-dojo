@@ -87,12 +87,14 @@ test.each(batch)(
   ({ gid, name, mark, parent, base, ids }) => {
     const d = definitions.get(binding.get(gid)!)!;
     expect(d).toMatchObject({ gameplayId: gid, definitionId: gid + ".v1", name });
+    // M7.22a verified this promo against the printed cost. Keep the M7.14 evidence set frozen.
+    const registered = gid === "Y1397" ? [...ids, 22389] : [...ids];
     expect(
       body.prints
         .filter((p) => p.gameplayId === gid)
         .map((p) => p.printId)
         .sort((a, b) => a - b),
-    ).toEqual([...ids].sort((a, b) => a - b));
+    ).toEqual(registered.sort((a, b) => a - b));
     for (const id of ids) {
       const face = index.get(id)!;
       expect([face[1], face[6]]).toEqual([name, mark]);
