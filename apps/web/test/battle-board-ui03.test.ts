@@ -20,14 +20,14 @@ const pool = readPackage(
 ).profiles.standard!;
 
 function sampleEnvelope() {
-  const pad = (cards: number[]) => [
+  const pad = (cards: string[]) => [
     ...cards,
-    ...Array<number>(Math.max(0, 60 - cards.length)).fill(21850),
+    ...Array<string>(Math.max(0, 60 - cards.length)).fill("cn:21850"),
   ];
   const state = opening({
     ...example(),
     content: pool.content,
-    decks: { A: pad([17534, 21850]), B: pad([17534, 21850]) },
+    decks: { A: pad(["cn:17534", "cn:21850"]), B: pad(["cn:17534", "cn:21850"]) },
   });
   return buildBattleViewEnvelope(state, { role: "player", seat: "A" }, "solo_mirror", () => "tok");
 }
@@ -82,7 +82,7 @@ describe("UI-03 Battle Board & PreMatch Redesign", () => {
     const populatedHtml = renderToStaticMarkup(
       createElement(BattlePiles, {
         opponent: false,
-        player: { ...env.view.players.A, lostZone: [17534, 21850] },
+        player: { ...env.view.players.A, lostZone: ["cn:17534", "cn:21850"] },
         name: "A",
         pileW: 72,
         backId: "classic-blue",

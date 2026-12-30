@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001234",
-      "printId": 3429,
+      "printId": "cn:3429",
       "setCode": "CSM2.5C",
       "collectorNumber": "023/061",
       "slotText": {

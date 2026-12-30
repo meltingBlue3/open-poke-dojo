@@ -1,3 +1,5 @@
+import { toCnSourceRow } from "@open-poke-dojo/cards/print-id";
+import { comparePrintId } from "@open-poke-dojo/cards/print-id";
 import { DEFAULT_RULE_SCRIPTS } from "@open-poke-dojo/rules";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -33,21 +35,25 @@ const batch = load("cn-multi-7.3-b"),
   era = "era-lugia-mew",
   lugia = "lugia-vstar-historic",
   mew = "fusion-mew-historic";
-const start = starter(batch.profiles[era]!, 7932, 12655);
+const start = starter(batch.profiles[era]!, "cn:7932", "cn:12655");
 // Independent golden from 10ed8919 (before the profile migration): for each format,
 // sort the legal [print, gameplay, definition] triples by print; keep deck order.
 test("the seven-deck migration preserves every roster and all 173 format memberships", () => {
   const memberships = batch.formats.map((id) => {
     const { content } = batch.profiles[id]!;
     const rows = Object.values(content.prints)
-      .sort((a, b) => a.printId - b.printId)
-      .map((p) => [p.printId, p.gameplayId, content.definitions[p.gameplayId]!.definitionId]);
+      .sort((a, b) => comparePrintId(a.printId, b.printId))
+      .map((p) => [
+        toCnSourceRow(p.printId),
+        p.gameplayId,
+        content.definitions[p.gameplayId]!.definitionId,
+      ]);
     return [id, rows] as const;
   });
   const rosters = batch.presets.map((p) => [
     p.id,
     p.format,
-    p.cards.map((c) => [c.printId, c.count]),
+    p.cards.map((c) => [toCnSourceRow(c.printId), c.count]),
   ]);
   const digest = (v: unknown) => createHash("sha256").update(JSON.stringify(v)).digest("hex");
   expect(memberships.map(([, rows]) => rows.length)).toEqual([78, 48, 47]);
@@ -82,12 +88,12 @@ test("preserves prior formats and five rosters; both exact text imports round-tr
       expect(c.trainerText, c.name).not.toBe(c.name);
     }
   }
-  expect(batch.profiles[era]!.catalog[12655]).toMatchObject({
+  expect(batch.profiles[era]!.catalog["cn:12655"]).toMatchObject({
     setCode: "CSVH1C",
     productAliases: expect.arrayContaining(["CSVE1C"]),
     gameplayId: "Y461",
   });
-  expect(batch.profiles[era]!.catalog[12655]?.formats).toEqual([era]);
+  expect(batch.profiles[era]!.catalog["cn:12655"]?.formats).toEqual([era]);
   const a = expandDeck(batch.presets[5]!.cards),
     b = expandDeck(batch.presets[6]!.cards);
   const m = materialize(
@@ -107,23 +113,28 @@ test("preserves prior formats and five rosters; both exact text imports round-tr
   ).toBeNull();
 });
 test("Cram-o-matic accepts another Item, including an era Tool, never itself; tails pays but does not search", () => {
-  const solo = start([7932, 8297]);
-  expect(can(solo, 8297)).toBe(false);
-  const c = start([7932, 8297, 11943], { tape: [false] });
-  const paid = play(c, 8297);
-  expect(prompt(paid).options).toEqual([hand(paid, "A", 11943)]);
-  const ended = select(resume(paid), 11943);
+  const solo = start(["cn:7932", "cn:8297"]);
+  expect(can(solo, "cn:8297")).toBe(false);
+  const c = start(["cn:7932", "cn:8297", "cn:11943"], { tape: [false] });
+  const paid = play(c, "cn:8297");
+  expect(prompt(paid).options).toEqual([hand(paid, "A", "cn:11943")]);
+  const ended = select(resume(paid), "cn:11943");
   expect(ended.window).toBe("M");
-  expect(prints(ended, ended.players.A.discard)).toEqual([11943, 8297]);
+  expect(prints(ended, ended.players.A.discard)).toEqual(["cn:11943", "cn:8297"]);
 });
 test("Irida privately selects at most one Water Pokémon and one historic Item or Tool", () => {
-  let s = cycle(start([7932, 9413], { tail: [9556, 11943, 4152], tape: [permutation(43)] }));
-  s = play(s, 9413);
+  let s = cycle(
+    start(["cn:7932", "cn:9413"], {
+      tail: ["cn:9556", "cn:11943", "cn:4152"],
+      tape: [permutation(43)],
+    }),
+  );
+  s = play(s, "cn:9413");
   const p = prompt(s);
   expect(p.candidates?.filter((c) => c.bucket).map((c) => [c.print, c.bucket])).toEqual([
-    [9556, "water_pokemon"],
-    [11943, "item"],
-    [4152, "item"],
+    ["cn:9556", "water_pokemon"],
+    ["cn:11943", "item"],
+    ["cn:4152", "item"],
   ]);
   for (const role of [
     { role: "player", seat: "B" },
@@ -131,43 +142,52 @@ test("Irida privately selects at most one Water Pokémon and one historic Item o
     { role: "public_replay" },
   ] as const)
     expect(JSON.stringify(readMatch(s, role, DEFAULT_RULE_SCRIPTS))).not.toContain("water_pokemon");
-  s = select(resume(s), 9556, 11943);
-  expect(prints(s, s.players.A.hand)).toEqual(expect.arrayContaining([9556, 11943]));
+  s = select(resume(s), "cn:9556", "cn:11943");
+  expect(prints(s, s.players.A.hand)).toEqual(expect.arrayContaining(["cn:9556", "cn:11943"]));
   expect(resume(s).window).toBe("M");
 });
 test("Avery's opponent selects which of their benched Pokémon to discard; no prize or Lost City replacement", () => {
-  let s = start([7932, 7470, 10433], { B: [7932, 7969, 8253, 8272, 7921], benchB: [1, 2, 3, 4] });
-  s = act(s, { kind: "stadium", card: hand(s, "A", 10433) });
+  let s = start(["cn:7932", "cn:7470", "cn:10433"], {
+    B: ["cn:7932", "cn:7969", "cn:8253", "cn:8272", "cn:7921"],
+    benchB: [1, 2, 3, 4],
+  });
+  s = act(s, { kind: "stadium", card: hand(s, "A", "cn:10433") });
   s = cycle(s);
-  s = play(s, 7470);
+  s = play(s, "cn:7470");
   const p = prompt(s, "B");
   expect(p).toMatchObject({ seat: "B", filterDesc: "discard_bench", zone: "bench", exact: 1 });
   expect(readMatch(s, { role: "spectator" }, DEFAULT_RULE_SCRIPTS)).toHaveProperty("prompt", null);
   s = answer(resume(s), "B", { kind: "select_cards", cards: [String(p.options[2])] });
-  expect(prints(s, s.players.B.discard)).toContain(8272);
+  expect(prints(s, s.players.B.discard)).toContain("cn:8272");
   expect(s.players.B.lostZone).toHaveLength(0);
   expect(s.pendingPrizes).toHaveLength(0);
 });
 test("Power Tablet stacks and Choice Belt adds only against an opposing Active V; power survives switching attacker within the turn", () => {
-  let s = start([8272, 8002, 8002, 11943, 8016], { B: [7932, 7969], benchB: [1] });
-  s = cycle(attach(s, 8016));
-  s = attach(s, 12655);
-  s = act(s, { kind: "tool", target: 0, card: hand(s, "A", 11943) });
-  s = play(play(s, 8002), 8002);
+  let s = start(["cn:8272", "cn:8002", "cn:8002", "cn:11943", "cn:8016"], {
+    B: ["cn:7932", "cn:7969"],
+    benchB: [1],
+  });
+  s = cycle(attach(s, "cn:8016"));
+  s = attach(s, "cn:12655");
+  s = act(s, { kind: "tool", target: 0, card: hand(s, "A", "cn:11943") });
+  s = play(play(s, "cn:8002"), "cn:8002");
   s = attack(resume(s), "E2109");
   expect(active(s, "B").damageCounters).toBe(16);
 });
 test("an actual knockout in Lost City sends the form to Lost Zone, but its Tool goes to discard", () => {
-  let s = start([8272, 8002, 8002, 8016, 10433], { B: [8253, 7932, 11943], benchB: [1] });
-  s = act(s, { kind: "stadium", card: hand(s, "A", 10433) });
-  s = pass(attach(s, 8016));
-  s = act(s, { kind: "tool", target: 0, card: hand(s, "B", 11943) });
+  let s = start(["cn:8272", "cn:8002", "cn:8002", "cn:8016", "cn:10433"], {
+    B: ["cn:8253", "cn:7932", "cn:11943"],
+    benchB: [1],
+  });
+  s = act(s, { kind: "stadium", card: hand(s, "A", "cn:10433") });
+  s = pass(attach(s, "cn:8016"));
+  s = act(s, { kind: "tool", target: 0, card: hand(s, "B", "cn:11943") });
   s = pass(s);
-  s = attach(s, 12655);
-  s = play(play(s, 8002), 8002);
+  s = attach(s, "cn:12655");
+  s = play(play(s, "cn:8002"), "cn:8002");
   s = attack(s, "E2109");
-  expect(prints(s, s.players.B.lostZone)).toEqual([8253]);
-  expect(prints(s, s.players.B.discard)).toEqual([11943]);
+  expect(prints(s, s.players.B.lostZone)).toEqual(["cn:8253"]);
+  expect(prints(s, s.players.B.discard)).toEqual(["cn:11943"]);
   expect(resume(s).pendingPrizes).toHaveLength(1);
 });
 test("both submitted rosters finish after swapping seats with deterministic replay", async () => {

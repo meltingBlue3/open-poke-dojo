@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000898",
-      "printId": 22528,
+      "printId": "cn:22528",
       "setCode": "CSV10.5C",
       "collectorNumber": "073/086",
       "slotText": { "E0064": "查看对手的手牌。" }
     },
     {
       "gameplayId": "GC-000898",
-      "printId": 22608,
+      "printId": "cn:22608",
       "setCode": "CSV10.5C",
       "collectorNumber": "153/086",
       "slotText": {

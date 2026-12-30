@@ -2,135 +2,135 @@
   "prints": [
     {
       "gameplayId": "GC-001784",
-      "printId": 12651,
+      "printId": "cn:12651",
       "setCode": "CSVH1C",
       "collectorNumber": "GRA",
       "productAliases": ["CSVE1C1", "CSVE1C2", "CSVH2C"]
     },
     {
       "gameplayId": "GC-001784",
-      "printId": 10,
+      "printId": "cn:10",
       "setCode": "CS1DC",
       "collectorNumber": "GRA",
       "productAliases": ["CS3DC", "CSAC"]
     },
     {
       "gameplayId": "GC-001784",
-      "printId": 23330,
+      "printId": "cn:23330",
       "setCode": "PROMOENG",
       "collectorNumber": "GRA"
     },
     {
       "gameplayId": "GC-001784",
-      "printId": 11312,
+      "printId": "cn:11312",
       "setCode": "CBB1C",
       "collectorNumber": "18 01/06"
     },
     {
       "gameplayId": "GC-001784",
-      "printId": 11315,
+      "printId": "cn:11315",
       "setCode": "CBB1C",
       "collectorNumber": "18 04/06"
     },
     {
       "gameplayId": "GC-001784",
-      "printId": 13155,
+      "printId": "cn:13155",
       "setCode": "PROMOSV02",
       "collectorNumber": "GRA"
     },
     {
       "gameplayId": "GC-001784",
-      "printId": 14053,
+      "printId": "cn:14053",
       "setCode": "CSVL1C",
       "collectorNumber": "126/049"
     },
     {
       "gameplayId": "GC-001784",
-      "printId": 15294,
+      "printId": "cn:15294",
       "setCode": "PROMOSVML02",
       "collectorNumber": "GRA"
     },
     {
       "gameplayId": "GC-001784",
-      "printId": 15454,
+      "printId": "cn:15454",
       "setCode": "PROMOSVML03",
       "collectorNumber": "GRA"
     },
     {
       "gameplayId": "GC-001784",
-      "printId": 16125,
+      "printId": "cn:16125",
       "setCode": "CSVL2C",
       "collectorNumber": "132/052"
     },
     {
       "gameplayId": "GC-001784",
-      "printId": 16145,
+      "printId": "cn:16145",
       "setCode": "PROMOSVML04",
       "collectorNumber": "GRA"
     },
     {
       "gameplayId": "GC-001784",
-      "printId": 16862,
+      "printId": "cn:16862",
       "setCode": "CSVSC",
       "collectorNumber": "GRA"
     },
     {
       "gameplayId": "GC-001784",
-      "printId": 18009,
+      "printId": "cn:18009",
       "setCode": "CSVH4pC",
       "collectorNumber": "GRA"
     },
     {
       "gameplayId": "GC-001784",
-      "printId": 18355,
+      "printId": "cn:18355",
       "setCode": "CSVH4C",
       "collectorNumber": "GRA"
     },
     {
       "gameplayId": "GC-001784",
-      "printId": 18356,
+      "printId": "cn:18356",
       "setCode": "CSVH4C",
       "collectorNumber": "GRA"
     },
     {
       "gameplayId": "GC-001784",
-      "printId": 21043,
+      "printId": "cn:21043",
       "setCode": "CSVH5C",
       "collectorNumber": "GAR"
     },
     {
       "gameplayId": "GC-001784",
-      "printId": 21074,
+      "printId": "cn:21074",
       "setCode": "CSVH5C",
       "collectorNumber": "GRA"
     },
     {
       "gameplayId": "GC-001784",
-      "printId": 21848,
+      "printId": "cn:21848",
       "setCode": "30thDC",
       "collectorNumber": "GRA"
     },
     {
       "gameplayId": "GC-001784",
-      "printId": 22140,
+      "printId": "cn:22140",
       "setCode": "CSVH6C",
       "collectorNumber": "GRA"
     },
     {
       "gameplayId": "GC-001784",
-      "printId": 22145,
+      "printId": "cn:22145",
       "setCode": "CSVH6C",
       "collectorNumber": "GRA"
     },
     {
       "gameplayId": "GC-001784",
-      "printId": 22344,
+      "printId": "cn:22344",
       "setCode": "CSVH6pC",
       "collectorNumber": "GRA"
     },
     {
       "gameplayId": "GC-001784",
-      "printId": 23331,
+      "printId": "cn:23331",
       "setCode": "PROMOENG",
       "collectorNumber": "GRA"
     }

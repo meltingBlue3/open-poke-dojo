@@ -20,7 +20,7 @@ function metadata(a: Archive) {
   )
     throw Error("Invalid public facet for print " + a.printId);
   return {
-    printId: a.printId,
+    printId: "cn:" + a.printId,
     name,
     category,
     attribute,
@@ -56,5 +56,5 @@ export function projectBrowseIndex(source: ConfirmedSource) {
     // content provider can admit an identity in a playable format.
     return metadata(a);
   });
-  return { schemaVersion: 1 as const, sourceSnapshotId, prints };
+  return { schemaVersion: 2 as const, sourceSnapshotId, prints };
 }

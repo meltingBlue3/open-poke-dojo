@@ -3,7 +3,7 @@ import type { ProjectedEntityShape } from "../../../utils/battleHud";
 
 export interface RetreatEnergyOption {
   attIdx: number;
-  printId: number;
+  printId: string;
   units: number;
   selected: boolean;
   canToggle: boolean;

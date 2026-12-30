@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000376",
-      "printId": 17060,
+      "printId": "cn:17060",
       "setCode": "MISSION06",
       "collectorNumber": "163/SV-P",
       "slotText": { "E4925": "令对手的战斗宝可梦陷入【中毒】状态。" }

@@ -24,9 +24,9 @@ afterAll(() => {
 
 test("real CLI emits deterministic print-scoped recipes, not authored revisions, membership or copied card text", () => {
   const original = readFileSync(join(dir, "handoffs.sqlite3"));
-  const out = run([...opts, "--ids", "881,209,1,13927"]);
+  const out = run([...opts, "--ids", "cn:881,cn:209,cn:1,cn:13927"]);
   expect(out.status, out.stderr).toBe(0);
-  expect(run([...opts, "--ids", "1,209,881,13927"]).stdout).toBe(out.stdout);
+  expect(run([...opts, "--ids", "cn:1,cn:209,cn:881,cn:13927"]).stdout).toBe(out.stdout);
   expect(JSON.parse(out.stdout)).toMatchObject({
     kind: "card_recipe_review",
     reviewOnly: true,
@@ -100,13 +100,17 @@ test("real CLI emits deterministic print-scoped recipes, not authored revisions,
 test("refuses ambiguous selectors, unpinned input or more than one bounded review before writing output", () => {
   for (const args of [
     [...opts],
-    [...opts, "--ids", "1,01"],
-    [...opts, "--ids", "1,1"],
+    [...opts, "--ids", "cn:1,cn:01"],
+    [...opts, "--ids", "cn:1,cn:1"],
     [...opts, "--ids", "伊布"],
-    [...opts, "--ids", "209,999999"],
-    [...opts, "--ids", "1", "--all"],
-    [...opts, "--ids", Array.from({ length: maxRecipePrints + 1 }, (_, i) => i + 1).join(",")],
-    [...opts.slice(0, -1), "0".repeat(64), "--ids", "1"],
+    [...opts, "--ids", "cn:209,cn:999999"],
+    [...opts, "--ids", "cn:1", "--all"],
+    [
+      ...opts,
+      "--ids",
+      Array.from({ length: maxRecipePrints + 1 }, (_, i) => "cn:" + (i + 1)).join(","),
+    ],
+    [...opts.slice(0, -1), "0".repeat(64), "--ids", "cn:1"],
   ]) {
     const r = run(args);
     expect(r.status).toBe(1);
@@ -131,7 +135,7 @@ test("a confirmed but unsupported +20 weakness or unexpected basic energy text h
       "--manifest-sha256",
       pin.manifestSha256,
       "--ids",
-      "1,209",
+      "cn:1,cn:209",
     ]);
     expect(r.status, r.stderr).toBe(0);
     const rows = JSON.parse(r.stdout).prints;
@@ -176,7 +180,7 @@ test("a confirmed print missing an entire slot is refused even when its remainin
     });
     const changed = readConfirmedSource(other, pin.batchId, pin.manifestSha256);
     expect(changed.readPrint(1686).lineage.slots.map((s) => s.memberId)).toEqual(["D0033"]);
-    const [print] = recipeReport(changed, [1686]).prints;
+    const [print] = recipeReport(changed, ["cn:1686"]).prints;
     expect(print).toMatchObject({
       status: "needs_review",
       diagnostics: expect.arrayContaining([
@@ -279,8 +283,9 @@ test("never emits a partial candidate for mixed, incomplete or ambiguous source 
     ],
   ];
   for (const [id, edit, code] of cases) {
-    const report = recipeReport({ ...source, readPrint: (n) => edit(source.readPrint(n)) }, [id])
-      .prints[0]!;
+    const report = recipeReport({ ...source, readPrint: (n) => edit(source.readPrint(n)) }, [
+      "cn:" + id,
+    ]).prints[0]!;
     expect(report.status, code).toBe("needs_review");
     expect(report.diagnostics, code).toEqual(
       expect.arrayContaining([expect.objectContaining({ code })]),

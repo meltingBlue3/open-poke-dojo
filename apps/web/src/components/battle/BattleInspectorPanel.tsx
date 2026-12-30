@@ -28,7 +28,7 @@ export interface BattleInspectorPanelProps {
   legalActions: readonly Action[];
   isMyTurn: boolean;
   selected: SelectedSubject;
-  hoverPrint: number | null;
+  hoverPrint: string | null;
   validFieldTargets: Map<number, Action[]>;
   candyEvolveForSelected: boolean;
   multiCardTrainerActions: readonly Extract<Action, { kind: "trainer" }>[];

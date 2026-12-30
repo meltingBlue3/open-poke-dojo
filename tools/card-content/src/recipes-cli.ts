@@ -1,3 +1,4 @@
+import { isCardPrintId } from "@open-poke-dojo/cards/print-id";
 import { readFileSync } from "node:fs";
 import { planDrafts, writeDrafts } from "./recipe-drafts.js";
 import { parseArgs } from "node:util";
@@ -5,7 +6,7 @@ import { readConfirmedSource } from "@open-poke-dojo/card-import";
 import { maxRecipePrints, recipeReport } from "./recipes.js";
 
 const usage =
-  "card-recipes --store STORE --confirmed-batch ID --manifest-sha256 DIGEST --ids 1,209 [--map FILE --draft-dir NEW_EXTERNAL_DIRECTORY]";
+  "card-recipes --store STORE --confirmed-batch ID --manifest-sha256 DIGEST --ids cn:1,cn:209 [--map FILE --draft-dir NEW_EXTERNAL_DIRECTORY]";
 try {
   const args = process.argv.slice(2);
   if (args.length === 1 && args[0] === "--help") console.log(usage);
@@ -36,10 +37,10 @@ try {
     )
       throw Error(usage);
     const inputs = ids.split(",");
-    if (inputs.length > maxRecipePrints || !inputs.every((s) => /^[1-9]\d*$/u.test(s)))
-      throw Error("Expected 1–128 positive decimal print IDs");
+    if (inputs.length > maxRecipePrints || !inputs.every(isCardPrintId))
+      throw Error("Expected 1–128 canonical print IDs");
     const source = readConfirmedSource(store, batch, digest);
-    const selected = inputs.map(Number);
+    const selected = inputs;
     console.log(
       JSON.stringify(
         writing

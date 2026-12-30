@@ -124,7 +124,10 @@ const defs: CardDefinition[] = [
     ],
   },
 ];
-const deck = (opening: number[]) => [...opening, ...Array<number>(60 - opening.length).fill(6)];
+const deck = (opening: string[]) => [
+  ...opening,
+  ...Array<string>(60 - opening.length).fill("cn:6"),
+];
 const permutation = Array.from({ length: 60 }, (_, i) => i);
 function open(tape: boolean[] = [], reroll = false, protectedHost = false) {
   const cfg: MatchConfig = {
@@ -141,10 +144,16 @@ function open(tape: boolean[] = [], reroll = false, protectedHost = false) {
       version: "test",
       definitions: Object.fromEntries(defs.map((d) => [d.gameplayId, d])),
       prints: Object.fromEntries(
-        defs.map((d, i) => [i + 1, { printId: i + 1, gameplayId: d.gameplayId }]),
+        defs.map((d, i) => [
+          "cn:" + (i + 1),
+          { printId: "cn:" + (i + 1), gameplayId: d.gameplayId },
+        ]),
       ),
     },
-    decks: { A: deck([1, reroll ? 7 : 3, 6, 8]), B: deck([protectedHost ? 9 : 2, 3, 4, 5, 10, 4]) },
+    decks: {
+      A: deck(["cn:1", reroll ? "cn:7" : "cn:3", "cn:6", "cn:8"]),
+      B: deck([protectedHost ? "cn:9" : "cn:2", "cn:3", "cn:4", "cn:5", "cn:10", "cn:4"]),
+    },
     random: { version: "scripted-tape-v1", tape: [true, permutation, permutation, ...tape] },
   };
   let s = createMatch(cfg, DEFAULT_RULE_SCRIPTS).state;
@@ -276,7 +285,7 @@ test("G01 a Trainer switch follows the Active's same-turn bench arrival", () => 
   let s = open();
   s = act(s, { kind: "attach", card: handRefs(s, "A")[0]!, target: 1 });
   s = act(act(s, { kind: "pass" }), { kind: "pass" });
-  const card = s.players.A.hand.findIndex((id) => s.instances[id]!.printId === 8);
+  const card = s.players.A.hand.findIndex((id) => s.instances[id]!.printId === "cn:8");
   s = act(s, { kind: "trainer", cards: [handRefs(s, "A")[card]!] });
   s = pickTarget(recover(s), "A");
   expect(queryEffectiveAttackCost(s, s.players.A.active!, alternate)).toEqual([1]);
@@ -290,7 +299,7 @@ test("G01 a Trainer switch follows the Active's same-turn bench arrival", () => 
 test("G17 the damaged player orders independent generic A6 responses, each keeps its source", () => {
   let s = act(open(), { kind: "pass" });
   s = act(s, { kind: "tool", card: handRefs(s, "B")[0]!, target: 0 });
-  const index = s.players.B.hand.findIndex((id) => s.instances[id]!.printId === 10);
+  const index = s.players.B.hand.findIndex((id) => s.instances[id]!.printId === "cn:10");
   s = act(s, { kind: "tool", card: handRefs(s, "B")[index]!, target: 0 });
   s = act(s, { kind: "pass" });
   const ordered = act(s, { kind: "attack", attack: "normal" });
@@ -300,7 +309,7 @@ test("G17 the damaged player orders independent generic A6 responses, each keeps
   expect(witness).toEqual(ordered.progress.damageResponses);
   const fake = structuredClone(ordered);
   fake.progress.damageResponses![0]!.card = fake.players.B.hand.find(
-    (id) => fake.instances[id]!.printId === 4,
+    (id) => fake.instances[id]!.printId === "cn:4",
   )!;
   expect(checkInvariants(fake, DEFAULT_RULE_SCRIPTS)).toContainEqual({
     code: "I06",

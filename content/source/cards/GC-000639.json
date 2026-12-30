@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000639",
-      "printId": 11849,
+      "printId": "cn:11849",
       "setCode": "CSV1C",
       "collectorNumber": "022/127",
       "slotText": { "E0181": "选择这只宝可梦身上附着的1个能量，放于弃牌区。" }
     },
     {
       "gameplayId": "GC-000639",
-      "printId": 15337,
+      "printId": "cn:15337",
       "setCode": "CBB3C",
       "collectorNumber": "05 01/07",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000639",
-      "printId": 15338,
+      "printId": "cn:15338",
       "setCode": "CBB3C",
       "collectorNumber": "05 02/07",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-000639",
-      "printId": 15339,
+      "printId": "cn:15339",
       "setCode": "CBB3C",
       "collectorNumber": "05 03/07",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-000639",
-      "printId": 15340,
+      "printId": "cn:15340",
       "setCode": "CBB3C",
       "collectorNumber": "05 04/07",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-000639",
-      "printId": 15341,
+      "printId": "cn:15341",
       "setCode": "CBB3C",
       "collectorNumber": "05 05/07",
       "slotText": {
@@ -54,7 +54,7 @@
     },
     {
       "gameplayId": "GC-000639",
-      "printId": 15342,
+      "printId": "cn:15342",
       "setCode": "CBB3C",
       "collectorNumber": "05 06/07",
       "slotText": {

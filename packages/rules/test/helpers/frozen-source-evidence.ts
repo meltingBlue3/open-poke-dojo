@@ -11,9 +11,9 @@ export const frozenSource =
   process.env.OPD_BATCH_SQLITE || (existsSync(snapshot) ? snapshot : undefined);
 
 interface Evidence {
-  unique: readonly number[];
+  unique: readonly string[];
   sha: string;
-  mirrors?: readonly number[];
+  mirrors?: readonly string[];
   allSha?: string;
 }
 
@@ -27,10 +27,16 @@ export function assertFrozenSourceEvidence(spec: readonly Evidence[], path = fro
     const query = db.prepare(
       "SELECT id,name,yoren_code,card_type,commodity_code,list_json,detail_json FROM cards WHERE id=?",
     );
-    function digest(ids: readonly number[]) {
+    function digest(ids: readonly string[]) {
       if (!ids.length || new Set(ids).size !== ids.length)
         throw Error("Empty or duplicate evidence IDs");
-      const rows = [...ids]
+      const rows = ids
+        .map((uid) => {
+          const id = Number(uid.slice(3));
+          if (!Number.isSafeInteger(id) || id < 1 || uid !== "cn:" + id)
+            throw Error("Invalid frozen source UID: " + uid);
+          return id;
+        })
         .sort((a, b) => a - b)
         .map((id) => {
           const row = query.get(id);

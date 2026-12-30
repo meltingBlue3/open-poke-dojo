@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001446",
-      "printId": 13290,
+      "printId": "cn:13290",
       "setCode": "CSV3C",
       "collectorNumber": "127/130",
       "text": "从自己牌库上方抽取3张卡牌。将对手的战斗宝可梦与备战宝可梦互换。[放于战斗场的宝可梦由对手选择。]|在自己的回合只可以使用1张支援者卡。"
     },
     {
       "gameplayId": "GC-001446",
-      "printId": 13316,
+      "printId": "cn:13316",
       "setCode": "CSV3C",
       "collectorNumber": "153/130",
       "text": "从自己牌库上方抽取3张卡牌。将对手的战斗宝可梦与备战宝可梦互换。[放于战斗场的宝可梦由对手选择。]|在自己的回合只可以使用1张支援者卡。"

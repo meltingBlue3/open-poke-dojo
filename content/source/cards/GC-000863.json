@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000863",
-      "printId": 18566,
+      "printId": "cn:18566",
       "setCode": "PROMO21",
       "collectorNumber": "244/SV-P",
       "slotText": { "E1219": "给对手所有的宝可梦身上，各放置2个伤害指示物。" }
     },
     {
       "gameplayId": "GC-000863",
-      "printId": 18652,
+      "printId": "cn:18652",
       "setCode": "CSV9C",
       "collectorNumber": "082/208",
       "slotText": {

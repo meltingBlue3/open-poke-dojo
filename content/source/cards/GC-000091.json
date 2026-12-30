@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000091",
-      "printId": 17499,
+      "printId": "cn:17499",
       "setCode": "CSV8C",
       "collectorNumber": "122/207",
       "slotText": { "E1905": "选择自己牌库中的1张支援者，在给对手看过之后，加入手牌。并重洗牌库。" }

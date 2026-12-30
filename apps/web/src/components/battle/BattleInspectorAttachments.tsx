@@ -3,20 +3,20 @@ import type { BattleCatalog, ProjectedEntityShape } from "../../utils/battleHud"
 
 interface ToolEntry {
   idx: number;
-  printId: number;
+  printId: string;
   card: CardPresentation;
 }
 
 interface EnergyEntry {
   idx: number;
-  printId: number;
+  printId: string;
   card: CardPresentation;
   units: number;
 }
 
 interface FormEntry {
   key: string;
-  printId: number;
+  printId: string;
   card: CardPresentation;
   isTop: boolean;
 }

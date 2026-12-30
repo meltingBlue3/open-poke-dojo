@@ -58,7 +58,7 @@ function freeze(value: unknown) {
   }
 }
 
-export function reachableContent(source: MatchContentBundle, ids: readonly number[]) {
+export function reachableContent(source: MatchContentBundle, ids: readonly string[]) {
   const prints = Object.fromEntries([...new Set(ids)].map((id) => [id, source.prints[id]!]));
   const keys = [...new Set(Object.values(prints).map((p) => p.gameplayId))].sort();
   const definitions = Object.fromEntries(keys.map((id) => [id, source.definitions[id]!]));

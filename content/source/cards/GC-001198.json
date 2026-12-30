@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001198",
-      "printId": 17548,
+      "printId": "cn:17548",
       "setCode": "CSV8C",
       "collectorNumber": "171/207",
       "slotText": { "E0100": "选择自己牌库中的1张基本能量，附着于这只宝可梦身上。并重洗牌库。" }
     },
     {
       "gameplayId": "GC-001198",
-      "printId": 21404,
+      "printId": "cn:21404",
       "setCode": "CBB6C",
       "collectorNumber": "16 01/07",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-001198",
-      "printId": 21405,
+      "printId": "cn:21405",
       "setCode": "CBB6C",
       "collectorNumber": "16 02/07",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-001198",
-      "printId": 21406,
+      "printId": "cn:21406",
       "setCode": "CBB6C",
       "collectorNumber": "16 03/07",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-001198",
-      "printId": 21407,
+      "printId": "cn:21407",
       "setCode": "CBB6C",
       "collectorNumber": "16 04/07",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-001198",
-      "printId": 21408,
+      "printId": "cn:21408",
       "setCode": "CBB6C",
       "collectorNumber": "16 05/07",
       "slotText": {
@@ -54,7 +54,7 @@
     },
     {
       "gameplayId": "GC-001198",
-      "printId": 21409,
+      "printId": "cn:21409",
       "setCode": "CBB6C",
       "collectorNumber": "16 06/07",
       "slotText": {
@@ -63,7 +63,7 @@
     },
     {
       "gameplayId": "GC-001198",
-      "printId": 21410,
+      "printId": "cn:21410",
       "setCode": "CBB6C",
       "collectorNumber": "16 07/07",
       "slotText": {

@@ -65,7 +65,7 @@ export function startRecipeCheck(source: ConfirmedSource, print: Evidence) {
     memberId,
   }));
   const evidence = {
-    printId,
+    printId: "cn:" + printId,
     slots,
     corrections: corrections.accepted,
     cleaningRulesVersion: l.cleaningRulesVersion,

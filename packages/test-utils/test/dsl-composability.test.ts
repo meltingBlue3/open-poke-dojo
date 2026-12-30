@@ -246,7 +246,7 @@ test.each(
       const c = fixture(node, scenario);
       expect(createMatch(c, DEFAULT_RULE_SCRIPTS).status).toBe("candidate");
       const s = start(c, scenario);
-      const action = trainerAction(s, 7);
+      const action = trainerAction(s, "cn:7");
       if (
         !legalActions(s, "A", DEFAULT_RULE_SCRIPTS).some(
           (a) => JSON.stringify(a) === JSON.stringify(action),
@@ -266,7 +266,7 @@ test.each(
         scenario.name === "heterogeneous"
       ) {
         const p = currentPrompt(result.state);
-        const mixed = [3, 4].map(
+        const mixed = ["cn:3", "cn:4"].map(
           (print) => p.candidates!.find((c) => c.print === print)!.searchRef,
         );
         expect(mixed.every((ref) => p.options.includes(ref))).toBe(true);
@@ -279,7 +279,7 @@ test.each(
         scenario.name === "duplicate restricted energy"
       ) {
         const p = currentPrompt(result.state);
-        const pair = p.candidates!.filter((c) => c.print === 3).map((c) => c.searchRef);
+        const pair = p.candidates!.filter((c) => c.print === "cn:3").map((c) => c.searchRef);
         expect(pair).toHaveLength(2);
         expect(pair.every((ref) => p.options.includes(ref))).toBe(true);
         expect(fitsCardSelection(p, pair)).toBe(false);
@@ -343,9 +343,9 @@ test.each([
 test("insufficient declaration cost: one available card cannot pay two", () => {
   const scenario: Scenario = {
     name: "insufficient cost",
-    hand: [1, 2, 6, 6, 6, 11, 7],
+    hand: ["cn:1", "cn:2", "cn:6", "cn:6", "cn:6", "cn:11", "cn:7"],
     bench: [1, 2, 3, 4, 5],
-    tail: [3],
+    tail: ["cn:3"],
     cost: 2,
   };
   const node: EffectNode = {
@@ -358,7 +358,7 @@ test("insufficient declaration cost: one available card cannot pay two", () => {
   expect(effectNode.safeParse(node).success).toBe(true);
   const state = start(fixture(node, scenario), scenario);
   expect(state.players.A.hand).toHaveLength(2);
-  const action = trainerAction(state, 7);
+  const action = trainerAction(state, "cn:7");
   expect(legalActions(state, "A", DEFAULT_RULE_SCRIPTS)).not.toContainEqual(action);
   checkState(state);
   expect(advanceMatch(state, command(state, "A", action), DEFAULT_RULE_SCRIPTS).status).toBe(
@@ -370,9 +370,9 @@ test("insufficient declaration cost: one available card cannot pay two", () => {
 test("Astra mixed special energy via manual Ability: P1-P4", () => {
   const scenario: Scenario = {
     name: "ability heterogeneous",
-    hand: [1, 2, 7, 3, 4, 5, 10],
+    hand: ["cn:1", "cn:2", "cn:7", "cn:3", "cn:4", "cn:5", "cn:10"],
     bench: [1],
-    tail: [3, 4, 5],
+    tail: ["cn:3", "cn:4", "cn:5"],
     ability: true,
   };
   const node: EffectNode = { kind: "attach_deck_energy", max: 2, anyEnergy: true, sameHost: true };
@@ -387,7 +387,9 @@ test("Astra mixed special energy via manual Ability: P1-P4", () => {
   if (result.status !== "candidate") throw Error("Ability declaration failed");
   expect(advanceMatch(restored, input, DEFAULT_RULE_SCRIPTS)).toEqual(result);
   const prompt = currentPrompt(result.state);
-  const mixed = [3, 4].map((print) => prompt.candidates!.find((c) => c.print === print)!.searchRef);
+  const mixed = ["cn:3", "cn:4"].map(
+    (print) => prompt.candidates!.find((c) => c.print === print)!.searchRef,
+  );
   expect(mixed.every((ref) => prompt.options.includes(ref))).toBe(true);
   expect(fitsCardSelection(prompt, mixed)).toBe(false);
   expect(fitsCardSelection(prompt, mixed, true)).toBe(false);

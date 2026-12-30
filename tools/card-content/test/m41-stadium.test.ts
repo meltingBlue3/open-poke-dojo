@@ -16,15 +16,15 @@ import {
   historical,
 } from "./m41-fixture.js";
 
-const replacement = 12935;
-const basics = [17471, 17537, 19959, 16223, 10415];
+const replacement = "cn:12935";
+const basics = ["cn:17471", "cn:17537", "cn:19959", "cn:16223", "cn:10415"];
 const slots = [1, 2, 3, 4, 5];
-const extras = [17471, 17537, 16223];
-function expanding(stadiumPrint: number) {
+const extras = ["cn:17471", "cn:17537", "cn:16223"];
+function expanding(stadiumPrint: string) {
   return {
     opening: [dreepy, ...basics, stadiumPrint],
     bench: slots,
-    draws: [candy, tera, ...extras, 19959],
+    draws: [candy, tera, ...extras, "cn:19959"],
   };
 }
 function prepareA(
@@ -46,9 +46,9 @@ function prepareA(
   return s;
 }
 const ordinary = {
-  opening: [10415, dreepy, ...basics.slice(0, 4), replacement],
+  opening: ["cn:10415", dreepy, ...basics.slice(0, 4), replacement],
   bench: slots,
-  draws: [17471],
+  draws: ["cn:17471"],
 };
 
 test("M4.1 only the board with Tera can bench Pokémon 6 through 8; the ninth is illegal", () => {
@@ -59,7 +59,9 @@ test("M4.1 only the board with Tera can bench Pokémon 6 through 8; the ninth is
   });
   s = pass(pass(s));
   expect(s.players.A.bench).toHaveLength(8);
-  expect(actions(s).some((a) => a.kind === "play" && a.card === hand(s, "A", 19959))).toBe(false);
+  expect(actions(s).some((a) => a.kind === "play" && a.card === hand(s, "A", "cn:19959"))).toBe(
+    false,
+  );
   verify(s);
 });
 
@@ -74,8 +76,8 @@ test("M4.1 replacing the Stadium shrinks the expanded board to five via the norm
 
 test("M4.1 losing the only Tera through knockout triggers overflow during the checkpoint", () => {
   // Zacian V has a 230-damage attack. Force two strikes with its printed cooldown.
-  const steel = 12658;
-  const rival = { opening: [4491, steel, steel, steel], draws: [steel, steel] };
+  const steel = "cn:12658";
+  const rival = { opening: ["cn:4491", steel, steel, steel], draws: [steel, steel] };
   let s = prepareA(rival, (state, i) => {
     if (i <= 3) return attach(state, steel);
     return state;
@@ -114,7 +116,7 @@ test("M4.1 two expanded boards discard in outgoing expansive Stadium owner order
 });
 
 test("M4.1 explicit Stadium removal through an attack shrinks the Tera board to five", () => {
-  let s = prepareA({ opening: [10687, psychic, psychic, psychic, psychic] }, (state, i) =>
+  let s = prepareA({ opening: ["cn:10687", psychic, psychic, psychic, psychic] }, (state, i) =>
     i <= 4 ? attach(state, psychic) : state,
   );
   s = attack(pass(s), "E1126");
@@ -128,9 +130,11 @@ test("M4.1 explicit Stadium removal through an attack shrinks the Tera board to 
 });
 
 test("M4.3 a neutral Stadium replaced by a shrinking Stadium still starts with the incoming owner", () => {
-  const seat = (print: number) => ({ opening: [dreepy, ...basics, print], bench: slots });
-  let s = start(seat(replacement), seat(11005), { extraFixtures: (c) => historical(c, 11005) });
-  s = stadium(pass(stadium(s, replacement)), 11005);
+  const seat = (print: string) => ({ opening: [dreepy, ...basics, print], bench: slots });
+  let s = start(seat(replacement), seat("cn:11005"), {
+    extraFixtures: (c) => historical(c, "cn:11005"),
+  });
+  s = stadium(pass(stadium(s, replacement)), "cn:11005");
   expect(s.pendingOverflows.map((t) => t.seat)).toEqual(["B", "A"]);
   s = answer(s, "B", { kind: "overflow", indices: [1] });
   s = answer(s, "A", { kind: "overflow", indices: [2] });

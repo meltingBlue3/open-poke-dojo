@@ -28,15 +28,15 @@ import {
 import { act, hand, input, permutation } from "./match.js";
 import { profile, start } from "./m51a-fixture.js";
 
-const recycler = 13116;
-const palPad = 13119;
-const tablet = 13121;
-const elesa = 13124;
-const fusion = 13129;
-const meloetta = 13093;
-const oricorio = 13084;
-const espurr = 13094;
-const psychic = 12655;
+const recycler = "cn:13116";
+const palPad = "cn:13119";
+const tablet = "cn:13121";
+const elesa = "cn:13124";
+const fusion = "cn:13129";
+const meloetta = "cn:13093";
+const oricorio = "cn:13084";
+const espurr = "cn:13094";
+const psychic = "cn:12655";
 
 function rejectTarget(s: MatchState, slot: number) {
   const p = prompt(s);
@@ -54,7 +54,7 @@ function rejectTarget(s: MatchState, slot: number) {
   ).toBe("rejected");
 }
 
-function candidate(s: MatchState, print: number) {
+function candidate(s: MatchState, print: string) {
   const c = prompt(s).candidates!.find((entry) => entry.print === print);
   if (!c) throw Error("missing public discard or private deck print " + print);
   return c.searchRef;
@@ -66,7 +66,7 @@ test.each([
   [tablet, "GC-001858.v1"],
   [elesa, "GC-001860.v1"],
   [fusion, "GC-001864.v1"],
-] as const)("CSVE1C2 print %i reuses exactly %s", (print, id) => {
+] as const)("CSVE1C2 print %s reuses exactly %s", (print, id) => {
   expect(lookup(profile.content, print).definitionId).toBe(id);
 });
 
@@ -135,7 +135,7 @@ test("Fusion Energy is one flexible unit and is attachable only to a Fusion Stri
   expect(matchEnergy([5, 11], units)).toBeNull();
 });
 
-function elesaSearch(third: number) {
+function elesaSearch(third: string) {
   const s = start(
     [
       meloetta,
@@ -143,7 +143,7 @@ function elesaSearch(third: number) {
       espurr,
       elesa,
       fusion,
-      ...Array<number>(10).fill(psychic),
+      ...Array<string>(10).fill(psychic),
       fusion,
       fusion,
       third,

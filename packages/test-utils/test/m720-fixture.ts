@@ -105,7 +105,7 @@ export function setup(hp = 100): MatchConfig {
     },
     energy("basic"),
   ].map((d) => definition.parse(d));
-  const deck = (head: number[]) => [...head, ...Array<number>(60 - head.length).fill(7)];
+  const deck = (head: string[]) => [...head, ...Array<string>(60 - head.length).fill("cn:7")];
   const format = "era-probe";
   return {
     matchId: "m720-synthetic",
@@ -115,12 +115,12 @@ export function setup(hp = 100): MatchConfig {
       definitions: Object.fromEntries(defs.map((d) => [d.gameplayId, d])),
       prints: Object.fromEntries(
         defs.map((d, i) => [
-          i + 1,
-          { printId: i + 1, gameplayId: d.gameplayId, formats: [format] },
+          "cn:" + (i + 1),
+          { printId: "cn:" + (i + 1), gameplayId: d.gameplayId, formats: [format] },
         ]),
       ),
     },
-    decks: { A: deck([1, 2]), B: deck([3, 4, 4, 4, 5, 6]) },
+    decks: { A: deck(["cn:1", "cn:2"]), B: deck(["cn:3", "cn:4", "cn:4", "cn:4", "cn:5", "cn:6"]) },
     random: {
       version: "scripted-tape-v1",
       tape: [true, permutation(), permutation(), permutation().slice(0, 48).reverse()],

@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001190",
-      "printId": 20760,
+      "printId": "cn:20760",
       "setCode": "PROMOSVEVENT04",
       "collectorNumber": "328/SV-P",
       "slotText": { "E1610": "抛掷硬币直到出现反面，造成正面次数×40伤害。" }

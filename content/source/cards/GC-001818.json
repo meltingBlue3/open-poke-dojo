@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001818",
-      "printId": 5208,
+      "printId": "cn:5208",
       "setCode": "CS1.5C",
       "collectorNumber": "025/055",
       "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",
@@ -12,7 +12,7 @@
     },
     {
       "gameplayId": "GC-001818",
-      "printId": 5260,
+      "printId": "cn:5260",
       "setCode": "CS1.5C",
       "collectorNumber": "077/055",
       "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",
@@ -22,7 +22,7 @@
     },
     {
       "gameplayId": "GC-001818",
-      "printId": 5267,
+      "printId": "cn:5267",
       "setCode": "CS1.5C",
       "collectorNumber": "084/055",
       "text": "当宝可梦V【昏厥】时，对手将拿取2张奖赏卡。",

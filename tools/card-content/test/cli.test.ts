@@ -22,15 +22,15 @@ test("one deterministic Git artifact, check digest and refuse accidental replace
     const frozenSample = readPackage(readFileSync(sample), sha256);
     expect(built.profiles.standard!.content).toEqual({
       ...frozenSample.profiles.standard!.content,
-      version: "sample-v3",
+      version: "sample-v4",
     });
     expect(built.presets).toEqual(frozenSample.presets);
     const pkg = JSON.parse(bytes);
-    expect(pkg.schemaVersion).toBe(3);
-    expect(JSON.parse(first.stdout)).toEqual({ version: "sample-v3", sha256: pkg.sha256 });
+    expect(pkg.schemaVersion).toBe(4);
+    expect(JSON.parse(first.stdout)).toEqual({ version: "sample-v4", sha256: pkg.sha256 });
     expect(await runContentCli(cwd, ...args)).toEqual(first);
     expect(await runContentCli(cwd, "check", "--input", "pkg.json")).toEqual(first);
-    writeFileSync(join(cwd, "pkg.json"), bytes.replace("sample-v3", "sample-2"));
+    writeFileSync(join(cwd, "pkg.json"), bytes.replace("sample-v4", "sample-2"));
     const check = await runContentCli(cwd, "check", "--input", "pkg.json");
     expect(check.status).toBe(1);
     expect(check.stderr).toContain("PACKAGE_DIGEST_MISMATCH");
@@ -80,7 +80,7 @@ test("builds one file per gameplay card without a second card index", async () =
     const frozenSample = readPackage(readFileSync(sample), sha256);
     expect(built.profiles.standard!.content).toEqual({
       ...frozenSample.profiles.standard!.content,
-      version: "sample-v3",
+      version: "sample-v4",
     });
     expect(built.presets).toEqual(frozenSample.presets);
     write("release.json", { version, prints });
@@ -130,7 +130,7 @@ test("refuses a selected pending combination and still plays an unrelated pair",
     profile.id = "expanded";
     for (const preset of source.presets) preset.format = profile.id;
     const extra = { gameplayId: "extra", definitionId: "D9999" };
-    source.prints.push({ printId: 90070, gameplayId: extra.gameplayId });
+    source.prints.push({ printId: "cn:90070", gameplayId: extra.gameplayId });
     source.revisions.push({
       definition: { ...source.revisions[1].definition, ...extra, name: "验证用基础宝可梦", hp: 80 },
     });
@@ -139,8 +139,8 @@ test("refuses a selected pending combination and still plays an unrelated pair",
       ...source.presets[0],
       id: "other",
       cards: [
-        { printId: 90070, count: 1 },
-        { printId: 1, count: 59 },
+        { printId: "cn:90070", count: 1 },
+        { printId: "cn:1", count: 59 },
       ],
     });
     // Neither deck contains both definitions on its own.
@@ -184,7 +184,7 @@ test("multi-format package plays matching era pairs, rejects cross-era pairs and
       legalMarks: ["E", "F", "G"],
     };
     source.formats.push(era);
-    source.prints.push({ printId: 90071, gameplayId: "eevee" });
+    source.prints.push({ printId: "cn:90071", gameplayId: "eevee" });
     source.presets = [
       {
         id: "std-deck",
@@ -192,8 +192,8 @@ test("multi-format package plays matching era pairs, rejects cross-era pairs and
         accentHex: "#529e53",
         format: "standard",
         cards: [
-          { printId: 209, count: 1 },
-          { printId: 1, count: 59 },
+          { printId: "cn:209", count: 1 },
+          { printId: "cn:1", count: 59 },
         ],
       },
       {
@@ -202,8 +202,8 @@ test("multi-format package plays matching era pairs, rejects cross-era pairs and
         accentHex: "#7952a5",
         format: "era-csv3c",
         cards: [
-          { printId: 90071, count: 1 },
-          { printId: 1, count: 59 },
+          { printId: "cn:90071", count: 1 },
+          { printId: "cn:1", count: 59 },
         ],
       },
       {
@@ -212,9 +212,9 @@ test("multi-format package plays matching era pairs, rejects cross-era pairs and
         accentHex: "#236b74",
         format: "era-csv3c",
         cards: [
-          { printId: 90071, count: 1 },
-          { printId: 881, count: 2 },
-          { printId: 1, count: 57 },
+          { printId: "cn:90071", count: 1 },
+          { printId: "cn:881", count: 2 },
+          { printId: "cn:1", count: 57 },
         ],
       },
     ];

@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001619",
-      "printId": 18755,
+      "printId": "cn:18755",
       "setCode": "CSV9C",
       "collectorNumber": "185/208",
       "slotText": { "T0352": "这只宝可梦，不会受到对手宝可梦所使用招式的效果影响。" },
@@ -10,7 +10,7 @@
     },
     {
       "gameplayId": "GC-001619",
-      "printId": 22535,
+      "printId": "cn:22535",
       "setCode": "CSV10.5C",
       "collectorNumber": "080/086",
       "slotText": {

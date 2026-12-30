@@ -1,3 +1,4 @@
+import { comparePrintId } from "../packages/cards/dist/print-id.js";
 // Node 24+. Run after pnpm build. Each tier gets a fresh process; parent-only
 // preparation of samples never contributes to worker RSS or first-query time.
 import assert from "node:assert/strict";
@@ -60,7 +61,7 @@ function worker(pkgPath, indexPath) {
   const seen = new Set(),
     idsFromInput = new Set(input.prints.map((r) => r.printId));
   for (const profile of Object.values(provider.profiles))
-    for (const id of Object.keys(profile.content.prints)) idsFromInput.add(Number(id));
+    for (const id of Object.keys(profile.content.prints)) idsFromInput.add(id);
   let last = first,
     lastCursor = null,
     pages = 0,
@@ -158,7 +159,7 @@ function worker(pkgPath, indexPath) {
 function syntheticRows(provider) {
   const seen = new Map();
   for (const p of Object.values(provider.profiles)) {
-    for (const id of Object.keys(p.content.prints).map(Number)) {
+    for (const id of Object.keys(p.content.prints)) {
       if (seen.has(id)) continue;
       const f = p.summary?.(id) ?? p.catalog[id];
       seen.set(id, {
@@ -173,7 +174,7 @@ function syntheticRows(provider) {
     }
   }
   for (let i = 0; seen.size < 21696; i++) {
-    const id = 1_000_000 + i;
+    const id = "cn:" + (1_000_000 + i);
     seen.set(id, {
       printId: id,
       name: ["测试火卡", "测试水卡", "测试物品", "测试能量"][i % 4] + (i % 631),
@@ -184,7 +185,7 @@ function syntheticRows(provider) {
       mark: null,
     });
   }
-  return { schemaVersion: 1, sourceSnapshotId: "synthetic-growth", prints: [...seen.values()] };
+  return { schemaVersion: 2, sourceSnapshotId: "synthetic-growth", prints: [...seen.values()] };
 }
 
 function main(args) {
@@ -219,7 +220,7 @@ function main(args) {
   const input = parseBrowseIndex(indexBytes);
   const sourceSnapshotId = JSON.parse(indexBytes.toString()).sourceSnapshotId;
   const playable = new Set(
-    Object.values(provider.profiles).flatMap((p) => Object.keys(p.content.prints).map(Number)),
+    Object.values(provider.profiles).flatMap((p) => Object.keys(p.content.prints)),
   );
   // Downsample deterministically, keeping the same supported cards in every tier.
   const core = input.prints.filter((r) => playable.has(r.printId)),
@@ -250,8 +251,10 @@ function main(args) {
       if (count === input.prints.length)
         writeFileSync(file, indexBytes, { flag: "wx", mode: 0o600 });
       else {
-        const prints = [...core, ...other].slice(0, count).sort((a, b) => a.printId - b.printId);
-        writeFileSync(file, encoded({ schemaVersion: 1, sourceSnapshotId, prints }), {
+        const prints = [...core, ...other]
+          .slice(0, count)
+          .sort((a, b) => comparePrintId(a.printId, b.printId));
+        writeFileSync(file, encoded({ schemaVersion: 2, sourceSnapshotId, prints }), {
           flag: "wx",
           mode: 0o600,
         });

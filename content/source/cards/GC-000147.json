@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000147",
-      "printId": 20117,
+      "printId": "cn:20117",
       "setCode": "CSV10C",
       "collectorNumber": "166/222",
       "slotText": { "E0891": "造成这只宝可梦身上放置的伤害指示物数量×20伤害。" }
     },
     {
       "gameplayId": "GC-000147",
-      "printId": 20179,
+      "printId": "cn:20179",
       "setCode": "CSV10C",
       "collectorNumber": "228/222",
       "slotText": {

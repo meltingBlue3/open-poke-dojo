@@ -150,7 +150,10 @@ function config(p: Probe): MatchConfig {
       ],
     },
   ].map((d) => cardDefinition.parse(d));
-  const deck = (opening: number[]) => [...opening, ...Array<number>(60 - opening.length).fill(5)];
+  const deck = (opening: string[]) => [
+    ...opening,
+    ...Array<string>(60 - opening.length).fill("cn:5"),
+  ];
   const c: MatchConfig = {
     matchId: "m52b-dsl",
     rules: {
@@ -166,14 +169,22 @@ function config(p: Probe): MatchConfig {
       definitions: Object.fromEntries(defs.map((d) => [d.gameplayId, d])),
       prints: Object.fromEntries(
         defs.map((d, i) => [
-          i + 1,
-          { printId: i + 1, gameplayId: d.gameplayId, formats: ["probe"] },
+          "cn:" + (i + 1),
+          { printId: "cn:" + (i + 1), gameplayId: d.gameplayId, formats: ["probe"] },
         ]),
       ),
     },
     decks: {
-      A: deck([1, 2, 6, p.matched === false ? 8 : 7, 9, 11, 7]),
-      B: deck([3, 4, 10, 10, 10, 5, 5]),
+      A: deck([
+        "cn:1",
+        "cn:2",
+        "cn:6",
+        p.matched === false ? "cn:8" : "cn:7",
+        "cn:9",
+        "cn:11",
+        "cn:7",
+      ]),
+      B: deck(["cn:3", "cn:4", "cn:10", "cn:10", "cn:10", "cn:5", "cn:5"]),
     },
     random: {
       version: "scripted-tape-v1",
@@ -200,11 +211,11 @@ function act(s: MatchState, action: Action) {
 }
 function ready(p: Probe = {}, energy = false, tools = 0, mine = false) {
   let s = opening(config(p), [1], [1]);
-  if (energy) s = act(s, { kind: "attach", card: ref(s, 6), target: 0 });
-  if (mine) s = act(s, { kind: "stadium", card: ref(s, 11) });
+  if (energy) s = act(s, { kind: "attach", card: ref(s, "cn:6"), target: 0 });
+  if (mine) s = act(s, { kind: "stadium", card: ref(s, "cn:11") });
   s = act(s, { kind: "pass" });
-  for (let i = 0; i < tools; i++) s = act(s, { kind: "tool", card: ref(s, 10), target: 0 });
-  if (mine) s = act(s, { kind: "tool", card: ref(s, 10), target: 1 });
+  for (let i = 0; i < tools; i++) s = act(s, { kind: "tool", card: ref(s, "cn:10"), target: 0 });
+  if (mine) s = act(s, { kind: "tool", card: ref(s, "cn:10"), target: 1 });
   s = act(s, { kind: "attack", attack: "normal" });
   expect(s.current).toBe("A");
   return s;
@@ -220,13 +231,13 @@ test.each([{}, { destination: "lost_zone" }] as const)(
       { kind: "draw_cards", count: 1 },
     ];
     const s = ready({ cost });
-    const action: Action = { kind: "trainer", cards: [ref(s, 9)] };
+    const action: Action = { kind: "trainer", cards: [ref(s, "cn:9")] };
     const next = act(s, action);
     if (next.next.type !== "decision") throw Error("missing predicate payment prompt");
     const prompt = next.next.group.prompts[0]!;
     const refs = handRefs(next, "A");
     expect(prompt.options).toEqual(
-      refs.filter((_, i) => next.instances[next.players.A.hand[i]!]!.printId === 7),
+      refs.filter((_, i) => next.instances[next.players.A.hand[i]!]!.printId === "cn:7"),
     );
     checkTerminal(next);
   },
@@ -237,7 +248,7 @@ test("M5.2b mismatched hand predicates reject declaration P1-P4", () => {
     { kind: "draw_cards", count: 1 },
   ];
   const s = ready({ cost, matched: false });
-  const action: Action = { kind: "trainer", cards: [ref(s, 9)] };
+  const action: Action = { kind: "trainer", cards: [ref(s, "cn:9")] };
   checkState(s);
   expect(legalActions(s, "A", DEFAULT_RULE_SCRIPTS)).not.toContainEqual(action);
   expect(advanceMatch(s, command(s, "A", action), DEFAULT_RULE_SCRIPTS).status).toBe("rejected");

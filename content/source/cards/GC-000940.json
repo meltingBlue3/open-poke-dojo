@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000940",
-      "printId": 14674,
+      "printId": "cn:14674",
       "setCode": "CSV5C",
       "collectorNumber": "017/129",
       "slotText": { "E0463": "如果这只宝可梦身上放置有伤害指示物的话，则追加造成60伤害。" }
     },
     {
       "gameplayId": "GC-000940",
-      "printId": 16970,
+      "printId": "cn:16970",
       "setCode": "PROMOSVEVENT01",
       "collectorNumber": "132/SV-P",
       "slotText": {

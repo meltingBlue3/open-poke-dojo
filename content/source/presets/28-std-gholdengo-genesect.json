@@ -5,131 +5,131 @@
   "format": "standard",
   "cards": [
     {
-      "printId": 10,
+      "printId": "cn:10",
       "count": 1
     },
     {
-      "printId": 11,
+      "printId": "cn:11",
       "count": 1
     },
     {
-      "printId": 12,
+      "printId": "cn:12",
       "count": 1
     },
     {
-      "printId": 13,
+      "printId": "cn:13",
       "count": 2
     },
     {
-      "printId": 14,
+      "printId": "cn:14",
       "count": 1
     },
     {
-      "printId": 15,
+      "printId": "cn:15",
       "count": 1
     },
     {
-      "printId": 16,
+      "printId": "cn:16",
       "count": 1
     },
     {
-      "printId": 17,
+      "printId": "cn:17",
       "count": 3
     },
     {
-      "printId": 223,
+      "printId": "cn:223",
       "count": 3
     },
     {
-      "printId": 15701,
+      "printId": "cn:15701",
       "count": 1
     },
     {
-      "printId": 964,
+      "printId": "cn:964",
       "count": 1
     },
     {
-      "printId": 4159,
+      "printId": "cn:4159",
       "count": 3
     },
     {
-      "printId": 4163,
+      "printId": "cn:4163",
       "count": 4
     },
     {
-      "printId": 11936,
+      "printId": "cn:11936",
       "count": 1
     },
     {
-      "printId": 11977,
+      "printId": "cn:11977",
       "count": 4
     },
     {
-      "printId": 13278,
+      "printId": "cn:13278",
       "count": 4
     },
     {
-      "printId": 13280,
+      "printId": "cn:13280",
       "count": 1
     },
     {
-      "printId": 14302,
+      "printId": "cn:14302",
       "count": 1
     },
     {
-      "printId": 20707,
+      "printId": "cn:20707",
       "count": 4
     },
     {
-      "printId": 15702,
+      "printId": "cn:15702",
       "count": 1
     },
     {
-      "printId": 15712,
+      "printId": "cn:15712",
       "count": 1
     },
     {
-      "printId": 16343,
+      "printId": "cn:16343",
       "count": 4
     },
     {
-      "printId": 16357,
+      "printId": "cn:16357",
       "count": 3
     },
     {
-      "printId": 17471,
+      "printId": "cn:17471",
       "count": 1
     },
     {
-      "printId": 17512,
+      "printId": "cn:17512",
       "count": 1
     },
     {
-      "printId": 17797,
+      "printId": "cn:17797",
       "count": 1
     },
     {
-      "printId": 18666,
+      "printId": "cn:18666",
       "count": 3
     },
     {
-      "printId": 18703,
+      "printId": "cn:18703",
       "count": 1
     },
     {
-      "printId": 18746,
+      "printId": "cn:18746",
       "count": 1
     },
     {
-      "printId": 20168,
+      "printId": "cn:20168",
       "count": 2
     },
     {
-      "printId": 21711,
+      "printId": "cn:21711",
       "count": 1
     },
     {
-      "printId": 22524,
+      "printId": "cn:22524",
       "count": 2
     }
   ]

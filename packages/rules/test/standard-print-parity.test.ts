@@ -15,24 +15,24 @@ const standard = body.formats.find((f) => f.id === "standard")!;
 // No general exemption for old marks, products, or witness links.
 const historicalOnly = [
   {
-    printId: 9403,
-    subjectId: 21732,
+    printId: "cn:9403",
+    subjectId: "cn:21732",
     gameplayId: "GC-001605",
     number: "128/153",
     mark: "F",
     definitionId: "GC-001605.v1",
   },
   {
-    printId: 9410,
-    subjectId: 11943,
+    printId: "cn:9410",
+    subjectId: "cn:11943",
     gameplayId: "GC-001875",
     number: "135/153",
     mark: "F",
     definitionId: "GC-001875.v1",
   },
   {
-    printId: 9416,
-    subjectId: 21843,
+    printId: "cn:9416",
+    subjectId: "cn:21843",
     gameplayId: "GC-001731",
     number: "141/153",
     mark: "E",
@@ -40,7 +40,7 @@ const historicalOnly = [
   },
 ] as const;
 
-function missingStandardPrints(playableIds: readonly number[]) {
+function missingStandardPrints(playableIds: readonly string[]) {
   const playable = new Set(playableIds);
   const bound = new Set(standard.effectiveDefinitions.map((b) => b.gameplayId));
   return body.prints
@@ -58,8 +58,8 @@ test("every Standard-bound print is playable apart from the three specifically r
 
 test("a missing ordinary Standard reprint is still detected even if it shares the historical witness's gameplay identity", () => {
   // Simulate a regression without modifying the production registry or authoring lock.
-  const playable = standard.playablePrintIds.filter((id) => id !== 11943);
-  const ordinary = body.prints.find((p) => p.printId === 11943)!;
+  const playable = standard.playablePrintIds.filter((id) => id !== "cn:11943");
+  const ordinary = body.prints.find((p) => p.printId === "cn:11943")!;
   expect(missingStandardPrints(playable)).toEqual(
     [
       ...reviewedMissing,
@@ -102,7 +102,7 @@ test.each(historicalOnly)(
         evidence: expect.arrayContaining([
           expect.objectContaining({
             uri: "urn:opd:confirmed-source:batch-b629de5e638c7fd2a68a03070d9fb02d120ceea1",
-            locator: "print:" + printId,
+            locator: "print:" + printId.slice(3),
           }),
         ]),
       },
@@ -164,33 +164,33 @@ test.each(historicalOnly)(
 test("high-frequency prints previously missed by max-print or format sync are playable in Standard", () => {
   const playable = new Set(standard.playablePrintIds);
   for (const id of [
-    18648, // 拉帝亚斯ex CSV9C 078/208
-    18817, // 拉帝亚斯ex CSV9C 247/208
-    17536, // 多龙巴鲁托ex CSV8C 159/207
-    17512, // 吉雉鸡ex CSV8C 135/207
-    11939, // 高级球 CSV1C 112/127
-    11948, // 博士的研究 CSV1C 121/127
-    13117, // 电气发生器 CSVE1C2 108/177
-    21498, // 皮卡丘 PROMO21 001/M-P (J)
-    21834, // 伤药 30thDC 028/040 (J)
-    15683, // 轰鸣月ex CSV6C 096/128
-    17444, // 厄诡椪 水井面具ex CSV8C 067/207
-    19207, // 厄诡椪 水井面具ex CSVNC 017/040
-    19994, // 可达鸭（湿气）CSV10C 043/222
-    22447, // 可达鸭（湿气）PROMOGIFT06 479/SV-P
-    19995, // 哥达鸭（湿气）CSV10C 044/222
-    23138, // 小霞的可达鸭（湿气）CBB7C 03 01/07
-    18381, // 三合一磁怪（过量放电）CBB5C 03 01/07
-    21877, // 三合一磁怪（过量放电）PROMOSVEVENT05 388/SV-P
-    13168, // 佛烈托斯ex CSV3C 005/130
-    15656, // 沙基拉斯 CSV6C 069/128
-    11418, // 哥达鸭 151C 055/151
-    12786, // 逆转能量 CSV2C 128/128
-    11938, // 朋友手册 CSV1C 111/127
-    20142, // 能量再利用 CSV10C 191/222
-    20898, // 超级球 CSVH5C 038/058
-    22451, // 道具拆除器 PROMOGIFT06 483/SV-P
-    16950, // 讲究腰带 CSVM1aC 020/033
+    "cn:18648", // 拉帝亚斯ex CSV9C 078/208
+    "cn:18817", // 拉帝亚斯ex CSV9C 247/208
+    "cn:17536", // 多龙巴鲁托ex CSV8C 159/207
+    "cn:17512", // 吉雉鸡ex CSV8C 135/207
+    "cn:11939", // 高级球 CSV1C 112/127
+    "cn:11948", // 博士的研究 CSV1C 121/127
+    "cn:13117", // 电气发生器 CSVE1C2 108/177
+    "cn:21498", // 皮卡丘 PROMO21 001/M-P (J)
+    "cn:21834", // 伤药 30thDC 028/040 (J)
+    "cn:15683", // 轰鸣月ex CSV6C 096/128
+    "cn:17444", // 厄诡椪 水井面具ex CSV8C 067/207
+    "cn:19207", // 厄诡椪 水井面具ex CSVNC 017/040
+    "cn:19994", // 可达鸭（湿气）CSV10C 043/222
+    "cn:22447", // 可达鸭（湿气）PROMOGIFT06 479/SV-P
+    "cn:19995", // 哥达鸭（湿气）CSV10C 044/222
+    "cn:23138", // 小霞的可达鸭（湿气）CBB7C 03 01/07
+    "cn:18381", // 三合一磁怪（过量放电）CBB5C 03 01/07
+    "cn:21877", // 三合一磁怪（过量放电）PROMOSVEVENT05 388/SV-P
+    "cn:13168", // 佛烈托斯ex CSV3C 005/130
+    "cn:15656", // 沙基拉斯 CSV6C 069/128
+    "cn:11418", // 哥达鸭 151C 055/151
+    "cn:12786", // 逆转能量 CSV2C 128/128
+    "cn:11938", // 朋友手册 CSV1C 111/127
+    "cn:20142", // 能量再利用 CSV10C 191/222
+    "cn:20898", // 超级球 CSVH5C 038/058
+    "cn:22451", // 道具拆除器 PROMOGIFT06 483/SV-P
+    "cn:16950", // 讲究腰带 CSVM1aC 020/033
   ]) {
     expect(playable.has(id), `Expected print ${id} in Standard`).toBe(true);
   }

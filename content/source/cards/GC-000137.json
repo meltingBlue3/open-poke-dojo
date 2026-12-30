@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000137",
-      "printId": 22370,
+      "printId": "cn:22370",
       "setCode": "PROMOSVEVENT06",
       "collectorNumber": "452/SV-P",
       "slotText": { "E1978": "如果对手的战斗宝可梦为【恶】宝可梦的话，则追加造成100伤害。" }

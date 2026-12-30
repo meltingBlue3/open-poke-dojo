@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000315",
-      "printId": 12764,
+      "printId": "cn:12764",
       "setCode": "CSV2C",
       "collectorNumber": "106/128",
       "slotText": { "E2224": "令对手的战斗宝可梦陷入【中毒】状态。" }

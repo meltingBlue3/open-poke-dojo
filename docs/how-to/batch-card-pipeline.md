@@ -99,7 +99,7 @@ Silver 路径按 `canonical_id` 聚合，排除已实现的主身份及其别名
 ## 生成候选
 
 ```sh
-pnpm card:batch-scaffold --silver silver-cards.sqlite3 --ids 14338
+pnpm card:batch-scaffold --silver silver-cards.sqlite3 --ids cn:14338
 pnpm card:batch-scaffold --silver silver-cards.sqlite3 --manifest artifacts/batch-plan/worker-a.json --out artifacts/drafts-a --with-test artifacts/drafts-a/cards.test.ts --write
 ```
 
@@ -117,7 +117,7 @@ pnpm card:batch-scaffold --silver silver-cards.sqlite3 --manifest artifacts/batc
 
 ```sh
 pnpm card:batch-sync --dry-run
-pnpm card:batch-sync --format formats/01-standard.json --add-prints 16870,16908,16936,19337 --source-key wishlab-std-reprints-m721-b0 --apply
+pnpm card:batch-sync --format formats/01-standard.json --add-prints cn:16870,cn:16908,cn:16936,cn:19337 --source-key wishlab-std-reprints-m721-b0 --apply
 ```
 
 同一商品有多个来源时，用 `--source-key` 按商品码和来源定位，缺组就新建。首次登记须同时给出 `--source-uri` 与 `--source-revision`，后续可省略，冲突时停止。省略来源键时沿用单组规则，多组会报错。
@@ -140,3 +140,7 @@ node scripts/card-batch-sync.mjs @sync --apply
 先用原始印刷核对整句与伤害栏，再编写模板；新增定式、相反语义和附加句都要进入 [标准模板测试](../../scripts/card-batch-standard.test.mjs)。空白能量费用不等于明示零费用。自己下回合禁用具名招式还须确认引号内名称就是本槽招式名；纯 `N×` 的计数以基础伤害零表示，重印不仅要匹配数值，还要核验整个计数表达式或精确脚本。进化卡另对照卡头，并递归确认前身在目标标准赛制可玩。见 [M7.12 账本](../archive/milestones/std-non-ex-templates-m712.md)。
 
 Bronze 补印的 `--gids` 按原始图鉴编号过滤。同一编号可以拥有多份玩法。先预演，必要时将完整内容源复制到忽略目录，仅对副本运行 `--apply`。核对追加前缀、原始七列及全集合后，只将本批新文件的追加结果带回正式工作区，不能顺带改历史卡。PowerShell 应将标记引用为 `--regs 'G,H,I,J'`，避免逗号被拆成空格。
+
+### 跨语种印刷
+
+Silver 路线直接读取 `silver_prints.print_uid`，不使用可空的 `source_print_id` 构造标识。`--locale en` 或 `--locale ja` 可选择对应语种；登记、清单、`--ids`、`--exclude-prints` 使用 `cn:123`、`en:sv9-045` 等规范字符串。Bronze 仍保留原始行号和七列签名，进入编制域时才映射为简中 `cn:` 印刷。

@@ -2,42 +2,42 @@
   "prints": [
     {
       "gameplayId": "GC-001465",
-      "printId": 14361,
+      "printId": "cn:14361",
       "setCode": "CSV4C",
       "collectorNumber": "122/129",
       "text": "查看自己牌库上方4张卡牌，选择其中2张卡牌，加入手牌。将剩余的卡牌全部翻到反面重洗，放回牌库下方。|在自己的回合只可以使用1张支援者卡。"
     },
     {
       "gameplayId": "GC-001465",
-      "printId": 14388,
+      "printId": "cn:14388",
       "setCode": "CSV4C",
       "collectorNumber": "149/129",
       "text": "查看自己牌库上方4张卡牌，选择其中2张卡牌，加入手牌。将剩余的卡牌全部翻到反面重洗，放回牌库下方。|在自己的回合只可以使用1张支援者卡。"
     },
     {
       "gameplayId": "GC-001465",
-      "printId": 14398,
+      "printId": "cn:14398",
       "setCode": "CSV4C",
       "collectorNumber": "159/129",
       "text": "查看自己牌库上方4张卡牌，选择其中2张卡牌，加入手牌。将剩余的卡牌全部翻到反面重洗，放回牌库下方。|在自己的回合只可以使用1张支援者卡。"
     },
     {
       "gameplayId": "GC-001465",
-      "printId": 15467,
+      "printId": "cn:15467",
       "setCode": "PROMO21",
       "collectorNumber": "088/SV-P",
       "text": "查看自己牌库上方4张卡牌，选择其中2张卡牌，加入手牌。将剩余的卡牌全部翻到反面重洗，放回牌库下方。\n\n在自己的回合只可以使用1张支援者卡。"
     },
     {
       "gameplayId": "GC-001465",
-      "printId": 17270,
+      "printId": "cn:17270",
       "setCode": "promosvPaldea",
       "collectorNumber": "204/SV-P",
       "text": "查看自己牌库上方4张卡牌，选择其中2张卡牌，加入手牌。将剩余的卡牌全部翻到反面重洗，放回牌库下方。|在自己的回合只可以使用1张支援者卡。"
     },
     {
       "gameplayId": "GC-001465",
-      "printId": 18329,
+      "printId": "cn:18329",
       "setCode": "CSVH4C",
       "collectorNumber": "051/059",
       "text": "查看自己牌库上方4张卡牌，选择其中2张卡牌，加入手牌。将剩余的卡牌全部翻到反面重洗，放回牌库下方。|在自己的回合只可以使用1张支援者卡。"

@@ -17,18 +17,18 @@ import {
 import { profile } from "./m52a-fixture.js";
 
 const fixture = { ...profile, content: structuredClone(profile.content) };
-const wall = 990021,
-  grassVictim = 990022,
-  waterVictim = 990023;
-const anchor = 5184,
-  milotic = 5197,
-  mine = 5234,
-  dragapult = 5208;
-const grass = 10,
-  water = 12,
-  psychic = 14;
+const wall = "cn:990021",
+  grassVictim = "cn:990022",
+  waterVictim = "cn:990023";
+const anchor = "cn:5184",
+  milotic = "cn:5197",
+  mine = "cn:5234",
+  dragapult = "cn:5208";
+const grass = "cn:10",
+  water = "cn:12",
+  psychic = "cn:14";
 
-function addBasic(printId: number, attribute: number, hp: number, retreat: number) {
+function addBasic(printId: string, attribute: number, hp: number, retreat: number) {
   const id = "fixture." + printId;
   const card = {
     definitionId: id + ".v1",
@@ -87,7 +87,7 @@ test.each([
   [waterVictim, "fixture.damage", 30, true],
   [grassVictim, "fixture.counter", 30, false],
   [grassVictim, "fixture.poison", 30, false],
-] as const)("Rage Anchor distinguishes prior loss %i by %s", (victim, move, expected, marked) => {
+] as const)("Rage Anchor distinguishes prior loss %s by %s", (victim, move, expected, marked) => {
   let s = start([victim, anchor, grass], { benchA: [1] });
   s = pass(attach(s, grass, 1));
   s = attack(s, move);

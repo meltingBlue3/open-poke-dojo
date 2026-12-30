@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001603",
-      "printId": 18793,
+      "printId": "cn:18793",
       "setCode": "CSV9C",
       "collectorNumber": "223/208",
       "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。",
@@ -13,7 +13,7 @@
     },
     {
       "gameplayId": "GC-001603",
-      "printId": 18648,
+      "printId": "cn:18648",
       "setCode": "CSV9C",
       "collectorNumber": "078/208",
       "slotText": {
@@ -24,7 +24,7 @@
     },
     {
       "gameplayId": "GC-001603",
-      "printId": 18817,
+      "printId": "cn:18817",
       "setCode": "CSV9C",
       "collectorNumber": "247/208",
       "slotText": {

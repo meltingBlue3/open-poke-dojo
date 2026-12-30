@@ -12,12 +12,12 @@ import type { ResolutionFrame as Frame, EffectNode } from "../resolution/frame.j
 
 // Wire-level presentation fields. The internal effect discriminant is never projected.
 type PromptMeta = {
-  sourcePrint?: number;
-  orderSources?: { print: number; slot: number; abilityIndex: number | null }[];
+  sourcePrint?: string;
+  orderSources?: { print: string; slot: number; abilityIndex: number | null }[];
   targetSeat?: SeatId;
   prizeAction?: "reveal" | "discard" | "swap_deck_top";
   reason?: string;
-  energyPrint?: number;
+  energyPrint?: string;
   transferFrom?: number;
   transferTo?: number;
 };
@@ -32,7 +32,7 @@ function applyEffectMeta(meta: PromptMeta, effect?: EffectPromptMeta) {
   }
 }
 
-type Print = (id: string) => number;
+type Print = (id: string) => string;
 function usedAbilityNames(s: Position, e: InPlayEntityRecord) {
   const used = s.players[s.current].entityAbilityUsed;
   if (!used.length) return [];

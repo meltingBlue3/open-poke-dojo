@@ -102,9 +102,9 @@ export function mapServerHistoryItem(item: ServerHistoryItem): MatchHistoryRecor
 export function collectObservedKeyPrints(
   envelope: BattleViewEnvelope | null,
   faces: PublicCardFaces,
-): number[] {
+): string[] {
   if (!envelope) return [];
-  const prints: number[] = [];
+  const prints: string[] = [];
   for (const s of ["A", "B"] as const) {
     const pl = envelope.view.players[s];
     if (pl.active && !("faceDown" in pl.active)) prints.push(pl.active.print);
@@ -113,7 +113,7 @@ export function collectObservedKeyPrints(
     }
     prints.push(...pl.discard);
   }
-  const unique: number[] = [];
+  const unique: string[] = [];
   for (const pid of prints) {
     if (faces[pid] && !unique.includes(pid)) {
       unique.push(pid);

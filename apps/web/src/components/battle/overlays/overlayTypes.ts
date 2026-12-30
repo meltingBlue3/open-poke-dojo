@@ -55,6 +55,6 @@ export interface BattleBoardOverlaysProps extends BoardGuideBannerProps {
   onStartRetreat: () => void;
   onZoomCard: (card: CardPresentation) => void;
   onInspectFieldEntity?:
-    | ((owner: "self" | "opp", slot: number, focusPrintId?: number, isToolPeek?: boolean) => void)
+    | ((owner: "self" | "opp", slot: number, focusPrintId?: string, isToolPeek?: boolean) => void)
     | undefined;
 }

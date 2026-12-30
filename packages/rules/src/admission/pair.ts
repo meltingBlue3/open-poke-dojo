@@ -13,7 +13,7 @@ import {
 export interface MatchMaterial {
   content: MatchContentBundle;
   rules: MatchRuleset;
-  rosters: Record<SeatId, number[]>;
+  rosters: Record<SeatId, string[]>;
 }
 
 // Validate the two complete rosters before reducing the catalog. Effects, grants

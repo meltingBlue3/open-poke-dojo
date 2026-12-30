@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000496",
-      "printId": 15614,
+      "printId": "cn:15614",
       "setCode": "CSV6C",
       "collectorNumber": "027/128",
       "slotText": { "E2278": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。" }

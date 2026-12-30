@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000351",
-      "printId": 11892,
+      "printId": "cn:11892",
       "setCode": "CSV1C",
       "collectorNumber": "065/127",
       "slotText": { "E0807": "选择自己弃牌区中的1张物品，在给对手看过之后，加入手牌。" }
     },
     {
       "gameplayId": "GC-000351",
-      "printId": 11960,
+      "printId": "cn:11960",
       "setCode": "CSV1C",
       "collectorNumber": "133/127",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000351",
-      "printId": 12482,
+      "printId": "cn:12482",
       "setCode": "CSVH1pC",
       "collectorNumber": "001/006",
       "slotText": {

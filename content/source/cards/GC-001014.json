@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001014",
-      "printId": 22498,
+      "printId": "cn:22498",
       "setCode": "CSV10.5C",
       "collectorNumber": "043/086",
       "slotText": { "E1240": "选择对手场上的宝可梦身上附着的1个能量，转附于对手的其他宝可梦身上。" }
     },
     {
       "gameplayId": "GC-001014",
-      "printId": 22581,
+      "printId": "cn:22581",
       "setCode": "CSV10.5C",
       "collectorNumber": "126/086",
       "slotText": {

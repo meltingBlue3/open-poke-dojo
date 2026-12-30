@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000314",
-      "printId": 11919,
+      "printId": "cn:11919",
       "setCode": "CSV1C",
       "collectorNumber": "092/127",
       "slotText": { "E0687": "选择自己弃牌区中的1张基本能量，在给对手看过之后，加入手牌。" }
     },
     {
       "gameplayId": "GC-000314",
-      "printId": 15989,
+      "printId": "cn:15989",
       "setCode": "MISSION05",
       "collectorNumber": "108/SV-P",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000314",
-      "printId": 15992,
+      "printId": "cn:15992",
       "setCode": "MISSION05",
       "collectorNumber": "111/SV-P",
       "slotText": {

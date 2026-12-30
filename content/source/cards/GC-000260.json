@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000260",
-      "printId": 17063,
+      "printId": "cn:17063",
       "setCode": "MISSION06",
       "collectorNumber": "166/SV-P",
       "slotText": { "E4552": "抛掷硬币直到出现反面，造成正面次数×10伤害。" }

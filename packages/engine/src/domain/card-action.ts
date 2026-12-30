@@ -1,3 +1,4 @@
+import { isCardPrintId } from "./identity.js";
 import type { SeatId } from "./content.js";
 
 /** Only public positions cross the wire. Costs, private options and opponents' cards use prompts. */
@@ -39,13 +40,13 @@ export function actionSource(ref: string): ActionSource | undefined {
 }
 
 /** The public source Print is part of the move's display identity, never an instance ID. */
-export function borrowedAttackRef(scriptId: string, print: number, slot: string) {
-  if (!scriptId || scriptId.includes(":") || !Number.isSafeInteger(print) || print < 1 || !slot)
+export function borrowedAttackRef(scriptId: string, print: string, slot: string) {
+  if (!scriptId || scriptId.includes(":") || !isCardPrintId(print) || !slot)
     throw Error("invalid borrowed attack reference");
   return scriptId + ":" + print + ":" + slot;
 }
 export function borrowedAttackSource(ref: string) {
-  const match = /^([^:]+):([1-9]\d*):(.+)$/.exec(ref);
-  if (!match || !Number.isSafeInteger(Number(match[2]))) return;
-  return { scriptId: match[1]!, print: Number(match[2]), slot: match[3]! };
+  const match = /^([^:]+):((?:cn|en|ja):[^:]+):(.+)$/.exec(ref);
+  if (!match || !isCardPrintId(match[2])) return;
+  return { scriptId: match[1]!, print: match[2], slot: match[3]! };
 }

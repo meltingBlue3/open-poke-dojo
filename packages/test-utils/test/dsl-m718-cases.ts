@@ -61,7 +61,7 @@ function setup(): MatchConfig {
     },
     energy("basic"),
   ].map((d) => definition.parse(d));
-  const deck = (head: number[]) => [...head, ...Array<number>(60 - head.length).fill(4)];
+  const deck = (head: string[]) => [...head, ...Array<string>(60 - head.length).fill("cn:4")];
   const config: MatchConfig = {
     matchId: "dsl-m718",
     rules: {
@@ -78,12 +78,12 @@ function setup(): MatchConfig {
       definitions: Object.fromEntries(defs.map((d) => [d.gameplayId, d])),
       prints: Object.fromEntries(
         defs.map((d, i) => [
-          i + 1,
-          { printId: i + 1, gameplayId: d.gameplayId, formats: ["probe"] },
+          "cn:" + (i + 1),
+          { printId: "cn:" + (i + 1), gameplayId: d.gameplayId, formats: ["probe"] },
         ]),
       ),
     },
-    decks: { A: deck([1, 2]), B: deck([3]) },
+    decks: { A: deck(["cn:1", "cn:2"]), B: deck(["cn:3"]) },
     random: { version: "scripted-tape-v1", tape: [true, permutation(), permutation()] },
   };
   expect(auditContentBundle(config.content, catalogFor(defs), [], config.rules, scripts)).toEqual({

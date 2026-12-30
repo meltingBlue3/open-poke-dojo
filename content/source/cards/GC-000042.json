@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000042",
-      "printId": 11379,
+      "printId": "cn:11379",
       "setCode": "151C",
       "collectorNumber": "016/151",
       "slotText": { "E0001": "选择自己牌库中最多2张【基础】宝可梦，放于备战区。并重洗牌库。" }
     },
     {
       "gameplayId": "GC-000042",
-      "printId": 11516,
+      "printId": "cn:11516",
       "setCode": "151C",
       "collectorNumber": "153/151",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000042",
-      "printId": 16938,
+      "printId": "cn:16938",
       "setCode": "CSVM1aC",
       "collectorNumber": "008/033",
       "slotText": {

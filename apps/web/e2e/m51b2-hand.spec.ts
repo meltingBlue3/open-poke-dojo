@@ -7,10 +7,10 @@ const deck = {
   name: "Choice integration",
   format,
   cards: [
-    { printId: 13094, count: 4 },
-    { printId: 13126, count: 4 },
-    { printId: 13100, count: 4 },
-    { printId: 12655, count: 48 },
+    { printId: "cn:13094", count: 4 },
+    { printId: "cn:13126", count: 4 },
+    { printId: "cn:13100", count: 4 },
+    { printId: "cn:12655", count: 48 },
   ],
 };
 
@@ -39,7 +39,7 @@ test("Serena's real mutually exclusive branches and ranged discard render and re
   await expect(battle).toHaveAttribute("data-battle-current", "A");
   await submit(page, page.getByTestId("pass-turn-btn"));
   await expect(battle).toHaveAttribute("data-battle-current", "B");
-  await playCard(page, 13100);
+  await playCard(page, "cn:13100");
   await submit(page, page.getByTestId("pass-turn-btn"));
   await expect(battle).toHaveAttribute("data-battle-current", "A");
   const before = await battle.boundingBox();
@@ -51,7 +51,7 @@ test("Serena's real mutually exclusive branches and ranged discard render and re
       ),
     );
 
-  await playCard(page, 13126);
+  await playCard(page, "cn:13126");
   const choice = page.getByTestId("generic-prompt-modal");
   const buttons = choice.locator(".prompt-option-btn");
   await expect(buttons).toHaveCount(2);
@@ -65,7 +65,7 @@ test("Serena's real mutually exclusive branches and ranged discard render and re
   await expect(tray).toBeVisible();
   const confirm = tray.getByTestId("hand-tray-confirm-btn");
   await expect(confirm).toBeDisabled();
-  await tray.locator('[data-card-print-id="12655"]').first().click();
+  await tray.locator('[data-card-print-id="cn:12655"]').first().click();
   await expect(confirm).toBeEnabled();
   await fitViewport(page, tray);
   expect(await battle.boundingBox()).toEqual(before);
@@ -77,11 +77,11 @@ test("Serena's real mutually exclusive branches and ranged discard render and re
   await expect(battle).toHaveAttribute("data-battle-current", "B");
   await submit(page, page.getByTestId("pass-turn-btn"));
   await expect(battle).toHaveAttribute("data-battle-current", "A");
-  await playCard(page, 13126);
+  await playCard(page, "cn:13126");
   await expect(buttons).toHaveCount(2);
   await submit(page, buttons.nth(1));
   const target = page
-    .locator('[data-testid="battle-screen"] [data-card-print-id="13100"].opd-target-pulse')
+    .locator('[data-testid="battle-screen"] [data-card-print-id="cn:13100"].opd-target-pulse')
     .first();
   await expect(target).toBeVisible();
   await submit(page, target);

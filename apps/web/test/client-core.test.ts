@@ -47,14 +47,14 @@ describe("Open Poke Dojo client hardening & engine boundary unit tests", () => {
   it("computes accurate boosted max HP and damage counters for 大护符 (+50 HP)", () => {
     // Print 209 = 伊布 (base HP 60), Print 30021 = 大护符 (+50 HP)
     const hudWithCharm = buildHudFromProjectedEntity(verificationCatalog, {
-      print: 209,
+      print: "cn:209",
       hp: 90,
       maxHp: 110,
       energyUnits: [[2]],
       statuses: [],
       roles: ["pokemon_tool", "basic_energy"],
-      forms: [[209]],
-      attachments: [30021, 2],
+      forms: [["cn:209"]],
+      attachments: ["cn:30021", "cn:2"],
     });
     expect(hudWithCharm.maxHp).toBe(110);
     expect(hudWithCharm.hpBonus).toBe(50);
@@ -65,14 +65,14 @@ describe("Open Poke Dojo client hardening & engine boundary unit tests", () => {
 
     // After removing 大护符, remaining HP drops by 50 -> 40/60 (still 20 damage)
     const hudWithoutCharm = buildHudFromProjectedEntity(verificationCatalog, {
-      print: 209,
+      print: "cn:209",
       hp: 40,
       maxHp: 60,
       energyUnits: [[2]],
       statuses: [],
       roles: ["basic_energy"],
-      forms: [[209]],
-      attachments: [2],
+      forms: [["cn:209"]],
+      attachments: ["cn:2"],
     });
     expect(hudWithoutCharm.maxHp).toBe(60);
     expect(hudWithoutCharm.hpBonus).toBeUndefined();
@@ -82,14 +82,14 @@ describe("Open Poke Dojo client hardening & engine boundary unit tests", () => {
   it("uses effective HP and energy units from the view even with a silenced Tool and one two-unit attachment", () => {
     const units = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
     const hud = buildHudFromProjectedEntity(verificationCatalog, {
-      print: 209,
+      print: "cn:209",
       hp: 40,
       maxHp: 60,
       energyUnits: [units, units],
       statuses: [],
       roles: ["pokemon_tool", "special_energy"],
-      forms: [[209]],
-      attachments: [30021, 30002],
+      forms: [["cn:209"]],
+      attachments: ["cn:30021", "cn:30002"],
     });
     expect(hud.toolCount).toBe(1);
     expect(hud.maxHp).toBe(60);
@@ -205,7 +205,7 @@ describe("Open Poke Dojo client hardening & engine boundary unit tests", () => {
       const adjustFire = (delta: number) => {
         const cur = useDojoStore.getState().decks.find((d) => d.id === deckId)!;
         const nextCards = cur.cards.map((c) =>
-          c.printId === 2 ? { ...c, count: c.count + delta } : c,
+          c.printId === "cn:2" ? { ...c, count: c.count + delta } : c,
         );
         useDojoStore.getState().updateDeck(deckId, { cards: nextCards });
       };
@@ -262,13 +262,13 @@ test("hydration preserves a saved deck whose current profile is unavailable", ()
         id: "archived-deck",
         name: "历史卡组",
         format: "removed-format",
-        cards: [{ printId: 12345, count: 2 }],
+        cards: [{ printId: "cn:12345", count: 2 }],
       },
     ],
   });
   expect(restored.decks).toHaveLength(1);
   expect(restored.decks[0]).toMatchObject({
     format: "removed-format",
-    cards: [{ printId: 12345, count: 2 }],
+    cards: [{ printId: "cn:12345", count: 2 }],
   });
 });

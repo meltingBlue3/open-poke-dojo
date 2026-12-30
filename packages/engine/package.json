@@ -9,6 +9,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./identity": {
+      "types": "./dist/domain/identity.d.ts",
+      "import": "./dist/domain/identity.js"
     }
   },
   "scripts": {

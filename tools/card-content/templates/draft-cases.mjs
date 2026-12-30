@@ -9,10 +9,14 @@ import { pathToFileURL } from "node:url";
 const { matchEnergy, calculateDamage } = await import(
   pathToFileURL(resolve("packages/engine/dist/index.js")).href
 );
+const { parsePrintArtPath } = await import(
+  pathToFileURL(resolve("packages/cards/dist/print-id.js")).href
+);
 const read = (name) => JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8"));
 for (const row of read("review.json").prints) {
-  assert.equal(row.file, "print-" + row.printId + ".draft.json");
-  assert.ok(Number.isSafeInteger(row.printId) && row.printId > 0);
+  const path = parsePrintArtPath(row.printId);
+  assert.ok(path);
+  assert.equal(row.file, "print-" + path.locale + "-" + path.slug + ".draft.json");
   const shard = read(row.file);
   assert.equal(shard.prints[0].printId, row.printId);
   const def = shard.revisions[0].definition;

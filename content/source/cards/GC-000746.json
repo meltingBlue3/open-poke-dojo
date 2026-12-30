@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000746",
-      "printId": 18572,
+      "printId": "cn:18572",
       "setCode": "CSV9C",
       "collectorNumber": "002/208",
       "slotText": { "E0125": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。" }
     },
     {
       "gameplayId": "GC-000746",
-      "printId": 21355,
+      "printId": "cn:21355",
       "setCode": "CBB6C",
       "collectorNumber": "09 01/07",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000746",
-      "printId": 21356,
+      "printId": "cn:21356",
       "setCode": "CBB6C",
       "collectorNumber": "09 02/07",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-000746",
-      "printId": 21357,
+      "printId": "cn:21357",
       "setCode": "CBB6C",
       "collectorNumber": "09 03/07",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-000746",
-      "printId": 21358,
+      "printId": "cn:21358",
       "setCode": "CBB6C",
       "collectorNumber": "09 04/07",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-000746",
-      "printId": 21359,
+      "printId": "cn:21359",
       "setCode": "CBB6C",
       "collectorNumber": "09 05/07",
       "slotText": {
@@ -54,7 +54,7 @@
     },
     {
       "gameplayId": "GC-000746",
-      "printId": 21360,
+      "printId": "cn:21360",
       "setCode": "CBB6C",
       "collectorNumber": "09 06/07",
       "slotText": {
@@ -63,7 +63,7 @@
     },
     {
       "gameplayId": "GC-000746",
-      "printId": 21361,
+      "printId": "cn:21361",
       "setCode": "CBB6C",
       "collectorNumber": "09 07/07",
       "slotText": {

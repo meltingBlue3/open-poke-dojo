@@ -47,8 +47,8 @@ function request({
 }
 export function platform({ db }: DojoDatabase, presence: Presence, provider: ContentProvider) {
   const { catalog } = provider;
-  const knownPrintIds = new Set<number>(
-    Object.values(provider.profiles).flatMap((p) => Object.keys(p.content.prints).map(Number)),
+  const knownPrintIds = new Set<string>(
+    Object.values(provider.profiles).flatMap((p) => Object.keys(p.content.prints)),
   );
   const { catalogNamespace, contentVersion } = catalog;
   const scope = { catalogNamespace, contentVersion };
@@ -78,7 +78,7 @@ export function platform({ db }: DojoDatabase, presence: Presence, provider: Con
   function resolveImport(code: string, format: P.Format) {
     const profile = requireProfile(provider, format);
     const trimmed = code.trim();
-    if (trimmed.startsWith("OPD2-")) {
+    if (trimmed.startsWith("OPD3-")) {
       try {
         const share = P.decodeDeckShare(trimmed);
         if (
@@ -98,7 +98,7 @@ export function platform({ db }: DojoDatabase, presence: Presence, provider: Con
     if (parse) importParsers.delete(format);
     else {
       const faces = profile.summary
-        ? Object.keys(profile.content.prints).map((k) => profile.summary!(Number(k))!)
+        ? Object.keys(profile.content.prints).map((k) => profile.summary!(k)!)
         : Object.values(profile.catalog);
       parse = createDeckListParser(faces, format);
       if (importParsers.size >= maxImportProfiles)

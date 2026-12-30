@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000865",
-      "printId": 19459,
+      "printId": "cn:19459",
       "setCode": "CSV9.5C",
       "collectorNumber": "122/208",
       "slotText": { "E2859": "在下一个自己的回合，这只宝可梦无法使用招式。" }

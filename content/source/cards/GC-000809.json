@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000809",
-      "printId": 12719,
+      "printId": "cn:12719",
       "setCode": "CSV2C",
       "collectorNumber": "061/128",
       "slotText": { "E0664": "将8个伤害指示物，以任意方式放置于对手的宝可梦身上。" }
     },
     {
       "gameplayId": "GC-000809",
-      "printId": 16025,
+      "printId": "cn:16025",
       "setCode": "CSVL2C",
       "collectorNumber": "032/052",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000809",
-      "printId": 16068,
+      "printId": "cn:16068",
       "setCode": "CSVL2C",
       "collectorNumber": "075/052",
       "slotText": {

@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000791",
-      "printId": 16244,
+      "printId": "cn:16244",
       "setCode": "CSV7C",
       "collectorNumber": "078/204",
       "slotText": { "E1837": "查看对手的手牌。" }

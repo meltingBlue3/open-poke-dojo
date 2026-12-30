@@ -1,3 +1,4 @@
+import { isCardPrintId } from "@open-poke-dojo/cards/print-id";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { CliArgs } from "./cli-args.js";
@@ -62,15 +63,13 @@ function listEras({ allow, required, values }: CliArgs) {
 function inspect(args: CliArgs) {
   const { allow, required } = args;
   allow(...locators, "prints");
-  const ids = required("prints")
-    .split(",")
-    .map((n) => (/^[1-9]\d*$/u.test(n) ? Number(n) : NaN));
+  const ids = required("prints").split(",");
   return { schemaVersion: 1, operation: "inspect-source", ...inspectSource(pin(args), ids) };
 }
 function membership({ allow, required, values }: CliArgs) {
   allow("input", "prints", "format");
-  const ids = values.prints?.split(",").map((v) => (/^[1-9]\d*$/u.test(v) ? Number(v) : NaN));
-  if (ids && (new Set(ids).size !== ids.length || ids.some((id) => !Number.isSafeInteger(id))))
+  const ids = values.prints?.split(",");
+  if (ids && (new Set(ids).size !== ids.length || !ids.every(isCardPrintId)))
     throw Error("Expected unique positive --prints");
   const derived = deriveMembership(authoringInput(required("input")), {
     ...(values.format !== undefined ? { format: required("format") } : {}),

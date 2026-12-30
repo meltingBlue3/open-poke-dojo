@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000921",
-      "printId": 22479,
+      "printId": "cn:22479",
       "setCode": "CSV10.5C",
       "collectorNumber": "024/086",
       "slotText": { "E1350": "造成自己场上的拥有招式「轮唱」的宝可梦数量×70伤害。" }
     },
     {
       "gameplayId": "GC-000921",
-      "printId": 22564,
+      "printId": "cn:22564",
       "setCode": "CSV10.5C",
       "collectorNumber": "109/086",
       "slotText": {

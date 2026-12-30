@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001047",
-      "printId": 22501,
+      "printId": "cn:22501",
       "setCode": "CSV10.5C",
       "collectorNumber": "046/086",
       "slotText": { "E0914": "抛掷2次硬币，造成正面次数×80伤害。" }
     },
     {
       "gameplayId": "GC-001047",
-      "printId": 22584,
+      "printId": "cn:22584",
       "setCode": "CSV10.5C",
       "collectorNumber": "129/086",
       "slotText": {

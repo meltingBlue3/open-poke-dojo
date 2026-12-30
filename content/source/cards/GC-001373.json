@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001373",
-      "printId": 21688,
+      "printId": "cn:21688",
       "setCode": "30thC",
       "collectorNumber": "057/103",
       "slotText": {
@@ -13,7 +13,7 @@
     },
     {
       "gameplayId": "GC-001373",
-      "printId": 21762,
+      "printId": "cn:21762",
       "setCode": "30thC",
       "collectorNumber": "135/103",
       "slotText": {
@@ -24,7 +24,7 @@
     },
     {
       "gameplayId": "GC-001373",
-      "printId": 21961,
+      "printId": "cn:21961",
       "setCode": "30thC",
       "collectorNumber": "129/103",
       "slotText": {

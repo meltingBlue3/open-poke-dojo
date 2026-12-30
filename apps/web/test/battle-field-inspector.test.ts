@@ -11,7 +11,7 @@ import type { BattlePlayerView } from "../src/components/battle/logic/models";
 import type { BattleCatalog, ProjectedEntityShape } from "../src/utils/battleHud";
 
 const BASE_MON: CardPresentation = {
-  printId: 501,
+  printId: "cn:501",
   artPrintId: null,
   name: "拉鲁拉丝",
   category: "pokemon",
@@ -29,7 +29,7 @@ const BASE_MON: CardPresentation = {
 };
 
 const EVO_MON: CardPresentation = {
-  printId: 502,
+  printId: "cn:502",
   artPrintId: null,
   name: "沙奈朵ex",
   category: "pokemon",
@@ -47,7 +47,7 @@ const EVO_MON: CardPresentation = {
 };
 
 const TOOL_CARD: CardPresentation = {
-  printId: 503,
+  printId: "cn:503",
   artPrintId: null,
   name: "勇气的护符",
   category: "trainer",
@@ -63,7 +63,7 @@ const TOOL_CARD: CardPresentation = {
 };
 
 const DOUBLE_ENERGY: CardPresentation = {
-  printId: 504,
+  printId: "cn:504",
   artPrintId: null,
   name: "双涡轮能量",
   category: "energy",
@@ -79,7 +79,7 @@ const DOUBLE_ENERGY: CardPresentation = {
 };
 
 const STADIUM_CARD: CardPresentation = {
-  printId: 505,
+  printId: "cn:505",
   artPrintId: null,
   name: "妨碍之塔",
   category: "trainer",
@@ -95,7 +95,7 @@ const STADIUM_CARD: CardPresentation = {
 };
 
 const ITEM_CARD: CardPresentation = {
-  printId: 506,
+  printId: "cn:506",
   artPrintId: null,
   name: "高级球",
   category: "trainer",
@@ -111,7 +111,7 @@ const ITEM_CARD: CardPresentation = {
 };
 
 const SUPPORTER_CARD: CardPresentation = {
-  printId: 507,
+  printId: "cn:507",
   artPrintId: null,
   name: "博士的研究",
   category: "trainer",
@@ -303,10 +303,10 @@ describe("BattleInspectorPanel modular rendering", () => {
     expect(html).toContain("无法撤退");
     expect(html).toContain("弱点改写 ×2");
     expect(html).toContain("已被竞技场失效");
-    expect(html).toContain('data-testid="inspector-energy-units-504">2能<');
+    expect(html).toContain('data-testid="inspector-energy-units-cn:504">2能<');
     expect(html).toContain("进化层（2 层）");
-    expect(html).toContain('data-testid="inspector-form-501"');
-    expect(html).toContain('data-testid="inspector-form-502"');
+    expect(html).toContain('data-testid="inspector-form-cn:501"');
+    expect(html).toContain('data-testid="inspector-form-cn:502"');
   });
 
   it("renders stadium suppression notice and hand inspector CTAs / board hints", () => {

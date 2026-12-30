@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001023",
-      "printId": 13187,
+      "printId": "cn:13187",
       "setCode": "CSV3C",
       "collectorNumber": "024/130",
       "slotText": { "E0157": "追加造成对手战斗宝可梦身上附着的能量数量×50伤害。" }
     },
     {
       "gameplayId": "GC-001023",
-      "printId": 15379,
+      "printId": "cn:15379",
       "setCode": "CBB3C",
       "collectorNumber": "11 01/07",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-001023",
-      "printId": 15380,
+      "printId": "cn:15380",
       "setCode": "CBB3C",
       "collectorNumber": "11 02/07",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-001023",
-      "printId": 15381,
+      "printId": "cn:15381",
       "setCode": "CBB3C",
       "collectorNumber": "11 03/07",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-001023",
-      "printId": 15382,
+      "printId": "cn:15382",
       "setCode": "CBB3C",
       "collectorNumber": "11 04/07",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-001023",
-      "printId": 15383,
+      "printId": "cn:15383",
       "setCode": "CBB3C",
       "collectorNumber": "11 05/07",
       "slotText": {
@@ -54,7 +54,7 @@
     },
     {
       "gameplayId": "GC-001023",
-      "printId": 15384,
+      "printId": "cn:15384",
       "setCode": "CBB3C",
       "collectorNumber": "11 06/07",
       "slotText": {
@@ -63,7 +63,7 @@
     },
     {
       "gameplayId": "GC-001023",
-      "printId": 15385,
+      "printId": "cn:15385",
       "setCode": "CBB3C",
       "collectorNumber": "11 07/07",
       "slotText": {

@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001106",
-      "printId": 13190,
+      "printId": "cn:13190",
       "setCode": "CSV3C",
       "collectorNumber": "027/130",
       "slotText": { "E0825": "给这只宝可梦也造成10伤害。" }
     },
     {
       "gameplayId": "GC-001106",
-      "printId": 14064,
+      "printId": "cn:14064",
       "setCode": "PROMOSV04",
       "collectorNumber": "022/SV-P",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-001106",
-      "printId": 16153,
+      "printId": "cn:16153",
       "setCode": "PROMO21",
       "collectorNumber": "116/SV-P",
       "slotText": {

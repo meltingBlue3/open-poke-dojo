@@ -82,7 +82,7 @@ function scoreScriptAction(
   a: Extract<Action, { kind: "card_action" }>,
   player: Player,
   facts: Facts,
-  print: (ref: string) => number | undefined,
+  print: (ref: string) => string | undefined,
 ) {
   const tactic = DEFAULT_RULE_SCRIPTS.get(a.scriptId)?.tactic;
   if (tactic === "recover_supporter") return player.supporterUsed ? -1 : 62;
@@ -146,7 +146,7 @@ function scoreAttachment(
   a: Extract<Action, { kind: "attach" | "attach_batch" | "card_action" }>,
   target: Host,
   facts: Facts,
-  print: (ref: string) => number | undefined,
+  print: (ref: string) => string | undefined,
 ) {
   const cost = target?.print && facts(target.print)?.attackCost;
   const units =
@@ -157,7 +157,7 @@ function scoreAttachment(
     }, 0) ?? 0;
   const needed = cost ? cost.length - units : 0;
   if (a.kind === "card_action" && needed <= 0) return -1;
-  const color = a.kind === "attach" ? facts(print(a.card) ?? 0)?.attribute : undefined;
+  const color = a.kind === "attach" ? facts(print(a.card) ?? "")?.attribute : undefined;
   return (
     (needed > 0 ? 70 : 40) +
     ((a.kind === "card_action" ? a.targets?.[0] : a.target) === 0 ? 4 : 0) +
@@ -195,7 +195,7 @@ function hasRequiredField(view: ObserverView, player: Player, facts: Facts) {
   return !!view.stadium || !player.active?.print || !facts(player.active.print)?.needsStadium;
 }
 
-function trainerValue(id: number | undefined, player: Player, facts: Facts, canAttack: boolean) {
+function trainerValue(id: string | undefined, player: Player, facts: Facts, canAttack: boolean) {
   const trainer = id ? facts(id)?.trainer : undefined;
   if (trainer === "energyRecovery" && !player.discard.some((x) => facts(x)?.energy)) return -1;
   return scoreTrainer(player, trainer, canAttack);

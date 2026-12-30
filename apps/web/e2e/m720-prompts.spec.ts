@@ -1,7 +1,7 @@
 import { expect, type Page, type TestInfo } from "@playwright/test";
 import { playCard, releaseTest, startSoloMirror, submit } from "./release-fixture";
 
-async function applyToActive(page: Page, print: number) {
+async function applyToActive(page: Page, print: string) {
   await page
     .getByTestId("player-hand")
     .locator('.opd-playable-glow[data-card-print-id="' + print + '"]')
@@ -30,8 +30,11 @@ releaseTest(21971)(
         name: "Bench selection",
         format: "standard",
         cards: [
-          ...[16176, 16177, 16178, 11203, 11220].map((printId) => ({ printId, count: 4 })),
-          { printId: 10, count: 40 },
+          ...["cn:16176", "cn:16177", "cn:16178", "cn:11203", "cn:11220"].map((printId) => ({
+            printId,
+            count: 4,
+          })),
+          { printId: "cn:10", count: 40 },
         ],
       },
       "Bench",
@@ -41,15 +44,16 @@ releaseTest(21971)(
       await submit(page, page.getByTestId("pass-turn-btn"));
       await expect(battle).toHaveAttribute("data-battle-current", next);
     };
-    await applyToActive(page, 10);
+    await applyToActive(page, "cn:10");
     await pass("B");
-    for (const print of [11203, 11220, 16176, 16176]) await playCard(page, print);
+    for (const print of ["cn:11203", "cn:11220", "cn:16176", "cn:16176"])
+      await playCard(page, print);
     await pass("A");
-    await applyToActive(page, 16177);
+    await applyToActive(page, "cn:16177");
     await pass("B");
     await pass("A");
-    await applyToActive(page, 16178);
-    await page.locator('[data-field-slot="0"] [data-card-print-id="16178"]').click();
+    await applyToActive(page, "cn:16178");
+    await page.locator('[data-field-slot="0"] [data-card-print-id="cn:16178"]').click();
     await submit(page, page.getByTestId("attack-btn-E1405"));
     const banner = page.getByTestId("board-prompt-banner");
     await expect(banner).toContainText("保留对手 3 只备战");
@@ -75,7 +79,9 @@ releaseTest(21971)(
     await expect(banner).toBeHidden();
     await expect(battle).toHaveAttribute("data-battle-current", "B");
     await expect(page.locator('[data-field-slot]:not([data-field-slot="0"])')).toHaveCount(3);
-    await expect(page.locator('[data-field-slot="1"] [data-card-print-id="11220"]')).toBeVisible();
+    await expect(
+      page.locator('[data-field-slot="1"] [data-card-print-id="cn:11220"]'),
+    ).toBeVisible();
   },
 );
 
@@ -91,14 +97,14 @@ releaseTest(14)(
         name: "End order",
         format: "standard",
         cards: [
-          { printId: 15668, count: 4 },
-          { printId: 17565, count: 4 },
-          { printId: 10, count: 52 },
+          { printId: "cn:15668", count: 4 },
+          { printId: "cn:17565", count: 4 },
+          { printId: "cn:10", count: 52 },
         ],
       },
       "Order",
     );
-    await applyToActive(page, 17565);
+    await applyToActive(page, "cn:17565");
     const battle = page.getByTestId("battle-screen");
     const before = await battle.boundingBox();
     await submit(page, page.getByTestId("pass-turn-btn"));

@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000007",
-      "printId": 11254,
+      "printId": "cn:11254",
       "setCode": "CBB1C",
       "collectorNumber": "07 01/09",
       "slotText": { "E0023": "给这只宝可梦也造成30伤害。" }
     },
     {
       "gameplayId": "GC-000007",
-      "printId": 11255,
+      "printId": "cn:11255",
       "setCode": "CBB1C",
       "collectorNumber": "07 02/09",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000007",
-      "printId": 11256,
+      "printId": "cn:11256",
       "setCode": "CBB1C",
       "collectorNumber": "07 03/09",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-000007",
-      "printId": 11257,
+      "printId": "cn:11257",
       "setCode": "CBB1C",
       "collectorNumber": "07 04/09",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-000007",
-      "printId": 11258,
+      "printId": "cn:11258",
       "setCode": "CBB1C",
       "collectorNumber": "07 05/09",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-000007",
-      "printId": 11260,
+      "printId": "cn:11260",
       "setCode": "CBB1C",
       "collectorNumber": "07 07/09",
       "slotText": {
@@ -54,7 +54,7 @@
     },
     {
       "gameplayId": "GC-000007",
-      "printId": 11262,
+      "printId": "cn:11262",
       "setCode": "CBB1C",
       "collectorNumber": "07 09/09",
       "slotText": {
@@ -63,7 +63,7 @@
     },
     {
       "gameplayId": "GC-000007",
-      "printId": 18367,
+      "printId": "cn:18367",
       "setCode": "CBB5C",
       "collectorNumber": "01 01/07",
       "slotText": {
@@ -72,7 +72,7 @@
     },
     {
       "gameplayId": "GC-000007",
-      "printId": 18368,
+      "printId": "cn:18368",
       "setCode": "CBB5C",
       "collectorNumber": "01 02/07",
       "slotText": {
@@ -81,7 +81,7 @@
     },
     {
       "gameplayId": "GC-000007",
-      "printId": 18369,
+      "printId": "cn:18369",
       "setCode": "CBB5C",
       "collectorNumber": "01 03/07",
       "slotText": {
@@ -90,7 +90,7 @@
     },
     {
       "gameplayId": "GC-000007",
-      "printId": 18370,
+      "printId": "cn:18370",
       "setCode": "CBB5C",
       "collectorNumber": "01 04/07",
       "slotText": {
@@ -99,7 +99,7 @@
     },
     {
       "gameplayId": "GC-000007",
-      "printId": 18371,
+      "printId": "cn:18371",
       "setCode": "CBB5C",
       "collectorNumber": "01 05/07",
       "slotText": {
@@ -108,7 +108,7 @@
     },
     {
       "gameplayId": "GC-000007",
-      "printId": 18372,
+      "printId": "cn:18372",
       "setCode": "CBB5C",
       "collectorNumber": "01 06/07",
       "slotText": {
@@ -117,7 +117,7 @@
     },
     {
       "gameplayId": "GC-000007",
-      "printId": 18373,
+      "printId": "cn:18373",
       "setCode": "CBB5C",
       "collectorNumber": "01 07/07",
       "slotText": {

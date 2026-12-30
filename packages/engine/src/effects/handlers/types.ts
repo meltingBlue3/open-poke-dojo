@@ -36,7 +36,7 @@ export interface EffectExecContext {
 export type EffectPromptMeta =
   | { kind: "prize"; prizeAction: "reveal" | "discard" | "swap_deck_top" }
   | { kind: "reason"; reason: string }
-  | { kind: "energy"; energyPrint: number }
+  | { kind: "energy"; energyPrint: string }
   | { kind: "transfer"; transferFrom?: number; transferTo?: number };
 
 export interface EffectHandler<K extends EffectNode["kind"]> {

@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001208",
-      "printId": 19248,
+      "printId": "cn:19248",
       "setCode": "PROMOSVEVENT03",
       "collectorNumber": "271/SV-P",
       "slotText": { "E2062": "造成自己场上【基础】宝可梦数量×20伤害。" }

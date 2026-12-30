@@ -118,7 +118,7 @@ it.each([0, 1])("L5 private choice %i persists, projects, restores and verifies"
 });
 
 it.each([
-  { id: interactiveId, data: { print: privatePrint + 1 } },
+  { id: interactiveId, data: { print: "cn:" + (privatePrint + "cn:1") } },
   { id: interactiveId, data: { print: privatePrint, extra: true } },
   { id: "wrong-plugin", data: { print: privatePrint } },
   { id: interactiveId, data: { print: NaN } },

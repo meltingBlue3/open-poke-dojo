@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000466",
-      "printId": 17497,
+      "printId": "cn:17497",
       "setCode": "CSV8C",
       "collectorNumber": "120/207",
       "slotText": {
@@ -11,7 +11,7 @@
     },
     {
       "gameplayId": "GC-000466",
-      "printId": 19212,
+      "printId": "cn:19212",
       "setCode": "CSVNC",
       "collectorNumber": "022/040",
       "slotText": {
@@ -20,7 +20,7 @@
     },
     {
       "gameplayId": "GC-000466",
-      "printId": 19438,
+      "printId": "cn:19438",
       "setCode": "CSV9.5C",
       "collectorNumber": "101/208",
       "slotText": {
@@ -29,7 +29,7 @@
     },
     {
       "gameplayId": "GC-000466",
-      "printId": 21474,
+      "printId": "cn:21474",
       "setCode": "CBB6C",
       "collectorNumber": "26 01/07",
       "slotText": {
@@ -38,7 +38,7 @@
     },
     {
       "gameplayId": "GC-000466",
-      "printId": 21475,
+      "printId": "cn:21475",
       "setCode": "CBB6C",
       "collectorNumber": "26 02/07",
       "slotText": {
@@ -47,7 +47,7 @@
     },
     {
       "gameplayId": "GC-000466",
-      "printId": 21476,
+      "printId": "cn:21476",
       "setCode": "CBB6C",
       "collectorNumber": "26 03/07",
       "slotText": {
@@ -56,7 +56,7 @@
     },
     {
       "gameplayId": "GC-000466",
-      "printId": 21477,
+      "printId": "cn:21477",
       "setCode": "CBB6C",
       "collectorNumber": "26 04/07",
       "slotText": {
@@ -65,7 +65,7 @@
     },
     {
       "gameplayId": "GC-000466",
-      "printId": 21478,
+      "printId": "cn:21478",
       "setCode": "CBB6C",
       "collectorNumber": "26 05/07",
       "slotText": {
@@ -74,7 +74,7 @@
     },
     {
       "gameplayId": "GC-000466",
-      "printId": 21479,
+      "printId": "cn:21479",
       "setCode": "CBB6C",
       "collectorNumber": "26 06/07",
       "slotText": {
@@ -83,7 +83,7 @@
     },
     {
       "gameplayId": "GC-000466",
-      "printId": 21480,
+      "printId": "cn:21480",
       "setCode": "CBB6C",
       "collectorNumber": "26 07/07",
       "slotText": {

@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001294",
-      "printId": 14707,
+      "printId": "cn:14707",
       "setCode": "CSV5C",
       "collectorNumber": "050/129",
       "slotText": { "E2658": "抛掷1次硬币如果为反面，则这个招式失败。" }

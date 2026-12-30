@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001037",
-      "printId": 22821,
+      "printId": "cn:22821",
       "setCode": "CSV10.6C",
       "collectorNumber": "032/086",
       "slotText": { "E1143": "如果这只宝可梦身上附着了【斗】能量的话，则追加造成20伤害。" }
     },
     {
       "gameplayId": "GC-001037",
-      "printId": 22904,
+      "printId": "cn:22904",
       "setCode": "CSV10.6C",
       "collectorNumber": "115/086",
       "slotText": {

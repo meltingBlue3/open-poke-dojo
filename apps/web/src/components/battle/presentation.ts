@@ -6,7 +6,7 @@ export function presentationReason(prompt: PlayerPrompt, envelope: BattleViewEnv
   return envelope.view.promptMeta?.reason ?? prompt.reason;
 }
 
-export function actionName(catalog: BattleCatalog, print: number | undefined, scriptId: string) {
+export function actionName(catalog: BattleCatalog, print: string | undefined, scriptId: string) {
   const card = print === undefined ? undefined : catalog[print];
   return (
     card?.abilitiesSummary.find((a) => a.behavior === scriptId)?.name ?? card?.name ?? "卡牌效果"

@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000160",
-      "printId": 17071,
+      "printId": "cn:17071",
       "setCode": "CBB4C",
       "collectorNumber": "01 01/07",
       "slotText": { "E0032": "抛掷2次硬币，造成正面次数×10伤害。" }
     },
     {
       "gameplayId": "GC-000160",
-      "printId": 17072,
+      "printId": "cn:17072",
       "setCode": "CBB4C",
       "collectorNumber": "01 02/07",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000160",
-      "printId": 17073,
+      "printId": "cn:17073",
       "setCode": "CBB4C",
       "collectorNumber": "01 03/07",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-000160",
-      "printId": 17074,
+      "printId": "cn:17074",
       "setCode": "CBB4C",
       "collectorNumber": "01 04/07",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-000160",
-      "printId": 17075,
+      "printId": "cn:17075",
       "setCode": "CBB4C",
       "collectorNumber": "01 05/07",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-000160",
-      "printId": 17076,
+      "printId": "cn:17076",
       "setCode": "CBB4C",
       "collectorNumber": "01 06/07",
       "slotText": {
@@ -54,7 +54,7 @@
     },
     {
       "gameplayId": "GC-000160",
-      "printId": 17077,
+      "printId": "cn:17077",
       "setCode": "CBB4C",
       "collectorNumber": "01 07/07",
       "slotText": {
@@ -63,7 +63,7 @@
     },
     {
       "gameplayId": "GC-000160",
-      "printId": 19974,
+      "printId": "cn:19974",
       "setCode": "CSV10C",
       "collectorNumber": "023/222",
       "slotText": {

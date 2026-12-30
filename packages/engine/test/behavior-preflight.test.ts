@@ -47,7 +47,7 @@ function config(): MatchConfig {
     },
     { ...identity("Energy"), category: "energy", basic: true, provides: [5] },
   ];
-  const deck = (head: number[]) => [...head, ...Array<number>(60 - head.length).fill(3)];
+  const deck = (head: string[]) => [...head, ...Array<string>(60 - head.length).fill("cn:3")];
   const order = Array.from({ length: 60 }, (_, i) => i);
   return {
     matchId: "l5-preflight",
@@ -63,10 +63,13 @@ function config(): MatchConfig {
       version: "l5",
       definitions: Object.fromEntries(defs.map((d) => [d.gameplayId, d])),
       prints: Object.fromEntries(
-        defs.map((d, i) => [i + 1, { printId: i + 1, gameplayId: d.gameplayId }]),
+        defs.map((d, i) => [
+          "cn:" + (i + 1),
+          { printId: "cn:" + (i + 1), gameplayId: d.gameplayId },
+        ]),
       ),
     },
-    decks: { A: deck([1, 2]), B: deck([1]) },
+    decks: { A: deck(["cn:1", "cn:2"]), B: deck(["cn:1"]) },
     random: { version: "scripted-tape-v1", tape: [true, order, order] },
   };
 }
@@ -99,7 +102,7 @@ function behaviors(allowed: boolean) {
       canExecuteEffect(s, seat, source, params) {
         expect(seat).toBe("A");
         expect(source).toBeTruthy();
-        expect(s.instances[source!]?.printId).toBe(2);
+        expect(s.instances[source!]?.printId).toBe("cn:2");
         expect(s.players.A.hand).toContain(source);
         expect(() => s.players.A.hand.splice(0, 1)).toThrow(/read-only/);
         expect(() => {

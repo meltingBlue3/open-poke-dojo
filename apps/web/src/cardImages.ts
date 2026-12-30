@@ -1,17 +1,14 @@
+import { formatPrintArtUrl } from "@open-poke-dojo/cards/print-id";
 import { catalog, cardsForFormat } from "./services/catalog";
-export function imageUrl(id: number, thumbnail = false) {
+export function imageUrl(id: string, thumbnail = false) {
   const root = import.meta.env.VITE_CARD_ART_ROOT?.trim().replace(/\/+$/, "");
-  if (!root) {
-    const base = import.meta.env.VITE_CARD_ART_BASE_URL?.trim().replace(/\/+$/, "");
-    if (!base) return null;
-    return base.includes("{printId}")
-      ? base.replaceAll("{printId}", String(id))
-      : `${base}/${id}.webp`;
-  }
-  return `${root}/${thumbnail ? "thumbs" : "webp"}/${id}.webp`;
+  const base = root
+    ? root + "/" + (thumbnail ? "thumbs" : "webp")
+    : import.meta.env.VITE_CARD_ART_BASE_URL?.trim();
+  return base ? formatPrintArtUrl(base, id) : null;
 }
 
-export function catalogImage(printId: number, thumbnail = false) {
+export function catalogImage(printId: string, thumbnail = false) {
   // Art is a physical-print asset, not a source of effective rules or card text.
   // Use the first format that supplies the print (primary format first).
   const card = catalog.formats.map((format) => cardsForFormat(format)[printId]).find(Boolean);

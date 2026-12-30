@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import {
   canonicalBytes,
+  normalizeHistoricalPackage,
   normalizePackageV2ToV3,
   packageBodySchema,
   readPackage,
@@ -19,7 +20,7 @@ function unsigned() {
 }
 function currentBody() {
   const body = unsigned();
-  return Object.assign(body, normalizePackageV2ToV3(body));
+  return Object.assign(body, normalizeHistoricalPackage(body));
 }
 const sign = (body: object) => canonicalBytes({ ...body, sha256: sha(canonicalBytes(body)) });
 
@@ -135,4 +136,31 @@ test("all applicable refinements run on dirty rows in order with their original 
       [definition, "Energy damage response requires special Energy and effects"],
     ].map(([path, message]) => ({ code: "custom", path, message })),
   );
+});
+
+test("V3 verifies its numeric archive before normalizing; V4 never accepts a numeric print", () => {
+  const original = unsigned();
+  const v3 = normalizePackageV2ToV3(original);
+  const bytes = sign(v3);
+  const actual = readPackage(bytes, sha);
+  const expected = readPackage(Buffer.from(sample), sha);
+  expect(actual.sha256).toBe(sha(canonicalBytes(v3)));
+  expect(actual.profiles.standard!.content).toEqual(expected.profiles.standard!.content);
+  expect(actual.presets).toEqual(expected.presets);
+  const v4 = currentBody();
+  for (const change of [
+    () => {
+      v4.prints[0].printId = 1;
+    },
+    () => {
+      v4.formats[0].playablePrintIds[0] = 1;
+    },
+    () => {
+      v4.presets[0].cards[0].printId = 1;
+    },
+  ]) {
+    Object.assign(v4, currentBody());
+    change();
+    expect(() => readPackage(sign(v4), sha)).toThrow();
+  }
 });

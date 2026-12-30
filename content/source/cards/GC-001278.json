@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001278",
-      "printId": 17532,
+      "printId": "cn:17532",
       "setCode": "CSV8C",
       "collectorNumber": "155/207",
       "slotText": { "E0003": "选择自己牌库中的1张宝可梦，在给对手看过之后，加入手牌。并重洗牌库。" }
     },
     {
       "gameplayId": "GC-001278",
-      "printId": 18500,
+      "printId": "cn:18500",
       "setCode": "CBB5C",
       "collectorNumber": "20 01/07",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-001278",
-      "printId": 18501,
+      "printId": "cn:18501",
       "setCode": "CBB5C",
       "collectorNumber": "20 02/07",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-001278",
-      "printId": 18502,
+      "printId": "cn:18502",
       "setCode": "CBB5C",
       "collectorNumber": "20 03/07",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-001278",
-      "printId": 18503,
+      "printId": "cn:18503",
       "setCode": "CBB5C",
       "collectorNumber": "20 04/07",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-001278",
-      "printId": 18504,
+      "printId": "cn:18504",
       "setCode": "CBB5C",
       "collectorNumber": "20 05/07",
       "slotText": {
@@ -54,7 +54,7 @@
     },
     {
       "gameplayId": "GC-001278",
-      "printId": 18505,
+      "printId": "cn:18505",
       "setCode": "CBB5C",
       "collectorNumber": "20 06/07",
       "slotText": {
@@ -63,7 +63,7 @@
     },
     {
       "gameplayId": "GC-001278",
-      "printId": 18506,
+      "printId": "cn:18506",
       "setCode": "CBB5C",
       "collectorNumber": "20 07/07",
       "slotText": {

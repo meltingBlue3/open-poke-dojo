@@ -2,11 +2,11 @@ import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import type { SeatId } from "@open-poke-dojo/engine";
 
 export type ProjectedLogSegment =
-  { kind: "text"; text: string } | { kind: "card"; printId: number; name: string };
+  { kind: "text"; text: string } | { kind: "card"; printId: string; name: string };
 
 function interleaveCardSegments(
-  prints: readonly number[],
-  cardName: (printId: number) => string,
+  prints: readonly string[],
+  cardName: (printId: string) => string,
 ): ProjectedLogSegment[] {
   const segments: ProjectedLogSegment[] = [];
   prints.forEach((printId, idx) => {
@@ -27,7 +27,7 @@ function formatCoinOutcome(flips: readonly boolean[]): string {
 export function describeProjectedEventSegments(
   ev: BattleViewEnvelope["recentEvents"][number],
   seatLabel: (seat: SeatId) => string,
-  cardName: (printId: number) => string,
+  cardName: (printId: string) => string,
   attackName: (id: string) => string = (id) => id,
 ): ProjectedLogSegment[] {
   const actor = seatLabel(ev.seat);
@@ -94,7 +94,7 @@ export function describeProjectedEventSegments(
 export function describeProjectedEvent(
   ev: BattleViewEnvelope["recentEvents"][number],
   seatLabel: (seat: SeatId) => string,
-  cardName: (printId: number) => string,
+  cardName: (printId: string) => string,
   attackName: (id: string) => string = (id) => id,
 ): string {
   const actor = seatLabel(ev.seat);

@@ -42,7 +42,7 @@ export function result(
 ) {
   const prizes = (seat: SeatId) => s.players[seat].prizes.filter((p) => !p.card).length;
   const stats = { ...s.stats, totalDamage: 0, supportersPlayed: 0 };
-  const keys = new Set<number>();
+  const keys = new Set<string>();
   for (const { event: e } of events) {
     if (e.type === "damage") stats.totalDamage += e.D6;
     if (e.type === "trainerUsed")

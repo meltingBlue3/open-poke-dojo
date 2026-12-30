@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000994",
-      "printId": 22466,
+      "printId": "cn:22466",
       "setCode": "CSV10.5C",
       "collectorNumber": "011/086",
       "slotText": { "E0907": "如果对手的战斗宝可梦处于特殊状态的话，则追加造成120伤害。" }
     },
     {
       "gameplayId": "GC-000994",
-      "printId": 22551,
+      "printId": "cn:22551",
       "setCode": "CSV10.5C",
       "collectorNumber": "096/086",
       "slotText": {

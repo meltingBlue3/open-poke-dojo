@@ -2,7 +2,7 @@ import type { PublicCardFaces, PublicCatalog } from "./catalog.js";
 
 /** Physical print metadata only. No gameplay identity is inferred by the discovery index. */
 export interface CatalogPrintSummary {
-  printId: number;
+  printId: string;
   name: string;
   category: "pokemon" | "trainer" | "energy" | "unknown";
   attribute: number | null;
@@ -14,7 +14,7 @@ export interface PublicCatalogBrowseRow extends CatalogPrintSummary {
   availability: "playable" | "catalog_only";
   /** Physical tournament verdict, independent of inclusion in the selected practice profile. */
   eligibility: "legal" | "illegal" | "unknown";
-  artPrintId?: number | null;
+  artPrintId?: string | null;
   showcaseOrder?: number;
   accentHex?: string;
 }

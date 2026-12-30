@@ -14,19 +14,19 @@ import {
 } from "@open-poke-dojo/engine";
 import { materialize } from "@open-poke-dojo/rules";
 import { act, answer, hand, input, open, permutation } from "./match.js";
-export const deck = (opening: number[], tail: number[] = [], filler = 16129) => [
+export const deck = (opening: string[], tail: string[] = [], filler = "cn:16129") => [
   ...opening,
-  ...Array<number>(60 - opening.length - tail.length).fill(filler),
+  ...Array<string>(60 - opening.length - tail.length).fill(filler),
   ...tail,
 ];
 
 export function starter(
   { content, rules }: LoadedPackage["profiles"][string],
-  defaultActive: number,
-  filler = 16129,
+  defaultActive: string,
+  filler = "cn:16129",
 ) {
   return function start(
-    A: number[],
+    A: string[],
     {
       B = [defaultActive],
       tail = [],
@@ -34,8 +34,8 @@ export function starter(
       benchB = [],
       tape = [],
     }: {
-      B?: number[];
-      tail?: number[];
+      B?: string[];
+      tail?: string[];
       benchA?: number[];
       benchB?: number[];
       tape?: (boolean | number[])[];
@@ -77,13 +77,13 @@ export function resume(s: S) {
 
 export const pass = (s: S) => act(s, { kind: "pass" });
 export const cycle = (s: S) => pass(pass(s));
-export const attach = (s: S, id: number, target = 0) =>
+export const attach = (s: S, id: string, target = 0) =>
   act(s, { kind: "attach", card: hand(s, s.current, id), target });
-export const can = (s: S, id: number) =>
+export const can = (s: S, id: string) =>
   legalActions(s, s.current, DEFAULT_RULE_SCRIPTS).some(
     (a) => a.kind === "trainer" && a.cards.includes(hand(s, s.current, id)),
   );
-export const play = (s: S, id: number) =>
+export const play = (s: S, id: string) =>
   act(s, { kind: "trainer", cards: [hand(s, s.current, id)] });
 export const prints = (s: S, cards: string[]) => cards.map((c) => s.instances[c]!.printId);
 
@@ -92,7 +92,7 @@ export function prompt(s: S, seat: SeatId = s.current) {
   if (!("prompt" in v) || !v.prompt) throw Error("no choice for " + seat);
   return v.prompt;
 }
-export function select(s: S, ...ids: number[]) {
+export function select(s: S, ...ids: string[]) {
   const p = prompt(s);
   const pool =
     p.candidates ??
@@ -137,7 +137,7 @@ export const moves = (s: S) =>
 export const invoke = (s: S, slot: string, target = 0) => act(s, { kind: "ability", target, slot });
 export const hosts = (s: S, slot: string) =>
   actions(s).flatMap((a) => (a.kind === "ability" && a.slot === slot ? [a.target] : []));
-export const evolve = (s: S, id: number, target = 0, candy?: number) =>
+export const evolve = (s: S, id: string, target = 0, candy?: string) =>
   act(s, {
     kind: "evolve",
     card: hand(s, s.current, id),

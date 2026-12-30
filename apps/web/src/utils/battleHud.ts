@@ -7,7 +7,7 @@ import type {
 
 export type BattleCatalog = Readonly<
   Record<
-    number,
+    string,
     CardPresentation & {
       hpBonus?: number;
       switchSide?: "self" | "opponent";
@@ -16,7 +16,7 @@ export type BattleCatalog = Readonly<
 >;
 
 export interface ProjectedEntityShape {
-  print: number;
+  print: string;
   hp: number;
   maxHp?: number;
   retreatCost?: number;
@@ -28,8 +28,8 @@ export interface ProjectedEntityShape {
   cannotRetreat?: boolean;
   weaknessOverride?: { attribute: number; factor: number } | null;
   roles: string[];
-  forms: number[][];
-  attachments: number[];
+  forms: string[][];
+  attachments: string[];
 }
 
 // Live values include conditional Energy and Tool suppression. Printed HP is the baseline for bonuses.

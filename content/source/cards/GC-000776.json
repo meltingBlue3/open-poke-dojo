@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000776",
-      "printId": 18036,
+      "printId": "cn:18036",
       "setCode": "CSVH4eC",
       "collectorNumber": "020/049",
       "slotText": { "E0069": "从自己牌库上方抽取2张卡牌。" }
     },
     {
       "gameplayId": "GC-000776",
-      "printId": 18201,
+      "printId": "cn:18201",
       "setCode": "CSVH4C",
       "collectorNumber": "008/059",
       "slotText": {

@@ -16,12 +16,16 @@ import {
 
 function example() {
   const content: MatchContentBundle = { version: "test-1", prints: {}, definitions: {} };
-  for (const id of [11, 12, 13, 14]) {
-    const gameplayId = String(id) as GameplayCardId;
-    const base = { gameplayId, definitionId: ("d" + id) as CardDefinitionId, name: "Print " + id };
+  for (const id of ["cn:11", "cn:12", "cn:13", "cn:14"]) {
+    const gameplayId = id.slice(3) as GameplayCardId;
+    const base = {
+      gameplayId,
+      definitionId: ("d" + id.slice(3)) as CardDefinitionId,
+      name: "Print " + id,
+    };
     content.prints[id] = { printId: id, gameplayId, formats: ["standard"] };
     content.definitions[gameplayId] =
-      id === 11
+      id === "cn:11"
         ? { ...base, category: "energy", basic: true, provides: [1] }
         : {
             ...base,
@@ -40,8 +44,8 @@ function example() {
           };
   }
   const rules = { ...standardRuleset, format: "standard" as const };
-  const A = [12, ...Array<number>(59).fill(11)],
-    B = [13, ...A.slice(1)];
+  const A = ["cn:12", ...Array<string>(59).fill("cn:11")],
+    B = ["cn:13", ...A.slice(1)];
   return { content, rules, A, B };
 }
 
@@ -53,11 +57,11 @@ test("only the two legal rosters enter the match, and unresolved pairs are refus
   expect(materialize(content, rules, { A, B: A.slice(1) }, DEFAULT_RULE_SCRIPTS)).toBeNull();
   // Both definitions in one deck are also subject to the same explicit block.
   expect(
-    materialize(content, rules, { A: [13, ...A.slice(0, 59)], B: A }, DEFAULT_RULE_SCRIPTS),
+    materialize(content, rules, { A: ["cn:13", ...A.slice(0, 59)], B: A }, DEFAULT_RULE_SCRIPTS),
   ).toBeNull();
   const pair = materialize(content, rules, { A, B: A }, DEFAULT_RULE_SCRIPTS)!;
   expect(pair.rosters).toEqual({ A, B: A });
-  expect(Object.keys(pair.content.prints)).toEqual(["11", "12"]);
+  expect(Object.keys(pair.content.prints).sort()).toEqual(["cn:11", "cn:12"]);
   expect(Object.keys(pair.content.definitions)).toEqual(["11", "12"]);
   expect(pair.content.definitions["12"]).toEqual(content.definitions["12"]);
   expect(pair.content.definitions["12"]).not.toBe(content.definitions["12"]);
@@ -66,28 +70,28 @@ test("only the two legal rosters enter the match, and unresolved pairs are refus
 
 test("alternate prints share copy limits and one definition, while roster order and roles survive", () => {
   const { content, rules, A, B } = example();
-  content.prints[15] = { ...content.prints[12]!, printId: 15 };
+  content.prints["cn:15"] = { ...content.prints["cn:12"]!, printId: "cn:15" };
   const mon = content.definitions["12"]!;
   mon.asAttachment = "pokemon_tool";
   mon.grant = { id: "grant" as AbilitySlotId, name: "Grant", script: "heal" };
-  const prints = [12, 15, 15, 12, ...A.slice(4)];
+  const prints = ["cn:12", "cn:15", "cn:15", "cn:12", ...A.slice(4)];
   const result = materialize(content, rules, { A: prints, B }, DEFAULT_RULE_SCRIPTS)!;
   expect(result.rosters.A).toEqual(prints);
-  expect(Object.keys(result.content.prints)).toEqual(["11", "12", "13", "15"]);
+  expect(Object.keys(result.content.prints).sort()).toEqual(["cn:11", "cn:12", "cn:13", "cn:15"]);
   expect(Object.keys(result.content.definitions)).toEqual(["11", "12", "13"]);
   expect(result.content.definitions["12"]).toEqual(mon);
-  prints[4] = 15;
+  prints[4] = "cn:15";
   expect(materialize(content, rules, { A: prints, B }, DEFAULT_RULE_SCRIPTS)).toBeNull();
-  expect(result.rosters.A[4]).toBe(11);
+  expect(result.rosters.A[4]).toBe("cn:11");
   for (const ruleTag of ["prism_star", "ace_spec", "radiant"] as const) {
     mon.ruleTags = [ruleTag];
     expect(
-      materialize(content, rules, { A: [15, ...A.slice(0, 59)], B }, DEFAULT_RULE_SCRIPTS),
+      materialize(content, rules, { A: ["cn:15", ...A.slice(0, 59)], B }, DEFAULT_RULE_SCRIPTS),
     ).toBeNull();
     expect(materialize(content, rules, { A, B }, DEFAULT_RULE_SCRIPTS)).not.toBeNull();
   }
-  content.prints[15]!.formats = ["expanded"];
-  for (const head of [11, 15, 999]) {
+  content.prints["cn:15"]!.formats = ["expanded"];
+  for (const head of ["cn:11", "cn:15", "cn:999"]) {
     expect(
       materialize(content, rules, { A: [head, ...A.slice(1)], B }, DEFAULT_RULE_SCRIPTS),
     ).toBeNull();
@@ -101,7 +105,7 @@ test("strict engine suppression conflict is still checked on the reduced match",
   if (mon.category !== "pokemon" || rival.category !== "pokemon") throw Error("fixture");
   mon.abilities = [{ id: "s" as AbilitySlotId, name: "Suppress", script: "suppress_active" }];
   rival.abilities = [{ id: "g" as AbilitySlotId, name: "Gas", script: "gas" }];
-  const open = (rivalDeck: number[]) => {
+  const open = (rivalDeck: string[]) => {
     const m = materialize(content, rules, { A, B: rivalDeck }, DEFAULT_RULE_SCRIPTS)!;
     return createMatch(
       {

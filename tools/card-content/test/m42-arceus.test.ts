@@ -43,17 +43,17 @@ import {
   place,
 } from "./m41-fixture.js";
 
-const arceus = 9890;
-const vstar = 9891;
-const fighting = 12656;
-const lugia = 10687;
-const lugiaStar = 10688;
-const calyrex = 6853;
-const calyrexMax = 6854;
-const special = 9181;
+const arceus = "cn:9890";
+const vstar = "cn:9891";
+const fighting = "cn:12656";
+const lugia = "cn:10687";
+const lugiaStar = "cn:10688";
+const calyrex = "cn:6853";
+const calyrexMax = "cn:6854";
+const special = "cn:9181";
 const starbirth = "V0017";
 
-function addPrint(c: MatchContentBundle, from: MatchContentBundle, printId: number) {
+function addPrint(c: MatchContentBundle, from: MatchContentBundle, printId: string) {
   const print = from.prints[printId]!;
   c.prints[printId] = { ...structuredClone(print), formats: [format] };
   c.definitions[print.gameplayId] = structuredClone(lookup(from, printId));
@@ -87,7 +87,7 @@ function useStar(s: ReturnType<typeof start>, count: number, filler = psychic) {
     allowZero: true,
   });
   expect(prompt(s).candidates).toHaveLength(s.players.A.deck.length);
-  return select(resume(s), ...Array<number>(count).fill(filler));
+  return select(resume(s), ...Array<string>(count).fill(filler));
 }
 
 test.each([0, 1, 2])(
@@ -111,7 +111,7 @@ test.each([0, 1, 2])(
 );
 
 test("M4.2 Starbirth candidates and selected identities remain private before and after search", () => {
-  const openSearch = (filler: number) => invoke(starSearch(2, filler), starbirth);
+  const openSearch = (filler: string) => invoke(starSearch(2, filler), starbirth);
   const a = openSearch(psychic);
   const b = openSearch(fighting);
   expect(prompt(a).candidates).not.toEqual(prompt(b).candidates);
@@ -138,18 +138,18 @@ test("M4.2 Starbirth candidates and selected identities remain private before an
 
 function vstarAttackSetup() {
   let s = start(
-    { opening: [30009, 10234, arceus, vstar, psychic], bench: [2] },
+    { opening: ["cn:30009", "cn:10234", arceus, vstar, psychic], bench: [2] },
     { opening: [calyrex] },
     {
       tape: [permutation(44).reverse()],
       extraFixtures(c) {
-        addPrint(c, stage3Content, 30009);
-        addPrint(c, stage3Content, 10234);
+        addPrint(c, stage3Content, "cn:30009");
+        addPrint(c, stage3Content, "cn:10234");
       },
     },
   );
   s = cycle(attach(s, psychic));
-  s = evolve(evolve(s, 10234), vstar, 1);
+  s = evolve(evolve(s, "cn:10234"), vstar, 1);
   expect(moves(s)).toContain("v-attack");
   expect(hosts(s, starbirth)).toEqual([1]);
   return s;
@@ -310,11 +310,11 @@ test("M4.3 Nova also accepts an ordinary V together with evolved hosts", () => {
 
 test("M4.3 a real Tera ex cannot receive Trinity Charge despite being a valid own Pokemon", () => {
   let s = start(
-    { opening: [arceus, dreepy, 12383, 17606, psychic, psychic], bench: [1] },
+    { opening: [arceus, dreepy, "cn:12383", "cn:17606", psychic, psychic], bench: [1] },
     { opening: [calyrex] },
     { tape: [permutation(44).reverse()] },
   );
-  s = evolve(cycle(attach(s, psychic)), 17606, 1, 12383);
+  s = evolve(cycle(attach(s, psychic)), "cn:17606", 1, "cn:12383");
   s = select(attack(attach(s, psychic), "E0840"), psychic);
   expect(prompt(s).options.map((r) => String(r).split("-").at(-1))).toEqual(["0"]);
   verify(target(s, 0));
@@ -342,7 +342,7 @@ test("M4.3 an illegal non-V energy host and a tampered partial assignment fail c
 });
 
 test("M4.2 Starbirth and a distinct tool-granted VSTAR ability share the same quota", () => {
-  const stone = 11000;
+  const stone = "cn:11000";
   const catalog = packageM41.formats
     .map((f) => packageM41.profiles[f]!.content)
     .find((content) => content.prints[stone])!;
@@ -367,9 +367,9 @@ test("M4.2 Starbirth and a distinct tool-granted VSTAR ability share the same qu
 
 // Verification-only identities avoid changing tags on any historical print
 // or existing fixture. The original V-UNION fixture carries both tags.
-function addUnionPart(c: MatchContentBundle, id: number, onlyUnion: boolean) {
+function addUnionPart(c: MatchContentBundle, id: string, onlyUnion: boolean) {
   if (!onlyUnion) return addPrint(c, stage3Content, id);
-  const original = structuredClone(lookup(stage3Content, id - 400));
+  const original = structuredClone(lookup(stage3Content, "cn:" + (Number(id.slice(3)) - 400)));
   if (original.category !== "pokemon") throw Error("expected union part");
   const gameplayId = ("m42-union-" + id) as GameplayCardId;
   c.prints[id] = { printId: id, gameplayId, formats: [format] };
@@ -385,20 +385,20 @@ function addUnionPart(c: MatchContentBundle, id: number, onlyUnion: boolean) {
 test.each([false, true])(
   "M4.2 an assembled V-UNION host does not require a redundant V tag (union-only=%s)",
   (onlyUnion) => {
-    const parts = [30011, 30012, 30013, 30014].map((id) => id + (onlyUnion ? 400 : 0));
+    const parts = [30011, 30012, 30013, 30014].map((id) => "cn:" + (id + (onlyUnion ? 400 : 0)));
     let s = start(
-      { opening: [arceus, ...parts, 9001, psychic], draws: [psychic, psychic] },
+      { opening: [arceus, ...parts, "cn:9001", psychic], draws: [psychic, psychic] },
       { opening: [calyrex] },
       {
         tape: [permutation(37).reverse()],
         extraFixtures(c) {
-          addPrint(c, stage3Content, 9001);
+          addPrint(c, stage3Content, "cn:9001");
           for (const id of parts) addUnionPart(c, id, onlyUnion);
         },
       },
     );
     s = attach(cycle(attach(s, psychic)), psychic);
-    s = play(s, 9001);
+    s = play(s, "cn:9001");
     const assemble = actions(s).find((a) => a.kind === "assemble");
     if (!assemble) throw Error("expected four discarded parts");
     s = act(s, assemble);

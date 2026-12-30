@@ -186,7 +186,9 @@ function PokemonArtworkSvg({
   attr: AttributeMeta;
 }) {
   const isRuleBox = card.ruleTags.length > 0;
-  const variant = card.printId % 5;
+  const variant = card.printId.startsWith("cn:")
+    ? Number(BigInt(card.printId.slice(3)) % 5n)
+    : Array.from(card.printId).reduce((sum, char) => (sum + char.charCodeAt(0)) % 5, 0);
 
   return (
     <svg viewBox="0 0 180 108" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">

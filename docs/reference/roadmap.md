@@ -107,3 +107,5 @@ M6.5 的 293 个定义、437 张印刷经 [M7.15](../archive/milestones/std-pres
 
 1. **深度规则规范全集（`00–13` + 裁定证据索引 + 覆盖矩阵 JSON/XLSX）**：已完整归档至 [docs/specs/battle-rules/](../specs/battle-rules/spec.md)，作为本仓库 Layer 3 细粒度规范真相源；原始基线数据保持 SHA-256 逐字节完整。
 2. **双端交互 HTML 原型（客户端 v10 + 对战棋盘 v9）**：因含内联打包卡图资源暂存于本地草稿目录；进入 Stage 5 前端实现时按需作为交互参照，待 React 实现上线后直接以线上代码为准，遵循 MVD 防腐原则。
+
+M3b：正式印刷、预组、协议与卡图统一使用 Silver `print_uid`，见[跨语种印刷 ID 迁移](../archive/milestones/canonical-print-uids-m3b.md)。

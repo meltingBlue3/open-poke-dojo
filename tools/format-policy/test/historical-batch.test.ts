@@ -11,8 +11,8 @@ test("Step 3 retains all 67 prints, with the original scope and canonical-ID sig
   expect(run("verify", "step3")).toEqual({
     registered: 67,
     active: 67,
-    activeFactsSha256: "922487b300aaf6b9c9005b5e1b2f982fd0843916314bf56ea59a192ee227fa9e",
-    reviewSha256: "6a4dad0d0030d06b7ec49c57ed49e4ac3e0139e9a15f7136b6cad4af9b8cad73",
+    activeFactsSha256: "4904961890dd0b6fa2d1b3479ef221ef8c9f48c9ca59b41eb3f406a735ad25c2",
+    reviewSha256: "ae877d2f00353955a364490ada56c10f74a9b769ab83c66413d8be6d908f94f0",
   });
   expect(run("scope", "step3")).toMatchObject({
     products: ["CS1.5C", "CS1DC", "CSVE1C2"],

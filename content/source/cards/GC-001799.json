@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001799",
-      "printId": 4166,
+      "printId": "cn:4166",
       "setCode": "CSAC",
       "collectorNumber": "024/024",
       "text": "从手牌附着此卡前，须弃置另一张手牌。附着后可提供任一属性的能量，但总计只有1个能量。"

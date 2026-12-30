@@ -1,3 +1,4 @@
+import { comparePrintId } from "@open-poke-dojo/cards/print-id";
 // Reconstruct each historical review, including superseded Step 1 registry rows.
 // No database is needed for the active facts/registry integrity checks.
 import { readFileSync } from "node:fs";
@@ -17,7 +18,7 @@ function reviewed(batch, previous) {
         (e) => e.uri === scope.evidence.uri && e.revision === scope.evidence.revision,
       ),
     )
-    .sort((a, b) => a.printId - b.printId);
+    .sort((a, b) => comparePrintId(a.printId, b.printId));
   const digest = fingerprint(rows.map((row) => [row.printId, fingerprint(row)]));
   if (digest !== (previous ? batch.retainedFactsSha256 : r.factsSha256))
     throw Error("Changed reviewed facts");
@@ -25,7 +26,9 @@ function reviewed(batch, previous) {
     ...rows.map((row) => row.printId),
     ...(previous ? batch.supersededPrintIds : []),
   ]);
-  const prints = x.prints.filter((p) => ids.has(p.printId)).sort((a, b) => a.printId - b.printId);
+  const prints = x.prints
+    .filter((p) => ids.has(p.printId))
+    .sort((a, b) => comparePrintId(a.printId, b.printId));
   if (
     prints.length !== r.registered ||
     fingerprint(

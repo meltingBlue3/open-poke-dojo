@@ -11,7 +11,7 @@ import {
 import { z } from "zod";
 
 export interface PracticeException {
-  printId: number;
+  printId: string;
   gameplayId: string;
   setCode: string;
   collectorNumber: string;
@@ -47,7 +47,7 @@ export interface Authoring extends Omit<PackageBody, "formats"> {
   reviewedDefinitions: string[];
   eligibility: {
     policies: Policy[];
-    facts: { printId: number; gameplayId: string; facts: PrintFacts }[];
+    facts: { printId: string; gameplayId: string; facts: PrintFacts }[];
   };
   formats: AuthoringFormat[];
 }

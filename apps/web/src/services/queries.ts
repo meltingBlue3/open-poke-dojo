@@ -1,3 +1,4 @@
+import { comparePrintId } from "@open-poke-dojo/cards/print-id";
 import { QueryClient, useQuery, useQueries } from "@tanstack/react-query";
 import type { Format } from "@open-poke-dojo/cards/client";
 import {
@@ -19,8 +20,8 @@ export const dojoQueryClient = new QueryClient({
   },
 });
 
-function printQuery(format: Format, printIds: readonly number[], enabled = true) {
-  const ids = [...new Set(printIds)].sort((a, b) => a - b);
+function printQuery(format: Format, printIds: readonly string[], enabled = true) {
+  const ids = [...new Set(printIds)].sort(comparePrintId);
   return {
     queryKey: [
       "printed-faces",
@@ -55,18 +56,18 @@ function printQuery(format: Format, printIds: readonly number[], enabled = true)
     staleTime: Infinity,
   };
 }
-export function usePrintFaces(format: Format, ids: readonly number[], enabled = true) {
+export function usePrintFaces(format: Format, ids: readonly string[], enabled = true) {
   return useQuery(printQuery(format, ids, enabled));
 }
 interface DeckScope {
   format: Format;
-  cards: readonly { printId: number }[];
+  cards: readonly { printId: string }[];
 }
 export function useDeckProfiles(decks: readonly DeckScope[]) {
-  const groups = new Map<Format, Set<number>>();
+  const groups = new Map<Format, Set<string>>();
   for (const deck of decks) {
     if (!catalog.formats.includes(deck.format)) continue;
-    const ids = groups.get(deck.format) ?? new Set<number>();
+    const ids = groups.get(deck.format) ?? new Set<string>();
     for (const card of deck.cards) ids.add(card.printId);
     groups.set(deck.format, ids);
   }

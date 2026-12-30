@@ -26,7 +26,7 @@ import {
 const standardFaces = cardsForFormat("standard");
 
 function makeFace(
-  overrides: Partial<CardCatalogEntry> & { printId: number; name: string },
+  overrides: Partial<CardCatalogEntry> & { printId: string; name: string },
 ): CardCatalogEntry {
   return {
     gameplayId: `card-${overrides.printId}`,
@@ -56,55 +56,60 @@ describe("Deck builder rules, sorting, text export, and draft sync", () => {
 
   it("enforces same-name 4-copy, Radiant 1-copy, ACE SPEC 1-copy, Prism Star 1-copy, and unlimited basic energy", () => {
     const monA1 = makeFace({
-      printId: 101,
+      printId: "cn:101",
       name: "喷火龙ex",
       category: "pokemon",
       stage: "stage2",
     });
     const monA2 = makeFace({
-      printId: 102,
+      printId: "cn:102",
       name: "喷火龙ex",
       category: "pokemon",
       stage: "stage2",
     });
-    const rad1 = makeFace({ printId: 201, name: "光辉甲贺忍蛙", ruleTags: ["radiant"] });
-    const rad2 = makeFace({ printId: 202, name: "光辉喷火龙", ruleTags: ["radiant"] });
+    const rad1 = makeFace({ printId: "cn:201", name: "光辉甲贺忍蛙", ruleTags: ["radiant"] });
+    const rad2 = makeFace({ printId: "cn:202", name: "光辉喷火龙", ruleTags: ["radiant"] });
     const ace1 = makeFace({
-      printId: 301,
+      printId: "cn:301",
       name: "首选捕捉器",
       category: "trainer",
       ruleTags: ["ace_spec"],
     });
     const ace2 = makeFace({
-      printId: 302,
+      printId: "cn:302",
       name: "英雄披风",
       category: "trainer",
       ruleTags: ["ace_spec"],
     });
     const prism = makeFace({
-      printId: 401,
+      printId: "cn:401",
       name: "火力工厂◇",
       category: "trainer",
       ruleTags: ["prism_star"],
     });
-    const basicE = makeFace({ printId: 501, name: "基本火能量", category: "energy", basic: true });
+    const basicE = makeFace({
+      printId: "cn:501",
+      name: "基本火能量",
+      category: "energy",
+      basic: true,
+    });
     const faces = {
-      101: monA1,
-      102: monA2,
-      201: rad1,
-      202: rad2,
-      301: ace1,
-      302: ace2,
-      401: prism,
-      501: basicE,
+      "cn:101": monA1,
+      "cn:102": monA2,
+      "cn:201": rad1,
+      "cn:202": rad2,
+      "cn:301": ace1,
+      "cn:302": ace2,
+      "cn:401": prism,
+      "cn:501": basicE,
     };
 
     // 4 copies across two different printIds of the same name block a 5th copy
     expect(
       checkCanAddCard(
         [
-          { printId: 101, count: 2 },
-          { printId: 102, count: 2 },
+          { printId: "cn:101", count: 2 },
+          { printId: "cn:102", count: 2 },
         ],
         monA2,
         faces,
@@ -112,41 +117,43 @@ describe("Deck builder rules, sorting, text export, and draft sync", () => {
     ).toMatchObject({ allowed: false, limitKind: "copy_limit" });
 
     // Radiant limit is deck-wide (even different Radiant Pokémon)
-    expect(checkCanAddCard([{ printId: 201, count: 1 }], rad2, faces)).toMatchObject({
+    expect(checkCanAddCard([{ printId: "cn:201", count: 1 }], rad2, faces)).toMatchObject({
       allowed: false,
       limitKind: "radiant",
     });
 
     // ACE SPEC limit is deck-wide
-    expect(checkCanAddCard([{ printId: 301, count: 1 }], ace2, faces)).toMatchObject({
+    expect(checkCanAddCard([{ printId: "cn:301", count: 1 }], ace2, faces)).toMatchObject({
       allowed: false,
       limitKind: "ace_spec",
     });
 
     // Prism Star limit is 1 per name
-    expect(checkCanAddCard([{ printId: 401, count: 1 }], prism, faces)).toMatchObject({
+    expect(checkCanAddCard([{ printId: "cn:401", count: 1 }], prism, faces)).toMatchObject({
       allowed: false,
       limitKind: "prism_star",
     });
 
     // Total size is enforced at save time, not during editing
-    expect(checkCanAddCard([{ printId: 501, count: 12 }], basicE, faces)).toEqual({
+    expect(checkCanAddCard([{ printId: "cn:501", count: 12 }], basicE, faces)).toEqual({
       allowed: true,
     });
-    expect(checkCanAddCard([{ printId: 501, count: 60 }], basicE, faces)).toMatchObject({
+    expect(checkCanAddCard([{ printId: "cn:501", count: 60 }], basicE, faces)).toMatchObject({
       allowed: true,
     });
-    expect(applyCardQuantityChange([{ printId: 501, count: 60 }], 501, 61)[0]?.count).toBe(61);
+    expect(
+      applyCardQuantityChange([{ printId: "cn:501", count: 60 }], "cn:501", 61)[0]?.count,
+    ).toBe(61);
   });
 
   it("updates card quantities in-place and keeps default structure order stable on +/- edits", () => {
     const initial = [
-      { printId: 10, count: 2 },
-      { printId: 20, count: 3 },
-      { printId: 30, count: 1 },
+      { printId: "cn:10", count: 2 },
+      { printId: "cn:20", count: 3 },
+      { printId: "cn:30", count: 1 },
     ];
-    const updated = applyCardQuantityChange(initial, 10, 3);
-    expect(updated.map((e) => e.printId)).toEqual([10, 20, 30]);
+    const updated = applyCardQuantityChange(initial, "cn:10", 3);
+    expect(updated.map((e) => e.printId)).toEqual(["cn:10", "cn:20", "cn:30"]);
     expect(updated[0]?.count).toBe(3);
 
     const preset = PRESET_DECKS[0]!;

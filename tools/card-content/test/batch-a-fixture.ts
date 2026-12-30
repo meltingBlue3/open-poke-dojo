@@ -10,20 +10,20 @@ export const batch = readPackage(bytes, sha256);
 
 // No Pokémon, Pokémon Tools, Stadiums or Special Energy ship in Batch A.
 // Supply these targets only for tests. No fixture card goes into content/source.
-export const basic = 90001,
-  large = 90002,
-  box = 90003,
-  first = 90004,
-  second = 90005,
-  tool = 90006,
-  stadium = 90007,
-  special = 90008;
-function sample(printId: number, d: object) {
+export const basic = "cn:90001",
+  large = "cn:90002",
+  box = "cn:90003",
+  first = "cn:90004",
+  second = "cn:90005",
+  tool = "cn:90006",
+  stadium = "cn:90007",
+  special = "cn:90008";
+function sample(printId: string, d: object) {
   return {
     printId,
     definition: {
-      gameplayId: "fixture-" + printId,
-      definitionId: "fixture-" + printId,
+      gameplayId: "fixture-" + printId.slice(3),
+      definitionId: "fixture-" + printId.slice(3),
       name: "测试" + printId,
       ...d,
     },

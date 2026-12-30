@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000280",
-      "printId": 14312,
+      "printId": "cn:14312",
       "setCode": "CSV4C",
       "collectorNumber": "073/129",
       "slotText": { "E0738": "抛掷3次硬币，造成正面次数×60伤害。" }
     },
     {
       "gameplayId": "GC-000280",
-      "printId": 16032,
+      "printId": "cn:16032",
       "setCode": "CSVL2C",
       "collectorNumber": "039/052",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000280",
-      "printId": 16075,
+      "printId": "cn:16075",
       "setCode": "CSVL2C",
       "collectorNumber": "082/052",
       "slotText": {

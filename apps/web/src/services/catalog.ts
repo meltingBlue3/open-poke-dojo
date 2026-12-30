@@ -1,3 +1,4 @@
+import { comparePrintId, isCardPrintId } from "@open-poke-dojo/cards/print-id";
 import type {
   PublicCatalog,
   PublicFormatCatalog,
@@ -8,12 +9,12 @@ import { dealTestHand, type Format } from "@open-poke-dojo/cards/client";
 
 // Only requested effective faces are hydrated. Match/replay faces never enter this cache.
 export let catalog: PublicCatalog;
-type Loader = (format: Format, ids: number[]) => Promise<PublicCatalogLookup>;
+type Loader = (format: Format, ids: string[]) => Promise<PublicCatalogLookup>;
 let loadFaces: Loader | undefined;
 interface Entries {
   faces: PublicCardFaces;
-  absent: Set<number>;
-  pending: Map<number, Promise<void>>;
+  absent: Set<string>;
+  pending: Map<string, Promise<void>>;
 }
 let formats = new Map<Format, Entries>();
 const EMPTY_FACES: PublicCardFaces = Object.freeze({});
@@ -31,10 +32,7 @@ function scopeMatches(value: PublicCatalog, format: Format, result: PublicFormat
     !value.formats.includes(format) ||
     Object.entries(result.cards).some(
       ([id, face]) =>
-        String(face.printId) !== id ||
-        !Number.isSafeInteger(face.printId) ||
-        face.printId < 1 ||
-        !face.formats.includes(format),
+        face.printId !== id || !isCardPrintId(face.printId) || !face.formats.includes(format),
     )
   )
     throw Error("Mismatched format catalog");
@@ -71,14 +69,14 @@ export function setPrintFaceLoader(loader: Loader) {
 export function cardsForFormat(format: Format): PublicCardFaces {
   return formats.get(format)?.faces ?? EMPTY_FACES;
 }
-export function arePrintFacesLoaded(format: Format, ids: readonly number[]): boolean {
+export function arePrintFacesLoaded(format: Format, ids: readonly string[]): boolean {
   const scope = formats.get(format);
   return (
     Boolean(catalog?.formats.includes(format)) &&
     ids.every((id) => scope?.faces[id] !== undefined || scope?.absent.has(id))
   );
 }
-export function selectedPrintFaces(format: Format, ids: readonly number[]): PublicCardFaces {
+export function selectedPrintFaces(format: Format, ids: readonly string[]): PublicCardFaces {
   const faces = cardsForFormat(format);
   return Object.fromEntries(
     ids.filter((id) => faces[id] !== undefined).map((id) => [id, faces[id]!]),
@@ -87,22 +85,22 @@ export function selectedPrintFaces(format: Format, ids: readonly number[]): Publ
 /** De-duplicate even partially overlapping lookups; a response may populate only IDs it was asked for. */
 export async function ensurePrintFaces(
   format: Format,
-  ids: readonly number[],
+  ids: readonly string[],
 ): Promise<PublicCardFaces> {
   const manifest = catalog,
     active = formats,
     loader = loadFaces;
   if (!manifest?.formats.includes(format)) throw Error("Unknown format");
-  if (ids.some((id) => !Number.isSafeInteger(id) || id < 1)) throw Error("Invalid print ID");
+  if (ids.some((id) => !isCardPrintId(id))) throw Error("Invalid print ID");
   let record = formats.get(format);
   if (!record) {
     record = empty();
     formats.set(format, record);
   }
   const scope = record;
-  const distinct = [...new Set(ids)].sort((a, b) => a - b);
+  const distinct = [...new Set(ids)].sort(comparePrintId);
   const waits = new Set<Promise<void>>(),
-    missing: number[] = [];
+    missing: string[] = [];
   for (const id of distinct) {
     const flight = scope.pending.get(id);
     if (flight) waits.add(flight);
@@ -120,7 +118,7 @@ export async function ensurePrintFaces(
         scopeMatches(manifest, format, result);
         if (manifest.browseRevision !== result.browseRevision)
           throw new CatalogChanged("Browse catalog changed");
-        if (Object.keys(result.cards).some((k) => !requested.has(Number(k))))
+        if (Object.keys(result.cards).some((k) => !requested.has(k)))
           throw Error("Unrequested print in lookup");
         for (const id of batch) {
           if (result.cards[id]) scope.faces[id] = result.cards[id]!;
@@ -145,7 +143,7 @@ export function catalogScope() {
   const { catalogNamespace, contentVersion } = catalog;
   return { catalogNamespace, contentVersion };
 }
-export function sampleHand(deck: number[], seed: number, format: Format) {
+export function sampleHand(deck: string[], seed: number, format: Format) {
   const cards = cardsForFormat(format);
   return dealTestHand(deck, seed, (id) => {
     const c = cards[id];

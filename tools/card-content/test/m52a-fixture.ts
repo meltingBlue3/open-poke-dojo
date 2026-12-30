@@ -10,4 +10,4 @@ export const format = "era-cs1.5c";
 export const derived = deriveMembership(authoringInput(source), false);
 export const release = readPackage(buildPackage(derived.body, sha256), sha256);
 export const profile = release.profiles[format]!;
-export const start = starter(profile, 5186, 14);
+export const start = starter(profile, "cn:5186", "cn:14");

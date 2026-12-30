@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000110",
-      "printId": 22531,
+      "printId": "cn:22531",
       "setCode": "CSV10.5C",
       "collectorNumber": "076/086",
       "slotText": { "E1053": "若希望，可以从牌库上方抽取卡牌，直到自己的手牌变为6张为止。" }
     },
     {
       "gameplayId": "GC-000110",
-      "printId": 22611,
+      "printId": "cn:22611",
       "setCode": "CSV10.5C",
       "collectorNumber": "156/086",
       "slotText": {

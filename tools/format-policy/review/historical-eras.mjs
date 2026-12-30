@@ -42,7 +42,7 @@ function simulate(input, formatId, oldIds) {
   };
   const decks = input.presets.filter((d) => d.format === formatId);
   const ids = new Set(decks.flatMap((d) => d.cards.map((c) => c.printId)));
-  if (formatId === "era-csv3c") ids.add(16129);
+  if (formatId === "era-csv3c") ids.add("cn:16129");
   const compiled = deriveMembership(
     { ...input, formats: [{ ...format, membership }] },
     { format: formatId, printIds: ids },
@@ -67,7 +67,7 @@ function simulate(input, formatId, oldIds) {
       [...ids].map((printId) => ({ printId, count: 1 })),
       decisions,
     ),
-    ...(formatId === "era-csv3c" ? { retained: decisions.get(16129) } : {}),
+    ...(formatId === "era-csv3c" ? { retained: decisions.get("cn:16129") } : {}),
   };
 }
 

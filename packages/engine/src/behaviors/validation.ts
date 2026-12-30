@@ -111,7 +111,7 @@ export function collectDefinitionScripts(def: Content.CardDefinition, scripts?: 
 
 export function findScriptResolutionErrors(
   content: Content.MatchContentBundle,
-  printIds?: readonly number[],
+  printIds?: readonly string[],
   behaviors: CardScriptSet = EMPTY_SCRIPT_SET,
 ): string[] {
   const ids = printIds

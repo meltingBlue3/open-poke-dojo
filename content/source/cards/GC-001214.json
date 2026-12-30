@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001214",
-      "printId": 13224,
+      "printId": "cn:13224",
       "setCode": "CSV3C",
       "collectorNumber": "061/130",
       "slotText": { "E1803": "如果场上有自己的竞技场的话，则追加造成80伤害。" }

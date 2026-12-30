@@ -6,9 +6,9 @@ import { CARD_CATALOG, standardPlayableContent } from "@open-poke-dojo/test-util
 
 test("evolution uses the in-play Basic form even when its printed category is Trainer", () => {
   const content = clone(standardPlayableContent);
-  const fossil = lookup(content, 13066);
-  const next = lookup(content, 32002);
-  const final = lookup(content, 32003);
+  const fossil = lookup(content, "cn:13066");
+  const next = lookup(content, "cn:32002");
+  const final = lookup(content, "cn:32003");
   if (!fossil.asPokemon || next.category !== "pokemon" || final.category !== "pokemon")
     throw Error("missing evolution fixtures");
   const audit = () => auditContentBundle(content, CARD_CATALOG, [], standardRuleset).errors;

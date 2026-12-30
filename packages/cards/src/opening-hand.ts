@@ -3,9 +3,9 @@ import { splitMixSeed, shuffle } from "@open-poke-dojo/engine";
 /** Practice-only draw. Public catalogs can supply setup eligibility without
  * downloading executable definitions or using a live match's randomness. */
 export function dealTestHand(
-  deckPrintIds: number[],
+  deckPrintIds: string[],
   seed: number,
-  eligibility: (id: number) => { basic: boolean; optional: boolean },
+  eligibility: (id: string) => { basic: boolean; optional: boolean },
 ) {
   if (deckPrintIds.length !== 60) throw Error("invalid deck");
   const setup = new Map([...new Set(deckPrintIds)].map((id) => [id, eligibility(id)]));

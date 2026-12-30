@@ -25,10 +25,10 @@ import {
 } from "./scenarios.js";
 
 function snipe(effect?: EffectNode[], tera = true) {
-  const c = config([31030], [9100, 9100, 209]);
-  const user = lookup(c.content, 31030),
-    weak = lookup(c.content, 9100),
-    crystal = lookup(c.content, 209);
+  const c = config(["cn:31030"], ["cn:9100", "cn:9100", "cn:209"]);
+  const user = lookup(c.content, "cn:31030"),
+    weak = lookup(c.content, "cn:9100"),
+    crystal = lookup(c.content, "cn:209");
   if (user.category !== "pokemon" || weak.category !== "pokemon" || crystal.category !== "pokemon")
     throw Error("missing forms");
   user.attacks = [
@@ -125,13 +125,13 @@ it("Tera on the Bench prevents damage at D6 but can still receive A5 counters", 
 it("benches only matching Basic forms in the discard, limited by open places and the effect cap", () => {
   function setup(count: number) {
     const c = config(
-      [31030, 9100, 9100, 9100, 209, 209, 209],
-      [9100],
+      ["cn:31030", "cn:9100", "cn:9100", "cn:9100", "cn:209", "cn:209", "cn:209"],
+      ["cn:9100"],
       [],
       [{ kind: "move_hand", destination: "discard", count: "all" }],
     );
-    c.decks.A[13] = 30016;
-    const user = lookup(c.content, 31030);
+    c.decks.A[13] = "cn:30016";
+    const user = lookup(c.content, "cn:31030");
     if (user.category !== "pokemon") throw Error("missing form");
     user.attacks = [
       {
@@ -139,7 +139,7 @@ it("benches only matching Basic forms in the discard, limited by open places and
         name: "救援",
         damage: 0,
         cost: [],
-        a5Effect: [{ kind: "bench_from_discard", name: lookup(c.content, 209).name, max: 2 }],
+        a5Effect: [{ kind: "bench_from_discard", name: lookup(c.content, "cn:209").name, max: 2 }],
       },
     ];
     return attack(
@@ -169,16 +169,18 @@ it("benches only matching Basic forms in the discard, limited by open places and
     answer(mid, { kind: "select_cards", cards: p.options.map(String).slice(0, 2) }),
   );
   expect(done.players.A.bench).toHaveLength(4);
-  expect(done.players.A.discard.filter((i) => done.instances[i]!.printId === 209)).toHaveLength(1);
+  expect(
+    done.players.A.discard.filter((i) => done.instances[i]!.printId === "cn:209"),
+  ).toHaveLength(1);
   expect(currentPrompt(setup(4)).max).toBe(1);
   expect(setup(5).next.type).toBe("action");
 });
 
 function spread(move: Partial<AttackSlotDefinition>, bench = 2, guard = false) {
-  const c = config([31030, 209, 209], [9100, 9100, 9100, 9100]);
-  const user = lookup(c.content, 31030),
-    rival = lookup(c.content, 9100),
-    ally = lookup(c.content, 209);
+  const c = config(["cn:31030", "cn:209", "cn:209"], ["cn:9100", "cn:9100", "cn:9100", "cn:9100"]);
+  const user = lookup(c.content, "cn:31030"),
+    rival = lookup(c.content, "cn:9100"),
+    ally = lookup(c.content, "cn:209");
   if (user.category !== "pokemon" || rival.category !== "pokemon" || ally.category !== "pokemon")
     throw Error("forms");
   user.attacks = [{ id: "spread", name: "复数", damage: 90, cost: [], ...move }];
@@ -190,7 +192,7 @@ function spread(move: Partial<AttackSlotDefinition>, bench = 2, guard = false) {
   ];
   if (guard) rival.abilities = abilities;
   ally.abilities = abilities;
-  c.decks.A.splice(15, 5, 5, 30002, 881, 5, 209);
+  c.decks.A.splice(15, 5, "cn:5", "cn:30002", "cn:881", "cn:5", "cn:209");
   return attack(
     cycle(
       opening(
@@ -238,7 +240,11 @@ it("discards the top five only once to count Energy cards, then hits up to two o
   };
   const mid = cold(spread(move, 3));
   expect(mid.players.A.discard.map((id) => mid.instances[id]!.printId)).toEqual([
-    5, 30002, 881, 5, 209,
+    "cn:5",
+    "cn:30002",
+    "cn:881",
+    "cn:5",
+    "cn:209",
   ]);
   expect(currentPrompt(mid).options).toHaveLength(3);
   const done = cold(hit(cold(hit(mid, 0)), 1));
@@ -252,8 +258,8 @@ it("discards the top five only once to count Energy cards, then hits up to two o
 });
 
 it("drops two Energy units at A5, allowing one double unit card or two singles but never a redundant card", () => {
-  const c = config([31030, 30001, 3, 3], [9100]);
-  const user = lookup(c.content, 31030);
+  const c = config(["cn:31030", "cn:30001", "cn:3", "cn:3"], ["cn:9100"]);
+  const user = lookup(c.content, "cn:31030");
   if (user.category !== "pokemon") throw Error("host");
   user.attacks = [
     {
@@ -264,7 +270,7 @@ it("drops two Energy units at A5, allowing one double unit card or two singles b
       a5Effect: [{ kind: "discard_attached_energy", target: "active", count: 2 }],
     },
   ];
-  const ready = attach(cycle(attach(cycle(attach(opening(c), 30001)), 3)), 3);
+  const ready = attach(cycle(attach(cycle(attach(opening(c), "cn:30001")), "cn:3")), "cn:3");
   const mid = cold(attack(ready, "discard"));
   expect(mid.window).toBe("A5");
   expect(active(mid, "B").damageCounters).toBe(2);
@@ -316,8 +322,8 @@ it("allocates counters freely across the entire opposing board despite protectio
 it("moves at most two counters from each friendly host onto one target, removing them even when placement is blocked", () => {
   const setup = (prevent: boolean) => {
     const c = config(
-      [31030, 209],
-      [9100, 9100],
+      ["cn:31030", "cn:209"],
+      ["cn:9100", "cn:9100"],
       [],
       [
         { kind: "select_target", side: "self", zone: "active" },
@@ -326,9 +332,9 @@ it("moves at most two counters from each friendly host onto one target, removing
         { kind: "place_counter", count: 1 },
       ],
     );
-    c.decks.A[2] = 30016;
-    const user = lookup(c.content, 31030),
-      rival = lookup(c.content, 9100);
+    c.decks.A[2] = "cn:30016";
+    const user = lookup(c.content, "cn:31030"),
+      rival = lookup(c.content, "cn:9100");
     if (user.category !== "pokemon" || rival.category !== "pokemon") throw Error("fixture");
     user.attacks = [
       {
@@ -354,15 +360,15 @@ it("moves at most two counters from each friendly host onto one target, removing
 
 it("locks just one opposing attack until that player's turn ends, clearing earlier on switching out or evolving", () => {
   const c = config(
-    [31030],
-    [31029, 9100, 12713, 30016, 881],
+    ["cn:31030"],
+    ["cn:31029", "cn:9100", "cn:12713", "cn:30016", "cn:881"],
     [],
     [{ kind: "switch_active", side: "self", target: "active" }],
   );
-  const user = lookup(c.content, 31030),
-    basic = lookup(c.content, 31029),
-    evo = lookup(c.content, 12713),
-    item = lookup(c.content, 881);
+  const user = lookup(c.content, "cn:31030"),
+    basic = lookup(c.content, "cn:31029"),
+    evo = lookup(c.content, "cn:12713"),
+    item = lookup(c.content, "cn:881");
   if (
     user.category !== "pokemon" ||
     basic.category !== "pokemon" ||
@@ -394,7 +400,7 @@ it("locks just one opposing attack until that player's turn ends, clearing earli
   const names = (s: S) => actions(s).flatMap((a) => (a.kind === "attack" ? [a.attack] : []));
   expect(names(done)).toEqual(["left"]);
   expect(names(cold(cycle(done)))).toEqual(["left", "right"]);
-  expect(names(cold(evolve(done, 12713)))).toEqual(["left", "right"]);
-  const back = hit(use(hit(use(done), 0), 881), 0);
+  expect(names(cold(evolve(done, "cn:12713")))).toEqual(["left", "right"]);
+  const back = hit(use(hit(use(done), 0), "cn:881"), 0);
   expect(names(cold(back))).toEqual(["left", "right"]);
 });

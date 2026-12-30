@@ -1,3 +1,5 @@
+import { sourceRowId } from "./source.js";
+import { comparePrintId } from "@open-poke-dojo/cards/print-id";
 import type { ConfirmedSource } from "@open-poke-dojo/card-import";
 import { packageBodySchema } from "@open-poke-dojo/cards";
 import { z } from "zod";
@@ -160,12 +162,12 @@ function addPracticeProduct(
 // An explicit review may mint a joint revision from the original manifest-level
 // facts, before individual row pins are generated. Never strip a stored revision.
 function revisionPins(
-  rows: { printId: number; gameplayId: string; facts: PrintFacts }[],
+  rows: { printId: string; gameplayId: string; facts: PrintFacts }[],
   provenance: { receipt: string; timeline: string; scope: string },
   reviewGroups: boolean,
 ) {
   const groups = Map.groupBy(rows, ({ facts: f }) => JSON.stringify([f.product, f.number]));
-  const equivalentGroups: number[][] = [];
+  const equivalentGroups: string[][] = [];
   for (const group of groups.values()) {
     const rowPins = group.map(({ printId, facts }) =>
       fingerprint({ source: facts.revision, ...provenance, printId }),
@@ -205,7 +207,7 @@ export function buildBatchFacts(
     .array()
     .min(1)
     .parse(registry)
-    .sort((a, b) => a.printId - b.printId);
+    .sort((a, b) => comparePrintId(a.printId, b.printId));
   if (new Set(selected.map((x) => x.printId)).size !== selected.length)
     throw Error("DUPLICATE_REGISTERED_PRINT");
   const scopeSha256 = fingerprint(scope);
@@ -213,10 +215,10 @@ export function buildBatchFacts(
   const byCode = Map.groupBy(timeline.rows, (r) => r.code);
   const cohort = new Set(scope.products);
   const labels = new Map(scope.series.map((s) => [s.code, s]));
-  const known = new Set(source.printIds);
-  const diagnostics: { printId: number; reason: string }[] = [];
+  const known = new Set(source.printIds.map((id) => "cn:" + id));
+  const diagnostics: { printId: string; reason: string }[] = [];
   const corrections = [];
-  const facts: { printId: number; gameplayId: string; facts: PrintFacts }[] = [];
+  const facts: { printId: string; gameplayId: string; facts: PrintFacts }[] = [];
   for (const registered of selected) {
     const { printId, gameplayId } = registered;
     const issue = (reason: string) => diagnostics.push({ printId, reason });
@@ -224,7 +226,7 @@ export function buildBatchFacts(
       issue("missing_confirmed_print");
       continue;
     }
-    const r = source.readPrint(printId);
+    const r = source.readPrint(sourceRowId(printId));
     for (const { decisionId, revision, outcome, fieldPath } of r.archive.decisionApplications)
       corrections.push({ printId, decisionId, revision, outcome, fieldPath });
     const f = factsFromRead(source, r);

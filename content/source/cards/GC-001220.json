@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001220",
-      "printId": 13225,
+      "printId": "cn:13225",
       "setCode": "CSV3C",
       "collectorNumber": "062/130",
       "slotText": {
@@ -12,7 +12,7 @@
     },
     {
       "gameplayId": "GC-001220",
-      "printId": 14169,
+      "printId": "cn:14169",
       "setCode": "CSVE2C1",
       "collectorNumber": "068/207",
       "slotText": {
@@ -22,7 +22,7 @@
     },
     {
       "gameplayId": "GC-001220",
-      "printId": 15393,
+      "printId": "cn:15393",
       "setCode": "CBB3C",
       "collectorNumber": "13 01/07",
       "slotText": {
@@ -32,7 +32,7 @@
     },
     {
       "gameplayId": "GC-001220",
-      "printId": 15394,
+      "printId": "cn:15394",
       "setCode": "CBB3C",
       "collectorNumber": "13 02/07",
       "slotText": {
@@ -42,7 +42,7 @@
     },
     {
       "gameplayId": "GC-001220",
-      "printId": 15395,
+      "printId": "cn:15395",
       "setCode": "CBB3C",
       "collectorNumber": "13 03/07",
       "slotText": {
@@ -52,7 +52,7 @@
     },
     {
       "gameplayId": "GC-001220",
-      "printId": 15396,
+      "printId": "cn:15396",
       "setCode": "CBB3C",
       "collectorNumber": "13 04/07",
       "slotText": {
@@ -62,7 +62,7 @@
     },
     {
       "gameplayId": "GC-001220",
-      "printId": 15397,
+      "printId": "cn:15397",
       "setCode": "CBB3C",
       "collectorNumber": "13 05/07",
       "slotText": {
@@ -72,7 +72,7 @@
     },
     {
       "gameplayId": "GC-001220",
-      "printId": 15398,
+      "printId": "cn:15398",
       "setCode": "CBB3C",
       "collectorNumber": "13 06/07",
       "slotText": {
@@ -82,7 +82,7 @@
     },
     {
       "gameplayId": "GC-001220",
-      "printId": 15399,
+      "printId": "cn:15399",
       "setCode": "CBB3C",
       "collectorNumber": "13 07/07",
       "slotText": {
@@ -92,7 +92,7 @@
     },
     {
       "gameplayId": "GC-001220",
-      "printId": 16027,
+      "printId": "cn:16027",
       "setCode": "CSVL2C",
       "collectorNumber": "034/052",
       "slotText": {
@@ -102,7 +102,7 @@
     },
     {
       "gameplayId": "GC-001220",
-      "printId": 16070,
+      "printId": "cn:16070",
       "setCode": "CSVL2C",
       "collectorNumber": "077/052",
       "slotText": {
@@ -112,7 +112,7 @@
     },
     {
       "gameplayId": "GC-001220",
-      "printId": 16907,
+      "printId": "cn:16907",
       "setCode": "CSVM1bC",
       "collectorNumber": "010/033",
       "slotText": {

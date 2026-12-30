@@ -4,7 +4,7 @@ import { authoringInput } from "../../../tools/card-content/src/authoring.js";
 import { deriveMembership } from "../../../tools/card-content/src/membership.js";
 import { fileURLToPath } from "node:url";
 
-const ids = [16870, 16908, 16936, 19337];
+const ids = ["cn:16870", "cn:16908", "cn:16936", "cn:19337"];
 test.skipIf(!frozenSource)("B0 uses unmodified source rows before face review", () => {
   assertFrozenSourceEvidence([
     { unique: ids, sha: "7858aa012d1a470057e4c8dce30fde2da353c5638c27e84b4ee225a0d2c56e08" },
@@ -18,6 +18,6 @@ test("B0 reuses the reviewed Standard gameplay identities", () => {
   const standard = body.formats.find((f) => f.id === "standard")!;
   for (const [i, id] of ids.entries()) {
     expect(standard.playablePrintIds).toContain(id);
-    expect(prints.get(id)).toBe(prints.get([15629, 15652, 14732, 14732][i]!));
+    expect(prints.get(id)).toBe(prints.get(["cn:15629", "cn:15652", "cn:14732", "cn:14732"][i]!));
   }
 });

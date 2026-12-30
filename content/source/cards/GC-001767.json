@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001767",
-      "printId": 17539,
+      "printId": "cn:17539",
       "setCode": "CSV8C",
       "collectorNumber": "162/207",
       "slotText": { "E0014": "抛掷3次硬币，造成正面次数×20伤害。" }
     },
     {
       "gameplayId": "GC-001767",
-      "printId": 20740,
+      "printId": "cn:20740",
       "setCode": "MISSION9",
       "collectorNumber": "308/SV-P",
       "slotText": {

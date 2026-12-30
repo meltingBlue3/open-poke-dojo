@@ -20,11 +20,11 @@ const pool = readPackage(
 vi.mock("../src/services/battleSession", () => ({
   useBattleSession: () => ({ catalog: pool.catalog }),
 }));
-const deck = (active: number) => [active, ...Array<number>(59).fill(21850)];
+const deck = (active: string) => [active, ...Array<string>(59).fill("cn:21850")];
 const state = opening({
   ...example(),
   content: pool.content,
-  decks: { A: deck(20703), B: deck(17534) },
+  decks: { A: deck("cn:20703"), B: deck("cn:17534") },
 });
 const envelope = buildBattleViewEnvelope(
   state,
@@ -96,10 +96,12 @@ for (const isMobile of [false, true]) {
 
 for (const mobile of [false, true]) {
   test(`top cards show the exact pick count and the correct destination on ${mobile ? "mobile" : "desktop"}`, () => {
-    const candidates = [20703, 17534, 21850, 20703, 21850].map((print, i) => ({
-      print,
-      searchRef: "c" + i,
-    }));
+    const candidates = ["cn:20703", "cn:17534", "cn:21850", "cn:20703", "cn:21850"].map(
+      (print, i) => ({
+        print,
+        searchRef: "c" + i,
+      }),
+    );
     const dialog = modal(
       {
         zone: "deck",
@@ -131,7 +133,7 @@ for (const mobile of [false, true]) {
         filterDesc: "exchange_prize",
         min: 0,
         allowZero: true,
-        candidates: [{ searchRef: "p", print: 21850 }],
+        candidates: [{ searchRef: "p", print: "cn:21850" }],
       },
       mobile,
     );
@@ -147,9 +149,9 @@ for (const mobile of [false, true]) {
         filterDesc: "field_lost_zone",
         options: ["s", "a", "b"],
         candidates: [
-          { searchRef: "s", print: 20703, owner: "B" },
-          { searchRef: "a", print: 20703, owner: "A", host: 0 },
-          { searchRef: "b", print: 20703, owner: "B", host: 2 },
+          { searchRef: "s", print: "cn:20703", owner: "B" },
+          { searchRef: "a", print: "cn:20703", owner: "A", host: 0 },
+          { searchRef: "b", print: "cn:20703", owner: "B", host: 2 },
         ],
       },
       mobile,
@@ -200,11 +202,11 @@ for (const mobile of [false, true]) {
     const swapTray = modal(
       { zone: "hand", filterDesc: "swap_hand_deck_top", exact: 1, min: 1, max: 1 },
       mobile,
-      { promptMeta: { sourcePrint: 20703 } },
+      { promptMeta: { sourcePrint: "cn:20703" } },
     );
     expect(swapTray).toContain("与牌库顶互换");
     expect(swapTray).toContain("确认互换");
-    expect(swapTray).toContain(pool.catalog[20703]!.name);
+    expect(swapTray).toContain(pool.catalog["cn:20703"]!.name);
 
     const discardCostTray = modal(
       { zone: "hand", filterDesc: "discard_cost", exact: 1, min: 1, max: 1 },
@@ -257,8 +259,8 @@ for (const mobile of [false, true]) {
         max: 3,
         allowZero: true,
         candidates: [
-          { print: 20703, searchRef: "p1", bucket: "pokemon_type_5" },
-          { print: 17534, searchRef: "p2", bucket: "pokemon_type_5" },
+          { print: "cn:20703", searchRef: "p1", bucket: "pokemon_type_5" },
+          { print: "cn:17534", searchRef: "p2", bucket: "pokemon_type_5" },
         ],
         options: ["p1", "p2"],
       },
@@ -283,8 +285,8 @@ for (const mobile of [false, true]) {
         exact: 1,
         min: 1,
         candidates: [
-          { print: 21850, searchRef: "move-energy-A-1-0", owner: "A", host: 0 },
-          { print: 21850, searchRef: "move-energy-A-1-1", owner: "A", host: 2 },
+          { print: "cn:21850", searchRef: "move-energy-A-1-0", owner: "A", host: 0 },
+          { print: "cn:21850", searchRef: "move-energy-A-1-1", owner: "A", host: 2 },
         ],
         options: ["move-energy-A-1-0", "move-energy-A-1-1"],
       },
@@ -334,7 +336,7 @@ for (const mobile of [false, true]) {
   test(`public Prize slot is distinguishable on reveal, discard, and regular prize pick (mobile ${mobile})`, () => {
     const players = {
       ...envelope.view.players,
-      A: { ...envelope.view.players.A, faceUpPrizes: [20703, null, null, null, null, null] },
+      A: { ...envelope.view.players.A, faceUpPrizes: ["cn:20703", null, null, null, null, null] },
     };
     for (const prizeAction of ["reveal", "discard", undefined] as const) {
       const choice: Partial<PlayerPrompt> = prizeAction
@@ -373,7 +375,7 @@ for (const mobile of [false, true]) {
         zone: "deck",
         filterDesc: "look_trainer",
         options: ["deck-A-1-0"],
-        candidates: [{ searchRef: "deck-A-1-0", print: 20703 }],
+        candidates: [{ searchRef: "deck-A-1-0", print: "cn:20703" }],
       },
       mobile,
     );
@@ -391,7 +393,7 @@ test.each([false, true])(
       max: 1,
       allowZero: true,
       options: ["top"],
-      candidates: [{ searchRef: "top", print: 21850 }],
+      candidates: [{ searchRef: "top", print: "cn:21850" }],
     };
     const choose = modal({ ...top, filterDesc: "look_choose_discard_draw" }, mobile);
     expect(choose).toContain("look-top-strip");

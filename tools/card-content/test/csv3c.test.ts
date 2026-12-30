@@ -78,15 +78,15 @@ test.each([
   },
 );
 
-const start = starter(batch.profiles[era]!, 9827);
-const stadium = (s: MatchState, id: number) =>
+const start = starter(batch.profiles[era]!, "cn:9827");
+const stadium = (s: MatchState, id: string) =>
   act(s, { kind: "stadium", card: hand(s, s.current, id) });
 const equip = (s: MatchState, target: number) =>
-  act(s, { kind: "tool", target, card: hand(s, s.current, 11000) });
+  act(s, { kind: "tool", target, card: hand(s, s.current, "cn:11000") });
 test("a granted VSTAR search requires a V, can take any single card privately and spends the shared quota", () => {
-  let s = start([10355, 7318, 8287, 11000, 11000, 11000], {
+  let s = start(["cn:10355", "cn:7318", "cn:8287", "cn:11000", "cn:11000", "cn:11000"], {
     benchA: [1, 2],
-    tail: [10710],
+    tail: ["cn:10710"],
     tape: [permutation(45)],
   });
   s = equip(s, 0);
@@ -102,8 +102,8 @@ test("a granted VSTAR search requires a V, can take any single card privately an
   reject(s, []);
   for (const viewer of outside)
     expect(JSON.stringify(readMatch(s, viewer, DEFAULT_RULE_SCRIPTS))).not.toContain("10710");
-  s = select(resume(s), 10710);
-  expect(prints(s, s.players.A.hand)).toContain(10710);
+  s = select(resume(s), "cn:10710");
+  expect(prints(s, s.players.A.hand)).toContain("cn:10710");
   expect(s.players.A.vstarUsed).toBe(true);
   expect(s.players.A.deckEpoch).toBe(2);
   for (const viewer of outside)
@@ -112,37 +112,37 @@ test("a granted VSTAR search requires a V, can take any single card privately an
 });
 
 test("a bench-reducing Stadium replacing a neutral one makes the incoming owner discard first", () => {
-  const line = [9827, 10355, 10355, 10963, 9556, 8287],
+  const line = ["cn:9827", "cn:10355", "cn:10355", "cn:10963", "cn:9556", "cn:8287"],
     bench = [1, 2, 3, 4, 5];
-  let s = start([...line, 12785], { B: [...line, 11005], benchA: bench, benchB: bench });
-  s = stadium(pass(stadium(s, 12785)), 11005);
+  let s = start([...line, "cn:12785"], { B: [...line, "cn:11005"], benchA: bench, benchB: bench });
+  s = stadium(pass(stadium(s, "cn:12785")), "cn:11005");
   expect(s.pendingOverflows.map((o) => o.seat)).toEqual(["B", "A"]);
   s = answer(resume(s), "B", { kind: "overflow", indices: [1] });
   expect(prompt(s, "A")).toMatchObject({ kind: "overflow", exact: 1 });
   s = answer(resume(s), "A", { kind: "overflow", indices: [4] });
   expect(resume(s).window).toBe("M");
-  expect(prints(s, s.players.A.discard)).toEqual([12785, 8287]);
-  expect(prints(s, s.players.B.discard)).toEqual([10355]);
+  expect(prints(s, s.players.A.discard)).toEqual(["cn:12785", "cn:8287"]);
+  expect(prints(s, s.players.B.discard)).toEqual(["cn:10355"]);
 });
 
 test("two Ralts and Kirlia identities keep their own attacks and can share the same evolution line", () => {
-  let s = start([10963, 6576, 9827, 6577], {
+  let s = start(["cn:10963", "cn:6576", "cn:9827", "cn:6577"], {
     benchA: [2],
-    tail: [6576, 10964, 10964],
+    tail: ["cn:6576", "cn:10964", "cn:10964"],
     tape: [permutation(42)],
   });
-  s = cycle(attach(s, 16129));
+  s = cycle(attach(s, "cn:16129"));
   expect(moves(s)).toEqual(["E2738"]);
-  s = evolve(s, 6576);
+  s = evolve(s, "cn:6576");
   expect(moves(s)).toEqual(["E1895"]);
   s = attack(s, "E1895");
   expect(prompt(s)).toMatchObject({ filterDesc: "bench_named", max: 3 });
-  s = pass(select(resume(s), 10964, 6576, 10964));
+  s = pass(select(resume(s), "cn:10964", "cn:6576", "cn:10964"));
   expect(hosts(s, "F0017")).toEqual([2, 4]);
-  s = evolve(s, 6577, 2);
+  s = evolve(s, "cn:6577", 2);
   expect(hosts(s, "F0305")).toEqual([2]);
   s = invoke(s, "F0305", 2);
-  s = select(s, 16129, 16129);
+  s = select(s, "cn:16129", "cn:16129");
   s = target(resume(s), 2);
   s = target(resume(s), 0);
   expect(active(s).attachments).toHaveLength(2);

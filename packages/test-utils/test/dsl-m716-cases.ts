@@ -50,7 +50,7 @@ const probe: CardScript = {
 };
 const scripts = createRulesScriptSet([probe]);
 const ref = (mode: string) => ({ id, params: { mode } });
-function configuration(bench: number[]): MatchConfig {
+function configuration(bench: string[]): MatchConfig {
   const defs = [
     {
       ...mon("user"),
@@ -92,7 +92,7 @@ function configuration(bench: number[]): MatchConfig {
     { ...mon("protected"), ruleTags: ["tera"] },
     energy("basic"),
   ].map((d) => definition.parse(d));
-  const deck = (head: number[]) => [...head, ...Array<number>(60 - head.length).fill(7)];
+  const deck = (head: string[]) => [...head, ...Array<string>(60 - head.length).fill("cn:7")];
   const config: MatchConfig = {
     matchId: "dsl-m716",
     rules: {
@@ -109,12 +109,12 @@ function configuration(bench: number[]): MatchConfig {
       definitions: Object.fromEntries(defs.map((d) => [d.gameplayId, d])),
       prints: Object.fromEntries(
         defs.map((d, i) => [
-          i + 1,
-          { printId: i + 1, gameplayId: d.gameplayId, formats: ["probe"] },
+          "cn:" + (i + 1),
+          { printId: "cn:" + (i + 1), gameplayId: d.gameplayId, formats: ["probe"] },
         ]),
       ),
     },
-    decks: { A: deck([1, 2, 3]), B: deck([4, ...bench]) },
+    decks: { A: deck(["cn:1", "cn:2", "cn:3"]), B: deck(["cn:4", ...bench]) },
     random: { version: "scripted-tape-v1", tape: [true, permutation(), permutation()] },
   };
   expect(auditContentBundle(config.content, catalogFor(defs), [], config.rules, scripts)).toEqual({
@@ -129,9 +129,9 @@ function configuration(bench: number[]): MatchConfig {
 // exactly when the selected target actually took damage, even across a cold continuation.
 test.each([
   { label: "empty", bench: [], stadium: false, paths: 1 },
-  { label: "Tera", bench: [6], stadium: true, paths: 2 },
-  { label: "ordinary", bench: [5], stadium: true, paths: 4 },
-  { label: "mixed", bench: [6, 5], stadium: true, paths: 6 },
+  { label: "Tera", bench: ["cn:6"], stadium: true, paths: 2 },
+  { label: "ordinary", bench: ["cn:5"], stadium: true, paths: 4 },
+  { label: "mixed", bench: ["cn:6", "cn:5"], stadium: true, paths: 6 },
 ])(
   "M7.16 P1-P4: Bench suppression, parameterized A4 and dependent A5 ($label)",
   ({ bench, stadium, paths }) => {

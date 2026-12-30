@@ -8,9 +8,14 @@ const { prints } = JSON.parse(readFileSync(content, "utf8"));
 const ids = new Set(prints.map((p) => p.printId));
 let missing = 0;
 for (const id of ids) {
-  if (!Number.isSafeInteger(id) || id < 1) throw Error("Unexpected print ID");
+  if (
+    typeof id !== "string" ||
+    id.includes("..") ||
+    !/^(?:cn:[1-9]\d*|(?:en|ja):[A-Za-z0-9][A-Za-z0-9._-]{0,63})$(?![\s\S])/u.test(id)
+  )
+    throw Error("Unexpected print ID");
   for (const variant of ["thumbs", "webp"]) {
-    const file = join(variant, id + ".webp");
+    const file = join(variant, id.slice(0, 2), id.slice(3) + ".webp");
     let handle;
     try {
       handle = await open(join(directory, file), "r");

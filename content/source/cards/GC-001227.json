@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001227",
-      "printId": 16193,
+      "printId": "cn:16193",
       "setCode": "CSV7C",
       "collectorNumber": "027/204",
       "slotText": { "E2854": "如果自己的备战区中有【钢】宝可梦的话，则追加造成80伤害。" }

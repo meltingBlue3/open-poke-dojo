@@ -1,3 +1,4 @@
+import { comparePrintId } from "../packages/cards/dist/print-id.js";
 import { dirname, join } from "node:path";
 import { cli, options, sourcePath, rows, shards, dump, guardReports } from "./card-batch-io.mjs";
 import { parseRow, signature, eligible } from "./card-batch-facts.mjs";
@@ -83,7 +84,9 @@ function classifyGroups(pending) {
   for (const group of Object.values(groups))
     group.sort(
       (a, b) =>
-        b.heat - a.heat || b.deckProductCoverage - a.deckProductCoverage || a.printId - b.printId,
+        b.heat - a.heat ||
+        b.deckProductCoverage - a.deckProductCoverage ||
+        comparePrintId(a.printId, b.printId),
     );
   return { groups, total: sets.size };
 }
@@ -124,6 +127,9 @@ export function cluster(v) {
 }
 cli(import.meta.url, () =>
   cluster(
-    options(["db", "silver", "source", "regs", "out", "split-workers", "bucket", "limit"], []),
+    options(
+      ["db", "silver", "locale", "source", "regs", "out", "split-workers", "bucket", "limit"],
+      [],
+    ),
   ),
 );

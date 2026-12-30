@@ -14,15 +14,15 @@ import { command, currentPrompt, opening } from "../src/index.js";
 import { answer, attack, cold, config, cycle, pass, use } from "./scenarios.js";
 
 const reverse = [5, 4, 3, 2, 1, 0];
-function setup(first: number, second = 3) {
+function setup(first: string, second = "cn:3") {
   const c = config(
-    [209, 30016, 30016],
-    [209],
+    ["cn:209", "cn:30016", "cn:30016"],
+    ["cn:209"],
     [reverse, reverse],
     [{ kind: "behavior", id: "prize.exchange", params: { consumeSource: true } }],
   );
-  delete lookup(c.content, 30016).ruleTags;
-  c.decks.A.splice(7, 6, first, second, 881, 5, 30002, 2);
+  delete lookup(c.content, "cn:30016").ruleTags;
+  c.decks.A.splice(7, 6, first, second, "cn:881", "cn:5", "cn:30002", "cn:2");
   return use(opening(c));
 }
 const choose = (s: MatchState, ...cards: string[]) => answer(s, { kind: "select_cards", cards });
@@ -42,12 +42,19 @@ function paired(a: MatchState, b: MatchState) {
 }
 
 it("privately views every occupied Prize and rotates references on a zero pick whether or not a Basic is present", () => {
-  const a = cold(setup(9100)),
-    b = cold(setup(12713));
+  const a = cold(setup("cn:9100")),
+    b = cold(setup("cn:12713"));
   paired(a, b);
   const p = currentPrompt(a);
   expect(p).toMatchObject({ seat: "A", zone: "prizes", min: 0, max: 1, allowZero: true });
-  expect(p.candidates?.map((c) => c.print)).toEqual([9100, 3, 881, 5, 30002, 2]);
+  expect(p.candidates?.map((c) => c.print)).toEqual([
+    "cn:9100",
+    "cn:3",
+    "cn:881",
+    "cn:5",
+    "cn:30002",
+    "cn:2",
+  ]);
   expect(p.options).toEqual([p.candidates![0]!.searchRef]);
   expect(currentPrompt(b).options).toEqual([]);
   const invalid = p.candidates![1]!.searchRef;
@@ -80,8 +87,8 @@ it("privately views every occupied Prize and rotates references on a zero pick w
 });
 
 it("replaces the selected Prize with the staged source before shuffling, revealing only the chosen Basic", () => {
-  const a = setup(9100, 3),
-    b = setup(9100, 4);
+  const a = setup("cn:9100", "cn:3"),
+    b = setup("cn:9100", "cn:4");
   const take = (s: MatchState) => choose(s, String(currentPrompt(s).options[0]));
   const done = take(a);
   const restored = restoreMatch(JSON.parse(JSON.stringify(a)), a.config, DEFAULT_RULE_SCRIPTS);
@@ -109,12 +116,12 @@ it("replaces the selected Prize with the staged source before shuffling, reveali
 
 it("leaves taken slots vacant and later draws the replacement through the ordinary prize window", () => {
   const c = config(
-    [31030, 30016],
-    [209, 209, 209],
+    ["cn:31030", "cn:30016"],
+    ["cn:209", "cn:209", "cn:209"],
     [[4, 3, 2, 1, 0]],
     [{ kind: "behavior", id: "prize.exchange", params: { consumeSource: true } }],
   );
-  c.decks.A[8] = 9100;
+  c.decks.A[8] = "cn:9100";
   const ready = cycle(opening(c, [], [1, 2]));
   const earned = attack(ready, "lethal");
   const taken = answer(earned, { kind: "prize", slots: [2] });

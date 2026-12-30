@@ -35,7 +35,7 @@ const wire = (s: S, seat: "A" | "B" = "A") =>
   buildBattleViewEnvelope(s, { role: "player", seat }, "online_matchmaking", () => "opaque");
 function ability(
   c: ReturnType<typeof config>,
-  id: number,
+  id: string,
   effect: EffectNode[],
   fields: Partial<NonNullable<AbilitySlotDefinition["activation"]>> = {},
   quota: AbilitySlotDefinition["quota"] = "entity",
@@ -57,19 +57,19 @@ const target = (s: S, i = 0) =>
   answer(s, { kind: "select_target", target: String(currentPrompt(s).options[i]) });
 
 it("looks only at the top cards, cannot select deeper and puts the remainder below an untouched deck", () => {
-  const prepare = (id: number) => {
-    const c = config([209, 209]);
-    c.decks.A.splice(14, 3, id, 2, 3);
-    ability(c, 209, [{ kind: "look_top", count: 2 }]);
+  const prepare = (id: string) => {
+    const c = config(["cn:209", "cn:209"]);
+    c.decks.A.splice(14, 3, id, "cn:2", "cn:3");
+    ability(c, "cn:209", [{ kind: "look_top", count: 2 }]);
     return opening(c, [1]);
   };
-  const before = prepare(4);
+  const before = prepare("cn:4");
   const mid = cold(invoke(before));
   const p = currentPrompt(mid);
   expect(wire(mid).prompt).toEqual(p);
   expect(wire(mid, "B").prompt).toBeNull();
-  expect(wire(mid, "B")).toEqual(wire(invoke(prepare(5)), "B"));
-  expect(p.candidates?.map((c) => c.print)).toEqual([4, 2]);
+  expect(wire(mid, "B")).toEqual(wire(invoke(prepare("cn:5")), "B"));
+  expect(p.candidates?.map((c) => c.print)).toEqual(["cn:4", "cn:2"]);
   expect(p).toMatchObject({ min: 1, max: 1, allowZero: false });
   for (const seat of [
     { role: "player", seat: "B" },
@@ -77,7 +77,7 @@ it("looks only at the top cards, cannot select deeper and puts the remainder bel
     { role: "public_replay" },
   ] as const)
     expect(readMatch(mid, seat, DEFAULT_RULE_SCRIPTS)).toEqual(
-      readMatch(invoke(prepare(5)), seat, DEFAULT_RULE_SCRIPTS),
+      readMatch(invoke(prepare("cn:5")), seat, DEFAULT_RULE_SCRIPTS),
     );
   for (const cards of [[], [String(p.options[0]).replace(/-0$/, "-2")]])
     expect(
@@ -93,8 +93,13 @@ it("looks only at the top cards, cannot select deeper and puts the remainder bel
   expect(canUse(cycle(done))).toHaveLength(2);
 });
 it("one top card still comes to hand and an empty deck disallows further looks", () => {
-  const c = config([209, 209, 30016], [209], [], [{ kind: "draw_cards", count: 45 }]);
-  ability(c, 209, [{ kind: "look_top", count: 2 }]);
+  const c = config(
+    ["cn:209", "cn:209", "cn:30016"],
+    ["cn:209"],
+    [],
+    [{ kind: "draw_cards", count: 45 }],
+  );
+  ability(c, "cn:209", [{ kind: "look_top", count: 2 }]);
   const mid = invoke(use(opening(c, [1])));
   expect(currentPrompt(mid).options).toHaveLength(1);
   const done = cold(
@@ -113,11 +118,11 @@ const take = (s: S) => answer(s, { kind: "prize", slots: [0] });
 const promote = (s: S) => answer(s, { kind: "promote", bench: 0 });
 
 it("both Active Pokémon leave together after the choice, both prizes precede next-player-first promotion", () => {
-  const c = config([209, 9100], [209, 9100]);
-  ability(c, 209, blast);
+  const c = config(["cn:209", "cn:9100"], ["cn:209", "cn:9100"]);
+  ability(c, "cn:209", blast);
   ability(
     c,
-    9100,
+    "cn:9100",
     [{ kind: "draw_cards", count: 3 }],
     { afterOpponentKnockout: true },
     { group: "once" },
@@ -142,10 +147,10 @@ it("both Active Pokémon leave together after the choice, both prizes precede ne
 });
 
 it("an attack knockout enables only one use across the whole team, until the following turn", () => {
-  const c = config([209, 9100, 9100], [31030]);
+  const c = config(["cn:209", "cn:9100", "cn:9100"], ["cn:31030"]);
   ability(
     c,
-    9100,
+    "cn:9100",
     [{ kind: "draw_cards", count: 3 }],
     { afterOpponentKnockout: true },
     { group: "shared" },
@@ -161,10 +166,10 @@ it("an attack knockout enables only one use across the whole team, until the fol
 });
 
 it("requires a live energy of the right type and moves a positive, bounded amount before the knockout check", () => {
-  const prepare = (count: number, energy: number) => {
+  const prepare = (count: number, energy: string) => {
     const c = config(
-      [209, 9100, 30016, energy],
-      [209, 9100],
+      ["cn:209", "cn:9100", "cn:30016", energy],
+      ["cn:209", "cn:9100"],
       [],
       [
         { kind: "select_target", side: "self", zone: "active" },
@@ -173,13 +178,13 @@ it("requires a live energy of the right type and moves a positive, bounded amoun
         { kind: "place_counter", count: 4 },
       ],
     );
-    ability(c, 9100, [{ kind: "move_counters", max: 3 }], { requiresEnergy: 7 });
+    ability(c, "cn:9100", [{ kind: "move_counters", max: 3 }], { requiresEnergy: 7 });
     const s = attach(opening(c, [1], [1]), energy, 1);
     expect(canUse(s)).toEqual([]);
     return target(target(use(s)));
   };
-  expect(canUse(prepare(4, 1))).toEqual([]);
-  const pickFrom = cold(invoke(prepare(4, 30002), 1));
+  expect(canUse(prepare(4, "cn:1"))).toEqual([]);
+  const pickFrom = cold(invoke(prepare(4, "cn:30002"), 1));
   expect(currentPrompt(pickFrom)).toMatchObject({
     kind: "select_target",
     targetSeat: "A",
@@ -209,7 +214,7 @@ it("requires a live energy of the right type and moves a positive, bounded amoun
   expect(active(lethal).damageCounters).toBe(2);
   expect(lethal.players.B.active).toBeNull();
   expect(lethal.pendingPrizes.map((p) => p.seat)).toEqual(["A"]);
-  const few = target(target(invoke(prepare(1, 30002), 1)), 1);
+  const few = target(target(invoke(prepare(1, "cn:30002"), 1)), 1);
   expect(currentPrompt(few).options).toEqual([1]);
   const done = cold(answer(few, { kind: "choose_option", option: 1 }));
   expect(active(done).damageCounters).toBe(0);
@@ -217,8 +222,8 @@ it("requires a live energy of the right type and moves a positive, bounded amoun
   expect(canUse(done)).toEqual([]);
 });
 function expiringHP(delayed: boolean, withBench = true) {
-  const c = config([30006, 9100], [209, 209]);
-  const host = lookup(c.content, 30006);
+  const c = config(["cn:30006", "cn:9100"], ["cn:209", "cn:209"]);
+  const host = lookup(c.content, "cn:30006");
   if (host.category !== "pokemon") throw Error("fixture");
   host.hp = 100;
   host.attacks = [
@@ -243,7 +248,7 @@ function expiringHP(delayed: boolean, withBench = true) {
       ...(delayed ? { a5Effect: [{ kind: "behavior" as const, id: "knockout.at-end" }] } : {}),
     },
   ];
-  ability(c, 9100, [{ kind: "draw_cards", count: 3 }], { afterOpponentKnockout: true });
+  ability(c, "cn:9100", [{ kind: "draw_cards", count: 3 }], { afterOpponentKnockout: true });
   const marked = cold(attack(cycle(opening(c, withBench ? [1] : [], [1])), "temporary"));
   expect(remainingHP(marked, active(marked))).toBe(20);
   return marked;
@@ -300,14 +305,14 @@ it("does not run checkup when HP expiry ends the match", () => {
 
 it("excludes checkup knockouts from the previous opponent turn", () => {
   const c = config(
-    [209, 9100],
-    [9100, 30016],
+    ["cn:209", "cn:9100"],
+    ["cn:9100", "cn:30016"],
     [],
     [{ kind: "condition", side: "opponent", spec: { kind: "poison", counters: 6 } }],
   );
   ability(
     c,
-    9100,
+    "cn:9100",
     [{ kind: "draw_cards", count: 3 }],
     { afterOpponentKnockout: true },
     { group: "shared" },
@@ -320,15 +325,20 @@ it("excludes checkup knockouts from the previous opponent turn", () => {
 
 it("only hand-to-bench entry offers a bounded optional allocation, never placement or deck entry", () => {
   const c = config(
-    [9100, 209, 209, 30016],
-    [9100, 209, 9100, 209],
+    ["cn:9100", "cn:209", "cn:209", "cn:30016"],
+    ["cn:9100", "cn:209", "cn:9100", "cn:209"],
     [],
     [{ kind: "search_deck", filter: "bench_basic", max: 1 }],
   );
-  c.decks.A[14] = 209;
-  ability(c, 209, [{ kind: "allocate_damage_counters", total: 2, perTarget: 1, optional: true }], {
-    trigger: "hand_to_bench",
-  });
+  c.decks.A[14] = "cn:209";
+  ability(
+    c,
+    "cn:209",
+    [{ kind: "allocate_damage_counters", total: 2, perTarget: 1, optional: true }],
+    {
+      trigger: "hand_to_bench",
+    },
+  );
   const openingState = opening(c, [1], [1, 2, 3]);
   expect(canUse(openingState)).toEqual([]);
   const searched = use(openingState);
@@ -338,7 +348,7 @@ it("only hand-to-bench entry offers a bounded optional allocation, never placeme
   });
   expect(bench.next.type).toBe("action");
   expect(bench.players.A.bench).toHaveLength(2);
-  const pending = cold(act(bench, { kind: "play", card: ref(bench, 209) }));
+  const pending = cold(act(bench, { kind: "play", card: ref(bench, "cn:209") }));
   expect(currentPrompt(pending)).toMatchObject({
     kind: "allocate_counters",
     total: 2,
@@ -371,21 +381,21 @@ it("only hand-to-bench entry offers a bounded optional allocation, never placeme
     expect(complete.next.type).toBe("action");
   }
   const noBench = opening(c);
-  expect(act(noBench, { kind: "play", card: ref(noBench, 209) }).next.type).toBe("action");
+  expect(act(noBench, { kind: "play", card: ref(noBench, "cn:209") }).next.type).toBe("action");
   const one = opening(c, [], [1]);
-  expect(currentPrompt(act(one, { kind: "play", card: ref(one, 209) })).total).toBe(1);
+  expect(currentPrompt(act(one, { kind: "play", card: ref(one, "cn:209") })).total).toBe(1);
 });
 
 it("requires a payable hand cost and a nonempty deck for a manual draw, without staging the host", () => {
   const prepare = (energy: boolean, filtered: boolean, drain = false) => {
     const c = config(
-      [209, 30016, 881, 881, 881, 881, energy ? 5 : 9100],
-      [209],
+      ["cn:209", "cn:30016", "cn:881", "cn:881", "cn:881", "cn:881", energy ? "cn:5" : "cn:9100"],
+      ["cn:209"],
       [],
       [{ kind: "draw_cards", count: 46 }],
     );
-    c.decks.A[13] = 9100;
-    ability(c, 209, [
+    c.decks.A[13] = "cn:9100";
+    ability(c, "cn:209", [
       { kind: "pay_discard_cost", count: 1, ...(filtered ? { filter: "energy" as const } : {}) },
       { kind: "draw_cards", count: 2 },
     ]);
@@ -396,15 +406,15 @@ it("requires a payable hand cost and a nonempty deck for a manual draw, without 
   expect(canUse(prepare(true, true, true))).toEqual([]);
   const start = prepare(true, true);
   const pay = cold(invoke(start));
-  expect(currentPrompt(pay).options).toEqual([ref(start, 5)]);
+  expect(currentPrompt(pay).options).toEqual([ref(start, "cn:5")]);
   expect(
     advanceMatch(
       pay,
-      command(pay, "A", { kind: "select_cards", cards: [ref(pay, 881)] }),
+      command(pay, "A", { kind: "select_cards", cards: [ref(pay, "cn:881")] }),
       DEFAULT_RULE_SCRIPTS,
     ).status,
   ).toBe("rejected");
-  const done = cold(answer(pay, { kind: "select_cards", cards: [ref(pay, 5)] }));
+  const done = cold(answer(pay, { kind: "select_cards", cards: [ref(pay, "cn:5")] }));
   expect(canUse(done)).toEqual([]);
   expect(done.players.A.discard).toEqual([start.players.A.hand[5]]);
   expect(done.players.A.hand.slice(-2)).toEqual(start.players.A.deck.slice(0, 2));
@@ -416,9 +426,9 @@ it("requires a payable hand cost and a nonempty deck for a manual draw, without 
 });
 
 it("assigns distinct basic Energy types one by one without consuming the turn attachment", () => {
-  const c = config([209, 9100], [209], [Array.from({ length: 44 }, (_, i) => i)]);
-  c.decks.A.splice(14, 4, 5, 5, 3, 30002);
-  ability(c, 209, [
+  const c = config(["cn:209", "cn:9100"], ["cn:209"], [Array.from({ length: 44 }, (_, i) => i)]);
+  c.decks.A.splice(14, 4, "cn:5", "cn:5", "cn:3", "cn:30002");
+  ability(c, "cn:209", [
     { kind: "attach_deck_energy", max: 2, distinctAttributes: true },
     { kind: "shuffle_deck" },
   ]);
@@ -435,8 +445,8 @@ it("assigns distinct basic Energy types one by one without consuming the turn at
   const first = cold(answer(pending, { kind: "select_cards", cards: [refs[0]!, refs[2]!] }));
   const second = cold(target(first, 1));
   for (const [state, energyPrint] of [
-    [first, 5],
-    [second, 3],
+    [first, "cn:5"],
+    [second, "cn:3"],
   ] as const) {
     expect(readMatch(state, { role: "player", seat: "A" }, DEFAULT_RULE_SCRIPTS)).toMatchObject({
       promptMeta: { energyPrint },
@@ -459,12 +469,12 @@ it("assigns distinct basic Energy types one by one without consuming the turn at
 });
 
 it("reveals only the top two to the controller, attaching any basic Energies and drawing all others", () => {
-  const c = config([209, 9100]);
-  c.decks.A.splice(14, 3, 5, 881, 3);
-  ability(c, 209, [{ kind: "attach_deck_energy", max: 2, lookTop: 2 }]);
+  const c = config(["cn:209", "cn:9100"]);
+  c.decks.A.splice(14, 3, "cn:5", "cn:881", "cn:3");
+  ability(c, "cn:209", [{ kind: "attach_deck_energy", max: 2, lookTop: 2 }]);
   const pending = invoke(opening(c, [1]));
   const p = currentPrompt(pending);
-  expect(p.candidates?.map((x) => x.print)).toEqual([5, 881]);
+  expect(p.candidates?.map((x) => x.print)).toEqual(["cn:5", "cn:881"]);
   expect(p.options).toHaveLength(1);
   const both = cold(answer(pending, { kind: "select_cards", cards: [] }));
   expect(both.players.A.hand.slice(-2)).toEqual(pending.players.A.deck.slice(0, 2));
@@ -480,11 +490,11 @@ it("reveals only the top two to the controller, attaching any basic Energies and
 
 it("ends the turn after a typed Energy search and shuffle, including a declined search", () => {
   for (const take of [true, false]) {
-    const c = config([209], [209], [Array.from({ length: take ? 45 : 46 }, (_, i) => i)]);
-    c.decks.A[14] = 5;
+    const c = config(["cn:209"], ["cn:209"], [Array.from({ length: take ? 45 : 46 }, (_, i) => i)]);
+    c.decks.A[14] = "cn:5";
     ability(
       c,
-      209,
+      "cn:209",
       [{ kind: "attach_deck_energy", max: 1, attribute: 5 }, { kind: "shuffle_deck" }],
       { endTurn: true },
     );
@@ -502,12 +512,16 @@ it("ends the turn after a typed Energy search and shuffle, including a declined 
 });
 
 it("shuffles an entire benched host into the deck, with every Form and Attachment", () => {
-  const c = config([209, 31029, 12713, 5, 30021], [209], [Array.from({ length: 49 }, (_, i) => i)]);
-  ability(c, 12713, [{ kind: "return_pokemon", target: "source", destination: "deck" }], {
+  const c = config(
+    ["cn:209", "cn:31029", "cn:12713", "cn:5", "cn:30021"],
+    ["cn:209"],
+    [Array.from({ length: 49 }, (_, i) => i)],
+  );
+  ability(c, "cn:12713", [{ kind: "return_pokemon", target: "source", destination: "deck" }], {
     position: "bench",
   });
-  const ready = evolve(cycle(attach(opening(c, [1]), 5, 1)), 12713, 1);
-  const before = act(ready, { kind: "tool", card: ref(ready, 30021), target: 1 });
+  const ready = evolve(cycle(attach(opening(c, [1]), "cn:5", 1)), "cn:12713", 1);
+  const before = act(ready, { kind: "tool", card: ref(ready, "cn:30021"), target: 1 });
   const host = before.players.A.bench[0]!;
   expect(canUse(before)).toHaveLength(1);
   const done = cold(invoke(before, 1));
@@ -520,8 +534,12 @@ it("shuffles an entire benched host into the deck, with every Form and Attachmen
   expect(done.players.A.deckEpoch).toBe(2);
 });
 it("shuffles an attacking host away at A5 and promotes only at the checkpoint", () => {
-  const c = config([209, 9100, 5], [9100], [Array.from({ length: 47 }, (_, i) => i)]);
-  const d = lookup(c.content, 209);
+  const c = config(
+    ["cn:209", "cn:9100", "cn:5"],
+    ["cn:9100"],
+    [Array.from({ length: 47 }, (_, i) => i)],
+  );
+  const d = lookup(c.content, "cn:209");
   if (d.category !== "pokemon") throw Error("host");
   d.attacks = [
     {
@@ -532,7 +550,7 @@ it("shuffles an attacking host away at A5 and promotes only at the checkpoint", 
       a5Effect: [{ kind: "return_pokemon", target: "source", destination: "deck" }],
     },
   ];
-  const ready = cycle(attach(opening(c, [1]), 5));
+  const ready = cycle(attach(opening(c, [1]), "cn:5"));
   const mid = cold(attack(ready, "return"));
   expect(active(mid, "B").damageCounters).toBe(2);
   expect(mid.players.A.active).toBeNull();

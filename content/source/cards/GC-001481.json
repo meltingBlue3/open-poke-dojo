@@ -2,21 +2,21 @@
   "prints": [
     {
       "gameplayId": "GC-001481",
-      "printId": 14780,
+      "printId": "cn:14780",
       "setCode": "CSV5C",
       "collectorNumber": "123/129",
       "text": "查看对手的手牌，从自己牌库上方抽取对手的手牌中支援者张数×2张卡牌。|在自己的回合只可以使用1张支援者卡。"
     },
     {
       "gameplayId": "GC-001481",
-      "printId": 14807,
+      "printId": "cn:14807",
       "setCode": "CSV5C",
       "collectorNumber": "150/129",
       "text": "查看对手的手牌，从自己牌库上方抽取对手的手牌中支援者张数×2张卡牌。|在自己的回合只可以使用1张支援者卡。"
     },
     {
       "gameplayId": "GC-001481",
-      "printId": 14815,
+      "printId": "cn:14815",
       "setCode": "CSV5C",
       "collectorNumber": "158/129",
       "text": "查看对手的手牌，从自己牌库上方抽取对手的手牌中支援者张数×2张卡牌。|在自己的回合只可以使用1张支援者卡。"

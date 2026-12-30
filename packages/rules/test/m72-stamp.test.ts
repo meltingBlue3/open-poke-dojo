@@ -68,8 +68,8 @@ it("ACE SPEC admission rejects duplicate stamps and Stamp with Prime Catcher", (
   const id = (c: CardDefinition) =>
     Object.values(content.prints).find((p) => p.gameplayId === c.gameplayId)!.printId;
   for (const p of Object.values(content.prints)) p.formats = ["standard"];
-  const one = [id(active), id(stamp), ...Array<number>(58).fill(id(G))];
-  const allowed = (roster: number[]) =>
+  const one = [id(active), id(stamp), ...Array<string>(58).fill(id(G))];
+  const allowed = (roster: string[]) =>
     materialize(content, rules, { A: roster, B: one }, DEFAULT_RULE_SCRIPTS);
   expect(allowed(one)).not.toBeNull();
   expect(allowed([id(stamp), ...one.slice(0, 59)])).toBeNull();

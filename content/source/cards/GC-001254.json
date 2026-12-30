@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001254",
-      "printId": 17301,
+      "printId": "cn:17301",
       "setCode": "PROMOSVEVENT02",
       "collectorNumber": "195/SV-P",
       "slotText": { "E2746": "从自己牌库上方抽取2张卡牌。" }

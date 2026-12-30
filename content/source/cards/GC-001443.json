@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001443",
-      "printId": 13287,
+      "printId": "cn:13287",
       "setCode": "CSV3C",
       "collectorNumber": "124/130",
       "text": "从自己牌库上方抽取2张卡牌。如果场上有自己的竞技场的话，则额外抽取2张卡牌。|在自己的回合只可以使用1张支援者卡。"
     },
     {
       "gameplayId": "GC-001443",
-      "printId": 13313,
+      "printId": "cn:13313",
       "setCode": "CSV3C",
       "collectorNumber": "150/130",
       "text": "从自己牌库上方抽取2张卡牌。如果场上有自己的竞技场的话，则额外抽取2张卡牌。|在自己的回合只可以使用1张支援者卡。"

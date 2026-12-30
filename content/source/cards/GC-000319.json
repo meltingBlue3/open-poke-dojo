@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000319",
-      "printId": 11844,
+      "printId": "cn:11844",
       "setCode": "CSV1C",
       "collectorNumber": "017/127",
       "slotText": { "E2716": "令对手的战斗宝可梦陷入【睡眠】状态。" }

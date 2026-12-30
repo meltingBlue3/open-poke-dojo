@@ -144,15 +144,15 @@ test("catalog metadata drives both UI labels for the frozen pack and for an unre
     readFileSync(new URL("../../../content/packages/cn-multi-7.3-a.json", import.meta.url)),
     (bytes) => createHash("sha256").update(bytes).digest("hex"),
   ).profiles.standard!;
-  const legacy = catalog[12713]!;
+  const legacy = catalog["cn:12713"]!;
   expect(legacy.abilitiesSummary[0]).toMatchObject({ name: "精神拥抱", behavior: "embrace" });
   checkEmbraceUi(legacy, "精神拥抱");
-  const liveLegacy = verificationFaces()[12713]!;
+  const liveLegacy = verificationFaces()["cn:12713"]!;
   expect(liveLegacy.abilitiesSummary[0]?.behavior).toBe("embrace");
   checkEmbraceUi(liveLegacy, "精神拥抱");
   const custom = {
     ...legacy,
-    printId: 76543,
+    printId: "cn:76543",
     abilitiesSummary: [
       { id: "CUSTOM_01", name: "自定义充能", text: "说明文本", behavior: "custom-action" },
     ],

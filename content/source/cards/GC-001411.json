@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001411",
-      "printId": 12713,
+      "printId": "cn:12713",
       "setCode": "CSV2C",
       "collectorNumber": "055/128",
       "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。",
@@ -13,7 +13,7 @@
     },
     {
       "gameplayId": "GC-001411",
-      "printId": 12798,
+      "printId": "cn:12798",
       "setCode": "CSV2C",
       "collectorNumber": "140/128",
       "slotText": {
@@ -24,7 +24,7 @@
     },
     {
       "gameplayId": "GC-001411",
-      "printId": 13134,
+      "printId": "cn:13134",
       "setCode": "CSVE1pC2",
       "collectorNumber": "017/024",
       "slotText": {
@@ -35,7 +35,7 @@
     },
     {
       "gameplayId": "GC-001411",
-      "printId": 13953,
+      "printId": "cn:13953",
       "setCode": "CSVL1C",
       "collectorNumber": "026/049",
       "slotText": {
@@ -46,7 +46,7 @@
     },
     {
       "gameplayId": "GC-001411",
-      "printId": 14042,
+      "printId": "cn:14042",
       "setCode": "CSVL1C",
       "collectorNumber": "115/049",
       "slotText": {
@@ -57,7 +57,7 @@
     },
     {
       "gameplayId": "GC-001411",
-      "printId": 14049,
+      "printId": "cn:14049",
       "setCode": "CSVL1C",
       "collectorNumber": "122/049",
       "slotText": {
@@ -68,7 +68,7 @@
     },
     {
       "gameplayId": "GC-001411",
-      "printId": 16904,
+      "printId": "cn:16904",
       "setCode": "CSVM1bC",
       "collectorNumber": "007/033",
       "slotText": {
@@ -79,7 +79,7 @@
     },
     {
       "gameplayId": "GC-001411",
-      "printId": 12813,
+      "printId": "cn:12813",
       "setCode": "CSV2C",
       "collectorNumber": "155/128",
       "slotText": {
@@ -90,7 +90,7 @@
     },
     {
       "gameplayId": "GC-001411",
-      "printId": 15350,
+      "printId": "cn:15350",
       "setCode": "CBB3C",
       "collectorNumber": "06 07/07",
       "slotText": {

@@ -29,13 +29,13 @@ import {
 import { act, input, permutation } from "./match.js";
 import { profile } from "./m51a-fixture.js";
 
-const lightning = 12654;
-const fighting = 12656;
-const raichu = 13086;
-const regieleki = 13092;
-const riolu = 13103;
-const lucario = 13104;
-const zapdos = 13102;
+const lightning = "cn:12654";
+const fighting = "cn:12656";
+const raichu = "cn:13086";
+const regieleki = "cn:13092";
+const riolu = "cn:13103";
+const lucario = "cn:13104";
+const zapdos = "cn:13102";
 const start = starter(profile, raichu, fighting);
 
 function verifyHidden(s: MatchState) {
@@ -53,7 +53,7 @@ function verifyHidden(s: MatchState) {
 }
 
 test("Raichu V can use only its explicit first-turn exception; its search attaches to itself and shuffles", () => {
-  let s = start([raichu, 13094, lightning, lightning], {
+  let s = start([raichu, "cn:13094", lightning, lightning], {
     benchA: [1],
     tail: [lightning],
     tape: [permutation(45).reverse()],
@@ -101,7 +101,7 @@ test("a fully paid ordinary move is still barred on the first turn", () => {
 });
 
 function withDoubleLightning() {
-  const special = 900001;
+  const special = "cn:900001";
   const identity = "synthetic-double-lightning" as GameplayCardId;
   const clone = { ...profile, content: structuredClone(profile.content) };
   clone.content.prints[special] = {
@@ -122,7 +122,7 @@ function withDoubleLightning() {
 
 function chargeRaichu() {
   const { start, special } = withDoubleLightning();
-  let s = start([raichu, 13094, lightning, lightning, special, fighting, lightning], {
+  let s = start([raichu, "cn:13094", lightning, lightning, special, fighting, lightning], {
     benchA: [1],
   });
   s = attach(s, lightning);
@@ -175,7 +175,7 @@ test.each([0, 2])(
 
 test("Regieleki discards only its Lightning and deals 120 plus two distinct bench hits of 40", () => {
   let s = start([regieleki, lightning, lightning, fighting], {
-    B: [raichu, 13094, riolu, 13084],
+    B: [raichu, "cn:13094", riolu, "cn:13084"],
     benchB: [1, 2, 3],
   });
   s = attach(s, lightning);

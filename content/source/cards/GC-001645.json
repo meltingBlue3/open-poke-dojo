@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001645",
-      "printId": 19263,
+      "printId": "cn:19263",
       "setCode": "PROMOSVEVENT03",
       "collectorNumber": "286/SV-P",
       "text": "从自己牌库上方抽取2张卡牌。然后，如果自己的手牌在10张及以上的话，则额外抽取2张卡牌。|在自己的回合只可以使用1张支援者卡。"

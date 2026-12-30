@@ -113,10 +113,10 @@ vi.mock("../src/services/battleSession", () => ({
   useBattleSession: () => ({ catalog: pool.catalog, setZoomCard: () => {} }),
 }));
 
-function buildState(deckA: number[], deckB: number[]): MatchState {
-  const pad = (cards: number[]) => [
+function buildState(deckA: string[], deckB: string[]): MatchState {
+  const pad = (cards: string[]) => [
     ...cards,
-    ...Array<number>(Math.max(0, 60 - cards.length)).fill(21850),
+    ...Array<string>(Math.max(0, 60 - cards.length)).fill("cn:21850"),
   ];
   return opening({
     ...example(),
@@ -149,7 +149,7 @@ test.each([
 test.each(["A", "B"] as const)(
   "bench selection for %s distinguishes owners of the same slot",
   (seat) => {
-    const env = envFor(buildState([12875], [17534]), seat);
+    const env = envFor(buildState(["cn:12875"], ["cn:17534"]), seat);
     const ref = "bench-" + seat + "-8-0";
     const prompt: PlayerPrompt = {
       kind: "select_cards",
@@ -188,7 +188,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
       { kind: "retreat", bench: 1, discard: [1, 2] },
     ];
     const activeEntity = {
-      print: 12713, // 沙奈朵ex (retreat 2)
+      print: "cn:12713", // 沙奈朵ex (retreat 2)
       hp: 310,
       maxHp: 310,
       retreatCost: 2,
@@ -196,8 +196,8 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
       attachmentEnergyUnits: [2, 1, 1, 0],
       statuses: [],
       roles: ["special_energy", "basic_energy", "basic_energy", "pokemon_tool"],
-      forms: [[13951], [12791], [12713]],
-      attachments: [20668, 21850, 21850, 21090],
+      forms: [["cn:13951"], ["cn:12791"], ["cn:12713"]],
+      attachments: ["cn:20668", "cn:21850", "cn:21850", "cn:21090"],
     };
 
     // Initial: nothing selected -> 3 energy cards shown (tool excluded), bench not yet clickable
@@ -241,12 +241,12 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
   });
 
   test("P0-2: Gardevoir ex Embrace attaches trigger badge to Gardevoir ex (never Drifloon) and counts discard basic Psychic", () => {
-    const state = buildState([12875, 13951], [17534]);
+    const state = buildState(["cn:12875", "cn:13951"], ["cn:17534"]);
     const env = envFor(state, "A");
     const mockSelfPlayer = {
       ...env.view.players.A,
       active: {
-        print: 12875, // 飘飘球 (target, NOT source)
+        print: "cn:12875", // 飘飘球 (target, NOT source)
         hp: 70,
         maxHp: 70,
         retreatCost: 1,
@@ -259,12 +259,12 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
         weaknessRemoved: false,
         weaknessOverride: null,
         roles: [],
-        forms: [[12875]],
+        forms: [["cn:12875"]],
         attachments: [],
       },
       bench: [
         {
-          print: 12713, // 沙奈朵ex (source!)
+          print: "cn:12713", // 沙奈朵ex (source!)
           hp: 310,
           maxHp: 310,
           retreatCost: 2,
@@ -277,11 +277,11 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
           weaknessRemoved: false,
           weaknessOverride: null,
           roles: [],
-          forms: [[13951], [12713]],
+          forms: [["cn:13951"], ["cn:12713"]],
           attachments: [],
         },
       ],
-      discard: [21850, 16129, 21851, 21958], // 2 basic psychic + 1 dark + 1 luminous
+      discard: ["cn:21850", "cn:16129", "cn:21851", "cn:21958"], // 2 basic psychic + 1 dark + 1 luminous
     };
     const embraceLegal: Extract<Action, { kind: "card_action" }>[] = [
       { kind: "card_action", sourceRef: "board-A-4-1", scriptId: "ability-test", targets: [0, 0] },
@@ -322,9 +322,9 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
     });
 
     // Inspector renders board-direct guidance instead of sidebar "备战位 1 / 2" buttons
-    const state = buildState([17534, 21850], [17534]);
+    const state = buildState(["cn:17534", "cn:21850"], ["cn:17534"]);
     const env = envFor(state, "A");
-    const handEnergy = env.view.players.A.hand!.find((h) => h.print === 21850)!;
+    const handEnergy = env.view.players.A.hand!.find((h) => h.print === "cn:21850")!;
     const html = renderToStaticMarkup(
       createElement(BattleInspectorPanel, {
         isMobile: false,
@@ -352,12 +352,12 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
   });
 
   test("P0-4/5/6/7: select_target, allocate_counters, promote, evolve_bench, and counter_count are board-direct (zero scrim)", () => {
-    const state = buildState([17534], [17534]);
+    const state = buildState(["cn:17534"], ["cn:17534"]);
     const env = envFor(state, "A");
     const boardPrompts: {
       prompt: PlayerPrompt;
       meta?: {
-        sourcePrint?: number;
+        sourcePrint?: string;
         targetSeat?: "A" | "B";
         reason?: string;
         transferFrom?: number;
@@ -373,7 +373,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
           options: ["A-1-1"],
           max: 1,
         },
-        meta: { sourcePrint: 9432, targetSeat: "B", reason: "switch_opponent" },
+        meta: { sourcePrint: "cn:9432", targetSeat: "B", reason: "switch_opponent" },
       },
       {
         prompt: {
@@ -384,7 +384,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
           options: ["A-2-1"],
           max: 6,
         },
-        meta: { sourcePrint: 17606 },
+        meta: { sourcePrint: "cn:17606" },
       },
       {
         prompt: {
@@ -479,7 +479,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
   });
 
   test("P0-8 & P2-11: copy_attack shows opponent CardFace + cost/damage/text; look_top renders compact strip without search input", () => {
-    const state = buildState([20703], [17534]); // 梦幻ex vs 多龙梅西亚
+    const state = buildState(["cn:20703"], ["cn:17534"]); // 梦幻ex vs 多龙梅西亚
     const baseEnv = envFor(state, "A");
     const oppBase = baseEnv.view.players.B.active!;
     if ("faceDown" in oppBase) throw Error("expected live entity");
@@ -491,7 +491,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
           ...baseEnv.view.players,
           B: {
             ...baseEnv.view.players.B,
-            active: { ...oppBase, print: 17606, hp: 320, maxHp: 320 }, // 多龙巴鲁托ex
+            active: { ...oppBase, print: "cn:17606", hp: 320, maxHp: 320 }, // 多龙巴鲁托ex
           },
         },
       },
@@ -539,7 +539,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
                 ...env.view.players,
                 A: {
                   ...env.view.players.A,
-                  bench: [{ ...oppBase, print: 17606, hp: 320, maxHp: 320 }],
+                  bench: [{ ...oppBase, print: "cn:17606", hp: 320, maxHp: 320 }],
                 },
               },
             },
@@ -565,8 +565,8 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
       zone: "deck",
       filterDesc: "look_top",
       candidates: [
-        { searchRef: "deck-A-2-0-0", print: 21846 },
-        { searchRef: "deck-A-2-0-1", print: 9432 },
+        { searchRef: "deck-A-2-0-0", print: "cn:21846" },
+        { searchRef: "deck-A-2-0-1", print: "cn:9432" },
       ],
       options: ["deck-A-2-0-0", "deck-A-2-0-1"],
       min: 1,
@@ -579,7 +579,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
         envelope: {
           ...env,
           prompt: lookTopPrompt,
-          view: { ...env.view, promptMeta: { sourcePrint: 17535 } },
+          view: { ...env.view, promptMeta: { sourcePrint: "cn:17535" } },
         },
         cardBackId: "classic-blue",
         isMobile: false,
@@ -596,7 +596,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
 
   test("P1-10: Public projection surfaces continuous locks/weakness/restrictions and inspector renders attached card thumbnails", () => {
     // 莉莉艾的皮皮ex (20189) makes opponent Dragon (多龙梅西亚 17534) weak to Psychic x2
-    const state = buildState([17534], [20189]);
+    const state = buildState(["cn:17534"], ["cn:20189"]);
     const env = envFor(state, "A");
     const dragonActive = env.view.players.A.active!;
     if ("faceDown" in dragonActive) throw Error("expected live entity");
@@ -611,12 +611,12 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
           ...dragonActive,
           cannotAttack: true,
           cannotRetreat: true,
-          attachments: [21090, 21958, 20668],
+          attachments: ["cn:21090", "cn:21958", "cn:20668"],
           roles: ["pokemon_tool", "special_energy", "special_energy"],
           attachmentEnergyUnits: [0, 1, 2],
-          forms: [[17534], [17535], [17606]],
+          forms: [["cn:17534"], ["cn:17535"], ["cn:17606"]],
         },
-        card: pool.catalog[17606]!,
+        card: pool.catalog["cn:17606"]!,
         catalog: pool.catalog,
         width: 110,
         isMobile: false,
@@ -641,18 +641,18 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
           ...env.view.players.A,
           active: {
             ...dragonActive,
-            print: 17606,
-            attachments: [21090, 21958, 20668],
+            print: "cn:17606",
+            attachments: ["cn:21090", "cn:21958", "cn:20668"],
             roles: ["pokemon_tool", "special_energy", "special_energy"],
             attachmentEnergyUnits: [0, 1, 2],
-            forms: [[17534], [17535], [17606]],
+            forms: [["cn:17534"], ["cn:17535"], ["cn:17606"]],
           },
         },
         oppPlayer: env.view.players.B,
         catalog: pool.catalog,
         legalActions: [],
         isMyTurn: true,
-        selected: { kind: "field", owner: "self", slot: 0, printId: 17606 },
+        selected: { kind: "field", owner: "self", slot: 0, printId: "cn:17606" },
         hoverPrint: null,
         validFieldTargets: new Map(),
         candyEvolveForSelected: false,
@@ -662,11 +662,11 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
         onZoomCard: () => {},
       }),
     );
-    expect(inspHtml).toContain("inspector-tool-21090"); // 勇气护符
-    expect(inspHtml).toContain("inspector-energy-21958"); // 夜光能量
-    expect(inspHtml).toContain("inspector-energy-20668"); // 新冲天能量
-    expect(inspHtml).toContain("inspector-form-17534"); // 多龙梅西亚
-    expect(inspHtml).toContain("inspector-form-17535"); // 多龙奇
+    expect(inspHtml).toContain("inspector-tool-cn:21090"); // 勇气护符
+    expect(inspHtml).toContain("inspector-energy-cn:21958"); // 夜光能量
+    expect(inspHtml).toContain("inspector-energy-cn:20668"); // 新冲天能量
+    expect(inspHtml).toContain("inspector-form-cn:17534"); // 多龙梅西亚
+    expect(inspHtml).toContain("inspector-form-cn:17535"); // 多龙奇
 
     // Jellicent ex (22831) item + tool lock projected on opponent player
     const lockHtml = renderToStaticMarkup(
@@ -677,7 +677,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
   });
 
   test("P2-12: Turn quota strip accurately distinguishes unused vs used quotas and SoloMirrorBar renders seat switcher + auto-switch", () => {
-    const s0 = buildState([17534, 21850], [17534]);
+    const s0 = buildState(["cn:17534", "cn:21850"], ["cn:17534"]);
     const e0 = envFor(s0, "A");
     const qBefore = getTurnQuotaItems(e0.view.players.A, e0.view, "A", true, false);
     expect(qBefore.map((x) => x.id)).toEqual(["attach", "supporter", "retreat"]);
@@ -737,7 +737,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
   });
 
   test("D1-2 & D1-3: opponent Active (slot 0) allocation maps via owner:slot and Mobile renders tap-card pill + independent minus button", () => {
-    const state = buildState([17534], [17534]);
+    const state = buildState(["cn:17534"], ["cn:17534"]);
     const env = envFor(state, "A");
     const allocPrompt: PlayerPrompt = {
       seat: "A",
@@ -861,7 +861,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
   });
 
   test("D1-5 & D1-6: bench overflow is board-direct, non-bench overflow stays modal with canPeek, search modal exposes peek + pzoom, and empty bench skips context popover", () => {
-    const state = buildState([17534], [17534]);
+    const state = buildState(["cn:17534"], ["cn:17534"]);
     const env = envFor(state, "A");
 
     const benchOverflow: PlayerPrompt = {
@@ -922,8 +922,8 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
       kind: "select_cards",
       zone: "deck",
       candidates: [
-        { searchRef: "deck-A-12-0-0", print: 17534 },
-        { searchRef: "deck-A-12-0-1", print: 21850 },
+        { searchRef: "deck-A-12-0-0", print: "cn:17534" },
+        { searchRef: "deck-A-12-0-1", print: "cn:21850" },
       ],
       options: ["deck-A-12-0-0"],
       min: 0,
@@ -958,7 +958,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
   });
 
   test("D1-7 & D1-8: attack disabled reason distinguishes attribute mismatch, fallback renders unknown legal attacks, and soloAutoSwitch persists", () => {
-    const state = buildState([17534], [17534]);
+    const state = buildState(["cn:17534"], ["cn:17534"]);
     const env = envFor(state, "A");
     const activeBase = env.view.players.A.active!;
     if ("faceDown" in activeBase) throw Error("expected live entity");
@@ -966,7 +966,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
     const fireUnits: EnergyAttributeCode[][] = [[2], [2], [2]];
     const mismatchedEntity = {
       ...activeBase,
-      print: 12713, // 沙奈朵ex: cost [5, 5, 11]
+      print: "cn:12713", // 沙奈朵ex: cost [5, 5, 11]
       energyUnits: fireUnits, // 3 Fire energies: enough count, wrong attribute
     };
     expect(canSatisfyEnergyCost([5, 5, 11], [[2], [2], [2]])).toBe(false);
@@ -1019,7 +1019,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
         legalActions: [{ kind: "attack", attack: "CUSTOM_FALLBACK_ATK" }],
         isMyTurn: true,
         mode: { kind: "context", slot: 0 },
-        selected: { kind: "field", owner: "self", slot: 0, printId: 12713 },
+        selected: { kind: "field", owner: "self", slot: 0, printId: "cn:12713" },
         activePrompt: null,
         retreatAnalysis: analyzeRetreatState([], mismatchedEntity, []),
         retreatActions: [],
@@ -1058,7 +1058,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
   });
 
   test("D2-1: tool-peek corner card, lock/multi-tool badges, evolution depth layers, and special condition visuals", () => {
-    const state = buildState([17534], [17534]);
+    const state = buildState(["cn:17534"], ["cn:17534"]);
     const env = envFor(state, "A");
     const activeBase = env.view.players.A.active!;
     if ("faceDown" in activeBase) throw Error("expected live entity");
@@ -1070,7 +1070,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
       ...activeBase,
       attachments: [toolCard.printId, toolCard.printId],
       roles: ["pokemon_tool", "pokemon_tool"] as ("pokemon_tool" | "energy")[],
-      forms: [[17534], [17535], [17606]],
+      forms: [["cn:17534"], ["cn:17535"], ["cn:17606"]],
       statuses: ["sleep", "paralysis", "confusion"] as ("sleep" | "paralysis" | "confusion")[],
     };
 
@@ -1083,7 +1083,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
         owner: "self",
         slot: 0,
         entity: toolEntity,
-        card: pool.catalog[17606]!,
+        card: pool.catalog["cn:17606"]!,
         catalog: pool.catalog,
         width: 110,
         isMobile: false,
@@ -1099,7 +1099,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
 
     const faceHtml = renderToStaticMarkup(
       createElement(CardFace, {
-        card: pool.catalog[17606]!,
+        card: pool.catalog["cn:17606"]!,
         width: 110,
         density: "compact",
         hud,
@@ -1114,7 +1114,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
   });
 
   test("D2-2: incremental event FX extracts opponent spotlight and damage floats; overlays/field/stadium render visual feedback", () => {
-    const state = buildState([17534], [17534]);
+    const state = buildState(["cn:17534"], ["cn:17534"]);
     const env = envFor(state, "A");
     const activeBase = env.view.players.A.active!;
     if ("faceDown" in activeBase) throw Error("expected live entity");
@@ -1134,8 +1134,8 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
       seat: "A",
       envelope: env,
       catalog: pool.catalog,
-      prevDamageMap: new Map([["opp:1", { print: 17534, damage: 0 }]]),
-      nextDamageMap: new Map([["opp:1", { print: 17534, damage: 30 }]]),
+      prevDamageMap: new Map([["opp:1", { print: "cn:17534", damage: 0 }]]),
+      nextDamageMap: new Map([["opp:1", { print: "cn:17534", damage: 30 }]]),
       sameSeat: true,
       seqKey: "5-2",
     });
@@ -1231,7 +1231,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
   });
 
   test("D2-3: structured logs render clickable card chips and provisional coins render pure SVG medallions", () => {
-    const state = buildState([17534], [17534]);
+    const state = buildState(["cn:17534"], ["cn:17534"]);
     const env = envFor(state, "A");
     const supporter = Object.values(pool.catalog).find(
       (c) => c.category === "trainer" && c.subtype === "supporter",
@@ -1299,11 +1299,11 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
   });
 
   test("B1-1: buildEntityZoomCollection groups Stage 2 forms, tools (suppressed/active), energies & non-energy role attachments with accurate focus index", () => {
-    const charjabugPrintId = 99001;
+    const charjabugPrintId = "cn:99001";
     const extendedCatalog = {
       ...pool.catalog,
       [charjabugPrintId]: {
-        ...pool.catalog[17534]!,
+        ...pool.catalog["cn:17534"]!,
         printId: charjabugPrintId,
         name: "虫电宝",
         category: "pokemon" as const,
@@ -1311,7 +1311,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
       },
     };
     const entity = {
-      print: 17606, // 多龙巴鲁托ex (stage2, base HP 320)
+      print: "cn:17606", // 多龙巴鲁托ex (stage2, base HP 320)
       hp: 290,
       maxHp: 370, // +50 HP bonus from 勇气护符
       retreatCost: 1,
@@ -1326,9 +1326,9 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
       attachmentEnergyUnits: [1, 0, 2, 2, 1],
       statuses: [],
       roles: ["basic_energy", "pokemon_tool", "special_energy", "special_energy", "basic_energy"],
-      forms: [[17534], [17535], [17606]],
+      forms: [["cn:17534"], ["cn:17535"], ["cn:17606"]],
       // Intentionally interleave energies & tool to verify canonical group ordering
-      attachments: [21850, 21090, 20668, charjabugPrintId, 12875],
+      attachments: ["cn:21850", "cn:21090", "cn:20668", charjabugPrintId, "cn:12875"],
     };
 
     const activeCollection = buildEntityZoomCollection({
@@ -1353,14 +1353,14 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
       "energy",
     ]);
     expect(activeCollection!.items.map((item) => item.card.printId)).toEqual([
-      17606,
-      17535,
-      17534,
-      21090,
-      21850,
-      20668,
+      "cn:17606",
+      "cn:17535",
+      "cn:17534",
+      "cn:21090",
+      "cn:21850",
+      "cn:20668",
       charjabugPrintId,
-      12875,
+      "cn:12875",
     ]);
     expect(
       activeCollection!.items.map((item) => ({
@@ -1387,7 +1387,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
       catalog: extendedCatalog,
       toolsSuppressed: true,
       focusGroup: "tool",
-      focusPrintId: 21090,
+      focusPrintId: "cn:21090",
     });
     expect(suppressedToolFocus).not.toBeNull();
     expect(suppressedToolFocus!.subtitle).toBe("对手 · 备战 2 · HP 290/370 (+50) · 撤退 1");
@@ -1405,7 +1405,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
       slot: 0,
       catalog: extendedCatalog,
       toolsSuppressed: false,
-      focusPrintId: 20668,
+      focusPrintId: "cn:20668",
     });
     expect(focusByPrint!.initialIndex).toBe(5);
 
@@ -1426,14 +1426,14 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
       catalog: extendedCatalog,
       toolsSuppressed: false,
       focusGroup: "base",
-      focusPrintId: 17534,
+      focusPrintId: "cn:17534",
     });
     expect(focusBasePrint!.initialIndex).toBe(2);
   });
 
   test("B1-2: CardZoomModal collection mode SSR renders role pill, nav controls, thumbnail strip, and zero Emoji", () => {
     const entity = {
-      print: 17606,
+      print: "cn:17606",
       hp: 320,
       maxHp: 320,
       retreatCost: 1,
@@ -1441,8 +1441,8 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
       attachmentEnergyUnits: [0, 2],
       statuses: [],
       roles: ["pokemon_tool", "special_energy"],
-      forms: [[17534], [17535], [17606]],
-      attachments: [21090, 20668],
+      forms: [["cn:17534"], ["cn:17535"], ["cn:17606"]],
+      attachments: ["cn:21090", "cn:20668"],
     };
     const collection = buildEntityZoomCollection({
       entity,
@@ -1479,8 +1479,8 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
     const singleCollection = buildEntityZoomCollection({
       entity: {
         ...entity,
-        print: 17534,
-        forms: [[17534]],
+        print: "cn:17534",
+        forms: [["cn:17534"]],
         attachments: [],
         roles: [],
         energyUnits: [],
@@ -1592,7 +1592,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
   });
 
   test("B2-2: TurnQuotaStrip renders <button> on Mobile and <span> on Desktop; BattleInspectorPanel renders empty-active fallback", () => {
-    const state = buildState([17534, 21850], [17534]);
+    const state = buildState(["cn:17534", "cn:21850"], ["cn:17534"]);
     const env = envFor(state, "A");
 
     const desktopStripHtml = renderToStaticMarkup(
@@ -1670,7 +1670,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
   });
 
   test("B2-3: BattleRightSidebar collapse button & BattleCollapsedChrome pure-arena dock/HUD/floating log (player vs spectator)", () => {
-    const state = buildState([17534, 21850], [17534]);
+    const state = buildState(["cn:17534", "cn:21850"], ["cn:17534"]);
     const env = envFor(state, "A");
     const sampleLogs = [{ id: "log-1", turn: 1, seat: "A" as const, text: "选手 A 结束回合" }];
 
@@ -1869,7 +1869,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
   });
 
   test("S2-2: BattleCollapsedChrome switches expand-sidebar button to detail drawer trigger on forced pure arena", () => {
-    const state = buildState([17534, 21850], [17534]);
+    const state = buildState(["cn:17534", "cn:21850"], ["cn:17534"]);
     const env = envFor(state, "A");
     const html = renderToStaticMarkup(
       createElement(BattleCollapsedChrome, {
@@ -2070,7 +2070,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
 
   test("R1: Multi-unit energy cards group icons on board HUD and use unambiguous unit labels in inspector and retreat strip", () => {
     const entity = {
-      print: 17606,
+      print: "cn:17606",
       hp: 320,
       maxHp: 320,
       retreatCost: 2,
@@ -2078,8 +2078,8 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
       attachmentEnergyUnits: [2],
       statuses: [],
       roles: ["special_energy"],
-      forms: [[17606]],
-      attachments: [20668],
+      forms: [["cn:17606"]],
+      attachments: ["cn:20668"],
     };
     const hud = buildHudFromProjectedEntity(pool.catalog, entity, false, false);
     expect(hud.energyCodes).toEqual([11, 11]);
@@ -2089,7 +2089,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
 
     const cardHtml = renderToStaticMarkup(
       createElement(CardFace, {
-        card: pool.catalog[17606]!,
+        card: pool.catalog["cn:17606"]!,
         width: 104,
         density: "compact",
         hud,
@@ -2102,8 +2102,8 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
         ...example(),
         content: pool.content,
         decks: {
-          A: [17534, ...Array<number>(59).fill(21850)],
-          B: [17534, ...Array<number>(59).fill(21850)],
+          A: ["cn:17534", ...Array<string>(59).fill("cn:21850")],
+          B: ["cn:17534", ...Array<string>(59).fill("cn:21850")],
         },
       }),
       { role: "player", seat: "A" },
@@ -2135,7 +2135,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
         catalog: pool.catalog,
         legalActions: [],
         isMyTurn: true,
-        selected: { kind: "field", owner: "self", slot: 0, printId: 17606 },
+        selected: { kind: "field", owner: "self", slot: 0, printId: "cn:17606" },
         hoverPrint: null,
         validFieldTargets: new Map(),
         candyEvolveForSelected: false,
@@ -2213,8 +2213,8 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
         ...example(),
         content: pool.content,
         decks: {
-          A: [17534, ...Array<number>(59).fill(21850)],
-          B: [17534, ...Array<number>(59).fill(21850)],
+          A: ["cn:17534", ...Array<string>(59).fill("cn:21850")],
+          B: ["cn:17534", ...Array<string>(59).fill("cn:21850")],
         },
       }),
       { role: "player", seat: "A" },
@@ -2222,7 +2222,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
       () => "test",
     );
     const fx = extractIncrementalBattleFx({
-      newEvents: [{ type: "coinFlipped", seat: "A", flips: [true], print: 21090 }],
+      newEvents: [{ type: "coinFlipped", seat: "A", flips: [true], print: "cn:21090" }],
       seat: "A",
       envelope: baseEnv,
       catalog: pool.catalog,
@@ -2232,7 +2232,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
       seqKey: "1-1",
     });
     expect(fx.coinFlip).toMatchObject({ seat: "A", flips: [true] });
-    expect(fx.coinFlip?.card?.printId).toBe(21090);
+    expect(fx.coinFlip?.card?.printId).toBe("cn:21090");
 
     const seatLabel = (s: "A" | "B") =>
       formatMatchSeatLabel(s, "试牌员", "试牌员", {
@@ -2243,7 +2243,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
     expect(seatLabel("A")).toBe("A·洛奇亚");
     expect(seatLabel("B")).toBe("B·汇流梦幻");
 
-    const cardName = (id: number) => pool.catalog[id]?.name ?? `#${id}`;
+    const cardName = (id: string) => pool.catalog[id]?.name ?? `#${id}`;
     const attackName = (id: string) => {
       for (const c of Object.values(pool.catalog)) {
         const found = c.attacksSummary.find((a) => a.id === id);
@@ -2252,24 +2252,24 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
       return id;
     };
     const coinText = describeProjectedEvent(
-      { type: "coinFlipped", seat: "B", flips: [false], print: 21090 },
+      { type: "coinFlipped", seat: "B", flips: [false], print: "cn:21090" },
       seatLabel,
       cardName,
       attackName,
     );
     expect(coinText).toContain("B·汇流梦幻");
-    expect(coinText).toContain(pool.catalog[21090]!.name);
+    expect(coinText).toContain(pool.catalog["cn:21090"]!.name);
     expect(coinText).toContain("反面");
 
-    const atk = pool.catalog[17606]!.attacksSummary[0]!;
+    const atk = pool.catalog["cn:17606"]!.attacksSummary[0]!;
     const copiedText = describeProjectedEvent(
-      { type: "attackCopied", seat: "B", attack: atk.id, print: 17606 },
+      { type: "attackCopied", seat: "B", attack: atk.id, print: "cn:17606" },
       seatLabel,
       cardName,
       attackName,
     );
     expect(copiedText).toContain("B·汇流梦幻");
-    expect(copiedText).toContain(pool.catalog[17606]!.name);
+    expect(copiedText).toContain(pool.catalog["cn:17606"]!.name);
     expect(copiedText).toContain(atk.name);
     expect(copiedText).not.toContain(atk.id);
 
@@ -2278,7 +2278,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
         {
           turn: 4,
           seat: "A",
-          events: [{ type: "attack", seat: "A", attack: atk.id, print: 17606 }],
+          events: [{ type: "attack", seat: "A", attack: atk.id, print: "cn:17606" }],
         },
       ],
       "试牌员",
@@ -2302,7 +2302,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
       winnerSeat: "B",
       prizeScore: { A: 0, B: 2 },
       stats: { totalDamage: 240, knockouts: 1, supportersPlayed: 2, evolutions: 2 },
-      keyCardPrintIds: [17606],
+      keyCardPrintIds: ["cn:17606"],
       faces: pool.catalog,
       turnHighlights: replayHighlights,
     };
@@ -2341,7 +2341,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
         winner: "B",
         prizeScore: { A: 0, B: 2 },
         stats: mirrorRecord.stats,
-        keyCardPrintIds: [17606],
+        keyCardPrintIds: ["cn:17606"],
         timeline: [],
       },
       lastResultRole: "B",
@@ -2370,7 +2370,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
         winner: "B",
         prizeScore: { A: 2, B: 6 },
         stats: mirrorRecord.stats,
-        keyCardPrintIds: [17606],
+        keyCardPrintIds: ["cn:17606"],
         timeline: [],
       },
       lastResultRole: "B",

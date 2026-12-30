@@ -73,7 +73,7 @@ function analyze(v) {
       .prepare("SELECT gameplay_card_id,canonical_name,print_ids_json FROM dim_gameplay_cards")
       .all()) {
       names.set(r.gameplay_card_id, r.canonical_name);
-      if (JSON.parse(r.print_ids_json).some((id) => prints.has(id)))
+      if (JSON.parse(r.print_ids_json).some((id) => prints.has("cn:" + id)))
         available.add(r.gameplay_card_id);
     }
     const rows = db

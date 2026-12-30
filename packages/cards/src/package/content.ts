@@ -1,3 +1,5 @@
+import { comparePrintId } from "../print-id.js";
+import { normalizeHistoricalPackage } from "./legacy-prints.js";
 import { summaryBehavior } from "../ability-summary.js";
 import { cardAttribute } from "../card-attribute.js";
 import { z } from "zod";
@@ -16,7 +18,6 @@ import type { CardCatalogEntry, Format, FormatInfo } from "../catalog-types.js";
 import { expandDeck } from "../decks.js";
 import { canonicalBytes, readPackageJson, type Sha256 } from "./codec.js";
 import { checkEffectWork } from "./definition.js";
-import { normalizePackageV2ToV3 } from "./legacy-v2.js";
 
 import type { print } from "./fields.js";
 import {
@@ -28,11 +29,11 @@ import {
 } from "./profile.js";
 
 const document = source.extend({
-  schemaVersion: z.literal(3),
+  schemaVersion: z.literal(4),
   sha256: z.string().regex(/^[0-9a-f]{64}$/u),
 });
 const rawEnvelope = z.object({
-  schemaVersion: z.union([z.literal(2), z.literal(3)]),
+  schemaVersion: z.union([z.literal(2), z.literal(3), z.literal(4)]),
   sha256: document.shape.sha256,
 });
 
@@ -57,9 +58,9 @@ export function cardFace(
     category: d.category,
     formats,
     ruleTags: d.ruleTags ?? [],
-    setCode: p.setCode ?? "CN",
+    setCode: p.setCode ?? p.printId.slice(0, 2).toUpperCase(),
     ...(p.productAliases ? { productAliases: [...p.productAliases] } : {}),
-    collectorNumber: p.collectorNumber ?? String(p.printId),
+    collectorNumber: p.collectorNumber ?? p.printId.slice(3),
     accentHex: p.accentHex ?? "#60728C",
     ...(attribute ? { attribute } : {}),
     ...(mon
@@ -211,7 +212,7 @@ function compile(body: PackageBody) {
 }
 
 type FormatSource = PackageBody["formats"][number];
-type PrintIndex = ReadonlyMap<number, PackageBody["prints"][number]>;
+type PrintIndex = ReadonlyMap<string, PackageBody["prints"][number]>;
 type RevisionIndex = ReadonlyMap<string, PackageBody["revisions"][number]>;
 
 function compileProfile(
@@ -229,8 +230,8 @@ function compileProfile(
   };
   // Validate lightweight membership/binding indexes now, share immutable DSL
   // objects, and only project rich public faces if this profile is requested.
-  let faces: Record<number, CardCatalogEntry> | undefined;
-  const face = (id: number) => {
+  let faces: Record<string, CardCatalogEntry> | undefined;
+  const face = (id: string) => {
     if (faces) return faces[id];
     const member = content.prints[id];
     if (!member) return undefined;
@@ -249,7 +250,7 @@ function compileProfile(
     content: freeze(content),
     rules: freeze(rules),
     face,
-    summary(id: number) {
+    summary(id: string) {
       const member = content.prints[id];
       if (!member) return undefined;
       const p = byPrint.get(id)!;
@@ -264,8 +265,8 @@ function compileProfile(
         ...(d.category !== "trainer" ? { basic: d.basic } : {}),
         ...(p.productAliases ? { productAliases: p.productAliases } : {}),
         printed: { setCode: p.setCode ?? null, collectorNumber: p.collectorNumber ?? null },
-        setCode: p.setCode ?? "CN",
-        collectorNumber: p.collectorNumber ?? String(id),
+        setCode: p.setCode ?? p.printId.slice(0, 2).toUpperCase(),
+        collectorNumber: p.collectorNumber ?? id.slice(3),
         ...(attribute ? { attribute } : {}),
         accentHex: p.accentHex ?? "#60728C",
       };
@@ -322,14 +323,14 @@ export function buildPackage(input: unknown, sha: Sha256) {
   const data = source.parse(input);
   // Format and preset order is user-facing; registry ordering carries no meaning.
   const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-  data.prints.sort((a, b) => a.printId - b.printId);
+  data.prints.sort((a, b) => comparePrintId(a.printId, b.printId));
   data.revisions.sort((a, b) => cmp(a.definition.definitionId, b.definition.definitionId));
   for (const f of data.formats) {
-    f.playablePrintIds.sort((a, b) => a - b);
+    f.playablePrintIds.sort(comparePrintId);
     f.effectiveDefinitions.sort((a, b) => cmp(a.gameplayId, b.gameplayId));
   }
   compile(data);
-  const body = { schemaVersion: 3, ...data };
+  const body = { schemaVersion: 4, ...data };
   return canonicalBytes({ ...body, sha256: sha(canonicalBytes(body)) });
 }
 export function readPackage(bytes: Uint8Array, sha: Sha256) {
@@ -337,9 +338,9 @@ export function readPackage(bytes: Uint8Array, sha: Sha256) {
   const { schemaVersion, sha256 } = rawEnvelope.parse(value);
   if (sha(bodyBytes()) !== sha256) throw Error("PACKAGE_DIGEST_MISMATCH");
   // Keep all original fields for strict validation, including unknown keys.
-  const normalized =
-    schemaVersion === 2 ? normalizePackageV2ToV3(value as Record<string, unknown>) : value;
-  const body = document.parse(normalized);
+  const body = document.parse(
+    schemaVersion === 4 ? value : normalizeHistoricalPackage(value as Record<string, unknown>),
+  );
   return Object.freeze({ ...compile(body), sha256 });
 }
 export type LoadedPackage = ReturnType<typeof readPackage>;

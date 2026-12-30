@@ -15,14 +15,14 @@ import type { CardCatalogEntry } from "@open-poke-dojo/cards";
 // Local verification set. Synthetic prints and attacks have no official admission.
 const content = clone(stage3Content);
 content.version = "local-stage4-v1";
-function identity(id: number, name: string) {
-  const gameplayId = ("local-" + id) as GameplayCardId;
+function identity(id: string, name: string) {
+  const gameplayId = ("local-" + id.slice(3)) as GameplayCardId;
   content.prints[id] = { printId: id, gameplayId };
-  return { gameplayId, name, definitionId: ("local-v1-" + id) as CardDefinitionId };
+  return { gameplayId, name, definitionId: ("local-v1-" + id.slice(3)) as CardDefinitionId };
 }
 type Pokemon = Extract<CardDefinition, { category: "pokemon" }>;
 function add(
-  id: number,
+  id: string,
   name: string,
   attribute: EnergyAttributeCode,
   hp: number,
@@ -44,9 +44,9 @@ function add(
     ...fields,
   };
 }
-add(32001, "小火龙", 2, 70);
-add(32002, "火恐龙", 2, 100, { basic: false, stage: "stage1", evolvesFrom: "小火龙" });
-add(32003, "喷火龙ex", 2, 330, {
+add("cn:32001", "小火龙", 2, 70);
+add("cn:32002", "火恐龙", 2, 100, { basic: false, stage: "stage1", evolvesFrom: "小火龙" });
+add("cn:32003", "喷火龙ex", 2, 330, {
   basic: false,
   stage: "stage2",
   evolvesFrom: "火恐龙",
@@ -56,10 +56,10 @@ add(32003, "喷火龙ex", 2, 330, {
   prizes: 2,
   retreat: 2,
 });
-add(32004, "拉鲁拉丝", 5, 70);
-add(32005, "强颚鸡母虫", 1, 60);
-add(32006, "土居忍士", 1, 60);
-const nest = identity(32007, "巢穴球");
+add("cn:32004", "拉鲁拉丝", 5, 70);
+add("cn:32005", "强颚鸡母虫", 1, 60);
+add("cn:32006", "土居忍士", 1, 60);
+const nest = identity("cn:32007", "巢穴球");
 content.definitions[nest.gameplayId] = {
   ...nest,
   category: "trainer",
@@ -67,48 +67,76 @@ content.definitions[nest.gameplayId] = {
   subtype: "item",
   effect: [{ kind: "search_deck", max: 1, filter: "bench_basic" }, { kind: "shuffle_deck" }],
 };
-Object.assign(lookup(content, 31029), {
+Object.assign(lookup(content, "cn:31029"), {
   basic: false,
   stage: "stage1",
   evolvesFrom: "拉鲁拉丝",
   hp: 90,
 });
-lookup(content, 30007).name = "多边兽2";
-Object.assign(lookup(content, 212), { evolvesFrom: "多边兽2" });
-Object.assign(lookup(content, 12713), { skipFrom: "拉鲁拉丝" });
-function attack(id: number, name: string, damage: number, ...cost: EnergyAttributeCode[]) {
+lookup(content, "cn:30007").name = "多边兽2";
+Object.assign(lookup(content, "cn:212"), { evolvesFrom: "多边兽2" });
+Object.assign(lookup(content, "cn:12713"), { skipFrom: "拉鲁拉丝" });
+function attack(id: string, name: string, damage: number, ...cost: EnergyAttributeCode[]) {
   const d = lookup(content, id);
-  if (d.category === "pokemon") d.attacks.push({ id: "local-" + id, name, damage, cost });
+  if (d.category === "pokemon") d.attacks.push({ id: "local-" + id.slice(3), name, damage, cost });
 }
-attack(32001, "火花", 30, 2);
-attack(32002, "火焰", 60, 2, 11);
-attack(32003, "烈炎强攻", 180, 2, 2);
-attack(32004, "念力", 20, 5);
-attack(31029, "精神波", 50, 5);
-attack(12713, "奇迹之力", 190, 5, 5, 11);
-attack(16257, "伏特旋风", 140, 4, 11, 11);
-attack(30009, "撞击", 70, 11, 11);
-attack(30006, "撞击", 30, 11);
-attack(30007, "光束", 60, 11);
-attack(212, "逆转奇袭", 130, 11, 11, 11);
+attack("cn:32001", "火花", 30, 2);
+attack("cn:32002", "火焰", 60, 2, 11);
+attack("cn:32003", "烈炎强攻", 180, 2, 2);
+attack("cn:32004", "念力", 20, 5);
+attack("cn:31029", "精神波", 50, 5);
+attack("cn:12713", "奇迹之力", 190, 5, 5, 11);
+attack("cn:16257", "伏特旋风", 140, 4, 11, 11);
+attack("cn:30009", "撞击", 70, 11, 11);
+attack("cn:30006", "撞击", 30, 11);
+attack("cn:30007", "光束", 60, 11);
+attack("cn:212", "逆转奇袭", 130, 11, 11, 11);
 const standard = new Set([
-  1, 2, 3, 4, 5, 6, 7, 8, 209, 881, 9001, 9002, 9181, 11000, 11005, 12713, 14368, 14772, 16257,
-  16275, 30008, 30009, 30021, 31029, 31031, 32001, 32002, 32003, 32004, 32007,
+  "cn:1",
+  "cn:2",
+  "cn:3",
+  "cn:4",
+  "cn:5",
+  "cn:6",
+  "cn:7",
+  "cn:8",
+  "cn:209",
+  "cn:881",
+  "cn:9001",
+  "cn:9002",
+  "cn:9181",
+  "cn:11000",
+  "cn:11005",
+  "cn:12713",
+  "cn:14368",
+  "cn:14772",
+  "cn:16257",
+  "cn:16275",
+  "cn:30008",
+  "cn:30009",
+  "cn:30021",
+  "cn:31029",
+  "cn:31031",
+  "cn:32001",
+  "cn:32002",
+  "cn:32003",
+  "cn:32004",
+  "cn:32007",
 ]);
 const expanded = new Set([
   ...standard,
-  212,
-  30006,
-  30007,
-  30003,
-  30004,
-  2542,
-  30018,
-  30016,
-  12786,
-  9003,
-  13066,
-  10234,
+  "cn:212",
+  "cn:30006",
+  "cn:30007",
+  "cn:30003",
+  "cn:30004",
+  "cn:2542",
+  "cn:30018",
+  "cn:30016",
+  "cn:12786",
+  "cn:9003",
+  "cn:13066",
+  "cn:10234",
 ]);
 for (const p of Object.values(content.prints))
   if (!expanded.has(p.printId)) delete content.prints[p.printId];
@@ -129,23 +157,24 @@ const colors = [
   "#B39547",
   "#9299A3",
 ];
-const descriptions: Record<number, string> = {
-  881: "弃掉2张手牌，检索至多1张宝可梦并洗牌。",
-  32007: "从牌库选择至多1张基础宝可梦放到备战区并洗牌。",
-  9001: "弃掉手牌，抽7张。",
-  9002: "交换自己的战斗宝可梦与备战宝可梦。",
-  9003: "将对手的1只备战宝可梦与战斗宝可梦互换。若进行了互换，将自己的战斗宝可梦与备战宝可梦互换。",
-  31031: "将对手的1只备战宝可梦换到战斗场。",
-  30008: "从基础直接进化至对应的2阶。",
-  30021: "最大HP增加50。",
-  11000: "为V提供星耀炼金术。",
-  11005: "备战区上限变为4只。",
-  30018: "抽1张。",
-  30016: "抽1张。",
-  12713: "从弃牌区附着基本超能量并放置伤害指示物。",
-  16275: "在战斗场压制对手战斗宝可梦的特性。",
-  16257: "在战斗场压制有规则栏的非未来宝可梦的特性。",
-  212: "进化时令对方退化。",
+const descriptions: Record<string, string> = {
+  "cn:881": "弃掉2张手牌，检索至多1张宝可梦并洗牌。",
+  "cn:32007": "从牌库选择至多1张基础宝可梦放到备战区并洗牌。",
+  "cn:9001": "弃掉手牌，抽7张。",
+  "cn:9002": "交换自己的战斗宝可梦与备战宝可梦。",
+  "cn:9003":
+    "将对手的1只备战宝可梦与战斗宝可梦互换。若进行了互换，将自己的战斗宝可梦与备战宝可梦互换。",
+  "cn:31031": "将对手的1只备战宝可梦换到战斗场。",
+  "cn:30008": "从基础直接进化至对应的2阶。",
+  "cn:30021": "最大HP增加50。",
+  "cn:11000": "为V提供星耀炼金术。",
+  "cn:11005": "备战区上限变为4只。",
+  "cn:30018": "抽1张。",
+  "cn:30016": "抽1张。",
+  "cn:12713": "从弃牌区附着基本超能量并放置伤害指示物。",
+  "cn:16275": "在战斗场压制对手战斗宝可梦的特性。",
+  "cn:16257": "在战斗场压制有规则栏的非未来宝可梦的特性。",
+  "cn:212": "进化时令对方退化。",
 };
 const attackText: Record<string, string> = {
   steel: "下个对手回合受到的伤害减少30。",
@@ -153,8 +182,8 @@ const attackText: Record<string, string> = {
   E0030: "在对手的备战宝可梦身上分配2个伤害指示物。",
 };
 // CP49 freezes this public Stage 4 snapshot. Live UI faces can carry additive metadata.
-export const CARD_CATALOG: Record<number, CardCatalogEntry> = {};
-export const presentationCatalog: Record<number, CardCatalogEntry> = {};
+export const CARD_CATALOG: Record<string, CardCatalogEntry> = {};
+export const presentationCatalog: Record<string, CardCatalogEntry> = {};
 for (const p of Object.values(content.prints)) {
   const id = p.printId,
     d = lookup(content, id),
@@ -169,7 +198,7 @@ for (const p of Object.values(content.prints)) {
     formats: [...p.formats],
     ruleTags: d.ruleTags?.slice() ?? [],
     setCode: "OPD4",
-    collectorNumber: String(id),
+    collectorNumber: id.slice(3),
     accentHex: colors[attribute ?? 0]!,
     ...(attribute ? { attribute } : {}),
     ...(mon ? { hp: mon.hp, stage: mon.stage ?? "basic", retreat: mon.retreat } : {}),

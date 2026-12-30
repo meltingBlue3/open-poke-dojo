@@ -1,3 +1,4 @@
+import { comparePrintId, toCnSourceRow } from "../../cards/src/print-id.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
@@ -85,8 +86,8 @@ const coverage = read("docs/specs/battle-rules/data/09-rule-coverage.json") as {
   printIndex: [number, string, string, string[]][];
 };
 const slots = new Map([...coverage.rows, ...coverage.noText].map((s) => [s.id, s]));
-const printed = new Map(coverage.printIndex.map(([id, name]) => [id, name]));
-const index = new Map(coverage.printIndex.map(([id, , , s]) => [id, s]));
+const printed = new Map(coverage.printIndex.map(([id, name]) => ["cn:" + id, name]));
+const index = new Map(coverage.printIndex.map(([id, , , s]) => ["cn:" + id, s]));
 const cohort = ids.map((cohortKey) => {
   const { gid, ...file } = cohortShard(cohortKey);
   const def = file.revisions[0]!.definition;
@@ -163,7 +164,7 @@ test("source facts and printed evolution names agree with the reviewed extract",
                 d.hp,
                 d.attribute,
                 // Preserve the pre-correction extract. M7.22b checks the printed retreat of 1.
-                p.printId === 13912 ? 2 : d.retreat,
+                p.printId === "cn:13912" ? 2 : d.retreat,
                 d.stage,
                 d.weakness,
                 d.resistance,
@@ -175,18 +176,20 @@ test("source facts and printed evolution names agree with the reviewed extract",
           ]
         : [],
     )
-    .sort((a, b) => a.id - b.id);
+    .sort((a, b) => comparePrintId(a.id, b.id));
   expect(facts).toHaveLength(396);
-  expect(digest(facts)).toBe("c20650d0f9b065f33bb3444203a1a794090e236034271f0a035517950d02a253");
+  expect(digest(facts.map(({ id, facts }) => ({ id: toCnSourceRow(id), facts })))).toBe(
+    "c20650d0f9b065f33bb3444203a1a794090e236034271f0a035517950d02a253",
+  );
 });
 test("all printed faces are distinct and preserve their original text and resolved scripts", () => {
   const prints = cohort
     .flatMap(({ def, prints }) => prints.map((p) => ({ def, p })))
-    .sort((a, b) => a.p.printId - b.p.printId);
+    .sort((a, b) => comparePrintId(a.p.printId, b.p.printId));
   const rows = prints.map(({ p, def }) => {
     const body = def.category === "pokemon" ? def : def.asPokemon!;
     return [
-      p.printId,
+      toCnSourceRow(p.printId),
       evidenceOwner(p),
       p.setCode,
       p.collectorNumber,

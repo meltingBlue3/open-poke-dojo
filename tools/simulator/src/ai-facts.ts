@@ -39,7 +39,7 @@ function resourceTactic(n: EffectNode) {
   if (n.kind === "evolve_from_deck") return "evolution";
 }
 export function policyFacts(content: MatchContentBundle) {
-  return (id: number) => {
+  return (id: string) => {
     const print = content.prints[id];
     if (!print) return;
     const card = content.definitions[print.gameplayId];

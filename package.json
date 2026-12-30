@@ -16,6 +16,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "test:e2e": "pnpm --filter @open-poke-dojo/web test:e2e",
     "test:pg": "vitest run --config vitest.postgres.config.ts",
     "test:watch": "vitest",
     "docs:lint": "markdownlint-cli2",

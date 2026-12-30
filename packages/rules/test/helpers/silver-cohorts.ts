@@ -4,16 +4,16 @@ import { packageBodySchema } from "../../../cards/src/index.js";
 // These old cohort boundaries are part of the frozen Bronze evidence. Resolve live
 // definitions from the surviving shard, but count each print only in its original cohort.
 export const migrations = [
-  { current: "GC-000193", ids: [11206] },
-  { current: "GC-000195", ids: [13055] },
-  { current: "GC-000456", ids: [17366] },
-  { current: "GC-000379", ids: [13917, 13920] },
-  { current: "GC-001302", ids: [13912] },
+  { current: "GC-000193", ids: ["cn:11206"] },
+  { current: "GC-000195", ids: ["cn:13055"] },
+  { current: "GC-000456", ids: ["cn:17366"] },
+  { current: "GC-000379", ids: ["cn:13917", "cn:13920"] },
+  { current: "GC-001302", ids: ["cn:13912"] },
 ];
 const schema = packageBodySchema.pick({ prints: true, revisions: true });
-export function evidenceOwner(p: { gameplayId: string; printId: number }) {
+export function evidenceOwner(p: { gameplayId: string; printId: string }) {
   const subgroup = migrations.find((m) => m.current === p.gameplayId && m.ids.includes(p.printId));
-  return subgroup ? p.gameplayId + "#" + subgroup.ids[0] : p.gameplayId;
+  return subgroup ? p.gameplayId + "#" + subgroup.ids[0]!.slice(3) : p.gameplayId;
 }
 export function cohortShard(cohort: string) {
   const gid = cohort.split("#")[0]!;

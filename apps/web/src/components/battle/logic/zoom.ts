@@ -147,7 +147,7 @@ function collectAttachments(
 function resolveInitialIndex(
   items: CardZoomItem[],
   focusGroup: CardZoomItemGroup | undefined,
-  focusPrintId: number | undefined,
+  focusPrintId: string | undefined,
 ): number {
   let initialIndex = 0;
   if (focusGroup !== undefined && focusPrintId !== undefined) {
@@ -187,7 +187,7 @@ export function buildEntityZoomCollection(params: {
   slot: number;
   catalog: BattleCatalog;
   toolsSuppressed: boolean;
-  focusPrintId?: number | undefined;
+  focusPrintId?: string | undefined;
   focusGroup?: CardZoomItemGroup | undefined;
 }): CardZoomCollection | null {
   const { entity, owner, slot, catalog, toolsSuppressed, focusPrintId, focusGroup } = params;

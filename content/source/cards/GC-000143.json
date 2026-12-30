@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000143",
-      "printId": 20109,
+      "printId": "cn:20109",
       "setCode": "CSV10C",
       "collectorNumber": "158/222",
       "slotText": { "E1441": "抛掷3次硬币，造成正面次数×120伤害。" }

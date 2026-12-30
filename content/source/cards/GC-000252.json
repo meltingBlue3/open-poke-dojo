@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000252",
-      "printId": 16793,
+      "printId": "cn:16793",
       "setCode": "CSVSC",
       "collectorNumber": "022/066",
       "slotText": { "E5108": "给对手的1只宝可梦，造成20伤害。[备战宝可梦不计算弱点、抗性。]" }

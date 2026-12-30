@@ -206,21 +206,21 @@ export const item = (id: string) => trainer(id, [body(id)]);
 export const mute = { ...trainer("quiet", []), subtype: "stadium", script: "mute" };
 export function game(
   extra: unknown[],
-  hand: number[],
+  hand: string[],
   opts: {
-    B?: number[];
+    B?: string[];
     bench?: number;
     otherBench?: number;
-    tail?: number[];
+    tail?: string[];
     tape?: (boolean | number[])[];
   } = {},
 ) {
   const defs = [energy("basic"), mon("other"), ...extra].map((d) => definition.parse(d));
-  const deck = (a: number[], tail: number[] = []) => [
+  const deck = (a: string[], tail: string[] = []) => [
     ...a,
-    ...Array<number>(14 - a.length).fill(1),
+    ...Array<string>(14 - a.length).fill("cn:1"),
     ...tail,
-    ...Array<number>(46 - tail.length).fill(1),
+    ...Array<string>(46 - tail.length).fill("cn:1"),
   ];
   const c: MatchConfig = {
     matchId: "probe",
@@ -235,12 +235,12 @@ export function game(
       definitions: Object.fromEntries(defs.map((d) => [d.gameplayId, d])),
       prints: Object.fromEntries(
         defs.map((d, i) => [
-          i + 1,
-          { gameplayId: d.gameplayId, printId: i + 1, formats: ["era-probe"] },
+          "cn:" + (i + 1),
+          { gameplayId: d.gameplayId, printId: "cn:" + (i + 1), formats: ["era-probe"] },
         ]),
       ),
     },
-    decks: { A: deck(hand, opts.tail), B: deck(opts.B ?? [2]) },
+    decks: { A: deck(hand, opts.tail), B: deck(opts.B ?? ["cn:2"]) },
     random: {
       version: "scripted-tape-v1",
       tape: [true, permutation(), permutation(), ...(opts.tape ?? [])],
@@ -248,8 +248,8 @@ export function game(
   };
   const catalog = catalogFor(defs);
   defs.forEach((d, i) => {
-    catalog[i + 1]!.formats = ["era-probe"];
-    if (d.category === "pokemon") catalog[i + 1]!.stage = d.stage ?? "basic";
+    catalog["cn:" + (i + 1)]!.formats = ["era-probe"];
+    if (d.category === "pokemon") catalog["cn:" + (i + 1)]!.stage = d.stage ?? "basic";
   });
   expect(auditContentBundle(c.content, catalog, [], c.rules, scripts).errors).toEqual([]);
   let s = createMatch(c, scripts).state;

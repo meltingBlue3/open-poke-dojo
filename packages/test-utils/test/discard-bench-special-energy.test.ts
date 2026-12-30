@@ -29,30 +29,30 @@ const turbo = "test-attach" as AbilitySlotId;
 it("places stage-two non-rule Colorless Pokémon directly from discard, then attaches special energy to a single host per ability", () => {
   const c = config(
     [
-      209,
-      30016,
-      31030,
-      31030,
-      31001,
-      31002,
-      1,
-      ...Array<number>(7).fill(1),
-      30001,
-      30002,
-      9181,
-      30001,
+      "cn:209",
+      "cn:30016",
+      "cn:31030",
+      "cn:31030",
+      "cn:31001",
+      "cn:31002",
+      "cn:1",
+      ...Array<string>(7).fill("cn:1"),
+      "cn:30001",
+      "cn:30002",
+      "cn:9181",
+      "cn:30001",
     ],
-    [9100],
+    ["cn:9100"],
     [permutation().slice(0, 43)],
     [
       { kind: "pay_discard_cost", count: 4 },
       { kind: "draw_cards", count: 1 },
     ],
   );
-  const power = lookup(c.content, 209);
-  const arch = lookup(c.content, 31030);
-  const rule = lookup(c.content, 31001);
-  const offType = lookup(c.content, 31002);
+  const power = lookup(c.content, "cn:209");
+  const arch = lookup(c.content, "cn:31030");
+  const rule = lookup(c.content, "cn:31001");
+  const offType = lookup(c.content, "cn:31002");
   if (
     power.category !== "pokemon" ||
     arch.category !== "pokemon" ||
@@ -105,13 +105,13 @@ it("places stage-two non-rule Colorless Pokémon directly from discard, then att
   s = answer(mid, {
     kind: "select_cards",
     cards: handRefs(mid, "A").filter((_, i) =>
-      [31030, 31001, 31002].includes(mid.instances[mid.players.A.hand[i]!]!.printId),
+      ["cn:31030", "cn:31001", "cn:31002"].includes(mid.instances[mid.players.A.hand[i]!]!.printId),
     ),
   });
   const wait = cold(act(s, { kind: "ability", target: 0, slot }));
   const prompt = currentPrompt(wait);
   const candidates = prompt.candidates!.filter((x) => prompt.options.includes(x.searchRef));
-  expect(candidates.map((x) => x.print)).toEqual([31030, 31030]);
+  expect(candidates.map((x) => x.print)).toEqual(["cn:31030", "cn:31030"]);
   expect(prompt).toMatchObject({ min: 1, max: 2 });
   expect(
     advanceMatch(
@@ -130,7 +130,7 @@ it("places stage-two non-rule Colorless Pokémon directly from discard, then att
   const accel = cold(act(s, { kind: "ability", target: 1, slot: turbo }));
   const select = currentPrompt(accel);
   const eligible = select.candidates!.filter((x) => select.options.includes(x.searchRef));
-  expect(eligible.every((x) => [30001, 30002, 9181].includes(x.print))).toBe(true);
+  expect(eligible.every((x) => ["cn:30001", "cn:30002", "cn:9181"].includes(x.print))).toBe(true);
   expect(eligible.length).toBeGreaterThanOrEqual(2);
   const rivalView = readMatch(accel, { role: "player", seat: "B" }, DEFAULT_RULE_SCRIPTS);
   expect("prompt" in rivalView && rivalView.prompt).toBeNull();
@@ -147,14 +147,14 @@ it("places stage-two non-rule Colorless Pokémon directly from discard, then att
   expect(actions(s).filter((a) => a.kind === "ability")).toEqual([
     { kind: "ability", target: 2, slot: turbo },
   ]);
-  s = cold(attach(s, 1));
+  s = cold(attach(s, "cn:1"));
   expect(s.players.A.active!.attachments).toHaveLength(3);
 });
 
 it("exchanges one hidden hand card and the top card without revealing either or shuffling", () => {
-  const prepare = (print: number) => {
-    const c = config([209, 30002, ...Array<number>(12).fill(1), print]);
-    const d = lookup(c.content, 209);
+  const prepare = (print: string) => {
+    const c = config(["cn:209", "cn:30002", ...Array<string>(12).fill("cn:1"), print]);
+    const d = lookup(c.content, "cn:209");
     if (d.category !== "pokemon") throw Error("bad sample");
     d.abilities = [
       {
@@ -167,7 +167,7 @@ it("exchanges one hidden hand card and the top card without revealing either or 
     const initial = opening(c);
     const pending = cold(act(initial, { kind: "ability", target: 0, slot }));
     const index = initial.players.A.hand.findIndex(
-      (card) => initial.instances[card]!.printId === 30002,
+      (card) => initial.instances[card]!.printId === "cn:30002",
     );
     const swapped = cold(
       answer(pending, { kind: "select_cards", cards: [handRefs(pending, "A")[index]!] }),
@@ -180,8 +180,8 @@ it("exchanges one hidden hand card and the top card without revealing either or 
     expect(actions(swapped).filter((a) => a.kind === "ability")).toEqual([]);
     return swapped;
   };
-  const left = prepare(2),
-    right = prepare(3);
+  const left = prepare("cn:2"),
+    right = prepare("cn:3");
   for (const role of [
     { role: "player", seat: "B" },
     { role: "spectator" },
@@ -194,9 +194,9 @@ it("exchanges one hidden hand card and the top card without revealing either or 
 
 it("direct knockout ignores damage protection but respects attack effect protection", () => {
   for (const blocked of [true, false]) {
-    const c = config([31030], [209]);
-    const attacker = lookup(c.content, 31030);
-    const defender = lookup(c.content, 209);
+    const c = config(["cn:31030"], ["cn:209"]);
+    const attacker = lookup(c.content, "cn:31030");
+    const defender = lookup(c.content, "cn:209");
     if (attacker.category !== "pokemon" || defender.category !== "pokemon")
       throw Error("bad sample");
     attacker.attacks = [
@@ -218,8 +218,8 @@ it("direct knockout ignores damage protection but respects attack effect protect
 
 it("a bonus prize is due only for a lethal basic Pokémon hit and self damage is real attack damage", () => {
   for (const lethal of [true, false]) {
-    const c = config([31030], [209]);
-    const d = lookup(c.content, 31030);
+    const c = config(["cn:31030"], ["cn:209"]);
+    const d = lookup(c.content, "cn:31030");
     if (d.category !== "pokemon") throw Error("bad sample");
     d.attacks = [
       {
@@ -242,10 +242,10 @@ it("a bonus prize is due only for a lethal basic Pokémon hit and self damage is
 });
 
 it("Colorless weakness removal applies to both sides without affecting other attributes", () => {
-  const c = config([209, 31030], [209, 31002]);
-  const d = lookup(c.content, 31030);
-  const both = lookup(c.content, 209);
-  const off = lookup(c.content, 31002);
+  const c = config(["cn:209", "cn:31030"], ["cn:209", "cn:31002"]);
+  const d = lookup(c.content, "cn:31030");
+  const both = lookup(c.content, "cn:209");
+  const off = lookup(c.content, "cn:31002");
   if (d.category !== "pokemon" || both.category !== "pokemon" || off.category !== "pokemon")
     throw Error("bad sample");
   d.abilities = [
@@ -273,8 +273,8 @@ it("Colorless weakness removal applies to both sides without affecting other att
 });
 
 it("attack discard is mandatory when hand cards exist and gates the dependent draw", () => {
-  const c = config([31030, 30002], [209]);
-  const d = lookup(c.content, 31030);
+  const c = config(["cn:31030", "cn:30002"], ["cn:209"]);
+  const d = lookup(c.content, "cn:31030");
   if (d.category !== "pokemon") throw Error("bad sample");
   d.attacks = [
     {
@@ -292,21 +292,23 @@ it("attack discard is mandatory when hand cards exist and gates the dependent dr
   const pending = cold(act(s, { kind: "attack", attack: "discard_draw" }));
   const p = currentPrompt(pending);
   expect(p).toMatchObject({ min: 1, max: 1, exact: 1 });
-  const next = cold(answer(pending, { kind: "select_cards", cards: [ref(pending, 30002)] }));
+  const next = cold(answer(pending, { kind: "select_cards", cards: [ref(pending, "cn:30002")] }));
   expect(next.players.A.hand.length).toBe(s.players.A.hand.length + 2);
-  expect(next.players.A.discard.some((card) => next.instances[card]!.printId === 30002)).toBe(true);
+  expect(next.players.A.discard.some((card) => next.instances[card]!.printId === "cn:30002")).toBe(
+    true,
+  );
 });
 
 it("named energy attaches to distinct eligible Pokémon and cannot be placed twice on one recipient", () => {
   const c = config(
-    [209, 31030, 31002, ...Array<number>(11).fill(1), 30001, 30001],
-    [9100],
+    ["cn:209", "cn:31030", "cn:31002", ...Array<string>(11).fill("cn:1"), "cn:30001", "cn:30001"],
+    ["cn:9100"],
     [permutation().slice(0, 44)],
   );
-  const host = lookup(c.content, 209);
-  const partner = lookup(c.content, 31030);
-  const off = lookup(c.content, 31002);
-  const energy = lookup(c.content, 30001);
+  const host = lookup(c.content, "cn:209");
+  const partner = lookup(c.content, "cn:31030");
+  const off = lookup(c.content, "cn:31002");
+  const energy = lookup(c.content, "cn:30001");
   if (
     host.category !== "pokemon" ||
     partner.category !== "pokemon" ||
@@ -355,9 +357,9 @@ it("named energy attaches to distinct eligible Pokémon and cannot be placed twi
 
 it("a bonus prize does not apply to evolved Pokémon or survivors", () => {
   for (const survivor of [true, false]) {
-    const c = config([31030], survivor ? [209] : [30006, 30007]);
-    const attacker = lookup(c.content, 31030);
-    const foe = lookup(c.content, 209);
+    const c = config(["cn:31030"], survivor ? ["cn:209"] : ["cn:30006", "cn:30007"]);
+    const attacker = lookup(c.content, "cn:31030");
+    const foe = lookup(c.content, "cn:209");
     if (attacker.category !== "pokemon" || foe.category !== "pokemon") throw Error("bad sample");
     attacker.attacks = [
       {
@@ -373,7 +375,7 @@ it("a bonus prize does not apply to evolved Pokémon or survivors", () => {
     if (survivor) s = cycle(s);
     else {
       s = pass(cycle(s)); // B's second turn
-      s = pass(evolve(s, 30007));
+      s = pass(evolve(s, "cn:30007"));
     }
     s = cold(act(s, { kind: "attack", attack: "lethal_bonus" }));
     expect(s.pendingPrizes.length).toBe(survivor ? 0 : 1);

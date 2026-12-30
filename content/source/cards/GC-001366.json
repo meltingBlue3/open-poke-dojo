@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001366",
-      "printId": 14732,
+      "printId": "cn:14732",
       "setCode": "CSV5C",
       "collectorNumber": "075/129",
       "slotText": {
@@ -13,7 +13,7 @@
     },
     {
       "gameplayId": "GC-001366",
-      "printId": 14802,
+      "printId": "cn:14802",
       "setCode": "CSV5C",
       "collectorNumber": "145/129",
       "slotText": {
@@ -24,7 +24,7 @@
     },
     {
       "gameplayId": "GC-001366",
-      "printId": 14812,
+      "printId": "cn:14812",
       "setCode": "CSV5C",
       "collectorNumber": "155/129",
       "slotText": {
@@ -35,7 +35,7 @@
     },
     {
       "gameplayId": "GC-001366",
-      "printId": 14819,
+      "printId": "cn:14819",
       "setCode": "CSV5C",
       "collectorNumber": "162/129",
       "slotText": {
@@ -46,7 +46,7 @@
     },
     {
       "gameplayId": "GC-001366",
-      "printId": 15282,
+      "printId": "cn:15282",
       "setCode": "PROMOSVML03",
       "collectorNumber": "089/SV-P",
       "slotText": {
@@ -57,7 +57,7 @@
     },
     {
       "gameplayId": "GC-001366",
-      "printId": 16037,
+      "printId": "cn:16037",
       "setCode": "CSVL2C",
       "collectorNumber": "044/052",
       "slotText": {
@@ -68,7 +68,7 @@
     },
     {
       "gameplayId": "GC-001366",
-      "printId": 16115,
+      "printId": "cn:16115",
       "setCode": "CSVL2C",
       "collectorNumber": "122/052",
       "slotText": {
@@ -79,7 +79,7 @@
     },
     {
       "gameplayId": "GC-001366",
-      "printId": 16121,
+      "printId": "cn:16121",
       "setCode": "CSVL2C",
       "collectorNumber": "128/052",
       "slotText": {
@@ -90,7 +90,7 @@
     },
     {
       "gameplayId": "GC-001366",
-      "printId": 16936,
+      "printId": "cn:16936",
       "setCode": "CSVM1aC",
       "collectorNumber": "006/033",
       "slotText": {
@@ -101,7 +101,7 @@
     },
     {
       "gameplayId": "GC-001366",
-      "printId": 19337,
+      "printId": "cn:19337",
       "setCode": "PROMO21",
       "collectorNumber": "353/SV-P",
       "slotText": {

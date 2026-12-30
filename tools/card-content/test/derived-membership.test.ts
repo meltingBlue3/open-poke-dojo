@@ -57,7 +57,7 @@ test("actual compiler builds from reviewed CN policy and exact print identity, i
     const r = await runContentCli(dir, "build", "--input", "src.json", "--out", "package.json");
     expect(r.status, r.stderr).toBe(0);
     const wire = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
-    expect(wire.formats[0].playablePrintIds).toEqual([13286]);
+    expect(wire.formats[0].playablePrintIds).toEqual(["cn:13286"]);
     expect(wire.formats[0].effectiveDefinitions).toEqual([
       { gameplayId: "GC-001442", definitionId: "GC-001442.v1" },
     ]);
@@ -74,7 +74,7 @@ test("actual compiler builds from reviewed CN policy and exact print identity, i
     });
     expect(f.decisions).toContainEqual(
       expect.objectContaining({
-        printId: 13286,
+        printId: "cn:13286",
         selectedForBuild: true,
         physicalEligibility: expect.objectContaining({
           verdict: "legal",
@@ -84,7 +84,7 @@ test("actual compiler builds from reviewed CN policy and exact print identity, i
     );
     expect(f.decisions).toContainEqual(
       expect.objectContaining({
-        printId: 13312,
+        printId: "cn:13312",
         selectedForBuild: false,
         physicalEligibility: { verdict: "unknown", reason: "no_reviewed_facts" },
         binding: { status: "reviewed", definitionId: "GC-001442.v1" },
@@ -93,7 +93,7 @@ test("actual compiler builds from reviewed CN policy and exact print identity, i
     x.reviewedDefinitions = [];
     writeFileSync(join(dir, "src.json"), JSON.stringify(x));
     expect(
-      deriveMembership(x).report.formats[0]!.decisions.find((d) => d.printId === 13286),
+      deriveMembership(x).report.formats[0]!.decisions.find((d) => d.printId === "cn:13286"),
     ).toMatchObject({
       physicalEligibility: { verdict: "legal" },
       binding: { status: "not_reviewed" },
@@ -131,16 +131,16 @@ test("per-format generated lock tracks relevant facts, policy, behavior and rule
     expect(deriveMembership(x).lock).not.toEqual(original);
   }
   const bad = official();
-  bad.eligibility.facts[0]!.printId = 13312;
+  bad.eligibility.facts[0]!.printId = "cn:13312";
   expect(() => deriveMembership(bad)).toThrow(/FACT_PRINT_IDENTITY_MISMATCH/);
   const dup = official();
   dup.eligibility.facts.push(structuredClone(dup.eligibility.facts[0]!));
   expect(() => deriveMembership(dup)).toThrow(/DUPLICATE_FACT_PRINT/);
   const unused = official();
   const unrelated = structuredClone(unused.eligibility.facts[0]!);
-  unrelated.printId = 13312;
+  unrelated.printId = "cn:13312";
   unrelated.facts.key = "other-policy:example";
-  unrelated.facts.number = unused.prints.find((p) => p.printId === 13312)!.collectorNumber!;
+  unrelated.facts.number = unused.prints.find((p) => p.printId === "cn:13312")!.collectorNumber!;
   unrelated.facts.region = "other-region";
   unused.eligibility.facts.push(unrelated);
   unused.eligibility.policies.push({
@@ -159,14 +159,14 @@ test("a ban or an out-of-window policy prevents admission despite reviewed defin
     where: { name: "奇树" },
   });
   expect(
-    deriveMembership(x).report.formats[0]!.decisions.find((d) => d.printId === 13286),
+    deriveMembership(x).report.formats[0]!.decisions.find((d) => d.printId === "cn:13286"),
   ).toMatchObject({
     physicalEligibility: { verdict: "illegal", reason: "banned" },
     selectedForBuild: false,
   });
   x.formats[0]!.membership.asOf = "2026-11-17";
   expect(
-    deriveMembership(x).report.formats[0]!.decisions.find((d) => d.printId === 13286),
+    deriveMembership(x).report.formats[0]!.decisions.find((d) => d.printId === "cn:13286"),
   ).toMatchObject({
     physicalEligibility: { verdict: "unknown", reason: "outside_reviewed_dates" },
     selectedForBuild: false,
@@ -176,15 +176,15 @@ test("unresolved crosswalk cannot select an incomplete or ambiguous print, even 
   const x = official();
   delete x.eligibility.facts[0]!.facts.product;
   expect(
-    deriveMembership(x).report.formats[0]!.decisions.find((d) => d.printId === 13286),
+    deriveMembership(x).report.formats[0]!.decisions.find((d) => d.printId === "cn:13286"),
   ).toMatchObject({
     physicalEligibility: { reason: "incomplete_print_identity", verdict: "unknown" },
     selectedForBuild: false,
   });
   const y = official();
-  y.prints.push({ ...y.prints.find((p) => p.printId === 13286)!, printId: 99999 });
+  y.prints.push({ ...y.prints.find((p) => p.printId === "cn:13286")!, printId: "cn:99999" });
   expect(
-    deriveMembership(y).report.formats[0]!.decisions.find((d) => d.printId === 13286),
+    deriveMembership(y).report.formats[0]!.decisions.find((d) => d.printId === "cn:13286"),
   ).toMatchObject({
     physicalEligibility: { reason: "ambiguous_print_identity", verdict: "unknown" },
     selectedForBuild: false,
@@ -197,10 +197,10 @@ function reviewedTwins() {
   original.facts.evidence.push({
     uri: "urn:opd:confirmed-source:test",
     revision: "1",
-    locator: "print:" + print.printId,
+    locator: "print:" + print.printId.slice(3),
   });
   const twin = structuredClone(original);
-  twin.printId = 99999;
+  twin.printId = "cn:99999";
   twin.facts.key = "fixture:twin";
   twin.facts.evidence.at(-1)!.locator = "print:99999";
   x.eligibility.facts.push(twin);
@@ -209,13 +209,13 @@ function reviewedTwins() {
 }
 const twinDecisions = (x: Authoring) =>
   deriveMembership(x).report.formats[0]!.decisions.filter((d) =>
-    [13286, 99999].includes(d.printId),
+    ["cn:13286", "cn:99999"].includes(d.printId),
   );
 test("equivalent reviewed facts admit both registered prints, without transferring an exact-key rule or combining keys", () => {
   const x = reviewedTwins();
   expect(twinDecisions(x).map((d) => [d.printId, d.selectedForBuild])).toEqual([
-    [13286, true],
-    [99999, true],
+    ["cn:13286", true],
+    ["cn:99999", true],
   ]);
   x.eligibility.policies[0]!.rules.push({
     kind: "ban",
@@ -224,8 +224,8 @@ test("equivalent reviewed facts admit both registered prints, without transferri
     evidence,
   });
   expect(twinDecisions(x).map((d) => [d.printId, d.selectedForBuild])).toEqual([
-    [13286, true],
-    [99999, false],
+    ["cn:13286", true],
+    ["cn:99999", false],
   ]);
 });
 test.each([
@@ -272,7 +272,7 @@ test.each([
       x.eligibility.facts.pop();
       break;
     case "unreviewed third":
-      x.prints.push({ ...x.prints.at(-1)!, printId: 100000 });
+      x.prints.push({ ...x.prints.at(-1)!, printId: "cn:100000" });
       break;
   }
   const decisions = twinDecisions(x);
@@ -286,7 +286,7 @@ test.each([
 test("a policy reprint witness cannot attest the behavior of an unrelated gameplay identity", () => {
   const x = official();
   const orig = x.eligibility.facts[0]!;
-  const witness = { ...structuredClone(orig), printId: 99999, gameplayId: "unrelated" };
+  const witness = { ...structuredClone(orig), printId: "cn:99999", gameplayId: "unrelated" };
   witness.facts.key = "fixture:unrelated";
   witness.facts.number = "fixture-2";
   x.prints.push({
@@ -307,16 +307,16 @@ test("a policy reprint witness cannot attest the behavior of an unrelated gamepl
 test("practice roster admits only reviewed identity, count and order; new presets never grant membership", () => {
   const x = sample();
   const first = x.presets[0]!;
-  const newPrint = { ...x.prints[0]!, printId: 999 };
+  const newPrint = { ...x.prints[0]!, printId: "cn:999" };
   x.prints.push(newPrint);
   x.presets.push({
     ...structuredClone(first),
     id: "unreviewed",
-    cards: [{ printId: 999, count: 60 }],
+    cards: [{ printId: "cn:999", count: 60 }],
   });
   const r = deriveMembership(x);
-  expect(r.body.formats[0]!.playablePrintIds).not.toContain(999);
-  expect(r.report.formats[0]!.decisions.find((d) => d.printId === 999)).toMatchObject({
+  expect(r.body.formats[0]!.playablePrintIds).not.toContain("cn:999");
+  expect(r.report.formats[0]!.decisions.find((d) => d.printId === "cn:999")).toMatchObject({
     physicalEligibility: { verdict: "unknown" },
     admission: { verdict: "not_reviewed" },
     selectedForBuild: false,
@@ -333,7 +333,7 @@ test("practice roster admits only reviewed identity, count and order; new preset
   turn.formats[0]!.firstTurn = { attack: true, supporter: true };
   expect(deriveMembership(turn).lock).not.toEqual(deriveMembership(sample()).lock);
   const mixed = sample();
-  Object.assign(mixed.formats[0]!, { playablePrintIds: [999] });
+  Object.assign(mixed.formats[0]!, { playablePrintIds: ["cn:999"] });
   expect(() => deriveMembership(mixed)).toThrow(/playablePrintIds/);
 });
 test("production compilation aligns eras with WishLab timeline and preserves all historical cohorts", async () => {
@@ -367,7 +367,7 @@ test("production compilation aligns eras with WishLab timeline and preserves all
       }
       // Align historical and live definitions through the same immutable print, not an alias table.
       for (const [printId, oldPrint] of Object.entries(oldProfile.content.prints)) {
-        const live = newProfile.content.prints[Number(printId)]!;
+        const live = newProfile.content.prints[printId]!;
         expect(live.gameplayId).toMatch(/^GC-\d{6}$/u);
         const before = oldProfile.content.definitions[oldPrint.gameplayId]!;
         const after = newProfile.content.definitions[live.gameplayId];
@@ -385,7 +385,7 @@ test("production compilation aligns eras with WishLab timeline and preserves all
         ...(oldProfile.rules.toolsAreItems ? { toolsAreItems: true } : {}),
       });
     }
-    for (const printId of Object.keys(loadedFrozen.profiles.standard!.content.prints).map(Number)) {
+    for (const printId of Object.keys(loadedFrozen.profiles.standard!.content.prints)) {
       expect(loadedCurrent.profiles.standard!.content.prints[printId]).toBeDefined();
     }
     const publicFormats = loadedCurrent.formats.filter(
@@ -413,15 +413,16 @@ test("production compilation aligns eras with WishLab timeline and preserves all
       "--format",
       "era-csv3c",
       "--prints",
-      "16129",
+      "cn:16129",
     );
+    expect(filtered.status, filtered.stderr).toBe(0);
     const out = JSON.parse(filtered.stdout);
     expect(out.packageSha256).toBe(JSON.parse(a.stdout).packageSha256);
     expect(out.formats).toHaveLength(1);
     expect(out.formats[0].counts.selected).toBe(157);
     expect(out.formats[0].decisions).toEqual([
       expect.objectContaining({
-        printId: 16129,
+        printId: "cn:16129",
         selectedForBuild: true,
         admission: expect.objectContaining({ reason: "reviewed_catalog_practice_reprint" }),
       }),
@@ -501,8 +502,8 @@ test("multiple registered revisions require a reviewed override in each admittin
     expect(out.status, out.stderr).toBe(0);
     const { readPackage, sha256 } = await import("../src/index.js");
     const pkg = readPackage(readFileSync(join(dir, "v2.json")), sha256);
-    expect(pkg.profiles.standard!.catalog[881]!.trainerText).toBe("old face");
-    expect(pkg.profiles.expanded!.catalog[881]!.trainerText).toBe("new face");
+    expect(pkg.profiles.standard!.catalog["cn:881"]!.trainerText).toBe("old face");
+    expect(pkg.profiles.expanded!.catalog["cn:881"]!.trainerText).toBe("new face");
     expect(pkg.profiles.expanded!.content.definitions.ball!.name).toBe("新版高级球");
     const lockPath = join(dir, "source.json.lock.json");
     const bytes = readFileSync(lockPath);

@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000587",
-      "printId": 16173,
+      "printId": "cn:16173",
       "setCode": "CSV7C",
       "collectorNumber": "007/204",
       "slotText": { "E2544": "抛掷4次硬币，造成正面次数×10伤害。" }

@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000405",
-      "printId": 13202,
+      "printId": "cn:13202",
       "setCode": "CSV3C",
       "collectorNumber": "039/130",
       "slotText": { "E2413": "如果这只宝可梦身上附着了特殊能量的话，则追加造成140伤害。" }

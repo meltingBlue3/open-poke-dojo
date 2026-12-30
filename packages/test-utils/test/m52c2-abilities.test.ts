@@ -24,16 +24,16 @@ import { active, attack, answer } from "./scenarios.js";
 
 function radarReady(remaining: number, alternate = false) {
   const c = formal(
-    [5186, 5187, 5188],
-    [31030, 30016],
+    ["cn:5186", "cn:5187", "cn:5188"],
+    ["cn:31030", "cn:30016"],
     [{ kind: "behavior", id: "mill.deck", params: { side: "self", count: 45 - remaining } }],
   );
-  c.decks.B.splice(57, 3, ...(alternate ? [4, 3, 2] : [2, 3, 4]));
+  c.decks.B.splice(57, 3, ...(alternate ? ["cn:4", "cn:3", "cn:2"] : ["cn:2", "cn:3", "cn:4"]));
   let s = opening(seeded(c));
-  s = evolve(cycle(s), 5187);
+  s = evolve(cycle(s), "cn:5187");
   s = pass(s);
   s = use(s);
-  s = evolve(pass(s), 5188);
+  s = evolve(pass(s), "cn:5188");
   expect(s.players.B.deck).toHaveLength(remaining);
   return checked(s);
 }
@@ -89,15 +89,15 @@ test("GC-001264 reorder hidden variants have identical unprivileged views at bot
 
 function prizeReady(empty: boolean, alternate = false) {
   const c = formal(
-    [5193, 5194],
-    [31030, 30016],
+    ["cn:5193", "cn:5194"],
+    ["cn:31030", "cn:30016"],
     [{ kind: "behavior", id: "mill.deck", params: { side: "self", count: 60 } }],
   );
-  c.decks.B[7] = alternate ? 2 : 3;
-  c.decks.B[14] = alternate ? 4 : 5;
+  c.decks.B[7] = alternate ? "cn:2" : "cn:3";
+  c.decks.B[14] = alternate ? "cn:4" : "cn:5";
   let s = pass(opening(seeded(c)));
   if (empty) s = use(s);
-  return checked(evolve(pass(s), 5194));
+  return checked(evolve(pass(s), "cn:5194"));
 }
 const swap = { kind: "ability", target: 0, slot: "F0271" } as const;
 test("GC-001311 swaps one opponent face-down Prize with deck top, remains face-down and never publishes prints", () => {
@@ -140,8 +140,8 @@ test("GC-001311 rejects ability with opponent deck empty", () => {
 
 test.each([1, 6])("GC-001311 cannot select any of %i face-up rival Prizes", (n) => {
   const c = formal(
-    [5193, 5194],
-    [31030, 30016],
+    ["cn:5193", "cn:5194"],
+    ["cn:31030", "cn:30016"],
     Array.from({ length: n }, () => ({
       kind: "behavior" as const,
       id: "resource.reveal_prize",
@@ -150,7 +150,7 @@ test.each([1, 6])("GC-001311 cannot select any of %i face-up rival Prizes", (n) 
   );
   let s = checked(use(pass(opening(seeded(c)))));
   for (let i = 0; i < n; i++) s = choose(s, i);
-  s = checked(evolve(pass(s), 5194));
+  s = checked(evolve(pass(s), "cn:5194"));
   expect(s.players.B.prizes.filter((x) => x.faceUp)).toHaveLength(n);
   if (n === 6) rejected(s, swap);
   else {
@@ -161,10 +161,10 @@ test.each([1, 6])("GC-001311 cannot select any of %i face-up rival Prizes", (n) 
 });
 
 test("GC-001264 printed Brainwave damage scales with attached Psychic units", () => {
-  const c = neutralDefender(formal([5186, 5187, 5188, 1, 5, 5]));
-  let s = attach(opening(seeded(c)), 1);
-  s = attach(evolve(cycle(s), 5187), 5);
-  s = attach(evolve(cycle(s), 5188), 5);
+  const c = neutralDefender(formal(["cn:5186", "cn:5187", "cn:5188", "cn:1", "cn:5", "cn:5"]));
+  let s = attach(opening(seeded(c)), "cn:1");
+  s = attach(evolve(cycle(s), "cn:5187"), "cn:5");
+  s = attach(evolve(cycle(s), "cn:5188"), "cn:5");
   s = checked(attack(s, "E2678"));
   expect(active(s, "B").damageCounters).toBe(15);
 });

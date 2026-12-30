@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000574",
-      "printId": 17055,
+      "printId": "cn:17055",
       "setCode": "MISSION06",
       "collectorNumber": "158/SV-P",
       "slotText": { "E5002": "选择这只宝可梦身上附着的1个能量，放于弃牌区。" }

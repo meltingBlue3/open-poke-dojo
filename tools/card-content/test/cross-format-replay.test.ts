@@ -20,25 +20,21 @@ describe("PR-3A cross-format same-card divergence & deterministic replay", () =>
     const era = pkg.profiles["era-cs6ac-cs6bc"]!;
     expect(std.rules.toolsAreItems).toBeFalsy();
     expect(era.rules.toolsAreItems).toBe(true);
-    expect(std.content.prints[11943]).toBeDefined();
-    expect(era.content.prints[11943]).toBeDefined();
+    expect(std.content.prints["cn:11943"]).toBeDefined();
+    expect(era.content.prints["cn:11943"]).toBeDefined();
 
     const firstBasic = (profile: typeof std) =>
-      Number(
-        Object.keys(profile.content.prints).find((id) => {
-          const p = profile.content.prints[Number(id)]!;
-          const d = profile.content.definitions[p.gameplayId];
-          return d?.category === "pokemon" && d.basic;
-        }),
-      );
+      Object.keys(profile.content.prints).find((id) => {
+        const p = profile.content.prints[id]!;
+        const d = profile.content.definitions[p.gameplayId];
+        return d?.category === "pokemon" && d.basic;
+      })!;
     const firstBasicEnergy = (profile: typeof std) =>
-      Number(
-        Object.keys(profile.content.prints).find((id) => {
-          const p = profile.content.prints[Number(id)]!;
-          const d = profile.content.definitions[p.gameplayId];
-          return d?.category === "energy" && d.basic;
-        }),
-      );
+      Object.keys(profile.content.prints).find((id) => {
+        const p = profile.content.prints[id]!;
+        const d = profile.content.definitions[p.gameplayId];
+        return d?.category === "energy" && d.basic;
+      })!;
 
     for (const [formatId, profile, expectBlocked] of [
       ["standard", std, false],
@@ -47,9 +43,9 @@ describe("PR-3A cross-format same-card divergence & deterministic replay", () =>
       const basic = firstBasic(profile);
       const energy = firstBasicEnergy(profile);
       const start = starter(profile, basic, energy);
-      const opened = start([basic, 11943]);
+      const opened = start([basic, "cn:11943"]);
 
-      const toolRef = hand(opened, "A", 11943);
+      const toolRef = hand(opened, "A", "cn:11943");
       const locked = {
         ...opened,
         modifiers: [
@@ -124,15 +120,15 @@ describe("PR-3A cross-format same-card divergence & deterministic replay", () =>
     const derived = deriveMembership(starterDoc, false);
     const pkg = readPackage(buildPackage(derived.body, sha256), sha256);
 
-    expect(pkg.profiles.standard!.catalog[881]!.trainerText).toBe("标准版：从牌库抽 1 张卡。");
-    expect(pkg.profiles.expanded!.catalog[881]!.trainerText).toBe("开放版：从牌库抽 2 张卡。");
+    expect(pkg.profiles.standard!.catalog["cn:881"]!.trainerText).toBe("标准版：从牌库抽 1 张卡。");
+    expect(pkg.profiles.expanded!.catalog["cn:881"]!.trainerText).toBe("开放版：从牌库抽 2 张卡。");
 
     const deltas: Record<string, number> = {};
     for (const formatId of ["standard", "expanded"] as const) {
-      const start = starter(pkg.profiles[formatId]!, 209, 1);
-      const opened = start([209, 881]);
+      const start = starter(pkg.profiles[formatId]!, "cn:209", "cn:1");
+      const opened = start(["cn:209", "cn:881"]);
       const handBefore = opened.players.A.hand.length;
-      const after = play(opened, 881);
+      const after = play(opened, "cn:881");
       deltas[formatId] = after.players.A.hand.length - handBefore;
       resume(pass(after));
     }

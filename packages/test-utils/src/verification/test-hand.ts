@@ -1,7 +1,7 @@
 import { dealTestHand, testHandStats } from "@open-poke-dojo/cards/client";
 import { isBasic, lookup, type MatchContentBundle } from "@open-poke-dojo/engine";
 export function simulateTestHand(
-  deckPrintIds: number[],
+  deckPrintIds: string[],
   content: MatchContentBundle,
   seed: number,
   goingFirst = true,
@@ -19,7 +19,7 @@ export function simulateTestHand(
 }
 
 export function runTestHandStats(
-  deck: number[],
+  deck: string[],
   content: MatchContentBundle,
   seed: number,
   trials: number,

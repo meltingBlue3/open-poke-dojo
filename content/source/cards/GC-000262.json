@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000262",
-      "printId": 11273,
+      "printId": "cn:11273",
       "setCode": "CBB1C",
       "collectorNumber": "10 01/05",
       "slotText": { "E0208": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-30」。" }
     },
     {
       "gameplayId": "GC-000262",
-      "printId": 11274,
+      "printId": "cn:11274",
       "setCode": "CBB1C",
       "collectorNumber": "10 02/05",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000262",
-      "printId": 11275,
+      "printId": "cn:11275",
       "setCode": "CBB1C",
       "collectorNumber": "10 03/05",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-000262",
-      "printId": 11276,
+      "printId": "cn:11276",
       "setCode": "CBB1C",
       "collectorNumber": "10 04/05",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-000262",
-      "printId": 11277,
+      "printId": "cn:11277",
       "setCode": "CBB1C",
       "collectorNumber": "10 05/05",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-000262",
-      "printId": 11888,
+      "printId": "cn:11888",
       "setCode": "CSV1C",
       "collectorNumber": "061/127",
       "slotText": {
@@ -54,7 +54,7 @@
     },
     {
       "gameplayId": "GC-000262",
-      "printId": 14029,
+      "printId": "cn:14029",
       "setCode": "CSVL1C",
       "collectorNumber": "102/049",
       "slotText": {

@@ -10,7 +10,7 @@ import { HandDiscardTray } from "./HandDiscardTray";
 
 export interface CardSearchCandidate {
   searchRef: string;
-  print: number | null;
+  print: string | null;
   fallbackLabel: string;
   caption?: string;
 }

@@ -41,16 +41,16 @@ test("fact shards are ordered, product-scoped, and cannot shadow a second source
     writeFileSync(join(cwd, "release.json"), '{"version":"shards"}');
     writeFileSync(join(cwd, "reviewed-definitions.json"), "[]");
     writeFileSync(join(cwd, "eligibility", "policies.json"), "[]");
-    const row = (printId: number, product: string) => ({ printId, facts: { product } });
-    writeFileSync(join(dir, "S2.ndjson"), JSON.stringify(row(2, "S2")));
+    const row = (printId: string, product: string) => ({ printId, facts: { product } });
+    writeFileSync(join(dir, "S2.ndjson"), JSON.stringify(row("cn:2", "S2")));
     const s1 = join(dir, "S1.ndjson");
-    writeFileSync(s1, JSON.stringify(row(1, "S1")) + "\r\n");
+    writeFileSync(s1, JSON.stringify(row("cn:1", "S1")) + "\r\n");
     expect(authoringInput(cwd)).toMatchObject({
-      eligibility: { facts: [row(1, "S1"), row(2, "S2")] },
+      eligibility: { facts: [row("cn:1", "S1"), row("cn:2", "S2")] },
     });
     writeFileSync(s1, '{"facts":{"product":"S1"},"printId":1,"printId":2}');
     expect(() => authoringInput(cwd)).toThrow(/duplicate key/);
-    writeFileSync(s1, JSON.stringify(row(1, "S2")));
+    writeFileSync(s1, JSON.stringify(row("cn:1", "S2")));
     expect(() => authoringInput(cwd)).toThrow(/FACT_PRODUCT/);
     writeFileSync(join(cwd, "eligibility", "facts.json"), "[]");
     expect(() => authoringInput(cwd)).toThrow(/AMBIGUOUS_FACTS/);
@@ -61,18 +61,18 @@ test("default artifact directory, byte-exact idempotency and refusal to overwrit
     const build = () => runContentCli(cwd, "build", "--input", starter);
     const first = await build();
     expect(first.status, first.stderr).toBe(0);
-    const out = join("artifacts", "packages", "sample-v3.json");
+    const out = join("artifacts", "packages", "sample-v4.json");
     const builtBytes = readFileSync(join(cwd, out));
     const parsed = JSON.parse(builtBytes.toString("utf8"));
-    expect(parsed.schemaVersion).toBe(3);
+    expect(parsed.schemaVersion).toBe(4);
     expect(JSON.parse(first.stdout)).toEqual({
-      version: "sample-v3",
+      version: "sample-v4",
       sha256: parsed.sha256,
       out,
     });
     expect(readPackage(builtBytes, sha256).profiles.standard!.content).toEqual({
       ...readPackage(readFileSync(sample), sha256).profiles.standard!.content,
-      version: "sample-v3",
+      version: "sample-v4",
     });
     expect(await build()).toEqual(first);
     const changed = Buffer.from("modified artifact");
@@ -90,14 +90,14 @@ test("explicit output creates nested folders and preserves the old stdout contra
     expect(first.status, first.stderr).toBe(0);
     const builtBytes = readFileSync(join(cwd, out));
     const parsed = JSON.parse(builtBytes.toString("utf8"));
-    expect(parsed.schemaVersion).toBe(3);
+    expect(parsed.schemaVersion).toBe(4);
     expect(JSON.parse(first.stdout)).toEqual({
-      version: "sample-v3",
+      version: "sample-v4",
       sha256: parsed.sha256,
     });
     expect(readPackage(builtBytes, sha256).profiles.standard!.content).toEqual({
       ...readPackage(readFileSync(sample), sha256).profiles.standard!.content,
-      version: "sample-v3",
+      version: "sample-v4",
     });
   }));
 

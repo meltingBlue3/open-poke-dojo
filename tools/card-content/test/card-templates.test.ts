@@ -53,7 +53,7 @@ test("the family registry retains strict, print-scoped review diagnostics", () =
   try {
     const pin = confirm(dir),
       source = readConfirmedSource(dir, pin.batchId, pin.manifestSha256);
-    const initial = recipeReport(source, [1, 209, 881]).prints;
+    const initial = recipeReport(source, ["cn:1", "cn:209", "cn:881"]).prints;
     expect(initial.map((p) => p.status)).toEqual(["candidate", "candidate", "needs_review"]);
     expect(initial[2]).toMatchObject({
       diagnostics: [{ code: "unsupported_category", path: "detail.cardType" }],
@@ -72,7 +72,7 @@ test("the family registry retains strict, print-scoped review diagnostics", () =
             }
           : source.readPrint(id),
     };
-    const rejected = recipeReport(staged, [209]).prints[0]!;
+    const rejected = recipeReport(staged, ["cn:209"]).prints[0]!;
     expect(rejected.status).toBe("needs_review");
     expect(rejected).toMatchObject({
       diagnostics: [{ code: "unsupported_stage", path: "detail.evolveText" }],
@@ -94,7 +94,7 @@ test("the family registry retains strict, print-scoped review diagnostics", () =
             }
           : source.readPrint(id),
     };
-    expect(recipeReport(edge, [209]).prints[0]).toMatchObject({
+    expect(recipeReport(edge, ["cn:209"]).prints[0]).toMatchObject({
       status: "needs_review",
       diagnostics: [{ code: "unsupported_field", path: "detail.unknownRule" }],
     });
@@ -262,14 +262,14 @@ function profile() {
   const cards = pool();
   const source = {
     version: "template-integration",
-    prints: cards.map((c, i) => ({ printId: i + 1, gameplayId: c.gameplayId })),
+    prints: cards.map((c, i) => ({ printId: "cn:" + (i + 1), gameplayId: c.gameplayId })),
     revisions: cards.map((definition) => ({ definition })),
     formats: [
       {
         id: "standard",
         name: "Standard",
         firstTurn: { attack: true, supporter: false },
-        playablePrintIds: cards.map((_, i) => i + 1),
+        playablePrintIds: cards.map((_, i) => "cn:" + (i + 1)),
         effectiveDefinitions: cards.map(({ gameplayId, definitionId }) => ({
           gameplayId,
           definitionId,
@@ -309,7 +309,7 @@ function act(set: CardScriptSet, s: MatchState, action: Action) {
   expect(r.status, JSON.stringify(r)).toBe("candidate");
   return r.state;
 }
-function hand(s: MatchState, print: number) {
+function hand(s: MatchState, print: string) {
   const i = s.players.A.hand.findIndex((id) => s.instances[id]!.printId === print);
   expect(i).toBeGreaterThanOrEqual(0);
   return handRefs(s, "A")[i]!;
@@ -333,14 +333,14 @@ test("template-built content round-trips and all authored primitives execute in 
       },
     },
   ]);
-  const deck = (head: number[]) => [...head, ...Array<number>(60 - head.length).fill(6)];
+  const deck = (head: string[]) => [...head, ...Array<string>(60 - head.length).fill("cn:6")];
   const order = Array.from({ length: 60 }, (_, i) => i);
   let s = createMatch(
     {
       matchId: "templates",
       rules: { ...f.rules, granular: false },
       content: f.content,
-      decks: { A: deck([1, 3, 4, 5]), B: deck([2]) },
+      decks: { A: deck(["cn:1", "cn:3", "cn:4", "cn:5"]), B: deck(["cn:2"]) },
       random: { version: "scripted-tape-v1", tape: [true, order, order] },
     },
     set,
@@ -350,18 +350,18 @@ test("template-built content round-trips and all authored primitives execute in 
     s = decide(set, s, seat, { kind: "placement", active: handRefs(s, seat)[0]!, bench: [] });
   expect(queryEffectiveMaxHP(rulesPosition(s, set), s.players.A.active!)).toBe(120);
   expect(queryEffectiveMaxHP(rulesPosition(s, set), s.players.B.active!)).toBe(100);
-  s = act(set, s, { kind: "stadium", card: hand(s, 3) });
+  s = act(set, s, { kind: "stadium", card: hand(s, "cn:3") });
   expect(queryEffectiveMaxHP(rulesPosition(s, set), s.players.A.active!)).toBe(150);
   expect(queryEffectiveMaxHP(rulesPosition(s, set), s.players.B.active!)).toBe(130);
   expect(queryEffectiveRetreat(rulesPosition(s, set), s.players.A.active!)).toBe(2);
-  s = act(set, s, { kind: "tool", card: hand(s, 4), target: 0 });
+  s = act(set, s, { kind: "tool", card: hand(s, "cn:4"), target: 0 });
   expect(queryEffectiveRetreat(rulesPosition(s, set), s.players.A.active!)).toBe(1);
-  s = act(set, s, { kind: "attach", card: hand(s, 6), target: 0 });
+  s = act(set, s, { kind: "attach", card: hand(s, "cn:6"), target: 0 });
   const before = s.players.A.hand.length;
   s = act(set, s, { kind: "ability", target: 0, slot: "draw" });
   expect(s.players.A.hand.length).toBe(before + 1);
   const deckBefore = s.players.A.deck.length;
-  s = act(set, s, { kind: "trainer", cards: [hand(s, 5)] });
+  s = act(set, s, { kind: "trainer", cards: [hand(s, "cn:5")] });
   expect(s.players.A.deck.length).toBe(deckBefore - 1);
   expect(effectCalls).toBe(1);
   s = act(set, s, { kind: "attack", attack: "hit" });

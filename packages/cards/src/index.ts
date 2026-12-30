@@ -10,3 +10,5 @@ export { normalizePackageV2ToV3 } from "./package/legacy-v2.js";
 export type { PackageBody, ResolvedProfile } from "./package/profile.js";
 export { source as packageBodySchema } from "./package/profile.js";
 export { cardPredicate, valueExpr, staticModifier, effectNode } from "./package/definition.js";
+export * from "./print-id.js";
+export { normalizeHistoricalPackage } from "./package/legacy-prints.js";

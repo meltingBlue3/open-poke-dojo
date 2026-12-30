@@ -12,7 +12,7 @@ function expectNoEmoji(markup: string): void {
 }
 
 const BASIC_POKEMON: CardPresentation = {
-  printId: 101,
+  printId: "cn:101",
   artPrintId: null,
   name: "小火龙",
   category: "pokemon",
@@ -32,7 +32,7 @@ const BASIC_POKEMON: CardPresentation = {
 };
 
 const RULE_BOX_POKEMON: CardPresentation = {
-  printId: 102,
+  printId: "cn:102",
   artPrintId: null,
   name: "喷火龙ex",
   category: "pokemon",
@@ -56,7 +56,7 @@ const RULE_BOX_POKEMON: CardPresentation = {
 
 const TRAINER_CARDS: readonly CardPresentation[] = [
   {
-    printId: 201,
+    printId: "cn:201",
     artPrintId: null,
     name: "高级球",
     category: "trainer",
@@ -71,7 +71,7 @@ const TRAINER_CARDS: readonly CardPresentation[] = [
     accentHex: "#2D8AD3",
   },
   {
-    printId: 202,
+    printId: "cn:202",
     artPrintId: null,
     name: "博士的研究",
     category: "trainer",
@@ -86,7 +86,7 @@ const TRAINER_CARDS: readonly CardPresentation[] = [
     accentHex: "#E05A33",
   },
   {
-    printId: 203,
+    printId: "cn:203",
     artPrintId: null,
     name: "勇气的护符",
     category: "trainer",
@@ -101,7 +101,7 @@ const TRAINER_CARDS: readonly CardPresentation[] = [
     accentHex: "#7C4DCA",
   },
   {
-    printId: 204,
+    printId: "cn:204",
     artPrintId: null,
     name: "深钵镇",
     category: "trainer",
@@ -118,7 +118,7 @@ const TRAINER_CARDS: readonly CardPresentation[] = [
 ];
 
 const BASIC_ENERGY: CardPresentation = {
-  printId: 301,
+  printId: "cn:301",
   artPrintId: null,
   name: "基本火能量",
   category: "energy",
@@ -134,7 +134,7 @@ const BASIC_ENERGY: CardPresentation = {
 };
 
 const SPECIAL_ENERGY: CardPresentation = {
-  printId: 302,
+  printId: "cn:302",
   artPrintId: null,
   name: "光辉能量",
   category: "energy",
@@ -241,7 +241,7 @@ describe("CardFace", () => {
   });
 
   it("switches between real artwork <img> and SVG fallback based on artBaseUrl / artPrintId", () => {
-    const withRealArt: CardPresentation = { ...BASIC_POKEMON, artPrintId: 101 };
+    const withRealArt: CardPresentation = { ...BASIC_POKEMON, artPrintId: "cn:101" };
     const realImgHtml = renderToStaticMarkup(
       createElement(CardFace, {
         card: withRealArt,
@@ -250,7 +250,7 @@ describe("CardFace", () => {
       }),
     );
     expect(realImgHtml).toContain("<img");
-    expect(realImgHtml).toContain('src="https://cdn.example.invalid/cards/101.webp"');
+    expect(realImgHtml).toContain('src="https://cdn.example.invalid/cards/cn/101.webp"');
     expect(realImgHtml).toContain('alt="小火龙"');
 
     const forcedFallbackHtml = renderToStaticMarkup(
@@ -335,7 +335,7 @@ describe("CardFace", () => {
   });
 
   it("renders real-art HUD and compact bench HUD variants cleanly", () => {
-    const realCard: CardPresentation = { ...RULE_BOX_POKEMON, artPrintId: 102 };
+    const realCard: CardPresentation = { ...RULE_BOX_POKEMON, artPrintId: "cn:102" };
     const realArtHtml = renderToStaticMarkup(
       createElement(CardFace, {
         card: realCard,

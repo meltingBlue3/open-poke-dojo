@@ -1,3 +1,5 @@
+import { isCardPrintId, comparePrintId } from "@open-poke-dojo/cards/print-id";
+import { frozenRowId } from "./source.js";
 import type { ConfirmedSource } from "@open-poke-dojo/card-import";
 
 // This projection has no dependency on a content package or format resolver.
@@ -53,21 +55,20 @@ export function summarizeSource(source: ConfirmedSource) {
   };
 }
 
-export function selectPrintIds(source: ConfirmedSource, requested: readonly number[] | "all") {
-  const known = new Set(source.printIds);
+export function selectPrintIds(source: ConfirmedSource, requested: readonly string[] | "all") {
+  const known = new Set(source.printIds.map((id) => "cn:" + id));
   const ids = requested === "all" ? [...known] : [...requested];
   if (requested !== "all" && (!ids.length || new Set(ids).size !== ids.length))
     throw Error("Expected one or more unique print IDs");
   for (const id of ids) {
-    if (!Number.isSafeInteger(id) || id < 1)
-      throw Error("Expected positive safe integer print IDs");
+    if (!isCardPrintId(id)) throw Error("Expected canonical print IDs");
     if (!known.has(id)) throw Error("Unknown source print: " + id);
   }
-  return ids.sort((a, b) => a - b);
+  return ids.sort(comparePrintId);
 }
 
-export function inventoryPrint(source: ConfirmedSource, printId: number) {
-  const archive = source.readArchive(printId);
+export function inventoryPrint(source: ConfirmedSource, printId: string) {
+  const archive = source.readArchive(frozenRowId(printId));
   return {
     kind: "print" as const,
     printId,

@@ -111,14 +111,14 @@ test("M4.1 Radiant card rule rejects two copies or two different Radiant Pokémo
     [{ printId: gardevoir, count: 2 }],
     [
       { printId: gardevoir, count: 1 },
-      { printId: 10159, count: 1 },
+      { printId: "cn:10159", count: 1 },
     ],
   ]) {
     const entries = [...cards, { printId: psychic, count: 58 }];
     const summary = summarizeDeck(entries, (id) => profile.catalog[id], profile.rules, format);
     expect(summary).toMatchObject({
       legal: false,
-      radiantViolations: cards.length === 1 ? [gardevoir, gardevoir] : [gardevoir, 10159],
+      radiantViolations: cards.length === 1 ? [gardevoir, gardevoir] : [gardevoir, "cn:10159"],
     });
     expect(validateDeckForFormat(entries, profile.content, profile.rules, format).legal).toBe(
       false,
@@ -140,8 +140,8 @@ test("M4.1 Radiant card rule rejects two copies or two different Radiant Pokémo
 test("M4.3 all five featured cards enter the same strict practice match without overrides", () => {
   expect(profile.content.unresolvedCombinations).toEqual([]);
   const decks = {
-    A: roster({ opening: [pikarom, gardevoir, hollow, 17606, dreepy] }),
-    B: roster({ opening: [14338, 14339, 14340, 9890, 9891] }),
+    A: roster({ opening: [pikarom, gardevoir, hollow, "cn:17606", dreepy] }),
+    B: roster({ opening: ["cn:14338", "cn:14339", "cn:14340", "cn:9890", "cn:9891"] }),
   };
   const admitted = materialize(profile.content, profile.rules, decks, DEFAULT_RULE_SCRIPTS)!;
   expect(admitted).not.toBeNull();

@@ -22,7 +22,7 @@ function violation(s: MatchState, code: string) {
 }
 function supplement(basic: boolean) {
   const c = example();
-  if (basic) c.decks.A[13] = 209;
+  if (basic) c.decks.A[13] = "cn:209";
   const miss = permutation();
   [miss[0], miss[7]] = [7, 0];
   c.random = { version: "scripted-tape-v1", tape: [true, permutation(), miss, miss] };
@@ -58,7 +58,7 @@ it("keeps S5 and visible revisions independent of hidden Basics", () => {
   expect(sealed.observerVersions.A).toBe(open.observerVersions.A + 1);
 });
 function move(c: ReturnType<typeof example>) {
-  const d = c.content.definitions[c.content.prints[209]!.gameplayId]!;
+  const d = c.content.definitions[c.content.prints["cn:209"]!.gameplayId]!;
   if (d.category !== "pokemon") throw Error();
   return d;
 }

@@ -1,5 +1,5 @@
 {
-  "version": "sample-v3",
+  "version": "sample-v4",
   "formats": [
     {
       "id": "standard",
@@ -20,15 +20,15 @@
   "prints": [
     {
       "gameplayId": "grass",
-      "printId": 1
+      "printId": "cn:1"
     },
     {
       "gameplayId": "eevee",
-      "printId": 209
+      "printId": "cn:209"
     },
     {
       "gameplayId": "ball",
-      "printId": 881,
+      "printId": "cn:881",
       "text": "弃掉自己的2张其他手牌。从牌库选择1张宝可梦，给对手看过后加入手牌，重洗牌库。"
     }
   ],
@@ -104,11 +104,11 @@
       "format": "standard",
       "cards": [
         {
-          "printId": 209,
+          "printId": "cn:209",
           "count": 1
         },
         {
-          "printId": 1,
+          "printId": "cn:1",
           "count": 59
         }
       ]
@@ -120,15 +120,15 @@
       "format": "standard",
       "cards": [
         {
-          "printId": 209,
+          "printId": "cn:209",
           "count": 4
         },
         {
-          "printId": 881,
+          "printId": "cn:881",
           "count": 4
         },
         {
-          "printId": 1,
+          "printId": "cn:1",
           "count": 52
         }
       ]

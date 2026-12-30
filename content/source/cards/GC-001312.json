@@ -2,49 +2,49 @@
   "prints": [
     {
       "gameplayId": "GC-001312",
-      "printId": 17467,
+      "printId": "cn:17467",
       "setCode": "CSV8C",
       "collectorNumber": "090/207"
     },
     {
       "gameplayId": "GC-001312",
-      "printId": 18507,
+      "printId": "cn:18507",
       "setCode": "CBB5C",
       "collectorNumber": "21 01/07"
     },
     {
       "gameplayId": "GC-001312",
-      "printId": 18508,
+      "printId": "cn:18508",
       "setCode": "CBB5C",
       "collectorNumber": "21 02/07"
     },
     {
       "gameplayId": "GC-001312",
-      "printId": 18509,
+      "printId": "cn:18509",
       "setCode": "CBB5C",
       "collectorNumber": "21 03/07"
     },
     {
       "gameplayId": "GC-001312",
-      "printId": 18510,
+      "printId": "cn:18510",
       "setCode": "CBB5C",
       "collectorNumber": "21 04/07"
     },
     {
       "gameplayId": "GC-001312",
-      "printId": 18511,
+      "printId": "cn:18511",
       "setCode": "CBB5C",
       "collectorNumber": "21 05/07"
     },
     {
       "gameplayId": "GC-001312",
-      "printId": 18512,
+      "printId": "cn:18512",
       "setCode": "CBB5C",
       "collectorNumber": "21 06/07"
     },
     {
       "gameplayId": "GC-001312",
-      "printId": 18513,
+      "printId": "cn:18513",
       "setCode": "CBB5C",
       "collectorNumber": "21 07/07"
     }

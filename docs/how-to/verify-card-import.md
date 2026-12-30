@@ -103,7 +103,7 @@ pnpm card-import --status --out $out
 
 ```powershell
 pnpm --silent card-inventory summary --store $out --confirmed-batch $batch --manifest-sha256 $digest
-pnpm --silent card-inventory prints --store $out --confirmed-batch $batch --manifest-sha256 $digest --ids 1,209
+pnpm --silent card-inventory prints --store $out --confirmed-batch $batch --manifest-sha256 $digest --ids cn:1,cn:209
 pnpm --silent card-inventory prints --store $out --confirmed-batch $batch --manifest-sha256 $digest --all
 ```
 

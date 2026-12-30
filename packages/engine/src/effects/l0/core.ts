@@ -29,7 +29,7 @@ export function manifest(c: MatchConfig) {
     cardSetVersion: c.content.version,
     rulesetVersion: c.rules.version,
     rngVersion: c.random.version,
-    stateSchemaVersion: "5",
+    stateSchemaVersion: "6",
     protocolVersion: "1",
   };
 }

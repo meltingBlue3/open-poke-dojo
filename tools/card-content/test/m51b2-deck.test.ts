@@ -19,25 +19,25 @@ import {
 import { input, permutation } from "./match.js";
 import { start } from "./m51a-fixture.js";
 
-const psychic = 12655,
-  lightning = 12654,
-  fighting = 12656,
-  fusion = 13129,
-  supporter = 13124,
-  riolu = 13103,
-  espurr = 13094,
-  raichu = 13086,
-  zapdos = 13087;
-const swablu = 13112,
-  altaria = 13111,
-  generator = 13117,
-  pickaxe = 13118,
-  shoes = 13120;
+const psychic = "cn:12655",
+  lightning = "cn:12654",
+  fighting = "cn:12656",
+  fusion = "cn:13129",
+  supporter = "cn:13124",
+  riolu = "cn:13103",
+  espurr = "cn:13094",
+  raichu = "cn:13086",
+  zapdos = "cn:13087";
+const swablu = "cn:13112",
+  altaria = "cn:13111",
+  generator = "cn:13117",
+  pickaxe = "cn:13118",
+  shoes = "cn:13120";
 const revealed = (s: MatchState) =>
   s.events.flatMap((e) => (e.type === "cardsRevealed" ? [prints(s, e.cards)] : []));
 const shuffles = (s: MatchState) =>
   s.events.filter((e) => e.type === "deckShuffled" && e.seat === "A").length;
-const refs = (s: MatchState, print: number) =>
+const refs = (s: MatchState, print: string) =>
   prompt(s)
     .candidates!.filter((c) => c.print === print)
     .map((c) => c.searchRef);
@@ -53,7 +53,7 @@ function assertPrivate(s: MatchState) {
     for (const c of p.candidates ?? []) expect(JSON.stringify(view)).not.toContain(c.searchRef);
   }
 }
-function assertRevealed(s: MatchState, print: number) {
+function assertRevealed(s: MatchState, print: string) {
   for (const observer of [{ role: "player", seat: "A" }, ...outside] as const) {
     const view = readMatch(s, observer, DEFAULT_RULE_SCRIPTS);
     if (!("events" in view)) throw Error("No projected events");
@@ -65,7 +65,7 @@ function assertRevealed(s: MatchState, print: number) {
   }
 }
 
-function tempting(variant: number, take: boolean) {
+function tempting(variant: string, take: boolean) {
   let s = start([swablu, altaria], {
     tail: [supporter, variant],
     tape: [permutation(45 - Number(take)).reverse()],
@@ -106,8 +106,8 @@ test.each([true, false])(
   },
 );
 
-function generatorPending(variant: number, chosen: number, eligibleBench = true) {
-  const opening = [raichu, generator, zapdos, riolu, zapdos, ...Array<number>(9).fill(psychic)];
+function generatorPending(variant: string, chosen: number, eligibleBench = true) {
+  const opening = [raichu, generator, zapdos, riolu, zapdos, ...Array<string>(9).fill(psychic)];
   let s = start([...opening, lightning, variant, fusion, lightning, supporter, lightning], {
     benchA: eligibleBench ? [2, 3, 4] : [3],
     tape: [permutation(46 - chosen).reverse()],
@@ -182,8 +182,8 @@ test.each([false, true])(
   },
 );
 
-function pickaxeStart(top: number, hasBench = true) {
-  return start([riolu, pickaxe, espurr, ...Array<number>(11).fill(psychic), top, lightning], {
+function pickaxeStart(top: string, hasBench = true) {
+  return start([riolu, pickaxe, espurr, ...Array<string>(11).fill(psychic), top, lightning], {
     benchA: hasBench ? [2] : [],
   });
 }
@@ -216,7 +216,7 @@ test("G15 Pickaxe publicly reveals a Basic Fighting Energy and forces selection 
   expect(done.players.A.attached).toBe(false);
 });
 test.each([lightning, fusion, supporter])(
-  "G15 non-Basic Fighting card (%i) is revealed and added to hand",
+  "G15 non-Basic Fighting card (%s) is revealed and added to hand",
   (top) => {
     const s = pickaxeStart(top);
     const done = resume(play(s, pickaxe));
@@ -231,8 +231,8 @@ test("G15 actual Pickaxe may not be declared with empty bench (official JP rulin
   expect(can(s, pickaxe)).toBe(false);
 });
 
-function shoesStart(top: number, next: number) {
-  return start([espurr, shoes, ...Array<number>(12).fill(psychic), top, next]);
+function shoesStart(top: string, next: string) {
+  return start([espurr, shoes, ...Array<string>(12).fill(psychic), top, next]);
 }
 test.each([true, false])(
   "G16 shoes make both choices available after seeing one private card; take=%s",

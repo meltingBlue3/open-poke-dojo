@@ -72,7 +72,7 @@ test("reports source-only facts for the entire pinned fixture; selected rows do 
   expect(
     Object.values<number>(header.diagnostics.openIssueGroupsByCode).reduce((a, b) => a + b, 0),
   ).toEqual(header.diagnostics.openIssueGroups);
-  expect(all.map((row) => row.printId)).toEqual([1, 209, 881, 13927]);
+  expect(all.map((row) => row.printId)).toEqual(["cn:1", "cn:209", "cn:881", "cn:13927"]);
   for (const row of all) {
     expect(row).toMatchObject({
       kind: "print",
@@ -102,7 +102,7 @@ test("reports source-only facts for the entire pinned fixture; selected rows do 
     sourceAvailability: "review_or_reject_only",
     sourceBlockers: expect.arrayContaining(["missing_retreat_cost@detail.retreatCost"]),
   });
-  expect(output("prints", "--ids", "13927,209")).toEqual([header, all[1], all[3]]);
+  expect(output("prints", "--ids", "cn:13927,cn:209")).toEqual([header, all[1], all[3]]);
   expect(readFileSync(db)).toEqual(before);
 });
 
@@ -131,12 +131,12 @@ test("refuses an unpinned or ambiguous inventory or unknown print without emitti
   for (const [cmd, args] of [
     ["summary", ["--all"]],
     ["prints", []],
-    ["prints", ["--all", "--ids", "1"]],
-    ["prints", ["--ids", "1,999999"]],
-    ["prints", ["--ids", "1,1"]],
-    ["prints", ["--ids", "1,0"]],
-    ["prints", ["--ids", "1,01"]],
-    ["prints", ["--ids", "1,9007199254740992"]],
+    ["prints", ["--all", "--ids", "cn:1"]],
+    ["prints", ["--ids", "cn:1,cn:999999"]],
+    ["prints", ["--ids", "cn:1,cn:1"]],
+    ["prints", ["--ids", "cn:1,cn:0"]],
+    ["prints", ["--ids", "cn:1,cn:01"]],
+    ["prints", ["--ids", "cn:1,cn:9007199254740992"]],
     ["prints", ["--all", "--all"]],
     ["summary", ["--typo"]],
   ] as const) {

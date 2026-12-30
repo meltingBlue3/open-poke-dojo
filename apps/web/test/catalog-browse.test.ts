@@ -33,7 +33,7 @@ const page: PublicCatalogPage = {
   nextCursor: null,
   rows: [
     {
-      printId: 32,
+      printId: "cn:32",
       name: "资料卡",
       category: "pokemon",
       setCode: "AB",

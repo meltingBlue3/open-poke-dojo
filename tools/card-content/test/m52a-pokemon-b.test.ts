@@ -28,16 +28,16 @@ import {
 import { act, answer, permutation } from "./match.js";
 import { profile, start } from "./m52a-fixture.js";
 
-const psychic = 14;
-const metal = 17;
-const darkness = 16;
-const clefairy = 5203;
-const sinistea = 5206;
-const dragapult = 5209;
-const gas = 5211;
-const meowth = 5212;
-const perrserker = 5213;
-const hoothoot = 5215;
+const psychic = "cn:14";
+const metal = "cn:17";
+const darkness = "cn:16";
+const clefairy = "cn:5203";
+const sinistea = "cn:5206";
+const dragapult = "cn:5209";
+const gas = "cn:5211";
+const meowth = "cn:5212";
+const perrserker = "cn:5213";
+const hoothoot = "cn:5215";
 
 test("Clefairy applies sleep and deals ten damage with its second attack", () => {
   let s = start([clefairy, psychic], { B: [hoothoot], tape: [false] });
@@ -90,7 +90,7 @@ test("Evolution Roar demands two hand cards, reveals the named evolution and con
   for (const handCount of [0, 1]) {
     const count = 4 - handCount;
     const benchA = Array.from({ length: count - 1 }, (_, i) => i + 1);
-    let low = start(Array<number>(count).fill(meowth), {
+    let low = start(Array<string>(count).fill(meowth), {
       benchA,
       tape: [permutation(46), permutation(46)],
     });
@@ -130,8 +130,8 @@ function abilities(s: MatchState, seat: "A" | "B") {
 
 test("Poison gas suppresses opponents only while Active, not the same gas, and poison places four counters", () => {
   const open = starter(profile, meowth, darkness);
-  let s = open([5210, gas, meowth, darkness, darkness, darkness], {
-    B: [5210, gas, meowth],
+  let s = open(["cn:5210", gas, meowth, darkness, darkness, darkness], {
+    B: ["cn:5210", gas, meowth],
     benchA: [2],
     benchB: [2],
   });
@@ -170,7 +170,7 @@ test("Dragapult has three prizes, pierces defender effects, and freely allocates
     },
   ];
   const open = starter(candidate, hoothoot, psychic);
-  let s = open([5208, dragapult, psychic, psychic], {
+  let s = open(["cn:5208", dragapult, psychic, psychic], {
     B: [hoothoot, meowth, meowth],
     benchB: [1, 2],
   });

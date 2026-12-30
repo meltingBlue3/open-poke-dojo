@@ -22,7 +22,7 @@ export interface CoinFlipFxState {
 }
 
 export interface SlotHpSnapshot {
-  print: number;
+  print: string;
   damage: number;
 }
 

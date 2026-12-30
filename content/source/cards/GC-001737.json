@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001737",
-      "printId": 1850,
+      "printId": "cn:1850",
       "setCode": "CSM2DC",
       "collectorNumber": "265/342",
       "text": "将自己手牌中的1张宝可梦，在给对手看过之后，放回牌库。然后，将自己牌库中的1张宝可梦，在给对手看过之后，加入手牌。并重洗牌库。"

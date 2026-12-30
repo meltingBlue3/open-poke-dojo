@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000985",
-      "printId": 16190,
+      "printId": "cn:16190",
       "setCode": "CSV7C",
       "collectorNumber": "024/204",
       "slotText": { "E0151": "选择这只宝可梦身上附着的1个【草】能量，放于弃牌区。" }
     },
     {
       "gameplayId": "GC-000985",
-      "printId": 17183,
+      "printId": "cn:17183",
       "setCode": "CBB4C",
       "collectorNumber": "17 01/07",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000985",
-      "printId": 17184,
+      "printId": "cn:17184",
       "setCode": "CBB4C",
       "collectorNumber": "17 02/07",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-000985",
-      "printId": 17185,
+      "printId": "cn:17185",
       "setCode": "CBB4C",
       "collectorNumber": "17 03/07",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-000985",
-      "printId": 17186,
+      "printId": "cn:17186",
       "setCode": "CBB4C",
       "collectorNumber": "17 04/07",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-000985",
-      "printId": 17187,
+      "printId": "cn:17187",
       "setCode": "CBB4C",
       "collectorNumber": "17 05/07",
       "slotText": {
@@ -54,7 +54,7 @@
     },
     {
       "gameplayId": "GC-000985",
-      "printId": 17188,
+      "printId": "cn:17188",
       "setCode": "CBB4C",
       "collectorNumber": "17 06/07",
       "slotText": {
@@ -63,7 +63,7 @@
     },
     {
       "gameplayId": "GC-000985",
-      "printId": 17189,
+      "printId": "cn:17189",
       "setCode": "CBB4C",
       "collectorNumber": "17 07/07",
       "slotText": {

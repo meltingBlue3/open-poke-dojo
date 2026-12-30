@@ -1,3 +1,4 @@
+import { comparePrintId } from "@open-poke-dojo/cards/print-id";
 import type { CardCatalogEntry, DeckCardEntry, Format } from "@open-poke-dojo/cards/client";
 import { cardsForFormat, catalog } from "../services/catalog";
 import { standardRuleset, summarizeDeck } from "@open-poke-dojo/rules";
@@ -86,7 +87,7 @@ export function checkDeckLegality(cards: DeckCardEntry[], format: Format) {
   result.missingCards = result.missingCards.filter((id) => !unavailable.includes(id));
   const reasons: string[] = [];
   const unavailableIds = [...new Set([...result.missingCards, ...result.formatViolations])].sort(
-    (a, b) => a - b,
+    comparePrintId,
   );
   if (unavailableIds.length) {
     const names = unavailableIds

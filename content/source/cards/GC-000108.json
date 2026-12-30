@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000108",
-      "printId": 14348,
+      "printId": "cn:14348",
       "setCode": "CSV4C",
       "collectorNumber": "109/129",
       "slotText": { "E0003": "选择自己牌库中的1张宝可梦，在给对手看过之后，加入手牌。并重洗牌库。" }
     },
     {
       "gameplayId": "GC-000108",
-      "printId": 18239,
+      "printId": "cn:18239",
       "setCode": "CSVH4C",
       "collectorNumber": "027/059",
       "slotText": {

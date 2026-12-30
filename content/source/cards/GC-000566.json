@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000566",
-      "printId": 14710,
+      "printId": "cn:14710",
       "setCode": "CSV5C",
       "collectorNumber": "053/129",
       "slotText": { "E0044": "抛掷3次硬币，造成正面次数×10伤害。" }
     },
     {
       "gameplayId": "GC-000566",
-      "printId": 15060,
+      "printId": "cn:15060",
       "setCode": "CSVH3C",
       "collectorNumber": "009/064",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000566",
-      "printId": 15273,
+      "printId": "cn:15273",
       "setCode": "MISSION04",
       "collectorNumber": "077/SV-P",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-000566",
-      "printId": 15280,
+      "printId": "cn:15280",
       "setCode": "MISSION04",
       "collectorNumber": "084/SV-P",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-000566",
-      "printId": 19402,
+      "printId": "cn:19402",
       "setCode": "CSV9.5C",
       "collectorNumber": "065/208",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-000566",
-      "printId": 20878,
+      "printId": "cn:20878",
       "setCode": "CSVH5C",
       "collectorNumber": "014/058",
       "slotText": {

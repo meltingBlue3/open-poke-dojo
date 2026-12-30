@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000337",
-      "printId": 14252,
+      "printId": "cn:14252",
       "setCode": "CSV4C",
       "collectorNumber": "013/129",
       "slotText": { "E0248": "抛掷硬币直到出现反面，造成正面次数×30伤害。" }
     },
     {
       "gameplayId": "GC-000337",
-      "printId": 16004,
+      "printId": "cn:16004",
       "setCode": "CSVL2C",
       "collectorNumber": "011/052",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000337",
-      "printId": 16054,
+      "printId": "cn:16054",
       "setCode": "CSVL2C",
       "collectorNumber": "061/052",
       "slotText": {

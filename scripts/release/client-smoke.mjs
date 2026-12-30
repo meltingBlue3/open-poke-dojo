@@ -40,7 +40,7 @@ if (phase === "before") {
   assert.ok(asset);
   assert.match((await fetch(origin + asset)).headers.get("content-type"), /javascript/);
   for (const variant of ["thumbs", "webp"]) {
-    const image = await fetch(origin + "/card-art/" + variant + "/1.webp");
+    const image = await fetch(origin + "/card-art/" + variant + "/cn/1.webp");
     assert.equal(image.status, 200);
     assert.match(image.headers.get("content-type"), /image\/webp/);
     assert.equal(Buffer.from(await image.arrayBuffer()).toString("ascii", 8, 12), "WEBP");
@@ -48,7 +48,7 @@ if (phase === "before") {
   for (const path of [
     "/assets/missing.js",
     "/card-art/unknown.txt",
-    "/card-art/webp/2.webp",
+    "/card-art/webp/cn/2.webp",
     "/api/missing",
   ]) {
     assert.equal((await fetch(origin + path)).status, 404);
@@ -124,10 +124,12 @@ if (phase === "before") {
   for (const [i, result] of results.entries()) {
     assert.ok(result.rows.length <= 48);
     assert.ok(
-      result.rows.some((r) => r.printId === 500000 + i && r.availability === "catalog_only"),
+      result.rows.some(
+        (r) => r.printId === "cn:" + (500000 + i) && r.availability === "catalog_only",
+      ),
     );
   }
-  assert.deepEqual((await api(base + "/lookup?ids=500000")).cards, {});
+  assert.deepEqual((await api(base + "/lookup?ids=cn:500000")).cards, {});
   console.log(
     "Synthetic browse under active PostgreSQL match: records=21696, concurrent searches=8; scoped match and replay faces unchanged.",
   );

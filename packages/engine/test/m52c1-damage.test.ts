@@ -126,7 +126,10 @@ const defs: CardDefinition[] = [
   },
   { ...id("wrongType"), ...basic, attribute: 1, attacks: [move("hit")] },
 ];
-const deck = (opening: number[]) => [...opening, ...Array<number>(60 - opening.length).fill(5)];
+const deck = (opening: string[]) => [
+  ...opening,
+  ...Array<string>(60 - opening.length).fill("cn:5"),
+];
 function act(s: MatchState, action: Action) {
   const r = advanceMatch(
     s,
@@ -158,7 +161,7 @@ function answer(s: MatchState, decision: Decision) {
   if (r.status !== "candidate") throw Error(r.status);
   return r.state;
 }
-function open(target = 2, attacker = 1, bench = 3) {
+function open(target = "cn:2", attacker = "cn:1", bench = "cn:3") {
   const permutation = Array.from({ length: 60 }, (_, i) => i);
   const cfg: MatchConfig = {
     matchId: "m52c1-damage",
@@ -174,10 +177,16 @@ function open(target = 2, attacker = 1, bench = 3) {
       version: "test",
       definitions: Object.fromEntries(defs.map((d) => [d.gameplayId, d])),
       prints: Object.fromEntries(
-        defs.map((d, i) => [i + 1, { printId: i + 1, gameplayId: d.gameplayId }]),
+        defs.map((d, i) => [
+          "cn:" + (i + 1),
+          { printId: "cn:" + (i + 1), gameplayId: d.gameplayId },
+        ]),
       ),
     },
-    decks: { A: deck([attacker, bench, 5, 5]), B: deck([target, 3, 4, 4, 6, 8, 5]) },
+    decks: {
+      A: deck([attacker, bench, "cn:5", "cn:5"]),
+      B: deck([target, "cn:3", "cn:4", "cn:4", "cn:6", "cn:8", "cn:5"]),
+    },
     random: { version: "scripted-tape-v1", tape: [true, permutation, permutation] },
   };
   let s = createMatch(cfg, DEFAULT_RULE_SCRIPTS).state;
@@ -188,12 +197,12 @@ function open(target = 2, attacker = 1, bench = 3) {
   }
   return act(s, { kind: "pass" });
 }
-function ref(s: MatchState, print: number) {
+function ref(s: MatchState, print: string) {
   return handRefs(s, s.current)[
     s.players[s.current].hand.findIndex((c) => s.instances[c]!.printId === print)
   ]!;
 }
-function attach(s: MatchState, print: number, target = 0) {
+function attach(s: MatchState, print: string, target = 0) {
   return act(s, { kind: "attach", card: ref(s, print), target });
 }
 function recover(s: MatchState) {
@@ -220,13 +229,13 @@ function recover(s: MatchState) {
   }
 }
 test.each([
-  { target: 2, slot: 0, silence: false, damage: 2 },
-  { target: 10, slot: 0, silence: false, damage: 0 },
-  { target: 2, slot: 1, silence: false, damage: 0 },
-  { target: 2, slot: 0, silence: true, damage: 0 },
+  { target: "cn:2", slot: 0, silence: false, damage: 2 },
+  { target: "cn:10", slot: 0, silence: false, damage: 0 },
+  { target: "cn:2", slot: 1, silence: false, damage: 0 },
+  { target: "cn:2", slot: 0, silence: true, damage: 0 },
 ])("special Energy damage response constraints %o", ({ target, slot, silence, damage }) => {
-  let s = attach(open(target), 4, slot);
-  if (silence) s = act(s, { kind: "stadium", card: ref(s, 6) });
+  let s = attach(open(target), "cn:4", slot);
+  if (silence) s = act(s, { kind: "stadium", card: ref(s, "cn:6") });
   s = act(s, { kind: "pass" });
   s = act(s, { kind: "attack", attack: slot === 1 ? "bench" : "hit" });
   if (s.next.type === "decision")
@@ -236,10 +245,10 @@ test.each([
 });
 test("multiple special Energy and tool responses are ordered and replayable", () => {
   let s = open();
-  s = attach(s, 4);
-  s = act(s, { kind: "tool", card: ref(s, 8), target: 0 });
+  s = attach(s, "cn:4");
+  s = act(s, { kind: "tool", card: ref(s, "cn:8"), target: 0 });
   s = act(act(s, { kind: "pass" }), { kind: "pass" });
-  s = attach(s, 4);
+  s = attach(s, "cn:4");
   s = act(s, { kind: "pass" });
   s = act(s, { kind: "attack", attack: "hit" });
   expect(s.window).toBe("A6");
@@ -250,18 +259,18 @@ test("multiple special Energy and tool responses are ordered and replayable", ()
   recover(s);
 });
 test("dynamic metallic skin HP follows effective energy and opposing gas", () => {
-  let s = open(7);
+  let s = open("cn:7");
   expect(queryEffectiveMaxHP(rulesPosition(s), s.players.B.active!)).toBe(170);
-  s = attach(s, 5);
+  s = attach(s, "cn:5");
   expect(queryEffectiveMaxHP(rulesPosition(s), s.players.B.active!)).toBe(190);
   recover(s);
-  let gas = open(7, 9);
-  gas = attach(gas, 5);
+  let gas = open("cn:7", "cn:9");
+  gas = attach(gas, "cn:5");
   expect(queryEffectiveMaxHP(rulesPosition(gas), gas.players.B.active!)).toBe(170);
   recover(gas);
 });
 test("retaliation is recorded as counters in A6 even on a lethal attack", () => {
-  let s = open(7);
+  let s = open("cn:7");
   s = act(s, { kind: "attack", attack: "trap" });
   s = act(s, { kind: "attack", attack: "lethal" });
   const knockouts = s.events.filter((e) => e.type === "knockout");
@@ -272,7 +281,7 @@ test("retaliation is recorded as counters in A6 even on a lethal attack", () => 
   recover(s);
 });
 test("retaliation expires after the next opponent turn", () => {
-  let s = open(7);
+  let s = open("cn:7");
   s = act(s, { kind: "attack", attack: "trap" });
   s = act(s, { kind: "pass" });
   expect(s.modifiers.some((m) => m.kind === "retaliate_counters")).toBe(false);
@@ -280,7 +289,7 @@ test("retaliation expires after the next opponent turn", () => {
 });
 
 test("A5 counter placement does not reserve attack-damage responses", () => {
-  let s = act(attach(open(), 4), { kind: "pass" });
+  let s = act(attach(open(), "cn:4"), { kind: "pass" });
   s = act(s, { kind: "attack", attack: "counters" });
   if (s.next.type === "decision")
     s = answer(s, { kind: "select_target", target: String(s.next.group.prompts[0]!.options[0]) });
@@ -289,7 +298,7 @@ test("A5 counter placement does not reserve attack-damage responses", () => {
   recover(s);
 });
 test("gas switches off metallic skin immediately and the checkpoint resolves the lost HP KO", () => {
-  let s = act(attach(open(7, 1, 9), 5), { kind: "pass" });
+  let s = act(attach(open("cn:7", "cn:1", "cn:9"), "cn:5"), { kind: "pass" });
   s = act(s, { kind: "attack", attack: "wound" });
   expect(s.players.B.active?.damageCounters).toBe(18);
   expect(queryEffectiveMaxHP(rulesPosition(s), s.players.B.active!)).toBe(190);
@@ -299,7 +308,7 @@ test("gas switches off metallic skin immediately and the checkpoint resolves the
   recover(s);
 });
 test("an A4 hit to a benched entity with a live retaliation modifier is also witnessed", () => {
-  const s = act(open(7), { kind: "attack", attack: "trap" });
+  const s = act(open("cn:7"), { kind: "attack", attack: "trap" });
   // Isolate A4's target-zone semantics from the rule that switching or retreating clears attack effects.
   const [active, bench] = [s.players.B.active!, s.players.B.bench[0]!];
   s.players.B.active = bench;
@@ -321,7 +330,7 @@ test("an A4 hit to a benched entity with a live retaliation modifier is also wit
   expect(checkInvariants(hit, DEFAULT_RULE_SCRIPTS)).toEqual([]);
 });
 test("retreat clears attack retaliation on leaving the Active Spot", () => {
-  let s = act(open(7), { kind: "attack", attack: "trap" });
+  let s = act(open("cn:7"), { kind: "attack", attack: "trap" });
   s = act(s, { kind: "pass" });
   s = act(s, { kind: "retreat", bench: 0, discard: [] });
   expect(s.modifiers.some((m) => m.kind === "retaliate_counters")).toBe(false);
@@ -329,7 +338,7 @@ test("retreat clears attack retaliation on leaving the Active Spot", () => {
 });
 
 test("matching special Energy still responds to a lethal A4 blow and can KO both actives", () => {
-  let s = attach(open(), 4);
+  let s = attach(open(), "cn:4");
   s = act(s, { kind: "attack", attack: "hit" });
   s = act(s, { kind: "attack", attack: "lethal" });
   expect(

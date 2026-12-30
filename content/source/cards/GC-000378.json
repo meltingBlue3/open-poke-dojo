@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000378",
-      "printId": 18710,
+      "printId": "cn:18710",
       "setCode": "CSV9C",
       "collectorNumber": "140/208",
       "slotText": { "E0057": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-30」。" }
     },
     {
       "gameplayId": "GC-000378",
-      "printId": 19465,
+      "printId": "cn:19465",
       "setCode": "CSV9.5C",
       "collectorNumber": "128/208",
       "slotText": {

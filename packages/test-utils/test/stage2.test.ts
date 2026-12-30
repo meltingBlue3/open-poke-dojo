@@ -24,7 +24,7 @@ import {
   command,
   example,
 } from "../src/index.js";
-function use(s: MatchState, id: number) {
+function use(s: MatchState, id: string) {
   return step(s, s.current, trainerAction(s, id));
 }
 function answer(s: MatchState, d: Decision) {
@@ -53,11 +53,11 @@ function tape(c: MatchConfig, ...items: (boolean | number[])[]) {
   if (c.random.version === "scripted-tape-v1") c.random.tape.push(...items);
 }
 function fixture(c: MatchConfig, nodes: EffectNode[]) {
-  const d = c.content.definitions[c.content.prints[9002]!.gameplayId]!;
+  const d = c.content.definitions[c.content.prints["cn:9002"]!.gameplayId]!;
   if (d.category !== "trainer") throw Error();
   d.requires = "none";
   d.effect = nodes;
-  c.decks.A[1] = 9002;
+  c.decks.A[1] = "cn:9002";
 }
 function ball(hit = true, take = false, hand = 5, check?: boolean, deck = 20) {
   const c = example();
@@ -67,8 +67,8 @@ function ball(hit = true, take = false, hand = 5, check?: boolean, deck = 20) {
     { kind: "move_hand", destination: "discard", count: "all" },
     { kind: "draw_cards", count: hand },
   ]);
-  c.decks.A[60 - deck - hand] = 881;
-  c.decks.A[hit ? 59 : 7] = 209;
+  c.decks.A[60 - deck - hand] = "cn:881";
+  c.decks.A[hit ? 59 : 7] = "cn:209";
   if (check !== undefined) {
     c.rules.trainerCheck = true;
     tape(c, true, check);
@@ -77,7 +77,7 @@ function ball(hit = true, take = false, hand = 5, check?: boolean, deck = 20) {
     c,
     Array.from({ length: deck - Number(take) }, (_, i) => i),
   );
-  return use(opening(c), 9002);
+  return use(opening(c), "cn:9002");
 }
 function ledger(s: MatchState, row: number[]) {
   const p = s.players.A;
@@ -98,15 +98,15 @@ const observers = [
 it("M01 five conservation rows and E32 coin", () => {
   const start = ball();
   ledger(start, [5, 20, 0, 0, 35]);
-  ledger(use(ball(true, false, 5, false), 881), [4, 20, 1, 0, 35]);
-  const paid = pay(use(start, 881));
+  ledger(use(ball(true, false, 5, false), "cn:881"), [4, 20, 1, 0, 35]);
+  const paid = pay(use(start, "cn:881"));
   ledger(paid, [2, 20, 2, 1, 35]);
   ledger(search(paid), [2, 20, 3, 0, 35]);
-  const chosen = search(pay(use(ball(true, true, 5, true), 881)), true);
+  const chosen = search(pay(use(ball(true, true, 5, true), "cn:881")), true);
   ledger(chosen, [3, 19, 3, 0, 35]);
   for (const o of observers)
     expect(readMatch(chosen, o, DEFAULT_RULE_SCRIPTS)).toMatchObject({
-      events: expect.arrayContaining([{ type: "cardsRevealed", seat: "A", prints: [209] }]),
+      events: expect.arrayContaining([{ type: "cardsRevealed", seat: "A", prints: ["cn:209"] }]),
     });
   verify(chosen);
 });
@@ -114,12 +114,12 @@ it("E01 rejects insufficient and duplicate cost before any RNG or mutation", () 
   const s = ball(true, false, 2, true),
     before = clone(s);
   expect(
-    advanceMatch(s, command(s, "A", trainerAction(s, 881)), DEFAULT_RULE_SCRIPTS),
+    advanceMatch(s, command(s, "A", trainerAction(s, "cn:881")), DEFAULT_RULE_SCRIPTS),
   ).toMatchObject({
     status: "rejected",
     state: before,
   });
-  const open = use(ball(), 881),
+  const open = use(ball(), "cn:881"),
     ref = handRefs(open, "A")[1]!;
   reject(open, { kind: "select_cards", cards: [ref, ref] });
   reject(open, { kind: "select_cards", cards: [ref] });
@@ -127,7 +127,12 @@ it("E01 rejects insufficient and duplicate cost before any RNG or mutation", () 
 it("E02 compares every observer at every hidden boundary", () => {
   let a = ball(),
     b = ball(false);
-  for (const transition of [(s: MatchState) => s, (s: MatchState) => use(s, 881), pay, search]) {
+  for (const transition of [
+    (s: MatchState) => s,
+    (s: MatchState) => use(s, "cn:881"),
+    pay,
+    search,
+  ]) {
     a = transition(a);
     b = transition(b);
     for (const o of observers) {
@@ -149,8 +154,8 @@ it("E02 compares every observer at every hidden boundary", () => {
 });
 it("recovers before and after payment and after a lost response", () => {
   const s = ball(),
-    play = command(s, "A", trainerAction(s, 881)),
-    cost = use(s, 881);
+    play = command(s, "A", trainerAction(s, "cn:881")),
+    cost = use(s, "cn:881");
   ledger(cost, [5, 20, 0, 0, 35]);
   reject(cost, { kind: "select_cards", cards: handRefs(cost, "A").slice(0, 2) });
   const paid = pay(cold(cost)),
@@ -178,7 +183,7 @@ it("recovers before and after payment and after a lost response", () => {
   verify(done);
 });
 it("M15 rejects orphan and duplicate staging", () => {
-  const s = pay(use(ball(), 881));
+  const s = pay(use(ball(), "cn:881"));
   s.players.A.hand.push(s.staging[0]!.card);
   s.stack = [];
   expect(checkInvariants(s, DEFAULT_RULE_SCRIPTS).map((x) => x.code)).toEqual(
@@ -186,7 +191,7 @@ it("M15 rejects orphan and duplicate staging", () => {
   );
 });
 it("E07 rotates references for a singleton deck", () => {
-  const s = pay(use(ball(true, false, 5, undefined, 1), 881)),
+  const s = pay(use(ball(true, false, 5, undefined, 1), "cn:881")),
     end = search(s);
   expect(end.players.A.deckEpoch).toBe(s.players.A.deckEpoch + 1);
   expect(end.events).toContainEqual({ type: "deckShuffled", seat: "A" });
@@ -194,19 +199,19 @@ it("E07 rotates references for a singleton deck", () => {
   verify(end);
 });
 
-function hit(protection = 9101) {
+function hit(protection = "cn:9101") {
   const c = example();
-  c.decks.A[0] = 16275;
+  c.decks.A[0] = "cn:16275";
   fixture(c, [
     { kind: "select_target", side: "opponent", zone: "active" },
     { kind: "place_counter", count: 3 },
   ]);
-  c.decks.B[0] = 9100;
+  c.decks.B[0] = "cn:9100";
   if (protection) {
     c.decks.B[1] = protection;
-    c.decks.B[2] = 9100;
+    c.decks.B[2] = "cn:9100";
   }
-  let s = target(use(opening(c, [], protection ? [1, 2] : []), 9002));
+  let s = target(use(opening(c, [], protection ? [1, 2] : []), "cn:9002"));
   for (let i = 0; i < 3; i++) {
     s = step(s, "A", { kind: "attach", card: handRefs(s, "A")[0]!, target: 0 });
     if (i < 2) s = step(step(s, "A", { kind: "pass" }), "B", { kind: "pass" });
@@ -256,23 +261,23 @@ it.each([[0, 1], [1, 2], [-1, 3], [0.5, 1.5], [2]])(
 );
 it("rejects B and skips empty benches without undoing A4", () => {
   reject(a5, { kind: "allocate_counters", allocations: [1, 1] }, "B");
-  const s = hit(0);
+  const s = hit("");
   expect(prompt(s).kind).toBe("prize");
   expect(s.events.find((e) => e.type === "damage")).toMatchObject({ trace: { D6: 90 } });
 });
 it("E09 damage protection does not prevent counters", () => {
   expect(
-    answer(hit(9102), { kind: "allocate_counters", allocations: [1, 1] }).players.B.bench.map(
+    answer(hit("cn:9102"), { kind: "allocate_counters", allocations: [1, 1] }).players.B.bench.map(
       (e) => e.damageCounters,
     ),
   ).toEqual([1, 1]);
 });
-function trainers(id: number, bench = true) {
+function trainers(id: string, bench = true) {
   const c = example();
   c.decks.A[1] = id;
-  c.decks.A[2] = 9100;
+  c.decks.A[2] = "cn:9100";
   c.decks.A[3] = id;
-  c.decks.B[2] = 9103;
+  c.decks.B[2] = "cn:9103";
   return opening(c, bench ? [2] : [], [2]);
 }
 function next(s: MatchState) {
@@ -282,10 +287,10 @@ function playable(s: MatchState) {
   return legalActions(s, "A", DEFAULT_RULE_SCRIPTS).some((a) => a.kind === "trainer");
 }
 it("E25 Guzma spends supporter but skips dependent switch", () => {
-  const first = trainers(9003);
+  const first = trainers("cn:9003");
   expect(playable(first)).toBe(false);
   const s = next(first),
-    done = target(use(s, 9003));
+    done = target(use(s, "cn:9003"));
   expect(done.players.A.supporterUsed).toBe(true);
   expect(playable(done)).toBe(false);
   expect(done.events.some((e) => e.type === "effectBlocked")).toBe(true);
@@ -294,8 +299,8 @@ it("E25 Guzma spends supporter but skips dependent switch", () => {
   verify(done);
 });
 it("E26 Rope changes chooser and targets active", () => {
-  const s = trainers(9004),
-    b = use(s, 9004);
+  const s = trainers("cn:9004"),
+    b = use(s, "cn:9004");
   expect(prompt(b).seat).toBe("B");
   const a = target(cold(b));
   expect(prompt(a).seat).toBe("A");
@@ -306,10 +311,10 @@ it("E26 Rope changes chooser and targets active", () => {
 });
 it("M02 stages one pair under one root and disposes both", () => {
   const c = example();
-  c.decks.A[1] = 551;
-  c.decks.A[2] = 551;
-  c.decks.B[1] = 9100;
-  const s = use(opening(c, [], [1]), 551);
+  c.decks.A[1] = "cn:551";
+  c.decks.A[2] = "cn:551";
+  c.decks.B[1] = "cn:9100";
+  const s = use(opening(c, [], [1]), "cn:551");
   expect(s.stack).toHaveLength(1);
   expect(s.staging.map((x) => x.card)).toEqual(s.stack[0]!.sourceCards);
   expect(s.staging).toHaveLength(2);
@@ -320,8 +325,8 @@ it("M02 stages one pair under one root and disposes both", () => {
   verify(done);
 });
 it("switch clears conditions without retreating", () => {
-  expect(playable(trainers(9002, false))).toBe(false);
-  const s = trainers(9002);
+  expect(playable(trainers("cn:9002", false))).toBe(false);
+  const s = trainers("cn:9002");
   s.players.A.active!.conditions = {
     poison: { id: "condition:p", source: "test", counters: 1 },
     burn: null,
@@ -333,7 +338,7 @@ it("switch clears conditions without retreating", () => {
       headsRequired: 1,
     },
   };
-  const done = target(use(s, 9002));
+  const done = target(use(s, "cn:9002"));
   expect(done.players.A.bench[0]!.conditions).toEqual({
     poison: null,
     burn: null,
@@ -345,9 +350,9 @@ it("switch clears conditions without retreating", () => {
 it.each([0, 42])("research discards hand and clamps after %i extra draws", (count) => {
   const c = example();
   fixture(c, [{ kind: "draw_cards", count }]);
-  c.decks.A[2] = 9001;
-  const s = next(use(opening(c), 9002)),
-    done = use(s, 9001);
+  c.decks.A[2] = "cn:9001";
+  const s = next(use(opening(c), "cn:9002")),
+    done = use(s, "cn:9001");
   expect(done.players.A.hand.length).toBe(Math.min(7, s.players.A.deck.length));
   expect(done.players.A.discard.length).toBe(s.players.A.hand.length + 1);
   expect(done.result).toBeNull();
@@ -364,7 +369,7 @@ it("E20 reveals then shuffles and replaces deck references", () => {
     c,
     Array.from({ length: 46 }, (_, i) => 45 - i),
   );
-  const s = use(opening(c), 9002),
+  const s = use(opening(c), "cn:9002"),
     after = search(s);
   expect(after.events.some((e) => e.type === "cardsRevealed")).toBe(true);
   reject(after, { kind: "select_cards", cards: [prompt(s).candidates![0]!.searchRef] });
@@ -373,14 +378,14 @@ it("E20 reveals then shuffles and replaces deck references", () => {
 });
 it("enforces copy limits and requires a basic", () => {
   const c = example();
-  expect(validateDeck(c.decks.A.fill(881, 1, 5), c.content)).toBe(true);
-  expect(validateDeck(c.decks.A.fill(881, 1, 6), c.content)).toBe(false);
-  expect(validateDeck(c.decks.A.fill(1).fill(881, 0, 4), c.content)).toBe(false);
+  expect(validateDeck(c.decks.A.fill("cn:881", 1, 5), c.content)).toBe(true);
+  expect(validateDeck(c.decks.A.fill("cn:881", 1, 6), c.content)).toBe(false);
+  expect(validateDeck(c.decks.A.fill("cn:1").fill("cn:881", 0, 4), c.content)).toBe(false);
 });
 
 it("resumes nested L3 frames, ordered branches, random consumption and batches", () => {
   const c = example();
-  c.decks.B[1] = 9100;
+  c.decks.B[1] = "cn:9100";
   const draw: EffectNode = { kind: "draw_cards", count: 1 };
   fixture(c, [
     {
@@ -423,7 +428,7 @@ it("resumes nested L3 frames, ordered branches, random consumption and batches",
     },
   ]);
   tape(c, true);
-  const start = use(opening(c, [], [1]), 9002);
+  const start = use(opening(c, [], [1]), "cn:9002");
   reject(start, { kind: "choose_option", option: 2 });
   const option = answer(start, { kind: "choose_option", option: 1 });
   const order = answer(option, { kind: "choose_option", option: 1 });
@@ -443,8 +448,8 @@ it("E06 payment cannot satisfy dependent, and payment evidence is checked", () =
     { kind: "dependent", step: 0, nodes: [{ kind: "draw_cards", count: 2 }] },
     { kind: "optional", nodes: [] },
   ]);
-  c.content.definitions[c.content.prints[9002]!.gameplayId]!.ruleTags = ["prism_star"];
-  const s = pay(use(opening(c), 9002));
+  c.content.definitions[c.content.prints["cn:9002"]!.gameplayId]!.ruleTags = ["prism_star"];
+  const s = pay(use(opening(c), "cn:9002"));
   expect(s.players.A.deck).toHaveLength(46);
   const bad = clone(s);
   bad.stack[0]!.costCommitted = false;
@@ -461,16 +466,16 @@ it("research can discard with empty deck, and cannot start with neither resource
       { kind: "move_hand", destination: "discard", count: "all" },
       { kind: "draw_cards", count: count },
     ]);
-    c.decks.A[59] = 9001;
-    const s = use(next(opening(c)), 9002);
+    c.decks.A[59] = "cn:9001";
+    const s = use(next(opening(c)), "cn:9002");
     expect(s.players.A.deck).toHaveLength(0);
     expect(playable(s)).toBe(count === 2);
-    if (count === 2) expect(use(s, 9001).result).toBeNull();
+    if (count === 2) expect(use(s, "cn:9001").result).toBeNull();
   }
 });
 it("public pools and unfiltered deck searches enforce their own bounds", () => {
   const c = example();
-  c.decks.A[2] = 9100;
+  c.decks.A[2] = "cn:9100";
   fixture(c, [
     { kind: "draw_cards", count: 45 },
     { kind: "move_hand", destination: "discard", count: "all" },
@@ -478,7 +483,7 @@ it("public pools and unfiltered deck searches enforce their own bounds", () => {
     { kind: "select_cards", zone: "discard", min: 1, max: 1 },
     { kind: "search_deck", max: 3 },
   ]);
-  const s = use(opening(c, [2]), 9002);
+  const s = use(opening(c, [2]), "cn:9002");
   const discard = search(s, true),
     deck = search(discard, true);
   expect(prompt(deck).exact).toBe(1);
@@ -488,7 +493,7 @@ it("public pools and unfiltered deck searches enforce their own bounds", () => {
 
 it("binds the verification prints to their Chinese names and attack slot", () => {
   const { content } = example();
-  const names = [881, 9001, 9002, 9003, 9004, 551, 16275].map(
+  const names = ["cn:881", "cn:9001", "cn:9002", "cn:9003", "cn:9004", "cn:551", "cn:16275"].map(
     (id) => content.definitions[content.prints[id]!.gameplayId]!.name,
   );
   expect(names).toEqual([
@@ -500,13 +505,13 @@ it("binds the verification prints to their Chinese names and attack slot", () =>
     "特制捕捉器",
     "振翼发",
   ]);
-  expect(content.definitions[content.prints[16275]!.gameplayId]).toMatchObject({
+  expect(content.definitions[content.prints["cn:16275"]!.gameplayId]).toMatchObject({
     attacks: [{ id: "E0030", name: "飞来横祸" }],
   });
 });
 
 it("resumes a passed check without a second coin and rejects expired payment", () => {
-  const cost = use(ball(true, false, 5, true), 881);
+  const cost = use(ball(true, false, 5, true), "cn:881");
   const paid = pay(cold(cost));
   expect(paid.random.cursor).toEqual(cost.random.cursor);
   expect(
@@ -520,14 +525,14 @@ it("resumes a passed check without a second coin and rejects expired payment", (
 });
 it("reveals only the chosen match with multiple eligible cards", () => {
   const c = example();
-  c.decks.A[1] = 881;
-  c.decks.A[23] = 16275;
-  c.decks.A[24] = 9102;
+  c.decks.A[1] = "cn:881";
+  c.decks.A[23] = "cn:16275";
+  c.decks.A[24] = "cn:9102";
   tape(
     c,
     Array.from({ length: 45 }, (_, i) => i),
   );
-  const paid = pay(use(opening(c), 881));
+  const paid = pay(use(opening(c), "cn:881"));
   expect(prompt(paid).options).toHaveLength(2);
   const done = search(paid, true);
   for (const o of observers) {
@@ -540,9 +545,9 @@ it("reveals only the chosen match with multiple eligible cards", () => {
 });
 it("skips A6 recipients on prevented D6 while A5 remains independent", () => {
   const c = example();
-  c.decks.A[0] = 16275;
-  c.decks.B[0] = 9102;
-  c.decks.B[1] = 9100;
+  c.decks.A[0] = "cn:16275";
+  c.decks.B[0] = "cn:9102";
+  c.decks.B[1] = "cn:9100";
   let s = opening(c, [], [1]);
   for (let i = 0; i < 3; i++) {
     s = step(s, "A", { kind: "attach", card: handRefs(s, "A")[0]!, target: 0 });
@@ -561,12 +566,12 @@ const selectActive: EffectNode = { kind: "select_target", zone: "active", side: 
 const pause: EffectNode = { kind: "optional", nodes: [] };
 const counter: EffectNode = { kind: "place_counter", count: 1 };
 const drawOne: EffectNode = { kind: "draw_cards", count: 1 };
-function runFixture(nodes: EffectNode[], defender = 209, bench = false) {
+function runFixture(nodes: EffectNode[], defender = "cn:209", bench = false) {
   const c = example();
   fixture(c, nodes);
   c.decks.B[0] = defender;
-  if (bench) c.decks.B[1] = 9100;
-  return use(opening(c, [], bench ? [1] : []), 9002);
+  if (bench) c.decks.B[1] = "cn:9100";
+  return use(opening(c, [], bench ? [1] : []), "cn:9002");
 }
 it.each([1, 2])("batches and recovers simultaneous prizes with %i remaining", (remaining) => {
   const c = example();
@@ -581,14 +586,14 @@ it.each([1, 2])("batches and recovers simultaneous prizes with %i remaining", (r
       ],
     },
   ]);
-  const sweep = c.content.definitions[c.content.prints[9004]!.gameplayId]!;
+  const sweep = c.content.definitions[c.content.prints["cn:9004"]!.gameplayId]!;
   if (sweep.category !== "trainer") throw Error();
   sweep.effect = [
     { kind: "sequence", forEach: "opponent", nodes: [{ kind: "place_counter", count: 12 }] },
   ];
-  c.decks.A[2] = 9004;
-  c.decks.B.splice(0, 7, 209, 209, 209, 209, 9100, 9100, 9100);
-  let s = use(opening(c, [], [1, 2, 3, 4, 5]), 9002);
+  c.decks.A[2] = "cn:9004";
+  c.decks.B.splice(0, 7, "cn:209", "cn:209", "cn:209", "cn:209", "cn:9100", "cn:9100", "cn:9100");
+  let s = use(opening(c, [], [1, 2, 3, 4, 5]), "cn:9002");
   for (let i = 0; i < first; i++)
     s = answer(s, { kind: "select_target", target: String(prompt(s).options[i]) });
   expect(prompt(s).exact).toBe(first);
@@ -598,7 +603,7 @@ it.each([1, 2])("batches and recovers simultaneous prizes with %i remaining", (r
     s = step(s, "B", { kind: "play", card: handRefs(s, "B")[0]! });
     s = step(s, "B", { kind: "pass" });
   }
-  const pending = use(s, 9004);
+  const pending = use(s, "cn:9004");
   expect(pending.players.A.prizes).toEqual(s.players.A.prizes);
   expect(prompt(pending)).toMatchObject({ kind: "prize", exact: remaining });
   expect(pending.events.filter((e) => e.type === "prizeCapped")).toHaveLength(2 - remaining);
@@ -637,10 +642,10 @@ it("rejects nested, late and attack costs at admission and sums mandatory paymen
   const s = opening(c),
     before = clone(s);
   expect(
-    advanceMatch(s, command(s, "A", trainerAction(s, 9002)), DEFAULT_RULE_SCRIPTS).status,
+    advanceMatch(s, command(s, "A", trainerAction(s, "cn:9002")), DEFAULT_RULE_SCRIPTS).status,
   ).toBe("rejected");
   expect(s).toEqual(before);
-  const d = c.content.definitions[c.content.prints[209]!.gameplayId]!;
+  const d = c.content.definitions[c.content.prints["cn:209"]!.gameplayId]!;
   if (d.category !== "pokemon") throw Error();
   d.attacks[0]!.a5Effect = [cost];
   expect(validateDeck(c.decks.A, c.content)).toBe(false);
@@ -661,7 +666,7 @@ it("clamps public selection and skips an empty pool", () => {
     { kind: "select_cards", zone: "bench", min: 2, max: 3 },
     pause,
   ]);
-  const s = use(opening(c, [2]), 9002);
+  const s = use(opening(c, [2]), "cn:9002");
   expect(s.stack[0]!.locals[0]).toMatchObject({ executed: false, actualCount: 0 });
   expect(prompt(s)).toMatchObject({ zone: "bench", min: 1, max: 1 });
   const bad = clone(s);
@@ -685,10 +690,10 @@ it.each([true, false])("checks lethal effects before M with pause %s", (paused) 
   verify(done);
 });
 it.each([
-  [9103, 0, 0],
-  [9103, 1, 2],
-  [9100, 0, 1],
-])("dependent counts substantive execution %i / %i", (id, extra, draws) => {
+  ["cn:9103", 0, 0],
+  ["cn:9103", 1, 2],
+  ["cn:9100", 0, 1],
+])("dependent counts substantive execution %s / %i", (id, extra, draws) => {
   const start = runFixture(
     [
       { kind: "sequence", nodes: [selectActive, counter, ...(extra ? [drawOne] : [])] },
@@ -717,8 +722,8 @@ it("propagates selected cards and permits a disposed source while paused", () =>
     { kind: "return_pokemon", target: "source", destination: "discard" },
     pause,
   ]);
-  c.content.definitions[c.content.prints[9002]!.gameplayId]!.ruleTags = ["prism_star"];
-  const s = use(opening(c), 9002);
+  c.content.definitions[c.content.prints["cn:9002"]!.gameplayId]!.ruleTags = ["prism_star"];
+  const s = use(opening(c), "cn:9002");
   const pending = search(s, true);
   expect(pending.stack[0]!.locals[0]!.selectedCards).toEqual([s.players.A.hand[0]]);
   expect(pending.staging).toEqual([]);
@@ -734,7 +739,7 @@ it("keeps private branch length out of errors, opponent generation and option re
       { kind: "optional", nodes: [pause] },
       { kind: "switch_active", side: "opponent", target: "active", chooser: "opponent" },
     ],
-    209,
+    "cn:209",
     true,
   );
   const extra = answer(start, { kind: "choose_option", option: 1 });
@@ -756,22 +761,22 @@ it("keeps private branch length out of errors, opponent generation and option re
   expect(prompt(a)).toMatchObject({ generation: 2, options: ["B-2-1"] });
   verify(target(cold(b)));
 });
-it.each([9101, 9103])("uses the source to check switch protections on %i", (id) => {
+it.each(["cn:9101", "cn:9103"])("uses the source to check switch protections on %s", (id) => {
   const swap: EffectNode = { kind: "switch_active", side: "opponent", target: "bench" };
   const c = example();
   c.decks.B[1] = id;
   fixture(c, [swap]);
-  const d = c.content.definitions[c.content.prints[209]!.gameplayId]!;
+  const d = c.content.definitions[c.content.prints["cn:209"]!.gameplayId]!;
   if (d.category !== "pokemon") throw Error();
   d.attacks[0]!.a5Effect = [swap];
   const start = opening(c, [], [1]);
   const before = start.players.B.active!.id;
-  expect(target(use(start, 9002)).players.B.active?.id === before).toBe(id === 9103);
+  expect(target(use(start, "cn:9002")).players.B.active?.id === before).toBe(id === "cn:9103");
   const ready = next(
     step(start, "A", { kind: "attach", card: handRefs(start, "A")[1]!, target: 0 }),
   );
   const done = target(step(ready, "A", { kind: "attack", attack: "D0033" }));
-  expect(done.players.B.active?.id === before).toBe(id === 9101);
+  expect(done.players.B.active?.id === before).toBe(id === "cn:9101");
   verify(done);
 });
 it("publishes attack slot and actual damage through recovery without entity ids", () => {
@@ -781,7 +786,7 @@ it("publishes attack slot and actual damage through recovery without entity ids"
       if (view.role === "verifier") throw Error("unexpected verifier view");
       expect(view).toMatchObject({
         events: expect.arrayContaining([
-          { type: "attack", seat: "A", attack: "E0030", print: 16275 },
+          { type: "attack", seat: "A", attack: "E0030", print: "cn:16275" },
           { type: "damage", seat: "B", target: "active", D6: 90 },
         ]),
       });
@@ -817,7 +822,7 @@ it("does not let a selection alone satisfy a dependent draw", () => {
 });
 it("returns from an effect KO through promotion and victory to the same turn", () => {
   const pending = target(
-    runFixture([selectActive, { kind: "place_counter", count: 6 }], 209, true),
+    runFixture([selectActive, { kind: "place_counter", count: 6 }], "cn:209", true),
   );
   const promotion = answer(pending, { kind: "prize", slots: [3] });
   expect(prompt(promotion).kind).toBe("promote");

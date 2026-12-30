@@ -102,7 +102,7 @@ export type RuleEvent =
       }
     >
   | { type: "order"; first: SeatId }
-  | Seated<"mulligan", { prints: number[]; mutual: boolean }>
+  | Seated<"mulligan", { prints: string[]; mutual: boolean }>
   | Seated<"draw", { card: CardInstanceId; source: "opening" | "bonus" | "T1" | "effect" }>
   | Seated<"attach" | "play" | "promote", { card: CardInstanceId }>
   | Seated<"retreat", { discard: CardInstanceId[] }>

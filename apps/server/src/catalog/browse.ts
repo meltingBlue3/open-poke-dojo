@@ -1,3 +1,4 @@
+import { comparePrintId, isCardPrintId } from "@open-poke-dojo/cards/print-id";
 import { createHash } from "node:crypto";
 import type {
   CatalogPrintSummary,
@@ -47,7 +48,7 @@ const searchQuery = z.strictObject({
 });
 type SearchQuery = z.infer<typeof searchQuery>;
 
-function matchesPlayableFacets(profile: ResolvedProfile, printId: number, query: SearchQuery) {
+function matchesPlayableFacets(profile: ResolvedProfile, printId: string, query: SearchQuery) {
   if (!query.subtype && !query.stage && !query.ruleTag && !query.energyKind) return true;
   const member = profile.content.prints[printId];
   const def = member ? profile.content.definitions[member.gameplayId] : undefined;
@@ -105,8 +106,11 @@ const lookupQuery = z.strictObject({
   ids: z
     .string()
     .min(1)
-    .max(1100)
-    .regex(/^[1-9]\d{0,15}(?:,[1-9]\d{0,15}){0,63}$/u),
+    .max(8192)
+    .refine((text) => {
+      const ids = text.split(",");
+      return ids.length <= 64 && ids.every(isCardPrintId);
+    }),
   browseRevision: pinned,
 });
 const fold = (s: string) => s.normalize("NFKC").trim().toLowerCase();
@@ -145,14 +149,14 @@ export function createBrowseCatalog(provider: ContentProvider, input?: CatalogIn
   }
   // Index once, share rows across formats, never expand the cartesian print × format table.
   // Only storage/display fields enter the index. No richer face is requested on package providers.
-  const byId = new Map<number, Indexed["row"]>();
+  const byId = new Map<string, Indexed["row"]>();
   for (const row of input?.prints ?? []) byId.set(row.printId, row);
   // A physical print has one identity across release and discovery. Looking up a
   // compact summary never expands format faces, or confers gameplay on missing IDs.
-  const admitted = new Set<number>();
+  const admitted = new Set<string>();
   for (const profile of Object.values(provider.profiles))
     for (const value of Object.keys(profile.content.prints)) {
-      const id = Number(value);
+      const id = value;
       if (admitted.has(id)) continue;
       const summary = profile.summary?.(id);
       const meta = profile.summary ? summary : profile.catalog[id];
@@ -186,7 +190,7 @@ export function createBrowseCatalog(provider: ContentProvider, input?: CatalogIn
   let descending: Indexed[] | undefined;
   function orderedRows(sort: SearchQuery["sort"]) {
     if (!sort) return index();
-    descending ??= [...index()].sort((a, b) => b.row.printId - a.row.printId);
+    descending ??= [...index()].sort((a, b) => comparePrintId(b.row.printId, a.row.printId));
     return descending;
   }
   function index() {
@@ -196,7 +200,7 @@ export function createBrowseCatalog(provider: ContentProvider, input?: CatalogIn
         (a.row.showcaseOrder ?? Number.MAX_SAFE_INTEGER) -
           (b.row.showcaseOrder ?? Number.MAX_SAFE_INTEGER) ||
         order[a.row.category] - order[b.row.category] ||
-        a.row.printId - b.row.printId,
+        comparePrintId(a.row.printId, b.row.printId),
     );
     byId.clear();
     return rows;
@@ -251,8 +255,8 @@ export function createBrowseCatalog(provider: ContentProvider, input?: CatalogIn
     const profile = selection(provider, format);
     const query = lookupQuery.parse(raw);
     check(query.browseRevision);
-    const ids = query.ids.split(",").map(Number);
-    if (!ids.every(Number.isSafeInteger) || new Set(ids).size !== ids.length) fail();
+    const ids = query.ids.split(",");
+    if (new Set(ids).size !== ids.length) fail();
     const cards: PublicCatalogLookup["cards"] = {};
     for (const id of ids)
       if (Object.hasOwn(profile.content.prints, id)) {

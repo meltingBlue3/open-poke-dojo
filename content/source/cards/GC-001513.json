@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001513",
-      "printId": 16307,
+      "printId": "cn:16307",
       "setCode": "CSV7C",
       "collectorNumber": "141/204",
       "slotText": {
@@ -13,7 +13,7 @@
     },
     {
       "gameplayId": "GC-001513",
-      "printId": 16391,
+      "printId": "cn:16391",
       "setCode": "CSV7C",
       "collectorNumber": "225/204",
       "slotText": {
@@ -24,7 +24,7 @@
     },
     {
       "gameplayId": "GC-001513",
-      "printId": 22389,
+      "printId": "cn:22389",
       "setCode": "PROMOSVEVENT06",
       "collectorNumber": "471/SV-P",
       "slotText": {

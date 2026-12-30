@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001349",
-      "printId": 10428,
+      "printId": "cn:10428",
       "setCode": "CS6bC",
       "collectorNumber": "125/131",
       "text": "查看自己牌库上方5张卡牌，选择其中3张卡牌，加入手牌。将剩余的卡牌放于放逐区。"

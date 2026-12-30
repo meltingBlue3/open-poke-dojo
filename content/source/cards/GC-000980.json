@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000980",
-      "printId": 22812,
+      "printId": "cn:22812",
       "setCode": "CSV10.6C",
       "collectorNumber": "023/086",
       "slotText": { "E1244": "选择这只宝可梦身上附着的1个能量，放于弃牌区。" }
     },
     {
       "gameplayId": "GC-000980",
-      "printId": 22896,
+      "printId": "cn:22896",
       "setCode": "CSV10.6C",
       "collectorNumber": "107/086",
       "slotText": {

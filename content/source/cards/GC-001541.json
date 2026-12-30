@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001541",
-      "printId": 20668,
+      "printId": "cn:20668",
       "setCode": "CSVM2bC",
       "collectorNumber": "033/034",
       "text": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【无】能量。\n\n如果被附着于【2阶进化】宝可梦身上的话，则被视作2个所有属性的能量。"
     },
     {
       "gameplayId": "GC-001541",
-      "printId": 16369,
+      "printId": "cn:16369",
       "setCode": "CSV7C",
       "collectorNumber": "203/204",
       "text": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【无】能量。\n\n如果被附着于【2阶进化】宝可梦身上的话，则被视作2个所有属性的能量。"

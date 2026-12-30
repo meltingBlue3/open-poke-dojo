@@ -36,8 +36,8 @@ export function BattlePeekOverlay({
             return;
           }
           const cardEl = under.find((el) => el.matches(".mat [data-card-print-id]"));
-          const printId = Number(cardEl?.getAttribute("data-card-print-id"));
-          const card = catalog[printId];
+          const printId = cardEl?.getAttribute("data-card-print-id");
+          const card = catalog[printId ?? ""];
           if (card) onZoomCard(card);
         }}
       />

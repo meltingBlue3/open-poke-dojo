@@ -1,3 +1,4 @@
+import { comparePrintId, parsePrintRanges, toCnSourceRow } from "../../cards/src/print-id.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
@@ -59,7 +60,7 @@ GC-001696 GC-001696.v1 20162 20210 20230 22057
   .split("\n")
   .map((row) => {
     const [gid, id, ...prints] = row.split(" ");
-    return { gid: gid!, id: id!, prints: prints.map(Number) };
+    return { gid: gid!, id: id!, prints: prints.map((n) => "cn:" + n) };
   });
 const read = (file: string) =>
   JSON.parse(readFileSync(new URL("../../../" + file, import.meta.url), "utf8"));
@@ -70,7 +71,7 @@ const coverage = read("docs/specs/battle-rules/data/09-rule-coverage.json") as {
   rows: TextRow[];
   variants: TextRow[];
 };
-const faces = new Map(coverage.printIndex.map((p) => [p[0], p]));
+const faces = new Map(coverage.printIndex.map((p) => ["cn:" + p[0], p]));
 const bodies = new Map([...coverage.rows, ...coverage.variants].map((r) => [r.id, r]));
 const categories = {
   item: "物品",
@@ -88,10 +89,9 @@ const cohort = batch.map(({ gid, id, prints }) => {
 const lock = read("content/source/authoring.lock.json") as {
   formats: { id: string; playablePrints: string }[];
 };
-const standard = lock.formats
-  .find((f) => f.id === "standard")!
-  .playablePrints.split(",")
-  .map((r) => r.split("..").map(Number));
+const standard = new Set(
+  parsePrintRanges([lock.formats.find((f) => f.id === "standard")!.playablePrints], 100000),
+);
 test.each(cohort)(
   "$gid keeps the correct printing, text variant and Standard membership",
   ({ gid, def, selected }) => {
@@ -108,7 +108,7 @@ test.each(cohort)(
       // The last field of a Trainer is its use reminder. Keep all granted attack fields.
       const text = def.category === "trainer" ? p.text!.split("|").slice(0, -1).join("|") : p.text!;
       expect(normalize(text)).toBe(normalize(row.t));
-      expect(standard.some(([lo, hi]) => lo! <= p.printId && p.printId <= (hi ?? lo!))).toBe(true);
+      expect(standard.has(p.printId)).toBe(true);
     }
   },
 );
@@ -116,8 +116,8 @@ test("printed identities and verbatim text match the independently reviewed sour
   // Raw detail fields, including the reminders and whitespace omitted by the matrix.
   const rows = cohort
     .flatMap((c) => c.selected)
-    .sort((a, b) => a.printId - b.printId)
-    .map((p) => [p.printId, p.gameplayId, p.setCode, p.collectorNumber, p.text]);
+    .sort((a, b) => comparePrintId(a.printId, b.printId))
+    .map((p) => [toCnSourceRow(p.printId), p.gameplayId, p.setCode, p.collectorNumber, p.text]);
   expect(createHash("sha256").update(JSON.stringify(rows)).digest("hex")).toBe(
     "0a3c09b05cb00e655ba186627c9c2667c63e3e40aaa36ab3b7cfaf735ffebfcb",
   );

@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000178",
-      "printId": 18381,
+      "printId": "cn:18381",
       "setCode": "CBB5C",
       "collectorNumber": "03 01/07",
       "slotText": {
@@ -11,7 +11,7 @@
     },
     {
       "gameplayId": "GC-000178",
-      "printId": 18382,
+      "printId": "cn:18382",
       "setCode": "CBB5C",
       "collectorNumber": "03 02/07",
       "slotText": {
@@ -20,7 +20,7 @@
     },
     {
       "gameplayId": "GC-000178",
-      "printId": 18383,
+      "printId": "cn:18383",
       "setCode": "CBB5C",
       "collectorNumber": "03 03/07",
       "slotText": {
@@ -29,7 +29,7 @@
     },
     {
       "gameplayId": "GC-000178",
-      "printId": 18384,
+      "printId": "cn:18384",
       "setCode": "CBB5C",
       "collectorNumber": "03 04/07",
       "slotText": {
@@ -38,7 +38,7 @@
     },
     {
       "gameplayId": "GC-000178",
-      "printId": 18385,
+      "printId": "cn:18385",
       "setCode": "CBB5C",
       "collectorNumber": "03 05/07",
       "slotText": {
@@ -47,7 +47,7 @@
     },
     {
       "gameplayId": "GC-000178",
-      "printId": 18386,
+      "printId": "cn:18386",
       "setCode": "CBB5C",
       "collectorNumber": "03 06/07",
       "slotText": {
@@ -56,7 +56,7 @@
     },
     {
       "gameplayId": "GC-000178",
-      "printId": 18387,
+      "printId": "cn:18387",
       "setCode": "CBB5C",
       "collectorNumber": "03 07/07",
       "slotText": {
@@ -65,7 +65,7 @@
     },
     {
       "gameplayId": "GC-000178",
-      "printId": 18626,
+      "printId": "cn:18626",
       "setCode": "CSV9C",
       "collectorNumber": "056/208",
       "slotText": {
@@ -74,7 +74,7 @@
     },
     {
       "gameplayId": "GC-000178",
-      "printId": 21877,
+      "printId": "cn:21877",
       "setCode": "PROMOSVEVENT05",
       "collectorNumber": "388/SV-P",
       "slotText": {

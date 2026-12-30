@@ -30,7 +30,7 @@ import {
   use,
 } from "./scenarios.js";
 
-function form(c: MatchConfig, print: number, fusion = true) {
+function form(c: MatchConfig, print: string, fusion = true) {
   const d = lookup(c.content, print);
   if (d.category !== "pokemon") throw Error("fixture needs Pokémon");
   if (fusion) d.ruleTags = [...(d.ruleTags ?? []), "fusion_strike"];
@@ -39,10 +39,13 @@ function form(c: MatchConfig, print: number, fusion = true) {
 const ability = { kind: "ability" as const, target: 1, slot: "draw" as AbilitySlotId };
 
 it("draws to the current number of own Fusion Pokémon, permits separate physical hosts and refuses when hand is full", () => {
-  const c = config([30006, 209, 209, 9100, 31030, 30001], [9100, 209]);
-  form(c, 30006);
-  form(c, 9100);
-  form(c, 209).abilities = [
+  const c = config(
+    ["cn:30006", "cn:209", "cn:209", "cn:9100", "cn:31030", "cn:30001"],
+    ["cn:9100", "cn:209"],
+  );
+  form(c, "cn:30006");
+  form(c, "cn:9100");
+  form(c, "cn:209").abilities = [
     {
       id: "draw" as AbilitySlotId,
       name: "汇流抽牌",
@@ -53,13 +56,13 @@ it("draws to the current number of own Fusion Pokémon, permits separate physica
       },
     },
   ];
-  form(c, 31030, false);
+  form(c, "cn:31030", false);
   const before = opening(c, [1, 2, 3, 4], [1]);
   expect(before.players.A.hand.length).toBe(3);
   const after = cold(act(before, ability));
   expect(after.players.A.hand.length).toBe(4);
   expect(actions(after).filter((a) => a.kind === "ability")).toEqual([]);
-  const attached = attach(after, 30001);
+  const attached = attach(after, "cn:30001");
   expect(actions(attached).filter((a) => a.kind === "ability")).toEqual([
     { ...ability, target: 2 },
   ]);
@@ -96,9 +99,9 @@ const copied: AttackSlotDefinition = {
 it.each([false, true])(
   "filters native bench moves by prefix under ability suppression=%s",
   (suppressed) => {
-    const rival = suppressed ? 31034 : 9100;
-    const c = config([30006, 209, 31030, 7, 7, 30001], [rival]);
-    const user = form(c, 30006, false);
+    const rival = suppressed ? "cn:31034" : "cn:9100";
+    const c = config(["cn:30006", "cn:209", "cn:31030", "cn:7", "cn:7", "cn:30001"], [rival]);
+    const user = form(c, "cn:30006", false);
     user.abilities = [
       {
         id: "draw" as AbilitySlotId,
@@ -115,10 +118,10 @@ it.each([false, true])(
         copy: { from: "bench", predicate: { kind: "namePrefix", value: "N的" } },
       },
     ];
-    const source = form(c, 209, false);
+    const source = form(c, "cn:209", false);
     source.name = "N的样本";
     source.attacks = [lock, copied];
-    const other = form(c, 31030, false);
+    const other = form(c, "cn:31030", false);
     other.name = "非N的样本";
     other.attacks = [{ ...lock, id: "other", cost: [] }];
     const defender = form(c, rival, false);
@@ -126,10 +129,10 @@ it.each([false, true])(
     defender.weakness = defender.resistance = null;
     const start = opening(c, [1, 2]);
     const move = { kind: "attack", attack: "cross" };
-    const one = cycle(attach(start, 7));
+    const one = cycle(attach(start, "cn:7"));
     expect(actions(one)).not.toContainEqual(move);
-    expect(actions(attach(one, 30001))).not.toContainEqual(move);
-    const ready = attach(one, 7);
+    expect(actions(attach(one, "cn:30001"))).not.toContainEqual(move);
+    const ready = attach(one, "cn:7");
     expect(actions(ready).some((a) => a.kind === "ability")).toBe(!suppressed);
     expect(actions(ready)).toContainEqual(move);
     const prompt = cold(attack(ready, "cross"));
@@ -139,24 +142,26 @@ it.each([false, true])(
 );
 function copyFixture() {
   const c = config(
-    [30006, 209, 31030, 30001, 30016],
-    [9100, 31030],
+    ["cn:30006", "cn:209", "cn:31030", "cn:30001", "cn:30016"],
+    ["cn:9100", "cn:31030"],
     [],
     [{ kind: "switch_active", side: "self", target: "bench" }],
   );
-  const user = form(c, 30006);
+  const user = form(c, "cn:30006");
   user.attribute = 5;
   user.retreat = 0;
   user.attacks = [
     copied,
     { id: "pierce", name: "极巨奇迹", cost: [11], damage: 130, ignore: { defenderEffects: true } },
   ];
-  form(c, 209).attacks = [lock];
-  form(c, 31030, false).attacks = [{ id: "not-fusion", name: "非汇流", cost: [], damage: 100 }];
-  const defender = form(c, 9100, false);
+  form(c, "cn:209").attacks = [lock];
+  form(c, "cn:31030", false).attacks = [
+    { id: "not-fusion", name: "非汇流", cost: [], damage: 100 },
+  ];
+  const defender = form(c, "cn:9100", false);
   defender.hp = 500;
   defender.weakness = defender.resistance = null;
-  return cycle(attach(opening(c, [1, 2], [1]), 30001));
+  return cycle(attach(opening(c, [1, 2], [1]), "cn:30001"));
 }
 it("copies only a native Fusion Bench attack with declaration energy; persists its source and applies attack lock to the user", () => {
   const before = copyFixture(),
@@ -197,8 +202,11 @@ it("copies only a native Fusion Bench attack with declaration energy; persists i
 });
 
 it("named-energy damage counts attached physical cards on both of the user's positions, not energy units or opponent attachments", () => {
-  const c = config([30006, 209, 30001, 30001], [9100, 30001, 209]);
-  const user = form(c, 30006);
+  const c = config(
+    ["cn:30006", "cn:209", "cn:30001", "cn:30001"],
+    ["cn:9100", "cn:30001", "cn:209"],
+  );
+  const user = form(c, "cn:30006");
   user.attacks = [
     {
       id: "beam",
@@ -213,12 +221,12 @@ it("named-energy damage counts attached physical cards on both of the user's pos
       targets: { zone: "any_opponent" },
     },
   ];
-  const rival = form(c, 9100, false);
+  const rival = form(c, "cn:9100", false);
   rival.hp = 500;
   rival.weakness = rival.resistance = null;
-  form(c, 209, false).hp = 500;
-  const before = pass(attach(pass(attach(opening(c, [1], [2]), 30001)), 30001));
-  const ready = attach(before, 30001, 1);
+  form(c, "cn:209", false).hp = 500;
+  const before = pass(attach(pass(attach(opening(c, [1], [2]), "cn:30001")), "cn:30001"));
+  const ready = attach(before, "cn:30001", 1);
   const pending = cold(attack(ready, "beam"));
   for (const i of [0, 1]) {
     const done = cold(
@@ -229,16 +237,16 @@ it("named-energy damage counts attached physical cards on both of the user's pos
   }
 });
 it("damage aura covers all own Fusion Pokémon once, not non-Fusion targets or own damage; Max Miracle pierces it", () => {
-  const c = config([30006], [9100, 209, 209, 31030]);
-  const user = form(c, 30006, false);
+  const c = config(["cn:30006"], ["cn:9100", "cn:209", "cn:209", "cn:31030"]);
+  const user = form(c, "cn:30006", false);
   user.attacks = [
     { id: "hit", name: "冲击", cost: [], damage: 130, targets: { zone: "any_opponent" } },
     { id: "pierce", name: "极巨奇迹", cost: [], damage: 130, ignore: { defenderEffects: true } },
   ];
-  const rival = form(c, 9100);
+  const rival = form(c, "cn:9100");
   rival.hp = 500;
   rival.weakness = rival.resistance = null;
-  const aura = form(c, 209);
+  const aura = form(c, "cn:209");
   aura.hp = 500;
   aura.abilities = [
     {
@@ -256,7 +264,7 @@ it("damage aura covers all own Fusion Pokémon once, not non-Fusion targets or o
       ],
     },
   ];
-  form(c, 31030, false).hp = 500;
+  form(c, "cn:31030", false).hp = 500;
   const a = cycle(opening(c, [], [1, 2, 3]));
   const targets = [active(a, "B"), ...a.players.B.bench];
   expect(targets.map((t) => queryAttackDamageModifiers(a, active(a), t).defender)).toEqual([
@@ -284,7 +292,7 @@ const historic = readPackage(
   (bytes) => createHash("sha256").update(bytes).digest("hex"),
 ).profiles["era-lugia-mew"]!.content;
 
-function actualCard(c: MatchConfig, printId: number, id: string) {
+function actualCard(c: MatchConfig, printId: string, id: string) {
   const d = lookup(historic, printId);
   expect(d.gameplayId).toBe(id);
   c.content.definitions[id] = d;
@@ -292,13 +300,17 @@ function actualCard(c: MatchConfig, printId: number, id: string) {
 }
 
 it("the authored Mew VMAX can decline or copy Psychic Leap and shuffle exactly its own evolution layers, Tool and Energy", () => {
-  const c = config([7932, 7932, 7933, 30001, 30021], [9100], [permutation().slice(0, 49)]);
-  actualCard(c, 7932, "Y503");
-  actualCard(c, 7933, "Y844");
-  const rival = form(c, 9100, false);
+  const c = config(
+    ["cn:7932", "cn:7932", "cn:7933", "cn:30001", "cn:30021"],
+    ["cn:9100"],
+    [permutation().slice(0, 49)],
+  );
+  actualCard(c, "cn:7932", "Y503");
+  actualCard(c, "cn:7933", "Y844");
+  const rival = form(c, "cn:9100", false);
   rival.hp = 500;
   rival.weakness = rival.resistance = null;
-  const evolved = evolve(cycle(tool(attach(opening(c, [1]), 30001), 30021)), 7933);
+  const evolved = evolve(cycle(tool(attach(opening(c, [1]), "cn:30001"), "cn:30021")), "cn:7933");
   const source = active(evolved);
   const borrowed = cold(attack(evolved, "E0565"));
   expect(currentPrompt(borrowed)).toMatchObject({ options: ["0:E1295", "0:E1265"] });
@@ -324,16 +336,16 @@ it("the authored Mew VMAX can decline or copy Psychic Leap and shuffle exactly i
 });
 
 it("the authored Oricorio's copied attack places exactly five counters, ignoring damage-only immunity", () => {
-  const c = config([7932, 8253, 7933, 30001], [9100, 209]);
-  actualCard(c, 7932, "Y503");
-  actualCard(c, 7933, "Y844");
-  actualCard(c, 8253, "P741");
-  for (const p of [9100, 209]) {
+  const c = config(["cn:7932", "cn:8253", "cn:7933", "cn:30001"], ["cn:9100", "cn:209"]);
+  actualCard(c, "cn:7932", "Y503");
+  actualCard(c, "cn:7933", "Y844");
+  actualCard(c, "cn:8253", "P741");
+  for (const p of ["cn:9100", "cn:209"]) {
     const d = form(c, p, false);
     d.hp = 500;
     d.protections = { preventAttackDamage: true };
   }
-  const ready = evolve(cycle(attach(opening(c, [1], [1]), 30001)), 7933);
+  const ready = evolve(cycle(attach(opening(c, [1], [1]), "cn:30001")), "cn:7933");
   const pending = cold(pick(attack(ready, "E0565")));
   expect(currentPrompt(pending)).toMatchObject({ kind: "allocate_counters", total: 5 });
   expect(

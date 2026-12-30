@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001670",
-      "printId": 20091,
+      "printId": "cn:20091",
       "setCode": "CSV10C",
       "collectorNumber": "140/222",
       "slotText": { "E2874": "如果对手的战斗宝可梦是「宝可梦【ex】」的话，则追加造成40伤害。" }

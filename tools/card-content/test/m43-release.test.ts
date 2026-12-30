@@ -27,15 +27,15 @@ import {
 test("five released cards share one strict match: restore both private searches, then finish and replay", () => {
   let s = start(
     {
-      opening: [pikarom, 14338, 9890, gardevoir, hollow, candy, 14340],
+      opening: [pikarom, "cn:14338", "cn:9890", gardevoir, hollow, candy, "cn:14340"],
       bench: [1, 2, 3],
-      draws: [lightning, 9891, lightning, lightning],
+      draws: [lightning, "cn:9891", lightning, lightning],
     },
-    { opening: [10415] },
+    { opening: ["cn:10415"] },
     { tape: [permutation(44), permutation(43)] },
   );
   s = cycle(attach(stadium(s, hollow), lightning));
-  s = evolve(evolve(s, 14340, 1, candy), 9891, 2);
+  s = evolve(evolve(s, "cn:14340", 1, candy), "cn:9891", 2);
   for (const [slot, host] of [
     ["F0162", 1],
     ["V0017", 2],

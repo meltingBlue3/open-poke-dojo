@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001769",
-      "printId": 11437,
+      "printId": "cn:11437",
       "setCode": "151C",
       "collectorNumber": "074/151",
       "slotText": { "E2533": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-30」。" }

@@ -85,7 +85,7 @@ function historyRecord(
   current: MatchSnapshot | null,
   cachedMeta: ServerMatchMeta | undefined,
   resultMeta: LastResultMeta,
-  keyCardPrintIds: number[],
+  keyCardPrintIds: string[],
 ) {
   const { mode, seatAName, seatBName, deckAName, deckBName } = resultMeta;
   const labelOpts = { mode, deckAName, deckBName };

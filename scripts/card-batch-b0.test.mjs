@@ -21,17 +21,17 @@ test("source-key scopes additions to a single batch and validates registry befor
       s.prints.some((p) => p.setCode === setCode),
     );
     const template = card.prints.find((p) => p.setCode === setCode);
-    for (const printId of [92001, 92002])
-      card.prints.push({ ...template, printId, collectorNumber: String(printId) });
+    for (const printId of ["cn:92001", "cn:92002"])
+      card.prints.push({ ...template, printId, collectorNumber: printId.slice(3) });
     writeFileSync(file, JSON.stringify(card));
-    const request = { source, format, "add-prints": "92001", apply: true };
+    const request = { source, format, "add-prints": "cn:92001", apply: true };
     await expect(sync(request)).rejects.toThrow(/Ambiguous/);
     const key = "test-new-batch";
     const keyed = { ...request, "source-key": key };
     await expect(sync(keyed)).rejects.toThrow(/source-uri/);
     const registered = { ...keyed, "source-uri": "urn:test:batch", "source-revision": "v1" };
-    expect((await sync(registered)).addedPrints).toEqual([92001]);
-    expect(groups()).toEqual([...before, { setCode, source: key, printRanges: ["92001"] }]);
+    expect((await sync(registered)).addedPrints).toEqual(["cn:92001"]);
+    expect(groups()).toEqual([...before, { setCode, source: key, printRanges: ["cn:92001"] }]);
     expect(read(join(source, "eligibility", "sources.json"))[key]).toEqual({
       uri: registered["source-uri"],
       revision: "v1",
@@ -41,11 +41,14 @@ test("source-key scopes additions to a single batch and validates registry befor
       /Conflicting/,
     );
     expect((await sync(registered)).changed).toEqual([]);
-    await sync({ ...keyed, "add-prints": "92002" });
-    expect(groups()).toEqual([...before, { setCode, source: key, printRanges: ["92001..92002"] }]);
+    await sync({ ...keyed, "add-prints": "cn:92002" });
+    expect(groups()).toEqual([
+      ...before,
+      { setCode, source: key, printRanges: ["cn:92001..92002"] },
+    ]);
     const lock = join(source, "authoring.lock.json");
     const drifted = read(lock);
-    drifted.formats[0].playablePrints = "20662";
+    drifted.formats[0].playablePrints = "cn:20662";
     writeFileSync(lock, JSON.stringify(drifted));
     await expect(sync(registered)).rejects.toThrow(/Historical lock drift/);
     expect(read(lock)).toEqual(drifted);
@@ -55,16 +58,16 @@ test("source-key scopes additions to a single batch and validates registry befor
 });
 
 test("target print permission never authorizes unrelated drift", () => {
-  const target = { id: "standard", playablePrints: "1", rules: {}, membership: {} };
+  const target = { id: "standard", playablePrints: "cn:1", rules: {}, membership: {} };
   const old = { formats: [target, { id: "other" }], rosters: [{ id: "preset" }] };
-  const updated = { ...old, formats: [{ ...target, playablePrints: "1..2" }, old.formats[1]] };
-  protectHistory(old, updated, "standard", [2]);
+  const updated = { ...old, formats: [{ ...target, playablePrints: "cn:1..2" }, old.formats[1]] };
+  protectHistory(old, updated, "standard", ["cn:2"]);
   for (const change of [
     { rosters: [] },
     { formats: [updated.formats[0]] },
-    { formats: [{ ...target, playablePrints: "1..3" }, old.formats[1]] },
+    { formats: [{ ...target, playablePrints: "cn:1..3" }, old.formats[1]] },
   ]) {
-    expect(() => protectHistory(old, { ...updated, ...change }, "standard", [2])).toThrow(
+    expect(() => protectHistory(old, { ...updated, ...change }, "standard", ["cn:2"])).toThrow(
       /Historical lock drift/,
     );
   }

@@ -57,7 +57,7 @@ beforeEach(() => {
       canonical_id TEXT, locale TEXT, canonical_name TEXT, canonical_body TEXT, slots_json TEXT
     );
     CREATE TABLE silver_prints(
-      canonical_id TEXT, locale TEXT, source_print_id INTEGER, set_code TEXT,
+      canonical_id TEXT, locale TEXT, source_print_id INTEGER, print_uid TEXT, set_code TEXT,
       collector_number TEXT, regulation_mark TEXT, yoren_code TEXT,
       raw_text TEXT, raw_slots_json TEXT, source_row_sha256 TEXT
     );
@@ -67,12 +67,12 @@ beforeEach(() => {
     INSERT INTO silver_locale_variants VALUES
       ('GC-000001','zh-CN','研究员','${body}','{"abilities":[],"attacks":[],"skills":[]}');
     INSERT INTO silver_prints VALUES
-      ('GC-000001','zh-CN',1,'SET','SV-P','G','T1','${body}','{}','${rowHash}'),
-      ('GC-000001','zh-CN',2,'SET','SV-P','G','OTHER','${raw}','{}','${rowHash}'),
-      ('GC-000001','zh-CN',3,'OLD','001','F','T1','${body}','{}','${rowHash}'),
-      ('GC-000001','en',4,'EN','002','G','T1','Draw two cards.','{}','${rowHash}');
+      ('GC-000001','zh-CN',1,'cn:1','SET','SV-P','G','T1','${body}','{}','${rowHash}'),
+      ('GC-000001','zh-CN',2,'cn:2','SET','SV-P','G','OTHER','${raw}','{}','${rowHash}'),
+      ('GC-000001','zh-CN',3,'cn:3','OLD','001','F','T1','${body}','{}','${rowHash}'),
+      ('GC-000001','en',NULL,'en:sv9-045','EN','002','G','T1','Draw two cards.','{}','${rowHash}');
     INSERT INTO silver_mirrors VALUES
-      ('GC-000001','zh-CN',5,'SET','003','G','T1','${body}','{}','${rowHash}');
+      ('GC-000001','zh-CN',5,'cn:5','SET','003','G','T1','${body}','{}','${rowHash}');
   `);
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
@@ -89,19 +89,19 @@ test("Silver isolates the requested locale and marks, including lookups via an a
   expect(primary).toBe(index.resolve("GC-000001"));
   expect(primary).toBe(index.identities.get("GC-000001"));
   expect(primary.name).toBe("Researcher");
-  expect(primary.prints.map((p) => p.id)).toEqual([4]);
+  expect(primary.prints.map((p) => p.id)).toEqual(["en:sv9-045"]);
   expect(
     readSilver({ silver, regs: "F" })
       .resolve("T1")
       .prints.map((p) => p.id),
-  ).toEqual([3]);
+  ).toEqual(["cn:3"]);
   const missing = join(root, "missing.sqlite3");
   expect(() => readSilver({ silver: missing })).toThrow();
   expect(existsSync(missing)).toBe(false);
 });
 
 test("Silver appends only the selected representative using GC, retaining raw U+200C and revision bytes", async () => {
-  const file = await shard("GC-000001", 1);
+  const file = await shard("GC-000001", "cn:1");
   const before = readFileSync(file, "utf8");
   const hash = () => createHash("sha256").update(readFileSync(silver)).digest("hex");
   const digest = hash();
@@ -116,7 +116,7 @@ test("Silver appends only the selected representative using GC, retaining raw U+
       {
         gameplayId: "GC-000001",
         canonical_id: "GC-000001",
-        printId: 2,
+        printId: "cn:2",
         source_row_sha256: rowHash,
       },
     ],
@@ -126,7 +126,13 @@ test("Silver appends only the selected representative using GC, retaining raw U+
   expect(applied).toEqual({ ...preview, mode: "apply" });
   expect(read(file).prints).toEqual([
     JSON.parse(before).prints[0],
-    { gameplayId: "GC-000001", printId: 2, setCode: "SET", collectorNumber: "SV-P", text: raw },
+    {
+      gameplayId: "GC-000001",
+      printId: "cn:2",
+      setCode: "SET",
+      collectorNumber: "SV-P",
+      text: raw,
+    },
   ]);
   expect(readFileSync(file, "utf8").split('"revisions":')[1]).toBe(before.split('"revisions":')[1]);
   expect((await run("reprints", "--apply")).new_prints).toBe(0);
@@ -139,7 +145,7 @@ test("only a permanent, reviewed GC can receive a reprint even when a provisiona
     UPDATE silver_locale_variants SET canonical_id='PROV-123456abcdef';
     UPDATE silver_prints SET canonical_id='PROV-123456abcdef';
   `);
-  const file = await shard("T1", 1);
+  const file = await shard("T1", "cn:1");
   const before = readFileSync(file);
   const result = await run("reprints", "--apply");
   expect(result.new_prints).toBe(0);
@@ -152,19 +158,19 @@ test("only a permanent, reviewed GC can receive a reprint even when a provisiona
 test("an alias reports its owner, existing alias prints stay put and only the primary receives new prints", async () => {
   fixture(`
     INSERT INTO silver_legacy_opd_aliases VALUES ('T1.7','GC-000001');
-    INSERT INTO silver_prints SELECT canonical_id,locale,7,set_code,'007','G',yoren_code,raw_text,
+    INSERT INTO silver_prints SELECT canonical_id,locale,7,'cn:7',set_code,'007','G',yoren_code,raw_text,
       raw_slots_json,source_row_sha256 FROM silver_prints WHERE source_print_id=2;
   `);
-  const alias = await shard("T1.7", 7);
+  const alias = await shard("T1.7", "cn:7");
   const before = readFileSync(alias);
   expect((await run("reprints", "--apply")).new_prints).toBe(0);
-  const primary = await shard("T1", 1);
+  const primary = await shard("T1", "cn:1");
   const report = await run("reprints", "--apply");
   expect(report.alias_shards_detected).toEqual([
     { gameplayId: "T1.7", primary: "T1", canonical_id: "GC-000001" },
   ]);
   expect(readFileSync(alias)).toEqual(before);
-  expect(read(primary).prints.map((p) => p.printId)).toEqual([1, 2]);
+  expect(read(primary).prints.map((p) => p.printId)).toEqual(["cn:1", "cn:2"]);
   fixture("INSERT INTO silver_legacy_opd_aliases VALUES ('T1','GC-000001')");
   await expect(run("reprints", "--apply")).rejects.toThrow(/ambiguous/);
 });
@@ -183,14 +189,14 @@ test.each([
   ["UPDATE silver_identities SET canonical_id='PROV-123456abcdef'", "permanent identity"],
 ])("invalid Silver contract stops before apply: %s", async (sql, error) => {
   fixture(sql);
-  const path = await shard("T1", 1);
+  const path = await shard("T1", "cn:1");
   const before = readFileSync(path);
   await expect(run("reprints", "--apply")).rejects.toThrow(error);
   expect(readFileSync(path)).toEqual(before);
 });
 
 test("Silver selection and report paths are guarded before apply", async () => {
-  const file = await shard("T1", 1);
+  const file = await shard("T1", "cn:1");
   await expect(run("reprints", "--db", silver)).rejects.toThrow(/--silver or --db/);
   await expect(run("reprints", "--apply", "--out-report", silver)).rejects.toThrow(/SQLite/);
   await expect(run("reprints", "--apply", "--out-report", file)).rejects.toThrow(/source content/);
@@ -198,7 +204,7 @@ test("Silver selection and report paths are guarded before apply", async () => {
   expect((await run("reprints", "--gids", "T2")).new_prints).toBe(0);
   expect(
     (await run("reprints", "--gids", "T1", "--regs", "F")).items.map((p) => p.printId),
-  ).toEqual([3]);
+  ).toEqual(["cn:3"]);
   expect(read(file).prints).toHaveLength(1);
 });
 
@@ -224,20 +230,20 @@ function seedPokemon() {
       ('GC-000002','zh-CN','试验龙','',
         '{"abilities":[{"name":"引擎","text":"特性正文"}],"attacks":[{"name":"投掷","costSequence":[1],"baseDamage":50,"damageModifier":"×","text":"招式正文"}],"skills":[]}');
     INSERT INTO silver_prints VALUES
-      ('GC-000002','zh-CN',8,'SET','008','J','P1',NULL,
+      ('GC-000002','zh-CN',8,'cn:8','SET','008','J','P1',NULL,
         '{"abilityItemList":[{"abilityText":"招式 正文"}],"cardFeatureItemList":[{"featureName":"错名","featureDesc":"特性 正文"}]}','${rowHash}');
   `);
 }
 
 test("canonical slots control structure, print slots retain the raw display text under existing slot IDs", async () => {
   seedPokemon();
-  const file = await shard("P1.6", 6, pokemon);
+  const file = await shard("P1.6", "cn:6", pokemon);
   const before = readFileSync(file, "utf8");
   const result = await reprints({ source, silver, regs: "J", apply: true });
   expect(result.skipped).toEqual([]);
   expect(read(file).prints[1]).toMatchObject({
     gameplayId: "P1.6",
-    printId: 8,
+    printId: "cn:8",
     slotText: { F1: "特性 正文", E1: "招式 正文" },
   });
   expect(readFileSync(file, "utf8").split('"revisions":')[1]).toBe(before.split('"revisions":')[1]);
@@ -253,7 +259,7 @@ test("a VSTAR power keeps the raw skill description in its actual ability slot",
     UPDATE silver_prints SET raw_slots_json='{"abilityItemList":[{"abilityText":"招式 正文"}],
       "skills":[{"desc":"印刷版特性"}]}' WHERE source_print_id=8;
   `);
-  const file = await shard("P1.6", 6, { ...pokemon, basic: false, stage: "vstar" });
+  const file = await shard("P1.6", "cn:6", { ...pokemon, basic: false, stage: "vstar" });
   await reprints({ source, silver, regs: "J", apply: true });
   expect(read(file).prints[1].slotText).toEqual({ F1: "印刷版特性", E1: "招式 正文" });
 });
@@ -262,9 +268,9 @@ test("Silver flags a missing cost sequence instead of treating it as a free atta
   seedPokemon();
   fixture(`UPDATE silver_locale_variants SET slots_json=json_set(slots_json,'$.attacks[0].costSequence',NULL)
     WHERE canonical_id='GC-000002'`);
-  await shard("P1.6", 6, pokemon);
+  await shard("P1.6", "cn:6", pokemon);
   const report = await reprints({ source, silver, regs: "J" });
-  expect(report.items).toMatchObject([{ printId: 8, unchecked_costs: ["投掷"] }]);
+  expect(report.items).toMatchObject([{ printId: "cn:8", unchecked_costs: ["投掷"] }]);
 });
 
 test.each([
@@ -280,15 +286,15 @@ test.each([
   { name: "其他" },
 ])("a GC link cannot override mismatched structural facts %j", async (edits) => {
   seedPokemon();
-  const file = await shard("P1.6", 6, { ...pokemon, ...edits });
+  const file = await shard("P1.6", "cn:6", { ...pokemon, ...edits });
   const result = await reprints({ source, silver, regs: "J", apply: true });
-  expect(result.skipped).toMatchObject([{ gameplayId: "P1.6", printId: 8 }]);
+  expect(result.skipped).toMatchObject([{ gameplayId: "P1.6", printId: "cn:8" }]);
   expect(read(file).prints).toHaveLength(1);
 });
 test("Silver requires matching subtype and exactly one revision before any append", async () => {
-  const path = await shard("T1", 1, { ...trainer, subtype: "item" });
+  const path = await shard("T1", "cn:1", { ...trainer, subtype: "item" });
   expect((await reprints({ source, silver })).skipped[0].reason).toBe("trainer_subtype");
-  const data = read(await shard("T1", 1));
+  const data = read(await shard("T1", "cn:1"));
   data.revisions.push({ definition: { ...data.revisions[0].definition, definitionId: "T1.v2" } });
   write(path, await formatted(path, data));
   const result = await reprints({ source, silver, apply: true });
@@ -304,35 +310,35 @@ function newGameplay() {
       ('PROV-123456abcdef','zh-CN','试验鸟','',
         '{"abilities":[],"attacks":[{"name":"撞击","costSequence":[11],"baseDamage":20,"damageModifier":null,"text":""}],"skills":[]}');
     INSERT INTO silver_prints VALUES
-      ('PROV-123456abcdef','zh-CN',11,'SET','011','J','P2',NULL,
+      ('PROV-123456abcdef','zh-CN',11,'cn:11','SET','011','J','P2',NULL,
       '{"abilityItemList":[{"abilityText":"none"}]}','${rowHash}'),
-      ('PROV-123456abcdef','zh-CN',12,'SET','012','J','P2b',NULL,
+      ('PROV-123456abcdef','zh-CN',12,'cn:12','SET','012','J','P2b',NULL,
       '{"abilityItemList":[{"abilityText":"none"}]}','${rowHash}');
   `);
 }
 test("cluster queues unimplemented provisionals by Silver identity and recognizes already implemented aliases", async () => {
   newGameplay();
   fixture("INSERT INTO silver_legacy_opd_aliases VALUES ('T1.7','GC-000001')");
-  await shard("T1.7", 7);
+  await shard("T1.7", "cn:7");
   const out = join(root, "plan.json");
   const report = await run("cluster", "--regs", "G,J", "--out", out, "--split-workers", "2");
   expect(report.total).toBe(1);
   expect(read(out).groups.bucket_vanilla_pokemon).toMatchObject([
-    { name: "试验鸟", printIds: [11, 12], gameplayIds: ["P2", "P2b"], provisional: true },
+    { name: "试验鸟", printIds: ["cn:11", "cn:12"], gameplayIds: ["P2", "P2b"], provisional: true },
   ]);
-  expect(read(join(root, "worker-a.json")).items[0].printId).toBe(11);
+  expect(read(join(root, "worker-a.json")).items[0].printId).toBe("cn:11");
   await expect(run("cluster", "--out", silver)).rejects.toThrow(/SQLite/);
   await expect(run("cluster", "--db", silver, "--out", out)).rejects.toThrow(/--silver or --db/);
 });
 
 test("scaffold accepts a Silver worker list but keeps a provisional gameplay manual and outside content", async () => {
   newGameplay();
-  await shard("T1", 1);
+  await shard("T1", "cn:1");
   const out = join(root, "drafts");
   await run("cluster", "--out", join(root, "plan.json"), "--regs", "J", "--split-workers", "2");
   const args = ["--manifest", join(root, "worker-a.json"), "--out", out, "--write"];
   const result = await run("scaffold", ...args);
-  expect(result.manual).toEqual([11]);
+  expect(result.manual).toEqual(["cn:11"]);
   const draft = read(join(out, "P2.manual.json"));
   expect(draft.TODO_MANUAL).toContain("unreviewed Silver identity");
   expect(draft.draft.revisions[0].definition).toMatchObject({
@@ -342,10 +348,12 @@ test("scaffold accepts a Silver worker list but keeps a provisional gameplay man
   });
   expect(JSON.stringify(draft)).not.toContain("PROV-");
   await expect(
-    run("scaffold", "--ids", "11", "--out", join(source, "cards"), "--write"),
+    run("scaffold", "--ids", "cn:11", "--out", join(source, "cards"), "--write"),
   ).rejects.toThrow(/source content/);
-  await expect(run("scaffold", "--ids", "5")).rejects.toThrow(/Missing print/);
-  await expect(run("scaffold", "--ids", "1", "--db", silver)).rejects.toThrow(/--silver or --db/);
+  await expect(run("scaffold", "--ids", "cn:5")).rejects.toThrow(/Missing print/);
+  await expect(run("scaffold", "--ids", "cn:1", "--db", silver)).rejects.toThrow(
+    /--silver or --db/,
+  );
 });
 
 test("basic energy requires a matching subtype, attribute and no extra slots", async () => {
@@ -356,11 +364,11 @@ test("basic energy requires a matching subtype, attribute and no extra slots", a
   `);
   const energy = { name: "试验能量", category: "energy", basic: true, provides: [6] };
   const preview = () => reprints({ source, silver });
-  await shard("T1", 1, { ...energy, basic: false });
+  await shard("T1", "cn:1", { ...energy, basic: false });
   expect((await preview()).skipped[0].reason).toBe("energy_subtype");
-  await shard("T1", 1, { ...energy, provides: [3] });
+  await shard("T1", "cn:1", { ...energy, provides: [3] });
   expect((await preview()).skipped[0].reason).toBe("attribute");
-  await shard("T1", 1, energy);
+  await shard("T1", "cn:1", energy);
   expect((await preview()).new_prints).toBe(1);
   fixture(
     `UPDATE silver_locale_variants SET slots_json='{"abilities":[{"name":"额外","text":"正文"}],"attacks":[],"skills":[]}'`,
@@ -370,9 +378,9 @@ test("basic energy requires a matching subtype, attribute and no extra slots", a
 
 test("preflight refuses the whole batch if a later shard would reformat revision bytes", async () => {
   seedPokemon();
-  const first = await shard("P1.6", 6, pokemon);
+  const first = await shard("P1.6", "cn:6", pokemon);
   const before = readFileSync(first);
-  const second = await shard("T1", 1);
+  const second = await shard("T1", "cn:1");
   const changed = readFileSync(second, "utf8").replace('"revisions": [', '"revisions":   [');
   write(second, changed);
   await expect(reprints({ source, silver, regs: "G,J", apply: true })).rejects.toThrow(
@@ -385,26 +393,26 @@ test("preflight refuses the whole batch if a later shard would reformat revision
 test("a provisional record with no source family cannot create a bogus shard filename", async () => {
   newGameplay();
   fixture("UPDATE silver_prints SET yoren_code=NULL WHERE source_print_id=11");
-  await shard("T1", 1);
-  await expect(run("scaffold", "--ids", "11")).rejects.toThrow(/Unsafe source identity/);
+  await shard("T1", "cn:1");
+  await expect(run("scaffold", "--ids", "cn:11")).rejects.toThrow(/Unsafe source identity/);
 });
 
 test("an explicit Silver hold affects only the requested print IDs, never the whole identity", async () => {
-  const file = await shard("T1", 1);
-  const report = await run("reprints", "--regs", "G,F", "--exclude-prints", "2", "--apply");
-  expect(report.items.map((p) => p.printId)).toEqual([3]);
-  expect(report.skipped).toMatchObject([{ printId: 2, reason: "excluded_print" }]);
-  expect(read(file).prints.map((p) => p.printId)).toEqual([1, 3]);
-  expect((await run("reprints", "--dry-run")).items.map((p) => p.printId)).toEqual([2]);
-  await expect(run("reprints", "--exclude-prints", "2,abc", "--apply")).rejects.toThrow(
+  const file = await shard("T1", "cn:1");
+  const report = await run("reprints", "--regs", "G,F", "--exclude-prints", "cn:2", "--apply");
+  expect(report.items.map((p) => p.printId)).toEqual(["cn:3"]);
+  expect(report.skipped).toMatchObject([{ printId: "cn:2", reason: "excluded_print" }]);
+  expect(read(file).prints.map((p) => p.printId)).toEqual(["cn:1", "cn:3"]);
+  expect((await run("reprints", "--dry-run")).items.map((p) => p.printId)).toEqual(["cn:2"]);
+  await expect(run("reprints", "--exclude-prints", "cn:2,abc", "--apply")).rejects.toThrow(
     /Invalid --exclude-prints/,
   );
-  expect(read(file).prints.map((p) => p.printId)).toEqual([1, 3]);
+  expect(read(file).prints.map((p) => p.printId)).toEqual(["cn:1", "cn:3"]);
 });
 
 test("permanent Silver identity, not the printed family code, owns cluster and authored draft", async () => {
   seedPokemon();
-  await shard("GC-000001", 1);
+  await shard("GC-000001", "cn:1");
   fixture("UPDATE silver_prints SET yoren_code=NULL WHERE canonical_id='GC-000002'");
   const out = join(root, "canonical-plan.json");
   await run("cluster", "--regs", "J", "--out", out);
@@ -412,7 +420,7 @@ test("permanent Silver identity, not the printed family code, owns cluster and a
   expect(items).toEqual([
     expect.objectContaining({ gameplayId: "GC-000002", gameplayIds: ["GC-000002"] }),
   ]);
-  const { candidates } = await run("scaffold", "--ids", "8", "--out", join(root, "drafts"));
+  const { candidates } = await run("scaffold", "--ids", "cn:8", "--out", join(root, "drafts"));
   const [entry] = candidates;
   const draft = entry.data.draft ?? entry.data;
   expect(entry.path).toMatch(/GC-000002(?:\.manual)?\.json$/u);
@@ -424,14 +432,54 @@ test("permanent Silver identity, not the printed family code, owns cluster and a
 });
 
 test("when both official and legacy owners exist, only the permanent shard receives new prints", async () => {
-  const old = await shard("T1", 1);
-  const canonical = await shard("GC-000001", 3);
+  const old = await shard("T1", "cn:1");
+  const canonical = await shard("GC-000001", "cn:3");
   const before = readFileSync(old);
   const result = await run("reprints", "--apply");
   expect(result.alias_shards_detected).toEqual([
     { gameplayId: "T1", primary: "GC-000001", canonical_id: "GC-000001" },
   ]);
   expect(result.items.map((item) => item.gameplayId)).toEqual(["GC-000001"]);
-  expect(read(canonical).prints.map((p) => p.printId)).toContain(2);
+  expect(read(canonical).prints.map((p) => p.printId)).toContain("cn:2");
   expect(readFileSync(old)).toEqual(before);
+});
+
+test("English-first preview remains en:sv9-045 through shard compilation and art resolution", async () => {
+  fixture(
+    "INSERT INTO silver_locale_variants SELECT canonical_id,'en','Researcher','Draw two cards.',slots_json FROM silver_locale_variants WHERE locale='zh-CN'",
+  );
+  const { canonicalId, prints } = readSilver({ silver, locale: "en" }).resolve("GC-000001");
+  const { buildPackage, readPackage } = await import("../packages/cards/dist/index.js");
+  const { parsePrintArtPath, formatPrintArtUrl } =
+    await import("../packages/cards/dist/print-id.js");
+  const uid = prints[0].id;
+  expect(uid).toBe("en:sv9-045");
+  const path = await shard(canonicalId, uid, {
+    ...trainer,
+    name: "Researcher",
+    requires: "hand_or_deck",
+    effect: [{ kind: "draw_cards", count: 2 }],
+  });
+  const payload = read(path);
+  const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+  const compiled = buildPackage(
+    {
+      ...payload,
+      version: "english-preview",
+      formats: [
+        {
+          id: "standard",
+          name: "Standard",
+          playablePrintIds: [uid],
+          effectiveDefinitions: [{ gameplayId: canonicalId, definitionId: canonicalId + ".v1" }],
+          unresolvedCombinations: [],
+        },
+      ],
+      presets: [],
+    },
+    hash,
+  );
+  expect(readPackage(compiled, hash).profiles.standard.content.prints[uid].printId).toBe(uid);
+  expect(parsePrintArtPath(uid)).toEqual({ locale: "en", slug: "sv9-045" });
+  expect(formatPrintArtUrl("/card-art/webp", uid)).toBe("/card-art/webp/en/sv9-045.webp");
 });

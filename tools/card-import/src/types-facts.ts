@@ -1,5 +1,5 @@
+import type { FrozenSourceRowId } from "./types-source.js";
 import type {
-  CardPrintId,
   EnergyAttributeCode,
   EnergyAttributeName,
   PrintedCardCategory,
@@ -30,7 +30,7 @@ export interface ParsedDamage {
 
 export interface RawSlotRecord {
   readonly slotKey: string;
-  readonly printId: CardPrintId;
+  readonly printId: FrozenSourceRowId;
   readonly kind: RawSlotKind;
   /** 1-based position in its original source array, or 1 for trainer/energy body. */
   readonly originalOrder: number;
@@ -68,7 +68,7 @@ export interface GrantedPowerClue {
   readonly effect: GrantEvidence | null;
   readonly limit: GrantEvidence | null;
   readonly sharedLimit: "gx" | "vstar" | null;
-  readonly printId: CardPrintId;
+  readonly printId: FrozenSourceRowId;
   readonly sourcePath: string;
   readonly powerKind: "vstar_attack" | "vstar_feature" | "gx_attack" | "attack" | "other_grant";
   readonly matchedSnippet: string;

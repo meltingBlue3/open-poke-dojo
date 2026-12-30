@@ -1,8 +1,9 @@
+import { isCardPrintId } from "../print-id.js";
 import { z } from "zod";
 import { identifier } from "./definition.js";
 
 const color = z.string().regex(/^#[a-fA-F0-9]{6}$/u);
-export const printId = z.number().int().positive().safe();
+export const printId = z.string().refine(isCardPrintId);
 export const formatId = z.string().regex(/^(?:standard|expanded|era-[a-z0-9][a-z0-9._-]{0,59})$/u);
 export const formatInfo = z.strictObject({
   id: formatId,
@@ -32,7 +33,7 @@ export const preset = z.strictObject({
   accentHex: color,
   format: formatId,
   cards: z
-    .array(z.strictObject({ printId, count: printId.max(60) }))
+    .array(z.strictObject({ printId, count: z.number().int().positive().max(60) }))
     .min(1)
     .max(60),
 });

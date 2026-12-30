@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000598",
-      "printId": 16259,
+      "printId": "cn:16259",
       "setCode": "CSV7C",
       "collectorNumber": "093/204",
       "slotText": { "E0751": "追加造成对手战斗宝可梦身上放置的伤害指示物数量×10伤害。" }
     },
     {
       "gameplayId": "GC-000598",
-      "printId": 18199,
+      "printId": "cn:18199",
       "setCode": "CSVH4C",
       "collectorNumber": "007/059",
       "slotText": {

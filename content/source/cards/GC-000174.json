@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000174",
-      "printId": 20133,
+      "printId": "cn:20133",
       "setCode": "CSV10C",
       "collectorNumber": "182/222",
       "slotText": { "E1729": "在造成伤害前，将放于对手战斗宝可梦身上的「宝可梦道具」放于弃牌区。" }

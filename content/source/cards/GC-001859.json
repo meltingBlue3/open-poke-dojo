@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001859",
-      "printId": 13123,
+      "printId": "cn:13123",
       "setCode": "CSVE1C2",
       "collectorNumber": "139/177",
       "text": "查看对手的手牌，选择其中的「宝可梦道具」「竞技场」「特殊能量」合计最多2张，放于弃牌区。"

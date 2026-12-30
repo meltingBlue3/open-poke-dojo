@@ -27,7 +27,7 @@ test("both original deck exports reproduce the exact 25 print/count pairs withou
     expect(pkg.profiles[f]!.catalog).toEqual(old.profiles[f]!.catalog);
     expect(pkg.profiles[f]!.content.definitions).toEqual(old.profiles[f]!.content.definitions);
   }
-  const union = new Set<number>();
+  const union = new Set<string>();
   for (const d of decks) {
     const fixture = readFileSync(path("./fixtures/" + d + ".txt"), "utf8"),
       preset = pkg.presets.find((x) => x.id === d)!;
@@ -43,12 +43,12 @@ test("both original deck exports reproduce the exact 25 print/count pairs withou
   }
   expect(union.size).toBe(43);
   expect(Object.keys(profile.catalog)).toHaveLength(51);
-  expect(profile.catalog[4491]).toMatchObject({
+  expect(profile.catalog["cn:4491"]).toMatchObject({
     name: "苍响V",
     gameplayId: "Y546.4491",
     attacksSummary: [{ id: "E0357" }],
   });
-  expect(pkg.profiles["era-tag-team-cde"]!.catalog[7318]).toMatchObject({
+  expect(pkg.profiles["era-tag-team-cde"]!.catalog["cn:7318"]).toMatchObject({
     name: "苍响V",
     gameplayId: "Y546",
     attacksSummary: [{ id: "E4439" }],
@@ -71,7 +71,7 @@ test("all eight late practice arts have direct witnesses, while adding a forbidd
     expect(run(link.print.key, "2023-11-09", "tournament").decision.verdict).not.toBe("legal");
   }
   expect(policy.practiceReprints).toHaveLength(8);
-  const known = data.eligibility.facts.find((f) => f.printId === 3427)!.facts;
+  const known = data.eligibility.facts.find((f) => f.printId === "cn:3427")!.facts;
   const sample = (name: string, attacks?: { observed: string[]; complete: boolean }) => {
     const card = { ...known, name, ...(attacks ? { attacks } : {}) };
     return compileEligibility(policy, [card])(card.key, "2023-11-09", "practice").decision;
@@ -93,7 +93,7 @@ test("all eight late practice arts have direct witnesses, while adding a forbidd
     expect(sample(name).reason).toBe("banned");
   expect(sample("超强捕捉器").verdict).toBe("legal");
   const mutated = structuredClone(data);
-  mutated.eligibility.facts.find((f) => f.printId === 3427)!.facts.name = "反击捕捉器";
+  mutated.eligibility.facts.find((f) => f.printId === "cn:3427")!.facts.name = "反击捕捉器";
   expect(
     deriveMembership(mutated).body.formats.find((f) => f.id === "era-cs2.5c")!.playablePrintIds,
   ).not.toContain(3427);

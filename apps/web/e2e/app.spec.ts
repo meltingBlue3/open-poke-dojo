@@ -330,13 +330,13 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     const confirmImportBtn = page.getByRole("button", { name: "确认导入" });
     await expect(confirmImportBtn).toBeDisabled();
     await page.getByPlaceholder("卡组名称").fill("   ");
-    await page.getByPlaceholder("粘贴 OPD2-... 卡组代码").fill("OPD2-invalid-code");
+    await page.getByPlaceholder("粘贴 OPD3-... 卡组代码").fill("OPD3-invalid-code");
     await expect(confirmImportBtn).toBeEnabled();
     allowExpected400 = true;
     await confirmImportBtn.click();
     await expect(page.getByText(/卡组代码无效/)).toBeVisible();
     allowExpected400 = false;
-    await page.getByPlaceholder("粘贴 OPD2-... 卡组代码").fill(importCode);
+    await page.getByPlaceholder("粘贴 OPD3-... 卡组代码").fill(importCode);
     const createImportedResp = page.waitForResponse(
       (r) =>
         r.request().method() === "POST" && new URL(r.url()).pathname.endsWith("/decks") && r.ok(),
@@ -507,7 +507,7 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     const orderBefore = await energySlots.evaluateAll((els) =>
       els.map((el) => el.getAttribute("data-testid")),
     );
-    await page.getByTestId("deck-dec-2").click();
+    await page.getByTestId("deck-dec-cn:2").click();
     await expect(status).toContainText("59");
     await expect(testHandBtn).toBeDisabled();
     const orderAfter = await energySlots.evaluateAll((els) =>
@@ -515,23 +515,23 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
     );
     expect(orderAfter).toEqual(orderBefore);
 
-    await page.getByTestId("deck-dec-2").click();
+    await page.getByTestId("deck-dec-cn:2").click();
     await expect(status).toContainText("58");
 
-    await page.getByTestId("deck-inc-2").click();
+    await page.getByTestId("deck-inc-cn:2").click();
     await expect(status).toContainText("59");
 
-    await page.getByTestId("deck-inc-2").click();
+    await page.getByTestId("deck-inc-cn:2").click();
     await expect(status).toContainText("60/60");
     await expect(testHandBtn).toBeEnabled();
-    await page.getByTestId("deck-inc-2").click();
+    await page.getByTestId("deck-inc-cn:2").click();
     await expect(status).toContainText("61/60");
     await expect(page.getByTestId("builder-save-btn")).toBeDisabled();
     await expect(testHandBtn).toBeDisabled();
     await page.getByTestId("builder-back-btn").click();
     await expect(page.getByRole("button", { name: "保存并离开" })).toBeDisabled();
     await page.getByRole("button", { name: "取消", exact: true }).click();
-    await page.getByTestId("deck-dec-2").click();
+    await page.getByTestId("deck-dec-cn:2").click();
     await expect(status).toContainText("60/60");
     await expect(page.getByTestId("builder-save-btn")).toBeDisabled();
 
@@ -1133,22 +1133,22 @@ gardevoirTest("8. Gardevoir ex: Embrace and counters", async ({ page, dealURL },
   const gardevoirCode = encodeDeckShare({
     ...scope,
     cards: [
-      { printId: 32004, count: 4 }, // 拉鲁拉丝 (only Basic -> guaranteed start)
-      { printId: 31029, count: 4 }, // 奇鲁莉安
-      { printId: 12713, count: 4 }, // 沙奈朵ex
-      { printId: 30008, count: 4 }, // 神奇糖果
-      { printId: 32007, count: 4 }, // 巢穴球
-      { printId: 881, count: 4 }, // 高级球
-      { printId: 9001, count: 4 }, // 博士的研究
-      { printId: 5, count: 32 }, // 基本超能量
+      { printId: "cn:32004", count: 4 }, // 拉鲁拉丝 (only Basic -> guaranteed start)
+      { printId: "cn:31029", count: 4 }, // 奇鲁莉安
+      { printId: "cn:12713", count: 4 }, // 沙奈朵ex
+      { printId: "cn:30008", count: 4 }, // 神奇糖果
+      { printId: "cn:32007", count: 4 }, // 巢穴球
+      { printId: "cn:881", count: 4 }, // 高级球
+      { printId: "cn:9001", count: 4 }, // 博士的研究
+      { printId: "cn:5", count: 32 }, // 基本超能量
     ],
   });
   const flutterCode = encodeDeckShare({
     ...scope,
     cards: [
-      { printId: 16275, count: 4 }, // 振翼发 (only Basic -> guaranteed start)
-      { printId: 32007, count: 4 }, // 巢穴球
-      { printId: 5, count: 52 }, // 基本超能量
+      { printId: "cn:16275", count: 4 }, // 振翼发 (only Basic -> guaranteed start)
+      { printId: "cn:32007", count: 4 }, // 巢穴球
+      { printId: "cn:5", count: 52 }, // 基本超能量
     ],
   });
 
@@ -1160,7 +1160,7 @@ gardevoirTest("8. Gardevoir ex: Embrace and counters", async ({ page, dealURL },
     await page.getByTestId("import-deck-open-btn").click();
     const importDialog = page.getByTestId("import-deck-modal");
     await importDialog.getByPlaceholder("卡组名称").fill(name);
-    await importDialog.getByPlaceholder("粘贴 OPD2-... 卡组代码").fill(code);
+    await importDialog.getByPlaceholder("粘贴 OPD3-... 卡组代码").fill(code);
     const saveDeckResp = page.waitForResponse(
       (r) =>
         new URL(r.url()).pathname.endsWith("/decks") && r.request().method() === "POST" && r.ok(),
@@ -1908,13 +1908,13 @@ test("format-scoped catalog switches the effective face and prevents saving an i
       (url.searchParams.get("limit") === "1" ? previews : pages).push(format);
       expect(Number(url.searchParams.get("limit"))).toBeLessThanOrEqual(48);
       // Reuse an existing physical print with a distinct public summary in this format.
-      const row = body.rows.find((item: { printId: number }) => item.printId === 209);
+      const row = body.rows.find((item: { printId: string }) => item.printId === "cn:209");
       if (format === "expanded" && row) row.name = "历史赛制伊布";
     } else if (url.pathname.endsWith("/lookup")) {
       lookups.push(format + ":" + url.searchParams.get("ids"));
-      if (format === "expanded" && body.cards[209]) {
-        body.cards[209].name = "历史赛制伊布";
-        body.cards[209].hp = 80;
+      if (format === "expanded" && body.cards["cn:209"]) {
+        body.cards["cn:209"].name = "历史赛制伊布";
+        body.cards["cn:209"].hp = 80;
       }
     } else {
       unbounded.push(url.pathname);
@@ -1927,7 +1927,7 @@ test("format-scoped catalog switches the effective face and prevents saving an i
   await page.getByTestId("nav-decks").click();
   await page.getByTestId("deck-subnav-gallery").click();
   const grid = page.getByTestId("gallery-card-grid");
-  await expect(grid.locator('[data-card-print-id="209"]')).toHaveAttribute("aria-label", "伊布");
+  await expect(grid.locator('[data-card-print-id="cn:209"]')).toHaveAttribute("aria-label", "伊布");
   // Dev StrictMode can abort and reissue an initial request. No other format loads,
   // and the count must stay fixed when the completed page is revisited below.
   expect([...new Set(pages)]).toEqual(["standard"]);
@@ -1939,18 +1939,18 @@ test("format-scoped catalog switches the effective face and prevents saving an i
   await page.getByTestId("filter-format-expanded").click();
   await expect.poll(() => previews).toContain("expanded");
   await page.getByTestId("filter-close-btn").click();
-  await expect(grid.locator('[data-card-print-id="209"]')).toHaveAttribute("aria-label", "伊布");
+  await expect(grid.locator('[data-card-print-id="cn:209"]')).toHaveAttribute("aria-label", "伊布");
   await page.getByTestId("gallery-filter-btn").click();
   await page.getByTestId("filter-format-picker").click();
   await page.getByTestId("filter-format-expanded").click();
   await page.getByTestId("filter-apply-btn").click();
   await expect(page.getByTestId("gallery-format-label")).toContainText("开放");
-  await expect(grid.locator('[data-card-print-id="209"]')).toHaveAttribute(
+  await expect(grid.locator('[data-card-print-id="cn:209"]')).toHaveAttribute(
     "aria-label",
     "历史赛制伊布",
   );
 
-  await grid.locator('[data-card-print-id="209"]').click();
+  await grid.locator('[data-card-print-id="cn:209"]').click();
   await expect(page.getByTestId("effective-card-rules")).toContainText("HP 80");
   await expect(page.getByTestId("effective-card-rules")).not.toContainText("HP 60");
   await page.getByRole("button", { name: "关闭卡图预览" }).click();
@@ -1960,9 +1960,9 @@ test("format-scoped catalog switches the effective face and prevents saving an i
   await page.getByTestId("filter-format-picker").click();
   await page.getByTestId("filter-format-standard").click();
   await page.getByTestId("filter-apply-btn").click();
-  await expect(grid.locator('[data-card-print-id="209"]')).toHaveAttribute("aria-label", "伊布");
+  await expect(grid.locator('[data-card-print-id="cn:209"]')).toHaveAttribute("aria-label", "伊布");
   expect(pages.filter((f) => f === "standard")).toHaveLength(initialStandardPages);
-  expect(lookups).toContain("expanded:209");
+  expect(lookups).toContain("expanded:cn:209");
   expect(unbounded).toEqual([]);
 
   // The lobby must reject a legal saved deck from a different format.
@@ -2015,7 +2015,7 @@ test("Manual builder save, discard and return to the selected lobby deck", async
   const name = page.getByTestId("builder-deck-name-input");
   const save = page.getByTestId("builder-save-btn");
   await name.fill("临时修改");
-  await page.getByTestId("deck-dec-2").click();
+  await page.getByTestId("deck-dec-cn:2").click();
   await page.getByTestId("nav-home").click();
   await page.getByRole("button", { name: "取消", exact: true }).click();
   await expect(name).toHaveValue("临时修改");
@@ -2032,7 +2032,7 @@ test("Manual builder save, discard and return to the selected lobby deck", async
   await expect(edit).toHaveAccessibleName(/大厅手动保存/);
   expect(writes).toHaveLength(1);
   await edit.click();
-  await page.getByTestId("deck-dec-2").click();
+  await page.getByTestId("deck-dec-cn:2").click();
   await page.getByTestId("builder-back-btn").click();
   await page.getByRole("button", { name: "保存并离开" }).click();
   await expect(card).toContainText("59/60");

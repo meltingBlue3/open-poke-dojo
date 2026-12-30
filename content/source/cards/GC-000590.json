@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000590",
-      "printId": 20745,
+      "printId": "cn:20745",
       "setCode": "PROMOSVEVENT04",
       "collectorNumber": "313/SV-P",
       "slotText": { "E1854": "查看对手的手牌。" }

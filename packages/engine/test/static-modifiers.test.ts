@@ -118,11 +118,43 @@ function fixture() {
     content: {
       version: "test",
       prints: Object.fromEntries(
-        defs.map((d, i) => [i + 1, { printId: i + 1, gameplayId: d.gameplayId }]),
+        defs.map((d, i) => [
+          "cn:" + (i + 1),
+          { printId: "cn:" + (i + 1), gameplayId: d.gameplayId },
+        ]),
       ),
       definitions: Object.fromEntries(defs.map((d) => [d.gameplayId, d])),
     },
-    decks: { A: [1, 2, 5, 6, 7, 8, 7, 7, 7, 7, 7, 7], B: [3, 4, 5, 6, 7, 8, 7, 7, 7, 7, 7, 7] },
+    decks: {
+      A: [
+        "cn:1",
+        "cn:2",
+        "cn:5",
+        "cn:6",
+        "cn:7",
+        "cn:8",
+        "cn:7",
+        "cn:7",
+        "cn:7",
+        "cn:7",
+        "cn:7",
+        "cn:7",
+      ],
+      B: [
+        "cn:3",
+        "cn:4",
+        "cn:5",
+        "cn:6",
+        "cn:7",
+        "cn:8",
+        "cn:7",
+        "cn:7",
+        "cn:7",
+        "cn:7",
+        "cn:7",
+        "cn:7",
+      ],
+    },
     random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
   };
   const s = { ...initial(config), behaviors: DEFAULT_RULE_SCRIPTS },
@@ -142,7 +174,7 @@ function fixture() {
     b = s.players.B.active!,
     ab = s.players.A.bench[0]!,
     bb = s.players.B.bench[0]!;
-  const take = (seat: SeatId, print: number) => {
+  const take = (seat: SeatId, print: string) => {
     const p = s.players[seat],
       i = p.deck.findIndex((id) => s.instances[id]!.printId === print);
     if (i < 0) throw Error("fixture card missing");
@@ -150,15 +182,15 @@ function fixture() {
   };
   const setStadium = (fields: Partial<CardDefinition>) => {
     Object.assign(s.config.content.definitions.Stadium!, fields);
-    if (!s.stadium) s.stadium = { card: take("A", 6), owner: "A", enteredAtCommit: 0 };
+    if (!s.stadium) s.stadium = { card: take("A", "cn:6"), owner: "A", enteredAtCommit: 0 };
   };
   const bindTool = (fields: Partial<CardDefinition> = {}) => {
     Object.assign(s.config.content.definitions.Tool!, fields);
-    attachmentOps.bind(tx, take("A", 5), a, "deck");
+    attachmentOps.bind(tx, take("A", "cn:5"), a, "deck");
   };
   const bindEnergy = (fields: Partial<CardDefinition> = {}) => {
     Object.assign(s.config.content.definitions["Special energy"]!, fields);
-    attachmentOps.bind(tx, take("A", 8), a, "deck");
+    attachmentOps.bind(tx, take("A", "cn:8"), a, "deck");
   };
   const A = pokemon(s, a),
     AB = pokemon(s, ab),
@@ -271,7 +303,7 @@ it("evaluates free retreat, Tool retreat reduction, waiver, non-stacking cost di
   );
   s.players.B.prizes = Array.from({ length: 6 }, (_, i) => ({
     slot: i,
-    card: i < 2 ? null : take("B", 7),
+    card: i < 2 ? null : take("B", "cn:7"),
   }));
   expect(queryStaticAttackCost(s, a, move)).toEqual({ waived: false, colorlessReduction: 4 });
   expect(queryEffectiveAttackCost(s, a, move)).toEqual([5]);
@@ -281,11 +313,11 @@ it("evaluates free retreat, Tool retreat reduction, waiver, non-stacking cost di
       staticModifiers: [{ kind: "waive_attack_cost", scope: "self", minLostZone: 2 }],
     }),
   );
-  s.players.A.lostZone.push(take("A", 7));
+  s.players.A.lostZone.push(take("A", "cn:7"));
   expect(queryEffectiveAttackCost(s, a, move)).toEqual([5]);
   B.ruleTags = [];
   expect(queryEffectiveAttackCost(s, a, move)).toEqual([5, 11]);
-  s.players.A.lostZone.push(take("A", 7));
+  s.players.A.lostZone.push(take("A", "cn:7"));
   expect(queryStaticAttackCost(s, a, move).waived).toBe(true);
   expect(queryEffectiveAttackCost(s, a, move)).toEqual([]);
 });
@@ -359,7 +391,7 @@ it("new query-time negative max_hp affects the same HP query and embrace's stric
   A.basic = false;
   A.stage = "stage2";
   A.abilities.push(slot("embrace", { script: "embrace" }));
-  s.players.A.discard.push(take("A", 7));
+  s.players.A.discard.push(take("A", "cn:7"));
   a.damageCounters = 5;
   expect(remainingHP(s, a)).toBe(50);
   expect(
@@ -527,9 +559,9 @@ it("uses the actual reduced declaration for a copied A4 bench hit, filtering and
   const exec = executingAttack(s, declared.id);
   expect(exec).toMatchObject({ declared: { id: "copy" }, body: { id: "snare" } });
   const targets = () => damageTargets(s, exec);
-  attachmentOps.bind(tx, take("A", 7), a, "deck");
+  attachmentOps.bind(tx, take("A", "cn:7"), a, "deck");
   expect(targets().count).toBe(0);
-  attachmentOps.bind(tx, take("A", 7), a, "deck");
+  attachmentOps.bind(tx, take("A", "cn:7"), a, "deck");
   expect(targets()).toEqual({ slots: [1], count: 1, damage: 30 });
   const bench = s.players.B.bench;
   bench.push(
@@ -553,7 +585,7 @@ it("admits a deck-attachment trainer only if one on-board form satisfies both ho
   if (def.category !== "trainer") throw Error("expected trainer");
   def.subtype = "item";
   def.effect = [{ kind: "attach_deck_energy", max: 1, hostTrait: "ex", hostPredicate: trait("V") }];
-  s.players.A.hand.push(take("A", 5));
+  s.players.A.hand.push(take("A", "cn:5"));
   const playable = () => legalActions(s, "A").some((action) => action.kind === "trainer");
   A.ruleTags = ["ex"];
   AB.ruleTags = ["V"];
@@ -580,8 +612,8 @@ it("blocks attack effects and records the affected counter amount separately fro
 
 it("keeps Ability protection scoped to the source seat, and rule counters bypass it", () => {
   const { s, tx, b, a, take } = fixture();
-  attachmentOps.bind(tx, take("B", 8), b, "deck");
-  attachmentOps.bind(tx, take("A", 8), a, "deck");
+  attachmentOps.bind(tx, take("B", "cn:8"), b, "deck");
+  attachmentOps.bind(tx, take("A", "cn:8"), a, "deck");
   flowOps.pushFrame(tx, [], [a.layers[0]!.card], "M");
   expect(combatOps.placeCounters(tx, "B", b, 2)).toBe(0);
   expect(combatOps.placeCounters(tx, "A", a, 1)).toBe(1);
@@ -599,7 +631,7 @@ it("checks the named switch target, Trainer source and condition immunity indepe
   expect(b.conditions.burn).toBeNull();
   expect(combatOps.placeCounters(tx, "B", b, 1)).toBe(1);
   s.staging.push({
-    card: take("A", 5),
+    card: take("A", "cn:5"),
     owner: "A",
     purpose: "in_use_trainer",
     frameId: "test",
@@ -629,9 +661,9 @@ it("leaves a protected opponent in play, without suppressing rule removals", () 
 
 it("attributes borrowed Supporter text to a Trainer, independently of the Ability host", () => {
   const { s, tx, b, a, B, take } = fixture();
-  attachmentOps.bind(tx, take("B", 8), b, "deck");
+  attachmentOps.bind(tx, take("B", "cn:8"), b, "deck");
   flowOps.pushFrame(tx, [], [a.layers[0]!.card], "M");
-  s.progress.borrowed = { card: take("A", 5), from: "own_hand", parent: s.stack[0]!.frameId };
+  s.progress.borrowed = { card: take("A", "cn:5"), from: "own_hand", parent: s.stack[0]!.frameId };
   expect(combatOps.placeCounters(tx, "B", b, 2)).toBe(2);
   B.protections = { preventTrainerEffects: true };
   combatOps.condition(tx, "B", { kind: "burn" });
@@ -659,7 +691,7 @@ it("removes transferred counters before announcing the blocked placement", () =>
 
 it("guards behavior writes and never hands a hook the transaction or raw board operations", () => {
   const { s, tx, b, B, take } = fixture();
-  const energy = take("B", 8);
+  const energy = take("B", "cn:8");
   attachmentOps.bind(tx, energy, b, "deck");
   b.damageCounters = 3;
   B.protections = { preventAttackEffects: true };

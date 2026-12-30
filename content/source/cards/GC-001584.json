@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001584",
-      "printId": 17572,
+      "printId": "cn:17572",
       "setCode": "CSV8C",
       "collectorNumber": "195/207",
       "text": "对手将对手自己的手牌放于弃牌区，直到手牌变为3张为止。|在自己的回合只可以使用1张支援者卡。"
     },
     {
       "gameplayId": "GC-001584",
-      "printId": 17613,
+      "printId": "cn:17613",
       "setCode": "CSV8C",
       "collectorNumber": "236/207",
       "text": "对手将对手自己的手牌放于弃牌区，直到手牌变为3张为止。|在自己的回合只可以使用1张支援者卡。"

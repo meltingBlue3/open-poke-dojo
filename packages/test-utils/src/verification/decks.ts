@@ -5,9 +5,9 @@ function preset(
   id: string,
   name: string,
   format: Format,
-  energy: number,
-  ids: number[],
-  singles: number[] = [],
+  energy: string,
+  ids: string[],
+  singles: string[] = [],
 ): PresetDeck {
   const cards = [
     ...ids.map((printId) => ({ printId, count: 4 })),
@@ -21,32 +21,67 @@ export const PRESET_DECKS = [
     "deck-charizard-ex",
     "喷火龙 ex 烈炎强攻",
     "standard",
-    2,
-    [32001, 32002, 32003, 209, 30008, 881, 32007, 9001, 9002, 31031, 30021],
-    [11005],
+    "cn:2",
+    [
+      "cn:32001",
+      "cn:32002",
+      "cn:32003",
+      "cn:209",
+      "cn:30008",
+      "cn:881",
+      "cn:32007",
+      "cn:9001",
+      "cn:9002",
+      "cn:31031",
+      "cn:30021",
+    ],
+    ["cn:11005"],
   ),
-  preset(
-    "deck-gardevoir-ex",
-    "沙奈朵 ex 精神拥抱",
-    "standard",
-    5,
-    [32004, 31029, 12713, 16275, 881, 9001, 9002, 30021, 32007, 31031],
-  ),
-  preset(
-    "deck-iron-thorns-ex",
-    "铁荆棘 ex 未来压制",
-    "standard",
-    4,
-    [16257, 30009, 9181, 14368, 11000, 11005, 881, 9001, 9002, 31031, 32007],
-  ),
+  preset("deck-gardevoir-ex", "沙奈朵 ex 精神拥抱", "standard", "cn:5", [
+    "cn:32004",
+    "cn:31029",
+    "cn:12713",
+    "cn:16275",
+    "cn:881",
+    "cn:9001",
+    "cn:9002",
+    "cn:30021",
+    "cn:32007",
+    "cn:31031",
+  ]),
+  preset("deck-iron-thorns-ex", "铁荆棘 ex 未来压制", "standard", "cn:4", [
+    "cn:16257",
+    "cn:30009",
+    "cn:9181",
+    "cn:14368",
+    "cn:11000",
+    "cn:11005",
+    "cn:881",
+    "cn:9001",
+    "cn:9002",
+    "cn:31031",
+    "cn:32007",
+  ]),
   {
     ...preset(
       "deck-porygon-reversal",
       "多边兽乙型 · 逆转奇袭",
       "expanded",
-      8,
-      [30006, 30007, 212, 30003, 30004, 12786, 2542, 881, 9001, 9002, 31031],
-      [30016, 30018],
+      "cn:8",
+      [
+        "cn:30006",
+        "cn:30007",
+        "cn:212",
+        "cn:30003",
+        "cn:30004",
+        "cn:12786",
+        "cn:2542",
+        "cn:881",
+        "cn:9001",
+        "cn:9002",
+        "cn:31031",
+      ],
+      ["cn:30016", "cn:30018"],
     ),
     accentHex: "#9299A3",
   },
@@ -57,7 +92,7 @@ export function exportDeckCode(cards: DeckCardEntry[]) {
   return (
     "OPD1-" +
     checked(cards)
-      .map((c) => c.printId + "x" + c.count)
+      .map((c) => c.printId.slice(3) + "x" + c.count)
       .join("-")
   );
 }
@@ -68,7 +103,9 @@ export function parseDeckCode(code: string) {
   return checked(
     parts.map((part) => {
       if (!/^[1-9]\d*x[1-9]\d?$/.test(part)) throw Error("invalid entry");
-      const [printId = 0, count = 0] = part.split("x").map(Number);
+      const [legacyId, quantity] = part.split("x");
+      const printId = "cn:" + legacyId;
+      const count = Number(quantity);
       if (!Object.hasOwn(CARD_CATALOG, printId) || count > 60)
         throw Error("invalid print or count");
       return { printId, count };

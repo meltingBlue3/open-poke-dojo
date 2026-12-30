@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000487",
-      "printId": 11298,
+      "printId": "cn:11298",
       "setCode": "CBB1C",
       "collectorNumber": "15 01/05",
       "slotText": { "E0247": "抛掷硬币直到出现反面，造成正面次数×60伤害。" }
     },
     {
       "gameplayId": "GC-000487",
-      "printId": 11299,
+      "printId": "cn:11299",
       "setCode": "CBB1C",
       "collectorNumber": "15 02/05",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000487",
-      "printId": 11300,
+      "printId": "cn:11300",
       "setCode": "CBB1C",
       "collectorNumber": "15 03/05",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-000487",
-      "printId": 11301,
+      "printId": "cn:11301",
       "setCode": "CBB1C",
       "collectorNumber": "15 04/05",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-000487",
-      "printId": 11302,
+      "printId": "cn:11302",
       "setCode": "CBB1C",
       "collectorNumber": "15 05/05",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-000487",
-      "printId": 12758,
+      "printId": "cn:12758",
       "setCode": "CSV2C",
       "collectorNumber": "100/128",
       "slotText": {

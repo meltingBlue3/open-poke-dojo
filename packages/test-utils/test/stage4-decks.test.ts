@@ -68,13 +68,13 @@ test("gameplay coverage", () => {
 test("format diagnostics aggregate duplicates and reject unknown prints", () => {
   const report = validateDeckForFormat(
     [
-      { printId: 30016, count: 1 },
-      { printId: 30016, count: 1 },
-      { printId: 30018, count: 2 },
-      { printId: 881, count: 3 },
-      { printId: 881, count: 2 },
-      { printId: 999999, count: 1 },
-      { printId: 2, count: 50 },
+      { printId: "cn:30016", count: 1 },
+      { printId: "cn:30016", count: 1 },
+      { printId: "cn:30018", count: 2 },
+      { printId: "cn:881", count: 3 },
+      { printId: "cn:881", count: 2 },
+      { printId: "cn:999999", count: 1 },
+      { printId: "cn:2", count: 50 },
     ],
     content,
     standardRuleset,
@@ -83,17 +83,17 @@ test("format diagnostics aggregate duplicates and reject unknown prints", () => 
   expect(report).toMatchObject({
     legal: false,
     totalCards: 60,
-    missingCards: [999999],
+    missingCards: ["cn:999999"],
     noOrdinaryBasic: true,
-    aceSpecViolations: [30016, 30016],
-    formatViolations: [30016, 30016, 30018],
-    prismStarViolations: [CARD_CATALOG[30018]!.name],
-    copyViolations: [CARD_CATALOG[881]!.name],
+    aceSpecViolations: ["cn:30016", "cn:30016"],
+    formatViolations: ["cn:30016", "cn:30016", "cn:30018"],
+    prismStarViolations: [CARD_CATALOG["cn:30018"]!.name],
+    copyViolations: [CARD_CATALOG["cn:881"]!.name],
   });
   expect(() => parseDeckCode("OPD1-999999x1")).toThrow();
 });
 test("opening flags exclude setup exceptions and draws stop at exhaustion", () => {
-  let session = simulateTestHand(Array<number>(60).fill(31010), stage3Content, 9);
+  let session = simulateTestHand(Array<string>(60).fill("cn:31010"), stage3Content, 9);
   expect(session).toMatchObject({ isMulligan: true, hasOrdinaryBasic: false, basicIndices: [] });
   for (let i = 0; i < 48; i++) session = drawNextTestCard(session);
   expect(session.remainingDeck).toHaveLength(0);

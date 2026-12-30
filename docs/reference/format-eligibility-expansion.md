@@ -221,3 +221,5 @@ Card Print 登记与赛制成员是两层资格；W2-02 登记的三张旧时代
 - [跨赛制同卡差异与确定性重演](../../tools/card-content/test/cross-format-replay.test.ts)：验证同印刷道具 `11943` 在 `standard`（`toolsAreItems: false`）与已挂载 `era-cs6ac-cs6bc`（`toolsAreItems: true`）下的物品锁差异，以及同包内同一 `printId` 通过 `definitionOverrides` 绑定不同修订的确定性重演。
 - [PostgreSQL 换包冷恢复](../../tests/content-packages.pg.ts)：基于正式挂载包在 `era-cs6ac-cs6bc` 开局后切换不相关替换包进程，验证冷恢复视图一致、幂等回执与重放完整。
 - [真实编译与登记](../../tools/card-content/test/derived-membership.test.ts)、[离线批次边界](../../tools/format-policy/test/batch-facts.test.ts)：实体合法但定义未就绪时不入包；区分商品缺失、重复、日期无效、印刷身份不唯一。
+
+M3b 起事实与标准练习成员均以规范 `printId` 对齐。`cn:10..17,cn:223,en:sv9-045` 表示连续简中印刷加独立成员；只有 `cn:` 可压缩区间。历史证据中的物理来源行定位符不重写为新 URL。

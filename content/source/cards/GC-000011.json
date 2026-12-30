@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000011",
-      "printId": 11367,
+      "printId": "cn:11367",
       "setCode": "151C",
       "collectorNumber": "004/151",
       "slotText": { "E0333": "将场上的竞技场放于弃牌区。" }
     },
     {
       "gameplayId": "GC-000011",
-      "printId": 11515,
+      "printId": "cn:11515",
       "setCode": "151C",
       "collectorNumber": "152/151",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000011",
-      "printId": 12509,
+      "printId": "cn:12509",
       "setCode": "CSVE1C1",
       "collectorNumber": "012/177",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-000011",
-      "printId": 14017,
+      "printId": "cn:14017",
       "setCode": "CSVL1C",
       "collectorNumber": "090/049",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-000011",
-      "printId": 16931,
+      "printId": "cn:16931",
       "setCode": "CSVM1aC",
       "collectorNumber": "001/033",
       "slotText": {

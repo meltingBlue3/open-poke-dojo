@@ -164,7 +164,7 @@ test("authored CSVE1C2 faces match the pinned source identities and nine reused 
   );
   const faces = authored.prints.filter((p) => p.setCode === "CSVE1C2");
   for (const face of faces) {
-    const evidence = inventory.find(([id]) => id === face.printId);
+    const evidence = inventory.find(([id]) => "cn:" + id === face.printId);
     expect(evidence, String(face.printId)).toBeDefined();
     const [, name, , number, , category] = evidence!;
     expect(face.collectorNumber).toBe(number);
@@ -179,7 +179,7 @@ test("authored CSVE1C2 faces match the pinned source identities and nine reused 
     ).toBe(true);
   }
   for (const [id, revision] of reusedDefinitions) {
-    const face = faces.find((f) => f.printId === id);
+    const face = faces.find((f) => f.printId === "cn:" + id);
     expect(face, String(id)).toBeDefined();
     expect(authored.reviewedDefinitions).toContain(revision);
     expect(
@@ -296,7 +296,7 @@ test.skipIf(!sourcePath)(
     // Every primary print must now carry a catalog binding independently of the two rosters.
     expect(faces).toHaveLength(51);
     for (const face of faces) {
-      const source = snapshot.recordById.get(face.printId)!;
+      const source = snapshot.recordById.get(Number(face.printId.slice(3)))!;
       expect(source, String(face.printId)).toBeDefined();
       const definition = profile.content.definitions[face.gameplayId]!;
       expect(definition, String(face.printId)).toBeDefined();

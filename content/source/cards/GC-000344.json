@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000344",
-      "printId": 15647,
+      "printId": "cn:15647",
       "setCode": "CSV6C",
       "collectorNumber": "060/128",
       "slotText": { "E2597": "追加造成对手战斗宝可梦身上附着的能量数量×10伤害。" }

@@ -12,8 +12,8 @@ export interface FormatInfo {
   audience?: FormatAudience;
 }
 export interface CardCatalogEntry {
-  printId: number;
-  artPrintId?: number | null;
+  printId: string;
+  artPrintId?: string | null;
   showcaseOrder?: number;
   gameplayId: string;
   name: string;

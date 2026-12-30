@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001201",
-      "printId": 13174,
+      "printId": "cn:13174",
       "setCode": "CSV3C",
       "collectorNumber": "011/130",
       "slotText": { "E2700": "将自己所有宝可梦的HP，各回复「30」。" }

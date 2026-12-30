@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "formats": [
     {
       "id": "standard",
@@ -24,7 +24,7 @@
         "exceptionsSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
       "playableCount": 3,
-      "playablePrints": "1,209,881",
+      "playablePrints": "cn:1,cn:209,cn:881",
       "bindingsCount": 3,
       "bindingsSha256": "d0bd6755dec3cd5f426d1c368beb10f3995212a1ee66e950e806d595066a8a38"
     }
@@ -33,16 +33,16 @@
     {
       "id": "sample-plain",
       "format": "standard",
-      "cards": "209x1 1x59"
+      "cards": "cn:209x1 cn:1x59"
     },
     {
       "id": "sample-ball",
       "format": "standard",
-      "cards": "209x4 881x4 1x52"
+      "cards": "cn:209x4 cn:881x4 cn:1x52"
     }
   ],
   "lockedPrintsCount": 3,
-  "printSha256": "dfe5c63a18db6b0d25b18019e640af2c76b038f1b0bfe98363fe49adbf8cec57",
+  "printSha256": "749092bd24cdfe74ed58eb4fce7efb9a08014ba725d92b399ae4d3baaab4571e",
   "lockedRevisionsCount": 3,
   "revisionSha256": "1923df8510f8c59c98ac8daa0775db2f2d984af5f88232515ffd221103885b87"
 }

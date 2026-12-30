@@ -1,4 +1,4 @@
-import type { CardPrintId } from "@open-poke-dojo/engine";
+import type { FrozenSourceRowId } from "./types-source.js";
 import type { DataAvailability } from "@open-poke-dojo/cards";
 import type { MissingnessKind } from "./types-source.js";
 import type {
@@ -14,7 +14,7 @@ export type FindingSeverity =
 
 export interface Finding {
   readonly findingKey: string;
-  readonly printId: CardPrintId;
+  readonly printId: FrozenSourceRowId;
   readonly slotKey: string | null;
   readonly fieldPath: string;
   readonly code: string;
@@ -27,7 +27,7 @@ export interface ReviewIssue {
   readonly issueKey: string;
   readonly proposition: string;
   readonly code: string;
-  readonly memberPrintIds: readonly CardPrintId[];
+  readonly memberPrintIds: readonly FrozenSourceRowId[];
   readonly memberSlotKeys: readonly string[];
   readonly findingKeys: readonly string[];
   readonly status: "open" | "resolved_by_decision" | "upstream_fixed" | "rejected_misbound";
@@ -57,7 +57,7 @@ export interface CorrectionDecision {
   readonly scope: {
     readonly region: string;
     readonly language: string;
-    readonly printIds: readonly CardPrintId[];
+    readonly printIds: readonly FrozenSourceRowId[];
     readonly slotOrder?: number;
     readonly sourceSystem?: string;
     readonly dataset?: string;
@@ -97,7 +97,7 @@ export type DecisionApplicationOutcome =
 export interface DecisionApplication {
   readonly decisionId: string;
   readonly revision: number;
-  readonly printId: CardPrintId;
+  readonly printId: FrozenSourceRowId;
   readonly slotKey: string | null;
   readonly outcome: DecisionApplicationOutcome;
   readonly fieldPath: string;
@@ -108,7 +108,7 @@ export interface DecisionApplication {
 }
 
 export interface NormalizedPrintArchive {
-  readonly printId: CardPrintId;
+  readonly printId: FrozenSourceRowId;
   readonly rawName: string;
   readonly looseName: string;
   readonly yorenCode: string | null;

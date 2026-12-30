@@ -23,13 +23,13 @@ export interface MatchConfig {
   matchId: string;
   rules: MatchRuleset;
   content: MatchContentBundle;
-  decks: Record<SeatId, number[]>;
+  decks: Record<SeatId, string[]>;
   random: RandomSource;
 }
 export interface CardInstance {
   id: CardInstanceId;
   owner: SeatId;
-  printId: number;
+  printId: string;
 }
 export interface FormLayer {
   cards: CardInstanceId[];
@@ -173,7 +173,7 @@ export interface PlayerPrompt {
   targetBench?: number;
   candidates?: {
     searchRef: string;
-    print: number;
+    print: string;
     bucket?: string;
     bucketLimit?: number;
     owner?: SeatId;

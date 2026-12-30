@@ -113,7 +113,7 @@ export async function startRoom(
     faces: Object.fromEntries(
       Object.keys(material.content.prints).map((id) => [
         id,
-        profile.face ? profile.face(Number(id))! : profile.catalog[Number(id)]!,
+        profile.face ? profile.face(id)! : profile.catalog[id]!,
       ]),
     ),
     timerSeconds: initial,

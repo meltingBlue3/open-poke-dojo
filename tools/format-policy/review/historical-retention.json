@@ -1,5 +1,5 @@
 {
-  "reviewSha256": "6a4dad0d0030d06b7ec49c57ed49e4ac3e0139e9a15f7136b6cad4af9b8cad73",
+  "reviewSha256": "ae877d2f00353955a364490ada56c10f74a9b769ab83c66413d8be6d908f94f0",
   "receipt": {
     "version": 1,
     "use": "practice_product_facts",
@@ -50,17 +50,17 @@
         "locator": "67 retained non-preset historical prints (57 CS1.5C including 6 equivalent pairs, 2 CS1DC basic energies, 8 CSVE1C2). Exact catalog rows; practice product facts only."
       }
     },
-    "registrySha256": "6031d0404bad049ff3418fc81f7d73930ec3a7660c8c9068a821d1db6ffcf79b",
+    "registrySha256": "c5c39b90d29dbb943249b38b5b679cec2b65d474b36cbabd2994eb563e1c1a80",
     "correctionSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "diagnosticsSha256": "7c942d684db2e235ac5d57328809657c2222b78af84d01d486bd77182ba0dcdc",
-    "factsSha256": "922487b300aaf6b9c9005b5e1b2f982fd0843916314bf56ea59a192ee227fa9e",
+    "diagnosticsSha256": "d6b33d37b8b87378385fa6086db60fefba1764094ff2b241c9c9a2cd64b3c324",
+    "factsSha256": "4904961890dd0b6fa2d1b3479ef221ef8c9f48c9ca59b41eb3f406a735ad25c2",
     "equivalentGroups": [
-      [5190, 5283],
-      [5191, 5284],
-      [5192, 5285],
-      [5195, 5288],
-      [5196, 5289],
-      [5229, 5315]
+      ["cn:5190", "cn:5283"],
+      ["cn:5191", "cn:5284"],
+      ["cn:5192", "cn:5285"],
+      ["cn:5195", "cn:5288"],
+      ["cn:5196", "cn:5289"],
+      ["cn:5229", "cn:5315"]
     ],
     "registered": 67,
     "generated": 67,

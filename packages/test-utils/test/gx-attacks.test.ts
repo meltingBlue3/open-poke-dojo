@@ -24,7 +24,7 @@ import {
   act,
 } from "./scenarios.js";
 
-const mon = (c: MatchContentBundle, print: number) => {
+const mon = (c: MatchContentBundle, print: string) => {
   const d = lookup(c, print);
   if (d.category !== "pokemon") throw Error("fixture");
   return d;
@@ -37,12 +37,12 @@ const gx = (id: string, extra: Partial<AttackSlotDefinition> = {}): AttackSlotDe
   powerKind: "gx",
   ...extra,
 });
-const borrowed = (print: number, slot: string) => ({
+const borrowed = (print: string, slot: string) => ({
   kind: "attack",
   attack: "perfection:" + print + ":" + slot,
 });
 const ownMoves = (c: MatchContentBundle, moves: AttackSlotDefinition[]) => {
-  const a = mon(c, 30006);
+  const a = mon(c, "cn:30006");
   a.attacks = moves;
   a.ruleTags = ["GX"];
   a.hp = 300;
@@ -51,35 +51,35 @@ const ownMoves = (c: MatchContentBundle, moves: AttackSlotDefinition[]) => {
 const equip = (c: MatchContentBundle) => {
   const a = ownMoves(c, [gx("native", { cost: [11] })]);
   a.abilities = [{ id: "perfection" as AbilitySlotId, name: "完美", script: "perfection" }];
-  mon(c, 30003).ruleTags = ["GX"];
-  mon(c, 30003).attacks = [{ id: "ordinary", name: "普通", damage: 20, cost: [11] }];
-  mon(c, 31030).ruleTags = ["GX"];
-  mon(c, 31030).attacks = [
+  mon(c, "cn:30003").ruleTags = ["GX"];
+  mon(c, "cn:30003").attacks = [{ id: "ordinary", name: "普通", damage: 20, cost: [11] }];
+  mon(c, "cn:31030").ruleTags = ["GX"];
+  mon(c, "cn:31030").attacks = [
     gx("borrow-power", {
       damage: 30,
       cost: [11],
       extraEnergyEffect: { cost: [11], effect: [{ kind: "draw_cards", count: 1 }] },
     }),
   ];
-  mon(c, 9100).hp = 350;
+  mon(c, "cn:9100").hp = 350;
 };
 it("Perfection pays copied costs, sees the bench and discard, shares the GX marker and survives replay", () => {
   const c = config(
-    [30006, 30003, 31030, 30001, 30016],
-    [9100],
+    ["cn:30006", "cn:30003", "cn:31030", "cn:30001", "cn:30016"],
+    ["cn:9100"],
     [],
     [{ kind: "move_hand", destination: "discard", count: "all" }],
   );
   equip(c.content);
   let s = opening(c, [1]);
-  expect(actions(s)).not.toContainEqual(borrowed(30003, "ordinary"));
-  s = attach(s, 30001);
-  s = use(s, 30016);
+  expect(actions(s)).not.toContainEqual(borrowed("cn:30003", "ordinary"));
+  s = attach(s, "cn:30001");
+  s = use(s, "cn:30016");
   s = cycle(s);
-  expect(actions(s)).toContainEqual(borrowed(30003, "ordinary"));
-  expect(actions(s)).toContainEqual(borrowed(31030, "borrow-power"));
+  expect(actions(s)).toContainEqual(borrowed("cn:30003", "ordinary"));
+  expect(actions(s)).toContainEqual(borrowed("cn:31030", "borrow-power"));
   expect(actions(s)).toContainEqual({ kind: "attack", attack: "native" });
-  s = cold(attack(s, borrowed(31030, "borrow-power").attack));
+  s = cold(attack(s, borrowed("cn:31030", "borrow-power").attack));
   expect(s.players.A.gxUsed).toBe(true);
   expect(s.events.filter((e) => e.type === "power")).toMatchObject([
     { seat: "A", powerKind: "gx", slot: "borrow-power" },
@@ -90,50 +90,50 @@ it("Perfection pays copied costs, sees the bench and discard, shares the GX mark
   expect(active(s, "B").damageCounters).toBe(3);
   s = pass(s);
   expect(actions(s)).not.toContainEqual({ kind: "attack", attack: "native" });
-  expect(actions(s)).not.toContainEqual(borrowed(31030, "borrow-power"));
-  expect(actions(s)).toContainEqual(borrowed(30003, "ordinary"));
+  expect(actions(s)).not.toContainEqual(borrowed("cn:31030", "borrow-power"));
+  expect(actions(s)).toContainEqual(borrowed("cn:30003", "ordinary"));
 });
 
 it("Perfection is suppressed by an active rule-box suppressor and does not borrow modern ex attacks", () => {
-  const c = config([30006, 30003, 31030, 30001], [16257]);
+  const c = config(["cn:30006", "cn:30003", "cn:31030", "cn:30001"], ["cn:16257"]);
   equip(c.content);
-  mon(c.content, 31030).ruleTags = ["ex"];
+  mon(c.content, "cn:31030").ruleTags = ["ex"];
   let s = opening(c, [1, 2]);
-  s = cycle(attach(s, 30001));
-  expect(actions(s)).not.toContainEqual(borrowed(30003, "ordinary"));
-  expect(actions(s)).not.toContainEqual(borrowed(31030, "borrow-power"));
+  s = cycle(attach(s, "cn:30001"));
+  expect(actions(s)).not.toContainEqual(borrowed("cn:30003", "ordinary"));
+  expect(actions(s)).not.toContainEqual(borrowed("cn:31030", "borrow-power"));
   expect(actions(s)).toContainEqual({ kind: "attack", attack: "native" });
 });
 
 it("GX surplus requirements match distinct units of the requested attribute", () => {
-  const c = config([30006, 30001], [9100]);
+  const c = config(["cn:30006", "cn:30001"], ["cn:9100"]);
   ownMoves(c.content, [
     gx("bonus", {
       cost: [11],
       extraEnergyEffect: { cost: [7], effect: [{ kind: "draw_cards", count: 1 }] },
     }),
   ]);
-  let s = cycle(attach(opening(c), 30001));
+  let s = cycle(attach(opening(c), "cn:30001"));
   let hand = s.players.A.hand.length;
   s = cold(attack(s, "bonus"));
   expect(s.players.A.hand.length).toBe(hand);
   expect(s.players.A.gxUsed).toBe(true);
-  const b = config([30006, 30002, 30001], [9100]);
+  const b = config(["cn:30006", "cn:30002", "cn:30001"], ["cn:9100"]);
   ownMoves(b.content, [
     gx("bonus", {
       cost: [11],
       extraEnergyEffect: { cost: [7], effect: [{ kind: "draw_cards", count: 1 }] },
     }),
   ]);
-  s = cycle(attach(opening(b), 30002));
-  s = attach(s, 30001);
+  s = cycle(attach(opening(b), "cn:30002"));
+  s = attach(s, "cn:30001");
   hand = s.players.A.hand.length;
   s = cold(attack(s, "bonus"));
   expect(s.players.A.hand.length).toBe(hand + 1);
 });
 
 it("Black Lance targets only a historical GX or EX on the opposing bench", () => {
-  const c = config([30006], [9100, 209, 31030, 30003]);
+  const c = config(["cn:30006"], ["cn:9100", "cn:209", "cn:31030", "cn:30003"]);
   ownMoves(c.content, [
     {
       id: "lance",
@@ -143,10 +143,10 @@ it("Black Lance targets only a historical GX or EX on the opposing bench", () =>
       targets: { benchDamage: 60, traits: ["GX", "EX"] },
     },
   ]);
-  mon(c.content, 31030).ruleTags = ["GX"];
-  mon(c.content, 30003).ruleTags = ["ex"];
-  mon(c.content, 9100).hp = 350;
-  mon(c.content, 31030).hp = 350;
+  mon(c.content, "cn:31030").ruleTags = ["GX"];
+  mon(c.content, "cn:30003").ruleTags = ["ex"];
+  mon(c.content, "cn:9100").hp = 350;
+  mon(c.content, "cn:31030").hp = 350;
   let s = cold(attack(cycle(opening(c, [], [1, 2, 3])), "lance"));
   expect(currentPrompt(s).options.map((x) => String(x).split("-").at(-1))).toEqual(["2"]);
   s = cold(answer(s, { kind: "select_target", target: String(currentPrompt(s).options[0]) }));
@@ -155,7 +155,10 @@ it("Black Lance targets only a historical GX or EX on the opposing bench", () =>
 
 it("Trainer hand lock blocks all trainer categories but not Pokémon or Energy, and Horror House also locks those", () => {
   const make = (kind: "trainer_hand_lock" | "hand_play_lock") => {
-    const c = config([30006], [9100, 209, 30001, 881, 31004, 31040]);
+    const c = config(
+      ["cn:30006"],
+      ["cn:9100", "cn:209", "cn:30001", "cn:881", "cn:31004", "cn:31040"],
+    );
     ownMoves(c.content, [
       gx("lock", {
         a5Effect: [
@@ -177,9 +180,9 @@ it("Trainer hand lock blocks all trainer categories but not Pokémon or Energy, 
 });
 
 it("delayed knockout happens before checkup at the end of the affected player's next turn; retreat clears it", () => {
-  const c = config([30006], [9100, 209, 30001]);
+  const c = config(["cn:30006"], ["cn:9100", "cn:209", "cn:30001"]);
   ownMoves(c.content, [gx("moon", { a5Effect: [{ kind: "behavior", id: "knockout.at-end" }] })]);
-  const b = mon(c.content, 9100);
+  const b = mon(c.content, "cn:9100");
   b.retreat = 1;
   b.hp = 350;
   let s = cold(attack(cycle(opening(c, [], [1])), "moon"));
@@ -202,7 +205,7 @@ it("delayed knockout happens before checkup at the end of the affected player's 
     { victimSeat: "B", topCard: top(marked.players.B.active!), byAttackDamage: false },
   ];
   expect(s.previousTurn).toEqual({ turn: marked.turn, seat: "B", knockouts: expected });
-  const attached = attach(marked, 30001);
+  const attached = attach(marked, "cn:30001");
   const retreat = actions(attached).find((a) => a.kind === "retreat")!;
   s = cold(pass(act(attached, retreat)));
   expect(s.events.some((e) => e.type === "knockout")).toBe(false);
@@ -210,8 +213,8 @@ it("delayed knockout happens before checkup at the end of the affected player's 
 
 it("Night Watch selects two distinct blind positions, only the actor inspects both faces, then shuffles once", () => {
   const c = config(
-    [30006],
-    [9100, 881, 31004, 31040],
+    ["cn:30006"],
+    ["cn:9100", "cn:881", "cn:31004", "cn:31040"],
     [Array.from({ length: 7 }, (_, i) => i), Array.from({ length: 48 }, (_, i) => i)],
   );
   ownMoves(c.content, [
@@ -231,7 +234,7 @@ it("Night Watch selects two distinct blind positions, only the actor inspects bo
   s = cold(answer(s, { kind: "choose_option", option: 1 }));
   expect(currentPrompt(s)).toMatchObject({
     exact: 2,
-    candidates: [{ print: 881 }, { print: 31004 }],
+    candidates: [{ print: "cn:881" }, { print: "cn:31004" }],
   });
   for (const observer of [
     { role: "player", seat: "B" },
@@ -250,7 +253,7 @@ it("Night Watch selects two distinct blind positions, only the actor inspects bo
 
 it("GX trait prize boost only applies when damage KOs GX/EX, not modern ex or direct knockout", () => {
   for (const tag of ["GX", "EX", "ex"] as const) {
-    const c = config([30006], [9100, 209]);
+    const c = config(["cn:30006"], ["cn:9100", "cn:209"]);
     ownMoves(c.content, [
       {
         id: "hit",
@@ -269,7 +272,7 @@ it("GX trait prize boost only applies when damage KOs GX/EX, not modern ex or di
         },
       },
     ]);
-    const defender = mon(c.content, 9100);
+    const defender = mon(c.content, "cn:9100");
     defender.hp = 60;
     defender.prizes = 2;
     defender.ruleTags = [tag];
@@ -281,7 +284,7 @@ it("GX trait prize boost only applies when damage KOs GX/EX, not modern ex or di
 });
 
 it("Poltergeist looks at the opposing hand privately, computes trainer count, and exposes no card identities in public replays", () => {
-  const c = config([30006], [9100, 881, 31004, 31040]);
+  const c = config(["cn:30006"], ["cn:9100", "cn:881", "cn:31004", "cn:31040"]);
   ownMoves(c.content, [
     {
       id: "look",
@@ -299,7 +302,7 @@ it("Poltergeist looks at the opposing hand privately, computes trainer count, an
       },
     },
   ]);
-  const defender = mon(c.content, 9100);
+  const defender = mon(c.content, "cn:9100");
   defender.hp = 350;
   defender.weakness = null;
   defender.resistance = null;
@@ -309,7 +312,9 @@ it("Poltergeist looks at the opposing hand privately, computes trainer count, an
     buildBattleViewEnvelope(s, observer, "online_matchmaking", () => "unused");
   expect(
     project({ role: "player", seat: "A" }).recentEvents.filter((e) => e.type === "cardsInspected"),
-  ).toMatchObject([{ seat: "A", prints: expect.arrayContaining([881, 31004, 31040]) }]);
+  ).toMatchObject([
+    { seat: "A", prints: expect.arrayContaining(["cn:881", "cn:31004", "cn:31040"]) },
+  ]);
   expect(project({ role: "spectator" }).recentEvents.some((e) => e.type === "cardsInspected")).toBe(
     false,
   );
@@ -319,12 +324,12 @@ it("Poltergeist looks at the opposing hand privately, computes trainer count, an
 });
 
 it("a copied GX from an opponent pays the declaration cost and consumes the same marker", () => {
-  const c = config([30006], [9100]);
+  const c = config(["cn:30006"], ["cn:9100"]);
   ownMoves(c.content, [
     { id: "copy", name: "借用", cost: [], damage: 0, copy: { from: "opponent" as const } },
     gx("native"),
   ]);
-  const defender = mon(c.content, 9100);
+  const defender = mon(c.content, "cn:9100");
   defender.attacks = [gx("rival", { cost: [7, 7, 7], damage: 20 })];
   defender.hp = 350;
   defender.weakness = null;
@@ -339,7 +344,7 @@ it("a copied GX from an opponent pays the declaration cost and consumes the same
 });
 
 it("returning the attacker on a GX returns attached cards to hand, paralyzes defender, and promotes the bench", () => {
-  const c = config([30006, 30003, 30001], [9100]);
+  const c = config(["cn:30006", "cn:30003", "cn:30001"], ["cn:9100"]);
   ownMoves(c.content, [
     gx("return", {
       cost: [11],
@@ -350,30 +355,30 @@ it("returning the attacker on a GX returns attached cards to hand, paralyzes def
       ],
     }),
   ]);
-  const defender = mon(c.content, 9100);
+  const defender = mon(c.content, "cn:9100");
   defender.hp = 350;
   defender.weakness = null;
   defender.resistance = null;
-  let s = cold(attack(cycle(attach(opening(c, [1]), 30001)), "return"));
+  let s = cold(attack(cycle(attach(opening(c, [1]), "cn:30001")), "return"));
   expect(currentPrompt(s).kind).toBe("promote");
   expect(s.players.A.hand.map((id) => s.instances[id]!.printId)).toEqual(
-    expect.arrayContaining([30006, 30001]),
+    expect.arrayContaining(["cn:30006", "cn:30001"]),
   );
-  expect(s.players.A.discard.map((id) => s.instances[id]!.printId)).not.toContain(30001);
+  expect(s.players.A.discard.map((id) => s.instances[id]!.printId)).not.toContain("cn:30001");
   expect(active(s, "B").conditions.exclusive?.kind).toBe("paralysis");
   s = cold(answer(s, { kind: "promote", bench: 0 }));
   expect(s.current).toBe("B");
   expect(s.players.A.gxUsed).toBe(true);
 });
 
-function reviveScenario(printed: number[]) {
+function reviveScenario(printed: string[]) {
   const c = config(
-    [30006, 30003, 31030, 30001, 30016, ...printed.slice(0, 2), 209],
-    [9100],
+    ["cn:30006", "cn:30003", "cn:31030", "cn:30001", "cn:30016", ...printed.slice(0, 2), "cn:209"],
+    ["cn:9100"],
     [],
     [{ kind: "move_hand", destination: "discard", count: "all" }],
   );
-  c.decks.A[13] = printed[2] ?? 209;
+  c.decks.A[13] = printed[2] ?? "cn:209";
   ownMoves(c.content, [
     gx("revive", {
       cost: [11],
@@ -402,10 +407,10 @@ function reviveScenario(printed: number[]) {
       },
     }),
   ]);
-  const a = mon(c.content, 30003);
+  const a = mon(c.content, "cn:30003");
   a.ruleTags = ["GX", "tag_team"];
   a.attribute = 7;
-  const b = mon(c.content, 31030);
+  const b = mon(c.content, "cn:31030");
   b.ruleTags = ["GX"];
   b.attribute = 7;
   b.basic = false;
@@ -414,14 +419,14 @@ function reviveScenario(printed: number[]) {
   return c;
 }
 function chooseRevival(c: ReturnType<typeof config>) {
-  const s = cold(attack(cycle(use(attach(opening(c), 30001), 30016)), "revive"));
+  const s = cold(attack(cycle(use(attach(opening(c), "cn:30001"), "cn:30016")), "revive"));
   expect(currentPrompt(s).exact).toBe(2);
   expect(currentPrompt(s).options).toHaveLength(2);
   return cold(answer(s, { kind: "select_cards", cards: currentPrompt(s).options.map(String) }));
 }
 
 it("revives an evolved dark GX directly and lets 2 energies split as either 1+1 or 2+0", () => {
-  const c = reviveScenario([30002, 1]);
+  const c = reviveScenario(["cn:30002", "cn:1"]);
   const s = chooseRevival(c);
   expect(s.players.A.bench).toHaveLength(2);
   expect(currentPrompt(s)).toMatchObject({
@@ -446,8 +451,8 @@ it("revives an evolved dark GX directly and lets 2 energies split as either 1+1 
 });
 
 it("revival maximizes actual legal assignment with exclusive Energy and private prompts", () => {
-  const c = reviveScenario([30002, 1, 2]);
-  lookup(c.content, 30002).energyProfile!.hostTrait = "tag_team";
+  const c = reviveScenario(["cn:30002", "cn:1", "cn:2"]);
+  lookup(c.content, "cn:30002").energyProfile!.hostTrait = "tag_team";
   // The opening draw puts the third energy in hand before discarding.
   const s = chooseRevival(c);
   const prompt = currentPrompt(s);
@@ -458,7 +463,7 @@ it("revival maximizes actual legal assignment with exclusive Energy and private 
     requiredCardGroup: { min: 1, options: [expect.any(String)] },
   });
   const exclusive = prompt.requiredCardGroup!.options[0]!;
-  expect(prompt.candidates?.find((x) => x.searchRef === exclusive)?.print).toBe(30002);
+  expect(prompt.candidates?.find((x) => x.searchRef === exclusive)?.print).toBe("cn:30002");
   const wrong = prompt.options.map(String).find((x) => x !== exclusive)!;
   expect(
     advanceMatch(s, command(s, "A", { kind: "select_cards", cards: [wrong] }), DEFAULT_RULE_SCRIPTS)
@@ -486,14 +491,14 @@ it("revival maximizes actual legal assignment with exclusive Energy and private 
   );
   expect(next.players.A.bench.map((e) => e.attachments.length)).toEqual([1, 2]);
   expect(next.players.A.bench[0]!.attachments.map((a) => next.instances[a.card]!.printId)).toEqual([
-    30002,
+    "cn:30002",
   ]);
 });
 
 it("Perfection borrows return GX from own bench but returns the actual attacker (plus attachments)", () => {
-  const c = config([30006, 30003, 30001], [9100]);
+  const c = config(["cn:30006", "cn:30003", "cn:30001"], ["cn:9100"]);
   equip(c.content);
-  const source = mon(c.content, 30003);
+  const source = mon(c.content, "cn:30003");
   source.attacks = [
     gx("bounce", {
       cost: [11],
@@ -504,36 +509,38 @@ it("Perfection borrows return GX from own bench but returns the actual attacker 
       ],
     }),
   ];
-  let s = cold(attack(cycle(attach(opening(c, [1]), 30001)), borrowed(30003, "bounce").attack));
-  expect(s.players.A.hand.map((id) => s.instances[id]!.printId)).toEqual(
-    expect.arrayContaining([30006, 30001]),
+  let s = cold(
+    attack(cycle(attach(opening(c, [1]), "cn:30001")), borrowed("cn:30003", "bounce").attack),
   );
-  expect(s.players.A.hand.map((id) => s.instances[id]!.printId)).not.toContain(30003);
+  expect(s.players.A.hand.map((id) => s.instances[id]!.printId)).toEqual(
+    expect.arrayContaining(["cn:30006", "cn:30001"]),
+  );
+  expect(s.players.A.hand.map((id) => s.instances[id]!.printId)).not.toContain("cn:30003");
   expect(s.players.A.gxUsed).toBe(true);
   expect(currentPrompt(s).kind).toBe("promote");
   s = cold(answer(s, { kind: "promote", bench: 0 }));
-  expect(s.instances[top(active(s))]!.printId).toBe(30003);
+  expect(s.instances[top(active(s))]!.printId).toBe("cn:30003");
 });
 
 it("ordinary V and VMAX can attack normally but are not Perfection sources", () => {
-  const c = config([30006, 30003, 31030, 30001], [9100]);
+  const c = config(["cn:30006", "cn:30003", "cn:31030", "cn:30001"], ["cn:9100"]);
   equip(c.content);
-  const v = mon(c.content, 30003);
+  const v = mon(c.content, "cn:30003");
   v.ruleTags = ["V"];
   v.attacks = [{ id: "v-hit", name: "V", cost: [], damage: 20 }];
-  const vmax = mon(c.content, 31030);
+  const vmax = mon(c.content, "cn:31030");
   vmax.ruleTags = ["VMAX", "V"];
   vmax.basic = false;
   vmax.stage = "vmax";
   vmax.evolvesFrom = v.name;
   vmax.attacks = [{ id: "vmax-hit", name: "VMAX", cost: [], damage: 20 }];
-  let s = cycle(attach(opening(c, [1]), 30001));
-  expect(actions(s)).not.toContainEqual(borrowed(30003, "v-hit"));
+  let s = cycle(attach(opening(c, [1]), "cn:30001"));
+  expect(actions(s)).not.toContainEqual(borrowed("cn:30003", "v-hit"));
   s = act(
     s,
     actions(s).find((a) => a.kind === "evolve" && a.target === 1)!,
   );
-  expect(actions(s)).not.toContainEqual(borrowed(31030, "vmax-hit"));
+  expect(actions(s)).not.toContainEqual(borrowed("cn:31030", "vmax-hit"));
   s = act(
     s,
     actions(s).find((a) => a.kind === "retreat")!,

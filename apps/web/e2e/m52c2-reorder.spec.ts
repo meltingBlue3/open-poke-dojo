@@ -6,10 +6,10 @@ const deck = {
   name: "Deck reorder integration",
   format: "era-cs1.5c",
   cards: [
-    { printId: 5186, count: 4 },
-    { printId: 5187, count: 4 },
-    { printId: 5188, count: 4 },
-    { printId: 14, count: 48 },
+    { printId: "cn:5186", count: 4 },
+    { printId: "cn:5187", count: 4 },
+    { printId: "cn:5188", count: 4 },
+    { printId: "cn:14", count: 48 },
   ],
 };
 // Both players have a basic; A starts with the first and second evolutions.
@@ -33,7 +33,7 @@ test("private deck reorder displays cards, permits zoom and submits a new deck o
     await expect(battle).toHaveAttribute("data-battle-current", "B");
     await pass();
   };
-  const evolve = async (print: number) => {
+  const evolve = async (print: string) => {
     await hand
       .locator('.opd-playable-glow[data-card-print-id="' + print + '"]')
       .first()
@@ -42,11 +42,11 @@ test("private deck reorder displays cards, permits zoom and submits a new deck o
     await expect(field.locator('[data-card-print-id="' + print + '"]')).toBeVisible();
   };
   await round();
-  await evolve(5187);
+  await evolve("cn:5187");
   await round();
-  await evolve(5188);
+  await evolve("cn:5188");
   const before = await battle.boundingBox();
-  await field.locator('[data-card-print-id="5188"]').click();
+  await field.locator('[data-card-print-id="cn:5188"]').click();
   await submit(page, page.getByTestId("ability-btn-F0453"));
   const modal = page.getByTestId("generic-prompt-modal");
   await expect(modal).toContainText("重排牌库顶");

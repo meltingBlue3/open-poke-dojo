@@ -2,35 +2,35 @@
   "prints": [
     {
       "gameplayId": "GC-001535",
-      "printId": 16363,
+      "printId": "cn:16363",
       "setCode": "CSV7C",
       "collectorNumber": "197/204",
       "text": "查看对手的手牌，选择其中最多2张物品，放于弃牌区。|在自己的回合只可以使用1张支援者卡。"
     },
     {
       "gameplayId": "GC-001535",
-      "printId": 16400,
+      "printId": "cn:16400",
       "setCode": "CSV7C",
       "collectorNumber": "234/204",
       "text": "查看对手的手牌，选择其中最多2张物品，放于弃牌区。|在自己的回合只可以使用1张支援者卡。"
     },
     {
       "gameplayId": "GC-001535",
-      "printId": 16414,
+      "printId": "cn:16414",
       "setCode": "CSV7C",
       "collectorNumber": "248/204",
       "text": "查看对手的手牌，选择其中最多2张物品，放于弃牌区。|在自己的回合只可以使用1张支援者卡。"
     },
     {
       "gameplayId": "GC-001535",
-      "printId": 16993,
+      "printId": "cn:16993",
       "setCode": "PROMOSVEVENT01",
       "collectorNumber": "155/SV-P",
       "text": "查看对手的手牌，选择其中最多2张物品，放于弃牌区。|在自己的回合只可以使用1张支援者卡。"
     },
     {
       "gameplayId": "GC-001535",
-      "printId": 19555,
+      "printId": "cn:19555",
       "setCode": "CSV9.5C",
       "collectorNumber": "218/208",
       "text": "查看对手的手牌，选择其中最多2张物品，放于弃牌区。|在自己的回合只可以使用1张支援者卡。"

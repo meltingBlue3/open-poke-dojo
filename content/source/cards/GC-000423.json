@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000423",
-      "printId": 16275,
+      "printId": "cn:16275",
       "setCode": "CSV7C",
       "collectorNumber": "109/204",
       "slotText": {
@@ -12,7 +12,7 @@
     },
     {
       "gameplayId": "GC-000423",
-      "printId": 17260,
+      "printId": "cn:17260",
       "setCode": "CBB4C",
       "collectorNumber": "28 01/07",
       "slotText": {
@@ -22,7 +22,7 @@
     },
     {
       "gameplayId": "GC-000423",
-      "printId": 17261,
+      "printId": "cn:17261",
       "setCode": "CBB4C",
       "collectorNumber": "28 02/07",
       "slotText": {
@@ -32,7 +32,7 @@
     },
     {
       "gameplayId": "GC-000423",
-      "printId": 17262,
+      "printId": "cn:17262",
       "setCode": "CBB4C",
       "collectorNumber": "28 03/07",
       "slotText": {
@@ -42,7 +42,7 @@
     },
     {
       "gameplayId": "GC-000423",
-      "printId": 17263,
+      "printId": "cn:17263",
       "setCode": "CBB4C",
       "collectorNumber": "28 04/07",
       "slotText": {
@@ -52,7 +52,7 @@
     },
     {
       "gameplayId": "GC-000423",
-      "printId": 17264,
+      "printId": "cn:17264",
       "setCode": "CBB4C",
       "collectorNumber": "28 05/07",
       "slotText": {
@@ -62,7 +62,7 @@
     },
     {
       "gameplayId": "GC-000423",
-      "printId": 17265,
+      "printId": "cn:17265",
       "setCode": "CBB4C",
       "collectorNumber": "28 06/07",
       "slotText": {
@@ -72,7 +72,7 @@
     },
     {
       "gameplayId": "GC-000423",
-      "printId": 17266,
+      "printId": "cn:17266",
       "setCode": "CBB4C",
       "collectorNumber": "28 07/07",
       "slotText": {
@@ -82,7 +82,7 @@
     },
     {
       "gameplayId": "GC-000423",
-      "printId": 19416,
+      "printId": "cn:19416",
       "setCode": "CSV9.5C",
       "collectorNumber": "079/208",
       "slotText": {
@@ -92,7 +92,7 @@
     },
     {
       "gameplayId": "GC-000423",
-      "printId": 16909,
+      "printId": "cn:16909",
       "setCode": "CSVM1bC",
       "collectorNumber": "012/033",
       "slotText": {

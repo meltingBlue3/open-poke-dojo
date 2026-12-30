@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001316",
-      "printId": 16233,
+      "printId": "cn:16233",
       "setCode": "CSV7C",
       "collectorNumber": "067/204",
       "slotText": { "E0009": "令对手的战斗宝可梦陷入【睡眠】状态。" }
     },
     {
       "gameplayId": "GC-001316",
-      "printId": 17246,
+      "printId": "cn:17246",
       "setCode": "CBB4C",
       "collectorNumber": "26 01/07",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-001316",
-      "printId": 17247,
+      "printId": "cn:17247",
       "setCode": "CBB4C",
       "collectorNumber": "26 02/07",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-001316",
-      "printId": 17248,
+      "printId": "cn:17248",
       "setCode": "CBB4C",
       "collectorNumber": "26 03/07",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-001316",
-      "printId": 17249,
+      "printId": "cn:17249",
       "setCode": "CBB4C",
       "collectorNumber": "26 04/07",
       "slotText": {
@@ -45,7 +45,7 @@
     },
     {
       "gameplayId": "GC-001316",
-      "printId": 17250,
+      "printId": "cn:17250",
       "setCode": "CBB4C",
       "collectorNumber": "26 05/07",
       "slotText": {
@@ -54,7 +54,7 @@
     },
     {
       "gameplayId": "GC-001316",
-      "printId": 17251,
+      "printId": "cn:17251",
       "setCode": "CBB4C",
       "collectorNumber": "26 06/07",
       "slotText": {
@@ -63,7 +63,7 @@
     },
     {
       "gameplayId": "GC-001316",
-      "printId": 17252,
+      "printId": "cn:17252",
       "setCode": "CBB4C",
       "collectorNumber": "26 07/07",
       "slotText": {

@@ -36,7 +36,11 @@ export const formalIds = [
   "GC-001826",
   "GC-001829",
 ];
-export function formal(a: number[], b: number[] = [31030], prep: EffectNode[] = []): MatchConfig {
+export function formal(
+  a: string[],
+  b: string[] = ["cn:31030"],
+  prep: EffectNode[] = [],
+): MatchConfig {
   const c = config(a, b, [], prep);
   c.rules.granular = false;
   for (const id of formalIds) {
@@ -46,7 +50,7 @@ export function formal(a: number[], b: number[] = [31030], prep: EffectNode[] = 
         "utf8",
       ),
     ) as {
-      prints: { printId: number }[];
+      prints: { printId: string }[];
       revisions: { definition: CardDefinition }[];
     };
     const d = definition.parse(raw.revisions[0]!.definition);
@@ -68,7 +72,7 @@ export function seeded(c: MatchConfig) {
   for (const seat of ["A", "B"] as const) {
     rng = shuffle(random, seat, c.decks[seat].length, rng.next);
     const desired = c.decks[seat];
-    const inverse: number[] = [];
+    const inverse: string[] = [];
     (rng.record.result as number[]).forEach((source, i) => {
       inverse[source] = desired[i]!;
     });
@@ -88,12 +92,12 @@ export const choose = (s: MatchState, option: number) =>
   checked(answer(s, { kind: "choose_option", option }));
 export const printIds = (s: MatchState, cards: string[]) =>
   cards.map((id) => s.instances[id]!.printId);
-export function candidate(s: MatchState, print: number) {
+export function candidate(s: MatchState, print: string) {
   return currentPrompt(s).candidates!.find(
     (c) => c.print === print && currentPrompt(s).options.includes(c.searchRef),
   )!.searchRef;
 }
-export function legalTrainer(s: MatchState, print: number) {
+export function legalTrainer(s: MatchState, print: string) {
   return actions(s).some((x) => JSON.stringify(x) === JSON.stringify(trainerAction(s, print)));
 }
 export function rejected(s: MatchState, action: Action) {
@@ -125,8 +129,8 @@ export function onlyActorInspected(s: MatchState) {
 }
 export function player(
   c: MatchConfig,
-  firstEvolution: number,
-  energies: number[],
+  firstEvolution: string,
+  energies: string[],
   ownBench: number[] = [],
   foeBench: number[] = [],
 ) {
@@ -139,10 +143,10 @@ export function player(
   return checked(s);
 }
 export function clearDeck(s: MatchState) {
-  return checked(use(s, 30016));
+  return checked(use(s, "cn:30016"));
 }
 export function neutralDefender(c: MatchConfig) {
-  const b = lookup(c.content, 31030);
+  const b = lookup(c.content, "cn:31030");
   if (b.category !== "pokemon") throw Error("bad defender");
   b.hp = 500;
   b.weakness = null;

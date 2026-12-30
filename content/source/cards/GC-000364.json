@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000364",
-      "printId": 13060,
+      "printId": "cn:13060",
       "setCode": "MISSION01",
       "collectorNumber": "007/SV-P",
       "slotText": { "E4708": "抛掷3次硬币，造成正面次数×10伤害。" }

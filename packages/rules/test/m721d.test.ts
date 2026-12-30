@@ -6,7 +6,7 @@ import { evolve, opening } from "./m710-fixture.js";
 test.skipIf(!frozenSource)("GC-001671 has five distinct I prints", () =>
   assertFrozenSourceEvidence([
     {
-      unique: [20096, 20196, 20223, 20236, 22360],
+      unique: ["cn:20096", "cn:20196", "cn:20223", "cn:20236", "cn:22360"],
       sha: "f15354bf8ed6ffa90a01fcde6c52ad25d96b7a81de67b3b8c977db2bc297da41",
     },
   ]),

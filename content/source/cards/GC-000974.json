@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000974",
-      "printId": 22828,
+      "printId": "cn:22828",
       "setCode": "CSV10.6C",
       "collectorNumber": "039/086",
       "slotText": { "E0988": "查看对手牌库上方5张卡牌后，以任意顺序重新排列，放回牌库上方。" }
     },
     {
       "gameplayId": "GC-000974",
-      "printId": 22911,
+      "printId": "cn:22911",
       "setCode": "CSV10.6C",
       "collectorNumber": "122/086",
       "slotText": {

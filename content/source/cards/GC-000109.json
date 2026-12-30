@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000109",
-      "printId": 18168,
+      "printId": "cn:18168",
       "setCode": "CSVH4aC",
       "collectorNumber": "005/023",
       "slotText": { "E0018": "选择自己弃牌区中的1张支援者，在给对手看过之后，加入手牌。" }
     },
     {
       "gameplayId": "GC-000109",
-      "printId": 19256,
+      "printId": "cn:19256",
       "setCode": "PROMOSVEVENT03",
       "collectorNumber": "279/SV-P",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000109",
-      "printId": 21078,
+      "printId": "cn:21078",
       "setCode": "CSVH5aC",
       "collectorNumber": "004/023",
       "slotText": {

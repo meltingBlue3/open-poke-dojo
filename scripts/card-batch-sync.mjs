@@ -1,3 +1,4 @@
+import { parsePrintRanges, compactPrintIds } from "../packages/cards/dist/print-id.js";
 import { execFile } from "node:child_process";
 import { isDeepStrictEqual as same, promisify } from "node:util";
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -25,39 +26,8 @@ export function appendReviewed(old, cards) {
     }
   return [...old, ...[...missing].sort()];
 }
-export function expand(value) {
-  const ids = new Set();
-  for (const token of String(value)
-    .split(/[,\s]+/u)
-    .filter(Boolean)) {
-    const m = /^([1-9]\d*)(?:\.\.([1-9]\d*))?$/u.exec(token);
-    if (!m) throw Error("Invalid print range: " + token);
-    const a = Number(m[1]),
-      b = Number(m[2] ?? m[1]);
-    if (!Number.isSafeInteger(b) || b < a || b - a > 100000)
-      throw Error("Unsafe print range: " + token);
-    for (let i = a; i <= b; i++) ids.add(i);
-  }
-  return ids;
-}
-function compact(ids) {
-  const parts = [];
-  let first, last;
-  const flush = () => parts.push(first === last ? String(first) : first + ".." + last);
-  for (const n of [...ids].sort((a, b) => a - b)) {
-    if (first === undefined) {
-      first = last = n;
-      continue;
-    }
-    if (n !== last + 1) {
-      flush();
-      first = n;
-    }
-    last = n;
-  }
-  if (first !== undefined) flush();
-  return parts.join(",");
-}
+export const expand = (text) => new Set(text ? parsePrintRanges([text], 100001) : []);
+const compact = (ids) => compactPrintIds([...ids]);
 function idsOrFile(value) {
   if (!existsSync(value)) return expand(value);
   const text = readFileSync(value, "utf8").trim();

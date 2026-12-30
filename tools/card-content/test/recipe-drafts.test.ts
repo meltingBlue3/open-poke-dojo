@@ -30,9 +30,9 @@ let base: string,
   pin: { batchId: string; manifestSha256: string },
   source: ConfirmedSource;
 const identity = [
-  { printId: 1, gameplayId: "test.grass", definitionId: "test.grass.1", attacks: [] },
+  { printId: "cn:1", gameplayId: "test.grass", definitionId: "test.grass.1", attacks: [] },
   {
-    printId: 209,
+    printId: "cn:209",
     gameplayId: "test.mon",
     definitionId: "test.mon.1",
     attacks: [{ sourceSlot: "209:D:1", id: "test.bite" }],
@@ -51,7 +51,7 @@ function args(dir: string) {
     "--manifest-sha256",
     pin.manifestSha256,
     "--ids",
-    "209,1",
+    "cn:209,cn:1",
     "--map",
     join(base, "mapping.json"),
     "--draft-dir",
@@ -121,8 +121,8 @@ test("CLI materializes two exact v2 shards and reproducible case/evidence manife
   for (const file of readdirSync(a))
     expect(readFileSync(join(a, file))).toEqual(readFileSync(join(b, file)));
   const read = (f: string) => JSON.parse(readFileSync(join(a, f), "utf8"));
-  const e = read("print-1.draft.json"),
-    mon = read("print-209.draft.json"),
+  const e = read("print-cn-1.draft.json"),
+    mon = read("print-cn-209.draft.json"),
     report = read("review.json");
   const v2 = packageBodySchema.pick({ prints: true, revisions: true });
   expect(v2.parse(e)).toEqual(e);
@@ -195,11 +195,11 @@ test("CLI materializes two exact v2 shards and reproducible case/evidence manife
   expect(passed.status, passed.stdout + passed.stderr).toBe(0);
   // Keep the expected cases fixed and change just the draft: the scaffold must detect the regression.
   mon.revisions[0].definition.attacks[0].damage = 30;
-  writeFileSync(join(a, "print-209.draft.json"), bytes(mon));
+  writeFileSync(join(a, "print-cn-209.draft.json"), bytes(mon));
   expect(runCases().status).toBe(1);
   mon.revisions[0].definition.attacks[0].damage = 20;
   mon.revisions[0].definition.attacks[0].cost = [1]; // fixture's successful payment uses one Grass even for Colorless
-  writeFileSync(join(a, "print-209.draft.json"), bytes(mon));
+  writeFileSync(join(a, "print-cn-209.draft.json"), bytes(mon));
   expect(runCases().status).toBe(1);
   const saved = readFileSync(join(a, "review.json"));
   expect(cli(args(a)).status).toBe(1);
@@ -209,7 +209,9 @@ test("CLI materializes two exact v2 shards and reproducible case/evidence manife
 test("only the same vetted scalar and proven resolution can suppress the old finding", () => {
   const withChange = (
     edit: (p: ReturnType<ConfirmedSource["readPrint"]>) => ReturnType<ConfirmedSource["readPrint"]>,
-  ) => recipeReport({ ...source, readPrint: (id) => edit(source.readPrint(id)) }, [209]).prints[0]!;
+  ) =>
+    recipeReport({ ...source, readPrint: (id) => edit(source.readPrint(id)) }, ["cn:209"])
+      .prints[0]!;
   for (const row of [
     withChange((p) => ({ ...p, archive: { ...p.archive, resolvedFindingKeys: [] } })),
     withChange((p) => ({
@@ -233,18 +235,17 @@ test("only the same vetted scalar and proven resolution can suppress the old fin
         })),
       },
     })),
-    recipeReport(
-      { ...source, decisions: [{ ...decision, actionType: "keep_raw_and_restrict" }] },
-      [209],
-    ).prints[0]!,
-    recipeReport({ ...source, decisions: [] }, [209]).prints[0]!,
+    recipeReport({ ...source, decisions: [{ ...decision, actionType: "keep_raw_and_restrict" }] }, [
+      "cn:209",
+    ]).prints[0]!,
+    recipeReport({ ...source, decisions: [] }, ["cn:209"]).prints[0]!,
   ])
     expect(row.status).toBe("needs_review");
   const fixed = join(base, "fixed");
   mkdirSync(fixed);
   const f = confirm(fixed, (row) => row, [decision]);
   expect(
-    recipeReport(readConfirmedSource(fixed, f.batchId, f.manifestSha256), [209]).prints[0],
+    recipeReport(readConfirmedSource(fixed, f.batchId, f.manifestSha256), ["cn:209"]).prints[0],
   ).toMatchObject({
     status: "candidate",
     evidence: { corrections: [{ outcome: "not_needed_upstream_fixed" }] },
@@ -268,7 +269,7 @@ test("unknown benefit, even inside a textless slot, and changed attack cost neve
     expect(() =>
       planDrafts(
         s,
-        [209, 1],
+        ["cn:209", "cn:1"],
         bytes({ cards: identity, confirmedBatchId: f.batchId, manifestSha256: f.manifestSha256 }),
       ),
     ).toThrow(/needs review/);
@@ -292,14 +293,14 @@ test("explicit pin, unique gameplay/revision/attack IDs and exact selection and 
     map([energy, { ...mon, attacks: [...mon.attacks, ...mon.attacks] }]),
     map([energy, { ...mon, definitionId: "../escape" }]),
   ])
-    expect(() => planDrafts(source, [1, 209], bytes(v))).toThrow();
-  expect(() => planDrafts(source, [1, 209], Buffer.from('{"cards":[],"cards":[]}'))).toThrow(
-    /duplicate key/,
-  );
+    expect(() => planDrafts(source, ["cn:1", "cn:209"], bytes(v))).toThrow();
+  expect(() =>
+    planDrafts(source, ["cn:1", "cn:209"], Buffer.from('{"cards":[],"cards":[]}')),
+  ).toThrow(/duplicate key/);
 });
 
 test("reject checkout and source store (also behind symlinks), existing or partial output", () => {
-  const plan = planDrafts(source, [1, 209], bytes(map()));
+  const plan = planDrafts(source, ["cn:1", "cn:209"], bytes(map()));
   const link = join(base, "checkout-link");
   symlinkSync(join(root, "content/source/cards"), link, "dir");
   for (const p of [
@@ -312,7 +313,7 @@ test("reject checkout and source store (also behind symlinks), existing or parti
   }
   const output = join(base, "rejected");
   const opts = args(output);
-  opts[opts.indexOf("209,1")] = "881,209";
+  opts[opts.indexOf("cn:209,cn:1")] = "cn:881,cn:209";
   const r = cli(opts);
   expect(r.status).toBe(1);
   expect(r.stdout).toBe("");
@@ -320,8 +321,8 @@ test("reject checkout and source store (also behind symlinks), existing or parti
 }, 30000);
 
 test("mixed typed/colorless costs generate a truly unpayable wrong-color counterexample", () => {
-  const card = planDrafts(source, [209], bytes(map([identity[1]!]))).records[0]!.card.revisions[0]!
-    .definition;
+  const card = planDrafts(source, ["cn:209"], bytes(map([identity[1]!]))).records[0]!.card
+    .revisions[0]!.definition;
   if (card.category !== "pokemon") throw Error("not a Pokémon");
   const attack = { ...card.attacks[0]!, cost: [1, 11] as const };
   const cases = scaffold({ ...card, attacks: [{ ...attack, cost: [...attack.cost] }] });

@@ -32,12 +32,12 @@ import {
   profile,
 } from "./m41-fixture.js";
 
-const pidgey = 14338;
-const pidgeotto = 14339;
-const pidgeot = 14340;
+const pidgey = "cn:14338";
+const pidgeotto = "cn:14339";
+const pidgeot = "cn:14340";
 const search = "F0162";
 const gale = "E0491";
-const rival = { opening: [6853, dreepy], bench: [1] };
+const rival = { opening: ["cn:6853", dreepy], bench: [1] };
 
 function printLayers(s: ReturnType<typeof start>, entity = active(s)) {
   return prints(
@@ -92,7 +92,7 @@ function twoBirds(filler = psychic) {
       opening: [pidgey, pidgey, pidgeotto, pidgeot, pidgeot, candy],
       bench: [1],
       filler,
-      draws: [psychic, psychic, psychic, 12656],
+      draws: [psychic, psychic, psychic, "cn:12656"],
     },
     rival,
     { tape: [permutation(43).reverse(), permutation(41).reverse()] },
@@ -132,7 +132,7 @@ test("M4.2 Quick Search shares a once-per-turn quota across two Pidgeot ex, shuf
 
 test("M4.2 Quick Search candidate and chosen-card identity do not leak to opponent, spectator or public replay", () => {
   const a = invoke(twoBirds(psychic), search);
-  const b = invoke(twoBirds(12656), search);
+  const b = invoke(twoBirds("cn:12656"), search);
   expect(prompt(a).candidates).not.toEqual(prompt(b).candidates);
   for (const observer of outside) {
     const projection = readMatch(a, observer, DEFAULT_RULE_SCRIPTS);
@@ -147,9 +147,9 @@ test("M4.2 Quick Search candidate and chosen-card identity do not leak to oppone
       expect(JSON.stringify(projection)).not.toContain(String(ref));
   }
   const pickedA = select(a, psychic);
-  const pickedB = select(b, 12656);
-  const alternatePick = select(a, 12656);
-  expect(prints(alternatePick, alternatePick.players.A.hand)).toContain(12656);
+  const pickedB = select(b, "cn:12656");
+  const alternatePick = select(a, "cn:12656");
+  expect(prints(alternatePick, alternatePick.players.A.hand)).toContain("cn:12656");
   expect(prints(pickedA, pickedA.players.A.hand)).not.toEqual(
     prints(pickedB, pickedB.players.A.hand),
   );
@@ -210,7 +210,7 @@ test("M4.2 Blustery Wind with no Stadium needs no optional decision", () => {
 });
 
 test("M4.2 Blustery Wind removing Area Zero Underdepths triggers expanded-board overflow", () => {
-  const basics = [17471, 17537, 19959, 16223, 10415];
+  const basics = ["cn:17471", "cn:17537", "cn:19959", "cn:16223", "cn:10415"];
   let s = start(
     { opening: [pidgey, pidgeot, candy, psychic, psychic] },
     {

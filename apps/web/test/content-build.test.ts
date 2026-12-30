@@ -13,7 +13,7 @@ test("one player build includes the common board and excludes fixture data, serv
     /cards\/dist\/(?:stage3|verification|catalog|schemas|package\/definition)\b|localMatch|core\/engine|tools\/simulator|tools\/card-|database\/dist/,
   );
   const code = chunks.map((c) => c.code).join("\n");
-  expect(code).toContain("OPD2-");
+  expect(code).toContain("OPD3-");
   expect(
     code.match(
       /local-stage4-v1|deck-charizard-ex|OPD1-|cards\.sqlite3|candidateDigest|\/api\/v2|BEGIN PRIVATE KEY/,

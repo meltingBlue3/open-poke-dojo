@@ -1,6 +1,6 @@
+import type { FrozenSourceRowId } from "./types-source.js";
 import type { TransitionReport } from "./transition.js";
 import type { IncrementalChangeSet } from "./incremental.js";
-import type { CardPrintId } from "@open-poke-dojo/engine";
 import type {
   BatchIntegrityVerdict,
   HandoffGateResult,
@@ -41,7 +41,7 @@ export interface PipelineResult {
   readonly purpose: RunPurpose;
   readonly snapshot: FrozenSourceSnapshot;
   readonly archives: readonly NormalizedPrintArchive[];
-  readonly archiveById: ReadonlyMap<CardPrintId, NormalizedPrintArchive>;
+  readonly archiveById: ReadonlyMap<FrozenSourceRowId, NormalizedPrintArchive>;
   readonly catalog: CatalogSummary;
   readonly issues: readonly ReviewIssue[];
   readonly reverseDependencies: readonly ReverseDependencyEdge[];

@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-001051",
-      "printId": 22521,
+      "printId": "cn:22521",
       "setCode": "CSV10.5C",
       "collectorNumber": "066/086",
       "slotText": { "E1242": "在下一个对手的回合，受到这个招式影响的宝可梦无法撤退。" }
     },
     {
       "gameplayId": "GC-001051",
-      "printId": 22602,
+      "printId": "cn:22602",
       "setCode": "CSV10.5C",
       "collectorNumber": "147/086",
       "slotText": {

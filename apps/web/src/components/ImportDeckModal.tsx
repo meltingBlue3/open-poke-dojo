@@ -237,7 +237,7 @@ export function ImportDeckModal({ open, onClose, initialFormat, onImport }: Impo
             setError(null);
             setCode(e.target.value);
           }}
-          placeholder="粘贴 OPD2-... 卡组代码或完整卡表"
+          placeholder="粘贴 OPD3-... 卡组代码或完整卡表"
         />
         {error && (
           <div style={{ color: "var(--coral-d)", fontSize: 12, fontWeight: 700 }}>{error}</div>

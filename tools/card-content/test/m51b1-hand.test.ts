@@ -17,17 +17,19 @@ import {
 import { answer, input, permutation } from "./match.js";
 import { start } from "./m51a-fixture.js";
 
-const darkness = 12657;
-const psychic = 12655;
+const darkness = "cn:12657";
+const psychic = "cn:12655";
 function ready(scarce: boolean, privateCard = psychic) {
-  const setup = scarce ? [13100, 13091, 13103, 13094, 13088, 13084, psychic] : [13100, privateCard];
-  let s = start([13106, 13107, darkness, darkness, darkness], {
+  const setup = scarce
+    ? ["cn:13100", "cn:13091", "cn:13103", "cn:13094", "cn:13088", "cn:13084", psychic]
+    : ["cn:13100", privateCard];
+  let s = start(["cn:13106", "cn:13107", darkness, darkness, darkness], {
     B: setup,
     benchB: scarce ? [1, 2, 3, 4, 5] : [],
   });
   s = pass(attach(s, darkness));
   s = pass(scarce ? attach(s, psychic) : s);
-  s = pass(attach(evolve(s, 13107), darkness));
+  s = pass(attach(evolve(s, "cn:13107"), darkness));
   s = pass(scarce ? attach(s, psychic) : s);
   return attach(s, darkness);
 }
@@ -92,8 +94,8 @@ test("Bind prevents the hit active from retreating on its next turn only", () =>
 });
 
 test("changing the opponent's unrevealed hand does not identify it to other observers", () => {
-  const x = attack(ready(false, 13079), "E1958");
-  const y = attack(ready(false, 13081), "E1958");
+  const x = attack(ready(false, "cn:13079"), "E1958");
+  const y = attack(ready(false, "cn:13081"), "E1958");
   expect(prints(x, x.players.B.hand)).not.toEqual(prints(y, y.players.B.hand));
   for (const o of [
     { role: "player", seat: "A" },
@@ -104,7 +106,7 @@ test("changing the opponent's unrevealed hand does not identify it to other obse
 });
 
 test("Nest Stash remains executable after drawing the last card, then returns the hand before drawing one", () => {
-  let s = start([13114], { tape: [permutation(53).reverse()] });
+  let s = start(["cn:13114"], { tape: [permutation(53).reverse()] });
   while (s.players.A.deck.length > 0) s = pass(pass(s));
   expect(s.players.A.hand).toHaveLength(53);
   expect(hosts(s, "F0073")).toEqual([0]);

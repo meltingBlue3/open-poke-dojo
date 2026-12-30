@@ -19,7 +19,7 @@ export function useBattleUiState({
   const [localAskAttack, setLocalAskAttack] = useState(() => askAttackProp ?? false);
   const [confirmAttack, setConfirmAttack] = useState<Action | null>(null);
   const [localAim, setLocalAim] = useState(() => aimProp ?? true);
-  const [hoverPrint, setHoverPrint] = useState<number | null>(null);
+  const [hoverPrint, setHoverPrint] = useState<string | null>(null);
   const [logFilter, setLogFilter] = useState("全部");
   const [floatingLogOpen, setFloatingLogOpen] = useState(false);
   const [peek, setPeek] = useState(false);

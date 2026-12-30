@@ -45,7 +45,7 @@ test("renders only ordered public metadata; neither restricted prints nor adopte
   const bytes = readFileSync(file);
   const expected = projectBrowseIndex(source);
   expect(JSON.parse(bytes.toString())).toEqual(expected);
-  expect(expected.prints.map((x) => x.printId)).toEqual([1, 209, 881, 13927]);
+  expect(expected.prints.map((x) => x.printId)).toEqual(["cn:1", "cn:209", "cn:881", "cn:13927"]);
   for (const row of expected.prints)
     expect(Object.keys(row).sort()).toEqual([
       "attribute",

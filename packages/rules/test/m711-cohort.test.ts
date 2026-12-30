@@ -1,3 +1,4 @@
+import { comparePrintId, toCnSourceRow } from "../../cards/src/print-id.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -35,7 +36,7 @@ GC-001665 GC-001665.v1 20064 20192 20220 20234 22003
   .split("\n")
   .map((row) => {
     const [gid, id, ...prints] = row.split(" ");
-    return { gid: gid!, id: id!, prints: prints.map(Number) };
+    return { gid: gid!, id: id!, prints: prints.map((n) => "cn:" + n) };
   });
 
 const read = (file: string) =>
@@ -49,7 +50,7 @@ const coverage = read("docs/specs/battle-rules/data/09-rule-coverage.json") as {
   noText: Slot[];
   variants: Slot[];
 };
-const faces = new Map(coverage.printIndex.map((p) => [p[0], p]));
+const faces = new Map(coverage.printIndex.map((p) => ["cn:" + p[0], p]));
 const slots = new Map(
   [...coverage.rows, ...coverage.noText, ...coverage.variants].map((s) => [s.id, s]),
 );
@@ -110,9 +111,9 @@ test("the 121-print cohort preserves independently extracted verbatim text, fact
   const prints = cohort.flatMap(({ def, selected }) => selected.map((p) => ({ p, def })));
   const facts = (d: Pokemon) => [d.hp, d.attribute, d.retreat, d.stage, d.weakness, d.resistance];
   const rows = prints
-    .sort((a, b) => a.p.printId - b.p.printId)
+    .sort((a, b) => comparePrintId(a.p.printId, b.p.printId))
     .map(({ p, def }) => [
-      p.printId,
+      toCnSourceRow(p.printId),
       p.gameplayId,
       p.setCode,
       p.collectorNumber,
@@ -167,15 +168,15 @@ test("every controlled print is admitted with its exact definition in the derive
 
 // M7.14 now closes the previously deferred Quaquaval ex chain.
 const chains = [
-  [14732, "GC-001366", "火恐龙", "小火龙"],
-  [11369, "GC-001365", "火恐龙", "小火龙"],
-  [12670, "GC-001401", "蒂蕾喵", "新叶喵"],
-  [12679, "GC-001406", "炙烫鳄", "呆火鳄"],
-  [12691, "GC-001410", "涌跃鸭", "润水鸭"],
-  [11366, "GC-001364", "妙蛙草", "妙蛙种子"],
-  [11372, "GC-001367", "卡咪龟", "杰尼龟"],
-  [14685, "GC-001473", "尖牙陆鲨", "圆陆鲨"],
-  [20064, "GC-001665", "竹兰的尖牙陆鲨", "竹兰的圆陆鲨"],
+  ["cn:14732", "GC-001366", "火恐龙", "小火龙"],
+  ["cn:11369", "GC-001365", "火恐龙", "小火龙"],
+  ["cn:12670", "GC-001401", "蒂蕾喵", "新叶喵"],
+  ["cn:12679", "GC-001406", "炙烫鳄", "呆火鳄"],
+  ["cn:12691", "GC-001410", "涌跃鸭", "润水鸭"],
+  ["cn:11366", "GC-001364", "妙蛙草", "妙蛙种子"],
+  ["cn:11372", "GC-001367", "卡咪龟", "杰尼龟"],
+  ["cn:14685", "GC-001473", "尖牙陆鲨", "圆陆鲨"],
+  ["cn:20064", "GC-001665", "竹兰的尖牙陆鲨", "竹兰的圆陆鲨"],
 ] as const;
 test.each(chains)(
   "stage2 print %s: both named Standard predecessors must exist",

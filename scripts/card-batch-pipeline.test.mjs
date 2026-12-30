@@ -65,9 +65,9 @@ function seed(data) {
     sql.close();
   }
 }
-const print = (gameplayId, printId, collectorNumber) => ({
+const print = (gameplayId, sourceRow, collectorNumber) => ({
   gameplayId,
-  printId,
+  printId: "cn:" + sourceRow,
   setCode: "CSVM0",
   collectorNumber,
 });
@@ -119,8 +119,13 @@ test("exact matches append without touching revision bytes; conflicting namesake
   await expect(run("reprints", "--out-report", file)).rejects.toThrow(/source content/);
   const dry = await run("reprints", "--dry-run");
   expect(dry.new_prints).toBe(1);
-  expect(dry.skipped_mismatch.map((x) => x.printId)).toEqual([91003, 91004, 91006, 91007]);
-  expect(dry.skipped_mismatch.find((x) => x.printId === 91007)?.reason).toBe(
+  expect(dry.skipped_mismatch.map((x) => x.printId)).toEqual([
+    "cn:91003",
+    "cn:91004",
+    "cn:91006",
+    "cn:91007",
+  ]);
+  expect(dry.skipped_mismatch.find((x) => x.printId === "cn:91007")?.reason).toBe(
     "duplicate_set_collector_variant",
   );
   expect(dry.projection7_sha256).toBe(projection([exact]));
@@ -128,7 +133,7 @@ test("exact matches append without touching revision bytes; conflicting namesake
   expect((await run("reprints", "--exclude-gids", "P163")).new_prints).toBe(0);
   expect((await run("reprints", "--gids", "P163", "--apply")).new_prints).toBe(1);
   expect(read(file).prints[0]).toEqual(JSON.parse(before).prints[0]);
-  expect(read(file).prints.map((p) => p.printId)).toEqual([91001, 91002]);
+  expect(read(file).prints.map((p) => p.printId)).toEqual(["cn:91001", "cn:91002"]);
   expect(readFileSync(file, "utf8").split('"revisions":')[1]).toBe(before.split('"revisions":')[1]);
   expect((await run("reprints", "--apply")).new_prints).toBe(0);
 });
@@ -167,7 +172,11 @@ test("five distinct planning buckets, complete lists and nonoverlapping workers"
   const out = join(root, "plan.json");
   const report = await run("cluster", "--out", out, "--split-workers", "2");
   expect(Object.values(report.counts)).toEqual([2, 1, 1, 1, 1]);
-  expect(read(out).groups.bucket_vanilla_pokemon[0].printIds).toEqual([91101, 91102, 91108]);
+  expect(read(out).groups.bucket_vanilla_pokemon[0].printIds).toEqual([
+    "cn:91101",
+    "cn:91102",
+    "cn:91108",
+  ]);
   const [a, b] = ["a", "b"].map((x) => read(join(root, "worker-" + x + ".json")).items);
   expect(a.length + b.length).toBe(6);
   expect(a.every((x) => !b.some((y) => y.gameplayId === x.gameplayId))).toBe(true);
@@ -185,9 +194,11 @@ test("scaffolds schema-valid vanilla and recoil, splits conflicting gameplay, is
   const out = join(root, "draft"),
     manifest = join(root, "manifest.json"),
     tests = join(out, "cases.test.ts");
-  const items = [91201, 91202, 91203].map((printId) => ({ printId }));
+  const items = ["cn:91201", "cn:91202", "cn:91203"].map((printId) => ({ printId }));
   write(manifest, JSON.stringify({ items }));
-  expect((await run("scaffold", "--manifest", manifest, "--out", out)).manual).toEqual([91203]);
+  expect((await run("scaffold", "--manifest", manifest, "--out", out)).manual).toEqual([
+    "cn:91203",
+  ]);
   expect(existsSync(out)).toBe(false);
   await run("scaffold", "--manifest", manifest, "--out", out, "--with-test", tests, "--write");
   const schema = packageBodySchema.pick({ prints: true, revisions: true });
@@ -198,7 +209,7 @@ test("scaffolds schema-valid vanilla and recoil, splits conflicting gameplay, is
   });
   expect(read(join(out, "P3.manual.json")).TODO_MANUAL).not.toHaveLength(0);
   expect(readFileSync(tests, "utf8")).toContain("runCardScenario");
-  await expect(run("scaffold", "--ids", "91201", "--out", out, "--write")).rejects.toThrow();
+  await expect(run("scaffold", "--ids", "cn:91201", "--out", out, "--write")).rejects.toThrow();
 });
 test.each([
   ["抛掷2次硬币，造成正面次数×20点伤害。", "20×", "coin_count_per"],
@@ -253,8 +264,8 @@ test("trainer and energy reprints normalize only verified boilerplate, retain ru
   await shard(91501, "T4", "护符", { category: "trainer", subtype: "supporter" });
   await shard(91505, "N4", "能量", { category: "energy", basic: false });
   const r = await run("reprints");
-  expect(r.sample).toEqual([91502, 91506]);
-  expect(r.skipped_mismatch.map((x) => x.printId)).toEqual([91503, 91504, 91507]);
+  expect(r.sample).toEqual(["cn:91502", "cn:91506"]);
+  expect(r.skipped_mismatch.map((x) => x.printId)).toEqual(["cn:91503", "cn:91504", "cn:91507"]);
 });
 test("optional sync format path exercises the real lock validator; unknown print never touches source", async () => {
   await createBatchSource(source, "GC-000001");
@@ -262,26 +273,26 @@ test("optional sync format path exercises the real lock validator; unknown print
     file = join(source, "formats", format),
     bytes = readFileSync(file);
   const add = ["--format", format, "--add-prints"];
-  expect((await runSyncCommand(...add, "20662,20666", "--apply")).changed).toEqual([]);
-  await expect(runSyncCommand(...add, "999999", "--apply")).rejects.toThrow(
-    /Unregistered print: 999999/,
+  expect((await runSyncCommand(...add, "cn:20662,cn:20666", "--apply")).changed).toEqual([]);
+  await expect(runSyncCommand(...add, "cn:999999", "--apply")).rejects.toThrow(
+    /Unregistered print: cn:999999/,
   );
   expect(readFileSync(file)).toEqual(bytes);
-  const dst = shards(source).find((s) => s.prints.some((p) => p.printId === 20662));
+  const dst = shards(source).find((s) => s.prints.some((p) => p.printId === "cn:20662"));
   const { file: shardFile, ...content } = dst,
-    template = dst.prints.find((p) => p.printId === 20662);
+    template = dst.prints.find((p) => p.printId === "cn:20662");
   expect(template.gameplayId).toMatch(/^GC-\d{6}$/u);
   expect(dst.revisions[0].definition.definitionId).toBe(template.gameplayId + ".v1");
-  for (const id of [91998, 91999]) content.prints.push({ ...template, printId: id });
+  for (const id of ["cn:91998", "cn:91999"]) content.prints.push({ ...template, printId: id });
   write(shardFile, JSON.stringify(content));
-  const request = [...add, "91998..91999"];
-  expect((await runSyncCommand(...request)).addedPrints).toEqual([91998, 91999]);
+  const request = [...add, "cn:91998..91999"];
+  expect((await runSyncCommand(...request)).addedPrints).toEqual(["cn:91998", "cn:91999"]);
   expect(readFileSync(file)).toEqual(bytes);
   const applied = await runSyncCommand(...request, "--apply");
-  expect(applied.addedPrints).toEqual([91998, 91999]);
+  expect(applied.addedPrints).toEqual(["cn:91998", "cn:91999"]);
   expect(
     read(file).membership.exceptionGroups.some((g) =>
-      g.printRanges.some((x) => x.includes("91998..91999")),
+      g.printRanges.some((x) => x.includes("cn:91998..91999")),
     ),
   ).toBe(true);
   expect((await runSyncCommand(...request, "--apply")).changed).toEqual([]);
@@ -297,9 +308,9 @@ test("empty skills array normalizes identically to absent skills while non-empty
   ]);
   await shard(91601, "P906", "新叶喵");
   const r = await run("reprints");
-  expect(r.sample).toEqual([91602]);
+  expect(r.sample).toEqual(["cn:91602"]);
   expect(r.skipped_mismatch.map((x) => [x.printId, x.reason])).toEqual([
-    [91603, "source_gameplay_signature"],
+    ["cn:91603", "source_gameplay_signature"],
   ]);
 });
 test("a printed bench-only attack uses its text damage, with strict target and amount checks", async () => {
@@ -395,8 +406,8 @@ test("reprints match any reviewed print in a single-revision shard when the newe
   const before = readFileSync(file, "utf8");
   const applied = await run("reprints", "--apply");
   expect(applied.new_prints).toBe(1);
-  expect(applied.sample).toEqual([92302]);
-  expect(applied.skipped_mismatch.map((x) => x.printId)).toEqual([92303]);
-  expect(read(file).prints.map((p) => p.printId)).toEqual([92301, 92309, 92302]);
+  expect(applied.sample).toEqual(["cn:92302"]);
+  expect(applied.skipped_mismatch.map((x) => x.printId)).toEqual(["cn:92303"]);
+  expect(read(file).prints.map((p) => p.printId)).toEqual(["cn:92301", "cn:92309", "cn:92302"]);
   expect(readFileSync(file, "utf8").split('"revisions":')[1]).toBe(before.split('"revisions":')[1]);
 });

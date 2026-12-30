@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000885",
-      "printId": 22842,
+      "printId": "cn:22842",
       "setCode": "CSV10.6C",
       "collectorNumber": "053/086",
       "slotText": { "E1055": "在不看对手手牌正面的前提下，选择其中1张，放于弃牌区。" }
     },
     {
       "gameplayId": "GC-000885",
-      "printId": 22924,
+      "printId": "cn:22924",
       "setCode": "CSV10.6C",
       "collectorNumber": "135/086",
       "slotText": {

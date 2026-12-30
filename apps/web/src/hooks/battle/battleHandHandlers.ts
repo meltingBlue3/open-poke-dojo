@@ -43,7 +43,7 @@ export function makeHandHandlers(
     });
   };
 
-  const handleSelectHandCard = (ref: string, printId: number) => {
+  const handleSelectHandCard = (ref: string, printId: string) => {
     if (activeBoardPrompt) return;
 
     if (mode.kind === "candy") {

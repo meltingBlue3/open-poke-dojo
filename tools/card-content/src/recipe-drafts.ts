@@ -1,3 +1,4 @@
+import { frozenRowId } from "./source.js";
 import {
   existsSync,
   mkdirSync,
@@ -39,7 +40,7 @@ type Shard = z.infer<typeof shard>;
 // Read the registry in the checkout, not a runtime package. An existing print cannot be
 // reassigned and a revision is immutable. Sibling ID proposals must be resolved by the author.
 function registry() {
-  const prints = new Map<number, string>(),
+  const prints = new Map<string, string>(),
     revisions = new Map<string, string>(),
     gameplay = new Map<string, Set<string>>();
   const folder = join(root, "content/source/cards");
@@ -113,7 +114,7 @@ export function scaffold(def: Shard["revisions"][number]["definition"]) {
   });
 }
 
-export function planDrafts(source: ConfirmedSource, selected: number[], bytes: Uint8Array) {
+export function planDrafts(source: ConfirmedSource, selected: string[], bytes: Uint8Array) {
   const assignments = mapping.parse(readContentJson(bytes, "authoring"));
   const report = recipeReport(source, selected);
   if (
@@ -152,7 +153,7 @@ export function planDrafts(source: ConfirmedSource, selected: number[], bytes: U
     const bound = new Map(attacks.map((a) => [a.sourceSlot, a.id]));
     if (bound.size !== expected.length || expected.some((a) => !bound.has(a.sourceSlot)))
       throw Error("Map exactly the attack slots for print " + printId);
-    const archive = source.readArchive(printId);
+    const archive = source.readArchive(frozenRowId(printId));
     const names = new Map(archive.rawSlots.map((slot) => [slot.slotKey, slot.rawName]));
     const d =
       p.recipe.family === "basic_energy"
@@ -192,7 +193,7 @@ export function planDrafts(source: ConfirmedSource, selected: number[], bytes: U
       registered.revisions.get(definitionId) !== sha256(canonicalBytes(revision))
     )
       throw Error("Registered revision conflict: " + definitionId);
-    const file = "print-" + printId + ".draft.json";
+    const file = "print-" + printId.replace(":", "-") + ".draft.json";
     return {
       file,
       card,

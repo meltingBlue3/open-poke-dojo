@@ -45,11 +45,36 @@ test("Batch A contains exactly the requested twenty-eight prints under nineteen 
   expect(batch.format).toBe("standard");
   expect(batch.presets).toEqual([]);
   const ids = [
-    629, 964, 9432, 11190, 12103, 12354, 12920, 13312, 13610, 16126, 16129, 16424, 16941, 16992,
-    17553, 17797, 20713, 20715, 20721, 20727, 20728, 21837, 21846, 21850, 21851, 22156, 22167,
-    23329,
+    "cn:629",
+    "cn:964",
+    "cn:9432",
+    "cn:11190",
+    "cn:12103",
+    "cn:12354",
+    "cn:12920",
+    "cn:13312",
+    "cn:13610",
+    "cn:16126",
+    "cn:16129",
+    "cn:16424",
+    "cn:16941",
+    "cn:16992",
+    "cn:17553",
+    "cn:17797",
+    "cn:20713",
+    "cn:20715",
+    "cn:20721",
+    "cn:20727",
+    "cn:20728",
+    "cn:21837",
+    "cn:21846",
+    "cn:21850",
+    "cn:21851",
+    "cn:22156",
+    "cn:22167",
+    "cn:23329",
   ];
-  expect(Object.keys(batch.profiles.standard!.catalog).map(Number)).toEqual(ids);
+  expect(Object.keys(batch.profiles.standard!.catalog)).toEqual(ids);
   const cards = Object.values(batch.profiles.standard!.content.definitions);
   expect(cards.filter((d) => d.category === "energy")).toHaveLength(3);
   expect(cards.filter((d) => d.category === "trainer" && d.subtype === "item")).toHaveLength(10);
@@ -57,30 +82,30 @@ test("Batch A contains exactly the requested twenty-eight prints under nineteen 
     6,
   );
   for (const [identity, prints] of [
-    ["Y89", [629, 12920]],
-    ["Y151", [964, 11190, 13610]],
-    ["Y1294", [13312, 16992, 22167]],
-    ["Y1214", [12103, 20728]],
-    ["Y461", [16129, 21850]],
-    ["Y147", [16941, 22156]],
-    ["Y1472", [17797, 20721]],
+    ["Y89", ["cn:629", "cn:12920"]],
+    ["Y151", ["cn:964", "cn:11190", "cn:13610"]],
+    ["Y1294", ["cn:13312", "cn:16992", "cn:22167"]],
+    ["Y1214", ["cn:12103", "cn:20728"]],
+    ["Y461", ["cn:16129", "cn:21850"]],
+    ["Y147", ["cn:16941", "cn:22156"]],
+    ["Y1472", ["cn:17797", "cn:20721"]],
   ] as const) {
     for (const id of prints)
       expect(lookup(batch.profiles.standard!.content, id)).toBe(
         batch.profiles.standard!.content.definitions[identity],
       );
   }
-  expect(lookup(batch.profiles.standard!.content, 9432)).toMatchObject({
+  expect(lookup(batch.profiles.standard!.content, "cn:9432")).toMatchObject({
     gameplayId: "Y487",
     definitionId: "T0005",
   });
-  expect(lookup(batch.profiles.standard!.content, 629).definitionId).toBe("T0296.1");
-  expect(lookup(batch.profiles.standard!.content, 964).definitionId).toBe("T0297.1");
-  expect(batch.profiles.standard!.catalog[20713]?.ruleTags).toContain("ancient");
-  expect(batch.profiles.standard!.catalog[20727]?.ruleTags).toContain("future");
+  expect(lookup(batch.profiles.standard!.content, "cn:629").definitionId).toBe("T0296.1");
+  expect(lookup(batch.profiles.standard!.content, "cn:964").definitionId).toBe("T0297.1");
+  expect(batch.profiles.standard!.catalog["cn:20713"]?.ruleTags).toContain("ancient");
+  expect(batch.profiles.standard!.catalog["cn:20727"]?.ruleTags).toContain("future");
 });
 
-function revealed(s: S, expected: number[]) {
+function revealed(s: S, expected: string[]) {
   for (const o of outside) {
     const v = readMatch(s, o, DEFAULT_RULE_SCRIPTS);
     if (!("events" in v)) throw Error("unexpected verifier");
@@ -92,27 +117,27 @@ function revealed(s: S, expected: number[]) {
 }
 
 test.each([
-  [16129, 5],
-  [21850, 5],
-  [16126, 2],
-  [21851, 7],
+  ["cn:16129", 5],
+  ["cn:21850", 5],
+  ["cn:16126", 2],
+  ["cn:21851", 7],
 ] as const)(
-  "basic energy %i supplies one typed unit and consumes the turn attachment",
+  "basic energy %s supplies one typed unit and consumes the turn attachment",
   (id, attribute) => {
-    const s = resume(attach(start([basic, id, 16129]), id));
+    const s = resume(attach(start([basic, id, "cn:16129"]), id));
     expect(energyUnits(rulesPosition(s), s.players.A.active!)).toEqual([[attribute]]);
     expect(legalActions(s, "A", DEFAULT_RULE_SCRIPTS).some((a) => a.kind === "attach")).toBe(false);
     expect(
-      validateDeck([basic, ...Array<number>(59).fill(id)], pool.profiles.standard!.content, rules),
+      validateDeck([basic, ...Array<string>(59).fill(id)], pool.profiles.standard!.content, rules),
     ).toBe(true);
   },
 );
 
 test("copy limits span reprints, and Secret Box is an ACE SPEC", () => {
   for (const copies of [
-    [964, 964, 11190, 13610, 13610],
-    [13312, 16992, 22167, 22167, 22167],
-    [17553, 17553],
+    ["cn:964", "cn:964", "cn:11190", "cn:13610", "cn:13610"],
+    ["cn:13312", "cn:16992", "cn:22167", "cn:22167", "cn:22167"],
+    ["cn:17553", "cn:17553"],
   ]) {
     expect(
       validateDeck(deck([basic, ...copies.slice(1)]), pool.profiles.standard!.content, rules),
@@ -123,26 +148,33 @@ test("copy limits span reprints, and Secret Box is an ACE SPEC", () => {
   }
 });
 
-test.each([964, 11190, 13610, 20713, 17553])(
-  "cost cannot include source, use fewer cards, or run twice for %i",
+test.each(["cn:964", "cn:11190", "cn:13610", "cn:20713", "cn:17553"])(
+  "cost cannot include source, use fewer cards, or run twice for %s",
   (id) => {
-    const cost = id === 17553 ? 3 : id === 20713 ? 1 : 2;
+    const cost = id === "cn:17553" ? 3 : id === "cn:20713" ? 1 : 2;
     const handLimit = start([basic, basic, basic, basic, large, large, id], {
       benchA: cost === 3 ? [1, 2, 3, 4] : [1, 2, 3, 4, 5],
     });
-    const short = cost === 1 ? attach(handLimit, 16129) : handLimit;
+    const short = cost === 1 ? attach(handLimit, "cn:16129") : handLimit;
     expect(short.players.A.hand).toHaveLength(cost);
     expect(can(short, id)).toBe(false);
     const s = resume(
-      play(start([basic, id, 16126, 16129, 21851], { tail: [second, special, 9432] }), id),
+      play(
+        start([basic, id, "cn:16126", "cn:16129", "cn:21851"], {
+          tail: [second, special, "cn:9432"],
+        }),
+        id,
+      ),
     );
     const p = prompt(s);
     expect(p).toMatchObject({ zone: "hand", exact: cost });
     expect(p.options).not.toContain(hand(s, "A", id));
     reject(s, p.options.slice(0, cost - 1).map(String));
     reject(s, [hand(s, "A", id), ...p.options.slice(0, cost - 1).map(String)]);
-    const paid = resume(select(s, ...[16126, 16129, 21851].slice(0, cost)));
-    expect(prints(paid, paid.players.A.discard)).toEqual([16126, 16129, 21851].slice(0, cost));
+    const paid = resume(select(s, ...["cn:16126", "cn:16129", "cn:21851"].slice(0, cost)));
+    expect(prints(paid, paid.players.A.discard)).toEqual(
+      ["cn:16126", "cn:16129", "cn:21851"].slice(0, cost),
+    );
     expect(prompt(paid)).toMatchObject({ zone: "deck", min: 0 });
     expect(paid.staging).toHaveLength(1);
     reject(paid, p.options.slice(0, 1).map(String));
@@ -150,13 +182,13 @@ test.each([964, 11190, 13610, 20713, 17553])(
 );
 
 test.each([
-  { id: 964, paid: 2, picks: [second] },
-  { id: 20713, paid: 1, picks: [16126, 21851] },
-  { id: 21837, paid: 0, picks: [first] },
-  { id: 17553, paid: 3, picks: [20715, tool, 9432, stadium] },
-  { id: 12103, paid: 0, picks: [20715, tool] },
-  { id: 20728, paid: 0, picks: [tool] },
-  { id: 23329, paid: 0, picks: [second, special] },
+  { id: "cn:964", paid: 2, picks: [second] },
+  { id: "cn:20713", paid: 1, picks: ["cn:16126", "cn:21851"] },
+  { id: "cn:21837", paid: 0, picks: [first] },
+  { id: "cn:17553", paid: 3, picks: ["cn:20715", tool, "cn:9432", stadium] },
+  { id: "cn:12103", paid: 0, picks: ["cn:20715", tool] },
+  { id: "cn:20728", paid: 0, picks: [tool] },
+  { id: "cn:23329", paid: 0, picks: [second, special] },
 ])(
   "search $id resolves a single reveal and shuffle across all chosen categories",
   ({ id, paid, picks }) => {
@@ -166,13 +198,13 @@ test.each([
       second,
       basic,
       box,
-      16126,
-      21851,
+      "cn:16126",
+      "cn:21851",
       special,
-      20715,
-      20715,
+      "cn:20715",
+      "cn:20715",
       tool,
-      9432,
+      "cn:9432",
       stadium,
     ];
     let s = start([basic, id], {
@@ -184,7 +216,7 @@ test.each([
       s = cycle(s);
     }
     s = play(s, id);
-    if (paid) s = select(s, ...Array<number>(paid).fill(16129));
+    if (paid) s = select(s, ...Array<string>(paid).fill("cn:16129"));
     s = resume(s);
     for (const o of outside) {
       expect(readMatch(s, o, DEFAULT_RULE_SCRIPTS)).toMatchObject({
@@ -193,19 +225,22 @@ test.each([
       });
     }
     const p = prompt(s);
-    const refs = (id: number) =>
+    const refs = (id: string) =>
       p.candidates!.filter((c) => c.print === id).map((c) => c.searchRef);
-    if (id === 17553 || id === 12103 || id === 20728) reject(s, refs(20715));
-    if (id === 23329) {
+    if (id === "cn:17553" || id === "cn:12103" || id === "cn:20728") reject(s, refs("cn:20715"));
+    if (id === "cn:23329") {
       reject(s, [...refs(first), ...refs(second)]);
       reject(s, refs(basic));
     }
-    if (id === 964) reject(s, refs(9432));
-    if (id === 20713) reject(s, refs(special));
-    if (id === 21837) reject(s, refs(box));
+    if (id === "cn:964") reject(s, refs("cn:9432"));
+    if (id === "cn:20713") reject(s, refs(special));
+    if (id === "cn:21837") reject(s, refs(box));
     const done = resume(select(s, ...picks));
     expect(prints(done, done.players.A.hand.slice(-picks.length))).toEqual(picks);
-    expect(prints(done, done.players.A.discard)).toEqual([...Array<number>(paid).fill(16129), id]);
+    expect(prints(done, done.players.A.discard)).toEqual([
+      ...Array<string>(paid).fill("cn:16129"),
+      id,
+    ]);
     expect(done.players.A.deckEpoch).toBe(2);
     expect(done.players.A.supporterUsed).toBe(supporter);
     expect(done.staging).toEqual([]);
@@ -213,10 +248,10 @@ test.each([
   },
 );
 
-test.each([16424, 20715])(
-  "direct placement %i checks available bench and printed basic status",
+test.each(["cn:16424", "cn:20715"])(
+  "direct placement %s checks available bench and printed basic status",
   (id) => {
-    const picks = id === 16424 ? [basic, box] : [large];
+    const picks = id === "cn:16424" ? [basic, box] : [large];
     const full = start([basic, large, large, large, large, basic, id], { benchA: [1, 2, 3, 4, 5] });
     expect(can(full, id)).toBe(false);
     const s = resume(
@@ -231,7 +266,7 @@ test.each([16424, 20715])(
     const p = prompt(s);
     expect(p.max).toBe(picks.length);
     for (const c of p.candidates!)
-      if (c.print === first || (c.print === large && id === 16424)) reject(s, [c.searchRef]);
+      if (c.print === first || (c.print === large && id === "cn:16424")) reject(s, [c.searchRef]);
     const end = resume(select(s, ...picks));
     expect(
       prints(
@@ -245,8 +280,8 @@ test.each([16424, 20715])(
 );
 
 test("a private miss and voluntary zero remain indistinguishable through public replay", () => {
-  const before = (last: number) =>
-    play(start([basic, 21837], { tail: [last], tape: [permutation(46)] }), 21837);
+  const before = (last: string) =>
+    play(start([basic, "cn:21837"], { tail: [last], tape: [permutation(46)] }), "cn:21837");
   const hit = before(first),
     miss = before(box);
   expect(prompt(hit).options).toHaveLength(1);
@@ -263,18 +298,20 @@ test("a private miss and voluntary zero remain indistinguishable through public 
 });
 
 test.each([
-  { id: 17797, picks: [first] },
-  { id: 20721, picks: [16126] },
-  { id: 12354, picks: [first, 16126, 16129] },
-  { id: 12354, picks: [16129] },
+  { id: "cn:17797", picks: [first] },
+  { id: "cn:20721", picks: ["cn:16126"] },
+  { id: "cn:12354", picks: [first, "cn:16126", "cn:16129"] },
+  { id: "cn:12354", picks: ["cn:16129"] },
 ])("recovery $id reveals only the selected public print(s) $picks", ({ id, picks }) => {
-  const rod = id === 12354;
+  const rod = id === "cn:12354";
   const orders = [permutation(45), permutation(45)];
   if (rod) orders.push(permutation(45 + picks.length).reverse());
-  let s = cycle(start([basic, 17553, id, special, first, 16126, 964], { tape: orders }));
+  let s = cycle(
+    start([basic, "cn:17553", id, special, first, "cn:16126", "cn:964"], { tape: orders }),
+  );
   expect(can(s, id)).toBe(false);
-  s = select(select(play(s, 17553), special, first, 16126));
-  s = select(select(play(s, 964), 16129, 16129));
+  s = select(select(play(s, "cn:17553"), special, first, "cn:16126"));
+  s = select(select(play(s, "cn:964"), "cn:16129", "cn:16129"));
   const promptState = resume(play(s, id));
   const p = prompt(promptState);
   expect(p).toMatchObject({
@@ -299,8 +336,8 @@ test.each([
   revealed(end, picks);
 });
 
-test.each([629, 12920])(
-  "Rare Candy %i cannot skip the first turn or same-turn bench restriction",
+test.each(["cn:629", "cn:12920"])(
+  "Rare Candy %s cannot skip the first turn or same-turn bench restriction",
   (id) => {
     const opening = start([basic, basic, id, second]);
     const evolutions = (s: S) =>
@@ -328,18 +365,20 @@ test.each([629, 12920])(
 );
 
 test("returning the Active Pokémon clears attachments and resumes promotion without a knockout", () => {
-  const opening = start([basic, large, 629, 20727, second, tool, 16126], { benchA: [1] });
-  expect(can(opening, 20727)).toBe(false);
+  const opening = start([basic, large, "cn:629", "cn:20727", second, tool, "cn:16126"], {
+    benchA: [1],
+  });
+  expect(can(opening, "cn:20727")).toBe(false);
   const before = cycle(opening);
-  const attached = attach(before, 16126);
+  const attached = attach(before, "cn:16126");
   const equipped = act(attached, { kind: "tool", card: hand(attached, "A", tool), target: 0 });
   const evolved = act(equipped, {
     kind: "evolve",
     target: 0,
     card: hand(equipped, "A", second),
-    candy: hand(equipped, "A", 629),
+    candy: hand(equipped, "A", "cn:629"),
   });
-  const choosing = resume(play(evolved, 20727));
+  const choosing = resume(play(evolved, "cn:20727"));
   expect(prompt(choosing).options).toHaveLength(2);
   const bench = resume(target(choosing, 1));
   expect(bench.players.A.bench).toEqual([]);
@@ -348,7 +387,7 @@ test("returning the Active Pokémon clears attachments and resumes promotion wit
   const mid = resume(target(choosing, 0));
   expect(prompt(mid).kind).toBe("promote");
   expect(prints(mid, mid.players.A.hand).slice(-2)).toEqual([basic, second]);
-  expect(prints(mid, mid.players.A.discard)).toEqual([629, 16126, tool, 20727]);
+  expect(prints(mid, mid.players.A.discard)).toEqual(["cn:629", "cn:16126", tool, "cn:20727"]);
   const end = resume(answer(mid, "A", { kind: "promote", bench: 0 }));
   expect(end.players.A.active?.id).toBe(evolved.players.A.bench[0]!.id);
   expect(end.current).toBe("A");
@@ -363,34 +402,37 @@ function behind(s: S) {
 }
 const benches = { B: [basic, large, box], benchA: [1], benchB: [1, 2] };
 
-test.each([16941, 22156])(
-  "Counter Catcher %i needs a deficit and an opponent bench, Boss needs no deficit",
+test.each(["cn:16941", "cn:22156"])(
+  "Counter Catcher %s needs a deficit and an opponent bench, Boss needs no deficit",
   (id) => {
-    const noBench = cycle(start([basic, id, 9432]));
-    expect(can(noBench, 9432)).toBe(false);
+    const noBench = cycle(start([basic, id, "cn:9432"]));
+    expect(can(noBench, "cn:9432")).toBe(false);
     const noTarget = behind(start([basic, large, id], { benchA: [1] }));
     expect(can(noTarget, id)).toBe(false);
-    const startState = start([basic, large, id, 9432, 13312], benches);
-    expect(can(startState, 9432)).toBe(false);
+    const startState = start([basic, large, id, "cn:9432", "cn:13312"], benches);
+    expect(can(startState, "cn:9432")).toBe(false);
     const equal = cycle(startState);
     expect(can(equal, id)).toBe(false);
-    const boss = resume(target(play(equal, 9432), 0));
+    const boss = resume(target(play(equal, "cn:9432"), 0));
     expect(boss.players.B.active!.id).toBe(equal.players.B.bench[0]!.id);
-    expect(can(boss, 13312)).toBe(false);
+    expect(can(boss, "cn:13312")).toBe(false);
     const s = behind(startState);
     expect(can(s, id)).toBe(true);
     const caught = resume(target(resume(play(s, id)), 1));
     expect(caught.players.B.active!.id).toBe(s.players.B.bench[1]!.id);
-    expect(can(caught, 9432)).toBe(true);
+    expect(can(caught, "cn:9432")).toBe(true);
   },
 );
 
-test.each([13312, 16992, 22167])(
-  "Iono %i returns both hands face down then draws six and five",
+test.each(["cn:13312", "cn:16992", "cn:22167"])(
+  "Iono %s returns both hands face down then draws six and five",
   (id) => {
     const order = permutation(6).reverse();
     const before = behind(
-      start([basic, large, id, 16126, 21851, 964, 20715], { ...benches, tape: [order, order] }),
+      start([basic, large, id, "cn:16126", "cn:21851", "cn:964", "cn:20715"], {
+        ...benches,
+        tape: [order, order],
+      }),
     );
     const end = resume(play(before, id));
     for (const side of ["A", "B"] as const) {
@@ -411,7 +453,7 @@ test.each([false, true])(
   "Lillie draws eight only at exactly six remaining prizes (took one %s)",
   (took) => {
     let s = cycle(
-      start([basic, large, 21846, 16126, 21851], {
+      start([basic, large, "cn:21846", "cn:16126", "cn:21851"], {
         ...benches,
         tape: [permutation(took ? 52 : 51).reverse()],
       }),
@@ -421,11 +463,11 @@ test.each([false, true])(
       s = answer(s, "A", { kind: "prize", slots: [3] });
       s = pass(answer(s, "B", { kind: "promote", bench: 0 }));
     }
-    const end = resume(play(s, 21846));
+    const end = resume(play(s, "cn:21846"));
     const p = s.players.A;
     const shuffled = [
       ...p.deck,
-      ...p.hand.filter((c) => s.instances[c]!.printId !== 21846),
+      ...p.hand.filter((c) => s.instances[c]!.printId !== "cn:21846"),
     ].reverse();
     expect(end.players.A.hand).toEqual(shuffled.slice(0, took ? 6 : 8));
     expect(end.players.A.deck).toEqual(shuffled.slice(took ? 6 : 8));
@@ -435,37 +477,37 @@ test.each([false, true])(
   },
 );
 
-test.each([13312, 21846])(
-  "both hands empty after declaring %i distinguishes returning a hand from shuffling a deck",
+test.each(["cn:13312", "cn:21846"])(
+  "both hands empty after declaring %s distinguishes returning a hand from shuffling a deck",
   (id) => {
     const s = start([basic, basic, basic, basic, large, large, id], {
       benchA: [1, 2, 3, 4, 5],
-      B: [basic, basic, basic, basic, large, 964, 16129],
+      B: [basic, basic, basic, basic, large, "cn:964", "cn:16129"],
       benchB: [1, 2, 3, 4],
       tape: [permutation(46), permutation(45)],
     });
-    const b = pass(attach(s, 16129));
-    const cost = act(b, { kind: "trainer", cards: [hand(b, "B", 964)] });
+    const b = pass(attach(s, "cn:16129"));
+    const cost = act(b, { kind: "trainer", cards: [hand(b, "B", "cn:964")] });
     const paid = answer(cost, "B", {
       kind: "select_cards",
-      cards: handRefs(cost, "B").filter((x) => x !== hand(cost, "B", 964)),
+      cards: handRefs(cost, "B").filter((x) => x !== hand(cost, "B", "cn:964")),
     });
-    const a = attach(pass(answer(paid, "B", { kind: "select_cards", cards: [] })), 16129);
+    const a = attach(pass(answer(paid, "B", { kind: "select_cards", cards: [] })), "cn:16129");
     expect(a.players.A.hand).toHaveLength(1);
     expect(a.players.B.hand).toEqual([]);
-    expect(can(a, id)).toBe(id === 21846);
-    if (id === 21846) expect(resume(play(a, id)).players.A.hand).toHaveLength(8);
+    expect(can(a, id)).toBe(id === "cn:21846");
+    if (id === "cn:21846") expect(resume(play(a, id)).players.A.hand).toHaveLength(8);
   },
 );
 
 test("Iono still draws for both sides when only the opponent has cards to return", () => {
-  const initial = start([basic, basic, basic, basic, large, large, 13312], {
+  const initial = start([basic, basic, basic, basic, large, large, "cn:13312"], {
     benchA: [1, 2, 3, 4, 5],
     tape: [permutation(7).reverse()],
   });
-  const before = attach(cycle(attach(initial, 16129)), 16129);
+  const before = attach(cycle(attach(initial, "cn:16129")), "cn:16129");
   expect(before.players.A.hand).toHaveLength(1);
-  const end = resume(play(before, 13312));
+  const end = resume(play(before, "cn:13312"));
   expect(end.players.A.hand).toEqual(before.players.A.deck.slice(0, 6));
   expect(end.players.B.hand).toEqual(before.players.B.deck.slice(0, 6));
   expect(end.players.B.deck.slice(-7)).toEqual([...before.players.B.hand].reverse());
@@ -473,13 +515,13 @@ test("Iono still draws for both sides when only the opponent has cards to return
 });
 
 test("a second private search refuses a matching card's old reference after a reshuffle", () => {
-  const s = start([basic, 21837, 21837], {
+  const s = start([basic, "cn:21837", "cn:21837"], {
     tail: [first],
     tape: [permutation(46), permutation(45)],
   });
-  const one = play(s, 21837);
+  const one = play(s, "cn:21837");
   const stale = String(prompt(one).options[0]);
-  const two = resume(play(select(one), 21837));
+  const two = resume(play(select(one), "cn:21837"));
   expect(prompt(two).options).not.toContain(stale);
   reject(two, [stale]);
   revealed(resume(select(two, first)), [first]);

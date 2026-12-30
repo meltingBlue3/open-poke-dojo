@@ -74,7 +74,7 @@ it("checks deck limits and production shuffle cursor", () => {
 });
 it("T01 mutual redraw then two single redraws, keeper locks prizes before bonus", () => {
   const c = example();
-  c.decks.B[13] = 209;
+  c.decks.B[13] = "cn:209";
   const miss = permutation();
   [miss[0], miss[12]] = [12, 0];
   c.random = {

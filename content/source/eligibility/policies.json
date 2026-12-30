@@ -167,11 +167,11 @@
       {
         "id": "catalog-substitute-11938-4340",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",11938]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:11938\"]",
           "revision": "eb635db5ed90074e5b3af9cb7706704cfaca342768041669315a3561a084cf96"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4340]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:4340\"]",
           "revision": "a82e5c731a04bed7c24dfdfbfd6430617659f87a66bae7927f30c39bb110b57f"
         },
         "catalogWitness": {
@@ -188,11 +188,11 @@
       {
         "id": "catalog-substitute-11948-4161",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",11948]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:11948\"]",
           "revision": "58a098be6656b23e187749fa14d4152fc528a6687488e032cc92a4e3c3db7ad6"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4161]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:4161\"]",
           "revision": "121968226c6fc69f300454fab5edac25e88fb77afb2af1f53a68228aa6e48a82"
         },
         "catalogWitness": {
@@ -209,11 +209,11 @@
       {
         "id": "catalog-substitute-12655-3578",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",12655]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:12655\"]",
           "revision": "e4841e66e6d26c2b7f9ffc372c47c795286397f3e01bed65e7bdea2773c235f9"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3578]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:3578\"]",
           "revision": "7f106bf0f9ad8769ff3b87f93a46392f1f9bee68504139a5e7abc2721222f33d"
         },
         "catalogWitness": {
@@ -230,11 +230,11 @@
       {
         "id": "catalog-substitute-12656-3579",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",12656]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:12656\"]",
           "revision": "27a0c549687f579d132f90f915421239fd24deda34ebf7bffe521ae4ea68b47e"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3579]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:3579\"]",
           "revision": "ddc93e17f0e1c2e0094e7f1a12bb9ec82567c32bb9a41b558eff5911de0685cc"
         },
         "catalogWitness": {
@@ -251,11 +251,11 @@
       {
         "id": "catalog-substitute-12657-3580",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",12657]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:12657\"]",
           "revision": "22084eb3fdf3ba76cdf6bd14a5d6a3e91fba2a7870f5ec62115f14c4d4eaff98"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3580]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:3580\"]",
           "revision": "aaada4b1fa5c38e0f0a3a32f0c594d1422edb90547c53edb2b36f4374abdb262"
         },
         "catalogWitness": {
@@ -272,11 +272,11 @@
       {
         "id": "catalog-substitute-21734-4345",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21734]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:21734\"]",
           "revision": "0114df8654559a6ab5ff03b40577dfda51bd82065c4b3d2d236f1b5f879e514c"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4345]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:4345\"]",
           "revision": "bf04cb6946e7faba096953e1982f9d816cb323a928c988a6add0e1988a2ef91d"
         },
         "catalogWitness": {
@@ -293,11 +293,11 @@
       {
         "id": "catalog-substitute-21845-4163",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21845]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:21845\"]",
           "revision": "83d3bb0d1495a8de608d2a88c68d1b89eab603b799a6730fcaf073792c3174f7"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4163]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:4163\"]",
           "revision": "55b258ee487a97d9cb55edfd2a1248aa67f00e9b31f9b9b95502670294f89475"
         },
         "catalogWitness": {
@@ -314,11 +314,11 @@
       {
         "id": "catalog-substitute-22537-4159",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",22537]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:22537\"]",
           "revision": "8c98f3df29eb27d680ea6b07cf61d052a80140213b5d6dac070754d0e5326985"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4159]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:4159\"]",
           "revision": "1f0a8b0a4c630502ce2d96d318a5ecf64f1cc72f9680024c8a644f0501f5e318"
         },
         "catalogWitness": {
@@ -624,11 +624,11 @@
       {
         "id": "catalog-substitute-21845-4163",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21845]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:21845\"]",
           "revision": "83d3bb0d1495a8de608d2a88c68d1b89eab603b799a6730fcaf073792c3174f7"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4163]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:4163\"]",
           "revision": "55b258ee487a97d9cb55edfd2a1248aa67f00e9b31f9b9b95502670294f89475"
         },
         "catalogWitness": {
@@ -645,11 +645,11 @@
       {
         "id": "catalog-substitute-11948-4161",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",11948]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:11948\"]",
           "revision": "58a098be6656b23e187749fa14d4152fc528a6687488e032cc92a4e3c3db7ad6"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4161]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:4161\"]",
           "revision": "121968226c6fc69f300454fab5edac25e88fb77afb2af1f53a68228aa6e48a82"
         },
         "catalogWitness": {
@@ -666,11 +666,11 @@
       {
         "id": "catalog-substitute-21734-4345",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21734]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:21734\"]",
           "revision": "0114df8654559a6ab5ff03b40577dfda51bd82065c4b3d2d236f1b5f879e514c"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4345]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:4345\"]",
           "revision": "bf04cb6946e7faba096953e1982f9d816cb323a928c988a6add0e1988a2ef91d"
         },
         "catalogWitness": {
@@ -687,11 +687,11 @@
       {
         "id": "catalog-substitute-12367-223",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",12367]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:12367\"]",
           "revision": "e9a1d5687b96fb3f3a54bb0261a42c36ba62581b71964d096b981fa5d5013a8e"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",223]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:223\"]",
           "revision": "6950b31aef3dfcd7785ab8dd7bd00e5270345f9559f7210c497e6b38d1e5d819"
         },
         "catalogWitness": {
@@ -708,11 +708,11 @@
       {
         "id": "catalog-substitute-22014-4331",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",22014]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:22014\"]",
           "revision": "7a470997992644e160bb7287cbfa406f21b100b0cb3074fa7a8fdf1efc7e6666"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4331]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:4331\"]",
           "revision": "f77f0d5e0421231ca31ead8d239c9ae468c1e5a09e7c2a0899ed6502390191dc"
         },
         "catalogWitness": {
@@ -729,11 +729,11 @@
       {
         "id": "catalog-substitute-12652-3575",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",12652]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:12652\"]",
           "revision": "624051462378b08ded8b678193cd678a513a750c014bc778b8b2a24389b20327"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3575]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:3575\"]",
           "revision": "24895ae5deac790b85b8c2e4db6154f6a7222029e238678dc0a7a89e5d85511c"
         },
         "catalogWitness": {
@@ -750,11 +750,11 @@
       {
         "id": "catalog-substitute-12653-3576",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",12653]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:12653\"]",
           "revision": "2e59f4ecbf555432c04e985264f6c3d76813e4b17215a1e4face848663635dbf"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3576]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:3576\"]",
           "revision": "f82f4caa5e5272ae79fd9e0551d514affa61bddefe8cba7464db936142bc56fb"
         },
         "catalogWitness": {
@@ -771,11 +771,11 @@
       {
         "id": "catalog-substitute-12658-3581",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",12658]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:12658\"]",
           "revision": "c0b5aede8080b532ff66bb92fc0976fd6ab42cb87316bea266b1deb4f588abf2"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3581]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:3581\"]",
           "revision": "99286492b991f4353fa711b0365d6c886a04a059554ea36990dfa09a384a7f02"
         },
         "catalogWitness": {
@@ -1871,11 +1871,11 @@
       {
         "id": "catalog-substitute-16129-3578",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",16129]",
-          "revision": "78bcfa7aa7bf22878d5692e42af89fd411a0596c18f322abba9ef00123641b11"
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:16129\"]",
+          "revision": "8001f3f823afec86874c41fc31b7b58a42e1a7f648f3decb20fbabf308fcfc13"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3578]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:3578\"]",
           "revision": "7f106bf0f9ad8769ff3b87f93a46392f1f9bee68504139a5e7abc2721222f33d"
         },
         "catalogWitness": {
@@ -1892,12 +1892,12 @@
       {
         "id": "catalog-substitute-20142-13116",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",20142]",
-          "revision": "02190a448a7900a7de02a4771525b55254b033788d263cb6b183347e7467d8a6"
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:20142\"]",
+          "revision": "7a0f19a91dd7d2f2830378a9eda71b0f4ec1336a191a5663620b6f7f9c7b5e68"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",13116]",
-          "revision": "bd3a3961e013daf7a5e21dde3f382385c5ec0df0a66cf87c6b9c91eebe23b78c"
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:13116\"]",
+          "revision": "9b1a1df2d382a564da5fee0ee56eeec392e0d061e5020ca5c008e11c07cdbf36"
         },
         "catalogWitness": {
           "subjectSaleOn": "2026-07-16",
@@ -1913,12 +1913,12 @@
       {
         "id": "catalog-substitute-21732-11939",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21732]",
-          "revision": "1fdda27f7d96a0dfd8620897680f0d95ffaee9a96e6baaa5006c0ebaf354e506"
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:21732\"]",
+          "revision": "e45a44f6ff51f9ab9e5a1692602a16b41881a2d7f4f04ea5cfd8f31bfaa8a725"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",11939]",
-          "revision": "ddcab2b4f3fa587d516e196c77d9632b8866da82d0864acd19242935463cdef3"
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:11939\"]",
+          "revision": "47a405cf9073a8b2cadfcab6774bfcd854cf1fb9c879dbe44166b872741914ee"
         },
         "catalogWitness": {
           "subjectSaleOn": "2026-09-16",
@@ -1934,12 +1934,12 @@
       {
         "id": "catalog-substitute-21845-9432",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21845]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:21845\"]",
           "revision": "83d3bb0d1495a8de608d2a88c68d1b89eab603b799a6730fcaf073792c3174f7"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",9432]",
-          "revision": "96a39e06bda256b34a09f9590ddafb1c2a9f7dc59e800c5e25bbac1744020ee2"
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:9432\"]",
+          "revision": "b5205e52dc5a40dc307c2db14e817de96b6f29dcdb47e5e86a65f53119c07564"
         },
         "catalogWitness": {
           "subjectSaleOn": "2026-09-16",
@@ -1955,12 +1955,12 @@
       {
         "id": "catalog-substitute-21849-12499",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21849]",
-          "revision": "005c29e685640bafe358941af627a624f9026f573a636979b4fc9e6637e70ef3"
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:21849\"]",
+          "revision": "e85a26908ccad53be16b8afc23300848ba226f0402a5899ece42a0fe0fc19238"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",12499]",
-          "revision": "e54b3a1ada2facf7bec9630a66fa82c167e2d86d26b81efc4a48a30fa2d8e19e"
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:12499\"]",
+          "revision": "fe6c15a9c578198d1955d319501437dfe7329352776e857fd08586c2078a7463"
         },
         "catalogWitness": {
           "subjectSaleOn": "2026-09-16",
@@ -1976,11 +1976,11 @@
       {
         "id": "catalog-substitute-21850-3578",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21850]",
-          "revision": "f5d74f0b143475cf6834d4ff2226feaf74caf2837f4d1fe81aee10d35d2032b8"
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:21850\"]",
+          "revision": "585267ebb3775bc16d7846a1ffe71c95c6c745a136f696defa7b694ce19a8d2c"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3578]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:3578\"]",
           "revision": "7f106bf0f9ad8769ff3b87f93a46392f1f9bee68504139a5e7abc2721222f33d"
         },
         "catalogWitness": {
@@ -1997,11 +1997,11 @@
       {
         "id": "catalog-substitute-22146-3576",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",22146]",
-          "revision": "64b0f6f8a784976aefb94de6cc4ca4dd4d4bf90cad7f0bde66ba1c9dcc35d9c1"
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:22146\"]",
+          "revision": "4c3016a6f7d9152a5825e800ad2ce6851076586b3bc9e74c8109566b730dff19"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3576]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:3576\"]",
           "revision": "f82f4caa5e5272ae79fd9e0551d514affa61bddefe8cba7464db936142bc56fb"
         },
         "catalogWitness": {
@@ -2303,11 +2303,11 @@
       {
         "id": "catalog-substitute-11938-4340",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",11938]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:11938\"]",
           "revision": "eb635db5ed90074e5b3af9cb7706704cfaca342768041669315a3561a084cf96"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4340]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:4340\"]",
           "revision": "a82e5c731a04bed7c24dfdfbfd6430617659f87a66bae7927f30c39bb110b57f"
         },
         "catalogWitness": {
@@ -2324,11 +2324,11 @@
       {
         "id": "catalog-substitute-11948-4161",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",11948]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:11948\"]",
           "revision": "58a098be6656b23e187749fa14d4152fc528a6687488e032cc92a4e3c3db7ad6"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4161]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:4161\"]",
           "revision": "121968226c6fc69f300454fab5edac25e88fb77afb2af1f53a68228aa6e48a82"
         },
         "catalogWitness": {
@@ -2345,11 +2345,11 @@
       {
         "id": "catalog-substitute-12655-3578",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",12655]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:12655\"]",
           "revision": "e4841e66e6d26c2b7f9ffc372c47c795286397f3e01bed65e7bdea2773c235f9"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",3578]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:3578\"]",
           "revision": "7f106bf0f9ad8769ff3b87f93a46392f1f9bee68504139a5e7abc2721222f33d"
         },
         "catalogWitness": {
@@ -2366,11 +2366,11 @@
       {
         "id": "catalog-substitute-21734-4345",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21734]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:21734\"]",
           "revision": "0114df8654559a6ab5ff03b40577dfda51bd82065c4b3d2d236f1b5f879e514c"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",4345]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:4345\"]",
           "revision": "bf04cb6946e7faba096953e1982f9d816cb323a928c988a6add0e1988a2ef91d"
         },
         "catalogWitness": {
@@ -2387,12 +2387,12 @@
       {
         "id": "catalog-substitute-21845-9432",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21845]",
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:21845\"]",
           "revision": "83d3bb0d1495a8de608d2a88c68d1b89eab603b799a6730fcaf073792c3174f7"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",9432]",
-          "revision": "96a39e06bda256b34a09f9590ddafb1c2a9f7dc59e800c5e25bbac1744020ee2"
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:9432\"]",
+          "revision": "b5205e52dc5a40dc307c2db14e817de96b6f29dcdb47e5e86a65f53119c07564"
         },
         "catalogWitness": {
           "subjectSaleOn": "2026-09-16",
@@ -2408,12 +2408,12 @@
       {
         "id": "catalog-substitute-21732-9403",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21732]",
-          "revision": "1fdda27f7d96a0dfd8620897680f0d95ffaee9a96e6baaa5006c0ebaf354e506"
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:21732\"]",
+          "revision": "e45a44f6ff51f9ab9e5a1692602a16b41881a2d7f4f04ea5cfd8f31bfaa8a725"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",9403]",
-          "revision": "ab3978de8362ce9c807e66e07bab2767807ea09fe02e81cc6c14aecdaf1e898d"
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:9403\"]",
+          "revision": "341400ee447b58689d3798c96fbbbd9ae37bed1f44fff0ff58325cd6081f530d"
         },
         "catalogWitness": {
           "subjectSaleOn": "2026-09-16",
@@ -2429,12 +2429,12 @@
       {
         "id": "catalog-substitute-11943-9410",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",11943]",
-          "revision": "598594f8bb2d829887c87f62b0745b400abe5240427b731d4735c61ac1e123d4"
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:11943\"]",
+          "revision": "946ebd1e0569cfe62f4a483bf83add4e55b303f17020a83bff55d4db4d93961d"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",9410]",
-          "revision": "bf78f466edb3e6e1a5798248ac98c07511a8f6f330224300aa38bd762631b6e3"
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:9410\"]",
+          "revision": "ad2f8ef8c98e1eb0c51c48b8e7d94fa56d2c648a6a11e524460912c74c625bcf"
         },
         "catalogWitness": {
           "subjectSaleOn": "2025-01-17",
@@ -2450,12 +2450,12 @@
       {
         "id": "catalog-substitute-21843-9416",
         "print": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",21843]",
-          "revision": "a346fdd6286e3ef98e6c3e7689867f00d5dfc6735708ab45879cffc23cc3d9f9"
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:21843\"]",
+          "revision": "089b63d79548952189bcc9ea24077746c4170543ef0581de6c19f0aaab709c1c"
         },
         "witness": {
-          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",9416]",
-          "revision": "fc39bf39b8dbc311ee4b228db1ed1ccedf2b122bca5498d4470519662fd6ff62"
+          "key": "[\"wishlab-sqlite\",\"cards\",\"CN\",\"zh-CN\",\"cn:9416\"]",
+          "revision": "62311768995d389386b8a66c73228b2b5f6a76b99b513ab51c960d8aeb3ef7eb"
         },
         "catalogWitness": {
           "subjectSaleOn": "2026-09-16",

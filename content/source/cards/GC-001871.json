@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001871",
-      "printId": 8301,
+      "printId": "cn:8301",
       "setCode": "CS4.5C",
       "collectorNumber": "052/063",
       "text": "这张卡牌，只能在自己最初的回合使用。\n\n选择自己牌库中最多2张【基础】宝可梦，放于备战区。并重洗牌库。"

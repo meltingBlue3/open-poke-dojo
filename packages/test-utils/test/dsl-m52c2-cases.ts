@@ -101,10 +101,10 @@ function probe(node: EffectNode, edge: boolean, rivalEnergy = false) {
     ]),
     trainer("opponent-trainer", []),
   ].map((d) => definition.parse(d));
-  const deck = (head: number[]) => [...head, ...Array<number>(60 - head.length).fill(3)];
-  const A = deck([1, 2, 3, 4, 3, 3, 3]);
-  A[14] = edge ? 3 : 2;
-  A[15] = 2;
+  const deck = (head: string[]) => [...head, ...Array<string>(60 - head.length).fill("cn:3")];
+  const A = deck(["cn:1", "cn:2", "cn:3", "cn:4", "cn:3", "cn:3", "cn:3"]);
+  A[14] = edge ? "cn:3" : "cn:2";
+  A[15] = "cn:2";
   const c: MatchConfig = {
     matchId: "m52c2-dsl",
     rules: {
@@ -120,12 +120,19 @@ function probe(node: EffectNode, edge: boolean, rivalEnergy = false) {
       definitions: Object.fromEntries(defs.map((d) => [d.gameplayId, d])),
       prints: Object.fromEntries(
         defs.map((d, i) => [
-          i + 1,
-          { printId: i + 1, gameplayId: d.gameplayId, formats: ["probe"] },
+          "cn:" + (i + 1),
+          { printId: "cn:" + (i + 1), gameplayId: d.gameplayId, formats: ["probe"] },
         ]),
       ),
     },
-    decks: { A, B: deck(edge ? [1, 3, 3, 3, 3, 3, 3] : [1, 2, 5, 3, 3, 3, 3]) },
+    decks: {
+      A,
+      B: deck(
+        edge
+          ? ["cn:1", "cn:3", "cn:3", "cn:3", "cn:3", "cn:3", "cn:3"]
+          : ["cn:1", "cn:2", "cn:5", "cn:3", "cn:3", "cn:3", "cn:3"],
+      ),
+    },
     random: { version: "xoshiro128ss-v1", seed: [1, 2, 3, 4] },
   };
   expect(auditContentBundle(c.content, catalogFor(defs), [], c.rules)).toEqual({
@@ -135,10 +142,10 @@ function probe(node: EffectNode, edge: boolean, rivalEnergy = false) {
   });
   expect(createMatch(seeded(c), DEFAULT_RULE_SCRIPTS).status).toBe("candidate");
   let s = opening(c, [1], edge ? [] : [1]);
-  if (!edge) s = attach(s, 3);
-  s = use(s, 4);
+  if (!edge) s = attach(s, "cn:3");
+  s = use(s, "cn:4");
   s = pass(s);
-  if (rivalEnergy && !edge) s = attach(s, 3);
+  if (rivalEnergy && !edge) s = attach(s, "cn:3");
   return pass(s);
 }
 test.each(cases)("M5.2c2 DSL $node P1-P4 and denied declarations", (entry) => {

@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000277",
-      "printId": 15276,
+      "printId": "cn:15276",
       "setCode": "MISSION04",
       "collectorNumber": "080/SV-P",
       "slotText": { "E2551": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。" }

@@ -23,7 +23,7 @@ export function getPromptCandidates(
       : prompt.options.map((opt) => {
           const refStr = String(opt);
           const trailingIdx = Number(refStr.split("-").at(-1));
-          let resolvedPrint: number | null = null;
+          let resolvedPrint: string | null = null;
           if (Number.isSafeInteger(trailingIdx) && trailingIdx >= 0) {
             if (prompt.zone === "discard") {
               resolvedPrint = selfPlayer.discard[trailingIdx] ?? null;

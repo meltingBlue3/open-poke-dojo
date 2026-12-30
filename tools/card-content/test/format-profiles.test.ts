@@ -33,7 +33,7 @@ function example() {
     id,
     name: id,
     ...(id === old ? { toolsAreItems: true } : {}),
-    playablePrintIds: id === old ? [1, 2] : [1, 2, 3],
+    playablePrintIds: id === old ? ["cn:1", "cn:2"] : ["cn:1", "cn:2", "cn:3"],
     effectiveDefinitions: [
       { gameplayId: "fixture-mon", definitionId: selected },
       { gameplayId: "fixture-energy", definitionId: "fixture-energy.1" },
@@ -43,10 +43,10 @@ function example() {
   return {
     version: "two-profiles-test",
     prints: [
-      { printId: 1, gameplayId: "fixture-energy" },
-      { printId: 2, gameplayId: "fixture-mon", slotText: { test: "原始印刷文字" } },
-      { printId: 3, gameplayId: "fixture-mon" },
-      { printId: 4, gameplayId: "unimplemented" },
+      { printId: "cn:1", gameplayId: "fixture-energy" },
+      { printId: "cn:2", gameplayId: "fixture-mon", slotText: { test: "原始印刷文字" } },
+      { printId: "cn:3", gameplayId: "fixture-mon" },
+      { printId: "cn:4", gameplayId: "unimplemented" },
     ],
     revisions: [
       revision("fixture-mon.1", 10),
@@ -67,8 +67,8 @@ function example() {
   };
 }
 const rosters = () => ({
-  A: [2, ...Array<number>(59).fill(1)],
-  B: [2, ...Array<number>(59).fill(1)],
+  A: ["cn:2", ...Array<string>(59).fill("cn:1")],
+  B: ["cn:2", ...Array<string>(59).fill("cn:1")],
 });
 test("one package resolves the same print to different effective text, damage, and frozen openings", () => {
   const body = example();
@@ -78,18 +78,18 @@ test("one package resolves the same print to different effective text, damage, a
     [modern, "fixture-mon.2", 30],
   ] as const) {
     const p = loaded.profiles[format]!;
-    expect(p.catalog[2]).toMatchObject({
-      printId: 2,
+    expect(p.catalog["cn:2"]).toMatchObject({
+      printId: "cn:2",
       gameplayId: "fixture-mon",
       formats: [format],
       attacksSummary: [{ damage, text: `仅供测试：${damage}点伤害` }],
     });
-    expect(p.catalog[4]).toBeUndefined();
-    expect(lookup(p.content, 2).definitionId).toBe(id);
+    expect(p.catalog["cn:4"]).toBeUndefined();
+    expect(lookup(p.content, "cn:2").definitionId).toBe(id);
     const m = materialize(p.content, p.rules, rosters(), DEFAULT_RULE_SCRIPTS)!;
     expect(m.rules.format).toBe(format);
     expect(!!m.rules.toolsAreItems).toBe(format === old);
-    expect(Object.keys(m.content.prints)).toEqual(["1", "2"]);
+    expect(Object.keys(m.content.prints).sort()).toEqual(["cn:1", "cn:2"]);
     expect(
       Object.values(m.content.definitions)
         .map((d) => d.definitionId)
@@ -108,9 +108,9 @@ test("one package resolves the same print to different effective text, damage, a
     expect(replayMatch(saved, state.inputs, state, DEFAULT_RULE_SCRIPTS).status).toBe("verified");
   }
   expect(loaded.profiles[old]!.catalog).toBe(loaded.profiles[old]!.catalog);
-  expect(Object.isFrozen(loaded.profiles[old]!.catalog[2]!.attacksSummary)).toBe(true);
-  expect(loaded.profiles[old]!.catalog[3]).toBeUndefined();
-  expect(loaded.profiles[modern]!.catalog[3]!.printId).toBe(3);
+  expect(Object.isFrozen(loaded.profiles[old]!.catalog["cn:2"]!.attacksSummary)).toBe(true);
+  expect(loaded.profiles[old]!.catalog["cn:3"]).toBeUndefined();
+  expect(loaded.profiles[modern]!.catalog["cn:3"]!.printId).toBe("cn:3");
   expect(loaded.profiles["era-unknown"]).toBeUndefined();
   expect(loaded.profiles[old]!.content.definitions["fixture-energy"]).toBe(
     loaded.profiles[modern]!.content.definitions["fixture-energy"],
@@ -152,10 +152,10 @@ test("rejects missing, ambiguous and wrong-owner bindings and stale revision fac
   check((x) => {
     x.formats[0]!.effectiveDefinitions[0]!.definitionId = "missing";
   }, /UNKNOWN_DEFINITION/);
-  check((x) => x.formats[0]!.playablePrintIds.push(99), /UNKNOWN_PRINT/);
-  check((x) => x.formats[0]!.playablePrintIds.push(2), /DUPLICATE_PLAYABLE_PRINT/);
+  check((x) => x.formats[0]!.playablePrintIds.push("cn:99"), /UNKNOWN_PRINT/);
+  check((x) => x.formats[0]!.playablePrintIds.push("cn:2"), /DUPLICATE_PLAYABLE_PRINT/);
   check((x) => {
-    x.formats[0]!.playablePrintIds = [1];
+    x.formats[0]!.playablePrintIds = ["cn:1"];
   }, /UNUSED_BINDING/);
   check((x) => {
     Reflect.deleteProperty(x.revisions[0]!, "face");
@@ -177,7 +177,7 @@ test.each([
     const binding = { gameplayId: "fixture-supporter", definitionId: "fixture-supporter.1" };
     const body = {
       ...fixture,
-      prints: [...fixture.prints, { printId: 5, gameplayId: binding.gameplayId }],
+      prints: [...fixture.prints, { printId: "cn:5", gameplayId: binding.gameplayId }],
       revisions: [
         ...fixture.revisions,
         {
@@ -194,13 +194,13 @@ test.each([
       formats: fixture.formats.map((f) => ({
         ...f,
         firstTurn: { attack, supporter },
-        playablePrintIds: [...f.playablePrintIds, 5],
+        playablePrintIds: [...f.playablePrintIds, "cn:5"],
         effectiveDefinitions: [...f.effectiveDefinitions, binding],
       })),
     };
     const pkg = readPackage(buildPackage(body, sha256), sha256),
       p = pkg.profiles[modern]!;
-    const cards = [2, 5, ...Array<number>(58).fill(1)];
+    const cards = ["cn:2", "cn:5", ...Array<string>(58).fill("cn:1")];
     const m = materialize(p.content, p.rules, { A: cards, B: cards }, DEFAULT_RULE_SCRIPTS)!;
     const s = open({
       matchId: "synthetic-first-turn",

@@ -16,7 +16,7 @@ export interface CardInPlayHud {
   energyCodes: (number | number[])[];
   energyGroups?: readonly CardEnergyGroup[] | undefined;
   toolCount?: number;
-  readonly toolPrints?: number[];
+  readonly toolPrints?: string[];
   toolsSuppressed?: boolean;
   statuses?: SpecialStatusKind[];
   evolutionDepth?: number;

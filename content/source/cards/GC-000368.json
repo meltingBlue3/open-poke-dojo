@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000368",
-      "printId": 11866,
+      "printId": "cn:11866",
       "setCode": "CSV1C",
       "collectorNumber": "039/127",
       "slotText": {
@@ -11,7 +11,7 @@
     },
     {
       "gameplayId": "GC-000368",
-      "printId": 11958,
+      "printId": "cn:11958",
       "setCode": "CSV1C",
       "collectorNumber": "131/127",
       "slotText": {
@@ -20,7 +20,7 @@
     },
     {
       "gameplayId": "GC-000368",
-      "printId": 14088,
+      "printId": "cn:14088",
       "setCode": "MISSION03",
       "collectorNumber": "054/SV-P",
       "slotText": {
@@ -29,7 +29,7 @@
     },
     {
       "gameplayId": "GC-000368",
-      "printId": 14097,
+      "printId": "cn:14097",
       "setCode": "MISSION03",
       "collectorNumber": "063/SV-P",
       "slotText": {

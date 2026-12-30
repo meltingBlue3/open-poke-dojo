@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-001711",
-      "printId": 21846,
+      "printId": "cn:21846",
       "setCode": "30thDC",
       "collectorNumber": "040/040",
       "text": "将自己的手牌全部放回牌库并重洗牌库。然后，从牌库上方抽取6张卡牌。如果自己的剩余奖赏卡张数为6张的话，则抽取的张数变为8张。"

@@ -2,25 +2,25 @@
   "prints": [
     {
       "gameplayId": "GC-000676",
-      "printId": 13951,
+      "printId": "cn:13951",
       "setCode": "CSVL1C",
       "collectorNumber": "024/049"
     },
     {
       "gameplayId": "GC-000676",
-      "printId": 12711,
+      "printId": "cn:12711",
       "setCode": "CSV2C",
       "collectorNumber": "053/128"
     },
     {
       "gameplayId": "GC-000676",
-      "printId": 13993,
+      "printId": "cn:13993",
       "setCode": "CSVL1C",
       "collectorNumber": "066/049"
     },
     {
       "gameplayId": "GC-000676",
-      "printId": 12790,
+      "printId": "cn:12790",
       "setCode": "CSV2C",
       "collectorNumber": "132/128"
     }

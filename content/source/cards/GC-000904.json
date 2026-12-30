@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000904",
-      "printId": 16977,
+      "printId": "cn:16977",
       "setCode": "PROMOSVEVENT01",
       "collectorNumber": "139/SV-P",
       "slotText": { "E1542": "将自己的手牌全部放于弃牌区，从牌库上方抽取6张卡牌。" }

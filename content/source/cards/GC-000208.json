@@ -2,7 +2,7 @@
   "prints": [
     {
       "gameplayId": "GC-000208",
-      "printId": 18600,
+      "printId": "cn:18600",
       "setCode": "CSV9C",
       "collectorNumber": "030/208",
       "slotText": { "E2982": "令对手的战斗宝可梦陷入【灼伤】状态。" }

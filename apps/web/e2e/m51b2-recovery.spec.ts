@@ -7,9 +7,9 @@ const deck = {
   name: "Recovery integration",
   format,
   cards: [
-    { printId: 13103, count: 4 },
-    { printId: 13125, count: 4 },
-    { printId: 12656, count: 52 },
+    { printId: "cn:13103", count: 4 },
+    { printId: "cn:13125", count: 4 },
+    { printId: "cn:12656", count: 52 },
   ],
 };
 
@@ -31,9 +31,9 @@ test("discard inspector exposes only available recovery, and private payment sur
   await expect(battle).toHaveAttribute("data-battle-current", "A");
 
   const hand = page.getByTestId("player-hand");
-  const chuck = hand.locator('[data-card-print-id="13125"]');
+  const chuck = hand.locator('[data-card-print-id="cn:13125"]');
   await expect(chuck).toHaveCount(2);
-  await playCard(page, 13125);
+  await playCard(page, "cn:13125");
   await expect(chuck).toHaveCount(1);
 
   const before = await battle.boundingBox();
@@ -59,9 +59,9 @@ test("discard inspector exposes only available recovery, and private payment sur
   await page.reload();
   await expect(tray).toBeVisible();
   // The other copy remains in the tray but is not selectable.
-  const same = tray.locator('[data-card-print-id="13125"]');
+  const same = tray.locator('[data-card-print-id="cn:13125"]');
   await expect(same).toHaveCount(1);
-  const costs = tray.locator('[data-card-print-id="12656"]');
+  const costs = tray.locator('[data-card-print-id="cn:12656"]');
   await costs.first().click();
   await expect(tray.getByTestId("hand-tray-confirm-btn")).toBeDisabled();
   await costs.nth(1).click();
@@ -70,6 +70,6 @@ test("discard inspector exposes only available recovery, and private payment sur
   await submit(page, tray.getByTestId("hand-tray-confirm-btn"));
   await expect(chuck).toHaveCount(2);
   await expect(tray).toBeHidden();
-  await expect(hand.locator('.opd-playable-glow[data-card-print-id="13125"]')).toHaveCount(0);
+  await expect(hand.locator('.opd-playable-glow[data-card-print-id="cn:13125"]')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

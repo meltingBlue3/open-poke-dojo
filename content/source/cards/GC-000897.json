@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000897",
-      "printId": 22493,
+      "printId": "cn:22493",
       "setCode": "CSV10.5C",
       "collectorNumber": "038/086",
       "slotText": { "E0143": "令这只宝可梦陷入【睡眠】状态。回复这只宝可梦「30」HP。" }
     },
     {
       "gameplayId": "GC-000897",
-      "printId": 22576,
+      "printId": "cn:22576",
       "setCode": "CSV10.5C",
       "collectorNumber": "121/086",
       "slotText": {

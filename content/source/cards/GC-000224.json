@@ -2,14 +2,14 @@
   "prints": [
     {
       "gameplayId": "GC-000224",
-      "printId": 11303,
+      "printId": "cn:11303",
       "setCode": "CBB1C",
       "collectorNumber": "16 01/05",
       "slotText": { "E0002": "从自己牌库上方抽取1张卡牌。" }
     },
     {
       "gameplayId": "GC-000224",
-      "printId": 11304,
+      "printId": "cn:11304",
       "setCode": "CBB1C",
       "collectorNumber": "16 02/05",
       "slotText": {
@@ -18,7 +18,7 @@
     },
     {
       "gameplayId": "GC-000224",
-      "printId": 11305,
+      "printId": "cn:11305",
       "setCode": "CBB1C",
       "collectorNumber": "16 03/05",
       "slotText": {
@@ -27,7 +27,7 @@
     },
     {
       "gameplayId": "GC-000224",
-      "printId": 11306,
+      "printId": "cn:11306",
       "setCode": "CBB1C",
       "collectorNumber": "16 04/05",
       "slotText": {
@@ -36,7 +36,7 @@
     },
     {
       "gameplayId": "GC-000224",
-      "printId": 11307,
+      "printId": "cn:11307",
       "setCode": "CBB1C",
       "collectorNumber": "16 05/05",
       "slotText": {

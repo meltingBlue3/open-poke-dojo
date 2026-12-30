@@ -1,3 +1,4 @@
+import { isCardPrintId } from "@open-poke-dojo/cards/print-id";
 import { validDraft, type DeckCardEntry } from "@open-poke-dojo/cards/client";
 import { catalog } from "../catalog";
 import {
@@ -45,12 +46,10 @@ function sanitizeDecks(obj: Record<string, unknown>): UserDeck[] {
         ? item.cards.flatMap((c): DeckCardEntry[] => {
             if (
               !isRecord(c) ||
-              typeof c.printId !== "number" ||
+              !isCardPrintId(c.printId) ||
               typeof c.count !== "number" ||
-              !Number.isSafeInteger(c.printId) ||
               !Number.isSafeInteger(c.count) ||
-              c.count < 1 ||
-              c.printId < 1
+              c.count < 1
             ) {
               return [];
             }
