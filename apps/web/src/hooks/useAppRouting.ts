@@ -200,7 +200,8 @@ export function useAppRouting() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (!sessionInitialized && !loggedIn && initialPathRef.current) return;
+    if (!sessionInitialized && initialPathRef.current) return;
+    if (loggedIn && onboarded && !appliedInitialRef.current && initialPathRef.current) return;
     const nextPath = routeToPath(effectiveRoute);
     const keepRoom = Boolean(pendingRoomCode) && (!loggedIn || !onboarded);
     const nextUrl = keepRoom
