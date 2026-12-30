@@ -119,8 +119,17 @@ async function seedVerificationDecks(
     }
     return ids;
   }, targets);
+  const decksReloaded = page.waitForResponse(
+    (r) =>
+      r.request().method() === "GET" && new URL(r.url()).pathname.endsWith("/api/decks") && r.ok(),
+  );
   await page.reload();
-  await expect(page.getByTestId("dojo-practice-stats")).toBeVisible();
+  await decksReloaded;
+  if (new URL(page.url()).pathname === "/home") {
+    await expect(page.getByTestId("dojo-practice-stats")).toBeVisible();
+  } else {
+    await expect(page.getByTestId("nav-play")).toBeVisible();
+  }
   return created;
 }
 
